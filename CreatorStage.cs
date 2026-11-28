@@ -77,7 +77,7 @@ sealed class CreatorStage
         var keep = gd.GetRenderTargets();
         if (do3D)
         {
-            int pScale = Settings.Current.EffectivePixelScale;
+            int pScale = shading!.PixelScale;
             int hw = Math.Max(8, w / pScale), hh = Math.Max(8, h / pScale);
             if (rtCol == null || rtNd == null || rtCol.Width != hw || rtCol.Height != hh)
             {

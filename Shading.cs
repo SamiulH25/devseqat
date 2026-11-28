@@ -252,6 +252,9 @@ sealed class Shading : IDisposable
         gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
     }
 
+    /// Screen pixels per art pixel on this back buffer (Settings.PixelLines tall grid).
+    public int PixelScale => Settings.PixelScaleFor(gd.PresentationParameters.BackBufferHeight);
+
     /// Paired low-res pixel-art render targets (Color+Depth24 and Normal+LinearDepth) for the 3D pixel-art pipeline.
     public (RenderTarget2D Color, RenderTarget2D NormDepth) PixelTargets(int scale)
     {

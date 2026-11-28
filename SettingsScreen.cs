@@ -95,8 +95,7 @@ sealed class SettingsScreen
                 Label("3D PIXEL ART");
                 bool can3D = host.Shading != null && host.MeshKit != null && host.Quality != Quality.Low;
                 if (Choice(0, "OFF", !s.PixelArt || !can3D)) s.PixelArt = false;
-                for (int ps = 1; ps <= 3; ps++)
-                    if (Choice(ps, $"{ps}X", can3D && s.PixelArt && s.PixelScale == ps) && can3D) { s.PixelArt = true; s.PixelScale = ps; }
+                if (Choice(1, "ON", can3D && s.PixelArt) && can3D) s.PixelArt = true;
                 Row();
                 Label("MODEL DETAIL");
                 if (ui.Button(new Rectangle(body.X + ui.U(260), y, ui.U(34), ui.U(26)), "-")) s.ModelDetail = MathF.Max(0.2f, MathF.Round((s.ModelDetail - 0.1f) * 10f) / 10f);

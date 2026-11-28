@@ -650,7 +650,7 @@ sealed partial class MapScreen
             var sh = shading!;
             bool shadows = quality == Quality.High;
             bool do3D = Settings.Current.EffectivePixelArt && puppet3D != null;
-            int pScale = Settings.Current.EffectivePixelScale;
+            int pScale = sh.PixelScale;
             var fog = sh.Fog;
             sh.Fog = new Vector2(fogStart, fogEnd);
             if (shadows)

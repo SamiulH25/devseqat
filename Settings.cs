@@ -16,8 +16,9 @@ public sealed class Settings
     public string Quality = "High";
     /// Real-time 3D pixel-art renderer (false = classic 2D sprite puppets; Low quality always falls back to 2D).
     public bool PixelArt = true;
-    /// Pixel-art pixel size (1 = native, 2 = classic 2x pixel grid, 3 = chunky 3x).
-    public int PixelScale = 2;
+    /// The pixel-art grid is a fixed number of lines tall on any screen: each art pixel is the whole number of screen
+    /// pixels nearest to screen height / PixelLines (720p 2x, 1080p 3x, 1440p 4x, 4K 6x), so the art looks the same everywhere.
+    public const int PixelLines = 360;
     /// Continuous 3D model detail slider (0.20..1.00) + automatic FPS-driven dynamic LOD scaling.
     public float ModelDetail = 1f;
     public bool DynamicLod = true;
@@ -26,7 +27,8 @@ public sealed class Settings
     static readonly int? EnvPixelScale = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_PIXEL_SCALE"), out var eps) && eps is >= 1 and <= 4 ? eps : null;
 
     public bool EffectivePixelArt => EnvPixelArt ?? PixelArt;
-    public int EffectivePixelScale => EnvPixelScale ?? Math.Clamp(PixelScale, 1, 3);
+    /// Screen pixels per art pixel for a screen this tall (`IRONFIELD_PIXEL_SCALE` pins it).
+    public static int PixelScaleFor(int screenHeight) => EnvPixelScale ?? Math.Max(1, (int)MathF.Round(screenHeight / (float)PixelLines));
     public float MasterVolume = 0.8f, SfxVolume = 1, AmbienceVolume = 0.85f, MusicVolume = 0.6f, VoiceVolume = 0.9f;
     /// Battle flavor bubbles & voice callouts: 2 = All, 1 = Key Only (sergeants & duels), 0 = Off.
     public int BattleBarks = 2;

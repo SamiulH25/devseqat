@@ -244,8 +244,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Controls.cs (700 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:169, WheelSector:271, CapSector:272, Sector:273, CommandControls:280, CommandCursor:478, BoxOf:496, OnScreen:498, PickSquad:505, GroundUnderMouse:519, GroundUnder:521, UpdateCamera:533, PullCameraIn:609, SegSegT:648, SegCircleT:660, SegObbT:674
 
-## BattleScreen.cs (781 lines)
-- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:233, StageCommandView:249, BenchStage:259, FinishCampaignBattle:300, BeginQuickBattle:316, NewBattle:343, WithMages:388, SetWorld:396, SetCommand:412, Pressed:426, Update:434, PlaySounds:583, PlayPlayerSounds:612, Soundscape:634, SyncHud:728, MenuChoice:763
+## BattleScreen.cs (780 lines)
+- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:233, StageCommandView:249, BenchStage:259, FinishCampaignBattle:300, BeginQuickBattle:316, NewBattle:343, WithMages:388, SetWorld:396, SetCommand:412, Pressed:426, Update:434, PlaySounds:582, PlayPlayerSounds:611, Soundscape:633, SyncHud:727, MenuChoice:762
 
 ## BattleScreen.Draw.cs (1488 lines)
 - **BattleScreen** (class, L8): Draw:12, DrawShaded:60, Total3DVerts:177, Total3DInstances:178, DrawBlobs:180, EaseFacings:222, Spray:238, Effects:251, AtmosphereFx:323, GroundSteps:369, BuildSprites:449, EnsureSkinned:691, DrawUnits3D:699, LensFill:767, SpriteStates:770, DrawSpritesBasic:778, DrawSpritesShaded:788, DrawSoft:799, Line:813, G:814, OrderArrows:823, OrderArrowLines:825, FortressPointRings:841, Ring:852, DashedRing:863, SelectionBox:878, Band:911, BeamQuad:933, BattleTutorialRibbon:958, TorchRow:1005, Precipitation:1015, Fall:1026, Stakes:1046, SpellColor:1080, Spells:1086, AuraGlow:1102, ChampionGlow:1112, PlayerGlow:1125, PendingFormsDrawn:1139, RouteDots:1164, PlanHook:1177, DrawLines:1207, Quad3:1339, DrawFootprintDisc:1346, DrawFormationFootprints:1361, DrawCommandBanner:1388
@@ -344,8 +344,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Bench.cs (84 lines)
 - **Bench** (class, L7): Run:9, Campaign:43, World:66
 
-## Campaign/Armoury.cs (282 lines)
-- **Campaign** (class, L4): MigrateGear:10, ChooseRoad:33, TakeRoad:36, OfferRoad:75, Own:77, Own:84, Unequip:100, Owns:112, Wears:113, CannotUse:116, CannotBuy:119, ArmourerStock:142, BuyGear:152, Equip:163, ClearSide:207, SellGear:210, SellPrice:222, SpoilMake:250, MarkFor:259, SpoilFrom:266, TakeSpoil:273
+## Campaign/Armoury.cs (285 lines)
+- **Campaign** (class, L4): MigrateGear:10, ChooseRoad:33, TakeRoad:36, OfferRoad:78, Own:80, Own:87, Unequip:103, Owns:115, Wears:116, CannotUse:119, CannotBuy:122, ArmourerStock:145, BuyGear:155, Equip:166, ClearSide:210, SellGear:213, SellPrice:225, SpoilMake:253, MarkFor:262, SpoilFrom:269, TakeSpoil:276
 
 ## Campaign/Aura.cs (264 lines)
 - **Campaign** (class, L7): AuraName:13, GainAura:33, BreakThrough:44, AuraAfterBattle:64, Seasoned:78, AuraAfterDuel:86, FormRank:96, LearnForms:99, LearnForm:107, SlotForm:116, SlottedForms:125, FormsAfterBattle:129, NearestTrials:144, VigilAt:181, KeepVigil:184, CrackCore:194, MendCore:203, CoreDaily:212, GriefTrial:220, ChampionAbove:228, TakeAuraNews:232, PathLine:237, CannotChoosePath:246, ChoosePath:255
@@ -1119,17 +1119,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SelfTestShards.cs (125 lines)
 - **SelfTest** (class, L9): RunParallel:16, RunShard:68, RunNames:71, LoadTimes:108, SaveTimes:120
 
-## Settings.cs (117 lines)
+## Settings.cs (119 lines)
 - **Difficulty** (enum, L5)
-- **Settings** (class, L8): Load:64, Save:71, UiFor:79, UiFor:85, FirstTime:92
-- **CrashLog** (class, L101): Install:103, Write:105
+- **Settings** (class, L8): PixelScaleFor:31, Load:66, Save:73, UiFor:81, UiFor:87, FirstTime:94
+- **CrashLog** (class, L103): Install:105, Write:107
 
-## SettingsScreen.cs (224 lines)
+## SettingsScreen.cs (223 lines)
 - **SettingsScreen** (class, L7): readonly:20, SettingsScreen:22, Update:24, Close:42, Draw:50
 
-## Shading.cs (309 lines)
+## Shading.cs (312 lines)
 - **Quality** (enum, L8)
-- **Shading** (class, L12): Source:39, Shading:49, AimSun:137, Setup:181, Blank:213, Scene:220, PostToScreen:235, PixelPostToScreen:273, PixelPostTo:280, Dispose:304
+- **Shading** (class, L12): Source:39, Shading:49, AimSun:137, Setup:181, Blank:213, Scene:220, PostToScreen:235, PixelPostToScreen:276, PixelPostTo:283, Dispose:307
 
 ## SkinnedMesh3D.cs (229 lines)
 - **VertexPNCTBW** (struct, L10)
@@ -1213,8 +1213,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/BattleTests.cs (2682 lines)
 - **SelfTest** (class, L6): Animation:10, Javelins:88, Charge:103, WingsAndSpread:129, KeysLabelled:162, LineScreensBows:174, KeepsDeployedFormation:205, HorseByWeight:228, UiScaling:258, CavalryCycleCharge:282, CavalryBalance:320, Flanks:380, Parry:396, BlowsShown:424, FightsRead:446, Formations:462, HorseFollowsRider:494, CaptainCombat:516, CaptainKit:542, SkillBouts:600, Bout:650, Fight:664, BattleGoals:698, BannerAndLastStand:720, DuelFight:757, RangedRoles:778, FatigueAndSupply:798, GroundLayer:816, GroundMoves:841, GroundFights:872, Layouts:909, HedgesAndBridges:940, EveryLayoutResolves:988, SightAndCover:1009, Rivers:1051, HoldsTheCrest:1079, HorseAvoidsBadGround:1105, TakesTheFord:1122, GroundForThePlayer:1144, Stakes:1163, Pathfinder:1218, GoesToFord:1238, FilesThroughGap:1267, RoundTheNearFence:1292, OutOfTheYard:1306, ChargeFindsCaptain:1324, FlowCacheBound:1339, Generals:1354, HorseDown:1371, Ground:1380, HoldFire:1404, Power:1419, TroopTree:1422, SpritesBaked:1450, Sprites:1471, TroopVariety:1508, BigBattle:1544, StackBattle:1574, NamedMenFight:1609, AutoResolveNamedMen:1651, PullBack:1677, NamedInTheFight:1709, ReplayExact:1740, FoldCompanies:1774, AdvanceSteps:1818, RelieveAndSplit:1833, QueuedAndStanding:1870, AlertsRaise:1929, DeploymentMemory:1967, SpearsStopHorse:2006, CommandCap:2017, ScaleBattle:2036, DivisionGoals:2073, LodFollowsFrameRate:2225, ChargeAroundBuilding:2265, BattleLabPresets:2303, SelectableDuels:2318, CombatReworkCR2:2340, CombatReworkCR3CR4:2409, DuelAISpacing:2466, MovementMountedAndRanged:2488, Pillar3CombatFeel:2583, Pillar4BattlefieldPresence:2650
 
-## Tests/CampaignTests.cs (2207 lines)
-- **SelfTest** (class, L6): CampaignMap:8, BanditsNearPlayer:42, CampaignPersistence:51, StartingTownHasRecruits:62, BanditOverhaul:74, CampaignRun:92, Progression:134, CampPromotion:161, CastleMuster:182, VillagesFeedCastle:216, CaravansTownToTown:250, Economy:267, Bridge:283, Calibration:305, LordsFightAsTheyAre:330, RiverRoadGivesBridge:359, RainMakesMud:385, DefenderChoosesGround:412, AutoResolveGroundEdge:428, EncounterForecast:440, SiegeBattle:457, CampaignWar:495, RefuseOldSave:559, SaveFolders:585, RollEarnsNames:654, FallenRemembered:724, RisesFromRanks:769, BannerHonours:808, FameDraws:847, RetireAndSucceed:873, BuryNamed:903, Stacks:931, UpgradeTreeVisibility:976, Cultures:990, Characters:1072, CampaignDivisions:1177, Armoury:1232, Duels:1301, RidingAndBowcraft:1334, PerkTiers:1384, SkillRises:1411, LastingWounds:1464, CaptainTraits:1487, HouseholdGuard:1526, RankRewards:1554, StartingRoad:1582, SkillTree:1602, BalanceMatchesData:1693, HousesAndKin:1707, PortraitsVary:1742, TalkBondsWants:1763, LordArmies:1822, HorsesCostGold:1869, GoodsSell:1879, SaveMidRun:1897, Drive:1920, CheckSound:1933, ReportMatchesRecord:1948, StableMix:1991, LogLevels:1999, NobleBirth:2016, NobleRecruits:2041, PlaytestHarness:2104, FirstCampaignTutorial:2135, LiveSkirmishes:2181
+## Tests/CampaignTests.cs (2209 lines)
+- **SelfTest** (class, L6): CampaignMap:8, BanditsNearPlayer:42, CampaignPersistence:51, StartingTownHasRecruits:62, BanditOverhaul:74, CampaignRun:92, Progression:134, CampPromotion:161, CastleMuster:182, VillagesFeedCastle:216, CaravansTownToTown:250, Economy:267, Bridge:283, Calibration:305, LordsFightAsTheyAre:330, RiverRoadGivesBridge:359, RainMakesMud:385, DefenderChoosesGround:412, AutoResolveGroundEdge:428, EncounterForecast:440, SiegeBattle:457, CampaignWar:495, RefuseOldSave:559, SaveFolders:585, RollEarnsNames:654, FallenRemembered:724, RisesFromRanks:769, BannerHonours:808, FameDraws:847, RetireAndSucceed:873, BuryNamed:903, Stacks:931, UpgradeTreeVisibility:976, Cultures:990, Characters:1072, CampaignDivisions:1177, Armoury:1232, Duels:1301, RidingAndBowcraft:1334, PerkTiers:1384, SkillRises:1411, LastingWounds:1464, CaptainTraits:1487, HouseholdGuard:1526, RankRewards:1554, StartingRoad:1582, SkillTree:1604, BalanceMatchesData:1695, HousesAndKin:1709, PortraitsVary:1744, TalkBondsWants:1765, LordArmies:1824, HorsesCostGold:1871, GoodsSell:1881, SaveMidRun:1899, Drive:1922, CheckSound:1935, ReportMatchesRecord:1950, StableMix:1993, LogLevels:2001, NobleBirth:2018, NobleRecruits:2043, PlaytestHarness:2106, FirstCampaignTutorial:2137, LiveSkirmishes:2183
 
 ## Tests/CaptainTests.cs (179 lines)
 - **SelfTest** (class, L6): CaptainKeepsGuard:10, EnemySeesCaptain:36, EnemyHuntsCaptain:111
