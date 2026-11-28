@@ -1587,9 +1587,11 @@ public static partial class SelfTest
         Check(c.S.Event?.Id == "start_road", "a new campaign from the title opens with the road you came by");
         foreach (var (road, check) in new (string, Func<Campaign, bool>)[]
         {
-            ("sword", k => k.Skill("Arms") == 10 && k.Captain.Kit.Shield == "round_shield"),
-            ("lance", k => k.Skill("Riding") == 10 && k.Captain.Kit.Side == "boar_spear" && k.Owns("boar_spear")),
-            ("bow", k => k.Skill("Bowcraft") == 10 && Rules.CaptainType(k.Captain).Ammo > 0 && k.Captain.Kit.Side == "worn_blade"),
+            ("sword", k => k.Skill("Arms") == 10 && k.Captain.Kit.Weapon == "arming_sword" && k.Captain.Kit.Shield == "iron_round"),
+            ("lance", k => k.Skill("Riding") == 10 && k.Captain.Kit.Weapon == "lance" && k.Owns("lance") && k.Captain.Kit.Horse == "courser" && k.Owns("courser")),
+            ("bow", k => k.Skill("Bowcraft") == 10 && Rules.CaptainType(k.Captain).Ammo > 0 && k.Captain.Kit.Side == "arming_sword"),
+            ("great", k => k.Skill("Arms") == 10 && k.Captain.Kit.Weapon == "greatsword" && k.Owns("greatsword") && k.Captain.Kit.Shield == "no_shield"),
+            ("pole", k => k.Skill("Arms") == 8 && k.Skill("Tactics") == 8 && k.Captain.Kit.Weapon == "billhook" && k.Owns("billhook") && k.Captain.Kit.Shield == "no_shield"),
         })
         {
             var k = Campaign.New(43);

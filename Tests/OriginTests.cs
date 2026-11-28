@@ -17,9 +17,9 @@ public static partial class SelfTest
         var preview = Origins.Preview(m);
         Check(c.Me.Name == m.Name && c.Player.Name == m.Company && c.Me.Age == Origins.Age(m) && c.Me.Age == Origins.BaseAge + 5 + 9, "the name, the company's name and the age are the creator's");
         Check(Skills.All.All(s => Skills.Level(c.Captain, s.Id) == Skills.Level(preview, s.Id)), "the campaign's skills are the preview's");
-        Check(c.Skill("Riding") == 35 && c.Skill("Stewardship") == 15, "the lance road (Riding 20) and the past (+15) add up");
+        Check(c.Skill("Riding") == 25 && c.Skill("Stewardship") == 12, "the lance road (Riding 10) and the past (+15) add up");
         Check(c.Has("MountedLord") && c.Captain.BonusPerks.Contains("MountedLord") && Skills.Picks(c.Captain, "Riding") == 1, "the past's perk is free of the branch's marks");
-        Check(c.Captain.Kit.Horse == "courser" && c.Owns("courser") && c.Captain.Kit.Side == "boar_spear", "the kit is the road's and the past's");
+        Check(c.Captain.Kit.Horse == "courser" && c.Owns("courser") && c.Captain.Kit.Weapon == "lance" && c.Owns("lance") && c.Captain.Kit.Side == "arming_sword", "the kit is the road's and the past's");
         Check(c.S.Gold == Balance.Get().StartGold + 450 && c.Captain.Renown == Balance.Get().StartRenown + 25, "gold and renown are the creator's sums");
         Check(c.Captain.Homeland == 2 && c.Captain.Contract == -1 && c.Captain.Birth == "guild" && c.Captain.Origin == "hedge_knight", "born in your homeland as an independent free company, and the origin is saved");
         float homeOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction == 2).Average(c.OpinionOfYou);

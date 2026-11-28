@@ -38,36 +38,39 @@ public sealed partial class Campaign
         c.Road = road;
         var k = c.Kit;
         var curWep = Gear.Get(k.Weapon);
-        string sidearm = !curWep.TwoHanded && !curWep.Ranged ? k.Weapon : "arming_sword";
+        string sidearm = !curWep.TwoHanded && !curWep.Ranged && k.Weapon != "worn_blade" ? k.Weapon : "arming_sword";
         switch (road)
         {
             case "lance":
                 c.Skills["Riding"] = MathF.Max(Skills.Level(c, "Riding"), 10);
-                Own(c, "boar_spear");
-                k.Side = "boar_spear";
-                return "You carry a boar spear and know the saddle — earn your first mount in town.";
+                Own(c, "lance"); Own(c, sidearm); Own(c, "courser");
+                (k.Weapon, k.Side) = ("lance", sidearm);
+                if (k.Horse is "" or "on_foot") k.Horse = "courser";
+                return "You ride a courser with a lance in hand and a blade at your side.";
             case "bow":
                 c.Skills["Bowcraft"] = MathF.Max(Skills.Level(c, "Bowcraft"), 10);
-                Own(c, "hunting_bow");
+                Own(c, "hunting_bow"); Own(c, sidearm);
                 (k.Weapon, k.Side) = ("hunting_bow", sidearm);
-                return "You carry a battered hunting bow and the eye to use it.";
+                return "You carry a hunting bow and the eye to use it.";
             case "great":
                 c.Skills["Arms"] = MathF.Max(Skills.Level(c, "Arms"), 10);
-                return "You favour heavy two-handed steel — train your Arms to wield it.";
+                Own(c, "greatsword"); Own(c, sidearm);
+                (k.Weapon, k.Side) = ("greatsword", sidearm);
+                k.Shield = "no_shield";
+                return "You fight with a greatsword in both hands, and no shield.";
             case "pole":
                 c.Skills["Arms"] = MathF.Max(Skills.Level(c, "Arms"), 8);
                 c.Skills["Tactics"] = MathF.Max(Skills.Level(c, "Tactics"), 8);
-                Own(c, "boar_spear");
-                k.Side = "boar_spear";
-                return "You carry a spear and learned your trade in the line.";
+                Own(c, "billhook"); Own(c, sidearm);
+                (k.Weapon, k.Side) = ("billhook", sidearm);
+                k.Shield = "no_shield";
+                return "You carry a billhook and learned your trade in the line.";
             default:
                 c.Skills["Arms"] = MathF.Max(Skills.Level(c, "Arms"), 10);
-                if (k.Shield is "" or "no_shield")
-                {
-                    Own(c, "round_shield");
-                    k.Shield = "round_shield";
-                }
-                return "You fight on foot behind a plain wooden shield.";
+                Own(c, "arming_sword"); Own(c, "iron_round");
+                k.Weapon = "arming_sword";
+                if (k.Shield is "" or "no_shield" or "round_shield") k.Shield = "iron_round";
+                return "You fight on foot with sword and an iron-bound shield.";
         }
     }
 
