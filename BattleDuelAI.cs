@@ -42,6 +42,10 @@ public partial class Battle
     {
         if (u.Type.ThrustOnly) return AttackDir.Thrust;
         int tier = u.Type.Tier;
+        // Against plate or scale a trained swordsman goes for the point (Armour.cs: a thrust bites where an edge skids), unless
+        // the foe guards against just that.
+        if (tier >= 3 && u.Type.Hits == BlowKind.Cut && !IsCrushWeapon(u) && target.Type.Coat >= CoatKind.Scale
+            && Dirs.Mirror(target.GuardDir) != AttackDir.Thrust && rng.NextSingle() < (tier >= 5 ? 0.7f : 0.4f)) return AttackDir.Thrust;
         // T3+ actively read the opponent's GuardDir and swing around it; T5+ almost always attack the open side.
         float readChance = tier >= 5 ? 0.85f : tier >= 3 ? 0.60f : 0.15f;
         if (rng.NextSingle() < readChance)

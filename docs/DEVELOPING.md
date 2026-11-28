@@ -282,13 +282,17 @@ Otherwise:
 8. `Damage` applies armour, then hp, morale shock and interrupts; at 0 hp, `Kill`. A weapon's blow on a man in kit goes
    through `CoatSoak`: his coat (`UnitType.Coat`: cloth, padded, leather, mail, scale, plate, from his body piece's `kind`)
    stops a share by the blow's kind (`BlowOf`: the weapon's `hits` (cut, pierce, blunt), a blade's or spear's thrust a point,
-   a couched lance a point; table in `Armour.cs`; plate stops 65% of a cut, 15% of a blunt blow), the weapon's `Pierce` halving
+   a couched lance a point; table in `Armour.cs`; plate stops 65% of a cut, 45% of a point, 22% of a blunt blow; a padded coat 40% of a blunt blow), the weapon's `Pierce` halving
    that share, then half his flat armour (`FlatArmour`), never under `BlowFloor` (15%) of the blow. Creatures, spells, charges,
    engines and oil keep the flat armour alone.
 
 Pace: after his recovery an AI foot soldier waits `SwingPause` before his next blow: 1.8 s less 0.01 s a point of Arms (his
 troop's, times his own grit 0.85-1.15, more for a named veteran), at least 0.8 s, plus up to 0.4 s at random. Riders, heroes,
-creatures and men fighting a creature keep the old 0-0.45 s. Equal companies of 60 now fight for 1.5-3 minutes (`MeleeLasts`).
+creatures and men fighting a creature keep the old 0-0.45 s. Against plate or scale a tier III+ swordsman thrusts 40% of the time (tier V+ 70%) unless the foe guards that way
+(`SmartSwingDir`, BattleDuelAI.cs). Heavy weapons (maces, hammers, mauls, poleaxes) pay for it: slower swings, no more
+damage than a sword of their weight, a two-handed hammer parries worse (`parry` 0.6-0.8), and little `pierce` (the blunt kind does the work).
+Each of the six main peoples has a heavy branch off its tier III foot (IV-VI: brevon_maceguard, vespran_hammers, hammer_thegns,
+gurz_bearers, pernach_guard, guild_hammers and their upgrades): it beats its plate- and scale-clad siblings and loses to Dane axes in mail. Equal companies of 60 now fight for 1.5-3 minutes (`MeleeLasts`).
 
 ### 4.7 Morale (`BattleMorale.cs`)
 

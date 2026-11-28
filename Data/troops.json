@@ -386,7 +386,8 @@
       "upgradesTo": [
         "ironguard",
         "foot_knights",
-        "lily_squires"
+        "lily_squires",
+        "brevon_maceguard"
       ],
       "cost": 45,
       "upgradeXp": 260,
@@ -574,7 +575,8 @@
       "upgradesTo": [
         "zweihanders",
         "sword_brethren",
-        "rose_blades"
+        "rose_blades",
+        "vespran_hammers"
       ],
       "cost": 48,
       "upgradeXp": 260,
@@ -877,7 +879,8 @@
       "upgradesTo": [
         "varangians",
         "shieldbreakers",
-        "wolf_thegns"
+        "wolf_thegns",
+        "hammer_thegns"
       ],
       "cost": 50,
       "upgradeXp": 270,
@@ -1071,7 +1074,7 @@
       "upgradeXp": 560,
       "look": {
         "head": "spangen",
-        "body": "fur",
+        "body": "bear_pelt",
         "legs": "plate",
         "feet": "boots",
         "hands": "gauntlets",
@@ -4027,7 +4030,8 @@
       "tier": 3,
       "upgradesTo": [
         "jandars",
-        "dervishes"
+        "dervishes",
+        "gurz_bearers"
       ],
       "cost": 45,
       "upgradeXp": 260,
@@ -4206,7 +4210,8 @@
       "tier": 3,
       "upgradesTo": [
         "torguud",
-        "tug_bearers"
+        "tug_bearers",
+        "pernach_guard"
       ],
       "cost": 50,
       "upgradeXp": 270,
@@ -4390,7 +4395,8 @@
       "tier": 3,
       "upgradesTo": [
         "guild_swords",
-        "free_companions"
+        "free_companions",
+        "guild_hammers"
       ],
       "cost": 45,
       "upgradeXp": 260,
@@ -10087,6 +10093,72 @@
       }
     },
     {
+      "id": "brevon_maceguard",
+      "name": "Brevon Maceguard",
+      "class": "Infantry",
+      "culture": "azure",
+      "tier": 4,
+      "upgradesTo": [
+        "brevon_hammerguard"
+      ],
+      "cost": 78,
+      "upgradeXp": 400,
+      "look": {
+        "head": "sallet_visored",
+        "body": "plate",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "heater",
+        "weapon": "mace",
+        "tabard": true
+      }
+    },
+    {
+      "id": "brevon_hammerguard",
+      "name": "Brevon Hammerguard",
+      "class": "Infantry",
+      "culture": "azure",
+      "tier": 5,
+      "upgradesTo": [
+        "crown_maulers"
+      ],
+      "cost": 115,
+      "upgradeXp": 560,
+      "look": {
+        "head": "greathelm",
+        "body": "plate",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "warhammer",
+        "tabard": true
+      }
+    },
+    {
+      "id": "crown_maulers",
+      "name": "Crown Maulers",
+      "class": "Infantry",
+      "culture": "azure",
+      "stock": "noble",
+      "tier": 6,
+      "upgradesTo": [],
+      "cost": 163,
+      "upgradeXp": 750,
+      "look": {
+        "head": "greathelm_visor",
+        "body": "plate",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "great_maul",
+        "tabard": true,
+        "plume": true
+      }
+    },
+    {
       "id": "abbey_yeomen",
       "name": "Abbey Yeomen",
       "class": "Infantry",
@@ -10474,6 +10546,74 @@
       }
     },
     {
+      "id": "vespran_hammers",
+      "name": "Vespran Hammers",
+      "class": "Infantry",
+      "culture": "crimson",
+      "tier": 4,
+      "upgradesTo": [
+        "poleaxe_condotta"
+      ],
+      "cost": 78,
+      "upgradeXp": 400,
+      "look": {
+        "head": "sallet_bevor",
+        "body": "plate",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "warhammer",
+        "tabard": true
+      }
+    },
+    {
+      "id": "poleaxe_condotta",
+      "name": "Poleaxe Condotta",
+      "class": "Infantry",
+      "culture": "crimson",
+      "tier": 5,
+      "upgradesTo": [
+        "rose_mauls"
+      ],
+      "cost": 115,
+      "upgradeXp": 560,
+      "look": {
+        "head": "sallet_crest",
+        "body": "coatofplates",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "poleaxe",
+        "tabard": true,
+        "plume": true
+      }
+    },
+    {
+      "id": "rose_mauls",
+      "name": "Rose Mauls",
+      "class": "Infantry",
+      "culture": "crimson",
+      "stock": "noble",
+      "tier": 6,
+      "upgradesTo": [],
+      "cost": 163,
+      "upgradeXp": 750,
+      "look": {
+        "head": "rose_sallet",
+        "body": "plate_vespran",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "great_maul",
+        "tabard": true,
+        "plume": true,
+        "cape": true
+      }
+    },
+    {
       "id": "patrician_levies",
       "name": "Patrician Levies",
       "class": "Infantry",
@@ -10808,6 +10948,75 @@
       }
     },
     {
+      "id": "hammer_thegns",
+      "name": "Hammer Thegns",
+      "class": "Infantry",
+      "culture": "northern",
+      "tier": 4,
+      "upgradesTo": [
+        "thunder_thegns"
+      ],
+      "cost": 78,
+      "upgradeXp": 400,
+      "look": {
+        "head": "nasal",
+        "body": "scale",
+        "legs": "mail",
+        "feet": "boots",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "warhammer",
+        "tabard": true,
+        "cape": true
+      }
+    },
+    {
+      "id": "thunder_thegns",
+      "name": "Thunder Thegns",
+      "class": "Infantry",
+      "culture": "northern",
+      "tier": 5,
+      "upgradesTo": [
+        "storm_wardens"
+      ],
+      "cost": 115,
+      "upgradeXp": 560,
+      "look": {
+        "head": "gjermundbu",
+        "body": "scale_iron",
+        "legs": "plate",
+        "feet": "boots",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "great_maul",
+        "tabard": true,
+        "cape": true
+      }
+    },
+    {
+      "id": "storm_wardens",
+      "name": "Storm Wardens",
+      "class": "Infantry",
+      "culture": "northern",
+      "stock": "noble",
+      "tier": 6,
+      "upgradesTo": [],
+      "cost": 163,
+      "upgradeXp": 750,
+      "look": {
+        "head": "wolfsworn",
+        "body": "jarl_scale",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "great_maul",
+        "tabard": true,
+        "plume": true,
+        "cape": true
+      }
+    },
+    {
       "id": "fjord_raiders",
       "name": "Fjord Raiders",
       "class": "Skirmisher",
@@ -11069,6 +11278,74 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "staff"
+      }
+    },
+    {
+      "id": "gurz_bearers",
+      "name": "Gurz Bearers",
+      "class": "Infantry",
+      "culture": "southern",
+      "tier": 4,
+      "upgradesTo": [
+        "iron_gurz"
+      ],
+      "cost": 78,
+      "upgradeXp": 400,
+      "look": {
+        "head": "spike",
+        "body": "lamellar",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "round",
+        "weapon": "mace",
+        "tabard": true
+      }
+    },
+    {
+      "id": "iron_gurz",
+      "name": "Iron Gurz",
+      "class": "Infantry",
+      "culture": "southern",
+      "tier": 5,
+      "upgradesTo": [
+        "sultans_maces"
+      ],
+      "cost": 115,
+      "upgradeXp": 560,
+      "look": {
+        "head": "kulah",
+        "body": "lamellar",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "round",
+        "weapon": "morningstar",
+        "tabard": true,
+        "plume": true
+      }
+    },
+    {
+      "id": "sultans_maces",
+      "name": "Sultan's Maces",
+      "class": "Infantry",
+      "culture": "southern",
+      "stock": "noble",
+      "tier": 6,
+      "upgradesTo": [],
+      "cost": 163,
+      "upgradeXp": 750,
+      "look": {
+        "head": "spike_turban",
+        "body": "lamellar",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "sun_kalkan",
+        "weapon": "morningstar",
+        "tabard": true,
+        "plume": true,
+        "cape": true
       }
     },
     {
@@ -11404,6 +11681,76 @@
       }
     },
     {
+      "id": "pernach_guard",
+      "name": "Pernach Guard",
+      "class": "Infantry",
+      "culture": "steppe",
+      "tier": 4,
+      "upgradesTo": [
+        "iron_pernach"
+      ],
+      "cost": 78,
+      "upgradeXp": 400,
+      "look": {
+        "head": "steppe",
+        "body": "lamellar",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "kalkan",
+        "weapon": "shestoper",
+        "tabard": true,
+        "cape": true
+      }
+    },
+    {
+      "id": "iron_pernach",
+      "name": "Iron Pernach",
+      "class": "Infantry",
+      "culture": "steppe",
+      "tier": 5,
+      "upgradesTo": [
+        "khans_hammers"
+      ],
+      "cost": 115,
+      "upgradeXp": 560,
+      "look": {
+        "head": "steppe_mask",
+        "body": "scale_iron",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "warhammer",
+        "tabard": true,
+        "plume": true,
+        "cape": true
+      }
+    },
+    {
+      "id": "khans_hammers",
+      "name": "Khan's Hammers",
+      "class": "Infantry",
+      "culture": "steppe",
+      "stock": "noble",
+      "tier": 6,
+      "upgradesTo": [],
+      "cost": 163,
+      "upgradeXp": 750,
+      "look": {
+        "head": "steppe_mask",
+        "body": "lamellar_gilded",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "warhammer",
+        "tabard": true,
+        "plume": true,
+        "cape": true
+      }
+    },
+    {
       "id": "banner_riders",
       "name": "Banner Riders",
       "class": "Cavalry",
@@ -11698,6 +12045,73 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "staff"
+      }
+    },
+    {
+      "id": "guild_hammers",
+      "name": "Guild Hammers",
+      "class": "Infantry",
+      "culture": "league",
+      "tier": 4,
+      "upgradesTo": [
+        "poleaxe_guild"
+      ],
+      "cost": 78,
+      "upgradeXp": 400,
+      "look": {
+        "head": "barbute",
+        "body": "mail_hauberk",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "warhammer",
+        "tabard": true
+      }
+    },
+    {
+      "id": "poleaxe_guild",
+      "name": "Poleaxe Guild",
+      "class": "Infantry",
+      "culture": "league",
+      "tier": 5,
+      "upgradesTo": [
+        "doges_mauls"
+      ],
+      "cost": 115,
+      "upgradeXp": 560,
+      "look": {
+        "head": "barbute",
+        "body": "mail_hauberk",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "poleaxe",
+        "tabard": true,
+        "plume": true
+      }
+    },
+    {
+      "id": "doges_mauls",
+      "name": "Doge's Mauls",
+      "class": "Infantry",
+      "culture": "league",
+      "stock": "noble",
+      "tier": 6,
+      "upgradesTo": [],
+      "cost": 163,
+      "upgradeXp": 750,
+      "look": {
+        "head": "barbute_crest",
+        "body": "plate",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "great_maul",
+        "tabard": true,
+        "plume": true
       }
     },
     {

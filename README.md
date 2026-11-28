@@ -458,6 +458,8 @@ the player rides a courser.
 - **Armour by kind:** a man's body armour is cloth, padded, leather, mail, scale or plate, and a blow cuts, pierces or
   strikes blunt (swords and axes cut, a sword's thrust and spears pierce, maces and hammers are blunt). Plate turns most
   cuts and many points but rings under a mace; mail stops a cut better than a point; a padded coat softens a blunt blow.
+  Trained swordsmen go for the point against plate. Every main people now has a heavy line off its tier III foot (maces and
+  hammers at IV, hammers, poleaxes or mauls at V and VI): slower, worse at parrying, the answer to plate.
 - **Pace of the fight:** a soldier takes a breath between blows, shorter the better his Arms (about 1.7 s for a raw man,
   1 s for the best), and keeps his guard up meanwhile. An equal melee lasts a minute or more.
 - **A higher tier is always better.** An upgrade that keeps its weapon never loses health, damage, armour or block and gains in
