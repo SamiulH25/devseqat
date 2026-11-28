@@ -3,38 +3,34 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// CR5: Smart dueling & 1vX tactical AI for all fighters in Options.Duel and enemies engaging near the player (<= 14m).
-/// Handles weapon-reach spacing, lateral strafing, 1vX flank circling & attack-slot pacing, and tier-scaled feints/kicks/ripostes.
+/// Handles weapon-reach spacing, lateral strafing, taking turns round one foe (the ring, BattleRing.cs), and tier-scaled feints/kicks/ripostes.
 public partial class Battle
 {
+    /// He fights from his company's ranks (BattleRanks.cs) rather than on his own: not a leader, hero, pursuer, lunging man, hunter
+    /// or reckless charger, nor one of a mob, broken ranks, a charge with no company left to hit, or a company swarming a handful.
+    bool FightsInRanks(Unit u, Squad s)
+    {
+        bool free = Unordered(u, s), charge = s.Order == Order.Charge || free;
+        return Ranked(s) && !free && !s.Broken && !(charge && (s.Foe == null || Overwhelms(s))) && !u.IsLeader && !u.Hero && !(s.Pursue && charge);
+    }
+
+    /// Sent for the captain, lunging on his own, or in a reckless charge: a run, not a line.
+    static bool Unordered(Unit u, Squad s) => s.HuntCaptain || u.Lunging || s.Reckless && s.Order == Order.Charge;
+
     bool UseDuelAI(Unit u, Unit? enemy, float d)
     {
         if (enemy == null || !enemy.Active || u.Mounted || u.Type.Look.Beast || u.Type.Huge || u.Ammo > 0) return false;
         if (Options.Duel) return true;
-        if (d > 14f) return false;
+        if (d > 14f || enemy.Mounted && MathF.Abs(enemy.Speed) > 3 || u.Squad is { } q && (q.Works is { Wrecked: false } || q.BreakOffUntil > Time)) return false; // nobody rings a horse at speed
         if (!enemy.IsPlayer)
         {
+            // Their captain or a hero, by men out of the ranks.
+            if ((enemy.IsLeader || enemy.Hero) && !enemy.Type.Wild && u.Squad is { } sq && !FightsInRanks(u, sq)) return true;
             // Nearby AI-vs-AI skirmishes (broken ranks, heroes, or unranked fighters within 16m of player) also use tactical spacing, feints & kicks.
             if (!Player.Active || Vector2.DistanceSquared(u.Pos, Player.Pos) > 16f * 16f) return false;
             return u.Squad == null || u.Squad.Broken || u.IsLeader || u.Hero;
         }
-        return u.Squad == null || !Ranked(u.Squad) || u.Squad.Broken || u.IsLeader || u.Hero || Overwhelms(u.Squad);
-    }
-
-    /// Deterministically ranks this fighter among allies engaging the same target (0 = primary attacker, 1 = flank attacker, 2+ = circling flankers).
-    (int Rank, int Total) DuelSlot(Unit u, Unit target)
-    {
-        float myD2 = Vector2.DistanceSquared(u.Pos, target.Pos);
-        int rank = 0, total = 0;
-        foreach (var o in Units)
-        {
-            if (!o.Active || o.Team != u.Team || o.Routing || o.Mounted) continue;
-            float d2 = Vector2.DistanceSquared(o.Pos, target.Pos);
-            if (d2 > 10f * 10f) continue;
-            if (o.Target != target && !Options.Duel) continue;
-            total++;
-            if (o != u && (d2 < myD2 - 0.01f || (MathF.Abs(d2 - myD2) <= 0.01f && o.Index < u.Index))) rank++;
-        }
-        return (rank, Math.Max(1, total));
+        return u.Squad == null || !FightsInRanks(u, u.Squad);
     }
 
     /// Pick an attack direction that exploits the opponent's open guard side based on tier.
@@ -68,6 +64,9 @@ public partial class Battle
     void DuelThink(Unit u, Unit enemy, float d, float dt)
     {
         u.Target = enemy;
+        u.Wish = Vector2.Zero;
+        JoinRing(u, enemy);
+        var ring = u.Ring!;
         var toEnemy = enemy.Pos - u.Pos;
         if (toEnemy.LengthSquared() < 1e-4f) toEnemy = Vector2.UnitX;
         var dirTo = Vector2.Normalize(toEnemy);
@@ -100,6 +99,7 @@ public partial class Battle
 
         if (u.Action == UnitAction.Block)
         {
+            if (u.RingTier > 0) { WaitInRing(u, enemy, d, 0); return; }
             // Strafe gently while holding guard instead of freezing stiff.
             float strafeSign = ((int)((Time + u.Index * 0.7f) / 2.2f) & 1) == 0 ? 1f : -1f;
             u.Wish = side * (strafeSign * u.Type.Speed * 0.42f);
@@ -107,44 +107,29 @@ public partial class Battle
         }
 
         float reach = ReachOf(u) + (enemy.Mounted ? 0.9f : 0f);
-        float pref = MathF.Max(1.25f, reach * 0.85f);
-        var (slot, total) = DuelSlot(u, enemy);
-        bool backExposed = Vector2.Dot(-dirTo, enemy.Dir) < -0.25f;
+        float pref = MathF.Max(0.95f, FightDist(u));
+        bool alone = ring.Men.Count == 1;
+        if (u.RingTier > 0) { WaitInRing(u, enemy, d, reach); return; } // his turn has not come (BattleRing.cs)
 
-        // 1vX Flank Circling & Attack-Slot Pacing:
-        // Slot 0 = primary attacker; Slot 1 = angled flank attacker; Slot 2+ = orbit flanks/rear at 3.2-4.2m and step in if back is turned.
-        if (total >= 2 && slot >= 1)
+        // An attacker out of reach goes round to his own side of the foe.
+        float off = u.RingPlace < 0 || alone ? 0 : MathHelper.WrapAngle(RingAngle(u) - AngleFrom(enemy, u));
+        if (d > reach + 0.4f && MathF.Abs(off) > 0.3f)
         {
-            float orbitSign = (slot & 1) == 1 ? 1f : -1f;
-            float targetAngle = slot == 1 ? 1.15f * orbitSign : (2.15f + 0.55f * (slot - 2)) * orbitSign;
-            float baseAng = MathF.Atan2(enemy.Dir.Y, enemy.Dir.X) + targetAngle;
-            float orbitDist = slot == 1 ? MathF.Max(pref + 0.25f, 2.0f) : (backExposed ? pref : 3.5f);
-            var flankSpot = enemy.Pos + new Vector2(MathF.Cos(baseAng), MathF.Sin(baseAng)) * orbitDist;
-            var toSpot = Via(u, flankSpot) - u.Pos;
-            float spotDist = toSpot.Length();
-
-            // Slot 1 attacks when in position; Slot 2+ only steps in to punish an exposed back or staggered target.
-            bool canAttack = (slot == 1 && spotDist < 1.35f) || backExposed || enemy.Action == UnitAction.Stagger;
-            if (canAttack && d <= reach + 0.15f && u.Cooldown <= 0 && u.Stamina > 12f)
-            {
-                StartSwing(u, enemy, SmartSwingDir(u, enemy));
-                return;
-            }
-            if (spotDist > 0.35f)
-            {
-                u.Wish = (toSpot / spotDist) * u.Type.Speed * (spotDist > 2.2f ? 1.0f : 0.82f);
-                return;
-            }
+            var round = Via(u, RingStep(u, enemy, MathF.Max(pref, d - 1))) - u.Pos;
+            if (round.LengthSquared() > 1e-4f) u.Wish = Vector2.Normalize(round) * u.Type.Speed;
+            return;
         }
 
         // Spacing & footwork for primary attacker (or 1v1):
         float strafeDir = ((int)((Time + u.Index * 0.7f) / 2.2f) & 1) == 0 ? 1f : -1f;
+        if (MathF.Abs(off) > 0.35f) strafeDir = MathF.Sign(off); // back toward his place in the ring
         bool lowStam = u.Stamina < 24f;
         bool recovering = u.Cooldown > 0.35f;
 
         // Riposte immediately after parrying!
-        if (u.RiposteReady && d <= reach + 0.25f)
+        if (u.RiposteReady && d <= reach + 0.25f && MaySwing(ring))
         {
+            u.RingBlows++;
             StartSwing(u, enemy, SmartSwingDir(u, enemy));
             return;
         }
@@ -165,14 +150,16 @@ public partial class Battle
         }
 
         // Strike when at preferred reach and ready.
-        if (!lowStam && d <= reach + 0.1f && u.Cooldown <= 0)
+        if (!lowStam && d <= reach + 0.1f && u.Cooldown <= 0 && MaySwing(ring))
         {
+            u.RingBlows++;
             StartSwing(u, enemy, SmartSwingDir(u, enemy));
             return;
         }
 
         // Footwork: maintain preferred weapon distance, strafe laterally, step back when low on stamina or whiffing.
-        if (lowStam || recovering)
+        if (lowStam && d > reach + 0.8f) return; // clear of him: stand, guard up, and get his breath
+        if (lowStam || recovering && d <= reach + 0.8f)
         {
             var retreat = (-dirTo * 0.75f + side * (strafeDir * 0.65f));
             u.Wish = Vector2.Normalize(retreat) * (u.Type.Speed * 0.72f);
@@ -182,7 +169,7 @@ public partial class Battle
             var back = (-dirTo * 0.6f + side * (strafeDir * 0.8f));
             u.Wish = Vector2.Normalize(back) * (u.Type.Speed * 0.68f);
         }
-        else if (d > pref * 1.15f)
+        else if (d > MathF.Min(pref * 1.15f, reach))
         {
             var close = Via(u, enemy.Pos) - u.Pos;
             var cDir = close.LengthSquared() > 1e-4f ? Vector2.Normalize(close) : dirTo;

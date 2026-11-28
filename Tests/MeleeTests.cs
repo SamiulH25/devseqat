@@ -38,6 +38,80 @@ public static partial class SelfTest
         Console.WriteLine($"  armour: 34 dmg on 16 armour: plate cut {Soak(CoatKind.Plate, BlowKind.Cut):0.0} pierce {Soak(CoatKind.Plate, BlowKind.Pierce):0.0} blunt {Soak(CoatKind.Plate, BlowKind.Blunt):0.0}; mail cut {Soak(CoatKind.Mail, BlowKind.Cut):0.0}; cloth cut {Soak(CoatKind.Cloth, BlowKind.Cut):0.0} ({mace.Id} hits blunt)");
     }
 
+    /// Two companies at blows near the captain keep their fighting distance: nobody is shoved into his foe (BattleSpacing.cs).
+    static void KeepsDistance()
+    {
+        foreach (string troop in new[] { "manor_foot", "men_at_arms", "citadel_sentinels" })
+        {
+            var b = Battle.Empty(7);
+            b.Player.Pos = new(0, -17); // within 18 m of the lines: full swings and attack steps
+            b.Player.Horse = null;
+            b.Player.Type = b.Player.Type.Clone();
+            b.Player.Type.MaxHp = 1e6f;
+            b.Player.Hp = 1e6f;
+            var (a, e) = (b.AddSquad(0, Troops.Get(troop), 60, new(0, -15), 15, Vector2.UnitY), b.AddSquad(1, Troops.Get(troop), 60, new(0, 15), 15, -Vector2.UnitY));
+            e.Order = Order.Charge;
+            e.Target = a; // they come to you
+            var dist = new List<float>();
+            for (int i = 0; i < 60 * 40; i++)
+            {
+                b.Update(1 / 60f);
+                if (i < 600 || i % 15 != 0) continue;
+                foreach (var u in a.Units)
+                    if (u.Active && !u.Routing && e.Units.Where(o => o.Active && !o.Routing).Select(o => Vector2.Distance(o.Pos, u.Pos)).DefaultIfEmpty(99).Min() is < 3.2f and var d) dist.Add(d);
+            }
+            dist.Sort();
+            float mid = dist[dist.Count / 2], touching = dist.Count(d => d < 0.85f) / (float)dist.Count;
+            Console.WriteLine($"melee: {troop} stand {mid:0.00} m apart (reach {a.Units[0].Type.Reach:0.00}), {touching:P1} touching");
+            Check(mid >= a.Units[0].Type.Reach * 0.8f, $"men keep their fighting distance ({troop}: {mid:0.00} m)");
+            Check(touching < 0.03f, $"and are not shoved into each other ({troop}: {touching:P1})");
+        }
+    }
+
+    /// Forty men round a lone captain take turns (BattleRing.cs): the swings at once keep to the limit by difficulty, and the
+    /// rest wait out of reach, whether he stands, turns or still has men elsewhere.
+    static void RingRoundCaptain()
+    {
+        foreach (float hard in new[] { 0.8f, 1f, 1.2f })
+            foreach (string how in new[] { "stands", "turns", "has men left" })
+            {
+                var b = Battle.Empty(9, new BattleOptions { EnemyDamage = hard });
+                var p = b.Player;
+                p.Horse = null;
+                p.Type = p.Type.Clone();
+                p.Type.MaxHp = 1e6f;
+                p.Hp = 1e6f;
+                var e = b.AddSquad(1, Troops.Get("men_at_arms"), 40, new(0, 20), 10, -Vector2.UnitY);
+                e.Order = Order.Charge;
+                if (how == "has men left") b.AddSquad(0, Troops.Get("men_at_arms"), 3, new(0, -150), 3, Vector2.UnitY);
+                float near = 0, touching = 0;
+                int most = 0, n = 0, blows = 0;
+                for (int i = 0; i < 60 * 30; i++)
+                {
+                    if (how == "turns") b.Input = new PlayerInput { Facing = b.Time * 2 };
+                    p.Pos = Vector2.Zero;
+                    foreach (var m in e.Units) m.Morale = 100;
+                    b.Update(1 / 60f);
+                    if (i < 60 * 12) continue;
+                    n++;
+                    int swinging = 0;
+                    foreach (var u in e.Units)
+                    {
+                        float d = Vector2.Distance(u.Pos, p.Pos);
+                        if (d < 2.2f) near++;
+                        if (d < 0.85f) touching++;
+                        if (u.Action is UnitAction.Windup or UnitAction.Active) swinging++;
+                        if (u.Action == UnitAction.Active) blows++;
+                    }
+                    most = Math.Max(most, swinging);
+                }
+                Console.WriteLine($"ring: damage x{hard:0.0}, he {how}: at most {most} swinging (limit {b.RingSwings(p)}), {near / n:0.0} within 2.2 m, {touching / n:0.00} touching");
+                Check(most <= b.RingSwings(p), $"no more strike at once than may ({most})");
+                Check(near / n <= 6.5f && touching / n < 0.5f, $"the rest wait out of reach ({near / n:0.0} near, {touching / n:0.0} touching)");
+                Check(blows > 20, "and they do fight him");
+            }
+    }
+
     /// Swings are paced by a man's Arms (BattleCombat.SwingPause): a levy waits longer between blows than a tier VI man.
     static void SwingPace()
     {

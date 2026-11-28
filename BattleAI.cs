@@ -50,6 +50,7 @@ public partial class Battle
         if (s.Pursue && s.Order == Order.Charge && NearestRouter(u, d) is (Unit r, float rd)) (enemy, d) = (r, rd); // run down the broken
         else (enemy, d) = Notice(u, enemy, d); // the captain draws the eye (BattleNotice.cs)
         u.EnemyDist = d;
+        u.NearBeast = enemy != null && (enemy.Type.Huge || enemy.Type.Flying || enemy.Type.Look.Beast);
         if (!u.Mounted && GivesGround(u)) return; // rabble who just saw him kill give ground
         if (HuntThink(u, s, ref enemy, ref d)) return; // sent for you, guarding their captain (BattleHunt.cs)
         u.EnemyDist = d;
@@ -65,7 +66,7 @@ public partial class Battle
             if (toSlot > 0.4f) { var back = Via(u, u.Slot) - u.Pos; u.Wish = back / MathF.Max(0.01f, back.Length()) * u.Type.Speed; u.Face(back); }
             return;
         }
-        bool free = s.HuntCaptain || u.Lunging || s.Reckless && s.Order == Order.Charge; // sent for the captain, lunging on his own, or a reckless charge: a run, not a line
+        bool free = Unordered(u, s);
         bool charge = s.Order == Order.Charge || free;
         if (charge && s.Target != null && d > 3 && !free) (enemy, d) = Nearest(u, s.Target); // go for the ordered target
 
@@ -112,14 +113,14 @@ public partial class Battle
         }
         // A company in the field fights from its ranks (BattleRanks.cs); leaders, heroes, pursuers, mobs, broken ranks, a
         // charge with no company left to hit (it goes for the captain) and one swarming a beast or a handful fight free.
-        if (Ranked(s) && !free && !s.Broken && !(charge && (s.Foe == null || Overwhelms(s))) && !u.IsLeader && !u.Hero && !(s.Pursue && charge)) { FightFromRanks(u, s, enemy, d, dt); return; }
+        if (FightsInRanks(u, s)) { FightFromRanks(u, s, enemy, d, dt); return; }
 
         bool leashed = !charge && toSlot > 14;
         if (enemy != null && !leashed && (charge || d < 6))
         {
             var to = Via(u, PackApproach(u, enemy, d, dt, out bool circling)) - u.Pos;
             u.Face(to);
-            if (d <= reach && !circling) { if (u.Cooldown <= 0) StartSwing(u, enemy); }
+            if (d <= reach && !circling) { if (u.Cooldown <= 0) StartSwing(u, enemy); else KeepDistance(u, enemy, d, false); }
             else u.Wish = to / MathF.Max(0.01f, to.Length()) * u.Type.Speed;
             return;
         }

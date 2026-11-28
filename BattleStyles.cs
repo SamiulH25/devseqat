@@ -128,7 +128,7 @@ public partial class Battle
                 // Only what the point stops: a horse coming on shies, a man mid-swing loses his blow. Pushing or
                 // staggering every man struck only broke the spearmen's own line (StylesOnlyAdd).
                 if (t.Mounted && Closing(t, a) > 1) { Stagger(t, 0.3f + 0.1f * r); t.Speed *= 0.5f; }
-                else if (!t.Mounted && t.Action == UnitAction.Stagger) t.ActionTimer = MathF.Max(t.ActionTimer, 0.5f + 0.15f * r); // his blow was cut off (Damage): he stays off balance longer
+                else if (!t.Mounted && t.Action == UnitAction.Stagger && t.ActionTimer == HitStagger) t.ActionTimer = MathF.Max(t.ActionTimer, 0.5f + 0.15f * r); // his blow was cut off (Damage): he stays off balance longer
                 break;
             case AttackStyle.RideDown when lance:
                 var trampled = Behind(a, t, 2.2f); // found before the man is thrown back past him

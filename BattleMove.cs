@@ -26,6 +26,7 @@ public partial class Battle
                 var detour = Terrain.AvoidObstacle(u.Pos, wish / wlen, ar, u.Mounted ? 6.5f : 3.5f, (u.Index & 1) == 0 ? 1 : -1);
                 if (detour != Vector2.Zero) wish = detour * wlen;
             }
+            if (!u.IsPlayer && !u.Mounted && !u.Routing) wish = Queue(u, wish); // BattleSpacing.cs
             if (u.Mounted)
             {
                 if (!u.IsPlayer) { var saved = u.Wish; u.Wish = wish; Steer(u, dt); u.Wish = saved; }

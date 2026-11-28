@@ -122,7 +122,7 @@ public partial class Battle
         if (toC.LengthSquared() < 0.01f) toC = near.Pos - f;
         if (toC.LengthSquared() < 0.01f) return;
         var dir = Vector2.Normalize(toC);
-        float standoff = MathF.Max(1, s.Units[0].Type.Reach * 0.8f);
+        float standoff = MathF.Max(1, s.Units[0].Type.Reach * (s.Units[0].Type.Reach > LongReach ? LongFight : 0.9f));
         // Taking the foe in the flank (BattleTactics.cs): the front makes for a point beside his end, then turns in on him.
         float walk = -1;
         if (s.Plan == Plan.Flank && s.Bend == 0 && !s.InContact)
@@ -193,7 +193,7 @@ public partial class Battle
                 if (u.Action == UnitAction.Block) { if (u.Target is { } th) u.Face(th.Pos - u.Pos); return; } // guard up
                 if (Guard(u, s)) return;
                 u.Face(enemy.Pos - u.Pos);
-                if (u.Cooldown <= 0) StartSwing(u, enemy);
+                if (u.Cooldown <= 0) StartSwing(u, enemy); else KeepDistance(u, enemy, d, true);
                 return;
             }
             float allowed = spill && d < 8 ? 99 : front ? Lunge(s) : u.Rank == 1 ? Lunge(s) * 0.6f : 0.8f;

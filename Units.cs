@@ -234,6 +234,12 @@ public sealed class Unit
     public Unit? Target;
     /// He holds the enemy captain as his mark (docs/archive/COMPANY.md C12; counted against `Battle.MarkCap`).
     public bool OnCaptain;
+    /// His nearest foe is a beast or a giant: men crowd in on those (BattleSpacing.cs).
+    public bool NearBeast;
+    /// The ring he stands in round a lone foe, his part in it and his place (BattleRing.cs).
+    public Ring? Ring;
+    public int RingTier, RingPlace, RingBlows, RingSeen;
+    public float RingRest;
     /// His place in the ring round his own captain (docs/archive/COMPANY.md C13; -1: none).
     public int GuardSlot = -1;
     public bool Dead, Fled, Routing;

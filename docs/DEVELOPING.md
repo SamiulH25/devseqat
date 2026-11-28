@@ -344,6 +344,13 @@ every 0.5-1 s by skill. He does what the stance says and never changes it himsel
   to `Assign` them. AUTO-FILL (tray, deployment, `Battle.AutoFill`) gives your companies to posts that suit them (horse
   wings, bows skirmish, foot front then reserve), up to `DivisionFill` each, leaving you three. With an officer picked,
   keys 1-3 are his post's stances (shown on the buttons).
+- **Keeping distance and the ring (`BattleSpacing.cs`, `BattleRing.cs`, 2026-11-28):** men used to be shoved into each other by their own friends and
+  by a step forward with every blow, and crowded a lone captain. Now a man in reach of a foe weighs 20 times as much to a friend, the attack step
+  stops at his fighting distance, and between blows he steps in or back to it. Round one foe the duel brain's men take places: `RingSwings` + 2 at his side,
+  the rest waiting. Gotchas: men must still close in on beasts (exempt, or trolls beat 300 men); a fighting distance above a man's reach
+  stalls the battle (a 1.2 m sidearm); ranked men must not queue (knocked back, they never got back to their places); an exhausted
+  man clear of his foe stands to get his breath, or he paces for ever. Long weapons close to 65% of reach so the second rank's points tell.
+  Hold off lengthens only the stagger of a blow just cut off (`HitStagger`), not a broken guard's.
 - **Company sergeants (OF5, `BattleSergeants.cs`):** every company but beasts, the raised dead and swarms has a sergeant
   (`Squad.Sgt`: a named man first, then its best man by tier, then a man of the rear rank), appointed at its first look. Once a second (`tick % 60 == 30`)
   `UpdateSergeant` picks his task: RE-FORMING (broken or broke ranks), HOLDING THEM BACK (restless), RALLYING (a tenth of

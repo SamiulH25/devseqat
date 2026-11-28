@@ -103,7 +103,7 @@ public partial class Battle
                 u.ClearHits();
                 if (!u.IsPlayer && !u.Mounted && !u.Type.Flying && HighFidelity(u) && u.DodgeTimer <= 0)
                 {
-                    u.LungeVel = u.Dir * 2.4f;
+                    u.LungeVel = u.Dir * AttackStep(u); // BattleSpacing.cs
                     u.LungeTimer = 0.11f;
                 }
                 break;
@@ -627,7 +627,7 @@ public partial class Battle
             else if (a.Swing != AttackDir.Thrust && !t.Mounted && !t.Type.Huge)
             {
                 var push = t.Pos - a.Pos;
-                if (push.LengthSquared() > 1e-4f) t.Pos += Vector2.Normalize(push) * 0.7f; // reset spacing!
+                if (push.LengthSquared() > 1e-4f) t.Pos += Vector2.Normalize(push) * Math.Clamp(FightDist(a) - dist, 0, 0.7f); // reset spacing, never out of his own reach
             }
         }
         float crushPierce = !ranged && IsCrushWeapon(a) ? 0.15f : 0f;
@@ -711,7 +711,7 @@ public partial class Battle
         if (!poise && (t.Action == UnitAction.Windup || t.Charging) && !(t.Mounted && !a.Mounted && t.Action == UnitAction.Windup))
         {
             float sc = HitStaggerChance(a, t, real, ranged);
-            if (sc > 0f && rng.NextSingle() < sc) Stagger(t, 0.25f);
+            if (sc > 0f && rng.NextSingle() < sc) Stagger(t, HitStagger);
         }
         if (t.Hp <= 0) Kill(t, a);
         if (a.IsPlayer || t.IsPlayer) NoteBlow(t, real, !a.IsPlayer);
@@ -740,6 +740,9 @@ public partial class Battle
 
     /// Probability that a landed blow interrupts a defender's Windup or Charging action.
     /// Light chip hits never stagger; heavier hits scale with HP share, attenuated by boss size, tier, ranged, and late windup.
+    /// How long a man whose blow was cut off is staggered (Hold off, BattleStyles.cs, knows a fresh one by it).
+    const float HitStagger = 0.25f;
+
     internal static float HitStaggerChance(Unit a, Unit t, float real, bool ranged)
     {
         if (t.Type.Huge) return 0f;

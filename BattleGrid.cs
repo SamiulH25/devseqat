@@ -252,7 +252,15 @@ public sealed partial class Battle
                             if (a.Mounted && !b.Mounted) mb = BraceMass(b, n) * BraceSpeed / MathF.Max(MathF.Abs(a.Speed), 2);
                             else mb *= Footing(b);
                         }
-                        else ma = BodyMass(a);
+                        else
+                        {
+                            ma = BodyMass(a);
+                            if (!a.Mounted && !b.Mounted) // a man at blows is not shoved into his foe by his friends
+                            {
+                                if (HoldsGround(a)) ma *= HoldWeight;
+                                if (HoldsGround(b)) mb *= HoldWeight;
+                            }
+                        }
                         var push = n * (r - l);
                         a.Pos -= push * (mb / (ma + mb));
                         b.Pos += push * (ma / (ma + mb));
