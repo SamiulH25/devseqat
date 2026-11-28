@@ -298,7 +298,7 @@ public partial class Campaign
         {
             if (p == Player || p == enemy || p.Down || setup.Side0.Contains(p) || setup.Side1.Contains(p) || Vector2.Distance(p.Pos, Player.Pos) > B.JoinRadius) continue;
             if (Hostile(p, enemy) && !Hostile(p, Player)) setup.Side0.Add(p);
-            else if (Hostile(p, Player) && !Hostile(p, enemy)) setup.Side1.Add(p);
+            else if (Hostile(p, Player) && !Hostile(p, enemy) && !(RegularBand(p) && setup.Side1.All(RegularBand) && setup.Side1.Sum(q => q.Men) + p.Men > BandCap)) setup.Side1.Add(p); // bands together keep to one band's cap
         }
         bool unpaid = S.UnpaidWeeks > 0;
         setup.Player = WithCircle(WithHeroes(WithDivisions(Rules.Army("Your company", setup.Side0, (unpaid ? -15 : 0) + (Has("Rallying") ? 5 : 0))))); // callings (Callings.cs), the circle (Circle.cs)
@@ -323,6 +323,7 @@ public partial class Campaign
             EnemyAggression = SideOf(enemy) >= 0 ? Factions.Get(SideOf(enemy)).Aggression : 1.5f, // a realm's temper; brigands do not wait long
             Grudge = GrudgeOf(enemy), // he comes for you himself (Grudges.cs)
             LeaderTraits = enemy.Kind == PartyKind.Lord && CharacterOf(enemy) is Character lord ? lord.Traits.ToArray() : Array.Empty<string>(), // he fights as he is (BattleNature.cs)
+            Leaderless = setup.Side1.All(RegularBand), Band = RegularBand(enemy) ? "bandit_" + enemy.Breed : "", // a regular band has no captain, and its own mouth (BanditMuster.cs)
             EnemyLeader = LeaderOf(enemy), // a monster host is led by one of its own, not a man (Beasts.cs)
             EnemyAura = ChampionAura(enemy), EnemyForms = ChampionFormsOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
             Weather = WeatherFor(enemy),

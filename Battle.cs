@@ -302,6 +302,12 @@ public sealed partial class Battle
         eGuard = AddSquad(1, Options.EnemyLeader ?? UnitType.Captain, 1, new(0, scripted ? 80 : 34 + Back), 1, -Vector2.UnitY);
         EnemyCaptain = eGuard.Units[0];
         EnemyCaptain.IsLeader = true;
+        if (Options.Leaderless) // a stand-in that never takes the field: nothing sees, counts or fights him
+        {
+            EnemyCaptain.Fled = true;
+            Units.Remove(EnemyCaptain);
+            eGuard.StartCount = 0;
+        }
         UpdateCentroids();
     }
 

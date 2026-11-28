@@ -297,6 +297,9 @@ public sealed class Party
     public string Breed = "";
     public bool Lair;
     public int LairId = -1, RaidOn = -1;
+    /// A roaming brigand band near you: what it was last mustered to be worth, and the men that gave it (BanditMuster.cs).
+    public float MusteredFor;
+    public int MusteredMen;
     public float NextRaid;               // a holdout's next raid (campaign hours)
     /// A holdout whose raiders plundered a realm's village is hunted by that realm's lords until HuntedUntil.
     public int HuntedBy = -1;
@@ -1014,6 +1017,9 @@ public sealed class Balance
     /// Bandit bands are rolled 1-3 strong, and gain a man for every this many days of campaign (they grow as you do).
     public int BanditBandMin = 10, BanditBandMax = 20;
     public float BanditGrowPerDays = 9;
+    /// A roaming band near you is worth this many times what your men cost, and fields between these many men (times ArmyScale).
+    public float BanditWorth = 1.5f;
+    public int BanditMenMin = 4, BanditMenMax = 50;
     public float BanditTierPerDays = 45;
     /// Daily chance (0-1) that a lord who sees no enemy province to raid marches to a neighbouring faction's front instead:
     /// how often the AI picks a fight on its own.

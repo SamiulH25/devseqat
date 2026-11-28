@@ -55,7 +55,7 @@ public sealed partial class Campaign
         var king = S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Bandit && !p.Down && p.CharId >= 0 && CharacterById(p.CharId) is { Kind: "brigand" });
         if (king == null && Day >= 30)
         {
-            var big = S.Parties.Where(p => p.Kind == PartyKind.Bandit && !p.Lair && !p.Down && p.HomeId < 0 && p.CharId < 0 && p.Men >= Scaled(BrigandKingMen)).OrderByDescending(p => p.Men).FirstOrDefault();
+            var big = S.Parties.Where(p => p.Kind == PartyKind.Bandit && !p.Lair && !p.Down && p.HomeId < 0 && p.CharId < 0 && p.Men >= Scaled(BrigandKingMen) && Vector2.Distance(p.Pos, Player.Pos) > BanditReach).OrderByDescending(p => p.Men).FirstOrDefault();
             if (big != null) Crown(big);
         }
         else if (king != null)
@@ -103,7 +103,7 @@ public sealed partial class Campaign
         ch.PartyId = rebels.Id;
         rebels.CharId = ch.Id;
         rebels.Name = $"{ch.Name.Split(' ')[0]}'s Rising";
-        rebels.Companies.Add(NewCompany(Factions.Root(s.Culture), "infantry", 12, 0, s));
+        rebels.Companies.Add(NewCompany(Factions.Root(s.Culture), Rules.TroopRole(Factions.Root(s.Culture)) == "horse" ? "horse" : "infantry", 12, 0, s));
         Log($"{ch.Name} claims {s.Name} and leads its rebels.");
         if (s.Owner == Player.Id) Force("pretender", new PendingEvent { Settlement = s.Id, Party = rebels.Id, Lord = ch.Id });
     }

@@ -422,7 +422,7 @@ public partial class Battle
         {
             eGuard.Front = dir;
             if (inf.Count > 0) eGuard.Anchor = DryAnchor(front - dir * 4); // captain leads from just behind the line (with no line, front is his own guard: he stays put)
-            if (charged[1] && Time - chargedAt[1] > Nature.CaptainJoins && eGuard.Order != Order.Charge) { eGuard.Order = Order.Charge; Log(EnemyCaptain.Type.Wild ? $"The {EnemyCaptain.Type.Name.ToLowerInvariant()} joins the fight!" : "The enemy captain joins the fight!"); }
+            if (charged[1] && Time - chargedAt[1] > Nature.CaptainJoins && EnemyCaptain.Active && eGuard.Order != Order.Charge) { eGuard.Order = Order.Charge; Log(EnemyCaptain.Type.Wild ? $"The {EnemyCaptain.Type.Name.ToLowerInvariant()} joins the fight!" : "The enemy captain joins the fight!"); }
             HuntGeneral(); // he hunts you (BattleHunt.cs)
         }
     }

@@ -106,6 +106,10 @@ public sealed class BattleOptions
     public bool DuelMounted;
     /// The enemy leader's own type (a lord's champion in a duel); null = the plain captain.
     public UnitType? EnemyLeader;
+    /// The enemy has no captain at all: a regular brigand band (Campaign.RegularBand).
+    public bool Leaderless;
+    /// The voice a brigand band shouts in ("bandit_reivers"; empty = the enemy are not a regular band). Read by BattleVoice.cs.
+    public string Band = "";
     /// Added to every enemy man's morale at the start (a duel lost by his lord: -15).
     public float EnemyMorale;
     /// The Tide of the field (docs/archive/ARCANA.md AR3): the strength (0-3) of the well that reaches it, and its tradition ("" none).

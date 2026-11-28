@@ -695,8 +695,8 @@ sealed class ScreenHost : Game
     {
         var steps = new (string Name, int Hour, Func<Party?> Foe)[]
         {
-            ("brigands", 11, () => c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Bandit)),
-            ("brigands-night", 23, () => c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Bandit)),
+            ("brigands", 11, () => c.ShotBand("highwaymen")),
+            ("brigands-night", 23, () => c.ShotBand("deserters")),
             ("lord", 16, () => c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Lord && c.Hostile(p, c.Player)) ?? c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Lord && p.Faction != Math.Max(0, c.Captain.Contract))),
             ("troll", 23, () => c.Rares.FirstOrDefault()),
             ("dead", 22, () => c.RaiseHost(new Grave { Pos = c.Player.Pos + new Vector2(6, 4), Dead = 150, Hours = c.S.Hours })),

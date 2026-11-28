@@ -41,7 +41,7 @@ public partial class Battle
             // at a map would otherwise be permanently out-inspired.
             bool inspired = lead.Active && !(lead.IsPlayer && Commanding) && (u.Team == 1 || BannerUp)
                 && Vector2.DistanceSquared(lead.Pos, u.Pos) < auraR2;
-            bool led = !lead.Dead; // a living general heartens his whole army, wherever he stands
+            bool led = !lead.Dead && !(u.Team == 1 && Options.Leaderless); // a band has no one to hearten it; a living general heartens his whole army, wherever he stands
             float m = 0;
             if (inspired) m += u.Routing ? 10 : 4;
             else if (led) m += u.Routing ? 3 : 1.5f; // a living general heartens the whole army, wherever he stands

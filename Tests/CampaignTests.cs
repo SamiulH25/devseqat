@@ -88,6 +88,82 @@ public static partial class SelfTest
             Check(c.OutlawAllegiance(b).Length > 0, $"archetype allegiance present for {b.Name}");
     }
 
+    /// A band near you is worth half as much again as your party by what its men cost, outnumbers you, and stops at the cap.
+    static void BandsMuster()
+    {
+        var c = Campaign.New(seed: 19);
+        var b = Balance.Get();
+        var band = c.S.Parties.First(p => Campaign.RegularBand(p) && p.PatrolProvince >= 0);
+        foreach (var q in c.S.Parties) if (q != band && q != c.Player) q.Pos += new Vector2(5000, 5000); // nobody rides to your help
+        foreach (var breed in new[] { "highwaymen", "poachers", "reivers", "corsairs", "deserters", "robbers" })
+            foreach (var (troop, men) in new[] { ("brevon_fyrd", 20), ("brevon_fyrd", 60), ("manor_foot", 40), ("men_at_arms", 40), ("men_at_arms", 90), ("bandit_chieftains", 60), ("men_at_arms", 600) })
+            {
+                c.Player.Companies.Clear();
+                c.Player.Companies.Add(c.NewCompany(troop, Rules.TroopRole(troop), men, 0));
+                band.Breed = breed;
+                c.MusterBand(band, c.BandBudget);
+                var f = c.AutoForecast(band);
+                float ratio = Campaign.Worth(band) / Campaign.Worth(c.Player);
+                Console.WriteLine($"{breed}: {men} {troop} ({Campaign.Worth(c.Player):0}) meet {string.Join(" + ", band.Companies.Select(k => $"{k.Men} {k.Troop}"))} = {band.Men} (x{ratio:0.00}, might x{Rules.Might(band) / Rules.Might(c.Player):0.00}), you win {f.Win:0.00} alone");
+                Check(band.Men <= c.BandCap, $"{breed}: {band.Men} men pass the cap");
+                if (men >= c.BandCap) { Check(band.Men == c.BandCap, $"{breed}: a host meets a full band, no more ({band.Men})"); continue; }
+                Check(band.Men > men, $"{breed}: {band.Men} outnumber your {men} {troop}");
+                if (band.Men < c.BandCap) Check(ratio > b.BanditWorth * 0.85f && ratio < b.BanditWorth * 1.15f, $"{breed}: worth x{ratio:0.00} of {men} {troop}");
+            }
+        c.Player.Companies.Clear();
+        c.MusterBand(band, c.BandBudget);
+        Check(band.Men <= c.Scaled(b.BanditMenMin) && band.Men > 0, $"a captain alone meets the smallest band ({band.Men})");
+        // One in sight never changes; one over the hill does, and only when you have.
+        c.Player.Companies.Add(c.NewCompany("men_at_arms", "infantry", 40, 0));
+        band.Breed = "highwaymen";
+        band.Pos = c.Player.Pos + new Vector2(c.PlayerSight * 0.5f, 0);
+        int was = band.Men;
+        c.MusterBands();
+        Check(band.Men == was, "a band you can see does not change");
+        band.Pos = c.Player.Pos + new Vector2(c.PlayerSight * 1.2f, 0);
+        c.MusterBands();
+        Check(band.Men > 40, $"one out of sight grows to your measure ({band.Men})");
+        var first = band.Companies[0];
+        c.MusterBands();
+        Check(band.Companies[0] == first, "and is left alone while you stay as you are");
+    }
+
+    /// A regular band has no captain on the field, ends as any battle does, and shouts its own lines; camps and lords are led.
+    static void BandsLeaderless()
+    {
+        var c = Campaign.New(seed: 19);
+        var band = c.S.Parties.First(p => Campaign.RegularBand(p) && p.PatrolProvince >= 0);
+        foreach (var q in c.S.Parties) if (q != band && q != c.Player) q.Pos += new Vector2(5000, 5000);
+        band.Pos = c.Player.Pos + new Vector2(2, 0);
+        band.Breed = "reivers";
+        c.MusterBand(band, c.BandBudget);
+        var setup = c.PrepareBattle(band);
+        Check(setup.Options.Leaderless && setup.Options.Band == "bandit_reivers", "a regular band has no captain");
+        setup.Options.AutoPlayer = true;
+        var b = new Battle(setup.Seed, setup.Player, setup.Enemy, setup.Options);
+        Check(!b.Units.Any(u => u.Team == 1 && u.IsLeader) && !b.EnemyCaptain.Active, "none stands on the field");
+        Check(b.Units.Select((u, i) => u.Index == i).All(x => x), "men keep their places in the list");
+        Check(b.Goals.All(g => g.Id != "captain"), "and no goal asks for his head");
+        for (int i = 0; i < 60 * 600 && b.Winner < 0; i++) b.Update(1 / 60f);
+        Check(b.Winner >= 0, "the battle ends");
+        Check(b.Result().EnemyLeader == LeaderFate.Unhurt, "nobody's captain fell");
+        Check(!b.History.Any(h => h.Text.Contains("enemy captain")), "nor is one spoken of");
+        var lines = BattleBarks.All.Where(l => l.Culture.StartsWith("bandit")).Select(l => l.Text).ToHashSet();
+        var said = b.Spoken.Where(s => s.Team == 1).ToList();
+        Console.WriteLine($"winner {b.Winner} after {b.Time:0} s; they shout: " + string.Join(" / ", said.Select(s => s.Text)));
+        Check(said.Count > 0 && said.All(s => lines.Contains(s.Text)), "they shout brigands' lines");
+        foreach (var breed in new[] { "highwaymen", "poachers", "reivers", "corsairs", "deserters", "robbers" })
+        {
+            foreach (var t in new[] { "band_hail", "band_wary", "foe_taunt", "foe_jeer", "foe_waver", "foe_charge" })
+                Check(BattleBarks.All.Any(l => l.Topic == t && l.Culture == "bandit_" + breed), $"{breed} have their own {t}");
+            band.Breed = breed;
+            Check(c.BandQuip(band) != "", $"{breed} call across before the fight");
+        }
+        var camp = c.BanditCamps.First();
+        Check(!Campaign.RegularBand(camp) && !c.PrepareBattle(camp).Options.Leaderless && c.BandQuip(camp) == "", "a camp has its chief");
+        Check(!c.PrepareBattle(c.S.Parties.First(p => p.Kind == PartyKind.Lord)).Options.Leaderless, "a lord leads his men");
+    }
+
     /// 120 days with nobody playing: lords fight, bandits come and go, money moves; nothing breaks.
     static void CampaignRun()
     {
@@ -105,7 +181,7 @@ public static partial class SelfTest
                 Check(co.Men >= 0 && co.Wounded >= 0, "no negative men");
                 Check(co.Stacks.All(st => Troops.All.Any(t => t.Id == st.Troop) && st.Men >= 0 && st.Wounded >= 0), "troop ids stay valid");
                 Check(co.Stacks.All(st => st.Xp <= st.PoolCap + 1e-3f && st.Xp >= 0), $"{co.Name}: no pool over its cap");
-                Check(co.Stacks.All(st => Rules.Fits(co, st.Troop)), $"{co.Name}: every stack fits its company's role");
+                Check(co.Stacks.All(st => Rules.Fits(co, st.Troop)), $"{co.Name} of {p.Name} ({p.Kind}, {p.Breed}, {co.Role}: {string.Join(", ", co.Stacks.Select(st => $"{st.Men}+{st.Wounded} {st.Troop}"))}): every stack fits its company's role");
             }
         Check(c.S.Gold >= 0 && c.S.Factions.All(f => f.Treasury > -1), "no negative purses");
         Check(c.S.Parties.Count(p => p.Kind == PartyKind.Lord) >= 8, "lords keep the field");

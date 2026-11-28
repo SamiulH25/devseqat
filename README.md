@@ -250,7 +250,8 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   they muster, march at the pace of the slowest, fight side by side, and besiege an enemy seat (turning on a weaker one if it is too
   strong), or ride to relieve a seat of their own under siege. Lords put their work first: one in an army, at a siege, going to
   refit or following you rides past brigands and goblins unless they fall on him, and a free lord at war only hunts rabble on
-  his own realm's land. Rabble is slow (brigand bands of tier II and below, goblins); trained bands (tier IV and up) are quicker
+  his own realm's land. Roaming brigands near you outnumber you, up to 150 men, and their men
+  are worth half as much again as yours; they have no captain to cut down. Rabble is slow (brigand bands of tier II and below, goblins); trained bands (tier IV and up) are quicker
   than lords' men, and from tier III a band may be **robber knights**, all on horse and quicker still. Hover a lord to see
   whose army he rides in. Villages get threatened, the war score moves,
   the losing side sues for a 30-day truce, and the war resumes when it ends. Upkeep is weekly, a contract pays 85% of it, and unpaid men desert.

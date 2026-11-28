@@ -111,7 +111,7 @@ public sealed partial class Campaign
             o.CrusadeOn = -1;
             return;
         }
-        var host = S.Parties.Where(p => !p.Down && Hunted(def, p) && (p.Men >= CrusadeHost || p.Kind == PartyKind.Bandit && p.CharId >= 0))
+        var host = S.Parties.Where(p => !p.Down && Hunted(def, p) && (p.Men >= CrusadeHost && !RegularBand(p) || p.Kind == PartyKind.Bandit && p.CharId >= 0))
             .OrderByDescending(p => p.Men).ThenBy(p => p.Id).FirstOrDefault();
         if (host == null) return;
         o.CrusadeOn = host.Id;

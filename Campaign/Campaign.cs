@@ -152,6 +152,7 @@ public sealed partial class Campaign
         c.EnsureRulers();
         c.SyncOrders();
         if (making != null) c.ApplyMaking(making, capital);
+        c.MusterBands(evenInSight: true); // now that your company is what it is
         // The guided first fight: a weak band close by, scaled to your starting band when created without default levies.
         var first = new Party { Id = s.NextId++, Kind = PartyKind.Bandit, Breed = "highwaymen", Name = "Ditch Wolves", Pos = player.Pos + new Vector2(0, 16), Tier = 1, ChaseId = player.Id, Moving = true, TaskUntil = 72 };
         int wolfMen = making == null ? c.Scaled(9) : Math.Clamp(Math.Max(6, player.Men), 6, c.Scaled(9));
@@ -507,6 +508,7 @@ public sealed partial class Campaign
     void Hourly()
     {
         CairnsHourly(); // riding by a cairn of yours (C7)
+        MusterBands(); // brigands near you, out of sight, keep to your measure (BanditMuster.cs)
         EventsHourly(); // the events' director: the queue, the moments, perhaps a draw (EventDirector.cs)
         foreach (var p in S.Parties.ToList())
         {

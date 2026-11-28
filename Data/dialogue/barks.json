@@ -1704,6 +1704,576 @@
       "topic": "foe_charge",
       "culture": "bandit",
       "text": "Rush 'em! Strip 'em bare!"
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit",
+      "text": "That's a lot of boots for so few men."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit",
+      "text": "Purses on the grass. Swords after."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit",
+      "text": "We counted you twice. Took no time."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit",
+      "text": "Leave the mules and walk."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit",
+      "text": "Easy, now. Only looking."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit",
+      "text": "Nobody said they'd have mail."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit",
+      "text": "We could both use a different road."
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit",
+      "text": "I want that one's coat!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit",
+      "text": "Who gets the horse?"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit",
+      "text": "Share and share alike, lads!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit",
+      "text": "Mind the boots, they're mine!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit",
+      "text": "He's got rings! Check his fingers!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit",
+      "text": "Don't bleed on the cloak!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit",
+      "text": "Stop running, you're sweating in my shirt!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit",
+      "text": "No purse is worth this!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit",
+      "text": "Who said they'd be easy?"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit",
+      "text": "I'm owed a share! I'm leaving!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit",
+      "text": "All in! Last one gets no share!"
+    },
+    {
+      "topic": "foe_brace",
+      "culture": "bandit",
+      "text": "Riders! Get behind Big Tam!"
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_highwaymen",
+      "text": "Toll's gone up. It's everything."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_highwaymen",
+      "text": "The King's road. Our toll."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_highwaymen",
+      "text": "Stand and pay. Or lie down and pay."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_highwaymen",
+      "text": "Your carts look heavy. Let us help."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_highwaymen",
+      "text": "Wrong coach, lads."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_highwaymen",
+      "text": "Road's free today. Off you go."
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_highwaymen",
+      "text": "Stand and deliver, captain!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_highwaymen",
+      "text": "Toll's due! Count it out!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_highwaymen",
+      "text": "Never robbed a whole army before!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_highwaymen",
+      "text": "That's the toll paid!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_highwaymen",
+      "text": "Keep the change!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_highwaymen",
+      "text": "Check the saddlebags!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_highwaymen",
+      "text": "Let 'em pass! Let 'em pass!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_highwaymen",
+      "text": "Back to the ditch!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_highwaymen",
+      "text": "Collect the toll!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_highwaymen",
+      "text": "Pull 'em off the road!"
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_poachers",
+      "text": "Two legs, no antlers. Still in season."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_poachers",
+      "text": "We've had a bead on you since the ford."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_poachers",
+      "text": "Deer run better than you lot."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_poachers",
+      "text": "Lord's deer, lord's men. All one to us."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_poachers",
+      "text": "Too many dogs on this hunt."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_poachers",
+      "text": "Back in the trees, quiet."
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_poachers",
+      "text": "Aim for the plump one!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_poachers",
+      "text": "I'll have the captain mounted!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_poachers",
+      "text": "Stand still, it spoils the meat!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_poachers",
+      "text": "Got him through the haunch!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_poachers",
+      "text": "Deer don't scream like that!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_poachers",
+      "text": "My arrow! That one's mine!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_poachers",
+      "text": "They're in the trees! Scatter!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_poachers",
+      "text": "The warden never hit this hard!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_poachers",
+      "text": "Knives out! Gut and dress 'em!"
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_reivers",
+      "text": "We came for cattle. You'll do."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_reivers",
+      "text": "Our grandfathers robbed yours. Good days."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_reivers",
+      "text": "Nice horses. We'll ride them home."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_reivers",
+      "text": "Light your beacons. Nobody's coming."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_reivers",
+      "text": "Turn the herd. Not worth the riding."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_reivers",
+      "text": "There's easier beef over the hill."
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_reivers",
+      "text": "Ours by sundown, all of it!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_reivers",
+      "text": "That horse is wasted on you!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_reivers",
+      "text": "Say goodbye to your byre!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_reivers",
+      "text": "Catch the loose horse!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_reivers",
+      "text": "Cows put up more fight!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_reivers",
+      "text": "Rope him, he'll ransom!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_reivers",
+      "text": "Over the border! Ride!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_reivers",
+      "text": "Leave the beasts! Ride!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_reivers",
+      "text": "Ride 'em down! Mind the horses!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_reivers",
+      "text": "Through 'em and home!"
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_corsairs",
+      "text": "A fair tide, and you at the end of it."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_corsairs",
+      "text": "The benches want rowers."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_corsairs",
+      "text": "Strike your colours, landsman."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_corsairs",
+      "text": "We sold a captain last month. Poor price."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_corsairs",
+      "text": "Wind's turned. Back to the boats."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_corsairs",
+      "text": "That's no merchant."
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_corsairs",
+      "text": "Chains for the strong ones!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_corsairs",
+      "text": "Nail his banner to the mast!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_corsairs",
+      "text": "Over the side with him!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_corsairs",
+      "text": "You'll row nicely!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_corsairs",
+      "text": "He sinks like ballast!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_corsairs",
+      "text": "Mind the goods, we sell those!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_corsairs",
+      "text": "To the boats! Push off!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_corsairs",
+      "text": "Cut the lines! Leave them!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_corsairs",
+      "text": "Board 'em!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_corsairs",
+      "text": "Hooks and blades! Over the rail!"
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_deserters",
+      "text": "Pay's late with your lot too, I'd wager."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_deserters",
+      "text": "I held a line like yours. Once."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_deserters",
+      "text": "Our sergeant ran first. Good man."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_deserters",
+      "text": "Same drill, captain. No lord to keep the winnings."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_deserters",
+      "text": "I ran from better odds than this."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_deserters",
+      "text": "They've a captain. We had one. Look at us."
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_deserters",
+      "text": "They still salute you? Sweet!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_deserters",
+      "text": "What's he pay you? Is it late?"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_deserters",
+      "text": "I know that drill! Sloppy!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_deserters",
+      "text": "Dress your ranks! Ha!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_deserters",
+      "text": "Go home! I did!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_deserters",
+      "text": "Two months' wages, that coat!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_deserters",
+      "text": "I've run before! I can run again!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_deserters",
+      "text": "Not dying for free!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_deserters",
+      "text": "Like they taught us! Forward!"
+    },
+    {
+      "topic": "foe_brace",
+      "culture": "bandit_deserters",
+      "text": "Horse! You remember this bit!"
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_robbers",
+      "text": "I had a manor once. Yours will do."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_robbers",
+      "text": "Kneel and I may ransom you."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_robbers",
+      "text": "Spurs I earned. The road I took."
+    },
+    {
+      "topic": "band_hail",
+      "culture": "bandit_robbers",
+      "text": "A knight must eat, captain."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_robbers",
+      "text": "This is beneath us. Another day."
+    },
+    {
+      "topic": "band_wary",
+      "culture": "bandit_robbers",
+      "text": "That's good steel they carry."
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_robbers",
+      "text": "Draw, sir, or be ridden over!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_robbers",
+      "text": "I'll hang your shield in my hall!"
+    },
+    {
+      "topic": "foe_taunt",
+      "culture": "bandit_robbers",
+      "text": "Your armour, sir, or your neck!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_robbers",
+      "text": "My squire hits harder!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_robbers",
+      "text": "Yield, you're worth more whole!"
+    },
+    {
+      "topic": "foe_jeer",
+      "culture": "bandit_robbers",
+      "text": "Scratch the plate and you'll pay!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_robbers",
+      "text": "Save the horses!"
+    },
+    {
+      "topic": "foe_waver",
+      "culture": "bandit_robbers",
+      "text": "I'll not be taken by farmers!"
+    },
+    {
+      "topic": "foe_charge",
+      "culture": "bandit_robbers",
+      "text": "Lances! Earn your supper!"
+    },
+    {
+      "topic": "foe_brace",
+      "culture": "bandit_robbers",
+      "text": "Meet them, horse to horse!"
     }
   ]
 }

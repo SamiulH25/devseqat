@@ -177,9 +177,11 @@ public sealed partial class Campaign
             Id = S.NextId++, Kind = PartyKind.Bandit, Name = $"Rebels of {s.Name}", HomeId = s.Id, Tier = 2,
             Pos = s.Pos + new Vector2(rng.Range(-8, 8), rng.Range(-8, 8)) * Map.Spread, Moving = false, TaskUntil = (float)S.Hours + 24,
         };
-        p.Companies.Add(NewCompany(root, "infantry", Math.Min(men, Rules.CapOf(root, "infantry")), 0, s));
+        bool horse = Rules.TroopRole(root) == "horse"; // the steppe's people ride: horse stands only with horse
+        string first = horse ? "horse" : "infantry", second = horse ? "horse" : "spears";
+        p.Companies.Add(NewCompany(root, first, Math.Min(men, Rules.CapOf(root, first)), 0, s));
         int more = men - p.Men;
-        if (more > 0) p.Companies.Add(NewCompany(root, "spears", Math.Min(more, Rules.CapOf(root, "spears")), 0, s));
+        if (more > 0) p.Companies.Add(NewCompany(root, second, Math.Min(more, Rules.CapOf(root, second)), 0, s));
         p.Goal = p.Pos;
         S.Parties.Add(p);
         Log(s.Owner == Player.Id ? $"Your fief {s.Name} rises in revolt! {p.Men} rebels take the field." : $"{s.Name} rises against the {FactionNames[s.Faction]}.");

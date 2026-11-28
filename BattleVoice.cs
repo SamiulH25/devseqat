@@ -222,7 +222,7 @@ public sealed partial class Battle
         var speaker = PickSpeaker(s);
         if (speaker.Unit == null) return;
         string topic = s.Team == 0 ? "brace_call" : "foe_brace";
-        string line = BattleBarks.Pick(topic, speaker.Nature, Rng.Mix(s.StartCount, (int)(Time * 9), Spoken.Count), speaker.Unit.Type.Culture);
+        string line = BattleBarks.Pick(topic, speaker.Nature, Rng.Mix(s.StartCount, (int)(Time * 9), Spoken.Count), FoeVoice(s, speaker.Unit));
         if (line == "") return;
         lastBraceBarkAt = Time;
         squadBraceBarkAt[s] = Time;
@@ -271,6 +271,35 @@ public sealed partial class Battle
         Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, sq, Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: true));
     }
 
+    float lastJeerAt = -10;
+    bool bandOpened, bandWavered;
+
+    /// Whose lines an enemy company speaks: a regular brigand band talks as its trade, deserters and all; others as their people.
+    string FoeVoice(Squad s, Unit u) => s.Team == 1 && Options.Band != "" ? Options.Band : u.Type.Culture;
+
+    /// A brigand band on the field: one shout as it closes, jeers while it fights, a panic when half of a company is down.
+    void BandBarks()
+    {
+        if (!Player.Active || Time < 2.5f) return;
+        foreach (var s in Squads)
+        {
+            if (s.Team != 1 || s.Alive < 3 || Vector2.DistanceSquared(s.Center, Player.Pos) > 45f * 45f) continue;
+            bool waver = !bandWavered && bandOpened && s.Alive * 2 < s.StartCount;
+            if (!waver && bandOpened && Time - lastJeerAt < 16f) continue;
+            string topic = waver ? "foe_waver" : !bandOpened ? "foe_taunt" : "foe_jeer";
+            var sp = PickSpeaker(s);
+            if (sp.Unit == null) continue;
+            string text = BattleBarks.Pick(topic, "", Rng.Mix(s.StartCount, (int)(Time * 3), Spoken.Count), Options.Band);
+            if (text == "") continue;
+            bandWavered |= waver;
+            bool first = !bandOpened;
+            bandOpened = true;
+            lastJeerAt = Time;
+            Spoken.Add(new Said(0, sp.Name, text, Time, s, Key: first, Team: 1, Mood: VoiceMood.Hostile, Culture: sp.Unit.Type.Culture));
+            return;
+        }
+    }
+
     /// Periodic read-only check for battlefield vocal stims: clash cries, flank/waver warnings,
     /// archer volleys & dry quivers, enemy charges & taunts, and player-nearby rallies.
     void CheckBattleBarks()
@@ -296,6 +325,8 @@ public sealed partial class Battle
                 break;
             }
         }
+
+        if (Options.Band != "") BandBarks(); // brigands have no captain to taunt you: the men do it
 
         // 2. First big melee clash cry (once per battle when the lines meet)
         if (!clashSpoken && Time > 6.5f)
@@ -407,7 +438,7 @@ public sealed partial class Battle
                     if (Vector2.DistanceSquared(s.Center, Player.Pos) > 36f * 36f) continue;
                     var sp = PickSpeaker(s);
                     if (sp.Unit == null) continue;
-                    string text = BattleBarks.Pick("foe_charge", sp.Nature, Rng.Mix(s.StartCount, (int)Time, 91), sp.Unit.Type.Culture);
+                    string text = BattleBarks.Pick("foe_charge", sp.Nature, Rng.Mix(s.StartCount, (int)Time, 91), FoeVoice(s, sp.Unit));
                     if (text != "")
                     {
                         lastFoeChargeBarkAt = lastTacticalBarkAt = Time;

@@ -455,7 +455,12 @@ build differs:
   sight and within `BanditNearRange` sights of him, and his country is topped up to `BanditNearMin` (3) bands a day even past the cap
   (`Campaign.BanditVillage`, `BanditsNearPlayer`), so there is always a fight within reach. Both counts scale with `WorldMap.ProvinceScale`: the numbers in `Data/campaign.json` are quoted
   against the original 26-province map, so on the 60-province map the world holds around 190 bands (`Campaign.BanditsWanted`).
-  A band's strength still scales with the campaign day (`BanditBandMin/Max`, `BanditGrowPerDays`, `BanditTierPerDays`), so brigandry
+  A roaming band within `BanditReach` of you is mustered against your party (`Campaign/BanditMuster.cs`): its men cost 1.5 times what
+  yours do (`BanditWorth`), so your troops' kind and cost set its size and tier; it outnumbers you up to 150 men (`BanditMenMax` x
+  ArmyScale), cutthroats filling out dear trades. It changes only out of your sight. Several bands join one fight only within the cap,
+  bands in your reach crown no brigand king, and orders call no crusade on a regular band. `Party.Tier` stays the day's (pace,
+  auto-resolve's tier gap). Regular bands have no captain; camps, kings, pretenders and rebels do.
+  A band far from you scales with the campaign day (`BanditBandMin/Max`, `BanditGrowPerDays`, `BanditTierPerDays`), so brigandry
   stays a threat instead of free loot. Bands are opportunists: `BanditThink` runs from anything within 1.2× its strength and only
   falls on a party below 0.9×, which keeps many small bands from grinding the lords to nothing.
 - **Lords pick fights.** `LordAggression` (0.35 a day) has a lord with no enemy in sight march for the nearest enemy province

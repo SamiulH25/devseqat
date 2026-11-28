@@ -181,6 +181,8 @@ public sealed partial class Campaign
             Pos = pos, Goal = pos, PatrolProvince = prov.Id, Tier = tier,
         };
         FillOutlawCompanies(band, camp.Breed, tier, men, prov);
+        if (Musters(band) && Vector2.Distance(pos, Player.Pos) <= BanditReach) MusterBand(band, BandBudget); // yours to meet: measured against you
+        else HoldToCap(band);
         S.Parties.Add(band);
         camp.NextRaid = (float)S.Hours + (3.5f + rng.Range(0f, 2.5f)) * 24;
         return band;
@@ -245,6 +247,8 @@ public sealed partial class Campaign
             Pos = pos, Goal = pos, PatrolProvince = prov.Id, Tier = tier,
         };
         FillOutlawCompanies(band, breed, tier, men, prov);
+        if (Musters(band) && Vector2.Distance(pos, Player.Pos) <= BanditReach) MusterBand(band, BandBudget); // yours to meet: measured against you
+        else HoldToCap(band);
         S.Parties.Add(band);
     }
 
@@ -259,6 +263,9 @@ public sealed partial class Campaign
         else if (taker != null)
             LogAll($"{taker.Name} clears {camp.Name}.");
     }
+
+    /// How many bands hunt you at once; the rest go about their business.
+    const int BandHunters = 2;
 
     /// Archetype-driven outlaw AI: camps hold fast; highwaymen stalk caravans; poachers keep to woods;
     /// reivers and robber knights range wide and strike boldly; deserters hold their nerve better.
@@ -292,7 +299,9 @@ public sealed partial class Campaign
             }
         }
 
-        if (near.Where(q => !q.Lair && q.Breed is not ("troll" or "undead" or "wyvern" or "bear") && Rules.Strength(q) * Dread(q) < me * chaseRatio)
+        // Bands near you are always the bigger (BanditMuster.cs), so without this every one of them would come for you at once.
+        bool crowded = S.Parties.Count(q => q != p && q.Kind == PartyKind.Bandit && !q.Down && q.ChaseId == Player.Id) >= BandHunters;
+        if (near.Where(q => !q.Lair && q.Breed is not ("troll" or "undead" or "wyvern" or "bear") && !(crowded && q == Player) && Rules.Strength(q) * Dread(q) < me * chaseRatio)
             .OrderBy(q => Vector2.Distance(q.Pos, p.Pos)).FirstOrDefault() is Party prey)
         {
             p.ChaseId = prey.Id; p.Moving = true; p.Task = "hunt"; p.TaskUntil = (float)S.Hours + 4;
@@ -312,6 +321,10 @@ public sealed partial class Campaign
             p.Goal = anchor + new Vector2(rng.Range(-10, 10), rng.Range(-10, 10)) * Map.Spread;
         else
             p.Goal = p.Pos + new Vector2(rng.Range(-18, 18), rng.Range(-18, 18)) * Map.Spread;
+        // Too many in your country: those you cannot see drift off, or bands nothing can beat would gather round you.
+        var out_ = p.Pos - Player.Pos;
+        if (Musters(p) && out_.Length() > PlayerSight && out_.Length() < BanditReach && BanditsNearPlayer > B.BanditNearMax)
+            p.Goal = p.Pos + Vector2.Normalize(out_) * 24 * Map.Spread;
         p.Moving = true; p.TaskUntil = (float)S.Hours + 2.5f;
     }
 

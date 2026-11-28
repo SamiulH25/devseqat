@@ -38,7 +38,7 @@ partial class Battle
             "cavalry" => Squads.Any(s => s.Team == 1 && s.Cavalry),
             "quick" => !Options.Siege,
             "hand" => !Options.PlayerWounded,
-            "captain" => !scripted,
+            "captain" => !scripted && !Options.Leaderless,
             "banner" => Options.Banner && Bearer != null,
             "bringhome" => anyNamed,
             "hunters" or "stand" => false, // never drawn: they come in the fight (BattleHunt.cs)
