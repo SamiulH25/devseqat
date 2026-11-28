@@ -268,7 +268,7 @@ public partial class Campaign
         barrow.Companies.Add(NewCompany("skeleton", "infantry", bones, 0));
         barrow.Companies.Add(NewCompany("wight", "infantry", Math.Max(1, bones / 8), 0));
         barrow.Companies.Add(NewCompany("wraith", "infantry", Math.Max(1, bones / 14), 0));
-        barrow.Companies.Add(NewCompany("barrow_king", "infantry", 1, 0));
+        barrow.Companies.Add(NewCompany("barrow_king", Rules.TroopRole("barrow_king"), 1, 0));
         S.Parties.Add(barrow);
         Deed($"The grave field in {prov.Title} has become a barrow.", "wild");
         return barrow;

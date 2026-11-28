@@ -216,7 +216,7 @@ public partial class Campaign
         if (longNight)
         {
             seat.Companies.Add(NewCompany("necromancer", "casters", 1, 0));
-            seat.Companies.Add(NewCompany("barrow_king", "infantry", 2, 0));
+            seat.Companies.Add(NewCompany("barrow_king", Rules.TroopRole("barrow_king"), 2, 0));
             seat.Companies.Add(NewCompany("wraith", "infantry", Math.Max(4, Scaled(6)), 0));
             seat.Companies.Add(NewCompany("wight", "infantry", Math.Max(6, Scaled(10)), 0));
             seat.Companies.Add(NewCompany("skeleton", "infantry", Math.Max(20, Scaled(35)), 0));
@@ -263,7 +263,7 @@ public partial class Campaign
         };
         if (longNight)
         {
-            host.Companies.Add(NewCompany("barrow_king", "infantry", 1, 0));
+            host.Companies.Add(NewCompany("barrow_king", Rules.TroopRole("barrow_king"), 1, 0));
             host.Companies.Add(NewCompany("wraith", "infantry", Math.Max(2, Scaled(3)), 0));
             host.Companies.Add(NewCompany("skeleton", "infantry", Math.Max(16, Scaled(26)), 0));
         }

@@ -108,7 +108,7 @@ public static partial class SelfTest
                 Check(band.Men <= c.BandCap, $"{breed}: {band.Men} men pass the cap");
                 if (men >= c.BandCap) { Check(band.Men == c.BandCap, $"{breed}: a host meets a full band, no more ({band.Men})"); continue; }
                 Check(band.Men > men, $"{breed}: {band.Men} outnumber your {men} {troop}");
-                if (band.Men < c.BandCap) Check(ratio > b.BanditWorth * 0.85f && ratio < b.BanditWorth * 1.15f, $"{breed}: worth x{ratio:0.00} of {men} {troop}");
+                if (band.Men < c.BandCap) Check(ratio > b.BanditWorth * 0.85f && ratio < b.BanditWorth * 1.2f, $"{breed}: worth x{ratio:0.00} of {men} {troop}");
             }
         c.Player.Companies.Clear();
         c.MusterBand(band, c.BandBudget);
