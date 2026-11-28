@@ -477,3 +477,7 @@ build differs:
   chains each (tiers III-VI) reached by `upgradesTo` from their line troops, as the Crown and the Northmarch already had. Goblin
   holdouts at full strength may be led by a warlord (tier VI), and a great host of the dead raises wights, with a death knight once
   the Omen stirs.
+- **What a holdout holds** (`Campaign.Grow`, 2026-11-28; test `HoldoutMix`). Of its cap (135 at ArmyScale 3) archers join from a
+  quarter, hobgoblins from three eighths, warg riders from half, and a boss at `HoldoutBossMen` (25, so 75 men). Goblins, archers and
+  riders have 0.1 `pierce`, hobgoblins 0.2. Aim: about 60 goblins is an even fight for 40 tier I-II foot without the captain. Starting
+  the elites lower still (a boss at 60, about 8 hobgoblins) made 60 unbeatable for them, as did more goblin damage.

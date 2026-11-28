@@ -2826,6 +2826,7 @@
       "upgradeXp": 0,
       "hp": 45,
       "damage": 12,
+      "pierce": 0.1,
       "armor": 0,
       "reach": 1.5,
       "windup": 0.45,
@@ -2859,6 +2860,7 @@
       "upgradeXp": 0,
       "hp": 40,
       "damage": 9,
+      "pierce": 0.1,
       "armor": 0,
       "reach": 1.4,
       "windup": 0.4,
@@ -2911,7 +2913,7 @@
         "weapon": "axe",
         "face": "goblin"
       },
-      "pierce": 0.12
+      "pierce": 0.2
     },
     {
       "id": "goblin_boss",
@@ -3028,6 +3030,7 @@
       "upgradeXp": 0,
       "hp": 50,
       "damage": 15,
+      "pierce": 0.1,
       "armor": 1,
       "reach": 1.7,
       "windup": 0.45,

@@ -184,8 +184,9 @@ public partial class Campaign
         CrisisDaily();
     }
 
-    /// A holdout breeds goblins up to its cap; a big one gains hobgoblins, archers and, once, a boss.
-    void Grow(Party lair)
+    /// A holdout breeds goblins up to its cap. Archers join from a quarter of it, hobgoblins from three eighths, warg riders
+    /// from half, and once (`HoldoutBossMen`) a boss.
+    internal void Grow(Party lair)
     {
         int cap = Scaled(B.HoldoutMaxMen);
         if (lair.Men >= cap && lair.Tier == 4 && rng.Chance(0.05f) && lair.Companies.Any(c => c.Stacks.Any(st => st.Troop == "goblin_boss" && st.Men > 0)))
@@ -198,10 +199,10 @@ public partial class Campaign
         if (lair.Men >= cap) return;
         Recruit(lair, "goblin", "infantry", Math.Min(cap - lair.Men, Math.Max(1, Scaled(B.HoldoutGrowPerDay))));
         if (lair.Men >= cap) return;
-        if (lair.Men >= cap / 3 && rng.Chance(0.4f)) Recruit(lair, "goblin_archer", "archers", Scaled(1));
-        if (lair.Men >= cap / 2 && rng.Chance(0.3f)) Recruit(lair, "hobgoblin", "infantry", Scaled(1));
+        if (lair.Men >= cap / 4 && rng.Chance(0.4f)) Recruit(lair, "goblin_archer", "archers", Scaled(1));
+        if (lair.Men >= cap * 3 / 8 && rng.Chance(0.25f)) Recruit(lair, "hobgoblin", "infantry", Scaled(1));
         if (lair.Stage >= 1 && rng.Chance(0.2f) && lair.Companies.Where(c => c.Troop == "goblin_shaman").Sum(c => c.Men) < 2) Recruit(lair, "goblin_shaman", "casters", 1); // WI5: shamans in warrens & holds
-        if (lair.Men >= cap * 2 / 3 && rng.Chance(0.25f)) Recruit(lair, "goblin_wolf_rider", "horse", Scaled(1)); // a big holdout tames wargs
+        if (lair.Men >= cap / 2 && rng.Chance(0.25f)) Recruit(lair, "goblin_wolf_rider", "horse", Scaled(1)); // a big holdout tames wargs
         if (lair.Men >= Scaled(B.HoldoutBossMen) && !lair.Companies.Any(c => c.Stacks.Any(st => st.Troop == "goblin_boss" && st.Men > 0)))
         {
             Recruit(lair, "goblin_boss", "infantry", 1);

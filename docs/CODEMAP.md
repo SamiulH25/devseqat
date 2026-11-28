@@ -576,8 +576,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/MapIndex.cs (196 lines)
 - **MapIndex** (class, L9): MapIndex:24, Fill:71, Always:111, Within:114, SegDist:116, CellOf:123, ProvinceAt:130, RoadDist:145, NearRoad:162, RiverDist:178
 
-## Campaign/Monsters.cs (332 lines)
-- **Campaign** (class, L10): Wild:18, Plural:24, SpawnWolfPack:31, WolfThink:54, SpawnTroll:85, TrollThink:109, SpawnHoldout:132, MonstersDaily:155, Grow:188, Recruit:212, SendRaiders:221, MonsterThink:248, Plunder:300, Rejoin:314, HoldoutCleared:324
+## Campaign/Monsters.cs (333 lines)
+- **Campaign** (class, L10): Wild:18, Plural:24, SpawnWolfPack:31, WolfThink:54, SpawnTroll:85, TrollThink:109, SpawnHoldout:132, MonstersDaily:155, Grow:189, Recruit:213, SendRaiders:222, MonsterThink:249, Plunder:301, Rejoin:315, HoldoutCleared:325
 
 ## Campaign/Muster.cs (77 lines)
 - **Campaign** (class, L7): Demesne:10, MusterRecruits:14, MusterPrice:17, CannotMuster:21, Muster:28, CastleYard:47, GranaryDays:50, GranaryPrice:54, BuyFromGranary:57, CastleStablesWeekly:72
@@ -1235,8 +1235,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/CompanyTests.cs (527 lines)
 - **SelfTest** (class, L6): MenHaveFaces:10, MenHaveNatures:46, MenHaveTies:81, MoveMenBetween:145, CampKnowsMood:175, CampEvents:198, CampTalk:257, RollChoices:284, CursorsBuild:371, LoseUntilFallen:383, BookOfTheFallen:403, GravesOnTheMap:424, CaptainCanDie:468, NamedMenAffectBattle:493
 
-## Tests/CreatureTests.cs (772 lines)
-- **SelfTest** (class, L6): HoldoutTrace:11, Holdouts:23, GoblinBattle:91, WolfTrace:138, Wolves:156, WolfRiders:221, BeastsWeighed:245, Trolls:282, TrollsAbroad:347, UndeadAbroad:377, PlayerCreatures:432, TrollTrace:504, Undead:529, UndeadTrace:588, GraveTrace:611, WildnessAndLairs:626, WildRosterAndHunts:689, LegendaryAndCrisis:734
+## Tests/CreatureTests.cs (797 lines)
+- **SelfTest** (class, L6): HoldoutTrace:11, Holdouts:23, HoldoutMix:91, GoblinBattle:116, WolfTrace:163, Wolves:181, WolfRiders:246, BeastsWeighed:270, Trolls:307, TrollsAbroad:372, UndeadAbroad:402, PlayerCreatures:457, TrollTrace:529, Undead:554, UndeadTrace:613, GraveTrace:636, WildnessAndLairs:651, WildRosterAndHunts:714, LegendaryAndCrisis:759
 
 ## Tests/EffectTests.cs (182 lines)
 - **SelfTest** (class, L6): NoPassives:9, EffectsValidate:19, PassivesByTier:28, PassivesBite:49, SignaturesBite:76, AuraReachesCompanies:137, PassivesOnlyAdd:156

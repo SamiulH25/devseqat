@@ -87,6 +87,31 @@ public static partial class SelfTest
         Check(c.S.Parties.Where(p => p.Kind == PartyKind.Monster).All(p => p.Faction < 0 && p.Companies.All(co => co.Stacks.All(st => st.Type.Wild))), "goblin parties hold only goblins");
     }
 
+    /// A holdout's mix by size: plain goblins when small, archers and hobgoblins by 60 strong, riders and a boss when big.
+    static void HoldoutMix()
+    {
+        var c = Campaign.New(61);
+        var lair = c.Holdouts.First();
+        int Of(string troop) => lair.Companies.Where(co => co.Troop == troop).Sum(co => co.Men);
+        int archers = 0, hobs = 0;
+        for (int k = 0; k < 20; k++)
+        {
+            lair.Companies.Clear();
+            lair.Tier = 1;
+            lair.Companies.Add(c.NewCompany("goblin", "infantry", c.Scaled(Balance.Get().HoldoutStartMen), 0));
+            c.Grow(lair);
+            Check(Of("hobgoblin") == 0 && Of("goblin_boss") == 0, "a young holdout is goblins only");
+            for (int d = 0; d < 100 && lair.Men < c.Scaled(20); d++) c.Grow(lair);
+            archers += Of("goblin_archer"); hobs += Of("hobgoblin");
+            Check(Of("goblin_boss") == 0 && Of("goblin") > lair.Men / 2, "a middling holdout is mostly goblins, with no boss yet");
+            for (int d = 0; d < 100 && lair.Men < c.Scaled(Balance.Get().HoldoutBossMen) + 1; d++) c.Grow(lair);
+            c.Grow(lair);
+            Check(Of("goblin_boss") == 1 && lair.Tier == 4, "a big holdout has one boss");
+        }
+        Check(archers >= 40 && hobs >= 20, $"a holdout of 60 has archers and hobgoblins ({archers / 20f:0.0}, {hobs / 20f:0.0})");
+        Check(Troops.Get("goblin").Pierce > 0 && Troops.Get("hobgoblin").Pierce > Troops.Get("goblin").Pierce, "goblin blades bite armour, hobgoblin axes more");
+    }
+
     /// Goblins in battle: a loose mob that breaks early and comes back, until its boss falls.
     static void GoblinBattle()
     {

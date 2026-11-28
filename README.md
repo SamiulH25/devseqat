@@ -203,7 +203,8 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   the map; ride to one to search, pray, rest or ask. Merchant caravans and pilgrims travel the roads: buy from them, ask their
   news, or rob them (their realm will not forget). Village elders ask for small jobs anyone may take (wolves, goblins, a
   stolen daughter, grain, militia drill); towns add caravan escorts and ransoms; lords may send you after a lost sword.
-- **Monsters:** the wilds are thick with them, and no monster is led by a man. A goblin holdout is ruled by its Goblin Chieftain;
+- **Monsters:** the wilds are thick with them, and no monster is led by a man. A goblin holdout is ruled by its Goblin Chieftain,
+  gains archers and hobgoblins well before it is full, then warg riders and a boss, and its blades bite through some armour;
   a wolf pack runs behind an alpha; spider nests in the deep woods breed, send hunting bands out at night and are ruled by a
   Brood Mother who lays spiderlings as she fights; cave bears sleep by night and maul anyone who strays near by day; trolls
   hunt by night; and wyverns roost in the hills and hunt by day, ravaging villages and carrying off flocks. In battle a spider's
