@@ -223,7 +223,7 @@ sealed class Shading : IDisposable
         if (scene == null || scene.Width != pp.BackBufferWidth || scene.Height != pp.BackBufferHeight)
         {
             scene?.Dispose();
-            scene = new RenderTarget2D(gd, pp.BackBufferWidth, pp.BackBufferHeight, false, SurfaceFormat.Color, DepthFormat.Depth24);
+            scene = new RenderTarget2D(gd, pp.BackBufferWidth, pp.BackBufferHeight, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
         }
         return scene;
     }
@@ -277,6 +277,35 @@ sealed class Shading : IDisposable
     {
         var (s, nd) = PixelTargets(scale);
         PixelPostTo(null, s, nd, scale, tint, bloom, awe, moment, warp, outlineCfg);
+    }
+
+    public static readonly BlendState DepthOnlyBlend = new() { ColorWriteChannels = ColorWriteChannels.None };
+
+    /// Composite low-res pixel-art units/animals (with transparent background) over a high-res world target.
+    public void PixelCompositeTo(RenderTarget2D dest, RenderTarget2D s, RenderTarget2D nd, int scale, Vector3? tint = null, Vector4? outlineCfg = null)
+    {
+        var cfg = outlineCfg ?? new Vector4(0.95f, 0.85f, 0.90f, 1.0f);
+        if (cfg.W <= 0.5f) cfg.W = 1.0f;
+        gd.SetRenderTarget(dest);
+        gd.BlendState = BlendState.NonPremultiplied;
+        gd.DepthStencilState = DepthStencilState.None;
+        gd.RasterizerState = RasterizerState.CullNone;
+        PixelPost.Parameters["Scene"].SetValue(s);
+        PixelPost.Parameters["NormDepth"].SetValue(nd);
+        PixelPost.Parameters["Texel"].SetValue(new Vector2(1f / s.Width, 1f / s.Height));
+        var g = Looks.Grade;
+        PixelPost.Parameters["Grade"].SetValue(new Vector4(g.X * (1 - 0.55f * Ironfield.Sky.NightHue), g.Y, g.Z, scale));
+        PixelPost.Parameters["Tint"].SetValue(new Vector4(tint ?? Vector3.One, 0));
+        PixelPost.Parameters["Awe"].SetValue(Vector4.Zero);
+        PixelPost.Parameters["Moment"].SetValue(Vector4.Zero);
+        PixelPost.Parameters["Warp"]?.SetValue(0f);
+        PixelPost.Parameters["Time"].SetValue((float)(Environment.TickCount64 % 100000) / 1000f);
+        PixelPost.Parameters["OutlineCfg"].SetValue(cfg);
+        var sunScr = new Vector2(-Ironfield.World.SunDir.X, Ironfield.World.SunDir.Y);
+        if (sunScr.LengthSquared() > 1e-4f) sunScr.Normalize(); else sunScr = new Vector2(0.55f, -0.75f);
+        PixelPost.Parameters["SunScreen"]?.SetValue(new Vector2(sunScr.X, -sunScr.Y));
+        PixelPost.CurrentTechnique.Passes[0].Apply();
+        gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
     }
 
     /// Composite any paired Scene + NormDepth targets into `dest` (null = back buffer) through PixelPost.

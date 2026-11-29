@@ -705,10 +705,7 @@ sealed partial class MapScreen
             if (do3D)
             {
                 FrameProf.Begin("worldDraw");
-                var (pCol, pNd) = sh.PixelTargets(pScale);
-                gd.SetRenderTarget(pNd);
-                gd.Clear(Color.Transparent);
-                gd.SetRenderTarget(pCol);
+                gd.SetRenderTarget(sh.Scene());
                 gd.Clear(World.Horizon);
                 world!.DrawShaded(sh, view, proj, eye, time, shadows);
                 FrameProf.End("worldDraw");
@@ -718,13 +715,20 @@ sealed partial class MapScreen
                 if (units3D.N > 0)
                 {
                     FrameProf.Begin("u3dDraw");
+                    var (pCol, pNd) = sh.PixelTargets(pScale);
+                    gd.SetRenderTarget(pNd);
+                    gd.Clear(Color.Transparent);
+                    gd.SetRenderTarget(pCol);
+                    gd.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Transparent, 1f, 0);
+                    world!.DrawDepthOnly(sh, view, proj, eye, time);
                     gd.SetRenderTargets(pCol, pNd);
                     sh.Setup(sh.Unit3D, view * proj, eye, time, shadows, 1.2f);
                     sh.Unit3D.Parameters["View"].SetValue(view);
                     DrawUnits3D(sh.Unit3D, "Unit3D");
-                    gd.SetRenderTarget(pCol);
+                    sh.PixelCompositeTo(sh.Scene(), pCol, pNd, pScale, Sky.Grade);
                     FrameProf.End("u3dDraw");
                 }
+                gd.SetRenderTarget(sh.Scene());
                 BuildSmoke(view);
                 if (soft.N > 0)
                 {
@@ -733,7 +737,7 @@ sealed partial class MapScreen
                 }
                 FrameProf.Begin("linesAndPost");
                 DrawLines();
-                sh.PixelPostToScreen(pScale, Sky.Grade);
+                sh.PostToScreen(Settings.Current.Fxaa, Sky.Grade);
                 FrameProf.End("linesAndPost");
                 if (FrameProf.On) { FrameProf.Count("bearers", bearers.Count); FrameProf.Count("u3dTris", units3D.N / 3); }
             }

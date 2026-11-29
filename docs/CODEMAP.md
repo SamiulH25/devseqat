@@ -251,8 +251,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.cs (780 lines)
 - **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:233, StageCommandView:249, BenchStage:259, FinishCampaignBattle:300, BeginQuickBattle:316, NewBattle:343, WithMages:388, SetWorld:396, SetCommand:412, Pressed:426, Update:434, PlaySounds:582, PlayPlayerSounds:611, Soundscape:633, SyncHud:727, MenuChoice:762
 
-## BattleScreen.Draw.cs (1488 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:60, Total3DVerts:177, Total3DInstances:178, DrawBlobs:180, EaseFacings:222, Spray:238, Effects:251, AtmosphereFx:323, GroundSteps:369, BuildSprites:449, EnsureSkinned:691, DrawUnits3D:699, LensFill:767, SpriteStates:770, DrawSpritesBasic:778, DrawSpritesShaded:788, DrawSoft:799, Line:813, G:814, OrderArrows:823, OrderArrowLines:825, FortressPointRings:841, Ring:852, DashedRing:863, SelectionBox:878, Band:911, BeamQuad:933, BattleTutorialRibbon:958, TorchRow:1005, Precipitation:1015, Fall:1026, Stakes:1046, SpellColor:1080, Spells:1086, AuraGlow:1102, ChampionGlow:1112, PlayerGlow:1125, PendingFormsDrawn:1139, RouteDots:1164, PlanHook:1177, DrawLines:1207, Quad3:1339, DrawFootprintDisc:1346, DrawFormationFootprints:1361, DrawCommandBanner:1388
+## BattleScreen.Draw.cs (1482 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:60, Total3DVerts:171, Total3DInstances:172, DrawBlobs:174, EaseFacings:216, Spray:232, Effects:245, AtmosphereFx:317, GroundSteps:363, BuildSprites:443, EnsureSkinned:685, DrawUnits3D:693, LensFill:761, SpriteStates:764, DrawSpritesBasic:772, DrawSpritesShaded:782, DrawSoft:793, Line:807, G:808, OrderArrows:817, OrderArrowLines:819, FortressPointRings:835, Ring:846, DashedRing:857, SelectionBox:872, Band:905, BeamQuad:927, BattleTutorialRibbon:952, TorchRow:999, Precipitation:1009, Fall:1020, Stakes:1040, SpellColor:1074, Spells:1080, AuraGlow:1096, ChampionGlow:1106, PlayerGlow:1119, PendingFormsDrawn:1133, RouteDots:1158, PlanHook:1171, DrawLines:1201, Quad3:1333, DrawFootprintDisc:1340, DrawFormationFootprints:1355, DrawCommandBanner:1382
 
 ## BattleScreen.Effects.cs (379 lines)
 - **BattleScreen** (class, L7): KickDir:15, UpdateCamKick:21, Feel:34, Kick:81, Shake:84, AddMark:101, LeaveMarks:111, DrawMarks:125, Stamp:150, Trample:159, MenMap:177, TrampleTexture:200, RearOf:217, BannerFalls:239, DrawFallingBanners:250, ResetCombatFx:271, AddSparkFlash:273, TrackSlashes:287, DrawCombatFx:310
@@ -944,8 +944,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Castle.cs (58 lines)
 - **MapScreen** (class, L6): MusterTab:8
 
-## MapScreen.cs (1391 lines)
-- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:176, ShowResults:200, Pressed:208, Update:212, readonly:318, LaterTips:332, Pan:356, ScreenKeys:358, OpenScreen:366, Soundscape:377, CameFrom:471, Camera:473, Rename:497, Trails:510, MapPick:530, OnScreen:536, PickAt:551, ClickWorld:583, Ground:592, Draw:606, UpdateBearers:788, FinishLife:847, UpdateLife:854, BuildSprites:890, BuildSpritesInner:897, BuildUnits3D:904, DrawUnits3D:929, DrawSprites:940, BuildSmoke:952, DrawSoft:1044, Surface:1058, G:1060, DrawLines:1062, MapWeather:1123, DrawMapAmbience:1146, Stage:1209
+## MapScreen.cs (1395 lines)
+- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:176, ShowResults:200, Pressed:208, Update:212, readonly:318, LaterTips:332, Pan:356, ScreenKeys:358, OpenScreen:366, Soundscape:377, CameFrom:471, Camera:473, Rename:497, Trails:510, MapPick:530, OnScreen:536, PickAt:551, ClickWorld:583, Ground:592, Draw:606, UpdateBearers:792, FinishLife:851, UpdateLife:858, BuildSprites:894, BuildSpritesInner:901, BuildUnits3D:908, DrawUnits3D:933, DrawSprites:944, BuildSmoke:956, DrawSoft:1048, Surface:1062, G:1064, DrawLines:1066, MapWeather:1127, DrawMapAmbience:1150, Stage:1213
 
 ## MapScreen.Dialogs.cs (241 lines)
 - **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:75, BeatPanel:143, GameOverPanel:169, StoryFaceRow:187, MenuPanel:213, SavesPanel:229
@@ -1137,9 +1137,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SettingsScreen.cs (223 lines)
 - **SettingsScreen** (class, L7): readonly:20, SettingsScreen:22, Update:24, Close:42, Draw:50
 
-## Shading.cs (312 lines)
+## Shading.cs (341 lines)
 - **Quality** (enum, L8)
-- **Shading** (class, L12): Source:39, Shading:49, AimSun:137, Setup:181, Blank:213, Scene:220, PostToScreen:235, PixelPostToScreen:276, PixelPostTo:283, Dispose:307
+- **Shading** (class, L12): Source:39, Shading:49, AimSun:137, Setup:181, Blank:213, Scene:220, PostToScreen:235, PixelPostToScreen:276, PixelCompositeTo:285, PixelPostTo:312, Dispose:336
 
 ## SkinnedMesh3D.cs (229 lines)
 - **VertexPNCTBW** (struct, L10)
@@ -1363,9 +1363,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## VoiceSpeech.cs (135 lines)
 - **VoiceSpeech** (class, L6): NoteEv:10, Render:14, CleanLetters:124
 
-## World.cs (1380 lines)
+## World.cs (1394 lines)
 - **VertexPNCT** (struct, L7): VertexPNCT:19
-- **World** (class, L25): Baked:50, World:59, World:63, Checksum:81, Mark:113, Upload:122, Image:147, FoliageBuffer:154, RebuildFoliage:162, Lit:170, Draw:188, SetFog:215, DrawShaded:222, DrawShadowCasters:250, DrawGeometry:260, SetExtra:297, Dispose:299, Smooth:312, GroundColor:319, BuildDetail:400, WorldToMinimap:454, MinimapToWorld:455, BuildSky:459, BuildFoliage:481, Item:533, DrawTerrain:582, DrawFoliage:615, Jitter:644, Broadleaf:650, Pine:667, Bush:681, Rock:691, House:703, Windows:732, Chimney:762, Village:770, Town:783, SiteModel:819, Wheel:930, Wagon:965, TownHouse:1027, TowerHouse:1036, GreatCastle:1061, Castle:1099, Grass:1117, Skirt:1173
+- **World** (class, L25): Baked:50, World:59, World:63, Checksum:81, Mark:113, Upload:122, Image:147, FoliageBuffer:154, RebuildFoliage:162, Lit:170, Draw:188, SetFog:215, DrawShaded:222, DrawDepthOnly:250, DrawShadowCasters:264, DrawGeometry:274, SetExtra:311, Dispose:313, Smooth:326, GroundColor:333, BuildDetail:414, WorldToMinimap:468, MinimapToWorld:469, BuildSky:473, BuildFoliage:495, Item:547, DrawTerrain:596, DrawFoliage:629, Jitter:658, Broadleaf:664, Pine:681, Bush:695, Rock:705, House:717, Windows:746, Chimney:776, Village:784, Town:797, SiteModel:833, Wheel:944, Wagon:979, TownHouse:1041, TowerHouse:1050, GreatCastle:1075, Castle:1113, Grass:1131, Skirt:1187
 
 ## World.Dress.cs (207 lines)
 - **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190

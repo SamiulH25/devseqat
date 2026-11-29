@@ -246,6 +246,20 @@ sealed partial class World : IDisposable
         DrawGeometry(fx, "Terrain", "Foliage", drawFrustum, false);
     }
 
+    /// Write world terrain & foliage depth into the current target without touching color (used to occlude low-res units).
+    public void DrawDepthOnly(Shading sh, Matrix view, Matrix proj, Vector3 camPos, float time)
+    {
+        gd.RasterizerState = RasterizerState.CullNone;
+        gd.BlendState = Shading.DepthOnlyBlend;
+        gd.DepthStencilState = DepthStencilState.Default;
+        var fx = sh.World;
+        sh.Setup(fx, view * proj, camPos, time, false, 0.25f);
+        fx.Parameters["Detail"].SetValue(detail);
+        plantEye = camPos;
+        drawFrustum.Matrix = view * proj;
+        DrawGeometry(fx, "Terrain", "Foliage", drawFrustum, false);
+    }
+
     /// Terrain and foliage into the sun's shadow map (hills and trees cast shadows).
     public void DrawShadowCasters(Shading sh, float time)
     {

@@ -105,17 +105,8 @@ partial class BattleScreen
             }
         }
         gd.Textures[1] = null;
-        RenderTarget2D? normDepth = null;
         FrameProf.Begin("worldDraw");
-        if (do3D)
-        {
-            var (pCol, pNd) = sh.PixelTargets(pixelScale);
-            normDepth = pNd;
-            gd.SetRenderTarget(pNd);
-            gd.Clear(Color.Transparent);
-            gd.SetRenderTarget(pCol);
-        }
-        else gd.SetRenderTarget(sh.Scene());
+        gd.SetRenderTarget(sh.Scene());
         gd.Clear(World.Horizon);
         MenMap(blend);
         sh.GroundMap = TrampleTexture(); sh.GroundSize = TrampleSize; sh.NearDetail = true;
@@ -135,11 +126,17 @@ partial class BattleScreen
         {
             FrameProf.Begin("u3dDraw");
             var (pCol, pNd) = sh.PixelTargets(pixelScale);
+            gd.SetRenderTarget(pNd);
+            gd.Clear(Color.Transparent);
+            gd.SetRenderTarget(pCol);
+            gd.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Transparent, 1f, 0);
+            world.DrawDepthOnly(sh, view, proj, eye, realTime);
             gd.SetRenderTargets(pCol, pNd);
             sh.Setup(sh.Unit3D, view * proj, eye, realTime, shadows, 0.45f);
             sh.Unit3D.Parameters["View"].SetValue(view);
             int instTris = DrawUnits3D(sh, sh.Unit3D, "Unit3D", shadows);
-            gd.SetRenderTarget(pCol);
+            sh.PixelCompositeTo(sh.Scene(), pCol, pNd, pixelScale, Sky.Grade);
+            gd.SetRenderTarget(sh.Scene());
             if (FrameProf.On) FrameProf.Count("u3dTris", Total3DVerts() / 3 + instTris);
             FrameProf.End("u3dDraw");
         }
@@ -151,10 +148,7 @@ partial class BattleScreen
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
-        if (do3D && normDepth != null)
-            sh.PixelPostToScreen(pixelScale, Sky.Grade, 0, awe, moment, warpNow);
-        else
-            sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
+        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
         FrameProf.End("spritesAndPost");
     }
 
