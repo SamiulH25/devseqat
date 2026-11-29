@@ -73,8 +73,9 @@ sealed partial class World
             float rim = MathF.Max(MathF.Abs(fu), MathF.Abs(fv)), corner = MathF.Abs(fu) * MathF.Abs(fv);
             float n1 = Terrain.Noise(p.X * 0.14f, p.Y * 0.14f, t.Seed + 43) - 0.5f;
             float n2 = Terrain.Noise(p.X * 0.37f, p.Y * 0.37f, t.Seed + 59) - 0.5f;
-            float wobble = n1 * 0.34f + n2 * 0.16f;
-            float edge = MathF.Pow(Math.Clamp((rim - 0.45f + wobble) / 0.55f, 0, 1), 1.6f);
+            float wobble = (n1 * 0.34f + n2 * 0.16f) * (f.Kind == FieldKind.Pasture ? 1.55f : 1f);
+            float startRim = f.Kind == FieldKind.Pasture ? 0.28f : 0.45f;
+            float edge = MathF.Pow(Math.Clamp((rim - startRim + wobble) / (1f - startRim), 0, 1), f.Kind == FieldKind.Pasture ? 1.35f : 1.6f);
             float blend = Math.Clamp(0.08f + 0.92f * edge + 0.35f * corner * corner, 0, 1);
             if (f.Hedged != 0 && f.Kind != FieldKind.Pasture)
             {

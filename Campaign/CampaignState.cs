@@ -1081,7 +1081,7 @@ public sealed class Balance
     public float BearsPerWild = 0.12f, BearSpawnChance = 0.1f, BearMen = 2, BountyBear = 120;
     /// Wyverns: how many at the start, one more every WyvernEvery days up to WyvernMax, the daily chance a missing one comes
     /// to roost, wyverns in each (base men), and the bounty.
-    public float WyvernStart = 1, WyvernEvery = 75, WyvernMax = 4, WyvernSpawnChance = 0.25f, WyvernMen = 1, BountyWyvern = 450;
+    public float WyvernStart = 0, WyvernEvery = 75, WyvernMax = 0, WyvernSpawnChance = 0f, WyvernMen = 1, BountyWyvern = 450;
     /// The hourly chance a troll or wyvern with no prey in sight picks a village to ravage.
     public float MonsterRavageChance = 0.12f;
     public float HorseCostRate = 0.5f;

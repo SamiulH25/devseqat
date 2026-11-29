@@ -1121,7 +1121,8 @@ sealed partial class World : IDisposable
             m.Box(b + dir * half - Vector3.Up * 0.3f * s, 2 * half, 0.4f * s, h + 0.3f * s, a + MathHelper.PiOver2, Stone);
             var corner = b + new Vector3(MathF.Cos(a + MathHelper.PiOver4), 0, MathF.Sin(a + MathHelper.PiOver4)) * half * 1.414f;
             m.Frustum(corner - Vector3.Up * 0.3f * s, corner + Vector3.Up * h * 1.6f, 0.5f * s, 0.46f * s, 8, Stone, r);
-            m.Frustum(corner + Vector3.Up * h * 1.6f, corner + Vector3.Up * h * 2.3f, 0.6f * s, 0, 8, Slate, r, capBottom: true);
+            m.Frustum(corner + Vector3.Up * h * 1.48f, corner + Vector3.Up * h * 1.64f, 0.52f * s, 0.54f * s, 8, Timber, r);
+            m.Frustum(corner + Vector3.Up * h * 1.64f, corner + Vector3.Up * h * 2.35f, 0.62f * s, 0, 8, Slate, r, capBottom: true);
         }
         if (!keep) return;
         m.Box(b - Vector3.Up * 0.3f * s, 1.5f * s, 1.5f * s, h * 2.2f, 0, Jitter(Stone, r, 0.05f)); // keep

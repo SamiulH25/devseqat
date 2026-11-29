@@ -183,9 +183,9 @@ partial class BattleScreen
                 pendingShot = "pose-life"; shotIndex++; break;
             case 99 or 101 when pendingShot == null:
                 // The beasts of docs/archive/MONSTERS.md and the leaders of monster hosts, a man for scale; the wyvern on the wing.
-                Gallery(new[] { "goblin_chief", "alpha_wolf", "spiderling", "spider", "bear", "brood_mother", "troll_elder", "wyvern", "manor_foot" }, 3);
-                zoom = shotIndex == 99 ? 17 : 14; camPitch = shotIndex == 99 ? 0.22f : 0.12f;
-                camFocus = battle.Units.First(u => u.Type.Id == (shotIndex == 99 ? "spider" : "brood_mother")).Pos + new Vector2(shotIndex == 99 ? -1.5f : -3f, 0.6f);
+                Gallery(new[] { "goblin_chief", "alpha_wolf", "spiderling", "spider", "bear", "brood_mother", "troll_elder", "ogre", "manor_foot" }, 3);
+                zoom = shotIndex == 99 ? 24 : 20; camPitch = shotIndex == 99 ? 0.20f : 0.12f;
+                camFocus = battle.Units.First(u => u.Type.Id == "bear").Pos + new Vector2(shotIndex == 99 ? -0.5f : -1.5f, 0.4f);
                 foreach (var u in battle.Units.Where(u => !u.IsLeader))
                 {
                     u.Facing = u.Heading = u.ViewFacing = u.ViewHeading = shotIndex == 99 ? -MathHelper.PiOver2 - 0.6f : 0;
@@ -477,8 +477,7 @@ partial class BattleScreen
         battle.AddSquad(0, Troops.Get("commons_bowmen"), 12, new Vector2(10, -8), 6, Vector2.UnitY);
         battle.AddSquad(1, Troops.Get("spider"), 10, new Vector2(-6, 10), 5, -Vector2.UnitY).Order = Order.Charge;
         battle.AddSquad(1, Troops.Get("brood_mother"), 1, new Vector2(-6, 16), 1, -Vector2.UnitY).Order = Order.Charge;
-        battle.AddSquad(1, Troops.Get("wyvern"), 1, new Vector2(14, 18), 1, -Vector2.UnitY).Order = Order.Charge;
-        battle.AddSquad(1, Troops.Get("bear"), 1, new Vector2(2, 12), 1, -Vector2.UnitY).Order = Order.Charge;
+                battle.AddSquad(1, Troops.Get("bear"), 1, new Vector2(2, 12), 1, -Vector2.UnitY).Order = Order.Charge;
         paused = false; hudHidden = true;
         SetCommand(true);
         blend = 1;
@@ -994,7 +993,7 @@ partial class BattleScreen
         camFocus = shot is "tempest" or "crows" or "smite-strike" ? new Vector2(0, 9) : new Vector2(0, 4);
         camYaw = MathHelper.PiOver2 + 0.4f;
         camPitch = shot is "tempest" or "crows" or "smite-strike" or "miracle" ? 0.16f : 0.42f;
-        zoom = shot is "tempest" or "crows" ? 40 : 30;
+        zoom = shot is "tempest" or "crows" ? 40 : shot == "aura-ladder" ? 36 : 30;
     }
 
     /// A cast frozen part-way through its gathering, for a shot (S1.7): `g` of its warning gone, so the frozen frame shows it.
@@ -1028,6 +1027,6 @@ partial class BattleScreen
         camFocus = new Vector2(-x / 2, 0);
         camYaw = MathHelper.PiOver2;
         camPitch = 0.1f;
-        zoom = 21;
+        zoom = MathF.Max(25f, x * 0.78f + 6f);
     }
 }

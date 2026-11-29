@@ -1072,11 +1072,11 @@ sealed partial class MapScreen
             for (int i = 0; i < 16; i++)
             {
                 float a0 = i * MathF.Tau / 16, a1 = (i + 1) * MathF.Tau / 16;
-                Line(G(p + new Vector2(MathF.Cos(a0), MathF.Sin(a0)) * r, 0.95f), G(p + new Vector2(MathF.Cos(a1), MathF.Sin(a1)) * r, 0.95f), c);
+                Line(G(p + new Vector2(MathF.Cos(a0), MathF.Sin(a0)) * r, 0.35f), G(p + new Vector2(MathF.Cos(a1), MathF.Sin(a1)) * r, 0.35f), c);
             }
         }
         // The town or ruin the next click would go to gets a ring, so a click that is not on its centre still reads as aimed.
-        if (hover.Party == null && (hover.Town?.Pos ?? hover.Site?.Pos) is Vector2 ringAt) Ring(ringAt, hover.Town is { Kind: SettlementKind.Village } ? 7 : hover.Town != null ? 13 : 4.5f, Style.Accent);
+        if (hover.Party == null && (hover.Town?.Pos ?? hover.Site?.Pos) is Vector2 ringAt) Ring(ringAt, hover.Town is { Kind: SettlementKind.Village } ? 7.5f : hover.Town != null ? 15.5f : 4.5f, Style.Accent);
         // Tracks: dotted lines behind visible parties, toward their current position.
         float trailCullR = MathF.Max(160f, zoom * 3.5f), trailCullR2 = trailCullR * trailCullR;
         foreach (var (id, track) in trails)

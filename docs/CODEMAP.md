@@ -291,14 +291,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (194 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:78, Aim:102, Blocked:116, Behind:137, Over:145, Captain:152, Horse:163, Volley:174, Hot:184
 
-## BattleScreen.Shots.cs (1033 lines)
-- **BattleScreen** (class, L8): ShotScript:12, BeastScene:472, readonly:491, readonly:499, PoseSheet:509, GripSheet:583, ShooterSheet:607, StanceSheet:639, LifeSheet:660, Clash:693, MarkedScene:720, NamedScene:747, HuntedScene:781, ArrowScene:808, MagicScene:844, SpectacleScene:895, WorkScene:945, StageCast:1001, Gallery:1009
+## BattleScreen.Shots.cs (1032 lines)
+- **BattleScreen** (class, L8): ShotScript:12, BeastScene:472, readonly:490, readonly:498, PoseSheet:508, GripSheet:582, ShooterSheet:606, StanceSheet:638, LifeSheet:659, Clash:692, MarkedScene:719, NamedScene:746, HuntedScene:780, ArrowScene:807, MagicScene:843, SpectacleScene:894, WorkScene:944, StageCast:1000, Gallery:1008
 
 ## BattleScreen.Spectacle.cs (208 lines)
 - **BattleScreen** (class, L9): ResetSpectacle:32, Beat:44, BeatCaption:53, AddGlow:67, AddAwe:70, AddScar:73, SpectacleFrame:84, Omen:112, Brighten:114, Drain:117, Shimmer:118, Flash:119, SetGlows:123, Weight:139, ScarColour:156, DrawScars:165, LightsFx:184
 
-## BattleScreen.Workings.cs (304 lines)
-- **BattleScreen** (class, L9): ResetWorkings:18, Age:20, Linger:22, WorkFx:26, Jitter:64, WorkingsFx:71, FieldLook:130, SkyBolt:153, StormSky:162, WorkingLines:185, Flock:230, Hash:251, Bird:254, WardDome:266, PotArcs:287
+## BattleScreen.Workings.cs (322 lines)
+- **BattleScreen** (class, L9): ResetWorkings:18, Age:20, Linger:22, WorkFx:26, Jitter:64, WorkingsFx:71, FieldLook:136, SkyBolt:166, StormSky:175, WorkingLines:198, Flock:243, Hash:264, Bird:267, WardDome:284, PotArcs:305
 
 ## BattleSergeants.cs (106 lines)
 - **SgtTask** (enum, L6)
@@ -1367,9 +1367,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## VoiceSpeech.cs (135 lines)
 - **VoiceSpeech** (class, L6): NoteEv:10, Render:14, CleanLetters:124
 
-## World.cs (1394 lines)
+## World.cs (1395 lines)
 - **VertexPNCT** (struct, L7): VertexPNCT:19
-- **World** (class, L25): Baked:50, World:59, World:63, Checksum:81, Mark:113, Upload:122, Image:147, FoliageBuffer:154, RebuildFoliage:162, Lit:170, Draw:188, SetFog:215, DrawShaded:222, DrawDepthOnly:250, DrawShadowCasters:264, DrawGeometry:274, SetExtra:311, Dispose:313, Smooth:326, GroundColor:333, BuildDetail:414, WorldToMinimap:468, MinimapToWorld:469, BuildSky:473, BuildFoliage:495, Item:547, DrawTerrain:596, DrawFoliage:629, Jitter:658, Broadleaf:664, Pine:681, Bush:695, Rock:705, House:717, Windows:746, Chimney:776, Village:784, Town:797, SiteModel:833, Wheel:944, Wagon:979, TownHouse:1041, TowerHouse:1050, GreatCastle:1075, Castle:1113, Grass:1131, Skirt:1187
+- **World** (class, L25): Baked:50, World:59, World:63, Checksum:81, Mark:113, Upload:122, Image:147, FoliageBuffer:154, RebuildFoliage:162, Lit:170, Draw:188, SetFog:215, DrawShaded:222, DrawDepthOnly:250, DrawShadowCasters:264, DrawGeometry:274, SetExtra:311, Dispose:313, Smooth:326, GroundColor:333, BuildDetail:414, WorldToMinimap:468, MinimapToWorld:469, BuildSky:473, BuildFoliage:495, Item:547, DrawTerrain:596, DrawFoliage:629, Jitter:658, Broadleaf:664, Pine:681, Bush:695, Rock:705, House:717, Windows:746, Chimney:776, Village:784, Town:797, SiteModel:833, Wheel:944, Wagon:979, TownHouse:1041, TowerHouse:1050, GreatCastle:1075, Castle:1113, Grass:1132, Skirt:1188
 
 ## World.Dress.cs (207 lines)
 - **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190
@@ -1384,8 +1384,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Kit.cs (776 lines)
 - **World** (class, L7): Dir3:152, Dir2:153, At:154, WallColour:157, Weathered:165, Coursed:168, WetAt:184, Dwelling:192, Window:413, Tower:426, CapOn:449, Merlons:478, Merlon:507, Curtain:518, Palisade:554, TimberTower:586, Gatehouse:604, Keep:647, Chapel:695, Flag:754
 
-## World.Land.cs (235 lines)
-- **World** (class, L9): Fields:32, Plot:51, Hedge:118, Fence:159, Outskirts:179, V3:221, Birch:224
+## World.Land.cs (236 lines)
+- **World** (class, L9): Fields:32, Plot:51, Hedge:119, Fence:160, Outskirts:180, V3:222, Birch:225
 
 ## World.Materials.cs (78 lines)
 - **World** (class, L10): BuildMaterials:14, Periodic:35, Fbm:52, Cavity:65

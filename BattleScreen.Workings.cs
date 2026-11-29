@@ -82,14 +82,20 @@ partial class BattleScreen
                     Brighten(0.85f * MathF.Min(1, k * 6) * (1 - Ease.In(k)), new Vector3(1.3f, 0.92f, 0.6f));
                     if (fx.NextSingle() < dt * 40 * (1 - k)) Spray(w.At + Jitter(w.Radius), 7 + fx.NextSingle() * 5, 1, fx.Next(3) == 0 ? Color.White : new Color(255, 226, 150), 0.6f, 4f, 0.08f, false, 0, 1.3f);
                     break;
-                case "wildfire": // the front runs out from where it caught
+                case "wildfire": // dense multi-layered flames, bright embers, and rising smoke
                 {
                     float r = w.Radius * Ease.Out(k);
-                    for (int i = 0; i < 6; i++)
+                    for (int i = 0; i < 12; i++)
                     {
                         float a = fx.NextSingle() * MathF.Tau;
-                        Spray(w.At + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r, 0.2f, 1, fx.Next(2) == 0 ? new Color(255, 200, 90) : new Color(255, 110, 30), 0.8f, 0.8f, 0.3f, false, -0.2f, -2.4f);
+                        var pt = w.At + new Vector2(MathF.Cos(a), MathF.Sin(a)) * (r * (0.35f + fx.NextSingle() * 0.65f));
+                        var fcol = fx.Next(3) == 0 ? new Color(255, 232, 130) : fx.Next(2) == 0 ? new Color(255, 145, 36) : new Color(235, 76, 22);
+                        Spray(pt, 0.35f, 1, fcol, 1.4f, 1.15f, 0.85f + fx.NextSingle() * 0.55f, true, 0.35f, -3.4f);
                     }
+                    if (fx.NextSingle() < dt * 28)
+                        Spray(w.At + Jitter(r * 0.9f), 0.8f, 2, new Color(255, 240, 170), 3.6f, 0.9f, 0.16f, true, 0, -2.2f);
+                    if (fx.NextSingle() < dt * 18)
+                        Spray(w.At + Jitter(r * 0.7f), 1.8f, 1, new Color(48, 42, 40), 1.1f, 2.2f, 1.4f, false, 0.8f, -2.1f);
                     break;
                 }
                 case "mist": case "smoke": // a tide rolling outward from the spot
@@ -136,15 +142,22 @@ partial class BattleScreen
                 swirlWant = MathF.Max(swirlWant, great ? 1 : 0.35f);
                 if (great) Omen(0.45f);
                 if (great) calmWant = MathF.Min(calmWant, -1); // the wind howls
-                int n = (int)(MathF.Min(400, f.Radius * f.Radius) * dt * (great ? 1.5f : 0.5f));
-                for (int i = 0; i < n; i++) // the rain driven sideways
-                    motes.Add(new Mote { Pos = G(f.Pos + Jitter(f.Radius), 5 + fx.NextSingle() * 3), Vel = new Vector3(5f, -9f, 2f), Life = 0.6f, Max = 0.6f, Size = 0.04f, Col = new Color(176, 196, 214) });
-                if (great && fx.NextSingle() < dt * 0.9f) SkyBolt(f.Pos + Jitter(f.Radius * 1.3f), near < 120 ? 0.35f : 0.15f);
+                int n = (int)(MathF.Min(500, f.Radius * f.Radius) * dt * (great ? 2.2f : 0.8f));
+                for (int i = 0; i < n; i++) // dense driven rain streaks
+                    motes.Add(new Mote { Pos = G(f.Pos + Jitter(f.Radius), 5 + fx.NextSingle() * 4), Vel = new Vector3(8.5f, -13f, 2.5f), Life = 0.55f, Max = 0.55f, Size = 0.085f, Col = new Color(196, 216, 236) });
+                if (fx.NextSingle() < dt * (great ? 18 : 7))
+                    motes.Add(new Mote { Pos = G(f.Pos + Jitter(f.Radius), 0.7f + fx.NextSingle() * 2f), Vel = new Vector3(7f, 0.3f, 2f), Life = 0.9f, Max = 0.9f, Size = 1.6f, Grow = 0.9f, Col = new Color(150, 172, 194) * 0.45f });
+                if (great && fx.NextSingle() < dt * 1.35f) SkyBolt(f.Pos + Jitter(f.Radius * 1.2f), near < 120 ? 0.45f : 0.2f);
                 break;
             case "burning" when f.Dps > 0 && f.A.Tradition != "necromancy":
                 if (near < 90) Shimmer(f.Radius > 6 ? 0.9f : 0.45f);
-                if (f.Radius > 6 && fx.NextSingle() < dt * 4) // the tall column of smoke the whole field sees
-                    Spray(f.Pos + Jitter(f.Radius * 0.3f), 2.5f, 1, new Color(70, 66, 62), 0.3f, 7f, 0.4f, false, 0.45f, -3f);
+                if (fx.NextSingle() < dt * 26)
+                {
+                    var fcol = fx.Next(3) == 0 ? new Color(255, 226, 120) : new Color(255, 130, 32);
+                    Spray(f.Pos + Jitter(f.Radius * 0.85f), 0.35f, 1, fcol, 1.3f, 1.1f, 0.85f, true, 0.3f, -3.2f);
+                }
+                if (f.Radius > 6 && fx.NextSingle() < dt * 8) // tall smoke column
+                    Spray(f.Pos + Jitter(f.Radius * 0.35f), 2.2f, 1, new Color(58, 54, 50), 0.5f, 6f, 0.75f, false, 0.5f, -3f);
                 break;
         }
     }
@@ -256,10 +269,15 @@ partial class BattleScreen
         if (fwd.LengthSquared() < 1e-4f) return;
         fwd.Normalize();
         var side = Vector3.Normalize(Vector3.Cross(fwd, Vector3.Up) + new Vector3(1e-4f, 0, 0));
-        float flap = MathF.Sin(phase) * 0.25f;
-        var col = new Color(26, 22, 28);
-        Line(at, at - fwd * 0.25f + side * 0.45f + Vector3.Up * flap, col);
-        Line(at, at - fwd * 0.25f - side * 0.45f + Vector3.Up * flap, col);
+        float flap = MathF.Sin(phase) * 0.38f;
+        var col = new Color(14, 12, 18);
+        BeamQuad(at + fwd * 0.28f, at - fwd * 0.34f, 0.08f, 0.04f, col, col);
+        var lw = at - fwd * 0.14f + side * 0.48f + Vector3.Up * (flap * 0.6f);
+        var rw = at - fwd * 0.14f - side * 0.48f + Vector3.Up * (flap * 0.6f);
+        BeamQuad(at, lw, 0.10f, 0.06f, col, col);
+        BeamQuad(at, rw, 0.10f, 0.06f, col, col);
+        BeamQuad(lw, at - fwd * 0.38f + side * 0.92f + Vector3.Up * flap, 0.06f, 0.02f, col, col);
+        BeamQuad(rw, at - fwd * 0.38f - side * 0.92f + Vector3.Up * flap, 0.06f, 0.02f, col, col);
     }
 
     /// A ward's dome: faint ribs of light over the ground it guards, bright as it rises.
