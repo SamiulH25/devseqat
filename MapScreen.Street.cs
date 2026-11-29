@@ -97,7 +97,7 @@ partial class MapScreen
             ui.Frame(plate, on || over ? Kit.Gilt : Kit.Mul(Kit.GiltDark, 0.8f), ui.U(on || over ? 2 : 1));
             // The bracket it hangs from: a short stem down to the roof.
             int stem = Math.Max(ui.U(2), r.Y - plate.Bottom);
-            ui.Rect(new Rectangle(r.Center.X - ui.U(1), plate.Bottom, ui.U(2), Math.Min(stem, ui.U(14))), on || over ? Kit.Gilt : Kit.Mul(Kit.GiltDark, 0.8f));
+            ui.Rect(new Rectangle(r.Center.X - ui.U(1), plate.Bottom, ui.U(2), stem), on || over ? Kit.Gilt : Kit.Mul(Kit.GiltDark, 0.8f));
             var col = on || over ? Kit.Gilt : Kit.Mul(Kit.Parchment, 0.9f);
             ui.Icon(def.Icon, plate.X + ui.U(8), plate.Y + ui.U(5), col, 2);
             ui.Text(place, plate.X + ui.U(28), plate.Y + ui.U(5), col, 2);
@@ -332,7 +332,7 @@ partial class MapScreen
         if (l.Water != "") Water(full, l, c, ground, lights, t);
         foreach (var (p, r) in new[] { ("BARRACKS", rB), ("MARKET", rM), ("TAVERN", rT) }) Footing(r, ground, p, hover, open);
         Spot("BARRACKS", rB); Spot("MARKET", rM); Spot("KEEP", rK);
-        int over = azure ? 34 : league ? 42 : order ? 24 : 0; // the auberge's slate roof, the brewer's gable: the sign goes over them
+        int over = azure ? 34 : league ? 42 : order ? 24 : l.Build == "tent" ? 26 : 0; // the auberge's slate roof, the brewer's gable, or steppe banner pole: the sign goes over them
         Spot("TAVERN", new Rectangle(rT.X, rT.Y - ui.U(over), rT.Width, rT.Height + ui.U(over)));
     }
 

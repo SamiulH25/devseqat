@@ -453,7 +453,7 @@ sealed partial class BattleScreen
                     Tips.Show("rescue", "One of your named men is down (the gold mark). Stand over him while the fight goes on\nand you carry him out alive, if you are quick.");
                     break;
                 }
-        if (deploying) Tips.Show("deploy", $"Deployment. Select a company (click its card or press 1-9), then hold RMB and drag to draw its line.\nDrag chosen companies to move them, {ctl.First(Act.RotateLeft)}/{ctl.First(Act.RotateRight)} to turn them. They stand behind the blue line. Press ENTER (or START BATTLE) to begin.");
+        if (deploying && !battle.Options.Duel) Tips.Show("deploy", $"Deployment. Select a company (click its card or press 1-9), then hold RMB and drag to draw its line.\nDrag chosen companies to move them, {ctl.First(Act.RotateLeft)}/{ctl.First(Act.RotateRight)} to turn them. They stand behind the blue line. Press ENTER (or START BATTLE) to begin.");
         else if (!command && battle.Player.Active)
         {
             Tips.Show("field", $"Field view: you fight. On horseback {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} rein, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Sprint)} gallops.\nMove the mouse to choose a swing direction, {ctl.First(Act.Attack)} to attack, {ctl.First(Act.Block)} to block (match the red mark to parry).\n{ctl.First(Act.CommandView)}: command the whole field. {ctl.First(Act.Help)}: all the keys.");

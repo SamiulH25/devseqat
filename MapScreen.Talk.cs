@@ -410,7 +410,8 @@ sealed partial class MapScreen
         if (barred.Count > 0 && barred.All(w => w != null))
         {
             string why = barred.GroupBy(w => w).OrderByDescending(g => g.Count()).First().Key!;
-            foreach (var w in ui.Wrap("HE WILL NOT HEAR YOU: " + why.ToUpperInvariant(), rw)) { ui.Text(w, rx, ry, Style.Warn, 1); ry += ui.U(12); }
+            string pron = ch.Female ? "SHE" : "HE";
+            foreach (var w in ui.Wrap($"{pron} WILL NOT HEAR YOU: " + why.ToUpperInvariant(), rw)) { ui.Text(w, rx, ry, Style.Warn, 1); ry += ui.U(12); }
         }
         if (talkTopic != "" && C.CannotAsk(ch, talkTopic) == null) Arguments(ch, rx, ry, rw);
         Note(r);

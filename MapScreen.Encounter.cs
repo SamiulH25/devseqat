@@ -238,7 +238,7 @@ partial class MapScreen
     string FoeLine(Party e)
     {
         if (C.GrudgeOf(e) is { Length: > 0 } grudge) return grudge.ToUpperInvariant();
-        if (e.Kind == PartyKind.Lord && C.CharacterOf(e) is Character ch && Nature.Line(ch.Traits) is { Length: > 0 } how) return how.ToUpperInvariant();
+        if (e.Kind == PartyKind.Lord && C.CharacterOf(e) is Character ch && Nature.Line(ch.Traits, ch.Female) is { Length: > 0 } how) return how.ToUpperInvariant();
         if (C.BandQuip(e) is { Length: > 0 } quip) return $"\"{quip.ToUpperInvariant()}\"";
         return "";
     }

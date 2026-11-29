@@ -134,10 +134,11 @@ partial class MapScreen
         var levy = Troops.Get(C.RecruitTroopFor(s));
         int willing = C.RecruitsForYou(s);
         var row = new Rectangle(body.X, body.Y, body.Width, ui.U(104));
-        TroopOffer(row, levy, Style.PaletteOf(s.Faction), $"{s.Culture.ToUpperInvariant()} MEN", willing, s.Recruits, C.LevyPrice(s), new[]
+        string cultureLabel = s.Culture.Replace('_', ' ').ToUpperInvariant();
+        TroopOffer(row, levy, Style.PaletteOf(s.Faction), $"{cultureLabel} MEN", willing, s.Recruits, C.LevyPrice(s), new[]
         {
             ("helm", "JOIN A COMPANY OF THEIR KIND, OR FORM ONE", 0),
-            ("up", $"TRAIN INTO {s.Culture.ToUpperInvariant()} LINES", 1),
+            ("up", $"TRAIN INTO {cultureLabel} LINES", 1),
             ("star", "NEW MEN BRING NO XP", -1),
         }, willing > 0, n => C.RecruitLevies(s, n), () => $"RECRUITED. {s.Recruits} LEFT");
         if (s.ThreatUntil > C.S.Hours) Outcome(body.X, row.Bottom + ui.U(12), body.Width, "fire", "THE VILLAGE WAS THREATENED: NO RECRUITS FOR NOW", -1);
@@ -707,7 +708,7 @@ partial class MapScreen
         // One quest only (docs/archive/PLAYTEST.md PT3): the pinned one, else the one due soonest; the rest are on the quests screen.
         var show = C.S.Contracts.FirstOrDefault(c => c.Id == C.S.PinnedQuest) ?? C.S.Contracts.OrderBy(c => c.Deadline).First();
         int more = C.S.Contracts.Count - 1;
-        int w = ui.U(230), x = ui.W - w - ui.U(10), y = ui.U(194 + 9 * 23 + 8); // under the minimap and the menu rail (Hints)
+        int w = ui.U(230), x = ui.W - w - ui.U(10), y = ui.U(194 + 12 * 23 + 8); // under the minimap and the 12-button menu rail
         var lines = ui.Wrap(show.Text.ToUpperInvariant(), w - ui.U(16)).Take(2).ToList();
         var r = new Rectangle(x, y, w, ui.U(35) + lines.Count * ui.U(11) + (more > 0 ? ui.U(12) : 0));
         ui.Panel(r);

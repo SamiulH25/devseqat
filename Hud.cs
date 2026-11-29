@@ -273,7 +273,7 @@ sealed partial class Hud
         else if (CapWheelOpen) CaptainWheel();
         if (B.DownSince >= 0) // the last stand (P6)
         {
-            var r = new Rectangle(W / 2 - U(160), H / 2 - U(60), U(320), U(34));
+            var r = new Rectangle(W / 2 - U(160), H - U(185), U(320), U(34));
             Panel(r, Bad);
             TextC($"YOU ARE DOWN: {Ctl.Name(Act.Rally)} TO FIGHT ON ({MathF.Max(0, Battle.LastStandWindow - (B.Time - B.DownSince)):0})", W / 2f, r.Y + U(12), Color.White, 1);
         }
@@ -296,7 +296,7 @@ sealed partial class Hud
         sb.End();
     }
 
-    Rectangle PauseBox => new(W / 2 - U(150), U(64) + Drop, U(300), U(B.PendingDirects.Any() ? 54 : 42));
+    Rectangle PauseBox => new(W / 2 - U(135), U(46) + Drop, U(270), U(B.PendingDirects.Any() ? 50 : 38));
 
     /// The command view: the field's flags and marks, then the top bar, the minimap and sergeants, and the bottom row
     /// (captain, companies, orders). Nothing of the fight view shows here.
@@ -797,7 +797,8 @@ sealed partial class Hud
         if (s.SgtDoing == SgtTask.Down) lines.Add(($"SERGEANT DOWN: A GRADE WORSE FOR {MathF.Max(0, s.SgtDownAt + Battle.StepUpTime(s) - B.Time):0} S", Bad));
         else if (Battle.SergeantUp(s)) lines.Add(("SERGEANT: " + (s.SgtDoing == SgtTask.None ? "KEEPING ORDER" : Battle.SergeantText(s.SgtDoing)), Dim));
         int w = lines.Max(l => TW(l.Item1, 1)) + U(16), h = lines.Count * U(13) + U(10);
-        var r = new Rectangle(Math.Min(Mouse.X + U(18), W - w - 4), Math.Min(Mouse.Y + U(18), H - h - 4), w, h);
+        int tx = Mouse.X < W / 2 && Mouse.X - w - U(16) >= U(8) ? Mouse.X - w - U(16) : Math.Min(Mouse.X + U(18), W - w - U(8));
+        var r = new Rectangle(tx, Math.Min(Mouse.Y + U(18), H - h - U(12)), w, h);
         Panel(r);
         for (int i = 0; i < lines.Count; i++) Text(lines[i].Item1, r.X + U(8), r.Y + U(6) + i * U(13), lines[i].Item2, 1);
     }
@@ -823,7 +824,8 @@ sealed partial class Hud
         if (t.Passives is { Length: > 0 } ps) lines.Add(("TRAITS: " + string.Join(", ", ps.Select(p => Effects.Has(p) ? Effects.Get(p).Name : p)).ToUpperInvariant(), Gold));
         if (seen && s.Swarm) lines.Add(("A MOB", Dim)); else if (seen) lines.Add((Battle.GradeName(s.Grade).ToUpperInvariant(), GradeColor(s.Grade)));
         int w = lines.Max(l => TW(l.Item1, 1)) + U(16), h = lines.Count * U(13) + U(10);
-        var r = new Rectangle(Math.Min(Mouse.X + U(18), W - w - 4), Math.Min(Mouse.Y + U(18), H - h - 4), w, h);
+        int tx = Mouse.X < W / 2 && Mouse.X - w - U(16) >= U(8) ? Mouse.X - w - U(16) : Math.Min(Mouse.X + U(18), W - w - U(8));
+        var r = new Rectangle(tx, Math.Min(Mouse.Y + U(18), H - h - U(12)), w, h);
         Panel(r, Foe);
         for (int i = 0; i < lines.Count; i++) Text(lines[i].Item1, r.X + U(8), r.Y + U(6) + i * U(13), lines[i].Item2, 1);
     }

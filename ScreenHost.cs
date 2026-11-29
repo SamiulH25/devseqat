@@ -872,7 +872,7 @@ sealed class ScreenHost : Game
                 var m = c.MarshalOf(c.Captain.Contract)!;
                 var seat = c.S.Settlements.First(t => t.Kind != SettlementKind.Village && c.FactionsAtWar(c.Captain.Contract, t.Faction));
                 c.S.Summons = new Summons { Faction = c.Captain.Contract, Seat = seat.Id, From = m.Id, Until = (float)c.S.Hours + 96 };
-                c.Beat = ("THE MARSHAL SUMMONS YOU", new[] { $"{m.Name.ToUpperInvariant()} CALLS THE HOST TO {seat.Name.ToUpperInvariant()}.", "COME WITHIN 4 DAYS. ANSWERING WINS HIS FAVOUR. IGNORING HIM COSTS IT." });
+                c.Beat = ("THE MARSHAL SUMMONS YOU", new[] { $"{m.Name.ToUpperInvariant()} CALLS THE HOST TO {seat.Name.ToUpperInvariant()}.", $"COME WITHIN 4 DAYS. ANSWERING WINS {(m.Female ? "HER" : "HIS")} FAVOUR. IGNORING {(m.Female ? "HER" : "HIM")} COSTS IT." });
                 map.Stage("beat");
                 Shot("campaign-summons");
                 break;
@@ -1053,8 +1053,11 @@ sealed class ScreenHost : Game
             {
                 // Single combat (P2): the encounter with a lord, then the duel itself.
                 mode = Mode.Map;
-                var lord = c.S.Parties.First(p => p.Kind == PartyKind.Lord && c.CharacterOf(p) != null && p.Faction != Math.Max(0, c.Captain.Contract));
+                var lord = c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Lord && c.CharacterOf(p) != null && c.Hostile(p, c.Player))
+                    ?? c.S.Parties.First(p => p.Kind == PartyKind.Lord && c.CharacterOf(p) != null && p.Faction != Math.Max(0, c.Captain.Contract));
                 c.CharacterOf(lord)!.Traits = new List<string> { "Reckless" };
+                if (!c.Hostile(lord, c.Player)) lord.Prey = true;
+                c.Player.Pos = c.S.Settlements.First(s => s.Kind == SettlementKind.Town).Pos + new Vector2(4, 0);
                 lord.Pos = c.Player.Pos + new Vector2(2, 0);
                 c.Captain.WoundedUntil = 0;
                 c.Encounter = lord;
@@ -1078,6 +1081,9 @@ sealed class ScreenHost : Game
             {
                 // The report with your named men above the companies (L3).
                 var lines = c.Player.Companies.Select(k => new CompanyReport(k.Id, k.Name, k.Troop, 0, k.Men + 6, k.Men, 4, 2, 0, 0, 14, false, true)).ToList();
+                lines.Add(new CompanyReport(9001, "Red Lances Foot", "footmen", 1, 48, 12, 24, 12, 0, 0, 0, false, true));
+                lines.Add(new CompanyReport(9002, "Red Lances Bows", "archers", 1, 32, 10, 14, 8, 0, 0, 0, false, true));
+                lines.Add(new CompanyReport(9003, "Red Lances Horse", "horsemen", 1, 20, 4, 10, 6, 0, 0, 0, false, true));
                 c.Report = new BattleReport(true, "the Red Lances", lines, 120, 0, 0, 6, 2, LeaderFate.Unhurt) { Roll = new List<(string, string)> { ("FELL", "Wat the Grey, Levies, the company. 9 battles, 4 kills. Killed 6 against the Red Lances."), ("HURT", "Hob of Ashby, the company."), ("NAMED", "Tam Longshanks, Spearmen, the company. Killed 5 against the brigands.") } };
                 map.Stage("results");
                 Shot("campaign-results-roll");

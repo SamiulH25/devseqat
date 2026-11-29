@@ -82,7 +82,7 @@ sealed partial class CampStage
 
     /// Draw `men` into a `width` x `height` texture. `pixel` is the size of one art pixel (the painted camp's), `light` the
     /// hour's light on them (1 by day), `cheer` raises their arms.
-    public void Render(int width, int height, IReadOnlyList<Unit> men, int pixel, float light, bool cheer, float dt, IReadOnlyList<CampProp3D>? props = null)
+    public void Render(int width, int height, IReadOnlyList<Unit> men, int pixel, float light, bool cheer, float dt, IReadOnlyList<CampProp3D>? props = null, float hour = 13f)
     {
         if (width < 16 || height < 16) return;
         if (rt == null || rt.Width != width || rt.Height != height)
@@ -105,7 +105,7 @@ sealed partial class CampStage
                 rtCol = new RenderTarget2D(gd, hw, hh, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
                 rtNd = new RenderTarget2D(gd, hw, hh, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
             }
-            Sky.Set(new Weather(13, 0, 0));
+            Sky.Set(new Weather(hour, 0, 0));
             units3D.N = 0;
             puppet3D!.Now = clock;
             puppet3D.Winner = cheer ? 0 : -1;

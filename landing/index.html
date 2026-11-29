@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IRONFIELD — Fight in the Front Rank. Command Three Thousand Men.</title>
+  <meta name="description" content="A 2.5D medieval war game across the shattered continent of Roven. Fight on horseback, press TAB to command 3,000 men, and remember every named soldier you lose.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h12v8l-2 4-4 2-4-2-2-4z' fill='%23d6ac46' stroke='%23101318'/%3E%3Cpath d='M8 4l3 4-3 4-3-4z' fill='%23101318'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-crest" viewBox="0 0 28 32" aria-hidden="true">
+          <path d="M2 2h24v15l-4 8-8 5-8-5-4-8z" fill="#365eb0" stroke="#d6ac46" stroke-width="2"/>
+          <path d="M5 17l9-7 9 7v4l-9-7-9 7z" fill="#e6dab2"/>
+        </svg>
+        <span>IRONFIELD</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#command">Fight &amp; Command</a></li>
+          <li><a href="#realms">7 Realms</a></li>
+          <li><a href="#legacy">The Roll</a></li>
+          <li><a href="#arcana">Magic &amp; Beasts</a></li>
+          <li><a href="#world">Roven</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="audioToggle" class="audio-btn" type="button" aria-pressed="false" title="Play Ironfield's original score">
+          <span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="audioLabel">Score: Off</span>
+        </button>
+        <button class="btn primary sm js-buy" type="button">Claim Banner</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <div class="hero-backdrop" aria-hidden="true">
+      <img class="hero-slide active" data-slide="0" src="assets/shots/hero-captain.webp" alt="">
+      <img class="hero-slide" data-slide="1" src="assets/shots/hero-clash.webp" alt="">
+      <img class="hero-slide" data-slide="2" src="assets/shots/magic-lightning.webp" alt="">
+    </div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <div class="wrap hero-content">
+      <div class="hero-copy">
+        <div class="hero-chips">
+          <span class="chip gilt">2.5D Medieval War &amp; Company RPG</span>
+          <span class="chip">Windows · Linux · macOS</span>
+        </div>
+
+        <h1 class="hero-title"><span class="gilt-letter">IRON</span>FIELD</h1>
+
+        <p class="hero-hook">
+          Ride in the front rank. Command three thousand men. Bury the ones you knew by name.
+        </p>
+
+        <p class="hero-sub">
+          Lead a free company across the seven warring realms of Roven. Fight on horseback with directional steel and couched lances, flip to command view in a single keystroke, and forge a banner whose honours — and dead — stay with you forever.
+        </p>
+
+        <div class="hero-ctas">
+          <button class="btn primary lg js-buy" type="button">
+            <span>Buy / Wishlist Ironfield</span>
+          </button>
+          <button id="heroSoundBtn" class="btn lg" type="button">
+            <span>Hear the Original Score</span>
+          </button>
+          <a class="btn lg" href="#command">
+            <span>Field ↔ Command</span>
+            <kbd>TAB</kbd>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap hero-scene-bar">
+      <div class="scene-tabs" role="group" aria-label="Hero live gameplay frames">
+        <button class="scene-tab" type="button" data-hero="0" aria-pressed="true">01 · The Front Rank</button>
+        <button class="scene-tab" type="button" data-hero="1" aria-pressed="false">02 · Heavy Contact</button>
+        <button class="scene-tab" type="button" data-hero="2" aria-pressed="false">03 · The Tide Breaks</button>
+      </div>
+      <span id="heroCaption" class="scene-caption">Actual in-game footage · High quality · 360p pixel-locked 3D</span>
+    </div>
+  </section>
+
+  <!-- PROOF STRIP -->
+  <div class="proof-strip">
+    <div class="wrap proof-grid">
+      <div class="proof-item">
+        <span class="proof-num">3,000</span>
+        <span class="proof-title">Men On One Field</span>
+        <span class="proof-desc">Every soldier simulated with stamina, morale, armour type and rank spacing.</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-num">510</span>
+        <span class="proof-title">Troops &amp; 39 Monsters</span>
+        <span class="proof-desc">Seven realms, 16 subcultures, 8 knight orders, wyverns, trolls and barrow-dead.</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-num">163</span>
+        <span class="proof-title">Provinces · 475 Holds</span>
+        <span class="proof-desc">One hand-drawn continent with sea lanes, winter marches, sieges and dynastic feuds.</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-num">6 Tiers</span>
+        <span class="proof-title">Earned On Their Backs</span>
+        <span class="proof-desc">Watch a levy in wool climb into full plate, heraldic tabard, plume and destrier.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: TWO CAMERAS, ONE WAR -->
+  <section id="command" class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="eyebrow">Two Cameras · One Battle</span>
+        <h2>Swing the Sword. <span class="accent">Direct the War.</span></h2>
+        <p>
+          Never pick between fighting in the mud and commanding the line. Drag the blade below — or hit the view buttons — to see how a single press of <strong style="color:var(--gilt-bright)">TAB</strong> lifts you from horseback melee straight above 1,500 men in motion.
+        </p>
+      </div>
+
+      <div class="plate gilt-edge compare-shell">
+        <div class="compare-bar">
+          <div class="compare-toggle">
+            <button id="btnViewFight" class="btn sm" type="button">Field View · Fight</button>
+            <button id="btnViewSplit" class="btn sm" type="button">50 / 50 Split</button>
+            <button id="btnViewCmd" class="btn sm" type="button">Command View · General</button>
+          </div>
+          <span class="compare-hint">Drag divider or click presets · Both frames captured from the same battle</span>
+        </div>
+
+        <div id="compareStage" class="compare-stage" role="slider" aria-label="Compare Field View and Command View" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+          <img class="compare-img" src="assets/shots/battle-command.webp" alt="Command view over 1,500 soldiers with officer divisions, formation orders and minimap">
+          <img id="compareTop" class="compare-img compare-top" src="assets/shots/battle-fight.webp" alt="Field view on horseback inside the front shield wall facing the enemy host">
+          <div id="compareDivider" class="compare-divider">
+            <div class="compare-handle" aria-hidden="true">&harr;</div>
+          </div>
+          <span class="compare-badge left">FIELD VIEW · FIGHT ON HORSEBACK</span>
+          <span class="compare-badge right">COMMAND VIEW · 1,500+ MEN &amp; DIVISIONS</span>
+        </div>
+      </div>
+
+      <div class="pillars-3">
+        <article class="plate pillar-card">
+          <div class="pillar-media js-zoom" data-src="assets/shots/battle-melee.webp" data-cap="Heavy infantry locking shields across bloodied ground while banners fall and arrows pin the flank.">
+            <img src="assets/shots/battle-melee.webp" alt="Blue and crimson medieval companies fighting in tight ranks" loading="lazy">
+            <span class="zoom-pill">Inspect</span>
+          </div>
+          <div class="pillar-body">
+            <h3>Steel With Real Weight</h3>
+            <p>Directional blows, timed parries, couched lances at full gallop, and armour that distinguishes cut, pierce and blunt. Swords thrust for gaps in plate; warhammers crack it open.</p>
+          </div>
+        </article>
+
+        <article class="plate pillar-card">
+          <div class="pillar-media js-zoom" data-src="assets/shots/battle-wide.webp" data-cap="Divisions holding ridges, woods and flanks while sergeants keep their company's ranks together.">
+            <img src="assets/shots/battle-wide.webp" alt="Wide panoramic battle across rolling hills and woods" loading="lazy">
+            <span class="zoom-pill">Inspect</span>
+          </div>
+          <div class="pillar-body">
+            <h3>Officers Who Hold Their Posts</h3>
+            <p>Hand wings to promoted sergeants and companions. Give an officer a post — Front, Left Horse, Skirmishers, Reserve — and a stance. Bold captains charge gaps; steady ones refuse to break.</p>
+          </div>
+        </article>
+
+        <article class="plate pillar-card">
+          <div class="pillar-media js-zoom" data-src="assets/shots/siege-town.webp" data-cap="A walled Brevon town under siege with siege tower, battering ram, camps and circling crows.">
+            <img src="assets/shots/siege-town.webp" alt="Medieval walled town under siege with siege engines" loading="lazy">
+            <span class="zoom-pill">Inspect</span>
+          </div>
+          <div class="pillar-body">
+            <h3>Besiege &amp; Storm Every Hold</h3>
+            <p>Build ladders and rams overnight, wheel towers against stone curtains, smash the gatehouse, or starve the garrison out while winter doubles the rations on your baggage train.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: SEVEN REALMS + 360° WARRIOR PEDESTAL -->
+  <section id="realms" class="band alt">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="eyebrow">Seven Realms · Sixteen Subcultures · Eight Knight Orders</span>
+        <h2>Every Banner Fights <span class="accent">Its Own Way.</span></h2>
+        <p>
+          Every troop on Roven is built from the ground up with real 3D-rendered pixel armour, heraldry and weapons. Pick a realm below and <strong style="color:var(--bone)">drag the warrior on the pedestal to inspect all 360 degrees</strong> — or step from a Tier I levy all the way to a Tier VI champion.
+        </p>
+      </div>
+
+      <div id="realmTabs" class="realm-tabs" role="tablist" aria-label="Realms of Roven"></div>
+
+      <div class="plate gilt-edge realm-stage">
+        <div class="pedestal-col">
+          <div class="pedestal-head">
+            <span id="pedestalUnitName" class="eyebrow" style="color:var(--bone)">PALADIN KNIGHTS</span>
+            <span id="pedestalTier" class="tier-badge">TIER VI · HEAVY HORSE</span>
+          </div>
+
+          <div id="pedestalViewport" class="pedestal-viewport" title="Drag left or right to rotate warrior">
+            <div class="pedestal-floor" aria-hidden="true"></div>
+            <img id="pedestalImg" class="pedestal-sprite pix" src="assets/troops/paladin_knights_v1.png" alt="Rendered in-game warrior sprite">
+          </div>
+
+          <div class="pedestal-controls">
+            <div class="spin-btns">
+              <button id="spinPrev" class="btn sm" type="button" aria-label="Rotate left">&larr;</button>
+              <button id="spinAuto" class="btn sm" type="button" aria-pressed="true">Auto-Turn</button>
+              <button id="spinNext" class="btn sm" type="button" aria-label="Rotate right">&rarr;</button>
+            </div>
+            <div id="angleDots" class="angle-dots" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="realm-info">
+          <div class="realm-top">
+            <div id="realmShieldLg" class="realm-shield-lg" aria-hidden="true"></div>
+            <div>
+              <h3 id="realmTitle">Kingdom of Brevon</h3>
+              <div id="realmSubcultures" class="realm-sub-line">Crownlanders · Marchers · Bayfolk</div>
+            </div>
+          </div>
+
+          <p id="realmFlavour" class="realm-flavour">
+            "Four river-duchies hammered into one crown. Blue roofs, quiet bells, and heavy lances that guard noble blood."
+          </p>
+
+          <div>
+            <div class="ladder-label" style="margin-bottom:8px">Inspect Rendered Warriors From This Roster</div>
+            <div id="unitStrip" class="unit-strip"></div>
+          </div>
+
+          <dl class="realm-meta">
+            <div class="meta-box">
+              <dt>Patron Knight Order</dt>
+              <dd id="realmOrder">Order of the Silver Lily<small>"Never leave a wounded brother on the field."</small></dd>
+            </div>
+            <div class="meta-box">
+              <dt>Faith &amp; Mage Circle</dt>
+              <dd id="realmMagic">The Vigil · Lectors &amp; Magisters<small>Faith asks through vows, dawn light and saints' relics.</small></dd>
+            </div>
+            <div class="meta-box">
+              <dt>Signature Doctrine</dt>
+              <dd id="realmStyle">Heavy plate foot, crossbows, billhooks and shock lancers.</dd>
+            </div>
+            <div class="meta-box">
+              <dt>Equipped On Pedestal</dt>
+              <dd id="realmGear">Pennon Lance · Full Plate · Royal Destrier</dd>
+            </div>
+          </dl>
+
+          <div class="ladder">
+            <div class="ladder-label" id="ladderLabel">Signature Promotion Ladder (Tier I &rarr; Tier VI)</div>
+            <div id="realmLadder" class="ladder-steps"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: YOUR COMPANY IS YOUR LEGACY -->
+  <section id="legacy" class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="eyebrow">The Roll · The Camp · The Book of the Fallen</span>
+        <h2>Every Man You Lose <span class="accent">Was Someone You Knew.</span></h2>
+        <p>
+          In Ironfield, soldiers are not disposable hit-point bars. Men earn names in battle — first over a wall, standing when half the company fell — gather around your campfires at night, form brotherhoods and rivalries, rise to sergeant, and leave stone cairns on the map where they die.
+        </p>
+      </div>
+
+      <div class="legacy-grid">
+        <div class="plate gilt-edge roll-panel">
+          <div class="roll-header">
+            <div>
+              <span class="eyebrow">By The Fire · Named Roll</span>
+              <h3 style="font-size:24px;margin-top:6px">Fallowby Shields</h3>
+            </div>
+            <span class="chip gilt">Honour: Unbroken</span>
+          </div>
+
+          <div id="rollRoster" class="roll-roster" role="tablist" aria-label="Named soldiers in your company"></div>
+
+          <div id="manCard" class="man-card">
+            <img id="manPortrait" class="man-portrait pix" src="assets/portraits/fyrd_lad.png" alt="Soldier portrait">
+            <div class="man-details">
+              <h4 id="manName">Cuddy the Patient</h4>
+              <div id="manRole" class="man-role">Brevon Fyrd · Age 24 · 17 Battles · 10 Kills</div>
+              <p id="manDeed" class="man-deed">Known for: Stood when half the company fell. Kin to Hodge Wolfsbane.</p>
+              <p id="manQuote" class="man-quote">"When do we march, captain?"</p>
+              <div id="manActions" class="man-actions">
+                <span class="man-tag">Mention</span>
+                <span class="man-tag">Arm From Vault</span>
+                <span class="man-tag">Knight On Field</span>
+                <span class="man-tag">Send Home</span>
+              </div>
+            </div>
+          </div>
+
+          <p style="font-size:14.5px;color:var(--dim);line-height:1.5">
+            In battle, stand over a downed named soldier to haul him out alive. If a sergeant survives 15 battles, he enters your household as a hero. Turn on <strong style="color:var(--bone)">The Captain Can Die</strong> and your senior veteran inherits the banner if you fall.
+          </p>
+        </div>
+
+        <div class="legacy-shots">
+          <div class="plate legacy-shot-main">
+            <div class="shot-frame js-zoom" data-src="assets/shots/camp-night.webp" data-cap="The Camp at night: every company keeps its fire and banner, named men stand around the flames, wounded rest at the surgeon's tent.">
+              <img src="assets/shots/camp-night.webp" alt="Pixel-art camp at night with burning campfires, banners and named soldiers" loading="lazy">
+              <span class="zoom-pill">Inspect</span>
+            </div>
+            <div class="shot-cap"><b>The Camp (C)</b> Walk between your companies' fires after a battle, work camp rites, settle quarrels, and talk to any named man.</div>
+          </div>
+
+          <div class="legacy-shot-sub">
+            <div class="plate">
+              <div class="shot-frame js-zoom" data-src="assets/shots/camp-man.webp" data-cap="Click any man by the fire to inspect his record, deeds, blood kin, and arm or knight him.">
+                <img src="assets/shots/camp-man.webp" alt="Named soldier profile sheet for Cuddy the Patient" loading="lazy">
+              </div>
+              <div class="shot-cap"><b>A Man's Page</b> Deeds, kin, morale, and knighting on the field.</div>
+            </div>
+
+            <div class="plate">
+              <div class="shot-frame js-zoom" data-src="assets/shots/book-fallen.webp" data-cap="The Book of the Fallen records every named soldier and captain lost, grouped by the battle that took them.">
+                <img src="assets/shots/book-fallen.webp" alt="The Book of the Fallen showing lost named soldiers and their deeds" loading="lazy">
+              </div>
+              <div class="shot-cap"><b>The Book of the Fallen</b> Every lost face kept forever. A year later, the men remember.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: MAGIC, MONSTERS & THE BLACK FLAME -->
+  <section id="arcana" class="band alt">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="eyebrow">The Tide · The Unkept · Aura</span>
+        <h2>Rare Magic. <span class="accent">Real Monsters.</span></h2>
+        <p>
+          Magic on Roven is rare enough that common soldiers cross themselves when the sky darkens. Push Craft too hard and Omen rises — crows follow your wagons, villages bar their gates, and old barrows wake.
+        </p>
+      </div>
+
+      <div class="spectacle-grid">
+        <article class="plate spectacle-card wide">
+          <div class="pillar-media js-zoom" data-src="assets/shots/magic-lightning.webp" data-cap="A Sky-Caller's lightning bolt splitting a crimson formation mid-battle while arrows rain across the valley.">
+            <img src="assets/shots/magic-lightning.webp" alt="Lightning bolt striking a medieval army in battle" loading="lazy">
+            <span class="zoom-pill">Inspect</span>
+          </div>
+          <div class="pillar-body">
+            <span class="eyebrow">29 Workings · Faith vs. Craft</span>
+            <h3>Drink From The Tide</h3>
+            <p>
+              Casters don't spend mana — they pull from the Tide pooling in shrines, standing stones and fresh battlefields. Faith runs stronger by day; Craft runs stronger at night. When two mage circles fight on the same ground, they drain the same well until the Tide bites back.
+            </p>
+            <p style="font-size:14px;color:var(--parchment)">
+              <strong>Call down lightning, tempests, wildfire, smoke walls, dread, or saints' miracles</strong> — or hunt enemy casters with your lit blade before their working completes.
+            </p>
+          </div>
+        </article>
+
+        <article class="plate spectacle-card">
+          <div class="pillar-media js-zoom" data-src="assets/shots/beasts-wyvern.webp" data-cap="A Crag-Wyrm swoops low over archers while a giant spider and cave bear tear through the infantry line.">
+            <img src="assets/shots/beasts-wyvern.webp" alt="Wyvern flying over archers while giant spider and bear attack soldiers" loading="lazy">
+            <span class="zoom-pill">Inspect</span>
+          </div>
+          <div class="pillar-body">
+            <h3>39 Beasts &amp; Barrow-Dead</h3>
+            <p>
+              With garrisons thinned after the Five-Year War, the Unkept are creeping back out of the hills: 2,000-HP Stonebacks, Crag-Wyrms, Cave Bears, Brood Mothers, Werewolves, Sand Wurms, and Barrow Kings. Every monster fights by its own rules.
+            </p>
+          </div>
+        </article>
+
+        <article class="plate spectacle-card">
+          <div class="pillar-media js-zoom" data-src="assets/shots/magic-storm.webp" data-cap="A gathering storm circle roaring across the ridge as two hosts draw up for the clash.">
+            <img src="assets/shots/magic-storm.webp" alt="Storm magic circle forming between two armies" loading="lazy">
+            <span class="zoom-pill">Inspect</span>
+          </div>
+          <div class="pillar-body">
+            <h3>Terrain &amp; Weather Decide Wars</h3>
+            <p>
+              High ground boosts bow range and downhill strikes. Woods hide ambushing divisions and halve cavalry speed. Deep rivers exhaust armour. Rain, dusk, fog, and snow change every battlefield.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="aura-callout">
+        <img class="pix" src="assets/troops/hollow_lords_v1.png" alt="Lord of the Hollow Crown in black iron plate">
+        <div>
+          <span class="eyebrow" style="color:#c79cff">Aura &amp; The Forbidden Eighth Order</span>
+          <h3>Break The Wall — Or Take The Black Flame</h3>
+          <p>
+            One fighting man in thousands wakes <strong>Aura</strong> — pure will hammered into flesh, lighting his blade to cleave straight through plate. Every warrior eventually hits <em>the Wall</em>, broken only by a duel to the death, a lonely vigil, or holding against impossible odds. Or accept the whisper of <strong>The Hollow Crown</strong>: take the Black Flame, shatter your limit overnight, and pay what it asks from the inside.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: A LIVING CONTINENT -->
+  <section id="world" class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="eyebrow">The Drawn Continent of Roven</span>
+        <h2>163 Provinces. <span class="accent">No Static Map.</span></h2>
+        <p>
+          March from snowbound Skar fjords across Brevon's abbey valleys to Qadir's red dunes and the Salt Sea steppes. Sail 27 sea lanes, hold feasts in your own keep, court a noble house, or carve a kingdom from nothing.
+        </p>
+      </div>
+
+      <div class="plate world-shell">
+        <div id="worldTabs" class="world-tabs" role="tablist" aria-label="Explore Roven">
+          <button class="world-tab" type="button" data-world="map" aria-pressed="true">01 · Strategic Map</button>
+          <button class="world-tab" type="button" data-world="desert" aria-pressed="false">02 · Southern Dunes</button>
+          <button class="world-tab" type="button" data-world="taiga" aria-pressed="false">03 · Northern Taiga</button>
+          <button class="world-tab" type="button" data-world="dusk" aria-pressed="false">04 · Castle At Dusk</button>
+          <button class="world-tab" type="button" data-world="winter" aria-pressed="false">05 · Winter Towns</button>
+        </div>
+
+        <div class="world-stage">
+          <div class="shot-frame js-zoom" id="worldFrame" data-src="assets/shots/world-map.webp" data-cap="The living 3D campaign map of Roven with 163 provinces, 475 settlements, roads, ports and rival warbands.">
+            <img id="worldImg" src="assets/shots/world-map.webp" alt="Ironfield campaign map">
+            <span class="zoom-pill">Full Screen</span>
+          </div>
+
+          <div class="world-copy">
+            <span id="worldEyebrow" class="eyebrow">Strategic Sandbox</span>
+            <h3 id="worldTitle">March Across a Living Continent</h3>
+            <p id="worldDesc">
+              Seven realms declare wars, sign truces, raid borders, and besiege rival cities on their own schedule. Sign mercenary contracts, raid caravans, clear monster lairs, or take a castle of your own.
+            </p>
+            <ul id="worldBullets" class="world-bullets">
+              <li>163 provinces, 475 settlements, 144 ruins &amp; shrines, 27 coastal sea lanes.</li>
+              <li>216 pieces of weapons, shields, helms, armour and warhorses sold across towns and castles.</li>
+              <li>119 illustrated campaign &amp; camp events that test your captain's temper and honour.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="plate lords-strip">
+        <div>
+          <span class="eyebrow">Houses · Feuds · Persuasion</span>
+          <h3 style="font-size:23px;margin-top:6px">Lords Who Remember What You Did To Their Kin</h3>
+          <p style="font-size:14.5px;color:var(--prose);margin-top:6px;max-width:60ch">
+            Every lord belongs to a noble house with painted portraits that age, grey and scar over years. They marry, inherit blood feuds, want land or vengeance, and respond to gold, honour, faith or fear depending on their temper.
+          </p>
+        </div>
+        <div class="lords-faces" aria-label="Sample painted in-game lord portraits">
+          <img class="pix" src="assets/portraits/king_skar.png" alt="Crowned Jarl of Skar">
+          <img class="pix" src="assets/portraits/brevon_vet.png" alt="Brevon Lord">
+          <img class="pix" src="assets/portraits/vespra_lord.png" alt="Vespra Signor">
+          <img class="pix" src="assets/portraits/qadir_emir.png" alt="Qadir Emir">
+          <img class="pix" src="assets/portraits/naryn_noyan.png" alt="Naryn Noyan">
+          <img class="pix" src="assets/portraits/tarn_brother.png" alt="Tarn Knight-Commander">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: CHOOSE YOUR ROAD -->
+  <section id="origins" class="band alt">
+    <div class="wrap">
+      <div class="band-head">
+        <span class="eyebrow">Start Your Campaign</span>
+        <h2>Who Were You <span class="accent">Before The Banner?</span></h2>
+        <p>
+          Pick your birth, past, and fighting style in the character creator. Every origin shapes your starting retinue, gear, skills, standing with lords, and unique events on the road.
+        </p>
+      </div>
+
+      <div id="originsGrid" class="origins-grid"></div>
+
+      <div class="plate gilt-edge origin-quote">
+        <div>
+          <blockquote id="originLine">"Three of your father's riders came with you. They want the land back."</blockquote>
+          <small id="originStats">STARTING BOON: BANNERMAN PERK · +10 LEADERSHIP · +3 MARCH SCOUTS · +10 RENOWN</small>
+        </div>
+        <button class="btn primary js-buy" type="button">Raise This Company</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL BUY CTA -->
+  <section class="cta-band">
+    <img class="cta-bg" src="assets/shots/siege-assault.webp" alt="" aria-hidden="true" loading="lazy">
+    <div class="wrap cta-inner">
+      <span class="eyebrow">Your Men Are Waiting</span>
+      <h2>Raise The Standard.</h2>
+      <p>
+        No microtransactions. No always-online DRM. No asset-flip bloat. Just steel, formations, 3,000-man fields, and a free company whose names you will remember years from now.
+      </p>
+      <div class="hero-ctas" style="justify-content:center">
+        <button class="btn primary lg js-buy" type="button">Buy / Wishlist Ironfield</button>
+        <button id="openGalleryBtn" class="btn lg" type="button">Browse Press Gallery</button>
+      </div>
+      <div class="trust-row">
+        <span>Native Windows · Linux · macOS</span>
+        <span>Single-Player Sandbox + Quick Battles</span>
+        <span>Optional Ironman &amp; Permadeath</span>
+        <span>Original Orchestral Score Included</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>IRONFIELD · An original medieval war game set on the continent of Roven.</span>
+      <span>Every screenshot, 3D pixel warrior, painted portrait, font and music track on this page comes straight from the live game.</span>
+    </div>
+  </footer>
+
+  <!-- FULLSCREEN SCREENSHOT LIGHTBOX -->
+  <dialog id="lightbox" class="modal">
+    <div class="plate gilt-edge lightbox-box">
+      <img id="lbImg" src="" alt="Full-size Ironfield screenshot">
+      <div class="lightbox-foot">
+        <p id="lbCap"></p>
+        <div style="display:flex;gap:8px">
+          <button id="lbPrev" class="btn sm" type="button">&larr; Prev</button>
+          <button id="lbNext" class="btn sm" type="button">Next &rarr;</button>
+          <button id="lbClose" class="btn sm primary" type="button">Close <kbd>ESC</kbd></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- BUY / WISHLIST MODAL -->
+  <dialog id="buyModal" class="modal buy-modal">
+    <div class="plate gilt-edge buy-box">
+      <div class="buy-head">
+        <div>
+          <span class="eyebrow">Claim Your Banner</span>
+          <h3>IRONFIELD</h3>
+        </div>
+        <button id="buyClose" class="btn sm" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size:15px;color:var(--prose)">
+        Full single-player war campaign across 163 provinces, 3,000-man real-time battles, sieges, 510 troops, 39 monsters, and the original Ironfield soundtrack. Zero microtransactions, offline native builds for Windows, Linux and macOS.
+      </p>
+      <div class="buy-cards">
+        <div class="buy-tier featured">
+          <span class="eyebrow" style="font-size:10px">Standard Edition</span>
+          <h4>Free Captain</h4>
+          <div class="buy-price">$19.99</div>
+          <ul>
+            <li>Full Roven sandbox campaign</li>
+            <li>Quick Battles up to 3,000 men</li>
+            <li>Ironman &amp; Captain Permadeath</li>
+            <li>DRM-free + Steam key</li>
+          </ul>
+        </div>
+        <div class="buy-tier">
+          <span class="eyebrow" style="font-size:10px">Supporter Edition</span>
+          <h4>Banneret</h4>
+          <div class="buy-price">$29.99</div>
+          <ul>
+            <li>Everything in Free Captain</li>
+            <li>Full 68-track original score (FLAC/MP3)</li>
+            <li>High-res Roven Cartographer's Atlas</li>
+            <li>Your name in the mercenary roll</li>
+          </ul>
+        </div>
+      </div>
+      <form id="notifyForm" class="notify-form">
+        <input id="notifyEmail" type="email" placeholder="Enter your email for launch &amp; demo key access..." required>
+        <button class="btn primary" type="submit">Join The Muster</button>
+      </form>
+      <div id="notifyMsg" class="notify-msg" role="status" aria-live="polite"></div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

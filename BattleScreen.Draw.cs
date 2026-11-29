@@ -961,7 +961,7 @@ partial class BattleScreen
     /// Interactive 4-beat tutorial ribbon during the player's very first campaign battle (Campaign/Tutorial.cs).
     void BattleTutorialRibbon(Ui u)
     {
-        if (battleTutStep < 0 || battle.Winner >= 0) return;
+        if (battleTutStep < 0 || battle.Winner >= 0 || battle.Options.Duel) return;
         battleTutTimer += 1 / 60f;
         switch (battleTutStep)
         {

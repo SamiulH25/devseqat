@@ -101,14 +101,15 @@ public sealed partial class Campaign
     /// the hall of the town you are in.
     public string? CannotTalk(Character ch)
     {
-        if (ch.Dead) return "HE IS DEAD";
-        if (ch.Kind is not ("lord" or "kin")) return "YOU CANNOT TALK TO HIM HERE";
+        string he = ch.Female ? "SHE" : "HE", him = ch.Female ? "HER" : "HIM", his = ch.Female ? "HER" : "HIS";
+        if (ch.Dead) return $"{he} IS DEAD";
+        if (ch.Kind is not ("lord" or "kin")) return $"YOU CANNOT TALK TO {him} HERE";
         var p = PartyOfChar(ch);
         if (p != null && Encounter == p) return null;
         if (p != null && p.Captive) return null; // your prisoner
         if (p != null && !p.Down && Vector2.Distance(p.Pos, Player.Pos) <= TalkReach) return null;
         if (InHall(ch) is Settlement) return null;
-        return p is { Down: true } ? "HIS MEN ARE SCATTERED; NOBODY KNOWS WHERE HE IS" : "RIDE UP TO HIM, OR FIND HIM IN HIS HALL";
+        return p is { Down: true } ? $"{his} MEN ARE SCATTERED; NOBODY KNOWS WHERE {he} IS" : $"RIDE UP TO {him}, OR FIND {him} IN {his} HALL";
     }
     public const float TalkReach = 8;
 

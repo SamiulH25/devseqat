@@ -104,7 +104,7 @@ partial class MapScreen
                 campProps.Add(new("pallet", new(sx - 1.5f + i % 3 * 1.0f, 0, sz + 0.9f + i / 3 * 1.0f), 0, Kit.Mul(hd.Cloth, 0.92f)));
         }
 
-        campProps.Add(new("barrels", new(-3.9f, 0, 10.6f), 0.2f, Color.White));
+        campProps.Add(new("barrels", new(-3.35f, 0, 10.6f), 0.2f, Color.White));
         campProps.Add(new("log", new(-1.8f, 0, 10.2f), -0.12f, Color.White));
         campProps.Add(new("cauldron", new(0.6f, 0, 9.5f), 0.35f, Color.White));
         campProps.Add(new("sacks", new(3.1f, 0, 9.6f), -0.18f, Color.White));
@@ -134,7 +134,8 @@ partial class MapScreen
         int w = gd.Viewport.Width, h = gd.Viewport.Height;
         CampLayout(w, h);
         var look = CampLook();
-        campStage.Render(w, h, campMen.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), C.MoodOfCamp() == Campaign.CampMood.Won, dt, campProps);
+        float hour = (float)(C.S.Hours % 24);
+        campStage.Render(w, h, campMen.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), C.MoodOfCamp() == Campaign.CampMood.Won, dt, campProps, hour);
     }
 
     void CampPanel()
@@ -478,7 +479,8 @@ partial class MapScreen
         var m = campMan!;
         var k = campManOf;
         if (k == null || !k.Roll.Contains(m)) { campMan = null; return; } // he left the roll (sent home, moved off)
-        var r = Modal(760, 440, m.Name.ToUpperInvariant());
+        int mh = Math.Clamp(250 + m.Deeds.Count * 22 + (m.Ties.Count > 0 || m.Avenging ? 44 : 0), 290, 440);
+        var r = Modal(740, mh, m.Name.ToUpperInvariant());
         var fb = new Rectangle(r.X + ui.U(24), r.Y + ui.U(34), PortraitPainter.W * 2, PortraitPainter.H * 2);
         if (fb.Height > r.Height - ui.U(150)) fb = new Rectangle(fb.X, fb.Y, PortraitPainter.W, PortraitPainter.H);
         ui.Rect(new Rectangle(fb.X - ui.U(2), fb.Y - ui.U(2), fb.Width + ui.U(4), fb.Height + ui.U(4)), Campaign.OfBanner(m) ? Kit.Gilt : Kit.GiltDark);

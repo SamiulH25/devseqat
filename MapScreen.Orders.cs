@@ -33,7 +33,9 @@ partial class MapScreen
             ui.Rect(row, o.Id == cap.Order ? Kit.Gilt * 0.12f : Color.White * 0.04f);
             ui.Shield(new Rectangle(x, y, ui.U(28), ui.U(34)), Style.Sides[Style.PaletteOf(o.Patron)]);
             int tx = x + ui.U(38);
-            string where = o.Gone ? "GONE" : $"FOR THE {C.FactionNames[o.Patron].ToUpperInvariant()}, CHAPTER AT {C.SettlementById(o.Chapter)?.Name.ToUpperInvariant() ?? "NOWHERE"}";
+            string patron = C.FactionNames[o.Patron].ToUpperInvariant();
+            if (!patron.StartsWith("THE ")) patron = "THE " + patron;
+            string where = o.Gone ? "GONE" : $"FOR {patron}, CHAPTER AT {C.SettlementById(o.Chapter)?.Name.ToUpperInvariant() ?? "NOWHERE"}";
             ui.Text(def.Name.ToUpperInvariant(), tx, y, Style.Text, 1);
             ui.Text(ui.Fit(where, w / 2), tx + ui.TW(def.Name.ToUpperInvariant(), 1) + ui.U(10), y, Style.Dim, 1);
             ui.TextR($"STANDING {o.Standing:+0;-0;0}", x + w, y, o.Standing >= Campaign.TrialStanding ? Style.Ok : o.Standing < 0 ? Style.Bad : Style.Dim, 1);

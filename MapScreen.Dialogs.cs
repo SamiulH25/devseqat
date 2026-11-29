@@ -145,8 +145,8 @@ partial class MapScreen
         if (C.Beat is not var (title, lines)) { panel = PanelKind.None; return; }
         bool won = title == "THE WAR IS WON";
         if (!ReferenceEquals(lines, beatHeard)) { beatHeard = lines; AudioEngine.Current?.Play(Cue.Horn); AudioEngine.Current?.PlayStinger("sting_rank"); } // a horn as the banner sweeps in
-        var r = Modal(640, 150 + 16 * lines.Length + (won ? 40 : 0), title, won ? Style.Accent : Style.Text);
-        int y = r.Y + ui.U(62);
+        var r = Modal(620, 126 + 18 * lines.Length + (won ? 40 : 0), title, won ? Style.Accent : Style.Text);
+        int y = r.Y + ui.U(50);
         foreach (var line in lines) { ui.TextC(line, r.X + r.Width / 2f, y, Style.Text, 1); y += ui.U(16); }
         if (won)
         {
@@ -169,7 +169,8 @@ partial class MapScreen
     void GameOverPanel()
     {
         var faces = C.StoryFaces();
-        var r = Modal(760, faces.Count > 0 ? 440 : 400, C.S.Retired ? "THE COMPANY'S LEGEND" : "YOUR WAR IS OVER", C.S.Retired ? Kit.Gilt : Style.Bad);
+        int goH = 148 + C.Summary().Count * 18 + (C.S.Deeds.Count > 0 ? 28 : 0) + (faces.Count > 0 ? 96 : 0);
+        var r = Modal(740, Math.Clamp(goH, 260, 440), C.S.Retired ? "THE COMPANY'S LEGEND" : "YOUR WAR IS OVER", C.S.Retired ? Kit.Gilt : Style.Bad);
         ui.TextC(C.S.EndReason != "" ? C.S.EndReason : "THE ENEMY DID NOT RANSOM YOU.", r.X + r.Width / 2f, r.Y + ui.U(66), Style.Warn, 1);
         int y = r.Y + ui.U(96);
         foreach (var line in C.Summary()) { ui.TextC(line, r.X + r.Width / 2f, y, Style.Text, 1); y += ui.U(18); }

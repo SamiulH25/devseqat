@@ -26,14 +26,15 @@ public readonly record struct Nature(float Closes, float ReserveWait, float Capt
     }
 
     /// One line for the encounter panel: how he will fight, or "" for a plain commander.
-    public static string Line(IEnumerable<string> traits)
+    public static string Line(IEnumerable<string> traits, bool female = false)
     {
         var t = traits.ToList();
-        return t.Contains("Reckless") ? "RECKLESS: HE CHARGES AT ONCE AND LEADS IT HIMSELF."
-            : t.Contains("Cautious") ? "CAUTIOUS: HE WAITS ON HIS GROUND AND KEEPS A RESERVE."
-            : t.Contains("Ambitious") ? "AMBITIOUS: HE WILL COME FOR YOUR HEAD."
-            : t.Contains("Honourable") ? "HONOURABLE: HIS BOWS WILL NOT MARK YOU."
-            : t.Contains("Cruel") ? "CRUEL: HE FIGHTS ON LONG AFTER IT IS LOST."
+        string he = female ? "SHE" : "HE", his = female ? "HER" : "HIS", himself = female ? "HERSELF" : "HIMSELF";
+        return t.Contains("Reckless") ? $"RECKLESS: {he} CHARGES AT ONCE AND LEADS IT {himself}."
+            : t.Contains("Cautious") ? $"CAUTIOUS: {he} WAITS ON {his} GROUND AND KEEPS A RESERVE."
+            : t.Contains("Ambitious") ? $"AMBITIOUS: {he} WILL COME FOR YOUR HEAD."
+            : t.Contains("Honourable") ? $"HONOURABLE: {his} BOWS WILL NOT MARK YOU."
+            : t.Contains("Cruel") ? $"CRUEL: {he} FIGHTS ON LONG AFTER IT IS LOST."
             : "";
     }
 }

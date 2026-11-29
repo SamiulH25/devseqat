@@ -245,14 +245,14 @@ sealed partial class Hud
     void DuelBars()
     {
         if (!B.Options.Duel) return;
-        int bw = U(170), y = U(78), gap = U(20);
-        var mine = new Rectangle(W / 2 - gap / 2 - bw, y, bw, U(10));
-        var his = new Rectangle(W / 2 + gap / 2, y, bw, U(10));
-        Panel(new Rectangle(mine.X - U(8), y - U(16), bw * 2 + gap + U(16), U(32)), Gold);
+        int bw = U(220), y = U(82), gap = U(24);
+        var mine = new Rectangle(W / 2 - gap / 2 - bw, y, bw, U(13));
+        var his = new Rectangle(W / 2 + gap / 2, y, bw, U(13));
+        Panel(new Rectangle(mine.X - U(10), y - U(18), bw * 2 + gap + U(20), U(38)), Gold);
         int myAlive = B.Units.Count(u => u.Active && u.Team == 0);
         int foeAlive = B.Units.Count(u => u.Active && u.Team == 1);
         string title = B.Units.Count <= 2 ? "SINGLE COMBAT" : $"DUEL  {myAlive}V{foeAlive}";
-        TextC(title, W / 2f, y - U(12), Gold, 1);
+        TextC(title, W / 2f, y - U(14), Gold, 1);
         Fighter(mine, B.Player, false);
         var foe = Opponent() ?? (B.EnemyCaptain.Active ? B.EnemyCaptain : B.Units.FirstOrDefault(u => u.Active && u.Team == 1) ?? B.EnemyCaptain);
         Fighter(his, foe, true);
