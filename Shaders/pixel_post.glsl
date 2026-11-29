@@ -184,29 +184,32 @@ void main()
         col += bloomCol * 0.32;
     }
 
-    // Color grade & split-tone matching Ironfield's post.glsl.
-    col *= mix(vec3(1.0), Tint.rgb, 0.6);
-    float l = dot(col, Luma);
-    col = mix(vec3(l), col, Grade.x);
-    col = (col - 0.5) * Grade.y + 0.5;
-    col += vec3(0.042, 0.022, -0.022) * smoothstep(0.45, 1.0, l) + vec3(-0.024, 0.0, 0.036) * (1.0 - smoothstep(0.0, 0.45, l));
-    vec2 c = (vUV - 0.5) * vec2(1.3, 1.0);
-    if (!transparentBg) col *= 1.0 - Grade.z * smoothstep(0.35, 0.95, length(c));
-    if (Awe.w > 0.0)
+    // Color grade & split-tone (skipped when compositing over sh.Scene(), since post.glsl applies it once to the whole frame).
+    if (!transparentBg)
     {
-        vec2 d = vec2((vUV.x - Awe.x) * (Texel.y / Texel.x), vUV.y - Awe.y);
-        float r = abs(Awe.z), outside = smoothstep(r * 0.7, r * 1.3, length(d));
-        if (Awe.z < 0.0) outside = 1.0 - outside;
-        float g = dot(col, Luma);
-        col = mix(col, vec3(g) * vec3(0.92, 0.95, 1.0), Awe.w * outside * 0.82);
-        if (Awe.z > 0.0) col *= 1.0 + vec3(0.1, 0.07, 0.02) * Awe.w * (1.0 - outside);
+        col *= mix(vec3(1.0), Tint.rgb, 0.6);
+        float l = dot(col, Luma);
+        col = mix(vec3(l), col, Grade.x);
+        col = (col - 0.5) * Grade.y + 0.5;
+        col += vec3(0.042, 0.022, -0.022) * smoothstep(0.45, 1.0, l) + vec3(-0.024, 0.0, 0.036) * (1.0 - smoothstep(0.0, 0.45, l));
+        vec2 c = (vUV - 0.5) * vec2(1.3, 1.0);
+        col *= 1.0 - Grade.z * smoothstep(0.35, 0.95, length(c));
+        if (Awe.w > 0.0)
+        {
+            vec2 d = vec2((vUV.x - Awe.x) * (Texel.y / Texel.x), vUV.y - Awe.y);
+            float r = abs(Awe.z), outside = smoothstep(r * 0.7, r * 1.3, length(d));
+            if (Awe.z < 0.0) outside = 1.0 - outside;
+            float g = dot(col, Luma);
+            col = mix(col, vec3(g) * vec3(0.92, 0.95, 1.0), Awe.w * outside * 0.82);
+            if (Awe.z > 0.0) col *= 1.0 + vec3(0.1, 0.07, 0.02) * Awe.w * (1.0 - outside);
+        }
+        if (Warp > 0.0)
+        {
+            float e = smoothstep(0.28, 0.85, length(c) + sin(vUV.y * 23.0 + Time * 3.0) * 0.04 * Warp);
+            col = mix(col, vec3(0.16, 0.04, 0.22) * (0.6 + 0.4 * sin(Time * 5.0 + vUV.x * 9.0)), e * Warp * 0.85);
+        }
+        col = mix(col, vec3(1.0), Moment.z);
     }
-    if (Warp > 0.0)
-    {
-        float e = smoothstep(0.28, 0.85, length(c) + sin(vUV.y * 23.0 + Time * 3.0) * 0.04 * Warp);
-        col = mix(col, vec3(0.16, 0.04, 0.22) * (0.6 + 0.4 * sin(Time * 5.0 + vUV.x * 9.0)), e * Warp * 0.85);
-    }
-    col = mix(col, vec3(1.0), Moment.z);
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 #endif

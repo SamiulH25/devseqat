@@ -117,6 +117,17 @@ partial class BattleScreen
         world.DrawShaded(sh, view, proj, eye, realTime, shadows);
         sh.GroundMap = null; sh.NearDetail = false; sh.Cut = 0; sh.CutEye = Vector4.Zero;
         DrawBlobs(shadows ? 0.4f : 1); // with real shadows the blobs only add contact darkening
+        if (do3D)
+        {
+            sprites.N = 0;
+            DrawMarks();
+            DrawScars();
+            if (sprites.N > 0)
+            {
+                sh.Setup(sh.Sprite, view * proj, eye, realTime, shadows, 0.45f);
+                DrawSpritesShaded(sh.Sprite, "Sprite");
+            }
+        }
         FrameProf.End("worldDraw");
         FrameProf.Begin("mainBuild");
         BuildSprites(view, false);
@@ -546,8 +557,7 @@ partial class BattleScreen
         DrawFallingBanners(do3D);
         if (!forSun)
         {
-            DrawMarks();
-            DrawScars();
+            if (!(use3DPixel && puppet3D != null && host.Quality != Quality.Low)) { DrawMarks(); DrawScars(); }
             soft.N = 0;
             foreach (var m in motes)
                 if (!m.Heavy && (m.Size >= 0.15f || m.Grow >= 0.3f)) // dust and smoke: a soft puff that swells and thins away smoothly
