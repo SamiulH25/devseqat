@@ -159,7 +159,7 @@ sealed partial class Puppet3D
         Color hide = u.Type.Id == "brood_mother" ? new Color(72, 46, 82)
             : u.Type.Id == "spiderling" ? new Color(138, 114, 88)
             : new Color(56, 48, 52);
-        UnitMatTable.FillBeast(hide, new Color(150, 44, 36), new Color(32, 26, 28), tint, palCols); palDirty = true;
+        UnitMatTable.FillBeast(hide, new Color(164, 48, 38), new Color(64, 52, 58), tint, palCols); palDirty = true;
 
         float gait = Math.Clamp(u.Vel.Length() / 6f, 0, 1);
         float rear = BeastRearing(u), lunge = u.Action == UnitAction.Recover ? 0.24f * rear : -0.10f * rear;
@@ -485,13 +485,14 @@ sealed partial class Puppet3D
             EmitBone(kit.BruteLeg, knee, foot, Vector3.UnitZ);
         }
 
+        bool ogre = u.Type.Breed == "ogre" && kit.OgreBody.Length > 0;
         // Hulking hunched torso + fierce head
         float smash = u.Action == UnitAction.Recover ? rear : 0f;
         float windup = u.Action == UnitAction.Windup ? rear : 0f;
-        float hunch = 14f + smash * 18f - windup * 12f;
-        EmitLocal(kit.BruteBody, new Vector3(0, hipY - 0.04f, 0), Vector3.UnitX, RotX(Vector3.UnitY, hunch), RotX(Vector3.UnitZ, hunch));
-        var headPos = new Vector3(0, hipY + 0.90f - smash * 0.08f, 0.24f + smash * 0.10f);
-        EmitLocal(kit.BruteHead, headPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
+        float hunch = (ogre ? 10f : 18f) + smash * 18f - windup * 12f;
+        EmitLocal(ogre ? kit.OgreBody : kit.BruteBody, new Vector3(0, hipY - 0.04f, 0), Vector3.UnitX, RotX(Vector3.UnitY, hunch), RotX(Vector3.UnitZ, hunch));
+        var headPos = new Vector3(0, hipY + (ogre ? 0.94f : 0.88f) - smash * 0.08f, (ogre ? 0.16f : 0.20f) + smash * 0.08f);
+        EmitLocal(ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead, headPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
         if (u.Type.Id == "giant_chief")
         {
             var crown = kit.Get("helm_spangen_horns");
@@ -513,13 +514,13 @@ sealed partial class Puppet3D
 
             if (right)
             {
-                // Hold the gnarled club angled slightly outward & forward so its silhouette reads clearly!
-                float clubPitch = 28f - windup * 68f + smash * 56f;
-                Vector3 cR = RotY(Vector3.UnitX, -18f);
-                Vector3 cU = Vector3.Normalize(RotX(Vector3.UnitY, clubPitch) + new Vector3(0.28f, 0f, 0f));
+                // Hold the club/cleaver angled forward and outward so it reads cleanly beside the body instead of blocking the head.
+                float clubPitch = 104f - windup * 135f + smash * 35f;
+                Vector3 cR = RotY(Vector3.UnitX, -22f);
+                Vector3 cU = Vector3.Normalize(RotX(Vector3.UnitY, clubPitch) + new Vector3(0.34f, 0f, 0f));
                 Vector3 cF = Vector3.Normalize(Vector3.Cross(cR, cU));
                 cR = Vector3.Normalize(Vector3.Cross(cU, cF));
-                EmitLocal(kit.BruteClub, hand, cR, cU, cF);
+                EmitLocal(ogre && kit.OgreCleaver.Length > 0 ? kit.OgreCleaver : kit.BruteClub, hand, cR, cU, cF);
             }
         }
     }

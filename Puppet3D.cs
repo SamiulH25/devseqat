@@ -737,7 +737,7 @@ sealed partial class Puppet3D
             Vector3 pR = RotY(Vector3.UnitX, pYaw);
             Vector3 pU = RotY(RotX(Vector3.UnitY, headPitch - pPitch), pYaw);
             Vector3 pF = RotY(RotX(Vector3.UnitZ, headPitch - pPitch), pYaw);
-            Vector3 plumePos = headPos + hU * (0.24f * HeadScale) - hF * 0.01f;
+            Vector3 plumePos = headPos + hU * (0.19f * HeadScale) - hF * 0.01f;
             EmitLocal(kit.Plume, plumePos, pR, pU, pF, 0.80f, 0.80f, 0.80f);
         }
 

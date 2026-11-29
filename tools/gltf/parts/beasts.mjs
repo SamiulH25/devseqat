@@ -747,91 +747,150 @@ export function buildBeasts(root) {
   // 11. BRUTE RIG: TROLL / OGRE / HILL GIANT / GIANT CHIEF (NO MORE BLUE TUNICS!)
   // =========================================================================
   addPart(root, 'brute_body', (mesh) => {
-    // Hulking hunched brute torso: massive protruding gut, broad sloping shoulders, slim neck so the big head reads
+    // Hunched V-tapered troll torso: heavy hips, tight muscular waist, massive broad chest, and hunched trapezius hump
     const torso = pathLoft([
-      { p: V(0, -0.04, 0.00), rx: 0.30, rz: 0.27 }, // heavy hips
-      { p: V(0, 0.24, 0.10), rx: 0.39, rz: 0.38 },  // huge protruding gut
-      { p: V(0, 0.56, 0.06), rx: 0.43, rz: 0.32 },  // massive chest
-      { p: V(0, 0.82, 0.12), rx: 0.46, rz: 0.30 },  // hunched brute shoulders
-      { p: V(0, 0.92, 0.16), rx: 0.17, rz: 0.16 },  // slimmer bull neck (head sits visibly on top)
-    ], { segs: 18 });
-    mesh(heightShade(torso, -0.04, 1.0, 0.68, 1.0), M.coat);
-
-    // Ragged hide/pelt loincloth & waist belt, with hanging ragged flaps at the front
-    const loin = pathLoft([
-      { p: V(0, -0.20, 0.02), rx: 0.34, rz: 0.31 },
-      { p: V(0, 0.08, 0.03), rx: 0.33, rz: 0.29 },
+      { p: V(0, -0.04, 0.00), rx: 0.27, rz: 0.23 }, // hips
+      { p: V(0, 0.22, 0.04), rx: 0.30, rz: 0.26 },  // muscular waist (V-taper)
+      { p: V(0, 0.56, 0.08), rx: 0.43, rz: 0.31 },  // broad ribcage & chest
+      { p: V(0, 0.82, 0.06), rx: 0.44, rz: 0.28 },  // hunched shoulders
+      { p: V(0, 0.94, 0.04), rx: 0.22, rz: 0.19 },  // thick trap collar
     ], { segs: 14 });
-    mesh(heightShade(loin, -0.20, 0.08, 0.72, 0.95), M.coatDark);
-    const belt = shadeVerts(new THREE.TorusGeometry(0.35, 0.05, 8, 16), () => 0.78);
-    mesh(belt, M.dark, [0, 0.06, 0.03], [Math.PI / 2, 0, 0]);
-    for (const [fx, fw, fl] of [[-0.14, 0.13, 0.30], [0.02, 0.15, 0.36], [0.17, 0.11, 0.26]]) {
-      const rag = shadeVerts(new THREE.BoxGeometry(fw, fl, 0.03), () => 0.74);
-      mesh(rag, M.coatDark, [fx, -0.20 - fl * 0.3, 0.30], [0.12, 0, fx * 0.3]);
-    }
+    mesh(heightShade(torso, -0.04, 0.96, 0.66, 1.0), M.coat);
 
-    // Asymmetric shaggy pelt/moss mantle over one shoulder
+    // Sculpted pectoral slabs & hunched back/trapezius ridge
     for (const sx of [-1, 1]) {
-      mesh(shadeVerts(new THREE.SphereGeometry(0.18, 12, 8), () => 0.88), M.coat, [sx * 0.40, 0.72, 0.12]);
+      mesh(shadeVerts(new THREE.BoxGeometry(0.24, 0.22, 0.12), () => 0.92), M.coat, [sx * 0.16, 0.56, 0.24], [0.15, sx * 0.14, 0]);
+      mesh(shadeVerts(new THREE.SphereGeometry(0.18, 8, 6), () => 0.86), M.coat, [sx * 0.38, 0.72, 0.08]);
     }
+    mesh(shadeVerts(new THREE.SphereGeometry(0.24, 10, 7), () => 0.78), M.coat, [0, 0.82, -0.06]);
+
+    // Thick studded leather belt & ragged hide loincloth
+    const loin = pathLoft([
+      { p: V(0, -0.22, 0.01), rx: 0.30, rz: 0.25 },
+      { p: V(0, 0.08, 0.02), rx: 0.31, rz: 0.26 },
+    ], { segs: 12 });
+    mesh(heightShade(loin, -0.22, 0.08, 0.70, 0.95), M.coatDark);
+    const belt = shadeVerts(new THREE.TorusGeometry(0.31, 0.048, 6, 14), () => 0.78);
+    mesh(belt, M.dark, [0, 0.06, 0.02], [Math.PI / 2, 0, 0]);
+    mesh(shadeVerts(new THREE.BoxGeometry(0.14, 0.11, 0.05), () => 0.95), M.steel, [0, 0.06, 0.30]);
+    for (const [fx, fw, fl] of [[-0.12, 0.11, 0.28], [0.02, 0.13, 0.34], [0.14, 0.10, 0.25]]) {
+      const rag = shadeVerts(new THREE.BoxGeometry(fw, fl, 0.03), () => 0.74);
+      mesh(rag, M.coatDark, [fx, -0.18 - fl * 0.25, 0.25], [0.10, 0, fx * 0.25]);
+    }
+    // Mossy/hide shoulder wrap
     const pelt = pathLoft([
-      { p: V(-0.38, 0.90, 0.10), rx: 0.21, rz: 0.16 },
-      { p: V(-0.08, 0.86, 0.02), rx: 0.25, rz: 0.18 },
-      { p: V(0.24, 0.68, 0.06), rx: 0.20, rz: 0.15 },
-    ], { segs: 10 });
+      { p: V(-0.36, 0.88, 0.06), rx: 0.18, rz: 0.15 },
+      { p: V(-0.08, 0.85, -0.02), rx: 0.22, rz: 0.16 },
+      { p: V(0.22, 0.68, 0.04), rx: 0.17, rz: 0.14 },
+    ], { segs: 8 });
     mesh(pelt, M.coatDark);
   });
 
-  addPart(root, 'brute_head', (mesh, g) => {
-    // Big fierce ogre/troll head (reference: huge flat-browed head jutting forward of the chest, wide jaw, small tusks)
+  addPart(root, 'brute_head', (mesh) => {
+    // Fierce squat troll head (matches ref_04): wide flat-crowned skull, heavy brow, readable eyes under brow, broad nose & jutting jaw
     const skull = pathLoft([
-      { p: V(0, -0.04, 0.02), rx: 0.24, rz: 0.22 },  // wide heavy jaw
-      { p: V(0, 0.12, 0.04), rx: 0.27, rz: 0.24 },  // broad cranium
-      { p: V(0, 0.30, 0.00), rx: 0.23, rz: 0.21 },
-      { p: V(0, 0.42, -0.04), rx: 0.17, rz: 0.16 }, // flat-ish crown
-    ], { segs: 14 });
-    mesh(heightShade(skull, -0.04, 0.44, 0.74, 1.0), M.coat);
-    // Protruding jaw mass & heavy overhanging brow shelf jutting forward of the chest
-    const jaw = pathLoft([
-      { p: V(0, -0.08, 0.08), rx: 0.19, rz: 0.13 },
-      { p: V(0, -0.10, 0.24), rx: 0.15, rz: 0.10 },
-      { p: V(0, -0.08, 0.32), rx: 0.10, rz: 0.07 },
-    ], { segs: 10, fwd: V(0, 1, 0) });
-    mesh(jaw, M.coat);
-    mesh(shadeVerts(new THREE.BoxGeometry(0.42, 0.09, 0.16), () => 0.74), M.coat, [0, 0.24, 0.20]);
-    mesh(shadeVerts(new THREE.ConeGeometry(0.07, 0.18, 7), () => 0.84), M.coat, [0, 0.12, 0.28], [1.25, 0, 0]);
-    // Shaggy hair cap & beard fringe
-    const hair = pathLoft([
-      { p: V(0, 0.26, -0.08), rx: 0.22, rz: 0.19 },
-      { p: V(0, 0.44, -0.04), rx: 0.15, rz: 0.13 },
+      { p: V(0, -0.04, 0.03), rx: 0.23, rz: 0.21 },  // wide jaw base
+      { p: V(0, 0.10, 0.04), rx: 0.24, rz: 0.22 },   // broad cheekbones
+      { p: V(0, 0.21, 0.01), rx: 0.22, rz: 0.20 },   // low cranium
+      { p: V(0, 0.27, -0.02), rx: 0.16, rz: 0.15 },  // flat crown
     ], { segs: 12 });
-    mesh(hair, M.coatDark);
+    mesh(heightShade(skull, -0.04, 0.28, 0.72, 1.0), M.coat);
+    // Heavy overhanging brow ridge
+    mesh(shadeVerts(new THREE.BoxGeometry(0.38, 0.06, 0.14), () => 0.70), M.coat, [0, 0.188, 0.175], [0.10, 0, 0]);
+    // Sunken dark eye sockets + glowing amber eyes tucked under the brow
     for (const sx of [-1, 1]) {
-      mesh(shadeVerts(new THREE.SphereGeometry(0.030, 8, 6), () => 1.0), M.trim, [sx * 0.105, 0.19, 0.245]);
-      // Small crooked tusks at the mouth corners
-      mesh(pathLoft([
-        { p: V(sx * 0.10, -0.04, 0.24), rx: 0.030, rz: 0.030 },
-        { p: V(sx * 0.12, 0.04, 0.29), rx: 0.019, rz: 0.019 },
-        { p: V(sx * 0.11, 0.11, 0.30), rx: 0.005, rz: 0.005 },
-      ], { segs: 6 }), M.neutral);
-      // Long pointed brute ears sticking out sideways
-      mesh(shadeVerts(new THREE.ConeGeometry(0.055, 0.20, 6), () => 0.84), M.coat, [sx * 0.27, 0.18, 0.0], [0, 0, -sx * 1.15]);
+      mesh(shadeVerts(new THREE.BoxGeometry(0.095, 0.055, 0.05), () => 0.45), M.dark, [sx * 0.095, 0.12, 0.198]);
+      mesh(shadeVerts(new THREE.SphereGeometry(0.026, 6, 5), () => 1.0), M.trim, [sx * 0.095, 0.12, 0.218]);
     }
-    // Thick neck/trapezius column filling down into the torso neck
+    // Broad flat troll nose
+    mesh(shadeVerts(new THREE.BoxGeometry(0.12, 0.075, 0.10), () => 0.84), M.coat, [0, 0.075, 0.225], [0.22, 0, 0]);
+    // Massive jutting underbite jaw
+    mesh(shadeVerts(new THREE.BoxGeometry(0.36, 0.10, 0.18), () => 0.80), M.coat, [0, -0.02, 0.16]);
+    mesh(shadeVerts(new THREE.BoxGeometry(0.26, 0.035, 0.06), () => 0.50), M.dark, [0, 0.025, 0.23]);
+    // Short thick outward-angled lower tusks & craggy ears
+    for (const sx of [-1, 1]) {
+      mesh(pathLoft([
+        { p: V(sx * 0.11, -0.01, 0.235), rx: 0.025, rz: 0.025 },
+        { p: V(sx * 0.13, 0.05, 0.255), rx: 0.014, rz: 0.014 },
+        { p: V(sx * 0.14, 0.085, 0.26), rx: 0.004, rz: 0.004 },
+      ], { segs: 5 }), M.neutral);
+      mesh(shadeVerts(new THREE.ConeGeometry(0.048, 0.16, 5), () => 0.82), M.coat, [sx * 0.24, 0.12, -0.02], [-0.25, 0, -sx * 1.2]);
+    }
+    // Thick bull neck seating directly into the hunched traps
     const neck = pathLoft([
-      { p: V(0, -0.10, 0.0), rx: 0.19, rz: 0.18 },
-      { p: V(0, 0.08, 0.02), rx: 0.21, rz: 0.19 },
+      { p: V(0, -0.14, -0.02), rx: 0.23, rz: 0.20 },
+      { p: V(0, 0.04, 0.01), rx: 0.21, rz: 0.19 },
     ], { segs: 10 });
     mesh(neck, M.coat);
-    // Scale the whole head up ~30% about the neck pivot and lift it clear of the hunched shoulders:
-    // the reference ogre/troll head is huge and must read above the shoulder mass
-    for (const c of g.children) {
-      c.geometry.scale(1.3, 1.3, 1.3);
-      c.geometry.translate(0, 0.10, 0.03);
-      c.position.multiplyScalar(1.3);
-      c.position.y += 0.10;
-      c.position.z += 0.03;
+  });
+
+  addPart(root, 'ogre_body', (mesh) => {
+    // Distinct Ogre torso: massive protruding barrel gut, iron-buckled belt, iron-strapped left shoulder pauldron
+    const torso = pathLoft([
+      { p: V(0, -0.04, 0.00), rx: 0.31, rz: 0.28 },
+      { p: V(0, 0.24, 0.11), rx: 0.42, rz: 0.40 },  // huge ogre gut
+      { p: V(0, 0.56, 0.06), rx: 0.42, rz: 0.32 },  // thick chest
+      { p: V(0, 0.84, 0.08), rx: 0.43, rz: 0.28 },  // broad shoulders
+      { p: V(0, 0.94, 0.08), rx: 0.22, rz: 0.19 },
+    ], { segs: 14 });
+    mesh(heightShade(torso, -0.04, 0.96, 0.66, 1.0), M.coat);
+
+    // Heavy hide loincloth + iron-buckled waist belt under the gut
+    const loin = pathLoft([
+      { p: V(0, -0.22, 0.02), rx: 0.34, rz: 0.31 },
+      { p: V(0, 0.08, 0.03), rx: 0.34, rz: 0.30 },
+    ], { segs: 12 });
+    mesh(heightShade(loin, -0.22, 0.08, 0.70, 0.95), M.coatDark);
+    const belt = shadeVerts(new THREE.TorusGeometry(0.36, 0.052, 6, 14), () => 0.78);
+    mesh(belt, M.dark, [0, 0.06, 0.04], [Math.PI / 2, 0, 0]);
+    mesh(shadeVerts(new THREE.BoxGeometry(0.18, 0.13, 0.06), () => 0.95), M.steel, [0, 0.06, 0.39]);
+
+    // Iron-strapped left shoulder pauldron + baldric strap across chest
+    mesh(shadeVerts(new THREE.SphereGeometry(0.24, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.6), () => 0.92), M.steel, [-0.40, 0.78, 0.06], [0, 0, 0.45]);
+    mesh(shadeVerts(new THREE.ConeGeometry(0.038, 0.14, 5), () => 0.95), M.steel, [-0.48, 0.92, 0.06], [0, 0, 0.5]);
+    const baldric = pathLoft([
+      { p: V(0.32, 0.08, 0.04), rx: 0.06, rz: 0.42 },
+      { p: V(0.10, 0.36, 0.08), rx: 0.06, rz: 0.42 },
+      { p: V(-0.14, 0.62, 0.06), rx: 0.06, rz: 0.36 },
+      { p: V(-0.34, 0.80, 0.05), rx: 0.06, rz: 0.28 },
+    ], { segs: 10 });
+    mesh(baldric, M.coatDark);
+    mesh(shadeVerts(new THREE.SphereGeometry(0.17, 8, 6), () => 0.86), M.coat, [0.39, 0.72, 0.08]);
+  });
+
+  addPart(root, 'ogre_head', (mesh) => {
+    // Distinct squat square-jawed Ogre head with iron-banded topknot, heavy brow, readable eyes & tusks
+    const skull = pathLoft([
+      { p: V(0, -0.04, 0.03), rx: 0.23, rz: 0.21 },
+      { p: V(0, 0.11, 0.03), rx: 0.24, rz: 0.21 },
+      { p: V(0, 0.23, 0.00), rx: 0.21, rz: 0.19 },
+      { p: V(0, 0.30, -0.02), rx: 0.15, rz: 0.14 },
+    ], { segs: 12 });
+    mesh(heightShade(skull, -0.04, 0.31, 0.72, 1.0), M.coat);
+    // Iron-banded topknot
+    mesh(shadeVerts(new THREE.TorusGeometry(0.06, 0.02, 5, 8), () => 0.90), M.steel, [0, 0.30, -0.03], [Math.PI / 2, 0, 0]);
+    mesh(shadeVerts(new THREE.ConeGeometry(0.065, 0.15, 6), () => 0.75), M.coatDark, [0, 0.37, -0.05], [-0.3, 0, 0]);
+    // Heavy brow ridge + sunken eyes
+    mesh(shadeVerts(new THREE.BoxGeometry(0.38, 0.065, 0.14), () => 0.70), M.coat, [0, 0.175, 0.175]);
+    for (const sx of [-1, 1]) {
+      mesh(shadeVerts(new THREE.BoxGeometry(0.095, 0.05, 0.05), () => 0.45), M.dark, [sx * 0.09, 0.125, 0.195]);
+      mesh(shadeVerts(new THREE.SphereGeometry(0.026, 6, 5), () => 1.0), M.trim, [sx * 0.09, 0.125, 0.215]);
     }
+    // Crooked broad nose & heavy square jaw with tusks
+    mesh(shadeVerts(new THREE.BoxGeometry(0.11, 0.075, 0.09), () => 0.85), M.coat, [0.01, 0.075, 0.218], [0.18, 0, 0.12]);
+    mesh(shadeVerts(new THREE.BoxGeometry(0.36, 0.105, 0.17), () => 0.80), M.coat, [0, -0.02, 0.15]);
+    for (const sx of [-1, 1]) {
+      mesh(pathLoft([
+        { p: V(sx * 0.11, -0.01, 0.225), rx: 0.024, rz: 0.024 },
+        { p: V(sx * 0.125, 0.05, 0.245), rx: 0.012, rz: 0.012 },
+        { p: V(sx * 0.13, 0.085, 0.25), rx: 0.004, rz: 0.004 },
+      ], { segs: 5 }), M.neutral);
+    }
+    const neck = pathLoft([
+      { p: V(0, -0.14, -0.01), rx: 0.23, rz: 0.20 },
+      { p: V(0, 0.04, 0.01), rx: 0.21, rz: 0.19 },
+    ], { segs: 10 });
+    mesh(neck, M.coat);
   });
 
   addPart(root, 'brute_arm', (mesh) => {
@@ -873,5 +932,23 @@ export function buildBeasts(root) {
       mesh(shadeVerts(new THREE.ConeGeometry(0.032, 0.15, 5), () => 0.95), M.neutral,
         [Math.cos(a) * 0.18, 1.05 + (i % 2) * 0.22, Math.sin(a) * 0.18], [Math.sin(a) * 1.4, 0, -Math.cos(a) * 1.4]);
     }
+  });
+
+  addPart(root, 'ogre_cleaver', (mesh) => {
+    // Heavy iron-bound ogre butcher cleaver (0..1.35 along Y, blade +Z)
+    const haft = pathLoft([
+      { p: V(0, -0.15, 0), rx: 0.055, rz: 0.055 },
+      { p: V(0, 0.55, 0), rx: 0.065, rz: 0.065 },
+      { p: V(0, 1.32, 0), rx: 0.055, rz: 0.055 },
+    ], { segs: 8 });
+    mesh(heightShade(haft, -0.15, 1.32, 0.72, 1.0), M.coatDark);
+    // Massive notched iron cleaver blade
+    mesh(shadeVerts(new THREE.BoxGeometry(0.055, 0.78, 0.34), () => 0.90), M.steel, [0, 0.92, 0.16]);
+    mesh(shadeVerts(new THREE.BoxGeometry(0.08, 0.82, 0.09), () => 0.70), M.dark, [0, 0.92, 0.01]);
+    // Iron bindings & pommel spike
+    for (const y of [0.58, 1.18]) {
+      mesh(shadeVerts(new THREE.BoxGeometry(0.11, 0.07, 0.13), () => 0.75), M.dark, [0, y, 0.01]);
+    }
+    mesh(shadeVerts(new THREE.ConeGeometry(0.055, 0.16, 6), () => 0.85), M.steel, [0, 1.40, 0]);
   });
 }

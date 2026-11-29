@@ -1189,6 +1189,21 @@
       "pivot": "grip",
       "maxTris": 468
     },
+    "ogre_body": {
+      "module": "beasts",
+      "pivot": "bodyCenter",
+      "maxTris": 900
+    },
+    "ogre_head": {
+      "module": "beasts",
+      "pivot": "headJoint",
+      "maxTris": 550
+    },
+    "ogre_cleaver": {
+      "module": "beasts",
+      "pivot": "grip",
+      "maxTris": 300
+    },
     "head_broad": {
       "module": "heads",
       "pivot": "headJoint",

@@ -90,6 +90,7 @@ sealed class MeshKit3D
     public Vert[] WurmHead = Array.Empty<Vert>(), WurmSeg = Array.Empty<Vert>();
     public Vert[] WerewolfBody = Array.Empty<Vert>(), WerewolfArm = Array.Empty<Vert>();
     public Vert[] BruteBody = Array.Empty<Vert>(), BruteHead = Array.Empty<Vert>(), BruteArm = Array.Empty<Vert>(), BruteLeg = Array.Empty<Vert>(), BruteClub = Array.Empty<Vert>();
+    public Vert[] OgreBody = Array.Empty<Vert>(), OgreHead = Array.Empty<Vert>(), OgreCleaver = Array.Empty<Vert>();
     public Vert[] LodFoot = Array.Empty<Vert>(), LodHorse = Array.Empty<Vert>();
     // Pre-cached modular belt & shoulder pools for zero-alloc per-soldier variety within regiments!
     public Vert[][] BeltPoolLight = Array.Empty<Vert[]>(), BeltPoolHeavy = Array.Empty<Vert[]>(), BeltPoolNorth = Array.Empty<Vert[]>();
@@ -191,6 +192,7 @@ sealed class MeshKit3D
         kit.WurmHead = kit.Get("wurm_head"); kit.WurmSeg = kit.Get("wurm_seg");
         kit.WerewolfBody = kit.Get("werewolf_body"); kit.WerewolfArm = kit.Get("werewolf_arm");
         kit.BruteBody = kit.Get("brute_body"); kit.BruteHead = kit.Get("brute_head"); kit.BruteArm = kit.Get("brute_arm"); kit.BruteLeg = kit.Get("brute_leg"); kit.BruteClub = kit.Get("brute_club");
+        kit.OgreBody = kit.Get("ogre_body"); kit.OgreHead = kit.Get("ogre_head"); kit.OgreCleaver = kit.Get("ogre_cleaver");
         kit.HeadJaw = new[] { kit.Get("head_broad"), kit.Get("head_plain"), kit.Get("head_narrow") };
         kit.HairCut = new[] { kit.Get("hair_short"), kit.Get("hair_long"), kit.Get("hair_tied"), kit.Get("hair_cropped"), kit.Get("hair_bald_fringe") };
         kit.HairLongUnder = kit.Get("hair_long_under");
@@ -759,6 +761,7 @@ struct UnitMatTable
         Vector3 Pack(Color c) => new(c.R / 255f * tv.X, c.G / 255f * tv.Y, c.B / 255f * tv.Z);
         cols[0] = tv;
         cols[3] = Pack(new Color(238, 178, 52));
+        cols[4] = Pack(new Color(148, 154, 162));
         cols[6] = Pack(new Color(196, 136, 44));
         cols[9] = Pack(Color.Lerp(body, new Color(232, 220, 198), 0.36f));
         cols[10] = Pack(Color.Lerp(body, dark, 0.48f));

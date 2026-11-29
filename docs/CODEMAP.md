@@ -1037,9 +1037,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Upgrade.cs (355 lines)
 - **MapScreen** (class, L8): TroopTree:28, LayTree:43, UpgradePanel:70, TreeTile:154, TroopDetail:187, Leads:343
 
-## Mesh3D.cs (770 lines)
-- **MeshKit3D** (class, L9): AllPartArrays:50, ForLod:59, TryLoad:99, Load:112, Get:212, Resolve:214, MapLimb:369, MapHelm:377, MapWeapon:430, MapShield:476, BuildLodLadder:516
-- **UnitMatTable** (struct, L705): Fill:718, FillBeast:756
+## Mesh3D.cs (773 lines)
+- **MeshKit3D** (class, L9): AllPartArrays:50, ForLod:59, TryLoad:100, Load:113, Get:214, Resolve:216, MapLimb:371, MapHelm:379, MapWeapon:432, MapShield:478, BuildLodLadder:518
+- **UnitMatTable** (struct, L707): Fill:720, FillBeast:758
 
 ## MusicDirector.cs (129 lines)
 - **MusicDirector** (class, L12): Cue:17, MusicDirector:28, Pool:36, Reset:51, Adopt:59, Update:68, BackToMap:99, Next:109, Start:121
@@ -1094,7 +1094,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Puppet.cs (1102 lines)
 - **Puppet** (class, L13): PalOf:31, SetPal:114, GetLook:120, Puppet:126, Begin:128, Rad:137, W:138, Awed:164, Lean:181, Frame:188, View:198, Draw:218, Crossbow:355, Bow:379, HorseScale:407, Horse:415, sp_breathe:520, static:522, Beast:530, WolfBody:542, Warg:572, BeastCorpse:590, DrawLooseHorse:605, DrawDeadHorse:615, RotY:646, Shoulder:657, Arm:661, ArmTo:668, Elbow:680, Sink:707, Leg:716, SpanRect:728, Fallen:737, SpiritAscent:805, Corpse:846, Haze:886, Particle:898, Banner:913, Decal:972, Quad:985, PlumeY:999, HelmTop:1002, HeadBill:1018, BillRect:1021, Missile:1032, AxialSrc:1052, LongRect:1063, PlaneRect:1075, FlatRect:1085, FlatRot:1094
 
-## Puppet3D.Beasts.cs (526 lines)
+## Puppet3D.Beasts.cs (527 lines)
 - **Puppet3D** (class, L7): BeastRearing:9, DrawBeast3D:13, DrawWolfUnit3D:34, DrawWolfRig:52, DrawWarg3D:99, DrawBear3D:107, DrawSpider3D:156, DrawWyvern3D:192, DrawBoar3D:256, DrawHarpy3D:286, DrawGriffon3D:312, DrawBasilisk3D:351, DrawSandWurm3D:382, DrawWerewolf3D:403, DrawBrute3D:441
 
 ## Puppet3D.cs (1780 lines)
