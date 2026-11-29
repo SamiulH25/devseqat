@@ -55,8 +55,6 @@ public sealed class Settings
     public HashSet<string> TipsSeen = new();
     /// Set once the player completes or skips the first-campaign interactive tutorial (never shown again unless reset in Settings).
     public bool TutorialDone;
-    /// The opening film has played once (it then waits for an idle title screen, or the settings).
-    public bool FilmSeen;
 
     public static string Folder => Environment.GetEnvironmentVariable("IRONFIELD_SAVES") is { Length: > 0 } d ? Path.GetDirectoryName(Path.GetFullPath(d)) ?? d
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Ironfield");

@@ -158,10 +158,18 @@ public partial class Battle
         foreach (var e in Squads)
         {
             if (e.Team == s.Team || e.Alive == 0) continue;
-            float d = Vector2.Distance(e.Center, s.Center) - e.Radius;
+            float d = FootGap(s, e);
             if (d < bd) { bd = d; best = e; }
         }
         return best;
+    }
+
+    /// How near an enemy company is for a foot company choosing whom to go for. Foot do not chase horse about the field:
+    /// riders who are not on them (or standing at blows) count as far off. A scattered company's reach is not its radius.
+    static float FootGap(Squad s, Squad e)
+    {
+        float d = Vector2.Distance(e.Center, s.Center) - MathF.Min(e.Radius, 25);
+        return e.Cavalry && !s.Cavalry && d > s.Radius + 8 && !e.InContact ? d + 400 : d;
     }
 
     /// How far a man of this company steps off his place to strike: half a pace in an elite company, far in a rabble.

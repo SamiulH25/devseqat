@@ -91,6 +91,14 @@ partial class CampStage
         }
     }
 
+    /// One four-sided pole, handed out a corner at a time.
+    public void Pole(Action<VertexPNCT> to, Vector3 a, Vector3 b, float rad, Color col)
+    {
+        units3D.N = 0;
+        Rod3(a, b, rad, MatCol(col, 4), 4);
+        for (int i = 0; i < units3D.N; i++) to(units3D.A[i]);
+    }
+
     /// The props' triangles where they stand (a film's dressing on a battlefield, BattleScreen.FilmScenes.cs).
     public Verts<VertexPNCT> PropMesh(IReadOnlyList<CampProp3D> props)
     {

@@ -32,6 +32,7 @@ sealed class Shading : IDisposable
         new(new Vector3(1, 1, 0), new Vector2(1, 0)), new(new Vector3(1, -1, 0), new Vector2(1, 1)), new(new Vector3(-1, -1, 0), new Vector2(0, 1)),
     };
 
+    static readonly DepthStencilState DepthWrite = new() { DepthBufferEnable = true, DepthBufferWriteEnable = true, DepthBufferFunction = CompareFunction.Always };
     static readonly SamplerState ShadowSampler = new() { Filter = TextureFilter.Point, AddressU = TextureAddressMode.Clamp, AddressV = TextureAddressMode.Clamp };
     static readonly SamplerState GroundSampler = new() { Filter = TextureFilter.Linear, AddressU = TextureAddressMode.Clamp, AddressV = TextureAddressMode.Clamp };
     static readonly SamplerState DetailSampler = new() { Filter = TextureFilter.LinearMipPoint, AddressU = TextureAddressMode.Wrap, AddressV = TextureAddressMode.Wrap };
@@ -79,8 +80,8 @@ sealed class Shading : IDisposable
             new GlslEffect.Technique("Sky"));
 
         Post = GlslEffect.Create(gd, "post", Source("post.glsl"),
-            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp") },
-            new[] { new TextureSlot("Scene", 0, SamplerState.LinearClamp) },
+            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel") },
+            new[] { new TextureSlot("Scene", 0, SamplerState.LinearClamp), new TextureSlot("Men", 1, SamplerState.PointClamp) },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("Post"));
 
@@ -124,7 +125,7 @@ sealed class Shading : IDisposable
             new GlslEffect.Technique("Unit3D", "SKINNED"), new GlslEffect.Technique("Unit3DShadow", "SKINNED", "SHADOW"));
 
         PixelPost = GlslEffect.Create(gd, "pixel_post", Source("pixel_post.glsl"),
-            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec4("OutlineCfg"), Uniform.Vec2("SunScreen") },
+            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec4("OutlineCfg"), Uniform.Vec2("SunScreen"), Uniform.Vec2("DepthAB") },
             new[] { new TextureSlot("Scene", 0, SamplerState.PointClamp), new TextureSlot("NormDepth", 1, SamplerState.PointClamp) },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("PixelPost"));
@@ -228,6 +229,9 @@ sealed class Shading : IDisposable
         return scene;
     }
 
+    /// The men were composited into this frame's scene (so the post pass keeps FXAA off them).
+    public bool MenDrawn;
+
     /// Draw the scene target to the screen through the post shader: `tint` grades the light by hour and weather
     /// (Sky.Grade; One = none), `bloom` lets bright highlights glow (0 = off; High quality only). `awe` drains colour
     /// outside a circle (xy its centre in screen uv, z its radius, w how much); `moment`: x = letterbox bars (fraction of the
@@ -240,6 +244,11 @@ sealed class Shading : IDisposable
         gd.DepthStencilState = DepthStencilState.None;
         gd.RasterizerState = RasterizerState.CullNone;
         Post.Parameters["Scene"].SetValue(s);
+        // The 3D men are drawn in art pixels: FXAA would smear their hard edges, most of all afar where a man is a few pixels.
+        bool men = fxaa && MenDrawn && pixelNormDepth != null;
+        MenDrawn = false;
+        Post.Parameters["Men"].SetValue(men ? pixelNormDepth : (Texture2D)WhiteTex);
+        Post.Parameters["MenTexel"].SetValue(men ? new Vector2(1f / pixelTargetW, 1f / pixelTargetH) : Vector2.Zero);
         Post.Parameters["Texel"].SetValue(new Vector2(1f / s.Width, 1f / s.Height));
         var g = Looks.Grade;
         Post.Parameters["Grade"].SetValue(new Vector4(g.X * (1 - 0.55f * Ironfield.Sky.NightHue), g.Y, g.Z, fxaa ? 1 : 0)); // saturation (drained at night), contrast, vignette, FXAA (Looks)
@@ -266,7 +275,8 @@ sealed class Shading : IDisposable
             pixelScene?.Dispose();
             pixelNormDepth?.Dispose();
             pixelScene = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
-            pixelNormDepth = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+            pixelNormDepth = new RenderTarget2D(gd, w, h, false, SurfaceFormat.HalfVector4, // eight bits of depth cannot tell two men apart at 40 m
+                DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
             pixelTargetW = w; pixelTargetH = h;
         }
         return (pixelScene, pixelNormDepth);
@@ -282,13 +292,13 @@ sealed class Shading : IDisposable
     public static readonly BlendState DepthOnlyBlend = new() { ColorWriteChannels = ColorWriteChannels.None };
 
     /// Composite low-res pixel-art units/animals (with transparent background) over a high-res world target.
-    public void PixelCompositeTo(RenderTarget2D dest, RenderTarget2D s, RenderTarget2D nd, int scale, Vector3? tint = null, Vector4? outlineCfg = null)
+    public void PixelCompositeTo(RenderTarget2D dest, RenderTarget2D s, RenderTarget2D nd, int scale, Matrix proj, Vector3? tint = null, Vector4? outlineCfg = null)
     {
         var cfg = outlineCfg ?? new Vector4(0.95f, 0.85f, 0.90f, 1.0f);
         if (cfg.W <= 0.5f) cfg.W = 1.0f;
         gd.SetRenderTarget(dest);
         gd.BlendState = BlendState.NonPremultiplied;
-        gd.DepthStencilState = DepthStencilState.None;
+        gd.DepthStencilState = DepthWrite; // the pass before was depth-tested against the land; here the men's own depth is kept
         gd.RasterizerState = RasterizerState.CullNone;
         PixelPost.Parameters["Scene"].SetValue(s);
         PixelPost.Parameters["NormDepth"].SetValue(nd);
@@ -301,6 +311,7 @@ sealed class Shading : IDisposable
         PixelPost.Parameters["Warp"]?.SetValue(0f);
         PixelPost.Parameters["Time"].SetValue((float)(Environment.TickCount64 % 100000) / 1000f);
         PixelPost.Parameters["OutlineCfg"].SetValue(cfg);
+        PixelPost.Parameters["DepthAB"].SetValue(new Vector2(-proj.M33, proj.M43));
         var sunScr = new Vector2(-Ironfield.World.SunDir.X, Ironfield.World.SunDir.Y);
         if (sunScr.LengthSquared() > 1e-4f) sunScr.Normalize(); else sunScr = new Vector2(0.55f, -0.75f);
         PixelPost.Parameters["SunScreen"]?.SetValue(new Vector2(sunScr.X, -sunScr.Y));
@@ -325,6 +336,7 @@ sealed class Shading : IDisposable
         PixelPost.Parameters["Moment"].SetValue(moment);
         PixelPost.Parameters["Warp"]?.SetValue(warp);
         PixelPost.Parameters["Time"].SetValue((float)(Environment.TickCount64 % 100000) / 1000f);
+        PixelPost.Parameters["DepthAB"].SetValue(Vector2.Zero);
         PixelPost.Parameters["OutlineCfg"].SetValue(outlineCfg ?? new Vector4(0.95f, 0.85f, 0.90f, 0));
         var sunScr = new Vector2(-Ironfield.World.SunDir.X, Ironfield.World.SunDir.Y);
         if (sunScr.LengthSquared() > 1e-4f) sunScr.Normalize(); else sunScr = new Vector2(0.55f, -0.75f);

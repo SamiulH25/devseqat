@@ -1,7 +1,7 @@
 namespace Ironfield;
 
 /// Delivery mood for acoustic instrument speech (docs/VOICE_DIALOGUE.md).
-public enum VoiceMood { Even, Warm, Hostile, Command, Weary, Grudge }
+public enum VoiceMood { Even, Warm, Hostile, Command, Weary, Grudge, Grief, Rage }
 
 /// Deterministic acoustic speech identity for a character, soldier or sergeant.
 /// Pure data + math (no MonoGame graphics), so headless tests and --sounds use it directly.
@@ -93,6 +93,9 @@ public readonly record struct VoiceProfile(string Culture, string Instrument, in
         float tempo = 0.95f + ((h >> 4) & 15) * (0.14f / 15f);
         return new VoiceProfile(c, inst, semi, tempo, h);
     }
+
+    /// Sergeant Alden, who tells the opening and teaches the first fight: always the same low bassoon, in no hurry.
+    public static readonly VoiceProfile Alden = new("azure", "bassoon", -3, 0.97f, 4411);
 
     public static VoiceProfile ForRegion(string culture, string? instrumentOverride = null, int seed = 1)
     {

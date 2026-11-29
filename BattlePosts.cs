@@ -179,8 +179,10 @@ public partial class Battle
                 if (s.Order != Order.Hold) Place(s, s.Center, Toward(s.Center, centroid[foe], d.Team));
                 continue;
             }
-            if (s.Order == Order.Charge && s.Target is { Alive: > 0 } && !Ranged(s)) continue;
-            var t = EnemySquadNear(s.Center, float.MaxValue, foe);
+            bool chasing = !s.Cavalry && s.Target is { Cavalry: true, InContact: false } h && Vector2.Distance(h.Center, s.Center) > s.Radius + 20; // riders who rode off
+            if (s.Order == Order.Charge && s.Target is { Alive: > 0 } && !Ranged(s) && !chasing) continue;
+            var t = s.Cavalry ? EnemySquadNear(s.Center, float.MaxValue, foe)
+                : Squads.Where(e => e.Team == foe && e.Alive > 0 && e != eGuard).MinBy(e => FootGap(s, e));
             if (t == null) continue;
             if (Ranged(s)) { Engage(d, new List<Squad> { s }, t); continue; }
             s.Order = Order.Charge;

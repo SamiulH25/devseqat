@@ -154,7 +154,8 @@ partial class BattleScreen
             sh.Setup(sh.Unit3D, view * proj, eye, realTime, shadows, 0.45f);
             sh.Unit3D.Parameters["View"].SetValue(view);
             int instTris = DrawUnits3D(sh, sh.Unit3D, "Unit3D", shadows);
-            sh.PixelCompositeTo(sh.Scene(), pCol, pNd, pixelScale, Sky.Grade);
+            sh.PixelCompositeTo(sh.Scene(), pCol, pNd, pixelScale, proj, Sky.Grade);
+            sh.MenDrawn = true;
             gd.SetRenderTarget(sh.Scene());
             if (FrameProf.On) FrameProf.Count("u3dTris", Total3DVerts() / 3 + instTris);
             FrameProf.End("u3dDraw");
@@ -167,7 +168,7 @@ partial class BattleScreen
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
-        sh.PostToScreen(fxaa: Settings.Current.Fxaa, film != null && filmPlace is Place.Past or Place.Graves ? Sky.Grade * new Vector3(1.14f, 1.0f, 0.78f) : Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
+        sh.PostToScreen(fxaa: Settings.Current.Fxaa, film != null && filmPlace is not (Place.None or Place.Camp) ? Sky.Grade * new Vector3(1.14f, 1.0f, 0.78f) : Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
         FrameProf.End("spritesAndPost");
     }
 
@@ -690,6 +691,7 @@ partial class BattleScreen
         puppet.SparseCorpse = false;
         puppet.Rear = 0;
         if (!forSun) DrawMissiles(do3D); // real arrows near the camera (BattleScreen.Arrows.cs)
+        if (do3D) StakePoles();
         if (do3D) FilmDressing(); // a film's tents and graves (BattleScreen.FilmScenes.cs)
         if (do3D) DrawEngines3D(); // solid lit 3D siege engines (BattleScreen.Engines3D.cs)
         foreach (var h in battle.LooseHorses) { float hh = t.Height(h.Pos); if (Seen(h.Pos, hh, 2.5f)) { if (do3D && h.Mount.Barding != "wolf") puppet3D!.DrawLooseHorse(h, hh); else puppet.DrawLooseHorse(h, hh); } }
@@ -1029,6 +1031,49 @@ partial class BattleScreen
 
     /// Planted stakes (they come mid-battle, after the field's meshes are built): sharpened poles leaning toward the enemy;
     /// a run ridden down from behind lies flat, pointing every way.
+    bool stakes3D => use3DPixel && puppet3D != null && quality != Quality.Low && shading != null;
+
+    /// The stakes as timber, drawn and outlined with the men (Low quality draws them as lines, `Stakes`).
+    void StakePoles()
+    {
+        spriteFrustum.Matrix = view * proj;
+        foreach (var f in battle.Terrain.Features)
+        {
+            if (f.Kind != FeatureKind.Stakes) continue;
+            var d = f.B - f.A;
+            float len = d.Length();
+            if (len < 0.1f) continue;
+            propShop ??= new CampStage(GraphicsDevice, host.Art);
+            var lean = f.Facing * 0.55f;
+            if (f.Facing == Vector2.Zero)
+            {
+                var far = Vector2.DistanceSquared(f.A, battle.Centroid(0)) > Vector2.DistanceSquared(f.A, battle.Centroid(1)) ? battle.Centroid(0) : battle.Centroid(1);
+                lean = new Vector2(-d.Y, d.X) / len;
+                lean *= Vector2.Dot(lean, far - f.A) > 0 ? 0.55f : -0.55f;
+            }
+            for (float s = 0; s <= len; s += 0.6f)
+            {
+                var p = f.A + d * (s / len);
+                if (Vector2.DistanceSquared(p, new Vector2(eye.X, eye.Z)) > 260 * 260) continue;
+                var foot = G(p, -0.05f);
+                if (spriteFrustum.Contains(new BoundingSphere(foot, 1.5f)) == ContainmentType.Disjoint) continue;
+                if (f.Broken)
+                {
+                    float r = MathF.Abs(MathF.Sin(s * 12.99f + f.A.X * 78.2f + f.A.Y * 37.7f) * 43758f) % 1, a = r * MathF.Tau;
+                    var off = new Vector2(MathF.Cos(a), MathF.Sin(a));
+                    propShop.Pole(units3DSink, foot, G(p + lean * 0.1f, 0.25f), 0.05f, StakeWood);
+                    propShop.Pole(units3DSink, G(p + off * 0.3f, 0.05f), G(p + off, 0.06f), 0.05f, StakeWood);
+                    continue;
+                }
+                var top = G(p + lean, f.Height);
+                propShop.Pole(units3DSink, foot, top, 0.055f, StakeWood);
+                propShop.Pole(units3DSink, top, top + new Vector3(lean.X, 0.15f, lean.Y) * 0.3f, 0.03f, Color.LightGray);
+            }
+        }
+    }
+
+    void units3DSink(VertexPNCT v) => units3D.Add(v);
+
     void Stakes()
     {
         foreach (var f in battle.Terrain.Features)
@@ -1047,6 +1092,7 @@ partial class BattleScreen
             for (float s = 0; s <= len; s += 0.6f)
             {
                 var p = f.A + d * (s / len);
+                if (stakes3D) continue; // timber in the men's own pass (StakePoles)
                 if (f.Broken) // trampled: a snapped stump, its pole flung down beside it at its own angle
                 {
                     float r = MathF.Abs(MathF.Sin(s * 12.99f + f.A.X * 78.2f + f.A.Y * 37.7f) * 43758f) % 1, a = r * MathF.Tau;

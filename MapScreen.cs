@@ -726,7 +726,8 @@ sealed partial class MapScreen
                     sh.Setup(sh.Unit3D, view * proj, eye, time, shadows, 1.2f);
                     sh.Unit3D.Parameters["View"].SetValue(view);
                     DrawUnits3D(sh.Unit3D, "Unit3D");
-                    sh.PixelCompositeTo(sh.Scene(), pCol, pNd, pScale, Sky.Grade);
+                    sh.PixelCompositeTo(sh.Scene(), pCol, pNd, pScale, proj, Sky.Grade);
+                    sh.MenDrawn = true;
                     FrameProf.End("u3dDraw");
                 }
                 gd.SetRenderTarget(sh.Scene());

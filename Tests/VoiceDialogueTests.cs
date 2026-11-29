@@ -23,6 +23,26 @@ public static partial class SelfTest
         }
     }
 
+    /// Every line of the films is said whole before its shot ends, and Alden's rage does not sound like his grief: louder, quicker, harsher.
+    static void FilmVoiced()
+    {
+        foreach (var line in AldenLines.Opening.Concat(AldenLines.FirstFight))
+        {
+            var pcm = VoiceActing.Render(VoiceProfile.Alden, line);
+            var (peak, rms, finite) = Level(pcm);
+            float secs = pcm.Length / (float)VoiceSpeech.DefaultRate;
+            Check(finite && peak is > 0.05f and <= 1f && rms > 0.01f, $"audible (peak {peak:0.00}, rms {rms:0.000}): {line.Text}");
+            Check(secs + 0.5f <= line.Seconds, $"said in {secs:0.0} s of {line.Seconds:0.0}: {line.Text}");
+        }
+        const string same = "ALL MORNING THEY KILLED US.";
+        float[] Spoken(VoiceMood m) => VoiceActing.Render(VoiceProfile.Alden, new FilmLine(0, same, m, m));
+        float[] rage = Spoken(VoiceMood.Rage), grief = Spoken(VoiceMood.Grief);
+        Check(rage.SequenceEqual(Spoken(VoiceMood.Rage)), "spoken the same each time");
+        Check(rage.Length < grief.Length * 0.8f && Level(rage).Rms > Level(grief).Rms * 1.6f, $"rage is quicker and louder than grief ({rage.Length} against {grief.Length}, {Level(rage).Rms:0.00} against {Level(grief).Rms:0.00})");
+        float gap = VoiceActing.Sentences("ONE. TWO! THREE").Count;
+        Check(gap == 3, "sentences are told apart");
+    }
+
     static void BattleBarksAndParley()
     {
         Check(BattleBarks.All.Count >= 70, "barks.json loaded expanded battle vocal stims");

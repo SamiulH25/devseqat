@@ -7,12 +7,12 @@ namespace Ironfield;
 /// that evening, and the fire again. The fire and the graves are posed: their men stand where they are put and nothing fights.
 partial class BattleScreen
 {
-    enum Place { None, Camp, Past, Graves }
+    enum Place { None, Camp, Past, Charge, Melee, Stand, Rout, Graves }
     Place filmPlace;
-    Battle? campSet, warSet, graveSet;
+    Battle? campSet, warSet, chargeSet, meleeSet, standSet, routSet, graveSet;
     CampStage? propShop;
     readonly List<CampProp3D> filmProps = new();
-    Unit? alden;
+    Unit? alden, filmOrrin;
 
     /// The middle of the posed scenes, where the fire burns or the graves lie.
     static readonly Vector2 Hearth = new(0, -20);
@@ -22,39 +22,39 @@ partial class BattleScreen
 
     public void BeginOpeningFilm(Action done)
     {
-        var rng = new Random(21);
-        int men = Math.Min(260, Settings.Current.BattleSize / 2);
         campaignBattle = null; memory = null; firstFight = null; battleTutStep = -1; lastQuickConfig = null;
         replaySaved = true; // not a battle of yours
         campSet = PosedField(22.5f);
         graveSet = PosedField(16.6f);
-        warSet = new Battle(21, Armies.Divide(Armies.Large(rng, 3, 0, men)), Armies.Divide(Armies.Large(rng, 3, 1, men * 4 / 3)),
-            new BattleOptions { AutoPlayer = true, Weather = new Weather(8.2f, 0, 0.1f), Cap = men * 3, Ground = TerrainParams.Meadow with { Layouts = new[] { FieldLayout.Open } } });
+        warSet = TheHosts();
+        chargeSet = TheCharge();
+        meleeSet = TheMelee();
+        standSet = TheStand();
+        routSet = TheRout();
         PoseCamp(campSet);
         PoseGraves(graveSet);
         battle = campSet;
-        const string A = "SERGEANT ALDEN";
         Film(new List<FilmShot>
         {
             // Tonight.
-            new(5.2f, At(Place.Camp, () => Aim(Hearth, 1.75f, 0.24f, 19, 36)), "SIT DOWN. BEFORE YOU LEAD THIS COMPANY, HEAR HOW WE LOST OUR LAST CAPTAIN.", Turn: 0.03f, Push: -0.04f, Speaker: A, Card: "THE COMPANY'S CAMP", Under: "TONIGHT"),
-            new(5.0f, At(Place.Camp, () => FromSeat()), "THE NAME WAS ORRIN. I WAS ORRIN'S SERGEANT FOR SIX YEARS.", Turn: 0.015f, Push: -0.03f, Speaker: A),
+            Say(AldenLines.Opening[0], At(Place.Camp, () => Aim(Hearth, 1.75f, 0.24f, 19, 36)), turn: 0.03f, push: -0.04f, card: "THE COMPANY'S CAMP", under: "TONIGHT"),
+            Say(AldenLines.Opening[1], At(Place.Camp, () => FromSeat()), turn: 0.015f, push: -0.03f),
             // Last autumn.
-            new(5.4f, At(Place.Past, () => Over(0.30f, 120, 1.2f)), "LAST AUTUMN THE KINGDOM OF BREVON WENT TO WAR WITH VESPRA.", Turn: 0.05f, Push: -0.05f, Run: 1.2f, Speaker: A, Card: "ALDEN'S STORY", Under: "LAST AUTUMN"),
-            new(4.8f, () => FilmAim(0, 10, -0.9f, 0.10f, 46), "BREVON HIRED US TO FIGHT FOR THEM. THAT'S US AND THEM, IN BLUE.", Turn: 0.10f, Push: -0.05f, With: 0, Run: 1.2f, Speaker: A),
-            new(4.8f, () => FilmAim(1, 12, 1.1f, 0.10f, 62), "VESPRA CAME IN RED, AND THERE WERE FAR MORE OF THEM.", Turn: -0.09f, Push: -0.06f, With: 1, Run: 1.2f, Speaker: A),
-            new(5.2f, () => Face(battle.Player, -0.6f), "I ASKED ORRIN TO PULL US BACK. ORRIN SAID WE'D TAKEN THE MONEY, SO WE WOULD STAND.", Turn: 0.05f, Push: -0.03f, Follow: true, Speaker: A),
-            new(4.2f, () => Horse(1, 0.07f, 48), "SO WE STOOD, AND THEY CAME AT US.", Turn: -0.12f, Push: -0.06f, Contact: true, Run: 1.5f, Speaker: A),
-            new(4.6f, () => Hot(0.08f, 30, 0.5f, 26), "WE HELD THEM ALL MORNING.", Turn: 0.14f, Push: -0.05f, Speaker: A),
-            new(4.6f, () => Hot(0.06f, 24, 2.3f, 24), "ORRIN FOUGHT IN THE FRONT RANK, WHERE EVERYONE COULD SEE.", Turn: 0.08f, Push: -0.08f, Speaker: A),
-            new(4.8f, () => Over(0.42f, 110, 0.6f), "BY NOON VESPRA HAD HAD ENOUGH. BREVON WON.", Turn: 0.08f, Push: 0.05f, Tilt: 0.02f, Speaker: A),
+            Say(AldenLines.Opening[2], At(Place.Past, () => Over(0.26f, 105, 1.15f)), turn: 0.05f, push: -0.05f, run: 1.2f, card: "ALDEN'S STORY", under: "LAST AUTUMN"),
+            Say(AldenLines.Opening[3], () => FilmAim(0, 10, -0.9f, 0.10f, 46), turn: 0.10f, push: -0.05f, with: 0, run: 1.2f),
+            Say(AldenLines.Opening[4], () => FilmAim(1, 12, 1.1f, 0.10f, 62), turn: -0.09f, push: -0.06f, with: 1, run: 1.2f),
+            Say(AldenLines.Opening[5], () => Face(battle.Player, 0.6f), turn: 0.05f, push: -0.03f, follow: true),
+            Say(AldenLines.Opening[6], At(Place.Charge, () => Aim(new Vector2(0, 7), 2.85f, 0.13f, 30, 42)), turn: -0.04f, push: -0.04f),
+            Say(AldenLines.Opening[7], At(Place.Melee, () => Aim(new Vector2(6, 0), 0.5f, 0.22f, 27, 36)), turn: 0.08f, push: -0.05f),
+            Say(AldenLines.Opening[8], At(Place.Stand, () => { Aim(new Vector2(0, 0.8f), -0.3f, 0.05f, 8, 36); camYaw = -0.3f; filmLift = 1.1f; return true; }), turn: 0.04f, push: -0.03f),
+            Say(AldenLines.Opening[9], At(Place.Rout, () => Aim(new Vector2(0, 10), 0.4f, 0.2f, 36, 40)), turn: 0.04f, push: 0.05f),
             // That evening.
-            new(5.2f, At(Place.Graves, () => Aim(Hearth, 1.2f, 0.20f, 20, 36)), "WE BURIED FORTY OF OUR OWN BEFORE DARK.", Turn: 0.05f, Push: -0.04f, Speaker: A, Card: "", Under: "THAT EVENING"),
-            new(5.0f, () => Aim(Hearth + new Vector2(0, 1), 1.5f, 0.17f, 7.5f, 32), "ORRIN WAS THE LAST OF THEM. WE HAVEN'T HAD A CAPTAIN SINCE.", Turn: -0.03f, Push: -0.03f, Speaker: A),
+            Say(AldenLines.Opening[10], At(Place.Graves, () => Aim(Hearth, 1.2f, 0.20f, 20, 36)), turn: 0.05f, push: -0.04f, card: "", under: "THAT EVENING"),
+            Say(AldenLines.Opening[11], () => Aim(Hearth + new Vector2(0, 1), 1.5f, 0.17f, 7.5f, 32), turn: -0.03f, push: -0.03f),
             // Tonight again.
-            new(4.8f, At(Place.Camp, () => Aim(Hearth, 0.9f, 0.16f, 15, 36)), "THE ONES WHO LIVED ARE ROUND THIS FIRE. THEY'LL FOLLOW SOMEONE WHO CAN KEEP THEM FED AND ALIVE.", Turn: 0.03f, Push: -0.03f, Speaker: A, Under: "TONIGHT"),
-            new(5.4f, () => FromSeat(), "I KEPT ORRIN'S SWORD. TAKE IT, AND THE COMPANY IS YOURS.", Turn: 0.02f, Push: -0.05f, Speaker: A),
-        }, () => { campSet = warSet = graveSet = null; filmProps.Clear(); filmPlace = Place.None; done(); });
+            Say(AldenLines.Opening[12], At(Place.Camp, () => Aim(Hearth, 0.9f, 0.16f, 15, 36)), turn: 0.03f, push: -0.03f, under: "TONIGHT"),
+            Say(AldenLines.Opening[13], () => FromSeat(), turn: 0.02f, push: -0.05f),
+        }, () => { campSet = warSet = chargeSet = meleeSet = standSet = routSet = graveSet = null; filmProps.Clear(); filmPlace = Place.None; done(); });
     }
 
     /// The camera close on one man's face and chest, `turn` to the side of the way he looks.
@@ -81,7 +81,7 @@ partial class BattleScreen
     Func<bool> At(Place place, Func<bool> then) => () =>
     {
         filmPlace = place;
-        battle = place switch { Place.Camp => campSet!, Place.Graves => graveSet!, _ => warSet! };
+        battle = place switch { Place.Camp => campSet!, Place.Graves => graveSet!, Place.Charge => chargeSet!, Place.Melee => meleeSet!, Place.Stand => standSet!, Place.Rout => routSet!, _ => warSet! };
         SetWorld();
         filmProps.Clear();
         if (place == Place.Camp) CampDressing(); else if (place == Place.Graves) GraveDressing();

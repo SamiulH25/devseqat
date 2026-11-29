@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// ScreenHost: how the game opens (docs/pre-demo/FIRST_HOUR.md): the film on the first launch, the title's entrance, a new
+/// ScreenHost: how the game opens (docs/pre-demo/FIRST_HOUR.md): the film at every launch, the title's entrance, a new
 /// campaign's first fight and its arrival on the map, and the staged shots of them.
 sealed partial class ScreenHost
 {
@@ -11,15 +11,16 @@ sealed partial class ScreenHost
     const float MorningStart = 8;
     public bool AtTitle => mode == Mode.Title;
 
-    /// The first screen: the opening film once, ever, then the title coming in.
+    /// The first screen: the maker's mark, the opening film, then the title coming in.
     void Boot()
     {
-        if (Settings.Current.Cinematics && !Settings.Current.FilmSeen)
-        {
-            Settings.Current.FilmSeen = true;
-            Settings.Current.Save();
-            PlayFilm();
-        }
+        if (Settings.Current.Cinematics) title.BeginMaker(OpenGame);
+        else OpenGame();
+    }
+
+    void OpenGame()
+    {
+        if (Settings.Current.Cinematics) PlayFilm();
         else title.BeginIntro(true);
     }
 
@@ -53,7 +54,7 @@ sealed partial class ScreenHost
     /// Debug: with IRONFIELD_OPENING_ONLY=1 a campaign shots run saves only the opening: a frame of each shot of the film, each lesson
     /// of the first fight played by a script, the arrival and the map's steps (`opening-*.png`).
     static readonly bool openingOnly = Environment.GetEnvironmentVariable("IRONFIELD_OPENING_ONLY") == "1";
-    int openStage, openSeen = -1;
+    int openStage, openSeen = -1, openLate = -1;
     FirstFight.Step? openLesson;
     float openAt;
 
@@ -71,6 +72,7 @@ sealed partial class ScreenHost
             case -2:
                 var (shot, t) = battle.FilmPlace;
                 if (shot != openSeen && t > 2) { openSeen = shot; pendingShot = $"opening-{(openStage == -1 ? "film" : "fight")}-{shot + 1}"; }
+                else if (openStage == -1 && pendingShot == null && t > 4.2f && openLate != shot) { openLate = shot; pendingShot = $"opening-film-{shot + 1}-late"; }
                 if (openStage == -2 && !battle.Filming) openStage = 2;
                 break;
             case 1:

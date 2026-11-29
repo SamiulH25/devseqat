@@ -40,6 +40,7 @@ void main()
     vec3 col = texture2D(Scene, puv).rgb;
 
     vec4 ndC = texture2D(NormDepth, puv);
+    float ownDepth = ndC.a;
     vec4 ndL = texture2D(NormDepth, puv + vec2(-Texel.x, 0.0));
     vec4 ndR = texture2D(NormDepth, puv + vec2( Texel.x, 0.0));
     vec4 ndU = texture2D(NormDepth, puv + vec2(0.0, -Texel.y));
@@ -63,16 +64,14 @@ void main()
             if (ndD.a > bestA) { bestA = ndD.a; bestOff = vec2(0.0, Texel.y); }
             vec3 uCol = texture2D(Scene, puv + bestOff).rgb;
             vec3 ink = mix(uCol * 0.20, vec3(0.07, 0.06, 0.10), 0.58);
-            if (transparentBg) col = ink;
-            else
-            {
-                // Fade outline gently very far away so distant armies don't turn into a solid black smear.
-                float farFade = smoothstep(0.03, 0.16, bestA);
-                col = mix(col, ink, OutlineCfg.x * farFade);
-            }
+            // Far off the ink turns to a deep shade of the man's own colour, so an army is no black smear. It is never
+            // blended with the ground: a half-drawn outline reads as blur.
+            ownDepth = bestA;
+            col = mix(uCol * 0.42, ink, smoothstep(0.05, 0.16, bestA));
         }
         else if (transparentBg)
         {
+            if (DepthAB.x != 0.0) discard;
             gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
             return;
         }
@@ -211,5 +210,13 @@ void main()
         col = mix(col, vec3(1.0), Moment.z);
     }
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    // Their depth goes into the scene with them, so what is drawn next (the fallen, dropped arms, arrows, dust, rings) is
+    // hidden behind a man who stands in front of it. A little deep, so marks at his feet are not cut by his boots.
+    if (DepthAB.x != 0.0 && ownDepth > 0.0)
+    {
+        float viewZ = (1.0 / ownDepth - 1.0) / 0.065 + 0.12;
+        gl_FragDepth = clamp(DepthAB.x + DepthAB.y / viewZ, 0.0, 1.0);
+    }
+    else gl_FragDepth = gl_FragCoord.z;
 }
 #endif

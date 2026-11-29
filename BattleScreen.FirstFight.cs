@@ -35,9 +35,9 @@ partial class BattleScreen
         string place = c.Map.ProvinceAt(c.Player.Pos).Name.ToUpperInvariant();
         Film(new List<FilmShot>
         {
-            new(4.6f, () => Aim(new Vector2(0, -10), 2.4f, 0.30f, 95, 40), "RED-CAP BANDITS BURNED A MILL HERE LAST NIGHT. WE'RE PAID TO DRIVE THEM OFF.", Turn: -0.10f, Push: -0.10f, Speaker: "SERGEANT ALDEN", Card: place, Under: "EARLY MORNING"),
-            new(4.4f, () => Aim(new Vector2(0, -60), -1.0f, 0.10f, 24, 34), "THE MEN ARE READY, CAPTAIN. THIS IS THEIR FIRST FIGHT UNDER YOU.", Turn: 0.10f, Push: -0.05f, Speaker: "SERGEANT ALDEN"),
-            new(4.2f, () => Aim(at, -1.9f, 0.08f, 11, 34), "I'LL STAY BESIDE YOU AND TELL YOU WHAT TO DO.", Turn: 0.12f, Push: -0.06f, Speaker: "SERGEANT ALDEN"),
+            Say(AldenLines.FirstFight[0], () => Aim(new Vector2(0, -10), 2.4f, 0.30f, 95, 40), turn: -0.10f, push: -0.10f, card: place, under: "EARLY MORNING"),
+            Say(AldenLines.FirstFight[1], () => Aim(new Vector2(0, -60), -1.0f, 0.10f, 24, 34), turn: 0.10f, push: -0.05f),
+            Say(AldenLines.FirstFight[2], () => Aim(at, -1.9f, 0.08f, 11, 34), turn: 0.12f, push: -0.06f),
         }, () =>
         {
             SetCommand(false);

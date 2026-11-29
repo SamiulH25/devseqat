@@ -344,15 +344,15 @@ sealed partial class ScreenHost : Game
         switch (mode)
         {
             case Mode.Title:
-                IsMouseVisible = true;
+                IsMouseVisible = !title.MakerPlaying;
                 title.Update(dt);
-                Audio?.Music(title.InCreator ? MusicTrack.Creator : MusicTrack.Title);
+                Audio?.Music(title.MakerPlaying ? MusicTrack.None : title.InCreator ? MusicTrack.Creator : MusicTrack.Title);
                 if (title.InCreator)
                 {
                     string cc = title.CreatorCulture;
                     Audio?.SetStemWeights(1f, cc is "azure" or "crimson" or "northern" ? 0.9f : 0f, cc is "southern" or "steppe" ? 0.9f : 0f, cc is "league" or "order" ? 0.9f : 0f);
                 }
-                Audio?.Beds(title.InCreator ? 0.25f : 0.6f, 0, 0);
+                Audio?.Beds(title.MakerPlaying ? 0 : title.InCreator ? 0.25f : 0.6f, 0, 0);
                 break;
             case Mode.Map:
                 IsMouseVisible = true;

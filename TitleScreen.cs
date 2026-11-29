@@ -54,6 +54,7 @@ sealed partial class TitleScreen
         if (ms.Position != pms.Position) mouseMoved = true;
         pkb = kb; kb = Keyboard.GetState();
         lastDt = dt;
+        if (MakerStep(dt)) { nav = 0; go = false; return; }
         if (IntroStep(dt)) { time += dt; nav = 0; go = false; return; }
         IdleStep(dt);
         bool Hit(Keys k) => kb.IsKeyDown(k) && !pkb.IsKeyDown(k);
@@ -82,6 +83,7 @@ sealed partial class TitleScreen
     public void Draw()
     {
         if (titleShots != null && shotFrames is >= 24 and <= 36) { DrawLoading("SHAPING THE LAND AND ITS REALMS"); TitleShot(); return; }
+        if (MakerPlaying) { BeginPicture(); DrawMaker(); ui.End(); if (titleShots != null) TitleShot(); return; }
         creator.Prepare(lastDt); // the living captain, drawn to its texture before the frame's sprites begin
         BeginPicture();
         var save = Saves.Latest()?.Meta;
@@ -287,7 +289,13 @@ sealed partial class TitleScreen
         if (shotFrames > 36 && PendingShot == null) // the entrance, moment by moment
         {
             int i = (shotFrames - 37) / 2;
-            if (i >= IntroShots.Length) { host.Exit(); return; }
+            if (i >= IntroShots.Length + MakerShots.Length) { host.Exit(); return; }
+            if (i >= IntroShots.Length)
+            {
+                makerT = MakerShots[i - IntroShots.Length];
+                if ((shotFrames - 37) % 2 == 1) PendingShot = $"title-maker-{i - IntroShots.Length + 1}";
+                return;
+            }
             introT = IntroShots[i];
             if ((shotFrames - 37) % 2 == 1) PendingShot = $"title-intro-{i + 1}";
         }

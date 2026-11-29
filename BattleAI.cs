@@ -134,6 +134,9 @@ public partial class Battle
         else u.Face(s.FaceAt(u.Slot));
     }
 
+    /// How far a charging rider may be from his company's middle before he rejoins it.
+    const float HorseLeash = 40;
+
     /// Cavalry AI. Wish is the desired velocity; Steer() turns it into heading and speed with momentum.
     void ThinkCav(Unit u, Squad s, Unit? enemy, float d, float dt)
     {
@@ -196,6 +199,11 @@ public partial class Battle
         if (t == null) { Ride(u, u.Slot, h.Trot); return; }
 
         var targetCenter = t.Squad != null ? t.Squad.Center : t.Pos;
+        // A company of horse stays a company: a rider carried far from the rest makes back for them before he hunts again
+        // (not when his company is all his side has: then there is no line to come back to).
+        if (u.Cav != CavState.Withdraw && s.Alive > 3 && td > 10 && Vector2.DistanceSquared(u.Pos, s.Center) > HorseLeash * HorseLeash
+            && Squads.Any(o => o != s && o.Team == s.Team && o.Alive > 1))
+        { u.Couched = false; Ride(u, Via(u, s.Center), h.Gallop, s.Center); return; }
         if (s.Rallying && u.Cav != CavState.Withdraw && (td > 6 || u.Bogged > 0.4f) && Rallies(s) && s.Units.Count(x => x.Active && !x.Routing && x.Cav == CavState.Withdraw) * 2 >= s.Alive) { u.Cav = CavState.Withdraw; u.Contact = false; u.Bogged = 0; } // most of the company is rallying: stragglers rejoin it
         switch (u.Cav)
         {
@@ -356,19 +364,28 @@ public partial class Battle
         var dir = centroid[foe] - front;
         if (dir.LengthSquared() < 1) return;
         dir.Normalize();
+        // With a Front division beside them the general's foot are one line with it: they face as the side was drawn up (the
+        // centroids swing about as companies move, and wheeled whole companies round behind the foe), step with it, go in with it.
+        var posted = Squads.Where(s => s.Team == team && s.Alive > 0 && s.Division is { Post: Post.Front }).ToList();
+        if (posted.Count > 0 && !charged[team]) dir = new Vector2(0, team == 0 ? 1 : -1);
+        bool frontIn = posted.Any(s => s.Division!.Stance == Stance.Charge);
         var side = new Vector2(-dir.Y, dir.X);
         var spears = Led(team, "spears");
         // On better ground than the enemy, the line stays on it and lets him come (BattleGround.cs).
         var hold = HoldsGround(team, front, foe);
         var basis = hold ?? front;
         float step = hold != null ? 0 : 6;
+        if (posted.Count > 0 && !frontIn) step = Math.Clamp(posted.Average(s => Vector2.Dot(s.Center - front, dir)), 0, step);
+        // Places in the line are kept from the middle of the companies still in it: laid off `front` (their own average), places
+        // that did not balance round it walked the whole line sideways a little every look.
+        float mid = inf.Count > 0 ? inf.Average(s => lateral.GetValueOrDefault(s)) : 0, deep = inf.Count > 0 ? inf.Average(s => depth.GetValueOrDefault(s)) : 0;
         if (reserveSquad[team] is Squad { BrokeRanks: false } r && r.Alive > 0) { r.Order = Order.Hold; r.Front = dir; r.Anchor = DryAnchor(front - dir * 14); }
         // The line advances company by company: each goes in when it is close to the enemy company opposite it
         // (docs/archive/MELEE.md D4); 20 s after the first charge the rest follow.
-        foreach (var s in inf) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = DryAnchor(basis + dir * (step - depth.GetValueOrDefault(s)) + side * lateral.GetValueOrDefault(s)); }
+        foreach (var s in inf) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = DryAnchor(basis + dir * (step - depth.GetValueOrDefault(s) + deep) + side * (lateral.GetValueOrDefault(s) - mid)); }
         // With several companies, the outermost swings out to take the end of the enemy line in the flank.
-        if (inf.Count >= 3 && inf.OrderBy(s => lateral.GetValueOrDefault(s)).Last() is { Order: not Order.Charge } wing) wing.Anchor = DryAnchor(basis + dir * (step - 4 - depth.GetValueOrDefault(wing)) + side * (lateral.GetValueOrDefault(wing) + 14));
-        foreach (var s in spears) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = DryAnchor(basis + dir * (step - depth.GetValueOrDefault(s)) + side * (16 + flankOut[team].Spears + lateral.GetValueOrDefault(s))); } // swing wide on a flank
+        if (posted.Count == 0 && inf.Count >= 3 && inf.OrderBy(s => lateral.GetValueOrDefault(s)).Last() is { Order: not Order.Charge } wing) wing.Anchor = DryAnchor(basis + dir * (step - 4 - depth.GetValueOrDefault(wing) + deep) + side * (lateral.GetValueOrDefault(wing) - mid + 14));
+        foreach (var s in spears) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = DryAnchor(basis + dir * (step - depth.GetValueOrDefault(s)) + side * (posted.Count > 0 ? Vector2.Dot(s.Center - basis, side) : 16 + flankOut[team].Spears + lateral.GetValueOrDefault(s))); } // swing wide on a flank
         bool late = charged[team] && Time - chargedAt[team] > 20 * NatureOf(team).ReserveWait;
         foreach (var s in inf.Concat(spears))
         {
@@ -376,7 +393,7 @@ public partial class Battle
             var opp = Opposite(s, foe, dir, side);
             float trigger = (spears.Contains(s) ? 10 : 16) + (s.Company?.Has("Hothead") == true ? 6 : 0) + NatureOf(team).Closes;
             float gap = opp == null ? float.MaxValue : Vector2.Distance(s.Center, opp.Center) - s.Radius - opp.Radius;
-            if (!late && gap >= trigger && GapTo(s, foe) >= trigger) continue;
+            if (!late && !frontIn && gap >= trigger && GapTo(s, foe) >= trigger) continue;
             s.Order = Order.Charge;
             s.Target = gap < trigger * 1.5f ? opp : null; // its opposite number, or whatever came close
             if (charged[team]) continue;
@@ -397,7 +414,11 @@ public partial class Battle
             float gap = GapTo(s, foe), range = s.Units[0].Type.Range;
             // Bows that have loosed nothing for 20 s while nothing is at blows (back rank out of reach, or the foe behind a crest) close on him.
             if (Time - s.LoosedAt > 20 && (bowsAlone || !SquadsOf(team).Any(o => o.Alive > 0 && o.InContact))) gap = MathF.Max(gap, range);
-            if (gap > range - 4 || !seesFoe) s.Anchor = DryAnchor(s.Centroid() + dir * 4); // close to bow range, or until they can see someone to shoot
+            // Not far ahead of the foot that cover them: bows that walked out alone shot each other to pieces between the lines.
+            var cover = Squads.Where(o => OnLine(o, team)).ToList();
+            bool ahead = !bowsAlone && cover.Count > 0 && Vector2.Dot(s.Center, dir) > cover.Max(o => Vector2.Dot(o.Center, dir)) + BowsAhead - depth.GetValueOrDefault(s);
+            if (ahead && gap > range - 4) s.Anchor = DryAnchor(s.Center);
+            else if (gap > range - 4 || !seesFoe) s.Anchor = DryAnchor(s.Centroid() + dir * 4); // close to bow range, or until they can see someone to shoot
             else if (!charged[team] && Role(foe, "horse").Any(h => h.Alive > 0) && CannotStake(s) == null) PlantStakes(s, record: false); // in range, horse about: stakes
             s.Target = SoftTarget(s, foe); // shoot the least armoured company in reach
             if (gap < 7 || (s.Units.Count(u => u.Active && u.Ammo > 0) * 4 <= s.Alive && (WagonStock[team] <= 0 || bowsAlone))) { s.Order = Order.Charge; s.Target = null; } // or three in four out of arrows
@@ -426,6 +447,9 @@ public partial class Battle
             HuntGeneral(); // he hunts you (BattleHunt.cs)
         }
     }
+    /// How far ahead of their own foot the general lets his bows walk.
+    const float BowsAhead = 20;
+
     /// The enemy company opposite a line company: nearest along the line (sideways counts more than depth), foot first.
     Squad? Opposite(Squad s, int foe, Vector2 dir, Vector2 side)
     {

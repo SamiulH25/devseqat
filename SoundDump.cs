@@ -66,16 +66,27 @@ static class SoundDump
             wrote++;
         }
 
+        int said = 0;
+        foreach (var line in AldenLines.Opening.Concat(AldenLines.FirstFight))
+        {
+            string tag = $"speech-alden-{++said:00}";
+            if (!Match(tag)) continue;
+            var pcm = VoiceActing.Render(VoiceProfile.Alden, line);
+            WriteMono(Path.Combine(dir, $"{tag}.wav"), pcm, VoiceSpeech.DefaultRate);
+            Console.WriteLine($"{tag} {pcm.Length / (float)VoiceSpeech.DefaultRate:0.0} s {line.Mood}>{line.Then} {line.Text}");
+            wrote++;
+        }
+
         Console.WriteLine($"wrote {wrote} sound files to {dir}");
     }
 
-    static void WriteMono(string path, float[] s)
+    static void WriteMono(string path, float[] s, int rate = Synth.Rate)
     {
         using var w = new BinaryWriter(File.Create(path));
         int bytes = s.Length * 2;
         w.Write("RIFF"u8); w.Write(36 + bytes); w.Write("WAVE"u8);
         w.Write("fmt "u8); w.Write(16); w.Write((short)1); w.Write((short)1);
-        w.Write(Synth.Rate); w.Write(Synth.Rate * 2); w.Write((short)2); w.Write((short)16);
+        w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
         w.Write("data"u8); w.Write(bytes);
         foreach (var v in s) w.Write((short)(Math.Clamp(v, -1, 1) * 32000));
     }

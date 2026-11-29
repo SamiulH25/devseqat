@@ -151,7 +151,7 @@ partial class BattleScreen
                 ? new Vector4(p.X / vp.Width, p.Y / vp.Height, drainR, drainNow)
                 : new Vector4(0.5f, 0.5f, drainR < 0 ? -0.01f : 0, drainR < 0 ? 0 : drainNow); // behind the camera: all of it drains (a dread, none)
         }
-        if (film != null && filmPlace is Place.Past or Place.Graves) awe = new Vector4(0.5f, 0.5f, 0, 0.5f); // a film's past has lost half its colour
+        if (film != null && filmPlace is not (Place.None or Place.Camp)) awe = new Vector4(0.5f, 0.5f, 0, 0.5f); // a film's past has lost half its colour
         return (awe, new Vector4(BeatAmount * 0.085f, shimmerNow, flash * 0.55f, 0.7f));
     }
 

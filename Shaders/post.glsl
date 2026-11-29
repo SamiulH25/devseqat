@@ -43,6 +43,21 @@ vec3 Fxaa(vec2 uv)
     return (lB < lMin || lB > lMax) ? a : b;
 }
 
+// Is this a man's pixel, his ink outline, or the ground beside it? Those stay as hard as they were drawn. The FXAA taps reach
+// four screen pixels, so the ring is two art pixels wide (the outline is the first). Men.a = a man's depth, 0 where there is none.
+bool NearMen(vec2 uv)
+{
+    if (MenTexel.x <= 0.0) return false;
+    float m = texture2D(Men, uv).a;
+    for (int i = 0; i < 8; i++)
+    {
+        float a = float(i) * 0.7854;
+        vec2 o = floor(vec2(cos(a), sin(a)) * 1.5 + 0.5) * MenTexel;
+        m = max(m, max(texture2D(Men, uv + o).a, texture2D(Men, uv + o * 2.0).a));
+    }
+    return m > 0.005;
+}
+
 // A cheap glow: the bright part of a ring of taps round the pixel (sun on helms, fires, snow in sun).
 vec3 Bloom(vec2 uv)
 {
@@ -65,7 +80,7 @@ void main()
         float rise = smoothstep(Moment.w - 0.25, Moment.w + 0.2, uv.y);
         uv.x += sin(uv.y * 90.0 + uv.x * 13.0 - Time * 7.0) * 0.0025 * Moment.y * rise;
     }
-    vec3 col = Grade.w > 0.5 ? Fxaa(uv) : texture2D(Scene, uv).rgb;
+    vec3 col = Grade.w > 0.5 && !NearMen(uv) ? Fxaa(uv) : texture2D(Scene, uv).rgb;
     if (Tint.w > 0.0) col += Bloom(vUV) * Tint.w;
     col *= mix(vec3(1.0), Tint.rgb, 0.6);
     float l = dot(col, Luma);

@@ -35,8 +35,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Bed** (enum, L31)
 - **AudioEngine** (class, L40): AudioEngine:61, MakeAll:78, Ready:102, Chance:118, Cap:120, Family:125, FamilyCap:135, TriggersDuck:137, Duck:141, Play:147, PlayAt:172, SetBed:183, BedStep:198, BedGain:200, Beds:207, SetStemWeights:215, PlayStinger:218, UpdateMapMusic:226, UpdateBattleMusic:246, Music:268, HasPiece:289, StartPiece:291, Overlay:319, Update:326, Make:349
 
-## Audio.Voice.cs (78 lines)
-- **AudioEngine** (class, L7): Speak:15, StopVoices:56, PruneVoices:64, DisposeVoiceAt:71
+## Audio.Voice.cs (83 lines)
+- **AudioEngine** (class, L7): Speak:15, SpeakPcm:22, StopVoices:61, PruneVoices:69, DisposeVoiceAt:76
 
 ## AudioAssets.cs (421 lines)
 - **AudioAssets** (class, L11): FindRoot:73, Scan:77, BuildMusicAsset:151, HasCue:186, LoadCue:194, LayerAll:220, CuePitchSpread:234, LoadBed:237, HasMusic:253, GetMusic:254, MusicDuration:257, DecodeMono:262, ResampleMono:291
@@ -91,8 +91,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Field** (class, L18)
 - **Battle** (class, L31): LearnSpells:41, IsCaster:61, WillCap:64, WillCost:66, CasterCompany:69, SpellPower:73, Speaker:82, AddCast:85, MarkCast:88, UpdateAbilities:94, ThinkSpells:109, WouldOverreach:149, CannotCast:152, OrderedCast:167, DropCast:208, Target:216, Own:291, Foe:305, FoeGap:318, Engaged:326, Carries:327, Covered:328, OwnNear:329, Losing:332, Ready:344, Dry:351, Raining:353, Fire:357, Blast:425, AddTimed:432, AddField:442, UpdateFields:450, FieldsOn:470, TimedOn:482, Unweave:492
 
-## BattleAI.cs (446 lines)
-- **Battle** (class, L6): PackApproach:11, HeightRange:25, Think:27, ThinkCav:138, Ride:294, Approach:302, TurnRate:304, Steer:307, Led:330, General:334, Opposite:430
+## BattleAI.cs (470 lines)
+- **Battle** (class, L6): PackApproach:11, HeightRange:25, Think:27, ThinkCav:141, Ride:302, Approach:310, TurnRate:312, Steer:315, Led:338, General:342, Opposite:454
 
 ## BattleAlerts.cs (61 lines)
 - **Alert** (record, L6)
@@ -223,17 +223,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattlePlayer.cs (312 lines)
 - **Battle** (class, L6): Guard:17, BufferInput:43, UpdatePlayer:56, CanCouch:234, ToggleMount:243, Rally:278, KingsCharge:301
 
-## BattlePosts.cs (335 lines)
+## BattlePosts.cs (337 lines)
 - **Line** (struct, L7)
-- **Battle** (class, L16): OnLine:28, FrontLine:32, Mid:54, Frontage:57, WingSpot:61, SpotOf:69, Brain:86, HoldLine:113, Steady:153, ChargeIn:170, GuardFlank:193, Loose:207, ScreenLine:218, FootGap:235, Shoot:244, FollowCaptain:250, Plug:262, AiCommand:290, HorseNear:305, AiStance:309
+- **Battle** (class, L16): OnLine:28, FrontLine:32, Mid:54, Frontage:57, WingSpot:61, SpotOf:69, Brain:86, HoldLine:113, Steady:153, ChargeIn:170, GuardFlank:195, Loose:209, ScreenLine:220, FootGap:237, Shoot:246, FollowCaptain:252, Plug:264, AiCommand:292, HorseNear:307, AiStance:311
 
 ## BattleQueue.cs (109 lines)
 - **OrderStep** (record, L7)
 - **StandingRule** (enum, L10)
 - **Battle** (class, L13): RulesFor:19, RuleText:23, RuleTag:30, StepOf:36, StepDone:40, UpdateOrders:51, KeepRule:66
 
-## BattleRanks.cs (263 lines)
-- **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:57, CloseFiles:69, Ranked:102, Close:106, Overwhelms:151, NearestFoe:154, Lunge:168, Footing:171, FightFromRanks:178, Guard:223, RankError:241, Intermix:251
+## BattleRanks.cs (271 lines)
+- **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:57, CloseFiles:69, Ranked:102, Close:106, Overwhelms:151, NearestFoe:154, FootGap:169, Lunge:176, Footing:179, FightFromRanks:186, Guard:231, RankError:249, Intermix:259
 
 ## BattleRelief.cs (163 lines)
 - **Battle** (class, L8): Root:18, CannotRelieve:23, Relieve:42, StartRelief:50, UpdateReliefs:68, EndRelief:94, CannotSplit:99, Split:113, SplitNow:120, ReplayRelief:161, ReplaySplit:162
@@ -254,8 +254,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.cs (787 lines)
 - **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:234, StageCommandView:250, BenchStage:260, FinishCampaignBattle:301, BeginQuickBattle:317, NewBattle:345, WithMages:390, SetWorld:398, SetCommand:414, Pressed:428, Update:436, PlaySounds:588, PlayPlayerSounds:617, Soundscape:639, SyncHud:733, MenuChoice:768
 
-## BattleScreen.Draw.cs (1475 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:68, Total3DVerts:190, Total3DInstances:191, DrawBlobs:193, EaseFacings:235, Spray:251, Effects:264, AtmosphereFx:336, GroundSteps:382, BuildSprites:462, EnsureSkinned:704, DrawUnits3D:712, LensFill:780, SpriteStates:783, DrawSpritesBasic:791, DrawSpritesShaded:801, DrawSoft:812, Line:826, G:827, OrderArrows:836, OrderArrowLines:838, FortressPointRings:854, Ring:865, DashedRing:876, SelectionBox:891, Band:924, BeamQuad:946, BattleTutorialRibbon:972, TorchRow:991, Precipitation:1001, Fall:1012, Stakes:1032, SpellColor:1066, Spells:1072, AuraGlow:1088, ChampionGlow:1098, PlayerGlow:1111, PendingFormsDrawn:1125, RouteDots:1150, PlanHook:1163, DrawLines:1193, Quad3:1326, DrawFootprintDisc:1333, DrawFormationFootprints:1348, DrawCommandBanner:1375
+## BattleScreen.Draw.cs (1521 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:68, Total3DVerts:191, Total3DInstances:192, DrawBlobs:194, EaseFacings:236, Spray:252, Effects:265, AtmosphereFx:337, GroundSteps:383, BuildSprites:463, EnsureSkinned:706, DrawUnits3D:714, LensFill:782, SpriteStates:785, DrawSpritesBasic:793, DrawSpritesShaded:803, DrawSoft:814, Line:828, G:829, OrderArrows:838, OrderArrowLines:840, FortressPointRings:856, Ring:867, DashedRing:878, SelectionBox:893, Band:926, BeamQuad:948, BattleTutorialRibbon:974, TorchRow:993, Precipitation:1003, Fall:1014, StakePoles:1037, units3DSink:1075, Stakes:1077, SpellColor:1112, Spells:1118, AuraGlow:1134, ChampionGlow:1144, PlayerGlow:1157, PendingFormsDrawn:1171, RouteDots:1196, PlanHook:1209, DrawLines:1239, Quad3:1372, DrawFootprintDisc:1379, DrawFormationFootprints:1394, DrawCommandBanner:1421
 
 ## BattleScreen.Effects.cs (379 lines)
 - **BattleScreen** (class, L7): KickDir:15, UpdateCamKick:21, Feel:34, Kick:81, Shake:84, AddMark:101, LeaveMarks:111, DrawMarks:125, Stamp:150, Trample:159, MenMap:177, TrampleTexture:200, RearOf:217, BannerFalls:239, DrawFallingBanners:250, ResetCombatFx:271, AddSparkFlash:273, TrackSlashes:287, DrawCombatFx:310
@@ -269,8 +269,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Fight.cs (120 lines)
 - **BattleScreen** (class, L8): Prompt:16, LookGround:19, LookFoe:33, ListenArm:48, HoldKey:67, HoldMarker:84, SetShape:97
 
-## BattleScreen.Film.cs (137 lines)
-- **BattleScreen** (class, L9): FilmShot:13, FilmAim:30, Film:37, NextShot:49, SetCommandFilm:58, EndFilm:60, FilmUpdate:71, DrawFilm:103
+## BattleScreen.Film.cs (181 lines)
+- **BattleScreen** (class, L9): FilmShot:13, FilmAim:37, Film:44, NextShot:56, SetCommandFilm:65, EndFilm:67, SkipHeld:81, FilmUpdate:90, Say:128, FilmVoice:133, DrawFilm:142
+
+## BattleScreen.FilmBattles.cs (108 lines)
+- **BattleScreen** (class, L8): StagedField:12, Row:16, Orrin:30, Roll:37, TheHosts:40, TheCharge:53, TheMelee:65, TheStand:77, TheRout:95
 
 ## BattleScreen.FilmScenes.cs (199 lines)
 - **BattleScreen** (class, L8): BeginOpeningFilm:23, Face:61, FromSeat:71, At:81, PosedField:93, Put:108, Turn:114, PoseCamp:123, PoseGraves:137, Prop:146, CampDressing:152, GraveDressing:166, FilmDressing:175, FilmLights:184, FilmFlames:192
@@ -337,6 +340,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## BattleTide.cs (66 lines)
 - **Battle** (class, L9): SetupTide:22, TideTick:28, TideDraw:32, TideHolds:36, PayForCast:39, LashBack:51
+
+## BattleTrace.cs (56 lines)
+- **BattleTrace** (class, L9): Run:11, Note:28, Svg:41
 
 ## BattleTypes.cs (199 lines)
 - **EngineSpec** (class, L4)
@@ -785,9 +791,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## CampStage.cs (161 lines)
 - **CampStage** (class, L10): CampStage:32, Frame:47, Project:55, GroundAt:62, PerMetre:78, HalfWidth:81, Render:85
 
-## CampStage.Props.cs (303 lines)
+## CampStage.Props.cs (311 lines)
 - **CampProp3D** (record, L7)
-- **CampStage** (class, L9): PackMat:11, MatCol:13, Tri3:15, Quad3:22, Box3:28, Rod3:41, Lathe3:60, PropMesh:95, DrawProp3D:102
+- **CampStage** (class, L9): PackMat:11, MatCol:13, Tri3:15, Quad3:22, Box3:28, Rod3:41, Lathe3:60, Pole:95, PropMesh:103, DrawProp3D:110
 
 ## Coach.cs (89 lines)
 - **Coach** (class, L7): Lesson:14, Draw:20, Task:69
@@ -970,8 +976,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Castle.cs (58 lines)
 - **MapScreen** (class, L6): MusterTab:8
 
-## MapScreen.cs (1396 lines)
-- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:176, ShowResults:200, Pressed:208, Update:212, readonly:319, LaterTips:333, Pan:357, ScreenKeys:359, OpenScreen:367, Soundscape:378, CameFrom:472, Camera:474, Rename:498, Trails:511, MapPick:531, OnScreen:537, PickAt:552, ClickWorld:584, Ground:593, Draw:607, UpdateBearers:793, FinishLife:852, UpdateLife:859, BuildSprites:895, BuildSpritesInner:902, BuildUnits3D:909, DrawUnits3D:934, DrawSprites:945, BuildSmoke:957, DrawSoft:1049, Surface:1063, G:1065, DrawLines:1067, MapWeather:1128, DrawMapAmbience:1151, Stage:1214
+## MapScreen.cs (1397 lines)
+- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:176, ShowResults:200, Pressed:208, Update:212, readonly:319, LaterTips:333, Pan:357, ScreenKeys:359, OpenScreen:367, Soundscape:378, CameFrom:472, Camera:474, Rename:498, Trails:511, MapPick:531, OnScreen:537, PickAt:552, ClickWorld:584, Ground:593, Draw:607, UpdateBearers:794, FinishLife:853, UpdateLife:860, BuildSprites:896, BuildSpritesInner:903, BuildUnits3D:910, DrawUnits3D:935, DrawSprites:946, BuildSmoke:958, DrawSoft:1050, Surface:1064, G:1066, DrawLines:1068, MapWeather:1129, DrawMapAmbience:1152, Stage:1215
 
 ## MapScreen.Dialogs.cs (242 lines)
 - **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:75, BeatPanel:143, GameOverPanel:169, StoryFaceRow:188, MenuPanel:214, SavesPanel:230
@@ -1114,7 +1120,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **PortraitPainter** (class, L13): MoodOf:17, Of:21, SoldierSeed:53, Of:58, OfMan:62, CohesionMood:75, Captain:78, Of:82, Paint:86, Resample:93
 - **Portraits** (class, L119): Of:124, Sized:127
 
-## Program.cs (165 lines)
+## Program.cs (172 lines)
 
 ## Puppet.cs (1102 lines)
 - **Puppet** (class, L13): PalOf:31, SetPal:114, GetLook:120, Puppet:126, Begin:128, Rad:137, W:138, Awed:164, Lean:181, Frame:188, View:198, Draw:218, Crossbow:355, Bow:379, HorseScale:407, Horse:415, sp_breathe:520, static:522, Beast:530, WolfBody:542, Warg:572, BeastCorpse:590, DrawLooseHorse:605, DrawDeadHorse:615, RotY:646, Shoulder:657, Arm:661, ArmTo:668, Elbow:680, Sink:707, Leg:716, SpanRect:728, Fallen:737, SpiritAscent:805, Corpse:846, Haze:886, Particle:898, Banner:913, Decal:972, Quad:985, PlumeY:999, HelmTop:1002, HeadBill:1018, BillRect:1021, Missile:1032, AxialSrc:1052, LongRect:1063, PlaneRect:1075, FlatRect:1085, FlatRot:1094
@@ -1152,8 +1158,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## ScreenHost.cs (1238 lines)
 - **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:94, ApplyVideo:113, OpenSettings:123, LoadContent:125, StartCampaign:195, Load:225, FinishLoading:241, ContinueCampaign:265, LoadSave:272, QuickBattle:281, QuickBattle:288, OpenQuickBattle:294, StartCampaignBattle:300, FinishCampaignBattle:310, CycleQuality:318, Update:322, DrawCursor:385, Draw:405, EndDraw:468, Fade:476, CaptureShot:506, readonly:533, RestoreTavernTown:546, StagingRefused:553, PlaceShots:560, LegendShots:625, SaveShots:652, CampShots:667, EncounterShots:701, EventShots:732, CampaignShots:766
 
-## ScreenHost.Opening.cs (117 lines)
-- **ScreenHost** (class, L7): Boot:15, PlayFilm:26, ToTitle:33, OpenNewCampaign:36, OpeningShots:60
+## ScreenHost.Opening.cs (119 lines)
+- **ScreenHost** (class, L7): Boot:15, OpenGame:21, PlayFilm:27, ToTitle:34, OpenNewCampaign:37, OpeningShots:61
 
 ## SelfTest.cs (103 lines)
 - **SelfTest** (class, L6): Run:14, Slots:20, ResolveBattles:32, RunOne:55, Lancer:63, Run:72, Scaled:74, MakeWanderer:77, Days:85, Ids:97, Check:99
@@ -1161,17 +1167,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SelfTestShards.cs (125 lines)
 - **SelfTest** (class, L9): RunParallel:16, RunShard:68, RunNames:71, LoadTimes:108, SaveTimes:120
 
-## Settings.cs (121 lines)
+## Settings.cs (119 lines)
 - **Difficulty** (enum, L5)
-- **Settings** (class, L8): PixelScaleFor:31, Load:68, Save:75, UiFor:83, UiFor:89, FirstTime:96
-- **CrashLog** (class, L105): Install:107, Write:109
+- **Settings** (class, L8): PixelScaleFor:31, Load:66, Save:73, UiFor:81, UiFor:87, FirstTime:94
+- **CrashLog** (class, L103): Install:105, Write:107
 
 ## SettingsScreen.cs (224 lines)
 - **SettingsScreen** (class, L7): readonly:20, SettingsScreen:22, Update:24, Close:42, Draw:50
 
-## Shading.cs (341 lines)
+## Shading.cs (353 lines)
 - **Quality** (enum, L8)
-- **Shading** (class, L12): Source:39, Shading:49, AimSun:137, Setup:181, Blank:213, Scene:220, PostToScreen:235, PixelPostToScreen:276, PixelCompositeTo:285, PixelPostTo:312, Dispose:336
+- **Shading** (class, L12): Source:40, Shading:50, AimSun:138, Setup:182, Blank:214, Scene:221, PostToScreen:239, PixelPostToScreen:286, PixelCompositeTo:295, PixelPostTo:323, Dispose:348
 
 ## SkinnedMesh3D.cs (229 lines)
 - **VertexPNCTBW** (struct, L10)
@@ -1180,8 +1186,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Sky.cs (117 lines)
 - **Sky** (class, L7): Sky:31, Set:39, Moonlit:87, Omen:106
 
-## SoundDump.cs (93 lines)
-- **SoundDump** (class, L4): Run:6, WriteMono:72, WriteStereo:83
+## SoundDump.cs (104 lines)
+- **SoundDump** (class, L4): Run:6, WriteMono:83, WriteStereo:94
 
 ## Spectacle.cs (48 lines)
 - **BeatKind** (enum, L6)
@@ -1322,8 +1328,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/TierTests.cs (154 lines)
 - **SelfTest** (class, L6): Standing:9, SameRole:31, UpgradeNeverWorse:43, HigherTierWins:64, TierGap:85, TierSurvey:99, TierMatrix:122, TierLadder:137
 
-## Tests/VoiceDialogueTests.cs (81 lines)
-- **SelfTest** (class, L5): VoiceBankAndSpeech:7, BattleBarksAndParley:26
+## Tests/VoiceDialogueTests.cs (101 lines)
+- **SelfTest** (class, L5): VoiceBankAndSpeech:7, FilmVoiced:27, BattleBarksAndParley:46
 
 ## Tests/WallTests.cs (219 lines)
 - **SelfTest** (class, L6): Assault:9, Crewed:19, SectionsAndBreaches:51, TrebuchetBreaches:68, RamAtGate:86, TowerDocks:113, WallEnginesShoot:132, SiegeCaptureAndTimeout:144, SiegeCampaignWorks:183
@@ -1334,14 +1340,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tips.cs (74 lines)
 - **Tips** (class, L6): Show:18, Dismiss:33, Draw:43, Lines:53, Height:55, DrawAt:58, Card:66
 
-## TitleScreen.cs (324 lines)
-- **TitleScreen** (class, L8): OpenQuickBattle:26, TitleScreen:32, Update:49, U:71, BeginPicture:74, Draw:82, Logo:132, Sword:164, Spaced:199, Menu:205, Company:262, TitleShot:279, QbShots:296, Shots:312
+## TitleScreen.cs (332 lines)
+- **TitleScreen** (class, L8): OpenQuickBattle:26, TitleScreen:32, Update:49, U:72, BeginPicture:75, Draw:83, Logo:134, Sword:166, Spaced:201, Menu:207, Company:264, TitleShot:281, QbShots:304, Shots:320
 
 ## TitleScreen.Intro.cs (171 lines)
 - **TitleScreen** (class, L10): Landed:19, BeginIntro:22, IntroStep:32, IntroShake:51, Hang:67, SwordOff:78, RowOff:81, IntroSparks:85, Throw:109, IntroCut:123, IdleStep:162
 
 ## TitleScreen.Loading.cs (90 lines)
 - **TitleScreen** (class, L9): BeginLoading:30, Loading:41, DrawLoading:49, Flare:77
+
+## TitleScreen.Maker.cs (144 lines)
+- **TitleScreen** (class, L8): Struck:15, BeginMaker:17, MakerStep:25, DrawMaker:41, Letter:96, Hammer:121
 
 ## TitleScreen.Scene.cs (849 lines)
 - **TitleScreen** (class, L8): readonly:11, readonly:16, readonly:21, readonly:26, TimeLabel:64, ResolveSceneState:72, EnsureMarch:154, Q:238, Tri:239, R:240, Scene:243, SampleStops:284, SkyAt:291, PaintSky:309, CelestialBody:317, Streak:360, Clouds:371, ShootingStar:401, Flock:413, FarY:430, CragY:445, MidY:454, NearY:461, FrontY:467, SeaExpanse:474, Foreground:497, Layer:513, Haze:524, Castle:531, OnFlagCharge:577, Flag:579, BiomeFlora:599, Hamlet:627, Column:655, Man:676, Horse:748, Rider:768, Wagon:796, Grass:805, Embers:816, Snowfall:827, Rainfall:838
@@ -1391,9 +1400,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Verts.cs (56 lines)
 - **Verts<T>** (class, L7): Reserve:15, Add:24, Draw:30, Dispose:55
 
-## VoiceProfile.cs (103 lines)
+## VoiceActing.cs (201 lines)
+- **FilmLine** (record, L4)
+- **VoiceActing** (class, L10): Sentences:15, Syllables:29, Render:44
+- **AldenLines** (class, L173)
+
+## VoiceProfile.cs (106 lines)
 - **VoiceMood** (enum, L4)
-- **VoiceProfile** (struct, L8): NormalizeCulture:10, static:23, PickInstrument:35, ForCharacter:74, ForSoldier:87, ForRegion:97
+- **VoiceProfile** (struct, L8): NormalizeCulture:10, static:23, PickInstrument:35, ForCharacter:74, ForSoldier:87, ForRegion:100
 
 ## VoiceSpeech.cs (135 lines)
 - **VoiceSpeech** (class, L6): NoteEv:10, Render:14, CleanLetters:124

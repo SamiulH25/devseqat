@@ -15,8 +15,13 @@ sealed partial class AudioEngine
     public void Speak(VoiceProfile profile, string text, VoiceMood mood = VoiceMood.Even, float pan = 0, float volume = 1, bool priority = false, int maxWords = 12)
     {
         if (!Enabled || VoiceVol <= 0.01f || volume <= 0.01f || string.IsNullOrWhiteSpace(text)) return;
-        float[] pcm = VoiceSpeech.Render(profile, text, mood, maxWords, VoiceSpeech.DefaultRate);
-        if (pcm.Length < 64) return;
+        SpeakPcm(VoiceSpeech.Render(profile, text, mood, maxWords, VoiceSpeech.DefaultRate), pan, volume, priority);
+    }
+
+    /// Play a line already rendered (a film's, VoiceActing.cs).
+    public void SpeakPcm(float[] pcm, float pan = 0, float volume = 1, bool priority = false)
+    {
+        if (!Enabled || VoiceVol <= 0.01f || pcm.Length < 64) return;
 
         lock (voiceLock)
         {
