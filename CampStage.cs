@@ -7,7 +7,7 @@ namespace Ironfield;
 /// from their soldier id), standing at their fires, into one transparent texture laid over the painted camp. A fixed camera
 /// looks over the field from a little above, so a point on the ground can be found on the screen (`Project`) and the painted
 /// fires, tents and banners stand where the men stand. Drawing only, like the creator's stage it is built after.
-sealed class CampStage
+sealed partial class CampStage
 {
     readonly GraphicsDevice gd;
     readonly Shading? shading;
@@ -82,7 +82,7 @@ sealed class CampStage
 
     /// Draw `men` into a `width` x `height` texture. `pixel` is the size of one art pixel (the painted camp's), `light` the
     /// hour's light on them (1 by day), `cheer` raises their arms.
-    public void Render(int width, int height, IReadOnlyList<Unit> men, int pixel, float light, bool cheer, float dt)
+    public void Render(int width, int height, IReadOnlyList<Unit> men, int pixel, float light, bool cheer, float dt, IReadOnlyList<CampProp3D>? props = null)
     {
         if (width < 16 || height < 16) return;
         if (rt == null || rt.Width != width || rt.Height != height)
@@ -112,6 +112,7 @@ sealed class CampStage
             puppet3D.Detail = 0;
             puppet3D.BeginCamera(view);
             foreach (var u in men) puppet3D.TryDraw(u, 0);
+            if (props != null) foreach (var pr in props) DrawProp3D(pr);
             gd.SetRenderTarget(rtNd);
             gd.Clear(Color.Transparent);
             gd.SetRenderTarget(rtCol);

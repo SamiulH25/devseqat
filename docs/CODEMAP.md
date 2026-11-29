@@ -766,8 +766,12 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **WoundDef** (record, L4)
 - **Campaign** (class, L7): WoundOf:24, MaybeLastingWound:30, MendWound:43
 
-## CampStage.cs (160 lines)
+## CampStage.cs (161 lines)
 - **CampStage** (class, L10): CampStage:32, Frame:47, Project:55, GroundAt:62, PerMetre:78, HalfWidth:81, Render:85
+
+## CampStage.Props.cs (266 lines)
+- **CampProp3D** (record, L7)
+- **CampStage** (class, L9): PackMat:11, MatCol:13, Tri3:15, Quad3:22, Box3:28, Rod3:41, Lathe3:60, DrawProp3D:94
 
 ## Controls.cs (278 lines)
 - **Act** (enum, L8)
@@ -935,8 +939,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Board.cs (427 lines)
 - **MapScreen** (class, L10): readonly:24, RoleColor:28, PartyPanel:30, LastFightBlock:92, BoardSummary:130, DrawLane:157, NewLane:213, Dashed:247, CompanyTile:255, CompanyDetail:297
 
-## MapScreen.Camp.cs (625 lines)
-- **MapScreen** (class, L9): CampLight:32, CampLook:35, CampLayout:47, FireSpot:85, PrepareCamp:97, CampPanel:110, CampScene:144, Tent:204, Surgeon:223, Cold:258, Fire:260, CampGear:294, ManTalk:396, CampRites:418, ManBox:445, CampPlate:500, CampBar:520, ManPage:544, CampBannerModal:603
+## MapScreen.Camp.cs (557 lines)
+- **MapScreen** (class, L9): CampLight:33, CampLook:36, CampLayout:48, FireSpot:115, PrepareCamp:127, CampPanel:140, CampScene:174, SurgeonMarks:225, CampSprite:244, DrawCampSprite:267, Cold:280, Fire:282, CampEmbersAndShadows:314, ManTalk:328, CampRites:350, ManBox:377, CampPlate:432, CampBar:452, ManPage:476, CampBannerModal:535
 
 ## MapScreen.Captain.cs (359 lines)
 - **MapScreen** (class, L7): SkillsPanel:15, CaptainCard:34, SkillTree:97, AuraBlock:188, PathBlock:206, OwnFormBlock:229, FlameBlock:256, FormList:280, CaptainRecord:321

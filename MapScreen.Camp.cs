@@ -15,6 +15,7 @@ partial class MapScreen
     /// The men drawn this frame and where their fires are (laid out by `CampLayout`, the same in the draw and the UI).
     readonly List<(Unit U, Soldier M, CompanyRecord K)> campMen = new();
     readonly List<(CompanyRecord K, Vector3 Fire)> campFires = new();
+    readonly List<CampProp3D> campProps = new();
     int campPage;
     /// Whether the dedicated company banner designer modal is open in camp.
     bool campBannerOpen;
@@ -47,7 +48,7 @@ partial class MapScreen
     void CampLayout(int w, int h)
     {
         campStage!.Frame(w, h);
-        campMen.Clear(); campFires.Clear();
+        campMen.Clear(); campFires.Clear(); campProps.Clear();
         var all = C.CampFires();
         int pages = Math.Max(1, (all.Count + CampPerPage - 1) / CampPerPage);
         campPage = Math.Clamp(campPage, 0, pages - 1);
@@ -78,6 +79,35 @@ partial class MapScreen
                 campMen.Add((u, m, k));
             }
         }
+        // 3D camp props (tents, wagon, spear rack, surgeon's tent + pallets, barrels, log + saddle, cauldron, sacks).
+        var l = CampLook();
+        var c = ColoursOf(l);
+        var hd = C.PlayerBanner();
+        var canvas = Color.Lerp(c.Near, new Color(214, 200, 170), 0.85f);
+        float back = -7.5f, hw = campStage!.HalfWidth(back);
+        int seed = C.Map.ProvinceAt(C.Player.Pos).Id;
+        var rng = new Random(seed * 31 + 5);
+        for (float x = -hw + 1.6f; x < hw - 1; x += 3.4f + (float)rng.NextDouble())
+            campProps.Add(new("tent", new(x, 0, back - 1.4f), 0.08f * ((x % 2) - 0.5f), Kit.Mul(canvas, 0.88f)));
+        foreach (var (k, fire) in campFires)
+            campProps.Add(new("tent", new(fire.X + 0.4f, 0, back), 0, Color.Lerp(canvas, hd.Cloth, 0.55f)));
+        campProps.Add(new("wagon", new(-campStage.HalfWidth(-4.5f) + 2.5f, 0, -4.5f), 0.28f, Kit.Mul(canvas, 0.94f)));
+        campProps.Add(new("spears", new(-1.4f, 0, -5.8f), 0.15f, hd.Cloth));
+
+        var hurt = C.Player.Companies.SelectMany(k => Campaign.AtFire(k).Hurt.Select(m => (m, k))).Take(6).ToList();
+        if (hurt.Count > 0 || C.Player.Wounded > 0)
+        {
+            float sz = -5.6f, sx = campStage.HalfWidth(sz) - 1.9f;
+            var surgCanvas = Color.Lerp(c.Near, new Color(226, 218, 200), 0.85f);
+            campProps.Add(new("tent", new(sx, 0, sz - 1.2f), -0.15f, surgCanvas, Flag: true));
+            for (int i = 0; i < hurt.Count; i++)
+                campProps.Add(new("pallet", new(sx - 1.5f + i % 3 * 1.0f, 0, sz + 0.9f + i / 3 * 1.0f), 0, Kit.Mul(hd.Cloth, 0.92f)));
+        }
+
+        campProps.Add(new("barrels", new(-3.9f, 0, 10.6f), 0.2f, Color.White));
+        campProps.Add(new("log", new(-1.8f, 0, 10.2f), -0.12f, Color.White));
+        campProps.Add(new("cauldron", new(0.6f, 0, 9.5f), 0.35f, Color.White));
+        campProps.Add(new("sacks", new(3.1f, 0, 9.6f), -0.18f, Color.White));
     }
 
     /// Where the `i`th of `n` fires burns: two near, wide apart, and the others farther back between them, so the field has depth
@@ -104,7 +134,7 @@ partial class MapScreen
         int w = gd.Viewport.Width, h = gd.Viewport.Height;
         CampLayout(w, h);
         var look = CampLook();
-        campStage.Render(w, h, campMen.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), C.MoodOfCamp() == Campaign.CampMood.Won, dt);
+        campStage.Render(w, h, campMen.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), C.MoodOfCamp() == Campaign.CampMood.Won, dt, campProps);
     }
 
     void CampPanel()
@@ -126,7 +156,7 @@ partial class MapScreen
         try { foreach (var (fk, fire) in campFires.OrderBy(f => f.Fire.Z)) Fire(campStage.Project(fire), campStage.PerMetre(fire.Z), mood, l, t, fk.Id, Cold(fk, mood)); }
         finally { ui.S = s0; }
         ui.S = CampPixel;
-        try { CampGear(l, c, back: false); }
+        try { CampEmbersAndShadows(l, t); }
         finally { ui.S = s0; }
         if (l.Snow) { ui.S = CampPixel; try { Snowfall(new Rectangle(0, 0, ui.W, ui.H), t, l.Night); } finally { ui.S = s0; } }
         var hover = campMan == null && !campBannerOpen ? CampMarks() : null;
@@ -168,22 +198,15 @@ partial class MapScreen
             int y = horizon + (int)((ui.H - horizon) * d * d + ui.U(2)), x = rng.Next(ui.W);
             ui.Rect(new Rectangle(x, y, ui.U(2 + (int)(d * 3)), ui.U(1)), Kit.Mul(grass, l.Snow ? 0.92f : 0.82f));
         }
-        // The tents in a row behind the fires, each company's in its cloth; plain canvas between them; a wagon at each end.
-        var hd = C.PlayerBanner();
-        float back = -7.5f, hw = st.HalfWidth(back);
-        var canvas = Color.Lerp(c.Near, new Color(214, 200, 170), CampLight(l) * 0.85f);
-        for (float x = -hw + 1.6f; x < hw - 1; x += 3.4f + (float)rng.NextDouble())
-            Tent(st.Project(new Vector3(x, 0, back - 1.4f)), st.PerMetre(back - 1.4f), Kit.Mul(canvas, 0.86f), l);
-        foreach (var (k, fire) in campFires)
-            Tent(st.Project(new Vector3(fire.X + 0.4f, 0, back)), st.PerMetre(back), Color.Lerp(canvas, hd.Cloth, 0.55f), l);
-        foreach (var x in new[] { -st.HalfWidth(-4.5f) + 2.2f })
+        // Soft contact shadows under the 3D props + hurt-men click marks above the surgeon's tent.
+        foreach (var pr in campProps)
         {
-            var p = st.Project(new Vector3(x, 0, -4.5f));
-            float sc = ui.S; ui.S = Math.Max(1, (int)(st.PerMetre(-4.5f) / 14f));
-            try { Cart((int)p.X - ui.U(14), (int)p.Y, l, l.Night ? new Color(48, 34, 30) : new Color(112, 78, 50)); }
-            finally { ui.S = sc; }
+            var sp = st.Project(pr.Pos);
+            float pm = st.PerMetre(pr.Pos.Z);
+            int sw = (int)((pr.Kind == "tent" || pr.Kind == "wagon" ? 2.2f : pr.Kind == "log" ? 1.8f : 1.1f) * pm);
+            ui.Rect(new Rectangle((int)sp.X - sw / 2, (int)sp.Y - ui.U(1), sw, ui.U(2)), Color.Black * 0.16f);
         }
-        Surgeon(l, c, hd);
+        SurgeonMarks();
         foreach (var (k, fire) in campFires) // the smoke goes up behind the men
             if (mood != Campaign.CampMood.Lost || !Cold(k, mood)) Smoke((int)st.Project(fire).X, (int)st.Project(fire + new Vector3(0, 0.9f, 0)).Y, t, l.Night);
         // Each company's banner by its fire, on the company's charge.
@@ -196,61 +219,60 @@ partial class MapScreen
             ui.Rect(new Rectangle((int)p.X - ui.U(1), top, ui.U(2), (int)p.Y - top), l.Night ? new Color(44, 32, 28) : new Color(96, 68, 44));
             ui.Banner((int)p.X + bw / 2 + ui.U(2), top + ui.U(2), bw, (int)(1.15f * pm), C.CompanyBannerOf(k), t * 1.3f + k.Id);
         }
-        CampGear(l, c, back: true);
         snowCap = Color.Transparent;
     }
 
-    /// A ridge tent seen end on: a canvas triangle, its door flap open and dark, the pole's tip and two guy ropes.
-    void Tent(Vector2 foot, float pm, Color cloth, TownLook l)
-    {
-        int w = (int)(2.6f * pm), h = (int)(2.0f * pm), s = ui.U(1), x0 = (int)foot.X - w / 2, y0 = (int)foot.Y;
-        for (int row = 0; row < h; row += s)
-        {
-            int half = (int)(w / 2f * row / h);
-            var col = row < s * 2 ? Kit.Mul(cloth, 1.08f) : cloth;
-            ui.Rect(new Rectangle((int)foot.X - half, y0 - h + row, half, s), Kit.Mul(col, 0.86f)); // the shaded side
-            ui.Rect(new Rectangle((int)foot.X, y0 - h + row, half, s), col);
-            int door = (int)(w * 0.17f * row / h);
-            if (row > h / 3) ui.Rect(new Rectangle((int)foot.X - door / 2, y0 - h + row, door, s), l.Night ? new Color(18, 14, 18) : new Color(46, 36, 32));
-        }
-        if (snowCap.A > 0) for (int row = 0; row < h / 4; row += s) ui.Rect(new Rectangle((int)foot.X - (int)(w / 2f * row / h), y0 - h + row, (int)(w * (float)row / h), s), snowCap);
-        ui.Rect(new Rectangle((int)foot.X - s / 2, y0 - h - ui.U(3), s, ui.U(3)), l.Night ? new Color(40, 30, 26) : new Color(90, 64, 42));
-        var rope = Kit.Mul(cloth, 0.6f) * 0.7f;
-        for (int i = 0; i < 6; i++) { ui.Rect(new Rectangle(x0 - ui.U(2) - i * ui.U(1), y0 - h / 2 + i * h / 12, s, s), rope); ui.Rect(new Rectangle(x0 + w + ui.U(1) + i * ui.U(1), y0 - h / 2 + i * h / 12, s, s), rope); }
-    }
-
-    /// The surgeon's tent at the back right with its red cross, and a pallet before it for each hurt named man (up to six).
-    void Surgeon(TownLook l, TownColours c, Heraldry hd)
+    void SurgeonMarks()
     {
         var st = campStage!;
         var hurt = C.Player.Companies.SelectMany(k => Campaign.AtFire(k).Hurt.Select(m => (m, k))).Take(6).ToList();
         if (hurt.Count == 0 && C.Player.Wounded == 0) return;
         float z = -5.6f, x = st.HalfWidth(z) - 1.9f;
-        var canvas = Color.Lerp(c.Near, new Color(226, 218, 200), CampLight(l) * 0.85f);
         var p = st.Project(new Vector3(x, 0, z - 1.2f));
         float pm = st.PerMetre(z - 1.2f);
-        Tent(p, pm * 1.15f, canvas, l);
-        int cs = Math.Max(ui.U(2), (int)(pm * 0.16f));
-        ui.Rect(new Rectangle((int)p.X - cs / 2, (int)(p.Y - pm * 1.75f), cs, cs * 3), new Color(170, 40, 36));
-        ui.Rect(new Rectangle((int)p.X - cs * 3 / 2, (int)(p.Y - pm * 1.75f) + cs, cs * 3, cs), new Color(170, 40, 36));
         for (int i = 0; i < hurt.Count; i++)
         {
             var (m, k) = hurt[i];
-            var at = st.Project(new Vector3(x - 1.6f + i % 3 * 1.05f, 0, z + 0.9f + i / 3 * 1.0f));
-            float q = st.PerMetre(z + 0.9f + i / 3 * 1.0f);
-            int pw = (int)(1.2f * q), ph = Math.Max(ui.U(4), (int)(0.34f * q));
-            var pallet = new Rectangle((int)at.X - pw / 2, (int)at.Y - ph, pw, ph);
-            ui.Rect(new Rectangle(pallet.X, pallet.Bottom - ui.U(1), pallet.Width, ui.U(1)), Color.Black * 0.3f);
-            ui.Rect(pallet, Kit.Mul(hd.Cloth, CampLight(l) * 0.9f));
-            ui.Rect(new Rectangle(pallet.X, pallet.Y, pallet.Width, ui.U(1)), Kit.Mul(hd.Cloth, CampLight(l) * 1.15f));
-            ui.Rect(new Rectangle(pallet.X - ui.U(1), pallet.Y - ui.U(1), pallet.Width / 4, ph / 2 + ui.U(1)), Kit.Mul(canvas, 0.95f)); // the pillow
-            // His mark in a row over the surgeon's tent, clear of the men standing in front of the pallets.
             int mx = (int)p.X + (int)((i - (hurt.Count - 1) / 2f) * ui.U(20)), my = (int)(p.Y - pm * 2.3f);
             hurtSpots.Add((m, k, new Rectangle(mx - ui.U(8), my, ui.U(16), ui.U(16))));
         }
     }
 
     readonly List<(Soldier M, CompanyRecord K, Rectangle Head)> hurtSpots = new();
+    readonly Dictionary<string, Microsoft.Xna.Framework.Graphics.Texture2D> campSprites = new();
+
+    Microsoft.Xna.Framework.Graphics.Texture2D? CampSprite(string name)
+    {
+        if (campSprites.TryGetValue(name, out var cached)) return cached;
+        foreach (var root in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            string p = Path.Combine(root, "Data", "camp", name + ".png");
+            if (File.Exists(p))
+            {
+                using var fs = File.OpenRead(p);
+                var tex = Microsoft.Xna.Framework.Graphics.Texture2D.FromStream(gd, fs);
+                var px = new Color[tex.Width * tex.Height];
+                tex.GetData(px);
+                for (int i = 0; i < px.Length; i++)
+                    if (px[i].A < 255)
+                        px[i] = new Color(px[i].R * px[i].A / 255, px[i].G * px[i].A / 255, px[i].B * px[i].A / 255, px[i].A);
+                tex.SetData(px);
+                campSprites[name] = tex;
+                return tex;
+            }
+        }
+        return null;
+    }
+
+    void DrawCampSprite(string name, int cx, int bottomY, Color tint, bool flipX = false)
+    {
+        if (CampSprite(name) is not { } tex) return;
+        int s = CampPixel;
+        int w = tex.Width * s, h = tex.Height * s;
+        int x = ((cx - w / 2) / s) * s, y = ((bottomY - h) / s) * s;
+        ui.Sb.Draw(tex, new Rectangle(x, y, w, h), null, tint, 0f, Vector2.Zero,
+            flipX ? Microsoft.Xna.Framework.Graphics.SpriteEffects.FlipHorizontally : Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
+    }
 
     /// A fire at `foot` (`pm` pixels a metre there): trodden earth, a ring of stones, logs, flames that move and their light;
     /// after a lost field it is embers. Drawn over the men, so those behind it stand in its light.
@@ -289,107 +311,17 @@ partial class MapScreen
         }
     }
 
-    /// The camp's gear: barrels, sacks, a cooking pot on its tripod and a saddle on a log in the near ground (drawn over the men's
-    /// texture, nearer than any of them), a rack of spears by the tents (`back`: drawn before the men).
-    void CampGear(TownLook l, TownColours c, bool back)
+    void CampEmbersAndShadows(TownLook l, float t)
     {
         var st = campStage!;
-        float lit = l.Night ? 0.4f : CampLight(l); // as dark as the men at night
-        Color wood = Color.Lerp(c.Near, new Color(124, 86, 54), lit), iron = Color.Lerp(c.Near, new Color(84, 84, 92), lit),
-            sack = Color.Lerp(c.Near, new Color(186, 164, 120), lit), leather = Color.Lerp(c.Near, new Color(110, 64, 40), lit);
         int s = Math.Max(1, ui.U(1));
-        void Shadow(Vector2 p, float w)
-        {
-            ui.Rect(new Rectangle((int)(p.X - w * 0.6f), (int)p.Y - s, (int)(w * 1.2f), s * 3), Color.Black * 0.14f);
-            ui.Rect(new Rectangle((int)(p.X - w / 2), (int)p.Y - s * 2, (int)w, s * 4), Color.Black * 0.16f);
-        }
-        Color line = Kit.Mul(c.Near, 0.55f);
-        // A shape as rows (each row's half width from its height 0-1), outlined, lit from the left.
-        void Blob(int cx, int bottom, int w, int h, Color col, Func<float, float> width)
-        {
-            for (int row = 0; row < h; row += s)
-            {
-                float k = row / (float)h;
-                int half = Math.Max(s, (int)(w / 2f * width(k)));
-                int y = bottom - h + row;
-                ui.Rect(new Rectangle(cx - half - s, y, half * 2 + s * 2, s), line);
-                ui.Rect(new Rectangle(cx - half, y, half * 2, s), col);
-                ui.Rect(new Rectangle(cx + half / 3, y, half * 2 / 3, s), Kit.Mul(col, 0.82f)); // the shade side
-            }
-            ui.Rect(new Rectangle(cx - (int)(w / 2f * width(0)), bottom - h - s, (int)(w * width(0)), s), line);
-        }
-        foreach (var (kind, x, z) in new[] { ("spears", -6.4f, -6.2f), ("barrels", -3.9f, 10.9f), ("pot", -0.2f, 9.6f), ("sacks", 2.2f, 9.2f), ("log", -2.0f, 10.4f) })
-        {
-            var p = st.Project(new Vector3(x, 0, z));
-            float pm = st.PerMetre(z);
-            if (p.X < -pm * 2 || p.X > ui.W + pm * 2 || (z < 0) != back) continue; // what stands behind the men is drawn before them
-            int X = (int)p.X, Y = (int)p.Y;
-            switch (kind)
-            {
-                case "barrels":
-                    for (int i = 0; i < 2; i++)
-                    {
-                        int bw = (int)(0.5f * pm), bh = (int)(0.72f * pm), bx = X + (int)((i - 0.5f) * 0.58f * pm);
-                        Shadow(new Vector2(bx, Y), bw * 1.3f);
-                        Blob(bx, Y, bw, bh, wood, k => 0.86f + 0.14f * MathF.Sin(k * MathF.PI)); // bellied
-                        foreach (float k in new[] { 0.2f, 0.78f }) ui.Rect(new Rectangle(bx - bw / 2, Y - (int)(bh * k) - s, bw, s * 2), iron);
-                        ui.Rect(new Rectangle(bx - bw * 43 / 100, Y - bh, bw * 86 / 100, s * 2), Kit.Mul(wood, 0.7f)); // the head, in shadow
-                    }
-                    break;
-                case "pot":
-                {
-                    int leg = (int)(1.1f * pm), pw = (int)(0.5f * pm);
-                    Shadow(new Vector2(X, Y), pm * 0.9f);
-                    ui.Rect(new Rectangle(X - (int)(0.5f * pm), Y - s * 2, (int)pm, s * 2), Color.Black * 0.3f); // the cold hearth under it
-                    for (int k = 0; k < leg; k += s) { ui.Rect(new Rectangle(X - (int)(0.45f * pm) + k * 4 / 10, Y - k, s * 2, s), Kit.Mul(wood, 0.8f)); ui.Rect(new Rectangle(X + (int)(0.45f * pm) - k * 4 / 10, Y - k, s * 2, s), wood); }
-                    ui.Rect(new Rectangle(X - s / 2, Y - leg, s, (int)(0.42f * pm)), iron); // the chain
-                    Blob(X, Y - leg + (int)(0.8f * pm), pw, (int)(0.38f * pm), Kit.Mul(iron, 0.75f), k => 0.75f + 0.25f * MathF.Sin(k * MathF.PI * 0.9f + 0.3f));
-                    ui.Rect(new Rectangle(X - pw / 2 - s, Y - leg + (int)(0.42f * pm), pw + 2 * s, s * 2), iron); // the rim
-                    break;
-                }
-                case "sacks":
-                    foreach (var (dx, sh) in new[] { (-0.44f, 0.42f), (0.44f, 0.38f), (0f, 0.5f) })
-                    {
-                        int sw = (int)(0.5f * pm), hh = (int)(sh * pm), sx = X + (int)(dx * pm);
-                        Shadow(new Vector2(sx, Y), sw * 1.2f);
-                        Blob(sx, Y, sw, hh, sack, k => k < 0.14f ? 0.22f : k < 0.4f ? 0.55f + (k - 0.14f) * 1.7f : 1f); // a tied neck, round shoulders, a full body
-                        ui.Rect(new Rectangle(sx - sw / 8, Y - hh + (int)(hh * 0.14f), sw / 4, s), Kit.Mul(sack, 0.6f)); // the cord
-                    }
-                    break;
-                case "spears":
-                {
-                    int rh = (int)(0.9f * pm), rw = (int)(1.2f * pm);
-                    for (int i = 0; i < 5; i++)
-                    {
-                        int sx = X - rw / 2 + s * 4 + i * (rw - s * 8) / 4, top = Y - (int)(2.3f * pm) + i % 2 * s * 3;
-                        ui.Rect(new Rectangle(sx - s, top, s * 3, Y - top), line);
-                        ui.Rect(new Rectangle(sx, top, s, Y - top), Kit.Mul(wood, 1.15f));
-                        Blob(sx, top, s * 3, s * 5, Color.Lerp(c.Near, new Color(200, 204, 214), lit), k => k < 0.6f ? k / 0.6f : 1 - (k - 0.6f)); // the heads
-                    }
-                    ui.Rect(new Rectangle(X - rw / 2 - s, Y - rh - s, rw + s * 2, s * 4), line);
-                    ui.Rect(new Rectangle(X - rw / 2, Y - rh, rw, s * 2), wood);
-                    foreach (int px in new[] { X - rw / 2, X + rw / 2 - s * 2 }) { ui.Rect(new Rectangle(px - s, Y - rh, s * 4, rh), line); ui.Rect(new Rectangle(px, Y - rh, s * 2, rh), wood); }
-                    break;
-                }
-                case "log": // a felled log the men sit on, a saddle thrown over one end
-                {
-                    int lw = (int)(1.7f * pm), lh = (int)(0.34f * pm);
-                    var body = new Rectangle(X - lw / 2, Y - lh, lw, lh);
-                    Shadow(new Vector2(X, Y), lw * 1.05f);
-                    ui.Rect(new Rectangle(body.X - s, body.Y - s, body.Width + 2 * s, body.Height + 2 * s), line);
-                    ui.Rect(body, Kit.Mul(wood, 0.85f));
-                    ui.Rect(new Rectangle(body.X, body.Y, body.Width, s), Kit.Mul(wood, 1.1f));
-                    for (int bx = body.X + s * 3; bx < body.Right - s * 6; bx += s * 7) ui.Rect(new Rectangle(bx, body.Y + s * 2 + bx % 3 * s, s * 4, s), Kit.Mul(wood, 0.65f)); // bark
-                    Blob(body.X + lh / 2, body.Bottom, lh, lh, Kit.Mul(wood, 1.3f), k => 0.6f + 0.4f * MathF.Sin(k * MathF.PI)); // the cut end
-                    ui.Rect(new Rectangle(body.X + lh / 2 - s, body.Bottom - lh / 2 - s, s * 2, s * 2), Kit.Mul(wood, 0.8f)); // its heart
-                    int sx = body.Right - (int)(0.55f * pm);
-                    Blob(sx, body.Y + s * 2, (int)(0.62f * pm), (int)(0.2f * pm), leather, k => k < 0.3f ? 0.5f + k : 1f); // the seat, its cantle up
-                    ui.Rect(new Rectangle(sx - s, body.Y + s * 2, s * 3, (int)(0.32f * pm)), Kit.Mul(leather, 0.75f)); // the stirrup leather
-                    ui.Rect(new Rectangle(sx - s * 2, body.Y + s * 2 + (int)(0.32f * pm), s * 5, s * 2), iron);
-                    break;
-                }
-            }
-        }
+        var cp = st.Project(new Vector3(0.6f, 0, 9.5f));
+        int X = (int)cp.X, Y = (int)cp.Y;
+        float ember = 0.75f + 0.25f * MathF.Sin(t * 6.4f);
+        for (int g = 0; g < 5; g++)
+            ui.Disc(new Vector2(X, Y - 5 * s), (22 - g * 3) * s, new Color(255, 140, 50) * ((l.Night ? 0.035f : 0.016f) * ember));
+        ui.Rect(new Rectangle(X - 4 * s, Y - 2 * s, 8 * s, s * 2), new Color(180, 62, 24));
+        ui.Rect(new Rectangle(X - 2 * s, Y - 2 * s, 4 * s, s), new Color(250, 178, 72) * ember);
     }
 
     /// A few words with him (C5): what he says, and the questions you can put to him as buttons under it.
