@@ -3,49 +3,114 @@
     {
       "id": "parley_grudge",
       "context": "parley",
+      "partyKind": "lord",
       "requiresHostile": true,
       "requiresGrudge": true,
       "entry": "open",
       "nodes": {
         "open": {
           "mood": "grudge",
-          "text": "{you}. You left our banner in the mud. There will be no ransom today—only iron!",
-          "interject": { "who": "Sergeant", "text": "His front rank is steady, captain, but his levies look cold and hungry." },
+          "text": "I know your face, {you}. My kin still ask why I let you ride off last time. Don't waste breath asking for terms.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "{His} household men want this fight, captain. The levies behind them are looking at the horses."
+          },
           "choices": [
-            { "stance": "Bold", "label": "Settle it steel to steel—you and me, before both lines.", "next": "duel_accept", "requiresDuel": true },
-            { "stance": "Blunt", "label": "Your men are spent. Yield the field and spare them.", "next": "yield_reply", "opinionDelta": -4 },
-            { "stance": "Honourable", "label": "Your dead fought well. Let old blood rest and grant us the road.", "next": "honour_reply", "opinionDelta": 6 },
-            { "stance": "Sly", "label": "Take 150 crowns for your trouble and march back home.", "next": "bribe_reply", "goldCost": 150 }
+            {
+              "stance": "Bold",
+              "label": "Keep the companies out of it. Step clear and settle it with me.",
+              "next": "duel_accept",
+              "requiresDuel": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Half your line is looking for the road. Call it off before they break.",
+              "next": "grudge_standdown",
+              "failNext": "yield_reply",
+              "skillCheck": "Leadership",
+              "skillNeed": 30,
+              "opinionDelta": -2
+            },
+            {
+              "stance": "Honourable",
+              "label": "Your dead earned their ground last time. Let us pass and save the living.",
+              "next": "honour_reply",
+              "requiresTrait": "Merciful",
+              "opinionDelta": 8
+            },
+            {
+              "stance": "Sly",
+              "label": "Two hundred and fifty crowns for your dead's kin. Take it and let us by.",
+              "next": "bribe_reply",
+              "goldCost": 250
+            }
           ]
         },
         "duel_accept": {
           "mood": "command",
-          "text": "Ha! At least you have a spine. Step forward, {you}. Let both hosts watch!",
-          "interject": { "who": "Sergeant", "text": "Watch his high guard, captain—he'll bait your swing." },
+          "text": "About time. Step clear of your shields, {you}. My men can watch me square the tally.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "{He} is guarding {his} right ribs, captain. Keep {him} turning to {his} left."
+          },
           "choices": [
-            { "stance": "Bold", "label": "Draw steel and meet him in single combat.", "action": "start_duel" },
-            { "stance": "Blunt", "label": "No—back to the lines. Our companies settle this.", "action": "back_to_encounter" }
+            {
+              "stance": "Bold",
+              "label": "Draw and meet {him}.",
+              "action": "start_duel"
+            },
+            {
+              "stance": "Blunt",
+              "label": "Not today. Back to the companies.",
+              "action": "back_to_encounter",
+              "opinionDelta": -3
+            }
           ]
         },
         "yield_reply": {
           "mood": "hostile",
-          "text": "You think a handful of mail coats scares {realm}? Sound the horns—we fight!",
+          "text": "They'll hold for {realm} long enough to bury yours. Done talking, {you}. Sound the horn.",
           "choices": [
-            { "stance": "Bold", "label": "Then let iron decide it.", "action": "back_to_encounter" }
+            {
+              "stance": "Bold",
+              "label": "Back to the line.",
+              "action": "back_to_encounter"
+            }
           ]
         },
         "honour_reply": {
           "mood": "even",
-          "text": "...They did die with their boots planted. Take the road, {you}. Next time we owe each other nothing.",
+          "text": "They didn't break. I'll give you that much for saying it, {you}. Take the road. This settles nothing.",
           "choices": [
-            { "stance": "Honourable", "label": "Fair road to you, {name}. (End encounter peacefully)", "action": "resolve_peace", "opinionDelta": 8 }
+            {
+              "stance": "Honourable",
+              "label": "We'll keep moving.",
+              "action": "resolve_peace",
+              "opinionDelta": 8
+            }
           ]
         },
         "bribe_reply": {
-          "mood": "even",
-          "text": "Hmph. Silver spends cleaner than blood. Take your banners and be gone before I change my mind.",
+          "mood": "cold",
+          "text": "Blood-silver spends sour, {you}, but widows still eat. Leave the purse in the grass and get out of my sight.",
           "choices": [
-            { "stance": "Sly", "label": "Pleasure doing business. (Pay 150g, leave peacefully)", "action": "resolve_peace", "goldCost": 150 }
+            {
+              "stance": "Sly",
+              "label": "Drop the 250 crowns and pull out.",
+              "action": "resolve_peace",
+              "goldCost": 250
+            }
+          ]
+        },
+        "grudge_standdown": {
+          "mood": "cold",
+          "text": "You've got an eye for shaky levies, {you}. Take the road before I change my mind.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Pull the column past.",
+              "action": "resolve_peace"
+            }
           ]
         }
       }
@@ -53,40 +118,1271 @@
     {
       "id": "parley_hostile",
       "context": "parley",
+      "partyKind": "lord",
       "requiresHostile": true,
       "entry": "open",
       "nodes": {
         "open": {
           "mood": "hostile",
-          "text": "Well met on hard ground, {you}. Will you bend the knee to {realm}, or feed the crows?",
-          "interject": { "who": "Sergeant", "text": "Hold your nerve, captain. His horse is restless on the flank." },
+          "text": "My men have been standing in their harness since dawn, {you}. {realm} wants your head, so speak fast.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "{He} keeps looking past us at the pack mules, captain. {He}'d rather take coin than casualties."
+          },
           "choices": [
-            { "stance": "Bold", "label": "Save the men—meet me in single combat right here.", "next": "duel_open", "requiresDuel": true },
-            { "stance": "Honourable", "label": "Neither of us needs a butcher's bill today. Let us pass.", "next": "pass_reply", "opinionDelta": 4 },
-            { "stance": "Sly", "label": "150 crowns to look the other way while we march past.", "next": "coin_reply", "goldCost": 150 },
-            { "stance": "Blunt", "label": "Enough talk. Let's get to the steel.", "action": "back_to_encounter" }
+            {
+              "stance": "Bold",
+              "label": "No need to spend two companies. Fight me yourself.",
+              "next": "duel_open",
+              "requiresDuel": true
+            },
+            {
+              "stance": "Honourable",
+              "label": "Neither of us gains from a butcher's bill today. Let us pass.",
+              "next": "charm_pass",
+              "failNext": "pass_reply",
+              "skillCheck": "Charm",
+              "skillNeed": 25,
+              "opinionDelta": 4
+            },
+            {
+              "stance": "Sly",
+              "label": "One hundred and fifty crowns says your scouts missed us.",
+              "next": "coin_reply",
+              "goldCost": 150
+            },
+            {
+              "stance": "Blunt",
+              "label": "Remember my name on the road. Stand aside or bleed.",
+              "next": "ruthless_scare",
+              "requiresTrait": "Ruthless"
+            }
           ]
         },
         "duel_open": {
           "mood": "command",
-          "text": "Bold words, {you}! Step into the mud, then—we settle this blade to blade!",
+          "text": "Cheaper than paying blood-money to the widows, I suppose. Come out here, {you}.",
           "choices": [
-            { "stance": "Bold", "label": "Enter single combat.", "action": "start_duel" },
-            { "stance": "Blunt", "label": "Return to battle lines.", "action": "back_to_encounter" }
+            {
+              "stance": "Bold",
+              "label": "Meet {him} between the lines.",
+              "action": "start_duel"
+            },
+            {
+              "stance": "Blunt",
+              "label": "Forget it. Let the companies settle it.",
+              "action": "back_to_encounter",
+              "opinionDelta": -2
+            }
           ]
         },
         "pass_reply": {
           "mood": "hostile",
-          "text": "My orders are clear, {you}. No free passage through {realm} lands.",
+          "text": "I'd take a quiet road too, {you}, but I don't write {realm}'s writs. Form your men.",
           "choices": [
-            { "stance": "Blunt", "label": "Then we take the road by force.", "action": "back_to_encounter" }
+            {
+              "stance": "Blunt",
+              "label": "Then we'll cut our way through.",
+              "action": "back_to_encounter"
+            }
           ]
         },
         "coin_reply": {
           "mood": "even",
-          "text": "A practical captain. Keep your men in column and out of sight—we saw nothing.",
+          "text": "Fog's thick on the ridge anyway. Roll your banners and keep off the high road, {you}. We never saw you.",
           "choices": [
-            { "stance": "Sly", "label": "Pay 150 crowns and march past.", "action": "resolve_peace", "goldCost": 150 }
+            {
+              "stance": "Sly",
+              "label": "Pay the 150 crowns and march.",
+              "action": "resolve_peace",
+              "goldCost": 150
+            }
+          ]
+        },
+        "charm_pass": {
+          "mood": "even",
+          "text": "Fair words, {you}, and {realm} has bigger fires to put out than yours. Move along.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Ride on.",
+              "action": "resolve_peace",
+              "opinionDelta": 4
+            }
+          ]
+        },
+        "ruthless_scare": {
+          "mood": "cold",
+          "text": "I know what you did to the last company that stood in your way, {you}. Take the road.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Clear the track.",
+              "action": "resolve_peace"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_hostile_greedy",
+      "context": "parley",
+      "partyKind": "lord",
+      "requiresHostile": true,
+      "temper": "Greedy",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Every dead horse out here comes out of my rents, {you}. Tell me what your passage is worth before I blow the horn.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "{He}'s counting our wagons, captain. Silver will buy this road faster than steel."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Two hundred crowns, clean stamp, and we take the lower track.",
+              "next": "toll_taken",
+              "goldCost": 200
+            },
+            {
+              "stance": "Bold",
+              "label": "You want my coin, come take it off my belt yourself.",
+              "next": "duel_greedy",
+              "requiresDuel": true
+            },
+            {
+              "stance": "Honourable",
+              "label": "Your baggage train's light on oats. Take 80 crowns instead of a fight.",
+              "next": "steward_deal",
+              "failNext": "no_free_pass",
+              "skillCheck": "Stewardship",
+              "skillNeed": 25,
+              "goldCost": 80
+            },
+            {
+              "stance": "Blunt",
+              "label": "You won't get a penny. Form up.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "toll_taken": {
+          "mood": "warm",
+          "text": "Now there's a captain who understands ledger-work. Toss the purse and keep your men off the orchards.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay 200 crowns and ride clear.",
+              "action": "resolve_peace",
+              "goldCost": 200
+            }
+          ]
+        },
+        "duel_greedy": {
+          "mood": "hostile",
+          "text": "If it keeps my retainers intact, I'll strip your purse myself. Step forward, {you}.",
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Step out and draw.",
+              "action": "start_duel"
+            },
+            {
+              "stance": "Blunt",
+              "label": "Back to the lines.",
+              "action": "back_to_encounter",
+              "opinionDelta": -2
+            }
+          ]
+        },
+        "no_free_pass": {
+          "mood": "cold",
+          "text": "Goodwill doesn't shoe a warhorse, {you}. If you're empty-handed, draw your steel.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Back to the lines.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "steward_deal": {
+          "mood": "even",
+          "text": "You've a clerk's eye for forage, {you}. Eighty crowns and a clear track, then.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pay 80 crowns and pass.",
+              "action": "resolve_peace",
+              "goldCost": 80
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_hostile_reckless",
+      "context": "parley",
+      "partyKind": "lord",
+      "requiresHostile": true,
+      "temper": "Reckless",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "command",
+          "text": "We rode three leagues through mud just to catch you, {you}. Don't tell me you came out here to beg.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "{He}'s spoiling for a scrap, captain. Talk won't cool {him} down, only steel or a dare."
+          },
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Two banners watching, just you and me. Unless you'd rather hide behind your pikes.",
+              "next": "duel_reckless",
+              "requiresDuel": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Save your breath and bring your horse.",
+              "action": "back_to_encounter"
+            },
+            {
+              "stance": "Honourable",
+              "label": "Your men marched hard. Give them a clean road instead of a ditch.",
+              "next": "reckless_scoff",
+              "opinionDelta": 1
+            }
+          ]
+        },
+        "duel_reckless": {
+          "mood": "warm",
+          "text": "That's the first honest word I've heard all week. Clear a ring, lads. Let's see what {you} has.",
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Meet {him} in the ring.",
+              "action": "start_duel"
+            },
+            {
+              "stance": "Blunt",
+              "label": "Changed my mind. Sound the charge.",
+              "action": "back_to_encounter",
+              "opinionDelta": -4
+            }
+          ]
+        },
+        "reckless_scoff": {
+          "mood": "hostile",
+          "text": "They didn't enlist to keep their boots dry, {you}. Back to your banner.",
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Back to the line.",
+              "action": "back_to_encounter"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_hostile_cautious",
+      "context": "parley",
+      "partyKind": "lord",
+      "requiresHostile": true,
+      "temper": "Cautious",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Keep your scouts where I can see them, {you}. I've got the ridge and you've got wet boots. What are you offering?",
+          "interject": {
+            "who": "Sergeant",
+            "text": "{He} hasn't committed {his} reserve yet, captain. {He} doesn't want a pitched fight if a cheaper way out exists."
+          },
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Give us the ford and we'll stay clear of {house}'s villages.",
+              "next": "cautious_truce",
+              "opinionDelta": 5
+            },
+            {
+              "stance": "Sly",
+              "label": "One hundred crowns for a quiet evening and no broken pikes.",
+              "next": "cautious_coin",
+              "goldCost": 100
+            },
+            {
+              "stance": "Bold",
+              "label": "Come down off that ridge and settle it blade to blade.",
+              "next": "cautious_refuse",
+              "requiresDuel": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Keep the ridge. We're coming up.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "cautious_truce": {
+          "mood": "even",
+          "text": "Fair enough. Keep your foragers off my barns and we'll let your column pass.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Agreed. Moving on.",
+              "action": "resolve_peace",
+              "opinionDelta": 4
+            }
+          ]
+        },
+        "cautious_coin": {
+          "mood": "even",
+          "text": "Sensible. Drop the purse by the milestone and take the low road.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay 100 crowns and march.",
+              "action": "resolve_peace",
+              "goldCost": 100
+            }
+          ]
+        },
+        "cautious_refuse": {
+          "mood": "cold",
+          "text": "I don't gamble a company's command on a fencing match, {you}. Back to your line.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Back to the lines.",
+              "action": "back_to_encounter"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_hostile_honourable",
+      "context": "parley",
+      "partyKind": "lord",
+      "requiresHostile": true,
+      "temper": "Honourable",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "We meet under arms, {you}. I bear you no personal malice, but {realm} expects its borders held.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "{He}'ll keep {his} word if we strike a clean bargain, captain. Don't try a cheap trick."
+          },
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Give us safe passage through the valley. You have my word we won't raid.",
+              "next": "honour_pass",
+              "opinionDelta": 6
+            },
+            {
+              "stance": "Bold",
+              "label": "Spare both companies and meet me yourself before the banners.",
+              "next": "honour_duel",
+              "requiresDuel": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Then let the lines decide it cleanly.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "honour_pass": {
+          "mood": "warm",
+          "text": "A captain's word still counts for something in {house}. Ride on, {you}, and keep your men disciplined.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "You have my word.",
+              "action": "resolve_peace",
+              "opinionDelta": 6
+            }
+          ]
+        },
+        "honour_duel": {
+          "mood": "command",
+          "text": "So be it. Better one man's blood on the grass than fifty widows' tears. Step forward, {you}.",
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Meet {him} cleanly.",
+              "action": "start_duel"
+            },
+            {
+              "stance": "Blunt",
+              "label": "No. Back to the lines.",
+              "action": "back_to_encounter",
+              "opinionDelta": -5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_bandit_highwaymen",
+      "context": "parley",
+      "partyKind": "bandit",
+      "breed": "highwaymen",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Whoa there, captain. Nice horses you've got. Toll on this stretch of road is {price} crowns, payable before sunset.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "They've got crossbows in the hedgerow, captain, but their front rank is light."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Half that, {halfprice} crowns, and you tell us which patrols are up ahead.",
+              "next": "haggle_ok",
+              "failNext": "bluff_road",
+              "skillCheck": "Charm",
+              "skillNeed": 20,
+              "halfParleyPrice": true
+            },
+            {
+              "stance": "Honourable",
+              "label": "Here is {price} crowns. Take it and let my column pass.",
+              "next": "pay_full",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Bold",
+              "label": "You're standing in my road. Step aside or get ridden down.",
+              "next": "bluff_road"
+            },
+            {
+              "stance": "Blunt",
+              "label": "Talk's over. Draw steel.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "haggle_ok": {
+          "mood": "warm",
+          "text": "Sharp tongue for a soldier. Toss {halfprice} crowns in the ditch and watch the bridge two miles north — {realm} had riders there at noon.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay {halfprice} crowns and ride on.",
+              "action": "resolve_peace",
+              "halfParleyPrice": true
+            }
+          ]
+        },
+        "pay_full": {
+          "mood": "warm",
+          "text": "Pleasure doing business with a captain who values his paint. Clear the road, lads.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pay {price} crowns and pass.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        },
+        "bluff_road": {
+          "mood": "hostile",
+          "text": "Big talk from a man with dusty boots. Let's see how fast those horses bleed!",
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Back to the line.",
+              "action": "back_to_encounter"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_bandit_poachers",
+      "context": "parley",
+      "partyKind": "bandit",
+      "breed": "poachers",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "weary",
+          "text": "Easy with the horses, captain. We were only tracking deer till your column walked into our bows. Drop {price} crowns for our trouble and we vanish.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "They're woodsmen, captain. They don't want a shield wall, they just want a quick purse."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Take {halfprice} crowns and keep your arrows pointed at the trees.",
+              "next": "poach_half",
+              "halfParleyPrice": true
+            },
+            {
+              "stance": "Honourable",
+              "label": "Here's {price} crowns. Go back to your snares.",
+              "next": "poach_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Put the bows down or we'll hang you from those oaks.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "poach_half": {
+          "mood": "even",
+          "text": "Fair enough. Leave the coin by the stump and don't look back into the brush.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Drop {halfprice} crowns and march.",
+              "action": "resolve_peace",
+              "halfParleyPrice": true
+            }
+          ]
+        },
+        "poach_pay": {
+          "mood": "warm",
+          "text": "Much obliged, captain. Safe road to you.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pay {price} crowns and pass.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_bandit_reivers",
+      "context": "parley",
+      "partyKind": "bandit",
+      "breed": "reivers",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "hostile",
+          "text": "That's a fat baggage train for so few spears, southern captain. {price} crowns buys you the moor, or we take the mules too.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Border reivers, captain. They'll push if we look soft, or take silver if it's heavy enough."
+          },
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Step out from your ponies and try taking one mule yourself.",
+              "next": "reiver_dare",
+              "requiresDuel": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Look at my front rank's steel. Ride off while you still have horses.",
+              "next": "reiver_fold",
+              "failNext": "reiver_charge",
+              "skillCheck": "Arms",
+              "skillNeed": 30
+            },
+            {
+              "stance": "Sly",
+              "label": "Take {price} crowns and go raid someone slower.",
+              "next": "reiver_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Bold",
+              "label": "I've broken better raiders than you. Clear the moor.",
+              "next": "reiver_fold",
+              "requiresTrait": "Lionheart"
+            }
+          ]
+        },
+        "reiver_dare": {
+          "mood": "command",
+          "text": "Ha! Finally a southron with teeth. Step out here, captain — winner keeps the road!",
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Meet the reiver chief.",
+              "action": "start_duel"
+            },
+            {
+              "stance": "Blunt",
+              "label": "Back to the lines.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "reiver_pay": {
+          "mood": "even",
+          "text": "Smart man. Toss the silver and keep riding before my lads change their minds.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay {price} crowns and ride on.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        },
+        "reiver_fold": {
+          "mood": "weary",
+          "text": "Easy, captain. Plenty of softer targets down the valley. We're riding.",
+          "choices": [
+            {
+              "stance": "Bold",
+              "label": "Let them ride.",
+              "action": "resolve_peace"
+            }
+          ]
+        },
+        "reiver_charge": {
+          "mood": "hostile",
+          "text": "Bright iron don't scare border men! Form up, lads!",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Draw steel.",
+              "action": "back_to_encounter"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_bandit_corsairs",
+      "context": "parley",
+      "partyKind": "bandit",
+      "breed": "corsairs",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Far from the salt water, ain't we, captain? Tide's out, and our holds are empty. {price} crowns fills our casks and keeps your throats whole.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Sea-raiders on land, captain. Heavy axes, light on discipline."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Take {halfprice} crowns and buy your own ale at the next port.",
+              "next": "corsair_half",
+              "halfParleyPrice": true
+            },
+            {
+              "stance": "Honourable",
+              "label": "Here is {price} crowns. Take your crew back to the coast.",
+              "next": "corsair_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "You're out of your depth on dry land. Draw steel.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "corsair_half": {
+          "mood": "even",
+          "text": "Half a cargo beats none when the wind's dead. Toss it over and clear the track.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay {halfprice} crowns and pass.",
+              "action": "resolve_peace",
+              "halfParleyPrice": true
+            }
+          ]
+        },
+        "corsair_pay": {
+          "mood": "warm",
+          "text": "Fair winds to you, captain. Weigh anchor, lads!",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pay {price} crowns and move on.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_bandit_deserters",
+      "context": "parley",
+      "partyKind": "bandit",
+      "breed": "deserters",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "cold",
+          "text": "Another captain with shiny spurs and unpaid boys behind him. Our old lord owed us six months' coin. You're paying {price} crowns of it.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Old regulars, captain. They know how to lock shields, but they're sick of dying for nothing."
+          },
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "You know a disciplined line when you see one. Take {halfprice} crowns and go.",
+              "next": "deserter_half",
+              "failNext": "deserter_angry",
+              "skillCheck": "Leadership",
+              "skillNeed": 25,
+              "halfParleyPrice": true
+            },
+            {
+              "stance": "Sly",
+              "label": "Here's {price} crowns. Drink to the captains who don't pay.",
+              "next": "deserter_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "I don't pay deserters. Form ranks!",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "deserter_half": {
+          "mood": "even",
+          "text": "Least you don't talk down to us like the lords do. Toss the purse and keep your lads fed.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pay {halfprice} crowns and march.",
+              "action": "resolve_peace",
+              "halfParleyPrice": true
+            }
+          ]
+        },
+        "deserter_pay": {
+          "mood": "even",
+          "text": "Coin's coin. Move your column along before we remember how much we hate officers.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay {price} crowns and pass.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        },
+        "deserter_angry": {
+          "mood": "hostile",
+          "text": "Don't talk discipline to men who bled for nothing! Full toll or steel!",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Back to the lines.",
+              "action": "back_to_encounter"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_bandit_robbers",
+      "context": "parley",
+      "partyKind": "bandit",
+      "breed": "robbers",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Halt! Purses on the grass, swords after. {price} crowns and nobody gets poked today.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Half of them are carrying clubs and rusted bills, captain. They're loud, not brave."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Take {halfprice} crowns and get out of our sight.",
+              "next": "robber_half",
+              "halfParleyPrice": true
+            },
+            {
+              "stance": "Honourable",
+              "label": "Here's {price} crowns. Buy yourselves boots.",
+              "next": "robber_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Come try taking our purses.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "robber_half": {
+          "mood": "even",
+          "text": "Right, hand it over quick! Back in the ditch, lads!",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay {halfprice} crowns and pass.",
+              "action": "resolve_peace",
+              "halfParleyPrice": true
+            }
+          ]
+        },
+        "robber_pay": {
+          "mood": "warm",
+          "text": "Proper gentleman, you are. Safe travels, captain!",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pay {price} crowns and ride on.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_bandit",
+      "context": "parley",
+      "partyKind": "bandit",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "We counted your men twice, captain. Road toll is {price} crowns if you want to keep your wagons intact.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Rough lot, captain. Coin buys them off, or steel clears them out."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Half, {halfprice} crowns, and you let us by.",
+              "next": "bandit_half",
+              "failNext": "bandit_refuse",
+              "skillCheck": "Charm",
+              "skillNeed": 20,
+              "halfParleyPrice": true
+            },
+            {
+              "stance": "Honourable",
+              "label": "Take {price} crowns and clear the road.",
+              "next": "bandit_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Not a copper. Draw steel.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "bandit_half": {
+          "mood": "even",
+          "text": "Keep it moving, then. Leave the silver on the stone.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay {halfprice} crowns and pass.",
+              "action": "resolve_peace",
+              "halfParleyPrice": true
+            }
+          ]
+        },
+        "bandit_pay": {
+          "mood": "even",
+          "text": "Fair price for a whole skin. Ride on.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pay {price} crowns and pass.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        },
+        "bandit_refuse": {
+          "mood": "hostile",
+          "text": "Not buying your smooth talk, captain. Full purse or fight.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pay {price} crowns and pass.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Draw steel.",
+              "action": "back_to_encounter"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_caravan",
+      "context": "parley",
+      "partyKind": "caravan",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Hold, captain! We're honest merchants out of {realm}. Our guards are paid to die for these crates, though we'd sooner talk.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Wagons are heavy with grain and salt, captain. If we're fighting them, it's for loot."
+          },
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Keep your wagons moving. We've no quarrel with merchants.",
+              "next": "caravan_peace"
+            },
+            {
+              "stance": "Sly",
+              "label": "Give us fifty crowns for escorting you past the ridge and we'll let you be.",
+              "next": "caravan_toll"
+            },
+            {
+              "stance": "Blunt",
+              "label": "Unhitch the mules. Those crates are ours.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "caravan_peace": {
+          "mood": "warm",
+          "text": "May the saints keep your roads clear, captain. Safe march!",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Ride on.",
+              "action": "resolve_peace"
+            }
+          ]
+        },
+        "caravan_toll": {
+          "mood": "cold",
+          "text": "Fifty crowns? Steep, captain, though cheaper than broken axles. Keep your lads back.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Let them pass.",
+              "action": "resolve_peace"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_pilgrims",
+      "context": "parley",
+      "partyKind": "caravan",
+      "breed": "pilgrims",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "warm",
+          "text": "Peace on your banner, captain. We walk to the shrine with sore feet and little silver.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Nothing worth taking here, captain. Just staffs and hymn books."
+          },
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Walk in peace. Watch the woods ahead.",
+              "next": "pilgrim_bless"
+            },
+            {
+              "stance": "Blunt",
+              "label": "Step off the track so my horses can pass.",
+              "next": "pilgrim_step"
+            }
+          ]
+        },
+        "pilgrim_bless": {
+          "mood": "warm",
+          "text": "The saints guard your company, captain. Go with our prayers.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Part ways.",
+              "action": "resolve_peace"
+            }
+          ]
+        },
+        "pilgrim_step": {
+          "mood": "even",
+          "text": "We'll take the verge, captain. May your road be dry.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Move on.",
+              "action": "resolve_peace"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_monster_goblin",
+      "context": "parley",
+      "partyKind": "monster",
+      "breed": "goblin",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "hostile",
+          "text": "Tall-folk! Shiny boots! Drop {price} bright coins in the mud and we let your mules keep their ears!",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Goblins, captain. They're noisy when they outnumber you, and cowardly when they smell iron or silver."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Throw {halfprice} crowns into the ditch to make them scramble.",
+              "next": "goblin_scramble",
+              "failNext": "goblin_greedy",
+              "skillCheck": "Arms",
+              "skillNeed": 25,
+              "halfParleyPrice": true
+            },
+            {
+              "stance": "Honourable",
+              "label": "Toss {price} crowns and march past while they count it.",
+              "next": "goblin_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "Clear the brush with steel.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "goblin_scramble": {
+          "mood": "even",
+          "text": "Mine! No, mine! Run, tall-folk, before we bite!",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Throw {halfprice} crowns and ride past.",
+              "action": "resolve_peace",
+              "halfParleyPrice": true
+            }
+          ]
+        },
+        "goblin_pay": {
+          "mood": "warm",
+          "text": "Good shiny! Go, tall-folk, go!",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Toss {price} crowns and march.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        },
+        "goblin_greedy": {
+          "mood": "hostile",
+          "text": "Not enough shiny! More coins or we poke the horses!",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Clear them out.",
+              "action": "back_to_encounter"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_monster_troll",
+      "context": "parley",
+      "partyKind": "monster",
+      "breed": "troll",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "grudge",
+          "text": "Little tin men make crunching noise. Give {price} shiny things or leave a horse, else I smash.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "A troll, captain. Slow-witted, but its hide turns arrows. Silver or fire, your call."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Roll {price} crowns across the dirt so it chases the gleam.",
+              "next": "troll_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Bold",
+              "label": "Come try your club against a pike line.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "troll_pay": {
+          "mood": "even",
+          "text": "Ooooh. Shiny. Go away, tin men.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Leave {price} crowns and slip past.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_monster_ogre",
+      "context": "parley",
+      "partyKind": "monster",
+      "breed": "ogre",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "hostile",
+          "text": "Bellies are empty and your pack-mules smell sweet, captain. {price} crowns buys beef, or we eat yours.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "Ogres hit like battering rams, captain, though they'll take coin if it buys a tavern's larder."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Take {price} crowns and go raid someone's cattle.",
+              "next": "ogre_pay",
+              "useParleyPrice": true
+            },
+            {
+              "stance": "Blunt",
+              "label": "You'll eat cold iron. Form up!",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "ogre_pay": {
+          "mood": "even",
+          "text": "Heavy purse. Good. Keep walking, little captain.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Pay {price} crowns and march.",
+              "action": "resolve_peace",
+              "useParleyPrice": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_monster_undead",
+      "context": "parley",
+      "partyKind": "monster",
+      "breed": "undead",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "cold",
+          "text": "Living tread on old stones. Turn your banners back from the barrow-road, or join the watch.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "The dead don't tire and they don't take silver, captain. Only turning back or steel."
+          },
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "We disturb no graves today. We'll take another road.",
+              "next": "undead_turn"
+            },
+            {
+              "stance": "Honourable",
+              "label": "We stood outnumbered before and never broke. Let us pass in silence.",
+              "next": "undead_turn",
+              "requiresTrait": "Steadfast"
+            },
+            {
+              "stance": "Bold",
+              "label": "We march where we please. Draw steel!",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "undead_turn": {
+          "mood": "cold",
+          "text": "Keep to the living roads, captain.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Pull the column back.",
+              "action": "resolve_peace"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parley_monster",
+      "context": "parley",
+      "partyKind": "monster",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "hostile",
+          "text": "The wild host blocks the track ahead, watching your banners with hungry eyes.",
+          "interject": {
+            "who": "Sergeant",
+            "text": "No bargaining with beasts, captain. We can toss bait and slip around them, or form up and fight."
+          },
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Drop bait and lead the column wide around them.",
+              "next": "beast_slip"
+            },
+            {
+              "stance": "Bold",
+              "label": "Stand fast and drive them off with steel.",
+              "action": "back_to_encounter"
+            }
+          ]
+        },
+        "beast_slip": {
+          "mood": "even",
+          "text": "They turn toward the scent in the brush, leaving the main track clear for now.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Slip past quietly.",
+              "action": "resolve_peace"
+            }
           ]
         }
       }
@@ -98,32 +1394,398 @@
       "nodes": {
         "open": {
           "mood": "even",
-          "text": "Speak freely, {you}. What brings a captain of your name before {house}?",
+          "text": "Pull the door to behind you, {you}. Half the hall has ears and the other half has debts. What brings you to {house}?",
           "choices": [
-            { "stance": "Honourable", "label": "I came to pay respect to {house} and hear news of the war.", "next": "warm_end", "opinionDelta": 4 },
-            { "stance": "Blunt", "label": "Tell me straight—where is the real fighting in {realm}?", "next": "blunt_end", "opinionDelta": 2 },
-            { "stance": "Sly", "label": "Every lord needs a quiet blade. Remember my name when coin moves.", "next": "sly_end", "opinionDelta": 1 }
+            {
+              "stance": "Honourable",
+              "label": "My respects to {house}, and whatever word you have from the roads.",
+              "next": "warm_end",
+              "opinionDelta": 4
+            },
+            {
+              "stance": "Blunt",
+              "label": "I've got wages due Friday. Where is the real work?",
+              "next": "blunt_end",
+              "opinionDelta": 2
+            },
+            {
+              "stance": "Sly",
+              "label": "If {house} needs something handled off the books, I keep quiet.",
+              "next": "sly_end",
+              "failNext": "sly_cold",
+              "skillCheck": "Charm",
+              "skillNeed": 25,
+              "opinionDelta": 2
+            }
           ]
         },
         "warm_end": {
           "mood": "warm",
-          "text": "Well spoken, {you}. Courtesy is rare when iron is cheap. Sit—let us talk business.",
+          "text": "First man through that door all week who didn't open with a bill, {you}. Take a bench. What's on your mind?",
           "choices": [
-            { "stance": "Honourable", "label": "Continue to council topics.", "action": "to_topics" }
+            {
+              "stance": "Honourable",
+              "label": "Speak on council matters.",
+              "action": "to_topics"
+            }
           ]
         },
         "blunt_end": {
           "mood": "even",
-          "text": "Direct as a pike. I like that. The marches bleed, and we need companies that don't break.",
+          "text": "At least you don't dress it up, {you}. Half the marches are short spears, and I'm sick of paying companies that melt.",
           "choices": [
-            { "stance": "Blunt", "label": "Continue to council topics.", "action": "to_topics" }
+            {
+              "stance": "Blunt",
+              "label": "Get to the business.",
+              "action": "to_topics"
+            }
           ]
         },
         "sly_end": {
           "mood": "even",
-          "text": "Careful how loudly you offer that in court, {you}... though I will remember it.",
+          "text": "Lower your voice in this hall, {you}. Still, I know who to send for when the bailiffs won't do.",
           "choices": [
-            { "stance": "Sly", "label": "Continue to council topics.", "action": "to_topics" }
+            {
+              "stance": "Sly",
+              "label": "Move to council matters.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "sly_cold": {
+          "mood": "cold",
+          "text": "Watch your tongue in {house}, {you}. Speak plain on council matters or leave.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Move to council matters.",
+              "action": "to_topics"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lord_court_warm",
+      "context": "lord",
+      "mood": "warm",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "warm",
+          "text": "Leave the cloak by the hearth, {you}. My steward kept a jug of the red aside for when your banner came back.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Your hospitality does {house} credit. How fares the realm?",
+              "next": "warm_talk",
+              "opinionDelta": 3
+            },
+            {
+              "stance": "Blunt",
+              "label": "Good wine, thank you. Let's talk road and spears before dark.",
+              "next": "warm_work",
+              "opinionDelta": 2
+            },
+            {
+              "stance": "Sly",
+              "label": "The steward's pouring well today. Who's been whispering in his ear?",
+              "next": "warm_gossip",
+              "opinionDelta": 1
+            }
+          ]
+        },
+        "warm_talk": {
+          "mood": "warm",
+          "text": "Rougher than the court letters admit, {you}. Sit. I can speak plain with you.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Tell me what you need.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "warm_work": {
+          "mood": "warm",
+          "text": "Always marching, {you}. Alright, lay your business on the table.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Open the ledger.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "warm_gossip": {
+          "mood": "even",
+          "text": "Too many clerks and not enough riders, {you}. Keep it between these four walls.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Hear {him} out.",
+              "action": "to_topics"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lord_court_cold",
+      "context": "lord",
+      "mood": "cold",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "cold",
+          "text": "The guards can stay inside, {you}. You've got the time it takes this candle to gutter. Speak.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "I know we have rough water behind us. Hear me out fairly.",
+              "next": "cold_fair",
+              "opinionDelta": 4
+            },
+            {
+              "stance": "Blunt",
+              "label": "I didn't ride here for a warm fire. We have business.",
+              "next": "cold_blunt",
+              "opinionDelta": 1
+            },
+            {
+              "stance": "Sly",
+              "label": "You don't have to like me to use what I know.",
+              "next": "cold_sly",
+              "opinionDelta": 0
+            }
+          ]
+        },
+        "cold_fair": {
+          "mood": "even",
+          "text": "Fairness is cheap to ask for, {you}. Still, I'll listen before I judge.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "State your business.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "cold_blunt": {
+          "mood": "cold",
+          "text": "Then put it on the table and spare me the courtesies.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Get to the point.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "cold_sly": {
+          "mood": "cold",
+          "text": "Say what you're selling, {you}, and don't touch anything on the desk.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Lay out the terms.",
+              "action": "to_topics"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lord_court_greedy",
+      "context": "lord",
+      "temper": "Greedy",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Mind the ink on the table, {you}. Tax tallies take half the morning, and free captains take the other half.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "A realm that counts its silver keeps its garrisons fed.",
+              "next": "greedy_nod",
+              "opinionDelta": 3
+            },
+            {
+              "stance": "Sly",
+              "label": "Coin moves faster when the right company clears the toll roads.",
+              "next": "greedy_keen",
+              "opinionDelta": 4
+            },
+            {
+              "stance": "Blunt",
+              "label": "I'm here for work that pays, not a lecture on tallies.",
+              "next": "greedy_dry",
+              "opinionDelta": 1
+            }
+          ]
+        },
+        "greedy_nod": {
+          "mood": "even",
+          "text": "At least one soldier knows where his wages come from. What are you after, {you}?",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Discuss terms.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "greedy_keen": {
+          "mood": "warm",
+          "text": "Now you're talking sense, {you}. Pull up a stool and keep your voice low.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Talk business.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "greedy_dry": {
+          "mood": "even",
+          "text": "Fair enough. Every man has his price, {you}. Let's hear yours.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Set the price.",
+              "action": "to_topics"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lord_court_pious",
+      "context": "lord",
+      "temper": "Pious",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Wipe the mud from your boots at the threshold, {you}. The chapel bell just rang, and I've little patience for blood-braggers.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "My men bury their dead and keep their oaths. That's all I claim.",
+              "next": "pious_warm",
+              "opinionDelta": 5
+            },
+            {
+              "stance": "Blunt",
+              "label": "Prayers don't hold a ford, my lord. Spears do.",
+              "next": "pious_stern",
+              "opinionDelta": 0
+            },
+            {
+              "stance": "Sly",
+              "label": "Even the saints use iron when the road turns dark.",
+              "next": "pious_wary",
+              "opinionDelta": 1
+            }
+          ]
+        },
+        "pious_warm": {
+          "mood": "warm",
+          "text": "Good. A captain who fears the saints won't burn a village out of spite. Speak freely, {you}.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Speak on realm matters.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "pious_stern": {
+          "mood": "cold",
+          "text": "Spears break when the men behind them have rot in their bellies, {you}. Say what you came for.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Get to business.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "pious_wary": {
+          "mood": "even",
+          "text": "Mind how you quote scripture to justify your wages, {you}. Still, I will hear you.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Continue.",
+              "action": "to_topics"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lord_court_ambitious",
+      "context": "lord",
+      "temper": "Ambitious",
+      "entry": "open",
+      "nodes": {
+        "open": {
+          "mood": "even",
+          "text": "Close the shutters, {you}. Half the court is busy watching yesterday's borders while tomorrow's are up for grabs.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "A steady sword serves a lord who looks ahead.",
+              "next": "amb_pleased",
+              "opinionDelta": 4
+            },
+            {
+              "stance": "Sly",
+              "label": "You want seats moved in {realm}. Tell me where my banner fits.",
+              "next": "amb_sharp",
+              "opinionDelta": 5
+            },
+            {
+              "stance": "Blunt",
+              "label": "I don't play court chess. Just tell me who needs fighting.",
+              "next": "amb_blunt",
+              "opinionDelta": 2
+            }
+          ]
+        },
+        "amb_pleased": {
+          "mood": "warm",
+          "text": "Good answer. A man who stays reliable while others scramble goes far in {house}.",
+          "choices": [
+            {
+              "stance": "Honourable",
+              "label": "Hear {his} plans.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "amb_sharp": {
+          "mood": "warm",
+          "text": "Direct. I like that in a captain. Come look at the map with me, {you}.",
+          "choices": [
+            {
+              "stance": "Sly",
+              "label": "Step to the table.",
+              "action": "to_topics"
+            }
+          ]
+        },
+        "amb_blunt": {
+          "mood": "even",
+          "text": "Even a blunt axe cuts timber if you swing it at the right tree, {you}. Speak.",
+          "choices": [
+            {
+              "stance": "Blunt",
+              "label": "Get to business.",
+              "action": "to_topics"
+            }
           ]
         }
       }

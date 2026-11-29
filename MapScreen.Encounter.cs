@@ -34,17 +34,21 @@ partial class MapScreen
     static Vector2 EncSlot(int i, int side) => new(side * (3.4f + i * 4.6f), 7.5f - i * 6.5f);
 
     /// Lay out both sides' figures: each company a block of files facing the foe, mounted men spaced wider.
-    void EncounterLayout(Party e, int w, int h)
+    void EncounterLayout(Party e, int w, int h, bool parleyOnly = false)
     {
         encStage!.Frame(w, h);
         encMen.Clear(); encBlocks.Clear();
         int index = 1;
+        var foeList = e.Companies.Where(k => k.Men > 0).OrderByDescending(k => k.Men).Take(EncShown).ToList();
         void Side(IEnumerable<CompanyRecord> companies, int side, int palette)
         {
             int i = 0;
             foreach (var k in companies.Where(k => k.Men > 0).OrderByDescending(k => k.Men).Take(EncShown))
             {
-                var at = EncSlot(i++, side);
+                var at = parleyOnly
+                    ? new Vector2((i - (foeList.Count - 1) * 0.5f) * 4.6f, -4.5f - (i % 2) * 2.6f)
+                    : EncSlot(i, side);
+                i++;
                 bool big = k.Type.Size >= 1.4f || k.Type.Look.Beast; // a troll or a bear is shown one for one
                 int per = big ? 1 : 4, n = Math.Clamp((k.Men + per - 1) / per, 1, big ? 6 : 14);
                 int files = n <= 3 ? 1 : n <= 8 ? 2 : 3, ranks = (n + files - 1) / files;
@@ -60,8 +64,10 @@ partial class MapScreen
                     int file = j % files, rank = j / files;
                     float jx = (Ease.Hash(k.Id * 13 + j) - 0.5f) * 0.25f, jz = (Ease.Hash(k.Id * 17 + j) - 0.5f) * 0.25f;
                     // Files run back from the front (along the line of sight), ranks out from the field; every other file is staggered.
-                    var pos = new Vector2(at.X + side * (file * gx + jx), at.Y + ranks * gz / 2 - rank * gz - (file % 2) * gz * 0.5f + jz);
-                    float face = side < 0 ? 0.42f : MathF.PI - 0.42f; // toward the foe, turned a little to you
+                    var pos = parleyOnly
+                        ? new Vector2(at.X + (file - (files - 1) * 0.5f) * gx + jx, at.Y - rank * gz - (file % 2) * gz * 0.4f + jz)
+                        : new Vector2(at.X + side * (file * gx + jx), at.Y + ranks * gz / 2 - rank * gz - (file % 2) * gz * 0.5f + jz);
+                    float face = parleyOnly ? MathF.PI * 0.5f : (side < 0 ? 0.42f : MathF.PI - 0.42f);
                     var u = new Unit
                     {
                         Index = index++, Type = t, Palette = palette, Coat = (k.Id * 7 + j) % Style.Coats.Length, Hp = t.MaxHp, Anim = Ease.Hash(k.Id * 31 + j) * 2,
@@ -71,23 +77,28 @@ partial class MapScreen
                     men.Add(u);
                     encMen.Add(u);
                 }
-                // The banner stands among them, behind the first file.
-                var back = new Vector2(at.X + side * gx * Math.Max(0.6f, (files - 1) * 0.6f), at.Y - gz * 0.5f);
+                // The banner stands among them, behind the first file (centered in parleyOnly).
+                var back = parleyOnly
+                    ? new Vector2(at.X, at.Y - ranks * gz - 0.5f)
+                    : new Vector2(at.X + side * gx * Math.Max(0.6f, (files - 1) * 0.6f), at.Y - gz * 0.5f);
                 var b = new EncBlock(side, k, men, back);
                 encBlocks.Add(b);
             }
         }
-        Side(C.Player.Companies, -1, C.PlayerPalette);
+        if (!parleyOnly) Side(C.Player.Companies, -1, C.PlayerPalette);
         Side(e.Companies, 1, Style.PaletteOf(C.SideOf(e)));
-        // The captain at the head of your side.
-        var ct = Rules.CaptainType(C.Captain);
-        var cap = new Unit
+        if (!parleyOnly)
         {
-            Index = index++, Type = ct, Palette = C.PlayerPalette, Hp = ct.MaxHp, Pos = new Vector2(-1.7f, 12.5f), EnemyDist = float.MaxValue,
-            Facing = 0.6f, ViewFacing = 0.6f, Heading = 0.6f, ViewHeading = 0.6f,
-        };
-        if (ct.Mount != null) { cap.Horse = ct.Mount; cap.HorseHp = ct.Mount.Hp; }
-        encMen.Add(cap);
+            // The captain at the head of your side.
+            var ct = Rules.CaptainType(C.Captain);
+            var cap = new Unit
+            {
+                Index = index++, Type = ct, Palette = C.PlayerPalette, Hp = ct.MaxHp, Pos = new Vector2(-1.7f, 12.5f), EnemyDist = float.MaxValue,
+                Facing = 0.6f, ViewFacing = 0.6f, Heading = 0.6f, ViewHeading = 0.6f,
+            };
+            if (ct.Mount != null) { cap.Horse = ct.Mount; cap.HorseHp = ct.Mount.Hp; }
+            encMen.Add(cap);
+        }
         // Each block's box on the screen, for hovering.
         foreach (var b in encBlocks)
         {
@@ -106,13 +117,14 @@ partial class MapScreen
     /// Draw the figures into their texture before the frame's sprites (from `Draw`).
     void PrepareEncounter()
     {
-        if (panel != PanelKind.Encounter || bare || C.Encounter is not Party e || C.Meeting(e)) return;
+        bool isParley = panel == PanelKind.Talk && talkScene?.Scene.Context == "parley";
+        if ((panel != PanelKind.Encounter && !isParley) || bare || C.Encounter is not Party e || (!isParley && C.Meeting(e))) return;
         encStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality, new Vector3(0, 3.4f, 27f), new Vector3(0, 2.3f, 0f), 0.56f);
         long now = Environment.TickCount64;
         float dt = encTick == 0 ? 0 : Math.Min(0.1f, (now - encTick) / 1000f);
         encTick = now;
         int w = gd.Viewport.Width, h = gd.Viewport.Height;
-        EncounterLayout(e, w, h);
+        EncounterLayout(e, w, h, parleyOnly: isParley);
         var look = CampLook();
         encStage.Render(w, h, encMen, EncPixel, look.Night ? 0.45f : CampLight(look), false, dt);
     }
@@ -338,12 +350,12 @@ partial class MapScreen
         ui.TextFitC(canRetreat ? "A REARGUARD PAYS" : why, ret.Center.X, ret.Bottom + ui.U(8), sw + gap, canRetreat ? Style.Dim : Style.Bad, 1);
         if (canRetreat && ui.Hover(ret)) note = "YOUR SLOWEST COMPANY COVERS THE RETREAT AND LOSES SOME MEN.";
         x = ret.Right + gap;
-        // PAY or PARLEY.
+        // PARLEY (multi-turn scene for all party types).
         var pay = new Rectangle(x, by, sw, ui.U(32));
+        bool canParley = C.StartPartyParley(e) != null;
         int price = C.ParleyPrice(e);
-        if (ui.Button(pay, price > 0 ? $"PAY {price}" : "PARLEY", price > 0 && C.S.Gold >= price)) { if (C.Parley()) panel = PanelKind.None; return; }
-        string payLine = price < 0 ? (e.Kind == PartyKind.Monster ? $"{Campaign.Plural(e.Breed).ToUpperInvariant()} DO NOT BARGAIN" : "LORDS AT WAR DO NOT BARGAIN")
-            : C.S.Gold >= price ? "THEY LET YOU BE" : "NOT ENOUGH CROWNS";
-        ui.TextFitC(payLine, pay.Center.X, pay.Bottom + ui.U(8), sw + gap, price > 0 && C.S.Gold >= price ? Style.Dim : Style.Bad, 1);
+        if (ui.Button(pay, "PARLEY", canParley)) { OpenParley(e); return; }
+        string payLine = !canParley ? "NO PARLEY HERE" : price > 0 ? $"TOLL ~{price} CROWNS" : "SPEAK BEFORE STEEL";
+        ui.TextFitC(payLine, pay.Center.X, pay.Bottom + ui.U(8), sw + gap, canParley ? Style.Dim : Style.Bad, 1);
     }
 }

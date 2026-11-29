@@ -476,14 +476,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Crisis.cs (368 lines)
 - **Campaign** (class, L9): readonly:13, SpawnLegendariesDaily:26, SpawnLegendary:38, LegendaryThink:64, OnLegendarySlain:85, CrisisBannerText:127, CrisisDaily:139, TriggerCrisis:184, BreakOutCrisis:200, SpawnCrisisHost:251, CrisisHostThink:282, OnCrisisSeatFallen:335
 
-## Campaign/Dialogue.cs (139 lines)
+## Campaign/Dialogue.cs (213 lines)
 - **DialogueInterject** (class, L5)
 - **DialogueChoice** (class, L10)
 - **DialogueNode** (class, L17)
 - **DialogueScene** (class, L24)
 - **DialogueRun** (class, L32)
-- **DialogueLibrary** (class, L40): Load:48
-- **Campaign** (class, L68): StartDialogue:71, FormatDialogueText:86, CannotChooseDialogue:89, ChooseDialogue:101, CultureOfCharacter:116, VoiceMoodOf:125
+- **DialogueLibrary** (class, L43): Load:51
+- **Campaign** (class, L71): StartDialogue:74, StartPartyParley:104, DialogueGoldCost:117, FormatDialogueText:125, DialogueSkillOdds:141, CannotChooseDialogue:145, ChooseDialogue:162, CultureOfCharacter:190, VoiceMoodOf:199
 
 ## Campaign/Diplomacy.cs (370 lines)
 - **Terms** (enum, L6)
@@ -944,14 +944,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Castle.cs (58 lines)
 - **MapScreen** (class, L6): MusterTab:8
 
-## MapScreen.cs (1387 lines)
+## MapScreen.cs (1391 lines)
 - **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:176, ShowResults:200, Pressed:208, Update:212, readonly:318, LaterTips:332, Pan:356, ScreenKeys:358, OpenScreen:366, Soundscape:377, CameFrom:471, Camera:473, Rename:497, Trails:510, MapPick:530, OnScreen:536, PickAt:551, ClickWorld:583, Ground:592, Draw:606, UpdateBearers:788, FinishLife:847, UpdateLife:854, BuildSprites:890, BuildSpritesInner:897, BuildUnits3D:904, DrawUnits3D:929, DrawSprites:940, BuildSmoke:952, DrawSoft:1044, Surface:1058, G:1060, DrawLines:1062, MapWeather:1123, DrawMapAmbience:1146, Stage:1209
 
 ## MapScreen.Dialogs.cs (241 lines)
 - **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:75, BeatPanel:143, GameOverPanel:169, StoryFaceRow:187, MenuPanel:213, SavesPanel:229
 
-## MapScreen.Encounter.cs (349 lines)
-- **MapScreen** (class, L12): EncBlock:24, EncSlot:34, EncounterLayout:37, PrepareEncounter:107, EncounterPanel:128, EP:168, SidePlate:174, FoeLine:226, LordButtons:235, StrengthStrip:251, TextOnDark:282, BlockCard:289, ChoiceBar:311
+## MapScreen.Encounter.cs (361 lines)
+- **MapScreen** (class, L12): EncBlock:24, EncSlot:34, EncounterLayout:37, PrepareEncounter:118, EncounterPanel:140, EP:180, SidePlate:186, FoeLine:238, LordButtons:247, StrengthStrip:263, TextOnDark:294, BlockCard:301, ChoiceBar:323
 
 ## MapScreen.Encounter.Field.cs (390 lines)
 - **MapScreen** (class, L12): Tone:20, Hash:27, Noise:34, Fbm:43, Lit:46, GrassOf:52, DirtOf:59, EnsureBackdrop:64, FieldScene:232, GroundRing:257, Banners:269, FieldProps:289, Hut:350, FieldWeather:369
@@ -1016,8 +1016,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Street.Steppe.cs (357 lines)
 - **MapScreen** (class, L9): Felt:11, SteppeWood:12, WhiteHair:14, Glow:15, SteppeRed:16, Ornament:21, Tug:30, Ger:58, GerDoor:76, BowlSign:141, KhanOrdu:163, Cart:227, WarCamp:247, ElderGer:280, WellSweep:293, Ovoo:313
 
-## MapScreen.Talk.cs (240 lines)
-- **MapScreen** (class, L7): OpenTalk:16, SpeakCharacterVoice:33, LeaveTalk:39, TalkPanel:53, Arguments:163, Speak:191, HallTab:206
+## MapScreen.Talk.cs (498 lines)
+- **MapScreen** (class, L7): OpenTalk:18, OpenParley:39, SpeakCharacterVoice:59, LeaveTalk:65, StanceColor:81, TalkPanel:90, ParleyOnField:140, DrawParleyChoices:287, Arguments:421, Speak:449, HallTab:464
 
 ## MapScreen.Town.cs (197 lines)
 - **MapScreen** (class, L8): TabCount:21, PlaceRail:35, Purse:64, Card:88, Heading:98, Stat:108, Outcome:116, Price:128, JobIcon:137, JobCards:149, Watermark:183, BigButton:191
@@ -1120,8 +1120,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SaveScreen.cs (286 lines)
 - **SaveScreen** (class, L10): Show:29, Close:39, Draw:47, CampaignRow:155, SaveRow:177, Card:195, TypeName:235, NameBox:245, Thumb:258, Ago:277
 
-## ScreenHost.cs (1218 lines)
-- **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:94, ApplyVideo:113, OpenSettings:123, LoadContent:125, StartCampaign:193, Load:221, FinishLoading:237, ContinueCampaign:260, LoadSave:267, QuickBattle:275, QuickBattle:282, OpenQuickBattle:288, StartCampaignBattle:294, FinishCampaignBattle:304, CycleQuality:312, Update:316, DrawCursor:378, Draw:398, EndDraw:461, Fade:469, CaptureShot:499, readonly:526, RestoreTavernTown:539, StagingRefused:546, PlaceShots:553, LegendShots:618, SaveShots:645, CampShots:660, EncounterShots:694, EventShots:718, CampaignShots:752
+## ScreenHost.cs (1225 lines)
+- **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:94, ApplyVideo:113, OpenSettings:123, LoadContent:125, StartCampaign:193, Load:221, FinishLoading:237, ContinueCampaign:260, LoadSave:267, QuickBattle:275, QuickBattle:282, OpenQuickBattle:288, StartCampaignBattle:294, FinishCampaignBattle:304, CycleQuality:312, Update:316, DrawCursor:378, Draw:398, EndDraw:461, Fade:469, CaptureShot:499, readonly:526, RestoreTavernTown:539, StagingRefused:546, PlaceShots:553, LegendShots:618, SaveShots:645, CampShots:660, EncounterShots:694, EventShots:725, CampaignShots:759
 
 ## SelfTest.cs (103 lines)
 - **SelfTest** (class, L6): Run:14, Slots:20, ResolveBattles:32, RunOne:55, Lancer:63, Run:72, Scaled:74, MakeWanderer:77, Days:85, Ids:97, Check:99

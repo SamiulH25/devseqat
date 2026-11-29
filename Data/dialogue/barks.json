@@ -18,7 +18,7 @@
     {
       "topic": "order_hold",
       "nature": "Bold",
-      "text": "Hold here—let them come to our steel!"
+      "text": "Hold here. Let them come to our steel."
     },
     {
       "topic": "order_hold",
@@ -48,7 +48,7 @@
     {
       "topic": "order_charge",
       "nature": "Merry",
-      "text": "Come on, lads—first to their banner!"
+      "text": "Come on, lads, first to their banner!"
     },
     {
       "topic": "order_charge",
@@ -68,7 +68,7 @@
     {
       "topic": "order_reckless",
       "nature": "Grim",
-      "text": "Drop ranks! Leave none standing!"
+      "text": "Drop ranks. Leave none standing."
     },
     {
       "topic": "order_follow",
@@ -78,7 +78,7 @@
     {
       "topic": "order_follow",
       "nature": "Steady",
-      "text": "Close on the banner—move!"
+      "text": "Close on the banner. Move."
     },
     {
       "topic": "order_follow",
@@ -93,12 +93,12 @@
     {
       "topic": "order_advance",
       "nature": "Steady",
-      "text": "Push up the line! Steady!"
+      "text": "Push up the line. Steady."
     },
     {
       "topic": "order_advance",
       "nature": "Bold",
-      "text": "Forward—take the ground!"
+      "text": "Forward, take the ground!"
     },
     {
       "topic": "order_fallback",
@@ -108,27 +108,27 @@
     {
       "topic": "order_fallback",
       "nature": "Steady",
-      "text": "Step back in order—don't turn!"
+      "text": "Step back in order. Don't turn."
     },
     {
       "topic": "order_fallback",
       "nature": "Grim",
-      "text": "Fall back! Hold the ranks!"
+      "text": "Fall back. Hold the ranks."
     },
     {
       "topic": "order_move",
       "nature": "",
-      "text": "You heard the captain—dress there!"
+      "text": "You heard the captain. Dress there."
     },
     {
       "topic": "order_move",
       "nature": "Steady",
-      "text": "Move to the mark! Keep ranks!"
+      "text": "Move to the mark. Keep ranks."
     },
     {
       "topic": "order_move",
       "nature": "Bold",
-      "text": "Shift the line! Quick step!"
+      "text": "Shift the line. Quick step."
     },
     {
       "topic": "order_form_here",
@@ -138,12 +138,12 @@
     {
       "topic": "order_form_here",
       "nature": "Steady",
-      "text": "Dress on the banner! Shoulder to shoulder!"
+      "text": "Dress on the banner. Shoulder to shoulder."
     },
     {
       "topic": "order_skirmish",
       "nature": "",
-      "text": "Loose order! Harass their ranks!"
+      "text": "Loose order. Harass their ranks."
     },
     {
       "topic": "order_skirmish",
@@ -163,7 +163,7 @@
     {
       "topic": "order_flank",
       "nature": "Sly",
-      "text": "Hit them where their shields aren't!"
+      "text": "Hit them where their shields aren't."
     },
     {
       "topic": "order_flank",
@@ -173,7 +173,7 @@
     {
       "topic": "order_reserve",
       "nature": "",
-      "text": "Pull back and catch your breath!"
+      "text": "Pull back and catch your breath."
     },
     {
       "topic": "order_reserve",
@@ -188,7 +188,7 @@
     {
       "topic": "order_fire",
       "nature": "Steady",
-      "text": "Nock and loose! Pick your marks!"
+      "text": "Nock and loose. Pick your marks."
     },
     {
       "topic": "order_fire",
@@ -198,17 +198,17 @@
     {
       "topic": "order_hold_fire",
       "nature": "",
-      "text": "Hold your shafts! Save the quiver!"
+      "text": "Hold your shafts. Save the quiver."
     },
     {
       "topic": "order_hold_fire",
       "nature": "Steady",
-      "text": "Ease bows! Wait for the word!"
+      "text": "Ease bows. Wait for the word."
     },
     {
       "topic": "order_cast_hold",
       "nature": "",
-      "text": "Hold your working! Wait for the word!"
+      "text": "Hold your working. Wait for the word."
     },
     {
       "topic": "order_cast_free",
@@ -223,7 +223,7 @@
     {
       "topic": "order_relieve",
       "nature": "Steady",
-      "text": "Step through! Take their place!"
+      "text": "Step through. Take their place."
     },
     {
       "topic": "order_merge",
@@ -233,7 +233,7 @@
     {
       "topic": "order_merge",
       "nature": "Steady",
-      "text": "Fill the gaps—one company now!"
+      "text": "Fill the gaps. One company now."
     },
     {
       "topic": "order_split",
@@ -243,27 +243,27 @@
     {
       "topic": "order_split",
       "nature": "Steady",
-      "text": "Halve the line—move!"
+      "text": "Halve the line. Move."
     },
     {
       "topic": "order_rebound_echo",
       "nature": "",
-      "text": "Heard it—pass it down!"
+      "text": "Heard it. Pass it down."
     },
     {
       "topic": "order_rebound_echo",
       "nature": "",
-      "text": "Down the line! Move!"
+      "text": "Down the line. Move."
     },
     {
       "topic": "order_rebound_echo",
       "nature": "",
-      "text": "Aye—you heard the banner!"
+      "text": "Aye, you heard the banner."
     },
     {
       "topic": "order_rebound_echo",
       "nature": "",
-      "text": "Pass the word! Moving now!"
+      "text": "Pass the word. Moving now."
     },
     {
       "topic": "form_wall",
@@ -273,12 +273,12 @@
     {
       "topic": "form_wall",
       "nature": "Steady",
-      "text": "Rim to rim! Nothing gets through!"
+      "text": "Rim to rim. Nothing gets through."
     },
     {
       "topic": "form_wall",
       "nature": "Grim",
-      "text": "Shield wall! Lean into it!"
+      "text": "Shield wall. Lean into it."
     },
     {
       "topic": "form_square",
@@ -288,12 +288,12 @@
     {
       "topic": "form_square",
       "nature": "Steady",
-      "text": "Close the box! Watch all sides!"
+      "text": "Close the box. Watch all sides."
     },
     {
       "topic": "form_square",
       "nature": "Grim",
-      "text": "Square up—keep the horse out!"
+      "text": "Square up. Keep the horse out."
     },
     {
       "topic": "form_wedge",
@@ -313,27 +313,27 @@
     {
       "topic": "form_loose",
       "nature": "",
-      "text": "Open ranks! Give the arrows room!"
+      "text": "Open ranks. Give the arrows room."
     },
     {
       "topic": "form_loose",
       "nature": "Steady",
-      "text": "Spread out! Don't bunch up!"
+      "text": "Spread out. Don't bunch up."
     },
     {
       "topic": "form_line",
       "nature": "",
-      "text": "Dress the line! Even front!"
+      "text": "Dress the line. Even front."
     },
     {
       "topic": "form_line",
       "nature": "Steady",
-      "text": "Back to line! Shoulders squared!"
+      "text": "Back to line. Shoulders squared."
     },
     {
       "topic": "brace_call",
       "nature": "",
-      "text": "Horse! Spears up—brace!"
+      "text": "Horse! Spears up, brace!"
     },
     {
       "topic": "brace_call",
@@ -343,7 +343,7 @@
     {
       "topic": "brace_call",
       "nature": "",
-      "text": "Brace! Plant the butt—hold steady!"
+      "text": "Brace! Plant the butt, hold steady!"
     },
     {
       "topic": "brace_call",
@@ -388,12 +388,12 @@
     {
       "topic": "rally_answer",
       "nature": "Steady",
-      "text": "Hold! The banner still flies!"
+      "text": "Hold. The banner still flies."
     },
     {
       "topic": "rally_answer",
       "nature": "Grim",
-      "text": "We hold! No step back!"
+      "text": "We hold. No step back."
     },
     {
       "topic": "flank_warn",
@@ -403,7 +403,7 @@
     {
       "topic": "flank_warn",
       "nature": "",
-      "text": "They're on our flank—turn shields!"
+      "text": "They're on our flank! Turn shields!"
     },
     {
       "topic": "flank_warn",
@@ -418,12 +418,12 @@
     {
       "topic": "waver_hold",
       "nature": "Grim",
-      "text": "Stand! Running gets you cut down!"
+      "text": "Stand. Running gets you cut down."
     },
     {
       "topic": "waver_hold",
       "nature": "Steady",
-      "text": "Close the line! Stay together!"
+      "text": "Close the line. Stay together."
     },
     {
       "topic": "arrows_out",
@@ -433,12 +433,12 @@
     {
       "topic": "arrows_out",
       "nature": "Grim",
-      "text": "Last shaft gone! Blades out!"
+      "text": "Last shaft gone. Blades out."
     },
     {
       "topic": "volley_call",
       "nature": "",
-      "text": "Draw—loose!"
+      "text": "Draw. Loose!"
     },
     {
       "topic": "volley_call",
@@ -448,7 +448,7 @@
     {
       "topic": "volley_call",
       "nature": "Steady",
-      "text": "High arc—let fly!"
+      "text": "High arc. Let fly."
     },
     {
       "topic": "clash_cry",
@@ -463,7 +463,7 @@
     {
       "topic": "clash_cry",
       "nature": "Grim",
-      "text": "Steel meets steel—hold!"
+      "text": "Steel meets steel. Hold!"
     },
     {
       "topic": "victory_cheer",
@@ -493,7 +493,7 @@
     {
       "topic": "foe_charge",
       "nature": "",
-      "text": "Forward! Break their line!"
+      "text": "Onward! Smash their line!"
     },
     {
       "topic": "foe_charge",
@@ -518,12 +518,12 @@
     {
       "topic": "foe_taunt",
       "nature": "Bold",
-      "text": "Come then—let's see what you're made of!"
+      "text": "Come then. Let's see what you're made of."
     },
     {
       "topic": "foe_grudge_taunt",
       "nature": "",
-      "text": "No quarter today—only iron!"
+      "text": "No quarter today. Only iron."
     },
     {
       "topic": "foe_grudge_taunt",
@@ -608,7 +608,7 @@
     {
       "topic": "order_advance",
       "culture": "azure",
-      "text": "Steady, yeomen—step forward!"
+      "text": "Steady, yeomen. Step forward."
     },
     {
       "topic": "order_fallback",
@@ -618,7 +618,7 @@
     {
       "topic": "order_move",
       "culture": "azure",
-      "text": "Dress on the mark, lads!"
+      "text": "Dress on the mark, lads."
     },
     {
       "topic": "order_form_here",
@@ -633,17 +633,17 @@
     {
       "topic": "order_hold_fire",
       "culture": "azure",
-      "text": "Hold your bolts! Wait the word!"
+      "text": "Hold your bolts. Wait the word."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "azure",
-      "text": "Aye! Pass it down the line!"
+      "text": "Aye. Pass it down the line."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "azure",
-      "text": "Heard the horn—move, lads!"
+      "text": "Heard the horn. Move, lads."
     },
     {
       "topic": "form_wall",
@@ -663,17 +663,17 @@
     {
       "topic": "form_loose",
       "culture": "azure",
-      "text": "Open ranks! Mind the bolts!"
+      "text": "Open ranks. Mind the bolts."
     },
     {
       "topic": "form_line",
       "culture": "azure",
-      "text": "Dress the line! Two deep!"
+      "text": "Dress the line. Two deep."
     },
     {
       "topic": "brace_call",
       "culture": "azure",
-      "text": "Horse! Bills and pikes—brace!"
+      "text": "Horse! Bills and pikes, brace!"
     },
     {
       "topic": "brace_call",
@@ -703,7 +703,7 @@
     {
       "topic": "volley_call",
       "culture": "azure",
-      "text": "Aim steady—loose!"
+      "text": "Aim steady. Loose!"
     },
     {
       "topic": "clash_cry",
@@ -718,7 +718,7 @@
     {
       "topic": "foe_brace",
       "culture": "azure",
-      "text": "Horse! Bills up—hold fast!"
+      "text": "Horse! Bills up, hold fast!"
     },
     {
       "topic": "foe_charge",
@@ -763,12 +763,12 @@
     {
       "topic": "order_fallback",
       "culture": "northern",
-      "text": "Back slow, karls—face the steel!"
+      "text": "Back slow, karls. Face the steel."
     },
     {
       "topic": "order_move",
       "culture": "northern",
-      "text": "Shift the wall! Move, karls!"
+      "text": "Shift the wall. Move, karls."
     },
     {
       "topic": "order_form_here",
@@ -783,17 +783,17 @@
     {
       "topic": "order_hold_fire",
       "culture": "northern",
-      "text": "Hold your shafts! Save the iron!"
+      "text": "Hold your shafts. Save the iron."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "northern",
-      "text": "Heard it, brothers—move!"
+      "text": "Heard it, brothers. Move."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "northern",
-      "text": "Pass the war-cry down!"
+      "text": "Pass the war-cry down."
     },
     {
       "topic": "form_wall",
@@ -813,17 +813,17 @@
     {
       "topic": "form_loose",
       "culture": "northern",
-      "text": "Open out, hunters! Don't bunch!"
+      "text": "Open out, hunters. Don't bunch."
     },
     {
       "topic": "form_line",
       "culture": "northern",
-      "text": "Dress the line, karls!"
+      "text": "Dress the line, karls."
     },
     {
       "topic": "brace_call",
       "culture": "northern",
-      "text": "Horse! Ash-shafts down—brace!"
+      "text": "Horse! Ash-shafts down, brace!"
     },
     {
       "topic": "brace_call",
@@ -853,7 +853,7 @@
     {
       "topic": "volley_call",
       "culture": "northern",
-      "text": "Draw deep—let fly!"
+      "text": "Draw deep. Let fly!"
     },
     {
       "topic": "clash_cry",
@@ -898,7 +898,7 @@
     {
       "topic": "order_reckless",
       "culture": "crimson",
-      "text": "Two hands on the hilt—cut through!"
+      "text": "Two hands on the hilt. Cut through!"
     },
     {
       "topic": "order_follow",
@@ -918,7 +918,7 @@
     {
       "topic": "order_move",
       "culture": "crimson",
-      "text": "Wheel to the mark! Dress clean!"
+      "text": "Wheel to the mark. Dress clean."
     },
     {
       "topic": "order_form_here",
@@ -933,17 +933,17 @@
     {
       "topic": "order_hold_fire",
       "culture": "crimson",
-      "text": "Hold the string! Wait the signal!"
+      "text": "Hold the string. Wait the signal."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "crimson",
-      "text": "Word passed! Move with pride!"
+      "text": "Word passed. Move with pride."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "crimson",
-      "text": "For the Compact—moving!"
+      "text": "For the Compact. Moving."
     },
     {
       "topic": "form_wall",
@@ -963,22 +963,22 @@
     {
       "topic": "form_loose",
       "culture": "crimson",
-      "text": "Open the files! Room to swing!"
+      "text": "Open the files. Room to swing."
     },
     {
       "topic": "form_line",
       "culture": "crimson",
-      "text": "Dress the ranks! Clean front!"
+      "text": "Dress the ranks. Clean front."
     },
     {
       "topic": "brace_call",
       "culture": "crimson",
-      "text": "Horse! Halberds low—brace!"
+      "text": "Horse! Halberds low, brace!"
     },
     {
       "topic": "brace_call",
       "culture": "crimson",
-      "text": "Cavalry! Set the pikes—take them!"
+      "text": "Cavalry! Set the pikes, take them!"
     },
     {
       "topic": "brace_hit",
@@ -1003,7 +1003,7 @@
     {
       "topic": "volley_call",
       "culture": "crimson",
-      "text": "Draw—loose for Vespra!"
+      "text": "Draw. Loose for Vespra!"
     },
     {
       "topic": "clash_cry",
@@ -1018,17 +1018,17 @@
     {
       "topic": "foe_brace",
       "culture": "crimson",
-      "text": "Horse! Halberds down—brace!"
+      "text": "Horse! Halberds down, brace!"
     },
     {
       "topic": "foe_charge",
       "culture": "crimson",
-      "text": "Red banners—forward!"
+      "text": "Red banners! Forward!"
     },
     {
       "topic": "order_hold",
       "culture": "southern",
-      "text": "By the Sun—hold this ground!"
+      "text": "By the Sun, hold this ground."
     },
     {
       "topic": "order_hold",
@@ -1038,12 +1038,12 @@
     {
       "topic": "order_charge",
       "culture": "southern",
-      "text": "Like the desert wind—charge!"
+      "text": "Like the desert wind! Charge!"
     },
     {
       "topic": "order_charge",
       "culture": "southern",
-      "text": "Under the noon sun—strike!"
+      "text": "Under the noon sun, strike!"
     },
     {
       "topic": "order_reckless",
@@ -1068,7 +1068,7 @@
     {
       "topic": "order_move",
       "culture": "southern",
-      "text": "Shift the line! Quick feet!"
+      "text": "Shift the line. Quick feet."
     },
     {
       "topic": "order_form_here",
@@ -1083,17 +1083,17 @@
     {
       "topic": "order_hold_fire",
       "culture": "southern",
-      "text": "Hold your javelins! Wait the call!"
+      "text": "Hold your javelins. Wait the call."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "southern",
-      "text": "By the Sun—pass the word!"
+      "text": "By the Sun. Pass the word."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "southern",
-      "text": "Heard it! Moving swift!"
+      "text": "Heard it. Moving swift."
     },
     {
       "topic": "form_wall",
@@ -1113,22 +1113,22 @@
     {
       "topic": "form_loose",
       "culture": "southern",
-      "text": "Scatter like sand! Give room!"
+      "text": "Scatter like sand. Give room."
     },
     {
       "topic": "form_line",
       "culture": "southern",
-      "text": "Even line! Face the foe!"
+      "text": "Even line. Face the foe."
     },
     {
       "topic": "brace_call",
       "culture": "southern",
-      "text": "Riders! Plant spears in the sand—brace!"
+      "text": "Riders! Plant spears in the sand, brace!"
     },
     {
       "topic": "brace_call",
       "culture": "southern",
-      "text": "Horse incoming! Lower spears—hold!"
+      "text": "Horse incoming! Lower spears, hold!"
     },
     {
       "topic": "brace_hit",
@@ -1153,7 +1153,7 @@
     {
       "topic": "volley_call",
       "culture": "southern",
-      "text": "High arc—rain upon them!"
+      "text": "High arc. Rain upon them!"
     },
     {
       "topic": "clash_cry",
@@ -1168,7 +1168,7 @@
     {
       "topic": "foe_brace",
       "culture": "southern",
-      "text": "Horse! Plant spears—brace!"
+      "text": "Horse! Plant spears, brace!"
     },
     {
       "topic": "foe_charge",
@@ -1183,7 +1183,7 @@
     {
       "topic": "order_hold",
       "culture": "steppe",
-      "text": "Under the open sky—stand!"
+      "text": "Under the open sky, stand."
     },
     {
       "topic": "order_charge",
@@ -1193,7 +1193,7 @@
     {
       "topic": "order_charge",
       "culture": "steppe",
-      "text": "Like wolves on the herd—charge!"
+      "text": "Like wolves on the herd! Charge!"
     },
     {
       "topic": "order_reckless",
@@ -1218,7 +1218,7 @@
     {
       "topic": "order_move",
       "culture": "steppe",
-      "text": "Shift like wind! To the mark!"
+      "text": "Shift like wind. To the mark."
     },
     {
       "topic": "order_form_here",
@@ -1233,17 +1233,17 @@
     {
       "topic": "order_hold_fire",
       "culture": "steppe",
-      "text": "Save your arrows! Wait the drum!"
+      "text": "Save your arrows. Wait the drum."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "steppe",
-      "text": "The drum speaks—pass it on!"
+      "text": "The drum speaks. Pass it on."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "steppe",
-      "text": "Heard it, brothers! Riding!"
+      "text": "Heard it, brothers. Riding."
     },
     {
       "topic": "form_wall",
@@ -1263,17 +1263,17 @@
     {
       "topic": "form_loose",
       "culture": "steppe",
-      "text": "Spread wide like the steppe!"
+      "text": "Spread wide like the steppe."
     },
     {
       "topic": "form_line",
       "culture": "steppe",
-      "text": "Dress the banner! Even front!"
+      "text": "Dress the banner. Even front."
     },
     {
       "topic": "brace_call",
       "culture": "steppe",
-      "text": "Horse! Set spears, brothers—brace!"
+      "text": "Horse! Set spears, brothers, brace!"
     },
     {
       "topic": "brace_call",
@@ -1298,17 +1298,17 @@
     {
       "topic": "waver_hold",
       "culture": "steppe",
-      "text": "Stay in the saddle—stand, brothers!"
+      "text": "Stay in the saddle. Stand, brothers."
     },
     {
       "topic": "volley_call",
       "culture": "steppe",
-      "text": "Sting them—loose!"
+      "text": "Sting them. Loose!"
     },
     {
       "topic": "clash_cry",
       "culture": "steppe",
-      "text": "Under the open sky—into them!"
+      "text": "Under the open sky! Into them!"
     },
     {
       "topic": "victory_cheer",
@@ -1318,7 +1318,7 @@
     {
       "topic": "foe_brace",
       "culture": "steppe",
-      "text": "Riders! Spears out—brace!"
+      "text": "Riders! Spears out, brace!"
     },
     {
       "topic": "foe_charge",
@@ -1333,7 +1333,7 @@
     {
       "topic": "order_hold",
       "culture": "league",
-      "text": "Contract holds—no step back!"
+      "text": "Contract holds. No step back."
     },
     {
       "topic": "order_charge",
@@ -1368,7 +1368,7 @@
     {
       "topic": "order_move",
       "culture": "league",
-      "text": "Shift to the mark! Smartly now!"
+      "text": "Shift to the mark. Smartly now."
     },
     {
       "topic": "order_form_here",
@@ -1378,22 +1378,22 @@
     {
       "topic": "order_fire",
       "culture": "league",
-      "text": "Wind crossbows—loose at will!"
+      "text": "Wind crossbows. Loose at will."
     },
     {
       "topic": "order_hold_fire",
       "culture": "league",
-      "text": "Hold your bolts! Bolts cost coin!"
+      "text": "Hold your bolts. Bolts cost coin."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "league",
-      "text": "Copy the banner—pass it down!"
+      "text": "Copy the banner. Pass it down."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "league",
-      "text": "Paid to move—shift it, lads!"
+      "text": "Paid to move. Shift it, lads."
     },
     {
       "topic": "form_wall",
@@ -1413,22 +1413,22 @@
     {
       "topic": "form_loose",
       "culture": "league",
-      "text": "Open files! Don't give them a target!"
+      "text": "Open files. Don't give them a target."
     },
     {
       "topic": "form_line",
       "culture": "league",
-      "text": "Dress the pikes! Straight line!"
+      "text": "Dress the pikes. Straight line."
     },
     {
       "topic": "brace_call",
       "culture": "league",
-      "text": "Horse! Charter pikes down—brace!"
+      "text": "Horse! Charter pikes down, brace!"
     },
     {
       "topic": "brace_call",
       "culture": "league",
-      "text": "Cavalry! Plant the butt—earn your coin!"
+      "text": "Cavalry! Plant the butt, earn your coin!"
     },
     {
       "topic": "brace_hit",
@@ -1453,7 +1453,7 @@
     {
       "topic": "volley_call",
       "culture": "league",
-      "text": "Level bows—loose!"
+      "text": "Level bows. Loose!"
     },
     {
       "topic": "clash_cry",
@@ -1468,7 +1468,7 @@
     {
       "topic": "foe_brace",
       "culture": "league",
-      "text": "Horse! Pikes down—brace!"
+      "text": "Horse! Pikes down, brace!"
     },
     {
       "topic": "foe_charge",
@@ -1478,7 +1478,7 @@
     {
       "topic": "order_hold",
       "culture": "order",
-      "text": "By our vow—stand fast!"
+      "text": "By our vow, stand fast."
     },
     {
       "topic": "order_hold",
@@ -1493,7 +1493,7 @@
     {
       "topic": "order_charge",
       "culture": "order",
-      "text": "In light and ash—forward!"
+      "text": "In light and ash, forward!"
     },
     {
       "topic": "order_reckless",
@@ -1518,7 +1518,7 @@
     {
       "topic": "order_move",
       "culture": "order",
-      "text": "Dress to the mark, sworn brothers!"
+      "text": "Dress to the mark, sworn brothers."
     },
     {
       "topic": "order_form_here",
@@ -1528,27 +1528,27 @@
     {
       "topic": "order_fire",
       "culture": "order",
-      "text": "Judgement from afar—loose!"
+      "text": "Judgement from afar. Loose!"
     },
     {
       "topic": "order_hold_fire",
       "culture": "order",
-      "text": "Stay your bolts! Wait the word!"
+      "text": "Stay your bolts. Wait the word."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "order",
-      "text": "By the vow—pass the word!"
+      "text": "By the vow. Pass the word."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "order",
-      "text": "Heard it, brothers—move!"
+      "text": "Heard it, sworn brothers. Move."
     },
     {
       "topic": "form_wall",
       "culture": "order",
-      "text": "Sworn brothers—lock shields!"
+      "text": "Sworn brothers, lock shields."
     },
     {
       "topic": "form_square",
@@ -1563,22 +1563,22 @@
     {
       "topic": "form_loose",
       "culture": "order",
-      "text": "Open ranks, brothers! Mind the shafts!"
+      "text": "Open ranks, brothers. Mind the shafts."
     },
     {
       "topic": "form_line",
       "culture": "order",
-      "text": "Dress the line! Unbroken!"
+      "text": "Dress the line. Unbroken."
     },
     {
       "topic": "brace_call",
       "culture": "order",
-      "text": "Horse! Set spears in faith—brace!"
+      "text": "Horse! Set spears in faith, brace!"
     },
     {
       "topic": "brace_call",
       "culture": "order",
-      "text": "Hold the pass! Lower points—brace!"
+      "text": "Hold the pass! Lower points, brace!"
     },
     {
       "topic": "brace_hit",
@@ -1618,7 +1618,7 @@
     {
       "topic": "foe_brace",
       "culture": "order",
-      "text": "Horse! Sworn spears—brace!"
+      "text": "Horse! Sworn spears, brace!"
     },
     {
       "topic": "foe_charge",
@@ -1628,7 +1628,7 @@
     {
       "topic": "order_hold",
       "culture": "bandit",
-      "text": "Hold up—don't lose the loot!"
+      "text": "Hold up, don't lose the loot."
     },
     {
       "topic": "order_charge",
@@ -1653,7 +1653,7 @@
     {
       "topic": "order_rebound_echo",
       "culture": "bandit",
-      "text": "Yeah, heard it—move!"
+      "text": "Yeah, heard it. Move."
     },
     {
       "topic": "form_wall",
@@ -1663,12 +1663,12 @@
     {
       "topic": "form_loose",
       "culture": "bandit",
-      "text": "Spread out—don't catch an arrow!"
+      "text": "Spread out, don't catch an arrow."
     },
     {
       "topic": "brace_call",
       "culture": "bandit",
-      "text": "Horse! Pointy ends up—brace!"
+      "text": "Horse! Pointy ends up, brace!"
     },
     {
       "topic": "brace_hit",
@@ -1698,7 +1698,7 @@
     {
       "topic": "foe_brace",
       "culture": "bandit",
-      "text": "Horse! Sticks up—brace!"
+      "text": "Horse! Sticks up, brace!"
     },
     {
       "topic": "foe_charge",

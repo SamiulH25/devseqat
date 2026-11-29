@@ -9,9 +9,9 @@ public sealed class DialogueInterject
 
 public sealed class DialogueChoice
 {
-    public string Stance = "", Label = "", Next = "", Action = "";
-    public int OpinionDelta, GoldCost;
-    public bool RequiresDuel;
+    public string Stance = "", Label = "", Next = "", FailNext = "", Action = "", SkillCheck = "", RequiresTrait = "", SpeakerTrait = "";
+    public int OpinionDelta, GoldCost, SkillNeed;
+    public bool RequiresDuel, UseParleyPrice, HalfParleyPrice;
 }
 
 public sealed class DialogueNode
@@ -23,7 +23,7 @@ public sealed class DialogueNode
 
 public sealed class DialogueScene
 {
-    public string Id = "", Context = "lord", Entry = "open";
+    public string Id = "", Context = "lord", Entry = "open", Temper = "", Mood = "", Culture = "", PartyKind = "", Breed = "";
     public bool RequiresHostile, RequiresGrudge;
     public Dictionary<string, DialogueNode> Nodes = new();
 }
@@ -32,8 +32,11 @@ public sealed class DialogueScene
 public sealed class DialogueRun
 {
     public DialogueScene Scene = new();
-    public string NodeId = "open";
+    public string NodeId = "open", LastCheckSkill = "";
+    public bool LastCheckPassed;
+    public float LastCheckOdds;
     public Character Speaker = new();
+    public Party? Encounter;
     public DialogueNode? Current => Scene.Nodes.TryGetValue(NodeId, out var n) ? n : null;
 }
 
@@ -72,23 +75,81 @@ partial class Campaign
     {
         bool hostile = encounter != null && !Meeting(encounter);
         bool grudge = encounter != null && !string.IsNullOrEmpty(GrudgeOf(encounter));
+        float op = OpinionOfYou(ch);
+        string mood = op >= 20 ? "warm" : op <= -20 ? "hostile" : op < 0 ? "cold" : "even";
+        string culture = CultureOfCharacter(ch);
+        string pKind = encounter != null ? encounter.Kind.ToString().ToLowerInvariant() : "";
+        string breed = encounter?.Breed?.ToLowerInvariant() ?? "";
         var fits = DialogueLibrary.All.Where(s =>
             s.Context == context
             && (!s.RequiresHostile || hostile)
-            && (!s.RequiresGrudge || grudge)).ToList();
+            && (!s.RequiresGrudge || grudge)
+            && (s.PartyKind == "" || s.PartyKind.Equals(pKind, StringComparison.OrdinalIgnoreCase))
+            && (s.Breed == "" || s.Breed.Equals(breed, StringComparison.OrdinalIgnoreCase))
+            && (s.Temper == "" || ch.Traits.Contains(s.Temper))
+            && (s.Mood == "" || s.Mood == mood)
+            && (s.Culture == "" || s.Culture == culture)).ToList();
         if (fits.Count == 0) return null;
-        // Prefer most specific scene (grudge > hostile > generic)
-        var scene = fits.OrderByDescending(s => (s.RequiresGrudge ? 2 : 0) + (s.RequiresHostile ? 1 : 0)).First();
-        return new DialogueRun { Scene = scene, NodeId = scene.Entry, Speaker = ch };
+        int Score(DialogueScene s) => (s.RequiresGrudge ? 16 : 0) + (s.RequiresHostile ? 8 : 0)
+            + (s.Breed != "" ? 4 : 0) + (s.PartyKind != "" ? 2 : 0)
+            + (s.Temper != "" ? 2 : 0) + (s.Mood != "" ? 1 : 0) + (s.Culture != "" ? 1 : 0);
+        int best = fits.Max(Score);
+        var top = fits.Where(s => Score(s) == best).ToList();
+        int seed = ch.Id != 0 ? ch.Id : encounter?.Id ?? 1;
+        var scene = top[(int)(Rng.Mix(seed, Day / 3) % (uint)top.Count)];
+        return new DialogueRun { Scene = scene, NodeId = scene.Entry, Speaker = ch, Encounter = encounter };
     }
 
-    /// Fill standard placeholders in a dialogue node's text.
-    public string FormatDialogueText(string text, Character ch) => Fill(text, ch, "");
+    /// Pick and start a multi-turn parley for any party (lords, bandits, caravans, monsters).
+    public DialogueRun? StartPartyParley(Party encounter)
+    {
+        var ch = CharacterOf(encounter) ?? new Character
+        {
+            Id = encounter.Id,
+            Name = encounter.Name,
+            Faction = encounter.Faction,
+            Culture = encounter.Companies.FirstOrDefault()?.Type.Culture ?? "common",
+        };
+        return StartDialogue(ch, "parley", encounter);
+    }
+
+    /// Resolve the effective gold cost of a dialogue choice.
+    public int DialogueGoldCost(DialogueChoice c, Party? encounter)
+    {
+        if (c.UseParleyPrice && encounter != null) return Math.Max(25, ParleyPrice(encounter));
+        if (c.HalfParleyPrice && encounter != null) return Math.Max(15, ParleyPrice(encounter) / 2);
+        return c.GoldCost;
+    }
+
+    /// Fill standard placeholders in a dialogue node's text (including pronouns and party/price).
+    public string FormatDialogueText(string text, Character ch, Party? encounter = null)
+    {
+        int price = encounter != null ? Math.Max(25, ParleyPrice(encounter)) : 150;
+        string s = Fill(text, ch, "");
+        return s
+            .Replace("{he}", ch.Female ? "she" : "he")
+            .Replace("{He}", ch.Female ? "She" : "He")
+            .Replace("{his}", ch.Female ? "her" : "his")
+            .Replace("{His}", ch.Female ? "Her" : "His")
+            .Replace("{him}", ch.Female ? "her" : "him")
+            .Replace("{party}", encounter?.Name ?? ch.Name)
+            .Replace("{price}", price.ToString())
+            .Replace("{halfprice}", Math.Max(15, price / 2).ToString());
+    }
+
+    /// Probability (0..1) of passing a dialogue skill check.
+    public float DialogueSkillOdds(DialogueChoice c) =>
+        c.SkillCheck == "" ? 1f : Math.Clamp(0.45f + (Skill(c.SkillCheck) - c.SkillNeed) * 0.015f, 0.15f, 0.95f);
 
     /// Check whether a dialogue choice is currently selectable (returns null if available, else reason).
-    public string? CannotChooseDialogue(DialogueChoice c, Party? encounter)
+    public string? CannotChooseDialogue(DialogueChoice c, Party? encounter, Character? speaker = null)
     {
-        if (c.GoldCost > 0 && S.Gold < c.GoldCost) return $"NEED {c.GoldCost} CROWNS.";
+        if (c.RequiresTrait != "" && !Me.Traits.Contains(c.RequiresTrait))
+            return $"REQUIRES {c.RequiresTrait.ToUpperInvariant()} TRAIT.";
+        if (c.SpeakerTrait != "" && speaker != null && !speaker.Traits.Contains(c.SpeakerTrait))
+            return $"ONLY WORKS ON {c.SpeakerTrait.ToUpperInvariant()} CHARACTERS.";
+        int cost = DialogueGoldCost(c, encounter);
+        if (cost > 0 && S.Gold < cost) return $"NEED {cost} CROWNS.";
         if (c.RequiresDuel)
         {
             if (encounter == null) return "NO ENEMY FORCE TO CHALLENGE.";
@@ -100,13 +161,26 @@ partial class Campaign
     /// Apply a player's choice in an active multi-turn dialogue; returns any terminal action ("start_duel", "resolve_peace", "to_topics", "back_to_encounter", or "").
     public string ChooseDialogue(DialogueRun run, DialogueChoice c)
     {
-        if (c.OpinionDelta != 0 && S.CaptainChar >= 0)
-            run.Speaker.Opinion[S.CaptainChar] = Math.Clamp(run.Speaker.Opinion.GetValueOrDefault(S.CaptainChar) + c.OpinionDelta, -100, 100);
-        if (c.GoldCost > 0 && c.Action == "resolve_peace")
-            S.Gold = Math.Max(0, S.Gold - c.GoldCost);
-        if (!string.IsNullOrEmpty(c.Next) && run.Scene.Nodes.ContainsKey(c.Next))
+        bool passed = true;
+        run.LastCheckSkill = c.SkillCheck;
+        if (c.SkillCheck != "")
         {
-            run.NodeId = c.Next;
+            float odds = DialogueSkillOdds(c);
+            run.LastCheckOdds = odds;
+            passed = Ease.Hash(run.Speaker.Id * 37 + Day * 13 + run.NodeId.Length + c.Label.Length) < odds;
+        }
+        run.LastCheckPassed = passed;
+        if (passed && c.OpinionDelta != 0 && S.CaptainChar >= 0 && run.Speaker.Id > 0)
+            run.Speaker.Opinion[S.CaptainChar] = Math.Clamp(run.Speaker.Opinion.GetValueOrDefault(S.CaptainChar) + c.OpinionDelta, -100, 100);
+        if (!passed && S.CaptainChar >= 0 && run.Speaker.Id > 0)
+            run.Speaker.Opinion[S.CaptainChar] = Math.Clamp(run.Speaker.Opinion.GetValueOrDefault(S.CaptainChar) - 2, -100, 100);
+        int cost = DialogueGoldCost(c, run.Encounter);
+        if (passed && cost > 0 && c.Action == "resolve_peace")
+            S.Gold = Math.Max(0, S.Gold - cost);
+        string nextId = passed ? c.Next : (c.FailNext != "" ? c.FailNext : c.Next);
+        if (!string.IsNullOrEmpty(nextId) && run.Scene.Nodes.ContainsKey(nextId))
+        {
+            run.NodeId = nextId;
             return "";
         }
         return c.Action;

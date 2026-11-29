@@ -698,6 +698,13 @@ sealed class ScreenHost : Game
             ("brigands", 11, () => c.ShotBand("highwaymen")),
             ("brigands-night", 23, () => c.ShotBand("deserters")),
             ("lord", 16, () => c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Lord && c.Hostile(p, c.Player)) ?? c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Lord && p.Faction != Math.Max(0, c.Captain.Contract))),
+            ("parley-bandit", 11, () => c.ShotBand("highwaymen")),
+            ("parley", 16, () => {
+                var lp = c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Lord && c.Hostile(p, c.Player)) ?? c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Lord && p.Faction != Math.Max(0, c.Captain.Contract));
+                if (lp != null && c.CharacterOf(lp) is Character ch && lp.Faction >= 0 && c.Captain.Contract >= 0 && !c.FactionsAtWar(lp.Faction, c.Captain.Contract))
+                    ch.Opinion[c.S.CaptainChar] = -50;
+                return lp;
+            }),
             ("troll", 23, () => c.Rares.FirstOrDefault()),
             ("dead", 22, () => c.RaiseHost(new Grave { Pos = c.Player.Pos + new Vector2(6, 4), Dead = 150, Hours = c.S.Hours })),
             ("holdout", 13, () => c.Holdouts.OrderByDescending(h => h.Men).FirstOrDefault()),
@@ -710,7 +717,7 @@ sealed class ScreenHost : Game
         if (encounterShot == 1) map.Stage("campmen"); // named companies with a mix of troops
         e.Pos = c.Player.Pos + new Vector2(2, 0);
         c.Encounter = e;
-        map.Stage("encounter");
+        map.Stage(name.StartsWith("parley") ? "parley" : "encounter");
         pendingShot = "campaign-encounter-" + name; shotFrames = 0;
     }
 

@@ -168,9 +168,9 @@ public sealed partial class Campaign
         if (ch.Kind == "companion")
         {
             if (Captain.Origin is "drillmaster" or "sellsword") return "Good to march under a captain who knows the ranks.";
-            if (Captain.Origin == "surgeon") return "The men say you sew up your own — I can respect that.";
+            if (Captain.Origin == "surgeon") return "The men say you sew up your own. I can respect that.";
             if (Captain.Origin == "sapper") return "You know walls better than most engineers.";
-            if (Captain.Road == "lance") return "I have seen you ride — keep the horse ahead of us.";
+            if (Captain.Road == "lance") return "I have seen you ride. Keep the horse ahead of us.";
             if (Captain.Road == "bow") return "Steady eye on the bow, captain.";
             if (Captain.Road == "great") return "That greatsword leaves little room to argue.";
             if (Captain.Road == "pole") return "A captain who fights in the pike line earns his men's trust.";
@@ -185,7 +185,7 @@ public sealed partial class Campaign
         if (Captain.Origin == "steward" || Captain.Birth == "guild") return "A captain who can read a ledger is rare enough.";
         if (Captain.Road == "lance") return "You sit a warhorse like a man of rank.";
         if (Captain.Road == "great") return "Few captains swing a two-hander in the press.";
-        if (Captain.Homeland >= 0 && ch.Faction == Captain.Homeland && Captain.Contract != ch.Faction) return "You were born to our hills — you should fly our colours.";
+        if (Captain.Homeland >= 0 && ch.Faction == Captain.Homeland && Captain.Contract != ch.Faction) return "You were born to our hills. You should be flying our colours.";
         return "";
     }
 

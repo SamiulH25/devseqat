@@ -1336,6 +1336,10 @@ sealed partial class MapScreen
             case "fief": at = s; tab = "FIEF"; panel = PanelKind.Settlement; note = ""; break;
             case "household": charTab = C.S.Factions.Count; panel = PanelKind.Characters; note = ""; break;
             case "lords": charTab = 0; panel = PanelKind.Characters; note = ""; break;
+            case "parley":
+                if (C.Encounter is Party enc)
+                    OpenParley(enc);
+                break;
             case "talk":
                 if (C.S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c.Faction >= 0).OrderByDescending(c => c.Children.Count).FirstOrDefault() is Character lord)
                 {
