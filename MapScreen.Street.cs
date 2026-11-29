@@ -117,6 +117,7 @@ partial class MapScreen
                 ui.Rect(tip, Color.Black * 0.7f);
                 ui.Text(what, tip.X + ui.U(6), tip.Y + ui.U(4), Style.Text, 1);
             }
+            if (!on && LitPlaces(s).Contains(place)) LitSign(plate);
             if (over || plate.Contains(ui.Mouse)) Ui.Hovered(Rng.Of("street:" + place));
             if (ui.Clicked(plate) || over && ui.Clicked(r)) Enter(s, place, inside);
         }

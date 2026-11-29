@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// Interactive first-campaign tutorial ("The First March"): five short, playable steps led by Sergeant Alden that teach
+/// Interactive first-campaign tutorial ("The First March"; docs/pre-demo/FIRST_HOUR.md), after the first fight (BattleFirstFight.cs): five short, playable steps led by Sergeant Alden that teach
 /// marching, recruiting/provisions, fighting a hand-placed brigand band, promoting troops, and taking a contract.
 /// Only runs on a player's first campaign (`!Settings.Current.TutorialDone`), saved per-campaign in `CampaignState.TutorialStep`,
 /// and can be skipped at any moment (setting `Settings.Current.TutorialDone = true` so subsequent campaigns never show it).
@@ -20,7 +20,7 @@ public sealed partial class Campaign
         S.TutorialStartFood = Player.Food;
         S.TutorialWins = 0;
         S.TutorialUpgrades = 0;
-        LogYours("Sergeant Alden: \"Welcome to the road, Captain. Click the town ahead to march in and get our bearings.\"");
+        LogYours("Sergeant Alden: \"Our stores are low, Captain. Click the town on the map and we will march there.\"");
     }
 
     /// Skip the tutorial immediately and remember not to show it on future campaigns.
@@ -49,33 +49,19 @@ public sealed partial class Campaign
     {
         var cap = NearestTown(Player.Pos);
         var raiders = S.TutorialBanditId >= 0 ? PartyById(S.TutorialBanditId) : null;
+        string town = (cap?.Name ?? "the town").ToUpperInvariant();
         return S.TutorialStep switch
         {
-            0 => (0, "THE MARCH",
-                "LEFT-CLICK THE GOLD-RINGED TOWN ON THE MAP TO MARCH IN. SPACE PAUSES TIME; 1-3 SETS SPEED.",
-                "LEFT-CLICK THE TOWN ON THE MAP",
-                "+60 CROWNS",
-                cap?.Pos, "CLICK HERE"),
-            1 => (1, "FILL THE RANKS",
-                "ENTER THE TOWN AND OPEN BARRACKS OR TAVERN TO HIRE MEN, OR MARKET TO BUY FOOD. VILLAGES ALSO MUSTER LEVIES.",
-                "HIRE MEN OR BUY FOOD IN TOWN",
-                "+10 RENOWN, +3 FOOD",
-                cap?.Pos, "SUPPLIES"),
-            2 => (2, "FIRST BLOOD",
-                "RED-CAP RAIDERS PROWL NEARBY! LEFT-CLICK THEIR BANNER ON THE MAP TO RIDE THEM DOWN, THEN CLICK ATTACK.",
-                "CLICK THE RED-CAP RAIDERS & WIN",
-                "+150 CROWNS, +15 RENOWN",
-                raiders is { Down: false } ? raiders.Pos : cap?.Pos, "ATTACK"),
-            3 => (3, "DRILL & PROMOTE",
-                "YOUR MEN ARE READY TO ADVANCE! PRESS P TO OPEN PARTY, CLICK A GOLD-BARRED STACK, AND PROMOTE THEM.",
-                "PRESS P  >  CLICK STACK  >  PROMOTE",
-                "+80 CROWNS, +10 RENOWN",
-                null, ""),
-            4 => (4, "TAKE A CONTRACT",
-                "ENTER A TOWN AND OPEN ITS STEWARD TAB TO SIGN A CONTRACT FOR STEADY PAY — OR CLICK FINISH TO ROAM FREE.",
-                "TOWN STEWARD TAB (OR CLICK FINISH)",
-                "+100 CROWNS, +15 RENOWN",
-                cap?.Pos, "CONTRACT"),
+            0 => (0, "THE MARCH", $"OUR STORES ARE LOW. MARCH TO THE TOWN OF {town}: CLICK IT ON THE MAP AND THE COMPANY WALKS THERE.",
+                $"CLICK {town} ON THE MAP", "+60 CROWNS", cap?.Pos, "CLICK HERE"),
+            1 => (1, "FILL THE RANKS", "TOWNS ARE WHERE YOU HIRE MEN AND BUY FOOD. THE COMPANY EATS EVERY DAY, SO DO ONE OR THE OTHER NOW.",
+                "HIRE A MAN OR BUY FOOD", "+10 RENOWN, +3 FOOD", cap?.Pos, "CLICK HERE"),
+            2 => (2, "THE RED-CAPS", "THE RED-CAPS HAVE GATHERED AGAIN OUTSIDE TOWN. CLICK THEIR BANNER TO CATCH THEM, THEN CHOOSE ATTACK.",
+                "CLICK THE RED-CAPS, THEN [ATTACK]", "+150 CROWNS, +15 RENOWN", raiders is { Down: false } ? raiders.Pos : cap?.Pos, "RED-CAPS"),
+            3 => (3, "PROMOTE", "MEN WHO FIGHT GAIN EXPERIENCE. A FULL GOLD BAR MEANS THEY CAN BE PROMOTED TO BETTER TROOPS.",
+                "OPEN YOUR PARTY, PICK A GOLD BAR, PROMOTE", "+80 CROWNS, +10 RENOWN", null, ""),
+            4 => (4, "WORK", "THE MEN ARE PAID EVERY WEEK, SO WE NEED WORK. A TOWN'S STEWARD, IN THE TAVERN, HANDS OUT JOBS.",
+                "TAKE A JOB IN A TOWN", "+100 CROWNS, +15 RENOWN", cap?.Pos, "CLICK HERE"),
             _ => (-1, "", "", "", "", null, ""),
         };
     }
@@ -90,8 +76,8 @@ public sealed partial class Campaign
         if (!TutorialActive) return;
         switch (S.TutorialStep)
         {
-            case 0: // Marched into a town / moved on the map
-                if (Arrived != null || Player.Moving && S.Hours > 0.5f || SettlementAt(Player.Pos, 4f) != null && S.Hours > 0.2f)
+            case 0: // Walked into a place (any: a village will do)
+                if (Arrived != null)
                 {
                     S.Gold += 60;
                     S.TutorialStartMen = Player.Men;
@@ -101,7 +87,9 @@ public sealed partial class Campaign
                 }
                 break;
 
-            case 1: // Hired/recruited men or bought food
+            case 1: // Hired/recruited men or bought food; what is eaten or lost meanwhile does not count against it
+                S.TutorialStartMen = Math.Min(S.TutorialStartMen, Player.Men);
+                S.TutorialStartFood = MathF.Min(S.TutorialStartFood, Player.Food);
                 if (Player.Men > S.TutorialStartMen || Player.Food > S.TutorialStartFood + 0.5f)
                 {
                     Captain.Renown += 10;

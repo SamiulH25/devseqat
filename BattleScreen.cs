@@ -196,6 +196,7 @@ sealed partial class BattleScreen
     public void BeginCampaign(BattleSetup s, CampaignState? keep = null)
     {
         campaignBattle = s;
+        firstFight = null;
         memory = keep;
         battleTutStep = keep is { TutorialStep: 2 } && !s.Options.Duel ? 0 : -1;
         battleTutTimer = 0;
@@ -318,6 +319,7 @@ sealed partial class BattleScreen
         lastQuickConfig = cfg;
         campaignBattle = null;
         memory = null;
+        firstFight = null;
         battleTutStep = -1;
         deployed = null;
         var (seed, pArmy, eArmy, opts) = cfg.Build();
@@ -424,7 +426,7 @@ sealed partial class BattleScreen
     }
 
     bool Pressed(Keys k) => kb.IsKeyDown(k) && !pkb.IsKeyDown(k);
-    bool Overlay => menuOpen || helpOpen || (battle.Winner >= 0 && !pursuing);
+    bool Overlay => menuOpen || helpOpen || (battle.Winner >= 0 && !pursuing && firstFight == null);
     /// Tips wait while the menu, the controls or the result is up, so they never cover its buttons.
     bool TipsHeld => Overlay;
     bool LmbPressed => ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released;
@@ -436,6 +438,7 @@ sealed partial class BattleScreen
         pkb = kb; pms = ms;
         kb = Keyboard.GetState(); ms = Mouse.GetState();
         realTime += dt;
+        if (film != null) { FilmUpdate(dt); return; } // BattleScreen.Film.cs
         if (battle.Winner >= 0 && !replaySaved && shotDir == null)
         {
             // Keep the last battle as a replay (roadmap E5): `--replay` plays it back exactly.
@@ -471,7 +474,8 @@ sealed partial class BattleScreen
         if (ctl.Pressed(Act.Menu)) { if (helpOpen) helpOpen = false; else if (battle.Winner < 0 || pursuing) menuOpen = !menuOpen; skipMouse = true; }
         if (ctl.Pressed(Act.Help)) { helpOpen = !helpOpen; skipMouse = true; }
         // Pillar 4 P4.4: Victory ride-down pursuit state while routing enemies remain on the field.
-        if (battle.Winner == 0 && !pursuitEnded && !battle.Options.Duel && battle.Player.Active && shotDir == null)
+        if (firstFight != null) pursuing = false;
+        else if (battle.Winner == 0 && !pursuitEnded && !battle.Options.Duel && battle.Player.Active && shotDir == null)
         {
             bool foesFleeing = false;
             for (int i = 0; i < battle.Units.Count; i++)
@@ -557,6 +561,7 @@ sealed partial class BattleScreen
             while (simAcc >= FixedDt)
             {
                 battle.Update(FixedDt);
+                firstFight?.Update();
                 simAcc -= FixedDt;
                 stepped = true;
                 if (battle.Sounds.Count > 0) { PlaySounds(); LeaveMarks(); }
@@ -566,6 +571,7 @@ sealed partial class BattleScreen
             SpectacleFrame(dt);
         }
         FieldLife(dt * scale);
+        FirstFightFrame(dt);
         soundscapeAcc += dt;
         if (soundscapeAcc >= 0.1f || battle.Winner >= 0) { soundscapeAcc = 0; Soundscape(); }
         blend = PlanningFrame(dt) ?? Math.Clamp(blend + (command ? dt : -dt) / BlendTime, 0, 1); // the drop onto the captain runs its own time
@@ -771,6 +777,7 @@ sealed partial class BattleScreen
                 break;
             case MenuItem.BattleSetup: menuOpen = false; OnQuickSetup?.Invoke(lastQuickConfig); break;
             case MenuItem.Quit: Exit(); break;
+            case MenuItem.Withdraw when firstFight != null: LeaveFirstFight(false); break;
             case MenuItem.Withdraw: battle.Withdraw(); menuOpen = false; break;
             case MenuItem.Settings: host.OpenSettings(); break;
             case MenuItem.Continue: FinishCampaignBattle(); break;

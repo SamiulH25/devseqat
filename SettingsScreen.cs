@@ -215,6 +215,7 @@ sealed class SettingsScreen
                 Row();
                 if (ui.Button(new Rectangle(body.X, y, ui.U(240), ui.U(26)), "SHOW TIPS AGAIN", s.TipsSeen.Count > 0)) { s.TipsSeen.Clear(); s.Save(); }
                 if (ui.Button(new Rectangle(body.X + ui.U(252), y, ui.U(240), ui.U(26)), "REPLAY TUTORIAL", s.TutorialDone)) { s.TutorialDone = false; s.Save(); }
+                if (host.AtTitle && ui.Button(new Rectangle(body.X + ui.U(504), y, ui.U(200), ui.U(26)), "WATCH OPENING")) { Close(); host.PlayFilm(); }
                 break;
         }
         if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(44), ui.U(180), ui.U(30)), "CLOSE")) Close();

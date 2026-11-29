@@ -76,7 +76,7 @@ public sealed partial class Battle
     public bool Commanding; // player is in command view: no leadership aura, body stands idle
     public int Winner = -1, PlayerKills;
     /// Your own deeds this battle (P3): see BattleResult.
-    public int SaddleKills, ArrowKills, LanceHits, ArrowHits, Parries, Ripostes;
+    public int SaddleKills, ArrowKills, LanceHits, ArrowHits, Parries, Ripostes, Blocks;
     public float Time, RallyCooldown;
     public (string Text, float At) PlayerHit = ("", -10); // last thing the player's weapon did, shown under the crosshair
     /// Blows that landed by or on the player in the last two seconds (drawing only: the numbers over the man hit; the sim never reads it).
@@ -414,7 +414,7 @@ public sealed partial class Battle
         UpdateRings(); // places and turns round a lone foe (BattleRing.cs)
         CountMarks(); // who holds the captain as his mark (BattleNotice.cs)
         Mark(0);
-        if (!scripted && (generalTimer -= dt) <= 0)
+        if (!scripted && !Options.Lesson && (generalTimer -= dt) <= 0)
         {
             generalTimer = 0.5f;
             General(1);
@@ -679,7 +679,7 @@ public sealed partial class Battle
 
     void CheckEnd()
     {
-        if (Winner >= 0) return;
+        if (Winner >= 0 || Options.Lesson) return;
         if (CheckSiegeEnd()) return;
         for (int t = 0; t < 2; t++)
         {

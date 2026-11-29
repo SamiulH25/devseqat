@@ -132,6 +132,7 @@ sealed partial class Puppet
         float leanZ = moving ? (vFwdNorm >= -0.15f ? (4 + 12 * run) * Math.Clamp(vFwdNorm + 0.2f, 0f, 1f) : -4.5f * Math.Clamp(-vFwdNorm, 0f, 1f)) : 0;
         float leanX = moving && !u.Mounted ? stride * (1.8f + 1.2f * run) + vSideNorm * (3.5f + 2.5f * run) : 0; // hips sway over planted foot + bank into strafe
         float knees = 0.7f + 1.1f * run;
+        if (u.Seated) return new Pose(0, 18, 0, 0, 22, false, false, MathF.Sin(now * 0.4f + phase * 17) * 1.5f, 6, 0) { Kneel = true };
         var t = u.Type;
         if (!moving && !u.Mounted)
         {

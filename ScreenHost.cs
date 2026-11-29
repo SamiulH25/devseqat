@@ -6,7 +6,7 @@ namespace Ironfield;
 
 /// The MonoGame Game: owns the device and everything the screens share (art, font, shaders, controls),
 /// switches between the title, campaign map and battle screens, and hands battles between the campaign and the battle screen.
-sealed class ScreenHost : Game
+sealed partial class ScreenHost : Game
 {
     public SpriteBatch Sb = null!;
     public Art Art = null!;
@@ -171,9 +171,9 @@ sealed class ScreenHost : Game
         battle = new BattleScreen(this);
         battle.Load();
         battle.OnCampaignBattleOver = FinishCampaignBattle;
-        battle.OnTitle = () => mode = Mode.Title;
+        battle.OnTitle = ToTitle;
         battle.OnQuickSetup = OpenQuickBattle;
-        map = new MapScreen(GraphicsDevice, Sb, Art, Font, Shading, MeshKit, Ctl) { OnBattle = StartCampaignBattle, OnTitle = () => mode = Mode.Title, OnSettings = OpenSettings };
+        map = new MapScreen(GraphicsDevice, Sb, Art, Font, Shading, MeshKit, Ctl) { OnBattle = StartCampaignBattle, OnTitle = ToTitle, OnSettings = OpenSettings };
         map.OnLoadSave = LoadSave;
         title = new TitleScreen(this);
         if (battle.HasShots) mode = Mode.Battle;
@@ -183,7 +183,9 @@ sealed class ScreenHost : Game
         {
             if (QuickBattleConfig.ParseDuelEnv(duelSpec) is { } dcfg) QuickBattle(dcfg);
             else OpenQuickBattle(QuickBattleConfig.FromPreset("DUEL"));
+            return;
         }
+        if (mode == Mode.Title && gpuReport == null && title.ShotsDir == null) Boot();
     }
 
     // ---------- modes ----------
@@ -197,6 +199,7 @@ sealed class ScreenHost : Game
             loadStage = "SHAPING THE LAND AND ITS REALMS";
             var c = Campaign.New(seed, realm, making);
             if (campaignShots == null && making == null) c.OfferRoad(); // the first choice: how the captain fights (P5)
+            if (campaignShots == null || openingOnly) c.S.Hours = MorningStart; // the first thing seen of the land is by daylight
             if (campaignShots == null && !Settings.Current.TutorialDone) c.BeginTutorial(); // first-campaign interactive tutorial
             return c;
         }
@@ -206,6 +209,7 @@ sealed class ScreenHost : Game
             if (Environment.GetEnvironmentVariable("IRONFIELD_MAP_HOUR") is { Length: > 0 } hour) campaign.S.Hours = double.Parse(hour, System.Globalization.CultureInfo.InvariantCulture); // shots at a chosen hour
             map.Open(campaign); mode = Mode.Map; return;
         }
+        newCampaign = true;
         Load("A NEW CAMPAIGN", Make);
     }
 
@@ -249,6 +253,7 @@ sealed class ScreenHost : Game
         campaign = task.Result.C;
         map.Open(campaign, task.Result.P);
         mode = Mode.Map;
+        if (newCampaign) OpenNewCampaign();
     }
 
     /// A message for the title screen (why a save would not load).
@@ -268,6 +273,7 @@ sealed class ScreenHost : Game
     {
         if (Saves.Load(path) is not CampaignState s) return (CampaignState.LoadError ?? "the save could not be read").ToUpperInvariant();
         TitleNote = "";
+        newCampaign = false;
         Load("THE CAMPAIGN GOES ON", () => { loadStage = "READING THE CHRONICLE"; return new Campaign(s); });
         return null;
     }
@@ -334,6 +340,7 @@ sealed class ScreenHost : Game
         }
         Audio?.Update(dt);
         Tips.InBattle = mode == Mode.Battle;
+        Tips.Taught = mode == Mode.Battle ? battle.InFirstFight || battle.Teaching || battle.Filming : campaign is { TutorialActive: true } || map.Arriving;
         switch (mode)
         {
             case Mode.Title:
@@ -361,7 +368,7 @@ sealed class ScreenHost : Game
                 break;
             default: battle.Update(dt); break;
         }
-        if (campaignShots != null) { shotFrames++; CampaignShots(); }
+        if (campaignShots != null) { shotFrames++; if (openingOnly) OpeningShots(); else CampaignShots(); }
         base.Update(gameTime);
         FrameProf.End("update");
     }

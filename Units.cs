@@ -171,6 +171,7 @@ public sealed class Unit
 {
     public UnitType Type = null!;
     public int Team;
+    public bool Seated; // down on one knee for a posed scene (drawing only: the opening film)
     public Squad? Squad;
     /// The company he started the battle in (his results go back to it even after it folds into another, Battle.Merge).
     public Squad? Home;

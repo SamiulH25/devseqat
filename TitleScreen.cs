@@ -53,6 +53,9 @@ sealed partial class TitleScreen
         if (ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released) click = true;
         if (ms.Position != pms.Position) mouseMoved = true;
         pkb = kb; kb = Keyboard.GetState();
+        lastDt = dt;
+        if (IntroStep(dt)) { time += dt; nav = 0; go = false; return; }
+        IdleStep(dt);
         bool Hit(Keys k) => kb.IsKeyDown(k) && !pkb.IsKeyDown(k);
         if (saves.Open) { if (Hit(Keys.Escape)) saves.Close(); }
         else if (legends.Open) { if (Hit(Keys.Escape)) legends.Close(); }
@@ -62,7 +65,6 @@ sealed partial class TitleScreen
             if (Hit(Keys.Up) || Hit(Keys.W)) nav--;
             if (Hit(Keys.Enter)) go = true;
         }
-        lastDt = dt;
         time = titleShots != null ? 3f : time + dt;
     }
 
@@ -79,7 +81,7 @@ sealed partial class TitleScreen
 
     public void Draw()
     {
-        if (titleShots != null && shotFrames >= 24) { DrawLoading("SHAPING THE LAND AND ITS REALMS"); TitleShot(); return; }
+        if (titleShots != null && shotFrames is >= 24 and <= 36) { DrawLoading("SHAPING THE LAND AND ITS REALMS"); TitleShot(); return; }
         creator.Prepare(lastDt); // the living captain, drawn to its texture before the frame's sprites begin
         BeginPicture();
         var save = Saves.Latest()?.Meta;
@@ -102,16 +104,20 @@ sealed partial class TitleScreen
         }
 
         int x = U(64), ty = (int)(ui.H * 0.115f), k = Math.Max(U(9), ui.H / 60);
-        Logo(x, ty, k);
-        Sword(x, ty + 7 * k + U(14), 53 * k);
-        Spaced("A CAPTAIN'S WAR", x + U(40), ty + 7 * k + U(34), Kit.Parchment, 2, U(5));
+        var kick = IntroShake();
+        if (!Entering || introT >= SwordAt) Sword(x + kick.X - SwordOff(x + 60 * k), ty + 7 * k + U(14) + kick.Y, 53 * k);
+        Logo(x + kick.X, ty + kick.Y, k);
+        IntroSparks(x + kick.X, ty + 7 * k + kick.Y, k);
+        Spaced("A CAPTAIN'S WAR", x + U(40), ty + 7 * k + U(34), Kit.Parchment, 2, U(5), Entering ? (int)((introT - WordsAt) / 0.03f) : 99);
         if (saves.Open) nav = 0;
         int menuY = (int)(ui.H * 0.39f);
         Menu(x, menuY, save);
         if (host.TitleNote != "") ui.Text(host.TitleNote, x, menuY + Items.Length * U(35) + U(10), Style.Warn, 1);
-        if (save != null) Company(save, x, ui.H - U(100));
+        if (save != null) Company(save, x, ui.H - U(100) + (int)((1 - Furniture) * U(120)));
         if (saves.Open) saves.Draw(ui, ms.ScrollWheelValue - pms.ScrollWheelValue, kb, pkb);
         else if (legends.Open) legends.Draw(ui, ms.ScrollWheelValue - pms.ScrollWheelValue, kb, pkb);
+        IntroCut();
+        if (Furniture < 1) { ui.End(); if (titleShots != null) TitleShot(); return; }
         string hints = "W/S CHOOSE   ENTER SELECT   F2 GRAPHICS";
         int hw = ui.TW(hints, 1) + U(16);
         var hPill = new Rectangle(ui.W - U(18) - hw, ui.H - U(24), hw, U(15));
@@ -127,15 +133,17 @@ sealed partial class TitleScreen
     {
         const string word = "IRONFIELD";
         int b = Math.Max(1, k / 6);
-        float gleam = Ui.Instant ? -99 : (time % 9f) * 30 - 12; // in font pixels, left to right
+        float gleam = Entering ? (introT - GleamAt) * 70 - 4 : Ui.Instant ? -99 : (time % 9f) * 30 - 12; // in font pixels, left to right
         bool On(int ch, int col, int row) => ch >= 0 && ch < word.Length && PixelFont.Lit(word[ch], col, row);
         for (int pass = 0; pass < 3; pass++)
             for (int ch = 0; ch < word.Length; ch++)
+            {
+                if (Hang(ch, y + 7 * k) is not int up) continue;
                 for (int row = 0; row < 7; row++)
                     for (int col = 0; col < 5; col++)
                     {
                         if (!On(ch, col, row)) continue;
-                        int px = x + (ch * 6 + col) * k, py = y + row * k;
+                        int px = x + (ch * 6 + col) * k, py = y + row * k - up;
                         if (pass == 0) { ui.Rect(new Rectangle(px + k * 3 / 4, py + k, k, k), Color.Black * 0.35f); continue; }
                         if (pass == 1) { ui.Rect(new Rectangle(px + k / 3, py + k / 2, k, k), new Color(52, 30, 18)); continue; }
                         float f = row / 6f;
@@ -148,6 +156,7 @@ sealed partial class TitleScreen
                         if (!On(ch, col + 1, row)) ui.Rect(new Rectangle(px + k - b, py, b, k), Kit.Mul(c, 0.72f));
                         if (!On(ch, col, row + 1)) ui.Rect(new Rectangle(px, py + k - b, k, b), Kit.Mul(c, 0.55f));
                     }
+            }
     }
 
     /// A sword laid under the name, hilt to the left: pommel, grip, cross and a long blade tapering to its point.
@@ -187,9 +196,9 @@ sealed partial class TitleScreen
     }
 
     /// Text with its letters set apart by `gap` pixels.
-    void Spaced(string s, float x, float y, Color c, int scale, int gap)
+    void Spaced(string s, float x, float y, Color c, int scale, int gap, int shown = 99)
     {
-        foreach (char ch in s) { ui.Text(ch.ToString(), x, y, c, scale); x += ui.TW("A", scale) + gap; }
+        foreach (char ch in s) { if (shown-- <= 0) return; ui.Text(ch.ToString(), x, y, c, scale); x += ui.TW("A", scale) + gap; }
     }
 
     /// The menu down the left: plain rows on a gilt spine; the chosen row lights and slides out.
@@ -202,14 +211,15 @@ sealed partial class TitleScreen
         for (; nav != 0; nav -= Math.Sign(nav))
             do sel = (sel + Math.Sign(nav) + Items.Length) % Items.Length; while (!can[sel]);
         int w = U(270), h = U(30), gap = U(5), totalH = Items.Length * (h + gap) - gap;
-        ui.HGrad(new Rectangle(x - U(22), y - U(10), w + U(96), totalH + U(20)), Color.Black * 0.64f, Color.Black * 0f, 4);
-        ui.HGrad(new Rectangle(x - U(10), y - U(10), w + U(40), Math.Max(1, U(1))), Kit.Gilt * 0.48f, Kit.Gilt * 0f, 4);
-        ui.HGrad(new Rectangle(x - U(10), y + totalH + U(9), w + U(40), Math.Max(1, U(1))), Kit.Gilt * 0.36f, Kit.Gilt * 0f, 4);
-        ui.Rect(new Rectangle(x - U(10), y - U(10), Math.Max(1, U(2)), totalH + U(20)), Kit.Gilt * 0.50f);
+        float fade = Furniture;
+        ui.HGrad(new Rectangle(x - U(22), y - U(10), w + U(96), totalH + U(20)), Color.Black * (0.64f * fade), Color.Black * 0f, 4);
+        ui.HGrad(new Rectangle(x - U(10), y - U(10), w + U(40), Math.Max(1, U(1))), Kit.Gilt * (0.48f * fade), Kit.Gilt * 0f, 4);
+        ui.HGrad(new Rectangle(x - U(10), y + totalH + U(9), w + U(40), Math.Max(1, U(1))), Kit.Gilt * (0.36f * fade), Kit.Gilt * 0f, 4);
+        ui.Rect(new Rectangle(x - U(10), y - U(10), Math.Max(1, U(2)), (int)((totalH + U(20)) * fade)), Kit.Gilt * 0.50f);
         int hit = -1;
         for (int i = 0; i < Items.Length; i++)
         {
-            var r = new Rectangle(x - U(10), y + i * (h + gap), w, h);
+            var r = new Rectangle(x - U(10) + RowOff(i), y + i * (h + gap), w, h);
             if (can[i] && mouseMoved && !saves.Open && !legends.Open && ui.Hover(r)) sel = i;
             bool hot = sel == i;
             float a = Ui.Anim(0x7171 + i, hot ? 1 : 0, 16);
@@ -274,7 +284,13 @@ sealed partial class TitleScreen
         if (shotFrames == 20) saves.Close();
         if (shotFrames == 24) { BeginLoading("A NEW CAMPAIGN"); loadBar = 0.62f; }
         if (shotFrames == 34) PendingShot = "loading";
-        if (shotFrames > 36 && PendingShot == null) host.Exit();
+        if (shotFrames > 36 && PendingShot == null) // the entrance, moment by moment
+        {
+            int i = (shotFrames - 37) / 2;
+            if (i >= IntroShots.Length) { host.Exit(); return; }
+            introT = IntroShots[i];
+            if ((shotFrames - 37) % 2 == 1) PendingShot = $"title-intro-{i + 1}";
+        }
     }
 
     void QbShots()

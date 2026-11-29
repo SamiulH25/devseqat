@@ -65,6 +65,7 @@ partial class MapScreen
         ui.Begin(gd.Viewport, ms.Position, click);
         try
         {
+            if (Arriving) { DrawArrival(); return; }
             // A panel has the screen to itself (docs/archive/PLAYTEST.md PT2a): the map's labels, clock, feed, minimap, captain's card,
             // company cards and contracts are drawn only while no panel is open (the panels show the crowns and men they need).
             if (panel == PanelKind.None)
@@ -80,7 +81,7 @@ partial class MapScreen
                     ui.TextC(cb, br.Center.X, br.Y + ui.U(5), new Color(255, 228, 210), 1);
                 }
                 Feed();
-                NextChip();
+                if (!C.TutorialActive) NextChip(); // Alden says what is next
                 Overview();
                 CaptainPanel();
                 Cards();

@@ -39,6 +39,13 @@ partial class BattleScreen
             DrawSpritesBasic();
             DrawLines();
         }
+        if (film != null)
+        {
+            tipUi.Begin(gd.Viewport, Point.Zero, false);
+            DrawFilm(tipUi);
+            tipUi.End();
+            return;
+        }
         FrameProf.Begin("hud");
         if (!hudSynced) SyncHud();
         else { hud.View = view; hud.Proj = proj; hud.Mouse = shotMouse ?? (shotNoMouse ? new Point(-999, -999) : ms.Position); }
@@ -49,6 +56,7 @@ partial class BattleScreen
             if (TipsHeld) return;
             tipUi.Begin(gd.Viewport, ms.Position, ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released);
             BeatCaption(tipUi);
+            DrawFirstFight(tipUi);
             BattleTutorialRibbon(tipUi);
             Tips.Draw(tipUi, tipUi.U(224)); // above the order panel and its key hints at the bottom right
             tipUi.End();
@@ -159,7 +167,7 @@ partial class BattleScreen
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
-        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
+        sh.PostToScreen(fxaa: Settings.Current.Fxaa, film != null && filmPlace is Place.Past or Place.Graves ? Sky.Grade * new Vector3(1.14f, 1.0f, 0.78f) : Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
         FrameProf.End("spritesAndPost");
     }
 
@@ -606,7 +614,7 @@ partial class BattleScreen
                         continue;
                     }
                     bool farProxy = unitLod < 0.14f && !u.Dead;
-                    var look = farProxy || puppet3D!.ExactLook ? u.Type.Look : Variety.Of(u);
+                    var look = farProxy || puppet3D!.ExactLook || u.Type.Id == "alden" ? u.Type.Look : Variety.Of(u);
                     float rear = farProxy ? 0f : RearOf(u, !forSun);
                     drawQueue3D.Add((u, h, unitLod, rear, look));
                     continue;
@@ -682,6 +690,7 @@ partial class BattleScreen
         puppet.SparseCorpse = false;
         puppet.Rear = 0;
         if (!forSun) DrawMissiles(do3D); // real arrows near the camera (BattleScreen.Arrows.cs)
+        if (do3D) FilmDressing(); // a film's tents and graves (BattleScreen.FilmScenes.cs)
         if (do3D) DrawEngines3D(); // solid lit 3D siege engines (BattleScreen.Engines3D.cs)
         foreach (var h in battle.LooseHorses) { float hh = t.Height(h.Pos); if (Seen(h.Pos, hh, 2.5f)) { if (do3D && h.Mount.Barding != "wolf") puppet3D!.DrawLooseHorse(h, hh); else puppet.DrawLooseHorse(h, hh); } }
         foreach (var h in battle.DeadHorses) { if (battle.Time > 0 && battle.Time - h.At > (forSun ? 0.75f : 3.2f)) continue; float hh = t.Height(h.Pos); if (Seen(h.Pos, hh + 1.5f, 4f)) { if (do3D && h.Barding != "wolf" && (battle.Time <= 0 || battle.Time - h.At < 0.7f)) puppet3D!.DrawDeadHorse(h, hh); else puppet.DrawDeadHorse(h, hh); } }
@@ -958,51 +967,24 @@ partial class BattleScreen
     int battleTutStep = -1;
     float battleTutTimer;
 
-    /// Interactive 4-beat tutorial ribbon during the player's very first campaign battle (Campaign/Tutorial.cs).
+    /// Your first battle from the map (Campaign/Tutorial.cs): what the first fight could not teach, drawing up and a formation.
+    /// Each lesson waits until it is done; the second gives way when the lines meet.
     void BattleTutorialRibbon(Ui u)
     {
         if (battleTutStep < 0 || battle.Winner >= 0 || battle.Options.Duel) return;
-        battleTutTimer += 1 / 60f;
-        switch (battleTutStep)
+        bool shaped = battle.Commanded.Any(s => s.Alive > 0 && s.Formation == Formation.ShieldWall);
+        if (battleTutStep == 0 && !deploying) { battleTutStep = 1; battleTutTimer = 0; }
+        if (battleTutStep == 1)
         {
-            case 0 when !deploying: battleTutStep = 1; battleTutTimer = 0; break;
-            case 1 when (command && arrows.Count > 0) || battleTutTimer > 16f: battleTutStep = 2; battleTutTimer = 0; break;
-            case 2 when battle.Commanded.Any(s => s.Formation != Formation.Line) || battleTutTimer > 14f: battleTutStep = 3; battleTutTimer = 0; break;
-            case 3 when (!command && battle.Player.Action != UnitAction.None) || battleTutTimer > 14f: battleTutStep = 4; battleTutTimer = 0; break;
-            case 4 when battleTutTimer > 3.5f: battleTutStep = -1; return;
+            if (battleTutTimer > 0) { if ((battleTutTimer += frameDt) > 1.4f) battleTutStep = -1; }
+            else if (shaped) battleTutTimer = 0.01f;
+            else if (battle.Player.EnemyDist < 12 || battle.Commanded.Any(s => s.Order == Order.Charge)) battleTutStep = -1;
         }
-        var (head, body) = battleTutStep switch
-        {
-            0 => ("BATTLE 1/4: DEPLOYMENT", "DRAG A COMPANY TO POSITION IT ON THE FIELD, THEN CLICK FIGHT AT BOTTOM-CENTER."),
-            1 => ("BATTLE 2/4: COMMAND VIEW", "PRESS TAB FOR COMMAND VIEW  •  PRESS 1-2 TO SELECT  •  RIGHT-CLICK GROUND OR FOE TO ORDER."),
-            2 => ("BATTLE 3/4: FORMATIONS", "WITH A COMPANY SELECTED, PRESS J TO CYCLE FORMATION (LINE / SHIELD WALL / OPEN RANKS)."),
-            3 => ("BATTLE 4/4: JOIN THE FIGHT", "PRESS TAB FOR PERSONAL VIEW  •  WASD MOVE  •  LMB STRIKE  •  RMB PARRY!"),
-            _ => ("FIRST BLOOD", "WELL FOUGHT, CAPTAIN! BREAK THE RAIDERS!"),
-        };
-        float slide = Ui.Instant ? 1f : Ease.OutCubic(Math.Clamp(battleTutTimer / 0.3f, 0f, 1f));
-        float pulse = Ui.Instant ? 0.85f : 0.65f + 0.35f * MathF.Sin(Ui.Now * 4.2f);
-        float flash = Ui.Instant ? 0f : MathF.Max(0f, 1f - battleTutTimer / 0.55f);
-
-        int w = Math.Min(u.W - u.U(40), Math.Max(u.TW(body, 1) + u.U(36), u.TW(head, 1) + u.U(160)));
-        int yOff = (int)((1f - slide) * -u.U(14));
-        var r = new Rectangle((u.W - w) / 2, u.U(56) + yOff, w, u.U(42));
-        u.Rect(new Rectangle(r.X - u.U(2), r.Y - u.U(2), r.Width + u.U(4), r.Height + u.U(4)), Kit.Gilt * (0.25f * pulse + 0.4f * flash));
-        u.Rect(r, Color.Lerp(Kit.IronDark, Kit.Gilt, 0.14f * flash) * 0.95f);
-        u.Panel(r, Color.Lerp(Kit.Gilt * pulse, Color.White, 0.3f * flash), u.U(2));
-        u.Rect(new Rectangle(r.X, r.Y, u.U(4), r.Height), Kit.Gilt);
-        u.Text(head, r.X + u.U(12), r.Y + u.U(7), Kit.Gilt, 1);
-
-        // 4-pip beat indicator next to SKIP.
-        int pipW = u.U(12), pipGap = u.U(3);
-        int pipX = r.Right - u.U(64) - 4 * (pipW + pipGap);
-        for (int i = 0; i < 4; i++)
-        {
-            var pr = new Rectangle(pipX + i * (pipW + pipGap), r.Y + u.U(9), pipW, u.U(4));
-            u.Rect(pr, i < battleTutStep ? Kit.Gilt : i == battleTutStep ? Color.Lerp(Kit.Gilt, Color.White, 0.4f * pulse) : Kit.Rivet * 0.55f);
-        }
-        u.Text(body, r.X + u.U(12), r.Y + u.U(23), Style.Text, 1);
-        if (battleTutStep < 4 && u.Button(new Rectangle(r.Right - u.U(56), r.Y + u.U(4), u.U(48), u.U(16)), "SKIP"))
-            battleTutStep = -1;
+        if (battleTutStep < 0) return;
+        int top = u.U(deploying ? 76 : command ? 72 : 52);
+        Coach.Draw(u, u.W / 2, top, battleTutStep == 0
+            ? new Coach.Lesson("BEFORE A BATTLE YOU CHOOSE WHERE EACH COMPANY STANDS. DRAG THEM ANYWHERE ON OUR SIDE OF THE BLUE LINE. HIGH GROUND HELPS.", "[LMB] DRAG A COMPANY   [ENTER] BEGIN", 0, 2)
+            : new Coach.Lesson("A SHIELD WALL IS HARD TO BREAK. FORM ONE BEFORE THEY REACH US.", $"[{ctl.First(Act.Formation)}] UNTIL THEY FORM A SHIELD WALL", 1, 2, Done: battleTutTimer > 0));
     }
 
     /// The siege wall's torches light the night (none by day or without a wall): see `World.Torches`.
@@ -1219,6 +1201,7 @@ partial class BattleScreen
         Spells();
         if (!hudHidden)
         {
+            LessonMarks(); // a first fight's ring (BattleScreen.FirstFight.cs)
             DeployBoundary(); // the deployment line (BattleScreen.Planning.cs)
             RouteDots();
             foreach (var s in selected) PlanHook(s);

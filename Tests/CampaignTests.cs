@@ -2217,10 +2217,15 @@ public static partial class SelfTest
         c.BeginTutorial();
         Check(c.TutorialActive && c.S.TutorialStep == 0, "BeginTutorial starts at step 0 (The March)");
 
-        // Step 0 -> 1: arriving/moving on map grants +60 crowns.
+        // Step 0 -> 1: arriving at a place grants +60 crowns.
         float g0 = c.S.Gold;
         c.S.Hours += 1;
+        c.Player.Moving = true;
         c.UpdateTutorial(persist: false);
+        Check(c.S.TutorialStep == 0, "setting off is not arriving");
+        c.Arrived = c.S.Settlements.First(s => s.Kind == SettlementKind.Town);
+        c.UpdateTutorial(persist: false);
+        c.Arrived = null;
         Check(c.S.TutorialStep == 1 && c.S.Gold == g0 + 60, "step 0 completes on march/arrival and awards 60 crowns");
 
         // Step 1 -> 2: buying food or recruiting spawns Red-Cap Raiders.
@@ -2252,6 +2257,52 @@ public static partial class SelfTest
         c2.BeginTutorial();
         c2.SkipTutorial(persist: false);
         Check(!c2.TutorialActive && c2.S.TutorialStep == -1, "SkipTutorial immediately ends the tutorial");
+    }
+
+    /// A new player's first fight (BattleFirstFight.cs): no lesson moves on until it is done, each does when it is, the captain
+    /// cannot be lost in it, and the fight at the end is won by the men you were given.
+    static void FirstFightLessons()
+    {
+        var c = Campaign.New(55);
+        int men = c.Player.Men;
+        float gold = c.S.Gold;
+        var (s, warband) = c.PrepareFirstFight();
+        var b = new Battle(s.Seed, s.Player, s.Enemy, s.Options);
+        var f = new FirstFight(b, Campaign.FirstFightFoe, warband);
+        void Run(float secs) { for (int i = 0; i < secs * 60; i++) { b.Update(1 / 60f); f.Update(); } }
+        Run(20);
+        Check(f.At == FirstFight.Step.Walk && b.Winner < 0, "nothing moves on by itself, and an empty field does not end the battle");
+        b.Player.Pos = f.Mark!.Value;
+        Run(2);
+        Check(f.At == FirstFight.Step.Strike && f.Foe is { Alive: 1 }, "at the ring the scout comes");
+        Run(60);
+        Check(f.At == FirstFight.Step.Strike && b.Player.Active, "a captain who only stands there is struck, is pulled up, and is asked again");
+        foreach (var u in f.Foe!.Units) u.Fled = true;
+        Run(1.5f);
+        Check(f.At == FirstFight.Step.Block && f.Foe is { Alive: 1 }, "then one to block");
+        foreach (var u in f.Foe!.Units) u.Fled = true;
+        Run(2.5f);
+        Check(f.Foe!.Units.Any(u => u.Active), "another comes if he is cut down unblocked");
+        b.Blocks += 2;
+        Run(1.5f);
+        Check(f.At == FirstFight.Step.Follow && !b.Units.Any(u => u.Team == 1 && u.Active), "the sparring is cleared");
+        foreach (var q in b.Commanded) q.Order = Order.Follow;
+        Run(1.5f);
+        foreach (var step in new[] { FirstFight.Step.Hold, FirstFight.Step.Command })
+        {
+            Run(5);
+            Check(f.At == step, $"{step} waits for the order");
+            var q = b.Commanded.First(); q.Order = Order.Hold; q.Anchor = f.Mark!.Value;
+            Run(1.5f);
+        }
+        Check(f.At == FirstFight.Step.Charge && f.Foe!.Alive == warband, "the Red-Caps come, all of them");
+        Run(10);
+        Check(f.At == FirstFight.Step.Charge, "they wait for your word");
+        foreach (var q in b.Commanded) { q.Order = Order.Charge; q.Target = f.Foe; }
+        Run(90);
+        Check(f.At == FirstFight.Step.Done && b.Player.Active, $"your men break them ({f.At}, winner {b.Winner})");
+        c.FirstFightWon();
+        Check(c.Player.Men == men && c.S.Gold == gold + Campaign.FirstFightGold, "nobody is lost, and the purse is yours");
     }
 
     /// Live map skirmishes (Campaign/Skirmishes.cs): AI-vs-AI clashes run incrementally over campaign hours,

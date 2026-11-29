@@ -125,6 +125,7 @@ partial class BattleScreen
         int n = quality == Quality.High ? 4 : quality == Quality.Medium ? 2 : 0;
         Array.Clear(sh.Glow); Array.Clear(sh.GlowCol);
         LightsFx();
+        FilmLights();
         if (n == 0 || glows.Count == 0) { glows.Clear(); return; }
         glows.Sort((a, b) => Weight(b).CompareTo(Weight(a)));
         for (int i = 0; i < Math.Min(n, glows.Count); i++)
@@ -150,6 +151,7 @@ partial class BattleScreen
                 ? new Vector4(p.X / vp.Width, p.Y / vp.Height, drainR, drainNow)
                 : new Vector4(0.5f, 0.5f, drainR < 0 ? -0.01f : 0, drainR < 0 ? 0 : drainNow); // behind the camera: all of it drains (a dread, none)
         }
+        if (film != null && filmPlace is Place.Past or Place.Graves) awe = new Vector4(0.5f, 0.5f, 0, 0.5f); // a film's past has lost half its colour
         return (awe, new Vector4(BeatAmount * 0.085f, shimmerNow, flash * 0.55f, 0.7f));
     }
 

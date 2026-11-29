@@ -448,6 +448,7 @@ public partial class Battle
                 if (t.Stamina <= 0) { t.Stamina = 0; Stagger(t, 0.9f, guardBreak: true); Sound(Cue.ShieldSplinter, t.Pos, priority: true); PlayerHit = ("GUARD BROKEN!", Time); Log("Guard broken!"); }
                 else
                 {
+                    Blocks++;
                     Sound(ranged ? Cue.ArrowShield : ShieldCue(t), t.Pos, priority: true);
                     if (!ranged && !lance) Stagger(a, 0.35f);
                 }

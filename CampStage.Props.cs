@@ -91,6 +91,14 @@ partial class CampStage
         }
     }
 
+    /// The props' triangles where they stand (a film's dressing on a battlefield, BattleScreen.FilmScenes.cs).
+    public Verts<VertexPNCT> PropMesh(IReadOnlyList<CampProp3D> props)
+    {
+        units3D.N = 0;
+        foreach (var p in props) DrawProp3D(p);
+        return units3D;
+    }
+
     void DrawProp3D(CampProp3D p)
     {
         var wood = MatCol(new Color(122, 84, 52), pattern: 4, metal: 0);
@@ -235,6 +243,35 @@ partial class CampStage
                 var shieldCol = MatCol(p.Tint, pattern: 4, metal: 1);
                 Box3(P(0.45f, 0.42f, 0.28f), new Vector3(0.32f, 0.36f, 0.04f), p.Yaw - 0.25f, shieldCol);
                 Box3(P(0.45f, 0.42f, 0.33f), new Vector3(0.08f, 0.08f, 0.04f), p.Yaw - 0.25f, steel);
+                break;
+            }
+            case "hearth":
+            {
+                var stone = MatCol(new Color(96, 92, 88), pattern: 0, metal: 0);
+                for (int i = 0; i < 10; i++)
+                {
+                    float a = i * MathHelper.TwoPi / 10;
+                    Box3(p.Pos + new Vector3(MathF.Cos(a) * 0.72f, 0.09f, MathF.Sin(a) * 0.72f), new Vector3(0.15f, 0.12f, 0.12f), a, stone);
+                }
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i * MathHelper.TwoPi / 5;
+                    Rod3(p.Pos + new Vector3(MathF.Cos(a) * 0.6f, 0.08f, MathF.Sin(a) * 0.6f), p.Pos + new Vector3(MathF.Cos(a) * 0.06f, 0.5f, MathF.Sin(a) * 0.06f), 0.075f, woodDark);
+                }
+                break;
+            }
+            case "grave":
+            {
+                // A long mound, higher in the middle, and a board or (gilt) a helm on a stake at its head.
+                var earth = MatCol(new Color(126, 98, 70), pattern: 0, metal: 0);
+                var along = new Vector3(MathF.Sin(p.Yaw), 0, MathF.Cos(p.Yaw));
+                Rod3(p.Pos + new Vector3(0, -0.16f, 0) - along * 0.9f, p.Pos + new Vector3(0, -0.16f, 0) + along * 0.9f, 0.46f, earth, 12);
+                for (int e = -1; e <= 1; e += 2)
+                    Lathe3(p.Pos + along * (0.9f * e) + new Vector3(0, -0.16f, 0), 0.46f, k => 0.46f * MathF.Sqrt(MathF.Max(0, 1 - k * k)), 12, 4, earth);
+                var head = p.Pos + new Vector3(0, 0, 1.05f);
+                Rod3(head, head + new Vector3(0, 0.95f, 0), 0.05f, wood);
+                if (p.Tint == Color.White) Box3(head + new Vector3(0, 0.68f, 0), new Vector3(0.26f, 0.05f, 0.04f), p.Yaw, wood);
+                else Lathe3(head + new Vector3(0, 0.82f, 0), 0.34f, k => 0.17f * MathF.Sqrt(MathF.Max(0.02f, 1 - k * k)), 8, 4, steel);
                 break;
             }
             case "log":

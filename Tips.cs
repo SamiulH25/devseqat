@@ -11,8 +11,13 @@ static class Tips
     /// (the welcome tip must not cover a battle). Set by `ScreenHost` each frame.
     public static bool InBattle;
 
+    /// Alden is teaching (a first fight, the map's first steps): the tips on the same things keep quiet, and are not shown later.
+    public static bool Taught;
+    static readonly HashSet<string> Basics = new() { "welcome", "settlement", "encounter", "upgrade", "results", "deploy", "field", "listen", "command", "cinematic", "river", "wood", "height" };
+
     public static void Show(string key, string text)
     {
+        if (Taught) { if (Basics.Contains(key) && !Settings.Current.TipsSeen.Contains(key)) Settings.Current.FirstTime(key); return; }
         if (Settings.Current.TipsSeen.Contains(key) || queue.Any(q => q.Key == key)) return;
         queue.Add((key, text, Ui.Now, InBattle));
     }

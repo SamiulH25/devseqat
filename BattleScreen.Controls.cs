@@ -563,7 +563,7 @@ partial class BattleScreen
 
         var shoulder = new Vector3(-MathF.Sin(yaw), 0, MathF.Cos(yaw)) * camShoulder; // over the right shoulder
         var fieldFocus = new Vector3(p.X, camFocusY, p.Y) + shoulder;
-        var cmdFocus = new Vector3(camFocus.X, t.Height(camFocus), camFocus.Y);
+        var cmdFocus = new Vector3(camFocus.X, t.Height(camFocus) + filmLift, camFocus.Y);
         float k = MathHelper.SmoothStep(0, 1, blend);
         var focus = Vector3.Lerp(fieldFocus, cmdFocus, k);
         float y = yaw + MathHelper.WrapAngle(camYaw - yaw) * k; // shortest way round
