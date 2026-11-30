@@ -1,0 +1,49 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "ogre_body": {
+      "meshes": [
+        "ogre_body"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ogre_head": {
+      "meshes": [
+        "ogre_head"
+      ],
+      "mode": "local",
+      "pivot": [
+        28,
+        0,
+        0
+      ]
+    },
+    "ogre_cleaver": {
+      "meshes": [
+        "ogre_cleaver"
+      ],
+      "mode": "local",
+      "pivot": [
+        56,
+        0,
+        0
+      ]
+    },
+    "ogre_forearm": {
+      "meshes": [
+        "ogre_forearm"
+      ],
+      "mode": "local",
+      "pivot": [
+        84,
+        0,
+        0
+      ]
+    }
+  }
+}

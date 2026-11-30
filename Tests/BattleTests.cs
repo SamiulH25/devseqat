@@ -5,6 +5,31 @@ namespace Ironfield;
 /// Self-tests of the battle sim: mechanics scenarios (charges, parries, flanks, cavalry, ranged), troops, sprites, full battles, replays.
 public static partial class SelfTest
 {
+    /// A cut lands with the edge: through every swing the edge faces the way the striking end is moving (drawing only).
+    static void EdgeLeadsBlow()
+    {
+        foreach (var (grip, weapon) in new[] { (Grip.One, "axe"), (Grip.One, "sword"), (Grip.Two, "daneaxe"), (Grip.Two, "greatsword"), (Grip.Pole, "halberd") })
+            foreach (var dir in new[] { AttackDir.Overhead, AttackDir.Right, AttackDir.Left })
+                foreach (bool mounted in new[] { false, true })
+                {
+                    if (grip == Grip.Pole && (mounted || dir != AttackDir.Overhead)) continue; // those are thrusts
+                    var (_, raise, strike) = Puppet.Keys(grip, dir, mounted, false);
+                    Puppet.Key At(float f) => new(raise.Alpha + (strike.Alpha - raise.Alpha) * f, raise.Pitch + (strike.Pitch - raise.Pitch) * f,
+                        raise.Yaw + (strike.Yaw - raise.Yaw) * f, raise.Reach + (strike.Reach - raise.Reach) * f);
+                    Vector3 Tip(Puppet.Key k) => Hand(k) + Puppet.WeaponDirOf(k.Pitch, k.Yaw) * 0.8f;
+                    static Vector3 Hand(Puppet.Key k) => Puppet.WeaponDirOf(k.Alpha - 90, k.Yaw) * 0.6f * k.Reach;
+                    for (float f = 0.1f; f < 0.95f; f += 0.1f)
+                    {
+                        var k = At(f);
+                        var edge = Puppet.SwingEdge(raise, strike, k, 1);
+                        var axis = Puppet.WeaponDirOf(k.Pitch, k.Yaw);
+                        var v = Tip(At(f + 0.01f)) - Tip(At(f - 0.01f));
+                        v -= axis * Vector3.Dot(v, axis);
+                        Check(edge != Vector3.Zero && Vector3.Dot(edge, Vector3.Normalize(v)) > 0.95f, $"{weapon} {dir} mounted {mounted}: the edge leads the blow at {f:0.0}");
+                    }
+                }
+    }
+
     /// Animation curves and poses (docs/archive/VISUALS.md V1-V2): easing keeps its ends, a windup ends raised, a strike overshoots,
     /// and the drawn pose never touches the sim (a killed man only remembers where the blow came from).
     static void Animation()

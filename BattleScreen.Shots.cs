@@ -8,9 +8,11 @@ namespace Ironfield;
 partial class BattleScreen
 {
     bool shotOrders, shotHold;
+    internal static int ModelProtoMode; // MODEL_PROTO (throwaway)
 
     void ShotScript()
     {
+        if (Environment.GetEnvironmentVariable("IRONFIELD_MODEL_PROTO") == "1") { ModelProtoScript(); return; } // MODEL_PROTO (throwaway)
         var b = battle;
         var cav = b.SquadsOf(1).FirstOrDefault(s => s.Cavalry) ?? b.SquadsOf(1).First();
         switch (shotIndex)
@@ -469,22 +471,66 @@ partial class BattleScreen
     }
 
     /// A live fight with the beasts: spiders and their brood mother on a shield line, a wyvern stooping on archers, a bear.
+    void ModelProtoScript() // MODEL_PROTO (throwaway)
+    {
+        switch (shotIndex)
+        {
+            case 0:
+                battle = Battle.Empty(77, new BattleOptions { Ground = TerrainParams.Meadow, Weather = new Weather(11.0f, 0f, 0.05f) });
+                SetWorld();
+                battle.Player.Pos = new Vector2(80, 80);
+                battle.AddSquad(0, Troops.Get("manor_foot"), 1, Vector2.Zero, 1, -Vector2.UnitY);
+                paused = true; hudHidden = true;
+                SetCommand(true); blend = 1;
+                camFocus = new Vector2(0, 0);
+                camYaw = MathHelper.PiOver2 + 0.42f;
+                camPitch = 0.14f;
+                zoom = 3.0f;
+                ModelProtoMode = 0;
+                shotFrames = 0; shotIndex++; break;
+            case 1 when shotFrames > 6:
+                pendingShot = "00-current"; shotIndex++; break;
+            case 2 when pendingShot == null:
+                ModelProtoMode = 1; shotFrames = 0; shotIndex++; break;
+            case 3 when shotFrames > 4:
+                pendingShot = "01-voxel-knight"; shotIndex++; break;
+            case 4 when pendingShot == null:
+                ModelProtoMode = 2; shotFrames = 0; shotIndex++; break;
+            case 5 when shotFrames > 4:
+                pendingShot = "02-lowpoly-faceted"; shotIndex++; break;
+            case 6 when pendingShot == null:
+                ModelProtoMode = 3; shotFrames = 0; shotIndex++; break;
+            case 7 when shotFrames > 4:
+                pendingShot = "03-tabletop-pawn"; shotIndex++; break;
+            case 8 when pendingShot == null:
+                ModelProtoMode = 4; shotFrames = 0; shotIndex++; break;
+            case 9 when shotFrames > 4:
+                pendingShot = "04-layered-standee"; shotIndex++; break;
+            case 10 when pendingShot == null:
+                host.Exit(); break;
+        }
+    }
+
     void BeastScene()
     {
-        battle = Battle.Empty(11);
+        battle = Battle.Empty(11, new BattleOptions
+        {
+            Ground = TerrainParams.Forest,
+            Weather = new Weather(17.8f, 0f, 0.28f),
+        });
         SetWorld();
         battle.AddSquad(0, Troops.Get("manor_foot"), 20, new Vector2(-6, -4), 10, Vector2.UnitY);
         battle.AddSquad(0, Troops.Get("commons_bowmen"), 12, new Vector2(10, -8), 6, Vector2.UnitY);
         battle.AddSquad(1, Troops.Get("spider"), 10, new Vector2(-6, 10), 5, -Vector2.UnitY).Order = Order.Charge;
         battle.AddSquad(1, Troops.Get("brood_mother"), 1, new Vector2(-6, 16), 1, -Vector2.UnitY).Order = Order.Charge;
-                battle.AddSquad(1, Troops.Get("bear"), 1, new Vector2(2, 12), 1, -Vector2.UnitY).Order = Order.Charge;
+        battle.AddSquad(1, Troops.Get("troll"), 1, new Vector2(2, 12), 1, -Vector2.UnitY).Order = Order.Charge;
         paused = false; hudHidden = true;
         SetCommand(true);
         blend = 1;
-        camFocus = new Vector2(2, 2);
-        camYaw = MathHelper.PiOver2 + 0.35f;
-        camPitch = 0.42f;
-        zoom = 34;
+        camFocus = new Vector2(0, 3);
+        camYaw = MathHelper.PiOver2 + 0.32f;
+        camPitch = 0.28f;
+        zoom = 24;
     }
 
     static readonly (string Name, int Palette, string[] Troops)[] RosterShots =

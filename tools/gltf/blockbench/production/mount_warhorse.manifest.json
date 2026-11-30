@@ -1,0 +1,142 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "horse_body": {
+      "meshes": [
+        "horse_body"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        13.6,
+        0
+      ]
+    },
+    "horse_neck": {
+      "meshes": [
+        "horse_neck"
+      ],
+      "mode": "bone",
+      "start": [
+        0,
+        15.84,
+        11.52
+      ],
+      "end": [
+        0,
+        26.08,
+        17.92
+      ],
+      "fwdHint": [
+        0,
+        0,
+        1
+      ],
+      "radialScale": 1
+    },
+    "horse_head": {
+      "meshes": [
+        "horse_head"
+      ],
+      "mode": "head",
+      "poll": [
+        0,
+        26.08,
+        17.92
+      ],
+      "muzzle": [
+        0,
+        21.28,
+        24.96
+      ]
+    },
+    "horse_leg_up": {
+      "meshes": [
+        "horse_leg_up"
+      ],
+      "mode": "bone",
+      "start": [
+        -3.04,
+        12.96,
+        8.96
+      ],
+      "end": [
+        -3.04,
+        6.56,
+        9.12
+      ],
+      "fwdHint": [
+        0,
+        0,
+        1
+      ],
+      "radialScale": 1.05
+    },
+    "horse_leg_hind_up": {
+      "meshes": [
+        "horse_leg_hind_up"
+      ],
+      "mode": "bone",
+      "start": [
+        -3.04,
+        13.28,
+        -8.96
+      ],
+      "end": [
+        -3.04,
+        6.4,
+        -9.6
+      ],
+      "fwdHint": [
+        0,
+        0,
+        1
+      ],
+      "radialScale": 1
+    },
+    "horse_leg_low": {
+      "meshes": [
+        "horse_leg_low"
+      ],
+      "mode": "bone",
+      "start": [
+        -3.04,
+        7.36,
+        9.12
+      ],
+      "end": [
+        -3.04,
+        0.32,
+        9.28
+      ],
+      "fwdHint": [
+        0,
+        0,
+        1
+      ],
+      "radialScale": 1
+    },
+    "horse_tail": {
+      "meshes": [
+        "horse_tail"
+      ],
+      "mode": "bone",
+      "start": [
+        0,
+        16.16,
+        -13.44
+      ],
+      "end": [
+        0,
+        5.6,
+        -17.28
+      ],
+      "fwdHint": [
+        0,
+        0,
+        1
+      ],
+      "radialScale": 1.3
+    }
+  }
+}

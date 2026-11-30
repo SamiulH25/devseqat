@@ -39,7 +39,7 @@ dotnet run -c Release --no-build -- --bench-3d 1500
 2. **Root transforms must be identity.** Put the pivot in the vertices. Children may have transforms; they are baked at export.
 3. **Part names are the contract.** Names must exactly match `parts.manifest.json` and the names `Mesh3D.cs` resolves. A renamed or missing part silently becomes empty in game unless the audit catches it.
 4. **No skinning or animation.** Articulation is C# code in `Puppet3D*.cs`. Anything that bends must be split at the joint.
-5. **No textures, UV-painted detail, materials colours, lights, cameras or external files.** Only POSITION, NORMAL, grayscale COLOR_0 and `material.extras.materialId` survive export. UVs are discarded and object-space procedural UVs are computed at load.
+5. **No textures, UV-painted detail, materials colours, lights, cameras or external files.** Only POSITION, NORMAL, grayscale COLOR_0 and `material.extras.materialId` survive export. UVs are discarded and object-space procedural UVs are computed at load. **Exception: Blockbench parts** (`blockbench/production/*.bbmodel`) may carry painted 64x64 textures; see the remake plan, "Painted textures".
 6. **No compressed/extended glTF.** No Draco, meshopt, sparse accessors, external buffers, non-triangle primitive modes, skins or animations. Self-contained GLB only.
 7. **Metres, +Y up, +Z forward.** Do not rescale to fit a viewer. The game expects human figures roughly 1.75 m tall at unit scale.
 8. **Normals matter.** Faces are not culled (`CullNone`), but wrong winding/normals invert the cel lighting. Export outward CCW geometry with unit normals.
@@ -58,6 +58,7 @@ The manifest assigns one pivot class to every part:
 - **`bodySpace`**: humanoid body coordinates with the unit origin at the feet. Chests, belts, skirts, shoulder layers, capes and web snares are authored at final body heights.
 - **`headJoint`**: origin at the neck/head joint; face/muzzle points +Z. Human heads, helms, plumes and beast heads use this.
 - **`grip`**: origin at the hand grip or rear end; shaft/blade runs +Y. Straight sword edges are ±X. Axes, curved blades and polearm cutting bits are ±Z (`WeaponEdgeZ` in `Mesh3D.cs`).
+  A new weapon whose striking part lies on ±Z must be added to `WeaponEdgeZ`, or men hit with its flat. Which way the edge faces in the hand comes from `Puppet.EdgeOf` (PuppetPoses.cs): down and forward at rest and in guard, along the striking end's travel in a swing (test `EdgeLeadsBlow`).
 - **`shieldFace`**: origin at shield centre; decorated face points +Z; local +Y is up. Heraldry relief is emitted slightly in front of +Z.
 - **`bodyCenter`**, **`wingRoot`**, **`emblemPlane`**, **`groundFigure`**, **`prop`**: see `parts.manifest.json`; keep the existing pivot stable unless the runtime emitter changes with it.
 

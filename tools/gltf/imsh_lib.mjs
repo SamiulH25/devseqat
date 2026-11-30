@@ -134,7 +134,12 @@ export function extractPartsFromGlb(path) {
         const colAcc = prim.attributes.COLOR_0 !== undefined ? readAccessor(glb, prim.attributes.COLOR_0) : null;
         const idxAcc = prim.indices !== undefined ? readAccessor(glb, prim.indices) : null;
         const mat = prim.material !== undefined ? json.materials?.[prim.material] : null;
-        const matId = mat?.extras?.materialId ?? 0;
+        let matId = mat?.extras?.materialId;
+        if (matId === undefined && mat?.name) {
+          const mm = /^m(\d+)\b/i.exec(mat.name) || /^m(\d+)_/i.exec(mat.name);
+          if (mm) matId = Math.min(13, Math.max(0, parseInt(mm[1], 10)));
+        }
+        matId = matId ?? 0;
 
         const triCount = idxAcc ? idxAcc.count : posAcc.count;
         const vTmp = new THREE.Vector3();

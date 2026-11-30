@@ -52,6 +52,15 @@ sealed class AnimSheet
         Swing("sword thrust", "men_at_arms", AttackDir.Thrust),
         Swing("great right", "greatswords", AttackDir.Right),
         Swing("great overhead", "greatswords", AttackDir.Overhead),
+        Swing("sword left", "men_at_arms", AttackDir.Left),
+        Swing("axe right", "clansmen", AttackDir.Right),
+        Swing("axe left", "clansmen", AttackDir.Left),
+        Swing("axe overhead", "clansmen", AttackDir.Overhead),
+        Swing("sabre right", "yurt_foot", AttackDir.Right),
+        Swing("dane axe right", "axemen", AttackDir.Right),
+        Swing("dane axe overhead", "axemen", AttackDir.Overhead),
+        Swing("halberd overhead", "royal_halberdiers", AttackDir.Overhead),
+        Swing("halberd thrust", "royal_halberdiers", AttackDir.Thrust),
         Swing("pike thrust", "pikemen", AttackDir.Thrust),
         Swing("spear+shield", "shire_billmen", AttackDir.Thrust),
         new("block", "men_at_arms", (u, k) => { u.Action = k < 0.5f ? UnitAction.Block : UnitAction.Stagger; u.HitFlash = k >= 0.5f ? 0.15f * (1 - (k - 0.5f) * 2) : 0; }),
@@ -74,6 +83,9 @@ sealed class AnimSheet
             else if (k >= 0.75f) { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 0.75f) * 4); } }, Span: 1.0f),
         new("wyvern", "wyvern", (u, k) => { u.Altitude = 1.05f; u.Vel = u.Dir * 7f; u.Anim = k; if (k >= 0.5f && k < 0.75f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k - 0.5f) * 4); }
             else if (k >= 0.75f) { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 0.75f) * 4); } }, Span: 1.2f),
+        new("troll gallop", "troll", (u, k) => { u.Vel = u.Dir * 4.5f; u.Anim = k; }, Span: 1.2f),
+        new("troll slam", "troll", (u, k) => { u.Swing = AttackDir.Overhead; if (k < 3 / 8f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k + 1 / 8f) / (3 / 8f)); } else { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 3 / 8f) / (5 / 8f)); } }, Span: 1.2f),
+        new("troll swipe", "troll", (u, k) => { u.Swing = AttackDir.Right; if (k < 3 / 8f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k + 1 / 8f) / (3 / 8f)); } else { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 3 / 8f) / (5 / 8f)); } }, Span: 1.2f),
     };
 
     record ShowcaseItem(string Label, string Body, string Legs, string Head, int Palette, bool Tabard = false, string Face = "man", string Shield = "none", string Weapon = "none", bool Plume = false, bool Cape = false, int Visage = 1, float? CamYaw = null);
@@ -361,10 +373,11 @@ sealed class AnimSheet
     {
         const float Facing = MathHelper.PiOver2;
         bool wyvern = u.Type.Look.Face == "wyvern";
+        bool brute = u.Type.Size >= 1.5f;
         bool beast = u.Type.Look.Beast;
         bool rider = u.Mounted;
-        float dist = wyvern ? 11.0f : rider ? 7.6f : beast ? 6.4f : 4.7f;
-        float y = wyvern ? 2.15f : rider ? 1.50f : beast ? 0.90f : 1.02f;
+        float dist = wyvern || brute ? 11.8f : rider ? 7.6f : beast ? 6.4f : 4.7f;
+        float y = wyvern ? 2.15f : brute ? 1.55f : rider ? 1.50f : beast ? 0.90f : 1.02f;
         float eyeLift = wyvern ? 1.3f : 0.9f;
         float a = Facing + camYaw;
         var target = new Vector3(0, y, 0);

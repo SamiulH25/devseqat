@@ -7,7 +7,8 @@
 //   aColor.rgb = resolved material albedo * baked AO
 //   aColor.a   = packed (patternId << 4) | metalQuantized(0..15)
 //                patternId: 0 = smooth, 1 = chainmail rings, 2 = lamellar/scale shingles, 3 = quilted cloth, 4 = brushed steel/wood
-//   aUV        = swim-free object-local meter coordinates (box-projected per triangle at load time)
+//   aUV        = swim-free object-local meter coordinates (box-projected per triangle at load time);
+//                x >= 100: a painted texture, cell floor(x / 100) - 1 of PaintedTex (8x16 cells), the rest its UV in tiles
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec4 vColor;
@@ -84,6 +85,13 @@ void main()
 #endif
 
 #ifdef FRAGMENT
+float Bayer4(vec2 p)
+{
+    vec2 bp = mod(floor(p), 4.0);
+    vec2 b1 = mod(bp, 2.0), b2 = floor(bp / 2.0);
+    return (mod(2.0 * b1.x + 3.0 * b1.y, 4.0) * 4.0 + mod(2.0 * b2.x + 3.0 * b2.y, 4.0) + 0.5) / 16.0;
+}
+
 void main()
 {
 #ifdef SHADOW
@@ -120,8 +128,20 @@ void main()
     vec3 albedo = vColor.rgb;
 #endif
     float specBoost = 1.0;
+    bool painted = false;
+#ifndef SKINNED
+    painted = vUV.x > 50.0;
+    if (painted)
+    {
+        float cell = floor(vUV.x / 100.0) - 1.0;
+        vec2 at = fract(vec2(vUV.x - (cell + 1.0) * 100.0, vUV.y));
+        at = clamp(at, 0.004, 0.996);
+        vec3 paint = texture2D(PaintedTex, (vec2(mod(cell, 8.0), floor(cell / 8.0)) + at) * vec2(0.125, 0.0625)).rgb * 2.0;
+        albedo *= mix(paint, vec3(1.0), smoothstep(45.0, 110.0, dist));
+    }
+#endif
 
-    if (HasUnitTex > 0.5)
+    if (HasUnitTex > 0.5 && !painted)
     {
 #ifdef SKINNED
         vec2 bumpUV = vUV;
@@ -136,7 +156,7 @@ void main()
             vec2 tile = vec2(mod(floor(patId + 0.5), 4.0), floor((patId + 0.5) / 4.0));
             bumpUV = (tile + fract(vUV * 2.4)) * vec2(0.25, 0.25);
             vec3 tex = texture2D(UnitTex, bumpUV).rgb;
-            float texStr = isClothPat ? 0.26 : 0.68;
+            float texStr = isClothPat ? 0.08 : 0.14;
             albedo *= mix(vec3(1.0), tex, detailFade * texStr);
         }
 #endif
@@ -156,9 +176,9 @@ void main()
             float det = dot(dpdx, r1);
             if (abs(det) > 1e-6)
             {
-                float bumpStr = 0.24;
+                float bumpStr = 0.09;
 #ifndef SKINNED
-                if (isClothPat) bumpStr = 0.07;
+                if (isClothPat) bumpStr = 0.03;
 #endif
                 vec2 dh = vec2(hX - hC, hY - hC) * (bumpStr * detailFade);
                 vec3 surfGrad = sign(det) * (dh.x * (r1 * duvdx.x + r2 * duvdy.x) + dh.y * (r1 * duvdx.y + r2 * duvdy.y));
@@ -168,14 +188,17 @@ void main()
     }
 
     float ndotl = dot(n, l);
-    // 4-band stepped cel shading (driven by normal-mapped n)
-    float rawLit = clamp((ndotl * 0.78 + 0.22) * mix(0.40, 1.0, sh), 0.0, 1.0);
-    float band = 0.18;
-    band += smoothstep(0.22, 0.26, rawLit) * 0.28;
-    band += smoothstep(0.50, 0.54, rawLit) * 0.30;
-    band += smoothstep(0.76, 0.80, rawLit) * 0.24;
+    // Clean 4-band stepped cel shading with tight ordered Bayer dither only at band boundaries (no surface static)
+    float rawLit = clamp((ndotl * 0.76 + 0.24) * mix(0.50, 1.0, sh), 0.0, 1.0);
+    float ditherFade = 1.0 - smoothstep(16.0, 42.0, dist);
+    float bayer = Bayer4(gl_FragCoord.xy) - 0.5;
+    float litD = rawLit + bayer * 0.042 * ditherFade;
+    float band = 0.26;
+    band += smoothstep(0.23, 0.25, litD) * 0.25;
+    band += smoothstep(0.50, 0.52, litD) * 0.26;
+    band += smoothstep(0.76, 0.78, litD) * 0.23;
 
-    if (detailFade > 0.01 && patId > 0.5 && patId < 5.5)
+    if (!painted && detailFade > 0.01 && patId > 0.5 && patId < 5.5)
     {
         if (patId < 1.5)
         {
@@ -232,25 +255,40 @@ void main()
     vec3 groundBounce = GroundColor * (0.48 + 0.28 * sunUp) + SunColor * vec3(0.10, 0.12, 0.06) * sunUp;
     groundBounce = mix(groundBounce, SkyColor * 0.85 + vec3(0.28, 0.32, 0.38) * sunUp, Look.x * 0.75);
     float hemi = n.y * 0.5 + 0.5;
-    vec3 amb = mix(groundBounce, SkyColor * 0.64, hemi) * vec3(0.88, 0.93, 1.06);
+    float camFill = max(dot(geomN, v), 0.0) * (1.0 - clamp(dot(geomN, l), 0.0, 1.0)) * 0.25;
+    vec3 amb = max(mix(groundBounce, SkyColor * 0.72, hemi) * vec3(0.90, 0.94, 1.06), vec3(0.17, 0.18, 0.19)) + (SkyColor * 0.55 + GroundColor * 0.45) * camFill;
     vec3 direct = SunColor * (band * 0.78);
 
     vec3 col = albedo * (amb + direct);
 
-    // Crisp quantized metallic specular + rain-slicked wetness sheen (Look.w) on armor, cloth, and hides.
+    // Crisp quantized metallic specular + glinting pixel highlights + chitin/scale armor band sheen.
     float wet = Look.w;
-    if (metal > 0.2 || wet > 0.01)
+    float chitin = step(1.5, patId) * step(patId, 2.5);
+    if (metal > 0.2 || wet > 0.01 || chitin > 0.5)
     {
         vec3 h = normalize(l + v);
-        float spec = pow(max(dot(n, h), 0.0), mix(16.0, 22.0, step(0.2, metal))) * sh * specBoost;
-        float specBand = smoothstep(0.34, 0.40, spec);
-        float specWeight = max(metal * 0.52, wet * 0.34);
-        col += mix(SunColor, SkyColor * 1.3, wet * 0.35) * mix(vec3(0.82, 0.88, 0.98), albedo * 1.15, 0.35) * specBand * specWeight;
+        float ndh = max(dot(n, h), 0.0);
+        float specPow = mix(16.0, 22.0, step(0.2, metal));
+        float spec = pow(ndh, specPow) * sh * specBoost;
+        float specBand = smoothstep(0.32, 0.38, spec + bayer * 0.05 * ditherFade);
+        float specWeight = max(max(metal * 0.54, wet * 0.34), chitin * 0.24);
+        col += mix(SunColor, SkyColor * 1.3, wet * 0.35) * mix(vec3(0.84, 0.90, 1.0), albedo * 1.15, 0.32) * specBand * specWeight;
+        if (metal > 0.25)
+        {
+            float gNdh = max(dot(geomN, h), 0.0);
+            float glint = pow(gNdh, 36.0) * sh;
+            float glintPx = smoothstep(0.42, 0.50, glint);
+            col += vec3(0.98, 0.99, 1.0) * SunColor * glintPx * metal * 0.96;
+        }
     }
 
-    // Stepped rim light on sun-grazing edges (gives crisp silhouette separation at dusk, night, and noon).
-    float rim = pow(1.0 - max(dot(n, v), 0.0), 2.6) * max(ndotl * 0.5 + 0.5, 0.0) * sh;
-    col += (SunColor * 0.55 + SkyColor * 0.45) * smoothstep(0.48, 0.56, rim) * 0.20;
+    // Clean geometry-normal Fresnel rim light (no bump-map sparkle aliasing on backs/dusk armor).
+    float gNdotl = dot(geomN, l);
+    float fres = pow(1.0 - max(dot(geomN, v), 0.0), 2.4);
+    float sunRim = fres * max(gNdotl * 0.5 + 0.5, 0.0) * sh;
+    float backRim = fres * smoothstep(-0.15, 0.85, dot(-v, l)) * (0.45 + 0.55 * sh);
+    col += (SunColor * 0.60 + SkyColor * 0.40) * smoothstep(0.44, 0.56, sunRim) * 0.22;
+    col += (SunColor * 0.72 + SkyColor * 0.28) * smoothstep(0.38, 0.58, backRim) * 0.26;
 
     // Night torches & moving spell glows.
     col += albedo * (TorchLight(vWorld) + GlowLight(vWorld));

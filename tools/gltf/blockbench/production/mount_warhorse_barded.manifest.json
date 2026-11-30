@@ -1,0 +1,125 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "horse_body_barded": {
+      "meshes": [
+        "horse_body_barded"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        13.6,
+        0
+      ]
+    },
+    "horse_neck_barded": {
+      "meshes": [
+        "horse_neck_barded"
+      ],
+      "mode": "bone",
+      "start": [
+        0,
+        15.84,
+        11.52
+      ],
+      "end": [
+        0,
+        26.08,
+        17.92
+      ],
+      "fwdHint": [
+        0,
+        0,
+        1
+      ],
+      "radialScale": 1
+    },
+    "horse_head_barded": {
+      "meshes": [
+        "horse_head_barded"
+      ],
+      "mode": "head",
+      "poll": [
+        0,
+        26.08,
+        17.92
+      ],
+      "muzzle": [
+        0,
+        21.28,
+        24.96
+      ]
+    },
+    "horse_body_half": {
+      "meshes": [
+        "horse_body_half"
+      ],
+      "mode": "local",
+      "pivot": [
+        28,
+        13.6,
+        0
+      ]
+    },
+    "horse_body_scale": {
+      "meshes": [
+        "horse_body_scale"
+      ],
+      "mode": "local",
+      "pivot": [
+        56,
+        13.6,
+        0
+      ]
+    },
+    "horse_neck_scale": {
+      "meshes": [
+        "horse_neck_scale"
+      ],
+      "mode": "bone",
+      "start": [
+        56,
+        15.84,
+        11.52
+      ],
+      "end": [
+        56,
+        26.08,
+        17.92
+      ],
+      "fwdHint": [
+        0,
+        0,
+        1
+      ],
+      "radialScale": 1
+    },
+    "horse_head_scale": {
+      "meshes": [
+        "horse_head_scale"
+      ],
+      "mode": "head",
+      "poll": [
+        56,
+        26.08,
+        17.92
+      ],
+      "muzzle": [
+        56,
+        21.28,
+        24.96
+      ]
+    },
+    "horse_body_fur": {
+      "meshes": [
+        "horse_body_fur"
+      ],
+      "mode": "local",
+      "pivot": [
+        84,
+        13.6,
+        0
+      ]
+    }
+  }
+}

@@ -144,7 +144,8 @@ partial class BattleScreen
         if (mainN > 0)
         {
             FrameProf.Begin("u3dDraw");
-            var (pCol, pNd) = sh.PixelTargets(pixelScale);
+            int protoScale = ModelProtoMode > 0 ? 1 : pixelScale; // MODEL_PROTO (throwaway)
+            var (pCol, pNd) = sh.PixelTargets(protoScale);
             gd.SetRenderTarget(pNd);
             gd.Clear(Color.Transparent);
             gd.SetRenderTarget(pCol);
@@ -154,7 +155,8 @@ partial class BattleScreen
             sh.Setup(sh.Unit3D, view * proj, eye, realTime, shadows, 0.45f);
             sh.Unit3D.Parameters["View"].SetValue(view);
             int instTris = DrawUnits3D(sh, sh.Unit3D, "Unit3D", shadows);
-            sh.PixelCompositeTo(sh.Scene(), pCol, pNd, pixelScale, proj, Sky.Grade);
+            Vector4? protoOutline = ModelProtoMode switch { 1 => new Vector4(0.85f, 0.85f, 0.70f, 1f), 2 => new Vector4(0f, 0f, 0.2f, 1f), 3 => new Vector4(0.35f, 0.55f, 0.85f, 1f), 4 => new Vector4(1f, 0.95f, 0.90f, 1f), _ => null }; // MODEL_PROTO (throwaway)
+            sh.PixelCompositeTo(sh.Scene(), pCol, pNd, protoScale, proj, Sky.Grade, protoOutline);
             sh.MenDrawn = true;
             gd.SetRenderTarget(sh.Scene());
             if (FrameProf.On) FrameProf.Count("u3dTris", Total3DVerts() / 3 + instTris);
@@ -604,7 +606,7 @@ partial class BattleScreen
                     float d3 = forSun || u.IsPlayer ? 0f : Vector3.Distance(new Vector3(u.Pos.X, h + 1f, u.Pos.Y), eye);
                     float unitLod = UnitLod(d3, u.IsPlayer, forSun);
                     EnsureSkinned();
-                    if (!u.Dead && !u.Fled && u.Type.Look.Face == "bear" && skinnedBear != null)
+                    if (!u.Dead && !u.Fled && u.Type.Breed == "bear" && skinnedBear != null)
                     {
                         skinnedQueue.Add((u, h, true));
                         continue;

@@ -640,7 +640,7 @@ There are no bought art, texture or pre-rendered WAV/OGG files. The images are t
   baked set loads to exactly the painted atlas. Gotchas: keep a PNG's size (the rig reads metres from pixels; `SpritesBaked`
   fails otherwise); semi-transparent pixels load premultiplied; save 8-bit, not interlaced (`Png.Decode` refuses otherwise).
   `Puppet.cs` draws each unit as part sprites on a 3D skeleton, posed from its action state.
-- **3D unit meshes:** `Data/meshes/units3d.bin` is the generated rigid modular part kit normally drawn in battle. `Mesh3D.cs` loads the
+- **3D unit meshes:** `Data/meshes/units3d.bin` is the generated rigid modular part kit normally drawn in battle; `units3d_tex.png` beside it, if there, holds its painted textures (BLOCKBENCH_REMAKE_PLAN.md). `Mesh3D.cs` loads the
   custom IMSH triangle-soup format (position, normal, material-slot id, grayscale AO), `Puppet3D.cs`/`Unit3D.cs` place parts procedurally
   for every soldier and LOD tier, and `Shaders/unit3d.glsl` resolves material slots, procedural surface detail, outlines and palette swaps.
   The sprite puppet remains for fallback paths and some effects, but it is not the 3D authoring target. Authoring, pivot spaces, material slots,

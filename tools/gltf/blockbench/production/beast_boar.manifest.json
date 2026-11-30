@@ -1,0 +1,54 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "boar_body": {
+      "meshes": [
+        "boar_torso",
+        "boar_tail",
+        "boar_mane",
+        "boar_shag"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "boar_leg": {
+      "meshes": [
+        "boar_thigh",
+        "boar_hoof",
+        "boar_legfur"
+      ],
+      "mode": "local",
+      "pivot": [
+        56,
+        0,
+        0
+      ]
+    },
+    "boar_head": {
+      "meshes": [
+        "boar_skull",
+        "boar_ear_l",
+        "boar_ear_r",
+        "boar_nose",
+        "boar_jaw",
+        "boar_eye_l",
+        "boar_eye_r",
+        "boar_browtuft",
+        "boar_tusk_l",
+        "boar_tusk_r",
+        "boar_warts",
+        "boar_cheekfur"
+      ],
+      "mode": "local",
+      "pivot": [
+        28,
+        0,
+        0
+      ]
+    }
+  }
+}

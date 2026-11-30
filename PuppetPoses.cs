@@ -110,6 +110,53 @@ sealed partial class Puppet
         };
     }
 
+    /// Where the weapon points in a pose, and where its cutting edge faces at rest: down and forward, in the plane of the arm.
+    internal static Vector3 WeaponDirOf(float pitch, float yaw) => ArmPlane(MathF.Sin(MathHelper.ToRadians(pitch)), MathF.Cos(MathHelper.ToRadians(pitch)), yaw);
+    internal static Vector3 RestEdge(float pitch, float yaw) => ArmPlane(-MathF.Cos(MathHelper.ToRadians(pitch)), MathF.Sin(MathHelper.ToRadians(pitch)), yaw);
+
+    static Vector3 ArmPlane(float up, float ahead, float yaw)
+    {
+        float r = MathHelper.ToRadians(yaw);
+        return new(ahead * MathF.Sin(r), up, ahead * MathF.Cos(r));
+    }
+
+    /// The way the striking part of the weapon travels as the arm goes from `raise` to `strike`, at the pose `at`, square to the
+    /// weapon: where the edge must face to cut. Zero when it moves along itself (a thrust).
+    internal static Vector3 SwingEdge(Key raise, Key strike, Key at, float reach)
+    {
+        const float step = 0.02f, arm = 0.6f;
+        Vector3 Tip(Key k) => ArmPlane(-MathF.Cos(MathHelper.ToRadians(k.Alpha)), MathF.Sin(MathHelper.ToRadians(k.Alpha)), k.Yaw) * arm * k.Reach
+            + WeaponDirOf(k.Pitch, k.Yaw) * reach * 0.8f;
+        var next = new Key(at.Alpha + (strike.Alpha - raise.Alpha) * step, at.Pitch + (strike.Pitch - raise.Pitch) * step,
+            at.Yaw + (strike.Yaw - raise.Yaw) * step, at.Reach + (strike.Reach - raise.Reach) * step);
+        var dir = WeaponDirOf(at.Pitch, at.Yaw);
+        var v = Tip(next) - Tip(at);
+        var e = v - dir * Vector3.Dot(v, dir);
+        return e.LengthSquared() < v.LengthSquared() * 0.12f ? Vector3.Zero : Vector3.Normalize(e);
+    }
+
+    /// Which way the cutting edge faces in this pose: the way the blow is travelling, eased from and back to rest.
+    internal static Vector3 EdgeOf(Unit u, Pose p, float phase, float reach)
+    {
+        var rest = RestEdge(p.WeapB, p.Yaw);
+        if (u.Action is not (UnitAction.Windup or UnitAction.Active or UnitAction.Recover) || u.Swing == AttackDir.Thrust) return rest;
+        var grip = Look.GripOf(u.Type.Look.Weapon);
+        if (grip is Grip.Thrown) grip = u.Type.Look.Weapon == "throwing_axe" ? Grip.One : Grip.Pole;
+        bool backhand = u.Swing == AttackDir.Left || (u.Swing != AttackDir.Right && phase > 0.5f);
+        var (_, raise, strike) = Keys(grip, u.Swing, u.Mounted, u.Type.HasShield, backhand);
+        var edge = SwingEdge(raise, strike, new Key(p.ArmA, p.WeapB, p.Yaw, p.Reach), reach);
+        if (edge == Vector3.Zero) return rest;
+        float k = 1;
+        if (u.Action == UnitAction.Windup && !u.IsPlayer)
+            k = Math.Clamp((1 - u.ActionTimer / MathF.Max(0.05f, u.WindupDuration > 0 ? u.WindupDuration : u.Type.Windup)) / 0.5f, 0, 1);
+        else if (u.Action == UnitAction.Recover)
+            k = Math.Clamp(u.ActionTimer / MathF.Max(0.05f, u.IsPlayer ? 0.28f : u.Type.Recover) / 0.5f, 0, 1);
+        // Turned about the weapon, so the edge never jumps or passes through nothing on the way.
+        var dir = WeaponDirOf(p.WeapB, p.Yaw);
+        float a = MathF.Atan2(Vector3.Dot(Vector3.Cross(rest, edge), dir), Vector3.Dot(rest, edge)) * Ease.InOut(k);
+        return rest * MathF.Cos(a) + Vector3.Cross(dir, rest) * MathF.Sin(a);
+    }
+
     /// Continuous pose from the unit's action state (docs/archive/VISUALS.md V2). `now` is the battle clock and `phase` a per-man
     /// 0..1 number, so idles and strides never move in step; `winner` is the team that has won (it cheers), or -1.
     /// Windups ease in and hold at the top; the strike snaps through and overshoots (follow-through); the body leans into it.
@@ -204,13 +251,13 @@ sealed partial class Puppet
                 float up = Ease.InOut(Math.Clamp(k / 0.85f, 0f, 1f));
                 var teleRaise = u.Swing switch
                 {
-                    AttackDir.Overhead => raise with { Pitch = raise.Pitch + 14f },
-                    AttackDir.Thrust => raise with { Reach = raise.Reach * 0.72f },
-                    AttackDir.Left => raise with { Yaw = raise.Yaw - 18f },
-                    _ => raise with { Yaw = raise.Yaw + 18f },
+                    AttackDir.Overhead => raise with { Pitch = raise.Pitch + 20f },
+                    AttackDir.Thrust => raise with { Reach = raise.Reach * 0.65f },
+                    AttackDir.Left => raise with { Yaw = raise.Yaw - 24f },
+                    _ => raise with { Yaw = raise.Yaw + 24f },
                 };
                 arm = u.IsPlayer ? Lerp(raise, teleRaise, up) : Lerp(idle, teleRaise, up);
-                leanZ -= (u.Swing == AttackDir.Overhead ? 12f : 9.5f) * up * lean;
+                leanZ -= (u.Swing == AttackDir.Overhead ? 15f : 12f) * up * lean;
                 leanX += (two ? 11f : 6.5f) * side * up;
                 break;
             }
@@ -219,7 +266,7 @@ sealed partial class Puppet
                 // CR6: Physical Active sweep driven directly by SwingProgress (0 -> 1).
                 float f = Ease.OutBack(Math.Clamp(u.SwingProgress, 0f, 1f));
                 arm = Lerp(raise, strike, f);
-                leanZ += 16f * MathF.Sin(Math.Clamp(u.SwingProgress, 0f, 1f) * MathF.PI) * lean;
+                leanZ += 20f * MathF.Sin(Math.Clamp(u.SwingProgress, 0f, 1f) * MathF.PI) * lean;
                 leanX += (two ? 10f : 5.5f) * side * (1f - 2f * Math.Clamp(u.SwingProgress, 0f, 1f));
                 break;
             }

@@ -1,0 +1,38 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "troll_body": {
+      "meshes": [
+        "troll_body"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "troll_head": {
+      "meshes": [
+        "troll_head"
+      ],
+      "mode": "local",
+      "pivot": [
+        28,
+        0,
+        0
+      ]
+    },
+    "troll_forearm": {
+      "meshes": [
+        "troll_forearm"
+      ],
+      "mode": "local",
+      "pivot": [
+        56,
+        0,
+        0
+      ]
+    }
+  }
+}

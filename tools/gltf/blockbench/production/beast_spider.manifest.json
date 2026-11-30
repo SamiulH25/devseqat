@@ -1,0 +1,49 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "spider_abdomen": {
+      "meshes": [
+        "abdomen",
+        "abdomen_mark",
+        "abdomen_spines",
+        "spinnerets",
+        "abdomen_bristles"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "spider_head": {
+      "meshes": [
+        "thorax",
+        "jaws",
+        "fangs",
+        "eyes",
+        "palps",
+        "eyes_small"
+      ],
+      "mode": "local",
+      "pivot": [
+        28,
+        0,
+        0
+      ]
+    },
+    "spider_leg": {
+      "meshes": [
+        "leg",
+        "leg_tip",
+        "leg_spurs"
+      ],
+      "mode": "local",
+      "pivot": [
+        56,
+        0,
+        0
+      ]
+    }
+  }
+}

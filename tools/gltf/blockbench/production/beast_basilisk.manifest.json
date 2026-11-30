@@ -1,0 +1,35 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "basilisk_body": {
+      "meshes": [
+        "bk_torso",
+        "bk_plates",
+        "bk_belly",
+        "bk_sidespines"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "basilisk_head": {
+      "meshes": [
+        "bk_skull",
+        "bk_jaw",
+        "bk_teeth",
+        "bk_gold",
+        "bk_crest",
+        "bk_headplates"
+      ],
+      "mode": "local",
+      "pivot": [
+        28,
+        0,
+        0
+      ]
+    }
+  }
+}

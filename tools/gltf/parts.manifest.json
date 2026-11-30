@@ -1164,6 +1164,7 @@
       "pivot": "unitBone",
       "maxTris": 380
     },
+    "werewolf_head": {"module": "beasts", "pivot": "headJoint", "maxTris": 360},
     "brute_body": {
       "module": "beasts",
       "pivot": "bodyCenter",
@@ -1204,6 +1205,10 @@
       "pivot": "grip",
       "maxTris": 300
     },
+    "ogre_forearm": {"module": "beasts", "pivot": "unitBone", "maxTris": 220},
+    "troll_body": {"module": "beasts", "pivot": "bodyCenter", "maxTris": 440},
+    "troll_head": {"module": "beasts", "pivot": "headJoint", "maxTris": 360},
+    "troll_forearm": {"module": "beasts", "pivot": "unitBone", "maxTris": 220},
     "head_broad": {
       "module": "heads",
       "pivot": "headJoint",

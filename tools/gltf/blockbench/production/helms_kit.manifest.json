@@ -1,0 +1,642 @@
+{
+ "scale": 0.0625,
+ "parts": {
+  "helm_cap": {
+   "mode": "own",
+   "meshes": [
+    "cap_shell",
+    {
+     "mesh": "cap_roll",
+     "at": [
+      0,
+      0.3,
+      0
+     ],
+     "scale": [
+      0.93,
+      0.75,
+      0.93
+     ]
+    }
+   ]
+  },
+  "helm_hood": {
+   "mode": "own",
+   "meshes": [
+    "hood_shell",
+    "liripipe"
+   ]
+  },
+  "helm_kettle": {
+   "mode": "own",
+   "meshes": [
+    "bowl_round",
+    "kettle_brim"
+   ]
+  },
+  "helm_kettle_bevor": {
+   "mode": "own",
+   "meshes": [
+    "bowl_round",
+    "kettle_brim",
+    "bevor",
+    "aventail"
+   ]
+  },
+  "helm_sallet": {
+   "mode": "own",
+   "meshes": [
+    "sallet_shell",
+    "visor_sallet",
+    "slit_sallet",
+    "bevor"
+   ]
+  },
+  "helm_sallet_crest": {
+   "mode": "own",
+   "meshes": [
+    "sallet_shell",
+    "visor_sallet",
+    "slit_sallet",
+    "bevor",
+    {
+     "mesh": "comb",
+     "slot": 6
+    }
+   ]
+  },
+  "helm_rose_sallet": {
+   "mode": "own",
+   "meshes": [
+    "sallet_shell",
+    "visor_sallet",
+    "slit_sallet",
+    "bevor",
+    {
+     "mesh": "brow_band",
+     "slot": 6
+    },
+    {
+     "mesh": "rose",
+     "slot": 1
+    }
+   ]
+  },
+  "helm_dragon": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "sallet_shell",
+     "slot": 5
+    },
+    {
+     "mesh": "visor_sallet",
+     "slot": 5
+    },
+    "slit_sallet",
+    {
+     "mesh": "bevor",
+     "slot": 5
+    },
+    "dragon_crest"
+   ]
+  },
+  "helm_greathelm": {
+   "mode": "own",
+   "meshes": [
+    "great_barrel",
+    "dark_face",
+    "great_cross",
+    "top_band"
+   ]
+  },
+  "helm_greathelm_wings": {
+   "mode": "own",
+   "meshes": [
+    "great_barrel",
+    "dark_face",
+    "great_cross",
+    "top_band",
+    "wings"
+   ]
+  },
+  "helm_greathelm_sun": {
+   "mode": "own",
+   "meshes": [
+    "great_barrel",
+    "dark_face",
+    "great_cross",
+    "top_band",
+    "sun_disc"
+   ]
+  },
+  "helm_greathelm_horns": {
+   "mode": "own",
+   "meshes": [
+    "great_barrel",
+    "dark_face",
+    "great_cross",
+    "top_band",
+    "horns"
+   ]
+  },
+  "helm_hollow_crown": {
+   "mode": "own",
+   "meshes": [
+    "great_barrel",
+    "dark_face",
+    "great_cross",
+    "crown"
+   ]
+  },
+  "helm_austere_greathelm": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "great_barrel",
+     "slot": 5
+    },
+    "dark_face",
+    {
+     "mesh": "great_cross",
+     "slot": 4
+    }
+   ]
+  },
+  "helm_tarn_cowl": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "hood_shell",
+     "slot": 2
+    },
+    {
+     "mesh": "face_mask",
+     "slot": 5
+    }
+   ]
+  },
+  "helm_nasal": {
+   "mode": "own",
+   "meshes": [
+    "bowl_cone",
+    "nasal",
+    "aventail",
+    {
+     "mesh": "brow_band",
+     "slot": 5
+    }
+   ]
+  },
+  "helm_spangen": {
+   "mode": "own",
+   "meshes": [
+    "bowl_round",
+    "spangen_ribs",
+    "brow_band",
+    "spectacles",
+    "aventail"
+   ]
+  },
+  "helm_spangen_horns": {
+   "mode": "own",
+   "meshes": [
+    "bowl_round",
+    "spangen_ribs",
+    "brow_band",
+    {
+     "mesh": "nasal",
+     "slot": 6
+    },
+    "aventail",
+    "horns"
+   ]
+  },
+  "helm_vendel": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "bowl_round",
+     "slot": 5
+    },
+    {
+     "mesh": "comb",
+     "slot": 6
+    },
+    "brow_band",
+    "spectacles",
+    {
+     "mesh": "cheeks",
+     "slot": 5
+    },
+    "aventail"
+   ]
+  },
+  "helm_coif": {
+   "mode": "own",
+   "meshes": [
+    "coif_top",
+    "aventail"
+   ]
+  },
+  "helm_turban": {
+   "mode": "own",
+   "meshes": [
+    "turban_wrap",
+    {
+     "mesh": "bowl_cone",
+     "slot": 4,
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "scale": [
+      0.62,
+      0.95,
+      0.62
+     ]
+    },
+    "turban_tail",
+    {
+     "mesh": "rose",
+     "slot": 6,
+     "at": [
+      0,
+      -0.5,
+      0.4
+     ],
+     "scale": [
+      0.6,
+      0.6,
+      1
+     ]
+    }
+   ]
+  },
+  "helm_spike_turban": {
+   "mode": "own",
+   "meshes": [
+    "bowl_cone",
+    {
+     "mesh": "turban_wrap",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      0.95,
+      0.8,
+      0.95
+     ]
+    },
+    "aventail",
+    {
+     "mesh": "spike",
+     "slot": 6,
+     "at": [
+      0,
+      0.8,
+      0
+     ]
+    }
+   ]
+  },
+  "helm_furcap": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "bowl_cone",
+     "slot": 1,
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      0.95,
+      0.9,
+      0.95
+     ]
+    },
+    "fur_band"
+   ]
+  },
+  "helm_bearhead": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "cap_shell",
+     "slot": 10
+    },
+    "bear_face"
+   ]
+  },
+  "helm_wolfsworn": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "bowl_round",
+     "slot": 5
+    },
+    {
+     "mesh": "bear_face",
+     "slot": 11
+    },
+    "aventail"
+   ]
+  },
+  "helm_morion": {
+   "mode": "own",
+   "meshes": [
+    "bowl_round",
+    "morion_brim",
+    {
+     "mesh": "comb",
+     "slot": 4
+    }
+   ]
+  },
+  "helm_cabasset": {
+   "mode": "own",
+   "meshes": [
+    "bowl_tall",
+    {
+     "mesh": "kettle_brim",
+     "slot": 4,
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "scale": [
+      0.86,
+      0.8,
+      0.86
+     ]
+    },
+    {
+     "mesh": "brow_band",
+     "slot": 6,
+     "at": [
+      0,
+      0.5,
+      0
+     ]
+    }
+   ]
+  },
+  "helm_barbute": {
+   "mode": "own",
+   "meshes": [
+    "barbute_shell",
+    {
+     "mesh": "comb",
+     "slot": 4,
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      0.9
+     ]
+    }
+   ]
+  },
+  "helm_armet": {
+   "mode": "own",
+   "meshes": [
+    "armet_shell",
+    "dark_face",
+    "visor_armet",
+    "slit_armet"
+   ]
+  },
+  "helm_lily_armet": {
+   "mode": "own",
+   "meshes": [
+    "armet_shell",
+    "dark_face",
+    "visor_armet",
+    "slit_armet",
+    {
+     "mesh": "brow_band",
+     "slot": 6,
+     "at": [
+      0,
+      1.0,
+      0
+     ],
+     "scale": [
+      0.96,
+      1,
+      0.94
+     ]
+    },
+    "lily"
+   ]
+  },
+  "helm_bascinet": {
+   "mode": "own",
+   "meshes": [
+    "bowl_tall",
+    {
+     "mesh": "armet_shell",
+     "slot": 4
+    },
+    "dark_face",
+    "visor_hound",
+    "aventail"
+   ]
+  },
+  "helm_steppe": {
+   "mode": "own",
+   "meshes": [
+    "bowl_cone",
+    "brow_band",
+    "ear_flaps",
+    {
+     "mesh": "spike",
+     "slot": 6,
+     "at": [
+      0,
+      1.6,
+      0
+     ],
+     "scale": [
+      0.8,
+      0.75,
+      0.8
+     ]
+    }
+   ]
+  },
+  "helm_steppe_plumed": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "bowl_cone",
+     "slot": 5
+    },
+    "brow_band",
+    "aventail",
+    {
+     "mesh": "spike",
+     "slot": 6,
+     "at": [
+      0,
+      1.8,
+      0
+     ],
+     "scale": [
+      0.8,
+      0.7,
+      0.8
+     ]
+    },
+    {
+     "mesh": "horsehair",
+     "slot": 1,
+     "at": [
+      0,
+      1.6,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.8,
+      0.6
+     ]
+    }
+   ]
+  },
+  "helm_tug": {
+   "mode": "own",
+   "meshes": [
+    "bowl_cone",
+    "brow_band",
+    "ear_flaps",
+    "horsehair"
+   ]
+  },
+  "helm_sky_mask": {
+   "mode": "own",
+   "meshes": [
+    "bowl_cone",
+    "face_mask",
+    "aventail",
+    {
+     "mesh": "dark_face",
+     "at": [
+      0,
+      0,
+      -0.6
+     ]
+    },
+    "brow_band"
+   ]
+  },
+  "helm_falcon_kulah": {
+   "mode": "own",
+   "meshes": [
+    "bowl_cone",
+    "brow_band",
+    {
+     "mesh": "nasal",
+     "slot": 6
+    },
+    "aventail",
+    "falcon_wings",
+    {
+     "mesh": "spike",
+     "slot": 6,
+     "at": [
+      0,
+      1.4,
+      0
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    }
+   ]
+  },
+  "helm_spike": {
+   "mode": "own",
+   "meshes": [
+    "bowl_round",
+    "spike",
+    "neck_lames",
+    "brow_peak",
+    {
+     "mesh": "cheeks",
+     "slot": 5
+    }
+   ]
+  },
+  "helm_lantern_burgonet": {
+   "mode": "own",
+   "meshes": [
+    "bowl_round",
+    {
+     "mesh": "comb",
+     "slot": 6
+    },
+    "brow_peak",
+    "cheeks",
+    "neck_lames"
+   ]
+  },
+  "helm_brigand_hat": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "cap_shell",
+     "slot": 2,
+     "at": [
+      0,
+      0.5,
+      0
+     ]
+    },
+    {
+     "mesh": "hat_brim",
+     "slot": 2
+    },
+    {
+     "mesh": "brow_band",
+     "slot": 7,
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "scale": [
+      0.98,
+      0.7,
+      0.98
+     ]
+    },
+    {
+     "mesh": "quill",
+     "slot": 3
+    }
+   ]
+  },
+  "plume": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "plume_feather",
+     "slot": 1
+    }
+   ]
+  }
+ }
+}

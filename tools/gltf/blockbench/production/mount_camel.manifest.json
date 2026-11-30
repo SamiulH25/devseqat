@@ -1,0 +1,54 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "camel_body": {
+      "meshes": [
+        "camel_body"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        13.6,
+        0
+      ]
+    },
+    "camel_neck": {
+      "meshes": [
+        "camel_neck"
+      ],
+      "mode": "bone",
+      "start": [
+        0,
+        13.92,
+        11.52
+      ],
+      "end": [
+        0,
+        28,
+        19.84
+      ],
+      "fwdHint": [
+        0,
+        0,
+        1
+      ],
+      "radialScale": 1
+    },
+    "camel_head": {
+      "meshes": [
+        "camel_head"
+      ],
+      "mode": "head",
+      "poll": [
+        0,
+        28,
+        19.84
+      ],
+      "muzzle": [
+        0,
+        24.48,
+        26.24
+      ]
+    }
+  }
+}

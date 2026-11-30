@@ -20,6 +20,8 @@ sealed class Shading : IDisposable
 
     public readonly Effect World, Sprite, Sky, Post, Unit3D, InstancedUnit3D, SkinnedUnit3D, PixelPost;
     public readonly Texture2D WhiteTex, HumanTex;
+    /// The monsters' painted textures (docs/BLOCKBENCH_REMAKE_PLAN.md), a multiply over the palette: mid grey = unchanged.
+    public readonly Texture2D PaintedTex;
     public readonly RenderTarget2D ShadowMap;
     public Matrix LightView, LightViewProj;
     public Vector3 LightEye;
@@ -45,6 +47,18 @@ sealed class Shading : IDisposable
             if (File.Exists(p)) return File.ReadAllText(p);
         }
         throw new FileNotFoundException("shader not found", file);
+    }
+
+    /// The painted atlas at its full 8x16 cells: packs from before 2026-11-30 carry only the top half.
+    static Texture2D FullAtlas(GraphicsDevice gd, Texture2D tex)
+    {
+        if (tex.Height >= tex.Width * 2) return tex;
+        var px = new Color[tex.Width * tex.Height];
+        tex.GetData(px);
+        var full = new Texture2D(gd, tex.Width, tex.Width * 2);
+        full.SetData(0, new Rectangle(0, 0, tex.Width, tex.Height), px, 0, px.Length);
+        tex.Dispose();
+        return full;
     }
 
     public Shading(GraphicsDevice gd)
@@ -94,17 +108,21 @@ sealed class Shading : IDisposable
             if (File.Exists(hp)) { using var hfs = File.OpenRead(hp); HumanTex = Texture2D.FromStream(gd, hfs); break; }
         }
 
+        if (MeshKit3D.PaintedTexPath() is { } painted) { using var pfs = File.OpenRead(painted); PaintedTex = FullAtlas(gd, Texture2D.FromStream(gd, pfs)); }
+        else { PaintedTex = new Texture2D(gd, 1, 1); PaintedTex.SetData(new[] { new Color(128, 128, 128) }); }
+        var paintedSlot = new TextureSlot("PaintedTex", 4, SamplerState.PointClamp);
+
         var unitTexSlot = new TextureSlot("UnitTex", 2, SamplerState.PointClamp);
         var lit3D = lit.Concat(new[] { Uniform.Mat4("View"), Uniform.Float("HasUnitTex") }).ToArray();
         Unit3D = GlslEffect.Create(gd, "unit3d", common + Source("unit3d.glsl"), lit3D,
-            new[] { shadowTex, unitTexSlot },
+            new[] { shadowTex, unitTexSlot, paintedSlot },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aNormal", VertexElementUsage.Normal),
                     new Attribute("aColor", VertexElementUsage.Color), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("Unit3D"), new GlslEffect.Technique("Unit3DShadow", "SHADOW"));
 
         var palTexSlot = new TextureSlot("PalTex", 3, SamplerState.PointClamp);
         InstancedUnit3D = GlslEffect.Create(gd, "instanced_unit3d", common + Source("unit3d.glsl"), lit3D,
-            new[] { shadowTex, unitTexSlot, palTexSlot },
+            new[] { shadowTex, unitTexSlot, palTexSlot, paintedSlot },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aNormal", VertexElementUsage.Normal),
                     new Attribute("aColor", VertexElementUsage.Color), new Attribute("aUV", VertexElementUsage.TextureCoordinate),
                     new Attribute("iRow0", VertexElementUsage.TextureCoordinate, 1), new Attribute("iRow1", VertexElementUsage.TextureCoordinate, 2),
@@ -205,6 +223,7 @@ sealed class Shading : IDisposable
         p["Look"]?.SetValue(new Vector4(Ironfield.Sky.Snow, NearDetail ? 1 : 0, Ironfield.Sky.Night, Ironfield.Sky.Rain));
         if (p["GroundMap"] is { } gm) gm.SetValue(GroundMap ?? Blank(gd));
         bool useHuman = (fx == Unit3D || fx == InstancedUnit3D) && HumanTex != WhiteTex;
+        p["PaintedTex"]?.SetValue(PaintedTex);
         p["UnitTex"]?.SetValue(useHuman ? HumanTex : WhiteTex);
         p["HasUnitTex"]?.SetValue(useHuman ? 1f : 0f);
     }
@@ -347,7 +366,7 @@ sealed class Shading : IDisposable
 
     public void Dispose()
     {
-        World.Dispose(); Sprite.Dispose(); Sky.Dispose(); Post.Dispose(); Unit3D.Dispose(); InstancedUnit3D.Dispose(); SkinnedUnit3D.Dispose(); PixelPost.Dispose(); WhiteTex.Dispose(); if (HumanTex != WhiteTex) HumanTex.Dispose();
+        World.Dispose(); Sprite.Dispose(); Sky.Dispose(); Post.Dispose(); Unit3D.Dispose(); InstancedUnit3D.Dispose(); SkinnedUnit3D.Dispose(); PixelPost.Dispose(); WhiteTex.Dispose(); if (HumanTex != WhiteTex) HumanTex.Dispose(); PaintedTex.Dispose();
         ShadowMap.Dispose(); scene?.Dispose(); pixelScene?.Dispose(); pixelNormDepth?.Dispose();
     }
 }

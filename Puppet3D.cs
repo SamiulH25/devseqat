@@ -344,6 +344,7 @@ sealed partial class Puppet3D
     public bool TryDraw(Unit u, float ground, Look? preLook = null)
     {
         if (u.Fled || u.Raised) return true;
+        if (BattleScreen.ModelProtoMode > 0 && !ShadowOnly && !u.IsPlayer) { DrawModelProto(u, ground, BattleScreen.ModelProtoMode); return true; } // MODEL_PROTO (throwaway)
         var look = preLook ?? (ExactLook ? u.Type.Look : Variety.Of(u));
         float phase = Ease.Hash(u.Index);
         if (u.Dead)
@@ -397,6 +398,8 @@ sealed partial class Puppet3D
             DrawFallen3D(u, ground, size, phase, palIdx, look, lm);
             return true;
         }
+
+        if (TryDrawAnimatedHumanoid(u, ground, size, palIdx, look, lm)) return true;
 
         float mountTurn = u.Mounted ? MathHelper.WrapAngle(u.Heading - u.ViewHeading) : 0f;
         float lift = ground;
@@ -647,7 +650,7 @@ sealed partial class Puppet3D
         if (!ExactLook && !u.IsPlayer && !u.IsLeader && !u.Hero)
         {
             int seed = Variety.Seed(u);
-            if (lm.ShldVarGroup == 1) // Heavy plate knights vary Gothic, Fluted, Dark & Long-Tasset plate harnesses!
+            if (lm.ShldVarGroup == 1 && !lm.HasTabard) // Heavy plate knights without surcoats vary Gothic, Fluted & Dark plate harnesses!
             {
                 if ((seed % 3) == 1 && kit.ChestPoolPlate.Length > 0) chestMesh = kit.ChestPoolPlate[Math.Abs(seed * 5 + 1) % kit.ChestPoolPlate.Length];
                 if ((seed % 3) == 2 && kit.SkirtPoolPlate.Length > 0) skirtMesh = kit.SkirtPoolPlate[Math.Abs(seed * 13 + 2) % kit.SkirtPoolPlate.Length];
@@ -896,7 +899,7 @@ sealed partial class Puppet3D
             float flutter = MathF.Sin(Now * 9f + phase * MathF.Tau) * 0.12f;
             var pennantHint = Vector3.Normalize(Vector3.Lerp(new Vector3(0.12f + flutter, 0.05f, -1f), new Vector3(0.32f + flutter, 0.94f, -0.10f), couchK));
             var lanceMesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Get("weapon_lance");
-            EmitWeapon(lanceMesh, wHand - lanceDir * MathHelper.Lerp(0.42f, 0.04f, couchK), lanceDir, pennantHint, edgeAlongZ: true);
+            EmitWeapon(lanceMesh, wHand - lanceDir * MathHelper.Lerp(0.42f, 0.04f, couchK), lanceDir, lm.WeaponEdgeZ ? pennantHint : -pennantHint, lm.WeaponEdgeZ); // a pennon flies from -X
             if (u.Type.HasShield && lm.HasShield)
                 EmitShield(lm, palIdx, offHand + new Vector3(-0.07f, 0.02f, 0.06f), -58f, u.StuckArrows, false);
             return true;
@@ -930,16 +933,8 @@ sealed partial class Puppet3D
 
         if (!p.Empty && lm.Weapon.Length > 0)
         {
-            // Align weapon cutting edge cleanly into the active swing plane (Right/Left horizontal, Overhead vertical, Thrust sleek).
-            Vector3 edgeHint = (u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover)
-                ? u.Swing switch
-                {
-                    AttackDir.Right => RotY(new Vector3(-0.96f, -0.26f, 0f), p.Yaw),
-                    AttackDir.Left => RotY(new Vector3(0.96f, -0.26f, 0f), p.Yaw),
-                    AttackDir.Thrust => lm.WeaponEdgeZ ? Vector3.Down : RotY(new Vector3(0.88f, -0.45f, 0f), p.Yaw),
-                    _ => RotY(new Vector3(0f, -MathF.Cos(Rad(p.WeapB)), MathF.Sin(Rad(p.WeapB))), p.Yaw), // Overhead chop edge forward/down
-                }
-                : RotY(new Vector3(0.62f, -0.22f, 0.75f), p.Yaw);
+            // The edge faces the way the blow travels (Puppet.EdgeOf), so a cut never lands with the flat.
+            Vector3 edgeHint = Puppet.EdgeOf(u, p, phase, lm.BladeReach);
             EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
 
             // Crisp 3D steel slash-arc ribbons (CR6: driven directly by UnitAction.Active SwingProgress 0..1).
@@ -980,9 +975,10 @@ sealed partial class Puppet3D
         if (u.Type.HasShield && lm.HasShield)
         {
             Vector3 shPos = p.ShieldUp ? offHand + new Vector3(0.04f, 0.02f, 0.11f) : offHand + new Vector3(-0.03f, 0.00f, 0.06f);
-            float shYaw = p.ShieldUp ? (14f - hitRecoil * 16f) : (-34f + twist * 0.35f - stagger * 22f);
-            float shPitch = p.ShieldUp ? (-12f + hitRecoil * 22f) : (-6f + runFactor * 12f + stagger * 18f);
-            float shRoll = p.ShieldUp ? (8f - hitRecoil * 14f) : (6f - legNorm * 6f * walkFactor - stagger * 16f);
+            float idleJitter = !ExactLook && u.Action == UnitAction.None ? (unitIdHash - 0.5f) : 0f;
+            float shYaw = p.ShieldUp ? (14f - hitRecoil * 16f) : (-62f + twist * 0.35f - stagger * 22f + idleJitter * 16f);
+            float shPitch = p.ShieldUp ? (-12f + hitRecoil * 22f) : (-6f + runFactor * 12f + stagger * 18f + idleJitter * 10f);
+            float shRoll = p.ShieldUp ? (8f - hitRecoil * 14f) : (6f - legNorm * 6f * walkFactor - stagger * 16f + idleJitter * 8f);
             EmitShield(lm, palIdx, shPos, shYaw, u.StuckArrows, false, shPitch, shRoll);
         }
 
@@ -1098,7 +1094,7 @@ sealed partial class Puppet3D
             2 => MeshKit3D.PatPlateRiveted,
             _ => MeshKit3D.PatClothCheck,
         };
-        EmitLocal(lm.Shield, pos, sR, sU, sF, 1f, 1f, 1f, shieldPat);
+        EmitLocal(lm.Shield, pos, sR, sU, sF, 1.12f, 1.12f, 1.0f, shieldPat);
 
         if (Detail <= 1 && lm.ShieldKind is not ("shield_rotella" or "shield_kalkan" or "shield_lantern_pavise" or "shield_tarn_kite"))
         {
@@ -1107,12 +1103,12 @@ sealed partial class Puppet3D
             {
                 (float ey, float ez, float sx, float sy) = lm.ShieldKind switch
                 {
-                    "shield_pavise" or "shield_lantern_pavise" => (-0.02f, 0.080f, 1.15f, 1.55f),
-                    "shield_tower" => (0.14f, 0.082f, 0.92f, 1.05f),
-                    "shield_kite" or "shield_tarn_kite" => (0.04f, 0.070f, 0.86f, 1.05f),
-                    "shield_round" => (0.00f, 0.068f, 0.85f, 0.85f),
-                    "shield_kalkan" or "shield_sun_kalkan" => (0.00f, 0.095f, 0.72f, 0.72f),
-                    _ => (0.02f, 0.070f, 0.94f, 0.94f), // heater
+                    "shield_pavise" or "shield_lantern_pavise" => (-0.02f, 0.096f, 1.26f, 1.68f),
+                    "shield_tower" => (0.14f, 0.104f, 1.08f, 1.22f),
+                    "shield_kite" or "shield_tarn_kite" => (0.04f, 0.094f, 1.20f, 1.36f),
+                    "shield_round" => (0.00f, 0.090f, 1.12f, 1.12f),
+                    "shield_kalkan" or "shield_sun_kalkan" => (0.00f, 0.106f, 0.92f, 0.92f),
+                    _ => (0.02f, 0.092f, 1.28f, 1.28f), // heater
                 };
                 Vector3 ePos = pos + sU * ey + sF * ez;
                 EmitLocal(emb, ePos, sR, sU, sF, sx, sy, 1f);
@@ -1654,7 +1650,7 @@ sealed partial class Puppet3D
             var dock = new Vector3(0, y - rock + 0.16f, -0.84f);
             float tailTipY = y - rock - 0.50f + gait * 0.44f + MathF.Sin(anim * MathF.Tau - 1.1f) * 0.07f * gait;
             float tailTipZ = -1.08f - gait * 0.62f;
-            EmitBone(kit.HorseTail, dock, new Vector3(swish, tailTipY, tailTipZ), Vector3.UnitZ);
+            EmitBone(kit.HorseTail, dock, new Vector3(swish, tailTipY, tailTipZ), Vector3.UnitZ, 1.30f);
         }
 
         return (Saddle + bob) * hScale * Scale;
@@ -1776,5 +1772,130 @@ sealed partial class Puppet3D
         RunSlider("Slider 0.50", _ => 0.50f);
         RunSlider("Slider 0.25", _ => 0.25f);
         RunSlider("Slider 0.10", _ => 0.10f);
+    }
+
+    // ---------- MODEL_PROTO (throwaway): 4 brand-new procedural 3D hero model designs ----------
+    static readonly MeshKit3D.Vert[][] ProtoMeshes = new MeshKit3D.Vert[5][];
+    void DrawModelProto(Unit u, float ground, int mode)
+    {
+        UnitMatTable.Fill(u.Team, 0, 0, false, Color.White, palCols); palDirty = true;
+        unitIdHash = 0.5f;
+        Frame(u.Pos, u.ViewFacing, ground, Scale);
+        var mesh = ProtoMeshes[mode] ??= BuildModelProtoMesh(mode);
+        EmitLocal(mesh, Vector3.Zero, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
+    }
+
+    static MeshKit3D.Vert[] BuildModelProtoMesh(int mode)
+    {
+        var list = new List<MeshKit3D.Vert>();
+        void Tri(Vector3 a, Vector3 b, Vector3 c, Color col, byte mat = 0)
+        {
+            var n = Vector3.Cross(b - a, c - a);
+            if (n.LengthSquared() < 1e-8f) return;
+            n.Normalize();
+            list.Add(new MeshKit3D.Vert(a, n, a.X + a.Y, a.Z + a.Y, col.R, col.G, col.B, mat));
+            list.Add(new MeshKit3D.Vert(b, n, b.X + b.Y, b.Z + b.Y, col.R, col.G, col.B, mat));
+            list.Add(new MeshKit3D.Vert(c, n, c.X + c.Y, c.Z + c.Y, col.R, col.G, col.B, mat));
+        }
+        void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col, byte mat = 0) { Tri(a, b, c, col, mat); Tri(a, c, d, col, mat); }
+        void Box(Vector3 c, Vector3 s, Color col, byte mat = 0)
+        {
+            float hx = s.X * 0.5f, hy = s.Y * 0.5f, hz = s.Z * 0.5f;
+            Vector3 p000 = c + new Vector3(-hx, -hy, -hz), p100 = c + new Vector3(hx, -hy, -hz);
+            Vector3 p010 = c + new Vector3(-hx,  hy, -hz), p110 = c + new Vector3(hx,  hy, -hz);
+            Vector3 p001 = c + new Vector3(-hx, -hy,  hz), p101 = c + new Vector3(hx, -hy,  hz);
+            Vector3 p011 = c + new Vector3(-hx,  hy,  hz), p111 = c + new Vector3(hx,  hy,  hz);
+            Quad(p001, p101, p111, p011, col, mat);
+            Quad(p100, p000, p010, p110, col, mat);
+            Quad(p000, p001, p011, p010, col, mat);
+            Quad(p101, p100, p110, p111, col, mat);
+            Quad(p011, p111, p110, p010, col, mat);
+            Quad(p000, p100, p101, p001, col, mat);
+        }
+        void Taper(Vector3 botC, float rx0, float rz0, Vector3 topC, float rx1, float rz1, int segs, Color col, byte mat = 0)
+        {
+            for (int i = 0; i < segs; i++)
+            {
+                float a0 = i * MathF.Tau / segs, a1 = (i + 1) * MathF.Tau / segs;
+                Vector3 b0 = botC + new Vector3(MathF.Cos(a0) * rx0, 0, MathF.Sin(a0) * rz0);
+                Vector3 b1 = botC + new Vector3(MathF.Cos(a1) * rx0, 0, MathF.Sin(a1) * rz0);
+                Vector3 t0 = topC + new Vector3(MathF.Cos(a0) * rx1, 0, MathF.Sin(a0) * rz1);
+                Vector3 t1 = topC + new Vector3(MathF.Cos(a1) * rx1, 0, MathF.Sin(a1) * rz1);
+                Quad(b0, b1, t1, t0, col, mat);
+                if (rx1 > 0.001f) Tri(topC, t1, t0, col, mat);
+                Tri(botC, b0, b1, col, mat);
+            }
+        }
+
+        Color steel = new(196, 204, 214), darkSteel = new(118, 126, 138), blue = new(44, 88, 178), gold = new(224, 182, 74);
+        Color leather = new(112, 74, 46), wood = new(126, 86, 52), skin = new(218, 178, 146), visor = new(28, 28, 34);
+
+        if (mode == 1) // 1: Voxel-Block Knight
+        {
+            Box(new(-0.18f, 0.12f, 0.04f), new(0.20f, 0.24f, 0.28f), leather);
+            Box(new( 0.18f, 0.12f, 0.04f), new(0.20f, 0.24f, 0.28f), leather);
+            Box(new(-0.18f, 0.42f, 0f), new(0.18f, 0.40f, 0.18f), darkSteel);
+            Box(new( 0.18f, 0.42f, 0f), new(0.18f, 0.40f, 0.18f), darkSteel);
+            Box(new(0f, 0.92f, 0f), new(0.62f, 0.62f, 0.36f), blue);
+            Box(new(0f, 0.72f, 0.01f), new(0.65f, 0.10f, 0.39f), leather);
+            Box(new(0f, 0.72f, 0.21f), new(0.14f, 0.12f, 0.04f), gold);
+            Box(new(-0.42f, 1.12f, 0f), new(0.26f, 0.24f, 0.32f), steel);
+            Box(new( 0.42f, 1.12f, 0f), new(0.26f, 0.24f, 0.32f), steel);
+            Box(new(0f, 1.54f, 0f), new(0.48f, 0.50f, 0.48f), steel);
+            Box(new(0f, 1.54f, 0.245f), new(0.32f, 0.08f, 0.02f), visor);
+            Box(new(0f, 1.44f, 0.245f), new(0.08f, 0.20f, 0.02f), visor);
+            Box(new(0f, 1.86f, -0.02f), new(0.12f, 0.18f, 0.44f), blue);
+            Box(new(-0.48f, 0.96f, 0.26f), new(0.10f, 0.78f, 0.56f), blue);
+            Box(new(-0.54f, 0.96f, 0.26f), new(0.03f, 0.62f, 0.12f), gold);
+            Box(new(-0.54f, 1.04f, 0.26f), new(0.03f, 0.12f, 0.44f), gold);
+            Box(new(0.46f, 0.90f, 0.18f), new(0.14f, 0.18f, 0.14f), leather);
+            Box(new(0.46f, 1.02f, 0.26f), new(0.26f, 0.08f, 0.08f), gold);
+            Box(new(0.46f, 1.46f, 0.38f), new(0.06f, 0.86f, 0.14f), steel);
+        }
+        else if (mode == 2) // 2: Sleek Low-Poly Faceted Knight
+        {
+            Taper(new(-0.15f, 0f, 0f), 0.10f, 0.12f, new(-0.14f, 0.78f, 0f), 0.13f, 0.13f, 6, darkSteel);
+            Taper(new( 0.15f, 0f, 0f), 0.10f, 0.12f, new( 0.14f, 0.78f, 0f), 0.13f, 0.13f, 6, darkSteel);
+            Taper(new(0f, 0.74f, 0f), 0.20f, 0.14f, new(0f, 1.38f, 0f), 0.34f, 0.20f, 6, steel);
+            Taper(new(0f, 0.46f, 0f), 0.28f, 0.20f, new(0f, 0.80f, 0f), 0.21f, 0.15f, 6, blue);
+            Taper(new(-0.36f, 1.24f, 0f), 0.14f, 0.14f, new(-0.42f, 1.42f, 0f), 0.04f, 0.04f, 5, steel);
+            Taper(new( 0.36f, 1.24f, 0f), 0.14f, 0.14f, new( 0.42f, 1.42f, 0f), 0.04f, 0.04f, 5, steel);
+            Taper(new(0f, 1.40f, 0f), 0.17f, 0.20f, new(0f, 1.82f, -0.04f), 0.05f, 0.06f, 6, steel);
+            Quad(new(-0.10f, 1.54f, 0.18f), new(0.10f, 1.54f, 0.18f), new(0.06f, 1.62f, 0.16f), new(-0.06f, 1.62f, 0.16f), visor);
+            Tri(new(-0.44f, 0.56f, 0.18f), new(-0.48f, 1.26f, 0.02f), new(-0.42f, 1.26f, 0.38f), blue);
+            Tri(new(-0.44f, 0.56f, 0.18f), new(-0.42f, 1.26f, 0.38f), new(-0.38f, 1.22f, 0.20f), gold);
+            Taper(new(0.42f, 0.96f, 0.18f), 0.03f, 0.03f, new(0.46f, 1.98f, 0.46f), 0.005f, 0.005f, 4, steel);
+            Box(new(0.42f, 0.98f, 0.18f), new(0.24f, 0.05f, 0.05f), gold);
+        }
+        else if (mode == 3) // 3: Tabletop Sculpted Chess/Boardgame Miniature
+        {
+            Taper(new(0f, 0.00f, 0f), 0.52f, 0.52f, new(0f, 0.10f, 0f), 0.46f, 0.46f, 14, wood);
+            Taper(new(0f, 0.10f, 0f), 0.44f, 0.44f, new(0f, 0.16f, 0f), 0.40f, 0.40f, 14, darkSteel);
+            Taper(new(0f, 0.16f, 0f), 0.36f, 0.30f, new(0f, 0.88f, 0f), 0.24f, 0.18f, 10, blue);
+            Taper(new(0f, 0.86f, 0f), 0.24f, 0.18f, new(0f, 1.34f, 0f), 0.32f, 0.22f, 10, steel);
+            Taper(new(-0.34f, 1.18f, 0f), 0.14f, 0.14f, new(-0.34f, 1.36f, 0f), 0.10f, 0.10f, 8, gold);
+            Taper(new( 0.34f, 1.18f, 0f), 0.14f, 0.14f, new( 0.34f, 1.36f, 0f), 0.10f, 0.10f, 8, gold);
+            Taper(new(0f, 1.36f, 0f), 0.20f, 0.20f, new(0f, 1.72f, 0f), 0.16f, 0.16f, 10, steel);
+            Taper(new(0f, 1.72f, -0.02f), 0.06f, 0.18f, new(0f, 1.98f, -0.10f), 0.02f, 0.24f, 8, blue);
+            Box(new(-0.38f, 0.88f, 0.22f), new(0.08f, 0.72f, 0.46f), blue);
+            Box(new(-0.43f, 0.92f, 0.22f), new(0.03f, 0.52f, 0.28f), gold);
+            Box(new(0.42f, 1.24f, 0.22f), new(0.07f, 0.84f, 0.12f), steel);
+        }
+        else // 4: 2.5D Layered Diorama Standee
+        {
+            Box(new(0f, 0.04f, 0f), new(0.76f, 0.08f, 0.44f), wood);
+            Box(new(0f, 0.84f, -0.10f), new(0.58f, 1.10f, 0.04f), darkSteel);
+            Box(new(-0.14f, 0.44f, -0.03f), new(0.16f, 0.68f, 0.05f), leather);
+            Box(new( 0.14f, 0.44f, -0.03f), new(0.16f, 0.68f, 0.05f), leather);
+            Box(new(0f, 1.02f, 0.02f), new(0.50f, 0.60f, 0.07f), blue);
+            Box(new(0f, 1.02f, 0.06f), new(0.24f, 0.28f, 0.03f), gold);
+            Box(new(0f, 1.54f, 0.04f), new(0.30f, 0.34f, 0.07f), skin);
+            Box(new(0f, 1.66f, 0.05f), new(0.38f, 0.20f, 0.09f), steel);
+            Box(new(-0.34f, 0.96f, 0.14f), new(0.42f, 0.58f, 0.05f), blue);
+            Box(new(-0.34f, 0.96f, 0.17f), new(0.28f, 0.42f, 0.03f), gold);
+            Box(new(0.36f, 1.24f, 0.12f), new(0.10f, 0.88f, 0.04f), steel);
+            Box(new(0.36f, 0.86f, 0.12f), new(0.24f, 0.06f, 0.05f), gold);
+        }
+        return list.ToArray();
     }
 }

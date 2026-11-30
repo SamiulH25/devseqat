@@ -1,0 +1,2155 @@
+{
+ "parts": {
+  "chest_tunic": {
+   "mode": "own",
+   "meshes": [
+    "torso",
+    "collar",
+    "placket"
+   ]
+  },
+  "chest_leather": {
+   "mode": "own",
+   "meshes": [
+    "torso_jerkin",
+    "collar_leather",
+    {
+     "mesh": "lapels",
+     "slot": 11
+    },
+    {
+     "mesh": "yoke",
+     "slot": 12
+    }
+   ]
+  },
+  "chest_brigandine": {
+   "mode": "own",
+   "meshes": [
+    "torso_brig",
+    "collar_mail",
+    "studs",
+    "yoke"
+   ]
+  },
+  "chest_mail": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "torso_mail",
+     "scale": [
+      1.04,
+      1,
+      1.02
+     ]
+    },
+    "dagged"
+   ]
+  },
+  "chest_surcoat": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "torso_surcoat",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      0.99,
+      1,
+      0.95
+     ]
+    },
+    {
+     "mesh": "gorget",
+     "slot": 5,
+     "at": [
+      0,
+      1.2,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.95,
+      0.9
+     ]
+    },
+    {
+     "mesh": "vneck",
+     "slot": 3,
+     "at": [
+      0,
+      0,
+      -0.12
+     ]
+    },
+    {
+     "mesh": "vfill",
+     "at": [
+      0,
+      0,
+      -0.12
+     ]
+    }
+   ]
+  },
+  "chest_plate": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    "breast",
+    "back",
+    "plackart",
+    "flange",
+    "gorget",
+    "straps"
+   ]
+  },
+  "chest_plate_fluted": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    "breast_fluted",
+    "back_fluted",
+    "plackart",
+    "flange",
+    "gorget",
+    "straps"
+   ]
+  },
+  "chest_plate_dark": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    {
+     "mesh": "breast",
+     "slot": 5
+    },
+    {
+     "mesh": "back",
+     "slot": 5
+    },
+    {
+     "mesh": "plackart",
+     "slot": 5
+    },
+    {
+     "mesh": "flange",
+     "slot": 13
+    },
+    {
+     "mesh": "gorget",
+     "slot": 5
+    },
+    "straps"
+   ]
+  },
+  "chest_plate_gilded": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    "breast",
+    "back",
+    "plackart",
+    {
+     "mesh": "flange",
+     "slot": 6
+    },
+    {
+     "mesh": "gorget",
+     "slot": 6
+    },
+    "straps"
+   ]
+  },
+  "chest_breastplate": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under_quilt",
+     "scale": [
+      0.98,
+      1,
+      0.95
+     ]
+    },
+    "breast",
+    "plackart",
+    "collar"
+   ]
+  },
+  "shld_collar_cloth": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "mantle",
+     "slot": 2,
+     "at": [
+      0,
+      2.2399999999999993,
+      0
+     ],
+     "scale": [
+      0.97,
+      0.9,
+      0.97
+     ]
+    }
+   ]
+  },
+  "shld_cowl_cloth": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "mantle",
+     "slot": 2,
+     "at": [
+      0,
+      -1.120000000000001,
+      0
+     ],
+     "scale": [
+      0.95,
+      1.05,
+      0.95
+     ]
+    }
+   ]
+  },
+  "shld_linen_shawl": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "mantle_shawl",
+     "at": [
+      0,
+      -2.6880000000000024,
+      0
+     ],
+     "scale": [
+      0.93,
+      1.12,
+      0.93
+     ]
+    }
+   ]
+  },
+  "shld_tarn_mantle": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "mantle",
+     "slot": 1,
+     "at": [
+      0,
+      -1.120000000000001,
+      0
+     ],
+     "scale": [
+      0.98,
+      1.05,
+      0.98
+     ]
+    }
+   ]
+  },
+  "shld_mail_aventail": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "mantle_mail",
+     "at": [
+      0,
+      -2.2500000000000018,
+      0
+     ],
+     "scale": [
+      1.0,
+      1.1,
+      1.0
+     ]
+    },
+    {
+     "mesh": "spaulder_scale",
+     "slot": 4,
+     "scale": [
+      1.02,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "spaulder_scale",
+     "slot": 4,
+     "scale": [
+      -1.02,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "shld_gorget_steel": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "gorget",
+     "at": [
+      0,
+      -1.2,
+      0
+     ],
+     "scale": [
+      1.2,
+      1.06,
+      1.2
+     ]
+    },
+    {
+     "mesh": "haute",
+     "at": [
+      0,
+      2.6,
+      0
+     ],
+     "scale": [
+      0.92,
+      0.86,
+      0.95
+     ]
+    },
+    {
+     "mesh": "haute",
+     "at": [
+      0,
+      2.6,
+      0
+     ],
+     "scale": [
+      -0.92,
+      0.86,
+      0.95
+     ]
+    }
+   ]
+  },
+  "shld_pauldrons_steel": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "cop",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "cop",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "shld_pauldrons_gilded": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "cop",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "cop",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "slot": 6,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "slot": 6,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "haute",
+     "slot": 6,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "haute",
+     "slot": 6,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "shld_pauldrons_fluted": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "cop",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "cop",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "haute",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "haute",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "shld_pauldrons_dark": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "cop",
+     "slot": 5,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "cop",
+     "slot": 5,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "slot": 5,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "slot": 5,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "haute",
+     "slot": 13,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "haute",
+     "slot": 13,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "shld_pauldrons_lance": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "cop",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "cop",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    "grandguard",
+    {
+     "mesh": "haute",
+     "slot": 6,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "haute",
+     "slot": 6,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "shld_pauldrons_hollow": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "cop",
+     "slot": 5,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "cop",
+     "slot": 5,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "slot": 5,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lames",
+     "slot": 5,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "spike",
+     "slot": 6,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "spike",
+     "slot": 6,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "shld_lamellar": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "spaulder",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "spaulder",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "mantle_lam",
+     "at": [
+      0,
+      5.6,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.75,
+      0.82
+     ]
+    }
+   ]
+  },
+  "shld_scale": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "spaulder_scale",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "spaulder_scale",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "mantle_scale",
+     "at": [
+      0,
+      5.6,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.75,
+      0.82
+     ]
+    }
+   ]
+  },
+  "shld_fur_mantle": {
+   "mode": "own",
+   "meshes": [
+    "fur"
+   ]
+  },
+  "shld_fur_collar": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "fur",
+     "at": [
+      0,
+      6.244000000000001,
+      0
+     ],
+     "scale": [
+      0.7,
+      0.72,
+      0.74
+     ]
+    }
+   ]
+  },
+  "shld_wolf_mantle": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "fur",
+     "slot": 12,
+     "at": [
+      0,
+      2.23,
+      0
+     ],
+     "scale": [
+      0.96,
+      0.9,
+      0.96
+     ]
+    },
+    {
+     "mesh": "wolfhead",
+     "slot": 11,
+     "at": [
+      2.3,
+      0.6,
+      1.3
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "tail",
+     "slot": 11,
+     "at": [
+      1.0,
+      6.5,
+      0.2
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "tail",
+     "slot": 11,
+     "at": [
+      -1.0,
+      6.5,
+      0.2
+     ],
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "belt_leather": {
+   "mode": "own",
+   "meshes": [
+    "belt",
+    "buckle",
+    "pouch"
+   ]
+  },
+  "belt_pouch": {
+   "mode": "own",
+   "meshes": [
+    "belt",
+    "buckle",
+    "pouch",
+    "tail"
+   ]
+  },
+  "belt_gilded": {
+   "mode": "own",
+   "meshes": [
+    "belt_plaque",
+    {
+     "mesh": "buckle",
+     "slot": 3
+    }
+   ]
+  },
+  "belt_sash_trim": {
+   "mode": "own",
+   "meshes": [
+    "belt_sash",
+    "knot"
+   ]
+  },
+  "belt_sash_dark": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "belt_sash",
+     "slot": 2
+    },
+    {
+     "mesh": "knot_dark",
+     "slot": 3
+    }
+   ]
+  },
+  "belt_plate": {
+   "mode": "own",
+   "meshes": [
+    "belt",
+    "buckle",
+    {
+     "mesh": "buckle",
+     "slot": 6,
+     "at": [
+      2.1,
+      2.6,
+      0
+     ],
+     "scale": [
+      0.6,
+      0.8,
+      0.75
+     ]
+    },
+    {
+     "mesh": "buckle",
+     "slot": 6,
+     "at": [
+      -2.1,
+      2.6,
+      0
+     ],
+     "scale": [
+      -0.6,
+      0.8,
+      0.75
+     ]
+    },
+    "tail"
+   ]
+  },
+  "belt_baldric": {
+   "mode": "own",
+   "meshes": [
+    "belt",
+    "buckle",
+    "baldric",
+    "tail"
+   ]
+  },
+  "belt_cross_straps": {
+   "mode": "own",
+   "meshes": [
+    "belt",
+    "buckle",
+    "baldric",
+    {
+     "mesh": "baldric",
+     "slot": 12,
+     "scale": [
+      -1,
+      1,
+      1.02
+     ]
+    },
+    {
+     "mesh": "buckle",
+     "slot": 6,
+     "at": [
+      0,
+      5.4,
+      0.6
+     ],
+     "scale": [
+      0.9,
+      0.85,
+      0.9
+     ]
+    }
+   ]
+  },
+  "belt_stole": {
+   "mode": "own",
+   "meshes": [
+    "belt_sash",
+    {
+     "mesh": "knot",
+     "slot": 2
+    },
+    {
+     "mesh": "panel",
+     "slot": 3,
+     "at": [
+      -1.5,
+      1.5,
+      -0.35
+     ],
+     "scale": [
+      0.36,
+      0.9,
+      1
+     ]
+    },
+    {
+     "mesh": "panel",
+     "slot": 3,
+     "at": [
+      1.5,
+      1.5,
+      -0.35
+     ],
+     "scale": [
+      0.36,
+      0.9,
+      1
+     ]
+    }
+   ]
+  },
+  "skirt_tunic": {
+   "mode": "own",
+   "meshes": [
+    "gores"
+   ]
+  },
+  "skirt_mail": {
+   "mode": "own",
+   "meshes": [
+    "gores_mail"
+   ]
+  },
+  "skirt_fauld_steel": {
+   "mode": "own",
+   "meshes": [
+    "fauld",
+    {
+     "mesh": "tasset",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "tasset",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "gores_mail",
+     "at": [
+      0,
+      1.848,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.86,
+      0.82
+     ]
+    }
+   ]
+  },
+  "skirt_fauld_gilded": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "fauld",
+     "slot": 6
+    },
+    {
+     "mesh": "tasset",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "tasset",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "gores_mail",
+     "at": [
+      0,
+      1.848,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.86,
+      0.82
+     ]
+    }
+   ]
+  },
+  "skirt_fauld_dark": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "fauld",
+     "slot": 5
+    },
+    {
+     "mesh": "tasset",
+     "slot": 5,
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "tasset",
+     "slot": 5,
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "gores_mail",
+     "slot": 13,
+     "at": [
+      0,
+      0.6600000000000006,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.95,
+      0.82
+     ]
+    }
+   ]
+  },
+  "skirt_fauld_long": {
+   "mode": "own",
+   "meshes": [
+    "fauld",
+    {
+     "mesh": "tasset",
+     "at": [
+      0,
+      -4.4,
+      0
+     ],
+     "scale": [
+      1,
+      1.4,
+      1
+     ]
+    },
+    {
+     "mesh": "tasset",
+     "at": [
+      0,
+      -4.4,
+      0
+     ],
+     "scale": [
+      -1,
+      1.4,
+      1
+     ]
+    },
+    {
+     "mesh": "gores_mail",
+     "at": [
+      0,
+      1.3199999999999996,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.9,
+      0.82
+     ]
+    }
+   ]
+  },
+  "skirt_fauld_hollow": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "fauld",
+     "slot": 5
+    },
+    {
+     "mesh": "tasset",
+     "slot": 5,
+     "at": [
+      0,
+      -1.1,
+      0
+     ],
+     "scale": [
+      0.9,
+      1.1,
+      1
+     ]
+    },
+    {
+     "mesh": "tasset",
+     "slot": 5,
+     "at": [
+      0,
+      -1.1,
+      0
+     ],
+     "scale": [
+      -0.9,
+      1.1,
+      1
+     ]
+    },
+    {
+     "mesh": "gores_mail",
+     "slot": 13,
+     "at": [
+      0,
+      0.6600000000000006,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.95,
+      0.82
+     ]
+    }
+   ]
+  },
+  "skirt_lamellar": {
+   "mode": "own",
+   "meshes": [
+    "gores_lam",
+    {
+     "mesh": "tasset_lam",
+     "at": [
+      0,
+      -1.3,
+      0
+     ],
+     "scale": [
+      1.1,
+      1.15,
+      1.05
+     ]
+    },
+    {
+     "mesh": "tasset_lam",
+     "at": [
+      0,
+      -1.3,
+      0
+     ],
+     "scale": [
+      -1.1,
+      1.15,
+      1.05
+     ]
+    },
+    {
+     "mesh": "tasset_lam",
+     "at": [
+      0,
+      -1.3,
+      0
+     ],
+     "scale": [
+      1.1,
+      1.15,
+      -1.0
+     ]
+    },
+    {
+     "mesh": "tasset_lam",
+     "at": [
+      0,
+      -1.3,
+      0
+     ],
+     "scale": [
+      -1.1,
+      1.15,
+      -1.0
+     ]
+    }
+   ]
+  },
+  "skirt_scale": {
+   "mode": "own",
+   "meshes": [
+    "gores_scale"
+   ]
+  },
+  "skirt_deel": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "gores_robe",
+     "at": [
+      0,
+      -1.9799999999999986,
+      0
+     ],
+     "scale": [
+      1.0,
+      1.15,
+      1.0
+     ]
+    },
+    {
+     "mesh": "panel",
+     "slot": 3,
+     "at": [
+      1.0,
+      0,
+      0.2
+     ],
+     "scale": [
+      0.35,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "skirt_kaftan": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "gores_robe",
+     "at": [
+      0,
+      -2.9039999999999995,
+      0
+     ],
+     "scale": [
+      0.99,
+      1.22,
+      0.99
+     ]
+    }
+   ]
+  },
+  "skirt_tabard": {
+   "mode": "own",
+   "meshes": [
+    "panel",
+    {
+     "mesh": "panel",
+     "at": [
+      0,
+      0,
+      0.3
+     ],
+     "scale": [
+      -1,
+      1,
+      -1
+     ]
+    }
+   ]
+  },
+  "skirt_tarn_scapular": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "panel",
+     "scale": [
+      1.1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "panel_scap",
+     "slot": 2,
+     "at": [
+      0,
+      0,
+      0.2
+     ],
+     "scale": [
+      0.5,
+      0.98,
+      1
+     ]
+    },
+    {
+     "mesh": "panel",
+     "at": [
+      0,
+      0,
+      0.3
+     ],
+     "scale": [
+      -1.1,
+      1,
+      -1
+     ]
+    }
+   ]
+  },
+  "chest_plate_lily": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    "breast",
+    "back",
+    "plackart",
+    {
+     "mesh": "flange",
+     "slot": 6
+    },
+    {
+     "mesh": "gorget",
+     "slot": 6
+    },
+    "straps",
+    {
+     "mesh": "lily",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      0.12
+     ]
+    }
+   ]
+  },
+  "chest_plate_vespran": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    "breast",
+    "back",
+    "plackart",
+    {
+     "mesh": "flange",
+     "slot": 3
+    },
+    {
+     "mesh": "gorget",
+     "slot": 3
+    },
+    "straps",
+    {
+     "mesh": "star",
+     "slot": 3,
+     "at": [
+      0,
+      0,
+      0.12
+     ]
+    }
+   ]
+  },
+  "chest_plate_tarn": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    {
+     "mesh": "breast",
+     "slot": 5
+    },
+    {
+     "mesh": "back",
+     "slot": 5
+    },
+    {
+     "mesh": "plackart",
+     "slot": 5
+    },
+    {
+     "mesh": "flange",
+     "slot": 13
+    },
+    {
+     "mesh": "gorget",
+     "slot": 4
+    },
+    "straps",
+    {
+     "mesh": "cross",
+     "slot": 4,
+     "at": [
+      0,
+      0,
+      0.12
+     ]
+    }
+   ]
+  },
+  "chest_plate_lantern": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    "breast",
+    "back",
+    "plackart",
+    {
+     "mesh": "flange",
+     "slot": 6
+    },
+    {
+     "mesh": "gorget",
+     "slot": 6
+    },
+    "straps",
+    {
+     "mesh": "lantern",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      0.12
+     ]
+    }
+   ]
+  },
+  "chest_plate_hollow": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.95,
+      1,
+      0.9
+     ]
+    },
+    {
+     "mesh": "void",
+     "slot": 13
+    },
+    {
+     "mesh": "breast_hollow",
+     "slot": 5
+    },
+    {
+     "mesh": "back",
+     "slot": 5
+    },
+    {
+     "mesh": "plackart",
+     "slot": 5
+    },
+    {
+     "mesh": "flange",
+     "slot": 5
+    },
+    {
+     "mesh": "gorget",
+     "slot": 5
+    },
+    {
+     "mesh": "crown",
+     "slot": 6
+    }
+   ]
+  },
+  "chest_mirror": {
+   "mode": "own",
+   "meshes": [
+    "torso_mail",
+    {
+     "mesh": "disc",
+     "slot": 4,
+     "at": [
+      0,
+      0,
+      0.4
+     ]
+    },
+    {
+     "mesh": "disc",
+     "slot": 4,
+     "at": [
+      0,
+      0,
+      -0.2
+     ],
+     "scale": [
+      -1,
+      1,
+      -1
+     ]
+    }
+   ]
+  },
+  "chest_mirror_qadir": {
+   "mode": "own",
+   "meshes": [
+    "t_kaz",
+    {
+     "mesh": "disc",
+     "slot": 6,
+     "at": [
+      0,
+      -1.8,
+      0.4
+     ],
+     "scale": [
+      1.1,
+      1.1,
+      1
+     ]
+    },
+    {
+     "mesh": "disc",
+     "slot": 6,
+     "at": [
+      0,
+      -1.8,
+      -0.2
+     ],
+     "scale": [
+      -1.1,
+      1.1,
+      -1
+     ]
+    },
+    "collar_mail"
+   ]
+  },
+  "chest_lamellar": {
+   "mode": "own",
+   "meshes": [
+    "t_laml",
+    "collar_leather"
+   ]
+  },
+  "chest_lamellar_khan": {
+   "mode": "own",
+   "meshes": [
+    "t_lams",
+    {
+     "mesh": "collar",
+     "slot": 6
+    },
+    {
+     "mesh": "star",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      -0.1
+     ]
+    }
+   ]
+  },
+  "chest_lacquered_lamellar": {
+   "mode": "own",
+   "meshes": [
+    "t_lacq",
+    {
+     "mesh": "collar",
+     "slot": 6
+    },
+    {
+     "mesh": "disc",
+     "slot": 6,
+     "at": [
+      0,
+      5.6,
+      0.75
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      0.8
+     ]
+    }
+   ]
+  },
+  "chest_scale": {
+   "mode": "own",
+   "meshes": [
+    "t_dscale",
+    "collar_leather",
+    "yoke"
+   ]
+  },
+  "chest_jarl_scale": {
+   "mode": "own",
+   "meshes": [
+    "t_bscale",
+    {
+     "mesh": "collar",
+     "slot": 6
+    },
+    {
+     "mesh": "yoke",
+     "slot": 6
+    },
+    {
+     "mesh": "disc",
+     "slot": 6,
+     "at": [
+      0,
+      3.6,
+      0.6
+     ],
+     "scale": [
+      0.8,
+      0.8,
+      0.8
+     ]
+    }
+   ]
+  },
+  "chest_robe": {
+   "mode": "own",
+   "meshes": [
+    "t_robe"
+   ]
+  },
+  "chest_jubbah": {
+   "mode": "own",
+   "meshes": [
+    "t_jubbah",
+    {
+     "mesh": "collar",
+     "slot": 3
+    },
+    {
+     "mesh": "vneck",
+     "slot": 3
+    }
+   ]
+  },
+  "chest_tarn_habit": {
+   "mode": "own",
+   "meshes": [
+    "t_habit",
+    "scapstrip",
+    {
+     "mesh": "cross",
+     "slot": 3,
+     "at": [
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "chest_buffcoat": {
+   "mode": "own",
+   "meshes": [
+    "t_buff",
+    {
+     "mesh": "collar",
+     "slot": 3
+    },
+    {
+     "mesh": "lapels",
+     "slot": 7
+    }
+   ]
+  },
+  "chest_oilskin": {
+   "mode": "own",
+   "meshes": [
+    "t_oil",
+    {
+     "mesh": "collar",
+     "slot": 2
+    },
+    {
+     "mesh": "yoke",
+     "slot": 7
+    },
+    {
+     "mesh": "lapels",
+     "slot": 7
+    }
+   ]
+  },
+  "chest_slashed": {
+   "mode": "own",
+   "meshes": [
+    "t_slash",
+    {
+     "mesh": "collar",
+     "slot": 3
+    }
+   ]
+  },
+  "chest_bear_pelt": {
+   "mode": "own",
+   "meshes": [
+    "t_bear",
+    {
+     "mesh": "baldric",
+     "slot": 7,
+     "at": [
+      0,
+      0,
+      0.1
+     ],
+     "scale": [
+      1,
+      1,
+      1.02
+     ]
+    },
+    {
+     "mesh": "baldric",
+     "slot": 7,
+     "at": [
+      0,
+      0,
+      0.1
+     ],
+     "scale": [
+      -1,
+      1,
+      1.04
+     ]
+    }
+   ]
+  },
+  "chest_reed_cloak": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "u_shirt",
+     "slot": 7,
+     "scale": [
+      1.0,
+      1,
+      1.05
+     ]
+    },
+    {
+     "mesh": "reedcape",
+     "at": [
+      0,
+      -6.720000000000001,
+      0
+     ],
+     "scale": [
+      0.98,
+      1.3,
+      0.98
+     ]
+    }
+   ]
+  },
+  "chest_grey_plate": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "under",
+     "scale": [
+      0.98,
+      1,
+      1.02
+     ]
+    },
+    "breast_grey",
+    {
+     "mesh": "scapstrip",
+     "slot": 2,
+     "at": [
+      0,
+      0,
+      0.5
+     ]
+    }
+   ]
+  },
+  "chest_kazaghand": {
+   "mode": "own",
+   "meshes": [
+    "t_kaz",
+    {
+     "mesh": "collar",
+     "slot": 6
+    }
+   ]
+  },
+  "chest_corsair_vest": {
+   "mode": "own",
+   "meshes": [
+    "u_shirt",
+    "vest"
+   ]
+  },
+  "chest_crag_plaid": {
+   "mode": "own",
+   "meshes": [
+    "t_plaid",
+    "collar"
+   ]
+  },
+  "chest_bones": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      14.6,
+      0
+     ],
+     "scale": [
+      0.82,
+      1,
+      0.82
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      14.6,
+      0
+     ],
+     "scale": [
+      -0.82,
+      1,
+      0.82
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      16.0,
+      0
+     ],
+     "scale": [
+      0.95,
+      1,
+      0.95
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      16.0,
+      0
+     ],
+     "scale": [
+      -0.95,
+      1,
+      0.95
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      17.4,
+      0
+     ],
+     "scale": [
+      1.0,
+      1,
+      1.0
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      17.4,
+      0
+     ],
+     "scale": [
+      -1.0,
+      1,
+      1.0
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      18.8,
+      0
+     ],
+     "scale": [
+      0.98,
+      1,
+      0.98
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      18.8,
+      0
+     ],
+     "scale": [
+      -0.98,
+      1,
+      0.98
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      20.1,
+      0
+     ],
+     "scale": [
+      0.85,
+      1,
+      0.85
+     ]
+    },
+    {
+     "mesh": "rib",
+     "at": [
+      0,
+      20.1,
+      0
+     ],
+     "scale": [
+      -0.85,
+      1,
+      0.85
+     ]
+    },
+    {
+     "mesh": "vertebra",
+     "at": [
+      0,
+      13.4,
+      0
+     ],
+     "scale": [
+      1,
+      1.75,
+      1
+     ]
+    },
+    {
+     "mesh": "vertebra",
+     "at": [
+      0,
+      15.1,
+      0
+     ],
+     "scale": [
+      1,
+      1.75,
+      1
+     ]
+    },
+    {
+     "mesh": "vertebra",
+     "at": [
+      0,
+      16.8,
+      0
+     ],
+     "scale": [
+      1,
+      1.75,
+      1
+     ]
+    },
+    {
+     "mesh": "vertebra",
+     "at": [
+      0,
+      18.5,
+      0
+     ],
+     "scale": [
+      1,
+      1.75,
+      1
+     ]
+    },
+    {
+     "mesh": "vertebra",
+     "at": [
+      0,
+      20.2,
+      0
+     ],
+     "scale": [
+      1,
+      1.75,
+      1
+     ]
+    },
+    "pelvis",
+    "sternum",
+    {
+     "mesh": "clavicle",
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "clavicle",
+     "scale": [
+      -1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "cape": {
+   "mode": "own",
+   "meshes": [
+    "capecloth"
+   ]
+  },
+  "quiver": {
+   "mode": "own",
+   "meshes": [
+    "tube",
+    "rim",
+    {
+     "mesh": "shafts",
+     "slot": 8
+    },
+    "vanes"
+   ]
+  }
+ }
+}

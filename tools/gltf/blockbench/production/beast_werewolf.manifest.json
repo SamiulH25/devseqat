@@ -1,0 +1,54 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "werewolf_body": {
+      "meshes": [
+        "ww_torso",
+        "ww_belly",
+        "ww_ruff",
+        "ww_hipfur",
+        "ww_shag",
+        "ww_muscle"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "werewolf_head": {
+      "meshes": [
+        "ww_skull",
+        "ww_nose",
+        "ww_mouth",
+        "ww_jaw",
+        "ww_teeth",
+        "ww_eyes",
+        "ww_ears",
+        "ww_brow",
+        "ww_cheekfur"
+      ],
+      "mode": "local",
+      "pivot": [
+        28,
+        0,
+        0
+      ]
+    },
+    "werewolf_arm": {
+      "meshes": [
+        "ww_forearm",
+        "ww_armfur",
+        "ww_claws",
+        "ww_elbowfur"
+      ],
+      "mode": "local",
+      "pivot": [
+        56,
+        0,
+        0
+      ]
+    }
+  }
+}

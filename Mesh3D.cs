@@ -90,12 +90,34 @@ sealed class MeshKit3D
     public Vert[] WurmHead = Array.Empty<Vert>(), WurmSeg = Array.Empty<Vert>();
     public Vert[] WerewolfBody = Array.Empty<Vert>(), WerewolfArm = Array.Empty<Vert>();
     public Vert[] BruteBody = Array.Empty<Vert>(), BruteHead = Array.Empty<Vert>(), BruteArm = Array.Empty<Vert>(), BruteLeg = Array.Empty<Vert>(), BruteClub = Array.Empty<Vert>();
+    public Vert[] WerewolfHead = Array.Empty<Vert>();
+    public Vert[] TrollBody = Array.Empty<Vert>(), TrollHead = Array.Empty<Vert>(), TrollForearm = Array.Empty<Vert>(), OgreForearm = Array.Empty<Vert>();
     public Vert[] OgreBody = Array.Empty<Vert>(), OgreHead = Array.Empty<Vert>(), OgreCleaver = Array.Empty<Vert>();
     public Vert[] LodFoot = Array.Empty<Vert>(), LodHorse = Array.Empty<Vert>();
     // Pre-cached modular belt & shoulder pools for zero-alloc per-soldier variety within regiments!
     public Vert[][] BeltPoolLight = Array.Empty<Vert[]>(), BeltPoolHeavy = Array.Empty<Vert[]>(), BeltPoolNorth = Array.Empty<Vert[]>();
     public Vert[][] ShldPoolKnight = Array.Empty<Vert[]>(), ShldPoolFoot = Array.Empty<Vert[]>();
     public Vert[][] ChestPoolPlate = Array.Empty<Vert[]>(), SkirtPoolPlate = Array.Empty<Vert[]>();
+
+    /// A U at or past this is a painted texture: cell `floor(U / PaintedFrom) - 1` of the atlas beside the pack (`units3d_tex.png`), the rest of U (and V) in tiles of it.
+    public const float PaintedFrom = 100f;
+
+    /// A pack vertex's aux float: 0 = no painted texture, else 1 + cell (6 bits), u and v (9 bits each, 256 steps a tile); negative for cells 64 and on.
+    static (float U, float V) PaintedUv(int aux)
+    {
+        if (aux == 0) return (0f, 0f);
+        int a = Math.Abs(aux) - 1, cell = (a & 63) + (aux < 0 ? 64 : 0);
+        return ((cell + 1) * PaintedFrom + ((a >> 6) & 511) / 256f, ((a >> 15) & 511) / 256f);
+    }
+
+    /// The painted textures beside the mesh pack in use, null if it has none.
+    public static string? PaintedTexPath()
+    {
+        var pack = Environment.GetEnvironmentVariable("IRONFIELD_MESH_PACK");
+        var packs = !string.IsNullOrWhiteSpace(pack) && File.Exists(pack) ? new[] { pack }
+            : new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() }.Select(d => Path.Combine(d, "Data", "meshes", "units3d.bin")).ToArray();
+        return packs.Select(p => p[..^Path.GetExtension(p).Length] + "_tex.png").FirstOrDefault(File.Exists);
+    }
 
     public static MeshKit3D? TryLoad()
     {
@@ -131,14 +153,16 @@ sealed class MeshKit3D
                 float px = br.ReadSingle(), py = br.ReadSingle(), pz = br.ReadSingle();
                 float nx = br.ReadSingle(), ny = br.ReadSingle(), nz = br.ReadSingle();
                 float mat = br.ReadSingle();
-                _ = br.ReadSingle();
+                int painted = (int)br.ReadSingle();
                 byte r = br.ReadByte(), g = br.ReadByte(), b = br.ReadByte();
                 _ = br.ReadByte();
-                verts[i] = new Vert(new Vector3(px, py, pz), new Vector3(nx, ny, nz), px, py, r, g, b, (byte)Math.Clamp((int)MathF.Round(mat), 0, 15));
+                var (pu, pv) = PaintedUv(painted);
+                verts[i] = new Vert(new Vector3(px, py, pz), new Vector3(nx, ny, nz), pu, pv, r, g, b, (byte)Math.Clamp((int)MathF.Round(mat), 0, 15));
             }
             // Compute seamless per-triangle box-projected object-local (U, V) in meters so procedural armor patterns never swim or stretch.
             for (int i = 0; i + 2 < verts.Length; i += 3)
             {
+                if (verts[i].U >= PaintedFrom) continue; // its own painted texture
                 var p0 = verts[i].Pos; var p1 = verts[i + 1].Pos; var p2 = verts[i + 2].Pos;
                 var fn = Vector3.Cross(p1 - p0, p2 - p0);
                 float ax = MathF.Abs(fn.X), ay = MathF.Abs(fn.Y), az = MathF.Abs(fn.Z);
@@ -192,6 +216,11 @@ sealed class MeshKit3D
         kit.WurmHead = kit.Get("wurm_head"); kit.WurmSeg = kit.Get("wurm_seg");
         kit.WerewolfBody = kit.Get("werewolf_body"); kit.WerewolfArm = kit.Get("werewolf_arm");
         kit.BruteBody = kit.Get("brute_body"); kit.BruteHead = kit.Get("brute_head"); kit.BruteArm = kit.Get("brute_arm"); kit.BruteLeg = kit.Get("brute_leg"); kit.BruteClub = kit.Get("brute_club");
+        kit.WerewolfHead = kit.Get("werewolf_head"); if (kit.WerewolfHead.Length == 0) kit.WerewolfHead = kit.WolfHead;
+        kit.TrollBody = kit.Get("troll_body"); if (kit.TrollBody.Length == 0) kit.TrollBody = kit.BruteBody;
+        kit.TrollHead = kit.Get("troll_head"); if (kit.TrollHead.Length == 0) kit.TrollHead = kit.BruteHead;
+        kit.TrollForearm = kit.Get("troll_forearm"); if (kit.TrollForearm.Length == 0) kit.TrollForearm = kit.BruteArm;
+        kit.OgreForearm = kit.Get("ogre_forearm"); if (kit.OgreForearm.Length == 0) kit.OgreForearm = kit.BruteArm;
         kit.OgreBody = kit.Get("ogre_body"); kit.OgreHead = kit.Get("ogre_head"); kit.OgreCleaver = kit.Get("ogre_cleaver");
         kit.HeadJaw = new[] { kit.Get("head_broad"), kit.Get("head_plain"), kit.Get("head_narrow") };
         kit.HairCut = new[] { kit.Get("hair_short"), kit.Get("hair_long"), kit.Get("hair_tied"), kit.Get("hair_cropped"), kit.Get("hair_bald_fringe") };
@@ -229,6 +258,17 @@ sealed class MeshKit3D
             _ => $"head_{(look.Visage >= 0 ? Variety.Parts(look.Visage).Style : 0)}",
         };
         var (chestKey, shldKey, beltKey, skirtKey, forceTabard, beltVar, shldVar) = MapArmorLayers(look.Body);
+        // Heavy knights with tabards/surcoats show prominent faction surcoats and tunic skirts over their steel harness.
+        if (look.Tabard && chestKey is "chest_plate" or "chest_plate_fluted" or "chest_plate_dark")
+        {
+            chestKey = "chest_surcoat";
+            if (skirtKey is "skirt_fauld_steel" or "skirt_fauld_long" or "skirt_fauld_dark")
+                skirtKey = "skirt_tunic";
+        }
+        else if (look.Body == "plate_surcoat" && skirtKey == "skirt_fauld_steel")
+        {
+            skirtKey = "skirt_tunic";
+        }
         string weaponKey = look.Weapon != "none" ? MapWeapon(look.Weapon) : "";
         string shieldKey = look.Shield != "none" ? MapShield(look.Shield) : "";
         static byte LayerPat(string k) => k switch
@@ -273,7 +313,7 @@ sealed class MeshKit3D
             BeltVarGroup = beltVar,
             ShldVarGroup = shldVar,
             ShieldKind = shieldKey,
-            WeaponEdgeZ = weaponKey is "weapon_scimitar" or "weapon_steppe_sabre" or "weapon_falchion" or "weapon_kriegsmesser" or "weapon_axe" or "weapon_boarding_axe" or "weapon_throwing_axe" or "weapon_tabarzin" or "weapon_warhammer" or "weapon_daneaxe" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_hooked_lance",
+            WeaponEdgeZ = weaponKey is "weapon_scimitar" or "weapon_steppe_sabre" or "weapon_falchion" or "weapon_kriegsmesser" or "weapon_axe" or "weapon_boarding_axe" or "weapon_throwing_axe" or "weapon_tabarzin" or "weapon_warhammer" or "weapon_great_maul" or "weapon_daneaxe" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_hooked_lance",
             OffHandForward = weaponKey is "weapon_spear" or "weapon_boar_spear" or "weapon_marsh_fork" or "weapon_pike" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_great_maul" or "weapon_goedendag" or "weapon_partisan",
             OffHandOffset = weaponKey switch
             {
@@ -632,6 +672,8 @@ sealed class MeshKit3D
                     if (ay >= ax && ay >= az) { uu = p.X; vv = p.Z; }
                     else if (ax >= az) { uu = p.Z; vv = p.Y; }
                     else { uu = p.X; vv = p.Y; }
+                    ref readonly var own = ref src[t * 3 + j]; // a painted corner keeps its place on the texture
+                    if (own.U >= PaintedFrom) { uu = own.U; vv = own.V; }
                     outV[k++] = new Vert(p, nrm, uu, vv, vc.R, vc.G, vc.B, vc.Mat);
                 }
             }
@@ -741,7 +783,7 @@ struct UnitMatTable
         cols[0] = tv;
         cols[1] = Pack(side.Cloth, 1.16f);
         cols[2] = Pack(side.ClothDark, 1.18f);
-        cols[3] = Pack(side.Trim, 1.10f);
+        cols[3] = Pack(side.Trim, 1.24f);
         cols[4] = Pack(new Color(196, 204, 218));
         cols[5] = Pack(new Color(110, 116, 128));
         cols[6] = Pack(Style.Brass);

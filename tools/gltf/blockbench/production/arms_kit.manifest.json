@@ -1,0 +1,2999 @@
+{
+ "scale": 0.0625,
+ "parts": {
+  "weapon_sword": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_straight",
+     "at": [
+      0,
+      1.28,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -2.24,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "mesh": "guard_cross",
+     "at": [
+      0,
+      1.26,
+      0
+     ],
+     "scale": [
+      0.85,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "at": [
+      0,
+      -2.24,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_longsword": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_straight",
+     "at": [
+      0,
+      1.28,
+      0
+     ],
+     "scale": [
+      1,
+      1.0799999999999998,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -3.68,
+      0
+     ],
+     "scale": [
+      1,
+      1.1600000000000001,
+      1
+     ]
+    },
+    {
+     "mesh": "guard_cross",
+     "at": [
+      0,
+      1.26,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "at": [
+      0,
+      -3.68,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_greatsword": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_straight",
+     "at": [
+      0,
+      1.28,
+      0
+     ],
+     "scale": [
+      1.15,
+      1.38,
+      1.15
+     ]
+    },
+    {
+     "mesh": "lugs",
+     "slot": 4,
+     "at": [
+      0,
+      3.2,
+      0
+     ],
+     "scale": [
+      0.8,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -5.28,
+      0
+     ],
+     "scale": [
+      1,
+      1.56,
+      1
+     ]
+    },
+    {
+     "mesh": "guard_cross",
+     "slot": 4,
+     "at": [
+      0,
+      1.26,
+      0
+     ],
+     "scale": [
+      1.3,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "slot": 4,
+     "at": [
+      0,
+      -5.28,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_flamberge": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_flame",
+     "at": [
+      0,
+      0.96,
+      0
+     ],
+     "scale": [
+      1,
+      1.38,
+      1
+     ]
+    },
+    {
+     "mesh": "lugs",
+     "slot": 4,
+     "at": [
+      0,
+      2.56,
+      0
+     ],
+     "scale": [
+      0.8,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -4.48,
+      0
+     ],
+     "scale": [
+      1,
+      1.36,
+      1
+     ]
+    },
+    {
+     "mesh": "guard_cross",
+     "at": [
+      0,
+      1.26,
+      0
+     ],
+     "scale": [
+      1.2,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "at": [
+      0,
+      -4.48,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_schiavona": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_straight",
+     "at": [
+      0,
+      1.28,
+      0
+     ],
+     "scale": [
+      1,
+      0.88,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -2.24,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    "basket",
+    {
+     "mesh": "guard_cross",
+     "at": [
+      0,
+      1.3,
+      0
+     ],
+     "scale": [
+      0.6,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "at": [
+      0,
+      -2.2,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_scimitar": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_sabre",
+     "at": [
+      0,
+      1.28,
+      0
+     ],
+     "scale": [
+      1.1,
+      0.8400000000000001,
+      1.1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -2.24,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "mesh": "guard_curve",
+     "at": [
+      0,
+      1.26,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "at": [
+      0,
+      -2.24,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_steppe_sabre": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_sabre",
+     "at": [
+      0,
+      1.28,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -2.24,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "mesh": "guard_curve",
+     "at": [
+      0,
+      1.26,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      0.7
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "at": [
+      0,
+      -2.24,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_falchion": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_cleaver",
+     "at": [
+      0,
+      1.28,
+      0
+     ],
+     "scale": [
+      1.2,
+      0.74,
+      1.2
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -2.08,
+      0
+     ],
+     "scale": [
+      1,
+      0.76,
+      1
+     ]
+    },
+    {
+     "mesh": "guard_curve",
+     "at": [
+      0,
+      1.26,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      0.9
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "at": [
+      0,
+      -2.08,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_kriegsmesser": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "blade_cleaver",
+     "at": [
+      0,
+      1.28,
+      0
+     ],
+     "scale": [
+      1,
+      1.26,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -4.48,
+      0
+     ],
+     "scale": [
+      1,
+      1.36,
+      1
+     ]
+    },
+    {
+     "mesh": "guard_curve",
+     "slot": 4,
+     "at": [
+      0,
+      1.26,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1.1
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "slot": 4,
+     "at": [
+      0,
+      -4.48,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_axe": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -3.52,
+      0
+     ],
+     "scale": [
+      1,
+      1.04,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.6,
+      0
+     ],
+     "scale": [
+      1.05,
+      0.8,
+      1.05
+     ]
+    },
+    {
+     "mesh": "axe_beard",
+     "at": [
+      0,
+      9.6,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      9.28,
+      0
+     ],
+     "scale": [
+      1,
+      1.2,
+      1
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -3.52,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_throwing_axe": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -2.56,
+      0
+     ],
+     "scale": [
+      0.75,
+      0.66,
+      0.75
+     ]
+    },
+    {
+     "mesh": "axe_beard",
+     "at": [
+      0,
+      5.76,
+      0
+     ],
+     "scale": [
+      0.72,
+      0.72,
+      0.72
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      5.76,
+      0
+     ],
+     "scale": [
+      0.85,
+      0.7,
+      0.85
+     ]
+    }
+   ]
+  },
+  "weapon_boarding_axe": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -3.2,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.8800000000000001,
+      0.9
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.92,
+      0
+     ],
+     "scale": [
+      1,
+      0.88,
+      1
+     ]
+    },
+    {
+     "mesh": "axe_beard",
+     "at": [
+      0,
+      7.68,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "mesh": "hook",
+     "at": [
+      0,
+      8.0,
+      0
+     ],
+     "scale": [
+      0.85,
+      0.85,
+      0.85
+     ]
+    }
+   ]
+  },
+  "weapon_tabarzin": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -2.88,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.8600000000000001,
+      0.9
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.92,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "mesh": "axe_moon",
+     "at": [
+      0,
+      7.2,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.75,
+      0.85
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 6,
+     "at": [
+      0,
+      7.04,
+      0
+     ],
+     "scale": [
+      0.9,
+      1,
+      0.9
+     ]
+    },
+    {
+     "mesh": "spike_four",
+     "slot": 6,
+     "at": [
+      0,
+      10.56,
+      0
+     ],
+     "scale": [
+      0.7,
+      0.4,
+      0.7
+     ]
+    }
+   ]
+  },
+  "weapon_daneaxe": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -9.28,
+      0
+     ],
+     "scale": [
+      1,
+      2.0,
+      1
+     ]
+    },
+    {
+     "mesh": "axe_moon",
+     "at": [
+      0,
+      17.92,
+      0
+     ],
+     "scale": [
+      1,
+      1.15,
+      1.3
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      17.28,
+      0
+     ],
+     "scale": [
+      1,
+      1.4,
+      1
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -9.28,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_halberd": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -10.56,
+      0
+     ],
+     "scale": [
+      1,
+      2.16,
+      1
+     ]
+    },
+    {
+     "mesh": "axe_moon",
+     "at": [
+      0,
+      20.48,
+      0
+     ],
+     "scale": [
+      1,
+      0.95,
+      1.05
+     ]
+    },
+    {
+     "mesh": "hook",
+     "at": [
+      0,
+      21.12,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      18.56,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "spike_four",
+     "at": [
+      0,
+      23.36,
+      0
+     ],
+     "scale": [
+      1,
+      1.03,
+      1
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -10.24,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_poleaxe": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -9.28,
+      0
+     ],
+     "scale": [
+      1,
+      1.98,
+      1
+     ]
+    },
+    {
+     "mesh": "axe_moon",
+     "at": [
+      0,
+      19.84,
+      0
+     ],
+     "scale": [
+      1.1,
+      0.8,
+      0.95
+     ]
+    },
+    {
+     "mesh": "hammer_head",
+     "at": [
+      0,
+      20.16,
+      0
+     ],
+     "scale": [
+      0.8,
+      0.8,
+      -0.96
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      17.92,
+      0
+     ],
+     "scale": [
+      1.05,
+      1,
+      1.05
+     ]
+    },
+    {
+     "mesh": "spike_four",
+     "at": [
+      0,
+      22.4,
+      0
+     ],
+     "scale": [
+      1,
+      1.05,
+      1
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -9.28,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_billhook": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -9.92,
+      0
+     ],
+     "scale": [
+      1,
+      1.96,
+      1
+     ]
+    },
+    {
+     "mesh": "bill_hook",
+     "at": [
+      0,
+      20.48,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "hook",
+     "at": [
+      0,
+      21.12,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      17.92,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "spike_four",
+     "at": [
+      0,
+      21.76,
+      0
+     ],
+     "scale": [
+      1.1,
+      0.95,
+      1.1
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -9.92,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_glaive": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -10.88,
+      0
+     ],
+     "scale": [
+      1,
+      2.14,
+      1
+     ]
+    },
+    {
+     "mesh": "blade_cleaver",
+     "at": [
+      0,
+      23.36,
+      0
+     ],
+     "scale": [
+      1.2,
+      0.74,
+      1.45
+     ]
+    },
+    {
+     "mesh": "hook",
+     "at": [
+      0,
+      23.36,
+      0
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      21.12,
+      0
+     ],
+     "scale": [
+      1.1,
+      1,
+      1.1
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -10.56,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_atgeir": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -8.96,
+      0
+     ],
+     "scale": [
+      1,
+      1.76,
+      1
+     ]
+    },
+    {
+     "mesh": "blade_cleaver",
+     "at": [
+      0,
+      19.2,
+      0
+     ],
+     "scale": [
+      1.1,
+      0.66,
+      1.6
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 6,
+     "at": [
+      0,
+      17.28,
+      0
+     ],
+     "scale": [
+      1.1,
+      1,
+      1.1
+     ]
+    },
+    {
+     "mesh": "lugs",
+     "slot": 5,
+     "at": [
+      0,
+      17.6,
+      0
+     ],
+     "scale": [
+      0.7,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_partisan": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -9.6,
+      0
+     ],
+     "scale": [
+      1,
+      1.8199999999999998,
+      1
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      19.52,
+      0
+     ],
+     "scale": [
+      1.25,
+      1.6000000000000003,
+      1
+     ]
+    },
+    {
+     "mesh": "partisan_wings",
+     "at": [
+      0,
+      19.84,
+      0
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 6,
+     "at": [
+      0,
+      17.28,
+      0
+     ],
+     "scale": [
+      1.1,
+      1,
+      1.1
+     ]
+    },
+    {
+     "mesh": "tassel",
+     "slot": 1,
+     "at": [
+      0,
+      16.0,
+      0
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -9.6,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_lucerne_hammer": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -8.96,
+      0
+     ],
+     "scale": [
+      1,
+      1.9200000000000002,
+      1
+     ]
+    },
+    {
+     "mesh": "prongs",
+     "at": [
+      0,
+      20.48,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "hook",
+     "at": [
+      0,
+      20.8,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      17.92,
+      0
+     ],
+     "scale": [
+      1.1,
+      1,
+      1.1
+     ]
+    },
+    {
+     "mesh": "spike_four",
+     "at": [
+      0,
+      22.08,
+      0
+     ],
+     "scale": [
+      1,
+      0.94,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_goedendag": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "club_body",
+     "at": [
+      0,
+      -7.2,
+      0
+     ],
+     "scale": [
+      0.62,
+      1.68,
+      0.62
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      17.92,
+      0
+     ],
+     "scale": [
+      1.5,
+      1,
+      1.5
+     ]
+    },
+    {
+     "mesh": "spike_four",
+     "at": [
+      0,
+      19.84,
+      0
+     ],
+     "scale": [
+      1.1,
+      1,
+      1.1
+     ]
+    }
+   ]
+  },
+  "weapon_spear": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -11.2,
+      0
+     ],
+     "scale": [
+      1,
+      2.2,
+      1
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      24.64,
+      0
+     ],
+     "scale": [
+      1,
+      1.0249999999999997,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      22.08,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "lugs",
+     "slot": 5,
+     "at": [
+      0,
+      22.72,
+      0
+     ],
+     "scale": [
+      0.55,
+      0.7,
+      1
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -11.52,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_pike": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -15.36,
+      0
+     ],
+     "scale": [
+      1,
+      2.96,
+      1
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      32.96,
+      0
+     ],
+     "scale": [
+      0.7,
+      0.8750000000000002,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      30.4,
+      0
+     ],
+     "scale": [
+      0.95,
+      1,
+      0.95
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -15.68,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_boar_spear": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -8.96,
+      0
+     ],
+     "scale": [
+      1,
+      1.8800000000000001,
+      1
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      21.44,
+      0
+     ],
+     "scale": [
+      1.1,
+      1.2,
+      1
+     ]
+    },
+    {
+     "mesh": "lugs",
+     "slot": 5,
+     "at": [
+      0,
+      20.16,
+      0
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      19.2,
+      0
+     ],
+     "scale": [
+      1.1,
+      1,
+      1.1
+     ]
+    }
+   ]
+  },
+  "weapon_stradiot_lance": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -9.28,
+      0
+     ],
+     "scale": [
+      1,
+      2.64,
+      1
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      32.96,
+      0
+     ],
+     "scale": [
+      0.6,
+      1.0999999999999999,
+      1
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      -8.96,
+      0
+     ],
+     "scale": [
+      0.6,
+      -0.42,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.92,
+      0
+     ],
+     "scale": [
+      1,
+      0.96,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      31.04,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      -9.6,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.6,
+      0.9
+     ]
+    }
+   ]
+  },
+  "weapon_cane_lance": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -10.4,
+      0
+     ],
+     "scale": [
+      1,
+      2.71,
+      1
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      32.96,
+      0
+     ],
+     "scale": [
+      0.6,
+      1.15,
+      1
+     ]
+    },
+    {
+     "mesh": "tassel",
+     "slot": 1,
+     "at": [
+      0,
+      30.72,
+      0
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 6,
+     "at": [
+      0,
+      31.36,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -2.24,
+      0
+     ],
+     "scale": [
+      1,
+      1.04,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_hooked_lance": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -10.4,
+      0
+     ],
+     "scale": [
+      1,
+      2.71,
+      1
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      32.96,
+      0
+     ],
+     "scale": [
+      0.75,
+      1.1749999999999994,
+      1
+     ]
+    },
+    {
+     "mesh": "hook",
+     "at": [
+      0,
+      30.4,
+      0
+     ],
+     "scale": [
+      0.75,
+      0.75,
+      -0.75
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      31.04,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_jarid": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -7.68,
+      0
+     ],
+     "scale": [
+      0.8,
+      1.06,
+      0.8
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      9.28,
+      0
+     ],
+     "scale": [
+      0.7,
+      0.7000000000000001,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 6,
+     "at": [
+      0,
+      7.68,
+      0
+     ],
+     "scale": [
+      0.85,
+      0.8,
+      0.85
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.28,
+      0
+     ],
+     "scale": [
+      0.85,
+      0.64,
+      0.85
+     ]
+    }
+   ]
+  },
+  "weapon_javelin": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -8.8,
+      0
+     ],
+     "scale": [
+      0.6,
+      1.09,
+      0.6
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      8.0,
+      0
+     ],
+     "scale": [
+      0.5,
+      0.65,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -0.96,
+      0
+     ],
+     "scale": [
+      0.65,
+      0.48,
+      0.65
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      7.36,
+      0
+     ],
+     "scale": [
+      0.6,
+      0.4,
+      0.6
+     ]
+    }
+   ]
+  },
+  "weapon_marsh_fork": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -8.96,
+      0
+     ],
+     "scale": [
+      1,
+      1.8,
+      1
+     ]
+    },
+    {
+     "mesh": "tines",
+     "at": [
+      0,
+      19.84,
+      0
+     ],
+     "scale": [
+      1,
+      0.97,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      17.92,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_lance": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -9.6,
+      0
+     ],
+     "scale": [
+      1.3,
+      2.94,
+      1.3
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      -11.84,
+      0
+     ],
+     "scale": [
+      1.15,
+      1.2,
+      1.15
+     ]
+    },
+    {
+     "mesh": "vamplate",
+     "at": [
+      0,
+      1.6,
+      0
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.92,
+      0
+     ],
+     "scale": [
+      1.4,
+      0.8,
+      1.4
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      37.76,
+      0
+     ],
+     "scale": [
+      0.6,
+      0.8000000000000007,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      35.52,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "pennon",
+     "slot": 1
+    }
+   ]
+  },
+  "weapon_mace": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -2.88,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.8200000000000001,
+      0.9
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.92,
+      0
+     ],
+     "scale": [
+      1,
+      0.88,
+      1
+     ]
+    },
+    {
+     "mesh": "flanges",
+     "at": [
+      0,
+      8.96,
+      0
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      8.0,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.8,
+      0.9
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "slot": 4,
+     "at": [
+      0,
+      -2.72,
+      0
+     ]
+    },
+    {
+     "mesh": "ball",
+     "slot": 4,
+     "at": [
+      0,
+      12.0,
+      0
+     ],
+     "scale": [
+      0.42,
+      0.4,
+      0.42
+     ]
+    }
+   ]
+  },
+  "weapon_shestoper": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -2.88,
+      0
+     ],
+     "scale": [
+      0.8,
+      0.78,
+      0.8
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.92,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "mesh": "flanges",
+     "slot": 6,
+     "at": [
+      0,
+      8.48,
+      0
+     ]
+    },
+    {
+     "mesh": "spike_four",
+     "at": [
+      0,
+      10.56,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.28,
+      0.9
+     ]
+    },
+    {
+     "mesh": "pommel",
+     "slot": 6,
+     "at": [
+      0,
+      -2.72,
+      0
+     ]
+    }
+   ]
+  },
+  "weapon_warhammer": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -3.52,
+      0
+     ],
+     "scale": [
+      1,
+      0.9,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.6,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "mesh": "hammer_head",
+     "at": [
+      0,
+      9.44,
+      0
+     ],
+     "scale": [
+      0.95,
+      0.95,
+      0.95
+     ]
+    },
+    {
+     "mesh": "hook",
+     "at": [
+      0,
+      9.6,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      8.32,
+      0
+     ],
+     "scale": [
+      1,
+      0.5,
+      1
+     ]
+    },
+    {
+     "mesh": "spike_four",
+     "at": [
+      0,
+      11.04,
+      0
+     ],
+     "scale": [
+      0.8,
+      0.25,
+      0.8
+     ]
+    }
+   ]
+  },
+  "weapon_great_maul": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -5.12,
+      0
+     ],
+     "scale": [
+      1.1,
+      1.34,
+      1.1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.28,
+      0
+     ],
+     "scale": [
+      1.2,
+      1.52,
+      1.2
+     ]
+    },
+    {
+     "mesh": "maul_head",
+     "at": [
+      0,
+      16.32,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      0.85
+     ]
+    }
+   ]
+  },
+  "weapon_morningstar": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -3.2,
+      0
+     ],
+     "scale": [
+      0.9,
+      0.8,
+      0.9
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.6,
+      0
+     ],
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "at": [
+      0,
+      7.68,
+      0
+     ],
+     "scale": [
+      1.05,
+      1,
+      1.05
+     ]
+    },
+    {
+     "mesh": "ball",
+     "at": [
+      0,
+      9.28,
+      0
+     ],
+     "scale": [
+      1.25,
+      1.15,
+      1.25
+     ]
+    },
+    {
+     "mesh": "studs",
+     "at": [
+      0,
+      9.36,
+      0
+     ],
+     "scale": [
+      1.12,
+      1.1,
+      1.0
+     ]
+    }
+   ]
+  },
+  "weapon_club": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "club_body",
+     "at": [
+      0,
+      -2.88,
+      0
+     ],
+     "scale": [
+      1,
+      1.17,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -2.24,
+      0
+     ],
+     "scale": [
+      1,
+      0.9600000000000001,
+      1
+     ]
+    },
+    {
+     "mesh": "studs",
+     "at": [
+      0,
+      10.56,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      0.95
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 5,
+     "at": [
+      0,
+      8.96,
+      0
+     ],
+     "scale": [
+      1.55,
+      0.5,
+      1.55
+     ]
+    }
+   ]
+  },
+  "weapon_staff": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      -11.2,
+      0
+     ],
+     "scale": [
+      1,
+      1.94,
+      1
+     ]
+    },
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.6,
+      0
+     ],
+     "scale": [
+      1,
+      0.88,
+      1
+     ]
+    },
+    {
+     "mesh": "collar",
+     "slot": 6,
+     "at": [
+      0,
+      17.92,
+      0
+     ],
+     "scale": [
+      1.1,
+      1,
+      1.1
+     ]
+    },
+    {
+     "mesh": "staff_crown",
+     "slot": 6,
+     "at": [
+      0,
+      19.84,
+      0
+     ],
+     "scale": [
+      1,
+      1.3,
+      1
+     ]
+    },
+    {
+     "mesh": "ball",
+     "slot": 3,
+     "at": [
+      0,
+      20.96,
+      0
+     ],
+     "scale": [
+      0.85,
+      1,
+      0.85
+     ]
+    },
+    {
+     "mesh": "butt",
+     "at": [
+      0,
+      -11.2,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "weapon_bow": {
+   "mode": "own",
+   "meshes": [
+    "bow_stave",
+    "bowstring",
+    {
+     "mesh": "grip",
+     "at": [
+      0,
+      -1.28,
+      0
+     ],
+     "scale": [
+      0.95,
+      0.64,
+      1.35
+     ]
+    }
+   ]
+  },
+  "weapon_crossbow": {
+   "mode": "own",
+   "meshes": [
+    "tiller",
+    "prod",
+    "xbow_string",
+    "stirrup",
+    {
+     "mesh": "grip",
+     "slot": 5,
+     "at": [
+      0,
+      5.6,
+      0
+     ],
+     "scale": [
+      1.5,
+      0.3,
+      1.6
+     ]
+    },
+    {
+     "mesh": "hook",
+     "slot": 6,
+     "at": [
+      0,
+      0.2,
+      -0.3
+     ],
+     "scale": [
+      0.5,
+      0.5,
+      0.28
+     ]
+    },
+    {
+     "mesh": "ball",
+     "slot": 3,
+     "at": [
+      0,
+      2.2,
+      0.5
+     ],
+     "scale": [
+      0.4,
+      0.25,
+      0.35
+     ]
+    }
+   ]
+  },
+  "weapon_sling": {
+   "mode": "own",
+   "meshes": [
+    "sling_cords",
+    "sling_pouch",
+    {
+     "mesh": "ball",
+     "slot": 5,
+     "at": [
+      0,
+      8.8,
+      0.8
+     ],
+     "scale": [
+      0.45,
+      0.4,
+      0.45
+     ]
+    }
+   ]
+  },
+  "weapon_arrow": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "shaft",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      0.5,
+      0.64,
+      0.5
+     ]
+    },
+    {
+     "mesh": "spear_leaf",
+     "at": [
+      0,
+      9.92,
+      0
+     ],
+     "scale": [
+      0.42,
+      0.3,
+      0.6
+     ]
+    },
+    {
+     "mesh": "fletching",
+     "slot": 3
+    }
+   ]
+  },
+  "shield_round": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "dome",
+     "at": [
+      0,
+      0,
+      0.2
+     ],
+     "scale": [
+      1,
+      1,
+      0.32
+     ]
+    },
+    {
+     "mesh": "dome_rim",
+     "slot": 5,
+     "at": [
+      0,
+      0,
+      -0.15
+     ],
+     "scale": [
+      1,
+      1,
+      0.75
+     ]
+    },
+    "dome_back",
+    "shield_strap",
+    {
+     "mesh": "boss",
+     "slot": 4,
+     "at": [
+      0,
+      0,
+      0.55
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "shield_kalkan": {
+   "mode": "own",
+   "meshes": [
+    "dome",
+    "dome_rim",
+    "dome_back",
+    "shield_strap",
+    {
+     "mesh": "boss",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      2.0
+     ],
+     "scale": [
+      0.95,
+      0.95,
+      0.55
+     ]
+    },
+    {
+     "mesh": "studs_four",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      1.55
+     ],
+     "scale": [
+      1,
+      1,
+      0.8
+     ]
+    }
+   ]
+  },
+  "shield_sun_kalkan": {
+   "mode": "own",
+   "meshes": [
+    "dome",
+    "dome_rim",
+    "dome_back",
+    "shield_strap",
+    "rays",
+    {
+     "mesh": "boss",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      2.1
+     ],
+     "scale": [
+      0.85,
+      0.85,
+      0.5
+     ]
+    }
+   ]
+  },
+  "shield_rotella": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "dome_steel",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      0.92,
+      0.92,
+      0.72
+     ]
+    },
+    {
+     "mesh": "dome_rim",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      -0.1
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      0.95
+     ]
+    },
+    {
+     "mesh": "dome_back",
+     "scale": [
+      0.92,
+      0.92,
+      1
+     ]
+    },
+    "shield_strap",
+    {
+     "mesh": "boss",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      1.4
+     ],
+     "scale": [
+      0.8,
+      0.8,
+      0.55
+     ]
+    }
+   ]
+  },
+  "shield_heater": {
+   "mode": "own",
+   "meshes": [
+    "heater_face",
+    "heater_rim",
+    "heater_back",
+    "shield_strap",
+    {
+     "mesh": "shield_strap",
+     "slot": 7,
+     "at": [
+      0,
+      -2,
+      0
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      1
+     ]
+    }
+   ]
+  },
+  "shield_kite": {
+   "mode": "own",
+   "meshes": [
+    "kite_face",
+    {
+     "mesh": "kite_rim",
+     "slot": 4
+    },
+    "kite_back",
+    "shield_strap",
+    {
+     "mesh": "boss",
+     "slot": 4,
+     "at": [
+      0,
+      1.6,
+      1.0
+     ],
+     "scale": [
+      0.8,
+      0.8,
+      0.75
+     ]
+    }
+   ]
+  },
+  "shield_tarn_kite": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "kite_face",
+     "slot": 2
+    },
+    {
+     "mesh": "kite_rim",
+     "slot": 5
+    },
+    {
+     "mesh": "kite_back",
+     "slot": 13
+    },
+    "shield_strap",
+    {
+     "mesh": "shield_cross",
+     "slot": 4
+    }
+   ]
+  },
+  "shield_pavise": {
+   "mode": "own",
+   "meshes": [
+    "pavise_face",
+    {
+     "mesh": "studs_four",
+     "slot": 5,
+     "at": [
+      0,
+      -0.9,
+      0.75
+     ],
+     "scale": [
+      1.35,
+      2.6,
+      0.6
+     ]
+    },
+    {
+     "mesh": "slab_rim",
+     "slot": 5,
+     "at": [
+      0,
+      0,
+      -0.1
+     ]
+    },
+    "slab_back",
+    "shield_strap"
+   ]
+  },
+  "shield_tower": {
+   "mode": "own",
+   "meshes": [
+    "tower_face",
+    {
+     "mesh": "slab_rim",
+     "slot": 6,
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "scale": [
+      0.93,
+      0.9,
+      1
+     ]
+    },
+    {
+     "mesh": "slab_back",
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "scale": [
+      0.93,
+      0.9,
+      1
+     ]
+    },
+    "shield_strap",
+    {
+     "mesh": "boss",
+     "slot": 6,
+     "at": [
+      0,
+      -1.6,
+      1.1
+     ],
+     "scale": [
+      0.8,
+      0.8,
+      0.6
+     ]
+    }
+   ]
+  },
+  "shield_lantern_pavise": {
+   "mode": "own",
+   "meshes": [
+    {
+     "mesh": "pavise_face",
+     "at": [
+      0,
+      0.95,
+      0
+     ],
+     "scale": [
+      0.97,
+      0.93,
+      1
+     ]
+    },
+    {
+     "mesh": "slab_rim",
+     "slot": 6,
+     "at": [
+      0,
+      0.95,
+      -0.05
+     ],
+     "scale": [
+      0.96,
+      0.92,
+      1
+     ]
+    },
+    {
+     "mesh": "slab_back",
+     "at": [
+      0,
+      0.95,
+      0
+     ],
+     "scale": [
+      0.96,
+      0.92,
+      1
+     ]
+    },
+    "shield_strap",
+    {
+     "mesh": "lantern",
+     "slot": 3,
+     "at": [
+      0,
+      1.3,
+      0
+     ]
+    },
+    {
+     "mesh": "shield_cross",
+     "slot": 6,
+     "at": [
+      0,
+      0,
+      0.1
+     ],
+     "scale": [
+      0.6,
+      1,
+      1
+     ]
+    }
+   ]
+  }
+ }
+}

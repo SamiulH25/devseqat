@@ -156,10 +156,16 @@ sealed partial class Puppet3D
     void DrawSpider3D(Unit u, float ground, Color tint)
     {
         Frame(u.Pos, u.ViewFacing, ground, u.Type.Size * Scale);
-        Color hide = u.Type.Id == "brood_mother" ? new Color(72, 46, 82)
-            : u.Type.Id == "spiderling" ? new Color(138, 114, 88)
-            : new Color(56, 48, 52);
-        UnitMatTable.FillBeast(hide, new Color(164, 48, 38), new Color(64, 52, 58), tint, palCols); palDirty = true;
+        Color hide = u.Type.Id == "brood_mother" ? new Color(108, 80, 116)
+            : u.Type.Id == "spiderling" ? new Color(156, 134, 104)
+            : new Color(102, 88, 76);
+        Color accent = u.Type.Id == "brood_mother" ? new Color(198, 62, 48)
+            : u.Type.Id == "spiderling" ? new Color(196, 174, 136)
+            : new Color(184, 72, 48);
+        Color joints = u.Type.Id == "brood_mother" ? new Color(172, 152, 166)
+            : u.Type.Id == "spiderling" ? new Color(198, 182, 148)
+            : new Color(166, 150, 124);
+        UnitMatTable.FillBeast(hide, accent, joints, tint, palCols); palDirty = true;
 
         float gait = Math.Clamp(u.Vel.Length() / 6f, 0, 1);
         float rear = BeastRearing(u), lunge = u.Action == UnitAction.Recover ? 0.24f * rear : -0.10f * rear;
@@ -179,8 +185,8 @@ sealed partial class Puppet3D
             if (pair == 0) foot = Vector3.Lerp(foot, new Vector3(sd * 0.56f, y + 0.58f, z + 0.62f), rear);
             else if (pair == 1 && rear > 0.1f) foot = Vector3.Lerp(foot, new Vector3(sd * 0.86f, y + 0.22f, z + 0.34f), rear * 0.65f);
             var knee = new Vector3((hip.X + foot.X) * 0.68f, y + 0.48f + lift * 0.5f + (pair == 0 ? rear * 0.18f : 0f), (hip.Z + foot.Z) * 0.5f);
-            EmitBone(kit.SpiderLeg, hip, knee, Vector3.UnitY);
-            EmitBone(kit.SpiderLeg, knee, foot, Vector3.UnitY);
+            EmitBone(kit.SpiderLeg, hip, knee, Vector3.UnitY, 1f, MeshKit3D.PatScale);
+            EmitBone(kit.SpiderLeg, knee, foot, Vector3.UnitY, 1f, MeshKit3D.PatScale);
         }
         float abdPitch = rear * 22f + MathF.Sin(u.Anim * MathF.Tau * 2f) * 5f * gait + idlePulse * 240f;
         Vector3 aU = RotX(Vector3.UnitY, abdPitch), aF = RotX(Vector3.UnitZ, abdPitch);
@@ -397,7 +403,7 @@ sealed partial class Puppet3D
         EmitBone(kit.WurmSeg, s2, s3, Vector3.UnitY);
         EmitBone(kit.WurmSeg, s3, s4, Vector3.UnitY);
         float hPitch = 18f + strike * 32f;
-        EmitLocal(kit.WurmHead, s4, Vector3.UnitX, RotX(Vector3.UnitY, hPitch), RotX(Vector3.UnitZ, hPitch));
+        EmitLocal(kit.WurmHead, s4 + RotX(Vector3.UnitZ, hPitch) * 0.30f, Vector3.UnitX, RotX(Vector3.UnitY, hPitch), RotX(Vector3.UnitZ, hPitch));
     }
 
     void DrawWerewolf3D(Unit u, float ground, Color tint)
@@ -433,7 +439,7 @@ sealed partial class Puppet3D
             EmitBone(kit.QuadThigh, sh, elbow, Vector3.UnitZ);
             EmitBone(kit.WerewolfArm, elbow, hand, Vector3.UnitZ);
         }
-        EmitLocal(kit.WolfHead, new Vector3(0, hipY + 0.88f, 0.32f), Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
+        EmitLocal(kit.WerewolfHead, new Vector3(0, hipY + 0.88f, 0.32f), Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
         float wag = MathF.Sin(Now * 4f + u.Index) * 0.10f;
         EmitBone(kit.WolfTail, new Vector3(0, hipY + 0.02f, -0.14f), new Vector3(wag, hipY - 0.28f, -0.66f), Vector3.UnitZ);
     }
@@ -445,15 +451,15 @@ sealed partial class Puppet3D
         Color skin, pelt, trim;
         switch (u.Type.Id)
         {
-            case "troll":
-                skin = new Color(92, 114, 78);    // mossy bog-green/stone hide
-                pelt = new Color(64, 52, 38);     // damp peat fur & rags
-                trim = new Color(196, 178, 92);   // amber eyes & tusks
+            case "troll" or "troll_elder":
+                skin = u.Type.Id == "troll_elder" ? new Color(118, 158, 88) : new Color(128, 168, 94); // mossy green brute hide
+                pelt = new Color(84, 60, 42);     // damp peat fur & leather loincloth
+                trim = new Color(224, 206, 124);  // amber eyes & pale tusks
                 break;
             case "ogre":
-                skin = new Color(156, 114, 84);   // scarred ochre-tanned brute skin
-                pelt = new Color(72, 46, 34);     // rawhide loincloth & wolf pelt
-                trim = new Color(188, 152, 76);
+                skin = new Color(148, 126, 94);   // scarred weathered brute hide (distinct from mossy troll)
+                pelt = new Color(76, 52, 36);     // heavy rawhide war-kilt & harness straps
+                trim = new Color(218, 196, 126);  // fangs & worn brass/bone accents
                 break;
             case "giant_chief":
                 skin = new Color(124, 128, 134);  // weathered mountain granite skin
@@ -467,9 +473,69 @@ sealed partial class Puppet3D
                 break;
         }
         UnitMatTable.FillBeast(skin, pelt, trim, tint, palCols); palDirty = true;
+        if (u.Type.Breed == "troll") palCols[10] = new Color(104, 110, 112).ToVector3() * tint.ToVector3(); // the slates in its back
 
         float speed = u.Vel.Length(), gait = Math.Clamp(speed / 5.5f, 0, 1);
         float rear = BeastRearing(u);
+        float smash = u.Action == UnitAction.Recover ? rear : 0f;
+        float windup = u.Action == UnitAction.Windup ? rear : 0f;
+
+        // Trolls are bog brutes on all fours: knuckle-walking on all fours, no weapons,
+        // rearing up to slam with both massive arms in melee!
+        if (u.Type.Breed == "troll")
+        {
+            if (TryDrawAnimatedTroll(u)) return;
+            float qStride = MathF.Sin(u.Anim * MathF.Tau * 1.35f) * 0.36f * gait;
+            float qLift = MathF.Max(0f, MathF.Cos(u.Anim * MathF.Tau * 1.35f)) * 0.16f * gait;
+            float qLiftOpp = MathF.Max(0f, -MathF.Cos(u.Anim * MathF.Tau * 1.35f)) * 0.16f * gait;
+            float qBob = MathF.Abs(MathF.Sin(u.Anim * MathF.Tau * 1.35f)) * 0.06f * gait;
+            float qHipY = 0.62f + qBob + windup * 0.16f;
+            float qHipZ = -0.34f;
+
+            // Coiled muscular hind legs planted behind the torso
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                float s = sd > 0 ? qStride : -qStride;
+                float lft = sd > 0 ? qLift : qLiftOpp;
+                var hip = new Vector3(sd * 0.28f, qHipY, qHipZ);
+                var foot = new Vector3(sd * 0.34f, lft * 0.6f, qHipZ - 0.06f + s);
+                var knee = Vector3.Lerp(hip, foot, 0.48f) + new Vector3(sd * 0.08f, 0.06f, 0.24f);
+                EmitBone(kit.BruteArm, hip, knee, Vector3.UnitZ, 1f, MeshKit3D.PatScale);
+                EmitBone(kit.BruteLeg, knee, foot, Vector3.UnitZ, 1f, MeshKit3D.PatScale);
+            }
+
+            // Hunched slate-backed torso pitched strongly forward on all fours, rearing up during windup
+            float qPitch = 48f - windup * 34f + smash * 14f;
+            var torsoPos = new Vector3(0, qHipY - 0.04f, qHipZ + 0.04f);
+            Vector3 tU = RotX(Vector3.UnitY, qPitch), tF = RotX(Vector3.UnitZ, qPitch);
+            EmitLocal(kit.TrollBody, torsoPos, Vector3.UnitX, tU, tF, 1.06f, 1.02f, 1.04f, MeshKit3D.PatScale);
+
+            // Tusked head thrust forward and low ahead of the hunched shoulders
+            var qHeadPos = torsoPos + tU * 0.92f + tF * 0.24f;
+            float qHeadPitch = -12f + windup * 16f - smash * 12f;
+            EmitLocal(kit.TrollHead, qHeadPos, Vector3.UnitX, RotX(Vector3.UnitY, qHeadPitch), RotX(Vector3.UnitZ, qHeadPitch), 1.02f, 1.02f, 1.02f, MeshKit3D.PatScale);
+
+            // Massive knuckle-walking gorilla forelimbs: planted on the ground when moving/idle, rearing overhead to smash!
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                float s = sd > 0 ? -qStride : qStride;
+                float lft = sd > 0 ? qLiftOpp : qLift;
+                var sh = torsoPos + new Vector3(sd * 0.50f, 0f, 0f) + tU * 0.74f + tF * 0.12f;
+                var knuckleGround = new Vector3(sd * 0.56f, 0.08f + lft, 0.54f + s);
+                var windHand = new Vector3(sd * 0.62f, qHipY + 1.18f, 0.34f);
+                var smashHand = new Vector3(sd * 0.44f, 0.12f, 0.96f);
+                var hand = windup > 0.01f
+                    ? Vector3.Lerp(knuckleGround, windHand, windup)
+                    : smash > 0.01f
+                        ? Vector3.Lerp(knuckleGround, smashHand, smash)
+                        : knuckleGround;
+                var elbow = Vector3.Lerp(sh, hand, 0.48f) + new Vector3(sd * 0.20f, 0.06f, -0.18f);
+                EmitBone(kit.BruteArm, sh, elbow, Vector3.UnitZ, 1.16f, MeshKit3D.PatScale);
+                EmitBone(kit.TrollForearm, elbow, hand, Vector3.UnitZ, 1.24f, MeshKit3D.PatScale);
+            }
+            return;
+        }
+
         float stride = MathF.Sin(u.Anim * MathF.Tau * 1.1f) * 0.30f * gait;
         float bob = MathF.Abs(MathF.Sin(u.Anim * MathF.Tau * 1.1f)) * 0.05f * gait;
         float hipY = 0.78f + bob;
@@ -482,17 +548,16 @@ sealed partial class Puppet3D
             var foot = new Vector3(sd * 0.28f, 0f, s + 0.04f);
             var knee = Vector3.Lerp(hip, foot, 0.50f) + new Vector3(sd * 0.05f, 0.02f, 0.12f);
             EmitBone(kit.BruteArm, hip, knee, Vector3.UnitZ);
-            EmitBone(kit.BruteLeg, knee, foot, Vector3.UnitZ);
+            EmitBone(kit.BruteLeg, knee, foot, Vector3.UnitZ, 1f, u.Type.Breed == "ogre" ? MeshKit3D.PatFur : MeshKit3D.PatScale);
         }
 
         bool ogre = u.Type.Breed == "ogre" && kit.OgreBody.Length > 0;
+        byte brutePat = ogre ? MeshKit3D.PatFur : MeshKit3D.PatScale;
         // Hulking hunched torso + fierce head
-        float smash = u.Action == UnitAction.Recover ? rear : 0f;
-        float windup = u.Action == UnitAction.Windup ? rear : 0f;
         float hunch = (ogre ? 10f : 18f) + smash * 18f - windup * 12f;
-        EmitLocal(ogre ? kit.OgreBody : kit.BruteBody, new Vector3(0, hipY - 0.04f, 0), Vector3.UnitX, RotX(Vector3.UnitY, hunch), RotX(Vector3.UnitZ, hunch));
+        EmitLocal(ogre ? kit.OgreBody : kit.BruteBody, new Vector3(0, hipY - 0.04f, 0), Vector3.UnitX, RotX(Vector3.UnitY, hunch), RotX(Vector3.UnitZ, hunch), 1f, 1f, 1f, brutePat);
         var headPos = new Vector3(0, hipY + (ogre ? 0.94f : 0.88f) - smash * 0.08f, (ogre ? 0.16f : 0.20f) + smash * 0.08f);
-        EmitLocal(ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead, headPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
+        EmitLocal(ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead, headPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, 1f, 1f, 1f, brutePat);
         if (u.Type.Id == "giant_chief")
         {
             var crown = kit.Get("helm_spangen_horns");
@@ -509,8 +574,8 @@ sealed partial class Puppet3D
                 ? new Vector3(0.54f - smash * 0.18f, hipY + 0.02f + windup * 0.85f - smash * 0.26f, 0.36f + smash * 0.46f - windup * 0.12f)
                 : new Vector3(-0.48f, hipY - 0.04f + windup * 0.22f, 0.24f - smash * 0.12f);
             var elbow = Vector3.Lerp(sh, hand, 0.50f) + new Vector3(sd * 0.14f, -0.04f, -0.14f);
-            EmitBone(kit.BruteArm, sh, elbow, Vector3.UnitZ);
-            EmitBone(kit.BruteArm, elbow, hand, Vector3.UnitZ);
+            EmitBone(kit.BruteArm, sh, elbow, Vector3.UnitZ, 1f, brutePat);
+            EmitBone(ogre ? kit.OgreForearm : kit.BruteArm, elbow, hand, Vector3.UnitZ, 1f, brutePat);
 
             if (right)
             {
@@ -520,7 +585,7 @@ sealed partial class Puppet3D
                 Vector3 cU = Vector3.Normalize(RotX(Vector3.UnitY, clubPitch) + new Vector3(0.34f, 0f, 0f));
                 Vector3 cF = Vector3.Normalize(Vector3.Cross(cR, cU));
                 cR = Vector3.Normalize(Vector3.Cross(cU, cF));
-                EmitLocal(ogre && kit.OgreCleaver.Length > 0 ? kit.OgreCleaver : kit.BruteClub, hand, cR, cU, cF);
+                EmitLocal(ogre && kit.OgreCleaver.Length > 0 ? kit.OgreCleaver : kit.BruteClub, hand, cR, cU, cF, 1f, 1f, 1f, MeshKit3D.PatBrushed);
             }
         }
     }

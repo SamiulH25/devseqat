@@ -1,0 +1,33 @@
+{
+  "scale": 0.0625,
+  "parts": {
+    "wurm_seg": {
+      "meshes": [
+        "wu_seg",
+        "wu_collars",
+        "wu_thorns"
+      ],
+      "mode": "local",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "wurm_head": {
+      "meshes": [
+        "wu_skull",
+        "wu_maw",
+        "wu_teeth",
+        "wu_crown",
+        "wu_innerteeth"
+      ],
+      "mode": "local",
+      "pivot": [
+        28,
+        0,
+        0
+      ]
+    }
+  }
+}
