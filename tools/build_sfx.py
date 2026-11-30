@@ -426,24 +426,23 @@ DIRECT_CUE_MAP: dict[str, tuple[float, float, list[str]]] = {
         pa("rubberduck_metal_wood/wood_hit_08.ogg"),
         pa("rubberduck_metal_wood/wood_hit_09.ogg"),
     ]),
-    "Click": (0.70, 0.35, [
-        raw("rpg_sound_pack/RPG Sound Pack/interface/interface1.wav"),
+    "Click": (0.58, 0.16, [
         raw("kenney_rpg/OGG/metalClick.ogg"),
+        raw("rpg_sound_pack/RPG Sound Pack/interface/interface1.wav"),
     ]),
-    "Hover": (0.42, 0.22, [
+    "Hover": (0.28, 0.10, [
         raw("kenney_rpg/OGG/cloth1.ogg"),
         raw("kenney_rpg/OGG/cloth2.ogg"),
     ]),
-    "Page": (0.74, 0.65, [
+    "Page": (0.58, 0.38, [
         raw("kenney_rpg/OGG/bookFlip1.ogg"),
         raw("kenney_rpg/OGG/bookFlip2.ogg"),
         raw("kenney_rpg/OGG/bookFlip3.ogg"),
-        pa("rubberduck_rpg80/book_01.ogg"),
     ]),
-    "ScrollUnroll": (0.76, 0.85, [
+    "ScrollUnroll": (0.62, 0.48, [
         raw("kenney_rpg/OGG/bookOpen.ogg"),
-        raw("kenney_rpg/OGG/bookPlace1.ogg"),
-        pa("rubberduck_rpg80/book_02.ogg"),
+        raw("kenney_rpg/OGG/bookFlip2.ogg"),
+        raw("kenney_rpg/OGG/cloth3.ogg"),
     ]),
     "Coin": (0.78, 0.75, [
         raw("rpg_sound_pack/RPG Sound Pack/inventory/coin.wav"),
@@ -475,10 +474,10 @@ DIRECT_CUE_MAP: dict[str, tuple[float, float, list[str]]] = {
         pa("rubberduck_metal_wood/hammer_03.ogg"),
         raw("rpg_sound_pack/RPG Sound Pack/inventory/metal-ringing.wav"),
     ]),
-    "WaxSeal": (0.76, 0.6, [
-        pa("rubberduck_rpg80/item_stone_01.ogg"),
-        pa("rubberduck_rpg80/item_stone_02.ogg"),
-        pa("rubberduck_rpg80/item_stone_03.ogg"),
+    "WaxSeal": (0.68, 0.45, [
+        raw("kenney_rpg/OGG/bookPlace1.ogg"),
+        raw("kenney_rpg/OGG/bookPlace2.ogg"),
+        raw("kenney_rpg/OGG/dropLeather.ogg"),
     ]),
     "GravelStep": (0.66, 0.42, [
         raw("kenney_rpg/OGG/footstep00.ogg"),
@@ -699,9 +698,22 @@ def build_human_vocals_and_crowds() -> None:
             cheer_clips.append(layer([(c_seg, 0.0, 0.82), (a_seg, 0.0, 0.48)], peak=0.84, max_sec=2.3))
     if cheer_clips:
         write_cue_variants("Cheer", cheer_clips, peak=0.84, max_sec=2.3)
-        rec = [slice_window(c, 0.0, 1.35, fade_in=0.08, fade_out=0.28) for c in cheer_clips]
-        write_cue_variants("RecruitCheer", rec, peak=0.82, max_sec=1.4)
-        print(f"  Cheer & RecruitCheer: {len(cheer_clips)} real crowd cheers")
+        print(f"  Cheer: {len(cheer_clips)} real crowd cheers")
+
+    # RecruitCheer: grounded troop muster (kit/chainmail + leather + crisp boot step, no stadium crowd)
+    chains = [load_if(raw(f"rpg_sound_pack/RPG Sound Pack/inventory/chainmail{i}.wav")) for i in (1, 2)]
+    leathers = [load_if(raw(f"kenney_rpg/OGG/{fn}")) for fn in ("beltHandle1.ogg", "handleSmallLeather.ogg", "dropLeather.ogg")]
+    steps = [load_if(raw(f"kenney_rpg/OGG/footstep0{i}.ogg")) for i in (0, 1, 2)]
+    chains = [c for c in chains if c is not None]
+    leathers = [l for l in leathers if l is not None]
+    steps = [s for s in steps if s is not None]
+    if chains and leathers and steps:
+        rec_clips = [
+            layer([(leathers[i % len(leathers)], 0.0, 0.75), (chains[i % len(chains)], 0.04, 0.62), (steps[i % len(steps)], 0.14, 0.68)], peak=0.72, max_sec=0.65)
+            for i in range(3)
+        ]
+        write_cue_variants("RecruitCheer", rec_clips, peak=0.72, max_sec=0.65)
+        print(f"  RecruitCheer: {len(rec_clips)} grounded kit+muster cues")
 
 
 def build_layered_combat_and_fx() -> None:
@@ -1001,15 +1013,19 @@ def build_all_beds() -> None:
         save_ogg_mono(b_loop, os.path.join(BED_OUT, "Blizzard.ogg"), quality=4.5)
         print(f"  bed Blizzard.ogg ({len(b_loop) / SR:.1f}s)")
 
-    # 7. Tavern (real hearth fireplace + warm muffled crowd murmur)
+    # 7. Tavern (cozy hearth fireplace + very soft, deeply warm low-passed room murmur — no shouting)
     fire = load_if(pa("fireplace/fire.wav"), max_read_sec=18.0)
     crowd = load_if(pa("crowd_amb/crowd_shouting.ogg"), max_read_sec=18.0)
-    if fire is not None and crowd is not None:
-        n = min(len(fire), len(crowd), int(15 * SR))
+    if fire is not None:
+        n = min(len(fire), int(15 * SR))
         f_n = fire[:n] / (float(np.sqrt(np.mean(fire[:n] ** 2))) + 1e-6)
-        c_warm = lowpass(crowd[:n], 1400.0)
-        c_warm /= float(np.sqrt(np.mean(c_warm ** 2))) + 1e-6
-        tav = make_seamless_loop(f_n * 0.68 + c_warm * 0.58, target_sec=12.0, xfade_sec=1.2, rms_target=0.12)
+        tav_mix = f_n * 0.88
+        if crowd is not None:
+            m = min(n, len(crowd))
+            c_warm = lowpass(crowd[:m], 620.0, order=3)
+            c_warm /= float(np.sqrt(np.mean(c_warm ** 2))) + 1e-6
+            tav_mix[:m] += c_warm * 0.18
+        tav = make_seamless_loop(tav_mix, target_sec=12.0, xfade_sec=1.2, rms_target=0.11)
         save_ogg_mono(tav, os.path.join(BED_OUT, "Tavern.ogg"), quality=4.5)
         print(f"  bed Tavern.ogg ({len(tav) / SR:.1f}s)")
 
@@ -1032,13 +1048,19 @@ def build_all_beds() -> None:
         save_ogg_mono(fg_loop, os.path.join(BED_OUT, "Forge.ogg"), quality=4.5)
         print(f"  bed Forge.ogg ({len(fg_loop) / SR:.1f}s)")
 
-    # 9. Town (distant soft crowd murmur + woodland birds)
-    if crowd is not None and birds is not None:
-        n = min(len(crowd), len(birds), int(15 * SR))
-        c_d = lowpass(crowd[:n], 1600.0)
-        c_d /= float(np.sqrt(np.mean(c_d ** 2))) + 1e-6
+    # 9. Town (calm daytime town: soft breeze + woodland birds + subtle distant wood creak, no shouting)
+    if wind is not None and birds is not None:
+        n = min(len(wind), len(birds), int(15 * SR))
+        w_t = lowpass(wind[:n], 1200.0)
+        w_t /= float(np.sqrt(np.mean(w_t ** 2))) + 1e-6
         b_d = birds[:n] / (float(np.sqrt(np.mean(birds[:n] ** 2))) + 1e-6)
-        tw_loop = make_seamless_loop(c_d * 0.65 + b_d * 0.45, target_sec=12.0, xfade_sec=1.2, rms_target=0.11)
+        town_mix = w_t * 0.62 + b_d * 0.48
+        if crowd is not None:
+            m = min(n, len(crowd))
+            c_d = lowpass(crowd[:m], 650.0, order=3)
+            c_d /= float(np.sqrt(np.mean(c_d ** 2))) + 1e-6
+            town_mix[:m] += c_d * 0.14
+        tw_loop = make_seamless_loop(town_mix, target_sec=12.0, xfade_sec=1.2, rms_target=0.10)
         save_ogg_mono(tw_loop, os.path.join(BED_OUT, "Town.ogg"), quality=4.5)
         print(f"  bed Town.ogg ({len(tw_loop) / SR:.1f}s)")
 

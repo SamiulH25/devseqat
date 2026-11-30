@@ -16,10 +16,12 @@
     "LongbowLoose": { "gain": 0.88, "pitchSpread": 0.12 },
     "CrossbowSnap": { "gain": 0.90, "pitchSpread": 0.10 },
     "Order": { "alias": "Horn", "gain": 0.95, "pitchSpread": 0.04 },
-    "Click": { "gain": 0.85, "pitchSpread": 0.03, "layer": true },
-    "Hover": { "gain": 0.55, "pitchSpread": 0.04 },
-    "Page": { "gain": 0.85, "pitchSpread": 0.05 },
-    "Coin": { "gain": 0.85, "pitchSpread": 0.06 }
+    "Click": { "gain": 0.62, "pitchSpread": 0.04 },
+    "Hover": { "gain": 0.30, "pitchSpread": 0.05 },
+    "Page": { "gain": 0.58, "pitchSpread": 0.06 },
+    "ScrollUnroll": { "gain": 0.62, "pitchSpread": 0.05 },
+    "WaxSeal": { "gain": 0.72, "pitchSpread": 0.04 },
+    "Coin": { "gain": 0.78, "pitchSpread": 0.06 }
   },
   "beds": {
     "Wind": { "gain": 1.0 },

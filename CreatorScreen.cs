@@ -145,7 +145,7 @@ sealed class CreatorScreen
         if (choices != choiceKey)
         {
             if (choiceKey != "")
-                AudioEngine.Current?.Play(Step == 3 ? Cue.EquipBlade : Step == 0 ? Cue.RecruitCheer : Cue.Page, 0.55f);
+                AudioEngine.Current?.Play(Step == 3 ? Cue.EquipBlade : Cue.Page, 0.50f);
             choiceKey = choices;
         }
         string key = $"{choices}|{helm}";
