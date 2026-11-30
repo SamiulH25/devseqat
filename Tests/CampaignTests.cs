@@ -1240,6 +1240,20 @@ public static partial class SelfTest
         Check(c.RecruitsForYou(village) == 0 && before > 0, "a lord who hates you keeps his villages' recruits from you");
         holder.Opinion[c.Me.Id] = 100;
         Check(c.RecruitsForYou(village) == 10, "a lord who loves you lets them all go");
+        // Recruiting your share empties what is willing to follow you without immediately refreshing from the remainder.
+        holder.Opinion[c.Me.Id] = 0;
+        village.Recruits = 20;
+        village.RecruitsTaken = 0;
+        c.S.Gold += 5000;
+        c.Captain.Renown += 500;
+        int share = c.RecruitsForYou(village);
+        Check(share > 0 && share < 20, $"neutral lord offers a share ({share} of 20)");
+        Check(c.RecruitLevies(village, 2) == null && c.RecruitsForYou(village) == share - 2, "taking 2 leaves the exact rest of your share");
+        Check(c.RecruitLevies(village, share - 2) == null && c.RecruitsForYou(village) == 0 && village.Recruits == 20 - share,
+            $"taking the rest leaves 0 willing ({c.RecruitsForYou(village)}) and {20 - share} for the lord ({village.Recruits})");
+        Check(c.RecruitLevies(village, 1) != null, "cannot recruit more after taking your share");
+        holder.Opinion[c.Me.Id] = 100;
+        Check(c.RecruitsForYou(village) == 20 - share, "higher opinion unlocks the remaining recruits");
         // Round trip.
         var back = CampaignState.Deserialize(c.S.Serialize());
         Check(back.Characters.Count == c.S.Characters.Count && back.Characters.Sum(k => k.Memories.Count) == c.S.Characters.Sum(k => k.Memories.Count), "characters survive a save");

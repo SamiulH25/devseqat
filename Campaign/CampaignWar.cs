@@ -167,6 +167,7 @@ public sealed partial class Campaign
         v.ThreatUntil = (float)S.Hours + 7 * 24;
         Raided(v);
         v.Recruits = 0;
+        v.RecruitsTaken = 0;
         if (Captain.Contract >= 0 && v.Faction == Captain.Contract)
         {
             Captain.Renown = MathF.Max(0, Captain.Renown - 5);

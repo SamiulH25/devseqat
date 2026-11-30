@@ -189,6 +189,7 @@ public partial class Campaign
                 {
                     v.ThreatUntil = (float)S.Hours + 7 * 24;
                     v.Recruits = 0;
+                    v.RecruitsTaken = 0;
                     Raided(v);
                     Score(p.Faction, prov.Faction, 20);
                     LogAll($"{p.Name} threatens {v.Name}.");
@@ -242,6 +243,7 @@ public partial class Campaign
             if (n <= 0) break;
             Enlist(into, levy, n, v);
             v.Recruits -= n;
+            v.RecruitsTaken = v.Recruits > 0 ? Math.Max(0, v.RecruitsTaken - n) : 0;
             int bill = (int)MathF.Ceiling(n * Rules.PerMan(10));
             int fromChest = Math.Min(bill, (int)budget);
             fs.Treasury -= fromChest;

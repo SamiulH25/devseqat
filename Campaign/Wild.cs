@@ -96,7 +96,7 @@ public partial class Campaign
                 foreach (var v in S.Settlements.Where(s => s.Province == pr.Id && s.Kind == SettlementKind.Village))
                 {
                     v.Prosperity = MathF.Max(0, v.Prosperity - drain);
-                    if (pr.Wildness >= 80 && v.Prosperity < 10) v.Recruits = 0; // village emptying under overrun wilds
+                    if (pr.Wildness >= 80 && v.Prosperity < 10) { v.Recruits = 0; v.RecruitsTaken = 0; } // village emptying under overrun wilds
                 }
             }
             // Wildness feeds itself: very wild provinces draw fresh packs.

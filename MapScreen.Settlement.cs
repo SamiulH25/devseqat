@@ -121,9 +121,9 @@ partial class MapScreen
         int bx = row.Right - ui.U(158), by = row.Y + ui.U(8);
         Price(bx, by, price, $"FOR {per} MEN");
         by += ui.U(13);
-        foreach (var (label, n) in new[] { ("RECRUIT 1", 1), ("RECRUIT 5", 5), ("RECRUIT ALL", 99) })
+        foreach (var (label, n) in new[] { ("RECRUIT 1", 1), ("RECRUIT 5", 5), ("RECRUIT ALL", Math.Max(1, ready)) })
         {
-            if (ui.Button(new Rectangle(bx, by, ui.U(150), ui.U(22)), label, can, "", can && n == 99)) note = buy(n) ?? done();
+            if (ui.Button(new Rectangle(bx, by, ui.U(150), ui.U(22)), label, can, "", can && label == "RECRUIT ALL")) note = buy(n) ?? done();
             by += ui.U(25);
         }
     }
@@ -140,7 +140,7 @@ partial class MapScreen
             ("helm", "JOIN A COMPANY OF THEIR KIND, OR FORM ONE", 0),
             ("up", $"TRAIN INTO {cultureLabel} LINES", 1),
             ("star", "NEW MEN BRING NO XP", -1),
-        }, willing > 0, n => C.RecruitLevies(s, n), () => $"RECRUITED. {s.Recruits} LEFT");
+        }, willing > 0, n => C.RecruitLevies(s, n), () => $"RECRUITED. {C.RecruitsForYou(s)} LEFT");
         if (s.ThreatUntil > C.S.Hours) Outcome(body.X, row.Bottom + ui.U(12), body.Width, "fire", "THE VILLAGE WAS THREATENED: NO RECRUITS FOR NOW", -1);
     }
 

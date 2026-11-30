@@ -24,7 +24,7 @@ public partial class Campaign
         if (s.Kind == SettlementKind.Village && Captain.Corruption >= HuntedAt) return "THE VILLAGE BARS ITS GATES TO YOU"; // the Black Flame (K7)
         if (OmenShunned(s)) return "THE VILLAGE FEARS WHAT YOU WORK: IT BARS ITS GATES"; // the Omen's teeth (MA8)
         n = Math.Min(n, RecruitsForYou(s));
-        if (n <= 0) return s.Recruits > 0 ? "THEY WILL NOT FOLLOW YOU: THEIR LORD THINKS ILL OF YOU" : "NO RECRUITS";
+        if (n <= 0) return s.Recruits > 0 ? (s.RecruitsTaken > 0 ? "NO MORE RECRUITS WILL FOLLOW YOU FOR NOW" : "THEY WILL NOT FOLLOW YOU: THEIR LORD THINKS ILL OF YOU") : "NO RECRUITS";
         string levy = RecruitTroopFor(s);
         float each = Rules.PerMan(Troops.Get(levy).Cost) * RecruitPriceFactor(s) * markup;
         int cost = (int)MathF.Ceiling(n * each);
@@ -57,6 +57,7 @@ public partial class Campaign
         int took = n - left;
         if (took == 0) return $"MAX {Slots} COMPANIES, ALL FULL";
         s.Recruits -= took;
+        s.RecruitsTaken = s.Recruits > 0 ? s.RecruitsTaken + took : 0;
         S.Gold -= MathF.Ceiling(took * each);
         AudioEngine.Current?.Play(Cue.RecruitCheer, 0.7f);
         return null;

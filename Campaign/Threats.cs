@@ -65,6 +65,7 @@ public sealed partial class Campaign
             {
                 v.ThreatUntil = (float)S.Hours + 7 * 24;
                 v.Recruits = 0;
+                v.RecruitsTaken = 0;
                 Raided(v);
             }
         }

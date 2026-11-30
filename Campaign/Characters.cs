@@ -377,5 +377,11 @@ public sealed partial class Campaign
     }
 
     /// How many of a settlement's recruits will take your coin now.
-    public int RecruitsForYou(Settlement s) => (int)MathF.Floor(s.Recruits * MathF.Min(1, RecruitShare(s) + FameShare)); // L6: fame draws men
+    public int RecruitsForYou(Settlement s)
+    {
+        if (s.Recruits <= 0) return 0;
+        float share = MathF.Min(1, RecruitShare(s) + FameShare); // L6: fame draws men
+        int allowed = (int)MathF.Floor((s.Recruits + s.RecruitsTaken) * share);
+        return Math.Clamp(allowed - s.RecruitsTaken, 0, s.Recruits);
+    }
 }

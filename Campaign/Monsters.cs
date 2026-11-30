@@ -302,6 +302,7 @@ public partial class Campaign
     {
         v.ThreatUntil = (float)S.Hours + 7 * 24;
         v.Recruits = 0;
+        v.RecruitsTaken = 0;
         Raided(v);
         band.Gold += B.HoldoutRaidLoot;
         // The realm answers: its lords ride out after the lair that sent the band (or the beast itself), for a while.
