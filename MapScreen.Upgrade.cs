@@ -336,7 +336,6 @@ partial class MapScreen
             if (ui.Hover(br)) note = k > 0 ? $"PROMOTE {k} FOR {cost} CROWNS" : reason;
             b++;
         }
-        ui.TextFit("EACH PROMOTION SPENDS ITS SHARE OF THE POOL.", act.X, act.Bottom - ui.U(9), act.Width, Style.Dim, 1);
     }
 
     /// Does the troop `from` lead, by any number of promotions, to `to`?

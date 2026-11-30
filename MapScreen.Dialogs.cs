@@ -100,7 +100,7 @@ partial class MapScreen
             y += ui.U(14);
             bool tight = C.TightEncirclement(s);
             int days = Math.Max(0, (int)((C.S.Hours - s.SiegeSince) / 24));
-            ui.Text(tight ? $"TIGHT ENCIRCLEMENT (DAY {days}) - STORES FALLING DAILY." : $"LOOSE ENCIRCLEMENT (DAY {days}) - HALF SUPPLIES TRICKLE IN.", x, y, tight ? Style.Dim : Style.Warn, 1);
+            ui.Text(tight ? $"TIGHT ENCIRCLEMENT (DAY {days}). STORES FALLING DAILY." : $"LOOSE ENCIRCLEMENT (DAY {days}). HALF SUPPLIES TRICKLE IN.", x, y, tight ? Style.Dim : Style.Warn, 1);
             y += ui.U(20);
             SiegeWorksRows(s, r, x, y);
             int sy = r.Bottom - ui.U(76);

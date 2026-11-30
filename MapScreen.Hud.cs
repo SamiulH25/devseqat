@@ -81,7 +81,7 @@ partial class MapScreen
                     ui.TextC(cb, br.Center.X, br.Y + ui.U(5), new Color(255, 228, 210), 1);
                 }
                 Feed();
-                if (!C.TutorialActive) NextChip(); // Alden says what is next
+                if (!C.TutorialActive && !Tips.Active) NextChip(); // Alden says what is next
                 Overview();
                 CaptainPanel();
                 Cards();

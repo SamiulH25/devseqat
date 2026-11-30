@@ -84,7 +84,6 @@ partial class MapScreen
         if (ms.LeftButton == ButtonState.Released) { dragCo = -1; dragging = false; }
 
         if (note != "") ui.TextFitC(note, board.Center.X, r.Bottom - ui.U(46), board.Width, Style.Warn, 1);
-        else ui.TextC("DRAG A COMPANY TO ANOTHER LANE TO CHANGE WHO LEADS IT. CLICK ONE TO SEE IT AND MOVE ITS MEN.", board.Center.X, r.Bottom - ui.U(46), Style.Dim, 1);
         if (ui.Gilded(new Rectangle(r.Right - ui.U(200), r.Bottom - ui.U(40), ui.U(180), ui.U(28)), "CLOSE", ctl.Name(Act.Menu))) { panel = PanelKind.None; renaming = null; }
     }
 
@@ -135,19 +134,22 @@ partial class MapScreen
         int limit = Math.Max(1, Rules.MenLimit(cap)), men = C.Player.Men, slots = Math.Max(list.Count, Rules.CompanySlots(cap));
         c = new Rectangle(c.X, box.Y + ui.U(6), c.Width, box.Height - ui.U(12));
         Stat(c.X, c.Y, "helm", $"{men}/{limit}", "MEN", men > limit * 0.95f ? Style.Warn : Style.Text);
-        Stat(c.X + ui.U(116), c.Y, "flag", $"{list.Count}/{slots}", "COMPANIES", Style.Text);
-        Stat(c.X + ui.U(212), c.Y, "heart", $"{C.Player.Wounded}", "WOUNDED", C.Player.Wounded > 0 ? Style.Warn : Style.Dim);
-        Stat(c.X + ui.U(300), c.Y, "horse", $"{C.Player.Horses}", "HORSES", Style.Text);
-        int bx = c.X + ui.U(390), bw = c.Right - bx, total = Math.Max(1, list.Sum(k => k.Men)), x = bx, lx = bx;
+        Stat(c.X + ui.U(96), c.Y, "flag", $"{list.Count}/{slots}", "COMPANIES", Style.Text);
+        Stat(c.X + ui.U(184), c.Y, "heart", $"{C.Player.Wounded}", "WOUNDED", C.Player.Wounded > 0 ? Style.Warn : Style.Dim);
+        Stat(c.X + ui.U(260), c.Y, "horse", $"{C.Player.Horses}", "HORSES", Style.Text);
+        int bx = c.X + ui.U(334), bw = Math.Max(ui.U(40), c.Right - bx), total = Math.Max(1, list.Sum(k => k.Men)), x = bx, lx = bx;
         foreach (var (role, label, col) in RoleLook)
         {
             int n = list.Where(k => Rules.RoleOf(k) == role).Sum(k => k.Men), w = bw * n / total;
             if (w > ui.U(2)) ui.Gauge(new Rectangle(x, c.Y + ui.U(2), w - ui.U(2), ui.U(10)), 1, col);
             x += w;
             if (n == 0) continue;
+            string txt = $"{label} {n}";
+            int itemW = ui.U(8) + ui.TW(txt, 1);
+            if (lx + itemW > c.Right) continue;
             ui.Rect(new Rectangle(lx, c.Y + ui.U(21), ui.U(5), ui.U(5)), col);
-            ui.Text($"{label} {n}", lx + ui.U(8), c.Y + ui.U(20), Style.Text, 1);
-            lx += ui.U(18) + ui.TW($"{label} {n}", 1);
+            ui.Text(txt, lx + ui.U(8), c.Y + ui.U(20), Style.Text, 1);
+            lx += itemW + ui.U(8);
         }
         return box.Bottom + ui.U(8);
     }
@@ -159,14 +161,12 @@ partial class MapScreen
         bool drop = moving != null && !comps.Contains(moving) && ui.Hover(lane);
         ui.Rect(lane, Color.White * (drop ? 0.1f : 0.035f));
         ui.Frame(lane, drop ? Kit.Gilt : Color.White * 0.07f, ui.U(drop ? 2 : 1));
-        ui.Rect(new Rectangle(lane.X, lane.Y, ui.U(3), lane.Height), d == null ? Kit.Gilt : Style.Friendly);
         int hx = lane.X + ui.U(10), hy = lane.Y + ui.U(7), hw = headW - ui.U(16);
         bool acted = false;
         if (d == null)
         {
             ui.Text("YOUR RETINUE", hx, hy, Kit.Gilt, 1);
-            ui.Text("THEY OBEY YOU AT ONCE", hx, hy + ui.U(13), Style.Dim, 1);
-            ui.Text($"{comps.Count} {(comps.Count == 1 ? "COMPANY" : "COMPANIES")} · {comps.Sum(c => c.Men)} MEN", hx, hy + ui.U(25), Style.Dim, 1);
+            ui.Text($"{comps.Count} {(comps.Count == 1 ? "COMPANY" : "COMPANIES")} · {comps.Sum(c => c.Men)} MEN", hx, hy + ui.U(14), Style.Dim, 1);
         }
         else
         {
@@ -258,7 +258,6 @@ partial class MapScreen
         string role = Rules.RoleOf(c);
         ui.Rect(new Rectangle(r.X + ui.U(1), r.Y + ui.U(2), r.Width, r.Height), Color.Black * 0.35f);
         ui.VGrad(r, picked ? new Color(58, 56, 52) : hover ? new Color(46, 48, 56) : new Color(32, 35, 44), Kit.IronDark, 1);
-        ui.Rect(new Rectangle(r.X, r.Y, ui.U(2), r.Height), RoleColor(role));
         var coHd = C.CompanyBannerOf(c);
         // The company's own little banner beside its name so each company in your party is recognizable at a glance.
         ui.MiniBanner(new Rectangle(r.X + ui.U(5), r.Y + ui.U(3), ui.U(12), ui.U(13)), coHd);
@@ -361,7 +360,7 @@ partial class MapScreen
         y += bh + ui.U(10);
 
         // Its troops.
-        y = Heading(x, y, w, "ITS TROOPS", "CLICK ONE TO SEND ITS MEN");
+        y = Heading(x, y, w, "ITS TROOPS");
         var stacks = c.Stacks.OrderByDescending(t => t.Type.Tier).ThenByDescending(t => t.Men).ToList();
         if (stacks.Count == 0) return;
         var st = stacks.FirstOrDefault(k => k.Troop == musterStack) ?? stacks[0];

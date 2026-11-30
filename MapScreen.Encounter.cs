@@ -341,7 +341,6 @@ partial class MapScreen
         var atk = new Rectangle(x, by - ui.U(6), aw, ui.U(44));
         if (fit) ui.Rect(Kit.Inset(atk, -ui.U(3)), Kit.Gilt * (0.25f + 0.15f * MathF.Sin((Ui.Instant ? 0 : Environment.TickCount64 / 1000f) * 3)));
         if (ui.Button(atk, "ATTACK", fit, active: fit)) { panel = PanelKind.None; speed = 0; OnBattle?.Invoke(C.PrepareBattle(e)); return; }
-        ui.TextC("LEAD THEM YOURSELF", atk.Center.X, atk.Bottom + ui.U(4), Style.Dim, 1);
         x = atk.Right + gap;
         // RETREAT: a rearguard pays, or you cannot.
         var ret = new Rectangle(x, by, sw, ui.U(32));

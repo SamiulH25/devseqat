@@ -59,7 +59,6 @@ partial class MapScreen
         Overflow.Box(r);
         ui.Rect(r, Color.Black * 0.22f);
         ui.Frame(r, Color.White * 0.06f, ui.U(1));
-        ui.Rect(new Rectangle(r.X, r.Y, ui.U(2), ui.U(14)), c);
         ui.Text(title, r.X + ui.U(8), r.Y + ui.U(4), c, 1);
         return new Rectangle(r.X + ui.U(8), r.Y + ui.U(18), r.Width - ui.U(16), r.Height - ui.U(24));
     }
@@ -110,7 +109,6 @@ partial class MapScreen
         {
             var b = new Rectangle(c.X, c.Bottom - ui.U(28), c.Width, ui.U(28));
             ui.HGrad(b, Kit.Mul(Kit.Gilt, 0.3f), Kit.Gilt * 0f);
-            ui.Rect(new Rectangle(b.X, b.Y, ui.U(2), b.Height), Kit.Gilt);
             ui.Portrait(best.rec.Type, new Rectangle(b.X + ui.U(6), b.Y + ui.U(2), ui.U(26), ui.U(24)));
             ui.Text("COMPANY OF THE DAY", b.X + ui.U(38), b.Y + ui.U(4), Kit.Gilt, 1);
             ui.Text(best.rec.Name.ToUpperInvariant(), b.X + ui.U(38), b.Y + ui.U(15), Style.Text, 1);
@@ -169,7 +167,9 @@ partial class MapScreen
         if (rep.Roll.Count > 0)
         {
             // Each man's line wraps to two rows; at most eight rows, the rest pointed to the roll.
-            int tw = box.Width - ui.U(16) - ui.U(60), most = 8, rows = 0, shown = 0;
+            bool showKind = rep.Roll.Any(x => x.Kind != "NAMED");
+            int kindW = showKind ? ui.U(60) : 0;
+            int tw = box.Width - ui.U(16) - kindW, most = 8, rows = 0, shown = 0;
             var wrapped = rep.Roll.Select(x => ui.Wrap(x.Text.ToUpperInvariant(), tw).Take(2).ToList()).ToList();
             while (shown < wrapped.Count && rows + wrapped[shown].Count <= most - (shown + 1 < wrapped.Count ? 1 : 0)) rows += wrapped[shown++].Count;
             bool more = shown < wrapped.Count;
@@ -180,15 +180,15 @@ partial class MapScreen
             {
                 var kind = rep.Roll[i].Kind;
                 var col = kind switch { "FELL" => Style.Bad, "MISSING" => Style.Warn, "HURT" => Style.Warn, _ => Kit.Gilt };
-                ui.Text(kind, n.X, ny, col, 1);
+                if (showKind) ui.Text(kind, n.X, ny, col, 1);
                 for (int l = 0; l < wrapped[i].Count; l++)
                 {
                     string t = l == 1 && ui.Wrap(rep.Roll[i].Text.ToUpperInvariant(), tw).Count > 2 ? ui.Fit(string.Join(" ", ui.Wrap(rep.Roll[i].Text.ToUpperInvariant(), tw).Skip(1)), tw) : wrapped[i][l];
-                    ui.Text(t, n.X + ui.U(60), ny, Style.Text, 1);
+                    ui.Text(t, n.X + kindW, ny, Style.Text, 1);
                     ny += ui.U(11);
                 }
             }
-            if (more) ui.Text($"AND {wrapped.Count - shown} MORE. SEE THE ROLL ({ctl.First(Act.PartyScreen)}).", n.X + ui.U(60), ny, Style.Dim, 1);
+            if (more) ui.Text($"AND {wrapped.Count - shown} MORE. SEE THE ROLL ({ctl.First(Act.PartyScreen)}).", n.X + kindW, ny, Style.Dim, 1);
             box = new Rectangle(box.X, box.Y + nh + ui.U(6), box.Width, box.Height - nh - ui.U(6));
         }
         var c = Well(box, "YOUR COMPANIES", Style.Friendly);

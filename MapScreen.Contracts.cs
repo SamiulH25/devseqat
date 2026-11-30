@@ -104,7 +104,6 @@ sealed partial class MapScreen
     {
         ui.VGrad(r, Style.Ok * 0.24f, Style.Ok * 0.08f, 1);
         ui.Frame(r, Style.Ok, ui.U(1));
-        ui.Rect(new Rectangle(r.X, r.Y, ui.U(4), r.Height), Style.Ok);
         var first = ready[0];
         int tx = r.X + ui.U(12);
         int cx = tx + ui.Chip(tx, r.Y + ui.U(6), $"READY TO TURN IN ({ready.Count})", Style.Ok) + ui.U(8);
@@ -152,7 +151,6 @@ sealed partial class MapScreen
                 var row = new Rectangle(left.X, y, left.Width, rh);
                 ui.VGrad(row, isSel ? Kit.Mul(Kit.Gilt, 0.26f) : Color.White * (ui.Hover(row) ? 0.08f : 0.04f), isSel ? Kit.Mul(Kit.Gilt, 0.08f) : Color.White * 0.015f, 1);
                 ui.Frame(row, isSel ? Kit.Gilt : Color.White * 0.08f, ui.U(1));
-                ui.Rect(new Rectangle(row.X, row.Y, ui.U(3), row.Height), locked ? Style.Warn : isSel ? Kit.Gilt : Style.Ok);
 
                 var tile = new Rectangle(row.X + ui.U(8), row.Y + ui.U(9), ui.U(30), ui.U(30));
                 ui.Rect(tile, Kit.Mul(Kit.Gilt, 0.14f));
@@ -164,7 +162,7 @@ sealed partial class MapScreen
 
                 // Bottom metadata strip
                 int fx = tx, fy = row.Bottom - ui.U(16);
-                fx += ui.Chip(fx, fy - ui.U(2), war ? (locked ? "SIGNED ONLY" : "WAR JOB") : "OPEN", war ? Style.Warn : Style.Ok) + ui.U(6);
+                if (war) fx += ui.Chip(fx, fy - ui.U(2), locked ? "SIGNED ONLY" : "WAR JOB", Style.Warn) + ui.U(6);
                 float pay = o.Reward + (o.Then?.Reward ?? 0);
                 if (pay > 0) { Price(fx, fy, pay); fx += ui.U(20) + ui.TW($"{pay:0}", 1); }
                 else { ui.Text("ON ARRIVAL", fx, fy, Kit.Gilt, 1); fx += ui.TW("ON ARRIVAL", 1) + ui.U(8); }
