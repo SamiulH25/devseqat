@@ -94,16 +94,24 @@ sealed partial class ScreenHost : Game
     public ScreenHost()
     {
         var s = Settings.Current;
+        int winW = s.Width, winH = s.Height;
+        if (Environment.GetEnvironmentVariable("IRONFIELD_RES") is { Length: > 0 } resEnv)
+        {
+            var rp = resEnv.ToLowerInvariant().Split('x');
+            if (rp.Length == 2 && int.TryParse(rp[0], out var rw) && int.TryParse(rp[1], out var rh) && rw >= 320 && rh >= 240)
+            { winW = rw; winH = rh; }
+        }
         gdm = new GraphicsDeviceManager(this)
         {
-            PreferredBackBufferWidth = s.Width, PreferredBackBufferHeight = s.Height, GraphicsProfile = GraphicsProfile.HiDef,
+            PreferredBackBufferWidth = winW, PreferredBackBufferHeight = winH, GraphicsProfile = GraphicsProfile.HiDef,
             IsFullScreen = s.Fullscreen, SynchronizeWithVerticalRetrace = s.VSync,
         };
         bool anyShots = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS") is { Length: > 0 }
             || Environment.GetEnvironmentVariable("IRONFIELD_CAMPAIGN_SHOTS") is { Length: > 0 }
             || Environment.GetEnvironmentVariable("IRONFIELD_CREATOR_SHOTS") is { Length: > 0 }
-            || Environment.GetEnvironmentVariable("IRONFIELD_TITLE_SHOTS") is { Length: > 0 };
-        IsFixedTimeStep = anyShots;
+            || Environment.GetEnvironmentVariable("IRONFIELD_TITLE_SHOTS") is { Length: > 0 }
+            || BattleScreen.BrollActive;
+        IsFixedTimeStep = anyShots && !BattleScreen.BrollActive;
         Window.AllowUserResizing = true;
         Window.Title = "Ironfield";
         Window.TextInput += (_, e) => { if (Ui.Typed.Count < 32) Ui.Typed.Enqueue(e.Character); };
@@ -414,7 +422,7 @@ sealed partial class ScreenHost : Game
         wantCursor = IsMouseVisible; // the cursor is drawn by the game on Linux (see DrawCursor)
         if (SoftCursor) IsMouseVisible = false;
         Ui.Now = (float)gameTime.TotalGameTime.TotalSeconds;
-        Ui.Instant = campaignShots != null || title.ShotsDir != null || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("IRONFIELD_SHOTS"));
+        Ui.Instant = campaignShots != null || title.ShotsDir != null || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("IRONFIELD_SHOTS")) || BattleScreen.BrollActive;
         Overflow.Frame(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
         Tips.InBattle = mode == Mode.Battle;
         switch (mode)
@@ -509,8 +517,37 @@ sealed partial class ScreenHost : Game
         ui.End();
     }
 
+    FileStream? brollStream;
+    byte[]? brollBuf;
+
+    void CaptureBrollFrame()
+    {
+        if (!battle.PendingBrollFrame || string.IsNullOrEmpty(battle.BrollOutputDir)) return;
+        battle.PendingBrollFrame = false;
+        var gd = GraphicsDevice;
+        int w = gd.PresentationParameters.BackBufferWidth, h = gd.PresentationParameters.BackBufferHeight;
+        if (brollStream == null)
+        {
+            Directory.CreateDirectory(battle.BrollOutputDir);
+            brollStream = File.Create(Path.Combine(battle.BrollOutputDir, "frames.rgba"));
+            File.WriteAllText(Path.Combine(battle.BrollOutputDir, "meta.json"), $"{{\"width\":{w},\"height\":{h},\"fps\":{battle.BrollFps}}}");
+        }
+        int bytes = w * h * 4;
+        if (brollBuf == null || brollBuf.Length != bytes) brollBuf = new byte[bytes];
+        gd.GetBackBufferData(brollBuf);
+        brollStream.Write(brollBuf, 0, bytes);
+    }
+
+    protected override void OnExiting(object sender, ExitingEventArgs args)
+    {
+        brollStream?.Dispose();
+        brollStream = null;
+        base.OnExiting(sender, args);
+    }
+
     void CaptureShot()
     {
+        CaptureBrollFrame();
         string? name = pendingShot ?? battle.PendingShot ?? title.PendingShot;
         string? dir = campaignShots ?? title.ShotsDir ?? Environment.GetEnvironmentVariable("IRONFIELD_SHOTS");
         if (name == null || string.IsNullOrEmpty(dir)) return;

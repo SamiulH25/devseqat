@@ -48,7 +48,16 @@ partial class BattleScreen
 
     void PressScript()
     {
-        pressShots ??= PressList();
+        if (pressShots == null)
+        {
+            var list = PressList();
+            if (Environment.GetEnvironmentVariable("IRONFIELD_PRESS_FILTER") is { Length: > 0 } pf)
+            {
+                var want = pf.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                list = list.Where(s => want.Any(w => s.Name.Contains(w, StringComparison.OrdinalIgnoreCase))).ToArray();
+            }
+            pressShots = list;
+        }
         hudHidden = true;
         if (pressIndex >= pressShots.Length) { if (pendingShot == null) Exit(); return; }
         if (!pressWaiting && MagicShot() is PressShot m) { pressMagic = m; paused = true; pressWaiting = m.Setup(); shotFrames = 0; return; }

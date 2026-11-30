@@ -256,20 +256,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Arrows.cs (160 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
 
+## BattleScreen.Broll.cs (208 lines)
+- **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:44, BrollScript:51, CaptureBrollAnchor:96, ApplyBrollCamera:115
+
 ## BattleScreen.Controls.cs (702 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:169, WheelSector:271, CapSector:272, Sector:273, CommandControls:280, CommandCursor:478, BoxOf:496, OnScreen:498, PickSquad:505, GroundUnderMouse:519, GroundUnder:521, UpdateCamera:533, PullCameraIn:611, SegSegT:650, SegCircleT:662, SegObbT:676
 
-## BattleScreen.cs (827 lines)
-- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:234, StageCommandView:250, BenchStage:260, FinishCampaignBattle:301, BeginQuickBattle:317, NewBattle:350, WithMages:395, SetWorld:403, SetCommand:419, Pressed:433, Update:441, PlaySounds:628, PlayPlayerSounds:657, Soundscape:679, SyncHud:773, MenuChoice:808
+## BattleScreen.cs (830 lines)
+- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:234, StageCommandView:250, BenchStage:260, FinishCampaignBattle:301, BeginQuickBattle:317, NewBattle:350, WithMages:396, SetWorld:404, SetCommand:420, Pressed:434, Update:442, PlaySounds:631, PlayPlayerSounds:660, Soundscape:682, SyncHud:776, MenuChoice:811
 
 ## BattleScreen.Debris.cs (164 lines)
 - **BattleScreen** (class, L7): ResetDebris:30, SpawnKillDebris:33, UpdateDebris:98, DrawDebris3D:151
-
-## BattleScreen.Draw.cs (1569 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:77, Total3DVerts:213, Total3DInstances:214, DrawBlobs:216, EaseFacings:258, Spray:274, SprayCone:287, Effects:302, AtmosphereFx:374, GroundSteps:420, BuildSprites:500, EnsureSkinned:750, DrawUnits3D:758, LensFill:830, SpriteStates:833, DrawSpritesBasic:841, DrawSpritesShaded:851, DrawSoft:862, Line:876, G:877, OrderArrows:886, OrderArrowLines:888, FortressPointRings:904, Ring:915, DashedRing:926, SelectionBox:941, Band:974, BeamQuad:996, BattleTutorialRibbon:1022, TorchRow:1041, Precipitation:1051, Fall:1062, StakePoles:1085, units3DSink:1123, Stakes:1125, SpellColor:1160, Spells:1166, AuraGlow:1182, ChampionGlow:1192, PlayerGlow:1205, PendingFormsDrawn:1219, RouteDots:1244, PlanHook:1257, DrawLines:1287, Quad3:1420, DrawFootprintDisc:1427, DrawFormationFootprints:1442, DrawCommandBanner:1469
-
-## BattleScreen.Draw.cs (1569 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:77, Total3DVerts:213, Total3DInstances:214, DrawBlobs:216, EaseFacings:258, Spray:274, SprayCone:287, Effects:302, AtmosphereFx:374, GroundSteps:420, BuildSprites:500, EnsureSkinned:750, DrawUnits3D:758, LensFill:830, SpriteStates:833, DrawSpritesBasic:841, DrawSpritesShaded:851, DrawSoft:862, Line:876, G:877, OrderArrows:886, OrderArrowLines:888, FortressPointRings:904, Ring:915, DashedRing:926, SelectionBox:941, Band:974, BeamQuad:996, BattleTutorialRibbon:1022, TorchRow:1041, Precipitation:1051, Fall:1062, StakePoles:1085, units3DSink:1123, Stakes:1125, SpellColor:1160, Spells:1166, AuraGlow:1182, ChampionGlow:1192, PlayerGlow:1205, PendingFormsDrawn:1219, RouteDots:1244, PlanHook:1257, DrawLines:1287, Quad3:1420, DrawFootprintDisc:1427, DrawFormationFootprints:1442, DrawCommandBanner:1469
 
 ## BattleScreen.Draw.cs (1569 lines)
 - **BattleScreen** (class, L8): Draw:12, DrawShaded:77, Total3DVerts:213, Total3DInstances:214, DrawBlobs:216, EaseFacings:258, Spray:274, SprayCone:287, Effects:302, AtmosphereFx:374, GroundSteps:420, BuildSprites:500, EnsureSkinned:750, DrawUnits3D:758, LensFill:830, SpriteStates:833, DrawSpritesBasic:841, DrawSpritesShaded:851, DrawSoft:862, Line:876, G:877, OrderArrows:886, OrderArrowLines:888, FortressPointRings:904, Ring:915, DashedRing:926, SelectionBox:941, Band:974, BeamQuad:996, BattleTutorialRibbon:1022, TorchRow:1041, Precipitation:1051, Fall:1062, StakePoles:1085, units3DSink:1123, Stakes:1125, SpellColor:1160, Spells:1166, AuraGlow:1182, ChampionGlow:1192, PlayerGlow:1205, PendingFormsDrawn:1219, RouteDots:1244, PlanHook:1257, DrawLines:1287, Quad3:1420, DrawFootprintDisc:1427, DrawFormationFootprints:1442, DrawCommandBanner:1469
@@ -321,8 +318,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Planning.cs (157 lines)
 - **BattleScreen** (class, L9): ClampToZone:23, BeginFight:32, PlanningFrame:49, TurnDeployed:61, GrabDeployed:87, DragDeployed:99, DeployBoundary:129
 
-## BattleScreen.Press.cs (194 lines)
-- **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:78, Aim:102, Blocked:116, Behind:137, Over:145, Captain:152, Horse:163, Volley:174, Hot:184
+## BattleScreen.Press.cs (203 lines)
+- **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
 ## BattleScreen.Shots.cs (1078 lines)
 - **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:474, BeastScene:514, readonly:536, readonly:544, PoseSheet:554, GripSheet:628, ShooterSheet:652, StanceSheet:684, LifeSheet:705, Clash:738, MarkedScene:765, NamedScene:792, HuntedScene:826, ArrowScene:853, MagicScene:889, SpectacleScene:940, WorkScene:990, StageCast:1046, Gallery:1054
@@ -1190,8 +1187,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SaveScreen.cs (286 lines)
 - **SaveScreen** (class, L10): Show:29, Close:39, Draw:47, CampaignRow:155, SaveRow:177, Card:195, TypeName:235, NameBox:245, Thumb:258, Ago:277
 
-## ScreenHost.cs (1244 lines)
-- **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:94, ApplyVideo:113, OpenSettings:123, LoadContent:125, StartCampaign:201, Load:231, FinishLoading:247, ContinueCampaign:271, LoadSave:278, QuickBattle:287, QuickBattle:294, OpenQuickBattle:300, StartCampaignBattle:306, FinishCampaignBattle:316, CycleQuality:324, Update:328, DrawCursor:391, Draw:411, EndDraw:474, Fade:482, CaptureShot:512, readonly:539, RestoreTavernTown:552, StagingRefused:559, PlaceShots:566, LegendShots:631, SaveShots:658, CampShots:673, EncounterShots:707, EventShots:738, CampaignShots:772
+## ScreenHost.cs (1281 lines)
+- **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:94, ApplyVideo:121, OpenSettings:131, LoadContent:133, StartCampaign:209, Load:239, FinishLoading:255, ContinueCampaign:279, LoadSave:286, QuickBattle:295, QuickBattle:302, OpenQuickBattle:308, StartCampaignBattle:314, FinishCampaignBattle:324, CycleQuality:332, Update:336, DrawCursor:399, Draw:419, EndDraw:482, Fade:490, CaptureBrollFrame:523, OnExiting:541, CaptureShot:548, readonly:576, RestoreTavernTown:589, StagingRefused:596, PlaceShots:603, LegendShots:668, SaveShots:695, CampShots:710, EncounterShots:744, EventShots:775, CampaignShots:809
 
 ## ScreenHost.Opening.cs (119 lines)
 - **ScreenHost** (class, L7): Boot:15, OpenGame:21, PlayFilm:27, ToTitle:34, OpenNewCampaign:37, OpeningShots:61
