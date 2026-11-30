@@ -228,40 +228,65 @@ public sealed partial class Campaign
     {
         int f = s.Faction;
         float deadline = (float)S.Hours + 10 * 24;
-        Contract Make(string kind, int target, float reward, string text) => new() { Id = S.NextId++, Kind = kind, Target = target, Faction = f, Deadline = deadline, Reward = reward * FamePay, Text = text }; // L6: a famous company is paid more
-        if (S.Parties.Where(p => p.Kind == PartyKind.Lord && !p.Down && FactionsAtWar(f, p.Faction)).OrderBy(p => Vector2.Distance(p.Pos, s.Pos)).FirstOrDefault() is Party lord)
-            s.Offers.Add(Make("hunt", lord.Id, 300 + Rules.Strength(lord), $"Defeat {lord.Name} in the field."));
+        Contract Make(string kind, int target, float reward, string text)
+        {
+            float pay = MathF.Round(reward * FamePay);
+            return new() { Id = S.NextId++, Kind = kind, Target = target, Faction = f, From = s.Id, Deadline = deadline, Reward = pay, BaseReward = pay, Text = text }; // L6: a famous company is paid more
+        }
         if (S.Parties.Where(p => p.Kind == PartyKind.Bandit && !p.Down).OrderBy(p => Vector2.Distance(p.Pos, s.Pos)).FirstOrDefault() is Party band)
             s.Offers.Add(Make("clear", band.Id, 150 + Rules.PerMan(Rules.Strength(band) / 2), $"Destroy the {band.Name}."));
         var frontVillage = S.Settlements.Where(v => v.Kind == SettlementKind.Village && v.Faction == f && S.Provinces[v.Province].Neighbors.Any(n => S.Provinces[n].Faction != f))
             .OrderBy(_ => rng.Float()).FirstOrDefault();
         if (frontVillage != null) s.Offers.Add(Make("defend", frontVillage.Id, 220, $"Guard {frontVillage.Name} for a day."));
+        MoreTownOffers(s, Make);
+        if (S.Parties.Where(p => p.Kind == PartyKind.Lord && !p.Down && FactionsAtWar(f, p.Faction)).OrderBy(p => Vector2.Distance(p.Pos, s.Pos)).FirstOrDefault() is Party lord)
+            s.Offers.Add(Make("hunt", lord.Id, 300 + Rules.Strength(lord), $"Defeat {lord.Name} in the field."));
         var enemyTown = S.Settlements.Where(t => t.Kind == SettlementKind.Town && FactionsAtWar(f, t.Faction)).OrderBy(t => Vector2.Distance(t.Pos, s.Pos)).FirstOrDefault();
         if (enemyTown != null) s.Offers.Add(Make("scout", enemyTown.Id, 160, $"Scout {enemyTown.Name} (ride within sight of it)."));
         var castle = S.Settlements.Where(t => t.Kind != SettlementKind.Village && FactionsAtWar(f, t.Faction)).OrderBy(t => Vector2.Distance(t.Pos, s.Pos)).FirstOrDefault();
         if (castle != null) s.Offers.Add(Make("take", castle.Id, 1200, $"Take {castle.Name} for {(FactionNames[f].StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? FactionNames[f] : "the " + FactionNames[f])}."));
-        MoreTownOffers(s, Make);
     }
 
     public string? Accept(Settlement s, Contract c)
     {
-        if (c.Faction >= 0 && Captain.Contract != c.Faction) return "SIGN WITH THIS FACTION FIRST";
-        if (S.Contracts.Count >= 3) return "YOU ALREADY HOLD THREE CONTRACTS";
+        if (CannotAccept(s, c) is string blocked) return blocked;
         if (SetUp(s, c) is string why) return why;
+        if (c.From < 0) c.From = s.Id;
+        if (c.BaseReward <= 0) c.BaseReward = c.Reward;
+        if (c.AdvanceAsked && c.Reward > 0)
+        {
+            c.AdvancePaid = MathF.Round(c.Reward * 0.25f);
+            S.Gold += c.AdvancePaid;
+            Log($"Advance paid: {c.AdvancePaid:0} crowns.");
+            AudioEngine.Current?.Play(Cue.Coin);
+        }
         s.Offers.Remove(c);
         S.Contracts.Add(c);
         Log($"Contract: {c.Text}");
         return null;
     }
 
-    /// Hourly: progress, completion and failure of your contracts.
+    /// Hourly: progress, completion and failure of your contracts, plus hidden tavern leads.
     void CheckContracts()
     {
+        CheckLeads();
         foreach (var c in S.Contracts.ToList())
         {
+            if (c.Ready)
+            {
+                if (S.Hours > c.Deadline)
+                {
+                    Captain.Renown = MathF.Max(0, Captain.Renown - 3);
+                    S.Contracts.Remove(c);
+                    Log($"Contract expired before turn-in: {c.Text}");
+                    RecordQuest(c, false);
+                }
+                continue;
+            }
+            bool defeated = S.DefeatedFoes.Contains(c.Target) || S.LastBattleFoe == c.Target;
             bool done = QuestDone(c) ?? c.Kind switch
             {
-                "hunt" or "clear" => S.LastBattleFoe == c.Target || (c.Kind == "clear" && PartyById(c.Target) == null && S.LastBattleFoe == c.Target),
+                "hunt" or "clear" => defeated,
                 "defend" => (c.Progress += Vector2.Distance(Player.Pos, S.Settlements[c.Target].Pos) < 8 * Map.Spread ? 1 : 0) >= 24,
                 "scout" => Vector2.Distance(Player.Pos, S.Settlements[c.Target].Pos) < 15 * Map.Spread,
                 "take" => S.Settlements[c.Target].Faction == c.Faction,
@@ -269,23 +294,24 @@ public sealed partial class Campaign
             };
             if (done)
             {
-                S.Gold += c.Reward;
-                S.Contracts.Remove(c);
-                if (c.Then == null)
+                if (c.Then != null)
                 {
-                    Captain.Renown += 5;
-                    if (Captain.Contract >= 0 && (c.Faction == Captain.Contract || c.Faction < 0)) Captain.ServiceDeeds++;
-                    if (CharacterById(c.Giver) is Character giver) Remember(giver, Me, "you did what I asked of you", 15);
+                    S.Gold += c.Reward;
+                    S.Contracts.Remove(c);
+                    if (S.PinnedQuest == c.Id) { if (c.Then.Id == 0) c.Then.Id = S.NextId++; S.PinnedQuest = c.Then.Id; } // the pin follows the chain
+                    Log($"Step done: {c.Text}");
+                    QuestStepDone(c);
+                    AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.7f);
                 }
-                if (c.Then == null) Deed($"Contract done: {c.Text} (+{c.Reward:0} crowns).", "quests");
-                if (c.Then == null) RecordQuest(c, true);
-                else if (S.PinnedQuest == c.Id) { if (c.Then.Id == 0) c.Then.Id = S.NextId++; S.PinnedQuest = c.Then.Id; } // the pin follows the chain
-                else Log($"Done: {c.Text}");
-                QuestStepDone(c);
-                OrderContractDone(c);
-                AudioEngine.Current?.Play(Cue.Coin);
+                else
+                {
+                    c.Ready = true;
+                    c.Deadline = MathF.Max(c.Deadline, (float)S.Hours + 7 * 24);
+                    LogYours($"Job complete: {c.Text} Return to {TurnInPlaceName(c)} to collect.");
+                    AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.8f);
+                }
             }
-            else if (S.Hours > c.Deadline || (c.Kind is "hunt" or "clear" && PartyById(c.Target) is null or { Down: true } && S.LastBattleFoe != c.Target) || QuestLost(c))
+            else if (S.Hours > c.Deadline || (c.Kind is "hunt" or "clear" && PartyById(c.Target) is null or { Down: true } && !defeated) || QuestLost(c))
             {
                 Captain.Renown = MathF.Max(0, Captain.Renown - 5);
                 S.Contracts.Remove(c);

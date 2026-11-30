@@ -71,7 +71,9 @@ public sealed partial class Campaign
         if (c.Kind != "escort") return null;
         if (s.Besieged || SpawnCaravan(s) is not Party car) return "NO CARAVAN IS LEAVING";
         c.Target = car.Id;
-        c.Reward = 120 + Vector2.Distance(car.Goal, s.Pos) * 0.6f;
+        float basePay = MathF.Round(120 + Vector2.Distance(car.Goal, s.Pos) * 0.6f);
+        c.BaseReward = basePay;
+        c.Reward = MathF.Round(basePay * (1 + 0.15f * c.PayBumps));
         c.Text = $"Escort the {car.Name} to {SettlementById(car.GoalSettlement).Name}.";
         return null;
     }
@@ -79,7 +81,7 @@ public sealed partial class Campaign
     /// Whether a job of the new kinds is done now (null for the older kinds, which CheckContracts handles).
     bool? QuestDone(Contract c) => c.Kind switch
     {
-        "rescue" => S.LastBattleFoe == c.Target,
+        "rescue" => S.DefeatedFoes.Contains(c.Target) || S.LastBattleFoe == c.Target,
         "visit" or "deliver" => Vector2.Distance(Player.Pos, S.Settlements[c.Target].Pos) < 6 * Map.Spread,
         "visitsite" => c.Progress >= 1,
         "escort" => c.Progress >= 1,
@@ -96,18 +98,15 @@ public sealed partial class Campaign
         _ => false,
     };
 
-    /// A finished step: elders' thanks for a village job, and the next step of a chain goes on your list.
+    /// A finished step: the next step of a chain goes on your list (preserving giver, issuer, and any advance paid).
     void QuestStepDone(Contract c)
     {
-        if (c.From >= 0 && c.From < S.Settlements.Count && S.Settlements[c.From] is { Kind: SettlementKind.Village } v && c.Then == null)
-        {
-            v.Prosperity = Math.Clamp(v.Prosperity + 3, 0, 100);
-            if (c.Kind == "militia") { v.ThreatUntil = 0; Practise("Training", 1); }
-        }
         if (c.Then is Contract next)
         {
             next.Deadline = (float)S.Hours + 6 * 24;
             next.Giver = c.Giver;
+            if (next.From < 0) next.From = c.From;
+            next.AdvancePaid = c.AdvancePaid;
             S.Contracts.Add(next);
             LogYours($"Next: {next.Text}");
         }

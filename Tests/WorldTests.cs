@@ -153,8 +153,10 @@ public static partial class SelfTest
         c.Player.Pos = town.Pos;
         c.S.Contracts.Add(late);
         c.Tick(2);
+        Check(visit.Ready && c.QuestList().Any(q => q.State == "ACTIVE" && q.Ready && q.Id == visit.Id), "a finished quest awaits turn-in");
+        Check(c.TurnIn(visit, "coin", town) != null, "a ready quest can be turned in");
         var list = c.QuestList();
-        Check(list.Any(q => q.State == "DONE" && q.Title == visit.Text), "a quest done moves to the history");
+        Check(list.Any(q => q.State == "DONE" && q.Title == visit.Text), "a turned-in quest moves to the history");
         Check(list.Any(q => q.State == "FAILED" && q.Title == late.Text), "a quest failed moves to the history");
         Check(c.S.PinnedQuest == -1, "the pin comes off a finished quest");
     }
@@ -172,13 +174,15 @@ public static partial class SelfTest
         var first = jobs[0];
         Check(c.Accept(v, first) == null && c.S.Contracts.Contains(first), "an elders' job needs no contract");
         c.S.Contracts.Clear();
-        // Militia: stay by the village twelve hours; the village prospers.
+        // Militia: stay by the village twelve hours; ready to turn in, then paid & village prospers.
         v.Prosperity = 50;
         c.Player.Pos = v.Pos;
-        c.S.Contracts.Add(Job("militia", v.Id, v));
+        var mil = Job("militia", v.Id, v);
+        c.S.Contracts.Add(mil);
         float gold = c.S.Gold;
         Hours(Campaign.MilitiaHours + 1);
-        Check(!Holds("militia") && c.S.Gold > gold && v.Prosperity > 50, $"drilling the militia is paid and the village prospers ({v.Prosperity:0.0})");
+        Check(mil.Ready && c.CanTurnInAt(mil, v), "drilled militia awaits turn-in at the village");
+        Check(c.TurnIn(mil, "coin", v) != null && !Holds("militia") && c.S.Gold > gold && v.Prosperity > 50, $"drilling the militia is paid on turn-in and the village prospers ({v.Prosperity:0.0})");
         // A chain: fetch grain from the market, then bring it home.
         var market = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && !c.Refuses(s));
         var fetch = Job("visit", market.Id, v);
@@ -191,13 +195,17 @@ public static partial class SelfTest
         c.Player.Pos = v.Pos;
         c.Player.Food = 10;
         Hours(1);
-        Check(!Holds("bring") && c.Player.Food < 8, $"the grain is handed over ({c.Player.Food:0.0} days left)");
+        var bring = c.S.Contracts.First(k => k.Kind == "bring");
+        Check(bring.Ready && c.Player.Food < 8, $"the grain is handed over ({c.Player.Food:0.0} days left)");
+        c.TurnIn(bring, "coin", v);
         // A ransom carried to a town.
-        c.S.Contracts.Add(Job("deliver", market.Id, market));
+        var del = Job("deliver", market.Id, market);
+        c.S.Contracts.Add(del);
         c.Player.Pos = market.Pos;
         Hours(1);
-        Check(!Holds("deliver"), "the ransom is delivered on arrival");
-        // An escort: accepting it sends a caravan; riding in with it pays; losing it fails.
+        Check(del.Ready, "the ransom is ready to turn in on arrival");
+        c.TurnIn(del, "coin", market);
+        // An escort: accepting it sends a caravan; riding in with it marks ready; turning in pays; losing it fails.
         var esc = new Contract { Id = c.S.NextId++, Kind = "escort", Target = -1, Faction = -1, Deadline = (float)c.S.Hours + 240 };
         Check(c.Accept(market, esc) == null && c.PartyById(esc.Target) is { Kind: PartyKind.Caravan }, "an escort job sends a caravan out");
         var car = c.PartyById(esc.Target)!;
@@ -208,7 +216,7 @@ public static partial class SelfTest
         // Nothing hostile near the market (a brigand band there sends the caravan fleeing elsewhere, by chance of the map).
         c.S.Parties.RemoveAll(q => q.Kind is PartyKind.Bandit or PartyKind.Monster && !q.Lair && Vector2.Distance(q.Pos, dest.Pos) < 40 * c.Map.Spread);
         Hours(2);
-        Check(!Holds("escort") && c.S.Gold > gold, $"the escort is paid when the caravan arrives ({c.S.Gold - gold:0})");
+        Check(esc.Ready && c.TurnIn(esc, "coin", market) != null && !Holds("escort") && c.S.Gold > gold, $"the escort is paid when turned in ({c.S.Gold - gold:0})");
         var esc2 = new Contract { Id = c.S.NextId++, Kind = "escort", Target = -1, Faction = -1, Deadline = (float)c.S.Hours + 240 };
         c.Accept(market, esc2);
         var car2 = c.PartyById(esc2.Target)!;
@@ -220,10 +228,12 @@ public static partial class SelfTest
         var band = new Party { Id = c.S.NextId++, Kind = PartyKind.Bandit, Name = "Test Band", Pos = c.Player.Pos + new Vector2(150, 150), Tier = 2 };
         band.Companies.Add(c.NewCompany("brevon_fyrd", "infantry", c.Scaled(10), 0));
         c.S.Parties.Add(band);
-        c.S.Contracts.Add(Job("rescue", band.Id, v));
+        var res = Job("rescue", band.Id, v);
+        c.S.Contracts.Add(res);
         c.S.LastBattleFoe = band.Id;
         Hours(1);
-        Check(!Holds("rescue"), "beating the band rescues the captive");
+        Check(res.Ready, "beating the band rescues the captive and readies turn-in");
+        c.TurnIn(res, "goodwill", v);
         // The relic chain: the hermit, then the ruin.
         var lord = c.S.Characters.First(x => x.Kind == "lord" && !x.Dead);
         var ruin = c.Sites.First(x => x.Kind == "ruin");
@@ -231,14 +241,15 @@ public static partial class SelfTest
         Check(relic is { Kind: "visitsite" }, "a lord can ask you to find his father's sword");
         relic!.Deadline = (float)c.S.Hours + 240;
         c.S.Contracts.Add(relic);
-        for (int step = 0; step < 2 && Holds("visitsite"); step++)
+        for (int step = 0; step < 2 && c.S.Contracts.Any(k => k.Kind == "visitsite" && !k.Ready); step++)
         {
-            var site = c.SiteById(c.S.Contracts.First(k => k.Kind == "visitsite").Target)!;
+            var cur = c.S.Contracts.First(k => k.Kind == "visitsite" && !k.Ready);
+            var site = c.SiteById(cur.Target)!;
             c.Player.Pos = site.Pos + new Vector2(3, 0);
             c.GoTo(site);
-            for (int i = 0; i < 6 && c.S.Contracts.Any(k => k.Kind == "visitsite" && k.Target == site.Id); i++) { c.Tick(1); c.Encounter = null; c.S.Event = null; }
+            for (int i = 0; i < 6 && c.S.Contracts.Any(k => k.Id == cur.Id && !k.Ready); i++) { c.Tick(1); c.Encounter = null; c.S.Event = null; }
         }
-        Check(!Holds("visitsite"), "the sword is found at the end of the chain");
+        Check(c.S.Contracts.Any(k => k.Kind == "visitsite" && k.Ready), "the sword is found and ready to turn in at the end of the chain");
         Console.WriteLine($"quests: relic had {(relic.Then != null ? 2 : 1)} steps; gold {c.S.Gold:0}");
     }
 
@@ -251,6 +262,32 @@ public static partial class SelfTest
         Console.WriteLine($"tavern at {t.Name}: " + string.Join(" | ", talk.Select(r => r.Text)));
         Check(talk.Count is >= 1 and <= 3 && talk.All(r => r.Text.Length > 0), "the tavern has two or three rumours");
         Check(talk.SequenceEqual(c.Rumours(t)), "the talk does not change from one visit to the next on the same day");
+        Check(c.TavernName(t).StartsWith("The "), "every town tavern has a name");
+        // Tavern economy: BuyRound warms the room and reveals an extra rumour; TipInnkeeper uncovers a hidden lead.
+        c.S.Gold = 500;
+        Check(c.BuyRound(t) == null && c.IsTavernWarm(t), "buying a round warms the tavern room");
+        var (tipErr, lead) = c.TipInnkeeper(t);
+        Check(tipErr == null && lead != null && c.LeadsAt(t).Contains(lead), "tipping the innkeeper uncovers a hidden lead");
+        // Following a combat rumour grants actionable battle intel (Scouted = true).
+        var foe = c.S.Parties.First(p => p.Kind == PartyKind.Bandit && !p.Down);
+        c.Follow(new Rumour("Bandits nearby", foe.Pos, -1, "intel", "PRE-SCOUTED +25% SPOILS", foe.Id));
+        Check(c.HasIntelOn(foe) && c.PrepareBattle(foe).Options.Scouted, "following a combat rumour grants pre-scouted intel");
+        // Faction-unlocked peacetime contracts vs faction-locked war contracts + negotiation + abandon.
+        c.Captain.Contract = -1;
+        var offers = c.Offers(t).ToList();
+        var openOffer = offers.FirstOrDefault(o => !Campaign.IsWarContract(o));
+        Check(openOffer != null && c.CannotAccept(t, openOffer) == null, "free captains can take non-war town board contracts");
+        var warOffer = new Contract { Id = c.S.NextId++, Kind = "hunt", Target = foe.Id, Faction = t.Faction, From = t.Id, Deadline = (float)c.S.Hours + 240, Reward = 300, BaseReward = 300, Text = "War hunt." };
+        Check(c.CannotAccept(t, warOffer) != null, "war contracts stay exclusive to captains signed with the realm");
+        // Negotiation with high Charm + Warm Room succeeds and pays advance on accept.
+        c.Captain.Skills["Charm"] = 100;
+        var negOffer = new Contract { Id = c.S.NextId++, Kind = "clear", Target = foe.Id, Faction = t.Faction, From = t.Id, Deadline = (float)c.S.Hours + 240, Reward = 200, BaseReward = 200, Text = "Clear band." };
+        t.Offers.Add(negOffer);
+        c.Negotiate(t, negOffer, "advance");
+        negOffer.AdvanceAsked = true;
+        float goldBefore = c.S.Gold;
+        Check(c.Accept(t, negOffer) == null && negOffer.AdvancePaid > 0 && c.S.Gold > goldBefore, "negotiated advance is paid immediately on signing");
+        Check(c.AbandonContract(negOffer) == null && !c.S.Contracts.Contains(negOffer), "an active contract can be abandoned");
         Check(c.Flavour(t).Length > 20, "a town has a line that says what it is like");
         // Enter the lists through the event, then fight it as a real battle with veterans at your side.
         c.S.Event = new PendingEvent { Id = "tournament", Settlement = t.Id };

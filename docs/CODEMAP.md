@@ -415,8 +415,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/CampaignAI.cs (333 lines)
 - **Campaign** (class, L6): SpawnLord:10, BandName:54, BanditVillage:67, RefreshMercenaries:77, Visible:115, MonsterHunter:119, LordThink:121, EnemyProvinceNear:200, Refit:216, KeepsCircle:261, RaiseCircle:271, Dread:286, Alive:289, RealmBroken:292, FactionAI:301
 
-## Campaign/CampaignBattle.cs (435 lines)
-- **Campaign** (class, L6): Apply:11, PrepareBattle:283, FinishBattle:338, AutoResolveEncounter:354, AutoEdge:364, CanRetreat:390, Retreat:401, ParleyPrice:422, Parley:424
+## Campaign/CampaignBattle.cs (437 lines)
+- **Campaign** (class, L6): Apply:11, PrepareBattle:284, FinishBattle:340, AutoResolveEncounter:356, AutoEdge:366, CanRetreat:392, Retreat:403, ParleyPrice:424, Parley:426
 
 ## Campaign/CampaignProgression.cs (63 lines)
 - **Campaign** (class, L7): PromotableAnywhere:53, Rand:62
@@ -424,7 +424,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/CampaignSiege.cs (399 lines)
 - **Campaign** (class, L6): RecruitTroop:9, RecruitTroop:11, Income:14, SizeFactor:25, RaiseGarrison:29, GarrisonTemper:44, GarrisonParty:47, GarrisonMen:53, MaxSupplies:56, GarrisonsWeekly:59, Station:80, Withdraw:90, CanBesiege:104, Besiege:114, LiftSiege:124, LaddersIn:133, PrepareAssault:135, AutoResolveAssault:170, TightEncirclement:184, CanOfferTerms:191, OfferTerms:204, StormChoice:215, PrepareSally:242, AfterAssault:250, Capture:277, TryBesiege:315, SiegeHourly:340, SiegesDaily:346
 
-## Campaign/CampaignState.cs (1138 lines)
+## Campaign/CampaignState.cs (1169 lines)
 - **SettlementKind** (enum, L10)
 - **PartyKind** (enum, L12)
 - **CompanyRecord** (class, L16): Stack:73, Prune:80
@@ -436,38 +436,40 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **LedgerEntry** (class, L206)
 - **PrisonerGroup** (class, L216)
 - **Contract** (class, L223)
-- **DivisionRecord** (class, L239)
-- **LordArmy** (class, L248)
-- **WorldCrisis** (class, L257)
-- **Party** (class, L263)
-- **MapSkirmish** (class, L326)
-- **SkirmishStack** (class, L335)
-- **Settlement** (class, L340)
-- **SiegeWork** (class, L390)
-- **Grave** (class, L397)
-- **WellMark** (class, L405)
-- **Province** (class, L411)
-- **OrderState** (class, L427)
-- **FactionState** (class, L447)
-- **Grant** (class, L475)
-- **War** (class, L481)
-- **Pact** (class, L493)
-- **Payment** (class, L500)
-- **Summons** (class, L507)
-- **CaptainState** (class, L513)
-- **CaptainLook** (class, L595)
-- **CaptainKit** (class, L602)
-- **LogLevel** (enum, L613)
-- **LogEntry** (class, L615)
-- **Buff** (class, L624)
-- **CampaignState** (class, L630): Serialize:779, Deserialize:781, MapLegacyTroop:795, MigrateLegacyTroops:815, SaveFile:839, LoadFile:854
-- **Rng** (class, L877): Mix:882, Of:897, Rng:906, Rng:908, Orders:910, Rng:916, Kin:918, Events:926, NextU:934, Float:942, Next:943, Next:944, Range:945, Chance:946, Pick:947
-- **Balance** (class, L951): Get:1090
-- **CultureNames** (class, L1106)
-- **Names** (class, L1112): PlacesOf:1119, LordsOf:1120, MenOf:1122, LadiesOf:1124, Get:1127
+- **RumorIntel** (class, L244)
+- **HiddenLead** (class, L253)
+- **DivisionRecord** (class, L263)
+- **LordArmy** (class, L272)
+- **WorldCrisis** (class, L281)
+- **Party** (class, L287)
+- **MapSkirmish** (class, L350)
+- **SkirmishStack** (class, L359)
+- **Settlement** (class, L364)
+- **SiegeWork** (class, L414)
+- **Grave** (class, L421)
+- **WellMark** (class, L429)
+- **Province** (class, L435)
+- **OrderState** (class, L451)
+- **FactionState** (class, L471)
+- **Grant** (class, L499)
+- **War** (class, L505)
+- **Pact** (class, L517)
+- **Payment** (class, L524)
+- **Summons** (class, L531)
+- **CaptainState** (class, L537)
+- **CaptainLook** (class, L619)
+- **CaptainKit** (class, L626)
+- **LogLevel** (enum, L637)
+- **LogEntry** (class, L639)
+- **Buff** (class, L648)
+- **CampaignState** (class, L654): Serialize:810, Deserialize:812, MapLegacyTroop:826, MigrateLegacyTroops:846, SaveFile:870, LoadFile:885
+- **Rng** (class, L908): Mix:913, Of:928, Rng:937, Rng:939, Orders:941, Rng:947, Kin:949, Events:957, NextU:965, Float:973, Next:974, Next:975, Range:976, Chance:977, Pick:978
+- **Balance** (class, L982): Get:1121
+- **CultureNames** (class, L1137)
+- **Names** (class, L1143): PlacesOf:1150, LordsOf:1151, MenOf:1153, LadiesOf:1155, Get:1158
 
-## Campaign/CampaignWar.cs (302 lines)
-- **Campaign** (class, L6): TakePrisoners:10, RecruitPrisoners:21, SellPrisoners:43, FreePrisoners:57, LordRansom:65, RansomLord:67, FreeLord:79, Release:88, PrisonersWeekly:96, WithOfficer:111, OfficerAfterBattle:117, FoodPrice:148, BuyFood:151, Forage:162, EatDaily:184, Offers:212, OfferValid:220, RefreshOffers:227, Accept:246, CheckContracts:258, SergeantName:301
+## Campaign/CampaignWar.cs (328 lines)
+- **Campaign** (class, L6): TakePrisoners:10, RecruitPrisoners:21, SellPrisoners:43, FreePrisoners:57, LordRansom:65, RansomLord:67, FreeLord:79, Release:88, PrisonersWeekly:96, WithOfficer:111, OfficerAfterBattle:117, FoodPrice:148, BuyFood:151, Forage:162, EatDaily:184, Offers:212, OfferValid:220, RefreshOffers:227, Accept:250, CheckContracts:270, SergeantName:327
 
 ## Campaign/CampEvents.cs (49 lines)
 - **Campaign** (class, L7): MenEffect:18
@@ -614,6 +616,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Natures.cs (49 lines)
 - **Campaign** (class, L7): DrawNature:13, FillNatures:27, Senior:35, SeniorNature:37, NatureEffect:40, NatureLine:43
 
+## Campaign/Negotiation.cs (207 lines)
+- **TurnInResult** (record, L6)
+- **Campaign** (class, L16): IsWarContract:19, IsTavernWarm:22, TavernWarmHours:25, CannotAccept:28, ContractThreat:38, HaggleChance:50, TurnInSettlement:112, TurnInPlaceName:124, CanTurnInAt:127, ReadyToTurnInAt:135, CanDemandHazardBonus:138, TurnIn:142, AbandonContract:190
+
 ## Campaign/Nobility.cs (127 lines)
 - **Campaign** (class, L8): NobleTroop:13, NobleTroop:14, CannotRecruitNobles:17, NoblePrice:29, NoblePrice:30, RecruitNobles:33, KnightTarget:78, CannotKnight:95, KnightMan:108
 
@@ -645,13 +651,13 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/PlaceWorks.cs (188 lines)
 - **WorldMap** (class, L8): NearTree:32, readonly:42, Neighbours:45, Owns:48, LayCastle:56, LayWorks:70, LayCamp:118, LaySuburbs:156
 
-## Campaign/QuestLog.cs (92 lines)
+## Campaign/QuestLog.cs (99 lines)
 - **QuestView** (record, L7)
 - **QuestRecord** (class, L10)
-- **Campaign** (class, L17): QuestList:24, View:36, GiverOf:44, RecordQuest:70, StageQuests:79
+- **Campaign** (class, L17): QuestList:24, View:36, GiverOf:44, RecordQuest:77, StageQuests:86
 
-## Campaign/Quests.cs (139 lines)
-- **Campaign** (class, L7): ElderOffers:13, RefreshElders:21, MoreTownOffers:46, SetUp:63, QuestDone:80, QuestLost:92, QuestStepDone:100, EscortArrived:117, SiteQuests:124, RelicQuest:130
+## Campaign/Quests.cs (138 lines)
+- **Campaign** (class, L7): ElderOffers:13, RefreshElders:21, MoreTownOffers:46, SetUp:63, QuestDone:82, QuestLost:94, QuestStepDone:102, EscortArrived:116, SiteQuests:123, RelicQuest:129
 
 ## Campaign/Record.cs (72 lines)
 - **Campaign** (class, L5): Deed:8, Count:17, Tally:18, IsDeed:22, CompanyStory:29, Summary:53, N:71
@@ -725,9 +731,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Ties.cs (106 lines)
 - **Campaign** (class, L9): LivingMan:16, Free:18, TiedTo:19, Tie:22, TieOnNaming:32, TiesAfterBattle:43, TiesOnFall:54, StageTies:86, TieLine:96
 
-## Campaign/Town.cs (149 lines)
+## Campaign/Town.cs (304 lines)
 - **Rumour** (record, L6)
-- **Campaign** (class, L10): PrepareTournament:19, AutoTournament:41, FinishTournament:50, Rumours:86, Follow:129, Flavour:141
+- **Campaign** (class, L10): PrepareTournament:19, AutoTournament:41, FinishTournament:50, TavernName:88, BuyRound:99, CanTipInnkeeper:112, AcceptLeadBounty:164, AddIntel:185, HasIntelOn:191, ConsumeIntel:194, LeadsAt:202, CheckLeads:205, Rumours:229, Follow:278, Flavour:296
 
 ## Campaign/TownPlans.cs (374 lines)
 - **LotUse** (enum, L6)
@@ -980,6 +986,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Castle.cs (58 lines)
 - **MapScreen** (class, L6): MusterTab:8
 
+## MapScreen.Contracts.cs (351 lines)
+- **MapScreen** (class, L7): RealmTitle:15, ContractTab:19, EldersTab:87, DrawTurnInBanner:103, DrawContractDesk:123, DrawTurnInView:293
+
 ## MapScreen.cs (1397 lines)
 - **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:176, ShowResults:200, Pressed:208, Update:212, readonly:319, LaterTips:333, Pan:357, ScreenKeys:359, OpenScreen:367, Soundscape:378, CameFrom:472, Camera:474, Rename:498, Trails:511, MapPick:531, OnScreen:537, PickAt:552, ClickWorld:584, Ground:593, Draw:607, UpdateBearers:794, FinishLife:853, UpdateLife:860, BuildSprites:896, BuildSpritesInner:903, BuildUnits3D:910, DrawUnits3D:935, DrawSprites:946, BuildSmoke:958, DrawSoft:1050, Surface:1064, G:1066, DrawLines:1068, MapWeather:1129, DrawMapAmbience:1152, Stage:1215
 
@@ -1016,8 +1025,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Party.cs (340 lines)
 - **MapScreen** (class, L8): Regard:11, OpinionWord:13, OpinionColor:14, RoleTextOf:15, CharactersPanel:25, CompanionCard:117, CompanionNote:165, CompanyNote:180, PostButtons:195, DivisionsPanel:235, DivisionCard:260, NewDivisionCard:316
 
-## MapScreen.Quests.cs (153 lines)
-- **MapScreen** (class, L7): QuestsPanel:13, QuestRow:42, QuestMark:87
+## MapScreen.Quests.cs (165 lines)
+- **MapScreen** (class, L7): QuestsPanel:13, QuestRow:42, QuestMark:99
 
 ## MapScreen.Realm.cs (424 lines)
 - **MapScreen** (class, L8): Vassals:11, RealmPanel:52, Legend:81, OwnOrderBlock:141, Realms:176, RealmCard:205, Relations:260, Chronicle:286, RankLadder:305, RealmColumn:322, KingDiplomacy:392
@@ -1025,8 +1034,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Report.cs (300 lines)
 - **MapScreen** (class, L7): ResultsPanel:9, MentionRow:40, Well:57, Tally:68, Spoils:123, ReportCompanies:166, Progress:224
 
-## MapScreen.Settlement.cs (796 lines)
-- **MapScreen** (class, L9): TabBody:12, TownTabs:41, HarbourTab:59, TownRow:88, PortraitWell:91, TroopStats:99, TroopOffer:107, RecruitTab:132, NoblesTab:148, TrainTab:166, RestTab:218, FoodTab:275, WorkshopTab:311, ForageTab:352, CaptivesTab:370, GarrisonTab:423, ContractTab:462, EldersTab:503, TavernTab:513, Goblet:585, TavernRow:603, MercenariesTab:610, MarketTab:633, GoodsList:679, Contracts:705, FiefTab:736
+## MapScreen.Settlement.cs (649 lines)
+- **MapScreen** (class, L9): TabBody:12, TownTabs:41, HarbourTab:59, TownRow:88, PortraitWell:91, TroopStats:99, TroopOffer:107, RecruitTab:132, NoblesTab:148, TrainTab:166, RestTab:218, FoodTab:275, WorkshopTab:311, ForageTab:352, CaptivesTab:370, GarrisonTab:423, MercenariesTab:462, MarketTab:485, GoodsList:531, Contracts:557, FiefTab:589
 
 ## MapScreen.Street.Art.cs (568 lines)
 - **MapScreen** (class, L6): Keep:10, KeepBase:172, EldersHall:220, CobbleStreet:322, VillageLane:366, Tree:393, Haystack:422, SplitFence:434, HarbourMasts:446, Guard:470, Warhorse:498
@@ -1055,8 +1064,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Talk.cs (499 lines)
 - **MapScreen** (class, L7): OpenTalk:18, OpenParley:39, SpeakCharacterVoice:59, LeaveTalk:65, StanceColor:81, TalkPanel:90, ParleyOnField:140, DrawParleyChoices:287, Arguments:422, Speak:450, HallTab:465
 
-## MapScreen.Town.cs (197 lines)
-- **MapScreen** (class, L8): TabCount:21, PlaceRail:35, Purse:64, Card:88, Heading:98, Stat:108, Outcome:116, Price:128, JobIcon:137, JobCards:149, Watermark:183, BigButton:191
+## MapScreen.Tavern.cs (248 lines)
+- **MapScreen** (class, L7): TavernTab:9, DrawTaproomColumn:56, DrawRumoursColumn:126, ShortBearing:216, TavernCard:223, Goblet:232
+
+## MapScreen.Town.cs (198 lines)
+- **MapScreen** (class, L8): TabCount:21, PlaceRail:36, Purse:65, Card:89, Heading:99, Stat:109, Outcome:117, Price:129, JobIcon:138, JobCards:150, Watermark:184, BigButton:192
 
 ## MapScreen.Townscape.cs (566 lines)
 - **TownLook** (struct, L8)
@@ -1341,8 +1353,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/WallTests.cs (219 lines)
 - **SelfTest** (class, L6): Assault:9, Crewed:19, SectionsAndBreaches:51, TrebuchetBreaches:68, RamAtGate:86, TowerDocks:113, WallEnginesShoot:132, SiegeCaptureAndTimeout:144, SiegeCampaignWorks:183
 
-## Tests/WorldTests.cs (360 lines)
-- **SelfTest** (class, L6): WorldNames:9, Sites:32, Roads:85, QuestsListed:141, Quests:162, TownLife:246, EventSpread:280, Polish:321
+## Tests/WorldTests.cs (397 lines)
+- **SelfTest** (class, L6): WorldNames:9, Sites:32, Roads:85, QuestsListed:141, Quests:164, TownLife:257, EventSpread:317, Polish:358
 
 ## Tips.cs (74 lines)
 - **Tips** (class, L6): Show:18, Dismiss:33, Draw:43, Lines:53, Height:55, DrawAt:58, Card:66

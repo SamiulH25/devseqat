@@ -458,154 +458,6 @@ partial class MapScreen
         }
     }
 
-    /// Contract tab: whom you serve under their arms, what a contract means as pictured lines, and the steward's board of jobs.
-    void ContractTab(Settlement s, Rectangle body)
-    {
-        int cur = C.Captain.Contract;
-        bool town = s.Kind == SettlementKind.Town;
-        int lw = town ? ui.U(372) : body.Width;
-        var c = Card(new Rectangle(body.X, body.Y, lw, body.Height), cur >= 0 ? SideColor(cur) : Style.Dim);
-        if (cur >= 0) ui.Shield(new Rectangle(c.X, c.Y, ui.U(46), ui.U(55)), Style.Sides[Style.PaletteOf(cur)]);
-        else ui.Icon("flag", c.X + ui.U(6), c.Y + ui.U(8), Style.Dim, 5);
-        int tx = c.X + ui.U(58), tw = c.Right - tx;
-        ui.Text(cur >= 0 ? "YOU SERVE" : "YOU SERVE NO ONE", tx, c.Y + ui.U(6), Style.Dim, 1);
-        static string TheRealm(string name) => name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? name.ToUpperInvariant() : "THE " + name.ToUpperInvariant();
-        string who = cur >= 0 ? TheRealm(C.FactionNames[cur]) : "A FREE CAPTAIN";
-        ui.TextFit(who, tx, c.Y + ui.U(20), tw, cur >= 0 ? SideColor(cur) : Style.Text, ui.FitScale(who, tw));
-        if (cur < 0) ui.TextFit("NO PAY, NO ENEMIES BUT BRIGANDS", tx, c.Y + ui.U(42), tw, Style.Dim, 1);
-        string welcome = C.SettlementWelcome(s);
-        if (welcome != "") ui.TextFit(welcome, c.X, c.Y + ui.U(56), c.Width, C.Captain.Origin is "deserter" or "outlaw" ? Style.Warn : Kit.Gilt, 1);
-        int y = Heading(c.X, c.Y + ui.U(70), c.Width, "WHAT A CONTRACT MEANS");
-        y = Outcome(c.X, y, c.Width, "coin", "PAYS 35% OF UPKEEP (85% AS SWORN SWORD)", 1);
-        y = Outcome(c.X, y, c.Width, "skull", "BOUNTIES FOR BRIGANDS AND ENEMY LORDS", 1);
-        y = Outcome(c.X, y, c.Width, "sword", "YOUR EMPLOYER'S ENEMIES BECOME YOURS", -1);
-        y += ui.U(10);
-        int bw = Math.Min(c.Width, ui.U(420));
-        if (cur != s.Faction)
-        {
-            if (BigButton(new Rectangle(c.X, y, bw, ui.U(38)), "scroll", $"SIGN WITH {TheRealm(C.FactionNames[s.Faction])}")) note = C.SignContract(s.Faction) ?? "";
-            y += ui.U(46);
-        }
-        if (cur >= 0 && ui.Button(new Rectangle(c.X, y, bw, ui.U(26)), C.Captain.Fealty ? "RENOUNCE YOUR OATH" : "END YOUR CONTRACT")) note = C.SignContract(-1) ?? "";
-        if (!town) return;
-        var board = Well(new Rectangle(body.X + lw + ui.U(12), body.Y, body.Width - lw - ui.U(12), body.Height), "THE STEWARD'S BOARD", Kit.Gilt);
-        if (cur == s.Faction) JobCards(s, board, board.Y, C.Offers(s).ToList(), "NO WORK ON THE BOARD TODAY.");
-        else
-        {
-            ui.Icon("chain", board.Center.X - ui.U(17), board.Y + ui.U(40), Style.Dim, 5);
-            int ly = board.Y + ui.U(90);
-            foreach (var line in ui.Wrap($"THE BOARD IS FOR THOSE WHO SERVE {TheRealm(C.FactionNames[s.Faction])}. SIGN WITH THEM TO SEE IT.", board.Width - ui.U(40)))
-            { ui.TextC(line, board.Center.X, ly, Style.Dim, 1); ly += ui.U(12); }
-        }
-    }
-
-    /// Elders tab (villages, S3): the village's own small jobs, open to any captain.
-    void EldersTab(Settlement s, Rectangle body)
-    {
-        var top = Card(new Rectangle(body.X, body.Y, body.Width, ui.U(50)), Kit.GiltDark);
-        ui.Icon("house", top.X, top.Y, Kit.Gilt, 4);
-        ui.TextFit("THE ELDERS OF " + s.Name.ToUpperInvariant() + " ASK FOR HELP", top.X + ui.U(38), top.Y, top.Width - ui.U(38), Style.Text, 2);
-        ui.TextFit("THEIR JOBS NEED NO CONTRACT. THEY PAY LITTLE, BUT THE VILLAGE PROSPERS.", top.X + ui.U(38), top.Y + ui.U(20), top.Width - ui.U(38), Style.Dim, 1);
-        JobCards(s, body, body.Y + ui.U(60), C.ElderOffers(s).ToList(), "NOTHING TODAY. COME BACK IN A FEW DAYS.");
-    }
-
-    /// Tavern tab (S5): a wanderer looking for a captain (3.3), and what people are saying (rumours of real things nearby).
-    void TavernTab(Settlement s, Rectangle body)
-    {
-        // Every action button on the tab is one size, on one right edge; sections are headed and evenly spaced.
-        int y = body.Y, bw = ui.U(220), bh = ui.U(24), gap = ui.U(10), textW = body.Width - bw - ui.U(28);
-        Rectangle Act(Rectangle row) => new(row.Right - bw - ui.U(6), row.Center.Y - bh / 2, bw, bh);
-        void Head(string title)
-        {
-            ui.Text(title, body.X, y, Kit.Gilt, 1);
-            ui.Divider(body.X + ui.TW(title, 1) + ui.U(8), y + ui.U(3), body.Width - ui.TW(title, 1) - ui.U(8), Kit.Mul(Kit.Gilt, 0.62f));
-            y += ui.U(14);
-        }
-        float hour = (float)(C.S.Hours % 24);
-        bool night = hour is >= 20 or < 5;
-        Head(night ? "TONIGHT" : "TODAY");
-        if (C.WandererAt(s) is Character w)
-        {
-            var row = new Rectangle(body.X, y, body.Width, ui.U(56));
-            TavernRow(row);
-            var port = new Rectangle(row.X + ui.U(4), row.Y + ui.U(4), row.Height - ui.U(8), row.Height - ui.U(8));
-            PortraitWell(UnitType.Captain, port, 2);
-            ui.Frame(port, Kit.GiltDark, ui.U(1));
-            int tx = row.X + row.Height + ui.U(6), tw = row.Right - bw - ui.U(18) - tx; // clear of the button
-            ui.TextFit($"{w.Name.ToUpperInvariant()}, A WANDERER", tx, row.Y + ui.U(10), tw, Kit.Gilt, 2);
-            string traits = w.Traits.Count > 0 ? string.Join(", ", w.Traits).ToUpperInvariant() + ". " : "";
-            ui.TextFit($"{w.Role.ToUpperInvariant()} ({RoleTextOf(w.Role)}). {traits}LEADS A COMPANY AS A HERO.", tx, row.Y + ui.U(32), tw, Style.Dim, 1);
-            int wp = C.WandererPrice(w);
-            if (ui.Button(Act(row), "TAKE INTO SERVICE", C.S.Gold >= wp, $"{wp} CROWNS"))
-                note = C.HireWanderer(s) ?? "HE JOINS YOUR HOUSEHOLD";
-            y = row.Bottom + gap;
-        }
-        else
-        {
-            var row = new Rectangle(body.X, y, body.Width, ui.U(30));
-            TavernRow(row);
-            ui.TextFit("NO WANDERER IS DRINKING HERE TONIGHT. THEY MOVE BETWEEN TOWNS.", row.X + ui.U(8), row.Y + ui.U(11), row.Width - ui.U(16), Style.Dim, 1);
-            y = row.Bottom + gap;
-        }
-        // A feast (A5): three days in good heart, carried into battle.
-        y -= gap - ui.U(4);
-        var feast = new Rectangle(body.X, y, body.Width, ui.U(30));
-        TavernRow(feast);
-        Goblet(feast.X + ui.U(9), feast.Y + ui.U(4));
-        string fl = C.HasBuff("feasted") ? $"FEASTED: {C.BuffDays("feasted"):0.0} DAYS LEFT" : "HOLD A FEAST: THREE DAYS STRONGER AND STEADIER, IN BATTLE TOO";
-        ui.TextFit(fl, feast.X + ui.U(36), feast.Y + ui.U(11), textW - ui.U(28), Kit.Parchment, 1);
-        if (ui.Button(Act(feast), "FEAST THE COMPANY", C.S.Gold >= C.FeastPrice && !C.HasBuff("feasted"), $"{C.FeastPrice} CROWNS"))
-            note = C.Feast(s) ?? "THE COMPANY FEASTS";
-        y = feast.Bottom + gap;
-        Head("TALK IN THE TAVERN");
-        if (C.TavernLegendLine(s) is { Length: > 0 } bard && y + ui.U(30) <= body.Bottom)
-        {
-            var brow = new Rectangle(body.X, y, body.Width, ui.U(30));
-            TavernRow(brow);
-            ui.Icon("crown", brow.X + ui.U(7), brow.Y + ui.U(5), Color.Black * 0.8f, 3);
-            ui.Icon("crown", brow.X + ui.U(6), brow.Y + ui.U(4), Kit.Gilt, 3);
-            ui.TextFit(bard, brow.X + ui.U(36), brow.Y + ui.U(11), brow.Width - ui.U(48), Kit.Gilt, 1);
-            y += ui.U(34);
-        }
-        foreach (var talk in C.Rumours(s))
-        {
-            if (y + ui.U(30) > body.Bottom) break;
-            var row = new Rectangle(body.X, y, body.Width, ui.U(30));
-            TavernRow(row);
-            ui.Icon("scroll", row.X + ui.U(7), row.Y + ui.U(5), Color.Black * 0.8f, 3);
-            ui.Icon("scroll", row.X + ui.U(6), row.Y + ui.U(4), Kit.Mul(Kit.Gilt, 0.85f), 3);
-            ui.TextFit("\"" + talk.Text.ToUpperInvariant() + "\"", row.X + ui.U(36), row.Y + ui.U(11), textW - ui.U(28), Kit.Parchment, 1);
-            if (talk.At != s.Pos && ui.Button(Act(row), "RIDE THERE", true, Campaign.Bearing(s.Pos, talk.At).ToUpperInvariant()))
-            { C.Follow(talk); panel = PanelKind.None; at = null; }
-            y += ui.U(34);
-        }
-    }
-
-    /// A gilt goblet, drawn for the feast row (the icon set has none).
-    void Goblet(int x, int y)
-    {
-        var gold = new Color(255, 214, 120);
-        for (int pass = 0; pass < 2; pass++)
-        {
-            var c = pass == 0 ? Color.Black * 0.8f : gold;
-            int o = pass == 0 ? ui.U(1) : 0;
-            ui.Rect(new Rectangle(x + o, y + o, ui.U(14), ui.U(2)), c);                       // the rim
-            ui.Rect(new Rectangle(x + ui.U(1) + o, y + ui.U(2) + o, ui.U(12), ui.U(5)), c);    // the bowl
-            ui.Rect(new Rectangle(x + ui.U(3) + o, y + ui.U(7) + o, ui.U(8), ui.U(2)), c);
-            ui.Rect(new Rectangle(x + ui.U(6) + o, y + ui.U(9) + o, ui.U(2), ui.U(8)), c);     // the stem
-            ui.Rect(new Rectangle(x + ui.U(3) + o, y + ui.U(17) + o, ui.U(8), ui.U(3)), c);    // the foot
-        }
-        ui.Rect(new Rectangle(x + ui.U(2), y + ui.U(2), ui.U(10), ui.U(2)), new Color(150, 40, 50)); // wine
-        ui.Rect(new Rectangle(x + ui.U(2), y + ui.U(4), ui.U(2), ui.U(3)), Color.White * 0.6f);       // a glint
-    }
-
-    /// A row in the tavern: a plate warm as old wood, a gilt edge on the left, lighter under the mouse.
-    void TavernRow(Rectangle row)
-    {
-        ui.Rect(row, new Color(110, 72, 40) * (ui.Hover(row) ? 0.26f : 0.16f));
-        ui.Rect(new Rectangle(row.X, row.Y, ui.U(2), row.Height), Kit.Mul(Kit.GiltDark, 1.1f));
-    }
-
     /// Mercenaries tab: companies for hire.
     void MercenariesTab(Settlement s, Rectangle body)
     {
@@ -705,14 +557,14 @@ partial class MapScreen
     void Contracts()
     {
         if (C.S.Contracts.Count == 0) return;
-        // One quest only (docs/archive/PLAYTEST.md PT3): the pinned one, else the one due soonest; the rest are on the quests screen.
-        var show = C.S.Contracts.FirstOrDefault(c => c.Id == C.S.PinnedQuest) ?? C.S.Contracts.OrderBy(c => c.Deadline).First();
+        // One quest only (docs/archive/PLAYTEST.md PT3): the pinned one, else any ready to turn in, else soonest due.
+        var show = C.S.Contracts.FirstOrDefault(c => c.Id == C.S.PinnedQuest) ?? C.S.Contracts.OrderByDescending(c => c.Ready).ThenBy(c => c.Deadline).First();
         int more = C.S.Contracts.Count - 1;
         int w = ui.U(230), x = ui.W - w - ui.U(10), y = ui.U(194 + 12 * 23 + 8); // under the minimap and the 12-button menu rail
         var lines = ui.Wrap(show.Text.ToUpperInvariant(), w - ui.U(16)).Take(2).ToList();
         var r = new Rectangle(x, y, w, ui.U(35) + lines.Count * ui.U(11) + (more > 0 ? ui.U(12) : 0));
         ui.Panel(r);
-        ui.Text(show.Id == C.S.PinnedQuest ? "PINNED QUEST" : "QUEST", x + ui.U(8), y + ui.U(6), Style.Accent, 1);
+        ui.Text(show.Ready ? "READY TO TURN IN" : show.Id == C.S.PinnedQuest ? "PINNED QUEST" : "QUEST", x + ui.U(8), y + ui.U(6), show.Ready ? Style.Ok : Style.Accent, 1);
         ui.TextR(ctl.First(Act.QuestsScreen), r.Right - ui.U(8), y + ui.U(6), Style.Dim, 1);
         if (ui.Clicked(r)) OpenScreen(PanelKind.Quests);
         if (more > 0) ui.Text($"+{more} MORE ON THE QUESTS SCREEN", x + ui.U(8), r.Bottom - ui.U(13), Kit.Gilt, 1);
@@ -726,7 +578,8 @@ partial class MapScreen
             int qx = x + ui.U(8);
             if (c.Reward > 0) { ui.Icon("coin", qx, y + ui.U(11), Kit.Gilt, 1); ui.Text($"{c.Reward:0}", qx + ui.U(11), y + ui.U(11), Kit.Gilt, 1); qx += ui.U(18) + ui.TW($"{c.Reward:0}", 1); }
             ui.Icon("clock", qx, y + ui.U(11), days < 2 ? Style.Warn : Style.Dim, 1);
-            ui.Text((days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS") + (c.Kind switch { "defend" => $"  {c.Progress:0}/24 H", "militia" => $"  {c.Progress:0}/{Campaign.MilitiaHours} H", _ => c.Then != null ? "  MORE TO DO" : "" }), qx + ui.U(11), y + ui.U(11), days < 2 ? Style.Warn : Style.Text, 1);
+            string extra = c.Ready ? $"  RETURN TO {C.TurnInPlaceName(c).ToUpperInvariant()}" : c.Kind switch { "defend" => $"  {c.Progress:0}/24 H", "militia" => $"  {c.Progress:0}/{Campaign.MilitiaHours} H", _ => c.Then != null ? "  MORE TO DO" : "" };
+            ui.Text((days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS") + extra, qx + ui.U(11), y + ui.U(11), c.Ready ? Style.Ok : days < 2 ? Style.Warn : Style.Text, 1);
             y += ui.U(26);
         }
     }

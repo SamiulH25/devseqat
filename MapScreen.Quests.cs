@@ -42,13 +42,20 @@ sealed partial class MapScreen
     void QuestRow(QuestView q, Rectangle box)
     {
         bool pinned = q.State == "ACTIVE" && C.S.PinnedQuest == q.Id;
-        ui.Rect(box, pinned ? Kit.Gilt * 0.10f : Color.White * 0.04f);
-        ui.Frame(box, pinned ? Kit.Gilt : Color.White * 0.10f, ui.U(1));
+        ui.Rect(box, q.Ready ? Style.Ok * 0.10f : pinned ? Kit.Gilt * 0.10f : Color.White * 0.04f);
+        ui.Frame(box, q.Ready ? Style.Ok : pinned ? Kit.Gilt : Color.White * 0.10f, ui.U(1));
         int bx = box.Right - ui.U(8), by = box.Y + ui.U(12);
         // The buttons, right to left.
         if (q.State == "ACTIVE")
         {
-            var pb = new Rectangle(bx - ui.U(70), by, ui.U(70), ui.U(22));
+            if (!q.Ready && C.S.Contracts.FirstOrDefault(c => c.Id == q.Id) is Contract active)
+            {
+                var ab = new Rectangle(bx - ui.U(74), by, ui.U(74), ui.U(22));
+                if (ui.Button(ab, "ABANDON")) note = C.AbandonContract(active) ?? "CONTRACT ABANDONED";
+                if (ui.Hover(ab)) note = "WALK AWAY FROM THIS JOB (-4 RENOWN; ANY ADVANCE RETURNED).";
+                bx = ab.X - ui.U(6);
+            }
+            var pb = new Rectangle(bx - ui.U(66), by, ui.U(66), ui.U(22));
             if (ui.Button(pb, pinned ? "PINNED" : "PIN", true, "", pinned)) C.S.PinnedQuest = pinned ? -1 : q.Id;
             if (ui.Hover(pb)) note = pinned ? "ON THE MAP'S CORNER. CLICK TO TAKE IT OFF." : "PUT THIS QUEST IN THE MAP'S CORNER.";
             bx = pb.X - ui.U(6);
@@ -76,11 +83,16 @@ sealed partial class MapScreen
         }
         // What to do, and who asked and where.
         int tx = box.X + ui.U(10), tw = ix - tx - ui.U(10);
-        ui.TextFit(q.Title.ToUpperInvariant(), tx, box.Y + ui.U(10), tw, Style.Text, 1);
+        int titleX = tx;
+        if (q.Ready) titleX += ui.Chip(tx, box.Y + ui.U(8), "TURN IN", Style.Ok) + ui.U(6);
+        ui.TextFit(q.Title.ToUpperInvariant(), titleX, box.Y + ui.U(10), ix - titleX - ui.U(10), Style.Text, 1);
         // Who asked, and where (left out when the task already names the place).
         bool named = q.Where != "" && q.Title.Contains(q.Where, StringComparison.OrdinalIgnoreCase);
-        string sub = q.Giver.ToUpperInvariant() + (q.Where != "" && !named ? " . AT " + q.Where.ToUpperInvariant() : "") + (q.MoreSteps ? " . MORE TO DO AFTER" : "");
-        ui.TextFit(sub, tx, box.Y + ui.U(26), tw, Color.Lerp(Style.Dim, Style.Text, 0.45f), 1);
+        string whereTxt = q.Ready ? (q.Where != "" ? " . RETURN TO " + q.Where.ToUpperInvariant() : " . RETURN TO ANY TOWN")
+            : (q.Where != "" && !named ? " . AT " + q.Where.ToUpperInvariant() : "");
+        string advTxt = q.AdvancePaid > 0 ? $" . {q.AdvancePaid:0}C ADVANCE PAID" : "";
+        string sub = q.Giver.ToUpperInvariant() + whereTxt + advTxt + (q.MoreSteps ? " . MORE TO DO AFTER" : "");
+        ui.TextFit(sub, tx, box.Y + ui.U(26), tw, q.Ready ? Style.Ok : Color.Lerp(Style.Dim, Style.Text, 0.45f), 1);
     }
 
     /// The pinned quest's place (or the last one SHOW ME marked, or the first-campaign tutorial beacon) as a gold marker on the map.
