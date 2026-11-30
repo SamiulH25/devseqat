@@ -52,14 +52,22 @@ partial class BattleScreen
         hudSynced = false;
         if (!hudHidden)
         {
-            hud.Draw();
-            if (TipsHeld) return;
-            tipUi.Begin(gd.Viewport, ms.Position, ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released);
-            BeatCaption(tipUi);
-            DrawFirstFight(tipUi);
-            BattleTutorialRibbon(tipUi);
-            Tips.Draw(tipUi, tipUi.U(224)); // above the order panel and its key hints at the bottom right
-            tipUi.End();
+            if (Spectating && specCam != SpectatorCam.Tactical && !Overlay)
+            {
+                DrawSpectatorOverlay();
+            }
+            else
+            {
+                hud.Draw();
+                if (Spectating) DrawSpectatorOverlay();
+                if (TipsHeld) return;
+                tipUi.Begin(gd.Viewport, ms.Position, ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released);
+                BeatCaption(tipUi);
+                DrawFirstFight(tipUi);
+                BattleTutorialRibbon(tipUi);
+                Tips.Draw(tipUi, tipUi.U(224)); // above the order panel and its key hints at the bottom right
+                tipUi.End();
+            }
         }
         FrameProf.End("hud");
     }
@@ -76,15 +84,16 @@ partial class BattleScreen
         {
             float k = MathHelper.SmoothStep(0, 1, blend);
             float shRadius = MathHelper.Lerp(65, Math.Clamp(zoom * 2.2f, 65, 190), k);
+            var shFocus = Spectating && specCam == SpectatorCam.Free ? eye : focusPoint;
             bool needShadow = !battleShadowValid || HasShots
-                || Vector3.DistanceSquared(focusPoint, battleShadowFocus) > 2.25f
+                || Vector3.DistanceSquared(shFocus, battleShadowFocus) > 2.25f
                 || MathF.Abs(shRadius - battleShadowRad) > shRadius * 0.04f
                 || realTime - battleShadowAt >= 0.033f;
             if (needShadow)
             {
-                battleShadowValid = true; battleShadowFocus = focusPoint; battleShadowRad = shRadius; battleShadowAt = realTime;
+                battleShadowValid = true; battleShadowFocus = shFocus; battleShadowRad = shRadius; battleShadowAt = realTime;
                 FrameProf.Begin("worldShadow");
-                sh.AimSun(focusPoint, shRadius);
+                sh.AimSun(shFocus, shRadius);
                 gd.Textures[1] = null;
                 gd.SetRenderTarget(sh.ShadowMap);
                 gd.Clear(Color.White);
@@ -146,20 +155,30 @@ partial class BattleScreen
             FrameProf.Begin("u3dDraw");
             int protoScale = ModelProtoMode > 0 ? 1 : pixelScale; // MODEL_PROTO (throwaway)
             var (pCol, pNd) = sh.PixelTargets(protoScale);
+            FrameProf.Begin("u3dClear");
             gd.SetRenderTarget(pNd);
             gd.Clear(Color.Transparent);
             gd.SetRenderTarget(pCol);
             gd.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Transparent, 1f, 0);
+            FrameProf.End("u3dClear");
+            FrameProf.Begin("u3dDepthWorld");
             world.DrawDepthOnly(sh, view, proj, eye, realTime);
+            FrameProf.End("u3dDepthWorld");
+            FrameProf.Begin("u3dMesh");
             gd.SetRenderTargets(pCol, pNd);
             sh.Setup(sh.Unit3D, view * proj, eye, realTime, shadows, 0.45f);
             sh.Unit3D.Parameters["View"].SetValue(view);
             int instTris = DrawUnits3D(sh, sh.Unit3D, "Unit3D", shadows);
+            FrameProf.End("u3dMesh");
+            FrameProf.Begin("u3dComp");
             Vector4? protoOutline = ModelProtoMode switch { 1 => new Vector4(0.85f, 0.85f, 0.70f, 1f), 2 => new Vector4(0f, 0f, 0.2f, 1f), 3 => new Vector4(0.35f, 0.55f, 0.85f, 1f), 4 => new Vector4(1f, 0.95f, 0.90f, 1f), _ => null }; // MODEL_PROTO (throwaway)
             sh.PixelCompositeTo(sh.Scene(), pCol, pNd, protoScale, proj, Sky.Grade, protoOutline);
             sh.MenDrawn = true;
             gd.SetRenderTarget(sh.Scene());
+            FrameProf.End("u3dComp");
             if (FrameProf.On) FrameProf.Count("u3dTris", Total3DVerts() / 3 + instTris);
+            if (FrameProf.On) FrameProf.Count("u3dInst", Total3DInstances());
+            if (FrameProf.On) FrameProf.Count("u3dRawV", Total3DVerts());
             FrameProf.End("u3dDraw");
         }
         FrameProf.Begin("spritesAndPost");
@@ -720,10 +739,12 @@ partial class BattleScreen
         int instTris = 0;
         if (meshAtlas != null && Total3DInstances() > 0)
         {
+            FrameProf.Begin("u3dInstDraw");
             sh.Setup(sh.InstancedUnit3D, shadow ? Matrix.Identity : view * proj, shadow ? sh.LightEye : eye, realTime, !shadow && drawShadows, shadow ? 0f : 0.45f);
             if (shadow) sh.InstancedUnit3D.Parameters["ShadowMap"]?.SetValue((Texture2D?)null);
             sh.InstancedUnit3D.Parameters["View"]?.SetValue(shadow ? sh.LightView : view);
             instTris = meshAtlas.DrawBatches(gd, sh, sh.InstancedUnit3D, technique, shadow, allBatches);
+            FrameProf.End("u3dInstDraw");
         }
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;
@@ -736,6 +757,7 @@ partial class BattleScreen
         }
         if (totalVerts > 0)
         {
+            FrameProf.Begin("u3dVbDraw");
             const int Chunk = 60000;
             int slot = u3dVbIdx++ % U3dRingCount;
             var vb = u3dVbs[slot];
@@ -764,6 +786,7 @@ partial class BattleScreen
             int totalTris = totalVerts / 3;
             for (int s = 0; s < totalTris; s += Chunk)
                 gd.DrawPrimitives(PrimitiveType.TriangleList, s * 3, Math.Min(Chunk, totalTris - s));
+            FrameProf.End("u3dVbDraw");
         }
         if (skinnedQueue.Count > 0)
         {

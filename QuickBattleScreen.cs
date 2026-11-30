@@ -127,7 +127,19 @@ sealed class QuickBattleScreen
 
         if (!s.Custom)
         {
-            s.Men = NumStepper(x, y, w, "MEN", s.Men, 20, 600, 20, block); y += U(24);
+            bool shift = Keyboard.GetState().IsKeyDown(Keys.LeftShift) || Keyboard.GetState().IsKeyDown(Keys.RightShift);
+            int mStep = shift ? 100 : s.Men < 20 ? 1 : s.Men < 100 ? 10 : 50;
+            s.Men = NumStepper(x, y, w, "MEN", s.Men, 1, 2000, mStep, block); y += U(23);
+            // Quick scale presets for fast 1v1 .. 500v500 setup
+            int nSc = QuickBattleConfig.ArenaScales.Length;
+            int sw = (w - U(3) * (nSc - 1)) / nSc;
+            for (int i = 0; i < nSc; i++)
+            {
+                int v = QuickBattleConfig.ArenaScales[i];
+                if (ui.Button(new Rectangle(x + i * (sw + U(3)), y, sw, U(18)), $"{v}", active: s.Men == v) && !block)
+                    s.Men = v;
+            }
+            y += U(22);
             s.Tier = NumStepper(x, y, w, "TROOP TIER", s.Tier, 1, 6, 1, block); y += U(24);
             // Preview what companies this generates
             var preview = QuickBattleConfig.BuildFactionCompanies(s.Faction, s.Men, s.Tier, new Random(C.Seed + side));
@@ -168,11 +180,13 @@ sealed class QuickBattleScreen
                 var t = Troops.Get(tid);
                 ui.TextFit(t.Name.ToUpperInvariant(), rr.X + U(4), rr.Y + U(6), rr.Width - U(104), Style.Text, 1);
                 int bx = rr.Right - U(96);
+                bool shift = Keyboard.GetState().IsKeyDown(Keys.LeftShift) || Keyboard.GetState().IsKeyDown(Keys.RightShift);
+                int cStep = shift ? 50 : cnt > 20 ? 10 : 1;
                 if (ui.Button(new Rectangle(bx, rr.Y + U(1), U(18), rr.Height - U(2)), "-") && !block)
-                    s.Companies[idx] = (tid, Math.Max(1, cnt - (cnt > 20 ? 10 : 1)));
+                    s.Companies[idx] = (tid, Math.Max(1, cnt - cStep));
                 ui.TextC($"{cnt}", bx + U(30), rr.Y + U(6), Kit.Gilt, 1);
                 if (ui.Button(new Rectangle(bx + U(42), rr.Y + U(1), U(18), rr.Height - U(2)), "+") && !block)
-                    s.Companies[idx] = (tid, Math.Min(200, cnt + (cnt >= 20 ? 10 : 1)));
+                    s.Companies[idx] = (tid, Math.Min(2000, cnt + (shift ? 50 : cnt >= 20 ? 10 : 1)));
                 if (ui.Button(new Rectangle(bx + U(66), rr.Y + U(1), U(24), rr.Height - U(2)), "X") && !block)
                 { s.Companies.RemoveAt(idx); break; }
             }
@@ -288,9 +302,13 @@ sealed class QuickBattleScreen
             string lName = C.Layout is { } fl ? SplitCaps(fl.ToString()) : "AUTO";
             li = Stepper(x, y, w, "LAYOUT", lName, li, QuickBattleConfig.Layouts.Length, block);
             C.Layout = QuickBattleConfig.Layouts[li];
-            y += U(24);
+            y += U(22);
+            int di = Math.Max(0, Array.IndexOf(QuickBattleConfig.StartDistances, C.StartDistance));
+            di = Stepper(x, y, w, "START DIST", QuickBattleConfig.StartDistanceNames[di], di, QuickBattleConfig.StartDistances.Length, block);
+            C.StartDistance = QuickBattleConfig.StartDistances[di];
+            y += U(22);
             C.River = Toggle(x, y, w, "RIVER AND FORDS", C.River, block);
-            y += U(24);
+            y += U(22);
         }
         else if (C.Mode == QuickBattleMode.Siege)
         {
@@ -359,9 +377,10 @@ sealed class QuickBattleScreen
         ui.Divider(x, y, w, Kit.Gilt * 0.45f); y += U(8);
 
         // Testing flags
-        C.AutoPlayer = Toggle(x, y, w, "AI VS AI (SPECTATE)", C.AutoPlayer, block); y += U(22);
-        C.Scouted = Toggle(x, y, w, "SCOUTED (NO FOG)", C.Scouted, block); y += U(22);
-        C.SkipDeploy = Toggle(x, y, w, "SKIP DEPLOYMENT", C.SkipDeploy, block); y += U(22);
+        C.AutoPlayer = Toggle(x, y, w, "AI VS AI (SPECTATE)", C.AutoPlayer, block); y += U(21);
+        C.NoRout = Toggle(x, y, w, "NO ROUT (TO DEATH)", C.NoRout, block); y += U(21);
+        C.Scouted = Toggle(x, y, w, "SCOUTED (NO FOG)", C.Scouted, block); y += U(21);
+        C.SkipDeploy = Toggle(x, y, w, "SKIP DEPLOYMENT", C.SkipDeploy, block); y += U(21);
 
         // Seed control
         int sw = U(46);
@@ -442,18 +461,24 @@ sealed class QuickBattleScreen
     void DrawFooter(Rectangle r)
     {
         bool block = pickerSide >= 0;
-        if (ui.Gilded(new Rectangle(r.X, r.Y, U(140), r.Height), "BACK", "ESC") && !block) Open = false;
-        int mid = r.Center.X;
-        if (ui.Gilded(new Rectangle(mid - U(175), r.Y, U(165), r.Height), "SWAP SIDES") && !block)
+        int backW = U(120), launchW = Math.Min(U(240), r.Width / 3), gap = U(8);
+        if (ui.Gilded(new Rectangle(r.X, r.Y, backW, r.Height), "BACK", "ESC") && !block) Open = false;
+        int midX = r.X + backW + gap;
+        int midAvail = r.Width - backW - launchW - gap * 4;
+        int midW = Math.Max(U(80), midAvail / 3);
+        if (ui.Gilded(new Rectangle(midX, r.Y, midW, r.Height), "MIRROR SIDE") && !block)
+            C.Enemy = C.Player.Clone();
+        if (ui.Gilded(new Rectangle(midX + midW + gap, r.Y, midW, r.Height), "SWAP SIDES") && !block)
         {
             (C.Player, C.Enemy) = (C.Enemy, C.Player);
             if (C.Mode == QuickBattleMode.Duel)
                 (C.DuelAllies, C.DuelEnemies, C.DuelAllyTroop, C.DuelEnemyTroop) = (Math.Clamp(C.DuelEnemies, 1, 5), Math.Clamp(C.DuelAllies, 1, 6), C.DuelEnemyTroop, C.DuelAllyTroop);
         }
-        if (ui.Gilded(new Rectangle(mid + U(10), r.Y, U(165), r.Height), "RANDOM SEED") && !block)
+        if (ui.Gilded(new Rectangle(midX + (midW + gap) * 2, r.Y, midW, r.Height), "RANDOM SEED") && !block)
             C.Seed = Random.Shared.Next(1, 99999);
-        string launchLabel = C.Mode == QuickBattleMode.Duel ? $"LAUNCH {C.DuelAllies}V{C.DuelEnemies} DUEL" : "LAUNCH BATTLE";
-        if (ui.Gilded(new Rectangle(r.Right - U(270), r.Y, U(270), r.Height), launchLabel, "ENTER", tone: Style.Ok) && !block)
+        string launchLabel = C.Mode == QuickBattleMode.Duel ? $"LAUNCH {C.DuelAllies}V{C.DuelEnemies} DUEL"
+            : C.AutoPlayer ? "SPECTATE AI BATTLE" : "LAUNCH BATTLE";
+        if (ui.Gilded(new Rectangle(r.Right - launchW, r.Y, launchW, r.Height), launchLabel, "ENTER", tone: Style.Ok) && !block)
             Launch();
     }
 

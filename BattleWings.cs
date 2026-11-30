@@ -111,6 +111,40 @@ public partial class Battle
         return best;
     }
 
+    /// CS5: Check whether a straight horse charge along `dir` hits woods, hedges, or stakes within 18 m.
+    bool HorseLaneBlocked(Vector2 from, Vector2 dir)
+    {
+        for (int step = 1; step <= 3; step++)
+        {
+            var p = from + dir * (step * 6f);
+            if (Terrain.GroundAt(p) is GroundKind.Wood or GroundKind.DenseWood) return true;
+        }
+        var to = from + dir * 18f;
+        var feats = Terrain.Features;
+        for (int i = 0; i < feats.Count; i++)
+        {
+            var f = feats[i];
+            if (f.Kind is not (FeatureKind.Hedge or FeatureKind.Stakes)) continue;
+            var mid = (f.A + f.B) * 0.5f;
+            if (DistToSegment(mid, from, to) < 2.5f) return true;
+        }
+        return false;
+    }
+
+    /// CS5: Steer a charging horse around woods, hedges, or stakes if a clear lane lies within 30 degrees.
+    Vector2 ClearHorseDir(Vector2 from, Vector2 dir)
+    {
+        if (!HorseLaneBlocked(from, dir)) return dir;
+        float baseAng = MathF.Atan2(dir.Y, dir.X);
+        foreach (float deg in new[] { 15f, -15f, 30f, -30f })
+        {
+            float a = baseAng + MathHelper.ToRadians(deg);
+            var cand = new Vector2(MathF.Cos(a), MathF.Sin(a));
+            if (!HorseLaneBlocked(from, cand)) return cand;
+        }
+        return dir;
+    }
+
     /// A veteran's or elite's charge lane: riding at a foot company from its front (a veteran only when it is already
     /// fighting; an elite always, braced spears above all), go round to its side first. Null: charge straight.
     Vector2? ChargeLane(Unit u, Squad s, Unit t)

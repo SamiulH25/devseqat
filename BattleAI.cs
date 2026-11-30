@@ -39,9 +39,16 @@ public partial class Battle
             return;
         }
         if (u.Type.Flying) { ThinkFlyer(u, dt); return; } // a wyvern dives and climbs (BattleMonsters.cs)
-        if (u.Action != UnitAction.None && u.Action != UnitAction.Block)
+        if (u.Action is UnitAction.Active or UnitAction.Recover or UnitAction.Stagger)
         {
             if (!u.Mounted) u.Wish = Vector2.Zero; // committed to a swing; a rider keeps riding
+            return;
+        }
+        if (u.Action == UnitAction.Windup)
+        {
+            if (!u.Mounted) u.Wish = Vector2.Zero;
+            if (!u.Mounted && u.Target is { Active: true } wt && UseDuelAI(u, wt, Vector2.Distance(u.Pos, wt.Pos)))
+                TryFeint(u, wt, dt);
             return;
         }
 
@@ -128,14 +135,15 @@ public partial class Battle
         if (toSlot > 0.4f)
         {
             var to = Via(u, u.Slot) - u.Pos;
-            u.Wish = to / MathF.Max(0.01f, to.Length()) * MathF.Min(u.Type.Speed, s.MarchSpeed) * MathF.Min(1, toSlot);
+            float pace = s.GroupPace > 0 ? MathF.Min(s.MarchSpeed, s.GroupPace) : s.MarchSpeed;
+            u.Wish = to / MathF.Max(0.01f, to.Length()) * MathF.Min(u.Type.Speed, pace) * MathF.Min(1, toSlot);
             u.Face(to);
         }
         else u.Face(s.FaceAt(u.Slot));
     }
 
-    /// How far a charging rider may be from his company's middle before he rejoins it.
-    const float HorseLeash = 40;
+    /// How far a charging rider may be from his company's middle before he rejoins it (CS5: tight cohesive squadrons).
+    const float HorseLeash = 28;
 
     /// Cavalry AI. Wish is the desired velocity; Steer() turns it into heading and speed with momentum.
     void ThinkCav(Unit u, Squad s, Unit? enemy, float d, float dt)
@@ -204,29 +212,39 @@ public partial class Battle
         if (u.Cav != CavState.Withdraw && s.Alive > 3 && td > 10 && Vector2.DistanceSquared(u.Pos, s.Center) > HorseLeash * HorseLeash
             && Squads.Any(o => o != s && o.Team == s.Team && o.Alive > 1))
         { u.Couched = false; Ride(u, Via(u, s.Center), h.Gallop, s.Center); return; }
-        if (s.Rallying && u.Cav != CavState.Withdraw && (td > 6 || u.Bogged > 0.4f) && Rallies(s) && s.Units.Count(x => x.Active && !x.Routing && x.Cav == CavState.Withdraw) * 2 >= s.Alive) { u.Cav = CavState.Withdraw; u.Contact = false; u.Bogged = 0; } // most of the company is rallying: stragglers rejoin it
+        // CS5: Pull out together as a body once half the squadron is withdrawing (not stuck singly in melee).
+        if (u.Cav != CavState.Withdraw && s.Alive >= 3 && (td > 4.5f || u.Bogged > 0.35f)
+            && s.Units.Count(x => x.Active && !x.Routing && x.Cav == CavState.Withdraw) * 2 >= s.Alive)
+        { u.Cav = CavState.Withdraw; u.CavTimer = 7f; u.Contact = false; u.Bogged = 0; u.Couched = false; }
         switch (u.Cav)
         {
             case CavState.Withdraw:
             {
-                if (Rallies(s)) { RideToRally(u, s); return; } // veterans re-form as a body before they go again
-                // Ride out to charge distance away from the target company, then wheel round and charge again.
+                if (Rallies(s)) { RideToRally(u, s); return; } // veterans re-form as a body before they go again (faster, better spot)
+                // CS5: Non-veteran horse still gather on their own side together instead of scattering singly.
                 u.CavTimer -= dt;
                 u.Couched = false;
-                var fromTarget = u.Pos - targetCenter;
-                Vector2 dir;
-                if (fromTarget.LengthSquared() > 9f)
+                var ownSide = centroid[s.Team] - targetCenter;
+                var away = ownSide.LengthSquared() > 9f ? Vector2.Normalize(ownSide)
+                    : (u.Pos - targetCenter).LengthSquared() > 9f ? Vector2.Normalize(u.Pos - targetCenter) : hd;
+                var regroup = targetCenter + away * (t.Squad != null ? t.Squad.Radius + 22f : 24f);
+                if (regroup.Length() > MapRadius - 25) regroup = Vector2.Normalize(regroup) * (MapRadius - 25);
+                var toReg = regroup - u.Pos;
+                float distReg = toReg.Length();
+                if (distReg > 5f)
                 {
-                    var away = Vector2.Normalize(fromTarget);
-                    dir = Vector2.Dot(hd, away) > -0.25f ? hd * 0.4f + away * 1.6f : away;
+                    var dir = ClearHorseDir(u.Pos, toReg / distReg);
+                    var outAt = Via(u, u.Pos + dir * MathF.Min(14f, distReg));
+                    u.Wish = (outAt - u.Pos).LengthSquared() > 1e-4f ? Vector2.Normalize(outAt - u.Pos) * h.Gallop : dir * h.Gallop;
                 }
-                else dir = hd; // still inside the formation: push straight out instead of U-turning in place
-                if (u.Pos.Length() > MapRadius - 25) dir -= Vector2.Normalize(u.Pos) * 3; // stay on the field
-                dir = dir.LengthSquared() > 1e-4f ? Vector2.Normalize(dir) : hd;
-                var outAt = Via(u, u.Pos + dir * 14);
-                u.Wish = (outAt - u.Pos).LengthSquared() > 1e-4f ? Vector2.Normalize(outAt - u.Pos) * h.Gallop : dir * h.Gallop;
+                else
+                {
+                    u.Wish = Vector2.Zero;
+                    u.Face(targetCenter - u.Pos);
+                }
                 float clearDist = enemy != null ? MathF.Min(d, td) : td;
-                if (clearDist >= 18f || u.CavTimer <= 0) { u.Cav = CavState.Charge; u.Contact = false; u.Bogged = 0; }
+                bool cohesive = Vector2.DistanceSquared(u.Pos, s.Center) < 16f * 16f;
+                if ((clearDist >= 18f && cohesive) || u.CavTimer <= 0) { u.Cav = CavState.Charge; u.Contact = false; u.Bogged = 0; }
                 return;
             }
             case CavState.Melee:
@@ -253,6 +271,7 @@ public partial class Battle
                     return;
                 }
                 Vector2 goal;
+                bool vsHorse = t.Squad is { Cavalry: true };
                 if (u.Contact && td < 6f)
                 {
                     // Commit to punching straight through along current heading instead of swerving at adjacent men.
@@ -260,14 +279,39 @@ public partial class Battle
                     if (through.Length() > MapRadius - 15) through = Vector2.Normalize(through) * (MapRadius - 15);
                     goal = Terrain.House(through, 1.0f) ? t.Pos : through;
                 }
+                else if (vsHorse)
+                {
+                    // CS5: Horse vs horse pass cleanly through along the charge vector, then gather on their own side and turn.
+                    var toSq = targetCenter - s.Center;
+                    var passDir = toSq.LengthSquared() > 1f ? Vector2.Normalize(toSq) : hd;
+                    var past = targetCenter + passDir * 10f;
+                    goal = Terrain.House(past, 1.0f) ? targetCenter : past;
+                }
                 else
                 {
                     var to = (t.Pos - u.Pos) / MathF.Max(td, 0.01f);
                     var past = t.Pos + to * 6;
                     goal = Terrain.House(past, 1.0f) ? t.Pos : past;
                 }
+                // CS5: Gather into a cohesive front before galloping; leading riders ease to a trot if out ahead of their squadron.
+                float chargeSpeed = h.Gallop;
+                if (!u.Contact && td > 22f && s.Alive >= 4)
+                {
+                    var toT = targetCenter - s.Center;
+                    if (toT.LengthSquared() > 1f)
+                    {
+                        float ahead = Vector2.Dot(u.Pos - s.Center, Vector2.Normalize(toT));
+                        if (ahead > MathF.Max(6f, s.Radius * 0.7f)) chargeSpeed = h.Trot * 0.65f;
+                    }
+                }
                 var aimAt = Via(u, goal);
-                u.Wish = (aimAt - u.Pos).LengthSquared() > 1e-4f ? Vector2.Normalize(aimAt - u.Pos) * h.Gallop : Vector2.Zero;
+                var rawDir = aimAt - u.Pos;
+                if (rawDir.LengthSquared() > 1e-4f)
+                {
+                    var steered = !u.Contact ? ClearHorseDir(u.Pos, Vector2.Normalize(rawDir)) : Vector2.Normalize(rawDir);
+                    u.Wish = steered * chargeSpeed;
+                }
+                else u.Wish = Vector2.Zero;
                 if (CanCouch(u) && u.Speed > 6.5f && td < 20 && u.Cooldown <= 0) u.Couched = true;
                 else if (u.Couched && (!CanCouch(u) || u.Speed < 4.5f || td > 26)) u.Couched = false;
                 if (td < 4) u.Contact = true;
@@ -361,31 +405,20 @@ public partial class Battle
         }
         // The line's centre: its infantry, else the captain's guard while he lives, else the whole side.
         var front = inf.Count > 0 ? inf.Aggregate(Vector2.Zero, (a, s) => a + s.Centroid()) / inf.Count : team == 1 && eGuard.Alive > 0 ? eGuard.Centroid() : centroid[team];
-        var dir = centroid[foe] - front;
-        if (dir.LengthSquared() < 1) return;
-        dir.Normalize();
-        // With a Front division beside them the general's foot are one line with it: they face as the side was drawn up (the
-        // centroids swing about as companies move, and wheeled whole companies round behind the foe), step with it, go in with it.
         var posted = Squads.Where(s => s.Team == team && s.Alive > 0 && s.Division is { Post: Post.Front }).ToList();
-        if (posted.Count > 0 && !charged[team]) dir = new Vector2(0, team == 0 ? 1 : -1);
         bool frontIn = posted.Any(s => s.Division!.Stance == Stance.Charge);
-        var side = new Vector2(-dir.Y, dir.X);
         var spears = Led(team, "spears");
         // On better ground than the enemy, the line stays on it and lets him come (BattleGround.cs).
         var hold = HoldsGround(team, front, foe);
-        var basis = hold ?? front;
-        float step = hold != null ? 0 : 6;
-        if (posted.Count > 0 && !frontIn) step = Math.Clamp(posted.Average(s => Vector2.Dot(s.Center - front, dir)), 0, step);
-        // Places in the line are kept from the middle of the companies still in it: laid off `front` (their own average), places
-        // that did not balance round it walked the whole line sideways a little every look.
-        float mid = inf.Count > 0 ? inf.Average(s => lateral.GetValueOrDefault(s)) : 0, deep = inf.Count > 0 ? inf.Average(s => depth.GetValueOrDefault(s)) : 0;
-        if (reserveSquad[team] is Squad { BrokeRanks: false } r && r.Alive > 0) { r.Order = Order.Hold; r.Front = dir; r.Anchor = DryAnchor(front - dir * 14); }
+        // CS2: One shared LinePlan per side — advances at the pace of the slowest, turns only > 35° off foe, non-overlapping slots.
+        var plan = EnsureLinePlan(team, hold, advance: hold == null && !charged[team] && !frontIn);
+        var dir = plan.Fwd;
+        var side = plan.Right;
+        if (reserveSquad[team] is Squad { BrokeRanks: false } r && r.Alive > 0) { r.Order = Order.Hold; r.Front = dir; r.Anchor = PlanAnchor(plan, r); }
         // The line advances company by company: each goes in when it is close to the enemy company opposite it
         // (docs/archive/MELEE.md D4); 20 s after the first charge the rest follow.
-        foreach (var s in inf) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = DryAnchor(basis + dir * (step - depth.GetValueOrDefault(s) + deep) + side * (lateral.GetValueOrDefault(s) - mid)); }
-        // With several companies, the outermost swings out to take the end of the enemy line in the flank.
-        if (posted.Count == 0 && inf.Count >= 3 && inf.OrderBy(s => lateral.GetValueOrDefault(s)).Last() is { Order: not Order.Charge } wing) wing.Anchor = DryAnchor(basis + dir * (step - 4 - depth.GetValueOrDefault(wing) + deep) + side * (lateral.GetValueOrDefault(wing) - mid + 14));
-        foreach (var s in spears) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = DryAnchor(basis + dir * (step - depth.GetValueOrDefault(s)) + side * (posted.Count > 0 ? Vector2.Dot(s.Center - basis, side) : 16 + flankOut[team].Spears + lateral.GetValueOrDefault(s))); } // swing wide on a flank
+        foreach (var s in inf) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = PlanAnchor(plan, s); }
+        foreach (var s in spears) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = PlanAnchor(plan, s); }
         bool late = charged[team] && Time - chargedAt[team] > 20 * NatureOf(team).ReserveWait;
         foreach (var s in inf.Concat(spears))
         {
@@ -402,7 +435,7 @@ public partial class Battle
             Log(team == 1 ? "The enemy line charges!" : "Your line charges!");
             Sound(Cue.Shout, front);
         }
-        foreach (var s in Led(team, "casters").Where(s => s.Alive > 0)) { s.Front = dir; s.Anchor = DryAnchor(front - dir * 15); s.Order = Order.Hold; } // a necromancer works from behind his dead
+        foreach (var s in Led(team, "casters").Where(s => s.Alive > 0)) { s.Front = dir; s.Anchor = PlanAnchor(plan, s); s.Order = Order.Hold; } // a necromancer works from behind his dead
         // With no one left to hold a line, archers shoot what they carry and then go in: no trips back to the wagon.
         bool bowsAlone = !Units.Any(u => u.Team == team && u.Active && !u.Routing && u.Type.Ammo == 0);
         bool seesFoe = Squads.Any(o => o.Team != team && o.Alive > 0 && Visible(o, team));
@@ -426,8 +459,18 @@ public partial class Battle
         var horse = Led(team, "horse");
         if (!horseCharged[team])
         {
-            var (sign, outward) = HorseFlank(team, front, dir, side); // the other flank, or round the outside of a wood
-            foreach (var s in horse) { s.Front = dir; s.Anchor = DryAnchor(basis + dir * (step - 2 - depth.GetValueOrDefault(s)) + side * (sign * (26 + outward + flankOut[team].Horse) + lateral.GetValueOrDefault(s))); }
+            var (sign, outward) = HorseFlank(team, plan.Mid, dir, side); // the other flank, or round the outside of a wood
+            float edge = sign >= 0 ? plan.RightEnd + 7f + outward : plan.LeftEnd - 7f - outward;
+            float hx = edge;
+            foreach (var s in horse)
+            {
+                float w = SquadWidth(s);
+                s.Front = dir;
+                s.Anchor = sign >= 0
+                    ? DryAnchor(plan.Mid + side * (hx + w * 0.5f) - dir * 2.5f)
+                    : DryAnchor(plan.Mid + side * (hx - w * 0.5f) - dir * 2.5f);
+                hx += (sign >= 0 ? 1 : -1) * (w + LineGap);
+            }
             if (charged[team] || (Time > 35 * NatureOf(team).ReserveWait && hold == null) || horse.Any(s => s.Alive > 0 && GapTo(s, foe) < 20))
             {
                 horseCharged[team] = true;

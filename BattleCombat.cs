@@ -17,8 +17,8 @@ public partial class Battle
         return u.Swing == AttackDir.Thrust ? MathF.Max(0.12f, t - 0.02f) : t;
     }
 
-    /// Two fidelity tiers (COMBAT_REWORK.md): full per-tick angular sweep in duels, for the player, and within 18m of the player.
-    bool HighFidelity(Unit u) => Options.Duel || u.IsPlayer || (Player.Active && Vector2.DistanceSquared(u.Pos, Player.Pos) <= 18f * 18f);
+    /// Two fidelity tiers (COMBAT_REWORK.md): full per-tick angular sweep in duels, FullFidelity arenas, for the player, and within 18m of the player.
+    bool HighFidelity(Unit u) => Options.Duel || Options.FullFidelity || u.IsPlayer || (Player.Active && Vector2.DistanceSquared(u.Pos, Player.Pos) <= 18f * 18f);
 
     /// CR4: Weapon class helpers shared by both player and AI troops.
     internal static bool IsCrushWeapon(Unit a) => a.Type.Style == AttackStyle.Crush
@@ -76,6 +76,7 @@ public partial class Battle
 
     void TickAction(Unit u, float dt)
     {
+        if (u.HitStop > 0) { u.HitStop = MathF.Max(0, u.HitStop - dt); return; }
         if (u.Action == UnitAction.None || (u.IsPlayer && u.Action == UnitAction.Block)) return;
         if (u.Action == UnitAction.Active)
         {
@@ -109,6 +110,7 @@ public partial class Battle
                 break;
             case UnitAction.Recover:
                 u.Action = UnitAction.None;
+                u.Bounced = false;
                 if (u.IsPlayer) lastRecovered = Time;
                 if (!u.IsPlayer) u.Cooldown = MathF.Max(u.Cooldown, SwingPause(u)); // his breath between blows, by his Arms
                 break;
@@ -116,6 +118,7 @@ public partial class Battle
                 u.Action = UnitAction.None;
                 u.Guard = false;
                 u.GuardBroken = false;
+                u.Bounced = false;
                 break;
         }
     }
@@ -264,6 +267,7 @@ public partial class Battle
         if (!a.Mounted) a.Pos -= n * 0.35f;
         if (!t.Mounted) t.Pos += n * 0.35f;
         a.ClashedAt = t.ClashedAt = Time;
+        a.HitStop = t.HitStop = 0.055f;
         bool chamber = t.Action == UnitAction.Windup; // t swung into a's active blade = chamber!
         Sound(Cue.ParrySteel, mid, priority: a.IsPlayer || t.IsPlayer);
         Flash("clash", mid, 1.4f, a.Team, chamber ? "chamber" : "clash", n);
@@ -277,10 +281,26 @@ public partial class Battle
         else
         {
             // Mutual blade clash: both recoil briefly and reset to neutral.
-            a.Action = UnitAction.Recover; a.ActionTimer = 0.18f;
-            t.Action = UnitAction.Recover; t.ActionTimer = 0.18f;
+            a.Bounced = t.Bounced = true;
+            a.Action = UnitAction.Recover; a.ActionTimer = 0.22f;
+            t.Action = UnitAction.Recover; t.ActionTimer = 0.22f;
             if (a.IsPlayer || t.IsPlayer) PlayerHit = ("BLADE CLASH!", Time);
         }
+    }
+
+    /// Warband/Bannerlord weapon bounce on a clean block: attacker recoils into extended recovery, defender gains initiative.
+    void RecoilBlock(Unit a, Unit t)
+    {
+        if (a.IsPlayer || a.Type.Huge || a.Type.Look.Beast) return;
+        a.Bounced = true;
+        a.HitStop = 0.045f;
+        t.HitStop = MathF.Max(t.HitStop, 0.035f);
+        a.Action = UnitAction.Recover;
+        a.ActionTimer = MathF.Max(0.28f, a.Type.Recover * 1.15f);
+        var sep = t.Pos - a.Pos;
+        if (!a.Mounted && sep.LengthSquared() > 1e-4f) a.Pos -= Vector2.Normalize(sep) * 0.16f;
+        t.Cooldown = MathF.Min(t.Cooldown, 0.14f); // initiative passes to the defender
+        if (HighFidelity(a)) Flash("clash", (a.Pos + t.Pos) * 0.5f, 0.85f, t.Team, "block");
     }
 
     /// A rider's sword arm reaches about as far as a man's on foot: a troop's Reach is its lance or pike, not its blade.
@@ -528,6 +548,7 @@ public partial class Battle
                         StyleBlocked(t);
                         t.Action = UnitAction.Block;
                         t.ActionTimer = 0.25f;
+                        RecoilBlock(a, t);
                         if (a.IsPlayer) PlayerHit = ("BLOCKED", Time);
                         Sound(ShieldCue(t), t.Pos, priority: a.IsPlayer);
                         return true;
@@ -553,6 +574,7 @@ public partial class Battle
                             StyleBlocked(t);
                             t.Action = UnitAction.Block;
                             t.ActionTimer = 0.25f;
+                            RecoilBlock(a, t);
                             if (a.IsPlayer) PlayerHit = ("BLOCKED", Time);
                             Sound(Cue.ParrySteel, t.Pos, priority: a.IsPlayer);
                             return true;
@@ -630,6 +652,13 @@ public partial class Battle
                 var push = t.Pos - a.Pos;
                 if (push.LengthSquared() > 1e-4f) t.Pos += Vector2.Normalize(push) * Math.Clamp(FightDist(a) - dist, 0, 0.7f); // reset spacing, never out of his own reach
             }
+        }
+        else if (!ranged && !lance && IsTwoHandSword(a))
+        {
+            float dist = Vector2.Distance(a.Pos, t.Pos);
+            float r = ReachOf(a);
+            if (dist >= r * 0.68f) poleMult = 1.12f; // tip sweet-spot
+            else if (dist < r * 0.36f) poleMult = 0.78f; // cramped hilt glance
         }
         float crushPierce = !ranged && IsCrushWeapon(a) ? 0.15f : 0f;
         bool foeBlade = FoeBlade(a, ranged);

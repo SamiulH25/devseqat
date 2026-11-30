@@ -25,8 +25,9 @@ public sealed partial class Battle
     {
         if (u.NearBeast || u.Type.Wild || u.Type.Look.Beast) return 2.4f;
         if (u.Target is not { Active: true } t) return 0;
+        float cap = u.Swing == AttackDir.Thrust || t.Action == UnitAction.Stagger ? 3.4f : 2.6f;
         float spare = Vector2.Distance(u.Pos, t.Pos) - FightDist(u);
-        return Math.Clamp(spare / 0.05f, 0, 2.4f); // 2.4 m/s carries him about 0.12 m
+        return Math.Clamp(spare / 0.05f, 0, cap);
     }
 
     /// Between blows a man keeps his fighting distance: pressed too close he steps back, guard toward his foe; one at the

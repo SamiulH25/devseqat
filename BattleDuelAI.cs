@@ -26,6 +26,9 @@ public partial class Battle
         {
             // Their captain or a hero, by men out of the ranks.
             if ((enemy.IsLeader || enemy.Hero) && !enemy.Type.Wild && u.Squad is { } sq && !FightsInRanks(u, sq)) return true;
+            // FullFidelity (AI Arena / skirmishes): front-rank and loose fighters use full directional DuelThink against each other.
+            if (Options.FullFidelity)
+                return u.Squad == null || u.Squad.Broken || u.Squad.Alive <= 16 || u.Rank == 0 || !FightsInRanks(u, u.Squad);
             // Nearby AI-vs-AI skirmishes (broken ranks, heroes, or unranked fighters within 16m of player) also use tactical spacing, feints & kicks.
             if (!Player.Active || Vector2.DistanceSquared(u.Pos, Player.Pos) > 16f * 16f) return false;
             return u.Squad == null || u.Squad.Broken || u.IsLeader || u.Hero;
@@ -60,7 +63,24 @@ public partial class Battle
         return StyleSwing(u) ?? RandomSwing(u);
     }
 
-    /// CR5: Dueling & 1vX footwork, slot pacing, feints, kicks, and ripostes.
+    /// Mid-windup feint for T3+ fighters when the defender mirrors their swing early (called from Think during Windup).
+    void TryFeint(Unit u, Unit enemy, float dt)
+    {
+        if (u.Action != UnitAction.Windup || u.WindupDuration <= 0.05f || u.Type.Tier < 3 || u.Stamina <= 25f || u.Morphed) return;
+        float prog = 1f - u.ActionTimer / u.WindupDuration;
+        if (prog is <= 0.22f or >= 0.58f) return;
+        if (enemy.Action != UnitAction.Block || enemy.GuardDir != Dirs.Mirror(u.Swing)) return;
+        float feintChance = u.Type.Tier >= 5 ? 0.36f : 0.18f;
+        if (rng.NextSingle() >= feintChance * dt * 10f) return;
+        u.Morphed = true;
+        u.Swing = u.Type.Tier >= 5 ? AttackDir.Thrust : Dirs.Mirror(u.Swing);
+        if (u.Swing == Dirs.Mirror(enemy.GuardDir)) u.Swing = AttackDir.Overhead;
+        u.ActionTimer = u.Type.Windup * 0.55f;
+        u.WindupDuration = u.ActionTimer;
+        u.Stamina = MathF.Max(0, u.Stamina - 6f);
+    }
+
+    /// CR5: Dueling & 1vX footwork, slot pacing, feints, kicks, chambers, and ripostes.
     void DuelThink(Unit u, Unit enemy, float d, float dt)
     {
         u.Target = enemy;
@@ -73,29 +93,22 @@ public partial class Battle
         var side = new Vector2(-dirTo.Y, dirTo.X);
         u.Face(dirTo);
 
-        // Update explicit directional guard toward incoming swings.
-        UpdateGuardDir(u, enemy, dt);
-
-        // Mid-windup feint for T3+ fighters when the target is already mirroring their swing.
-        if (u.Action == UnitAction.Windup && u.WindupDuration > 0.05f && u.Type.Tier >= 3 && u.Stamina > 25f && !u.Morphed)
+        // Veteran chamber attempt: T4+ fighters sometimes counter-swing into an incoming windup from the mirrored direction.
+        float reach = ReachOf(u) + (enemy.Mounted ? 0.9f : 0f);
+        if (u.Action == UnitAction.None && u.Type.Tier >= 4 && u.Stamina > 28f && u.Cooldown <= 0
+            && enemy.Action == UnitAction.Windup && enemy.Target == u && d <= reach + 0.25f && MaySwing(ring))
         {
-            float prog = 1f - u.ActionTimer / u.WindupDuration;
-            if (prog is > 0.25f and < 0.55f && enemy.Action == UnitAction.Block && enemy.GuardDir == Dirs.Mirror(u.Swing))
+            float chamberChance = u.Type.Tier >= 6 ? 0.22f : u.Type.Tier == 5 ? 0.16f : 0.10f;
+            if (rng.NextSingle() < chamberChance)
             {
-                float feintChance = u.Type.Tier >= 5 ? 0.28f : 0.14f;
-                if (rng.NextSingle() < feintChance * dt * 8f)
-                {
-                    // Feint into an unblocked thrust or opposite cut!
-                    u.Morphed = true;
-                    u.Swing = u.Type.Tier >= 5 ? AttackDir.Thrust : Dirs.Mirror(u.Swing);
-                    if (u.Swing == Dirs.Mirror(enemy.GuardDir)) u.Swing = AttackDir.Overhead;
-                    u.ActionTimer = u.Type.Windup * 0.55f;
-                    u.WindupDuration = u.ActionTimer;
-                    u.Stamina = MathF.Max(0, u.Stamina - 6f);
-                    return;
-                }
+                u.RingBlows++;
+                StartSwing(u, enemy, Dirs.Mirror(enemy.Swing));
+                return;
             }
         }
+
+        // Update explicit directional guard toward incoming swings.
+        UpdateGuardDir(u, enemy, dt);
 
         if (u.Action == UnitAction.Block)
         {
@@ -106,8 +119,11 @@ public partial class Battle
             return;
         }
 
-        float reach = ReachOf(u) + (enemy.Mounted ? 0.9f : 0f);
+        // Weapon-identity preferred distance: polearms hold tip range, shorter weapons press inside longer foes.
         float pref = MathF.Max(0.95f, FightDist(u));
+        float foeReach = ReachOf(enemy);
+        if (IsPoleWeapon(u)) pref = MathF.Max(pref, reach * 0.78f);
+        else if (reach + 0.35f < foeReach) pref = MathF.Min(pref, reach * 0.78f);
         bool alone = ring.Men.Count == 1;
         if (u.RingTier > 0) { WaitInRing(u, enemy, d, reach); return; } // his turn has not come (BattleRing.cs)
 
@@ -157,17 +173,29 @@ public partial class Battle
             return;
         }
 
-        // Footwork: maintain preferred weapon distance, strafe laterally, step back when low on stamina or whiffing.
+        // Footwork: punish bounced/staggered openings, bait enemy windups, maintain weapon-reach spacing & circle.
+        bool opening = enemy.Action == UnitAction.Stagger || (enemy.Action == UnitAction.Recover && enemy.Bounced);
+        if (opening && !lowStam && d > pref * 0.85f)
+        {
+            u.Wish = dirTo * u.Type.Speed;
+            return;
+        }
         if (lowStam && d > reach + 0.8f) return; // clear of him: stand, guard up, and get his breath
         if (lowStam || recovering && d <= reach + 0.8f)
         {
             var retreat = (-dirTo * 0.75f + side * (strafeDir * 0.65f));
             u.Wish = Vector2.Normalize(retreat) * (u.Type.Speed * 0.72f);
         }
-        else if (d < pref * 0.74f)
+        else if (enemy.Action == UnitAction.Windup && d > reach * 0.88f && d < foeReach + 0.45f && u.Action == UnitAction.None)
         {
-            var back = (-dirTo * 0.6f + side * (strafeDir * 0.8f));
-            u.Wish = Vector2.Normalize(back) * (u.Type.Speed * 0.68f);
+            // Bait a whiff: drift just outside the incoming arc while circling.
+            var bait = (-dirTo * 0.65f + side * (strafeDir * 0.75f));
+            u.Wish = Vector2.Normalize(bait) * (u.Type.Speed * 0.78f);
+        }
+        else if (d < (IsPoleWeapon(u) ? reach * 0.56f : pref * 0.74f))
+        {
+            var back = (-dirTo * (IsPoleWeapon(u) ? 0.82f : 0.6f) + side * (strafeDir * 0.75f));
+            u.Wish = Vector2.Normalize(back) * (u.Type.Speed * (IsPoleWeapon(u) ? 0.82f : 0.68f));
         }
         else if (d > MathF.Min(pref * 1.15f, reach))
         {

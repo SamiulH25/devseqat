@@ -25,9 +25,9 @@ sealed partial class BattleScreen
     Quality quality { get => host.Quality; set => host.Quality = value; }
 
     const float RingTimeScale = 0.2f, BlendTime = 0.45f, DoubleClick = 0.35f;
-    /// Battle speeds ([ and ], docs/archive/COMBAT_QOL.md Q4), and the one chosen (1 = normal).
-    static readonly float[] Speeds = { 0.25f, 0.5f, 1, 2, 3 };
-    int speed = 2;
+    /// Battle speeds ([ and ], docs/archive/COMBAT_QOL.md Q4), and the one chosen (3 = normal 1x).
+    static readonly float[] Speeds = { 0.1f, 0.25f, 0.5f, 1, 2, 3, 4 };
+    int speed = 3;
     /// Alerts already looked at for pausing (Settings.PauseOnAlerts).
     int alertsSeen;
     /// Campaign memory (docs/archive/COMBAT_QOL.md Q6): the save the battle came from, the layout before the remembered one was
@@ -337,7 +337,12 @@ sealed partial class BattleScreen
         SetCommand(false);
         kb = pkb = Keyboard.GetState();
         ms = pms = Mouse.GetState();
-        if (cfg.Mode == QuickBattleMode.Duel || cfg.SkipDeploy) { deploying = false; SetCommand(cfg.AutoPlayer); }
+        if (cfg.Mode == QuickBattleMode.Duel || cfg.SkipDeploy)
+        {
+            deploying = false;
+            if (Spectating) InitSpectator();
+            else SetCommand(cfg.AutoPlayer);
+        }
         else StartDeployment();
         UpdateCamera();
     }
@@ -448,6 +453,7 @@ sealed partial class BattleScreen
         bool enterTaken = !TipsHeld && Pressed(Keys.Enter) && Tips.Active; // Enter answers a tip before it starts the battle
         if (enterTaken) Tips.Dismiss();
         if (Pressed(Keys.F10)) { Settings.Current.PixelArt = !Settings.Current.PixelArt; Settings.Current.Save(); battle.Log(use3DPixel ? $"3D Pixel Art ON ({pixelScale}x)" : "Classic 2D Sprites"); }
+        if (SpectatorDevKeys()) return;
         else if (!TipsHeld && LmbPressed && Tips.Active && command && tipUi.Blocks(ms.Position)) Tips.Dismiss();
         if (!Settings.Current.TipsSeen.Contains("rescue"))
             for (int i = 0; i < battle.Units.Count; i++)
@@ -503,40 +509,52 @@ sealed partial class BattleScreen
         }
         else
         {
-            if ((!alive || deploying) && !command) SetCommand(true);
-            else if (alive && !deploying && ctl.Pressed(Act.CommandView))
-                SetCommand(!command);
-            if (shotDir == null)
+            bool spectating = Spectating && !deploying;
+            if (spectating)
             {
-                bool wasFieldCmd = fieldCommand;
-                if (!command && !deploying && alive)
+                if (ctl.Pressed(Act.Pause)) paused = !paused;
+                if (ctl.Pressed(Act.Slower) && speed > 0) speed--;
+                if (ctl.Pressed(Act.Faster) && speed < Speeds.Length - 1) speed++;
+                SpectatorControls(dt);
+            }
+            else
+            {
+                if ((!alive || deploying) && !command) SetCommand(true);
+                else if (alive && !deploying && ctl.Pressed(Act.CommandView))
+                    SetCommand(!command);
+                if (shotDir == null)
                 {
-                    if (Settings.Current.ToggleFieldCommand) { if (ctl.Pressed(Act.FieldCommand)) fieldCommand = !fieldCommand; }
-                    else fieldCommand = ctl.Down(Act.FieldCommand);
+                    bool wasFieldCmd = fieldCommand;
+                    if (!command && !deploying && alive)
+                    {
+                        if (Settings.Current.ToggleFieldCommand) { if (ctl.Pressed(Act.FieldCommand)) fieldCommand = !fieldCommand; }
+                        else fieldCommand = ctl.Down(Act.FieldCommand);
+                    }
+                    else fieldCommand = false;
+                    if (fieldCommand != wasFieldCmd)
+                    {
+                        dragStart = null; boxStart = null; attackMoveMode = false; holdHeld = -1;
+                        if (fieldCommand) { wheelOpen = capWheel = capDown = false; }
+                        else skipMouse = true;
+                    }
                 }
-                else fieldCommand = false;
-                if (fieldCommand != wasFieldCmd)
+                if (deploying && (ctl.Pressed(Act.Pause) || (Pressed(Keys.Enter) && !enterTaken) || (LmbPressed && hud.StartAt(ms.Position))))
                 {
-                    dragStart = null; boxStart = null; attackMoveMode = false; holdHeld = -1;
-                    if (fieldCommand) { wheelOpen = capWheel = capDown = false; }
-                    else skipMouse = true;
+                    BeginFight(); // the horn, and the drop onto the captain (BattleScreen.Planning.cs)
+                    if (Spectating) InitSpectator();
+                    return;
                 }
+                else if (ctl.Pressed(Act.Pause))
+                {
+                    // On foot in field view, Space dodges when shared with Act.Dodge; in command view or mounted it pauses.
+                    bool dodgeSharesPause = !command && !fieldCommand && !battle.Player.Mounted && ctl.Binds.TryGetValue(Act.Pause, out var pb) && ctl.Binds.TryGetValue(Act.Dodge, out var db) && pb.Any(db.Contains);
+                    if (!dodgeSharesPause) paused = !paused;
+                }
+                if (ctl.Pressed(Act.Slower) && speed > 0) speed--;
+                if (ctl.Pressed(Act.Faster) && speed < Speeds.Length - 1) speed++;
+                OrderKeys();
+                if (command) CommandControls(dt); else FieldControls(dt);
             }
-            if (deploying && (ctl.Pressed(Act.Pause) || (Pressed(Keys.Enter) && !enterTaken) || (LmbPressed && hud.StartAt(ms.Position))))
-            {
-                BeginFight(); // the horn, and the drop onto the captain (BattleScreen.Planning.cs)
-                return;
-            }
-            else if (ctl.Pressed(Act.Pause))
-            {
-                // On foot in field view, Space dodges when shared with Act.Dodge; in command view or mounted it pauses.
-                bool dodgeSharesPause = !command && !fieldCommand && !battle.Player.Mounted && ctl.Binds.TryGetValue(Act.Pause, out var pb) && ctl.Binds.TryGetValue(Act.Dodge, out var db) && pb.Any(db.Contains);
-                if (!dodgeSharesPause) paused = !paused;
-            }
-            if (ctl.Pressed(Act.Slower) && speed > 0) speed--;
-            if (ctl.Pressed(Act.Faster) && speed < Speeds.Length - 1) speed++;
-            OrderKeys();
-            if (command) CommandControls(dt); else FieldControls(dt);
         }
         IsMouseVisible = command || fieldCommand || Overlay;
         battle.Commanding = command;
@@ -552,23 +570,42 @@ sealed partial class BattleScreen
         if (scale > 0 && Settings.Current.PauseOnAlerts && battle.Alerts.Count > alertsSeen
             && battle.Alerts.Skip(alertsSeen).Any(a => a.Kind is "breaking" or "horse" or "leaderless")) { paused = true; scale = 0; battle.Log("Paused: see the alert."); }
         alertsSeen = battle.Alerts.Count;
-        if (scale > 0)
+        if (singleStep)
+        {
+            singleStep = false;
+            const float FixedDt = 1f / 60f;
+            battle.Update(FixedDt);
+            firstFight?.Update();
+            if (battle.Sounds.Count > 0) { PlaySounds(); LeaveMarks(); }
+            Effects(FixedDt);
+            PlayPlayerSounds(); TrackArrows(); Feel(); Trample();
+            if (battle.WallVersion != wallSeen) { wallSeen = battle.WallVersion; world.RebuildFoliage(); }
+            SpectacleFrame(FixedDt);
+        }
+        else if (scale > 0)
         {
             // Fixed-timestep accumulator (60 Hz) avoids both over-ticking above 60 fps and the 2x-tick cliff at 59 fps.
             const float FixedDt = 1f / 60f;
-            simAcc = MathF.Min(simAcc + dt * scale, FixedDt * 6f);
+            simAcc = MathF.Min(simAcc + dt * scale, FixedDt * 8f);
             bool stepped = false;
+            int simTicks = 0;
+            FrameProf.Begin("simTick");
             while (simAcc >= FixedDt)
             {
                 battle.Update(FixedDt);
                 firstFight?.Update();
                 simAcc -= FixedDt;
                 stepped = true;
+                simTicks++;
                 if (battle.Sounds.Count > 0) { PlaySounds(); LeaveMarks(); }
             }
+            FrameProf.End("simTick");
+            if (FrameProf.On) FrameProf.Count("simTicks", simTicks);
+            FrameProf.Begin("fxPost");
             Effects(dt * scale);
             if (stepped) { PlayPlayerSounds(); TrackArrows(); Feel(); Trample(); if (battle.WallVersion != wallSeen) { wallSeen = battle.WallVersion; world.RebuildFoliage(); } }
             SpectacleFrame(dt);
+            FrameProf.End("fxPost");
         }
         FieldLife(dt * scale);
         FirstFightFrame(dt);

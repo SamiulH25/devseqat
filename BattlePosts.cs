@@ -28,9 +28,11 @@ public partial class Battle
     bool OnLine(Squad s, int team) => s.Team == team && s.Alive > 0 && s.FoldedInto == null && s != eGuard && s != Player.Squad && s.Works == null
         && (s.Division is { } d ? d.Post == Post.Front : !s.Cavalry && !Ranged(s));
 
-    /// The side's front line (see Line), facing the way the side deployed. With no line, a 20 m stretch at the side's middle.
+    /// The side's front line (see Line), backed by the shared LinePlan (CS2) when active so wings, skirmishers and reserves never overlap the line.
     public Line FrontLine(int team)
     {
+        if (linePlans[team] is { } plan)
+            return new Line(plan.Mid, plan.Fwd, plan.Right, plan.LeftEnd, plan.RightEnd);
         // The way the side was drawn up to face (sides deploy along Z), not the way the centroids happen to lie: a company
         // wandering off would swing every post round with it.
         var fwd = new Vector2(0, team == 0 ? 1 : -1);

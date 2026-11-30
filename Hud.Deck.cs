@@ -109,7 +109,7 @@ sealed partial class Hud
         if (!Deploying && !ShowResult)
         {
             pauseBtn = new Rectangle(topBar.X + U(8), topBar.Y + U(12), U(22), U(22));
-            for (int i = 0; i < 5; i++) speedBtns.Add((new Rectangle(pauseBtn.Right + U(6) + i * U(11), topBar.Y + U(14), U(11), U(26)), i));
+            for (int i = 0; i < SpeedNames.Length; i++) speedBtns.Add((new Rectangle(pauseBtn.Right + U(6) + i * U(9), topBar.Y + U(14), U(9), U(26)), i));
         }
     }
 
@@ -183,7 +183,7 @@ sealed partial class Hud
         return (s0 + s1 > 0 ? s0 / (s0 + s1) : 0.5f, mine, foes);
     }
 
-    static readonly string[] SpeedNames = { "QUARTER SPEED", "HALF SPEED", "NORMAL SPEED", "DOUBLE SPEED", "TRIPLE SPEED" };
+    static readonly string[] SpeedNames = { "TENTH SPEED", "QUARTER SPEED", "HALF SPEED", "NORMAL SPEED", "DOUBLE SPEED", "TRIPLE SPEED", "QUAD SPEED" };
 
     /// Top centre: pause and the five speeds, the two sides' strength pulling on one bar between their shields, the clock.
     int barW;
@@ -205,7 +205,7 @@ sealed partial class Hud
             foreach (var (r, i) in speedBtns)
             {
                 bool on = i <= SpeedIdx, sh = r.Contains(Mouse);
-                int h = U(5 + 4 * i);
+                int h = U(4 + 3 * i);
                 Rect(new Rectangle(r.X + U(2), r.Bottom - U(3) - h, r.Width - U(3), h), sh ? Color.White : on ? (Paused ? Dim : Gold) : Color.White * 0.16f);
                 if (sh) hint = SpeedNames[i] + $" ({Ctl.Name(Act.Slower)} {Ctl.Name(Act.Faster)})";
             }

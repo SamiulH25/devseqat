@@ -82,9 +82,15 @@ public sealed class QuickBattleConfig
     public int AuraTier;
     public int Tide = 1;
     public bool AutoPlayer;
+    public bool NoRout;
+    public float StartDistance;
     public bool Scouted = true;
     public bool SkipDeploy;
     public int Seed = 777;
+
+    public static readonly float[] StartDistances = { 0f, 12f, 30f, 60f, 110f };
+    public static readonly string[] StartDistanceNames = { "AUTO", "CLASH (12M)", "CLOSE (30M)", "MID (60M)", "WIDE (110M)" };
+    public static readonly int[] ArenaScales = { 1, 5, 25, 100, 300, 500 };
 
     public static readonly string[] Grounds = { "Meadow", "Farmland", "Forest", "Hills", "Marsh", "Steppe", "Badlands", "Coast", "Taiga", "Highlands", "Tundra", "Desert", "Oasis", "Lists" };
     public static readonly FieldLayout?[] Layouts = new FieldLayout?[] { null }.Concat(Enum.GetValues<FieldLayout>().Cast<FieldLayout?>()).ToArray();
@@ -97,7 +103,7 @@ public sealed class QuickBattleConfig
 
     public static readonly string[] PresetNames =
     {
-        "OPEN FIELD", "VILLAGE", "RIVER", "TOWN SIEGE", "CASTLE SIEGE",
+        "AI ARENA", "OPEN FIELD", "VILLAGE", "RIVER", "TOWN SIEGE", "CASTLE SIEGE",
         "GREAT CASTLE", "SERGEANTS", "CAVALRY", "ARCANA", "MONSTERS", "DUEL",
     };
 
@@ -106,6 +112,13 @@ public sealed class QuickBattleConfig
         var c = new QuickBattleConfig { Preset = name, Seed = seed };
         switch (name)
         {
+            case "AI ARENA":
+                c.Ground = "Meadow"; c.Layout = FieldLayout.Open;
+                c.Player.Faction = 0; c.Enemy.Faction = 1;
+                c.Player.Men = 50; c.Enemy.Men = 50; c.Player.Tier = 3; c.Enemy.Tier = 3;
+                c.AutoPlayer = true; c.SkipDeploy = true; c.Scouted = true;
+                c.NoRout = true; c.StartDistance = 30f;
+                break;
             case "VILLAGE":
                 c.Ground = "Farmland"; c.Layout = FieldLayout.Village;
                 c.Player.Faction = 0; c.Enemy.Faction = 2; c.Player.Men = 140; c.Enemy.Men = 140;
@@ -198,6 +211,76 @@ public sealed class QuickBattleConfig
         return cfg;
     }
 
+    /// Parse IRONFIELD_ARENA env spec for instant AI-vs-AI spectate:
+    ///   "100v100" | "25xmen_at_arms:25xgoblin_raiders" | "10xpaladin_knights+20xlongbowmen:50xgoblin_raiders:dist=15:norout:seed=42"
+    /// Returns null for "setup" or empty.
+    public static QuickBattleConfig? ParseArenaEnv(string spec)
+    {
+        var raw = spec.Trim();
+        if (raw.Length == 0 || raw.Equals("setup", StringComparison.OrdinalIgnoreCase)) return null;
+        var cfg = FromPreset("AI ARENA");
+        cfg.NoRout = false;
+        var parts = raw.Split(':', StringSplitOptions.RemoveEmptyEntries);
+        int idx = 0;
+
+        static bool TryParseSide(string token, List<(string Troop, int Count)> outList)
+        {
+            outList.Clear();
+            foreach (var seg in token.Split('+', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int x = seg.IndexOfAny(new[] { 'x', 'X', '*' });
+                if (x <= 0 || x >= seg.Length - 1) return false;
+                if (!int.TryParse(seg[..x], out int cnt) || cnt <= 0) return false;
+                string tid = seg[(x + 1)..].Trim().ToLowerInvariant();
+                if (!Troops.Has(tid)) return false;
+                outList.Add((tid, Math.Clamp(cnt, 1, 2000)));
+            }
+            return outList.Count > 0;
+        }
+
+        // First token(s): either "NvM" (faction hosts) or "SIDE0:SIDE1" (custom troop lists).
+        var first = parts[0].Trim().ToLowerInvariant();
+        var nv = first.Split('v');
+        if (nv.Length == 2 && int.TryParse(nv[0], out int a0) && int.TryParse(nv[1], out int a1) && a0 > 0 && a1 > 0)
+        {
+            cfg.Player.Men = Math.Clamp(a0, 1, 2000);
+            cfg.Enemy.Men = Math.Clamp(a1, 1, 2000);
+            cfg.Player.Custom = cfg.Enemy.Custom = false;
+            idx = 1;
+        }
+        else if (parts.Length >= 2)
+        {
+            var pList = new List<(string, int)>();
+            var eList = new List<(string, int)>();
+            if (TryParseSide(parts[0], pList) && TryParseSide(parts[1], eList))
+            {
+                cfg.Player.Custom = true; cfg.Player.Companies = pList;
+                cfg.Enemy.Custom = true; cfg.Enemy.Companies = eList;
+                idx = 2;
+            }
+        }
+
+        for (int i = idx; i < parts.Length; i++)
+        {
+            var p = parts[i].Trim();
+            var low = p.ToLowerInvariant();
+            if (low == "norout") cfg.NoRout = true;
+            else if (low == "rout") cfg.NoRout = false;
+            else if (low.StartsWith("dist=") && float.TryParse(low[5..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float d))
+                cfg.StartDistance = Math.Clamp(d, 0f, 160f);
+            else if (low.StartsWith("seed=") && int.TryParse(low[5..], out int sd))
+                cfg.Seed = Math.Clamp(sd, 1, 99999);
+            else if (low.StartsWith("t=") && int.TryParse(low[2..], out int tr))
+                cfg.Player.Tier = cfg.Enemy.Tier = Math.Clamp(tr, 1, Troops.MaxTier);
+            else if (low.StartsWith("ground="))
+            {
+                string gName = Grounds.FirstOrDefault(g => g.Equals(p[7..], StringComparison.OrdinalIgnoreCase)) ?? cfg.Ground;
+                cfg.Ground = gName;
+            }
+        }
+        return cfg;
+    }
+
     /// Pick a default melee fighter troop id for a faction and tier in Duel Arena.
     public static string PickDuelTroop(int faction, int tier)
     {
@@ -242,8 +325,14 @@ public sealed class QuickBattleConfig
     public static List<(string Troop, int Count)> BuildFactionCompanies(int faction, int men, int tier, Random rng)
     {
         tier = Math.Clamp(tier, 1, 6);
-        men = Math.Clamp(men, 10, 800);
+        men = Math.Clamp(men, 1, 2000);
         var list = new List<(string Troop, int Count)>();
+
+        if (men < 12)
+        {
+            list.Add((PickDuelTroop(faction, tier), men));
+            return list;
+        }
 
         if (faction == -2)
         {
@@ -310,7 +399,7 @@ public sealed class QuickBattleConfig
         var comps = new List<Company>();
         int id = 1;
         foreach (var (troop, count) in raw)
-            comps.Add(new Company(troop, Math.Clamp(count, 1, 200), Rules.TroopRole(troop), team * 1000 + id++));
+            comps.Add(new Company(troop, Math.Clamp(count, 1, 2000), Rules.TroopRole(troop), team * 1000 + id++));
 
         var spec = new ArmySpec(FactionName(side.Faction), side.Tier, comps);
         if (!side.Divisions) return spec;
@@ -431,6 +520,7 @@ public sealed class QuickBattleConfig
             : Array.Empty<string>();
 
         int totalMen = pArmy.Companies.Sum(c => c.Count) + eArmy.Companies.Sum(c => c.Count);
+        bool pureAi = AutoPlayer && !duel;
         var opts = new BattleOptions
         {
             EnemyDamage = Settings.Current.EnemyDamage,
@@ -441,6 +531,12 @@ public sealed class QuickBattleConfig
             PlayerType = pType,
             PlayerSide = pSide,
             PlayerMount = pMount,
+            PlayerWounded = pureAi,
+            Leaderless = pureAi,
+            NoCommandCap = pureAi || Player.Custom || Enemy.Custom,
+            FullFidelity = pureAi && totalMen <= 400,
+            NoRout = NoRout,
+            StartDistance = StartDistance,
             Siege = siege,
             FortressKind = FortressKind,
             WallsLevel = Math.Clamp(WallsLevel, 1, 3),

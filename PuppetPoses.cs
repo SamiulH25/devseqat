@@ -274,17 +274,30 @@ sealed partial class Puppet
             {
                 float denom = MathF.Max(0.05f, u.IsPlayer ? 0.28f : t.Recover);
                 float k = Math.Clamp(1f - u.ActionTimer / denom, 0f, 1f);
-                const float hit = 0.25f;
-                float f;
-                if (!u.IsPlayer && k < hit) { f = Ease.OutBack(k / hit); arm = Lerp(raise, strike, f); }
-                else { float back = Ease.InOut(u.IsPlayer ? k : (k - hit) / (1 - hit)); arm = Lerp(strike, idle, back); f = 1f - back; }
-                leanZ += 12f * f * lean;
-                leanX += (two ? 7.5f : 3.5f) * side * (1f - 2f * Math.Clamp(f, 0f, 1f));
+                if (u.Bounced)
+                {
+                    // Warband/Bannerlord weapon recoil: blade/axe kicks back off the shield or parry, then resets to guard.
+                    var midHit = Lerp(raise, strike, 0.38f);
+                    var recoil = midHit with { Alpha = midHit.Alpha + 26f, Pitch = midHit.Pitch + 24f, Yaw = midHit.Yaw - side * 26f, Reach = midHit.Reach * 0.78f };
+                    float rk = k < 0.32f ? Ease.Out(k / 0.32f) : 1f - Ease.InOut((k - 0.32f) / 0.68f);
+                    arm = k < 0.32f ? Lerp(midHit, recoil, rk) : Lerp(idle, recoil, rk);
+                    leanZ -= 14f * rk * lean;
+                    leanX -= (two ? 7f : 4f) * side * rk;
+                }
+                else
+                {
+                    const float hit = 0.25f;
+                    float f;
+                    if (!u.IsPlayer && k < hit) { f = Ease.OutBack(k / hit); arm = Lerp(raise, strike, f); }
+                    else { float back = Ease.InOut(u.IsPlayer ? k : (k - hit) / (1 - hit)); arm = Lerp(strike, idle, back); f = 1f - back; }
+                    leanZ += 12f * f * lean;
+                    leanX += (two ? 7.5f : 3.5f) * side * (1f - 2f * Math.Clamp(f, 0f, 1f));
+                }
                 break;
             }
             case UnitAction.Block:
             {
-                // CR6: Readable directional GuardDir pose on 3D humanoids.
+                // CR6: Readable directional GuardDir pose on 3D humanoids, with impact brace when absorbing a blow.
                 arm = u.GuardDir switch
                 {
                     AttackDir.Overhead => two ? new(135, 10, -15, 0.72f) : new(130, 35, 0, 0.74f),
@@ -293,7 +306,9 @@ sealed partial class Puppet
                     _ => two ? new(88, 30, 62, 0.70f) : new(88, 55, 48, 0.72f),
                 };
                 shield = t.HasShield;
-                leanZ += t.HasShield ? 4f : -3f;
+                float impact = u.HitStop > 0 ? 1f : 0f;
+                if (impact > 0) arm = arm with { Reach = arm.Reach * 0.86f, Alpha = arm.Alpha + 6f };
+                leanZ += (t.HasShield ? 4f : -3f) - 7f * impact;
                 leanX += u.GuardDir == AttackDir.Left ? -4.5f : u.GuardDir == AttackDir.Right ? 4.5f : 0f;
                 break;
             }
@@ -315,14 +330,14 @@ sealed partial class Puppet
             }
             default:
                 if (u.Charging) { arm = Lerp(idle, raise, Ease.Out(u.Charge)); leanZ -= 4 * u.Charge; }
-                else if (moving) arm = arm with { Alpha = arm.Alpha + swing * (two ? 0.30f : 0.95f), Pitch = arm.Pitch - (two ? 4f : 10f) * run, Yaw = arm.Yaw - stride * (two ? 4f : 8f) * run };
-                else if (u.Target is { Active: true } foe && Vector2.DistanceSquared(u.Pos, foe.Pos) < 9)
+                else if (u.Target is { Active: true } foe && Vector2.DistanceSquared(u.Pos, foe.Pos) < 16f && !u.Mounted)
                 {
-                    // Squared up to a foe between blows: weapon half raised, weight forward, each man a little his own way.
-                    arm = Lerp(idle, raise, 0.3f + 0.1f * MathF.Sin(now * 1.3f + phase * 9));
-                    leanZ += 7 * lean;
-                    shield = t.HasShield && phase > 0.4f;
+                    // Decoupled upper-body combat readiness over lower-body footwork/strafing: weapon & shield stay live while feet circle.
+                    arm = Lerp(idle, raise, 0.30f + 0.09f * MathF.Sin(now * 1.5f + phase * 9));
+                    leanZ += (moving ? 5f : 7f) * lean;
+                    shield = t.HasShield && (moving || phase > 0.35f);
                 }
+                else if (moving) arm = arm with { Alpha = arm.Alpha + swing * (two ? 0.30f : 0.95f), Pitch = arm.Pitch - (two ? 4f : 10f) * run, Yaw = arm.Yaw - stride * (two ? 4f : 8f) * run };
                 else if (Idle(u, moving) && IdleOf(u.Index, now) is (1, var w) && w > 0)
                 {
                     // At ease (A5): a pole stood on its butt, a two-hander leant on point down, a sword rested on the shoulder.
@@ -331,6 +346,11 @@ sealed partial class Puppet
                     leanX += 3 * w;
                 }
                 break;
+        }
+        if (u.HitStop > 0)
+        {
+            float vib = MathF.Sin(now * 95f + phase * 31f) * 3.5f;
+            arm = arm with { Yaw = arm.Yaw + vib, Pitch = arm.Pitch + vib * 0.6f };
         }
         if (t.Look.Body == "bones") arm = arm with { Alpha = arm.Alpha + MathF.Sin(now * 23 + phase * 40) * 3 }; // dry joints rattle
         // CR6: Clear overlays for Blade Clash recoil, Kick/Bash shove, and Sidestep Dodge dash.

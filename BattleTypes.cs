@@ -61,6 +61,14 @@ public sealed class BattleOptions
     public bool PlayerWounded;
     /// An AI general commands your side too (headless tests and auto-resolve calibration).
     public bool AutoPlayer;
+    /// Fight to the death: disables morale breaks, routing, and AI retreat (dev/arena testing).
+    public bool NoRout;
+    /// Optional initial front-line separation in metres (0 = default layout; dev/arena testing).
+    public float StartDistance;
+    /// Bypass the captain's CommandCap reserve hold-back so every company deploys on-field (dev/arena testing).
+    public bool NoCommandCap;
+    /// Run full per-tick angular sweeps and DuelThink AI for all melee fighters (deterministic; used in AI Arena skirmishes).
+    public bool FullFidelity;
     /// Your companies get to see the enemy during deployment (Outriders or the Tactician perk).
     public bool Scouted = true;
     public UnitType? PlayerType;

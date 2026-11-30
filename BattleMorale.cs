@@ -10,7 +10,7 @@ public partial class Battle
 
     void UpdateMorale(float dt)
     {
-        if (Options.Duel) return; // duelists fight to the finish
+        if (Options.Duel || Options.NoRout) return; // duelists and arena fights go to the finish
         int all0 = 0, gone0 = 0, all1 = 0, gone1 = 0;
         bool anyRouting = false, anyFear = false, anyFastHorse = false, anyTier6 = false;
         var units = Units;
@@ -41,7 +41,7 @@ public partial class Battle
             // at a map would otherwise be permanently out-inspired.
             bool inspired = lead.Active && !(lead.IsPlayer && Commanding) && (u.Team == 1 || BannerUp)
                 && Vector2.DistanceSquared(lead.Pos, u.Pos) < auraR2;
-            bool led = !lead.Dead && !(u.Team == 1 && Options.Leaderless); // a band has no one to hearten it; a living general heartens his whole army, wherever he stands
+            bool led = !lead.Dead && !(u.Team == 1 && Options.Leaderless) && !(u.Team == 0 && Options.AutoPlayer && Options.PlayerWounded); // a band has no one to hearten it; a living general heartens his whole army, wherever he stands
             float m = 0;
             if (inspired) m += u.Routing ? 10 : 4;
             else if (led) m += u.Routing ? 3 : 1.5f; // a living general heartens the whole army, wherever he stands
@@ -128,6 +128,79 @@ public partial class Battle
             {
                 u.Routing = false;
                 u.Morale = MathF.Max(u.Morale, Battle.RallyAt + 2); // they come back shaken but steady
+            }
+        }
+        if (tick % 60 == 0) CheckCompanyBreaks(lost0, lost1);
+    }
+
+    /// CS6: Companies break as a body based on their drill and cohesion (formed ranks hold; broken/low-drill levies collapse
+    /// when flanked or heavily bloodied, shaking nearby friendly companies).
+    void CheckCompanyBreaks(float lost0, float lost1)
+    {
+        for (int si = 0; si < Squads.Count; si++)
+        {
+            var s = Squads[si];
+            if (s.Alive == 0 || s.StartCount < 6 || s.CompanyBroke || s == eGuard || s == Player.Squad) continue;
+            if (s.Units.Count == 0 || s.Units[0].Type.Has("fearless")) continue;
+            if (s.Heartened || s.Company?.Has("Stubborn") == true) continue;
+            if (Wall != null && s.Team == 1 && !Wall.AnyGateOpen) continue; // defenders behind unbroken walls hold
+
+            int active = 0, routing = 0;
+            float moraleSum = 0;
+            for (int i = 0; i < s.Units.Count; i++)
+            {
+                var u = s.Units[i];
+                if (!u.Active) continue;
+                active++;
+                moraleSum += u.Morale;
+                if (u.Routing) routing++;
+            }
+            if (active == 0) continue;
+            float avgMorale = moraleSum / active;
+            float lostFrac = 1f - active / (float)s.StartCount;
+            float routShare = routing / (float)active;
+            float teamLost = s.Team == 0 ? lost0 : lost1;
+
+            // Resilience driven directly by drill and rank cohesion (Broken or scattered ranks shatter much sooner).
+            float drill = Math.Clamp(s.Drill, 0.1f, 1f);
+            float cohesion = Ranked(s) ? (s.Broken ? 0.25f : Math.Clamp(s.Formed, 0.2f, 1f)) : 0.55f;
+            float resilience = 0.45f * drill + 0.55f * cohesion;
+
+            float breakShare = MathHelper.Lerp(0.28f, 0.58f, resilience);
+            bool massRout = routing >= 3 && routShare >= breakShare;
+            bool flankCollapse = s.Pressure >= 1.5f && lostFrac >= MathHelper.Lerp(0.35f, 0.62f, resilience) && avgMorale < MathHelper.Lerp(38f, 20f, resilience);
+            bool armyCollapse = teamLost >= 0.67f && avgMorale < MathHelper.Lerp(42f, 24f, resilience);
+            if (!massRout && !flankCollapse && !armyCollapse) continue;
+
+            // Respect Warlord / Iron Will / Holdfast near the captain.
+            if (s.Team == 0 && Player.Active && !Commanding && BannerUp
+                && Vector2.DistanceSquared(Player.Pos, s.Center) < Options.AuraRadius * Options.AuraRadius
+                && (Perk("Warlord") || (Options.IronWill && active >= s.StartCount * 0.3f)))
+                continue;
+
+            s.CompanyBroke = true;
+            for (int i = 0; i < s.Units.Count; i++)
+            {
+                var u = s.Units[i];
+                if (!u.Active || u.IsLeader || u.Type.Has("fearless")) continue;
+                if (u.Mods.Holdfast > 0 && teamLost < 0.5f) continue;
+                if (!u.Routing) { u.Routing = true; u.Routs++; u.Action = UnitAction.None; u.Couched = false; }
+                u.Morale = MathF.Min(u.Morale, RoutAt - 3f);
+            }
+            Sound(Cue.Rout, s.Center);
+            string label = s.Company?.Name is { Length: > 0 } nm ? nm : s.Name;
+            Log(s.Team == 0 ? $"{label} breaks and flees!" : $"The enemy {label} breaks!");
+
+            // Shake neighbouring friendly companies within 24 m (high-drill neighbours absorb more of the shock).
+            for (int ni = 0; ni < Squads.Count; ni++)
+            {
+                var nb = Squads[ni];
+                if (nb == s || nb.Team != s.Team || nb.Alive == 0) continue;
+                if (Vector2.DistanceSquared(nb.Center, s.Center) > 24f * 24f) continue;
+                float shock = 10f * (1f - 0.5f * Math.Clamp(nb.Drill, 0f, 1f));
+                for (int i = 0; i < nb.Units.Count; i++)
+                    if (nb.Units[i].Active && !nb.Units[i].IsLeader && !nb.Units[i].Type.Has("fearless"))
+                        nb.Units[i].Morale = MathF.Max(0, nb.Units[i].Morale - shock);
             }
         }
     }

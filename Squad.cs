@@ -46,6 +46,10 @@ public sealed class Squad
     public Vector2 VolleyAim;
     /// The pace the company keeps in formation: its slowest man's (a mixed company marches together).
     public float MarchSpeed = float.MaxValue;
+    /// CS3: Shared pace when multiple companies are ordered to Advance together (0 = own MarchSpeed).
+    public float GroupPace;
+    /// CS6: Whether this company has already triggered its whole-company break shock.
+    public bool CompanyBroke;
     public Company? Company;
     public bool RoutSounded;                      // the rout horn has blown for this company
     public bool AiControlled;                     // an allied lord's company: the AI general leads it, not you

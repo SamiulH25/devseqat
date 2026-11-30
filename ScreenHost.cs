@@ -179,6 +179,12 @@ sealed partial class ScreenHost : Game
         if (battle.HasShots) mode = Mode.Battle;
         if (campaignShots != null) StartCampaign(3);
         if (mapBench) { InactiveSleepTime = TimeSpan.Zero; gdm.SynchronizeWithVerticalRetrace = false; gdm.ApplyChanges(); StartCampaign(3); }
+        if (Environment.GetEnvironmentVariable("IRONFIELD_ARENA") is { Length: > 0 } arenaSpec)
+        {
+            if (QuickBattleConfig.ParseArenaEnv(arenaSpec) is { } acfg) QuickBattle(acfg);
+            else OpenQuickBattle(QuickBattleConfig.FromPreset("AI ARENA"));
+            return;
+        }
         if (Environment.GetEnvironmentVariable("IRONFIELD_DUEL") is { Length: > 0 } duelSpec)
         {
             if (QuickBattleConfig.ParseDuelEnv(duelSpec) is { } dcfg) QuickBattle(dcfg);

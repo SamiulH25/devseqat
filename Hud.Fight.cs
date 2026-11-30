@@ -107,16 +107,16 @@ sealed partial class Hud
 
         if (Deploying || (!Paused && Speed == 1 && !FieldCommand)) return;
         string word = Paused ? "PAUSED" : Speed != 1 ? $"X{Speed:0.##}" : "COMMAND MODE";
-        int sx = W / 2 - (5 * U(6) + U(6) + TW(word, 1)) / 2, sy = cap.Bottom + U(3);
-        var shade = new Rectangle(sx - U(5), sy - U(1), 5 * U(6) + U(16) + TW(word, 1), U(18));
+        int sx = W / 2 - (7 * U(5) + U(6) + TW(word, 1)) / 2, sy = cap.Bottom + U(3);
+        var shade = new Rectangle(sx - U(5), sy - U(1), 7 * U(5) + U(16) + TW(word, 1), U(18));
         Rect(shade, new Color(12, 14, 18) * 0.72f);
         Frame(shade, Kit.GiltDark * 0.6f, U(1));
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 7; i++)
         {
-            int h = U(4 + 2 * i);
-            Rect(new Rectangle(sx + i * U(6), sy + U(14) - h, U(4), h), i <= SpeedIdx ? (Paused ? Dim : Gold) : Color.White * 0.18f);
+            int h = U(3 + (int)(1.8f * i));
+            Rect(new Rectangle(sx + i * U(5), sy + U(14) - h, U(3), h), i <= SpeedIdx ? (Paused ? Dim : Gold) : Color.White * 0.18f);
         }
-        ShadowL(word, sx + 5 * U(6) + U(6), sy + U(4), Paused ? Gold : Speed != 1 ? Warn : Gold, 1);
+        ShadowL(word, sx + 7 * U(5) + U(6), sy + U(4), Paused ? Gold : Speed != 1 ? Warn : Gold, 1);
     }
 
     /// Bottom left: minimal player vitals (HP, stamina, aura, horse) with no heavy box chrome during combat (Pillar 1 P1.2).

@@ -14,15 +14,56 @@ public static class BattleTrace
         var b = new Battle(seed, Armies.Divide(Armies.Large(rng, 3, 0, men)), Armies.Divide(Armies.Large(rng, 3, 1, men * 4 / 3)),
             new BattleOptions { AutoPlayer = true, Weather = new Weather(8.2f, 0, 0.1f), Cap = men * 3, Ground = TerrainParams.Meadow with { Layouts = new[] { field } } });
         var log = new StringBuilder();
+        double overlapSum = 0, straySum = 0, contactSum = 0;
+        int samples = 0, contactSamples = 0;
+        float firstContact = -1, firstBreak = -1;
         for (int t = 0; t <= seconds && b.Winner < 0; t++)
         {
             if (t % 10 == 0) { File.WriteAllText($"{path}-{t:000}.svg", Svg(b)); Note(b, t, log); }
+            // CS1: sample overlap, stray, contact, and first-contact -> first-break metrics every second.
+            int footAll = 0, footOverlap = 0, footStray = 0, footBlows = 0;
+            bool anyContact = false;
+            foreach (var s in b.Squads)
+            {
+                if (s.Alive == 0 || s.Cavalry) continue;
+                if (s.InContact) anyContact = true;
+                int routing = 0;
+                foreach (var u in s.Units)
+                {
+                    if (!u.Active) continue;
+                    if (u.Routing) { routing++; continue; }
+                    footAll++;
+                    if (u.EnemyDist < 3f) footBlows++;
+                    if (Vector2.Distance(u.Pos, s.Center) > s.Radius + 12f) footStray++;
+                    foreach (var o in b.Squads)
+                    {
+                        if (o == s || o.Team != s.Team || o.Alive == 0 || o.Order != Order.Hold) continue;
+                        if (Vector2.DistanceSquared(u.Pos, o.Center) < o.Radius * o.Radius * 0.72f) { footOverlap++; break; }
+                    }
+                }
+                if (firstContact >= 0 && firstBreak < 0 && s.StartCount >= 6 && routing * 5 >= s.Alive * 2)
+                    firstBreak = b.Time;
+            }
+            if (anyContact && firstContact < 0) firstContact = b.Time;
+            if (footAll > 0)
+            {
+                overlapSum += footOverlap / (double)footAll;
+                straySum += footStray / (double)footAll;
+                samples++;
+                if (anyContact) { contactSum += footBlows / (double)footAll; contactSamples++; }
+            }
             for (int i = 0; i < 60; i++) b.Update(1 / 60f);
         }
+        double ovPct = samples > 0 ? overlapSum / samples * 100 : 0;
+        double stPct = samples > 0 ? straySum / samples * 100 : 0;
+        double ctPct = contactSamples > 0 ? contactSum / contactSamples * 100 : 0;
+        string breakStr = firstContact >= 0 && firstBreak >= 0 ? $"{firstBreak - firstContact:0.0}s" : "none";
+        string summary = $"metrics: overlap {ovPct:0.0}%, stray {stPct:0.0}%, contact {ctPct:0.0}%, contact->break {breakStr}";
+        log.AppendLine(summary);
         log.AppendLine($"ended {b.Time:0}s winner {b.Winner}, dead {b.Units.Count(u => u.Dead && u.Team == 0)}/{b.Units.Count(u => u.Dead && u.Team == 1)}");
         foreach (var (text, at) in b.History) log.AppendLine($"  {at,5:0} {text}");
         File.WriteAllText(path + ".txt", log.ToString());
-        Console.WriteLine($"trace: {path}.txt and frames, {b.Time:0}s, winner {b.Winner}");
+        Console.WriteLine($"trace: {path}.txt and frames, {b.Time:0}s, winner {b.Winner} | {summary}");
     }
 
     static void Note(Battle b, int t, StringBuilder log)

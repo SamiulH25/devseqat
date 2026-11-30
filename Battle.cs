@@ -195,14 +195,24 @@ public sealed partial class Battle
         float Depth(string role) => layout.TryGetValue(role, out var rows) ? rows.Sum(r => r.Max(x => (x.c.Count + x.cols - 1) / x.cols * (x.t.Mount != null ? 3f : 1.3f)) + 5) - 5 : 0;
         float centre = MathF.Max(Half("infantry"), Half("archers")), infDepth = MathF.Max(0, Depth("infantry") - 2.6f);
         // Spears stand off the left of the line, horse off the right, archers behind it; a wide centre pushes them out.
-        float spearsX = MathF.Max(22, centre + 6 + Half("spears")), horseX = MathF.Max(24, centre + 6 + Half("horse"));
+        bool customDist = Options.StartDistance > 0 && !Options.Siege && !Options.Duel;
+        float halfDist = customDist ? MathF.Max(4f, Options.StartDistance * 0.5f) : 0f;
+        float flankPad = customDist && Options.StartDistance <= 30 ? 8f : 22f;
+        float spearsX = MathF.Max(flankPad, centre + 6 + Half("spears")), horseX = MathF.Max(flankPad + 2, centre + 6 + Half("horse"));
         flankOut[team] = (spearsX - 22, horseX - 24);
         foreach (var (role, rows) in layout)
         {
-            var spot = role switch
-            {
-                "archers" => new Vector2(0, -38 - infDepth), "casters" => new Vector2(0, -44 - infDepth), "spears" => new Vector2(-spearsX, -31), "horse" => new Vector2(horseX, -33), _ => new Vector2(0, -30),
-            } - new Vector2(0, Back);
+            var spot = customDist
+                ? role switch
+                {
+                    "archers" => new Vector2(0, -halfDist - 8 - infDepth), "casters" => new Vector2(0, -halfDist - 14 - infDepth),
+                    "spears" => new Vector2(-spearsX, -halfDist - 1), "horse" => new Vector2(horseX, -halfDist - 3),
+                    _ => new Vector2(0, -halfDist),
+                }
+                : role switch
+                {
+                    "archers" => new Vector2(0, -38 - infDepth), "casters" => new Vector2(0, -44 - infDepth), "spears" => new Vector2(-spearsX, -31), "horse" => new Vector2(horseX, -33), _ => new Vector2(0, -30),
+                } - new Vector2(0, Back);
             float back = 0;
             foreach (var row in rows)
             {
@@ -221,11 +231,11 @@ public sealed partial class Battle
                 back += deep + 5;
             }
         }
-        rearLine[team] = MathF.Max(48, 44 + infDepth) + Back;
+        rearLine[team] = customDist ? MathF.Max(halfDist + 18, halfDist + 14 + infDepth) : MathF.Max(48, 44 + infDepth) + Back;
     }
 
-    /// Whether the captain leads this company himself (not an ally's, not under a sergeant). Assaults have no divisions and no cap.
-    bool Leads(ArmySpec army, Company c) => !Options.Siege && !c.Allied && army.Divisions?.Any(d => d.Id == c.Division) != true;
+    /// Whether the captain leads this company himself (not an ally's, not under a sergeant). Assaults and dev arenas have no cap.
+    bool Leads(ArmySpec army, Company c) => !Options.Siege && !Options.NoCommandCap && !c.Allied && army.Divisions?.Any(d => d.Id == c.Division) != true;
 
     /// Free places under the captain's own command: CommandCap less his companies still standing (folded, split-off and spent ones do not count).
     int OpenSlots(int team) => Ironfield.Armies.CommandCap - Squads.Count(s => s.Team == team && s.Company is { Allied: false } && s.Division == null
@@ -531,6 +541,7 @@ public sealed partial class Battle
             if (HorseReinIn(s)) s.Target = null; // your horse ride back once the company they were sent at breaks (BattleWings.cs)
             else if (foe.Alive == 0) s.Target = null; // target broken: fall back to the nearest enemy
         }
+        if (s.GroupPace > 0 && (s.Order != Order.Hold || Vector2.DistanceSquared(s.Center, s.Anchor) < 4f)) s.GroupPace = 0;
         if (s.Order == Order.Follow && Player.Active)
         {
             var toEnemy = centroid[1 - s.Team] - Player.Pos;
@@ -587,6 +598,7 @@ public sealed partial class Battle
         u.Swing = forcedDir ?? (u.Type.Tier >= 3 && !u.Type.Look.Beast && !u.Type.Huge ? SmartSwingDir(u, target) : StyleSwing(u) ?? RandomSwing(u));
         u.ClearHits();
         u.Morphed = false;
+        u.Bounced = false;
         u.Face(target.Pos - u.Pos);
         u.Stamina = MathF.Max(0, u.Stamina - 3);
         StyleSwingStarts(u);

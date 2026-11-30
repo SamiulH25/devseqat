@@ -217,6 +217,10 @@ public sealed class Unit
     public Vector2 DodgeDir, LungeVel;
     public AttackDir LastSwing = AttackDir.Overhead;
     public bool Morphed;
+    /// True during Recover when the swing bounced off a shield, parry, or plate (drives recoil pose and initiative transfer).
+    public bool Bounced;
+    /// Brief per-unit impact freeze (seconds, visual + action timer pause on heavy contact / parry / clash).
+    public float HitStop;
 
     public void ClearHits() { HitCount = 0; Hit0 = Hit1 = Hit2 = -1; MassSwung = false; }
     public bool AlreadyHit(int idx) => (HitCount > 0 && Hit0 == idx) || (HitCount > 1 && Hit1 == idx) || (HitCount > 2 && Hit2 == idx);

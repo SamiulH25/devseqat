@@ -2361,6 +2361,171 @@ public static partial class SelfTest
         Check(QuickBattleConfig.ParseDuelEnv("setup") == null, "ParseDuelEnv returns null for setup");
     }
 
+    /// Dev Arena / AI-vs-AI spectate: pure AI with no stray captains, custom start distance, NoRout, uncapped counts, and IRONFIELD_ARENA parsing.
+    static void DevArenaSpectate()
+    {
+        // 1. AI ARENA preset: symmetric AI-vs-AI with both leaders absent, NoRout, and close StartDistance.
+        var arena = QuickBattleConfig.FromPreset("AI ARENA", 777);
+        var (seed, pArmy, eArmy, opts) = arena.Build();
+        var b = new Battle(seed, pArmy, eArmy, opts);
+        Check(b.Options.AutoPlayer && b.Options.PlayerWounded && b.Options.Leaderless, "AI ARENA sets pure AI options");
+        Check(b.Options.NoRout && b.Options.NoCommandCap, "AI ARENA enables NoRout and NoCommandCap");
+        Check(!b.Player.Active && !b.EnemyCaptain.Active, "AI ARENA has no active captains skewing the fight");
+        float sep = Vector2.Distance(b.Centroid(0), b.Centroid(1));
+        Check(sep < 50f, $"AI ARENA StartDistance=30 places armies close ({sep:0.0}m)");
+
+        // 2. NoRout keeps fighters from routing even during prolonged melee.
+        for (int i = 0; i < 600; i++) b.Update(1 / 60f);
+        Check(b.Units.All(u => !u.Routing), "NoRout prevents any unit from routing");
+
+        // 3. Small exact counts (1v1, 5v5) and large uncapped counts (12 custom companies bypass CommandCap).
+        foreach (int n in new[] { 1, 5 })
+        {
+            var small = QuickBattleConfig.FromPreset("AI ARENA", 123);
+            small.Player.Men = n; small.Enemy.Men = n;
+            var (s0, pa, ea, o0) = small.Build();
+            var bs = new Battle(s0, pa, ea, o0);
+            int a0 = bs.Units.Count(u => u.Team == 0 && u.Active);
+            int a1 = bs.Units.Count(u => u.Team == 1 && u.Active);
+            Check(a0 == n && a1 == n, $"AI ARENA {n}v{n} spawned exact {a0}v{a1}");
+        }
+        var many = QuickBattleConfig.FromPreset("AI ARENA", 456);
+        many.Player.Custom = true; many.Enemy.Custom = true;
+        many.Player.Companies = Enumerable.Repeat(("brevon_fyrd", 10), 12).ToList();
+        many.Enemy.Companies = Enumerable.Repeat(("brevon_fyrd", 10), 12).ToList();
+        var (sm, pam, eam, om) = many.Build();
+        var bm = new Battle(sm, pam, eam, om);
+        int onField0 = bm.Units.Count(u => u.Team == 0 && u.Active);
+        Check(onField0 == 120, $"NoCommandCap deploys all 12 companies ({onField0} men)");
+
+        // 4. IRONFIELD_ARENA env parser.
+        var p1 = QuickBattleConfig.ParseArenaEnv("100v100");
+        Check(p1 != null && p1.AutoPlayer && p1.Player.Men == 100 && p1.Enemy.Men == 100, "ParseArenaEnv parses 100v100");
+        var p2 = QuickBattleConfig.ParseArenaEnv("10xbrevon_fyrd+5xbrevon_lancers:15xgoblin:dist=15:norout:seed=42");
+        Check(p2 != null && p2.Player.Custom && p2.Player.Companies.Count == 2 && p2.Enemy.Companies.Count == 1
+            && p2.Enemy.Companies[0] == ("goblin", 15) && p2.StartDistance == 15f && p2.NoRout && p2.Seed == 42,
+            "ParseArenaEnv parses custom roster and flags");
+        Check(QuickBattleConfig.ParseArenaEnv("setup") == null, "ParseArenaEnv returns null for setup");
+    }
+
+    /// Dynamic 1v1 / 5v5 AI-on-AI combat: verifies FullFidelity DuelThink produces blocks, weapon bounces, hitstop, clashes/feints, and decisive kills.
+    static void DynamicDuelAI()
+    {
+        var cfg = QuickBattleConfig.FromPreset("AI ARENA", 777);
+        cfg.Player.Men = 6; cfg.Enemy.Men = 6;
+        cfg.Player.Tier = 5; cfg.Enemy.Tier = 5;
+        cfg.StartDistance = 12f;
+        cfg.NoRout = true;
+        var (seed, pArmy, eArmy, opts) = cfg.Build();
+        var b = new Battle(seed, pArmy, eArmy, opts);
+        Check(b.Options.FullFidelity, "AI ARENA 6v6 enables FullFidelity");
+        bool sawBlock = false, sawBounce = false, sawHitStop = false, sawClashOrFeint = false;
+        for (int i = 0; i < 1800 && b.Winner < 0; i++)
+        {
+            b.Update(1 / 60f);
+            foreach (var u in b.Units)
+            {
+                if (!u.Active) continue;
+                if (u.Action == UnitAction.Block) sawBlock = true;
+                if (u.Bounced) sawBounce = true;
+                if (u.HitStop > 0) sawHitStop = true;
+                if (u.Morphed || u.ClashedAt > 0) sawClashOrFeint = true;
+            }
+        }
+        int dead = b.Units.Count(u => u.Dead);
+        Check(sawBlock, "AI-vs-AI fighters actively raise directional blocks");
+        Check(sawBounce, "Blocked AI attacks trigger weapon bounce recoil");
+        Check(sawHitStop, "Blocks/clashes trigger per-unit micro hitstop");
+        Check(sawClashOrFeint, "Veterans execute blade clashes or mid-windup feints");
+        Check(dead >= 2, $"AI-vs-AI 6v6 resolves dynamically ({dead} dead, winner {b.Winner})");
+    }
+
+    /// CS2: Shared LinePlan keeps marching companies from overlapping on Open, Ridge, and WoodedFlank layouts.
+    static void LinePlanNoOverlap()
+    {
+        foreach (var layout in new[] { FieldLayout.Open, FieldLayout.Ridge, FieldLayout.WoodedFlank })
+        {
+            var cfg = QuickBattleConfig.FromPreset("OPEN FIELD", 21);
+            cfg.AutoPlayer = true; cfg.SkipDeploy = true;
+            cfg.Layout = layout;
+            cfg.Player.Men = 200; cfg.Enemy.Men = 200;
+            var (seed, pArmy, eArmy, opts) = cfg.Build();
+            var b = new Battle(seed, pArmy, eArmy, opts);
+            for (int t = 0; t < 10; t++)
+            {
+                for (int i = 0; i < 60; i++) b.Update(1 / 60f);
+                for (int team = 0; team < 2; team++)
+                {
+                    var hold = b.Squads.Where(s => s.Team == team && s.Alive > 0 && s.Order == Order.Hold && s.Company != null && !s.Cavalry && s.Units[0].Type.Ammo == 0).ToList();
+                    for (int a = 0; a < hold.Count; a++)
+                        for (int c = a + 1; c < hold.Count; c++)
+                        {
+                            float d = Vector2.Distance(hold[a].Anchor, hold[c].Anchor);
+                            Check(d >= 3.5f, $"CS2 {layout} team {team} t={t}s: companies {hold[a].Name} and {hold[c].Name} overlap ({d:0.1}m)");
+                        }
+                }
+            }
+        }
+    }
+
+    /// CS5: Cohesive cavalry charges keep >= 80% of active riders within 40 m of their company's middle.
+    static void HorseChargeCohesion()
+    {
+        var cfg = QuickBattleConfig.FromPreset("CAVALRY", 77);
+        cfg.AutoPlayer = true; cfg.SkipDeploy = true;
+        cfg.Player.Men = 120; cfg.Enemy.Men = 120;
+        var (seed, pArmy, eArmy, opts) = cfg.Build();
+        var b = new Battle(seed, pArmy, eArmy, opts);
+        int inside = 0, total = 0;
+        for (int i = 0; i < 3600 && b.Winner < 0; i++)
+        {
+            b.Update(1 / 60f);
+            if (i % 15 != 0) continue;
+            foreach (var s in b.Squads)
+            {
+                if (!s.Cavalry || s.Alive < 4) continue;
+                foreach (var u in s.Units)
+                {
+                    if (!u.Active || u.Routing) continue;
+                    total++;
+                    if (Vector2.DistanceSquared(u.Pos, s.Center) <= 40f * 40f) inside++;
+                }
+            }
+        }
+        float pct = total == 0 ? 1f : inside / (float)total;
+        Check(total > 0 && pct >= 0.80f, $"CS5 cavalry cohesion: {pct * 100:0.1}% within 40m (target >= 80%)");
+    }
+
+    /// CS6: Low-drill broken levies collapse as a body when flanked and shake neighbours, while drilled formed veterans hold.
+    static void DrillCohesionBreaks()
+    {
+        var b = Battle.Empty(99);
+        var levies = b.AddSquad(0, Troops.Get("brevon_fyrd"), 20, new Vector2(0, 0), 10, Vector2.UnitY);
+        var neighbour = b.AddSquad(0, Troops.Get("brevon_fyrd"), 20, new Vector2(12, 0), 10, Vector2.UnitY);
+        var vets = b.AddSquad(1, Troops.Get("greatswords"), 20, new Vector2(0, 40), 10, -Vector2.UnitY);
+        // Simulate levies: half dead, low drill, shattered cohesion, flanked, low morale.
+        levies.Drill = 0.20f; levies.Broken = true; levies.Formed = 0.25f; levies.Pressure = 2.5f;
+        for (int i = 0; i < 10; i++) levies.Units[i].Dead = true;
+        foreach (var u in levies.Units) if (u.Active) u.Morale = 28f;
+        float nbBefore = neighbour.Units.Average(u => u.Morale);
+
+        // Simulate veterans: same 40% losses & flank pressure, but high drill + formed ranks.
+        vets.Drill = 0.88f; vets.Broken = false; vets.Formed = 0.90f; vets.Pressure = 2.0f;
+        for (int i = 0; i < 8; i++) vets.Units[i].Dead = true;
+        foreach (var u in vets.Units) if (u.Active) u.Morale = 30f;
+
+        for (int i = 0; i < 65; i++)
+        {
+            levies.Pressure = 2.5f; levies.Broken = true; levies.Formed = 0.25f;
+            vets.Pressure = 2.0f; vets.Broken = false; vets.Formed = 0.90f;
+            b.Update(1 / 60f);
+        }
+        Check(levies.CompanyBroke, "Low-drill broken levies break as a body when flanked");
+        Check(levies.Units.Where(u => u.Active).All(u => u.Routing), "All remaining levies rout together on company break");
+        Check(neighbour.Units.Average(u => u.Morale) < nbBefore - 3f, "Adjacent friendly company is shaken by neighbour breaking");
+        Check(!vets.CompanyBroke, "High-drill formed veterans hold against the same flank pressure");
+    }
+
     /// CR2: Active sweep hit timing, sequential cleave, chamber/blade clash, feint cancel, dodge impulse, and opposite-side combo cancel.
     static void CombatReworkCR2()
     {

@@ -77,10 +77,15 @@ sealed class MeshAtlas3D : IDisposable
     readonly IndexBuffer atlasIb;
 
     const int MaxPalRows = 4096;
+    const int RingCount = 4;
     readonly Texture2D palTex;
     readonly Color[] palUpload = new Color[UnitMatTable.Slots * MaxPalRows];
+    readonly Dictionary<ulong, int> palCache = new(256);
+    int palCachedRows;
+    int[] batchRowMap = new int[2048];
 
-    DynamicVertexBuffer? instVb;
+    readonly DynamicVertexBuffer?[] instVbRing = new DynamicVertexBuffer?[RingCount];
+    int vbRingIdx;
     Instance3D[] staged = new Instance3D[4096];
     readonly int[] counts, offsets, activeParts;
 
@@ -149,23 +154,49 @@ sealed class MeshAtlas3D : IDisposable
         }
         if (totalInst == 0) return 0;
 
-        // 1. Upload compact per-unit palette texture (skipped on shadow pass).
+        // 1. Deduplicate and cache per-unit palettes in VRAM; only upload newly seen rows (0 SetData calls on steady-state frames).
         Span<int> palBase = stackalloc int[batches.Length];
         if (!shadow)
         {
-            int row = 0;
+            if (batchRowMap.Length < totalPal)
+                batchRowMap = new int[Math.Max(totalPal, batchRowMap.Length * 2)];
+            int mapCursor = 0;
+            int uploadStart = palCachedRows;
             for (int b = 0; b < batches.Length; b++)
             {
-                palBase[b] = row;
-                int take = Math.Min(batches[b].PalCount, MaxPalRows - row);
-                if (take > 0)
+                palBase[b] = mapCursor;
+                var srcRows = batches[b].PalRows;
+                int pCount = batches[b].PalCount;
+                for (int r = 0; r < pCount; r++)
                 {
-                    Array.Copy(batches[b].PalRows, 0, palUpload, row * UnitMatTable.Slots, take * UnitMatTable.Slots);
-                    row += take;
+                    int offR = r * UnitMatTable.Slots;
+                    ulong h = 14695981039346656037UL;
+                    for (int m = 0; m < UnitMatTable.Slots; m++)
+                    {
+                        h ^= srcRows[offR + m].PackedValue;
+                        h *= 1099511628211UL;
+                    }
+                    if (!palCache.TryGetValue(h, out int dstRow))
+                    {
+                        if (palCachedRows >= MaxPalRows)
+                        {
+                            palCache.Clear();
+                            palCachedRows = 0;
+                            uploadStart = 0;
+                        }
+                        dstRow = palCachedRows++;
+                        palCache[h] = dstRow;
+                        Array.Copy(srcRows, offR, palUpload, dstRow * UnitMatTable.Slots, UnitMatTable.Slots);
+                    }
+                    batchRowMap[mapCursor++] = dstRow;
                 }
             }
-            if (row > 0) palTex.SetData(0, new Rectangle(0, 0, UnitMatTable.Slots, row), palUpload, 0, row * UnitMatTable.Slots);
+            FrameProf.Begin("instPalUp");
+            int newRows = palCachedRows - uploadStart;
+            if (newRows > 0)
+                palTex.SetData(0, new Rectangle(0, uploadStart, UnitMatTable.Slots, newRows), palUpload, uploadStart * UnitMatTable.Slots, newRows * UnitMatTable.Slots);
             fx.Parameters["PalTex"]?.SetValue(palTex);
+            FrameProf.End("instPalUp");
         }
 
         // 2. Two-pass O(N) counting sort by PartId into flat staged instance array.
@@ -208,24 +239,30 @@ sealed class MeshAtlas3D : IDisposable
                 var inst = src[i];
                 if (!shadow)
                 {
-                    int globalRow = Math.Min(MaxPalRows - 1, pBase + (int)inst.Meta.X);
+                    int localIdx = pBase + (int)inst.Meta.X;
+                    int globalRow = (uint)localIdx < (uint)batchRowMap.Length ? batchRowMap[localIdx] : 0;
                     inst.Meta.X = (globalRow + 0.5f) * invMaxPal;
                 }
                 staged[offsets[pid]++] = inst;
             }
         }
 
-        // 3. Single GPU upload of compact 64-byte instances.
+        // 3. Single GPU upload of compact 64-byte instances into a ring-buffered VB (avoids CPU-GPU stalls on in-flight buffers).
+        int vbSlot = vbRingIdx++ % RingCount;
+        var instVb = instVbRing[vbSlot];
         if (instVb == null || instVb.IsDisposed || instVb.VertexCount < totalInst)
         {
             instVb?.Dispose();
             int cap = 4096;
             while (cap < totalInst) cap *= 2;
-            instVb = new DynamicVertexBuffer(gd, Instance3D.Decl, cap, BufferUsage.WriteOnly);
+            instVbRing[vbSlot] = instVb = new DynamicVertexBuffer(gd, Instance3D.Decl, cap, BufferUsage.WriteOnly);
         }
+        FrameProf.Begin("instVbUp");
         instVb.SetData(staged, 0, totalInst, SetDataOptions.Discard);
+        FrameProf.End("instVbUp");
 
         // 4. Bind static mesh atlas + index buffer once, draw each active part in one instanced call.
+        FrameProf.Begin("instLoop");
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;
         gd.RasterizerState = RasterizerState.CullNone;
@@ -248,6 +285,7 @@ sealed class MeshAtlas3D : IDisposable
         }
         gd.SetVertexBuffer(null);
         gd.Indices = null;
+        FrameProf.End("instLoop");
         return totalTris;
     }
 
@@ -256,6 +294,7 @@ sealed class MeshAtlas3D : IDisposable
         atlasVb.Dispose();
         atlasIb.Dispose();
         palTex.Dispose();
-        instVb?.Dispose();
+        for (int i = 0; i < RingCount; i++)
+            instVbRing[i]?.Dispose();
     }
 }

@@ -532,6 +532,7 @@ partial class BattleScreen
 
     void UpdateCamera()
     {
+        if (UpdateSpectatorCamera()) return;
         // Both views are an orbit (focus, yaw, pitch, distance); the transition eases every parameter.
         var t = battle.Terrain;
         var p = battle.Player.Pos;

@@ -147,7 +147,13 @@ partial class BattleScreen
             case Cmd.Hold:
                 foreach (var cs in SelectedCrews()) Send(cs, q => { if (q.Works is { } e) battle.AimEngine(e, null, null); });
                 Issue("hold position!", s => s.HoldInPlace(), move: true, Cue.HornHold, "order_hold"); break;
-            case Cmd.Advance: Issue("advance!", s => s.Shift(enemy, 15), move: true, Cue.HornCharge, "order_advance"); break;
+            case Cmd.Advance:
+            {
+                var ts = Targets();
+                float pace = ts.Where(s => !s.Cavalry && s.Alive > 0).Select(s => s.MarchSpeed).DefaultIfEmpty(0).Min();
+                Issue("advance!", s => { s.Shift(enemy, 15); if (!s.Cavalry && ts.Count > 1) s.GroupPace = pace; }, move: true, Cue.HornCharge, "order_advance");
+                break;
+            }
             case Cmd.FallBack: Issue("fall back!", s => s.Shift(enemy, -20), move: true, Cue.HornRetreat, "order_fallback"); break;
             case Cmd.Rule: NextRule(); break;
             case Cmd.Spacing:

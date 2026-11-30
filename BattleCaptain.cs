@@ -286,7 +286,7 @@ public sealed partial class Battle
     /// A beaten side sounds the retreat instead of dying to the last man (either side, so it is not an escape only the AI has).
     bool SoundRetreat(int team)
     {
-        if (Time < 45 || retreated[team]) return false;
+        if (Options.NoRout || Time < 45 || retreated[team]) return false;
         float Str(int t) => Units.Where(u => u.Team == t && u.Active && !u.Routing).Sum(u => u.Hp + 5 * u.Type.Armor);
         float mine = Str(team), theirs = Str(1 - team);
         if (mine > theirs * NatureOf(team).Retreat) return false;
