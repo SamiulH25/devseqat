@@ -271,8 +271,48 @@ static partial class Synth
         Cue.RiteDrum => RiteDrum(r),
         Cue.FeastToast => FeastToast(r),
         Cue.ScrollUnroll => ScrollUnroll(r),
+        Cue.KillCleave => KillCleave(r),
+        Cue.KillBoss => KillBoss(r),
         _ => Buf(0.05f),
     };
+
+    /// Visceral fatal blow: low chest-thump + steel-through-mail crunch + short wet slash tail.
+    static float[] KillCleave(Random r)
+    {
+        var b = Buf(0.28f);
+        var crunch = new Band(R(r, 1500, 2400), 2.2f);
+        var bite = new Band(R(r, 420, 680), 1.8f);
+        float f0 = R(r, 62, 78);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i);
+            float thump = MathF.Sin(MathF.Tau * f0 * MathF.Exp(-t * 5.5f) * t) * MathF.Exp(-t * 14f) * 0.95f;
+            float n = N(r);
+            float metal = crunch.Run(n) * MathF.Exp(-t * 22f) * 0.72f;
+            float flesh = bite.Run(n) * MathF.Exp(-t * 16f) * 0.55f;
+            float ring = MathF.Sin(MathF.Tau * 1940f * t) * MathF.Exp(-t * 24f) * 0.16f;
+            b[i] = thump + metal + flesh + ring;
+        }
+        return b;
+    }
+
+    /// Captain / champion / beast kill: heavy sub-impact + bronze-steel chord resonance.
+    static float[] KillBoss(Random r)
+    {
+        var b = Buf(0.62f);
+        var crack = new Band(R(r, 1700, 2600), 2.5f);
+        float f0 = R(r, 52, 62);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i);
+            float boom = MathF.Sin(MathF.Tau * f0 * MathF.Exp(-t * 3.5f) * t) * MathF.Exp(-t * 7.5f) * 0.95f;
+            float steel = crack.Run(N(r)) * MathF.Exp(-t * 15f) * 0.65f;
+            float chord = (MathF.Sin(MathF.Tau * 293.66f * t) * 0.45f + MathF.Sin(MathF.Tau * 440f * t) * 0.35f + MathF.Sin(MathF.Tau * 880f * t) * 0.18f)
+                * MathF.Exp(-t * 5.2f) * MathF.Min(1f, t * 40f);
+            b[i] = boom + steel + chord;
+        }
+        return b;
+    }
 
     /// Metal on metal: inharmonic partials ringing down, struck by a noise burst, with a short scrape.
     static float[] Clash(Random r)

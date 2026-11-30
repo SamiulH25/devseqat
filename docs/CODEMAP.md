@@ -33,11 +33,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Art.cs (58 lines)
 - **Art** (class, L8): Has:14, TryGet:16, Art:18, Mipped:38
 
-## Audio.cs (360 lines)
+## Audio.cs (362 lines)
 - **Cue** (enum, L7)
-- **MusicTrack** (enum, L28)
-- **Bed** (enum, L31)
-- **AudioEngine** (class, L40): AudioEngine:61, MakeAll:78, Ready:102, Chance:118, Cap:120, Family:125, FamilyCap:135, TriggersDuck:137, Duck:141, Play:147, PlayAt:172, SetBed:183, BedStep:198, BedGain:200, Beds:207, SetStemWeights:215, PlayStinger:218, UpdateMapMusic:226, UpdateBattleMusic:246, Music:268, HasPiece:289, StartPiece:291, Overlay:319, Update:326, Make:349
+- **MusicTrack** (enum, L30)
+- **Bed** (enum, L33)
+- **AudioEngine** (class, L42): AudioEngine:63, MakeAll:80, Ready:104, Chance:120, Cap:122, Family:127, FamilyCap:137, TriggersDuck:139, Duck:143, Play:149, PlayAt:174, SetBed:185, BedStep:200, BedGain:202, Beds:209, SetStemWeights:217, PlayStinger:220, UpdateMapMusic:228, UpdateBattleMusic:248, Music:270, HasPiece:291, StartPiece:293, Overlay:321, Update:328, Make:351
 
 ## Audio.Voice.cs (83 lines)
 - **AudioEngine** (class, L7): Speak:15, SpeakPcm:22, StopVoices:61, PruneVoices:69, DisposeVoiceAt:76
@@ -61,8 +61,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## AudioSynth.Creatures.cs (291 lines)
 - **Synth** (class, L4): TrollRoar:6, TrollSweep:18, WolfHowl:26, WolfSnarl:35, SpiderChitter:45, WebSpit:59, BearRoar:73, WyvernScreech:82, WyvernFlap:92, GoblinShriek:101, BoneHit:110, BoneCollapse:122, RaiseDead:135, CastGaldr:146, CastHex:163, CastNecro:178, WardShatter:192, CrowSwarm:209, AuraIgnite:222, AuraBreakthrough:235, ChampionClash:251, HornCall:260, HornCharge:272, HornHold:273, HornRetreat:274, HorseWhistle:276
 
-## AudioSynth.cs (923 lines)
-- **Synth** (class, L6): Buf:12, N:13, R:14, T:15, Pole:17, Mix:20, Normalize:45, Space:57, Far:93, Loop:111, Wrap:121, Versions:132, InWorld:135, Peak:141, Cues:160, Make:173, Clash:278, Block:297, Hit:310, Bow:325, Throw:340, ArrowHit:356, Impact:365, Thud:374, Click:388, Pluck:396, Voices:412, readonly:437, Shout:440, Death:449, Neigh:459, Volley:473, Ram:494, Crash:507, Cheer:524, Order:532, Horn:548, Coin:566, Page:579, Splash:595, Squelch:609, Rustle:625, Spell:640, Thunder:654, Holy:672, Flame:687, AuraThrum:703, Gather:718, MakeBed:735, Wind:745, Gallop:761, Din:776, Roar:795, March:820, Rain:839, Birds:859, Crickets:881, Town:900
+## AudioSynth.cs (963 lines)
+- **Synth** (class, L6): Buf:12, N:13, R:14, T:15, Pole:17, Mix:20, Normalize:45, Space:57, Far:93, Loop:111, Wrap:121, Versions:132, InWorld:135, Peak:141, Cues:160, Make:173, KillCleave:280, KillBoss:300, Clash:318, Block:337, Hit:350, Bow:365, Throw:380, ArrowHit:396, Impact:405, Thud:414, Click:428, Pluck:436, Voices:452, readonly:477, Shout:480, Death:489, Neigh:499, Volley:513, Ram:534, Crash:547, Cheer:564, Order:572, Horn:588, Coin:606, Page:619, Splash:635, Squelch:649, Rustle:665, Spell:680, Thunder:694, Holy:712, Flame:727, AuraThrum:743, Gather:758, MakeBed:775, Wind:785, Gallop:801, Din:816, Roar:835, March:860, Rain:879, Birds:899, Crickets:921, Town:940
 
 ## AudioSynth.World.cs (319 lines)
 - **Synth** (class, L5): Surf:10, River:41, Level:72, Forest:80, Blizzard:111, Tavern:129, Forge:149, OmenDrone:170, GravelStep:190, SnowCrunch:203, RecruitCheer:217, EquipBlade:229, EquipArmor:231, HorseTack:240, AnvilRing:257, WaxSeal:275, RiteDrum:283, FeastToast:292, ScrollUnroll:304
@@ -117,8 +117,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleChampion.cs (92 lines)
 - **Battle** (class, L8): SetupChampion:18, FoeBlade:22, UpdateChampion:24, FoeSoak:39, ChampionForms:49, ChampionWants:71
 
-## BattleCombat.cs (1139 lines)
-- **Battle** (class, L6): ActiveTimeOf:9, HighFidelity:21, IsCrushWeapon:24, IsPoleWeapon:27, IsTwoHandSword:29, IsSwordAndShield:32, GuardSkill:36, UpdateGuardDir:39, HeavyCleaver:68, CleaveCap:70, TickAction:77, SwingPause:127, TickActive:134, SweepActive:150, TriggerClash:259, Strike:289, CountDeed:327, InArc:343, HighGround:353, SpeedBonus:356, SideOf:379, Hit:391, CoatSoak:665, BlowOf:673, NoteBlow:686, Damage:693, HitHorse:722, HitStaggerChance:747, Stagger:763, BossFalls:775, Kill:784, Shoot:841, LooseAimed:851, Loose:874, Gauss:903, UpdateArrows:908, Covered:960, Braces:968, Lances:1046, DistToSegment:1089, DistToSegmentK:1091, ShieldCue:1099, HitCue:1104, DeathCue:1117, LooseCue:1132
+## BattleCombat.cs (1158 lines)
+- **Battle** (class, L6): ActiveTimeOf:9, HighFidelity:21, IsCrushWeapon:24, IsPoleWeapon:27, IsTwoHandSword:29, IsSwordAndShield:32, GuardSkill:36, UpdateGuardDir:39, HeavyCleaver:68, CleaveCap:70, TickAction:77, SwingPause:127, TickActive:134, SweepActive:150, TriggerClash:259, Strike:289, CountDeed:338, InArc:354, HighGround:364, SpeedBonus:367, SideOf:390, Hit:402, CoatSoak:677, BlowOf:685, NoteBlow:698, Damage:705, HitHorse:734, HitStaggerChance:759, Stagger:775, BossFalls:787, Kill:796, Shoot:860, LooseAimed:870, Loose:893, Gauss:922, UpdateArrows:927, Covered:979, Braces:987, Lances:1065, DistToSegment:1108, DistToSegmentK:1110, ShieldCue:1118, HitCue:1123, DeathCue:1136, LooseCue:1151
 
 ## BattleCommand.cs (261 lines)
 - **Battle** (class, L7): LedCount:17, FreeSlots:19, Under:25, CannotCallUp:28, CallUp:38, UpdateCallUps:57, MarchOn:71, CannotAssign:91, Assign:102, SetHornPlan:131, SoundHorn:140, Report:161, Situation:184, Suits:199, AutoFill:209, CountLosses:226, SergeantGrade:238, WitsGrade:241, GeneralPos:246, SergeantName:255
@@ -252,17 +252,20 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Arrows.cs (160 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
 
-## BattleScreen.Controls.cs (700 lines)
-- **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:169, WheelSector:271, CapSector:272, Sector:273, CommandControls:280, CommandCursor:478, BoxOf:496, OnScreen:498, PickSquad:505, GroundUnderMouse:519, GroundUnder:521, UpdateCamera:533, PullCameraIn:609, SegSegT:648, SegCircleT:660, SegObbT:674
+## BattleScreen.Controls.cs (701 lines)
+- **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:169, WheelSector:271, CapSector:272, Sector:273, CommandControls:280, CommandCursor:478, BoxOf:496, OnScreen:498, PickSquad:505, GroundUnderMouse:519, GroundUnder:521, UpdateCamera:533, PullCameraIn:610, SegSegT:649, SegCircleT:661, SegObbT:675
 
-## BattleScreen.cs (787 lines)
-- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:234, StageCommandView:250, BenchStage:260, FinishCampaignBattle:301, BeginQuickBattle:317, NewBattle:345, WithMages:390, SetWorld:398, SetCommand:414, Pressed:428, Update:436, PlaySounds:588, PlayPlayerSounds:617, Soundscape:639, SyncHud:733, MenuChoice:768
+## BattleScreen.cs (790 lines)
+- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:234, StageCommandView:250, BenchStage:260, FinishCampaignBattle:301, BeginQuickBattle:317, NewBattle:345, WithMages:390, SetWorld:398, SetCommand:414, Pressed:428, Update:436, PlaySounds:591, PlayPlayerSounds:620, Soundscape:642, SyncHud:736, MenuChoice:771
 
-## BattleScreen.Draw.cs (1523 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:68, Total3DVerts:193, Total3DInstances:194, DrawBlobs:196, EaseFacings:238, Spray:254, Effects:267, AtmosphereFx:339, GroundSteps:385, BuildSprites:465, EnsureSkinned:708, DrawUnits3D:716, LensFill:784, SpriteStates:787, DrawSpritesBasic:795, DrawSpritesShaded:805, DrawSoft:816, Line:830, G:831, OrderArrows:840, OrderArrowLines:842, FortressPointRings:858, Ring:869, DashedRing:880, SelectionBox:895, Band:928, BeamQuad:950, BattleTutorialRibbon:976, TorchRow:995, Precipitation:1005, Fall:1016, StakePoles:1039, units3DSink:1077, Stakes:1079, SpellColor:1114, Spells:1120, AuraGlow:1136, ChampionGlow:1146, PlayerGlow:1159, PendingFormsDrawn:1173, RouteDots:1198, PlanHook:1211, DrawLines:1241, Quad3:1374, DrawFootprintDisc:1381, DrawFormationFootprints:1396, DrawCommandBanner:1423
+## BattleScreen.Debris.cs (164 lines)
+- **BattleScreen** (class, L7): ResetDebris:30, SpawnKillDebris:33, UpdateDebris:98, DrawDebris3D:151
 
-## BattleScreen.Effects.cs (392 lines)
-- **BattleScreen** (class, L7): KickDir:15, UpdateCamKick:21, Feel:34, Kick:81, Shake:84, AddMark:101, LeaveMarks:111, DrawMarks:138, Stamp:163, Trample:172, MenMap:190, TrampleTexture:213, RearOf:230, BannerFalls:252, DrawFallingBanners:263, ResetCombatFx:284, AddSparkFlash:286, TrackSlashes:300, DrawCombatFx:323
+## BattleScreen.Draw.cs (1546 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:69, Total3DVerts:194, Total3DInstances:195, DrawBlobs:197, EaseFacings:239, Spray:255, SprayCone:268, Effects:283, AtmosphereFx:355, GroundSteps:401, BuildSprites:481, EnsureSkinned:731, DrawUnits3D:739, LensFill:807, SpriteStates:810, DrawSpritesBasic:818, DrawSpritesShaded:828, DrawSoft:839, Line:853, G:854, OrderArrows:863, OrderArrowLines:865, FortressPointRings:881, Ring:892, DashedRing:903, SelectionBox:918, Band:951, BeamQuad:973, BattleTutorialRibbon:999, TorchRow:1018, Precipitation:1028, Fall:1039, StakePoles:1062, units3DSink:1100, Stakes:1102, SpellColor:1137, Spells:1143, AuraGlow:1159, ChampionGlow:1169, PlayerGlow:1182, PendingFormsDrawn:1196, RouteDots:1221, PlanHook:1234, DrawLines:1264, Quad3:1397, DrawFootprintDisc:1404, DrawFormationFootprints:1419, DrawCommandBanner:1446
+
+## BattleScreen.Effects.cs (501 lines)
+- **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:143, DrawKillOverlay:161, Kick:190, Shake:193, AddMark:210, LeaveMarks:220, DrawMarks:247, Stamp:272, Trample:281, MenMap:299, TrampleTexture:322, RearOf:339, BannerFalls:361, DrawFallingBanners:372, ResetCombatFx:393, AddSparkFlash:395, TrackSlashes:409, DrawCombatFx:432
 
 ## BattleScreen.Engines.cs (323 lines)
 - **BattleScreen** (class, L9): Timber:22, EngineLines:29, DrawEngine:63, Wound:79, ArmAngle:83, Wheel:92, Pennant:104, Bolter:112, Thrower:141, Ram:189, Tower:219, Wreck:260, EngineMarks:275
@@ -918,8 +921,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Marked.cs (113 lines)
 - **Hud** (class, L9): MarkedMarks:11, VolleyRings:62, GroundRing:86, Chevron:102
 
-## Hud.Melee.cs (271 lines)
-- **Hud** (class, L9): BlowNumbers:16, Shadowed:40, Opponent:49, CombatReticle:77, RangedReticle:162, OpponentMark:228, DuelBars:245, Fighter:261
+## Hud.Melee.cs (283 lines)
+- **Hud** (class, L9): BlowNumbers:16, Shadowed:40, Opponent:49, CombatReticle:77, RangedReticle:174, OpponentMark:240, DuelBars:257, Fighter:273
 
 ## Hud.Overlays.cs (239 lines)
 - **Hud** (class, L7): SampleStrength:15, Overlay:24, MenuButtons:31, Menu:38, DrawVictoryBanner:50, Result:86, Well:119, Tally:129, StrengthChart:163, Help:176
@@ -1147,8 +1150,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Puppet3D.Beasts.cs (592 lines)
 - **Puppet3D** (class, L7): BeastRearing:9, DrawBeast3D:13, DrawWolfUnit3D:34, DrawWolfRig:52, DrawWarg3D:99, DrawBear3D:107, DrawSpider3D:156, DrawWyvern3D:198, DrawBoar3D:262, DrawHarpy3D:292, DrawGriffon3D:318, DrawBasilisk3D:357, DrawSandWurm3D:388, DrawWerewolf3D:409, DrawBrute3D:447
 
-## Puppet3D.cs (1901 lines)
-- **Puppet3D** (class, L12): BuildPatAlpha:57, Puppet3D:76, BeginCamera:82, Rad:89, Frame:91, WorldFrame:100, Lean:109, W:118, WDir:129, EmitLocal:144, EmitBone:227, EmitDir:243, EmitWeapon:255, RotX:280, RotZ:286, RotY:292, Elbow:298, LegIK:313, Sink:335, TryDraw:344, EmblemOf:988, EmitSlashArc:1009, EmitShield:1082, EmitHumanHead:1135, DrawFallen3D:1189, Banner:1301, DrawMissile:1464, HorseScale:1482, Joint:1492, DrawHorse3D:1506, DrawLooseHorse:1659, DrawDeadHorse:1673, Bench:1717, DrawModelProto:1779, BuildModelProtoMesh:1788
+## Puppet3D.cs (1920 lines)
+- **Puppet3D** (class, L12): BuildPatAlpha:57, Puppet3D:76, BeginCamera:82, Rad:89, Frame:91, WorldFrame:100, Lean:109, W:118, WDir:129, EmitLocal:144, EmitBone:227, EmitDir:243, EmitWeapon:255, RotX:280, RotZ:286, RotY:292, Elbow:298, LegIK:313, Sink:335, TryDraw:344, EmblemOf:988, EmitSlashArc:1009, EmitShield:1082, EmitHumanHead:1135, DrawFallen3D:1189, Banner:1304, DrawMissile:1467, HorseScale:1485, Joint:1495, DrawHorse3D:1509, DrawLooseHorse:1662, LookMeshesOf:1676, DrawProp:1679, DrawDeadHorse:1692, Bench:1736, DrawModelProto:1798, BuildModelProtoMesh:1807
 
 ## PuppetBeasts.cs (176 lines)
 - **Puppet** (class, L8): OtherBeast:11, Rearing:23, SpiderBody:27, BearBody:58, WyvernBody:86, WebOn:123, SheetRect:133, OtherBeastCorpse:136

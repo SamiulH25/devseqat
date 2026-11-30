@@ -349,9 +349,9 @@ sealed partial class Puppet3D
         float phase = Ease.Hash(u.Index);
         if (u.Dead)
         {
-            float time = (look.Beast ? Fall.Plain : u.DiedFall) switch { Fall.Saddle => 0.75f, Fall.Flung => 0.6f, _ => 0.45f + phase * 0.3f };
-            float k = Now > 0 ? (Now - u.DiedAt) / time : 1f;
-            if (k >= 1f) return false; // let rising spirit wisps draw via Puppet
+            float age = Now > 0 ? Now - u.DiedAt : 1f;
+            if (age > BattleScreen.CorpseKeepSec) return false;
+            if (ShadowOnly && age > 1.2f) return false; // settled corpses skip shadow pass
         }
 
         int palIdx = u.Palette;
@@ -1202,18 +1202,21 @@ sealed partial class Puppet3D
         float k = Math.Clamp((Now - u.DiedAt) / time, 0f, 1f);
 
         bool crumple = fall == Fall.Thrust || (fall == Fall.Plain && phase < 0.3f);
-        float sink = crumple ? Ease.Out(MathF.Min(1f, k * 2f)) * 0.35f : 0f;
+        float deadAge = Now > 0 ? Now - u.DiedAt : 1f;
+        float fadeSink = deadAge > BattleScreen.CorpseKeepSec - 3f ? Math.Clamp((deadAge - (BattleScreen.CorpseKeepSec - 3f)) / 3f, 0f, 1f) * 0.65f : 0f;
+        float sink = (crumple ? Ease.Out(MathF.Min(1f, k * 2f)) * 0.35f : 0f) + fadeSink;
         var at = u.Pos;
         float y = ground - sink * size;
         if (fall == Fall.Cut)
         {
-            yaw += MathF.Sign(Vector2.Dot(dir, right2) + 0.01f) * 1.4f * Ease.Out(k);
+            at += dir * (0.45f * Ease.Out(k));
+            yaw += MathF.Sign(Vector2.Dot(dir, right2) + 0.01f) * 1.55f * Ease.Out(k);
             fwd2 = new(MathF.Cos(yaw), MathF.Sin(yaw)); right2 = new(-fwd2.Y, fwd2.X);
         }
         else if (fall == Fall.Flung)
         {
-            at -= dir * 2.2f * (1f - Ease.Out(k));
-            y += MathF.Sin(k * MathF.PI) * 0.5f * size;
+            at += dir * (1.85f * Ease.Out(k));
+            y += MathF.Sin(k * MathF.PI) * 0.65f * size;
         }
         else if (fall == Fall.Saddle)
         {
@@ -1668,6 +1671,22 @@ sealed partial class Puppet3D
             return;
         }
         DrawHorse3D(h.Pos, ground, h.Heading, h.Anim, h.Speed, h.Mount.Barding, Ease.Hash((int)(h.Pos.X * 7) + (int)(h.Pos.Y * 13) * 31));
+    }
+
+    public MeshKit3D.LookMeshes LookMeshesOf(Look look) => kit.Resolve(look);
+
+    /// Emit a detached tumbling/settled 3D prop (shield, weapon, helm) with the unit's palette.
+    public void DrawProp(MeshKit3D.Vert[] parts, Vector3 pos, Vector3 axis, float angle, float scale, int palIdx)
+    {
+        if (parts.Length == 0) return;
+        UnitMatTable.Fill(palIdx, -1, 0, false, Color.White, palCols);
+        palDirty = true;
+        var q = Quaternion.CreateFromAxisAngle(axis.LengthSquared() > 1e-4f ? Vector3.Normalize(axis) : Vector3.UnitY, angle);
+        var r = Vector3.Transform(Vector3.UnitX, q) * scale;
+        var u = Vector3.Transform(Vector3.UnitY, q) * scale;
+        var f = Vector3.Transform(Vector3.UnitZ, q) * scale;
+        WorldFrame(pos);
+        EmitLocal(parts, Vector3.Zero, r, u, f);
     }
 
     public void DrawDeadHorse(DeadHorse h, float ground)

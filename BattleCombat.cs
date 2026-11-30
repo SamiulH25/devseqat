@@ -319,8 +319,19 @@ public partial class Battle
         };
         if (a.Mounted) { reach += 0.4f; dmg *= 1 + 0.1f * RidingEdge; } // the player rides high in the saddle and can swing further
         int hits = 0;
+        bool cleaved = false;
         foreach (var t in Near(a.Pos, reach + 1, nearBrace).Where(t => (t.Team != a.Team || Mad) && t != a && t.Active).OrderBy(t => Vector2.DistanceSquared(t.Pos, a.Pos)).ThenBy(t => t.Index).ToList())
-            if (InArc(a, t, reach + (t.Mounted ? 0.6f : 0), minDot) && hits++ < cleave) Hit(a, t, dmg, false);
+        {
+            if (!InArc(a, t, reach + (t.Mounted ? 0.6f : 0), minDot)) continue;
+            if (hits < cleave)
+            {
+                hits++;
+                Hit(a, t, dmg, false);
+                // Heavy 2H overhead kill cleaves through into one adjacent foe!
+                if (t.Dead && a.Swing == AttackDir.Overhead && a.Type.Look.Shield == "" && !cleaved) { cleaved = true; cleave = 2; }
+            }
+            else break;
+        }
     }
 
     /// What your own hands did (P3): arrow and lance hits, ripostes, and kills from the saddle or the bow.
@@ -652,6 +663,7 @@ public partial class Battle
             if (side != Side.Front) text += side == Side.Rear ? "  REAR" : "  FLANK";
             if (high >= 0.05f) text += "  HIGH GROUND";
             if (poleSweet) text += "  SWEET SPOT";
+            if (t.Dead) text += "  KILL!";
             PlayerHit = (text, Time);
             if (Blows.Count > 0 && Blows[^1].Target == t && !Blows[^1].OnPlayer) // the number over him says why it bit
                 Blows[^1] = Blows[^1] with { Tag = lance ? "LANCE" : poleSweet ? "SWEET SPOT" : side == Side.Rear ? "REAR" : side == Side.Flank ? "FLANK" : speed >= 0.1f ? "SPEED" : high >= 0.05f ? "HIGH GROUND" : "" };
@@ -814,7 +826,14 @@ public partial class Battle
             t.Horse = null;
             t.Pos -= new Vector2(-t.HeadingDir.Y, t.HeadingDir.X) * 1.0f; // the rider falls off to the side
         }
-        if (killer.IsPlayer && t != killer) { PlayerKills++; CaptainKilled(t); } // the enemy sees it (BattleNotice.cs)
+        if (killer.IsPlayer && t != killer)
+        {
+            PlayerKills++;
+            // Kill momentum: brief stamina surge and snappier recovery into your next swing.
+            killer.Stamina = MathF.Min(100, killer.Stamina + 12f);
+            if (killer.Action == UnitAction.Recover) killer.ActionTimer *= 0.65f;
+            CaptainKilled(t); // the enemy sees it (BattleNotice.cs)
+        }
         if (t.IsPlayer) CaptainBroughtDown(killer);
         if (killer.IsPlayer && t == EnemyCaptain) ChampionFelled(); // a breakthrough in the field (MA7)
         if (killer.Squad != null && killer.Team != t.Team) killer.Squad.KillsByTier[Math.Clamp(t.Type.Tier, 0, 7)]++;

@@ -8,7 +8,10 @@ partial class BattleScreen
 {
     // ---------- camera kick and hit pause ----------
 
-    float trauma, hitPause, lastHitAt = -1, lastPlayerHp = -1;
+    public const float CorpseKeepSec = 75f;
+    float trauma, hitPause, fovKick, killFlash, streakTimer, killBannerAt = -10, lastHitAt = -1, lastPlayerHp = -1;
+    int lastPlayerKills, killStreak;
+    string killBannerText = "";
     Vector3 camKick, camKickVel;
 
     /// Directional camera kick (CR1): spring-damped impulse aligned to swing/impact vectors.
@@ -59,10 +62,40 @@ partial class BattleScreen
             }
             else if (text.Contains("DMG"))
             {
-                bool heavy = battle.Blows.Count > 0 && battle.Blows[^1] is { OnPlayer: false } lb && (lb.Fatal || lb.Amount >= lb.Target.Type.MaxHp * 0.4f);
-                Kick(heavy ? 0.14f : 0.08f); KickDir(swingKick, heavy ? 0.9f : 0.55f);
-                if (battle.Blows.Count > 0 && battle.Blows[^1] is { OnPlayer: false } hitBlow)
-                    Spray(hitBlow.Target.Pos, 1.15f, heavy ? 5 : 3, new Color(170, 26, 22), heavy ? 3.4f : 2.2f, 1.6f, 0.26f, true, 0.35f);
+                bool hasBlow = battle.Blows.Count > 0 && battle.Blows[^1] is { OnPlayer: false };
+                var hitBlow = hasBlow ? battle.Blows[^1] : default;
+                bool fatal = hasBlow && hitBlow.Fatal;
+                bool heavy = hasBlow && (fatal || hitBlow.Amount >= hitBlow.Target.Type.MaxHp * 0.4f || p.Swing == AttackDir.Overhead || text.Contains("LANCE"));
+                bool boss = fatal && (hitBlow.Target.IsLeader || hitBlow.Target.Hero || hitBlow.Target.Type.Huge || hitBlow.Target.Type.Has("boss") || hitBlow.Target.Sergeant);
+                if (fatal)
+                {
+                    if (Settings.Current.HitPause && quality != Quality.Low)
+                        hitPause = MathF.Max(hitPause, boss ? 0.11f : heavy ? 0.075f : 0.045f);
+                    Kick(boss ? 0.42f : heavy ? 0.28f : 0.20f);
+                    KickDir(swingKick, boss ? 1.85f : heavy ? 1.4f : 1.05f);
+                    fovKick = MathF.Max(fovKick, boss ? 3.8f : heavy ? 2.6f : 1.7f);
+                    killFlash = MathF.Max(killFlash, boss ? 1.0f : 0.65f);
+                    // Directional blood spray cone aligned to the killing swing + armor sparks.
+                    var sprayDir = p.Swing switch
+                    {
+                        AttackDir.Left => r * 0.85f + f * 0.45f,
+                        AttackDir.Right => -r * 0.85f + f * 0.45f,
+                        AttackDir.Overhead => f * 0.55f - Vector3.UnitY * 0.45f,
+                        _ => f,
+                    };
+                    SprayCone(hitBlow.Target.Pos, 1.18f, sprayDir, boss ? 18 : heavy ? 13 : 9, new Color(168, 20, 18), boss ? 5.2f : heavy ? 4.4f : 3.5f, 0.72f, 0.55f, 0.24f);
+                    if (hitBlow.Target.Type.Armor >= 4)
+                        AddSparkFlash(hitBlow.Target.Pos, 1.25f, boss ? 0.65f : 0.45f, new Color(255, 232, 165));
+                    SpawnKillDebris(hitBlow.Target, p.Pos, heavy || boss, isPlayerKill: true);
+                    AudioEngine.Current?.Play(boss ? Cue.KillBoss : Cue.KillCleave, boss ? 0.95f : 0.78f);
+                    NotePlayerKill(hitBlow.Target, boss);
+                }
+                else
+                {
+                    Kick(heavy ? 0.14f : 0.08f); KickDir(swingKick, heavy ? 0.9f : 0.55f);
+                    if (hasBlow)
+                        Spray(hitBlow.Target.Pos, 1.15f, heavy ? 5 : 3, new Color(170, 26, 22), heavy ? 3.4f : 2.2f, 0.42f, 0.22f, true, 0.25f);
+                }
             }
             else if (text.EndsWith("BASH!") || text == "KICK!")
             {
@@ -76,6 +109,82 @@ partial class BattleScreen
             if (from.LengthSquared() > 1e-4f) KickDir(new Vector3(from.X, 0.2f, from.Y), 1.1f);
         }
         lastPlayerHp = p.Hp;
+
+        // Catch ranged / trample / other player kills not routed through melee DMG text.
+        if (battle.PlayerKills > lastPlayerKills)
+        {
+            if (killFlash <= 0.1f)
+            {
+                if (Settings.Current.HitPause && quality != Quality.Low) hitPause = MathF.Max(hitPause, 0.045f);
+                Kick(0.18f);
+                fovKick = MathF.Max(fovKick, 1.5f);
+                killFlash = MathF.Max(killFlash, 0.55f);
+                AudioEngine.Current?.Play(Cue.KillCleave, 0.72f);
+                NotePlayerKill(null, false);
+            }
+            lastPlayerKills = battle.PlayerKills;
+        }
+
+        // Spawn flying shields/weapons & blood pools for newly fallen nearby AI units.
+        float now = battle.Time;
+        if (now > 0.1f)
+        {
+            for (int i = 0; i < battle.Units.Count; i++)
+            {
+                var u = battle.Units[i];
+                if (!u.Dead || u.DiedAt <= 0f) continue;
+                float age = now - u.DiedAt;
+                if (age >= 0f && age < 0.019f && Vector2.DistanceSquared(u.Pos, p.Pos) > 1.5f)
+                    SpawnKillDebris(u, u.DiedFrom, u.DiedFall is Ironfield.Fall.Flung or Ironfield.Fall.Saddle, isPlayerKill: false);
+            }
+        }
+    }
+
+    void NotePlayerKill(Unit? victim, bool boss)
+    {
+        streakTimer = 6.5f;
+        killStreak++;
+        if (victim != null)
+        {
+            if (victim.IsLeader) { killBannerText = victim.Type.Wild ? $"{victim.Type.Name.ToUpperInvariant()} SLAIN!" : "ENEMY CAPTAIN SLAIN!"; killBannerAt = realTime; return; }
+            if (victim.Hero) { killBannerText = "CHAMPION FELLED!"; killBannerAt = realTime; return; }
+            if (victim.Sergeant) { killBannerText = "OFFICER DOWN!"; killBannerAt = realTime; return; }
+            if (victim.Type.Huge || victim.Type.Has("boss")) { killBannerText = $"{victim.Type.Name.ToUpperInvariant()} SLAIN!"; killBannerAt = realTime; return; }
+        }
+        if (killStreak == 3) { killBannerText = "3 SLAIN!"; killBannerAt = realTime; }
+        else if (killStreak == 5) { killBannerText = "5 SLAIN — THE LINE ROARS!"; killBannerAt = realTime; }
+        else if (killStreak == 8) { killBannerText = "8 SLAIN — UNSTOPPABLE!"; killBannerAt = realTime; }
+        else if (killStreak >= 12 && killStreak % 4 == 0) { killBannerText = $"{killStreak} SLAIN — BUTCHER OF THE FIELD!"; killBannerAt = realTime; }
+    }
+
+    /// Subtle crimson/gilt edge pulse on player kills + clean medieval banner for notable kills and streaks.
+    void DrawKillOverlay(Ui ui)
+    {
+        if (killFlash > 0.01f && blend < 0.5f)
+        {
+            float a = killFlash * killFlash * 0.22f * (1f - blend * 2f);
+            var col = new Color(185, 38, 32) * a;
+            int edge = ui.U(26);
+            ui.Rect(new Rectangle(0, 0, ui.W, edge), col);
+            ui.Rect(new Rectangle(0, ui.H - edge, ui.W, edge), col);
+            ui.Rect(new Rectangle(0, edge, edge, ui.H - edge * 2), col);
+            ui.Rect(new Rectangle(ui.W - edge, edge, edge, ui.H - edge * 2), col);
+        }
+
+        float bAge = realTime - killBannerAt;
+        if (killBannerText != "" && bAge >= 0f && bAge < 2.2f)
+        {
+            float alpha = bAge < 0.15f ? bAge / 0.15f : bAge > 1.65f ? (2.2f - bAge) / 0.55f : 1f;
+            int tw = ui.TW(killBannerText, 2) + ui.U(36);
+            int th = ui.U(26);
+            int bx = (ui.W - tw) / 2;
+            int by = ui.U(78) - (int)(MathF.Min(1f, bAge / 0.18f) * ui.U(6));
+            var r = new Rectangle(bx, by, tw, th);
+            ui.Rect(r, Kit.IronDark * (0.86f * alpha));
+            ui.Rect(new Rectangle(r.X, r.Y, r.Width, ui.U(2)), Kit.Gilt * alpha);
+            ui.Rect(new Rectangle(r.X, r.Bottom - ui.U(2), r.Width, ui.U(2)), Kit.Gilt * alpha);
+            ui.TextC(killBannerText, r.Center.X, r.Y + ui.U(6), Kit.Gilt * alpha, 2);
+        }
     }
 
     void Kick(float amount) => trauma = MathF.Min(1, trauma + amount);
