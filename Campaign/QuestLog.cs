@@ -4,7 +4,7 @@ namespace Ironfield;
 
 /// One line of the quests screen (docs/archive/PLAYTEST.md PT3), built from whatever gave the work: a steward's contract, an elders'
 /// job, a lord's quest, an order's charge, a step of a chain. State is ACTIVE, AVAILABLE, DONE or FAILED.
-public sealed record QuestView(int Id, string Title, string Giver, Vector2? Place, string Where, float Reward, float Deadline, string State, bool MoreSteps);
+public sealed record QuestView(int Id, string Title, string Giver, Vector2? Place, string Where, float Reward, float Deadline, string State, bool MoreSteps, bool Ready = false, float AdvancePaid = 0);
 
 /// A finished or failed quest, kept for the quests screen's history.
 public sealed class QuestRecord
@@ -23,7 +23,7 @@ public sealed partial class Campaign
     /// history, newest first. Reads the existing sources; changes nothing.
     public List<QuestView> QuestList()
     {
-        var list = S.Contracts.Select(c => View(c, "ACTIVE")).ToList();
+        var list = S.Contracts.OrderByDescending(c => c.Ready).ThenBy(c => c.Deadline).Select(c => View(c, "ACTIVE")).ToList();
         list.AddRange(S.Settlements.Where(s => s.Offers.Count > 0)
             .SelectMany(s => s.Offers.Where(o => o.Deadline > S.Hours && OfferValid(o)).Select(o => (s, o)))
             .OrderBy(x => Vector2.Distance(x.s.Pos, Player.Pos)).Take(8)
@@ -37,15 +37,20 @@ public sealed partial class Campaign
     {
         var (place, where) = PlaceOf(c);
         if (state == "AVAILABLE" && board != null && place == null) (place, where) = (board.Pos, board.Name);
-        return new QuestView(c.Id, c.Text, GiverOf(c, board), place, where, c.Reward, c.Deadline, state, c.Then != null);
+        return new QuestView(c.Id, c.Text, GiverOf(c, board), place, where, c.Reward, c.Deadline, state, c.Then != null, c.Ready, c.AdvancePaid);
     }
 
     /// Who asked for the work, in a few words.
     string GiverOf(Contract c, Settlement? board = null)
     {
+        if (c.Employer != "") return c.Employer;
         if (c.Order != "" && KnightOrders.Get(c.Order) is OrderDef o) return o.Short;
         if (CharacterById(c.Giver) is Character ch) return ch.Name;
-        if (c.From >= 0 && c.From < S.Settlements.Count) return $"The elders of {S.Settlements[c.From].Name}";
+        if (c.From >= 0 && c.From < S.Settlements.Count)
+        {
+            var st = S.Settlements[c.From];
+            return st.Kind == SettlementKind.Village ? $"The elders of {st.Name}" : $"The steward of {st.Name}";
+        }
         if (board != null) return $"The steward of {board.Name}";
         if (c.Faction >= 0 && c.Faction < FactionNames.Length) return $"A steward of the {FactionNames[c.Faction]}";
         return "Your own";
@@ -55,6 +60,8 @@ public sealed partial class Campaign
     /// set up, a quarry gone).
     public (Vector2? Place, string Where) PlaceOf(Contract c)
     {
+        if (c.Ready)
+            return TurnInSettlement(c) is Settlement ret ? (ret.Pos, ret.Name) : (null, "any friendly town");
         switch (c.Kind)
         {
             case "hunt" or "clear" or "rescue" or "escort":

@@ -2,8 +2,8 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// A piece of tavern talk (S5) about something real on the map: where it is, and the site it names (-1 = none).
-public sealed record Rumour(string Text, Vector2 At, int Site = -1);
+/// A piece of tavern talk about something real on the map, with its category and concrete gameplay impact.
+public sealed record Rumour(string Text, Vector2 At, int Site = -1, string Kind = "intel", string Impact = "", int TargetId = -1, int LeadId = -1);
 
 /// Town life (docs/archive/SIDE_CONTENT.md S5): the tavern's rumours, tournaments fought as small real battles with blunt
 /// weapons, and the line that says what a town is like.
@@ -81,8 +81,151 @@ public sealed partial class Campaign
 
     // ---------- the tavern ----------
 
-    /// What they are saying in the tavern: two or three things that are true on the map, nearest first. The talk changes
-    /// day by day, not with every visit.
+    static readonly string[] TavernAdj = { "Iron", "Broken", "Gilded", "Red", "Black", "Crooked", "Silver", "Weary", "Amber", "Rusted", "Salt", "Ashen" };
+    static readonly string[] TavernNoun = { "Stag", "Wheel", "Lantern", "Flagon", "Boar", "Hound", "Crown", "Anvil", "Pike", "Anchor", "Raven", "Kettle" };
+
+    /// Deterministic tavern name for a town.
+    public string TavernName(Settlement t)
+    {
+        int h = Rng.Mix(S.Seed, t.Id, 41);
+        return $"The {TavernAdj[h % TavernAdj.Length]} {TavernNoun[(h / 13) % TavernNoun.Length]}";
+    }
+
+    /// Cost to buy a round for the tavern room (scales modestly with company size).
+    public int BuyRoundPrice => Math.Clamp(20 + Player.Men / 3, 20, 60);
+    public const int TipInnkeeperPrice = 30;
+
+    /// Buy a round for the room: boosts cohesion, warms the room for 24 h (+15% haggle, +1 patience, extra rumour).
+    public string? BuyRound(Settlement s)
+    {
+        if (s.Kind != SettlementKind.Town) return "ONLY IN A TOWN TAVERN";
+        if (IsTavernWarm(s)) return "THE ROOM IS ALREADY WARM";
+        if (S.Gold < BuyRoundPrice) return $"NEEDS {BuyRoundPrice} CROWNS";
+        S.Gold -= BuyRoundPrice;
+        S.TavernWarmUntil[s.Id] = (float)S.Hours + 24;
+        foreach (var c in Player.Companies) c.Cohesion = MathF.Min(100, c.Cohesion + 4);
+        LogYours($"You buy a round at {TavernName(s)} in {s.Name}. Tongues loosen and spirits rise.");
+        AudioEngine.Current?.Play(Cue.FeastToast, 0.65f);
+        return null;
+    }
+
+    public bool CanTipInnkeeper(Settlement s) => s.Kind == SettlementKind.Town && S.TavernTippedUntil.GetValueOrDefault(s.Id) <= S.Hours;
+
+    /// Tip the innkeeper for a guaranteed hidden lead (a secret high-pay bounty or a hidden stash on the map).
+    public (string? Error, HiddenLead? Lead) TipInnkeeper(Settlement s)
+    {
+        if (s.Kind != SettlementKind.Town) return ("ONLY IN A TOWN TAVERN", null);
+        if (!CanTipInnkeeper(s)) return ("THE INNKEEPER HAS NOTHING NEW YET", null);
+        if (S.Gold < TipInnkeeperPrice) return ($"NEEDS {TipInnkeeperPrice} CROWNS", null);
+        S.Gold -= TipInnkeeperPrice;
+        S.TavernTippedUntil[s.Id] = (float)S.Hours + 3 * 24;
+
+        // Prefer a secret high-pay bounty if a worthy bandit/monster is nearby and not already a lead; otherwise a hidden stash.
+        float far = 130 * Map.Spread;
+        var existingTargets = S.Leads.Where(l => !l.Claimed && l.TargetPartyId >= 0).Select(l => l.TargetPartyId).ToHashSet();
+        var quarry = S.Parties.Where(p => !p.Down && (p.Kind == PartyKind.Bandit || p.Kind == PartyKind.Monster) && !existingTargets.Contains(p.Id) && Vector2.Distance(p.Pos, s.Pos) < far)
+            .OrderByDescending(p => Rules.Strength(p)).FirstOrDefault();
+
+        HiddenLead lead;
+        if (quarry != null && rng.Chance(0.55f))
+        {
+            float pay = MathF.Round((180 + Rules.PerMan(Rules.Strength(quarry) * 0.65f)) * 1.35f * FamePay);
+            lead = new HiddenLead
+            {
+                Id = S.NextId++, SettlementId = s.Id, TargetPartyId = quarry.Id, Kind = "bounty",
+                Title = $"Secret bounty: {quarry.Name}",
+                Detail = $"A merchant syndicate quietly offers {pay:0}c to wipe out {quarry.Name} ({quarry.Men} strong), {Bearing(s.Pos, quarry.Pos)}.",
+                Pos = quarry.Pos, Reward = pay, Until = (float)S.Hours + 10 * 24,
+            };
+        }
+        else
+        {
+            float angle = rng.Float() * MathF.Tau;
+            float dist = rng.Range(35, 80) * Map.Spread;
+            var pos = Map.InLand(s.Pos + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * dist);
+            float pay = MathF.Round(rng.Range(140, 240));
+            string[] names = { "Smuggler's Cache", "Sunken Paychest", "Abandoned Supply Wain", "Brigand Lockbox" };
+            string what = rng.Pick(names);
+            lead = new HiddenLead
+            {
+                Id = S.NextId++, SettlementId = s.Id, Kind = "stash",
+                Title = $"{what} ({Bearing(s.Pos, pos)})",
+                Detail = $"Hidden {Bearing(s.Pos, pos)} of {s.Name}. Ride there to claim ~{pay:0}c, supplies, and possible gear.",
+                Pos = pos, Reward = pay, Until = (float)S.Hours + 12 * 24,
+            };
+        }
+        S.Leads.Add(lead);
+        LogYours($"Tavern lead: {lead.Title}.");
+        AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.7f);
+        return (null, lead);
+    }
+
+    /// Accept a secret bounty uncovered in a tavern directly as an open contract (with pre-scouted intel!).
+    public string? AcceptLeadBounty(Settlement s, HiddenLead lead)
+    {
+        if (lead.Claimed || lead.Kind != "bounty") return "LEAD NO LONGER AVAILABLE";
+        if (S.Contracts.Count >= 3) return "YOU ALREADY HOLD THREE CONTRACTS";
+        if (PartyById(lead.TargetPartyId) is not Party target || target.Down) { lead.Claimed = true; return "THE QUARRY IS ALREADY GONE"; }
+        var c = new Contract
+        {
+            Id = S.NextId++, Kind = "clear", Target = target.Id, Faction = -1, From = s.Id,
+            Employer = TavernName(s), Deadline = lead.Until, Reward = lead.Reward, BaseReward = lead.Reward,
+            Text = $"Secret bounty: destroy {target.Name}.",
+        };
+        lead.Claimed = true;
+        S.Contracts.Add(c);
+        AddIntel(target.Id, false, target.Name);
+        if (target.Kind == PartyKind.Monster) TrackQuarry(target.Id);
+        LogYours($"Accepted tavern bounty: {c.Text} (pre-scouted & +25% spoils).");
+        AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.75f);
+        return null;
+    }
+
+    /// Record actionable battle/loot intel on a target party or settlement.
+    public void AddIntel(int targetId, bool isSettlement, string label)
+    {
+        S.Intel.RemoveAll(i => i.TargetId == targetId && i.IsSettlement == isSettlement);
+        S.Intel.Add(new RumorIntel { TargetId = targetId, IsSettlement = isSettlement, Until = (float)S.Hours + 10 * 24, Label = label });
+    }
+
+    public bool HasIntelOn(Party p) => S.Intel.Any(i => !i.IsSettlement && i.TargetId == p.Id && i.Until > S.Hours);
+
+    /// Consume any active intel on the defeated foes; returns true if intel applied.
+    bool ConsumeIntel(IEnumerable<Party> foes)
+    {
+        var ids = foes.Select(f => f.Id).ToHashSet();
+        int removed = S.Intel.RemoveAll(i => !i.IsSettlement && ids.Contains(i.TargetId) && i.Until > S.Hours);
+        return removed > 0;
+    }
+
+    /// Active hidden leads associated with a settlement (unclaimed & unexpired).
+    public List<HiddenLead> LeadsAt(Settlement s) => S.Leads.Where(l => !l.Claimed && l.SettlementId == s.Id && l.Until > S.Hours).ToList();
+
+    /// Hourly: expire old intel/leads and claim any hidden stash the player rides onto.
+    void CheckLeads()
+    {
+        S.Intel.RemoveAll(i => i.Until <= S.Hours);
+        S.Leads.RemoveAll(l => l.Claimed || l.Until <= S.Hours);
+        foreach (var lead in S.Leads.Where(l => !l.Claimed && l.Kind == "stash").ToList())
+        {
+            if (Vector2.Distance(Player.Pos, lead.Pos) < 6 * Map.Spread)
+            {
+                lead.Claimed = true;
+                S.Gold += lead.Reward;
+                Player.Food += 3;
+                string gearNote = "";
+                if (rng.Chance(0.35f))
+                {
+                    string item = SpoilFrom(500);
+                    if (item != "") { Own(item, ItemQuality.Fine, "", $"found in {lead.Title}, day {Day}"); gearNote = $" and a fine {Gear.Get(item).Name}"; }
+                }
+                Deed($"Found {lead.Title}: +{lead.Reward:0} crowns, 3 days supplies{gearNote}.", "sites");
+                AudioEngine.Current?.Play(Cue.Coin);
+            }
+        }
+    }
+
+    /// What they are saying in the tavern: real threats, sites, enemy movements, and uncovered leads, each with a gameplay effect.
     public List<Rumour> Rumours(Settlement t)
     {
         var all = new List<Rumour>();
@@ -96,16 +239,21 @@ public sealed partial class Campaign
                 : h.Stage >= 2 ? $"A goblin hold has risen to the {Where(h.Pos)} — a whole warhost gathers there."
                 : h.Stage == 1 ? $"Goblins have dug a warren to the {Where(h.Pos)}."
                 : $"Goblins have dug in to the {Where(h.Pos)}. They come down at night for sheep and children.";
-            all.Add(new Rumour(msg, h.Pos));
+            all.Add(new Rumour(msg, h.Pos, -1, "threat", "PRE-SCOUTED +25% SPOILS", h.Id));
         }
         foreach (var pr in S.Provinces.Where(pr => pr.Wildness >= 55 && Vector2.Distance(pr.Center, t.Pos) < far).OrderByDescending(pr => pr.Wildness).Take(1))
-            all.Add(new Rumour($"{pr.Title} is growing {WildnessWord(pr.Wildness).ToLowerInvariant()} — monsters stalk the roads.", pr.Center));
+            all.Add(new Rumour($"{pr.Title} is growing {WildnessWord(pr.Wildness).ToLowerInvariant()} — monsters stalk the roads.", pr.Center, -1, "threat", "WILD LANDS"));
         foreach (var w in WolfPacks.Where(w => Vector2.Distance(w.Pos, t.Pos) < far))
-            all.Add(new Rumour($"A wolf pack hunts to the {Where(w.Pos)}. The shepherds will not go out alone.", w.Pos));
-        foreach (var b in S.Parties.Where(p => p.Kind == PartyKind.Bandit && !p.Down && p.CharId >= 0 && Vector2.Distance(p.Pos, t.Pos) < far * 1.5f))
-            all.Add(new Rumour($"The {b.Name} ride to the {Where(b.Pos)}, and a king leads them.", b.Pos));
+            all.Add(new Rumour($"A wolf pack hunts to the {Where(w.Pos)}. The shepherds will not go out alone.", w.Pos, -1, "intel", "PRE-SCOUTED +25% SPOILS", w.Id));
+        foreach (var b in S.Parties.Where(p => p.Kind == PartyKind.Bandit && !p.Down && Vector2.Distance(p.Pos, t.Pos) < far * 1.5f).OrderByDescending(p => p.CharId >= 0 ? 1 : 0).Take(2))
+        {
+            string msg = b.CharId >= 0
+                ? $"The {b.Name} ride to the {Where(b.Pos)}, and a king leads them."
+                : $"The {b.Name} ({b.Men} men) camp to the {Where(b.Pos)}, laden with stolen coin.";
+            all.Add(new Rumour(msg, b.Pos, -1, "intel", "PRE-SCOUTED +25% SPOILS", b.Id));
+        }
         foreach (var car in Caravans.Where(p => p.HomeId == t.Id && p.GoalSettlement >= 0 && SettlementById(p.GoalSettlement) is Settlement d && d != t))
-            all.Add(new Rumour($"The {car.Name} are on the road to {SettlementById(car.GoalSettlement).Name}, heavy with goods.", car.Pos));
+            all.Add(new Rumour($"The {car.Name} are on the road to {SettlementById(car.GoalSettlement).Name}, heavy with goods.", car.Pos, -1, "intel", "RICH CARAVAN", car.Id));
         foreach (var site in Sites.Where(x => !SiteSeen(x) && Vector2.Distance(x.Pos, t.Pos) < far).OrderBy(x => Vector2.Distance(x.Pos, t.Pos)).Take(2))
             all.Add(new Rumour(site.Kind switch
             {
@@ -116,18 +264,25 @@ public sealed partial class Campaign
                 "inn" => $"Stop at {site.Name}, to the {Bearing(t.Pos, site.Pos)}. The beds are dry and the ale is honest.",
                 "toll" => $"They want silver to cross at {site.Name}, to the {Bearing(t.Pos, site.Pos)}.",
                 _ => $"Have you seen {(site.Name.StartsWith("St ", StringComparison.OrdinalIgnoreCase) || site.Name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? site.Name : "the " + site.Name)}? Ride {Bearing(t.Pos, site.Pos)} and you will find it.",
-            }, site.Pos, site.Id));
+            }, site.Pos, site.Id, "site", "UNDISCOVERED SITE"));
         foreach (var l in S.Parties.Where(p => p.Kind == PartyKind.Lord && !p.Down && Captain.Contract >= 0 && FactionsAtWar(p.Faction, Captain.Contract) && Vector2.Distance(p.Pos, t.Pos) < far).Take(1))
-            all.Add(new Rumour($"{l.Name} was seen with {l.Men} men to the {Where(l.Pos)}.", l.Pos));
-        if (all.Count == 0) return new List<Rumour> { new("All is quiet on the roads, they say. Too quiet, says the innkeeper.", t.Pos) };
-        // The day's talk: a stable choice for today, nearest things more likely.
+            all.Add(new Rumour($"{l.Name} was seen with {l.Men} men to the {Where(l.Pos)}.", l.Pos, -1, "intel", "PRE-SCOUTED +25% SPOILS", l.Id));
+        if (all.Count == 0) return new List<Rumour> { new("All is quiet on the roads, they say. Too quiet, says the innkeeper.", t.Pos, -1, "rumour", "") };
+        // The day's talk: a stable choice for today, nearest things more likely. A warmed room reveals one extra rumour.
         int day = (int)(S.Hours / 24);
-        return all.OrderBy(x => Vector2.Distance(x.At, t.Pos) * (0.5f + (Rng.Mix(day, t.Id, x.Text.Length) & 255) / 255f)).Take(3).ToList();
+        int take = IsTavernWarm(t) ? 4 : 3;
+        return all.OrderBy(x => Vector2.Distance(x.At, t.Pos) * (0.5f + (Rng.Mix(day, t.Id, x.Text.Length) & 255) / 255f)).Take(take).ToList();
     }
 
-    /// Ride where a rumour points (its site, if it names one).
+    /// Ride where a rumour points, granting actionable intel against combat targets or tracking quarries.
     public void Follow(Rumour r)
     {
+        if (r.TargetId >= 0 && PartyById(r.TargetId) is Party target && !target.Down)
+        {
+            AddIntel(target.Id, false, target.Name);
+            if (target.Kind == PartyKind.Monster) TrackQuarry(target.Id);
+            LogYours($"Intel noted on {target.Name}: pre-scouted & +25% spoils in battle.");
+        }
         if (SiteById(r.Site) is Site s) GoTo(s);
         else
         {

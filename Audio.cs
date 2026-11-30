@@ -23,6 +23,8 @@ public enum Cue
     HornCharge, HornHold, HornRetreat, HorseWhistle,
     // AU3: ground, world, settlements, armoury, deeds, scrolls & creator
     GravelStep, SnowCrunch, RecruitCheer, EquipBlade, EquipArmor, HorseTack, AnvilRing, WaxSeal, RiteDrum, FeastToast, ScrollUnroll,
+    // Visceral kill-confirm audio layers
+    KillCleave, KillBoss,
 }
 
 public enum MusicTrack { None, Title, Creator, Map, Battle, Victory, Defeat, Deploy, Chronicle }

@@ -62,6 +62,7 @@ partial class BattleScreen
                 if (Spectating) DrawSpectatorOverlay();
                 if (TipsHeld) return;
                 tipUi.Begin(gd.Viewport, ms.Position, ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released);
+                DrawKillOverlay(tipUi);
                 BeatCaption(tipUi);
                 DrawFirstFight(tipUi);
                 BattleTutorialRibbon(tipUi);
@@ -279,6 +280,21 @@ partial class BattleScreen
             var dir = new Vector3(fx.NextSingle() * 2 - 1, fx.NextSingle() * 0.8f + (heavy ? 0.4f : 0.1f), fx.NextSingle() * 2 - 1);
             motes.Add(new Mote { Pos = new Vector3(at.X, g + height, at.Y), Vel = dir * speed, Life = life * (0.6f + fx.NextSingle() * 0.6f), Max = life,
                 Size = size, Grow = grow, Fall = fall, Col = col, Heavy = heavy });
+        }
+    }
+
+    /// Directional blood/spark spray cone aligned to a killing swing arc.
+    void SprayCone(Vector2 at, float height, Vector3 dir, int n, Color col, float speed, float spread, float life, float size, bool heavy = true)
+    {
+        if (motes.Count > 1500) return;
+        var g = battle.Terrain.Height(at);
+        var fwd = dir.LengthSquared() > 1e-4f ? Vector3.Normalize(dir) : Vector3.UnitX;
+        for (int i = 0; i < n; i++)
+        {
+            var jitter = new Vector3((fx.NextSingle() - 0.5f) * spread, (fx.NextSingle() - 0.25f) * spread * 0.8f + 0.25f, (fx.NextSingle() - 0.5f) * spread);
+            var vel = Vector3.Normalize(fwd + jitter) * (speed * (0.55f + fx.NextSingle() * 0.75f));
+            motes.Add(new Mote { Pos = new Vector3(at.X, g + height, at.Y), Vel = vel, Life = life * (0.65f + fx.NextSingle() * 0.55f), Max = life,
+                Size = size * (0.75f + fx.NextSingle() * 0.5f), Grow = 0.25f, Fall = 0f, Col = col, Heavy = heavy });
         }
     }
 
@@ -601,26 +617,32 @@ partial class BattleScreen
         // Continuous per-unit 0..1 LOD slider (distance + camera zoom + dynamic FPS governor + player ModelDetail slider).
         // units3D already initialized above for 3D banners
         var allUnits = battle.Units;
+        int corpseCap = quality switch { Quality.High => 220, Quality.Medium => 120, _ => 60 };
+        int settledDrawn = 0;
         for (int ui = 0; ui < allUnits.Count; ui++)
         {
             var u = allUnits[ui];
             if (u.Fled) continue;
-            if (u.Dead && bNow > 0 && bNow - u.DiedAt > (forSun ? 0.8f : 4.2f)) continue; // ascended spirits cast no shadow and clear cleanly
+            if (u.Dead && bNow > 0 && bNow - u.DiedAt > (forSun ? 1.2f : CorpseKeepSec)) continue;
             if (deploying && !battle.Options.Scouted && u.Team == 1 && !u.IsLeader) continue; // unscouted: banners only
             if (u.Team == 1 && !u.IsLeader && !battle.Shown(u.Squad)) continue; // hidden by a crest or a wood
             float h = t.Height(u.Pos);
             if (!forSun && !u.IsPlayer && u.Team == 0 && blend < 0.5f && LensFill(u.Pos, h)) continue; // friends don't fill the lens
-            float seenRad = u.Dead ? 5f : MathF.Max(u.Mounted ? 2.5f : 1.5f, u.Type.Size * (u.Type.Flying ? 3.5f : 1.5f));
-            if (!Seen(u.Pos, h + (u.Dead ? 2.5f : u.Altitude), seenRad)) continue; // rising spirits or a wyvern on the wing
+            float seenRad = u.Dead ? 2.6f : MathF.Max(u.Mounted ? 2.5f : 1.5f, u.Type.Size * (u.Type.Flying ? 3.5f : 1.5f));
+            if (!Seen(u.Pos, h + (u.Dead ? 0.5f : u.Altitude), seenRad)) continue;
             if (do3D)
             {
-                bool wisp = false;
-                if (u.Dead && bNow > 0)
+                if (u.Dead && bNow > 0 && bNow - u.DiedAt > 1.5f)
                 {
-                    float ft = (u.Type.Look.Beast ? Ironfield.Fall.Plain : u.DiedFall) switch { Ironfield.Fall.Saddle => 0.75f, Ironfield.Fall.Flung => 0.6f, _ => 0.45f + Ease.Hash(u.Index) * 0.3f };
-                    if (bNow - u.DiedAt >= ft) wisp = true;
+                    int cx = Math.Clamp((int)MathF.Floor(u.Pos.X / 1.2f) + 256, 0, 511);
+                    int cz = Math.Clamp((int)MathF.Floor(u.Pos.Y / 1.2f) + 256, 0, 511);
+                    int cidx = cz * 512 + cx;
+                    byte seen = corpseGrid[cidx];
+                    if (seen == 0) corpseTouched.Add(cidx);
+                    if (seen >= 2 || settledDrawn >= corpseCap) continue;
+                    corpseGrid[cidx] = (byte)(seen + 1);
+                    settledDrawn++;
                 }
-                if (!wisp)
                 {
                     float d3 = forSun || u.IsPlayer ? 0f : Vector3.Distance(new Vector3(u.Pos.X, h + 1f, u.Pos.Y), eye);
                     float unitLod = UnitLod(d3, u.IsPlayer, forSun);
@@ -715,8 +737,9 @@ partial class BattleScreen
         if (do3D) StakePoles();
         if (do3D) FilmDressing(); // a film's tents and graves (BattleScreen.FilmScenes.cs)
         if (do3D) DrawEngines3D(); // solid lit 3D siege engines (BattleScreen.Engines3D.cs)
+        if (do3D && !forSun) DrawDebris3D();
         foreach (var h in battle.LooseHorses) { float hh = t.Height(h.Pos); if (Seen(h.Pos, hh, 2.5f)) { if (do3D && h.Mount.Barding != "wolf") puppet3D!.DrawLooseHorse(h, hh); else puppet.DrawLooseHorse(h, hh); } }
-        foreach (var h in battle.DeadHorses) { if (battle.Time > 0 && battle.Time - h.At > (forSun ? 0.75f : 3.2f)) continue; float hh = t.Height(h.Pos); if (Seen(h.Pos, hh + 1.5f, 4f)) { if (do3D && h.Barding != "wolf" && (battle.Time <= 0 || battle.Time - h.At < 0.7f)) puppet3D!.DrawDeadHorse(h, hh); else puppet.DrawDeadHorse(h, hh); } }
+        foreach (var h in battle.DeadHorses) { if (battle.Time > 0 && battle.Time - h.At > (forSun ? 1.2f : CorpseKeepSec)) continue; float hh = t.Height(h.Pos); if (Seen(h.Pos, hh + 0.8f, 3.5f)) { if (do3D && h.Barding != "wolf") puppet3D!.DrawDeadHorse(h, hh); else puppet.DrawDeadHorse(h, hh); } }
         puppet.Detail = 0;
     }
 

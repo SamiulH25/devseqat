@@ -408,7 +408,7 @@ sealed partial class BattleScreen
         ResetArrows();
         ResetSpectacle();
         ResetLod();
-        markCount = markNext = 0; falling.Clear(); bearers.Clear(); trauma = hitPause = simAcc = soundscapeAcc = 0; ending = -1; pursuing = pursuitEnded = false; lastHitAt = lastPlayerHp = -1;
+        markCount = markNext = 0; falling.Clear(); bearers.Clear(); ResetDebris(); trauma = hitPause = fovKick = killFlash = streakTimer = simAcc = soundscapeAcc = 0; killStreak = 0; killBannerText = ""; killBannerAt = -10; ending = -1; pursuing = pursuitEnded = false; lastHitAt = lastPlayerHp = -1; lastPlayerKills = 0;
         camInit = false; camKick = camKickVel = Vector3.Zero;
         Array.Clear(trample); trampleAt = 0; trampleDirty = true;
         world?.Dispose();
@@ -603,6 +603,9 @@ sealed partial class BattleScreen
             if (FrameProf.On) FrameProf.Count("simTicks", simTicks);
             FrameProf.Begin("fxPost");
             Effects(dt * scale);
+            UpdateDebris(frameDt);
+            if (killFlash > 0) killFlash = MathF.Max(0, killFlash - frameDt * 3.2f);
+            if (streakTimer > 0) { streakTimer -= frameDt; if (streakTimer <= 0) killStreak = 0; }
             if (stepped) { PlayPlayerSounds(); TrackArrows(); Feel(); Trample(); if (battle.WallVersion != wallSeen) { wallSeen = battle.WallVersion; world.RebuildFoliage(); } }
             SpectacleFrame(dt);
             FrameProf.End("fxPost");

@@ -598,7 +598,8 @@ partial class BattleScreen
         float drawZoom = battle.Player.Type.Ammo > 0 ? 10f : 4f;
         float targetFov = 62f + (sprinting ? 5f : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f);
         camFov = MathHelper.Lerp(camFov, targetFov, 1f - MathF.Exp(-8f * dt));
-        float fov = pressFov is float pf && k > 0.5f ? pf : MathHelper.Lerp(camFov, 45f, k);
+        fovKick = MathF.Max(0f, fovKick - frameDt * 12f);
+        float fov = (pressFov is float pf && k > 0.5f ? pf : MathHelper.Lerp(camFov, 45f, k)) - fovKick * (1f - MathHelper.SmoothStep(0, 1, k));
 
         proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(fov), GraphicsDevice.Viewport.AspectRatio, 0.15f, 700);
         view = Matrix.CreateLookAt(eye, focus, Vector3.Up);

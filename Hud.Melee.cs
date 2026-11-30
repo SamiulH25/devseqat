@@ -83,21 +83,33 @@ sealed partial class Hud
         // Centre dot (bright gold during riposte/chamber window) + brief hitmarker X on hit/kill/parry.
         Rect(new Rectangle(cx - U(1), cy - U(1), U(3), U(3)), ripostePulse ? Gold : Color.White * 0.9f);
         float hitAge = B.Time - B.PlayerHit.At;
-        if (hitAge is >= 0 and < 0.16f)
+        bool isKill = B.Blows.Count > 0 && B.Blows[^1] is { OnPlayer: false, Fatal: true } fb && B.Time - fb.At < 0.28f;
+        float hitDur = isKill ? 0.26f : 0.16f;
+        if (hitAge >= 0 && hitAge < hitDur)
         {
             var ht = B.PlayerHit.Text;
-            bool isKill = B.Blows.Count > 0 && B.Blows[^1] is { OnPlayer: false, Fatal: true } fb && B.Time - fb.At < 0.18f;
             bool isSpecial = ht.StartsWith("PARRY") || ht.StartsWith("CHAMBER") || ht.Contains("GUARD BREAK");
-            bool isDmg = ht.Contains("DMG");
+            bool isDmg = ht.Contains("DMG") || ht.Contains("KILL");
             if (isKill || isSpecial || isDmg)
             {
-                float hf = 1f - hitAge / 0.16f;
+                float hf = 1f - hitAge / hitDur;
                 var hc = (isKill ? Foe : isSpecial ? Gold : Color.White) * hf;
-                float g0 = U(5), g1 = U(11);
-                Line(new Vector2(cx - g1, cy - g1), new Vector2(cx - g0, cy - g0), hc, U(2));
-                Line(new Vector2(cx + g1, cy - g1), new Vector2(cx + g0, cy - g0), hc, U(2));
-                Line(new Vector2(cx - g1, cy + g1), new Vector2(cx - g0, cy + g0), hc, U(2));
-                Line(new Vector2(cx + g1, cy + g1), new Vector2(cx + g0, cy + g0), hc, U(2));
+                float g0 = U(isKill ? 6 : 5), g1 = U(isKill ? 15 : 11);
+                float lw = U(isKill ? 3 : 2);
+                Line(new Vector2(cx - g1, cy - g1), new Vector2(cx - g0, cy - g0), hc, lw);
+                Line(new Vector2(cx + g1, cy - g1), new Vector2(cx + g0, cy - g0), hc, lw);
+                Line(new Vector2(cx - g1, cy + g1), new Vector2(cx - g0, cy + g0), hc, lw);
+                Line(new Vector2(cx + g1, cy + g1), new Vector2(cx + g0, cy + g0), hc, lw);
+                if (isKill)
+                {
+                    // Outer gilt diamond accent on fatal blows.
+                    var gc = Gold * (hf * 0.9f);
+                    float d0 = U(16), d1 = U(20);
+                    Line(new Vector2(cx - d1, cy - d1), new Vector2(cx - d0, cy - d0), gc, U(2));
+                    Line(new Vector2(cx + d1, cy - d1), new Vector2(cx + d0, cy - d0), gc, U(2));
+                    Line(new Vector2(cx - d1, cy + d1), new Vector2(cx - d0, cy + d0), gc, U(2));
+                    Line(new Vector2(cx + d1, cy + d1), new Vector2(cx + d0, cy + d0), gc, U(2));
+                }
             }
         }
 

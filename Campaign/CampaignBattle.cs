@@ -188,6 +188,7 @@ public partial class Campaign
                 foreach (var k in new[] { "arms", "armour" })
                     if (worth.TryGetValue(k, out float w)) { worth[k] = w * 0.8f; worth[rich] = worth.GetValueOrDefault(rich) + w * 0.2f; }
             if (Captain.Origin is "outlaw" or "deserter") foreach (var k in worth.Keys.ToList()) worth[k] *= 1.2f;
+            if (ConsumeIntel(losers)) { foreach (var k in worth.Keys.ToList()) worth[k] *= 1.25f; LogYours("Your tavern intel paid off (+25% spoils)."); }
             (float coin, goods) = TakeLoot(worth);
             loot += coin;
             foreach (var e in losers)
@@ -199,7 +200,7 @@ public partial class Campaign
             renown += B.RenownPerVictory + (playerTeam == 0 ? startStrength1 : startStrength0) / (B.RenownStrengthDivisor * B.ArmyScale);
             horses = r.HorsesTaken;
             S.Gold += loot + ransom + bounty;
-            foreach (var e in losers) S.LastBattleFoe = e.Id;
+            foreach (var e in losers) { S.LastBattleFoe = e.Id; S.DefeatedFoes.Add(e.Id); }
             if (Captain.Contract >= 0 && losers.Any(e => FactionsAtWar(Captain.Contract, e.Faction) || (Outlaw(e) && Map.ProvinceAt(e.Pos).Faction == Captain.Contract))) Captain.ServiceDeeds++;
             Captain.Renown += renown - GoalRenown * r.GoalsMet.Count;
             Player.Horses += horses;
@@ -301,7 +302,8 @@ public partial class Campaign
             else if (Hostile(p, Player) && !Hostile(p, enemy) && !(RegularBand(p) && setup.Side1.All(RegularBand) && setup.Side1.Sum(q => q.Men) + p.Men > BandCap)) setup.Side1.Add(p); // bands together keep to one band's cap
         }
         bool unpaid = S.UnpaidWeeks > 0;
-        setup.Player = WithCircle(WithHeroes(WithDivisions(Rules.Army("Your company", setup.Side0, (unpaid ? -15 : 0) + (Has("Rallying") ? 5 : 0))))); // callings (Callings.cs), the circle (Circle.cs)
+        bool hasIntel = setup.Side1.Any(HasIntelOn);
+        setup.Player = WithCircle(WithHeroes(WithDivisions(Rules.Army("Your company", setup.Side0, (unpaid ? -15 : 0) + (Has("Rallying") ? 5 : 0) + (hasIntel ? 6 : 0))))); // callings (Callings.cs), the circle (Circle.cs)
         setup.Enemy = WithChampion(Armies.Divide(Rules.Army(enemy.Name, setup.Side1)), enemy);
         setup.Seed = BattleSeed(enemy);
         bool scouts = setup.Side0.SelectMany(p => p.Companies).Any(c => c.Men > 0 && c.Type.Mount != null);
@@ -317,7 +319,7 @@ public partial class Campaign
             IronWill = Has("IronWill"),
             Cap = Settings.Current.BattleSize,
             PlayerWounded = S.Hours < Captain.WoundedUntil,
-            Scouted = scouts || Has("Tactician"),
+            Scouted = scouts || Has("Tactician") || hasIntel,
             EnemyDamage = Settings.Current.EnemyDamage, EnemyMorale = DuelMoraleFor(enemy),
             Ground = GroundFor(enemy, GroundChooser(enemy, setup.Side0)), // the map's field, the rain, who chose it (Ground.cs)
             EnemyAggression = SideOf(enemy) >= 0 ? Factions.Get(SideOf(enemy)).Aggression : 1.5f, // a realm's temper; brigands do not wait long

@@ -28,6 +28,7 @@ partial class MapScreen
         "REST" => C.Player.Wounded,
         "CAPTIVES" => C.PrisonerCount + C.Player.Captives.Count,
         "GARRISON" => s.Garrison.Sum(g => g.Men),
+        "CONTRACT" or "ELDERS" => C.ReadyToTurnInAt(s).Count,
         _ => 0,
     };
 

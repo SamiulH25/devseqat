@@ -219,20 +219,44 @@ public sealed class PrisonerGroup
     public int Count;
 }
 
-/// A contract from a faction's steward (B4). Kind: hunt (a lord), clear (brigands), defend (a village), scout (a town), take (a castle or town).
+/// A contract from a steward's board, village elders, lord, tavern bounty, or knight order.
 public sealed class Contract
 {
     public int Id, Target, Faction;
-    /// A lord's quest (F8): the character who asked (-1 = the steward's board); he rewards you mostly with his favour.
+    /// A lord's quest (F8): the character who asked (-1 = board/elders/tavern); he rewards you mostly with his favour.
     public int Giver = -1;
-    public string Kind = "", Text = "";
-    public float Deadline, Reward, Progress;
-    /// A village elders' job (S3): the village that asked (-1 = none); such jobs have Faction -1 and need no contract.
+    public string Kind = "", Text = "", Employer = "";
+    public float Deadline, Reward, BaseReward, AdvancePaid, Progress;
+    /// The issuing settlement (-1 = none / any friendly town). Used for return-to-turn-in.
     public int From = -1;
+    /// Objective complete, waiting to be turned in to the giver/settlement.
+    public bool Ready;
+    /// Negotiation state while on an offer board (0 = walked away).
+    public int Patience = 3, PayBumps, TimeBumps;
+    public bool AdvanceAsked;
     /// The next step of a quest of more than one step, put on your list when this one is done.
     public Contract? Then;
     /// A knight order's contract (K4): the order that gave it ("" = none); done, it raises your standing with the order.
     public string Order = "";
+}
+
+/// Actionable intel learned from a tavern rumour: gives a battle/loot edge against a target party or settlement.
+public sealed class RumorIntel
+{
+    public int TargetId;
+    public bool IsSettlement;
+    public float Until;
+    public string Label = "";
+}
+
+/// A hidden opportunity uncovered in a tavern (salvage stash on the map or a secret high-pay bounty).
+public sealed class HiddenLead
+{
+    public int Id, SettlementId, TargetPartyId = -1;
+    public string Kind = "", Title = "", Detail = "";
+    public Vector2 Pos;
+    public float Reward, Until;
+    public bool Claimed;
 }
 
 /// One of your divisions: led by a companion (LeaderChar) or by a company's sergeant (LeaderCompany).
@@ -736,6 +760,13 @@ public sealed class CampaignState
     public List<Grave> Graves = new();
     public float LastSummons = -1000;
     public int LastBattleFoe = -1;             // the last party you defeated (for hunt contracts)
+    /// All party IDs defeated by the player (reliable contract credit even across multiple fights in one hour).
+    public HashSet<int> DefeatedFoes = new();
+    /// Tavern economy & rumour impact: warmed rooms, innkeeper tip cooldowns, actionable battle intel, and hidden leads.
+    public Dictionary<int, float> TavernWarmUntil = new();
+    public Dictionary<int, float> TavernTippedUntil = new();
+    public List<RumorIntel> Intel = new();
+    public List<HiddenLead> Leads = new();
     public float LastBattleAt = -9999;         // when you last fought (the after_battle events, S6)
     /// Things the events remember (a "flag:name" effect sets name to the hour; read by the `flag:name` condition).
     public Dictionary<string, float> Flags = new();
