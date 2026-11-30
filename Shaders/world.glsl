@@ -215,7 +215,7 @@ void main()
     }
     else
     {
-        albedo *= texture2D(Detail, vUV).rgb * 1.05;
+        albedo *= mix(vec3(1.0), texture2D(Detail, vUV).rgb, 0.72) * 1.03;
         // Broad swathes tens of metres across, seen from the command view: sun-dried rises, lush dark hollows, a drift in hue.
         float sw = Noise2(vWorld.xz * 0.016 + 7.0) * 0.65 + Noise2(vWorld.xz * 0.045 + 1.0) * 0.35;
         float lush = Noise2(vWorld.xz * 0.028 + 13.0);
@@ -231,15 +231,20 @@ void main()
     {
         float m = Noise2(vWorld.xz * 3.1) * 0.6 + Noise2(vWorld.xz * 9.0) * 0.4;
         albedo *= 1.0 + (m - 0.5) * 0.45 * near;
-        // At your feet: blade-sized speckle, specks of bare soil and tiny flowers (only very close: finer would shimmer).
-        float feet = Look.y * (1.0 - smoothstep(5.0, 20.0, eyeDist));
+        // At your feet: fine painterly grass & dirt brushwork with subtle ordered dithering (zero giant blocks).
+        float feet = Look.y * (1.0 - smoothstep(10.0, 34.0, eyeDist));
         if (feet > 0.0)
         {
-            float fine = Noise2(vWorld.xz * 27.0) * 0.55 + Noise2(vWorld.xz * 61.0 + 5.0) * 0.45;
-            albedo *= 1.0 + (fine - 0.5) * 0.55 * feet;
-            albedo = mix(albedo, vec3(0.3, 0.25, 0.17), smoothstep(0.8, 0.88, Noise2(vWorld.xz * 6.5 + 2.0)) * 0.45 * feet);
-            float fleck = smoothstep(0.9, 0.95, Noise2(vWorld.xz * 15.0 + 17.0)) * smoothstep(0.55, 0.7, Noise2(vWorld.xz * 0.6 + 4.0));
-            albedo = mix(albedo, mix(vec3(0.95, 0.88, 0.4), vec3(0.95, 0.95, 0.92), step(0.5, Hash2(floor(vWorld.xz * 15.0)))), fleck * 0.7 * feet);
+            float fine = Noise2(vWorld.xz * 6.5) * 0.55 + Noise2(vWorld.xz * 19.0 + 5.0) * 0.45;
+            albedo *= 1.0 + (fine - 0.5) * 0.34 * feet;
+            float dirtN = Noise2(vWorld.xz * 1.4 + 2.0) * 0.65 + Noise2(vWorld.xz * 4.8 + 9.0) * 0.35;
+            vec2 gbp = mod(floor(gl_FragCoord.xy * 0.5), 4.0);
+            vec2 gb1 = mod(gbp, 2.0), gb2 = floor(gbp / 2.0);
+            float gbayer = (mod(2.0 * gb1.x + 3.0 * gb1.y, 4.0) * 4.0 + mod(2.0 * gb2.x + 3.0 * gb2.y, 4.0) + 0.5) / 16.0 - 0.5;
+            float dirtMask = smoothstep(0.66, 0.78, dirtN + gbayer * 0.14);
+            albedo = mix(albedo, vec3(0.36, 0.29, 0.19) * (0.88 + 0.24 * fine), dirtMask * 0.50 * feet);
+            float fleck = smoothstep(0.90, 0.95, Noise2(vWorld.xz * 11.0 + 17.0)) * smoothstep(0.55, 0.72, Noise2(vWorld.xz * 0.6 + 4.0));
+            albedo = mix(albedo, mix(vec3(0.95, 0.88, 0.42), vec3(0.95, 0.95, 0.92), step(0.5, Hash2(floor(vWorld.xz * 12.0)))), fleck * 0.55 * feet);
         }
         float patch = Noise2(vWorld.xz * 0.35 + 3.0);
         albedo = mix(albedo, albedo * vec3(1.1, 1.05, 0.78), smoothstep(0.6, 0.78, patch) * 0.7 * near);
@@ -274,10 +279,16 @@ void main()
     albedo = mix(albedo, albedo * vec3(0.78, 0.74, 0.55), vTrample * 0.6); // bruised, flattened blades
     if (Field.y < 0.5 && fieldTag > 0.5) // map fields: the edge takes the meadow's treatment, the crop keeps its colour
         albedo = mix(MapLand(albedo, vWorld.xz), albedo * (0.86 + 0.28 * texture2D(Detail, vWorld.xz * 0.12).g), smoothstep(0.0, 0.5, vColor.a));
-    if (Field.y < 0.5 && leaf > 0.5 && fieldTag < 0.5) // map canopies: leaf clumps, darker underneath and inside
+    if (leaf > 0.5 && fieldTag < 0.5) // tree & bush canopies: dithered pixel-art leaf clusters + soft painterly cel-volume
     {
-        float clump = Noise2(vWorld.xz * 1.7 + vWorld.y * 2.3) * 0.6 + Noise2(vWorld.xz * 4.1 - vWorld.y * 3.7) * 0.4;
-        albedo *= (0.74 + 0.5 * clump) * mix(0.62, 1.06, smoothstep(-0.7, 0.75, n.y));
+        vec3 lw = floor(vWorld * 10.0) / 10.0;
+        float clump = Noise2(vWorld.xz * 1.8 + vWorld.y * 2.2) * 0.55 + Noise2(lw.xz * 5.2 - lw.y * 4.7) * 0.45;
+        float leafPx = Hash2(floor(vWorld.xz * 10.0 + vWorld.y * 7.0));
+        float top = smoothstep(-0.6, 0.8, n.y);
+        float ditherLeaf = Field.y > 0.5 ? (1.0 - smoothstep(14.0, 48.0, length(vWorld - CameraPos))) : 0.0;
+        float bandedClump = mix(clump, floor((clump + (leafPx - 0.5) * 0.28) * 3.0 + 0.5) / 3.0, 0.65 * ditherLeaf);
+        vec3 volTint = mix(vec3(0.74, 0.88, 0.92), vec3(1.12, 1.08, 0.86), top);
+        albedo *= (0.76 + 0.44 * bandedClump) * volTint * mix(0.64, 1.08, top);
     }
 #endif
     // The look preset (docs/archive/WORLD_LIFE.md WL0): Palette x = saturation, y = lightness, z = warmth of the land's own colours.
@@ -305,6 +316,17 @@ void main()
     diffuse = mix(diffuse, ndl * 0.5 + 0.5, leaf * 0.6); // leaves scatter light: softer terminator
 #endif
     float shadow = ShadowAt(vWorld + n * ShadowParams.w) * CloudAt(vWorld);
+    // On the battlefield, apply subtle pixel-grid Bayer dithering to shadows and bush/terrain shading so ground & props
+    // harmonize with the cel-dithered pixel-art units.
+    if (Field.y > 0.5)
+    {
+        vec2 bp = mod(floor(gl_FragCoord.xy * 0.5), 4.0);
+        vec2 b1 = mod(bp, 2.0), b2 = floor(bp / 2.0);
+        float bayer = (mod(2.0 * b1.x + 3.0 * b1.y, 4.0) * 4.0 + mod(2.0 * b2.x + 3.0 * b2.y, 4.0) + 0.5) / 16.0 - 0.5;
+        float dFade = 1.0 - smoothstep(25.0, 75.0, length(vWorld - CameraPos));
+        shadow = mix(shadow, clamp(floor((shadow + bayer * 0.24) * 3.0 + 0.5) / 3.0, 0.0, 1.0), 0.55 * dFade);
+        diffuse = mix(diffuse, clamp(floor((diffuse + bayer * 0.14) * 4.0 + 0.5) / 4.0, 0.0, 1.0), 0.45 * dFade);
+    }
     float sunUp = clamp(-SunDir.y * 1.4, 0.0, 1.0);
     vec3 wBounce = GroundColor * (0.86 + 0.24 * sunUp) + SunColor * vec3(0.08, 0.10, 0.05) * sunUp;
     wBounce = mix(wBounce, SkyColor * 0.95 + vec3(0.22, 0.25, 0.30) * sunUp, Look.x * 0.70);

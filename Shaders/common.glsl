@@ -91,9 +91,9 @@ float Masonry(vec3 w, vec3 n, float dist)
     float u = p.x / 1.1 + row * 0.5;
     vec2 f = vec2(fract(u) * 1.1, fract(p.y / 0.55) * 0.55);
     float mortar = min(min(f.x, 1.1 - f.x), min(f.y, 0.55 - f.y));
-    float shade = (0.86 + Hash2(vec2(floor(u), row)) * 0.2) * mix(0.6, 1.0, smoothstep(0.015, 0.045, mortar));
-    shade *= 0.88 + 0.12 * Noise2(vec2(w.x * 0.9 + w.z * 0.9, w.y * 0.12));
-    return mix(shade, 0.95, smoothstep(50.0, 120.0, dist));
+    float shade = (0.78 + Hash2(vec2(floor(u), row)) * 0.30) * mix(0.45, 1.0, smoothstep(0.02, 0.065, mortar));
+    shade *= 0.86 + 0.14 * Noise2(vec2(w.x * 0.9 + w.z * 0.9, w.y * 0.12));
+    return mix(shade, 0.95, smoothstep(80.0, 200.0, dist));
 }
 
 // Distance fog, thinner on high ground, tinted warm toward the sun.

@@ -413,14 +413,36 @@ sealed partial class World : IDisposable
 
     Texture2D BuildDetail()
     {
+        const int S = 256;
         var rng = new Random(t.Seed + 5);
-        var data = new Color[64 * 64];
-        for (int i = 0; i < data.Length; i++)
+        var baseN = new float[S * S];
+        for (int i = 0; i < baseN.Length; i++) baseN[i] = (float)rng.NextDouble();
+        float Sample(float x, float y)
         {
-            int g = 214 + rng.Next(-22, 23) + (rng.Next(9) == 0 ? -30 : 0);
-            data[i] = new Color(g, g, g);
+            int x0 = ((int)MathF.Floor(x) % S + S) % S, y0 = ((int)MathF.Floor(y) % S + S) % S;
+            int x1 = (x0 + 1) % S, y1 = (y0 + 1) % S;
+            float fx = x - MathF.Floor(x), fy = y - MathF.Floor(y);
+            float a = baseN[y0 * S + x0] * (1 - fx) + baseN[y0 * S + x1] * fx;
+            float b = baseN[y1 * S + x0] * (1 - fx) + baseN[y1 * S + x1] * fx;
+            return a * (1 - fy) + b * fy;
         }
-        return Art.Mipped(gd, data, 64);
+        var data = new Color[S * S];
+        for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                // Multi-scale painterly grass & earth texture: soft clumps + fine directional grass tufts, no blocky grid.
+                float broad = Sample(x * 0.0625f, y * 0.0625f);
+                float mid = Sample(x * 0.25f + 11f, y * 0.25f + 7f);
+                float blade = Sample(x * 0.85f, y * 0.42f + 3f);
+                float speck = baseN[y * S + x];
+                float v = broad * 0.34f + mid * 0.34f + blade * 0.22f + speck * 0.10f;
+                // Subtle warm/cool hue variation encoded directly in the detail tile (lush green vs dry straw/earth)
+                int r = Math.Clamp((int)(192 + (v - 0.5f) * 76 + (mid - 0.5f) * 24), 130, 252);
+                int g = Math.Clamp((int)(202 + (v - 0.5f) * 72 + (blade - 0.5f) * 22), 140, 255);
+                int b = Math.Clamp((int)(178 + (v - 0.5f) * 62 - (mid - 0.5f) * 18), 118, 240);
+                data[y * S + x] = new Color(r, g, b);
+            }
+        return Art.Mipped(gd, data, S);
     }
 
     (Color[], int) BuildMinimap()

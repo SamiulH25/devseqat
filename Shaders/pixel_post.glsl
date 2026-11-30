@@ -50,24 +50,48 @@ void main()
     float maxNA = max(max(ndL.a, ndR.a), max(ndU.a, ndD.a));
 
     bool transparentBg = OutlineCfg.w > 0.5;
+    float outAlpha = 1.0;
     if (!isUnit)
     {
-        // Case 1: Outer 1-pixel ink silhouette drawn cleanly around every unit & horse!
-        // Drawn on the background pixel immediately bordering a unit so thin weapons/legs are never eaten away.
+        // Case 1: Adaptive 1-pixel tinted navy-charcoal silhouette around units & horses.
+        // Naturally fades in opacity on distant crowds and thin features (spears, sword blades, banner poles)
+        // so formations stay crisp without black visual noise.
         if (maxNA > 0.005 && OutlineCfg.x > 0.01)
         {
-            // Pick the closest bordering unit pixel to tint the ink outline harmoniously.
             vec2 bestOff = vec2(-Texel.x, 0.0);
             float bestA = ndL.a;
             if (ndR.a > bestA) { bestA = ndR.a; bestOff = vec2(Texel.x, 0.0); }
             if (ndU.a > bestA) { bestA = ndU.a; bestOff = vec2(0.0, -Texel.y); }
             if (ndD.a > bestA) { bestA = ndD.a; bestOff = vec2(0.0, Texel.y); }
+
+            // Measure feature thickness along bestOff: 1px spears/poles/bows fade strongly, solid torsos stay crisp.
+            float beyond1 = texture2D(NormDepth, puv + bestOff * 2.0).a;
+            float beyond2 = texture2D(NormDepth, puv + bestOff * 3.0).a;
+            float thinFade = beyond1 > 0.005 ? (beyond2 > 0.005 ? 1.0 : 0.48) : 0.16;
+            // Adaptive depth fade: foreground stays crisp, mid-range softens, distant crowds drop outlines cleanly.
+            float distFade = smoothstep(0.18, 0.52, bestA);
+            float outlineAlpha = clamp(OutlineCfg.x * distFade * thinFade * 0.82, 0.0, 0.84);
+
             vec3 uCol = texture2D(Scene, puv + bestOff).rgb;
-            vec3 ink = mix(uCol * 0.20, vec3(0.07, 0.06, 0.10), 0.58);
-            // Far off the ink turns to a deep shade of the man's own colour, so an army is no black smear. It is never
-            // blended with the ground: a half-drawn outline reads as blur.
-            ownDepth = bestA;
-            col = mix(uCol * 0.42, ink, smoothstep(0.05, 0.16, bestA));
+            // Dark navy-charcoal ink (#1C263B) harmonized with the unit's own albedo — never stark black.
+            vec3 ink = mix(max(uCol * 0.42, vec3(0.07, 0.09, 0.14)), vec3(0.12, 0.16, 0.24), 0.62);
+            if (transparentBg)
+            {
+                if (outlineAlpha < 0.09)
+                {
+                    if (DepthAB.x != 0.0) discard;
+                    gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
+                    return;
+                }
+                col = ink;
+                outAlpha = outlineAlpha;
+                if (outlineAlpha > 0.42) ownDepth = bestA;
+            }
+            else
+            {
+                col = mix(col, ink, outlineAlpha);
+                if (outlineAlpha > 0.42) ownDepth = bestA;
+            }
         }
         else if (transparentBg)
         {
@@ -82,11 +106,11 @@ void main()
         // Smooth joints (knees, elbows, horse neck) have continuous depth -> ZERO ugly boxes across joints!
         float closerDiff = maxNA - ndC.a;
         float depthThresh = 0.015 + 0.028 * ndC.a; // perspective-scaled depth step
-        float nearWeight = smoothstep(0.08, 0.24, ndC.a); // soften internal edges at far Command Overview zoom
+        float nearWeight = smoothstep(0.22, 0.54, ndC.a); // soften internal edges in crowds and Command Overview
         if (closerDiff > depthThresh && OutlineCfg.y > 0.01)
         {
-            vec3 ink = mix(col * 0.26, vec3(0.08, 0.07, 0.11), 0.45);
-            col = mix(col, ink, OutlineCfg.y * 0.85 * nearWeight);
+            vec3 ink = mix(max(col * 0.44, vec3(0.08, 0.10, 0.16)), vec3(0.13, 0.17, 0.26), 0.56);
+            col = mix(col, ink, OutlineCfg.y * 0.68 * nearWeight);
         }
         else if (OutlineCfg.z > 0.01 && nearWeight > 0.05)
         {
@@ -117,7 +141,7 @@ void main()
                 }
             }
 
-            if (convex > 0.30) col *= 1.0 + OutlineCfg.z * 0.20 * nearWeight;
+            if (convex > 0.36) col *= 1.0 + OutlineCfg.z * 0.16 * nearWeight;
             else if (concave > 0.38) col *= 1.0 - OutlineCfg.z * 0.14 * nearWeight;
 
             // 4-tap diagonal contact AO + half-res SSGI-Lite (1-bounce color bleeding from nearby sunlit surfaces)
@@ -209,7 +233,7 @@ void main()
         }
         col = mix(col, vec3(1.0), Moment.z);
     }
-    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), outAlpha);
     // Their depth goes into the scene with them, so what is drawn next (the fallen, dropped arms, arrows, dust, rings) is
     // hidden behind a man who stands in front of it. A little deep, so marks at his feet are not cut by his boots.
     if (DepthAB.x != 0.0 && ownDepth > 0.0)

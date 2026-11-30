@@ -86,8 +86,8 @@ public static class Variety
         if (look.Face != "man") return look;
         int visage = Visage(t.Culture, seed);
         int helm = keepKit ? 0 : Pick(seed, 1, look.Head, HelmKin, 0.45f);
-        int body = keepKit ? 0 : Pick(seed, 3, look.Body, BodyKin, 0.40f);
-        int shield = keepKit ? 0 : Pick(seed, 4, look.Shield, ShieldKin, 0.40f);
+        int body = keepKit ? 0 : Pick(seed, 3, look.Body, BodyKin, 0.55f);
+        int shield = keepKit ? 0 : Pick(seed, 4, look.Shield, ShieldKin, 0.55f);
         int legs = keepKit ? 0 : Pick(seed, 5, look.Legs, LegKin, 0.35f);
         int feet = keepKit ? 0 : Pick(seed, 6, look.Feet, BootKin, 0.40f);
         int weapon = keepKit ? 0 : Pick(seed, 2, look.Weapon, WeaponKin, 0.35f);

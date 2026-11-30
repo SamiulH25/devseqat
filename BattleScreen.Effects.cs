@@ -111,10 +111,23 @@ partial class BattleScreen
     void LeaveMarks()
     {
         bool wet = battle.Weather.Rain > 0.3f;
+        var eye2 = new Vector2(eye.X, eye.Z);
         foreach (var (cue, at) in battle.Sounds)
-            if (Synth.DrawsBlood(cue) && fx.NextSingle() < 0.45f)
-                AddMark(at + new Vector2(fx.NextSingle() - 0.5f, fx.NextSingle() - 0.5f) * 0.8f, 0.6f + fx.NextSingle() * 0.5f, new Color(255, 255, 255), true);
-            else if (Synth.HeavyImpact(cue))
+            if (Synth.DrawsBlood(cue))
+            {
+                if (fx.NextSingle() < 0.45f)
+                    AddMark(at + new Vector2(fx.NextSingle() - 0.5f, fx.NextSingle() - 0.5f) * 0.8f, 0.6f + fx.NextSingle() * 0.5f, new Color(255, 255, 255), true);
+                if (Vector2.DistanceSquared(at, eye2) < 48f * 48f && fx.NextSingle() < 0.25f)
+                {
+                    Spray(at, 1.0f, 2, new Color(158, 22, 20), 2.1f, 1.1f, 0.22f, true, 0.25f);
+                    Spray(at, 0.10f, 2, wet ? new Color(92, 78, 58) : new Color(188, 172, 134), 1.8f, 0.7f, 0.42f, false, 0.85f);
+                }
+            }
+            else if (cue is Cue.Clash or Cue.BlockMetal or Cue.ParrySteel or Cue.RiposteRing or Cue.ChampionClash && Vector2.DistanceSquared(at, eye2) < 50f * 50f && fx.NextSingle() < 0.35f)
+            {
+                AddSparkFlash(at, 1.15f, 0.28f, new Color(255, 240, 185));
+            }
+            else if (Synth.HeavyImpact(cue) || cue == Cue.TrollSweep)
             {
                 AddMark(at, 1.4f + fx.NextSingle() * 0.8f, wet ? new Color(70, 56, 40) : new Color(118, 98, 70), false);
                 Spray(at, 0.12f, 10, wet ? new Color(96, 82, 60) : new Color(192, 176, 138), 5.0f, 1.8f, 0.52f, false, 1.25f); // wide impact dust wave (P4.2)
