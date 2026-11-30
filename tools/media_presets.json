@@ -1,0 +1,227 @@
+{
+  "default_resolution": "1920x1080",
+  "press_scenes": {
+    "golden-hills": {
+      "kind": "battle",
+      "title": "Golden Hour Hills Clash",
+      "alt": "Medieval armies clashing across sunlit rolling hills in Ironfield",
+      "tags": [
+        "battle",
+        "hero",
+        "gallery"
+      ],
+      "env": {
+        "IRONFIELD_PRESS": "7",
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "17,0,0",
+        "IRONFIELD_MEN": "260",
+        "IRONFIELD_LEVELS": "4,4",
+        "IRONFIELD_PRESS_FILTER": "01-array-low,06-horse,09-contact-close,11-melee-close,16-field-high"
+      }
+    },
+    "rainy-river": {
+      "kind": "battle",
+      "title": "Stormy River Crossing",
+      "alt": "Infantry lines fighting in driving rain beside a river crossing",
+      "tags": [
+        "battle",
+        "weather",
+        "gallery"
+      ],
+      "env": {
+        "IRONFIELD_PRESS": "19",
+        "IRONFIELD_GROUND": "river",
+        "IRONFIELD_WEATHER": "14,0.8,0.25",
+        "IRONFIELD_MEN": "220",
+        "IRONFIELD_LEVELS": "3,3",
+        "IRONFIELD_PRESS_FILTER": "01-array-low,09-contact-close,11-melee-close"
+      }
+    },
+    "dusk-magic": {
+      "kind": "battle",
+      "title": "Dusk Spellcraft & Melee",
+      "alt": "Battlefield magic illuminating medieval ranks at dusk",
+      "tags": [
+        "battle",
+        "magic",
+        "gallery"
+      ],
+      "env": {
+        "IRONFIELD_PRESS": "31",
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "19.5,0,0.1",
+        "IRONFIELD_MEN": "220",
+        "IRONFIELD_LEVELS": "4,4",
+        "IRONFIELD_MAGES": "galdr_masters:0:12,crimson_crones:1:12",
+        "IRONFIELD_PRESS_FILTER": "01-array-low,09-contact-close,11-melee-close"
+      }
+    },
+    "snow-ridge": {
+      "kind": "battle",
+      "title": "Winter Ridge Stand",
+      "alt": "Armored infantry holding a snowy ridge in Ironfield",
+      "tags": [
+        "battle",
+        "winter",
+        "gallery"
+      ],
+      "env": {
+        "IRONFIELD_PRESS": "42",
+        "IRONFIELD_GROUND": "Ridge",
+        "IRONFIELD_WEATHER": "11,0.3,0.15",
+        "IRONFIELD_MEN": "240",
+        "IRONFIELD_LEVELS": "4,3",
+        "IRONFIELD_PRESS_FILTER": "01-array-low,04-captain,11-melee-close"
+      }
+    },
+    "campaign-world": {
+      "kind": "campaign",
+      "title": "Campaign Map, Tavern & Contracts",
+      "alt": "Ironfield campaign world map and settlement screens",
+      "tags": [
+        "campaign",
+        "ui",
+        "gallery"
+      ],
+      "env": {
+        "IRONFIELD_MAP_HOUR": "11",
+        "IRONFIELD_TOWN_ONLY": "1"
+      },
+      "keep_files": [
+        "town-street.png",
+        "town-tavern.png",
+        "town-contract.png",
+        "castle-street.png"
+      ]
+    },
+    "title-screen": {
+      "kind": "title",
+      "title": "Title Screen",
+      "alt": "Ironfield title screen",
+      "tags": [
+        "title",
+        "brand"
+      ],
+      "env": {},
+      "keep_files": [
+        "title.png"
+      ]
+    }
+  },
+  "broll_clips": {
+    "hero-loop": {
+      "preset": "hero-loop",
+      "seconds": 5,
+      "fps": 30,
+      "seed": 7,
+      "title": "Website Hero Loop",
+      "alt": "Sweeping ambient battle overlook loop for the Ironfield homepage",
+      "tags": [
+        "web",
+        "hero",
+        "loop"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "17,0,0",
+        "IRONFIELD_MEN": "240",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    },
+    "clash-orbit": {
+      "preset": "clash-orbit",
+      "seconds": 6,
+      "fps": 30,
+      "seed": 11,
+      "title": "Melee Clash Orbit",
+      "alt": "Orbital crane shot around the thick of medieval melee combat",
+      "tags": [
+        "trailer",
+        "broll",
+        "melee"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "16.5,0,0",
+        "IRONFIELD_MEN": "260",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    },
+    "march-dolly": {
+      "preset": "march-dolly",
+      "seconds": 5,
+      "fps": 30,
+      "seed": 14,
+      "title": "Advancing Front Line Dolly",
+      "alt": "Low sweeping dolly across advancing medieval ranks",
+      "tags": [
+        "trailer",
+        "broll",
+        "march"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "17.2,0,0",
+        "IRONFIELD_MEN": "260",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    },
+    "charge-pan": {
+      "preset": "charge-pan",
+      "seconds": 5,
+      "fps": 30,
+      "seed": 21,
+      "title": "Cavalry Charge Tracking Pan",
+      "alt": "Low-angle tracking shot of heavy cavalry charging the flank",
+      "tags": [
+        "trailer",
+        "broll",
+        "cavalry"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "15,0,0",
+        "IRONFIELD_MEN": "260",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    },
+    "captain-follow": {
+      "preset": "captain-follow",
+      "seconds": 6,
+      "fps": 30,
+      "seed": 9,
+      "title": "Captain Over-the-Shoulder Action",
+      "alt": "Third-person melee combat following the captain through the line",
+      "tags": [
+        "trailer",
+        "broll",
+        "action"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "16,0,0",
+        "IRONFIELD_MEN": "220",
+        "IRONFIELD_LEVELS": "4,3"
+      }
+    },
+    "overlook-crane": {
+      "preset": "overlook-crane",
+      "seconds": 6,
+      "fps": 30,
+      "seed": 17,
+      "title": "Battlefield Crane Descent",
+      "alt": "Sweeping crane descending over the full battlefield",
+      "tags": [
+        "trailer",
+        "broll",
+        "overview"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "river",
+        "IRONFIELD_WEATHER": "16.8,0,0.08",
+        "IRONFIELD_MEN": "280",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    }
+  }
+}

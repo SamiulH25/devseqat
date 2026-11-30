@@ -252,11 +252,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Arrows.cs (160 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
 
+## BattleScreen.Broll.cs (208 lines)
+- **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:44, BrollScript:51, CaptureBrollAnchor:96, ApplyBrollCamera:115
+
 ## BattleScreen.Controls.cs (701 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:169, WheelSector:271, CapSector:272, Sector:273, CommandControls:280, CommandCursor:478, BoxOf:496, OnScreen:498, PickSquad:505, GroundUnderMouse:519, GroundUnder:521, UpdateCamera:533, PullCameraIn:610, SegSegT:649, SegCircleT:661, SegObbT:675
 
-## BattleScreen.cs (790 lines)
-- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:234, StageCommandView:250, BenchStage:260, FinishCampaignBattle:301, BeginQuickBattle:317, NewBattle:345, WithMages:390, SetWorld:398, SetCommand:414, Pressed:428, Update:436, PlaySounds:591, PlayPlayerSounds:620, Soundscape:642, SyncHud:736, MenuChoice:771
+## BattleScreen.cs (793 lines)
+- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:138, Load:152, QuickGround:186, BeginCampaign:196, StartDeployment:234, StageCommandView:250, BenchStage:260, FinishCampaignBattle:301, BeginQuickBattle:317, NewBattle:345, WithMages:391, SetWorld:399, SetCommand:415, Pressed:429, Update:437, PlaySounds:594, PlayPlayerSounds:623, Soundscape:645, SyncHud:739, MenuChoice:774
 
 ## BattleScreen.Debris.cs (164 lines)
 - **BattleScreen** (class, L7): ResetDebris:30, SpawnKillDebris:33, UpdateDebris:98, DrawDebris3D:151
@@ -311,8 +314,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Planning.cs (157 lines)
 - **BattleScreen** (class, L9): ClampToZone:23, BeginFight:32, PlanningFrame:49, TurnDeployed:61, GrabDeployed:87, DragDeployed:99, DeployBoundary:129
 
-## BattleScreen.Press.cs (194 lines)
-- **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:78, Aim:102, Blocked:116, Behind:137, Over:145, Captain:152, Horse:163, Volley:174, Hot:184
+## BattleScreen.Press.cs (203 lines)
+- **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
 ## BattleScreen.Shots.cs (1078 lines)
 - **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:474, BeastScene:514, readonly:536, readonly:544, PoseSheet:554, GripSheet:628, ShooterSheet:652, StanceSheet:684, LifeSheet:705, Clash:738, MarkedScene:765, NamedScene:792, HuntedScene:826, ArrowScene:853, MagicScene:889, SpectacleScene:940, WorkScene:990, StageCast:1046, Gallery:1054
@@ -1177,8 +1180,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SaveScreen.cs (286 lines)
 - **SaveScreen** (class, L10): Show:29, Close:39, Draw:47, CampaignRow:155, SaveRow:177, Card:195, TypeName:235, NameBox:245, Thumb:258, Ago:277
 
-## ScreenHost.cs (1238 lines)
-- **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:94, ApplyVideo:113, OpenSettings:123, LoadContent:125, StartCampaign:195, Load:225, FinishLoading:241, ContinueCampaign:265, LoadSave:272, QuickBattle:281, QuickBattle:288, OpenQuickBattle:294, StartCampaignBattle:300, FinishCampaignBattle:310, CycleQuality:318, Update:322, DrawCursor:385, Draw:405, EndDraw:468, Fade:476, CaptureShot:506, readonly:533, RestoreTavernTown:546, StagingRefused:553, PlaceShots:560, LegendShots:625, SaveShots:652, CampShots:667, EncounterShots:701, EventShots:732, CampaignShots:766
+## ScreenHost.cs (1275 lines)
+- **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:94, ApplyVideo:121, OpenSettings:131, LoadContent:133, StartCampaign:203, Load:233, FinishLoading:249, ContinueCampaign:273, LoadSave:280, QuickBattle:289, QuickBattle:296, OpenQuickBattle:302, StartCampaignBattle:308, FinishCampaignBattle:318, CycleQuality:326, Update:330, DrawCursor:393, Draw:413, EndDraw:476, Fade:484, CaptureBrollFrame:517, OnExiting:535, CaptureShot:542, readonly:570, RestoreTavernTown:583, StagingRefused:590, PlaceShots:597, LegendShots:662, SaveShots:689, CampShots:704, EncounterShots:738, EventShots:769, CampaignShots:803
 
 ## ScreenHost.Opening.cs (119 lines)
 - **ScreenHost** (class, L7): Boot:15, OpenGame:21, PlayFilm:27, ToTitle:34, OpenNewCampaign:37, OpeningShots:61

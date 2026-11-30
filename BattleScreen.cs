@@ -145,7 +145,7 @@ sealed partial class BattleScreen
     public Battle Battle => battle;
     public bool InCampaign => campaignBattle != null;
     public string? PendingShot { get => pendingShot; set => pendingShot = value; }
-    public bool HasShots => shotDir != null;
+    public bool HasShots => shotDir != null || BrollActive;
 
     Ui tipUi = null!;
 
@@ -345,7 +345,8 @@ sealed partial class BattleScreen
     public void NewBattle()
     {
         // Stand-in for the campaign map: both armies arrive with companies upgraded to some level (1-4).
-        int seed = shotDir != null ? PressSeed ?? 7 : Environment.TickCount;
+        InitBroll();
+        int seed = BrollActive ? brollSeed : shotDir != null ? PressSeed ?? 7 : Environment.TickCount;
         var rng = new Random(seed);
         var levels = (Environment.GetEnvironmentVariable("IRONFIELD_LEVELS") ?? (shotDir != null ? "4,3" : "")).Split(',');
         int mine = int.TryParse(levels[0], out var l0) ? l0 : rng.Next(1, 5);
@@ -365,7 +366,7 @@ sealed partial class BattleScreen
             new BattleOptions
             {
                 EnemyDamage = Settings.Current.EnemyDamage, Weather = weather, Cap = Math.Max(Settings.Current.BattleSize, men * 2 + 20),
-                Ground = QuickGround(rng), AuraTier = auraTier, Forms = forms, AutoPlayer = PressSeed != null && shotDir != null,
+                Ground = QuickGround(rng), AuraTier = auraTier, Forms = forms, AutoPlayer = (PressSeed != null && shotDir != null) || BrollActive,
             });
         battle.StartRecording(seed);
         replaySaved = false;
@@ -435,6 +436,7 @@ sealed partial class BattleScreen
     /// One frame of the battle (the host has already updated the controls).
     public void Update(float dt)
     {
+        if (BrollFixedDt() is float bdt) dt = bdt;
         pkb = kb; pms = ms;
         kb = Keyboard.GetState(); ms = Mouse.GetState();
         realTime += dt;
@@ -579,7 +581,8 @@ sealed partial class BattleScreen
         if (soundscapeAcc >= 0.1f || battle.Winner >= 0) { soundscapeAcc = 0; Soundscape(); }
         blend = PlanningFrame(dt) ?? Math.Clamp(blend + (command ? dt : -dt) / BlendTime, 0, 1); // the drop onto the captain runs its own time
         frameDt = dt;
-        if (shotDir != null) { shotFrames++; if (PressSeed != null) PressScript(); else ShotScript(); hudSynced = false; }
+        if (BrollActive) { BrollScript(); hudSynced = false; }
+        else if (shotDir != null) { shotFrames++; if (PressSeed != null) PressScript(); else ShotScript(); hudSynced = false; }
         UpdateCamera();
     }
 
