@@ -219,3 +219,15 @@ Size: large, the biggest battle change since the combat overhaul.
 - **SE4 / SE5 (Defence & assault):** Towers shoot arrows/springald bolts; closed defender gates pour burning oil / drop stones (rams' roofs shelter crew by 75%); defenders fall back in layers (wall -> street mouth -> heart) with a reserve dispatched to the hottest threat; dynamic `RaiseLadder` (can be pushed off by defenders before locking in).
 - **SE6 / SE8 (Campaign sieges & auto-resolve):** Tight vs loose encirclement (`TightEncirclement`), camp sickness past 14 days, `MineSap` (+1 breach), `FillDitch` (clears `HasDitch`), AI garrison sallies, `OfferTerms` honourable surrender, and post-storm `StormChoice` (`Occupy` / `Ransom` / `Sack`, surfaced in `MapScreen.Report.cs` `ResultsPanel`). `WallFactor` weighs supplies, saps, and filled ditches.
 - **Tests:** `SectionsAndBreaches`, `TrebuchetBreaches`, `RamAtGate`, `TowerDocks`, `WallEnginesShoot`, `SiegeCaptureAndTimeout`, `SiegeCampaignWorks`, `SiegeBattle`, `EngineBreaksGate`, `FieldsStyled`, `ReplayExact`.
+
+## As rebuilt (2026-12-01, in progress)
+
+Code: `BattleAssault.cs` (carried ladders, the storm's AI), `BattleGarrison.cs` (the defence), `Fortress.cs` (`Lift`, stairs, bars),
+`World.Fortress.cs` + `World.FortressTown.cs` (meshes), `BattleScreen.Siege.cs` (ladders, flying stone, fire), `Hud.Siege.cs` (objective chain, marks, proclamations).
+Ground height is `Terrain.BaseHeight`; walls, stairs and rubble add `Fortress.Lift` on top (`Terrain.Height`).
+Tuned & checked (2026-12-01):
+- Gate & engine pacing: scaled `GateHp` in `QuickBattleConfig.cs` and `CampaignSiege.cs` (2900 town / 3200 castle / 4300 great castle), excluded engine crews from hand-battering in `BattleSiege.Batter`, tuned hand-battering and ram/mangonel/trebuchet wall damage (`Data/engines.json`), released ram crew when the gate breaks, and required nearby friendly men to man wall towers. Ladders now hook at ~24 s, siege towers dock at ~60 s, and rams break town gates at ~73-77 s (or attackers take the gatehouse from inside first).
+- Assault AI & wall enforcement: coordinated close staging (shield-walled while waiting), harder-to-shove ladders once climbers are on them, garrison horse kept strictly inside away from gate openings, and `NudgePos` in `BattleCombat.cs` so melee knockback/recoil never pushes units across wall bars.
+- Visual check (`IRONFIELD_PLACES=1:field` across all 14 culture styles, towns/castles/villages): fixed corner towers overlapping gate towers in `Fortress.BuildRing` and widened landmark stair clearance so stairs no longer clip into keeps/minarets.
+- Tests: `SiegeBattle`, `RamAtGate`, `EngineBreaksGate`, and new `SiegeLaddersStairsAndHorse` all pass.
+- Still open: siege camp art, `CLAUDE.md` file guide & `README` updates.

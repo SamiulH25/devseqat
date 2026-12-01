@@ -103,7 +103,7 @@ public static partial class SelfTest
         Check(Vector2.Distance(e.Pos, e.Goal) < 0.5f, "the ram reaches the gate");
         Check(e.GateDamage > 0 && with < without, "the ram brings the gate down sooner");
         var crewman = e.Crew.Units.First(u => u.Active && Vector2.Distance(u.Pos, e.Pos) < 3);
-        var archer = b.Units.First(u => u.Team == 1 && u.Active && u.Ammo > 0);
+        var archer = b.Units.FirstOrDefault(u => u.Team == 1 && u.Active && u.Ammo > 0) ?? b.Units.First(u => u.Team == 1 && u.Active);
         float hp = crewman.Hp;
         b.Hit(archer, crewman, 20, true);
         Check(crewman.Hp > hp - 20 * 0.5f, "arrows hardly hurt men under the ram's roof");
@@ -215,5 +215,41 @@ public static partial class SelfTest
         Check(c.PendingStorm == castle.Id, "winning a storm sets PendingStorm for Occupy/Ransom/Sack");
         c.StormChoice(castle, Campaign.StormAction.Sack);
         Check(c.PendingStorm == -1 && c.S.Gold > goldBefore && castle.Unrest > 0, "sacking grants gold and adds unrest");
+    }
+
+    /// Carried ladders go up before the gate breaks, men use the wall stairs, garrison horse stay inside, and nobody clips a wall.
+    static void SiegeLaddersStairsAndHorse()
+    {
+        var cfg = QuickBattleConfig.FromPreset("TOWN SIEGE", 777);
+        var (seed, pArmy, eArmy, opts) = cfg.Build();
+        opts.AutoPlayer = true;
+        opts.PlayerWounded = true;
+        var b = new Battle(seed, pArmy, eArmy, opts);
+        var w = b.Wall!;
+        float firstLadder = -1, towerDock = -1, gateFall = -1;
+        int illegal = 0, defHorseOut = 0, stairUses = 0;
+        var prev = new Dictionary<Unit, Vector2>();
+        for (int step = 0; step < 60 * 110 && b.Winner < 0; step++)
+        {
+            b.Update(1 / 60f);
+            if (firstLadder < 0 && w.Ladders.Any(l => l.Up)) firstLadder = b.Time;
+            if (towerDock < 0 && w.Ramps.Count > 0) towerDock = b.Time;
+            if (gateFall < 0 && w.MainGate.Open) gateFall = b.Time;
+            foreach (var u in b.Units)
+            {
+                if (!prev.TryGetValue(u, out var p0)) { prev[u] = u.Pos; continue; }
+                prev[u] = u.Pos;
+                if (!u.Active) continue;
+                if (!w.MayCross(u, p0, u.Pos, out _)) illegal++;
+                if (u.Team == 1 && u.Mounted && !w.Inside(u.Pos)) defHorseOut++;
+                if (w.Stairs.Any(st => Vector2.DistanceSquared(u.Pos, st.Top + st.Dir * (st.Run * 0.5f)) < (st.Run * 0.5f) * (st.Run * 0.5f))) stairUses++;
+            }
+        }
+        Console.WriteLine($"town storm: ladder={firstLadder:0.0}s tower={towerDock:0.0}s gate={gateFall:0.0}s illegal={illegal} horseOut={defHorseOut} stairs={stairUses}");
+        Check(firstLadder > 0 && firstLadder < 45f, $"ladders are carried and raised in time ({firstLadder:0.0}s)");
+        Check(towerDock > 0 && (gateFall < 0 || firstLadder < gateFall - 25f), $"ladders and tower matter before the gate falls (ladder {firstLadder:0.0}s, tower {towerDock:0.0}s, gate {gateFall:0.0}s)");
+        Check(stairUses > 0, "units use wall stairs");
+        Check(defHorseOut == 0, $"garrison horse stay inside ({defHorseOut})");
+        Check(illegal == 0, $"nobody crosses a wall illegally ({illegal})");
     }
 }

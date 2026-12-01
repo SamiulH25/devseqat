@@ -99,7 +99,7 @@ public sealed class FortressSpec
         {
             if (l.W <= 0 || l.D <= 0) continue;
             var pos = MapPt(l.Pos);
-            float w = Math.Clamp(l.W * 2.2f, 3.5f, 14f), d = Math.Clamp(l.D * 2.2f, 3.0f, 12f);
+            float w = Math.Clamp(l.W * sc * 0.6f, 4f, 14f), d = Math.Clamp(l.D * sc * 0.6f, 3.6f, 12f);
             if (l.Use is LotUse.Camp or LotUse.Fire)
             {
                 if (pos.Y < 8 && MathF.Abs(pos.X) < 130 && pos.Y > -130)
@@ -108,7 +108,7 @@ public sealed class FortressSpec
             }
             if (l.Use is LotUse.Suburb or LotUse.Works or LotUse.Engine) continue;
             // Keep buildings strictly inside the ring, clear of the wall walkway (7 m), gates (10 m) and heart (11 m).
-            if (!Fortress.PointInPoly(ring, pos) || Fortress.PolyDist(ring, pos) < 7.5f + MathF.Max(w, d) * 0.45f) continue;
+            if (!Fortress.PointInPoly(ring, pos) || Fortress.PolyDist(ring, pos) < 8.5f + MathF.Max(w, d) * 0.45f) continue;
             if (Vector2.Distance(pos, heart) < 11f + MathF.Max(w, d) * 0.4f) continue;
             if (gates.Any(g => Vector2.Distance(pos, g.At) < 11f)) continue;
             lots.Add(new FortressLotSpec(pos, l.Yaw + angle, w, d, l.Use));
@@ -168,18 +168,21 @@ public sealed class FortressSpec
         // Landmark on the north side of the market square.
         lots.Add(new FortressLotSpec(heart + new Vector2(0, 16), 0, 10, 8, LotUse.Landmark));
 
-        // Houses arranged in blocks along the streets, leaving 11 m avenues from every gate to the square and a 9 m wall lane.
-        for (float y = center.Y - rad + 14; y <= center.Y + rad - 14; y += 13.5f)
-            for (float x = -rad + 14; x <= rad - 14; x += 13.5f)
+        // Rows of houses round the square, back to back, a lane between each pair of rows; the streets from the gates and three
+        // cross lanes cut through them.
+        foreach (float row in new[] { 23f, 31f, 44f, 52f })
+            for (float a = 0; a < MathF.Tau - 0.05f;)
             {
-                var p = new Vector2(x + (r.NextSingle() - 0.5f) * 2.2f, y + (r.NextSingle() - 0.5f) * 2.2f);
-                if (!Fortress.PointInPoly(ring, p) || Fortress.PolyDist(ring, p) < 11.5f) continue;
-                if (Vector2.Distance(p, heart) < 17f) continue;
-                if (gates.Any(g => Fortress.SegDist(g.At, heart, p) < 8.5f)) continue;
-                if (lots.Any(o => Vector2.Distance(o.Pos, p) < 9.5f)) continue;
-                float w = 5.5f + r.NextSingle() * 2.5f, d = 4.2f + r.NextSingle() * 1.8f;
-                float yaw = r.Next(4) * MathHelper.PiOver2;
-                lots.Add(new FortressLotSpec(p, yaw, w, d, LotUse.House));
+                float w = 6.2f + r.NextSingle() * 2.4f, d = 5.6f + r.NextSingle() * 1.2f;
+                float mid = a + (w / 2) / row;
+                a += (w + 0.5f) / row;
+                var p = heart + new Vector2(MathF.Cos(mid), MathF.Sin(mid)) * row;
+                float half = MathF.Max(w, d) * 0.5f;
+                if (!Fortress.PointInPoly(ring, p) || Fortress.PolyDist(ring, p) < 10.5f + half) continue;
+                if (gates.Any(g => Fortress.SegDist(g.At, heart, p) < 5.6f + half)) continue;
+                if (MathF.Abs(MathF.IEEERemainder(mid - 0.45f, MathF.Tau / 5)) * row < 2.6f + w / 2 && row > 25) continue; // the cross lanes
+                if (Vector2.Distance(lots[0].Pos, p) < 8f + half) continue;
+                lots.Add(new FortressLotSpec(p, mid + MathF.PI / 2, w, d, LotUse.House));
             }
 
         return new FortressSpec
@@ -425,7 +428,12 @@ public sealed class WallSegment
     public float Hp, MaxHp;
     public bool IsGate, IsPalisade;
     public int GateIndex = -1;
+    /// The walkway's back edge, mitred at the ring's corners so it runs on without a gap, and the pieces before and after on the ring.
+    public Vector2 InnerA, InnerB;
+    public int Prev = -1, Next = -1;
     public bool Breached => !IsGate && Hp <= 0;
+    /// How beaten about it looks: 0 whole, 1 chipped, 2 about to go.
+    public int Wear => Hp >= MaxHp * 0.7f ? 0 : Hp >= MaxHp * 0.35f ? 1 : 2;
 }
 
 /// A tower on the fortress ring: shoots arrows/bolts, acts as a capture point and stairs down into the town.
@@ -458,14 +466,33 @@ public sealed class FortressGate
     public float OilCooldown;
 }
 
-/// A ladder raised (or being raised) against a wall segment.
+/// A flight of stone steps (an earth ramp behind a palisade) from a walkway down into the place: the only way on and off it
+/// from within. It runs straight in from the walkway's back edge.
+public sealed class WallStair
+{
+    public int SegmentId;
+    public Vector2 Top, Dir;
+    public float Height, Run;
+    public const float Half = 2.4f;
+}
+
+/// What bars a step: a wall's outer face, a walkway's back edge or a walkway's end beside a gate.
+public readonly record struct WallBar(Vector2 A, Vector2 B, WallSegment Seg, bool Inner);
+
+/// A ladder carried to the wall by a company, raised against it, climbed, and thrown down or not.
 public sealed class WallLadder
 {
+    /// Set against the wall (false while its company still carries it; then Pos is where they mean to set it).
+    public bool Planted = true;
+    /// Seconds it lies where it was thrown down before men can lift it again; how near the defenders are to pushing it off.
+    public float Down, Push;
+    /// When it was last thrown down (the screen plays the fall).
+    public float FellAt = -100;
     public int Id, SegmentId;
     public Vector2 Pos, Foot, Top, Out;
     public float HalfWidth = 1.4f;
     public float RaiseProgress = 1f; // 0..1; >= 1 is up and climbable
-    public bool Up => RaiseProgress >= 1f;
+    public bool Up => Planted && Down <= 0 && RaiseProgress >= 1f;
     public Squad? Carrier;
 }
 
@@ -485,6 +512,8 @@ public sealed class FortressBuilding
     public float Yaw, W, D, Radius;
     public LotUse Use;
     public int Seed;
+    /// Carts and barrels across half a street.
+    public bool Barricade;
 
     public bool Contains(Vector2 p, float pad)
     {
@@ -512,8 +541,8 @@ public sealed class FortressBuilding
 /// towers, gatehouses, dynamic ladders, siege-tower ramps, solid interior buildings with streets between them, and the heart.
 public sealed class Fortress
 {
-    public const float WallHeight = 4.5f, PalisadeHeight = 3.2f;
-    public const float WalkwayDepth = 4.2f, GateHalfWidth = 3.0f, LadderHalfWidth = 1.4f, RampHalfWidth = 2.0f;
+    public const float WallHeight = 7f, PalisadeHeight = 4f;
+    public const float WalkwayDepth = 5f, GateHalfWidth = 3.0f, LadderHalfWidth = 1.4f, RampHalfWidth = 2.0f, RampRun = 5.4f;
 
     public readonly FortressKind Kind;
     public readonly int WallsLevel;
@@ -531,6 +560,12 @@ public sealed class Fortress
     public readonly List<WallLadder> Ladders = new();
     public readonly List<WallRamp> Ramps = new();
     public readonly List<FortressBuilding> Buildings = new();
+    public readonly List<WallStair> Stairs = new();
+    public readonly List<WallBar> Bars = new();
+    bool[] nearWall = Array.Empty<bool>();
+    Vector2 maskAt;
+    int maskN;
+    const float MaskCell = 2f, MaskPad = 16f;
     public readonly List<FortressLotSpec> CampLots = new();
 
     /// Capture state of the heart (SE3): 1 = defender, 0 = attacker; HoldTimer counts up to 60 s when attacker holds it.
@@ -593,7 +628,11 @@ public sealed class Fortress
         // Solid interior buildings.
         var rng = new Random(seed ^ 0x6b1d);
         foreach (var l in spec.Lots)
+            if (l.Use == LotUse.Landmark) // the steps give way to a keep, church or minaret
+                Stairs.RemoveAll(q => SegDist(q.Top, q.Top + q.Dir * (q.Run + 3.5f), l.Pos) < WallStair.Half + MathF.Max(l.W, l.D) * 0.85f + 3.5f);
+        foreach (var l in spec.Lots)
         {
+            if (l.Use != LotUse.Landmark && Stairs.Any(q => SegDist(q.Top, q.Top + q.Dir * (q.Run + 2.5f), l.Pos) < WallStair.Half + MathF.Max(l.W, l.D) * 0.6f + 1.2f)) continue;
             var along = new Vector2(MathF.Cos(l.Yaw), MathF.Sin(l.Yaw));
             var across = new Vector2(-along.Y, along.X);
             Buildings.Add(new FortressBuilding
@@ -603,12 +642,86 @@ public sealed class Fortress
             });
         }
 
+        // Carts and barrels across the ways in: one over each half of the street, one behind the other, so there is always a way round.
+        foreach (var g in Gates)
+        {
+            float len = Vector2.Distance(g.Pos, Heart);
+            if (g.Ring != 0 || len < 44) continue;
+            var inward = (Heart - g.Pos) / len;
+            var side = new Vector2(-inward.Y, inward.X);
+            for (int k = 0; k < 2; k++)
+            {
+                var at = g.Pos + inward * (len * 0.5f + k * 8f) + side * (k == 0 ? 2.9f : -2.9f);
+                if (InBuilding(at, 1.5f)) continue;
+                Buildings.Add(new FortressBuilding { Pos = at, Along = side, Across = inward, Yaw = MathF.Atan2(side.Y, side.X), W = 5f, D = 1.3f, Radius = 2.7f, Use = LotUse.House, Seed = rng.Next(), Barricade = true });
+            }
+        }
+        BuildBars();
+
         // Place initial ladders on south-facing outer wall segments (away from the gate).
         PlaceInitialLadders(ladders);
     }
 
+    /// The walkways' back edges, the mask of ground near a wall (most of the field skips every wall test), once the rings stand.
+    void BuildBars()
+    {
+        foreach (var s in Segments)
+        {
+            Bars.Add(new WallBar(s.A, s.B, s, false));
+            if (s.IsGate) continue;
+            Bars.Add(new WallBar(s.InnerA, s.InnerB, s, true));
+            if (s.Prev < 0 || Segments[s.Prev].IsGate) Bars.Add(new WallBar(s.A, s.InnerA, s, true));
+            if (s.Next < 0 || Segments[s.Next].IsGate) Bars.Add(new WallBar(s.B, s.InnerB, s, true));
+        }
+        foreach (var q in Stairs) // a flight's sides are walls too, but for its last steps
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var off = new Vector2(-q.Dir.Y, q.Dir.X) * (side * (WallStair.Half + 0.45f));
+                Bars.Add(new WallBar(q.Top + off, q.Top + off + q.Dir * (q.Run * 0.72f), Segments[q.SegmentId], true));
+            }
+        maskAt = Center - new Vector2(Radius + MaskPad + 4);
+        maskN = (int)MathF.Ceiling((Radius + MaskPad + 4) * 2 / MaskCell) + 1;
+        nearWall = new bool[maskN * maskN];
+        for (int z = 0; z < maskN; z++)
+            for (int x = 0; x < maskN; x++)
+            {
+                var p = maskAt + new Vector2(x + 0.5f, z + 0.5f) * MaskCell;
+                foreach (var s in Segments)
+                    if (SegDist(s.A, s.B, p) < MaskPad) { nearWall[z * maskN + x] = true; break; }
+            }
+    }
+
+    /// Whether p lies near enough to a wall for walkways, steps and ladders to matter.
+    public bool NearWall(Vector2 p)
+    {
+        int x = (int)((p.X - maskAt.X) / MaskCell), z = (int)((p.Y - maskAt.Y) / MaskCell);
+        return x >= 0 && z >= 0 && x < maskN && z < maskN && p.X >= maskAt.X && p.Y >= maskAt.Y && nearWall[z * maskN + x];
+    }
+
+    /// Ring pieces follow each other in the order they were made.
+    void Link(int from, Vector2[] ring)
+    {
+        Vector2 Mitre(Vector2 v)
+        {
+            int i = Array.FindIndex(ring, r => Vector2.DistanceSquared(r, v) < 0.01f);
+            if (i < 0) return v;
+            Vector2 o0 = OutwardOf(ring, (i + ring.Length - 1) % ring.Length), o1 = OutwardOf(ring, i), bis = Vector2.Normalize(o0 + o1);
+            return v - bis * (WalkwayDepth / MathF.Max(0.5f, Vector2.Dot(bis, o1)));
+        }
+        int n = Segments.Count - from;
+        for (int k = 0; k < n; k++)
+        {
+            var s = Segments[from + k];
+            s.InnerA = ring.Any(r => Vector2.DistanceSquared(r, s.A) < 0.01f) ? Mitre(s.A) : s.A - s.Out * WalkwayDepth;
+            s.InnerB = ring.Any(r => Vector2.DistanceSquared(r, s.B) < 0.01f) ? Mitre(s.B) : s.B - s.Out * WalkwayDepth;
+            var next = Segments[from + (k + 1) % n];
+            if (Vector2.DistanceSquared(next.A, s.B) < 0.05f) { s.Next = next.Id; next.Prev = s.Id; }
+        }
+    }
+
     void BuildRing(int ringId, Vector2[] ring, List<FortressGateSpec> ringGates, float gateHp, float segHp, float towerHp, float height, bool palisade)
     {
+        int first = Segments.Count;
         for (int i = 0; i < ring.Length; i++)
         {
             var a = ring[i];
@@ -664,6 +777,15 @@ public sealed class Fortress
                 if (run < 1.5f) return;
                 int pieces = Math.Max(1, (int)MathF.Round(run / 12f));
                 float step = run / pieces;
+                if (run >= 11f)
+                {
+                    float mid = (s0 + s1) * 0.5f;
+                    Stairs.Add(new WallStair
+                    {
+                        SegmentId = Segments.Count + Math.Clamp((int)((mid - s0) / step), 0, pieces - 1),
+                        Top = a + along * mid - outN * WalkwayDepth, Dir = -outN, Height = height, Run = height * 1.15f,
+                    });
+                }
                 for (int k = 0; k < pieces; k++)
                 {
                     var p0 = a + along * (s0 + k * step);
@@ -695,6 +817,10 @@ public sealed class Fortress
             }
             else AddWallRun(0, len);
         }
+        // Drop any corner or intermediate tower that ended up overlapping a gate tower.
+        Towers.RemoveAll(t => t.Ring == ringId && !t.IsGateTower && Towers.Any(g => g.Ring == ringId && g.IsGateTower && Vector2.Distance(t.Pos, g.Pos) < 8.5f));
+        for (int i = 0; i < Towers.Count; i++) Towers[i].Id = i;
+        Link(first, ring);
     }
 
     void PlaceInitialLadders(int count)
@@ -724,7 +850,7 @@ public sealed class Fortress
             }
             if (best == null) break;
             picked.Add(best);
-            AddLadder(best, best.Mid, raised: true);
+            AddLadder(best, best.Mid, raised: false).Planted = false;
         }
     }
 
@@ -758,7 +884,7 @@ public sealed class Fortress
         {
             SegmentId = seg.Id,
             Pos = onFace,
-            Foot = onFace + seg.Out * 2.6f,
+            Foot = onFace + seg.Out * RampRun,
             Top = onFace - seg.Out * 2.2f,
             Out = seg.Out,
             HalfWidth = RampHalfWidth,
@@ -794,6 +920,7 @@ public sealed class Fortress
     {
         climbY = 0;
         bool hit = false;
+        if (Ladders.Count + Ramps.Count == 0 || !NearWall(p)) return false;
         foreach (var l in Ladders)
         {
             if (!l.Up) continue;
@@ -802,8 +929,9 @@ public sealed class Fortress
             float outDist = Vector2.Dot(p - l.Pos, l.Out);
             if (along > l.HalfWidth + 0.7f || outDist < -1.1f || outDist > 2.6f) continue;
             float t = Math.Clamp((2.6f - outDist) / 2.6f, 0f, 1f);
+            if (along > l.HalfWidth) t *= Math.Clamp((l.HalfWidth + 0.7f - along) / 0.7f, 0f, 1f);
             float footY = groundOf(l.Foot);
-            float topY = MathF.Max(groundOf(l.Top), footY + seg.Height);
+            float topY = groundOf(l.Top) + seg.Height;
             float y = MathHelper.Lerp(footY, topY, t);
             if (!hit || y > climbY) { climbY = y; hit = true; }
         }
@@ -812,19 +940,33 @@ public sealed class Fortress
             var seg = Segments[r.SegmentId];
             float along = MathF.Abs(Vector2.Dot(p - r.Pos, seg.Along));
             float outDist = Vector2.Dot(p - r.Pos, r.Out);
-            if (along > r.HalfWidth + 0.7f || outDist < -1.1f || outDist > 2.9f) continue;
-            float t = Math.Clamp((2.9f - outDist) / 2.9f, 0f, 1f);
+            if (along > r.HalfWidth + 0.7f || outDist < -1.1f || outDist > RampRun) continue;
+            float t = Math.Clamp((RampRun - outDist) / (RampRun - 0.6f), 0f, 1f);
             float footY = groundOf(r.Foot);
-            float topY = MathF.Max(groundOf(r.Top), footY + seg.Height);
+            float topY = groundOf(r.Top) + seg.Height;
             float y = MathHelper.Lerp(footY, topY, t);
             if (!hit || y > climbY) { climbY = y; hit = true; }
         }
         return hit;
     }
 
+    /// True if p is on a raised ladder, a siege tower's ramp or a flight of steps: a steady climb.
+    public bool OnStair(Vector2 p)
+    {
+        if (!NearWall(p)) return false;
+        foreach (var q in Stairs)
+        {
+            float down = Vector2.Dot(p - q.Top, q.Dir);
+            if (down > -0.5f && down < q.Run && MathF.Abs(Vector2.Dot(p - q.Top, new Vector2(-q.Dir.Y, q.Dir.X))) < WallStair.Half + 0.8f) return true;
+        }
+        return false;
+    }
+
     /// True if p is currently on a raised ladder or siege-tower ramp.
     public bool OnClimb(Vector2 p)
     {
+        if (!NearWall(p)) return false;
+        if (OnStair(p)) return true;
         foreach (var l in Ladders)
         {
             if (!l.Up) continue;
@@ -838,33 +980,44 @@ public sealed class Fortress
             var seg = Segments[r.SegmentId];
             float along = MathF.Abs(Vector2.Dot(p - r.Pos, seg.Along));
             float outDist = Vector2.Dot(p - r.Pos, r.Out);
-            if (along <= r.HalfWidth + 0.7f && outDist >= -1.1f && outDist <= 2.9f) return true;
+            if (along <= r.HalfWidth + 0.7f && outDist >= -1.1f && outDist <= RampRun) return true;
         }
         return false;
     }
 
-    /// Terrain vertex height boost for the fortress wall walkways (smooth inner bank, sheer outer face, zero at gates).
-    public float Raise(float x, float z)
+    /// How far above the ground a man at p stands: on a walkway, on the steps up to one, on a breach's rubble. Exact, not on the
+    /// terrain's grid, so a wall is sheer on both sides. Where a wall has gone the rubble slopes up to what still stands beside it.
+    public float Lift(Vector2 p)
     {
-        var p = new Vector2(x, z);
-        if (Vector2.DistanceSquared(p, Center) > (Radius + 14f) * (Radius + 14f)) return 0;
-        // Never raise inside a gate opening.
-        foreach (var g in Gates)
-        {
-            float along = MathF.Abs(Vector2.Dot(p - g.Pos, g.Along));
-            float perp = MathF.Abs(Vector2.Dot(p - g.Pos, g.Out));
-            if (along < g.HalfWidth + 0.5f && perp < WalkwayDepth + 2.5f) return 0;
-        }
+        if (!NearWall(p)) return 0;
         float best = 0;
         foreach (var s in Segments)
         {
             if (s.IsGate) continue;
             float along = Vector2.Dot(p - s.A, s.Along);
-            if (along < -1.2f || along > s.Length + 1.2f) continue;
-            float back = -Vector2.Dot(p - s.A, s.Out); // 0 at outer face, positive inward
-            if (back < 0.8f || back > WalkwayDepth + 3.2f) continue;
-            float h = back <= WalkwayDepth ? s.Height : s.Height * Math.Clamp(1f - (back - WalkwayDepth) / 3.2f, 0, 1);
-            if (h > best) best = h;
+            if (along < -0.05f || along > s.Length + 0.05f) continue;
+            float back = -Vector2.Dot(p - s.A, s.Out);
+            if (!s.Breached)
+            {
+                if (back >= 0 && back <= WalkwayDepth) best = MathF.Max(best, s.Height);
+                continue;
+            }
+            if (back < -3.5f || back > WalkwayDepth + 3.5f) continue;
+            float mound = (s.IsPalisade ? 0.5f : 1.9f) * Math.Clamp(MathF.Min((back + 3.5f) / 4f, (WalkwayDepth + 3.5f - back) / 4f), 0, 1);
+            if (back >= 0 && back <= WalkwayDepth)
+            {
+                const float Ramp = 3.2f;
+                if (along < Ramp && s.Prev >= 0 && !Segments[s.Prev].IsGate && !Segments[s.Prev].Breached) mound = MathF.Max(mound, MathHelper.Lerp(s.Height, mound, along / Ramp));
+                if (s.Length - along < Ramp && s.Next >= 0 && !Segments[s.Next].IsGate && !Segments[s.Next].Breached) mound = MathF.Max(mound, MathHelper.Lerp(s.Height, mound, (s.Length - along) / Ramp));
+            }
+            best = MathF.Max(best, mound);
+        }
+        foreach (var q in Stairs)
+        {
+            float down = Vector2.Dot(p - q.Top, q.Dir);
+            if (down < 0 || down > q.Run || Segments[q.SegmentId].Breached) continue;
+            float off = MathF.Abs(Vector2.Dot(p - q.Top, new Vector2(-q.Dir.Y, q.Dir.X)));
+            best = MathF.Max(best, q.Height * (1 - down / q.Run) * Math.Clamp((WallStair.Half + 0.8f - off) / 0.8f, 0, 1));
         }
         return best;
     }
@@ -891,6 +1044,27 @@ public sealed class Fortress
         return false;
     }
 
+    /// Does the step a -> b cross anything that bars men: a face, or a walkway's back edge?
+    public bool CrossesBar(Vector2 a, Vector2 b)
+    {
+        foreach (var w in Bars)
+            if (Terrain.SegmentsCross(a, b, w.A, w.B)) return true;
+        return false;
+    }
+
+    /// Can a step pass this bar? A walkway's back edge opens at its steps, and once the wall under it is down.
+    public bool CanPassBar(in WallBar w, Vector2 mid, bool horse, int team, out bool climb)
+    {
+        climb = false;
+        if (!w.Inner) return CanPassSegment(w.Seg, mid, horse, team, out climb);
+        if (w.Seg.Breached) return true;
+        if (horse) return false;
+        foreach (var q in Stairs)
+            if (w.Seg.Id == q.SegmentId && MathF.Abs(Vector2.Dot(w.B - w.A, q.Dir)) < 0.5f * (w.B - w.A).Length()
+                && Vector2.DistanceSquared(mid, q.Top) < (WallStair.Half + 0.4f) * (WallStair.Half + 0.4f) && !Segments[q.SegmentId].Breached) return true;
+        return false;
+    }
+
     /// Can a step a -> b pass through segment `s` for this unit (foot/horse, team)?
     public bool CanPassSegment(WallSegment s, Vector2 mid, bool horse, int team, out bool isClimb)
     {
@@ -911,15 +1085,22 @@ public sealed class Fortress
     /// Unified wall-crossing rule for movement enforcement (SE2).
     public bool MayCross(Unit u, Vector2 from, Vector2 to, out bool isClimb)
     {
+        return !Barred(u, from, to, out _, out isClimb);
+    }
+
+    /// The bar that stops a step from -> to, if any.
+    public bool Barred(Unit u, Vector2 from, Vector2 to, out WallBar by, out bool isClimb)
+    {
         isClimb = false;
-        foreach (var s in Segments)
+        by = default;
+        if (!NearWall(from) && !NearWall(to)) return false;
+        foreach (var w in Bars)
         {
-            if (!Terrain.SegmentsCross(from, to, s.A, s.B)) continue;
-            var mid = (from + to) * 0.5f;
-            if (!CanPassSegment(s, mid, u.Mounted, u.Team, out bool c)) return false;
+            if (!Terrain.SegmentsCross(from, to, w.A, w.B)) continue;
+            if (!CanPassBar(w, (from + to) * 0.5f, u.Mounted, u.Team, out bool c)) { by = w; return true; }
             isClimb |= c;
         }
-        return true;
+        return false;
     }
 
     /// Push a circle of radius r out of any solid interior building.

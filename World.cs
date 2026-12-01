@@ -335,7 +335,7 @@ sealed partial class World : IDisposable
         int s = t.Seed;
         float n = Terrain.Noise(p.X * 0.045f, p.Y * 0.045f, s + 7), n2 = Terrain.Noise(p.X * 0.19f, p.Y * 0.19f, s + 8);
         var c = Vector3.Lerp(new Vector3(0.36f, 0.52f, 0.24f), new Vector3(0.47f, 0.6f, 0.28f), 0.5f + 0.5f * n);
-        c = Vector3.Lerp(c, new Vector3(0.58f, 0.6f, 0.34f), Smooth(4, 12, t.Height(p)) * 0.6f);           // dry hilltops
+        c = Vector3.Lerp(c, new Vector3(0.58f, 0.6f, 0.34f), Smooth(4, 12, t.BaseHeight(p)) * 0.6f);       // dry hilltops
         c = Vector3.Lerp(c, new Vector3(0.48f, 0.42f, 0.32f), Smooth(0.35f, 0.7f, t.Gradient(p).Length())); // bare slopes
         c = t.Params.Look switch // the drawn world's grounds (WM3)
         {
@@ -365,6 +365,19 @@ sealed partial class World : IDisposable
         };
         if (t.Params.Look == GroundLook.Sand && t.GroundAt(p) == GroundKind.Stony) c = Vector3.Lerp(c, new Vector3(0.64f, 0.58f, 0.47f), 0.6f); // pale hard pans, not dark blotches
         if (t.Tint != null) c = t.Tint(p, c);
+        if (t.Wall is { } fort) // a besieged place (World.FortressTown.cs): packed earth within, paved streets, its ditch, the trodden ground before it
+        {
+            if (fort.InsideOuter(p))
+            {
+                c = Vector3.Lerp(c, new Vector3(0.82f, 0.56f, 0.43f), 0.86f + 0.12f * n2);
+                c = Vector3.Lerp(c, new Vector3(0.6f, 0.53f, 0.47f), 0.9f * StreetAt(fort, p));
+            }
+            else
+            {
+                if (fort.InDitch(p)) c = Vector3.Lerp(c, new Vector3(0.36f, 0.24f, 0.15f), 0.95f);
+                else c = Vector3.Lerp(c, new Vector3(0.74f, 0.5f, 0.35f), 0.95f * Smooth(40, 6, Fortress.PolyDist(fort.OuterRing, p)) * (0.75f + 0.5f * n2));
+            }
+        }
         float wet = t.WaterDepth(p);
         if (wet > 0) c = Vector3.Lerp(c, new Vector3(0.24f, 0.38f, 0.46f), wet > 0.5f ? 0.9f : 0.6f); // the minimap shows water
         return c * (1 + n2 * 0.05f);
@@ -1163,6 +1176,7 @@ sealed partial class World : IDisposable
             float a = r.NextSingle() * MathF.Tau, d = MathF.Sqrt(r.NextSingle()) * 150;
             var p = new Vector2(MathF.Cos(a), MathF.Sin(a)) * d;
             if (t.RoadDist(p) < 2.6f) continue;
+            if (t.Wall is { } fort && (fort.InsideOuter(p) || fort.InDitch(p) || Fortress.PolyDist(fort.OuterRing, p) < 6 + r.NextSingle() * 26)) continue; // trodden bare
             if (t.Params.Look != GroundLook.Green || t.Layout == FieldLayout.Shore) // no tufts on sand or in the sea; frost lets few through
                 if (t.GroundAt(p) is GroundKind.Sand or GroundKind.Water or GroundKind.Ford || t.Params.Look == GroundLook.Frost && r.Next(3) > 0) continue;
             var key = ((int)MathF.Floor(p.X / 48), (int)MathF.Floor(p.Y / 48));

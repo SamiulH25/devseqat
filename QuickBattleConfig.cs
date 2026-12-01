@@ -130,17 +130,17 @@ public sealed class QuickBattleConfig
             case "TOWN SIEGE":
                 c.Mode = QuickBattleMode.Siege; c.FortressKind = FortressKind.Town; c.WallsLevel = 2;
                 c.Ladders = 3; c.Rams = 1; c.Towers = 1; c.Mangonels = 1; c.WallEngines = 2;
-                c.Player.Faction = 0; c.Enemy.Faction = 1; c.Player.Men = 240; c.Enemy.Men = 180;
+                c.Player.Faction = 0; c.Enemy.Faction = 1; c.Player.Men = 270; c.Enemy.Men = 170;
                 break;
             case "CASTLE SIEGE":
                 c.Mode = QuickBattleMode.Siege; c.FortressKind = FortressKind.Castle; c.WallsLevel = 2;
                 c.Ladders = 3; c.Rams = 1; c.Towers = 1; c.Trebuchets = 1; c.WallEngines = 3;
-                c.Player.Faction = 1; c.Enemy.Faction = 6; c.Player.Men = 260; c.Enemy.Men = 200;
+                c.Player.Faction = 1; c.Enemy.Faction = 6; c.Player.Men = 300; c.Enemy.Men = 190;
                 break;
             case "GREAT CASTLE":
                 c.Mode = QuickBattleMode.Siege; c.FortressKind = FortressKind.GreatCastle; c.WallsLevel = 3;
                 c.Ladders = 4; c.Rams = 1; c.Towers = 2; c.Trebuchets = 2; c.Breaches = 1; c.WallEngines = 4;
-                c.Player.Faction = 0; c.Enemy.Faction = 6; c.Player.Men = 320; c.Enemy.Men = 250;
+                c.Player.Faction = 0; c.Enemy.Faction = 6; c.Player.Men = 370; c.Enemy.Men = 230;
                 c.Player.Divisions = true; c.Enemy.Divisions = true;
                 break;
             case "SERGEANTS":
@@ -541,6 +541,7 @@ public sealed class QuickBattleConfig
             FortressKind = FortressKind,
             WallsLevel = Math.Clamp(WallsLevel, 1, 3),
             Ladders = Math.Clamp(Ladders, 0, 6),
+            GateHp = FortressKind switch { FortressKind.WalledVillage or FortressKind.TowerHouse => 1200 + 300 * WallsLevel, FortressKind.GreatCastle => 2800 + 500 * WallsLevel, FortressKind.Castle => 2200 + 500 * WallsLevel, _ => 2000 + 450 * WallsLevel },
             Breaches = Math.Clamp(Breaches, 0, 3),
             WallEngines = Math.Clamp(WallEngines, 0, 4),
             Engines = engines,

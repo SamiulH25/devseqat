@@ -386,8 +386,8 @@ partial class BattleScreen
         atmoAcc = 0;
         var focus2 = new Vector2(focusPoint.X, focusPoint.Z);
 
-        // Siege smoke & embers drifting from the wall/gate line
-        if (battle.Options.Siege && battle.Terrain.Wall is { Gates.Count: > 0 } wall)
+        // Smoke & embers drifting from the wall/gate line
+        if (battle.Options.Siege && battle.Time > 30 && battle.Terrain.Wall is { Gates.Count: > 0 } wall)
         {
             var gate = wall.Gates[0].Pos;
             if (fx.NextSingle() < step * 6f)
@@ -763,6 +763,7 @@ partial class BattleScreen
         if (!forSun) DrawMissiles(do3D); // real arrows near the camera (BattleScreen.Arrows.cs)
         if (do3D) StakePoles();
         if (do3D) FilmDressing(); // a film's tents and graves (BattleScreen.FilmScenes.cs)
+        if (do3D) DrawSiege3D(); // ladders, flying stones (BattleScreen.Siege.cs)
         if (do3D) DrawEngines3D(); // solid lit 3D siege engines (BattleScreen.Engines3D.cs)
         if (do3D && !forSun) DrawDebris3D();
         foreach (var h in battle.LooseHorses) { float hh = t.Height(h.Pos); if (Seen(h.Pos, hh, 2.5f)) { if (do3D && h.Mount.Barding != "wolf") puppet3D!.DrawLooseHorse(h, hh); else puppet.DrawLooseHorse(h, hh); } }

@@ -171,10 +171,10 @@ sealed partial class World
     (float Lo, float Hi) GroundUnder(Vector2 c, float w, float d, float yaw)
     {
         var ax = Dir2(yaw) * (w / 2); var az = new Vector2(-ax.Y, ax.X) * (d / MathF.Max(w, 0.01f));
-        float lo = t.Height(c), hi = lo;
+        float lo = t.BaseHeight(c), hi = lo;
         foreach (var p in new[] { c - ax - az, c + ax - az, c + ax + az, c - ax + az })
         {
-            float h = t.Height(p);
+            float h = t.BaseHeight(p);
             lo = MathF.Min(lo, h); hi = MathF.Max(hi, h);
         }
         return (lo, hi);

@@ -142,7 +142,7 @@ public sealed partial class Campaign
         // Lords of the town's faction resting inside fight too (PrepareBattle adds anyone near and friendly to them).
         setup.Options.Siege = true;
         setup.Options.Ladders = LaddersIn(s) > 0 ? 0 : Player.Men >= Scaled(90) ? 4 : 2;
-        setup.Options.GateHp = (s.Kind == SettlementKind.Town ? 600 : 450 * SizeFactor(s)) + 150 * Level(s, "walls");
+        setup.Options.GateHp = (s.Kind == SettlementKind.Town ? 1800 : 1200 * SizeFactor(s)) + 450 * Level(s, "walls");
         setup.Options.WallHp = (s.Kind == SettlementKind.Town ? 900 : 700 * SizeFactor(s)) + 250 * Level(s, "walls"); // what engines must break (docs/archive/SIEGECRAFT.md A2)
         setup.Options.WallEngines = Level(s, "walls"); // springalds on the walkway, one for each level of walls
         setup.Options.WallHp *= 1 - 0.7f * MathF.Min(1, s.Battered); // what the camp's stones have done (SiegeWorks.cs)

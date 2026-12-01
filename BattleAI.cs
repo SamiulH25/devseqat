@@ -31,6 +31,7 @@ public partial class Battle
             var away = u.Pos - centroid[1 - u.Team];
             if (away.LengthSquared() < 1e-3f) away = Vector2.UnitX;
             away.Normalize();
+            away = RoutWay(u, away); // out by the ways in, not into the stones (BattleAssault.cs)
             u.Couched = false;
             u.Wish = away * (u.Mounted ? u.Horse!.Gallop : u.Type.Speed * 1.15f);
             if (!u.Mounted) u.Face(away);
@@ -180,7 +181,7 @@ public partial class Battle
             u.Cav = CavState.Charge;
             u.Contact = u.Couched = false;
             float toSlot = Vector2.Distance(u.Pos, u.Slot);
-            if (enemy != null && d < 15 && toSlot < 25)
+            if (enemy != null && d < 15 && toSlot < 25 && !StaysIn(u, enemy))
             {
                 // In reach: rein in, turn to him and hack, as a bogged charge does. Riding on into him only carried the horse
                 // through and round with its back to the foe, so holding horse lost a standing fight to the poorest foot.

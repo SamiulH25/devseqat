@@ -468,7 +468,6 @@ public sealed partial class Terrain
             float calm = SmoothStep(Wall.Radius + 65, Wall.Radius + 15, dFort);
             h = MathHelper.Lerp(h, 0.15f * h, calm);
             if (Wall.InDitch(pt)) h -= 1.4f;
-            h += Wall.Raise(x, z);
         }
         return h;
     }
@@ -501,7 +500,9 @@ public sealed partial class Terrain
     public float Height(Vector2 p)
     {
         float h = BaseHeight(p);
-        if (Wall != null && Wall.ClimbElevation(p, BaseHeight, out float cy) && cy > h) return cy;
+        if (Wall == null || IsFlat) return h;
+        h += Wall.Lift(p);
+        if (Wall.ClimbElevation(p, BaseHeight, out float cy) && cy > h) return cy;
         return h;
     }
 
@@ -513,8 +514,8 @@ public sealed partial class Terrain
     {
         if (IsFlat) return Vector2.Zero;
         const float e = 0.75f;
-        return new Vector2(Height(p + new Vector2(e, 0)) - Height(p - new Vector2(e, 0)),
-                           Height(p + new Vector2(0, e)) - Height(p - new Vector2(0, e))) / (2 * e);
+        return new Vector2(BaseHeight(p + new Vector2(e, 0)) - BaseHeight(p - new Vector2(e, 0)),
+                           BaseHeight(p + new Vector2(0, e)) - BaseHeight(p - new Vector2(0, e))) / (2 * e);
     }
 
     // ---------- obstacles ----------

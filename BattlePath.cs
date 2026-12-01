@@ -134,7 +134,7 @@ public partial class Battle
         // Near the goal men walk straight, unless a fence or hedge stands in the way (a company could stand pressed to one
         // with its places a few metres beyond, and never settle to shoot or fight).
         bool Far(Vector2 p) => Vector2.DistanceSquared(p, g) > PathNear * PathNear
-            || (Wall != null && Wall.CrossesWall(p, g, out _))
+            || (Wall != null && Wall.CrossesBar(p, g))
             || (Terrain.Features.Count > 0 && Terrain.CrossesFeatureNear(p, g, s.Cavalry, Clearance(s.Cavalry)))
             || Terrain.CrossesHouse(p, g, Clearance(s.Cavalry));
         if (Far(s.Center) && WayBlocked(s.Center, g, s.Cavalry)) return true;
@@ -175,7 +175,7 @@ public partial class Battle
     /// Is the straight way from a to b barred: deep water, a hedge or fence, a fortress wall, a house; for horse also thick wood?
     internal bool WayBlocked(Vector2 a, Vector2 b, bool horse)
     {
-        if (Wall != null && Wall.CrossesWall(a, b, out _)) return true;
+        if (Wall != null && Wall.CrossesBar(a, b)) return true;
         if (Terrain.Features.Count > 0 && Terrain.CrossesFeature(a, b, horse)) return true;
         float len = Vector2.Distance(a, b);
         var dir = (b - a) / MathF.Max(len, 0.01f);
@@ -195,7 +195,7 @@ public partial class Battle
         byte mode = PathMode(u.Mounted, u.Team);
         if (f == null || u.Routing || f.Mode != mode || Vector2.DistanceSquared(dest, f.Goal) > 30 * 30) return dest;
         if (Vector2.DistanceSquared(u.Pos, dest) < PathNear * PathNear
-            && (Wall == null || !Wall.CrossesWall(u.Pos, dest, out _))
+            && (Wall == null || !Wall.CrossesBar(u.Pos, dest))
             && !Terrain.CrossesFeatureNear(u.Pos, dest, u.Mounted, Clearance(u.Mounted))
             && !Terrain.CrossesHouse(u.Pos, dest, Clearance(u.Mounted))) return dest; // near and nothing between
         var d = f.Dir(u.Pos);
@@ -363,11 +363,12 @@ public partial class Battle
         // Fortress walls (SE2): bar steps crossing any wall segment unless an open gate, breach, ramp or (attacker foot) ladder lets them pass.
         if (Wall is Fortress fort)
         {
-            foreach (var seg in fort.Segments)
+            foreach (var bar in fort.Bars)
             {
+                var seg = bar.Seg;
                 if (seg.Breached) continue;
                 if (seg.IsGate && fort.Gates[seg.GateIndex].Open) continue;
-                var (x0, x1, z0, z1) = CellBox(seg.A, seg.B, 1.5f);
+                var (x0, x1, z0, z1) = CellBox(bar.A, bar.B, 1.5f);
                 for (int z = z0; z <= z1; z++)
                     for (int x = x0; x <= x1; x++)
                     {
@@ -378,8 +379,8 @@ public partial class Battle
                                 int nx = x + dx, nz = z + dz;
                                 if ((dx | dz) == 0 || nx < 0 || nz < 0 || nx >= n || nz >= n) continue;
                                 var c1 = Centre(nx, nz);
-                                if (!Terrain.SegmentsCross(c0, c1, seg.A, seg.B)) continue;
-                                if (!fort.CanPassSegment(seg, (c0 + c1) * 0.5f, horse, team, out _))
+                                if (!Terrain.SegmentsCross(c0, c1, bar.A, bar.B)) continue;
+                                if (!fort.CanPassBar(bar, (c0 + c1) * 0.5f, horse, team, out _))
                                     bars[z * n + x] |= StepBit(dx, dz);
                             }
                     }

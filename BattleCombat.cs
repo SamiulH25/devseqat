@@ -259,13 +259,21 @@ public partial class Battle
     }
 
     /// CR2: Two mirrored swings collide -> steel ring, spark flash, recoil pushback, and fast counter-windup on chamber.
+    /// Shift a unit by melee recoil/knockback without ever pushing them through a fortress wall bar.
+    void NudgePos(Unit u, Vector2 delta)
+    {
+        var to = u.Pos + delta;
+        if (Wall != null && Wall.Barred(u, u.Pos, to, out _, out _)) return;
+        u.Pos = to;
+    }
+
     void TriggerClash(Unit a, Unit t)
     {
         var mid = (a.Pos + t.Pos) * 0.5f;
         var sep = t.Pos - a.Pos;
         var n = sep.LengthSquared() > 1e-4f ? Vector2.Normalize(sep) : a.Dir;
-        if (!a.Mounted) a.Pos -= n * 0.35f;
-        if (!t.Mounted) t.Pos += n * 0.35f;
+        if (!a.Mounted) NudgePos(a, -n * 0.35f);
+        if (!t.Mounted) NudgePos(t, n * 0.35f);
         a.ClashedAt = t.ClashedAt = Time;
         a.HitStop = t.HitStop = 0.055f;
         bool chamber = t.Action == UnitAction.Windup; // t swung into a's active blade = chamber!
@@ -298,7 +306,7 @@ public partial class Battle
         a.Action = UnitAction.Recover;
         a.ActionTimer = MathF.Max(0.28f, a.Type.Recover * 1.15f);
         var sep = t.Pos - a.Pos;
-        if (!a.Mounted && sep.LengthSquared() > 1e-4f) a.Pos -= Vector2.Normalize(sep) * 0.16f;
+        if (!a.Mounted && sep.LengthSquared() > 1e-4f) NudgePos(a, -Vector2.Normalize(sep) * 0.16f);
         t.Cooldown = MathF.Min(t.Cooldown, 0.14f); // initiative passes to the defender
         if (HighFidelity(a)) Flash("clash", (a.Pos + t.Pos) * 0.5f, 0.85f, t.Team, "block");
     }
@@ -421,6 +429,7 @@ public partial class Battle
     /// Returns true if the blow was blocked, parried, or stopped cleanly.
     internal bool Hit(Unit a, Unit t, float dmg, bool ranged, bool lance = false, bool plunge = false, bool directRider = false)
     {
+        if (!ranged && Apart(a, t)) return false; // one on the wall, the other under it
         if (a.Team == 1) dmg *= Options.EnemyDamage;
         if (OutOfReach(a, t, ranged)) { if (a.IsPlayer) PlayerHit = ("OUT OF REACH", Time); return true; } // a wyvern aloft (BattleMonsters.cs)
         if (ranged && Wall != null && Wall.Inside(t.Pos) && !Wall.Inside(a.Pos) && Terrain.Height(t.Pos) > Terrain.Height(a.Pos) + 2) dmg *= 0.6f; // merlons
@@ -661,7 +670,7 @@ public partial class Battle
             else if (a.Swing != AttackDir.Thrust && !t.Mounted && !t.Type.Huge)
             {
                 var push = t.Pos - a.Pos;
-                if (push.LengthSquared() > 1e-4f) t.Pos += Vector2.Normalize(push) * Math.Clamp(FightDist(a) - dist, 0, 0.7f); // reset spacing, never out of his own reach
+                if (push.LengthSquared() > 1e-4f) NudgePos(t, Vector2.Normalize(push) * Math.Clamp(FightDist(a) - dist, 0, 0.7f)); // reset spacing, never out of his own reach
             }
         }
         else if (!ranged && !lance && IsTwoHandSword(a))
@@ -853,7 +862,7 @@ public partial class Battle
                 LooseHorses.Add(new LooseHorse { Mount = t.Horse!, Hp = t.HorseHp, Pos = t.Pos, Heading = t.Heading, Team = t.Team, Coat = t.Coat });
             if (killer.Squad != null && killer.Team != t.Team && t.Horse.Barding != "wolf") killer.Squad.HorseKills++;
             t.Horse = null;
-            t.Pos -= new Vector2(-t.HeadingDir.Y, t.HeadingDir.X) * 1.0f; // the rider falls off to the side
+            NudgePos(t, -new Vector2(-t.HeadingDir.Y, t.HeadingDir.X) * 1.0f); // the rider falls off to the side
         }
         if (killer.IsPlayer && t != killer)
         {

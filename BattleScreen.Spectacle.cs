@@ -186,6 +186,7 @@ partial class BattleScreen
     {
         glows.Clear(); // asked anew each frame
         GatherLights();
+        SiegeLights();
         float t = battle.Time;
         foreach (var b in beams)
         {

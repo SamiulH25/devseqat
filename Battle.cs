@@ -128,6 +128,7 @@ public sealed partial class Battle
                 s.Anchor = Player.Pos - s.Front * (3 + rank * 5);
                 SnapSquad(s);
             }
+        DealLadders(); // who carries which ladder (BattleAssault.cs)
         DeployEngines(); // engines of war and their crews (BattleEngines.cs)
         if (Options.PlayerWounded) Player.Fled = true; // too hurt to ride: you command from the rear
         foreach (var u in Units) if (u.Team == 1 && !u.IsLeader) u.Morale = Math.Clamp(u.Morale + Options.EnemyMorale, 5, 100);

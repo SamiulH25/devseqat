@@ -262,6 +262,8 @@ public sealed class Unit
     public Vector2 HitFrom;
     public float ThrownAt = -99;
     public int StuckArrows;  // arrows caught in the shield (drawn)
+    /// How far above the ground he stands in a siege: on a walkway, a ladder, the steps (kept by the grid each tick).
+    public float Lift;
     public int Index;        // place in Battle.Units (the spatial grid orders pairs by it)
     internal UnitType? RenderLookFor;
     internal Look? RenderLook;

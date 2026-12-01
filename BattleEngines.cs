@@ -111,7 +111,7 @@ public sealed partial class Battle
                 if (seg != null)
                 {
                     float t = Math.Clamp(Vector2.Dot(at - seg.A, seg.Along), 2f, MathF.Max(2f, seg.Length - 2f));
-                    e.Goal = seg.A + seg.Along * t + seg.Out * 1.6f;
+                    e.Goal = seg.A + seg.Along * t + seg.Out * 3.1f;
                 }
             }
         }
@@ -236,8 +236,9 @@ public sealed partial class Battle
     void Hack(Engine e, float dt)
     {
         int foes = 0;
+        float eLift = Wall?.Lift(e.Pos) ?? 0;
         foreach (var u in Near(e.Pos, WreckReach + 0.5f, nearEngine))
-            if (u.Active && !u.Routing && u.Team != e.Team && Vector2.DistanceSquared(u.Pos, e.Pos) < WreckReach * WreckReach) foes++;
+            if (u.Active && !u.Routing && u.Team != e.Team && MathF.Abs(u.Lift - eLift) <= LevelGap && Vector2.DistanceSquared(u.Pos, e.Pos) < WreckReach * WreckReach) foes++;
         if (foes == 0) return;
         Damage(e, Math.Min(foes, 6) * 15 * dt);
     }
@@ -300,7 +301,7 @@ public sealed partial class Battle
                 g.Hp = MathF.Max(0, g.Hp - e.Def.Damage * k * dt);
                 e.GateDamage += before - g.Hp;
                 if ((e.Reload -= dt) <= 0) { e.Reload = 1.4f; Sound(Cue.Ram, e.Pos); }
-                if (g.Open) GateGivesWay(g);
+                if (g.Open) { GateGivesWay(g); e.Crew.Works = null; e.Crew.Order = Order.Charge; }
             }
         }
     }
@@ -442,9 +443,11 @@ public sealed partial class Battle
         var d = s.From.Def;
         Sound(Cue.Impact, at, priority: true);
         Flash("stone", at, d.Splash, s.From.Team, "");
+        bool atGate = Wall is Fortress wf && d.WallDamage > 0 && wf.NearestGate(at) is { Open: false } ng && Vector2.Distance(at, ng.Pos) < ng.HalfWidth + 4f;
         foreach (var t in Near(at, d.Splash * 2 + 0.5f, nearEngine).ToList())
         {
             if (!t.Active) continue;
+            if (atGate && t.Team == s.From.Team) continue;
             float r = Vector2.Distance(t.Pos, at);
             if (r < d.Splash)
             {
@@ -476,11 +479,13 @@ public sealed partial class Battle
             {
                 tw.Hp = MathF.Max(0, tw.Hp - d.WallDamage);
                 s.From.WallDamage += d.WallDamage;
-                if (tw.Silenced) { WallVersion++; Log("A tower falls silent!"); Sound(Cue.WallFall, tw.Pos); }
+                if (tw.Silenced) { WallVersion++; Flash("towerfall", tw.Pos, tw.Radius, 0, "", tw.Out); Log("A tower falls silent!"); Sound(Cue.WallFall, tw.Pos); }
             }
             else if (w.NearestSegment(at, 4.0f) is { Breached: false } seg)
             {
+                int wear = seg.Wear;
                 seg.Hp = MathF.Max(0, seg.Hp - d.WallDamage);
+                if (seg.Wear != wear && !seg.Breached) WallVersion++; // chipped, then cracked: the screen builds it so
                 s.From.WallDamage += d.WallDamage;
                 if (seg.Breached) WallBreached(seg);
             }

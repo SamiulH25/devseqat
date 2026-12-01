@@ -26,6 +26,7 @@ public sealed partial class Battle
             var u = units[i];
             u.Index = i;
             if (!u.Active) continue;
+            if (Wall != null) u.Lift = Wall.NearWall(u.Pos) ? Terrain.Height(u.Pos) - Terrain.BaseHeight(u.Pos) : 0;
             if (u.Mounted) { if (u.Team == 0) anyMounted0 = true; else anyMounted1 = true; }
             int idx = CellOf(u.Pos.Y) * GridN + CellOf(u.Pos.X);
             var cell = cells[idx];
@@ -56,6 +57,7 @@ public sealed partial class Battle
         if (only != null) return NearestScan(u, only.Units);
         var up = u.Pos;
         int uTeam = u.Team;
+        bool walled = Wall != null && u.Ammo <= 0; // a man on the wall and one under it are nothing to each other, unless one has a bow
         foreach (float r in Rings)
         {
             Unit? best = null;
@@ -73,7 +75,7 @@ public sealed partial class Battle
                         var o = cell[i];
                         if (o.Team == uTeam || o.Routing) continue;
                         float d = Vector2.DistanceSquared(o.Pos, up);
-                        if (d < bd) { bd = d; best = o; }
+                        if (d < bd && !(walled && Apart(u, o))) { bd = d; best = o; }
                     }
                 }
             }

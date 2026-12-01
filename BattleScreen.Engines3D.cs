@@ -194,7 +194,7 @@ sealed partial class BattleScreen
     /// Solid 3-story timber-and-rawhide siege tower with crenellations, iron bands, wheels, and hinged drawbridge.
     void Tower3D(Engine e, EFrame fr, Color cloth, Color trim)
     {
-        float half = 2.3f, h = 8.4f;
+        float half = 2.3f, h = (battle.Wall is { Kind: FortressKind.WalledVillage } ? Fortress.PalisadeHeight : Fortress.WallHeight) + 1.4f;
         var hide = Color.Lerp(HideBase, cloth, 0.22f);
 
         // Heavy timber base deck + 4 large wheels
@@ -246,7 +246,7 @@ sealed partial class BattleScreen
         }
 
         // Hinged plank drawbridge (lowered onto parapet when docked, raised against front face while rolling)
-        float bridgeY = h - 0.7f;
+        float bridgeY = h - 1.4f;
         if (e.Docked)
         {
             Box3D(fr, -1.05f, bridgeY - 0.14f, topS, 1.05f, bridgeY + 0.04f, topS + 3.4f, OakLight);

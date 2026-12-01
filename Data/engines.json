@@ -14,12 +14,12 @@
       "speed": 85, "spread": 0.01, "shock": 10, "wallDamage": 8 },
     { "id": "mangonel", "name": "Mangonel", "line": "A crew hauls the beam down and a stone the size of a head falls among the foe.",
       "shot": "stone", "range": 130, "minRange": 25, "damage": 70, "splash": 2.5, "armourPierce": 0.5, "reload": 14, "crew": 8, "hp": 260, "build": 24, "cost": 150,
-      "speed": 30, "spread": 0.03, "shock": 14, "wallDamage": 45 },
+      "speed": 30, "spread": 0.03, "shock": 14, "wallDamage": 85 },
     { "id": "trebuchet", "name": "Trebuchet", "line": "A counterweight the size of a cart: slow to wind, and nothing stands where it lands.",
       "shot": "stone", "range": 190, "minRange": 55, "damage": 120, "splash": 3.5, "armourPierce": 0.7, "reload": 30, "crew": 12, "hp": 400, "build": 48, "cost": 400,
-      "speed": 34, "spread": 0.035, "shock": 22, "wallDamage": 140 },
+      "speed": 34, "spread": 0.035, "shock": 22, "wallDamage": 200 },
     { "id": "ram", "name": "Ram", "line": "An iron-headed trunk under a hide roof: the crew under it are hard to shoot.",
-      "shot": "ram", "damage": 100, "crew": 10, "hp": 500, "move": 2.2, "build": 12, "cost": 60 },
+      "shot": "ram", "damage": 65, "crew": 10, "hp": 500, "move": 2.2, "build": 12, "cost": 60 },
     { "id": "tower", "name": "Siege tower", "line": "A tower on wheels, hides on its face: once at the wall, its bridge drops onto the walkway.",
       "shot": "tower", "crew": 16, "hp": 700, "move": 1.8, "build": 36, "cost": 250 }
   ]

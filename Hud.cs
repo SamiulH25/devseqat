@@ -297,7 +297,7 @@ sealed partial class Hud
         sb.End();
     }
 
-    Rectangle PauseBox => new(W / 2 - U(135), U(46) + Drop, U(270), U(B.PendingDirects.Any() ? 50 : 38));
+    Rectangle PauseBox => new(W / 2 - U(135), U(46) + Drop + SiegeDrop, U(270), U(B.PendingDirects.Any() ? 50 : 38));
 
     /// The command view: the field's flags and marks, then the top bar, the minimap and sergeants, and the bottom row
     /// (captain, companies, orders). Nothing of the fight view shows here.
@@ -305,6 +305,7 @@ sealed partial class Hud
     {
         Banners();
         TopBar();
+        SiegeHud(topBar.Bottom);
         GoalLines();
         AlertStrip();
         MinimapPanel();
@@ -329,6 +330,7 @@ sealed partial class Hud
     {
         Banners();
         FightTop();
+        SiegeHud(U(40));
         AlertStrip(6);
         if (FieldCommand)
         {
@@ -378,7 +380,7 @@ sealed partial class Hud
     /// Your personal goals for this battle (P6), under the balance bar: open in white, met in gold, lost struck grey.
     void GoalLines()
     {
-        int y = Deploying ? PlanningBottom : Paused ? PauseBox.Bottom + U(6) : (B.Wall != null && !Command ? U(80) : U(60)) + Drop;
+        int y = Deploying ? PlanningBottom : Paused ? PauseBox.Bottom + U(6) : U(60) + SiegeDrop + Drop;
         foreach (var g in B.Goals)
         {
             int st = B.GoalState(g);
@@ -686,6 +688,7 @@ sealed partial class Hud
         int bw = Math.Max(U(38), U(20) + TW(countStr, 1) + U(6));
         int bh = U(17);
         var badge = new Rectangle(x - bw / 2, y - bh, bw, bh);
+        LadderTag(s, badge); // a ladder to set (Hud.Siege.cs)
 
         // Shield/diamond silhouette: chamfered iron-dark body tinted by side/company heraldry + pointed bottom tip.
         Color fill = Color.Lerp(Kit.IronDark, baseCol, routed ? 0.22f : 0.48f) * alpha;

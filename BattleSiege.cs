@@ -38,72 +38,6 @@ public sealed partial class Battle
 
     public float SiegeTimeLeft => Wall != null ? MathF.Max(0, SiegeTimeLimit - Time) : 0;
 
-    /// Defenders: archers on the south-facing walkways; foot at the main gate, ladder tops and heart reserve; horse at the heart.
-    void DeployDefenders(List<Company> onField)
-    {
-        var w = Wall!;
-        var mainGate = w.MainGate;
-        var guardPosts = new List<(Vector2 Pos, Vector2 Front)>
-        {
-            (mainGate.Pos - mainGate.Out * 7f, mainGate.Out),
-        };
-        foreach (var l in w.Ladders)
-            guardPosts.Add((l.Top - l.Out * 2.5f, l.Out));
-        guardPosts.Add((w.Heart, -Vector2.UnitY));
-
-        // Walkways facing the attackers for archers.
-        var archerSegs = w.Segments.Where(s => s.Ring == 0 && !s.IsGate && s.Out.Y < -0.2f)
-            .OrderBy(s => MathF.Abs(s.Mid.X - mainGate.Pos.X))
-            .ToList();
-        if (archerSegs.Count == 0) archerSegs = w.Segments.Where(s => s.Ring == 0 && !s.IsGate).ToList();
-
-        // Starting morale from supplies and walls (SE3).
-        float moraleMod = (w.Supplies < 10 ? -12f : w.Supplies < 20 ? -5f : 0f) + (w.WallsLevel >= 2 ? 6f : 0f);
-
-        int melee = 0, archIdx = 0;
-        foreach (var c in onField)
-        {
-            var t = Troops.Get(c.Troop);
-            string role = Ironfield.Armies.RoleOf(c);
-            Vector2 at, front = -Vector2.UnitY;
-            int cols;
-            int layer = 0;
-            if (role == "archers" && archerSegs.Count > 0)
-            {
-                var seg = archerSegs[archIdx++ % archerSegs.Count];
-                at = seg.Mid - seg.Out * 2.1f;
-                front = seg.Out;
-                cols = Math.Min(c.Count, Math.Max(4, (int)(seg.Length / 1.3f)));
-            }
-            else if (role == "cavalry")
-            {
-                at = w.Heart + new Vector2((melee++ % 2 == 0 ? -1 : 1) * 6f, -3f);
-                front = -Vector2.UnitY;
-                cols = Math.Min(c.Count, 6);
-                layer = 2;
-            }
-            else
-            {
-                var gp = guardPosts[melee++ % guardPosts.Count];
-                at = gp.Pos;
-                front = gp.Front;
-                cols = Math.Min(c.Count, 8);
-                if (Vector2.Distance(at, w.Heart) < 8f) layer = 2;
-            }
-            var s = AddSquad(1, t, c.Count, at, cols, front, c);
-            if (moraleMod != 0) foreach (var u in s.Units) u.Morale = Math.Clamp(u.Morale + moraleMod, 15, 100);
-            Role(1, role).Add(s);
-            lateral[s] = 0;
-            posts[s] = at;
-            defLayer[s] = layer;
-            if (defReserve == null && (role == "cavalry" || layer == 2)) defReserve = s;
-        }
-        eGuard.Anchor = w.Heart + new Vector2(0, 5f);
-        eGuard.Front = -Vector2.UnitY;
-        foreach (var u in eGuard.Units) u.Pos = eGuard.Anchor;
-        MountWallEngines();
-    }
-
     /// Unified routing for field battles and fortress sieges (SE2): uses the company's flow field over the fortress;
     /// when no passage is open yet, attacking foot head for the nearest closed gate to batter it.
     Vector2 Via(Unit u, Vector2 dest)
@@ -118,7 +52,7 @@ public sealed partial class Battle
             if (!float.IsPositiveInfinity(cost))
             {
                 if (Vector2.DistanceSquared(u.Pos, dest) < PathNear * PathNear
-                    && !w.CrossesWall(u.Pos, dest, out _)
+                    && !w.CrossesBar(u.Pos, dest)
                     && !Terrain.CrossesHouse(u.Pos, dest, Clearance(u.Mounted)))
                     return dest;
                 var d = f.Dir(u.Pos);
@@ -127,7 +61,7 @@ public sealed partial class Battle
         }
         // Fallback if the flow field isn't built yet or the fortress is completely sealed.
         bool inU = w.Inside(u.Pos), inD = w.Inside(dest);
-        if (inU == inD && !w.CrossesWall(u.Pos, dest, out _)) return dest;
+        if (inU == inD && !w.CrossesBar(u.Pos, dest)) return dest;
         if (u.Team == 0 && !u.Mounted && !inU && inD)
         {
             Vector2? bestPt = null;
@@ -162,7 +96,7 @@ public sealed partial class Battle
         {
             var u = Units[i];
             if (!u.Active || Airborne(u)) continue;
-            if (Wall.MayCross(u, before[i], u.Pos, out bool climb))
+            if (!Wall.Barred(u, before[i], u.Pos, out var by, out bool climb))
             {
                 if (climb && ladderSound <= 0)
                 {
@@ -171,7 +105,10 @@ public sealed partial class Battle
                 }
                 continue;
             }
-            u.Pos = before[i];
+            // Slide along the stones rather than stop dead against them.
+            var along = Vector2.Normalize(by.B - by.A);
+            var slid = before[i] + along * Vector2.Dot(u.Pos - before[i], along);
+            u.Pos = Wall.Barred(u, before[i], slid, out _, out _) ? before[i] : slid;
             if (u.Mounted) u.Speed *= 0.5f;
         }
     }
@@ -203,56 +140,6 @@ public sealed partial class Battle
             else stalledHorseTimer = 0;
         }
         else stalledHorseTimer = 0;
-    }
-
-    /// Order a foot company to raise a ladder against a wall segment (SE2, SE5).
-    public WallLadder? RaiseLadder(Squad carrier, WallSegment seg, Vector2 at)
-    {
-        if (Wall == null || carrier.Cavalry || seg.IsGate || seg.Breached) return null;
-        var l = Wall.AddLadder(seg, at, raised: false, carrier: carrier);
-        Log($"{carrier.Name} bring up a ladder!");
-        return l;
-    }
-
-    /// Update ladders being raised: carriers raise them over 4 s; defenders at the top can push them off before they lock in.
-    void UpdateLadders(float dt)
-    {
-        var w = Wall!;
-        for (int i = w.Ladders.Count - 1; i >= 0; i--)
-        {
-            var l = w.Ladders[i];
-            if (l.Up) continue;
-            int raisers = 0, pushers = 0;
-            foreach (var u in Units)
-            {
-                if (!u.Active || u.Routing || u.Mounted) continue;
-                if (u.Team == 0 && Vector2.DistanceSquared(u.Pos, l.Foot) < 16f) raisers++;
-                else if (u.Team == 1 && Vector2.DistanceSquared(u.Pos, l.Top) < 12f) pushers++;
-            }
-            if (pushers > 0 && raisers <= pushers * 2)
-            {
-                l.RaiseProgress -= 0.35f * dt;
-                if (l.RaiseProgress < -0.5f)
-                {
-                    w.Ladders.RemoveAt(i);
-                    Log("Defenders thrust a ladder off the wall!");
-                    Sound(Cue.Crash, l.Foot);
-                    continue;
-                }
-            }
-            else if (raisers > 0)
-            {
-                l.RaiseProgress += MathF.Min(1f, raisers / 4f) * 0.25f * dt;
-                if (l.Up)
-                {
-                    l.RaiseProgress = 1f;
-                    WallVersion++;
-                    InvalidatePath();
-                    Log("A ladder is up against the wall!");
-                    Sound(Cue.LadderHook, l.Pos, priority: true);
-                }
-            }
-        }
     }
 
     /// Capture points (SE3): gatehouses, towers, and the heart.
@@ -309,6 +196,7 @@ public sealed partial class Battle
                 {
                     tw.Owner = 0;
                     WallVersion++;
+                    Flash("towertaken", tw.Pos, 3, 0);
                     Log("A wall tower has fallen to the attackers!");
                     Sound(Cue.Horn, tw.Pos);
                 }
@@ -319,6 +207,7 @@ public sealed partial class Battle
                 if (tw.Capture >= 1 && tw.Owner != 1)
                 {
                     tw.Owner = 1;
+                    Flash("towertaken", tw.Pos, 3, 1);
                     WallVersion++;
                 }
             }
@@ -334,6 +223,8 @@ public sealed partial class Battle
                 if (w.HeartOwner != 0)
                 {
                     w.HeartOwner = 0;
+                    WallVersion++;
+                Flash("heart", w.Heart, w.HeartRadius, 0);
                     Log("The heart of the fortress is taken! Hold it!");
                     Sound(Cue.Horn, w.Heart, priority: true);
                     foreach (var u in Units) if (u.Team == 1 && u.Active) u.Morale -= 18;
@@ -347,6 +238,8 @@ public sealed partial class Battle
             if (w.HeartCapture >= 1 && w.HeartOwner != 1)
             {
                 w.HeartOwner = 1;
+                WallVersion++;
+                Flash("heart", w.Heart, w.HeartRadius, 1);
                 Log("The defenders reclaim the heart!");
             }
             w.HeartHoldTimer = MathF.Max(0, w.HeartHoldTimer - dt * 0.5f);
@@ -362,16 +255,17 @@ public sealed partial class Battle
     {
         var w = Wall!;
         if (w.Towers.Count == 0) return;
-        float range = w.WallsLevel >= 2 ? 62f : 48f;
-        float dmg = w.WallsLevel >= 2 ? 26f : 14f;
-        float reload = w.WallsLevel >= 2 ? 3.2f : 2.6f;
+        float range = w.WallsLevel >= 2 ? 56f : 44f;
+        float dmg = w.WallsLevel >= 2 ? 18f : 11f;
+        float reload = w.WallsLevel >= 2 ? 4.5f : 3.6f;
 
         foreach (var tw in w.Towers)
         {
             if (tw.Silenced) continue;
             if ((tw.ShootTimer -= dt) > 0) continue;
             tw.ShootTimer = reload * (0.85f + 0.3f * rng.NextSingle());
-            // Find nearest enemy in reach (only shoot if the tower's side has men near the wall or defender owns it).
+            // Only shoot when the tower's side has men nearby to man it.
+            if (!Units.Any(u => u.Active && !u.Routing && u.Team == tw.Owner && Vector2.DistanceSquared(u.Pos, tw.Pos) < 22f * 22f)) continue;
             Unit? target = null;
             float best = range * range;
             foreach (var u in Units)
@@ -384,7 +278,7 @@ public sealed partial class Battle
             var shooter = tw.Owner == 1 ? EnemyCaptain : Player;
             float dist = MathF.Sqrt(best);
             float flight = dist / 28f;
-            float y0 = Terrain.Height(tw.Pos) + 7.5f;
+            float y0 = Terrain.BaseHeight(tw.Pos) + TowerTop(w);
             float y1 = Terrain.Height(target.Pos) + 1.2f;
             var aim = target.Pos + target.Vel * flight + new Vector2((rng.NextSingle() - 0.5f) * 2.2f, (rng.NextSingle() - 0.5f) * 2.2f);
             var h = (aim - tw.Pos) / MathF.Max(0.2f, flight);
@@ -399,6 +293,9 @@ public sealed partial class Battle
             Sound(w.WallsLevel >= 2 ? Cue.CrossbowSnap : Cue.Bow, tw.Pos);
         }
     }
+
+    /// How high a tower's bowmen stand.
+    internal static float TowerTop(Fortress w) => (w.Kind == FortressKind.WalledVillage ? Fortress.PalisadeHeight : Fortress.WallHeight) + 4.2f;
 
     /// Burning oil and dropped stones over closed defender-held gates (SE4); a ram's hide roof shelters its crew.
     void UpdateGateDefence(float dt)
@@ -417,7 +314,7 @@ public sealed partial class Battle
             // Require at least one defender near the gatehouse to pour oil/drop stones.
             if (!Units.Any(u => u.Team == 1 && u.Active && !u.Routing && Vector2.DistanceSquared(u.Pos, g.Pos) < 144f)) continue;
             g.OilCooldown = w.WallsLevel >= 2 ? 5.0f : 7.0f;
-            Flash("oil", outer, 3.2f, 1, "");
+            Flash("oil", outer, 3.2f, 1, "", g.Out);
             Sound(Cue.Impact, outer);
             foreach (var v in victims)
             {
@@ -465,7 +362,7 @@ public sealed partial class Battle
             var outer = g.Pos + g.Out * 1.4f;
             float reach2 = (g.HalfWidth + 1.8f) * (g.HalfWidth + 1.8f);
             foreach (var u in Units)
-                if (u.Team == 0 && u.Active && !u.Routing && !u.Mounted && !u.IsPlayer
+                if (u.Team == 0 && u.Active && !u.Routing && !u.Mounted && !u.IsPlayer && u.Squad?.Works == null
                     && Vector2.DistanceSquared(u.Pos, outer) < reach2 && Vector2.Dot(u.Pos - g.Pos, g.Out) > -0.3f)
                 {
                     rams++;
@@ -475,7 +372,7 @@ public sealed partial class Battle
                 && Vector2.Dot(Player.Pos - g.Pos, g.Out) > -0.3f && Player.Action == UnitAction.Recover)
                 rams += 2;
             if (rams == 0) continue;
-            g.Hp = MathF.Max(0, g.Hp - MathF.Min(12, rams) * 5 * dt);
+            g.Hp = MathF.Max(0, g.Hp - MathF.Min(8, rams) * 2.2f * dt);
             if ((ramSound -= dt) <= 0)
             {
                 ramSound = 0.65f;
@@ -491,6 +388,7 @@ public sealed partial class Battle
     {
         WallVersion++;
         InvalidatePath();
+        Flash(g.Broken ? "gatefall" : "gateopen", g.Pos, g.HalfWidth, 0, "", g.Out);
         Log(g.Broken ? "The gate gives way!" : "The gate is thrown open!");
         Sound(Cue.WallFall, g.Pos);
         Sound(Cue.Horn, g.Pos);
@@ -502,6 +400,7 @@ public sealed partial class Battle
     {
         WallVersion++;
         InvalidatePath();
+        Flash("wallfall", seg.Mid, seg.Length, 0, seg.IsPalisade ? "wood" : "stone", seg.Out);
         Log("The wall is breached!");
         Sound(Cue.WallFall, seg.Mid, priority: true);
         Sound(Cue.Horn, seg.Mid);
@@ -530,105 +429,6 @@ public sealed partial class Battle
             var crew = AddSquad(1, Troops.Get("brevon_fyrd"), def.Crew, at - seg.Out * 2.2f, def.Crew, seg.Out);
             crew.Order = Order.Hold;
             AddEngine(1, "springald", at, seg.Out, crew);
-        }
-    }
-
-    /// The defenders' general (SE4): hold the wall, fall back in layers (wall -> street mouth -> heart) when outmatched,
-    /// and dispatch the reserve to whichever point is under the heaviest pressure.
-    void SiegeDefend()
-    {
-        var w = Wall!;
-        var inside = Units.Where(u => u.Team == 0 && u.Active && !u.Routing && w.Inside(u.Pos)).ToList();
-        bool heartThreatened = inside.Any(u => Vector2.Distance(u.Pos, w.Heart) < w.HeartRadius + 16f);
-
-        foreach (var s in SquadsOf(1))
-        {
-            if (s == eGuard || s.Alive == 0 || s.Works != null) continue;
-            var post = posts.TryGetValue(s, out var p) ? p : w.MainGate.Pos - w.MainGate.Out * 7f;
-            int layer = defLayer.TryGetValue(s, out int l) ? l : 0;
-            bool archers = s.Units.Any(u => u.Active && u.Ammo > 0);
-
-            // Layered fallback: if the heart is threatened or a wall company is badly outnumbered inside, fall back toward the heart.
-            if (heartThreatened && layer < 2 && Vector2.Distance(s.Center, w.Heart) > 20f)
-            {
-                defLayer[s] = 2;
-                posts[s] = w.Heart + new Vector2((s.Id % 3 - 1) * 5f, -4f);
-                post = posts[s];
-            }
-            else if (layer == 0 && !archers)
-            {
-                int nearFoes = inside.Count(u => Vector2.Distance(u.Pos, post) < 16f);
-                if (nearFoes > s.Alive * 1.8f && s.Alive < s.StartCount * 0.55f)
-                {
-                    defLayer[s] = 1;
-                    posts[s] = Vector2.Lerp(post, w.Heart, 0.5f); // street mouth
-                    post = posts[s];
-                }
-            }
-
-            // Reserve: sent to the hottest breach/gate/heart threat.
-            if (s == defReserve && inside.Count > 0)
-            {
-                var hot = inside.OrderBy(u => Vector2.Distance(u.Pos, w.Heart)).First();
-                if (hot.Squad != null) { s.Order = Order.Charge; s.Target = hot.Squad; continue; }
-            }
-
-            if (archers)
-            {
-                if (inside.Any(u => Vector2.Distance(u.Pos, s.Center) < 10f) && layer < 2)
-                {
-                    defLayer[s] = 2;
-                    posts[s] = w.Heart + new Vector2((s.Id % 2 == 0 ? -8f : 8f), 6f);
-                    post = posts[s];
-                }
-                s.Order = Order.Hold;
-                s.Anchor = post;
-                continue;
-            }
-
-            bool horse = s.Cavalry;
-            var threat = inside.Where(u => Vector2.Distance(u.Pos, post) < (horse ? 65 : 30)).OrderBy(u => Vector2.Distance(u.Pos, post)).FirstOrDefault();
-            if (horse && (w.AnyGateOpen || w.AnyBreach))
-                threat ??= Units.Where(u => u.Team == 0 && u.Active && Vector2.Distance(u.Pos, post) < 55).OrderBy(u => Vector2.Distance(u.Pos, post)).FirstOrDefault();
-            if (threat?.Squad != null) { s.Order = Order.Charge; s.Target = threat.Squad; }
-            else { s.Order = Order.Hold; s.Target = null; s.Anchor = post; }
-        }
-        eGuard.Front = -Vector2.UnitY;
-        eGuard.Anchor = w.Heart + new Vector2(0, 5f);
-    }
-
-    /// The attackers' general (SE5): archers shoot at defenders on the wall, foot storm the walls/gate then push to the heart,
-    /// horse wait outside for an open gate or breach then ride into the streets.
-    void SiegeAttack()
-    {
-        var w = Wall!;
-        bool foesOnWall = Units.Any(u => u.Team == 1 && u.Active && !u.Routing && w.OnWalkway(u.Pos, out _));
-        bool horseWayIn = w.AnyGateOpen || w.AnyBreach;
-        bool anyInside = Units.Any(u => u.Team == 0 && u.Active && !u.Routing && w.Inside(u.Pos));
-        foreach (var s in SquadsOf(0))
-        {
-            if (s.Company == null || s.Alive == 0 || s.Works != null || !(Options.AutoPlayer || s.AiControlled)) continue;
-            bool archers = s.Units.Any(u => u.Active && u.Ammo > 0);
-            if (archers && foesOnWall)
-            {
-                s.Order = Order.Hold;
-                s.Front = Vector2.UnitY;
-                s.Anchor = new Vector2(s.Anchor.X, w.MainGate.Pos.Y - s.Units[0].Type.Range * 0.6f);
-            }
-            else if (s.Cavalry && !horseWayIn)
-            {
-                s.Order = Order.Hold;
-                s.Front = Vector2.UnitY;
-                s.Anchor = w.MainGate.Pos + w.MainGate.Out * 28f + w.MainGate.Along * 22f;
-            }
-            else if (anyInside && w.Inside(s.Center) && !Units.Any(u => u.Team == 1 && u.Active && !u.Routing && Vector2.Distance(u.Pos, s.Center) < 18f))
-            {
-                // Push for the heart once clear of wall fighting.
-                s.Order = Order.Hold;
-                s.Anchor = w.Heart;
-                s.Front = Vector2.Normalize(w.Heart - s.Center + new Vector2(0, 0.01f));
-            }
-            else if (Time > 3) s.Order = Order.Charge;
         }
     }
 }
