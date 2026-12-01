@@ -30,11 +30,11 @@ the shot list: a stoneback charging, the camp (rule one, soup), the realms at wa
 the answer to them (mages, aura knights, all of us at once against a hill giant), and the camp again: he offers the sword, the score stops, and
 a stoneback is standing behind him. The title's sword cuts in.
 
-- What Alden says, how he feels it and each line's length are one table, `AldenLines` (VoiceActing.cs); the shots take theirs with `Say`, and
+- What Alden says, how he feels it and each line's length are one table, `AldenLines` (AldenLines.cs); the shots take theirs with `Say`, and
   `Span` lays one line over several hard cuts. Cuts fall on the beat of `battle_crimson` (122 bpm, 0.4918 s), which runs under all but the
   camp (`FilmShot.Music`, `Stems`), so keep lengths near multiples of it. `"silence"` stops the score.
-- Alden is a veteran with a dry sense of humour: `Warm` (quick, major, bassoon) for jokes, `Rage` for the fights, `Dry` for the turns.
-  The first fight keeps its bitter lines. He is spoken on instruments (`VoiceActing.Render`, played by `FilmVoice`; the score ducks for him)
+- Alden is a veteran with a dry sense of humour: `Warm` (quick, lively) for jokes, `Rage` for the fights, `Dry` for the turns.
+  The first fight keeps its bitter lines. He speaks on the bassoon and nothing else, whatever he feels (docs/VOICE.md; `VoiceSpeech.Render`, played by `FilmVoice`; the score ducks for him)
   and follows the Voice volume. Listen: `--sounds /tmp/snd speech-alden`. `SelfTest.FilmVoiced` fails if a line outlasts its shot.
 - A beast's note (`FilmShot.Note`, `BattleScreen.FilmNotes.cs`): the picture stops, drains to grey round it, the lens shifts it aside and Alden
   scrawls on the picture by hand, stroke by stroke (`Hand`, a stroke alphabet), with an arrow to the part that matters. No boxes or cards: the

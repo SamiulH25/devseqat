@@ -69,7 +69,7 @@ partial class BattleScreen
     {
         film = shots; filmDone = done; filmAt = -1; filmClock = 0; filmHeld = 0; filmSkipReady = false; filmRun = 0; contactAt = -1;
         filmMusic = ""; filmRoll = filmHand = 0;
-        filmVoices = shots.Where(x => x.Said != null).Select(x => x.Said!).Distinct().ToDictionary(l => l, l => Task.Run(() => VoiceActing.Render(VoiceProfile.Alden, l)));
+        filmVoices = shots.Where(x => x.Said != null).Select(x => x.Said!).Distinct().ToDictionary(l => l, l => Task.Run(() => VoiceSpeech.Render(VoiceProfile.Alden, l)));
         deploying = false; intro = -1; dropIn = -1; deployFade = 0;
         paused = menuOpen = helpOpen = wheelOpen = fieldCommand = infoMode = false;
         hudHidden = true;
@@ -202,14 +202,14 @@ partial class BattleScreen
     }
 
     /// A caption is spoken as everyone speaks here: on its speaker's instrument, a note a syllable and with what Alden feels, the whole
-    /// line, done before the shot is (VoiceActing.cs).
+    /// line, done before the shot is (VoiceSpeech.cs).
     void FilmVoice(FilmShot shot)
     {
         if (filmSpoke || shot.From + filmT < (shot.Cut ? 0.15f : SpeakAt) || shot.Said == null) return;
         filmSpoke = true;
         if (host.Audio is not { } audio || Settings.Current.VoiceVolume <= 0.01f) return;
         audio.Duck(0.55f, shot.Said.Seconds * 0.7f); // the score gives way to him
-        audio.SpeakPcm(filmVoices.TryGetValue(shot.Said, out var made) ? made.Result : VoiceActing.Render(VoiceProfile.Alden, shot.Said), priority: true);
+        audio.SpeakPcm(filmVoices.TryGetValue(shot.Said, out var made) ? made.Result : VoiceSpeech.Render(VoiceProfile.Alden, shot.Said), priority: true);
     }
 
     /// The bars, the line, the dip to black between shots, and how to skip.

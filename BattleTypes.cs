@@ -120,6 +120,8 @@ public sealed class BattleOptions
     public bool DuelMounted;
     /// The enemy leader's own type (a lord's champion in a duel); null = the plain captain.
     public UnitType? EnemyLeader;
+    /// The voice the enemy captain has on the map (VoiceProfile.cs); null = one for the battle. Sound only, so replays do not keep it.
+    [System.Text.Json.Serialization.JsonIgnore] public VoiceProfile? EnemyVoice;
     /// The enemy has no captain at all: a regular brigand band (Campaign.RegularBand).
     public bool Leaderless;
     /// The voice a brigand band shouts in ("bandit_reivers"; empty = the enemy are not a regular band). Read by BattleVoice.cs.

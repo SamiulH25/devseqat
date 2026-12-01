@@ -174,6 +174,8 @@ public sealed class Soldier
     public string Field = "";
     /// His nature, one word (docs/archive/COMPANY.md C2: Campaign.Natures), and the place he comes from.
     public string Nature = "", Home = "";
+    /// The people he was born to, fixed when he is named: what he speaks like, whatever troop he becomes (VoiceProfile.cs).
+    public string People = "";
     /// Ties to other named men, at most two (docs/archive/COMPANY.md C3), and whether he fights his next battle to avenge one.
     public List<SoldierTie> Ties = new();
     public bool Avenging;

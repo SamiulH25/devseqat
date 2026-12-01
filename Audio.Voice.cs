@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework.Audio;
 
 namespace Ironfield;
 
-/// Acoustic instrument speech playback on `AudioEngine` (docs/VOICE_DIALOGUE.md):
+/// Acoustic instrument speech playback on `AudioEngine` (docs/VOICE.md):
 /// strict polyphony cap (2 voices), automatic SoundEffect disposal, and subtle music ducking.
 sealed partial class AudioEngine
 {
@@ -12,13 +12,13 @@ sealed partial class AudioEngine
     static float VoiceVol => Master * Settings.Current.VoiceVolume;
 
     /// Speak `text` using `profile`'s acoustic instrument cadence. Safe to call from UI or battle presentation.
-    public void Speak(VoiceProfile profile, string text, VoiceMood mood = VoiceMood.Even, float pan = 0, float volume = 1, bool priority = false, int maxWords = 12)
+    public void Speak(VoiceProfile profile, string text, VoiceMood mood = VoiceMood.Even, float pan = 0, float volume = 1, bool priority = false, int maxWords = 18)
     {
         if (!Enabled || VoiceVol <= 0.01f || volume <= 0.01f || string.IsNullOrWhiteSpace(text)) return;
         SpeakPcm(VoiceSpeech.Render(profile, text, mood, maxWords, VoiceSpeech.DefaultRate), pan, volume, priority);
     }
 
-    /// Play a line already rendered (a film's, VoiceActing.cs).
+    /// Play a line already rendered (a film's, VoiceSpeech.cs).
     public void SpeakPcm(float[] pcm, float pan = 0, float volume = 1, bool priority = false)
     {
         if (!Enabled || VoiceVol <= 0.01f || pcm.Length < 64) return;

@@ -48,6 +48,7 @@ public sealed partial class Campaign
         setup.Options = new BattleOptions
         {
             Duel = true, Cap = 10, Scouted = true,
+            EnemyVoice = VoiceProfile.ForCharacter(lord),
             EnemyLeader = LordChampion(e), EnemyDamage = Settings.Current.EnemyDamage,
             EnemyAura = ChampionAura(e), EnemyForms = ChampionFormsOf(e), Madness = MadnessInBattle, // an order knight's aura and forms (K6)
             Ground = TerrainParams.Lists, Weather = Weather.For((float)(S.Hours % 24), SeasonIndex, Rng.Mix(S.Seed, (int)S.Hours, e.Id)),

@@ -210,13 +210,15 @@ public static class Troops
 /// A named man in a battle; Wounds and Age only paint his face on the HUD (docs/archive/COMPANY.md C1).
 /// A named man in a battle company: his face (id, wounds, age), and for the HUD and his lines (C6) his nature, his brothers' ids and
 /// whether he is a lad under a master.
-public sealed record NamedSpec(int Id, string Troop, string Name, int Wounds = 0, int Age = 0, bool Avenging = false, string Nature = "", int[]? Brothers = null, bool Lad = false, bool Armed = false, bool Banner = false, int Battles = 0, bool Sergeant = false);
+public sealed record NamedSpec(int Id, string Troop, string Name, int Wounds = 0, int Age = 0, bool Avenging = false, string Nature = "", int[]? Brothers = null, bool Lad = false, bool Armed = false, bool Banner = false, int Battles = 0, bool Sergeant = false, string People = "");
 
 public sealed record Company(string Troop, int Count, string Role = "", int Id = 0, string Name = "", float Morale = 70, string[]? Traits = null, bool Allied = false,
     StackSpec[]? Mix = null, float RoutBonus = 0, float VsMounted = 1, int Banner = -1, string Hero = "", int Division = -1, NamedSpec[]? Named = null,
     int Streamers = 0, bool Fringe = false, float Cohesion = 0, string HeroCalling = "", string[]? HeroGifts = null, int HeroLevel = 0, string[]? Standing = null,
     string[]? Spells = null, int MasterRank = 0, bool Leaderless = false, string Doctrine = "", bool HasSergeant = false, Heraldry? Arms = null)
 {
+    /// The voice its companion has on the map (VoiceProfile.cs). Sound only, so replays do not keep it.
+    [System.Text.Json.Serialization.JsonIgnore] public VoiceProfile? HeroVoice { get; init; }
     public bool Has(string trait) => Traits?.Contains(trait) == true;
     /// The men to spawn, largest stack first (so a squad's first man is its majority troop).
     public IEnumerable<StackSpec> Stacks => Mix is { Length: > 0 } m ? m.Where(x => x.Count > 0).OrderByDescending(x => x.Count) : new[] { new StackSpec(Troop, Count) };

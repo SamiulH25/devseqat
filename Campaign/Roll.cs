@@ -59,13 +59,17 @@ public sealed partial class Campaign
         return pool[^1].Troop;
     }
 
+    /// Whose people a man of the company is: his company's, his troop's, or yours.
+    string PeopleOfMan(CompanyRecord c, string troop) =>
+        c.Culture is not ("" or "common") ? c.Culture : Troops.Get(troop).Culture is var t && t is not ("" or "common") ? t : Me.Culture;
+
     /// Give a man of the company a name for a deed (null when the roll is full or no man is free).
     internal Soldier? NameMan(CompanyRecord c, string deed, string? troop = null)
     {
         if (RollCount(c) >= B.RollSize) return null;
         troop ??= UnnamedTroop(c);
         if (troop == null || c.Stacks.FirstOrDefault(s => s.Troop == troop) is not TroopStack st || st.Men <= FitNamed(c, troop).Count()) return null;
-        var m = new Soldier { Id = S.NextSoldier++, Name = ManName(c), Troop = troop, Joined = Day, Age = 17 + RollRng.Next(14) + (S.NextSoldier % 4 == 0 ? 9 : 0), Home = c.Home };
+        var m = new Soldier { Id = S.NextSoldier++, Name = ManName(c), Troop = troop, Joined = Day, Age = 17 + RollRng.Next(14) + (S.NextSoldier % 4 == 0 ? 9 : 0), Home = c.Home, People = PeopleOfMan(c, troop) };
         m.Nature = DrawNature(deed);
         m.Deed(deed);
         c.Roll.Add(m);

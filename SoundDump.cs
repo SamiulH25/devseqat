@@ -57,12 +57,23 @@ static class SoundDump
             ("steppe",   "Step forward! Let both hosts watch!"),
             ("league",   "Fair coin for fair steel, captain."),
             ("order",    "Three days without bread... still, we hold."),
+            ("bandit",   "Your purse or your throat, captain. Choose quick!"),
         })
         {
-            string tag = $"speech-{culture}";
+            foreach (var (kind, noble, woman) in new[] { ("noble", true, false), ("lady", true, true), ("man", false, false), ("woman", false, true) })
+            {
+                string tag = $"speech-{culture}-{kind}";
+                if (!Match(tag)) continue;
+                WriteMono(Path.Combine(dir, $"{tag}.wav"), VoiceSpeech.Render(VoiceProfile.ForRegion(culture, noble, woman), sample), VoiceSpeech.DefaultRate);
+                wrote++;
+            }
+        }
+
+        foreach (var mood in Enum.GetValues<VoiceMood>()) // one man, one line, every mood: it must stay one man
+        {
+            string tag = $"speech-mood-{mood.ToString().ToLowerInvariant()}";
             if (!Match(tag)) continue;
-            var pcm = VoiceSpeech.Render(VoiceProfile.ForRegion(culture), sample, VoiceMood.Even, 12, Synth.Rate);
-            WriteMono(Path.Combine(dir, $"{tag}.wav"), pcm);
+            WriteMono(Path.Combine(dir, $"{tag}.wav"), VoiceSpeech.Render(VoiceProfile.Alden, "All morning they killed us. Hold the line, captain!", mood), VoiceSpeech.DefaultRate);
             wrote++;
         }
 
@@ -71,7 +82,7 @@ static class SoundDump
         {
             string tag = $"speech-alden-{++said:00}";
             if (!Match(tag)) continue;
-            var pcm = VoiceActing.Render(VoiceProfile.Alden, line);
+            var pcm = VoiceSpeech.Render(VoiceProfile.Alden, line);
             WriteMono(Path.Combine(dir, $"{tag}.wav"), pcm, VoiceSpeech.DefaultRate);
             Console.WriteLine($"{tag} {pcm.Length / (float)VoiceSpeech.DefaultRate:0.0} s {line.Mood}>{line.Then} {line.Text}");
             wrote++;

@@ -29,6 +29,8 @@ public sealed partial class Campaign
         var mine = S.Parties.Where(p => p.Kind == PartyKind.Player).SelectMany(p => p.Companies); // none yet while a new campaign is made
         foreach (var m in mine.SelectMany(k => k.Roll).Concat(S.Fallen))
             if (m.Nature == "") m.Nature = Natures[(int)((uint)(m.Id * 2654435761u) % (uint)Natures.Length)];
+        foreach (var k in S.Parties.Where(p => p.Kind == PartyKind.Player).SelectMany(p => p.Companies)) // nor a people, before they were kept
+            foreach (var m in k.Roll.Where(m => m.People == "" && Troops.All.Any(t => t.Id == m.Troop))) m.People = PeopleOfMan(k, m.Troop);
     }
 
     /// The man whose nature his company feels: the most battles among the fit, the earliest named on a tie.

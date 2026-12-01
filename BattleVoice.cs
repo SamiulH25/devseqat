@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// Battle bark lines loaded from `Data/dialogue/barks.json` (docs/VOICE_DIALOGUE.md).
+/// Battle bark lines loaded from `Data/dialogue/barks.json` (docs/VOICE.md).
 public sealed class BattleBarkLine
 {
     public string Topic = "", Culture = "", Nature = "", Text = "";
@@ -70,7 +70,7 @@ public sealed partial class Battle
 {
     readonly record struct PendingBark(
         float DueAt, int Soldier, string Name, string Text, Squad? Squad,
-        bool Key, int Team, VoiceMood Mood, string Culture, string Nature, bool Sergeant);
+        bool Key, int Team, VoiceMood Mood, string Culture, string Nature, Unit? Speaker);
 
     readonly List<PendingBark> pendingBarks = new();
     readonly Dictionary<Squad, float> squadBraceBarkAt = new();
@@ -120,6 +120,7 @@ public sealed partial class Battle
             var pb = pendingBarks[i];
             if (Time < pb.DueAt) continue;
             pendingBarks.RemoveAt(i--);
+            if (pb.Speaker is { Active: false }) continue; // he fell before he could say it
             if (pb.Squad != null)
             {
                 bool alive = pb.Soldier != 0
@@ -127,7 +128,7 @@ public sealed partial class Battle
                     : pb.Squad.Units.Any(x => x.Active && !x.IsPlayer);
                 if (!alive) continue;
             }
-            Spoken.Add(new Said(pb.Soldier, pb.Name, pb.Text, Time, pb.Squad, pb.Key, pb.Team, pb.Mood, pb.Culture, pb.Nature, pb.Sergeant));
+            Spoken.Add(new Said(pb.Soldier, pb.Name, pb.Text, Time, pb.Squad, pb.Key, pb.Team, pb.Mood, pb.Culture, pb.Nature, pb.Speaker));
         }
     }
 
@@ -149,7 +150,7 @@ public sealed partial class Battle
         if (text == "") return;
         lastOrderBarkAt = Time;
         QueueBark(new PendingBark(Time + 0.26f, sp1.SoldierId, sp1.Name, text, first,
-            Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sp1.Unit.Type.Culture, Nature: sp1.Nature, Sergeant: true));
+            Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sp1.Unit.Type.Culture, Nature: sp1.Nature, Speaker: sp1.Unit));
 
         // Second-company relay echo when ordering multiple companies (rebound down the line)
         if (squads.Count >= 2)
@@ -162,7 +163,7 @@ public sealed partial class Battle
                 string echo = BattleBarks.Pick("order_rebound_echo", sp2.Nature, Rng.Mix(s.StartCount, (int)(Time * 13), Spoken.Count + 7), sp2.Unit.Type.Culture);
                 if (echo != "")
                     QueueBark(new PendingBark(Time + 0.66f, sp2.SoldierId, sp2.Name, echo, s,
-                        Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp2.Unit.Type.Culture, Nature: sp2.Nature, Sergeant: false));
+                        Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp2.Unit.Type.Culture, Nature: sp2.Nature, Speaker: sp2.Unit));
                 break;
             }
         }
@@ -186,7 +187,7 @@ public sealed partial class Battle
         if (text == "") return;
         lastOrderBarkAt = Time;
         string name = d.Name != "" ? d.Name : "Sergeant";
-        Spoken.Add(new Said(sgt.SoldierId, name, text, Time, sgt.Squad, Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sgt.Type.Culture, Nature: nature, Sergeant: true));
+        Spoken.Add(new Said(sgt.SoldierId, name, text, Time, sgt.Squad, Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sgt.Type.Culture, Nature: nature, Speaker: sgt));
 
         var other = d.Squads.FirstOrDefault(q => q != sgt.Squad && q.Alive > 0);
         if (other != null)
@@ -197,7 +198,7 @@ public sealed partial class Battle
                 string echo = BattleBarks.Pick("order_rebound_echo", sp2.Nature, Rng.Mix(d.Id, (int)(Time * 13), Spoken.Count + 11), sp2.Unit.Type.Culture);
                 if (echo != "")
                     QueueBark(new PendingBark(Time + 0.62f, sp2.SoldierId, sp2.Name, echo, other,
-                        Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp2.Unit.Type.Culture, Nature: sp2.Nature, Sergeant: false));
+                        Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp2.Unit.Type.Culture, Nature: sp2.Nature, Speaker: sp2.Unit));
             }
         }
     }
@@ -214,7 +215,7 @@ public sealed partial class Battle
             string text = BattleBarks.Pick("brace_hit", sp.Nature, Rng.Mix(s.StartCount, (int)(Time * 7), Spoken.Count), sp.Unit.Type.Culture);
             if (text == "") return;
             lastBraceHitBarkAt = Time;
-            Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: sp.Sergeant));
+            Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Speaker: sp.Unit));
             return;
         }
         if (Time - lastBraceBarkAt < 6.5f) return;
@@ -228,7 +229,7 @@ public sealed partial class Battle
         squadBraceBarkAt[s] = Time;
         Spoken.Add(new Said(speaker.SoldierId, speaker.Name, line, Time, s,
             Key: s.Team == 0, Team: s.Team, Mood: s.Team == 0 ? VoiceMood.Command : VoiceMood.Hostile,
-            Culture: speaker.Unit.Type.Culture, Nature: speaker.Nature, Sergeant: s.Team == 0));
+            Culture: speaker.Unit.Type.Culture, Nature: speaker.Nature, Speaker: speaker.Unit));
     }
 
     /// Nearby men answer when the captain blows Rally or sounds the King's Charge.
@@ -254,7 +255,7 @@ public sealed partial class Battle
         string text = BattleBarks.Pick("rally_answer", nature, Rng.Mix(best.SoldierId, (int)(Time * 11), Spoken.Count), best.Type.Culture);
         if (text == "") return;
         QueueBark(new PendingBark(Time + 0.32f, best.SoldierId, name, text, best.Squad,
-            Key: true, Team: 0, Mood: VoiceMood.Command, Culture: best.Type.Culture, Nature: nature, Sergeant: true));
+            Key: true, Team: 0, Mood: VoiceMood.Command, Culture: best.Type.Culture, Nature: nature, Speaker: best));
     }
 
     /// Victory cheer when the enemy army breaks and the ride-down pursuit begins.
@@ -268,7 +269,7 @@ public sealed partial class Battle
         if (sp.Unit == null) return;
         string text = BattleBarks.Pick("victory_cheer", sp.Nature, Rng.Mix(sq.StartCount, (int)(Time * 5), Spoken.Count), sp.Unit.Type.Culture);
         if (text == "") return;
-        Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, sq, Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: true));
+        Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, sq, Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Speaker: sp.Unit));
     }
 
     float lastJeerAt = -10;
@@ -295,7 +296,7 @@ public sealed partial class Battle
             bool first = !bandOpened;
             bandOpened = true;
             lastJeerAt = Time;
-            Spoken.Add(new Said(0, sp.Name, text, Time, s, Key: first, Team: 1, Mood: VoiceMood.Hostile, Culture: sp.Unit.Type.Culture));
+            Spoken.Add(new Said(0, sp.Name, text, Time, s, Key: first, Team: 1, Mood: VoiceMood.Hostile, Culture: sp.Unit.Type.Culture, Speaker: sp.Unit));
             return;
         }
     }
@@ -320,7 +321,7 @@ public sealed partial class Battle
                 if (text != "")
                 {
                     string name = u.Squad?.Name is { Length: > 0 } sn ? sn : "Enemy Captain";
-                    Spoken.Add(new Said(0, name, text, Time, u.Squad, Key: true, Team: 1, Mood: hasGrudge ? VoiceMood.Grudge : VoiceMood.Hostile, Culture: u.Type.Culture));
+                    Spoken.Add(new Said(0, name, text, Time, u.Squad, Key: true, Team: 1, Mood: hasGrudge ? VoiceMood.Grudge : VoiceMood.Hostile, Culture: u.Type.Culture, Speaker: u));
                 }
                 break;
             }
@@ -346,7 +347,7 @@ public sealed partial class Battle
                 {
                     clashSpoken = true;
                     lastTacticalBarkAt = Time;
-                    Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: sp.Sergeant));
+                    Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Speaker: sp.Unit));
                 }
                 break;
             }
@@ -367,7 +368,7 @@ public sealed partial class Battle
                     if (text != "")
                     {
                         lastFlankBarkAt = lastTacticalBarkAt = Time;
-                        Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: true));
+                        Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: true, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Speaker: sp.Unit));
                         return;
                     }
                 }
@@ -386,7 +387,7 @@ public sealed partial class Battle
                 if (text != "")
                 {
                     lastTacticalBarkAt = Time;
-                    Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Weary, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: sp.Sergeant));
+                    Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Weary, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Speaker: sp.Unit));
                     return;
                 }
             }
@@ -404,7 +405,7 @@ public sealed partial class Battle
                     if (text != "")
                     {
                         lastWaverBarkAt = lastTacticalBarkAt = Time;
-                        Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: true));
+                        Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Speaker: sp.Unit));
                         return;
                     }
                 }
@@ -423,7 +424,7 @@ public sealed partial class Battle
                     if (text != "")
                     {
                         lastVolleyBarkAt = lastTacticalBarkAt = Time;
-                        Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: sp.Sergeant));
+                        Spoken.Add(new Said(sp.SoldierId, sp.Name, text, Time, s, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Speaker: sp.Unit));
                         return;
                     }
                 }
@@ -442,7 +443,7 @@ public sealed partial class Battle
                     if (text != "")
                     {
                         lastFoeChargeBarkAt = lastTacticalBarkAt = Time;
-                        Spoken.Add(new Said(0, sp.Name, text, Time, s, Key: false, Team: 1, Mood: VoiceMood.Hostile, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Sergeant: true));
+                        Spoken.Add(new Said(0, sp.Name, text, Time, s, Key: false, Team: 1, Mood: VoiceMood.Hostile, Culture: sp.Unit.Type.Culture, Nature: sp.Nature, Speaker: sp.Unit));
                         return;
                     }
                 }
@@ -462,7 +463,7 @@ public sealed partial class Battle
                 if (text != "")
                 {
                     lastFlavorBarkAt = Time;
-                    Spoken.Add(new Said(m.Id, m.Name, text, Time, u.Squad, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: u.Type.Culture, Nature: m.Nature));
+                    Spoken.Add(new Said(m.Id, m.Name, text, Time, u.Squad, Key: false, Team: 0, Mood: VoiceMood.Command, Culture: u.Type.Culture, Nature: m.Nature, Speaker: u));
                 }
                 break;
             }
@@ -481,7 +482,7 @@ public sealed partial class Battle
                 .Replace("{other}", m.Name);
             if (text != "")
                 QueueBark(new PendingBark(Time + 1.45f, bro.Id, bro.Name, text, u.Squad,
-                    Key: false, Team: 0, Mood: VoiceMood.Warm, Culture: u.Type.Culture, Nature: bro.Nature, Sergeant: false));
+                    Key: false, Team: 0, Mood: VoiceMood.Warm, Culture: u.Type.Culture, Nature: bro.Nature, Speaker: u));
             return;
         }
     }

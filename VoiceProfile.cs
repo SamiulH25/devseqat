@@ -1,16 +1,40 @@
 namespace Ironfield;
 
-/// Delivery mood for acoustic instrument speech (docs/VOICE_DIALOGUE.md).
+/// How a line is spoken (docs/VOICE.md). It changes the delivery only: never the instrument, the scale or the sample.
 public enum VoiceMood { Even, Warm, Hostile, Command, Weary, Grudge, Grief, Rage }
 
-/// Deterministic acoustic speech identity for a character, soldier or sergeant.
+/// A person's voice, theirs for life (docs/VOICE.md): the instrument, the note they speak from, their pace and how lively they are.
+/// It is made from who they are (people, birth, sex, id, temper) and never from what they feel, their rank or what they are saying.
 /// Pure data + math (no MonoGame graphics), so headless tests and --sounds use it directly.
-public readonly record struct VoiceProfile(string Culture, string Instrument, int SemitoneOffset, float TempoMul, int Seed)
+public readonly record struct VoiceProfile(string Culture, string Instrument, int Root, float Tempo, float Span, int Seed)
 {
+    /// The instruments of one people, each with the note a man speaks from on it. Nobody else has them: you hear where someone is from.
+    /// A noblewoman has her people's noble instrument, higher.
+    public sealed record Cast((string Id, int Root) Noble, (string Id, int Root) Man, (string Id, int Root) Woman);
+
+    public static readonly Dictionary<string, Cast> Casts = new()
+    {
+        ["azure"]    = new(("cello_solo", 45),  ("lute", 47),           ("harp", 57)),
+        ["northern"] = new(("nyckelharpa", 47), ("trombone_muted", 43), ("low_whistle", 57)),
+        ["crimson"]  = new(("viols", 46),       ("harpsichord", 47),    ("fiddle", 57)),
+        ["southern"] = new(("english_horn", 49), ("oud", 46),           ("qanun", 57)),
+        ["steppe"]   = new(("morin_khuur", 44), ("steppe_reed", 50),    ("ney", 57)),
+        ["league"]   = new(("clarinet", 48),    ("cittern", 48),        ("recorder", 60)),
+        ["order"]    = new(("french_horn", 44), ("voice_ooh", 47),      ("choir_aah", 57)),
+        ["bandit"]   = new(("shawm", 50),       ("shawm", 50),          ("shawm", 57)),
+    };
+
+    /// Alden alone speaks on this (a test keeps it out of the casts).
+    public const string AldenInstrument = "bassoon";
+
+    /// The peoples who have a homeland (no outlaws): who a person of no stated people may belong to.
+    static readonly string[] Homelands = { "azure", "northern", "crimson", "southern", "steppe", "league", "order" };
+
     public static string NormalizeCulture(string? culture)
     {
         if (string.IsNullOrWhiteSpace(culture)) return "azure";
         string c = culture.ToLowerInvariant();
+        if (c.StartsWith("bandit")) return "bandit";
         if (c.StartsWith("northern") || c.Contains("skar") || c.Contains("fjord") || c.Contains("holt")) return "northern";
         if (c.StartsWith("crimson") || c.Contains("vespra") || c.Contains("crag")) return "crimson";
         if (c.StartsWith("southern") || c.Contains("qadir") || c.Contains("rimal") || c.Contains("maren")) return "southern";
@@ -20,87 +44,75 @@ public readonly record struct VoiceProfile(string Culture, string Instrument, in
         return "azure";
     }
 
-    public static (int RootMidi, int[] Scale) RegionScale(string culture) => NormalizeCulture(culture) switch
+    /// The scale a people speaks in, whatever they feel.
+    public static int[] ScaleOf(string culture) => NormalizeCulture(culture) switch
     {
-        "northern" => (50, new[] { 0, 2, 3, 5, 7, 9, 10, 12 }),   // D Dorian
-        "crimson"  => (57, new[] { 0, 2, 3, 5, 7, 8, 11, 12 }),   // A Harmonic Minor
-        "southern" => (53, new[] { 0, 1, 4, 5, 7, 8, 10, 12 }),   // F Hijaz
-        "steppe"   => (50, new[] { 0, 2, 5, 7, 9, 12, 14 }),      // D Pentatonic
-        "league"   => (55, new[] { 0, 2, 4, 7, 9, 11, 12 }),      // G Folk
-        "order"    => (48, new[] { 0, 1, 3, 5, 7, 8, 10, 12 }),   // C Phrygian
-        _          => (52, new[] { 0, 2, 4, 5, 7, 9, 10, 12 }),   // E Mixolydian (Brevon / common)
+        "northern" => new[] { 0, 2, 3, 5, 7, 9, 10 },   // Dorian
+        "crimson"  => new[] { 0, 2, 3, 5, 7, 8, 11 },   // harmonic minor
+        "southern" => new[] { 0, 1, 4, 5, 7, 8, 10 },   // Hijaz
+        "steppe"   => new[] { 0, 2, 5, 7, 9 },          // pentatonic
+        "league"   => new[] { 0, 2, 4, 7, 9, 11 },      // folk
+        "order"    => new[] { 0, 1, 3, 5, 7, 8, 10 },   // Phrygian
+        "bandit"   => new[] { 0, 3, 5, 6, 7, 10 },      // blues
+        _          => new[] { 0, 2, 4, 5, 7, 9, 10 },   // Mixolydian
     };
 
-    /// Pick an acoustic instrument by region, role/kind and temper/nature.
-    public static string PickInstrument(string culture, string kind, string nature, bool shout = false)
+    /// A temper (a lord's trait, a soldier's nature, a companion's manner) shows in the pace and the liveliness, all life long.
+    static (float Pace, float Span) TemperOf(string temper) => temper switch
+    {
+        "Grim" or "Brooding" or "Cruel" => (0.94f, 0.82f),
+        "Gruff" or "Steady" or "Cautious" or "Loyal" => (0.96f, 0.88f),
+        "Pious" or "Devout" or "Gentle" => (0.95f, 0.94f),
+        "Merry" or "Sly" or "Wry" or "Fickle" or "Greedy" => (1.06f, 1.18f),
+        "Bold" or "Blunt" or "Reckless" => (1.08f, 1.06f),
+        "Proud" or "Courtly" or "Ambitious" => (0.96f, 1.1f),
+        _ => (1f, 1f),
+    };
+
+    static VoiceProfile Make(string culture, bool noble, bool woman, string temper, int seed)
     {
         string c = NormalizeCulture(culture);
-        if (shout)
-        {
-            return c switch
-            {
-                "northern" => "war_horn",
-                "steppe"   => "morin_khuur",
-                "southern" => "english_horn",
-                "order"    => "low_brass",
-                _          => "french_horn",
-            };
-        }
-
-        // Nature / archetype overrides keep characters distinct inside the same realm
-        if (nature is "Grim" or "Cruel" or "Hard")
-            return c is "northern" or "steppe" ? "trombone_muted" : "bassoon";
-        if (nature is "Sly" or "Cunning" or "Merry")
-            return c == "southern" ? "oud" : "clarinet";
-        if (nature is "Pious" or "Devout")
-            return "voice_ooh";
-        if (kind == "sergeant")
-            return c is "northern" ? "trombone_muted" : "bassoon";
-        if (kind == "knight")
-            return "cello_solo";
-
-        return c switch
-        {
-            "northern" => kind == "lord" ? "nyckelharpa" : "trombone_muted",
-            "crimson"  => kind == "lord" ? "cello_solo" : "viols",
-            "southern" => kind == "lord" ? "english_horn" : "oud",
-            "steppe"   => kind == "lord" ? "morin_khuur" : "steppe_reed",
-            "league"   => kind == "lord" ? "clarinet" : "cittern",
-            "order"    => kind == "lord" ? "choir_aah" : "voice_ooh",
-            _          => kind == "lord" ? "cello_solo" : "lute",
-        };
+        var cast = Casts[c];
+        var (id, root) = noble ? cast.Noble : woman ? cast.Woman : cast.Man;
+        if (noble && woman) root += 9;
+        uint h = (uint)Rng.Mix(seed, 71, 5);
+        var (pace, span) = TemperOf(temper);
+        return new VoiceProfile(c, id, root + (int)(h % 7) - 3, pace * (0.96f + (h >> 4 & 15) * (0.08f / 15f)), span, seed);
     }
 
-    public static VoiceProfile ForCharacter(Character ch, string? fallbackCulture = null)
+    /// A lord, a kinsman, a companion, anyone met face to face. One who rose from the ranks keeps the voice he had there.
+    public static VoiceProfile ForCharacter(Character ch)
     {
-        string c = NormalizeCulture(string.IsNullOrWhiteSpace(ch.Culture) || ch.Culture == "common" ? fallbackCulture : ch.Culture);
-        string trait = ch.Traits.Count > 0 ? ch.Traits[0] : "";
-        string inst = PickInstrument(c, ch.Kind, trait);
-        int h = Rng.Mix(ch.Id, Rng.Of(ch.Name), 71);
-        int ageShift = ch.Age >= 52 ? -2 : ch.Age <= 23 ? 2 : 0;
-        int semi = ((h & 7) % 7) - 3 + ageShift;
-        float tempo = 0.92f + ((h >> 4) & 15) * (0.16f / 15f);
-        if (ch.Age >= 55) tempo *= 0.92f;
-        return new VoiceProfile(c, inst, Math.Clamp(semi, -5, 5), tempo, h);
+        if (ch.Ranks is Soldier m) return ForSoldier(m.Id, m.People != "" ? m.People : ch.Culture, m.Nature);
+        string c = string.IsNullOrWhiteSpace(ch.Culture) || ch.Culture == "common" ? Homelands[(int)((uint)ch.Id % (uint)Homelands.Length)] : ch.Culture;
+        bool noble = ch.Calling == "" && ch.Role == "" && ch.Manner == "" && ch.Kind is not ("companion" or "wanderer" or "mage");
+        return Make(c, noble, ch.Female, ch.Traits.FirstOrDefault(t => TemperOf(t) != (1f, 1f)) ?? "", Rng.Mix(ch.Id, 17, 71));
     }
 
-    public static VoiceProfile ForSoldier(int soldierId, string culture, string nature, bool sergeant = false, bool shout = false)
+    /// A named man of the ranks: private, sergeant or your companion later, always the same.
+    public static VoiceProfile ForSoldier(int soldierId, string people, string nature) =>
+        Make(people, false, false, nature, Rng.Mix(soldierId, 47, 131));
+
+    /// A man in a battle, or null for one who has no speech (a beast, the dead). Named men, companions and the enemy lord bring the voice
+    /// they have on the map; anyone else has one for the battle.
+    public static VoiceProfile? ForUnit(Unit u, BattleOptions o)
     {
-        string c = NormalizeCulture(culture);
-        string inst = PickInstrument(c, sergeant ? "sergeant" : "soldier", nature, shout);
-        int h = Rng.Mix(soldierId, Rng.Of(nature), sergeant ? 131 : 47);
-        int semi = ((h & 7) % 7) - 3;
-        float tempo = 0.95f + ((h >> 4) & 15) * (0.14f / 15f);
-        return new VoiceProfile(c, inst, semi, tempo, h);
+        if (u.Type.Wild || u.Type.Huge || u.Type.Look.Beast) return null;
+        if (u.IsLeader && u.Team == 1 && o.EnemyVoice is VoiceProfile lord) return lord;
+        var k = u.Home?.Company ?? u.Squad?.Company;
+        if (u.Hero && k?.HeroVoice is VoiceProfile hero) return hero;
+        string own = u.Team == 1 && o.Band != "" ? "bandit" : u.Type.Culture;
+        if (u.SoldierId != 0 && k?.Named?.FirstOrDefault(m => m.Id == u.SoldierId) is NamedSpec m) return ForSoldier(m.Id, m.People != "" ? m.People : own, m.Nature);
+        if (own == "common") own = CultureOfColours(o.Palette[Math.Clamp(u.Team, 0, 1)]);
+        return Make(own, own != "bandit" && (u.IsLeader || u.Hero), u.Type.Look.Woman, "", Rng.Mix(u.Index, u.Team, 29));
     }
 
-    /// Sergeant Alden, who tells the opening and teaches the first fight: always the same low bassoon, in no hurry.
-    public static readonly VoiceProfile Alden = new("azure", "bassoon", -3, 0.97f, 4411);
+    /// A levy of no people of its own speaks as the army it stands in: its colours say whose (3 = outlaws).
+    static string CultureOfColours(int palette) => palette == 3 ? "bandit" : Factions.All.FirstOrDefault(f => f.Palette == palette)?.Culture ?? "azure";
 
-    public static VoiceProfile ForRegion(string culture, string? instrumentOverride = null, int seed = 1)
-    {
-        string c = NormalizeCulture(culture);
-        string inst = string.IsNullOrEmpty(instrumentOverride) ? PickInstrument(c, "lord", "") : instrumentOverride;
-        return new VoiceProfile(c, inst, 0, 1f, seed);
-    }
+    /// Sergeant Alden, who tells the opening and teaches the first fight: an old dry bassoon.
+    public static readonly VoiceProfile Alden = new("azure", AldenInstrument, 45, 1f, 1f, 4411);
+
+    /// A typical voice of a people (`--sounds`, tests).
+    public static VoiceProfile ForRegion(string culture, bool noble = true, bool woman = false, int seed = 1) => Make(culture, noble, woman, "", seed);
 }

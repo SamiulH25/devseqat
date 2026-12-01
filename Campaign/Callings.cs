@@ -91,7 +91,7 @@ public sealed partial class Campaign
             if (co.Hero == "" || Companions.FirstOrDefault(k => k.CompanyId == co.Id) is not Character k) return co;
             var standing = (co.Standing ?? Array.Empty<string>()).Concat(TalentsOf(k)).ToList(); // keep the senior man's nature (C2)
             if (k.Sworn >= 0 && leading.Contains(k.Sworn)) standing.Add("sworn");
-            return co with { HeroCalling = k.Calling, HeroGifts = GiftsOf(k), HeroLevel = k.Level, Standing = standing.ToArray() };
+            return co with { HeroVoice = VoiceProfile.ForCharacter(k), HeroCalling = k.Calling, HeroGifts = GiftsOf(k), HeroLevel = k.Level, Standing = standing.ToArray() };
         }).ToList();
         return army with { Companies = list };
     }
@@ -110,7 +110,7 @@ public sealed partial class Campaign
         champ.Calling = turned?.Calling is { Length: > 0 } tc ? tc : CallingFor(champ);
         champ.Level = Math.Clamp(1 + enemy.Tier + Day / 60, 1, MaxCompanionLevel);
         var list = army.Companies.ToList();
-        list[at] = list[at] with { Hero = champ.Name, HeroCalling = champ.Calling, HeroGifts = GiftsOf(champ), HeroLevel = champ.Level, Standing = TalentsOf(champ).ToArray() };
+        list[at] = list[at] with { Hero = champ.Name, HeroVoice = VoiceProfile.ForCharacter(turned ?? champ), HeroCalling = champ.Calling, HeroGifts = GiftsOf(champ), HeroLevel = champ.Level, Standing = TalentsOf(champ).ToArray() };
         return army with { Companies = list };
     }
 

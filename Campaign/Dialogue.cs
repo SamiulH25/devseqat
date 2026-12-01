@@ -209,7 +209,7 @@ partial class Campaign
         Remember(run.Speaker, Me, what, by);
     }
 
-    /// Resolve a character's culture for acoustic voice selection.
+    /// Resolve a character's culture.
     public string CultureOfCharacter(Character ch)
     {
         if (!string.IsNullOrWhiteSpace(ch.Culture) && ch.Culture != "common") return ch.Culture;

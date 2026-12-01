@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Ironfield;
 
-/// Restrained world-space battle flavor bubbles & acoustic voice bridge (docs/VOICE_DIALOGUE.md):
+/// Restrained world-space battle flavor bubbles & acoustic voice bridge (docs/VOICE.md):
 /// - Hard screen cap: max 1 world bubble in Fight View, max 2 in Command View.
 /// - Center-screen reticle safe zone in Fight View (never blocks directional combat or telegraphs).
 /// - Short lifetime (2.6s), crisp single-line flavor pills; Key callouts stay on the left edge.
@@ -28,15 +28,14 @@ partial class Hud
             if (u != null && B.Player.Active)
                 pan = Math.Clamp((u.Pos.X - B.Player.Pos.X) / 35f, -0.75f, 0.75f);
 
-            var profile = VoiceProfile.ForSoldier(
-                said.Soldier != 0 ? said.Soldier : Rng.Of(said.Name),
-                said.Culture, said.Nature, said.Sergeant, shout: said.Key);
-            AudioEngine.Current?.Speak(profile, said.Text, said.Mood, pan, volume: said.Key ? 0.92f : 0.72f, priority: said.Key, maxWords: 7);
+            if (u == null || VoiceProfile.ForUnit(u, B.Options) is not VoiceProfile voice) continue; // beasts and the dead have their own cries
+            AudioEngine.Current?.Speak(voice, said.Text, said.Mood, pan, volume: said.Key ? 0.92f : 0.72f, priority: said.Key, maxWords: 9);
         }
     }
 
     Unit? SpeakerUnit(Said said)
     {
+        if (said.Speaker is { Active: true } man) return man;
         if (said.Squad == null) return null;
         if (said.Soldier != 0)
             return said.Squad.Units.FirstOrDefault(u => u.Active && u.SoldierId == said.Soldier);

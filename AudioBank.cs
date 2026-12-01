@@ -244,6 +244,10 @@ public sealed class AudioBank
         };
     }
 
+    /// A zone's sample at `pos` (the speech renderer's own oscillator, VoiceSpeech.cs).
+    internal static float Sample(Zone z, bool looped, double pos) =>
+        SampleHermite(z.Samples, z.Samples.Length, looped, z.LoopStart, z.LoopEnd, z.LoopEnd - z.LoopStart, pos);
+
     static int WrapIdx(int idx, int nSmp, bool looped, int ls, int le, int loopSpan)
     {
         if (idx < 0) return 0;

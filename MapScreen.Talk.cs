@@ -61,8 +61,8 @@ sealed partial class MapScreen
 
     void SpeakCharacterVoice(Character ch, string line, string? moodHint = null)
     {
-        var profile = VoiceProfile.ForCharacter(ch, C.CultureOfCharacter(ch));
-        AudioEngine.Current?.Speak(profile, line, C.VoiceMoodOf(ch, moodHint), pan: 0, volume: 0.95f, priority: true, maxWords: 12);
+        var profile = VoiceProfile.ForCharacter(ch);
+        AudioEngine.Current?.Speak(profile, line, C.VoiceMoodOf(ch, moodHint), pan: 0, volume: 0.95f, priority: true, maxWords: 18);
     }
 
     void LeaveTalk()

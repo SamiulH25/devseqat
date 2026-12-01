@@ -28,20 +28,64 @@ public static partial class SelfTest
     {
         foreach (var line in AldenLines.Opening.Concat(AldenLines.FirstFight))
         {
-            var pcm = VoiceActing.Render(VoiceProfile.Alden, line);
+            var pcm = VoiceSpeech.Render(VoiceProfile.Alden, line);
             var (peak, rms, finite) = Level(pcm);
             float secs = pcm.Length / (float)VoiceSpeech.DefaultRate;
             Check(finite && peak is > 0.05f and <= 1f && rms > 0.01f, $"audible (peak {peak:0.00}, rms {rms:0.000}): {line.Text}");
             Check(secs + 0.5f <= line.Seconds, $"said in {secs:0.0} s of {line.Seconds:0.0}: {line.Text}");
         }
         const string same = "ALL MORNING THEY KILLED US.";
-        float[] Spoken(VoiceMood m) => VoiceActing.Render(VoiceProfile.Alden, new FilmLine(0, same, m, m));
+        float[] Spoken(VoiceMood m) => VoiceSpeech.Render(VoiceProfile.Alden, new FilmLine(0, same, m, m));
         float[] rage = Spoken(VoiceMood.Rage), grief = Spoken(VoiceMood.Grief);
         Check(rage.SequenceEqual(Spoken(VoiceMood.Rage)), "spoken the same each time");
         Check(rage.Length < grief.Length * 0.8f && Level(rage).Rms > Level(grief).Rms * 1.6f, $"rage is quicker and louder than grief ({rage.Length} against {grief.Length}, {Level(rage).Rms:0.00} against {Level(grief).Rms:0.00})");
         Check(Spoken(VoiceMood.Warm).Length < grief.Length * 0.8f, "a story enjoyed is quicker than grief");
-        float gap = VoiceActing.Sentences("ONE. TWO! THREE").Count;
+        float gap = VoiceSpeech.Sentences("ONE. TWO! THREE").Count;
         Check(gap == 3, "sentences are told apart");
+    }
+
+    /// A person has one voice for life: nothing said, felt or earned changes the instrument.
+    static void VoicesForLife()
+    {
+        var bank = AudioBank.Shared;
+        var casts = VoiceProfile.Casts;
+        var ids = casts.SelectMany(c => new[] { c.Value.Noble.Id, c.Value.Man.Id, c.Value.Woman.Id }.Distinct()).ToList();
+        Check(ids.All(bank.HasVoice), "every cast instrument is in the bank");
+        Check(ids.Distinct().Count() == ids.Count, "no two peoples share an instrument");
+        Check(!ids.Contains(VoiceProfile.AldenInstrument) && bank.HasVoice(VoiceProfile.AldenInstrument), "Alden's instrument is his alone");
+
+        // A man of the ranks, made sergeant, then companion, is the same man, and promotion to another people's troop does not change him.
+        var m = new Soldier { Id = 77, Nature = "Grim", People = "northern_fjord", Troop = "brevon_fyrd" };
+        var ranks = VoiceProfile.ForSoldier(77, "northern_fjord", "Grim");
+        Check(VoiceProfile.ForCharacter(new Character { Id = 9, Kind = "companion", Culture = "azure", Manner = "Merry", Calling = "Lance", Ranks = m }) == ranks, "a companion keeps the voice he had in the ranks");
+        Company Co(bool sergeant) => new("brevon_fyrd", 12, "infantry", 1, "Test", Named: new[] { new NamedSpec(77, "brevon_fyrd", "Wat", Nature: "Grim", Sergeant: sergeant, People: "northern_fjord") });
+        foreach (bool sgt in new[] { false, true })
+        {
+            var b = new Battle(5, new ArmySpec("mine", 0, new List<Company> { Co(sgt) }), new ArmySpec("theirs", 0, new List<Company> { new("goblin", 8, "infantry", 2) }), new BattleOptions());
+            var wat = b.Units.First(u => u.SoldierId == 77);
+            Check(VoiceProfile.ForUnit(wat, b.Options) == ranks, $"and the same voice in battle (sergeant: {sgt})");
+            Check(b.Units.Where(u => u.Type.Wild && !u.IsLeader).All(u => VoiceProfile.ForUnit(u, b.Options) == null), "creatures speak on no instrument");
+        }
+        // A lord keeps his through a change of office, realm and age; a lady speaks higher on her people's noble instrument.
+        var lord = new Character { Id = 31, Kind = "kin", Culture = "crimson", Faction = 1, Age = 20, Traits = { "Pious" } };
+        var young = VoiceProfile.ForCharacter(lord);
+        lord.Kind = "lord"; lord.Faction = 3; lord.Age = 63;
+        Check(VoiceProfile.ForCharacter(lord) == young && young.Instrument == casts["crimson"].Noble.Id, "a lord's voice is his for life");
+        lord.Female = true;
+        var lady = VoiceProfile.ForCharacter(lord);
+        Check(lady.Instrument == young.Instrument && lady.Root >= young.Root + 7, "a lady speaks higher on the same instrument");
+
+        foreach (var (people, cast) in casts)
+            foreach (bool noble in new[] { true, false })
+                foreach (bool woman in new[] { true, false })
+                    foreach (var mood in Enum.GetValues<VoiceMood>())
+                    {
+                        var pcm = VoiceSpeech.Render(VoiceProfile.ForRegion(people, noble, woman), "Stand with me, or stand aside!", mood);
+                        var (peak, rms, finite) = Level(pcm);
+                        Check(finite && peak is > 0.05f and <= 1f && rms is > 0.02f and < 0.5f, $"{people} noble {noble} woman {woman} {mood}: peak {peak:0.00}, rms {rms:0.000}");
+                    }
+        Check(VoiceSpeech.Opening("One two three. Four five six seven. Eight.", 5) == "One two three.", "a long line ends at a sentence");
+        Check(VoiceSpeech.Opening("One two three, four five six seven eight nine.", 5) == "One two three.", "or at a comma");
     }
 
     static void BattleBarksAndParley()
