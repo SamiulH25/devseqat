@@ -21,7 +21,8 @@ sealed partial class Hud
             float age = B.Time - b.At;
             if (age < 0 || age > BlowShown || b.Amount < 0.5f) continue;
             var t = b.Target;
-            float lift = (t.Mounted ? 4.1f : 3.2f) + age * 0.9f; // above his name and health bar
+            if (FirstPerson && b.OnPlayer) continue; // felt, not read: the marks round the reticle (Hud.Perspective.cs)
+            float lift = FirstPerson ? (t.Mounted ? 2.3f : 1.5f) + age * 0.45f : (t.Mounted ? 4.1f : 3.2f) + age * 0.9f; // above his name and health bar
             var v = vp.Project(new Vector3(t.Pos.X, B.Terrain.Height(t.Pos) + lift, t.Pos.Y), Proj, View, Matrix.Identity);
             if (v.Z is <= 0 or >= 1) continue;
             float fade = age < BlowShown - 0.35f ? 1 : (BlowShown - age) / 0.35f;
@@ -241,7 +242,7 @@ sealed partial class Hud
     {
         if (!B.Player.Active || Opponent() is not Unit u) return;
         var vp = new Viewport(0, 0, W, H);
-        var v = vp.Project(new Vector3(u.Pos.X, B.Terrain.Height(u.Pos) + (u.Mounted ? 3.6f : 2.6f), u.Pos.Y), Proj, View, Matrix.Identity);
+        var v = vp.Project(new Vector3(u.Pos.X, B.Terrain.Height(u.Pos) + (FirstPerson ? u.Mounted ? 2.8f : 1.88f : u.Mounted ? 3.6f : 2.6f), u.Pos.Y), Proj, View, Matrix.Identity);
         if (v.Z is <= 0 or >= 1) return;
         int bw = U(64), x = (int)Math.Clamp(v.X, bw / 2 + U(4), W - bw / 2 - U(4)), y = (int)Math.Clamp(v.Y, U(70), H - U(140));
         string name = Battle.NameOf(u) is { Length: > 0 } n ? n : u.Type.Name;

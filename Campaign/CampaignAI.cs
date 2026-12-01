@@ -149,6 +149,11 @@ public partial class Campaign
         {
             p.Task = "follow"; p.ChaseId = -1; p.Goal = Player.Pos + new Vector2(-3, 3); p.Moving = true; p.TaskUntil = (float)S.Hours + 1;
         }
+        else if (p.RideUntil > S.Hours && !p.Captive) // a favour: he rides with you (Favours.cs)
+        {
+            p.Task = "follow"; p.ChaseId = -1; p.TaskUntil = (float)S.Hours + 1;
+            p.Goal = Player.Pos + new Vector2(-3, 3); p.Moving = Vector2.Distance(p.Pos, Player.Pos) > 6;
+        }
         else if (!needsRefit && S.Skirmishes.FirstOrDefault(sk => sk.SideA.Concat(sk.SideB).Any(id => PartyById(id) is Party ally && !Hostile(p, ally) && ally.Kind == PartyKind.Lord)
             && Vector2.Distance(sk.Pos, p.Pos) < B.Vision * Map.Spread) is MapSkirmish joinSk)
         {
@@ -171,6 +176,10 @@ public partial class Campaign
                      .OrderBy(q => Revenge(p, q) ? -1 : MonsterHunter(p) && q.Kind == PartyKind.Monster ? 0 : Rabble(q) ? 2 : 1).ThenBy(q => Vector2.Distance(q.Pos, p.Pos)).FirstOrDefault() is Party prey) // a lord on campaign takes even fights
         {
             p.Task = "hunt"; p.ChaseId = prey.Id; p.Moving = true; p.TaskUntil = (float)S.Hours + 6;
+        }
+        else if (KeepsHall(p)) // at home, where you may find him
+        {
+            p.Task = "hall"; p.ChaseId = -1; p.Goal = home.Pos; p.Moving = Vector2.Distance(p.Pos, home.Pos) > 0.5f; p.TaskUntil = (float)S.Hours + 8;
         }
         else
         {

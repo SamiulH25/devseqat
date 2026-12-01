@@ -49,9 +49,24 @@ public sealed partial class Campaign
         new("news", "ASK", "NEWS OF THE WAR", "What his realm is fighting, and where its armies march."),
         new("lords", "ASK", "ABOUT THE LORDS", "Whom he counts a friend, a rival or a blood enemy."),
         new("wants", "ASK", "WHAT HE WANTS", "What he is after. Help him get it and he will not forget."),
+        new("walls", "ASK", "WEAK GARRISONS", "The thinnest walls among the enemy's seats."),
+        new("hearts", "ASK", "WHO MIGHT TURN", "The lord likeliest to leave his king, and what would move him."),
+        new("deal", "DEAL", "PROMISE YOUR HELP", "Take up what he wants. Bring it about in 40 days and he owes you two favours."),
+        new("coffers", "DEAL", "FILL HIS COFFERS", "300 crowns, and the want is met."),
+        new("canvass", "DEAL", "WIN A VOTE", "He votes for the lord you promised to back."),
+        new("repay", "DEAL", "SETTLE WHAT YOU OWE", "250 crowns in place of the favour."),
+        new("repay_loan", "DEAL", "REPAY THE LOAN", "Pay back what you borrowed."),
         new("work", "REQUEST", "ASK FOR WORK", "A task for crowns and his goodwill."),
-        new("ride", "REQUEST", "RIDE WITH ME", "He follows you for three days."),
-        new("council", "PERSUADE", "BACK ME IN COUNCIL", "He speaks for you when the realm's council sits."),
+        new("loan", "REQUEST", "ASK FOR A LOAN", "400 crowns now, 460 in thirty days."),
+        new("ride", "FAVOUR", "RIDE WITH ME", "He and his men ride and fight beside you for seven days."),
+        new("men", "FAVOUR", "LEND ME MEN", "A company of his men for a fortnight."),
+        new("council", "FAVOUR", "PLEDGE ME YOUR VOTE", "His vote is yours when the council next weighs your name."),
+        new("passage", "FAVOUR", "SAFE CONDUCT", "His realm's lords leave you be for ten days."),
+        new("word", "FAVOUR", "A WORD WITH YOUR KING", "His king thinks better of you."),
+        new("esquires", "FAVOUR", "SEND ME ESQUIRES", "Young nobles of his country join you for good."),
+        new("remounts", "FAVOUR", "HORSES FROM YOUR STUD", "Horses for your company."),
+        new("free", "CAPTIVE", "GO FREE", "No ransom. He owes you two favours."),
+        new("parole", "CAPTIVE", "GO ON YOUR WORD", "He pays half his ransom now and will not fight you for twenty days."),
         new("peace", "PERSUADE", "MAKE PEACE", "His realm and yours stop fighting. A lord presses his king; a ruler decides."),
         new("defect", "PERSUADE", "SWEAR TO MY REALM", "He leaves his king and swears to yours, with his men."),
         new("demand", "THREATEN", "YIELD OR FIGHT", "He pays you to ride on, or he fights."),
@@ -92,7 +107,7 @@ public sealed partial class Campaign
             if (Checked(t.Id) && !lines.Any(l => l.Topic == t.Id && l.Outcome is "no" or "" && l.Mood == "" && l.Temper == "" && !l.War)) yield return $"no plain no line for {t.Id}";
         }
     }
-    static bool Checked(string topic) => topic is "ride" or "council" or "peace" or "defect" or "demand" or "hand";
+    static bool Checked(string topic) => topic is "canvass" or "loan" or "parole" or "peace" or "defect" or "demand" or "hand";
 
     /// The party a character leads, if it is on the map.
     Party? PartyOfChar(Character ch) => ch.PartyId >= 0 ? PartyById(ch.PartyId) : null;
@@ -103,7 +118,7 @@ public sealed partial class Campaign
     {
         string he = ch.Female ? "SHE" : "HE", him = ch.Female ? "HER" : "HIM", his = ch.Female ? "HER" : "HIS";
         if (ch.Dead) return $"{he} IS DEAD";
-        if (ch.Kind is not ("lord" or "kin")) return $"YOU CANNOT TALK TO {him} HERE";
+        if (ch.Kind is not ("lord" or "kin" or "knight")) return $"YOU CANNOT TALK TO {him} HERE";
         var p = PartyOfChar(ch);
         if (p != null && Encounter == p) return null;
         if (p != null && p.Captive) return null; // your prisoner
@@ -157,11 +172,18 @@ public sealed partial class Campaign
 
     public string Greeting(Character ch)
     {
+        if (PartyOfChar(ch) is { Captive: true }) return CaptiveGreeting(ch);
         string line = Line(ch, "greet");
         string note = OriginReaction(ch);
         if (note == "") note = LegendGreeting(ch);
         return note == "" ? line : line == "" ? note : line + " " + note;
     }
+
+    /// A prisoner's greeting: by temper, then by what they think of you.
+    string CaptiveGreeting(Character ch) =>
+        ch.Traits.Contains("Cruel") ? "Enjoy it. I keep a list." : ch.Traits.Contains("Honourable") ? "You beat me fairly. Name the terms, and I will keep them."
+        : ch.Traits.Contains("Greedy") ? "Let us talk about the price. It is always a price." : ch.Traits.Contains("Reckless") ? "One more charge and it would be you in this tent."
+        : OpinionOfYou(ch) >= 20 ? "I never thought to see you from this side of the rope." : OpinionOfYou(ch) <= -20 ? "Say what you came to say, and let me be." : "Your men feed me well enough. What do you want?";
 
     /// A short reaction to the captain's homeland, birth, past or road (PF2), empty when nothing special applies.
     string OriginReaction(Character ch)
@@ -203,17 +225,31 @@ public sealed partial class Campaign
     public IEnumerable<TalkTopic> TopicsFor(Character ch)
     {
         var p = PartyOfChar(ch);
-        bool hostile = p != null && Hostile(Player, p);
+        bool hostile = p != null && Hostile(Player, p), captive = p is { Captive: true }, lord = ch.Kind == "lord";
         foreach (var t in Topics)
         {
             bool fits = t.Id switch
             {
-                "work" or "ride" or "council" => !hostile && ch.Kind == "lord",
+                "free" or "parole" => captive && lord,
+                "insult" or "gift" or "gift_horse" when captive => false,
+                "work" => !hostile && lord && !captive,
+                "loan" => !hostile && lord && !captive && !S.Loans.Any(l => l.Lord == ch.Id),
+                "repay_loan" => S.Loans.Any(l => l.Lord == ch.Id),
+                "repay" => lord && ch.Favour < 0 && !captive,
+                "council" => lord && !hostile && !captive && Captain.Fealty && ch.Faction == Captain.Contract,
+                "passage" => lord && !captive && Captain.Contract >= 0 && FactionsAtWar(ch.Faction, Captain.Contract) && !S.Passage.ContainsKey(ch.Faction),
+                "ride" or "men" or "word" or "esquires" or "remounts" => lord && !hostile && !captive,
+                "deal" => lord && !captive && !hostile && ch.WantKnown && ch.Want is not ("" or "wealth") && ch.Promise == "",
+                "coffers" => lord && !captive && ch.WantKnown && ch.Want == "wealth",
+                "canvass" => lord && !captive && !hostile && ch.Pledge < 0 && Claimant(ch) != null,
+                "wants" => lord && ch.Kind != "knight" && !ch.WantKnown,
+                "walls" => lord || ch.Kind == "knight",
+                "hearts" => lord,
                 "peace" => Captain.Contract >= 0 && FactionsAtWar(ch.Faction, Captain.Contract),
-                "defect" => ch.Kind == "lord" && Captain.Contract >= 0 && ch.Faction >= 0 && ch.Faction != Captain.Contract && !hostile,
+                "defect" => ch.Kind == "lord" && Captain.Contract >= 0 && ch.Faction >= 0 && ch.Faction != Captain.Contract && (!hostile || captive),
                 "demand" => hostile && Encounter == p,
                 "court" or "hand" => Suitor(ch),
-                "lords" or "wants" or "insult" or "gift" or "gift_horse" or "news" => true,
+                "lords" or "insult" or "gift" or "gift_horse" or "news" => true,
                 _ => false,
             };
             if (fits) yield return t;
@@ -224,19 +260,29 @@ public sealed partial class Campaign
     public string? CannotAsk(Character ch, string topic)
     {
         if (CannotTalk(ch) is string why) return why;
+        string he = ch.Female ? "SHE" : "HE", him = ch.Female ? "HER" : "HIM", his = ch.Female ? "HER" : "HIS";
         int since = ch.Asked.TryGetValue(topic, out int d) ? Day - d : 999;
-        int wait = topic switch { "news" or "lords" or "wants" => 3, "gift" or "gift_horse" => 7, "court" => 1, "insult" => 30, _ => 14 };
-        if (since < wait) return $"YOU ASKED HIM THAT {(since == 0 ? "TODAY" : since == 1 ? "YESTERDAY" : $"{since} DAYS AGO")}";
+        int wait = topic switch { "news" or "lords" or "wants" or "walls" or "hearts" => 3, "deal" or "coffers" or "repay" or "repay_loan" or "free" => 0, _ when FavourTopics.Contains(topic) => 1, "gift" or "gift_horse" => 7, "court" => 1, "insult" => 30, _ => 14 };
+        if (since < wait) return $"YOU ASKED {him} THAT {(since == 0 ? "TODAY" : since == 1 ? "YESTERDAY" : $"{since} DAYS AGO")}";
         switch (topic)
         {
             case "gift" when S.Gold < 100: return "YOU NEED 100 CROWNS";
             case "gift_horse" when Player.Horses < 1: return "YOU HAVE NO SPARE HORSE";
             case "work" when S.Contracts.Count >= 3: return "YOU HAVE ENOUGH WORK";
-            case "work" when OpinionOfYou(ch) < -10: return "HE WILL NOT HIRE YOU";
-            case "ride" when PartyOfChar(ch) is not Party pp || OnDuty(pp): return "HE HAS DUTIES OF HIS OWN";
-            case "council" when ch.Faction != Captain.Contract || !Captain.Fealty: return "ONLY A LORD OF YOUR OWN REALM SITS IN YOUR COUNCIL";
-            case "defect" when ch.Traits.Contains("Loyal"): return "HE IS LOYAL TO HIS KING";
-            case "defect" when RulerOf(ch.Faction) == ch: return "HE IS THE KING";
+            case "work" when OpinionOfYou(ch) < -10: return $"{he} WILL NOT HIRE YOU";
+            case "hearts" when OpinionOfYou(ch) < 10 && ch.Favour <= 0: return $"{he} DOES NOT TRUST YOU THAT FAR";
+            case "walls" when OpinionOfYou(ch) < -10: return $"{he} WILL NOT TELL YOU";
+            case "deal" when PromisesMade >= 2: return "YOU HAVE PROMISED TWO LORDS ALREADY";
+            case "loan" when OpinionOfYou(ch) < 10 && ch.Favour <= 0: return $"{he} DOES NOT KNOW YOU WELL ENOUGH";
+            case "loan" when S.Loans.Count > 0: return "PAY THE LOAN YOU HAVE FIRST";
+            case "coffers" when S.Gold < CofferCrowns: return $"YOU NEED {CofferCrowns} CROWNS";
+            case "repay" when S.Gold < RepayCrowns: return $"YOU NEED {RepayCrowns} CROWNS";
+            case "repay_loan" when S.Gold < (S.Loans.FirstOrDefault(l => l.Lord == ch.Id)?.Amount ?? 0): return "YOU CANNOT PAY IT YET";
+            case "free" or "parole" when PartyOfChar(ch) is not { Captive: true }: return $"{he} IS NOT YOUR PRISONER";
+            case "canvass" when Claimant(ch) == null: return "YOU HAVE PROMISED NOBODY YOUR BACKING";
+            case var fav when FavourTopics.Contains(fav): return CannotFavour(ch, fav);
+            case "defect" when ch.Traits.Contains("Loyal"): return $"{he} IS LOYAL TO {his} KING";
+            case "defect" when RulerOf(ch.Faction) == ch: return $"{he} RULES THERE";
             case "hand" when ch.Courted < 3: return $"COURT HER FIRST ({ch.Courted}/3)";
             case "hand" when HeadOf(ch) is null: return "NOBODY CAN GIVE HER HAND";
             case "court" when ch.CourtedDay == Day: return "YOU CALLED ON HER TODAY";
@@ -251,13 +297,15 @@ public sealed partial class Campaign
         float op = OpinionOfYou(ch);
         float odds = topic switch
         {
-            "ride" => 0.45f, "council" => 0.45f, "peace" => RulerOf(ch.Faction) == ch ? 0.12f : 0.25f, "defect" => 0.06f, "hand" => 0.35f,
+            "canvass" => 0.4f, "loan" => 0.5f, "parole" => 0.55f, "peace" => RulerOf(ch.Faction) == ch ? 0.12f : 0.25f, "defect" => 0.06f, "hand" => 0.35f,
             "demand" => DemandOdds(ch),
             _ => 0.5f,
         };
         odds += op / 160f + Skill("Charm") / 300f + (Has("SilverTongue") ? 0.05f : 0);
         if (topic == "peace" && WarBetween(ch.Faction, Captain.Contract) is War w) odds += ExhaustionOf(w, ch.Faction) / 150f;
         if (topic == "defect" && RulerOf(ch.Faction) is Character king) odds += -OpinionOf(ch, king) / 200f;
+        if (topic == "defect" && PartyOfChar(ch) is { Captive: true }) odds += 0.12f;
+        if (topic == "canvass" && Claimant(ch) is Character cl) odds += OpinionOf(ch, cl) / 120f;
         foreach (var a in args ?? Array.Empty<string>()) odds += ArgumentWeight(ch, topic, a);
         return Math.Clamp(odds, 0.02f, 0.95f);
     }
@@ -291,6 +339,7 @@ public sealed partial class Campaign
     public (bool Ok, string Line) Say(Character ch, string topic, IReadOnlyCollection<string>? args = null)
     {
         if (CannotAsk(ch, topic) is string why) return (false, why);
+        TalkMark = null;
         args ??= Array.Empty<string>();
         ch.Asked[topic] = Day;
         if (Checked(topic))
@@ -328,14 +377,37 @@ public sealed partial class Campaign
             case "lords": return LordsNews(ch);
             case "wants": ch.WantKnown = true; return WantText(ch);
             case "work": return GiveQuest(ch) ?? "";
-            case "ride":
+            case "walls": return WallsNews(ch);
+            case "hearts": return HeartsNews(ch);
+            case "deal": ch.Promise = ch.Want; ch.PromiseDay = Day; return "";
+            case "coffers":
+                S.Gold -= CofferCrowns;
+                ch.Promise = "wealth"; // paid in full: the favour a kept promise earns
+                WantMet(ch, "you filled my purse");
+                return "";
+            case "canvass": ch.Pledge = Claimant(ch)!.Id; return "";
+            case "repay": S.Gold -= RepayCrowns; Owe(ch, 1); ch.FavourDay = Day; return "";
+            case "repay_loan":
+                var loan = S.Loans.First(l => l.Lord == ch.Id);
+                S.Gold -= loan.Amount; S.Loans.Remove(loan);
+                Remember(ch, Me, "you paid your debts", 5);
+                return "";
+            case "loan":
+                S.Gold += LoanCrowns;
+                S.Loans.Add(new Loan { Lord = ch.Id, Amount = LoanDue, Due = (float)S.Hours + LoanDays * 24 });
+                return "";
+            case "free":
                 if (p == null) return "";
-                p.Task = "follow"; p.TaskUntil = (float)S.Hours + 72; p.ChaseId = -1;
-                Remember(ch, Me, "we rode together", 3);
+                FreeLord(p); Owe(ch, 2);
                 return "";
-            case "council":
-                Remember(ch, Me, "promised to back you in council", 10);
+            case "parole":
+                if (p == null) return "";
+                S.Gold += LordRansom(p) / 2;
+                S.Parole[ch.Id] = (float)S.Hours + ParoleDays * 24;
+                Remember(ch, Me, "you took my word", 8);
+                Release(p);
                 return "";
+            case var fav when FavourTopics.Contains(fav): return DoFavour(ch, fav);
             case "peace":
                 if (RulerOf(ch.Faction) == ch) return AcceptPeace(ch.Faction) ?? "";
                 if (WarBetween(ch.Faction, Captain.Contract) is War w) AddExhaustion(w, ch.Faction, 15);
@@ -343,6 +415,7 @@ public sealed partial class Campaign
                 return "";
             case "defect":
                 int was = ch.Faction;
+                if (p is { Captive: true }) Release(p);
                 Defect(ch, Captain.Contract);
                 Log($"{ch.Name} renounces the {FactionNames[was]} and swears to the {FactionNames[Captain.Contract]}.");
                 Remember(ch, Me, "you showed me a better king", 10);
@@ -353,11 +426,10 @@ public sealed partial class Campaign
                 p.Gold -= pay; S.Gold += pay;
                 p.Cooldown = 6; Player.Cooldown = 2;
                 Encounter = null; Player.ChaseId = -1;
-                return $"He pays you {pay} crowns.";
+                return $"You ride on with {pay} crowns.";
             case "gift":
                 S.Gold -= 100;
                 Remember(ch, Me, "a gift of gold", ch.Traits.Contains("Greedy") ? 12 : 7);
-                if (ch.Want == "wealth") WantMet(ch, "you filled my purse");
                 return "";
             case "gift_horse":
                 Player.Horses--;
@@ -373,14 +445,29 @@ public sealed partial class Campaign
         return "";
     }
 
+    /// Promises to lords you have not yet kept.
+    public int PromisesMade => S.Characters.Count(c => !c.Dead && c.Kind == "lord" && c.Promise != "");
+
+    /// The lord of his realm (not himself) whose claim to land or the staff you promised to carry.
+    Character? Claimant(Character ch) => S.Characters.FirstOrDefault(c => c != ch && c.Kind == "lord" && !c.Dead && c.Faction == ch.Faction && c.Promise is "fief" or "marshal" && c.Promise == c.Want);
+
     /// News of the war from his side: his realm's wars and armies.
     string WarNews(Character ch)
     {
         if (ch.Faction < 0) return "";
-        var foes = Enumerable.Range(0, S.Factions.Count).Where(g => FactionsAtWar(ch.Faction, g)).Select(g => FactionNames[g]).ToList();
+        var foes = Enumerable.Range(0, S.Factions.Count).Where(g => FactionsAtWar(ch.Faction, g)).Select(RealmWord).ToList();
         var armies = S.Armies.Where(a => a.Faction == ch.Faction).Select(a => (a, t: SettlementById(a.Target))).Where(x => x.t != null)
             .Select(x => (x.a.Aim == "relieve" ? "relieving " : "marching on ") + x.t!.Name).ToList();
         string war = foes.Count == 0 ? "We are at peace." : "We are at war with the " + string.Join(" and the ", foes) + ".";
+        // The enemy's nearest host, as his scouts last saw it: worth something in a fight.
+        var foe = S.Parties.Where(q => q.Kind == PartyKind.Lord && !q.Down && !q.Captive && FactionsAtWar(ch.Faction, SideOf(q)) && SideOf(q) != Captain.Contract)
+            .OrderBy(q => Vector2.DistanceSquared(q.Pos, Player.Pos)).FirstOrDefault();
+        if (foe != null && Vector2.Distance(foe.Pos, Player.Pos) < 400 * Map.Spread && OpinionOfYou(ch) > -20)
+        {
+            AddIntel(foe.Id, false, foe.Name);
+            TalkMark = (foe.Pos, foe.Name);
+            war += $" {foe.Name} is in the field with {foe.Men} men.";
+        }
         return armies.Count == 0 ? war : $"{war} Our armies are {string.Join("; ", armies)}.";
     }
 
@@ -404,7 +491,7 @@ public sealed partial class Campaign
     /// The lords who would come to a feast in your hall: up to five of your realm's (or friendly) lords in reach and free.
     public List<Character> FeastGuests(Settlement s) => S.Parties
         .Where(p => p.Kind == PartyKind.Lord && !p.Down && !p.Captive && !Hostile(Player, p) && !OnDuty(p) && Vector2.Distance(p.Pos, s.Pos) < 120 * Map.Spread)
-        .Select(CharacterOf).OfType<Character>().Where(l => OpinionOfYou(l) > -20)
+        .Select(CharacterOf).OfType<Character>().Where(l => l.Kind == "lord" && OpinionOfYou(l) > -20)
         .OrderByDescending(l => l.Faction == Captain.Contract).ThenByDescending(OpinionOfYou).Take(5).ToList();
 
     public int HallFeastPrice(Settlement s) => 80 + 40 * FeastGuests(s).Count;

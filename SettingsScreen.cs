@@ -24,7 +24,7 @@ sealed class SettingsScreen
     public void Update()
     {
         pms = ms;
-        ms = Mouse.GetState();
+        ms = Inp.Mouse();
         if (listening is Act a)
         {
             // Waiting for a key: the first key or mouse button pressed becomes the binding (Escape cancels).
@@ -163,7 +163,18 @@ sealed class SettingsScreen
                 if (ui.Button(new Rectangle(body.Right - ui.U(170), y, ui.U(170), ui.U(26)), "RESET DEFAULTS")) { c.ResetDefaults(); c.SaveUser(); }
                 Row();
                 var acts = Enum.GetValues<Act>();
-                const int per = 9;
+                Label("FIGHT VIEW");
+                if (Choice(0, "3RD PERSON", !s.FirstPerson)) host.Battle.PickPerspective(false);
+                if (Choice(1, "1ST PERSON", s.FirstPerson)) host.Battle.PickPerspective(true);
+                if (Choice(2, s.ScreenBlood ? "LENS BLOOD: ON" : "LENS BLOOD: OFF", s.ScreenBlood)) s.ScreenBlood = !s.ScreenBlood;
+                Row();
+                Label("1ST PERSON: FIELD OF VIEW");
+                if (ui.Button(new Rectangle(body.X + ui.U(260), y, ui.U(40), ui.U(26)), "-")) s.FirstPersonFov = MathF.Max(60, s.FirstPersonFov - 2);
+                ui.Text($"{s.FirstPersonFov:0}", body.X + ui.U(316), y + ui.U(6), Style.Text);
+                if (ui.Button(new Rectangle(body.X + ui.U(360), y, ui.U(40), ui.U(26)), "+")) s.FirstPersonFov = MathF.Min(100, s.FirstPersonFov + 2);
+                if (ui.Button(new Rectangle(body.X + ui.U(430), y, ui.U(170), ui.U(26)), s.HeadBob <= 0 ? "HEAD BOB: OFF" : s.HeadBob < 1 ? "HEAD BOB: SOFT" : "HEAD BOB: FULL")) s.HeadBob = s.HeadBob >= 1 ? 0 : s.HeadBob + 0.5f;
+                Row();
+                const int per = 7;
                 int pages = (acts.Length + per - 1) / per;
                 foreach (var a in acts.Skip(page * per).Take(per))
                 {

@@ -199,6 +199,8 @@ sealed class Ui
         font.DrawSerif(Sb, s, at + new Vector2(0, MathF.Max(1f, S)), new Color(250, 242, 216) * 0.55f, scale, S, shadow: false, prose: true);
         font.DrawSerif(Sb, s, at, c, scale, S, shadow: false, prose: true);
     }
+    /// The width of a line of prose (`InkProse`), wider than the capitals' at some scales.
+    public int ProseW(string s, int scale = 1) => font.MeasureSerif(s, scale, S, prose: true);
     public int TW(string s, int scale = 2) => font.MeasureSerif(s, scale, S);
     public void TextC(string s, float cx, float y, Color c, int scale = 2) => Text(s, cx - TW(s, scale) / 2f, y, c, scale);
     public void TextPlainC(string s, float cx, float y, Color c, int scale = 2) => TextPlain(s, cx - TW(s, scale) / 2f, y, c, scale);

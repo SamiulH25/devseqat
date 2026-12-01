@@ -41,6 +41,7 @@ partial class BattleScreen
         {
             lastHitAt = battle.PlayerHit.At;
             var text = battle.PlayerHit.Text;
+            FirstPersonFelt(text);
             var f = new Vector3(MathF.Cos(p.Facing), 0, MathF.Sin(p.Facing));
             var r = new Vector3(-f.Z, 0, f.X);
             var swingKick = p.Swing switch
@@ -104,6 +105,7 @@ partial class BattleScreen
         }
         if (lastPlayerHp >= 0 && p.Hp < lastPlayerHp - 0.5f)
         {
+            FirstPersonHurt(lastPlayerHp - p.Hp);
             Kick(0.22f);
             var from = p.Pos - p.HitFrom;
             if (from.LengthSquared() > 1e-4f) KickDir(new Vector3(from.X, 0.2f, from.Y), 1.1f);
@@ -409,7 +411,7 @@ partial class BattleScreen
     void TrackSlashes()
     {
         // Keep 3D swing ribbons exclusively for the player's lit Aura Blade (drops noisy melee ribbon clutter).
-        if (quality == Quality.Low || !battle.AuraBlade) return;
+        if (quality == Quality.Low || !battle.AuraBlade || IsFirstPerson) return; // first person draws its own trail
         var u = battle.Player;
         if (!u.Active || u.Action != UnitAction.Active || u.SwingProgress < 0.05f) return;
         float now = battle.Time;

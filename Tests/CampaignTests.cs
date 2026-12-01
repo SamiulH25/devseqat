@@ -67,6 +67,14 @@ public static partial class SelfTest
         Check(c.RecruitsForYou(town) > 0, $"player can recruit at starting town {town.Name} on day 1 ({c.RecruitsForYou(town)})");
         for (int d = 0; d < 5; d++) c.Tick(24);
         Check(town.Recruits > 0 && c.RecruitsForYou(town) > 0, $"starting town still has recruits after 5 days ({town.Recruits})");
+
+        // Re-entering a town or castle immediately after leaving (already standing on its position) still arrives.
+        c.Player.Pos = town.Pos;
+        c.Player.Moving = false;
+        c.Arrived = null;
+        c.GoTo(town);
+        c.Tick(0.25f);
+        Check(c.Arrived == town && c.Player.GoalSettlement < 0 && !c.Player.Moving, "re-entering a settlement from its doorstep arrives immediately");
     }
 
     /// Outlaw overhaul: camps spawn across provinces, roaming bands use distinct archetypes & regional names,
@@ -1856,6 +1864,97 @@ public static partial class SelfTest
 
     /// LD3, LD2, LD4, LD6: talking to a lord (topics, cooldowns, arguments, gifts, insults), bonds between lords (kin, feuds
     /// passed to heirs), wants (met by your help, promises broken), and marrying into a house.
+    /// Favours and the audience (docs/pre-demo/AUDIENCE.md): each thing a lord does for you happens, ends, and is paid for.
+    static void AudienceFavours()
+    {
+        (Campaign C, Party P, Character L) Fresh(int seed = 4247)
+        {
+            var c = Campaign.New(seed); c.S.Gold = 3000;
+            var p = c.S.Parties.First(x => x.Kind == PartyKind.Lord && x.KnightOrder == "" && !x.Down && x.Men >= 90 && c.CharacterOf(x) is { Kind: "lord" } l && c.RulerOf(x.Faction) is Character k && k != l && !c.Hostile(c.Player, x));
+            c.Player.Pos = p.Pos + new Vector2(2, 0);
+            var ch = c.CharacterOf(p)!; ch.Opinion[c.S.CaptainChar] = 40;
+            return (c, p, ch);
+        }
+        Campaign.Answer Ask(Campaign c, Character l, string topic)
+        {
+            l.Asked.Clear();
+            var r = c.Replies(l, "favour").First(x => x.Topic == topic);
+            Check(r.Why == "", $"{topic} can be asked ({r.Why})");
+            return c.Speak(l, r);
+        }
+        // Lent men: yours for a fortnight, then home; a favour on trust is a debt.
+        {
+            var (c, p, l) = Fresh();
+            int mine = c.Player.Men, his = p.Men;
+            var a = Ask(c, l, "men");
+            int n = c.Player.Men - mine;
+            Check(a.Ok && n > 0 && p.Men == his - n && l.Favour == -1 && a.Changes.Any(x => x.Text == "YOU OWE A FAVOUR"), "a lord who likes you lends men on trust, and you owe it");
+            l.Asked.Clear();
+            Check(c.Replies(l, "favour").All(r => r.Why != ""), "in debt, no more favours");
+            string file = Path.Combine(Path.GetTempPath(), $"ironfield-favours-{Environment.ProcessId}.json");
+            c.S.SaveFile(file); var b = new Campaign(CampaignState.LoadFile(file)!); File.Delete(file);
+            Check(b.S.Lent.Count == 1 && b.CharacterById(l.Id)!.Favour == -1 && b.S.Lent[0].Until == c.S.Lent[0].Until, "lent men and favours are saved");
+            c.S.Lent[0].Until = (float)c.S.Hours; c.FavoursDaily();
+            Check(c.Player.Men == mine && p.Men == his && c.S.Lent.Count == 0, "they go home");
+        }
+        // He rides with you.
+        {
+            var (c, p, l) = Fresh(); l.Favour = 2;
+            Ask(c, l, "ride");
+            Check(l.Favour == 1 && p.RideUntil > c.S.Hours, "he rides with you, for a favour");
+            c.Player.Pos += new Vector2(14, 0); c.Player.Goal = c.Player.Pos;
+            float far = Vector2.Distance(p.Pos, c.Player.Pos);
+            for (int i = 0; i < 24; i++) { c.Encounter = null; c.S.Event = null; c.Tick(0.25f); }
+            Check(p.Task == "follow" && Vector2.Distance(p.Pos, c.Player.Pos) < far, $"and comes after you ({p.Task})");
+        }
+        // Passage, the word, horses, esquires.
+        {
+            var (c, p, l) = Fresh(); l.Favour = 3;
+            c.Captain.Contract = Enumerable.Range(0, c.S.Factions.Count).First(f => c.FactionsAtWar(f, l.Faction)); // his enemies pay you
+            Ask(c, l, "passage");
+            c.Captain.Contract = -1;
+            Check(c.S.Passage.ContainsKey(l.Faction) && c.Sworn(p), "safe passage holds");
+            var king = c.RulerOf(l.Faction)!; float op = c.OpinionOfYou(king);
+            Ask(c, l, "word");
+            Check(c.OpinionOfYou(king) > op, "a word moves the king");
+            int horses = c.Player.Horses;
+            Ask(c, l, "remounts");
+            Check(c.Player.Horses > horses && l.Favour == 0, "horses, and nothing more is owed");
+            c.S.Passage[l.Faction] = 0; c.FavoursDaily();
+            Check(!c.Sworn(p), "the passage ends");
+            l.Favour = 1; int men = c.Player.Men;
+            Ask(c, l, "esquires");
+            Check(c.Player.Men > men, "esquires join you");
+        }
+        // A loan: crowns now, repaid or remembered.
+        {
+            var (c, p, l) = Fresh(); l.Opinion[c.S.CaptainChar] = 100;
+            for (int k = 0; k < 30 && c.S.Loans.Count == 0; k++) { l.Asked.Clear(); c.Say(l, "loan"); }
+            Check(c.S.Loans.Count == 1 && c.S.Gold == 3000 + Campaign.LoanCrowns, "a loan is paid out");
+            l.Asked.Clear(); c.Say(l, "repay_loan");
+            Check(c.S.Loans.Count == 0 && c.S.Gold == 3000 + Campaign.LoanCrowns - Campaign.LoanDue, "and repaid");
+            c.S.Loans.Add(new Loan { Lord = l.Id, Amount = 460, Due = (float)c.S.Hours });
+            float op = c.OpinionOfYou(l); c.FavoursDaily();
+            Check(c.OpinionOfYou(l) < op - 15 && l.Favour < 0, "an unpaid loan is remembered");
+        }
+        // A prisoner set free owes you two.
+        {
+            var (c, p, l) = Fresh(); p.Captive = true; l.Favour = 0;
+            Check(c.Replies(l).Any(r => r.Topic == "free") && c.Greeting(l) != "", "a prisoner can be freed");
+            c.Say(l, "free");
+            Check(!p.Captive && l.Favour == 2, "and owes two favours for it");
+        }
+        // Every line of every menu has words, and nothing a menu offers is unknown to the rules.
+        {
+            var (c, p, l) = Fresh();
+            foreach (string menu in new[] { "", "ask", "favour", "money", "give", "case:loan", "case:defect" })
+                foreach (var r in c.Replies(l, menu)) Check(r.Words.Length > 0 && !r.Words.Contains('{') && (r.Menu != "" || r.Topic != ""), $"{menu}: {r.Id} is a line that leads somewhere");
+            // The halls have lords in them: some keep theirs on any day.
+            int home = c.S.Parties.Count(x => x.Kind == PartyKind.Lord && !x.Down && c.KeepsHall(x));
+            Check(home > 3, $"some lords keep their halls ({home})");
+        }
+    }
+
     static void TalkBondsWants()
     {
         foreach (var e in Campaign.ValidateTalk()) Check(false, "talk.json: " + e);
@@ -1874,7 +1973,7 @@ public static partial class SelfTest
         c.Say(lord, "gift");
         Check(c.OpinionOfYou(lord) > before && c.S.Gold == 4900, "a gift of gold warms him and costs 100 crowns");
         lord.Traits = new() { "Greedy", "Reckless" };
-        Check(c.Odds(lord, "ride", new[] { "gold" }) > c.Odds(lord, "ride") && c.Odds(lord, "ride", new[] { "faith" }) < c.Odds(lord, "ride", new[] { "gold" }),
+        Check(c.Odds(lord, "peace", new[] { "gold" }) > c.Odds(lord, "peace") && c.Odds(lord, "peace", new[] { "faith" }) < c.Odds(lord, "peace", new[] { "gold" }),
             "the argument that suits him moves him most");
         before = c.OpinionOfYou(lord);
         c.Say(lord, "insult");
@@ -1893,7 +1992,11 @@ public static partial class SelfTest
 
         // Wants: gold for a greedy lord's want; a broken promise.
         lord.Want = "wealth"; lord.Asked.Clear();
+        lord.Opinion[c.S.CaptainChar] = 0;
         c.Say(lord, "gift");
+        Check(lord.Want == "wealth", "a gift alone does not buy a lord's want");
+        lord.WantKnown = true;
+        c.Say(lord, "coffers");
         Check(lord.Want == "" && c.MemoriesOf(lord, c.Me).Any(m => m.What == "you filled my purse"), "helping his want wins him");
         lord.Want = "marshal"; lord.Promise = "marshal"; lord.PromiseDay = 1;
         c.S.Hours = 24 * (Campaign.WantDays * 4 - 1) + 1;
@@ -2321,6 +2424,14 @@ public static partial class SelfTest
         Check(f.At == FirstFight.Step.Done && b.Player.Active, $"your men break them ({f.At}, winner {b.Winner})");
         c.FirstFightWon();
         Check(c.Player.Men == men && c.S.Gold == gold + Campaign.FirstFightGold, "nobody is lost, and the purse is yours");
+
+        // A character-creator captain who starts with no followers still gets a company for the first-fight command lessons.
+        var solo = Campaign.New(56, making: new CaptainMaking { Birth = "highborn", Past = "hedge_knight", Road = "sword" });
+        Check(solo.Player.Men == 0, "highborn hedge knight starts alone on the map");
+        var (ss, sw) = solo.PrepareFirstFight();
+        var sb = new Battle(ss.Seed, ss.Player, ss.Enemy, ss.Options);
+        Check(sb.Commanded.Any(q => q.Alive > 0), "first fight still gives a company to command");
+        Check(sw >= 10, "warband size stays valid");
     }
 
     /// Live map skirmishes (Campaign/Skirmishes.cs): AI-vs-AI clashes run incrementally over campaign hours,

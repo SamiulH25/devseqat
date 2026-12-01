@@ -1,59 +1,62 @@
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 
 namespace Ironfield;
 
-/// The talk screen (docs/archive/LORDS.md LD3): his face large, what you know of him, what he says, and the topics you can raise,
-/// each with its odds; checked topics take up to three arguments before you make your case.
+/// The audience (docs/pre-demo/AUDIENCE.md): every talk, with lords, kin, knights, prisoners and the parties you parley with. The
+/// place is painted full screen with the speaker standing in it (MapScreen.Audience.Hall.cs); on the right who they are, what is
+/// between you, what they say and what you might answer, as spoken lines. The rules are Campaign/Audience.cs, Talk.cs, Favours.cs.
 sealed partial class MapScreen
 {
     Character? talkWith;
     Party? talkParty;
-    string talkTopic = "", talkSaid = "";
-    readonly List<string> talkArgs = new();
-    readonly List<(string Who, string Text, bool IsYou)> talkLog = new();
+    string talkMenu = "", talkSaid = "", talkYou = "";
     PanelKind talkBack = PanelKind.None;
     DialogueRun? talkScene;
+    Campaign.Answer? talkAnswer;
+    /// When the line now on screen began (it is written out as it is spoken), and when the last answer came.
+    float talkAt;
+    /// The talk was opened from the hall's own view, to which it returns.
+    bool talkFromHall;
 
-    /// Open the talk screen with a character; `back` is the panel LEAVE returns to.
+    void BeginTalk(Character ch, PanelKind back, Party? party)
+    {
+        talkWith = ch; talkParty = party; talkBack = back;
+        talkMenu = talkYou = ""; talkAnswer = null; note = "";
+        panel = PanelKind.Talk;
+        C.TalkMark = null;
+        if (back != PanelKind.Talk) { talkFromHall = false; hallAt = party == null && C.PartyById(ch.PartyId) is not { Captive: true } ? C.InHall(ch) : null; }
+    }
+
+    /// Open the audience with a character; `back` is the panel LEAVE returns to.
     void OpenTalk(Character ch, PanelKind back)
     {
-        talkWith = ch;
-        talkParty = back == PanelKind.Encounter ? C.Encounter : null;
-        talkTopic = "";
-        talkArgs.Clear();
-        talkLog.Clear();
-        talkBack = back;
-        talkScene = back == PanelKind.Encounter && C.Encounter is Party enc && !C.Meeting(enc)
-            ? C.StartDialogue(ch, "parley", enc)
-            : null;
-        talkSaid = talkScene?.Current is DialogueNode dn
-            ? C.FormatDialogueText(dn.Text, ch, talkScene.Encounter)
-            : C.Greeting(ch);
-        talkLog.Add((ch.Name, talkSaid, false));
-        panel = PanelKind.Talk;
-        note = "";
-        SpeakCharacterVoice(ch, talkSaid, talkScene?.Current?.Mood);
+        BeginTalk(ch, back, back == PanelKind.Encounter ? C.Encounter : null);
+        talkScene = talkParty is Party enc && !C.Meeting(enc) ? C.StartDialogue(ch, "parley", enc) : C.CourtScene(ch);
+        SayLine(talkScene?.Current is DialogueNode n ? C.FormatDialogueText(n.Text, ch, talkScene.Encounter) : C.Greeting(ch), talkScene?.Current?.Mood);
     }
 
     /// Open a multi-turn parley with any encountered party (lord, bandit, caravan, monster).
     void OpenParley(Party enc)
     {
-        var run = C.StartPartyParley(enc);
-        if (run == null) return;
-        talkWith = run.Speaker;
-        talkParty = enc;
-        talkTopic = "";
-        talkArgs.Clear();
-        talkLog.Clear();
-        talkBack = PanelKind.Encounter;
+        if (C.StartPartyParley(enc) is not DialogueRun run) return;
+        BeginTalk(run.Speaker, PanelKind.Encounter, enc);
         talkScene = run;
-        talkSaid = run.Current is DialogueNode dn
-            ? C.FormatDialogueText(dn.Text, run.Speaker, enc)
-            : "";
-        talkLog.Add((run.Speaker.Name, talkSaid, false));
-        panel = PanelKind.Talk;
-        note = "";
-        if (run.Speaker.Id > 0) SpeakCharacterVoice(run.Speaker, talkSaid, run.Current?.Mood);
+        SayLine(run.Current is DialogueNode n ? C.FormatDialogueText(n.Text, run.Speaker, enc) : "", run.Current?.Mood);
+    }
+
+    /// Step into a place's hall to see who is there.
+    void OpenHall(Settlement s)
+    {
+        hallAt = s; talkWith = null; talkParty = null; talkScene = null; talkFromHall = false; talkBack = PanelKind.Settlement; panel = PanelKind.Talk; note = "";
+    }
+
+    bool Someone(Character ch) => C.CharacterById(ch.Id) == ch;
+
+    void SayLine(string line, string? mood)
+    {
+        talkSaid = line; talkAt = Ui.Now;
+        if (line != "" && talkWith is Character ch && Someone(ch)) SpeakCharacterVoice(ch, line, mood);
     }
 
     void SpeakCharacterVoice(Character ch, string line, string? moodHint = null)
@@ -64,436 +67,436 @@ sealed partial class MapScreen
 
     void LeaveTalk()
     {
-        talkWith = null;
-        talkParty = null;
-        talkScene = null;
-        talkLog.Clear();
         AudioEngine.Current?.StopVoices();
+        talkWith = null; talkParty = null; talkScene = null; talkAnswer = null; note = "";
+        if (talkFromHall && hallAt != null) { talkFromHall = false; talkBack = PanelKind.Settlement; return; }
+        hallAt = null;
         if (talkBack == PanelKind.Encounter && C.Encounter is Party e)
         {
             if (C.Meeting(e)) { C.Part(); panel = PanelKind.None; }
             else panel = PanelKind.Encounter;
         }
         else panel = talkBack == PanelKind.Encounter ? PanelKind.None : talkBack;
-        note = "";
+        if (panel == PanelKind.Settlement) tab = "";
+    }
+
+    void TalkPanel()
+    {
+        modalIn = 1;
+        ui.Block(new Rectangle(0, 0, ui.W, ui.H));
+        float t = Ui.Instant ? 3.2f : Environment.TickCount64 / 1000f;
+        if (talkWith == null && hallAt != null) { HallScene(t); HallView(hallAt, t); return; }
+        if (talkWith is not Character ch || ch.Dead) { LeaveTalk(); return; }
+        if (hallAt != null) HallScene(t);
+        else if (TalkGround is Party ground) FieldTalkScene(ground, t);
+        else ui.Rect(new Rectangle(0, 0, ui.W, ui.H), Kit.IronDark);
+        Audience(ch);
     }
 
     static Color StanceColor(string stance) => stance.ToUpperInvariant() switch
     {
-        "BOLD" => Style.Foe,
-        "HONOURABLE" => Kit.Gilt,
-        "SLY" => new Color(110, 165, 220),
-        "BLUNT" => new Color(165, 170, 180),
-        _ => Style.Dim,
+        "BOLD" => Style.Foe, "HONOURABLE" => Kit.Gilt, "SLY" => new Color(110, 165, 220), "BLUNT" => new Color(165, 170, 180), _ => Style.Dim,
     };
 
-    void TalkPanel()
+    /// One answer on the screen, whatever it came from (a scene's choice or a reply).
+    sealed record Line(string Words, string Tag, Color TagColor, string Hint, string Why, float Odds, Action Do);
+
+    List<Line> TalkLinesNow(Character ch)
     {
-        if (talkWith is not Character ch || ch.Dead) { LeaveTalk(); return; }
-        if (talkScene?.Scene.Context == "parley" && talkParty is Party pe && talkScene.Current is DialogueNode pnode)
+        var list = new List<Line>();
+        if (talkScene?.Current is DialogueNode node)
         {
-            ParleyOnField(ch, pe, pnode);
-            return;
-        }
-        var r = Modal(920, 540, "TALK", Kit.Gilt);
-        int lx = r.X + ui.U(24), ly = r.Y + ui.U(46), lw = ui.U(220);
-        // Left: speaker card.
-        lx += (lw - ui.U(192)) / 2; lw = ui.U(192);
-        int y = ly + ui.U(248);
-        ui.Face(PortraitPainter.Of(C, ch), new Rectangle(lx, ly, ui.U(192), ui.U(240)));
-        ui.Text(ui.Fit(ch.Name.ToUpperInvariant(), lw), lx, y, Style.Text, 1); y += ui.U(13);
-        string house = C.HouseOf(ch) is House h ? h.Name.ToUpperInvariant() : "";
-        string realm = ch.Faction >= 0 && ch.Faction < C.FactionNames.Length ? C.FactionNames[ch.Faction].ToUpperInvariant() : "";
-        ui.Text(ui.Fit((house != "" ? house + ", " : "") + realm, lw), lx, y, Style.Dim, 1); y += ui.U(13);
-        ui.Text(ui.Fit(string.Join(", ", ch.Traits).ToUpperInvariant() + $"  AGE {ch.Age}", lw), lx, y, Style.Dim, 1); y += ui.U(15);
-        float op = C.OpinionOfYou(ch);
-        y += ui.U(2);
-        var oc = new Rectangle(lx, y, ui.Chip(lx, y, $"{Regard(op)} ({op:+0;-0;0})", OpinionColor(op), "heart"), ui.U(13));
-        if (ui.Hover(oc))
-        {
-            var why = C.MemoriesOf(ch, C.Me).Take(4).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0})").ToList();
-            foreach (var extra in new[] { C.FamilyLine(ch), C.BondsLine(ch) }.Where(l => l != "")) why.Add(extra.ToUpperInvariant());
-            note = $"THINKS {OpinionWord(op)} OF YOU" + (why.Count > 0 ? ": " + string.Join(". ", why) : ".");
-        }
-        y += ui.U(21);
-        foreach (var line in new[] { ch.WantKnown && ch.Want != "" ? "WANTS: " + C.WantText(ch) : "" }.Where(l => l != ""))
-            foreach (var w in ui.Wrap(line.ToUpperInvariant(), lw).Take(2)) { if (y > r.Bottom - ui.U(70)) break; ui.Text(w, lx, y, Kit.Gilt, 1); y += ui.U(12); }
-
-        // Right: what he says, and either a hall dialogue scene or council topics.
-        int rx = lx + lw + ui.U(24), rw = r.Right - ui.U(24) - rx, ry = ly;
-        if (talkScene?.Current is DialogueNode dnode)
-        {
-            var curLines = ui.Wrap(talkSaid, rw - ui.U(26), 2).Take(3).ToList();
-            int cardH = Math.Max(ui.U(58), curLines.Count * ui.U(19) + ui.U(18));
-            ui.Rect(new Rectangle(rx, ry, rw, cardH), Color.White * 0.05f);
-            ui.Rect(new Rectangle(rx, ry, ui.U(3), cardH), Kit.Gilt);
-            int ty = ry + ui.U(10);
-            foreach (var w in curLines) { ui.Text(w, rx + ui.U(14), ty, Style.Text, 2); ty += ui.U(19); }
-            ry += cardH + ui.U(12);
-            ry = DrawParleyChoices(ch, null, dnode, rx, ry, rw);
-            Note(r);
-            if (ui.Button(new Rectangle(r.Right - ui.U(110), r.Bottom - ui.U(40), ui.U(90), ui.U(28)), "LEAVE")) LeaveTalk();
-            return;
-        }
-
-    /// Parley on the Field: looking across at the enemy army on the live 2.5D field, with a grounded bottom band.
-    void ParleyOnField(Character ch, Party pe, DialogueNode dnode)
-    {
-        modalIn = 1;
-        ui.Block(new Rectangle(0, 0, ui.W, ui.H));
-        if (encStage == null || encMen.Count == 0)
-        {
-            ui.Rect(new Rectangle(0, 0, ui.W, ui.H), Kit.IronDark);
-        }
-        else
-        {
-            var l = CampLook();
-            var c = ColoursOf(l);
-            float t = Ui.Instant ? 3.2f : Environment.TickCount64 / 1000f;
-            var (ground, layout) = C.FieldOf(pe);
-            var weather = C.WeatherFor(pe);
-            float s0 = ui.S;
-            try { FieldScene(pe, l, c, ground, layout, t); }
-            finally { ui.S = s0; }
-            if (encStage.Texture != null) ui.Sb.Draw(encStage.Texture, new Rectangle(0, 0, ui.W, ui.H), Color.White);
-            ui.S = EncPixel;
-            try { FieldWeather(l, c, weather, t); }
-            finally { ui.S = s0; }
-            ui.Vignette(0.32f);
-            ui.VGrad(new Rectangle(0, 0, ui.W, ui.U(120)), Color.Black * 0.68f, Color.Black * 0f, 2);
-        }
-
-        Color accent = !C.Meeting(pe) ? Style.Foe : Kit.Gilt;
-
-        // Top-left: compact speaker / enemy force plate.
-        int cardW = Math.Min(ui.U(320), ui.W / 3);
-        var sc = new Rectangle(ui.U(14), ui.U(12), cardW, ui.U(86));
-        ui.PlateBody(sc, accent, 1, 0.90f);
-        var face = new Rectangle(sc.X + ui.U(8), sc.Y + ui.U(7), ui.U(62), ui.U(72));
-        ui.Rect(face, Color.Black * 0.45f);
-        if (ch.Id > 0) ui.Face(PortraitPainter.Of(C, ch), face);
-        else if (pe.Companies.FirstOrDefault()?.Type is UnitType ut) ui.Portrait(ut, face, palette: Style.PaletteOf(C.SideOf(pe)));
-        int tx = face.Right + ui.U(10), tw = sc.Right - tx - ui.U(10);
-        string whoName = ch.Id > 0 ? ch.Name.ToUpperInvariant() : pe.Name.ToUpperInvariant();
-        int ns = ui.FitScale(whoName, tw);
-        ui.TextFit(whoName, tx, sc.Y + ui.U(ns == 2 ? 7 : 10), tw, PartyColor(pe), ns);
-        string sub = ch.Id > 0 && C.HouseOf(ch) is House hh
-            ? $"{hh.Name}, {(ch.Faction >= 0 && ch.Faction < C.FactionNames.Length ? C.FactionNames[ch.Faction] : "")}".ToUpperInvariant()
-            : Allegiance(pe);
-        ui.TextFit(sub, tx, sc.Y + ui.U(26), tw, Style.Dim, 1);
-        ui.TextFit($"{pe.Men} MEN" + (ch.Id > 0 && ch.Traits.Count > 0 ? "  ·  " + string.Join(", ", ch.Traits).ToUpperInvariant() : ""), tx, sc.Y + ui.U(40), tw, Style.Text, 1);
-        if (ch.Id > 0)
-        {
-            float op = C.OpinionOfYou(ch);
-            var oc = new Rectangle(tx, sc.Y + ui.U(56), ui.Chip(tx, sc.Y + ui.U(56), $"{Regard(op)} ({op:+0;-0;0})", OpinionColor(op), "heart"), ui.U(13));
-            if (ui.Hover(oc))
+            var enc = talkScene.Encounter ?? C.Encounter;
+            foreach (var c in node.Choices)
             {
-                var why = C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0})").ToList();
-                note = $"THINKS {OpinionWord(op)} OF YOU" + (why.Count > 0 ? ": " + string.Join(". ", why) : ".");
+                int cost = C.DialogueGoldCost(c, enc);
+                string tag = c.RequiresTrait != "" ? c.RequiresTrait : c.SpeakerTrait != "" ? c.SpeakerTrait : cost > 0 ? $"{cost} crowns" : c.Action switch { "start_duel" => "duel", "resolve_peace" => "peace", "back_to_encounter" => "fight", _ => c.RequiresDuel ? "duel" : c.Stance };
+                var col = c.Action switch { "resolve_peace" => Style.Ok, "back_to_encounter" or "start_duel" => Style.Foe, _ => cost > 0 ? Kit.Gilt : StanceColor(c.Stance) };
+                list.Add(new(C.FormatDialogueText(c.Label, ch, talkScene.Encounter), tag.ToUpperInvariant(), col, c.SkillCheck != "" ? $"TESTS YOUR {c.SkillCheck.ToUpperInvariant()}." : "",
+                    C.CannotChooseDialogue(c, enc, ch) ?? "", c.SkillCheck != "" ? C.DialogueSkillOdds(c) : -1, () => Choose(ch, c)));
             }
+            return list;
         }
-
-        // Top-right: compact player purse & standing pill for visual balance.
-        int rwPill = ui.U(220);
-        var pr = new Rectangle(ui.W - ui.U(14) - rwPill, ui.U(12), rwPill, ui.U(54));
-        ui.PlateBody(pr, Style.Friendly, 1, 0.86f);
-        ui.TextFit("YOUR COMPANY", pr.X + ui.U(10), pr.Y + ui.U(8), rwPill - ui.U(20), Style.Friendly, 1);
-        ui.TextFit($"{C.S.Gold:0} CROWNS  ·  {C.Player.Men} MEN", pr.X + ui.U(10), pr.Y + ui.U(22), rwPill - ui.U(20), Kit.Gilt, 1);
-        ui.TextFit($"CHARM {C.Skill("Charm"):0}  ·  LEAD {C.Skill("Leadership"):0}", pr.X + ui.U(10), pr.Y + ui.U(36), rwPill - ui.U(20), Style.Dim, 1);
-
-        // Top-center: slim Parley header + skill-check outcome pill if one just rolled.
-        ui.Ribbon(ui.W / 2, ui.U(10), "PARLEY", Kit.Mul(accent, 0.72f));
-        var look = CampLook();
-        string hour = look.Night ? "NIGHT" : look.Dusk ? "DUSK" : "DAY";
-        TextOnDark($"{C.BattleName(C.Player.Pos).ToUpperInvariant()}  ·  {hour}", ui.W / 2, ui.U(36), Style.Text * 0.85f, 1);
-        if (talkScene!.LastCheckSkill != "")
+        foreach (var r in C.Replies(ch, talkMenu))
         {
-            bool ok = talkScene.LastCheckPassed;
-            string pillText = $"{talkScene.LastCheckSkill.ToUpperInvariant()} {(ok ? "SUCCESS" : "FAILED")} ({Campaign.OddsWord(talkScene.LastCheckOdds)})";
-            int pw = ui.TW(pillText, 1) + ui.U(18);
-            var pill = new Rectangle(ui.W / 2 - pw / 2, ui.U(52), pw, ui.U(16));
-            Color pc = ok ? Style.Ok : Style.Bad;
-            ui.Rect(pill, pc * 0.24f);
-            ui.Frame(pill, pc * 0.78f, ui.U(1));
-            ui.TextC(pillText, pill.Center.X, pill.Y + ui.U(3), pc, 1);
+            var col = r.Why != "" ? Style.Dim : r.Topic is "insult" or "demand" ? Style.Foe : r.Id is "favour" || Campaign.FavourTopics.Contains(r.Topic) || r.Topic is "deal" or "free" ? Kit.Gilt : new Color(150, 176, 196);
+            list.Add(new(r.Words, r.Tag, col, r.Brings.ToUpperInvariant(), r.Why, r.Odds, () => Reply(ch, r)));
         }
+        return list;
+    }
 
-        // Bottom: grounded parley band (VGrad scrim + Divider, 820px readable measure).
-        int trayW = Math.Min(ui.U(820), ui.W - ui.U(64));
-        int rx = (ui.W - trayW) / 2, pad = ui.U(12), innerW = trayW - 2 * pad;
-        var hist = talkLog.Count > 1
-            ? talkLog.Skip(Math.Max(0, talkLog.Count - 2)).Take(talkLog.Count - 1).ToList()
-            : new List<(string Who, string Text, bool IsYou)>();
-        int histH = hist.Sum(x => ui.Wrap(x.Text, innerW - ui.U(96), 1).Take(2).Count() * ui.U(12) + ui.U(8) + ui.U(4));
-        var curLines = ui.Wrap(talkSaid, innerW - ui.U(24), 2).Take(3).ToList();
-        int cardH = ui.U(16) + curLines.Count * ui.U(18) + ui.U(12);
-        List<string>? ijLines = null;
-        int ijH = 0;
-        if (dnode.Interject is DialogueInterject ij)
+    void Choose(Character ch, DialogueChoice choice)
+    {
+        talkYou = C.FormatDialogueText(choice.Label, ch, talkScene!.Encounter);
+        float op = Someone(ch) ? C.OpinionOfYou(ch) : 0;
+        string act = C.ChooseDialogue(talkScene, choice);
+        var changes = new List<(string, int)>();
+        int d = Someone(ch) ? (int)MathF.Round(C.OpinionOfYou(ch) - op) : 0;
+        if (d != 0) changes.Add(($"REGARD {d:+0;-0}", d));
+        talkAnswer = new(talkScene.LastCheckPassed, "", talkScene.LastCheckSkill == "" ? "" : $"{talkScene.LastCheckSkill.ToUpperInvariant()}: {(talkScene.LastCheckPassed ? "PASSED" : "FAILED")}", changes);
+        if (act == "start_duel" && (talkScene.Encounter ?? C.Encounter) is Party foe && C.CannotChallenge(foe) == null)
         {
-            string ijText = C.FormatDialogueText(ij.Text, ch, pe);
-            ijLines = ui.Wrap(ijText, innerW - ui.U(86), 1).Take(2).ToList();
-            ijH = ijLines.Count * ui.U(13) + ui.U(12) + ui.U(6);
+            talkScene = null; talkWith = null; talkParty = null; hallAt = null; panel = PanelKind.None; speed = 0;
+            OnBattle?.Invoke(C.PrepareDuel(foe));
+            return;
         }
-        int choicesH = dnode.Choices.Count * ui.U(37);
-        int trayH = pad + histH + cardH + ui.U(6) + ijH + choicesH + ui.U(32);
-        int trayY = ui.H - trayH - ui.U(8);
+        if (act == "resolve_peace") { C.Part(); LeaveTalk(); return; }
+        if (act == "back_to_encounter") { LeaveTalk(); return; }
+        if (act == "to_topics") { talkScene = null; talkMenu = ""; return; }
+        if (talkScene.Current is DialogueNode next) SayLine(C.FormatDialogueText(next.Text, ch, talkScene.Encounter), next.Mood);
+    }
 
-        // Grounded dark gradient scrim + subtle top divider (matches ChoiceBar in Encounter.cs).
-        ui.VGrad(new Rectangle(0, trayY - ui.U(44), ui.W, ui.H - trayY + ui.U(44)), Color.Black * 0f, Color.Black * 0.90f, 2);
-        ui.Rect(new Rectangle(rx, trayY, trayW, trayH), new Color(12, 14, 20) * 0.78f);
-        ui.Divider(ui.W / 2 - ui.U(320), trayY, ui.U(640), Kit.Mul(accent, 0.75f));
+    void Reply(Character ch, Reply r)
+    {
+        note = "";
+        if (r.Menu != "") { talkMenu = r.Menu; talkAnswer = null; return; }
+        talkYou = r.Words;
+        bool captive = C.PartyById(ch.PartyId) is { Captive: true };
+        talkAnswer = C.Speak(ch, r);
+        talkMenu = talkMenu is "ask" && talkAnswer.Ok ? "ask" : "";
+        SayLine(talkAnswer.Line, talkAnswer.Ok ? null : "hostile");
+        AudioEngine.Current?.Play(talkAnswer.Changes.Any(c => c.Text.Contains("FAVOUR") && c.Sign > 0) ? Cue.ScrollUnroll : talkAnswer.Changes.Any(c => c.Text.Contains("CROWNS")) ? Cue.Coin : Cue.ScrollUnroll, 0.4f);
+        // A threat that worked, or peace made, ends the meeting.
+        if (C.Encounter == null && talkBack == PanelKind.Encounter) talkBack = PanelKind.None;
+        else if (C.Encounter is Party e && !C.Hostile(C.Player, e) && !C.Meeting(e)) { C.Part(); talkBack = PanelKind.None; }
+        if (captive && C.PartyById(ch.PartyId) is { Captive: false }) talkMenu = "gone"; // freed: he has his farewell, and goes
+    }
 
-        int cx = rx + pad, cy = trayY + pad;
-        foreach (var (who, line, isYou) in hist)
+    // ---------- the panel ----------
+
+    /// Words wrapped as prose (mixed case).
+    List<string> Prose(string s, int w, int scale)
+    {
+        var lines = new List<string>(); string line = "";
+        foreach (var word in s.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
-            var wrapped = ui.Wrap(line, innerW - ui.U(96), 1).Take(2).ToList();
-            int lh = wrapped.Count * ui.U(12) + ui.U(8);
-            ui.Rect(new Rectangle(cx, cy, innerW, lh), (isYou ? Kit.Gilt : Color.White) * 0.03f);
-            ui.Rect(new Rectangle(cx, cy, ui.U(2), lh), isYou ? Kit.Gilt * 0.55f : Style.Dim * 0.45f);
-            ui.Text(who.ToUpperInvariant(), cx + ui.U(8), cy + ui.U(4), isYou ? Kit.Gilt * 0.85f : Style.Dim, 1);
-            int wy = cy + ui.U(4);
-            foreach (var w in wrapped) { ui.Text(w, cx + ui.U(86), wy, Style.Dim, 1); wy += ui.U(12); }
-            cy += lh + ui.U(4);
+            string next = line == "" ? word : line + " " + word;
+            if (line != "" && ui.ProseW(next, scale) > w) { lines.Add(line); line = word; } else line = next;
         }
+        if (line != "") lines.Add(line);
+        return lines;
+    }
 
-        // Speaker-attributed quote card.
-        ui.Rect(new Rectangle(cx, cy, innerW, cardH), Color.White * 0.05f);
-        ui.Rect(new Rectangle(cx, cy, ui.U(3), cardH), accent);
-        ui.Text(whoName, cx + ui.U(12), cy + ui.U(5), PartyColor(pe), 1);
-        int ty = cy + ui.U(18);
-        foreach (var w in curLines) { ui.Text(w, cx + ui.U(12), ty, Style.Text, 2); ty += ui.U(18); }
-        cy += cardH + ui.U(6);
+    int ChoiceTagW(Line l)
+    {
+        string tag = l.Odds >= 0 ? Campaign.OddsWord(l.Odds) : l.Tag;
+        return tag == "" ? 0 : ui.TW(tag, 1) + ui.U(16);
+    }
 
+    int ChoiceTextW(Line l, int cellW) => Math.Max(ui.U(80), cellW - ui.U(42) - ChoiceTagW(l) - ui.U(12));
+
+    void Audience(Character ch)
+    {
+        bool known = Someone(ch);
+        int padX = ui.U(28), maxW = Math.Min(ui.W - padX * 2, ui.U(1240)), cx = (ui.W - maxW) / 2;
+        int leftW = known ? ui.U(375) : ui.U(280), colGap = ui.U(24);
+        int rightX = cx + leftW + colGap, rightW = cx + maxW - rightX;
+
+        // Pre-measure the speech and choices so the bottom stage band hugs its content cleanly.
+        var said = Prose(talkSaid, rightW - ui.U(20), 2);
+        int speechScale = said.Count > 3 ? 1 : 2, speechLh = ui.U(speechScale == 2 ? 22 : 14);
+        if (speechScale == 1) said = Prose(talkSaid, rightW - ui.U(20), 1);
+        List<string>? ijLines = talkScene?.Current?.Interject is DialogueInterject ij
+            ? Prose($"Your sergeant, low: {C.FormatDialogueText(ij.Text, ch, talkScene.Encounter)}", rightW - ui.U(20), 1)
+            : null;
+        var lines = talkMenu == "gone" ? new List<Line>() : TalkLinesNow(ch);
+        int cols = lines.Count >= 5 ? 2 : 1, cellGapX = ui.U(10);
+        int cellW = cols == 1 ? rightW : (rightW - cellGapX) / 2;
+        int rowCount = lines.Count == 0 ? 0 : (lines.Count + cols - 1) / cols;
+
+        // Uniform choice scale across every row in the list (never mix 1x and 2x between siblings).
+        int ws = cols == 1 && lines.Count is > 0 and <= 4 && lines.All(l => Prose(l.Words, ChoiceTextW(l, cellW), 2).Count == 1) ? 2 : 1;
+        bool anyWrap = lines.Any(l => Prose(l.Words, ChoiceTextW(l, cellW), ws).Count > 1);
+        int rowH = ws == 2 ? ui.U(36) : anyWrap ? ui.U(36) : ui.U(30);
+        int rowGap = ui.U(6);
+        int choicesH = rowCount == 0 ? 0 : rowCount * rowH + (rowCount - 1) * rowGap;
+
+        int padTop = ui.U(18), padBot = ui.U(14), footH = ui.U(32);
+        int youH = talkYou != "" ? ui.U(16) : 0;
+        int speechH = said.Count * speechLh + ui.U(6);
+        int ijH = ijLines != null ? ijLines.Count * ui.U(14) + ui.U(4) : 0;
+        int changesH = talkAnswer is { } ans && (ans.Result != "" || ans.Changes.Count > 0) ? ui.U(26) : 0;
+        int rightNeed = padTop + youH + speechH + ijH + changesH + (lines.Count > 0 ? ui.U(10) + choicesH : 0) + ui.U(12) + footH + padBot;
+        int leftNeed = padTop + (known ? ui.U(206) : ui.U(118)) + padBot;
+        int bandH = Math.Clamp(Math.Max(rightNeed, leftNeed), ui.U(216), ui.H * 47 / 100);
+        int bandY = ui.H - bandH;
+
+        // The full-width scene breathes above; the bottom band holds identity, speech and replies.
+        ui.VGrad(new Rectangle(0, bandY - ui.U(64), ui.W, ui.U(64)), new Color(10, 9, 13) * 0f, new Color(10, 9, 13) * 0.90f, 2);
+        ui.Rect(new Rectangle(0, bandY, ui.W, bandH), new Color(10, 9, 13) * 0.92f);
+        ui.Rect(new Rectangle(0, bandY, ui.W, ui.U(2)), Kit.GiltDark * 0.8f);
+        ui.Rect(new Rectangle(cx, bandY, maxW, ui.U(2)), Kit.Gilt * 0.7f);
+        ui.Rect(new Rectangle(cx + leftW + colGap / 2, bandY + ui.U(18), ui.U(1), bandH - ui.U(36)), Kit.GiltDark * 0.65f);
+
+        AudienceHead(ch, known, cx, bandY + padTop, leftW);
+
+        int y = bandY + padTop;
+        if (talkYou != "")
+        {
+            foreach (var l in Prose($"You: {talkYou}", rightW - ui.U(16), 1).Take(1)) ui.InkProse(l, rightX + ui.U(12), y, new Color(150, 140, 122));
+            y += ui.U(16);
+        }
+        int shown = Ui.Instant ? 9999 : (int)((Ui.Now - talkAt) * 62);
+        bool done = shown >= said.Sum(l => l.Length);
+        ui.Rect(new Rectangle(rightX, y, ui.U(3), Math.Max(speechLh, said.Count * speechLh)), PartyTone(ch));
+        foreach (var l in said)
+        {
+            ui.InkProse(shown >= l.Length ? l : l[..Math.Max(0, shown)], rightX + ui.U(14), y, new Color(240, 228, 204), speechScale);
+            shown -= l.Length; y += speechLh;
+        }
+        y += ui.U(6);
         if (ijLines != null)
         {
-            int ih = ijLines.Count * ui.U(13) + ui.U(12);
-            ui.Rect(new Rectangle(cx, cy, innerW, ih), new Color(36, 52, 70) * 0.55f);
-            ui.Rect(new Rectangle(cx, cy, ui.U(3), ih), new Color(110, 165, 220));
-            ui.Text("SERGEANT", cx + ui.U(12), cy + ui.U(6), new Color(130, 185, 240), 1);
-            int iy = cy + ui.U(6);
-            foreach (var w in ijLines) { ui.Text(w, cx + ui.U(82), iy, new Color(200, 222, 245), 1); iy += ui.U(13); }
-            cy += ih + ui.U(6);
+            foreach (var l in ijLines) { ui.InkProse(l, rightX + ui.U(14), y, new Color(136, 176, 214)); y += ui.U(14); }
+            y += ui.U(4);
+        }
+        y = AudienceChanges(rightX + ui.U(12), y, rightW - ui.U(12));
+
+        int foot = ui.H - padBot - footH;
+        int avail = foot - ui.U(10) - (y + ui.U(8));
+        if (rowCount > 0 && choicesH > avail)
+        {
+            rowGap = ui.U(4);
+            rowH = Math.Max(ui.U(24), (avail - (rowCount - 1) * rowGap) / rowCount);
+        }
+        int ry = y + ui.U(8);
+        string hint = note;
+        for (int i = 0; i < lines.Count; i++)
+        {
+            var l = lines[i];
+            int col = cols == 1 ? 0 : i % cols, rIdx = cols == 1 ? i : i / cols;
+            var row = new Rectangle(rightX + col * (cellW + cellGapX), ry + rIdx * (rowH + rowGap), cellW, rowH);
+            if (AudienceRow(l, i, row, ws)) { l.Do(); return; }
+            if (ui.Hover(row)) hint = l.Why != "" ? l.Why + (l.Hint != "" ? ": " + l.Hint : "") : l.Hint;
+            else if (l.Why == "" && done && i < 9 && Pressed(Keys.D1 + i)) { l.Do(); return; }
         }
 
-        DrawParleyChoices(ch, pe, dnode, cx, cy, innerW);
-        string footerHint = note != "" ? note : "[1-" + dnode.Choices.Count + "] CHOOSE  ·  [ESC] LEAVE";
-        ui.TextFit(footerHint, cx, trayY + trayH - ui.U(22), innerW - ui.U(110), note != "" ? Style.Warn : Style.Dim, 1);
-        if (ui.Button(new Rectangle(rx + trayW - pad - ui.U(90), trayY + trayH - ui.U(28), ui.U(90), ui.U(24)), "LEAVE")
-            || Pressed(Microsoft.Xna.Framework.Input.Keys.Escape))
-            LeaveTalk();
+        // Footer: hint on the left, actions neatly aligned on the right.
+        bool back = talkMenu is not ("" or "gone") && talkScene == null;
+        int bw = ui.U(104), btnRight = cx + maxW, btnY = foot + ui.U(2);
+        if (ui.Button(new Rectangle(btnRight - bw, btnY, bw, ui.U(28)), "LEAVE") || !back && Pressed(Keys.Escape)) { LeaveTalk(); return; }
+        btnRight -= bw + ui.U(8);
+        if (back)
+        {
+            if (ui.Button(new Rectangle(btnRight - bw, btnY, bw, ui.U(28)), "BACK") || Pressed(Keys.Escape)) { talkMenu = talkMenu.StartsWith("case:loan") ? "money" : ""; return; }
+            btnRight -= bw + ui.U(8);
+        }
+        if (C.TalkMark is { } mark)
+        {
+            int mw = ui.U(166);
+            if (ui.Button(new Rectangle(btnRight - mw, btnY, mw, ui.U(28)), "SHOW ME ON THE MAP"))
+            {
+                if (C.Encounter is Party m && C.Meeting(m)) C.Part();
+                questMark = mark.Pos; focus = mark.Pos; follow = false; talkFromHall = false; talkBack = PanelKind.None; LeaveTalk(); panel = PanelKind.None;
+                return;
+            }
+            btnRight -= mw + ui.U(8);
+        }
+        if (hint != "") ui.TextFit(hint, rightX + ui.U(2), btnY + ui.U(9), Math.Max(ui.U(80), btnRight - rightX - ui.U(12)), note != "" ? Style.Warn : new Color(196, 182, 150), 1);
     }
 
-    int DrawParleyChoices(Character ch, Party? pe, DialogueNode dnode, int rx, int ry, int rw)
+    Color PartyTone(Character ch) => talkParty is Party p && C.Hostile(C.Player, p) ? Style.Foe : ch.Faction >= 0 ? Style.Sides[Style.PaletteOf(ch.Faction)].Ui : Kit.Gilt;
+
+    /// Who they are: compact portrait in a gilt frame, crest, name and house, regard, favours, and what they want.
+    int AudienceHead(Character ch, bool known, int px, int y, int pw)
     {
-        for (int n = 0; n < dnode.Choices.Count; n++)
+        int fk = Math.Max(1, ui.U(96) / PortraitPainter.W), fw = PortraitPainter.W * fk, fh = PortraitPainter.H * fk * 84 / 100;
+        var f = new Rectangle(px, y, fw, fh);
+        ui.Rect(Kit.Inset(f, -ui.U(3)), Kit.GiltDark); ui.Rect(Kit.Inset(f, -ui.U(2)), Kit.Gilt); ui.Rect(Kit.Inset(f, -ui.U(1)), Kit.IronDark);
+        if (known) ui.Clip(f, () => ui.Face(PortraitPainter.Of(C, ch), new Rectangle(f.X, f.Y, fw, PortraitPainter.H * fk)));
+        else if (talkParty?.Companies.FirstOrDefault(c => c.Men > 0)?.Type is UnitType ut)
         {
-            var choice = dnode.Choices[n];
-            string? cant = C.CannotChooseDialogue(choice, talkScene!.Encounter ?? C.Encounter, ch);
-            string label = C.FormatDialogueText(choice.Label, ch, talkScene.Encounter);
-            int cost = C.DialogueGoldCost(choice, talkScene.Encounter ?? C.Encounter);
-            float odds = choice.SkillCheck != "" ? C.DialogueSkillOdds(choice) : 0f;
-
-            var cb = new Rectangle(rx, ry, rw, ui.U(32));
-            bool pressed = ui.Button(cb, "", cant == null) || (cant == null && n < 9 && Pressed(Microsoft.Xna.Framework.Input.Keys.D1 + n));
-            if (pressed)
-            {
-                talkLog.Add(("YOU", label, true));
-                string act = C.ChooseDialogue(talkScene, choice);
-                if (act == "start_duel" && (talkScene.Encounter ?? C.Encounter) is Party foe && C.CannotChallenge(foe) == null)
-                {
-                    talkScene = null; talkWith = null; talkParty = null; panel = PanelKind.None; speed = 0;
-                    OnBattle?.Invoke(C.PrepareDuel(foe));
-                    return ry;
-                }
-                if (act == "resolve_peace") { C.Part(); LeaveTalk(); return ry; }
-                if (act == "back_to_encounter") { LeaveTalk(); return ry; }
-                if (act == "to_topics") { talkScene = null; return ry; }
-                if (talkScene.Current is DialogueNode nextNode)
-                {
-                    talkSaid = C.FormatDialogueText(nextNode.Text, ch, talkScene.Encounter);
-                    talkLog.Add((ch.Id > 0 ? ch.Name : pe?.Name ?? ch.Name, talkSaid, false));
-                    if (ch.Id > 0) SpeakCharacterVoice(ch, talkSaid, nextNode.Mood);
-                }
-                return ry;
-            }
-
-            int cx = cb.X + ui.U(8);
-            // Keycap numeral [1]..[4]
-            var cap = new Rectangle(cx, cb.Y + ui.U(8), ui.U(16), ui.U(16));
-            ui.Rect(cap, cant == null ? Kit.Gilt * 0.25f : Color.White * 0.05f);
-            ui.Frame(cap, cant == null ? Kit.Gilt * 0.65f : Style.Dim * 0.35f, ui.U(1));
-            ui.TextC($"{n + 1}", cap.Center.X, cap.Y + ui.U(3), cant == null ? Kit.Gilt : Style.Dim, 1);
-            cx += ui.U(22);
-
-            if (choice.Stance != "")
-            {
-                Color sc = StanceColor(choice.Stance);
-                int sw = ui.Chip(cx, cb.Y + ui.U(9), choice.Stance.ToUpperInvariant(), cant == null ? sc : Style.Dim);
-                cx += sw + ui.U(8);
-            }
-
-            // Right-aligned visual odds bar or action/trait/cost badge
-            int rightUsed = ui.U(10);
-            if (choice.SkillCheck != "")
-            {
-                string word = Campaign.OddsWord(odds);
-                string test = $"TESTS {choice.SkillCheck.ToUpperInvariant()}";
-                int barW = ui.U(46), wordW = ui.TW(word, 1), testW = ui.TW(test, 1);
-                int totalW = testW + ui.U(8) + barW + ui.U(8) + wordW;
-                int bx = cb.Right - totalW - ui.U(10), by = cb.Y + ui.U(10);
-                Color oc = odds >= 0.65f ? Style.Ok : odds >= 0.4f ? Style.Warn : Style.Bad;
-                ui.Text(test, bx, by, Style.Dim, 1);
-                var bar = new Rectangle(bx + testW + ui.U(8), by + ui.U(2), barW, ui.U(7));
-                ui.Rect(bar, Color.White * 0.12f);
-                ui.Rect(new Rectangle(bar.X, bar.Y, Math.Max(ui.U(3), (int)(barW * odds)), bar.Height), oc);
-                ui.Frame(bar, Color.White * 0.3f, ui.U(1));
-                ui.Text(word, bar.Right + ui.U(8), by, oc, 1);
-                rightUsed = totalW + ui.U(18);
-            }
-            else
-            {
-                string badge = choice.RequiresTrait != "" ? choice.RequiresTrait.ToUpperInvariant()
-                    : choice.SpeakerTrait != "" ? choice.SpeakerTrait.ToUpperInvariant()
-                    : cost > 0 ? $"{cost} CROWNS"
-                    : choice.RequiresDuel || choice.Action == "start_duel" ? "DUEL"
-                    : choice.Action == "resolve_peace" ? "PEACE"
-                    : choice.Action == "back_to_encounter" ? "FIGHT" : "";
-                if (badge != "")
-                {
-                    Color bc = choice.RequiresTrait != "" || choice.SpeakerTrait != "" ? (cant == null ? Kit.Gilt : Style.Dim)
-                        : cost > 0 ? (cant == null ? Kit.Gilt : Style.Bad)
-                        : choice.Action == "resolve_peace" ? Style.Ok : Style.Foe;
-                    int bw = ui.TW(badge, 1);
-                    ui.Text(badge, cb.Right - bw - ui.U(10), cb.Y + ui.U(10), bc, 1);
-                    rightUsed = bw + ui.U(18);
-                }
-            }
-
-            int avail = cb.Right - cx - rightUsed;
-            ui.Text(ui.Fit(label, avail, 1), cx, cb.Y + ui.U(10), cant == null ? Style.Text : Style.Dim, 1);
-            if (ui.Hover(cb) && cant != null) note = cant;
-            ry += ui.U(38);
+            ui.VGrad(f, new Color(36, 30, 36), new Color(16, 14, 18), 2);
+            float pk = MathF.Max(2f, f.Width / 30f);
+            ui.Clip(f, () => ui.Portrait(ut, f, k: pk, top: 1.88f, palette: Style.PaletteOf(C.SideOf(talkParty))));
         }
-        return ry;
+        foreach (var (cx, cy) in new[] { (f.X, f.Y), (f.Right, f.Y), (f.X, f.Bottom), (f.Right, f.Bottom) })
+            ui.Rect(new Rectangle(cx - ui.U(3), cy - ui.U(3), ui.U(6), ui.U(6)), Kit.Gilt * 0.9f);
+        int x = f.Right + ui.U(14), w = px + pw - x, shield = ui.U(34);
+        var arms = known ? C.ArmsOf(ch) : talkParty != null ? C.ArmsOf(talkParty) : null;
+        if (arms != null) ui.Shield(new Rectangle(px + pw - shield, y, shield, shield * 19 / 16), arms);
+        string name = (known ? ch.Name : talkParty?.Name ?? ch.Name).ToUpperInvariant();
+        int nr = w - (arms != null ? shield + ui.U(8) : 0), ns = ui.TW(name, 2) <= nr ? 2 : 1;
+        ui.TextFit(name, x, y + ui.U(ns == 2 ? 2 : 5), nr, Kit.Gilt, ns);
+        int ly = y + ui.U(ns == 2 ? 24 : 18);
+        string realm = ch.Faction >= 0 && ch.Faction < C.FactionNames.Length ? C.FactionNames[ch.Faction] : "";
+        string of = known ? string.Join(", ", new[] { known && ch.Kind == "knight" ? "Knight" : "", C.HouseOf(ch)?.Name ?? "", realm }.Where(s => s != "")) : talkParty != null ? Allegiance(talkParty) : "";
+        ui.TextFit(of.ToUpperInvariant(), x, ly, nr, Style.Text * 0.9f, 1); ly += ui.U(14);
+        string sub = known ? $"{ch.Age} YEARS" + (ch.Traits.Count > 0 ? "  ·  " + string.Join(", ", ch.Traits).ToUpperInvariant() : "") : $"{talkParty?.Men ?? 0} MEN";
+        if (known && C.PartyById(ch.PartyId) is { Captive: true }) sub = "YOUR PRISONER  ·  " + sub;
+        else if (known && C.PartyById(ch.PartyId) is { Down: false } lp) sub += $"  ·  {lp.Men} MEN";
+        ui.TextFit(sub, x, ly, nr, Style.Dim, 1);
+        if (!known) return f.Bottom;
+
+        // Below the portrait: regard bar, wax favour seals, and what they want.
+        ly = f.Bottom + ui.U(12);
+        float op = C.OpinionOfYou(ch), at = Ui.Anim(0x7a1c + ch.Id, op, 5);
+        var bar = new Rectangle(px, ly + ui.U(2), pw - ui.U(118), ui.U(8));
+        ui.Rect(Kit.Inset(bar, -ui.U(1)), Kit.GiltDark); ui.Rect(bar, new Color(24, 20, 24));
+        int mid = bar.Center.X, tip = mid + (int)(at / 100f * bar.Width / 2);
+        ui.Rect(new Rectangle(Math.Min(mid, tip), bar.Y, Math.Abs(tip - mid), bar.Height), op >= 0 ? Style.Ok : Style.Bad);
+        ui.Rect(new Rectangle(mid, bar.Y - ui.U(2), ui.U(1), bar.Height + ui.U(4)), Kit.Parchment * 0.8f);
+        ui.TextFit($"{Regard(op)} {op:+0;-0;0}", bar.Right + ui.U(8), ly + ui.U(1), px + pw - (bar.Right + ui.U(8)), OpinionColor(op), 1);
+        if (ui.Hover(new Rectangle(px, ly - ui.U(2), pw, ui.U(14))))
+        {
+            var why = C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0})").ToList();
+            note = why.Count > 0 ? string.Join(". ", why) + "." : "NOTHING YOU DID IS REMEMBERED YET.";
+        }
+        else if (note.EndsWith(".") && note == note.ToUpperInvariant()) note = "";
+        ly += ui.U(18);
+        if (ch.Kind == "lord") { Seals(ch, px, ly, pw); ly += ui.U(22); }
+        string kin = C.FamilyLine(ch), want = ch.Kind != "lord" ? kin == "" ? "" : char.ToUpperInvariant(kin[0]) + kin[1..] : !ch.WantKnown ? "You do not know what " + (ch.Female ? "she" : "he") + " wants." : ch.Promise != "" ? $"You promised: {C.WantTask(ch).Task}. {Math.Max(0, Campaign.PromiseDays - (C.Day - ch.PromiseDay))} days." : C.WantText(ch);
+        foreach (var l in Prose(want, pw, 1).Take(2)) { ui.InkProse(l, px, ly, ch.Promise != "" ? Kit.Gilt : new Color(196, 182, 150)); ly += ui.U(13); }
+        return ly;
     }
 
-        ui.Rect(new Rectangle(rx, ry, rw, ui.U(64)), Color.White * 0.04f);
-        int tty = ry + ui.U(8);
-        ui.Rect(new Rectangle(rx, ry, ui.U(3), ui.U(64)), Kit.Gilt);
-        foreach (var w in ui.Wrap(talkSaid, rw - ui.U(24), 2).Take(3)) { ui.Text(w, rx + ui.U(14), tty, Style.Text, 2); tty += ui.U(18); }
-        ry += ui.U(76);
-        string group = "";
-        int bx = rx, bw = (rw - ui.U(16)) / 3, bh = ui.U(24);
-        foreach (var t in C.TopicsFor(ch))
-        {
-            if (t.Group != group)
-            {
-                if (group != "") { ry += bh + ui.U(6); bx = rx; }
-                group = t.Group;
-                ui.Text(group, rx, ry, Style.Dim, 1);
-                ry += ui.U(12);
-            }
-            if (bx + bw > rx + rw + 1) { bx = rx; ry += bh + ui.U(4); }
-            var b = new Rectangle(bx, ry, bw, bh);
-            string? why = C.CannotAsk(ch, t.Id);
-            if (ui.Button(b, t.Label, why == null, "", talkTopic == t.Id))
-            {
-                if (C.Odds(ch, t.Id) < 1) { talkTopic = t.Id; talkArgs.Clear(); }
-                else Speak(ch, t.Id);
-            }
-            if (ui.Hover(b)) note = (why ?? t.Text).ToUpperInvariant();
-            bx += bw + ui.U(8);
-        }
-        ry += bh + ui.U(12);
-        var barred = C.TopicsFor(ch).Select(t => C.CannotAsk(ch, t.Id)).ToList();
-        if (barred.Count > 0 && barred.All(w => w != null))
-        {
-            string why = barred.GroupBy(w => w).OrderByDescending(g => g.Count()).First().Key!;
-            string pron = ch.Female ? "SHE" : "HE";
-            foreach (var w in ui.Wrap($"{pron} WILL NOT HEAR YOU: " + why.ToUpperInvariant(), rw)) { ui.Text(w, rx, ry, Style.Warn, 1); ry += ui.U(12); }
-        }
-        if (talkTopic != "" && C.CannotAsk(ch, talkTopic) == null) Arguments(ch, rx, ry, rw);
-        Note(r);
-        if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(40), ui.U(180), ui.U(30)), "LEAVE")) LeaveTalk();
-    }
-
-    /// The case for a checked topic: argument chips (each shows what it adds), the odds, and MAKE YOUR CASE.
-    void Arguments(Character ch, int x, int y, int w)
+    /// The favours between you as wax seals: gold are owed to you, red are owed by you.
+    void Seals(Character ch, int x, int y, int w)
     {
-        ui.Text($"{Campaign.TopicOf(talkTopic).Label}: BRING UP TO THREE ARGUMENTS", x, y, Kit.Gilt, 1);
-        y += ui.U(14);
-        int cw = (w - ui.U(5 * 6)) / 6;
-        for (int i = 0; i < Campaign.Arguments.Length; i++)
+        for (int i = 0; i < Campaign.FavourMax; i++)
         {
-            string a = Campaign.Arguments[i];
-            float add = C.ArgumentWeight(ch, talkTopic, a);
-            bool on = talkArgs.Contains(a), can = on || talkArgs.Count < 3;
-            if (a == "promise" && !(ch.WantKnown && ch.Want != "" && ch.Promise == "")) can = false;
-            if (a == "gold" && C.S.Gold < 100) can = false;
-            var b = new Rectangle(x + i * (cw + ui.U(6)), y, cw, ui.U(22));
-            if (ui.Button(b, a.ToUpperInvariant(), can, "", on)) { if (on) talkArgs.Remove(a); else talkArgs.Add(a); }
-            if (ui.Hover(b)) note = a switch
+            bool on = i < Math.Abs(ch.Favour);
+            var c = new Vector2(x + ui.U(8) + i * ui.U(21), y + ui.U(7));
+            var col = !on ? new Color(46, 40, 44) : ch.Favour > 0 ? new Color(206, 160, 70) : new Color(168, 44, 40);
+            for (int k = 0; k < 6 && on; k++) ui.Disc(c + new Vector2(MathF.Cos(k * 1.05f), MathF.Sin(k * 1.05f)) * ui.U(5), ui.U(3), Kit.Mul(col, 0.75f));
+            ui.Disc(c, ui.U(7), Kit.Mul(col, 0.75f)); ui.Disc(c - new Vector2(ui.U(1)), ui.U(5), col);
+            if (on) ui.Icon("crown", (int)c.X - ui.U(3), (int)c.Y - ui.U(4), Kit.Mul(col, ch.Favour > 0 ? 1.35f : 1.5f), 1);
+        }
+        int tx = x + ui.U(21) * Campaign.FavourMax + ui.U(10);
+        string who = ch.Female ? "SHE OWES" : "HE OWES";
+        string text = ch.Favour > 0 ? $"{who} YOU {(ch.Favour == 1 ? "A FAVOUR" : ch.Favour + " FAVOURS")}" : ch.Favour < 0 ? $"YOU OWE {(ch.Female ? "HER" : "HIM")} {(ch.Favour == -1 ? "A FAVOUR" : -ch.Favour + " FAVOURS")}" : "NOTHING OWED";
+        ui.TextFit(text, tx, y + ui.U(3), w - (tx - x), ch.Favour > 0 ? Kit.Gilt : ch.Favour < 0 ? Style.Bad : Style.Dim, 1);
+    }
+
+    /// What the last answer changed, as chips that arrive one after another.
+    int AudienceChanges(int x, int y, int w)
+    {
+        if (talkAnswer is not { } a || a.Result == "" && a.Changes.Count == 0) return y;
+        var chips = new List<(string Text, Color Col)>();
+        if (a.Result != "") chips.Add((a.Result, a.Ok ? Style.Ok : Style.Bad));
+        chips.AddRange(a.Changes.Select(c => (c.Text, c.Sign > 0 ? Style.Ok : c.Sign < 0 ? Style.Bad : Kit.Gilt)));
+        int cx = x;
+        for (int i = 0; i < chips.Count; i++)
+        {
+            int cw = ui.TW(chips[i].Text, 1) + ui.U(14);
+            if (cx + cw > x + w) { cx = x; y += ui.U(20); }
+            float age = Ui.Instant ? 9 : Ui.Now - talkAt - 0.25f - i * 0.15f;
+            if (age > 0)
             {
-                "gold" => "OFFER 100 CROWNS. SPENT WHATEVER HE SAYS.",
-                "promise" => "PROMISE TO HELP WHAT HE WANTS. BREAK IT AND HE WILL KNOW.",
-                "fear" => "REMIND HIM HOW STRONG YOU ARE.",
-                _ => $"APPEAL TO HIS {a.ToUpperInvariant()}.",
-            } + $" ({add * 100:+0;-0;0}%)";
+                float flash = MathF.Max(0, 1 - age * 2.2f); var r = new Rectangle(cx, y + (int)(flash * ui.U(4)), cw, ui.U(16));
+                ui.Rect(r, Color.Lerp(new Color(20, 18, 22), chips[i].Col, 0.18f + flash * 0.5f)); ui.Frame(r, chips[i].Col, ui.U(1));
+                ui.TextC(chips[i].Text, r.Center.X, r.Y + ui.U(3), Color.Lerp(chips[i].Col, Color.White, 0.25f), 1);
+            }
+            cx += cw + ui.U(6);
         }
-        y += ui.U(30);
-        float odds = C.Odds(ch, talkTopic, talkArgs);
-        ui.Text($"CHANCE: {odds * 100:0}%", x, y + ui.U(6), odds >= 0.6f ? Style.Ok : odds >= 0.3f ? Style.Warn : Style.Bad, 2);
-        if (ui.Button(new Rectangle(x + w - ui.U(180), y, ui.U(180), ui.U(28)), "MAKE YOUR CASE")) Speak(ch, talkTopic);
+        return y + ui.U(24);
     }
 
-    void Speak(Character ch, string topic)
+    bool AudienceRow(Line l, int i, Rectangle row, int ws)
     {
-        var (ok, line) = C.Say(ch, topic, talkArgs.ToList());
-        talkSaid = line == "" ? (ok ? "Very well." : "No.") : line;
-        SpeakCharacterVoice(ch, talkSaid, ok ? "warm" : "hostile");
-        talkTopic = "";
-        talkArgs.Clear();
-        note = ok ? "" : "HE REFUSES.";
-        // A threat that worked, or peace made, ends the meeting.
-        if (C.Encounter == null && talkBack == PanelKind.Encounter) { talkBack = PanelKind.None; }
-        else if (C.Encounter is Party e && !C.Hostile(C.Player, e) && !C.Meeting(e)) { C.Part(); talkBack = PanelKind.None; }
-    }
-
-    /// A town's or castle's HALL (LD5): who is there in a row of portraits, the holder first, each with TALK; in your own
-    /// hall, a feast for the lords around.
-    void HallTab(Settlement s, Rectangle body)
-    {
-        var folk = C.HallFolk(s);
-        int x = body.X, y = body.Y, cw = ui.U(112), ch = ui.U(196);
-        string holder = s.Owner == C.Player.Id ? "YOUR HALL" : C.HolderOf(s) is Character h ? $"THE HALL OF {h.Name.ToUpperInvariant()}" : "THE REALM'S HALL";
-        ui.Text(holder, x, y, Kit.Gilt, 1);
-        y += ui.U(16);
-        if (folk.Count == 0) { ui.Text("THE HALL IS EMPTY: ITS LORDS ARE IN THE FIELD.", x, y + ui.U(4), Style.Dim, 1); y += ui.U(24); }
-        foreach (var p in folk)
+        bool able = l.Why == "", hover = able && ui.Hover(row);
+        float lift = Ui.Anim(Ui.Key(row, 0x7a2), hover ? 1 : 0, 16);
+        ui.HGrad(row, Color.Lerp(new Color(38, 32, 35), new Color(108, 78, 40), lift) * (able ? 0.88f : 0.42f), new Color(22, 19, 24) * (able ? 0.72f : 0.25f), 2);
+        ui.Rect(new Rectangle(row.X, row.Y, ui.U(2) + (int)(lift * ui.U(2)), row.Height), able ? Color.Lerp(Kit.GiltDark, Kit.Gilt, lift) : Style.Dim * 0.4f);
+        int cy = row.Center.Y;
+        var keyBox = new Rectangle(row.X + ui.U(10), cy - ui.U(9), ui.U(18), ui.U(18));
+        ui.Rect(keyBox, Color.Lerp(new Color(24, 20, 24), new Color(64, 48, 28), lift) * (able ? 0.9f : 0.5f));
+        ui.Frame(keyBox, able ? Color.Lerp(Kit.GiltDark, Kit.Gilt, lift) : Style.Dim * 0.35f, ui.U(1));
+        ui.TextC($"{i + 1}", keyBox.Center.X, cy - ui.U(4), able ? Color.Lerp(Kit.Gilt, Color.White, lift * 0.4f) : Style.Dim * 0.7f, 1);
+        int right = row.Right - ui.U(12);
+        if (l.Odds >= 0)
         {
-            if (x + cw > body.Right) break;
-            var card = new Rectangle(x, y, cw - ui.U(8), ch);
-            TownRow(card);
-            ui.Face(PortraitPainter.Of(C, p), new Rectangle(card.X + ui.U(4), card.Y + ui.U(4), card.Width - ui.U(8), ui.U(120)));
-            ui.Text(ui.Fit(p.Name.ToUpperInvariant(), card.Width - ui.U(8)), card.X + ui.U(4), card.Y + ui.U(130), Style.Text, 1);
-            float op = C.OpinionOfYou(p);
-            ui.Text(p.Kind == "kin" ? ui.Fit(C.HouseOf(p)?.Name.ToUpperInvariant() ?? "", card.Width - ui.U(8)) : $"{p.Age}  {OpinionWord(op)}", card.X + ui.U(4), card.Y + ui.U(143), p.Kind == "kin" ? Style.Dim : OpinionColor(op), 1);
-            var tb = new Rectangle(card.X + ui.U(4), card.Bottom - ui.U(28), card.Width - ui.U(8), ui.U(24));
-            string? why = C.CannotTalk(p);
-            if (ui.Button(tb, "TALK", why == null)) { OpenTalk(p, PanelKind.Settlement); return; }
-            if (ui.Hover(card)) note = (C.FamilyLine(p) is { Length: > 0 } f ? f + ". " : "").ToUpperInvariant() + (C.Suitor(p) ? "UNWED: YOU MAY COURT HER." : "");
-            x += cw;
+            string word = Campaign.OddsWord(l.Odds); var oc = !able ? Style.Dim : l.Odds >= 0.65f ? Style.Ok : l.Odds >= 0.4f ? Style.Warn : Style.Bad;
+            ui.TextR(word, right, cy - ui.U(4), oc, 1); right -= ui.TW(word, 1) + ui.U(14);
         }
-        if (s.Owner != C.Player.Id) return;
-        // A feast for the lords around (LD5).
-        var row = new Rectangle(body.X, body.Bottom - ui.U(38), body.Width, ui.U(34));
-        TownRow(row);
-        var guests = C.FeastGuests(s);
-        ui.Text(ui.Fit($"FEAST THE LORDS: {guests.Count} WOULD COME. THEY THINK BETTER OF YOU; RIVALS AT ONE TABLE MAY QUARREL.", row.Width - ui.U(220)), row.X + ui.U(8), row.Y + ui.U(12), Kit.Parchment, 1);
-        string? cant = C.CannotHoldFeast(s);
-        var fb = new Rectangle(row.Right - ui.U(200), row.Y + ui.U(5), ui.U(194), ui.U(24));
-        if (ui.Button(fb, "HOLD A FEAST", cant == null, $"{C.HallFeastPrice(s)} CROWNS")) note = C.HoldFeast(s) ?? "THE LORDS FEAST IN YOUR HALL";
-        if (cant != null && ui.Hover(fb)) note = cant;
+        else if (l.Tag != "") { ui.TextR(l.Tag, right, cy - ui.U(4), able ? l.TagColor : Style.Dim * 0.8f, 1); right -= ui.TW(l.Tag, 1) + ui.U(14); }
+        int x = row.X + ui.U(38), w = Math.Max(ui.U(60), right - x);
+        var words = Prose(l.Words, w, ws);
+        if (words.Count > 2) words = words.Take(2).ToList();
+        int lh = ui.U(ws == 2 ? 20 : 13), y = cy - words.Count * lh / 2;
+        foreach (var s in words) { ui.InkProse(s, x, y, able ? Color.Lerp(new Color(228, 214, 188), Color.White, lift) : new Color(128, 118, 108), ws); y += lh; }
+        if (hover) Ui.Hovered(row);
+        bool click = able && ui.Clicked(row);
+        if (click) Ui.OnClick?.Invoke();
+        return click;
+    }
+
+    // ---------- the hall's own view ----------
+
+    /// Everyone in the hall, a name over each; click one to speak. The doors along the bottom lead to the keep's other business.
+    void HallView(Settlement s, float t)
+    {
+        ui.VGrad(new Rectangle(0, 0, ui.W, ui.U(96)), Color.Black * 0.7f, Color.Black * 0f, 2);
+        ui.VGrad(new Rectangle(0, ui.H - ui.U(120), ui.W, ui.U(120)), Color.Black * 0f, Color.Black * 0.85f, 2);
+        string title = s.Owner == C.Player.Id ? "YOUR HALL" : C.HolderOf(s) is Character h ? $"THE HALL OF {h.Name.ToUpperInvariant()}" : $"THE HALL OF {s.Name.ToUpperInvariant()}";
+        TextOnDark(title, ui.W / 2, ui.U(18), Kit.Gilt, 3);
+        TextOnDark($"{s.Name}, {C.FactionNames[Math.Clamp(s.Faction, 0, C.FactionNames.Length - 1)]}".ToUpperInvariant(), ui.W / 2, ui.U(48), Style.Text * 0.8f, 1);
+        Character? pick = null;
+        var st = hallWide!;
+        foreach (var (u, ch) in hallWho.OrderBy(w => w.U.Pos.Y))
+        {
+            var head = st.Project(new Vector3(u.Pos.X, 2.0f, u.Pos.Y)); var feet = st.Project(new Vector3(u.Pos.X, 0, u.Pos.Y));
+            int bw = (int)(st.PerMetre(u.Pos.Y) * 0.9f);
+            var box = new Rectangle((int)head.X - bw / 2, (int)head.Y, bw, (int)(feet.Y - head.Y));
+            bool able = C.CannotTalk(ch) == null;
+            int tagW = ui.TW(ch.Name.ToUpperInvariant(), 1) + ui.U(8), raise = (hallWho.FindIndex(h => h.Ch == ch) + 1) / 2 % 2 * ui.U(50);
+            var tag = new Rectangle((int)head.X - tagW / 2, (int)head.Y - ui.U(48) - raise, tagW, ui.U(48));
+            bool on = able && (ui.Hover(box) || ui.Hover(tag));
+            int fs = ui.U(on ? 40 : 34); var face = new Rectangle((int)head.X - fs / 2, (int)head.Y - fs - ui.U(14) - raise, fs, fs);
+            float op = C.OpinionOfYou(ch);
+            ui.Rect(Kit.Inset(face, -ui.U(2)), on ? Kit.Gilt : ch.Kind == "lord" ? OpinionColor(op) : Kit.GiltDark);
+            ui.Rect(face, Kit.IronDark); ui.FaceHead(PortraitPainter.Of(C, ch), face);
+            if (ch.Favour != 0) { ui.Disc(new Vector2(face.Right, face.Y), ui.U(6), ch.Favour > 0 ? Kit.Gilt : new Color(168, 44, 40)); ui.Icon("crown", face.Right - ui.U(3), face.Y - ui.U(4), Kit.IronDark, 1); }
+            string name = ch.Name.ToUpperInvariant(); int nw = ui.TW(name, 1) + ui.U(8);
+            ui.Rect(new Rectangle((int)head.X - nw / 2, face.Bottom + ui.U(2), nw, ui.U(12)), Color.Black * 0.6f);
+            ui.TextC(name, head.X, face.Bottom + ui.U(4), on ? Kit.Gilt : Style.Text, 1);
+            if (!on) continue;
+            Ui.Hovered(box);
+            note = (ch.Kind == "lord" ? $"{Regard(op)}. " : "") + (ch.Favour > 0 ? "OWES YOU A FAVOUR. " : ch.Favour < 0 ? "YOU OWE A FAVOUR. " : "") + C.FamilyLine(ch).ToUpperInvariant() + (C.Suitor(ch) ? (C.FamilyLine(ch) != "" ? ". " : "") + "UNWED" : "");
+            if (ui.Clicked(box) || ui.Clicked(tag)) pick = ch;
+        }
+        if (hallWho.Count == 0) TextOnDark("THE HALL IS EMPTY. ITS LORDS ARE IN THE FIELD.", ui.W / 2, ui.H / 2, Style.Text, 2);
+        int by = ui.H - ui.U(44), bx = ui.U(16), bw2 = ui.U(130);
+        string hint = note; note = "";
+        TextOnDark(hint != "" ? hint : hallWho.Count > 0 ? "CLICK SOMEONE TO SPEAK WITH THEM" : "", ui.W / 2, by - ui.U(24), Style.Text, 1);
+        foreach (var door in new[] { "CHAPTER", "FIEF", "GARRISON", "CONTRACT" }.Where(d => PlaceOfTab(s, "HALL") is string keep && PlaceOfTab(s, d) == keep && TownTabs(s, s.Owner == C.Player.Id && s.Kind != SettlementKind.Village).Contains(d)))
+        {
+            if (ui.Button(new Rectangle(bx, by, bw2, ui.U(30)), door)) { hallAt = null; panel = PanelKind.Settlement; tab = door; return; }
+            bx += bw2 + ui.U(8);
+        }
+        if (s.Owner == C.Player.Id)
+        {
+            string? cant = C.CannotHoldFeast(s); var fb = new Rectangle(bx, by, ui.U(220), ui.U(30));
+            if (ui.Button(fb, "FEAST THE LORDS", cant == null, $"{C.HallFeastPrice(s)} CROWNS")) note = C.HoldFeast(s) ?? "THE LORDS FEAST IN YOUR HALL";
+            else if (ui.Hover(fb)) note = cant ?? $"{C.FeastGuests(s).Count} LORDS WOULD COME. RIVALS AT ONE TABLE MAY QUARREL.";
+        }
+        if (ui.Button(new Rectangle(ui.W - ui.U(16) - bw2, by, bw2, ui.U(30)), "LEAVE", note: "ESC") || Pressed(Keys.Escape)) { hallAt = null; panel = PanelKind.Settlement; tab = ""; return; }
+        if (pick != null) { var keep = s; OpenTalk(pick, PanelKind.Settlement); hallAt = keep; talkFromHall = true; }
+    }
+
+    /// The HALL business of a keep: the hall itself.
+    void HallTab(Settlement s, Rectangle body) => OpenHall(s);
+
+    /// The shots' stages (IRONFIELD_TALK_ONLY): a talk in a hall of a people, its hall, the road, a prisoner, the menus.
+    public void StageTalk(string what, string build)
+    {
+        C.Encounter = null; talkFromHall = false; talkParty = null; hallAt = null; talkWith = null; hallKey = "";
+        var s = C.S.Settlements.Where(x => x.Kind != SettlementKind.Village && C.HolderOf(x) is { Kind: "lord" } && Factions.PeopleOf(x.Culture) == build)
+            .OrderByDescending(x => C.Members(C.HouseOf(C.HolderOf(x)!)!).Count()).FirstOrDefault() ?? C.S.Settlements.First(x => x.Kind != SettlementKind.Village && C.HolderOf(x) is { Kind: "lord" });
+        var lord = C.HolderOf(s)!; var p = C.PartyById(lord.PartyId)!;
+        C.Player.Pos = s.Pos; C.Player.Moving = false; p.Pos = s.Pos; p.Captive = false; p.Down = false; at = s;
+        lord.Asked.Clear(); lord.Opinion[C.S.CaptainChar] = 32; lord.Favour = what == "debt" ? -1 : 2; lord.WantKnown = what is not "talk"; lord.Promise = "";
+        if (lord.Want == "") lord.Want = "glory";
+        C.S.Gold = Math.Max(C.S.Gold, 900);
+        if (what == "hall") { OpenHall(s); return; }
+        if (what is "field" or "captive") { p.Pos = C.Player.Pos = s.Pos + new Vector2(14, 10); p.Captive = what == "captive"; }
+        OpenTalk(lord, PanelKind.None);
+        if (what == "scene") return;
+        talkScene = null; SayLine(C.Greeting(lord), null);
+        if (what == "favour") talkMenu = "favour";
+        if (what == "ask") talkMenu = "ask";
+        if (what == "case") talkMenu = "case:loan";
+        if (what == "answer") Reply(lord, C.Replies(lord, "favour").First(r => r.Topic == "men"));
+        if (what == "deal") Reply(lord, C.Replies(lord, "").First(r => r.Topic is "deal" or "coffers"));
     }
 }

@@ -149,8 +149,9 @@ partial class MapScreen
             case "weapon": Add("DMG", g.Damage - worn.Damage, "+0;-0"); if (!g.Ranged && !worn.Ranged) Add("REACH", g.Reach - worn.Reach, "+0.0;-0.0"); break;
             case "shield": Add("BLOCK", (g.Block - worn.Block) * 100, "+0;-0"); break;
             case "horse":
-                var (a, b) = (Troops.Mount(g.Mount), Troops.Mount(worn.Mount));
-                Add("HEALTH", a.Hp - b.Hp, "+0;-0"); Add("GALLOP", a.Gallop - b.Gallop, "+0.0;-0.0");
+                var a = g.Mount != "" && Troops.HasMount(g.Mount) ? Troops.Mount(g.Mount) : null;
+                var b = worn.Mount != "" && Troops.HasMount(worn.Mount) ? Troops.Mount(worn.Mount) : null;
+                Add("HEALTH", (a?.Hp ?? 0) - (b?.Hp ?? 0), "+0;-0"); Add("GALLOP", (a?.Gallop ?? 0) - (b?.Gallop ?? 0), "+0.0;-0.0");
                 break;
             default: Add("ARMOUR", g.Armor - worn.Armor, "+0;-0"); Add("SPEED", g.Speed - worn.Speed, "+0.0;-0.0"); break;
         }
@@ -163,7 +164,7 @@ partial class MapScreen
         "weapon" => g.Ranged ? $"DMG {g.Damage:0} . RANGE {g.Range:0} M . {g.Ammo} SHOTS" + (g.Pierce > 0 ? $" . PIERCE {g.Pierce * 100:0}%" : "")
             : $"DMG {g.Damage:0} . REACH {g.Reach:0.0} M" + (g.Pierce > 0 ? $" . PIERCE {g.Pierce * 100:0}%" : "") + (g.TwoHanded ? " . 2 HANDS" : "") + (g.Thrust ? " . THRUSTS" : ""),
         "shield" => $"BLOCK {g.Block * 100:0}%" + (g.Speed != 0 ? $" . SPEED {g.Speed:+0.0;-0.0}" : ""),
-        "horse" => Troops.Mount(g.Mount) is var m ? $"HEALTH {m.Hp:0} . GALLOP {m.Gallop:0.0} M/S" : "",
+        "horse" => g.Mount != "" && Troops.HasMount(g.Mount) && Troops.Mount(g.Mount) is var m ? $"HEALTH {m.Hp:0} . GALLOP {m.Gallop:0.0} M/S" : "ON FOOT",
         _ => $"ARMOUR {g.Armor:0.#}" + (g.Speed != 0 ? $" . SPEED {g.Speed:+0.0;-0.0}" : ""),
     };
 }

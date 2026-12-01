@@ -41,12 +41,12 @@ sealed partial class MapScreen
     /// One quest: what to do and who asked on the left; reward, time left and the buttons on the right.
     void QuestRow(QuestView q, Rectangle box)
     {
-        bool pinned = q.State == "ACTIVE" && C.S.PinnedQuest == q.Id;
+        bool pinned = q.State == "ACTIVE" && q.Id >= 0 && C.S.PinnedQuest == q.Id;
         ui.Rect(box, q.Ready ? Style.Ok * 0.10f : pinned ? Kit.Gilt * 0.10f : Color.White * 0.04f);
         ui.Frame(box, q.Ready ? Style.Ok : pinned ? Kit.Gilt : Color.White * 0.10f, ui.U(1));
         int bx = box.Right - ui.U(8), by = box.Y + ui.U(12);
         // The buttons, right to left.
-        if (q.State == "ACTIVE")
+        if (q.State == "ACTIVE" && q.Id >= 0)
         {
             if (!q.Ready && C.S.Contracts.FirstOrDefault(c => c.Id == q.Id) is Contract active)
             {

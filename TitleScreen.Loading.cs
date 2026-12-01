@@ -41,7 +41,7 @@ sealed partial class TitleScreen
     public bool Loading(float dt, float goal)
     {
         time += dt;
-        ms = Mouse.GetState();
+        ms = Inp.Mouse();
         loadBar += (goal - loadBar) * (1 - MathF.Exp(-(goal >= 1 ? 14 : 0.5f) * dt));
         return loadBar > 0.99f;
     }

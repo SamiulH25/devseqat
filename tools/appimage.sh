@@ -24,8 +24,18 @@ Icon=ironfield
 Categories=Game;StrategyGame;
 Terminal=false
 D
-magick Icon.bmp -background none -filter point -resize 256x256 "$APPDIR/ironfield.png"
+cp Icon.png "$APPDIR/ironfield.png" # painted by tools/icon.py
+for n in 16 32 48 64 128 256; do
+  d="$APPDIR/usr/share/icons/hicolor/${n}x${n}/apps"; mkdir -p "$d"
+  python3 - "$n" "$d/ironfield.png" <<'P'
+import sys
+from PIL import Image
+im = Image.open("Icon.ico"); im.size = (int(sys.argv[1]),) * 2; im.load(); im.save(sys.argv[2])
+P
+done
+mkdir -p "$APPDIR/usr/share/icons/hicolor/512x512/apps"; cp Icon.png "$APPDIR/usr/share/icons/hicolor/512x512/apps/ironfield.png"
 cp "$APPDIR/ironfield.png" "$APPDIR/.DirIcon"
+chmod -R a+rX "$APPDIR" # every user can read it, and run what its owner can
 TOOL=${APPIMAGETOOL:-$(command -v appimagetool || true)}
 [ -n "$TOOL" ] || { [ -x "$OUT/appimagetool-x86_64.AppImage" ] && TOOL=$OUT/appimagetool-x86_64.AppImage; }
 if [ -z "${TOOL:-}" ]; then echo "AppDir ready at $APPDIR; appimagetool not found, so no AppImage was packed."; exit 0; fi

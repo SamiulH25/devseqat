@@ -10,7 +10,7 @@ public sealed class DialogueInterject
 public sealed class DialogueChoice
 {
     public string Stance = "", Label = "", Next = "", FailNext = "", Action = "", SkillCheck = "", RequiresTrait = "", SpeakerTrait = "";
-    public int OpinionDelta, GoldCost, SkillNeed;
+    public int OpinionDelta, GoldCost, GoldGain, SkillNeed;
     /// A companion's scene: what the answer does (`Campaign.TalkVerbs`).
     public List<string> Do = new();
     public bool RequiresDuel, UseParleyPrice, HalfParleyPrice;
@@ -42,6 +42,7 @@ public sealed class DialogueRun
     public string NodeId = "open", LastCheckSkill = "";
     public bool LastCheckPassed;
     public float LastCheckOdds;
+    public bool Moved;
     public Character Speaker = new();
     public Party? Encounter;
     public DialogueNode? Current => Scene.Nodes.TryGetValue(NodeId, out var n) ? n : null;
@@ -178,12 +179,14 @@ partial class Campaign
         }
         run.LastCheckPassed = passed;
         if (passed && c.OpinionDelta != 0 && S.CaptainChar >= 0 && run.Speaker.Id > 0)
-            run.Speaker.Opinion[S.CaptainChar] = Math.Clamp(run.Speaker.Opinion.GetValueOrDefault(S.CaptainChar) + c.OpinionDelta, -100, 100);
+            Swayed(run, c.OpinionDelta, c.OpinionDelta > 0 ? "you spoke well" : "you spoke badly");
         if (!passed && S.CaptainChar >= 0 && run.Speaker.Id > 0)
-            run.Speaker.Opinion[S.CaptainChar] = Math.Clamp(run.Speaker.Opinion.GetValueOrDefault(S.CaptainChar) - 2, -100, 100);
+            Swayed(run, -2, "you spoke badly");
         int cost = DialogueGoldCost(c, run.Encounter);
         if (passed && cost > 0 && c.Action == "resolve_peace")
             S.Gold = Math.Max(0, S.Gold - cost);
+        if (passed && c.GoldGain > 0 && c.Action == "resolve_peace")
+            S.Gold += c.GoldGain;
         string nextId = passed ? c.Next : (c.FailNext != "" ? c.FailNext : c.Next);
         if (!string.IsNullOrEmpty(nextId) && run.Scene.Nodes.ContainsKey(nextId))
         {
@@ -191,6 +194,19 @@ partial class Campaign
             return "";
         }
         return c.Action;
+    }
+
+    /// Words move a lord once in ten days (either way), so a talk reopened and replayed wins nothing more.
+    void Swayed(DialogueRun run, float by, string what)
+    {
+        string key = by > 0 ? "words" : "words_ill";
+        if (run.Speaker.PartyId >= 0 || S.Characters.Contains(run.Speaker))
+        {
+            if (!run.Moved && Day - run.Speaker.Asked.GetValueOrDefault(key, -99) < 10) return;
+            run.Moved = true;
+            run.Speaker.Asked[key] = Day;
+        }
+        Remember(run.Speaker, Me, what, by);
     }
 
     /// Resolve a character's culture for acoustic voice selection.

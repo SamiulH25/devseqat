@@ -67,7 +67,7 @@ sealed partial class BannerWorkshop
     {
         ui = to;
         pms = ms; pks = ks;
-        ms = Microsoft.Xna.Framework.Input.Mouse.GetState(); ks = Microsoft.Xna.Framework.Input.Keyboard.GetState();
+        ms = Inp.Mouse(); ks = Inp.Keys();
         var before = Design;
         int gap = U(8), stageW = (int)(r.Width * 0.22f), canvasW = (int)(r.Width * 0.35f);
         var stage = new Rectangle(r.X, r.Y, stageW, r.Height);

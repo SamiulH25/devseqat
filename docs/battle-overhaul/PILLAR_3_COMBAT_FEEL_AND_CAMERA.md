@@ -27,7 +27,7 @@
 Matches `couldbecool/ironfield-styled-battle.jpg` and video `02:54–03:06`:
 - Tighten default mounted camera slightly (`mountedBonus` `1.4f -> 0.85f`, `fieldDist` `3.8f -> 3.4f`, `targetY` `2.5f -> 2.35f`, slight right-shoulder offset `0.58f`) so your rider, horse head, and weapon swing fill the frame with real presence.
 - Subtle speed-reactive pullback (`+0.0f` at walk/trot up to `+0.65f` at full gallop/charge) so high-speed charges feel expansive without losing close-quarters intimacy.
-- Keep `F4` (`Act.CameraView`) cycling `OTS / Close Duel / First Person`.
+- `V` or `F4` (`Act.CameraView`) toggles third and first person (2026-12-01; it was a three-way cycle on F4). The close duel framing is the wheel's nearest zoom; one notch further is first person.
 
 ### B. Upright → Couched Lance Stance & Smooth Blend
 Matches video `03:34–04:06`, `05:36–05:39`:

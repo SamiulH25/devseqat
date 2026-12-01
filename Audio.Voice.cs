@@ -23,6 +23,7 @@ sealed partial class AudioEngine
     {
         if (!Enabled || VoiceVol <= 0.01f || pcm.Length < 64) return;
 
+        if (Clip.On) { Clip.Sound(pcm, Math.Clamp(volume * Settings.Current.VoiceVolume, 0, 1), MathF.Log2(VoiceSpeech.DefaultRate / (float)Synth.Rate), pan); return; }
         lock (voiceLock)
         {
             PruneVoices();

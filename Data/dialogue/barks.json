@@ -793,7 +793,7 @@
     {
       "topic": "order_rebound_echo",
       "culture": "northern",
-      "text": "Pass the war-cry down."
+      "text": "Pass the word down! Move!"
     },
     {
       "topic": "form_wall",
@@ -1033,7 +1033,7 @@
     {
       "topic": "order_hold",
       "culture": "southern",
-      "text": "Stand like stone in the dunes!"
+      "text": "Stand like rock! Hold the ground!"
     },
     {
       "topic": "order_charge",
@@ -1058,7 +1058,7 @@
     {
       "topic": "order_advance",
       "culture": "southern",
-      "text": "Press forward! Take the shade!"
+      "text": "Press forward! Take that ground!"
     },
     {
       "topic": "order_fallback",
@@ -1113,7 +1113,7 @@
     {
       "topic": "form_loose",
       "culture": "southern",
-      "text": "Scatter like sand. Give room."
+      "text": "Open the ranks! Give each other room!"
     },
     {
       "topic": "form_line",
@@ -1338,7 +1338,7 @@
     {
       "topic": "order_charge",
       "culture": "league",
-      "text": "Pikes forward! Close the ledger!"
+      "text": "Pikes forward! Break them!"
     },
     {
       "topic": "order_charge",
@@ -1373,7 +1373,7 @@
     {
       "topic": "order_form_here",
       "culture": "league",
-      "text": "Dress on the captain! Tight charter!"
+      "text": "Dress on the captain! Close ranks!"
     },
     {
       "topic": "order_fire",
@@ -1403,7 +1403,7 @@
     {
       "topic": "form_square",
       "culture": "league",
-      "text": "Pike square! Hedge every side!"
+      "text": "Pike square! Points to every side!"
     },
     {
       "topic": "form_wedge",
@@ -2038,7 +2038,7 @@
     {
       "topic": "band_hail",
       "culture": "bandit_corsairs",
-      "text": "A fair tide, and you at the end of it."
+      "text": "Good wind for us, bad day for you."
     },
     {
       "topic": "band_hail",
@@ -2088,7 +2088,7 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit_corsairs",
-      "text": "He sinks like ballast!"
+      "text": "Down he goes! Haul him off!"
     },
     {
       "topic": "foe_jeer",

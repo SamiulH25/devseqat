@@ -78,7 +78,7 @@ the fringe are drawn over any design. Honours become visible cloth: a named batt
 (`Data/banners.txt`, house designs seeded from the house id). Your founded realm takes yours. Every direct `Style.Sides[...]`
 shield or flag on a screen goes through `Campaign.DesignOf(party | faction | house | company)`. Map: your party's flag, flags on
 holds and fiefs (`World.Flag`), the siege field's flags, town streets, the encounter, the report, the title and save cards.
-Shields and tabards in battle: the picture on a decal over `shield_*` and the tabard, in place of `EmblemOf`.
+Shields and tabards in battle: the picture on a decal over `shield_*` and the surcoat (cut to its cloth, `EmitWorn`; since 2026-12-01 only men in a surcoat wear arms on the body, never bare armour, leather or the belt apron), in place of `EmblemOf`.
 
 **BN7. The standards fight.** Both sides have a bearer in the world under the full-size standard, with a small guard.
 - A bearer who runs, or dies, drops it; it lies on the ground as an object.

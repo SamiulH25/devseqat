@@ -339,6 +339,21 @@ partial class BattleScreen
             case 317 when shotFrames > 4:
                 pendingShot = "p3-mount-prompt"; shotIndex++; break;
             case 318 when pendingShot == null: Exit(); break;
+            // First-person shots (IRONFIELD_SHOTS_FROM=firstperson): every grip at rest, guarding and striking, the body and the horse
+            // looked down at, a wound, and the moment the view changes. Each is held a few frames, for the hands are on springs.
+            case 360 when b.Time > 0.3f:
+                firstPerson = true;
+                fpShots = FirstPersonShots(b);
+                shotFrames = 0; shotIndex++; break;
+            case 361:
+                fpStage = fpShots![fpShot].Stage;
+                fpStage(0);
+                shotFrames = 0; shotIndex++; break;
+            case 362 when shotFrames <= 26: fpStage!(shotFrames / 26f); break;
+            case 362: fpStage!(1); pendingShot = fpShots![fpShot].Name; shotIndex++; break;
+            case 363 when pendingShot == null:
+                shotIndex = ++fpShot < fpShots!.Count ? 361 : 368; break;
+            case 368 when pendingShot == null: Exit(); break;
             // Pillar 4 (taller waving standards + flank pennons, cavalry dust plumes, braced spears, ride-down victory): IRONFIELD_SHOTS_FROM=pillar4
             case 320 when b.Time > 0.8f:
             {

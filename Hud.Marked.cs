@@ -23,7 +23,8 @@ sealed partial class Hud
             bool ahead = v.Z is > 0 and < 1;
             if (ahead && v.X > edge && v.X < W - edge && v.Y > edge && v.Y < H - edge)
             {
-                Chevron(new Vector2(v.X, v.Y), new Vector2(0, 1), col, U(7));
+                if (!FirstPerson || meets)
+                    Chevron(new Vector2(v.X, v.Y), new Vector2(0, 1), col, U(7));
                 if (meets)
                 {
                     int lw = TW("MEETS YOU", 1) + U(8);

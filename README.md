@@ -155,15 +155,12 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   grows as you talk and fight together. In the camp (C) they stand before the fires: click one to talk, ask counsel, or give work (errands,
   a fief to keep, what they want of life). A mark over a head means that companion wants a word with you. **The stone** at the edge of
   the camp keeps the companions you have lost: cut words for them, and pour a drink now and then.
-- **Talking to lords:** ride up to a friendly lord on the map, press TALK in an encounter, click a lord on the L screen when he
-  is near, or find him in a town's or castle's **HALL** tab. His portrait, house, family, bonds and memories of you sit on the
-  left; on the right he speaks, and you raise topics. **Ask** (the war news, what he thinks of the other lords, what he wants)
-  is free. **Request** (work, ride with me for three days), **Persuade** (back me in council, make peace, swear to my realm),
-  **Threaten** (yield or fight, when you meet a foe) and **Ask for her hand** are checks: the chance comes from his opinion of
-  you, your Charm and the size of the ask, and you may bring up to three **arguments** (100 crowns, honour, glory, faith, fear,
-  or a promise to help what he wants). Each fits some tempers and puts off others: the honourable scorn gold and fear, the pious
-  heed faith, the greedy take the crowns. A refusal sours him a little; a refused threat means battle. **Gifts** of gold or a
-  horse warm him; an **insult** he will not forget. You can raise the same topic again only after a few days.
+- **Talking to lords:** ride up to a friendly lord, meet one in a hall, or click one on the L screen when he is near or your
+  prisoner (TALK in CAPTIVES too). The place fills the screen with the lord standing in it, and you answer in spoken lines (keys 1-9).
+  Ask for news (it marks a place on the map), work or a loan; where he must be persuaded you choose how to put it, and a word tells the odds.
+- **Favours:** a lord you work for, fight beside or help owes you, up to three favours. Spend them on his men riding with you for
+  a week, a company lent for a fortnight, a council vote, safe passage, a word with his king, esquires or horses. A lord who likes you
+  gives one on trust, and you owe him; debts and loans left unpaid are remembered. A prisoner you free owes you two.
 - **Lords among themselves:** lords remember each other as they remember you (fought side by side, slew my kin, took my seat,
   married into my house, came to blows). On top of that sit **bonds**: kin (one house, or by marriage), **feud** (a lord slain by
   another lord's men sets his house against the killer's; heirs inherit it, and a marriage between the houses ends it), friend
@@ -295,6 +292,10 @@ old keys still work as shortcuts). Every key below is a default: rebind in `cont
 Keys are MonoGame `Keys` names (`W`, `LeftShift`, `F1`...) or `LMB`/`RMB`/`MMB`/`MB4`/`MB5`, `SHIFT`, `CTRL`, `ALT`, `ESC`, digits.
 
 **Field view** (you fight; third-person camera, mouse wheel zooms it). You start **on horseback**.
+- **First or third person:** V (or F4) changes the view; so does the mouse wheel rolled in past its nearest, or out again. The
+  chip at the bottom centre always shows the key and which view you are in, and the game remembers it. First person needs
+  quality Medium or better and pixel art. Field of view, head bob and blood on the lens are in settings, CONTROLS.
+  In the command views V is still SPACING.
 - Mounted: W/S rein (speed up / slow, back up), A/D turn the horse (the view turns with it), Shift gallop, Q couch the lance (needs speed), E dismount (when nearly still).
   You turn in the saddle to look and strike about 75° either side; look further round and the horse is brought round with you
   (you never face more than about 110° from its head: `Battle.MountTwist`, `MountReach`).

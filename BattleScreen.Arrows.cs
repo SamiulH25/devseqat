@@ -138,6 +138,7 @@ sealed partial class BattleScreen
         foreach (var a in battle.Arrows)
         {
             if (a.Stuck >= 0 || a.Kind == Grip.Sling) continue;
+            if (IsFirstPerson && Vector3.Distance(a.Pos, eye) < (a.Shooter.IsPlayer ? 6 : 3)) continue; // end on at the eye it is a fog
             if (Vector2.DistanceSquared(new Vector2(a.Pos.X, a.Pos.Z), eye2) > maxD2) continue;
             var dir = a.Vel.LengthSquared() > 1e-4f ? Vector3.Normalize(a.Vel) : Vector3.Down;
             if (flaming)

@@ -142,6 +142,9 @@ partial class MapScreen
         public int Pri, More;
         public Rectangle R;
         public bool Party;
+        public Party? PartyRef;
+        public Settlement? TownRef;
+        public Site? SiteRef;
         public Action<Label> Draw = null!;
     }
 
@@ -174,7 +177,7 @@ partial class MapScreen
             var r = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(scale == 2 ? 18 : 13), w, ui.U(scale == 2 ? 18 : 13));
             all.Add(new Label
             {
-                Pri = s.Id == goalTown ? 0 : s.Kind switch { SettlementKind.Town => 1, SettlementKind.Village => 4, _ => s.Size == 1 ? 3 : 2 }, R = r,
+                Pri = s.Id == goalTown ? 0 : s.Kind switch { SettlementKind.Town => 1, SettlementKind.Village => 4, _ => s.Size == 1 ? 3 : 2 }, R = r, TownRef = s,
                 Draw = l =>
                 {
                     ui.Rect(l.R, Color.Black * 0.45f);
@@ -195,7 +198,7 @@ partial class MapScreen
                 int w = ui.TW(label, 1) + ui.U(8);
                 all.Add(new Label
                 {
-                    Pri = site.Id == C.S.GoalSite ? 0 : 5, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)),
+                    Pri = site.Id == C.S.GoalSite ? 0 : 5, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)), SiteRef = site,
                     Draw = l => { ui.Rect(l.R, Color.Black * (ready ? 0.4f : 0.25f)); ui.TextC(label, l.R.Center.X, l.R.Y + ui.U(2), ready ? Kit.Parchment : Style.Dim, 1); },
                 });
             }
@@ -260,7 +263,7 @@ partial class MapScreen
             int w = ui.TW(label, 1) + padW;
             all.Add(new Label
             {
-                Pri = mine ? 0 : !seen ? 6 : p.Kind is PartyKind.Lord ? 2 : p.Lair ? 3 : 4, Party = true, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)),
+                Pri = mine ? 0 : !seen ? 6 : p.Kind is PartyKind.Lord ? 2 : p.Lair ? 3 : 4, Party = true, PartyRef = p, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)),
                 Draw = l =>
                 {
                     string text = l.More > 0 ? $"{label} +{l.More}" : label;

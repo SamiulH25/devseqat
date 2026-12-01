@@ -82,6 +82,8 @@ public sealed class Character
     /// A promise you made him to help his want (the want and the day; "": none), and how far you have courted her (LD6, 0-3).
     public string Promise = "";
     public int PromiseDay, Courted, CourtedDay;
+    /// Favours between you (Favours.cs; above 0 he owes you), since when you owe him, and whom his council vote is pledged to (-1: nobody).
+    public int Favour, FavourDay, Pledge = -1;
     /// The given name alone ("Aldric"), for titles and heirs; "" for characters from before houses.
     public string First = "";
 }
@@ -255,6 +257,8 @@ public sealed partial class Campaign
             {
                 Remember(ally, Me, "we fought side by side", 6);
                 if (won) Remember(ally, Me, "we won a battle together", 4);
+                // A lord you came to the aid of owes you; one riding with you as a favour is only paying his.
+                if (won && ally.Kind == "lord" && p.RideUntil < S.Hours && Day - ally.Asked.GetValueOrDefault("owed", -99) >= 10) { ally.Asked["owed"] = Day; Owe(ally, 1); }
             }
         if (won)
             foreach (var p in theirs)

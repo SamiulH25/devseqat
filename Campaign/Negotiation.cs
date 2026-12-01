@@ -169,6 +169,7 @@ public sealed partial class Campaign
         if (Captain.Contract >= 0 && (c.Faction == Captain.Contract || c.Faction < 0)) Captain.ServiceDeeds++;
         if (CharacterById(c.Giver) is Character giver)
             Remember(giver, Me, choice == "goodwill" ? "you asked little for great service" : "you did what I asked of you", choice == "goodwill" ? 25 : 15);
+        if (CharacterById(c.Giver) is { Kind: "lord", Dead: false } owing) Owe(owing, 1); // Favours.cs
         if (c.From >= 0 && c.From < S.Settlements.Count && S.Settlements[c.From] is { Kind: SettlementKind.Village } v)
         {
             v.Prosperity = Math.Clamp(v.Prosperity + (choice == "goodwill" ? 8 : 3), 0, 100);

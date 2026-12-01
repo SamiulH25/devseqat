@@ -49,7 +49,7 @@ partial class BattleScreen
         hudHidden = true;
         filmHome = (camYaw, camPitch, zoom, camFocus);
         selected.Clear();
-        kb = pkb = Keyboard.GetState(); ms = pms = Mouse.GetState();
+        kb = pkb = Inp.Keys(); ms = pms = Inp.Mouse();
         NextShot();
     }
 
@@ -141,7 +141,7 @@ partial class BattleScreen
     /// The bars, the line, the dip to black between shots, and how to skip.
     void DrawFilm(Ui ui)
     {
-        if (film == null || filmAt >= film.Count) return;
+        if (film == null || filmAt >= film.Count || Clip.NoCaptions) return;
         var shot = film[filmAt];
         bool last = filmAt == film.Count - 1;
         float black = 1 - Ease.InOut(filmT / FilmCut);

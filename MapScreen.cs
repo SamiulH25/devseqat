@@ -213,7 +213,7 @@ sealed partial class MapScreen
     public void Update(float dt, bool active)
     {
         pkb = kb; pms = ms;
-        kb = Keyboard.GetState(); ms = Mouse.GetState();
+        kb = Inp.Keys(); ms = Inp.Mouse();
         hover = default;
         float run = speed == 0 ? 0 : dt; // paused: wind, water, sky, birds, boats and smoke all hold still (PT1, docs/archive/PLAYTEST.md)
         time += run;
@@ -416,7 +416,7 @@ sealed partial class MapScreen
         string? interior = panel switch
         {
             PanelKind.GameOver => "chronicle_end",
-            PanelKind.Talk => feastOn ? "hall_feast" : "lords_hall",
+            PanelKind.Talk when hallAt != null || C.Encounter == null => feastOn ? "hall_feast" : "lords_hall",
             PanelKind.Event when C.S.Event is { Site: >= 0 } => "sacred_site",
             PanelKind.Settlement when tab == "TAVERN" => ((at?.Id ?? 0) % 3) switch { 0 => "tavern_reel_1", 1 => "tavern_reel_2", _ => "tavern_ballad" },
             PanelKind.Settlement when tab == "HALL" => feastOn ? "hall_feast" : "lords_hall",
@@ -554,25 +554,52 @@ sealed partial class MapScreen
     /// The things to click are picked on screen, not on the ground: a town, a party or a ruin counts when the mouse is within
     /// its drawn size (at least a thumb's width, so it works zoomed far out), and the one the mouse is nearest to wins. Click,
     /// tooltip, cursor and the hover ring all read this one pick.
+    static float DistToSegment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        var ab = b - a;
+        float len2 = ab.LengthSquared();
+        float t = len2 > 1e-4f ? Math.Clamp(Vector2.Dot(p - a, ab) / len2, 0f, 1f) : 0f;
+        return Vector2.Distance(p, a + ab * t);
+    }
+
+    bool OnScreenSpan(Vector2 p, float topLift, out Vector2 spBot, out Vector2 spTop, out float pxPerUnit)
+    {
+        if (!OnScreen(p, out spBot, out pxPerUnit)) { spTop = spBot; return false; }
+        var top = gd.Viewport.Project(new Vector3(p.X, Surface(p) + topLift, p.Y), proj, view, Matrix.Identity);
+        spTop = top.Z is > 0 and < 1 ? new Vector2(top.X, top.Y) : spBot;
+        return true;
+    }
+
     MapPick PickAt(Point m, bool includePlayer)
     {
         var g = Ground(m);
+        for (int i = 0; i < flagPlaced.Count; i++)
+        {
+            var l = flagPlaced[i];
+            if (!l.R.Contains(m)) continue;
+            if (l.PartyRef is { Down: false } lp && (includePlayer || lp != C.Player)) return new MapPick(lp, null, null, g);
+            if (l.TownRef is { } lt) return new MapPick(null, lt, null, g);
+            if (l.SiteRef is { } ls) return new MapPick(null, null, ls, g);
+        }
         var mv = new Vector2(m.X, m.Y);
-        float cullR = MathF.Max(160f, zoom * 3.5f), cullR2 = cullR * cullR;
+        float cullR = MathF.Max(400f, zoom * 6f), cullR2 = cullR * cullR;
         Party? party = null; Settlement? town = null; Site? site = null;
         float best = 1;
         foreach (var q in C.S.Parties)
         {
-            if (q.Down || !includePlayer && q == C.Player || Vector2.DistanceSquared(q.Pos, focus) > cullR2 || !OnScreen(q.Pos, out var sp, out var k)) continue;
-            float d = Vector2.Distance(sp, mv) / MathF.Max(22, 3 * k);
+            if (q.Down || !includePlayer && q == C.Player) continue;
+            var pos = bearers.TryGetValue(q.Id, out var bu) ? bu.Pos : q.Pos;
+            if (Vector2.DistanceSquared(pos, focus) > cullR2 || !OnScreenSpan(pos, 7f, out var spBot, out var spTop, out var k)) continue;
+            float d = DistToSegment(mv, spBot, spTop) / MathF.Max(22, 3.5f * k);
             if (d < best) { best = d; party = q; }
         }
         if (party != null) return new MapPick(party, null, null, g);
         best = 1;
         foreach (var t in C.S.Settlements)
         {
-            if (Vector2.DistanceSquared(t.Pos, focus) > cullR2 || !OnScreen(t.Pos, out var sp, out var k)) continue;
-            float d = Vector2.Distance(sp, mv) / MathF.Max(28, k * (t.Kind == SettlementKind.Village ? 6 : t.Kind == SettlementKind.Castle ? 8 : 10));
+            float topLift = t.Kind == SettlementKind.Village ? 4f : 8f;
+            if (Vector2.DistanceSquared(t.Pos, focus) > cullR2 || !OnScreenSpan(t.Pos, topLift, out var spBot, out var spTop, out var k)) continue;
+            float d = DistToSegment(mv, spBot, spTop) / MathF.Max(28, k * (t.Kind == SettlementKind.Village ? 6 : t.Kind == SettlementKind.Castle ? 8 : 10));
             if (d < best) { best = d; town = t; }
         }
         if (town != null) return new MapPick(null, town, null, g);
@@ -787,6 +814,7 @@ sealed partial class MapScreen
         }
         if (thumbFor != null) GrabThumb(); // the map is drawn and the interface not yet
         PrepareCamp(); // the camp's men, into their texture before the interface's sprites begin
+        PrepareAudience(); // a hall and who is in it
         PrepareEncounter(); // the encounter's two sides, likewise
         FrameProf.Begin("drawUi");
         long calls0 = FrameProf.On ? gd.Metrics.DrawCount : 0, sprites0 = FrameProf.On ? gd.Metrics.SpriteCount : 0;
@@ -1364,14 +1392,13 @@ sealed partial class MapScreen
                 {
                     if (lord.Want == "") { lord.Want = "wealth"; }
                     lord.WantKnown = true;
-                    OpenTalk(lord, PanelKind.None);
-                    talkTopic = "council"; talkArgs.Add("honour");
+                    StageTalk("talk", "azure");
                 }
                 break;
             case "hall":
                 at = C.S.Settlements.Where(s => s.Kind != SettlementKind.Village).OrderByDescending(s => C.HallFolk(s).Count).First();
                 C.Player.Pos = at.Pos; C.Player.Moving = false;
-                tab = "HALL"; panel = PanelKind.Settlement; note = ""; break;
+                OpenHall(at); break;
             case "esquires":
                 at = s!; C.Player.Pos = at.Pos; C.Player.Moving = false;
                 tab = "ESQUIRES"; panel = PanelKind.Settlement; note = ""; break;

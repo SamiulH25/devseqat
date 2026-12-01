@@ -49,10 +49,10 @@ sealed partial class TitleScreen
     public void Update(float dt = 1 / 60f)
     {
         pms = ms;
-        ms = Mouse.GetState();
+        ms = Inp.Mouse();
         if (ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released) click = true;
         if (ms.Position != pms.Position) mouseMoved = true;
-        pkb = kb; kb = Keyboard.GetState();
+        pkb = kb; kb = Inp.Keys();
         lastDt = dt;
         if (MakerStep(dt)) { nav = 0; go = false; return; }
         if (IntroStep(dt)) { time += dt; nav = 0; go = false; return; }

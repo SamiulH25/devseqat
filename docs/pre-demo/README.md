@@ -15,3 +15,5 @@ ships, its "As built" note goes at its end and it moves to `docs/archive/`. Idea
 | [`FACTION_TREES.md`](FACTION_TREES.md) | Drop the common troop tree; faction-only & subculture troop trees, per-faction noble & mage lines, new weapons/armor/mounts + 3D models & 2D sprites (FT0-FT8; planned) |
 | [`FIRST_HOUR.md`](FIRST_HOUR.md) | The opening film, the title entrance, the playable first fight, the arrival and the first-march steps (built; kept here until the demo for tuning) |
 | [`COMBAT_SHAPE.md`](COMBAT_SHAPE.md) | Field battles that read like the opening film's: one line plan, your companies too, deeper lines, horse that charge, a visible break (CS1-CS8; planned, nothing built beyond the AI fixes it starts from) |
+| [`AUDIENCE.md`](AUDIENCE.md) | Talking to lords remade: painted halls, spoken replies, favours owed and spent (built) |
+| [`BANNERS.md`](BANNERS.md) | The banner overhaul: free layers and pixel paint, the whole standard customisable, shown everywhere, standards that fall and are captured (BN0-BN8; nothing built) |

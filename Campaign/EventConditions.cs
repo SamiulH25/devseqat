@@ -181,6 +181,8 @@ public sealed partial class Campaign
         {
             ["near"] = new(false, (c, o, _, _) => Lord(o, ch => B01(c.PartyById(ch.PartyId) is Party p && Vector2.Distance(p.Pos, c.Player.Pos) < 60 * c.Map.Spread))),
             ["opinion"] = new(false, (c, o, _, _) => Lord(o, c.OpinionOfYou)),
+            ["you_owe"] = new(false, (c, o, _, _) => Lord(o, ch => B01(ch.Favour < 0))),
+            ["owes_you"] = new(false, (c, o, _, _) => Lord(o, ch => B01(ch.Favour > 0))),
             ["friend"] = new(false, (c, o, _, _) => Lord(o, ch => B01(c.OpinionOfYou(ch) >= 35))),
             ["cold"] = new(false, (c, o, _, _) => Lord(o, ch => B01(c.OpinionOfYou(ch) <= -20))),
             ["realm"] = new(false, (c, o, _, _) => Lord(o, ch => B01(c.Captain.Contract >= 0 && ch.Faction == c.Captain.Contract))),

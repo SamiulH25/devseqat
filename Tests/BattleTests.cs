@@ -193,6 +193,16 @@ public static partial class SelfTest
         }
         Check(Hud.CaptainRing.Distinct().Count() == Enum.GetValues<Hud.CapCmd>().Length, "the captain's ring holds each thing once");
         Check(Controls.Defaults[Act.CaptainWheel][0] == Controls.Defaults[Act.Couch][0], "the ring shares the couch key");
+        Check(Controls.Defaults[Act.CameraView][0] == "V", "V changes between first and third person");
+        // A controls file written when F4 alone changed the view gets V too, unless V does something else in the fight.
+        var old = new Controls();
+        old.Binds[Act.CameraView] = new() { Bind.Parse("F4")!.Value };
+        old.Refresh();
+        Check(old.First(Act.CameraView) == "V" && old.Share(Act.CameraView, Act.Spacing), "an old controls file gets the view key");
+        old.Binds[Act.CameraView] = new() { Bind.Parse("F4")!.Value };
+        old.Binds[Act.Rally] = new() { Bind.Parse("V")!.Value };
+        old.Refresh();
+        Check(old.First(Act.CameraView) == "F4", "a key you gave to something else is left to it");
         Check(Controls.Defaults[Act.FieldCommand][0] == "CTRL" && Controls.Defaults[Act.InfoMode][0] == "ALT", "field command and info mode default to Ctrl and Alt");
     }
 

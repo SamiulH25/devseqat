@@ -60,9 +60,9 @@
     {
       "id": "origin_outlaw", "moments": ["road"], "when": ["origin:outlaw", "day>=14"], "once": true, "scene": "forest",
       "title": "Your Old Band",
-      "text": "Three of the men you used to rob the roads with step out of the trees. They kept the hoard you buried together, and they want to know whose side you are on now.",
+      "text": "Men from your old outlaw band step out of the trees. They kept the hoard you buried together, and they want to know whose side you are on now.",
       "choices": [
-        { "label": "Take them and the hoard", "outcome": { "text": "Three good woodsmen and a chest of somebody else's silver.", "do": ["men:1", "gold:150", "renown:-4"] } },
+        { "label": "Take them and the hoard", "outcome": { "text": "Seasoned woodsmen and a chest of somebody else's silver.", "do": ["men:1", "gold:150", "renown:-4"] } },
         { "label": "Take the hoard, and hang them", "outcome": { "text": "The law would call it justice. Your men call it something else when they think you cannot hear.", "do": ["gold:150", "renown:4", "cohesion:-3"] } },
         { "label": "Send them on their way", "outcome": { "text": "They go back into the trees. You do not see them again.", "do": ["renown:1"] } }
       ]

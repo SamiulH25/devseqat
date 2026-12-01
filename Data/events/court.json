@@ -2,11 +2,30 @@
   // Lords: favours, plots, feuds and gifts. They come when you reach a place, when you linger, or with the week's letters.
   "events": [
     {
+      "id": "lord_calls_favour", "moments": ["arrive", "week", "camp"], "cast": { "lord": { "where": ["you_owe", "free", "!enemy"] } }, "cooldown": 12, "weight": 3, "scene": "court",
+      "title": "{lord} Remembers",
+      "text": "A rider in {lord}'s colours finds you at the evening meal. He will not sit. His lord did you a kindness, he says, and has a use for one in return: two hundred crowns, before the week is out.",
+      "choices": [
+        { "label": "Pay him and be done with it", "cost": ["gold:200"], "outcome": { "text": "The rider counts it, bows, and takes a heel of your bread for the road.", "do": ["favour:1", "opinion:2"] } },
+        { "label": "Offer to run an errand instead", "outcome": { "text": "The rider nods and hands you a sealed errand.", "do": ["quest"] } },
+        { "label": "Send him home with nothing", "outcome": { "text": "He writes that down as well.", "do": ["opinion:-10"] } }
+      ]
+    },
+    {
+      "id": "lord_pays_favour", "moments": ["camp", "week"], "cast": { "lord": { "where": ["owes_you", "free", "!enemy"] } }, "cooldown": 40, "scene": "camp",
+      "title": "A Cart from {lord}",
+      "text": "Two carts come up the track under {lord}'s banner. The carter says his lord dislikes being in anyone's debt and would like to know if this makes it even.",
+      "choices": [
+        { "label": "Take the carts and call it even", "outcome": { "text": "Flour, salt pork and a purse tucked into the oats.", "do": ["favour:-1", "food:8", "gold:120"] } },
+        { "label": "Send them back; you would rather be owed", "outcome": { "text": "The carter laughs. His lord bet you would say that.", "do": ["opinion:4"] } }
+      ]
+    },
+    {
       "id": "lord_favour", "moments": ["arrive", "week"], "cast": { "lord": { "where": ["friend", "free", "!enemy"] } }, "cooldown": 45, "scene": "court",
       "title": "{lord} Asks a Favour",
-      "text": "{lord} sends a rider to your camp. He would take it kindly if your company could do something for him, and he does not need to say he will remember it.",
+      "text": "{lord} sends a rider to your camp asking your company to take an errand for him, and promises to repay the favour.",
       "choices": [
-        { "label": "Hear what he wants", "outcome": { "text": "He tells you over a cup of wine.", "do": ["quest"] } },
+        { "label": "Accept the errand", "outcome": { "text": "The rider hands you the details.", "do": ["quest"] } },
         { "label": "Send your regrets", "outcome": { "text": "He has his answer.", "do": ["opinion:-6"] } }
       ]
     },

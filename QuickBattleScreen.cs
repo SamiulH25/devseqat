@@ -127,7 +127,7 @@ sealed class QuickBattleScreen
 
         if (!s.Custom)
         {
-            bool shift = Keyboard.GetState().IsKeyDown(Keys.LeftShift) || Keyboard.GetState().IsKeyDown(Keys.RightShift);
+            bool shift = Inp.Keys().IsKeyDown(Keys.LeftShift) || Inp.Keys().IsKeyDown(Keys.RightShift);
             int mStep = shift ? 100 : s.Men < 20 ? 1 : s.Men < 100 ? 10 : 50;
             s.Men = NumStepper(x, y, w, "MEN", s.Men, 1, 2000, mStep, block); y += U(23);
             // Quick scale presets for fast 1v1 .. 500v500 setup
@@ -180,7 +180,7 @@ sealed class QuickBattleScreen
                 var t = Troops.Get(tid);
                 ui.TextFit(t.Name.ToUpperInvariant(), rr.X + U(4), rr.Y + U(6), rr.Width - U(104), Style.Text, 1);
                 int bx = rr.Right - U(96);
-                bool shift = Keyboard.GetState().IsKeyDown(Keys.LeftShift) || Keyboard.GetState().IsKeyDown(Keys.RightShift);
+                bool shift = Inp.Keys().IsKeyDown(Keys.LeftShift) || Inp.Keys().IsKeyDown(Keys.RightShift);
                 int cStep = shift ? 50 : cnt > 20 ? 10 : 1;
                 if (ui.Button(new Rectangle(bx, rr.Y + U(1), U(18), rr.Height - U(2)), "-") && !block)
                     s.Companies[idx] = (tid, Math.Max(1, cnt - cStep));

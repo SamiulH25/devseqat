@@ -1,3 +1,5 @@
+using Microsoft.Xna.Framework;
+
 namespace Ironfield;
 
 /// Campaign: lords' wants (docs/archive/LORDS.md LD4). Each lord wants one thing at a time, from his nature and his lot: a fief, revenge
@@ -37,19 +39,48 @@ public sealed partial class Campaign
     /// Every WantDays: wants come true or lapse, new ones form, promises are kept or broken.
     internal void WantsDaily()
     {
+        // Nobody goes long without a want: the first is chosen as he comes into his own, the rest with the fortnight.
+        foreach (var ch in S.Characters)
+            if (ch.Want == "" && ch.Kind == "lord" && !ch.Dead && ch.Faction >= 0 && (Day <= 1 || (Day + ch.Id) % 5 == 0)) ChooseWant(ch);
+        foreach (var ch in S.Characters)
+            if (ch.Promise != "" && Day - ch.PromiseDay > PromiseDays) BrokenWord(ch);
         if (Day % WantDays != 0) return;
         foreach (var ch in S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c.Faction >= 0).ToList())
         {
             if (ch.Want != "" && WantDone(ch)) WantMet(ch, null);
-            else if (ch.Want is "wealth" or "glory" && KRng.Chance(0.25f)) ch.Want = ""; // a passing fancy
-            if (ch.Promise != "" && ch.Promise == ch.Want && Day - ch.PromiseDay > PromiseDays)
-            {
-                Remember(ch, Me, "you broke your word", -15);
-                ch.Promise = "";
-            }
+            else if (ch.Want is "wealth" or "glory" && ch.Promise == "" && KRng.Chance(0.25f)) ch.Want = ""; // a passing fancy
             if (ch.Want == "") ChooseWant(ch);
         }
     }
+
+    void BrokenWord(Character ch)
+    {
+        ch.Promise = "";
+        if (ch.Dead) return;
+        Remember(ch, Me, "you broke your word", -15);
+        Owe(ch, -1);
+        LogYours($"You promised {ch.Name} your help, and the time for it is gone.");
+    }
+
+    /// The first wants, as a campaign begins.
+    void FirstWants() { foreach (var ch in S.Characters) if (ch.Want == "" && ch.Kind == "lord" && !ch.Dead && ch.Faction >= 0) ChooseWant(ch); }
+
+    /// What a promise to help asks of you, and where to go for it (the talk screen and the quests screen).
+    public (string Task, Vector2? Place) WantTask(Character ch) => ch.Want switch
+    {
+        "fief" => ($"Take a seat while you serve the {RealmWord(ch.Faction)}, or carry {ch.Name}'s claim in council", null),
+        "marshal" => ($"Win the council's votes for {ch.Name} as marshal", null),
+        "revenge" => ($"Beat {HouseById(ch.WantOn)?.Name ?? "the enemy house"} in the field", PlaceOfHouse(ch.WantOn)),
+        "peace" => ($"Win the {RealmWord(ch.Faction)} their peace", null),
+        "wealth" => ($"Fill {ch.Name}'s coffers ({CofferCrowns} crowns)", PartyOfChar(ch)?.Pos),
+        "match" => ($"Wed {CharacterById(ch.WantOn)?.Name ?? "the daughter of the house"}", null),
+        "glory" => ($"Win a great battle beside the {RealmWord(ch.Faction)}", null),
+        "monster" => ($"Destroy {PartyById(ch.WantOn)?.Name ?? "the beasts"}", PartyById(ch.WantOn)?.Pos),
+        _ => ("", null),
+    };
+    Vector2? PlaceOfHouse(int house) => S.Characters.FirstOrDefault(c => c.Kind == "lord" && !c.Dead && c.House == house && PartyById(c.PartyId) is { Down: false }) is Character f ? PartyById(f.PartyId)!.Pos : null;
+    /// A realm's name without its article ("the The Skarlands").
+    string RealmWord(int f) => f >= 0 && f < FactionNames.Length ? FactionNames[f].StartsWith("The ") ? FactionNames[f][4..] : FactionNames[f] : "realm";
 
     void ChooseWant(Character ch)
     {
@@ -78,8 +109,8 @@ public sealed partial class Campaign
     /// His want came true. If you brought it about (`byYou`), or had promised to, he remembers it.
     void WantMet(Character ch, string? byYou)
     {
-        if (byYou != null) Remember(ch, Me, byYou, 25);
-        else if (ch.Promise == ch.Want && ch.Promise != "") Remember(ch, Me, "you kept your word", 10);
+        if (byYou != null) { Remember(ch, Me, byYou, 25); Owe(ch, ch.Promise != "" ? 2 : 1); }
+        else if (ch.Promise == ch.Want && ch.Promise != "") { Remember(ch, Me, "you kept your word", 10); Owe(ch, 1); }
         ch.Want = ""; ch.WantOn = -1; ch.Promise = ""; ch.WantKnown = false;
     }
 

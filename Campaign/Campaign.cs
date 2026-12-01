@@ -65,16 +65,17 @@ public sealed partial class Campaign
         SyncOrders();
         MigrateSkills();
         EnsureHouses();
+        if (S.Hours < 1) FirstWants();
         EnsurePeers();
         if (S.Event is PendingEvent waiting && EventOf(waiting.Id) == null) S.Event = null; // an old save's event the new set lacks (EVENTS.md)
         // Saves from before F6 have no buildings: give their towns the barracks their elite lines need.
         if (S.Settlements.Count > 0 && S.Settlements.All(t => t.Buildings.Count == 0)) SeedBuildings();
         // The map's settlement models follow the save (a v1 save was generated before the Northmarch had its capital).
-        for (int i = 0; i < Math.Min(Map.Settlements.Count, S.Settlements.Count); i++) { Map.Settlements[i].Kind = S.Settlements[i].Kind; Map.Settlements[i].Name = S.Settlements[i].Name; Map.Settlements[i].Rank = S.Settlements[i].Rank; }
+        for (int i = 0; i < Math.Min(Map.Settlements.Count, S.Settlements.Count); i++) { Map.Settlements[i].Kind = S.Settlements[i].Kind; Map.Settlements[i].Name = S.Settlements[i].Name; Map.Settlements[i].Rank = S.Settlements[i].Rank; Map.Settlements[i].Faction = S.Settlements[i].Faction; }
         // A save made before holds were added to the drawn world (HD4) does not have them: the map draws only what the save holds.
         if (Map.Settlements != S.Settlements && Map.Settlements.Count > S.Settlements.Count) Map.Settlements.RemoveRange(S.Settlements.Count, Map.Settlements.Count - S.Settlements.Count);
-        // ...and so do the names (a save keeps the names it was made with, whatever the name lists say now).
-        for (int i = 0; i < Math.Min(Map.Provinces.Count, S.Provinces.Count); i++) Map.Provinces[i].Name = S.Provinces[i].Name;
+        // ...and so do the names and province state (a save keeps the names and ownership it was made with).
+        for (int i = 0; i < Math.Min(Map.Provinces.Count, S.Provinces.Count); i++) { Map.Provinces[i].Name = S.Provinces[i].Name; Map.Provinces[i].Faction = S.Provinces[i].Faction; Map.Provinces[i].Wildness = S.Provinces[i].Wildness; }
         RestoreLegendMonuments();
     }
 
@@ -217,6 +218,7 @@ public sealed partial class Campaign
         if (a.Prey && b.Kind == PartyKind.Player || b.Prey && a.Kind == PartyKind.Player) return true;
         if (a.Kind == PartyKind.Monster || b.Kind == PartyKind.Monster) return a.Kind != b.Kind; // goblins fall on men and brigands alike
         if (a.Kind == PartyKind.Bandit || b.Kind == PartyKind.Bandit) return a.Kind != b.Kind;
+        if (S.Passage.Count + S.Parole.Count > 0 && (a.Kind == PartyKind.Player ? Sworn(b) : b.Kind == PartyKind.Player && Sworn(a))) return false;
         return FactionsAtWar(SideOf(a), SideOf(b));
     }
 
@@ -377,9 +379,9 @@ public sealed partial class Campaign
             bool seaTurn = !waypoint && Map.Designed && SeaRoute(p, ref t);
             var d = t - p.Pos;
             float dist = d.Length(), step = Speed(p) * Map.SpeedFactor(p.Pos, B.RoadBonus) * h;
-            if (dist < 1e-3f) { if (waypoint) route.RemoveAt(0); else if (seaTurn) p.SeaWay.RemoveAt(0); else p.Moving = false; continue; }
-            p.Facing = MathF.Atan2(d.Y, d.X);
-            if (dist <= step)
+            if (dist < 1e-3f && (waypoint || seaTurn)) { if (waypoint) route.RemoveAt(0); else p.SeaWay.RemoveAt(0); continue; }
+            if (dist > 1e-3f) p.Facing = MathF.Atan2(d.Y, d.X);
+            if (dist <= step || dist < 1e-3f)
             {
                 p.Pos = t;
                 if (waypoint) route.RemoveAt(0);
@@ -599,6 +601,7 @@ public sealed partial class Campaign
         }
         ArmiesDaily();
         WantsDaily(); // lords' wants (Wants.cs)
+        FavoursDaily();
         FactionAI();
         SiegesDaily();
         CastellansDaily(); // HD3

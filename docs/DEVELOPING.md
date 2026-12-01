@@ -539,6 +539,7 @@ The campaign was built in steps F1-F9 (see `docs/archive/CAMPAIGN_OVERHAUL.md`);
 | Events | `Events.cs`, `EventConditions.cs`, `EventVerbs.cs`, `EventDirector.cs`, `Data/events/*.json` | Storylets drawn at moments by the director; choices pay costs, roll checks, apply verbs. See 8.3. |
 | Houses, bonds, wants (LD0, LD2, LD4) | `Houses.cs`, `LordBonds.cs`, `Wants.cs` | Every lord has a house and kin; heirs come from the house. Bonds (kin, feud, friend, rival) add to `OpinionOf` and steer armies. Each lord wants one thing (`WantsDaily`); `HelpedWant` credits you when you bring it about. All on the kin dice `KRng`. |
 | Talk, halls, marriage (LD3, LD5, LD6) | `Talk.cs`, `Data/talk.json` | `TopicsFor` lists what can be raised, `CannotAsk` why not, `Odds` the chance, `Say` rolls it and `Grant` applies it. Lines are data (see 8.6). |
+| Favours and the audience | `Favours.cs`, `Audience.cs` | What lords owe, lend and do; the talk screen's spoken replies (docs/pre-demo/AUDIENCE.md) |
 | The roll and the company (L1-L8, C1-C14) | `Roll.cs`, `Natures.cs`, `Ties.cs`, `RollChoices.cs`, `Camp.cs`, `CampEvents.cs`, `CampTalk.cs`, `Remembered.cs`, `Legacy.cs` | Up to six named men a company (`Soldier` in `CompanyRecord.Roll`), each one man of his stack: faces, a nature, ties, deeds. Fates come from the battle (`RollFought`) or the dice (`RollFates`); `SyncRoll` keeps the roll inside the stacks. Your hand: `ChooseSergeant`, `Mention`, `Arm`, `Pension`, `MoveMan`. The camp, its events and talk read the roll; the fallen go to `S.Fallen`, cairns and the book; `S.LastFight` keeps the last battle for the party screen. Own dice `RollRng`. |
 | Pacing (F9) | `Pilot.cs`, `BalanceReport.cs` | A scripted captain plays headless; `--pacing` reports days per career stage. It also keeps the roll (chooses sergeants by nature, mentions the day's best man, pensions the old) and counts it. |
 
@@ -613,6 +614,13 @@ The command view runs at the battle's speed (`Speeds`, x0.25 to x3); the sim kee
 (`Battle.Guard`, `SelfGuard` in BattlePlayer.cs: he faces and blocks the nearest foe winding up at him, never parries or
 strikes; test `CaptainKeepsGuard`). To add an order to the deck: a `Cmd`, an `Info` entry, a case in `BattleScreen.Command`,
 and a line in `LayoutOrders` saying when it shows.
+
+**First person** (`BattleScreen.FirstPerson.cs`, `FpRig.cs`, `Puppet3D.FirstPerson.cs`, `Hud.Perspective.cs`). `FpRig` is headless and
+only reads the unit: each frame it finds the pose the sim asks for (a cut's path follows `SwingProgress`, so steel meets men when the
+sim says so), carries a change of pose over on a spring, and adds sway, stride and recoil. Hands are in camera space and drawn with
+a 62 degree lens of their own after clearing depth; `ReinHand` converts between the two lenses. `fpK` eases the camera from the
+shoulder into the head; `FirstPersonView` looks along a direction, never at a point near the eye (a shake would whip the view round).
+The wounds and the veil are screen drawing; nothing here may write to the sim (replays).
 
 ### 6.5 Controls
 

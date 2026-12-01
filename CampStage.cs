@@ -73,6 +73,13 @@ sealed partial class CampStage
         return new Vector2(g.X, g.Z);
     }
 
+    /// The ray through a pixel of the picture.
+    public (Vector3 O, Vector3 D) RayAt(float px, float py)
+    {
+        var vp = new Viewport(0, 0, Math.Max(1, w), Math.Max(1, h));
+        return (Eye, Vector3.Normalize(vp.Unproject(new Vector3(px, py, 1), proj, view, Matrix.Identity) - Eye));
+    }
+
     /// The camera's eye (for distances on the ground).
     public Vector3 EyeAt => Eye;
 

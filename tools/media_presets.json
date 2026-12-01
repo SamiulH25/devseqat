@@ -222,6 +222,106 @@
         "IRONFIELD_MEN": "280",
         "IRONFIELD_LEVELS": "4,4"
       }
+    },
+    "fixed-clash": {
+      "preset": "fixed-clash",
+      "seconds": 3,
+      "fps": 30,
+      "seed": 11,
+      "title": "Fixed Tripod: Melee Clash",
+      "alt": "Locked-off low telephoto shot of heavy melee combat",
+      "tags": [
+        "trailer",
+        "broll",
+        "fixed",
+        "melee"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "16.5,0,0",
+        "IRONFIELD_MEN": "260",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    },
+    "fixed-line": {
+      "preset": "fixed-line",
+      "seconds": 3,
+      "fps": 30,
+      "seed": 7,
+      "title": "Fixed Tripod: Shield Wall Impact",
+      "alt": "Locked-off flank shot along the shield wall as the lines collide",
+      "tags": [
+        "trailer",
+        "broll",
+        "fixed",
+        "line"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "17,0,0",
+        "IRONFIELD_MEN": "260",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    },
+    "fixed-charge": {
+      "preset": "fixed-charge",
+      "seconds": 3,
+      "fps": 30,
+      "seed": 21,
+      "title": "Fixed Tripod: Cavalry Charge",
+      "alt": "Locked-off low ground shot of heavy cavalry thundering past",
+      "tags": [
+        "trailer",
+        "broll",
+        "fixed",
+        "cavalry"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "15.5,0,0",
+        "IRONFIELD_MEN": "260",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    },
+    "fixed-volley": {
+      "preset": "fixed-volley",
+      "seconds": 3,
+      "fps": 30,
+      "seed": 14,
+      "title": "Fixed Tripod: Archer Volley",
+      "alt": "Locked-off shot behind archers loosing a volley into the sky",
+      "tags": [
+        "trailer",
+        "broll",
+        "fixed",
+        "archers"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "Hills",
+        "IRONFIELD_WEATHER": "17.2,0,0",
+        "IRONFIELD_MEN": "260",
+        "IRONFIELD_LEVELS": "4,4"
+      }
+    },
+    "fixed-wide": {
+      "preset": "fixed-wide",
+      "seconds": 4,
+      "fps": 30,
+      "seed": 19,
+      "title": "Fixed Tripod: Wide Battlefield Flow",
+      "alt": "Locked-off elevated shot of armies clashing and flanking across the river",
+      "tags": [
+        "trailer",
+        "broll",
+        "fixed",
+        "wide"
+      ],
+      "env": {
+        "IRONFIELD_GROUND": "river",
+        "IRONFIELD_WEATHER": "15,0.2,0.05",
+        "IRONFIELD_MEN": "280",
+        "IRONFIELD_LEVELS": "4,4"
+      }
     }
   }
 }

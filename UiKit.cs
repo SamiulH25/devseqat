@@ -299,6 +299,7 @@ static partial class Kit
         ["merge"] = new[] { "X.....X", "X.....X", "XX...XX", ".XX.XX.", "..XXX..", "...X...", "...X..." },
         ["relieve"] = new[] { "..X....", ".XXXXXX", "..X....", ".......", "....X..", "XXXXXX.", "....X.." },
         ["stakes"] = new[] { ".......", "..X..X.", ".X..X..", ".X..X..", "X..X..X", "X..X..X", "ooooooo" },
+        ["eye"] = new[] { ".......", "..XXX..", ".X.o.X.", "X.ooo.X", ".X.o.X.", "..XXX..", "......." },
         ["pause"] = new[] { ".......", ".XX.XX.", ".XX.XX.", ".XX.XX.", ".XX.XX.", ".XX.XX.", "......." },
         ["play"] = new[] { ".X.....", ".XX....", ".XXX...", ".XXXX..", ".XXX...", ".XX....", ".X....." },
     };

@@ -17,7 +17,7 @@ sealed partial class TitleScreen
     public void BeginMaker(Action done)
     {
         makerT = 0; makerDone = done;
-        kb = pkb = Keyboard.GetState(); ms = pms = Mouse.GetState();
+        kb = pkb = Inp.Keys(); ms = pms = Inp.Mouse();
         click = false;
     }
 

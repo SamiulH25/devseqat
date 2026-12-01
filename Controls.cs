@@ -138,7 +138,7 @@ public sealed class Controls
         [Act.Cast] = new[] { "P" }, [Act.Merge] = new[] { "," }, [Act.Slower] = new[] { "[" }, [Act.Faster] = new[] { "]" },
         [Act.Relieve] = new[] { "." }, [Act.SplitCompany] = new[] { "/" }, [Act.StandingOrder] = new[] { "=" },
         [Act.Horn] = new[] { "TILDE" }, [Act.CaptainWheel] = new[] { "Q" },
-        [Act.Dodge] = new[] { "Space" }, [Act.CameraView] = new[] { "F4" },
+        [Act.Dodge] = new[] { "Space" }, [Act.CameraView] = new[] { "V", "F4" },
         [Act.FieldCommand] = new[] { "CTRL" }, [Act.InfoMode] = new[] { "ALT" },
         [Act.LordsScreen] = new[] { "L" }, [Act.SkillsScreen] = new[] { "K" }, [Act.RealmScreen] = new[] { "R" },
         [Act.DivisionsScreen] = new[] { "V" }, [Act.AtlasScreen] = new[] { "M" }, [Act.SiegeScreen] = new[] { "B" },
@@ -163,7 +163,7 @@ public sealed class Controls
         [Act.Cast] = "CAST (CASTERS, COMMAND VIEW)", [Act.Merge] = "FOLD SELECTED INTO THE FULLEST",
         [Act.Slower] = "BATTLE SLOWER", [Act.Faster] = "BATTLE FASTER", [Act.Relieve] = "RELIEVE (FRESH TAKES THE TIRED'S PLACE)", [Act.SplitCompany] = "SPLIT A COMPANY IN TWO", [Act.StandingOrder] = "STANDING ORDER (CYCLE)",
         [Act.Horn] = "SOUND THE HORN (OFFICERS' PLANS)", [Act.CaptainWheel] = "CAPTAIN'S RING (HOLD; TAP = COUCH)",
-        [Act.Dodge] = "SIDESTEP / DODGE (ON FOOT)", [Act.CameraView] = "COMBAT CAMERA (OTS / CLOSE / 1ST)",
+        [Act.Dodge] = "SIDESTEP / DODGE (ON FOOT)", [Act.CameraView] = "FIRST / THIRD PERSON (FIELD)",
         [Act.FieldCommand] = "COMMAND MODE (FIELD)", [Act.InfoMode] = "INFO MODE (HOLD)",
         [Act.LordsScreen] = "LORDS AND COMPANIONS (MAP)", [Act.SkillsScreen] = "THE CAPTAIN (MAP)", [Act.RealmScreen] = "THE REALMS (MAP)",
         [Act.DivisionsScreen] = "DIVISIONS (MAP)", [Act.AtlasScreen] = "REALM MAP (MAP)", [Act.SiegeScreen] = "YOUR SIEGE (MAP)", [Act.InventoryScreen] = "KIT AND BAGGAGE (MAP)", [Act.QuestsScreen] = "QUESTS (MAP)", [Act.CampScreen] = "THE CAMP (MAP)", [Act.LegendScreen] = "YOUR LEGEND (MAP)",
@@ -236,8 +236,22 @@ public sealed class Controls
                 }
         }
         catch (Exception e) { c.Problems.Add("CONTROLS.JSON: " + e.Message); }
+        c.Refresh();
         return c;
     }
+
+    /// A file written while F4 alone changed the view gets today's keys, unless its V is spoken for in the fight view.
+    internal void Refresh()
+    {
+        var v = new Bind(Keys.V, null);
+        if (Binds[Act.CameraView] is not [{ Key: Keys.F4 }]) return;
+        foreach (var a in Enum.GetValues<Act>())
+            if (a is not (Act.Spacing or Act.DivisionsScreen) && Binds.TryGetValue(a, out var l) && l.Contains(v)) return;
+        Binds[Act.CameraView].Insert(0, v);
+    }
+
+    /// Two actions answer to one key (each in its own view).
+    public bool Share(Act a, Act b) => Binds.TryGetValue(a, out var x) && Binds.TryGetValue(b, out var y) && x.Any(y.Contains);
 
     public static void WriteDefaults(string path)
     {

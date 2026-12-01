@@ -322,6 +322,8 @@ public sealed class Party
     public List<int> Captives = new();   // lords you hold for ransom
     /// A vassal's standing order from you (F6): "defend" your lands, "follow" you, or join the realm's "host".
     public string Order = "";
+    /// Rides with you until then, as a favour (Favours.cs).
+    public float RideUntil;
     public bool Captive;                 // a lord held by you
     public float Food = 10;              // days of food (yours; lords are fed by their faction)
     public int SiegeTarget = -1;         // the settlement this party is besieging
@@ -807,6 +809,10 @@ public sealed class CampaignState
     public int RiteDay, RelicCharges;
     public bool Relic;
     public Dictionary<string, int> Tally = new();
+    /// Favours (Campaign/Favours.cs): men lent you, crowns borrowed, realms that let you pass and lords who gave their word (until).
+    public List<LentMen> Lent = new();
+    public List<Loan> Loans = new();
+    public SortedDictionary<int, float> Passage = new(), Parole = new();
     public float FarSightUntil;
     /// Lords, companions, wanderers and you (F3); CaptainChar is your own record.
     /// Wells consecrated or bound, by site id (docs/archive/ARCANA.md AR2); the rest are as the map made them.
@@ -1137,7 +1143,7 @@ public sealed class Balance
     public float BearsPerWild = 0.12f, BearSpawnChance = 0.1f, BearMen = 2, BountyBear = 120;
     /// Wyverns: how many at the start, one more every WyvernEvery days up to WyvernMax, the daily chance a missing one comes
     /// to roost, wyverns in each (base men), and the bounty.
-    public float WyvernStart = 0, WyvernEvery = 75, WyvernMax = 0, WyvernSpawnChance = 0f, WyvernMen = 1, BountyWyvern = 450;
+    public float WyvernStart = 1, WyvernEvery = 75, WyvernMax = 4, WyvernSpawnChance = 0.25f, WyvernMen = 1, BountyWyvern = 450;
     /// The hourly chance a troll or wyvern with no prey in sight picks a village to ravage.
     public float MonsterRavageChance = 0.12f;
     public float HorseCostRate = 0.5f;

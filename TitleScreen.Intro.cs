@@ -24,7 +24,7 @@ sealed partial class TitleScreen
         if (ShotsDir != null) return;
         introT = whole && Settings.Current.Cinematics ? 0 : MenuAt;
         idle = 0;
-        kb = pkb = Keyboard.GetState(); ms = pms = Mouse.GetState(); // the key that brought us here is not a key to skip it
+        kb = pkb = Inp.Keys(); ms = pms = Inp.Mouse(); // the key that brought us here is not a key to skip it
         click = false;
     }
 

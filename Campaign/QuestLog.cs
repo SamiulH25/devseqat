@@ -24,6 +24,13 @@ public sealed partial class Campaign
     public List<QuestView> QuestList()
     {
         var list = S.Contracts.OrderByDescending(c => c.Ready).ThenBy(c => c.Deadline).Select(c => View(c, "ACTIVE")).ToList();
+        // What you promised lords, owe them, and have of theirs (Favours.cs).
+        foreach (var ch in S.Characters.Where(c => c.Promise != "" && c.Promise == c.Want && !c.Dead && c.Kind == "lord"))
+            list.Add(new QuestView(-2, WantTask(ch).Task, ch.Name, WantTask(ch).Place, WantTask(ch).Place == null ? "" : "the place", 0, (ch.PromiseDay + PromiseDays - 1) * 24, "ACTIVE", false));
+        foreach (var l in S.Loans)
+            if (CharacterById(l.Lord) is Character ch) list.Add(new QuestView(-2, $"Repay {l.Amount} crowns", ch.Name, PartyOfChar(ch)?.Pos, ch.Name, 0, l.Due, "ACTIVE", false));
+        foreach (var l in S.Lent)
+            if (CharacterById(l.Lord) is Character ch) list.Add(new QuestView(-2, $"Bring {ch.Name}'s men home alive", ch.Name, null, "", 0, l.Until, "ACTIVE", false));
         list.AddRange(S.Settlements.Where(s => s.Offers.Count > 0)
             .SelectMany(s => s.Offers.Where(o => o.Deadline > S.Hours && OfferValid(o)).Select(o => (s, o)))
             .OrderBy(x => Vector2.Distance(x.s.Pos, Player.Pos)).Take(8)

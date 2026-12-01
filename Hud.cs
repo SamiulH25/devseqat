@@ -68,6 +68,7 @@ sealed partial class Hud
     public AttackDir Aim;
     public Matrix View, Proj;
     public float CamYaw;
+    public bool FirstPerson;
     public Vector2 CamFocus;
     public Point Mouse;
     public Rectangle? Box;
@@ -350,6 +351,8 @@ sealed partial class Hud
             DrawInteractPrompt();
             SwingWords();
             OrderToast();
+            WoundMarks();
+            PerspectiveChip();
             ControlHints();
             FightHints();
         }
@@ -615,6 +618,7 @@ sealed partial class Hud
     void Banners()
     {
         if (B.Options.Duel) return;
+        if (FirstPerson && !Command && !FieldCommand && !InfoMode) return;
         var vp = new Viewport(0, 0, W, H);
         var mine = Mine;
         // Place chosen and hovered badges first so they keep their spot; overlaps step upward cleanly.

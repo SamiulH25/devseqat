@@ -101,7 +101,6 @@ sealed partial class BattleScreen
     // CR1/P3.1 combat camera state: critically damped focus height, speed-reactive pullback, dynamic FOV, camera mode (0=OTS, 1=close duel, 2=first-person).
     float camFocusY, camFocusYVel, camShoulder = 0.68f, camSpeedPull, camFov = 62f;
     bool camInit;
-    int camMode;
 
     bool wheelDown;
     float wheelSince;
@@ -125,7 +124,7 @@ sealed partial class BattleScreen
     readonly string? shotDir = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS") is { Length: > 0 } sd ? sd : null;
     // IRONFIELD_SHOTS_FROM=clash starts the script at the melee clashes (docs/archive/MELEE.md), =magic at the magic scenes,
     // =spectacle at the spectacle scenes (docs/archive/SPECTACLE.md), skipping the rest.
-    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "sergeants" => 117, "hud" => 125, "pillar3" => 310, "pillar4" => 320, _ => 0 }, shotFrames;
+    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "sergeants" => 117, "hud" => 125, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
     string? pendingShot;
     bool shotWheel, hudHidden;
     /// The captain's ring (hold its key in the fight view): open, held since, a choice waiting to go into the next input.
@@ -214,8 +213,8 @@ sealed partial class BattleScreen
         yaw = MathHelper.PiOver2;
         pitch = 0.3f;
         paused = menuOpen = helpOpen = wheelOpen = fieldCommand = infoMode = false;
-        kb = pkb = Keyboard.GetState();
-        ms = pms = Mouse.GetState();
+        kb = pkb = Inp.Keys();
+        ms = pms = Inp.Mouse();
         if (s.Options.Duel)
         {
             // Single combat (P2): no lines to draw up, straight into your own eyes.
@@ -335,8 +334,8 @@ sealed partial class BattleScreen
         blend = 0;
         paused = menuOpen = helpOpen = wheelOpen = fieldCommand = infoMode = false;
         SetCommand(false);
-        kb = pkb = Keyboard.GetState();
-        ms = pms = Mouse.GetState();
+        kb = pkb = Inp.Keys();
+        ms = pms = Inp.Mouse();
         if (cfg.Mode == QuickBattleMode.Duel || cfg.SkipDeploy)
         {
             deploying = false;
@@ -384,8 +383,8 @@ sealed partial class BattleScreen
         blend = 0;
         paused = menuOpen = helpOpen = wheelOpen = fieldCommand = infoMode = false;
         SetCommand(false);
-        kb = pkb = Keyboard.GetState();
-        ms = pms = Mouse.GetState();
+        kb = pkb = Inp.Keys();
+        ms = pms = Inp.Mouse();
         // A quick battle opens deployed, like a campaign one: draw up, hand companies to sergeants, set horn plans
         // (docs/archive/SERGEANTS.md). Shot runs start straight in, except the sergeants' shots.
         if (shotDir == null || Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") == "sergeants") StartDeployment();
@@ -444,7 +443,7 @@ sealed partial class BattleScreen
     {
         if (BrollFixedDt() is float bdt) dt = bdt;
         pkb = kb; pms = ms;
-        kb = Keyboard.GetState(); ms = Mouse.GetState();
+        kb = Inp.Keys(); ms = Inp.Mouse();
         realTime += dt;
         if (film != null) { FilmUpdate(dt); return; } // BattleScreen.Film.cs
         if (battle.Winner >= 0 && !replaySaved && shotDir == null)
@@ -468,7 +467,7 @@ sealed partial class BattleScreen
         if (deploying && !battle.Options.Duel) Tips.Show("deploy", $"Deployment. Select a company (click its card or press 1-9), then hold RMB and drag to draw its line.\nDrag chosen companies to move them, {ctl.First(Act.RotateLeft)}/{ctl.First(Act.RotateRight)} to turn them. They stand behind the blue line. Press ENTER (or START BATTLE) to begin.");
         else if (!command && battle.Player.Active)
         {
-            Tips.Show("field", $"Field view: you fight. On horseback {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} rein, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Sprint)} gallops.\nMove the mouse to choose a swing direction, {ctl.First(Act.Attack)} to attack, {ctl.First(Act.Block)} to block (match the red mark to parry).\n{ctl.First(Act.CommandView)}: command the whole field. {ctl.First(Act.Help)}: all the keys.");
+            Tips.Show("field", $"Field view: you fight. On horseback {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} rein, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Sprint)} gallops.\nMove the mouse to choose a swing direction, {ctl.First(Act.Attack)} to attack, {ctl.First(Act.Block)} to block (match the red mark to parry).\n{ctl.First(Act.CameraView)}: see through his eyes, or from behind him. {ctl.First(Act.CommandView)}: command the whole field. {ctl.First(Act.Help)}: all the keys.");
             if (battle.Time > 6) Tips.Show("listen", $"Your men listen in groups: 1 left, 2 centre, 3 right of the foot, 4 bows, 5 horse, 0 all. {ctl.First(Act.Charge)} sends them at the company you look at.\nHold {ctl.First(Act.HoldPosition)} and let go: they draw up on the ground you look at. Hold {ctl.Name(Act.OrderWheel)}: the order ring.");
         }
         if (command && !deploying)
@@ -563,8 +562,9 @@ sealed partial class BattleScreen
         battle.Commanding = command;
 
         // The opening sweep runs until it ends or you press anything.
-        if (intro >= 0) { intro += dt; if (intro > IntroTime || LmbPressed || Keyboard.GetState().GetPressedKeyCount() > 0) intro = -1; }
+        if (intro >= 0) { intro += dt; if (intro > IntroTime || LmbPressed || Inp.Keys().GetPressedKeyCount() > 0) intro = -1; }
         if (battle.Winner >= 0) ending = ending < 0 ? 0 : ending + dt;
+        if (BrollActive) { deploying = false; paused = false; }
         float scale = paused || menuOpen || helpOpen || deploying ? 0 : wheelOpen || capWheel ? RingTimeScale : 1; // the rings slow the field while you choose
         scale *= Speeds[speed];
         if (Ending && !pursuing) scale = 0.5f; // the last moments of the fight, slowed, before the result
@@ -588,7 +588,7 @@ sealed partial class BattleScreen
         else if (scale > 0)
         {
             // Fixed-timestep accumulator (60 Hz) avoids both over-ticking above 60 fps and the 2x-tick cliff at 59 fps.
-            const float FixedDt = 1f / 60f;
+            float FixedDt = 1f / 60f * (Clip.On ? MathF.Min(1, Clip.Speed) : 1); // a clip's slow motion steps finer
             simAcc = MathF.Min(simAcc + dt * scale, FixedDt * 8f);
             bool stepped = false;
             int simTicks = 0;

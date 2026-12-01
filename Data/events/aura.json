@@ -79,10 +79,10 @@
     {
       "id": "rival_end", "scene": "court",
       "title": "{rival}",
-      "text": "There is news of {rival} from the chapter house, and the messenger will not tell you what it is until you have read the letter.",
+      "text": "A sealed letter arrives from the chapter house about {rival}'s standing, asking whether you will answer in person or by reply.",
       "choices": [
-        { "label": "Ride to him", "outcome": { "text": "You go yourself.", "do": ["rival_fate"] } },
-        { "label": "Read it where you stand", "outcome": { "text": "You break the seal.", "do": ["rival_fate"] } }
+        { "label": "Ride to the chapter house", "outcome": { "text": "You ride out to meet {rival} face to face.", "do": ["rival_fate"] } },
+        { "label": "Break the seal and read it here", "outcome": { "text": "You break the seal on the road and read the chapter's verdict.", "do": ["rival_fate"] } }
       ]
     }
   ]

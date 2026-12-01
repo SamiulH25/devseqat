@@ -122,7 +122,7 @@
     {"topic": "other", "manner": "Devout", "when": "sworn", "text": "We swore it before the saints, {other} and I. They have kept us so far."},
     {"topic": "other", "manner": "Blunt", "when": "sworn", "text": "I'd die for {other}. {other} knows. We don't go on about it."},
     {"topic": "other", "manner": "Brooding", "when": "sworn", "text": "If {other} falls, captain, do not send me out that day. I ask you now, while I can ask."},
-    {"topic": "other", "manner": "Merry", "when": "sworn", "text": "Sworn to {other}, I am! We share everything. I have seen worse of it than you'd believe."},
+    {"topic": "other", "manner": "Merry", "when": "sworn", "text": "Sworn to {other}, I am! We share everything, even the short watch and the thin stew."},
     {"topic": "other", "manner": "Gruff", "when": "clash", "text": "{other} and I don't eat at the same fire. Leave it so."},
     {"topic": "other", "manner": "Wry", "when": "clash", "text": "{other} is proof that the saints make things in a hurry."},
     {"topic": "other", "manner": "Earnest", "when": "clash", "text": "I try to think well of {other}. I have to begin again each morning."},
@@ -194,7 +194,7 @@
       "a0": {"text": "It was raining. We had one cloak. ... Thank you. I had not thought of the cloak.", "choices": [{"label": "Good night, then."}]},
       "a1": {"text": "Deep, then. So the weather has to work for it.", "choices": [{"label": "We'll speak again."}]},
       "a2": {"text": "Yes, captain. It is always later.", "choices": [{"label": "That will do for tonight."}]},
-      "a3": {"text": "I will go and tell the mother. Somebody should who was there.", "choices": [{"label": "Get some rest."}]}
+      "a3": {"text": "I will go and tell {fallen}'s mother. Somebody who was there should.", "choices": [{"label": "Get some rest."}]}
     }},
     {"id": "c_fell", "context": "companion", "trigger": "fell", "nodes": {
       "open": {"text": "I went to say something to {fallen} this morning. I had the first word out.", "choices": [{"label": "I did the same.", "do": ["bond:3", "spirits:2"], "next": "a0"}, {"label": "It was a good death.", "do": ["bond:0.5"], "next": "a1"}, {"label": "Drink to them with me.", "do": ["bond:3", "spirits:3", "cohesion_all:0.5"], "next": "a2", "goldCost": 10}, {"label": "Who takes up the work?", "do": ["bond:1", "xp:2"], "next": "a3"}]},
@@ -224,7 +224,7 @@
       "a2": {"text": "Some will take you at your word, captain. They are good at that.", "choices": [{"label": "That will do for tonight."}]}
     }},
     {"id": "c_low", "context": "companion", "trigger": "low", "nodes": {
-      "open": {"text": "I will say it plainly. I am in a bad place, captain. It is nothing you can hit. I thought you had better know before it matters.", "voices": {"Gruff": "Not sleeping. Not right. Telling you so you know. That's all.", "Merry": "I've been doing the voices and the jokes, captain, and there's nobody in there doing them. Do you know what I mean?", "Wry": "I find I have stopped being funny. The men have not noticed, which is worse.", "Blunt": "I'm bad, captain. In the head. I don't know how to say it nicer."}, "choices": [{"label": "Tell me. I have all night.", "do": ["bond:6", "spirits:5"], "next": "a0"}, {"label": "Go home a while. Come back when you can.", "do": ["bond:3", "leave"], "next": "a1"}, {"label": "Work is the cure for it.", "do": ["bond:0.5", "spirits:1", "xp:2"], "next": "a2"}, {"label": "Keep it off the field.", "do": ["bond:-2", "spirits:-2"], "next": "a3"}]},
+      "open": {"text": "I will say it plainly. My head is not right, captain. It is nothing you can hit with a sword. I thought you had better know before it matters.", "voices": {"Gruff": "Not sleeping. Not right. Telling you so you know. That's all.", "Merry": "I've been doing the voices and the jokes, captain, and there's nobody in there doing them. Do you know what I mean?", "Wry": "I find I have stopped being funny. The men have not noticed, which is worse.", "Blunt": "I'm bad, captain. In the head. I don't know how to say it nicer."}, "choices": [{"label": "Tell me. I have all night.", "do": ["bond:6", "spirits:5"], "next": "a0"}, {"label": "Go home a while. Come back when you can.", "do": ["bond:3", "leave"], "next": "a1"}, {"label": "Work is the cure for it.", "do": ["bond:0.5", "spirits:1", "xp:2"], "next": "a2"}, {"label": "Keep it off the field.", "do": ["bond:-2", "spirits:-2"], "next": "a3"}]},
       "a0": {"text": "... That is most of it. It sounds smaller out loud. Good.", "choices": [{"label": "We'll speak again."}]},
       "a1": {"text": "You would let me? Then I will come back. I want you to know that I will.", "choices": [{"label": "That will do for tonight."}]},
       "a2": {"text": "It has been. I will try it again.", "choices": [{"label": "Get some rest."}]},
@@ -252,7 +252,7 @@
       "a2": {"text": "Because when the line bent, I looked back, and one face was looking at me and not at the gap behind.", "choices": [{"label": "That will do for tonight."}]}
     }},
     {"id": "c_named", "context": "companion", "trigger": "named", "nodes": {
-      "open": {"text": "A word for {man}. I saw what was done out there. {man} will never say it, so I am saying it.", "choices": [{"label": "It will be set down. Tell {man} so.", "do": ["mention", "bond:2", "spirits:1"], "next": "a0"}, {"label": "I will watch for it next time.", "do": ["bond:1"], "next": "a1"}]},
+      "open": {"text": "A word for {man}. I saw how {man} held the line out there. {man} will never boast of it, so I am saying it.", "choices": [{"label": "It will be set down. Tell {man} so.", "do": ["mention", "bond:2", "spirits:1"], "next": "a0"}, {"label": "I will watch for it next time.", "do": ["bond:1"], "next": "a1"}]},
       "a0": {"text": "I will. {man} will go red as a brick.", "choices": [{"label": "We'll speak again."}]},
       "a1": {"text": "Watch the left, then. That is where it will be.", "choices": [{"label": "That will do for tonight."}]}
     }},
@@ -269,7 +269,7 @@
     }},
     {"id": "c_sell_prisoners", "context": "companion", "trigger": "sell_prisoners", "nodes": {
       "open": {"text": "You sold them. They had laid down their swords to us because we said they could. My voice was one of those that said it.", "choices": [{"label": "You gave your word and I broke it. I am sorry.", "do": ["bond:4", "opinion:3"], "next": "a0"}, {"label": "They would have done the same to us.", "do": ["bond:0.5"], "next": "a1"}, {"label": "They were mine to sell.", "do": ["bond:-3", "opinion:-3"], "next": "a2"}]},
-      "a0": {"text": "Do not make me give it again unless you mean to keep it.", "choices": [{"label": "Good night, then."}]},
+      "a0": {"text": "Do not make me give my word again unless you mean to keep it.", "choices": [{"label": "Good night, then."}]},
       "a1": {"text": "That was the difference I had in mind, captain.", "choices": [{"label": "We'll speak again."}]},
       "a2": {"text": "So they were. So are we all, I suppose.", "choices": [{"label": "That will do for tonight."}]}
     }},

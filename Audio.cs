@@ -101,6 +101,9 @@ sealed partial class AudioEngine
         catch (Exception e) { Console.WriteLine("audio: " + e.Message); }
     }
 
+    /// Every cue and bed is made (a clip waits for them before it starts).
+    public bool Loaded => bedData.Count == Enum.GetValues<Bed>().Length;
+
     bool Ready(Cue c)
     {
         if (near.ContainsKey(c)) return true;
@@ -168,7 +171,9 @@ sealed partial class AudioEngine
         if (v == last && set.Length > 1) v = (v + 1) % set.Length;
         lastVersion[c] = v;
         float spread = AudioAssets.CuePitchSpread(c, Synth.InWorld(c) ? 0.12f : 0.04f);
-        set[v].Play(Math.Clamp(volume * Sfx, 0, 1), (pick.NextSingle() - 0.5f) * spread, Math.Clamp(pan, -1, 1));
+        float pitch = (pick.NextSingle() - 0.5f) * spread;
+        if (Clip.On) { Clip.Sound(distant && cueData[c].Far is { } fd ? fd[v] : cueData[c].Near[v], Math.Clamp(volume * Settings.Current.SfxVolume, 0, 1), pitch, pan); return; }
+        set[v].Play(Math.Clamp(volume * Sfx, 0, 1), pitch, Math.Clamp(pan, -1, 1));
     }
 
     public void PlayAt(Cue c, Vector3 at, Vector3 listener, Vector3 right, float range = 70, bool priority = false)
@@ -343,7 +348,8 @@ sealed partial class AudioEngine
             var (i, level, want) = beds[b];
             want = MathF.Max(0, want - dt); // asked again by the screen every 0.1 s in battle, else fade over ~1 s
             level = BedStep(level, want, dt);
-            i.Volume = Math.Clamp(level * BedGain(b) * Amb * bedDuck, 0, 1);
+            i.Volume = Clip.On ? 0 : Math.Clamp(level * BedGain(b) * Amb * bedDuck, 0, 1);
+            if (Clip.On) Clip.Bed(b, bedData[b], level * BedGain(b) * Settings.Current.AmbienceVolume * bedDuck);
             beds[b] = (i, level, want);
         }
     }

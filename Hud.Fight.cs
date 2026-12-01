@@ -261,7 +261,7 @@ sealed partial class Hud
         for (int i = 0; i < count; i++)
         {
             var u = nearbyEnemies[i].U;
-            float headY = (u.Mounted ? 2.78f : 2.12f) * u.Type.Size;
+            float headY = (u.Mounted ? 2.78f : FirstPerson ? 1.78f : 2.12f) * u.Type.Size;
             var sp = vp.Project(new Vector3(u.Pos.X, B.Terrain.Height(u.Pos) + headY, u.Pos.Y), Proj, View, Matrix.Identity);
             if (sp.Z is <= 0 or >= 1) continue;
             int bw = U(u.IsLeader ? 48 : 38), bh = U(u.IsLeader ? 6 : 5);
@@ -421,7 +421,7 @@ sealed partial class Hud
             Frame(r, on ? Gold : Color.White * 0.22f, U(on ? 2 : 1));
             kit.Icon(info.Icon, r.Center.X - U(10), r.Y + (on ? U(8) : U(5)), on ? Gold : Style.Text, 3);
             TextC(info.Short, r.Center.X, r.Bottom - U(12), on ? Gold : Color.White, 1);
-            if (info.Key is Act k && Ctl.Name(k) is { Length: <= 2 } kn)
+            if (info.Key is Act k && Ctl.Name(k) is { Length: <= 2 } kn && !(k == Act.Spacing && Ctl.Share(k, Act.CameraView)))
             {
                 if (on) { var kb = new Rectangle(r.Right - TW(kn, 1) - U(6), r.Y + U(2), TW(kn, 1) + U(4), U(10)); Rect(kb, Gold); TextR(kn, r.Right - U(4), r.Y + U(3), Kit.IronDark, 1); }
                 else TextR(kn, r.Right - U(3), r.Y + U(3), Style.Text * 0.85f, 1);

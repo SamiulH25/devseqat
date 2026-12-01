@@ -173,5 +173,6 @@ if (args.Contains("--selftest"))
 }
 
 Ironfield.CrashLog.Install();
+Ironfield.Clip.SizeWindow();
 using var game = new Ironfield.ScreenHost();
 game.Run();

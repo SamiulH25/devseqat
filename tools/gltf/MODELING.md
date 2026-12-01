@@ -151,3 +151,13 @@ These targets mean the current pack is already too dense; do not treat "same cos
 8. If the runtime mapping changed, update `Mesh3D.cs` in the same change and add/extend validation or a self-test where practical.
 
 The reference PNGs in `tools/gltf/reference/` are art-direction targets for silhouette, construction and restraint, not permission to copy every small shape or raise density. When the references and this contract disagree, this contract wins; when a technically valid model still reads as generic, `STYLE.md` wins over the audit.
+
+## People (parts/people.mjs)
+
+Human heads, noses, brows, hair, beards, scars, crowns and gowns are sculpted from the painted portrait's measures (`PortraitBust.cs`
+`HeadHalf`, `Z`, `Hairline`): change the portrait's shape and change `measures` here with it. Men's parts are `head_*`, `hair_*`...,
+women's `head_f_*`, `hair_f_*`... The helms' parts in `heads.mjs` were replaced in Blockbench, so build this module alone and merge it
+(`node build_parts.mjs out/people.glb --only people`, then `node merge_pack.mjs out/people.glb merged.bin`): never `build_partial.mjs heads`
+or `build-all`, which would put the old helms back. Skin and hair of these parts take no surface texture (set at load in Mesh3D.cs).
+Compare with the portraits: `IRONFIELD_FACES=/dir`. The audit's envelope complains of `crown`, `crown_f` (a circlet sits at the brow)
+and `skirt_gown` (it hangs to the ground, below the body frame's y = 0): expected.

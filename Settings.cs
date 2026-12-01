@@ -37,6 +37,11 @@ public sealed class Settings
     public bool HitPause = true;
     /// Melee direction control: false = mouse-flick (default, lock-on-press), true = movement keys (WASD).
     public bool MoveDirControl;
+    /// The fight view is through the captain's eyes (BattleScreen.FirstPerson.cs), as you last left it.
+    public bool FirstPerson;
+    /// First person: its field of view (degrees, top to bottom), how much the head moves with the stride, blood on the lens.
+    public float FirstPersonFov = 74, HeadBob = 1;
+    public bool ScreenBlood = true;
     /// How much of the news the campaign feed shows (Campaign.Log levels): Yours, Notable or Everything.
     public LogLevel LogLevel = LogLevel.Notable;
     /// The battle's one cinematic moment (docs/archive/SPECTACLE.md): a great working, a breakthrough or a clash slows the view

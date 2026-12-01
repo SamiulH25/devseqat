@@ -103,4 +103,47 @@ public static partial class SelfTest
         troll = big.Units[0];
         return b;
     }
+
+    /// The hands in first person: every grip stays before the eye through a whole fight, and nothing jumps in a frame.
+    static void FirstPersonHands()
+    {
+        var sound = new FpRig.Scene(0, 1 / 60f, 0, 0, 1, 0, false, 0.2f, false);
+        foreach (var w in new[] { "sword", "greatsword", "spear", "lance", "bow", "crossbow", "javelin", "staff", "sling" })
+            foreach (bool shield in new[] { false, true })
+            {
+                var u = new Unit { Type = Troops.Get("men_at_arms").Clone() };
+                u.Type.Look = u.Type.Look with { Weapon = w };
+                u.Ammo = 5;
+                var rig = new FpRig();
+                var last = Vector3.Zero;
+                float worst = 0, far = 0;
+                int frame = 0;
+                void Run(int frames, Action<float> pose)
+                {
+                    for (int i = 0; i < frames; i++, frame++)
+                    {
+                        pose((i + 1f) / frames);
+                        rig.Step(u, sound with { Time = frame / 60f, Yaw = 0.4f * MathF.Sin(frame * 0.05f), Shield = shield });
+                        Check(float.IsFinite(rig.Hand.Length() + rig.Off.Length() + rig.Shield.Length() + rig.Roll) && MathF.Abs(rig.Dir.Length() - 1) < 0.01f, $"{w}: the hands are somewhere");
+                        if (frame > 30) worst = MathF.Max(worst, Vector3.Distance(rig.Hand, last));
+                        last = rig.Hand;
+                        far = MathF.Max(far, rig.Hand.Length());
+                    }
+                }
+                Run(60, _ => { });
+                foreach (var d in Enum.GetValues<AttackDir>())
+                {
+                    Run(20, _ => { u.Action = UnitAction.Block; u.GuardDir = d; });
+                    Run(20, t => { u.Action = UnitAction.None; u.Swing = d; u.Charging = true; u.Charge = t; });
+                    Run(8, _ => { u.Charging = false; u.Action = UnitAction.Windup; u.WindupDuration = 0.13f; });
+                    Run(12, t => { u.Action = UnitAction.Active; u.SwingProgress = t; });
+                    Run(20, t => { u.Action = UnitAction.Recover; u.ActionTimer = 0.4f * (1 - t); u.Bounced = d == AttackDir.Right; });
+                    Run(10, _ => { u.Action = UnitAction.Stagger; rig.Jolt(new Vector3(1, -1, -1), new Vector3(40, 40, 40)); });
+                }
+                Check(worst < 0.25f, $"{w}: the hand never leaps ({worst:0.00} m in a frame)");
+                Check(far < 1.1f, $"{w}: the hand stays at the end of an arm ({far:0.00} m)");
+                if (Look.GripOf(w) is Grip.One or Grip.Two)
+                    Check(FpRig.Path(AttackDir.Left, 0, false).Hand.X < 0 && FpRig.Path(AttackDir.Left, 1, false).Hand.X > 0 && FpRig.Path(AttackDir.Right, 0, false).Hand.X > 0, "a cut goes from its own side to the other");
+            }
+    }
 }

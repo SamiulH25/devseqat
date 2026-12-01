@@ -45,7 +45,7 @@ public sealed partial class Campaign
     public static readonly (Rank Rank, string How, string Opens)[] Ladder =
     {
         (Rank.FreeCompany, "THE START", "WORK AND PAY FOR YOUR MEN FROM ANY REALM"),
-        (Rank.SwornSword, $"SERVE ONE REALM {SwornDays:0} DAYS AND {SwornDeeds} DEEDS", "FULL REALM PAY (85%), HALF-PRICE RECRUITS, A PERK"),
+        (Rank.SwornSword, $"SERVE ONE REALM {SwornDays:0} DAYS AND {SwornDeeds} DEEDS", "REALM PAY (85%), HALF-PRICE RECRUITS, A PERK"),
         (Rank.Vassal, $"SWEAR FEALTY: {VassalRenown:0} RENOWN, LIEGE OPINION {VassalOpinion:+0}", "LAND FOR YOUR MEN, A VOTE, A GUARD"),
         (Rank.Lord, $"HOLD {LordFiefs} FIEFS, {LordRenown:0} RENOWN", "A HALL FOR THE COMPANY, WARS, GUARD 25"),
         (Rank.Marshal, $"{MarshalRenown:0} RENOWN, THE COUNCIL'S VOTE", "THE REALM MARCHES WITH YOU, A MOUNTED GUARD"),
@@ -168,7 +168,7 @@ public sealed partial class Campaign
             fs.Pending.Add(new Grant { Seat = s.Id, Captor = captor });
             if (!Captain.Fealty)
             {
-                fs.Pending[^1].Captor = -1;
+                fs.Pending[^1].Captor = Backed(f, "fief")?.Id ?? -1; // claimed for the lord you promised land
                 float purse = s.Kind == SettlementKind.Town ? 300 : 200;
                 S.Gold += purse;
                 Log($"The {FactionNames[f]} pay you a captor's purse of {purse:0} crowns for {s.Name}.");
@@ -249,7 +249,7 @@ public sealed partial class Campaign
         if (candidates.Count == 0) return null;
         foreach (var (who, weight) in Voters(f))
         {
-            Character pick = who == Me
+            Character pick = Pledged(who, candidates) is Character sworn ? sworn : who == Me
                 ? candidates.Contains(Me) ? Me : candidates.OrderByDescending(c => OpinionOfYou(c)).First()
                 : candidates.OrderByDescending(c => score(who, c)).ThenBy(c => c.Id).First();
             tally[pick.Id] += weight;
@@ -317,6 +317,12 @@ public sealed partial class Campaign
                     .OrderBy(SeatsOf).ThenBy(c => c.Id).Take(2).ToList();
                 if (captor != null && !cands.Contains(captor) && (captor != Me || Captain.Fealty)) cands.Add(captor);
                 if (mine && Captain.Fealty && !cands.Contains(Me)) cands.Add(Me);
+                // A lord you promised land: you stand aside, and what you took is claimed in his name.
+                if (mine && Backed(f, "fief") is Character claim && PartyById(claim.PartyId) is { Captive: false })
+                {
+                    if (!cands.Contains(claim)) cands.Add(claim);
+                    if (cands.Remove(Me)) { Me.Pledge = claim.Id; if (captor == Me) captor = claim; }
+                }
                 winner = Vote(f, cands, (v, c) => Liking(v, c) + (c == captor ? 20 : 0) - 10 * SeatsOf(c) + (c.Want == "fief" && v == c ? 15 : 0), out _);
                 if (winner != null && ruler != null)
                     foreach (var lost in cands.Where(c => c != winner && c != Me)) Remember(lost, ruler, "the council passed me over", -4);
@@ -326,6 +332,7 @@ public sealed partial class Campaign
             seat.Owner = owner;
             foreach (var v in S.Settlements.Where(v => v.Province == seat.Province && v.Kind == SettlementKind.Village)) v.Owner = owner;
             if (winner != Me && PartyById(winner.PartyId) is Party lp) lp.HomeId = seat.Id;
+            if (winner != Me && winner.Promise == "fief" && winner.Want == "fief") WantMet(winner, "you won me land");
             said.Add(winner == Me ? $"{seat.Name} is granted to you." : $"{seat.Name} is granted to {winner.Name}.");
             if (winner == Me || captor == Me) touched = true;
         }
@@ -344,11 +351,17 @@ public sealed partial class Campaign
             bool standing = mine && Captain.Fealty && Captain.Renown >= MarshalRenown && MyPeer >= Peer.Count;
             if (standing || fs.Marshal == S.CaptainChar && mine && Captain.Fealty) cands.Add(Me);
             int sitting = fs.Marshal;
+            if (mine && Backed(f, "marshal") is Character staff && PartyById(staff.PartyId) is { Captive: false })
+            {
+                if (!cands.Contains(staff)) cands.Add(staff);
+                cands.Remove(Me); Me.Pledge = staff.Id;
+            }
             var m = Vote(f, cands, (v, c) => Liking(v, c) + (c.Id == sitting ? 10 : 0), out _);
             if (m != null && m.Id != fs.Marshal)
             {
                 fs.Marshal = m.Id;
                 fs.Objective = -1;
+                if (m != Me && m.Promise == "marshal" && m.Want == "marshal") WantMet(m, "you won me the staff");
                 said.Add(m == Me ? "You are elected marshal of the realm." : $"{m.Name} is elected marshal.");
                 if (m == Me || sitting == S.CaptainChar) touched = true;
             }
@@ -373,7 +386,9 @@ public sealed partial class Campaign
                 float yes = 0, no = 0;
                 foreach (var (who, weight) in Voters(f))
                 {
-                    float s = who == Me ? 100 : (by != null ? OpinionOf(who, by) * 0.5f : 0) + (ours / theirs - 1) * 30 - wars * 15
+                    bool sworn = by == Me && who.Pledge == S.CaptainChar;
+                    if (sworn) who.Pledge = -1;
+                    float s = who == Me || sworn ? 100 : (by != null ? OpinionOf(who, by) * 0.5f : 0) + (ours / theirs - 1) * 30 - wars * 15
                         + (who.Traits.Contains("Reckless") || who.Traits.Contains("Ambitious") ? 15 : 0) - (who.Traits.Contains("Cautious") ? 15 : 0) - (border ? 0 : 25);
                     if (s > 0) yes += weight; else no += weight;
                 }
@@ -581,7 +596,7 @@ public sealed partial class Campaign
 
     static readonly Dictionary<Rank, string> BeatText = new()
     {
-        [Rank.SwornSword] = "A MONTH IN ONE REALM'S PAY. ITS VILLAGES' RECRUITS NOW COST YOU HALF, AND YOU MAY CHOOSE ONE PERK FREE (K).",
+        [Rank.SwornSword] = "A FORTNIGHT IN ONE REALM'S PAY. ITS VILLAGES' RECRUITS NOW COST YOU HALF, AND YOU MAY CHOOSE ONE PERK FREE (K).",
         [Rank.Vassal] = "YOU HAVE KNELT AND RISEN A VASSAL. YOU MAY HOLD LAND, YOU HAVE A VOICE IN THE COUNCIL, AND A HOUSEHOLD GUARD JOINS YOU THIS WEEK.",
         [Rank.Lord] = "TWO FIEFS AND A NAME THE REALM KNOWS. YOU MAY PROPOSE WARS AND RISE AGAINST YOUR LIEGE. YOUR BANNER REACHES FURTHER; YOUR GUARD GROWS.",
         [Rank.Marshal] = "THE REALM'S HOSTS ARE YOURS TO LEAD. NAME THEIR OBJECTIVE IN YOUR REALM SCREEN (R). YOUR GUARD RIDES.",

@@ -75,7 +75,7 @@
     {
       "id": "road_deserters", "moments": ["road", "province"], "when": ["at_war"], "cooldown": 40, "scene": "road",
       "title": "Men by the Road",
-      "text": "Six men in someone else's colours are sitting in the ditch. They walked away from a lord's army after it lost a fight, and they want to know whether you are hiring.",
+      "text": "Deserters in someone else's colours are sitting in the ditch. They walked away from a lord's army after it lost a fight, and they want to know whether you are hiring.",
       "choices": [
         { "label": "Take them on", "outcome": { "text": "They are thin and sullen, but they can hold a spear.", "do": ["men:2", "opinion_realm:-1"] } },
         { "label": "Send them back to their lord", "outcome": { "text": "They swear at you, and then they go.", "do": ["opinion_realm:1"] } }

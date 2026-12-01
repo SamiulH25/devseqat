@@ -13,7 +13,7 @@
     {
       "id": "trait_steadfast", "moments": ["arrive"], "when": ["trait:Steadfast"], "cooldown": 90, "scene": "village",
       "title": "They Ask for You",
-      "text": "Six farm lads are waiting at the edge of the village. They heard you never break, and they want to stand in a line that holds.",
+      "text": "A group of farm lads is waiting at the edge of the village. They heard you never break, and they want to stand in a line that holds.",
       "choices": [
         { "label": "Take them on", "outcome": { "text": "They will need a lot of drilling, and they know it.", "do": ["men:2"] } },
         { "label": "Send them home to their fields", "outcome": { "text": "Their mothers thank you.", "do": ["renown:2"] } }

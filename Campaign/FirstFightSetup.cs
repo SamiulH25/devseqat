@@ -11,6 +11,12 @@ public sealed partial class Campaign
     {
         var setup = new BattleSetup { EnemyName = "The Red-Caps", Field = "", Seed = 11 };
         setup.Player = Rules.Army("Your company", new[] { Player });
+        if (setup.Player.Companies.Count == 0)
+        {
+            // A captain who starts without followers (some character-creator origins) still needs men on the meadow to learn commands.
+            string root = Factions.Root(Factions.CultureOf(Player.Faction));
+            setup.Player = setup.Player with { Companies = new List<Company> { new(root, Math.Max(12, Scaled(18)), Rules.TroopRole(root), 1) } };
+        }
         setup.Enemy = new ArmySpec("The Red-Caps", 0, Array.Empty<Company>());
         var options = new BattleOptions
         {
@@ -20,7 +26,8 @@ public sealed partial class Campaign
         };
         setup.Options = FirstFight.Prepare(options.WithCaptain(Captain));
         setup.Options.TrackSkills = false;
-        return (setup, Math.Clamp((int)(Player.Men * 0.6f), 10, 60));
+        int men = setup.Player.Companies.Sum(c => c.Count);
+        return (setup, Math.Clamp((int)(men * 0.6f), 10, 60));
     }
 
     /// The Red-Caps ran: their purse, a little fame, and the march begins.

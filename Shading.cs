@@ -292,8 +292,22 @@ sealed class Shading : IDisposable
     public (RenderTarget2D Color, RenderTarget2D NormDepth) PixelTargets(int scale)
     {
         var pp = gd.PresentationParameters;
-        int w = Math.Max(1, pp.BackBufferWidth / Math.Max(1, scale));
-        int h = Math.Max(1, pp.BackBufferHeight / Math.Max(1, scale));
+        return PixelTargetsSized(
+            Math.Max(1, pp.BackBufferWidth / Math.Max(1, scale)),
+            Math.Max(1, pp.BackBufferHeight / Math.Max(1, scale)));
+    }
+
+    /// Paired pixel-art render targets sized to `ratio` of the back buffer (e.g. 0.8f for 80% of world resolution).
+    public (RenderTarget2D Color, RenderTarget2D NormDepth) PixelTargets(float ratio)
+    {
+        var pp = gd.PresentationParameters;
+        return PixelTargetsSized(
+            Math.Max(1, (int)MathF.Round(pp.BackBufferWidth * ratio)),
+            Math.Max(1, (int)MathF.Round(pp.BackBufferHeight * ratio)));
+    }
+
+    (RenderTarget2D Color, RenderTarget2D NormDepth) PixelTargetsSized(int w, int h)
+    {
         if (pixelScene == null || pixelNormDepth == null || pixelTargetW != w || pixelTargetH != h)
         {
             pixelScene?.Dispose();

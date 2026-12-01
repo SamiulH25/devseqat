@@ -83,7 +83,7 @@ public sealed partial class Campaign
                     S.TutorialStartMen = Player.Men;
                     S.TutorialStartFood = Player.Food;
                     S.TutorialStep = 1;
-                    LogYours("Sergeant Alden: \"Good march! +60 crowns. Now hire a few blades or lay in provisions before we take the road.\"");
+                    LogYours("Sergeant Alden: \"Good march, Captain. Hire a few blades or lay in provisions before we take the road.\" (+60 crowns)");
                 }
                 break;
 
@@ -111,7 +111,7 @@ public sealed partial class Campaign
                     var ready = Player.Companies.SelectMany(c => c.Stacks).FirstOrDefault(st => st.Type.UpgradesTo.Length > 0 && st.Type.UpgradeXp > 0);
                     if (ready != null && ready.Ready == 0) ready.AddXp(ready.Type.UpgradeXp * Math.Min(ready.Men, 5));
                     S.TutorialStep = 3;
-                    LogYours("Sergeant Alden: \"Well fought, Captain! +150 crowns. Press P to open your Party and promote your seasoned men.\"");
+                    LogYours("Sergeant Alden: \"Well fought, Captain! Promote your seasoned men when you're ready.\" (+150 crowns, press P for Party)");
                 }
                 break;
 
@@ -121,7 +121,7 @@ public sealed partial class Campaign
                     S.Gold += 80;
                     Captain.Renown += 10;
                     S.TutorialStep = 4;
-                    LogYours("Sergeant Alden: \"Fine steel now! +80 crowns. Visit a town steward for a contract — or strike out on your own.\"");
+                    LogYours("Sergeant Alden: \"Fine steel now! Visit a town steward and take a contract.\" (+80 crowns)");
                 }
                 break;
 

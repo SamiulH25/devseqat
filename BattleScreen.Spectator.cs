@@ -131,7 +131,7 @@ partial class BattleScreen
                 specPitch = Math.Clamp(specPitch + d.Y * k * (ctl.InvertY ? -1 : 1), -1.25f, 1.35f);
             }
             skipMouse = false;
-            Mouse.SetPosition(c.X, c.Y);
+            Inp.Warp(c.X, c.Y);
         }
         else skipMouse = true;
 

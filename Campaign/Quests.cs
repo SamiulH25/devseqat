@@ -46,12 +46,12 @@ public sealed partial class Campaign
     void MoreTownOffers(Settlement s, Func<string, int, float, string, Contract> make)
     {
         if (S.Settlements.Count(t => t.Kind == SettlementKind.Town && t != s && !FactionsAtWar(t.Faction, s.Faction)) > 0 && rng.Chance(0.7f))
-            s.Offers.Add(make("escort", -1, 0, $"Escort a caravan out of {s.Name} to its market."));
+            s.Offers.Add(make("escort", -1, 0, $"Escort a caravan from {s.Name} to a friendly market."));
         var far = S.Settlements.Where(t => t.Kind == SettlementKind.Town && t != s && !FactionsAtWar(t.Faction, s.Faction) && Vector2.Distance(t.Pos, s.Pos) > 80 * Map.Spread).ToList();
         if (far.Count > 0 && rng.Chance(0.6f))
         {
             var t = rng.Pick(far);
-            s.Offers.Add(make("deliver", t.Id, 100 + Vector2.Distance(t.Pos, s.Pos) * 0.8f, $"Carry a ransom to {t.Name} and bring the captive's thanks."));
+            s.Offers.Add(make("deliver", t.Id, 100 + Vector2.Distance(t.Pos, s.Pos) * 0.8f, $"Carry a ransom to {t.Name} to free a captive."));
         }
         // WI4: town monster hunt contract for the nearest major monster or lair.
         if (S.Parties.Where(p => !p.Down && p.Kind == PartyKind.Monster && (p.Lair || p.Tier >= 3) && Vector2.Distance(p.Pos, s.Pos) < 120 * Map.Spread)
@@ -130,9 +130,9 @@ public sealed partial class Campaign
     {
         var ruin = Sites.Where(x => x.Kind == "ruin" && Vector2.Distance(x.Pos, at) < 140 * Map.Spread).OrderBy(x => Vector2.Distance(x.Pos, at)).FirstOrDefault();
         if (ruin == null) return null;
-        var search = new Contract { Id = S.NextId++, Faction = Captain.Contract, Kind = "visitsite", Target = ruin.Id, Reward = 150, Text = $"Find {giver.Name.Replace("Lord ", "")}'s father's sword in the {ruin.Name}." };
+        var search = new Contract { Id = S.NextId++, Faction = Captain.Contract, Kind = "visitsite", Target = ruin.Id, Reward = 150, Text = $"Find {giver.Name}'s father's sword in the {ruin.Name}." };
         var hermit = Sites.Where(x => x.Kind == "hermit" && Vector2.Distance(x.Pos, ruin.Pos) < 120 * Map.Spread).OrderBy(x => Vector2.Distance(x.Pos, ruin.Pos)).FirstOrDefault();
         if (hermit == null) return search;
-        return new Contract { Kind = "visitsite", Target = hermit.Id, Reward = 30, Then = search, Text = $"Ask the {hermit.Name} where {giver.Name.Replace("Lord ", "")}'s father fell." };
+        return new Contract { Kind = "visitsite", Target = hermit.Id, Reward = 30, Then = search, Text = $"Ask the {hermit.Name} where {giver.Name}'s father fell." };
     }
 }

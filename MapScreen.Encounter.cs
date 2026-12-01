@@ -11,7 +11,8 @@ namespace Ironfield;
 /// Drawing and input only; the forecast is `Campaign.AutoForecast`.
 partial class MapScreen
 {
-    CampStage? encStage;
+    CampStage? encStage, fieldTalkStage, captiveStage;
+    CampStage? ActiveEncStage => FieldTalk ? (TalkGround is { Captive: true } ? captiveStage : fieldTalkStage) : encStage;
     /// The figures drawn this frame, and each company's figures and screen box (laid out by `EncounterLayout`).
     readonly List<Unit> encMen = new();
     readonly List<EncBlock> encBlocks = new();
@@ -36,7 +37,7 @@ partial class MapScreen
     /// Lay out both sides' figures: each company a block of files facing the foe, mounted men spaced wider.
     void EncounterLayout(Party e, int w, int h, bool parleyOnly = false)
     {
-        encStage!.Frame(w, h);
+        ActiveEncStage!.Frame(w, h);
         encMen.Clear(); encBlocks.Clear();
         int index = 1;
         var foeList = e.Companies.Where(k => k.Men > 0).OrderByDescending(k => k.Men).Take(EncShown).ToList();
@@ -106,8 +107,9 @@ partial class MapScreen
             foreach (var u in b.Men)
             {
                 float top = u.Mounted ? 2.7f : 2f;
-                var f = encStage.Project(new Vector3(u.Pos.X, 0, u.Pos.Y)); var hd = encStage.Project(new Vector3(u.Pos.X, top, u.Pos.Y));
-                float hw = encStage.PerMetre(u.Pos.Y) * (u.Mounted ? 1.2f : 0.45f);
+                var st = ActiveEncStage!;
+                var f = st.Project(new Vector3(u.Pos.X, 0, u.Pos.Y)); var hd = st.Project(new Vector3(u.Pos.X, top, u.Pos.Y));
+                float hw = st.PerMetre(u.Pos.Y) * (u.Mounted ? 1.2f : 0.45f);
                 x0 = MathF.Min(x0, f.X - hw); x1 = MathF.Max(x1, f.X + hw); y0 = MathF.Min(y0, hd.Y); y1 = MathF.Max(y1, f.Y);
             }
             b.Box = new Rectangle((int)x0, (int)y0, (int)(x1 - x0), (int)(y1 - y0));
@@ -117,19 +119,22 @@ partial class MapScreen
     /// Draw the figures into their texture before the frame's sprites (from `Draw`).
     void PrepareEncounter()
     {
-        bool isParley = panel == PanelKind.Talk && talkScene?.Scene.Context == "parley";
-        if ((panel != PanelKind.Encounter && !isParley) || bare || C.Encounter is not Party e || (!isParley && C.Meeting(e))) return;
+        bool talk = FieldTalk;
+        if ((panel != PanelKind.Encounter && !talk) || bare || (talk ? TalkGround : C.Encounter) is not Party e || (!talk && C.Meeting(e))) return;
         encStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality, new Vector3(0, 3.4f, 27f), new Vector3(0, 2.3f, 0f), 0.56f);
+        fieldTalkStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality, new Vector3(0, 2.65f, 21.5f), new Vector3(0, 1.15f, 0f), 0.52f);
+        captiveStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality, new Vector3(0, 1.85f, 10.2f), new Vector3(0, 0.95f, 0f), 0.5f);
+        var st = ActiveEncStage!;
         long now = Environment.TickCount64;
         float dt = encTick == 0 ? 0 : Math.Min(0.1f, (now - encTick) / 1000f);
         encTick = now;
         int w = gd.Viewport.Width, h = gd.Viewport.Height;
-        EncounterLayout(e, w, h, parleyOnly: isParley);
+        if (talk) { st.Frame(w, h); FieldTalkLayout(e, w, h); } else EncounterLayout(e, w, h);
         var look = CampLook();
         var encArms = new Dictionary<Unit, Heraldry>();
-        if (C.Encounter is Party foe) foreach (var b in encBlocks) { var arms = b.Side < 0 ? C.CompanyBannerOf(b.K) : C.ArmsOf(foe); foreach (var m in b.Men) encArms[m] = arms; }
-        encStage.ArmsOf = u => encArms.GetValueOrDefault(u);
-        encStage.Render(w, h, encMen, EncPixel, look.Night ? 0.45f : CampLight(look), false, dt);
+        if (e is Party foe) foreach (var b in encBlocks) { var arms = b.Side < 0 ? C.CompanyBannerOf(b.K) : C.ArmsOf(foe); foreach (var m in b.Men) encArms[m] = arms; }
+        st.ArmsOf = u => encArms.GetValueOrDefault(u);
+        st.Render(w, h, encMen, EncPixel, look.Night ? 0.45f : CampLight(look), false, dt);
     }
 
     /// What auto-resolve would likely bring, worked out once a quarter hour for this foe.
@@ -145,7 +150,7 @@ partial class MapScreen
         var e = C.Encounter!;
         if (C.Meeting(e))
         {
-            if (e.Kind == PartyKind.Lord && C.CharacterOf(e) is { Kind: "lord" } met) OpenTalk(met, PanelKind.Encounter); // a friendly lord: talk (LD3)
+            if (e.Kind == PartyKind.Lord && C.CharacterOf(e) is { Kind: "lord" or "knight" } met) OpenTalk(met, PanelKind.Encounter); // a friendly lord: talk (LD3)
             else MeetingPanel(e);
             return;
         }
@@ -180,7 +185,7 @@ partial class MapScreen
 
     // ---------- the field ----------
 
-    Vector2 EP(float x, float z, float y = 0) => encStage!.Project(new Vector3(x, y, z));
+    Vector2 EP(float x, float z, float y = 0) => ActiveEncStage!.Project(new Vector3(x, y, z));
 
     // ---------- the plates ----------
 

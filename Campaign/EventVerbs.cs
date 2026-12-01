@@ -21,6 +21,7 @@ public sealed partial class Campaign
         ["cohesion"] = new("n", "flag", "COHESION"),
         ["xp"] = new("n", "up", "DRILL"),
         ["opinion"] = new("n", "heart", "", Needs: "lord"),
+        ["favour"] = new("n", "crown", "FAVOUR OWED YOU", Needs: "lord"),
         ["opinion_companion"] = new("n", "heart", "", Needs: "companion"),
         ["opinion_liege"] = new("n", "crown", "YOUR LIEGE"),
         ["opinion_realm"] = new("n", "crown", "THE REALM'S LORDS"),
@@ -157,6 +158,7 @@ public sealed partial class Campaign
             case "horses": Player.Horses = Math.Max(0, Player.Horses + (int)n); break;
             case "cohesion": foreach (var x in co != null ? new List<CompanyRecord> { co } : Player.Companies) x.Cohesion = Math.Clamp(x.Cohesion + n, 0, 30); break;
             case "xp": foreach (var x in co != null ? new List<CompanyRecord> { co } : Player.Companies) foreach (var st in x.Stacks) st.AddXp(st.Men * n); break;
+            case "favour": if (lord != null) { Owe(lord, (int)n); lord.FavourDay = Day; } break;
             case "opinion": if (lord != null) Remember(lord, Me, n >= 0 ? "you did right by me" : "you crossed me", n); break;
             case "opinion_companion": if (CharacterById(pe.Companion) is Character k) Remember(k, Me, n >= 0 ? "you heard me out" : "you would not listen", n); break;
             case "opinion_liege": if (RulerOf(Captain.Contract) is Character r) Remember(r, Me, n >= 0 ? "you served me well" : "you failed me", n); break;

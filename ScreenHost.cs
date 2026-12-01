@@ -79,6 +79,9 @@ sealed partial class ScreenHost : Game
     /// Debug: with IRONFIELD_ENCOUNTER_ONLY=1 a campaign shots run saves only the encounter scene: brigands by day and night,
     /// a lord, a troll, the dead, a holdout (`campaign-encounter-<name>.png`).
     static readonly bool encounterOnly = Environment.GetEnvironmentVariable("IRONFIELD_ENCOUNTER_ONLY") == "1";
+    /// Debug: IRONFIELD_TALK_ONLY=1 with IRONFIELD_CAMPAIGN_SHOTS saves only the audiences (`talk-<what>-<people>.png`).
+    static readonly bool talkOnly = Environment.GetEnvironmentVariable("IRONFIELD_TALK_ONLY") == "1";
+    int talkShot;
     int encounterShot;
     int saveShot;
     /// Debug: IRONFIELD_PLACES=1 (or a filter: a style id's part, e.g. "steppe") with IRONFIELD_CAMPAIGN_SHOTS saves only the
@@ -110,8 +113,9 @@ sealed partial class ScreenHost : Game
             || Environment.GetEnvironmentVariable("IRONFIELD_CAMPAIGN_SHOTS") is { Length: > 0 }
             || Environment.GetEnvironmentVariable("IRONFIELD_CREATOR_SHOTS") is { Length: > 0 }
             || Environment.GetEnvironmentVariable("IRONFIELD_TITLE_SHOTS") is { Length: > 0 }
-            || BattleScreen.BrollActive;
-        IsFixedTimeStep = anyShots && !BattleScreen.BrollActive;
+            || BattleScreen.BrollActive || Clip.On;
+        IsFixedTimeStep = anyShots && !BattleScreen.BrollActive && !Clip.On;
+        if (Clip.On) { InactiveSleepTime = TimeSpan.Zero; gdm.SynchronizeWithVerticalRetrace = false; gdm.IsFullScreen = false; }
         Window.AllowUserResizing = true;
         Window.Title = "Ironfield";
         Window.TextInput += (_, e) => { if (Ui.Typed.Count < 32) Ui.Typed.Enqueue(e.Character); };
@@ -127,6 +131,9 @@ sealed partial class ScreenHost : Game
         gdm.SynchronizeWithVerticalRetrace = s.VSync;
         gdm.ApplyChanges();
     }
+
+    /// A clip script counts as the player at the window (Clip.cs).
+    public new bool IsActive => Clip.On || base.IsActive;
 
     public void OpenSettings() => SettingsPanel.Open = true;
 
@@ -204,6 +211,7 @@ sealed partial class ScreenHost : Game
             else OpenQuickBattle(QuickBattleConfig.FromPreset("DUEL"));
             return;
         }
+        if (Clip.On) return; // the script says what opens
         if (mode == Mode.Title && gpuReport == null && title.ShotsDir == null) Boot();
     }
 
@@ -341,9 +349,10 @@ sealed partial class ScreenHost : Game
     protected override void Update(GameTime gameTime)
     {
         FrameProf.Begin("update");
-        kb = Keyboard.GetState(); ms = Mouse.GetState();
+        if (Clip.On && !Clip.Step(this)) { SuppressDraw(); return; } // a clip script: its clock, its input (Clip.cs)
+        kb = Inp.Keys(); ms = Inp.Mouse();
         Ctl.Update(kb, ms);
-        float dt = MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 1 / 30f);
+        float dt = Clip.On ? Clip.Dt * Clip.Speed : MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 1 / 30f);
         if (SettingsPanel.Open)
         {
             IsMouseVisible = true;
@@ -405,8 +414,8 @@ sealed partial class ScreenHost : Game
     {
         var want = Cursors.Want;
         Cursors.Want = CursorKind.Pointer;
-        if (!SoftCursor || !wantCursor || !IsActive) return;
-        var m = Mouse.GetState();
+        if (Clip.NoCursor || !SoftCursor || !wantCursor || !IsActive) return;
+        var m = Inp.Mouse();
         var vp = GraphicsDevice.Viewport;
         if (!vp.Bounds.Contains(m.Position)) return;
         var kind = mode == Mode.Loading ? CursorKind.Wait : want == CursorKind.Pointer && Ui.OverButton ? CursorKind.Hand : want;
@@ -426,7 +435,8 @@ sealed partial class ScreenHost : Game
         FrameProf.Begin("draw");
         wantCursor = IsMouseVisible; // the cursor is drawn by the game on Linux (see DrawCursor)
         if (SoftCursor) IsMouseVisible = false;
-        Ui.Now = (float)gameTime.TotalGameTime.TotalSeconds;
+        Ui.Now = Clip.On ? Clip.Now : (float)gameTime.TotalGameTime.TotalSeconds;
+        if (Clip.On) Clip.DrawBegin();
         Ui.Instant = campaignShots != null || title.ShotsDir != null || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("IRONFIELD_SHOTS")) || BattleScreen.BrollActive;
         Overflow.Frame(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
         Tips.InBattle = mode == Mode.Battle;
@@ -450,6 +460,7 @@ sealed partial class ScreenHost : Game
         if (SettingsPanel.Open) SettingsPanel.Draw();
         CaptureShot();
         DrawCursor();
+        if (Clip.On) Clip.Capture(GraphicsDevice);
         if (gpuReport != null)
         {
             if (mode != Mode.Battle) QuickBattle();
@@ -546,6 +557,7 @@ sealed partial class ScreenHost : Game
 
     protected override void OnExiting(object sender, ExitingEventArgs args)
     {
+        Clip.Cut();
         brollStream?.Dispose();
         brollStream = null;
         base.OnExiting(sender, args);
@@ -757,6 +769,23 @@ sealed partial class ScreenHost : Game
         pendingShot = "campaign-" + name; shotFrames = 0;
     }
 
+    /// The audiences' shots (IRONFIELD_TALK_ONLY).
+    void TalkShots(Campaign c)
+    {
+        var steps = new (string What, string People, int Hour)[]
+        {
+            ("talk", "azure", 11), ("hall", "azure", 11), ("favour", "azure", 11), ("answer", "azure", 18), ("case", "azure", 22), ("scene", "azure", 11), ("ask", "azure", 11), ("deal", "azure", 11),
+            ("debt", "northern", 11), ("hall", "northern", 22), ("talk", "southern", 11), ("hall", "southern", 18), ("talk", "steppe", 11), ("hall", "steppe", 11),
+            ("talk", "league", 11), ("talk", "crimson", 11), ("talk", "order", 11), ("hall", "order", 18), ("field", "azure", 11), ("captive", "azure", 18), ("field", "northern", 22),
+        };
+        if (talkShot >= steps.Length) { Exit(); return; }
+        var (what, people, hour) = steps[talkShot++];
+        c.S.Event = null; c.Beat = null;
+        c.S.Hours = Math.Floor(c.S.Hours / 24) * 24 + hour;
+        map!.StageTalk(what, people);
+        pendingShot = $"talk-{what}-{people}-{hour}"; shotFrames = 0;
+    }
+
     /// The encounter scene's shots (IRONFIELD_ENCOUNTER_ONLY): `campaign-encounter-<name>.png`.
     void EncounterShots(Campaign c)
     {
@@ -846,6 +875,7 @@ sealed partial class ScreenHost : Game
         if (legendsOnly) { LegendShots(c); return; }
         if (campOnly) { CampShots(c); return; }
         if (eventsOnly) { EventShots(c); return; }
+        if (talkOnly) { TalkShots(c); return; }
         if (encounterOnly) { EncounterShots(c); return; }
         if ((townOnly || streetOnly) && cStage < 56) cStage = 56;
         switch (cStage)

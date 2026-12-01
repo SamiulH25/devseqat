@@ -64,11 +64,11 @@ partial class MapScreen
     void EnsureBackdrop(Party e, TownLook l, TownColours c, TerrainParams g, FieldLayout layout)
     {
         int px = EncPixel, lw = (ui.W + px - 1) / px, lh = (ui.H + px - 1) / px;
-        string key = $"{e.Id}|{l}|{layout}|{g.Favour}|{g.Wet > 0.5f}|{lw}x{lh}|{encMen.Count}|{C.Map.ProvinceAt(C.Player.Pos).Id}";
+        string key = $"{e.Id}|{FieldTalk}|{e.Captive}|{l}|{layout}|{g.Favour}|{g.Wet > 0.5f}|{lw}x{lh}|{encMen.Count}|{C.Map.ProvinceAt(C.Player.Pos).Id}";
         if (encBack != null && key == encBackKey) return;
         encBackKey = key;
         var pix = new Color[lw * lh];
-        var st = encStage!;
+        var st = ActiveEncStage!;
         int seed = C.Map.ProvinceAt(C.Player.Pos).Id * 7 + 3;
         var grass = GrassOf(l).Select(x => Lit(x, l)).ToArray();
         var dirt = DirtOf(l).Select(x => Lit(x, l)).ToArray();
@@ -268,7 +268,7 @@ partial class MapScreen
     /// Each company's banner behind its front rank: yours on your company's charge, theirs in their colours; none over beasts.
     void Banners(Party e, TownLook l, float t)
     {
-        var st = encStage!;
+        var st = ActiveEncStage!;
         var mineHd = Style.Sides[C.PlayerPalette];
         var theirHd = C.ArmsOf(e);
         foreach (var b in encBlocks.Where(b => b.Side < 0 || e.Kind != PartyKind.Monster).OrderBy(b => b.Back.Y))
@@ -296,7 +296,7 @@ partial class MapScreen
             void Trees(float x0, float x1, float z0, float z1, int n, float size = 1)
             {
                 var pts = Enumerable.Range(0, n).Select(_ => (X: x0 + rng.NextSingle() * (x1 - x0), Z: z0 + rng.NextSingle() * (z1 - z0))).OrderBy(p => p.Z).ToList();
-                foreach (var (x, z) in pts) { var p = EP(x, z); Tree((int)p.X, (int)p.Y, (int)(encStage!.PerMetre(z) * (6 + rng.NextSingle() * 3) * size), l, c, rng); }
+                foreach (var (x, z) in pts) { var p = EP(x, z); Tree((int)p.X, (int)p.Y, (int)(ActiveEncStage!.PerMetre(z) * (6 + rng.NextSingle() * 3) * size), l, c, rng); }
             }
             bool open = l.Country is "Steppe" or "Tundra" or "Desert" or "Coast" or "Badlands";
             switch (layout)
@@ -307,7 +307,7 @@ partial class MapScreen
                     for (int i = 0; i < 5; i++)
                     {
                         float z = -34 - i % 3 * 7 - rng.NextSingle() * 3, x = holder * (7 + i * 4.2f + rng.NextSingle() * 2);
-                        Hut(EP(x, z), encStage!.PerMetre(z), l, c);
+                        Hut(EP(x, z), ActiveEncStage!.PerMetre(z), l, c);
                     }
                     Trees(holder * 8, holder * 30, -64, -54, 2, 0.8f);
                     break;
@@ -316,7 +316,7 @@ partial class MapScreen
                         foreach (var (x0, x1) in new[] { (-60f, -4f), (4f, 60f) })
                         {
                             var a = EP(x0, z); var b = EP(x1, z);
-                            float pm = encStage!.PerMetre(z);
+                            float pm = ActiveEncStage!.PerMetre(z);
                             var hedge = Lit(new Color(46, 74, 40), l);
                             int top = (int)(a.Y - 1.3f * pm);
                             ui.Rect(new Rectangle((int)a.X, top, (int)(b.X - a.X), (int)a.Y - top), hedge);
@@ -328,7 +328,7 @@ partial class MapScreen
                     {
                         float x = -24 + rng.NextSingle() * 48, z = -50 + rng.NextSingle() * 62;
                         if (MathF.Abs(x) is > 2 and < 13 && z > -40 || MathF.Abs(x) < 3) continue; // not under the companies, not on the track
-                        var p = EP(x, z); float pm = encStage!.PerMetre(z) * (0.5f + rng.NextSingle() * 0.6f);
+                        var p = EP(x, z); float pm = ActiveEncStage!.PerMetre(z) * (0.5f + rng.NextSingle() * 0.6f);
                         var stone = Lit(new Color(126, 120, 110), l);
                         ui.Disc(new Vector2(p.X, p.Y - pm * 0.35f), pm * 0.6f, Kit.Mul(stone, 0.7f));
                         ui.Disc(new Vector2(p.X - pm * 0.15f, p.Y - pm * 0.5f), pm * 0.42f, stone);

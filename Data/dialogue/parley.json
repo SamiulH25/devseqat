@@ -359,7 +359,7 @@
         },
         "duel_reckless": {
           "mood": "warm",
-          "text": "That's the first honest word I've heard all week. Clear a ring, lads. Let's see what {you} has.",
+          "text": "That's the first honest word I've heard all week. Clear a ring, lads. Let's see what you've got.",
           "choices": [
             {
               "stance": "Bold",
@@ -575,7 +575,7 @@
         },
         "haggle_ok": {
           "mood": "warm",
-          "text": "Sharp tongue for a soldier. Toss {halfprice} crowns in the ditch and watch the bridge two miles north — {realm} had riders there at noon.",
+          "text": "Sharp tongue for a soldier. Toss {halfprice} crowns in the ditch and watch the bridge two miles north; armed riders were there at noon.",
           "choices": [
             {
               "stance": "Sly",
@@ -587,7 +587,7 @@
         },
         "pay_full": {
           "mood": "warm",
-          "text": "Pleasure doing business with a captain who values his paint. Clear the road, lads.",
+          "text": "Pleasure doing business with a captain who values a quiet road. Clear out, lads.",
           "choices": [
             {
               "stance": "Honourable",
@@ -599,7 +599,7 @@
         },
         "bluff_road": {
           "mood": "hostile",
-          "text": "Big talk from a man with dusty boots. Let's see how fast those horses bleed!",
+          "text": "Big talk from a captain with dusty boots. Let's see how fast those horses bleed!",
           "choices": [
             {
               "stance": "Bold",
@@ -1087,7 +1087,8 @@
             {
               "stance": "Sly",
               "label": "Let them pass.",
-              "action": "resolve_peace"
+              "action": "resolve_peace",
+              "goldGain": 50
             }
           ]
         }
@@ -1627,7 +1628,7 @@
         },
         "greedy_nod": {
           "mood": "even",
-          "text": "At least one soldier knows where his wages come from. What are you after, {you}?",
+          "text": "At least one soldier knows where the coin comes from. What are you after, {you}?",
           "choices": [
             {
               "stance": "Honourable",

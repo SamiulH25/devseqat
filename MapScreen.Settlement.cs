@@ -411,8 +411,9 @@ partial class MapScreen
             var row = new Rectangle(body.X, y, body.Width, ui.U(40));
             Card(row, SideColor(lord.Faction), true);
             ui.Shield(new Rectangle(row.X + ui.U(10), row.Y + ui.U(5), ui.U(25), ui.U(30)), C.ArmsOf(lord));
-            ui.TextFit(lord.Name.ToUpperInvariant(), row.X + ui.U(44), row.Y + ui.U(7), row.Width - ui.U(430), Style.Text, 2);
+            ui.TextFit(lord.Name.ToUpperInvariant(), row.X + ui.U(44), row.Y + ui.U(7), row.Width - ui.U(520), Style.Text, 2);
             ui.Text(C.FactionNames[lord.Faction].ToUpperInvariant(), row.X + ui.U(44), row.Y + ui.U(26), SideColor(lord.Faction), 1);
+            if (C.CharacterOf(lord) is Character held && ui.Button(new Rectangle(row.Right - ui.U(462), row.Y + ui.U(7), ui.U(82), ui.U(26)), "TALK")) { OpenTalk(held, PanelKind.Settlement); return; }
             if (ui.Button(new Rectangle(row.Right - ui.U(372), row.Y + ui.U(7), ui.U(200), ui.U(26)), "RANSOM", true, $"{C.LordRansom(lord)}")) note = C.RansomLord(lord, s) ?? "RANSOMED";
             if (ui.Button(new Rectangle(row.Right - ui.U(164), row.Y + ui.U(7), ui.U(156), ui.U(26)), "SET FREE", true, "+RENOWN")) C.FreeLord(lord);
             y += ui.U(46);

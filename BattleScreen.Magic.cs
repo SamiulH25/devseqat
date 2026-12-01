@@ -423,6 +423,7 @@ partial class BattleScreen
         }
         // The lit blade: a bright edge and a fading ribbon of where its tip has been.
         var col = AuraColour;
+        if (IsFirstPerson) bladeTrail.Clear(); // the blade before the eye is lit itself (Puppet3D.FirstPerson.cs)
         if (battle.AuraBlade && battle.Player.Active && bladeTrail.Count > 0)
         {
             var (tip, root, _) = bladeTrail[^1];

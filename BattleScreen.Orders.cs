@@ -317,7 +317,7 @@ partial class BattleScreen
         if (ctl.Pressed(Act.Stakes)) PlantStakes();
         if (ctl.Pressed(Act.Cast)) NextSpell();
         foreach (var (cmd, (_, act)) in Hud.Orders)
-            if (act is Act k && ctl.Pressed(k) && !(fight && cmd == Cmd.Hold)) Command(cmd);
+            if (act is Act k && ctl.Pressed(k) && !(fight && (cmd == Cmd.Hold || k == Act.Spacing && ctl.Share(k, Act.CameraView)))) Command(cmd); // in the fight view that key changes the view
         if (fight && !shotHold) HoldKey(); // a tap holds them where they stand; held, it plants their line where you look
     }
 

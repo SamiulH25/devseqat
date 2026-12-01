@@ -133,8 +133,8 @@ public sealed class PixelFont
         tex = new Texture2D(gd, stride, 36);
         tex.SetData(data);
 
-        bodySys = TryLoadFont("PixelifySans-Medium.ttf");
-        boldSys = TryLoadFont("PixelifySans-Bold.ttf") ?? bodySys;
+        bodySys = TryLoadFont("PixeloidSans.ttf");
+        boldSys = TryLoadFont("PixeloidSans-Bold.ttf") ?? bodySys;
         displaySys = boldSys;
     }
 
@@ -217,6 +217,7 @@ public sealed class PixelFont
         if (string.IsNullOrEmpty(s)) return;
         if (!HasSerif) { DrawPixel(sb, s, pos, c, scale * uiScale, false); return; }
         var (f, yOff) = ResolveHud(scale, uiScale);
+        if (Clip.On) Clip.Text(s, pos, f.MeasureString(s));
         var p = new Vector2(MathF.Floor(pos.X), MathF.Floor(pos.Y) + yOff);
         float d = MathF.Max(1f, MathF.Floor(uiScale));
         f.DrawText(sb, s, p + new Vector2(d, d), new Color(0, 0, 0, (int)(c.A * 0.85f)));
@@ -236,6 +237,7 @@ public sealed class PixelFont
         if (string.IsNullOrEmpty(s)) return;
         if (!HasSerif) { DrawPixel(sb, s, pos, c, scale * uiScale, !shadow); return; }
         var (f, yOff) = ResolveSerif(scale, uiScale, prose);
+        if (Clip.On) Clip.Text(s, pos, f.MeasureString(s));
         var p = new Vector2(MathF.Floor(pos.X), MathF.Floor(pos.Y) + yOff);
         if (shadow)
         {
@@ -250,6 +252,7 @@ public sealed class PixelFont
     public void DrawPixel(SpriteBatch sb, string s, Vector2 pos, Color c, float scale = 2, bool plain = false)
     {
         if (string.IsNullOrEmpty(s)) return;
+        if (Clip.On) Clip.Text(s, pos, new Vector2(WidthPixel(s, scale), 8 * scale));
         int space = CharIdx[' '];
         int top = plain ? 8 : 0;
         float x = MathF.Floor(pos.X), y = MathF.Floor(pos.Y);

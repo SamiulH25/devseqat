@@ -14,11 +14,7 @@ partial class BattleScreen
 
     void FieldControls(float dt)
     {
-        if (ctl.Pressed(Act.CameraView))
-        {
-            camMode = (camMode + 1) % 3;
-            battle.Log(camMode switch { 1 => "Camera: Close Duel", 2 => "Camera: First Person", _ => "Camera: Over-the-Shoulder" });
-        }
+        if (ctl.Pressed(Act.CameraView)) SetPerspective(!firstPerson);
 
         if (fieldCommand)
         {
@@ -89,7 +85,7 @@ partial class BattleScreen
                 }
                 else
                 {
-                    float k = 0.0035f * ctl.Sensitivity;
+                    float k = 0.0035f * ctl.Sensitivity * (IsFirstPerson ? Math.Clamp(camFov / 74f, 0.45f, 1) : 1); // a drawn bow narrows the view: the hand steadies with it
                     yaw += d.X * k;
                     pitch = Math.Clamp(pitch + d.Y * k * (ctl.InvertY ? -1 : 1), -0.58f, 1.1f);
                     // Decoupled mouse-flick direction (CR1): deadzone + idle decay + lock-on-press.
@@ -111,7 +107,7 @@ partial class BattleScreen
                 }
             }
             skipMouse = false;
-            Mouse.SetPosition(c.X, c.Y);
+            Inp.Warp(c.X, c.Y);
         }
         else skipMouse = true;
 
@@ -123,11 +119,12 @@ partial class BattleScreen
         }
 
         int wheelDelta = ms.ScrollWheelValue - pms.ScrollWheelValue;
-        if (wheelDelta != 0)
+        if (wheelDelta != 0 && !WheelPerspective(wheelDelta))
             fieldDist = Math.Clamp(fieldDist - wheelDelta * 0.0035f, 2.4f, 10f);
 
         bool mounted = battle.Player.Mounted;
-        battle.Reined = 0; // camera is delocked from horse heading: 360-degree free look while riding
+        if (IsFirstPerson && mounted) yaw += battle.Reined; // in the saddle the view turns with the horse; the mouse still looks freely
+        battle.Reined = 0; // in third person the camera is delocked from the horse's heading
         var f = Forward(yaw);
         float fwdAxis = ctl.Axis(Act.Forward, Act.Back), rightAxis = ctl.Axis(Act.Right, Act.Left);
         var move = mounted ? Vector2.Zero : f * fwdAxis + RightOf(f) * rightAxis;
@@ -539,10 +536,12 @@ partial class BattleScreen
         bool mounted = battle.Player.Mounted;
         float dt = MathF.Min(MathF.Max(frameDt, 1f / 120f), 0.05f);
 
+        StepFirstPerson(frameDt);
+
         // Critically damped focus height (CR1/P3.1): eliminates terrain-ripple jitter while keeping 1:1 mouse-look responsiveness.
-        float targetY = t.Height(p) + (camMode == 2 ? (mounted ? 2.55f : 1.68f) : (mounted ? 2.42f : 1.65f));
-        float targetShoulder = camMode == 2 ? 0f : camMode == 1 ? 0.48f : 0.68f;
-        float targetSpeedPull = mounted && camMode != 2 ? Math.Clamp((MathF.Abs(battle.Player.Speed) - 4f) / 8f, 0f, 1f) * 0.42f : 0f;
+        float targetY = t.Height(p) + MathHelper.Lerp(mounted ? 2.42f : 1.65f, mounted ? 2.52f : 1.66f, fpK);
+        float targetShoulder = MathHelper.Lerp(0.48f, 0.68f, Math.Clamp(fieldDist - 2.4f, 0, 1)); // close in it is a duel camera
+        float targetSpeedPull = mounted ? Math.Clamp((MathF.Abs(battle.Player.Speed) - 4f) / 8f, 0f, 1f) * 0.42f : 0f;
         if (!camInit || shotDir != null)
         {
             camFocusY = targetY;
@@ -562,15 +561,15 @@ partial class BattleScreen
             camSpeedPull = MathHelper.Lerp(camSpeedPull, targetSpeedPull, 1f - MathF.Exp(-6f * dt));
         }
 
-        var shoulder = new Vector3(-MathF.Sin(yaw), 0, MathF.Cos(yaw)) * camShoulder; // over the right shoulder
-        var fieldFocus = new Vector3(p.X, camFocusY, p.Y) + shoulder;
+        var shoulder = new Vector3(-MathF.Sin(yaw), 0, MathF.Cos(yaw)) * (camShoulder * (1 - fpK)); // over the right shoulder
+        var fpFwd = new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw)) * (0.14f * fpK);
+        var fieldFocus = new Vector3(p.X, camFocusY, p.Y) + shoulder + fpFwd;
         var cmdFocus = new Vector3(camFocus.X, t.Height(camFocus) + filmLift, camFocus.Y);
         float k = MathHelper.SmoothStep(0, 1, blend);
         var focus = Vector3.Lerp(fieldFocus, cmdFocus, k);
         float y = yaw + MathHelper.WrapAngle(camYaw - yaw) * k; // shortest way round
         float pt = MathHelper.Lerp(pitch, camPitch, k);
-        float baseDist = camMode == 2 ? 0.05f : camMode == 1 ? 2.7f : fieldDist;
-        float dist = MathHelper.Lerp(baseDist + (mounted && camMode != 2 ? 0.58f + camSpeedPull : 0), zoom, k);
+        float dist = MathHelper.Lerp(MathHelper.Lerp(fieldDist + (mounted ? 0.58f + camSpeedPull : 0), 0.01f, fpK), zoom, k);
         if (intro >= 0)
         {
             // The opening: from high over the far side the camera swings round and down to where you deploy.
@@ -588,21 +587,23 @@ partial class BattleScreen
         var shake = Shake() + UpdateCamKick();
         var rawEye = focus - look * dist;
         if (k < 0.5f && dist > 0.25f) rawEye = PullCameraIn(focus, rawEye);
-        eye = rawEye + shake;
+        eye = rawEye + shake * (1 - 0.65f * fpK);
         focus += shake * 0.6f;
         focusPoint = focus;
         eye.Y = MathF.Max(eye.Y, t.Height(new Vector2(eye.X, eye.Z)) + 0.45f); // never under the ground
 
-        // Dynamic FOV (CR1): +5 deg on sprint/gallop, -4 deg on charged swings.
+        // Dynamic FOV (CR1): wider base in 1st person, +5 deg on sprint/gallop, -4/-10 deg on charged swings/bow draw.
         bool sprinting = battle.Player.Active && (mounted ? MathF.Abs(battle.Player.Speed) > 7f : battle.Input.Sprint && battle.Input.Move != Vector2.Zero);
         float drawZoom = battle.Player.Type.Ammo > 0 ? 10f : 4f;
-        float targetFov = 62f + (sprinting ? 5f : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f);
+        float baseFov = MathHelper.Lerp(62f, Settings.Current.FirstPersonFov, fpK);
+        if (fpK > 0.5f) drawZoom = battle.Player.Type.Ammo > 0 ? 20f : 3f;
+        float targetFov = baseFov + (sprinting ? 5f : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f);
         camFov = MathHelper.Lerp(camFov, targetFov, 1f - MathF.Exp(-8f * dt));
         fovKick = MathF.Max(0f, fovKick - frameDt * 12f);
         float fov = (pressFov is float pf && k > 0.5f ? pf : MathHelper.Lerp(camFov, 45f, k)) - fovKick * (1f - MathHelper.SmoothStep(0, 1, k));
 
-        proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(fov), GraphicsDevice.Viewport.AspectRatio, 0.15f, 700);
-        view = Matrix.CreateLookAt(eye, focus, Vector3.Up);
+        proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(fov), GraphicsDevice.Viewport.AspectRatio, fpK > 0.5f ? 0.08f : 0.15f, 700);
+        view = FirstPersonView(y, pt, focus, k) ?? Matrix.CreateLookAt(eye, focus, Vector3.Up);
         hud.CamYaw = y;
         hud.CamFocus = camFocus;
     }

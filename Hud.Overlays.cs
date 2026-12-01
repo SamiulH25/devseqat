@@ -185,7 +185,7 @@ sealed partial class Hud
         {
             ("IN THE FIELD", new (string, string)[]
             {
-                ("MOVE / RIDE", move), (Controls.Labels[Act.Sprint], Ctl.Name(Act.Sprint)), (Controls.Labels[Act.Attack], Ctl.Name(Act.Attack)),
+                ("MOVE / RIDE", move), ("FIRST / THIRD PERSON", $"{Ctl.First(Act.CameraView)} / WHEEL"), (Controls.Labels[Act.Sprint], Ctl.Name(Act.Sprint)), (Controls.Labels[Act.Attack], Ctl.Name(Act.Attack)),
                 (Controls.Labels[Act.Block], Ctl.Name(Act.Block)), ("SWING / BLOCK DIRECTION", "MOVE MOUSE"), ("FEINT", "BLOCK IN WINDUP"), ("RIPOSTE", "SWING JUST AFTER A PARRY"),
                 (Controls.Labels[Act.Bash], Ctl.Name(Act.Bash)), (Controls.Labels[Act.AuraBlade], Ctl.Name(Act.AuraBlade)),
                 (Controls.Labels[Act.Interact], Ctl.Name(Act.Interact)), (Controls.Labels[Act.Rally], Ctl.Name(Act.Rally)),

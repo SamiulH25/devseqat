@@ -29,6 +29,7 @@ sealed partial class Puppet3D
     public float Scale = 1f;
     /// Bypass per-soldier Variety randomization (used by showcase sheets to inspect exact Look meshes).
     public bool ExactLook;
+    public bool FirstPerson;
     /// Optional 2D Puppet reference for sharing soft-particle swing glints and active Awe sources.
     public Puppet? FxPuppet;
     /// Shadow-pass fast path: skips normal transforms, palette lookups, patterns, and slash glints.
@@ -442,6 +443,9 @@ sealed partial class Puppet3D
         else if (u.Mounted)
             lift = ground + DrawHorse3D(At(u), ground, u.ViewHeading, u.DrawCycle, u.Speed, u.Horse!.Barding, Ease.Hash(u.Index), mountTurn);
 
+        bool fpPlayer = FirstPerson && u.IsPlayer && !ShadowOnly && !u.Dead;
+        if (fpPlayer && u.Mounted) Reins(u);
+
         var p = Puppet.PoseOf(u, Now, phase, Winner);
         if (FxPuppet is { Awe.Count: > 0 }) p = Puppet.Awed(FxPuppet.Awe, u, p, phase);
 
@@ -503,9 +507,12 @@ sealed partial class Puppet3D
         float spinePitch = Math.Clamp(totalLeanZ * (1f - baseLeanFrac), -26f, 34f);
         spineRoll = Moved(MRoll, spineRoll);
         spinePitch = Moved(MPitch, spinePitch);
+        if (fpPlayer) spinePitch = spineRoll = 0;
         float sunk = u.Mounted ? 0 : Moved(MSink, Sink(p));
         Frame(at, frameYaw, lift + (p.Bob + stirrupBounce - sunk) * size, size);
-        Lean(Moved(MLean, totalLeanX * baseLeanFrac), Moved(MLean + 1, totalLeanZ * baseLeanFrac));
+        if (fpPlayer && !u.Mounted) origin -= fwd * 0.08f + Vector3.UnitY * 0.06f; // the eye stands clear of its own collar
+        float leanX = Moved(MLean, totalLeanX * baseLeanFrac), leanZ = Moved(MLean + 1, totalLeanZ * baseLeanFrac);
+        if (!fpPlayer || u.Mounted) Lean(leanX, leanZ); // first person: you look down past an upright chest
 
         // Spider web snare wrapping a caught unit.
         if (Now > 0 && Now < u.WebbedUntil && kit.WebSnare.Length > 0)
@@ -640,6 +647,7 @@ sealed partial class Puppet3D
                 EmitBone(lm.Shin, knee, foot, Vector3.UnitZ, LegRadial, lm.LegPat);
             }
         }
+        if (fpPlayer && u.Mounted) return true;
 
         // 2. Determine combat + stride counter-rotation twist BEFORE torso!
         var grip = Look.GripOf(look.Weapon);
@@ -719,16 +727,24 @@ sealed partial class Puppet3D
         EmitLocal(chestMesh, torsoOrigin, tR, tU, tF, TorsoScaleX, syB, szB, chestPat);
         if (skirtMesh.Length > 0 && Lod >= 0.24f)
             EmitLocal(skirtMesh, pelvisOrigin, pelR, pelU, pelF, TorsoScaleX * 1.02f, TorsoScaleY, TorsoScaleZ, skirtPat);
-        if (shldMesh.Length > 0 && Lod >= 0.48f) EmitLocal(shldMesh, torsoOrigin, tR, tU, tF, TorsoScaleX, syB, szB, shldPat);
+        if (shldMesh.Length > 0 && Lod >= 0.48f && !fpPlayer)
+        {
+            var hairCol = palCols[10];
+            if (look.Features >= 0 && !ShadowOnly) { palCols[10] = FurOf(look) * palCols[0]; palDirty = true; } // a painted person's fur is the portrait's, not their hair's
+            EmitLocal(shldMesh, torsoOrigin, tR, tU, tF, TorsoScaleX, syB, szB, shldPat);
+            if (palCols[10] != hairCol) { palCols[10] = hairCol; palDirty = true; }
+        }
         if (lm.TabardPanel.Length > 0 && Lod >= 0.36f) EmitLocal(lm.TabardPanel, pelvisOrigin, pelR, pelU, pelF, TorsoScaleX, TorsoScaleY, TorsoScaleZ, tabardPat);
         if (beltMesh.Length > 0 && Lod >= 0.60f) EmitLocal(beltMesh, pelvisOrigin, pelR, pelU, pelF, TorsoScaleX, TorsoScaleY, szB);
-        if (lm.HasTabard && Lod >= 0.72f)
+        // Arms only on a surcoat's breast (a real tabard), following its cloth: never on bare armour, leather or the belt's apron.
+        if (lm.HasTabard && lm.Surcoat && Lod >= 0.72f)
         {
             var emb = Arms != null ? System.Array.Empty<MeshKit3D.Vert>() : EmblemOf(palIdx);
-            if (Arms != null && !ShadowOnly) EmitFace(Arms, TabardFace, TorsoPoint(new Vector3(0, 1.03f * TorsoScaleY + TorsoLiftY, 0.2f * TorsoScaleZ)), tR, tU, tF);
+            if (Arms != null && !ShadowOnly) EmitWorn(Arms, chestMesh, torsoOrigin, tR, tU, tF, TorsoScaleX, syB, szB);
             if (emb.Length > 0)
                 EmitLocal(emb, TorsoPoint(new Vector3(0, 1.03f * TorsoScaleY + TorsoLiftY, 0.186f * TorsoScaleZ)), tR, tU, tF, 0.48f, 0.48f, 0.65f);
         }
+        if (fpPlayer) return true; // the head is the eye's own, and the arms (Puppet3D.FirstPerson.cs)
         if (lm.HasCape && Lod >= 0.60f)
         {
             // Secondary motion: speed-driven cape billow, flutter, and turn-delta whip lag around the shoulder pin!
@@ -1476,6 +1492,7 @@ sealed partial class Puppet3D
         EmitBone(neckMesh, neckBase, poll, Vector3.UnitZ, 1f, bodyPat);
 
         var muzzle = new Vector3(headTurnX * 1.25f, y + rock + (camel ? 0.68f : 0.48f) + nod * 1.4f - neckDrop * 1.2f, (camel ? 1.64f : 1.56f) + neckOut * 1.38f);
+        bit = W(Vector3.Lerp(poll, muzzle, 0.8f));
         Vector3 headFwd = Vector3.Normalize(muzzle - poll);
         Vector3 headRight = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, headFwd));
         Vector3 headUp = Vector3.Normalize(Vector3.Cross(headFwd, headRight));

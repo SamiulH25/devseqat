@@ -18,7 +18,7 @@ partial class MapScreen
         arriveZoom = zoom; arriveYaw = yaw; arrivePitch = pitch;
         focus = C.Player.Pos; follow = true;
         speed = 0;
-        kb = pkb = Keyboard.GetState(); ms = pms = Mouse.GetState();
+        kb = pkb = Inp.Keys(); ms = pms = Inp.Mouse();
         pendingClick = false;
         ArrivalCamera();
     }

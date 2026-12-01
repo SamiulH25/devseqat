@@ -180,6 +180,7 @@ sealed partial class Puppet
         float leanX = moving && !u.Mounted ? stride * (1.8f + 1.2f * run) + vSideNorm * (3.5f + 2.5f * run) : 0; // hips sway over planted foot + bank into strafe
         float knees = 0.7f + 1.1f * run;
         if (u.Seated) return new Pose(0, 18, 0, 0, 22, false, false, MathF.Sin(now * 0.4f + phase * 17) * 1.5f, 6, 0) { Kneel = true };
+        if (u.BareHanded && !moving) return new Pose(0, 8, 0, 0, 10, false, false, MathF.Sin(now * 0.31f + phase * 17) * 1.6f, 0, MathF.Sin(now * 1.7f + phase * 9) * 0.008f) { Armed = false };
         var t = u.Type;
         if (!moving && !u.Mounted)
         {
@@ -299,13 +300,16 @@ sealed partial class Puppet
             case UnitAction.Block:
             {
                 // CR6: Readable directional GuardDir pose on 3D humanoids, with impact brace when absorbing a blow.
-                arm = u.GuardDir switch
-                {
-                    AttackDir.Overhead => two ? new(135, 10, -15, 0.72f) : new(130, 35, 0, 0.74f),
-                    AttackDir.Thrust => two ? new(58, -15, 10, 0.78f) : new(62, -10, 12, 0.75f),
-                    AttackDir.Left => two ? new(88, 30, -72, 0.70f) : new(88, 55, -52, 0.72f),
-                    _ => two ? new(88, 30, 62, 0.70f) : new(88, 55, 48, 0.72f),
-                };
+                // When carrying a shield, keep the weapon arm tucked at ready rather than parrying with both sword and shield.
+                arm = t.HasShield
+                    ? new(46, 32, 18, 0.84f)
+                    : u.GuardDir switch
+                    {
+                        AttackDir.Overhead => two ? new(135, 10, -15, 0.72f) : new(130, 35, 0, 0.74f),
+                        AttackDir.Thrust => two ? new(58, -15, 10, 0.78f) : new(62, -10, 12, 0.75f),
+                        AttackDir.Left => two ? new(88, 30, -72, 0.70f) : new(88, 55, -52, 0.72f),
+                        _ => two ? new(88, 30, 62, 0.70f) : new(88, 55, 48, 0.72f),
+                    };
                 shield = t.HasShield;
                 float impact = u.HitStop > 0 ? 1f : 0f;
                 if (impact > 0) arm = arm with { Reach = arm.Reach * 0.86f, Alpha = arm.Alpha + 6f };
