@@ -348,7 +348,7 @@ public sealed partial class Battle
         }
         // Named men (docs/archive/LEGACY.md L2) are the first men of their troop, so they stand in its front rank.
         foreach (var m in company?.Named ?? Array.Empty<NamedSpec>())
-            if (s.Units.FirstOrDefault(x => x.SoldierId == 0 && x.Type.Id == m.Troop) is Unit nu)
+            if ((m.Sergeant ? s.Units.LastOrDefault(x => x.SoldierId == 0 && x.Type.Id == m.Troop) : s.Units.FirstOrDefault(x => x.SoldierId == 0 && x.Type.Id == m.Troop)) is Unit nu) // the sergeant closes the rear rank
             {
                 nu.SoldierId = m.Id;
                 nu.Avenging = m.Avenging;
@@ -639,7 +639,7 @@ public sealed partial class Battle
                 Standing: g.Count(u => u.Active && !u.Routing), Fled: g.Count(u => u.Fled || (u.Active && u.Routing)), Fallen: g.Count(u => u.Dead))).ToList();
             int fled = men.Count(u => u.Fled || (u.Active && u.Routing));
             var named = men.Where(u => u.SoldierId != 0).Select(u => new NamedResult(u.SoldierId, u.Kills, u.Dead, u.Fled || (u.Active && u.Routing), u.FelledLeader, u.Saved)).ToList();
-            var best = men.Where(u => u.SoldierId == 0).MaxBy(u => u.Kills);
+            var best = men.Where(u => u.SoldierId == 0).OrderByDescending(u => u.FelledLeader).ThenByDescending(u => u.Kills).FirstOrDefault();
             int start = men.Count; // StartCount moves with a fold; the men who began in it do not
             list.Add(new CompanyResult(s.Team, s.Company!.Id, start,
                 Standing: men.Count(u => u.Active && !u.Routing),

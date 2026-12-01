@@ -57,8 +57,12 @@ public sealed class CompanyRecord
     /// company broke before it, until it beats that realm again.
     public List<string> BattleHonours = new();
     public List<LostHonour> LostHonours = new();
-    /// The named man who became its sergeant (L4), null for a sergeant from elsewhere.
-    public Soldier? OfficerMan;
+    /// The named man who is its sergeant (L4; a Soldier id on the roll, 0 = a sergeant from elsewhere or none). He keeps his place
+    /// on the roll and in the ranks, so he fights, speaks and falls in battle as himself.
+    public int Sergeant;
+    [JsonIgnore] public Soldier? OfficerMan { get => Sergeant == 0 ? null : Roll.FirstOrDefault(m => m.Id == Sergeant); set => Sergeant = value?.Id ?? 0; }
+    /// Saves from before he kept his place: the man, taken out of the roll and the ranks (put back by Campaign.SergeantsRejoin).
+    [JsonPropertyName("OfficerMan")] public Soldier? OldSergeant;
 
     [JsonIgnore] public int Men { get { int n = 0; for (int i = 0; i < Stacks.Count; i++) n += Stacks[i].Men; return n; } }
     [JsonIgnore] public int Wounded { get { int n = 0; for (int i = 0; i < Stacks.Count; i++) n += Stacks[i].Wounded; return n; } }
@@ -550,6 +554,9 @@ public sealed class CaptainState
     /// Career (F5): you swore fealty to the realm you serve (a vassal, not a hired sword); when this contract began;
     /// and the highest rank reached so far (an int of Rank), so each career beat is shown once.
     public bool Fealty;
+    /// Your noble title while sworn (an int of `Peer`), and when its powers may be used again (campaign hours; Peerage.cs).
+    public int Peerage;
+    public float LevyAt, CourtAt, BannersAt;
     public float ContractSince;
     public int BestRank;
     /// The realm you were born into (chosen in the character creator, -1 = none); favoured there without starting on its payroll.

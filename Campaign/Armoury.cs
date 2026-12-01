@@ -122,7 +122,7 @@ public sealed partial class Campaign
     public string? CannotBuy(GearDef g, ItemQuality q = ItemQuality.Plain, string mark = "")
     {
         if (Owns(g.Id) && (ItemOf(Captain, g.Id) is not GearItem had || had.Quality >= q || had.Name != "")) return "OWNED";
-        if ((int)Rank < g.Rank) return $"FOR A {RankName((Rank)g.Rank)}";
+        if ((int)Rank < g.Rank) return $"FOR A {RankTitle((Rank)g.Rank)}";
         int cost = PriceOf(g, q, mark == "" ? 0 : 1);
         return CannotUse(g) ?? (S.Gold < cost ? $"NEEDS {cost} CROWNS" : null);
     }

@@ -63,7 +63,7 @@ behaviour -> `tools/check.sh` -> if you added/moved methods or files, `git add` 
 | 6 | Team 0 is the player's side, team 1 the enemy. Palette 3 is bandits. | Hard-coded in many places. | - |
 | 7 | `AttackDir` is named from the attacker's side; a defender must block `Dirs.Mirror(swing)`. | Left/right flip between the two men. | Parry tests |
 | 8 | Campaign faction names come from the instance `campaign.FactionNames[f]` and `Factions.Get(f)`, never a static list. | Realms founded in play get ids past `Data/factions.json`. | - |
-| 9 | The career rank is derived (`Campaign.Rank`), never stored. | It is read from the world's state. | - |
+| 9 | The career rank is derived (`Campaign.Rank`), never stored (the noble title it reads, `Captain.Peerage`, is). | It is read from the world's state. | - |
 | 10 | MonoGame `Color * float` also scales alpha. Use `Color.Lerp` for tints. | Tints turn transparent. | - |
 | 11 | User-facing text uses British spelling ("armour", "colour") and short plain sentences; UI text is UPPER CASE. | House style (`docs/DESIGN.md` "Voice"). | - |
 | 12 | Never skip, weaken or delete a test to get green. If a sim change moves the printed numbers, that is fine; if a `Check` fails, fix the cause. | Tests are the only safety net. | review |
@@ -530,9 +530,10 @@ The campaign was built in steps F1-F9 (see `docs/archive/CAMPAIGN_OVERHAUL.md`);
 |---|---|---|
 | Companies and stacks (F1) | `Companies.cs` | A company holds stacks of troop types; XP pools promote men one by one along upgrade lines; honours from history. |
 | Cultures (F2) | `Factions.cs`, `Data/factions.json` | A realm's culture decides village recruits and promotion lines. |
+| Companions as people | `Personality.cs`, `CompanionTalk.cs`, `Errands.cs`, `Memorial.cs` | Manner, tastes, spirits, bond, ambition; talk and words; errands and fief keepers; the stone. No dice. `Fit(ch)` is the one test of "able to serve". See docs/COMPANIONS.md |
 | Characters (F3) | `Characters.cs` | Lords, companions, wanderers. Opinion = base (culture, traits) + memories that fade. `OpinionOf(a, b)`, `Remember(...)`. |
 | Skills (F4) | `Skills.cs` | Skills rise by doing; a perk per 25 points. `Has("Perk")`, `Skill("Name")`, `Practise(...)`. |
-| Career (F5) | `Career.cs` | Ranks FreeCompany -> SwornSword -> Vassal -> Lord -> Marshal -> King, derived from the world. Thresholds are constants at the top of the file. The council every 14 days grants fiefs, elects a marshal, sets the objective, votes on war. |
+| Career (F5) | `Career.cs` | Ranks FreeCompany -> SwornSword -> Vassal -> Lord -> Marshal -> King, derived from the world, except that Lord reads the granted title (count or higher: docs/PEERAGE.md). Thresholds are constants at the top of the file. The council every 14 days grants fiefs, elects a marshal, sets the objective, votes on war. |
 | Fiefs (F6) | `Fiefs.cs` | Prosperity and unrest, taxes, buildings, revolts at unrest 70+, defection at 100; vassals with standing orders. |
 | Diplomacy (F7) | `Diplomacy.cs` | War exhaustion, peace terms (`Terms`), alliances, tribute, hosts and summons. |
 | Events | `Events.cs`, `EventConditions.cs`, `EventVerbs.cs`, `EventDirector.cs`, `Data/events/*.json` | Storylets drawn at moments by the director; choices pay costs, roll checks, apply verbs. See 8.3. |

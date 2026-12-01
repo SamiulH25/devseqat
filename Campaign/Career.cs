@@ -17,7 +17,7 @@ public sealed partial class Campaign
     // ---------- rank ----------
 
     /// Your rank, read from the state of the world: a king rules a realm, a marshal leads one's hosts, a lord is a vassal
-    /// with land and renown, a vassal has sworn fealty, a sworn sword has served one realm for a month.
+    /// made count or duke by his ruler, a vassal has sworn fealty, a sworn sword has served one realm for a month.
     public Rank Rank
     {
         get
@@ -29,7 +29,7 @@ public sealed partial class Campaign
             if (Captain.Fealty)
             {
                 if (fs.Marshal == S.CaptainChar) return Rank.Marshal;
-                return FiefSeats >= LordFiefs && Captain.Renown >= LordRenown ? Rank.Lord : Rank.Vassal;
+                return Captain.Peerage >= (int)Peer.Count ? Rank.Lord : Rank.Vassal; // a count or duke (Peerage.cs)
             }
             return S.Hours - Captain.ContractSince >= SwornDays * 24 && Captain.ServiceDeeds >= SwornDeeds ? Rank.SwornSword : Rank.FreeCompany;
         }
@@ -51,6 +51,20 @@ public sealed partial class Campaign
         (Rank.Marshal, $"{MarshalRenown:0} RENOWN, THE COUNCIL'S VOTE", "THE REALM MARCHES WITH YOU, A MOUNTED GUARD"),
         (Rank.King, "FOUND A REALM", "A REALM FOR THE COMPANY, KING'S CHARGE"),
     };
+
+    /// The whole ladder as the realm screen shows it: the hired ranks, then the titles. The marshal's baton is an office a count
+    /// or duke may hold, not a step.
+    public IEnumerable<(Rank Rank, Peer Title, string How, string Opens)> Hierarchy()
+    {
+        foreach (var (r, how, opens) in Ladder)
+        {
+            if (r is Rank.Lord or Rank.Marshal) continue;
+            yield return (r, r == Rank.Vassal ? Peer.Knight : r == Rank.King ? Peer.Crown : Peer.None, how, opens);
+            if (r != Rank.Vassal) continue;
+            foreach (var d in Patents)
+                yield return (d.Title >= Peer.Count ? Rank.Lord : Rank.Vassal, d.Title, $"HOLD {d.Seats} SEAT{(d.Seats == 1 ? "" : "S")}{(d.Town ? " WITH A TOWN" : "")}, {d.Renown:0} RENOWN, REGARD {d.Opinion:+0}, {d.Fee} CROWNS", d.Opens);
+        }
+    }
 
     /// Towns and castles you hold (villages come with them).
     public int FiefSeats => Fiefs.Count(t => t.Kind != SettlementKind.Village);
@@ -80,10 +94,7 @@ public sealed partial class Campaign
                 CanSwearFealty(out string why);
                 return (Rank.Vassal, why == "" ? "SWEAR FEALTY" : why);
             case Rank.Vassal:
-                var need = new List<string>();
-                if (FiefSeats < LordFiefs) need.Add($"{LordFiefs - FiefSeats} MORE FIEF{(LordFiefs - FiefSeats == 1 ? "" : "S")}");
-                if (Captain.Renown < LordRenown) need.Add($"{LordRenown - Captain.Renown:0} MORE RENOWN");
-                return (Rank.Lord, string.Join(" AND ", need));
+                return (Rank.Lord, $"{PeerWord(Captain.Contract, NextPatent!.Title, Captain.Female).ToUpperInvariant()}: {CannotSeekTitle() ?? "ASK YOUR RULER (THE PEERAGE)"}");
             case Rank.Lord:
                 return (Rank.Marshal, Captain.Renown < MarshalRenown
                     ? $"{MarshalRenown - Captain.Renown:0} MORE RENOWN TO STAND FOR MARSHAL, OR DECLARE INDEPENDENCE FROM A TOWN YOU HOLD"
@@ -118,6 +129,8 @@ public sealed partial class Campaign
     {
         if (!CanSwearFealty(out string why)) return why;
         Captain.Fealty = true;
+        // A title from another realm counts for one less here, and for a baron's at most.
+        Captain.Peerage = Math.Clamp(Captain.Peerage - 1, (int)Peer.Knight, (int)Peer.Baron);
         var ruler = RulerOf(Captain.Contract)!;
         Remember(ruler, Me, "you swore fealty to me", 10);
         Log($"You swear fealty to {ruler.Name} of the {FactionNames[Captain.Contract]}.");
@@ -215,9 +228,9 @@ public sealed partial class Campaign
             if (p == null || p.Captive) continue;
             float w = 1 + S.Settlements.Count(t => t.Owner == p.Id && t.Kind != SettlementKind.Village);
             if (c.Id == S.Factions[f].Ruler) w *= 3; // the liege's voice counts three times
-            list.Add((c, w));
+            list.Add((c, w + TitleVotes(c)));
         }
-        if (Captain.Contract == f && Captain.Fealty && Rank != Rank.King) list.Add((Me, 1 + FiefSeats));
+        if (Captain.Contract == f && Captain.Fealty && Rank != Rank.King) list.Add((Me, 1 + FiefSeats + TitleVotes(Me)));
         return list;
     }
 
@@ -328,7 +341,7 @@ public sealed partial class Campaign
             var cands = S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c.Faction == f && c.Id != fs.Ruler && PartyById(c.PartyId) is { Captive: false })
                 .OrderByDescending(c => PartyById(c.PartyId) is Party p ? Rules.Strength(p) : 0).Take(2).ToList();
             if (CharacterById(fs.Marshal) is Character cur && cur != Me && !cands.Contains(cur)) cands.Add(cur);
-            bool standing = mine && Captain.Fealty && Captain.Renown >= MarshalRenown && FiefSeats >= LordFiefs;
+            bool standing = mine && Captain.Fealty && Captain.Renown >= MarshalRenown && MyPeer >= Peer.Count;
             if (standing || fs.Marshal == S.CaptainChar && mine && Captain.Fealty) cands.Add(Me);
             int sitting = fs.Marshal;
             var m = Vote(f, cands, (v, c) => Liking(v, c) + (c.Id == sitting ? 10 : 0), out _);
@@ -415,7 +428,7 @@ public sealed partial class Campaign
     public string? ProposeWar(int target)
     {
         var fs = Realm;
-        if (fs == null || Rank is < Rank.Lord or Rank.King) return Rank == Rank.King ? "A KING DECLARES WAR HIMSELF" : $"ONLY A LORD MAY PROPOSE WAR ({RankName(Rank)} NOW)";
+        if (fs == null || Rank is < Rank.Lord or Rank.King) return Rank == Rank.King ? "A KING DECLARES WAR HIMSELF" : $"ONLY A {PeerWord(Captain.Contract, Peer.Count, Captain.Female).ToUpperInvariant()} OR HIGHER MOVES FOR WAR";
         if (target == Captain.Contract || target < 0 || target >= S.Factions.Count || !Alive(target)) return "NO SUCH REALM";
         if (FactionsAtWar(Captain.Contract, target)) return "ALREADY AT WAR";
         fs.WarMotion = target;
@@ -429,7 +442,7 @@ public sealed partial class Campaign
     public bool CanDeclareIndependence(out string why)
     {
         why = Rank == Rank.King ? "YOU ALREADY RULE"
-            : Rank < Rank.Lord ? $"ONLY A LORD MAY RISE ({RankName(Rank)} NOW)"
+            : Rank < Rank.Lord ? $"ONLY A {PeerWord(Captain.Contract, Peer.Count, Captain.Female).ToUpperInvariant()} OR HIGHER MAY RISE"
             : !Fiefs.Any(t => t.Kind == SettlementKind.Town) ? "YOU NEED A TOWN FOR A CAPITAL"
             : "";
         return why == "";

@@ -300,8 +300,8 @@ public static partial class SelfTest
         var other = c.SergeantChoice(co)[1];
         other.Nature = "Bold";
         Check(c.CannotChooseSergeant(co, men[3]) == null || c.SergeantChoice(co).Contains(men[3]) == false, "only the candidates may be chosen");
-        Check(c.ChooseSergeant(co, other) == null && co.OfficerMan == other && co.Roll.Contains(men[0]) && !co.Roll.Contains(other), "you choose another sergeant; the risen man goes back to the ranks");
-        Check(co.Men == menBefore - 1 && co.Officer.Contains(other.Name), "one man leaves the ranks for the post, as before");
+        Check(c.ChooseSergeant(co, other) == null && co.OfficerMan == other && co.Roll.Contains(men[0]) && co.Roll.Contains(other), "you choose another sergeant; the risen man goes back to the ranks");
+        Check(co.Men == menBefore && co.Officer.Contains(other.Name), "the sergeant keeps his place in the ranks");
         Check(co.Traits.Contains("Hothead"), "a Bold sergeant makes the company Hothead");
         Check(c.SergeantChoice(co).Count == 0, "the choice is made once");
         // Unanswered: after the day the risen man keeps it.

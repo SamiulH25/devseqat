@@ -294,11 +294,15 @@ sealed partial class MapScreen
         else if (panel == PanelKind.Saves) { if (Pressed(Keys.Escape) || !saves.Open) { saves.Close(); panel = PanelKind.Menu; } }
         else if (renaming == null && panel == PanelKind.Settlement && tab != "" && ctl.Pressed(Act.Menu)) { tab = ""; note = ""; } // out of the building, onto the street
         else if (panel == PanelKind.Camp && campBannerOpen && ctl.Pressed(Act.Menu)) campBannerOpen = false;
+        else if (panel is PanelKind.Camp or PanelKind.Characters && campChar != null && ctl.Pressed(Act.Menu)) CloseCompanion(); // from a companion's page back
+        else if (panel == PanelKind.Camp && memorialOpen && ctl.Pressed(Act.Menu)) { memorialOpen = false; note = ""; }
         else if (panel == PanelKind.Camp && campMan != null && ctl.Pressed(Act.Menu)) campMan = null; // from a man's page back to the fires
         else if (panel == PanelKind.Fallen && ctl.Pressed(Act.Menu)) panel = bookFrom; // the book closes where it was opened
         else if (panel == PanelKind.Legend && ctl.Pressed(Act.Menu)) { sealConfirm = false; panel = CameFrom(PanelKind.Legend); }
         else if (renaming == null && ctl.Pressed(Act.Menu) && panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Upgrade or PanelKind.Siege or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm or PanelKind.Divisions or PanelKind.Atlas or PanelKind.Roll or PanelKind.Quests or PanelKind.Camp)
             panel = panel is PanelKind.Upgrade or PanelKind.Roll ? PanelKind.Party : panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Siege ? PanelKind.None : CameFrom(panel);
+        if (campChar != null && panel is not (PanelKind.Camp or PanelKind.Characters)) CloseCompanion(); // a screen key took you elsewhere
+        if (panel != PanelKind.Camp) memorialOpen = false;
         if (renaming != null) Rename();
         else if (!saves.Typing) Ui.Typed.Clear();
         if (renaming == null && panel != PanelKind.Saves) ScreenKeys();
@@ -1307,6 +1311,12 @@ sealed partial class MapScreen
                 campManOf = C.CampFires().First(k => k.Roll.Count > 0);
                 campMan = campManOf.Roll.OrderByDescending(m => m.Ties.Count).ThenByDescending(m => m.Battles).First();
                 break;
+            case "companions": C.StageHousehold(); panel = PanelKind.Camp; campMan = null; note = ""; break;
+            case "companion": panel = PanelKind.Camp; OpenCompanion(C.Companions.Last()); break;
+            case "companionword": panel = PanelKind.Camp; OpenCompanion(C.Companions.First(k => k.Word == "chapter")); break;
+            case "companionwork": panel = PanelKind.Camp; OpenCompanion(C.Companions.Last()); campCharTab = 1; break;
+            case "memorial": panel = PanelKind.Camp; campChar = null; memorialOpen = true; memorialPick = 0; break;
+            case "memorial2": memorialPick = 1; break;
             case "divisions": panel = PanelKind.Divisions; note = ""; break;
             case "quests": C.StageQuests(); panel = PanelKind.Quests; note = ""; break;
             case "questmap": // the pinned quest in the HUD's corner and its marker on the map
@@ -1335,6 +1345,7 @@ sealed partial class MapScreen
             }
             case "realm": realmTab = 0; panel = PanelKind.Realm; note = ""; break;
             case "atlas": panel = PanelKind.Atlas; note = ""; break;
+            case "peerage": realmTab = 4; panel = PanelKind.Realm; note = ""; break;
             case "career": realmTab = 1; panel = PanelKind.Realm; note = ""; break;
             case "orders": realmTab = 3; panel = PanelKind.Realm; note = ""; break;
             case "legend": realmTab = 2; panel = PanelKind.Realm; note = ""; break;

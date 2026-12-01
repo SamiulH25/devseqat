@@ -87,7 +87,7 @@ public sealed partial class Campaign
     /// Deterministic tavern name for a town.
     public string TavernName(Settlement t)
     {
-        int h = Rng.Mix(S.Seed, t.Id, 41);
+        int h = Rng.Mix(S.Seed, t.Id, 41) & int.MaxValue; // Mix may be negative
         return $"The {TavernAdj[h % TavernAdj.Length]} {TavernNoun[(h / 13) % TavernNoun.Length]}";
     }
 

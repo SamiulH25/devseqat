@@ -100,7 +100,7 @@ partial class MapScreen
         y = SergeantPick(c, x, y, w);
         y += ui.U(3);
         ui.Text("THE ROLL", x, y, Kit.Gilt, 2);
-        string count = $"{c.Roll.Count} OF {Balance.Get().RollSize} NAMED";
+        string count = $"{Campaign.RollCount(c)} OF {Balance.Get().RollSize} NAMED";
         ui.TextR(count, x + w, y + ui.U(4), Style.Dim, 1);
         if (Campaign.Senior(c) is not null) // the legend for the star (C2)
         {
@@ -231,7 +231,7 @@ partial class MapScreen
         {
             ("MENTION", C.CannotMention(m), $"A PURSE OF {Balance.Get().MentionPurse} CROWNS AND +1 COHESION. THREE MENTIONS MAKE HIM ONE OF THE BANNER.", () => C.Mention(m), false),
             ("ARM", C.CannotArm(m, gift), $"GIVE HIM {(gift != null ? Campaign.ItemName(gift, Gear.Get(gift.Def)).ToUpperInvariant() : "A LOT OF LOOTED ARMS")}. HE DIES LESS OFTEN WHEN HE FALLS; IF HE DIES, IT IS LOST.", () => C.Arm(m, gift), false),
-            ("KNIGHT", C.CannotKnight(c, m), $"KNIGHT HIM AS {(kTarget != null ? Troops.Get(kTarget).Name.ToUpperInvariant() : "A NOBLE")} FOR {Campaign.KnightCost} CROWNS (NEEDS {Campaign.KnightingBattles} BATTLES & {Campaign.KnightRenown:0} RENOWN).", () => C.KnightMan(c, m), false),
+            ("KNIGHT", C.CannotKnight(c, m), $"KNIGHT HIM AS {(kTarget != null ? Troops.Get(kTarget).Name.ToUpperInvariant() : "A NOBLE")} FOR {C.KnightPrice} CROWNS (NEEDS {Campaign.KnightingBattles} BATTLES & {Campaign.KnightRenown:0} RENOWN).", () => C.KnightMan(c, m), false),
             ("SEND HOME", C.CannotPension(m), $"A PENSION OF {Balance.Get().PensionCost} CROWNS. HIS VILLAGE'S RECRUITS COME READIER.", () => C.Pension(m), true),
             ("MOVE", moveWhy, to != null ? $"TO {to.Name.ToUpperInvariant()}, WITH HIS PLACE IN THE RANKS." : "", () => C.MoveMan(c, m, to!), true),
         };

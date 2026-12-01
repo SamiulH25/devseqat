@@ -255,9 +255,9 @@ public sealed partial class Campaign
     public bool CanRaiseVassal(Character ch, out string why)
     {
         why = ch.Kind != "companion" || ch.Dead ? "NOT A COMPANION"
-            : Rank < Rank.Lord ? $"ONLY A LORD MAY RAISE VASSALS ({RankName(Rank)} NOW)"
+            : Rank < Rank.Lord ? $"ONLY A {PeerWord(Captain.Contract, Peer.Count, Captain.Female).ToUpperInvariant()} OR HIGHER RAISES VASSALS"
             : FiefToGrant() == null ? "YOU NEED TWO FIEFS: ONE TO KEEP, ONE TO GIVE"
-            : S.Hours < ch.WoundedUntil ? "HE IS WOUNDED" : "";
+            : !Fit(ch) ? (S.Hours < ch.WoundedUntil ? "HE IS WOUNDED" : "HE IS AWAY") : "";
         return why == "";
     }
 
@@ -279,9 +279,11 @@ public sealed partial class Campaign
         string troop = Armies.LineTroop("infantry", 2, f);
         p.Companies.Add(NewCompany(troop, "infantry", Scaled(20), 0, fief));
         S.Parties.Add(p);
+        if (ch.Ambition == "land") AmbitionMet(ch);
         ch.Kind = "lord";
         ch.Faction = f;
         ch.Liege = S.CaptainChar;
+        ch.Peerage = (int)Peer.Baron;
         ch.CompanyId = -1;
         ch.PartyId = p.Id;
         ch.Name = ch.Name.StartsWith("Lord ") ? ch.Name : "Lord " + ch.Name;

@@ -60,10 +60,12 @@ public sealed partial class Campaign
         foreach (var d in S.Divisions) d.Goal = Ironfield.Goal.FromName(d.Goal).Name; // old goal names to posts (OF6)
         BindVillages(); // HD3: each village's holder, once (old saves too)
         FillNatures();
+        SergeantsRejoin();
         LearnForms();
         SyncOrders();
         MigrateSkills();
         EnsureHouses();
+        EnsurePeers();
         if (S.Event is PendingEvent waiting && EventOf(waiting.Id) == null) S.Event = null; // an old save's event the new set lacks (EVENTS.md)
         // Saves from before F6 have no buildings: give their towns the barracks their elite lines need.
         if (S.Settlements.Count > 0 && S.Settlements.All(t => t.Buildings.Count == 0)) SeedBuildings();
@@ -150,6 +152,7 @@ public sealed partial class Campaign
         for (int i = 0; i < c.WyvernsWanted; i++) c.SpawnWyvern();
         c.WanderersWeekly();
         c.EnsureRulers();
+        c.EnsurePeers();
         c.SyncOrders();
         if (making != null) c.ApplyMaking(making, capital);
         c.MusterBands(evenInSight: true); // now that your company is what it is
@@ -582,6 +585,7 @@ public sealed partial class Campaign
         if (Captain.Birth == "marcher" && landKind is "Hills" or "Highlands") Player.Food += 0.5f; // marchers know the border uplands (PF2)
         if (Captain.Birth == "yeoman" && landKind is "Plains" or "Farmland") Player.Food += 0.4f; // yeomen know how to provision from farm country (PF2)
         EatDaily();
+        HouseholdDaily();
         // A company bled out away from battle (rearguards, desertion, hunger) does not leave you with nothing to command:
         // a handful of loyal men gather at the nearest friendly town, as they do after a lost battle.
         // Only fires after you have actually fought or lost men to desertion — never on a fresh lone-captain start (PF1).
@@ -648,6 +652,7 @@ public sealed partial class Campaign
         WanderersWeekly();
         TraitsWeekly();
         GuardWeekly();
+        PeersWeekly();
         BuildWeekly(); // before wages: lords' pay takes a share of the chest down to its floor
         foreach (var p in S.Parties.Where(p => !Outlaw(p) && !p.Down))
         {

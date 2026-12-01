@@ -15,7 +15,7 @@ public sealed partial class Campaign
     {
         SettlementKind.Town => B.TownIncome, SettlementKind.Castle => B.CastleIncome * SizeFactor(t),
         _ => t.ThreatUntil > S.Hours && !(t.Owner == Player.Id && Has("Castellan")) ? 0 : B.VillageIncome,
-    } * (t.Besieged ? 0.25f : 1) * FiefFactor(t);
+    } * (t.Besieged ? 0.25f : 1) * FiefFactor(t) * (t.Owner == Player.Id ? TitleTax : 1);
 
     public IEnumerable<Settlement> Fiefs => S.Settlements.Where(t => t.Owner == Player.Id);
 

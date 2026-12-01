@@ -123,7 +123,8 @@ public sealed partial class Campaign
         foreach (var k in Companions.ToList())
         {
             var cr = r.Companies.FirstOrDefault(x => x.Id == k.CompanyId && x.Team == playerTeam);
-            if (cr == null || !cr.Deployed) continue;
+            if (cr == null || !cr.Deployed || S.Hours < k.AwayUntil) continue;
+            Closer(k, 1);
             fought.Add(k);
             GainXp(k, 5 + (won ? 3 : 0) + Math.Min(5, cr.Kills / 5));
             if (k.Story == 1 && won) StoryWin(k);

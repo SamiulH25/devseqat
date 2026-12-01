@@ -98,7 +98,7 @@ public sealed class Pilot
     void Refuge(Party? threat = null)
     {
         float mine = Rules.Strength(Me);
-        bool Safe(Settlement t) => !t.Besieged && !c.S.Parties.Any(p => !p.Down && c.Hostile(Me, p) && Rules.Strength(p) > mine * 0.9f && Vector2.Distance(p.Pos, t.Pos) < 25);
+        bool Safe(Settlement t) => !t.Besieged && !c.S.Parties.Any(p => !p.Down && c.Hostile(Me, p) && Rules.Strength(p) > mine * 0.9f && Vector2.Distance(p.Pos, t.Pos) < 25 * c.Map.Spread);
         var seat = c.S.Settlements.Where(t => t.Kind != SettlementKind.Village && !c.Refuses(t) && Safe(t))
             .OrderBy(t => Vector2.Distance(t.Pos, Me.Pos) - (threat != null ? 0.5f * Vector2.Distance(t.Pos, threat.Pos) : 0)).FirstOrDefault();
         if (seat != null) c.GoTo(seat);
@@ -125,7 +125,7 @@ public sealed class Pilot
             // Only work it can win: brigands or a lord clearly weaker than the company, not too far away.
             if (c.Captain.Contract >= 0 && c.Captain.Contract == s.Faction && c.S.Contracts.Count < 2)
                 foreach (var o in c.Offers(s).Where(o => o.Kind == "clear" && c.PartyById(o.Target) is Party t
-                             && Rules.Strength(t) * 1.5f < Rules.Strength(Me) && Vector2.Distance(t.Pos, Me.Pos) < 150).Take(1).ToList()) c.Accept(s, o);
+                             && Rules.Strength(t) * 1.5f < Rules.Strength(Me) && Vector2.Distance(t.Pos, Me.Pos) < 150 * c.Map.Spread).Take(1).ToList()) c.Accept(s, o);
         }
         if (Me.Wounded > Me.Men / 3 && s.Kind != SettlementKind.Village) c.Rest(24);
         Kit(s);
@@ -145,7 +145,7 @@ public sealed class Pilot
     }
 
     string Worn(string slot) => slot switch { "body" => c.Captain.Kit.Body, "helm" => c.Captain.Kit.Helm, _ => c.Captain.Kit.Horse };
-    static float Worth(GearDef g) => g.Slot == "horse" ? Troops.Mount(g.Mount).Hp : g.Armor;
+    static float Worth(GearDef g) => g.Slot == "horse" ? (g.Mount == "" ? 0 : Troops.Mount(g.Mount).Hp) : g.Armor;
 
     /// When the pilot last did its business in each settlement, so it does not camp in one.
     readonly Dictionary<int, float> visited = new();
@@ -209,9 +209,10 @@ public sealed class Pilot
         { Talk(talkTo); nextTalk = (float)c.S.Hours + 5 * 24; }
         if (c.Captain.Contract < 0) c.SignContract(c.S.Factions.Count > 0 ? StartRealm : -1);
         if (c.CanSwearFealty(out _)) c.SwearFealty(); // the career (F5): kneel as soon as the liege will have us
+        if (c.CannotSeekTitle() == null) c.SeekTitle();
         float mine = Rules.Strength(Me);
         // Danger first: a hostile party our size or bigger close by sends us behind walls.
-        bool danger = c.S.Parties.Any(p => p != Me && !p.Down && c.Hostile(Me, p) && Rules.Strength(p) > mine * 0.9f && Vector2.Distance(p.Pos, Me.Pos) < 30);
+        bool danger = c.S.Parties.Any(p => p != Me && !p.Down && c.Hostile(Me, p) && Rules.Strength(p) > mine * 0.9f && Vector2.Distance(p.Pos, Me.Pos) < 30 * c.Map.Spread);
         if (danger && c.S.GoalSite >= 0) shunned[c.S.GoalSite] = (float)c.S.Hours + 5 * 24; // danger near a vigil: try another site
         if (danger) { var near = c.S.Parties.Where(p => p != Me && !p.Down && c.Hostile(Me, p)).OrderBy(p => Vector2.Distance(p.Pos, Me.Pos)).First(); Refuge(near); return; }
         if (Me.Moving && Me.ChaseId >= 0 && c.PartyById(Me.ChaseId) is Party q && Rules.Strength(q) * 1.1f < mine) return;
@@ -245,17 +246,17 @@ public sealed class Pilot
         {
             var v = c.S.Settlements.Where(s => s.Recruits >= 3 * B.ArmyScale && !c.Refuses(s) && Fresh(s))
                 .OrderBy(s => Vector2.Distance(s.Pos, Me.Pos)).FirstOrDefault();
-            if (v != null && Vector2.Distance(v.Pos, Me.Pos) < 150) { c.GoTo(v); return; }
+            if (v != null && Vector2.Distance(v.Pos, Me.Pos) < 150 * c.Map.Spread) { c.GoTo(v); return; }
         }
         // A contract target we outmatch, then any hostile party we clearly outmatch.
         var prey = S(c.S.Contracts.Where(k => k.Kind is "clear" or "hunt").Select(k => c.PartyById(k.Target)))
-            .Concat(c.S.Parties.Where(p => Vector2.Distance(p.Pos, Me.Pos) < B.Vision * 3)) // a player rides out after work
+            .Concat(c.S.Parties.Where(p => Vector2.Distance(p.Pos, Me.Pos) < B.Vision * 3 * c.Map.Spread)) // a player rides out after work
             .Where(p => p != Me && !p.Down && c.Hostile(Me, p) && Rules.Strength(p) * c.Edge(p) * 1.3f < mine)
             .OrderBy(p => Vector2.Distance(p.Pos, Me.Pos)).FirstOrDefault();
         if (prey != null) { c.Chase(prey); return; }
         // Otherwise ride to a friendly settlement in reach and look for work there.
-        var next = c.S.Settlements.Where(s => s.Kind != SettlementKind.Village && !c.Refuses(s) && Vector2.Distance(s.Pos, Me.Pos) > 10)
-            .OrderBy(s => Vector2.Distance(s.Pos, Me.Pos) + c.Rand(80)).FirstOrDefault();
+        var next = c.S.Settlements.Where(s => s.Kind != SettlementKind.Village && !c.Refuses(s) && Vector2.Distance(s.Pos, Me.Pos) > 10 * c.Map.Spread)
+            .OrderBy(s => Vector2.Distance(s.Pos, Me.Pos) + c.Rand(80) * c.Map.Spread).FirstOrDefault();
         if (next != null) c.GoTo(next);
     }
 
@@ -295,9 +296,9 @@ public sealed class Pilot
             return true;
         }
         if (c.Rank < Rank.SwornSword || Me.Men < 40 * B.ArmyScale || Me.Wounded > Me.Men / 4 || Me.Food < 6) return false;
-        var target = c.S.Settlements.Where(s => s.Kind != SettlementKind.Village && c.CanBesiege(s, out _) && Vector2.Distance(s.Pos, Me.Pos) < 140
+        var target = c.S.Settlements.Where(s => s.Kind != SettlementKind.Village && c.CanBesiege(s, out _) && Vector2.Distance(s.Pos, Me.Pos) < 140 * c.Map.Spread
                 && mine > Rules.Strength(c.GarrisonParty(s)) * 2.2f
-                && !c.S.Parties.Any(p => !p.Down && p.Kind == PartyKind.Lord && c.Hostile(Me, p) && Rules.Strength(p) > mine * 0.6f && Vector2.Distance(p.Pos, s.Pos) < 50))
+                && !c.S.Parties.Any(p => !p.Down && p.Kind == PartyKind.Lord && c.Hostile(Me, p) && Rules.Strength(p) > mine * 0.6f && Vector2.Distance(p.Pos, s.Pos) < 50 * c.Map.Spread))
             .OrderBy(s => Vector2.Distance(s.Pos, Me.Pos)).FirstOrDefault();
         if (target == null) return false;
         if (Vector2.Distance(target.Pos, Me.Pos) > 6) { c.MoveTo(target.Pos + Vector2.Normalize(Me.Pos - target.Pos + new Vector2(0.01f, 0)) * 4); return true; }

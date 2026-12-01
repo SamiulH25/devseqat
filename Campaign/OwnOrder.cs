@@ -56,11 +56,11 @@ public sealed partial class Campaign
     public int KnightsAlive => S.OwnOrder?.Knights.Count(id => NamedMan(id) != null) ?? 0;
 
     /// The named man most worth knighting next: the most battles among those not yet knighted.
-    public Soldier? NextKnight => Player.Companies.SelectMany(c => c.Roll).Where(m => !m.Knight).OrderByDescending(m => m.Battles).ThenBy(m => m.Id).FirstOrDefault();
+    public Soldier? NextKnight => Player.Companies.SelectMany(c => c.Roll).Where(m => S.OwnOrder?.Knights.Contains(m.Id) != true).OrderByDescending(m => m.Battles).ThenBy(m => m.Id).FirstOrDefault();
 
     /// Why this man cannot be knighted now (null = he can).
     public string? CannotKnight(Soldier? m) =>
-        S.OwnOrder == null ? "FOUND YOUR ORDER FIRST" : m == null ? "NO NAMED MAN TO KNIGHT" : m.Knight ? "HE IS A KNIGHT ALREADY"
+        S.OwnOrder == null ? "FOUND YOUR ORDER FIRST" : m == null ? "NO NAMED MAN TO KNIGHT" : S.OwnOrder.Knights.Contains(m.Id) ? "HE IS A KNIGHT ALREADY"
         : m.Battles < KnightBattles ? $"{m.Name.ToUpperInvariant()} NEEDS {KnightBattles} BATTLES" : KnightsAlive >= KnightsMax ? $"YOUR ORDER HOLDS {KnightsMax} KNIGHTS AT YOUR AURA" : null;
 
     /// Knight a named man into your order.

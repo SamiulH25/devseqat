@@ -709,7 +709,7 @@ sealed partial class ScreenHost : Game
     /// The camp's shots (IRONFIELD_CAMP_ONLY): named men in four companies, then each hour and mood, then a man's page.
     void CampShots(Campaign c)
     {
-        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("end", 11, null, false) };
+        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("end", 11, null, false) };
         if (campShot >= steps.Length) { Exit(); return; }
         if (campShot == 0) map.Stage("campmen");
         var (name, hour, won, man) = steps[campShot++];
@@ -719,6 +719,8 @@ sealed partial class ScreenHost : Game
         c.Encounter = null; c.S.Event = null; c.Beat = null;
         if (name == "book") c.StageFallen(); // C7: men lost at two fields, a cairn by you, a captain before you
         if (name == "camp-event" && c.RaiseEvent("men_side_by_side") != null) map.Stage("event"); // a camp event with its two men's faces
+        else if (name is "companions" or "companion" or "memorial") map.Stage(name);
+        else if (name.StartsWith("companion") || name == "memorial-words") map.Stage(name switch { "companions-night" => "camp", "companion-word" => "companionword", "companion-work" => "companionwork", _ => "memorial2" });
         else if (name is "book" or "cairn" or "party") map.Stage(name);
         else if (name == "legend") // C8: honours as pennants, one taken
         {
@@ -731,10 +733,17 @@ sealed partial class ScreenHost : Game
         else if (name == "household") // C8: two companions as cards, one risen from the ranks
         {
             var k0 = c.Player.Companies[0];
-            if (k0.Roll.Count > 1) c.S.Characters.Add(new Character { Id = c.S.NextId++, Kind = "companion", Name = "Garrick Fenn", Culture = "common", Calling = "Champion", Role = "Captain", Level = 3, Age = 34, PartyId = c.Player.Id, CompanyId = k0.Id, Ranks = k0.Roll[^1], FromCompany = k0.Id});
+            if (k0.Roll.Count > 1) c.S.Characters.Add(new Character { Id = c.S.NextId++, Kind = "companion", Name = "Garrick Fenn", Culture = "common", Calling = "Shield", Role = "Drillmaster", Level = 3, Age = 34, PartyId = c.Player.Id, CompanyId = k0.Id, Ranks = k0.Roll[^1], FromCompany = k0.Id});
             map.Stage("household");
         }
         else if (name == "cairn-event") { c.S.Event = new PendingEvent { Id = "cairn_visit", Company = c.S.Cairns[^1].Company, Cairn = c.S.Cairns[^1].Id }; map.Stage("event"); }
+        else if (name is "career" or "peerage") // the titles (docs/PEERAGE.md): a baron with the land and the name to be a count
+        {
+            if (c.Captain.Contract < 0) c.Captain.Contract = 0;
+            c.Captain.Fealty = true; c.Captain.Peerage = (int)Peer.Baron; c.Captain.Renown = 520; c.S.Gold = 4000;
+            foreach (var t in c.S.Settlements.Where(t => t.Faction == c.Captain.Contract && t.Kind != SettlementKind.Village).Take(2)) t.Owner = c.Player.Id;
+            map.Stage(name);
+        }
         else if (name == "end") { c.S.Retired = true; c.S.EndReason = "YOU HANDED THE BANNER ON."; map.Stage("gameover"); }
         else map.Stage(man ? "campman" : "camp");
         pendingShot = "campaign-" + name; shotFrames = 0;
@@ -907,6 +916,7 @@ sealed partial class ScreenHost : Game
             {
                 // The career (F5): a lord of the realm with two fiefs, then a king.
                 c.Captain.Fealty = true;
+                c.Captain.Peerage = (int)Peer.Count;
                 c.Captain.Renown = 420;
                 foreach (var t in c.S.Settlements.Where(t => t.Faction == c.Captain.Contract && t.Kind != SettlementKind.Village)
                              .OrderByDescending(t => t.Kind == SettlementKind.Town).Take(2)) t.Owner = c.Player.Id;

@@ -115,7 +115,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   they fell a captain or a rider, when a brother falls, and when you pull one out. A company's banner carries its honours as gold
   streamers, and a fringe after ten battles.
   Those lost are kept for ever under THE FALLEN, named first in the battle report, and each costs his company cohesion. When a
-  company needs a sergeant, its senior named man rises to the post (if others qualify you have a day to choose one of them on the
+  company needs a sergeant, its senior named man rises to the post and keeps his place in the ranks (if others qualify you have a day to choose one of them on the
   roll), and a sergeant of 15 battles joins your household. The party screen keeps THE LAST BATTLE under the companies: the field,
   won or lost, kills and losses, and a card for each named man it touched. The household tab gives each companion a full card.
 - **The camp (C):** where the company is between battles. Each company keeps a fire with its banner, and its named men stand
@@ -147,6 +147,10 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   shows each lord's face, house, and his family on hover. Every lord has a painted portrait on his house's arms: it greys and
   lines with age, carries his scars, crowns a ruler, and its brows and mouth show what he thinks of you. Sergeants who live through 15 battles, and wanderers found in town taverns, join your household as **companions**
   (quartermaster, surgeon, scout, drillmaster or steward) and lead a company into battle as a hero. L opens the lords and companions screen.
+  Each is a person (docs/COMPANIONS.md): a manner of speech, something they love and loathe, spirits, an ambition, and a bond with you that
+  grows as you talk and fight together. In the camp (C) they stand before the fires: click one to talk, ask counsel, or give work (errands,
+  a fief to keep, what they want of life). A mark over a head means that companion wants a word with you. **The stone** at the edge of
+  the camp keeps the companions you have lost: cut words for them, and pour a drink now and then.
 - **Talking to lords:** ride up to a friendly lord on the map, press TALK in an encounter, click a lord on the L screen when he
   is near, or find him in a town's or castle's **HALL** tab. His portrait, house, family, bonds and memories of you sit on the
   left; on the right he speaks, and you raise topics. **Ask** (the war news, what he thinks of the other lords, what he wants)
@@ -186,7 +190,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
 - **Fiefs live:** each has **prosperity** (it scales income and recruits; raids and sieges hurt it) and **unrest** (foreign rule,
   high taxes, sieges and raids raise it; a garrison, a chapel and low taxes calm it). At 70 unrest rebels take the field; at 100 the place
   goes over to the realm of its own people. In your fief's FIEF tab set **taxes** and raise **buildings**: training yard, barracks (a
-  culture's elite tiers need one), walls, market, granary, stables, chapel and watchtower. AI realms build too. As a lord with two fiefs
+  culture's elite tiers need one), walls, market, granary, stables, chapel and watchtower. AI realms build too. As a count with two fiefs
   you can give one to a companion and make him your **vassal**, with standing orders (defend my lands, follow me, join the host); lords who
   hate their liege may defect to a ruler they like.
 - **War and peace:** wars wear realms down (losses, lost seats, time). A weary realm sues for peace on the winner's terms: a plain
@@ -258,8 +262,11 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   whose army he rides in. Villages get threatened, the war score moves,
   the losing side sues for a 30-day truce, and the war resumes when it ends. Upkeep is weekly, a contract pays 85% of it, and unpaid men desert.
 - **A career, from hired sword to king.** Your **rank** rises: Free Company → Sworn Sword (a month in one realm's service; its recruits
-  cost you half, and your liege pays a weekly retainer) → Vassal (swear fealty at 120 renown when your liege trusts you; hold land, vote in council) → Lord (two fiefs and 350
-  renown; propose wars, declare independence) → Marshal (500 renown to stand, then elected by the council; name the realm's objective) → King (declare
+  cost you half, and your liege pays a weekly retainer) → the noble titles, which your ruler grants when you ask (R, THE PEERAGE): **Knight**
+  (swear fealty at 150 renown; hold land, vote in council) → **Baron** (one seat; knight your companions, call the levy) → **Count** (two seats;
+  raise vassals, propose wars, hold court, declare independence) → **Duke** (four seats and a town; call banners, make vassals counts). Each
+  people has its own names for them, every lord holds one, and each adds tax, men and votes. A count or duke with 750 renown may be elected
+  **Marshal** (name the realm's objective) → King (declare
   independence from a town you hold: your fiefs become a new realm at war with your old liege, and lords who like you more than him follow).
   Every realm's **council** sits each fortnight to grant captured seats, elect a marshal and vote on war. A king declares war and offers
   peace himself. **You win** when your realm holds 60% of the provinces while you are its king or marshal (play on after); a king whose

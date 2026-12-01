@@ -24,6 +24,7 @@ partial class MapScreen
 
     void CharactersPanel()
     {
+        if (campChar != null) { CompanionPage(); return; }
         var r = Modal(1000, 600, "LORDS AND COMPANIONS");
         int realms = C.S.Factions.Count;
         // One tab per realm and the household, all inside the panel: a long name shows its last word ("EMIRATES").
@@ -69,7 +70,7 @@ partial class MapScreen
             // His face at the left of the row (docs/archive/LORDS.md LD1); the rest of the row moves over.
             ui.Face(PortraitPainter.Of(C, ch), new Rectangle(box.X + ui.U(2), box.Y + ui.U(2), ui.U(28), rowH - ui.U(4)));
             box = new Rectangle(box.X + ui.U(30), box.Y, box.Width - ui.U(30), box.Height);
-            string state = ch.Kind == "companion" ? $"{ch.Calling.ToUpperInvariant()} LV {ch.Level}, {ch.Role.ToUpperInvariant()}"
+            string state = ch.Kind == "lord" && party is { Captive: false, Down: false } ? $"{C.StyleOf(ch).ToUpperInvariant()}, {party.Men} MEN" : ch.Kind == "companion" ? $"{ch.Calling.ToUpperInvariant()} LV {ch.Level}, {ch.Role.ToUpperInvariant()}"
                 : party == null ? "" : party.Captive ? "YOUR PRISONER" : party.Down ? "SCATTERED" : $"{party.Men} MEN, {party.Task.ToUpperInvariant()}";
             ui.Text(ch.Name.ToUpperInvariant(), box.X + ui.U(6), box.Y + ui.U(4), Style.Text, 1);
             ui.TextR(state, box.Right - ui.U(6), box.Y + ui.U(4), ch.Kind == "companion" && C.S.Hours < ch.WoundedUntil ? Style.Warn : Style.Dim, 1);
@@ -85,13 +86,8 @@ partial class MapScreen
                 if (C.CannotTalk(ch) is string cant) note = cant;
                 else { OpenTalk(ch, PanelKind.Characters); return; }
             }
-            // A companion leads one company; a click moves him to the next (he swaps with whoever led it).
-            if (ch.Kind == "companion" && ui.Clicked(box) && C.Player.Companies.Count > 1)
-            {
-                var cos = C.Player.Companies;
-                int k = cos.FindIndex(co => co.Id == ch.CompanyId);
-                C.AssignCompanion(ch, cos[(k + 1) % cos.Count]);
-            }
+            // A click on a companion opens his page (talk, the company he leads, errands).
+            if (ch.Kind == "companion" && ui.Clicked(box)) { OpenCompanion(ch); return; }
             if (ui.Hover(box))
             {
                 var why = C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0}, DAY {m.Day})").ToList();
@@ -100,7 +96,7 @@ partial class MapScreen
                 if (ch.Kind == "companion")
                 {
                     string leads = C.Player.Companies.FirstOrDefault(co => co.Id == ch.CompanyId) is CompanyRecord led ? $"LEADS {led.Name.ToUpperInvariant()}" : "LEADS NO COMPANY";
-                    note = leads + (C.Player.Companies.Count > 1 ? " (CLICK: THE NEXT COMPANY). " : ". ") + CompanionNote(ch) + ". " + note;
+                    note = leads + " (CLICK TO TALK OR GIVE WORK). " + CompanionNote(ch) + ". " + note;
                 }
                 else if (C.FamilyLine(ch) is var fam && fam != "") note = fam.ToUpperInvariant() + ". " + note;
                 if (ch.Kind == "lord" && C.CannotTalk(ch) == null) note = "CLICK TO TALK. " + note;
@@ -125,7 +121,7 @@ partial class MapScreen
         int tx = fb.Right + ui.U(10), tw = b.Right - tx - ui.U(8), y = b.Y + ui.U(8);
         // Fixed rows (C8 review): name over a rule, then calling, XP, company, where he rose from, abilities, talents; regard at the foot.
         ui.TextFit(ch.Name.ToUpperInvariant(), tx, y, tw - ui.U(70), Kit.Gilt, 1);
-        if (hurt) ui.TextR("WOUNDED", b.Right - ui.U(8), y, Style.Warn, 1);
+        if (hurt || !C.InCamp(ch) || ch.Word != "") ui.TextR(hurt ? "WOUNDED" : ch.PostAt >= 0 ? "KEEPER" : !C.InCamp(ch) ? "AWAY" : "A WORD", b.Right - ui.U(8), y, hurt ? Style.Warn : Kit.Gilt, 1);
         y += ui.U(13);
         ui.Divider(tx, y, tw, Kit.Gilt * 0.5f);
         y += ui.U(6);
@@ -146,16 +142,11 @@ partial class MapScreen
         float op = C.OpinionOfYou(ch);
         ui.Chip(tx, foot, Regard(op), OpinionColor(op), "heart");
         if (ch.Warned) ui.TextR("MAY LEAVE YOU", b.Right - ui.U(8), b.Bottom - ui.U(14), Style.Bad, 1);
-        if (ui.Clicked(b) && C.Player.Companies.Count > 1)
-        {
-            var cos = C.Player.Companies;
-            int k = cos.FindIndex(co => co.Id == ch.CompanyId);
-            C.AssignCompanion(ch, cos[(k + 1) % cos.Count]);
-        }
+        if (ui.Clicked(b)) { OpenCompanion(ch); return; }
         if (ui.Hover(b))
         {
             var why = C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0}, DAY {m.Day})").ToList();
-            note = (C.Player.Companies.Count > 1 ? "CLICK: THE NEXT COMPANY. " : "") + CompanionNote(ch) + (ch.Traits.Count > 0 ? ". " + string.Join(", ", ch.Traits).ToUpperInvariant() : "")
+            note = "CLICK TO TALK OR GIVE WORK. " + CompanionNote(ch) + (ch.Traits.Count > 0 ? ". " + string.Join(", ", ch.Traits).ToUpperInvariant() : "")
                 + $". THINKS {OpinionWord(op)} OF YOU ({op:+0;-0;0})" + (why.Count > 0 ? ": " + string.Join("; ", why) : "");
         }
     }

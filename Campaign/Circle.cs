@@ -80,7 +80,7 @@ public sealed partial class Campaign
         if (!Abilities.Has(id) || !Learnable(c).Any(a => a.Id == id)) return "THEY CANNOT LEARN THAT";
         if (c.Spells.Count >= LearnRoom(c)) return $"THEY KNOW {LearnRoom(c)} SPELLS BEYOND THEIR LINE";
         string trad = CircleTradition(c);
-        bool teacher = Companions.Any(k => S.Hours >= k.WoundedUntil && k.Calling == (trad == "faith" ? "Priest" : "Cunning"))
+        bool teacher = Companions.Any(k => Fit(k) && k.Calling == (trad == "faith" ? "Priest" : "Cunning"))
             || SiteAt(Player.Pos) is { } site && LearnSites.Contains(site.Kind) || trad == "faith" && RelicReady;
         if (!teacher) return trad == "faith" ? "NEEDS A PRIEST, A SHRINE, STONES OR A HERMIT, OR THE RELIC" : "NEEDS A CUNNING ONE, A SHRINE, STONES OR A HERMIT";
         int cost = LearnCost * (c.Spells.Count + 1);

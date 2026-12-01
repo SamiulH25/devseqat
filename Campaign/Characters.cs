@@ -11,6 +11,9 @@ public sealed class Character
     public string Kind = "lord";
     /// A knight's order and rank in it (OrderRanks index), and his aura tier (0-5).
     public string Order = "";
+    /// A lord's noble title (an int of `Peer`, 0 = not yet given) and, for a companion, that you knighted them (Peerage.cs).
+    public int Peerage;
+    public bool Knighted;
     public int OrderRank, Aura;
     public int Faction = -1, Age = 30;
     public List<string> Traits = new();
@@ -51,6 +54,24 @@ public sealed class Character
     public int House = -1, Father = -1, Mother = -1, Spouse = -1;
     public List<int> Children = new();
     public bool Female;
+    /// A companion as a person (Campaign/Personality.cs), given when he joins: how he speaks, what he loves and loathes, what he
+    /// wants of life; his spirits (-10 to 10) and how close he is to you (0-100).
+    public string Manner = "", Loves = "", Loathes = "", Ambition = "";
+    public float Spirits, Bond;
+    /// His ambition: 0 not told, 1 told, 2 met. The chapters of his past he has told (0-3) and the answer you gave to the second.
+    public int AmbitionTold, Chapter;
+    public string Vow = "";
+    /// What he wants a word about ("": nothing; a scene's trigger in Data/dialogue/companions.json), since when, and about whom.
+    public string Word = "";
+    public int WordDay, WordOn = -1;
+    /// Away on an errand until then (campaign hours; Campaign/Errands.cs), or keeping one of your fiefs (a settlement id, -1: no).
+    public float AwayUntil;
+    public string Errand = "";
+    public int PostAt = -1;
+    /// The stone in the camp (Campaign/Memorial.cs): the day and place he was lost, against whom, how, the words cut for him, and
+    /// the day you last drank to him.
+    public int DiedDay, Honoured = -1000;
+    public string DiedAt = "", DiedFoe = "", Lost = "", Epitaph = "";
     /// Talk (LD3): the day you last raised each topic with him (asking again too soon annoys).
     public SortedDictionary<string, int> Asked = new();
     /// What he wants (LD4; Campaign/Wants.cs): "fief", "revenge", "peace", "marshal", "wealth", "match", "glory", "monster" or "";
@@ -261,6 +282,7 @@ public sealed partial class Campaign
         else if (HouseHeir(old) is Character next) { kin = KinWord(old, next); Raise(next, p); heir = next; }
         else { heir = MakeLord(p); if (heir.Age < 18) heir.Age = 18; }
         p.Name = heir.Name;
+        heir.Peerage = old.Peerage; // a title is inherited
         // The heir inherits his father's view of you, and adds his own if you were the one who killed him.
         foreach (var (k, v) in old.Opinion) heir.Opinion[k] = heir.Opinion.GetValueOrDefault(k) + v * 0.5f;
         if (byPlayer) Remember(heir, Me, $"you slew my {(kin == "" ? "lord" : kin)}", -30);
@@ -270,7 +292,7 @@ public sealed partial class Campaign
     // ---------- companions (3.3) ----------
 
     /// A companion in your service with this role, fit to work (not lying wounded).
-    public bool HasCompanion(string role) => Companions.Any(c => c.Role == role && S.Hours >= c.WoundedUntil);
+    public bool HasCompanion(string role) => Companions.Any(c => c.Role == role && Fit(c));
 
     /// An officer who has survived enough battles becomes a companion, if there is room (3.3).
     void OfficerToCompanion(CompanyRecord c)
@@ -284,6 +306,11 @@ public sealed partial class Campaign
         ch.CompanyId = c.Id;
         ch.PartyId = Player.Id;
         ch.Ranks = c.OfficerMan; ch.FromCompany = c.OfficerMan != null ? c.Id : -1; // L4: he rose from its ranks
+        if (c.OfficerMan is Soldier man && c.Stacks.FirstOrDefault(s => s.Troop == man.Troop) is TroopStack mst) // he leaves the ranks for your household
+        {
+            if (man.Hurt && mst.Wounded > 0) mst.Wounded--; else mst.Take(1);
+            c.Roll.Remove(man);
+        }
         c.OfficerMan = null;
         ch.Opinion[S.CaptainChar] = 40;
         Remember(ch, Me, "you made me one of your household", 10);
@@ -333,6 +360,7 @@ public sealed partial class Campaign
     /// Put a companion at the head of another company.
     public void AssignCompanion(Character ch, CompanyRecord c)
     {
+        if (ch.PostAt >= 0) return; // he keeps a fief for you
         foreach (var k in Companions.Where(k => k.CompanyId == c.Id)) k.CompanyId = ch.CompanyId;
         ch.CompanyId = c.Id;
         RefreshHeroes();
@@ -342,20 +370,21 @@ public sealed partial class Campaign
     public void RefreshHeroes()
     {
         EnsureCallings();
+        EnsurePersonalities();
         foreach (var c in Player.Companies)
-            c.Hero = Companions.FirstOrDefault(k => k.CompanyId == c.Id && S.Hours >= k.WoundedUntil)?.Name ?? "";
+            c.Hero = Companions.FirstOrDefault(k => k.CompanyId == c.Id && Fit(k))?.Name ?? "";
         // A companion whose company is gone takes the first company without one.
-        foreach (var k in Companions.Where(k => Player.Companies.All(c => c.Id != k.CompanyId)).ToList())
-            if (Player.Companies.FirstOrDefault(c => !Companions.Any(o => o.CompanyId == c.Id)) is CompanyRecord free) { k.CompanyId = free.Id; free.Hero = S.Hours >= k.WoundedUntil ? k.Name : ""; }
+        foreach (var k in Companions.Where(k => k.PostAt < 0 && Player.Companies.All(c => c.Id != k.CompanyId)).ToList())
+            if (Player.Companies.FirstOrDefault(c => !Companions.Any(o => o.CompanyId == c.Id)) is CompanyRecord free) { k.CompanyId = free.Id; free.Hero = Fit(k) ? k.Name : ""; }
         PruneDivisions();
     }
 
     /// A hero who fell in battle is wounded for five days; one time in ten he does not get up.
-    void HeroFell(CompanyRecord c, string foe = "")
+    internal void HeroFell(CompanyRecord c, string foe = "")
     {
         if (Companions.FirstOrDefault(k => k.CompanyId == c.Id) is not Character k) return;
-        if (!Has("Triage") && rng.Chance(0.1f)) { k.Dead = true; LogYours($"{k.Name}, your {k.Role.ToLowerInvariant()}, has fallen leading {c.Name}."); CompanionFell(k, foe); BrotherFell(k); StudentRises(k); GriefTrial(k); }
-        else { k.WoundedUntil = (float)S.Hours + 5 * 24; LogYours($"{k.Name} is carried from the field, wounded."); }
+        if (!Has("Triage") && rng.Chance(0.1f)) { k.Dead = true; LogYours($"{k.Name}, your {k.Role.ToLowerInvariant()}, has fallen leading {c.Name}."); Remembered(k, c, foe); CompanionFell(k, foe); BrotherFell(k); StudentRises(k); GriefTrial(k); }
+        else { k.WoundedUntil = (float)S.Hours + 5 * 24; LogYours($"{k.Name} is carried from the field, wounded."); Stir(k, -2); }
         RefreshHeroes();
     }
 
@@ -380,7 +409,7 @@ public sealed partial class Campaign
     public int RecruitsForYou(Settlement s)
     {
         if (s.Recruits <= 0) return 0;
-        float share = MathF.Min(1, RecruitShare(s) + FameShare); // L6: fame draws men
+        float share = MathF.Min(1, RecruitShare(s) + FameShare + HomecomerShare(s)); // L6: fame draws men
         int allowed = (int)MathF.Floor((s.Recruits + s.RecruitsTaken) * share);
         return Math.Clamp(allowed - s.RecruitsTaken, 0, s.Recruits);
     }

@@ -90,7 +90,7 @@ public sealed partial class Campaign
         : LegendCompany == null ? $"A COMPANY NEEDS {RetireHonours} BATTLE HONOURS AND {RetireBattles} BATTLES" : null;
 
     /// The man who would take command if you handed over: a companion who rose from the ranks first, then any companion.
-    public Character? Successor => Companions.Where(k => S.Hours >= k.WoundedUntil).OrderByDescending(k => k.Ranks != null).ThenByDescending(k => k.Ranks?.Battles ?? 0).FirstOrDefault();
+    public Character? Successor => Companions.Where(k => Fit(k)).OrderByDescending(k => k.Ranks != null).ThenByDescending(k => k.Ranks?.Battles ?? 0).FirstOrDefault();
 
     /// Retire on the company's legend: the campaign is won, and its story is the end summary.
     public string? Retire()

@@ -62,10 +62,10 @@ public sealed partial class Campaign
     /// Give a man of the company a name for a deed (null when the roll is full or no man is free).
     internal Soldier? NameMan(CompanyRecord c, string deed, string? troop = null)
     {
-        if (c.Roll.Count >= B.RollSize) return null;
+        if (RollCount(c) >= B.RollSize) return null;
         troop ??= UnnamedTroop(c);
         if (troop == null || c.Stacks.FirstOrDefault(s => s.Troop == troop) is not TroopStack st || st.Men <= FitNamed(c, troop).Count()) return null;
-        var m = new Soldier { Id = S.NextSoldier++, Name = ManName(c), Troop = troop, Joined = Day, Age = 17 + RollRng.Next(14), Home = c.Home };
+        var m = new Soldier { Id = S.NextSoldier++, Name = ManName(c), Troop = troop, Joined = Day, Age = 17 + RollRng.Next(14) + (S.NextSoldier % 4 == 0 ? 9 : 0), Home = c.Home };
         m.Nature = DrawNature(deed);
         m.Deed(deed);
         c.Roll.Add(m);
@@ -76,6 +76,8 @@ public sealed partial class Campaign
     /// A named man leaves the roll for the company's fallen: "fell", "missing" or "left".
     internal void Lose(CompanyRecord c, Soldier m, string fate, string where)
     {
+        bool sergeant = c.Sergeant == m.Id;
+        if (sergeant) { if (fate is "fell" or "missing") m.Deed($"{(fate == "fell" ? "Fell" : "Lost")} as sergeant of {c.Name}."); VacateSergeant(c); }
         c.Roll.Remove(m);
         m.Fate = fate; m.DiedDay = Day; m.DiedAt = where; m.Hurt = false;
         if (fate is "fell" or "missing") m.Field = rollField;
@@ -159,6 +161,7 @@ public sealed partial class Campaign
         if (cr.Named != null && cr.BestTroop != "" && (cr.BestFelledLeader || cr.BestKills >= (fastRise ? 3 : 4))
             && NameMan(c, cr.BestFelledLeader ? $"Cut down a captain{against}." : $"Killed {cr.BestKills}{against}.", cr.BestTroop) is Soldier hand)
         {
+            NamedToday(hand);
             hand.Battles = 1; hand.Kills = cr.BestKills;
             if (won) S.MentionPool.Add(hand.Id);
             rollNews.Add(("NAMED", $"{hand.Name}, {Troops.Get(hand.Troop).Name}, {c.Name}.{Known(hand)}"));
@@ -173,6 +176,7 @@ public sealed partial class Campaign
             : null;
         if (deed != null && NameMan(c, deed) is Soldier named)
         {
+            NamedToday(named);
             named.Battles = 1;
             if (won) S.MentionPool.Add(named.Id);
             rollNews.Add(("NAMED", $"{named.Name}, {Troops.Get(named.Troop).Name}, {c.Name}.{Known(named)}"));
@@ -196,6 +200,7 @@ public sealed partial class Campaign
             while (battle && fit.Count > st.Men && hurt.Count < st.Wounded) { var m = fit[^1]; fit.RemoveAt(fit.Count - 1); Hurt(c, m); hurt.Add(m); }
             foreach (var m in hurt.Skip(st.Wounded).Concat(fit.Skip(st.Men)).ToList()) Lose(c, m, surplus, battle ? foe : "");
         }
+        if (c.Sergeant != 0 && c.OfficerMan == null) VacateSergeant(c); // he left the company by some other road
         if (!c.RollStarted && c.Men > 0)
         {
             c.RollStarted = true;
@@ -210,7 +215,7 @@ public sealed partial class Campaign
     /// else the first man of the company to reach a new tier earns a name for it.
     void RollPromoted(CompanyRecord from, CompanyRecord into, string fromTroop, string to)
     {
-        var m = FitNamed(from, fromTroop).OrderByDescending(x => x.Battles).FirstOrDefault();
+        var m = FitNamed(from, fromTroop).Where(x => into == from || x.Id != from.Sergeant).OrderByDescending(x => x.Battles).FirstOrDefault();
         if (m != null)
         {
             m.Troop = to;
@@ -225,7 +230,7 @@ public sealed partial class Campaign
     /// Named men of a troop go with their men to another company: all of them (`share` 1) or a share of the fit ones.
     internal static void MoveNamed(CompanyRecord from, CompanyRecord to, string troop, float share = 1)
     {
-        var men = share >= 1 ? from.Roll.Where(m => m.Troop == troop).ToList() : FitNamed(from, troop).ToList();
+        var men = share >= 1 ? from.Roll.Where(m => m.Troop == troop).ToList() : FitNamed(from, troop).Where(m => m.Id != from.Sergeant).ToList();
         int k = share >= 1 ? men.Count : (int)MathF.Round(men.Count * share);
         foreach (var m in men.Take(k)) { from.Roll.Remove(m); to.Roll.Add(m); }
     }
@@ -236,7 +241,7 @@ public sealed partial class Campaign
     public string RoseFrom(Character? ch) => ch?.Ranks == null ? "" :
         $"ROSE FROM THE RANKS OF {(Player.Companies.FirstOrDefault(c => c.Id == ch.FromCompany)?.Name ?? ch.Ranks.CompanyName).ToUpperInvariant()}";
 
-    /// A new sergeant for one of your companies: its senior named man (3+ battles) leaves the ranks to take the post. `drawn`
+    /// A new sergeant for one of your companies: its senior named man (3+ battles) takes the post and keeps his place in the ranks. `drawn`
     /// is the name drawn as before (the draw is kept so the main stream does not move), used when no named man is ready.
     internal string RiseToSergeant(CompanyRecord c, string drawn)
     {
@@ -244,8 +249,6 @@ public sealed partial class Campaign
         if (!Player.Companies.Contains(c)) return drawn;
         var m = c.Roll.Where(x => !x.Hurt && x.Battles >= 3).OrderByDescending(x => x.Battles).ThenByDescending(x => x.Kills).FirstOrDefault();
         if (m == null || c.Stacks.FirstOrDefault(s => s.Troop == m.Troop) is not TroopStack st || st.Men <= 0) return drawn;
-        c.Roll.Remove(m);
-        st.Take(1); // he leaves the ranks
         m.Deed($"Made sergeant of {c.Name} on day {Day}.");
         c.OfficerMan = m;
         LogYours($"{m.Name} rises from the ranks to be sergeant of {c.Name}.");
@@ -253,13 +256,38 @@ public sealed partial class Campaign
         return "Sgt " + m.Name;
     }
 
-    /// A sergeant who rose from the ranks falls: he goes to the fallen with his record.
-    void SergeantFell(CompanyRecord c, string where)
+    /// The post of sergeant is empty again: the man, his traits and his count of battles go with it.
+    internal static void VacateSergeant(CompanyRecord c)
     {
-        if (c.OfficerMan is not Soldier m) return;
-        c.OfficerMan = null;
-        m.Deed($"Fell as sergeant of {c.Name}.");
-        LoseRecord(c, m, where);
+        c.Sergeant = 0; c.Officer = ""; c.Traits.Clear(); c.OfficerBattles = 0; c.SergeantPick.Clear();
+    }
+
+    /// Named men who count against RollSize: the sergeant stands on the roll beside them.
+    public static int RollCount(CompanyRecord c) => c.Roll.Count(m => m.Id != c.Sergeant);
+
+    /// Saves from before the sergeant kept his place: he goes back on the roll and into the ranks.
+    internal void SergeantsRejoin()
+    {
+        foreach (var c in S.Parties.SelectMany(p => p.Companies).Where(c => c.OldSergeant != null))
+        {
+            var m = c.OldSergeant!;
+            c.OldSergeant = null;
+            if (!Troops.Has(m.Troop)) continue;
+            m.Hurt = false;
+            c.Roll.Add(m);
+            Rules.AddMen(c, m.Troop, 1);
+            c.Sergeant = m.Id;
+        }
+    }
+
+    /// The men named in the battle being applied, over all your companies: two of them may be brothers from that day (C3).
+    readonly List<int> namedToday = new();
+
+    void NamedToday(Soldier m)
+    {
+        var o = namedToday.Select(LivingMan).FirstOrDefault(x => x != null && Free(x));
+        if (o != null && Free(m) && RollRng.Chance(0.5f)) Tie(m, o, "Brothers", "Brothers");
+        namedToday.Add(m.Id);
     }
 
     /// A companion who rose from the ranks falls: his old record goes to the fallen of the company he came from.

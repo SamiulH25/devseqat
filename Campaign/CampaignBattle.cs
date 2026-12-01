@@ -23,6 +23,7 @@ public partial class Campaign
         var reports = new List<CompanyReport>();
         rollNews.Clear();
         rollFell.Clear();
+        namedToday.Clear();
         if (playerIn) S.MentionPool.Clear(); // the last battle's men of the day (C4)
         // L5: the battle's name, and whether a win here is worth a battle honour (outnumbered, their captain slain, a wall taken).
         string field = playerIn ? BattleName(Player.Pos, siegeBattle) : "";
@@ -91,6 +92,8 @@ public partial class Campaign
             if (r.Duration > 0) S.Buffs.RemoveAll(b => b.Effect == "craft_marks"); // craft marks last one battle
             CompanionsAfterBattle(r, playerTeam); // XP, levels, bonds (Callings.cs, Bonds.cs)
             CompanionsReact(won ? "won" : "lost");
+            if (siegeBattle) TastesReact("siege");
+            CompanionsHaveWords(won);
             if (r.Omen > 0) { S.Omen += r.Omen; CompanionsReact("craft"); } // craft draws Omen (C2)
             FormsAfterBattle(r);
             if (won)

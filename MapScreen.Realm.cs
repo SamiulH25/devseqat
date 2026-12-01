@@ -30,7 +30,7 @@ partial class MapScreen
             y += ui.U(26);
         }
         bool blocked = raisable.Count > 0 && !raisable.Any(k => C.CanRaiseVassal(k, out _));
-        if (vassals.Count == 0) { ui.Text(blocked ? "NONE YET." : "NONE YET. AS A LORD WITH TWO FIEFS YOU MAY GIVE ONE TO A COMPANION.", x, y, Style.Dim, 1); y += ui.U(16); }
+        if (vassals.Count == 0) { ui.Text(blocked ? "NONE YET." : "NONE YET. AS A COUNT WITH TWO FIEFS YOU MAY GIVE ONE TO A COMPANION.", x, y, Style.Dim, 1); y += ui.U(16); }
         // While none may be raised, one line says why, not a dead button a companion.
         if (blocked)
         {
@@ -52,13 +52,14 @@ partial class MapScreen
     void RealmPanel()
     {
         var r = Modal(1060, 620, "THE REALMS");
-        var tabs = new[] { "THE REALMS", "YOUR CAREER", "THE LEGEND", "THE ORDERS" };
-        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), r.Y + ui.U(24), ui.U(520), ui.U(22)), tabs, realmTab);
+        var tabs = new[] { "THE REALMS", "YOUR CAREER", "THE LEGEND", "THE ORDERS", "THE PEERAGE" };
+        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), r.Y + ui.U(24), ui.U(650), ui.U(22)), tabs, realmTab);
         if (pick >= 0) { realmTab = pick; note = ""; }
         var body = new Rectangle(r.X + ui.U(20), r.Y + ui.U(56), r.Width - ui.U(40), r.Height - ui.U(122));
         if (realmTab == 0) Realms(body);
         else if (realmTab == 2) Legend(body);
         else if (realmTab == 3) OrdersTab(body);
+        else if (realmTab == 4) PeerageTab(body);
         else
         {
             var rank = C.Rank;
@@ -304,18 +305,19 @@ partial class MapScreen
     /// The career ladder down the left: every rank, what it takes and what it opens, then what the next step needs.
     void RankLadder(Rank rank, int x, int y, int lw)
     {
-        foreach (var (rk, how, opens) in Campaign.Ladder)
+        foreach (var (rk, title, how, opens) in C.Hierarchy())
         {
-            bool now = rk == rank, done = rk < rank;
+            bool now = title == Peer.None ? C.MyPeer == Peer.None && rk == rank : title == C.MyPeer, done = !now && (title == Peer.None ? C.MyPeer != Peer.None || rk < rank : title < C.MyPeer);
             var box = new Rectangle(x, y, lw, ui.U(52));
             ui.Rect(box, now ? Style.Accent * 0.18f : Color.White * 0.04f);
-            ui.Text(Campaign.RankName(rk), box.X + ui.U(8), box.Y + ui.U(5), now ? Style.Accent : done ? Style.Text : Style.Dim, 2);
+            ui.Text(title == Peer.None ? Campaign.RankName(rk) : C.PeerWord(C.Captain.Contract, title, C.Captain.Female).ToUpperInvariant(), box.X + ui.U(8), box.Y + ui.U(5), now ? Style.Accent : done ? Style.Text : Style.Dim, 2);
             if (done) ui.TextR("REACHED", box.Right - ui.U(8), box.Y + ui.U(8), Style.Ok, 1);
-            ui.Text(how, box.X + ui.U(8), box.Y + ui.U(25), Style.Dim, 1);
-            ui.Text("OPENS: " + opens, box.X + ui.U(8), box.Y + ui.U(37), Style.Dim, 1);
+            if (now && rank == Rank.Marshal) ui.TextR("AND MARSHAL", box.Right - ui.U(8), box.Y + ui.U(8), Kit.Gilt, 1);
+            ui.TextFit(how, box.X + ui.U(8), box.Y + ui.U(25), lw - ui.U(16), Style.Dim, 1);
+            ui.TextFit("OPENS: " + opens, box.X + ui.U(8), box.Y + ui.U(37), lw - ui.U(16), Style.Dim, 1);
             y += ui.U(56);
         }
-        if (C.NextRank() is var (next, needs)) ui.Text(next == rank ? $"TO WIN: {needs}" : $"NEXT: {Campaign.RankName(next)}: {needs}", x, y + ui.U(4), Style.Accent, 1);
+        if (C.NextRank() is var (next, needs)) ui.TextFit(next == rank ? $"TO WIN: {needs}" : next == Rank.Lord ? $"NEXT: {needs}" : $"NEXT: {C.RankTitle(next)}: {needs}", x, y + ui.U(4), lw, Style.Accent, 1);
     }
 
     /// The right column when you serve a realm: its state, the council, and the acts your rank allows.
@@ -355,7 +357,7 @@ partial class MapScreen
         if (rank < Rank.Vassal)
         {
             bool can = C.CanSwearFealty(out string why);
-            if (ui.Button(Btn(), "SWEAR FEALTY", can, can ? "" : why)) note = C.SwearFealty() ?? "YOU ARE A VASSAL";
+            if (ui.Button(Btn(), "SWEAR FEALTY", can, can ? "" : why)) note = C.SwearFealty() ?? $"YOU ARE {C.MyStyle.ToUpperInvariant()}";
             if (!can) { ui.Text(why, rx, ry, Style.Dim, 1); ry += ui.U(14); }
         }
         // Acts of a lord, a marshal and a king.

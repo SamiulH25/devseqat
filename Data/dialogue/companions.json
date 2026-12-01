@@ -1,0 +1,496 @@
+// Companions' talk (docs/COMPANIONS.md; Campaign/CompanionTalk.cs): `lines` are what a companion answers on a topic, by his manner and what is true
+// (Campaign.CompanionWhens); `scenes` are what he comes to you about: `trigger` (Campaign.WordTriggers, or "chapter" of his calling's past).
+// An answer's `do` uses Campaign.TalkVerbs; a node "open_<vow>" replaces "open" when he made that vow. Holes: Campaign.CompanionFill.
+{
+  "lines": [
+    {"topic": "greet", "manner": "Gruff", "text": "Captain. Sit, if you're sitting."},
+    {"topic": "greet", "manner": "Wry", "text": "Captain. Nobody has died and nobody owes me money. A good evening."},
+    {"topic": "greet", "manner": "Earnest", "text": "I was hoping you would come round, captain."},
+    {"topic": "greet", "manner": "Courtly", "text": "My captain. You do my fire honour."},
+    {"topic": "greet", "manner": "Devout", "text": "Saints keep you, captain."},
+    {"topic": "greet", "manner": "Blunt", "text": "Captain. What do you need?"},
+    {"topic": "greet", "manner": "Brooding", "text": "You walk the fires late, captain."},
+    {"topic": "greet", "manner": "Merry", "text": "There's the captain! Move up, lads, make room on the log."},
+    {"topic": "greet", "manner": "Gruff", "when": "high", "text": "Good day, that. Don't tell the men I said so."},
+    {"topic": "greet", "manner": "Wry", "when": "high", "text": "Careful, captain. I am nearly cheerful."},
+    {"topic": "greet", "manner": "Earnest", "when": "high", "text": "I could march all night, captain. Truly."},
+    {"topic": "greet", "manner": "Courtly", "when": "high", "text": "Captain. I find no fault with the world this evening."},
+    {"topic": "greet", "manner": "Devout", "when": "high", "text": "A blessed day, captain. I gave thanks twice."},
+    {"topic": "greet", "manner": "Blunt", "when": "high", "text": "Captain. I feel good. Use me while it lasts."},
+    {"topic": "greet", "manner": "Brooding", "when": "high", "text": "I slept without dreams last night. I had forgotten what it was like."},
+    {"topic": "greet", "manner": "Merry", "when": "high", "text": "Captain! I have won two belts and lost one. I am a belt ahead!"},
+    {"topic": "greet", "manner": "Gruff", "when": "low", "text": "What."},
+    {"topic": "greet", "manner": "Wry", "when": "low", "text": "If it is bad news, captain, join the queue."},
+    {"topic": "greet", "manner": "Earnest", "when": "low", "text": "Forgive me, captain. I am poor company tonight."},
+    {"topic": "greet", "manner": "Courtly", "when": "low", "text": "You find me out of humour, captain. I beg your pardon for it."},
+    {"topic": "greet", "manner": "Devout", "when": "low", "text": "I have prayed, captain. I am still waiting."},
+    {"topic": "greet", "manner": "Blunt", "when": "low", "text": "I'm in a foul mood. You should know that before you sit."},
+    {"topic": "greet", "manner": "Brooding", "when": "low", "text": "Leave the lamp where it is, captain. The dark is fine."},
+    {"topic": "greet", "manner": "Merry", "when": "low", "text": "I had a song, captain. I can't find the end of it."},
+    {"topic": "greet", "manner": "Gruff", "when": "friend", "text": "Kept you a place. Stew's hot."},
+    {"topic": "greet", "manner": "Wry", "when": "friend", "text": "I was about to say something clever about you. You have spoiled it by arriving."},
+    {"topic": "greet", "manner": "Earnest", "when": "friend", "text": "Captain. There is nobody I would rather see come round that tent."},
+    {"topic": "greet", "manner": "Courtly", "when": "friend", "text": "My friend. Let us leave the titles outside tonight."},
+    {"topic": "greet", "manner": "Devout", "when": "friend", "text": "I spoke your name in my prayers. You look as though it helped."},
+    {"topic": "greet", "manner": "Blunt", "when": "friend", "text": "Sit. You look tired. Nobody else will tell you."},
+    {"topic": "greet", "manner": "Brooding", "when": "friend", "text": "You are the one man here I do not hear coming. I have stopped minding."},
+    {"topic": "greet", "manner": "Merry", "when": "friend", "text": "Friend captain! I saved you the good half of the loaf. I ate the other good half."},
+    {"topic": "fare", "manner": "Gruff", "text": "Well enough. Feet hold. Back complains."},
+    {"topic": "fare", "manner": "Wry", "text": "I am fed, paid and unstabbed. I try not to want a fourth thing."},
+    {"topic": "fare", "manner": "Earnest", "text": "Well, captain. I know what I am here for, most days."},
+    {"topic": "fare", "manner": "Courtly", "text": "Well, I thank you. A little worn at the cuffs."},
+    {"topic": "fare", "manner": "Devout", "text": "I am in good hands. Yours, and better ones."},
+    {"topic": "fare", "manner": "Blunt", "text": "Fine. I'd say if I wasn't."},
+    {"topic": "fare", "manner": "Brooding", "text": "Well enough. Quiet weeks make me look over my shoulder."},
+    {"topic": "fare", "manner": "Merry", "text": "Fat and happy, captain. Happy, anyway."},
+    {"topic": "fare", "manner": "Gruff", "when": "hurt", "text": "Stitched. Itches. I'll be up before they say I will."},
+    {"topic": "fare", "manner": "Wry", "when": "hurt", "text": "The surgeon says I was lucky. I would like to see his notion of unlucky."},
+    {"topic": "fare", "manner": "Earnest", "when": "hurt", "text": "It hurts, captain. I am ashamed how much I mind missing the march."},
+    {"topic": "fare", "manner": "Courtly", "when": "hurt", "text": "I regret to receive you lying down."},
+    {"topic": "fare", "manner": "Devout", "when": "hurt", "text": "I was spared. I am trying to find out what for."},
+    {"topic": "fare", "manner": "Blunt", "when": "hurt", "text": "I've a hole in me. Ask again when I haven't."},
+    {"topic": "fare", "manner": "Brooding", "when": "hurt", "text": "I saw my own blood and thought: there you are. Strange, what comes."},
+    {"topic": "fare", "manner": "Merry", "when": "hurt", "text": "Only hurts when I laugh. So, always."},
+    {"topic": "fare", "manner": "Gruff", "when": "high", "text": "Good. Never been in better shape to be shot at."},
+    {"topic": "fare", "manner": "Wry", "when": "high", "text": "Suspiciously well. I check my boots each morning for the snake."},
+    {"topic": "fare", "manner": "Earnest", "when": "high", "text": "Better than I have been in years, captain. I mean it."},
+    {"topic": "fare", "manner": "Courtly", "when": "high", "text": "Splendidly. I have written home, and for once told the truth."},
+    {"topic": "fare", "manner": "Devout", "when": "high", "text": "My heart is light, captain. I hope it is not pride."},
+    {"topic": "fare", "manner": "Blunt", "when": "high", "text": "Good. The men are good, the food's good. Don't change anything."},
+    {"topic": "fare", "manner": "Brooding", "when": "high", "text": "There are mornings I forget what I left behind. This was one."},
+    {"topic": "fare", "manner": "Merry", "when": "high", "text": "So well I frighten myself!"},
+    {"topic": "fare", "manner": "Gruff", "when": "low", "text": "Tired. Not the sleeping kind."},
+    {"topic": "fare", "manner": "Wry", "when": "low", "text": "I laughed yesterday. Someone fell over. That has been my week."},
+    {"topic": "fare", "manner": "Earnest", "when": "low", "text": "I am not myself, captain. It will pass. I think it will pass."},
+    {"topic": "fare", "manner": "Courtly", "when": "low", "text": "I have known better seasons. One endures."},
+    {"topic": "fare", "manner": "Devout", "when": "low", "text": "I ask for patience every night and wake without it."},
+    {"topic": "fare", "manner": "Blunt", "when": "low", "text": "Badly. I'm angry and I don't know who at."},
+    {"topic": "fare", "manner": "Brooding", "when": "low", "text": "The old thoughts are back. They know the way."},
+    {"topic": "fare", "manner": "Merry", "when": "low", "text": "Not much of a song in me, captain. Ask me after some sun."},
+    {"topic": "men", "manner": "Gruff", "text": "They grumble. Worry when they stop."},
+    {"topic": "men", "manner": "Wry", "text": "They complain about the food, the mud and each other. All is well."},
+    {"topic": "men", "manner": "Earnest", "text": "They trust you, captain. They look to see where you are standing."},
+    {"topic": "men", "manner": "Courtly", "text": "Orderly, and in fair spirits. They polish without being told."},
+    {"topic": "men", "manner": "Devout", "text": "They bless themselves before supper. It is a good sign in soldiers."},
+    {"topic": "men", "manner": "Blunt", "text": "Steady. A few slackers. I know their names."},
+    {"topic": "men", "manner": "Brooding", "text": "They sleep. Sleeping men are content men."},
+    {"topic": "men", "manner": "Merry", "text": "They're singing the rude one about the bishop. They're fine."},
+    {"topic": "men", "manner": "Gruff", "when": "hungry", "text": "Bellies are talking. Feed them."},
+    {"topic": "men", "manner": "Wry", "when": "hungry", "text": "They have begun naming the mules. I know that look."},
+    {"topic": "men", "manner": "Earnest", "when": "hungry", "text": "They share what they have, captain. There is less to share each night."},
+    {"topic": "men", "manner": "Courtly", "when": "hungry", "text": "A soldier forgives much before he forgives an empty pot."},
+    {"topic": "men", "manner": "Devout", "when": "hungry", "text": "I have blessed the same crust three times. Find them bread, captain."},
+    {"topic": "men", "manner": "Blunt", "when": "hungry", "text": "They're hungry. Fix it, or they'll fix it, and you won't like how."},
+    {"topic": "men", "manner": "Brooding", "when": "hungry", "text": "Hungry men go quiet. Listen to them."},
+    {"topic": "men", "manner": "Merry", "when": "hungry", "text": "Nobody sings on an empty belly. Not even me."},
+    {"topic": "men", "manner": "Gruff", "when": "unpaid", "text": "They can count. So can I."},
+    {"topic": "men", "manner": "Wry", "when": "unpaid", "text": "They have invented a new coin. It is called the captain's word. It buys little."},
+    {"topic": "men", "manner": "Earnest", "when": "unpaid", "text": "They believe you will pay, captain. Please do not make me a liar."},
+    {"topic": "men", "manner": "Courtly", "when": "unpaid", "text": "There is talk of wages. I have said you are good for them. Are you?"},
+    {"topic": "men", "manner": "Devout", "when": "unpaid", "text": "A labourer is worth his hire. They quote it at me."},
+    {"topic": "men", "manner": "Blunt", "when": "unpaid", "text": "Pay them. That's all anyone here is thinking."},
+    {"topic": "men", "manner": "Brooding", "when": "unpaid", "text": "Unpaid men start to remember other roads."},
+    {"topic": "men", "manner": "Merry", "when": "unpaid", "text": "They've made a song about the pay chest. It's a very short song."},
+    {"topic": "men", "manner": "Gruff", "when": "won", "text": "Pleased with themselves. Let them be, till morning."},
+    {"topic": "men", "manner": "Wry", "when": "won", "text": "Every one of them killed the same captain. I have counted eleven blows."},
+    {"topic": "men", "manner": "Earnest", "when": "won", "text": "They stood so well, captain. I wanted to tell each of them."},
+    {"topic": "men", "manner": "Courtly", "when": "won", "text": "In high feather. A victory is the best paymaster."},
+    {"topic": "men", "manner": "Devout", "when": "won", "text": "They gave thanks, then they gave thanks in ale."},
+    {"topic": "men", "manner": "Blunt", "when": "won", "text": "Cocky. They earned it. Drill them tomorrow."},
+    {"topic": "men", "manner": "Brooding", "when": "won", "text": "They won, and they laugh too loud. It is what is left when fear goes."},
+    {"topic": "men", "manner": "Merry", "when": "won", "text": "Listen to them! We'll not sleep before the moon's down."},
+    {"topic": "men", "manner": "Gruff", "when": "lost", "text": "Beaten. They need work, or rest. Not talk."},
+    {"topic": "men", "manner": "Wry", "when": "lost", "text": "They have decided it was the ground's fault. I am encouraging that."},
+    {"topic": "men", "manner": "Earnest", "when": "lost", "text": "They are ashamed, captain. They think they failed you. Walk among them."},
+    {"topic": "men", "manner": "Courtly", "when": "lost", "text": "Quiet. Let them see you dine as usual."},
+    {"topic": "men", "manner": "Devout", "when": "lost", "text": "They pray tonight who never pray. I sit with them."},
+    {"topic": "men", "manner": "Blunt", "when": "lost", "text": "They got thrashed and they know it. Don't pretend otherwise."},
+    {"topic": "men", "manner": "Brooding", "when": "lost", "text": "They look at the gaps round the fire. So do I."},
+    {"topic": "men", "manner": "Merry", "when": "lost", "text": "No songs. I tried one. Nobody took the second line."},
+    {"topic": "other", "manner": "Gruff", "text": "{other}? Pulls weight. That's most of what matters."},
+    {"topic": "other", "manner": "Wry", "text": "{other} and I have an understanding. I say things, and {other} pretends not to laugh."},
+    {"topic": "other", "manner": "Earnest", "text": "I would stand beside {other}. I hope that is thought of me."},
+    {"topic": "other", "manner": "Courtly", "text": "{other} is sound company, and knows which fork of a road to take."},
+    {"topic": "other", "manner": "Devout", "text": "I pray for {other}. It is not always returned, and that is no matter."},
+    {"topic": "other", "manner": "Blunt", "text": "{other}'s good at the work. Talks too much."},
+    {"topic": "other", "manner": "Brooding", "text": "{other} does not ask me questions. I value that."},
+    {"topic": "other", "manner": "Merry", "text": "{other}! Owes me three crowns and a hat. Grand sort."},
+    {"topic": "other", "manner": "Gruff", "when": "sworn", "text": "{other} stays on my left. That's all there is to say about {other}."},
+    {"topic": "other", "manner": "Wry", "when": "sworn", "text": "I swore brotherhood to {other}. I was sober. I have witnesses."},
+    {"topic": "other", "manner": "Earnest", "when": "sworn", "text": "{other} is closer than my own blood, captain. I did not know there was such a thing."},
+    {"topic": "other", "manner": "Courtly", "when": "sworn", "text": "{other} and I are sworn. What touches one is answered by both."},
+    {"topic": "other", "manner": "Devout", "when": "sworn", "text": "We swore it before the saints, {other} and I. They have kept us so far."},
+    {"topic": "other", "manner": "Blunt", "when": "sworn", "text": "I'd die for {other}. {other} knows. We don't go on about it."},
+    {"topic": "other", "manner": "Brooding", "when": "sworn", "text": "If {other} falls, captain, do not send me out that day. I ask you now, while I can ask."},
+    {"topic": "other", "manner": "Merry", "when": "sworn", "text": "Sworn to {other}, I am! We share everything. I have seen worse of it than you'd believe."},
+    {"topic": "other", "manner": "Gruff", "when": "clash", "text": "{other} and I don't eat at the same fire. Leave it so."},
+    {"topic": "other", "manner": "Wry", "when": "clash", "text": "{other} is proof that the saints make things in a hurry."},
+    {"topic": "other", "manner": "Earnest", "when": "clash", "text": "I try to think well of {other}. I have to begin again each morning."},
+    {"topic": "other", "manner": "Courtly", "when": "clash", "text": "{other} and I are civil. It costs us both something."},
+    {"topic": "other", "manner": "Devout", "when": "clash", "text": "I forgive {other} daily. It is wearing a groove in me."},
+    {"topic": "other", "manner": "Blunt", "when": "clash", "text": "I can't stand {other}. I'll work with {other}. Those are two things."},
+    {"topic": "other", "manner": "Brooding", "when": "clash", "text": "{other} and I have seen the same things and drawn different lessons. One of us is wrong."},
+    {"topic": "other", "manner": "Merry", "when": "clash", "text": "I like everyone, captain. I have had to make an exception."},
+    {"topic": "dead", "manner": "Gruff", "text": "{fallen}. Left a pipe in my kit. I don't smoke. I keep it filled."},
+    {"topic": "dead", "manner": "Wry", "text": "{fallen} owed me an ending to a story. I have tried several. None are as good."},
+    {"topic": "dead", "manner": "Earnest", "text": "{fallen}, captain. I catch myself turning to say something."},
+    {"topic": "dead", "manner": "Courtly", "text": "{fallen} had the gift of making a poor room a good one. I miss that most."},
+    {"topic": "dead", "manner": "Devout", "text": "{fallen}. I say the name at evening. Someone must say it aloud."},
+    {"topic": "dead", "manner": "Blunt", "text": "{fallen}. Should have been me on that flank. Nobody says it. I know it."},
+    {"topic": "dead", "manner": "Brooding", "text": "I see {fallen} still, on the edge of the light. I do not mind it."},
+    {"topic": "dead", "manner": "Merry", "text": "{fallen} knew all the verses. I only know the choruses."},
+    {"topic": "loves", "when": "Feasts", "text": "A long table and the men shouting down it. Feast them when you can, captain. I ask for little else."},
+    {"topic": "loves", "when": "Sieges", "text": "Walls. I like a thing that stands still and can be worked out. Give me a siege and I sleep well."},
+    {"topic": "loves", "when": "The road", "text": "The road itself. A new hill each evening. Shut me in a town a week and I count the bricks."},
+    {"topic": "loves", "when": "Towns", "text": "Streets. Bread somebody else baked, a roof, strangers with news. Stop in a town and I come out mended."},
+    {"topic": "loves", "when": "Winter", "text": "Snow. It covers the mess. Everyone hates it, so nobody is out in it, and the world is mine."},
+    {"topic": "loves", "when": "Riches", "text": "A full chest. I have been poor. I listen for that chest at night the way others listen for wolves."},
+    {"topic": "loves", "when": "Graves", "text": "You will think it odd. Burying them well. I can bear the rest if that is done right."},
+    {"topic": "loves", "when": "Battle", "text": "The moment the lines meet. I am not proud of it. Everything before is waiting."},
+    {"topic": "loathes", "when": "Feasts", "text": "Feasts. Grease, boasting, and some fool sick on your boots. I go early, and I count who cannot stand."},
+    {"topic": "loathes", "when": "Sieges", "text": "Sieges. Mud, flux and waiting to be dropped on. Take me past a wall and I will thank you."},
+    {"topic": "loathes", "when": "The road", "text": "Marching. Day upon day of the same man's back. Let me stop somewhere, captain."},
+    {"topic": "loathes", "when": "Towns", "text": "Towns. They stink, they stare, and a purse grows legs. Keep us out of them."},
+    {"topic": "loathes", "when": "Winter", "text": "Winter. I was cold for a whole year once. I will not talk of it."},
+    {"topic": "loathes", "when": "Riches", "text": "Gold in heaps. It changes how the men look at you, and how you look at the men."},
+    {"topic": "loathes", "when": "Graves", "text": "Burials. I have dug too many. Do it if you must, but do not ask me to speak."},
+    {"topic": "loathes", "when": "Battle", "text": "The fighting. Yes, I know. I am good at it. Ask a butcher if he likes the noise."},
+    {"topic": "hope", "when": "land", "text": "Still the same acre, captain. A hall, a byre, and my name on the deed. Yours to give, some day."},
+    {"topic": "hope", "when": "command", "text": "A division. I want to look along a line and know it moves because I said so."},
+    {"topic": "hope", "when": "mastery", "text": "To be the best there is, and then to be beaten by someone I taught. That would do."},
+    {"topic": "hope", "when": "home", "text": "To walk in at the door upright, with my pay, and not have to leave again."},
+    {"topic": "hope", "when": "knighthood", "text": "Spurs. I know what they are worth in the market. I want them anyway."},
+    {"topic": "hope", "when": "wealth", "text": "Enough that I never again have to ask a man the price before I sit down to eat."}
+  ],
+  "scenes": [
+    {"id": "c_first", "context": "companion", "trigger": "first", "nodes": {
+      "open": {"text": "I have seen how you run the camp, captain. Before I put my neck out for you, tell me what we are doing this for.", "voices": {"Gruff": "New fire, new captain. I'll ask once. What's it for?", "Wry": "I have served four captains. Two are dead and one is a monk. What should I expect of you?", "Earnest": "I wanted to say I am glad to be here. And to ask what you hope we will have done, when it is over.", "Courtly": "It is proper that we should know one another's purpose, captain. May I ask yours?", "Devout": "Every road is taken for a reason, and somebody keeps account of it. What is yours, captain?", "Blunt": "What's all this for? I don't follow people who can't say.", "Brooding": "Men follow captains into the dark, and few ask why until they are in it. I ask at the door. Why?", "Merry": "A drink to the new hand! Meaning me. Now then, captain: what's the grand design?"}, "choices": [{"label": "For land, and a name that lasts.", "do": ["bond:3", "spirits:1"], "next": "a0"}, {"label": "For the pay. Same as you.", "do": ["bond:2", "opinion:1"], "next": "a1"}, {"label": "For the men round these fires.", "do": ["bond:4"], "next": "a2"}, {"label": "You follow, I lead. That is the bargain.", "do": ["bond:0.5", "opinion:-2"], "next": "a3"}]},
+      "a0": {"text": "Then I know which way we are walking. I have followed worse reasons.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "Honest. I can work for honest.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "They will hold you to that. So will I.", "choices": [{"label": "That will do for tonight."}]},
+      "a3": {"text": "So be it. I keep my bargains, captain.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_won", "context": "companion", "trigger": "won", "nodes": {
+      "open": {"text": "You should know how it looked from where I stood, captain. {company} went in like they had already won.", "voices": {"Gruff": "Good fight. Thought you should hear it from someone who was in it.", "Wry": "I have checked, captain, and we did in fact win. I wanted to be sure before I enjoyed it.", "Merry": "Did you see it? Did you see them go? I have told it three times and it's already better than it was!", "Brooding": "We won. I keep looking for what it cost. Perhaps tonight I'll leave it be."}, "choices": [{"label": "It was your doing. I saw you.", "do": ["bond:3", "spirits:2"], "next": "a0"}, {"label": "Who do we owe it to?", "do": ["cohesion:2", "bond:1"], "next": "a1"}, {"label": "Do not let them grow proud.", "do": ["xp:2"], "next": "a2"}]},
+      "a0": {"text": "I did not think anyone was watching.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "The ones who never moved. I will tell them you asked.", "choices": [{"label": "That will do for tonight."}]},
+      "a2": {"text": "No. I will have them up before light.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_lost", "context": "companion", "trigger": "lost", "nodes": {
+      "open": {"text": "I have gone over it, captain. I keep finding the place where I could have turned it. I want to know what you see there.", "voices": {"Gruff": "Bad day. My bit of it was bad too. Say what you've got to say.", "Blunt": "We got beaten. I want to know if you think I lost it.", "Wry": "I had prepared some remarks on the defeat, captain, but they all came out sounding like excuses.", "Devout": "I asked why it was given to them and not to us. I have had no answer. I thought I would ask you."}, "choices": [{"label": "The fault was mine, not yours.", "do": ["bond:4", "spirits:2"], "next": "a0"}, {"label": "We learn it and we go on.", "do": ["bond:2", "spirits:1", "xp:2"], "next": "a1"}, {"label": "{company} broke first.", "do": ["bond:-1", "opinion:-4", "cohesion:-1"], "next": "a2"}, {"label": "Come and drink. No talk tonight.", "do": ["bond:2", "spirits:3"], "next": "a3", "goldCost": 15}]},
+      "a0": {"text": "There are captains who cannot say that. I will stop counting.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "Yes. I have marked the ground in my head. Next time.", "choices": [{"label": "Get some rest."}]},
+      "a2": {"text": "They broke when there was nobody left to stand beside. You will not hear me say otherwise.", "choices": [{"label": "Good night, then."}]},
+      "a3": {"text": "That I can do.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_wounded", "context": "companion", "trigger": "wounded", "nodes": {
+      "open": {"text": "They have told me to lie still. I have never been good at it. Sit a moment, captain, and tell me what I am missing.", "voices": {"Gruff": "Don't hover. Sit. What's the news?", "Merry": "Captain! They've hidden my boots so I won't get up. I know where they are. Talk to me or I'll go and get them."}, "choices": [{"label": "Nothing. We will wait for you.", "do": ["bond:4", "spirits:2"], "next": "a0"}, {"label": "Rest. {company} can stand a week without you.", "do": ["bond:1"], "next": "a1"}, {"label": "Heal fast. I need you up.", "do": ["bond:2", "xp:1"], "next": "a2"}]},
+      "a0": {"text": "Liar. Thank you.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "They can. That is what troubles me.", "choices": [{"label": "Good night, then."}]},
+      "a2": {"text": "Give me two days less than they say.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_brother_fell", "context": "companion", "trigger": "brother_fell", "nodes": {
+      "open": {"text": "{fallen} is dead. I was looking the other way. We swore, captain. I do not know what I am for, after that.", "choices": [{"label": "Tell me about the day you swore.", "do": ["bond:6", "spirits:4"], "next": "a0"}, {"label": "We will cut the name in the stone together.", "do": ["bond:5", "spirits:3", "cohesion:1"], "next": "a1"}, {"label": "Grief later. I need you now.", "do": ["bond:-3", "opinion:-5", "spirits:-2"], "next": "a2"}, {"label": "Go home for a while.", "do": ["bond:3", "leave"], "next": "a3"}]},
+      "a0": {"text": "It was raining. We had one cloak. ... Thank you. I had not thought of the cloak.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "Deep, then. So the weather has to work for it.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "Yes, captain. It is always later.", "choices": [{"label": "That will do for tonight."}]},
+      "a3": {"text": "I will go and tell the mother. Somebody should who was there.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_fell", "context": "companion", "trigger": "fell", "nodes": {
+      "open": {"text": "I went to say something to {fallen} this morning. I had the first word out.", "choices": [{"label": "I did the same.", "do": ["bond:3", "spirits:2"], "next": "a0"}, {"label": "It was a good death.", "do": ["bond:0.5"], "next": "a1"}, {"label": "Drink to them with me.", "do": ["bond:3", "spirits:3", "cohesion_all:0.5"], "next": "a2", "goldCost": 10}, {"label": "Who takes up the work?", "do": ["bond:1", "xp:2"], "next": "a3"}]},
+      "a0": {"text": "Then we were two fools before breakfast. It helps, a little.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "I have seen a great many deaths, captain. I am still looking for the good one.", "choices": [{"label": "That will do for tonight."}]},
+      "a2": {"text": "To {fallen}. And to whoever had the watch.", "choices": [{"label": "Get some rest."}]},
+      "a3": {"text": "I will. I should have liked to be asked yesterday.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_quarrel", "context": "companion", "trigger": "quarrel", "nodes": {
+      "open": {"text": "You will have heard about {other} and me. I want it from you, and not from the cooks. Whose side are you on?", "voices": {"Blunt": "{other} and I had words. I meant mine. Are you going to make something of it?", "Courtly": "I regret that {other} and I were overheard. I should be glad of your judgement, captain.", "Merry": "You heard about me and {other}, then. Everyone did. I was loud. But was I wrong?"}, "choices": [{"label": "Yours. I'll tell {other} so.", "do": ["side_him", "bond:2"], "next": "a0"}, {"label": "{other} has the right of it.", "do": ["side_other", "bond:-1"], "next": "a1"}, {"label": "Neither. Shake hands, the two of you.", "do": ["peace", "bond:3"], "next": "a2", "skillCheck": "Charm", "skillNeed": 20, "failNext": "a2f"}, {"label": "Keep it away from the men.", "do": ["cohesion:1"], "next": "a3"}]},
+      "a0": {"text": "Good. I needed one person to say it.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "I see. I asked, and you told me. I will remember both.", "choices": [{"label": "Get some rest."}]},
+      "a2": {"text": "You will stand there while we do it? ... Very well. For the men's sake.", "choices": [{"label": "Good night, then."}]},
+      "a2f": {"text": "You were not there, captain. Let it lie a while.", "choices": [{"label": "We'll speak again."}]},
+      "a3": {"text": "They will hear nothing from me.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_hungry", "context": "companion", "trigger": "hungry", "nodes": {
+      "open": {"text": "The wagons are empty, captain. I have cut the bread as thin as it goes. The men watch my knife.", "choices": [{"label": "I will find food before anything else.", "do": ["bond:2", "spirits:1"], "next": "a0"}, {"label": "Buy what you can from the farms.", "do": ["food:3", "bond:2"], "next": "a1", "goldCost": 60}, {"label": "They have been hungry before.", "do": ["bond:-1", "cohesion_all:-1"], "next": "a2"}]},
+      "a0": {"text": "Then I can look them in the face for another day.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "It will be dear, and it will be turnips. They will cheer it.", "choices": [{"label": "Good night, then."}]},
+      "a2": {"text": "So they have. They left, the last time.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_unpaid", "context": "companion", "trigger": "unpaid", "nodes": {
+      "open": {"text": "It is about the wages. I have told them soon. I have told them soon twice. I need a better word.", "choices": [{"label": "Here. Share this out tonight.", "do": ["cohesion_all:2", "bond:3", "spirits:2"], "next": "a0", "goldCost": 100}, {"label": "They will be paid from the next fight.", "do": ["bond:0.5"], "next": "a1"}, {"label": "Anyone who wants to go, can go.", "do": ["cohesion_all:-2", "opinion:-3"], "next": "a2"}]},
+      "a0": {"text": "That is the word I wanted.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "I will tell them. I will not swear to it.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "Some will take you at your word, captain. They are good at that.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_low", "context": "companion", "trigger": "low", "nodes": {
+      "open": {"text": "I will say it plainly. I am in a bad place, captain. It is nothing you can hit. I thought you had better know before it matters.", "voices": {"Gruff": "Not sleeping. Not right. Telling you so you know. That's all.", "Merry": "I've been doing the voices and the jokes, captain, and there's nobody in there doing them. Do you know what I mean?", "Wry": "I find I have stopped being funny. The men have not noticed, which is worse.", "Blunt": "I'm bad, captain. In the head. I don't know how to say it nicer."}, "choices": [{"label": "Tell me. I have all night.", "do": ["bond:6", "spirits:5"], "next": "a0"}, {"label": "Go home a while. Come back when you can.", "do": ["bond:3", "leave"], "next": "a1"}, {"label": "Work is the cure for it.", "do": ["bond:0.5", "spirits:1", "xp:2"], "next": "a2"}, {"label": "Keep it off the field.", "do": ["bond:-2", "spirits:-2"], "next": "a3"}]},
+      "a0": {"text": "... That is most of it. It sounds smaller out loud. Good.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "You would let me? Then I will come back. I want you to know that I will.", "choices": [{"label": "That will do for tonight."}]},
+      "a2": {"text": "It has been. I will try it again.", "choices": [{"label": "Get some rest."}]},
+      "a3": {"text": "I will. I will keep it here, in the dark, with the rest.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_fraying", "context": "companion", "trigger": "fraying", "nodes": {
+      "open": {"text": "{company} is coming apart. Nothing to see yet. They sit in threes instead of tens. Let me do something.", "choices": [{"label": "Take them a barrel. Sit with them.", "do": ["cohesion:4", "bond:2"], "next": "a0", "goldCost": 40}, {"label": "Drill them till they hate you, together.", "do": ["cohesion:2", "xp:2"], "next": "a1"}, {"label": "I will come and speak to them.", "do": ["cohesion:3", "bond:1"], "next": "a2", "skillCheck": "Leadership", "skillNeed": 25, "failNext": "a2f"}]},
+      "a0": {"text": "I'll see it lasts past the first hour.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "Nothing joins men like a shared enemy. I will be it.", "choices": [{"label": "Get some rest."}]},
+      "a2": {"text": "Good. Say names. They like to hear you know them.", "choices": [{"label": "Good night, then."}]},
+      "a2f": {"text": "They listened, captain. They did not hear. I will keep at it.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_leaving", "context": "companion", "trigger": "leaving", "nodes": {
+      "open": {"text": "I have packed. I have not gone, because I thought you were owed the chance to say something. Say it.", "choices": [{"label": "Stay. I have wronged you, and I know it.", "do": ["stay", "bond:4"], "next": "a0"}, {"label": "Stay, and take this for what I owe.", "do": ["stay", "spirits:2"], "next": "a1", "goldCost": 200}, {"label": "Stay. The men need you.", "do": ["stay"], "next": "a2", "skillCheck": "Charm", "skillNeed": 30, "failNext": "a2f"}, {"label": "The road is open.", "do": ["bond:-5", "opinion:-3"], "next": "a3"}]},
+      "a0": {"text": "I did not expect that. I will unpack. Slowly, so you can think on it.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "It is not the coin. But the coin does not hurt.", "choices": [{"label": "Good night, then."}]},
+      "a2": {"text": "They do. Then for them.", "choices": [{"label": "We'll speak again."}]},
+      "a2f": {"text": "They will manage. So will I.", "choices": [{"label": "That will do for tonight."}]},
+      "a3": {"text": "Yes. I see that it is.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_student", "context": "companion", "trigger": "student", "nodes": {
+      "open": {"text": "I have taken {man} under my hand. Fast, careless, and asks why. I was the same. Have I your leave to keep at it?", "choices": [{"label": "Teach {man} everything.", "do": ["bond:3", "xp:2"], "next": "a0"}, {"label": "Teach caution first.", "do": ["bond:2", "spirits:1"], "next": "a1"}, {"label": "Why that one?", "do": ["bond:3"], "next": "a2"}]},
+      "a0": {"text": "Not everything. But most of what kept me alive.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "That is the one thing nobody can be taught. I will try.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "Because when the line bent, I looked back, and one face was looking at me and not at the gap behind.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_named", "context": "companion", "trigger": "named", "nodes": {
+      "open": {"text": "A word for {man}. I saw what was done out there. {man} will never say it, so I am saying it.", "choices": [{"label": "It will be set down. Tell {man} so.", "do": ["mention", "bond:2", "spirits:1"], "next": "a0"}, {"label": "I will watch for it next time.", "do": ["bond:1"], "next": "a1"}]},
+      "a0": {"text": "I will. {man} will go red as a brick.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "Watch the left, then. That is where it will be.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_friend", "context": "companion", "trigger": "friend", "nodes": {
+      "open": {"text": "{other} and I have been in a few tight places now. I had {other} wrong, I think. Would you put us together again?", "choices": [{"label": "Gladly. Stand side by side.", "do": ["tie", "bond:2", "spirits:2", "other_spirits:1"], "next": "a0"}, {"label": "I put people where I need them.", "do": ["bond:0.5"], "next": "a1"}]},
+      "a0": {"text": "Good. I will pretend it was your idea.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "Of course. I only mention it.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_rob", "context": "companion", "trigger": "rob", "nodes": {
+      "open": {"text": "Those people on the road had done nothing to us, captain. I carried some of it back myself. I have not been able to put it down.", "choices": [{"label": "It was wrong. It will not be done again.", "do": ["bond:4", "spirits:2", "opinion:4"], "next": "a0"}, {"label": "The company had to eat.", "do": ["bond:1"], "next": "a1"}, {"label": "If it troubles you, do not look.", "do": ["bond:-3", "opinion:-4"], "next": "a2"}]},
+      "a0": {"text": "Then I will believe that until I am shown otherwise.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "Perhaps. I should like to have been hungrier first.", "choices": [{"label": "Good night, then."}]},
+      "a2": {"text": "I was looking. That is my trouble. I was looking at you.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_sell_prisoners", "context": "companion", "trigger": "sell_prisoners", "nodes": {
+      "open": {"text": "You sold them. They had laid down their swords to us because we said they could. My voice was one of those that said it.", "choices": [{"label": "You gave your word and I broke it. I am sorry.", "do": ["bond:4", "opinion:3"], "next": "a0"}, {"label": "They would have done the same to us.", "do": ["bond:0.5"], "next": "a1"}, {"label": "They were mine to sell.", "do": ["bond:-3", "opinion:-3"], "next": "a2"}]},
+      "a0": {"text": "Do not make me give it again unless you mean to keep it.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "That was the difference I had in mind, captain.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "So they were. So are we all, I suppose.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_flame", "context": "companion", "trigger": "flame", "nodes": {
+      "open": {"text": "I saw what you took into yourself. Do not tell me it was torchlight. What are you now?", "choices": [{"label": "The same. With one more weapon.", "do": ["bond:-1"], "next": "a0"}, {"label": "I do not know. Watch me, and tell me.", "do": ["bond:5", "opinion:4", "spirits:1"], "next": "a1"}, {"label": "Something you should be afraid of.", "do": ["bond:-5", "opinion:-5", "spirits:-3"], "next": "a2"}]},
+      "a0": {"text": "That is what it would have you say.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "I will. And if I must say stop, captain, stop.", "choices": [{"label": "That will do for tonight."}]},
+      "a2": {"text": "I was never afraid of you before. I liked it better.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_want_land", "context": "companion", "trigger": "want", "ambition": "land", "nodes": {
+      "open": {"text": "You asked me once what I fight for, or you were going to. Land, captain. A hall of my own, held from you. I want to die on ground with my name on it.", "choices": [{"label": "When I have it to give, you will have some.", "do": ["told", "bond:4", "spirits:2"], "next": "a0"}, {"label": "I cannot promise that.", "do": ["told", "bond:1"], "next": "a1"}, {"label": "Land is for lords' sons.", "do": ["told", "bond:-1", "spirits:-1"], "next": "a2"}]},
+      "a0": {"text": "I will hold the gate of it against anyone you like.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "I did not ask for a promise. Only that you know.", "choices": [{"label": "Get some rest."}]},
+      "a2": {"text": "I have buried several lords' sons. They fit in the same holes.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_ready_land", "context": "companion", "trigger": "ready", "ambition": "land", "nodes": {
+      "open": {"text": "You have two fiefs now, captain, and you can sleep in one. I have not raised it before. I am raising it.", "choices": [{"label": "Kneel. Rise a lord of my land.", "do": ["fulfil"], "next": "a0"}, {"label": "Not yet. Soon.", "do": ["spirits:-1"], "next": "a1"}]},
+      "a0": {"text": "... I had words ready. I have had them for years. They are gone. My lord. My lord, thank you.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "Soon, then. I have been patient this long.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_want_command", "context": "companion", "trigger": "want", "ambition": "command", "nodes": {
+      "open": {"text": "I watch the lines, and I see what they should do a breath before they do it. Give me a division, captain. Let me find out if I am right.", "choices": [{"label": "You will have one. Show me.", "do": ["told", "bond:4", "spirits:2"], "next": "a0"}, {"label": "I cannot promise that.", "do": ["told", "bond:1"], "next": "a1"}, {"label": "You have a company. Be content.", "do": ["told", "bond:-1", "spirits:-1"], "next": "a2"}]},
+      "a0": {"text": "I will. You need only look to your flank.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "I did not ask for a promise. Only that you know.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "I am content. I am only telling you what I see.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_ready_command", "context": "companion", "trigger": "ready", "ambition": "command", "nodes": {
+      "open": {"text": "Three battles with a division under me. They answer when I call. I want it said aloud, in front of them all: that I am a captain.", "choices": [{"label": "I'll say it to the whole company.", "do": ["fulfil"], "next": "a0"}, {"label": "Not yet. Soon.", "do": ["spirits:-1"], "next": "a1"}]},
+      "a0": {"text": "They cheered. Did you hear? I was looking straight ahead. I could not look at them.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "Soon, then. I have been patient this long.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_want_mastery", "context": "companion", "trigger": "want", "ambition": "mastery", "nodes": {
+      "open": {"text": "There are perhaps three people living who are better at my trade than I am. I want there to be none. And then I want to teach somebody who makes it one again.", "choices": [{"label": "Take what time you need for it.", "do": ["told", "bond:4", "spirits:2"], "next": "a0"}, {"label": "I cannot promise that.", "do": ["told", "bond:1"], "next": "a1"}, {"label": "The company is no school.", "do": ["told", "bond:-1", "spirits:-1"], "next": "a2"}]},
+      "a0": {"text": "I will need years, and bad weather, and somebody who does not give up.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "I did not ask for a promise. Only that you know.", "choices": [{"label": "Get some rest."}]},
+      "a2": {"text": "Everything is a school, captain. The fees are high.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_ready_mastery", "context": "companion", "trigger": "ready", "ambition": "mastery", "nodes": {
+      "open": {"text": "I have nobody left to learn from. So I should teach. Give me an hour each morning, a flat field, and whoever turns up.", "choices": [{"label": "You have it. Open your school.", "do": ["fulfil"], "next": "a0"}, {"label": "Not yet. Soon.", "do": ["spirits:-1"], "next": "a1"}]},
+      "a0": {"text": "I asked for an hour and eighty came. I shall want a bigger field.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "Soon, then. I have been patient this long.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_want_home", "context": "companion", "trigger": "want", "ambition": "home", "nodes": {
+      "open": {"text": "I will tell you, since I trust you. I do not want to die out here. I want to walk home one day with my back straight, and sit down, and stay sat.", "choices": [{"label": "You will. I will see you to the road.", "do": ["told", "bond:4", "spirits:2"], "next": "a0"}, {"label": "I cannot promise that.", "do": ["told", "bond:1"], "next": "a1"}, {"label": "Nobody leaves this company.", "do": ["told", "bond:-1", "spirits:-1"], "next": "a2"}]},
+      "a0": {"text": "Then I can fight without listening for it.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "I did not ask for a promise. Only that you know.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "Everybody leaves it, captain. I was hoping to choose the manner.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_ready_home", "context": "companion", "trigger": "ready", "ambition": "home", "nodes": {
+      "open": {"text": "I think it is time, captain. I have done what I came for, and I can still climb my own stair. Will you let me go?", "choices": [{"label": "Go home with honour.", "do": ["fulfil"], "next": "a0"}, {"label": "Not yet. Soon.", "do": ["spirits:-1"], "next": "a1"}]},
+      "a0": {"text": "Send to the village if you need lads. I will tell them what you are. The good of it.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "Soon, then. I have been patient this long.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_want_knighthood", "context": "companion", "trigger": "want", "ambition": "knighthood", "nodes": {
+      "open": {"text": "You will laugh. Spurs. I know what knights are, I have pulled enough of them off their horses. I want it all the same. I want it from you.", "choices": [{"label": "One day I will have the right to give them.", "do": ["told", "bond:4", "spirits:2"], "next": "a0"}, {"label": "I cannot promise that.", "do": ["told", "bond:1"], "next": "a1"}, {"label": "They are only spurs.", "do": ["told", "bond:-1", "spirits:-1"], "next": "a2"}]},
+      "a0": {"text": "And I will have earned them by then. Both of us have work to do.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "I did not ask for a promise. Only that you know.", "choices": [{"label": "Get some rest."}]},
+      "a2": {"text": "Yes. And that is only a banner.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_ready_knighthood", "context": "companion", "trigger": "ready", "ambition": "knighthood", "nodes": {
+      "open": {"text": "You hold land, captain. A landed captain may make a knight. I have stopped pretending I had not noticed.", "choices": [{"label": "Kneel. Rise a knight.", "do": ["fulfil"], "next": "a0"}, {"label": "Not yet. Soon.", "do": ["spirits:-1"], "next": "a1"}]},
+      "a0": {"text": "The sword is heavier on the shoulder than I had thought. I will not shame it.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "Soon, then. I have been patient this long.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_want_wealth", "context": "companion", "trigger": "want", "ambition": "wealth", "nodes": {
+      "open": {"text": "Money. There, it is out. I was hungry from the day I was born until the day I could lift a spear. I want enough that it can never happen again.", "choices": [{"label": "You will have your share of all we win.", "do": ["told", "bond:4", "spirits:2"], "next": "a0"}, {"label": "I cannot promise that.", "do": ["told", "bond:1"], "next": "a1"}, {"label": "You are paid already.", "do": ["told", "bond:-1", "spirits:-1"], "next": "a2"}]},
+      "a0": {"text": "A share. Not a wage. I shall hold you to the difference.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "I did not ask for a promise. Only that you know.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "I am. Every week. I count it twice.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_ready_wealth", "context": "companion", "trigger": "ready", "ambition": "wealth", "nodes": {
+      "open": {"text": "There is enough in the chest now for what I asked, captain. Five hundred. I have not touched it. I wanted to be given it.", "choices": [{"label": "Take it. You earned it.", "do": ["fulfil"], "next": "a0"}, {"label": "Not yet. Soon.", "do": ["spirits:-1"], "next": "a1"}]},
+      "a0": {"text": "I shall bury half and be a fool with the rest. Thank you, captain. I mean it.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "Soon, then. I have been patient this long.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_chapter_sword_1", "context": "companion", "trigger": "chapter", "calling": "Sword", "chapter": 1, "nodes": {
+      "open": {"text": "There is a fencer called Lucan Vire. We had the same master. On the last day the master gave one sword between us and told us to settle it. I slipped on a wet step. I have hated wet steps since.", "choices": [{"label": "Where is this Vire now?", "do": ["bond:3"], "next": "a0"}, {"label": "A slip can be forgiven.", "do": ["bond:3", "spirits:1"], "next": "a1"}]},
+      "a0": {"text": "In the pay of whoever pays best. He will be across a field from us one day.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "The slip, yes. He laughed. That is the part I kept.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_chapter_sword_2", "context": "companion", "trigger": "chapter", "calling": "Sword", "chapter": 2, "nodes": {
+      "open": {"text": "I swore I would best Lucan Vire one day. The men we fight say he is near. If it comes to it, and he is down, and I am standing over him. What would you have of me?", "choices": [{"label": "Take the sword and let him live with it.", "do": ["vow:mercy", "bond:4", "spirits:1"], "next": "a0"}, {"label": "Finish it. He would.", "do": ["vow:blood", "bond:4", "spirits:1"], "next": "a1"}, {"label": "That is yours to choose.", "do": ["bond:2"], "next": "a2"}]},
+      "a0": {"text": "Let him remember a wet step of his own. Yes. I could live with that.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "He would. He has. Very well.", "choices": [{"label": "Good night, then."}]},
+      "a2": {"text": "It is. I had hoped to be told. I will think on it.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_chapter_sword_3", "context": "companion", "trigger": "chapter", "calling": "Sword", "chapter": 3, "nodes": {
+      "open": {"text": "It is over, captain. The old matter. I thought I would feel more of it, and I find I only want to sit by a fire with someone who knows.", "choices": [{"label": "I am glad it was this fire.", "do": ["bond:8", "spirits:5", "opinion:6"], "next": "a0"}]},
+      "a0": {"text": "So am I. Pass the cup.", "choices": [{"label": "Good night, then."}]},
+      "open_mercy": {"text": "It was Vire. He was down, and I held out my hand for the sword. He gave it to me hilt first. He was weeping, captain. I had never thought of him as somebody who could.", "choices": [{"label": "Keep the sword. It's yours.", "do": ["bond:10", "spirits:6", "opinion:8"], "next": "b0"}, {"label": "I never doubted it.", "do": ["bond:8", "spirits:4", "cohesion:3"], "next": "b1"}]},
+      "b0": {"text": "You told me it could be done that way. I did not believe you. I am in your debt.", "choices": [{"label": "Good night, then."}]},
+      "b1": {"text": "I did. Every day. Good night, captain.", "choices": [{"label": "We'll speak again."}]},
+      "open_blood": {"text": "It was Vire. I did as you said. He slipped, did you know? Wet grass. He looked so surprised.", "choices": [{"label": "Then it is done.", "do": ["bond:8", "spirits:3", "xp:12"], "next": "c0"}, {"label": "Was it worth it?", "do": ["bond:10", "spirits:4"], "next": "c1"}]},
+      "c0": {"text": "I will sleep, I think. If I do not, I will come and find you.", "choices": [{"label": "Good night, then."}]},
+      "c1": {"text": "Ask me in a year. Tonight, yes.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_chapter_shield_1", "context": "companion", "trigger": "chapter", "calling": "Shield", "chapter": 1, "nodes": {
+      "open": {"text": "I was nineteen, third from the left at Corran Dyke. Somebody in the line stepped back. I have told it a hundred ways, captain. It was me. I stepped back.", "choices": [{"label": "Everyone has stepped back once.", "do": ["bond:4", "spirits:1"], "next": "a0"}, {"label": "And you have not since.", "do": ["bond:3"], "next": "a1"}]},
+      "a0": {"text": "Forty-one did not get the chance to do it twice.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "No. I nail my feet down, every time. The men think it is courage.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_chapter_shield_2", "context": "companion", "trigger": "chapter", "calling": "Shield", "chapter": 2, "nodes": {
+      "open": {"text": "One other came out of Corran Dyke alive. Hob Tanner. He knows who stepped back. I hear he is in a village near here, with one arm. I could go to him. Or I could let the dead lie and give the next line what I owe that one.", "choices": [{"label": "Go to him. Say it to his face.", "do": ["vow:mercy", "bond:4", "spirits:1"], "next": "a0"}, {"label": "Pay it to the next line.", "do": ["vow:blood", "bond:4", "spirits:1"], "next": "a1"}, {"label": "That is yours to choose.", "do": ["bond:2"], "next": "a2"}]},
+      "a0": {"text": "I would sooner face horse. I will go.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "Yes. Stand, and keep standing. That is a coin I have.", "choices": [{"label": "Get some rest."}]},
+      "a2": {"text": "It is. I had hoped to be told. I will think on it.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_chapter_shield_3", "context": "companion", "trigger": "chapter", "calling": "Shield", "chapter": 3, "nodes": {
+      "open": {"text": "It is over, captain. The old matter. I thought I would feel more of it, and I find I only want to sit by a fire with someone who knows.", "choices": [{"label": "I am glad it was this fire.", "do": ["bond:8", "spirits:5", "opinion:6"], "next": "a0"}]},
+      "a0": {"text": "So am I. Pass the cup.", "choices": [{"label": "Get some rest."}]},
+      "open_mercy": {"text": "I found Hob. I said it. He said he had known for years, and that he had stepped back too, half a breath after. We had each been keeping it for the other. We laughed till his wife came out.", "choices": [{"label": "You carried that a long way.", "do": ["bond:10", "spirits:6", "opinion:8"], "next": "b0"}, {"label": "I never doubted it.", "do": ["bond:8", "spirits:4", "cohesion:3"], "next": "b1"}]},
+      "b0": {"text": "You told me it could be done that way. I did not believe you. I am in your debt.", "choices": [{"label": "Get some rest."}]},
+      "b1": {"text": "I did. Every day. Good night, captain.", "choices": [{"label": "Good night, then."}]},
+      "open_blood": {"text": "Three times now they came at us and three times nobody in my line stepped back. Near the end I counted along it. Forty-one. I swear to you. Forty-one, and all of them up.", "choices": [{"label": "The line held because of you.", "do": ["bond:8", "spirits:3", "xp:12"], "next": "c0"}, {"label": "Was it worth it?", "do": ["bond:10", "spirits:4"], "next": "c1"}]},
+      "c0": {"text": "I will sleep, I think. If I do not, I will come and find you.", "choices": [{"label": "Get some rest."}]},
+      "c1": {"text": "Ask me in a year. Tonight, yes.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_chapter_banner_1", "context": "companion", "trigger": "chapter", "calling": "Banner", "chapter": 1, "nodes": {
+      "open": {"text": "My family had a banner, green with a white hart. My grandmother sewed it. My uncle carried it at Sallow Moor, and he dropped it to run faster. I was the child who saw.", "choices": [{"label": "What became of it?", "do": ["bond:3"], "next": "a0"}, {"label": "Why carry another, then?", "do": ["bond:4", "spirits:1"], "next": "a1"}]},
+      "a0": {"text": "Some lord's hall, I think. Hung upside down, as they do.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "So that somebody sees me not drop it.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_chapter_banner_2", "context": "companion", "trigger": "chapter", "calling": "Banner", "chapter": 2, "nodes": {
+      "open": {"text": "I know where it hangs. A hall four days off. The old lord who took it is dying. I might ask him for it, like a beggar. Or we might beat his sons in the field, and I could ask them.", "choices": [{"label": "Ask the old man, while he lives.", "do": ["vow:mercy", "bond:4", "spirits:1"], "next": "a0"}, {"label": "Take it from the sons.", "do": ["vow:blood", "bond:4", "spirits:1"], "next": "a1"}, {"label": "That is yours to choose.", "do": ["bond:2"], "next": "a2"}]},
+      "a0": {"text": "On my knees, then. My grandmother would say knees are for it.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "The way it was lost. There is a rightness in that.", "choices": [{"label": "That will do for tonight."}]},
+      "a2": {"text": "It is. I had hoped to be told. I will think on it.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_chapter_banner_3", "context": "companion", "trigger": "chapter", "calling": "Banner", "chapter": 3, "nodes": {
+      "open": {"text": "It is over, captain. The old matter. I thought I would feel more of it, and I find I only want to sit by a fire with someone who knows.", "choices": [{"label": "I am glad it was this fire.", "do": ["bond:8", "spirits:5", "opinion:6"], "next": "a0"}]},
+      "a0": {"text": "So am I. Pass the cup.", "choices": [{"label": "That will do for tonight."}]},
+      "open_mercy": {"text": "He gave it to me. He had it folded in lavender. He said no one had ever asked, and he had been ashamed of it for thirty years. It is only a cloth, captain. I cannot stop looking at it.", "choices": [{"label": "Fly it beside mine.", "do": ["bond:10", "spirits:6", "opinion:8"], "next": "b0"}, {"label": "I never doubted it.", "do": ["bond:8", "spirits:4", "cohesion:3"], "next": "b1"}]},
+      "b0": {"text": "You told me it could be done that way. I did not believe you. I am in your debt.", "choices": [{"label": "That will do for tonight."}]},
+      "b1": {"text": "I did. Every day. Good night, captain.", "choices": [{"label": "Get some rest."}]},
+      "open_blood": {"text": "I took it off the pole with my own hand, with the fight still going on. There is blood on the hart now. I do not know if I should wash it.", "choices": [{"label": "Leave the blood. It came home.", "do": ["bond:8", "spirits:3", "xp:12"], "next": "c0"}, {"label": "Was it worth it?", "do": ["bond:10", "spirits:4"], "next": "c1"}]},
+      "c0": {"text": "I will sleep, I think. If I do not, I will come and find you.", "choices": [{"label": "That will do for tonight."}]},
+      "c1": {"text": "Ask me in a year. Tonight, yes.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_chapter_bow_1", "context": "companion", "trigger": "chapter", "calling": "Bow", "chapter": 1, "nodes": {
+      "open": {"text": "My brother Tam could hit a wren in flight. Raiders came down off Grey Fell the autumn I was twelve. He told me to lie in the beck and breathe through a reed. I heard him loose eleven times. He had twelve arrows.", "choices": [{"label": "He bought your life with them.", "do": ["bond:4"], "next": "a0"}, {"label": "What of the twelfth?", "do": ["bond:4", "spirits:-1"], "next": "a1"}]},
+      "a0": {"text": "Yes. I have tried to be worth eleven arrows.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "I have it. I made my first head for it. I have never put it to a string.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_chapter_bow_2", "context": "companion", "trigger": "chapter", "calling": "Bow", "chapter": 2, "nodes": {
+      "open": {"text": "One of the Grey Fell men is still living. He keeps goats, and has grandchildren. I have had him at the end of my bow twice this year. He does not know my face. What is the twelfth arrow for, captain?", "choices": [{"label": "Bury it with your brother.", "do": ["vow:mercy", "bond:4", "spirits:1"], "next": "a0"}, {"label": "It is for him. Loose it.", "do": ["vow:blood", "bond:4", "spirits:1"], "next": "a1"}, {"label": "That is yours to choose.", "do": ["bond:2"], "next": "a2"}]},
+      "a0": {"text": "Under the thorn, by the beck. He would like it there.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "I think so too. I wanted to hear a second voice.", "choices": [{"label": "We'll speak again."}]},
+      "a2": {"text": "It is. I had hoped to be told. I will think on it.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_chapter_bow_3", "context": "companion", "trigger": "chapter", "calling": "Bow", "chapter": 3, "nodes": {
+      "open": {"text": "It is over, captain. The old matter. I thought I would feel more of it, and I find I only want to sit by a fire with someone who knows.", "choices": [{"label": "I am glad it was this fire.", "do": ["bond:8", "spirits:5", "opinion:6"], "next": "a0"}]},
+      "a0": {"text": "So am I. Pass the cup.", "choices": [{"label": "We'll speak again."}]},
+      "open_mercy": {"text": "I put it in the ground by the thorn. I said all the things. And a wren came down on the stone, captain, I would not lie about this, and looked at me as if I was late.", "choices": [{"label": "Your brother would be proud.", "do": ["bond:10", "spirits:6", "opinion:8"], "next": "b0"}, {"label": "I never doubted it.", "do": ["bond:8", "spirits:4", "cohesion:3"], "next": "b1"}]},
+      "b0": {"text": "You told me it could be done that way. I did not believe you. I am in your debt.", "choices": [{"label": "We'll speak again."}]},
+      "b1": {"text": "I did. Every day. Good night, captain.", "choices": [{"label": "That will do for tonight."}]},
+      "open_blood": {"text": "I loosed it. He had time to see me. He said, the child in the beck. He had known all along that I was there, and he had not told them. He let me live, captain. I did not know that when I loosed.", "choices": [{"label": "You could not have known.", "do": ["bond:8", "spirits:3", "xp:12"], "next": "c0"}, {"label": "Was it worth it?", "do": ["bond:10", "spirits:4"], "next": "c1"}]},
+      "c0": {"text": "I will sleep, I think. If I do not, I will come and find you.", "choices": [{"label": "We'll speak again."}]},
+      "c1": {"text": "Ask me in a year. Tonight, yes.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_chapter_lance_1", "context": "companion", "trigger": "chapter", "calling": "Lance", "chapter": 1, "nodes": {
+      "open": {"text": "I was born in a castle, if you will believe it. Hallin Tower. My father lost it on a point of law to a man who owned the judge. I learned to ride in the yard of it, and I learned to walk on the road away.", "choices": [{"label": "Would you have it back?", "do": ["bond:3"], "next": "a0"}, {"label": "There is no shame in the road.", "do": ["bond:4", "spirits:1"], "next": "a1"}]},
+      "a0": {"text": "I would have the yard. The rest was cold.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "None at all. But I notice you ride on it, captain, and so do I.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_chapter_lance_2", "context": "companion", "trigger": "chapter", "calling": "Lance", "chapter": 2, "nodes": {
+      "open": {"text": "The man who took Hallin has a son. Young, no harm in him that I know of. He does not even know my name. I can bring suit against him, now that I ride with a captain lords listen to. Or I can meet him in a field.", "choices": [{"label": "Bring suit. Win it in daylight.", "do": ["vow:mercy", "bond:4", "spirits:1"], "next": "a0"}, {"label": "Meet him in the field.", "do": ["vow:blood", "bond:4", "spirits:1"], "next": "a1"}, {"label": "That is yours to choose.", "do": ["bond:2"], "next": "a2"}]},
+      "a0": {"text": "My father would have liked that. He believed in judges to the end.", "choices": [{"label": "Get some rest."}]},
+      "a1": {"text": "Lance to lance. It was how we ought to have lost it.", "choices": [{"label": "Good night, then."}]},
+      "a2": {"text": "It is. I had hoped to be told. I will think on it.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_chapter_lance_3", "context": "companion", "trigger": "chapter", "calling": "Lance", "chapter": 3, "nodes": {
+      "open": {"text": "It is over, captain. The old matter. I thought I would feel more of it, and I find I only want to sit by a fire with someone who knows.", "choices": [{"label": "I am glad it was this fire.", "do": ["bond:8", "spirits:5", "opinion:6"], "next": "a0"}]},
+      "a0": {"text": "So am I. Pass the cup.", "choices": [{"label": "Good night, then."}]},
+      "open_mercy": {"text": "The judge found for us. The boy came to me after, white as milk, and gave me the keys, and asked if he might keep the dogs. I told him to keep the Tower as well. I only wanted somebody to say it aloud, that it was ours.", "choices": [{"label": "You won more than a tower.", "do": ["bond:10", "spirits:6", "opinion:8"], "next": "b0"}, {"label": "I never doubted it.", "do": ["bond:8", "spirits:4", "cohesion:3"], "next": "b1"}]},
+      "b0": {"text": "You told me it could be done that way. I did not believe you. I am in your debt.", "choices": [{"label": "Good night, then."}]},
+      "b1": {"text": "I did. Every day. Good night, captain.", "choices": [{"label": "We'll speak again."}]},
+      "open_blood": {"text": "I unhorsed him at the second pass. He got up, and he saluted me. A well taught boy. I thought of my father on the road, and I let him keep his horse. Nobody need walk.", "choices": [{"label": "Your father would have nodded.", "do": ["bond:8", "spirits:3", "xp:12"], "next": "c0"}, {"label": "Was it worth it?", "do": ["bond:10", "spirits:4"], "next": "c1"}]},
+      "c0": {"text": "I will sleep, I think. If I do not, I will come and find you.", "choices": [{"label": "Good night, then."}]},
+      "c1": {"text": "Ask me in a year. Tonight, yes.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_chapter_priest_1", "context": "companion", "trigger": "chapter", "calling": "Priest", "chapter": 1, "nodes": {
+      "open": {"text": "There were nine of us at Saint Orrin's, and I was the youngest. When the soldiers came I was sent to the cellar with the cup and the book. I heard the others sing. They sang it through to the end. Then I was the oldest.", "choices": [{"label": "Why you, and the cup?", "do": ["bond:3"], "next": "a0"}, {"label": "You vowed something in that cellar.", "do": ["bond:4", "spirits:1"], "next": "a1"}]},
+      "a0": {"text": "Because I sang flat. The abbot said so, smiling. It is the last joke I have of his.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "That no one in my charge would die unshriven. I keep a mace as well. The vow did not say how.", "choices": [{"label": "That will do for tonight."}]}
+    }},
+    {"id": "c_chapter_priest_2", "context": "companion", "trigger": "chapter", "calling": "Priest", "chapter": 2, "nodes": {
+      "open": {"text": "I have found the captain of those soldiers. He is old and sick and he has sent for a priest. No one will go. He does not know what house I am from.", "choices": [{"label": "Go. Hear him, as a priest.", "do": ["vow:mercy", "bond:4", "spirits:1"], "next": "a0"}, {"label": "Let him die as they did.", "do": ["vow:blood", "bond:4", "spirits:1"], "next": "a1"}, {"label": "That is yours to choose.", "do": ["bond:2"], "next": "a2"}]},
+      "a0": {"text": "You ask a hard thing. It is the right hard thing.", "choices": [{"label": "That will do for tonight."}]},
+      "a1": {"text": "God forgive me, I wanted you to say so.", "choices": [{"label": "Get some rest."}]},
+      "a2": {"text": "It is. I had hoped to be told. I will think on it.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_chapter_priest_3", "context": "companion", "trigger": "chapter", "calling": "Priest", "chapter": 3, "nodes": {
+      "open": {"text": "It is over, captain. The old matter. I thought I would feel more of it, and I find I only want to sit by a fire with someone who knows.", "choices": [{"label": "I am glad it was this fire.", "do": ["bond:8", "spirits:5", "opinion:6"], "next": "a0"}]},
+      "a0": {"text": "So am I. Pass the cup.", "choices": [{"label": "Get some rest."}]},
+      "open_mercy": {"text": "I heard him. All of it. He wept at Saint Orrin's, he remembered the singing. I gave him what I had to give. Then I told him that I sang flat. He held my hand until it was over.", "choices": [{"label": "You kept the vow.", "do": ["bond:10", "spirits:6", "opinion:8"], "next": "b0"}, {"label": "I never doubted it.", "do": ["bond:8", "spirits:4", "cohesion:3"], "next": "b1"}]},
+      "b0": {"text": "You told me it could be done that way. I did not believe you. I am in your debt.", "choices": [{"label": "Get some rest."}]},
+      "b1": {"text": "I did. Every day. Good night, captain.", "choices": [{"label": "Good night, then."}]},
+      "open_blood": {"text": "I did not go. He died at the turn of the night, calling for someone. I stood in the lane and listened to the end of it, as I did before. I have shriven hundreds, captain. I think I shall need one to shrive me.", "choices": [{"label": "I am no priest, but I will listen.", "do": ["bond:8", "spirits:3", "xp:12"], "next": "c0"}, {"label": "Was it worth it?", "do": ["bond:10", "spirits:4"], "next": "c1"}]},
+      "c0": {"text": "I will sleep, I think. If I do not, I will come and find you.", "choices": [{"label": "Get some rest."}]},
+      "c1": {"text": "Ask me in a year. Tonight, yes.", "choices": [{"label": "Good night, then."}]}
+    }},
+    {"id": "c_chapter_cunning_1", "context": "companion", "trigger": "chapter", "calling": "Cunning", "chapter": 1, "nodes": {
+      "open": {"text": "They burned my mother at Nettlecote. She had a cure for the milk fever. When the cure did not take, it was a curse. The same neighbours who burned her had her ointment on their hands.", "choices": [{"label": "And you took up her craft.", "do": ["bond:4"], "next": "a0"}, {"label": "Do you hate them?", "do": ["bond:3"], "next": "a1"}]},
+      "a0": {"text": "I took up the half they were afraid of. It seemed the safer half to hold.", "choices": [{"label": "Good night, then."}]},
+      "a1": {"text": "I know all their names. Is that hate? I say them in order, some nights, like beads.", "choices": [{"label": "We'll speak again."}]}
+    }},
+    {"id": "c_chapter_cunning_2", "context": "companion", "trigger": "chapter", "calling": "Cunning", "chapter": 2, "nodes": {
+      "open": {"text": "There is milk fever in Nettlecote this year. They have sent out, in secret, for a cunning one. They do not know whose child they have sent for. I have the cure. I always did. She wrote it down.", "choices": [{"label": "Cure them. Let them know whose it was.", "do": ["vow:mercy", "bond:4", "spirits:1"], "next": "a0"}, {"label": "Let the fever have them.", "do": ["vow:blood", "bond:4", "spirits:1"], "next": "a1"}, {"label": "That is yours to choose.", "do": ["bond:2"], "next": "a2"}]},
+      "a0": {"text": "Oh, that is crueller than you think, captain. Or kinder. I will find out which.", "choices": [{"label": "We'll speak again."}]},
+      "a1": {"text": "I hoped you would stop me. No matter. I hear you.", "choices": [{"label": "That will do for tonight."}]},
+      "a2": {"text": "It is. I had hoped to be told. I will think on it.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_chapter_cunning_3", "context": "companion", "trigger": "chapter", "calling": "Cunning", "chapter": 3, "nodes": {
+      "open": {"text": "It is over, captain. The old matter. I thought I would feel more of it, and I find I only want to sit by a fire with someone who knows.", "choices": [{"label": "I am glad it was this fire.", "do": ["bond:8", "spirits:5", "opinion:6"], "next": "a0"}]},
+      "a0": {"text": "So am I. Pass the cup.", "choices": [{"label": "That will do for tonight."}]},
+      "open_mercy": {"text": "I cured them, every cow and every child. At the well I told them her name. An old woman went in and came out with a spoon, a wooden spoon, and said: this was hers, I took it that day. She had kept it clean for twenty years.", "choices": [{"label": "She taught you well.", "do": ["bond:10", "spirits:6", "opinion:8"], "next": "b0"}, {"label": "I never doubted it.", "do": ["bond:8", "spirits:4", "cohesion:3"], "next": "b1"}]},
+      "b0": {"text": "You told me it could be done that way. I did not believe you. I am in your debt.", "choices": [{"label": "That will do for tonight."}]},
+      "b1": {"text": "I did. Every day. Good night, captain.", "choices": [{"label": "Get some rest."}]},
+      "open_blood": {"text": "I did nothing. It is the easiest thing in the world. I watched from the hill until there was no smoke from the chimneys. She would have cured them, captain. She would have been halfway down the hill.", "choices": [{"label": "It's done. Come away from the hill.", "do": ["bond:8", "spirits:3", "xp:12"], "next": "c0"}, {"label": "Was it worth it?", "do": ["bond:10", "spirits:4"], "next": "c1"}]},
+      "c0": {"text": "I will sleep, I think. If I do not, I will come and find you.", "choices": [{"label": "That will do for tonight."}]},
+      "c1": {"text": "Ask me in a year. Tonight, yes.", "choices": [{"label": "Get some rest."}]}
+    }}
+  ]
+}

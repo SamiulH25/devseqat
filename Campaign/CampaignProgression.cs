@@ -7,7 +7,7 @@ namespace Ironfield;
 public sealed partial class Campaign
 {
     /// How far the captain has come: the career rank (F5), in the words the game uses everywhere.
-    public string Stage => RankName(Rank);
+    public string Stage => RankTitle(Rank);
 
     /// The one thing the game most wants you to look at now, in priority order: something is broken, then something is
     /// ready and free, then something is ready and needs a town or gold, then the long game (renown and contracts).
@@ -38,6 +38,7 @@ public sealed partial class Campaign
         if (Player.Wounded > Player.Men / 2) return ("HALF YOUR MEN ARE WOUNDED: REST IN A TOWN", "REST");
         // 5. The career (F5): an oath or a crown within reach, else the next rank's road, else the next rung of renown.
         if (CanSwearFealty(out _)) return ("YOU MAY SWEAR FEALTY AND HOLD LAND: SEE YOUR REALM (R)", "REALM");
+        if (Captain.Fealty && CannotSeekTitle() == null) return ($"YOU MAY BE MADE {PeerWord(Captain.Contract, NextPatent!.Title, Captain.Female).ToUpperInvariant()}: SEE THE PEERAGE (R)", "REALM");
         if (CanDeclareIndependence(out _) && !S.Won) return ("YOU COULD RULE IN YOUR OWN NAME: SEE YOUR REALM (R)", "REALM");
         if (NextRank() is var (rank, needs)) return (rank == Rank ? $"TO WIN: {needs}" : $"{RankName(rank)}: {needs}", "REALM");
         var (what, at) = Rules.NextRenownUnlock(cap);

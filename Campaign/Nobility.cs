@@ -72,6 +72,8 @@ public partial class Campaign
     // ---------- N3: knighting a named veteran ----------
 
     public const int KnightingBattles = 6, KnightCost = 350;
+    /// A baron or higher arms new knights from his own halls: half the cost.
+    public int KnightPrice => MyPeer >= Peer.Baron ? KnightCost / 2 : KnightCost;
     public const float KnightRenown = 120;
 
     /// The noble upgrade a named commoner can be knighted into (ignores the common->noble stock gate, keeps culture/barracks/order gates).
@@ -100,7 +102,7 @@ public partial class Campaign
         if (!c.Stacks.Any(s => s.Troop == m.Troop && s.Men > 0)) return "HE IS NOT IN THE RANKS";
         if (m.Battles < KnightingBattles && !OfBanner(m)) return $"NEEDS {KnightingBattles} BATTLES (OR OF THE BANNER)";
         if (Captain.Renown < KnightRenown) return $"NEEDS {KnightRenown:0} RENOWN";
-        if (S.Gold < KnightCost) return $"NEEDS {KnightCost} CROWNS";
+        if (S.Gold < KnightPrice) return $"NEEDS {KnightPrice} CROWNS";
         return null;
     }
 
@@ -110,7 +112,7 @@ public partial class Campaign
         if (CannotKnight(c, m) is string why) return why;
         string target = KnightTarget(c, m)!;
         var st = c.Stacks.First(s => s.Troop == m.Troop && s.Men > 0);
-        S.Gold -= KnightCost;
+        S.Gold -= KnightPrice;
         st.Take(1);
         Rules.AddMen(c, target, 1);
         c.Prune();

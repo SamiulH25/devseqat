@@ -32,13 +32,13 @@ public sealed partial class Campaign
     {
         if (c.SergeantPick.Count == 0 || Day > c.SergeantPickUntil || c.OfficerMan is not Soldier risen) return new();
         var list = new List<Soldier> { risen };
-        list.AddRange(c.SergeantPick.Skip(1).Select(id => c.Roll.FirstOrDefault(m => m.Id == id)).OfType<Soldier>().Where(m => !m.Hurt));
+        list.AddRange(c.SergeantPick.Skip(1).Select(id => c.Roll.FirstOrDefault(m => m.Id == id)).OfType<Soldier>().Where(m => !m.Hurt && m != risen));
         return list.Count > 1 ? list : new();
     }
 
     /// The men who may be sergeant: fit, three battles or more.
     static IEnumerable<Soldier> SergeantMen(CompanyRecord c) =>
-        c.Roll.Where(x => !x.Hurt && x.Battles >= 3).OrderByDescending(x => x.Battles).ThenByDescending(x => x.Kills);
+        c.Roll.Where(x => !x.Hurt && x.Battles >= 3 && x.Id != c.Sergeant).OrderByDescending(x => x.Battles).ThenByDescending(x => x.Kills);
 
     /// A sergeant rose from the ranks: if others qualified too, you have a day to choose another (C4).
     void OpenSergeantPick(CompanyRecord c, Soldier risen)
@@ -58,7 +58,7 @@ public sealed partial class Campaign
         return c.Stacks.Any(s => s.Troop == m.Troop && s.Men > 0) || m == c.OfficerMan ? null : "HE IS NOT IN THE RANKS";
     }
 
-    /// Make this man sergeant: the risen one goes back to the ranks, and the new man's nature becomes a trait where one fits.
+    /// Make this man sergeant: the risen one stands aside, and the new man's nature becomes a trait where one fits.
     public string? ChooseSergeant(CompanyRecord c, Soldier m)
     {
         if (CannotChooseSergeant(c, m) is string why) return why;
@@ -67,10 +67,6 @@ public sealed partial class Campaign
         {
             if (old.Deeds.Count > 1 && old.Deeds[^1].StartsWith("Made sergeant")) old.Deeds.RemoveAt(old.Deeds.Count - 1);
             old.Deed($"Stood aside for {m.Name}.");
-            c.Roll.Add(old);
-            Rules.AddMen(c, old.Troop, 1);
-            c.Roll.Remove(m);
-            c.Stacks.First(s => s.Troop == m.Troop).Take(1);
             m.Deed($"Made sergeant of {c.Name} on day {Day}.");
             c.OfficerMan = m;
             c.Officer = "Sgt " + m.Name;
@@ -180,8 +176,9 @@ public sealed partial class Campaign
     {
         if (from == to || !Player.Companies.Contains(to) || !from.Roll.Contains(m)) return "NOT THERE";
         if (m.Hurt) return "HE IS HURT";
+        if (m.Id == from.Sergeant) return "HE IS ITS SERGEANT";
         if (Rules.Room(to, m.Troop) < 1) return Rules.Fits(to, m.Troop) ? "NO ROOM IN THAT COMPANY" : "HE DOES NOT FIT THAT COMPANY";
-        if (to.Roll.Count >= B.RollSize) return "ITS ROLL IS FULL";
+        if (RollCount(to) >= B.RollSize) return "ITS ROLL IS FULL";
         return from.Men <= 1 ? "HE IS ALL THAT IS LEFT OF IT" : null;
     }
 

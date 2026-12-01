@@ -59,7 +59,8 @@ public static partial class SelfTest
         // Lord: two fiefs and renown. Then the marshal's baton, by vote, and an objective for the hosts.
         foreach (var t in c.S.Settlements.Where(s => s.Faction == 0 && s.Kind != SettlementKind.Village).OrderByDescending(s => s.Kind == SettlementKind.Town).Take(2)) t.Owner = c.Player.Id;
         c.Captain.Renown = Campaign.LordRenown;
-        Check(c.Rank == Rank.Lord, "two fiefs and renown make a lord");
+        c.Captain.Peerage = (int)Peer.Count;
+        Check(c.Rank == Rank.Lord, "a count ranks as a lord");
         Days(c, 1);
         Check(c.Beat is { Title: "LORD" }, "becoming a lord is a career beat");
         c.Beat = null;
@@ -116,6 +117,68 @@ public static partial class SelfTest
         foreach (var s in c.S.Settlements.Where(s => s.Faction == mine)) s.Faction = 0;
         Days(c, 1);
         Check(c.S.GameOver && c.S.EndReason.Contains("FALLEN"), "a king whose realm falls has lost");
+    }
+
+    /// Noble titles (docs/PEERAGE.md): granted in turn, kept when land is lost, each with its own powers, for lords as for you.
+    static void PeerageLadder()
+    {
+        var c = Campaign.New(7301);
+        Check(c.MyPeer == Peer.None && c.CannotSeekTitle() != null, "a hired captain has no title");
+        Check(c.S.Characters.Where(ch => ch.Kind == "lord" && !ch.Dead && ch.Faction >= 0).All(ch => c.PeerOf(ch) >= Peer.Knight), "every lord has a title");
+        Check(Enumerable.Range(0, c.S.Factions.Count).All(f => c.RulerOf(f) is not Character r || c.PeerOf(r) == Peer.Crown), "every ruler wears the crown");
+        for (int f = 0; f < c.S.DataRealms; f++)
+            for (var p = Peer.Knight; p <= Peer.Crown; p++) Check(c.PeerWord(f, p) != "" && c.PeerWord(f, p, true) != "", "every realm names its titles");
+        int mine = c.Captain.Contract = 0;
+        c.Captain.Fealty = true;
+        c.RulerOf(mine)!.Opinion[c.Me.Id] = 90;
+        c.S.Gold = 50000;
+        var seats = c.S.Settlements.Where(t => t.Faction == mine && t.Kind != SettlementKind.Village).OrderByDescending(t => t.Kind == SettlementKind.Town).ThenBy(t => t.Id).Take(4).ToList();
+        Check(seats.Count == 4 && seats[0].Kind == SettlementKind.Town, "the realm has four seats and a town");
+        var k = new Character { Id = c.S.NextId++, Kind = "companion", Name = "Aldith Marsh", Female = true, Culture = "common", PartyId = c.Player.Id, Bond = 40, Ambition = "wealth" };
+        c.S.Characters.Add(k);
+        Check(c.MyPeer == Peer.Knight && c.Dub(k) != null && c.CallLevy() != null && c.HoldCourt() != null && c.CallBanners() != null, "a knight has none of the powers");
+        foreach (var d in Campaign.Patents)
+        {
+            Check(c.SeekTitle() != null, $"{d.Title} asks for land and renown");
+            c.Captain.Renown = d.Renown;
+            for (int i = 0; i < d.Seats; i++) seats[i].Owner = c.Player.Id;
+            c.Player.Pos = seats[0].Pos;
+            float was = c.Income(seats[0]); int gold = (int)c.S.Gold;
+            Check(c.SeekTitle() == null && c.MyPeer == d.Title && (int)c.S.Gold == gold - d.Fee && c.Beat != null, $"the ruler makes you {d.Title}: {c.CannotSeekTitle()}");
+            Check(c.Income(seats[0]) > was, "and your lands pay more");
+            c.Beat = null;
+            Check((c.Rank >= Rank.Lord) == (d.Title >= Peer.Count), "a count and above rank as lords");
+            Check((c.CannotHoldCourt() == null) == (d.Title == Peer.Count || d.Title == Peer.Duke) && (c.CannotCallBanners()?.Contains("OR HIGHER") != true) == (d.Title == Peer.Duke), "each title has its own powers");
+            if (d.Title != Peer.Baron) continue;
+            int command = k.Command;
+            Check(c.Dub(k) == null && k.Knighted && k.Name == "Dame Aldith Marsh" && k.Command == command + 1, "a baron knights a companion");
+            Check(c.Dub(k) != null, "once");
+            var v = c.S.Settlements.First(t => t.Kind == SettlementKind.Village && t.Faction == mine);
+            v.Owner = c.Player.Id; v.Recruits = 60; v.Unrest = 0;
+            c.Captain.Renown += 600; // room for men
+            gold = (int)c.S.Gold; int men = c.Player.Men;
+            Check(c.CallLevy() == null && c.Player.Men > men && (int)c.S.Gold == gold, "the levy comes without pay");
+            Check(c.CallLevy()!.Contains("DAYS"), "and not again at once");
+            c.Captain.Renown = 0;
+        }
+        seats[0].Unrest = 60;
+        Check(c.HoldCourt() == null && seats[0].Unrest == 35 && c.HoldCourt()!.Contains("DAYS"), "court calms a seat, and not daily");
+        foreach (var l in c.S.Characters.Where(l => l.Kind == "lord" && l.Faction == mine)) { l.Opinion[c.Me.Id] = 90; if (c.PeerOf(l) == Peer.Duke) l.Peerage = (int)Peer.Count; }
+        Check(c.CallBanners() == null && c.S.Parties.Any(p => p.Kind == PartyKind.Lord && p.Faction == mine && p.PatrolProvince == c.Map.ProvinceAt(c.Player.Pos).Id), "lords beneath a duke ride to him");
+        var liege = c.Vassals.Select(c.CharacterOf).FirstOrDefault();
+        Check(liege == null && c.RaiseVassal(k) == null && c.PeerOf(k) == Peer.Baron, "a companion given land is a baron");
+        Check(c.RaiseTitle(k) == null && c.PeerOf(k) == Peer.Count && c.RaiseTitle(k) != null, "a duke makes a vassal a count, and no higher");
+        foreach (var t in seats) t.Owner = -1;
+        Check(c.MyPeer == Peer.Duke, "land lost does not unmake a duke");
+        var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
+        Check(back.MyPeer == Peer.Duke && back.PeerOf(back.CharacterById(k.Id)!) == Peer.Count && back.CharacterById(k.Id)!.Knighted, "titles are saved");
+        // A save from before titles keeps its captain's powers.
+        c.Captain.Peerage = 0; c.Captain.BestRank = (int)Rank.Lord;
+        Check(new Campaign(CampaignState.Deserialize(c.S.Serialize())).MyPeer == Peer.Count, "an old lord reads as a count");
+        c.Captain.Fealty = false; c.Captain.Peerage = (int)Peer.Duke;
+        Check(c.MyPeer == Peer.None, "out of service a title is only a name");
+        c.Captain.ServiceDeeds = Campaign.SwornDeeds; c.Captain.ContractSince = 0; c.S.Hours = 100 * 24; c.Captain.Renown = 400;
+        Check(c.SwearFealty() == null && c.MyPeer == Peer.Baron, "a foreign duke is received as a baron");
     }
 
     /// The stand-in captain, playing by the map screen's own actions, earns a sworn sword's month and then swears fealty (F5).
@@ -232,6 +295,7 @@ public static partial class SelfTest
 
         // Vassals: a lord with two fiefs raises a companion to land and gives him orders.
         c.Captain.Renown = Campaign.LordRenown;
+        c.Captain.Peerage = (int)Peer.Count;
         // Two fiefs again (one went over to its people, and the wars may have taken others): castles of the realm, unheld
         // ones first.
         foreach (var t in c.S.Settlements.Where(s => s.Faction == 0 && s.Kind == SettlementKind.Castle && s.Owner != c.Player.Id).OrderBy(s => s.Owner < 0 ? 0 : 1).ToList())
@@ -239,7 +303,7 @@ public static partial class SelfTest
             if (c.FiefSeats >= Campaign.LordFiefs) break;
             t.Owner = c.Player.Id;
         }
-        Check(c.Rank >= Rank.Lord, "two fiefs and renown make a lord");
+        Check(c.Rank >= Rank.Lord, "a count ranks as a lord");
         c.S.Gold += 1000;
         var town2 = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && s.Faction == 0);
         c.Player.Pos = town2.Pos;
@@ -311,6 +375,7 @@ public static partial class SelfTest
         // A king's terms: only what his standing allows.
         var k = Campaign.New(7008);
         k.Captain.Fealty = true;
+        k.Captain.Peerage = (int)Peer.Count;
         k.Captain.Renown = 500;
         foreach (var t in k.S.Settlements.Where(s => s.Faction == 0 && s.Kind != SettlementKind.Village).OrderByDescending(s => s.Kind == SettlementKind.Town).Take(2)) t.Owner = k.Player.Id;
         Check(k.DeclareIndependence() == null, "a lord rebels to test diplomacy");

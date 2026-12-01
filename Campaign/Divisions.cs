@@ -10,7 +10,7 @@ public partial class Campaign
 
     /// Who could lead a division: fit companions, then sergeants of your companies, not already leading one.
     public IEnumerable<(string Name, int Char, int Company)> DivisionLeaders() =>
-        Companions.Where(k => S.Hours >= k.WoundedUntil && S.Divisions.All(d => d.LeaderChar != k.Id)).Select(k => (k.Name, k.Id, -1))
+        Companions.Where(k => Fit(k) && S.Divisions.All(d => d.LeaderChar != k.Id)).Select(k => (k.Name, k.Id, -1))
             .Concat(Player.Companies.Where(c => c.Officer != "" && S.Divisions.All(d => d.LeaderCompany != c.Id)).Select(c => (c.Officer, -1, c.Id)));
 
     public string DivisionName(DivisionRecord d) =>
@@ -92,7 +92,7 @@ public partial class Campaign
         foreach (var d in S.Divisions.ToList())
         {
             bool ok = d.LeaderChar >= 0
-                ? Companions.Any(k => k.Id == d.LeaderChar && S.Hours >= k.WoundedUntil)
+                ? Companions.Any(k => k.Id == d.LeaderChar && Fit(k))
                 : Player.Companies.Any(c => c.Id == d.LeaderCompany && c.Officer != "");
             if (ok) continue;
             LogYours($"{DivisionName(d)}'s division is broken up: its companies return to your command.");

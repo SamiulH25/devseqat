@@ -69,7 +69,7 @@ public sealed partial class Campaign
         if (Captain.Purged) return "YOU HAVE PURGED IT ONCE: THERE IS NO SECOND TIME";
         if (Captain.Corruption >= 100 || Captain.FlameEnd != "") return "IT IS TOO LATE";
         if (SettlementAt(Player.Pos) is not { Kind: not SettlementKind.Village }) return "IN A TOWN OR CASTLE";
-        if (!Companions.Any(k => k.Calling == "Priest" && S.Hours >= k.WoundedUntil) && !RelicReady) return "NEEDS A PRIEST COMPANION OR THE RELIC";
+        if (!Companions.Any(k => k.Calling == "Priest" && Fit(k)) && !RelicReady) return "NEEDS A PRIEST COMPANION OR THE RELIC";
         return null;
     }
 
@@ -77,7 +77,7 @@ public sealed partial class Campaign
     public string? Purge()
     {
         if (CannotPurge() is string why) return why;
-        if (!Companions.Any(k => k.Calling == "Priest" && S.Hours >= k.WoundedUntil)) RelicSpent();
+        if (!Companions.Any(k => k.Calling == "Priest" && Fit(k))) RelicSpent();
         Captain.Pact = false;
         Captain.Purged = true;
         Captain.Forms.RemoveAll(id => Forms.Has(id) && Forms.Get(id).Order == "hollow");

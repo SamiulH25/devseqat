@@ -63,7 +63,8 @@ public sealed partial class Campaign
             Name = $"Pilgrims to {shrine.Name}", Pos = from.Pos + new Vector2(rng.Range(-3, 3), rng.Range(-3, 3)), Goal = shrine.Pos, Moving = true,
             Task = "pilgrimage", Gold = 30, Tier = 1,
         };
-        p.Companies.Add(NewCompany(RecruitTroopFor(from), "infantry", Scaled(3 + rng.Next(3)), 0, from));
+        string folk = RecruitTroopFor(from);
+        p.Companies.Add(NewCompany(folk, Rules.TroopRole(folk), Scaled(3 + rng.Next(3)), 0, from));
         S.Parties.Add(p);
         return p;
     }

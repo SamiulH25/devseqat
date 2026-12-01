@@ -23,9 +23,15 @@ public sealed partial class Campaign
     /// Your companions react to a deed of yours (trait or calling).
     public void CompanionsReact(string deed)
     {
+        TastesReact(deed);
         foreach (var k in Companions.ToList())
             foreach (var (d, who, w, what) in Reactions)
-                if (d == deed && (k.Traits.Contains(who) || k.Calling == who)) Remember(k, Me, what, w);
+                if (d == deed && (k.Traits.Contains(who) || k.Calling == who))
+                {
+                    Remember(k, Me, what, w);
+                    Stir(k, w * 0.5f);
+                    if (w < -3 && deed is ("rob" or "sell_prisoners" or "flame")) WantsWord(k, deed); // he will have it out with you
+                }
     }
 
     /// Companions who took the field together count it; at five battles two become sworn brothers (an aura when both lead).
@@ -51,6 +57,8 @@ public sealed partial class Campaign
     {
         if (k.Sworn < 0 || CharacterById(k.Sworn) is not Character b || b.Dead) return;
         b.Sworn = -2;
+        Stir(b, -8);
+        WantsWord(b, "brother_fell", k.Id);
         Remember(b, Me, $"my sworn brother {k.Name} fell under your banner", -6);
         LogYours($"{b.Name} grieves for his sworn brother {k.Name}.");
     }
@@ -80,6 +88,7 @@ public sealed partial class Campaign
     {
         if (++k.StoryWins < StoryWinsNeeded) return;
         k.Story = 2;
+        Stir(k, 5); Closer(k, 8);
         Remember(k, Me, "you helped me settle my story", 15);
         GainXp(k, Math.Max(10, XpToNext(k)));
         LogYours($"{k.Name}'s story is settled: {StoryOf(k)}. He is yours to the end.");
@@ -91,10 +100,11 @@ public sealed partial class Campaign
     void TakeStudent(Character k)
     {
         var c = Player.Companies.FirstOrDefault(x => x.Id == k.CompanyId);
-        if (c?.Roll.FirstOrDefault(m => !m.Hurt && !Companions.Any(o => o.Student == m.Id)) is not Soldier m) return;
+        if (c?.Roll.FirstOrDefault(m => !m.Hurt && m.Id != c.Sergeant && !Companions.Any(o => o.Student == m.Id)) is not Soldier m) return;
         k.Student = m.Id;
         m.Deed($"Taught by {k.Name}.");
         LogYours($"{k.Name} takes {m.Name} of {c.Name} as his student.");
+        WantsWord(k, "student");
     }
 
     /// He fell: his student, if he is on the roll still, rises as a companion of the same calling with half his levels.
@@ -130,16 +140,19 @@ public sealed partial class Campaign
                     Remember(all[i], all[j], "we quarrelled", -5);
                     Remember(all[j], all[i], "we quarrelled", -5);
                     LogYours($"{all[i].Name} and {all[j].Name} quarrel by the fire.");
+                    Stir(all[i], -1.5f); Stir(all[j], -1.5f);
+                    WantsWord(all[i], "quarrel", all[j].Id);
                 }
         foreach (var k in all)
         {
             if (k.Story == 1 && Day - k.StoryDay > StoryDays) { k.Story = 3; Remember(k, Me, "you never helped me settle my story", -15); LogYours($"{k.Name} speaks no more of {StoryOf(k)}."); }
-            if (OpinionOfYou(k) >= LeaveBelow) { k.Warned = false; continue; }
+            if (OpinionOfYou(k) >= LeaveAt(k)) { k.Warned = false; continue; }
             if (!k.Warned)
             {
                 k.Warned = true;
                 string why = MemoriesOf(k, Me).Where(m => m.Weight < 0).Select(m => m.What).FirstOrDefault() ?? "how things go";
                 LogYours($"{k.Name} is unhappy ({why}). If nothing changes he will leave you.");
+                WantsWord(k, "leaving");
                 continue;
             }
             Leave(k);
@@ -150,6 +163,7 @@ public sealed partial class Campaign
     void Leave(Character k)
     {
         k.Kind = "gone";
+        k.Lost = "left"; k.DiedDay = Day; k.Word = ""; k.Errand = ""; k.PostAt = -1;
         k.CompanyId = -1;
         k.PartyId = -1;
         k.Faction = S.Factions.Count == 0 ? -1 : (k.Id + Day) % S.Factions.Count;

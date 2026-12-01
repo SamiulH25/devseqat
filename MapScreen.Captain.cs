@@ -49,7 +49,7 @@ partial class MapScreen
         if (C.OriginNote is { Length: > 0 } origin) { ui.TextFit(origin.ToUpperInvariant(), c.X, y - ui.U(4), c.Width, Style.Dim, 1); y += ui.U(10); } // the creator
         int cx = c.X;
         cx += ui.Chip(cx, y, $"LVL {cap.Level}", Kit.Gilt, "star") + ui.U(4);
-        cx += ui.Chip(cx, y, Campaign.RankName(C.Rank).ToUpperInvariant(), Style.Friendly, "crown") + ui.U(4);
+        cx += ui.Chip(cx, y, C.RankTitle(C.Rank), Style.Friendly, "crown") + ui.U(4);
         y += ui.U(18);
         float xpNeed = Skills.XpForLevel(cap.Level);
         ui.Text("EXPERIENCE", c.X, y, Style.Dim, 1); ui.TextR($"{cap.Xp:0} / {xpNeed:0}", c.Right, y, Style.Ok, 1); y += ui.U(11);
@@ -67,7 +67,7 @@ partial class MapScreen
         if (C.NextRank() is var (next, needs))
         {
             y += ui.U(4);
-            foreach (var l in ui.Wrap($"TO BE {Campaign.RankName(next).ToUpperInvariant()}: {needs.ToUpperInvariant()}", c.Width)) { if (y > c.Bottom - ui.U(30)) break; ui.Text(l, c.X, y, Style.Dim * 0.8f, 1); y += ui.U(11); }
+            foreach (var l in ui.Wrap($"TO BE {C.RankTitle(next)}: {needs.ToUpperInvariant()}", c.Width)) { if (y > c.Bottom - ui.U(30)) break; ui.Text(l, c.X, y, Style.Dim * 0.8f, 1); y += ui.U(11); }
         }
         y += ui.U(6);
         cx = c.X;

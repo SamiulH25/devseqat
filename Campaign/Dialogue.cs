@@ -11,12 +11,16 @@ public sealed class DialogueChoice
 {
     public string Stance = "", Label = "", Next = "", FailNext = "", Action = "", SkillCheck = "", RequiresTrait = "", SpeakerTrait = "";
     public int OpinionDelta, GoldCost, SkillNeed;
+    /// A companion's scene: what the answer does (`Campaign.TalkVerbs`).
+    public List<string> Do = new();
     public bool RequiresDuel, UseParleyPrice, HalfParleyPrice;
 }
 
 public sealed class DialogueNode
 {
     public string Mood = "even", Text = "";
+    /// A companion's scene: the same turn in another manner's words (Campaign/CompanionTalk.cs).
+    public Dictionary<string, string> Voices = new();
     public DialogueInterject? Interject;
     public List<DialogueChoice> Choices = new();
 }
@@ -24,6 +28,9 @@ public sealed class DialogueNode
 public sealed class DialogueScene
 {
     public string Id = "", Context = "lord", Entry = "open", Temper = "", Mood = "", Culture = "", PartyKind = "", Breed = "";
+    /// A companion's scene: what it answers to (a word's trigger, "chapter", "want", "ready"), whose it is, and which chapter.
+    public string Trigger = "", Calling = "", Ambition = "";
+    public int Chapter;
     public bool RequiresHostile, RequiresGrudge;
     public Dictionary<string, DialogueNode> Nodes = new();
 }

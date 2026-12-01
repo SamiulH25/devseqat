@@ -117,17 +117,15 @@ public sealed partial class Campaign
     internal void OfficerAfterBattle(CompanyRecord c, bool won, float lostFrac, string foe = "")
     {
         if (c.Officer == "") { if (rng.Chance(Player.Companies.Contains(c) && Has("Sergeants") ? 0.8f : 0.4f)) { c.Officer = RiseToSergeant(c, SergeantName()); c.OfficerBattles = 0; } return; }
-        if (lostFrac >= 0.5f && rng.Chance(0.25f))
+        if (lostFrac >= 0.5f && rng.Chance(0.25f) && c.OfficerMan == null) // a named sergeant's fate is his own (the roll's)
         {
             if (Player.Companies.Contains(c)) LogYours($"{c.Officer} of {c.Name} has fallen.");
-            SergeantFell(c, foe);
             c.Officer = "";
             c.Traits.Clear();
             c.OfficerBattles = 0;
             return;
         }
         c.OfficerBattles++;
-        if (c.OfficerMan != null) c.OfficerMan.Battles++;
         if (c.OfficerBattles >= CompanionBattles) OfficerToCompanion(c);
         if (won && c.Traits.Count < 3 && rng.Chance(0.15f))
         {

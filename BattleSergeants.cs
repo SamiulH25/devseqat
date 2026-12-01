@@ -20,7 +20,7 @@ public partial class Battle
     /// from the rear rank, where a file closer stands (a front-rank man falls at first contact and costs the company its grade).
     static Unit? PickSergeant(Squad s) => s.Units
         .Where(u => u.Active && !u.Routing && !u.Hero && !u.IsLeader && !u.IsPlayer && !u.Sergeant)
-        .OrderByDescending(u => u.SoldierId != 0).ThenByDescending(u => u.Type.Tier).ThenByDescending(u => u.Rank).ThenBy(u => u.Index).FirstOrDefault();
+        .OrderByDescending(u => NamedOf(u)?.Sergeant == true).ThenByDescending(u => u.SoldierId != 0).ThenByDescending(u => u.Type.Tier).ThenByDescending(u => u.Rank).ThenBy(u => u.Index).FirstOrDefault();
 
     /// Whether this company has a sergeant at all: not beasts, the raised dead or a swarm.
     static bool HasSergeant(Squad s) => !s.Swarm && s.Units.Count > 0 && !s.Units[0].Type.Wild && !s.Units[0].Type.Has("raised");
@@ -47,7 +47,7 @@ public partial class Battle
                 s.SgtDownAt = Time;
                 s.SgtPenalty = MathF.Min(SergeantLoss, s.Drill);
                 s.Drill -= s.SgtPenalty;
-                if (s.Team == 0 && s.Sgt != null) Log($"The {s.Name} have lost their sergeant.");
+                if (s.Team == 0 && s.Sgt != null) Log(NameOf(s.Sgt) is { Length: > 0 } who ? $"The {s.Name} have lost their sergeant, {who}." : $"The {s.Name} have lost their sergeant.");
                 s.Sgt = null;
             }
             if (Time - s.SgtDownAt >= StepUpTime(s) && PickSergeant(s) is Unit next)

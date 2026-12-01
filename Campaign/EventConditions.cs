@@ -194,7 +194,7 @@ public sealed partial class Campaign
         {
             ["calling"] = new(true, (c, o, _, a) => Lord(o, ch => B01(ch.Role == a))),
             ["level"] = new(false, (c, o, _, _) => Lord(o, ch => ch.Level)),
-            ["fit"] = new(false, (c, o, _, _) => Lord(o, ch => B01(c.S.Hours >= ch.WoundedUntil))),
+            ["fit"] = new(false, (c, o, _, _) => Lord(o, ch => B01(c.Fit(ch)))),
         },
         ["man"] = new()
         {

@@ -121,6 +121,7 @@ public sealed partial class PlaySession
             "promote" => Promote(a),
             "accept" => Accept(I(Need(a, 0, "offer number"))),
             "contract" => Do(() => C.SignContract(I(Need(a, 0, "realm id"))), "signed"),
+            "title" => Do(() => C.SeekTitle(), "raised"),
             "swear" => Do(() => C.SwearFealty(), "sworn"),
             "sell" => Sell(Need(a, 0, "prisoners|goods")),
             "besiege" => Besiege(SettlementArg(a, 0)),

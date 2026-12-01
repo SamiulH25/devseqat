@@ -762,7 +762,7 @@ public static partial class SelfTest
             string.Join("; ", c.Player.Companies.Select(k => $"{k.Name} {k.Roll.Count}+{c.FallenOf(k).Count()}f")));
         Console.WriteLine("fates: " + string.Join(", ", c.S.Fallen.GroupBy(m => m.Fate).Select(g => $"{g.Count()} {g.Key}")));
         Check(named > named0, "battles name more men");
-        Check(c.Player.Companies.All(k => k.Roll.Count <= cap), "no roll runs past the cap");
+        Check(c.Player.Companies.All(k => Campaign.RollCount(k) <= cap), "no roll runs past the cap");
         foreach (var k in c.Player.Companies)
             foreach (var g in k.Roll.GroupBy(m => m.Troop))
             {
@@ -855,12 +855,15 @@ public static partial class SelfTest
         if (young != null) young.Battles = 1;
         int men = co.Men;
         for (int i = 0; i < 60 && co.Officer == ""; i++) c.OfficerAfterBattle(co, true, 0);
-        Check(co.Officer == "Sgt " + vet.Name && co.OfficerMan == vet && !co.Roll.Contains(vet), "the senior named man is made sergeant");
-        Check(co.Men == men - 1, "and leaves the ranks");
+        Check(co.Officer == "Sgt " + vet.Name && co.OfficerMan == vet && co.Roll.Contains(vet), "the senior named man is made sergeant");
+        Check(co.Men == men, "and keeps his place in the ranks");
+        var spec = Rules.Army("t", new[] { c.Player }).Companies.First(k => k.Id == co.Id);
+        Check(spec.Named!.Count(m => m.Sergeant) == 1 && spec.Named!.First(m => m.Sergeant).Id == vet.Id, "and goes into battle as its sergeant");
         // Fifteen battles a sergeant, and he joins your household with his history.
         co.OfficerBattles = Campaign.CompanionBattles - 1;
         int companions = c.Companions.Count();
         c.OfficerAfterBattle(co, true, 0);
+        Check(co.Men == men - 1 && !co.Roll.Contains(vet), "then he leaves the ranks for your household");
         var ch = c.Companions.FirstOrDefault(k => k.Ranks == vet);
         Check(c.Companions.Count() == companions + 1 && ch != null && ch.FromCompany == co.Id, "the sergeant becomes a companion who rose from the ranks");
         Check(c.RoseFrom(ch).Contains(co.Name.ToUpperInvariant()), "and the screens say so");
@@ -871,7 +874,8 @@ public static partial class SelfTest
         sec.Battles = 4;
         for (int i = 0; i < 60 && co.Officer == ""; i++) c.OfficerAfterBattle(co, true, 0);
         Check(co.OfficerMan == sec, "a second sergeant rises");
-        for (int i = 0; i < 80 && co.OfficerMan != null; i++) c.OfficerAfterBattle(co, false, 0.6f, "the Test");
+        c.Lose(co, sec, "fell", "the Test");
+        Check(co.Officer == "" && co.OfficerMan == null, "his post is empty when he falls");
         Check(c.S.Fallen.Any(m => m.Id == sec.Id && m.Fate == "fell" && m.DiedAt == "the Test"), "a sergeant from the ranks who falls joins the fallen");
         // With no named man ready, a sergeant comes from elsewhere, as before.
         co.Roll.Clear(); co.Officer = ""; co.OfficerMan = null;
@@ -1336,7 +1340,7 @@ public static partial class SelfTest
         c = Campaign.New(17);
         // Buying: skill, rank and gold gate it.
         Check(c.BuyGear(Gear.Get("plate"))!.Contains("ARMS"), "plate needs Arms");
-        Check(c.BuyGear(Gear.Get("lords_harness"))!.Contains("LORD"), "the lord's harness is for a lord");
+        Check(c.BuyGear(Gear.Get("lords_harness"))!.Contains("COUNT"), "the lord's harness is for a count");
         c.S.Gold = 0;
         Check(c.BuyGear(Gear.Get("boar_spear"))!.Contains("CROWNS"), "gear costs gold");
         c.S.Gold = 5000;

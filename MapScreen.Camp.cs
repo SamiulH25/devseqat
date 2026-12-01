@@ -61,7 +61,7 @@ partial class MapScreen
             var fire = FireSpot(i, shown.Count);
             campFires.Add((k, fire));
             var (fit, _) = Campaign.AtFire(k);
-            int n = Math.Min(6, fit.Count);
+            int n = Math.Min(7, fit.Count); // six and the sergeant
             float r = mood == Campaign.CampMood.Lost ? 2.1f : 1.55f;
             for (int j = 0; j < n; j++)
             {
@@ -79,6 +79,7 @@ partial class MapScreen
                 campMen.Add((u, m, k));
             }
         }
+        LayCampFolk(pal);
         // 3D camp props (tents, wagon, spear rack, surgeon's tent + pallets, barrels, log + saddle, cauldron, sacks).
         var l = CampLook();
         var c = ColoursOf(l);
@@ -135,7 +136,9 @@ partial class MapScreen
         CampLayout(w, h);
         var look = CampLook();
         float hour = (float)(C.S.Hours % 24);
-        campStage.Render(w, h, campMen.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), C.MoodOfCamp() == Campaign.CampMood.Won, dt, campProps, hour);
+        campStage.Render(w, h, campMen.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), C.MoodOfCamp() == Campaign.CampMood.Won, dt, campProps.Where(p => p.Pos.Z <= 8.5f).ToList(), hour);
+        folkStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality); // your companions stand before the fires, so they are drawn over them
+        folkStage.Render(w, h, campFolk.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), false, dt, campProps.Where(p => p.Pos.Z > 8.5f).ToList(), hour);
     }
 
     void CampPanel()
@@ -159,13 +162,22 @@ partial class MapScreen
         ui.S = CampPixel;
         try { CampEmbersAndShadows(l, t); }
         finally { ui.S = s0; }
+        FolkShadows();
+        if (folkStage?.Texture != null) ui.Sb.Draw(folkStage.Texture, new Rectangle(0, 0, ui.W, ui.H), Color.White);
+        CampStone(l, t);
         if (l.Snow) { ui.S = CampPixel; try { Snowfall(new Rectangle(0, 0, ui.W, ui.H), t, l.Night); } finally { ui.S = s0; } }
-        var hover = campMan == null && !campBannerOpen ? CampMarks() : null;
-        CampPlate(new Rectangle(ui.U(10), ui.U(10), Math.Min(ui.U(420), ui.W / 2), ui.U(78)), mood);
-        if (campMan == null && !campBannerOpen) CampRites(new Rectangle(ui.W - ui.U(310), ui.U(10), ui.U(300), 0));
+        bool open = campMan != null || campChar != null || memorialOpen || campBannerOpen;
+        var hover = !open ? CampMarks() : null;
+        var folk = CampFolkMarks();
+        CampPlate(new Rectangle(ui.U(10), ui.U(10), Math.Min(ui.U(420), ui.W / 2), ui.U(84)), mood);
+        if (!open) CampRites(new Rectangle(ui.W - ui.U(310), ui.U(10), ui.U(300), 0));
         CampBar(bar);
-        if (hover is (Soldier m, CompanyRecord k) && ui.Clicked(ManBox(m))) { campMan = m; campManOf = k; note = ""; }
-        if (campMan != null) ManPage();
+        if (!open) StoneMark();
+        if (folk != null && ui.Clicked(FolkBox(folk))) OpenCompanion(folk);
+        else if (hover is (Soldier m, CompanyRecord k) && ui.Clicked(ManBox(m))) { campMan = m; campManOf = k; note = ""; }
+        if (campChar != null) CompanionPage();
+        else if (memorialOpen) MemorialPage();
+        else if (campMan != null) ManPage();
         else if (campBannerOpen) CampBannerModal(t);
     }
 
@@ -447,6 +459,8 @@ partial class MapScreen
         int named = C.Player.Companies.Sum(k => k.Roll.Count);
         ui.TextFit(line, x, y + ui.U(38), p.Width - ui.U(24), Kit.Mul(Kit.Parchment, 0.9f), 1);
         ui.TextFit($"{named} NAMED {(named == 1 ? "MAN" : "MEN")}, {C.Player.Wounded} WOUNDED. CLICK A MAN TO SEE HIM.", x, y + ui.U(50), p.Width - ui.U(24), Style.Dim, 1);
+        var wants = C.Companions.Where(k => k.Word != "" && C.InCamp(k)).Select(k => k.Name.ToUpperInvariant()).ToList();
+        if (wants.Count > 0) ui.TextFit((wants.Count == 1 ? wants[0] + " WANTS" : string.Join(", ", wants) + " WANT") + " A WORD.", x, y + ui.U(62), p.Width - ui.U(24), Kit.Gilt, 1);
     }
 
     /// The bar along the bottom: the purse, the companies at these fires (arrows for more), rest, and the way out.
@@ -457,7 +471,7 @@ partial class MapScreen
         Purse(new Rectangle(bar.X, bar.Y, bar.Width, ui.U(48)));
         var leave = new Rectangle(bar.Right - ui.U(190), bar.Y + ui.U(10), ui.U(176), ui.U(28));
         int pages = Math.Max(1, (C.CampFires().Count + CampPerPage - 1) / CampPerPage);
-        int mid = bar.X + ui.U(360), right = leave.X - ui.U(160), bannerX = right - ui.U(120);
+        int mid = bar.X + ui.U(360), right = leave.X - ui.U(160), stoneX = right - ui.U(120), bannerX = stoneX - ui.U(100);
         if (pages > 1)
         {
             if (ui.Button(new Rectangle(mid, bar.Y + ui.U(10), ui.U(28), ui.U(28)), "<", campPage > 0)) campPage--;
@@ -466,9 +480,10 @@ partial class MapScreen
         string fires = string.Join(" . ", campFires.Select(f => f.K.Name.ToUpperInvariant()));
         ui.TextFitC(fires, (mid + ui.U(36) + bannerX - ui.U(36)) / 2f, bar.Y + ui.U(14), Math.Max(ui.U(80), bannerX - mid - ui.U(80)), Kit.Mul(Kit.Parchment, 0.9f), 1);
         if (pages > 1) ui.TextC($"FIRES {campPage + 1} OF {pages}", (mid + bannerX) / 2f, bar.Y + ui.U(28), Style.Dim, 1);
-        if (ui.Button(new Rectangle(bannerX, bar.Y + ui.U(10), ui.U(110), ui.U(28)), "BANNER")) { campBannerOpen = !campBannerOpen; campMan = null; note = ""; }
+        if (ui.Button(new Rectangle(bannerX, bar.Y + ui.U(10), ui.U(92), ui.U(28)), "BANNER")) { campBannerOpen = !campBannerOpen; campMan = null; campChar = null; memorialOpen = false; note = ""; }
+        if (ui.Button(new Rectangle(stoneX, bar.Y + ui.U(10), ui.U(110), ui.U(28)), "MEMORIAL")) { memorialOpen = !memorialOpen; campMan = null; campBannerOpen = false; if (campChar != null) CloseCompanion(); note = ""; }
         if (ui.Button(new Rectangle(right, bar.Y + ui.U(10), ui.U(148), ui.U(28)), "REST A DAY", C.Encounter == null)) { C.Rest(24); note = ""; }
-        if (ui.Gilded(leave, "LEAVE", ctl.Name(Act.Menu))) { panel = CameFrom(PanelKind.Camp); campMan = null; campBannerOpen = false; }
+        if (ui.Gilded(leave, "LEAVE", ctl.Name(Act.Menu))) { panel = CameFrom(PanelKind.Camp); campMan = null; campBannerOpen = false; memorialOpen = false; if (campChar != null) CloseCompanion(); }
     }
 
     // ---------- a man's page ----------
@@ -491,7 +506,7 @@ partial class MapScreen
         y += ui.U(20);
         ui.TextFit($"{k.Name.ToUpperInvariant()}. AGE {Soldier.AgeOf(m)}" + (m.Home != "" ? $", FROM {m.Home.ToUpperInvariant()}" : "") + $". ON THE ROLL SINCE DAY {m.Joined}.", x, y, w, Style.Text, 1);
         y += ui.U(13);
-        ui.TextFit($"{Campaign.N(m.Battles, "BATTLE")}, {Campaign.N(m.Kills, "KILL")}, {Campaign.N(m.Wounds, "WOUND")}" + (m.Mentions > 0 ? (Campaign.OfBanner(m) ? ". OF THE BANNER" : $". MENTIONED X{m.Mentions}") : "") + (m.Knight ? ". A KNIGHT OF YOUR ORDER" : ""), x, y, w, Style.Dim, 1);
+        ui.TextFit($"{Campaign.N(m.Battles, "BATTLE")}, {Campaign.N(m.Kills, "KILL")}, {Campaign.N(m.Wounds, "WOUND")}" + (m.Mentions > 0 ? (Campaign.OfBanner(m) ? ". OF THE BANNER" : $". MENTIONED X{m.Mentions}") : "") + (C.S.OwnOrder?.Knights.Contains(m.Id) == true ? ". A KNIGHT OF YOUR ORDER" : m.Knight ? ". A KNIGHT" : "") + (k.Sergeant == m.Id ? ". SERGEANT" : ""), x, y, w, Style.Dim, 1);
         y += ui.U(18);
         if (m.Nature != "")
         {
