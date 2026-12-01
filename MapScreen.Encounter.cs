@@ -126,6 +126,9 @@ partial class MapScreen
         int w = gd.Viewport.Width, h = gd.Viewport.Height;
         EncounterLayout(e, w, h, parleyOnly: isParley);
         var look = CampLook();
+        var encArms = new Dictionary<Unit, Heraldry>();
+        if (C.Encounter is Party foe) foreach (var b in encBlocks) { var arms = b.Side < 0 ? C.CompanyBannerOf(b.K) : C.ArmsOf(foe); foreach (var m in b.Men) encArms[m] = arms; }
+        encStage.ArmsOf = u => encArms.GetValueOrDefault(u);
         encStage.Render(w, h, encMen, EncPixel, look.Night ? 0.45f : CampLight(look), false, dt);
     }
 

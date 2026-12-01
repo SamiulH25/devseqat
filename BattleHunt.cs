@@ -146,6 +146,14 @@ public sealed partial class Battle
         var p = Player;
         if (!p.Active || p.Routing) return false;
         bool atBlows = enemy != null && enemy != p && d <= ReachOf(u) + 3.5f;
+        if (u.ForStandard && !atBlows && StandardOnGround() is Vector2 lies)
+        {
+            var go = lies - u.Pos;
+            float gl = go.Length();
+            u.Face(go);
+            u.Wish = gl > 0.4f ? go / gl * u.Type.Speed : Vector2.Zero;
+            return true;
+        }
         if ((s.HuntCaptain || u == EnemyCaptain && Options.Grudge != "" && eGuard.Order == Order.Charge) && u.Team != p.Team && !atBlows)
         {
             enemy = p;

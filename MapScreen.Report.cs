@@ -68,9 +68,9 @@ partial class MapScreen
     {
         var c = Well(box, "THE TALLY", Kit.Gilt);
         var foe = C.PartyById(C.S.LastBattleFoe);
-        var foeSide = Style.Sides[rep.Won && foe != null ? Style.PaletteOf(C.SideOf(foe)) : 1];
+        var foeSide = rep.Won && foe != null ? C.ArmsOf(foe) : Style.Sides[1];
         int sh = ui.U(34), sw = sh * 5 / 6;
-        ui.Shield(new Rectangle(c.X, c.Y, sw, sh), Style.Sides[2]);
+        ui.Shield(new Rectangle(c.X, c.Y, sw, sh), C.PlayerBanner());
         ui.Shield(new Rectangle(c.Right - sw, c.Y, sw, sh), foeSide);
         ui.Text("YOUR COMPANY", c.X + sw + ui.U(8), c.Y + ui.U(4), Kit.Gilt, 2);
         string en = rep.Enemy.ToUpperInvariant();

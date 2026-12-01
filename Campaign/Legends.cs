@@ -25,6 +25,7 @@ public sealed class SealedLegend
     public string AnchorPlace = "", Rank = "SPOKEN OF";
     public int Palette = 2, Arms, Days, Battles, Kills;
     public Vector2 AnchorPos;
+    public BannerDesign? Design;
     public Face? Portrait;
     public LegendGear? Relic;
     public List<LegendVerse> Verses = new();
@@ -213,6 +214,7 @@ public sealed partial class Campaign
             Rank = LegendRank,
             Palette = pal,
             Arms = Captain.Arms,
+            Design = PlayerBanner().Design,
             Days = Day,
             Battles = S.Tally.GetValueOrDefault("battles", Player.Companies.Sum(c => c.Battles)),
             Kills = Player.Companies.Sum(c => c.Kills),

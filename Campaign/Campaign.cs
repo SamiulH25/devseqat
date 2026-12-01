@@ -538,6 +538,7 @@ public sealed partial class Campaign
     void Daily()
     {
         AgeDaily();
+        BannerDaily(); // banner parts earned (Banners.cs)
         BuffsDaily();
         foreach (var v in S.Settlements.Where(v => v.ThreatUntil <= S.Hours))
         {

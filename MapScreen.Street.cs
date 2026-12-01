@@ -141,7 +141,7 @@ partial class MapScreen
         ui.Frame(p, Kit.Mul(Kit.GiltDark, 0.8f), ui.U(1));
         int x = p.X + ui.U(10), y = p.Y + ui.U(8);
         int sh = Math.Min(ui.U(54), p.Height - ui.U(16));
-        ui.Shield(new Rectangle(x, y, sh * 5 / 6, sh), Style.Sides[Style.PaletteOf(s.Faction)]);
+        ui.Shield(new Rectangle(x, y, sh * 5 / 6, sh), C.ArmsOver(s));
         int tx = x + sh * 5 / 6 + ui.U(12), tw = p.Right - ui.U(10) - tx;
         string name = s.Name.ToUpperInvariant();
         int ns = ui.TW(name, 3) <= tw ? 3 : 2;

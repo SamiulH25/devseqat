@@ -89,7 +89,7 @@ partial class MapScreen
         ui.Text(Cut($"CONTRACTS PAY +{(C.FamePay - 1) * 100:0}%. LORDS THINK +{C.FameRegard:0} BETTER OF YOU. MORE MEN FOLLOW YOU, AND YOUR OWN PEOPLE COME KNOWING THE WORK."), x, y, Style.Dim, 1);
         y += ui.U(18);
         // A company a row under its banner, its honours as gold pennants and the ones taken from it dimmed (C8).
-        var hd = Style.Sides[Style.PaletteOf(C.SideOf(C.Player))];
+        var hd = C.PlayerBanner();
         foreach (var c in C.Player.Companies.OrderByDescending(Campaign.CompanyFame))
         {
             if (y > a.Bottom - ui.U(186)) break;

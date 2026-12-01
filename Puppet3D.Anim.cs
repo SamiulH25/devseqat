@@ -110,7 +110,8 @@ sealed partial class Puppet3D
             EmitLocal(lm.Belt, pelvisOrigin, pelR, pelU, pelF, TorsoScaleX, TorsoScaleY, TorsoScaleZ);
         if (lm.HasTabard)
         {
-            var emb = EmblemOf(palIdx);
+            var emb = Arms != null ? System.Array.Empty<MeshKit3D.Vert>() : EmblemOf(palIdx);
+            if (Arms != null && !ShadowOnly) EmitFace(Arms, TabardFace, torsoPos + tU * (1.03f * TorsoScaleY + TorsoLiftY - WaistY) + tF * (0.2f * TorsoScaleZ), tR, tU, tF);
             if (emb.Length > 0)
             {
                 Vector3 embPos = torsoPos + tU * (1.03f * TorsoScaleY + TorsoLiftY - WaistY) + tF * (0.186f * TorsoScaleZ);

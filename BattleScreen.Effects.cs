@@ -355,7 +355,7 @@ partial class BattleScreen
 
     /// Who carried each company's banner last frame; when he falls, the banner topples before the next man takes it up.
     readonly Dictionary<Squad, Unit> bearers = new();
-    struct Falling { public Vector2 Pos, Dir; public float Ground, Born; public int Palette, Charge; }
+    struct Falling { public Vector2 Pos, Dir; public float Ground, Born; public Heraldry Arms; public int Streamers; public bool Fringe; }
     readonly List<Falling> falling = new();
 
     void BannerFalls(Squad s, Unit? bearer)
@@ -364,7 +364,7 @@ partial class BattleScreen
         {
             var at = old.Pos - old.Dir * 0.35f;
             var dir = old.DiedFrom == Vector2.Zero || old.Pos == old.DiedFrom ? -old.Dir : Vector2.Normalize(old.Pos - old.DiedFrom);
-            falling.Add(new Falling { Pos = at, Dir = dir, Ground = battle.Terrain.Height(at), Born = realTime, Palette = old.Palette, Charge = s.Company.Banner });
+            falling.Add(new Falling { Pos = at, Dir = dir, Ground = battle.Terrain.Height(at), Born = realTime, Arms = battle.ArmsOf(s), Streamers = s.Company.Streamers, Fringe = s.Company.Fringe });
         }
         if (bearer != null) bearers[s] = bearer; else bearers.Remove(s);
     }
@@ -377,8 +377,8 @@ partial class BattleScreen
             float k = (realTime - f.Born) / 0.9f;
             if (k > 1.6f) { falling.RemoveAt(i); continue; } // it lies a moment, then the next man has it up again
             float lean = MathHelper.ToRadians(84) * Ease.In(MathF.Min(1, k));
-            if (do3D && puppet3D != null) puppet3D.Banner(f.Pos, f.Ground, f.Palette, 0, f.Charge, 0, lean, f.Dir);
-            else puppet.Banner(f.Pos, f.Ground, f.Palette, 0, f.Charge, 0, lean, f.Dir);
+            if (do3D && puppet3D != null) puppet3D.Banner(f.Pos, f.Ground, f.Arms, 0, 0, lean, f.Dir, f.Streamers, f.Fringe);
+            else puppet.Banner(f.Pos, f.Ground, f.Arms, 0, 0, lean, f.Dir, f.Streamers, f.Fringe);
         }
     }
 

@@ -86,6 +86,10 @@ public sealed class BattleOptions
     public int[] Palette = { 0, 1 };
     /// Optional custom part-by-part heraldry for the player's side (team 0); null falls back to Style.Sides[Palette[0]].
     public Heraldry? PlayerArms;
+    /// The same for the enemy: the lord's house or a band's rag (docs/pre-demo/BANNERS.md BN6).
+    public Heraldry? EnemyArms;
+    /// The enemy too fights under a standard that can be felled and taken, and yours can be taken (BN7).
+    public bool Standards;
     /// Difficulty: the enemy's blows are multiplied by this.
     public float EnemyDamage = 1;
     /// An assault on a walled town or castle (docs/pre-demo/SIEGES.md): team 1 holds the fortress; ladders built and the gate's strength.
@@ -188,6 +192,9 @@ public sealed record BattleResult(int Winner, float Duration, IReadOnlyList<Comp
     public IReadOnlyList<string> GoalsMet { get; init; } = Array.Empty<string>();
     /// Each goal's text as shown (a goal about a named man carries his name), in the order of Goals.
     public IReadOnlyList<string> GoalTexts { get; init; } = Array.Empty<string>();
+    /// Standards (docs/pre-demo/BANNERS.md BN7): you took theirs, they took yours.
+    public bool StandardTaken { get; init; }
+    public bool StandardLost { get; init; }
     /// Omen your side's craft raised (docs/archive/COMPANIONS_MAGIC.md C2).
     public float Omen { get; init; }
     /// Uses of each of your forms (they rank up on the map) and the Black Flame's corruption raised (docs/archive/KNIGHT_ORDERS.md).

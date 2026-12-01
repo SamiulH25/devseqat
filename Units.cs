@@ -247,6 +247,8 @@ public sealed class Unit
     public float RingRest;
     /// His place in the ring round his own captain (docs/archive/COMPANY.md C13; -1: none).
     public int GuardSlot = -1;
+    /// Sent for a standard lying on the ground (BattleStandard.cs).
+    public bool ForStandard;
     public bool Dead, Fled, Routing;
     public int Routs;        // how many times this man has broken (a second rout is final)
     public float DiedAt;     // battle time of death (the fall is animated)

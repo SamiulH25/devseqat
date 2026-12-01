@@ -159,7 +159,7 @@ sealed class SaveScreen
         bool hover = ui.Hover(r);
         ui.Rect(r, on ? Kit.Mul(Kit.Gilt, 0.28f) : hover ? Color.White * 0.06f : Color.Black * 0.25f);
         ui.Frame(r, on ? Kit.Gilt : Color.White * 0.1f, Math.Max(1, U(1)));
-        ui.Shield(new Rectangle(r.X + U(6), r.Y + U(6), U(34), U(40)), Style.Sides[Math.Clamp(m?.Palette ?? 2, 0, Style.Sides.Length - 1)]);
+        ui.Shield(new Rectangle(r.X + U(6), r.Y + U(6), U(34), U(40)), m?.Banner() ?? Style.Sides[2]);
         int tx = r.X + U(48), tw = r.Right - tx - U(6);
         ui.TextFit(m?.Captain ?? "UNREADABLE", tx, r.Y + U(6), tw, on ? Kit.Gilt : Style.Text, 1);
         ui.TextFit(m == null ? "TOO OLD OR DAMAGED" : m.Company != "" ? m.Company : m.Service, tx, r.Y + U(19), tw, Style.Dim, 1);
@@ -210,7 +210,7 @@ sealed class SaveScreen
         {
             ui.Rect(pic, Kit.IronDark);
             int sw = Math.Min(pic.Width, pic.Height) / 2;
-            ui.Shield(new Rectangle(pic.Center.X - sw / 2, pic.Center.Y - sw * 6 / 10, sw, sw * 6 / 5), Style.Sides[Math.Clamp(m?.Palette ?? 2, 0, Style.Sides.Length - 1)]);
+            ui.Shield(new Rectangle(pic.Center.X - sw / 2, pic.Center.Y - sw * 6 / 10, sw, sw * 6 / 5), m?.Banner() ?? Style.Sides[2]);
         }
         int tx = pic.Right + U(12), tw = r.Right - tx - U(8), y = r.Y + U(8);
         ui.TextFit(e.Label, tx, y, tw, Kit.Gilt, ui.FitScale(e.Label, tw)); y += U(20);

@@ -24,6 +24,8 @@ public sealed class CaptainMaking
     /// The painted face (CaptainLook numbers) and the charge on your banner (an `Emblem`).
     public int Cut, Beard = 1, Eye, Brow = 1, Nose = 1, Jaw = 1, Scar, Arms = (int)Emblem.Chevron, BannerField = -1, BannerTrim = -1;
     public int BannerDivision, BannerField2 = -1, BannerBorder, BannerCut;
+    /// The banner designed in the workshop (null: the realm's own).
+    public BannerDesign? Design;
     /// The battle head's style from the cut and beard: 0 clean, 1 full beard, 2 moustache, 3 bald and bearded.
     public int Style => Beard == 0 ? 0 : Cut == 4 ? 3 : Beard == 2 ? 2 : 1;
     /// The face as Variety numbers it (skin x hair x style), painted once in the atlas.

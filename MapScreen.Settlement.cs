@@ -65,7 +65,7 @@ partial class MapScreen
             if (y + rh > body.Bottom) break;
             var row = new Rectangle(body.X, y, body.Width, rh - ui.U(6));
             Card(row, SideColor(to.Faction), true);
-            ui.Shield(new Rectangle(row.X + ui.U(10), row.Y + ui.U(7), ui.U(30), ui.U(36)), Style.Sides[Style.PaletteOf(to.Faction)]);
+            ui.Shield(new Rectangle(row.X + ui.U(10), row.Y + ui.U(7), ui.U(30), ui.U(36)), C.ArmsOver(to));
             int tx = row.X + ui.U(50), tw = row.Right - ui.U(196) - tx;
             ui.TextFit(to.Name.ToUpperInvariant(), tx, row.Y + ui.U(5), tw, Style.Text, 2);
             ui.TextFit($"{to.KindWord} {OfRealm(to.Faction)}, TO THE {Campaign.Bearing(s.Pos, to.Pos).ToUpperInvariant()}", tx, row.Y + ui.U(23), tw, Style.Dim, 1);
@@ -410,7 +410,7 @@ partial class MapScreen
             if (C.PartyById(id) is not Party lord || y + ui.U(40) > body.Bottom) continue;
             var row = new Rectangle(body.X, y, body.Width, ui.U(40));
             Card(row, SideColor(lord.Faction), true);
-            ui.Shield(new Rectangle(row.X + ui.U(10), row.Y + ui.U(5), ui.U(25), ui.U(30)), Style.Sides[Style.PaletteOf(lord.Faction)]);
+            ui.Shield(new Rectangle(row.X + ui.U(10), row.Y + ui.U(5), ui.U(25), ui.U(30)), C.ArmsOf(lord));
             ui.TextFit(lord.Name.ToUpperInvariant(), row.X + ui.U(44), row.Y + ui.U(7), row.Width - ui.U(430), Style.Text, 2);
             ui.Text(C.FactionNames[lord.Faction].ToUpperInvariant(), row.X + ui.U(44), row.Y + ui.U(26), SideColor(lord.Faction), 1);
             if (ui.Button(new Rectangle(row.Right - ui.U(372), row.Y + ui.U(7), ui.U(200), ui.U(26)), "RANSOM", true, $"{C.LordRansom(lord)}")) note = C.RansomLord(lord, s) ?? "RANSOMED";

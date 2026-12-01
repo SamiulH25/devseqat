@@ -542,8 +542,8 @@ partial class BattleScreen
                 float bh = t.Height(s.LastSeen);
                 if (spriteFrustum.Contains(new BoundingSphere(new Vector3(s.LastSeen.X, bh + 2f, s.LastSeen.Y), 3.5f)) != ContainmentType.Disjoint)
                 {
-                    if (do3D) puppet3D!.Banner(s.LastSeen, bh, bearer.Palette, 0, s.Company.Banner);
-                    else puppet.Banner(s.LastSeen, bh, bearer.Palette, 0, s.Company.Banner);
+                    if (do3D) puppet3D!.Banner(s.LastSeen, bh, battle.ArmsOf(s), 0);
+                    else puppet.Banner(s.LastSeen, bh, battle.ArmsOf(s), 0);
                 }
                 continue;
             }
@@ -551,8 +551,8 @@ partial class BattleScreen
             float by = t.Height(at) + (bearer.Mounted ? 1.1f : 0);
             if (spriteFrustum.Contains(new BoundingSphere(new Vector3(at.X, by + 2f, at.Y), 3.5f)) == ContainmentType.Disjoint) continue;
             float stream = Math.Clamp((bearer.Mounted ? MathF.Abs(bearer.Speed) : bearer.Vel.Length()) / 6, 0, 1);
-            if (do3D) puppet3D!.Banner(at, by, bearer.Palette, battle.Time * 3 + s.Units.Count, s.Company.Banner, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe, swallowtail: s.Cavalry);
-            else puppet.Banner(at, by, bearer.Palette, battle.Time * 3 + s.Units.Count, s.Company.Banner, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe);
+            if (do3D) puppet3D!.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe);
+            else puppet.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe);
             // Pillar 4 P4.1: secondary flank pennon on large companies (>= 40 standing men), placed on the true opposite lateral flank.
             if (do3D && s.Alive >= 40)
             {
@@ -573,7 +573,7 @@ partial class BattleScreen
                     if (spriteFrustum.Contains(new BoundingSphere(new Vector3(fat.X, fby + 2.5f, fat.Y), 3.5f)) != ContainmentType.Disjoint)
                     {
                         float fstream = Math.Clamp((flanker.Mounted ? MathF.Abs(flanker.Speed) : flanker.Vel.Length()) / 6, 0, 1);
-                        puppet3D!.Banner(fat, fby, flanker.Palette, battle.Time * 3.2f + s.Units.Count + 1.7f, s.Company.Banner, fstream, scale: 0.82f, swallowtail: true);
+                        puppet3D!.Banner(fat, fby, battle.ArmsOf(s), battle.Time * 3.2f + s.Units.Count + 1.7f, fstream, scale: 0.72f);
                     }
                 }
             }
@@ -596,7 +596,7 @@ partial class BattleScreen
                 if (spriteFrustum.Contains(new BoundingSphere(new Vector3(rat.X, rby + 2.5f, rat.Y), 3.5f)) != ContainmentType.Disjoint)
                 {
                     float rstream = Math.Clamp((retinue.Mounted ? MathF.Abs(retinue.Speed) : retinue.Vel.Length()) / 6, 0, 1);
-                    puppet3D!.Banner(rat, rby, battle.Player.Palette, battle.Time * 3.4f + 0.9f, -1, rstream, scale: 0.78f, swallowtail: true);
+                    puppet3D!.Banner(rat, rby, battle.SideArms(0), battle.Time * 3.4f + 0.9f, rstream, scale: 0.78f);
                 }
             }
         }
@@ -613,6 +613,7 @@ partial class BattleScreen
         foreach (int idx in corpseTouched) corpseGrid[idx] = 0;
         corpseTouched.Clear();
         drawQueue3D.Clear(); skinnedQueue.Clear();
+        if (do3D) GatherArms();
         float bNow = battle.Time;
         // Continuous per-unit 0..1 LOD slider (distance + camera zoom + dynamic FPS governor + player ModelDetail slider).
         // units3D already initialized above for 3D banners
@@ -699,6 +700,7 @@ partial class BattleScreen
                         var item = drawQueue3D[i];
                         wp.Lod = item.Lod;
                         wp.Rear = item.Rear;
+                        wp.Arms = ArmsCell(item.U, item.Lod);
                         wp.TryDraw(item.U, item.H, item.Look);
                     }
                     wp.Rear = 0;
@@ -725,9 +727,11 @@ partial class BattleScreen
                     var item = drawQueue3D[i];
                     puppet3D!.Lod = item.Lod;
                     puppet3D.Rear = item.Rear;
+                    puppet3D.Arms = ArmsCell(item.U, item.Lod);
                     puppet3D.TryDraw(item.U, item.H, item.Look);
                 }
                 puppet3D!.Rear = 0;
+                puppet3D.Arms = null;
             }
         }
         if (do3D) puppet3D!.ShadowOnly = false;
@@ -742,6 +746,21 @@ partial class BattleScreen
         foreach (var h in battle.DeadHorses) { if (battle.Time > 0 && battle.Time - h.At > (forSun ? 1.2f : CorpseKeepSec)) continue; float hh = t.Height(h.Pos); if (Seen(h.Pos, hh + 0.8f, 3.5f)) { if (do3D && h.Barding != "wolf") puppet3D!.DrawDeadHorse(h, hh); else puppet.DrawDeadHorse(h, hh); } }
         puppet.Detail = 0;
     }
+
+    readonly Dictionary<Squad, BannerAtlas.Cell> armsCells = new();
+    readonly BannerAtlas.Cell?[] sideCells = new BannerAtlas.Cell?[2];
+
+    /// The pictures of the arms in this battle, got on the main thread before the workers draw men with them.
+    void GatherArms()
+    {
+        if (BannerAtlas.Now is not { } atlas) return;
+        for (int i = 0; i < 2; i++) sideCells[i] = atlas.Get(battle.SideArms(i));
+        armsCells.Clear();
+        foreach (var s in battle.Squads) armsCells[s] = atlas.Get(battle.ArmsOf(s));
+    }
+
+    BannerAtlas.Cell? ArmsCell(Unit u, float lod) =>
+        lod < 0.14f ? null : u.Squad != null && !u.IsLeader && armsCells.TryGetValue(u.Squad, out var c) ? c : u.Team is 0 or 1 ? sideCells[u.Team] : null;
 
     SkinnedMesh3D? skinnedBear, skinnedWolf;
     bool skinnedLoaded;

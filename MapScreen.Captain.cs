@@ -41,7 +41,7 @@ partial class MapScreen
         ui.Hills(port, port.Bottom - ui.U(20), ui.U(8), 1.5f, new Color(30, 24, 20));
         ui.Portrait(Rules.CaptainType(cap), new Rectangle(port.X, port.Y + ui.U(4), port.Width, port.Height - ui.U(4)), 3 * ui.S); // your kit and face
         ui.Frame(port, Color.Black * 0.6f, ui.U(1));
-        ui.Shield(new Rectangle(port.X + ui.U(6), port.Bottom - ui.U(42), ui.U(30), ui.U(36)), Style.Sides[2]);
+        ui.Shield(new Rectangle(port.X + ui.U(6), port.Bottom - ui.U(42), ui.U(30), ui.U(36)), C.PlayerBanner());
         int y = port.Bottom + ui.U(10);
         string name = (me?.Name ?? "The Captain").ToUpperInvariant();
         ui.Text(name, c.X, y, Style.Text, ui.TW(name, 2) <= c.Width ? 2 : 1); y += ui.U(20);

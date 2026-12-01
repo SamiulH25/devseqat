@@ -22,6 +22,8 @@ sealed class Shading : IDisposable
     public readonly Texture2D WhiteTex, HumanTex;
     /// The monsters' painted textures (docs/BLOCKBENCH_REMAKE_PLAN.md), a multiply over the palette: mid grey = unchanged.
     public readonly Texture2D PaintedTex;
+    /// The banners' pictures (BannerAtlas.cs).
+    public readonly BannerAtlas Cloths;
     public readonly RenderTarget2D ShadowMap;
     public Matrix LightView, LightViewProj;
     public Vector3 LightEye;
@@ -112,13 +114,15 @@ sealed class Shading : IDisposable
         else { PaintedTex = new Texture2D(gd, 1, 1); PaintedTex.SetData(new[] { new Color(128, 128, 128) }); }
         var paintedSlot = new TextureSlot("PaintedTex", 4, SamplerState.PointClamp);
 
+        Cloths = new BannerAtlas(gd);
+        var clothSlot = new TextureSlot("ClothTex", 5, SamplerState.PointClamp);
         var unitTexSlot = new TextureSlot("UnitTex", 2, SamplerState.PointClamp);
         var lit3D = lit.Concat(new[] { Uniform.Mat4("View"), Uniform.Float("HasUnitTex") }).ToArray();
         Unit3D = GlslEffect.Create(gd, "unit3d", common + Source("unit3d.glsl"), lit3D,
-            new[] { shadowTex, unitTexSlot, paintedSlot },
+            new[] { shadowTex, unitTexSlot, paintedSlot, clothSlot },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aNormal", VertexElementUsage.Normal),
                     new Attribute("aColor", VertexElementUsage.Color), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
-            new GlslEffect.Technique("Unit3D"), new GlslEffect.Technique("Unit3DShadow", "SHADOW"));
+            new GlslEffect.Technique("Unit3D", "CLOTH"), new GlslEffect.Technique("Unit3DShadow", "SHADOW", "CLOTH"));
 
         var palTexSlot = new TextureSlot("PalTex", 3, SamplerState.PointClamp);
         InstancedUnit3D = GlslEffect.Create(gd, "instanced_unit3d", common + Source("unit3d.glsl"), lit3D,
@@ -224,6 +228,7 @@ sealed class Shading : IDisposable
         if (p["GroundMap"] is { } gm) gm.SetValue(GroundMap ?? Blank(gd));
         bool useHuman = (fx == Unit3D || fx == InstancedUnit3D) && HumanTex != WhiteTex;
         p["PaintedTex"]?.SetValue(PaintedTex);
+        p["ClothTex"]?.SetValue(Cloths.Tex);
         p["UnitTex"]?.SetValue(useHuman ? HumanTex : WhiteTex);
         p["HasUnitTex"]?.SetValue(useHuman ? 1f : 0f);
     }
@@ -366,7 +371,7 @@ sealed class Shading : IDisposable
 
     public void Dispose()
     {
-        World.Dispose(); Sprite.Dispose(); Sky.Dispose(); Post.Dispose(); Unit3D.Dispose(); InstancedUnit3D.Dispose(); SkinnedUnit3D.Dispose(); PixelPost.Dispose(); WhiteTex.Dispose(); if (HumanTex != WhiteTex) HumanTex.Dispose(); PaintedTex.Dispose();
+        World.Dispose(); Sprite.Dispose(); Sky.Dispose(); Post.Dispose(); Unit3D.Dispose(); InstancedUnit3D.Dispose(); SkinnedUnit3D.Dispose(); PixelPost.Dispose(); WhiteTex.Dispose(); if (HumanTex != WhiteTex) HumanTex.Dispose(); PaintedTex.Dispose(); Cloths.Tex.Dispose();
         ShadowMap.Dispose(); scene?.Dispose(); pixelScene?.Dispose(); pixelNormDepth?.Dispose();
     }
 }

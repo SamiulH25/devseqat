@@ -25,7 +25,8 @@ public sealed record Heraldry(
     BannerDivision Division = BannerDivision.Plain,
     Color? Field2 = null,
     BannerBorder Border = BannerBorder.None,
-    BannerCut Cut = BannerCut.Swallowtail);
+    BannerCut Cut = BannerCut.Swallowtail,
+    BannerDesign? Design = null);
 
 /// The design tokens of docs/DESIGN.md in one place, shared by the sprite painter, the 3D world and the HUD.
 public static class Style
@@ -35,7 +36,7 @@ public static class Style
     /// Palette index: 0 = the Azure Crown, 1 = the Crimson Compact, 2 = you (gold, so you can always find yourself), 3 = bandits,
     /// 4 = the Northmarch clans, 5 = the Sunward Emirates, 6 = the Khaganate, 7 = the Saltmarsh League, 8 = the Order of the
     /// Ashen Sun (docs/archive/WORLD.md W3). Every palette paints a full set of sprite parts (the atlas holds them).
-    public static readonly Heraldry[] Sides = Settings.Current.ColorBlind ? ColorBlind() : Standard();
+    public static readonly Heraldry[] Sides = (Settings.Current.ColorBlind ? ColorBlind() : Standard()).Select((h, i) => h with { Design = BannerPresets.OfPalette(i) }).ToArray();
 
     /// Colour-blind-safe sides (roadmap D3): blue against vermilion and reddish purple (Okabe-Ito hues), which stay apart
     /// under deuteranopia and protanopia. You stay gold; brigands stay grey-brown. Chosen at start-up (Settings).
@@ -129,7 +130,7 @@ public static class Style
     public static Heraldry BannerOf(int palette, int arms = -1, int field = -1, int trim = -1,
         int division = 0, int field2 = -1, int border = 0, int cut = 0)
     {
-        var h = Sides[Math.Clamp(palette, 0, Sides.Length - 1)];
+        var h = Sides[Math.Clamp(palette, 0, Sides.Length - 1)] with { Design = null };
         if (arms >= 0 && arms < EmblemCount) h = h with { Charge = (Emblem)arms };
         if (field >= 0 && field < BannerFields.Length)
         {
@@ -149,6 +150,7 @@ public static class Style
     /// so every company in the party can be told apart at a glance.
     public static Heraldry CompanyBanner(Heraldry main, int companyId, string role = "", int chargeOverride = -1, bool flagship = false)
     {
+        if (main.Design != null) return main with { Design = BannerPresets.Variant(main.Design, companyId, role, chargeOverride, flagship) };
         var roleCut = role switch
         {
             "cavalry" => BannerCut.Pennant,

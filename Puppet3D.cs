@@ -695,7 +695,8 @@ sealed partial class Puppet3D
         if (beltMesh.Length > 0 && Lod >= 0.60f) EmitLocal(beltMesh, pelvisOrigin, pelR, pelU, pelF, TorsoScaleX, TorsoScaleY, szB);
         if (lm.HasTabard && Lod >= 0.72f)
         {
-            var emb = EmblemOf(palIdx);
+            var emb = Arms != null ? System.Array.Empty<MeshKit3D.Vert>() : EmblemOf(palIdx);
+            if (Arms != null && !ShadowOnly) EmitFace(Arms, TabardFace, TorsoPoint(new Vector3(0, 1.03f * TorsoScaleY + TorsoLiftY, 0.2f * TorsoScaleZ)), tR, tU, tF);
             if (emb.Length > 0)
                 EmitLocal(emb, TorsoPoint(new Vector3(0, 1.03f * TorsoScaleY + TorsoLiftY, 0.186f * TorsoScaleZ)), tR, tU, tF, 0.48f, 0.48f, 0.65f);
         }
@@ -1099,7 +1100,20 @@ sealed partial class Puppet3D
         if (Detail <= 1 && lm.ShieldKind is not ("shield_rotella" or "shield_kalkan" or "shield_lantern_pavise" or "shield_tarn_kite"))
         {
             var emb = EmblemOf(palIdx);
-            if (emb.Length > 0)
+            if (Arms != null && !ShadowOnly)
+            {
+                var (face, fy, fz, fw, fh) = lm.ShieldKind switch
+                {
+                    "shield_pavise" => (TowerFace, -0.02f, 0.1f, 1f, 1.2f),
+                    "shield_tower" => (TowerFace, 0.1f, 0.108f, 0.9f, 1f),
+                    "shield_kite" => (KiteFace, 0.04f, 0.1f, 1f, 1f),
+                    "shield_round" => (RoundFace, 0f, 0.094f, 1f, 1f),
+                    "shield_sun_kalkan" => (RoundFace, 0f, 0.11f, 0.85f, 0.85f),
+                    _ => (HeaterFace, 0.02f, 0.098f, 1f, 1f),
+                };
+                EmitFace(Arms, face, pos + sU * fy + sF * fz, sR, sU, sF, fw, fh);
+            }
+            else if (emb.Length > 0 && Arms == null)
             {
                 (float ey, float ez, float sx, float sy) = lm.ShieldKind switch
                 {
@@ -1295,172 +1309,6 @@ sealed partial class Puppet3D
 
         if (k < 0.4f && lm.Weapon.Length > 0)
             EmitDir(lm.Weapon, rHand, RotY(new Vector3(0, 0.5f, 0.87f), 20f));
-    }
-
-    /// 3D company banner on the unified pixel grid: wooden pole + brass finial + 3-strip rippling 3D cloth + heraldic emblem!
-    /// The gold of a company's battle honours: streamers and the fringe (C6).
-    static readonly Vector3 HonourGold = new(1f, 0.8f, 0.3f), FringeSeam = new(0.3f, 0.2f, 0.08f);
-
-    public void Banner(Vector2 pos, float ground, int palette, float wave, int charge = -1, float stream = 0, float lean = 0, Vector2 fallDir = default, int streamers = 0, bool fringe = false, float scale = 1f, bool swallowtail = false)
-    {
-        int palIdx = Math.Clamp(palette, 0, Style.Sides.Length - 1);
-        UnitMatTable.Fill(palIdx, -1, 0, false, Color.White, palCols); palDirty = true;
-        WorldFrame(new Vector3(pos.X, ground, pos.Y));
-
-        Vector3 up = Vector3.UnitY;
-        if (lean != 0f)
-        {
-            var d = fallDir.LengthSquared() > 1e-4f ? Vector2.Normalize(fallDir) : Vector2.UnitX;
-            up = Vector3.Normalize(Vector3.UnitY * MathF.Cos(lean) + new Vector3(d.X, 0, d.Y) * MathF.Sin(lean));
-        }
-
-        // Align banner cloth to face the camera cleanly while staying a genuine 3D cel-shaded mesh with depth & shadows.
-        Vector3 side = camRight - up * Vector3.Dot(camRight, up);
-        side = side.LengthSquared() > 1e-4f ? Vector3.Normalize(side) : Vector3.UnitX;
-        Vector3 faceN = Vector3.Normalize(Vector3.Cross(side, up));
-
-        // 1. Pure 3D wooden pole + brass finial (Pillar 4 P4.1: no baked static curtain — only the dynamic waving cloth below).
-        float poleH = 1.55f * scale;
-        float poleTop = 3.22f * poleH;
-        float pr = 0.044f * scale;
-
-        // 2. Rippling 5-strip 3D cloth standard with bottom trim border + lively ambient valley breeze & multi-frequency wind wave.
-        const int strips = 5;
-        float wind = MathF.Max(0.55f, stream);
-        float w = (swallowtail ? 1.96f : 1.56f) * scale;
-        float h = (swallowtail ? 0.62f : 1.02f) * scale;
-        float trimH = (swallowtail ? 0.10f : 0.14f) * scale;
-        float amp = (0.11f + 0.11f * wind) * scale;
-        Vector3 tl = up * (3.16f * poleH) + side * (0.02f * scale);
-
-        Vector3 Edge(int i, out float rippleZ)
-        {
-            float f = i / (float)strips;
-            float ph = wave * (1.9f + wind * 1.1f) - f * 4.2f;
-            float dy = (MathF.Sin(ph) + 0.35f * MathF.Sin(ph * 2.1f + 0.7f)) * amp * f * 1.55f - 0.05f * scale * f * (1f - wind) * (lean != 0 ? 0f : 1f);
-            rippleZ = MathF.Cos(ph) * (0.10f + 0.09f * wind) * scale * f;
-            return tl + side * (w * f) + up * dy + faceN * rippleZ;
-        }
-
-        // Boost cloth & trim luminance slightly so standards pop cleanly against dark distant trees/tunics at 70+ m.
-        var clothCol = Vector3.Clamp(palCols[1] * 1.18f + new Vector3(0.05f), Vector3.Zero, Vector3.One);
-        var trimCol = Vector3.Clamp(Vector3.Lerp(palCols[3], HonourGold, 0.35f) * 1.15f, Vector3.Zero, Vector3.One);
-        byte clothAlpha = (byte)(MeshKit3D.PatQuilt << 4);
-        byte trimAlpha = 0;
-
-        verts.Reserve(48 + strips * 48 + 3 * 4 * 12);
-        var dst = verts.A;
-        int n = verts.N;
-
-        void AddQuad(Vector3 a0, Vector3 b0, Vector3 a1, Vector3 b1, Vector3 nrm, Vector3 mc, float shade, byte alpha, float u0, float u1, float v0, float v1)
-        {
-            int cr = Math.Min(255, (int)(mc.X * 255f * shade));
-            int cg = Math.Min(255, (int)(mc.Y * 255f * shade));
-            int cb = Math.Min(255, (int)(mc.Z * 255f * shade));
-            var c = new Color(cr, cg, cb, alpha);
-            dst[n++] = new VertexPNCT(origin + a0, nrm, c, new Vector2(u0, v0));
-            dst[n++] = new VertexPNCT(origin + b0, nrm, c, new Vector2(u1, v0));
-            dst[n++] = new VertexPNCT(origin + a1, nrm, c, new Vector2(u0, v1));
-            dst[n++] = new VertexPNCT(origin + b0, nrm, c, new Vector2(u1, v0));
-            dst[n++] = new VertexPNCT(origin + b1, nrm, c, new Vector2(u1, v1));
-            dst[n++] = new VertexPNCT(origin + a1, nrm, c, new Vector2(u0, v1));
-        }
-
-        // Emit 4-sided 3D wooden pole + brass finial spearhead (zero static cloth)
-        var woodCol = new Vector3(0.38f, 0.25f, 0.14f);
-        var p00 = -side * pr - faceN * pr; var p10 = side * pr - faceN * pr;
-        var p11 = side * pr + faceN * pr; var p01 = -side * pr + faceN * pr;
-        var pt = up * poleTop;
-        AddQuad(p01 + pt, p11 + pt, p01, p11, faceN, woodCol, 1.0f, trimAlpha, 0, 1, 0, 1);
-        AddQuad(p10 + pt, p00 + pt, p10, p00, -faceN, woodCol, 0.85f, trimAlpha, 0, 1, 0, 1);
-        AddQuad(p11 + pt, p10 + pt, p11, p10, side, woodCol, 0.92f, trimAlpha, 0, 1, 0, 1);
-        AddQuad(p00 + pt, p01 + pt, p00, p01, -side, woodCol, 0.88f, trimAlpha, 0, 1, 0, 1);
-        // Brass finial tip above poleTop
-        var finTop = up * (poleTop + 0.34f * scale);
-        float fr = pr * 1.65f;
-        AddQuad(finTop, finTop, pt - side * fr + faceN * pr, pt + side * fr + faceN * pr, faceN, HonourGold, 1.1f, trimAlpha, 0, 1, 0, 1);
-        AddQuad(finTop, finTop, pt + side * fr - faceN * pr, pt - side * fr - faceN * pr, -faceN, HonourGold, 0.95f, trimAlpha, 0, 1, 0, 1);
-
-        var prev = Edge(0, out _);
-        Vector3 midCenter = Vector3.Zero;
-        Vector3 midSide = side, midNorm = faceN;
-        for (int i = 1; i <= strips; i++)
-        {
-            var next = Edge(i, out _);
-            var segDir = Vector3.Normalize(next - prev);
-            var segNorm = Vector3.Normalize(Vector3.Cross(segDir, up));
-            float u0 = (i - 1) * (w / strips), u1 = i * (w / strips);
-            float shade = 1.0f - 0.06f * (i - 1);
-
-            // Main cloth strip (front & back face with slight thickness so both sides cel-shade cleanly)
-            float taperA = swallowtail ? MathHelper.Lerp(1f, 0.56f, (i - 1) / (float)strips) : 1f;
-            float taperB = swallowtail ? MathHelper.Lerp(1f, 0.56f, i / (float)strips) : 1f;
-            float hA = h * taperA, hB = h * taperB;
-            float dropA = (h - hA) * 0.5f, dropB = (h - hB) * 0.5f;
-            var tA = prev - up * dropA; var tB = next - up * dropB;
-            var mA = tA - up * MathF.Max(0.05f, hA - trimH); var mB = tB - up * MathF.Max(0.05f, hB - trimH);
-            var bA = tA - up * hA; var bB = tB - up * hB;
-
-            AddQuad(tA + segNorm * 0.012f, tB + segNorm * 0.012f, mA + segNorm * 0.012f, mB + segNorm * 0.012f, segNorm, clothCol, shade, clothAlpha, u0, u1, 0f, h - trimH);
-            AddQuad(tB - segNorm * 0.012f, tA - segNorm * 0.012f, mB - segNorm * 0.012f, mA - segNorm * 0.012f, -segNorm, clothCol, shade * 0.94f, clothAlpha, u1, u0, 0f, h - trimH);
-
-            // Bottom heraldic trim border
-            AddQuad(mA + segNorm * 0.013f, mB + segNorm * 0.013f, bA + segNorm * 0.013f, bB + segNorm * 0.013f, segNorm, trimCol, shade, trimAlpha, u0, u1, h - trimH, h);
-            AddQuad(mB - segNorm * 0.013f, mA - segNorm * 0.013f, bB - segNorm * 0.013f, bA - segNorm * 0.013f, -segNorm, trimCol, shade * 0.94f, trimAlpha, u1, u0, h - trimH, h);
-
-            if (fringe) // ten battles: a gold fringe under the trim (docs/archive/COMPANY.md C6)
-            {
-                // A dark seam, then the fringe in tassels of two lengths, so it reads apart from the trim.
-                var sA = bA - up * 0.02f; var sB = bB - up * 0.02f;
-                AddQuad(bA + segNorm * 0.014f, bB + segNorm * 0.014f, sA + segNorm * 0.014f, sB + segNorm * 0.014f, segNorm, FringeSeam, shade, trimAlpha, u0, u1, h - trimH, h);
-                AddQuad(bB - segNorm * 0.014f, bA - segNorm * 0.014f, sB - segNorm * 0.014f, sA - segNorm * 0.014f, -segNorm, FringeSeam, shade * 0.94f, trimAlpha, u1, u0, h - trimH, h);
-                float tassel = i % 2 == 0 ? 0.13f : 0.09f;
-                var fA = sA - up * tassel; var fB = sB - up * tassel;
-                AddQuad(sA + segNorm * 0.014f, sB + segNorm * 0.014f, fA + segNorm * 0.014f, fB + segNorm * 0.014f, segNorm, HonourGold, shade, trimAlpha, u0, u1, h - trimH, h);
-                AddQuad(sB - segNorm * 0.014f, sA - segNorm * 0.014f, fB - segNorm * 0.014f, fA - segNorm * 0.014f, -segNorm, HonourGold, shade * 0.94f, trimAlpha, u1, u0, h - trimH, h);
-            }
-            if (i == 3)
-            {
-                midCenter = (tA + tB + mA + mB) * 0.25f;
-                midSide = segDir;
-                midNorm = segNorm;
-            }
-            prev = next;
-        }
-        // Battle honours (C6): up to three gold streamers from under the finial on the far side of the pole, a little apart,
-        // hanging and lifting with the wind as the cloth does.
-        for (int j = 0; j < Math.Min(3, streamers); j++)
-        {
-            const int segs = 4;
-            const float sw = 0.06f;
-            float len = 0.8f - j * 0.16f;
-            Vector3 At(int k)
-            {
-                float f = k / (float)segs, ph = wave * (1.6f + stream) - f * 3.4f - j * 0.9f;
-                float outward = (0.03f + 0.5f * stream) * f;
-                return up * (3.12f * poleH) - side * ((0.05f + j * 0.15f + outward) * scale) - up * (len * scale * f * (1 - 0.6f * stream)) + faceN * MathF.Sin(ph) * 0.06f * scale * f;
-            }
-            var p0 = At(0);
-            for (int k = 1; k <= segs; k++)
-            {
-                var p1 = At(k);
-                float shade = 1f - 0.05f * k;
-                // A ribbon, its width across the pole's side, both faces.
-                AddQuad(p0 + faceN * 0.01f, p0 + faceN * 0.01f - side * sw, p1 + faceN * 0.01f, p1 + faceN * 0.01f - side * sw, faceN, HonourGold, shade * 1.15f, trimAlpha, 0, 1, 0, 1);
-                AddQuad(p0 - side * sw - faceN * 0.01f, p0 - faceN * 0.01f, p1 - side * sw - faceN * 0.01f, p1 - faceN * 0.01f, -faceN, HonourGold, shade * 0.9f, trimAlpha, 0, 1, 0, 1);
-                p0 = p1;
-            }
-        }
-        verts.N = n;
-
-        // 3. 3D Heraldic Emblem mounted on both faces of the banner cloth!
-        var emb = EmblemOf(palIdx, charge);
-        if (emb.Length > 0)
-        {
-            float es = (swallowtail ? 0.96f : 1.32f) * scale;
-            EmitLocal(emb, midCenter + midNorm * 0.018f, midSide, up, midNorm, es, es * 0.96f, es);
-            EmitLocal(emb, midCenter - midNorm * 0.018f, -midSide, up, -midNorm, es, es * 0.96f, es);
-        }
     }
 
     /// Crisp 3D arrow, crossbow bolt, or javelin in flight or embedded in the terrain on the unified pixel grid.
@@ -1791,6 +1639,9 @@ sealed partial class Puppet3D
         RunSlider("Slider 0.50", _ => 0.50f);
         RunSlider("Slider 0.25", _ => 0.25f);
         RunSlider("Slider 0.10", _ => 0.10f);
+        p3.Arms = new BannerAtlas.Cell { Design = Style.Sides[0].Design!, Cloth = BannerParts.Cloth("square"), W = 64, H = 48 };
+        RunSlider("Field, all arms", u => gov.LodFor(Vector2.Distance(u.Pos, b.Player.Pos), 1f, 1f)); // each man's shield and tabard with a banner's picture
+        RunSlider("Command, all arms", u => gov.LodFor(Vector2.Distance(u.Pos, b.Centroid(0)), 0.62f, 1f));
     }
 
     // ---------- MODEL_PROTO (throwaway): 4 brand-new procedural 3D hero model designs ----------

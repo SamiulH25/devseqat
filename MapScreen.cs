@@ -162,7 +162,8 @@ sealed partial class MapScreen
         }
         return new PlaceState(s.Kind == SettlementKind.Village ? -1 : s.Owner >= 0 && s.Owner == c.Player.Id ? 2 : Style.PaletteOf(s.Faction),
             PlaceState.WealthOf(s.Prosperity), works, Math.Clamp(Campaign.Level(s, "walls"), 0, 3),
-            PlaceState.BatteredOf(s.Battered), besieger, engines, s.Kind == SettlementKind.Village && c.S.Hours - s.RaidedAt < RaidSmokeHours);
+            PlaceState.BatteredOf(s.Battered), besieger, engines, s.Kind == SettlementKind.Village && c.S.Hours - s.RaidedAt < RaidSmokeHours,
+            s.Kind == SettlementKind.Village ? 0 : World.FlyArms(c.ArmsOver(s)));
     }
 
     const float MapTreeScale = 0.72f;
@@ -1315,6 +1316,7 @@ sealed partial class MapScreen
             case "companion": panel = PanelKind.Camp; OpenCompanion(C.Companions.Last()); break;
             case "companionword": panel = PanelKind.Camp; OpenCompanion(C.Companions.First(k => k.Word == "chapter")); break;
             case "companionwork": panel = PanelKind.Camp; OpenCompanion(C.Companions.Last()); campCharTab = 1; break;
+            case string shop when shop.StartsWith("banner-"): StageWorkshop(shop[7..]); break;
             case "memorial": panel = PanelKind.Camp; campChar = null; memorialOpen = true; memorialPick = 0; break;
             case "memorial2": memorialPick = 1; break;
             case "divisions": panel = PanelKind.Divisions; note = ""; break;

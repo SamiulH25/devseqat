@@ -14,6 +14,8 @@ sealed class CreatorStage
     readonly GraphicsDevice gd;
     readonly Shading? shading;
     readonly Func<Quality>? qualityOf;
+    /// The arms on the captain's shield (null: the side's mark).
+    public Heraldry? Arms;
     readonly Puppet puppet;
     readonly Puppet3D? puppet3D;
     readonly Verts<VertexPositionColorTexture> sprites = new();
@@ -91,6 +93,7 @@ sealed class CreatorStage
             puppet3D.Winner = -1;
             puppet3D.Detail = 0;
             puppet3D.BeginCamera(view);
+            puppet3D.Arms = Arms != null ? BannerAtlas.Now?.Get(Arms) : null;
             puppet3D.TryDraw(u, 0);
 
             gd.SetRenderTarget(rtNd);

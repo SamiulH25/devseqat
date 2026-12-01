@@ -32,6 +32,8 @@ public sealed class CompanyRecord
     public string Culture = "", Home = "";
     /// The charge on its banner (an Emblem); the field is the colour of the side it fights for.
     public int Banner;
+    /// Its own banner design (null: a variant of yours; docs/pre-demo/BANNERS.md BN5).
+    public BannerDesign? Design;
     /// Veteran honours earned by its history (at most three), and the counters that earn them.
     public List<string> Honours = new();
     public int HorseKills, Assaults, SinceRout;
@@ -197,6 +199,14 @@ public sealed class SoldierTie
 {
     public int Other;
     public string Kind = "";
+}
+
+/// A lord's standard taken in battle (BN7): whose, where and when, and how it looked.
+public sealed class TakenStandard
+{
+    public string From = "", Field = "";
+    public int Lord = -1, Faction = -1, Palette, Day;
+    public BannerDesign? Design;
 }
 
 /// A battle honour a realm took from a company (L5).
@@ -621,6 +631,12 @@ public sealed class CaptainState
     public CaptainLook? Likeness;
     public int Arms = -1, BannerField = -1, BannerTrim = -1;
     public int BannerDivision, BannerField2 = -1, BannerBorder, BannerCut;
+    /// The banner designed in the workshop (null: the plain arms above) and the parts earned (BannerParts.Earn).
+    public BannerDesign? Design;
+    public List<string> BannerEarned = new();
+    /// Standards taken from lords, and times yours was lost to a realm and not yet won back (BN7).
+    public List<TakenStandard> Standards = new();
+    public List<int> StandardLostTo = new();
 }
 
 /// The captain's painted face as chosen in the creator (PortraitPainter numbers: cut 0 short .. 4 bald, beard 0 none, 1 full,

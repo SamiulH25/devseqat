@@ -71,7 +71,7 @@ sealed partial class World
             float rr = st.Round ? W * 0.55f : W / 2 * (1 - st.Taper * 0.5f);
             top += Vector3.Up * (st.Cap switch { Cap.Cone => rr * (st.Round ? 2.4f : 1.6f) * st.Tall, Cap.Pyramid => rr * 1.25f * st.Tall, Cap.Dome => rr * 0.85f, Cap.Onion => rr * 1.5f, _ => 0 } - 0.3f);
         }
-        if (t.Params.Banner >= 0 && t.Params.Banner < Style.Sides.Length) Flag(m, top, 2.6f, 2.0f, 0, Style.Sides[t.Params.Banner], FieldU);
+        if (t.Params.Banner >= 0 && t.Params.Banner < Style.Sides.Length) Flag(m, top, 2.6f, 2.0f, 0, BattleArms ?? Style.Sides[t.Params.Banner], FieldU);
     }
 
     /// A town's great building behind its wall: its people's church, temple, hall or tomb, its front to the wall.

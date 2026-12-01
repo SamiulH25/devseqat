@@ -476,7 +476,7 @@ public sealed partial class Battle
         DrainPendingBarks(); // delayed command rebounds & brother replies (BattleVoice.cs): read-only
         UpdateAlerts(dt); // what needs you (BattleAlerts.cs): reads the sim, changes nothing
         UpdateHunt(dt); // the stand goal when four come for you (BattleHunt.cs)
-        UpdateBanner();
+        UpdateBanner(dt);
         UpdateRescue(dt);
         Mark(8);
         CheckEnd();
@@ -659,7 +659,7 @@ public sealed partial class Battle
         int horses = LooseHorses.Count(h => h.Team == 1);
         return new BattleResult(Winner, Time, list, captain, foeLeader, Winner == 0 ? horses : 0, PlayerKills, SaddleKills, ArrowKills, LanceHits, ArrowHits, Parries, Ripostes)
         {
-            Goals = Goals.Select(g => g.Id).ToList(), GoalsMet = GoalsMet(), GoalTexts = Goals.Select(GoalText).ToList(), Omen = OmenRaised, FormUses = new Dictionary<string, int>(FormUses), Corruption = CorruptionRaised, MadSpells = MadSpells, RelicRaised = RelicRaised, BrokeThrough = BrokeThrough, Wonders = Wonders.ToList(),
+            Goals = Goals.Select(g => g.Id).ToList(), GoalsMet = GoalsMet(), GoalTexts = Goals.Select(GoalText).ToList(), Omen = OmenRaised, FormUses = new Dictionary<string, int>(FormUses), Corruption = CorruptionRaised, MadSpells = MadSpells, RelicRaised = RelicRaised, BrokeThrough = BrokeThrough, StandardTaken = Winner == 0 && FoeStandard.Taken, StandardLost = BannerTaken, Wonders = Wonders.ToList(),
         };
     }
 

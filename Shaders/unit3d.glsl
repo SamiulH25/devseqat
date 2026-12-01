@@ -8,6 +8,7 @@
 //   aColor.a   = packed (patternId << 4) | metalQuantized(0..15)
 //                patternId: 0 = smooth, 1 = chainmail rings, 2 = lamellar/scale shingles, 3 = quilted cloth, 4 = brushed steel/wood
 //   aUV        = swim-free object-local meter coordinates (box-projected per triangle at load time);
+//                x <= -100: a banner's picture, cell floor(-x / 100) - 1 of ClothTex (16x8 cells, BannerAtlas.cs); see-through pixels are cut
 //                x >= 100: a painted texture, cell floor(x / 100) - 1 of PaintedTex (8x16 cells), the rest its UV in tiles
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -94,6 +95,17 @@ float Bayer4(vec2 p)
 
 void main()
 {
+#ifdef CLOTH
+    vec4 clothPix = vec4(1.0);
+    bool cloth = vUV.x < -50.0;
+    if (cloth)
+    {
+        float clothCell = floor(-vUV.x / 100.0) - 1.0;
+        vec2 clothAt = clamp(vec2(-vUV.x - (clothCell + 1.0) * 100.0, vUV.y), 0.0005, 0.9995);
+        clothPix = texture2D(ClothTex, (vec2(mod(clothCell, 16.0), floor(clothCell / 16.0)) + clothAt) * vec2(0.0625, 0.125));
+        if (clothPix.a < 0.5) discard;
+    }
+#endif
 #ifdef SHADOW
     gl_FragColor = vec4(vLight.z / vLight.w, 0.0, 0.0, 1.0);
 #else
@@ -129,9 +141,12 @@ void main()
 #endif
     float specBoost = 1.0;
     bool painted = false;
+#ifdef CLOTH
+    if (cloth) { painted = true; albedo *= clothPix.rgb * 1.12; }
+#endif
 #ifndef SKINNED
-    painted = vUV.x > 50.0;
-    if (painted)
+    if (vUV.x > 50.0) painted = true;
+    if (vUV.x > 50.0)
     {
         float cell = floor(vUV.x / 100.0) - 1.0;
         vec2 at = fract(vec2(vUV.x - (cell + 1.0) * 100.0, vUV.y));

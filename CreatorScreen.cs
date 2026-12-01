@@ -69,6 +69,7 @@ sealed class CreatorScreen
     {
         if (!Open || stage == null || well.Width <= 0) return;
         Refresh();
+        stage.Arms = Arms;
         stage.Render(well.Width, well.Height, preview, !helm, Act, dt, Palette);
     }
 
@@ -79,6 +80,7 @@ sealed class CreatorScreen
         Step = 0;
         typing = 0;
         M = new CaptainMaking { Skin = 1, Hair = 2, Beard = 1 };
+        M.Design = BannerPresets.Draw(dice.Next(), dice.Next(2) == 0, Culture);
         M.Name = RandomName();
         M.Company = RandomCompany();
         stepAt = time;
@@ -113,6 +115,7 @@ sealed class CreatorScreen
         M.BannerField2 = M.BannerDivision > 0 ? (M.BannerField + 1 + dice.Next(Style.BannerFields.Length - 1)) % Style.BannerFields.Length : -1;
         M.BannerBorder = dice.Next(Style.BannerBorders.Length);
         M.BannerCut = dice.Next(Style.BannerCuts.Length);
+        M.Design = BannerPresets.Draw(dice.Next(), dice.Next(2) == 0, Culture);
         M.Name = RandomName();
         M.Company = RandomCompany();
     }
@@ -141,7 +144,7 @@ sealed class CreatorScreen
 
     void Refresh()
     {
-        string choices = $"{M.Realm}|{M.FreeStart}|{M.Birth}|{M.Past}|{M.Road}|{M.Visage}|{M.Cut}|{M.Beard}|{M.Eye}|{M.Brow}|{M.Nose}|{M.Jaw}|{M.Scar}|{M.Arms}|{M.BannerField}|{M.BannerTrim}|{M.BannerDivision}|{M.BannerField2}|{M.BannerBorder}|{M.BannerCut}";
+        string choices = $"{M.Realm}|{M.FreeStart}|{M.Birth}|{M.Past}|{M.Road}|{M.Visage}|{M.Cut}|{M.Beard}|{M.Eye}|{M.Brow}|{M.Nose}|{M.Jaw}|{M.Scar}|{M.Arms}|{M.Design?.Number}|{M.BannerField}|{M.BannerTrim}|{M.BannerDivision}|{M.BannerField2}|{M.BannerBorder}|{M.BannerCut}";
         if (choices != choiceKey)
         {
             if (choiceKey != "")
@@ -188,6 +191,7 @@ sealed class CreatorScreen
         if (M.Name.Trim() == "") { Go(4); typing = 1; return; }
         Open = false;
         AudioEngine.Current?.Play(Cue.WaxSeal, 0.85f);
+        M.Design ??= Style.Sides[Palette].Design; // an untouched banner is the homeland's
         begin(M);
     }
 
@@ -218,8 +222,8 @@ sealed class CreatorScreen
         var mid = new Rectangle(left.Right + U(10), bodyY, midW, bodyH);
         var right = new Rectangle(mid.Right + U(10), bodyY, rightW, bodyH);
 
-        Likeness(left);
-        Ledger(right);
+        if (Step == 5) mid = new Rectangle(margin, bodyY, ui.W - 2 * margin, bodyH); // the workshop takes the whole floor
+        else { Likeness(left); Ledger(right); }
         // The middle plate slides in a little each time the step changes.
         float t = Ui.Instant ? 1 : Ease.Out(Math.Clamp((time - stepAt) / 0.25f, 0, 1));
         var m = new Rectangle(mid.X + (int)((1 - t) * U(24)), mid.Y, mid.Width, mid.Height);
@@ -247,7 +251,7 @@ sealed class CreatorScreen
     {
         var inner = ui.Plate(r, null, Kit.Gilt);
         var def = Factions.All[M.Realm];
-        var arms = Style.BannerOf(Palette, M.Arms, M.BannerField, M.BannerTrim, M.BannerDivision, M.BannerField2, M.BannerBorder, M.BannerCut);
+        var arms = Arms;
         int wellH = Math.Max(U(150), Math.Min(Math.Min((int)(inner.Height * 0.7f), U(440)), inner.Height - U(150))); // what lies beneath (face, chips, company) needs about 150
         var well = new Rectangle(inner.X, inner.Y, inner.Width, wellH);
         ui.VGrad(well, Kit.Mul(arms.Cloth, 0.45f), new Color(16, 12, 14), 2);
@@ -760,7 +764,7 @@ sealed class CreatorScreen
 
         // Preview badge beneath the face linking straight to the dedicated BANNER step.
         int ay = frame.Bottom + U(12);
-        var arms = Style.BannerOf(Palette, M.Arms, M.BannerField, M.BannerTrim, M.BannerDivision, M.BannerField2, M.BannerBorder, M.BannerCut);
+        var arms = Arms;
         var shieldBox = new Rectangle(frame.Center.X - U(22), ay, U(44), U(52));
         ui.Shield(shieldBox, arms);
         if (ui.Button(new Rectangle(px, shieldBox.Bottom + U(8), pw, U(22)), "CUSTOMISE BANNER")) Go(5);
@@ -769,10 +773,18 @@ sealed class CreatorScreen
     /// Dedicated BANNER step: choose from 28 heraldic designs and custom field/charge colours.
     void BannerStep(Rectangle r)
     {
-        ui.Text("CHOOSE YOUR COMPANY BANNER AND COLOURS", r.X, r.Y, Style.Dim, 1);
+        ui.Text("DESIGN YOUR BANNER. PARTS YOU HAVE YET TO EARN ARE DARK.", r.X, r.Y, Style.Dim, 1);
         var body = new Rectangle(r.X, r.Y + U(16), r.Width, r.Height - U(16));
-        BannerPicker.Draw(ui, body, Palette, ref M.Arms, ref M.BannerField, ref M.BannerTrim, ref M.BannerDivision, ref M.BannerField2, ref M.BannerBorder, ref M.BannerCut, time, dice);
+        workshop.Base = Style.Sides[Palette];
+        if (!ReferenceEquals(workshop.Design, Arms.Design) || workshopFor != Palette) { workshop.Load(BannerDesign.From(Arms)); workshopFor = Palette; }
+        if (workshop.Draw(ui, body, time)) M.Design = Made(workshop.Design);
     }
+
+    readonly BannerWorkshop workshop = new();
+    int workshopFor = -1;
+    /// The banner as it stands: the workshop's design, else the realm's own.
+    Heraldry Arms => M.Design != null ? Style.Sides[Palette] with { Design = M.Design } : Style.Sides[Palette];
+    BannerDesign Made(BannerDesign d) { var o = BannerParts.PlainOnly(d); if (!ReferenceEquals(o, d)) workshop.Design = o; return o; }
 
     /// A feature to step through: its name, then the choice between two arrows (click the name to go round).
     int Stepper(int x, int y, int w, string label, string[] names, int v)
@@ -855,7 +867,7 @@ sealed class CreatorScreen
         ui.Disc(seal + new Vector2(U(2), U(3)), U(20), Color.Black * 0.25f);
         ui.Disc(seal, U(20), Kit.Mul(colours.Cloth, 0.8f));
         ui.Disc(seal, U(15), Kit.Mul(colours.Cloth, 0.6f));
-        ui.Shield(new Rectangle((int)seal.X - U(9), (int)seal.Y - U(11), U(18), U(22)), Style.BannerOf(Palette, M.Arms, M.BannerField, M.BannerTrim, M.BannerDivision, M.BannerField2, M.BannerBorder, M.BannerCut));
+        ui.Shield(new Rectangle((int)seal.X - U(9), (int)seal.Y - U(11), U(18), U(22)), Arms);
         Button:
         if (ui.Gilded(new Rectangle(r.Center.X - U(162), parch.Bottom + U(14), U(324), U(34)), "BEGIN THE CAMPAIGN", "ENTER", M.Name.Trim() != "", tone: Style.Ok)) Begin();
     }

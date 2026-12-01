@@ -323,7 +323,7 @@ partial class MapScreen
     {
         int cx = p.X + p.Width / 2;
         ui.Castle(cx, ground + ui.U(2), 3, c, Kit.Ember);
-        var hd = Style.Sides[Style.PaletteOf(Math.Max(0, C.Captain.Contract))];
+        var hd = C.PlayerBanner();
         ui.Banner(cx - ui.U(36), p.Y + ui.U(16), ui.U(22), ui.U(46), hd, t * 1.5f);
         ui.Banner(cx + ui.U(36), p.Y + ui.U(16), ui.U(22), ui.U(46), hd, t * 1.5f + 1.3f);
         if (!lists) return;
@@ -513,7 +513,7 @@ partial class MapScreen
                 }
                 ui.Rect(new Rectangle(cx - u, ground - 86 * u, 2 * u, 46 * u), c);
                 ui.Rect(new Rectangle(cx - u, ground - 92 * u, 2 * u, 6 * u), new Color(170, 170, 176)); // the spearhead
-                ui.Banner(cx + 10 * u, ground - 84 * u, 18 * u, 14 * u, Style.Sides[Style.PaletteOf(Math.Max(0, C.Captain.Contract))], t * 0.8f);
+                ui.Banner(cx + 10 * u, ground - 84 * u, 18 * u, 14 * u, C.PlayerBanner(), t * 0.8f);
                 break;
             case "battlefield":
                 for (int i = 0; i < 5; i++) ui.Disc(new Vector2(cx - 100 * u + i * 50 * u, ground), 16 * u, c);

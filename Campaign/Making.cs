@@ -11,6 +11,7 @@ public sealed partial class Campaign
         if (m.Name.Trim() != "") me.Name = m.Name.Trim();
         me.Age = Origins.Age(m);
         if (m.Company.Trim() != "") Player.Name = m.Company.Trim();
+        Captain.Design = m.Design;
         int homeland = Player.Faction;
         if (m.Arms >= 0 && Player.Companies.Count > 0) Player.Companies[0].Banner = m.Arms; // flagship carries your main charge; others keep distinct company charges
         foreach (var o in new[] { Origins.Find(m.Birth), Origins.Find(m.Past) }.OfType<OriginDef>())

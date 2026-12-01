@@ -751,7 +751,7 @@ sealed partial class World
     }
 
     /// A flag on a pole in a realm's colours: the cloth sways in the wind (the shader's sway rule reads uv.x), the fly in its trim.
-    static void Flag(Mesh m, Vector3 foot, float pole, float len, float yaw, Heraldry side, float u)
+    static void Flag(Mesh m, Vector3 foot, float pole, float len, float yaw, Heraldry side, float u, bool fine = false)
     {
         pole *= 1.35f; len *= 1.6f; // big enough to read the colours at the map's working zoom
         m.Tag = Vector2.Zero;
@@ -762,15 +762,25 @@ sealed partial class World
         m.Quad(foot - az * pw, foot + az * pw, foot + az * pw + Vector3.Up * pole, foot - az * pw + Vector3.Up * pole, wood, ax);
         float fh = len * 0.6f;
         var topY = foot + Vector3.Up * (pole - 0.05f * u);
-        for (int k = 0; k < 3; k++)
-        {
-            float x0 = len * k / 3, x1 = len * (k + 1) / 3;
-            float s0 = 0.15f + 0.35f * k, s1 = 0.15f + 0.35f * (k + 1);
-            if (k == 0) s0 = 0;
-            var col = k == 2 ? side.Trim : side.Cloth;
-            Vector3 a = topY + ax * x0, b = topY + ax * x1, c = b - Vector3.Up * fh, d = a - Vector3.Up * fh;
-            m.V.Add(new(a, az, col, new Vector2(s0, 0))); m.V.Add(new(b, az, col, new Vector2(s1, 0))); m.V.Add(new(c, az, col, new Vector2(s1, 0)));
-            m.V.Add(new(a, az, col, new Vector2(s0, 0))); m.V.Add(new(c, az, col, new Vector2(s1, 0))); m.V.Add(new(d, az, col, new Vector2(s0, 0)));
-        }
+        // The design laid as patches of plain colour, like colours down the cloth as one; no patch where the cloth is cut away.
+        int nx = fine ? 12 : 5, ny = fine ? 8 : 4;
+        var px = Puppet.Swatch(side, out int sw, out int sh);
+        if (BannerParts.Cloth(BannerDesign.From(side).Cloth).Bar) sh = Math.Min(sh, sw * 2 / 3); // one hung from a bar shows its upper part
+        Color At(int i, int j) => px[(int)((j + 0.5f) * sh / ny) * sw + (int)((i + 0.5f) * sw / nx)];
+        for (int i = 0; i < nx; i++)
+            for (int j = 0; j < ny;)
+            {
+                var col = At(i, j);
+                int j1 = j + 1;
+                while (j1 < ny && At(i, j1) == col) j1++;
+                if (col.A != 0)
+                {
+                    float x0 = i / (float)nx, x1 = (i + 1f) / nx, s0 = i == 0 ? 0 : 0.15f + 1.05f * x0, s1 = 0.15f + 1.05f * x1;
+                    Vector3 a = topY + ax * (len * x0) - Vector3.Up * (fh * j / ny), b = topY + ax * (len * x1) - Vector3.Up * (fh * j / ny), c = topY + ax * (len * x1) - Vector3.Up * (fh * j1 / ny), d = topY + ax * (len * x0) - Vector3.Up * (fh * j1 / ny);
+                    m.V.Add(new(a, az, col, new Vector2(s0, 0))); m.V.Add(new(b, az, col, new Vector2(s1, 0))); m.V.Add(new(c, az, col, new Vector2(s1, 0)));
+                    m.V.Add(new(a, az, col, new Vector2(s0, 0))); m.V.Add(new(c, az, col, new Vector2(s1, 0))); m.V.Add(new(d, az, col, new Vector2(s0, 0)));
+                }
+                j = j1;
+            }
     }
 }

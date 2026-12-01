@@ -132,7 +132,7 @@ sealed partial class World
                 top += Vector3.Up * CapRise(st, R * (1 - st.Taper));
             }
             if (!tw.Silenced && pal >= 0 && pal < Style.Sides.Length && (tw.IsGateTower || tw.HasStairs))
-                Flag(m, top, 2.2f, 1.7f, yaw, Style.Sides[pal], FieldU);
+                Flag(m, top, 2.2f, 1.7f, yaw, BattleArms ?? Style.Sides[pal], FieldU);
             return;
         }
         m.Tag = MasonryTag;

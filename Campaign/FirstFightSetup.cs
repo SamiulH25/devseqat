@@ -15,7 +15,7 @@ public sealed partial class Campaign
         var options = new BattleOptions
         {
             Ground = TerrainParams.Meadow with { Layouts = new[] { FieldLayout.Open } },
-            Weather = new Weather(7.2f, 0, 0.15f), Palette = new[] { PlayerPalette, 3 }, PlayerArms = PlayerBanner(),
+            Weather = new Weather(7.2f, 0, 0.15f), Palette = new[] { PlayerPalette, 3 }, PlayerArms = PlayerBanner(), EnemyArms = Style.Sides[3] with { Design = BannerPresets.Outlaw("band") },
             Cap = Settings.Current.BattleSize,
         };
         setup.Options = FirstFight.Prepare(options.WithCaptain(Captain));

@@ -193,7 +193,20 @@ sealed partial class World
     static void Flags(Mesh m, PlaceState s, IEnumerable<Vector3> tops, float pole, float len, float yaw, float u)
     {
         if (s.Palette < 0 || s.Palette >= Style.Sides.Length) return;
-        foreach (var top in tops) Flag(m, top, pole, len, yaw, Style.Sides[s.Palette], u);
+        var side = FlagArms.GetValueOrDefault(s.Arms) is { } arms ? arms : Style.Sides[s.Palette];
+        float high = tops.Select(t => t.Y).DefaultIfEmpty().Max();
+        foreach (var top in tops) Flag(m, top, pole, len, yaw, side, u, fine: top.Y >= high); // the highest shows the arms in full
+    }
+
+    /// The holder's arms, flown over the walls of a battle's field (null: the palette's).
+    public static Heraldry? BattleArms;
+    /// The arms flown over places by `PlaceState.Arms` (a lord's house, yours); drawing only, never saved.
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Heraldry> FlagArms = new();
+    public static int FlyArms(Heraldry h)
+    {
+        int k = BannerDesign.From(h).Number * 16 + Math.Max(0, Array.FindIndex(Style.Sides, s => s.Cloth == h.Cloth));
+        FlagArms[k] = h;
+        return k;
     }
 
     /// The house a hold's people put in its yard: the town house, or the village one where that is all they build in timber.

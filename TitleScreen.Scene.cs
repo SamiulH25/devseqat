@@ -57,7 +57,7 @@ sealed partial class TitleScreen
         get
         {
             var m = Saves.Latest()?.Meta;
-            return m != null ? Style.BannerOf(m.Palette, m.Arms, m.BannerField, m.BannerTrim) : Style.Sides[0];
+            return m != null ? m.Banner() : Style.Sides[0];
         }
     }
 

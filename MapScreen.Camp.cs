@@ -136,6 +136,8 @@ partial class MapScreen
         CampLayout(w, h);
         var look = CampLook();
         float hour = (float)(C.S.Hours % 24);
+        var mineArms = C.PlayerBanner();
+        campStage.ArmsOf = _ => mineArms;
         campStage.Render(w, h, campMen.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), C.MoodOfCamp() == Campaign.CampMood.Won, dt, campProps.Where(p => p.Pos.Z <= 8.5f).ToList(), hour);
         folkStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality); // your companions stand before the fires, so they are drawn over them
         folkStage.Render(w, h, campFolk.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), false, dt, campProps.Where(p => p.Pos.Z > 8.5f).ToList(), hour);
@@ -480,7 +482,7 @@ partial class MapScreen
         string fires = string.Join(" . ", campFires.Select(f => f.K.Name.ToUpperInvariant()));
         ui.TextFitC(fires, (mid + ui.U(36) + bannerX - ui.U(36)) / 2f, bar.Y + ui.U(14), Math.Max(ui.U(80), bannerX - mid - ui.U(80)), Kit.Mul(Kit.Parchment, 0.9f), 1);
         if (pages > 1) ui.TextC($"FIRES {campPage + 1} OF {pages}", (mid + bannerX) / 2f, bar.Y + ui.U(28), Style.Dim, 1);
-        if (ui.Button(new Rectangle(bannerX, bar.Y + ui.U(10), ui.U(92), ui.U(28)), "BANNER")) { campBannerOpen = !campBannerOpen; campMan = null; campChar = null; memorialOpen = false; note = ""; }
+        if (ui.Button(new Rectangle(bannerX, bar.Y + ui.U(10), ui.U(92), ui.U(28)), "BANNER")) { campBannerOpen = !campBannerOpen; workshopOf = null; campMan = null; campChar = null; memorialOpen = false; note = ""; }
         if (ui.Button(new Rectangle(stoneX, bar.Y + ui.U(10), ui.U(110), ui.U(28)), "MEMORIAL")) { memorialOpen = !memorialOpen; campMan = null; campBannerOpen = false; if (campChar != null) CloseCompanion(); note = ""; }
         if (ui.Button(new Rectangle(right, bar.Y + ui.U(10), ui.U(148), ui.U(28)), "REST A DAY", C.Encounter == null)) { C.Rest(24); note = ""; }
         if (ui.Gilded(leave, "LEAVE", ctl.Name(Act.Menu))) { panel = CameFrom(PanelKind.Camp); campMan = null; campBannerOpen = false; memorialOpen = false; if (campChar != null) CloseCompanion(); }
@@ -551,24 +553,90 @@ partial class MapScreen
     /// Dedicated Company Banner designer modal opened from the Camp bar: changes take effect immediately across all camp & company banners.
     void CampBannerModal(float t)
     {
-        var r = Modal(820, 470, "COMPANY BANNER");
-        int pad = ui.U(20);
-        var body = new Rectangle(r.X + pad, r.Y + ui.U(36), r.Width - pad * 2, r.Height - ui.U(88));
-        int basePal = Style.PaletteOf(Math.Max(0, C.Captain.Contract));
-        int arms = C.Captain.Arms, field = C.Captain.BannerField, trim = C.Captain.BannerTrim;
-        int div = C.Captain.BannerDivision, field2 = C.Captain.BannerField2, border = C.Captain.BannerBorder, cut = C.Captain.BannerCut;
-        if (BannerPicker.Draw(ui, body, basePal, ref arms, ref field, ref trim, ref div, ref field2, ref border, ref cut, t))
+        var target = C.Player.Companies.FirstOrDefault(k => k.Id == bannerFor);
+        if (target == null && bannerFor != -2) bannerFor = -1;
+        var r = Modal(1000, 560, target == null ? "YOUR BANNER" : target.Name.ToUpperInvariant());
+        int pad = ui.U(18);
+        // Whose banner: yours, or a company's own.
+        int x = r.X + pad, y = r.Y + ui.U(22), w = Math.Min(ui.U(96), (r.Width - pad * 2) / (C.Player.Companies.Count + 2) - ui.U(4));
+        for (int i = -1; i < C.Player.Companies.Count; i++, x += w + ui.U(4))
         {
-            C.Captain.Arms = arms;
-            C.Captain.BannerField = field;
-            C.Captain.BannerTrim = trim;
-            C.Captain.BannerDivision = div;
-            C.Captain.BannerField2 = field2;
-            C.Captain.BannerBorder = border;
-            C.Captain.BannerCut = cut;
-            if (arms >= 0 && C.Player.Companies.Count > 0) C.Player.Companies[0].Banner = arms;
+            int id = i < 0 ? -1 : C.Player.Companies[i].Id;
+            if (ui.Button(new Rectangle(x, y, w, ui.U(18)), ui.Fit(i < 0 ? "YOURS" : C.Player.Companies[i].Name.ToUpperInvariant(), w - ui.U(8)), active: id == bannerFor)) { bannerFor = id; workshopOf = null; }
+        }
+        if (ui.Button(new Rectangle(x, y, w, ui.U(18)), "TAKEN", active: bannerFor == -2)) bannerFor = -2;
+        var body = new Rectangle(r.X + pad, y + ui.U(24), r.Width - pad * 2, r.Bottom - ui.U(50) - y - ui.U(24));
+        if (bannerFor == -2) TakenStandards(body);
+        else
+        {
+            var arms = target == null ? C.PlayerBanner() : C.CompanyBannerOf(target);
+            workshop.Base = Style.Sides[C.PlayerPalette];
+            workshop.Earned = C.BannerHas;
+            if (workshopOf != (target?.Id ?? -1) + 1) { workshop.Load(BannerDesign.From(arms)); workshopOf = (target?.Id ?? -1) + 1; }
+            if (workshop.Draw(ui, body, t))
+            {
+                var d = C.WithEarned(workshop.Design);
+                if (d.Key != workshop.Design.Key) workshop.Design = d;
+                if (target == null) C.Captain.Design = workshop.Design; else target.Design = workshop.Design;
+            }
+            if (target?.Design != null && ui.Button(new Rectangle(r.Right - pad - ui.U(150), r.Bottom - ui.U(40), ui.U(150), ui.U(24)), "FOLLOW MINE")) { target.Design = null; workshopOf = null; }
         }
         if (ui.Gilded(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(42), ui.U(180), ui.U(30)), "DONE", ctl.Name(Act.Menu)))
             campBannerOpen = false;
+    }
+
+    readonly BannerWorkshop workshop = new();
+    int bannerFor = -1;
+    int? workshopOf;
+
+    /// For the shots: the workshop open at a drawer, a preset on the cloth.
+    void StageWorkshop(string what)
+    {
+        panel = PanelKind.Camp; campMan = null; campChar = null; memorialOpen = false; campBannerOpen = true; note = "";
+        bannerFor = what switch { "company" => C.Player.Companies[^1].Id, "taken" => -2, _ => -1 };
+        workshopOf = null;
+        int n = what switch { "layers" => 4, "shapes" => 0, "paint" => 9, "cloth" => 2, "hem" => 11, "finial" => 3, "presets" => 17, _ => 7 };
+        foreach (var e in new[] { "wyvern", "standard", "troll", "crown" }) C.EarnBanner(e);
+        C.Captain.Design = C.WithEarned(BannerPresets.All[n].Design);
+        if (what == "taken")
+            foreach (var p in C.S.Parties.Where(p => p.Kind == PartyKind.Lord && C.SideOf(p) >= 0).DistinctBy(p => C.SideOf(p)).Take(6))
+                C.Captain.Standards.Add(new TakenStandard { From = p.Name, Field = "Harrow Ford", Day = 12, Palette = Style.PaletteOf(C.SideOf(p)), Design = C.ArmsOf(p).Design, Lord = C.CharacterOf(p)?.Id ?? -1 });
+        workshop.Show(what switch { "shapes" => 1, "paint" => 2, "cloth" or "hem" or "finial" => 3, "presets" => 4, _ => 0 }, what switch { "hem" => 1, "finial" => 3, _ => 0 });
+    }
+
+    /// The standards you took from lords (BN7), each to keep or to send home.
+    void TakenStandards(Rectangle r)
+    {
+        var list = C.Captain.Standards;
+        for (int k = 0; k < C.Captain.StandardLostTo.Count; k++) // yours, in their hands
+        {
+            int f = C.Captain.StandardLostTo[k];
+            int ly = r.Bottom - ui.U(24) * (k + 1);
+            ui.TextFit($"THE {C.FactionNames[f].ToUpperInvariant()} HOLD A BANNER OF YOURS. BEAT THEM OR PAY.", r.X + ui.U(6), ly + ui.U(6), r.Width - ui.U(190), Style.Bad, 1);
+            if (ui.Button(new Rectangle(r.Right - ui.U(170), ly, ui.U(164), ui.U(20)), $"BUY BACK {C.StandardPrice * 2}", C.S.Gold >= C.StandardPrice * 2)) { note = C.BuyBackBanner(f) ?? ""; break; }
+        }
+        if (list.Count == 0) { ui.TextC("NONE YET. FELL A LORD'S BANNER BEARER AND STAND OVER THE BANNER.", r.Center.X, r.Center.Y, Style.Dim, 1); return; }
+        int cols = Math.Max(1, r.Width / ui.U(150)), i = 0;
+        foreach (var s in list.ToList())
+        {
+            var b = new Rectangle(r.X + i % cols * ui.U(150), r.Y + ui.U(6) + i / cols * ui.U(190), ui.U(140), ui.U(180));
+            if (b.Bottom > r.Bottom) break;
+            i++;
+            ui.Panel(b);
+            ui.Banner(b.Center.X, b.Y + ui.U(10), ui.U(56), ui.U(88), Style.Sides[Math.Clamp(s.Palette, 0, Style.Sides.Length - 1)] with { Design = s.Design ?? BannerPresets.OfPalette(s.Palette) }, Ui.Now + i);
+            ui.TextFitC(s.From.ToUpperInvariant(), b.Center.X, b.Y + ui.U(110), b.Width - ui.U(8), Kit.Gilt, 1);
+            ui.TextFitC($"{s.Field.ToUpperInvariant()}, DAY {s.Day}", b.Center.X, b.Y + ui.U(124), b.Width - ui.U(8), Style.Dim, 1);
+            bool home = C.S.Characters.Any(c => c.Id == s.Lord);
+            int bw = (b.Width - ui.U(18)) / 2, by = b.Bottom - ui.U(44);
+            void Deed(int col, int row, string label, bool may, Func<TakenStandard, string?> act)
+            {
+                if (ui.Button(new Rectangle(b.X + ui.U(6) + col * (bw + ui.U(6)), by + row * ui.U(20), bw, ui.U(18)), label, may)) note = act(s) ?? "";
+            }
+            bool liege = C.Captain.Contract >= 0 && s.Faction != C.Captain.Contract && C.RulerOf(C.Captain.Contract) is Character ruler && ruler != C.Me;
+            Deed(0, 0, "SEND HOME", home, C.ReturnStandard);
+            Deed(1, 0, $"SELL {C.StandardPrice}", home, C.RansomStandard);
+            Deed(0, 1, "GIVE LIEGE", liege, C.GiveStandard);
+            Deed(1, 1, "BURN", true, C.BurnStandard);
+        }
     }
 }

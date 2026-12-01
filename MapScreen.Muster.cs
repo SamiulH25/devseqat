@@ -250,7 +250,7 @@ partial class MapScreen
         ui.Rect(s, Color.Black * 0.22f);
         ui.Frame(s, Color.White * 0.06f, ui.U(1));
         int x = s.X + ui.U(10), w = s.Width - ui.U(20), y = s.Y + ui.U(10);
-        ui.Shield(new Rectangle(x, y, ui.U(36), ui.U(44)), Style.Sides[2]);
+        ui.Shield(new Rectangle(x, y, ui.U(36), ui.U(44)), C.PlayerBanner());
         ui.Text("THE CAPTAIN", x + ui.U(44), y + ui.U(2), Style.Text, 2);
         ui.Chip(x + ui.U(44), y + ui.U(22), C.Stage, Kit.Gilt, "crown");
         y += ui.U(52);

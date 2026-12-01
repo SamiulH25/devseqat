@@ -305,12 +305,13 @@ partial class MapScreen
         ui.Frame(port, Kit.GiltDark, ui.U(1));
         var banBox = new Rectangle(x + w - ui.U(28), y, ui.U(26), ui.U(44));
         ui.Banner(banBox.Center.X, banBox.Y, ui.U(22), ui.U(38), coHd, time * 1.2f + c.Id);
-        if (ui.Hover(banBox)) note = "COMPANY BANNER (DERIVED FROM YOUR MAIN ARMS). CLICK TO CYCLE THIS COMPANY'S CHARGE.";
+        if (ui.Hover(banBox)) note = "COMPANY BANNER. CLICK TO GIVE THIS COMPANY A BANNER OF ITS OWN.";
         if (ui.Clicked(banBox))
         {
-            var pool = Style.BannerCharges;
-            int idx = Array.IndexOf(pool, (Emblem)c.Banner);
-            c.Banner = (int)pool[(idx < 0 ? 1 : (idx + 1) % pool.Length)];
+            OpenScreen(PanelKind.Camp);
+            campBannerOpen = true;
+            bannerFor = c.Id;
+            workshopOf = null;
             Ui.OnClick?.Invoke();
         }
         int tx = port.Right + ui.U(10), tw = banBox.X - ui.U(6) - tx;

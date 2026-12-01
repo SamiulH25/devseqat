@@ -368,18 +368,9 @@ sealed partial class Hud
         return s;
     }
 
-    Heraldry SideArms(int team) => team == 0 && B.Options.PlayerArms != null
-        ? B.Options.PlayerArms
-        : Style.Sides[Math.Clamp(B.Options.Palette[Math.Clamp(team, 0, 1)], 0, Style.Sides.Length - 1)];
+    Heraldry SideArms(int team) => B.SideArms(team);
 
-    Heraldry CompanyArms(Squad s)
-    {
-        var main = SideArms(s.Team);
-        if (s.Team != 0 || s.Company is not Company co) return main;
-        var mine = Mine;
-        bool flagship = mine.Count > 0 && mine[0] == s;
-        return Style.CompanyBanner(main, co.Id, co.Role, co.Banner, flagship);
-    }
+    Heraldry CompanyArms(Squad s) => B.ArmsOf(s);
 
     /// Your personal goals for this battle (P6), under the balance bar: open in white, met in gold, lost struck grey.
     void GoalLines()

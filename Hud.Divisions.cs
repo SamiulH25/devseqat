@@ -302,7 +302,8 @@ sealed partial class Hud
     /// Your banner (P6): a tall gold pennant over its bearer, or a fallen grey one on the ground where it lies.
     void BannerMark()
     {
-        if (!B.Options.Banner) return;
+        FoeStandardMark();
+        if (!B.Options.Banner || B.BannerTaken) return;
         var vp = new Viewport(0, 0, W, H);
         var at = B.BannerDown ? B.BannerPos : B.Bearer is { Active: true } b ? b.Pos : (Vector2?)null;
         if (at is not Vector2 p) return;
@@ -320,6 +321,21 @@ sealed partial class Hud
         Rect(new Rectangle(x, y - 16 * s, Math.Max(1, s), 16 * s), Color.Black * 0.7f);
         Rect(new Rectangle(x + s, y - 16 * s, 9 * s, 6 * s), Gold);
         Rect(new Rectangle(x + s, y - 10 * s, 5 * s, 2 * s), Gold);
+    }
+
+    /// Their standard while it can be taken (BN7): red where it lies, a small pennant over it while it stands.
+    void FoeStandardMark()
+    {
+        var f = B.FoeStandard;
+        if (!f.Down && !f.Up || f.Up && (f.Bearer?.Squad is not { } sq || !B.Shown(sq))) return;
+        var vp = new Viewport(0, 0, W, H);
+        float lift = f.Down ? 0.3f : f.Bearer!.Mounted ? 4.6f : 3.6f;
+        var v = vp.Project(new Vector3(f.Pos.X, B.Terrain.Height(f.Pos) + lift, f.Pos.Y), Proj, View, Matrix.Identity);
+        if (v.Z is <= 0 or >= 1) return;
+        int x = (int)v.X, y = (int)v.Y, s = Command ? U(1) : Math.Clamp((int)(U(2) * 30 / MathF.Max(8, Vector2.Distance(f.Pos, B.Player.Pos))), U(1), U(3));
+        if (f.Down) { Rect(new Rectangle(x - 8 * s, y, 16 * s, Math.Max(1, s)), Color.Black * 0.7f); Rect(new Rectangle(x - 2 * s, y - 4 * s, 7 * s, 4 * s), Foe); TextC("TAKE THEIR STANDARD", x, y + 3 * s, Foe, 1); return; }
+        Rect(new Rectangle(x, y - 14 * s, Math.Max(1, s), 14 * s), Color.Black * 0.7f);
+        Rect(new Rectangle(x + s, y - 14 * s, 8 * s, 5 * s), Foe);
     }
 
     /// In command view: a line from each of your divisions to where its post lies (dim for a goal not yet taken).

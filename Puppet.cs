@@ -105,7 +105,6 @@ sealed partial class Puppet
 
     readonly Dictionary<string, PalSprites> palCache = new();
     readonly Dictionary<(Look, string), LookSprites> lookCache = new();
-    readonly Dictionary<(int Charge, int Pal), Rectangle> flagCache = new();
     readonly Dictionary<string, Rectangle> missileCache = new();
     PalSprites curPal = null!;
     PalSprites neutralPal = null!;
@@ -905,66 +904,6 @@ sealed partial class Puppet
         var keep = tint;
         tint = col;
         Quad(c - hw - hh, c + hw - hh, c - hw + hh, c + hw + hh, src, false);
-        tint = keep;
-    }
-
-    /// A company banner: a pole rising behind the bearer, the flag at its head turned to the camera. The cloth ripples in
-    /// three strips (more as the bearer moves: `stream` 0..1); `lean` tips the pole over (radians, a falling banner) toward `fallDir`.
-    public void Banner(Vector2 pos, float ground, int palette, float wave, int charge = -1, float stream = 0, float lean = 0, Vector2 fallDir = default, int streamers = 0, bool fringe = false)
-    {
-        var foot = new Vector3(pos.X, ground, pos.Y);
-        var side = Vector3.Normalize(new Vector3(camRight.X, 0, camRight.Z));
-        var up = Vector3.Up;
-        if (lean != 0)
-        {
-            var d = new Vector3(fallDir.X, 0, fallDir.Y);
-            up = Vector3.Normalize(Vector3.Up * MathF.Cos(lean) + d * MathF.Sin(lean));
-        }
-        var top = foot + up * 3.3f;
-        var keep = tint;
-        tint = new Color(92, 64, 40);
-        var p0 = palCache.TryGetValue("/0", out var ps) ? ps : (palCache["/0"] = new PalSprites(art, "/0"));
-        var white = p0.White;
-        Quad(foot - side * 0.03f, foot + side * 0.03f, top - side * 0.03f, top + side * 0.03f, white, false);
-        tint = Color.White;
-        if (!flagCache.TryGetValue((charge, palette), out var flag))
-            flagCache[(charge, palette)] = flag = art[(charge >= 0 ? $"flag.{charge}/" : "flag/") + palette];
-        float w = flag.Width * Art.Px * 1.6f, h = flag.Height * Art.Px * 1.6f;
-        var tl = top - up * 0.05f;
-        // Three strips of cloth, each fold a little behind the last, rippling out from the pole.
-        const int strips = 3;
-        float amp = 0.05f + 0.07f * stream;
-        Vector3 Edge(int i, out float off)
-        {
-            float f = i / (float)strips;
-            off = MathF.Sin(wave * (1.6f + stream) - f * 3.2f) * amp * f * 2 - 0.12f * f * (1 - stream) * (lean != 0 ? 0 : 1); // hangs slack when still
-            return tl + side * w * f + up * off;
-        }
-        var src = flag;
-        float aw = art.Atlas.Width, ah = art.Atlas.Height, e = 0.01f;
-        var a = Edge(0, out _);
-        for (int i = 1; i <= strips; i++)
-        {
-            var b = Edge(i, out _);
-            float u0 = (src.Left + e + (src.Width - 2 * e) * (i - 1) / strips) / aw, u1 = (src.Left + e + (src.Width - 2 * e) * i / strips) / aw;
-            float v0 = (src.Top + e) / ah, v1 = (src.Bottom - e) / ah;
-            Vector3 atl = a, atr = b, abl = a - up * h, abr = b - up * h;
-            verts.Add(new(atl, tint, new(u0, v0))); verts.Add(new(atr, tint, new(u1, v0))); verts.Add(new(abl, tint, new(u0, v1)));
-            verts.Add(new(atr, tint, new(u1, v0))); verts.Add(new(abr, tint, new(u1, v1))); verts.Add(new(abl, tint, new(u0, v1)));
-            if (fringe) { tint = new Color(220, 174, 66); Quad(abl - up * 0.07f, abr - up * 0.07f, abl, abr, white, false); tint = Color.White; } // ten battles (C6)
-            a = b;
-        }
-        tint = new Color(220, 174, 66); // battle honours (C6): gold streamers hanging from under the finial on the far side
-        for (int j = 0; j < Math.Min(3, streamers); j++)
-        {
-            Vector3 At(int k)
-            {
-                float f = k / 4f;
-                return top - up * 0.18f - side * (0.05f + j * 0.15f + (0.03f + 0.5f * stream) * f) - up * ((0.95f - j * 0.18f) * f * (1 - 0.6f * stream))
-                    + up * MathF.Sin(wave * (1.6f + stream) - f * 3.4f - j * 0.9f) * 0.05f * f;
-            }
-            for (int k = 1; k <= 4; k++) { var q0 = At(k - 1); var q1 = At(k); Quad(q1, q1 - side * 0.06f, q0, q0 - side * 0.06f, white, false); }
-        }
         tint = keep;
     }
 

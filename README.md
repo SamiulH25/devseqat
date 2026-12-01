@@ -125,6 +125,10 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   food, pay, the last fight, the company's spirit), where he is from, and the man he stands with. Every few days something happens
   among the named men (two rivals come to blows, brothers ask to stand together, an old man asks to go home) and you choose. The
   camp rites are worked here.
+- **Banners:** design your own in the creator or the camp (BANNER): layers you drag, scale and turn, a brush, the whole standard from
+  finial to horse tails, presets, and codes to share. Each company may have its own, lords march under their houses' arms, and parts are
+  earned by deeds. Both sides carry a standard into battle: kill its bearer and stand over it to take it. Keep it, sell it, give it to your
+  liege, send it home or burn it. They can take yours too.
 - **The legend:** great battles are named and sewn on the company's banner as honours; a rout can lose one to the enemy until
   you win it back. Fame from your companies raises pay, recruits and the regard of lords. In battle, stand over a fallen named
   man to pull him out alive. THE LEGEND (R) lets you retire in glory or hand the company to a companion and play on.

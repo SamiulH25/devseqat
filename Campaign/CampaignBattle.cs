@@ -333,9 +333,10 @@ public partial class Campaign
             EnemyAura = ChampionAura(enemy), EnemyForms = ChampionFormsOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
             Weather = WeatherFor(enemy),
             Palette = new[] { PlayerPalette, Style.PaletteOf(SideOf(enemy)) },
-            PlayerArms = PlayerBanner(),
+            PlayerArms = PlayerBanner(), EnemyArms = ArmsOf(enemy), Standards = StandardOf(enemy),
             Standing = ActiveBuffs.Concat(RelicReady ? new[] { "relic" } : Array.Empty<string>()).Concat(KnowsQuarry(enemy) ? new[] { "quarry_known" } : Array.Empty<string>()).ToArray(), // a shrine's blessing, a feast, hunger (Buffs.cs); your relic (Rites.cs); tracked quarry (WI4)
         }.WithCaptain(Captain);
+        DressArmies(setup);
         setup.Options.Engines = EnginesFor(setup, assault: false); // the trains (SiegeWorks.cs)
         return setup;
     }
@@ -348,8 +349,13 @@ public partial class Campaign
         if (setup.Side1.FirstOrDefault(p => p.BattleId >= 0) is Party foeInSk && SkirmishOf(foeInSk) is MapSkirmish sk) CancelSkirmish(sk);
         Encounter = null;
         duelWith = -1;
+        bool walls = setup.SiegeOf >= 0;
+        if (r.Winner == 0) BannerAfterWin(setup); // before the beaten host is struck off
+        var beaten = setup.Side1.Select(p => (p, SideOf(p))).FirstOrDefault(x => x.p.Kind == PartyKind.Lord || x.p.Kind == PartyKind.Garrison);
         var report = Apply(r, setup.Side0, setup.Side1, setup.EnemyName, setup.SiegeOf >= 0);
         if (r.Winner == 1 && setup.Side0.Contains(Player)) TrainLost();
+        if (setup.Options.Standards && beaten.p != null) StandardsAfterBattle(r, setup, beaten.p, beaten.Item2);
+        if (walls && r.Winner == 0) EarnBanner("wall");
         DivisionsAfterBattle(r);
         if (setup.SiegeOf >= 0) AfterAssault(S.Settlements[setup.SiegeOf], r.Winner == 0);
         if (r.Winner == 0 && S.TutorialStep == 2) { S.TutorialWins++; UpdateTutorial(); }

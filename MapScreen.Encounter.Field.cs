@@ -270,7 +270,7 @@ partial class MapScreen
     {
         var st = encStage!;
         var mineHd = Style.Sides[C.PlayerPalette];
-        var theirHd = Style.Sides[Style.PaletteOf(C.SideOf(e))];
+        var theirHd = C.ArmsOf(e);
         foreach (var b in encBlocks.Where(b => b.Side < 0 || e.Kind != PartyKind.Monster).OrderBy(b => b.Back.Y))
         {
             var p = EP(b.Back.X, b.Back.Y);

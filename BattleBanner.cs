@@ -27,20 +27,30 @@ partial class Battle
         var squad = Squads.Where(s => s.Team == 0 && s.Units.Any(u => !u.Hero))
             .OrderByDescending(s => s.Company?.Has("Household") == true).ThenBy(s => Vector2.DistanceSquared(s.Centroid(), Player.Pos)).FirstOrDefault();
         Bearer = squad?.Units.First(u => !u.Hero);
+        SetupFoeStandard();
     }
 
-    void UpdateBanner()
+    void UpdateBanner(float dt)
     {
-        if (!Options.Banner) return;
+        UpdateFoeStandard(dt);
+        if (Options.Standards) SendForStandard(dt);
+        if (!Options.Banner || BannerTaken) return;
         if (!BannerDown)
         {
-            if (Bearer is { Active: false } fallen) BannerFalls(fallen);
+            if (Bearer is { } b && (!b.Active || Options.Standards && b.Routing)) BannerFalls(b); // a man who runs throws it down
             return;
         }
         if (Player.Active && Vector2.DistanceSquared(Player.Pos, BannerPos) < BannerReach * BannerReach) { RaiseBanner(Player); return; }
+        if (Options.Standards && Seized(1, BannerPos, ref bannerSeize, dt))
+        {
+            BannerTaken = true;
+            Shake(0, TakenMoraleHit);
+            Log("They have taken your banner!");
+            Sound(Cue.Rout, BannerPos);
+            return;
+        }
         if (Time - bannerFellAt < BannerPickup) return;
-        var near = Units.Where(u => u.Team == 0 && u.Active && !u.Routing && !u.IsLeader && Vector2.DistanceSquared(u.Pos, BannerPos) < 16)
-            .OrderBy(u => Vector2.DistanceSquared(u.Pos, BannerPos)).FirstOrDefault();
+        var near = Raiser(0, BannerPos);
         if (near != null) RaiseBanner(near);
     }
 
@@ -48,6 +58,7 @@ partial class Battle
     {
         BannerDown = BannerEverFell = true;
         BannerPos = bearer.Pos;
+        bannerSeize = 0;
         bannerFellAt = Time;
         Bearer = null;
         foreach (var u in Units) if (u.Team == 0 && u.Active && !u.IsPlayer) u.Morale -= BannerMoraleHit;

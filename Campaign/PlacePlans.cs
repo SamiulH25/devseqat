@@ -45,7 +45,7 @@ public sealed record PlacePlan(int Id, SettlementKind Kind, int Size, string Sty
 /// how well it does (`Wealth`: 0 poor, 1 middling, 2 rich), the works it has built (a bit per `WorkIds`) and its walls' level;
 /// (SM5) how battered its walls are (`Battered`: 0 whole, 1-2 knocked about, 3 breached), the colours of a camp besieging it
 /// (`Besieger`, -1 none) and the engines it has ready (a bit per `EngineIds`), and whether it burns (a village just raided).
-public readonly record struct PlaceState(int Palette, int Wealth = 1, int Works = 0, int Walls = 0, int Battered = 0, int Besieger = -1, int Engines = 0, bool Burning = false)
+public readonly record struct PlaceState(int Palette, int Wealth = 1, int Works = 0, int Walls = 0, int Battered = 0, int Besieger = -1, int Engines = 0, bool Burning = false, int Arms = 0)
 {
     /// The siege engines a camp shows: mangonel and trebuchet on their spots, the ram at the gate, the tower by the wall.
     public static readonly string[] EngineIds = { "mangonel", "trebuchet", "ram", "tower" };

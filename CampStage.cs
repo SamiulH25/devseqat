@@ -28,6 +28,8 @@ sealed partial class CampStage
     readonly float Fov = 0.52f;
 
     public Texture2D? Texture => rt;
+    /// Whose arms a man bears on his shield (null: his side's mark).
+    public Func<Unit, Heraldry?>? ArmsOf;
 
     public CampStage(GraphicsDevice gd, Art art, Shading? shading = null, MeshKit3D? meshKit = null, Func<Quality>? qualityOf = null,
         Vector3? eye = null, Vector3? target = null, float? fov = null)
@@ -111,7 +113,7 @@ sealed partial class CampStage
             puppet3D.Winner = cheer ? 0 : -1;
             puppet3D.Detail = 0;
             puppet3D.BeginCamera(view);
-            foreach (var u in men) puppet3D.TryDraw(u, 0);
+            foreach (var u in men) { puppet3D.Arms = ArmsOf?.Invoke(u) is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, 0); }
             if (props != null) foreach (var pr in props) DrawProp3D(pr);
             gd.SetRenderTarget(rtNd);
             gd.Clear(Color.Transparent);

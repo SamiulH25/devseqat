@@ -31,7 +31,7 @@ partial class MapScreen
             var def = KnightOrders.Get(o.Id);
             var row = new Rectangle(x - ui.U(4), y - ui.U(3), w + ui.U(8), ui.U(54));
             ui.Rect(row, o.Id == cap.Order ? Kit.Gilt * 0.12f : Color.White * 0.04f);
-            ui.Shield(new Rectangle(x, y, ui.U(28), ui.U(34)), Style.Sides[Style.PaletteOf(o.Patron)]);
+            ui.Shield(new Rectangle(x, y, ui.U(28), ui.U(34)), C.ArmsOf(o));
             int tx = x + ui.U(38);
             string patron = C.FactionNames[o.Patron].ToUpperInvariant();
             if (!patron.StartsWith("THE ")) patron = "THE " + patron;

@@ -11,6 +11,8 @@ public sealed class SaveMeta
 {
     public string Captain = "", Company = "", Service = "", Label = "";
     public int Day, Gold, Men, Palette = 2, Arms = -1, BannerField = -1, BannerTrim = -1, Version;
+    public BannerDesign? Design;
+    public Heraldry Banner() => Style.BannerOf(Palette, Arms, BannerField, BannerTrim) with { Design = Design };
     public bool Ironman, GameOver;
     /// Dynamic title-screen context saved with the card (defaults cleanly for older saves).
     public float Hour = 19.2f, Rain;
@@ -86,6 +88,7 @@ public sealed class SaveMeta
             Men = player?.Men ?? 0,
             Palette = !serving ? 2 : s.Factions[f].Founded ? s.Factions[f].Palette : Factions.All[Math.Min(f, Factions.All.Count - 1)].Palette,
             Arms = s.Captain.Arms,
+            Design = s.Captain.Design,
             BannerField = s.Captain.BannerField,
             BannerTrim = s.Captain.BannerTrim,
             Version = s.Version,

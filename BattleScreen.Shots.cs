@@ -219,6 +219,10 @@ partial class BattleScreen
             case 201 when pendingShot == null: NamedScene(far: true); shotFrames = 0; shotIndex++; break;
             case 202 when shotFrames > 20: pendingShot = "named-banner"; shotIndex++; break;
             case 203 when pendingShot == null: Exit(); break;
+            // Banners (docs/pre-demo/BANNERS.md; IRONFIELD_SHOTS_FROM=banners): companies under the presets, six a shot.
+            case 900 or 902 or 904 or 906 when pendingShot == null: BannerScene((shotIndex - 900) / 2); shotFrames = 0; shotIndex++; break;
+            case 901 or 903 or 905 or 907 when shotFrames > 20: pendingShot = $"banners-{(shotIndex - 900) / 2 + 1}"; shotIndex++; break;
+            case 908 when pendingShot == null: Exit(); break;
             // Sergeants (docs/archive/SERGEANTS.md; IRONFIELD_SHOTS_FROM=sergeants starts deploying): the tray and ADD in deployment,
             // a horn plan in the goal panel, a question and the division rings in battle, the question in field view.
             case 117 when shotFrames > 10:
@@ -784,6 +788,37 @@ partial class BattleScreen
         blend = 0;
         yaw = MathHelper.PiOver2;
         pitch = 0.18f;
+    }
+
+    /// Six companies side by side facing the camera, each under a preset, for the banners' shots.
+    void BannerScene(int page)
+    {
+        var all = BannerPresets.All;
+        var mine = Enumerable.Range(0, 6).Select(i => new Company(i % 2 == 0 ? "men_at_arms" : "brevon_fyrd", 5, "infantry", 20 + i, "Company", Streamers: i, Fringe: i % 3 == 0)).ToList();
+        Battle.ArmsForShots = s => s.Company is { } c && c.Id >= 20 ? Style.Sides[page] with { Design = all[(page * 6 + c.Id - 20) % all.Length].Design } : Style.Sides[page];
+        battle = new Battle(16, new ArmySpec("mine", 0, mine), new ArmySpec("theirs", 0, new List<Company> { new("brevon_fyrd", 5, "infantry", 9) }), new BattleOptions());
+        SetWorld();
+        var b = battle;
+        b.Player.Pos = new Vector2(0, -20);
+        b.Player.Facing = b.Player.Heading = MathHelper.PiOver2;
+        int n = 0;
+        foreach (var s in b.SquadsOf(0).Where(s => s.Company?.Id >= 20))
+        {
+            float x = (n++ - 2.5f) * 3.6f;
+            for (int i = 0; i < s.Units.Count; i++)
+            {
+                var u = s.Units[i];
+                u.Pos = new Vector2(x + (i - 2) * 0.75f, -9 + (i == 0 ? 0.4f : 0));
+                u.Facing = u.Heading = u.ViewFacing = u.ViewHeading = -MathHelper.PiOver2;
+            }
+        }
+        foreach (var u in b.Units) if (u.Team == 1) u.Pos = new Vector2(0, 90);
+        paused = true;
+        hudHidden = true;
+        SetCommand(false);
+        blend = 0;
+        yaw = MathHelper.PiOver2;
+        pitch = -0.02f;
     }
 
     /// Named men in the fight (docs/archive/COMPANY.md C6), staged for a shot: your company's banner with three honours and the
