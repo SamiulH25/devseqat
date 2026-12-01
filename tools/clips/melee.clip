@@ -1,0 +1,16 @@
+# The captain in the press of a field battle.
+quick OPEN FIELD; Hour=17.5; Player.Men=300; Enemy.Men=280; Player.Tier=4; Enemy.Tier=1; Enemy.Faction=1; Ground=Meadow; Player.Faction=0
+begin
+wait 1
+key C
+until contact 60
+do fight foot
+do champion marshal_guard
+do close
+set battle.fieldDist 4.6
+bot foot hardy calm
+ff 0.4
+rec melee-foot
+wait 16
+cut
+state

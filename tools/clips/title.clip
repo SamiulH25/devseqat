@@ -1,0 +1,44 @@
+boot
+rec title-intro
+wait 11
+cut
+rec title-menu
+to LOAD
+wait 0.3
+to QUICK BATTLE
+wait 0.3
+click QUICK BATTLE
+wait 1.2
+click TOWN SIEGE
+wait 1
+click CAVALRY
+wait 1
+cut
+key Esc
+wait 0.5
+click NEW CAMPAIGN
+wait 1.5
+rec creator
+click THE SKARLANDS
+wait 1.4
+click EMIRATES OF QADIR
+wait 1.4
+click KINGDOM OF BREVON
+wait 1
+click NEXT
+wait 1.8
+click NEXT
+wait 1.8
+click NEXT
+wait 2
+click NEXT
+wait 2
+click NEXT
+wait 2
+click NEXT
+wait 2.5
+cut
+rec loading
+key Enter
+wait 3.5
+cut

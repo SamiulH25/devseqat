@@ -1,0 +1,61 @@
+load test-05-sandbox
+until Map
+wait 1
+do dress The Raven Company
+do clear
+do hour 11
+do enter town:azure
+wait 1.2
+rec town-azure
+to KEEP
+wait 0.4
+to MARKET
+wait 0.4
+click TAVERN
+wait 2.5
+key Esc
+wait 0.8
+click BARRACKS
+wait 2.5
+key Esc
+wait 0.8
+click MARKET
+wait 2.5
+cut
+key Esc
+do hour 22
+do enter town:northern
+move 0.5 0.5
+wait 1
+rec town-north-night
+to TAVERN
+wait 1.5
+cut
+do hour 18
+do enter town:southern
+wait 1
+rec town-south-dusk
+to TAVERN
+wait 1.5
+cut
+do hour 9
+do enter town:steppe
+wait 1
+rec town-steppe
+to TAVERN
+wait 1.5
+cut
+do hour 12
+do enter town:league
+wait 1
+rec town-league
+to TAVERN
+wait 1.5
+cut
+do hour 8
+do enter castle:order
+wait 1
+rec castle-order
+move 0.6 0.4 1
+wait 1
+cut

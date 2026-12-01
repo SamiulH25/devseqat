@@ -1,0 +1,17 @@
+quick OPEN FIELD; Hour=9; Ground=Hills; Layout=Open; Player.Faction=1; Enemy.Faction=2; Road=bow; Player.Companies=royal_yeomen:60+royal_yeomen:60+royal_halberdiers:50; Enemy.Companies=huscarls:60+brevon_fyrd:80+brevon_fyrd:80
+begin
+wait 2
+until near 55
+do fight foot
+bot bow hardy calm
+rec archery-captain
+wait 12
+cut
+set battle.hudHidden true
+cursor off
+view bows 1.1 0.3 24 44
+bot calm
+rec archery-line
+tween battle.camYaw +0.35 6 linear
+wait 6
+cut

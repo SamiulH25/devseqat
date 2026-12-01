@@ -1,0 +1,61 @@
+# The teaser: the opening film without its words, and the captain among his men.
+set settings.VoiceVolume 0
+captions off
+cursor off
+do film
+rec film
+wait 97
+cut
+quick OPEN FIELD; Hour=16.6; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+until gap 30
+do fight foot
+do champion marshal_guard
+do join -8
+set battle.hudHidden true
+set battle.fieldDist 3.6
+down W
+down LeftShift
+rec p-ranks
+wait 7
+cut
+up W
+up LeftShift
+quick OPEN FIELD; Hour=18.2; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+until contact 60
+do fight foot
+do champion marshal_guard
+do close
+set battle.hudHidden true
+set battle.fieldDist 3.4
+bot foot hardy calm
+wait 1
+slow 0.5
+rec p-kill
+wait 14
+cut
+slow 1
+bot off
+quick OPEN FIELD; Hour=18.2; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+until contact 160
+view clash 1.1 0.12 6 44
+bot calm
+slow 0.3
+rec p-press
+wait 8
+cut
+slow 1

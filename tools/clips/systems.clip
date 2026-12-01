@@ -1,0 +1,112 @@
+load test-05-sandbox
+until Map
+wait 1
+do dress The Raven Company
+do clear
+do hour 11
+stage campmen
+wait 0.6
+rec sys-party
+key P
+wait 1
+click VALE END WALL
+wait 0.6
+drag 0.30 0.52 0.30 0.755 1.1
+wait 1.4
+cut
+key Esc
+wait 0.4
+do fullxp
+do recruits brevon_fyrd
+stage upgrade
+wait 1
+rec sys-upgrade
+move 0.35 0.45 0.8
+wait 0.6
+move 0.55 0.4 0.8
+wait 0.8
+move 0.45 0.6 0.8
+wait 1
+cut
+key Esc
+key Esc
+wait 0.4
+do clear
+stage inventory
+wait 0.8
+rec sys-kit
+move 0.67 0.28 0.6
+click
+wait 0.8
+move 0.82 0.28 0.6
+click
+wait 1.4
+cut
+key Esc
+wait 0.4
+do clear
+rec sys-skills
+key K
+wait 0.8
+click TACTICS
+wait 1
+click ARMS
+wait 1.4
+cut
+key Esc
+wait 0.4
+rec sys-atlas
+key M
+wait 0.6
+move 0.12 0.5 1
+move 0.35 0.35 1
+wait 0.8
+cut
+key Esc
+wait 0.4
+rec sys-realms
+key R
+wait 0.6
+move 0.35 0.4 0.8
+move 0.65 0.4 0.8
+wait 1
+cut
+key Esc
+wait 0.4
+rec sys-lords
+key L
+wait 0.8
+move 0.3 0.35 0.8
+wait 0.8
+cut
+key Esc
+do clear
+do hour 20
+wait 0.4
+rec sys-camp
+key C
+wait 1.2
+move 0.48 0.46 1
+wait 0.8
+click
+wait 2
+cut
+key Esc
+key Esc
+do clear
+stage roll
+wait 0.6
+rec sys-roll
+move 0.3 0.4 0.9
+wait 1.6
+cut
+do clear
+do hour 12
+stage hall
+wait 1
+rec sys-hall
+move 0.3 0.5 0.8
+wait 0.4
+click TALK#2
+wait 2.5
+cut

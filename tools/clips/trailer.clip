@@ -1,0 +1,139 @@
+# Hero shots for the trailer: true slow motion, close cameras, a clean map.
+quick OPEN FIELD; Hour=16.6; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+iron_legionaries:60+marshal_guard:60; Enemy.Companies=grand_blademasters:70+dread_cleavers:60+rose_mauls:60
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until near 26
+view clash 1.45 0.16 16 38
+bot track:clash calm
+slow 0.5
+rec t-impact
+wait 7
+cut
+slow 0.25
+view clash 1.45 0.2 9 36
+rec t-melee-slow
+tween battle.camYaw +0.25 6 linear
+wait 6
+cut
+quick MONSTERS; Hour=16; Ground=Hills; Layout=Open; Player.Faction=2; Player.Companies=thane_champions:60+iron_thanes:60+dragon_glaives:60; Enemy.Companies=troll:4+ogre:6+goblin:80
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until near 40
+view beast 0.3 0.12 22 40
+bot track:beast calm
+slow 0.6
+rec t-troll-charge
+wait 6
+cut
+slow 0.35
+view beast 0.5 0.2 13 40
+rec t-troll-slow
+tween battle.camYaw +0.3 6 linear
+wait 6
+cut
+slow 1
+quick MONSTERS; Hour=11; Ground=Highlands; Layout=Open; Player.Faction=0; Player.Companies=citadel_sentinels:60+marshal_guard:50; Enemy.Companies=wyvern:4
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until contact 2
+view clash 0.9 0.2 22 46
+slow 0.5
+rec t-wyvern
+wait 5
+cut
+slow 1
+quick CAVALRY; Hour=16.8; Player.Faction=0; Enemy.Faction=1; Player.Companies=paladin_knights:50+paladin_knights:50+royal_crusaders:40; Enemy.Companies=commons_bowmen:60+manor_foot:80+iron_cataphracts:40
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+wait 3
+view horse 0.9 0.2 24 40
+bot track:horse calm
+slow 0.5
+rec t-horse-wide
+tween battle.camYaw +0.5 6 linear
+wait 6
+cut
+slow 1
+until contact 12
+view foes 0.7 0.18 20 40
+view clash 1.2 0.2 18 40
+slow 0.4
+rec t-horse-impact
+wait 6
+cut
+slow 1
+quick OPEN FIELD; Hour=7.2; Ground=Hills; Layout=Ridge; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+iron_legionaries:60+marshal_guard:60+paladin_knights:40; Enemy.Companies=grand_blademasters:70+dread_cleavers:60+rose_mauls:60
+begin
+wait 2
+do champion marshal_guard
+set battle.hudHidden true
+cursor off
+wait 1
+view captain 3.5 0.1 9 38
+bot track:captain calm
+rec t-captain
+tween battle.camYaw +0.5 6 linear
+tween battle.zoom 13 6
+wait 6
+cut
+view captain 0.4 0.12 8 42
+rec t-captain-back
+tween battle.camPitch 0.35 6
+tween battle.zoom 34 6
+wait 6
+cut
+load test-05-sandbox
+until Map
+wait 1
+do dress The Raven Company
+do clear
+cursor off
+set map.bare true
+do hour 8
+do near town -14 12
+set map.follow true
+set map.focus me
+set map.zoom 44
+set map.pitch 0.5
+set map.yaw 0.4
+wait 1
+key 1
+rec t-map-company
+tween map.yaw +0.6 6 linear
+tween map.zoom 60 6
+wait 6
+cut
+key Space
+set map.follow false
+do hour 10
+set map.focus town
+set map.zoom 50
+set map.pitch 0.5
+wait 1
+rec t-map-pullout
+tween map.zoom 520 8
+tween map.pitch 1.0 8
+wait 8
+cut
+do clear
+do hour 6
+set map.focus town
+set map.zoom 66
+set map.pitch 0.5
+key 2
+rec t-map-day
+tween map.yaw +0.5 6 linear
+wait 6
+cut

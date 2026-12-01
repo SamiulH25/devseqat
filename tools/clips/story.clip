@@ -1,0 +1,73 @@
+load test-06-big-battle
+until Map
+wait 1
+do dress The Grey Company
+do clear
+do hour 17
+do meet lord
+wait 1.2
+rec enc-lord
+to PARLEY
+wait 0.6
+click ATTACK
+wait 4
+cut
+set settings.Width 1920
+begin
+wait 2
+key C
+bot calm
+ff 4
+load test-06-big-battle
+until Map
+wait 1
+do dress The Grey Company
+do clear
+do hour 15
+do meet highwaymen
+wait 1.2
+rec enc-brigands
+to PARLEY
+wait 1.6
+cut
+do clear
+do hour 21
+do meet dead
+wait 1
+rec enc-dead
+move 0.4 0.6 1
+wait 1.6
+cut
+do clear
+do hour 13
+do event weaver_road
+wait 1.5
+rec event-forest
+move 0.6 0.7 0.8
+wait 1.8
+cut
+do clear
+do event flame_bargain
+wait 1.5
+rec event-flame
+move 0.6 0.7 0.8
+wait 1.8
+cut
+do clear
+do event coast_wreck
+wait 1.5
+rec event-sea
+move 0.6 0.7 0.8
+wait 1.8
+cut
+do clear
+do hour 11
+stage sail
+set map.zoom 30
+wait 0.5
+cursor off
+key 1
+rec map-sail
+tween map.yaw +0.4 5 linear
+wait 5
+cut

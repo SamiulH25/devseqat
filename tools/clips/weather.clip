@@ -1,0 +1,39 @@
+quick OPEN FIELD; Hour=10; WeatherKind=4; Ground=Tundra; Player.Faction=2; Enemy.Faction=6; Player.Companies=thane_champions:70+valhalla_reavers:60+dragon_glaives:60; Enemy.Companies=sun_templars:70+hammers_of_the_sun:60+pilgrim_guard:60
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until contact 110
+view clash 1.45 0.24 12 38
+bot track:clash calm
+rec snow-clash
+tween battle.camYaw +0.5 8 linear
+wait 8
+cut
+quick RIVER; Hour=14; WeatherKind=2; Player.Men=300; Enemy.Men=300; Player.Tier=4
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until contact 50
+view clash 0.8 0.26 28 38
+bot track:clash calm
+rec storm-river
+tween battle.camYaw +0.5 8 linear
+wait 8
+cut
+quick OPEN FIELD; Hour=17.3; Ground=Desert; Player.Faction=3; Enemy.Faction=4; Player.Companies=emir_guard:70+sword_dancers:60+emir_spears:60; Enemy.Companies=noyan_guard:70+sky_spears:60+khans_hammers:60
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until contact 110
+view clash 1.45 0.24 12 38
+bot track:clash calm
+rec desert-clash
+tween battle.camYaw +0.5 8 linear
+wait 8
+cut

@@ -1,0 +1,47 @@
+quick MONSTERS; Hour=17; Ground=Hills; Layout=Open; Player.Faction=2; Player.Companies=thane_champions:60+iron_thanes:60+dragon_glaives:60+highland_marksmen:40; Enemy.Companies=troll:6+ogre:12+goblin:60
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until near 60
+view beast 0.5 0.1 14 40
+bot track:beast calm
+rec beasts-charge
+tween battle.camYaw +0.5 6 linear
+wait 6
+cut
+until contact 20
+view beast 1.2 0.16 17 40
+bot track:beast calm
+rec beasts-melee
+tween battle.camYaw +0.5 7 linear
+wait 7
+cut
+quick MONSTERS; Hour=16; Ground=Hills; Layout=Open; Player.Faction=2; Player.Companies=thane_champions:50+dragon_glaives:50; Enemy.Companies=troll:3+ogre:12+hobgoblin:80+goblin:80
+begin
+wait 2
+key C
+cursor on
+until near 22
+do fight foot
+do champion thane_champions
+set battle.fieldDist 6.5
+bot foot hardy calm
+rec beasts-captain
+wait 12
+cut
+state
+quick MONSTERS; Hour=11; Ground=Highlands; Layout=Open; Player.Companies=citadel_sentinels:60+marshal_guard:50+royal_yeomen:60; Enemy.Companies=wyvern:5
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until contact 4
+view clash 0.9 0.12 30 44
+bot track:mine calm
+rec beasts-wyvern
+tween battle.camYaw +0.2 4 linear
+wait 4
+cut

@@ -1,0 +1,6 @@
+# The title's entrance with no cursor: the trailer's last picture.
+cursor off
+boot
+rec t-title
+wait 4.1
+cut

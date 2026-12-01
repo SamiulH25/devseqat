@@ -1,0 +1,13 @@
+quick CAVALRY; Hour=16.8; Player.Faction=0; Enemy.Faction=1; Player.Companies=paladin_knights:50+paladin_knights:50+royal_crusaders:40; Enemy.Companies=commons_bowmen:60+manor_foot:80+iron_cataphracts:40
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+wait 2
+view horse 1.2 0.1 16 40
+bot track:horse calm
+rec horse-charge
+tween battle.camYaw +0.5 14 linear
+wait 14
+cut

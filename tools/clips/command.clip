@@ -1,0 +1,34 @@
+# The battle you command: drawing up the line, then giving the orders.
+quick SERGEANTS; Hour=15; Player.Men=360; Enemy.Men=360; Ground=Hills; Layout=Ridge
+wait 1.5
+rec command-deploy
+wait 0.5
+tween battle.camYaw +0.35 3
+move 0.55 0.35 2
+wait 1
+begin
+wait 4.5
+cut
+state
+move 0.6 0.42
+key Tab
+wait 1
+rec command-orders
+tween battle.zoom 80 2
+wait 0.8
+key C
+move 0.72 0.2 1
+wait 1.5
+tween battle.camYaw +0.4 5
+wait 5
+cut
+until contact 60
+move 0.72 0.2
+bot track:clash
+set battle.camPitch 0.6
+set battle.zoom 55
+wait 1.5
+rec command-melee
+tween battle.camYaw +0.5 8
+wait 8
+cut

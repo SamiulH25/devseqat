@@ -1,0 +1,44 @@
+# The lines meet, seen from outside: no HUD, the camera low and moving.
+quick OPEN FIELD; Hour=17.5; Player.Companies=citadel_sentinels:60+iron_legionaries:60+marshal_guard:60+silver_pikes:60+heavy_arbalests:60; Enemy.Companies=grand_blademasters:60+royal_halberdiers:60+dread_cleavers:60+rose_mauls:50+royal_yeomen:60; Ground=Meadow
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until time 5
+view mine 1.9 0.12 26 34
+bot track:mine calm
+rec wide-advance
+tween battle.camYaw -0.5 6 linear
+wait 6
+cut
+until arrows 14
+view bows 1.1 0.16 12 44
+bot track:bows calm
+rec wide-volley
+tween battle.camYaw +0.3 4 linear
+wait 4
+cut
+until contact 110
+view clash 1.45 0.24 12 36
+bot track:clash calm
+rec wide-clash-low
+tween battle.camYaw +0.35 7 linear
+wait 7
+cut
+until dead 60
+view clash 0.7 0.42 44 36
+bot track:clash calm
+rec wide-clash-crane
+tween battle.zoom 18 8
+tween battle.camPitch 0.16 8
+tween battle.camYaw +0.6 8
+wait 8
+cut
+until dead 120
+view clash 1.57 0.3 9 40
+bot track:clash calm
+rec wide-clash-close
+tween battle.camYaw +0.25 5 linear
+wait 5
+cut

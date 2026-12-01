@@ -1,0 +1,26 @@
+quick TOWN SIEGE; Hour=12; Player.Companies=iron_legionaries:60+citadel_sentinels:60+royal_halberdiers:60+guild_sharpshooters:50+marshal_guard:60; Enemy.Companies=royal_yeomen:50+royal_halberdiers:70+grand_blademasters:50
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+view wall 0.5 0.25 60 40
+rec siege-approach
+tween battle.camYaw +0.4 6
+tween battle.zoom 42 6
+wait 6
+cut
+until contact 12
+view wall 0.4 0.3 32 38
+bot track:wall calm
+rec siege-wall
+tween battle.camYaw +0.5 8
+wait 8
+cut
+ff 12
+view clash 0.5 0.3 24 38
+bot track:clash calm
+rec siege-breach
+tween battle.camYaw -0.5 8
+wait 8
+cut

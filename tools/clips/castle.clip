@@ -1,0 +1,21 @@
+quick GREAT CASTLE; Hour=8; Player.Companies=grand_blademasters:70+royal_halberdiers:70+dread_cleavers:60+royal_yeomen:60+grand_blademasters:60; Enemy.Companies=sun_templars:60+sun_arbalests:50+pilgrim_guard:60; Player.Faction=1; Trebuchets=3; Player.Tier=5; Enemy.Tier=3
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+ff 3
+view mine 0.3 0.3 70 45
+bot calm
+rec castle-engines
+tween battle.camPitch 0.16 7
+tween battle.zoom 50 7
+wait 7
+cut
+until contact 20
+view clash 0.6 0.32 30 38
+bot track:clash calm
+rec castle-assault
+tween battle.camYaw +0.5 8
+wait 8
+cut

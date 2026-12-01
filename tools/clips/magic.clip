@@ -1,0 +1,30 @@
+quick ARCANA; Hour=17.8; AuraTier=5; Tide=3; Player.Companies=citadel_sentinels:50+marshal_guard:50+galdr_masters:24+royal_yeomen:30; Enemy.Companies=grand_blademasters:50+royal_halberdiers:50+crimson_crones:24+guild_alchemists:20
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until near 70
+view clash 0.9 0.32 24 42
+bot track:clash calm
+rec magic-field
+tween battle.camYaw +0.8 12 linear
+wait 12
+cut
+cursor on
+do fight foot
+do champion lily_wardens
+do close
+set battle.fieldDist 5
+bot foot hardy calm blade
+ff 0.4
+rec magic-aura
+wait 4
+key U
+wait 3
+key I
+wait 4
+key L
+wait 1
+cut
+state

@@ -1,0 +1,28 @@
+quick MONSTERS; Hour=17.4; Ground=Taiga; Layout=Open; Player.Faction=6; Player.Companies=sun_templars:60+hammers_of_the_sun:50+pilgrim_guard:50+battle_priests:14; Enemy.Companies=skeleton:90+ghoul:30+wight:14+necromancer:4+death_knight:6; AuraTier=4
+begin
+wait 2
+key C
+set battle.hudHidden true
+cursor off
+until contact 40
+view clash 1.4 0.24 13 38
+bot track:clash calm
+rec undead-clash
+tween battle.camYaw +0.5 8 linear
+wait 8
+cut
+cursor on
+do fight foot
+do champion hammers_of_the_sun
+do close
+set battle.fieldDist 4.8
+bot foot hardy calm blade
+ff 0.4
+rec undead-captain
+wait 3
+key U
+wait 4
+key L
+wait 6
+cut
+state

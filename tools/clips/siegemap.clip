@@ -1,0 +1,20 @@
+load test-07-siege
+until Map
+wait 1
+do dress The Iron Company
+do clear
+do hour 14
+do siege
+wait 1
+rec siege-panel
+move 0.5 0.5 0.8
+wait 2
+cut
+move 0.6 0.7
+do assault
+cursor on
+wait 2
+rec siege-deploy
+tween battle.camYaw +0.2 4
+wait 4
+cut

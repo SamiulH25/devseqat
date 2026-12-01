@@ -1,0 +1,120 @@
+# The trailer's opening: the front rank goes in, seen from inside it.
+quick OPEN FIELD; Hour=16.6; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+until gap 34
+view front 2.75 0.1 7.5 46
+bot track:front calm
+slow 0.8
+rec o-face
+tween battle.camYaw +0.25 5 linear
+wait 5
+cut
+slow 1
+quick OPEN FIELD; Hour=16.6; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+until gap 32
+view front 1.15 0.1 7.5 44
+bot track:front calm
+slow 0.9
+rec o-side
+tween battle.camYaw -0.2 5 linear
+wait 5
+cut
+slow 1
+quick OPEN FIELD; Hour=16.6; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+until gap 36
+view front 0.3 0.26 8 54
+bot track:front calm
+slow 0.9
+rec o-behind
+wait 6
+cut
+slow 1
+quick OPEN FIELD; Hour=16.6; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+until gap 6
+view meet 1.5 0.22 9.5 40
+bot calm
+slow 0.4
+rec o-meet
+tween battle.zoom 7.5 7 linear
+wait 7
+cut
+slow 1
+quick OPEN FIELD; Hour=16.6; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+until gap 18
+do fight foot
+do champion marshal_guard
+do join
+set battle.hudHidden true
+set battle.fieldDist 4.2
+bot foot hardy calm
+slow 1
+rec o-captain
+wait 6
+cut
+slow 1
+quick OPEN FIELD; Hour=7.2; Ground=Hills; Layout=Open; Player.Faction=0; Enemy.Faction=1; Player.Companies=citadel_sentinels:70+citadel_sentinels:70+iron_legionaries:70+marshal_guard:70+citadel_sentinels:70+iron_legionaries:70; Enemy.Companies=grand_blademasters:70+grand_blademasters:70+dread_cleavers:70+rose_mauls:70+dread_cleavers:70+grand_blademasters:70
+begin
+wait 2
+key OemSemicolon
+set battle.hudHidden true
+cursor off
+view front 3.6 0.1 7.5 40
+bot track:front calm
+slow 1
+rec o-ready
+wait 4
+cut
+slow 1
+load test-05-sandbox
+until Map
+wait 1
+do dress The Raven Company
+do clear
+stage campmen
+do hour 20
+wait 0.4
+key C
+wait 1
+rec o-fires
+wait 4
+cut
+move 0.48 0.46 0.2
+click
+wait 1
+seen
+rec o-man
+wait 4
+cut
+key Esc
+key Esc
+do clear
+stage roll
+cursor off
+wait 0.5
+rec o-roll
+wait 3
+cut

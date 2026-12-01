@@ -1,0 +1,13 @@
+quick CAVALRY; Hour=7; Player.Men=200; Enemy.Men=200; Player.Faction=4; Enemy.Faction=1; Enemy.Tier=1; Road=lance; Ground=Steppe
+begin
+wait 2
+key C
+do champion storm_riders
+bot ride hardy calm
+set battle.fieldDist 5
+until near 45
+key Q 0.06
+rec ride-lance
+wait 14
+cut
+state

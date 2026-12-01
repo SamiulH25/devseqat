@@ -1,0 +1,18 @@
+# One against three in the lists, then one on one.
+quick DUEL; DuelEnemies=3; Enemy.Faction=2; Enemy.Tier=2; Player.Tier=5; Hour=17
+until near 7
+do fight foot
+do champion thorn_knights
+bot foot hardy
+rec duel-1v3
+wait 7.5
+cut
+state
+quick DUEL; Road=great; Enemy.Faction=4; Enemy.Tier=3; Hour=8; Ground=Highlands
+until near 6
+do fight foot
+do champion thorn_knights
+bot foot hardy
+rec duel-greatsword
+wait 12
+cut

@@ -1,0 +1,20 @@
+quick OPEN FIELD; Hour=16.8; Ground=Hills; Layout=Open; Player.Companies=citadel_sentinels:60+marshal_guard:60+paladin_knights:40; Enemy.Companies=brevon_fyrd:60+manor_foot:60+commons_bowmen:40
+begin
+wait 2
+key OemSemicolon
+until contact 30
+view clash 1.0 0.24 22 40
+set battle.hudHidden true
+cursor off
+bot track:foes calm
+until dead 70
+rec victory-rout
+tween battle.camYaw +0.5 8 linear
+wait 8
+cut
+set battle.hudHidden false
+cursor on
+until winner
+rec victory-result
+wait 7
+cut

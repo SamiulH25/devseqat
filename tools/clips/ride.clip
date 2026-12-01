@@ -1,0 +1,13 @@
+# The captain's horse: the gallop in, blows from the saddle.
+quick CAVALRY; Hour=16; Player.Men=240; Enemy.Men=200; Player.Faction=0; Enemy.Faction=3; Enemy.Tier=2; Player.Tier=5; Road=sword
+begin
+wait 2
+key C
+do champion paladin_knights
+bot ride hardy calm
+set battle.fieldDist 5
+wait 1
+rec ride-charge
+wait 22
+cut
+state

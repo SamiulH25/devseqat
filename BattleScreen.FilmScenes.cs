@@ -70,7 +70,7 @@ partial class BattleScreen
         f.Add(Say(l[7], () => Cam(Star.Pos, 1.1f, 0.10f, 5.2f, 44, 0.8f), turn: 0.12f) with
         {
             Cut = true, Whip = 0.8f, Hand = 2, Track = () => Star.Pos, Grip = 12, Stems = Mid, Cues = new (float, Action)[] { (0.1f, () => Cry(Cue.GoblinShriek)), (1.4f, Stamp) },
-            Note = ("KOBS", "COUNT THEM, THEN\nCOUNT YOUR SPOONS", 1.4f, () => Star, 0.5f),
+            Note = ("KOBS", "KILL THE FIRST TEN AND\nTHE REST WILL RUN", 1.4f, () => Star, 0.5f),
         });
         f.Add(Say(l[8], At(Place.Wyrms, () => Cam(Star.Pos, 0.9f, -0.02f, 13, 46, 4)), turn: -0.10f) with
         {

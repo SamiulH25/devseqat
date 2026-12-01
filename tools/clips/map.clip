@@ -1,0 +1,49 @@
+load test-05-sandbox
+until Map
+wait 1
+do dress The Raven Company
+do clear
+do hour 9
+do hour 8
+do near town -30 24
+set map.yaw 1.2
+set map.zoom 62
+set map.pitch 0.62
+set map.focus me
+set map.follow true
+wait 1
+rec map-march
+place town
+wait 0.2
+click
+key 1
+wait 1
+tween map.zoom 110 7
+tween map.yaw +0.5 7
+wait 7
+cut
+key Space
+do clear
+do hour 11
+set map.follow false
+set map.focus me
+set map.zoom 600
+set map.pitch 1.05
+move 0.5 0.55
+wait 1
+rec map-continent
+tween map.zoom 70 7
+tween map.pitch 0.6 7
+wait 8
+cut
+cursor off
+do hour 7
+move 0.5 0.3
+set map.zoom 90
+set map.focus town
+wait 0.5
+key 2
+rec map-timelapse
+tween map.yaw +0.5 10 linear
+wait 10
+cut
