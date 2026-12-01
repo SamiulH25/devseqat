@@ -772,7 +772,7 @@ sealed partial class Puppet3D
         if (!lm.FullEnclosedHelm)
         {
             if (lm.IsHumanFace && (Lod >= 0.60f || lm.Woman) && kit.HasFaces)
-                EmitHumanHead(look, lm, Variety.Seed(u), headPos, hR, hU, hF, HeadSize(lm));
+                EmitHumanHead(look, lm, Variety.Seed(u), headPos, hR, hU, hF, HeadSize(lm), Motion.Blink(Variety.Seed(u), Now, u.Dead ? Now - u.DiedAt : -1));
             else
                 EmitLocal(lm.Head, headPos, hR, hU, hF, HeadScale, HeadScale, HeadScale);
         }
@@ -1293,7 +1293,7 @@ sealed partial class Puppet3D
         if (!lm.FullEnclosedHelm && (Detail == 0 || lm.Helm.Length == 0))
         {
             if (lm.IsHumanFace && kit.HasFaces)
-                EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadSize(lm));
+                EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadSize(lm), Motion.Blink(Variety.Seed(u), Now, Now > 0 ? Now - u.DiedAt : 9));
             else
                 EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
         }

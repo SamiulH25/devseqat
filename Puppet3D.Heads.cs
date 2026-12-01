@@ -11,7 +11,7 @@ sealed partial class Puppet3D
     /// The fur a painted person wears: brown, a ruler's ermine.
     static Vector3 FurOf(Look look) => Variety.UnpackFeatures(look.Features).Crown ? Rgb(236, 230, 214) : Rgb(132, 96, 62);
 
-    void EmitHumanHead(Look look, MeshKit3D.LookMeshes lm, int seed, Vector3 pos, Vector3 rx, Vector3 uy, Vector3 fz, float hs = 1f)
+    void EmitHumanHead(Look look, MeshKit3D.LookMeshes lm, int seed, Vector3 pos, Vector3 rx, Vector3 uy, Vector3 fz, float hs = 1f, int lid = 0)
     {
         int style = look.Visage >= 0 ? Variety.Parts(look.Visage).Style : 0;
         var feat = look.Features >= 0 ? Variety.UnpackFeatures(look.Features) : Variety.DeriveFeatures(seed, style);
@@ -22,10 +22,10 @@ sealed partial class Puppet3D
         if (!ShadowOnly)
         {
             var eye = PortraitPainter.EyeColours[Math.Clamp(feat.Eye, 0, PortraitPainter.EyeColours.Length - 1)].ToVector3();
-            palCols[0] = Rgb(244, 240, 232) * tv;
-            palCols[11] = Vector3.Lerp(eye, Vector3.One, 0.14f) * tv;
-            palCols[12] = feat.Female ? Vector3.Lerp(skin * 0.80f, Rgb(184, 70, 74) * tv, 0.55f) : Vector3.Lerp(skin * 0.70f, Rgb(158, 62, 62) * tv, 0.34f);
-            palCols[13] = Vector3.Lerp(saved10, Rgb(58, 42, 40) * tv, 0.6f) * 1.1f;
+            palCols[0] = Vector3.Lerp(Rgb(214, 204, 192) * tv, skin, 0.38f); // never whiter than the face can carry: bright whites stare
+            palCols[11] = eye * 0.92f * tv;
+            palCols[12] = feat.Female ? Vector3.Lerp(skin * 0.84f, Rgb(178, 78, 76) * tv, 0.40f) : Vector3.Lerp(skin * 0.80f, Rgb(158, 72, 66) * tv, 0.20f);
+            palCols[13] = Vector3.Lerp(Vector3.Lerp(saved10, Rgb(58, 42, 40) * tv, 0.6f) * 1.1f, skin, 0.22f); // lid and pupil carry some skin, or small eyes are black holes
             float grey = look.Features >= 0 ? Math.Clamp((feat.Age - 40) / 25f, 0, 0.88f) : 0;
             palCols[10] = Vector3.Lerp(saved10, Rgb(204, 202, 198) * tv, grey);
             palDirty = true;
@@ -36,10 +36,11 @@ sealed partial class Puppet3D
         if (Lod >= 0.75f)
         {
             Put(set.Nose[Math.Clamp(feat.Nose, 0, 2)]);
+            if (lid > 0 && !ShadowOnly) Put(set.Lid[Math.Min(lid, 2) - 1]);
             Put(set.Brow[Math.Clamp(feat.Brow, 0, 2)]);
             if (feat.Scar > 0 && feat.Scar < kit.ScarStyle.Length)
             {
-                if (!ShadowOnly) { palCols[12] = Vector3.Lerp(skin, Rgb(150, 56, 60) * tv, 0.70f); palDirty = true; }
+                if (!ShadowOnly) { palCols[12] = Vector3.Lerp(skin, Rgb(150, 66, 62) * tv, 0.45f); palDirty = true; }
                 Put(kit.ScarStyle[feat.Scar]);
             }
         }

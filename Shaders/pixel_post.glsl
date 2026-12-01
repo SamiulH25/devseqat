@@ -172,7 +172,7 @@ void main()
             {
                 vec4 shSample = texture2D(NormDepth, puv + rayStep * float(s));
                 float diff = shSample.a - ndC.a;
-                if (shSample.a > 0.005 && diff > 0.0022 && diff < 0.028)
+                if (shSample.a > 0.005 && diff > 0.0022 + 0.0060 * smoothstep(0.80, 0.92, ndC.a) && diff < 0.028)
                 {
                     contactSh = max(contactSh, 1.0 - float(s - 1) * 0.16);
                 }

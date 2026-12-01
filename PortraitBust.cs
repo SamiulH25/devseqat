@@ -22,7 +22,7 @@ sealed partial class Bust
     /// Head measures in pixels: half width at the eyes, the chin's share of it, how late the jaw tapers; rows of the
     /// skull top, eyes, nose tip, mouth and chin; half the gap between the eyes; half widths of mouth, neck and shoulders.
     readonly float wd, chinW, jawE;
-    readonly int topY = 17, eyeY = 46, tipY, mouthY, chinY, eyeDx, mouthW, neckW, shW;
+    readonly int topY = 18, eyeY = 47, tipY, mouthY, chinY, eyeDx, mouthW, neckW, shW;
     readonly bool male;
 
     public Bust(Face f)
@@ -34,14 +34,14 @@ sealed partial class Bust
         float grey = Math.Clamp((f.Age - 40) / 25f, 0, 0.88f);
         hair = Color.Lerp(Variety.Hairs[f.Hair], new Color(204, 202, 198), grey);
         wd = (male ? 20.5f : 18.5f) + (f.Jaw == 0 ? 0.8f : f.Jaw == 2 ? -0.8f : 0) + (Hs(20) - 0.5f) * 1.6f;
-        chinW = (f.Jaw == 0 ? 0.72f : f.Jaw == 1 ? 0.60f : 0.47f) - (male ? 0 : 0.10f);
+        chinW = (f.Jaw == 0 ? 0.68f : f.Jaw == 1 ? 0.58f : 0.48f) - (male ? 0 : 0.08f);
         jawE = f.Jaw == 0 ? 2.5f : f.Jaw == 1 ? 1.9f : 1.45f;
-        tipY = eyeY + 9 + f.Nose * 2;
-        mouthY = tipY + 7 - (f.Nose == 2 ? 1 : 0);
-        chinY = eyeY + 30 + (f.Nose == 2 ? 1 : 0);
+        tipY = eyeY + 9 + f.Nose;
+        mouthY = tipY + 7;
+        chinY = eyeY + (male ? 28 : 27);
         eyeDx = (male ? 9 : 8) + (Hs(21) > 0.7f ? 1 : 0);
-        mouthW = (male ? 6 : 5) + (Hs(22) > 0.6f ? 1 : 0);
-        neckW = male ? (f.Jaw == 0 ? 11 : 10) : 8;
+        mouthW = (male ? 7 : 6) + (Hs(22) > 0.6f ? 1 : 0);
+        neckW = male ? (f.Jaw == 0 ? 13 : f.Jaw == 1 ? 12 : 11) - (f.Age < 24 ? 1 : 0) : 9;
         shW = male ? 35 : 29;
     }
 
@@ -120,7 +120,7 @@ sealed partial class Bust
         if (y < topY || y > chinY) return -1;
         if (y <= eyeY) { float t = (eyeY - y) / (eyeY - topY); return wd * MathF.Pow(1 - MathF.Pow(t, 2.4f), 1 / 2.4f); }
         float s = (y - eyeY) / (chinY - eyeY);
-        return wd * MathHelper.Lerp(1, chinW, MathF.Pow(s, jawE)) * MathF.Sqrt(1 - MathF.Pow(s, 8));
+        return wd * MathHelper.Lerp(1, chinW, MathF.Pow(s, jawE)) * MathF.Sqrt(1 - MathF.Pow(s, 5));
     }
 
     /// The face's height towards the viewer: a dome with brow ridge, eye sockets, nose, cheekbones, muzzle and chin on it.
@@ -136,11 +136,11 @@ sealed partial class Bust
         float n0 = eyeY - 4;
         if (y > n0 && y < tipY + 4)
         {
-            float s = Math.Clamp((y - n0) / (tipY - n0), 0, 1), wN = 1.5f + 1.5f * s + (f.Nose == 0 ? 0.3f : 0);
+            float s = Math.Clamp((y - n0) / (tipY - n0), 0, 1), wN = 1.4f + 1.0f * s + (f.Nose == 0 ? 0.3f : 0);
             float fall = y <= tipY ? 1 : MathF.Exp(-(y - tipY) * (y - tipY) / 3f);
-            z += (1.1f + 4.4f * s * s) * MathF.Exp(-dx * dx / (2 * wN * wN)) * fall;
+            z += (1.0f + (male ? 2.8f : 2.0f) * s * s) * MathF.Exp(-dx * dx / (2 * wN * wN)) * fall;
         }
-        z += 1.5f * G(a - 4, y - (tipY - 0.5f), 1.8f, 1.8f);
+        z += (male ? 0.8f : 0.4f) * G(a - 3.4f, y - (tipY - 0.5f), 1.5f, 1.5f);
         z += (1.5f + age * 0.8f) * G(a - 13, y - (eyeY + 7), 6, 4.5f);
         z -= (0.5f + age * 1.5f + (f.Jaw == 2 ? 0.5f : 0)) * G(a - 12, y - (mouthY - 1), 4, 5);
         z += 1.3f * G(dx, y - mouthY, 9, 5);
@@ -161,12 +161,12 @@ sealed partial class Bust
                 if (a > HeadHalf(fy)) continue;
                 var n = Vector3.Normalize(new Vector3(Z(fx - 0.5f, fy) - Z(fx + 0.5f, fy), Z(fx, fy - 0.5f) - Z(fx, fy + 0.5f), 1));
                 float t = 0.20f + 0.80f * MathF.Max(0, Vector3.Dot(n, Light));
-                t -= 0.15f * G(dx - 4.5f, fy - (tipY - 4), 2.2f, 5); // the nose's shadow
+                t -= 0.10f * G(dx - 3.6f, fy - (tipY - 4), 2.2f, 5); // the nose's shadow
                 t -= 0.22f * G(dx - 0.5f, fy - (tipY + 2.4f), 4, 1.1f); // under the nose
                 t -= 0.08f * G(dx, fy - (mouthY + 4.6f), 4, 1.1f); // under the lip
                 t -= 0.10f * G(a - eyeDx, fy - (eyeY - 3), 6, 1.5f); // under the brow
                 if (f.Mood == 3) t -= 0.06f * G(a - eyeDx, fy - eyeY, 7, 4);
-                if (!male || f.Age < 20) t = MathHelper.Lerp(t, 0.72f, 0.28f); // a softer face
+                t = MathHelper.Lerp(t, 0.71f, !male ? 0.42f : f.Age < 24 ? 0.36f : 0.24f); // fill light: softest on the young and on women
                 Color col = Tone(skin, Q(t, x, y), SkinShade);
                 float blush = G(a - 12, fy - (eyeY + 9), 5, 3.5f) + 0.7f * G(dx, fy - (tipY - 1), 2.5f, 2.5f);
                 if (blush > 0.45f) col = Color.Lerp(col, new Color(204, 92, 84), !male || f.Age < 22 || f.Mood == 0 ? 0.16f : 0.09f);
@@ -220,94 +220,102 @@ sealed partial class Bust
 
     // ---------- features ----------
 
+    /// An eye by mood, row by row from the lid down, the nose's side first. L lash, w the white in the lid's shadow, W the white,
+    /// D the iris under the lid, I the iris, P the pupil, s the lower lid. The lid always cuts the iris and the iris meets
+    /// the lower lid: an iris with white all round it stares.
+    static readonly string[][] EyeShapes =
+    {
+        new[] { "..LLLLL..", ".LwDDDwL.", ".WWIPIWWL", "..sssss.." },
+        new[] { "..LLLLL..", ".LwDDDwL.", ".WWDPDWWL", "..sIIIs.." },
+        new[] { ".........", "..LLLLLL.", ".LwDPDwwL", "..sIIIs.." },
+        new[] { ".........", ".LLLLLL..", ".LwDPDwLL", "..sIIIs.." },
+    };
+
     void Eyes()
     {
-        int lid = f.Mood >= 2 ? 1 : 0, low = f.Mood == 3 ? 1 : 0;
-        Color lash = Color.Lerp(Tone(skin, 0, SkinShade), Ink, male ? 0.55f : 0.9f), iris = PortraitPainter.EyeColours[f.Eye];
+        Color lash = Color.Lerp(Tone(skin, 0, SkinShade), Ink, male ? 0.45f : 0.75f), iris = PortraitPainter.EyeColours[f.Eye];
+        Color white = Color.Lerp(new Color(226, 216, 204), skin, 0.30f), low = Tone(skin, 2, SkinShade);
+        var shape = EyeShapes[Math.Clamp(f.Mood, 0, 3)];
+        int lid = f.Mood >= 2 ? 1 : 0;
         for (int k = -1; k <= 1; k += 2)
         {
             int ex = Cx + k * eyeDx + (k > 0 ? -1 : 0);
-            float dim = k > 0 ? 0.93f : 1;
-            for (int j = -4; j <= 4; j++) // j runs outwards from the nose
-            {
-                int x = ex + k * j, aj = Math.Abs(j);
-                int top = eyeY - 2 + (aj == 4 ? 2 : aj == 3 ? 1 : 0) + lid, bot = eyeY + 1 - (aj == 4 ? 1 : 0) - (aj <= 3 ? low : 0);
-                if (j == 4 && f.Mood == 0) bot -= 0;
-                if (top > bot) top = bot;
-                for (int y = top; y <= bot; y++)
+            for (int row = 0; row < 4; row++)
+                for (int j = -4; j <= 4; j++) // j runs outwards from the nose
                 {
-                    Color c = Mul(new Color(244, 240, 232), dim);
-                    bool inIris = aj <= 1 || aj == 2 && y >= eyeY - 1 && y <= eyeY;
-                    if (inIris) c = y <= eyeY - 2 + lid ? Mul(iris, 0.62f) : y >= eyeY + 1 ? Color.Lerp(iris, Color.White, 0.3f) : Color.Lerp(iris, Color.White, 0.1f);
-                    if (j == 0 && y >= eyeY - 1 && y <= eyeY) c = new Color(14, 10, 16);
-                    Put(x, y, c, HeadM);
+                    char c = shape[row][j + 4];
+                    if (c == '.') continue;
+                    Put(ex + k * j, eyeY - 2 + row, c switch
+                    {
+                        'L' => lash,
+                        'w' => Mul(white, 0.76f),
+                        'W' => k > 0 ? Mul(white, 0.94f) : white,
+                        'D' => Color.Lerp(Mul(iris, 0.62f), Ink, 0.25f),
+                        'I' => iris,
+                        'P' => new Color(16, 11, 16),
+                        _ => low,
+                    }, HeadM);
                 }
-                Put(x, top - 1, lash, HeadM);
-                if (!male && j >= 1) Put(x, top - 2 + (j >= 3 ? 1 : 0), lash, HeadM); // a darker lash
-                if (aj <= 3) Crease(x, top - 3 - (aj <= 1 ? 1 : 0), male ? 0.88f : 0.92f); // the fold of the lid
-                if (j >= 0 && j <= 3) Crease(x, bot + 1, 0.80f);
-                else if (j >= -2) Crease(x, bot + 1, 0.9f);
-                if (f.Age > 46 && aj <= 2) Crease(x, bot + 3, 0.86f); // bags
-                if (f.Mood == 0 && aj <= 2) Crease(x, bot + 2, 0.93f); // the cheek lifts in a smile
-            }
-            Put(ex - 1, eyeY - 1 + lid, new Color(252, 252, 248), HeadM); // the light in the eye
-            if (!male) { Put(ex + k * 5, eyeY - 1 + lid, lash, HeadM); Put(ex + k * 5, eyeY - 2 + lid, lash, HeadM); }
-            if (f.Age > 42) { Crease(ex + k * 6, eyeY + 1, 0.84f); Crease(ex + k * 7, eyeY + 2, 0.84f); Crease(ex + k * 6, eyeY - 2, 0.86f); }
+            Put(ex - 1, eyeY - 1 + lid, Color.Lerp(iris, Color.White, 0.62f), HeadM); // the light in the eye
+            for (int j = -2; j <= 3; j++) Crease(ex + k * j, eyeY - 4 + lid + (j == 3 ? 1 : 0), male ? 0.88f : 0.92f); // the fold of the lid
+            if (f.Age > 46) for (int j = -2; j <= 2; j++) Crease(ex + k * j, eyeY + 3 + (Math.Abs(j) < 2 ? 1 : 0), 0.90f); // bags
+            if (!male) Put(ex + k * 5, eyeY - 1 + lid, lash, HeadM); // a longer lash
+            if (f.Age > 42) { Crease(ex + k * 6, eyeY + 1, 0.88f); Crease(ex + k * 7, eyeY + 2, 0.88f); }
         }
     }
 
     void Brows()
     {
-        Color browC = Color.Lerp(hair, new Color(56, 38, 30), 0.35f);
-        int by = eyeY - 7 + (f.Mood == 0 ? -1 : f.Mood >= 2 ? 1 : 0);
+        Color browC = Color.Lerp(Color.Lerp(hair, new Color(56, 38, 30), 0.35f), skin, male ? 0.06f : 0.20f);
+        int by = eyeY - 6 + (f.Mood == 0 ? -1 : f.Mood == 3 ? 1 : 0);
         for (int k = -1; k <= 1; k += 2)
         {
             int ex = Cx + k * eyeDx + (k > 0 ? -1 : 0);
-            for (int j = -5; j <= 6; j++)
+            for (int j = -4; j <= 6; j++)
             {
-                int y = by - (j >= -2 && j <= 4 ? 1 : 0) + (j >= 5 ? j - 4 : 0);
-                if (f.Mood == 2 && j <= -2) y += 1;
-                if (f.Mood == 3) y += j <= -3 ? 2 : j <= 0 ? 1 : j >= 4 ? -1 : 0;
-                if (f.Mood == 0 && j <= -3) y -= 1;
-                int th = f.Brow == 0 ? (j >= -3 && j <= 1 ? 2 : 1) : f.Brow == 1 ? (j >= 4 ? 1 : 2) : j >= 5 ? 2 : 3;
-                if (!male) th = Math.Max(1, th - 1);
-                for (int i = 0; i < th; i++) Put(ex + k * j, y - i, Tone(browC, i == th - 1 && th > 1 ? 2 : 1), HeadM);
+                int y = by - (j >= (male ? 0 : 1) && j <= 4 ? 1 : 0) + (j == 6 ? 1 : 0);
+                if (f.Mood == 2 && j <= -2) y++;
+                if (f.Mood == 3) y += j <= -2 ? 1 : j >= 3 ? -1 : 0;
+                int th = f.Brow == 0 ? (j <= 2 ? 2 : 1) : f.Brow == 1 ? (j >= 4 ? 1 : 2) : j >= 5 ? 2 : 3;
+                if (!male) th = j >= 4 ? 1 : Math.Min(th, j >= -2 && (f.Brow == 2 || j <= 1) ? 2 : 1);
+                for (int i = 0; i < th; i++) Put(ex + k * j, y - i, Tone(browC, j == -4 || i == th - 1 && th > 1 ? 2 : 1), HeadM);
             }
         }
     }
 
     void Nose()
     {
-        Color dark = Tone(skin, 0, SkinShade);
-        Put(Cx - 3, tipY + 1, dark, HeadM); Put(Cx - 2, tipY + 1, dark, HeadM);
-        Put(Cx + 1, tipY + 1, dark, HeadM); Put(Cx + 2, tipY + 1, dark, HeadM);
-        for (int y = tipY - 1; y <= tipY; y++) { Crease(Cx - 5, y, 0.84f); Crease(Cx + 4, y, 0.8f); }
-        Put(Cx - 1, tipY - 2, Tone(skin, 5, SkinShade), HeadM);
-        Put(Cx - 1, tipY - 3, Tone(skin, 4, SkinShade), HeadM);
+        // Only nostrils, a wing each side and the light on the tip: a nose seen from the front is mostly shade.
+        Color dark = Color.Lerp(Tone(skin, 1, SkinShade), Tone(skin, 0, SkinShade), 0.6f);
+        Put(Cx - 3, tipY + 1, dark, HeadM); Put(Cx + 2, tipY + 1, dark, HeadM);
+        Put(Cx - 2, tipY + 1, Tone(skin, 1, SkinShade), HeadM); Put(Cx + 1, tipY + 1, Tone(skin, 1, SkinShade), HeadM);
+        Crease(Cx - 4, tipY, 0.88f); Crease(Cx + 3, tipY, 0.84f);
+        Put(Cx - 1, tipY - 1, Tone(skin, 4, SkinShade), HeadM);
+        Put(Cx - 1, tipY - 2, Tone(skin, 4, SkinShade), HeadM);
     }
 
     void Mouth()
     {
         int my = mouthY, mw = mouthW;
         bool thin = f.Age > 56 || male && Hs(23) < 0.35f;
-        Color lipU = Color.Lerp(Tone(skin, 1, SkinShade), new Color(150, 50, 56), male ? 0.30f : 0.58f);
-        Color lipL = Color.Lerp(Tone(skin, 2, SkinShade), new Color(200, 88, 88), male ? 0.26f : 0.55f);
-        Color line = Mul(lipU, 0.5f);
+        Color lipU = Color.Lerp(Tone(skin, 2, SkinShade), new Color(150, 56, 56), male ? 0.22f : 0.42f);
+        Color lipL = Color.Lerp(skin, new Color(186, 84, 80), male ? 0.26f : 0.46f);
+        Color line = Color.Lerp(Mul(lipU, 0.48f), SkinShade, 0.2f);
+        // The line of the mouth: its ends lift a pixel or two in a smile and drop in anger; the middle dips a little.
+        int Lift(int aj) => f.Mood == 0 ? (aj >= mw - 1 ? -2 : aj >= mw - 3 ? -1 : 0) : f.Mood == 3 ? (aj >= mw - 2 ? 1 : 0) : 0;
         for (int j = -mw; j < mw; j++)
         {
             int aj = j < 0 ? -j - 1 : j; // 0 at the middle pair
-            int c = aj == mw - 1 ? (f.Mood == 0 ? -1 : f.Mood >= 2 ? 1 : 0) : aj == mw - 2 && f.Mood == 3 ? 1 : 0;
-            Put(Cx + j, my + c, line, HeadM);
-            if (aj == mw - 1 && f.Mood is 0 or 3) Put(Cx + j + (j < 0 ? -1 : 1), my + (f.Mood == 0 ? -2 : 2), line, HeadM);
-            if (aj <= mw - 3) Put(Cx + j, my - 1, lipU, HeadM);
-            if (!thin && aj >= 1 && aj <= mw - 5) Put(Cx + j, my - 2, lipU, HeadM);
-            if (aj <= mw - 3) Put(Cx + j, my + 1, lipL, HeadM);
-            if (!thin && aj <= mw - 5) Put(Cx + j, my + 2, lipL, HeadM);
+            int y = my + Lift(aj);
+            Put(Cx + j, y, aj == mw - 1 ? Color.Lerp(line, skin, 0.35f) : line, HeadM);
+            if (aj <= mw - 3 && !(thin && aj >= mw - 4)) Put(Cx + j, y - 1, lipU, HeadM);
+            if (!male && aj is 1 or 2) Put(Cx + j, y - 2, Color.Lerp(lipU, skin, 0.4f), HeadM);
+            if (aj <= mw - 4) Put(Cx + j, my + 1, lipL, HeadM);
+            if (!thin && aj <= mw - 5) Put(Cx + j, my + 2, Color.Lerp(lipL, skin, 0.25f), HeadM);
+            if (aj <= mw - 5) Crease(Cx + j, my + (thin ? 2 : 3), 0.88f);
         }
-        Put(Cx - 1, my + 1, Color.Lerp(lipL, Color.White, 0.3f), HeadM);
-        Put(Cx - 2, my + 1, Color.Lerp(lipL, Color.White, 0.18f), HeadM);
-        if (f.Mood == 0) { Crease(Cx - mw - 1, my - 2, 0.84f); Crease(Cx + mw, my - 2, 0.84f); }
-        if (f.Mood == 3) for (int j = -mw + 2; j < mw - 2; j++) Put(Cx + j, my + 1, Mul(lipL, 0.82f), HeadM);
+        Put(Cx - 1, my + 1, Color.Lerp(lipL, Color.White, 0.16f), HeadM);
+        if (f.Mood == 0) { Crease(Cx - mw - 1, my - 2, 0.88f); Crease(Cx + mw, my - 2, 0.88f); }
     }
 
     void Wrinkles()
@@ -336,7 +344,7 @@ sealed partial class Bust
                 Cut(x, y);
             }
         if (f.Scar == 2)
-            for (int i = 0; i < 12; i++) Cut(Cx - 17 + i, eyeY + 7 + i * 8 / 10);
+            for (int i = 0; i < 8; i++) Cut(Cx - 18 + i, eyeY + 5 + i * 8 / 10); // stops short of the mouth, or it reads as a smirk
     }
 
     // ---------- finish ----------

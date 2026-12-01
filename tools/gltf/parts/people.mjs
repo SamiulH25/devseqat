@@ -17,7 +17,7 @@ function measures(male, jaw = 1) {
   const m = {
     male, jaw, wd: (male ? 20.5 : 18.6) + (jaw === 0 ? 0.8 : jaw === 2 ? -0.8 : 0),
     chinW: (jaw === 0 ? 0.72 : jaw === 1 ? 0.60 : 0.47) - (male ? 0 : 0.10),
-    jawE: jaw === 0 ? 2.5 : jaw === 1 ? 1.9 : 1.45, eyeDx: male ? 9.2 : 8.8, mouthW: male ? 7.6 : 7.2,
+    jawE: jaw === 0 ? 2.5 : jaw === 1 ? 1.9 : 1.45, eyeDx: male ? 9.2 : 8.8, mouthW: male ? 7.4 : 6.2,
   };
   m.half = y => {
     if (y <= TOP) return 0; if (y >= CHIN) y = CHIN - 0.02;
@@ -91,9 +91,21 @@ class Geo {
     const o = g.toNonIndexed(); o.computeVertexNormals(); return o;
   }
 }
+/// Turns a head's normals toward those of a plain egg. Lit by its own planes a face breaks into patches a pixel wide
+/// (a speckled cheek, a mouth half in shade); lit nearly as one round thing it reads as a face.
+function round(g, soft) {
+  if (!soft) return g;
+  const p = g.attributes.position, n = g.attributes.normal, a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    b.set(p.getX(i) / 0.016, (p.getY(i) - 0.03) / 0.034, p.getZ(i) / 0.018).normalize();
+    a.set(n.getX(i), n.getY(i), n.getZ(i)).lerp(b, soft).normalize();
+    n.setXYZ(i, a.x, a.y, a.z);
+  }
+  return g;
+}
 /// A part made of (Geo, material, smooth) pieces.
 function part(root, name, build) {
-  addPart(root, name, (mesh) => build((geo, mat, smooth = false) => { if (geo.i.length) mesh(geo.geo(smooth), mat); }), { smooth: true });
+  addPart(root, name, (mesh) => build((geo, mat, smooth = false, soft = 0) => { if (geo.i.length) mesh(round(geo.geo(smooth || soft > 0), soft), mat); }), { smooth: true });
 }
 /// A tapering lock or braid along points, an oval cross-section.
 function lock(g, pts, { n = 5, shade = 1, tip = true } = {}) {
@@ -130,7 +142,7 @@ function head(put, m) {
   // Under the chin, back to the throat.
   const last = ring.map(t => g.v(at(m, 75.4, t), 0.72)), th = g.v([0, rowY(CHIN) + 0.020, 0.028], 0.62);
   for (let k = 0; k < ring.length; k++) g.face([last[k], last[(k + 1) % ring.length], th], [0, 0.02, 0.03]);
-  put(g, M.skin, true);
+  put(g, M.skin, true, 0.7);
   // Neck: a man's thick, a woman's slender, leaning a little forward.
   const nk = new Geo(), nr = male ? (m.jaw === 0 ? 0.074 : 0.069) : 0.052;
   nk.grid([[-0.085, 1, 0.66, 0], [-0.17, 1, 0.74, -0.006], [-0.235, 1.02, 0.90, -0.014], [-0.325, male ? 1.5 : 1.75, 0.94, -0.02]].map(([y, k, s, z]) =>
@@ -154,22 +166,36 @@ function eyes(put, m) {
   for (const k of [-1, 1]) {
     const P = (j, r, o) => onFace(m, k * (m.eyeDx + j), r, o);
     const strip = (g, cols, o, s) => g.grid([cols.map(([j, a]) => [P(j, a, o), s]), cols.map(([j, , b]) => [P(j, b, o), s])]);
-    strip(white, [[-5.0, 46.2, 47.2], [-2.6, 43.6, 48.4], [0, 42.8, 48.9], [2.6, 43.2, 48.7], [5.0, 45.2, 47.2]], 0.0055, 0.96);
-    strip(iris, [[-1.9, 43.1, 48.4], [1.9, 43.1, 48.4]], 0.0082, 1);
-    strip(dark, [[-0.9, 44.4, 47.2], [0.9, 44.4, 47.2]], 0.0104, 0.30);
-    const th = male ? 1.2 : 1.7;
-    strip(dark, [[-5.3, 46.2 - th * 0.7, 46.5], [-2.6, 43.7 - th, 43.9], [0, 42.9 - th, 43.2], [2.8, 43.3 - th, 43.6], [male ? 5.4 : 6.8, (male ? 45.4 : 43.6) - th * 0.7, 45.8]], 0.0094, male ? 0.62 : 0.34);
+    // An almond under a heavy lid: the lid cuts the iris and the iris meets the lower lid, so no white shows above or
+    // below it. The iris is drawn dark and the pupil broad: on the field an eye is only six or seven pixels across.
+    const top = male ? 44.6 : 44.2, th = male ? 1.5 : 1.6;
+    strip(white, [[-4.3, 46.6, 47.3], [-2.2, top + 0.5, 48.1], [0.2, top, 48.5], [2.5, top + 0.4, 48.3], [4.4, 46.1, 47.2]], 0.0055, 0.92);
+    strip(iris, [[-2.1, top + 0.1, 48.2], [2.1, top + 0.1, 48.4]], 0.0082, 1);
+    strip(dark, [[-1.1, top, 47.3], [1.1, top, 47.3]], 0.0104, 0.45);
+    strip(dark, [[-4.6, 46.4 - th * 0.5, 46.8], [-2.3, top + 0.5 - th, top + 0.8], [0.2, top - th, top + 0.4], [2.6, top + 0.4 - th, top + 0.8], [male ? 4.7 : 5.6, 46.0 - th * 0.7, 46.5]], 0.0112, male ? 0.85 : 0.70);
   }
-  put(white, M.neutral); put(iris, M.coat); put(dark, M.dark);
+  put(white, M.neutral, true, 1); put(iris, M.coat, true, 1); put(dark, M.dark, true, 1);
+}
+
+/// Eyelids laid over the open eyes for a blink: `shut` 1 closed, 0.5 half way down. The lid is skin, its edge the lash line.
+function lids(put, m, shut) {
+  const skin = new Geo(), dark = new Geo(), top = m.male ? 44.6 : 44.2, th = m.male ? 1.5 : 1.6;
+  const cols = [[-4.8, 46.2 - th * 0.5, 47.3], [-2.3, top + 0.4 - th, 48.3], [0.2, top - 0.1 - th, 48.8], [2.6, top + 0.3 - th, 48.6], [m.male ? 4.9 : 5.7, 45.8 - th * 0.7, 47.3]].map(([j, a, b]) => [j, a, lerp(Math.max(a + 0.6, top), b, shut)]);
+  for (const k of [-1, 1]) {
+    const row = (f, o, s) => cols.map(([j, a, b]) => [onFace(m, k * (m.eyeDx + j), f(a, b), o), s]);
+    skin.grid([row(a => a, 0.0122, 0.90), row((a, b) => (a + b) / 2, 0.0138, 0.94), row((a, b) => b, 0.0128, 0.86)]);
+    dark.grid([row((a, b) => b - (m.male ? 1.6 : 1.8), 0.0148, m.male ? 0.85 : 0.70), row((a, b) => b, 0.0146, m.male ? 0.85 : 0.70)]);
+  }
+  put(skin, M.skin, true, 1); put(dark, M.dark, true, 1);
 }
 
 function mouth(put, m) {
-  const g = new Geo(), w = m.mouthW, full = m.male ? 1 : 1.35;
+  const g = new Geo(), w = m.mouthW, full = m.male ? 0.8 : 1.0;
   const strip = (cols, o, s) => g.grid([cols.map(([j, a]) => [onFace(m, j, a, o), s]), cols.map(([j, , b]) => [onFace(m, j, b, o), s])]);
   strip([[-w * 0.8, 63.6, 64.1], [-w * 0.3, 64 - 1.7 * full, 64.1], [0, 64 - 1.25 * full, 64.1], [w * 0.3, 64 - 1.7 * full, 64.1], [w * 0.8, 63.6, 64.1]], 0.0060, 0.86);
   strip([[-w * 0.75, 64, 64.4], [-w * 0.35, 64, 64.6 + 1.5 * full], [w * 0.35, 64, 64.6 + 1.5 * full], [w * 0.75, 64, 64.4]], 0.0064, 1);
-  strip([[-w, 63.6, 64.3], [0, 63.5, 64.6], [w, 63.6, 64.3]], 0.0080, 0.42);
-  put(g, M.coatDark);
+  strip([[-w, 63.6, 64.3], [0, 63.5, 64.6], [w, 63.6, 64.3]], 0.0080, 0.58);
+  put(g, M.coatDark, true, 1);
 }
 
 /// Nose: 0 short, 1 straight, 2 long. A bridge and a tip with wings; the underside is in its own shadow.
@@ -178,11 +204,11 @@ function nose(put, m, kind) {
   const R = (r, w, z, s) => [[-w, 0.96], [-w * 0.34, 1], [w * 0.34, 1], [w, 0.96]].map(([x, k], i) => {
     const p = onFace(m, x, r, i === 0 || i === 3 ? -0.002 : z * hi); return [p, s * (i === 3 ? 0.88 : i === 0 ? 0.92 : 1)];
   });
-  const rows = [R(40.5, 2.0, 0.003, 0.97), R(46, 2.2, 0.013, 0.98), R(tip - 4.5, 2.8, 0.024, 1), R(tip - 1, wing, 0.036 + kind * 0.003, 1), R(tip + 0.9, wing * 0.96, 0.030 + kind * 0.002, 0.74)];
+  const rows = [R(40.5, 2.0, 0.003, 0.97), R(46, 2.2, 0.013, 0.98), R(tip - 4.5, 2.8, 0.024, 1), R(tip - 1, wing, 0.031 + kind * 0.003, 1), R(tip + 0.9, wing * 0.96, 0.027 + kind * 0.002, 0.80)];
   g.grid(rows);
-  const a = rows.at(-1).map(([p]) => g.v(p, 0.46)), c = g.v(onFace(m, 0, tip + 3.0, 0.003), 0.52);
+  const a = rows.at(-1).map(([p]) => g.v(p, 0.64)), c = g.v(onFace(m, 0, tip + 2.4, 0.003), 0.68);
   for (let k = 0; k < 3; k++) g.face([a[k], a[k + 1], c], [0, rowY(tip - 6), Z0 + 0.12]);
-  put(g, M.skin);
+  put(g, M.skin, true, 0.55);
 }
 
 function brows(put, m, kind) {
@@ -190,10 +216,10 @@ function brows(put, m, kind) {
   for (const k of [-1, 1]) {
     const cols = [[-5.2, 0.2, 0.8], [-2, -0.9, 1], [2.4, -1.3, 1], [6.2, 0.8, kind === 2 ? 0.75 : 0.4]];
     const P = (j, r, o) => onFace(m, k * (m.eyeDx + j), r, o);
-    const by = EYE - (male ? 6.6 : 7.4);
+    const by = EYE - (male ? 5.8 : 6.2);
     g.grid([cols.map(([j, d, t]) => [P(j, by + d - th * t, 0.004), 0.62]), cols.map(([j, d, t]) => [P(j, by + d - th * t * 0.4, 0.009), 0.60]), cols.map(([j, d]) => [P(j, by + d, 0.004), 0.50])]);
   }
-  put(g, M.hair);
+  put(g, M.hair, true, 0.8);
 }
 
 /// Where hair stops on the brow, in portrait rows, `dx` pixels from the middle (PortraitBust.Hairline).
@@ -312,7 +338,7 @@ function scar(put, kind) {
   const m = measures(true, 1), g = new Geo();
   const run = (pts, w, along) => g.grid([pts.map(([x, r]) => [onFace(m, x - (along ? 0 : w), r - (along ? w : 0), 0.0105), 1]), pts.map(([x, r]) => [onFace(m, x + (along ? 0 : w), r + (along ? w : 0), 0.0105), 1])]);
   if (kind === 1) { run([[13.2, 33], [11.8, 38], [10.8, 43]], 0.8, false); run([[9.4, 49], [8.2, 55]], 0.8, false); }
-  else run([[-17, 53], [-12, 56.5], [-6, 61]], 0.8, true);
+  else run([[-17, 52], [-13, 54.8], [-9, 57.5]], 0.8, true);
   put(g, M.coatDark);
 }
 
@@ -386,6 +412,7 @@ export function buildPeople(root) {
     ['broad', 'plain', 'narrow'].forEach((n, j) => part(root, `head_${s}${n}`, p => head(p, measures(male, j))));
     ['short', 'plain', 'long'].forEach((n, j) => part(root, `nose_${s}${n}`, p => nose(p, m, j)));
     ['fine', 'plain', 'heavy'].forEach((n, j) => part(root, `brow_${s}${n}`, p => brows(p, m, j)));
+    part(root, `lid_${s}half`, p => lids(p, m, 0.5)); part(root, `lid_${s}shut`, p => lids(p, m, 1));
     part(root, `hair_${s}long`, p => { cap(p, m, 'long', male ? 0.020 : 0.023, EYE + 2, 64, 3); longHair(p, m, male ? -0.235 : -0.335, 0.075); });
     part(root, `hair_${s}long_under`, p => longHair(p, m, male ? -0.235 : -0.335, 0.045));
     part(root, `hair_${s}tied`, p => tied(p, m));

@@ -1219,9 +1219,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Mesh3D.Women.cs (78 lines)
 - **MeshKit3D** (class, L7): FaceSet:10, LoadPeople:18, Worn:37, Bump:48, Figure:51, Cut:60
 
-## Motion.cs (220 lines)
-- **Motion** (class, L9): Of:33, Step:40, FullTime:93, Forget:96, Pose:104, Show:113, Show:121, Shown:124, Wanted:125, Arrive:132, Through:144, Recovered:147, WoundUp:149, Strike:153, Replays:160, static:164
-- **Gait** (struct, L178): Of:180, Horse:198, Make:204
+## Motion.cs (236 lines)
+- **Motion** (class, L9): Blink:13, Of:49, Step:56, FullTime:109, Forget:112, Pose:120, Show:129, Show:137, Shown:140, Wanted:141, Arrive:148, Through:160, Recovered:163, WoundUp:165, Strike:169, Replays:176, static:180
+- **Gait** (struct, L194): Of:196, Horse:214, Make:220
 
 ## MusicDirector.cs (129 lines)
 - **MusicDirector** (class, L12): Cue:17, MusicDirector:28, Pool:36, Reset:51, Adopt:59, Update:68, BackToMap:99, Next:109, Start:121
@@ -1260,8 +1260,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Png.cs (138 lines)
 - **Png** (class, L10): Encode:14, static:42, Unfilter:100, Paeth:117, Chunk:123, Crc:132
 
-## PortraitBust.cs (389 lines)
-- **Bust** (class, L9): Bust:28, Paint:48, Hs:72, G:73, Mul:74, Tone:78, Q:93, Put:99, Mat:105, IsSkin:106, Crease:109, HeadHalf:118, Z:127, Head:153, Ears:182, Neck:199, Neckline:214, Eyes:223, Brows:259, Nose:279, Mouth:289, Wrinkles:313, Scars:327, Finish:346, Frame:376
+## PortraitBust.cs (397 lines)
+- **Bust** (class, L9): Bust:28, Paint:48, Hs:72, G:73, Mul:74, Tone:78, Q:93, Put:99, Mat:105, IsSkin:106, Crease:109, HeadHalf:118, Z:127, Head:153, Ears:182, Neck:199, Neckline:214, Eyes:234, Brows:267, Nose:286, Mouth:297, Wrinkles:321, Scars:335, Finish:354, Frame:384
 
 ## PortraitBust.Dress.cs (362 lines)
 - **Bust** (class, L6): Charged:10, Background:31, BodyTop:53, Noise:62, Body:66, FurAt:141, Collar:148, HairHalf:186, Hairline:196, BackHair:213, Hair:227, Curtains:251, Bun:269, Braid:284, BaldFringe:302, Beard:316, Crown:347
@@ -1298,7 +1298,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Puppet3D.FirstPerson.cs (209 lines)
 - **Puppet3D** (class, L6): DrawFirstPerson:27, Unstrung:106, Buckler:120, BladeTrail:146, Quad:169, Cord:179, Reins:191
 
-## Puppet3D.Heads.cs (59 lines)
+## Puppet3D.Heads.cs (60 lines)
 - **Puppet3D** (class, L7): Rgb:9, FurOf:12, EmitHumanHead:14
 
 ## PuppetBeasts.cs (176 lines)
@@ -1489,8 +1489,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MonsterTests.cs (249 lines)
 - **SelfTest** (class, L7): MonsterLeaders:11, SpiderVenom:43, BearRage:108, WyvernFlight:123, MonstersAbroad:175, BeastTrace:237
 
-## Tests/MotionTests.cs (149 lines)
-- **SelfTest** (class, L6): MotionFollowsFight:8, MotionFight:95, FirstPersonHands:108
+## Tests/MotionTests.cs (166 lines)
+- **SelfTest** (class, L6): MotionFollowsFight:8, MotionFight:112, FirstPersonHands:125
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

@@ -175,7 +175,7 @@ sealed partial class MeshKit3D
                 }
             }
             // Skin and hair take no surface pattern (its tile seam would run down the middle of a face): one flat texel.
-            if (name.StartsWith("head_") || name.StartsWith("nose_") || name.StartsWith("hair_") || name.StartsWith("beard_") || name == "chest_gown")
+            if (name.StartsWith("head_") || name.StartsWith("lid_") || name.StartsWith("nose_") || name.StartsWith("hair_") || name.StartsWith("beard_") || name == "chest_gown")
                 for (int i = 0; i < verts.Length; i++)
                     if (verts[i].MatId is 9 or 10 && verts[i].U < PaintedFrom) { var v = verts[i]; verts[i] = new Vert(v.Pos, v.Norm, 0.2f, 0.2f, v.R, v.G, v.B, v.MatId); }
             kit.Parts[name] = verts;

@@ -8,6 +8,22 @@ namespace Ironfield;
 /// Made and stepped by whoever draws the unit first at a new battle time (`Of`); later passes at that time reuse it.
 sealed class Motion
 {
+    /// How far a person's eyes are shut this moment: 0 open, 1 half, 2 shut. Each blinks every three to six seconds in his own
+    /// time, one blink in five a double one; the dead close theirs as they fall (`dead` seconds ago, below 0 = alive).
+    public static int Blink(int seed, float now, float dead = -1)
+    {
+        if (dead >= 0) return dead > 0.35f ? 2 : dead > 0.2f ? 1 : 0;
+        if (now <= 0) return 0;
+        const float Down = 0.04f, Shut = 0.13f, Up = 0.19f, Again = 0.30f;
+        seed &= 0xFFFFF;
+        float period = 3.4f + 1.8f * Ease.Hash(seed * 31 + 7), t = now + period * Ease.Hash(seed * 31 + 11);
+        int n = (int)(t / period);
+        // A little early or late each time, so no man keeps a beat.
+        float s = t - n * period - 0.8f * Ease.Hash(seed * 31 + n * 977);
+        if (s >= Again && Ease.Hash(seed * 31 + n * 977 + 13) < 0.2f) s -= Again;
+        return s < 0 || s >= Up ? 0 : s >= Down && s < Shut ? 2 : 1;
+    }
+
     /// Channels of the drawn pose that are carried over a change (Puppet3D, SkinnedMesh3D).
     public const int Channels = 80;
     /// A jump of the body past this in one step, beyond its own pace, is drawn as a throw; past MaxThrow it was set there.

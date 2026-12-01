@@ -6,10 +6,10 @@ namespace Ironfield;
 /// figure when first worn (narrower shoulders, waist, bust, hips), and gowns, which are parts of their own.
 sealed partial class MeshKit3D
 {
-    /// One sex's face parts: heads by jaw, noses, brows, hair by cut, the long hair under a helm, a ruler's circlet.
-    public sealed record FaceSet(Vert[][] Head, Vert[][] Nose, Vert[][] Brow, Vert[][] Hair, Vert[] LongUnder, Vert[] Crown);
+    /// One sex's face parts: heads by jaw, noses, brows, eyelids (half down, shut), hair by cut, the long hair under a helm, a ruler's circlet.
+    public sealed record FaceSet(Vert[][] Head, Vert[][] Nose, Vert[][] Brow, Vert[][] Lid, Vert[][] Hair, Vert[] LongUnder, Vert[] Crown);
 
-    static readonly FaceSet NoFaces = new(new Vert[3][], new Vert[3][], new Vert[3][], new Vert[5][], Array.Empty<Vert>(), Array.Empty<Vert>());
+    static readonly FaceSet NoFaces = new(new Vert[3][], new Vert[3][], new Vert[3][], new[] { Array.Empty<Vert>(), Array.Empty<Vert>() }, new Vert[5][], Array.Empty<Vert>(), Array.Empty<Vert>());
     public FaceSet Men = NoFaces, Women = NoFaces;
     public Vert[][] BeardStyle = Array.Empty<Vert[]>(), ScarStyle = Array.Empty<Vert[]>();
     /// Whether the pack has the modular heads (else each man draws his plain whole one).
@@ -21,7 +21,7 @@ sealed partial class MeshKit3D
         {
             Vert[] P(string kind, string name) => Get($"{kind}_{s}{name}") is { Length: > 0 } v ? v : Get($"{kind}_{name}");
             return new FaceSet(new[] { P("head", "broad"), P("head", "plain"), P("head", "narrow") }, new[] { P("nose", "short"), P("nose", "plain"), P("nose", "long") },
-                new[] { P("brow", "fine"), P("brow", "plain"), P("brow", "heavy") },
+                new[] { P("brow", "fine"), P("brow", "plain"), P("brow", "heavy") }, new[] { P("lid", "half"), P("lid", "shut") },
                 new[] { P("hair", "short"), P("hair", "long"), P("hair", "tied"), P("hair", "cropped"), P("hair", "bald_fringe") }, P("hair", "long_under"), s == "" ? Get("crown") : Get("crown_f"));
         }
         Men = Set("");

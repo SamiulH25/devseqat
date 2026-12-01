@@ -22,6 +22,23 @@ public static partial class SelfTest
                 Check(pace < 4.5f, $"{id} at {speed:0.0} m/s takes {pace:0.0} strides a second: legs a blur");
             }
 
+        // Men blink every few seconds, each in his own time, never for long; the dead lie with their eyes shut.
+        int together = 0;
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            int blinks = 0, was = 0, run = 0, longest = 0;
+            for (int i = 1; i <= 3600; i++)
+            {
+                int lid = Motion.Blink(seed, i / 60f);
+                if (lid > 0 && was == 0) blinks++;
+                run = lid > 0 ? run + 1 : 0; longest = Math.Max(longest, run); was = lid;
+            }
+            Check(blinks is >= 10 and <= 28 && longest <= 13, $"blinks like a man: {blinks} in a minute, the longest {longest} frames");
+            if (Motion.Blink(seed, 20f) > 0) together++;
+        }
+        Check(together < 12, $"they do not blink together ({together} of 40)");
+        Check(Motion.Blink(3, 20f, 1f) == 2 && Motion.Blink(3, 0) == 0, "the dead's eyes are shut, a still picture's open");
+
         // A blow is one unbroken movement from the coil through to the recovery, struck out when the sim lands it.
         foreach (var id in new[] { "troll", "wolf", "wyvern", "bear" })
         {

@@ -1229,6 +1229,26 @@
       "pivot": "unitBone",
       "maxTris": 220
     },
+    "lid_half": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 48
+    },
+    "lid_shut": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 48
+    },
+    "lid_f_half": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 48
+    },
+    "lid_f_shut": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 48
+    },
     "head_broad": {
       "module": "people",
       "pivot": "headJoint",

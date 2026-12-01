@@ -159,5 +159,10 @@ Human heads, noses, brows, hair, beards, scars, crowns and gowns are sculpted fr
 women's `head_f_*`, `hair_f_*`... The helms' parts in `heads.mjs` were replaced in Blockbench, so build this module alone and merge it
 (`node build_parts.mjs out/people.glb --only people`, then `node merge_pack.mjs out/people.glb merged.bin`): never `build_partial.mjs heads`
 or `build-all`, which would put the old helms back. Skin and hair of these parts take no surface texture (set at load in Mesh3D.cs).
+Eyes: the upper lid must cut the iris and the iris must meet the lower lid, the white is tinted by the skin, and lid and pupil
+carry some skin colour (`Puppet3D.Heads.cs`): a bright white all round an iris stares, and a black one is a hole at hall distance.
+Blinks: `lid_[f_]half|shut` are laid over the open eyes by `Motion.Blink` (drawing only; the dead keep theirs shut). Face pieces are lit with normals turned toward an egg (`round`), or the mouth and cheeks break into patches. The portrait's chin is a
+little shorter and its neck thicker than the 3D head's (2026-12-01). `merge_pack` previews need `units3d_tex.png` copied beside the
+merged pack as `<pack>_tex.png`, or every painted texture is missing from the preview.
 Compare with the portraits: `IRONFIELD_FACES=/dir`. The audit's envelope complains of `crown`, `crown_f` (a circlet sits at the brow)
 and `skirt_gown` (it hangs to the ground, below the body frame's y = 0): expected.
