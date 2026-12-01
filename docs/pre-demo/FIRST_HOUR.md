@@ -5,7 +5,7 @@ Built 2026-11-29. What a new player sees, in order, and where each piece lives. 
 
 | Piece | When | Files |
 |---|---|---|
-| Opening film (~90 s, 14 shots): a campfire, Alden's story as a flashback, the graves, the fire again | every launch (skipped by holding any key or mouse button for a second, `SkipHeld`; a tap does nothing; the same for the first fight's film), the title left alone 75 s, WATCH OPENING in the settings | `BattleScreen.Film.cs` (`FilmShot`, `BeginOpeningFilm`, `FilmUpdate`, `DrawFilm`), `ScreenHost.Opening.cs` (`Boot`, `PlayFilm`) |
+| Opening film (~87 s, 28 shots in 18 lines): Alden's rules of soldiering, cut fast, with his scrawled notes on the beasts | every launch (skipped by holding any key or mouse button for a second, `SkipHeld`; a tap does nothing; the same for the first fight's film), the title left alone 75 s, WATCH OPENING in the settings | `BattleScreen.Film.cs` (`FilmShot`, `BeginOpeningFilm`, `FilmUpdate`, `DrawFilm`), `ScreenHost.Opening.cs` (`Boot`, `PlayFilm`) |
 | Maker's mark (4 s): a hammer strikes BY BOB2142 into an iron plate, letter by letter | every boot, before the film and the entrance; off with Cinematics; any key skips it | `TitleScreen.Maker.cs` (shots `title-maker-*.png`) |
 | Title entrance (5 s): a blade cuts the black, the sword drives in, IRONFIELD drops letter by letter, the menu slides out | every boot and after the film; only the menu slides when coming back to the title | `TitleScreen.Intro.cs` (the time constants are at the top) |
 | First fight: eight lessons, each done by doing it | a new campaign while `Settings.TutorialDone` is off | `BattleFirstFight.cs` (headless, `FirstFight.Step`), `BattleScreen.FirstFight.cs`, `Campaign/FirstFightSetup.cs`, `Coach.cs` (Alden's card) |
@@ -24,24 +24,30 @@ Built 2026-11-29. What a new player sees, in order, and where each piece lives. 
 
 ## The writing
 
-The opening film is a flashback, framed (`BattleScreen.FilmScenes.cs`). Tonight, at the company's fire, Sergeant Alden tells the
-new captain (you, never drawn: your origin is not chosen yet, so the close shots are through your eyes, `FromSeat`) how they lost Captain Orrin. Last autumn: Brevon hired them against Vespra, Orrin would not
-pull back, Vespra rode them down and lost all the same. That evening: forty-five graves, Orrin's among them. Tonight again: he offers Orrin's sword and the
-company, and the title's sword cuts in. The first draft (2026-11-29) was told by hints and the owner found it confusing. So:
+Remade 2026-12-01: the owner asked for a film "a lot more dynamic, a lot more entertaining and less depressing, with notes on monsters".
+The flashback it replaced (Orrin dead, forty-five graves) is gone; Orrin got rich and bought a vineyard. `BattleScreen.FilmScenes.cs` holds
+the shot list: a stoneback charging, the camp (rule one, soup), the realms at war, the odd jobs (kobs, crag-wyrms, a brood-widow, the risen),
+the answer to them (mages, aura knights, all of us at once against a hill giant), and the camp again: he offers the sword, the score stops, and
+a stoneback is standing behind him. The title's sword cuts in.
 
-- Plain sentences. Every caption names its speaker, and every change of place or time has a card (`FilmShot.Card`, `Under`).
-- The past is half drained of colour and browned (`PostMoment`, `PostToScreen` in `BattleScreen.Draw.cs`); tonight keeps its own.
-- A line says what its shot shows. Names are explained the first time. Orrin's pronouns are never given.
-- Alden is a grizzled veteran who watched his captain and 45 of 60 die: he is angry and grieving, never neutral (owner, 2026-11-29).
-  What he says, how he feels it and each shot's length are one table, `AldenLines` (VoiceActing.cs); the shots take theirs with `Say`.
-- He is spoken on instruments (`VoiceActing.Render`, played by `FilmVoice`): the bassoon is his, a cello doubles him in grief (slow,
-  minor, falling, sagging and shaking), muted trombone and low brass in rage (hammered, climbing, rasping). A line's first sentence
-  and the rest may differ. It follows the Voice volume. Listen: `--sounds /tmp/snd speech-alden`, which prints the lengths;
-  `SelfTest.FilmVoiced` fails if a line outlasts its shot. Forty-five is also the number of graves (`GraveDressing`).
+- What Alden says, how he feels it and each line's length are one table, `AldenLines` (VoiceActing.cs); the shots take theirs with `Say`, and
+  `Span` lays one line over several hard cuts. Cuts fall on the beat of `battle_crimson` (122 bpm, 0.4918 s), which runs under all but the
+  camp (`FilmShot.Music`, `Stems`), so keep lengths near multiples of it. `"silence"` stops the score.
+- Alden is a veteran with a dry sense of humour: `Warm` (quick, major, bassoon) for jokes, `Rage` for the fights, `Dry` for the turns.
+  The first fight keeps its bitter lines. He is spoken on instruments (`VoiceActing.Render`, played by `FilmVoice`; the score ducks for him)
+  and follows the Voice volume. Listen: `--sounds /tmp/snd speech-alden`. `SelfTest.FilmVoiced` fails if a line outlasts its shot.
+- A beast's note (`FilmShot.Note`, `BattleScreen.FilmNotes.cs`): the picture stops, drains to grey round it, the lens shifts it aside and Alden
+  scrawls on the picture by hand, stroke by stroke (`Hand`, a stroke alphabet), with an arrow to the part that matters. No boxes or cards: the
+  owner found the parchment card generic (2026-12-01). Keep a remark to one joined sentence, two rows, true of the beast in play.
+- Plain sentences. Every caption names its speaker. A line says what its shot shows. Keep captions to one line at 1280 wide.
+- Orrin's pronouns are never given. You are never drawn (your origin is not chosen yet): the close camp shots are through your eyes, `FromSeat`.
 - Lesson cards say why, then what to press; no jokes that hide the instruction.
 
-The camp and graves are posed fields: their battle is not ticked, only its clock (`FilmPosed`), men kneel by `Unit.Seated`, and
-the tents, hearth and graves are `CampStage` props (`PropMesh`).
+Every fight is a real `Battle` staged in `BattleScreen.FilmBattles.cs`, a field a `Place`. `StageFilm` makes the camp and the first field at
+once; the rest, and every field's `World` meshes, are made on background tasks (`filmSets`, `filmWorlds`) so a cut only uploads
+(~15 ms). A film skipped cancels what is not yet made (`filmStop`). The camp is a posed field: its battle is not ticked, only its clock
+(`FilmPosed`), men kneel by `Unit.Seated`, and the tents and hearth are `CampStage` props (`PropMesh`). Slow motion (`FilmShot.Run`) steps the
+battle finer.
 
 ## Looking at it
 

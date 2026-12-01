@@ -87,5 +87,6 @@ men they run at, `until gap 6` waits until they are that near, and `do join` put
 
 The share copy is made with `libx264` on four cores (~1.5 min): a long `h264_vulkan` encode has hung once on this machine.
 
-The story is the opening film's (`AldenLines`): `tools/clips/teaser.clip` records the film with `captions off` (no words, bars or dips to black; the
+The trailer cut on 2026-12-01 or before tells the opening film's old story (Orrin's fall); the film was remade that day (docs/pre-demo/FIRST_HOUR.md), so recording the
+teaser again gives other pictures. `tools/clips/teaser.clip` records the film with `captions off` (no words, bars or dips to black; the
 voice off) and the captain among his charging men (`do join -8`: behind the front company's leading men). `dy` moves a shot down from under the bars.

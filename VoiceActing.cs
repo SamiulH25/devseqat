@@ -6,11 +6,14 @@ public sealed record FilmLine(float Seconds, string Text, VoiceMood Mood, VoiceM
 /// Spoken lines that carry feeling, on the instruments of `AudioBank` (the opening film and the first fight's). `VoiceSpeech` speaks
 /// small talk: even, a note or two a word. Here a man speaks a note a syllable, sentence by sentence, each with its own contour,
 /// and the notes are bent as a voice is. Grief is slow and minor, falls through the sentence, sags and shakes at its end. Rage starts
-/// low, beats on one note, climbs and breaks off, with a brass edge and a rasp. Headless and deterministic.
+/// low, beats on one note, climbs and breaks off, with a brass edge and a rasp. Warm is a man enjoying his own story: quick, in a
+/// major key, bouncing on the stressed words and cocked up at the end. Headless and deterministic.
 public static class VoiceActing
 {
     const int Rate = VoiceSpeech.DefaultRate;
     static readonly int[] Minor = { 0, 2, 3, 5, 7, 8, 10, 12, 14, 15 };
+
+    static readonly int[] Major = { 0, 2, 4, 5, 7, 9, 11, 12, 14, 16 };
 
     public static List<string> Sentences(string text)
     {
@@ -66,7 +69,7 @@ public static class VoiceActing
     static (float[] Pcm, int Voiced) Sentence(VoiceProfile who, string text, VoiceMood mood, int index, bool last)
     {
         var bank = AudioBank.Shared;
-        bool rage = mood == VoiceMood.Rage, grief = mood == VoiceMood.Grief, bitter = mood == VoiceMood.Grudge;
+        bool rage = mood == VoiceMood.Rage, grief = mood == VoiceMood.Grief, bitter = mood == VoiceMood.Grudge, jolly = mood == VoiceMood.Warm;
         int root = VoiceProfile.RegionScale(who.Culture).RootMidi + who.SemitoneOffset + (grief ? -2 : 0);
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         int total = words.Sum(Syllables), n = 0;
@@ -101,13 +104,19 @@ public static class VoiceActing
                     dur = final ? 0.48 : stress ? 0.2 : 0.12;
                     vel = stress ? 0.92f : 0.58f;
                 }
+                else if (jolly)
+                {
+                    deg = final ? 4 : (stress ? 3 + h : 1 + h % 2) + (n % 2 == 0 ? 0 : 1);
+                    dur = final ? 0.34 : stress ? 0.155 : 0.105;
+                    vel = stress ? 0.92f : 0.62f;
+                }
                 else
                 {
                     deg = final ? 1 : 2 + (stress ? 1 : 0) + h - 1;
                     dur = final ? 0.4 : stress ? 0.19 : 0.135;
                     vel = stress ? 0.7f : 0.52f;
                 }
-                notes.Add((root + Minor[Math.Clamp(deg, 0, Minor.Length - 1)], t, dur, vel, stress));
+                notes.Add((root + (jolly ? Major : Minor)[Math.Clamp(deg, 0, Minor.Length - 1)], t, dur, vel, stress));
                 t += dur + (rage ? 0.022 : 0.012);
             }
             t += words[w].EndsWith(',') ? grief ? 0.26 : 0.17 : rage ? 0.026 : 0.045;
@@ -148,7 +157,7 @@ public static class VoiceActing
                 semis = held > 0 ? 1.1 * Math.Exp(-held * 7) - 2.4 * held * held : 0.12 * Math.Sin(Math.Tau * 7.1 * s);
                 amp = 0.82f + 0.18f * MathF.Sin((float)(Math.Tau * 31 * s)); // the rasp
             }
-            else semis = bitter ? -0.9 * held : -0.4 * held;
+            else semis = bitter ? -0.9 * held : jolly ? 0.7 * held + 0.10 * Math.Sin(Math.Tau * 5.6 * s) : -0.4 * held;
             int p = (int)pos;
             float v = p + 1 < frames ? mono[p] + (mono[p + 1] - mono[p]) * (float)(pos - p) : 0;
             pos += Math.Pow(2, semis / 12);
@@ -156,7 +165,7 @@ public static class VoiceActing
             peak = MathF.Max(peak, MathF.Abs(bent[i]));
         }
         // How loud he is belongs to the feeling: it is not levelled out between sentences.
-        float loud = (rage ? 0.95f : bitter ? 0.62f : grief ? 0.5f : 0.55f) / peak, drive = rage ? 2.6f : bitter ? 1.5f : 1;
+        float loud = (rage ? 0.95f : bitter ? 0.62f : grief ? 0.5f : jolly ? 0.72f : 0.55f) / peak, drive = rage ? 2.6f : bitter ? 1.5f : 1;
         for (int i = 0; i < frames; i++)
         {
             float v = bent[i] * loud;
@@ -168,34 +177,38 @@ public static class VoiceActing
     }
 }
 
-/// What Sergeant Alden says in the films (docs/pre-demo/FIRST_HOUR.md): an old soldier who saw his captain and most of his company
-/// killed beside him. He is angry about it, and he has not stopped grieving. Plain sentences; Orrin's pronouns are never given.
+/// What Sergeant Alden says in the films (docs/pre-demo/FIRST_HOUR.md): an old soldier who has seen everything in the country that
+/// bites, enjoys telling it, and shouts when it matters. Plain sentences; Orrin's pronouns are never given.
 public static class AldenLines
 {
-    const VoiceMood Grief = VoiceMood.Grief, Rage = VoiceMood.Rage, Bitter = VoiceMood.Grudge;
+    const VoiceMood Warm = VoiceMood.Warm, Rage = VoiceMood.Rage, Dry = VoiceMood.Even, Bitter = VoiceMood.Grudge, Grief = VoiceMood.Grief;
 
     public static readonly FilmLine[] Opening =
     {
-        new(6.9f, "SO YOU WANT TO LEAD THIS COMPANY. THEN SIT, AND HEAR HOW THE LAST ONE DIED.", Bitter, Bitter),
-        new(7.1f, "ORRIN WAS OUR CAPTAIN. SIX YEARS I STOOD AT ORRIN'S SHOULDER.", Grief, Grief),
-        new(6.6f, "LAST AUTUMN BREVON WENT TO WAR WITH VESPRA. IT WAS NO QUARREL OF OURS.", Bitter, Bitter),
-        new(6.8f, "BREVON PAID, SO WE STOOD IN THEIR LINE. SIXTY OF US, IN BLUE.", Bitter, Grief),
-        new(5.9f, "VESPRA CAME IN RED. THREE OF THEM FOR EVERY ONE OF US.", Bitter, Bitter),
-        new(7.3f, "I BEGGED ORRIN TO PULL US BACK! ORRIN SAID WE TOOK THE MONEY, SO WE STAND.", Rage, Grief),
-        new(6.4f, "SO WE STOOD. AND THEY RODE US DOWN!", Bitter, Rage),
-        new(5.9f, "ALL MORNING THEY KILLED US! BOYS I TAUGHT TO HOLD A SHIELD.", Rage, Grief),
-        new(7.6f, "ORRIN WENT OUT IN FRONT OF US, ALONE. I COULDN'T GET THERE IN TIME.", Grief, Grief),
-        new(5.3f, "AT NOON VESPRA RAN. BREVON CALLED IT A VICTORY!", Bitter, Rage),
-        new(6.9f, "SIXTY OF US WENT OUT THAT MORNING. WE BURIED FORTY-FIVE.", Grief, Grief),
-        new(6.6f, "I DUG ORRIN'S GRAVE MYSELF. I WOULDN'T LET ANYONE HELP.", Grief, Grief),
-        new(6.0f, "THESE ARE THE ONES WHO LIVED. DON'T YOU DARE SPEND THEM CHEAP!", Grief, Rage),
-        new(9.9f, "THIS WAS ORRIN'S SWORD. TAKE IT. THE COMPANY IS YOURS. BRING THEM HOME.", Grief, Grief),
+        new(3.44f, "RULE ONE OF SOLDIERING, CAPTAIN.", Warm, Warm),
+        new(4.92f, "DON'T STAND IN FRONT OF THE STONEBACK!", Rage, Rage),
+        new(4.4f, "SIT DOWN. THERE ARE MORE RULES, AND THERE'S SOUP.", Dry, Warm),
+        new(3.93f, "SEVEN REALMS, AND NO TWO OF THEM CAN SHARE A FENCE.", Warm, Warm),
+        new(7.87f, "THEY QUARREL, THEY PAY US, AND WE RIDE!", Rage, Rage),
+        new(3.93f, "IF THEY HIDE BEHIND A WALL, WE CHARGE EXTRA.", Warm, Warm),
+        new(4.43f, "THEN THE SUN GOES DOWN, AND THE ODD JOBS COME IN.", Dry, Dry),
+        new(3.93f, "KOBS STEAL YOUR CHICKENS.", Warm, Warm),
+        new(4.43f, "CRAG-WYRMS STEAL YOUR COWS.", Warm, Warm),
+        new(4.43f, "A BROOD-WIDOW STEALS THE WHOLE VILLAGE.", Warm, Warm),
+        new(5.9f, "THE DEAD DON'T STEAL A THING. THEY ONLY WANT COMPANY.", Dry, Dry),
+        new(3.93f, "SO WE HIRE SINGERS WHO CALL DOWN THE LIGHTNING!", Warm, Warm),
+        new(4.43f, "AND KNIGHTS WHOSE SWORDS CATCH FIRE!", Rage, Rage),
+        new(4.92f, "AND IF A THING IS TOO BIG FOR ONE MAN TO HIT...", Dry, Dry),
+        new(7.87f, "WE ALL HIT IT AT ONCE!", Rage, Rage),
+        new(5.0f, "OLD CAPTAIN ORRIN GOT RICH AND BOUGHT A VINEYARD.", Warm, Warm),
+        new(4.7f, "SO THERE'S A SWORD GOING SPARE, AND SIXTY FOOLS WITH IT.", Warm, Warm),
+        new(4.9f, "IT'S YOURS. NOW, WHAT WAS RULE ONE?", Dry, Warm),
     };
 
     public static readonly FilmLine[] FirstFight =
     {
         new(6.3f, "RED-CAP BANDITS BURNED A MILL HERE LAST NIGHT. THE MILLER WAS STILL INSIDE!", Bitter, Rage),
         new(6.5f, "LOOK AT THEM, CAPTAIN. HALF HAVE NEVER SEEN A MAN KILLED.", Bitter, Grief),
-        new(6.5f, "I LOST ONE CAPTAIN. I WON'T LOSE ANOTHER! STAY BY ME.", Grief, Rage),
+        new(7.6f, "I LOST ONE CAPTAIN TO A VINEYARD. I WON'T LOSE ONE TO BANDITS! STAY BY ME.", Dry, Rage),
     };
 }

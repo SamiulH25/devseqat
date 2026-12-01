@@ -301,11 +301,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Broll.cs (281 lines)
 - **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:45, BrollScript:52, CaptureBrollAnchor:111, ApplyBrollCamera:130
 
-## BattleScreen.Controls.cs (703 lines)
-- **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:166, WheelSector:268, CapSector:269, Sector:270, CommandControls:277, CommandCursor:475, BoxOf:493, OnScreen:495, PickSquad:502, GroundUnderMouse:516, GroundUnder:518, UpdateCamera:530, PullCameraIn:612, SegSegT:651, SegCircleT:663, SegObbT:677
+## BattleScreen.Controls.cs (704 lines)
+- **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:166, WheelSector:268, CapSector:269, Sector:270, CommandControls:277, CommandCursor:475, BoxOf:493, OnScreen:495, PickSquad:502, GroundUnderMouse:516, GroundUnder:518, UpdateCamera:530, PullCameraIn:613, SegSegT:652, SegCircleT:664, SegObbT:678
 
-## BattleScreen.cs (831 lines)
-- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:137, Load:151, QuickGround:185, BeginCampaign:195, StartDeployment:233, StageCommandView:249, BenchStage:259, FinishCampaignBattle:300, BeginQuickBattle:316, NewBattle:349, WithMages:395, SetWorld:403, SetCommand:420, Pressed:434, Update:442, PlaySounds:632, PlayPlayerSounds:661, Soundscape:683, SyncHud:777, MenuChoice:812
+## BattleScreen.cs (839 lines)
+- **BattleScreen** (class, L12): Exit:18, GroundTips:54, MagicTips:66, BattleScreen:137, Load:151, QuickGround:185, BeginCampaign:195, StartDeployment:233, StageCommandView:249, BenchStage:259, FinishCampaignBattle:300, BeginQuickBattle:316, NewBattle:349, WithMages:395, SetWorld:404, SetCommand:422, Pressed:436, Update:444, PlaySounds:634, PlayPlayerSounds:663, Soundscape:685, SyncHud:785, MenuChoice:820
 
 ## BattleScreen.Debris.cs (164 lines)
 - **BattleScreen** (class, L7): ResetDebris:30, SpawnKillDebris:33, UpdateDebris:98, DrawDebris3D:151
@@ -325,14 +325,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Fight.cs (120 lines)
 - **BattleScreen** (class, L8): Prompt:16, LookGround:19, LookFoe:33, ListenArm:48, HoldKey:67, HoldMarker:84, SetShape:97
 
-## BattleScreen.Film.cs (181 lines)
-- **BattleScreen** (class, L9): FilmShot:13, FilmAim:37, Film:44, NextShot:56, SetCommandFilm:65, EndFilm:67, SkipHeld:81, FilmUpdate:90, Say:128, FilmVoice:133, DrawFilm:142
+## BattleScreen.Film.cs (257 lines)
+- **BattleScreen** (class, L9): FilmShot:13, Film:68, NextShot:82, SetCommandFilm:98, EndFilm:100, SkipHeld:114, FilmUpdate:123, Whipped:169, FilmShake:172, FilmUp:182, Say:189, Span:193, FilmVoice:206, DrawFilm:216
 
-## BattleScreen.FilmBattles.cs (108 lines)
-- **BattleScreen** (class, L8): StagedField:12, Row:16, Orrin:30, Roll:37, TheHosts:40, TheCharge:53, TheMelee:65, TheStand:77, TheRout:95
+## BattleScreen.FilmBattles.cs (238 lines)
+- **BattleScreen** (class, L8): StageFilm:16, Bake:52, StagedField:54, Empty:60, Row:68, Send:82, One:84, Roll:90, Mean:97, Lifted:104, TheStoneback:107, TheHosts:117, TheCharge:129, TheSiege:139, TheKobs:155, TheWyrms:166, TheBrood:178, TheDead:189, TheMagic:202, TheKnight:214, TheGiant:229
 
-## BattleScreen.FilmScenes.cs (199 lines)
-- **BattleScreen** (class, L8): BeginOpeningFilm:23, Face:61, FromSeat:71, At:81, PosedField:93, Put:108, Turn:114, PoseCamp:123, PoseGraves:137, Prop:146, CampDressing:152, GraveDressing:166, FilmDressing:175, FilmLights:184, FilmFlames:192
+## BattleScreen.FilmNotes.cs (118 lines)
+- **BattleScreen** (class, L7): HandWidth:27, Waver:30, Brush:33, Write:53, DrawNote:74
+
+## BattleScreen.FilmScenes.cs (299 lines)
+- **BattleScreen** (class, L8): BeginOpeningFilm:29, Cam:127, FromSeat:135, At:143, Cry:158, Jolt:159, Thud:160, Step:161, Stamp:162, Swing:163, Strike:166, Blaze:174, Loose:182, Fell:190, PosedField:199, Put:214, Turn:220, PoseCamp:229, Lurk:243, Prop:250, CampDressing:256, FilmDressing:272, FilmLights:281, FilmFlames:292
 
 ## BattleScreen.FirstFight.cs (202 lines)
 - **BattleScreen** (class, L9): BeginFirstFight:21, FirstFightFrame:51, LeaveFirstFight:74, DrawFirstFight:112, Pointer:141, LessonMarks:166
@@ -369,8 +372,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Shots.cs (1128 lines)
 - **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:493, BeastScene:533, readonly:555, readonly:563, PoseSheet:573, GripSheet:647, ShooterSheet:671, StanceSheet:703, LifeSheet:724, Clash:757, MarkedScene:784, BannerScene:809, NamedScene:842, HuntedScene:876, ArrowScene:903, MagicScene:939, SpectacleScene:990, WorkScene:1040, StageCast:1096, Gallery:1104
 
-## BattleScreen.Spectacle.cs (210 lines)
-- **BattleScreen** (class, L9): ResetSpectacle:32, Beat:44, BeatCaption:53, AddGlow:67, AddAwe:70, AddScar:73, SpectacleFrame:84, Omen:112, Brighten:114, Drain:117, Shimmer:118, Flash:119, SetGlows:123, Weight:140, ScarColour:158, DrawScars:167, LightsFx:186
+## BattleScreen.Spectacle.cs (209 lines)
+- **BattleScreen** (class, L9): ResetSpectacle:32, Beat:44, BeatCaption:53, AddGlow:67, AddAwe:70, AddScar:73, SpectacleFrame:84, Omen:112, Brighten:114, Drain:117, Shimmer:118, Flash:119, SetGlows:123, Weight:140, ScarColour:157, DrawScars:166, LightsFx:185
 
 ## BattleScreen.Spectator.cs (376 lines)
 - **BattleScreen** (class, L8): InitSpectator:24, SpectatorDevKeys:48, SetSpectatorCam:91, SpectatorControls:104, LookDir:190, UpdateSpectatorCamera:193, PickUnitNear:233, PickUnitAlongRay:247, PickFollowTarget:267, CycleFollowUnit:286, DrawSpectatorOverlay:298
@@ -1500,8 +1503,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/TierTests.cs (154 lines)
 - **SelfTest** (class, L6): Standing:9, SameRole:31, UpgradeNeverWorse:43, HigherTierWins:64, TierGap:85, TierSurvey:99, TierMatrix:122, TierLadder:137
 
-## Tests/VoiceDialogueTests.cs (101 lines)
-- **SelfTest** (class, L5): VoiceBankAndSpeech:7, FilmVoiced:27, BattleBarksAndParley:46
+## Tests/VoiceDialogueTests.cs (102 lines)
+- **SelfTest** (class, L5): VoiceBankAndSpeech:7, FilmVoiced:27, BattleBarksAndParley:47
 
 ## Tests/WallTests.cs (219 lines)
 - **SelfTest** (class, L6): Assault:9, Crewed:19, SectionsAndBreaches:51, TrebuchetBreaches:68, RamAtGate:86, TowerDocks:113, WallEnginesShoot:132, SiegeCaptureAndTimeout:144, SiegeCampaignWorks:183
@@ -1575,10 +1578,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Verts.cs (56 lines)
 - **Verts<T>** (class, L7): Reserve:15, Add:24, Draw:30, Dispose:55
 
-## VoiceActing.cs (201 lines)
+## VoiceActing.cs (214 lines)
 - **FilmLine** (record, L4)
-- **VoiceActing** (class, L10): Sentences:15, Syllables:29, Render:44
-- **AldenLines** (class, L173)
+- **VoiceActing** (class, L11): Sentences:18, Syllables:32, Render:47
+- **AldenLines** (class, L182)
 
 ## VoiceProfile.cs (106 lines)
 - **VoiceMood** (enum, L4)

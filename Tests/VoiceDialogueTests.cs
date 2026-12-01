@@ -39,6 +39,7 @@ public static partial class SelfTest
         float[] rage = Spoken(VoiceMood.Rage), grief = Spoken(VoiceMood.Grief);
         Check(rage.SequenceEqual(Spoken(VoiceMood.Rage)), "spoken the same each time");
         Check(rage.Length < grief.Length * 0.8f && Level(rage).Rms > Level(grief).Rms * 1.6f, $"rage is quicker and louder than grief ({rage.Length} against {grief.Length}, {Level(rage).Rms:0.00} against {Level(grief).Rms:0.00})");
+        Check(Spoken(VoiceMood.Warm).Length < grief.Length * 0.8f, "a story enjoyed is quicker than grief");
         float gap = VoiceActing.Sentences("ONE. TWO! THREE").Count;
         Check(gap == 3, "sentences are told apart");
     }

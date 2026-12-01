@@ -3,15 +3,39 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Ironfield;
 
-/// BattleScreen: films (docs/pre-demo/FIRST_HOUR.md). A run of moving cameras over a real battle, bars top and bottom, a line of
-/// text a shot: the opening film is two hosts fought by the AI; a first fight opens with a short one over its own field.
-/// Drawing only: the sim runs on as it would. Enter, Space, Esc or a click skips.
+/// BattleScreen: films (docs/pre-demo/FIRST_HOUR.md). A run of shots over real battles, bars top and bottom: moving cameras, hard
+/// cuts, slow motion, cues on the clock, and Alden's notes, which stop the picture on a monster and write its name across it.
+/// Drawing only: the sim runs on as it would. A button held for a second skips.
 partial class BattleScreen
 {
-    /// One shot: how long, where the camera starts (false: skip the shot), how it moves a second (turn in radians, push as a share of
-    /// the distance, tilt in radians), the side it keeps up with (-1 none), and the line under it. Contact waits for the lines to meet.
-    sealed record FilmShot(float Length, Func<bool> Setup, string Line, float Turn = 0, float Push = 0, float Tilt = 0, int With = -1, bool Contact = false, float Run = 1,
-        bool Follow = false, string Speaker = "", string Card = "", string Under = "", FilmLine? Said = null);
+    /// One shot: how long, where the camera starts (false: skip the shot), the line under it, and how the camera moves a second (turn
+    /// in radians, push as a share of the distance, tilt in radians, rise in metres).
+    sealed record FilmShot(float Length, Func<bool> Setup, string Line = "", float Turn = 0, float Push = 0, float Tilt = 0, float Rise = 0)
+    {
+        public string Speaker = "", Card = "", Under = "";
+        public FilmLine? Said;
+        /// A line carried over several cuts: how much of it went by before this shot, and how long the whole line is (0: this shot's).
+        public float From, Whole;
+        /// Joined to the shot before by a straight cut, not a dip to black.
+        public bool Cut;
+        /// How fast the battle runs, by seconds into the shot.
+        public Func<float, float> Run = _ => 1;
+        /// What the camera keeps up with, and how tightly.
+        public Func<Vector2?>? Track;
+        public float Grip = 6;
+        /// The camera swings in from this far round (radians), and leans this far over.
+        public float Whip, Roll;
+        /// How unsteady the hand that holds it is.
+        public float Hand;
+        /// Things that happen at their second: a roar, a blow, a flash.
+        public (float At, Action Do)[] Cues = Array.Empty<(float, Action)>();
+        /// Alden's note on a monster: what it is called, what he wrote, when the picture stops for it, and the beast itself.
+        public (string Name, string Text, float At, Func<Unit?> On, float Up)? Note;
+        /// The music from here on (null: goes on as it was) and its four stems.
+        public string? Music;
+        public Vector4? Stems;
+        public bool NoteOn(float t) => Note is { } n && t >= n.At;
+    }
 
     List<FilmShot>? film;
     Action? filmDone;
@@ -26,24 +50,26 @@ partial class BattleScreen
     bool filmSkipReady; // everything has been let go since the film began, so the press that brought us here does not skip it
     Vector2 filmWas;
     (float Yaw, float Pitch, float Zoom, Vector2 Focus) filmHome;
+    int filmCue;
+    string filmMusic = "";
+    Vector4 filmStems;
+    float filmRoll, filmHand, filmShift;
+    /// What Alden says, rendered ahead of time off the main thread.
+    Dictionary<FilmLine, Task<float[]>> filmVoices = new();
     /// How far over the ground the close shots look.
     float filmLift;
     const float FilmCut = 0.35f, FilmBars = 0.115f;
     public bool Filming => film != null;
     /// The shot now showing and seconds into it (staged captures).
     public (int Shot, float T) FilmPlace => (filmAt, filmT);
-
-    /// The camera on a side's line, `ahead` metres before its middle, turned `turn` from the way to the enemy.
-    bool FilmAim(int team, float ahead, float turn, float pitch2, float dist)
-    {
-        var d = battle.Centroid(1 - team) - battle.Centroid(team);
-        if (d.LengthSquared() < 1) return false;
-        return Aim(battle.Centroid(team) + Vector2.Normalize(d) * ahead, MathF.Atan2(d.Y, d.X) + turn, pitch2, dist, 34);
-    }
+    /// How long the shot on screen lasts (the opening shots tool takes its pictures inside it).
+    public float FilmLength => film != null && filmAt < film.Count ? film[filmAt].Length : 0;
 
     void Film(List<FilmShot> shots, Action done)
     {
         film = shots; filmDone = done; filmAt = -1; filmClock = 0; filmHeld = 0; filmSkipReady = false; filmRun = 0; contactAt = -1;
+        filmMusic = ""; filmRoll = filmHand = 0;
+        filmVoices = shots.Where(x => x.Said != null).Select(x => x.Said!).Distinct().ToDictionary(l => l, l => Task.Run(() => VoiceActing.Render(VoiceProfile.Alden, l)));
         deploying = false; intro = -1; dropIn = -1; deployFade = 0;
         paused = menuOpen = helpOpen = wheelOpen = fieldCommand = infoMode = false;
         hudHidden = true;
@@ -55,11 +81,18 @@ partial class BattleScreen
 
     void NextShot()
     {
+        float over = filmAt >= 0 ? Math.Clamp(filmT - film![filmAt].Length, 0, 0.1f) : 0; // what a frame ran past the cut belongs to the next shot: the cuts keep the beat
         do { filmAt++; filmLift = 0; } while (filmAt < film!.Count && !film[filmAt].Setup());
-        filmT = 0; filmSpoke = false;
+        filmT = over; filmCue = 0;
         if (filmAt >= film.Count) { EndFilm(); return; }
+        var shot = film[filmAt];
+        if (shot.From <= 0) filmSpoke = false;
+        if (shot.Music != null) filmMusic = shot.Music;
+        if (shot.Stems is Vector4 stems) filmStems = stems;
         SetCommandFilm();
-        filmWas = film[filmAt].With >= 0 ? battle.Centroid(film[filmAt].With) : Vector2.Zero;
+        filmShift = 0; filmRoll = shot.Roll;
+        if (shot.Track?.Invoke() is Vector2 at) camFocus = at;
+        camYaw -= shot.Whip;
     }
 
     void SetCommandFilm() { command = true; blend = 1; }
@@ -68,7 +101,7 @@ partial class BattleScreen
     {
         var done = filmDone;
         host.Audio?.StopVoices();
-        film = null; filmDone = null; filmLift = 0;
+        film = null; filmDone = null; filmLift = filmRoll = filmHand = filmShift = 0; filmMusic = ""; filmVoices = new();
         hudHidden = false; pressFov = null;
         (camYaw, camPitch, zoom, camFocus) = filmHome; // the command view is where it was
         skipMouse = true;
@@ -95,47 +128,88 @@ partial class BattleScreen
         var shot = film![filmAt];
         filmT += dt;
         FilmVoice(shot);
-        if (contactAt < 0) { int near = 0; foreach (var u in battle.Units) if (!u.Dead && u.EnemyDist < 2.5f) near++; if (near >= 30) contactAt = battle.Time; }
-        filmRun += dt * (shot.Contact && contactAt < 0 && filmT > shot.Length - 1 ? 3 : shot.Run);
+        while (filmCue < shot.Cues.Length && filmT >= shot.Cues[filmCue].At) shot.Cues[filmCue++].Do();
+        bool noted = shot.NoteOn(filmT);
+        float run = noted ? 0.03f : shot.Run(filmT);
+        filmRun += dt;
         for (int i = 0; filmRun >= 1 / 60f; filmRun -= 1 / 60f)
         {
             if (i++ >= 4) { filmRun = 0; break; }
             if (FilmPosed) { battle.Time += 1 / 60f; FilmFlames(); continue; }
-            battle.Update(1 / 60f);
-            if (battle.Sounds.Count > 0) { PlaySounds(); LeaveMarks(); }
+            // Slow motion steps the battle finer, so every frame is a true one.
+            int steps = Math.Max(1, (int)MathF.Ceiling(run - 0.01f));
+            for (int k = 0; k < steps; k++)
+            {
+                battle.Update(run / steps / 60f);
+                if (battle.Sounds.Count > 0) { PlaySounds(); LeaveMarks(); }
+            }
         }
-        Effects(dt); TrackArrows(); Trample(); SpectacleFrame(dt); FieldLife(dt);
+        if ((noted || filmPlace == Place.Giant) && filmStars.TryGetValue(filmPlace, out var lead)) lead.HitFlash = 0; // nor held red by the blow it was stopped on, or by a hundred a second
+        if (noted && shot.Note?.On() is { } beast) Drain(1, beast.Pos, 0.42f);
+        Effects(dt * Math.Clamp(run, 0.03f, 1)); TrackArrows(); Trample(); SpectacleFrame(dt); FieldLife(dt);
         soundscapeAcc += dt;
         if (soundscapeAcc >= 0.1f) { soundscapeAcc = 0; Soundscape(); }
-        camYaw += shot.Turn * dt;
-        camPitch += shot.Tilt * dt;
-        zoom *= MathF.Exp(shot.Push * dt);
-        if (shot.With >= 0) { var c = battle.Centroid(shot.With); camFocus += c - filmWas; filmWas = c; }
-        if (shot.Contact) // the camera rides with the horse, or they leave it an empty field
-        {
-            var c = Vector2.Zero; int n = 0;
-            foreach (var u in battle.Units) if (u.Team == 1 && u.Active && u.Mounted && !u.Routing && Vector2.DistanceSquared(u.Pos, camFocus) < 40 * 40) { c += u.Pos; n++; }
-            if (n > 0) camFocus += (c / n - camFocus) * MathF.Min(1, dt * 3);
-        }
-        if (shot.Follow) camFocus += (battle.Player.Pos - camFocus) * MathF.Min(1, dt * 6);
+        float live = noted ? 0.15f : 1;
+        camYaw += shot.Turn * dt * live;
+        if (shot.Whip != 0) camYaw += shot.Whip * (Whipped(filmT) - Whipped(filmT - dt));
+        camPitch += shot.Tilt * dt * live;
+        filmLift += shot.Rise * dt * live;
+        zoom *= MathF.Exp(shot.Push * dt * live);
+        if (noted && filmT < shot.Note!.Value.At + 0.22f) zoom *= MathF.Exp(-dt * 1.1f); // the picture stops with a jolt toward it
+        if (!noted && shot.Track?.Invoke() is Vector2 c) camFocus += (c - camFocus) * MathF.Min(1, dt * shot.Grip);
+        filmRoll = shot.Roll; filmHand = shot.Hand * live;
+        filmShift = noted ? (NoteLeft ? -0.34f : 0.34f) * Ease.OutCubic((filmT - shot.Note!.Value.At) / 0.22f) : 0; // the beast makes room for what is written of it
         blend = 1; frameDt = dt;
         UpdateCamera();
-        bool wait = shot.Contact && contactAt < 0 && filmT < shot.Length + 14;
-        if (filmT >= shot.Length && !wait) NextShot();
+        if (filmT < shot.Length) return;
+        NextShot();
+        if (film != null) UpdateCamera(); // the first frame of a shot is already through its own lens
+    }
+
+    static float Whipped(float t) => Ease.OutCubic(Math.Max(0, t) / 0.42f);
+
+    /// The film camera's shake: a hand that is never quite still, and the jolts of what lands near it. It grows with how far the lens stands off.
+    Vector3 FilmShake()
+    {
+        trauma = MathF.Max(0, trauma - frameDt * 1.6f);
+        float t = filmClock, hand = filmHand * zoom * 0.004f, jolt = trauma * trauma * zoom * 0.035f * Settings.Current.CameraShake;
+        var sway = new Vector3(MathF.Sin(t * 2.1f) + 0.5f * MathF.Sin(t * 4.7f), 0.8f * MathF.Sin(t * 2.9f + 1), MathF.Cos(t * 1.7f) + 0.4f * MathF.Sin(t * 5.3f));
+        var kick = new Vector3(MathF.Sin(t * 43), MathF.Sin(t * 57 + 1), MathF.Cos(t * 49));
+        return sway * hand + kick * jolt;
+    }
+
+    /// Which way is up for the camera (a film may lean it).
+    Vector3 FilmUp(Vector3 look)
+    {
+        if (film == null || filmRoll == 0) return Vector3.Up;
+        return Vector3.Transform(Vector3.Up, Matrix.CreateFromAxisAngle(Vector3.Normalize(look), filmRoll));
     }
 
     /// A shot that shows (and speaks) one of Alden's lines, as long as the line needs.
-    static FilmShot Say(FilmLine l, Func<bool> setup, float turn = 0, float push = 0, float run = 1, int with = -1, bool follow = false, string card = "", string under = "") =>
-        new(l.Seconds, setup, l.Text, turn, push, With: with, Run: run, Follow: follow, Speaker: "SERGEANT ALDEN", Card: card, Under: under, Said: l);
+    static FilmShot Say(FilmLine l, Func<bool> setup, float turn = 0, float push = 0, float tilt = 0, float rise = 0, string card = "", string under = "") =>
+        new(l.Seconds, setup, l.Text, turn, push, tilt, rise) { Speaker = "SERGEANT ALDEN", Card = card, Under = under, Said = l };
+
+    /// One line over several shots cut together: their lengths are shares of the line's.
+    static IEnumerable<FilmShot> Span(FilmLine l, params FilmShot[] shots)
+    {
+        float all = shots.Sum(x => x.Length), from = 0;
+        foreach (var x in shots)
+        {
+            float len = x.Length / all * l.Seconds;
+            yield return x with { Length = len, Line = l.Text, Speaker = "SERGEANT ALDEN", Said = l, From = from, Whole = l.Seconds, Cut = from > 0 || x.Cut };
+            from += len;
+        }
+    }
 
     /// A caption is spoken as everyone speaks here: on its speaker's instrument, a note a syllable and with what Alden feels, the whole
     /// line, done before the shot is (VoiceActing.cs).
     void FilmVoice(FilmShot shot)
     {
-        if (filmSpoke || filmT < SpeakAt || shot.Said == null) return;
+        if (filmSpoke || shot.From + filmT < (shot.Cut ? 0.15f : SpeakAt) || shot.Said == null) return;
         filmSpoke = true;
         if (host.Audio is not { } audio || Settings.Current.VoiceVolume <= 0.01f) return;
-        audio.SpeakPcm(VoiceActing.Render(VoiceProfile.Alden, shot.Said), priority: true);
+        audio.Duck(0.55f, shot.Said.Seconds * 0.7f); // the score gives way to him
+        audio.SpeakPcm(filmVoices.TryGetValue(shot.Said, out var made) ? made.Result : VoiceActing.Render(VoiceProfile.Alden, shot.Said), priority: true);
     }
 
     /// The bars, the line, the dip to black between shots, and how to skip.
@@ -144,21 +218,23 @@ partial class BattleScreen
         if (film == null || filmAt >= film.Count || Clip.NoCaptions) return;
         var shot = film[filmAt];
         bool last = filmAt == film.Count - 1;
-        float black = 1 - Ease.InOut(filmT / FilmCut);
-        if (filmT > shot.Length - FilmCut && !(shot.Contact && contactAt < 0)) black = MathF.Max(black, Ease.InOut((filmT - shot.Length + FilmCut) / FilmCut));
-        if (filmAt == 0) black = MathF.Max(black, 1 - Ease.InOut(filmT / 1.4f));
+        bool first = filmAt == 0;
+        float black = shot.Cut || first ? 0 : 1 - Ease.InOut(filmT / FilmCut);
+        if (filmT > shot.Length - FilmCut && !last && !film[filmAt + 1].Cut || last && filmT > shot.Length - 0.08f) black = MathF.Max(black, Ease.InOut((filmT - shot.Length + FilmCut) / FilmCut));
+        if (first) black = 1 - Ease.InOut(filmT / (shot.Cut ? 0.5f : 1.4f));
         var all = new Rectangle(0, 0, ui.W, ui.H);
         ui.Vignette(0.5f);
         ui.Rect(all, Color.Black * black);
         int bar = (int)(ui.H * FilmBars);
         ui.Rect(new Rectangle(0, 0, ui.W, bar), Color.Black);
         ui.Rect(new Rectangle(0, ui.H - bar, ui.W, bar), Color.Black);
-        float a = MathF.Min(Ease.InOut((filmT - 0.4f) / 0.5f), Ease.InOut((shot.Length - 0.2f - filmT) / 0.4f));
-        if (shot.Contact && contactAt < 0) a = Ease.InOut((filmT - 0.4f) / 0.5f);
+        DrawNote(ui, shot, bar);
+        float into = shot.From + filmT, whole = shot.Whole > 0 ? shot.Whole : shot.Length;
+        float a = MathF.Min(Ease.InOut((into - (shot.Cut ? 0.05f : 0.35f)) / 0.25f), Ease.InOut((whole - 0.1f - into) / 0.25f));
         int fs = ui.TW(shot.Line, 3) < ui.W * 0.9f ? 3 : 2;
-        var lines = ui.Wrap(shot.Line, (int)(ui.W * (fs == 2 ? 0.6f : 0.9f)), fs);
-        int lh = ui.U(fs == 3 ? 22 : 18), top = ui.H - bar / 2 - (lines.Count * lh - ui.U(3)) / 2 + (shot.Speaker != "" ? ui.U(6) : 0);
-        if (shot.Speaker != "") ui.TextC(shot.Speaker, ui.W / 2f, top - ui.U(13), Kit.Gilt * a, 1);
+        var lines = ui.Wrap(shot.Line, (int)(ui.W * 0.9f), fs);
+        int lh = ui.U(fs == 3 ? 22 : lines.Count > 1 ? 14 : 18), label = shot.Speaker != "" ? ui.U(11) : 0, top = ui.H - bar / 2 - (lines.Count * lh + label) / 2 + label;
+        if (shot.Line != "" && shot.Speaker != "") ui.TextC(shot.Speaker, ui.W / 2f, top - label, Kit.Gilt * a, 1);
         for (int i = 0; i < lines.Count; i++) ui.TextC(lines[i], ui.W / 2f, top + i * lh, (last ? Kit.Gilt : Kit.Parchment) * a, fs);
         // Where and when we are, over the first seconds of a new place.
         float card = MathF.Min(Ease.InOut((filmT - 0.3f) / 0.5f), Ease.InOut((3.6f - filmT) / 0.6f));

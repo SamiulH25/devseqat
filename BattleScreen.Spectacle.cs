@@ -146,12 +146,11 @@ partial class BattleScreen
         if (drainNow > 0.01f)
         {
             var vp = GraphicsDevice.Viewport;
-            var p = vp.Project(new Vector3(drainAt.X, battle.Terrain.Height(drainAt) + 1, drainAt.Y), proj, view, Matrix.Identity);
+            var p = vp.Project(new Vector3(drainAt.X, battle.Terrain.Height(drainAt) + 1 + (film?[filmAt].Note != null ? Star.Altitude : 0), drainAt.Y), proj, view, Matrix.Identity);
             awe = p.Z is > 0 and < 1
                 ? new Vector4(p.X / vp.Width, p.Y / vp.Height, drainR, drainNow)
                 : new Vector4(0.5f, 0.5f, drainR < 0 ? -0.01f : 0, drainR < 0 ? 0 : drainNow); // behind the camera: all of it drains (a dread, none)
         }
-        if (film != null && filmPlace is not (Place.None or Place.Camp)) awe = new Vector4(0.5f, 0.5f, 0, 0.5f); // a film's past has lost half its colour
         return (awe, new Vector4(BeatAmount * 0.085f, shimmerNow, flash * 0.55f, 0.7f));
     }
 

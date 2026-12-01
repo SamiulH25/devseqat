@@ -196,7 +196,7 @@ partial class BattleScreen
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
-        sh.PostToScreen(fxaa: Settings.Current.Fxaa, film != null && filmPlace is not (Place.None or Place.Camp) ? Sky.Grade * new Vector3(1.14f, 1.0f, 0.78f) : Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
+        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
         FrameProf.End("spritesAndPost");
     }
 

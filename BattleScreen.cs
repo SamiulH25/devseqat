@@ -400,10 +400,11 @@ sealed partial class BattleScreen
         return extra.Count == 0 ? army : army with { Companies = army.Companies.Concat(extra).ToList() };
     }
 
-    void SetWorld()
+    /// `baked`: this field's meshes, already made off the main thread (a film's cuts cannot wait for them).
+    void SetWorld(World? baked = null)
     {
         Looks.Grounded = false;
-        Sky.Set(battle.Weather, nightFloor: 0.42f); // moonlight: dark, but you can still see who is who
+        Sky.Set(battle.Weather, nightFloor: film != null && filmPlace is Place.Kobs or Place.Dead ? 0.85f : 0.42f); // moonlight: dark, but you can still see who is who
         ResetMagicFx();
         ResetArrows();
         ResetSpectacle();
@@ -413,7 +414,8 @@ sealed partial class BattleScreen
         Array.Clear(trample); trampleAt = 0; trampleDirty = true;
         world?.Dispose();
         World.BattleArms = battle.Options.EnemyArms;
-        world = new World(GraphicsDevice, battle.Terrain);
+        if (baked != null) (world = baked).Upload(GraphicsDevice);
+        else world = new World(GraphicsDevice, battle.Terrain);
         NewFieldLife();
     }
 
@@ -762,6 +764,12 @@ sealed partial class BattleScreen
                 ? (battle.Options.Siege || !battle.Player.Active ? "defeat_fallen" : "defeat_field")
                 : "";
 
+        if (filmMusic != "")
+        {
+            if (filmMusic == "silence") audio.Music(MusicTrack.None);
+            else audio.UpdateBattleMusic(filmMusic, false, false, "", filmStems.X, filmStems.Y, filmStems.Z, filmStems.W);
+            return;
+        }
         audio.UpdateBattleMusic(suiteId, battle.Winner == 0, battle.Winner == 1, outcomeId, s0, s1, s2, s3);
         if (battle.Winner == 0 && !cheered) { cheered = true; audio.Play(Cue.Cheer, 0.9f); } // your men cheer the day
         if (battle.Winner < 0) cheered = false;

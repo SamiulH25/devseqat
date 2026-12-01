@@ -71,8 +71,8 @@ sealed partial class ScreenHost
             case -1:
             case -2:
                 var (shot, t) = battle.FilmPlace;
-                if (shot != openSeen && t > 2) { openSeen = shot; pendingShot = $"opening-{(openStage == -1 ? "film" : "fight")}-{shot + 1}"; }
-                else if (openStage == -1 && pendingShot == null && t > 4.2f && openLate != shot) { openLate = shot; pendingShot = $"opening-film-{shot + 1}-late"; }
+                if (shot != openSeen && t > MathF.Min(2, battle.FilmLength * 0.5f)) { openSeen = shot; pendingShot = $"opening-{(openStage == -1 ? "film" : "fight")}-{shot + 1}"; }
+                else if (openStage == -1 && pendingShot == null && t > MathF.Min(4.2f, battle.FilmLength * 0.9f) && openLate != shot) { openLate = shot; pendingShot = $"opening-film-{shot + 1}-late"; }
                 if (openStage == -2 && !battle.Filming) openStage = 2;
                 break;
             case 1:
