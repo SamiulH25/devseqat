@@ -6,7 +6,7 @@ namespace Ironfield;
 /// `IRONFIELD_TROOPS=/dir`: draws every man of the troop roster standing, three-quarter front, in the first palette, one
 /// transparent PNG per troop (`<id>.png`), rendered through Puppet3D + Unit3D + PixelPost at 2x (with 2D fallback).
 /// Drawing only; quits when done.
-sealed class TroopSheet
+sealed partial class TroopSheet
 {
     const int PixelScale = 2, HalfW = 80, HalfH = 100, W = HalfW * PixelScale, H = HalfH * PixelScale;
     readonly GraphicsDevice gd;

@@ -155,6 +155,11 @@ sealed partial class ScreenHost : Game
             TroopSheet.Write(GraphicsDevice, Art, Shading, MeshKit, troopDir); // debug: every troop as a transparent PNG
             Environment.Exit(0);
         }
+        if (Environment.GetEnvironmentVariable("IRONFIELD_FACES") is { Length: > 0 } facesDir)
+        {
+            TroopSheet.Faces(GraphicsDevice, Art, Shading, MeshKit, facesDir); // debug: portraits beside the figures made from them
+            Environment.Exit(0);
+        }
         if (Environment.GetEnvironmentVariable("IRONFIELD_ANIM") is { Length: > 0 } animDir)
         {
             AnimSheet.Write(GraphicsDevice, Art, Shading, animDir, Environment.GetEnvironmentVariable("IRONFIELD_ANIM_ONLY") ?? ""); // debug: the animation strips

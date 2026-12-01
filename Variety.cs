@@ -147,10 +147,10 @@ public static class Variety
     }
 
     /// Modular facial features shared between 2D portraits (PortraitPainter) and 3D heads (Puppet3D).
-    public readonly record struct FaceFeatures(int Cut, int Beard, int Eye, int Brow, int Nose, int Jaw, int Scar, bool Female = false, int Age = 26);
+    public readonly record struct FaceFeatures(int Cut, int Beard, int Eye, int Brow, int Nose, int Jaw, int Scar, bool Female = false, int Age = 26, bool Crown = false, int Mood = 1);
 
     /// Pack facial features into a non-negative int for `Look.Features` (zero heap allocation, value equality).
-    public static int PackFeatures(int cut, int beard, int eye, int brow, int nose, int jaw, int scar, bool female = false) =>
+    public static int PackFeatures(int cut, int beard, int eye, int brow, int nose, int jaw, int scar, bool female = false, int age = 0, bool crown = false, int mood = 1) =>
         (Math.Clamp(cut, 0, 4) & 7)
         | ((Math.Clamp(beard, 0, 3) & 3) << 3)
         | ((Math.Clamp(eye, 0, 3) & 3) << 5)
@@ -158,7 +158,13 @@ public static class Variety
         | ((Math.Clamp(nose, 0, 2) & 3) << 9)
         | ((Math.Clamp(jaw, 0, 2) & 3) << 11)
         | ((Math.Clamp(scar, 0, 2) & 3) << 13)
-        | ((female ? 1 : 0) << 15);
+        | ((female ? 1 : 0) << 15)
+        | (Math.Clamp(age, 0, 127) << 16)
+        | ((crown ? 1 : 0) << 23)
+        | ((Math.Clamp(mood, 0, 3) & 3) << 24);
+
+    /// A painted face's features: what its figure in 3D is made from.
+    public static int PackFeatures(Face f) => PackFeatures(f.Cut, f.Beard, f.Eye, f.Brow, f.Nose, f.Jaw, f.Scar, f.Female, f.Age, f.Crown, f.Mood);
 
     public static int PackFeatures(CaptainLook l) => PackFeatures(l.Cut, l.Beard, l.Eye, l.Brow, l.Nose, l.Jaw, l.Scar);
 
@@ -171,7 +177,9 @@ public static class Variety
         Jaw: Math.Clamp((code >> 11) & 3, 0, 2),
         Scar: Math.Clamp((code >> 13) & 3, 0, 2),
         Female: ((code >> 15) & 1) != 0,
-        Age: age);
+        Age: ((code >> 16) & 127) is > 0 and int a ? a : age,
+        Crown: ((code >> 23) & 1) != 0,
+        Mood: (code >> 24) & 3);
 
     /// Derive portrait-identical facial features from a man's seed and visage style (single source of truth for PortraitPainter & Puppet3D).
     public static FaceFeatures DeriveFeatures(int seed, int style, bool female = false, int age = 26)

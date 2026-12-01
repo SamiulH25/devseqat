@@ -45,8 +45,15 @@ sealed partial class Puppet3D
     // Heroic athletic humanoid proportions (slimmer tapered torso, longer legs, tighter shoulders, proportional head).
     const float HipY = 0.82f, HipHalfX = 0.115f, WaistY = 0.90f;
     const float TorsoScaleX = 0.84f, TorsoScaleY = 0.96f, TorsoScaleZ = 0.88f, TorsoLiftY = 0.16f;
-    const float HeadScale = 0.88f, HeadY = 1.595f, ShoulderX = 0.208f, ShoulderY = 1.355f;
-    const float LegRadial = 0.86f, ArmRadial = 0.85f;
+    const float HeadScale = 0.88f, HeadY = 1.595f, ShoulderY = 1.355f;
+    /// Whether the body being drawn is a woman's: narrower shoulders, slighter limbs (her torso is its own mesh, Mesh3D.Women.cs).
+    bool woman;
+    float ShoulderX => woman ? 0.184f : 0.208f;
+    float LegRadial => woman ? 0.78f : 0.86f;
+    float ArmRadial => woman ? 0.70f : 0.85f;
+    /// A bare head stands clear of the collar on its neck; a helm sits where its aventail and gorget expect it.
+    static float HeadLift(MeshKit3D.LookMeshes lm) => lm.IsHumanFace && lm.Helm.Length == 0 ? lm.Woman ? 0.060f : 0.052f : 0f;
+    static float HeadSize(MeshKit3D.LookMeshes lm) => HeadScale * (lm.IsHumanFace && lm.Helm.Length == 0 ? 1.07f : 1f);
 
     Vector3 origin, fwd, right;
     Vector3 camRight = Vector3.UnitX;
@@ -388,7 +395,8 @@ sealed partial class Puppet3D
         bool camel = u.Mounted && u.Horse?.Barding == "camel";
         if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, camel, tint, palCols, look.Face); palDirty = true; }
 
-        float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * Scale * Variety.Stature(u);
+        woman = look.Woman;
+        float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * Scale * Variety.Stature(u) * (woman ? 0.955f : 1f);
 
         // Shadow-map silhouette proxy (ShadowOnly && Lod < 0.14): ~68 tris keeps sun shadow passes fast while visible units always show their real gear.
         if (ShadowOnly && Lod < 0.14f && !u.Dead)
@@ -744,11 +752,11 @@ sealed partial class Puppet3D
         Vector3 hR = RotY(Vector3.UnitX, headYaw);
         Vector3 hU = RotY(RotX(Vector3.UnitY, headPitch), headYaw);
         Vector3 hF = RotY(RotX(Vector3.UnitZ, headPitch), headYaw);
-        Vector3 headPos = TorsoPoint(new Vector3(0, HeadY + breath * 0.008f, 0.012f));
+        Vector3 headPos = TorsoPoint(new Vector3(0, HeadY + HeadLift(lm) + breath * 0.008f, 0.012f));
         if (!lm.FullEnclosedHelm)
         {
-            if (lm.IsHumanFace && Lod >= 0.60f && kit.HeadJaw.Length == 3 && kit.HeadJaw[1].Length > 0)
-                EmitHumanHead(look, lm, Variety.Seed(u), headPos, hR, hU, hF, HeadScale);
+            if (lm.IsHumanFace && (Lod >= 0.60f || lm.Woman) && kit.HasFaces)
+                EmitHumanHead(look, lm, Variety.Seed(u), headPos, hR, hU, hF, HeadSize(lm));
             else
                 EmitLocal(lm.Head, headPos, hR, hU, hF, HeadScale, HeadScale, HeadScale);
         }
@@ -1177,61 +1185,6 @@ sealed partial class Puppet3D
     }
 
     /// Full directional 3D death animation matching `Puppet.Fallen` (Fall.Cut spin, Thrust crumple, Flung arc, Saddle slide).
-    /// Compose a human head from portrait-aligned modular parts (jaw, eyes, lips, nose, brows, scar, hair cut, beard).
-    void EmitHumanHead(Look look, MeshKit3D.LookMeshes lm, int seed, Vector3 pos, Vector3 rx, Vector3 uy, Vector3 fz, float hs = 1f)
-    {
-        int style = look.Visage >= 0 ? Variety.Parts(look.Visage).Style : 0;
-        var feat = look.Features >= 0 ? Variety.UnpackFeatures(look.Features) : Variety.DeriveFeatures(seed, style);
-
-        // Temporarily repurpose unused mount coat slots (11 = iris, 12 = lip/scar) for facial detail (zero allocations).
-        Vector3 saved11 = palCols[11], saved12 = palCols[12];
-        if (!ShadowOnly)
-        {
-            var tv = palCols[0];
-            var eyeC = PortraitPainter.EyeColours[Math.Clamp(feat.Eye, 0, PortraitPainter.EyeColours.Length - 1)];
-            palCols[11] = new Vector3(eyeC.R / 255f * tv.X, eyeC.G / 255f * tv.Y, eyeC.B / 255f * tv.Z);
-            var skin = palCols[9];
-            palCols[12] = Vector3.Lerp(skin * 0.62f, new Vector3(150f / 255f, 52f / 255f, 56f / 255f) * tv, 0.34f); palDirty = true;
-        }
-
-        var headMesh = kit.HeadJaw[Math.Clamp(feat.Jaw, 0, 2)];
-        EmitLocal(headMesh.Length > 0 ? headMesh : lm.Head, pos, rx, uy, fz, hs, hs, hs);
-
-        if (Lod >= 0.85f)
-        {
-            var nose = kit.NoseStyle[Math.Clamp(feat.Nose, 0, 2)];
-            if (nose.Length > 0) EmitLocal(nose, pos, rx, uy, fz, hs, hs, hs);
-            var brow = kit.BrowStyle[Math.Clamp(feat.Brow, 0, 2)];
-            if (brow.Length > 0) EmitLocal(brow, pos, rx, uy, fz, hs, hs, hs);
-            if (feat.Scar > 0 && feat.Scar < kit.ScarStyle.Length && kit.ScarStyle[feat.Scar].Length > 0)
-            {
-                if (!ShadowOnly)
-                    palCols[12] = Vector3.Lerp(palCols[9], new Vector3(150f / 255f, 56f / 255f, 60f / 255f) * palCols[0], 0.70f); palDirty = true;
-                EmitLocal(kit.ScarStyle[feat.Scar], pos, rx, uy, fz, hs, hs, hs);
-            }
-        }
-
-        if (feat.Beard > 0 && feat.Beard < kit.BeardStyle.Length && kit.BeardStyle[feat.Beard].Length > 0)
-            EmitLocal(kit.BeardStyle[feat.Beard], pos, rx, uy, fz, hs, hs, hs);
-
-        if (lm.Helm.Length == 0)
-        {
-            int cut = Math.Clamp(feat.Cut, 0, 4);
-            // Bald (4): young shaved heads stay bare; older/selected men keep the portrait's side fringe.
-            bool emitHair = cut != 4 || feat.Age >= 30 || Ease.Hash(seed * 31 + 42 * 977) >= 0.6f;
-            if (emitHair && kit.HairCut[cut].Length > 0)
-                EmitLocal(kit.HairCut[cut], pos, rx, uy, fz, hs, hs, hs);
-        }
-        else if (feat.Cut == 1 && !lm.HoodOrCoif && kit.HairLongUnder.Length > 0)
-        {
-            // Long hair flows out cleanly from beneath open helms without crown clipping.
-            EmitLocal(kit.HairLongUnder, pos, rx, uy, fz, hs, hs, hs);
-        }
-
-        palCols[11] = saved11;
-        palCols[12] = saved12; palDirty = true;
-    }
-
     void DrawFallen3D(Unit u, float ground, float size, float phase, int palIdx, Look look, MeshKit3D.LookMeshes lm)
     {
         var away = u.Pos - u.DiedFrom;
@@ -1320,11 +1273,11 @@ sealed partial class Puppet3D
         float hPitch = -22f * Ease.Out(k);
         hPitch = Moved(MHead + 1, hPitch);
         float hYaw = Moved(MHead, 0);
-        Vector3 headAt = OnBody(new Vector3(0, HeadY, 0.01f)), hR = RotY(Vector3.UnitX, hYaw), hU = RotY(RotX(Vector3.UnitY, hPitch), hYaw), hF = RotY(RotX(Vector3.UnitZ, hPitch), hYaw);
+        Vector3 headAt = OnBody(new Vector3(0, HeadY + HeadLift(lm), 0.01f)), hR = RotY(Vector3.UnitX, hYaw), hU = RotY(RotX(Vector3.UnitY, hPitch), hYaw), hF = RotY(RotX(Vector3.UnitZ, hPitch), hYaw);
         if (!lm.FullEnclosedHelm && (Detail == 0 || lm.Helm.Length == 0))
         {
-            if (lm.IsHumanFace && kit.HeadJaw.Length == 3 && kit.HeadJaw[1].Length > 0)
-                EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadScale);
+            if (lm.IsHumanFace && kit.HasFaces)
+                EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadSize(lm));
             else
                 EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
         }

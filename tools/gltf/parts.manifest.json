@@ -1164,7 +1164,11 @@
       "pivot": "unitBone",
       "maxTris": 380
     },
-    "werewolf_head": {"module": "beasts", "pivot": "headJoint", "maxTris": 360},
+    "werewolf_head": {
+      "module": "beasts",
+      "pivot": "headJoint",
+      "maxTris": 360
+    },
     "brute_body": {
       "module": "beasts",
       "pivot": "bodyCenter",
@@ -1205,109 +1209,125 @@
       "pivot": "grip",
       "maxTris": 300
     },
-    "ogre_forearm": {"module": "beasts", "pivot": "unitBone", "maxTris": 220},
-    "troll_body": {"module": "beasts", "pivot": "bodyCenter", "maxTris": 440},
-    "troll_head": {"module": "beasts", "pivot": "headJoint", "maxTris": 360},
-    "troll_forearm": {"module": "beasts", "pivot": "unitBone", "maxTris": 220},
-    "head_broad": {
-      "module": "heads",
+    "ogre_forearm": {
+      "module": "beasts",
+      "pivot": "unitBone",
+      "maxTris": 220
+    },
+    "troll_body": {
+      "module": "beasts",
+      "pivot": "bodyCenter",
+      "maxTris": 440
+    },
+    "troll_head": {
+      "module": "beasts",
       "pivot": "headJoint",
-      "maxTris": 284
+      "maxTris": 360
+    },
+    "troll_forearm": {
+      "module": "beasts",
+      "pivot": "unitBone",
+      "maxTris": 220
+    },
+    "head_broad": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 602
     },
     "head_plain": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
-      "maxTris": 284
+      "maxTris": 602
     },
     "head_narrow": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
-      "maxTris": 284
+      "maxTris": 602
     },
     "nose_short": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
-      "maxTris": 30
+      "maxTris": 27
     },
     "nose_plain": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
-      "maxTris": 30
+      "maxTris": 27
     },
     "nose_long": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
-      "maxTris": 30
+      "maxTris": 27
     },
     "brow_fine": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
       "maxTris": 24
     },
     "brow_plain": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
       "maxTris": 24
     },
     "brow_heavy": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
       "maxTris": 24
     },
     "scar_brow": {
-      "module": "heads",
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 6
+    },
+    "scar_cheek": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 4
+    },
+    "hair_short": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 308
+    },
+    "hair_long": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 626
+    },
+    "hair_long_under": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 318
+    },
+    "hair_tied": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 372
+    },
+    "hair_cropped": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 308
+    },
+    "hair_bald_fringe": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 112
+    },
+    "beard_full": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 216
+    },
+    "beard_moustache": {
+      "module": "people",
       "pivot": "headJoint",
       "maxTris": 24
     },
-    "scar_cheek": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 12
-    },
-    "hair_short": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 132
-    },
-    "hair_long": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 184
-    },
-    "hair_long_under": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 104
-    },
-    "hair_tied": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 192
-    },
-    "hair_cropped": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 96
-    },
-    "hair_bald_fringe": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 32
-    },
-    "beard_full": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 68
-    },
-    "beard_moustache": {
-      "module": "heads",
-      "pivot": "headJoint",
-      "maxTris": 36
-    },
     "beard_forked": {
-      "module": "heads",
+      "module": "people",
       "pivot": "headJoint",
-      "maxTris": 108
+      "maxTris": 122
     },
     "weapon_poleaxe": {
       "module": "weapons",
@@ -1478,6 +1498,101 @@
       "module": "bodies",
       "pivot": "bodySpace",
       "maxTris": 200
+    },
+    "head_f_broad": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 602
+    },
+    "head_f_plain": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 602
+    },
+    "head_f_narrow": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 602
+    },
+    "nose_f_short": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 27
+    },
+    "nose_f_plain": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 27
+    },
+    "nose_f_long": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 27
+    },
+    "brow_f_fine": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 24
+    },
+    "brow_f_plain": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 24
+    },
+    "brow_f_heavy": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 24
+    },
+    "hair_f_long": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 626
+    },
+    "hair_f_long_under": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 318
+    },
+    "hair_f_tied": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 566
+    },
+    "hair_f_short": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 308
+    },
+    "hair_f_cropped": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 308
+    },
+    "crown": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 142
+    },
+    "crown_f": {
+      "pivot": "headJoint",
+      "module": "people",
+      "maxTris": 142
+    },
+    "chest_gown": {
+      "pivot": "bodySpace",
+      "module": "people",
+      "maxTris": 476
+    },
+    "skirt_gown": {
+      "pivot": "bodySpace",
+      "module": "people",
+      "maxTris": 288
+    },
+    "belt_girdle": {
+      "pivot": "bodySpace",
+      "module": "people",
+      "maxTris": 60
     }
   },
   "kits": {

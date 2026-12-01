@@ -39,8 +39,11 @@ public sealed record Mount(string Id, string Name, float Hp, float Trot, float G
 /// Face is whose head it is ("man", or a creature's: "goblin" = "head.goblin.f/s/b").
 /// Visage is one man's own face (skin, hair, beard; see Variety), -1 for the troop's plain head. Drawing only.
 public sealed record Look(string Head, string Body, string Legs, string Feet, string Hands, string Shield, string Weapon,
-    bool Tabard, bool Plume, bool Cape, string Face = "man", int Visage = -1, int Features = -1)
+    bool Tabard, bool Plume, bool Cape, string Face = "man", int Visage = -1, int Features = -1, bool Gown = false)
 {
+    /// Whether the body is a woman's (packed with the face). `Gown`: she wears a gown to the ground. Drawing only.
+    public bool Woman => Features >= 0 && Variety.UnpackFeatures(Features).Female;
+
     /// "wolf", "bear", "spider" and "wyvern" are whole beasts: the puppet draws each with its own rig and sprites
     /// (w*, b*, s*, y*), ignoring the rest of the look.
     public static readonly string[] Faces = { "man", "goblin", "wolf", "troll", "skull", "ghoul", "bear", "spider", "wyvern" };
@@ -171,6 +174,7 @@ public sealed class Unit
 {
     public UnitType Type = null!;
     public int Team;
+    public bool BareHanded; // standing easy with nothing in hand (drawing only: a lord's hall)
     public bool Seated; // down on one knee for a posed scene (drawing only: the opening film)
     public Squad? Squad;
     /// The company he started the battle in (his results go back to it even after it folds into another, Battle.Merge).

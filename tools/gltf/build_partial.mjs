@@ -1,5 +1,5 @@
 // Build one parts module, merge it over the installed pack, audit the result, and only then install it.
-// Usage: node build_partial.mjs <bodies|limbs|heads|weapons|props|mounts|beasts> [--check]
+// Usage: node build_partial.mjs <bodies|limbs|heads|people|weapons|props|mounts|beasts> [--check]
 import { spawnSync } from 'node:child_process';
 import { copyFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const modules = process.argv.slice(2).filter(x => !x.startsWith('--'));
 const checkOnly = process.argv.includes('--check');
 if (modules.length !== 1) {
-  console.error('usage: node build_partial.mjs <bodies|limbs|heads|weapons|props|mounts|beasts> [--check]');
+  console.error('usage: node build_partial.mjs <bodies|limbs|heads|people|weapons|props|mounts|beasts> [--check]');
   process.exit(2);
 }
 const mod = modules[0];

@@ -27,7 +27,8 @@ partial class MapScreen
             string id = ch.Ranks != null && Troops.Has(ch.Ranks.Troop) ? ch.Ranks.Troop : co?.Stacks.OrderByDescending(s => s.Type.Tier).FirstOrDefault()?.Troop ?? "brevon_fyrd";
             var t = Troops.Get(id).Clone();
             t.Mount = null;
-            t.Look = t.Look with { Visage = Variety.Visage(ch.Culture, ch.Id * 7919 + 13) };
+            var painted = PortraitPainter.Of(C, ch); // the face on their page
+            t.Look = t.Look with { Head = "none", Plume = false, Visage = painted.Skin + Variety.Skins.Length * painted.Hair, Features = Variety.PackFeatures(painted) };
             var pos = new Vector2((i - (here.Count - 1) / 2f) * 1.6f, 7.8f + (i % 2) * 0.4f);
             float face = MathHelper.PiOver2 + (i - (here.Count - 1) / 2f) * 0.12f; // toward you, turned in a little to each other
             campFolk.Add((new Unit

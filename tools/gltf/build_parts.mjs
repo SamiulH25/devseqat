@@ -9,6 +9,7 @@ import { triangles } from './lib.mjs';
 import { buildBodies } from './parts/bodies.mjs';
 import { buildLimbs } from './parts/limbs.mjs';
 import { buildHeads } from './parts/heads.mjs';
+import { buildPeople } from './parts/people.mjs';
 import { buildWeapons } from './parts/weapons.mjs';
 import { buildProps } from './parts/props.mjs';
 import { buildMounts } from './parts/mounts.mjs';
@@ -18,6 +19,7 @@ const MODULES = {
   bodies: buildBodies,
   limbs: buildLimbs,
   heads: buildHeads,
+  people: buildPeople,
   weapons: buildWeapons,
   props: buildProps,
   mounts: buildMounts,

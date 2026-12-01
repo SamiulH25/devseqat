@@ -362,34 +362,8 @@ export function buildHeads(root) {
     }
   };
 
-  // Modular parts used at runtime by Puppet3D
-  addPart(root, 'head_broad', (mesh) => buildHeadBase(mesh, 0));
-  addPart(root, 'head_plain', (mesh) => buildHeadBase(mesh, 1));
-  addPart(root, 'head_narrow', (mesh) => buildHeadBase(mesh, 2));
-
-  addPart(root, 'nose_short', (mesh) => buildNose(mesh, 0));
-  addPart(root, 'nose_plain', (mesh) => buildNose(mesh, 1));
-  addPart(root, 'nose_long', (mesh) => buildNose(mesh, 2));
-
-  addPart(root, 'brow_fine', (mesh) => buildBrows(mesh, 0));
-  addPart(root, 'brow_plain', (mesh) => buildBrows(mesh, 1));
-  addPart(root, 'brow_heavy', (mesh) => buildBrows(mesh, 2));
-
-  addPart(root, 'scar_brow', (mesh) => buildScar(mesh, 1));
-  addPart(root, 'scar_cheek', (mesh) => buildScar(mesh, 2));
-
-  addPart(root, 'hair_short', (mesh) => buildHair(mesh, 0));
-  addPart(root, 'hair_long', (mesh) => buildHair(mesh, 1));
-  addPart(root, 'hair_long_under', (mesh) => buildHairLongLower(mesh, 0.048));
-  addPart(root, 'hair_tied', (mesh) => buildHair(mesh, 2));
-  addPart(root, 'hair_cropped', (mesh) => buildHair(mesh, 3));
-  addPart(root, 'hair_bald_fringe', (mesh) => buildHair(mesh, 4));
-
-  addPart(root, 'beard_full', (mesh) => buildBeard(mesh, 1));
-  addPart(root, 'beard_moustache', (mesh) => buildBeard(mesh, 2));
-  addPart(root, 'beard_forked', (mesh) => buildBeard(mesh, 3));
-
-  // Legacy composed head_0..3 kept for reference/tooling compatibility (now clean & z-fight free)
+  // The modular human heads, hair and beards Puppet3D draws up close are in people.mjs; these are their cheap far versions.
+  // head_0..3: whole heads for men far off (Lod under .60).
   addPart(root, 'head_0', (mesh) => { buildHeadBase(mesh, 1); buildNose(mesh, 1); buildBrows(mesh, 1); buildHair(mesh, 0); });
   addPart(root, 'head_1', (mesh) => { buildHeadBase(mesh, 1); buildNose(mesh, 1); buildBrows(mesh, 1); buildHair(mesh, 0); buildBeard(mesh, 1); });
   addPart(root, 'head_2', (mesh) => { buildHeadBase(mesh, 1); buildNose(mesh, 1); buildBrows(mesh, 1); buildHair(mesh, 0); buildBeard(mesh, 2); });

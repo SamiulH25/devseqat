@@ -6,7 +6,7 @@ namespace Ironfield;
 
 /// Compact binary 3D modular mesh kit built by the Three.js pipeline (`tools/gltf` -> `Data/meshes/units3d.bin`).
 /// Caches all part arrays and Look->Mesh mappings once so per-frame battle rendering allocates ZERO strings or arrays.
-sealed class MeshKit3D
+sealed partial class MeshKit3D
 {
     public readonly struct Vert
     {
@@ -31,7 +31,8 @@ sealed class MeshKit3D
     {
         public required Vert[] Chest, Shoulders, Belt, Skirt, TabardPanel;
         public required Vert[] Head, Helm, UArm, FArm, Thigh, Shin, Weapon, Shield;
-        public required bool FullEnclosedHelm, HoodOrCoif, IsHumanFace, HasCape, HasPlume, HasShield, HasTabard;
+        public bool Woman, Gown;
+        public required bool FullEnclosedHelm, HoodOrCoif, IsHumanFace, HasCape, HasPlume, HasShield, HasTabard, Surcoat;
         public required byte ChestPat, ShldPat, SkirtPat, LimbPat, LegPat;
         public required byte BeltVarGroup, ShldVarGroup;
         public required string ShieldKind;
@@ -65,9 +66,6 @@ sealed class MeshKit3D
 
     // Pre-cached common, mount, beast, prop, emblem, and LOD parts (zero dictionary lookups in hot loop).
     public Vert[] Plume = Array.Empty<Vert>(), Cape = Array.Empty<Vert>(), Bow = Array.Empty<Vert>();
-    public Vert[][] HeadJaw = Array.Empty<Vert[]>(), HairCut = Array.Empty<Vert[]>(), BeardStyle = Array.Empty<Vert[]>();
-    public Vert[][] BrowStyle = Array.Empty<Vert[]>(), NoseStyle = Array.Empty<Vert[]>(), ScarStyle = Array.Empty<Vert[]>();
-    public Vert[] HairLongUnder = Array.Empty<Vert>();
     public Vert[] Quiver = Array.Empty<Vert>(), Arrow = Array.Empty<Vert>(), Javelin = Array.Empty<Vert>();
     public Vert[] WebSnare = Array.Empty<Vert>(), BannerPole = Array.Empty<Vert>();
     public Vert[][] Emblems = Array.Empty<Vert[]>();
@@ -176,6 +174,10 @@ sealed class MeshKit3D
                     verts[i + k] = new Vert(v.Pos, v.Norm, u, vv, v.R, v.G, v.B, v.MatId);
                 }
             }
+            // Skin and hair take no surface pattern (its tile seam would run down the middle of a face): one flat texel.
+            if (name.StartsWith("head_") || name.StartsWith("nose_") || name.StartsWith("hair_") || name.StartsWith("beard_") || name == "chest_gown")
+                for (int i = 0; i < verts.Length; i++)
+                    if (verts[i].MatId is 9 or 10 && verts[i].U < PaintedFrom) { var v = verts[i]; verts[i] = new Vert(v.Pos, v.Norm, 0.2f, 0.2f, v.R, v.G, v.B, v.MatId); }
             kit.Parts[name] = verts;
             if (verts.Length >= 72 && !name.StartsWith("lod_", StringComparison.Ordinal))
                 kit.lodLadders[verts] = BuildLodLadder(verts);
@@ -222,13 +224,7 @@ sealed class MeshKit3D
         kit.TrollForearm = kit.Get("troll_forearm"); if (kit.TrollForearm.Length == 0) kit.TrollForearm = kit.BruteArm;
         kit.OgreForearm = kit.Get("ogre_forearm"); if (kit.OgreForearm.Length == 0) kit.OgreForearm = kit.BruteArm;
         kit.OgreBody = kit.Get("ogre_body"); kit.OgreHead = kit.Get("ogre_head"); kit.OgreCleaver = kit.Get("ogre_cleaver");
-        kit.HeadJaw = new[] { kit.Get("head_broad"), kit.Get("head_plain"), kit.Get("head_narrow") };
-        kit.HairCut = new[] { kit.Get("hair_short"), kit.Get("hair_long"), kit.Get("hair_tied"), kit.Get("hair_cropped"), kit.Get("hair_bald_fringe") };
-        kit.HairLongUnder = kit.Get("hair_long_under");
-        kit.BeardStyle = new[] { Array.Empty<Vert>(), kit.Get("beard_full"), kit.Get("beard_moustache"), kit.Get("beard_forked") };
-        kit.BrowStyle = new[] { kit.Get("brow_fine"), kit.Get("brow_plain"), kit.Get("brow_heavy") };
-        kit.NoseStyle = new[] { kit.Get("nose_short"), kit.Get("nose_plain"), kit.Get("nose_long") };
-        kit.ScarStyle = new[] { Array.Empty<Vert>(), kit.Get("scar_brow"), kit.Get("scar_cheek") };
+        kit.LoadPeople();
         kit.LodFoot = kit.Get("lod_foot"); kit.LodHorse = kit.Get("lod_horse");
         kit.BeltPoolLight = new[] { kit.Get("belt_leather"), kit.Get("belt_pouch"), kit.Get("belt_baldric") };
         kit.BeltPoolHeavy = new[] { kit.Get("belt_plate"), kit.Get("belt_leather"), kit.Get("belt_baldric"), kit.Get("belt_gilded") };
@@ -269,13 +265,15 @@ sealed class MeshKit3D
         {
             skirtKey = "skirt_tunic";
         }
+        bool woman = look.Woman;
+        if (look.Gown) (chestKey, shldKey, beltKey, skirtKey, forceTabard) = GownLayers(look.Body, chestKey, shldKey, beltKey);
         string weaponKey = look.Weapon != "none" ? MapWeapon(look.Weapon) : "";
         string shieldKey = look.Shield != "none" ? MapShield(look.Shield) : "";
         static byte LayerPat(string k) => k switch
         {
             "chest_mail" or "chest_tarn_habit" or "shld_mail_aventail" or "skirt_mail" => PatMail,
             "chest_lamellar" or "chest_scale" or "chest_jarl_scale" or "chest_lamellar_khan" or "chest_lacquered_lamellar" or "shld_lamellar" or "shld_scale" or "skirt_lamellar" or "skirt_scale" => PatScale,
-            "chest_tunic" or "chest_surcoat" or "chest_brigandine" or "chest_robe" or "chest_jubbah" or "chest_buffcoat" or "chest_oilskin" or "chest_slashed" or "chest_kazaghand" or "chest_corsair_vest" or "chest_reed_cloak" or "shld_collar_cloth" or "shld_cowl_cloth" or "shld_tarn_mantle" or "skirt_tunic" or "skirt_deel" or "skirt_kaftan" or "skirt_tabard" => PatQuilt,
+            "chest_tunic" or "chest_surcoat" or "chest_brigandine" or "chest_robe" or "chest_jubbah" or "chest_buffcoat" or "chest_oilskin" or "chest_slashed" or "chest_kazaghand" or "chest_corsair_vest" or "chest_reed_cloak" or "shld_collar_cloth" or "shld_cowl_cloth" or "shld_tarn_mantle" or "skirt_tunic" or "skirt_deel" or "skirt_kaftan" or "skirt_tabard" or "chest_gown" or "skirt_gown" => PatQuilt,
             "chest_crag_plaid" => PatClothCheck,
             "chest_bear_pelt" or "shld_fur_mantle" or "shld_wolf_mantle" => PatFur,
             "chest_plate" or "chest_plate_fluted" or "chest_plate_dark" or "chest_plate_gilded" or "chest_breastplate" or "chest_mirror" or "chest_plate_lily" or "chest_plate_vespran" or "chest_plate_tarn" or "chest_plate_hollow" or "chest_mirror_qadir" or "chest_plate_lantern" or "chest_grey_plate" or "shld_gorget_steel" or "shld_pauldrons_steel" or "shld_pauldrons_gilded" or "shld_pauldrons_fluted" or "shld_pauldrons_dark" or "shld_pauldrons_lance" or "shld_pauldrons_hollow" or "skirt_fauld_steel" or "skirt_fauld_gilded" or "skirt_fauld_dark" or "skirt_fauld_long" or "skirt_tarn_scapular" or "skirt_fauld_hollow" => PatBrushed,
@@ -285,11 +283,13 @@ sealed class MeshKit3D
         bool showTabardPanel = (forceTabard || look.Tabard) && chestKey != "chest_robe" && chestKey != "chest_bones" && skirtKey != "skirt_kaftan" && skirtKey != "skirt_deel" && chestKey != "chest_surcoat";
         var resolved = new LookMeshes
         {
-            Chest = Get(chestKey),
-            Shoulders = shldKey.Length > 0 ? Get(shldKey) : Array.Empty<Vert>(),
-            Belt = beltKey.Length > 0 ? Get(beltKey) : Array.Empty<Vert>(),
-            Skirt = skirtKey.Length > 0 ? Get(skirtKey) : Array.Empty<Vert>(),
-            TabardPanel = showTabardPanel ? Get("skirt_tabard") : Array.Empty<Vert>(),
+            Woman = woman,
+            Gown = look.Gown,
+            Chest = Worn(chestKey, woman),
+            Shoulders = Worn(shldKey, woman),
+            Belt = Worn(beltKey, woman),
+            Skirt = Worn(skirtKey, woman),
+            TabardPanel = showTabardPanel ? Worn("skirt_tabard", woman) : Array.Empty<Vert>(),
             Head = Get(headKey),
             Helm = helmKey.Length > 0 ? Get(helmKey) : Array.Empty<Vert>(),
             UArm = Get($"uarm_{limbTag}"),
@@ -305,6 +305,7 @@ sealed class MeshKit3D
             HasPlume = look.Plume,
             HasShield = look.Shield != "none",
             HasTabard = look.Tabard,
+            Surcoat = chestKey == "chest_surcoat",
             ChestPat = LayerPat(chestKey),
             ShldPat = LayerPat(shldKey),
             SkirtPat = LayerPat(skirtKey),
