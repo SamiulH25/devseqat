@@ -150,7 +150,7 @@ sealed partial class Puppet
         if (u.Action == UnitAction.Windup && !u.IsPlayer)
             k = Math.Clamp((1 - u.ActionTimer / MathF.Max(0.05f, u.WindupDuration > 0 ? u.WindupDuration : u.Type.Windup)) / 0.5f, 0, 1);
         else if (u.Action == UnitAction.Recover)
-            k = Math.Clamp(u.ActionTimer / MathF.Max(0.05f, u.IsPlayer ? 0.28f : u.Type.Recover) / 0.5f, 0, 1);
+            k = Math.Clamp((1 - Motion.Recovered(u)) / 0.5f, 0, 1);
         // Turned about the weapon, so the edge never jumps or passes through nothing on the way.
         var dir = WeaponDirOf(p.WeapB, p.Yaw);
         float a = MathF.Atan2(Vector3.Dot(Vector3.Cross(rest, edge), dir), Vector3.Dot(rest, edge)) * Ease.InOut(k);
@@ -162,10 +162,10 @@ sealed partial class Puppet
     /// Windups ease in and hold at the top; the strike snaps through and overshoots (follow-through); the body leans into it.
     internal static Pose PoseOf(Unit u, float now, float phase, int winner = -1)
     {
-        float speed = u.Vel.Length();
+        float speed = u.DrawVel.Length();
         bool moving = speed > 0.32f;
         float run = Math.Clamp((speed - 2.2f) / 2.5f, 0, 1); // 0 walking, 1 running
-        float stride = MathF.Sin(u.Anim * MathF.PI);
+        float stride = MathF.Sin(u.DrawCycle * MathF.Tau);
         float leg = moving && !u.Mounted ? stride * (26 + 15 * run) : 0;
         float swing = moving && !u.Mounted ? -stride * (11 + 16 * run) : 0; // arms swing against the legs
         float bob = moving && !u.Mounted ? MathF.Abs(stride) * (0.03f + 0.04f * run) : 0;
@@ -173,8 +173,8 @@ sealed partial class Puppet
         if (moving && !u.Mounted)
         {
             Vector2 vf = new(MathF.Cos(u.ViewFacing), MathF.Sin(u.ViewFacing)), vr = new(-vf.Y, vf.X);
-            vFwdNorm = Vector2.Dot(u.Vel, vf) / speed;
-            vSideNorm = Vector2.Dot(u.Vel, vr) / speed;
+            vFwdNorm = Vector2.Dot(u.DrawVel, vf) / speed;
+            vSideNorm = Vector2.Dot(u.DrawVel, vr) / speed;
         }
         float leanZ = moving ? (vFwdNorm >= -0.15f ? (4 + 12 * run) * Math.Clamp(vFwdNorm + 0.2f, 0f, 1f) : -4.5f * Math.Clamp(-vFwdNorm, 0f, 1f)) : 0;
         float leanX = moving && !u.Mounted ? stride * (1.8f + 1.2f * run) + vSideNorm * (3.5f + 2.5f * run) : 0; // hips sway over planted foot + bank into strafe
@@ -241,57 +241,58 @@ sealed partial class Puppet
         bool shield = false;
         float lean = two ? 1.6f : 1; // a two-handed blow throws the whole body into it
         float side = u.Swing switch { AttackDir.Right => 1, AttackDir.Left => -1, _ => 0 };
+        // The blow `f` of the way along: the arm, and the body thrown from the coil into the cut behind it.
+        void Swung(float f)
+        {
+            arm = Lerp(Told(raise, u.Swing), strike, f);
+            leanZ += MathHelper.Lerp(WindLean(u.Swing) * 1.12f, 16f, f) * lean;
+            leanX += MathHelper.Lerp(two ? 12.3f : 7.3f, two ? -10f : -5.5f, f) * side;
+        }
         switch (u.Action)
         {
             case UnitAction.Windup:
             {
-                float denom = MathF.Max(0.05f, u.WindupDuration > 0 ? u.WindupDuration : (u.IsPlayer ? (u.Swing == AttackDir.Overhead ? 0.2f : 0.15f) : t.Windup));
-                float k = Math.Clamp(1f - u.ActionTimer / denom, 0f, 1f);
-                // CR6: Exaggerated readable directional windup telegraphs (preserves raise.Alpha at peak).
-                float up = Ease.InOut(Math.Clamp(k / 0.85f, 0f, 1f));
-                var teleRaise = u.Swing switch
-                {
-                    AttackDir.Overhead => raise with { Pitch = raise.Pitch + 20f },
-                    AttackDir.Thrust => raise with { Reach = raise.Reach * 0.65f },
-                    AttackDir.Left => raise with { Yaw = raise.Yaw - 24f },
-                    _ => raise with { Yaw = raise.Yaw + 24f },
-                };
-                arm = u.IsPlayer ? Lerp(raise, teleRaise, up) : Lerp(idle, teleRaise, up);
-                leanZ -= (u.Swing == AttackDir.Overhead ? 15f : 12f) * up * lean;
-                leanX += (two ? 11f : 6.5f) * side * up;
+                float k = Motion.WoundUp(u);
+                // CR6: readable directional telegraphs; a held windup keeps sinking back into the coil until it is let go.
+                float up = Ease.InOut(k / 0.85f), coil = up + 0.12f * k;
+                arm = Lerp(u.IsPlayer ? raise : idle, Told(raise, u.Swing), up);
+                leanZ += WindLean(u.Swing) * coil * lean;
+                leanX += (two ? 11f : 6.5f) * side * coil;
                 break;
             }
             case UnitAction.Active:
-            {
-                // CR6: Physical Active sweep driven directly by SwingProgress (0 -> 1).
-                float f = Ease.OutBack(Math.Clamp(u.SwingProgress, 0f, 1f));
-                arm = Lerp(raise, strike, f);
-                leanZ += 20f * MathF.Sin(Math.Clamp(u.SwingProgress, 0f, 1f) * MathF.PI) * lean;
-                leanX += (two ? 10f : 5.5f) * side * (1f - 2f * Math.Clamp(u.SwingProgress, 0f, 1f));
+                // CR6: the sweep is the sim's own (Motion.Strike): the blade is at the man when the blow is.
+                Swung(Motion.Strike(u));
                 break;
-            }
             case UnitAction.Recover:
             {
-                float denom = MathF.Max(0.05f, u.IsPlayer ? 0.28f : t.Recover);
-                float k = Math.Clamp(1f - u.ActionTimer / denom, 0f, 1f);
+                float k = Motion.Recovered(u);
+                bool replay = Motion.Replays(u);
+                float met = replay ? 0.38f : Motion.Strike(u);
                 if (u.Bounced)
                 {
                     // Warband/Bannerlord weapon recoil: blade/axe kicks back off the shield or parry, then resets to guard.
-                    var midHit = Lerp(raise, strike, 0.38f);
-                    var recoil = midHit with { Alpha = midHit.Alpha + 26f, Pitch = midHit.Pitch + 24f, Yaw = midHit.Yaw - side * 26f, Reach = midHit.Reach * 0.78f };
-                    float rk = k < 0.32f ? Ease.Out(k / 0.32f) : 1f - Ease.InOut((k - 0.32f) / 0.68f);
-                    arm = k < 0.32f ? Lerp(midHit, recoil, rk) : Lerp(idle, recoil, rk);
+                    var midHit = Lerp(Told(raise, u.Swing), strike, MathF.Min(met, 0.6f));
+                    var recoil = midHit with { Alpha = midHit.Alpha + 26f, Pitch = midHit.Pitch + 24f, Yaw = midHit.Yaw + side * 26f, Reach = midHit.Reach * 0.78f };
+                    float rk = k < 0.22f ? Ease.Out(k / 0.22f) : 1f - Ease.InOut((k - 0.22f) / 0.78f);
+                    arm = k < 0.22f ? Lerp(midHit, recoil, rk) : Lerp(idle, recoil, rk);
                     leanZ -= 14f * rk * lean;
-                    leanX -= (two ? 7f : 4f) * side * rk;
+                    leanX += (two ? 7f : 4f) * side * rk;
                 }
                 else
                 {
-                    const float hit = 0.25f;
-                    float f;
-                    if (!u.IsPlayer && k < hit) { f = Ease.OutBack(k / hit); arm = Lerp(raise, strike, f); }
-                    else { float back = Ease.InOut(u.IsPlayer ? k : (k - hit) / (1 - hit)); arm = Lerp(strike, idle, back); f = 1f - back; }
-                    leanZ += 12f * f * lean;
-                    leanX += (two ? 7.5f : 3.5f) * side * (1f - 2f * Math.Clamp(f, 0f, 1f));
+                    // The weight carries the weapon on past its mark, hangs there a moment, then is drawn back to guard.
+                    const float carry = 0.22f;
+                    if (k < carry) Swung(MathHelper.Lerp(replay ? 0 : met, 1.14f, Ease.Out(k / carry)));
+                    else
+                    {
+                        float back = Ease.InOut((k - carry) / (1 - carry));
+                        float zx = leanX, zz = leanZ;
+                        Swung(1.14f);
+                        arm = Lerp(arm, idle, back);
+                        leanX = MathHelper.Lerp(leanX, zx, back);
+                        leanZ = MathHelper.Lerp(leanZ, zz, back);
+                    }
                 }
                 break;
             }
@@ -391,6 +392,17 @@ sealed partial class Puppet
         return Life(u, new Pose(leg, arm.Alpha, arm.Pitch, arm.Yaw, shield ? 85 : 15 + leg * 0.4f - swing * 0.6f, shield, false, leanX, leanZ, bob)
         { TwoHand = two && u.Action != UnitAction.Stagger, Crouch = crouch, Reach = arm.Reach, Knees = knees }, now, phase, moving);
     }
+
+    /// The top of a windup, drawn wider than the raise so the blow can be read.
+    static Key Told(Key raise, AttackDir swing) => swing switch
+    {
+        AttackDir.Overhead => raise with { Pitch = raise.Pitch + 20f },
+        AttackDir.Thrust => raise with { Reach = raise.Reach * 0.65f },
+        AttackDir.Left => raise with { Yaw = raise.Yaw - 24f },
+        _ => raise with { Yaw = raise.Yaw + 24f },
+    };
+
+    static float WindLean(AttackDir swing) => swing == AttackDir.Overhead ? -15 : -12;
 
     /// A man at ease: standing, on foot, doing nothing, with no foe within 25 m.
     static bool Idle(Unit u, bool moving) =>

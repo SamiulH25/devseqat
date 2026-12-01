@@ -648,12 +648,12 @@ partial class BattleScreen
                     float d3 = forSun || u.IsPlayer ? 0f : Vector3.Distance(new Vector3(u.Pos.X, h + 1f, u.Pos.Y), eye);
                     float unitLod = UnitLod(d3, u.IsPlayer, forSun);
                     EnsureSkinned();
-                    if (!u.Dead && !u.Fled && u.Type.Breed == "bear" && skinnedBear != null)
+                    if (!u.Fled && u.Type.Breed == "bear" && skinnedBear != null)
                     {
                         skinnedQueue.Add((u, h, true));
                         continue;
                     }
-                    if (!u.Dead && !u.Fled && u.Type.Look.Beast && u.Type.Breed is "wolf" or "hound" && skinnedWolf != null)
+                    if (!u.Fled && u.Type.Look.Beast && u.Type.Breed is "wolf" or "hound" && skinnedWolf != null)
                     {
                         skinnedQueue.Add((u, h, false));
                         continue;
@@ -837,6 +837,7 @@ partial class BattleScreen
             sh.SkinnedUnit3D.Parameters["View"]?.SetValue(shadow ? sh.LightView : view);
             foreach (var (su, shH, isBear) in skinnedQueue)
             {
+                (isBear ? skinnedBear : skinnedWolf)!.Now = battle.Time;
                 if (isBear) skinnedBear!.DrawBear(gd, sh, su, shH, 1f, technique);
                 else skinnedWolf!.DrawWolf(gd, sh, su, shH, 1f, technique);
             }

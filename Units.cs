@@ -263,6 +263,10 @@ public sealed class Unit
     internal Look? RenderLook;
     internal float RenderStature = -1;
     internal float RearPeak, RearAt = -99;
+    /// Drawing only: how his body moves from frame to frame (Motion.cs).
+    internal Motion? Motion;
+    internal Vector2 DrawVel => Motion?.Vel ?? Vel;
+    internal float DrawCycle => Motion?.Cycle ?? (Mounted || Type.Look.Beast ? Anim : Anim * 0.5f);
 
     // Mounted state. The horse moves along Heading at Speed; the rider looks (and strikes) along Facing.
     public Mount? Horse;

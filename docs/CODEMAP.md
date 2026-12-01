@@ -12,8 +12,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **AnimBank** (class, L8): AnimBank:12, TryGet:16, TryLoad:19, Load:33, ReadStr:73
 - **AnimClip** (class, L80): AnimClip:93, BoneOf:101, SampleNormalized:104
 
-## AnimSheet.cs (458 lines)
-- **AnimSheet** (class, L10): AnimSheet:23, Clip:35, Swing:37, ShowcaseItem:91, WriteArmorShowcase:186, WriteFaceShowcase:209, RenderGrid:240, Write:303, Render:314, MakeUnit:361, Cell3D:388, Cell2D:419, Ground:440
+## AnimSheet.cs (516 lines)
+- **AnimSheet** (class, L10): AnimSheet:24, Clip:41, Swing:44, Dies:60, Goes:66, Beasts:68, ShowcaseItem:117, WriteArmorShowcase:212, WriteFaceShowcase:235, RenderGrid:266, Write:329, Render:340, MakeUnit:403, Skinned:431, Draw3D:433, Cell3D:442, Cell2D:476, Ground:497
 
 ## Architecture.cs (128 lines)
 - **HouseKind** (enum, L6): windows:9, roof:10, roof:12, roof:13, eaves:14, street:15, posts:16, tent:17, tent:18
@@ -307,8 +307,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Debris.cs (164 lines)
 - **BattleScreen** (class, L7): ResetDebris:30, SpawnKillDebris:33, UpdateDebris:98, DrawDebris3D:151
 
-## BattleScreen.Draw.cs (1588 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:77, Total3DVerts:213, Total3DInstances:214, DrawBlobs:216, EaseFacings:258, Spray:274, SprayCone:287, Effects:302, AtmosphereFx:374, GroundSteps:420, BuildSprites:500, GatherArms:754, ArmsCell:762, EnsureSkinned:769, DrawUnits3D:777, LensFill:849, SpriteStates:852, DrawSpritesBasic:860, DrawSpritesShaded:870, DrawSoft:881, Line:895, G:896, OrderArrows:905, OrderArrowLines:907, FortressPointRings:923, Ring:934, DashedRing:945, SelectionBox:960, Band:993, BeamQuad:1015, BattleTutorialRibbon:1041, TorchRow:1060, Precipitation:1070, Fall:1081, StakePoles:1104, units3DSink:1142, Stakes:1144, SpellColor:1179, Spells:1185, AuraGlow:1201, ChampionGlow:1211, PlayerGlow:1224, PendingFormsDrawn:1238, RouteDots:1263, PlanHook:1276, DrawLines:1306, Quad3:1439, DrawFootprintDisc:1446, DrawFormationFootprints:1461, DrawCommandBanner:1488
+## BattleScreen.Draw.cs (1589 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:77, Total3DVerts:213, Total3DInstances:214, DrawBlobs:216, EaseFacings:258, Spray:274, SprayCone:287, Effects:302, AtmosphereFx:374, GroundSteps:420, BuildSprites:500, GatherArms:754, ArmsCell:762, EnsureSkinned:769, DrawUnits3D:777, LensFill:850, SpriteStates:853, DrawSpritesBasic:861, DrawSpritesShaded:871, DrawSoft:882, Line:896, G:897, OrderArrows:906, OrderArrowLines:908, FortressPointRings:924, Ring:935, DashedRing:946, SelectionBox:961, Band:994, BeamQuad:1016, BattleTutorialRibbon:1042, TorchRow:1061, Precipitation:1071, Fall:1082, StakePoles:1105, units3DSink:1143, Stakes:1145, SpellColor:1180, Spells:1186, AuraGlow:1202, ChampionGlow:1212, PlayerGlow:1225, PendingFormsDrawn:1239, RouteDots:1264, PlanHook:1277, DrawLines:1307, Quad3:1440, DrawFootprintDisc:1447, DrawFormationFootprints:1462, DrawCommandBanner:1489
 
 ## BattleScreen.Effects.cs (501 lines)
 - **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:143, DrawKillOverlay:161, Kick:190, Shake:193, AddMark:210, LeaveMarks:220, DrawMarks:247, Stamp:272, Trample:281, MenMap:299, TrampleTexture:322, RearOf:339, BannerFalls:361, DrawFallingBanners:372, ResetCombatFx:393, AddSparkFlash:395, TrackSlashes:409, DrawCombatFx:432
@@ -1175,6 +1175,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **MeshKit3D** (class, L9): AllPartArrays:50, ForLod:59, PaintedTexPath:114, TryLoad:122, Load:135, Get:243, Resolve:245, MapLimb:411, MapHelm:419, MapWeapon:472, MapShield:518, BuildLodLadder:558
 - **UnitMatTable** (struct, L749): Fill:762, FillBeast:800
 
+## Motion.cs (220 lines)
+- **Motion** (class, L9): Of:33, Step:40, FullTime:93, Forget:96, Pose:104, Show:113, Show:121, Shown:124, Wanted:125, Arrive:132, Through:144, Recovered:147, WoundUp:149, Strike:153, Replays:160, static:164
+- **Gait** (struct, L178): Of:180, Horse:198, Make:204
+
 ## MusicDirector.cs (129 lines)
 - **MusicDirector** (class, L12): Cue:17, MusicDirector:28, Pool:36, Reset:51, Adopt:59, Update:68, BackToMap:99, Next:109, Start:121
 
@@ -1228,8 +1232,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Puppet.cs (1041 lines)
 - **Puppet** (class, L13): PalOf:31, SetPal:113, GetLook:119, Puppet:125, Begin:127, Rad:136, W:137, Awed:163, Lean:180, Frame:187, View:197, Draw:217, Crossbow:354, Bow:378, HorseScale:406, Horse:414, sp_breathe:519, static:521, Beast:529, WolfBody:541, Warg:571, BeastCorpse:589, DrawLooseHorse:604, DrawDeadHorse:614, RotY:645, Shoulder:656, Arm:660, ArmTo:667, Elbow:679, Sink:706, Leg:715, SpanRect:727, Fallen:736, SpiritAscent:804, Corpse:845, Haze:885, Particle:897, Decal:911, Quad:924, PlumeY:938, HelmTop:941, HeadBill:957, BillRect:960, Missile:971, AxialSrc:991, LongRect:1002, PlaneRect:1014, FlatRect:1024, FlatRot:1033
 
-## Puppet3D.Anim.cs (270 lines)
-- **Puppet3D** (class, L8): BasisOf:12, ResolveHumanoidClip:20, TryDrawAnimatedHumanoid:55, ResolveTrollClip:165, TryDrawAnimatedTroll:221
+## Puppet3D.Anim.cs (119 lines)
+- **Puppet3D** (class, L7): BasisOf:12, ResolveTrollClip:20, TryDrawAnimatedTroll:62
 
 ## Puppet3D.Banners.cs (367 lines)
 - **BannerPose** (struct, L7): At:13, Cloth:29
@@ -1238,17 +1242,20 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Puppet3D** (class, L248): Banner:253, EmitFace:306
 - **Puppet** (class, L321): Banner:326, Swatch:350
 
-## Puppet3D.Beasts.cs (592 lines)
-- **Puppet3D** (class, L7): BeastRearing:9, DrawBeast3D:13, DrawWolfUnit3D:34, DrawWolfRig:52, DrawWarg3D:99, DrawBear3D:107, DrawSpider3D:156, DrawWyvern3D:198, DrawBoar3D:262, DrawHarpy3D:292, DrawGriffon3D:318, DrawBasilisk3D:357, DrawSandWurm3D:388, DrawWerewolf3D:409, DrawBrute3D:447
+## Puppet3D.BeastMotion.cs (148 lines)
+- **Puppet3D** (class, L6): BeastFrame:13, QuadPhase:67, BeastLeg:75, Beat:98, DrawTrollRig:101
 
-## Puppet3D.cs (1771 lines)
-- **Puppet3D** (class, L12): BuildPatAlpha:57, Puppet3D:76, BeginCamera:82, Rad:89, Frame:91, WorldFrame:100, Lean:109, W:118, WDir:129, EmitLocal:144, EmitBone:227, EmitDir:243, EmitWeapon:255, RotX:280, RotZ:286, RotY:292, Elbow:298, LegIK:313, Sink:335, TryDraw:344, EmblemOf:989, EmitSlashArc:1010, EmitShield:1083, EmitHumanHead:1149, DrawFallen3D:1203, DrawMissile:1315, HorseScale:1333, Joint:1343, DrawHorse3D:1357, DrawLooseHorse:1510, LookMeshesOf:1524, DrawProp:1527, DrawDeadHorse:1540, Bench:1584, DrawModelProto:1649, BuildModelProtoMesh:1658
+## Puppet3D.Beasts.cs (535 lines)
+- **Puppet3D** (class, L7): DrawBeast3D:9, DrawWolfUnit3D:30, DrawWolfRig:48, DrawWarg3D:81, DrawBear3D:94, DrawSpider3D:135, Alive:178, DrawWyvern3D:180, DrawBoar3D:240, DrawHarpy3D:265, DrawGriffon3D:295, DrawBasilisk3D:332, DrawSandWurm3D:365, DrawWerewolf3D:387, DrawBrute3D:428
+
+## Puppet3D.cs (1807 lines)
+- **Puppet3D** (class, L12): Moved:58, Moved:59, MovedDir:60, At:66, PoseKind:69, BuildPatAlpha:76, Puppet3D:95, BeginCamera:101, Rad:108, Frame:110, WorldFrame:119, Lean:128, W:137, WDir:148, EmitLocal:163, EmitBone:246, EmitDir:262, EmitWeapon:274, RotX:299, RotZ:305, RotY:311, Elbow:317, LegIK:332, Sink:354, TryDraw:363, EmblemOf:1021, EmitSlashArc:1042, EmitShield:1115, EmitHumanHead:1181, DrawFallen3D:1235, DrawMissile:1361, HorseScale:1379, Joint:1389, DrawHorse3D:1403, DrawLooseHorse:1546, LookMeshesOf:1560, DrawProp:1563, DrawDeadHorse:1576, Bench:1620, DrawModelProto:1685, BuildModelProtoMesh:1694
 
 ## PuppetBeasts.cs (176 lines)
 - **Puppet** (class, L8): OtherBeast:11, Rearing:23, SpiderBody:27, BearBody:58, WyvernBody:86, WebOn:123, SheetRect:133, OtherBeastCorpse:136
 
-## PuppetPoses.cs (492 lines)
-- **Puppet** (class, L7): Pose:11, Key:40, Lerp:42, TwistOf:46, TwoHanded:49, static:54, WeaponDirOf:114, RestEdge:115, ArmPlane:117, SwingEdge:125, EdgeOf:139, PoseOf:163, Idle:396, static:401, Life:412, FrontOfShooters:426, CrossbowPose:431, ThrowPose:453, CastPose:479
+## PuppetPoses.cs (504 lines)
+- **Puppet** (class, L7): Pose:11, Key:40, Lerp:42, TwistOf:46, TwoHanded:49, static:54, WeaponDirOf:114, RestEdge:115, ArmPlane:117, SwingEdge:125, EdgeOf:139, PoseOf:163, Told:397, WindLean:405, Idle:408, static:413, Life:424, FrontOfShooters:438, CrossbowPose:443, ThrowPose:465, CastPose:491
 
 ## QuickBattleConfig.cs (559 lines)
 - **QuickBattleMode** (enum, L6)
@@ -1292,9 +1299,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Quality** (enum, L8)
 - **Shading** (class, L12): Source:44, FullAtlas:55, Shading:66, AimSun:160, Setup:204, Blank:238, Scene:245, PostToScreen:263, PixelPostToScreen:310, PixelCompositeTo:319, PixelPostTo:347, Dispose:372
 
-## SkinnedMesh3D.cs (229 lines)
+## SkinnedMesh3D.cs (259 lines)
 - **VertexPNCTBW** (struct, L10)
-- **SkinnedMesh3D** (class, L31): SkinnedMesh3D:40, TryLoad:46, Load:67, DrawBear:108, DrawWolf:168, Dispose:223
+- **SkinnedMesh3D** (class, L31): SkinnedMesh3D:40, TryLoad:46, Load:67, Stand:123, DrawBear:153, DrawWolf:206, Dispose:253
 
 ## Sky.cs (117 lines)
 - **Sky** (class, L7): Sky:31, Set:39, Moonlit:87, Omen:106
@@ -1429,6 +1436,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MonsterTests.cs (249 lines)
 - **SelfTest** (class, L7): MonsterLeaders:11, SpiderVenom:43, BearRage:108, WyvernFlight:123, MonstersAbroad:175, BeastTrace:237
 
+## Tests/MotionTests.cs (106 lines)
+- **SelfTest** (class, L6): MotionFollowsFight:8, MotionFight:95
+
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182
 
@@ -1495,7 +1505,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## UiScroll.cs (199 lines)
 - **Kit** (class, L9): Paper:19, Tile:79, Torn:95, Scroll:104, Sheet:120, Roller:162
 
-## Units.cs (322 lines)
+## Units.cs (326 lines)
 - **UnitClass** (enum, L6)
 - **UnitAction** (enum, L7)
 - **AttackDir** (enum, L11)
@@ -1506,9 +1516,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Mount** (record, L32)
 - **Look** (record, L41): Ranged:64, Missile:66, GripOf:67
 - **UnitType** (class, L82): Has:134, Clone:158, ToString:159
-- **Unit** (class, L170): ClearHits:225, AlreadyHit:226, RecordHit:227, Face:310
-- **LooseHorse** (class, L314)
-- **DeadHorse** (struct, L323)
+- **Unit** (class, L170): ClearHits:225, AlreadyHit:226, RecordHit:227, Face:314
+- **LooseHorse** (class, L318)
+- **DeadHorse** (struct, L327)
 
 ## Variety.cs (188 lines)
 - **Variety** (class, L9): static:16, Seed:72, Of:75, Of:83, Stature:111, Kin:113, Pick:116, Visage:125, Weighted:142, FaceFeatures:150, PackFeatures:153, PackFeatures:163, UnpackFeatures:165, DeriveFeatures:177

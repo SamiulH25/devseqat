@@ -9,12 +9,13 @@ namespace Ironfield;
 /// Drawing only: the units here are never in a battle.
 sealed class AnimSheet
 {
-    const int Cols = 8, PixelScale = 2, HalfW = 84, HalfH = 104, CellW = HalfW * PixelScale, CellH = HalfH * PixelScale;
+    const int Cols = 12, PixelScale = 2, HalfW = 84, HalfH = 104, CellW = HalfW * PixelScale, CellH = HalfH * PixelScale;
 
     readonly GraphicsDevice gd;
     readonly Shading? sh;
     readonly Puppet puppet;
     readonly Puppet3D? puppet3D;
+    readonly SkinnedMesh3D? skinnedBear, skinnedWolf;
     readonly Verts<VertexPositionColorTexture> sprites = new();
     readonly Verts<VertexPNCT> units3D = new();
     readonly AlphaTestEffect fx;
@@ -26,6 +27,11 @@ sealed class AnimSheet
         this.sh = sh;
         puppet = new Puppet(art, sprites);
         var kit = sh != null ? MeshKit3D.TryLoad() : null;
+        if (sh != null)
+        {
+            skinnedBear = SkinnedMesh3D.TryLoad(gd, "bear_skinned.skin", "bear_tex.png");
+            skinnedWolf = SkinnedMesh3D.TryLoad(gd, "wolf_skinned.skin", "wolf_tex.png");
+        }
         if (kit != null) puppet3D = new Puppet3D(kit, units3D);
         fx = new AlphaTestEffect(gd) { Texture = art.Atlas, VertexColorEnabled = true, AlphaFunction = CompareFunction.Greater, ReferenceAlpha = 128 };
         flat = new BasicEffect(gd) { VertexColorEnabled = true };
@@ -34,18 +40,48 @@ sealed class AnimSheet
     /// One clip: its name and how to set the unit (and the clock) for frame k of n.
     record Clip(string Name, string Troop, Action<Unit, float> Set, string? Horse = null, float Span = 0);
 
-    static Clip Swing(string name, string troop, AttackDir dir) => new(name, troop, (u, k) =>
+    /// A whole blow as the sim runs it: Windup, Active (the sweep, by SwingProgress), Recover.
+    static Clip Swing(string name, string troop, AttackDir dir, string? horse = null, float pace = 0)
     {
-        // The first three frames wind up, the rest are the blow and the recovery.
-        u.Swing = dir;
-        if (k < 3 / 8f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k + 1 / 8f) / (3 / 8f)); }
-        else { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 3 / 8f) / (5 / 8f)); }
-    });
+        var t = Troops.Get(troop);
+        const float Act = 0.16f;
+        float total = t.Windup + Act + t.Recover + 0.15f;
+        return new(name, troop, (u, k) =>
+        {
+            float s = k * total;
+            u.Swing = dir; u.Vel = u.Dir * pace; u.ActiveDuration = Act;
+            if (s < t.Windup) { u.Action = UnitAction.Windup; u.ActionTimer = u.WindupDuration = t.Windup; u.ActionTimer -= s; }
+            else if ((s -= t.Windup) < Act) { u.Action = UnitAction.Active; u.ActionTimer = Act - s; u.SwingProgress = s / Act; }
+            else if ((s -= Act) < t.Recover) { u.Action = UnitAction.Recover; u.ActionTimer = t.Recover - s; u.SwingProgress = 1; }
+            else u.Action = UnitAction.None;
+        }, horse, total);
+    }
+
+    static Clip Dies(string name, string troop, float up = 0) => new(name, troop, (u, k) =>
+    {
+        if (k < 0.15f) { u.Vel = u.Dir * 3; u.Altitude = up; return; }
+        if (!u.Dead) { u.Dead = true; u.DiedAt = 10 + k * 1.6f; u.DiedFrom = u.Pos + u.Dir + new Vector2(-u.Dir.Y, u.Dir.X) * 0.6f; u.Vel = Vector2.Zero; }
+    }, Span: 1.6f);
+
+    static Clip Goes(string name, string troop, float speed, float up = 0) => new(name, troop, (u, k) => { u.Vel = u.Dir * speed; u.Altitude = up; }, Span: up > 0 ? 0.7f : 0.8f);
+
+    static IEnumerable<Clip> Beasts()
+    {
+        foreach (var (id, dirs) in new[] { ("wolf", "T"), ("bear", "RO"), ("spider", "T"), ("boar", "T"), ("basilisk", "T"), ("sand_wurm", "T"), ("werewolf", "RO"), ("troll", "ROL"), ("ogre", "RO"), ("hill_giant", "L"), ("wyvern", "T"), ("griffon", "T"), ("harpy", "T") })
+        {
+            var t = Troops.Get(id);
+            float up = t.Flying ? 1.2f : 0;
+            yield return Goes(id + " walk", id, 1.4f);
+            yield return Goes(id + " run", id, t.Speed, up);
+            foreach (char d in dirs) yield return Swing(id + " blow " + d, id, d switch { 'R' => AttackDir.Right, 'L' => AttackDir.Left, 'O' => AttackDir.Overhead, _ => AttackDir.Thrust });
+            yield return Dies(id + " dies", id, up);
+        }
+    }
 
     static readonly Clip[] Clips =
     {
-        new("walk", "men_at_arms", (u, k) => { u.Vel = u.Dir * 1.6f; u.Anim = k * 2; }),
-        new("run", "men_at_arms", (u, k) => { u.Vel = u.Dir * 4.6f; u.Anim = k * 2; }),
+        new("walk", "men_at_arms", (u, k) => u.Vel = u.Dir * 1.6f),
+        new("run", "men_at_arms", (u, k) => u.Vel = u.Dir * 4.6f),
         new("idle", "men_at_arms", (u, k) => { }, Span: 6),
         Swing("sword right", "men_at_arms", AttackDir.Right),
         Swing("sword overhead", "men_at_arms", AttackDir.Overhead),
@@ -69,23 +105,13 @@ sealed class AnimSheet
             if (k < 0.5f) u.Cooldown = 2.0f - k * 1.5f;
             else if (k < 0.75f) u.Cooldown = 1.0f - (k - 0.5f) / 0.25f;
             else { u.Action = UnitAction.Recover; u.ActionTimer = 0.25f * (1 - (k - 0.75f) * 4); } }, Span: 2.0f),
-        new("fall", "men_at_arms", (u, k) => { u.Dead = true; u.DiedAt = 0; u.DiedFall = Fall.Cut; u.DiedFrom = u.Pos + u.Dir; }, Span: 0.72f),
+        new("fall", "men_at_arms", (u, k) => { if (k < 0.1f) u.Action = UnitAction.Block; else if (!u.Dead) { u.Dead = true; u.DiedAt = 10 + k * 1.2f; u.DiedFall = Fall.Cut; u.DiedFrom = u.Pos + u.Dir; } }, Span: 1.2f),
+        new("hit in windup", "men_at_arms", (u, k) => { u.Swing = AttackDir.Right; u.WindupDuration = 0.5f; if (k < 0.5f) { u.Action = UnitAction.Windup; u.ActionTimer = 0.5f - k; } else if (k < 0.75f) { u.Action = UnitAction.Stagger; u.ActionTimer = 0.75f - k; u.HitFlash = MathF.Max(0, 0.65f - k); } else u.Action = UnitAction.None; }, Span: 1.0f),
+        new("thrown", "men_at_arms", (u, k) => { if (k >= 0.3f && u.Action == UnitAction.None && k < 0.4f) { u.Pos -= u.Dir * 1.3f; u.Action = UnitAction.Stagger; u.ActionTimer = 0.6f; } if (k > 0.85f) u.Action = UnitAction.None; }, Span: 1.0f),
         new("rider gallop", "paladin_knights", (u, k) => { u.Vel = u.Dir * 8.6f; u.Anim = k; u.Couched = true; }, Horse: "warhorse", Span: 1.0f),
         new("rider trot", "reaver_horsemen", (u, k) => { u.Vel = u.Dir * 4f; u.Anim = k; }, Horse: "warhorse", Span: 1.0f),
         new("rider look", "reaver_horsemen", (u, k) => { u.Vel = u.Dir * 1.6f; u.Anim = k; u.Facing = u.ViewFacing = u.Heading + (k - 0.5f) * 3.6f; }, Horse: "warhorse", Span: 1.0f), // turning in the saddle, from far left to far right
-        new("rider cut", "reaver_horsemen", (u, k) => { u.Vel = u.Dir * 6.2f; u.Anim = k; u.Swing = AttackDir.Right; u.Action = k < 3 / 8f ? UnitAction.Windup : UnitAction.Recover;
-            u.ActionTimer = k < 3 / 8f ? u.Type.Windup * (1 - (k + 1 / 8f) / (3 / 8f)) : u.Type.Recover * (1 - (k - 3 / 8f) / (5 / 8f)); }, Horse: "warhorse", Span: 1.0f),
-        new("wolf", "wolf", (u, k) => { u.Vel = u.Dir * 6.5f; u.Anim = k; if (k >= 0.5f && k < 0.75f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k - 0.5f) * 4); }
-            else if (k >= 0.75f) { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 0.75f) * 4); } }, Span: 1.0f),
-        new("bear", "bear", (u, k) => { u.Vel = u.Dir * (k < 0.375f ? 3.5f : 0.4f); u.Anim = k; if (k >= 0.375f && k < 0.625f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k - 0.375f) * 4); }
-            else if (k >= 0.625f) { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 0.625f) / 0.375f); } }, Span: 1.2f),
-        new("spider", "spider", (u, k) => { u.Vel = u.Dir * 4.5f; u.Anim = k; if (k >= 0.5f && k < 0.75f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k - 0.5f) * 4); }
-            else if (k >= 0.75f) { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 0.75f) * 4); } }, Span: 1.0f),
-        new("wyvern", "wyvern", (u, k) => { u.Altitude = 1.05f; u.Vel = u.Dir * 7f; u.Anim = k; if (k >= 0.5f && k < 0.75f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k - 0.5f) * 4); }
-            else if (k >= 0.75f) { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 0.75f) * 4); } }, Span: 1.2f),
-        new("troll gallop", "troll", (u, k) => { u.Vel = u.Dir * 4.5f; u.Anim = k; }, Span: 1.2f),
-        new("troll slam", "troll", (u, k) => { u.Swing = AttackDir.Overhead; if (k < 3 / 8f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k + 1 / 8f) / (3 / 8f)); } else { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 3 / 8f) / (5 / 8f)); } }, Span: 1.2f),
-        new("troll swipe", "troll", (u, k) => { u.Swing = AttackDir.Right; if (k < 3 / 8f) { u.Action = UnitAction.Windup; u.ActionTimer = u.Type.Windup * (1 - (k + 1 / 8f) / (3 / 8f)); } else { u.Action = UnitAction.Recover; u.ActionTimer = u.Type.Recover * (1 - (k - 3 / 8f) / (5 / 8f)); } }, Span: 1.2f),
+        Swing("rider cut", "reaver_horsemen", AttackDir.Right, "warhorse", 6.2f),
     };
 
     record ShowcaseItem(string Label, string Body, string Legs, string Head, int Palette, bool Tabard = false, string Face = "man", string Shield = "none", string Weapon = "none", bool Plume = false, bool Cape = false, int Visage = 1, float? CamYaw = null);
@@ -305,7 +331,7 @@ sealed class AnimSheet
         Directory.CreateDirectory(dir);
         Sky.Set(new Weather(13, 0, 0));
         var sheet = new AnimSheet(gd, art, sh);
-        var clips = Clips.Where(c => filter == "" || c.Name.Contains(filter)).ToArray();
+        var clips = Clips.Concat(Beasts()).Where(c => filter == "" || filter.Split(',').Any(f => c.Name.Contains(f))).ToArray();
         sheet.Render(clips, 0.6f, Path.Combine(dir, "anim-front.png"));
         sheet.Render(clips, 1.45f, Path.Combine(dir, "anim-side.png"));
         Console.WriteLine($"{clips.Length} clips -> {dir} ({(sheet.puppet3D != null ? "3D 2x" : "2D")}): " + string.Join(", ", clips.Select(c => c.Name)));
@@ -328,8 +354,24 @@ sealed class AnimSheet
             gd.Clear(new Color(128, 140, 122));
 
             for (int row = 0; row < clips.Length; row++)
-                for (int col = 0; col < Cols; col++)
-                    Cell3D(rtCol, rtNd, row, col, clips[row], col / (float)Cols, camYaw);
+            {
+                // Played from a little before the clip at the battle's own step, so what is drawn is what carries over (Motion.cs).
+                var c = clips[row];
+                var u = MakeUnit(c, 0, out _);
+                float span = c.Span > 0 ? c.Span : 1;
+                int steps = (int)MathF.Ceiling(span * 60), lead = 30, at = 0;
+                for (int n = -lead; n < steps; n++)
+                {
+                    c.Set(u, MathF.Max(0, n) / (float)steps);
+                    if (n < 0 && c.Name.Contains("blow")) u.Action = UnitAction.None;
+                    u.Speed = u.Vel.Length();
+                    if (!u.Dead) u.Pos += u.Vel / 60;
+                    float now = 10 + n / 60f;
+                    u.CouchBlend = u.Couched ? 1 : 0;
+                    if (n >= 0 && at < Cols && n >= at * steps / Cols) Cell3D(rtCol, rtNd, row, at++, u, now, camYaw);
+                    else Draw3D(u, now, Matrix.Identity);
+                }
+            }
 
             sh.PixelPostTo(rtOut, rtCol, rtNd, PixelScale, Vector3.One);
             gd.SetRenderTarget(null);
@@ -375,40 +417,55 @@ sealed class AnimSheet
         bool wyvern = u.Type.Look.Face == "wyvern";
         bool brute = u.Type.Size >= 1.5f;
         bool beast = u.Type.Look.Beast;
+        brute |= u.Type.Flying && u.Type.Size >= 1.4f;
         bool rider = u.Mounted;
-        float dist = wyvern || brute ? 11.8f : rider ? 7.6f : beast ? 6.4f : 4.7f;
+        float dist = wyvern || brute ? 14f : rider ? 7.6f : beast ? 6.4f : 4.7f;
         float y = wyvern ? 2.15f : brute ? 1.55f : rider ? 1.50f : beast ? 0.90f : 1.02f;
         float eyeLift = wyvern ? 1.3f : 0.9f;
         float a = Facing + camYaw;
-        var target = new Vector3(0, y, 0);
+        var target = new Vector3(u.Pos.X, y, u.Pos.Y);
         var eye = target + new Vector3(MathF.Cos(a) * dist, eyeLift, MathF.Sin(a) * dist);
         return (Matrix.CreateLookAt(eye, target, Vector3.Up), Matrix.CreatePerspectiveFieldOfView(0.55f, aspect, 0.1f, 100), eye);
     }
 
-    void Cell3D(RenderTarget2D rtCol, RenderTarget2D rtNd, int row, int col, Clip c, float k, float camYaw)
+    bool Skinned(Unit u) => (u.Type.Breed is "wolf" or "hound" ? skinnedWolf : u.Type.Breed == "bear" ? skinnedBear : null) != null;
+
+    void Draw3D(Unit u, float now, Matrix view)
     {
-        var u = MakeUnit(c, k, out float now);
+        units3D.N = 0;
+        puppet3D!.Now = now;
+        puppet3D.Detail = 0;
+        puppet3D.BeginCamera(view);
+        if (!Skinned(u)) puppet3D.TryDraw(u, 0);
+    }
+
+    void Cell3D(RenderTarget2D rtCol, RenderTarget2D rtNd, int row, int col, Unit u, float now, float camYaw)
+    {
         var (view, proj, eye) = CellCamera(u, camYaw, HalfW / (float)HalfH);
         var vp = new Viewport(col * HalfW, row * HalfH, HalfW, HalfH);
 
         gd.SetRenderTarget(rtCol);
         gd.Viewport = vp;
         gd.Clear(ClearOptions.DepthBuffer, Color.Black, 1, 0);
-        Ground(view, proj);
+        Ground(view, proj, u.Pos);
 
-        units3D.N = 0;
-        puppet3D!.Now = now;
-        puppet3D.Detail = 0;
-        puppet3D.BeginCamera(view);
-        if (Environment.GetEnvironmentVariable("IRONFIELD_ANIM_DEBUG") == c.Name) Console.WriteLine($"{k:0.00} {Puppet.PoseOf(u, now, Ease.Hash(u.Index))}");
-        puppet3D.TryDraw(u, 0);
-        if (units3D.N == 0) return;
+        Draw3D(u, now, view);
+        if (units3D.N == 0 && !Skinned(u)) return;
 
         gd.SetRenderTargets(rtCol, rtNd);
         gd.Viewport = vp;
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;
         gd.RasterizerState = RasterizerState.CullNone;
+        if (Skinned(u))
+        {
+            sh!.Setup(sh.SkinnedUnit3D, view * proj, eye, now, false, 0.45f);
+            sh.SkinnedUnit3D.Parameters["View"]?.SetValue(view);
+            var mesh = u.Type.Breed == "bear" ? skinnedBear! : skinnedWolf!;
+            mesh.Now = now;
+            if (u.Type.Breed == "bear") mesh.DrawBear(gd, sh, u, 0, 1, "Unit3D"); else mesh.DrawWolf(gd, sh, u, 0, 1, "Unit3D");
+            return;
+        }
         sh!.Setup(sh.Unit3D, view * proj, eye, now, false, 0.45f);
         sh.Unit3D.Parameters["View"].SetValue(view);
         sh.Unit3D.CurrentTechnique = sh.Unit3D.Techniques["Unit3D"];
@@ -437,8 +494,9 @@ sealed class AnimSheet
     }
 
     /// A flat square of turf under the unit with a cross at the origin, so drift and sliding feet show.
-    void Ground(Matrix view, Matrix proj)
+    void Ground(Matrix view, Matrix proj, Vector2 under = default)
     {
+        float ox = MathF.Floor(under.X), oz = MathF.Floor(under.Y);
         var g = new Color(96, 114, 80);
         var m = new Color(64, 74, 54);
         var v = new List<VertexPositionColor>();
@@ -451,7 +509,7 @@ sealed class AnimSheet
         for (int i = -3; i <= 3; i++) { Q(i - 0.015f, -3, i + 0.015f, 3, m); Q(-3, i - 0.015f, 3, i + 0.015f, m); }
         gd.DepthStencilState = DepthStencilState.None;
         gd.RasterizerState = RasterizerState.CullNone;
-        flat.World = Matrix.Identity; flat.View = view; flat.Projection = proj;
+        flat.World = Matrix.CreateTranslation(ox, 0, oz); flat.View = view; flat.Projection = proj;
         flat.CurrentTechnique.Passes[0].Apply();
         gd.DrawUserPrimitives(PrimitiveType.TriangleList, v.ToArray(), 0, v.Count / 3);
     }

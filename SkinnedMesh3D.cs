@@ -104,50 +104,88 @@ sealed class SkinnedMesh3D : IDisposable
 
     static readonly string[] BoneNames = { "Bone0", "Bone1", "Bone2", "Bone3", "Bone4", "Bone5", "Bone6", "Bone7" };
 
+    /// The battle clock the beasts are drawn at.
+    public float Now;
+
+    /// The beast's motion, gait and blow, stepped once a frame (Motion.cs; the same rules as Puppet3D.BeastFrame).
+    (Motion? M, Gait G, float Stride, float Cycle, float Wind, float Hit, float Dead) Begin(Unit u)
+    {
+        var m = Now > 0 && (!u.Dead || Now - u.DiedAt < 1.5f) ? Motion.Of(u, Now) : null;
+        m?.Pose((int)u.Action | (int)u.Swing << 3 | (u.HitFlash > 0 ? 32 : 0) | (u.Dead ? 64 : 0), Motion.Arrive(u));
+        float speed = u.Dead ? 0 : u.DrawVel.Length();
+        var (wind, hit) = u.Dead ? (0, 0) : Motion.Blow(u);
+        float time = 0.4f + 0.18f * u.Type.Size;
+        return (m, Gait.Of(u, speed), Math.Clamp(speed / 0.8f, 0, 1), u.DrawCycle, m?.Show(0, wind) ?? wind, m?.Show(1, hit) ?? hit,
+            u.Dead ? Ease.In(Now > 0 ? (Now - u.DiedAt) / time : 1) : 0);
+    }
+
+    /// Where it stands: leaning into its turns, thrown by a wound, over on its side when dead.
+    Matrix Stand(Unit u, float ground, float scale, Motion? m, float dead)
+    {
+        float f = u.ViewFacing, size = u.Type.Size * scale;
+        var fwd = new Vector3(MathF.Cos(f), 0, MathF.Sin(f));
+        var right = new Vector3(fwd.Z, 0, -fwd.X);
+        var blow = u.Dead ? u.DiedFrom : u.HitFrom;
+        var from = u.Pos - blow;
+        from = blow != Vector2.Zero && from.LengthSquared() > 1e-4f ? Vector2.Normalize(from) : new Vector2(-fwd.X, -fwd.Z);
+        float side = from.X * right.X + from.Y * right.Z, along = from.X * fwd.X + from.Y * fwd.Z;
+        float jolt = (u.Dead ? 0 : u.HitFlash > 0 ? u.HitFlash / 0.15f * 8 : 0) + (u.Action == UnitAction.Stagger ? 9 : 0);
+        float turn = MathHelper.WrapAngle(u.Facing - f);
+        float lx = side * jolt - (u.Dead ? 0 : Math.Clamp(turn * 12, -12, 12)), lz = along * jolt;
+        lx = m?.Show(2, lx) ?? lx; lz = m?.Show(3, lz) ?? lz;
+        float give = 0;
+        if (u.Dead && Now > 0)
+        {
+            float t = Now - u.DiedAt - (0.4f + 0.18f * u.Type.Size);
+            if (t is > 0 and < 0.35f) give = MathF.Sin(t / 0.35f * MathF.PI) * 5;
+        }
+        lx += (side >= 0 ? 1 : -1) * (82 * dead - give);
+        float y = ground + (m?.Hop ?? 0) + 0.24f * size * dead;
+        float age = u.Dead ? Now - u.DiedAt : 0;
+        if (age > BattleScreen.CorpseKeepSec - 3) y -= Math.Clamp((age - BattleScreen.CorpseKeepSec + 3) / 3, 0, 1) * 0.65f * size;
+        var at = u.Pos + (m?.Throw ?? Vector2.Zero);
+        // Local +X is `right` here, so a lean toward it turns the other way about Z.
+        return Matrix.CreateScale(size) * Matrix.CreateRotationX(MathHelper.ToRadians(lz)) * Matrix.CreateRotationZ(MathHelper.ToRadians(-lx))
+            * new Matrix(right.X, right.Y, right.Z, 0, 0, 1, 0, 0, fwd.X, fwd.Y, fwd.Z, 0, 0, 0, 0, 1) * Matrix.CreateTranslation(at.X, y, at.Y);
+    }
+
     /// Compute 8-bone bear animation (Root, Chest, Head, Jaw, FrontL, FrontR, HindL, HindR) on GPU.
     public void DrawBear(GraphicsDevice gd, Shading sh, Unit u, float ground, float scale, string tech)
     {
-        float speed = u.Vel.Length(), gait = Math.Clamp(speed / 6f, 0, 1);
-        float amp = speed < 0.3f ? 0 : 0.24f + 0.38f * gait;
-        float waddle = MathF.Sin(u.Anim * MathF.Tau * 1.2f) * 0.055f * gait;
-        float bob = MathF.Abs(MathF.Sin(u.Anim * MathF.Tau * 1.2f)) * 0.04f * gait;
-        float rear = u.Action == UnitAction.Windup ? Math.Clamp(1 - u.ActionTimer / MathF.Max(0.05f, u.Type.Windup), 0, 1)
-            : u.Action == UnitAction.Recover ? Math.Clamp(u.ActionTimer / MathF.Max(0.05f, u.Type.Recover) * 2 - 1, 0, 1) : 0;
-        float swipe = u.Action == UnitAction.Recover ? MathF.Sin(Math.Clamp(1f - u.ActionTimer / MathF.Max(0.05f, u.Type.Recover), 0f, 1f) * MathF.PI) : 0f;
-        float rearRad = MathHelper.ToRadians(40f * rear);
-        float yawSwipe = MathHelper.ToRadians(swipe * -14f + waddle * 55f);
+        var (m, g, stride, cyc, wind, hit, dead) = Begin(u);
+        float bound = MathF.Sin(cyc * MathF.Tau * 2), waddle = MathF.Sin(cyc * MathF.Tau) * 0.05f * stride;
+        float bob = bound * 0.025f * stride;
+        float rearRad = MathHelper.ToRadians(38f * wind + 6f * hit), ahead = hit * 0.2f - wind * 0.06f;
+        bool both = u.Swing is AttackDir.Overhead or AttackDir.Thrust;
+        float side = u.Swing == AttackDir.Left ? 1 : -1; // the mesh's +X is the beast's left
+        float yawSwipe = MathHelper.ToRadians((both ? 0 : side * (wind * 14f - hit * 22f)) + waddle * 60f);
 
         // Bind-space pivots: 0 Pelvis (0,0.72,-0.32), 1 Chest (0,0.80,0.26), 2 Head (0,0.87,0.52), 3 Jaw (0,0.78,0.62)
         // 4 FrontL (-0.26,0.66,0.36), 5 FrontR (0.26,0.66,0.36), 6 HindL (-0.26,0.66,-0.42), 7 HindR (0.26,0.66,-0.42)
-        var rootMat = Matrix.CreateTranslation(waddle * 0.4f, bob, 0);
-        var chestMat = Matrix.CreateRotationY(yawSwipe) * Matrix.CreateRotationX(-rearRad) * Matrix.CreateTranslation(waddle * 0.6f, bob + rear * 0.14f, 0);
-        var headMat = Matrix.CreateRotationX(MathHelper.ToRadians(18f * rear)) * chestMat;
-        var jawOpen = MathHelper.ToRadians(10f + 22f * MathF.Max(rear, swipe));
-        var jawMat = Matrix.CreateRotationX(jawOpen) * headMat;
+        // It rears and hangs there, then falls on its foe with its weight behind the paw.
+        var rootMat = Matrix.CreateTranslation(waddle * 0.4f, bob - hit * 0.03f, ahead * 0.5f);
+        var chestMat = Matrix.CreateRotationY(yawSwipe) * Matrix.CreateRotationX(-rearRad) * Matrix.CreateTranslation(waddle * 0.6f, bob + wind * 0.14f - hit * 0.07f, ahead);
+        var headMat = Matrix.CreateRotationX(MathHelper.ToRadians(18f * wind + 20f * hit)) * chestMat;
+        var jawMat = Matrix.CreateRotationX(MathHelper.ToRadians(8f + 26f * MathF.Max(wind, hit))) * headMat;
 
-        float fL = amp * MathF.Sin(u.Anim * MathF.Tau * 1.2f);
-        float fR = amp * MathF.Sin(u.Anim * MathF.Tau * 1.2f + MathF.PI);
-        float hL = amp * MathF.Sin(u.Anim * MathF.Tau * 1.2f + MathF.PI);
-        float hR = amp * MathF.Sin(u.Anim * MathF.Tau * 1.2f);
+        float Leg(float ph) => MathF.Asin(Math.Clamp(g.Foot(cyc + ph).Along * stride / 0.66f, -0.9f, 0.9f));
+        float Up(float ph) => g.Foot(cyc + ph).Lift * stride * 0.1f;
+        // Which legs go together: a walk of four beats gathering into a run, hinds then fores.
+        float pFL = MathHelper.Lerp(0.25f, 0.44f, g.Run), pFR = MathHelper.Lerp(0.75f, 0.56f, g.Run), pHR = MathHelper.Lerp(0.5f, 0.12f, g.Run);
+        // A forward swing is a negative turn about X in this mesh; a paw goes up and back, then out and down across.
+        float fL = -Leg(pFL) + (both || side < 0 ? -wind * 0.7f - hit * 0.75f : -wind * 0.3f), fR = -Leg(pFR) + (both || side > 0 ? -wind * 0.7f - hit * 0.75f : -wind * 0.3f);
+        float hL = -Leg(0) , hR = -Leg(pHR);
 
         poseBones[0] = invBind[0] * rootMat * Matrix.CreateTranslation(0, 0.72f, -0.32f);
         poseBones[1] = invBind[1] * chestMat * Matrix.CreateTranslation(0, 0.80f, 0.26f);
         poseBones[2] = invBind[2] * headMat * Matrix.CreateTranslation(0, 0.87f, 0.52f);
         poseBones[3] = invBind[3] * jawMat * Matrix.CreateTranslation(0, 0.78f, 0.62f);
-        poseBones[4] = invBind[4] * Matrix.CreateRotationX(fL - rearRad * 0.6f) * chestMat * Matrix.CreateTranslation(-0.26f, 0.66f, 0.36f);
-        poseBones[5] = invBind[5] * Matrix.CreateRotationX(fR - rearRad * 0.6f - swipe * 0.5f) * chestMat * Matrix.CreateTranslation(0.26f, 0.66f, 0.36f);
-        poseBones[6] = invBind[6] * Matrix.CreateRotationX(hL) * rootMat * Matrix.CreateTranslation(-0.26f, 0.66f, -0.42f);
-        poseBones[7] = invBind[7] * Matrix.CreateRotationX(hR) * rootMat * Matrix.CreateTranslation(0.26f, 0.66f, -0.42f);
+        poseBones[4] = invBind[4] * Matrix.CreateRotationX(fL) * chestMat * Matrix.CreateTranslation(-0.26f, 0.66f + Up(pFL), 0.36f);
+        poseBones[5] = invBind[5] * Matrix.CreateRotationX(fR) * chestMat * Matrix.CreateTranslation(0.26f, 0.66f + Up(pFR), 0.36f);
+        poseBones[6] = invBind[6] * Matrix.CreateRotationX(hL) * rootMat * Matrix.CreateTranslation(-0.26f, 0.66f + Up(0), -0.42f);
+        poseBones[7] = invBind[7] * Matrix.CreateRotationX(hR) * rootMat * Matrix.CreateTranslation(0.26f, 0.66f + Up(pHR), -0.42f);
 
-        float f = u.ViewFacing;
-        var fwd = new Vector3(MathF.Cos(f), 0, MathF.Sin(f));
-        var right = new Vector3(fwd.Z, 0, -fwd.X);
-        var world = new Matrix(
-            right.X, right.Y, right.Z, 0,
-            0, 1, 0, 0,
-            fwd.X, fwd.Y, fwd.Z, 0,
-            0, 0, 0, 1
-        ) * Matrix.CreateScale(u.Type.Size * scale) * Matrix.CreateTranslation(u.Pos.X, ground, u.Pos.Y);
+        var world = Stand(u, ground, scale, m, dead);
 
         var p = sh.SkinnedUnit3D.Parameters;
         p["World"]?.SetValue(world);
@@ -167,43 +205,35 @@ sealed class SkinnedMesh3D : IDisposable
     /// Compute 6-bone wolf animation (Pelvis, Chest, Head, FrontL, FrontR, HindL, HindR) on GPU.
     public void DrawWolf(GraphicsDevice gd, Shading sh, Unit u, float ground, float scale, string tech)
     {
-        float speed = u.Vel.Length(), gait = Math.Clamp(speed / 7f, 0, 1);
-        float amp = speed < 0.3f ? 0 : 0.30f + 0.52f * gait;
-        float bob = MathF.Sin(u.Anim * MathF.Tau * 1.5f) * 0.045f * gait;
-        float wind = u.Action == UnitAction.Windup ? Math.Clamp(1f - u.ActionTimer / MathF.Max(0.05f, u.Type.Windup), 0f, 1f) : 0f;
-        float strike = u.Action == UnitAction.Recover ? Math.Clamp(u.ActionTimer / MathF.Max(0.05f, u.Type.Recover), 0f, 1f) : 0f;
-        float lunge = strike > 0 ? Ease.Out(strike) * 0.24f : -wind * 0.14f;
-        float leapY = strike > 0 ? MathF.Sin(strike * MathF.PI) * 0.14f : 0f;
+        var (m, g, stride, cyc, wind, hit, dead) = Begin(u);
+        float a = cyc * MathF.Tau * (g.Run > 0.5f ? 1 : 2), run = stride * MathF.Abs(g.Run - 0.5f) * 2;
+        float bob = MathF.Sin(a - 0.4f) * 0.05f * run, rock = MathF.Sin(a + 0.5f) * run * g.Run;
+        // It sinks to spring, leaps in with the forelegs out and the jaws driving down, and lands on its feet.
+        float leap = MathF.Sin(MathF.Min(1, hit) * MathF.PI * 0.75f), pitch = -rock * 9f + wind * 6f - leap * 18f + hit * 6f;
 
         // Bind pivots: 0 Pelvis (0,0.62,-0.32), 1 Chest (0,0.64,0.24), 2 Head (0,0.76,0.44)
         // 3 FrontL (-0.15,0.58,0.34), 4 FrontR (0.15,0.58,0.34), 5 HindL (-0.15,0.58,-0.38), 6 HindR (0.15,0.58,-0.38)
-        var rootMat = Matrix.CreateTranslation(0, bob + leapY - wind * 0.08f, lunge * 0.85f);
-        var chestMat = Matrix.CreateRotationX(MathHelper.ToRadians(wind * 10f - strike * 10f)) * rootMat;
-        var headMat = Matrix.CreateRotationX(MathHelper.ToRadians(-wind * 12f + strike * 14f)) * chestMat;
+        var rootMat = Matrix.CreateTranslation(0, bob + leap * 0.13f - wind * 0.1f, hit * 0.4f - wind * 0.18f);
+        var chestMat = Matrix.CreateRotationX(MathHelper.ToRadians(pitch)) * rootMat;
+        var headMat = Matrix.CreateRotationX(MathHelper.ToRadians(-wind * 16f + hit * 28f + rock * 6f)) * chestMat;
 
-        float fL = amp * MathF.Sin(u.Anim * MathF.Tau * 1.5f);
-        float fR = amp * MathF.Sin(u.Anim * MathF.Tau * 1.5f + 1.38f);
-        float hL = amp * MathF.Sin(u.Anim * MathF.Tau * 1.5f + 3.45f);
-        float hR = amp * MathF.Sin(u.Anim * MathF.Tau * 1.5f + 4.90f);
+        float Leg(float ph) => MathF.Asin(Math.Clamp(g.Foot(cyc + ph).Along * stride / 0.58f, -0.9f, 0.9f));
+        float Up(float ph) => g.Foot(cyc + ph).Lift * stride * 0.12f;
+        float pFL = MathHelper.Lerp(0.25f, 0.44f, g.Run), pFR = MathHelper.Lerp(0.75f, 0.56f, g.Run), pHR = MathHelper.Lerp(0.5f, 0.12f, g.Run);
+        float k = MathF.Min(1, hit);
+        float fL = MathHelper.Lerp(-Leg(pFL), -0.95f, k) - wind * 0.3f, fR = MathHelper.Lerp(-Leg(pFR), -0.85f, k) - wind * 0.3f;
+        float hL = MathHelper.Lerp(-Leg(0), 0.5f, k) - wind * 0.3f, hR = MathHelper.Lerp(-Leg(pHR), 0.6f, k) - wind * 0.3f;
 
         poseBones[0] = invBind[0] * rootMat * Matrix.CreateTranslation(0, 0.62f, -0.32f);
         poseBones[1] = invBind[1] * chestMat * Matrix.CreateTranslation(0, 0.64f, 0.24f);
         poseBones[2] = invBind[2] * headMat * Matrix.CreateTranslation(0, 0.76f, 0.44f);
-        poseBones[3] = invBind[3] * Matrix.CreateRotationX(fL) * chestMat * Matrix.CreateTranslation(-0.15f, 0.58f, 0.34f);
-        poseBones[4] = invBind[4] * Matrix.CreateRotationX(fR) * chestMat * Matrix.CreateTranslation(0.15f, 0.58f, 0.34f);
-        poseBones[5] = invBind[5] * Matrix.CreateRotationX(hL) * rootMat * Matrix.CreateTranslation(-0.15f, 0.58f, -0.38f);
-        poseBones[6] = invBind[6] * Matrix.CreateRotationX(hR) * rootMat * Matrix.CreateTranslation(0.15f, 0.58f, -0.38f);
+        poseBones[3] = invBind[3] * Matrix.CreateRotationX(fL) * chestMat * Matrix.CreateTranslation(-0.15f, 0.58f + Up(pFL), 0.34f);
+        poseBones[4] = invBind[4] * Matrix.CreateRotationX(fR) * chestMat * Matrix.CreateTranslation(0.15f, 0.58f + Up(pFR), 0.34f);
+        poseBones[5] = invBind[5] * Matrix.CreateRotationX(hL) * rootMat * Matrix.CreateTranslation(-0.15f, 0.58f + Up(0), -0.38f);
+        poseBones[6] = invBind[6] * Matrix.CreateRotationX(hR) * rootMat * Matrix.CreateTranslation(0.15f, 0.58f + Up(pHR), -0.38f);
         poseBones[7] = Matrix.Identity;
 
-        float f = u.ViewFacing;
-        var fwd = new Vector3(MathF.Cos(f), 0, MathF.Sin(f));
-        var right = new Vector3(fwd.Z, 0, -fwd.X);
-        var world = new Matrix(
-            right.X, right.Y, right.Z, 0,
-            0, 1, 0, 0,
-            fwd.X, fwd.Y, fwd.Z, 0,
-            0, 0, 0, 1
-        ) * Matrix.CreateScale(u.Type.Size * scale) * Matrix.CreateTranslation(u.Pos.X, ground, u.Pos.Y);
+        var world = Stand(u, ground, scale, m, dead);
 
         var p = sh.SkinnedUnit3D.Parameters;
         p["World"]?.SetValue(world);

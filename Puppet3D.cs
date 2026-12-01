@@ -52,6 +52,25 @@ sealed partial class Puppet3D
     Vector3 camRight = Vector3.UnitX;
     float scale, tilt, tiltX, tiltZ, tiltCos = 1f, tiltSin, twist;
     float unitIdHash;
+    /// The motion of the man being drawn (null: drawn as posed), and the channels its joints are carried over in.
+    Motion? motion, joints;
+    internal const int MLean = 0, MSink = 2, MTwist = 3, MPitch = 4, MRoll = 5, MPelvis = 6, MWaist = 7, MHead = 10, MHand = 12, MOff = 15, MWeapon = 18, MEdge = 21, MShield = 24, MLegs = 30;
+    float Moved(int i, float v) => joints?.Show(i, v) ?? v;
+    Vector3 Moved(int i, Vector3 v) => joints?.Show(i, v) ?? v;
+    Vector3 MovedDir(int i, Vector3 v)
+    {
+        if (joints == null) return v;
+        var d = Moved(i, v);
+        return d.LengthSquared() < 0.01f ? v : Vector3.Normalize(d);
+    }
+    Vector2 At(Unit u) => motion == null ? u.Pos : u.Pos + motion.Throw;
+
+    /// What sort of pose a man is in: when it changes, his body goes over to the new one instead of snapping to it.
+    static int PoseKind(Unit u, Puppet.Pose p, bool moving, float now) =>
+        HashCode.Combine(u.Action, u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover ? (int)u.Swing : (int)u.GuardDir,
+            (u.Bounced ? 1 : 0) | (u.GuardBroken ? 2 : 0) | (u.Routing ? 4 : 0) | (u.Mounted ? 8 : 0) | (u.Braced ? 16 : 0) | (u.DodgeTimer > 0 ? 32 : 0) | (moving ? 64 : 0) | (u.HitFlash > 0 ? 128 : 0),
+            (p.ShieldUp ? 1 : 0) | (p.Aim ? 2 : 0) | (p.TwoHand ? 4 : 0) | (p.Kneel ? 8 : 0) | (p.Armed ? 16 : 0) | (p.Haul >= 0 ? 32 : 0) | (p.Cast > 0 ? p.Cast < 1 ? 64 : 128 : 0) | (p.Crouch >= 0.35f ? 256 : 0) | (p.Empty ? 512 : 0),
+            u.Charging, u.Dead, (now - u.ClashedAt < 0.22f ? 1 : 0) | (now - u.BashedAt < 0.26f ? 2 : 0), u.Target is { Active: true } t && Vector2.DistanceSquared(u.Pos, t.Pos) < 16);
 
     static readonly byte[] PatAlpha = BuildPatAlpha();
     static byte[] BuildPatAlpha()
@@ -359,6 +378,11 @@ sealed partial class Puppet3D
         if (u.Poison > 0 && u.HitFlash <= 0) tint = Color.Lerp(tint, new Color(150, 230, 110), 0.4f);
         unitIdHash = Ease.Hash(u.Index * 37 + 11);
 
+        // The battle's corpses lie still after their fall; everything else moves on from how it was last drawn (Motion.cs).
+        motion = Now > 0 && (!u.Dead || Now - u.DiedAt < 1.5f) ? Motion.Of(u, Now) : null;
+        bool near = Lod >= 0.36f || u.IsPlayer;
+        joints = near ? motion : null;
+        if (!near && !ShadowOnly) motion?.Forget();
         if (look.Beast || u.Type.Breed is "troll" or "ogre" or "giant") return DrawBeast3D(u, ground, tint, look);
 
         bool camel = u.Mounted && u.Horse?.Barding == "camel";
@@ -369,14 +393,14 @@ sealed partial class Puppet3D
         // Shadow-map silhouette proxy (ShadowOnly && Lod < 0.14): ~68 tris keeps sun shadow passes fast while visible units always show their real gear.
         if (ShadowOnly && Lod < 0.14f && !u.Dead)
         {
-            float spd = u.Mounted ? u.Speed : u.Vel.Length();
-            float stride = spd > 0.3f ? MathF.Sin(u.Anim * MathF.PI) : 0f;
+            float spd = u.Mounted ? u.Speed : u.DrawVel.Length();
+            float stride = spd > 0.3f ? MathF.Sin(u.DrawCycle * MathF.Tau) : 0f;
             float bob = spd > 0.3f ? MathF.Abs(stride) * 0.055f : 0f;
             float liftFar = ground;
             if (u.Mounted && u.Horse!.Barding != "wolf")
             {
                 float hScale = HorseScale(u.Horse!.Barding);
-                Frame(u.Pos, u.ViewHeading, ground + bob * 1.4f * Scale, Scale * hScale);
+                Frame(At(u), u.ViewHeading, ground + bob * 1.4f * Scale, Scale * hScale);
                 EmitLocal(kit.LodHorse, Vector3.Zero, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
                 liftFar = ground + (Saddle * hScale + bob * 1.2f) * Scale;
             }
@@ -385,7 +409,7 @@ sealed partial class Puppet3D
                 liftFar = ground + DrawWarg3D(u, ground, tint);
                 if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, false, tint, palCols, look.Face); palDirty = true; }
             }
-            Frame(u.Pos, u.ViewFacing, liftFar + (u.Mounted ? 0f : bob * size), size);
+            Frame(At(u), u.ViewFacing, liftFar + (u.Mounted ? 0f : bob * size), size);
             if (!u.Mounted && spd > 0.3f) Lean(stride * 3.5f, Math.Clamp(spd * 2.5f, 0f, 10f));
             EmitLocal(kit.LodFoot, Vector3.Zero, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
             return true;
@@ -395,11 +419,10 @@ sealed partial class Puppet3D
 
         if (u.Dead)
         {
+            motion?.Pose(-1, Motion.Arrive(u));
             DrawFallen3D(u, ground, size, phase, palIdx, look, lm);
             return true;
         }
-
-        if (TryDrawAnimatedHumanoid(u, ground, size, palIdx, look, lm)) return true;
 
         float mountTurn = u.Mounted ? MathHelper.WrapAngle(u.Heading - u.ViewHeading) : 0f;
         float lift = ground;
@@ -409,17 +432,18 @@ sealed partial class Puppet3D
             UnitMatTable.Fill(palIdx, look.Visage, u.Coat, false, tint, palCols, look.Face);
         }
         else if (u.Mounted)
-            lift = ground + DrawHorse3D(u.Pos, ground, u.ViewHeading, u.Anim, u.Speed, u.Horse!.Barding, Ease.Hash(u.Index), mountTurn);
+            lift = ground + DrawHorse3D(At(u), ground, u.ViewHeading, u.DrawCycle, u.Speed, u.Horse!.Barding, Ease.Hash(u.Index), mountTurn);
 
         var p = Puppet.PoseOf(u, Now, phase, Winner);
         if (FxPuppet is { Awe.Count: > 0 }) p = Puppet.Awed(FxPuppet.Awe, u, p, phase);
 
         // Phase 3.5 locomotion, banking, breathing, gallop crouch & combat recoil (3D-only, preserves headless PoseOf!)
-        float speed = u.Mounted ? u.Speed : u.Vel.Length();
+        motion?.Pose(PoseKind(u, p, !u.Mounted && u.DrawVel.LengthSquared() > 0.1f, Now), Motion.Arrive(u));
+        float speed = u.Mounted ? u.Speed : u.DrawVel.Length();
         float walkFactor = !u.Mounted ? Math.Clamp(speed / 1.5f, 0f, 1f) : 0f;
         float runFactor = !u.Mounted ? Math.Clamp((speed - 1.8f) / 2.8f, 0f, 1f) : 0f;
         float gallop = u.Mounted ? Math.Clamp((u.Speed - 2.2f) / 6.2f, 0f, 1f) : 0f;
-        float legNorm = !u.Mounted ? Math.Clamp(p.Leg / 40f, -1f, 1f) : 0f;
+        float legNorm = !u.Mounted ? Math.Clamp(speed / 0.9f, 0f, 1f) * MathF.Sin(u.DrawCycle * MathF.Tau) : 0f;
         float turnDelta = MathHelper.WrapAngle(u.Facing - u.ViewFacing);
         float bankX = u.Mounted
             ? Math.Clamp(mountTurn * (10f + 16f * gallop), -15f, 15f)
@@ -433,13 +457,14 @@ sealed partial class Puppet3D
 
         float couchK = MathHelper.SmoothStep(0f, 1f, u.CouchBlend);
         float gallopCrouch = u.Mounted && Rear <= 0 && u.Action != UnitAction.Windup
-            ? gallop * MathHelper.Lerp(11f, 17f, couchK) + MathF.Sin(u.Anim * MathF.Tau - 0.6f) * 3.5f * gallop
+            ? gallop * MathHelper.Lerp(11f, 17f, couchK) + MathF.Sin(u.DrawCycle * MathF.Tau - 0.6f) * 3.5f * gallop
             : 0f;
-        float stirrupBounce = u.Mounted ? MathF.Sin(u.Anim * MathF.Tau - 0.35f) * 0.036f * gallop : 0f;
+        float stirrupBounce = u.Mounted ? MathF.Sin(u.DrawCycle * MathF.Tau - 0.35f) * 0.036f * gallop : 0f;
         bool idleBreathOn = !u.Mounted && speed < 0.35f && u.Action == UnitAction.None;
         float breath = idleBreathOn ? MathF.Sin(Now * 2.1f + phase * MathF.Tau) : 0f;
 
-        var at = u.Pos;
+        var at = At(u);
+        lift += motion?.Hop ?? 0;
         float leanBack = 0;
         if (u.Mounted && Rear > 0)
         {
@@ -454,7 +479,7 @@ sealed partial class Puppet3D
             ? (u.Swing == AttackDir.Left ? -11f : u.Swing == AttackDir.Right ? 11f : 0f)
             : 0f;
         float saddleSwingLeanZ = u.Mounted && u.Action == UnitAction.Active ? 9f : 0f;
-        float horseRockDeg = u.Mounted && Rear <= 0 ? MathF.Sin(u.Anim * MathF.Tau - 0.55f) * 3.8f * gallop : 0f;
+        float horseRockDeg = u.Mounted && Rear <= 0 ? MathF.Sin(u.DrawCycle * MathF.Tau - 0.55f) * 3.8f * gallop : 0f;
         float extraLeanZ = gallopCrouch + saddleSwingLeanZ + horseRockDeg - hitRecoil * 4f - stagger * 4f + (bracedSpear ? 28f : p.ShieldUp ? 5f : 0f);
         float extraLeanX = bankX + saddleSwingLeanX + stagger * (phase > 0.5f ? 5f : -5f);
         // A rider sits on his horse: hips and legs go where the horse goes, and he turns from the waist toward where he
@@ -468,8 +493,11 @@ sealed partial class Puppet3D
         float baseLeanFrac = u.Mounted ? 0.55f : bracedSpear ? 0.35f : (u.Action == UnitAction.Stagger ? 0.30f : walkFactor * 0.22f);
         float spineRoll = Math.Clamp(totalLeanX * (1f - baseLeanFrac), -28f, 28f);
         float spinePitch = Math.Clamp(totalLeanZ * (1f - baseLeanFrac), -26f, 34f);
-        Frame(at, frameYaw, lift + (p.Bob + stirrupBounce - (u.Mounted ? 0 : Sink(p))) * size, size);
-        Lean(totalLeanX * baseLeanFrac, totalLeanZ * baseLeanFrac);
+        spineRoll = Moved(MRoll, spineRoll);
+        spinePitch = Moved(MPitch, spinePitch);
+        float sunk = u.Mounted ? 0 : Moved(MSink, Sink(p));
+        Frame(at, frameYaw, lift + (p.Bob + stirrupBounce - sunk) * size, size);
+        Lean(Moved(MLean, totalLeanX * baseLeanFrac), Moved(MLean + 1, totalLeanZ * baseLeanFrac));
 
         // Spider web snare wrapping a caught unit.
         if (Now > 0 && Now < u.WebbedUntil && kit.WebSnare.Length > 0)
@@ -481,7 +509,7 @@ sealed partial class Puppet3D
         if (!u.Mounted && speed > 0.15f)
         {
             Vector2 vf = new(MathF.Cos(u.ViewFacing), MathF.Sin(u.ViewFacing)), vr = new(-vf.Y, vf.X);
-            float vFwd = Vector2.Dot(u.Vel, vf), vSide = Vector2.Dot(u.Vel, vr);
+            float vFwd = Vector2.Dot(u.DrawVel, vf), vSide = Vector2.Dot(u.DrawVel, vr);
             float inv = 1f / MathF.Max(speed, 1e-4f);
             travelX = vSide * inv;
             travelZ = vFwd * inv;
@@ -490,32 +518,38 @@ sealed partial class Puppet3D
             float relAng = MathHelper.ToDegrees(MathF.Atan2(travelX, MathF.Abs(travelZ) + 0.15f));
             travelPelvis = Math.Clamp(relAng * (travelZ < -0.15f ? -0.45f : 0.62f), -32f, 32f) * dirBlend;
         }
+        bool ranged = Look.Ranged(look.Weapon);
         // Combat footwork & athletic contrapposto: coil hips on windup, lunge lead foot on active strike, brace on block.
-        float aiStrikeK = (!u.IsPlayer && u.Action == UnitAction.Recover && u.Type.Recover > 0)
-            ? Math.Clamp((1f - u.ActionTimer / u.Type.Recover) / 0.25f, 0f, 1f) : -1f;
+        bool replay = Motion.Replays(u);
+        float recK = u.Action == UnitAction.Recover ? Motion.Recovered(u) : 0f;
+        float aiStrikeK = replay ? Math.Clamp(recK / 0.22f, 0f, 1f) : -1f;
+        float settle = u.Action == UnitAction.Recover && !replay && !ranged ? 1f - Ease.InOut(recK) : 0f; // the weight still on the lead foot after a blow
         bool isStriking = u.Action == UnitAction.Active || (aiStrikeK >= 0f && aiStrikeK < 1f);
-        float activeProg = u.Action == UnitAction.Active ? Math.Clamp(u.SwingProgress, 0f, 1f) : Math.Clamp(aiStrikeK, 0f, 1f);
+        float activeProg = u.Action == UnitAction.Active ? Motion.Strike(u) : Math.Clamp(aiStrikeK, 0f, 1f);
         float swingSign = u.Swing == AttackDir.Left ? -1f : u.Swing == AttackDir.Right ? 1f : 0f;
         float combatPelvis = !u.Mounted ? (isStriking
             ? MathHelper.Lerp(swingSign * 14f, -swingSign * 16f, activeProg)
             : u.Action switch
             {
-                UnitAction.Windup => swingSign * 16f,
+                UnitAction.Windup => swingSign * 14f * Ease.InOut(Motion.WoundUp(u)),
+                UnitAction.Recover => -swingSign * 16f * settle,
                 UnitAction.Block => -14f,
                 _ => -6f * (1f - dirBlend), // subtle natural three-quarter contrapposto when standing
             }) : 0f;
         float pelvisYaw = !u.Mounted ? travelPelvis + combatPelvis - legNorm * (5.5f + 5.0f * runFactor) * (1f - 0.35f * MathF.Abs(travelX) * dirBlend) : 0f;
         float idleWeightShift = idleBreathOn ? MathF.Sin(Now * 0.55f + phase * MathF.Tau) * 0.014f + 0.012f : 0f;
         float hipShiftX = !u.Mounted ? legNorm * (0.016f + 0.014f * runFactor) + idleWeightShift : 0f;
-        float stanceDrop = !u.Mounted && !p.Kneel ? (isStriking ? 0.052f : u.Action == UnitAction.Block ? 0.046f : u.Action == UnitAction.Windup ? 0.034f : 0.024f * (1f - dirBlend)) : 0f;
+        float stanceDrop = !u.Mounted && !p.Kneel ? (isStriking ? MathHelper.Lerp(0.034f, 0.075f, activeProg) : settle > 0 ? MathHelper.Lerp(0.024f, 0.075f, settle) : u.Action == UnitAction.Block ? 0.046f : u.Action == UnitAction.Windup ? MathHelper.Lerp(0.024f, 0.034f, Motion.WoundUp(u)) : 0.024f * (1f - dirBlend)) : 0f;
         if (!u.Mounted)
         {
             bool useProcedural = !p.Kneel && u.Action != UnitAction.Stagger && (dirBlend > 0.02f || MathF.Abs(turnDelta) > 0.12f);
             float sinkY = Sink(p);
-            float duty = 0.58f - 0.16f * runFactor;
+            var gait = Gait.Of(u, speed);
             bool backpedal = travelZ < -0.15f;
-            float strideHalf = (0.27f + 0.17f * runFactor) * (backpedal ? 0.76f : 1f - 0.14f * MathF.Abs(travelX)) * dirBlend;
-            float liftPeak = (0.095f + 0.14f * runFactor) * (backpedal ? 0.72f : 1f) * dirBlend;
+            float liftPeak = (0.10f + 0.17f * runFactor) * (backpedal ? 0.72f : 1f) * dirBlend;
+            // The hips ride low enough that both feet can reach the ground, highest as they pass over the planted one.
+            float strideDrop = !p.Kneel && u.Action != UnitAction.Stagger ? dirBlend * (gait.Half * gait.Half * 0.42f + MathF.Cos(u.DrawCycle * MathF.Tau * 2f) * 0.014f * (1f + runFactor)) : 0f;
+            stanceDrop += strideDrop;
             float turnStep = dirBlend < 0.25f && MathF.Abs(turnDelta) > 0.12f ? MathF.Min(1f, MathF.Abs(turnDelta) * 2.5f) * (1f - dirBlend * 4f) : 0f;
             float groundY = MathF.Max(0f, sinkY);
 
@@ -526,26 +560,10 @@ sealed partial class Puppet3D
                 Vector3 knee, foot, toeFwd;
                 if (useProcedural)
                 {
-                    float cyc = (u.Anim * 0.5f + (side > 0 ? 0f : 0.5f)) % 1f;
-                    if (cyc < 0f) cyc += 1f;
-                    float along, footLift, swingClear = 0f;
-                    if (cyc < duty)
-                    {
-                        // Planted stance: foot sweeps backward along -travel so it stays pinned to the ground.
-                        float k = cyc / duty;
-                        along = MathHelper.Lerp(strideHalf, -strideHalf, k);
-                        footLift = 0f;
-                    }
-                    else
-                    {
-                        // Swing phase: foot lifts and reaches forward along +travel for the next step.
-                        float k = (cyc - duty) / (1f - duty);
-                        float e = k * k * (3f - 2f * k);
-                        along = MathHelper.Lerp(-strideHalf, strideHalf, e);
-                        float arc = MathF.Sin(k * MathF.PI);
-                        footLift = liftPeak * arc;
-                        swingClear = side * 0.026f * arc * (0.4f + 0.6f * MathF.Abs(travelX));
-                    }
+                    float cyc = u.DrawCycle + (side > 0 ? 0f : 0.5f);
+                    var (along, raised) = gait.Foot(cyc);
+                    along *= dirBlend;
+                    float footLift = liftPeak * raised, swingClear = side * 0.026f * raised * (0.4f + 0.6f * MathF.Abs(travelX));
                     // Turn-in-place step lift when pivoting on the spot.
                     if (turnStep > 0.01f)
                     {
@@ -565,10 +583,10 @@ sealed partial class Puppet3D
                     // Grounded athletic stance (contrapposto idle, combat lunge, or shield brace) solved via LegIK so feet stay flat!
                     float lungeZ = bracedSpear
                         ? (side < 0 ? 0.26f : -0.24f)
-                        : isStriking
-                            ? (side < 0 ? 0.15f : -0.12f) * MathF.Sin(activeProg * MathF.PI * 0.85f + 0.15f)
+                        : isStriking || settle > 0
+                            ? MathHelper.Lerp(side < 0 ? 0.06f : -0.10f, side < 0 ? 0.24f : -0.19f, isStriking ? activeProg : settle)
                             : u.Action == UnitAction.Windup
-                                ? (side < 0 ? 0.04f : -0.11f)
+                                ? (side < 0 ? 0.06f : -0.10f)
                                 : u.Action == UnitAction.Block || p.ShieldUp
                                     ? (side < 0 ? 0.12f : -0.10f)
                                     : (side < 0 ? 0.075f : -0.065f);
@@ -585,6 +603,8 @@ sealed partial class Puppet3D
                     foot = knee + RotY(new Vector3(side * 0.018f, -Shank * MathF.Cos(Rad(a - bend)), Shank * MathF.Sin(Rad(a - bend))), pelvisYaw * 0.4f);
                     toeFwd = RotY(new Vector3(side * 0.22f, 0f, 1f), pelvisYaw * 0.4f);
                 }
+                int leg = MLegs + (side > 0 ? 12 : 0);
+                hip = Moved(leg, hip); knee = Moved(leg + 3, knee); foot = Moved(leg + 6, foot); toeFwd = MovedDir(leg + 9, toeFwd);
                 if (Lod >= 0.36f)
                 {
                     EmitBone(lm.Thigh, hip, knee, toeFwd, LegRadial, lm.LegPat);
@@ -615,7 +635,6 @@ sealed partial class Puppet3D
 
         // 2. Determine combat + stride counter-rotation twist BEFORE torso!
         var grip = Look.GripOf(look.Weapon);
-        bool ranged = Look.Ranged(look.Weapon);
         bool isCrossbow = p.Armed && (p.Haul >= 0 || (grip == Grip.Crossbow && !u.Mounted));
         float gaitTwist = !u.Mounted ? legNorm * (9f + 9f * runFactor) : 0f;
         float combatTwist = isCrossbow ? 0f : (ranged && p.Aim) ? 28f : (ranged || !p.Armed) ? 0f : Puppet.TwistOf(p);
@@ -631,11 +650,13 @@ sealed partial class Puppet3D
             uy = RotY(RotX(RotZ(Vector3.UnitY, -rollDeg), pitchDeg), yawDeg);
             fz = RotY(RotX(RotZ(Vector3.UnitZ, -rollDeg), pitchDeg), yawDeg);
         }
+        twist = Moved(MTwist, twist);
         Basis(twist, spinePitch, spineRoll, out var tR, out var tU, out var tF);
-        float hipBlendYaw = MathHelper.Lerp(pelvisYaw, twist, 0.40f);
+        float hipBlendYaw = MathHelper.Lerp(Moved(MPelvis, pelvisYaw), twist, 0.40f);
         Basis(hipBlendYaw, spinePitch * 0.35f, spineRoll * 0.35f, out var pelR, out var pelU, out var pelF);
 
         Vector3 waistPivot = new(hipShiftX * 0.75f, WaistY + mountOffsetY + breath * 0.008f, u.Mounted ? -0.14f : 0f);
+        waistPivot = Moved(MWaist, waistPivot);
         float waistInMesh = (WaistY - TorsoLiftY) / TorsoScaleY;
         Vector3 torsoOrigin = waistPivot - tU * (waistInMesh * TorsoScaleY);
         Vector3 pelvisOrigin = waistPivot - pelU * (waistInMesh * TorsoScaleY);
@@ -719,6 +740,7 @@ sealed partial class Puppet3D
         // 3. Head + Helm + Plume (with turn look-ahead, counter-stabilized pitch, hit recoil snap, and plume whip lag)
         float headYaw = p.Look + Math.Clamp(MathHelper.ToDegrees(turnDelta) * 0.45f, -22f, 22f) + (ranged && p.Aim ? seatTwist : (twist - seatTwist) * 0.4f + seatTwist);
         float headPitch = -hitRecoil * 18f - stagger * 10f + (p.ShieldUp ? 6f : 0f) - gallopCrouch * 0.45f - spinePitch * 0.25f;
+        headYaw = Moved(MHead, headYaw); headPitch = Moved(MHead + 1, headPitch);
         Vector3 hR = RotY(Vector3.UnitX, headYaw);
         Vector3 hU = RotY(RotX(Vector3.UnitY, headPitch), headYaw);
         Vector3 hF = RotY(RotX(Vector3.UnitZ, headPitch), headYaw);
@@ -785,16 +807,19 @@ sealed partial class Puppet3D
                 var down = Vector3.Normalize(new Vector3(0, -1f, 0.08f));
                 var butt = TorsoPoint(new Vector3(0.02f, 1.05f, 0.36f));
                 float y = MathHelper.Lerp(0.46f, 0.94f, p.Haul);
-                DrawArm(1, new Vector3(0.07f, y, 0.38f));
-                DrawArm(-1, new Vector3(-0.06f, y, 0.38f));
+                DrawArm(1, Moved(MHand, new Vector3(0.07f, y, 0.38f)));
+                DrawArm(-1, Moved(MOff, new Vector3(-0.06f, y, 0.38f)));
+                down = MovedDir(MWeapon, down);
+                butt = Moved(MEdge, butt);
                 EmitDir(lm.Weapon, butt + down * 0.14f, down);
                 return true;
             }
 
             var xDir = Vector3.Normalize(Vector3.Lerp(new Vector3(-0.22f, 0.12f, 0.96f), Vector3.UnitZ, p.Draw));
             var xAt = TorsoPoint(Vector3.Lerp(new Vector3(0.14f, 1.16f, 0.14f), new Vector3(0.11f, 1.44f, 0.08f), p.Draw));
-            DrawArm(1, xAt + xDir * 0.12f);
-            DrawArm(-1, xAt + xDir * 0.38f);
+            xDir = MovedDir(MWeapon, xDir); xAt = Moved(MEdge, xAt);
+            DrawArm(1, Moved(MHand, xAt + xDir * 0.12f));
+            DrawArm(-1, Moved(MOff, xAt + xDir * 0.38f));
             EmitDir(lm.Weapon, xAt + xDir * 0.06f, xDir);
             if (p.Draw > 0.95f && u.Action != UnitAction.Recover && Detail == 0 && kit.Arrow.Length > 0)
                 EmitDir(kit.Arrow, xAt + xDir * 0.24f + Vector3.Up * 0.04f, xDir, 1.15f, 0.62f, 1.15f);
@@ -810,6 +835,7 @@ sealed partial class Puppet3D
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
 
             var bowHand = Shoulder(-1) + RotY(Vector3.Normalize(new Vector3(0.10f, 0.08f, 1f)), -twist) * (UpperArm + Forearm) * 0.94f;
+            bowHand = Moved(MOff, bowHand);
             DrawArm(-1, bowHand);
             EmitLocal(lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow, bowHand, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
 
@@ -817,6 +843,7 @@ sealed partial class Puppet3D
             var cheek = TorsoPoint(new Vector3(0.06f, 1.46f, 0.06f));
             var nockStart = bowHand + new Vector3(0.02f, -0.01f, -0.22f);
             var drawHand = loosed ? cheek + new Vector3(0.08f, 0.02f, -0.12f) : Vector3.Lerp(nockStart, cheek, p.Draw);
+            drawHand = Moved(MHand, drawHand);
             DrawArm(1, drawHand, new Vector3(0.65f, 0.15f + 0.5f * p.Draw, -1f));
             if (!loosed && Detail == 0 && kit.Arrow.Length > 0)
             {
@@ -859,11 +886,13 @@ sealed partial class Puppet3D
 
         // Upright-to-couched lance rig (P3.2): tall vertical carry at rest/trot, smoothly tucked horizontal into the couch on charge.
         bool lanceCarry = u.Mounted && p.Armed && (couchK > 0.01f || (grip == Grip.Lance && u.Action == UnitAction.None));
+        wDir = MovedDir(MWeapon, wDir);
+        if (!lanceCarry) wHand = Moved(MHand, wHand);
         if (lanceCarry)
         {
             var uprightHand = TorsoPoint(new Vector3(0.27f, 1.16f, 0.24f));
             var couchedHand = TorsoPoint(new Vector3(0.38f, 1.20f, 0.38f));
-            wHand = Vector3.Lerp(uprightHand, couchedHand, couchK);
+            wHand = Moved(MHand, Vector3.Lerp(uprightHand, couchedHand, couchK));
             var elbowPole = Vector3.Lerp(new Vector3(0.48f, -0.32f, -0.22f), new Vector3(0.68f, 0.10f, -0.82f), couchK);
             DrawArm(1, wHand, elbowPole);
         }
@@ -883,6 +912,8 @@ sealed partial class Puppet3D
             : shieldArm && p.ShieldUp
                 ? new Vector3(-0.75f, -0.55f, -0.35f)
                 : null;
+        if (p.TwoHand && p.Armed) offHand = wHand + wDir * lm.OffHandOffset * (poleForwardGrip ? 1 : -1); // both hands stay on the shaft
+        offHand = Moved(MOff, offHand);
         DrawArm(-1, offHand, offPole);
 
         if (!p.Armed) return true; // routed man has thrown away his weapon and shield
@@ -893,7 +924,7 @@ sealed partial class Puppet3D
         {
             float aimRel = u.IsPlayer ? Math.Clamp(MathHelper.WrapAngle(u.ViewFacing - u.ViewHeading), -0.26f, 0.26f) : 0f;
             float rel = MathHelper.WrapAngle(u.ViewHeading + aimRel - frameYaw);
-            float sway = MathF.Sin(u.Anim * MathF.Tau) * 0.03f * gallop * (1f - couchK);
+            float sway = MathF.Sin(u.DrawCycle * MathF.Tau) * 0.03f * gallop * (1f - couchK);
             var uprightDir = Vector3.Normalize(new Vector3(0.11f, 0.98f, 0.16f + sway));
             var couchedDir = RotY(Vector3.Normalize(new Vector3(0.06f, 0.04f, 1f)), MathHelper.ToDegrees(rel));
             var lanceDir = Vector3.Normalize(Vector3.Lerp(uprightDir, couchedDir, couchK));
@@ -935,16 +966,16 @@ sealed partial class Puppet3D
         if (!p.Empty && lm.Weapon.Length > 0)
         {
             // The edge faces the way the blow travels (Puppet.EdgeOf), so a cut never lands with the flat.
-            Vector3 edgeHint = Puppet.EdgeOf(u, p, phase, lm.BladeReach);
+            Vector3 edgeHint = MovedDir(MEdge, Puppet.EdgeOf(u, p, phase, lm.BladeReach));
             EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
 
             // Crisp 3D steel slash-arc ribbons (CR6: driven directly by UnitAction.Active SwingProgress 0..1).
             if (Detail == 0 && grip is Grip.One or Grip.Two or Grip.Pole)
             {
                 float strikeK = u.Action == UnitAction.Active ? Math.Clamp(u.SwingProgress, 0f, 1f) : -1f;
-                if (strikeK < 0f && !u.IsPlayer && u.Action == UnitAction.Recover && u.Type.Recover > 0)
+                if (strikeK < 0f && replay)
                 {
-                    float rk = 1f - u.ActionTimer / u.Type.Recover;
+                    float rk = recK;
                     // Only emit the slash ribbon during the actual sweep (not before the blade leaves the windup!)
                     if (rk >= 0.08f && rk <= 0.27f) strikeK = Math.Clamp((rk - 0.06f) / 0.21f, 0.12f, 0.98f);
                 }
@@ -980,6 +1011,7 @@ sealed partial class Puppet3D
             float shYaw = p.ShieldUp ? (14f - hitRecoil * 16f) : (-62f + twist * 0.35f - stagger * 22f + idleJitter * 16f);
             float shPitch = p.ShieldUp ? (-12f + hitRecoil * 22f) : (-6f + runFactor * 12f + stagger * 18f + idleJitter * 10f);
             float shRoll = p.ShieldUp ? (8f - hitRecoil * 14f) : (6f - legNorm * 6f * walkFactor - stagger * 16f + idleJitter * 8f);
+            shPos = Moved(MShield, shPos); shYaw = Moved(MShield + 3, shYaw); shPitch = Moved(MShield + 4, shPitch); shRoll = Moved(MShield + 5, shRoll);
             EmitShield(lm, palIdx, shPos, shYaw, u.StuckArrows, false, shPitch, shRoll);
         }
 
@@ -1219,7 +1251,7 @@ sealed partial class Puppet3D
         float deadAge = Now > 0 ? Now - u.DiedAt : 1f;
         float fadeSink = deadAge > BattleScreen.CorpseKeepSec - 3f ? Math.Clamp((deadAge - (BattleScreen.CorpseKeepSec - 3f)) / 3f, 0f, 1f) * 0.65f : 0f;
         float sink = (crumple ? Ease.Out(MathF.Min(1f, k * 2f)) * 0.35f : 0f) + fadeSink;
-        var at = u.Pos;
+        var at = At(u);
         float y = ground - sink * size;
         if (fall == Fall.Cut)
         {
@@ -1240,7 +1272,11 @@ sealed partial class Puppet3D
 
         Frame(at, yaw, y, size);
         float a = 85f * (fall == Fall.Flung ? Ease.Out(k) : crumple ? Ease.In(MathF.Max(0f, k * 1.4f - 0.4f)) : Ease.In(k));
-        Lean(Vector2.Dot(dir, right2) * a, Vector2.Dot(dir, fwd2) * a);
+        // He hits the ground and gives: a small bounce, then still.
+        float landed = Now - u.DiedAt - time;
+        if (Now > 0 && landed is > 0 and < 0.3f) a -= MathF.Sin(landed / 0.3f * MathF.PI) * 5f;
+        Lean(Moved(MLean, Vector2.Dot(dir, right2) * a), Moved(MLean + 1, Vector2.Dot(dir, fwd2) * a));
+        origin.Y -= Moved(MSink, 0) * size;
 
         if (ShadowOnly && Detail >= 2)
         {
@@ -1257,6 +1293,8 @@ sealed partial class Puppet3D
             var knee = hip + new Vector3(side * 0.04f * k, -Shank * MathF.Cos(thighA), Shank * MathF.Sin(thighA));
             float shinA = thighA - Rad(kneeFold);
             var foot = knee + new Vector3(side * 0.03f * k, -Shank * MathF.Cos(shinA), Shank * MathF.Sin(shinA));
+            int leg = MLegs + (side > 0 ? 12 : 0);
+            hip = Moved(leg, hip); knee = Moved(leg + 3, knee); foot = Moved(leg + 6, foot);
             if (Detail == 0)
             {
                 EmitBone(lm.Thigh, hip, knee, Vector3.UnitZ, LegRadial, lm.LegPat);
@@ -1265,33 +1303,41 @@ sealed partial class Puppet3D
             else EmitBone(lm.Shin, hip, foot, Vector3.UnitZ, LegRadial, lm.LegPat);
         }
 
-        var fallTorsoPos = new Vector3(0, TorsoLiftY, 0);
-        EmitLocal(lm.Chest, fallTorsoPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, TorsoScaleX, TorsoScaleY, TorsoScaleZ, lm.ChestPat);
-        if (lm.Skirt.Length > 0) EmitLocal(lm.Skirt, fallTorsoPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, TorsoScaleX * 1.02f, TorsoScaleY, TorsoScaleZ, lm.SkirtPat);
+        float bend = Moved(MPitch, 0), roll = Moved(MRoll, 0), turned = Moved(MTwist, 0);
+        Vector3 Bent(Vector3 v) => RotY(RotX(RotZ(v, -roll), bend), turned);
+        Vector3 bR = Bent(Vector3.UnitX), bUp = Bent(Vector3.UnitY), bFwd = Bent(Vector3.UnitZ);
+        var waist = Moved(MWaist, new Vector3(0, WaistY, 0));
+        Vector3 OnBody(Vector3 v) => waist + bR * v.X + bUp * (v.Y - WaistY) + bFwd * v.Z;
+        var fallTorsoPos = OnBody(new Vector3(0, TorsoLiftY, 0));
+        EmitLocal(lm.Chest, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX, TorsoScaleY, TorsoScaleZ, lm.ChestPat);
+        if (lm.Skirt.Length > 0) EmitLocal(lm.Skirt, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX * 1.02f, TorsoScaleY, TorsoScaleZ, lm.SkirtPat);
         if (Detail == 0)
         {
-            if (lm.Shoulders.Length > 0) EmitLocal(lm.Shoulders, fallTorsoPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, TorsoScaleX, TorsoScaleY, TorsoScaleZ, lm.ShldPat);
-            if (lm.TabardPanel.Length > 0) EmitLocal(lm.TabardPanel, fallTorsoPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, TorsoScaleX, TorsoScaleY, TorsoScaleZ, MeshKit3D.PatQuilt);
-            if (lm.Belt.Length > 0) EmitLocal(lm.Belt, fallTorsoPos, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, TorsoScaleX, TorsoScaleY, TorsoScaleZ);
+            if (lm.Shoulders.Length > 0) EmitLocal(lm.Shoulders, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX, TorsoScaleY, TorsoScaleZ, lm.ShldPat);
+            if (lm.TabardPanel.Length > 0) EmitLocal(lm.TabardPanel, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX, TorsoScaleY, TorsoScaleZ, MeshKit3D.PatQuilt);
+            if (lm.Belt.Length > 0) EmitLocal(lm.Belt, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX, TorsoScaleY, TorsoScaleZ);
         }
         float hPitch = -22f * Ease.Out(k);
-        Vector3 hU = RotX(Vector3.UnitY, hPitch), hF = RotX(Vector3.UnitZ, hPitch);
+        hPitch = Moved(MHead + 1, hPitch);
+        float hYaw = Moved(MHead, 0);
+        Vector3 headAt = OnBody(new Vector3(0, HeadY, 0.01f)), hR = RotY(Vector3.UnitX, hYaw), hU = RotY(RotX(Vector3.UnitY, hPitch), hYaw), hF = RotY(RotX(Vector3.UnitZ, hPitch), hYaw);
         if (!lm.FullEnclosedHelm && (Detail == 0 || lm.Helm.Length == 0))
         {
             if (lm.IsHumanFace && kit.HeadJaw.Length == 3 && kit.HeadJaw[1].Length > 0)
-                EmitHumanHead(look, lm, Variety.Seed(u), new Vector3(0, HeadY, 0.01f), Vector3.UnitX, hU, hF, HeadScale);
+                EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadScale);
             else
-                EmitLocal(lm.Head, new Vector3(0, HeadY, 0.01f), Vector3.UnitX, hU, hF, HeadScale, HeadScale, HeadScale);
+                EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
         }
         if (lm.Helm.Length > 0)
-            EmitLocal(lm.Helm, new Vector3(0, HeadY, 0.01f), Vector3.UnitX, hU, hF, HeadScale, HeadScale, HeadScale);
+            EmitLocal(lm.Helm, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
 
         float limp = Ease.Out(k);
-        var rSh = new Vector3(ShoulderX, ShoulderY, 0);
-        var lSh = new Vector3(-ShoulderX, ShoulderY, 0);
+        var rSh = OnBody(new Vector3(ShoulderX, ShoulderY, 0));
+        var lSh = OnBody(new Vector3(-ShoulderX, ShoulderY, 0));
         // Asymmetric relaxed arm collapse (one arm drops beside hip, the other folds across/beside ribs — never a stiff T-pose).
         var rHand = rSh + new Vector3(0.14f + 0.08f * limp, -0.38f - 0.08f * limp, 0.16f - 0.08f * limp);
         var lHand = lSh + new Vector3(-0.08f - 0.06f * limp, -0.34f - 0.04f * limp, 0.20f - 0.04f * limp);
+        rHand = Moved(MHand, rHand); lHand = Moved(MOff, lHand);
         if (Detail == 0)
         {
             var rEl = Elbow(rSh, ref rHand, new Vector3(0.75f, -0.35f, -0.55f));
@@ -1308,7 +1354,7 @@ sealed partial class Puppet3D
         }
 
         if (k < 0.4f && lm.Weapon.Length > 0)
-            EmitDir(lm.Weapon, rHand, RotY(new Vector3(0, 0.5f, 0.87f), 20f));
+            EmitDir(lm.Weapon, rHand, MovedDir(MWeapon, RotY(new Vector3(0, 0.5f, 0.87f), 20f)));
     }
 
     /// Crisp 3D arrow, crossbow bolt, or javelin in flight or embedded in the terrain on the unified pixel grid.
@@ -1411,13 +1457,12 @@ sealed partial class Puppet3D
         // led by the hinds. Each hoof is placed, not swung: on the ground it stays put while the body passes over it (it
         // sweeps back under the horse), then it lifts, the joint folds and it reaches forward for the next step. The knee
         // and hock are solved from where the hoof is, so a leg bends as a leg does instead of swinging stiff from the hip.
-        float walkK = 1 - Math.Clamp((speed - 1.8f) / 1.6f, 0, 1), gallopK = Math.Clamp((speed - 5.5f) / 2.5f, 0, 1), trotK = 1 - walkK - gallopK;
+        float walkK = 1 - Ease.InOut((speed - 1.8f) / 1.6f), gallopK = Ease.InOut((speed - 5.5f) / 2.5f), trotK = 1 - walkK - gallopK;
         ReadOnlySpan<float> walkP = stackalloc float[] { 0.25f, 0.75f, 0f, 0.5f };
         ReadOnlySpan<float> trotP = stackalloc float[] { 0f, 0.5f, 0.5f, 0f };
         ReadOnlySpan<float> gallopP = stackalloc float[] { 0.42f, 0.52f, 0f, 0.1f };
-        float duty = 0.62f * walkK + 0.45f * trotK + 0.36f * gallopK;      // share of the stride a hoof is on the ground
-        float sweep = speed < 0.3f ? 0 : 0.17f * walkK + 0.25f * trotK + 0.31f * gallopK; // half the hoof's travel, horse units
-        sweep *= Math.Clamp(speed / 1.2f, 0, 1);
+        var stride = Gait.Horse(speed); // as far as the ground it covers, so a planted hoof stays put (Motion.cs)
+        float sweep = speed < 0.1f ? 0 : stride.Half * Math.Clamp(speed / 1.2f, 0, 1);
         const float FrontUpper = 0.40f, FrontLower = 0.41f, HindUpper = 0.43f, HindLower = 0.42f, Sole = 0.02f;
 
         for (int i = 0; i < 4; i++)
@@ -1442,19 +1487,10 @@ sealed partial class Puppet3D
                 float ph = anim + walkP[i] * walkK + trotP[i] * trotK + gallopP[i] * gallopK;
                 ph -= MathF.Floor(ph);
                 float stand = front ? 0.02f : -0.08f; // standing forelegs straight under shoulder; hind hoof slightly back
-                if (ph < duty || sweep <= 0)
-                {
-                    planted = true;
-                    float k = duty > 0 ? ph / duty : 0;
-                    hoof = new Vector3(hip.X, Sole, hip.Z + stand + MathHelper.Lerp(sweep, -sweep, k)); // planted: the body moves over it
-                }
-                else
-                {
-                    float k = (ph - duty) / (1 - duty);
-                    float e = k * k * (3 - 2 * k); // the swing gathers and slows into the next footfall
-                    float lift = (front ? 0.11f + 0.18f * gallopK + 0.07f * trotK : 0.08f + 0.10f * gallopK + 0.05f * trotK) * MathF.Sin(k * MathF.PI);
-                    hoof = new Vector3(hip.X, Sole + lift, hip.Z + stand + MathHelper.Lerp(-sweep, sweep, e) - (front ? 0.05f : 0.02f) * MathF.Sin(k * MathF.PI));
-                }
+                var (along, raised) = stride.Foot(ph);
+                planted = raised <= 0 || sweep <= 0;
+                float lift = sweep <= 0 ? 0 : raised * (front ? 0.11f + 0.18f * gallopK + 0.07f * trotK : 0.08f + 0.10f * gallopK + 0.05f * trotK);
+                hoof = new Vector3(hip.X, Sole + lift, hip.Z + stand + along * sweep / stride.Half);
             }
             // Standing/planted forelegs lock nearly straight under weight; swinging forelegs fold cleanly at the knee.
             var knee = Joint(hip, hoof, upper, lower, front);
