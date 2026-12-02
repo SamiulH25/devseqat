@@ -94,6 +94,9 @@ public sealed partial class Campaign
 
     Settlement? SettlementNear(Vector2 p) => S.Settlements.OrderBy(s => Vector2.Distance(s.Pos, p)).FirstOrDefault();
 
+    /// Trigger the classic parchment storylet event for a site (used when declining a playable Vigil or Delve).
+    public void TriggerClassicSiteEvent(Site site) => SiteEvent(site);
+
     /// The effects only sites use; null when the verb is not one of them.
     string? SiteEffect(string verb, float n, PendingEvent pe, out bool handled)
     {

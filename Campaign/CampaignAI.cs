@@ -177,6 +177,7 @@ public partial class Campaign
         {
             p.Task = "hunt"; p.ChaseId = prey.Id; p.Moving = true; p.TaskUntil = (float)S.Hours + 6;
         }
+        else if (!needsRefit && AttendGatheringThink(p)) { } // invited to a tournament, feast, hunt or fair (Gatherings.cs)
         else if (KeepsHall(p)) // at home, where you may find him
         {
             p.Task = "hall"; p.ChaseId = -1; p.Goal = home.Pos; p.Moving = Vector2.Distance(p.Pos, home.Pos) > 0.5f; p.TaskUntil = (float)S.Hours + 8;

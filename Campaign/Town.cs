@@ -231,6 +231,13 @@ public sealed partial class Campaign
         var all = new List<Rumour>();
         float far = 160 * Map.Spread;
         string Where(Vector2 p) => Map.ProvinceAt(p).Id == t.Province ? $"{Bearing(t.Pos, p)}, not far from here" : $"{Bearing(t.Pos, p)}, in {Map.ProvinceAt(p).Title}";
+        foreach (var g in ActiveGatherings.OrderBy(x => Vector2.Distance(SettlementById(x.SettlementId)?.Pos ?? t.Pos, t.Pos)).Take(2))
+        {
+            if (SettlementById(g.SettlementId) is not Settlement gs) continue;
+            string when = g.Phase == GatheringPhase.Open ? "is underway now" : $"opens in {Math.Max(1, (int)MathF.Ceiling((g.OpensAt - (float)S.Hours) / 24f))} days";
+            string extra = g.Kind == GatheringKind.Tournament ? $"Purse: {g.Purse}c" : g.Kind == GatheringKind.Fair ? "LIVE AUCTION" : $"{g.AttendingLords.Count} LORDS";
+            all.Add(new Rumour($"{g.Title} at {gs.Name} {when} ({Where(gs.Pos)}).", gs.Pos, -1, "gathering", extra));
+        }
         foreach (var h in Lairs.Where(h => Vector2.Distance(h.Pos, t.Pos) < far))
         {
             string msg = h.Breed == "spider"
@@ -271,7 +278,7 @@ public sealed partial class Campaign
         // The day's talk: a stable choice for today, nearest things more likely. A warmed room reveals one extra rumour.
         int day = (int)(S.Hours / 24);
         int take = IsTavernWarm(t) ? 4 : 3;
-        return all.OrderBy(x => Vector2.Distance(x.At, t.Pos) * (0.5f + (Rng.Mix(day, t.Id, x.Text.Length) & 255) / 255f)).Take(take).ToList();
+        return all.OrderBy(x => (x.Kind == "gathering" ? 0.15f : 1f) * Vector2.Distance(x.At, t.Pos) * (0.5f + (Rng.Mix(day, t.Id, x.Text.Length) & 255) / 255f)).Take(take).ToList();
     }
 
     /// Ride where a rumour points, granting actionable intel against combat targets or tracking quarries.

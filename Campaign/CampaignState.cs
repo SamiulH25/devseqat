@@ -356,6 +356,8 @@ public sealed class Party
     public int Stage;
     /// Named regional apex monster (WI7) and world crisis seat/host (WI8).
     public bool Legendary, Crisis;
+    /// Active World Gathering this party is riding to or attending (Campaign/Gatherings.cs); -1 = none.
+    public int GatheringId = -1;
 
     /// Runtime cache: last goal verified OverLand from this party's straight line (avoids re-raycasting every 0.25h tick).
     [JsonIgnore] internal Vector2 ClearGoal;
@@ -728,6 +730,8 @@ public sealed class CampaignState
     public ulong KinRng;
     /// The events' stream (Rng.Events): the director, casts and checks, so a new event never moves the world's dice.
     public ulong EventRng;
+    /// The living-world stream (Rng.World): gatherings, tournaments, dice, auctions, hunts, vigils.
+    public ulong WorldRng;
     /// The noble houses (Campaign/Houses.cs).
     public List<House> Houses = new();
     /// The knight orders (docs/archive/KNIGHT_ORDERS.md 4), made on load for saves from before them.
@@ -840,6 +844,16 @@ public sealed class CampaignState
     /// Ids of past Legends whose monuments were visited or whose relics were claimed in this campaign.
     public HashSet<string> LegendMonumentsVisited = new();
     public HashSet<string> LegendRelicsClaimed = new();
+    /// Living World Gatherings (docs/pre-demo/LIVING_WORLD.md): scheduled & active tournaments, hunts, feasts, fairs, pilgrimages.
+    public int NextGatheringId = 1;
+    public List<WorldGathering> Gatherings = new();
+    /// Reigning tournament champion per realm culture (culture people id -> Character id).
+    public Dictionary<string, int> RealmChampions = new();
+    public float NextGatheringAt;
+    /// Town practice arena paid-bout cooldowns (settlement id -> next hour), smuggling cooldowns, and Brinemere Proving pay bonus.
+    public Dictionary<int, float> ArenaPaidAt = new();
+    public Dictionary<int, float> SmuggleUntil = new();
+    public float MercPayBonusUntil;
 
     static readonly JsonSerializerOptions Json = new() { IncludeFields = true, WriteIndented = true };
 
@@ -969,9 +983,9 @@ public sealed class Rng
     }
 
     readonly CampaignState s;
-    readonly bool roll, orders, kin, events;
+    readonly bool roll, orders, kin, events, world;
     public Rng(CampaignState state) { s = state; if (s.Rng == 0) s.Rng = 0x9E3779B97F4A7C15UL ^ (ulong)(uint)s.Seed; }
-    /// The roll's stream (CampaignState.RollRng), seeded apart from the main one.
+    /// The roll's own stream (CampaignState.RollRng), seeded apart from the main one.
     public Rng(CampaignState state, bool roll) : this(state) { this.roll = roll; if (roll && s.RollRng == 0) s.RollRng = 0xD1B54A32D192ED03UL ^ (ulong)(uint)s.Seed; }
     /// The knight orders' stream (CampaignState.OrderRng).
     public static Rng Orders(CampaignState state)
@@ -997,12 +1011,20 @@ public sealed class Rng
         return r;
     }
     bool eventStream { init => events = value; }
+    /// The living-world stream (CampaignState.WorldRng).
+    public static Rng World(CampaignState state)
+    {
+        var r = new Rng(state, false, false) { worldStream = true };
+        if (state.WorldRng == 0) state.WorldRng = 0x6A09E667F3BCC909UL ^ (ulong)(uint)state.Seed;
+        return r;
+    }
+    bool worldStream { init => world = value; }
 
     public ulong NextU()
     {
-        ulong x = events ? s.EventRng : kin ? s.KinRng : orders ? s.OrderRng : roll ? s.RollRng : s.Rng;
+        ulong x = world ? s.WorldRng : events ? s.EventRng : kin ? s.KinRng : orders ? s.OrderRng : roll ? s.RollRng : s.Rng;
         x ^= x >> 12; x ^= x << 25; x ^= x >> 27;
-        if (events) s.EventRng = x; else if (kin) s.KinRng = x; else if (orders) s.OrderRng = x; else if (roll) s.RollRng = x; else s.Rng = x;
+        if (world) s.WorldRng = x; else if (events) s.EventRng = x; else if (kin) s.KinRng = x; else if (orders) s.OrderRng = x; else if (roll) s.RollRng = x; else s.Rng = x;
         return x * 0x2545F4914F6CDD1DUL;
     }
 

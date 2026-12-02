@@ -33,6 +33,11 @@ partial class MapScreen
             case "ELDERS": EldersTab(s, body); break;
             case "CHAPTER": ChapterTab(s, body); break;
             case "HARBOUR": HarbourTab(s, body); break;
+            case "TOURNAMENT": TournamentTab(s, body); break;
+            case "ARENA": ArenaTab(s, body); break;
+            case "FAIR": FairTab(s, body); break;
+            case "HUNT": HuntTab(s, body); break;
+            case "SMUGGLE": SmuggleTab(s, body); break;
         }
     }
 
@@ -45,10 +50,14 @@ partial class MapScreen
             SettlementKind.Village when C.Refuses(s) => new[] { "FORAGE" },
             SettlementKind.Village => new[] { "RECRUIT", "FOOD", "FORAGE", "REST", "ELDERS" },
             SettlementKind.Castle when C.Refuses(s) => new[] { "HALL", "CAPTIVES", "CONTRACT" },
-            SettlementKind.Castle => new[] { "MUSTER", "TRAIN", "HALL", "ESQUIRES", "REST", "CAPTIVES", "CONTRACT" },
-            _ => new[] { "TRAIN", "RECRUIT", "MERCENARIES", "TAVERN", "HALL", "MARKET", "ARMOURER", "WORKSHOP", "FOOD", "REST", "CAPTIVES", "CONTRACT" },
+            SettlementKind.Castle => new[] { "MUSTER", "TRAIN", "ARENA", "HALL", "ESQUIRES", "REST", "CAPTIVES", "CONTRACT" },
+            _ => new[] { "TRAIN", "RECRUIT", "MERCENARIES", "ARENA", "TAVERN", "HALL", "MARKET", "ARMOURER", "WORKSHOP", "FOOD", "REST", "CAPTIVES", "CONTRACT" },
         };
         return tabs.Where(t => t switch { "MERCENARIES" => s.Mercenaries.Count > 0, "CAPTIVES" => C.PrisonerCount > 0, _ => true })
+            .Concat(C.OpenGatheringAt(s, GatheringKind.Tournament) != null && !C.Refuses(s) ? new[] { "TOURNAMENT" } : Array.Empty<string>())
+            .Concat(C.OpenGatheringAt(s, GatheringKind.Hunt) != null && !C.Refuses(s) ? new[] { "HUNT" } : Array.Empty<string>())
+            .Concat(C.OpenGatheringAt(s, GatheringKind.Fair) != null && !C.Refuses(s) ? new[] { "FAIR" } : Array.Empty<string>())
+            .Concat(s.Kind != SettlementKind.Village && (s.Besieged || s.Unrest >= 50) ? new[] { "SMUGGLE" } : Array.Empty<string>())
             .Concat(C.IsPort(s) && !C.Refuses(s) ? new[] { "HARBOUR" } : Array.Empty<string>())
             .Concat(C.ChapterAt(s) != null ? new[] { "CHAPTER" } : Array.Empty<string>())
             .Concat(fief ? new[] { "FIEF", "GARRISON" } : Array.Empty<string>()).ToArray();
@@ -637,7 +646,7 @@ partial class MapScreen
         {
             var row = new Rectangle(body.X + n % cols * (tw2 + ui.U(8)), y + n / cols * ui.U(36), tw2, ui.U(31));
             n++;
-            if (row.Bottom > body.Bottom) break;
+            if (row.Bottom > body.Bottom - ui.U(32)) break;
             int lv = Campaign.Level(s, d.Id);
             bool can = C.CanBuild(s, d, out string why2, out int cost);
             // While something is building, the heading says so once; each tile shows its cost, not the same reason.
@@ -646,5 +655,6 @@ partial class MapScreen
             for (int i = 0; i < d.Max; i++) ui.Rect(new Rectangle(row.X + ui.U(6) + i * ui.U(10), row.Bottom - ui.U(7), ui.U(8), ui.U(4)), i < lv ? Kit.Gilt : Color.White * 0.18f);
             if (ui.Hover(row)) note = d.Text;
         }
+        DrawFiefHosting(s, body.X, body.Bottom - ui.U(28), body.Width);
     }
 }

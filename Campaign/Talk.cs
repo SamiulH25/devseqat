@@ -142,6 +142,9 @@ public sealed partial class Campaign
         var folk = new List<Character>();
         foreach (var p in S.Parties.Where(p => p.Kind == PartyKind.Lord && !p.Down && !p.Captive && Vector2.Distance(p.Pos, s.Pos) < 4))
             if (CharacterOf(p) is { Kind: "lord" } l) folk.Add(l);
+        if (GatheringAt(s) is WorldGathering g && g.Phase != GatheringPhase.Resolved)
+            foreach (int pid in g.ArrivedLords)
+                if (PartyById(pid) is Party lp && !lp.Down && !lp.Captive && CharacterOf(lp) is { Kind: "lord" or "knight" } vl && !folk.Contains(vl)) folk.Add(vl);
         if (s.Owner != Player.Id && HolderOf(s) is Character holder && HouseOf(holder) is House h)
             folk.AddRange(Members(h).Where(m => m.Kind == "kin" && !folk.Contains(m)));
         return folk.OrderBy(c => c.Kind == "kin").ThenByDescending(c => c.Age).ToList();

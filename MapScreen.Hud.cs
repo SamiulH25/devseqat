@@ -116,6 +116,7 @@ partial class MapScreen
                 case PanelKind.Fallen: BookPanel(); break;
                 case PanelKind.Legend: LegendScrollPanel(); break;
                 case PanelKind.Monument: MonumentPanel(); break;
+                case PanelKind.SiteActivity: SiteActivityPanel(); break;
                 case PanelKind.Help: HelpPanel(); break;
             }
             if (panel != PanelKind.None && modalIn < 1) ui.Rect(modalRect, Kit.IronDark * (1 - modalIn)); // the panel's entrance: it comes up out of the dark
@@ -186,6 +187,7 @@ partial class MapScreen
                 },
             });
         }
+        DrawGatheringBadges(all, cullR2);
         // Sites: small pale labels, only close in; a spent one is dimmed, one you have never visited is marked "?".
         if (zoom <= 200)
             foreach (var site in C.Sites)
@@ -692,7 +694,11 @@ partial class MapScreen
                 float ratio = Rules.Strength(p) / MathF.Max(1, Rules.Strength(C.Player));
                 linesOut.Add((ratio > 1.25f ? "STRONGER THAN YOU" : ratio < 0.8f ? "WEAKER THAN YOU" : "A FAIR MATCH", ratio > 1.25f ? Style.Bad : ratio < 0.8f ? Style.Ok : Style.Warn));
                 linesOut.Add((C.Hostile(p, C.Player) ? "HOSTILE" : "NOT HOSTILE", C.Hostile(p, C.Player) ? Style.Foe : Style.Dim));
-                if (p.Kind == PartyKind.Lord) linesOut.Add(($"TASK: {p.Task.ToUpperInvariant()}", Style.Dim));
+                if (p.Kind == PartyKind.Lord)
+                {
+                    string taskStr = C.GatheringTaskLabel(p) ?? $"TASK: {p.Task.ToUpperInvariant()}";
+                    linesOut.Add((taskStr, p.Task == "attend" ? Kit.Gilt : Style.Dim));
+                }
                 if (C.ArmyOf(p) is LordArmy army && C.PartyById(army.Leader) is Party chief && C.S.Settlements.FirstOrDefault(s => s.Id == army.Target) is Settlement goal)
                     linesOut.Add(((chief == p ? $"LEADS AN ARMY OF {army.Members.Count}" : $"RIDES IN {chief.Name.ToUpperInvariant()}'S ARMY") + (army.Aim == "relieve" ? $" TO RELIEVE {goal.Name.ToUpperInvariant()}" : $" ON {goal.Name.ToUpperInvariant()}"), Style.Warn));
                 if (C.CharacterOf(p) is Character pc)
@@ -712,6 +718,7 @@ partial class MapScreen
             if (pw >= 25) linesOut.Add(($"WILDNESS: {Campaign.WildnessWord(pw)} ({pw:0}%)", pw >= 50 ? Style.Bad : Style.Warn));
             if (s.Kind == SettlementKind.Village) linesOut.Add((s.ThreatUntil > C.S.Hours ? "THREATENED: NO RECRUITS" : $"{s.Recruits} RECRUITS", Style.Text));
             if (s.Kind == SettlementKind.Town) linesOut.Add(($"{s.Mercenaries.Count} MERCENARY COMPANIES, {s.Horses} HORSES", Style.Text));
+            if (C.GatheringAt(s) is WorldGathering sg) linesOut.Add(($"{sg.Title.ToUpperInvariant()} ({C.GatheringStatusLine(sg)})", Kit.Gilt));
             linesOut.Add(($"PROSPERITY {s.Prosperity:0}" + (s.Kind != SettlementKind.Village ? $"   UNREST {s.Unrest:0}" : ""), s.Unrest >= Campaign.RevoltAt ? Style.Bad : Style.Dim));
             if (s.Kind != SettlementKind.Village && s.Buildings.Count > 0)
                 linesOut.Add((string.Join(", ", s.Buildings.Select(b => (Campaign.BuildingOf(b.Key)?.Name ?? b.Key) + (b.Value > 1 ? " " + Style.Numerals[b.Value] : ""))).ToUpperInvariant(), Style.Dim));

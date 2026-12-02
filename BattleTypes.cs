@@ -136,6 +136,12 @@ public sealed class BattleOptions
     public string Path = "";
     /// The captain's chosen road (sword, lance, bow, great, pole; PF2): personal battle & duel edge.
     public string CaptainRoad = "";
+    /// Living World arena/special encounter flavour ("", "lists", "joust", "archery", "vigil", "hunt", "delve").
+    public string ArenaMode = "";
+    /// Extra waves spawned after the opening enemy force falls (Night Vigil dawn-survival fights).
+    public int VigilWaves;
+    /// Heraldic banners of attending lords flown on pavilions around the Lists (visual flavour only).
+    [System.Text.Json.Serialization.JsonIgnore] public List<Heraldry>? SpectatorArms;
 }
 
 /// When and in what weather a battle is fought (roadmap C4). The campaign passes its hour and season.

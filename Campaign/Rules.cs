@@ -51,6 +51,10 @@ public sealed class BattleSetup
     public int Duel = -1;
     /// A trial of entry to this knight order (K4): a duel with one of its knights ("" = none).
     public string Trial = "";
+    /// Living World activity battle routing ("tournament_round", "arena", "hunt", "dawn_duel", "vigil", "delve", "smuggle").
+    public string Activity = "";
+    public int ActivityId = -1;
+    public string ActivityTag = "";
 }
 
 /// Company rules (caps, strength, XP, upgrades), auto-resolve, and the battle bridge (docs/CAMPAIGN.md 4-6).

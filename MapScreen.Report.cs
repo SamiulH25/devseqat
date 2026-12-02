@@ -31,7 +31,14 @@ partial class MapScreen
             if (ui.Button(new Rectangle(bx + 2 * (bw + bgap), by, bw, ui.U(30)), "SACK", active: true)) Choose(Campaign.StormAction.Sack);
         }
         else if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(110), r.Bottom - ui.U(40), ui.U(220), ui.U(30)), "CONTINUE", active: true))
-        { panel = C.S.GameOver ? PanelKind.GameOver : PanelKind.None; C.Report = null; }
+        {
+            C.Report = null;
+            var nearTown = at ?? C.SettlementAt(C.Player.Pos, 8);
+            var tg = nearTown != null ? C.OpenGatheringAt(nearTown, GatheringKind.Tournament) : null;
+            if (!C.S.GameOver && tg?.Tourney is { Entered: true } ts && (!ts.Finished || (ts.Won && ((tg.Culture == "azure" && ts.PatronCharId < 0) || (tg.Culture == "crimson" && !ts.FavourClaimed)))))
+            { at = nearTown; panel = PanelKind.Settlement; tab = "TOURNAMENT"; }
+            else panel = C.S.GameOver ? PanelKind.GameOver : PanelKind.None;
+        }
     }
 
     int mentionAt;

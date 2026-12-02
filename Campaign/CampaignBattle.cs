@@ -344,6 +344,7 @@ public partial class Campaign
 
     public BattleReport FinishBattle(BattleResult r, BattleSetup setup)
     {
+        if (setup.Activity != "" && FinishActivityBattle(r, setup) is BattleReport actRep) return actRep;
         if (setup.Tournament >= 0) return FinishTournament(r, S.Settlements[setup.Tournament]);
         if (setup.Duel >= 0 && PartyById(setup.Duel) is Party foe) return FinishDuel(r, foe);
         if (setup.Trial != "") return FinishTrial(r, setup.Trial);

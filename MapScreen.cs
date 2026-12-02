@@ -8,7 +8,7 @@ namespace Ironfield;
 /// puppets, and the campaign interface (map HUD plus encounter, settlement, party, upgrade, results and menu panels).
 sealed partial class MapScreen
 {
-    enum PanelKind { None, Encounter, Settlement, Party, Upgrade, Results, Menu, GameOver, Siege, Characters, Skills, Realm, Beat, Event, Divisions, Atlas, Roll, Help, Talk, Inventory, Quests, Saves, Camp, Fallen, Legend, Monument }
+    enum PanelKind { None, Encounter, Settlement, Party, Upgrade, Results, Menu, GameOver, Siege, Characters, Skills, Realm, Beat, Event, Divisions, Atlas, Roll, Help, Talk, Inventory, Quests, Saves, Camp, Fallen, Legend, Monument, SiteActivity }
 
     public Campaign C = null!;
     public Action<BattleSetup>? OnBattle;
@@ -314,6 +314,8 @@ sealed partial class MapScreen
         if (panel == PanelKind.None && (C.S.Event != null || C.EventOutcome != null) && C.Encounter == null) { panel = PanelKind.Event; speed = 0; note = ""; }
         // You entered a tournament (S5): the fight in the lists starts at once.
         if (panel == PanelKind.None && C.Lists is Settlement lists) { C.Lists = null; speed = 0; OnBattle?.Invoke(C.PrepareTournament(lists)); }
+        if (panel == PanelKind.None && C.PendingActivity is BattleSetup actSetup) { C.PendingActivity = null; speed = 0; OnBattle?.Invoke(actSetup); }
+        if (panel == PanelKind.None && C.ActiveSiteActivity != null && C.Encounter == null) { panel = PanelKind.SiteActivity; speed = 0; note = ""; }
         // ...and so does a knight order's trial of entry (K4).
         if (panel == PanelKind.None && C.TrialPending is string trial) { C.TrialPending = null; speed = 0; OnBattle?.Invoke(C.PrepareTrial(trial)); }
         if (panel == PanelKind.None && C.Besieging is Settlement besieged && C.Player.SiegeTarget >= 0 && !C.Player.Moving && C.Encounter == null && ctl.Pressed(Act.SiegeScreen)) { at = besieged; panel = PanelKind.Siege; }

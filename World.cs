@@ -565,6 +565,7 @@ sealed partial class World : IDisposable
         Mark("water", m.V.Count);
         Features(m);
         if (t.Wall != null) BuildFortress(m);
+        BuildArenaProps(m);
         if (!t.Grass) Skirt(m);
         else if (t.Wall == null) Outskirts(m); // a farmstead out past the fighting (World.Land.cs, WL6)
         if (m.V.Count == 0) m.Tri(Vector3.Zero, Vector3.Zero, Vector3.Zero, Color.Black, Vector3.Down); // keep the buffer valid on a bare field

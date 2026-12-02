@@ -167,6 +167,7 @@ public sealed partial class Campaign
         else c.Log("You fly your own banner. No steward pays your upkeep: take contracts, loot and ransoms.");
         if (making == null) c.Log("Levies earn promotion in a few battles: men rise to tier II in camp, higher at a castle or town's training yard.");
         c.SeedWorldLegends();
+        c.SeedInitialGatherings();
         return c;
     }
 
@@ -535,6 +536,7 @@ public sealed partial class Campaign
         CheckContracts();
         SiegeHourly();
         SummonsHourly();
+        GatheringsHourly();
     }
 
     void Daily()
@@ -617,6 +619,7 @@ public sealed partial class Campaign
         BanditsDaily();
         MonstersDaily();
         RoadsDaily();
+        GatheringsDaily();
         // A realm that holds too many of the seats (LeaderShare: close to half of three realms', less with more) unites the others
         // against it: their truces with it end, its neighbours take up arms, and they make peace among themselves.
         for (int f = 0; f < S.Factions.Count && S.Factions.Count > 2; f++)
@@ -637,14 +640,14 @@ public sealed partial class Campaign
     }
 
     /// Share of weekly upkeep paid by your employer: modest for a free captain, full for a Sworn Sword, tapering once you hold fiefs (PF5).
-    public float ContractPayRate => Captain.Contract < 0 ? 0 : Rank switch
+    public float ContractPayRate => Captain.Contract < 0 ? 0 : (Rank switch
     {
         Rank.FreeCompany => B.FreeContractPay,
         Rank.SwornSword => B.ContractPay,
         Rank.Vassal => B.VassalContractPay,
         Rank.Lord or Rank.Marshal => B.LordContractPay,
         _ => 0,
-    };
+    }) * (S.Hours < S.MercPayBonusUntil ? 1.15f : 1f);
 
     void Weekly()
     {

@@ -52,6 +52,7 @@ public partial class Campaign
             || (people == "steppe" && k.Id is "wyvern_sting" or "troll_hide")) mul *= 1.35f;
         else if (people == "steppe" && k.Id == "dire_fang") mul *= 0.5f; // steppe clans hold wolves sacred
         if (Captain.Birth == "guild") mul *= 1.15f;
+        mul *= FairGoodsMultiplier(k, s);
         return Math.Max(1, (int)MathF.Round(k.Value * mul));
     }
 

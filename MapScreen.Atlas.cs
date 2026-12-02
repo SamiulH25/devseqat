@@ -86,6 +86,14 @@ sealed partial class MapScreen
             Dot(p, d + ui.U(1), Color.Black);
             Dot(p, d, TideColour(t));
         }
+        // Active World Gatherings: bright gilt rings on the Realm Map.
+        foreach (var g in C.ActiveGatherings)
+        {
+            if (C.SettlementById(g.SettlementId) is not Settlement gs) continue;
+            var p = M(gs.Pos);
+            int d = ui.U(g.Phase == GatheringPhase.Open ? 10 : 8);
+            ui.Frame(new Rectangle((int)p.X - d / 2, (int)p.Y - d / 2, d, d), g.Phase == GatheringPhase.Open ? Kit.Gilt : Kit.Parchment, ui.U(2));
+        }
         var me = M(C.Player.Pos);
         ui.Rect(new Rectangle((int)me.X - ui.U(5), (int)me.Y - ui.U(5), ui.U(10), ui.U(10)), Color.Black);
         ui.Rect(new Rectangle((int)me.X - ui.U(4), (int)me.Y - ui.U(4), ui.U(8), ui.U(8)), Style.Accent);
@@ -106,32 +114,34 @@ sealed partial class MapScreen
     void AtlasLegend(Rectangle r)
     {
         int y = r.Y;
-        ui.Text("REALMS BY LAND HELD", r.X, y, Style.Accent, 1); y += ui.U(16);
+        ui.Text("REALMS BY LAND HELD", r.X, y, Style.Accent, 1); y += ui.U(15);
         var realms = Enumerable.Range(0, C.S.Factions.Count).Where(f => C.S.Provinces.Any(p => p.Faction == f)).OrderByDescending(C.RealmShare).ToList();
-        int row = Math.Min(ui.U(40), (r.Height - ui.U(80)) / Math.Max(1, realms.Count));
+        int realmArea = Math.Min(r.Height / 2, ui.U(225));
+        int row = Math.Min(ui.U(32), (realmArea - ui.U(16)) / Math.Max(1, realms.Count));
         foreach (int f in realms)
         {
             var hd = Style.Sides[Style.PaletteOf(f)];
-            int sh = row - ui.U(6);
+            int sh = Math.Max(ui.U(16), row - ui.U(5));
             ui.Shield(new Rectangle(r.X, y, (int)(sh / 1.2f), sh), hd);
             int tx = r.X + (int)(sh / 1.2f) + ui.U(8);
             string name = C.FactionNames[f].ToUpperInvariant();
             while (name.Length > 4 && ui.TW(name, 1) > r.Right - tx - ui.U(40)) name = name[..^2];
-            ui.Text(name, tx, y + ui.U(2), hd.Ui, 1);
-            ui.TextR(Campaign.Pct(C.RealmShare(f)), r.Right, y + ui.U(2), Style.Text, 1);
+            ui.Text(name, tx, y + ui.U(1), hd.Ui, 1);
+            ui.TextR(Campaign.Pct(C.RealmShare(f)), r.Right, y + ui.U(1), Style.Text, 1);
             var (st, sc) = Stance(f);
-            ui.Text(st, tx, y + ui.U(15), sc, 1);
+            ui.Text(st, tx, y + ui.U(13), sc, 1);
             y += row;
         }
         y += ui.U(8);
-        foreach (var (c, label) in new[] { (Style.Accent, "YOUR COMPANY"), (Kit.Parchment, "TOWN"), (Style.Dim, "CASTLE, IN ITS REALM'S COLOUR"),
-                     (TideColour("faith"), "WELL OF THE FAITH"), (TideColour("craft"), "WELL OF THE CRAFT") })
+        DrawAtlasGatherings(new Rectangle(r.X, y, r.Width, Math.Max(ui.U(60), r.Bottom - y - ui.U(54))));
+        int ly = r.Bottom - ui.U(48);
+        foreach (var (c, label) in new[] { (Style.Accent, "YOUR COMPANY"), (Kit.Gilt, "GATHERING (CLICK TO RIDE)"), (Kit.Parchment, "TOWN / CASTLE") })
         {
-            ui.Rect(new Rectangle(r.X + ui.U(2), y + ui.U(2), ui.U(7), ui.U(7)), c);
-            ui.Text(label, r.X + ui.U(16), y, Style.Dim, 1);
-            y += ui.U(13);
+            ui.Rect(new Rectangle(r.X + ui.U(2), ly + ui.U(2), ui.U(7), ui.U(7)), c);
+            ui.Text(label, r.X + ui.U(16), ly, Style.Dim, 1);
+            ly += ui.U(13);
         }
-        ui.Text("CLICK THE MAP TO LOOK THERE.", r.X, y + ui.U(4), Style.Dim, 1);
+        ui.Text("CLICK THE MAP TO LOOK THERE.", r.X, r.Bottom - ui.U(8), Style.Dim, 1);
     }
 
     /// A tradition's colour on the map: pale blue for the faith (gold is your company and the towns), violet for the craft.

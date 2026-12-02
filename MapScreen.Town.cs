@@ -15,6 +15,7 @@ partial class MapScreen
         ["WORKSHOP"] = ("hammer", "WORKSHOP"), ["FOOD"] = ("bread", "FOOD"), ["REST"] = ("bed", "REST"), ["FORAGE"] = ("wheat", "FORAGE"),
         ["CAPTIVES"] = ("chain", "CAPTIVES"), ["CONTRACT"] = ("scroll", "CONTRACT"), ["ELDERS"] = ("house", "ELDERS"), ["CHAPTER"] = ("cross", "CHAPTER"),
         ["MUSTER"] = ("flag", "MUSTER"), ["FIEF"] = ("flag", "FIEF"), ["GARRISON"] = ("tower", "GARRISON"), ["HARBOUR"] = ("anchor", "HARBOUR"),
+        ["TOURNAMENT"] = ("sword", "LISTS"), ["ARENA"] = ("sword", "ARENA"), ["FAIR"] = ("scales", "FAIR"), ["HUNT"] = ("arrow", "HUNT"), ["SMUGGLE"] = ("fire", "SMUGGLE"),
     };
 
     /// The number a tab's tile carries (0 = none): what waits for you there.

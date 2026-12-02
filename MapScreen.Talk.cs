@@ -122,6 +122,15 @@ sealed partial class MapScreen
             var col = r.Why != "" ? Style.Dim : r.Topic is "insult" or "demand" ? Style.Foe : r.Id is "favour" || Campaign.FavourTopics.Contains(r.Topic) || r.Topic is "deal" or "free" ? Kit.Gilt : new Color(150, 176, 196);
             list.Add(new(r.Words, r.Tag, col, r.Brings.ToUpperInvariant(), r.Why, r.Odds, () => Reply(ch, r)));
         }
+        if (talkMenu == "" && hallAt != null && C.OpenGatheringAt(hallAt, GatheringKind.Feast) is WorldGathering fg && ch.Kind == "lord")
+        {
+            string? cantDuel = C.CannotChallengeFeastDuel(fg, ch);
+            list.Add(new("I throw down my glove. Meet me outside the walls at dawn.", "DAWN DUEL", cantDuel == null ? Style.Foe : Style.Dim, "FORMAL DUEL FOR A FAVOUR & RENOWN", cantDuel ?? "", -1, () =>
+            {
+                talkScene = null; talkWith = null; talkParty = null; hallAt = null; panel = PanelKind.None; speed = 0;
+                OnBattle?.Invoke(C.PrepareDawnDuel(fg, ch));
+            }));
+        }
         return list;
     }
 
@@ -469,7 +478,9 @@ sealed partial class MapScreen
             string? cant = C.CannotHoldFeast(s); var fb = new Rectangle(bx, by, ui.U(220), ui.U(30));
             if (ui.Button(fb, "FEAST THE LORDS", cant == null, $"{C.HallFeastPrice(s)} CROWNS")) note = C.HoldFeast(s) ?? "THE LORDS FEAST IN YOUR HALL";
             else if (ui.Hover(fb)) note = cant ?? $"{C.FeastGuests(s).Count} LORDS WOULD COME. RIVALS AT ONE TABLE MAY QUARREL.";
+            bx += ui.U(228);
         }
+        DrawFeastHallBar(s, ref bx, by);
         if (ui.Button(new Rectangle(ui.W - ui.U(16) - bw2, by, bw2, ui.U(30)), "LEAVE", note: "ESC") || Pressed(Keys.Escape)) { hallAt = null; panel = PanelKind.Settlement; tab = ""; return; }
         if (pick != null) { var keep = s; OpenTalk(pick, PanelKind.Settlement); hallAt = keep; talkFromHall = true; }
     }

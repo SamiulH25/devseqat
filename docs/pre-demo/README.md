@@ -17,3 +17,4 @@ ships, its "As built" note goes at its end and it moves to `docs/archive/`. Idea
 | [`COMBAT_SHAPE.md`](COMBAT_SHAPE.md) | Field battles that read like the opening film's: one line plan, your companies too, deeper lines, horse that charge, a visible break (CS1-CS8; planned, nothing built beyond the AI fixes it starts from) |
 | [`AUDIENCE.md`](AUDIENCE.md) | Talking to lords remade: painted halls, spoken replies, favours owed and spent (built) |
 | [`BANNERS.md`](BANNERS.md) | The banner overhaul: free layers and pixel paint, the whole standard customisable, shown everywhere, standards that fall and are captured (BN0-BN8; nothing built) |
+| [`LIVING_WORLD.md`](LIVING_WORLD.md) | Living World & Single-Player Activities: World Gatherings calendar & AI lord travel, 7-culture Tournaments + 3D Lists arena, Practice Arena & Crowns & Bones dice, Royal Hunts, Grand Feasts, Great Fairs & Smuggling, Relic Processions & Night Vigils, Ruin Delves (LW1-LW10; built) |

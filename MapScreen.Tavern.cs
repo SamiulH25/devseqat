@@ -50,22 +50,23 @@ sealed partial class MapScreen
         var right = new Rectangle(left.Right + ui.U(12), top, rightW, colH);
 
         DrawTaproomColumn(s, left, warm, feasted);
-        DrawRumoursColumn(s, right);
+        if (C.ActiveDice != null && C.ActiveDice.SettlementId == s.Id) DrawTavernDicePanel(s, right);
+        else DrawRumoursColumn(s, right);
     }
 
     void DrawTaproomColumn(Settlement s, Rectangle col, bool warm, bool feasted)
     {
         int y = Heading(col.X, col.Y, col.Width, "THE TAPROOM");
-        int bw = ui.U(118), bh = ui.U(24), gap = ui.U(6);
+        int bw = ui.U(118), bh = ui.U(22), gap = ui.U(5);
 
         // 1. Buy a Round
-        int rh = ui.U(52);
+        int rh = ui.U(44);
         var r1 = new Rectangle(col.X, y, col.Width, rh);
         TavernCard(r1, warm ? Kit.Gilt : Kit.GiltDark);
         ui.Icon("mug", r1.X + ui.U(10), r1.Y + ui.U(10), Kit.Gilt, 2);
         int tx = r1.X + ui.U(34), tw = r1.Width - bw - ui.U(46);
-        ui.TextFit("BUY A ROUND FOR THE ROOM", tx, r1.Y + ui.U(8), tw, Kit.Parchment, 1);
-        ui.TextFit(warm ? "ROOM WARMED: +15% HAGGLE & EXTRA RUMOUR" : "+4 COHESION . +15% HAGGLE . +1 RUMOUR", tx, r1.Y + ui.U(24), tw, warm ? Kit.Gilt : Style.Dim, 1);
+        ui.TextFit("BUY A ROUND FOR THE ROOM", tx, r1.Y + ui.U(6), tw, Kit.Parchment, 1);
+        ui.TextFit(warm ? "ROOM WARMED: +15% HAGGLE & EXTRA RUMOUR" : "+4 COHESION . +15% HAGGLE . +1 RUMOUR", tx, r1.Y + ui.U(22), tw, warm ? Kit.Gilt : Style.Dim, 1);
         if (ui.Button(new Rectangle(r1.Right - bw - ui.U(8), r1.Center.Y - bh / 2, bw, bh), warm ? "WARMED" : "BUY ROUND", !warm && C.S.Gold >= C.BuyRoundPrice, warm ? "" : $"{C.BuyRoundPrice}"))
             note = C.BuyRound(s) ?? "THE ROOM WARMS TO YOU";
         y = r1.Bottom + gap;
@@ -75,8 +76,8 @@ sealed partial class MapScreen
         var r2 = new Rectangle(col.X, y, col.Width, rh);
         TavernCard(r2, canTip ? Style.Ok : Style.Dim);
         ui.Icon("coin", r2.X + ui.U(10), r2.Y + ui.U(10), Kit.Gilt, 2);
-        ui.TextFit("TIP THE INNKEEPER", tx, r2.Y + ui.U(8), tw, Kit.Parchment, 1);
-        ui.TextFit(canTip ? "UNCOVERS A HIDDEN STASH OR SECRET BOUNTY" : "NO NEW WHISPERS FOR A FEW DAYS", tx, r2.Y + ui.U(24), tw, Style.Dim, 1);
+        ui.TextFit("TIP THE INNKEEPER", tx, r2.Y + ui.U(6), tw, Kit.Parchment, 1);
+        ui.TextFit(canTip ? "UNCOVERS A HIDDEN STASH OR SECRET BOUNTY" : "NO NEW WHISPERS FOR A FEW DAYS", tx, r2.Y + ui.U(22), tw, Style.Dim, 1);
         if (ui.Button(new Rectangle(r2.Right - bw - ui.U(8), r2.Center.Y - bh / 2, bw, bh), canTip ? "TIP HIM" : "ASK LATER", canTip && C.S.Gold >= Campaign.TipInnkeeperPrice, canTip ? $"{Campaign.TipInnkeeperPrice}" : ""))
         {
             var (err, lead) = C.TipInnkeeper(s);
@@ -87,12 +88,26 @@ sealed partial class MapScreen
         // 3. Hold a Feast
         var r3 = new Rectangle(col.X, y, col.Width, rh);
         TavernCard(r3, feasted ? Style.Ok : Kit.GiltDark);
-        Goblet(r3.X + ui.U(10), r3.Y + ui.U(14));
-        ui.TextFit("FEAST THE COMPANY", tx, r3.Y + ui.U(8), tw, Kit.Parchment, 1);
-        ui.TextFit(feasted ? $"FEASTED: {C.BuffDays("feasted"):0.0} DAYS LEFT" : "3 DAYS STRONGER & STEADIER IN BATTLE", tx, r3.Y + ui.U(24), tw, feasted ? Style.Ok : Style.Dim, 1);
+        Goblet(r3.X + ui.U(10), r3.Y + ui.U(12));
+        ui.TextFit("FEAST THE COMPANY", tx, r3.Y + ui.U(6), tw, Kit.Parchment, 1);
+        ui.TextFit(feasted ? $"FEASTED: {C.BuffDays("feasted"):0.0} DAYS LEFT" : "3 DAYS STRONGER & STEADIER IN BATTLE", tx, r3.Y + ui.U(22), tw, feasted ? Style.Ok : Style.Dim, 1);
         if (ui.Button(new Rectangle(r3.Right - bw - ui.U(8), r3.Center.Y - bh / 2, bw, bh), feasted ? "FEASTED" : "HOLD FEAST", !feasted && C.S.Gold >= C.FeastPrice, feasted ? "" : $"{C.FeastPrice}"))
             note = C.Feast(s) ?? "THE COMPANY FEASTS";
-        y = r3.Bottom + ui.U(12);
+        y = r3.Bottom + gap;
+
+        // 4. Crowns & Bones (Tavern Dice)
+        var visitingLord = C.HallFolk(s).FirstOrDefault(c => c.Kind == "lord" && !c.Dead);
+        var rDice = new Rectangle(col.X, y, col.Width, rh);
+        TavernCard(rDice, Kit.Gilt);
+        ui.Icon("crown", rDice.X + ui.U(10), rDice.Y + ui.U(10), Kit.Gilt, 2);
+        ui.TextFit("CROWNS & BONES (DICE)", tx, rDice.Y + ui.U(6), tw, Kit.Gilt, 1);
+        ui.TextFit(visitingLord != null ? $"PLAY {visitingLord.Name.ToUpperInvariant()} (120C + FAVOUR) OR REGULARS" : "CAST 3 BONES . WAGER COIN BY LOCAL RULES", tx, rDice.Y + ui.U(22), tw, Style.Dim, 1);
+        int dbw = ui.U(56);
+        if (ui.Button(new Rectangle(rDice.Right - dbw * 2 - ui.U(12), rDice.Center.Y - bh / 2, dbw, bh), "40C", C.S.Gold >= 40))
+            note = C.StartDiceGame(s, "regular", 40) ?? "";
+        if (ui.Button(new Rectangle(rDice.Right - dbw - ui.U(8), rDice.Center.Y - bh / 2, dbw, bh), visitingLord != null ? "LORD" : "120C", C.S.Gold >= 120))
+            note = C.StartDiceGame(s, visitingLord != null ? "lord" : "merchant", 120, visitingLord) ?? "";
+        y = rDice.Bottom + ui.U(8);
 
         // 4. At the Corner Table (Wanderer / Companion)
         if (y + ui.U(64) <= col.Bottom)

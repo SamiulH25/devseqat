@@ -75,7 +75,9 @@ partial class MapScreen
         int w = BookWidth(), cw = w - ui.U(48), lh = ProseH, small = ui.U(10), picH = BookPicH();
         var prose = ui.Wrap(C.Fill(e.Text, pe), cw, 1);
         var rows = C.OfferedChoices(pe).Select(x => LayChoice(x.Index, x.Choice, pe, cw)).ToList();
-        int h = ui.U(28) + picH + ui.U(30) + prose.Count * lh + ui.U(14) + rows.Sum(c => c.Height(lh, small) + ui.U(10)) + ui.U(26);
+        var siteAct = pe.Site >= 0 ? C.SiteById(pe.Site) : null;
+        bool hasSitePlay = siteAct != null && C.SiteReady(siteAct) && siteAct.Kind is "shrine" or "stones" or "ruin" or "battlefield";
+        int h = ui.U(28) + picH + ui.U(30) + prose.Count * lh + ui.U(14) + rows.Sum(c => c.Height(lh, small) + ui.U(10)) + ui.U(hasSitePlay ? 62 : 26);
         h = Math.Min(h, ui.H - ui.U(12));
         ui.Dim(0.55f);
         var r = new Rectangle((ui.W - w) / 2, (ui.H - h) / 2, w, h);
@@ -104,6 +106,19 @@ partial class MapScreen
                 if (note == "") AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.6f);
                 break;
             }
+        if (hasSitePlay && siteAct != null && y + ui.U(30) <= shown)
+        {
+            bool vigil = siteAct.Kind is "shrine" or "stones";
+            string btnText = vigil ? "KEEP THE NIGHT VIGIL (PLAYABLE SURVIVAL)" : "DELVE WITH A PICKED BAND (PLAYABLE SKIRMISH)";
+            if (ui.Button(new Rectangle(x, y, cw, ui.U(28)), btnText, true, "FIGHT", true))
+            {
+                C.S.Event = null;
+                C.ActiveSiteActivity = siteAct;
+                C.SiteActivityKind = vigil ? "vigil" : "delve";
+                panel = PanelKind.SiteActivity;
+                return;
+            }
+        }
         if (note != "" && r.Bottom - ui.U(22) <= shown) ui.Ink(note, r.Center.X, r.Bottom - ui.U(24), InkRed, 1, cx: true);
     }
 

@@ -695,6 +695,7 @@ public sealed partial class Battle
     {
         if (Winner >= 0 || Options.Lesson) return;
         if (CheckSiegeEnd()) return;
+        if (CheckVigilWave()) return;
         for (int t = 0; t < 2; t++)
         {
             if (Units.Any(u => u.Team == t && u.Active && !u.Routing) || reserves[t].Count > 0 && Units.Any(u => u.Team == t && u.Active && u.Routing)) continue;

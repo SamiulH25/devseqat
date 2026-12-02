@@ -434,8 +434,13 @@ sealed partial class BattleScreen
         Array.Clear(trample); trampleAt = 0; trampleDirty = true;
         world?.Dispose();
         World.BattleArms = battle.Options.EnemyArms;
-        if (baked != null) (world = baked).Upload(GraphicsDevice);
-        else world = new World(GraphicsDevice, battle.Terrain);
+        World.ArenaOptions = battle.Options;
+        try
+        {
+            if (baked != null) (world = baked).Upload(GraphicsDevice);
+            else world = new World(GraphicsDevice, battle.Terrain);
+        }
+        finally { World.ArenaOptions = null; }
         NewFieldLife();
     }
 

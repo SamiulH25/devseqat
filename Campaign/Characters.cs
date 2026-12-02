@@ -86,6 +86,8 @@ public sealed class Character
     public int Favour, FavourDay, Pledge = -1;
     /// The given name alone ("Aldric"), for titles and heirs; "" for characters from before houses.
     public string First = "";
+    /// Living World honours: tournament crowns and great-hunt trophies claimed (Campaign/Gatherings.cs).
+    public int TournamentWins, HuntTrophies;
 }
 
 /// Something a character remembers about another (3.2): shown as the reasons behind an opinion; fades with time.
