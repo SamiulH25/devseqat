@@ -1124,8 +1124,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapProps3D.cs (66 lines)
 - **MapProps3D** (class, L6): TryLoad:10, Part:20, Has:23, Emit:27, EmitShip:52, EmitCart:56, EmitBridge:60, EmitSite:64
 
-## MapScreen.Arena.cs (139 lines)
-- **MapScreen** (class, L6): ArenaTab:8, DrawTavernDicePanel:75
+## MapScreen.Arena.cs (165 lines)
+- **MapScreen** (class, L6): ArenaTab:8, DrawTavernDicePanel:101
 
 ## MapScreen.Armoury.cs (170 lines)
 - **MapScreen** (class, L7): ArmourerWell:12, Baggage:31, GearRow:49, GearStats:162
@@ -1175,8 +1175,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Event.cs (592 lines)
 - **MapScreen** (class, L9): BookOpen:16, BookWidth:22, BookPicH:23, EventFaces:27, ChoiceLines:54, LayChoice:59, EventPanel:71, PageHead:126, ChoiceRow:144, OutcomePage:182, EventScene:249, Village:305, Court:337, Camp:355, Road:375, Forest:407, Hills:431, Sea:448, Flame:471, SiteScene:493
 
-## MapScreen.Fair.cs (134 lines)
-- **MapScreen** (class, L6): FairTab:8, HuntTab:54, SmuggleTab:114
+## MapScreen.Fair.cs (143 lines)
+- **MapScreen** (class, L6): FairTab:8, HuntTab:63, SmuggleTab:123
 
 ## MapScreen.Fallen.cs (105 lines)
 - **MapScreen** (class, L8): OpenBook:14, BookHead:18, BookCaptain:19, BookRow:20, BookPanel:22, FallenCard:85
@@ -1184,8 +1184,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Gatherings.cs (197 lines)
 - **MapScreen** (class, L7): DrawGatheringBadges:10, DrawAtlasGatherings:48, DrawFeastHallBar:84, DrawFiefHosting:98, SiteActivityPanel:112
 
-## MapScreen.Hud.cs (757 lines)
-- **MapScreen** (class, L8): SideColor:12, Allegiance:14, PartyColor:25, OutlawColor:27, OutlawIcon:44, DrawUi:60, Screen:133, Flags:155, Life:325, TopBar:345, Feed:364, Overview:396, CaptainPanel:431, NextChip:491, HudZones:512, BuffChips:524, RenownStep:541, Cards:543, Card:558, TierStrip:588, Hints:602, HelpPanel:625, Tooltip:659, Modal:739, Note:753
+## MapScreen.Hud.cs (761 lines)
+- **MapScreen** (class, L8): SideColor:12, Allegiance:14, PartyColor:25, OutlawColor:27, OutlawIcon:44, DrawUi:60, Screen:133, Flags:155, Life:325, TopBar:345, Feed:364, Overview:396, CaptainPanel:431, NextChip:491, HudZones:512, BuffChips:524, RenownStep:541, Cards:543, Card:558, TierStrip:588, Hints:602, HelpPanel:625, Tooltip:659, Modal:743, Note:757
 
 ## MapScreen.Inventory.cs (600 lines)
 - **MapScreen** (class, L8): InventoryPanel:24, MakeColour:41, KitDoll:48, PieceDetail:75, SmithRow:174, KitSlot:214, StorageEntry:253, BuildStorageEntries:255, BaggageGrid:314, StorageCell:366, StorageActions:455, BaggageTrainFooter:558

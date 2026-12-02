@@ -718,7 +718,11 @@ partial class MapScreen
             if (pw >= 25) linesOut.Add(($"WILDNESS: {Campaign.WildnessWord(pw)} ({pw:0}%)", pw >= 50 ? Style.Bad : Style.Warn));
             if (s.Kind == SettlementKind.Village) linesOut.Add((s.ThreatUntil > C.S.Hours ? "THREATENED: NO RECRUITS" : $"{s.Recruits} RECRUITS", Style.Text));
             if (s.Kind == SettlementKind.Town) linesOut.Add(($"{s.Mercenaries.Count} MERCENARY COMPANIES, {s.Horses} HORSES", Style.Text));
-            if (C.GatheringAt(s) is WorldGathering sg) linesOut.Add(($"{sg.Title.ToUpperInvariant()} ({C.GatheringStatusLine(sg)})", Kit.Gilt));
+            if (C.GatheringAt(s) is WorldGathering sg)
+            {
+                linesOut.Add(($"{sg.Title.ToUpperInvariant()} ({C.GatheringStatusLine(sg)})", Kit.Gilt));
+                if (sg.Kind == GatheringKind.Fair) linesOut.Add(("  LIVE AUCTION & +35% EXOTIC GOODS", Style.Ok));
+            }
             linesOut.Add(($"PROSPERITY {s.Prosperity:0}" + (s.Kind != SettlementKind.Village ? $"   UNREST {s.Unrest:0}" : ""), s.Unrest >= Campaign.RevoltAt ? Style.Bad : Style.Dim));
             if (s.Kind != SettlementKind.Village && s.Buildings.Count > 0)
                 linesOut.Add((string.Join(", ", s.Buildings.Select(b => (Campaign.BuildingOf(b.Key)?.Name ?? b.Key) + (b.Value > 1 ? " " + Style.Numerals[b.Value] : ""))).ToUpperInvariant(), Style.Dim));

@@ -13,53 +13,79 @@ partial class MapScreen
 
         bool paidReady = C.ArenaPaidReady(s);
         int y = Heading(left.X, left.Y, left.Width, "THE PRACTICE YARD", paidReady ? "PURSES OPEN TODAY" : "PAID BOUTS TOMORROW");
-        int bw = ui.U(82), bh = ui.U(24), ch = ui.U(62);
+        int bw = ui.U(76), bh = ui.U(24), ch = ui.U(66);
 
-        void BoutCard(string title, string desc, string mode, bool paid, Color edge)
+        void BoutCard(string title, string desc, string mode, string icon, bool paid, Color edge)
         {
             if (y + ch > left.Bottom) return;
-            var r = new Rectangle(left.X, y, left.Width, ch - ui.U(6));
-            Card(r, edge, true);
-            int tw = r.Width - bw * 2 - ui.U(28);
-            ui.TextFit(title, r.X + ui.U(10), r.Y + ui.U(8), tw, Kit.Parchment, 2);
-            ui.TextFit(desc, r.X + ui.U(10), r.Y + ui.U(30), tw, Style.Dim, 1);
             string? cant = C.CannotEnterArena(s, paid);
-            if (ui.Button(new Rectangle(r.Right - bw * 2 - ui.U(12), r.Center.Y - bh / 2, bw, bh), "FIGHT", cant == null, "", cant == null))
+            bool ok = cant == null;
+            var r = new Rectangle(left.X, y, left.Width, ch - ui.U(6));
+            Card(r, ok ? edge : Style.Dim * 0.6f, ok);
+            ui.Icon(icon, r.X + ui.U(10), r.Y + ui.U(12), ok ? edge : Style.Dim, 2);
+            int tx = r.X + ui.U(34), tw = r.Width - bw * 2 - ui.U(56);
+            ui.TextFit(title, tx, r.Y + ui.U(8), tw - ui.U(54), ok ? Kit.Parchment : Style.Dim, 2);
+            string tag = !paid ? "FREE" : ok ? "OPEN" : "TOMORROW";
+            ui.Chip(r.X + tx - r.X + tw - ui.U(52), r.Y + ui.U(9), tag, !paid ? Style.Ok : ok ? Kit.Gilt : Style.Dim);
+            ui.TextFit(desc, tx, r.Y + ui.U(32), tw, ok ? Style.Text * 0.85f : Style.Dim * 0.75f, 1);
+
+            var fightBtn = new Rectangle(r.Right - bw * 2 - ui.U(12), r.Center.Y - bh / 2, bw, bh);
+            var autoBtn = new Rectangle(r.Right - bw - ui.U(6), r.Center.Y - bh / 2, bw, bh);
+            if (ui.Button(fightBtn, "FIGHT", ok, "", ok))
             {
                 panel = PanelKind.None; speed = 0;
                 OnBattle?.Invoke(C.PrepareArenaBout(s, mode));
             }
-            if (ui.Button(new Rectangle(r.Right - bw - ui.U(6), r.Center.Y - bh / 2, bw, bh), "AUTO", cant == null))
+            if (ui.Button(autoBtn, "AUTO", ok))
             {
                 C.AutoResolveArena(s, mode);
                 ShowResults();
             }
+            if (!ok && (ui.Hover(fightBtn) || ui.Hover(autoBtn))) note = cant!;
             y += ch;
         }
 
         int pitPurse = (int)MathF.Round(Campaign.PitBrawlPurseBase + s.Prosperity * 0.75f);
-        BoutCard("YARD PIT BRAWL (1v3)", $"BLUNTED STEEL . WIN {pitPurse}C + ARMS XP", "brawl", true, Kit.Gilt);
-        BoutCard("MOUNTED TILT DRILL", "LANCE PASS ON HORSEBACK . +RIDING XP & 35C", "tilt", true, Style.Friendly);
-        BoutCard("ARCHERY BOUT", "BLUNTED ARROWS ACROSS THE YARD . +BOWCRAFT XP", "archery", true, Style.Ok);
-        BoutCard("SPAR THE YARD MASTER", "FREE 1v1 PRACTICE . TEST KIT & AURA FORMS", "spar", false, Style.Dim);
+        BoutCard("YARD PIT BRAWL (1v3)", $"BLUNTED STEEL  ·  WIN {pitPurse}C, +3 RENOWN & ARMS XP", "brawl", "sword", true, Kit.Gilt);
+        BoutCard("MOUNTED TILT DRILL", "LANCE PASS ON HORSEBACK  ·  WIN 35C & RIDING XP", "tilt", "horse", true, Style.Friendly);
+        BoutCard("ARCHERY BOUT", "BLUNTED ARROWS  ·  WIN BOWCRAFT XP", "archery", "arrow", true, Style.Ok);
+        BoutCard("SPAR THE YARD MASTER", "FREE 1v1 PRACTICE  ·  TEST KIT, AURA & ARMS XP", "spar", "shield", false, Kit.Parchment);
 
-        // Right column: Spar your companions
-        int ry = Heading(right.X, right.Y, right.Width, "SPAR YOUR HOUSEHOLD", "+ARMS . +BOND");
+        // Right column: Captain's Yard Form + Spar Your Household
+        int ry = Heading(right.X, right.Y, right.Width, "YOUR FORM IN THE YARD", Campaign.AuraName(C.Captain.AuraTier).ToUpperInvariant());
+        var capCard = new Rectangle(right.X, ry, right.Width, ui.U(74));
+        Card(capCard, Kit.GiltDark);
+        var face = new Rectangle(capCard.X + ui.U(8), capCard.Y + ui.U(8), ui.U(48), ui.U(56));
+        ui.Rect(face, Color.Black * 0.4f);
+        ui.Face(PortraitPainter.Of(C, C.Me), face);
+        int cx = face.Right + ui.U(10), cw = capCard.Right - cx - ui.U(8);
+        ui.TextFit($"{C.Me.Name.ToUpperInvariant()}  ·  {C.Stage}", cx, capCard.Y + ui.U(8), cw, Kit.Gilt, 1);
+        ui.TextFit($"ARMS {C.Skill("Arms"):0}  ·  RIDING {C.Skill("Riding"):0}  ·  BOWCRAFT {C.Skill("Bowcraft"):0}", cx, capCard.Y + ui.U(26), cw, Style.Text, 1);
+        ui.TextFit($"RENOWN {C.Captain.Renown:0}  ·  BLUNT WEAPONS: NO DEATHS IN THE YARD", cx, capCard.Y + ui.U(44), cw, Style.Dim, 1);
+        ry = capCard.Bottom + ui.U(12);
+
+        ry = Heading(right.X, ry, right.Width, "SPAR YOUR HOUSEHOLD", "+ARMS & +2 BOND");
         var comps = C.Companions.Where(C.Fit).ToList();
         if (comps.Count == 0)
         {
-            ui.TextFit("NO FIT COMPANIONS IN YOUR HOUSEHOLD YET.", right.X, ry + ui.U(6), right.Width, Style.Dim, 1);
-            ui.TextFit("HIRE WANDERERS IN TOWN TAVERNS TO SPAR TOGETHER.", right.X, ry + ui.U(22), right.Width, Style.Dim * 0.8f, 1);
+            var empty = new Rectangle(right.X, ry, right.Width, ui.U(58));
+            Card(empty, Style.Dim * 0.7f);
+            ui.TextFit("NO FIT COMPANIONS IN YOUR HOUSEHOLD YET.", empty.X + ui.U(10), empty.Y + ui.U(12), empty.Width - ui.U(20), Style.Text, 1);
+            ui.TextFit("HIRE WANDERERS IN TOWN TAVERNS TO SPAR & BUILD BOND.", empty.X + ui.U(10), empty.Y + ui.U(32), empty.Width - ui.U(20), Style.Dim, 1);
             return;
         }
-        int rh = ui.U(50);
+        int rh = ui.U(52);
         foreach (var comp in comps)
         {
             if (ry + rh > right.Bottom) break;
             var r = new Rectangle(right.X, ry, right.Width, rh - ui.U(6));
             Card(r, Kit.GiltDark, true);
-            ui.TextFit(comp.Name.ToUpperInvariant(), r.X + ui.U(10), r.Y + ui.U(7), r.Width - bw - ui.U(20), Kit.Gilt, 1);
-            ui.TextFit($"{comp.Role.ToUpperInvariant()} . LVL {comp.Level} . BOND {comp.Bond:0}", r.X + ui.U(10), r.Y + ui.U(22), r.Width - bw - ui.U(20), Style.Dim, 1);
+            var cf = new Rectangle(r.X + ui.U(6), r.Y + ui.U(5), ui.U(32), ui.U(36));
+            ui.Rect(cf, Color.Black * 0.4f);
+            ui.Face(PortraitPainter.Of(C, comp), cf);
+            int tx = cf.Right + ui.U(8);
+            ui.TextFit(comp.Name.ToUpperInvariant(), tx, r.Y + ui.U(7), r.Width - bw - ui.U(52), Kit.Gilt, 1);
+            ui.TextFit($"{comp.Role.ToUpperInvariant()}  ·  LVL {comp.Level}  ·  BOND {comp.Bond:0}", tx, r.Y + ui.U(22), r.Width - bw - ui.U(52), Style.Dim, 1);
             string? cant = C.CannotEnterArena(s, false);
             if (ui.Button(new Rectangle(r.Right - bw - ui.U(8), r.Center.Y - bh / 2, bw, bh), "SPAR", cant == null))
             {

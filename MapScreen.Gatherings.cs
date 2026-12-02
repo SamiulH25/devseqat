@@ -21,24 +21,24 @@ partial class MapScreen
             string word = g.Kind switch
             {
                 GatheringKind.Tournament => "TOURNEY",
-                GatheringKind.Hunt => "HUNT",
+                GatheringKind.Hunt => "ROYAL HUNT",
                 GatheringKind.Feast => "FEAST",
-                GatheringKind.Fair => "FAIR",
+                GatheringKind.Fair => "GREAT FAIR",
                 _ => "RELIC",
             };
             string text = open ? word : $"{word} {Math.Max(1, (int)MathF.Ceiling((g.OpensAt - (float)C.S.Hours) / 24f))}D";
-            int w = ui.TW(text, 1) + ui.U(22);
-            var r = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(34), w, ui.U(14));
-            Color col = open ? Kit.Gilt : new Color(186, 168, 128);
+            int w = ui.TW(text, 1) + ui.U(26);
+            var r = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(36), w, ui.U(16));
+            Color col = open ? Kit.Gilt : new Color(196, 178, 138);
             all.Add(new Label
             {
                 Pri = open ? 0 : 1, R = r, TownRef = s,
                 Draw = l =>
                 {
-                    ui.Rect(l.R, new Color(28, 22, 16) * 0.9f);
+                    ui.VGrad(l.R, new Color(46, 36, 24) * 0.94f, new Color(20, 16, 12) * 0.94f, 1);
                     ui.Frame(l.R, col, ui.U(1));
-                    ui.Icon(Campaign.GatheringIcon(g.Kind), l.R.X + ui.U(3), l.R.Y + ui.U(3), col, 1);
-                    ui.Text(text, l.R.X + ui.U(14), l.R.Y + ui.U(3), col, 1);
+                    ui.Icon(Campaign.GatheringIcon(g.Kind), l.R.X + ui.U(5), l.R.Y + ui.U(4), col, 1);
+                    ui.Text(text, l.R.X + ui.U(17), l.R.Y + ui.U(4), col, 1);
                 },
             });
         }

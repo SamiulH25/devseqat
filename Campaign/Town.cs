@@ -235,7 +235,7 @@ public sealed partial class Campaign
         {
             if (SettlementById(g.SettlementId) is not Settlement gs) continue;
             string when = g.Phase == GatheringPhase.Open ? "is underway now" : $"opens in {Math.Max(1, (int)MathF.Ceiling((g.OpensAt - (float)S.Hours) / 24f))} days";
-            string extra = g.Kind == GatheringKind.Tournament ? $"Purse: {g.Purse}c" : g.Kind == GatheringKind.Fair ? "LIVE AUCTION" : $"{g.AttendingLords.Count} LORDS";
+            string extra = g.Kind == GatheringKind.Tournament ? $"Purse: {g.Purse}c" : g.Kind == GatheringKind.Fair ? "LIVE AUCTION · +35% EXOTIC GOODS" : $"{g.AttendingLords.Count} LORDS";
             all.Add(new Rumour($"{g.Title} at {gs.Name} {when} ({Where(gs.Pos)}).", gs.Pos, -1, "gathering", extra));
         }
         foreach (var h in Lairs.Where(h => Vector2.Distance(h.Pos, t.Pos) < far))

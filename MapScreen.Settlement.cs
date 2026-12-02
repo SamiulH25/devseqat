@@ -56,7 +56,7 @@ partial class MapScreen
         return tabs.Where(t => t switch { "MERCENARIES" => s.Mercenaries.Count > 0, "CAPTIVES" => C.PrisonerCount > 0, _ => true })
             .Concat(C.OpenGatheringAt(s, GatheringKind.Tournament) != null && !C.Refuses(s) ? new[] { "TOURNAMENT" } : Array.Empty<string>())
             .Concat(C.OpenGatheringAt(s, GatheringKind.Hunt) != null && !C.Refuses(s) ? new[] { "HUNT" } : Array.Empty<string>())
-            .Concat(C.OpenGatheringAt(s, GatheringKind.Fair) != null && !C.Refuses(s) ? new[] { "FAIR" } : Array.Empty<string>())
+            .Concat(C.GatheringAt(s) is { Kind: GatheringKind.Fair } && !C.Refuses(s) ? new[] { "FAIR" } : Array.Empty<string>())
             .Concat(s.Kind != SettlementKind.Village && (s.Besieged || s.Unrest >= 50) ? new[] { "SMUGGLE" } : Array.Empty<string>())
             .Concat(C.IsPort(s) && !C.Refuses(s) ? new[] { "HARBOUR" } : Array.Empty<string>())
             .Concat(C.ChapterAt(s) != null ? new[] { "CHAPTER" } : Array.Empty<string>())

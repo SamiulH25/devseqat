@@ -77,7 +77,7 @@ sealed partial class MapScreen
         TavernCard(r2, canTip ? Style.Ok : Style.Dim);
         ui.Icon("coin", r2.X + ui.U(10), r2.Y + ui.U(10), Kit.Gilt, 2);
         ui.TextFit("TIP THE INNKEEPER", tx, r2.Y + ui.U(6), tw, Kit.Parchment, 1);
-        ui.TextFit(canTip ? "UNCOVERS A HIDDEN STASH OR SECRET BOUNTY" : "NO NEW WHISPERS FOR A FEW DAYS", tx, r2.Y + ui.U(22), tw, Style.Dim, 1);
+        ui.TextFit(canTip ? "UNCOVER A HIDDEN STASH OR BOUNTY" : "NO NEW WHISPERS FOR A FEW DAYS", tx, r2.Y + ui.U(22), tw, Style.Dim, 1);
         if (ui.Button(new Rectangle(r2.Right - bw - ui.U(8), r2.Center.Y - bh / 2, bw, bh), canTip ? "TIP HIM" : "ASK LATER", canTip && C.S.Gold >= Campaign.TipInnkeeperPrice, canTip ? $"{Campaign.TipInnkeeperPrice}" : ""))
         {
             var (err, lead) = C.TipInnkeeper(s);
@@ -101,7 +101,7 @@ sealed partial class MapScreen
         TavernCard(rDice, Kit.Gilt);
         ui.Icon("crown", rDice.X + ui.U(10), rDice.Y + ui.U(10), Kit.Gilt, 2);
         ui.TextFit("CROWNS & BONES (DICE)", tx, rDice.Y + ui.U(6), tw, Kit.Gilt, 1);
-        ui.TextFit(visitingLord != null ? $"PLAY {visitingLord.Name.ToUpperInvariant()} (120C + FAVOUR) OR REGULARS" : "CAST 3 BONES . WAGER COIN BY LOCAL RULES", tx, rDice.Y + ui.U(22), tw, Style.Dim, 1);
+        ui.TextFit(visitingLord != null ? $"PLAY {visitingLord.Name.ToUpperInvariant()} (120C + FAVOUR)" : "CAST 3 BONES  ·  LOCAL HOUSE RULES", tx, rDice.Y + ui.U(22), tw, Style.Dim, 1);
         int dbw = ui.U(56);
         if (ui.Button(new Rectangle(rDice.Right - dbw * 2 - ui.U(12), rDice.Center.Y - bh / 2, dbw, bh), "40C", C.S.Gold >= 40))
             note = C.StartDiceGame(s, "regular", 40) ?? "";

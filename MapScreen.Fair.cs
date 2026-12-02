@@ -7,17 +7,26 @@ partial class MapScreen
 {
     void FairTab(Settlement s, Rectangle body)
     {
-        var g = C.OpenGatheringAt(s, GatheringKind.Fair);
-        if (g == null)
+        var g = C.GatheringAt(s);
+        if (g == null || g.Kind != GatheringKind.Fair)
         {
             int y0 = Heading(body.X, body.Y, body.Width, "THE GREAT FAIR", "CLOSED");
             ui.TextFit("NO GREAT FAIR IS OPEN HERE NOW. CHECK THE REALM MAP (M) FOR UPCOMING FAIRS.", body.X, y0 + ui.U(8), body.Width, Style.Dim, 1);
             return;
         }
+        int y = Heading(body.X, body.Y, body.Width, g.Title.ToUpperInvariant(), C.GatheringStatusLine(g));
+        var info = new Rectangle(body.X, y, body.Width, ui.U(46));
+        Card(info, Kit.GiltDark);
+        ui.TextFit("MARKET SURGE: EXOTIC GOODS FETCH +35% IN THE MARKET  ·  FAIR CONVOYS BRING EXTRA STOCK.", info.X + ui.U(10), info.Y + ui.U(7), info.Width - ui.U(20), Kit.Gilt, 1);
+        ui.TextFit("LIVE AUCTION: BID AGAINST ATTENDING LORDS FOR RARE GEAR, HORSES, SPOILS & RELICS. CLOSE LOT TO WIN.", info.X + ui.U(10), info.Y + ui.U(24), info.Width - ui.U(20), Style.Text, 1);
+        y = info.Bottom + ui.U(8);
+        if (g.Phase != GatheringPhase.Open)
+        {
+            ui.TextFit("THE AUCTION STALLS ARE STILL BEING RAISED. COME BACK WHEN THE FAIR OPENS.", body.X, y + ui.U(6), body.Width, Style.Dim, 1);
+            return;
+        }
         if (g.Lots.Count == 0) C.BuildFairLots(g);
-
-        int y = Heading(body.X, body.Y, body.Width, $"{g.Title.ToUpperInvariant()} — LIVE AUCTION", $"EXOTIC GOODS +35% IN MARKET . {C.GatheringStatusLine(g)}");
-        int rh = ui.U(74), bw = ui.U(124), bh = ui.U(26);
+        int rh = ui.U(66), bw = ui.U(124), bh = ui.U(26);
         foreach (var lot in g.Lots)
         {
             if (y + rh > body.Bottom) break;

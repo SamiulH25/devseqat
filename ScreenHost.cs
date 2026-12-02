@@ -44,7 +44,7 @@ sealed partial class ScreenHost : Game
     int townShot;
     static readonly (string Name, string Tab, string Where)[] TownShots =
     {
-        ("town-street", "", "town"), ("castle-street", "", "castle"), ("village-street", "", "village"), ("town-train", "TRAIN", "town"), ("town-recruit", "RECRUIT", "town"), ("town-hire", "MERCENARIES", "town"), ("town-tavern", "TAVERN", "town"),
+        ("town-street", "", "town"), ("castle-street", "", "castle"), ("village-street", "", "village"), ("town-train", "TRAIN", "town"), ("town-recruit", "RECRUIT", "town"), ("town-hire", "MERCENARIES", "town"), ("town-tavern", "TAVERN", "town"), ("town-arena", "ARENA", "town"),
         ("town-market", "MARKET", "town"), ("town-workshop", "WORKSHOP", "town"), ("town-food", "FOOD", "town"), ("town-rest", "REST", "town"),
         ("town-hall", "HALL", "town"), ("town-armourer", "ARMOURER", "town"), ("castle-muster", "MUSTER", "castle"), ("castle-esquires", "ESQUIRES", "castle"), ("town-captives", "CAPTIVES", "town"), ("town-contract", "CONTRACT", "town"), ("castle-rest", "REST", "castle"), ("castle-contract", "CONTRACT", "castle"),
         ("village-recruit", "RECRUIT", "village"), ("village-forage", "FORAGE", "village"), ("village-elders", "ELDERS", "village"),
