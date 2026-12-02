@@ -28,6 +28,7 @@ sealed class CreatorStage
     int beat;
     // The camera eases toward the act's framing: the height it looks at, its distance and its angle round the captain.
     float camY = 1.05f, camDist = 5.2f, camYaw = 0.55f;
+    float userYaw, targetYaw;
     bool started;
     // The kit as last built, rebuilt when the captain or the helm changes.
     CaptainState? built;
@@ -43,6 +44,13 @@ sealed class CreatorStage
     /// Where the feet stand on the texture, in its pixels (for the shadow), and how wide the shadow is there.
     public Vector2 Feet;
     public float ShadowW;
+
+    /// Rotate the captain immediately (e.g. mouse drag or held key).
+    public void Spin(float delta) { targetYaw += delta; userYaw += delta; }
+    /// Turn the captain smoothly by `delta` radians (e.g. a button click).
+    public void TurnBy(float delta) => targetYaw += delta;
+    /// Return to the step's default facing.
+    public void ResetYaw(bool instant = false) { targetYaw = 0; if (instant) userYaw = 0; }
 
     public CreatorStage(GraphicsDevice gd, Art art, Shading? shading = null, MeshKit3D? meshKit = null, Func<Quality>? qualityOf = null)
     {
@@ -67,6 +75,8 @@ sealed class CreatorStage
         if (built != c || builtBare != bare) Build(c, bare);
         if (next != act) { act = next; beat = 0; beatLeft = 0; u.Action = UnitAction.None; u.Charging = false; u.Charge = 0; }
         clock += dt;
+        float yk = Ui.Instant ? 1 : 1 - MathF.Exp(-dt * 12f);
+        userYaw += (targetYaw - userYaw) * yk;
         Perform(dt);
         Camera(dt, w / (float)h, out var view, out var proj, out var eye);
 
@@ -169,7 +179,7 @@ sealed class CreatorStage
         u.Horse = mounted ? horse : null;
         u.Couched = act == Act.Charge && u.Type != foot;
         u.Ammo = 0; u.EnemyDist = float.MaxValue; u.HitFlash = 0;
-        float yaw = Facing;
+        float yaw = Facing + userYaw;
         if (act == Act.Turn) yaw += MathF.Sin(clock * 0.7f) * 0.78f; // looks left, then right
         if (act == Act.Leave) yaw += MathHelper.Pi;                 // walks away from you
         u.Facing = u.ViewFacing = u.Heading = u.ViewHeading = yaw;

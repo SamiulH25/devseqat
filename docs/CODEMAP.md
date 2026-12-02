@@ -927,11 +927,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Bind** (struct, L45): ToString:47, Parse:73
 - **Controls** (class, L106): Controls:172, SaveUser:180, ResetDefaults:189, AnyPressed:197, FindFile:205, Load:215, Refresh:244, Share:254, WriteDefaults:256, Update:265, IsDown:271, Down:281, WasDown:282, Pressed:283, Released:284, Axis:285, First:288, Name:291
 
-## CreatorScreen.cs (883 lines)
-- **CreatorScreen** (class, L9): CreatorScreen:47, Prepare:68, Show:77, U:89, RandomName:93, RandomCompany:101, Randomise:104, RandomFace:124, Go:133, Refresh:145, Keys:164, Begin:189, Draw:198, DrawScreen:206, Likeness:250, Ledger:324, Tip:333, Card:348, LedgerBody:372, Homeland:475, Choices:557, Detail:600, RoadKit:655, InTheField:683, BoonCard:700, Face:724, BannerStep:774, Made:787, Stepper:790, Unroll:805, Field:808, Swatches:822, Oath:838, Footer:875
+## CreatorScreen.cs (915 lines)
+- **CreatorScreen** (class, L9): CreatorScreen:50, Prepare:71, Show:81, U:95, RandomName:99, RandomCompany:107, Randomise:110, RandomFace:130, Go:139, Refresh:153, Keys:172, Begin:202, Draw:211, DrawScreen:219, Likeness:263, Ledger:356, Tip:365, Card:380, LedgerBody:404, Homeland:507, Choices:589, Detail:632, RoadKit:687, InTheField:715, BoonCard:732, Face:756, BannerStep:806, Made:819, Stepper:822, Unroll:837, Field:840, Swatches:854, Oath:870, Footer:907
 
-## CreatorStage.cs (244 lines)
-- **CreatorStage** (class, L10): CreatorStage:47, Render:58, Build:144, Perform:165, readonly:190, Drill:199, Shoot:212, Camera:224
+## CreatorStage.cs (254 lines)
+- **CreatorStage** (class, L10): Spin:49, TurnBy:51, ResetYaw:53, CreatorStage:55, Render:66, Build:154, Perform:175, readonly:200, Drill:209, Shoot:222, Camera:234
 
 ## Cursors.cs (217 lines)
 - **CursorKind** (enum, L8)

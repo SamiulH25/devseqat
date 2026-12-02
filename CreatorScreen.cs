@@ -43,6 +43,9 @@ sealed class CreatorScreen
     readonly CreatorStage? stage;
     Rectangle well;
     string choiceKey = "";
+    bool dragging, mouseDown;
+    int dragX;
+    float lastDt = 1 / 60f;
 
     public CreatorScreen(Ui ui, Action<CaptainMaking> begin, CreatorStage? stage = null) { this.ui = ui; this.begin = begin; this.stage = stage; }
 
@@ -67,6 +70,7 @@ sealed class CreatorScreen
     /// in the middle of them). Uses the well's size from the last frame.
     public void Prepare(float dt)
     {
+        lastDt = dt;
         if (!Open || stage == null || well.Width <= 0) return;
         Refresh();
         stage.Arms = Arms;
@@ -84,6 +88,8 @@ sealed class CreatorScreen
         M.Name = RandomName();
         M.Company = RandomCompany();
         stepAt = time;
+        dragging = false;
+        stage?.ResetYaw(instant: true);
     }
 
     int U(float v) => ui.U(v);
@@ -136,6 +142,8 @@ sealed class CreatorScreen
         Step = Math.Clamp(step, 0, Steps.Length - 1);
         typing = 0;
         stepAt = time;
+        dragging = false;
+        stage?.ResetYaw();
         helm = Step != 4; // the likeness step shows the face bare
         AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.65f);
     }
@@ -184,6 +192,11 @@ sealed class CreatorScreen
         else if (Pressed(Microsoft.Xna.Framework.Input.Keys.Enter)) { if (Step < Steps.Length - 1) Go(Step + 1); else Begin(); }
         else if (Pressed(Microsoft.Xna.Framework.Input.Keys.Right)) Go(Step + 1);
         else if (Pressed(Microsoft.Xna.Framework.Input.Keys.Left)) Go(Step - 1);
+        if (stage != null)
+        {
+            if (kb.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.Q)) stage.Spin(2.4f * lastDt);
+            if (kb.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.E)) stage.Spin(-2.4f * lastDt);
+        }
     }
 
     void Begin()
@@ -287,6 +300,25 @@ sealed class CreatorScreen
         this.well = well;
         ui.Frame(well, Color.Black * 0.6f, U(1));
         ui.Shield(new Rectangle(well.X + U(6), well.Bottom - U(46), U(32), U(40)), arms);
+        if (stage != null)
+        {
+            int bw = U(18), bh = U(18), pad = U(6);
+            var rightBtn = new Rectangle(well.Right - pad - bw, well.Bottom - pad - bh, bw, bh);
+            var leftBtn = new Rectangle(rightBtn.X - U(4) - bw, rightBtn.Y, bw, bh);
+            bool onBtn = leftBtn.Contains(ui.Mouse) || rightBtn.Contains(ui.Mouse);
+            if (ui.Button(leftBtn, "<")) stage.TurnBy(MathHelper.PiOver4);
+            if (ui.Button(rightBtn, ">")) stage.TurnBy(-MathHelper.PiOver4);
+            var ms = Inp.Mouse();
+            bool down = ms.LeftButton == ButtonState.Pressed;
+            if (down && !mouseDown && well.Contains(ms.Position) && !onBtn) { dragging = true; dragX = ms.X; }
+            if (!down) dragging = false;
+            if (dragging)
+            {
+                int dx = ms.X - dragX;
+                if (dx != 0) { stage.Spin(-dx * (MathHelper.TwoPi / Math.Max(120, well.Width))); dragX = ms.X; }
+            }
+            mouseDown = down;
+        }
 
         // The painted face beside the name, as lords will see it.
         int y = well.Bottom + U(10), fw = U(48), fh = U(60);
