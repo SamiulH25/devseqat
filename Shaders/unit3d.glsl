@@ -308,9 +308,8 @@ void main()
     // Night torches & moving spell glows.
     col += albedo * (TorchLight(vWorld) + GlowLight(vWorld));
 
-    // Distance fog matching world.glsl.
-    float fog = clamp((dist - FogParams.x) / max(1.0, FogParams.y - FogParams.x), 0.0, 1.0);
-    col = mix(col, FogColor, fog * FogParams.z);
+    // Distance and map-edge fog matching world.glsl.
+    col = Fog(col, vWorld);
 
     // RT0: lit cel-shaded color.
     gl_FragData[0] = vec4(clamp(col, 0.0, 1.0), 1.0);

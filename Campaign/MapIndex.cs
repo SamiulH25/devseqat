@@ -53,13 +53,26 @@ public sealed class MapIndex
                 for (int i = 0; i < bd.Length; i++) best = MathF.Min(best, bd[i] = SegDist(bc, roads[i].A, roads[i].B));
                 for (int i = 0; i < bd.Length; i++) if (bd[i] <= best + 2 * bh + 2 * h) near.Add(i);
             }
+            var nearSegs = new List<(int River, int Seg, Vector2 A, Vector2 B)>();
+            if (segs.Count > 0)
+            {
+                float bMinX = origin + bx * Block * Cell - skip, bMaxX = origin + Math.Min(n, bx * Block + Block) * Cell + skip;
+                float bMinY = origin + by * Block * Cell - skip, bMaxY = origin + Math.Min(n, by * Block + Block) * Cell + skip;
+                for (int i = 0; i < segs.Count; i++)
+                {
+                    var s = segs[i];
+                    if ((s.A.X >= bMinX && s.A.X <= bMaxX) || (s.A.Y >= bMinY && s.A.Y <= bMaxY) ||
+                        (s.B.X >= bMinX && s.B.X <= bMaxX) || (s.B.Y >= bMinY && s.B.Y <= bMaxY))
+                        nearSegs.Add(s);
+                }
+            }
             var pd = new float[provinces.Count];
             var rd = new float[near.Count];
             var keep = new List<int>();
             var cand = new List<(float D, int Order)>();
             for (int cy = by * Block; cy < Math.Min(n, by * Block + Block); cy++)
                 for (int cx = bx * Block; cx < Math.Min(n, bx * Block + Block); cx++)
-                    Fill(cy * n + cx, cx, cy, h, provinces, roads, near, segs, pd, rd, keep, cand);
+                    Fill(cy * n + cx, cx, cy, h, provinces, roads, near, nearSegs, pd, rd, keep, cand);
         });
     }
 
@@ -74,17 +87,25 @@ public sealed class MapIndex
         var lo = new Vector2(origin + cx * Cell, origin + cy * Cell);
         var cc = lo + new Vector2(Cell / 2);
         // The nearest centre to a point in the cell is within (nearest to the cell's centre) + 2h of the cell's centre.
-        float nearest = provinces.Count == 0 ? 0 : float.MaxValue;
-        for (int i = 0; i < pd.Length; i++) nearest = MathF.Min(nearest, pd[i] = Vector2.Distance(provinces[i].Center, cc));
-        keep.Clear();
-        for (int i = 0; i < pd.Length; i++) if (pd[i] <= nearest + 2 * h) keep.Add(i);
-        this.provinces[k] = keep.ToArray();
-        float road = roads.Count == 0 ? 0 : float.MaxValue;
-        for (int j = 0; j < near.Count; j++) road = MathF.Min(road, rd[j] = SegDist(cc, roads[near[j]].A, roads[near[j]].B));
-        keep.Clear();
-        for (int j = 0; j < near.Count; j++) if (rd[j] <= road + 2 * h) keep.Add(near[j]);
-        this.roads[k] = keep.ToArray();
-        roadNear[k] = road;
+        if (pd.Length == 0) this.provinces[k] = Array.Empty<int>();
+        else
+        {
+            float nearest = float.MaxValue;
+            for (int i = 0; i < pd.Length; i++) nearest = MathF.Min(nearest, pd[i] = Vector2.Distance(provinces[i].Center, cc));
+            keep.Clear();
+            for (int i = 0; i < pd.Length; i++) if (pd[i] <= nearest + 2 * h) keep.Add(i);
+            this.provinces[k] = keep.ToArray();
+        }
+        if (near.Count == 0) { this.roads[k] = Array.Empty<int>(); roadNear[k] = 0; }
+        else
+        {
+            float road = float.MaxValue;
+            for (int j = 0; j < near.Count; j++) road = MathF.Min(road, rd[j] = SegDist(cc, roads[near[j]].A, roads[near[j]].B));
+            keep.Clear();
+            for (int j = 0; j < near.Count; j++) if (rd[j] <= road + 2 * h) keep.Add(near[j]);
+            this.roads[k] = keep.ToArray();
+            roadNear[k] = road;
+        }
         // River.Dist skips a bend whose ends are more than 40 away on both axes; keep every bend it might not skip
         // for some point in the cell, nearest first (ties in river order), so the look-up can stop once no bend can come closer.
         // A bend no point of the cell skips (an end within 40 of the whole cell on an axis) bounds the answer: bends further

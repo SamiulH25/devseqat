@@ -451,7 +451,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleWings.cs (198 lines)
 - **Battle** (class, L10): Rallies:13, RallyPoint:16, Broke:28, HorseReinIn:39, RideToRally:51, HorseWits:79, HorsePrey:99, HorseLaneBlocked:115, ClearHorseDir:135, ChargeLane:150, HoldsFire:164, BowsWits:168, Focus:197
 
-## Bench.cs (84 lines)
+## Bench.cs (96 lines)
 - **Bench** (class, L7): Run:9, Campaign:43, World:66
 
 ## Campaign/Arena.cs (311 lines)
@@ -727,8 +727,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Making.cs (60 lines)
 - **Campaign** (class, L4): ApplyMaking:8, FollowedYou:45
 
-## Campaign/MapIndex.cs (196 lines)
-- **MapIndex** (class, L9): MapIndex:24, Fill:71, Always:111, Within:114, SegDist:116, CellOf:123, ProvinceAt:130, RoadDist:145, NearRoad:162, RiverDist:178
+## Campaign/MapIndex.cs (217 lines)
+- **MapIndex** (class, L9): MapIndex:24, Fill:84, Always:132, Within:135, SegDist:137, CellOf:144, ProvinceAt:151, RoadDist:166, NearRoad:183, RiverDist:199
 
 ## Campaign/Market.cs (249 lines)
 - **Campaign** (class, L6): EnsureMarketStock:12, MarketGearStock:67, CannotBuyMarketGear:74, BuyMarketGear:87, CannotSellGearAt:104, SellGearAt:114, SurplusWornGear:129, SellWornGear:133, MarketGoodsStock:157, GoodsBuyPrice:165, CannotBuyGoods:176, BuyGoods:189, CannotSellHorses:208, SellHorses:216, FoodSellPrice:229, CannotSellFood:231, SellFood:239
@@ -780,10 +780,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Pilot.cs (330 lines)
 - **Pilot** (class, L8): Pilot:33, Run:44, Fight:67, Refuge:98, Visit:108, Kit:139, Worn:151, Worth:152, Fresh:156, Promote:166, TakePerks:177, Roll:190, Think:206, Arcane:270, Siege:292, Talk:315, S:329
 
-## Campaign/PlacePlans.cs (181 lines)
+## Campaign/PlacePlans.cs (214 lines)
 - **PlacePlan** (record, L7): StreetScale:30, Dir:41
 - **PlaceState** (struct, L48): BatteredOf:53, WealthOf:58, Has:59
-- **WorldMap** (class, L62): FootprintOf:68, PlanPlaces:76, Wet:112, RoadBearings:117, WaterBearings:138, DoorstepOf:156, LineDist:167, SegDist:175
+- **WorldMap** (class, L62): FootprintOf:68, PlanPlaces:76, Wet:131, RoadBearings:136, WaterBearings:171, DoorstepOf:189, LineDist:200, SegDist:208
 
 ## Campaign/PlaceWorks.cs (188 lines)
 - **WorldMap** (class, L8): NearTree:32, readonly:42, Neighbours:45, Owns:48, LayCastle:56, LayWorks:70, LayCamp:118, LaySuburbs:156
@@ -876,11 +876,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Rumour** (record, L6)
 - **Campaign** (class, L10): PrepareTournament:19, AutoTournament:41, FinishTournament:50, TavernName:88, BuyRound:99, CanTipInnkeeper:112, AcceptLeadBounty:164, AddIntel:185, HasIntelOn:191, ConsumeIntel:194, LeadsAt:202, CheckLeads:205, Rumours:229, Follow:285, Flavour:303
 
-## Campaign/TownPlans.cs (374 lines)
+## Campaign/TownPlans.cs (404 lines)
 - **LotUse** (enum, L6)
 - **Lot** (struct, L10): Facing:24, Overlap:27
 - **Gate** (struct, L41)
-- **WorldMap** (class, L43): OnRoad:71, InRing:82, RingDist:92, LotClear:100, LayTown:112, Resample:359
+- **WorldMap** (class, L43): OnRoad:84, StreetCell:97, BuildStreetGrid:98, InRing:112, RingDist:122, LotClear:130, LayTown:142, Resample:389
 
 ## Campaign/Traits.cs (96 lines)
 - **Campaign** (class, L6): readonly:11, RegardOfTraits:21, TraitsEarned:27, TraitsWeekly:40, AgeDaily:78, AgeEdge:95
@@ -909,8 +909,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Workings.cs (55 lines)
 - **Campaign** (class, L9): CannotBlight:18, Blight:26, Calmed:38, WorkingsWeekly:41
 
-## Campaign/WorldDesigned.cs (582 lines)
-- **WorldMap** (class, L9): Drawn:14, Drawn:15, Cell:43, InSea:51, Landness:54, DesignProvinceAt:64, Roadside:68, FromDesign:89, BuildGrid:167, OntoLand:224, InExtent:234, Blur:240, LinkNeighbours:268, PlanAroundSea:304, PlanBySea:307, PlanOver:314, OverLand:470, DesignRoads:480, DesignRiver:525, CliffCalm:545, Meander:562
+## Campaign/WorldDesigned.cs (623 lines)
+- **WorldMap** (class, L9): Drawn:14, Drawn:15, Cell:43, InSea:51, Landness:54, DesignProvinceAt:64, Roadside:68, FromDesign:99, BuildGrid:190, OntoLand:263, InExtent:273, Blur:279, LinkNeighbours:309, PlanAroundSea:345, PlanBySea:348, PlanOver:355, OverLand:511, DesignRoads:521, DesignRiver:566, CliffCalm:586, Meander:603
 
 ## Campaign/WorldDress.cs (106 lines)
 - **WorldMap** (class, L10): Cover:14, Dress:40
@@ -921,15 +921,15 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/WorldLand.cs (135 lines)
 - **WorldMap** (class, L8): LayFields:12, BitCount:71, FieldClear:74, InField:105, GrowStands:110
 
-## Campaign/WorldMap.cs (845 lines)
-- **WorldMap** (class, L8): InLand:84, WorldMap:96, readonly:109, Generate:113, Climate:230, RaiseRidges:244, AddRidge:275, RidgeDist:287, RidgeHeight:290, OnRidge:308, HomeOf:311, ReachOf:313, GrowRealms:318, SiteKindsFor:360, PlaceSites:364, Cross:389, RiverDist:398, RiverScan:399, ProvinceAt:403, ProvinceScan:406, RoadDist:419, NearRoad:421, RoadScan:423, SpeedFactor:441, BattleGround:468, Height:489, LandHeight:502, DesignedHeight:526, RimAt:551, Ridged:553, Tint:556, OwnColour:600, NearSea:603, KindTint:611, NearestSettlementDist:634, BuildTerrain:636
-- **PlaceNamer** (class, L819): PlaceNamer:826, Pool:828, Next:834
+## Campaign/WorldMap.cs (924 lines)
+- **WorldMap** (class, L8): InLand:84, WorldMap:97, readonly:110, Generate:114, Climate:231, RaiseRidges:245, AddRidge:276, RidgeDist:288, RidgeHeight:291, OnRidge:309, HomeOf:312, ReachOf:314, GrowRealms:319, SiteKindsFor:361, PlaceSites:365, Cross:390, RiverDist:399, RiverScan:400, ProvinceAt:404, ProvinceScan:407, RoadDist:420, NearRoad:422, RoadScan:424, SpeedFactor:442, BattleGround:469, Height:490, LandHeight:510, DesignedHeight:539, RimAt:575, Ridged:577, Tint:580, OwnColour:638, NearSea:641, KindTint:649, NearestSettlementDist:672, DesignFileHash:674, BuildTerrain:693
+- **PlaceNamer** (class, L898): PlaceNamer:905, Pool:907, Next:913
 
 ## Campaign/WorldRelief.cs (270 lines)
 - **WorldMap** (class, L10): CliffLine:13, UplandArea:15, CliffReach:23, SkirtOf:25, DesignRelief:27, Bound:43, Ragged:52, Unit01:57, Relief:60, CliffLift:87, Taper:97, Climb:110, OnCliff:145, FaceGap:159, BuildFaces:169, FaceGapExact:203, CrossesCliff:217, InsideDistance:256
 
-## Campaign/WorldRoads.cs (286 lines)
-- **WorldMap** (class, L9): InLake:19, PlaceLakes:26, LayRoads:55
+## Campaign/WorldRoads.cs (318 lines)
+- **WorldMap** (class, L9): InLake:19, PlaceLakes:32, LayRoads:61
 
 ## Campaign/WorldSea.cs (72 lines)
 - **SeaLane** (record, L6)
@@ -1163,8 +1163,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Contracts.cs (349 lines)
 - **MapScreen** (class, L7): RealmTitle:15, ContractTab:19, EldersTab:87, DrawTurnInBanner:103, DrawContractDesk:122, DrawTurnInView:291
 
-## MapScreen.cs (1439 lines)
-- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:177, ShowResults:201, Pressed:209, Update:213, readonly:326, LaterTips:340, Pan:364, ScreenKeys:366, OpenScreen:374, Soundscape:385, CameFrom:479, Camera:481, Rename:505, Trails:518, MapPick:538, OnScreen:544, DistToSegment:559, OnScreenSpan:567, PickAt:575, ClickWorld:618, Ground:627, Draw:641, UpdateBearers:829, FinishLife:888, UpdateLife:895, BuildSprites:931, BuildSpritesInner:938, BuildUnits3D:945, DrawUnits3D:970, DrawSprites:981, BuildSmoke:993, DrawSoft:1085, Surface:1099, G:1101, DrawLines:1103, MapWeather:1164, DrawMapAmbience:1187, Stage:1250
+## MapScreen.cs (1454 lines)
+- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:177, ShowResults:203, Pressed:211, Update:215, readonly:328, LaterTips:342, Pan:366, ScreenKeys:368, OpenScreen:376, Soundscape:387, CameFrom:481, Camera:483, Rename:507, Trails:520, MapPick:540, OnScreen:546, DistToSegment:561, OnScreenSpan:569, PickAt:577, ClickWorld:620, Ground:629, Draw:643, UpdateBearers:844, FinishLife:903, UpdateLife:910, BuildSprites:946, BuildSpritesInner:953, BuildUnits3D:960, DrawUnits3D:985, DrawSprites:996, BuildSmoke:1008, DrawSoft:1100, Surface:1114, G:1116, DrawLines:1118, MapWeather:1179, DrawMapAmbience:1202, Stage:1265
 
 ## MapScreen.Dialogs.cs (242 lines)
 - **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:75, BeatPanel:143, GameOverPanel:169, StoryFaceRow:188, MenuPanel:214, SavesPanel:230
@@ -1226,23 +1226,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Settlement.cs (597 lines)
 - **MapScreen** (class, L9): TabBody:12, TownTabs:46, HarbourTab:68, TownRow:97, PortraitWell:100, TroopStats:108, TroopOffer:116, RecruitTab:141, NoblesTab:157, TrainTab:175, RestTab:227, FoodTab:284, WorkshopTab:326, ForageTab:367, CaptivesTab:385, GarrisonTab:439, MercenariesTab:478, MarketTab:501, Contracts:504, FiefTab:536
 
-## MapScreen.Settlement.cs (597 lines)
-- **MapScreen** (class, L9): TabBody:12, TownTabs:46, HarbourTab:68, TownRow:97, PortraitWell:100, TroopStats:108, TroopOffer:116, RecruitTab:141, NoblesTab:157, TrainTab:175, RestTab:227, FoodTab:284, WorkshopTab:326, ForageTab:367, CaptivesTab:385, GarrisonTab:439, MercenariesTab:478, MarketTab:501, Contracts:504, FiefTab:536
-
-## MapScreen.Settlement.cs (597 lines)
-- **MapScreen** (class, L9): TabBody:12, TownTabs:46, HarbourTab:68, TownRow:97, PortraitWell:100, TroopStats:108, TroopOffer:116, RecruitTab:141, NoblesTab:157, TrainTab:175, RestTab:227, FoodTab:284, WorkshopTab:326, ForageTab:367, CaptivesTab:385, GarrisonTab:439, MercenariesTab:478, MarketTab:501, Contracts:504, FiefTab:536
-
 ## MapScreen.Street.Art.cs (568 lines)
 - **MapScreen** (class, L6): Keep:10, KeepBase:172, EldersHall:220, CobbleStreet:322, VillageLane:366, Tree:393, Haystack:422, SplitFence:434, HarbourMasts:446, Guard:470, Warhorse:498
 
 ## MapScreen.Street.Azure.cs (437 lines)
 - **MapScreen** (class, L9): Ashlar:12, Slate:13, Shutter:14, AzureWood:15, Tip:16, Cone:20, SlateRoof:40, Dormer:57, CrossWindow:74, RoundArch:96, Grapes:208, Chateau:235, Chatelet:301, HotelDeVille:359, Cathedral:403
-
-## MapScreen.Street.cs (717 lines)
-- **MapScreen** (class, L9): readonly:12, readonly:19, readonly:24, PlaceOfTab:34, SettlementPanel:42, Available:77, Signs:83, Enter:127, PlacePlate:138, StandingPlate:174, Business:186, ErrandBar:216, Street:236, Glow:271, Footing:279, TownStreet:285, CastleStreet:340, VillageStreet:374, Spot:408, Barracks:414, Yard:474, Market:500, Green:668
-
-## MapScreen.Street.cs (717 lines)
-- **MapScreen** (class, L9): readonly:12, readonly:19, readonly:24, PlaceOfTab:34, SettlementPanel:42, Available:77, Signs:83, Enter:127, PlacePlate:138, StandingPlate:174, Business:186, ErrandBar:216, Street:236, Glow:271, Footing:279, TownStreet:285, CastleStreet:340, VillageStreet:374, Spot:408, Barracks:414, Yard:474, Market:500, Green:668
 
 ## MapScreen.Street.cs (717 lines)
 - **MapScreen** (class, L9): readonly:12, readonly:19, readonly:24, PlaceOfTab:34, SettlementPanel:42, Available:77, Signs:83, Enter:127, PlacePlate:138, StandingPlate:174, Business:186, ErrandBar:216, Street:236, Glow:271, Footing:279, TownStreet:285, CastleStreet:340, VillageStreet:374, Spot:408, Barracks:414, Yard:474, Market:500, Green:668
@@ -1413,12 +1401,6 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SelfTest.cs (103 lines)
 - **SelfTest** (class, L6): Run:14, Slots:20, ResolveBattles:32, RunOne:55, Lancer:63, Run:72, Scaled:74, MakeWanderer:77, Days:85, Ids:97, Check:99
 
-## SelfTest.cs (103 lines)
-- **SelfTest** (class, L6): Run:14, Slots:20, ResolveBattles:32, RunOne:55, Lancer:63, Run:72, Scaled:74, MakeWanderer:77, Days:85, Ids:97, Check:99
-
-## SelfTest.cs (103 lines)
-- **SelfTest** (class, L6): Run:14, Slots:20, ResolveBattles:32, RunOne:55, Lancer:63, Run:72, Scaled:74, MakeWanderer:77, Days:85, Ids:97, Check:99
-
 ## SelfTestShards.cs (125 lines)
 - **SelfTest** (class, L9): RunParallel:16, RunShard:68, RunNames:71, LoadTimes:108, SaveTimes:120
 
@@ -1430,9 +1412,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SettingsScreen.cs (235 lines)
 - **SettingsScreen** (class, L7): readonly:20, SettingsScreen:22, Update:24, Close:42, Draw:50
 
-## Shading.cs (391 lines)
+## Shading.cs (394 lines)
 - **Quality** (enum, L8)
-- **Shading** (class, L12): Source:44, FullAtlas:55, Shading:66, AimSun:160, Setup:204, Blank:238, Scene:245, PostToScreen:263, PixelPostToScreen:324, PixelCompositeTo:333, PixelPostTo:361, Dispose:386
+- **Shading** (class, L12): Source:44, FullAtlas:55, Shading:66, AimSun:160, Setup:206, Blank:241, Scene:248, PostToScreen:266, PixelPostToScreen:327, PixelCompositeTo:336, PixelPostTo:364, Dispose:389
 
 ## SkinnedMesh3D.cs (259 lines)
 - **VertexPNCTBW** (struct, L10)
@@ -1479,7 +1461,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Heraldry** (record, L23)
 - **Style** (class, L32): ColorBlind:43, Standard:56, PaletteOf:70, readonly:98, readonly:115, BannerOf:130, CompanyBanner:151, OnDivision:215, DivisionName:229, BorderName:237, CutName:238, EmblemName:240, OnCharge:251
 
-## Terrain.cs (739 lines)
+## Terrain.cs (794 lines)
 - **FoliageKind** (enum, L5): tree:8
 - **River** (record, L19): AtBridge:33, Dist:44, SegmentDist:53, Within:63, AtFord:109, LevelAt:117, Carve:130, Smooth:132, Across:135
 - **Lake** (record, L147): Edge:150, Inside:153, Carve:162
@@ -1489,7 +1471,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **FieldPlot** (struct, L185): Inside:188, At:194, Overlaps:197
 - **Foliage** (struct, L211)
 - **TerrainParams** (record, L216): Named:262
-- **Terrain** (class, L269): LayoutFor:272, WaterDepth:327, Flat:335, Terrain:336, Terrain:337, Terrain:341, Terrain:366, LevelRivers:409, RawHeight:430, RoadCenter:475, RoadDist:478, BaseHeight:487, Height:500, Height:509, GridHeight:510, Gradient:513, BucketOf:523, AddProp:530, Add:532, Blocked:539, AvoidObstacle:554, PushOut:607, Core:634, PlaceFoliage:636, SmoothStep:712, Hash:718, Noise:730
+- **Terrain** (class, L269): LayoutFor:272, WaterDepth:329, Flat:340, Terrain:341, Terrain:342, Terrain:346, FlushGridCacheWrites:376, GridCachePath:378, TryLoadGridCache:386, SaveGridCacheAsync:402, Terrain:421, LevelRivers:464, RawHeight:485, RoadCenter:530, RoadDist:533, BaseHeight:542, Height:555, Height:564, GridHeight:565, Gradient:568, BucketOf:578, AddProp:585, Add:587, Blocked:594, AvoidObstacle:609, PushOut:662, Core:689, PlaceFoliage:691, SmoothStep:767, Hash:773, Noise:785
 
 ## TerrainFeatures.cs (243 lines)
 - **FeatureKind** (enum, L7)
@@ -1677,9 +1659,12 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Arena.cs (182 lines)
 - **World** (class, L7): BuildArenaProps:12, BuildListsArena:34, BuildVigilShrine:119, BuildRuinCourtyard:156
 
-## World.cs (1432 lines)
+## World.Cache.cs (165 lines)
+- **World** (class, L11): FlushCacheWrites:15, CacheDir:20, MeshCachePath:27, TryLoadBakedCache:30, SaveBakedCacheAsync:71, WriteArray:116, ReadArray:122, WriteBlocks:140, ReadBlocks:152
+
+## World.cs (1485 lines)
 - **VertexPNCT** (struct, L7): VertexPNCT:19
-- **World** (class, L25): Baked:50, World:59, World:63, Checksum:81, Mark:113, Upload:122, Image:147, FoliageBuffer:154, RebuildFoliage:162, Lit:170, Draw:188, SetFog:215, DrawShaded:222, DrawDepthOnly:250, DrawShadowCasters:264, DrawGeometry:274, SetExtra:311, Dispose:313, Smooth:326, GroundColor:333, BuildDetail:427, WorldToMinimap:503, MinimapToWorld:504, BuildSky:508, BuildFoliage:530, Item:583, DrawTerrain:632, DrawFoliage:665, Jitter:694, Broadleaf:700, Pine:717, Bush:731, Rock:741, House:753, Windows:782, Chimney:812, Village:820, Town:833, SiteModel:869, Wheel:980, Wagon:1015, TownHouse:1077, TowerHouse:1086, GreatCastle:1111, Castle:1149, Grass:1168, Skirt:1225
+- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:271, DrawShadowCasters:285, DrawGeometry:295, SetExtra:332, Dispose:334, Smooth:347, GroundColor:354, GroundColorAt:356, BuildDetail:480, WorldToMinimap:556, MinimapToWorld:557, BuildSky:561, BuildFoliage:583, Item:636, DrawTerrain:685, DrawFoliage:718, Jitter:747, Broadleaf:753, Pine:770, Bush:784, Rock:794, House:806, Windows:835, Chimney:865, Village:873, Town:886, SiteModel:922, Wheel:1033, Wagon:1068, TownHouse:1130, TowerHouse:1139, GreatCastle:1164, Castle:1202, Grass:1221, Skirt:1278
 
 ## World.Dress.cs (207 lines)
 - **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190
@@ -1697,8 +1682,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Kit.cs (786 lines)
 - **World** (class, L7): Dir3:152, Dir2:153, At:154, WallColour:157, Weathered:165, Coursed:168, WetAt:184, Dwelling:192, Window:413, Tower:426, CapOn:449, Merlons:478, Merlon:507, Curtain:518, Palisade:554, TimberTower:586, Gatehouse:604, Keep:647, Chapel:695, Flag:754
 
-## World.Land.cs (236 lines)
-- **World** (class, L9): Fields:32, Plot:51, Hedge:119, Fence:160, Outskirts:180, V3:222, Birch:225
+## World.Land.cs (239 lines)
+- **World** (class, L9): Fields:32, Plot:54, Hedge:122, Fence:163, Outskirts:183, V3:225, Birch:228
 
 ## World.Materials.cs (78 lines)
 - **World** (class, L10): BuildMaterials:14, Periodic:35, Fbm:52, Cavity:65
@@ -1706,8 +1691,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Places.cs (456 lines)
 - **World** (class, L9): PublishSmoke:32, BuildPlaces:51, BuildPlaceTile:67, UpdatePlaces:97, FlushPlaces:119, DrawPlaces:136, Place:153, Enclosure:178, Flags:193, FlyArms:205, YardHouse:213, MidHold:217, GreatHold:247, SmallHold:292, MotteAndBailey:389, Shorten:455
 
-## World.Plants.cs (154 lines)
-- **World** (class, L11): Plant:36, LayPlants:41, BuildPlantTile:64, FlushPlants:72, Evict:93
+## World.Plants.cs (179 lines)
+- **World** (class, L11): Plant:39, LayPlants:44, BuildPlantTile:67, FlushPlants:75, Evict:96
 
 ## World.Siege.cs (212 lines)
 - **World** (class, L8): Broken:13, CapOf:16, TopOf:19, BreachEdge:22, Curtain:26, Rubble:41, TowerHeaps:55, BatteredHeaps:65, Siege:79, Tent:119, Mangonel:134, Trebuchet:146, SiegeTower:167, Ram:185, Beam:196
@@ -1721,8 +1706,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Villages.cs (79 lines)
 - **World** (class, L8): VillagePlace:12, Cottage:48, VillageHeight:56, Well:66
 
-## World.Water.cs (419 lines)
-- **World** (class, L9): NormalAt:20, Roads:53, AddTile:138, Sea:151, Water:207, Ship:221, RiverWater:239, Reeds:332, Lake:354, Bridge:388
+## World.Water.cs (479 lines)
+- **World** (class, L9): NormalAt:20, Roads:53, AddTile:167, Sea:180, Water:256, Ship:270, RiverWater:288, Reeds:392, Lake:414, Bridge:448
 
 ## World.Works.cs (169 lines)
 - **World** (class, L7): Ruined:10, Rise:13, StallsUp:16, Ruin:19, Works:36, Range:62, Barn:70, Tiltyard:86, Stables:102, Kennel:113, Watchtower:124, MarketHall:133, Rails:152

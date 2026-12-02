@@ -70,12 +70,36 @@ sealed partial class World
             else if (fl.Kind is FoliageKind.Inn or FoliageKind.Toll or FoliageKind.Ruin or FoliageKind.Shrine or FoliageKind.Watch or FoliageKind.Mill or FoliageKind.Hut)
                 clearings.Add((fl.Pos, 2.2f * fl.Scale * t.ThingScale, 1.2f));
         }
+        const float ClearCell = 48f;
+        int cgSide = Math.Max(1, (int)MathF.Ceiling(2 * t.Half / ClearCell) + 1);
+        int CgIdx(float v) => Math.Clamp((int)MathF.Floor((v + t.Half) / ClearCell), 0, cgSide - 1);
+        var clearGrid = new List<int>?[cgSide * cgSide];
+        for (int i = 0; i < clearings.Count; i++)
+        {
+            var (c, cr, fw) = clearings[i];
+            float lim = cr + fw;
+            for (int gz = CgIdx(c.Y - lim); gz <= CgIdx(c.Y + lim); gz++)
+                for (int gx = CgIdx(c.X - lim); gx <= CgIdx(c.X + lim); gx++)
+                    (clearGrid[gz * cgSide + gx] ??= new List<int>()).Add(i);
+        }
+        var placeGrid = new List<PlacePlan>?[cgSide * cgSide];
+        for (int i = 0; i < t.Places.Count; i++)
+        {
+            var pl = t.Places[i];
+            if (pl.Kind == SettlementKind.Castle) continue;
+            float reach = pl.Radius * 1.4f + 4f;
+            for (int gz = CgIdx(pl.Pos.Y - reach); gz <= CgIdx(pl.Pos.Y + reach); gz++)
+                for (int gx = CgIdx(pl.Pos.X - reach); gx <= CgIdx(pl.Pos.X + reach); gx++)
+                    (placeGrid[gz * cgSide + gx] ??= new List<PlacePlan>()).Add(pl);
+        }
         float RoadFade(Vector2 p)
         {
+            var list = clearGrid[CgIdx(p.Y) * cgSide + CgIdx(p.X)];
+            if (list == null) return 1f;
             float f = 1f;
-            for (int i = 0; i < clearings.Count; i++)
+            for (int li = 0; li < list.Count; li++)
             {
-                var (c, cr, fw) = clearings[i];
+                var (c, cr, fw) = clearings[list[li]];
                 float lim = cr + fw;
                 if (MathF.Abs(p.X - c.X) >= lim || MathF.Abs(p.Y - c.Y) >= lim) continue;
                 float d = Vector2.Distance(p, c);
@@ -99,7 +123,9 @@ sealed partial class World
                 float f = RoadFade(p);
                 fade[i] = f;
                 Vector2 nrm = new(-d.Y, d.X);
-                float half = road.Half * PlacePlan.StreetScale(t.Places, p) * t.ThingScale * 0.68f; // a town's streets narrow (docs/archive/SETTLEMENTS.md SM2); the draft's roads too (WS5b)
+                var nearPlaces = placeGrid[CgIdx(p.Y) * cgSide + CgIdx(p.X)];
+                float streetScale = nearPlaces != null ? PlacePlan.StreetScale(nearPlaces, p) : 1f;
+                float half = road.Half * streetScale * t.ThingScale * 0.68f; // a town's streets narrow (docs/archive/SETTLEMENTS.md SM2); the draft's roads too (WS5b)
                 for (int c = 0; c < cols.Length; c++) at[i * cols.Length + c] = Vertex(p + nrm * cols[c] * half, c, f);
             }
             ribbons[k] = (s.Count, at, fade);
@@ -114,6 +140,9 @@ sealed partial class World
                 return new VertexPNCT(new Vector3(p.X, t.Height(p) + 0.06f, p.Y), NormalAt(p), new Color(c), Trodden);
             }
         });
+        int roadVerts = 0;
+        for (int ri = 0; ri < ribbons.Length; ri++) roadVerts += Math.Max(0, ribbons[ri].Samples - 1) * (cols.Length - 1) * 6;
+        m.V.EnsureCapacity(m.V.Count + roadVerts);
         foreach (var (count, at, fade) in ribbons)
         {
             for (int from = 0; from + 1 < count; from += 20)
@@ -158,21 +187,41 @@ sealed partial class World
         Parallel.For(0, n + 1, z => { for (int x = 0; x <= n; x++) depth[z * (n + 1) + x] = level - t.Height(o + x * C, o + z * C); });
         Vector2 Still(float d) => new(5 + 1.12f * (1 - Math.Clamp(d / 4.5f, 0, 1)), -10);
         Color Tone(float d) => Color.Lerp(SeaDeep, WaterShallow, 1 - Math.Clamp(d / 5, 0, 1));
-        for (int bz = 0; bz < n; bz += Block)
-            for (int bx = 0; bx < n; bx += Block)
+        int bxCount = (n + Block - 1) / Block, bzCount = (n + Block - 1) / Block;
+        var seaBlocks = new List<VertexPNCT>?[bxCount * bzCount];
+        Parallel.For(0, bzCount, bzi =>
+        {
+            int bz = bzi * Block, zEnd = Math.Min(n, bz + Block);
+            for (int bxi = 0; bxi < bxCount; bxi++)
             {
-                int start = m.V.Count;
-                for (int z = bz; z < Math.Min(n, bz + Block); z++)
-                    for (int x = bx; x < Math.Min(n, bx + Block); x++)
+                int bx = bxi * Block, xEnd = Math.Min(n, bx + Block);
+                List<VertexPNCT>? list = null;
+                for (int z = bz; z < zEnd; z++)
+                    for (int x = bx; x < xEnd; x++)
                     {
                         float d00 = depth[z * (n + 1) + x], d10 = depth[z * (n + 1) + x + 1], d01 = depth[(z + 1) * (n + 1) + x], d11 = depth[(z + 1) * (n + 1) + x + 1];
                         if (MathF.Max(MathF.Max(d00, d10), MathF.Max(d01, d11)) <= -0.2f) continue; // dry land all round
-                        Vector3 P(int ix, int iz) => new(o + ix * C, level, o + iz * C);
-                        m.Raw(P(x, z), Vector3.Up, Tone(d00), Still(d00)); m.Raw(P(x + 1, z + 1), Vector3.Up, Tone(d11), Still(d11)); m.Raw(P(x + 1, z), Vector3.Up, Tone(d10), Still(d10));
-                        m.Raw(P(x, z), Vector3.Up, Tone(d00), Still(d00)); m.Raw(P(x, z + 1), Vector3.Up, Tone(d01), Still(d01)); m.Raw(P(x + 1, z + 1), Vector3.Up, Tone(d11), Still(d11));
+                        list ??= new List<VertexPNCT>(Block * Block * 6);
+                        var v00 = new VertexPNCT(new Vector3(o + x * C, level, o + z * C), Vector3.Up, Tone(d00), Still(d00));
+                        var v10 = new VertexPNCT(new Vector3(o + (x + 1) * C, level, o + z * C), Vector3.Up, Tone(d10), Still(d10));
+                        var v01 = new VertexPNCT(new Vector3(o + x * C, level, o + (z + 1) * C), Vector3.Up, Tone(d01), Still(d01));
+                        var v11 = new VertexPNCT(new Vector3(o + (x + 1) * C, level, o + (z + 1) * C), Vector3.Up, Tone(d11), Still(d11));
+                        list.Add(v00); list.Add(v11); list.Add(v10);
+                        list.Add(v00); list.Add(v01); list.Add(v11);
                     }
-                AddTile(m, start);
+                seaBlocks[bzi * bxCount + bxi] = list;
             }
+        });
+        int seaVerts = 0;
+        for (int i = 0; i < seaBlocks.Length; i++) if (seaBlocks[i] is { } sb) seaVerts += sb.Count;
+        m.V.EnsureCapacity(m.V.Count + seaVerts);
+        for (int i = 0; i < seaBlocks.Length; i++)
+        {
+            if (seaBlocks[i] is not { } sb) continue;
+            int start = m.V.Count;
+            m.V.AddRange(sb);
+            AddTile(m, start);
+        }
         // Past the map's edge the sea runs on to the horizon over the skirt's sea floor.
         const float Far = 1700, Big = 100;
         var open = new Vector2(5, -10); // still water, far from any shore
@@ -266,8 +315,28 @@ sealed partial class World
         }
         surf = eased;
         Vector3 V(Vector2 p, float y) => new(p.X, y, p.Y);
-        // Across a bank, from the water's edge out to the grass: each point lies on the ground (or just over the water).
+        // Across a bank, from the water's edge out to the grass: each bank vertex is computed once in parallel (4x fewer GroundColor/Height/NormalAt calls).
         float[] cols = { 0, 0.25f, 0.5f, 0.75f, 1 };
+        int stride = cols.Length;
+        var bankVerts = new VertexPNCT[count * 2 * stride];
+        Parallel.For(0, count, i =>
+        {
+            Vector2 p = smp[i].P, n = nrm[i];
+            float lvl = surf[i];
+            for (int si = 0; si < 2; si++)
+            {
+                int side = si == 0 ? -1 : 1;
+                int baseIdx = (i * 2 + si) * stride;
+                for (int c = 0; c < stride; c++)
+                {
+                    float k = cols[c];
+                    var q = p + n * side * MathHelper.Lerp(half - 0.3f, bankOut, k);
+                    float y = c == 0 ? lvl + 0.03f : MathF.Max(t.Height(q), lvl + 0.03f) + 0.06f;
+                    var col = new Color(Vector3.Lerp(Mud, Vector3.Lerp(Shore, GroundColor(q), 0.5f + 0.5f * k * k), MathHelper.SmoothStep(0, 1, k)));
+                    bankVerts[baseIdx + c] = new VertexPNCT(V(q, y), NormalAt(q), col, Vector2.Zero);
+                }
+            }
+        });
         float along = 0;
         for (int i = 0; i + 1 < count; i++)
         {
@@ -278,29 +347,20 @@ sealed partial class World
             m.Raw(V(a - na * half, la), Vector3.Up, ca, new(-1, ya)); m.Raw(V(a + na * half, la), Vector3.Up, ca, new(1, ya)); m.Raw(V(b + nb * half, lb), Vector3.Up, cb, new(1, yb));
             m.Raw(V(a - na * half, la), Vector3.Up, ca, new(-1, ya)); m.Raw(V(b + nb * half, lb), Vector3.Up, cb, new(1, yb)); m.Raw(V(b - nb * half, lb), Vector3.Up, cb, new(-1, yb));
             // The banks: wet mud at the water's edge drying toward the grass, draped over the cut.
-            foreach (int side in new[] { -1, 1 })
+            for (int si = 0; si < 2; si++)
             {
-                for (int c = 0; c + 1 < cols.Length; c++)
+                int side = si == 0 ? -1 : 1;
+                int aBase = (i * 2 + si) * stride, bBase = ((i + 1) * 2 + si) * stride;
+                for (int c = 0; c + 1 < stride; c++)
                 {
-                    var (pa0, ya0, ka0) = BankPoint(a, na, la, c);
-                    var (pa1, ya1, ka1) = BankPoint(a, na, la, c + 1);
-                    var (pb0, yb0, kb0) = BankPoint(b, nb, lb, c);
-                    var (pb1, yb1, kb1) = BankPoint(b, nb, lb, c + 1);
-                    m.Raw(V(pa0, ya0), NormalAt(pa0), ka0, Vector2.Zero); m.Raw(V(pa1, ya1), NormalAt(pa1), ka1, Vector2.Zero); m.Raw(V(pb1, yb1), NormalAt(pb1), kb1, Vector2.Zero);
-                    m.Raw(V(pa0, ya0), NormalAt(pa0), ka0, Vector2.Zero); m.Raw(V(pb1, yb1), NormalAt(pb1), kb1, Vector2.Zero); m.Raw(V(pb0, yb0), NormalAt(pb0), kb0, Vector2.Zero);
+                    var va0 = bankVerts[aBase + c]; var va1 = bankVerts[aBase + c + 1];
+                    var vb0 = bankVerts[bBase + c]; var vb1 = bankVerts[bBase + c + 1];
+                    m.V.Add(va0); m.V.Add(va1); m.V.Add(vb1);
+                    m.V.Add(va0); m.V.Add(vb1); m.V.Add(vb0);
                 }
                 // Reeds in the quiet water by the bank (not at fords or bridges, and not everywhere), about one stretch in two.
                 if (i % 2 == 0 && !r.AtFord(a) && !r.AtBridge(a) && Terrain.Noise(a.X * 0.05f, a.Y * 0.05f, t.Seed + 31 + side) > 0.55f)
                     Reeds(m, a + na * side * (half - 0.2f + rng.NextSingle() * 1.2f) + smp[i].D * rng.NextSingle() * len * 2, la, rng);
-
-                (Vector2 P, float Y, Color C) BankPoint(Vector2 p, Vector2 n, float lvl, int c)
-                {
-                    float k = cols[c];
-                    var q = p + n * side * MathHelper.Lerp(half - 0.3f, bankOut, k);
-                    float y = c == 0 ? lvl + 0.03f : MathF.Max(t.Height(q), lvl + 0.03f) + 0.06f;
-                    var col = new Color(Vector3.Lerp(Mud, Vector3.Lerp(Shore, GroundColor(q), 0.5f + 0.5f * k * k), MathHelper.SmoothStep(0, 1, k)));
-                    return (q, y, col);
-                }
             }
             along += len;
         }

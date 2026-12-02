@@ -185,6 +185,8 @@ sealed partial class MapScreen
         terrain = p.Terrain;
         world = p.World;
         world.Upload(gd);
+        if (Environment.GetEnvironmentVariable("IRONFIELD_PROFILE_LOAD") == "1")
+            Console.WriteLine($"[load-profile] world.Upload: {world.UploadMs:0.0} ms");
         FinishLife(); // the worker still on the old map's life must be done first
         life = new MapLife(terrain, terrain.Seed) { Chimneys = world.ChimneysNow, Fires = world.Fires };
         smokeSeen = world.SmokeVersion;
@@ -655,16 +657,26 @@ sealed partial class MapScreen
         eye.Y = MathF.Max(eye.Y, terrain.Height(new Vector2(eye.X, eye.Z)) + 2);
         // Pulled back for a big map, the camera must still see the ground under it: the far plane and fog follow the zoom.
         // The near plane follows the zoom too: trees right by the camera are clipped rather than filling the screen.
-        proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(45), gd.Viewport.AspectRatio, Math.Clamp(zoom * 0.35f, 0.5f, 40), MathF.Max(1600, zoom * 3.2f));
+        float farPlane = MathF.Max(1600, zoom * 3.2f);
+        proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(45), gd.Viewport.AspectRatio, Math.Clamp(zoom * 0.35f, 0.5f, 40), farPlane);
         view = Matrix.CreateLookAt(eye, f3, Vector3.Up);
         viewReady = true;
         FrameProf.Begin("bearersUpd");
         UpdateBearers();
         FrameProf.End("bearersUpd");
-        // Fog starts beyond the near ground in view and tightens gently with mist, rain, and night.
+        // Fog starts beyond the near ground in view, tightens with mist/rain/night, and finishes before the far clip plane.
         float fogK = Math.Clamp(Sky.FogScale, 0.48f, 1f);
-        float fogStart = MathF.Max(130, zoom * 1.9f * fogK), fogEnd = MathF.Max(380, zoom * 5.2f * fogK);
-        world!.SetFog(fogStart, fogEnd);
+        float fogEnd = MathF.Min(MathF.Max(380, zoom * 4.4f * fogK), farPlane * 0.92f);
+        float fogStart = MathF.Min(MathF.Max(110, zoom * 1.65f * fogK), fogEnd * 0.55f);
+        // Active-view radial mist around the camera focus: keeps the viewed ground crisp while softly veiling outer/unloaded edges.
+        float halfTan = 0.41421356f; // tan(45 deg / 2)
+        float activeR = MathF.Max(zoom * halfTan * gd.Viewport.AspectRatio, zoom * halfTan / MathF.Max(0.35f, MathF.Sin(pitch)));
+        float mapFogInner = MathF.Max(activeR * 0.90f * Math.Clamp(fogK, 0.75f, 1f), 60f);
+        float mapFogOuter = MathF.Max(activeR * 1.62f * Math.Clamp(fogK, 0.80f, 1f), mapFogInner + 75f);
+        var mapFog = bare ? Vector4.Zero : new Vector4(focus.X, focus.Y, mapFogInner, mapFogOuter);
+        world!.PlantFocus = focus;
+        world.PlantPrefetchRadius = mapFogOuter + 96f;
+        world.SetFog(fogStart, fogEnd);
         spriteFx.FogStart = fogStart;
         spriteFx.FogEnd = fogEnd;
 
@@ -687,7 +699,9 @@ sealed partial class MapScreen
             bool do3D = Settings.Current.EffectivePixelArt && puppet3D != null;
             int pScale = sh.PixelScale;
             var fog = sh.Fog;
+            var prevMapFog = sh.MapFog;
             sh.Fog = new Vector2(fogStart, fogEnd);
+            sh.MapFog = mapFog;
             if (shadows)
             {
                 bool camMoved = !shadowValid || Ui.Instant
@@ -797,6 +811,7 @@ sealed partial class MapScreen
                 FrameProf.End("linesAndPost");
             }
             sh.Fog = fog;
+            sh.MapFog = prevMapFog;
         }
         else
         {

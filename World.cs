@@ -65,15 +65,31 @@ sealed partial class World : IDisposable
         t = terrain;
         this.treeScale = treeScale * terrain.ThingScale;
         mark = System.Diagnostics.Stopwatch.GetTimestamp();
-        GroundColor(Vector2.Zero); // builds the map's look-up grids once, before the parallel parts read them
-        var (v, idx) = BuildTerrain(); Mark("terrain", v.Length);
-        var sky = BuildSky();
-        var (mini, miniSize) = BuildMinimap(); Mark("minimap", v.Length);
-        var (ground, groundSize) = BuildGroundMap(); Mark("ground map", v.Length);
-        baked = new Baked(v, idx, BuildFoliage(), sky, mini, miniSize, ground, groundSize);
-        BuildPlaces(placeState); Mark("places", markVerts + placeTiles.Sum(x => x.Tris * 3)); // the settlements (World.Places.cs)
-        terrainTris = idx.Length / 3;
-        skyTris = sky.Length / 3;
+        if (terrain.CacheKey is { } ck && TryLoadBakedCache(ck))
+        {
+            Mark("cache load", baked!.Terrain.Length + baked.Foliage.Length);
+            BuildPlaces(placeState); Mark("places", markVerts + placeTiles.Sum(x => x.Tris * 3));
+            terrainTris = baked.Indices.Length / 3;
+            skyTris = baked.Sky.Length / 3;
+        }
+        else
+        {
+            GroundColor(Vector2.Zero); // builds the map's look-up grids once, before the parallel parts read them
+            var (v, idx) = BuildTerrain(); Mark("terrain", v.Length);
+            var sky = BuildSky();
+            (Color[] Mini, int MiniSize) miniRes = default;
+            (Color[] Ground, int GroundSize) groundRes = default;
+            Parallel.Invoke(
+                () => miniRes = BuildMinimap(),
+                () => groundRes = BuildGroundMap());
+            var (mini, miniSize) = miniRes; Mark("minimap", v.Length);
+            var (ground, groundSize) = groundRes; Mark("ground map", v.Length);
+            baked = new Baked(v, idx, BuildFoliage(), sky, mini, miniSize, ground, groundSize);
+            BuildPlaces(placeState); Mark("places", markVerts + placeTiles.Sum(x => x.Tris * 3)); // the settlements (World.Places.cs)
+            if (terrain.CacheKey is { } saveKey) SaveBakedCacheAsync(saveKey, baked);
+            terrainTris = idx.Length / 3;
+            skyTris = sky.Length / 3;
+        }
     }
 
     /// A checksum of everything the CPU build made (meshes, images, culling tiles, chimneys), to show that a faster build
@@ -118,9 +134,13 @@ sealed partial class World : IDisposable
         markVerts = verts;
     }
 
+    /// Time spent in `Upload` sending meshes and textures to the GPU (ms).
+    public double UploadMs { get; private set; }
+
     /// The GPU half: send the baked meshes and images to the device (main thread only).
     public void Upload(GraphicsDevice gd)
     {
+        long upMark = System.Diagnostics.Stopwatch.GetTimestamp();
         var b = baked ?? throw new InvalidOperationException("the world is already on the GPU");
         baked = null;
         this.gd = gd;
@@ -142,6 +162,7 @@ sealed partial class World : IDisposable
         terrainFx = Lit(new BasicEffect(gd) { TextureEnabled = true, Texture = detail });
         foliageFx = Lit(new BasicEffect(gd));
         skyFx = new BasicEffect(gd) { VertexColorEnabled = true };
+        UploadMs = System.Diagnostics.Stopwatch.GetElapsedTime(upMark).TotalMilliseconds;
     }
 
     Texture2D Image(Color[] data, int size)
@@ -330,13 +351,15 @@ sealed partial class World : IDisposable
     }
 
     /// Ground colour: meadow greens, drier on high ground, dirt on steep slopes and the road.
-    public Vector3 GroundColor(Vector2 p)
+    public Vector3 GroundColor(Vector2 p) => GroundColorAt(p, t.BaseHeight(p), t.Gradient(p).Length());
+
+    Vector3 GroundColorAt(Vector2 p, float baseH, float gradLen)
     {
         int s = t.Seed;
         float n = Terrain.Noise(p.X * 0.045f, p.Y * 0.045f, s + 7), n2 = Terrain.Noise(p.X * 0.19f, p.Y * 0.19f, s + 8);
         var c = Vector3.Lerp(new Vector3(0.36f, 0.52f, 0.24f), new Vector3(0.47f, 0.6f, 0.28f), 0.5f + 0.5f * n);
-        c = Vector3.Lerp(c, new Vector3(0.58f, 0.6f, 0.34f), Smooth(4, 12, t.BaseHeight(p)) * 0.6f);       // dry hilltops
-        c = Vector3.Lerp(c, new Vector3(0.48f, 0.42f, 0.32f), Smooth(0.35f, 0.7f, t.Gradient(p).Length())); // bare slopes
+        c = Vector3.Lerp(c, new Vector3(0.58f, 0.6f, 0.34f), Smooth(4, 12, baseH) * 0.6f);       // dry hilltops
+        c = Vector3.Lerp(c, new Vector3(0.48f, 0.42f, 0.32f), Smooth(0.35f, 0.7f, gradLen));     // bare slopes
         c = t.Params.Look switch // the drawn world's grounds (WM3)
         {
             GroundLook.Moss => Vector3.Lerp(c, new Vector3(0.17f, 0.25f, 0.2f) * (0.9f + 0.2f * n2), 0.88f), // dark blue-green moss (the light is warm: inputs run cool)
@@ -350,20 +373,24 @@ sealed partial class World : IDisposable
         float rd = t.RoadDist(p);
         if (t.RoadLines.Count > 0) c = Vector3.Lerp(c, new Vector3(0.5f, 0.47f, 0.33f), 0.45f * (1 - Smooth(2.6f, 6f + n2, rd))); // worn verges (the road itself is a ribbon)
         else c = Vector3.Lerp(c, new Vector3(0.56f, 0.47f, 0.34f), 1 - Smooth(1.8f, 3.4f + n2 * 0.6f, rd));   // road
-        c = t.GroundAt(p) switch // the ground layer (TerrainGround.cs): you can see where a wood or a bog starts
+        var gk = t.GroundAt(p);
+        if (gk != GroundKind.Grass)
         {
-            GroundKind.Mud => Vector3.Lerp(c, new Vector3(0.34f, 0.29f, 0.2f), 0.7f + 0.1f * n),
-            GroundKind.Stony => Vector3.Lerp(c, new Vector3(0.52f, 0.5f, 0.45f), 0.55f + 0.15f * n2),
-            GroundKind.Scrub => Vector3.Lerp(c, new Vector3(0.33f, 0.37f, 0.19f), 0.5f),
-            GroundKind.Wood => Vector3.Lerp(c, new Vector3(0.28f, 0.34f, 0.18f), 0.45f),
-            GroundKind.DenseWood => Vector3.Lerp(c, new Vector3(0.2f, 0.26f, 0.14f), 0.65f),
-            GroundKind.Sand => Vector3.Lerp(c, new Vector3(0.72f, 0.64f, 0.45f), 0.7f),
-            GroundKind.Crops => Vector3.Lerp(c, new Vector3(0.64f, 0.57f, 0.3f), 0.7f),
-            GroundKind.Street => Vector3.Lerp(c, new Vector3(0.5f, 0.45f, 0.38f), 0.7f),
-            GroundKind.Bridge => new Vector3(0.45f, 0.33f, 0.21f), // the deck, as the minimap shows it
-            _ => c,
-        };
-        if (t.Params.Look == GroundLook.Sand && t.GroundAt(p) == GroundKind.Stony) c = Vector3.Lerp(c, new Vector3(0.64f, 0.58f, 0.47f), 0.6f); // pale hard pans, not dark blotches
+            c = gk switch // the ground layer (TerrainGround.cs): you can see where a wood or a bog starts
+            {
+                GroundKind.Mud => Vector3.Lerp(c, new Vector3(0.34f, 0.29f, 0.2f), 0.7f + 0.1f * n),
+                GroundKind.Stony => Vector3.Lerp(c, new Vector3(0.52f, 0.5f, 0.45f), 0.55f + 0.15f * n2),
+                GroundKind.Scrub => Vector3.Lerp(c, new Vector3(0.33f, 0.37f, 0.19f), 0.5f),
+                GroundKind.Wood => Vector3.Lerp(c, new Vector3(0.28f, 0.34f, 0.18f), 0.45f),
+                GroundKind.DenseWood => Vector3.Lerp(c, new Vector3(0.2f, 0.26f, 0.14f), 0.65f),
+                GroundKind.Sand => Vector3.Lerp(c, new Vector3(0.72f, 0.64f, 0.45f), 0.7f),
+                GroundKind.Crops => Vector3.Lerp(c, new Vector3(0.64f, 0.57f, 0.3f), 0.7f),
+                GroundKind.Street => Vector3.Lerp(c, new Vector3(0.5f, 0.45f, 0.38f), 0.7f),
+                GroundKind.Bridge => new Vector3(0.45f, 0.33f, 0.21f), // the deck, as the minimap shows it
+                _ => c,
+            };
+            if (t.Params.Look == GroundLook.Sand && gk == GroundKind.Stony) c = Vector3.Lerp(c, new Vector3(0.64f, 0.58f, 0.47f), 0.6f); // pale hard pans, not dark blotches
+        }
         if (t.Tint != null) c = t.Tint(p, c);
         if (t.Wall is { } fort) // a besieged place (World.FortressTown.cs): packed earth within, paved streets, its ditch, the trodden ground before it
         {
@@ -395,32 +422,58 @@ sealed partial class World : IDisposable
                 float hl = t.GridHeight(Math.Max(0, x - 1), z), hr = t.GridHeight(Math.Min(n - 1, x + 1), z);
                 float hd = t.GridHeight(x, Math.Max(0, z - 1)), hu = t.GridHeight(x, Math.Min(n - 1, z + 1));
                 var normal = Vector3.Normalize(new Vector3(hl - hr, 2 * t.Step, hd - hu));
-                var col = new Color(GroundColor(p));
+                float gx = (hr - hl) / (2 * t.Step), gz = (hu - hd) / (2 * t.Step);
+                var col = new Color(t.Wall == null ? GroundColorAt(p, t.GridHeight(x, z), MathF.Sqrt(gx * gx + gz * gz)) : GroundColor(p));
                 if (!t.Grass) col.A = (byte)(255 * (1 - 0.6f * Cavity(x, z))); // the map's shade in hollows (World.Materials.cs)
                 // The map marks ground that keeps its own colour (sand, frost: Terrain.Own) as UV x = 1000 + the amount; plain p / 4 never reaches it.
                 var uv = !t.Grass && t.Own?.Invoke(p) is > 0 and var own ? new Vector2(1000 + own, p.Y / 4) : p / 4;
                 v[z * n + x] = new VertexPNCT(new Vector3(p.X, t.GridHeight(x, z), p.Y), normal, col, uv);
             }
         });
-        // Indices laid out block by block, each block with its box, so only the blocks in view are drawn.
+        // Indices laid out block by block, each block with its box, so only the blocks in view are drawn (built in parallel).
         var idx = new int[(n - 1) * (n - 1) * 6];
-        int k = 0;
-        for (int bz = 0; bz < n - 1; bz += TerrainBlock)
-            for (int bx = 0; bx < n - 1; bx += TerrainBlock)
+        int bxCount = (n - 1 + TerrainBlock - 1) / TerrainBlock;
+        int bzCount = (n - 1 + TerrainBlock - 1) / TerrainBlock;
+        var blockList = new (int Start, int Tris, BoundingBox Box)[bxCount * bzCount];
+        var blockStarts = new int[bxCount * bzCount];
+        int off = 0;
+        for (int bzi = 0; bzi < bzCount; bzi++)
+        {
+            int bz = bzi * TerrainBlock, h = Math.Min(n - 1, bz + TerrainBlock) - bz;
+            for (int bxi = 0; bxi < bxCount; bxi++)
             {
-                int start = k;
+                int bx = bxi * TerrainBlock, w = Math.Min(n - 1, bx + TerrainBlock) - bx;
+                blockStarts[bzi * bxCount + bxi] = off;
+                off += w * h * 6;
+            }
+        }
+        Parallel.For(0, bzCount, bzi =>
+        {
+            int bz = bzi * TerrainBlock, zEnd = Math.Min(n - 1, bz + TerrainBlock);
+            for (int bxi = 0; bxi < bxCount; bxi++)
+            {
+                int bx = bxi * TerrainBlock, xEnd = Math.Min(n - 1, bx + TerrainBlock);
+                int bi = bzi * bxCount + bxi;
+                int start = blockStarts[bi], k = start;
                 var min = new Vector3(float.MaxValue); var max = new Vector3(float.MinValue);
-                for (int z = bz; z < Math.Min(n - 1, bz + TerrainBlock); z++)
-                    for (int x = bx; x < Math.Min(n - 1, bx + TerrainBlock); x++)
+                for (int z = bz; z < zEnd; z++)
+                    for (int x = bx; x < xEnd; x++)
                     {
                         // Split along (x+1, z)-(x, z+1), matching Terrain.Height.
                         int a = z * n + x, b = a + 1, c = a + n, d = a + n + 1;
                         idx[k++] = a; idx[k++] = b; idx[k++] = c;
                         idx[k++] = d; idx[k++] = c; idx[k++] = b;
                     }
-                for (int i = start; i < k; i++) { min = Vector3.Min(min, v[idx[i]].Position); max = Vector3.Max(max, v[idx[i]].Position); }
-                terrainBlocks.Add((start, (k - start) / 3, new BoundingBox(min - Vector3.One, max + Vector3.One)));
+                for (int z = bz; z <= zEnd; z++)
+                    for (int x = bx; x <= xEnd; x++)
+                    {
+                        var pos = v[z * n + x].Position;
+                        min = Vector3.Min(min, pos); max = Vector3.Max(max, pos);
+                    }
+                blockList[bi] = (start, (k - start) / 3, new BoundingBox(min - Vector3.One, max + Vector3.One));
             }
+        });
+        terrainBlocks.AddRange(blockList);
         return (v, idx);
     }
 

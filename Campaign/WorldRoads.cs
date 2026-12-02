@@ -18,7 +18,13 @@ public sealed partial class WorldMap
     /// Inside a lake or pond (grown by `pad`).
     public bool InLake(Vector2 p, float pad = 0)
     {
-        foreach (var l in Lakes) if (l.Inside(p, pad)) return true;
+        for (int i = 0; i < Lakes.Count; i++)
+        {
+            var l = Lakes[i];
+            float lim = l.Radius * 1.4f + pad + 1f;
+            float dx = p.X - l.Center.X, dy = p.Y - l.Center.Y;
+            if (dx * dx + dy * dy <= lim * lim && l.Inside(p, pad)) return true;
+        }
         return false;
     }
 
@@ -28,7 +34,7 @@ public sealed partial class WorldMap
         bool Clear(Vector2 p, float r, float fromTown) =>
             MathF.Max(MathF.Abs(p.X), MathF.Abs(p.Y)) < ExtentUsed - 20 - r
             && Settlements.All(s => Vector2.Distance(s.Pos, p) > fromTown + r)
-            && RiverDist(p) > r * 1.3f + 8 && RidgeDist(p) > r + 30 * span
+            && RiverScan(p) > r * 1.3f + 8 && RidgeDist(p) > r + 30 * span
             && Lakes.All(l => Vector2.Distance(l.Center, p) > l.Radius + r + 12) && Landness(p) > 0.98f;
         int lakes = ponds ? 0 : Math.Max(2, Provinces.Count / 9); // a designed map has its drawn lakes, and only the ponds besides
         for (int i = 0, tries = 0; i < lakes && tries < 400; tries++)
@@ -91,13 +97,39 @@ public sealed partial class WorldMap
             }
             index = null;
         }
-        // Bridges where the drawn roads meet the rivers.
+        // Bridges where the drawn roads meet the rivers (with per-river and per-segment AABB reject).
+        var riverBoxes = new (Vector2 Min, Vector2 Max)[Rivers.Count];
+        for (int ri = 0; ri < Rivers.Count; ri++)
+        {
+            var min = new Vector2(float.MaxValue); var max = new Vector2(float.MinValue);
+            foreach (var pt in Rivers[ri].Path) { min = Vector2.Min(min, pt); max = Vector2.Max(max, pt); }
+            riverBoxes[ri] = (min, max);
+        }
         foreach (var l in RoadLines)
+        {
+            var lMin = new Vector2(float.MaxValue); var lMax = new Vector2(float.MinValue);
+            foreach (var pt in l.Points) { lMin = Vector2.Min(lMin, pt); lMax = Vector2.Max(lMax, pt); }
             for (int i = 0; i + 1 < l.Points.Length; i++)
-                foreach (var r in Rivers)
-                    for (int k = 0; k + 1 < r.Path.Length; k++)
-                        if (Cross(r.Path[k], r.Path[k + 1], l.Points[i], l.Points[i + 1]) is Vector2 x)
-                            Bridges.Add(new MapBridge(x, Vector2.Normalize(l.Points[i + 1] - l.Points[i]), r.Width / 2 + 2.2f, !l.Village));
+            {
+                var p0 = l.Points[i]; var p1 = l.Points[i + 1];
+                float sx0 = MathF.Min(p0.X, p1.X), sx1 = MathF.Max(p0.X, p1.X);
+                float sy0 = MathF.Min(p0.Y, p1.Y), sy1 = MathF.Max(p0.Y, p1.Y);
+                for (int ri = 0; ri < Rivers.Count; ri++)
+                {
+                    var (rMin, rMax) = riverBoxes[ri];
+                    if (sx1 < rMin.X || sx0 > rMax.X || sy1 < rMin.Y || sy0 > rMax.Y) continue;
+                    var r = Rivers[ri];
+                    var path = r.Path;
+                    for (int k = 0; k + 1 < path.Length; k++)
+                    {
+                        var q0 = path[k]; var q1 = path[k + 1];
+                        if (MathF.Max(q0.X, q1.X) < sx0 || MathF.Min(q0.X, q1.X) > sx1 || MathF.Max(q0.Y, q1.Y) < sy0 || MathF.Min(q0.Y, q1.Y) > sy1) continue;
+                        if (Cross(q0, q1, p0, p1) is Vector2 x)
+                            Bridges.Add(new MapBridge(x, Vector2.Normalize(p1 - p0), r.Width / 2 + 2.2f, !l.Village));
+                    }
+                }
+            }
+        }
     }
 
     /// Routes a road over the land: A* on a 4 m grid whose step cost grows with slope; lakes and rivers (away from the

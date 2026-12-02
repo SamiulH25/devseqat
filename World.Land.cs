@@ -39,6 +39,9 @@ sealed partial class World
             foreach (var f in groups[g]) Plot(part, f);
             parts[g] = part;
         });
+        int fieldVerts = 0;
+        for (int i = 0; i < parts.Length; i++) fieldVerts += parts[i].V.Count;
+        m.V.EnsureCapacity(m.V.Count + fieldVerts);
         foreach (var part in parts)
         {
             int start = m.V.Count;

@@ -43,22 +43,35 @@ public readonly record struct Gate(Vector2 At, float Out, int Edge);
 public sealed partial class WorldMap
 {
     /// The drawn roads near p as polylines with their half-widths (the map's ribbons; old maps' straight roads else).
+    (Vector2 Min, Vector2 Max)[]? roadLineBoxes;
+
     List<(Vector2[] Pts, float Half)> LocalRoads(Vector2 p, float reach)
     {
         var found = new List<(Vector2[], float)>();
         if (RoadLines.Count > 0)
         {
+            var boxes = roadLineBoxes;
             // Only the stretches that come near: a long road is cut to its runs of segments within reach.
-            foreach (var l in RoadLines)
+            for (int ri = 0; ri < RoadLines.Count; ri++)
             {
-                var run = new List<Vector2>();
-                for (int i = 0; i + 1 < l.Points.Length; i++)
+                if (boxes != null && ri < boxes.Length)
                 {
-                    bool near = SegDist(l.Points[i], l.Points[i + 1], p) < reach;
-                    if (near) { if (run.Count == 0) run.Add(l.Points[i]); run.Add(l.Points[i + 1]); }
-                    else if (run.Count > 0) { found.Add((run.ToArray(), l.Half)); run = new List<Vector2>(); }
+                    var (min, max) = boxes[ri];
+                    if (p.X + reach < min.X || p.X - reach > max.X || p.Y + reach < min.Y || p.Y - reach > max.Y) continue;
                 }
-                if (run.Count > 0) found.Add((run.ToArray(), l.Half));
+                var l = RoadLines[ri];
+                var pts = l.Points;
+                List<Vector2>? run = null;
+                for (int i = 0; i + 1 < pts.Length; i++)
+                {
+                    var a = pts[i]; var b = pts[i + 1];
+                    bool near = p.X + reach >= MathF.Min(a.X, b.X) && p.X - reach <= MathF.Max(a.X, b.X)
+                             && p.Y + reach >= MathF.Min(a.Y, b.Y) && p.Y - reach <= MathF.Max(a.Y, b.Y)
+                             && SegDist(a, b, p) < reach;
+                    if (near) { run ??= new List<Vector2>(); if (run.Count == 0) run.Add(a); run.Add(b); }
+                    else if (run is { Count: > 0 }) { found.Add((run.ToArray(), l.Half)); run.Clear(); }
+                }
+                if (run is { Count: > 0 }) found.Add((run.ToArray(), l.Half));
             }
         }
         else
@@ -70,13 +83,30 @@ public sealed partial class WorldMap
     /// Whether p stands on a road: within `keep` of its half-width (narrowed in a town's streets) from its middle.
     bool OnRoad(List<(Vector2[] Pts, float Half)> roads, Vector2 p, float keep)
     {
-        float k = keep * PlacePlan.StreetScale(streetPlans, p);
-        foreach (var (pts, half) in roads) if (LineDist(pts, p) < half * k) return true;
+        if (roads.Count == 0) return false;
+        var near = streetGrid != null ? streetGrid[StreetCell(p.Y) * streetGridSide + StreetCell(p.X)] : streetPlans;
+        float k = keep * (near != null ? PlacePlan.StreetScale(near, p) : 1f);
+        for (int i = 0; i < roads.Count; i++) if (LineDist(roads[i].Pts, p) < roads[i].Half * k) return true;
         return false;
     }
 
     /// Every town's and village's plan before its layout (their streets narrow): set by `PlanPlaces` before it lays them out.
     readonly List<PlacePlan> streetPlans = new();
+    List<PlacePlan>?[]? streetGrid;
+    int streetGridSide;
+    int StreetCell(float v) => Math.Clamp((int)MathF.Floor((v + GroundHalf) / 48f), 0, streetGridSide - 1);
+    void BuildStreetGrid()
+    {
+        streetGridSide = Math.Max(1, (int)MathF.Ceiling(2 * GroundHalf / 48f) + 1);
+        streetGrid = new List<PlacePlan>?[streetGridSide * streetGridSide];
+        foreach (var pl in streetPlans)
+        {
+            float reach = pl.Radius * 1.4f + 4f;
+            for (int gz = StreetCell(pl.Pos.Y - reach); gz <= StreetCell(pl.Pos.Y + reach); gz++)
+                for (int gx = StreetCell(pl.Pos.X - reach); gx <= StreetCell(pl.Pos.X + reach); gx++)
+                    (streetGrid[gz * streetGridSide + gx] ??= new List<PlacePlan>()).Add(pl);
+        }
+    }
 
     /// Whether a point lies inside a closed ring.
     public static bool InRing(Vector2[] ring, Vector2 p)

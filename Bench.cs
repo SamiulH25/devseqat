@@ -65,9 +65,11 @@ public static class Bench
     /// the loading screen waits for), printing ms and vertices by stage and a checksum of the result (a faster build must keep the same checksum).
     public static void World(int seed)
     {
-        var c = Ironfield.Campaign.New(seed);
-        c.Map.Season = c.SeasonIndex;
         var clock = Stopwatch.StartNew();
+        var c = Ironfield.Campaign.New(seed);
+        double campaignMs = clock.Elapsed.TotalMilliseconds;
+        c.Map.Season = c.SeasonIndex;
+        clock.Restart();
         var terrain = c.Map.BuildTerrain();
         double terrainMs = clock.Elapsed.TotalMilliseconds;
         clock.Restart();
@@ -75,10 +77,20 @@ public static class Bench
         double worldMs = clock.Elapsed.TotalMilliseconds;
         Console.WriteLine($"world bench (seed {seed}): terrain field {terrain.N}x{terrain.N}, {terrain.Foliage.Count} foliage items");
         Console.WriteLine("  " + string.Join(", ", terrain.Foliage.GroupBy(f => f.Kind).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
-        Console.WriteLine($"  map terrain {terrainMs:0} ms, world meshes {worldMs:0} ms, checksum {w.Checksum():x16}");
+        Console.WriteLine($"  campaign new {campaignMs:0} ms, map terrain {terrainMs:0} ms, world meshes {worldMs:0} ms (total CPU {campaignMs + terrainMs + worldMs:0} ms), checksum {w.Checksum():x16}");
         var size = w.Size();
         Console.WriteLine($"  {size.Tiles} culled tiles ({size.TileVerts:N0} verts), {size.AlwaysVerts:N0} verts always drawn, {size.Bytes / 1048576.0:0} MB of buffers");
         if (w.Streamed.Tiles > 0) Console.WriteLine($"  plants streamed: {w.Streamed.Items:N0} items in {w.Streamed.Tiles} tiles, built as the camera comes near");
+        if (c.Map.DesignTimes.Count > 0)
+        {
+            Console.WriteLine("  -- FromDesign --");
+            foreach (var (stage, ms) in c.Map.DesignTimes) Console.WriteLine($"  {stage,-28} {ms,8:0.0} ms");
+        }
+        Console.WriteLine("  -- BuildTerrain --");
+        foreach (var (stage, ms) in c.Map.TerrainBuildTimes) Console.WriteLine($"  {stage,-28} {ms,8:0.0} ms");
+        Console.WriteLine("  -- World meshes --");
         foreach (var (stage, ms, verts) in w.BuildTimes) Console.WriteLine($"  {stage,-28} {ms,8:0.0} ms {verts,10:N0} verts");
+        Terrain.FlushGridCacheWrites();
+        Ironfield.World.FlushCacheWrites();
     }
 }

@@ -32,6 +32,9 @@ sealed partial class World
     Task? plantTask;
     int plantFrame, plantResident;
     Vector3 plantEye;
+    /// Active map focus and prefetch radius for streamed plants (set by MapScreen so tiles build under the edge fog before panning in).
+    public Vector2 PlantFocus;
+    public float PlantPrefetchRadius;
 
     static bool Plant(FoliageKind k) => k is FoliageKind.Broadleaf or FoliageKind.Pine or FoliageKind.Bush or FoliageKind.Birch
         or FoliageKind.Shrub or FoliageKind.Tussock or FoliageKind.Heather or FoliageKind.Reed or FoliageKind.DeadTree
@@ -120,7 +123,30 @@ sealed partial class World
             }
             Send(tile);
         }
-        if (want == null) return (drawn, calls, seen);
+        var focusPt = PlantPrefetchRadius > 0 ? PlantFocus : new Vector2(plantEye.X, plantEye.Z);
+        if (want == null)
+        {
+            // Idle prefetch: quietly build tiles in the fogged ring just outside the view so panning never reveals bare ground.
+            if (!shadow && !Ui.Instant && PlantPrefetchRadius > 0 && (plantTask == null || plantTask.IsCompleted))
+            {
+                float r2 = PlantPrefetchRadius * PlantPrefetchRadius;
+                List<PlantTile>? pre = null;
+                foreach (var tile in plantTiles)
+                {
+                    if (tile.Vb != null || tile.Queued || tile.Fresh != null) continue;
+                    var mid = new Vector2((tile.Box.Min.X + tile.Box.Max.X) * 0.5f, (tile.Box.Min.Z + tile.Box.Max.Z) * 0.5f);
+                    if (Vector2.DistanceSquared(focusPt, mid) <= r2) (pre ??= new()).Add(tile);
+                }
+                if (pre != null)
+                {
+                    var preBatch = pre.OrderBy(x => Vector2.DistanceSquared(focusPt, new Vector2((x.Box.Min.X + x.Box.Max.X) * 0.5f, (x.Box.Min.Z + x.Box.Max.Z) * 0.5f)))
+                        .Take(PlantBatch / 2).ToList();
+                    foreach (var tile in preBatch) tile.Queued = true;
+                    plantTask = Task.Run(() => Parallel.ForEach(preBatch, BuildPlantTile));
+                }
+            }
+            return (drawn, calls, seen);
+        }
         if (Ui.Instant)
         {
             // A shot: build what it sees here and now.
@@ -131,8 +157,7 @@ sealed partial class World
             return (drawn, calls, seen);
         }
         if (plantTask is { IsCompleted: false }) return (drawn, calls, seen);
-        var eye = new Vector2(plantEye.X, plantEye.Z);
-        var batch = want.OrderBy(x => Vector2.DistanceSquared(eye, new Vector2((x.Box.Min.X + x.Box.Max.X) / 2, (x.Box.Min.Z + x.Box.Max.Z) / 2)))
+        var batch = want.OrderBy(x => Vector2.DistanceSquared(focusPt, new Vector2((x.Box.Min.X + x.Box.Max.X) * 0.5f, (x.Box.Min.Z + x.Box.Max.Z) * 0.5f)))
             .Take(PlantBatch).ToList();
         foreach (var tile in batch) tile.Queued = true;
         plantTask = Task.Run(() => Parallel.ForEach(batch, BuildPlantTile));

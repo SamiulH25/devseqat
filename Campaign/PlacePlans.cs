@@ -75,24 +75,43 @@ public sealed partial class WorldMap
     /// Lay out every settlement's plan from the map as built: roads, water, footprint and front.
     public List<PlacePlan> PlanPlaces()
     {
-        var plans = new List<PlacePlan>(Settlements.Count);
-        foreach (var s in Settlements)
+        RoadDist(Vector2.Zero); // ensure MapIndex is built before parallel workers read it
+        var roadBoxes = new (Vector2 Min, Vector2 Max)[RoadLines.Count];
+        for (int ri = 0; ri < RoadLines.Count; ri++)
         {
-            float nearest = Settlements.Where(o => o != s).Select(o => Vector2.Distance(o.Pos, s.Pos) - FootprintOf(o.Kind, o.Size) * 0.6f).DefaultIfEmpty(99).Min();
+            var min = new Vector2(float.MaxValue); var max = new Vector2(float.MinValue);
+            foreach (var pt in RoadLines[ri].Points) { min = Vector2.Min(min, pt); max = Vector2.Max(max, pt); }
+            roadBoxes[ri] = (min, max);
+        }
+        roadLineBoxes = roadBoxes;
+        var planArr = new PlacePlan[Settlements.Count];
+        Parallel.For(0, Settlements.Count, idx =>
+        {
+            var s = Settlements[idx];
+            float nearest = 99;
+            bool any = false;
+            for (int j = 0; j < Settlements.Count; j++)
+            {
+                if (j == idx) continue;
+                var o = Settlements[j];
+                float d = Vector2.Distance(o.Pos, s.Pos) - FootprintOf(o.Kind, o.Size) * 0.6f;
+                if (!any || d < nearest) { nearest = d; any = true; }
+            }
             float radius = MathF.Max(FootprintOf(s.Kind, s.Size) * 0.55f, MathF.Min(FootprintOf(s.Kind, s.Size), nearest * 0.85f));
-            var roads = RoadBearings(s.Pos, radius + 1.5f);
+            var roads = RoadBearings(s.Pos, radius + 1.5f, roadBoxes);
             var water = WaterBearings(s.Pos, radius * 1.15f);
             Vector2? quay = Quays.TryGetValue(s.Id, out var q) ? q.Shore : null;
             float front = roads.Length > 0 ? roads[0] : water.Length > 0 ? water[0] + MathF.PI : MathF.PI * 1.5f; // no road: turn its back on the water, else face the map's near side
-            var plan = new PlacePlan(s.Id, s.Kind, s.Size, s.Culture, s.Pos, s.Id * 31 + Seed, radius)
+            planArr[idx] = new PlacePlan(s.Id, s.Kind, s.Size, s.Culture, s.Pos, s.Id * 31 + Seed, radius)
             {
                 Roads = roads, Water = water, Front = front, Doorstep = DoorstepOf(s.Pos, front, radius), Quay = quay,
             };
-            plans.Add(plan);
-        }
+        });
+        var plans = planArr.ToList();
         // Towns and villages are laid out after every plan is known (a street narrows by any town it runs through), in parallel.
         streetPlans.Clear();
         streetPlans.AddRange(plans.Where(p => p.Kind != SettlementKind.Castle));
+        BuildStreetGrid();
         basePlans.Clear();
         basePlans.AddRange(plans);
         RoadDist(Vector2.Zero); // the look-up grid, built before the workers read it
@@ -114,7 +133,7 @@ public sealed partial class WorldMap
 
     /// The roads that cross a circle round p, as bearings, the busiest first (a town road before a village track, then by
     /// how straight it runs out). Rays every 7.5 degrees; neighbouring hits are one road.
-    float[] RoadBearings(Vector2 p, float r)
+    float[] RoadBearings(Vector2 p, float r, (Vector2 Min, Vector2 Max)[] roadBoxes)
     {
         const int N = 48;
         var hit = new bool[N];
@@ -128,7 +147,21 @@ public sealed partial class WorldMap
             while (len < N && hit[(i + len) % N]) len++;
             float b = (i + (len - 1) / 2f) * MathF.Tau / N;
             var at = p + PlacePlan.Dir(b) * r;
-            bool village = RoadLines.Count > 0 && RoadLines.MinBy(l => LineDist(l.Points, at)).Village;
+            bool village = false;
+            if (RoadLines.Count > 0)
+            {
+                float bestD = float.MaxValue;
+                for (int ri = 0; ri < RoadLines.Count; ri++)
+                {
+                    var (min, max) = roadBoxes[ri];
+                    float dx = at.X < min.X ? min.X - at.X : at.X > max.X ? at.X - max.X : 0;
+                    if (dx >= bestD) continue;
+                    float dy = at.Y < min.Y ? min.Y - at.Y : at.Y > max.Y ? at.Y - max.Y : 0;
+                    if (dx * dx + dy * dy >= bestD * bestD) continue;
+                    float d = LineDist(RoadLines[ri].Points, at);
+                    if (d < bestD) { bestD = d; village = RoadLines[ri].Village; }
+                }
+            }
             found.Add((MathHelper.WrapAngle(b), (village ? 0 : 10) + (RoadDist(p + PlacePlan.Dir(b) * r * 1.6f) < 2 ? 1 : 0)));
         }
         return found.OrderByDescending(f => f.Weight).Select(f => f.Bearing).ToArray();

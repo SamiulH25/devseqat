@@ -293,6 +293,8 @@ public sealed partial class Terrain
     /// Field plots round the settlements (campaign map, layout 4) and the season they were drawn for (-1: a battlefield).
     public readonly List<FieldPlot> Fields = new();
     public int MapSeason = -1;
+    /// Optional cache key for static designed maps (layout + season + world JSON hash); null for generated maps/battles.
+    public string? CacheKey;
     /// The ground's size: half its side, the spacing of its vertices, and the vertices per side (2 * Half / Step + 1).
     public readonly float Half, Step;
     public readonly int N;
@@ -326,8 +328,11 @@ public sealed partial class Terrain
     /// How deep the water is at p (0 on dry land; shallow at a ford).
     public float WaterDepth(Vector2 p)
     {
-        foreach (var r in Rivers)
+        for (int i = 0; i < Rivers.Count; i++)
+        {
+            var r = Rivers[i];
             if (r.Within(p, r.Width / 2)) return r.AtBridge(p) ? 0 : r.AtFord(p) ? 0.3f : r.Depth;
+        }
         if (Layout == FieldLayout.Shore && customHeight == null && SeaLevel is float sea && AtSea(p)) return MathF.Max(0, sea - Height(p));
         return 0;
     }
@@ -338,7 +343,7 @@ public sealed partial class Terrain
 
     /// A campaign map: heights, roads, foliage and settlements all given; no grass, overview covers everything.
     /// `extent` is half the side of the ground (WorldMap.Extent); `step` its vertex spacing.
-    public Terrain(int seed, float extent, float step, Func<float, float, float> height, Func<Vector2, float> roadDist, IEnumerable<Foliage> foliage, Func<Vector2, Vector3, Vector3>? tint, IEnumerable<River>? rivers = null)
+    public Terrain(int seed, float extent, float step, Func<float, float, float> height, Func<Vector2, float> roadDist, IEnumerable<Foliage> foliage, Func<Vector2, Vector3, Vector3>? tint, IEnumerable<River>? rivers = null, string? heightCacheKey = null)
     {
         if (rivers != null) Rivers.AddRange(rivers);
         Seed = seed;
@@ -354,13 +359,63 @@ public sealed partial class Terrain
         Grass = false;
         MinimapRange = Half;
         for (int i = 0; i < buckets.Length; i++) buckets[i] = new List<int>();
-        RawHeight(0, 0); // builds the map's look-up grids once, before the rows below read them in parallel
-        Parallel.For(0, N, z => // the map's height is a pure function of the point: each core takes some rows
+        if (!TryLoadGridCache(heightCacheKey, grid, N))
         {
-            for (int x = 0; x < N; x++)
-                grid[z * N + x] = RawHeight(-Half + x * Step, -Half + z * Step);
-        });
+            RawHeight(0, 0); // builds the map's look-up grids once, before the rows below read them in parallel
+            Parallel.For(0, N, z => // the map's height is a pure function of the point: each core takes some rows
+            {
+                for (int x = 0; x < N; x++)
+                    grid[z * N + x] = RawHeight(-Half + x * Step, -Half + z * Step);
+            });
+            SaveGridCacheAsync(heightCacheKey, grid, N);
+        }
         foreach (var f in foliage) Add(f);
+    }
+
+    static Task? lastGridWrite;
+    internal static void FlushGridCacheWrites() { try { lastGridWrite?.Wait(); } catch { } }
+
+    static string? GridCachePath(string? key, int n)
+    {
+        if (string.IsNullOrEmpty(key) || Environment.GetEnvironmentVariable("IRONFIELD_NO_CACHE") == "1") return null;
+        var saves = CampaignState.SaveDir;
+        var parent = Path.GetDirectoryName(saves.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        return Path.Combine(string.IsNullOrEmpty(parent) ? saves : parent, "cache", $"height-v1-{key}-{n}.bin");
+    }
+
+    static bool TryLoadGridCache(string? key, float[] grid, int n)
+    {
+        var path = GridCachePath(key, n);
+        if (path == null || !File.Exists(path)) return false;
+        try
+        {
+            var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(grid.AsSpan());
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
+            if (fs.Length != bytes.Length) return false;
+            int off = 0;
+            while (off < bytes.Length) { int r = fs.Read(bytes[off..]); if (r <= 0) return false; off += r; }
+            return true;
+        }
+        catch { return false; }
+    }
+
+    static void SaveGridCacheAsync(string? key, float[] grid, int n)
+    {
+        var path = GridCachePath(key, n);
+        if (path == null || File.Exists(path)) return;
+        var copy = (float[])grid.Clone();
+        lastGridWrite = Task.Run(() =>
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                var tmp = path + "." + Environment.ProcessId + ".tmp";
+                using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+                    fs.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(copy.AsSpan()));
+                File.Move(tmp, path, overwrite: true);
+            }
+            catch { }
+        });
     }
 
     Terrain(int seed, bool flat, TerrainParams p, Fortress? wall = null)

@@ -98,15 +98,31 @@ float Masonry(vec3 w, vec3 n, float dist)
 
 // Distance fog, thinner on high ground, tinted warm toward the sun.
 // FogParams: x = start, y = end, z = how much fog remains 40 m up.
+// MapFog: xy = active map focus on the ground, z = inner radius (clear), w = outer radius (full mist; 0 = off).
 vec3 Fog(vec3 col, vec3 world)
 {
     vec3 v = world - CameraPos;
     float d = length(v);
-    float f = clamp((d - FogParams.x) / (FogParams.y - FogParams.x), 0.0, 1.0);
+    float f = clamp((d - FogParams.x) / max(FogParams.y - FogParams.x, 1.0), 0.0, 1.0);
     f = f * f * (3.0 - 2.0 * f);
-    f *= mix(1.0, FogParams.z, clamp(world.y / 40.0, 0.0, 1.0));
+    float fDist = f * mix(1.0, FogParams.z, clamp(world.y / 40.0, 0.0, 1.0));
+    fDist = mix(fDist, f, smoothstep(0.75, 1.0, f)); // let tall peaks finish fading before the far clip plane
+    float edge = 0.0;
+    if (MapFog.w > 0.0)
+    {
+        float r = length(world.xz - MapFog.xy);
+        vec2 wp = world.xz * 0.012 + Wind.xy * Time * 0.012;
+        float billow = (Noise2(wp) * 0.65 + Noise2(wp * 2.4 + vec2(5.3, 1.7)) * 0.35) - 0.5;
+        float span = max(MapFog.w - MapFog.z, 1.0);
+        edge = clamp((r + billow * span * 0.34 - MapFog.z) / span, 0.0, 1.0);
+        edge = edge * edge * (3.0 - 2.0 * edge);
+        edge = clamp(edge * (0.88 + 0.24 * Noise2(wp * 1.6 + vec2(11.1, 3.7))), 0.0, 1.0);
+    }
+    float fogAmt = max(fDist, edge);
     float sun = pow(max(dot(v / max(d, 0.001), -SunDir), 0.0), 8.0);
-    return mix(col, FogColor + SunColor * sun * 0.25, f);
+    vec3 nightTint = mix(FogColor, SkyColor * 0.85, Look.z * 0.35);
+    vec3 mistCol = mix(FogColor, nightTint * 0.94 + SkyColor * 0.12, edge * 0.65) + SunColor * sun * 0.22 * (1.0 - Look.z * 0.7);
+    return mix(col, mistCol, fogAmt);
 }
 
 #endif

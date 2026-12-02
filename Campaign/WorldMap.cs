@@ -89,7 +89,8 @@ public sealed partial class WorldMap
     readonly List<(Vector2 C, float R, float H)> hills = new();
     /// The look-up grid for ProvinceAt, RoadDist and RiverDist, built on first use (once the roads and rivers are laid).
     MapIndex? index;
-    MapIndex Index => index ??= new MapIndex(Provinces, Roads, Rivers, GroundHalf + 64);
+    static readonly List<Province> NoProvinces = new();
+    MapIndex Index => index ??= new MapIndex(cellProvince != null ? NoProvinces : Provinces, Roads, Rivers, GroundHalf + 64);
     MapIndex? ridgeIndex;
     MapIndex RidgeIndex => ridgeIndex ??= new MapIndex(new List<Province>(), new List<(Vector2, Vector2)>(), Ridges, GroundHalf + 64);
 
@@ -488,26 +489,38 @@ public sealed partial class WorldMap
 
     public float Height(float x, float z)
     {
+        var at = new Vector2(x, z);
         float h = LandHeight(x, z);
-        foreach (var r in Rivers)
+        for (int i = 0; i < Rivers.Count; i++)
         {
-            var at = new Vector2(x, z);
+            var r = Rivers[i];
             if (r.Within(at, r.CarveReach)) h -= r.Carve(at, r.Dist(at)); // the grid first: a full Dist only beside the river
         }
-        foreach (var l in Lakes) h -= l.Carve(new Vector2(x, z));
+        for (int i = 0; i < Lakes.Count; i++)
+        {
+            var l = Lakes[i];
+            float reach = l.Radius * 1.4f + 4f;
+            float dx = x - l.Center.X, dz = z - l.Center.Y;
+            if (dx * dx + dz * dz < reach * reach) h -= l.Carve(at);
+        }
         return h;
     }
 
     /// The land before rivers and lakes cut into it (what roads are routed over: the water is barred to them anyway).
     float LandHeight(float x, float z)
     {
+        if (Designed) return DesignedHeight(x, z);
         float h = Terrain.Noise(x * 0.012f, z * 0.012f, Seed) * 3 + Terrain.Noise(x * 0.035f, z * 0.035f, Seed + 1) * 0.8f;
-        foreach (var (c, r, hh) in hills)
+        for (int i = 0; i < hills.Count; i++)
         {
-            float d = Vector2.Distance(new Vector2(x, z), c) / r;
-            if (d < 1) h += hh * (1 - d * d) * (1 - d * d);
+            var (c, r, hh) = hills[i];
+            float dx = x - c.X, dz = z - c.Y;
+            if (dx * dx + dz * dz < r * r)
+            {
+                float d = MathF.Sqrt(dx * dx + dz * dz) / r;
+                if (d < 1) h += hh * (1 - d * d) * (1 - d * d);
+            }
         }
-        if (Designed) return DesignedHeight(x, z, h);
         float edge = MathF.Max(MathF.Abs(x), MathF.Abs(z));
         float t = Math.Clamp((edge - (ExtentUsed - 10)) / (GroundHalf - ExtentUsed + 10), 0, 1);
         if (Layout >= 4) // graded: rolling foothills first, then the range climbing to its peaks (no wall at the edge of the land)
@@ -523,9 +536,8 @@ public sealed partial class WorldMap
 
     /// A designed map's land: the ground and ridges as anywhere, sinking to a sea floor across the shore (no mountain rim:
     /// the sea closes this world).
-    float DesignedHeight(float x, float z, float h)
+    float DesignedHeight(float x, float z)
     {
-        if (Ridges.Count > 0) h += RidgeHeight(new Vector2(x, z)) * (0.85f + 0.3f * Terrain.Noise(x * 0.05f, z * 0.05f, Seed + 3));
         float land = Landness(new Vector2(x, z));
         // Across the shore (blurred landness 0 to 1): the sea floor, a shelf rising to the shallows, a gentle beach at the
         // drawn coast (land 0.5), then a bank up to the land's own height.
@@ -535,6 +547,18 @@ public sealed partial class WorldMap
         // sheer to its beach.
         float lift = cliffs.Count + uplands.Count > 0 ? Relief(x, z) * Up(0.3f, 0.5f) : 0;
         if (land < 0.86f) return MathHelper.Lerp(BeachLow, BeachHigh, (land - 0.25f) / 0.61f) + lift;
+        float h = Terrain.Noise(x * 0.012f, z * 0.012f, Seed) * 3 + Terrain.Noise(x * 0.035f, z * 0.035f, Seed + 1) * 0.8f;
+        for (int i = 0; i < hills.Count; i++)
+        {
+            var (c, r, hh) = hills[i];
+            float dx = x - c.X, dz = z - c.Y;
+            if (dx * dx + dz * dz < r * r)
+            {
+                float d = MathF.Sqrt(dx * dx + dz * dz) / r;
+                if (d < 1) h += hh * (1 - d * d) * (1 - d * d);
+            }
+        }
+        if (Ridges.Count > 0) h += RidgeHeight(new Vector2(x, z)) * (0.85f + 0.3f * Terrain.Noise(x * 0.05f, z * 0.05f, Seed + 3));
         return MathHelper.Lerp(BeachHigh, h + LandRise, Up(0.86f, 0.99f)) + lift;
     }
 
@@ -556,33 +580,47 @@ public sealed partial class WorldMap
     public Vector3 Tint(Vector2 p, Vector3 ground)
     {
         var land = Lands.Of(ProvinceAt(p).Kind);
-        var c = ground * KindTint(p, land);
-        if (land.Wash.W > 0) // sand and frost: drawn toward a colour of their own, mottled
-            c = Vector3.Lerp(c, new Vector3(land.Wash.X, land.Wash.Y, land.Wash.Z) * (0.93f + 0.14f * Terrain.Noise(p.X * 0.11f, p.Y * 0.11f, Seed + 14)), land.Wash.W);
-        float rim = RimAt(MathF.Max(MathF.Abs(p.X), MathF.Abs(p.Y)));
-        if (rim > 0)
+        float sand = 0;
+        if (Designed)
         {
-            float n = Terrain.Noise(p.X * 0.08f, p.Y * 0.08f, Seed + 6), h = Height(p.X, p.Y);
-            // A graded range: warm brown foothills, warm grey rock, cool blue-grey heights; strata bands, and gullies
-            // (steep ground) darker so the faces read as modelled rock rather than one flat grey.
-            float up = Math.Clamp(h / 34, 0, 1), strata = Ridged(p.X * 0.05f + h * 0.08f, p.Y * 0.05f, Seed + 9);
-            var rock = Vector3.Lerp(new Vector3(0.5f, 0.45f, 0.36f), new Vector3(0.56f, 0.53f, 0.49f), MathHelper.SmoothStep(0, 1, up * 1.6f));
-            rock = Vector3.Lerp(rock, new Vector3(0.5f, 0.54f, 0.6f), MathHelper.SmoothStep(0, 1, (up - 0.5f) * 2));
-            float steep = Math.Clamp((MathF.Abs(Height(p.X + 1, p.Y) - Height(p.X - 1, p.Y)) + MathF.Abs(Height(p.X, p.Y + 1) - Height(p.X, p.Y - 1))) / 3.5f, 0, 1);
-            rock *= (0.82f + 0.3f * n) * (1.04f - 0.3f * steep) * (0.94f + 0.12f * strata);
-            var foot = Vector3.Lerp(c, new Vector3(0.42f, 0.44f, 0.27f), 0.5f); // scrubby foothills between grass and rock
-            c = Vector3.Lerp(c, foot, MathHelper.SmoothStep(0, 1, rim * 6));
-            c = Vector3.Lerp(c, rock, MathHelper.SmoothStep(0, 1, rim * 3 - 0.3f));
-            float snow = Math.Clamp((h - 30 + 4 * n) / 8, 0, 1) * MathHelper.SmoothStep(0, 1, rim * 1.6f) * (1 - 0.6f * steep); // snow slides off the steep faces
-            c = Vector3.Lerp(c, new Vector3(0.9f, 0.92f, 0.95f), snow);
+            float ln = Landness(p) + (Terrain.Noise(p.X * 0.15f, p.Y * 0.15f, Seed + 13) - 0.5f) * 0.08f;
+            sand = MathHelper.SmoothStep(1, 0, Math.Clamp((ln - 0.84f) / 0.14f, 0, 1));
         }
-        if (Designed) // the beach: pale sand from the shallows up the low shore, wet and darker at the water's edge
+        Vector3 c;
+        if (sand >= 1f)
         {
-            // Sand by how near the coast (landness), so the beach is a band a few metres wide whatever the bank's slope.
-            float sh = Height(p.X, p.Y), ln = Landness(p) + (Terrain.Noise(p.X * 0.15f, p.Y * 0.15f, Seed + 13) - 0.5f) * 0.08f;
-            float sand = MathHelper.SmoothStep(1, 0, Math.Clamp((ln - 0.84f) / 0.14f, 0, 1)); // sand up the bank, the marram on it // graded into the grass
+            float sh = Height(p.X, p.Y);
             var beach = Vector3.Lerp(new Vector3(0.52f, 0.46f, 0.36f), new Vector3(0.93f, 0.84f, 0.64f), Math.Clamp((sh - BeachLow) / (BeachHigh - BeachLow + 0.4f), 0, 1));
-            c = Vector3.Lerp(c, beach * (0.94f + 0.12f * Terrain.Noise(p.X * 0.2f, p.Y * 0.2f, Seed + 12)), sand);
+            c = beach * (0.94f + 0.12f * Terrain.Noise(p.X * 0.2f, p.Y * 0.2f, Seed + 12));
+        }
+        else
+        {
+            c = ground * KindTint(p, land);
+            if (land.Wash.W > 0) // sand and frost: drawn toward a colour of their own, mottled
+                c = Vector3.Lerp(c, new Vector3(land.Wash.X, land.Wash.Y, land.Wash.Z) * (0.93f + 0.14f * Terrain.Noise(p.X * 0.11f, p.Y * 0.11f, Seed + 14)), land.Wash.W);
+            float rim = RimAt(MathF.Max(MathF.Abs(p.X), MathF.Abs(p.Y)));
+            if (rim > 0)
+            {
+                float n = Terrain.Noise(p.X * 0.08f, p.Y * 0.08f, Seed + 6), h = Height(p.X, p.Y);
+                // A graded range: warm brown foothills, warm grey rock, cool blue-grey heights; strata bands, and gullies
+                // (steep ground) darker so the faces read as modelled rock rather than one flat grey.
+                float up = Math.Clamp(h / 34, 0, 1), strata = Ridged(p.X * 0.05f + h * 0.08f, p.Y * 0.05f, Seed + 9);
+                var rock = Vector3.Lerp(new Vector3(0.5f, 0.45f, 0.36f), new Vector3(0.56f, 0.53f, 0.49f), MathHelper.SmoothStep(0, 1, up * 1.6f));
+                rock = Vector3.Lerp(rock, new Vector3(0.5f, 0.54f, 0.6f), MathHelper.SmoothStep(0, 1, (up - 0.5f) * 2));
+                float steep = Math.Clamp((MathF.Abs(Height(p.X + 1, p.Y) - Height(p.X - 1, p.Y)) + MathF.Abs(Height(p.X, p.Y + 1) - Height(p.X, p.Y - 1))) / 3.5f, 0, 1);
+                rock *= (0.82f + 0.3f * n) * (1.04f - 0.3f * steep) * (0.94f + 0.12f * strata);
+                var foot = Vector3.Lerp(c, new Vector3(0.42f, 0.44f, 0.27f), 0.5f); // scrubby foothills between grass and rock
+                c = Vector3.Lerp(c, foot, MathHelper.SmoothStep(0, 1, rim * 6));
+                c = Vector3.Lerp(c, rock, MathHelper.SmoothStep(0, 1, rim * 3 - 0.3f));
+                float snow = Math.Clamp((h - 30 + 4 * n) / 8, 0, 1) * MathHelper.SmoothStep(0, 1, rim * 1.6f) * (1 - 0.6f * steep); // snow slides off the steep faces
+                c = Vector3.Lerp(c, new Vector3(0.9f, 0.92f, 0.95f), snow);
+            }
+            if (sand > 0) // the beach: pale sand from the shallows up the low shore, wet and darker at the water's edge
+            {
+                float sh = Height(p.X, p.Y);
+                var beach = Vector3.Lerp(new Vector3(0.52f, 0.46f, 0.36f), new Vector3(0.93f, 0.84f, 0.64f), Math.Clamp((sh - BeachLow) / (BeachHigh - BeachLow + 0.4f), 0, 1));
+                c = Vector3.Lerp(c, beach * (0.94f + 0.12f * Terrain.Noise(p.X * 0.2f, p.Y * 0.2f, Seed + 12)), sand);
+            }
         }
         if (Ridges.Count > 0 && RidgeDist(p) is float rd && rd < Ridges[0].Width) c = Vector3.Lerp(c, new Vector3(0.62f, 0.6f, 0.58f), 0.6f * (1 - rd / Ridges[0].Width)); // bare rock
         // Summer dries the grass, autumn browns it, winter lies white (more so on high ground; roads show through).
@@ -633,8 +671,35 @@ public sealed partial class WorldMap
     }
     float NearestSettlementDist(Vector2 p) => NearestSettlement(p).Dist;
 
+    static string DesignFileHash(int layout)
+    {
+        string file = layout >= DraftLayout ? "world6.json" : "world.json";
+        foreach (var root in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            var path = Path.Combine(root, "Data", file);
+            if (!File.Exists(path)) continue;
+            var fi = new FileInfo(path);
+            ulong h = 1469598103934665603UL;
+            h = (h ^ (ulong)fi.Length) * 1099511628211UL;
+            h = (h ^ (ulong)fi.LastWriteTimeUtc.Ticks) * 1099511628211UL;
+            return $"{h:x12}";
+        }
+        return "0";
+    }
+
+    /// Sub-stage timings from the last `BuildTerrain` call (`--world-bench`).
+    public readonly List<(string Stage, double Ms)> TerrainBuildTimes = new();
+
     public Terrain BuildTerrain()
     {
+        TerrainBuildTimes.Clear();
+        long tMark = System.Diagnostics.Stopwatch.GetTimestamp();
+        void Mark(string stage)
+        {
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            TerrainBuildTimes.Add((stage, System.Diagnostics.Stopwatch.GetElapsedTime(tMark, now).TotalMilliseconds));
+            tMark = now;
+        }
         var rng = new Random(Seed + 7);
         var foliage = new List<Foliage>();
         float span = ExtentUsed / LegacyExtent, grow0 = MathF.Sqrt(span);
@@ -651,6 +716,7 @@ public sealed partial class WorldMap
         float half = GroundHalf - 6;
         var fields = Layout >= 4 ? LayFields(span) : new List<FieldPlot>();
         var fieldCells = FieldCells(fields);
+        Mark("fields + cells");
         var standRng = new Random(Seed * 5 + 3); // layout 4 woods: their own dice
         float keepOff = 9 * (Designed ? MathF.Sqrt(span) : span); // the drawn map's places stand close: woods come within half the generated maps' margin
         const float Cell = 32f;
@@ -716,6 +782,7 @@ public sealed partial class WorldMap
             && !InField(fieldCells, p, 1.5f);
         bool Open(Vector2 p) => Landness(p) > 0.95f && RoadDist(p) > 2.5f && Ground(p);
         bool Clear(Vector2 p) => Open(p) && !NearSettlement(p);
+        Mark("spatial grids");
         foreach (var f in fields.Where(f => f.Kind == FieldKind.Orchard)) // rows of small round fruit trees
         {
             var orng = new Random(f.Seed);
@@ -772,9 +839,12 @@ public sealed partial class WorldMap
                     foliage.Add(new Foliage(FoliageKind.Pine, pos, (2.2f + rng.NextSingle()) * grow0 * near, 0, rng.Next()));
                 }
             }
+        Mark("stands + ridges");
         if (Designed) DressEdges(grow0, Ground, foliage); // the shore and the roadsides (WorldEdges.cs), before the cover so it keeps clear of them
+        Mark("dress edges");
         _ = RidgeIndex;
         if (Designed) Dress(grow0, Open, foliage); // woods and small cover between the stands (WorldDress.cs)
+        Mark("dress cover");
         for (int i = 0; i < (Designed ? 0 : 260); i++) // pines on the mountain rim (a designed map has the sea instead)
         {
             float rimHalf = GroundHalf - 4;
@@ -785,6 +855,7 @@ public sealed partial class WorldMap
         placeFields = fieldCells;
         placeTrees = TreeCells(foliage);
         var plans = PlanPlaces(); // the places' footprints (docs/archive/SETTLEMENTS.md): nothing else grows inside them
+        Mark("plan places");
         var outer = plans.SelectMany(pl => pl.Lots.Where(l => l.W > 0 && l.Use is not (LotUse.Camp or LotUse.Fire or LotUse.Engine) && Vector2.Distance(l.Pos, pl.Pos) > pl.Radius - 1)).ToList(); // sheds, yurts, mills, suburbs and works out past the footprint (a siege camp pitches round the trees)
         var planGrid = MakeGrid(plans, pl => pl.Pos, pl => pl.Radius + 0.8f);
         var outerGrid = MakeGrid(outer, l => l.Pos, l => (l.W + l.D) / 2 + 0.8f);
@@ -796,7 +867,15 @@ public sealed partial class WorldMap
             if (outerGrid[idx] is { } ots) foreach (var l in ots) if (Vector2.Distance(l.Pos, f.Pos) < (l.W + l.D) / 2 + 0.8f) return true;
             return false;
         });
-        var terrain = new Terrain(Seed, GroundHalf, ExtentUsed < Extent ? LegacyStep : Step, Height, RoadDist, foliage, Tint, Rivers) { Own = OwnColour, ThingScale = ThingScale };
+        Mark("prune footprints");
+        string? designHash = Designed ? DesignFileHash(Layout) : null;
+        string? heightKey = designHash != null ? $"l{Layout}-s{Seed}-{designHash}" : null;
+        var terrain = new Terrain(Seed, GroundHalf, ExtentUsed < Extent ? LegacyStep : Step, Height, RoadDist, foliage, Tint, Rivers, heightKey)
+        {
+            Own = OwnColour, ThingScale = ThingScale,
+            CacheKey = designHash != null ? $"l{Layout}-s{Seed}-sn{Season}-{designHash}" : null,
+        };
+        Mark("terrain heightfield");
         terrain.Places.AddRange(plans);
         terrain.RoadLines.AddRange(RoadLines);
         terrain.Lakes.AddRange(Lakes);

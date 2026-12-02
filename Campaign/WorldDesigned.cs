@@ -69,8 +69,15 @@ public sealed partial class WorldMap
     {
         Vector2 best = p, dir = Vector2.UnitX;
         float bd = float.MaxValue;
-        foreach (var (a, b) in Roads)
+        for (int i = 0; i < Roads.Count; i++)
         {
+            var (a, b) = Roads[i];
+            float minX = MathF.Min(a.X, b.X), maxX = MathF.Max(a.X, b.X);
+            float dx = p.X < minX ? minX - p.X : p.X > maxX ? p.X - maxX : 0;
+            if (dx * dx >= bd) continue;
+            float minY = MathF.Min(a.Y, b.Y), maxY = MathF.Max(a.Y, b.Y);
+            float dy = p.Y < minY ? minY - p.Y : p.Y > maxY ? p.Y - maxY : 0;
+            if (dx * dx + dy * dy >= bd) continue;
             var ab = b - a;
             float len2 = ab.LengthSquared();
             float t = len2 > 0 ? Math.Clamp(Vector2.Dot(p - a, ab) / len2, 0, 1) : 0;
@@ -86,8 +93,12 @@ public sealed partial class WorldMap
         return best + side * 5;
     }
 
+    /// Sub-stage timings from `FromDesign` (`--world-bench`).
+    public readonly List<(string Stage, double Ms)> DesignTimes = new();
+
     static WorldMap FromDesign(WorldDesign d, int realms, int layout = DesignLayout)
     {
+        long dMark = System.Diagnostics.Stopwatch.GetTimestamp();
         var m = new WorldMap(DesignSeed) { ExtentUsed = d.Extent * DesignScale, Layout = layout, DesignCell = 2 * MathF.Sqrt(MathF.Max(1, d.Warp)), SeaCell = 6 * MathF.Sqrt(MathF.Max(1, d.Warp)), drawnWarp = MathF.Max(1, d.Warp) };
         var rng = new Random(DesignSeed);
         var namer = new PlaceNamer(Names.Get(), DesignSeed);
@@ -106,8 +117,12 @@ public sealed partial class WorldMap
             landOf[p.Id] = (short)m.Provinces.Count;
             m.Provinces.Add(new Province { Id = m.Provinces.Count, Name = namer.Next(Factions.CultureOf(f)), Kind = p.Kind, Center = Drawn(p.X, p.Y), Faction = f });
         }
+        void DMark(string s) { long now = System.Diagnostics.Stopwatch.GetTimestamp(); m.DesignTimes.Add((s, System.Diagnostics.Stopwatch.GetElapsedTime(dMark, now).TotalMilliseconds)); dMark = now; }
+        DMark("init + provinces");
         m.BuildGrid(d, landOf);
+        DMark("BuildGrid");
         m.LinkNeighbours();
+        DMark("LinkNeighbours");
 
         // Settlements as drawn, each in the province its place falls in.
         foreach (var s in d.Settlements)
@@ -124,8 +139,11 @@ public sealed partial class WorldMap
             });
         }
         m.DesignRelief(d); // before the roads: the links the drawing left out must not run up a cliff (OverLand, WS3)
+        DMark("DesignRelief");
         m.DesignRoads(d);
+        DMark("DesignRoads");
         m.DesignSeaLanes(d);
+        DMark("DesignSeaLanes");
         // A river's bends and its berth round places are in plain units, as on layout 5 (span / warp = layout 5's span): on the
         // 4x draft, span-sized berths (150 units) pushed rivers off their drawn lines and through the gorges' walls.
         foreach (var r in d.Rivers) m.Rivers.Add(m.DesignRiver(r, rng, span / MathF.Max(1, d.Warp)));
@@ -149,16 +167,21 @@ public sealed partial class WorldMap
         }
         m.ridgeIndex = null;
         foreach (var l in d.Lakes) m.Lakes.Add(new Lake(Drawn(l.X, l.Y), l.Radius * DesignScale, DesignSeed * 31 + l.Id));
+        DMark("rivers+hills+ridges+lakes");
         m.PlaceLakes(new Random(DesignSeed * 31 + 7), span, ponds: true);
+        DMark("PlaceLakes(ponds)");
         m.LayRoads(true);
+        DMark("LayRoads");
         foreach (var s in d.Sites)
         {
             var pos = Drawn(s.X, s.Y);
             if (Campaign.RoadSiteKinds.Contains(s.Kind)) pos = m.Roadside(pos); // the roads were routed since they were drawn
             m.Sites.Add(new Site { Id = m.Sites.Count, Province = m.DesignProvinceAt(pos).Id, Kind = s.Kind, Pos = pos, Name = s.Name });
         }
+        DMark("Sites+Roadside");
         _ = m.Index; // build the look-up grid now, behind the loading screen: the generated maps' site placing builds it, this map's
                      // drawn sites do not, and the first campaign tick stalled 0.8 s building it (docs/archive/WORLDMAP.md WM4)
+        DMark("MapIndex");
         return m;
     }
 
@@ -191,17 +214,19 @@ public sealed partial class WorldMap
             }
         });
         // The sea's cells take the land province nearest them over the grid (a breadth-first fill from the shore).
-        var queue = new Queue<int>();
+        var queue = new int[n * n];
+        int qHead = 0, qTail = 0;
         var shore = new int[n * n];
-        for (int i = 0; i < prov.Length; i++) if (prov[i] >= 0) { queue.Enqueue(i); shore[i] = i; }
-        while (queue.Count > 0)
+        for (int i = 0; i < prov.Length; i++) if (prov[i] >= 0) { queue[qTail++] = i; shore[i] = i; }
+        while (qHead < qTail)
         {
-            int i = queue.Dequeue(), x = i % n, z = i / n;
-            void Visit(int j) { if (prov[j] < 0) { prov[j] = prov[i]; shore[j] = shore[i]; queue.Enqueue(j); } }
-            if (x > 0) Visit(i - 1);
-            if (x < n - 1) Visit(i + 1);
-            if (z > 0) Visit(i - n);
-            if (z < n - 1) Visit(i + n);
+            int i = queue[qHead++], x = i % n, z = i / n;
+            short pId = prov[i];
+            int sh = shore[i];
+            if (x > 0 && prov[i - 1] < 0) { prov[i - 1] = pId; shore[i - 1] = sh; queue[qTail++] = i - 1; }
+            if (x < n - 1 && prov[i + 1] < 0) { prov[i + 1] = pId; shore[i + 1] = sh; queue[qTail++] = i + 1; }
+            if (z > 0 && prov[i - n] < 0) { prov[i - n] = pId; shore[i - n] = sh; queue[qTail++] = i - n; }
+            if (z < n - 1 && prov[i + n] < 0) { prov[i + n] = pId; shore[i + n] = sh; queue[qTail++] = i + n; }
         }
         // Land fraction, box-blurred twice over three cells each way: a shore some 12 units wide.
         var land = new float[n * n];
@@ -211,7 +236,21 @@ public sealed partial class WorldMap
         cellSea = sea;
         cellLand = land;
         cellShore = shore;
-        LandShare = MathF.Max(0.05f, (float)(sea.Where((s, i) => !s && InExtent(i)).Count() / (double)Enumerable.Range(0, n * n).Count(InExtent)));
+        int landIn = 0, totalIn = 0;
+        for (int z = 0; z < n; z++)
+        {
+            float wz = gridOrigin + (z + 0.5f) * DesignCell;
+            if (MathF.Abs(wz) > ExtentUsed) continue;
+            int row = z * n;
+            for (int x = 0; x < n; x++)
+            {
+                float wx = gridOrigin + (x + 0.5f) * DesignCell;
+                if (MathF.Abs(wx) > ExtentUsed) continue;
+                totalIn++;
+                if (!sea[row + x]) landIn++;
+            }
+        }
+        LandShare = MathF.Max(0.05f, (float)(landIn / (double)totalIn));
         lock (gridCacheLock) gridCache = (d, prov, sea, land, shore, LandShare);
         index = null;
     }
@@ -241,26 +280,28 @@ public sealed partial class WorldMap
     {
         var tmp = new float[n * n];
         var dst = new float[n * n];
-        for (int z = 0; z < n; z++)
+        int span = 2 * r + 1;
+        Parallel.For(0, n, z =>
         {
+            int row = z * n;
             float sum = 0;
-            for (int x = -r; x <= r; x++) sum += src[z * n + Math.Clamp(x, 0, n - 1)];
+            for (int x = -r; x <= r; x++) sum += src[row + Math.Clamp(x, 0, n - 1)];
             for (int x = 0; x < n; x++)
             {
-                tmp[z * n + x] = sum / (2 * r + 1);
-                sum += src[z * n + Math.Min(n - 1, x + r + 1)] - src[z * n + Math.Max(0, x - r)];
+                tmp[row + x] = sum / span;
+                sum += src[row + Math.Min(n - 1, x + r + 1)] - src[row + Math.Max(0, x - r)];
             }
-        }
-        for (int x = 0; x < n; x++)
+        });
+        Parallel.For(0, n, x =>
         {
             float sum = 0;
             for (int z = -r; z <= r; z++) sum += tmp[Math.Clamp(z, 0, n - 1) * n + x];
             for (int z = 0; z < n; z++)
             {
-                dst[z * n + x] = sum / (2 * r + 1);
+                dst[z * n + x] = sum / span;
                 sum += tmp[Math.Min(n - 1, z + r + 1) * n + x] - tmp[Math.Max(0, z - r) * n + x];
             }
-        }
+        });
         return dst;
     }
 
@@ -492,7 +533,7 @@ public sealed partial class WorldMap
         bool Ends(Settlement s) => Roads.Any(r => Vector2.DistanceSquared(r.A, s.Pos) < 1 || Vector2.DistanceSquared(r.B, s.Pos) < 1);
         foreach (var v in Settlements.Where(s => s.Kind == SettlementKind.Village && !Ends(s)))
         {
-            var seat = seats.Where(t => OverLand(v.Pos, t.Pos)).OrderBy(t => (t.Province == v.Province ? 0 : 40) + Vector2.Distance(t.Pos, v.Pos)).FirstOrDefault();
+            var seat = seats.OrderBy(t => (t.Province == v.Province ? 0 : 40) + Vector2.Distance(t.Pos, v.Pos)).FirstOrDefault(t => OverLand(v.Pos, t.Pos));
             if (seat == null) continue;
             Roads.Add((seat.Pos, v.Pos));
             Join(v.Id, seat.Id);
