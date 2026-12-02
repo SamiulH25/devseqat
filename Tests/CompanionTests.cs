@@ -144,6 +144,13 @@ public static partial class SelfTest
         float was = k.Bond;
         c.AskCompanion(k, "fare"); c.AskCompanion(k, "fare");
         Check(k.Bond == was + 1.5f, "asking after him counts once in a few days");
+        Check(c.CompanionDoing(k) != "" && c.CompanionSummary(k) != "", "companion has camp activity and personality summary");
+        var chats = c.CompanionChats(k).ToList();
+        Check(chats.Count >= 5, $"companion has player-initiated campfire conversations ({chats.Count})");
+        var chatRun = c.StartCompanionChat(k, "chat_drink");
+        Check(chatRun != null && c.CompanionTurn(chatRun) != "", "can start campfire chat anytime");
+        while (chatRun != null && c.AnswerCompanion(chatRun, chatRun.Current!.Choices[0])) { }
+        Check(c.CompanionChats(k).First(x => x.Trigger == "chat_drink").Recent, "completed campfire chat is marked recent");
 
         // Every scene, every answer, to its end.
         c.S.Gold = 5000;

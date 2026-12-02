@@ -171,8 +171,9 @@ partial class MapScreen
         bool open = campMan != null || campChar != null || memorialOpen || campBannerOpen;
         var hover = !open ? CampMarks() : null;
         var folk = CampFolkMarks();
-        CampPlate(new Rectangle(ui.U(10), ui.U(10), Math.Min(ui.U(420), ui.W / 2), ui.U(84)), mood);
+        CampPlate(new Rectangle(ui.U(10), ui.U(10), Math.Min(ui.U(440), ui.W / 2), ui.U(84)), mood);
         if (!open) CampRites(new Rectangle(ui.W - ui.U(310), ui.U(10), ui.U(300), 0));
+        if (!open) CampCompanionStrip(bar);
         CampBar(bar);
         if (!open) StoneMark();
         if (folk != null && ui.Clicked(FolkBox(folk))) OpenCompanion(folk);
@@ -446,6 +447,10 @@ partial class MapScreen
     /// The camp's plate at the top left: where you lie, the day, how the men are.
     void CampPlate(Rectangle p, Campaign.CampMood mood)
     {
+        var wants = C.Companions.Where(k => k.Word != "" && C.InCamp(k)).Select(k => k.Name.ToUpperInvariant()).ToList();
+        string wantText = wants.Count == 0 ? "" : (wants.Count == 1 ? wants[0] + " WANTS" : string.Join(", ", wants) + " WANT") + " A WORD.";
+        var wantLines = wantText == "" ? new List<string>() : ui.Wrap(wantText, p.Width - ui.U(24)).Take(2).ToList();
+        p.Height = ui.U(74) + (wantLines.Count > 0 ? ui.U(8) + wantLines.Count * ui.U(12) : 0);
         ui.Rect(p, Kit.IronDark * 0.86f);
         ui.Frame(p, Kit.Mul(Kit.GiltDark, 0.8f), ui.U(1));
         int x = p.X + ui.U(12), y = p.Y + ui.U(8);
@@ -460,9 +465,9 @@ partial class MapScreen
         };
         int named = C.Player.Companies.Sum(k => k.Roll.Count);
         ui.TextFit(line, x, y + ui.U(38), p.Width - ui.U(24), Kit.Mul(Kit.Parchment, 0.9f), 1);
-        ui.TextFit($"{named} NAMED {(named == 1 ? "MAN" : "MEN")}, {C.Player.Wounded} WOUNDED. CLICK A MAN TO SEE HIM.", x, y + ui.U(50), p.Width - ui.U(24), Style.Dim, 1);
-        var wants = C.Companions.Where(k => k.Word != "" && C.InCamp(k)).Select(k => k.Name.ToUpperInvariant()).ToList();
-        if (wants.Count > 0) ui.TextFit((wants.Count == 1 ? wants[0] + " WANTS" : string.Join(", ", wants) + " WANT") + " A WORD.", x, y + ui.U(62), p.Width - ui.U(24), Kit.Gilt, 1);
+        ui.TextFit($"{named} NAMED {(named == 1 ? "MAN" : "MEN")}, {C.Player.Wounded} WOUNDED. CLICK A COMPANION OR MAN TO SPEAK.", x, y + ui.U(51), p.Width - ui.U(24), Style.Dim, 1);
+        int wy = y + ui.U(65);
+        foreach (var wl in wantLines) { ui.Text(wl, x, wy, Kit.Gilt, 1); wy += ui.U(12); }
     }
 
     /// The bar along the bottom: the purse, the companies at these fires (arrows for more), rest, and the way out.
@@ -496,7 +501,7 @@ partial class MapScreen
         var m = campMan!;
         var k = campManOf;
         if (k == null || !k.Roll.Contains(m)) { campMan = null; return; } // he left the roll (sent home, moved off)
-        int mh = Math.Clamp(250 + m.Deeds.Count * 22 + (m.Ties.Count > 0 || m.Avenging ? 44 : 0), 290, 440);
+        int mh = Math.Clamp(330 + m.Deeds.Count * 22 + (m.Ties.Count > 0 || m.Avenging ? 52 : 0), 360, 500);
         var r = Modal(740, mh, m.Name.ToUpperInvariant());
         var fb = new Rectangle(r.X + ui.U(24), r.Y + ui.U(34), PortraitPainter.W * 2, PortraitPainter.H * 2);
         if (fb.Height > r.Height - ui.U(150)) fb = new Rectangle(fb.X, fb.Y, PortraitPainter.W, PortraitPainter.H);
@@ -544,8 +549,9 @@ partial class MapScreen
             }
             if (m.Avenging) { ui.TextFit("OUT FOR VENGEANCE: HE STRIKES HARDER NEXT BATTLE, AND TAKES MORE RISK.", x + ui.U(8), y, w - ui.U(8), Style.Warn, 1); y += ui.U(12); }
         }
-        ManTalk(m, k, new Rectangle(x, Math.Min(Math.Max(y, fb.Bottom - ui.U(62)) + ui.U(8), r.Bottom - ui.U(156)), w, ui.U(66)));
-        ManActions(k, m, r.X + ui.U(24), r.Bottom - ui.U(84), r.Width - ui.U(48), () => campMan = null);
+        int talkTop = Math.Min(Math.Max(y + ui.U(6), fb.Bottom - ui.U(68)), r.Bottom - ui.U(184));
+        ManTalk(m, k, new Rectangle(x, talkTop, w, ui.U(66)));
+        ManActions(k, m, r.X + ui.U(24), r.Bottom - ui.U(82), r.Width - ui.U(48), () => campMan = null);
         Note(r);
         if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(42), ui.U(180), ui.U(30)), "BACK TO THE FIRES", note: ctl.Name(Act.Menu))) campMan = null;
     }

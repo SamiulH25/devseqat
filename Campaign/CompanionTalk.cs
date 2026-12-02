@@ -42,6 +42,9 @@ public sealed partial class Campaign
     /// What sends a companion to you, besides a chapter of his past ("chapter").
     public static readonly string[] WordTriggers = { "first", "won", "lost", "wounded", "brother_fell", "fell", "quarrel", "hungry", "unpaid", "low", "fraying", "leaving", "student", "named", "friend", "rob", "sell_prisoners", "flame", "want", "ready" };
 
+    /// Player-initiated campfire conversations available anytime with a companion in camp.
+    public static readonly string[] ChatTriggers = { "chat_drink", "chat_past", "chat_road", "chat_spar", "chat_comrades", "chat_counsel" };
+
     /// What an answer may do: bond, opinion (of you), spirits, other_spirits, cohesion (his company's, or all), xp, food, command,
     /// vow:word, mention (the man the word is about), peace / side_him / side_other (a quarrel), stay (he will not leave yet),
     /// told (his ambition), fulfil (give it him), tie (friends swear sooner), leave (home for six days).
@@ -156,6 +159,26 @@ public sealed partial class Campaign
             && (s.Calling == "" || s.Calling == k.Calling) && (s.Ambition == "" || s.Ambition == k.Ambition) && (s.Chapter == 0 || s.Chapter == ChapterOpen(k)))
         .OrderByDescending(s => (s.Calling != "" ? 2 : 0) + (s.Ambition != "" ? 1 : 0)).FirstOrDefault();
 
+    /// The multi-turn campfire conversations you can start with a companion anytime.
+    public IEnumerable<(string Trigger, string Label, string Sub, bool Recent)> CompanionChats(Character k)
+    {
+        bool Recent(string t) => Day - k.Asked.GetValueOrDefault("chat:" + t, -1000) < 3;
+        yield return ("chat_drink", "SHARE A DRINK", "PASS A CUP BY THE FIRE", Recent("chat_drink"));
+        yield return ("chat_past", "ASK OF THEIR PAST", "WHERE THEY CAME FROM", Recent("chat_past"));
+        yield return ("chat_road", "TALK OF THE ROAD", "PURPOSE & THE WAR", Recent("chat_road"));
+        yield return ("chat_spar", "SPAR IN THE YARD", "CROSS STAVES & DRILL", Recent("chat_spar"));
+        if (OtherOf(k) is Character o)
+            yield return ("chat_comrades", "ABOUT " + o.Name.Split(' ')[^1].ToUpperInvariant() + " & THE CAMP", "CAMP TALK & TIES", Recent("chat_comrades"));
+        yield return ("chat_counsel", "SIT FOR COUNCIL", k.Role != "" ? $"THEIR WORD AS {k.Role.ToUpperInvariant()}" : "HONEST CAMP COUNSEL", Recent("chat_counsel"));
+    }
+
+    /// Start a player-initiated multi-turn campfire conversation with a companion.
+    public DialogueRun? StartCompanionChat(Character k, string trigger)
+    {
+        if (DialogueLibrary.All.FirstOrDefault(s => s.Context == "companion" && s.Trigger == trigger) is not DialogueScene s) return null;
+        return new DialogueRun { Scene = s, NodeId = s.Entry, Speaker = k };
+    }
+
     /// Sit down with him over what is on his mind.
     public DialogueRun? HearCompanion(Character k)
     {
@@ -188,7 +211,8 @@ public sealed partial class Campaign
         }
         run.LastCheckSkill = c.SkillCheck; run.LastCheckPassed = passed;
         if (passed) S.Gold -= c.GoldCost;
-        if (passed) foreach (var v in c.Do) TalkVerb(k, v); else { Stir(k, -1); Closer(k, 0.5f); }
+        bool repeatChat = run.Scene.Trigger.StartsWith("chat_") && Day - k.Asked.GetValueOrDefault("chat:" + run.Scene.Trigger, -1000) < 3;
+        if (passed) { if (!repeatChat) foreach (var v in c.Do) TalkVerb(k, v); } else { if (!repeatChat) { Stir(k, -1); Closer(k, 0.5f); } }
         string next = passed ? c.Next : c.FailNext;
         if (next != "" && run.Scene.Nodes.ContainsKey(next)) { run.NodeId = next; return true; }
         EndWord(run);
@@ -199,7 +223,8 @@ public sealed partial class Campaign
     public void EndWord(DialogueRun run)
     {
         var k = run.Speaker;
-        k.Asked["word:" + run.Scene.Trigger] = Day;
+        if (run.Scene.Trigger.StartsWith("chat_")) k.Asked["chat:" + run.Scene.Trigger] = Day;
+        else k.Asked["word:" + run.Scene.Trigger] = Day;
         if (run.Scene.Trigger == "chapter" && run.Scene.Chapter == k.Chapter + 1) { k.Chapter++; Closer(k, 4); }
         if (run.Scene.Trigger == "want" && k.AmbitionTold == 0) k.AmbitionTold = 1;
         if (k.Word == run.Scene.Trigger) { k.Word = ""; k.WordOn = -1; }
@@ -261,7 +286,7 @@ public sealed partial class Campaign
                 if (!scenes.Any(s => s.Trigger == "chapter" && s.Calling == c.Id && s.Chapter == n)) yield return $"{c.Id}: no chapter {n}";
         foreach (var s in scenes)
         {
-            if (s.Trigger != "chapter" && !WordTriggers.Contains(s.Trigger)) yield return $"{s.Id}: no trigger {s.Trigger}";
+            if (s.Trigger != "chapter" && !WordTriggers.Contains(s.Trigger) && !ChatTriggers.Contains(s.Trigger)) yield return $"{s.Id}: no trigger {s.Trigger}";
             if (!s.Nodes.ContainsKey(s.Entry)) yield return $"{s.Id}: no way in";
             foreach (var (id, n) in s.Nodes)
             {

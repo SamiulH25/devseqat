@@ -487,7 +487,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Callings** (class, L13): Get:19, Load:23, Validate:33
 - **Campaign** (class, L47): LevelFor:53, XpToNext:55, CallingFor:59, EnsureCallings:72, GiftsOf:78, TalentsOf:82, WithHeroes:86, WithChampion:101, CompanionsAfterBattle:119, GainXp:136
 
-## Campaign/Camp.cs (48 lines)
+## Campaign/Camp.cs (49 lines)
 - **Campaign** (class, L4): MoodOfCamp:10, CampFires:18, static:23, StageCamp:28
 
 ## Campaign/Campaign.cs (723 lines)
@@ -580,10 +580,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Honours** (class, L16): Get:32, Of:34, Stat:42, Earn:49
 - **Campaign** (class, L64): Scaled:75, NewCompany:77, Enlist:88, Destination:112, RoleWord:134, ManCulture:138, CultureWord:144, CanEnterLine:148, UpgradeGraph:164, HasBarracks:188, PromoteCostFor:198, CanTrainHere:207, Promotable:218, PromoteMen:247, Promote:280, PromoteAll:294, BranchRank:321, MoveStack:334, MoveMen:350, SplitStack:369, Chronicle:393
 
-## Campaign/CompanionTalk.cs (281 lines)
+## Campaign/CompanionTalk.cs (306 lines)
 - **CompanionLine** (class, L6)
 - **CompanionLines** (class, L12): Load:18
-- **Campaign** (class, L29): Nl:50, OtherOf:53, CompanionWhen:68, CompanionSays:79, Counsel:92, CompanionFill:117, AskCompanion:129, ChapterOpen:144, ChapterReady:151, SceneFor:154, HearCompanion:160, CompanionTurn:168, CannotAnswer:172, AnswerCompanion:178, EndWord:199, TalkVerb:208, ValidateCompanionTalk:238
+- **Campaign** (class, L29): Nl:53, OtherOf:56, CompanionWhen:71, CompanionSays:82, Counsel:95, CompanionFill:120, AskCompanion:132, ChapterOpen:147, ChapterReady:154, SceneFor:157, StartCompanionChat:176, HearCompanion:183, CompanionTurn:191, CannotAnswer:195, AnswerCompanion:201, EndWord:223, TalkVerb:233, ValidateCompanionTalk:263
 
 ## Campaign/CourtMages.cs (54 lines)
 - **Campaign** (class, L6): MageTitle:9, NameCourtMage:12, CourtMageOf:29, CourtMagesAfterBattle:33, CunningFolk:46
@@ -746,8 +746,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **PatentDef** (record, L9)
 - **Campaign** (class, L13): PeerWord:38, PeerOf:51, StyleOf:53, RankTitle:56, PeerForSeats:64, TitleVotes:67, TitleMen:73, EnsurePeers:77, SeedPeers:91, PeersWeekly:103, SeatsHeld:115, CannotSeekTitle:123, SeekTitle:140, Needs:156, Waits:157, CannotDub:160, Dub:166, CannotLevy:184, CallLevy:188, CannotHoldCourt:211, HoldCourt:213, CannotCallBanners:228, CallBanners:230, CannotRaise:241, RaiseTitle:250
 
-## Campaign/Personality.cs (157 lines)
-- **Campaign** (class, L6): readonly:13, readonly:22, EnsurePersonalities:30, Fit:47, InCamp:49, Stir:53, SpiritsWord:55, TasteOf:58, TastesReact:61, TasteToday:75, HouseholdDaily:85, LedBy:109, BondLevel:115, BondWord:116, Closer:119, LeaveAt:133, WantsWord:136, WordRest:146, CompanionsHaveWords:149
+## Campaign/Personality.cs (191 lines)
+- **Campaign** (class, L6): readonly:13, readonly:22, EnsurePersonalities:30, Fit:47, InCamp:49, Stir:53, SpiritsWord:55, CompanionDoing:58, CompanionSummary:83, TasteOf:92, TastesReact:95, TasteToday:109, HouseholdDaily:119, LedBy:143, BondLevel:149, BondWord:150, Closer:153, LeaveAt:167, WantsWord:170, WordRest:180, CompanionsHaveWords:183
 
 ## Campaign/Pilot.cs (326 lines)
 - **Pilot** (class, L8): Pilot:33, Run:44, Fight:67, Refuge:98, Visit:108, Kit:139, Worn:147, Worth:148, Fresh:152, Promote:162, TakePerks:173, Roll:186, Think:202, Arcane:266, Siege:288, Talk:311, S:325
@@ -1107,8 +1107,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Board.cs (427 lines)
 - **MapScreen** (class, L10): readonly:24, RoleColor:28, PartyPanel:30, LastFightBlock:91, BoardSummary:129, DrawLane:159, NewLane:213, Dashed:247, CompanyTile:255, CompanyDetail:296
 
-## MapScreen.Camp.cs (642 lines)
-- **MapScreen** (class, L9): CampLight:33, CampLook:36, CampLayout:48, FireSpot:116, PrepareCamp:128, CampPanel:146, CampScene:189, SurgeonMarks:240, CampSprite:259, DrawCampSprite:282, Cold:295, Fire:297, CampEmbersAndShadows:329, ManTalk:343, CampRites:365, ManBox:392, CampPlate:447, CampBar:469, ManPage:494, CampBannerModal:554, StageWorkshop:593, TakenStandards:608
+## MapScreen.Camp.cs (648 lines)
+- **MapScreen** (class, L9): CampLight:33, CampLook:36, CampLayout:48, FireSpot:116, PrepareCamp:128, CampPanel:146, CampScene:190, SurgeonMarks:241, CampSprite:260, DrawCampSprite:283, Cold:296, Fire:298, CampEmbersAndShadows:330, ManTalk:344, CampRites:366, ManBox:393, CampPlate:448, CampBar:474, ManPage:499, CampBannerModal:560, StageWorkshop:599, TakenStandards:614
 
 ## MapScreen.Captain.cs (359 lines)
 - **MapScreen** (class, L7): SkillsPanel:15, CaptainCard:34, SkillTree:97, AuraBlock:188, PathBlock:206, OwnFormBlock:229, FlameBlock:256, FormList:280, CaptainRecord:321
@@ -1119,8 +1119,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Clip.cs (32 lines)
 - **MapScreen** (class, L6): ClipPlace:11, ClipWho:19, ScreenOf:27
 
-## MapScreen.Companions.cs (297 lines)
-- **MapScreen** (class, L7): LayCampFolk:19, FolkShadows:42, CampFolkMarks:55, FolkBox:93, OpenCompanion:103, CloseCompanion:111, CompanionPage:118, CompanionSelf:140, CompanionTalk:178, CompanionWork:230, CompanionAway:284
+## MapScreen.Companions.cs (480 lines)
+- **MapScreen** (class, L8): LayCampFolk:22, FolkShadows:46, CampFolkMarks:59, CampCompanionStrip:100, FolkBox:139, OpenCompanion:149, CloseCompanion:163, CompanionPage:170, CompanionSelf:196, CompanionTalk:267, CompanionWork:413, CompanionAway:467
 
 ## MapScreen.Contracts.cs (349 lines)
 - **MapScreen** (class, L7): RealmTitle:15, ContractTab:19, EldersTab:87, DrawTurnInBanner:103, DrawContractDesk:122, DrawTurnInView:291
@@ -1152,7 +1152,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Legend.cs (150 lines)
 - **MapScreen** (class, L8): LegendScrollPanel:13, MonumentPanel:63
 
-## MapScreen.Memorial.cs (173 lines)
+## MapScreen.Memorial.cs (175 lines)
 - **MapScreen** (class, L7): StoneBox:13, CampStone:21, StoneMark:63, MemorialPage:78, OneOnTheStone:120
 
 ## MapScreen.Muster.cs (302 lines)
@@ -1460,8 +1460,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/CareerTests.cs (493 lines)
 - **SelfTest** (class, L6): PilotTrace:9, Career:24, PeerageLadder:123, PilotCareer:185, FreeCrown:203, FiefLife:234, WarAndPeace:343, EventsAndQuests:426
 
-## Tests/CompanionTests.cs (285 lines)
-- **SelfTest** (class, L6): CompanionGrows:21, HoldTheLine:41, EnemyChampions:61, CompanionLeaves:85, CompanionsTalk:114, CompanionsHaveReasons:170, CompanionsServe:205, CampMemorial:248, SergeantKeepsPlace:268
+## Tests/CompanionTests.cs (292 lines)
+- **SelfTest** (class, L6): CompanionGrows:21, HoldTheLine:41, EnemyChampions:61, CompanionLeaves:85, CompanionsTalk:114, CompanionsHaveReasons:177, CompanionsServe:212, CampMemorial:255, SergeantKeepsPlace:275
 
 ## Tests/CompanyTests.cs (527 lines)
 - **SelfTest** (class, L6): MenHaveFaces:10, MenHaveNatures:46, MenHaveTies:81, MoveMenBetween:145, CampKnowsMood:175, CampEvents:198, CampTalk:257, RollChoices:284, CursorsBuild:371, LoseUntilFallen:383, BookOfTheFallen:403, GravesOnTheMap:424, CaptainCanDie:468, NamedMenAffectBattle:493

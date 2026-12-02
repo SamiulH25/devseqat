@@ -168,6 +168,8 @@ partial class MapScreen
         }
         string? no = C.CannotDrink(d);
         if (ui.Button(new Rectangle(b.X, y, ui.U(230), ui.U(26)), d.Dead ? "POUR A DRINK" : "DRINK A HEALTH", no == null, $"{Campaign.DrinkCost} CROWNS")) note = C.DrinkTo(d) ?? "";
-        ui.TextFit(no ?? "THE FIRES DRAW CLOSER, AND THOSE WHO REMEMBER ARE THE BETTER FOR IT.", b.X + ui.U(242), y + ui.U(9), b.Width - ui.U(242), no == null ? Style.Dim : Style.Warn, 1);
+        int dy = y + ui.U(2);
+        foreach (var dl in ui.Wrap(no ?? "THE FIRES DRAW CLOSER, AND THOSE WHO REMEMBER ARE THE BETTER FOR IT.", b.Width - ui.U(242)).Take(2))
+        { ui.Text(dl, b.X + ui.U(242), dy, no == null ? Style.Dim : Style.Warn, 1); dy += ui.U(12); }
     }
 }

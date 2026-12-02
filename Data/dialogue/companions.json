@@ -491,6 +491,379 @@
       "open_blood": {"text": "I did nothing. It is the easiest thing in the world. I watched from the hill until there was no smoke from the chimneys. She would have cured them, captain. She would have been halfway down the hill.", "choices": [{"label": "It's done. Come away from the hill.", "do": ["bond:8", "spirits:3", "xp:12"], "next": "c0"}, {"label": "Was it worth it?", "do": ["bond:10", "spirits:4"], "next": "c1"}]},
       "c0": {"text": "I will sleep, I think. If I do not, I will come and find you.", "choices": [{"label": "That will do for tonight."}]},
       "c1": {"text": "Ask me in a year. Tonight, yes.", "choices": [{"label": "Get some rest."}]}
+    }},
+    {"id": "c_chat_drink", "context": "companion", "trigger": "chat_drink", "nodes": {
+      "open": {
+        "text": "Pull up a log, captain. The tin cup is clean enough, and the ale is only half water.",
+        "voices": {
+          "Gruff": "Sit down if you're sitting. There's a finger of small ale left in the jug.",
+          "Wry": "If you're buying, captain, I'll drink it. If it's camp ale, I'll still drink it, just slower.",
+          "Earnest": "Sit by the fire, captain. You've been on your feet since first light. Share a cup with me.",
+          "Courtly": "You do this fire an honour, captain. It is thin vintage, I fear, yet warm enough for a winter road.",
+          "Devout": "A quiet cup before the watch turns. Bread and small beer are mercy enough after a long march.",
+          "Blunt": "About time you sat down. Take the cup before the kettle boils dry.",
+          "Brooding": "The smoke keeps the midges off and the cup keeps the quiet at bay. Sit, if you mean to.",
+          "Merry": "Ha! There's the captain! Pour it tall — a dry throat makes a sour soldier!"
+        },
+        "choices": [
+          {"label": "To the men who stood with us today.", "do": ["bond:2", "spirits:2"], "next": "toast_men"},
+          {"label": "To {fallen}, and the ones we left behind.", "do": ["bond:2.5", "spirits:1", "opinion:2"], "next": "toast_dead"},
+          {"label": "Forget the road a minute. Tell me a plain story.", "do": ["bond:2", "spirits:2.5"], "next": "story"},
+          {"label": "Just drink. No need to talk.", "do": ["bond:1.5", "spirits:1.5"], "next": "quiet"}
+        ]
+      },
+      "toast_men": {
+        "text": "To {company}, then. Rough-shod and loud-mouthed, and I would not trade them for a duke's household.",
+        "voices": {
+          "Gruff": "Aye. To {company}. They grumble till their teeth ache, and then they hold the line.",
+          "Wry": "To the men — may their boots last longer than their wages.",
+          "Earnest": "To every last one of them. They look to you more than you know, {captain}.",
+          "Courtly": "To the company, and to the banner we carry. May neither be shamed.",
+          "Devout": "May they be kept whole, and brought home with clean hands.",
+          "Blunt": "To the ones who didn't run. The rest can fetch their own ale.",
+          "Brooding": "To the living. Drink fast — the list gets shorter every season.",
+          "Merry": "To {company}! Half-mad, half-broke, and still standing!"
+        },
+        "choices": [
+          {"label": "They hold because you keep them steady.", "do": ["bond:2", "opinion:3", "cohesion:1"], "next": "end_warm"},
+          {"label": "We'll see them paid and fed before the week's out.", "do": ["spirits:1.5", "opinion:2"], "next": "end_steady"}
+        ]
+      },
+      "toast_dead": {
+        "text": "They tip a few drops into the ash before drinking. No one speaks until the fire cracks.",
+        "voices": {
+          "Gruff": "For the ash, then. Good men. Fewer like them every year.",
+          "Wry": "To the ones who don't have to march tomorrow. Lucky bastards, almost.",
+          "Earnest": "I still turn round to hand them a cup sometimes. Thank you for naming them, captain.",
+          "Courtly": "To {fallen}. Let their names not fade while we still have breath.",
+          "Devout": "Rest to them, and light where there is no mud or steel.",
+          "Blunt": "To the dead. Better to remember them over ale than forget them in silence.",
+          "Brooding": "They are easier company than the living, most nights. Drink up.",
+          "Merry": "Quiet now, just for a breath. They'd have hated a weeping wake. To them!"
+        },
+        "choices": [
+          {"label": "We carry them with us. Keep your cup full.", "do": ["bond:2", "spirits:1"], "next": "end_warm"},
+          {"label": "Rest easy tonight.", "do": ["bond:1"], "next": "end_steady"}
+        ]
+      },
+      "story": {
+        "text": "Before I ever put on iron, I worked a winter ferry across a swollen river. Three sheep, a drunken bailiff, and a mule that hated Latin. We all went in.",
+        "voices": {
+          "Gruff": "Once watched a sergeant try to shoe a blind mule in the dark. He walked funny till Michaelmas.",
+          "Wry": "I tried honest trade once — sold salt fish in a hill town. Turns out people pay better for steel.",
+          "Earnest": "Back in {home}, we used to race skiffs down the weir after harvest. I never won, not once, and I never cared.",
+          "Courtly": "At a lord's table in my youth, a hound carried off the roast swan under the seneschal's nose. Best feast I ever attended.",
+          "Devout": "The old prior at {home} kept bees and swore they knew hymns. They stung him twice during matins all the same.",
+          "Blunt": "Broke my nose at fourteen fighting a miller's boy over a stolen pie. Pie fell in the mud. Neither of us ate.",
+          "Brooding": "There was a summer in {home} when the hay stayed dry a whole month. Funny what a man remembers.",
+          "Merry": "Ever see three pikemen try to steal a goose in full mail? The goose won. Chased them half a league!"
+        },
+        "choices": [
+          {"label": "Laugh and trade one of your own.", "do": ["bond:2.5", "spirits:2", "opinion:2"], "next": "end_warm"},
+          {"label": "It's good to hear you talk of something besides steel.", "do": ["bond:2", "spirits:1"], "next": "end_steady"}
+        ]
+      },
+      "quiet": {
+        "text": "They nod once and lean back against a saddlebag. For a quarter of an hour there is only the crackle of pine and the mutter of the next fire over.",
+        "choices": [
+          {"label": "Leave them to the fire.", "do": ["spirits:1"]}
+        ]
+      },
+      "end_warm": {
+        "text": "Good sitting with you, {captain}. Makes the ground feel a little less hard.",
+        "choices": [{"label": "Get some rest."}]
+      },
+      "end_steady": {
+        "text": "Right, then. I'll take the late turn by the embers. Sleep while it's dry.",
+        "choices": [{"label": "Good night."}]
+      }
+    }},
+    {"id": "c_chat_past", "context": "companion", "trigger": "chat_past", "nodes": {
+      "open": {
+        "text": "You want to know what put me on this road? Most captains only ask which end of a spear I hold.",
+        "voices": {
+          "Gruff": "Nothing grand in my past, captain. Work ran dry, winters got mean, and steel paid silver.",
+          "Wry": "Careful what you ask for — every soldier's history has a bad debt or a worse woman in it.",
+          "Earnest": "I don't mind telling you, {captain}. A man ought to know who stands at his shoulder.",
+          "Courtly": "Every house has a younger child with more pride than acres, captain. You are looking at one.",
+          "Devout": "I walked out of {home} with a bundle and a vow I have only half kept. That is the short of it.",
+          "Blunt": "Left {home} because staying meant starving or kneeling. Neither suited me.",
+          "Brooding": "Nothing back in {home} wants me, and nothing here asks my father's name. That is enough.",
+          "Merry": "Oh, the usual tale! Too loud for the parish, too poor for the manor, just right for a free company!"
+        },
+        "choices": [
+          {"label": "Do you ever think of going back to {home}?", "do": ["bond:2"], "next": "home"},
+          {"label": "What made you take up your craft as {role}?", "do": ["bond:2", "opinion:2"], "next": "craft"},
+          {"label": "Whatever you left behind, you've earned your place here.", "do": ["bond:2.5", "spirits:2", "opinion:3"], "next": "belong"}
+        ]
+      },
+      "home": {
+        "text": "Sometimes, when the wind smells of wet birch or fresh bread. Then I remember the mud and the bailiff, and it passes.",
+        "voices": {
+          "Gruff": "Only in winter. By spring I remember why I left.",
+          "Wry": "And face three cousins who think I owe them a cow? No thank you.",
+          "Earnest": "Every week, if I am honest. I'd like to ride back once with my head up, not empty-handed.",
+          "Courtly": "A man may love the stones of his birth and still know his road lies elsewhere.",
+          "Devout": "I pray for the folk there. Whether I see the steeple again is not for me to say.",
+          "Blunt": "No. Dead ground to me.",
+          "Brooding": "The people I knew there are either under turf or married to strangers. What's to go back to?",
+          "Merry": "Sure — long enough to buy a round at the old tavern and leave before the reckoning!"
+        },
+        "choices": [
+          {"label": "When this is done, I hope you find what you're owed.", "do": ["bond:2", "spirits:1.5"], "next": "close"},
+          {"label": "We make our own hearth on the road.", "do": ["bond:1.5", "cohesion:1"], "next": "close"}
+        ]
+      },
+      "craft": {
+        "text": "Somebody had to learn it, and the fellows who didn't learn it fast didn't stay upright long. Now my hands do it without asking my head.",
+        "voices": {
+          "Gruff": "Old sergeant beat it into me with a hazel switch. Hated him then. Owe him my skin now.",
+          "Wry": "Pure cowardice, captain. Doing it well seemed the quickest way to stay alive.",
+          "Earnest": "I watched good men die from carelessness. I swore I'd know my work cold so nobody under me paid for my ignorance.",
+          "Courtly": "It is an art like any other — discipline first, grace after, if a man lives long enough.",
+          "Devout": "Every hand is given a tool. Mine happened to be this one, so I tend it honestly.",
+          "Blunt": "I was good at it. Better than ploughing.",
+          "Brooding": "You do a thing ten thousand times and it stops feeling like a choice. It just is.",
+          "Merry": "Turns out I have a knack for it — and it beats mucking out stables!"
+        },
+        "choices": [
+          {"label": "The company is sharper for it.", "do": ["bond:2", "spirits:2", "opinion:2"], "next": "close"},
+          {"label": "Teach the younger lads what you know.", "do": ["bond:1.5", "cohesion:2"], "next": "close"}
+        ]
+      },
+      "belong": {
+        "text": "They look at you a moment longer than usual, then give a short nod. Few captains say a thing like that and mean it.",
+        "choices": [
+          {"label": "Stand by me, and I'll stand by you.", "do": ["bond:2", "opinion:2"], "next": "close"}
+        ]
+      },
+      "close": {
+        "text": "Fair enough, {captain}. You know where to find me when the horns blow.",
+        "choices": [{"label": "Until tomorrow."}]
+      }
+    }},
+    {"id": "c_chat_road", "context": "companion", "trigger": "chat_road", "nodes": {
+      "open": {
+        "text": "The road's been long, captain. The men talk around the pots about where we're headed next — and what sort of outfit we're becoming.",
+        "voices": {
+          "Gruff": "Speak plain, captain. Where are we marching this season, and who's paying the butcher's bill?",
+          "Wry": "I've been taking bets on our next blunder, captain. Care to give me an edge?",
+          "Earnest": "I've been thinking on our road, {captain}. What kind of name do you want this company to leave behind?",
+          "Courtly": "The realm shifts beneath our boots, captain. A wise commander weighs what banner he means to raise.",
+          "Devout": "Every mile we march writes something in the ledger, captain. Are we building, or only burning?",
+          "Blunt": "Tell me straight: are we here for silver, for land, or just to see who breaks first?",
+          "Brooding": "Wars eat companies whole. Only the ones with a spine survive the winter. What's ours?",
+          "Merry": "Well then, captain — fortune, glory, or a warm tavern? Tell me we're chasing at least two of the three!"
+        },
+        "choices": [
+          {"label": "We keep our word and protect our own. Honour first.", "do": ["bond:2", "opinion:2"], "next": "stance_honour"},
+          {"label": "Silver in every purse and land under our boots.", "do": ["bond:2", "spirits:1"], "next": "stance_coin"},
+          {"label": "Survival. We bring as many of these men through as we can.", "do": ["bond:2.5", "spirits:2", "cohesion:1"], "next": "stance_survive"},
+          {"label": "A name the lords will have to reckon with.", "do": ["bond:2", "spirits:1.5"], "next": "stance_glory"}
+        ]
+      },
+      "stance_honour": {
+        "text": "A hard road to walk in a crooked year, captain — yet a man sleeps easier when he isn't ashamed of his pay.",
+        "voices": {
+          "Gruff": "Good. Clean work is easier to stand behind.",
+          "Wry": "Expensive taste, honour. Still, I'll admit it looks better on a banner.",
+          "Earnest": "That's the answer I hoped for, {captain}. I'll follow that banner anywhere.",
+          "Courtly": "Spoken as a true captain. Men remember an honourable house long after the coin is spent.",
+          "Devout": "Then I can pray for our arms without choking on the words.",
+          "Blunt": "See that you keep it when the purse gets thin. That's when it counts.",
+          "Brooding": "Honour gets men killed. So does treachery. I'd sooner die with the first.",
+          "Merry": "Honourable and half-broke — my favourite kind of company!"
+        },
+        "choices": [
+          {"label": "Hold me to it if I ever slip.", "do": ["bond:2", "opinion:3"], "next": "end_road"},
+          {"label": "That's the bargain.", "do": ["bond:1"], "next": "end_road"}
+        ]
+      },
+      "stance_coin": {
+        "text": "Honest enough. Nobody marches in the rain for ballads alone, and full bellies keep a line tighter than speeches.",
+        "voices": {
+          "Gruff": "Fair pay for hard work. Nothing crooked in that.",
+          "Wry": "Now you're speaking a tongue every soldier understands.",
+          "Earnest": "Just see we don't trade away what's decent for a heavier chest, captain.",
+          "Courtly": "Land and coin are the sinews of any lasting house. Wise to say it plainly.",
+          "Devout": "Silver is a good servant and a cruel master. Keep your hand over it.",
+          "Blunt": "Good. Pay the men on time and point us at the work.",
+          "Brooding": "Coin buys steel, steel buys time. Simple enough.",
+          "Merry": "Now that's music! Let's fill the wagon!"
+        },
+        "choices": [
+          {"label": "Every man gets his share when we win.", "do": ["bond:2", "spirits:1.5"], "next": "end_road"},
+          {"label": "We earn it the hard way.", "do": ["bond:1"], "next": "end_road"}
+        ]
+      },
+      "stance_survive": {
+        "text": "No lord talks like that. Most spend men like copper pennies. The lads in {company} notice when you don't.",
+        "voices": {
+          "Gruff": "Best word a captain can say. Keep them breathing and they'll break walls for you.",
+          "Wry": "A novel strategy — not dying. I heartily endorse it.",
+          "Earnest": "Thank you for saying that, {captain}. Every face by these fires matters.",
+          "Courtly": "A shepherd who guards his flock keeps his strength for the day that matters.",
+          "Devout": "There is mercy in a careful commander. More than in most sermons.",
+          "Blunt": "Good. Smart fights, not stupid ones.",
+          "Brooding": "We won't save them all. Saving half is still worth the sweat.",
+          "Merry": "Live to drink another season! I'll toast to that any night!"
+        },
+        "choices": [
+          {"label": "Watch their flanks, and I'll watch yours.", "do": ["bond:2.5", "cohesion:2"], "next": "end_road"}
+        ]
+      },
+      "stance_glory": {
+        "text": "They grin at the firelight. Bold words — and if we back them with iron, the realm will listen.",
+        "voices": {
+          "Gruff": "Big talk. Let's see if our arms match it.",
+          "Wry": "Ambitious! Just make sure my name is spelled right in the chronicles.",
+          "Earnest": "If we rise, let's rise clean so the small folk don't curse our banner.",
+          "Courtly": "A banner raised high draws strong men to it. I am with you, captain.",
+          "Devout": "Pride trips the tallest men, captain. Still, courage is a gift when used well.",
+          "Blunt": "Good. I didn't join up to guard turnip carts.",
+          "Brooding": "Tall trees catch the lightning. Still — better than rotting in the ditch.",
+          "Merry": "Ha! That's the fire I wanted to hear! Let the lords look to their gates!"
+        },
+        "choices": [
+          {"label": "We'll make them remember {company}.", "do": ["bond:2", "spirits:2"], "next": "end_road"}
+        ]
+      },
+      "end_road": {
+        "text": "Clear enough, captain. I know where I stand.",
+        "choices": [{"label": "Back to the camp."}]
+      }
+    }},
+    {"id": "c_chat_spar", "context": "companion", "trigger": "chat_spar", "nodes": {
+      "open": {
+        "text": "Bored of sitting by the pot? Grab a blunted stave — let's see if the road has made either of us slow.",
+        "voices": {
+          "Gruff": "Fetch two practice staves. Talking warms the jaw; sparring warms the shoulders.",
+          "Wry": "Careful, captain — if I bruise your ribs, the men will dine out on it for a month.",
+          "Earnest": "A few bouts before dark, captain? It sharpens the eye and gives the younger lads something to watch.",
+          "Courtly": "A friendly passage of arms, captain? Blunted steel, full footwork, no quarter to bad habits.",
+          "Devout": "An idle arm grows dull. Let us drill a quarter hour and thank God for our joints.",
+          "Blunt": "Pick up a stick. I want to test that guard of yours.",
+          "Brooding": "Good. Better to take a knock from a friend than a stranger.",
+          "Merry": "Step into the ring, captain! First one in the mud buys the next round!"
+        },
+        "choices": [
+          {"label": "Press them hard — test their guard.", "skillCheck": "Arms", "skillTarget": 5, "do": ["bond:2.5", "xp:10", "spirits:2"], "next": "win_bout", "failNext": "lose_bout"},
+          {"label": "Work on footwork and formations together.", "skillCheck": "Tactics", "skillTarget": 4, "do": ["bond:2", "xp:8", "cohesion:2"], "next": "drill_ok", "failNext": "drill_rough"},
+          {"label": "Take it easy and trade pointers.", "do": ["bond:2", "xp:5", "spirits:1.5"], "next": "pointers"}
+        ]
+      },
+      "win_bout": {
+        "text": "Your stave catches their guard cleanly and rings off the wooden boss. They step back, breathing hard, and crack a grudging smile as the nearest fire cheers.",
+        "choices": [
+          {"label": "You nearly had my ribs on that second cut.", "do": ["bond:2", "opinion:2"], "next": "after_spar"},
+          {"label": "Again tomorrow — keep that elbow up.", "do": ["xp:4", "cohesion:1"], "next": "after_spar"}
+        ]
+      },
+      "lose_bout": {
+        "text": "They slip your thrust and rap your shoulder hard enough to sting. A couple of pikemen laugh from the wagons before ducking back to their stew.",
+        "choices": [
+          {"label": "Good strike. I dropped my left.", "do": ["bond:3", "opinion:3", "spirits:2"], "next": "after_spar"},
+          {"label": "Fair enough — you earned your pay today.", "do": ["bond:2", "spirits:1"], "next": "after_spar"}
+        ]
+      },
+      "drill_ok": {
+        "text": "Half a dozen lads from {company} drift over to watch, then fall in with staves of their own. Within ten minutes the whole file is wheeling cleaner.",
+        "choices": [
+          {"label": "That's how a line holds.", "do": ["cohesion:2", "spirits:1"], "next": "after_spar"}
+        ]
+      },
+      "drill_rough": {
+        "text": "The footwork tangles twice in the muddy grass, and both of you end up laughing over a bruised shin. Still, the sweat clears the head.",
+        "choices": [
+          {"label": "Better we trip here than on the field.", "do": ["bond:2", "spirits:1"], "next": "after_spar"}
+        ]
+      },
+      "pointers": {
+        "text": "Half an hour of slow cuts, foot placement, and quiet talk about reach and shields. Neither of you breaks a knuckle, and both walk away sharper.",
+        "choices": [
+          {"label": "Good work. Catch your breath.", "do": ["bond:1"], "next": "after_spar"}
+        ]
+      },
+      "after_spar": {
+        "text": "Good sweat, {captain}. Any time you want another round, you know where I stand.",
+        "choices": [{"label": "Back to the fire."}]
+      }
+    }},
+    {"id": "c_chat_comrades", "context": "companion", "trigger": "chat_comrades", "nodes": {
+      "open": {
+        "text": "You're asking about {other}, and how the fires are getting along? Sit down — camp gossip is half a captain's job.",
+        "voices": {
+          "Gruff": "{other}? Does the work when it matters. That's all I ask of anyone.",
+          "Wry": "Ah, {other}. Plenty to say there, captain, depending on how thick your skin is.",
+          "Earnest": "I've been watching {other} and the lads in {company}. We're closer than we were a month ago.",
+          "Courtly": "{other} has their own way of carrying things, captain. A household needs different tempers to stay balanced.",
+          "Devout": "We are all rough timber fitted into one frame, captain. {other} no less than the rest of us.",
+          "Blunt": "{other} gets on my nerves half the week and saves my hide the other half. Call it even.",
+          "Brooding": "People rub raw on a long march. {other} keeps their head, mostly. More than some.",
+          "Merry": "{other}! Good company once you get a cup in them — though don't tell them I said so!"
+        },
+        "choices": [
+          {"label": "Put you two on the same watch — learn to trust each other.", "do": ["tie", "bond:1.5", "peace"], "next": "closer"},
+          {"label": "How is {company} holding up under your hand?", "do": ["bond:1.5", "cohesion:1"], "next": "company_word"},
+          {"label": "Keep an ear out for trouble before it boils over.", "do": ["bond:1", "opinion:2"], "next": "watch_camp"}
+        ]
+      },
+      "closer": {
+        "text": "They grunt, then nod. Sharing a cold watch beats arguing across two different fires — by morning we'll either be friends or too tired to quarrel.",
+        "choices": [
+          {"label": "That's the spirit.", "do": ["spirits:1"]}
+        ]
+      },
+      "company_word": {
+        "text": "The veterans in {company} are steady, and the raw lads are starting to watch the sergeants instead of their own boots. Keep them fed and they'll hold.",
+        "choices": [
+          {"label": "Pass my thanks down the line.", "do": ["cohesion:1.5", "spirits:1"]}
+        ]
+      },
+      "watch_camp": {
+        "text": "I'll keep my ears open, {captain}. Better you hear a grumble from me than find out in the middle of a shield wall.",
+        "choices": [
+          {"label": "I count on it."}
+        ]
+      }
+    }},
+    {"id": "c_chat_counsel", "context": "companion", "trigger": "chat_counsel", "nodes": {
+      "open": {
+        "text": "You want my honest word as {role}, captain? Sit down and I won't dress it up for you.",
+        "voices": {
+          "Gruff": "Ask straight and I'll answer straight. No point paying a {role} to flatter you.",
+          "Wry": "Finally asking the {role}? Careful, captain — I might get used to being listened to.",
+          "Earnest": "I've been keeping notes for you, {captain}. Glad you asked before we broke camp.",
+          "Courtly": "You have my counsel gladly, captain. A good officer speaks plainly behind the tent flap.",
+          "Devout": "I will tell you what I see with open eyes, captain, and leave the choice to your conscience.",
+          "Blunt": "Good. Sit down. Here's what needs fixing before we march.",
+          "Brooding": "Nobody likes bad news by the fire, captain. Still, better now than on the field.",
+          "Merry": "Business before the ale, eh? Very well, captain — let's look at the ledger!"
+        },
+        "choices": [
+          {"label": "What's the biggest weakness in our company right now?", "do": ["bond:1.5", "opinion:2"], "next": "weakness"},
+          {"label": "Tighten discipline in {company} before our next fight.", "do": ["cohesion:2", "bond:1"], "next": "tighten"},
+          {"label": "Ease off the men tonight — let them rest easy.", "do": ["spirits:2", "bond:1.5"], "next": "ease"}
+        ]
+      },
+      "weakness": {
+        "text": "Overconfidence after a win, and hunger after a long march. Keep spare rations on the wagon, keep the flanks watched, and don't let the young ones break ranks early.",
+        "choices": [
+          {"label": "Well said. I'll keep that in mind.", "do": ["bond:1.5", "xp:4"]}
+        ]
+      },
+      "tighten": {
+        "text": "Done. I'll check straps, edges, and watch reliefs before dawn. They'll grumble tonight and thank us when steel meets steel.",
+        "choices": [
+          {"label": "See to it."}
+        ]
+      },
+      "ease": {
+        "text": "Good call, {captain}. A double ration of wood on the fires and an extra hour off the picket line does more for morale than any speech.",
+        "choices": [
+          {"label": "They've earned it."}
+        ]
+      }
     }}
   ]
 }

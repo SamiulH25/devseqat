@@ -50,7 +50,7 @@ public sealed partial class Campaign
             }
     }
 
-    static bool Clash(Character a, Character b) => TraitClashes.Any(x => a.Traits.Contains(x.A) && b.Traits.Contains(x.B) || a.Traits.Contains(x.B) && b.Traits.Contains(x.A));
+    internal static bool Clash(Character a, Character b) => TraitClashes.Any(x => a.Traits.Contains(x.A) && b.Traits.Contains(x.B) || a.Traits.Contains(x.B) && b.Traits.Contains(x.A));
 
     /// A sworn brother falls: the other grieves (he remembers it of you, and swears no other oath).
     void BrotherFell(Character k)

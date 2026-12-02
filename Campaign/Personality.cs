@@ -27,7 +27,7 @@ public sealed partial class Campaign
     };
 
     /// Every companion has a personality, the first time he is seen without one. Two in one household seldom share a manner.
-    void EnsurePersonalities()
+    internal void EnsurePersonalities()
     {
         foreach (var k in S.Characters.Where(k => k.Kind == "companion" && !k.Dead && k.Manner == ""))
         {
@@ -53,6 +53,40 @@ public sealed partial class Campaign
     internal static void Stir(Character k, float by) => k.Spirits = Math.Clamp(k.Spirits + by, -10, 10);
 
     public static string SpiritsWord(Character k) => k.Spirits switch { >= 5 => "in high spirits", >= 1.5f => "in good heart", > -1.5f => "steady", > -5 => "out of sorts", _ => "in a black mood" };
+
+    /// What this companion is doing around the fire right now — gives each NPC a living presence in camp.
+    public string CompanionDoing(Character k)
+    {
+        if (S.Hours < k.WoundedUntil) return "Resting on a pallet with fresh linen over a wound.";
+        if (k.Spirits <= -5) return "Staring into the embers, saying little to anyone.";
+        int h = Rng.Mix(k.Id * 17, Day);
+        return k.Role switch
+        {
+            "Quartermaster" => (h & 1) == 0 ? "Tallying salt pork and flour sacks by the supply wagon." : "Checking the iron hoops on the water casks.",
+            "Surgeon" => (h & 1) == 0 ? "Boiling linen strips over a small pot of coals." : "Grinding willow bark and comfrey into a tin box.",
+            "Scout" => (h & 1) == 0 ? "Oiling boots and squinting out past the pickets." : "Fletching a pair of grey-feathered shafts by the fire.",
+            "Drillmaster" => (h & 1) == 0 ? "Running a whetstone down a chipped billhook." : "Chalking footwork lines in the dirt for the newer lads.",
+            "Steward" => (h & 1) == 0 ? "Scratching columns into a battered ledger by rushlight." : "Weighing silver pennies against a pocket scale.",
+            _ => k.Manner switch
+            {
+                "Devout" => "Muttering vespers with knuckles pressed to the chin.",
+                "Merry" => "Trading jokes over a battered tin cup with the watch.",
+                "Brooding" => "Cleaning steel slowly, back turned to the loudest fire.",
+                "Wry" => "Watching the dice game with a dry half-smile.",
+                "Courtly" => "Brushing road dust from a cloak with steady patience.",
+                _ => (h & 1) == 0 ? "Mending a leather strap beside the camp pot." : "Warming hands over the coals and watching the pickets.",
+            },
+        };
+    }
+
+    /// A short grounded summary of who this companion is: calling, home, manner, and vow.
+    public string CompanionSummary(Character k)
+    {
+        string home = k.Ranks?.Home is { Length: > 0 } hm ? $"from {hm}" : "of the road";
+        string role = k.Role != "" ? $"{k.Role.ToLowerInvariant()} and {k.Calling.ToLowerInvariant()}" : k.Calling.ToLowerInvariant();
+        string vow = k.Vow != "" ? $" Keeps a vow of {k.Vow}." : "";
+        return $"{k.Manner} {role}, {home}.{vow}";
+    }
 
     /// A deed that a taste answers to.
     static string TasteOf(string deed) => deed switch { "feast" => "Feasts", "siege" => "Sieges", "bury" or "drink" => "Graves", "won" => "Battle", _ => "" };
