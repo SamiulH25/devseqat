@@ -20,6 +20,7 @@ public sealed partial class Campaign
         {
             s.Vault.RemoveAll(i => Gear.Find(i.Def) == null);
             Stamp(s.Vault);
+            s.MarketGear.RemoveAll(i => Gear.Find(i.Def) == null);
         }
     }
 
@@ -80,6 +81,7 @@ public sealed partial class Campaign
     /// Sell a specific GearItem instance from baggage at a town or castle market.
     public string? SellGearItem(GearItem item)
     {
+        if (Smithy() is Settlement s) return SellGearAt(s, item);
         if (!Captain.Baggage.Contains(item) || Gear.Find(item.Def) is not GearDef g) return "NOT YOURS";
         if (IsWorn(Captain, item)) return "TAKE IT OFF FIRST";
         S.Gold += SellPrice(g, item);

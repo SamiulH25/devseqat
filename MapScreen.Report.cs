@@ -134,30 +134,65 @@ partial class MapScreen
             foreach (var l in ui.Wrap("YOUR ARMY FALLS BACK. WOUNDED LEFT ON THE FIELD MAY BE TAKEN.", c.Width, 1)) { ui.Text(l, c.X, y0, Style.Text, 1); y0 += ui.U(12); }
             return;
         }
-        var rows = new (string Icon, string Label, string Value, Color Col)[]
+        var rows = new List<(string Icon, string Label, string Value, Color Col, string[]? Tip)>
         {
             // The spoils count up as the report opens.
-            ("coin", "LOOT", $"+{Ui.Count(1, (int)rep.Loot)}", Kit.Gilt),
-            ("sword", "GOODS TO SELL", $"{Ui.Count(6, rep.Goods.Sum(g => g.Count))} LOTS", Kit.Gilt), ("chain", "RANSOMS", $"+{Ui.Count(2, (int)rep.Ransom)}", Kit.Gilt),
-            ("scroll", "BOUNTY", $"+{Ui.Count(3, (int)rep.Bounty)}", Kit.Gilt), ("star", "RENOWN", $"+{Ui.Count(4, (int)rep.Renown)}", Kit.Gilt),
-            ("horse", "HORSES TAKEN", $"{Ui.Count(5, rep.Horses)}", Style.Text),
+            ("coin", "LOOT", $"+{Ui.Count(1, (int)rep.Loot)}", Kit.Gilt, null),
+            ("sword", "GOODS TAKEN", $"{Ui.Count(6, rep.Goods.Sum(g => g.Count))} LOTS", Kit.Gilt,
+                rep.Goods.Count > 0 ? rep.Goods.Select(g => $"{g.Count} X {Campaign.GoodsOf(g.Kind).Name.ToUpperInvariant()} ({Campaign.GoodsOf(g.Kind).Value * g.Count}C BASE)").ToArray() : null),
+            ("scroll", "BOUNTY", $"+{Ui.Count(3, (int)rep.Bounty)}", Kit.Gilt, null),
+            ("star", "RENOWN", $"+{Ui.Count(4, (int)rep.Renown)}", Kit.Gilt, null),
         };
+        if (rep.Ransom > 0) rows.Add(("chain", "RANSOMS", $"+{Ui.Count(2, (int)rep.Ransom)}", Kit.Gilt, null));
+        if (rep.Food > 0) rows.Add(("bread", "PROVISIONS", $"+{rep.Food:0.#} DAYS", Style.Ok, null));
+        if (rep.Horses > 0) rows.Add(("horse", "HORSES TAKEN", $"+{Ui.Count(5, rep.Horses)}", Style.Text, null));
+
+        bool hasLootGear = rep.LootGear.Count > 0;
         bool spoil = rep.Spoil != "" && Gear.Find(rep.Spoil) != null;
-        int rh = Math.Clamp(c.Height / (rows.Length + (spoil ? 1 : 0)), ui.U(16), ui.U(28)), big = rh >= ui.U(26) ? 2 : 1, y = c.Y;
-        foreach (var (icon, label, value, col) in rows)
+        int extraRows = (hasLootGear ? 1 : 0) + (spoil ? 1 : 0);
+        int rh = Math.Clamp(c.Height / Math.Max(1, rows.Count + extraRows), ui.U(16), ui.U(26)), big = rh >= ui.U(25) ? 2 : 1, y = c.Y;
+        foreach (var (icon, label, value, col, tip) in rows)
         {
             var row = new Rectangle(c.X - ui.U(4), y, c.Width + ui.U(8), rh - ui.U(2));
             ui.Rect(row, Color.White * 0.035f);
             ui.Icon(icon, row.X + ui.U(5), row.Y + (row.Height - ui.U(7 * big)) / 2, col, big);
             ui.Text(label, row.X + ui.U(12 + 7 * big), row.Y + (row.Height - ui.U(7)) / 2, Style.Dim, 1);
-            ui.TextR(value, row.Right - ui.U(5), row.Y + (row.Height - ui.U(7 * big)) / 2, value is "+0" or "0" ? Style.Dim : col, big);
+            ui.TextR(value, row.Right - ui.U(5), row.Y + (row.Height - ui.U(7 * big)) / 2, value is "+0" or "0" or "0 LOTS" ? Style.Dim : col, big);
+            if (tip != null && ui.Hover(row)) ui.Tooltip(row.Center.X, row.Y - ui.U(2), "GOODS TAKEN", tip);
+            y += rh;
+        }
+        if (hasLootGear)
+        {
+            var gr = new Rectangle(c.X - ui.U(4), y, c.Width + ui.U(8), rh - ui.U(2));
+            ui.Rect(gr, Kit.Gilt * 0.08f);
+            int totalVal = rep.LootGear.Where(i => Gear.Find(i.Def) != null).Sum(i => Campaign.SellPrice(Gear.Get(i.Def), i));
+            string lbl = $"GEAR +{rep.LootGear.Count}";
+            ui.Text(lbl, gr.X + ui.U(5), gr.Y + (gr.Height - ui.U(7)) / 2, Kit.Gilt, 1);
+            int sx = gr.X + ui.U(10) + ui.TW(lbl, 1), sz = gr.Height - ui.U(2);
+            foreach (var item in rep.LootGear)
+            {
+                if (Gear.Find(item.Def) is not GearDef lg || sx + sz > gr.Right - ui.U(56)) break;
+                var box2 = new Rectangle(sx, gr.Y + ui.U(1), sz, sz);
+                ui.Rect(box2, Color.Black * 0.5f);
+                ui.Frame(box2, Kit.Mul(MakeColour(item.Quality), 0.75f), ui.U(1));
+                ui.GearSprite(lg, Kit.Inset(box2, ui.U(1)), C.PlayerPalette);
+                if (ui.Hover(box2))
+                {
+                    var lines = new List<string> { GearStats(lg), $"ADDED TO BAGGAGE . SELLS FOR {Campaign.SellPrice(lg, item)}C." };
+                    foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get))
+                        lines.AddRange(ui.Wrap($"{m.Name.ToUpperInvariant()}: {m.Line.ToUpperInvariant()}", ui.U(200)));
+                    ui.Tooltip(box2.Center.X, box2.Y - ui.U(2), Campaign.ItemName(item, lg).ToUpperInvariant(), lines.ToArray());
+                }
+                sx += sz + ui.U(3);
+            }
+            ui.TextR($"~{totalVal}C", gr.Right - ui.U(5), gr.Y + (gr.Height - ui.U(7)) / 2, Style.Dim, 1);
             y += rh;
         }
         if (!spoil) return;
         // A piece of the beaten leader's gear, or the tournament's prize (P1): take it now or leave it on the field.
         var g = Gear.Get(rep.Spoil);
         var sr = new Rectangle(c.X - ui.U(4), y, c.Width + ui.U(8), rh - ui.U(2));
-        ui.Rect(sr, Kit.Gilt * 0.12f);
+        ui.Rect(sr, Kit.Gilt * 0.14f);
         var sbox = new Rectangle(sr.X + ui.U(3), sr.Y + ui.U(1), sr.Height - ui.U(2), sr.Height - ui.U(2));
         ui.Rect(sbox, Color.Black * 0.45f);
         ui.GearSprite(g, Kit.Inset(sbox, ui.U(1)), C.PlayerPalette);

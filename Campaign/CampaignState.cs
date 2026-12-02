@@ -359,9 +359,9 @@ public sealed class Party
     /// Active World Gathering this party is riding to or attending (Campaign/Gatherings.cs); -1 = none.
     public int GatheringId = -1;
 
-    /// Runtime cache: last goal verified OverLand from this party's straight line (avoids re-raycasting every 0.25h tick).
-    [JsonIgnore] internal Vector2 ClearGoal;
-    [JsonIgnore] internal bool HasClearGoal;
+    /// Cache: last goal verified OverLand from this party's straight line (saved with SeaWay/SeaGoal so save/load stays deterministic).
+    public Vector2 ClearGoal;
+    public bool HasClearGoal;
 
     public int Men { get { int n = 0; for (int i = 0; i < Companies.Count; i++) n += Companies[i].Men; return n; } }
     public int Wounded { get { int n = 0; for (int i = 0; i < Companies.Count; i++) n += Companies[i].Wounded; return n; } }
@@ -430,6 +430,10 @@ public sealed class Settlement
     /// The keep vault at your own town or castle: gear and goods stored off the road (Campaign/Storage.cs).
     public List<GearItem> Vault = new();
     public SortedDictionary<string, int> VaultGoods = new();
+    /// Weekly market stock for this settlement (Campaign/Market.cs): refreshed when MarketWeek != current week.
+    public int MarketWeek = -1;
+    public List<GearItem> MarketGear = new();
+    public SortedDictionary<string, int> MarketGoods = new();
 }
 
 /// A siege work (docs/archive/SIEGECRAFT.md A3): which engine, and the hour it is ready.
@@ -1054,7 +1058,7 @@ public sealed class Balance
     /// Wages by tier (docs/post-demo/TIERS.md TI0, TI4): a man's wage is figured from his `cost` bent toward `WageAnchor` by
     /// `WageCurve` (1 = his cost as it is; under 1 the dear troops cost less to keep and the cheap ones more). Hire prices keep `cost`.
     public float WageCurve = 0.72f, WageAnchor = 36;
-    public float UpkeepRate = 0.1f, FreeContractPay = 0.35f, ContractPay = 0.85f, VassalContractPay = 0.45f, LordContractPay = 0.25f, LootRate = 0.25f, LootCoinShare = 0.3f, RansomRate = 1, MercMarkup = 1.5f;
+    public float UpkeepRate = 0.1f, FreeContractPay = 0.35f, ContractPay = 0.85f, VassalContractPay = 0.45f, LordContractPay = 0.25f, LootRate = 0.45f, LootCoinShare = 0.3f, RansomRate = 1, MercMarkup = 1.5f;
     public float WoundBase = 0.3f, WoundArmor = 40, WoundMin = 0.25f, WoundMax = 0.7f, CaptureChance = 0.5f, FledReturnOnDefeat = 0.7f;
     public float XpParticipation = 10, XpVictory = 1.5f, XpPerKillTier = 6;
     public float RenownPerVictory = 5, RenownStrengthDivisor = 50;

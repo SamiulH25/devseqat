@@ -142,6 +142,10 @@ public sealed class Pilot
             if (c.CannotBuy(g) == null && c.S.Gold - g.Cost > Reserve * 3 && Worth(g) > Worth(Gear.Get(Worn(g.Slot)))) c.BuyGear(g);
         foreach (var slot in new[] { "body", "helm", "horse" })
             if (Gear.InSlot(slot).Where(g => c.Owns(g.Id) && c.CannotUse(g) == null).MaxBy(Worth) is GearDef best && best.Id != Worn(slot)) c.Equip(best.Id);
+        // Sell surplus unworn looted gear in towns/castles so baggage stays light.
+        if (s.Kind is SettlementKind.Town or SettlementKind.Castle)
+            foreach (var spare in c.Captain.Baggage.Where(i => !Campaign.IsWorn(c.Captain, i) && i.Name == "").ToList())
+                c.SellGearAt(s, spare);
     }
 
     string Worn(string slot) => slot switch { "body" => c.Captain.Kit.Body, "helm" => c.Captain.Kit.Helm, _ => c.Captain.Kit.Horse };

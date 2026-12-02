@@ -2,29 +2,233 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// MapScreen: the armourer in a town's market (docs/archive/PROGRESSION.md P1): this week's stock and your own gear by slot,
-/// to buy, wear, carry as a second weapon, or sell.
+/// MapScreen: the armourer & smith in a town or castle: left pane shows this week's stocked gear (scrollable, by slot);
+/// right pane shows every piece you own (including duplicates) to wear, carry second, name, mend, improve, mark, or sell.
 partial class MapScreen
 {
-    int gearSlot, bladeName;
-    static readonly string[] GearTabs = { "WEAPONS", "SHIELDS", "ARMOUR", "HELMS", "YOUR HORSE" };
+    int gearSlot, bladeName, armBuyScroll, armOwnScroll;
+    GearItem? armPicked;
+    string armPickedFree = "";
+    static readonly string[] GearTabs = { "ALL", "WEAPONS", "SHIELDS", "ARMOUR", "HELMS", "YOUR HORSE" };
 
     void ArmourerWell(Settlement s, Rectangle c)
     {
-        if (ui.WordTabs(c.X + ui.U(4), c.Y, GearTabs, gearSlot) is int t and >= 0) gearSlot = t; // words: a level under the town's tabs
-        string slot = Gear.Slots[gearSlot];
-        var stock = C.ArmourerStock(s);
-        var list = Gear.InSlot(slot).Where(g => C.Owns(g.Id) || stock.Contains(g)).OrderBy(g => g.Cost).ToList();
-        int y = c.Y + ui.U(26), rh = ui.U(40);
-        foreach (var g in list)
+        C.EnsureMarketStock(s);
+        if (ui.WordTabs(c.X + ui.U(2), c.Y, GearTabs, gearSlot) is int t and >= 0)
         {
-            if (y + rh - ui.U(4) > c.Bottom - ui.U(16)) break; // clear of the baggage line
-            GearRow(g, new Rectangle(c.X, y, c.Width, rh - ui.U(4)), s);
+            gearSlot = t; armBuyScroll = 0; armOwnScroll = 0;
+        }
+        string? slotFilter = gearSlot == 0 ? null : Gear.Slots[gearSlot - 1];
+
+        int footH = ui.U(18), smithH = ui.U(56), gap = ui.U(10);
+        int top = c.Y + ui.U(24);
+        var smith = C.Smithy();
+        int paneH = c.Bottom - top - footH - (smith != null ? smithH + ui.U(6) : ui.U(4));
+        int half = (c.Width - gap) / 2;
+
+        var left = Well(new Rectangle(c.X, top, half, paneH), "ARMOURER'S STOCK", Kit.Gilt);
+        var right = Well(new Rectangle(c.X + half + gap, top, c.Width - half - gap, paneH), "YOUR GEAR & BAGGAGE", Kit.Gilt);
+
+        ArmourerBuyPane(s, left, slotFilter);
+        ArmourerOwnPane(s, right, slotFilter);
+
+        if (smith != null)
+        {
+            var sr = new Rectangle(c.X, top + paneH + ui.U(4), c.Width, smithH);
+            ArmourerSmithBar(smith, sr);
+        }
+        Baggage(new Rectangle(c.X, c.Bottom - footH + ui.U(2), c.Width, footH - ui.U(2)));
+    }
+
+    void ArmourerBuyPane(Settlement s, Rectangle c, string? slotFilter)
+    {
+        var stock = C.MarketGearStock(s)
+            .Where(i => Gear.Find(i.Def) is GearDef g && (slotFilter == null || g.Slot == slotFilter))
+            .OrderBy(i => Array.IndexOf(Gear.Slots, Gear.Get(i.Def).Slot))
+            .ThenBy(i => Gear.Get(i.Def).Cost).ToList();
+
+        int rh = ui.U(36), barH = ui.U(18);
+        int listH = c.Height - barH - ui.U(2);
+        int vis = Math.Max(1, listH / rh);
+        int maxScroll = Math.Max(0, stock.Count - vis);
+        var area = new Rectangle(c.X, c.Y, c.Width, listH);
+        int wheel = ms.ScrollWheelValue - pms.ScrollWheelValue;
+        if (wheel != 0 && ui.Hover(area)) armBuyScroll = Math.Clamp(armBuyScroll - Math.Sign(wheel), 0, maxScroll);
+        armBuyScroll = Math.Clamp(armBuyScroll, 0, maxScroll);
+
+        if (stock.Count == 0)
+            ui.TextFit("NOTHING OF THIS KIND FOR SALE HERE THIS WEEK.", c.X + ui.U(2), c.Y + ui.U(8), c.Width - ui.U(4), Style.Dim, 1);
+
+        int y = c.Y;
+        for (int i = armBuyScroll; i < stock.Count && i < armBuyScroll + vis; i++)
+        {
+            ArmourerStockRow(s, stock[i], new Rectangle(c.X, y, c.Width, rh - ui.U(3)));
             y += rh;
         }
-        if (list.All(g => C.Owns(g.Id)) && y + ui.U(12) < c.Bottom)
-            ui.Text("NOTHING MORE OF THIS KIND FOR SALE HERE THIS WEEK.", c.X, y + ui.U(2), Style.Dim, 1);
-        Baggage(new Rectangle(c.X, c.Bottom - ui.U(14), c.Width, ui.U(14)));
+        MarketScrollBar(new Rectangle(c.X, c.Bottom - barH, c.Width, barH), ref armBuyScroll, maxScroll, $"{stock.Count} FOR SALE");
+    }
+
+    void ArmourerStockRow(Settlement s, GearItem item, Rectangle r)
+    {
+        var g = Gear.Get(item.Def);
+        TownRow(r);
+        var qcol = MakeColour(item.Quality);
+        int sSize = r.Height - ui.U(6);
+        var sbox = new Rectangle(r.X + ui.U(3), r.Y + ui.U(3), sSize, sSize);
+        ui.Rect(sbox, Color.Black * 0.45f);
+        ui.Frame(sbox, Kit.Mul(qcol, 0.6f), ui.U(1));
+        ui.GearSprite(g, Kit.Inset(sbox, ui.U(2)), C.PlayerPalette);
+
+        int bw = ui.U(60), bx = r.Right - ui.U(3) - bw, tx = sbox.Right + ui.U(6);
+        int cost = Campaign.PriceOf(g, item.Quality, item.Marks.Count);
+        string? why = C.CannotBuyMarketGear(s, item);
+        string? cantUse = C.CannotUse(g);
+        string priceTag = $"{cost}C";
+        int pw = ui.TW(priceTag, 1) + ui.U(8);
+        int tw = bx - pw - tx - ui.U(4);
+
+        string title = Campaign.ItemName(item, g).ToUpperInvariant() + (item.Marks.Count > 0 ? " *" : "");
+        ui.TextFit(title, tx, r.Y + ui.U(5), tw, qcol, 1);
+        ui.TextR(priceTag, bx - ui.U(6), r.Y + ui.U(5), why == null ? Kit.Gilt : Style.Warn, 1);
+
+        string stats = GearStats(g);
+        ui.TextFit(stats, tx, r.Y + ui.U(18), bx - tx - ui.U(6), Style.Dim, 1);
+
+        if (ui.Button(new Rectangle(bx, r.Center.Y - ui.U(10), bw, ui.U(20)), cantUse == null ? "BUY" : "BUY BAG", why == null))
+            note = C.BuyMarketGear(s, item, equipNow: cantUse == null) ?? (cantUse == null ? $"YOU WEAR THE {Campaign.ItemName(item, g).ToUpperInvariant()}" : $"PUT {Campaign.ItemName(item, g).ToUpperInvariant()} IN BAGGAGE");
+
+        if (ui.Hover(r))
+        {
+            var lines = new List<string> { stats, $"PRICE: {cost} CROWNS." };
+            var cmp = Compare(g);
+            if (cmp.Count > 0) lines.Add(string.Join("  ", cmp.Select(x => x.Text)) + " AGAINST WORN");
+            foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get))
+                lines.AddRange(ui.Wrap($"{m.Name.ToUpperInvariant()}: {m.Line.ToUpperInvariant()}", ui.U(210)));
+            if (why != null) lines.Add(why);
+            else if (cantUse != null) lines.Add($"{cantUse} TO WEAR (CAN STILL BUY INTO BAGGAGE)");
+            ui.Tooltip(r.Center.X, r.Y - ui.U(2), Campaign.ItemName(item, g).ToUpperInvariant(), lines.ToArray());
+        }
+    }
+
+    void ArmourerOwnPane(Settlement s, Rectangle c, string? slotFilter)
+    {
+        var list = new List<(GearDef Gear, GearItem? Item)>();
+        var inBagDefs = new HashSet<string>();
+        foreach (var i in C.Captain.Baggage)
+        {
+            if (Gear.Find(i.Def) is not GearDef g || g.Look == "none") continue;
+            inBagDefs.Add(g.Id);
+            if (slotFilter == null || g.Slot == slotFilter) list.Add((g, i));
+        }
+        foreach (var g in Gear.All.Where(g => g.Free && g.Look != "none" && g.Id != "on_foot" && !inBagDefs.Contains(g.Id)))
+            if (slotFilter == null || g.Slot == slotFilter) list.Add((g, null));
+
+        list = list.OrderByDescending(x => x.Item != null && Campaign.IsWorn(C.Captain, x.Item) ? 2 : x.Item == null && C.Wears(x.Gear.Id) ? 1 : 0)
+            .ThenBy(x => Array.IndexOf(Gear.Slots, x.Gear.Slot))
+            .ThenByDescending(x => x.Gear.Cost).ToList();
+
+        int rh = ui.U(36), barH = ui.U(18);
+        int listH = c.Height - barH - ui.U(2);
+        int vis = Math.Max(1, listH / rh);
+        int maxScroll = Math.Max(0, list.Count - vis);
+        var area = new Rectangle(c.X, c.Y, c.Width, listH);
+        int wheel = ms.ScrollWheelValue - pms.ScrollWheelValue;
+        if (wheel != 0 && ui.Hover(area)) armOwnScroll = Math.Clamp(armOwnScroll - Math.Sign(wheel), 0, maxScroll);
+        armOwnScroll = Math.Clamp(armOwnScroll, 0, maxScroll);
+
+        int y = c.Y;
+        for (int i = armOwnScroll; i < list.Count && i < armOwnScroll + vis; i++)
+        {
+            var (g, item) = list[i];
+            ArmourerOwnRow(s, g, item, new Rectangle(c.X, y, c.Width, rh - ui.U(3)));
+            y += rh;
+        }
+        MarketScrollBar(new Rectangle(c.X, c.Bottom - barH, c.Width, barH), ref armOwnScroll, maxScroll, $"{list.Count} OWNED . CLICK TO SMITH");
+    }
+
+    void ArmourerOwnRow(Settlement s, GearDef g, GearItem? item, Rectangle r)
+    {
+        string wornSlot = item != null ? Campaign.WornSlotOf(C.Captain, item)
+            : (C.Wears(g.Id) && Campaign.ItemOf(C.Captain, g.Id) == null ? (C.Captain.Kit.Weapon == g.Id ? "weapon" : C.Captain.Kit.Side == g.Id ? "side" : g.Slot) : "");
+        bool main = wornSlot == "weapon" || (g.Slot != "weapon" && wornSlot != "");
+        bool second = wornSlot == "side";
+        bool picked = item != null ? armPicked == item : armPicked == null && armPickedFree == g.Id;
+
+        ui.Rect(r, picked ? Kit.Mul(Kit.Gilt, 0.2f) : Color.White * (ui.Hover(r) ? 0.07f : 0.03f));
+        if (picked) ui.Frame(r, Kit.Mul(Kit.Gilt, 0.65f), ui.U(1));
+
+        var make = item?.Quality ?? ItemQuality.Plain;
+        var col = main || second ? Kit.Gilt : MakeColour(make);
+        int sSize = r.Height - ui.U(6);
+        var sbox = new Rectangle(r.X + ui.U(3), r.Y + ui.U(3), sSize, sSize);
+        ui.Rect(sbox, Color.Black * 0.45f);
+        ui.Frame(sbox, item is { Battered: true } ? Style.Bad : Kit.Mul(col, 0.6f), ui.U(1));
+        ui.GearSprite(g, Kit.Inset(sbox, ui.U(2)), C.PlayerPalette);
+
+        int tx = sbox.Right + ui.U(6), by = r.Center.Y - ui.U(10), bh = ui.U(20);
+        int bx = r.Right - ui.U(3);
+        Rectangle B(int w) { bx -= w; var b = new Rectangle(bx, by, w, bh); bx -= ui.U(3); return b; }
+
+        if (item != null && Campaign.MayName(item))
+        {
+            string offer = Campaign.BladeNames[bladeName % Campaign.BladeNames.Length];
+            if (ui.Button(B(ui.U(44)), "NEXT")) bladeName++;
+            if (ui.Button(B(ui.U(48)), "NAME")) note = C.NameItem(item, offer) ?? $"IT IS {offer.ToUpperInvariant()} NOW";
+            ui.TextFit($"{Campaign.ItemName(item, g).ToUpperInvariant()} -> {offer.ToUpperInvariant()}?", tx, r.Y + ui.U(5), bx - tx - ui.U(4), Kit.Gilt, 1);
+            ui.TextFit($"{item.Kills} KILLS . EARNED A NAME", tx, r.Y + ui.U(18), bx - tx - ui.U(4), Style.Dim, 1);
+            return;
+        }
+
+        string? cant = C.CannotUse(g);
+        int sells = Campaign.SellPrice(g, item);
+        if (second && ui.Button(B(ui.U(44)), "OFF")) C.ClearSide();
+        if (!main && !second && item != null)
+        {
+            var sb = B(ui.U(58));
+            if (ui.Button(sb, $"SELL {sells}"))
+            {
+                if (armPicked == item) armPicked = null;
+                note = C.SellGearAt(s, item) ?? $"SOLD FOR {sells} CROWNS";
+                return;
+            }
+            if (ui.Hover(sb)) ui.Tooltip(sb.Center.X, sb.Y - ui.U(2), "SELL", new[] { $"PAYS {sells} CROWNS." });
+        }
+        if (g.Slot == "weapon" && !second && !main && ui.Button(B(ui.U(34)), "2ND", cant == null))
+            note = (item != null ? C.EquipItem(item, side: true) : C.Equip(g.Id, side: true)) ?? "";
+        if (!main && ui.Button(B(ui.U(44)), "WEAR", cant == null))
+            note = (item != null ? C.EquipItem(item) : C.Equip(g.Id)) ?? "";
+        if (main && wornSlot != "weapon" && !g.Free && ui.Button(B(ui.U(44)), "OFF"))
+            note = C.TakeOff(wornSlot) ?? "TAKEN OFF";
+
+        int tw = bx - tx - ui.U(4);
+        string state = main ? (g.Slot == "weapon" ? " . HAND" : " . WORN") : second ? " . 2ND" : "";
+        string title = Campaign.ItemName(item, g).ToUpperInvariant() + state + (item is { Battered: true } ? " !" : item is { Marks.Count: > 0 } ? " *" : "");
+        ui.TextFit(title, tx, r.Y + ui.U(5), tw, item is { Battered: true } ? Style.Bad : col, 1);
+        string sub = GearStats(g) + (item is { Kills: > 0 } ? $" . {item.Kills}K" : "");
+        ui.TextFit(sub, tx, r.Y + ui.U(18), tw, Style.Dim, 1);
+
+        var clickZone = new Rectangle(r.X, r.Y, Math.Max(ui.U(40), bx - r.X), r.Height);
+        if (ui.Clicked(clickZone)) { armPicked = item; armPickedFree = item == null ? g.Id : ""; }
+        if (ui.Hover(clickZone))
+        {
+            var lines = new List<string> { GearStats(g) };
+            if (item is { Battered: true }) lines.Add("BATTERED: FIGHTS ONE MAKE LOWER UNTIL MENDED.");
+            if (item != null)
+                foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get))
+                    lines.AddRange(ui.Wrap($"{m.Name.ToUpperInvariant()}: {m.Line.ToUpperInvariant()}", ui.U(210)));
+            if (item is { From.Length: > 0 }) lines.AddRange(ui.Wrap(item.From.ToUpperInvariant() + (item.Battles > 0 ? $". {item.Battles} BATTLES." : "."), ui.U(210)));
+            lines.Add("CLICK TO SELECT FOR THE SMITH BELOW.");
+            ui.Tooltip(clickZone.Center.X, r.Y - ui.U(2), Campaign.ItemName(item, g).ToUpperInvariant(), lines.ToArray());
+        }
+    }
+
+    void ArmourerSmithBar(Settlement smith, Rectangle r)
+    {
+        if (armPicked != null && !C.Captain.Baggage.Contains(armPicked)) armPicked = null;
+        string defId = armPicked?.Def ?? (armPickedFree != "" ? armPickedFree : C.Captain.Kit.Weapon);
+        if (Gear.Find(defId) is not GearDef g) return;
+        var item = armPicked ?? Campaign.ItemOf(C.Captain, g.Id);
+        SmithRow(g, item, r, smith);
     }
 
     /// The baggage line under the armourer: what it carries against its room (C9), red when the march is slowed.
@@ -33,107 +237,16 @@ partial class MapScreen
         int load = C.BaggageLoad(), room = C.BaggageRoom();
         bool over = load > room;
         string text = over ? $"BAGGAGE {load} / {room} . OVERLOADED: THE MARCH IS {(1 - C.BaggageDrag()) * 100:0}% SLOWER" : $"BAGGAGE {load} / {room}";
-        ui.Rect(new Rectangle(r.X, r.Y - ui.U(3), r.Width, 1), Kit.Mul(Kit.Gilt, 0.35f)); // a hairline over it
+        ui.Rect(new Rectangle(r.X, r.Y - ui.U(2), r.Width, 1), Kit.Mul(Kit.Gilt, 0.35f));
         var col = over ? Style.Bad : Style.Text;
-        ui.Icon("horse", r.X, r.Y + ui.U(1), col, 1);
-        ui.Text(text, r.X + ui.U(12), r.Y + ui.U(3), col, 1);
-        // A small bar of the load against the room, red past it.
-        var bar = new Rectangle(r.Right - ui.U(90), r.Y + ui.U(3), ui.U(90), ui.U(7));
+        ui.Icon("horse", r.X, r.Y + ui.U(2), col, 1);
+        ui.Text(text, r.X + ui.U(12), r.Y + ui.U(4), col, 1);
+        var bar = new Rectangle(r.Right - ui.U(90), r.Y + ui.U(4), ui.U(90), ui.U(7));
         if (r.X + ui.U(12) + ui.TW(text, 1) + ui.U(8) < bar.X)
         {
             ui.Rect(bar, Color.Black * 0.5f);
             ui.Rect(new Rectangle(bar.X, bar.Y, (int)(bar.Width * MathF.Min(1, load / (float)Math.Max(1, room))), bar.Height), over ? Style.Bad : Kit.Mul(Kit.Gilt, 0.8f));
         }
-    }
-
-    void GearRow(GearDef g, Rectangle r, Settlement s)
-    {
-        var k = C.Captain.Kit;
-        bool owned = C.Owns(g.Id), main = k.Weapon == g.Id || g.Slot != "weapon" && C.Wears(g.Id), second = k.Side == g.Id;
-        var item = Campaign.ItemOf(C.Captain, g.Id);
-        var (make, mark) = owned ? (item?.Quality ?? ItemQuality.Plain, "") : C.StockMake(s, g);
-        var marks = owned ? item?.Marks ?? new List<string>() : mark == "" ? new List<string>() : new List<string> { mark };
-        string name = owned ? Campaign.ItemName(item, g) : Campaign.ItemName(new GearItem { Def = g.Id, Quality = make }, g);
-        TownRow(r);
-        var col = main || second ? Kit.Gilt : Style.Text;
-        var sbox = new Rectangle(r.X + ui.U(4), r.Y + ui.U(3), r.Height - ui.U(6), r.Height - ui.U(6));
-        ui.Rect(sbox, Color.Black * 0.45f);
-        ui.Frame(sbox, Kit.Mul(make == ItemQuality.Plain ? col : MakeColour(make), 0.55f), ui.U(1));
-        ui.GearSprite(g, Kit.Inset(sbox, ui.U(2)), C.PlayerPalette);
-        int tx = sbox.Right + ui.U(6);
-        string state = main ? (g.Slot == "weapon" ? " . IN HAND" : " . WORN") : second ? " . SECOND" : "";
-        var makeCol = make == ItemQuality.Plain ? col : MakeColour(make);
-        if (!main && !second) col = makeCol; // the make tints a piece you do not wear; gold stays for what you wear
-        string title = name.ToUpperInvariant() + state;
-        ui.Text(title, tx, r.Y + ui.U(6), col, 1);
-        // The smith's marks after the name (C9), gold; their line in the tooltip.
-        int mx = tx + ui.TW(title, 1) + ui.U(8);
-        foreach (var m in marks.Where(Effects.Has).Select(Effects.Get))
-        {
-            var mr = new Rectangle(mx, r.Y + ui.U(4), ui.TW(m.Name.ToUpperInvariant(), 1) + ui.U(8), ui.U(11));
-            if (mr.Right > r.Right - ui.U(owned ? 170 : 150)) break; // clear of the price and buttons
-            ui.Rect(mr, Color.Black * 0.35f);
-            ui.Text(m.Name.ToUpperInvariant(), mr.X + ui.U(4), r.Y + ui.U(6), Kit.Gilt, 1);
-            if (ui.Hover(mr)) ui.Tooltip(mr.Center.X, mr.Y - ui.U(2), m.Name.ToUpperInvariant(), ui.Wrap(m.Line.ToUpperInvariant(), ui.U(170)).ToArray());
-            mx = mr.Right + ui.U(4);
-        }
-        string stats = GearStats(g);
-        var story = new Rectangle(r.X, r.Y + ui.U(16), r.Width - ui.U(112), r.Height - ui.U(16));
-        if (item != null && item.From != "" && ui.Hover(story))
-            ui.Tooltip(story.X + ui.U(60), story.Y - ui.U(2), name.ToUpperInvariant(), ui.Wrap((item.From + "." + (item.Battles > 0 ? $" {item.Battles} BATTLES." : "")).ToUpperInvariant(), ui.U(190)).ToArray());
-        ui.Text(stats, tx, r.Y + ui.U(19), Style.Dim, 1);
-        if (item is { Kills: > 0 }) // the blade's tally, as a trophy after its stats
-        {
-            string kills = $"{item.Kills} KILLS";
-            int kx = tx + ui.TW(stats, 1) + ui.U(8);
-            ui.Icon("skull", kx, r.Y + ui.U(18), Kit.Gilt, 1);
-            ui.Text(kills, kx + ui.U(10), r.Y + ui.U(19), Kit.Gilt, 1);
-            stats += "   " + kills + "  ";
-        }
-        // Against what you wear now (P7): better in green, worse in red.
-        int cx = tx + ui.TW(stats, 1) + ui.U(8);
-        if (!main && !second)
-            foreach (var (text, good) in Compare(g))
-            {
-                if (cx + ui.TW(text, 1) > r.Right - ui.U(owned ? 170 : 112)) break; // clear of the buttons (an owned piece has three)
-                ui.Text(text, cx, r.Y + ui.U(19), good ? Style.Ok : Style.Bad, 1);
-                cx += ui.TW(text, 1) + ui.U(6);
-            }
-        int bw = ui.U(50), bx = r.Right - ui.U(4) - bw, by = r.Center.Y - ui.U(10);
-        Rectangle B() { var b = new Rectangle(bx, by, bw, ui.U(20)); bx -= bw + ui.U(4); return b; }
-        string info = "";
-        Color infoCol = Kit.Gilt;
-        if (!owned)
-        {
-            string? why = C.CannotBuy(g, make, mark);
-            int cost = Campaign.PriceOf(g, make, mark == "" ? 0 : 1);
-            if (ui.Button(B(), "BUY", why == null)) note = C.BuyGear(g, make, mark) ?? $"YOU WEAR THE {name.ToUpperInvariant()}";
-            (info, infoCol) = why == null || why.Contains("CROWNS") ? ($"{cost} CROWNS", why == null ? Kit.Gilt : Style.Warn) : (why, Style.Warn);
-        }
-        else
-        {
-            string? cant = C.CannotUse(g);
-            if (second && ui.Button(B(), "DROP")) C.ClearSide();
-            int sells = Campaign.SellPrice(g, item);
-            if (item != null && Campaign.MayName(item))
-            {
-                string offer = Campaign.BladeNames[bladeName % Campaign.BladeNames.Length];
-                if (ui.Button(B(), "OTHER")) bladeName++;
-                if (ui.Button(B(), "NAME")) note = C.NameItem(item, offer) ?? $"IT IS {offer.ToUpperInvariant()} NOW";
-                ui.TextR($"EARNED A NAME: {offer.ToUpperInvariant()}?", bx + bw, r.Y + ui.U(6), Kit.Gilt, 1);
-                return;
-            }
-            if (!main && !second && (!g.Free || item != null))
-            {
-                var sb = B();
-                if (ui.Button(sb, "SELL")) note = C.SellGear(g) ?? $"SOLD FOR {sells} CROWNS";
-                if (ui.Hover(sb)) ui.Tooltip(sb.Center.X, sb.Y - ui.U(2), "SELL", new[] { $"THE ARMOURER PAYS {sells} CROWNS." });
-            }
-            if (g.Slot == "weapon" && !second && !main && ui.Button(B(), "2ND", cant == null)) note = C.Equip(g.Id, true) ?? "";
-            if (!main && ui.Button(B(), "WEAR", cant == null)) note = C.Equip(g.Id) ?? "";
-            if (cant != null) (info, infoCol) = (cant, Style.Warn);
-        }
-        if (info != "") ui.TextR(info, bx + bw, r.Y + ui.U(6), infoCol, 1);
     }
 
     /// How a piece differs from the one worn in its slot (the weapon in hand for weapons): the stats that change.

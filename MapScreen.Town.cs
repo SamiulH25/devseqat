@@ -29,6 +29,7 @@ partial class MapScreen
         "REST" => C.Player.Wounded,
         "CAPTIVES" => C.PrisonerCount + C.Player.Captives.Count,
         "GARRISON" => s.Garrison.Sum(g => g.Men),
+        "MARKET" => C.S.Goods.Count(x => x.Value > 0) + C.Captain.Baggage.Count(i => !Campaign.IsWorn(C.Captain, i) && Gear.Find(i.Def) is { Free: false }),
         "CONTRACT" or "ELDERS" => C.ReadyToTurnInAt(s).Count,
         _ => 0,
     };
