@@ -77,18 +77,20 @@ public static partial class SelfTest
         var c = Campaign.New(26);
         var cap = c.Captain;
         var k = cap.Kit;
-        Check(c.Wardrobe().All(g => c.Owns(g.Id)) && c.Wardrobe().Any(g => g.Id == "arming_sword"), "the wardrobe is what you own, the free kit with it");
-        Check(c.TakeOff("weapon") != null && k.Weapon == "arming_sword", "the main hand always holds a weapon");
+        Check(c.Wardrobe().All(g => c.Owns(g.Id)) && c.Wardrobe().Any(g => g.Id == "worn_blade"), "the wardrobe is what you own, the free kit with it");
+        Check(c.TakeOff("weapon") != null && k.Weapon == "worn_blade", "the main hand always holds a weapon");
+        cap.Skills["Arms"] = 60;
+        Campaign.Own(cap, "arming_sword");
+        Check(c.Equip("arming_sword", side: true) == null && k.Side == "arming_sword", "equipping a second weapon sets the side slot");
         Check(c.TakeOff("side") == null && k.Side == "" && c.TakeOff("side") != null, "the second weapon comes off, once");
         string free = Gear.InSlot("helm").First(g => g.Free).Id;
         Campaign.Own(cap, "great_helm");
-        cap.Skills["Arms"] = 60;
         Check(c.Equip("great_helm") == null && k.Helm == "great_helm", "a piece in the baggage goes on away from any market");
         Check(c.DropItem("great_helm") == "TAKE IT OFF FIRST" && c.Owns("great_helm"), "a worn piece is not left behind");
         Check(c.TakeOff("helm") == null && k.Helm == free, "taking off the helm puts the plain one back on");
         Check(c.TakeOff("helm") == "NOTHING TO TAKE OFF", "nothing more to take off");
         Check(c.DropItem("great_helm") == null && !c.Owns("great_helm"), "a piece not worn can be left behind");
-        Check(c.DropItem("arming_sword") != null && c.Owns("arming_sword"), "the free kit is never lost");
+        Check(c.DropItem("worn_blade") != null && c.Owns("worn_blade"), "the free kit is never lost");
         var named = Campaign.Own(cap, "boar_spear")!;
         named.Kills = Campaign.NameAtKills;
         c.NameItem(named, "Greyfang");
@@ -214,5 +216,112 @@ public static partial class SelfTest
         var sheet = new SpriteSheet();
         foreach (var k in Campaign.GoodsKinds) Check(sheet.Rects.ContainsKey($"goods.{k.Id}/n"), $"goods sprite goods.{k.Id}/n exists");
         foreach (var k in new[] { "food", "horse", "wagon", "vault" }) Check(sheet.Rects.ContainsKey($"store.{k}/n"), $"store sprite store.{k}/n exists");
+    }
+
+    /// Unified market (buying/selling goods, gear instances with buyback, horses, food) and overhauled battle loot
+    /// (meaningful coin/goods/food/salvaged gear from parties, guaranteed trophies from great beasts, auto-resolve horses).
+    static void UnifiedMarketAndLoot()
+    {
+        var c = Campaign.New(31);
+        var town = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && !c.Refuses(s));
+        var castle = c.S.Settlements.First(s => s.Kind == SettlementKind.Castle && !c.Refuses(s));
+        var village = c.S.Settlements.First(s => s.Kind == SettlementKind.Village && !c.Refuses(s));
+        c.Player.Pos = town.Pos;
+        c.S.Gold = 5000;
+        c.Captain.Skills["Arms"] = 40;
+
+        // 1. Trade goods buying & selling: weekly stock never sells WantedGoods, buy > sell in same town, partial sell works.
+        var stockGoods = c.MarketGoodsStock(town);
+        Check(stockGoods.Count >= 3, $"town stocks multiple trade goods ({stockGoods.Count})");
+        string wanted = c.WantedGoods(town);
+        Check(!stockGoods.ContainsKey(wanted), "a town does not sell the good it is short of");
+        string buyKind = stockGoods.Keys.First();
+        var gk = Campaign.GoodsOf(buyKind);
+        int buyP = c.GoodsBuyPrice(gk, town), sellP = c.GoodsPrice(gk, town);
+        Check(buyP > sellP, $"buying ({buyP}) costs more than selling ({sellP}) in the same town");
+        int hadStock = stockGoods[buyKind];
+        float g0 = c.S.Gold;
+        Check(c.BuyGoods(town, buyKind, 2) == null && c.S.Goods[buyKind] == 2 && c.S.Gold == g0 - 2 * buyP && town.MarketGoods[buyKind] == hadStock - 2, "buying goods deducts stock and gold");
+        Check(c.SellGoods(town, buyKind, 1) == null && c.S.Goods[buyKind] == 1 && town.MarketGoods[buyKind] == hadStock - 1, "selling 1 lot returns it to town stock");
+        Check(c.SellGoods(town) == null && c.GoodsCount == 0, "selling all empties goods");
+
+        // 2. Unified gear market: buying duplicates, selling at town/castle, buyback, and bulk-selling worn salvage.
+        var townGear = c.MarketGearStock(town);
+        var castleGear = c.MarketGearStock(castle);
+        Check(townGear.Count > 0 && castleGear.Count > 0, "towns and castles both stock gear instances");
+        var buyItem = townGear.First(i => Gear.Get(i.Def).Rank == 0);
+        int gearBefore = townGear.Count;
+        Check(c.BuyMarketGear(town, buyItem, equipNow: false) == null && buyItem.Id > 0 && c.Captain.Baggage.Contains(buyItem) && town.MarketGear.Count == gearBefore - 1, "buying stocked gear moves it into baggage with an Id");
+        // Sell it back and verify buyback.
+        float g1 = c.S.Gold;
+        int expectedPay = Campaign.SellPrice(Gear.Get(buyItem.Def), buyItem);
+        Check(c.SellGearAt(town, buyItem) == null && c.S.Gold == g1 + expectedPay && !c.Captain.Baggage.Contains(buyItem) && town.MarketGear.Contains(buyItem), "selling gear pays SellPrice and adds it to merchant stock");
+        Check(c.SellGearAt(village, c.AddItem("arming_sword", ItemQuality.Worn)) != null, "villages do not buy gear");
+        // Bulk sell worn salvage keeps fine & worn-equipped items intact.
+        var fineKeep = c.AddItem("boar_spear", ItemQuality.Fine, "keen", "looted");
+        var junk1 = c.AddItem("arming_sword", ItemQuality.Worn, "", "looted");
+        var junk2 = c.AddItem("round_shield", ItemQuality.Worn, "", "looted");
+        Check(c.SellWornGear(castle) == null && !c.Captain.Baggage.Contains(junk1) && !c.Captain.Baggage.Contains(junk2) && c.Captain.Baggage.Contains(fineKeep), "bulk selling worn gear clears salvage and keeps fine pieces");
+
+        // 3. Selling horses & surplus food.
+        c.Player.Horses = 5;
+        int townHorses = town.Horses;
+        g1 = c.S.Gold;
+        Check(c.SellHorses(town, 2) == null && c.Player.Horses == 3 && town.Horses == townHorses + 2 && c.S.Gold == g1 + 2 * c.HorseSellPrice, "spare horses sell back to town/castle stables");
+        c.Player.Food = 10;
+        g1 = c.S.Gold;
+        Check(c.SellFood(town, 3) == null && MathF.Abs(c.Player.Food - 7f) < 0.01f && c.S.Gold == g1 + c.FoodSellPrice(3), "surplus provisions can be sold");
+
+        // 4. Battle loot overhaul: bandit band drops coin, goods, provisions, AND salvaged gear into baggage.
+        var rng = new Rng(new CampaignState { Seed = 77 });
+        var band = new Party { Id = c.S.NextId++, Kind = PartyKind.Bandit, Name = "Redcap Raiders", Pos = c.Player.Pos, Faction = -1 };
+        band.Companies.Add(c.NewCompany("brigands", "infantry", 24, 0));
+        band.Companies.Add(c.NewCompany("raiders", "infantry", 12, 0));
+        c.S.Parties.Add(band);
+        c.Encounter = band;
+        var setup = c.PrepareBattle(band);
+        var res = Rules.AutoResolve(setup.Side0, setup.Side1, rng);
+        int bagBefore = c.Captain.Baggage.Count;
+        var rep = c.FinishBattle(res with { Winner = 0, Captain = LeaderFate.Unhurt }, setup);
+        Check(rep.Loot > 20, $"beating 36 bandits yields meaningful coin ({rep.Loot:0})");
+        Check(rep.Goods.Sum(x => x.Count) >= 2, $"beating 36 bandits yields multiple goods lots ({rep.Goods.Sum(x => x.Count)})");
+        Check(rep.Food >= 0.5f, $"beating human foes salvages provisions ({rep.Food:0.#} days)");
+        Check(rep.LootGear.Count >= 1 && c.Captain.Baggage.Count == bagBefore + rep.LootGear.Count, $"beating bandits drops salvaged gear straight into baggage ({rep.LootGear.Count})");
+
+        // 5. Mounted foes in auto-resolve yield captured horses.
+        var lord = new Party { Id = c.S.NextId++, Kind = PartyKind.Lord, Name = "Lord Vane", Pos = c.Player.Pos, Faction = 1 };
+        lord.Companies.Add(c.NewCompany("men_at_arms", "infantry", 18, 0));
+        lord.Companies.Add(c.NewCompany("reaver_horsemen", "horse", 18, 0));
+        c.S.Parties.Add(lord);
+        c.Encounter = lord;
+        var lSetup = c.PrepareBattle(lord);
+        var lRes = Rules.AutoResolve(lSetup.Side0, lSetup.Side1, rng, edge0: 10f);
+        var lRep = c.FinishBattle(lRes with { Winner = 0, Captain = LeaderFate.Unhurt }, lSetup);
+        Check(lRep.Horses > 0, $"auto-resolving against cavalry captures horses ({lRep.Horses})");
+
+        // 6. Great beasts ALWAYS drop their trophy goods (wyvern_sting, troll_hide, bear_pelt).
+        void CheckBeast(string troop, int count, string expectedGoods)
+        {
+            var m = new Party { Id = c.S.NextId++, Kind = PartyKind.Monster, Breed = Troops.Get(troop).Breed, Name = troop, Pos = c.Player.Pos, Faction = -1 };
+            m.Companies.Add(c.NewCompany(troop, "infantry", count, 0));
+            c.S.Parties.Add(m);
+            c.Encounter = m;
+            var ms = c.PrepareBattle(m);
+            var mr = new BattleResult(0, 10, new List<CompanyResult>
+            {
+                new(1, m.Companies[0].Id, count, 0, 0, count, 0, new int[8], true, new[] { new StackResult(troop, count, 0, 0, count) })
+            }, LeaderFate.Unhurt, LeaderFate.Slain, 0);
+            var mrep = c.FinishBattle(mr, ms);
+            int got = mrep.Goods.Where(g => g.Kind == expectedGoods).Sum(g => g.Count);
+            Check(got >= count, $"slaying {count} {troop} yields >= {count} {expectedGoods} (got {got})");
+        }
+        CheckBeast("wyvern", 1, "wyvern_sting");
+        CheckBeast("troll", 2, "troll_hide");
+        CheckBeast("bear", 2, "bear_pelt");
+
+        // 7. Market stock survives save round-trip.
+        var reloaded = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
+        var rTown = reloaded.S.Settlements.First(s => s.Id == town.Id);
+        Check(rTown.MarketWeek == town.MarketWeek && rTown.MarketGoods.Count == town.MarketGoods.Count && rTown.MarketGear.Count == town.MarketGear.Count, "market stock survives save round-trip");
     }
 }

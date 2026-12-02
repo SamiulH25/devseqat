@@ -58,15 +58,27 @@ public partial class Campaign
     /// The kind of goods a town is short of this week (it changes each week and differs from town to town).
     public string WantedGoods(Settlement s) => GoodsKinds[(int)((s.Id * 7 + (long)(S.Hours / (24 * 7))) % GoodsKinds.Length)].Id;
 
-    /// Sell every lot of one kind (or of every kind when kind is null) in a town's market. Returns why not.
-    public string? SellGoods(Settlement s, string? kind = null)
+    /// Sell lots of one kind (or of every kind when kind is null) in a town's market. Returns why not.
+    public string? SellGoods(Settlement s, string? kind = null, int maxCount = int.MaxValue)
     {
         if (s.Kind != SettlementKind.Town) return "ONLY TOWN MARKETS BUY GOODS";
         if (Refuses(s)) return "THIS TOWN WILL NOT TRADE WITH YOU";
+        if (maxCount <= 0) return "NOTHING TO SELL";
         var kinds = S.Goods.Where(g => g.Value > 0 && (kind == null || g.Key == kind)).ToList();
         if (kinds.Count == 0) return "NO GOODS TO SELL";
+        EnsureMarketStock(s);
         int gold = 0, lots = 0;
-        foreach (var (id, n) in kinds) { gold += n * GoodsPrice(GoodsOf(id), s); lots += n; S.Goods.Remove(id); }
+        foreach (var (id, have) in kinds)
+        {
+            int take = Math.Min(have, maxCount);
+            if (take <= 0) continue;
+            gold += take * GoodsPrice(GoodsOf(id), s);
+            lots += take;
+            int left = have - take;
+            if (left <= 0) S.Goods.Remove(id); else S.Goods[id] = left;
+            s.MarketGoods[id] = s.MarketGoods.GetValueOrDefault(id) + take;
+        }
+        if (lots == 0) return "NO GOODS TO SELL";
         S.Gold += gold;
         LogYours($"You sell {lots} lots of goods in {s.Name} for {gold} crowns.");
         AudioEngine.Current?.Play(Cue.Coin);
@@ -74,18 +86,27 @@ public partial class Campaign
     }
 
     /// A won battle's loot, by kind of goods, into crowns and goods: LootCoinShare comes as crowns, the rest as whole lots
-    /// (the odd change as crowns). The goods go into your pack. Returns the crowns and the lots taken.
-    (float Coin, List<(string Kind, int Count)> Goods) TakeLoot(Dictionary<string, float> worth)
+    /// (fractional remainders roll probabilistically into a lot or fall back to crowns; guaranteed trophies always drop).
+    (float Coin, List<(string Kind, int Count)> Goods) TakeLoot(Dictionary<string, float> worth, Dictionary<string, int>? guaranteed = null)
     {
         float coin = 0;
         var taken = new List<(string Kind, int Count)>();
         foreach (var k in GoodsKinds)
         {
-            if (!worth.TryGetValue(k.Id, out float w) || w <= 0) continue;
-            coin += w * B.LootCoinShare;
-            float rest = w * (1 - B.LootCoinShare);
-            int n = (int)(rest / k.Value);
-            coin += rest - n * k.Value;
+            int guar = guaranteed != null ? guaranteed.GetValueOrDefault(k.Id) : 0;
+            bool hasWorth = worth.TryGetValue(k.Id, out float w) && w > 0;
+            if (guar <= 0 && !hasWorth) continue;
+            int n = guar;
+            if (hasWorth)
+            {
+                coin += w * B.LootCoinShare;
+                float rest = MathF.Max(0, w * (1 - B.LootCoinShare) - guar * k.Value * 0.5f);
+                int extra = (int)(rest / k.Value);
+                float rem = rest - extra * k.Value;
+                if (rem > 0 && rng.Chance(rem / k.Value)) extra++;
+                else coin += rem;
+                n += extra;
+            }
             if (n <= 0) continue;
             S.Goods[k.Id] = S.Goods.GetValueOrDefault(k.Id) + n;
             taken.Add((k.Id, n));

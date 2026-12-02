@@ -4,7 +4,7 @@ namespace Ironfield;
 public sealed partial class Campaign
 {
     /// What the armourer pays back for a piece you sell.
-    public const float SellBack = 0.4f;
+    public const float SellBack = 0.45f;
 
     /// A save from before the armoury: its plate, helm and horse tiers become the matching gear, and every worn piece is owned.
     internal void MigrateGear()
@@ -239,13 +239,67 @@ public sealed partial class Campaign
         bool lord = losers.Any(p => p.Kind == PartyKind.Lord), brigand = losers.Any(p => p.Kind == PartyKind.Bandit);
         if (!lord && !brigand) return ("", ItemQuality.Plain, "");
         bool downed = r.EnemyLeader != LeaderFate.Unhurt;
-        float chance = lord ? (downed ? 1 : 0.3f) : downed ? 0.4f : 0.1f;
+        float chance = lord ? (downed ? 1 : 0.4f) : downed ? 0.55f : 0.25f;
         if (!rng.Chance(chance)) return ("", ItemQuality.Plain, "");
         bool great = losers.Any(p => ChampionAura(p) > 0 || p.Kind == PartyKind.Bandit && CharacterById(p.CharId) is { Kind: "brigand" });
         string id = SpoilFrom(great ? SpoilGreat : lord ? SpoilLord : SpoilBrigand);
         if (id == "") return ("", ItemQuality.Plain, "");
         var make = SpoilMake(lord, great, downed);
         return (id, make, make >= ItemQuality.Fine ? MarkFor(Gear.Get(id).Slot) : "");
+    }
+
+    /// Salvageable gear pieces recovered from defeated human troops: matches their actual weapons/armour where captain-usable,
+    /// otherwise rolls fitting pieces for their tier. Added directly to Captain.Baggage as distinct instances (duplicates allowed
+    /// so you can wear upgrades and sell the rest at any market). Excludes `excludeDef` so it never collides with BattleSpoil.
+    List<GearItem> BattleGearLoot(IReadOnlyList<Party> losers, List<(UnitType Type, int Lost)> beatenTroops, string enemyName, string excludeDef)
+    {
+        var looted = new List<GearItem>();
+        int totalLost = beatenTroops.Sum(x => x.Lost);
+        if (totalLost <= 0) return looted;
+        bool lord = losers.Any(p => p.Kind == PartyKind.Lord);
+        bool caravan = losers.Any(p => p.Kind == PartyKind.Caravan);
+        bool lair = losers.Any(p => p.Lair);
+        int count = totalLost >= 5 ? 1 : rng.Chance(totalLost / 5f) ? 1 : 0;
+        count += totalLost / 22;
+        if (lord || lair || caravan) count++;
+        count = Math.Clamp(count, 0, 5);
+        if (count == 0) return looted;
+
+        int totalWeight = beatenTroops.Sum(x => Math.Max(1, x.Lost * Math.Max(1, x.Type.Tier)));
+        string[] gearSlots = { "weapon", "shield", "body", "helm" };
+        for (int n = 0; n < count; n++)
+        {
+            // Pick a beaten troop weighted by losses * tier.
+            int roll = rng.Next(Math.Max(1, totalWeight)), acc = 0;
+            UnitType picked = beatenTroops[0].Type;
+            foreach (var (t, lost) in beatenTroops)
+            {
+                acc += Math.Max(1, lost * Math.Max(1, t.Tier));
+                if (roll < acc) { picked = t; break; }
+            }
+            var validSlots = gearSlots.Where(s => s != "shield" || picked.HasShield).ToList();
+            string slot = rng.Pick(validSlots);
+            string look = slot switch { "weapon" => picked.Look.Weapon, "shield" => picked.Look.Shield, "body" => picked.Look.Body, _ => picked.Look.Head };
+            GearDef? def = look is not ("" or "none") ? Gear.PieceOf(slot, look) : null;
+            if (def != null && (def.Troop || def.Free || def.Id == excludeDef)) def = null;
+            if (def == null)
+            {
+                int maxCost = picked.Tier switch { <= 1 => 140, 2 => 260, 3 => 450, 4 => 750, 5 => 1200, _ => 1800 };
+                var pool = Gear.InSlot(slot).Where(g => !g.Free && g.Cost <= maxCost && g.Id != excludeDef).ToList();
+                if (pool.Count == 0) pool = Gear.InSlot(slot).Where(g => !g.Free && g.Id != excludeDef).ToList();
+                if (pool.Count == 0) continue;
+                def = rng.Pick(pool);
+            }
+            float qRoll = rng.Float();
+            ItemQuality q = lord || picked.Tier >= 4
+                ? (qRoll < 0.08f ? ItemQuality.Masterwork : qRoll < 0.42f ? ItemQuality.Fine : qRoll < 0.90f ? ItemQuality.Plain : ItemQuality.Worn)
+                : picked.Tier == 3 || caravan
+                    ? (qRoll < 0.03f ? ItemQuality.Masterwork : qRoll < 0.22f ? ItemQuality.Fine : qRoll < 0.80f ? ItemQuality.Plain : ItemQuality.Worn)
+                    : (qRoll < 0.10f ? ItemQuality.Fine : qRoll < 0.52f ? ItemQuality.Plain : ItemQuality.Worn);
+            string mark = q >= ItemQuality.Fine && rng.Chance(0.6f) ? MarkFor(def.Slot) : "";
+            looted.Add(AddItem(def.Id, q, mark, $"looted from {enemyName}, day {Day}"));
+        }
+        return looted;
     }
 
     /// The make of a spoil: brigands' gear is often worn; a lord's may be fine; a champion's, an order knight's or a brigand

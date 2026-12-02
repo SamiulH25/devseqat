@@ -17,6 +17,10 @@ public sealed record BattleReport(bool Won, string Enemy, IReadOnlyList<CompanyR
     public IReadOnlyList<string> Rises { get; init; } = Array.Empty<string>();
     /// Lots of goods taken from the field (kind, count), to sell in a town's market.
     public IReadOnlyList<(string Kind, int Count)> Goods { get; init; } = Array.Empty<(string, int)>();
+    /// Salvaged days of provisions taken from defeated foes.
+    public float Food { get; init; }
+    /// Salvaged pieces of gear taken from defeated troops straight into your baggage.
+    public IReadOnlyList<GearItem> LootGear { get; init; } = Array.Empty<GearItem>();
     /// A lasting wound the captain took in this battle (P4), or "".
     public string LastingWound { get; init; } = "";
     /// What the battle did to your aura (docs/archive/KNIGHT_ORDERS.md K1): a wall reached, a breakthrough, or "".
@@ -401,7 +405,17 @@ public static class Rules
                 list[i] = r with { Kills = k, KillsByTier = byTier, HorseKills = (int)MathF.Round(k * foeMounted) };
             }
         }
-        return new BattleResult(winner, 0, list, LeaderFate.Unhurt, LeaderFate.Unhurt, 0);
+        // Captured mounts from beaten mounted foes in auto-resolve.
+        int loserMountedLost = 0;
+        var loserSide = winner == 0 ? side1 : side0;
+        foreach (var cr in list)
+        {
+            if (cr.Team == winner || cr.Stacks == null) continue;
+            foreach (var sr in cr.Stacks)
+                if (Troops.Get(sr.Troop).Mount != null) loserMountedLost += sr.Fallen + sr.Fled;
+        }
+        int horsesTaken = loserSide.Any(p => p.Kind != PartyKind.Monster) ? (int)MathF.Round(loserMountedLost * 0.25f) : 0;
+        return new BattleResult(winner, 0, list, LeaderFate.Unhurt, LeaderFate.Unhurt, horsesTaken);
     }
 
     // ---------- the bridge (5.2, 5.5) ----------

@@ -21,15 +21,19 @@ partial class MapScreen
         int gap = ui.U(12), cw = (body.Width - gap * 2) / 3, cy = row.Bottom + gap, ch = Math.Min(ui.U(112), body.Bottom - cy - ui.U(30));
         Rectangle Col(int i) => new(body.X + i * (cw + gap), cy, cw, ch);
 
-        // Stables: remounts bred at the castle.
+        // Stables: remounts bred at the castle (buy or sell).
         var k = Card(Col(0), s.Horses > 0 ? Kit.Gilt : null, true);
         ui.Text("STABLES", k.X, k.Y, Kit.Gilt, 1);
         Stat(k.X, k.Y + ui.U(16), "horse", $"{s.Horses}", "HORSES", s.Horses > 0 ? Style.Text : Style.Dim);
         Price(k.X, k.Y + ui.U(46), C.HorsePrice, "EACH");
         int bw = (k.Width - ui.U(6)) / 2;
-        foreach (var (label, n, i) in new[] { ("BUY 1", 1, 0), ("BUY 5", 5, 1) })
-            if (ui.Button(new Rectangle(k.X + i * (bw + ui.U(6)), k.Bottom - ui.U(24), bw, ui.U(24)), label, why == null && s.Horses > 0))
-                note = C.BuyHorses(s, n) ?? $"BOUGHT. {s.Horses} LEFT";
+        int bw3 = (k.Width - ui.U(8)) / 3;
+        if (ui.Button(new Rectangle(k.X, k.Bottom - ui.U(24), bw3, ui.U(24)), "BUY 1", why == null && s.Horses > 0))
+            note = C.BuyHorses(s, 1) ?? $"BOUGHT. {s.Horses} LEFT";
+        if (ui.Button(new Rectangle(k.X + bw3 + ui.U(4), k.Bottom - ui.U(24), bw3, ui.U(24)), "BUY 5", why == null && s.Horses > 0))
+            note = C.BuyHorses(s, 5) ?? $"BOUGHT. {s.Horses} LEFT";
+        if (ui.Button(new Rectangle(k.X + (bw3 + ui.U(4)) * 2, k.Bottom - ui.U(24), k.Width - (bw3 + ui.U(4)) * 2, ui.U(24)), "SELL 1", C.CannotSellHorses(s, 1) == null))
+            note = C.SellHorses(s, 1) ?? $"SOLD FOR {C.HorseSellPrice}C";
 
         // Granary: food from the castle's stores, fed by its villages.
         int spare = C.GranaryDays(s);
@@ -53,6 +57,6 @@ partial class MapScreen
         if (ui.Button(new Rectangle(k.X, k.Bottom - ui.U(24), k.Width, ui.U(24)), "TO THE YARD", why == null, "", ready > 0)) { tab = "TRAIN"; note = ""; }
 
         Outcome(body.X, cy + ch + ui.U(8), body.Width, why == null ? "flag" : "chain",
-            why ?? "HIGHER TIERS, MERCENARIES, TRADE AND FINE GEAR STILL NEED A TOWN", why == null ? 0 : -1);
+            why ?? "HIGHER TIERS, MERCENARIES AND TRADE GOODS STILL NEED A TOWN", why == null ? 0 : -1);
     }
 }

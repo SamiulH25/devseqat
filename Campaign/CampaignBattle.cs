@@ -20,6 +20,8 @@ public partial class Campaign
         bool won = r.Winner == playerTeam;
         float loot = 0, ransom = 0;
         var worth = new Dictionary<string, float>(); // the loot by kind of goods, before it is split into crowns and goods
+        var guaranteedGoods = new Dictionary<string, int>(); // guaranteed trophies from slain great beasts
+        var beatenHumanTroops = new List<(UnitType Type, int Lost)>(); // defeated human troops for salvaged gear & provisions
         var reports = new List<CompanyReport>();
         rollNews.Clear();
         rollFell.Clear();
@@ -53,10 +55,19 @@ public partial class Campaign
                 killedAll += killed; woundedAll += wounded; capturedAll += captured; fledLostAll += sr.Fled - fledBack;
                 if (playerIn && team != playerTeam && won)
                 {
-                {
-                    string kind = GoodsFrom(st.Type);
-                    worth[kind] = worth.GetValueOrDefault(kind) + (sr.Fallen + sr.Fled) * Rules.PerMan(st.Type.Cost) * B.LootRate;
-                }
+                    int lost = sr.Fallen + sr.Fled;
+                    if (lost > 0)
+                    {
+                        string kind = GoodsFrom(st.Type);
+                        worth[kind] = worth.GetValueOrDefault(kind) + lost * Rules.PerMan(st.Type.Cost) * B.LootRate;
+                        if (st.Type.Wild)
+                        {
+                            // Great beasts and major wild creatures always yield trophies when slain (fixes integer truncation to 0).
+                            if (sr.Fallen > 0 && (st.Type.Tier >= 4 || st.Type.Huge || st.Type.Flying))
+                                guaranteedGoods[kind] = guaranteedGoods.GetValueOrDefault(kind) + sr.Fallen;
+                        }
+                        else beatenHumanTroops.Add((st.Type, lost));
+                    }
                     if (!st.Type.Wild || st.Type.Breed == "goblin" && !st.Type.Has("boss")) // of the creatures, only goblins are taken alive (as thralls)
                         TakePrisoners(st.Troop, Has("Pursuit") ? (int)MathF.Round(captured * 1.25f) : captured); // held, not ransomed at once (B3)
                 }
@@ -172,9 +183,10 @@ public partial class Campaign
         if (won) Count("victories");
         if (r.PlayerKills >= 5) Count("frontline");
         if (won && (playerTeam == 0 ? startStrength1 / MathF.Max(1, startStrength0) : startStrength0 / MathF.Max(1, startStrength1)) >= 1.5f) Count("outnumbered");
-        float bounty = 0, renown = 0;
+        float bounty = 0, renown = 0, foodLoot = 0;
         int horses = 0;
         List<(string Kind, int Count)> goods = new();
+        List<GearItem> lootGear = new();
         // Personal goals met (P6): renown and a lesson each.
         foreach (var id in r.GoalsMet)
         {
@@ -192,8 +204,15 @@ public partial class Campaign
                     if (worth.TryGetValue(k, out float w)) { worth[k] = w * 0.8f; worth[rich] = worth.GetValueOrDefault(rich) + w * 0.2f; }
             if (Captain.Origin is "outlaw" or "deserter") foreach (var k in worth.Keys.ToList()) worth[k] *= 1.2f;
             if (ConsumeIntel(losers)) { foreach (var k in worth.Keys.ToList()) worth[k] *= 1.25f; LogYours("Your tavern intel paid off (+25% spoils)."); }
-            (float coin, goods) = TakeLoot(worth);
+            (float coin, goods) = TakeLoot(worth, guaranteedGoods);
             loot += coin;
+            if (beatenHumanTroops.Count > 0)
+            {
+                int humanLost = beatenHumanTroops.Sum(x => x.Lost);
+                float extraFood = losers.Any(e => e.Kind == PartyKind.Caravan) ? 1.5f : 0f;
+                foodLoot = MathF.Round(Math.Clamp(humanLost / (B.ArmyScale * 7f) + extraFood, 0.5f, 5f) * 2f) / 2f;
+                Player.Food += foodLoot;
+            }
             foreach (var e in losers)
                 bounty += e.Breed == "troll" ? B.BountyTroll : e.Breed == "undead" ? B.BountyUndead : e.Breed == "wyvern" ? B.BountyWyvern : e.Breed == "bear" ? B.BountyBear
                     : e.Lair ? B.BountyHoldout + Rules.PerMan(Rules.Strength(e) / 10)
@@ -238,8 +257,9 @@ public partial class Campaign
             Log($"You are taken, and ransomed. Your men regroup at {refuge.Name}.");
         }
         var (spoil, spoilMake, spoilMark) = won ? BattleSpoil(losers, r) : ("", ItemQuality.Plain, "");
+        if (won && beatenHumanTroops.Count > 0) lootGear = BattleGearLoot(losers, beatenHumanTroops, enemyName, spoil);
         if (r.Captain != LeaderFate.Unhurt) BatterOne();
-        Report = report with { Loot = loot, Ransom = ransom, Bounty = bounty, Renown = renown, Horses = horses, Spoil = spoil, SpoilMake = spoilMake, SpoilMark = spoilMark, Goods = goods, Rises = Skills.Rises(Captain, skillsBefore), LastingWound = lasting, Aura = TakeAuraNews(),
+        Report = report with { Loot = loot, Ransom = ransom, Bounty = bounty, Renown = renown, Horses = horses, Food = foodLoot, LootGear = lootGear, Spoil = spoil, SpoilMake = spoilMake, SpoilMark = spoilMark, Goods = goods, Rises = Skills.Rises(Captain, skillsBefore), LastingWound = lasting, Aura = TakeAuraNews(),
             Goals = r.Goals.Select((id, i) => (i < r.GoalTexts.Count ? r.GoalTexts[i] : Battle.Goal(id).Text, r.GoalsMet.Contains(id))).ToList(),
             Roll = RollNewsOrdered().Where(n => n.Item1 is not ("HONOUR" or "LOST")).ToList(),
             Honours = RollNewsOrdered().Where(n => n.Item1 is "HONOUR" or "LOST").ToList(), Field = field, Wonders = r.Wonders };

@@ -18,7 +18,7 @@ partial class MapScreen
     };
     static readonly (string Place, string Icon, string[] Tabs)[] CastlePlaces =
     {
-        ("YARD", "helm", new[] { "MUSTER", "TRAIN", "ESQUIRES" }),
+        ("YARD", "helm", new[] { "MUSTER", "TRAIN", "ARMOURER", "ESQUIRES" }),
         ("KEEP", "crown", new[] { "HALL", "CONTRACT", "CHAPTER", "FIEF", "GARRISON" }),
     };
     static readonly (string Place, string Icon, string[] Tabs)[] VillagePlaces =

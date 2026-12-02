@@ -74,8 +74,8 @@ public sealed partial class Campaign
         for (int i = 0; i < Math.Min(Map.Settlements.Count, S.Settlements.Count); i++) { Map.Settlements[i].Kind = S.Settlements[i].Kind; Map.Settlements[i].Name = S.Settlements[i].Name; Map.Settlements[i].Rank = S.Settlements[i].Rank; Map.Settlements[i].Faction = S.Settlements[i].Faction; }
         // A save made before holds were added to the drawn world (HD4) does not have them: the map draws only what the save holds.
         if (Map.Settlements != S.Settlements && Map.Settlements.Count > S.Settlements.Count) Map.Settlements.RemoveRange(S.Settlements.Count, Map.Settlements.Count - S.Settlements.Count);
-        // ...and so do the names and province state (a save keeps the names and ownership it was made with).
-        for (int i = 0; i < Math.Min(Map.Provinces.Count, S.Provinces.Count); i++) { Map.Provinces[i].Name = S.Provinces[i].Name; Map.Provinces[i].Faction = S.Provinces[i].Faction; Map.Provinces[i].Wildness = S.Provinces[i].Wildness; }
+        // ...and share the save's live province records so Map.ProvinceAt sees updates to faction, wildness and wet after load.
+        for (int i = 0; i < Math.Min(Map.Provinces.Count, S.Provinces.Count); i++) Map.Provinces[i] = S.Provinces[i];
         RestoreLegendMonuments();
     }
 

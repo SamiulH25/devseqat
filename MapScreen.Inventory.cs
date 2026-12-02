@@ -174,8 +174,8 @@ partial class MapScreen
     void SmithRow(GearDef g, GearItem? existing, Rectangle r, Settlement s)
     {
         ui.Rect(new Rectangle(r.X, r.Y, r.Width, 1), Kit.Mul(Kit.Gilt, 0.35f));
-        ui.Text($"THE SMITH OF {s.Name.ToUpperInvariant()}" + (C.GreatSmith(s) ? " . WORKS MASTERWORK" : ""), r.X, r.Y + ui.U(4), Kit.Gilt, 1);
         var i = existing ?? C.SmithItem(g.Id);
+        ui.TextFit($"THE SMITH OF {s.Name.ToUpperInvariant()} . {Campaign.ItemName(i, g).ToUpperInvariant()}" + (C.GreatSmith(s) ? " . WORKS MASTERWORK" : ""), r.X, r.Y + ui.U(4), r.Width, Kit.Gilt, 1);
         int bw = (r.Width - ui.U(12)) / 3, by = r.Y + ui.U(30), bh = ui.U(20);
         var b1 = new Rectangle(r.X, by, bw, bh); var b2 = new Rectangle(b1.Right + ui.U(6), by, bw, bh); var b3 = new Rectangle(b2.Right + ui.U(6), by, bw, bh);
         string? mend = C.CannotMend(i), up = C.CannotImprove(i);
