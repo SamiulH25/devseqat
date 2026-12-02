@@ -165,6 +165,12 @@ public partial class Campaign
         if (i > 0) (Player.Companies[i - 1], Player.Companies[i]) = (Player.Companies[i], Player.Companies[i - 1]);
     }
 
+    public void MoveDown(CompanyRecord c)
+    {
+        int i = Player.Companies.IndexOf(c);
+        if (i >= 0 && i < Player.Companies.Count - 1) (Player.Companies[i + 1], Player.Companies[i]) = (Player.Companies[i], Player.Companies[i + 1]);
+    }
+
     /// Sign with a realm (or -1: end your contract). Leaving gives your fiefs back, breaks any oath of fealty and starts
     /// the service clock again (F5). A king serves no one.
     public string? SignContract(int faction)

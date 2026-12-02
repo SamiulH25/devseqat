@@ -493,8 +493,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Campaign.cs (723 lines)
 - **Campaign** (class, L7): LordsWantedOf:41, Campaign:50, Campaign:52, New:93, Log:174, Classify:181, LogYours:185, LogAll:187, PartyById:192, SettlementById:205, SideOf:209, Outlaw:213, Hostile:215, WarBetween:225, FactionsAtWar:226, AtWarWithAnyone:227, Score:230, Refuses:241, InSight:246, SettGrid:252, SettlementAt:266, InTown:286, Tick:291, Speed:320, PaceOf:324, BaseSpeed:328, Move:352, SeaRoute:409, Encounters:431, Clash:473, Edge:510, EdgeOfKind:511, Hourly:513, Daily:540, Weekly:649, Desert:713
 
-## Campaign/CampaignActions.cs (197 lines)
-- **Campaign** (class, L6): MoveTo:11, Chase:12, GoTo:13, RecruitLevies:18, RecruitLevies:21, LevyPrice:67, MercenaryPrice:69, Hire:75, BuyHorses:93, RaiseHounds:108, Merge:132, Split:135, Disband:160, MoveUp:162, SignContract:170, Rest:190
+## Campaign/CampaignActions.cs (203 lines)
+- **Campaign** (class, L6): MoveTo:11, Chase:12, GoTo:13, RecruitLevies:18, RecruitLevies:21, LevyPrice:67, MercenaryPrice:69, Hire:75, BuyHorses:93, RaiseHounds:108, Merge:132, Split:135, Disband:160, MoveUp:162, MoveDown:168, SignContract:176, Rest:196
 
 ## Campaign/CampaignAI.cs (344 lines)
 - **Campaign** (class, L6): SpawnLord:10, BandName:54, BanditVillage:67, RefreshMercenaries:77, Visible:115, MonsterHunter:119, LordThink:121, EnemyProvinceNear:210, Refit:226, KeepsCircle:272, RaiseCircle:282, Dread:297, Alive:300, RealmBroken:303, FactionAI:312
@@ -1104,8 +1104,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Audience.Hall.cs (256 lines)
 - **MapScreen** (class, L9): Courtier:26, HallLook:38, Standing:50, PrepareAudience:56, HallShadows:113, HallScene:130, Flicker:160, Shafts:188, Motes:206, FieldTalkLayout:224, FieldTalkScene:244
 
-## MapScreen.Board.cs (427 lines)
-- **MapScreen** (class, L10): readonly:24, RoleColor:28, PartyPanel:30, LastFightBlock:91, BoardSummary:129, DrawLane:159, NewLane:213, Dashed:247, CompanyTile:255, CompanyDetail:296
+## MapScreen.Board.cs (488 lines)
+- **MapScreen** (class, L10): readonly:26, RoleColor:30, PartyPanel:32, LastFightBlock:93, BoardSummary:131, DrawLane:163, NewLane:217, Dashed:251, CompanyTile:259, CompanyDetail:308
 
 ## MapScreen.Camp.cs (648 lines)
 - **MapScreen** (class, L9): CampLight:33, CampLook:36, CampLayout:48, FireSpot:116, PrepareCamp:128, CampPanel:146, CampScene:190, SurgeonMarks:241, CampSprite:260, DrawCampSprite:283, Cold:296, Fire:298, CampEmbersAndShadows:330, ManTalk:344, CampRites:366, ManBox:393, CampPlate:448, CampBar:474, ManPage:499, CampBannerModal:560, StageWorkshop:599, TakenStandards:614

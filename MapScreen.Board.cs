@@ -20,6 +20,8 @@ partial class MapScreen
     int dragCo = -1;
     Point dragFrom;
     bool dragging;
+    /// Company waiting for a second click to confirm disbanding (prevents accidental deletion).
+    CompanyRecord? disbandConfirm;
 
     static readonly (string Role, string Label, Color Col)[] RoleLook =
     {
@@ -84,7 +86,7 @@ partial class MapScreen
         if (ms.LeftButton == ButtonState.Released) { dragCo = -1; dragging = false; }
 
         if (note != "") ui.TextFitC(note, board.Center.X, r.Bottom - ui.U(46), board.Width, Style.Warn, 1);
-        if (ui.Gilded(new Rectangle(r.Right - ui.U(200), r.Bottom - ui.U(40), ui.U(180), ui.U(28)), "CLOSE", ctl.Name(Act.Menu))) { panel = PanelKind.None; renaming = null; }
+        if (ui.Gilded(new Rectangle(r.Right - ui.U(200), r.Bottom - ui.U(40), ui.U(180), ui.U(28)), "CLOSE", ctl.Name(Act.Menu))) { panel = PanelKind.None; renaming = null; disbandConfirm = null; }
     }
 
     /// The board's lower half (docs/archive/COMPANY.md C8): your last battle, and a card for each named man it touched.
@@ -133,11 +135,13 @@ partial class MapScreen
         var c = Card(box, Kit.Gilt);
         int limit = Math.Max(1, Rules.MenLimit(cap)), men = C.Player.Men, slots = Math.Max(list.Count, Rules.CompanySlots(cap));
         c = new Rectangle(c.X, box.Y + ui.U(6), c.Width, box.Height - ui.U(12));
+        int wages = list.Sum(Rules.Upkeep);
         Stat(c.X, c.Y, "helm", $"{men}/{limit}", "MEN", men > limit * 0.95f ? Style.Warn : Style.Text);
-        Stat(c.X + ui.U(96), c.Y, "flag", $"{list.Count}/{slots}", "COMPANIES", Style.Text);
-        Stat(c.X + ui.U(184), c.Y, "heart", $"{C.Player.Wounded}", "WOUNDED", C.Player.Wounded > 0 ? Style.Warn : Style.Dim);
-        Stat(c.X + ui.U(260), c.Y, "horse", $"{C.Player.Horses}", "HORSES", Style.Text);
-        int bx = c.X + ui.U(334), bw = Math.Max(ui.U(40), c.Right - bx), total = Math.Max(1, list.Sum(k => k.Men)), x = bx, lx = bx;
+        Stat(c.X + ui.U(112), c.Y, "flag", $"{list.Count}/{slots}", "COMPANIES", Style.Text);
+        Stat(c.X + ui.U(204), c.Y, "heart", $"{C.Player.Wounded}", "WOUNDED", C.Player.Wounded > 0 ? Style.Warn : Style.Dim);
+        Stat(c.X + ui.U(284), c.Y, "horse", $"{C.Player.Horses}", "HORSES", Style.Text);
+        Stat(c.X + ui.U(358), c.Y, "coin", $"{wages}", "CROWNS/WK", wages > C.S.Gold ? Style.Warn : Kit.Gilt);
+        int bx = c.X + ui.U(448), bw = Math.Max(ui.U(40), c.Right - bx), total = Math.Max(1, list.Sum(k => k.Men)), x = bx, lx = bx;
         foreach (var (role, label, col) in RoleLook)
         {
             int n = list.Where(k => Rules.RoleOf(k) == role).Sum(k => k.Men), w = bw * n / total;
@@ -216,8 +220,8 @@ partial class MapScreen
         if (drop) ui.Rect(lane, Kit.Gilt * 0.1f);
         Dashed(lane, drop ? Kit.Gilt : Color.White * 0.2f);
         int hx = lane.X + ui.U(10);
-        ui.Text("NEW DIVISION", hx, lane.Y + ui.U(8), Kit.Gilt, 1);
-        ui.Text($"{C.S.Divisions.Count} OF {Campaign.MaxDivisions}", hx, lane.Y + ui.U(21), Style.Dim, 1);
+        ui.Text("DIVISIONS (OPTIONAL)", hx, lane.Y + ui.U(8), Kit.Gilt, 1);
+        ui.Text($"{C.S.Divisions.Count} OF {Campaign.MaxDivisions} BATTLE WINGS", hx, lane.Y + ui.U(21), Style.Dim, 1);
         var leaders = C.DivisionLeaders().ToList();
         int x = lane.X + headW + ui.U(8), bh = ui.U(24), by = lane.Center.Y - bh / 2;
         // The picked company's own sergeant, then any companion free to lead.
@@ -278,16 +282,24 @@ partial class MapScreen
         float full = Rules.Places(c) / MathF.Max(1, Rules.Cap(role));
         ui.Gauge(new Rectangle(tx, top + ui.U(13), tw, ui.U(4)), full, RoleColor(role));
         if (!small) ui.Gauge(new Rectangle(tx, top + ui.U(21), tw, ui.U(4)), c.Cohesion / 30f, c.Cohesion >= 15 ? Style.Ok : c.Cohesion >= 8 ? Style.Warn : Style.Bad);
-        if (!small) ui.TextFit(c.Officer != "" ? c.Officer.ToUpperInvariant() : role.ToUpperInvariant(), tx, top + ui.U(30), tw, Style.Dim, 1);
+        int upk = Rules.Upkeep(c);
+        if (!small)
+        {
+            string troopLine = c.Type.Name.ToUpperInvariant();
+            string upkTxt = $"{upk}/WK";
+            int uw = ui.TW(upkTxt, 1) + ui.U(4);
+            ui.TextFit(troopLine, tx, top + ui.U(30), Math.Max(ui.U(20), tw - uw), Style.Dim, 1);
+            ui.TextR(upkTxt, r.Right - ui.U(5), top + ui.U(30), Kit.Mul(Kit.Gilt, 0.85f), 1);
+        }
         if (held) ui.Rect(r, Kit.IronDark * 0.6f);
         ui.Frame(r, picked ? Kit.Gilt : ready ? Kit.Mul(Kit.Gilt, 0.6f) : Color.White * (hover ? 0.3f : 0.1f), ui.U(picked ? 2 : 1));
         if (hover && !dragging)
         {
             Ui.Hovered(r);
             string kit = Fighter.KitLine(c.Type);
-            note = $"{c.Name.ToUpperInvariant()}: {c.Men} MEN{(c.Wounded > 0 ? $", {c.Wounded} WOUNDED" : "")}, {Rules.Places(c):0} OF {Rules.Cap(role):0} PLACES, COHESION {c.Cohesion:0}.{(kit != "" ? $" KIT: {kit}." : "")}{(leads ? " ITS SERGEANT LEADS THIS DIVISION." : "")}";
+            note = $"{c.Name.ToUpperInvariant()}: {c.Men} {c.Type.Name.ToUpperInvariant()}{(c.Wounded > 0 ? $", {c.Wounded} WOUNDED" : "")}, {upk} CROWNS/WK, COHESION {c.Cohesion:0}/30.{(kit != "" ? $" KIT: {kit}." : "")}{(leads ? " ITS SERGEANT LEADS THIS DIVISION." : "")}";
         }
-        if (ui.Clicked(r)) { musterPick = c; musterTab = 0; dragCo = c.Id; dragFrom = ui.Mouse; dragging = false; if (renaming != c) renaming = null; }
+        if (ui.Clicked(r)) { musterPick = c; musterTab = 0; dragCo = c.Id; dragFrom = ui.Mouse; dragging = false; if (renaming != c) renaming = null; if (disbandConfirm != c) disbandConfirm = null; }
     }
 
     /// The company picked, in full: its man and name (click to rename), men, places and cohesion as bars, its story, the
@@ -315,14 +327,16 @@ partial class MapScreen
             Ui.OnClick?.Invoke();
         }
         int tx = port.Right + ui.U(10), tw = banBox.X - ui.U(6) - tx;
-        var nameBox = new Rectangle(tx - ui.U(3), y - ui.U(2), tw + ui.U(6), ui.U(19));
+        int editW = ui.U(38);
+        var nameBox = new Rectangle(tx - ui.U(3), y - ui.U(2), tw - editW, ui.U(19));
+        var editBtn = new Rectangle(nameBox.Right + ui.U(2), y, editW - ui.U(2), ui.U(16));
         string nm = c.Name.ToUpperInvariant();
         if (renaming == c) { ui.Rect(nameBox, Style.Accent * 0.25f); ui.Text(renameText + (time % 1 < 0.5f ? "_" : ""), tx, y + ui.U(4), Style.Accent, 1); }
-        else { if (ui.Hover(nameBox)) ui.Rect(nameBox, Color.White * 0.06f); ui.TextFit(nm, tx, y + (ui.FitScale(nm, tw) == 2 ? 0 : ui.U(4)), tw, Style.Text, ui.FitScale(nm, tw)); }
-        if (renaming == null && ui.Clicked(nameBox)) { renaming = c; renameText = nm; Ui.Typed.Clear(); }
-        if (ui.Hover(nameBox) && renaming == null) note = "CLICK THE NAME TO CHANGE IT (ENTER KEEPS IT).";
-        string who = c.Hero != "" ? c.Hero.ToUpperInvariant() + " (HERO)" : c.Officer != "" ? c.Officer.ToUpperInvariant() : "NO SERGEANT";
-        ui.TextFit(role.ToUpperInvariant() + " . " + who, tx, y + ui.U(22), tw, RoleColor(role), 1);
+        else { if (ui.Hover(nameBox)) ui.Rect(nameBox, Color.White * 0.06f); ui.TextFit(nm, tx, y + (ui.FitScale(nm, nameBox.Width - ui.U(4)) == 2 ? 0 : ui.U(4)), nameBox.Width - ui.U(4), Style.Text, ui.FitScale(nm, nameBox.Width - ui.U(4))); }
+        if (renaming == null && (ui.Clicked(nameBox) || ui.Button(editBtn, "EDIT"))) { renaming = c; renameText = nm; Ui.Typed.Clear(); }
+        if (ui.Hover(nameBox) || ui.Hover(editBtn)) note = "RENAME THIS COMPANY (PRESS ENTER TO SAVE).";
+        int coUpkeep = Rules.Upkeep(c);
+        ui.TextFit($"{role.ToUpperInvariant()} . {coUpkeep} CROWNS/WK", tx, y + ui.U(22), tw, RoleColor(role), 1);
         var grade = Battle.GradeOf(Battle.DrillOf(c)); // what its drill makes it in battle (docs/archive/MELEE.md D1)
         int chx = tx;
         chx += ui.Chip(chx, y + ui.U(36), Battle.GradeName(grade).ToUpperInvariant(), grade >= Grade.Veteran ? Kit.Gilt : Style.Text, "shield") + ui.U(4);
@@ -330,34 +344,70 @@ partial class MapScreen
         if (c.Honours.Count > 0) ui.Chip(chx, y + ui.U(36), $"{c.Honours.Count}", Kit.Gilt, "star");
         ui.TextFit(c.Home != "" ? $"RAISED IN {c.Home.ToUpperInvariant()}" : "", tx, y + ui.U(54), tw, Style.Dim, 1);
         if (ui.Hover(port)) note = CompanyNote(c);
-        y = port.Bottom + ui.U(10);
-        void Row(string label, float frac, Color col, string value, Color vc)
+        y = port.Bottom + ui.U(8);
+
+        // Clear leadership row: Sergeant (from the roll) + assigned Companion(s) with one-click assignment.
+        var assigned = C.Companions.Where(k => k.CompanyId == c.Id).ToList();
+        var cmdBox = new Rectangle(x, y, w, ui.U(24));
+        ui.Rect(cmdBox, Color.White * 0.035f);
+        ui.Frame(cmdBox, Color.White * 0.07f, ui.U(1));
+        string sgtName = c.Officer != "" ? c.Officer.ToUpperInvariant() : "NO SERGEANT";
+        string compLine = assigned.Count > 0 ? string.Join(", ", assigned.Select(k => k.Name.Split(' ')[^1].ToUpperInvariant())) : "NO COMPANION";
+        int assignW = C.Companions.Any() ? ui.U(70) : 0;
+        ui.TextFit($"LEAD: {sgtName} . {compLine}", cmdBox.X + ui.U(7), cmdBox.Y + ui.U(7), cmdBox.Width - assignW - ui.U(12), assigned.Count > 0 ? Kit.Gilt : Style.Text, 1);
+        if (assignW > 0)
         {
+            var ab = new Rectangle(cmdBox.Right - assignW - ui.U(3), cmdBox.Y + ui.U(3), assignW, cmdBox.Height - ui.U(6));
+            if (ui.Button(ab, assigned.Count > 0 ? "SWAP" : "ASSIGN"))
+            {
+                var next = C.Companions.FirstOrDefault(k => k.CompanyId != c.Id) ?? C.Companions.First();
+                C.AssignCompanion(next, c);
+                note = $"{next.Name.ToUpperInvariant()} NOW LEADS {nm}.";
+            }
+            if (ui.Hover(ab)) note = "ASSIGN A COMPANION TO LEAD THIS COMPANY (THEIR TALENTS & ABILITIES APPLY IN BATTLE).";
+        }
+        if (ui.Hover(cmdBox) && assignW == 0) note = "SERGEANTS RISE FROM NAMED MEN; COMPANIONS ADD SPECIAL ABILITIES.";
+        y += ui.U(28);
+
+        // Transparent maintenance gauges with plain tooltips.
+        void Row(string label, float frac, Color col, string value, Color vc, string tip)
+        {
+            var rr = new Rectangle(x, y, w, ui.U(12));
             ui.Text(label, x, y, Style.Dim, 1);
-            ui.Gauge(new Rectangle(x + ui.U(62), y, w - ui.U(176), ui.U(7)), Math.Clamp(frac, 0, 1), col);
+            ui.Gauge(new Rectangle(x + ui.U(66), y + ui.U(1), w - ui.U(182), ui.U(7)), Math.Clamp(frac, 0, 1), col);
             ui.TextR(value, x + w, y, vc, 1);
+            if (ui.Hover(rr)) note = tip;
             y += ui.U(13);
         }
-        Row("PLACES", Rules.Places(c) / MathF.Max(1, Rules.Cap(role)), RoleColor(role), $"{c.Men} MEN, {Rules.Places(c):0}/{Rules.Cap(role):0}", Style.Text);
-        Row("WOUNDED", c.Wounded / (float)Math.Max(1, c.Men + c.Wounded), Style.Warn, $"{c.Wounded}", c.Wounded > 0 ? Style.Warn : Style.Dim);
-        Row("COHESION", c.Cohesion / 30f, c.Cohesion >= 15 ? Style.Ok : c.Cohesion >= 8 ? Style.Warn : Style.Bad, $"{c.Cohesion:0}", Style.Text);
-        y += ui.U(4);
+        string cohWord = c.Cohesion >= 20 ? "DRILLED" : c.Cohesion >= 12 ? "STEADY" : "RAW";
+        Row("CAPACITY", Rules.Places(c) / MathF.Max(1, Rules.Cap(role)), RoleColor(role), $"{c.Men} MEN ({Rules.Places(c):0}/{Rules.Cap(role):0})", Style.Text,
+            "COMPANY CAPACITY IN TIER-WEIGHTED PLACES: LEVIES TAKE LESS THAN 1 PLACE, ELITES TAKE MORE.");
+        Row("COHESION", c.Cohesion / 30f, c.Cohesion >= 15 ? Style.Ok : c.Cohesion >= 8 ? Style.Warn : Style.Bad, $"{c.Cohesion:0}/30 {cohWord}", c.Cohesion >= 15 ? Style.Ok : c.Cohesion >= 8 ? Style.Text : Style.Warn,
+            "COHESION ADDS BATTLE MORALE & ORDER. RAISE IT BY RESTING IN TOWNS, DRILLING IN CAMP, OR WINNING FIGHTS.");
+        Row("WOUNDED", c.Wounded / (float)Math.Max(1, c.Men + c.Wounded), Style.Warn, c.Wounded > 0 ? $"{c.Wounded} HURT" : "NONE", c.Wounded > 0 ? Style.Warn : Style.Dim,
+            "WOUNDED MEN HEAL EACH DAY — FASTER IN TOWNS OR WITH A SURGEON COMPANION.");
+        y += ui.U(5);
 
-        // The moves on the whole company.
-        int bw = (w - ui.U(12)) / 4, bh = ui.U(22);
+        // Streamlined whole-company actions: Roll, Reorder (< / >), Split, Fold In.
+        int idx = list.IndexOf(c), bh = ui.U(22), gapB = ui.U(4);
+        int arrowW = ui.U(24), restW = (w - arrowW * 2 - gapB * 4) / 3;
         var mate = list.FirstOrDefault(o => Rules.CanMerge(c, o));
-        var b0 = new Rectangle(x, y, bw, bh);
-        if (ui.Button(b0, $"ROLL {c.Roll.Count}")) { rollOf = c; panel = PanelKind.Roll; note = ""; return; }
-        if (ui.Hover(b0)) note = c.Roll.Count > 0 ? string.Join(", ", c.Roll.Select(m => m.Name.ToUpperInvariant())) + "." : "NO NAMED MEN YET. MEN EARN NAMES IN BATTLE.";
-        var b1 = new Rectangle(x + bw + ui.U(4), y, bw, bh);
-        if (ui.Button(b1, "SPLIT", c.Men >= 2)) { note = C.Split(c) ?? ""; return; }
-        if (ui.Hover(b1)) note = $"SPLIT {nm} INTO TWO COMPANIES, HALF OF EVERY TROOP EACH.";
-        var b2 = new Rectangle(x + 2 * (bw + ui.U(4)), y, bw, bh);
-        if (ui.Button(b2, "MERGE", mate != null)) { C.Merge(c, mate!); return; }
-        if (ui.Hover(b2)) note = mate != null ? $"FOLD {mate.Name.ToUpperInvariant()} INTO {nm}." : "NO COMPANY OF ITS KIND WITH ROOM TO FOLD IN.";
-        var b3 = new Rectangle(x + 3 * (bw + ui.U(4)), y, bw, bh);
-        if (ui.Button(b3, "FIRST", list.IndexOf(c) > 0)) { while (list.IndexOf(c) > 0) C.MoveUp(c); return; }
-        if (ui.Hover(b3)) note = $"PUT {nm} FIRST IN THE LINE: THE ORDER COMPANIES DRAW UP IN.";
+        int bx = x;
+        var b0 = new Rectangle(bx, y, restW, bh); bx += restW + gapB;
+        if (ui.Button(b0, $"ROLL ({c.Roll.Count})")) { rollOf = c; panel = PanelKind.Roll; note = ""; return; }
+        if (ui.Hover(b0)) note = c.Roll.Count > 0 ? "NAMED MEN: " + string.Join(", ", c.Roll.Select(m => m.Name.ToUpperInvariant())) + "." : "NO NAMED MEN YET. MEN EARN NAMES IN BATTLE.";
+        var bUp = new Rectangle(bx, y, arrowW, bh); bx += arrowW + gapB;
+        if (ui.Button(bUp, "<", idx > 0)) { C.MoveUp(c); return; }
+        if (ui.Hover(bUp)) note = "MOVE EARLIER IN THE BATTLE ORDER.";
+        var bDn = new Rectangle(bx, y, arrowW, bh); bx += arrowW + gapB;
+        if (ui.Button(bDn, ">", idx >= 0 && idx < list.Count - 1)) { C.MoveDown(c); return; }
+        if (ui.Hover(bDn)) note = "MOVE LATER IN THE BATTLE ORDER.";
+        var b1 = new Rectangle(bx, y, restW, bh); bx += restW + gapB;
+        if (ui.Button(b1, "SPLIT", c.Men >= 2 && list.Count < Rules.CompanySlots(C.Captain))) { note = C.Split(c) ?? ""; return; }
+        if (ui.Hover(b1)) note = $"SPLIT {nm} IN HALF INTO TWO COMPANIES.";
+        var b2 = new Rectangle(bx, y, x + w - bx, bh);
+        if (ui.Button(b2, "FOLD IN", mate != null)) { C.Merge(c, mate!); return; }
+        if (ui.Hover(b2)) note = mate != null ? $"FOLD {mate.Name.ToUpperInvariant()} ({mate.Men} MEN) INTO {nm}." : "NO COMPATIBLE COMPANY WITH ROOM TO FOLD IN.";
         y += bh + ui.U(10);
 
         // Its troops.
@@ -419,9 +469,20 @@ partial class MapScreen
             if (ui.Button(nb, "TO A NEW COMPANY", free && st.Men > 0, free ? "" : "NO FREE SLOT")) { note = C.SplitStack(c, st, musterSend) ?? $"{musterSend} MEN FORM A NEW COMPANY"; return; }
             if (ui.Hover(nb)) note = $"{musterSend} {st.Type.Name.ToUpperInvariant()} LEAVE TO FORM A COMPANY OF THEIR OWN.";
         }
-        // Set apart at the foot: it cannot be undone.
-        var db = new Rectangle(x + w - ui.U(110), s.Bottom - ui.U(26), ui.U(110), ui.U(20));
-        if (ui.Gilded(db, "DISBAND", "", list.Count > 1, Style.Bad)) { C.Disband(c); return; }
-        if (ui.Hover(db)) note = $"SEND THE MEN OF {nm} HOME. THIS CANNOT BE UNDONE.";
+        // Safe 2-click disband at the foot: prevents accidental deletion of veteran companies.
+        if (disbandConfirm == c)
+        {
+            var cancelB = new Rectangle(x, s.Bottom - ui.U(26), ui.U(86), ui.U(20));
+            var okB = new Rectangle(cancelB.Right + ui.U(6), s.Bottom - ui.U(26), x + w - (cancelB.Right + ui.U(6)), ui.U(20));
+            if (ui.Button(cancelB, "CANCEL")) disbandConfirm = null;
+            if (ui.Gilded(okB, $"CONFIRM DISBAND ({c.Men} MEN)", "", list.Count > 1, Style.Bad)) { disbandConfirm = null; C.Disband(c); return; }
+            note = $"CLICK CONFIRM TO PERMANENTLY DISBAND {nm}.";
+        }
+        else
+        {
+            var db = new Rectangle(x + w - ui.U(110), s.Bottom - ui.U(26), ui.U(110), ui.U(20));
+            if (ui.Gilded(db, "DISBAND", "", list.Count > 1, Style.Bad)) { disbandConfirm = c; return; }
+            if (ui.Hover(db)) note = $"SEND THE MEN OF {nm} HOME (ASKS CONFIRMATION).";
+        }
     }
 }
