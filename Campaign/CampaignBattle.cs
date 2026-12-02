@@ -283,27 +283,38 @@ public partial class Campaign
         return (killed, wounded, captured, fledBack);
     }
 
-    /// The parties that fight with you and against you: anyone close enough joins the side they are friendly to.
-    public BattleSetup PrepareBattle(Party enemy)
+    /// Nearby parties (and live skirmish fighters) that would join each side of a battle against `enemy`.
+    public (List<Party> Allies, List<Party> Foes) BattleJoiners(Party enemy)
     {
-        var setup = new BattleSetup { EnemyName = enemy.Name, Field = BattleName(Player.Pos) };
-        setup.Side0.Add(Player);
-        setup.Side1.Add(enemy);
+        var allies = new List<Party>();
+        var foes = new List<Party>();
         // If the enemy is locked in a live map skirmish, pull both sides' fighters into the battle at their current strength.
         if (SkirmishOf(enemy) is MapSkirmish sk)
         {
             bool enemyInA = sk.SideA.Contains(enemy.Id);
             foreach (int id in enemyInA ? sk.SideB : sk.SideA)
-                if (PartyById(id) is Party p && !p.Down && p != Player && !Hostile(p, Player) && !setup.Side0.Contains(p)) setup.Side0.Add(p);
+                if (PartyById(id) is Party p && !p.Down && p != Player && !Hostile(p, Player) && !allies.Contains(p)) allies.Add(p);
             foreach (int id in enemyInA ? sk.SideA : sk.SideB)
-                if (PartyById(id) is Party p && !p.Down && p != enemy && !setup.Side1.Contains(p)) setup.Side1.Add(p);
+                if (PartyById(id) is Party p && !p.Down && p != enemy && !foes.Contains(p)) foes.Add(p);
         }
         foreach (var p in S.Parties)
         {
-            if (p == Player || p == enemy || p.Down || setup.Side0.Contains(p) || setup.Side1.Contains(p) || Vector2.Distance(p.Pos, Player.Pos) > B.JoinRadius) continue;
-            if (Hostile(p, enemy) && !Hostile(p, Player)) setup.Side0.Add(p);
-            else if (Hostile(p, Player) && !Hostile(p, enemy) && !(RegularBand(p) && setup.Side1.All(RegularBand) && setup.Side1.Sum(q => q.Men) + p.Men > BandCap)) setup.Side1.Add(p); // bands together keep to one band's cap
+            if (p == Player || p == enemy || p.Down || allies.Contains(p) || foes.Contains(p) || Vector2.Distance(p.Pos, Player.Pos) > B.JoinRadius) continue;
+            if (Hostile(p, enemy) && !Hostile(p, Player)) allies.Add(p);
+            else if (Hostile(p, Player) && !Hostile(p, enemy) && !(RegularBand(p) && foes.Prepend(enemy).All(RegularBand) && foes.Prepend(enemy).Sum(q => q.Men) + p.Men > BandCap)) foes.Add(p); // bands together keep to one band's cap
         }
+        return (allies, foes);
+    }
+
+    /// The parties that fight with you and against you: anyone close enough joins the side they are friendly to (unless `fightAlone` denies your allies).
+    public BattleSetup PrepareBattle(Party enemy, bool fightAlone = false)
+    {
+        var setup = new BattleSetup { EnemyName = enemy.Name, Field = BattleName(Player.Pos) };
+        setup.Side0.Add(Player);
+        setup.Side1.Add(enemy);
+        var (allies, foes) = BattleJoiners(enemy);
+        if (!fightAlone) setup.Side0.AddRange(allies);
+        setup.Side1.AddRange(foes);
         bool unpaid = S.UnpaidWeeks > 0;
         bool hasIntel = setup.Side1.Any(HasIntelOn);
         setup.Player = WithCircle(WithHeroes(WithDivisions(Rules.Army("Your company", setup.Side0, (unpaid ? -15 : 0) + (Has("Rallying") ? 5 : 0) + (hasIntel ? 6 : 0))))); // callings (Callings.cs), the circle (Circle.cs)
@@ -364,10 +375,10 @@ public partial class Campaign
         return Report ?? report;
     }
 
-    public BattleReport AutoResolveEncounter()
+    public BattleReport AutoResolveEncounter(bool fightAlone = false)
     {
         BreakVow("no_auto", "send your men to fight without you at their head");
-        var setup = PrepareBattle(Encounter!);
+        var setup = PrepareBattle(Encounter!, fightAlone);
         var r = Rules.AutoResolve(setup.Side0, setup.Side1, rng, AutoEdge(setup, Encounter!), Edge(Encounter!));
         if (r.Winner == 1 && S.Hours >= Captain.WoundedUntil && rng.Chance(0.5f)) r = r with { Captain = LeaderFate.Wounded };
         return FinishBattle(r, setup);
@@ -381,9 +392,9 @@ public partial class Campaign
     /// What auto-resolve against this party would likely bring, for the encounter screen: the share of tries you win and the
     /// range of your own men who fall (middle 80% of the tries), and each side's strength as auto-resolve weighs it (edges, the
     /// tier gap and walls in). A dry run on its own dice: the campaign's stream is untouched.
-    public (float Win, int FewFall, int ManyFall, float Mine, float Theirs) AutoForecast(Party enemy, int tries = 40)
+    public (float Win, int FewFall, int ManyFall, float Mine, float Theirs) AutoForecast(Party enemy, int tries = 40, bool fightAlone = false)
     {
-        var setup = PrepareBattle(enemy);
+        var setup = PrepareBattle(enemy, fightAlone);
         float edge = AutoEdge(setup, enemy), wall = Edge(enemy);
         var dice = new Rng(new CampaignState { Seed = Rng.Mix(S.Seed, enemy.Id, 0x5eed) });
         var mine = Player.Companies.Select(c => c.Id).ToHashSet();

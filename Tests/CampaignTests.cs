@@ -2462,4 +2462,20 @@ public static partial class SelfTest
         Check(!c.S.Skirmishes.Any(s => s.Id == skId) && !cLoad.S.Skirmishes.Any(s => s.Id == skId), "skirmish finishes and clears from state");
         Check(c.S.Parties.First(p => p.Id == a.Id).Men == cLoad.S.Parties.First(p => p.Id == a.Id).Men, "saved mid-skirmish resolves identically to unsaved run");
     }
+
+    static void FightAloneDeniesAllies()
+    {
+        var c = Campaign.New(77);
+        var band = c.S.Parties.First(p => p.Kind == PartyKind.Bandit && !p.Down);
+        var lord = c.S.Parties.First(p => p.Kind == PartyKind.Lord && !p.Down && !c.Hostile(p, c.Player));
+        c.Player.Pos = new Vector2(10, 10);
+        band.Pos = new Vector2(12, 10);
+        lord.Pos = new Vector2(11, 10);
+
+        var (allies, _) = c.BattleJoiners(band);
+        Check(allies.Contains(lord), "nearby friendly lord is listed in BattleJoiners");
+        Check(c.PrepareBattle(band).Side0.Contains(lord), "default PrepareBattle includes nearby friendly lord");
+        var alone = c.PrepareBattle(band, fightAlone: true);
+        Check(alone.Side0.Count == 1 && alone.Side0[0] == c.Player, "fightAlone denies nearby allies from joining Side0");
+    }
 }

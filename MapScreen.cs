@@ -264,7 +264,7 @@ sealed partial class MapScreen
             if (C.Reached) { C.Reached = false; speed = 0; }
             if (C.Encounter != null)
             {
-                panel = PanelKind.Encounter; note = "";
+                panel = PanelKind.Encounter; note = ""; encFightAlone = false;
                 Tips.Show("encounter", "An encounter. ATTACK to fight the battle yourself, AUTO-RESOLVE to let your sergeants do it,\nRETREAT to escape (a rearguard pays), or pay brigands to go away.");
             }
             else if (C.Arrived is Settlement s)

@@ -19,7 +19,9 @@ partial class MapScreen
     /// The block under the mouse (or its roster row), -1 for none; read by the scene and the plates.
     int encHover = -1;
     long encTick;
-    (int Id, int Quarter, (float Win, int Few, int Many, float Mine, float Theirs) F)? encForecast;
+    bool encFightAlone;
+    int encForId = -1;
+    (int Id, int Quarter, bool Alone, (float Win, int Few, int Many, float Mine, float Theirs) F)? encForecast;
 
     /// One company on the field: its side (-1 yours, +1 theirs), the record, where its men stand, its box on the screen.
     sealed record EncBlock(int Side, CompanyRecord K, List<Unit> Men, Vector2 Back)
@@ -141,7 +143,8 @@ partial class MapScreen
     (float Win, int Few, int Many, float Mine, float Theirs) Forecast(Party e)
     {
         int q = (int)(C.S.Hours * 4);
-        if (encForecast is not { } f || f.Id != e.Id || f.Quarter != q) encForecast = f = (e.Id, q, C.AutoForecast(e));
+        if (encForecast is not { } f || f.Id != e.Id || f.Quarter != q || f.Alone != encFightAlone)
+            encForecast = f = (e.Id, q, encFightAlone, C.AutoForecast(e, fightAlone: encFightAlone));
         return f.F;
     }
 
@@ -175,10 +178,12 @@ partial class MapScreen
         ui.Vignette(0.35f);
         ui.VGrad(new Rectangle(0, 0, ui.W, ui.U(170)), Color.Black * 0.62f, Color.Black * 0f, 2); // the top reads over the sky
         ui.VGrad(new Rectangle(0, ui.H - ui.U(120), ui.W, ui.U(120)), Color.Black * 0f, Color.Black * 0.78f, 2); // and the choices over the field
+        if (encForId != e.Id) { encForId = e.Id; encFightAlone = false; }
+        var (allies, foes) = C.BattleJoiners(e);
         int plateW = Math.Min(ui.U(330), ui.W / 3 - ui.U(16));
-        var mine = SidePlate(new Rectangle(ui.U(10), ui.U(10), plateW, 0), e, -1);
-        var theirs = SidePlate(new Rectangle(ui.W - ui.U(10) - plateW, ui.U(10), plateW, 0), e, 1);
-        StrengthStrip(new Rectangle(mine.Right + ui.U(16), ui.U(8), theirs.X - mine.Right - ui.U(32), 0), e, ground, layout, weather, l);
+        var mine = SidePlate(new Rectangle(ui.U(10), ui.U(10), plateW, 0), e, -1, allies.Count);
+        var theirs = SidePlate(new Rectangle(ui.W - ui.U(10) - plateW, ui.U(10), plateW, 0), e, 1, 0);
+        StrengthStrip(new Rectangle(mine.Right + ui.U(16), ui.U(8), theirs.X - mine.Right - ui.U(32), 0), e, ground, layout, weather, l, allies, foes);
         if (encHover >= 0) BlockCard(encBlocks[encHover]);
         ChoiceBar(e, theirs);
     }
@@ -191,12 +196,13 @@ partial class MapScreen
 
     /// A side's plate in a top corner: its leader's face, its name, and its companies (hover a row to find it on the field).
     /// Returns the plate's rectangle (its height follows the rows).
-    Rectangle SidePlate(Rectangle r, Party e, int side)
+    Rectangle SidePlate(Rectangle r, Party e, int side, int allyCount)
     {
         var blocks = encBlocks.Where(b => b.Side == side).ToList();
         var all = (side < 0 ? C.Player.Companies : e.Companies).Where(k => k.Men > 0).ToList();
         bool lord = side > 0 && e.Kind == PartyKind.Lord;
-        int rowH = ui.U(26), head = ui.U(78), extra = all.Count > blocks.Count ? ui.U(14) : 0, buttons = lord ? ui.U(38) : 0;
+        bool aloneOpt = side < 0 && allyCount > 0;
+        int rowH = ui.U(26), head = ui.U(78), extra = all.Count > blocks.Count ? ui.U(14) : 0, buttons = (lord || aloneOpt) ? ui.U(38) : 0;
         string flavour = side > 0 ? FoeLine(e) : "";
         int flavourH = flavour != "" ? ui.U(14) : 0;
         r = new Rectangle(r.X, r.Y, r.Width, head + flavourH + blocks.Count * rowH + extra + buttons + ui.U(8));
@@ -239,6 +245,14 @@ partial class MapScreen
         }
         if (extra > 0) { ui.Text($"AND {all.Count - blocks.Count} MORE COMPANIES", r.X + ui.U(10), y + ui.U(2), Style.Dim, 1); y += extra; }
         if (lord) LordButtons(new Rectangle(r.X + ui.U(8), y + ui.U(4), r.Width - ui.U(16), ui.U(28)), e);
+        else if (aloneOpt)
+        {
+            var ab = new Rectangle(r.X + ui.U(8), y + ui.U(4), r.Width - ui.U(16), ui.U(28));
+            if (ui.Button(ab, encFightAlone ? "FIGHT ALONE: ON" : "FIGHT ALONE: OFF", active: encFightAlone)) encFightAlone = !encFightAlone;
+            if (ui.Hover(ab)) note = encFightAlone
+                ? "ALLIES DENIED: ONLY YOUR OWN COMPANY WILL FIGHT. CLICK TO ALLOW NEARBY ALLIES."
+                : "DENY NEARBY ALLIES AND FIGHT THIS BATTLE WITH YOUR OWN COMPANY ONLY.";
+        }
         return r;
     }
 
@@ -268,7 +282,11 @@ partial class MapScreen
 
     /// Across the top between the plates: the field's name and weather, the balance of strength, the odds in words, and the
     /// notes on the ground, the Tide and the spells.
-    void StrengthStrip(Rectangle r, Party e, TerrainParams g, FieldLayout layout, Weather w, TownLook l)
+    static string JoinNames(List<Party> ps) => ps.Count <= 2
+        ? string.Join(", ", ps.Select(p => p.Name.ToUpperInvariant()))
+        : $"{ps[0].Name.ToUpperInvariant()} +{ps.Count - 1} MORE";
+
+    void StrengthStrip(Rectangle r, Party e, TerrainParams g, FieldLayout layout, Weather w, TownLook l, List<Party> allies, List<Party> foes)
     {
         int cx = r.Center.X;
         ui.Ribbon(cx, r.Y + ui.U(4), C.BattleName(C.Player.Pos).ToUpperInvariant(), Kit.Mul(Style.Foe, 0.66f));
@@ -276,7 +294,9 @@ partial class MapScreen
         string sky = w.Snow ? "SNOW" : w.Rain >= 0.3f ? "RAIN" : w.Fog > 0.3f ? "FOG" : "CLEAR";
         string soil = (g.Wet > 0.5f || w.Rain >= 0.3f) ? "SODDEN GROUND" : "DRY GROUND";
         string tide = C.TideNote(e.Pos), spells = C.SpellNote(e);
-        int stripH = ui.U(94) + (tide != "" ? ui.U(14) : 0) + (spells is { Length: > 0 } ? ui.U(14) : 0);
+        string allyNote = allies.Count == 0 ? "" : encFightAlone ? $"FIGHTING ALONE (DENIED: {JoinNames(allies)})" : $"JOINING YOU: {JoinNames(allies)} (+{allies.Sum(p => p.Men)})";
+        string foeNote = foes.Count == 0 ? "" : $"JOINING THEM: {JoinNames(foes)} (+{foes.Sum(p => p.Men)})";
+        int stripH = ui.U(94) + (tide != "" ? ui.U(14) : 0) + (spells is { Length: > 0 } ? ui.U(14) : 0) + (allyNote != "" ? ui.U(14) : 0) + (foeNote != "" ? ui.U(14) : 0);
         var back = new Rectangle(r.X + ui.U(6), r.Y + ui.U(28), r.Width - ui.U(12), stripH);
         ui.Rect(back, new Color(10, 12, 18) * 0.72f);
         ui.Frame(back, Kit.Gilt * 0.35f, ui.U(1));
@@ -285,10 +305,12 @@ partial class MapScreen
         y += ui.U(18);
         var f = C.Player.Men > 0 ? Forecast(e) : (0, 0, 0, 0, 1); // the bar weighs what auto-resolve weighs, so it agrees with the words
         float me = f.Mine, them = f.Theirs, win = f.Win;
+        int mineMen = C.Player.Men + (encFightAlone ? 0 : allies.Sum(p => p.Men));
+        int theirMen = e.Men + foes.Sum(p => p.Men);
         var bar = new Rectangle(r.X + ui.U(50), y + ui.U(4), r.Width - ui.U(100), ui.U(10));
         ui.TugBar(bar, me / MathF.Max(1, me + them), Style.Friendly, Style.Foe);
-        TextOnDark($"{C.Player.Men}", bar.X - ui.U(26), y + ui.U(2), Style.Friendly, 1);
-        TextOnDark($"{e.Men}", bar.Right + ui.U(26), y + ui.U(2), Style.Foe, 1);
+        TextOnDark($"{mineMen}", bar.X - ui.U(26), y + ui.U(2), Style.Friendly, 1);
+        TextOnDark($"{theirMen}", bar.Right + ui.U(26), y + ui.U(2), Style.Foe, 1);
         y += ui.U(22);
         string word = win >= 0.9f ? "THEY ARE FAR WEAKER" : win >= 0.6f ? "YOU HAVE THE EDGE" : win > 0.4f ? "AN EVEN FIGHT" : win > 0.1f ? "THEY HAVE THE EDGE" : "THEY ARE FAR STRONGER";
         TextOnDark(word, cx, y, win >= 0.6f ? Style.Ok : win > 0.4f ? Style.Warn : Style.Bad, 2);
@@ -296,6 +318,8 @@ partial class MapScreen
         TextOnDark(C.GroundNote(e), cx, y, Kit.Gilt, 1);
         if (tide != "") { y += ui.U(14); TextOnDark(ui.Fit(tide, r.Width), cx, y, TideColour(C.TideAt(e.Pos).Tradition), 1); }
         if (spells is { Length: > 0 }) { y += ui.U(14); TextOnDark(ui.Fit(spells.ToUpperInvariant(), r.Width), cx, y, Style.Dim, 1); }
+        if (allyNote != "") { y += ui.U(14); TextOnDark(ui.Fit(allyNote, r.Width - ui.U(24)), cx, y, encFightAlone ? Style.Warn : Style.Friendly, 1); }
+        if (foeNote != "") { y += ui.U(14); TextOnDark(ui.Fit(foeNote, r.Width - ui.U(24)), cx, y, Style.Foe, 1); }
     }
 
     /// Centred text with a hard drop shadow, so it reads over sky or field without a box.
@@ -341,14 +365,14 @@ partial class MapScreen
         var (win, few, many, _, _) = fit ? Forecast(e) : (0, 0, 0, 0, 1);
         string winWord = win >= 0.95f ? "A SURE WIN" : win <= 0.05f ? "A SURE LOSS" : $"WIN {MathF.Round(win * 10):0} IN 10";
         string fall = many == 0 ? "NONE OF YOURS FALL" : few == many ? $"{many} OF YOURS FALL" : $"{few}-{many} OF YOURS FALL";
-        if (ui.Button(auto, "AUTO-RESOLVE", fit)) { C.AutoResolveEncounter(); ShowResults(); return; } // Encounter is cleared now
+        if (ui.Button(auto, "AUTO-RESOLVE", fit)) { C.AutoResolveEncounter(encFightAlone); ShowResults(); return; } // Encounter is cleared now
         ui.TextC($"{winWord}, {fall}", auto.Center.X, auto.Bottom + ui.U(8), win >= 0.7f ? Style.Ok : win >= 0.4f ? Style.Warn : Style.Bad, 1);
         if (ui.Hover(auto)) note = "YOUR SERGEANTS FIGHT IT WITHOUT YOU. THE FORECAST IS FROM FORTY TRIES ON PAPER.";
         x = auto.Right + gap;
         // ATTACK: the big one.
         var atk = new Rectangle(x, by - ui.U(6), aw, ui.U(44));
         if (fit) ui.Rect(Kit.Inset(atk, -ui.U(3)), Kit.Gilt * (0.25f + 0.15f * MathF.Sin((Ui.Instant ? 0 : Environment.TickCount64 / 1000f) * 3)));
-        if (ui.Button(atk, "ATTACK", fit, active: fit)) { panel = PanelKind.None; speed = 0; OnBattle?.Invoke(C.PrepareBattle(e)); return; }
+        if (ui.Button(atk, "ATTACK", fit, active: fit)) { panel = PanelKind.None; speed = 0; OnBattle?.Invoke(C.PrepareBattle(e, encFightAlone)); return; }
         x = atk.Right + gap;
         // RETREAT: a rearguard pays, or you cannot.
         var ret = new Rectangle(x, by, sw, ui.U(32));
