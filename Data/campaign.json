@@ -1,6 +1,6 @@
 {
   "_comment": "Campaign balance (docs/CAMPAIGN.md). Every value here is a starting point for play-testing; the defaults in Balance.cs match.",
-  "HourSeconds": 0.5,
+  "HourSeconds": 1.0,
   "FootSpeed": 5.5, "HorseSpeed": 9.0, "RoadBonus": 1.3, "Vision": 55, "EncounterRadius": 3.5, "JoinRadius": 10, "AiClashRadius": 5.5,
   "ShipSpeed": 14, "ShipFare": 10, "ShipFareMan": 0.3,
   "StartGold": 300, "StartRenown": 50,

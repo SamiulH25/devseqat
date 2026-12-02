@@ -381,7 +381,7 @@ public static partial class SelfTest
         secs.Sort();
         float median = secs[secs.Count / 2];
         Console.WriteLine($"town to nearest town on foot: median {median:0} s real at normal speed ({secs[0]:0}-{secs[^1]:0} s, {towns.Count} towns)");
-        Check(median > 80 && median < 200, "town to town takes about two minutes at normal speed");
+        Check(median > 160 && median < 400, "town to town takes about four minutes at normal speed");
         Check(WorldMap.Generate(7).HourScale == 1, "the drawn world keeps its clock");
     }
 
