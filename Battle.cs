@@ -57,7 +57,8 @@ public sealed partial class Battle
     /// The screen takes them as it draws; nothing in the sim reads them, so it stays at most 64 long without one.
     public readonly List<(string What, Vector2 At, Vector2 Dir, float Radius, int Team, string Tag)> Flashes = new();
     internal void Flash(string what, Vector2 at, float radius, int team, string tag = "", Vector2 dir = default) { if (Flashes.Count < 64) Flashes.Add((what, at, dir, radius, team, tag)); }
-    const float LanceFrom = 1.0f, LanceTip = 2.7f, BraceExtra = 0.8f;
+    const float LanceFrom = 0.9f, LanceTip = 3.3f, BraceExtra = 0.8f;
+    public static bool IsLance(Unit u) => Look.GripOf(u.Type.Look.Weapon) == Grip.Lance;
 
     public readonly List<Unit> Units = new();
     public readonly List<Squad> Squads = new();
@@ -330,7 +331,7 @@ public sealed partial class Battle
 
     public Squad AddSquad(int team, UnitType type, int n, Vector2 anchor, int cols, Vector2 front, Company? company = null)
     {
-        var s = new Squad(type.Name, team) { Anchor = anchor, Columns = cols, Front = front, StartCount = n, Cavalry = type.Mount != null, Company = company,
+        var s = new Squad(type.Name, team) { Anchor = anchor, Columns = cols, Front = front, StartCount = n, Cavalry = type.Mount != null, Company = company, RosterOrder = Squads.Count,
             AiControlled = company?.Allied == true && team == 0, LastSeen = anchor, PathTimer = Squads.Count % 8 * 0.06f,
             Loosen = 1 + (1 - Terrain.GroundDefAt(anchor).Order) * 0.5f }; // squads look for routes on different ticks
         if (type.Bound || type.Huge || type.Look.Beast) s.Formation = Formation.Loose; // goblins and beasts come on as a mob
@@ -596,7 +597,7 @@ public sealed partial class Battle
         u.ActionTimer = u.Type.Windup * (Raging(u) ? RageWindup : 1); // a wounded bear lashes out quicker
         u.WindupDuration = u.ActionTimer;
         u.Target = target;
-        u.Swing = forcedDir ?? (u.Type.Tier >= 3 && !u.Type.Look.Beast && !u.Type.Huge ? SmartSwingDir(u, target) : StyleSwing(u) ?? RandomSwing(u));
+        u.Swing = u.Type.ThrustOnly || IsLance(u) ? AttackDir.Thrust : forcedDir ?? (u.Type.Tier >= 3 && !u.Type.Look.Beast && !u.Type.Huge ? SmartSwingDir(u, target) : StyleSwing(u) ?? RandomSwing(u));
         u.ClearHits();
         u.Morphed = false;
         u.Bounced = false;

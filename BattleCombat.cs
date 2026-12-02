@@ -152,7 +152,8 @@ public partial class Battle
     /// CR2: Full per-tick angular sweep with accels/drags, sequential cleave, cleave-stop, and blade clashes/chambers.
     void SweepActive(Unit a, float prevProg, float curProg)
     {
-        float baseReach = a.Mounted && !a.IsPlayer ? MathF.Min(a.Type.Reach, MountedMeleeReach) : ReachOf(a);
+        bool mountedLance = a.Mounted && IsLance(a);
+        float baseReach = a.Mounted && !a.IsPlayer && !mountedLance ? MathF.Min(a.Type.Reach, MountedMeleeReach) : ReachOf(a);
         float reach = a.Swing switch
         {
             AttackDir.Thrust => baseReach + (a.IsPlayer ? 0.7f : 0.45f),
@@ -165,8 +166,8 @@ public partial class Battle
         if (a.Swing == AttackDir.Thrust)
         {
             if (curProg < 0.12f || prevProg > 0.90f) return;
-            minAng = -0.34f; maxAng = 0.34f;
-            effReach = reach * MathHelper.Lerp(0.6f, 1.0f, Math.Clamp(curProg / 0.75f, 0f, 1f));
+            minAng = mountedLance ? -0.28f : -0.34f; maxAng = mountedLance ? 0.28f : 0.34f;
+            effReach = reach * MathHelper.Lerp(mountedLance ? 0.65f : 0.6f, 1.0f, Math.Clamp(curProg / 0.75f, 0f, 1f));
         }
         else if (a.Swing == AttackDir.Overhead)
         {
@@ -322,11 +323,20 @@ public partial class Battle
             if (a.Type.Flying) { Sound(Cue.WyvernScreech, a.Pos); Climb(a); } // struck or missed, a wyvern climbs away to come again
             if (a.Target is not { Active: true } t) return;
             float extra = (t.Mounted ? 0.5f : 0) + (a.Mounted ? 0.5f : 0); // a horse's bulk stands foes off: both ways
-            // A rider's blow lands on whatever is beside the horse; a footman needs the target in front.
-            float aiReach = a.Mounted ? MathF.Min(a.Type.Reach, MountedMeleeReach) : ReachOf(a);
-            bool lands = a.Mounted
-                ? Vector2.Distance(a.Pos, t.Pos) <= aiReach + 0.35f + extra
-                : InArc(a, t, aiReach + 0.4f + extra, 0.5f);
+            // A rider's sword lands beside the horse; a lance reaches further straight ahead with closing momentum.
+            bool lanceThrust = a.Mounted && IsLance(a);
+            float aiReach = a.Mounted && !lanceThrust ? MathF.Min(a.Type.Reach, MountedMeleeReach) : ReachOf(a);
+            bool lands = lanceThrust
+                ? InArc(a, t, aiReach + 0.45f + extra, 0.55f)
+                : a.Mounted
+                    ? Vector2.Distance(a.Pos, t.Pos) <= aiReach + 0.35f + extra
+                    : InArc(a, t, aiReach + 0.4f + extra, 0.5f);
+            if (lanceThrust && lands)
+            {
+                float closing = MathF.Max(0, Vector2.Dot(a.Vel - t.Vel, a.Dir));
+                float dist = Vector2.Distance(a.Pos, t.Pos);
+                dmg *= dist < 1.15f && a.Speed < 2.2f ? 0.68f : 1f + Math.Clamp(closing * 0.055f, 0f, 0.45f);
+            }
             if (lands)
             {
                 if (a.Type.Look.Face == "troll") Sound(Cue.TrollSweep, a.Pos);
@@ -1108,12 +1118,12 @@ public partial class Battle
         {
             var u = units[ui];
             if (!u.Active || !u.Couched || !u.Mounted) continue;
-            float aimOff = u.IsPlayer ? Math.Clamp(MathHelper.WrapAngle(u.Facing - u.Heading), -0.26f, 0.26f) : 0f;
+            float aimOff = u.IsPlayer ? Math.Clamp(MathHelper.WrapAngle(u.Facing - u.Heading), -0.38f, 0.38f) : 0f;
             float lanceYaw = u.Heading + aimOff;
             var hd = new Vector2(MathF.Cos(lanceYaw), MathF.Sin(lanceYaw));
             Vector2 a = u.Pos + hd * LanceFrom, b = u.Pos + hd * LanceTip;
             var mid = (a + b) * 0.5f;
-            int x0 = CellOf(mid.X - 2), x1 = CellOf(mid.X + 2), z0 = CellOf(mid.Y - 2), z1 = CellOf(mid.Y + 2);
+            int x0 = CellOf(mid.X - 2.5f), x1 = CellOf(mid.X + 2.5f), z0 = CellOf(mid.Y - 2.5f), z1 = CellOf(mid.Y + 2.5f);
             bool hit = false;
             for (int z = z0; z <= z1 && !hit; z++)
             {
@@ -1126,14 +1136,16 @@ public partial class Battle
                     {
                         var t = cell[i];
                         if (!t.Active || t.Team == u.Team) continue;
-                        float r = t.Mounted ? 0.9f : 0.35f;
+                        float r = t.Mounted ? 0.9f : 0.62f;
                         if (DistToSegment(t.Pos, a, b) > r) continue;
                         float closing = Vector2.Dot(u.Vel - t.Vel, hd);
-                        if (closing < 4) continue;
+                        if (closing < 3.5f) continue;
                         u.Swing = AttackDir.Thrust;
-                        Hit(u, t, (10 + closing * 4.2f * Terrain.GroundDefAt(t.Pos).Charge) * (u.IsPlayer ? (1 + 0.2f * RidingEdge) * (Perk("Lancer") ? 1.25f : 1) : 1) * (1 + u.Mods.Charge), false, lance: true);
+                        Hit(u, t, (12 + closing * 4.4f * Terrain.GroundDefAt(t.Pos).Charge) * (u.IsPlayer ? (1 + 0.2f * RidingEdge) * (Perk("Lancer") ? 1.25f : 1) : 1) * (1 + u.Mods.Charge), false, lance: true);
+                        if (!t.Mounted && t.Active) t.Vel += hd * Math.Clamp(closing * 0.45f, 2f, 6f);
+                        if (u.IsPlayer) PlayerHit = ("COUCHED LANCE!", Time);
                         u.Couched = false;
-                        u.Cooldown = 1.8f;
+                        u.Cooldown = 1.35f;
                         u.Contact = true;
                         hit = true;
                         break;

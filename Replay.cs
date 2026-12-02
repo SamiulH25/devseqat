@@ -103,7 +103,7 @@ public sealed class Replay
         foreach (var f in Frames)
         {
             // Folds, reliefs and splits first: the orders recorded on the same tick already see the companies they made.
-            if (f.Merges != null) foreach (var m in f.Merges) b.ReplayMerge(m[0], m[1]);
+            if (f.Merges != null) foreach (var m in f.Merges) b.ReplayMerge(m[0], m[1], m.Length > 2 ? m[2] : 0);
             if (f.Reliefs != null) foreach (var m in f.Reliefs) b.ReplayRelief(m[0], m[1]);
             if (f.Splits != null) foreach (int i in f.Splits) b.ReplaySplit(i);
             if (f.Orders != null)
@@ -173,7 +173,7 @@ public sealed partial class Battle
             r.Start = Units.Select(u => u.Pos).ToList();
             r.StartFacing = Units.Select(u => u.Facing).ToList();
         }
-        var f = new Replay.Frame { Dt = dt, Input = Input, Commanding = Commanding, Withdraw = withdrawRequested, Goals = goalRecords, Stakes = stakeRecords, Merges = mergeRecords?.Select(m => new[] { m.From, m.Into }).ToList() };
+        var f = new Replay.Frame { Dt = dt, Input = Input, Commanding = Commanding, Withdraw = withdrawRequested, Goals = goalRecords, Stakes = stakeRecords, Merges = mergeRecords?.Select(m => m.Count > 0 ? new[] { m.From, m.Into, m.Count } : new[] { m.From, m.Into }).ToList() };
         mergeRecords = null;
         f.Reliefs = reliefRecords?.Select(m => new[] { m.Tired, m.Fresh }).ToList();
         f.Splits = splitRecords;

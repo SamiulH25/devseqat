@@ -32,20 +32,20 @@ sealed partial class Hud
     Dictionary<Squad, int> groupOf = new();
     int GroupOf(Squad s) => groupOf.TryGetValue(s, out var g) ? g : -1;
 
-    readonly List<(Rectangle R, int Arm)> armChips = new();
+    readonly List<(Rectangle R, Squad S, int Slot)> armChips = new();
     readonly List<(Unit U, float DistSq)> nearbyEnemies = new();
 
     void LayoutFight()
     {
         player = new Rectangle(U(12), H - U(62), U(300), U(52));
         groupOf = GroupsOf(B);
-        int shown = groupOf.Values.Distinct().Count();
-        int cw = U(shown > 4 ? 74 : 86), ch = U(38), x = W - U(12);
-        for (int arm = Groups - 1; arm >= 0; arm--)
+        var mine = Mine.Where(s => s.Alive > 0 && s.Works == null).ToList();
+        int shown = Math.Min(9, mine.Count);
+        int cw = U(shown >= 8 ? 56 : shown > 6 ? 64 : shown > 4 ? 76 : 88), ch = U(38), x = W - U(12);
+        for (int i = shown - 1; i >= 0; i--)
         {
-            if (!groupOf.ContainsValue(arm)) continue;
             x -= cw;
-            armChips.Add((new Rectangle(x, H - ch - U(12), cw, ch), arm));
+            armChips.Add((new Rectangle(x, H - ch - U(12), cw, ch), mine[i], i));
             x -= U(4);
         }
     }
@@ -61,24 +61,9 @@ sealed partial class Hud
     /// Who an order goes to, in a word or two: the arms picked whole, else a count.
     public string ListenWord()
     {
-        if (Selected.Count == 0) return "ALL COMPANIES";
-        groupOf = GroupsOf(B); // the command view lays no chips, so read the groups here too
-        var arms = new List<string>();
-        int inArms = 0;
-        bool[] whole = new bool[Groups];
-        for (int arm = 0; arm < Groups; arm++)
-        {
-            int n = 0, picked = 0;
-            foreach (var (s, g) in groupOf) if (g == arm) { n++; if (Selected.Contains(s)) picked++; }
-            if (n > 0 && picked == n) { whole[arm] = true; inArms += n; }
-            else if (n == 0 && arm < FootGroups) whole[arm] = true; // an empty wing does not spoil "all the foot"
-        }
-        bool allFoot = whole[0] && whole[1] && whole[2] && groupOf.Values.Any(g => g < FootGroups);
-        for (int arm = 0; arm < Groups; arm++)
-            if (arm < FootGroups ? !allFoot && whole[arm] && groupOf.ContainsValue(arm) : whole[arm]) arms.Add(ArmNames[arm]);
-        if (allFoot) arms.Insert(0, "FOOT");
+        if (Selected.Count == 0) return "ALL DIVISIONS";
         int live = Selected.Count(s => s.Alive > 0);
-        return arms.Count > 0 && inArms == live ? string.Join(" + ", arms) : live == 1 ? Selected.First(s => s.Alive > 0).Name.ToUpperInvariant() : $"{live} COMPANIES";
+        return live == 1 ? Selected.First(s => s.Alive > 0).Name.ToUpperInvariant() : $"{live} DIVISIONS";
     }
 
     /// Top centre: friendly and enemy heraldic shields flanking live headcounts and a forged-brass-framed tug bar (Pillar 1 P1.2).
@@ -136,10 +121,12 @@ sealed partial class Hud
         Row("boot", p.Stamina / 100, B.Fevered ? Bad : Ok, U(5));
         if (B.AuraTier > 0) Row("star", B.Aura / Battle.AuraMax, B.Quenched ? Bad : B.Spent ? Dim : Style.Aura, U(5));
         if (p.Mounted) Row("horse", p.HorseHp / p.Horse!.Hp, HorseBright, U(5));
-        bool lanceReady = Battle.CanCouch(p) && !p.Couched && p.Speed > 6;
-        string hands = p.Couched ? "LANCE COUCHED"
-            : lanceReady ? $"{B.PlayerWeapon.ToUpperInvariant()}  [{Ctl.Name(Act.Couch)} COUCH]"
-            : B.PlayerWeapon.ToUpperInvariant() + (B.HasSecondWeapon ? $" ({Ctl.Name(Act.SwapWeapon)})" : "");
+        bool lanceReady = Battle.CanCouch(p) && !p.Couched && p.Speed >= 5.0f && p.Cooldown <= 0;
+        bool lanceRecover = Battle.CanCouch(p) && !p.Couched && p.Cooldown > 0.05f;
+        string hands = p.Couched ? $"LANCE COUCHED  [{Ctl.First(Act.Couch)} RAISE]"
+            : lanceRecover ? $"LANCE RECOVERING ({p.Cooldown:0.0}S)"
+            : lanceReady ? $"{B.PlayerWeapon.ToUpperInvariant()}  [{Ctl.First(Act.Couch)} COUCH]"
+            : B.PlayerWeapon.ToUpperInvariant() + (B.HasSecondWeapon ? $" ({Ctl.First(Act.SwapWeapon)})" : "");
         ShadowL(hands, bx, y + U(1), p.Couched || lanceReady ? Gold : Color.White * 0.92f, 1);
         if (p.Type.Ammo > 0) ShadowR($"{p.Ammo}", bx + bw, y + U(1), p.Ammo > 0 ? Gold : Bad, 1);
         int rx = bx + bw + U(10), ry = player.Y + U(6);
@@ -187,28 +174,25 @@ sealed partial class Hud
         if (armChips.Count == 0 || Deploying) return;
         bool all = Selected.Count == 0;
         var cloth = SideArms(0).Ui;
-        foreach (var (r, arm) in armChips)
+        foreach (var (r, s, slot) in armChips)
         {
-            int men = 0, began = 0, n = 0, picked = 0;
-            Squad? first = null;
-            foreach (var s in B.Commanded)
-            {
-                if (s.Alive == 0 || s.Works != null || GroupOf(s) != arm) continue;
-                n++; men += s.Alive; began += s.StartCount; first ??= s;
-                if (Selected.Contains(s)) picked++;
-            }
-            bool whole = !all && picked == n, some = picked > 0, on = all || some;
-            Rect(r, whole ? Kit.Mul(Gold, 0.3f) * 0.85f : Color.Black * (on ? 0.6f : 0.4f)); // the chosen arm glows gold
-            Frame(r, whole ? Gold : some ? Kit.Mul(Gold, 0.6f) : Color.White * (all ? 0.3f : 0.1f), U(whole ? 3 : 1));
-            if (whole) Rect(new Rectangle(r.X + U(6), r.Y - U(5), r.Width - U(12), U(3)), Gold);
-            Rect(new Rectangle(r.X + U(3), r.Y + U(3), U(11), U(12)), whole ? Gold : Color.Black * 0.6f);
-            Text($"{arm + 1}", r.X + U(5), r.Y + U(6), whole ? Kit.IronDark : on ? Color.White : Dim, 1);
-            kit.Icon(ArmIcons[arm], r.X + U(18), r.Y + U(3), on ? cloth : Kit.Mul(cloth, 0.6f), 2);
-            TextR($"{men}", r.Right - U(4), r.Y + U(3), on ? Color.White : Style.Text * 0.75f);
-            if (first != null) { var (oi, oc) = OrderMark(first); kit.Icon(oi, r.X + U(4), r.Y + U(20), on ? oc : Dim, 1); }
-            Text(ArmNames[arm], r.X + U(15), r.Y + U(21), on ? Style.Text : Style.Text * 0.6f, 1);
-            TextR("MEN", r.Right - U(4), r.Y + U(21), Dim, 1);
-            kit.Gauge(new Rectangle(r.X + U(3), r.Bottom - U(7), r.Width - U(6), U(4)), men / (float)Math.Max(1, began), on ? cloth : Dim);
+            bool picked = !all && Selected.Contains(s), on = all || picked;
+            var coHd = CompanyArms(s);
+            Rect(r, picked ? Kit.Mul(Gold, 0.3f) * 0.85f : Color.Black * (on ? 0.6f : 0.4f)); // the chosen division glows gold
+            Frame(r, picked ? Gold : Color.White * (all ? 0.3f : 0.1f), U(picked ? 3 : 1));
+            if (picked) Rect(new Rectangle(r.X + U(6), r.Y - U(5), r.Width - U(12), U(3)), Gold);
+            string keyText = BindLabelOf(s, slot);
+            int kw = Math.Max(U(12), TW(keyText, 1) + U(5));
+            var kb = new Rectangle(r.X + U(3), r.Y + U(3), kw, U(12));
+            Rect(kb, picked ? Gold : Color.Black * 0.6f);
+            TextC(keyText, kb.Center.X, kb.Y + U(3), picked ? Kit.IronDark : on ? Color.White : Dim, 1);
+            kit.Icon(RoleIconOf(s), kb.Right + U(3), r.Y + U(3), on ? coHd.Ui : Kit.Mul(coHd.Ui, 0.6f), 2);
+            TextR($"{s.Alive}", r.Right - U(4), r.Y + U(3), on ? Color.White : Style.Text * 0.75f);
+            var (oi, oc) = OrderMark(s);
+            kit.Icon(oi, r.X + U(4), r.Y + U(20), on ? oc : Dim, 1);
+            string shortName = s.Name.ToUpperInvariant().Split(' ').Last();
+            Text(kit.Fit(shortName, r.Width - U(19)), r.X + U(15), r.Y + U(21), on ? Style.Text : Style.Text * 0.6f, 1);
+            kit.Gauge(new Rectangle(r.X + U(3), r.Bottom - U(7), r.Width - U(6), U(4)), Math.Clamp(s.Alive / (float)Math.Max(1, s.StartCount), 0f, 1f), on ? coHd.Ui : Dim);
         }
         string who = all ? "ORDERS GO TO ALL" : "ORDERS GO TO " + ListenWord() + "  (PRESS 0 FOR ALL)";
         int ww = TW(who, 1) + U(12), wx = Math.Min(armChips[0].R.Right, W - U(10)) - ww, wy = armChips[0].R.Y - U(19);
@@ -313,7 +297,7 @@ sealed partial class Hud
                 label = $"MAN {near.Def.Name.ToUpperInvariant()}";
             }
         }
-        else if (Battle.CanCouch(p) && !p.Couched && p.Speed > 6)
+        else if (Battle.CanCouch(p) && !p.Couched && p.Speed >= 5.0f && p.Cooldown <= 0)
         {
             key = Ctl.Name(Act.Couch);
             label = "COUCH LANCE";
@@ -470,7 +454,7 @@ sealed partial class Hud
             case CapCmd.Mount:
                 return (p.Mounted ? "DISMOUNT" : "MOUNT", "horse", p.Mounted ? "SLOW FIRST" : "HORSE NEAR", p.Mounted ? MathF.Abs(p.Speed) <= 1.5f : true, Act.Interact);
             default:
-                return (p.Couched ? "LANCE UP" : "COUCH", "spear", Battle.CanCouch(p) ? "AT GALLOP" : "NEED LANCE", Battle.CanCouch(p) && (p.Couched || p.Speed > 6), Act.Couch);
+                return (p.Couched ? "LANCE UP" : "COUCH", "spear", Battle.CanCouch(p) ? "AT GALLOP" : "NEED LANCE", Battle.CanCouch(p) && (p.Couched || p.Speed >= 5.0f), Act.Couch);
         }
     }
 

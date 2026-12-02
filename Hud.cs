@@ -339,6 +339,7 @@ sealed partial class Hud
             DrawCompactOrderBar();
             if (Div != null) SergeantFieldBadge();
             if (!ShowResult && !MenuOpen) { SquadTooltip(); GroundHints(); }
+            DragGhost();
         }
         else
         {

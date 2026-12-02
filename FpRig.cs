@@ -117,8 +117,8 @@ sealed class FpRig
         else if (u.CouchBlend > 0.02f && grip is Grip.Lance or Grip.Pole && u.Mounted)
         {
             float k = MathHelper.SmoothStep(0, 1, u.CouchBlend);
-            hand = Vector3.Lerp(hand, new Vector3(0.25f, -0.20f, 0.34f), k);
-            dir = Vector3.Normalize(Vector3.Lerp(dir, Angle(-5, 1), k));
+            hand = Vector3.Lerp(hand, new Vector3(0.22f, -0.22f, 0.28f), k);
+            dir = Vector3.Normalize(Vector3.Lerp(dir, Angle(-4, -1), k));
             edge = Vector3.UnitY;
             phase = 3;
         }
@@ -220,7 +220,7 @@ sealed class FpRig
     /// Standing ready: low on the right, the point clear of the middle of the view.
     static (Vector3, Vector3) Ready(Grip grip, bool two) => grip switch
     {
-        Grip.Lance => (new Vector3(0.38f, -0.30f, 0.46f), Angle(62, 70)),
+        Grip.Lance => (new Vector3(0.34f, -0.34f, 0.36f), Angle(12, 68)),
         Grip.Pole => (new Vector3(0.23f, -0.29f, 0.32f), Angle(-7, 30)),
         Grip.Bow => (new Vector3(0.16f, -0.36f, 0.36f), Angle(-20, 10)),
         Grip.Crossbow => (new Vector3(0.15f, -0.24f, 0.34f), Angle(-8, 6)),

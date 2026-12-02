@@ -39,7 +39,7 @@ public partial class Battle
     /// Pick an attack direction that exploits the opponent's open guard side based on tier.
     AttackDir SmartSwingDir(Unit u, Unit target)
     {
-        if (u.Type.ThrustOnly) return AttackDir.Thrust;
+        if (u.Type.ThrustOnly || IsLance(u)) return AttackDir.Thrust;
         int tier = u.Type.Tier;
         // Against plate or scale a trained swordsman goes for the point (Armour.cs: a thrust bites where an edge skids), unless
         // the foe guards against just that.

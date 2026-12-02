@@ -709,6 +709,9 @@ public sealed class CampaignState
     public List<DeploySpot> LastDeploy = new();
     public bool DeployAsLast = true;
     public Dictionary<int, List<int>> ControlGroups = new();
+    /// Preferred order of commanded companies on the battle roster (company ids) and custom division hotkeys (company id -> key).
+    public List<int> DivisionOrder = new();
+    public Dictionary<int, string> DivisionBinds = new();
     /// How far the provinces of this save's map reach (WorldMap.Extent for new campaigns; older saves have their own).
     public float MapExtent = WorldMap.PreviousExtent;
     /// How the map lays out its realms (WorldMap.Layout): saves from before docs/archive/WORLD.md W1 have none and keep the old bands.

@@ -283,6 +283,31 @@ partial class BattleScreen
         foreach (var s in members) selected.Add(s);
     }
 
+    /// Select a single division by slot/keybind (Shift adds/toggles; double-tap in command view focuses camera).
+    void SelectDivisionKey(Squad sq, int slotIdx, bool add, bool fight)
+    {
+        selectedDivision = null;
+        if (add)
+        {
+            if (!selected.Remove(sq)) selected.Add(sq);
+        }
+        else
+        {
+            bool sameSingle = selected.Count == 1 && selected.Contains(sq);
+            if (sameSingle && command && lastGroup == slotIdx && realTime - lastGroupAt < DoubleClick && sq.Alive > 0)
+                camFocus = sq.Centroid();
+            selected.Clear();
+            selected.Add(sq);
+            lastGroup = slotIdx;
+            lastGroupAt = realTime;
+        }
+        if (fight)
+        {
+            Prompt(selected.Count == 0 ? "ALL DIVISIONS LISTEN" : hud.ListenWord() + ": LISTEN");
+            host.Audio?.Play(Cue.Order, 0.4f);
+        }
+    }
+
     void OrderKeys()
     {
         selected.RemoveWhere(s => s.FoldedInto != null);
@@ -290,25 +315,61 @@ partial class BattleScreen
         var mine = battle.Commanded.ToList();
         bool fight = !command && !fieldCommand && !deploying;
         bool ctrl = !fieldCommand && (kb.IsKeyDown(Keys.LeftControl) || kb.IsKeyDown(Keys.RightControl));
+
+        // Deployment division hotkey rebinding capture.
+        if (deploying && rebindingSquad != null)
+        {
+            if (Pressed(Keys.Escape)) { rebindingSquad = null; return; }
+            if (Pressed(Keys.Back) || Pressed(Keys.Delete))
+            {
+                rebindingSquad.CustomBind = null;
+                battle.Log($"{rebindingSquad.Name}: hotkey reset to slot number.");
+                rebindingSquad = null;
+                return;
+            }
+            foreach (var k in kb.GetPressedKeys())
+            {
+                if (pkb.IsKeyDown(k)) continue;
+                if (k is Keys.LeftShift or Keys.RightShift or Keys.LeftControl or Keys.RightControl or Keys.LeftAlt or Keys.RightAlt or Keys.Enter or Keys.Tab) continue;
+                var nb = new Bind(k, null);
+                foreach (var other in mine) if (other != rebindingSquad && other.CustomBind == nb) other.CustomBind = null;
+                rebindingSquad.CustomBind = nb;
+                battle.Log($"{rebindingSquad.Name}: hotkey set to {nb}.");
+                host.Audio?.Play(Cue.Order, 0.45f);
+                rebindingSquad = null;
+                return;
+            }
+            return;
+        }
+
+        // First check custom division hotkeys (e.g. F1, Z, or remapped digits).
+        var customHandled = new HashSet<Keys>();
+        for (int i = 0; i < mine.Count; i++)
+        {
+            var sq = mine[i];
+            if (sq.CustomBind is not { Key: Keys ck }) continue;
+            if (!Pressed(ck)) continue;
+            customHandled.Add(ck);
+            SelectDivisionKey(sq, i + 1, queueing, fight);
+        }
+
+        // Number keys 1-9 select the single division at that slot (0 selects all); Ctrl+1-9 still manages control groups.
         for (int i = 0; i < 10; i++)
         {
-            if (!Pressed(i == 9 ? Keys.D0 : Keys.D1 + i)) continue;
+            var key = i == 9 ? Keys.D0 : Keys.D1 + i;
+            if (customHandled.Contains(key) || !Pressed(key)) continue;
             int digit = (i + 1) % 10;
-            if (fight) { ListenArm(digit, queueing); continue; } // the fight view picks arms, not companies (BattleScreen.Fight.cs)
             if (selectedDivision is { } sd && digit is >= 1 and <= 3) { GiveGoal(sd, new Goal(sd.Post, Goal.StancesOf(sd.Post)[digit - 1])); continue; } // an officer's stances (OF4)
-            if (digit > 0 && (ctrl || (!fieldCommand && groups.ContainsKey(digit)))) { Group(digit, ctrl); continue; } // control groups (Q6)
-            if (fieldCommand)
+            if (digit > 0 && (ctrl || (!fight && !fieldCommand && groups.ContainsKey(digit)))) { Group(digit, ctrl); continue; } // control groups (Q6)
+            if (digit == 0)
             {
-                if (digit == 0) { selected.Clear(); selectedDivision = null; }
-                else if (i < mine.Count)
-                {
-                    selectedDivision = null;
-                    if (queueing) { if (!selected.Remove(mine[i])) selected.Add(mine[i]); }
-                    else { selected.Clear(); selected.Add(mine[i]); }
-                }
+                selected.Clear();
+                selectedDivision = null;
+                if (fight) { Prompt("ALL DIVISIONS LISTEN"); host.Audio?.Play(Cue.Order, 0.4f); }
                 continue;
             }
-            if (i < mine.Count && !selected.Remove(mine[i])) selected.Add(mine[i]);
+            if (i < mine.Count && mine[i].CustomBind == null)
+                SelectDivisionKey(mine[i], digit, queueing, fight);
         }
         if (ctl.Pressed(Act.SelectAll)) { selected.Clear(); selectedDivision = null; }
         if (ctl.Pressed(Act.NextDivision)) NextDivision();
@@ -317,7 +378,10 @@ partial class BattleScreen
         if (ctl.Pressed(Act.Stakes)) PlantStakes();
         if (ctl.Pressed(Act.Cast)) NextSpell();
         foreach (var (cmd, (_, act)) in Hud.Orders)
-            if (act is Act k && ctl.Pressed(k) && !(fight && (cmd == Cmd.Hold || k == Act.Spacing && ctl.Share(k, Act.CameraView)))) Command(cmd); // in the fight view that key changes the view
+            if (act is Act k && ctl.Pressed(k) && !(fight && (cmd == Cmd.Hold
+                || k == Act.Spacing && ctl.Share(k, Act.CameraView)
+                || k == Act.FireAtWill && Battle.CanCouch(battle.Player) && ctl.Share(k, Act.Couch)
+                || k == Act.FormHere && ctl.Share(k, Act.Bash)))) Command(cmd);
         if (fight && !shotHold) HoldKey(); // a tap holds them where they stand; held, it plants their line where you look
     }
 

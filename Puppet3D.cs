@@ -908,16 +908,36 @@ sealed partial class Puppet3D
             }
         }
 
-        // Upright-to-couched lance rig (P3.2): tall vertical carry at rest/trot, smoothly tucked horizontal into the couch on charge.
-        bool lanceCarry = u.Mounted && p.Armed && (couchK > 0.01f || (grip == Grip.Lance && u.Action == UnitAction.None));
-        wDir = MovedDir(MWeapon, wDir);
-        if (!lanceCarry) wHand = Moved(MHand, wHand);
-        if (lanceCarry)
+        // Authentic lance rig: upright stirrup/thigh carry at rest, tucked firmly under the right arm when couched,
+        // and straight-axis thrusting (never sword-slashing) when attacking.
+        bool lanceRig = p.Armed && (grip == Grip.Lance || (u.Mounted && couchK > 0.01f));
+        float lanceThrust = 0f;
+        if (lanceRig && couchK <= 0.01f && u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover)
         {
-            var uprightHand = TorsoPoint(new Vector3(0.27f, 1.16f, 0.24f));
-            var couchedHand = TorsoPoint(new Vector3(0.38f, 1.20f, 0.38f));
-            wHand = Moved(MHand, Vector3.Lerp(uprightHand, couchedHand, couchK));
-            var elbowPole = Vector3.Lerp(new Vector3(0.48f, -0.32f, -0.22f), new Vector3(0.68f, 0.10f, -0.82f), couchK);
+            lanceThrust = u.Action switch
+            {
+                UnitAction.Windup => -Math.Clamp(1f - u.ActionTimer / MathF.Max(0.05f, u.WindupDuration), 0f, 1f),
+                UnitAction.Active => MathHelper.Lerp(-0.7f, 1f, Math.Clamp(u.SwingProgress / 0.65f, 0f, 1f)),
+                UnitAction.Recover => MathHelper.Lerp(0.85f, 0f, Math.Clamp(1f - u.ActionTimer / MathF.Max(0.05f, u.Type.Recover), 0f, 1f)),
+                _ => 0f,
+            };
+        }
+        bool lanceAttacking = lanceRig && couchK <= 0.01f && u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover;
+        wDir = MovedDir(MWeapon, wDir);
+        if (!lanceRig) wHand = Moved(MHand, wHand);
+        if (lanceRig)
+        {
+            var uprightHand = TorsoPoint(new Vector3(0.28f, u.Mounted ? 1.06f : 1.02f, 0.22f));
+            var couchedHand = TorsoPoint(new Vector3(0.32f, 1.14f, 0.28f));
+            var thrustHand = TorsoPoint(new Vector3(
+                MathHelper.Lerp(0.34f, 0.26f, (lanceThrust + 1f) * 0.5f),
+                1.14f,
+                MathHelper.Lerp(-0.06f, 0.56f, (lanceThrust + 1f) * 0.5f)));
+            var targetHand = lanceAttacking ? thrustHand : Vector3.Lerp(uprightHand, couchedHand, couchK);
+            wHand = Moved(MHand, targetHand);
+            var elbowPole = lanceAttacking
+                ? new Vector3(0.58f, 0.06f, -0.82f)
+                : Vector3.Lerp(new Vector3(0.46f, -0.34f, -0.20f), new Vector3(0.55f, 0.08f, -0.88f), couchK);
             DrawArm(1, wHand, elbowPole);
         }
         else DrawArm(1, wHand);
@@ -942,20 +962,23 @@ sealed partial class Puppet3D
 
         if (!p.Armed) return true; // routed man has thrown away his weapon and shield
 
-        // Upright-to-couched lance (P3.2): proud vertical carry (~10 deg forward, slight outward cant to clear sightline) at idle/trot,
-        // sweeping smoothly down into a visible couched horizontal charge with an upward-trailing pennant (no inverted keel).
-        if (lanceCarry)
+        // Upright, couched underarm, and straight-thrust lance geometry (butt always extends ~0.48 m behind hand at the vamplate/grip).
+        if (lanceRig)
         {
-            float aimRel = u.IsPlayer ? Math.Clamp(MathHelper.WrapAngle(u.ViewFacing - u.ViewHeading), -0.26f, 0.26f) : 0f;
-            float rel = MathHelper.WrapAngle(u.ViewHeading + aimRel - frameYaw);
+            float aimRel = u.Mounted
+                ? (u.IsPlayer ? Math.Clamp(MathHelper.WrapAngle(u.ViewFacing - u.ViewHeading), -0.38f, 0.38f) : 0f)
+                : 0f;
+            float rel = u.Mounted ? MathHelper.WrapAngle(u.ViewHeading + aimRel - frameYaw) : 0f;
             float sway = MathF.Sin(u.DrawCycle * MathF.Tau) * 0.03f * gallop * (1f - couchK);
-            var uprightDir = Vector3.Normalize(new Vector3(0.11f, 0.98f, 0.16f + sway));
-            var couchedDir = RotY(Vector3.Normalize(new Vector3(0.06f, 0.04f, 1f)), MathHelper.ToDegrees(rel));
-            var lanceDir = Vector3.Normalize(Vector3.Lerp(uprightDir, couchedDir, couchK));
+            var uprightDir = Vector3.Normalize(new Vector3(0.08f, 0.96f, 0.24f + sway));
+            var couchedDir = RotY(Vector3.Normalize(new Vector3(0.02f, -0.04f, 1f)), MathHelper.ToDegrees(rel));
+            var thrustDir = RotY(Vector3.Normalize(new Vector3(0.02f, u.Mounted ? -0.10f : -0.02f, 1f)), MathHelper.ToDegrees(rel));
+            var lanceDir = lanceAttacking ? thrustDir : Vector3.Normalize(Vector3.Lerp(uprightDir, couchedDir, couchK));
             float flutter = MathF.Sin(Now * 9f + phase * MathF.Tau) * 0.12f;
-            var pennantHint = Vector3.Normalize(Vector3.Lerp(new Vector3(0.12f + flutter, 0.05f, -1f), new Vector3(0.32f + flutter, 0.94f, -0.10f), couchK));
+            float levelK = lanceAttacking ? 1f : couchK;
+            var pennantHint = Vector3.Normalize(Vector3.Lerp(new Vector3(0.12f + flutter, 0.05f, -1f), new Vector3(0.32f + flutter, 0.94f, -0.10f), levelK));
             var lanceMesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Get("weapon_lance");
-            EmitWeapon(lanceMesh, wHand - lanceDir * MathHelper.Lerp(0.42f, 0.04f, couchK), lanceDir, lm.WeaponEdgeZ ? pennantHint : -pennantHint, lm.WeaponEdgeZ); // a pennon flies from -X
+            EmitWeapon(lanceMesh, wHand - lanceDir * 0.48f, lanceDir, lm.WeaponEdgeZ ? pennantHint : -pennantHint, lm.WeaponEdgeZ);
             if (u.Type.HasShield && lm.HasShield)
                 EmitShield(lm, palIdx, offHand + new Vector3(-0.07f, 0.02f, 0.06f), -58f, u.StuckArrows, false);
             return true;

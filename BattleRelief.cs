@@ -125,6 +125,7 @@ public sealed partial class Battle
         float width = Math.Min(s.Columns, Math.Max(1, s.Alive)) * s.Spacing;
         var h = new Squad(s.Name, s.Team)
         {
+            RosterOrder = Squads.Count,
             Company = s.Company, Cavalry = s.Cavalry, Formation = s.Formation, Drill = s.Drill, Formed = s.Formed, Division = s.Division,
             Front = s.Front, FireAtWill = s.FireAtWill, SplitFrom = s, Mods = s.Mods, Standing = s.Standing, LastSeen = s.LastSeen,
             Anchor = s.Anchor + rt * width / 4, Columns = Math.Max(1, s.Columns / 2), StartCount = movers.Count, PathTimer = Squads.Count % 8 * 0.06f,

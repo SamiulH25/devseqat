@@ -27,7 +27,8 @@ sealed partial class BattleScreen
     const float RingTimeScale = 0.2f, BlendTime = 0.45f, DoubleClick = 0.35f;
     /// Battle speeds ([ and ], docs/archive/COMBAT_QOL.md Q4), and the one chosen (3 = normal 1x).
     static readonly float[] Speeds = { 0.1f, 0.25f, 0.5f, 1, 2, 3, 4 };
-    int speed = 3;
+    const int HalfSpeed = 2, NormalSpeed = 3;
+    int speed = NormalSpeed;
     /// Alerts already looked at for pausing (Settings.PauseOnAlerts).
     int alertsSeen;
     /// Campaign memory (docs/archive/COMBAT_QOL.md Q6): the save the battle came from, the layout before the remembered one was
@@ -107,9 +108,12 @@ sealed partial class BattleScreen
     float blend, frameDt, realTime, simAcc, soundscapeAcc, lastCardClick, lastFieldClick;
     bool replaySaved;
     Squad? lastCardSquad, lastFieldSquad;
-    /// A company card pressed in deployment: dragged onto a post zone or an officer's card, it goes under him (OF4).
+    /// A company card being dragged (reorder/merge in deployment, merge same-type in battle, or assign to an officer post).
     Squad? dragCard;
+    Point dragStartPos, dragGrabOffset;
     bool dragMoved;
+    /// A company whose hotkey badge was clicked in deployment and is waiting for a key press.
+    Squad? rebindingSquad;
     Vector2 camFocus, mouseGround, aimAcc, wheelVec;
     Point wheelOrigin;
     AttackDir aimDir = AttackDir.Overhead;    // picked by the direction the mouse last moved
@@ -202,7 +206,20 @@ sealed partial class BattleScreen
         deployed = null;
         battle = new Battle(s.Seed, s.Player, s.Enemy, s.Options);
         groups.Clear();
-        if (keep != null) foreach (var (k, v) in keep.ControlGroups) groups[k] = v.ToList();
+        if (keep != null)
+        {
+            foreach (var (k, v) in keep.ControlGroups) groups[k] = v.ToList();
+            if (keep.DivisionOrder.Count > 0)
+            {
+                int ord = 0;
+                foreach (int cid in keep.DivisionOrder)
+                    foreach (var sq in battle.Commanded.Where(s => s.Company?.Id == cid)) sq.RosterOrder = ord++;
+                foreach (var sq in battle.Commanded.Where(s => s.Company == null || !keep.DivisionOrder.Contains(s.Company.Id))) sq.RosterOrder = ord++;
+            }
+            foreach (var (cid, keyStr) in keep.DivisionBinds)
+                if (Bind.Parse(keyStr) is Bind b)
+                    foreach (var sq in battle.Commanded.Where(s => s.Company?.Id == cid)) sq.CustomBind = b;
+        }
         defaultDeploy = battle.DeploymentOf();
         if (keep is { DeployAsLast: true, LastDeploy.Count: > 0 } && !s.Options.Duel && battle.ApplyDeployment(keep.LastDeploy) > 0)
             battle.Log("Your companies stand as they did in your last battle.");
@@ -305,6 +322,9 @@ sealed partial class BattleScreen
             // Remember this battle's deployment and your groups for the next (docs/archive/COMBAT_QOL.md Q6).
             if (deployed is { Count: > 0 }) memory.LastDeploy = deployed;
             memory.ControlGroups = groups.ToDictionary(g => g.Key, g => g.Value.Where(id => id > 0).ToList());
+            memory.DivisionOrder = battle.Commanded.Where(s => s.Company is { Id: > 0 }).Select(s => s.Company!.Id).ToList();
+            memory.DivisionBinds = battle.Commanded.Where(s => s.Company is { Id: > 0 } && s.CustomBind != null)
+                .ToDictionary(s => s.Company!.Id, s => s.CustomBind!.Value.ToString());
             memory = null;
         }
         campaignBattle = null;
@@ -421,6 +441,7 @@ sealed partial class BattleScreen
 
     void SetCommand(bool on)
     {
+        bool wasCommand = command;
         command = on;
         fieldCommand = false;
         hudSynced = false;
@@ -429,8 +450,16 @@ sealed partial class BattleScreen
         holdHeld = -1;
         dragStart = null;
         boxStart = null;
-        if (on) { camFocus = battle.Player.Pos; camYaw = yaw; camPitch = 0.95f; }
-        else skipMouse = true;
+        if (on)
+        {
+            camFocus = battle.Player.Pos; camYaw = yaw; camPitch = 0.95f;
+            if (!wasCommand && !deploying) speed = HalfSpeed;
+        }
+        else
+        {
+            skipMouse = true;
+            speed = NormalSpeed;
+        }
     }
 
     bool Pressed(Keys k) => kb.IsKeyDown(k) && !pkb.IsKeyDown(k);
@@ -806,7 +835,11 @@ sealed partial class BattleScreen
         hud.DeployLast = memory is { LastDeploy.Count: > 0 } && !battle.Options.Siege && !battle.Options.Tournament ? memory.DeployAsLast : null;
         if (selectedDivision != null && selectedDivision.Alive == 0) selectedDivision = null;
         hud.Div = selectedDivision;
-        hud.MouseGround = mouseGround; hud.Dragging = dragCard is { } dc && dragMoved ? dc : null;
+        if (!deploying) rebindingSquad = null;
+        hud.RebindingSquad = rebindingSquad;
+        hud.MouseGround = mouseGround;
+        hud.Dragging = dragCard is { } dc && dragMoved ? dc : null;
+        hud.DragGrabOffset = dragGrabOffset;
         if (selectedDivision == null) hornMode = false;
         hud.HornMode = hornMode;
         hud.WheelOpen = wheelOpen; hud.CapWheelOpen = capWheel; hud.WheelSector = WheelSector() ?? -1; hud.WheelCenter = command && wheelOpen ? wheelOrigin : null;

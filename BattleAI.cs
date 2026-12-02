@@ -154,9 +154,12 @@ public partial class Battle
 
         // Riders strike at whatever comes into reach as they pass (not with a couched lance), down either side of the horse:
         // only a foe behind its quarters is out of his arc.
+        bool lance = IsLance(u);
+        float cavReach = lance ? u.Type.Reach + 0.35f : MathF.Min(u.Type.Reach, MountedMeleeReach) + (enemy?.Mounted == true ? 1.0f : 0.7f);
+        float minDot = lance ? 0.50f : -0.7f;
         if (enemy != null && !u.Couched && u.Cooldown <= 0
-            && d <= MathF.Min(u.Type.Reach, MountedMeleeReach) + (enemy.Mounted ? 1.0f : 0.7f) + MathF.Abs(u.Speed) * 0.08f // the horse's bulk keeps foes off
-            && Vector2.Dot((enemy.Pos - u.Pos) / MathF.Max(d, 0.01f), hd) > -0.7f)
+            && d <= cavReach + MathF.Abs(u.Speed) * 0.08f
+            && Vector2.Dot((enemy.Pos - u.Pos) / MathF.Max(d, 0.01f), hd) > minDot)
             StartSwing(u, enemy);
 
         // Horse archers loose from the saddle at anything in range, whatever their order.
@@ -195,8 +198,8 @@ public partial class Battle
                 var aim = Via(u, enemy.Pos);
                 var toE = aim - u.Pos;
                 u.Wish = toE.LengthSquared() > 1e-4f ? Vector2.Normalize(toE) * (d > 5 ? h.Gallop : h.Trot) : Vector2.Zero;
-                if (CanCouch(u) && u.Speed > 6.5f && d is > 4 and < 20 && u.Cooldown <= 0) u.Couched = true;
-                else if (u.Couched && (!CanCouch(u) || u.Speed < 4.5f || d >= 22)) u.Couched = false;
+                if (CanCouch(u) && u.Speed > 5.0f && d is > 3 and < 26 && u.Cooldown <= 0) u.Couched = true;
+                else if (u.Couched && (!CanCouch(u) || u.Speed < 3.8f || d >= 28)) u.Couched = false;
                 return;
             }
             Ride(u, Via(u, u.Slot), toSlot > 12 ? h.Gallop * 0.8f : h.Trot, u.Slot);
@@ -313,8 +316,8 @@ public partial class Battle
                     u.Wish = steered * chargeSpeed;
                 }
                 else u.Wish = Vector2.Zero;
-                if (CanCouch(u) && u.Speed > 6.5f && td < 20 && u.Cooldown <= 0) u.Couched = true;
-                else if (u.Couched && (!CanCouch(u) || u.Speed < 4.5f || td > 26)) u.Couched = false;
+                if (CanCouch(u) && u.Speed > 5.0f && td < 26 && u.Cooldown <= 0) u.Couched = true;
+                else if (u.Couched && (!CanCouch(u) || u.Speed < 3.8f || td > 30)) u.Couched = false;
                 if (td < 4) u.Contact = true;
                 float targetR = t.Squad != null ? t.Squad.Radius : 2f;
                 bool cleared = u.Contact && (
@@ -382,7 +385,7 @@ public partial class Battle
     /// The companies a side's AI general leads: all of the enemy's; of yours, only allies' (or all, in headless runs).
     List<Squad> Led(int team, string role) => Role(team, role).Where(s => s.Division == null && (team == 1 || Options.AutoPlayer || s.AiControlled)).ToList();
     /// Your companies that take your orders at once: not an ally's, not in a division.
-    public IEnumerable<Squad> Commanded => SquadsOf(0).Where(s => !s.AiControlled && s.Division == null && s.FoldedInto == null);
+    public IEnumerable<Squad> Commanded => SquadsOf(0).Where(s => !s.AiControlled && s.Division == null && s.FoldedInto == null).OrderBy(s => s.RosterOrder);
 
     void General(int team)
     {

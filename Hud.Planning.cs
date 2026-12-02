@@ -14,9 +14,9 @@ sealed partial class Hud
     {
         planHeader = start = deployToggle = Rectangle.Empty;
         if (!Deploying) return;
-        planHeader = new Rectangle(W / 2 - U(150), U(4) + Drop, U(300), U(DeployLast != null ? 76 : 58));
-        start = new Rectangle(W / 2 - U(110), planHeader.Y + U(24), U(220), U(26));
-        if (DeployLast != null) deployToggle = new Rectangle(W / 2 - U(100), start.Bottom + U(5), U(200), U(14));
+        planHeader = new Rectangle(W / 2 - U(164), U(2) + Drop, U(328), U(DeployLast != null ? 80 : 62));
+        start = new Rectangle(W / 2 - U(132), planHeader.Y + U(25), U(264), U(28));
+        if (DeployLast != null) deployToggle = new Rectangle(W / 2 - U(108), start.Bottom + U(6), U(216), U(14));
     }
 
     /// Where the goals list starts while you deploy.
@@ -27,7 +27,7 @@ sealed partial class Hud
         if (!Deploying) return;
         Panel(planHeader, Gold);
         TextC("BATTLE PLANNING", W / 2f, planHeader.Y + U(7), Gold);
-        kit.Gilded(start, "START BATTLE", "ENTER");
+        kit.Gilded(start, "START BATTLE", "ENTER", tone: Ok);
         if (DeployLast is bool last)
         {
             // One pill, two halves: the layout in use lit, the other one click away.
@@ -49,11 +49,11 @@ sealed partial class Hud
     {
         var keys = new List<(string Key, string What)>
         {
-            ("LMB", "SELECT / DRAG"),
-            ("RMB", "DRAG PLACE & FACE"),
+            ("DRAG CARD", "REORDER / MERGE"),
+            ("CLICK [1-9]", "REBIND"),
+            ("RMB", "PLACE & FACE"),
             ($"{Ctl.First(Act.RotateLeft)}/{Ctl.First(Act.RotateRight)}", "ROTATE"),
             ("ENTER", "START"),
-            ($"{Ctl.First(Act.Forward)}{Ctl.First(Act.Left)}{Ctl.First(Act.Back)}{Ctl.First(Act.Right)}", "PAN"),
             ("WHEEL", "ZOOM"),
         };
         int left = selectedCard.IsEmpty ? player.Right : Math.Max(player.Right, selectedCard.Right);

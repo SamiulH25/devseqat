@@ -142,7 +142,7 @@ partial class BattleScreen
             Throttle = mounted ? fwdAxis : 0, // on horseback forward/back is the rein, left/right turns the horse
             Steer = mounted ? rightAxis : 0,
             Dir = aimDir,
-            Couch = couchTap || ctl.Pressed(Act.Couch) && ctl.First(Act.Couch) != ctl.First(Act.CaptainWheel) || capPending == Hud.CapCmd.Couch,
+            Couch = couchTap || ctl.Pressed(Act.Couch) && !ctl.Share(Act.Couch, Act.CaptainWheel) || capPending == Hud.CapCmd.Couch,
             Mount = ctl.Pressed(Act.Interact) || capPending == Hud.CapCmd.Mount,
             Facing = yaw, // the player looks (and strikes) where the camera looks
             Pitch = pitch,
@@ -213,9 +213,10 @@ partial class BattleScreen
             }
             if (hud.CardAt(ms.Position) is Squad card)
             {
+                dragCard = card; dragStartPos = ms.Position; dragMoved = false;
+                dragGrabOffset = hud.CardRectOf(card) is Rectangle cr ? new Point(ms.X - cr.X, ms.Y - cr.Y) : new Point(24, 14);
                 selectedDivision = null;
                 if (add) { if (!selected.Remove(card)) selected.Add(card); }
-                else if (selected.Count == 1 && selected.Contains(card)) selected.Clear();
                 else { selected.Clear(); selected.Add(card); }
                 return;
             }
@@ -239,6 +240,7 @@ partial class BattleScreen
             }
         }
 
+        UpdateCardDrag();
         // Right button: move / draw a line / attack enemy target directly from horseback.
         if (ms.RightButton == ButtonState.Pressed && pms.RightButton == ButtonState.Released && !hud.Over(ms.Position)) dragStart = mouseGround;
         if (ms.RightButton == ButtonState.Released && dragStart is Vector2 a)
@@ -389,9 +391,17 @@ partial class BattleScreen
                 camFocus = al.Squad is { Alive: > 0 } aq ? aq.Centroid() : al.At;
                 if (al.Squad is { } q && Selectable.Contains(q)) { selected.Clear(); selected.Add(q); selectedDivision = null; }
             }
+            else if (deploying && hud.BindBadgeAt(ms.Position) is Squad bindSq)
+            {
+                rebindingSquad = rebindingSquad == bindSq ? null : bindSq;
+                selectedDivision = null;
+                selected.Clear(); selected.Add(bindSq);
+            }
             else if (hud.CardAt(ms.Position) is Squad card)
             {
-                if (deploying) { dragCard = card; dragMoved = false; }
+                rebindingSquad = null;
+                dragCard = card; dragStartPos = ms.Position; dragMoved = false;
+                dragGrabOffset = hud.CardRectOf(card) is Rectangle cr ? new Point(ms.X - cr.X, ms.Y - cr.Y) : new Point(24, 14);
                 if (card == lastCardSquad && realTime - lastCardClick < DoubleClick) camFocus = card.Centroid(); // double-click: look at it
                 lastCardSquad = card;
                 lastCardClick = realTime;
@@ -399,22 +409,11 @@ partial class BattleScreen
                 if (add) { if (!selected.Remove(card)) selected.Add(card); }
                 else { selected.Clear(); selected.Add(card); }
             }
-            else if (hud.MinimapAt(ms.Position) is Vector2 w) camFocus = w;
-            else if (!hud.Over(ms.Position)) { GrabDeployed(); boxStart = ms.Position; } // on a chosen company in deployment: drag it
+            else if (hud.MinimapAt(ms.Position) is Vector2 w) { rebindingSquad = null; camFocus = w; }
+            else if (!hud.Over(ms.Position)) { rebindingSquad = null; GrabDeployed(); boxStart = ms.Position; } // on a chosen company in deployment: drag it
         }
         DragDeployed();
-        if (dragCard != null && ms.LeftButton == ButtonState.Pressed && hud.CardAt(ms.Position) != dragCard) dragMoved = true;
-        if (LmbReleased && dragCard is Squad dragged)
-        {
-            dragCard = null;
-            // Dropped on a post zone or an officer's card: it (and any companies picked with it) go under him.
-            if (dragMoved && (hud.DivisionAt(ms.Position) ?? (hud.Over(ms.Position) ? null : hud.ZoneAt(mouseGround))) is Division to)
-            {
-                if (!selected.Contains(dragged)) { selected.Clear(); selected.Add(dragged); }
-                MoveTo(to);
-                return;
-            }
-        }
+        if (UpdateCardDrag()) return;
         if (LmbReleased && boxStart is Point start)
         {
             boxStart = null;
@@ -468,6 +467,61 @@ partial class BattleScreen
             else Distribute(a, mouseGround, enemy);   // drag: draw the line
             battle.Log((selected.Count == 0 ? "All troops: " : "Squads: ") + (queueing ? "then move there" : "move"));
         }
+    }
+
+    /// Handle dragging a division card to reorder (deployment), merge same-type up to max (deployment & battle), or assign to an officer post (deployment).
+    bool UpdateCardDrag()
+    {
+        if (dragCard == null) return false;
+        if (ms.LeftButton == ButtonState.Pressed)
+        {
+            if (Math.Abs(ms.X - dragStartPos.X) > 4 || Math.Abs(ms.Y - dragStartPos.Y) > 4 || hud.CardAt(ms.Position) != dragCard)
+                dragMoved = true;
+            return false;
+        }
+        if (!LmbReleased) return false;
+        var dragged = dragCard;
+        bool moved = dragMoved;
+        dragCard = null;
+        dragMoved = false;
+        if (!moved) return false;
+
+        var (mergeTarget, insertIndex) = hud.RosterDropAt(ms.Position, dragged);
+        if (mergeTarget != null)
+        {
+            if (battle.CannotMergeSameType(dragged, mergeTarget, deploying) is string why)
+            {
+                battle.Log(why);
+                return true;
+            }
+            var (from, into) = Battle.MergePair(dragged, mergeTarget);
+            int movedMen = battle.MergeUpToMax(dragged, mergeTarget, deploying);
+            if (movedMen > 0)
+            {
+                selected.Clear();
+                selected.Add(into);
+                selected.RemoveWhere(s => s.FoldedInto != null);
+                host.Audio?.Play(Cue.Order, 0.6f);
+                if (!deploying) battle.SpeakSquadOrder(new[] { into }, "order_merge");
+            }
+            return true;
+        }
+        if (deploying && insertIndex >= 0)
+        {
+            var mine = battle.Commanded.ToList();
+            int oldIdx = mine.IndexOf(dragged);
+            int targetIdx = insertIndex > oldIdx ? insertIndex - 1 : insertIndex;
+            battle.ReorderCommanded(dragged, targetIdx);
+            host.Audio?.Play(Cue.Order, 0.4f);
+            return true;
+        }
+        if (deploying && (hud.DivisionAt(ms.Position) ?? (hud.Over(ms.Position) ? null : hud.ZoneAt(mouseGround))) is Division to)
+        {
+            if (!selected.Contains(dragged)) { selected.Clear(); selected.Add(dragged); }
+            MoveTo(to);
+            return true;
+        }
+        return false;
     }
 
     /// The cursor for what a click would do here: attack a company, select yours, sight an engine or a spell, send the

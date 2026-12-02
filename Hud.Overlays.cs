@@ -190,8 +190,9 @@ sealed partial class Hud
                 (Controls.Labels[Act.Bash], Ctl.Name(Act.Bash)), (Controls.Labels[Act.AuraBlade], Ctl.Name(Act.AuraBlade)),
                 (Controls.Labels[Act.Interact], Ctl.Name(Act.Interact)), (Controls.Labels[Act.Rally], Ctl.Name(Act.Rally)),
                 ("ORDER RING (HOLD)", Ctl.Name(Act.OrderWheel)),
-                ("CAPTAIN'S RING: FORMS, HORSE (HOLD)", Ctl.Name(Act.CaptainWheel)), ("COUCH THE LANCE", $"TAP {Ctl.Name(Act.CaptainWheel)}"),
-                ("WHO LISTENS: FOOT, BOWS, HORSE, MAGES", "1 2 3 4"), ("ALL LISTEN", "0"),
+                ("CAPTAIN'S RING: FORMS, HORSE (HOLD)", Ctl.Name(Act.CaptainWheel)), ("COUCH / RAISE LANCE (AUTO GALLOP)", Ctl.Name(Act.Couch)),
+                ("SWAP WEAPON", Ctl.Name(Act.SwapWeapon)),
+                ("SELECT SINGLE DIVISION", "1-9"), ("ALL LISTEN", "0"),
                 ("HOLD THE GROUND YOU LOOK AT", $"HOLD {Ctl.Name(Act.HoldPosition)}"),
             }),
             ("COMMAND VIEW", new (string, string)[]
@@ -207,7 +208,7 @@ sealed partial class Hud
             {
                 (Controls.Labels[Act.CommandView], Ctl.Name(Act.CommandView)), (Controls.Labels[Act.Pause], Ctl.Name(Act.Pause)),
                 (Controls.Labels[Act.Menu], Ctl.Name(Act.Menu)), (Controls.Labels[Act.Help], Ctl.Name(Act.Help)),
-                ("SELECT COMPANY (COMMAND VIEW)", "1-0"), ("CONTROL GROUP: KEEP / PICK", "CTRL+1-9 / 1-9"),
+                ("SELECT SINGLE DIVISION", "1-9 (0 ALL)"), ("REORDER / REBIND / MERGE", "DEPLOYMENT ROSTER"),
                 ("ORDERS, FORMATIONS, FIRE, STAKES, CAST", "ORDER BUTTONS"), ("BATTLE SPEED", "SPEED BARS"), ("ALL COMPANIES", "CLICK THE DECK'S TITLE"),
                 ("THE GROUND MAP", "MAP BUTTON"), ("YOUR FORMS AND THE RELIC", "CAPTAIN'S RING"),
                 ("EACH BUTTON AND RING SLOT", "SHOWS ITS KEY"),

@@ -450,8 +450,21 @@ static partial class Kit
         if (hover) { ui.Rect(new Rectangle(r.X + ui.U(5), r.Center.Y - ui.U(2), ui.U(4), ui.U(4)), t); ui.Rect(new Rectangle(r.Right - ui.U(9), r.Center.Y - ui.U(2), ui.U(4), ui.U(4)), t); }
         int scale = r.Height >= ui.U(26) ? 2 : 1;
         var c = enabled ? (hover ? new Color(255, 246, 220) : Style.Text) : Style.Dim * 0.5f;
-        ui.TextC(label, r.Center.X, r.Y + (r.Height - ui.U(7 * scale)) / 2f, c, scale);
-        if (key != "") ui.TextR(key, r.Right - ui.U(hover ? 14 : 8), r.Y + (r.Height - ui.U(7)) / 2f, Style.Dim, 1);
+        int keyPillW = key != "" ? ui.TW(key, 1) + ui.U(10) : 0;
+        int labelW = ui.TW(label, scale);
+        float labelCx = r.Center.X;
+        if (key != "")
+        {
+            int keyRight = r.Right - ui.U(hover ? 13 : 7);
+            int keyLeft = keyRight - keyPillW;
+            if (labelCx + labelW / 2f > keyLeft - ui.U(6))
+                labelCx = MathF.Max(r.X + ui.U(10) + labelW / 2f, (r.X + ui.U(6) + keyLeft - ui.U(4)) / 2f);
+            var kp = new Rectangle(keyLeft, r.Y + (r.Height - ui.U(14)) / 2, keyPillW, ui.U(14));
+            ui.Rect(kp, Color.Black * 0.45f);
+            ui.Frame(kp, hover ? Mul(t, 0.9f) : Color.White * 0.2f, ui.U(1));
+            ui.TextC(key, kp.Center.X, kp.Y + ui.U(3), hover ? new Color(255, 246, 220) : Style.Dim, 1);
+        }
+        ui.TextC(label, labelCx, r.Y + (r.Height - ui.U(7 * scale)) / 2f, c, scale);
         ui.Block(r);
         bool hit = enabled && ui.Clicked(r);
         if (hit) Ui.OnClick?.Invoke();

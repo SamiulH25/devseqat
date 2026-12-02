@@ -90,7 +90,7 @@ public partial class Battle
                 PlayerHit = ("FEINT", Time);
                 busy = false;
             }
-            else if (!p.Morphed && !p.Type.ThrustOnly && prog <= 0.45f && inp.Dir != p.Swing && p.Stamina >= 5f)
+            else if (!p.Morphed && !p.Type.ThrustOnly && !IsLance(p) && prog <= 0.45f && inp.Dir != p.Swing && p.Stamina >= 5f)
             {
                 p.Swing = inp.Dir;
                 p.Morphed = true;
@@ -118,10 +118,11 @@ public partial class Battle
             && (inp.Attack || (bufAct == BufferedAct.Attack && Time <= bufUntil)))
         {
             var nextDir = bufAct == BufferedAct.Attack && Time <= bufUntil ? bufDir : inp.Dir;
-            if (nextDir != p.LastSwing || p.Type.ThrustOnly)
+            bool thrustOnly = p.Type.ThrustOnly || IsLance(p);
+            if (nextDir != p.LastSwing || thrustOnly)
             {
                 bufAct = BufferedAct.None;
-                p.Swing = p.Type.ThrustOnly ? AttackDir.Thrust : nextDir;
+                p.Swing = thrustOnly ? AttackDir.Thrust : nextDir;
                 p.Charge = 0.15f;
                 ReleaseSwing(p, combo: true);
                 busy = true;
@@ -145,6 +146,7 @@ public partial class Battle
         busy = p.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover or UnitAction.Stagger;
         if (!busy)
         {
+            if (p.Couched && (inp.Block || inp.Attack)) { p.Couched = false; p.CouchSuppressed = true; } // block or thrust cleanly raises a couched lance
             if (inp.Block && p.Charging) { p.Charging = false; p.Charge = 0; } // feint: cancel the swing into a block
             if (inp.Block && p.Action != UnitAction.Block) p.BlockStart = Time;
             if (inp.Block) { p.Action = UnitAction.Block; p.GuardDir = SelfGuard ? guardDir : inp.Dir; }
@@ -154,7 +156,7 @@ public partial class Battle
             {
                 if (inp.Attack)
                 {
-                    if (!p.Charging) p.Swing = p.Type.ThrustOnly ? AttackDir.Thrust : inp.Dir; // direction locks in when the swing starts
+                    if (!p.Charging) p.Swing = p.Type.ThrustOnly || IsLance(p) ? AttackDir.Thrust : inp.Dir; // direction locks in when the swing starts
                     p.Charging = true;
                     p.Charge = MathF.Min(1, p.Charge + dt / 0.7f);
                 }
@@ -185,13 +187,24 @@ public partial class Battle
             float rateAccel = speedingUp ? h.Accel : inp.Throttle < 0 ? h.Accel * 2.2f : h.Accel * 0.38f;
             p.Speed = Approach(p.Speed, target, rateAccel * dt);
             p.Wish = p.HeadingDir * p.Speed;
-            if (inp.Couch && !p.Couched && CanCouch(p) && p.Speed > 6 && p.Cooldown <= 0 && p.Action == UnitAction.None && !p.Charging)
+            if (p.Speed < 4.5f) p.CouchSuppressed = false;
+            if (inp.Couch)
             {
+                if (p.Couched) { p.Couched = false; p.CouchSuppressed = true; }
+                else if (CanCouch(p) && p.Speed >= 5.0f && p.Cooldown <= 0 && p.Action == UnitAction.None && !p.Charging)
+                {
+                    p.Couched = true;
+                    p.CouchSuppressed = false;
+                    p.Action = UnitAction.None;
+                }
+            }
+            else if (!p.Couched && !p.CouchSuppressed && IsLance(p) && CanCouch(p) && p.Speed >= h.Gallop * 0.78f && p.Cooldown <= 0 && p.Action == UnitAction.None && !p.Charging && !inp.Block)
+            {
+                // Auto-couch at full gallop with a lance (press Couch key to raise/cancel at any time).
                 p.Couched = true;
                 p.Action = UnitAction.None;
             }
-            else if (inp.Couch && p.Couched) p.Couched = false;
-            if (p.Couched && (p.Speed < 4.5f || !CanCouch(p))) p.Couched = false;
+            if (p.Couched && (p.Speed < 3.8f || !CanCouch(p))) p.Couched = false;
             p.Stamina = Math.Clamp(p.Stamina + (p.Action == UnitAction.Block ? 4 : 15) * AuraBreath * dt, 0, 100);
         }
         else

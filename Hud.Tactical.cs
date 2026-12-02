@@ -9,6 +9,60 @@ sealed partial class Hud
 {
     Rectangle selectedCard, compactBar;
     readonly List<(Rectangle R, Cmd C)> cardBtns = new();
+    readonly List<(Rectangle R, Squad S)> bindBadges = new();
+    readonly Dictionary<Squad, float> cardExpand = new();
+    float lastRosterTime = -1;
+    /// Company currently awaiting a new hotkey press in deployment.
+    public Squad? RebindingSquad;
+    /// Grab offset inside the dragged card so the lifted card tracks the cursor naturally.
+    public Point DragGrabOffset;
+
+    /// Current screen rectangle of a roster card, or null if not shown.
+    public Rectangle? CardRectOf(Squad s)
+    {
+        for (int i = 0; i < cards.Count; i++) if (cards[i].S == s) return cards[i].R;
+        return null;
+    }
+
+    /// The hotkey label for a commanded company at 0-based slot `slotIndex`.
+    public static string BindLabelOf(Squad s, int slotIndex) =>
+        s.CustomBind is Bind b ? b.ToString() : slotIndex < 9 ? (slotIndex + 1).ToString() : "-";
+
+    /// Hit-test the clickable keybind badge on a roster row (deployment only).
+    public Squad? BindBadgeAt(Point p) => Deploying ? bindBadges.FirstOrDefault(b => b.R.Contains(p)).S : null;
+
+    /// What dropping `dragged` at screen point `p` onto the left roster would do:
+    /// either merge into a same-type company (`MergeTarget`), or reorder to `InsertIndex` (deployment only).
+    public (Squad? MergeTarget, int InsertIndex) RosterDropAt(Point p, Squad dragged)
+    {
+        if (cards.Count == 0) return (null, -1);
+        var bounds = new Rectangle(cards[0].R.X - U(12), cards[0].R.Y - U(10), cards[0].R.Width + U(24), cards[^1].R.Bottom - cards[0].R.Y + U(20));
+        if (!bounds.Contains(p)) return (null, -1);
+        for (int ci = 0; ci < cards.Count; ci++)
+        {
+            var (r, s) = cards[ci];
+            if (!r.Contains(p)) continue;
+            if (s == dragged) return (null, -1);
+            bool sameType = dragged.PrimaryTroopId.Length > 0 && dragged.PrimaryTroopId == s.PrimaryTroopId;
+            if (sameType)
+            {
+                if (!Deploying) return (s, -1);
+                float relY = (p.Y - r.Y) / (float)Math.Max(1, r.Height);
+                if (relY is >= 0.22f and <= 0.78f) return (s, -1);
+            }
+            if (!Deploying) return (null, -1);
+            int idx = p.Y < r.Center.Y ? ci : ci + 1;
+            return (null, idx);
+        }
+        if (!Deploying) return (null, -1);
+        if (p.Y < cards[0].R.Y) return (null, 0);
+        if (p.Y >= cards[^1].R.Bottom) return (null, cards.Count);
+        for (int ci = 0; ci < cards.Count - 1; ci++)
+            if (p.Y >= cards[ci].R.Bottom && p.Y < cards[ci + 1].R.Y) return (null, ci + 1);
+        return (null, -1);
+    }
+
+    static string shortNameOf(Squad s) => s.Name.ToUpperInvariant().Split(' ').Last();
 
     static string RoleIconOf(Squad s)
     {
@@ -56,14 +110,53 @@ sealed partial class Hud
 
     void LayoutRosterLeft(int maxBottom)
     {
+        bindBadges.Clear();
         var mine = Mine;
-        int rw = U(210), rh = U(28), gap = U(3);
-        int x = U(10), y = U(14);
-        int avail = Math.Max(rh, maxBottom - y);
-        int fit = Math.Max(1, (avail + gap) / (rh + gap));
-        int shown = Math.Min(mine.Count, fit);
-        for (int i = 0; i < shown; i++)
-            cards.Add((new Rectangle(x, y + i * (rh + gap), rw, rh), mine[i]));
+        float now = Ironfield.Ui.Now;
+        float dt = lastRosterTime < 0 ? 1f / 60f : Math.Clamp(now - lastRosterTime, 0.001f, 0.05f);
+        lastRosterTime = now;
+        float lerpK = 1f - MathF.Exp(-15f * dt);
+
+        int baseW = U(236), extraW = U(14), baseH = U(32), extraH = U(22), gap = U(4);
+        int x = U(10), y = U(12);
+
+        // Determine which card is hovered using previous frame's smooth expansion heights (stable, no flicker).
+        Squad? hovered = null;
+        if (Dragging == null && Mouse.X >= x - U(4) && Mouse.X <= x + baseW + extraW + U(6))
+        {
+            int py = y;
+            for (int i = 0; i < mine.Count; i++)
+            {
+                float ex = cardExpand.GetValueOrDefault(mine[i]);
+                int ch = baseH + (int)MathF.Round(extraH * ex);
+                if (py + ch > maxBottom) break;
+                if (Mouse.Y >= py && Mouse.Y < py + ch + gap) { hovered = mine[i]; break; }
+                py += ch + gap;
+            }
+        }
+
+        // Smoothly ease each card's expansion (0 = compact, 1 = expanded on hover in Command View / Deployment).
+        bool allowExpand = Command || Deploying;
+        int curY = y;
+        int shown = 0;
+        for (int i = 0; i < mine.Count; i++)
+        {
+            var s = mine[i];
+            float target = allowExpand && Dragging == null && s == hovered ? 1f : 0f;
+            float ex = cardExpand.GetValueOrDefault(s);
+            ex = MathF.Abs(ex - target) < 0.004f ? target : MathHelper.Lerp(ex, target, lerpK);
+            cardExpand[s] = ex;
+
+            int ch = baseH + (int)MathF.Round(extraH * ex);
+            int cw = baseW + (int)MathF.Round(extraW * ex);
+            if (shown > 0 && curY + ch > maxBottom) break;
+            var r = new Rectangle(x, curY, cw, ch);
+            cards.Add((r, s));
+            bool showGrip = Deploying || ex > 0.15f;
+            bindBadges.Add((new Rectangle(r.X + U(showGrip ? 18 : 8), r.Y + U(6), U(20), U(16)), s));
+            curY += ch + gap;
+            shown++;
+        }
         hiddenCards = mine.Count - shown;
     }
 
@@ -126,6 +219,7 @@ sealed partial class Hud
         if (cards.Count == 0) return;
         var chrome = UiChrome.For(sb.GraphicsDevice);
         int b = Math.Max(4, U(6));
+        var drop = Dragging != null ? RosterDropAt(Mouse, Dragging) : (MergeTarget: (Squad?)null, InsertIndex: -1);
         for (int ci = 0; ci < cards.Count; ci++)
         {
             var (r, s) = cards[ci];
@@ -136,42 +230,116 @@ sealed partial class Hud
             var (state, sc) = RosterState(s, active, routing, morale);
             bool sel = Selected.Contains(s);
             bool hover = r.Contains(Mouse);
+            bool isDragged = Dragging == s;
+            bool isMergeTarget = drop.MergeTarget == s && Dragging != null;
+            int mergeGain = isMergeTarget ? B.MergeGain(Dragging!, s, Deploying) : 0;
 
             // Forged-iron row plate with aged-brass accent when selected or hovered.
-            chrome.Draw9(sb, r, UiChrome.PlateFill, 10, b, sel ? new Color(255, 240, 200) * 0.96f : Color.White * (hover ? 0.95f : 0.88f));
-            chrome.Draw9(sb, r, UiChrome.PlateFrame, 10, b, sel ? Gold : hover ? Kit.Gilt * 0.85f : Kit.GiltDark * 0.7f);
-            if (sel) Rect(new Rectangle(r.X + U(2), r.Y + U(3), U(3), r.Height - U(6)), Gold);
+            var fillTint = isMergeTarget
+                ? (mergeGain > 0 ? new Color(155, 235, 180) * 0.96f : new Color(245, 195, 130) * 0.92f)
+                : sel ? new Color(255, 240, 200) * 0.96f
+                : Color.White * (isDragged ? 0.45f : hover ? 0.95f : 0.88f);
+            var frameTint = isMergeTarget ? (mergeGain > 0 ? Ok : Warn) : sel ? Gold : hover ? Kit.Gilt * 0.85f : Kit.GiltDark * 0.7f;
+            chrome.Draw9(sb, r, UiChrome.PlateFill, 10, b, fillTint);
+            chrome.Draw9(sb, r, UiChrome.PlateFrame, 10, b, frameTint);
+            if (sel) Rect(new Rectangle(r.X + U(2), r.Y + U(4), U(3), r.Height - U(8)), Gold);
             if (active == 0) Rect(r, Color.Black * 0.45f);
             if (OrderFlash(s) is float fl and > 0) { Rect(r, Gold * (0.28f * fl)); Frame(r, Gold, U(1)); }
 
-            // Number badge (1..9).
-            int idx = ci + 1;
-            var nb = new Rectangle(r.X + U(7), r.Y + U(5), U(14), U(15));
-            Rect(nb, sel ? Gold : Color.Black * 0.65f);
-            Frame(nb, sel ? Gold : Kit.GiltDark * 0.6f, U(1));
-            TextC($"{idx}", nb.Center.X, nb.Y + U(4), sel ? Kit.IronDark : Color.White, 1);
+            float ex = cardExpand.GetValueOrDefault(s);
 
-            // Role icon + alive count + fitted short troop name + formation icon.
+            // Recessed placeholder look while this card is lifted and being dragged.
+            if (isDragged)
+            {
+                Rect(r, Color.Black * 0.45f);
+                Frame(r, Gold * 0.45f, U(1));
+                TextC($"MOVING {shortNameOf(s)}...", r.Center.X, r.Y + (r.Height - U(7)) / 2, Dim * 0.85f, 1);
+                continue;
+            }
+
+            // Drag-grip dots in deployment, or fading in smoothly on hover in Command View.
+            if (Deploying || ex > 0.15f)
+            {
+                float gripAlpha = Deploying ? 1f : Math.Clamp((ex - 0.15f) / 0.5f, 0f, 1f);
+                var dotCol = (hover ? Gold : Dim * 0.75f) * gripAlpha;
+                for (int dy = 0; dy < 3; dy++)
+                {
+                    Rect(new Rectangle(r.X + U(9), r.Y + U(8) + dy * U(5), U(2), U(2)), dotCol);
+                    Rect(new Rectangle(r.X + U(13), r.Y + U(8) + dy * U(5), U(2), U(2)), dotCol);
+                }
+            }
+
+            // Crisp keycap badge (rich bronze + white text when selected — never dark-on-yellow smear!).
+            var nb = ci < bindBadges.Count ? bindBadges[ci].R : new Rectangle(r.X + U(8), r.Y + U(6), U(20), U(16));
+            bool rebinding = RebindingSquad == s;
+            bool badgeHover = Deploying && nb.Contains(Mouse);
+            string bindText = rebinding ? "?" : BindLabelOf(s, ci);
+            Color badgeFill = rebinding ? new Color(160, 118, 36)
+                : sel ? new Color(132, 98, 34)
+                : badgeHover ? new Color(92, 72, 34)
+                : new Color(22, 24, 30);
+            Rect(nb, badgeFill);
+            Frame(nb, rebinding || badgeHover || sel ? Gold : s.CustomBind != null ? Kit.Gilt : Kit.GiltDark * 0.7f, U(1));
+            TextC(kit.Fit(bindText, nb.Width - U(2)), nb.Center.X, nb.Y + U(4), rebinding || sel || badgeHover ? Color.White : Kit.Parchment, 1);
+
+            // Role icon + alive count (shows cur/max in deployment so merge room is immediately visible!).
             var coHd = CompanyArms(s);
-            kit.Icon(RoleIconOf(s), nb.Right + U(4), r.Y + U(6), active == 0 ? Dim : coHd.Ui, 2);
-            Text($"{active}", nb.Right + U(20), r.Y + U(7), active == 0 ? Dim : Color.White, 1);
+            kit.Icon(RoleIconOf(s), nb.Right + U(5), r.Y + U(7), active == 0 ? Dim : coHd.Ui, 2);
+            int maxCap = Battle.MaxDivisionSize(s);
+            string countStr = Deploying ? $"{active}/{maxCap}" : $"{active}";
+            int countX = nb.Right + U(22);
+            Text(countStr, countX, r.Y + U(8), active == 0 ? Dim : Color.White, 1);
 
             string shortName = s.Name.ToUpperInvariant().Split(' ').Last();
-            int nameX = nb.Right + U(40);
-            int stateW = TW(state, 1);
-            int nameRoom = Math.Max(U(24), r.Right - U(18) - stateW - nameX);
-            Text(kit.Fit(shortName, nameRoom), nameX, r.Y + U(7), sel ? Kit.Parchment : Style.Text * 0.85f, 1);
-            kit.Icon(FormationIconOf(s.Formation), r.Right - U(14) - stateW, r.Y + U(8), sel ? Gold : Dim, 1);
+            int nameX = countX + TW(countStr, 1) + U(6);
+            string rightWord = isMergeTarget ? (mergeGain > 0 ? $"MERGE +{mergeGain}" : "FULL") : state;
+            Color rightCol = isMergeTarget ? (mergeGain > 0 ? Ok : Warn) : sc;
+            int stateW = TW(rightWord, 1);
+            int nameRoom = Math.Max(U(24), r.Right - U(10) - stateW - nameX);
+            Text(kit.Fit(shortName, nameRoom), nameX, r.Y + U(8), sel ? Kit.Parchment : Style.Text * 0.9f, 1);
 
-            // Live state word on right.
-            TextR(state, r.Right - U(6), r.Y + U(7), sc, 1);
+            // Live state word (or merge preview badge) on right.
+            TextR(rightWord, r.Right - U(8), r.Y + U(8), rightCol, 1);
 
-            // Slim bottom strength + morale hairline gauges.
-            int gw = (r.Width - U(16)) / 2;
-            Rect(new Rectangle(r.X + U(7), r.Bottom - U(5), gw, U(2)), Color.Black * 0.6f);
-            Rect(new Rectangle(r.X + U(7), r.Bottom - U(5), (int)(gw * (active / (float)Math.Max(1, s.StartCount))), U(2)), coHd.Ui);
-            Rect(new Rectangle(r.X + U(9) + gw, r.Bottom - U(5), gw, U(2)), Color.Black * 0.6f);
-            Rect(new Rectangle(r.X + U(9) + gw, r.Bottom - U(5), (int)(gw * (morale / 100f)), U(2)), MoraleColor(morale));
+            // Smoothly revealed second detail row when hovered/expanded in Command View or Deployment.
+            if (ex > 0.35f)
+            {
+                float a = Math.Clamp((ex - 0.35f) / 0.45f, 0f, 1f);
+                int row2Y = r.Y + U(26);
+                kit.Icon(FormationIconOf(s.Formation), r.X + U(10), row2Y + U(1), (sel ? Gold : Style.Text * 0.85f) * a, 1);
+                string formTxt = FormationName(s.Formation);
+                Text(formTxt, r.X + U(21), row2Y, (sel ? Kit.Parchment : Style.Text * 0.85f) * a, 1);
+                string morTxt = $"{MoraleWord(morale, routing * 2 > Math.Max(1, active))} {morale}%";
+                Text(morTxt, r.X + U(26) + TW(formTxt, 1), row2Y, MoraleColor(morale) * a, 1);
+                string dragHint = Deploying ? "DRAG" : "DRAG MERGE";
+                TextR(dragHint, r.Right - U(8), row2Y, Gold * (0.8f * a), 1);
+            }
+
+            // Clean bottom strength + morale bars with dark trough.
+            int barX = r.X + U(8), barY = r.Bottom - U(6), barWTotal = r.Width - U(16);
+            int gw = (barWTotal - U(4)) / 2;
+            float fillFrac = Deploying ? Math.Clamp(active / (float)Math.Max(1, maxCap), 0f, 1f) : Math.Clamp(active / (float)Math.Max(1, s.StartCount), 0f, 1f);
+            Rect(new Rectangle(barX, barY, gw, U(3)), Color.Black * 0.72f);
+            Rect(new Rectangle(barX, barY, (int)(gw * fillFrac), U(3)), coHd.Ui);
+            Rect(new Rectangle(barX + gw + U(4), barY, gw, U(3)), Color.Black * 0.72f);
+            Rect(new Rectangle(barX + gw + U(4), barY, (int)(gw * (morale / 100f)), U(3)), MoraleColor(morale));
+        }
+        // Deployment reorder insertion line between cards.
+        if (Deploying && Dragging != null && drop.MergeTarget == null && drop.InsertIndex >= 0 && cards.Count > 0)
+        {
+            int iy = drop.InsertIndex < cards.Count ? cards[drop.InsertIndex].R.Y - U(2) : cards[^1].R.Bottom + U(1);
+            int ix = cards[0].R.X, iw = cards[0].R.Width;
+            Rect(new Rectangle(ix, iy, iw, U(2)), Gold);
+            Rect(new Rectangle(ix - U(2), iy - U(2), U(6), U(6)), Gold);
+            Rect(new Rectangle(ix + iw - U(4), iy - U(2), U(6), U(6)), Gold);
+        }
+        if (Deploying && RebindingSquad != null)
+        {
+            var last = cards[^1].R;
+            string hint = $"PRESS KEY FOR {RebindingSquad.Name.ToUpperInvariant()} (BKSP RESET, ESC CANCEL)";
+            var hr = new Rectangle(last.X, last.Bottom + U(4), TW(hint, 1) + U(12), U(16));
+            Panel(hr, Gold);
+            Text(hint, hr.X + U(6), hr.Y + U(4), Gold, 1);
         }
         if (hiddenCards > 0)
         {

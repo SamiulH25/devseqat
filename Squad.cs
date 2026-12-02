@@ -61,6 +61,12 @@ public sealed class Squad
     public Squad? FoldedInto;
     /// The company this one was split from (Battle.Split): both report under its campaign company.
     public Squad? SplitFrom;
+    /// Display & hotkey slot order among commanded companies (editable in deployment).
+    public int RosterOrder;
+    /// Optional custom hotkey assigned in deployment (null = default slot number 1..9).
+    public Bind? CustomBind;
+    /// Primary troop id of this company (for same-type drag-merge checks).
+    public string PrimaryTroopId => Units.FirstOrDefault(u => u.Active)?.Type.Id ?? Units.FirstOrDefault()?.Type.Id ?? "";
     /// Queued orders (BattleQueue.cs): the next step starts when the current one is done; the company a queued attack
     /// went for (it is done when that one breaks).
     public readonly List<OrderStep> Queue = new();

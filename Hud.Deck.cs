@@ -35,7 +35,7 @@ sealed partial class Hud
         [Cmd.Stakes] = new("PLANT STAKES", "STAKES", "stakes", Act.Stakes, "LONGBOWMEN STAKE THEIR FRONT AGAINST HORSE"),
         [Cmd.Cast] = new("CAST", "CAST", "star", Act.Cast, "PICK A SPELL, THEN CLICK THE GROUND"),
         [Cmd.Split] = new("SPLIT", "SPLIT", "split", Act.SplitCompany, "THE COMPANY STANDS AS TWO HALVES"),
-        [Cmd.Merge] = new("FOLD IN", "FOLD IN", "merge", Act.Merge, "THE WORN FALL IN WITH THE FULLEST"),
+        [Cmd.Merge] = new("MERGE", "MERGE", "merge", Act.Merge, "THE WORN FALL IN WITH THE FULLEST"),
         [Cmd.Relieve] = new("RELIEVE", "RELIEVE", "relieve", Act.Relieve, "THE FRESH TAKE THE TIRED ONES' LINE"),
     };
 
@@ -100,11 +100,12 @@ sealed partial class Hud
         // Bottom right: the order deck, or the chosen sergeant's goals (Hud.Divisions.cs).
         if (Div == null) LayoutOrders();
 
-        // Top centre: one plate with pause/speeds, heraldic shields + balance tug bar, and clock (clear of left roster & right minimap).
-        int wing = U(96), fixedW = U(112) + 2 * wing;
-        int availW = minimap.X - U(216) - U(20);
+        // Top centre: one plate with pause/speeds (in battle) or phase tag (in deployment), heraldic shields + balance tug bar, and clock.
+        int leftWing = Deploying ? U(74) : U(96), rightWing = U(74);
+        int fixedW = U(112) + leftWing + rightWing;
+        int availW = minimap.X - U(248) - U(20);
         barW = Math.Clamp(availW - fixedW, U(140), U(260));
-        int tw = barW + fixedW, tx = Math.Clamp((W - tw) / 2, U(212), Math.Max(U(212), minimap.X - U(12) - tw));
+        int tw = barW + fixedW, tx = Math.Clamp((W - tw) / 2, U(248), Math.Max(U(248), minimap.X - U(12) - tw));
         topBar = new Rectangle(tx, U(10), tw, U(46));
         if (!Deploying && !ShowResult)
         {
@@ -152,9 +153,9 @@ sealed partial class Hud
 
         int cols = MoveRow.Length;
         int rowCount = 1 + (layoutShapes.Count > 0 ? 1 : 0) + (layoutMore.Count + cols - 1) / cols;
-        int bs = U(50), bh = U(42), gap = U(3), gw = cols * bs + (cols - 1) * gap;
+        int bs = U(62), bh = U(44), gap = U(4), gw = cols * bs + (cols - 1) * gap;
         int x0 = W - gw - U(18), y0 = H - U(18) - rowCount * (bh + gap) + gap;
-        deck = new Rectangle(x0 - U(8), y0 - U(22), gw + U(16), H - U(10) - (y0 - U(22)));
+        deck = new Rectangle(x0 - U(8), y0 - U(24), gw + U(16), H - U(10) - (y0 - U(24)));
         int r = 0;
         for (int i = 0; i < MoveRow.Length; i++)
             buttons.Add((new Rectangle(x0 + i * (bs + gap), y0 + r * (bh + gap), bs, bh), MoveRow[i]));
@@ -191,10 +192,16 @@ sealed partial class Hud
     void TopBar()
     {
         var (f, mine, foes) = Tally();
-        int bw = barW, x = topBar.X + U(56) + U(96), y = topBar.Y + U(8);
+        int leftWing = Deploying ? U(74) : U(96);
+        int bw = barW, x = topBar.X + U(56) + leftWing, y = topBar.Y + U(8);
         Panel(topBar);
         string? hint = null;
-        if (!pauseBtn.IsEmpty)
+        if (Deploying)
+        {
+            Text("DEPLOY", topBar.X + U(12), y + U(2), Gold, 1);
+            Text("PHASE", topBar.X + U(12), y + U(15), Dim, 1);
+        }
+        else if (!pauseBtn.IsEmpty)
         {
             bool ph = pauseBtn.Contains(Mouse);
             Rect(pauseBtn, Paused ? Kit.Mul(Gold, 0.35f) : Color.Black * 0.35f);
@@ -355,9 +362,10 @@ sealed partial class Hud
         string men = $"{who.Sum(s => s.Alive)} MEN";
         bool titleHover = DeckTitleAt(Mouse);
         if (Selected.Count > 0) head = "< " + head; // a click on the title goes back to all companies
-        Text(kit.Fit(head, deck.Width - TW(men, 1) - U(24)), deck.X + U(8), deck.Y + U(8), titleHover ? Color.White : Gold, 1);
-        if (titleHover) Text("ALL COMPANIES", deck.X + U(8), deck.Y - U(12), Color.White, 1);
-        TextR(men, deck.Right - U(8), deck.Y + U(8), Dim, 1);
+        Text(kit.Fit(head, deck.Width - TW(men, 1) - U(24)), deck.X + U(9), deck.Y + U(7), titleHover ? Color.White : Gold, 1);
+        if (titleHover) Text("ALL DIVISIONS", deck.X + U(9), deck.Y - U(12), Color.White, 1);
+        TextR(men, deck.Right - U(9), deck.Y + U(7), Style.Text * 0.85f, 1);
+        Rect(new Rectangle(deck.X + U(8), deck.Y + U(19), deck.Width - U(16), U(1)), Kit.GiltDark * 0.55f);
         Cmd? over = null;
         var chrome = UiChrome.For(sb.GraphicsDevice);
         int bb = Math.Max(3, U(5));
@@ -367,13 +375,19 @@ sealed partial class Hud
             bool lit = Lit(c, who), hover = r.Contains(Mouse), locked = Unlearned(c, who) != null;
             if (hover) over = c;
             var info = Info[c];
-            var fill = locked ? new Color(26, 25, 29) : lit ? new Color(118, 90, 36) : hover ? new Color(82, 68, 42) : new Color(44, 42, 48);
+            var fill = locked ? new Color(24, 24, 28) : lit ? new Color(118, 88, 34) : hover ? new Color(76, 64, 42) : new Color(36, 36, 42);
             chrome.Draw9(sb, r, UiChrome.BtnFill, 8, bb, fill);
-            chrome.Draw9(sb, r, UiChrome.BtnFrame, 8, bb, lit || hover ? Gold : Kit.GiltDark * 0.85f);
-            var col = locked ? Kit.Mul(Dim, 0.7f) : lit ? Color.White : hover ? Kit.Parchment : Style.Text;
-            kit.Icon(info.Icon, r.X + (r.Width - U(21)) / 2, r.Y + U(5), col, 3);
+            chrome.Draw9(sb, r, UiChrome.BtnFrame, 8, bb, lit || hover ? Gold : Kit.GiltDark * 0.78f);
+            var col = locked ? Kit.Mul(Dim, 0.65f) : lit ? Color.White : hover ? Kit.Parchment : Style.Text;
+            kit.Icon(info.Icon, r.X + (r.Width - U(21)) / 2, r.Y + U(6), col, 3);
             TextC(kit.Fit(info.Short, r.Width - U(4)), r.Center.X, r.Bottom - U(12), col, 1);
-            if (info.Key is Act k && Ctl.Name(k) is { Length: > 0 and <= 2 } key) TextR(key, r.Right - U(4), r.Y + U(3), lit ? Kit.Parchment : hover ? Gold : Dim, 1);
+            if (info.Key is Act k && Ctl.First(k) is { Length: > 0 and <= 2 } key)
+            {
+                int kw = Math.Max(U(11), TW(key, 1) + U(4));
+                var kp = new Rectangle(r.Right - kw - U(3), r.Y + U(3), kw, U(11));
+                Rect(kp, Color.Black * 0.55f);
+                TextC(key, kp.Center.X, kp.Y + U(2), lit ? Gold : hover ? Kit.Parchment : Style.Text * 0.78f, 1);
+            }
         }
         if (over is not Cmd oc)
         {

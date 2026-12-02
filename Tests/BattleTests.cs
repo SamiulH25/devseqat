@@ -192,7 +192,10 @@ public static partial class SelfTest
             Check(Controls.Labels.ContainsKey(a), $"{a} has a label");
         }
         Check(Hud.CaptainRing.Distinct().Count() == Enum.GetValues<Hud.CapCmd>().Length, "the captain's ring holds each thing once");
-        Check(Controls.Defaults[Act.CaptainWheel][0] == Controls.Defaults[Act.Couch][0], "the ring shares the couch key");
+        Check(Controls.Defaults[Act.Couch][0] == "X", "X couches/raises the lance");
+        Check(Controls.Defaults[Act.SwapWeapon][0] == "Q", "Q swaps weapons");
+        Check(Controls.Defaults[Act.CaptainWheel][0] == "Z", "Z opens the captain's ring without conflicting with couch");
+        Check(Controls.Defaults[Act.Bash][0] != Controls.Defaults[Act.FieldCommand][0], "bash does not conflict with field command mode");
         Check(Controls.Defaults[Act.CameraView][0] == "V", "V changes between first and third person");
         // A controls file written when F4 alone changed the view gets V too, unless V does something else in the fight.
         var old = new Controls();
@@ -1846,6 +1849,140 @@ public static partial class SelfTest
         var rec = c.FinishRecording()!;
         var again = Replay.Deserialize(rec.Serialize()).Play();
         Check(at >= 0 && Of(again, 1).FoldedInto == Of(again, 2) && rec.Matches(again), $"a replay repeats the fold (folded at tick {at})");
+    }
+
+    /// Reordering divisions, custom hotkeys, and drag-and-drop same-type fill-till-max merging (in deployment & battle, plus replay).
+    static void DivisionReorderAndMerge()
+    {
+        var mine = new ArmySpec("mine", 0, new List<Company>
+        {
+            new("manor_foot", 40, "infantry", 1, "First Foot"),
+            new("longbowmen", 20, "archers", 2, "Bows"),
+            new("manor_foot", 36, "infantry", 3, "Second Foot"),
+            new("manor_foot", 12, "infantry", 4, "Third Foot"),
+        });
+        var theirs = new ArmySpec("theirs", 0, new List<Company> { new("brevon_fyrd", 30, "infantry", 9) });
+        var b = new Battle(77, mine, theirs, new BattleOptions());
+        Squad Of(Battle x, int id) => x.Squads.First(s => s.Company?.Id == id);
+
+        // 1. ReorderCommanded changes Commanded order without shifting Battle.Squads indices.
+        var s1 = Of(b, 1); var s2 = Of(b, 2); var s3 = Of(b, 3); var s4 = Of(b, 4);
+        var beforeOrder = b.Commanded.ToList();
+        int origIdx1 = b.Squads.IndexOf(s1), origIdx3 = b.Squads.IndexOf(s3);
+        b.ReorderCommanded(s3, 0);
+        var ordered = b.Commanded.ToList();
+        Check(ordered[0] == s3 && ordered.Count == beforeOrder.Count && ordered[1] == beforeOrder.First(x => x != s3), "reordering moves division to slot 1");
+        Check(b.Squads.IndexOf(s1) == origIdx1 && b.Squads.IndexOf(s3) == origIdx3, "Squads indices stay stable for replays");
+
+        // 2. Different-type divisions cannot drag-merge.
+        Check(b.CannotMergeSameType(s2, s1, deploying: true) != null, "archers cannot merge into infantry");
+
+        // 3. Same-type fill-till-max partial merge: 40 + 36 -> cap 66, so 26 move into s1 (leaving 10 in s3).
+        int cap = Battle.MaxDivisionSize(s1);
+        Check(cap == 66, $"manor_foot max division size is 66 (got {cap})");
+        int moved = b.MergeUpToMax(s3, s1, deploying: true);
+        Check(moved == 26 && s1.Alive == 66 && s3.Alive == 10 && s3.FoldedInto == null,
+            $"partial merge fills larger division to max ({moved} moved, s1={s1.Alive}, s3={s3.Alive})");
+
+        // 4. Already-full division rejects further merges.
+        Check(b.CannotMergeSameType(s4, s1, deploying: true)?.Contains("FULL") == true, "full division cannot take more men");
+
+        // 5. Smaller same-type divisions merge completely when all fit (10 + 12 -> 22 in larger s4, s3 folds).
+        int moved2 = b.MergeUpToMax(s3, s4, deploying: true);
+        Check(moved2 == 10 && s4.Alive == 22 && s3.Alive == 0 && s3.FoldedInto == s4,
+            $"full merge folds smaller division into larger ({moved2} moved, s4={s4.Alive})");
+
+        // 6. Replay reproduces partial fill-till-max merges in battle.
+        var c = new Battle(78, mine, theirs, new BattleOptions());
+        c.StartRecording(78);
+        var (c1, c3) = (Of(c, 1), Of(c, 3));
+        c.Update(1 / 60f);
+        int repMoved = c.MergeUpToMax(c3, c1, deploying: false);
+        Check(repMoved == 26 && c1.Alive == 66 && c3.Alive == 10, "in-battle fill-till-max merge works");
+        for (int i = 0; i < 60 && c.Winner < 0; i++) c.Update(1 / 60f);
+        var rec = c.FinishRecording()!;
+        var again = Replay.Deserialize(rec.Serialize()).Play();
+        Check(Of(again, 1).Alive == c1.Alive && Of(again, 3).Alive == c3.Alive && rec.Matches(again),
+            "replay reproduces partial fill-till-max merge");
+
+        // 7. CampaignState persists DivisionOrder and DivisionBinds through JSON round-trip.
+        var st = new CampaignState
+        {
+            DivisionOrder = new List<int> { 3, 1, 2, 4 },
+            DivisionBinds = new Dictionary<int, string> { [3] = "F1", [1] = "1" },
+        };
+        var back = CampaignState.Deserialize(st.Serialize());
+        Check(back.DivisionOrder.SequenceEqual(new[] { 3, 1, 2, 4 }) && back.DivisionBinds[3] == "F1",
+            "save keeps division order and custom division keybinds");
+    }
+
+    /// Lances are thrust-only, auto-couch at full gallop, toggle/cancel cleanly, and connect on a charge.
+    static void LanceCombatAndAutoCouch()
+    {
+        var lanceGear = Gear.Get("lance");
+        Check(lanceGear.Thrust, "lance gear is marked thrust-only");
+        var cap = new CaptainState();
+        cap.Kit.Weapon = "lance";
+        cap.Kit.Horse = "courser";
+        var opts = new BattleOptions
+        {
+            PlayerType = Rules.CaptainType(cap),
+            PlayerMount = Mount.Warhorse,
+        };
+        var b = Battle.Empty(91, opts);
+        var p = b.Player;
+        p.Horse = Mount.Warhorse;
+        p.HorseHp = p.Horse.Hp;
+        Check(Battle.IsLance(p) && Battle.CanCouch(p), "mounted captain with lance can couch");
+
+        // 1. Attacking with a lance always thrusts (even when AimDir is Left).
+        b.Input = new PlayerInput { Attack = true, Dir = AttackDir.Left, Facing = 0 };
+        b.Update(1 / 60f);
+        Check(p.Swing == AttackDir.Thrust, "lance attack locks to Thrust, never sideways slash");
+        b.Input = new PlayerInput { Attack = false, Dir = AttackDir.Left, Facing = 0 };
+        for (int i = 0; i < 90; i++) b.Update(1 / 60f);
+
+        // 2. Galloping with a lance auto-couches without pressing Couch.
+        p.Pos = new Vector2(0, 0);
+        p.Heading = p.Facing = 0;
+        for (int i = 0; i < 180; i++)
+        {
+            b.Input = new PlayerInput { Throttle = 1, Sprint = true, Facing = 0 };
+            b.Update(1 / 60f);
+        }
+        Check(p.Couched, $"galloping with a lance auto-couches (speed={p.Speed:0.0})");
+
+        // 3. Pressing Couch raises the lance and suppresses auto-couch until slowing down.
+        b.Input = new PlayerInput { Throttle = 1, Sprint = true, Couch = true, Facing = 0 };
+        b.Update(1 / 60f);
+        Check(!p.Couched && p.CouchSuppressed, "pressing Couch raises the lance");
+        for (int i = 0; i < 20; i++)
+        {
+            b.Input = new PlayerInput { Throttle = 1, Sprint = true, Facing = 0 };
+            b.Update(1 / 60f);
+        }
+        Check(!p.Couched, "lance stays raised while still in the same gallop");
+
+        // 4. Pressing Couch again re-couches immediately; pressing Block cleanly raises it.
+        b.Input = new PlayerInput { Throttle = 1, Sprint = true, Couch = true, Facing = 0 };
+        b.Update(1 / 60f);
+        Check(p.Couched, "pressing Couch re-couches immediately");
+        b.Input = new PlayerInput { Throttle = 1, Sprint = true, Block = true, Facing = 0 };
+        b.Update(1 / 60f);
+        Check(!p.Couched && p.Action == UnitAction.Block, "blocking cleanly cancels couch into block");
+
+        // 5. Couched lance charge hits a footman ahead with knockback.
+        var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 1, new Vector2(p.Pos.X + 12f, p.Pos.Y), 1, -Vector2.UnitX).Units[0];
+        foe.Pos = new Vector2(p.Pos.X + 12f, p.Pos.Y);
+        p.CouchSuppressed = false;
+        p.Couched = true;
+        int hitsBefore = b.LanceHits;
+        for (int i = 0; i < 120 && b.LanceHits == hitsBefore; i++)
+        {
+            b.Input = new PlayerInput { Throttle = 1, Sprint = true, Facing = 0 };
+            b.Update(1 / 60f);
+        }
+        Check(b.LanceHits > hitsBefore, "couched lance charge connects cleanly");
     }
 
     /// Battle speed (docs/archive/COMBAT_QOL.md Q4): fast forward runs the sim in its usual small steps, so three sixtieths at once

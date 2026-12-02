@@ -71,7 +71,7 @@ sealed partial class Puppet3D
                 if (aura is Color a) { palCols[4] = Vector3.Lerp(palCols[4], a.ToVector3() * 1.25f, 0.65f); palCols[5] = Vector3.Lerp(palCols[5], a.ToVector3(), 0.5f); }
                 else if (riposte) palCols[4] = Vector3.Lerp(palCols[4], new Vector3(1.0f, 0.90f, 0.52f), 0.4f + 0.2f * MathF.Sin(now * 22));
                 float thick = grip is Grip.Lance ? 0.8f : grip is Grip.Two ? 0.72f : 0.78f;
-                EmitWeapon(lm.Weapon, hilt - line * (grip == Grip.Lance ? MathHelper.Lerp(0.42f, 0.04f, u.CouchBlend) : 0.02f), line, edge, lm.WeaponEdgeZ, thick, grip == Grip.Lance ? 1 : FpBlade, thick);
+                EmitWeapon(lm.Weapon, hilt - line * (grip == Grip.Lance ? 0.44f : 0.02f), line, edge, lm.WeaponEdgeZ, thick, grip == Grip.Lance ? 1 : FpBlade, thick);
                 palCols[4] = steel; palCols[5] = iron;
             }
         }
