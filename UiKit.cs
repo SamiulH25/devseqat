@@ -307,7 +307,7 @@ static partial class Kit
     public static void Icon(this Ui ui, string name, int x, int y, Color c, int scale = 2)
     {
         var rows = Icons[name];
-        int p = ui.U(scale);
+        int p = Math.Max(1, ui.U(scale));
         var dark = Mul(c, 0.55f);
         for (int j = 0; j < 7; j++)
             for (int i = 0; i < 7; i++)

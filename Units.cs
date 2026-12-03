@@ -14,6 +14,10 @@ public enum AttackDir { Overhead, Thrust, Left, Right }
 /// flung by a huge blow, or slid from the saddle.
 public enum Fall { Plain, Cut, Thrust, Flung, Saddle }
 
+/// Parts severed or knocked loose by the killing blow (drawing only; deterministic from Rng.Mix).
+[Flags]
+public enum Sever : byte { None = 0, Head = 1, RightArm = 2, LeftArm = 4, HelmLost = 8 }
+
 /// How a weapon is held, which picks the man's poses (Puppet.Keys). Drawing only, except Thrown and Sling, which are shot.
 public enum Grip { One, Two, Pole, Lance, Bow, Crossbow, Staff, Thrown, Sling }
 
@@ -265,6 +269,7 @@ public sealed class Unit
     public Vector2 DiedFrom; // where the killing blow came from (the body falls away from it; drawing only)
     /// Drawing only: how the killing blow felled him, where the last blow came from, when his horse fell under him.
     public Fall DiedFall;
+    public Sever DiedSever;
     public Vector2 HitFrom;
     public float ThrownAt = -99;
     public int StuckArrows;  // arrows caught in the shield (drawn)

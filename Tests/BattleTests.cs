@@ -109,6 +109,81 @@ public static partial class SelfTest
         Check(cut.DiedFall == Fall.Cut, "a man killed by a side cut is spun round");
     }
 
+    /// Lethal edged cuts can sever heads or arms deterministically (without touching battle rng);
+    /// pooled Verlet ragdolls conform to terrain, skip severed constraints, spray arterial blood, and sleep cleanly.
+    static void SeverAndRagdoll()
+    {
+        var b = Battle.Empty(19);
+        var p = b.Player;
+        p.Pos = Vector2.Zero;
+        p.Power = 1.4f;
+        int heads = 0, arms = 0, helms = 0;
+        for (int i = 0; i < 60; i++)
+        {
+            var foe = b.AddSquad(1, UnitType.Shieldman, 1, new Vector2(1.2f, 0), 1, -Vector2.UnitX).Units[0];
+            p.Swing = i % 3 == 0 ? AttackDir.Overhead : (i % 3 == 1 ? AttackDir.Left : AttackDir.Right);
+            b.Kill(foe, p);
+            if ((foe.DiedSever & Sever.Head) != 0) heads++;
+            if ((foe.DiedSever & (Sever.RightArm | Sever.LeftArm)) != 0) arms++;
+            if ((foe.DiedSever & Sever.HelmLost) != 0) helms++;
+        }
+        Check(heads > 0 && arms > 0, $"player edged cuts produce both decapitations ({heads}) and arm amputations ({arms})");
+
+        // Thrusts never sever heads or arms.
+        p.Swing = AttackDir.Thrust;
+        int thrustSevers = 0;
+        for (int i = 0; i < 20; i++)
+        {
+            var foe = b.AddSquad(1, UnitType.Shieldman, 1, new Vector2(1.2f, 0), 1, -Vector2.UnitX).Units[0];
+            b.Kill(foe, p);
+            if ((foe.DiedSever & (Sever.Head | Sever.RightArm | Sever.LeftArm)) != 0) thrustSevers++;
+        }
+        Check(thrustSevers == 0, "thrusts never sever heads or arms");
+
+        // Verlet ragdoll with decapitation: head detaches from neck, stays finite, sprays blood, and lands on terrain.
+        var pool = new RagdollPool();
+        var victim = b.AddSquad(1, UnitType.Shieldman, 1, new Vector2(3, 2), 1, -Vector2.UnitX).Units[0];
+        victim.Dead = true;
+        victim.DiedAt = 1.0f;
+        victim.DiedFrom = Vector2.Zero;
+        victim.DiedFall = Fall.Cut;
+        victim.DiedSever = Sever.Head | Sever.RightArm;
+        // He was last drawn leaning well forward: the ragdoll starts from that, not from a standing pose.
+        var drawn = new Vector3[RagdollPool.RootL];
+        var at = new Vector3(victim.Pos.X, b.Terrain.Height(victim.Pos), victim.Pos.Y);
+        for (int side = 0; side < 2; side++)
+        {
+            float x = side == 0 ? -0.2f : 0.2f;
+            drawn[RagdollPool.ShL + side] = at + new Vector3(x, 1.0f, 0.7f);
+            drawn[RagdollPool.ElL + side] = at + new Vector3(x, 0.75f, 0.8f);
+            drawn[RagdollPool.HaL + side] = at + new Vector3(x, 0.5f, 0.9f);
+            drawn[RagdollPool.HipL + side] = at + new Vector3(x * 0.5f, 0.8f, 0);
+            drawn[RagdollPool.KnL + side] = at + new Vector3(x * 0.5f, 0.4f, 0.1f);
+            drawn[RagdollPool.FtL + side] = at + new Vector3(x * 0.5f, 0, 0);
+        }
+        victim.Motion = new Motion { Seen = drawn, SeenMask = Motion.SeenAll, SeenAt = victim.DiedAt };
+        var rag = pool.Spawn(victim, b.Terrain, Vector2.Zero, 1.0f, 1.0f, hasWeapon: true, hasShield: true, heavy: true);
+        int sprays = 0, lands = 0;
+        Check(rag.J[RagdollPool.Neck].Z - at.Z > 0.5f, "ragdoll starts from the pose he was last drawn in");
+        for (int i = 0; i < 60 * 3; i++)
+            pool.Update(1f / 60f, b.Terrain, (_, _) => sprays++, (_, _) => lands++);
+
+        Check(pool.TryGet(victim.Index, out var found) && found == rag, "ragdoll pool looks up active unit by index");
+        Check(sprays > 10, $"severed ragdoll emits arterial blood sprays ({sprays})");
+        Check(lands == 1, "ragdoll triggers landing splat once");
+        float headDist = Vector3.Distance(rag.J[RagdollPool.Head], rag.J[RagdollPool.Neck]);
+        float armDist = Vector3.Distance(rag.J[RagdollPool.RootR], rag.J[RagdollPool.ShR]);
+        Check(headDist > 0.45f, $"severed head separates from neck ({headDist:0.00}m)");
+        Check(armDist > 0.35f, $"severed right arm separates from shoulder ({armDist:0.00}m)");
+        for (int i = 0; i < RagdollPool.JointCount; i++)
+        {
+            var j = rag.J[i];
+            Check(float.IsFinite(j.X) && float.IsFinite(j.Y) && float.IsFinite(j.Z), "all ragdoll joints stay finite");
+            float g = b.Terrain.Height(new Vector2(j.X, j.Z));
+            Check(j.Y >= g + 0.06f, "all ragdoll joints rest a body's thickness above terrain");
+        }
+    }
+
     /// Javelin men throw what they carry as the foe comes on, then close with the last one in hand (docs/archive/ANIMATION_ROSTER.md R1).
     static void Javelins()
     {

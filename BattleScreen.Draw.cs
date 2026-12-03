@@ -148,6 +148,7 @@ partial class BattleScreen
                 sh.Setup(sh.Sprite, view * proj, eye, realTime, shadows, 0.45f);
                 DrawSpritesShaded(sh.Sprite, "Sprite");
             }
+            DrawBloodSplats(view, proj);
         }
         FrameProf.End("worldDraw");
         FrameProf.Begin("mainBuild");
@@ -517,6 +518,7 @@ partial class BattleScreen
         if (do3D)
         {
             puppet3D!.Now = battle.Time;
+            puppet3D.Land = battle.Terrain;
         Motion.Rain = battle.Weather.Rain;
         tpDrawn = true;
             puppet3D.Winner = battle.Winner;
@@ -717,6 +719,7 @@ partial class BattleScreen
                 {
                     var wp = workerPuppets[w];
                     wp.Now = bNow;
+                    wp.Land = battle.Terrain;
                     wp.Winner = winner;
                     wp.ShadowOnly = forSun;
                     wp.BeginCamera(viewer);

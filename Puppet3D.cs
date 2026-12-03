@@ -39,6 +39,11 @@ sealed partial class Puppet3D
     /// Optional GPU hardware instancing target: when set, EmitLocal emits 64-byte instances instead of transforming vertices on CPU.
     public MeshAtlas3D? Atlas;
     public InstanceBatch? InstBatch;
+    /// Optional read-only pool of active Verlet ragdolls for nearby deaths (BattleScreen.Debris.cs).
+    public RagdollPool? Ragdolls;
+    public Terrain? Land;
+    Motion? seeing; // the living man whose limbs are being noted for his ragdoll
+    MeshKit3D.LookMeshes? seeingLook;
     bool palDirty = true;
     public readonly List<(Vector3 Pos, float Size, Color Col, float Alpha, float Seed)> PendingHaze = new();
 
@@ -278,6 +283,7 @@ sealed partial class Puppet3D
         var d = b - a;
         float len = d.Length();
         if (len < 1e-4f) return;
+        if (seeing != null) NoteLimb(part, a, b);
         var uy = d / len;
         var rx = Vector3.Cross(uy, fwdHint);
         if (rx.LengthSquared() < 1e-4f) rx = Vector3.Cross(uy, Vector3.UnitX);
@@ -286,6 +292,29 @@ sealed partial class Puppet3D
         // Keep +Z pointing toward fwdHint even on downward bones (e.g. legs, so boot toes always point forward!).
         if (Vector3.Dot(fz, fwdHint) < 0) { rx = -rx; fz = -fz; }
         EmitLocal(part, a, rx, uy, fz, radialScale, len, radialScale, partPat);
+    }
+
+    /// Keep where a limb bone went: the upper bone's side by where it starts, the lower bone's by the joint it hangs from.
+    void NoteLimb(MeshKit3D.Vert[] part, Vector3 a, Vector3 b)
+    {
+        var s = seeing!.Seen!;
+        var lm = seeingLook!;
+        bool arm = part == lm.UArm || part == lm.FArm;
+        if (!arm && part != lm.Thigh && part != lm.Shin) return;
+        int top = arm ? RagdollPool.ShL : RagdollPool.HipL, mid = arm ? RagdollPool.ElL : RagdollPool.KnL, end = arm ? RagdollPool.HaL : RagdollPool.FtL;
+        Vector3 wa = W(a), wb = W(b);
+        if (part == lm.UArm || part == lm.Thigh)
+        {
+            int side = a.X > 0 ? 1 : 0;
+            s[top + side] = wa; s[mid + side] = wb;
+            seeing.SeenMask |= 1 << (top + side) | 1 << (mid + side);
+        }
+        else
+        {
+            int side = Vector3.DistanceSquared(wa, s[mid + 1]) < Vector3.DistanceSquared(wa, s[mid]) ? 1 : 0;
+            s[end + side] = wb;
+            seeing.SeenMask |= 1 << (end + side);
+        }
     }
 
     /// Emit a directional prop/weapon mesh whose local +Y points along `dir` with right-handed basis.
@@ -396,6 +425,7 @@ sealed partial class Puppet3D
         if (BattleScreen.ModelProtoMode > 0 && !ShadowOnly && !u.IsPlayer) { DrawModelProto(u, ground, BattleScreen.ModelProtoMode); return true; } // MODEL_PROTO (throwaway)
         var look = preLook ?? (ExactLook ? u.Type.Look : Variety.Of(u));
         float phase = Ease.Hash(u.Index);
+        seeing = null;
         if (u.Dead)
         {
             float age = Now > 0 ? Now - u.DiedAt : 1f;
@@ -404,8 +434,8 @@ sealed partial class Puppet3D
         }
 
         int palIdx = u.Palette;
-        Color tint = u.HitFlash > 0 ? new Color(255, 110, 110) : u.Routing ? new Color(165, 165, 165) : Color.White;
-        if (u.Poison > 0 && u.HitFlash <= 0) tint = Color.Lerp(tint, new Color(150, 230, 110), 0.4f);
+        Color tint = !u.Dead && u.HitFlash > 0 ? new Color(255, 110, 110) : u.Routing ? new Color(165, 165, 165) : Color.White;
+        if (!u.Dead && u.Poison > 0 && u.HitFlash <= 0) tint = Color.Lerp(tint, new Color(150, 230, 110), 0.4f);
         unitIdHash = Ease.Hash(u.Index * 37 + 11);
 
         // The battle's corpses lie still after their fall; everything else moves on from how it was last drawn (Motion.cs).
@@ -448,8 +478,22 @@ sealed partial class Puppet3D
 
         var lm = kit.Resolve(look);
 
+        if (!u.Dead && !ShadowOnly && joints != null && Ragdolls != null)
+        {
+            seeing = joints;
+            seeingLook = lm;
+            seeing.Seen ??= new Vector3[RagdollPool.RootL]; // limbs only: the trunk is filled in at death
+            seeing.SeenMask = 0;
+            seeing.SeenAt = Now;
+        }
+
         if (u.Dead)
         {
+            if (Ragdolls != null && Ragdolls.TryGet(u.Index, out var rag))
+            {
+                DrawRagdoll3D(u, rag, look, lm);
+                return true;
+            }
             motion?.Pose(-1, Motion.Arrive(u));
             DrawFallen3D(u, ground, size, phase, palIdx, look, lm);
             return true;
@@ -1334,11 +1378,8 @@ sealed partial class Puppet3D
         float k = Math.Clamp((Now - u.DiedAt) / time, 0f, 1f);
 
         bool crumple = fall == Fall.Thrust || (fall == Fall.Plain && phase < 0.3f);
-        float deadAge = Now > 0 ? Now - u.DiedAt : 1f;
-        float fadeSink = deadAge > BattleScreen.CorpseKeepSec - 3f ? Math.Clamp((deadAge - (BattleScreen.CorpseKeepSec - 3f)) / 3f, 0f, 1f) * 0.65f : 0f;
-        float sink = (crumple ? Ease.Out(MathF.Min(1f, k * 2f)) * 0.35f : 0f) + fadeSink;
         var at = At(u);
-        float y = ground - sink * size;
+        float y = ground;
         if (fall == Fall.Cut)
         {
             at += dir * (0.45f * Ease.Out(k));
@@ -1356,8 +1397,18 @@ sealed partial class Puppet3D
             y += Saddle * (1f - Ease.In(k)) * size;
         }
 
+        float lay = fall == Fall.Flung ? Ease.Out(k) : crumple ? Ease.In(MathF.Max(0f, k * 1.4f - 0.4f)) : Ease.In(k);
+        // Lie along the slope, resting on the back's or chest's thickness; the knees' dip is gone once he is down.
+        float slope = 0f;
+        if (Land != null)
+        {
+            float feet = Land.Height(at);
+            y += (feet - ground) * lay;
+            slope = MathHelper.ToDegrees(MathF.Atan2(Land.Height(at + dir * (1.5f * size)) - feet, 1.5f * size));
+        }
+        y += (0.16f * lay - (crumple ? Ease.Out(MathF.Min(1f, k * 2f)) * 0.35f * (1f - lay) : 0f)) * size;
         Frame(at, yaw, y, size);
-        float a = 85f * (fall == Fall.Flung ? Ease.Out(k) : crumple ? Ease.In(MathF.Max(0f, k * 1.4f - 0.4f)) : Ease.In(k));
+        float a = (90f - slope) * lay;
         // He hits the ground and gives: a small bounce, then still.
         float landed = Now - u.DiedAt - time;
         if (Now > 0 && landed is > 0 and < 0.3f) a -= MathF.Sin(landed / 0.3f * MathF.PI) * 5f;
@@ -1395,7 +1446,9 @@ sealed partial class Puppet3D
         var waist = Moved(MWaist, new Vector3(0, WaistY, 0));
         Vector3 OnBody(Vector3 v) => waist + bR * v.X + bUp * (v.Y - WaistY) + bFwd * v.Z;
         var fallTorsoPos = OnBody(new Vector3(0, TorsoLiftY, 0));
+        Bloodied((u.DiedSever & (Sever.Head | Sever.RightArm | Sever.LeftArm)) != 0 ? 0.28f : 0.16f);
         EmitLocal(lm.Chest, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX, TorsoScaleY, TorsoScaleZ, lm.ChestPat);
+        Unbloodied();
         if (lm.Skirt.Length > 0) EmitLocal(lm.Skirt, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX * 1.02f, TorsoScaleY, TorsoScaleZ, lm.SkirtPat);
         if (Detail == 0)
         {
@@ -1403,19 +1456,32 @@ sealed partial class Puppet3D
             if (lm.TabardPanel.Length > 0) EmitLocal(lm.TabardPanel, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX, TorsoScaleY, TorsoScaleZ, MeshKit3D.PatQuilt);
             if (lm.Belt.Length > 0) EmitLocal(lm.Belt, fallTorsoPos, bR, bUp, bFwd, TorsoScaleX, TorsoScaleY, TorsoScaleZ);
         }
-        float hPitch = -22f * Ease.Out(k);
-        hPitch = Moved(MHead + 1, hPitch);
-        float hYaw = Moved(MHead, 0);
-        Vector3 headAt = OnBody(new Vector3(0, HeadY + HeadLift(lm), 0.01f)), hR = RotY(Vector3.UnitX, hYaw), hU = RotY(RotX(Vector3.UnitY, hPitch), hYaw), hF = RotY(RotX(Vector3.UnitZ, hPitch), hYaw);
-        if (!lm.FullEnclosedHelm && (Detail == 0 || lm.Helm.Length == 0))
+        bool headOff = (u.DiedSever & Sever.Head) != 0;
+        bool helmLost = (u.DiedSever & Sever.HelmLost) != 0;
+        bool rArmOff = (u.DiedSever & Sever.RightArm) != 0;
+        bool lArmOff = (u.DiedSever & Sever.LeftArm) != 0;
+
+        if (headOff)
         {
-            if (lm.IsHumanFace && kit.HasFaces)
-                EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadSize(lm), Motion.Blink(Variety.Seed(u), Now, Now > 0 ? Now - u.DiedAt : 9));
-            else
-                EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
+            if (kit.Stump.Length > 0)
+                EmitLocal(kit.Stump, OnBody(new Vector3(0, HeadY - 0.14f, 0.01f)), bR, bUp, bFwd, 1.05f, 1.05f, 1.05f);
         }
-        if (lm.Helm.Length > 0)
-            EmitLocal(lm.Helm, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
+        else
+        {
+            float hPitch = -22f * Ease.Out(k);
+            hPitch = Moved(MHead + 1, hPitch);
+            float hYaw = Moved(MHead, 0);
+            Vector3 headAt = OnBody(new Vector3(0, HeadY + HeadLift(lm), 0.01f)), hR = RotY(Vector3.UnitX, hYaw), hU = RotY(RotX(Vector3.UnitY, hPitch), hYaw), hF = RotY(RotX(Vector3.UnitZ, hPitch), hYaw);
+            if ((!lm.FullEnclosedHelm || helmLost) && (Detail == 0 || lm.Helm.Length == 0 || helmLost))
+            {
+                if (lm.IsHumanFace && kit.HasFaces)
+                    EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadSize(lm), Motion.Blink(Variety.Seed(u), Now, Now > 0 ? Now - u.DiedAt : 9));
+                else
+                    EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
+            }
+            if (!helmLost && lm.Helm.Length > 0)
+                EmitLocal(lm.Helm, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
+        }
 
         float limp = Ease.Out(k);
         var rSh = OnBody(new Vector3(ShoulderX, ShoulderY, 0));
@@ -1426,23 +1492,188 @@ sealed partial class Puppet3D
         rHand = Moved(MHand, rHand); lHand = Moved(MOff, lHand);
         if (Detail == 0)
         {
-            var rEl = Elbow(rSh, ref rHand, new Vector3(0.75f, -0.35f, -0.55f));
-            var lEl = Elbow(lSh, ref lHand, new Vector3(-0.75f, -0.35f, -0.55f));
-            EmitBone(lm.UArm, rSh, rEl, Vector3.UnitZ, ArmRadial, lm.LimbPat);
-            EmitBone(lm.FArm, rEl, rHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
-            EmitBone(lm.UArm, lSh, lEl, Vector3.UnitZ, ArmRadial, lm.LimbPat);
-            EmitBone(lm.FArm, lEl, lHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
-            EmitPauldron(lm.PauldronR, rSh, rEl, bR, bUp, bFwd, lm.ShldPat);
-            EmitPauldron(lm.PauldronL, lSh, lEl, bR, bUp, bFwd, lm.ShldPat);
+            if (rArmOff)
+            {
+                if (kit.Stump.Length > 0) EmitLocal(kit.Stump, rSh, -bUp, bR, bFwd, 0.9f, 0.9f, 0.9f);
+            }
+            else
+            {
+                var rEl = Elbow(rSh, ref rHand, new Vector3(0.75f, -0.35f, -0.55f));
+                EmitBone(lm.UArm, rSh, rEl, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+                EmitBone(lm.FArm, rEl, rHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+                EmitPauldron(lm.PauldronR, rSh, rEl, bR, bUp, bFwd, lm.ShldPat);
+            }
+            if (lArmOff)
+            {
+                if (kit.Stump.Length > 0) EmitLocal(kit.Stump, lSh, bUp, -bR, bFwd, 0.9f, 0.9f, 0.9f);
+            }
+            else
+            {
+                var lEl = Elbow(lSh, ref lHand, new Vector3(-0.75f, -0.35f, -0.55f));
+                EmitBone(lm.UArm, lSh, lEl, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+                EmitBone(lm.FArm, lEl, lHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+                EmitPauldron(lm.PauldronL, lSh, lEl, bR, bUp, bFwd, lm.ShldPat);
+            }
         }
         else
         {
-            EmitBone(lm.FArm, rSh, rHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
-            EmitBone(lm.FArm, lSh, lHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+            if (!rArmOff) EmitBone(lm.FArm, rSh, rHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+            if (!lArmOff) EmitBone(lm.FArm, lSh, lHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
         }
 
-        if (k < 0.4f && lm.Weapon.Length > 0)
+        if (!rArmOff && k < 0.4f && lm.Weapon.Length > 0)
             EmitDir(lm.Weapon, rHand, MovedDir(MWeapon, RotY(new Vector3(0, 0.5f, 0.87f), 20f)));
+    }
+
+    /// Render a nearby dead unit directly from its 16-joint Verlet ragdoll (including detached head/arms & weapon rod).
+    void DrawRagdoll3D(Unit u, RagdollPool.Ragdoll rag, Look look, MeshKit3D.LookMeshes lm)
+    {
+        float s = rag.Size;
+        WorldFrame(Vector3.Zero, 1f);
+
+        var j = rag.J;
+        var shAxis = j[RagdollPool.ShR] - j[RagdollPool.ShL];
+        var bUp = j[RagdollPool.Neck] - j[RagdollPool.Pelvis];
+        if (bUp.LengthSquared() < 1e-4f) bUp = Vector3.UnitY; else bUp.Normalize();
+        var bFwd = Vector3.Cross(bUp, shAxis);
+        if (bFwd.LengthSquared() < 1e-4f) bFwd = Vector3.UnitZ; else bFwd.Normalize();
+        var bR = Vector3.Normalize(Vector3.Cross(bFwd, bUp));
+
+        var hipAxis = j[RagdollPool.HipR] - j[RagdollPool.HipL];
+        var hipFwd = Vector3.Cross(bUp, hipAxis);
+        if (hipFwd.LengthSquared() < 1e-4f) hipFwd = bFwd; else hipFwd.Normalize();
+
+        // Legs
+        if (Detail == 0)
+        {
+            EmitBone(lm.Thigh, j[RagdollPool.HipL], j[RagdollPool.KnL], hipFwd, LegRadial * s, lm.LegPat);
+            EmitBone(lm.Shin, j[RagdollPool.KnL], j[RagdollPool.FtL], hipFwd, LegRadial * s, lm.LegPat);
+            EmitBone(lm.Thigh, j[RagdollPool.HipR], j[RagdollPool.KnR], hipFwd, LegRadial * s, lm.LegPat);
+            EmitBone(lm.Shin, j[RagdollPool.KnR], j[RagdollPool.FtR], hipFwd, LegRadial * s, lm.LegPat);
+        }
+        else
+        {
+            EmitBone(lm.Shin, j[RagdollPool.HipL], j[RagdollPool.FtL], hipFwd, LegRadial * s, lm.LegPat);
+            EmitBone(lm.Shin, j[RagdollPool.HipR], j[RagdollPool.FtR], hipFwd, LegRadial * s, lm.LegPat);
+        }
+
+        // Torso (light bloodstain on the chest only; limbs, helm and gear keep their true colors)
+        // The torso meshes are modelled from the ground up: their origin is far below the hips.
+        var torsoPos = j[RagdollPool.Pelvis] - bUp * ((0.86f - TorsoLiftY) * s);
+        float tsx = TorsoScaleX * s, tsy = TorsoScaleY * s, tsz = TorsoScaleZ * s;
+        Bloodied((rag.Severed & (Sever.Head | Sever.RightArm | Sever.LeftArm)) != 0 ? 0.28f : 0.16f);
+        EmitLocal(lm.Chest, torsoPos, bR, bUp, bFwd, tsx, tsy, tsz, lm.ChestPat);
+        Unbloodied();
+        if (lm.Skirt.Length > 0) EmitLocal(lm.Skirt, torsoPos, bR, bUp, bFwd, tsx * 1.02f, tsy, tsz, lm.SkirtPat);
+        if (Detail == 0)
+        {
+            if (lm.Shoulders.Length > 0) EmitLocal(lm.Shoulders, torsoPos, bR, bUp, bFwd, tsx, tsy, tsz, lm.ShldPat);
+            if (lm.TabardPanel.Length > 0) EmitLocal(lm.TabardPanel, torsoPos, bR, bUp, bFwd, tsx, tsy, tsz, MeshKit3D.PatQuilt);
+            if (lm.Belt.Length > 0) EmitLocal(lm.Belt, torsoPos, bR, bUp, bFwd, tsx, tsy, tsz);
+        }
+
+        bool headOff = (rag.Severed & Sever.Head) != 0;
+        bool helmLost = (rag.Severed & Sever.HelmLost) != 0;
+        bool rArmOff = (rag.Severed & Sever.RightArm) != 0;
+        bool lArmOff = (rag.Severed & Sever.LeftArm) != 0;
+
+        // Head (attached or tumbling separately)
+        if (headOff)
+        {
+            if (kit.Stump.Length > 0)
+                EmitLocal(kit.Stump, j[RagdollPool.Neck], bR, bUp, bFwd, s * 1.05f, s * 1.05f, s * 1.05f);
+            var q = Quaternion.CreateFromAxisAngle(rag.HeadAxis, rag.HeadAngle);
+            var hR = Vector3.Transform(bR, q);
+            var hU = Vector3.Transform(bUp, q);
+            var hF = Vector3.Transform(bFwd, q);
+            var headAt = j[RagdollPool.Head];
+            if (!lm.FullEnclosedHelm && (Detail == 0 || lm.Helm.Length == 0))
+            {
+                if (lm.IsHumanFace && kit.HasFaces)
+                    EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadSize(lm) * s, 2);
+                else
+                    EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale * s, HeadScale * s, HeadScale * s);
+            }
+            if (lm.Helm.Length > 0)
+                EmitLocal(lm.Helm, headAt, hR, hU, hF, HeadScale * s, HeadScale * s, HeadScale * s);
+        }
+        else
+        {
+            var headAt = j[RagdollPool.Head];
+            if ((!lm.FullEnclosedHelm || helmLost) && (Detail == 0 || lm.Helm.Length == 0 || helmLost))
+            {
+                if (lm.IsHumanFace && kit.HasFaces)
+                    EmitHumanHead(look, lm, Variety.Seed(u), headAt, bR, bUp, bFwd, HeadSize(lm) * s, 2);
+                else
+                    EmitLocal(lm.Head, headAt, bR, bUp, bFwd, HeadScale * s, HeadScale * s, HeadScale * s);
+            }
+            if (!helmLost && lm.Helm.Length > 0)
+                EmitLocal(lm.Helm, headAt, bR, bUp, bFwd, HeadScale * s, HeadScale * s, HeadScale * s);
+        }
+
+        // Right arm (attached or severed tumbling forearm + shoulder stump)
+        if (rArmOff)
+        {
+            if (kit.Stump.Length > 0) EmitLocal(kit.Stump, j[RagdollPool.ShR], -bUp, bR, bFwd, s * 0.9f, s * 0.9f, s * 0.9f);
+            EmitBone(lm.UArm, j[RagdollPool.RootR], j[RagdollPool.ElR], bFwd, ArmRadial * s, lm.LimbPat);
+            EmitBone(lm.FArm, j[RagdollPool.ElR], j[RagdollPool.HaR], bFwd, ArmRadial * s, lm.LimbPat);
+            EmitPauldron(lm.PauldronR, j[RagdollPool.RootR], j[RagdollPool.ElR], bR, bUp, bFwd, lm.ShldPat);
+        }
+        else
+        {
+            if (Detail == 0)
+            {
+                EmitBone(lm.UArm, j[RagdollPool.ShR], j[RagdollPool.ElR], bFwd, ArmRadial * s, lm.LimbPat);
+                EmitBone(lm.FArm, j[RagdollPool.ElR], j[RagdollPool.HaR], bFwd, ArmRadial * s, lm.LimbPat);
+                EmitPauldron(lm.PauldronR, j[RagdollPool.ShR], j[RagdollPool.ElR], bR, bUp, bFwd, lm.ShldPat);
+            }
+            else EmitBone(lm.FArm, j[RagdollPool.ShR], j[RagdollPool.HaR], bFwd, ArmRadial * s, lm.LimbPat);
+        }
+
+        // Left arm (attached or severed tumbling forearm + shoulder stump)
+        if (lArmOff)
+        {
+            if (kit.Stump.Length > 0) EmitLocal(kit.Stump, j[RagdollPool.ShL], bUp, -bR, bFwd, s * 0.9f, s * 0.9f, s * 0.9f);
+            EmitBone(lm.UArm, j[RagdollPool.RootL], j[RagdollPool.ElL], bFwd, ArmRadial * s, lm.LimbPat);
+            EmitBone(lm.FArm, j[RagdollPool.ElL], j[RagdollPool.HaL], bFwd, ArmRadial * s, lm.LimbPat);
+            EmitPauldron(lm.PauldronL, j[RagdollPool.RootL], j[RagdollPool.ElL], bR, bUp, bFwd, lm.ShldPat);
+        }
+        else
+        {
+            if (Detail == 0)
+            {
+                EmitBone(lm.UArm, j[RagdollPool.ShL], j[RagdollPool.ElL], bFwd, ArmRadial * s, lm.LimbPat);
+                EmitBone(lm.FArm, j[RagdollPool.ElL], j[RagdollPool.HaL], bFwd, ArmRadial * s, lm.LimbPat);
+                EmitPauldron(lm.PauldronL, j[RagdollPool.ShL], j[RagdollPool.ElL], bR, bUp, bFwd, lm.ShldPat);
+            }
+            else EmitBone(lm.FArm, j[RagdollPool.ShL], j[RagdollPool.HaL], bFwd, ArmRadial * s, lm.LimbPat);
+        }
+
+        // Dropped weapon rod
+        if (rag.HasWeapon && lm.Weapon.Length > 0)
+        {
+            var wDir = rag.DropB - rag.DropA;
+            if (wDir.LengthSquared() > 1e-4f)
+                EmitDir(lm.Weapon, rag.DropA, wDir, s, s, s);
+        }
+
+        // Dropped shield on left forearm
+        if (rag.HasShield && lm.Shield.Length > 0)
+        {
+            var arm = j[RagdollPool.HaL] - j[RagdollPool.ElL];
+            var sy = arm.LengthSquared() > 1e-4f ? Vector3.Normalize(arm) : bFwd;
+            var n = Vector3.UnitY;
+            if (Land != null)
+            {
+                var at = new Vector2(j[RagdollPool.HaL].X, j[RagdollPool.HaL].Z);
+                float h = Land.Height(at);
+                n = Vector3.Normalize(new Vector3(h - Land.Height(at + new Vector2(0.4f, 0)), 0.4f, h - Land.Height(at + new Vector2(0, 0.4f))));
+            }
+            var sx = Vector3.Cross(sy, n);
+            if (sx.LengthSquared() < 1e-4f) sx = Vector3.UnitX; else sx.Normalize();
+            var su = Vector3.Normalize(Vector3.Cross(n, sx));
+            EmitLocal(lm.Shield, j[RagdollPool.HaL] + Vector3.UnitY * 0.02f, sx, su, n, s, s, s);
+        }
     }
 
     /// Emit one shoulder pad / pauldron anchored at the shoulder joint `sh`, articulating smoothly with the upper arm `sh -> el`.

@@ -48,7 +48,6 @@ sealed partial class Puppet3D
             else lx += side * over;
             y += (spider ? 0.62f : u.Type.Flying ? -0.58f : 0.24f) * size * bDead; // a flyer lies where it dropped, wings out
             float age = Now - u.DiedAt;
-            if (age > BattleScreen.CorpseKeepSec - 3) y -= Math.Clamp((age - BattleScreen.CorpseKeepSec + 3) / 3, 0, 1) * 0.65f * size;
             if (u.Altitude > 0) y -= u.Altitude * Scale * MathF.Min(1, bDead); // shot out of the air, it comes down
         }
         Frame(At(u), u.ViewFacing, y + (motion?.Hop ?? 0), size);

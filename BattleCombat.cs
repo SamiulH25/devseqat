@@ -753,7 +753,7 @@ public partial class Battle
             if (side != Side.Front) text += side == Side.Rear ? "  REAR" : "  FLANK";
             if (high >= 0.05f) text += "  HIGH GROUND";
             if (poleSweet) text += "  SWEET SPOT";
-            if (t.Dead) text += "  KILL!";
+            if (t.Dead) text += (t.DiedSever & Sever.Head) != 0 ? "  BEHEADED!" : (t.DiedSever & (Sever.RightArm | Sever.LeftArm)) != 0 ? "  SEVERED!" : "  KILL!";
             PlayerHit = (text, Time);
             if (Blows.Count > 0 && Blows[^1].Target == t && !Blows[^1].OnPlayer) // the number over him says why it bit
                 Blows[^1] = Blows[^1] with { Tag = lance ? "LANCE" : poleSweet ? "SWEET SPOT" : side == Side.Rear ? "REAR" : side == Side.Flank ? "FLANK" : speed >= 0.1f ? "SPEED" : high >= 0.05f ? "HIGH GROUND" : "" };
@@ -883,6 +883,32 @@ public partial class Battle
         Log(boss.Type.Look.Beast ? $"The {boss.Type.Name.ToLowerInvariant()} is down! The pack scatters." : $"The {boss.Type.Name.ToLowerInvariant()} is slain! {(boss.Team == 0 ? "Your" : "The")} goblins scatter.");
     }
 
+    /// Deterministic severing / helm-knockoff on lethal melee blows (uses Rng.Mix so battle rng is untouched).
+    internal static Sever SeverOf(Unit t, Unit killer, float time)
+    {
+        if (t.IsPlayer || t.Type.Look.Beast || t.Type.Wild || t.Type.Huge || t.Type.Look.Body == "bones") return Sever.None;
+        if (killer == t || killer.Type.Look.Beast || killer.Type.Wild || Vector2.DistanceSquared(killer.Pos, t.Pos) > 16f) return Sever.None;
+        string w = killer.Type.Look.Weapon;
+        bool blunt = w is "mace" or "morningstar" or "warhammer" or "club" or "staff" or "flail";
+        bool edged = !blunt && killer.Swing != AttackDir.Thrust
+            && (killer.Type.Hits == BlowKind.Cut || w is "axe" or "axe_bearded" or "daneaxe" or "daneaxe_bearded" or "bardiche" or "glaive" or "halberd");
+        float r = (Rng.Mix(t.Index, killer.Index, (int)(time * 60f) + 17) & 0xFFFF) / 65536f;
+        if (edged)
+        {
+            bool heavy = killer.Swing == AttackDir.Overhead || HeavyCleaver(killer) || killer.Power >= 1.15f;
+            float headChance = killer.IsPlayer ? (heavy ? 0.55f : 0.30f) : (heavy ? 0.18f : 0.11f);
+            if (r < headChance) return Sever.Head;
+            if (killer.Swing is AttackDir.Left or AttackDir.Right)
+            {
+                float armChance = headChance + (killer.IsPlayer ? (heavy ? 0.28f : 0.22f) : 0.08f);
+                if (r < armChance) return killer.Swing == AttackDir.Left ? Sever.RightArm : Sever.LeftArm;
+            }
+        }
+        if ((killer.IsPlayer || t.DiedFall == Fall.Flung) && (blunt || killer.Swing == AttackDir.Overhead || killer.Power >= 1.15f || t.DiedFall == Fall.Flung) && r < 0.45f)
+            return Sever.HelmLost;
+        return Sever.None;
+    }
+
     internal void Kill(Unit t, Unit killer)
     {
         if (t.IsPlayer && Perk("FieldSurgeon") && !secondWind)
@@ -906,6 +932,7 @@ public partial class Battle
         t.DiedFall = t.Mounted ? Fall.Saddle : killer.Type.Huge || killer.Type.Size > 1.5f ? Fall.Flung
             : Vector2.DistanceSquared(killer.Pos, t.Pos) > 16 ? Fall.Plain
             : killer.Swing == AttackDir.Thrust ? Fall.Thrust : killer.Swing is AttackDir.Left or AttackDir.Right ? Fall.Cut : Fall.Plain;
+        t.DiedSever = SeverOf(t, killer, Time);
         t.Hp = 0;
         t.Action = UnitAction.None;
         t.Vel = t.Wish = Vector2.Zero;

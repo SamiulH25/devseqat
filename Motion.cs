@@ -8,6 +8,12 @@ namespace Ironfield;
 /// Made and stepped by whoever draws the unit first at a new battle time (`Of`); later passes at that time reuse it.
 sealed partial class Motion
 {
+    /// The joints as last drawn alive, in world space (RagdollPool's order), a bit per limb joint found, and when.
+    public Vector3[]? Seen;
+    public int SeenMask;
+    public float SeenAt;
+    public const int SeenAll = 0xFFF0; // both shoulders, elbows, hands, hips, knees, feet
+
     /// How far a person's eyes are shut this moment: 0 open, 1 half, 2 shut. Each blinks every three to six seconds in his own
     /// time, one blink in five a double one; the dead close theirs as they fall (`dead` seconds ago, below 0 = alive).
     public static int Blink(int seed, float now, float dead = -1)

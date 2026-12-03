@@ -222,7 +222,7 @@ sealed partial class Puppet
         SetPal(PalOf(u.Palette));
         curLook = GetLook(look, pal);
         neutralPal ??= palCache.TryGetValue("/n", out var np) ? np : (palCache["/n"] = new PalSprites(art, "/n"));
-        tint = u.HitFlash > 0 ? new Color(255, 110, 110) : u.Routing ? new Color(165, 165, 165) : Color.White;
+        tint = !u.Dead && u.HitFlash > 0 ? new Color(255, 110, 110) : u.Routing ? new Color(165, 165, 165) : Color.White;
         float lift = ground;
         if (u.Mounted && !u.Dead && u.Horse!.Barding == "wolf") lift = ground + Warg(u, ground);
         else if (u.Mounted && !u.Dead) lift = ground + Horse(u.Pos, ground, u.ViewHeading, u.Anim, u.Speed, u.Coat, u.Horse!.Barding, true, Ease.Hash(u.Index));

@@ -91,7 +91,7 @@ sealed partial class MeshKit3D
     public Vert[] WerewolfHead = Array.Empty<Vert>();
     public Vert[] TrollBody = Array.Empty<Vert>(), TrollHead = Array.Empty<Vert>(), TrollForearm = Array.Empty<Vert>(), OgreForearm = Array.Empty<Vert>();
     public Vert[] OgreBody = Array.Empty<Vert>(), OgreHead = Array.Empty<Vert>(), OgreCleaver = Array.Empty<Vert>();
-    public Vert[] LodFoot = Array.Empty<Vert>(), LodHorse = Array.Empty<Vert>();
+    public Vert[] LodFoot = Array.Empty<Vert>(), LodHorse = Array.Empty<Vert>(), Stump = Array.Empty<Vert>();
     // Pre-cached modular belt & shoulder pools for zero-alloc per-soldier variety within regiments!
     public Vert[][] BeltPoolLight = Array.Empty<Vert[]>(), BeltPoolHeavy = Array.Empty<Vert[]>(), BeltPoolNorth = Array.Empty<Vert[]>();
     public readonly record struct ShoulderRig(Vert[] Collar, Vert[] PauldronL, Vert[] PauldronR);
@@ -228,6 +228,7 @@ sealed partial class MeshKit3D
         kit.LoadPeople();
         kit.BuildPauldronSplits();
         kit.LodFoot = kit.Get("lod_foot"); kit.LodHorse = kit.Get("lod_horse");
+        kit.Stump = BuildStump(); kit.Parts["stump"] = kit.Stump;
         kit.BeltPoolLight = new[] { kit.Get("belt_leather"), kit.Get("belt_pouch"), kit.Get("belt_baldric") };
         kit.BeltPoolHeavy = new[] { kit.Get("belt_plate"), kit.Get("belt_leather"), kit.Get("belt_baldric"), kit.Get("belt_gilded") };
         kit.BeltPoolNorth = new[] { kit.Get("belt_cross_straps"), kit.Get("belt_baldric"), kit.Get("belt_pouch") };
@@ -236,6 +237,47 @@ sealed partial class MeshKit3D
         kit.ChestPoolPlate = new[] { kit.Get("chest_plate"), kit.Get("chest_plate_fluted"), kit.Get("chest_plate_dark"), kit.Get("chest_breastplate") };
         kit.SkirtPoolPlate = new[] { kit.Get("skirt_fauld_steel"), kit.Get("skirt_fauld_long"), kit.Get("skirt_fauld_dark") };
         return kit;
+    }
+
+    /// Low-poly ragged crimson flesh cap with pale bone nub at the center (+Y points outward from the cut).
+    static Vert[] BuildStump()
+    {
+        const int seg = 8;
+        var list = new List<Vert>(seg * 12);
+        const float rOuter = 0.058f, rBone = 0.022f, hFlesh = 0.018f, hBone = 0.036f;
+        var topCenter = new Vector3(0, hBone, 0);
+        for (int i = 0; i < seg; i++)
+        {
+            float a0 = i * MathF.Tau / seg, a1 = (i + 1) * MathF.Tau / seg;
+            float j0 = 0.88f + ((i * 37) % 5) * 0.055f, j1 = 0.88f + (((i + 1) * 37) % 5) * 0.055f;
+            var o0 = new Vector3(MathF.Cos(a0) * rOuter * j0, 0, MathF.Sin(a0) * rOuter * j0);
+            var o1 = new Vector3(MathF.Cos(a1) * rOuter * j1, 0, MathF.Sin(a1) * rOuter * j1);
+            var f0 = new Vector3(MathF.Cos(a0) * rOuter * 0.82f * j0, hFlesh, MathF.Sin(a0) * rOuter * 0.82f * j0);
+            var f1 = new Vector3(MathF.Cos(a1) * rOuter * 0.82f * j1, hFlesh, MathF.Sin(a1) * rOuter * 0.82f * j1);
+            var b0 = new Vector3(MathF.Cos(a0) * rBone, hFlesh * 1.1f, MathF.Sin(a0) * rBone);
+            var b1 = new Vector3(MathF.Cos(a1) * rBone, hFlesh * 1.1f, MathF.Sin(a1) * rBone);
+            var nSide = Vector3.Normalize(new Vector3(MathF.Cos((a0 + a1) * 0.5f), 0.35f, MathF.Sin((a0 + a1) * 0.5f)));
+            // Outer flesh collar
+            list.Add(new Vert(o0, nSide, 0, 0, 96, 12, 12, 0));
+            list.Add(new Vert(o1, nSide, 0, 0, 96, 12, 12, 0));
+            list.Add(new Vert(f1, Vector3.UnitY, 0, 0, 134, 16, 16, 0));
+            list.Add(new Vert(o0, nSide, 0, 0, 96, 12, 12, 0));
+            list.Add(new Vert(f1, Vector3.UnitY, 0, 0, 134, 16, 16, 0));
+            list.Add(new Vert(f0, Vector3.UnitY, 0, 0, 134, 16, 16, 0));
+            // Flesh ring to bone rim
+            list.Add(new Vert(f0, Vector3.UnitY, 0, 0, 134, 16, 16, 0));
+            list.Add(new Vert(f1, Vector3.UnitY, 0, 0, 134, 16, 16, 0));
+            list.Add(new Vert(b1, Vector3.UnitY, 0, 0, 148, 20, 18, 0));
+            list.Add(new Vert(f0, Vector3.UnitY, 0, 0, 134, 16, 16, 0));
+            list.Add(new Vert(b1, Vector3.UnitY, 0, 0, 148, 20, 18, 0));
+            list.Add(new Vert(b0, Vector3.UnitY, 0, 0, 148, 20, 18, 0));
+            // Pale bone nub
+            var nBone = Vector3.Normalize(new Vector3(MathF.Cos((a0 + a1) * 0.5f) * 0.4f, 1f, MathF.Sin((a0 + a1) * 0.5f) * 0.4f));
+            list.Add(new Vert(b0, nBone, 0, 0, 218, 202, 178, 0));
+            list.Add(new Vert(b1, nBone, 0, 0, 218, 202, 178, 0));
+            list.Add(new Vert(topCenter, Vector3.UnitY, 0, 0, 228, 214, 192, 0));
+        }
+        return list.ToArray();
     }
 
     public Vert[] Get(string name) => Parts.TryGetValue(name, out var v) ? v : Array.Empty<Vert>();

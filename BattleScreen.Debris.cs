@@ -2,10 +2,14 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// Flying & settled 3D battlefield debris (shields, weapons, helms knocked loose on kills) and expanding blood pools.
+/// Flying & settled 3D battlefield debris (shields, weapons, helms, severed limbs), expanding blood pools,
+/// arterial stump sprays, and the pooled 60 Hz Verlet ragdolls for nearby deaths.
 /// Purely visual (BattleScreen only — never touches sim state or replays).
 partial class BattleScreen
 {
+    readonly RagdollPool ragdolls = new();
+    readonly HashSet<int> fallenSeen = new(); // one death, one lot of blood and gear
+
     struct DebrisProp
     {
         public Vector3 Pos, Vel, Axis;
@@ -27,21 +31,39 @@ partial class BattleScreen
     readonly BloodPool[] bloodPools = new BloodPool[128];
     int poolNext, poolCount;
 
-    void ResetDebris() { debrisNext = debrisCount = poolNext = poolCount = 0; }
+    struct ArterySpray
+    {
+        public Vector2 Pos;
+        public Vector3 Dir;
+        public float Height, Age, MaxAge, Acc;
+    }
 
-    /// Spawn 1-2 tumbling 3D gear pieces (weapon, shield, or helm) + an expanding ground blood pool when a unit falls.
+    readonly ArterySpray[] arteries = new ArterySpray[24];
+    int arteryNext, arteryCount;
+
+    void ResetDebris()
+    {
+        debrisNext = debrisCount = poolNext = poolCount = arteryNext = arteryCount = 0;
+        ragdolls.Clear();
+        fallenSeen.Clear();
+    }
+
+    /// Spawn a Verlet ragdoll (when nearby/player kill) or tumbling 3D gear/severed debris + expanding blood pool.
     void SpawnKillDebris(Unit u, Vector2 from, bool heavy, bool isPlayerKill)
     {
-        if (quality == Quality.Low || puppet3D == null) return;
+        if (quality == Quality.Low || puppet3D == null || !fallenSeen.Add(u.Index)) return;
         float distSq = Vector2.DistanceSquared(u.Pos, new Vector2(eye.X, eye.Z));
         if (!isPlayerKill && distSq > 55f * 55f) return;
 
-        // Expanding blood pool under the fallen unit.
+        bool decap = (u.DiedSever & Sever.Head) != 0;
+        bool armOff = (u.DiedSever & (Sever.RightArm | Sever.LeftArm)) != 0;
+
+        // Expanding blood pool under the fallen unit (larger on amputations).
         bloodPools[poolNext] = new BloodPool
         {
             Pos = u.Pos + new Vector2(fx.NextSingle() - 0.5f, fx.NextSingle() - 0.5f) * 0.35f,
             Age = 0f,
-            MaxSize = (heavy ? 1.15f : 0.85f) + fx.NextSingle() * 0.45f,
+            MaxSize = (decap ? 1.45f : heavy || armOff ? 1.15f : 0.85f) + fx.NextSingle() * 0.45f,
             Rot = fx.NextSingle() * MathHelper.TwoPi,
         };
         poolNext = (poolNext + 1) % bloodPools.Length;
@@ -82,16 +104,44 @@ partial class BattleScreen
             debrisCount = Math.Min(debris.Length, debrisCount + 1);
         }
 
-        // Always toss weapon or shield on a player kill; 45% chance on nearby AI kills.
+        // Nearby humanoid deaths & player kills get a live 16-joint Verlet ragdoll (with constraint-skipping severing!).
+        bool useRagdoll = !u.Type.Huge && u.Type.Look.Body != "bones" && (isPlayerKill || distSq <= 28f * 28f);
+        if (useRagdoll)
+        {
+            float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * puppet3D.Scale * Variety.Stature(u) * (look.Woman ? 0.955f : 1f);
+            ragdolls.Spawn(u, battle.Terrain, from, size, MathF.Max(0.65f, lm.BladeReach), lm.Weapon.Length > 0, u.HasShield && lm.Shield.Length > 0, heavy);
+            // If only the helm was knocked loose (not decapitated), toss the helm as debris.
+            if (!decap && (u.DiedSever & Sever.HelmLost) != 0 && lm.Helm.Length > 0)
+                Toss(lm.Helm, 1.55f, 1.35f, 0.96f);
+            return;
+        }
+
+        // Fallback for further deaths (DrawFallen3D): toss severed parts, knocked-off helms, and weapon/shield debris.
+        if (decap)
+        {
+            Toss(lm.Head, 1.55f, 1.35f, 0.90f);
+            if (lm.Helm.Length > 0) Toss(lm.Helm, 1.55f, 1.35f, 0.96f);
+            arteries[arteryNext] = new ArterySpray { Pos = u.Pos, Dir = new Vector3(away2.X * 0.5f, 1f, away2.Y * 0.5f), Height = 0.65f, Age = 0f, MaxAge = 1.9f, Acc = 0f };
+            arteryNext = (arteryNext + 1) % arteries.Length;
+            arteryCount = Math.Min(arteries.Length, arteryCount + 1);
+        }
+        else if (armOff)
+        {
+            Toss(lm.UArm, 1.20f, 1.15f, 0.85f);
+            Toss(lm.FArm, 1.10f, 1.25f, 0.85f);
+            arteries[arteryNext] = new ArterySpray { Pos = u.Pos, Dir = new Vector3(away2.X, 0.7f, away2.Y), Height = 0.55f, Age = 0f, MaxAge = 1.5f, Acc = 0f };
+            arteryNext = (arteryNext + 1) % arteries.Length;
+            arteryCount = Math.Min(arteries.Length, arteryCount + 1);
+        }
+        else if ((u.DiedSever & Sever.HelmLost) != 0 && lm.Helm.Length > 0)
+            Toss(lm.Helm, 1.55f, 1.35f, 0.96f);
+
         if (isPlayerKill || fx.NextSingle() < 0.45f)
         {
             if (lm.Shield.Length > 0 && (heavy || fx.NextSingle() < 0.55f))
                 Toss(lm.Shield, 1.05f, 1.05f, 1.0f);
             if (lm.Weapon.Length > 0 && (isPlayerKill || lm.Shield.Length == 0))
                 Toss(lm.Weapon, 1.15f, 1.15f, 1.0f);
-            // Heavy overhead / lance / high-damage player kills can knock the enemy's helm flying!
-            if (isPlayerKill && heavy && lm.Helm.Length > 0 && fx.NextSingle() < 0.5f)
-                Toss(lm.Helm, 1.55f, 1.35f, 0.96f);
         }
     }
 
@@ -99,6 +149,35 @@ partial class BattleScreen
     {
         if (dt <= 0) return;
         var t = battle.Terrain;
+
+        // Step pooled 60 Hz Verlet ragdolls, emitting arterial blood jets from severed stumps and chest landing splats.
+        ragdolls.Update(dt, t,
+            onArterySpray: (pos, dir) =>
+            {
+                float g = t.Height(new Vector2(pos.X, pos.Z));
+                SprayCone(new Vector2(pos.X, pos.Z), MathF.Max(0.08f, pos.Y - g), dir, 2, new Color(156, 14, 14), 3.3f, 0.48f, 0.52f, 0.16f, heavy: true);
+            },
+            onBodyLand: (pos2, sz) =>
+            {
+                AddMark(pos2, sz, new Color(255, 255, 255), true);
+                Spray(pos2, 0.12f, 4, new Color(165, 148, 118), 1.6f, 0.65f, 0.30f, false, 0.55f);
+            });
+
+        // Step fallback arterial sprays for non-ragdoll severed corpses.
+        for (int i = 0; i < arteryCount; i++)
+        {
+            ref var a = ref arteries[i];
+            if (a.MaxAge <= 0f) continue;
+            a.Age += dt;
+            if (a.Age >= a.MaxAge) { a.MaxAge = 0f; continue; }
+            a.Acc += dt;
+            if (a.Acc >= 0.055f)
+            {
+                a.Acc -= 0.055f;
+                SprayCone(a.Pos, a.Height, a.Dir, 2, new Color(156, 14, 14), 2.8f, 0.5f, 0.45f, 0.15f, heavy: true);
+            }
+        }
+
         for (int i = 0; i < debrisCount; i++)
         {
             ref var d = ref debris[i];

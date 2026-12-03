@@ -208,11 +208,11 @@ sealed class Ui
 
     /// A bar on a dark trough, the fill shaded top to bottom with a lit top line once it is tall enough to show one.
     /// The fill slides to a new value; a drop leaves a pale "lost" stretch that drains after it.
-    public void Bar(Rectangle r, float frac, Color c)
+    public void Bar(Rectangle r, float frac, Color c, int? animKey = null)
     {
         var chrome = UiChrome.For(Sb.GraphicsDevice);
         chrome.Draw9(Sb, r, UiChrome.Trough, 4, Math.Max(2, U(2)), Color.White);
-        var (shown, lag) = AnimLag(Key(r, 0xba2), Math.Clamp(frac, 0, 1));
+        var (shown, lag) = AnimLag(animKey ?? Key(r, 0xba2), Math.Clamp(frac, 0, 1));
         var f = new Rectangle(r.X, r.Y, (int)(r.Width * shown), r.Height);
         int lost = (int)(r.Width * lag) - f.Width;
         if (lost > 0) Rect(new Rectangle(f.Right, r.Y, lost, r.Height), Color.Lerp(c, new Color(255, 236, 220), 0.55f) * 0.8f);

@@ -71,8 +71,9 @@ partial class BattleScreen
                 bool boss = fatal && (hitBlow.Target.IsLeader || hitBlow.Target.Hero || hitBlow.Target.Type.Huge || hitBlow.Target.Type.Has("boss") || hitBlow.Target.Sergeant);
                 if (fatal)
                 {
+                    bool decap = (hitBlow.Target.DiedSever & Sever.Head) != 0;
                     if (Settings.Current.HitPause && quality != Quality.Low)
-                        hitPause = MathF.Max(hitPause, boss ? 0.11f : heavy ? 0.075f : 0.045f);
+                        hitPause = MathF.Max(hitPause, boss ? 0.11f : decap ? 0.095f : heavy ? 0.075f : 0.045f);
                     Kick(boss ? 0.42f : heavy ? 0.28f : 0.20f);
                     KickDir(swingKick, boss ? 1.85f : heavy ? 1.4f : 1.05f);
                     fovKick = MathF.Max(fovKick, boss ? 3.8f : heavy ? 2.6f : 1.7f);
@@ -85,7 +86,7 @@ partial class BattleScreen
                         AttackDir.Overhead => f * 0.55f - Vector3.UnitY * 0.45f,
                         _ => f,
                     };
-                    SprayCone(hitBlow.Target.Pos, 1.18f, sprayDir, boss ? 18 : heavy ? 13 : 9, new Color(168, 20, 18), boss ? 5.2f : heavy ? 4.4f : 3.5f, 0.72f, 0.55f, 0.24f);
+                    SprayCone(hitBlow.Target.Pos, decap ? 1.48f : 1.18f, sprayDir, boss || decap ? 22 : heavy ? 13 : 9, new Color(168, 20, 18), boss || decap ? 5.2f : heavy ? 4.4f : 3.5f, 0.72f, 0.55f, 0.24f);
                     if (hitBlow.Target.Type.Armor >= 4)
                         AddSparkFlash(hitBlow.Target.Pos, 1.25f, boss ? 0.65f : 0.45f, new Color(255, 232, 165));
                     SpawnKillDebris(hitBlow.Target, p.Pos, heavy || boss, isPlayerKill: true);
@@ -128,7 +129,7 @@ partial class BattleScreen
             lastPlayerKills = battle.PlayerKills;
         }
 
-        // Spawn flying shields/weapons & blood pools for newly fallen nearby AI units.
+        // Spawn ragdolls, gear & blood for the newly fallen. The window is wide so no frame rate misses one; each is done once.
         float now = battle.Time;
         if (now > 0.1f)
         {
@@ -137,7 +138,7 @@ partial class BattleScreen
                 var u = battle.Units[i];
                 if (!u.Dead || u.DiedAt <= 0f) continue;
                 float age = now - u.DiedAt;
-                if (age >= 0f && age < 0.019f && Vector2.DistanceSquared(u.Pos, p.Pos) > 1.5f)
+                if (age >= 0f && age < 0.5f)
                     SpawnKillDebris(u, u.DiedFrom, u.DiedFall is Ironfield.Fall.Flung or Ironfield.Fall.Saddle, isPlayerKill: false);
             }
         }
@@ -153,6 +154,7 @@ partial class BattleScreen
             if (victim.Hero) { killBannerText = "CHAMPION FELLED!"; killBannerAt = realTime; return; }
             if (victim.Sergeant) { killBannerText = "OFFICER DOWN!"; killBannerAt = realTime; return; }
             if (victim.Type.Huge || victim.Type.Has("boss")) { killBannerText = $"{victim.Type.Name.ToUpperInvariant()} SLAIN!"; killBannerAt = realTime; return; }
+            if ((victim.DiedSever & Sever.Head) != 0) { killBannerText = "BEHEADED!"; killBannerAt = realTime; return; }
         }
         if (killStreak == 3) { killBannerText = "3 SLAIN!"; killBannerAt = realTime; }
         else if (killStreak == 5) { killBannerText = "5 SLAIN — THE LINE ROARS!"; killBannerAt = realTime; }
@@ -264,6 +266,61 @@ partial class BattleScreen
             }
     }
 
+    Microsoft.Xna.Framework.Graphics.Texture2D? bloodSplatTex;
+    readonly Verts<Microsoft.Xna.Framework.Graphics.VertexPositionColorTexture> bloodVerts = new();
+
+    Microsoft.Xna.Framework.Graphics.Texture2D BloodSplatTexture()
+    {
+        if (bloodSplatTex != null) return bloodSplatTex;
+        const int S = 128;
+        var alpha = new float[S * S];
+        var rng = new Random(7);
+        // Organic multi-droplet splatter: dense irregular core + scattered outer droplets, soft feathered edges, no ink outline.
+        for (int i = 0; i < 95; i++)
+        {
+            float ang = rng.NextSingle() * MathF.Tau;
+            float dist = MathF.Pow(rng.NextSingle(), 1.85f) * 48f;
+            float cx = S * 0.5f + MathF.Cos(ang) * dist;
+            float cy = S * 0.5f + MathF.Sin(ang) * dist;
+            float rad = (1.6f + rng.NextSingle() * 13.5f) * (1f - dist / 58f);
+            if (rad < 1.2f) rad = 1.2f;
+            float feather = MathF.Max(1.2f, rad * 0.35f);
+            int x0 = Math.Max(0, (int)MathF.Floor(cx - rad - feather));
+            int x1 = Math.Min(S - 1, (int)MathF.Ceiling(cx + rad + feather));
+            int y0 = Math.Max(0, (int)MathF.Floor(cy - rad - feather));
+            int y1 = Math.Min(S - 1, (int)MathF.Ceiling(cy + rad + feather));
+            for (int y = y0; y <= y1; y++)
+            {
+                float dy = y - cy;
+                for (int x = x0; x <= x1; x++)
+                {
+                    float dx = x - cx;
+                    float d = MathF.Sqrt(dx * dx + dy * dy);
+                    if (d >= rad + feather) continue;
+                    float a = d <= rad ? 1f : 1f - (d - rad) / feather;
+                    a = a * a * (3f - 2f * a);
+                    int idx = y * S + x;
+                    if (a > alpha[idx]) alpha[idx] = a;
+                }
+            }
+        }
+        var px = new Color[S * S];
+        for (int i = 0; i < px.Length; i++)
+        {
+            float a = alpha[i];
+            if (a <= 0.004f) { px[i] = Color.Transparent; continue; }
+            // Darker coagulated core, slightly warmer crimson rim (premultiplied alpha).
+            float core = a * a;
+            byte r = (byte)(MathHelper.Lerp(102f, 58f, core) * a);
+            byte g = (byte)(MathHelper.Lerp(10f, 5f, core) * a);
+            byte b = (byte)(MathHelper.Lerp(9f, 5f, core) * a);
+            px[i] = new Color(r, g, b, (byte)(a * 215f));
+        }
+        bloodSplatTex = new Microsoft.Xna.Framework.Graphics.Texture2D(GraphicsDevice, S, S);
+        bloodSplatTex.SetData(px);
+        return bloodSplatTex;
+    }
+
     void DrawMarks()
     {
         var t = battle.Terrain;
@@ -272,9 +329,65 @@ partial class BattleScreen
         for (int i = 0; i < markCount; i++)
         {
             ref var m = ref marks[i];
+            if (m.Blood) continue; // blood uses soft alpha-blended organic splatter in DrawBloodSplats
             if (Vector2.DistanceSquared(m.Pos, eye2) > range * range) continue;
-            puppet.Decal(m.Pos, t.Height(m.Pos), m.Size, m.Rot, m.Col, m.Blood ? "blood" : "splat");
+            puppet.Decal(m.Pos, t.Height(m.Pos), m.Size, m.Rot, m.Col, "splat");
         }
+    }
+
+    void DrawBloodSplats(Matrix view, Matrix proj)
+    {
+        if (markCount == 0) return;
+        var t = battle.Terrain;
+        var eye2 = new Vector2(eye.X, eye.Z);
+        float range = quality == Quality.High ? 120 : 70;
+        float rangeSq = range * range;
+        bloodVerts.N = 0;
+        for (int i = 0; i < markCount; i++)
+        {
+            ref var m = ref marks[i];
+            if (!m.Blood) continue;
+            if (Vector2.DistanceSquared(m.Pos, eye2) > rangeSq) continue;
+            float half = m.Size * 0.52f;
+            float cs = MathF.Cos(m.Rot) * half, sn = MathF.Sin(m.Rot) * half;
+            var rx = new Vector2(cs, sn);
+            var rz = new Vector2(-sn, cs);
+            float lift = 0.022f + (i % 32) * 0.0005f;
+            var p0 = m.Pos - rx - rz;
+            var p1 = m.Pos + rx - rz;
+            var p2 = m.Pos + rx + rz;
+            var p3 = m.Pos - rx + rz;
+            var v0 = new Vector3(p0.X, t.Height(p0) + lift, p0.Y);
+            var v1 = new Vector3(p1.X, t.Height(p1) + lift, p1.Y);
+            var v2 = new Vector3(p2.X, t.Height(p2) + lift, p2.Y);
+            var v3 = new Vector3(p3.X, t.Height(p3) + lift, p3.Y);
+            var col = Color.White;
+            bloodVerts.Add(new(v0, col, new Vector2(0, 0)));
+            bloodVerts.Add(new(v1, col, new Vector2(1, 0)));
+            bloodVerts.Add(new(v2, col, new Vector2(1, 1)));
+            bloodVerts.Add(new(v0, col, new Vector2(0, 0)));
+            bloodVerts.Add(new(v2, col, new Vector2(1, 1)));
+            bloodVerts.Add(new(v3, col, new Vector2(0, 1)));
+        }
+        if (bloodVerts.N == 0) return;
+        var gd = GraphicsDevice;
+        var keepTex = shadowFx.Texture;
+        var keepVcol = shadowFx.VertexColorEnabled;
+        gd.BlendState = Microsoft.Xna.Framework.Graphics.BlendState.AlphaBlend;
+        gd.DepthStencilState = Microsoft.Xna.Framework.Graphics.DepthStencilState.DepthRead;
+        gd.SamplerStates[0] = Microsoft.Xna.Framework.Graphics.SamplerState.LinearClamp;
+        gd.RasterizerState = Microsoft.Xna.Framework.Graphics.RasterizerState.CullNone;
+        shadowFx.Texture = BloodSplatTexture();
+        shadowFx.VertexColorEnabled = true;
+        shadowFx.Alpha = 1f;
+        shadowFx.View = view;
+        shadowFx.Projection = proj;
+        shadowFx.CurrentTechnique.Passes[0].Apply();
+        bloodVerts.Draw(gd, Microsoft.Xna.Framework.Graphics.PrimitiveType.TriangleList, bloodVerts.N / 3);
+        shadowFx.Texture = keepTex;
+        shadowFx.VertexColorEnabled = keepVcol;
+        gd.DepthStencilState = Microsoft.Xna.Framework.Graphics.DepthStencilState.Default;
+        gd.SamplerStates[0] = Microsoft.Xna.Framework.Graphics.SamplerState.PointClamp;
     }
 
     // ---------- the trample map ----------

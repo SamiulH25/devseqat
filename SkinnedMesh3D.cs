@@ -142,7 +142,6 @@ sealed class SkinnedMesh3D : IDisposable
         lx += (side >= 0 ? 1 : -1) * (82 * dead - give);
         float y = ground + (m?.Hop ?? 0) + 0.24f * size * dead;
         float age = u.Dead ? Now - u.DiedAt : 0;
-        if (age > BattleScreen.CorpseKeepSec - 3) y -= Math.Clamp((age - BattleScreen.CorpseKeepSec + 3) / 3, 0, 1) * 0.65f * size;
         var at = u.Pos + (m?.Throw ?? Vector2.Zero);
         // Local +X is `right` here, so a lean toward it turns the other way about Z.
         return Matrix.CreateScale(size) * Matrix.CreateRotationX(MathHelper.ToRadians(lz)) * Matrix.CreateRotationZ(MathHelper.ToRadians(-lx))
