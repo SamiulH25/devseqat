@@ -724,6 +724,8 @@ sealed partial class Puppet3D
         var chestMesh = lm.Chest;
         var skirtMesh = lm.Skirt;
         var shldMesh = lm.Shoulders;
+        var padL = lm.PauldronL;
+        var padR = lm.PauldronR;
         var beltMesh = lm.Belt;
         // Subtle deterministic per-soldier modular mix-and-match within companies (zero GC, off for player & showcase!)
         if (!ExactLook && !u.IsPlayer && !u.IsLeader && !u.Hero)
@@ -744,7 +746,11 @@ sealed partial class Puppet3D
                 if (lm.ShldVarGroup > 0 && (seed % 4) == 1)
                 {
                     var pool = lm.ShldVarGroup == 1 ? kit.ShldPoolKnight : kit.ShldPoolFoot;
-                    if (pool.Length > 0) shldMesh = pool[Math.Abs(seed * 11 + 5) % pool.Length];
+                    if (pool.Length > 0)
+                    {
+                        var rig = pool[Math.Abs(seed * 11 + 5) % pool.Length];
+                        shldMesh = rig.Collar; padL = rig.PauldronL; padR = rig.PauldronR;
+                    }
                 }
             }
         }
@@ -857,6 +863,7 @@ sealed partial class Puppet3D
                 var el = Elbow(sh, ref hand, pole);
                 EmitBone(lm.UArm, sh, el, Vector3.UnitZ, ArmRadial, lm.LimbPat);
                 EmitBone(lm.FArm, el, hand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+                EmitPauldron(side < 0 ? padL : padR, sh, el, tR, tU, tF, shldPat);
             }
             else
             {
@@ -1406,6 +1413,8 @@ sealed partial class Puppet3D
             EmitBone(lm.FArm, rEl, rHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
             EmitBone(lm.UArm, lSh, lEl, Vector3.UnitZ, ArmRadial, lm.LimbPat);
             EmitBone(lm.FArm, lEl, lHand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+            EmitPauldron(lm.PauldronR, rSh, rEl, bR, bUp, bFwd, lm.ShldPat);
+            EmitPauldron(lm.PauldronL, lSh, lEl, bR, bUp, bFwd, lm.ShldPat);
         }
         else
         {
@@ -1415,6 +1424,32 @@ sealed partial class Puppet3D
 
         if (k < 0.4f && lm.Weapon.Length > 0)
             EmitDir(lm.Weapon, rHand, MovedDir(MWeapon, RotY(new Vector3(0, 0.5f, 0.87f), 20f)));
+    }
+
+    /// Emit one shoulder pad / pauldron anchored at the shoulder joint `sh`, articulating smoothly with the upper arm `sh -> el`.
+    void EmitPauldron(MeshKit3D.Vert[] pad, Vector3 sh, Vector3 el, Vector3 bR, Vector3 bU, Vector3 bF, byte pat)
+    {
+        if (pad.Length == 0) return;
+        var d = el - sh;
+        float lenSq = d.LengthSquared();
+        Vector3 armDir = lenSq > 1e-5f ? d / MathF.Sqrt(lenSq) : -bU;
+        Vector3 restDown = -bU;
+        Vector3 targetDown = Vector3.Lerp(restDown, armDir, 0.72f);
+        float tLenSq = targetDown.LengthSquared();
+        targetDown = tLenSq > 1e-5f ? targetDown / MathF.Sqrt(tLenSq) : restDown;
+
+        Vector3 pR = bR, pU = bU, pF = bF;
+        float dot = Vector3.Dot(restDown, targetDown);
+        if (dot < 0.9999f)
+        {
+            Quaternion q;
+            if (dot < -0.9999f) q = Quaternion.CreateFromAxisAngle(bR, MathF.PI);
+            else { var ax = Vector3.Cross(restDown, targetDown); q = Quaternion.Normalize(new Quaternion(ax.X, ax.Y, ax.Z, 1f + dot)); }
+            pR = Vector3.Transform(bR, q);
+            pU = Vector3.Transform(bU, q);
+            pF = Vector3.Transform(bF, q);
+        }
+        EmitLocal(pad, sh, pR, pU, pF, 1f, 1f, 1f, pat);
     }
 
     /// Crisp 3D arrow, crossbow bolt, or javelin in flight or embedded in the terrain on the unified pixel grid.

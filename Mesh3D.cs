@@ -29,7 +29,7 @@ sealed partial class MeshKit3D
     /// Pre-resolved modular mesh references for one `Look` (zero string lookups during rendering!).
     public sealed class LookMeshes
     {
-        public required Vert[] Chest, Shoulders, Belt, Skirt, TabardPanel;
+        public required Vert[] Chest, Shoulders, PauldronL, PauldronR, Belt, Skirt, TabardPanel;
         public required Vert[] Head, Helm, UArm, FArm, Thigh, Shin, Weapon, Shield;
         public bool Woman, Gown;
         public required bool FullEnclosedHelm, HoodOrCoif, IsHumanFace, HasCape, HasPlume, HasShield, HasTabard, Surcoat;
@@ -94,7 +94,8 @@ sealed partial class MeshKit3D
     public Vert[] LodFoot = Array.Empty<Vert>(), LodHorse = Array.Empty<Vert>();
     // Pre-cached modular belt & shoulder pools for zero-alloc per-soldier variety within regiments!
     public Vert[][] BeltPoolLight = Array.Empty<Vert[]>(), BeltPoolHeavy = Array.Empty<Vert[]>(), BeltPoolNorth = Array.Empty<Vert[]>();
-    public Vert[][] ShldPoolKnight = Array.Empty<Vert[]>(), ShldPoolFoot = Array.Empty<Vert[]>();
+    public readonly record struct ShoulderRig(Vert[] Collar, Vert[] PauldronL, Vert[] PauldronR);
+    public ShoulderRig[] ShldPoolKnight = Array.Empty<ShoulderRig>(), ShldPoolFoot = Array.Empty<ShoulderRig>();
     public Vert[][] ChestPoolPlate = Array.Empty<Vert[]>(), SkirtPoolPlate = Array.Empty<Vert[]>();
 
     /// A U at or past this is a painted texture: cell `floor(U / PaintedFrom) - 1` of the atlas beside the pack (`units3d_tex.png`), the rest of U (and V) in tiles of it.
@@ -225,18 +226,131 @@ sealed partial class MeshKit3D
         kit.OgreForearm = kit.Get("ogre_forearm"); if (kit.OgreForearm.Length == 0) kit.OgreForearm = kit.BruteArm;
         kit.OgreBody = kit.Get("ogre_body"); kit.OgreHead = kit.Get("ogre_head"); kit.OgreCleaver = kit.Get("ogre_cleaver");
         kit.LoadPeople();
+        kit.BuildPauldronSplits();
         kit.LodFoot = kit.Get("lod_foot"); kit.LodHorse = kit.Get("lod_horse");
         kit.BeltPoolLight = new[] { kit.Get("belt_leather"), kit.Get("belt_pouch"), kit.Get("belt_baldric") };
         kit.BeltPoolHeavy = new[] { kit.Get("belt_plate"), kit.Get("belt_leather"), kit.Get("belt_baldric"), kit.Get("belt_gilded") };
         kit.BeltPoolNorth = new[] { kit.Get("belt_cross_straps"), kit.Get("belt_baldric"), kit.Get("belt_pouch") };
-        kit.ShldPoolKnight = new[] { kit.Get("shld_pauldrons_steel"), kit.Get("shld_pauldrons_fluted"), kit.Get("shld_pauldrons_lance"), kit.Get("shld_pauldrons_dark") };
-        kit.ShldPoolFoot = new[] { kit.Get("shld_mail_aventail"), kit.Get("shld_gorget_steel"), kit.Get("shld_pauldrons_steel") };
+        kit.ShldPoolKnight = new[] { kit.GetShoulderRig("shld_pauldrons_steel"), kit.GetShoulderRig("shld_pauldrons_fluted"), kit.GetShoulderRig("shld_pauldrons_lance"), kit.GetShoulderRig("shld_pauldrons_dark") };
+        kit.ShldPoolFoot = new[] { kit.GetShoulderRig("shld_mail_aventail"), kit.GetShoulderRig("shld_gorget_steel"), kit.GetShoulderRig("shld_pauldrons_steel") };
         kit.ChestPoolPlate = new[] { kit.Get("chest_plate"), kit.Get("chest_plate_fluted"), kit.Get("chest_plate_dark"), kit.Get("chest_breastplate") };
         kit.SkirtPoolPlate = new[] { kit.Get("skirt_fauld_steel"), kit.Get("skirt_fauld_long"), kit.Get("skirt_fauld_dark") };
         return kit;
     }
 
     public Vert[] Get(string name) => Parts.TryGetValue(name, out var v) ? v : Array.Empty<Vert>();
+
+    public ShoulderRig GetShoulderRig(string key, bool woman = false) =>
+        new(WornSplit(key, woman, "__collar", Worn(key, woman)),
+            WornSplit(key, woman, "__pad_l", Array.Empty<Vert>()),
+            WornSplit(key, woman, "__pad_r", Array.Empty<Vert>()));
+
+    Vert[] WornSplit(string key, bool woman, string suffix, Vert[] fallback)
+    {
+        if (key.Length == 0) return Array.Empty<Vert>();
+        string baseKey = woman && Parts.ContainsKey(key + "_f") ? key + "_f" : key;
+        return Parts.TryGetValue(baseKey + suffix, out var v) ? v : fallback;
+    }
+
+    /// Split outer left/right shoulder pads (pauldrons, lamellar/scale/mail guards) off torso-space `shld_*` meshes by
+    /// connected triangle islands, baking them into shoulder-joint local space so they sit cleanly on the shoulder and
+    /// articulate with each upper arm instead of clipping statically on the torso.
+    void BuildPauldronSplits()
+    {
+        const float sx = 0.84f, sy = 0.96f, sz = 0.88f; // matches Puppet3D TorsoScaleX/Y/Z
+        foreach (var name in Parts.Keys.Where(k => k.StartsWith("shld_", StringComparison.Ordinal) && !k.Contains("__")).ToList())
+        {
+            var src = Parts[name];
+            int nTris = src.Length / 3;
+            if (nTris == 0) continue;
+
+            // Union-find connected triangle islands by quantized vertex position (0.5 cm).
+            var parent = new int[nTris];
+            for (int i = 0; i < nTris; i++) parent[i] = i;
+            int Find(int a) { while (parent[a] != a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+            void Unite(int a, int b) { a = Find(a); b = Find(b); if (a != b) parent[a] = b; }
+
+            var vmap = new Dictionary<(int, int, int), int>(src.Length);
+            for (int t = 0; t < nTris; t++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    var p = src[t * 3 + j].Pos;
+                    var key = ((int)MathF.Round(p.X * 200f), (int)MathF.Round(p.Y * 200f), (int)MathF.Round(p.Z * 200f));
+                    if (vmap.TryGetValue(key, out int prev)) Unite(t, prev);
+                    else vmap[key] = t;
+                }
+            }
+
+            var bounds = new Dictionary<int, (float MinX, float MaxX)>();
+            for (int t = 0; t < nTris; t++)
+            {
+                int r = Find(t);
+                (float MinX, float MaxX) b = bounds.TryGetValue(r, out var cur) ? cur : (99f, -99f);
+                for (int j = 0; j < 3; j++)
+                {
+                    float x = src[t * 3 + j].Pos.X;
+                    if (x < b.MinX) b.MinX = x;
+                    if (x > b.MaxX) b.MaxX = x;
+                }
+                bounds[r] = b;
+            }
+
+            bool hasOuterPad = bounds.Values.Any(b => (b.MinX <= -0.34f && b.MaxX <= 0.02f) || (b.MaxX >= 0.34f && b.MinX >= -0.02f));
+            if (!hasOuterPad) continue; // pure collar, gorget, shawl, or fur mantle: stays on torso
+
+            bool hasCenter = bounds.Values.Any(b => b.MinX < -0.10f && b.MaxX > 0.10f);
+            var collar = new List<Vert>();
+            var left = new List<Vert>();
+            var right = new List<Vert>();
+
+            for (int t = 0; t < nTris; t++)
+            {
+                var b = bounds[Find(t)];
+                List<Vert> dst;
+                if (!hasCenter)
+                    dst = b.MaxX <= 0.02f ? left : b.MinX >= -0.02f ? right : collar;
+                else
+                    dst = (b.MinX <= -0.34f && b.MaxX <= -0.10f) ? left
+                        : (b.MaxX >= 0.34f && b.MinX >= 0.10f) ? right
+                        : collar;
+                dst.Add(src[t * 3]);
+                dst.Add(src[t * 3 + 1]);
+                dst.Add(src[t * 3 + 2]);
+            }
+
+            bool isWoman = name.EndsWith("_f", StringComparison.Ordinal);
+            float wf = isWoman ? 0.90f : 1f;
+            float pivX = hasCenter ? 0.285f : 0.275f;
+            float pivY = hasCenter ? 1.265f : 1.280f;
+
+            Vert[] BakePad(List<Vert> list, int side)
+            {
+                if (list.Count == 0) return Array.Empty<Vert>();
+                var arr = new Vert[list.Count];
+                float psx = sx * wf, psy = sy * wf, psz = sz * wf;
+                float isx = 1f / psx, isy = 1f / psy, isz = 1f / psz;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var v = list[i];
+                    var np = new Vector3((v.Pos.X - side * pivX) * psx, (v.Pos.Y - pivY) * psy, v.Pos.Z * psz);
+                    var nn = Vector3.Normalize(new Vector3(v.Norm.X * isx, v.Norm.Y * isy, v.Norm.Z * isz));
+                    arr[i] = new Vert(np, nn, v.U, v.V, v.R, v.G, v.B, v.MatId);
+                }
+                return arr;
+            }
+
+            void Register(string suffix, Vert[] arr)
+            {
+                Parts[name + suffix] = arr;
+                if (arr.Length >= 72) lodLadders[arr] = BuildLodLadder(arr);
+            }
+
+            Register("__collar", collar.ToArray());
+            Register("__pad_l", BakePad(left, -1));
+            Register("__pad_r", BakePad(right, +1));
+        }
+    }
 
     public LookMeshes Resolve(Look look)
     {
@@ -286,7 +400,9 @@ sealed partial class MeshKit3D
             Woman = woman,
             Gown = look.Gown,
             Chest = Worn(chestKey, woman),
-            Shoulders = Worn(shldKey, woman),
+            Shoulders = WornSplit(shldKey, woman, "__collar", Worn(shldKey, woman)),
+            PauldronL = WornSplit(shldKey, woman, "__pad_l", Array.Empty<Vert>()),
+            PauldronR = WornSplit(shldKey, woman, "__pad_r", Array.Empty<Vert>()),
             Belt = Worn(beltKey, woman),
             Skirt = Worn(skirtKey, woman),
             TabardPanel = showTabardPanel ? Worn("skirt_tabard", woman) : Array.Empty<Vert>(),

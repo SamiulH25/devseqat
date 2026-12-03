@@ -1314,9 +1314,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Upgrade.cs (354 lines)
 - **MapScreen** (class, L8): TroopTree:28, LayTree:43, UpgradePanel:70, TreeTile:154, TroopDetail:187, Leads:342
 
-## Mesh3D.cs (816 lines)
-- **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, PaintedTexPath:112, TryLoad:120, Load:133, Get:239, Resolve:241, MapLimb:412, MapHelm:420, MapWeapon:473, MapShield:519, BuildLodLadder:559
-- **UnitMatTable** (struct, L750): Fill:763, FillBeast:801
+## Mesh3D.cs (932 lines)
+- **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, ShoulderRig:97, PaintedTexPath:113, TryLoad:121, Load:134, Get:241, GetShoulderRig:243, WornSplit:248, BuildPauldronSplits:258, Resolve:355, MapLimb:528, MapHelm:536, MapWeapon:589, MapShield:635, BuildLodLadder:675
+- **UnitMatTable** (struct, L866): Fill:879, FillBeast:917
 
 ## Mesh3D.Women.cs (78 lines)
 - **MeshKit3D** (class, L7): FaceSet:10, LoadPeople:18, Worn:37, Bump:48, Figure:51, Cut:60
@@ -1398,8 +1398,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Puppet3D.Beasts.cs (535 lines)
 - **Puppet3D** (class, L7): DrawBeast3D:9, DrawWolfUnit3D:30, DrawWolfRig:48, DrawWarg3D:81, DrawBear3D:94, DrawSpider3D:135, Alive:178, DrawWyvern3D:180, DrawBoar3D:240, DrawHarpy3D:265, DrawGriffon3D:295, DrawBasilisk3D:332, DrawSandWurm3D:365, DrawWerewolf3D:387, DrawBrute3D:428
 
-## Puppet3D.cs (1868 lines)
-- **Puppet3D** (class, L12): HeadLift:56, HeadSize:57, Moved:66, Moved:67, MovedDir:68, At:74, Bloodied:80, Unbloodied:90, PoseKind:99, BuildPatAlpha:106, Puppet3D:125, BeginCamera:131, Rad:138, Frame:140, WorldFrame:149, Lean:158, W:167, WDir:178, EmitLocal:193, EmitBone:276, EmitDir:292, EmitWeapon:304, RotX:329, RotZ:335, RotY:341, Elbow:347, LegIK:362, Sink:384, TryDraw:393, EmblemOf:1136, EmitSlashArc:1157, EmitShield:1230, DrawFallen3D:1295, DrawMissile:1421, HorseScale:1439, Joint:1449, DrawHorse3D:1463, DrawLooseHorse:1607, LookMeshesOf:1621, DrawProp:1624, DrawDeadHorse:1637, Bench:1681, DrawModelProto:1746, BuildModelProtoMesh:1755
+## Puppet3D.cs (1903 lines)
+- **Puppet3D** (class, L12): HeadLift:56, HeadSize:57, Moved:66, Moved:67, MovedDir:68, At:74, Bloodied:80, Unbloodied:90, PoseKind:99, BuildPatAlpha:106, Puppet3D:125, BeginCamera:131, Rad:138, Frame:140, WorldFrame:149, Lean:158, W:167, WDir:178, EmitLocal:193, EmitBone:276, EmitDir:292, EmitWeapon:304, RotX:329, RotZ:335, RotY:341, Elbow:347, LegIK:362, Sink:384, TryDraw:393, EmblemOf:1143, EmitSlashArc:1164, EmitShield:1237, DrawFallen3D:1302, EmitPauldron:1430, DrawMissile:1456, HorseScale:1474, Joint:1484, DrawHorse3D:1498, DrawLooseHorse:1642, LookMeshesOf:1656, DrawProp:1659, DrawDeadHorse:1672, Bench:1716, DrawModelProto:1781, BuildModelProtoMesh:1790
 
 ## Puppet3D.FirstPerson.cs (209 lines)
 - **Puppet3D** (class, L6): DrawFirstPerson:27, Unstrung:106, Buckler:120, BladeTrail:146, Quad:169, Cord:179, Reins:191
