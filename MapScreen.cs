@@ -1383,6 +1383,7 @@ sealed partial class MapScreen
                 if (!C.Captain.Baggage.Any(i => i.Def == "longsword")) C.AddItem("longsword", ItemQuality.Fine, "keen", "won in a tournament");
                 if (!C.Captain.Baggage.Any(i => i.Def == "kite_shield")) C.AddItem("kite_shield", ItemQuality.Masterwork, "well_tempered", "taken from a lord");
                 if (!C.Captain.Baggage.Any(i => i.Def == "war_axe")) C.AddItem("war_axe", ItemQuality.Worn, "", "taken from a brigand");
+                if (C.Captain.Kit.Helm == "bare_head") C.Captain.Kit.Helm = "kettle_hat";
                 var helm = C.SmithItem(C.Captain.Kit.Helm);
                 helm.Battered = true;
                 if (!C.Captain.Baggage.Contains(helm)) C.Captain.Baggage.Add(helm);

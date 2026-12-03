@@ -772,6 +772,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/OwnOrder.cs (104 lines)
 - **Campaign** (class, L7): CannotFound:15, OrderNameOf:28, FoundOrder:35, NamedMan:49, CannotKnight:58, Knight:63, OwnVowBroken:74, HandOnAura:81
 
+## Campaign/Paths.cs (93 lines)
+- **Campaign** (class, L6): BannerName:11, PathTier:13, BannerTrial:16, BannerTrialMet:24, CommandAfterBattle:34, CannotChooseGift:55, ChooseGift:65, ChooseUsualGifts:77, EnsurePaths:85, BannerOf:92
+
 ## Campaign/Peerage.cs (259 lines)
 - **Peer** (enum, L6)
 - **PatentDef** (record, L9)
@@ -1030,6 +1033,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **GearDef** (class, L7): ToString:25
 - **Gear** (class, L30): Get:46, Find:47, InSlot:48, PieceOf:50, Piece:51, Base:52, HasBase:53, Load:57, Validate:74
 
+## Gifts.cs (40 lines)
+- **Gift** (record, L4)
+- **Gifts** (class, L8): Find:35, At:37, Usual:39
+
 ## GlslEffect.cs (178 lines)
 - **Uniform** (struct, L7): Float:9, Vec2:10, Vec3:11, Vec4:12, Mat4:13
 - **TextureSlot** (struct, L18)
@@ -1166,11 +1173,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Contracts.cs (349 lines)
 - **MapScreen** (class, L7): RealmTitle:15, ContractTab:19, EldersTab:87, DrawTurnInBanner:103, DrawContractDesk:122, DrawTurnInView:291
 
-## MapScreen.cs (1453 lines)
+## MapScreen.cs (1454 lines)
 - **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:177, ShowResults:203, Pressed:211, Update:215, readonly:327, LaterTips:341, Pan:365, ScreenKeys:367, OpenScreen:375, Soundscape:386, CameFrom:480, Camera:482, Rename:506, Trails:519, MapPick:539, OnScreen:545, DistToSegment:560, OnScreenSpan:568, PickAt:576, ClickWorld:619, Ground:628, Draw:642, UpdateBearers:843, FinishLife:902, UpdateLife:909, BuildSprites:945, BuildSpritesInner:952, BuildUnits3D:959, DrawUnits3D:984, DrawSprites:995, BuildSmoke:1007, DrawSoft:1099, Surface:1113, G:1115, DrawLines:1117, MapWeather:1178, DrawMapAmbience:1201, Stage:1264
 
-## MapScreen.Dialogs.cs (242 lines)
-- **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:75, BeatPanel:143, GameOverPanel:169, StoryFaceRow:188, MenuPanel:214, SavesPanel:230
+## MapScreen.Dialogs.cs (243 lines)
+- **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:75, BeatPanel:143, GameOverPanel:170, StoryFaceRow:189, MenuPanel:215, SavesPanel:231
 
 ## MapScreen.Encounter.cs (392 lines)
 - **MapScreen** (class, L12): EncBlock:27, EncSlot:37, EncounterLayout:40, PrepareEncounter:122, EncounterPanel:151, EP:193, SidePlate:199, FoeLine:260, LordButtons:269, JoinNames:285, StrengthStrip:289, TextOnDark:326, BlockCard:333, ChoiceBar:355
@@ -1220,8 +1227,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Quests.cs (165 lines)
 - **MapScreen** (class, L7): QuestsPanel:13, QuestRow:42, QuestMark:99
 
-## MapScreen.Realm.cs (425 lines)
-- **MapScreen** (class, L8): Vassals:11, RealmPanel:52, Legend:82, OwnOrderBlock:142, Realms:176, RealmCard:205, Relations:260, Chronicle:286, RankLadder:305, RealmColumn:323, KingDiplomacy:393
+## MapScreen.Realm.cs (430 lines)
+- **MapScreen** (class, L8): Vassals:11, RealmPanel:52, Legend:82, OwnOrderBlock:142, Realms:176, RealmCard:205, Relations:260, Chronicle:286, RankLadder:310, RealmColumn:328, KingDiplomacy:398
 
 ## MapScreen.Report.cs (342 lines)
 - **MapScreen** (class, L7): ResultsPanel:9, MentionRow:47, Well:64, Tally:74, Spoils:128, ReportCompanies:206, Progress:266

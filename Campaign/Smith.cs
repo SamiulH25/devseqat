@@ -136,7 +136,7 @@ public sealed partial class Campaign
     /// You fell in the battle: one piece you wore (not a horse, not a worn-out one) may be battered, half the time.
     void BatterOne()
     {
-        var pool = Captain.Kit.Worn.Where(id => Gear.Find(id) is { Slot: not "horse" }).Select(id => SmithItem(id)).Where(i => !i.Battered && i.Quality > ItemQuality.Worn).ToList();
+        var pool = Captain.Kit.Worn.Where(id => Gear.Find(id) is { Slot: not "horse", Cost: > 0 }).Select(id => SmithItem(id)).Where(i => !i.Battered && i.Quality > ItemQuality.Worn).ToList();
         if (pool.Count == 0 || !rng.Chance(0.5f)) return;
         var hit = rng.Pick(pool);
         hit.Battered = true;

@@ -145,9 +145,10 @@ partial class MapScreen
         if (C.Beat is not var (title, lines)) { panel = PanelKind.None; return; }
         bool won = title == "THE WAR IS WON";
         if (!ReferenceEquals(lines, beatHeard)) { beatHeard = lines; AudioEngine.Current?.Play(Cue.Horn); AudioEngine.Current?.PlayStinger("sting_rank"); } // a horn as the banner sweeps in
-        var r = Modal(620, 126 + 18 * lines.Length + (won ? 40 : 0), title, won ? Style.Accent : Style.Text);
+        var wrapped = lines.SelectMany(l => ui.Wrap(l, ui.U(580))).ToList();
+        var r = Modal(620, 126 + 18 * wrapped.Count + (won ? 40 : 0), title, won ? Style.Accent : Style.Text);
         int y = r.Y + ui.U(50);
-        foreach (var line in lines) { ui.TextC(line, r.X + r.Width / 2f, y, Style.Text, 1); y += ui.U(16); }
+        foreach (var line in wrapped) { ui.TextC(line, r.X + r.Width / 2f, y, Style.Text, 1); y += ui.U(16); }
         if (won)
         {
             if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(110), r.Bottom - ui.U(44), ui.U(220), ui.U(30)), "PLAY ON", active: true))

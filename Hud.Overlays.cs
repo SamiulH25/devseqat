@@ -175,7 +175,7 @@ sealed partial class Hud
 
     void Help()
     {
-        int oh = Math.Min(U(560), H - U(24)), ow = Math.Min(U(840), W - U(24));
+        int oh = Math.Min(U(560), H - U(24)), ow = Math.Min(U(1020), W - U(24));
         var r = new Rectangle((W - ow) / 2, (H - oh) / 2, ow, oh);
         Overlay(r, "CONTROLS", Gold);
         // Only what is not on the screen: orders, formations, speeds and the captain's forms are on buttons and rings (each
@@ -190,7 +190,7 @@ sealed partial class Hud
                 (Controls.Labels[Act.Bash], Ctl.Name(Act.Bash)), (Controls.Labels[Act.AuraBlade], Ctl.Name(Act.AuraBlade)),
                 (Controls.Labels[Act.Interact], Ctl.Name(Act.Interact)), (Controls.Labels[Act.Rally], Ctl.Name(Act.Rally)),
                 ("ORDER RING (HOLD)", Ctl.Name(Act.OrderWheel)),
-                ("CAPTAIN'S RING: FORMS, HORSE (HOLD)", Ctl.Name(Act.CaptainWheel)), ("COUCH / RAISE LANCE (AUTO GALLOP)", Ctl.Name(Act.Couch)),
+                ("CAPTAIN'S RING (HOLD)", Ctl.Name(Act.CaptainWheel)), ("COUCH / RAISE LANCE (AUTO GALLOP)", Ctl.Name(Act.Couch)),
                 ("SWAP WEAPON", Ctl.Name(Act.SwapWeapon)),
                 ("SELECT SINGLE DIVISION", "1-9"), ("ALL LISTEN", "0"),
                 ("HOLD THE GROUND YOU LOOK AT", $"HOLD {Ctl.Name(Act.HoldPosition)}"),
@@ -200,16 +200,16 @@ sealed partial class Hud
                 ("SELECT SQUAD / BOX", "LMB / DRAG"), ("ADD TO SELECTION", Ctl.Name(Act.AddToSelection)), ("MOVE (KEEP WIDTH)", "RMB"),
                 ("DRAW FORMATION LINE", "RMB DRAG"), ("ATTACK ENEMY SQUAD", "RMB ON ENEMY"), ("RECKLESS CHARGE", $"{Ctl.Name(Act.AddToSelection)} + CHARGE"),
                 ("QUEUE A MOVE AFTER THE LAST", $"{Ctl.Name(Act.AddToSelection)} + RMB"),
-                ("PICK AN OFFICER / HIS STANCE", "CLICK HIS CARD / 1-3"), ("PUT COMPANIES ON A POST", "DRAG CARD TO POST"), ("ORDER HIS COMPANIES", "RMB / BACK"),
+                ("OFFICER / HIS STANCE", "CARD / 1-3"), ("PUT COMPANIES ON A POST", "DRAG CARD TO POST"), ("ORDER HIS COMPANIES", "RMB / BACK"),
                 ("PAN", $"{move} / SCREEN EDGES"), ("ROTATE", "MMB DRAG / TURN BUTTONS"), ("ZOOM", "WHEEL"), ("JUMP CAMERA", "CLICK MINIMAP"),
-                ("LOOK AT THE CAPTAIN / BE HIM", "CLICK HIS PICTURE / TWICE"), ("FOCUS SQUAD", "DOUBLE-CLICK CARD"), ("JUMP TO AN ALERT", "CLICK IT"), ("WHAT THE GROUND DOES", "HOVER IT"),
+                ("FIND / BE THE CAPTAIN", "HIS PICTURE / TWICE"), ("FOCUS SQUAD", "DOUBLE-CLICK CARD"), ("JUMP TO AN ALERT", "CLICK IT"), ("WHAT THE GROUND DOES", "HOVER IT"),
             }),
             ("EVERYWHERE", new (string, string)[]
             {
                 (Controls.Labels[Act.CommandView], Ctl.Name(Act.CommandView)), (Controls.Labels[Act.Pause], Ctl.Name(Act.Pause)),
                 (Controls.Labels[Act.Menu], Ctl.Name(Act.Menu)), (Controls.Labels[Act.Help], Ctl.Name(Act.Help)),
                 ("SELECT SINGLE DIVISION", "1-9 (0 ALL)"), ("REORDER / REBIND / MERGE", "DEPLOYMENT ROSTER"),
-                ("ORDERS, FORMATIONS, FIRE, STAKES, CAST", "ORDER BUTTONS"), ("BATTLE SPEED", "SPEED BARS"), ("ALL COMPANIES", "CLICK THE DECK'S TITLE"),
+                ("ORDERS, FORMATIONS, CASTS", "ORDER BUTTONS"), ("BATTLE SPEED", "SPEED BARS"), ("ALL COMPANIES", "CLICK THE DECK'S TITLE"),
                 ("THE GROUND MAP", "MAP BUTTON"), ("SWAP, THE RELIC, MOUNT", "CAPTAIN'S RING"),
                 ("EACH BUTTON AND RING SLOT", "SHOWS ITS KEY"),
             }),

@@ -294,9 +294,14 @@ partial class MapScreen
             ui.Rect(new Rectangle(c.X + ui.U(1), y + ui.U(5), ui.U(1), step - ui.U(4)), Color.White * 0.1f);
             ui.Rect(new Rectangle(c.X, y + ui.U(2), ui.U(3), ui.U(3)), col);
             ui.Text($"DAY {(int)(e.At / 24) + 1}", c.X + ui.U(10), y, Style.Dim, 1);
-            int tx = c.X + ui.U(64), fit = (int)((c.Right - tx) / (6 * ui.S));
-            ui.Text(t.Length > fit ? t[..Math.Max(1, fit - 1)] + "." : t, tx, y, C.IsDeed(e) ? Kit.Parchment : Style.Text, 1);
-            y += step;
+            int tx = c.X + ui.U(64);
+            var parts = ui.Wrap(t, c.Right - tx);
+            if (y + (parts.Count - 1) * step + ui.U(10) > c.Bottom) break;
+            foreach (var part in parts)
+            {
+                ui.Text(part, tx, y, C.IsDeed(e) ? Kit.Parchment : Style.Text, 1);
+                y += step;
+            }
         }
         if (C.S.Log.Count == 0) ui.Text("NOTHING WORTH THE INK YET.", c.X, y, Style.Dim, 1);
     }

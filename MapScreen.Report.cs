@@ -51,7 +51,7 @@ partial class MapScreen
         var (m, co) = men[mentionAt % men.Count];
         ui.Text("MENTION A MAN", box.X, box.Y + ui.U(4), Kit.Gilt, 1);
         ui.Text(men.Count == 1 ? "1 MAN OF THE DAY" : $"{men.Count} MEN OF THE DAY", box.X, box.Y + ui.U(16), Style.Dim, 1);
-        int lx = box.X + ui.U(100);
+        int lx = box.X + ui.U(116);
         var b = new Rectangle(lx, box.Y, box.Right - lx - (men.Count > 1 ? ui.U(34) : 0), box.Height);
         string? why = C.CannotMention(m);
         if (ui.Button(b, "    " + ui.Fit(m.Name.ToUpperInvariant(), b.Width - ui.U(44)), why == null)) note = C.Mention(m) ?? $"YOU MENTION {m.Name.ToUpperInvariant()} BEFORE THE COMPANY";
