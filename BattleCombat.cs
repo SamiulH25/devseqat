@@ -282,7 +282,8 @@ public partial class Battle
         Flash("clash", mid, 1.4f, a.Team, chamber ? "chamber" : "clash", n);
         if (chamber)
         {
-            Stagger(a, 0.55f);
+            if (a.IsPlayer) { a.Bounced = true; a.Action = UnitAction.Recover; a.ActionTimer = 0.55f; }
+            else Stagger(a, 0.55f);
             t.ActionTimer = MathF.Min(t.ActionTimer, 0.06f); // fast counter-windup!
             if (t.IsPlayer) { RiposteUntil = Time + RiposteTime; Parries++; AwardBattleSkill("Arms", 0.22f); PlayerHit = ("CHAMBER! COUNTER", Time); }
             else { t.RiposteReady = true; if (a.IsPlayer) PlayerHit = ("CHAMBERED!", Time); }
@@ -536,7 +537,8 @@ public partial class Battle
                         t.Stamina = MathF.Max(0, t.Stamina - 2f);
                         t.RiposteReady = true;
                         t.Cooldown = 0;
-                        Stagger(a, 0.55f);
+                        if (a.IsPlayer) { a.Bounced = true; a.Action = UnitAction.Recover; a.ActionTimer = 0.55f; }
+                        else Stagger(a, 0.55f);
                         Sound(Cue.ParrySteel, t.Pos, priority: a.IsPlayer);
                         Flash("parry", (a.Pos + t.Pos) * 0.5f, 1.1f, t.Team, "parry");
                         if (a.IsPlayer) PlayerHit = ("PARRIED!", Time);

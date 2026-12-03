@@ -2779,6 +2779,15 @@ public static partial class SelfTest
         bool blockedWrong = b.Hit(b.Player, gs, 24f, false);
         Check(!blockedWrong && gs.Hp < hp0, $"wrong-side 2H GuardDir takes bleed-through damage ({gs.Hp:0} < {hp0:0})");
 
+        // Getting parried bounces the player's weapon into Recover without zeroing movement speed.
+        gs.Action = UnitAction.Block; gs.ActionTimer = 0.5f; gs.GuardDir = AttackDir.Right; gs.BlockStart = b.Time; gs.Stamina = 100f;
+        b.Player.Swing = AttackDir.Left; b.Player.Action = UnitAction.Active; b.Player.ActionTimer = 0.1f;
+        bool parried = b.Hit(b.Player, gs, 24f, false);
+        b.Input = new PlayerInput { Facing = 0, Move = Vector2.UnitX };
+        b.Update(1 / 60f);
+        Check(parried && b.PlayerHit.Text == "PARRIED!" && b.Player.Action == UnitAction.Recover && b.Player.Bounced && b.Player.Wish.X > 0.1f,
+            $"parried player recovers without movement freeze (act={b.Player.Action}, bounced={b.Player.Bounced}, wish={b.Player.Wish.X:0.00})");
+
         // 2. Crush weapon (axe/mace) deals 1.6x posture damage vs shield and triggers Guard Break at 0 stamina.
         var b2 = Battle.Empty(22);
         var axe = Troops.Get("huscarls").Clone(); axe.Leader = true;
