@@ -58,11 +58,13 @@ partial class BattleScreen
             }
             else
             {
+                tipUi.Begin(gd.Viewport, ms.Position, false);
+                DrawFirstPersonOverlay(tipUi);
+                tipUi.End();
                 hud.Draw();
                 if (Spectating) DrawSpectatorOverlay();
                 if (TipsHeld) return;
                 tipUi.Begin(gd.Viewport, ms.Position, ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released);
-                DrawFirstPersonOverlay(tipUi);
                 DrawKillOverlay(tipUi);
                 BeatCaption(tipUi);
                 DrawFirstFight(tipUi);

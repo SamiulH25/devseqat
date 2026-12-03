@@ -33,11 +33,17 @@ sealed partial class Hud
     int GroupOf(Squad s) => groupOf.TryGetValue(s, out var g) ? g : -1;
 
     readonly List<(Rectangle R, Squad S, int Slot)> armChips = new();
-    readonly List<(Unit U, float DistSq)> nearbyEnemies = new();
 
     void LayoutFight()
     {
-        player = new Rectangle(U(12), H - U(62), U(300), U(52));
+        var p = B.Player;
+        int vitalsH = U(13) + U(19) + U(12); // Header + HP + Stamina
+        if (p.Mounted) vitalsH += U(12);
+        if (B.AuraTier > 0) vitalsH += U(12);
+        vitalsH = Math.Max(U(50), vitalsH);
+        int ph = U(7) + vitalsH + U(6) + U(27) + U(7);
+        int pw = U(B.AuraTier > 0 && B.HasRelic ? 404 : 374);
+        player = new Rectangle(U(12), H - ph - U(10), pw, ph);
         groupOf = GroupsOf(B);
         var mine = Mine.Where(s => s.Alive > 0 && s.Works == null).ToList();
         int shown = Math.Min(9, mine.Count);
@@ -104,39 +110,261 @@ sealed partial class Hud
         ShadowL(word, sx + 7 * U(5) + U(6), sy + U(4), Paused ? Gold : Speed != 1 ? Warn : Gold, 1);
     }
 
-    /// Bottom left: minimal player vitals (HP, stamina, aura, horse) with no heavy box chrome during combat (Pillar 1 P1.2).
+    static string WeaponIconOf(UnitType t) => Look.GripOf(t.Look.Weapon) switch
+    {
+        Grip.Bow or Grip.Crossbow => "arrow",
+        Grip.Lance or Grip.Pole => "spear",
+        _ => t.HasShield ? "shield" : "sword",
+    };
+
+    static string ShortKey(string k) => k switch
+    {
+        "BACKSPACE" => "BKSP", "SPACE" => "SPC", "LSHIFT" => "SHF", "LCTRL" => "CTL", "LALT" => "ALT",
+        _ => k.Length > 4 ? k[..4] : k,
+    };
+
+    /// Bottom left: forged-brass Captain Unit Frame — portrait medallion with heraldry, clear vitals stack with dedicated
+    /// readouts, active status strip above, and a bottom loadout + ability tray.
     void Vitals()
     {
         var p = B.Player;
-        if (!p.Active) return;
-        int x = player.X, y = player.Y + U(6), bx = x + U(14), bw = U(164);
-        void Row(string icon, float frac, Color c, int h)
+        var chrome = UiChrome.For(sb.GraphicsDevice);
+        int cb = Math.Max(4, U(6));
+        bool alive = p.Active;
+        bool lowHp = alive && p.Hp < p.Type.MaxHp * 0.28f;
+        bool hurt = alive && B.Time - p.HurtAt < 1.6f;
+        float lowPulse = lowHp ? 0.5f + 0.5f * MathF.Sin(B.Time * 8f) : 0f;
+
+        Color frameCol = !alive ? Bad * 0.72f
+            : lowHp ? Color.Lerp(Kit.Gilt * 0.88f, Bad, 0.35f + lowPulse * 0.65f)
+            : B.AuraBlade ? Color.Lerp(Kit.Gilt, Style.Aura, 0.55f)
+            : Kit.Gilt * 0.9f;
+        chrome.Draw9(sb, player, UiChrome.PlateFill, 10, cb, Color.White * 0.95f);
+        chrome.Draw9(sb, player, UiChrome.PlateFrame, 10, cb, frameCol);
+
+        int px = Math.Max(1, U(1));
+        int pad = U(8);
+        int trayH = U(27);
+        int topH = player.Height - pad * 2 - trayH - U(6);
+
+        // 1. Left identity medallion: hanging heraldic banner in a recessed iron-and-gilt well.
+        int portW = U(50);
+        var port = new Rectangle(player.X + pad, player.Y + pad, portW, topH);
+        var arms = SideArms(0);
+        kit.VGrad(port, new Color(24, 25, 32), Kit.IronDark, 2);
+        int bwBan = port.Width - U(16);
+        int bhBan = port.Height - U(12);
+        kit.Banner(port.Center.X, port.Y + U(5), bwBan, bhBan, arms, alive ? B.Time * 1.8f : 0f);
+        if (!alive) Rect(port, Color.Black * 0.62f);
+        else if (hurt) Rect(port, Bad * (0.34f * Math.Clamp(1f - (B.Time - p.HurtAt) / 1.6f, 0f, 1f)));
+        Frame(port, !alive ? Bad * 0.8f : B.AuraBlade ? Style.Aura : lowHp ? Color.Lerp(Kit.GiltDark, Bad, lowPulse) : Kit.Gilt * 0.78f, px);
+
+        // 2. Right vitals stack: header + HP + Stamina + (Mount) + (Aura).
+        int vx = port.Right + U(9);
+        int vw = player.Right - pad - vx;
+        int y = player.Y + pad;
+
+        if (!alive)
         {
-            Rect(new Rectangle(bx - U(1), y - U(1), bw + U(2), h + U(2)), Color.Black * 0.72f);
-            kit.Gauge(new Rectangle(bx, y, bw, h), Math.Clamp(frac, 0, 1), c);
-            kit.Icon(icon, bx - U(12), y + (h - U(7)) / 2, c, 1);
-            y += h + U(4);
+            ShadowL(B.Options.PlayerWounded ? "CAPTAIN WOUNDED" : "CAPTAIN FALLEN", vx, y + U(2), Bad, 2);
+            ShadowL("YOUR WORD STILL REACHES THE LINE", vx, y + U(22), Dim, 1);
+            ShadowL($"[{Ctl.First(Act.CommandView)}] COMMAND VIEW", vx, y + U(34), Gold * 0.9f, 1);
+            string kt = $"{B.PlayerKills}";
+            ShadowR(kt, player.Right - pad, y + U(4), Kit.Parchment, 1);
+            kit.Icon("skull", player.Right - pad - TW(kt, 1) - U(10), y + U(4), Dim, 1);
+            return;
         }
-        Row("heart", p.Hp / p.Type.MaxHp, Bad, U(8));
-        Row("boot", p.Stamina / 100, B.Fevered ? Bad : Ok, U(5));
-        if (B.AuraTier > 0) Row("star", B.Aura / Battle.AuraMax, B.Quenched ? Bad : B.Spent ? Dim : Style.Aura, U(5));
-        if (p.Mounted) Row("horse", p.HorseHp / p.Horse!.Hp, HorseBright, U(5));
+
+        // Header row: identity + situational state on left, kill tally on right.
         bool lanceReady = Battle.CanCouch(p) && !p.Couched && p.Speed >= 5.0f && p.Cooldown <= 0;
         bool lanceRecover = Battle.CanCouch(p) && !p.Couched && p.Cooldown > 0.05f;
-        string hands = p.Couched ? $"LANCE COUCHED  [{Ctl.First(Act.Couch)} RAISE]"
-            : lanceRecover ? $"LANCE RECOVERING ({p.Cooldown:0.0}S)"
-            : lanceReady ? $"{B.PlayerWeapon.ToUpperInvariant()}  [{Ctl.First(Act.Couch)} COUCH]"
-            : B.PlayerWeapon.ToUpperInvariant() + (B.HasSecondWeapon ? $" ({Ctl.First(Act.SwapWeapon)})" : "");
-        ShadowL(hands, bx, y + U(1), p.Couched || lanceReady ? Gold : Color.White * 0.92f, 1);
-        if (p.Type.Ammo > 0) ShadowR($"{p.Ammo}", bx + bw, y + U(1), p.Ammo > 0 ? Gold : Bad, 1);
-        int rx = bx + bw + U(10), ry = player.Y + U(6);
-        bool ready = B.RallyCooldown <= 0;
-        kit.Icon("flag", rx, ry, ready ? Gold : Dim, 1);
-        ShadowL(ready ? $"{Ctl.Name(Act.Rally)}" : $"{B.RallyCooldown:0}S", rx + U(10), ry, ready ? Gold : Dim, 1);
-        kit.Icon("skull", rx, ry + U(12), Dim, 1);
-        ShadowL($"{B.PlayerKills}", rx + U(10), ry + U(12), Color.White * 0.9f, 1);
-        if (B.AuraTier > 0 && (B.AuraBlade ? "BLADE" : B.Quenched ? "QUENCHED" : B.Spent ? "SPENT" : "") is { Length: > 0 } aura)
-            ShadowL(aura, rx, ry + U(24), B.Quenched ? Bad : B.Spent ? Dim : Style.Aura, 1);
+        string stateTag = p.Couched ? "COUCHED"
+            : B.AuraBlade ? "AURA BLADE"
+            : hurt ? "UNDER BLOWS"
+            : p.Mounted ? (lanceReady ? "GALLOP" : "MOUNTED")
+            : "ON FOOT";
+        Color stateCol = p.Couched || lanceReady ? Gold
+            : B.AuraBlade ? Style.Aura
+            : hurt ? Bad
+            : Dim;
+
+        ShadowL("CAPTAIN", vx, y, Gold, 1);
+        int tagX = vx + TW("CAPTAIN", 1) + U(9);
+        Rect(new Rectangle(tagX - U(5), y + U(1), px, U(7)), Kit.GiltDark * 0.75f);
+        ShadowL(stateTag, tagX, y, stateCol, 1);
+
+        string killsTxt = $"{B.PlayerKills}";
+        ShadowR(killsTxt, player.Right - pad, y, Kit.Parchment, 1);
+        kit.Icon("skull", player.Right - pad - TW(killsTxt, 1) - U(13), y, Dim, 1);
+        y += U(13);
+
+        // Bar geometry: icon | bar | dedicated right readout column (no overlap with fills).
+        int readW = U(46);
+        int bx = vx + U(12);
+        int bw = vw - U(12) - readW - U(4);
+
+        // Primary HP bar
+        int hpH = U(13);
+        var hpRect = new Rectangle(bx, y, bw, hpH);
+        Color heartCol = lowHp ? Color.Lerp(Bad, Color.White, lowPulse * 0.45f) : Bad;
+        kit.Icon("heart", vx, y + (hpH - U(7)) / 2, heartCol, 1);
+        Bar(hpRect, p.Hp / MathF.Max(1f, p.Type.MaxHp), Bad, 0x101);
+        for (int q = 1; q <= 3; q++)
+            Rect(new Rectangle(hpRect.X + bw * q / 4, hpRect.Y + U(2), px, hpH - U(4)), Color.Black * 0.36f);
+        ShadowR($"{MathF.Max(0, p.Hp):0}/{p.Type.MaxHp:0}", player.Right - pad, y + U(3), lowHp ? Color.Lerp(Kit.Parchment, Bad, lowPulse * 0.6f) : Kit.Parchment, 1);
+        y += hpH + U(5);
+
+        void SubRow(string icon, float frac, Color c, int key, string readout, Color readCol, float? tickAt = null)
+        {
+            int h = U(7);
+            kit.Icon(icon, vx, y + (h - U(7)) / 2, c, 1);
+            var br = new Rectangle(bx, y, bw, h);
+            Bar(br, frac, c, key);
+            if (tickAt is float t)
+                Rect(new Rectangle(br.X + (int)(br.Width * t), br.Y + px, px, Math.Max(1, br.Height - px * 2)), Gold * 0.55f);
+            ShadowR(readout, player.Right - pad, y, readCol, 1);
+            y += h + U(5);
+        }
+
+        // Stamina (with 30-stamina Rally threshold tick)
+        string stamTxt = B.Fevered ? "FEVER" : $"{p.Stamina:0}";
+        Color stamCol = B.Fevered ? Bad : p.Stamina < 30 ? Warn : Style.Text * 0.85f;
+        SubRow("boot", p.Stamina / 100f, B.Fevered ? Bad : Ok, 0x102, stamTxt, stamCol, 0.30f);
+
+        // Mount HP (conditional)
+        if (p.Mounted)
+        {
+            float mFrac = p.HorseHp / MathF.Max(1f, p.Horse!.Hp);
+            string mTxt = p.Couched ? "COUCH" : $"{MathF.Max(0, p.HorseHp):0}";
+            Color mCol = mFrac < 0.3f ? Bad : p.Couched ? Gold : HorseBright;
+            SubRow("horse", mFrac, mFrac < 0.3f ? Bad : HorseBright, 0x104, mTxt, mCol);
+        }
+
+        // Aura (conditional)
+        if (B.AuraTier > 0)
+        {
+            Color aCol = B.Quenched ? Bad : B.Spent ? Dim : Style.Aura;
+            string aTxt = B.AuraBlade ? "BLADE" : B.Quenched ? "QUENCH" : B.Spent ? "SPENT" : $"TIER {B.AuraTier}";
+            SubRow("star", B.Aura / Battle.AuraMax, aCol, 0x103, aTxt, aCol);
+        }
+
+        // 3. Divider + Bottom Loadout & Active Abilities Tray
+        int divY = player.Bottom - pad - trayH - U(5);
+        Rect(new Rectangle(player.X + pad, divY, player.Width - pad * 2, px), Kit.GiltDark * 0.72f);
+        int trayY = divY + U(5);
+        int rx = player.Right - pad;
+
+        void AbilitySlot(int w, string key, string icon, string label, bool ready, bool active, Color accent, float cdFrac = 0f, string? subOverride = null)
+        {
+            rx -= w;
+            var r = new Rectangle(rx, trayY, w, trayH);
+            Color bg = active ? Kit.Mul(accent, 0.36f) : ready ? new Color(22, 23, 28) * 0.94f : new Color(14, 15, 18) * 0.88f;
+            Rect(r, bg);
+            if (cdFrac > 0f)
+                Rect(new Rectangle(r.X + px, r.Y + px, (int)((r.Width - px * 2) * Math.Clamp(cdFrac, 0f, 1f)), r.Height - px * 2), Kit.Mul(accent, 0.24f));
+            Frame(r, active ? accent : ready ? accent * 0.75f : Color.White * 0.16f, px);
+
+            string sk = ShortKey(key);
+            int kw = Math.Max(U(14), TW(sk, 1) + U(6));
+            int kh = U(12);
+            var kb = new Rectangle(r.X + U(3), r.Y + U(2), kw, kh);
+            Rect(kb, active || ready ? accent : Color.Black * 0.68f);
+            TextC(sk, kb.Center.X, kb.Y + (kh - U(7)) / 2, active || ready ? Kit.IronDark : Dim, 1);
+
+            kit.Icon(icon, r.Right - U(11), r.Y + U(4), active || ready ? accent : Dim * 0.7f, 1);
+            string bottomTxt = subOverride ?? label;
+            ShadowL(kit.Fit(bottomTxt, r.Width - U(6)), r.X + U(3), r.Bottom - U(11), active ? Color.White : ready ? Kit.Parchment * 0.94f : Dim, 1);
+            rx -= U(4);
+        }
+
+        // Relic slot (when carried)
+        if (B.HasRelic)
+        {
+            bool relReady = B.CannotRaise(p) == null;
+            var holy = new Color(255, 224, 140);
+            AbilitySlot(U(52), Ctl.Name(Act.Relic), "cross", relReady ? "RELIC" : "USED", relReady, false, holy);
+        }
+
+        // Aura Blade slot (when aura unlocked)
+        if (B.AuraTier > 0)
+        {
+            bool aReady = !B.Quenched && !B.Spent;
+            AbilitySlot(U(54), Ctl.First(Act.AuraBlade), "star", B.AuraBlade ? "LIT" : B.Quenched ? "QUENCH" : "BLADE", aReady, B.AuraBlade, Style.Aura);
+        }
+
+        // Rally slot (always present: shows cooldown fill & stamina gate)
+        bool rallyCd = B.RallyCooldown > 0.05f;
+        bool rallyReady = !rallyCd && p.Stamina >= 30f;
+        float rallyProg = rallyCd ? 1f - Math.Clamp(B.RallyCooldown / MathF.Max(1f, B.Options.RallyCooldown), 0f, 1f) : 0f;
+        string rallySub = rallyCd ? $"{B.RallyCooldown:0}S" : p.Stamina < 30f ? "STAM" : "RALLY";
+        AbilitySlot(U(54), Ctl.First(Act.Rally), "flag", "RALLY", rallyReady, false, Gold, rallyProg, rallySub);
+
+        // Weapon & Loadout slot (fills left side of tray)
+        int weapW = rx - (player.X + pad);
+        var wr = new Rectangle(player.X + pad, trayY, weapW, trayH);
+        bool highlight = p.Couched || lanceReady;
+        Rect(wr, highlight ? Kit.Mul(Gold, 0.24f) : new Color(18, 19, 24) * 0.92f);
+        Frame(wr, highlight ? Gold : Kit.GiltDark * 0.78f, px);
+
+        kit.Icon(WeaponIconOf(p.Type), wr.X + U(5), wr.Y + (wr.Height - U(7)) / 2, highlight ? Gold : Kit.Parchment, 1);
+        int wtx = wr.X + U(16);
+        string primName = p.Couched ? $"COUCHED [{ShortKey(Ctl.First(Act.Couch))}]"
+            : lanceRecover ? $"RECOVER {p.Cooldown:0.0}S"
+            : lanceReady ? $"{B.PlayerWeapon.ToUpperInvariant()} [{ShortKey(Ctl.First(Act.Couch))}]"
+            : B.PlayerWeapon.ToUpperInvariant().Replace(" AND ", " & ");
+        string ammoStr = p.Type.Ammo > 0 ? $" {p.Ammo}" : "";
+
+        if (B.HasSecondWeapon && weapW >= U(128))
+        {
+            bool secBlocked = p.Mounted && B.SecondaryType is { HasShield: false, Ammo: 0 };
+            string secAmmo = B.SecondaryAmmo > 0 ? $" {B.SecondaryAmmo}" : "";
+            string secTxt = $"[{ShortKey(Ctl.First(Act.SwapWeapon))}] {B.SecondaryWeapon.ToUpperInvariant().Replace(" AND ", " & ")}{secAmmo}";
+            int maxSecW = Math.Min(U(116), weapW / 2 + U(4));
+            string secFit = kit.Fit(secTxt, maxSecW);
+            int secW = TW(secFit, 1) + U(10);
+            var sr = new Rectangle(wr.Right - secW - U(3), wr.Y + U(4), secW, wr.Height - U(8));
+            Rect(sr, Color.Black * 0.52f);
+            Frame(sr, secBlocked ? Dim * 0.35f : Kit.GiltDark * 0.6f, px);
+            ShadowR(secFit, sr.Right - U(5), sr.Y + (sr.Height - U(7)) / 2, secBlocked ? Dim * 0.72f : Style.Text * 0.88f, 1);
+
+            int primMaxW = sr.X - wtx - U(4);
+            ShadowL(kit.Fit(primName + ammoStr, Math.Max(U(36), primMaxW)), wtx, wr.Y + (wr.Height - U(7)) / 2, highlight ? Gold : Kit.Parchment, 1);
+        }
+        else
+        {
+            ShadowL(kit.Fit(primName + ammoStr, Math.Max(U(36), wr.Right - wtx - U(4))), wtx, wr.Y + (wr.Height - U(7)) / 2, highlight ? Gold : Kit.Parchment, 1);
+        }
+
+        // 4. Floating Status & Condition Strip directly above the plate (only drawn when active).
+        DrawPlayerStatuses();
+    }
+
+    /// Compact status/condition pills floating cleanly above the player unit frame when any buff or debuff is active.
+    void DrawPlayerStatuses()
+    {
+        var p = B.Player;
+        if (!p.Active) return;
+        int x = player.X, y = player.Y - U(18), maxRight = player.Right + U(40);
+        void Pill(string icon, string text, Color col, bool debuff = false)
+        {
+            int pw = U(16) + TW(text, 1) + U(6);
+            if (x + pw > maxRight) return;
+            var r = new Rectangle(x, y, pw, U(14));
+            Rect(r, debuff ? Kit.Mul(col, 0.28f) * 0.92f : new Color(14, 16, 22) * 0.88f);
+            Frame(r, col * 0.85f, Math.Max(1, U(1)));
+            kit.Icon(icon, r.X + U(4), r.Y + U(3), col, 1);
+            ShadowL(text, r.X + U(14), r.Y + U(4), debuff ? Color.White : col, 1);
+            x += pw + U(4);
+        }
+
+        if (B.Mad) Pill("fire", "THE FLAME", Bad, debuff: true);
+        if (p.GuardBroken) Pill("shield", "GUARD BROKEN", Bad, debuff: true);
+        if (p.Poison > 0.1f) Pill("skull", $"POISON {p.Poison:0}", new Color(130, 215, 90), debuff: true);
+        if (B.Time < p.WebbedUntil) Pill("chain", "WEBBED", Warn, debuff: true);
+        if (B.Fevered) Pill("fire", "FEVER", Bad, debuff: true);
+        if (B.AuraBlade) Pill("star", "AURA BLADE", Style.Aura);
+        if (B.Riposting) Pill("sword", "RIPOSTE", Gold);
+        if (p.Couched) Pill("spear", "COUCHED", Gold);
     }
 
     /// Subtle mid-left control hint tag in default combat (hideable in Settings).
@@ -217,49 +445,6 @@ sealed partial class Hud
         Text(s, x, y, Color.Lerp(Color.Transparent, Gold, a), 2);
     }
 
-    /// Contextual nearby-only enemy health bars in Field View (Pillar 3 P3.3):
-    /// slim crimson bars above enemies within 10 m that are wounded or within 4.5 m in the player's aim cone (capped at 6).
-    void DrawNearbyEnemyBars()
-    {
-        var p = B.Player;
-        if (!p.Active || Deploying) return;
-        nearbyEnemies.Clear();
-        var fwd = new Vector2(MathF.Cos(CamYaw), MathF.Sin(CamYaw));
-        const float maxR2 = 10f * 10f;
-        const float coneR2 = 4.5f * 4.5f;
-        foreach (var u in B.Units)
-        {
-            if (u.Team != 1 || !u.Active || u.IsPlayer) continue;
-            var d = u.Pos - p.Pos;
-            float d2 = d.LengthSquared();
-            if (d2 > maxR2) continue;
-            bool damaged = u.Hp < u.Type.MaxHp - 0.5f;
-            bool inCone = d2 <= coneR2 && (d2 < 0.04f || Vector2.Dot(d / MathF.Sqrt(d2), fwd) > 0.65f);
-            if (!damaged && !inCone) continue;
-            nearbyEnemies.Add((u, d2));
-        }
-        if (nearbyEnemies.Count == 0) return;
-        nearbyEnemies.Sort((a, b) => a.DistSq.CompareTo(b.DistSq));
-        int count = Math.Min(6, nearbyEnemies.Count);
-        var vp = new Viewport(0, 0, W, H);
-        for (int i = 0; i < count; i++)
-        {
-            var u = nearbyEnemies[i].U;
-            float headY = (u.Mounted ? 2.78f : FirstPerson ? 1.78f : 2.12f) * u.Type.Size;
-            var sp = vp.Project(new Vector3(u.Pos.X, B.Terrain.Height(u.Pos) + headY, u.Pos.Y), Proj, View, Matrix.Identity);
-            if (sp.Z is <= 0 or >= 1) continue;
-            int bw = U(u.IsLeader ? 48 : 38), bh = U(u.IsLeader ? 6 : 5);
-            int bx = (int)sp.X - bw / 2, by = (int)sp.Y - bh - U(4);
-            if (bx < U(12) || bx + bw > W - U(12) || by < U(40) || by + bh > H - U(24)) continue;
-            float frac = Math.Clamp(u.Hp / MathF.Max(1f, u.Type.MaxHp), 0f, 1f);
-            var outer = new Rectangle(bx - U(1), by - U(1), bw + U(2), bh + U(2));
-            Rect(outer, new Color(14, 15, 19) * 0.94f);
-            int fillW = (int)MathF.Round(bw * frac);
-            if (fillW > 0) Rect(new Rectangle(bx, by, fillW, bh), new Color(204, 48, 44));
-            Frame(outer, u.IsLeader ? Kit.Gilt * 0.9f : new Color(102, 108, 122) * 0.95f, U(1));
-        }
-    }
-
     /// Contextual world interaction prompts near bottom-center (Pillar 3 P3.3):
     /// loose horse mount prompt with horse HP bar, siege engine prompt, couch lance, dismount, and look-orders.
     void DrawInteractPrompt()
@@ -335,13 +520,10 @@ sealed partial class Hud
         if (horseHpFrac is float hf)
         {
             int ix = px + U(10), gy = py + U(23);
-            Color hpCol = hf > 0.6f ? Ok : hf > 0.3f ? Warn : Bad;
-            kit.Icon("horse", ix, gy - U(1), Kit.Parchment, 1);
+            Color hpCol = hf > 0.3f ? HorseBright : Bad;
+            kit.Icon("horse", ix, gy - U(1), hpCol, 1);
             int gx = ix + U(13), gw = pw - U(24) - U(13);
-            var trough = new Rectangle(gx - U(1), gy - U(1), gw + U(2), U(8));
-            Rect(trough, new Color(22, 24, 30) * 0.92f);
-            kit.Gauge(new Rectangle(gx, gy, gw, U(6)), hf, hpCol);
-            Frame(trough, new Color(96, 102, 114) * 0.9f, U(1));
+            Bar(new Rectangle(gx, gy, gw, U(6)), hf, hpCol, 0x105);
         }
     }
 

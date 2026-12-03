@@ -105,6 +105,9 @@ public sealed partial class Battle
     /// The weapon you hold now and whether a second one waits (for the HUD).
     public string PlayerWeapon => WeaponName(Player.Type);
     public bool HasSecondWeapon => secondary != null;
+    public UnitType? SecondaryType => secondary == null ? null : (Player.Type == secondary ? primary : secondary);
+    public string SecondaryWeapon => SecondaryType is { } s ? WeaponName(s) : "";
+    public int SecondaryAmmo => SecondaryType is { Ammo: > 0 } ? sideAmmo : 0;
 
     static string WeaponName(UnitType t) => t.Look.Weapon switch
     {

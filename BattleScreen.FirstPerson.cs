@@ -63,7 +63,7 @@ partial class BattleScreen
         }
         wounds.RemoveAll(w => realTime - w.At > WoundShown || realTime < w.At);
         blots.RemoveAll(b => realTime - b.At > BlotLife || realTime < b.At);
-        hud.Wounds = on ? wounds : null;
+        hud.Wounds = !command && !deploying ? wounds : null;
         hud.FirstPersonPicked = firstPerson;
     }
 
@@ -167,25 +167,30 @@ partial class BattleScreen
     readonly List<Hurt> wounds = new();
     float hurtAt = -9, hurtHard;
 
-    /// A blow got through: the head snaps away from it, the side it came from burns, blood on the lens.
+    /// A blow got through: track impact flash & directional wound in all fight views; in first person also jolt the head/arms and splash the lens.
     void FirstPersonHurt(float lost)
     {
-        if (!IsFirstPerson) return;
+        if (command) return;
         var p = battle.Player;
-        float hard = Math.Clamp(lost / (p.Type.MaxHp * 0.25f), 0.25f, 1), shake = Settings.Current.CameraShake;
+        float hard = Math.Clamp(lost / (p.Type.MaxHp * 0.22f), 0.35f, 1f);
         wounds.Add(new Hurt(p.HitFrom, realTime, hard));
-        hurtAt = realTime; hurtHard = hard;
+        hurtAt = realTime;
+        hurtHard = MathF.Max(hurtHard * 0.45f, hard);
         var d = p.Pos - p.HitFrom;
         var f = Forward(yaw);
         float side = d.LengthSquared() < 1e-4f ? 0 : Vector2.Dot(Vector2.Normalize(d), RightOf(f));
+        hurtSide = -side; // side of screen the blow arrived from (-1 left, +1 right)
+        if (!IsFirstPerson) return;
+        float shake = Settings.Current.CameraShake;
         rig.Jolt(new Vector3(side * 0.8f, -0.7f, -0.8f) * hard, new Vector3(side * 70, -60, side * 80) * (hard * shake));
-        Splash(2 + (int)(hard * 4));
+        Splash(3 + (int)(hard * 5));
     }
 
     // ---------- on the screen ----------
 
     readonly List<(Vector2 Pos, float Size, int Cell, float At)> blots = new();
-    Texture2D? veilTex, blotTex;
+    Texture2D? veilTex, veinTex, sideTex, blotTex;
+    float hurtSide; // -1 left, 0 front/back, +1 right — drives directional crimson edge surge
 
     void Splash(int n)
     {
@@ -198,23 +203,189 @@ partial class BattleScreen
         }
     }
 
-    /// A dithered veil, clear in the middle, and four blots of blood on one strip, both as art pixels.
+    /// Stylized pixel-art bloody vignette (premultiplied RGBA for MonoGame AlphaBlend):
+    /// - veilTex: ragged blackened-crimson corner shadow (clear center, painterly dithered rim)
+    /// - veinTex: deep arterial corner veins, clotted blood smears & rim spatter droplets
+    /// - blotTex: four wet impact blots for the first-person lens
     void MakeVeil()
     {
         if (veilTex != null) return;
-        const int w = 160, h = 90;
+        const int w = 320, h = 180;
         var px = new Color[w * h];
+        var vR = new float[w * h];
+        var vG = new float[w * h];
+        var vB = new float[w * h];
+        var vA = new float[w * h];
         int[] bayer = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+
+        static float Hash2(int ix, int iy)
+        {
+            uint n = (uint)(ix * 374761393 + iy * 668265263);
+            n = (n ^ (n >> 13)) * 1274126177u;
+            return ((n ^ (n >> 16)) & 0xFFFF) / 65535f;
+        }
+        static float Noise(float x, float y)
+        {
+            int ix = (int)MathF.Floor(x), iy = (int)MathF.Floor(y);
+            float fx = x - ix, fy = y - iy;
+            fx *= fx * (3f - 2f * fx); fy *= fy * (3f - 2f * fy);
+            float a = Hash2(ix, iy), b = Hash2(ix + 1, iy), c = Hash2(ix, iy + 1), d = Hash2(ix + 1, iy + 1);
+            return MathHelper.Lerp(MathHelper.Lerp(a, b, fx), MathHelper.Lerp(c, d, fx), fy);
+        }
+
+        // 1. Ragged, uneven outer vignette (keeps the center combat zone clean, heavy in the corners).
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                float u = (x + 0.5f) / w * 2 - 1, v = (y + 0.5f) / h * 2 - 1;
-                float k = Math.Clamp((MathF.Sqrt(u * u * 0.8f + v * v * 0.9f) - 0.72f) / 0.55f, 0, 1);
-                float q = MathF.Floor(k * k * 6 + (bayer[(y & 3) * 4 + (x & 3)] + 0.5f) / 16) / 6;
-                px[y * w + x] = Color.White * MathF.Min(1, q);
+                float u = (x + 0.5f) / w * 2f - 1f, v = (y + 0.5f) / h * 2f - 1f;
+                float n1 = Noise(x * 0.04f, y * 0.04f) * 0.14f + Noise(x * 0.10f, y * 0.10f) * 0.06f;
+                float r = MathF.Sqrt(u * u * 0.88f + v * v * 1.06f) + n1 - 0.10f;
+                float k = Math.Clamp((r - 0.58f) / 0.54f, 0f, 1f);
+                float curve = k * k * (1.4f - 0.4f * k);
+                float dither = (bayer[(y & 3) * 4 + (x & 3)] + 0.5f) / 16f;
+                float q = MathF.Floor(curve * 12f + dither) / 12f;
+                px[y * w + x] = Color.White * MathF.Min(1f, q);
             }
         veilTex = new Texture2D(GraphicsDevice, w, h);
         veilTex.SetData(px);
+
+        // 2. Stylized deep-crimson corner smears, subtle arterial tendrils & rim spatter (stored straight, premultiplied on upload).
+        void Blend(int x, int y, float cr, float cg, float cb, float a)
+        {
+            if ((uint)x >= w || (uint)y >= h || a <= 0.01f) return;
+            int idx = y * w + x;
+            float oa = vA[idx];
+            float na = a + oa * (1f - a);
+            if (na <= 1e-4f) return;
+            vR[idx] = (cr * a + vR[idx] * oa * (1f - a)) / na;
+            vG[idx] = (cg * a + vG[idx] * oa * (1f - a)) / na;
+            vB[idx] = (cb * a + vB[idx] * oa * (1f - a)) / na;
+            vA[idx] = na;
+        }
+
+        void PaintDot(float cx, float cy, float rad, Color core, Color rim, float alpha)
+        {
+            int x0 = Math.Max(0, (int)MathF.Floor(cx - rad - 1)), x1 = Math.Min(w - 1, (int)MathF.Ceiling(cx + rad + 1));
+            int y0 = Math.Max(0, (int)MathF.Floor(cy - rad - 1)), y1 = Math.Min(h - 1, (int)MathF.Ceiling(cy + rad + 1));
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    float d = MathF.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+                    if (d > rad) continue;
+                    bool isRim = d > rad - 0.9f && rad > 1.25f;
+                    float fall = Math.Clamp((rad - d) / MathF.Max(0.55f, rad * 0.45f), 0.3f, 1f);
+                    var c = isRim ? rim : core;
+                    Blend(x, y, c.R / 255f, c.G / 255f, c.B / 255f, alpha * fall);
+                }
+        }
+
+        // Painterly clotted blood-smear halo clinging to the four corners & outer rim
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float u = (x + 0.5f) / w * 2f - 1f, v = (y + 0.5f) / h * 2f - 1f;
+                float n = Noise(x * 0.055f + 13f, y * 0.055f + 7f) * 0.24f + Noise(x * 0.14f, y * 0.14f) * 0.10f;
+                float r = MathF.Sqrt(u * u * 0.92f + v * v * 1.05f) + n - 0.17f;
+                if (r < 0.78f) continue;
+                float k = Math.Clamp((r - 0.78f) / 0.40f, 0f, 1f);
+                float dither = (bayer[(y & 3) * 4 + (x & 3)] + 0.5f) / 16f;
+                float q = MathF.Floor(k * k * 8f + dither) / 8f;
+                if (q <= 0.01f) continue;
+                // Deeper wine-black at the very edge, richer arterial red on the inner fringe
+                float cr = MathHelper.Lerp(0.52f, 0.22f, k);
+                float cg = MathHelper.Lerp(0.03f, 0.01f, k);
+                float cb = MathHelper.Lerp(0.04f, 0.02f, k);
+                Blend(x, y, cr, cg, cb, MathF.Min(0.82f, q * 0.85f));
+            }
+
+        var vrnd = new Random(4099);
+        void TraceVein(float sx, float sy, float ang, float len, float thick, int depth)
+        {
+            float cx = sx, cy = sy;
+            int steps = Math.Max(6, (int)(len * 1.25f));
+            for (int i = 0; i < steps; i++)
+            {
+                float t = i / (float)steps;
+                ang += (vrnd.NextSingle() - 0.5f) * (0.28f + 0.10f * depth);
+                cx += MathF.Cos(ang) * 0.9f;
+                cy += MathF.Sin(ang) * 0.9f;
+                // Stay tightly in the outer frame — never intrude into the center 70%
+                float u = cx / w * 2f - 1f, v = cy / h * 2f - 1f;
+                if (u * u * 0.88f + v * v * 1.04f < 0.62f) break;
+                float r = thick * (1f - t * 0.75f);
+                float a = (1f - t * 0.72f) * (depth == 0 ? 0.85f : 0.62f);
+                Color col = t < 0.4f ? new Color(88, 6, 10) : new Color(138, 12, 16);
+                PaintDot(cx, cy, MathF.Max(0.55f, r), col, new Color(36, 2, 5), a);
+                if (depth < 1 && i > 6 && i < steps - 5 && vrnd.NextSingle() < 0.11f)
+                {
+                    float fork = ang + (vrnd.Next(2) == 0 ? 1 : -1) * (0.38f + vrnd.NextSingle() * 0.35f);
+                    TraceVein(cx, cy, fork, len * 0.45f, MathF.Max(0.65f, r * 0.68f), depth + 1);
+                }
+            }
+        }
+
+        // 16 sculptural corner & rim veins creeping inward
+        for (int i = 0; i < 16; i++)
+        {
+            bool left = (i & 1) == 0, top = (i & 2) == 0;
+            float sx = i < 12 ? (left ? vrnd.NextSingle() * 34 : w - 1 - vrnd.NextSingle() * 34) : vrnd.NextSingle() * w;
+            float sy = i < 12 ? (top ? vrnd.NextSingle() * 24 : h - 1 - vrnd.NextSingle() * 24) : (top ? 0 : h - 1);
+            float toCenter = MathF.Atan2(h * 0.5f - sy, w * 0.5f - sx) + (vrnd.NextSingle() - 0.5f) * 0.45f;
+            TraceVein(sx, sy, toCenter, 22 + vrnd.NextSingle() * 18, i < 12 ? 1.85f : 1.3f, 0);
+        }
+
+        // Crisp dark-rimmed blood spatter droplets along the outer 15% rim
+        for (int i = 0; i < 42; i++)
+        {
+            float a = vrnd.NextSingle() * MathF.Tau;
+            float rad = 0.84f + vrnd.NextSingle() * 0.24f;
+            float sx = w * (0.5f + 0.5f * MathF.Cos(a) * rad);
+            float sy = h * (0.5f + 0.5f * MathF.Sin(a) * rad);
+            float sz = 1.2f + vrnd.NextSingle() * vrnd.NextSingle() * 3.0f;
+            PaintDot(sx, sy, sz, new Color(132, 10, 14), new Color(40, 2, 5), 0.88f);
+            for (int k = 0; k < 2; k++)
+            {
+                float da = a + MathF.PI + (vrnd.NextSingle() - 0.5f) * 1.2f;
+                float dd = sz + 1.5f + vrnd.NextSingle() * 3.8f;
+                PaintDot(sx + MathF.Cos(da) * dd, sy + MathF.Sin(da) * dd, 0.7f + vrnd.NextSingle() * 0.9f, new Color(148, 14, 16), new Color(46, 3, 6), 0.74f);
+            }
+        }
+        // Subtle dark blood drips from the upper corners
+        for (int i = 0; i < 10; i++)
+        {
+            float dx = i < 5 ? 6 + vrnd.NextSingle() * 72 : w - 78 + vrnd.NextSingle() * 72;
+            float dlen = 7 + vrnd.NextSingle() * 15;
+            for (int y = 0; y < (int)dlen; y++)
+            {
+                float t = y / dlen;
+                PaintDot(dx + MathF.Sin(y * 0.35f) * 0.45f, y, t > 0.82f ? 1.45f : 0.85f, new Color(118, 8, 12), new Color(38, 2, 5), 0.84f * (1f - t * 0.2f));
+            }
+        }
+
+        // Upload premultiplied RGBA so BlendState.AlphaBlend renders deep rich blood without bright pink halos.
+        var vx = new Color[w * h];
+        for (int i = 0; i < w * h; i++)
+        {
+            float a = Math.Clamp(vA[i], 0f, 1f);
+            vx[i] = new Color(
+                (byte)Math.Clamp(vR[i] * a * 255f, 0, 255),
+                (byte)Math.Clamp(vG[i] * a * 255f, 0, 255),
+                (byte)Math.Clamp(vB[i] * a * 255f, 0, 255),
+                (byte)Math.Clamp(a * 255f, 0, 255));
+        }
+        veinTex = new Texture2D(GraphicsDevice, w, h);
+        veinTex.SetData(vx);
+
+        // Seamless horizontal edge-fade gradient (64x1) for directional impact surges (zero hard cutoff).
+        const int sw = 64;
+        var spx = new Color[sw];
+        for (int x = 0; x < sw; x++)
+        {
+            float t = 1f - x / (float)(sw - 1);
+            spx[x] = Color.White * (t * t * t);
+        }
+        sideTex = new Texture2D(GraphicsDevice, sw, 1);
+        sideTex.SetData(spx);
         const int c = 24;
         var bl = new Color[c * 4 * c];
         var rnd = new Random(11);
@@ -238,26 +409,77 @@ partial class BattleScreen
         blotTex.SetData(bl);
     }
 
+    /// Visceral screen-edge blood vignette, low-HP heartbeat pulse, hit flash and (in first person) lens blood blots.
+    /// Drawn in fight view before the HUD so the world edges go crimson while the interface stays crisp.
     void DrawFirstPersonOverlay(Ui ui)
     {
-        if (!IsFirstPerson || Overlay) return;
-        MakeVeil();
+        if (command || Overlay || deploying) return;
         var p = battle.Player;
+        if (!p.Active) return;
+        MakeVeil();
         var all = new Rectangle(0, 0, ui.W, ui.H);
-        float hurt = Math.Clamp(1 - (realTime - hurtAt) / 0.55f, 0, 1) * hurtHard;
-        float low = Math.Clamp(1 - p.Hp / (p.Type.MaxHp * 0.35f), 0, 1);
-        if (low > 0) { float beat = (realTime % 0.95f) / 0.95f; low *= 0.40f + 0.28f * MathF.Max(MathF.Exp(-beat * 9), 0.7f * MathF.Exp(-MathF.Abs(beat - 0.24f) * 16)); }
-        float red = MathF.Max(hurt * 0.85f, low);
-        if (red > 0.01f) ui.Sb.Draw(veilTex!, all, new Color(150, 12, 14) * red);
-        float spent = Math.Clamp(1 - p.Stamina / 22, 0, 1) * 0.35f;
+        float viewScale = IsFirstPerson ? 1.0f : 0.72f;
+
+        // Sharp impact flash that decays over 0.85s after taking a blow
+        float hurtAge = realTime - hurtAt;
+        float hurt = hurtAge is >= 0f and < 0.85f ? MathF.Pow(1f - hurtAge / 0.85f, 1.5f) * hurtHard : 0f;
+
+        // Persistent low-HP bloody vignette creeping in below 45% HP, pulsing with lub-dub heartbeat below 35%
+        float hpFrac = p.Hp / MathF.Max(1f, p.Type.MaxHp);
+        float low = Math.Clamp((0.45f - hpFrac) / 0.35f, 0f, 1f);
+        float pulse = 0f;
+        if (low > 0f)
+        {
+            float beat = (realTime % 0.95f) / 0.95f;
+            pulse = MathF.Max(MathF.Exp(-beat * 9f), 0.72f * MathF.Exp(-MathF.Abs(beat - 0.22f) * 16f));
+        }
+
+        // 1. Deep blackened-crimson corner tunnel vision (painterly ragged vignette)
+        float darkBlood = Math.Clamp(MathF.Max(hurt * 0.55f, low * (0.58f + 0.28f * pulse)) * viewScale, 0f, 0.92f);
+        if (darkBlood > 0.01f)
+            ui.Sb.Draw(veilTex!, all, new Color(54, 4, 8) * darkBlood);
+
+        // 2. Crimson edge wash on impact + low-HP heartbeat swell
+        float crimsonWash = Math.Clamp(MathF.Max(hurt * 0.78f, low * (0.28f + 0.36f * pulse)) * viewScale, 0f, 0.88f);
+        if (crimsonWash > 0.01f)
+            ui.Sb.Draw(veilTex!, all, new Color(158, 12, 16) * crimsonWash);
+
+        // 3. Stylized arterial veins, creeping tendrils, rim spatter & corner drips — throbs slightly inward on heartbeat/hit!
+        float veinAlpha = Math.Clamp(MathF.Max(hurt * 0.95f, low * (0.52f + 0.48f * pulse)) * viewScale, 0f, 1f);
+        if (veinAlpha > 0.01f)
+        {
+            float throb = (low * pulse * 0.018f + hurt * 0.022f);
+            int growX = (int)(ui.W * throb), growY = (int)(ui.H * throb);
+            var vr = new Rectangle(-growX, -growY, ui.W + growX * 2, ui.H + growY * 2);
+            Color tint = Color.Lerp(new Color(185, 155, 155), Color.White, MathF.Max(pulse, hurt));
+            ui.Sb.Draw(veinTex!, vr, tint * veinAlpha);
+        }
+
+        // 4. Seamless directional crimson edge surge on the side the blow arrived from
+        if (hurt > 0.04f && MathF.Abs(hurtSide) > 0.15f)
+        {
+            int bandW = (int)(ui.W * 0.30f);
+            bool fromLeft = hurtSide < 0f;
+            var dst = fromLeft ? new Rectangle(0, 0, bandW, ui.H) : new Rectangle(ui.W - bandW, 0, bandW, ui.H);
+            var fx = fromLeft ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            ui.Sb.Draw(sideTex!, dst, null, new Color(195, 14, 18) * (hurt * MathF.Min(1f, MathF.Abs(hurtSide) * 1.3f) * 0.62f * viewScale), 0f, Vector2.Zero, fx, 0f);
+        }
+
+        // 5. Brief crimson flash on heavy impact
+        if (hurt > 0.30f)
+            ui.Rect(all, new Color(175, 12, 14) * ((hurt - 0.30f) * 0.20f * viewScale));
+
+        if (!IsFirstPerson) return;
+
+        float spent = Math.Clamp(1f - p.Stamina / 22f, 0f, 1f) * 0.38f;
         if (spent > 0.02f) ui.Sb.Draw(veilTex!, all, Color.Black * spent);
         int u = Math.Max(1, (int)MathF.Round(ui.H / 360f));
         foreach (var b in blots)
         {
-            float age = (realTime - b.At) / BlotLife, a = MathF.Min(1, (1 - age) * 1.8f);
+            float age = (realTime - b.At) / BlotLife, a = MathF.Min(1f, (1f - age) * 1.8f);
             int size = (int)(24 * b.Size) * u;
             var r = new Rectangle((int)(b.Pos.X * ui.W) - size / 2, (int)(b.Pos.Y * ui.H + age * 10 * u) - size / 2, size, size);
-            ui.Sb.Draw(blotTex!, r, new Rectangle(b.Cell * 24, 0, 24, 24), Color.White * (a * 0.9f));
+            ui.Sb.Draw(blotTex!, r, new Rectangle(b.Cell * 24, 0, 24, 24), Color.White * (a * 0.92f));
         }
     }
 

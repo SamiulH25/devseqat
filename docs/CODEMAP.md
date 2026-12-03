@@ -160,8 +160,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleBanner.cs (120 lines)
 - **Battle** (class, L10): SetupBanner:24, UpdateBanner:33, BannerFalls:57, RaiseBanner:69, LastStand:86, UpdateLastStand:100
 
-## BattleCaptain.cs (300 lines)
-- **Battle** (class, L7): Perk:24, ReleaseSwing:29, SetupCaptain:72, SwapWeapon:89, WeaponName:109, PlayerBow:116, AimTarget:157, Bash:176, CallHorse:204, UpdateCalledHorse:213, Fatigue:229, Tire:231, Strain:245, Resupply:252, ArcherSupply:268, SoftTarget:278, SoundRetreat:287
+## BattleCaptain.cs (303 lines)
+- **Battle** (class, L7): Perk:24, ReleaseSwing:29, SetupCaptain:72, SwapWeapon:89, WeaponName:112, PlayerBow:119, AimTarget:160, Bash:179, CallHorse:207, UpdateCalledHorse:216, Fatigue:232, Tire:234, Strain:248, Resupply:255, ArcherSupply:271, SoftTarget:281, SoundRetreat:290
 
 ## BattleChampion.cs (38 lines)
 - **Battle** (class, L7): SetupChampion:13, FoeBlade:17, UpdateChampion:19, FoeSoak:29
@@ -326,8 +326,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Debris.cs (164 lines)
 - **BattleScreen** (class, L7): ResetDebris:30, SpawnKillDebris:33, UpdateDebris:98, DrawDebris3D:151
 
-## BattleScreen.Draw.cs (1586 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:78, Total3DVerts:219, Total3DInstances:220, DrawBlobs:222, EaseFacings:264, Spray:280, SprayCone:293, Effects:308, AtmosphereFx:380, GroundSteps:426, BuildSprites:506, GatherArms:780, ArmsCell:788, EnsureSkinned:795, DrawUnits3D:803, LensFill:876, SpriteStates:879, DrawSpritesBasic:887, DrawSpritesShaded:897, DrawSoft:908, Line:922, G:923, OrderArrows:932, OrderArrowLines:934, FortressPointRings:950, Ring:961, DashedRing:972, SelectionBox:987, Band:1020, BeamQuad:1042, BattleTutorialRibbon:1068, TorchRow:1087, Precipitation:1097, Fall:1108, StakePoles:1131, units3DSink:1169, Stakes:1171, SpellColor:1206, Spells:1212, AuraGlow:1228, ChampionGlow:1237, PlayerGlow:1250, RouteDots:1265, PlanHook:1278, DrawLines:1308, Quad3:1441, DrawFootprintDisc:1448, DrawFormationFootprints:1463, DrawCommandBanner:1486
+## BattleScreen.Draw.cs (1588 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:221, Total3DInstances:222, DrawBlobs:224, EaseFacings:266, Spray:282, SprayCone:295, Effects:310, AtmosphereFx:382, GroundSteps:428, BuildSprites:508, GatherArms:782, ArmsCell:790, EnsureSkinned:797, DrawUnits3D:805, LensFill:878, SpriteStates:881, DrawSpritesBasic:889, DrawSpritesShaded:899, DrawSoft:910, Line:924, G:925, OrderArrows:934, OrderArrowLines:936, FortressPointRings:952, Ring:963, DashedRing:974, SelectionBox:989, Band:1022, BeamQuad:1044, BattleTutorialRibbon:1070, TorchRow:1089, Precipitation:1099, Fall:1110, StakePoles:1133, units3DSink:1171, Stakes:1173, SpellColor:1208, Spells:1214, AuraGlow:1230, ChampionGlow:1239, PlayerGlow:1252, RouteDots:1267, PlanHook:1280, DrawLines:1310, Quad3:1443, DrawFootprintDisc:1450, DrawFormationFootprints:1465, DrawCommandBanner:1488
 
 ## BattleScreen.Effects.cs (521 lines)
 - **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:146, MotionSmear:167, DrawKillOverlay:181, Kick:210, Shake:213, AddMark:230, LeaveMarks:240, DrawMarks:267, Stamp:292, Trample:301, MenMap:319, TrampleTexture:342, RearOf:359, BannerFalls:381, DrawFallingBanners:392, ResetCombatFx:413, AddSparkFlash:415, TrackSlashes:429, DrawCombatFx:452
@@ -357,8 +357,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **BattleScreen** (class, L9): BeginFirstFight:21, FirstFightFrame:51, LeaveFirstFight:74, DrawFirstFight:112, Pointer:141, LessonMarks:166
 - **BattleScreen** (class, L179): PlayLesson:183, StandForLesson:199, SetCommandIf:201
 
-## BattleScreen.FirstPerson.cs (331 lines)
-- **BattleScreen** (class, L9): SetPerspective:26, PickPerspective:38, WheelPerspective:41, StepFirstPerson:50, FirstPersonView:71, ReinHand:95, DrawFirstPersonViewmodel:102, FirstPersonFelt:141, Hurt:165, FirstPersonHurt:171, Splash:190, MakeVeil:202, DrawFirstPersonOverlay:241
+## BattleScreen.FirstPerson.cs (553 lines)
+- **BattleScreen** (class, L9): SetPerspective:26, PickPerspective:38, WheelPerspective:41, StepFirstPerson:50, FirstPersonView:71, ReinHand:95, DrawFirstPersonViewmodel:102, FirstPersonFelt:141, Hurt:165, FirstPersonHurt:171, Splash:195, MakeVeil:210, DrawFirstPersonOverlay:414
 
 ## BattleScreen.Gather.cs (128 lines)
 - **BattleScreen** (class, L9): Gathered:15, CasterOf:18, GatherFx:22, PlayCue:52, Sigil:61, Arc:105, GatherLights:119
@@ -1083,10 +1083,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Command.cs (164 lines)
 - **Hud** (class, L8): ReserveAt:17, ToMeAt:18, AutoFillAt:19, HornAt:20, HornToggleAt:21, AddAt:22, OverCommand:23, DivisionColour:30, Movable:38, LayoutCommand:40, Tray:61, SmallButton:103, DivisionRings:116
 
-## Hud.cs (813 lines)
+## Hud.cs (811 lines)
 - **Cmd** (enum, L7)
 - **MenuItem** (enum, L14)
-- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:148, MapButtonAt:151, DeckTitleAt:153, ButtonAt:154, MenuAt:155, PauseAt:156, SpeedAt:157, ModeAt:159, CaptainAt:160, MinimapAt:161, BannerAt:163, Over:171, Rect:178, Panel:181, Frame:183, Line:191, Bar:197, Text:200, TW:205, TextC:206, TextR:207, MoraleColor:209, GradeColor:235, RanksOf:236, PlanOf:237, AvgMorale:244, AvgMorale:251, Draw:260, DrawCommand:304, DrawFight:329, Strength:366, SideArms:377, CompanyArms:379, GoalLines:382, MapButtons:395, MinimapPanel:408, RelicBar:455, RelicSlot:463, SpellFan:475, OrderFlash:504, EffectMarks:515, Icon:533, Portrait:537, Crosshair:578, WheelPos:595, Banners:602, Banner:647, StateOf:749, FormationName:752, SquadTooltip:755, EnemyGlass:788
+- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:148, MapButtonAt:151, DeckTitleAt:153, ButtonAt:154, MenuAt:155, PauseAt:156, SpeedAt:157, ModeAt:159, CaptainAt:160, MinimapAt:161, BannerAt:163, Over:171, Rect:178, Panel:181, Frame:183, Line:191, Bar:197, Text:200, TW:205, TextC:206, TextR:207, MoraleColor:209, GradeColor:235, RanksOf:236, PlanOf:237, AvgMorale:244, AvgMorale:251, Draw:260, DrawCommand:304, DrawFight:329, Strength:364, SideArms:375, CompanyArms:377, GoalLines:380, MapButtons:393, MinimapPanel:406, RelicBar:453, RelicSlot:461, SpellFan:473, OrderFlash:502, EffectMarks:513, Icon:531, Portrait:535, Crosshair:576, WheelPos:593, Banners:600, Banner:645, StateOf:747, FormationName:750, SquadTooltip:753, EnemyGlass:786
 
 ## Hud.Deck.cs (501 lines)
 - **Hud** (class, L11): OrderInfo:14, ShapeOf:46, Shoots:52, Listening:64, ButtonCentre:76, LayoutDeck:83, LayoutOrders:121, TopBar:192, CaptainPlate:252, Unlearned:294, Lit:298, EngineDeck:313, OrderDeck:350, Cards:421
@@ -1094,8 +1094,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Divisions.cs (411 lines)
 - **Hud** (class, L8): WheelGoals:17, LayoutDivisions:20, LayoutGoals:34, DivisionAt:51, GoalAt:52, GoalCloseAt:53, DivisionTag:57, GoalTag:65, DivisionCards:67, StanceExplain:109, PostExplain:124, GoalPanel:133, DivisionTooltip:177, SergeantFieldBadge:197, GoalWheel:207, SergeantPennants:230, NamedMarks:248, BannerMark:303, FoeStandardMark:327, DivisionMarkers:342
 
-## Hud.Fight.cs (488 lines)
-- **Hud** (class, L11): ArmOf:19, GroupsOf:23, GroupOf:33, LayoutFight:38, ShadowL:53, ShadowR:59, ListenWord:62, FightTop:70, Vitals:108, ControlHints:143, SwingWords:161, ArmChips:172, OrderToast:206, DrawNearbyEnemyBars:222, DrawInteractPrompt:265, DrawSkillToasts:349, FightHints:381, Wheel:390, CaptainWheel:453
+## Hud.Fight.cs (670 lines)
+- **Hud** (class, L11): ArmOf:19, GroupsOf:23, GroupOf:33, LayoutFight:37, ShadowL:59, ShadowR:65, ListenWord:68, FightTop:76, WeaponIconOf:113, ShortKey:120, Vitals:128, DrawPlayerStatuses:343, ControlHints:371, SwingWords:389, ArmChips:400, OrderToast:434, DrawInteractPrompt:450, DrawSkillToasts:531, FightHints:563, Wheel:572, CaptainWheel:635
 
 ## Hud.Fights.cs (134 lines)
 - **Hud** (class, L11): SampleFights:22, Lost:45, FightLine:61, FightMarks:69, Swords:106, Dashed:127
@@ -1106,8 +1106,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Marked.cs (114 lines)
 - **Hud** (class, L9): MarkedMarks:11, VolleyRings:63, GroundRing:87, Chevron:103
 
-## Hud.Melee.cs (285 lines)
-- **Hud** (class, L9): BlowNumbers:16, Shadowed:42, Opponent:51, CombatReticle:79, RangedReticle:176, OpponentMark:242, DuelBars:259, Fighter:275
+## Hud.Melee.cs (294 lines)
+- **Hud** (class, L9): BlowNumbers:16, Shadowed:42, Opponent:51, CombatReticle:79, RangedReticle:176, OpponentMark:242, DuelBars:263, Fighter:283
 
 ## Hud.Overlays.cs (240 lines)
 - **Hud** (class, L7): SampleStrength:15, Overlay:24, MenuButtons:31, Menu:38, DrawVictoryBanner:50, Result:86, Well:119, Tally:129, StrengthChart:163, Help:176

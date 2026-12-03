@@ -194,7 +194,7 @@ sealed partial class Hud
         sb.Draw(font.Texture, a, font.White, c, MathF.Atan2(d.Y, d.X), new Vector2(0, 0.5f), new Vector2(d.Length(), w), SpriteEffects.None, 0);
     }
 
-    void Bar(Rectangle r, float frac, Color c) => kit.Bar(r, frac, c);
+    void Bar(Rectangle r, float frac, Color c, int? animKey = null) => kit.Bar(r, frac, c, animKey);
 
     // Text scales: 1 = small, 2 = normal, 4 = big (all times Ui).
     void Text(string s, float x, float y, Color c, int scale = 2)
@@ -343,9 +343,7 @@ sealed partial class Hud
         }
         else
         {
-            DrawNearbyEnemyBars();
             Vitals();
-            RelicBar();
             ArmChips();
             if (Div != null) SergeantFieldBadge();
             OpponentMark();
