@@ -1122,14 +1122,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapLife.Cairns.cs (44 lines)
 - **MapLife** (class, L7): SetCairns:13, BuildCairns:19
 
-## MapLife.cs (403 lines)
-- **MapLife** (class, L11): MapLife:68, WoodEdges:84, Hash:108, Update:113, UpdateHerds:127, Populate:141, Spawn:152, Within:177, Penned:182, Step:190, UpdateBirds:234, NewFlock:260, MakeFlock:270, Rotate:285, DrawFlock:308, Bird:333, DrawBeast:350
+## MapLife.cs (404 lines)
+- **MapLife** (class, L11): MapLife:68, WoodEdges:84, Hash:108, Update:113, UpdateHerds:127, Populate:141, Spawn:152, Within:177, Penned:182, Step:190, UpdateBirds:234, NewFlock:260, MakeFlock:270, Rotate:285, DrawFlock:308, Bird:333, DrawBeast:351
 
 ## MapLife.Field.cs (70 lines)
 - **MapLife** (class, L8): BattleHomes:14, FindRoosts:28, UpdateRoosts:47
 
-## MapLife.Holdouts.cs (199 lines)
-- **MapLife** (class, L7): SetHoldouts:25, SetBanditCamps:32, BuildHoldouts:38, DrawBanditCamp:44, DrawHoldout:102
+## MapLife.Holdouts.cs (243 lines)
+- **MapLife** (class, L7): SetHoldouts:25, SetBanditCamps:32, SetNests:41, DrawNest:48, Strand:71, BuildHoldouts:81, DrawBanditCamp:88, DrawHoldout:146
 
 ## MapLife.People.cs (507 lines)
 - **MapLife** (class, L10): FindPlaces:69, SetCaravans:77, UpdatePeople:90, PopulatePeople:129, NewPerson:165, Jitter:171, StepPerson:175, Lengths:212, Length:221, At:229, NearRoads:244, SpawnTraveller:252, StepTraveller:271, SpawnBoat:285, Shallows:305, SpawnSeaBoat:307, StepSeaBoat:318, BuildPeople:329, DrawPerson:349, DrawTraveller:369, DrawHorse:385, DrawCart:400, DrawBoat:427, DrawSeaBoat:455, DrawCaravan:470, Behind:491, Lit:506
@@ -1173,8 +1173,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Contracts.cs (349 lines)
 - **MapScreen** (class, L7): RealmTitle:15, ContractTab:19, EldersTab:87, DrawTurnInBanner:103, DrawContractDesk:122, DrawTurnInView:291
 
-## MapScreen.cs (1454 lines)
-- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:84, MapScreen:123, Prepared:138, Prepare:143, PlaceStateOf:152, Open:177, ShowResults:203, Pressed:211, Update:215, readonly:327, LaterTips:341, Pan:365, ScreenKeys:367, OpenScreen:375, Soundscape:386, CameFrom:480, Camera:482, Rename:506, Trails:519, MapPick:539, OnScreen:545, DistToSegment:560, OnScreenSpan:568, PickAt:576, ClickWorld:619, Ground:628, Draw:642, UpdateBearers:843, FinishLife:902, UpdateLife:909, BuildSprites:945, BuildSpritesInner:952, BuildUnits3D:959, DrawUnits3D:984, DrawSprites:995, BuildSmoke:1007, DrawSoft:1099, Surface:1113, G:1115, DrawLines:1117, MapWeather:1178, DrawMapAmbience:1201, Stage:1264
+## MapScreen.cs (1515 lines)
+- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:87, MapScreen:126, Prepared:141, Prepare:146, PlaceStateOf:155, Open:180, ShowResults:206, Pressed:214, Update:218, readonly:330, LaterTips:344, Pan:368, ScreenKeys:370, OpenScreen:378, Soundscape:389, CameFrom:483, Camera:485, Rename:509, Trails:522, MapPick:542, OnScreen:548, DistToSegment:563, OnScreenSpan:571, PickAt:579, ClickWorld:622, Ground:631, Draw:645, UpdateBearers:847, Follow:899, SetReveal:933, FinishLife:956, UpdateLife:963, BuildSprites:1001, BuildSpritesInner:1008, BuildUnits3D:1015, DrawUnits3D:1039, DrawSprites:1050, BuildSmoke:1062, DrawSoft:1154, Surface:1168, G:1170, DrawLines:1172, MapWeather:1239, DrawMapAmbience:1262, Stage:1325
 
 ## MapScreen.Dialogs.cs (243 lines)
 - **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:75, BeatPanel:143, GameOverPanel:170, StoryFaceRow:189, MenuPanel:215, SavesPanel:231
@@ -1185,8 +1185,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Encounter.Field.cs (390 lines)
 - **MapScreen** (class, L12): Tone:20, Hash:27, Noise:34, Fbm:43, Lit:46, GrassOf:52, DirtOf:59, EnsureBackdrop:64, FieldScene:232, GroundRing:257, Banners:269, FieldProps:289, Hut:350, FieldWeather:369
 
-## MapScreen.Event.cs (592 lines)
-- **MapScreen** (class, L9): BookOpen:16, BookWidth:22, BookPicH:23, EventFaces:27, ChoiceLines:54, LayChoice:59, EventPanel:71, PageHead:126, ChoiceRow:144, OutcomePage:182, EventScene:249, Village:305, Court:337, Camp:355, Road:375, Forest:407, Hills:431, Sea:448, Flame:471, SiteScene:493
+## MapScreen.Event.cs (625 lines)
+- **MapScreen** (class, L9): BookOpen:16, BookWidth:22, BookPicH:23, EventFaces:27, ChoiceLines:54, LayChoice:59, EventPanel:71, PageHead:126, ChoiceRow:144, OutcomePage:182, EventScene:249, BrokenWagon:309, Anvil:321, Village:338, Court:370, Camp:388, Road:408, Forest:440, Hills:464, Sea:481, Flame:504, SiteScene:526
 
 ## MapScreen.Fair.cs (143 lines)
 - **MapScreen** (class, L6): FairTab:8, HuntTab:63, SmuggleTab:123
@@ -1197,8 +1197,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Gatherings.cs (197 lines)
 - **MapScreen** (class, L7): DrawGatheringBadges:10, DrawAtlasGatherings:48, DrawFeastHallBar:84, DrawFiefHosting:98, SiteActivityPanel:112
 
-## MapScreen.Hud.cs (761 lines)
-- **MapScreen** (class, L8): SideColor:12, Allegiance:14, PartyColor:25, OutlawColor:27, OutlawIcon:44, DrawUi:60, Screen:133, Flags:155, Life:325, TopBar:345, Feed:364, Overview:396, CaptainPanel:431, NextChip:491, HudZones:512, BuffChips:524, RenownStep:541, Cards:543, Card:558, TierStrip:588, Hints:602, HelpPanel:625, Tooltip:659, Modal:743, Note:757
+## MapScreen.Hud.cs (763 lines)
+- **MapScreen** (class, L8): SideColor:12, Allegiance:14, PartyColor:25, OutlawColor:29, OutlawIcon:46, DrawUi:62, Screen:135, Flags:157, Life:327, TopBar:347, Feed:366, Overview:398, CaptainPanel:433, NextChip:493, HudZones:514, BuffChips:526, RenownStep:543, Cards:545, Card:560, TierStrip:590, Hints:604, HelpPanel:627, Tooltip:661, Modal:745, Note:759
 
 ## MapScreen.Inventory.cs (600 lines)
 - **MapScreen** (class, L8): InventoryPanel:24, MakeColour:41, KitDoll:48, PieceDetail:75, SmithRow:174, KitSlot:214, StorageEntry:253, BuildStorageEntries:255, BaggageGrid:314, StorageCell:366, StorageActions:455, BaggageTrainFooter:558
@@ -1426,9 +1426,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SettingsScreen.cs (235 lines)
 - **SettingsScreen** (class, L7): readonly:20, SettingsScreen:22, Update:24, Close:42, Draw:50
 
-## Shading.cs (394 lines)
+## Shading.cs (400 lines)
 - **Quality** (enum, L8)
-- **Shading** (class, L12): Source:44, FullAtlas:55, Shading:66, AimSun:160, Setup:206, Blank:241, Scene:248, PostToScreen:266, PixelPostToScreen:327, PixelCompositeTo:336, PixelPostTo:364, Dispose:389
+- **Shading** (class, L12): Source:44, FullAtlas:55, Shading:66, AimSun:162, Setup:211, Blank:247, Scene:254, PostToScreen:272, PixelPostToScreen:333, PixelCompositeTo:342, PixelPostTo:370, Dispose:395
 
 ## SkinnedMesh3D.cs (259 lines)
 - **VertexPNCTBW** (struct, L10)

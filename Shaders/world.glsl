@@ -84,8 +84,41 @@ vec3 ValleyMist(vec3 col, vec3 world)
     return mix(col, FogColor, mist);
 }
 #endif
+#ifndef SHADOW
+#ifdef FOLIAGE
+float Revealed(vec4 s)
+{
+    if (s.w <= 0.0) return 0.0;
+    vec3 r = normalize(vWorld - CameraPos);
+    float h = vWorld.y - s.y;
+    if (h < 0.15 || r.y > -0.1) return 0.0;
+    vec2 q = vWorld.xz + r.xz * (h / -r.y); // where this leaf covers the ground, seen from here
+    return 1.0 - smoothstep(0.75, 1.0, length(q - s.xz) / s.w);
+}
+#endif
+#endif
 void main()
 {
+#ifndef SHADOW
+#ifdef FOLIAGE
+    // Campaign map: leaves and trunks standing between the camera and a party or camp are thinned away (Reveal: xyz = a spot
+    // on the ground, w = the radius kept clear; 0 = unused), so nothing on the road is lost under a wood.
+    if (Field.y < 0.5 && (vUV.x > 0.0 || vUV.y > 0.05) && vUV.x < 50.0 && vNormal.y < 0.999)
+    {
+        float thinned = max(max(max(Revealed(Reveal0), Revealed(Reveal1)), max(Revealed(Reveal2), Revealed(Reveal3))),
+                            max(max(Revealed(Reveal4), Revealed(Reveal5)), max(Revealed(Reveal6), Revealed(Reveal7))));
+        if (thinned > 0.0)
+        {
+            vec2 rp = mod(floor(gl_FragCoord.xy), 4.0);
+            vec2 r1 = mod(rp, 2.0), r2 = floor(rp / 2.0);
+            if ((mod(2.0 * r1.x + 3.0 * r1.y, 4.0) * 4.0 + mod(2.0 * r2.x + 3.0 * r2.y, 4.0) + 0.5) / 16.0 < thinned * 0.88) discard;
+        }
+    }
+#endif
+#endif
+#ifdef SHADOW
+    if (vUV.y < -0.43 && vUV.y > -0.47) discard; // birds throw no shadow (MapLife.Bird)
+#endif
 #ifdef FOLIAGE
     // Command view: how far a tree's leaves are thinned away for lying well in front of the camera's focus (CutEye: xyz =
     // the camera, w = its distance to the focus across the ground, 0 = off). Shared by the sun's pass, so a thinned tree drops its shadow too.

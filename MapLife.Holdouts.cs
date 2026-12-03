@@ -10,11 +10,11 @@ sealed partial class MapLife
     readonly List<(int Id, Vector2 Pos, int Men, int Tier, Color Accent)> banditCamps = new();
 
     static readonly Color
-        GoblinEarth = new(82, 68, 50),
-        GoblinMud = new(66, 56, 42),
+        GoblinEarth = new(128, 106, 74),
+        GoblinMud = new(118, 99, 70),
         GoblinTimber = new(92, 68, 44),
-        GoblinHide = new(104, 80, 56),
-        GoblinHideDark = new(76, 60, 44),
+        GoblinHide = new(158, 120, 80),
+        GoblinHideDark = new(122, 94, 64),
         GoblinSkin = new(96, 120, 66),
         GoblinRag = new(68, 54, 42),
         GoblinBone = new(206, 198, 178),
@@ -35,8 +35,52 @@ sealed partial class MapLife
         banditCamps.AddRange(list);
     }
 
+    readonly List<(int Id, Vector2 Pos)> nests = new();
+
+    /// Spider nests on the map this frame.
+    public void SetNests(IEnumerable<(int Id, Vector2 Pos)> list)
+    {
+        nests.Clear();
+        nests.AddRange(list);
+    }
+
+    /// A spider nest: a grey web mat, silk strands drawn up to dead stumps, and clutches of pale egg sacs.
+    void DrawNest(int id, Vector2 pos)
+    {
+        var r = new Random(id * 53 + 7);
+        var silk = new Color(206, 208, 212);
+        mesh.Tag = Vector2.Zero;
+        Vector3 At(float a, float d, float up) { var p = pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * d; return new Vector3(p.X, t.Height(p) + up, p.Y); }
+        mesh.Blob(At(0, 0, -0.05f), new Vector3(3.4f, 0.14f, 3.4f), new Color(150, 150, 150), r, 0.2f);
+        for (int i = 0; i < 7; i++)
+        {
+            float a = i * MathF.Tau / 7 + r.NextSingle() * 0.4f;
+            var foot = At(a, 3.6f, -0.1f);
+            mesh.Box(foot, 0.22f, 0.22f, 1.5f + r.NextSingle(), a, new Color(70, 58, 48));
+            for (int k = -1; k <= 1; k++) Strand(foot + Vector3.Up * 1.5f, At(a + k * 0.45f + (r.NextSingle() - 0.5f) * 0.3f, 0.5f + r.NextSingle() * 1.4f, 0.12f));
+            Strand(foot + Vector3.Up * 1.1f, At(a + MathF.Tau / 7, 3.6f, 1.1f));
+        }
+        for (int i = 0; i < 9; i++)
+        {
+            var at = At(r.NextSingle() * MathF.Tau, 0.8f + r.NextSingle() * 1.8f, 0.25f);
+            mesh.Blob(at, new Vector3(0.36f, 0.44f, 0.36f), silk, r, 0.1f);
+        }
+    }
+
+    /// A thread of silk from a to c, thin as a ribbon.
+    void Strand(Vector3 a, Vector3 c)
+    {
+        var d = Vector3.Normalize(c - a);
+        var side = Vector3.Cross(d, Vector3.Up) * 0.025f;
+        var silk = new Color(176, 180, 186);
+        var tag = new Vector2(0, -0.45f); // no shadow
+        mesh.Raw(a - side, Vector3.Up, silk, tag); mesh.Raw(a + side, Vector3.Up, silk, tag); mesh.Raw(c + side, Vector3.Up, silk, tag);
+        mesh.Raw(a - side, Vector3.Up, silk, tag); mesh.Raw(c + side, Vector3.Up, silk, tag); mesh.Raw(c - side, Vector3.Up, silk, tag);
+    }
+
     void BuildHoldouts()
     {
+        foreach (var n in nests) DrawNest(n.Id, n.Pos);
         foreach (var h in holdouts) DrawHoldout(h.Id, h.Pos, h.Men, h.Tier);
         foreach (var c in banditCamps) DrawBanditCamp(c.Id, c.Pos, c.Men, c.Tier, c.Accent);
     }

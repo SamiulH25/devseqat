@@ -65,6 +65,9 @@ sealed partial class MapScreen
     readonly Dictionary<int, float> bearerY = new();
     readonly HashSet<int> bearerSeen = new();
     readonly List<int> bearerDrop = new();
+    /// The men (or beasts) following an outlaw or monster band's leader: more of them the bigger the band.
+    readonly Dictionary<int, Unit[]> escorts = new();
+    static readonly Vector2[] EscortSpots = { new(-2.4f, 1.9f), new(-2.4f, -1.9f), new(-4.4f, 0.4f), new(-4.6f, 3.4f) };
     int trailPruneTick;
     // Smart shadow map cache: skip re-rendering the 2048x2048 shadow map when camera, sun and scene haven't changed.
     bool shadowValid;
@@ -193,7 +196,7 @@ sealed partial class MapScreen
         lock (lifeLock) { lifeMesh = default; lifeFresh = false; }
         atlasIds = null;
         world.SetFog(260, 700);
-        bearers.Clear();
+        bearers.Clear(); escorts.Clear();
         focus = c.Player.Pos;
         follow = true;
         panel = PanelKind.None;
@@ -750,6 +753,7 @@ sealed partial class MapScreen
                 }
             }
             gd.Textures[1] = null;
+            SetReveal(sh);
             if (do3D)
             {
                 FrameProf.Begin("worldDraw");
@@ -852,7 +856,7 @@ sealed partial class MapScreen
                 var type = p.Kind switch
                 {
                     PartyKind.Player => Rules.CaptainType(C.Captain),
-                    PartyKind.Bandit => Troops.Get("brevon_fyrd"),
+                    PartyKind.Bandit => Troops.Get(p.Companies.OrderByDescending(k => k.Men).FirstOrDefault()?.Troop ?? "brevon_fyrd"),
                     PartyKind.Caravan => Troops.Get(p.Breed == "pilgrims" ? "brevon_fyrd" : "march_scouts"),
                     PartyKind.Monster => Troops.Get(Campaign.MonsterLeader(p) is { Length: > 0 } lead ? lead : "goblin"), // the beast that leads it
                     _ => Troops.Get(p.Tier >= 3 ? "knights" : "captain"),
@@ -867,8 +871,10 @@ sealed partial class MapScreen
                 bearers[p.Id] = u;
             }
             // A party in a town stands before its gate (on the near side as the map first faces), not on the roofs.
+            // One passing through is not drawn while inside the walls (its label still shows).
             var at = p.Pos;
-            if (!p.Moving && C.SettlementAt(p.Pos, 3) is { } s) at = C.Map.Plans.TryGetValue(s.Id, out var plan) ? plan.Doorstep : s.Pos + new Vector2(0, s.Kind == SettlementKind.Village ? -5.5f : -9.5f);
+            bool within = p.Moving && p != C.Player && C.SettlementAt(p.Pos, 8) is { Kind: not SettlementKind.Village };
+            if (!p.Moving && C.SettlementAt(p.Pos, p == C.Player ? 3 : 8) is { } s) at = C.Map.Plans.TryGetValue(s.Id, out var plan) ? plan.Doorstep : s.Pos + new Vector2(0, s.Kind == SettlementKind.Village ? -5.5f : -9.5f);
             var moved = at - u.Pos;
             bool moving = moved.LengthSquared() > 1e-6f && moved.LengthSquared() < 4;
             bool needY = moved.LengthSquared() > 1e-6f || !bearerY.ContainsKey(p.Id);
@@ -881,11 +887,59 @@ sealed partial class MapScreen
             u.Vel = moving ? new Vector2(MathF.Cos(p.Facing), MathF.Sin(p.Facing)) * 3 : Vector2.Zero;
             u.Anim += moving ? 0.08f : 0;
             u.Dead = false;
-            u.Fled = p.Down || p.Voyage.Count > 0; // at sea the ship is drawn, not the rider (MapLife.Ship)
+            u.Fled = within || p.Down || p.Voyage.Count > 0; // at sea the ship is drawn, not the rider (MapLife.Ship)
+            if (p.Kind is PartyKind.Bandit or PartyKind.Monster && !p.Lair) Follow(p, u);
         }
         bearerDrop.Clear();
         foreach (int id in bearers.Keys) if (!bearerSeen.Contains(id)) bearerDrop.Add(id);
-        foreach (int id in bearerDrop) { bearers.Remove(id); bearerY.Remove(id); }
+        foreach (int id in bearerDrop) { bearers.Remove(id); bearerY.Remove(id); escorts.Remove(id); }
+    }
+
+    /// Keep a band's followers behind its leader, of the troops it really has.
+    void Follow(Party p, Unit lead)
+    {
+        int n = Math.Clamp(p.Kind == PartyKind.Monster ? p.Men - 1 : p.Men / 15, 0, EscortSpots.Length);
+        if (!escorts.TryGetValue(p.Id, out var band) || band.Length != n)
+        {
+            var kinds = p.Companies.OrderByDescending(k => k.Men).Select(k => k.Troop).ToList();
+            if (kinds.Count == 0) return;
+            escorts[p.Id] = band = Enumerable.Range(0, n).Select(i =>
+            {
+                var type = Troops.Get(kinds[i % kinds.Count]);
+                var e = new Unit { Type = type, Team = 1, Palette = lead.Palette, Coat = (p.Id + i) % Style.Coats.Length };
+                if (type.Flying) e.Altitude = 1.2f;
+                return e;
+            }).ToArray();
+        }
+        var f = new Vector2(MathF.Cos(lead.Facing), MathF.Sin(lead.Facing));
+        float spread = p.Breed is "giant" or "troll" or "wurm" or "wyvern" or "griffon" ? 1.9f : 1; // great bodies need room
+        for (int i = 0; i < band.Length; i++)
+        {
+            var e = band[i];
+            e.Pos = lead.Pos + (f * EscortSpots[i].X + new Vector2(-f.Y, f.X) * EscortSpots[i].Y) * spread;
+            e.Facing = e.Heading = e.ViewFacing = e.ViewHeading = lead.ViewFacing;
+            e.Speed = lead.Speed; e.Vel = lead.Vel; e.Anim = lead.Anim + i * 0.37f; e.Fled = lead.Fled;
+        }
+    }
+
+    /// Every figure standing for a party: its leader and its followers.
+    IEnumerable<(Unit U, float Y)> Figures()
+    {
+        foreach (var (id, u) in bearers) yield return (u, bearerY.TryGetValue(id, out var y) ? y : terrain.Height(u.Pos));
+        foreach (var band in escorts.Values) foreach (var e in band) yield return (e, terrain.Height(e.Pos));
+    }
+
+    /// The spots the woods are thinned from: camps and bands nearest what the camera looks at.
+    void SetReveal(Shading sh)
+    {
+        int n = 0;
+        if (!bare)
+            foreach (var p in C.S.Parties.Where(p => !p.Down).OrderBy(p => p == C.Player ? -1 : Vector2.DistanceSquared(p.Pos, focus)).Take(sh.Reveal.Length))
+            {
+                var at = bearers.TryGetValue(p.Id, out var u) ? u.Pos : p.Pos;
+                sh.Reveal[n++] = new Vector4(at.X, terrain.Height(at), at.Y, p.Lair ? 7f : 5.5f);
+            }
+        while (n < sh.Reveal.Length) sh.Reveal[n++] = Vector4.Zero;
     }
 
     /// The map's birds and beasts move on (they flee the parties near them; crows find the dead). Their step and their mesh
@@ -924,6 +978,7 @@ sealed partial class MapScreen
         var holdouts = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "goblin").Select(p => (p.Id, p.Pos, p.Men, p.Tier)).ToList();
         var banditCamps = C.BanditCamps.Select(p => (p.Id, p.Pos, p.Men, p.Tier, OutlawColor(p))).ToList();
         var cloth = Style.Sides[Style.PaletteOf(C.SideOf(C.Player))].Cloth;
+        var nests = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "spider").Select(p => (p.Id, p.Pos)).ToList();
         var cairns = C.S.Cairns.Select(c => (c.Id, c.Pos, cloth)).ToList();
         var (step, at, zm, hour, quality, shaded) = (lifeDt, focus, zoom, (float)(C.S.Hours % 24), lifeQuality, shading != null && lifeQuality != Quality.Low);
         var mapLife = life;
@@ -933,6 +988,7 @@ sealed partial class MapScreen
             mapLife.SetCaravans(caravans);
             mapLife.SetHoldouts(holdouts);
             mapLife.SetBanditCamps(banditCamps);
+            mapLife.SetNests(nests);
             mapLife.SetCairns(cairns);
             mapLife.Ship = ship;
             mapLife.Update(step, at, zm, spots, carrion, hour, quality);
@@ -953,7 +1009,7 @@ sealed partial class MapScreen
     {
         sprites.N = 0;
         puppet.Begin(viewer);
-        if (!bare) foreach (var u in bearers.Values) if (!u.Fled) puppet.Draw(u, terrain.Height(u.Pos));
+        if (!bare) foreach (var (u, y) in Figures()) if (!u.Fled) puppet.Draw(u, y);
     }
 
     void BuildUnits3D(Matrix viewer, Matrix frustumVp, bool forSun)
@@ -966,10 +1022,9 @@ sealed partial class MapScreen
         float near2 = 120f * 120f, mid2 = 260f * 260f;
         float cullR = MathF.Max(160f, zoom * 3.8f), cullR2 = cullR * cullR;
         int drawn = 0;
-        foreach (var (id, u) in bearers)
+        foreach (var (u, y) in Figures())
         {
             if (u.Fled || Vector2.DistanceSquared(u.Pos, focus) > cullR2) continue;
-            float y = bearerY.TryGetValue(id, out var cy) ? cy : terrain.Height(u.Pos);
             var center = new Vector3(u.Pos.X, y + 2.5f, u.Pos.Y);
             if (unitFrustum.Contains(new BoundingSphere(center, 8f)) == ContainmentType.Disjoint) continue;
             float d2 = Vector3.DistanceSquared(center, eye);
@@ -1154,6 +1209,12 @@ sealed partial class MapScreen
             Ring(t, 2, pl.ChaseId >= 0 ? Style.Foe : Style.Accent);
         }
         Ring(pl.Pos, 3, Style.Accent);
+        foreach (var p in C.S.Parties)
+            if (p.Kind is PartyKind.Bandit or PartyKind.Monster && !p.Down && !p.Lair && C.InSight(p.Pos) && Vector2.DistanceSquared(p.Pos, focus) < trailCullR2 && bearers.TryGetValue(p.Id, out var bu) && !bu.Fled)
+            {
+                var col = p.Kind == PartyKind.Monster ? BeastColor : OutlawColor(p);
+                Ring(bu.Pos, 2.8f, col); Ring(bu.Pos, 3.0f, col);
+            }
         foreach (var sk in C.S.Skirmishes)
         {
             Ring(sk.Pos, 3.2f, Kit.Gilt * 0.85f);

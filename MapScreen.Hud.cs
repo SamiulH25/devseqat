@@ -24,6 +24,8 @@ partial class MapScreen
     };
     Color PartyColor(Party p) => p.Kind == PartyKind.Player ? Style.Accent : p.Kind == PartyKind.Bandit ? OutlawColor(p) : SideColor(C.SideOf(p));
 
+    static readonly Color BeastColor = new(190, 70, 190);
+
     Color OutlawColor(Party p)
     {
         if (p.CharId >= 0) return new Color(230, 68, 68);
@@ -260,7 +262,7 @@ partial class MapScreen
             bool seen = mine || C.InSight(p.Pos);
             if (!seen && zoom > 200) continue; // far out, unknown banners are only clutter
             string label = seen ? $"{p.Name.ToUpperInvariant()} {p.Men}" : "?";
-            bool outlaw = seen && p.Kind == PartyKind.Bandit;
+            bool beast = seen && p.Kind == PartyKind.Monster, outlaw = beast || seen && p.Kind == PartyKind.Bandit;
             int padW = outlaw ? ui.U(20) : ui.U(8);
             int w = ui.TW(label, 1) + padW;
             all.Add(new Label
@@ -273,11 +275,11 @@ partial class MapScreen
                     r.X = Math.Min(r.X, Math.Max(ui.U(4), ui.W - ui.U(4) - r.Width));
                     if (outlaw)
                     {
-                        var accent = OutlawColor(p);
+                        var accent = beast ? BeastColor : OutlawColor(p);
                         ui.Rect(r, new Color(24, 22, 20) * 0.90f);
                         ui.Rect(new Rectangle(r.X, r.Y, ui.U(3), r.Height), accent);
-                        if (p.Lair || p.CharId >= 0) ui.Frame(r, accent * 0.92f, ui.U(1));
-                        ui.Icon(OutlawIcon(p), r.X + ui.U(5), r.Y + ui.U(2), accent, 1);
+                        if (beast || p.Lair || p.CharId >= 0) ui.Frame(r, accent * 0.92f, ui.U(1));
+                        ui.Icon(beast ? "skull" : OutlawIcon(p), r.X + ui.U(5), r.Y + ui.U(2), accent, 1);
                         ui.TextPlain(text, r.X + ui.U(15), r.Y + ui.U(3), new Color(238, 232, 220), 1);
                     }
                     else
@@ -688,7 +690,7 @@ partial class MapScreen
             else if (p.Breed == "bear") linesOut.Add((p.Task == "rest" ? "ASLEEP IN ITS DEN" : p.Task == "hunt" ? "CHARGING" : "KEEPS ITS COUNTRY. DO NOT GO NEAR.", Style.Warn));
             else if (p.Kind == PartyKind.Monster && p.Task == "ravage" && p.RaidOn >= 0) linesOut.Add(($"OUT TO RAVAGE {C.SettlementById(p.RaidOn).Name.ToUpperInvariant()}", Style.Warn));
             else if (p.Kind == PartyKind.Monster && p.Task == "raid" && p.RaidOn >= 0) linesOut.Add(($"OUT TO PLUNDER {C.SettlementById(p.RaidOn).Name.ToUpperInvariant()}", Style.Warn));
-            linesOut.Add(($"{p.Men} MEN IN {p.Companies.Count} COMPANIES", Style.Text));
+            linesOut.Add(($"{p.Men} {(p.Kind == PartyKind.Monster ? "STRONG" : "MEN")} IN {p.Companies.Count} {(p.Companies.Count == 1 ? "COMPANY" : "COMPANIES")}", Style.Text));
             if (p != C.Player)
             {
                 float ratio = Rules.Strength(p) / MathF.Max(1, Rules.Strength(C.Player));

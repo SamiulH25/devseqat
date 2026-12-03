@@ -72,6 +72,8 @@ sealed class Shading : IDisposable
             Uniform.Mat4("ViewProj"), Uniform.Mat4("LightViewProj"), Uniform.Vec3("CameraPos"), Uniform.Vec3("SunDir"), Uniform.Vec3("SunColor"),
             Uniform.Vec3("SkyColor"), Uniform.Vec3("GroundColor"), Uniform.Vec3("FogColor"), Uniform.Vec4("FogParams"), Uniform.Vec4("MapFog"), Uniform.Vec4("ShadowParams"),
             Uniform.Float("Time"), Uniform.Vec4("Wind"), Uniform.Vec2("SpriteLight"), Uniform.Vec4("Field"), Uniform.Vec4("Look"), Uniform.Vec4("Torch"), Uniform.Float("Cut"), Uniform.Vec4("CutEye"), Uniform.Vec4("Palette"),
+            Uniform.Vec4("Reveal0"), Uniform.Vec4("Reveal1"), Uniform.Vec4("Reveal2"), Uniform.Vec4("Reveal3"),
+            Uniform.Vec4("Reveal4"), Uniform.Vec4("Reveal5"), Uniform.Vec4("Reveal6"), Uniform.Vec4("Reveal7"),
             Uniform.Vec4("Glow0"), Uniform.Vec4("Glow1"), Uniform.Vec4("Glow2"), Uniform.Vec4("Glow3"),
             Uniform.Vec4("GlowCol0"), Uniform.Vec4("GlowCol1"), Uniform.Vec4("GlowCol2"), Uniform.Vec4("GlowCol3"),
         };
@@ -194,6 +196,9 @@ sealed class Shading : IDisposable
     public float Cut;
     /// Command view: the camera (xyz) and its distance across the ground to what it looks at (w; 0 = off). Trees much nearer are thinned away.
     public Vector4 CutEye;
+    /// Campaign map: spots (xyz on the ground, w = radius) that foliage is thinned from in front of; zeros elsewhere.
+    public readonly Vector4[] Reveal = new Vector4[8];
+    static readonly string[] RevealNames = { "Reveal0", "Reveal1", "Reveal2", "Reveal3", "Reveal4", "Reveal5", "Reveal6", "Reveal7" };
     /// Fog start and end (the campaign map pushes them out for its far camera).
     public Vector2 Fog = new(Ironfield.World.FogStart, Ironfield.World.FogEnd);
     /// Active campaign-map focus mist: xy = focus on ground, z = clear inner radius, w = full-mist outer radius (0 = off).
@@ -225,6 +230,7 @@ sealed class Shading : IDisposable
         p["Torch"]?.SetValue(Torch);
         p["Cut"]?.SetValue(Cut);
         p["CutEye"]?.SetValue(CutEye);
+        for (int i = 0; i < 8; i++) p[RevealNames[i]]?.SetValue(Reveal[i]);
         for (int i = 0; i < 4; i++) { p[GlowNames[i]]?.SetValue(Glow[i]); p[GlowNames[i + 4]]?.SetValue(GlowCol[i]); }
         p["Palette"]?.SetValue(Looks.Palette);
         p["Look"]?.SetValue(new Vector4(Ironfield.Sky.Snow, NearDetail ? 1 : 0, Ironfield.Sky.Night, Ironfield.Sky.Rain));

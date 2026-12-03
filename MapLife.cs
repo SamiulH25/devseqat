@@ -342,7 +342,8 @@ sealed partial class MapLife
         Wing(p + fw * 0.9f, p - fw * 0.9f, p - side * 0.12f);
         void Wing(Vector3 a, Vector3 b, Vector3 c)
         {
-            mesh.Raw(a, Vector3.Up, col, Vector2.Zero); mesh.Raw(b, Vector3.Up, col, Vector2.Zero); mesh.Raw(c, Vector3.Up, col, Vector2.Zero);
+            var noShadow = new Vector2(0, -0.45f); // world.glsl: no shadow, or each bird stamps a black star on the ground
+            mesh.Raw(a, Vector3.Up, col, noShadow); mesh.Raw(b, Vector3.Up, col, noShadow); mesh.Raw(c, Vector3.Up, col, noShadow);
         }
     }
 

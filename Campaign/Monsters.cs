@@ -21,7 +21,7 @@ public partial class Campaign
     public int WolfPacksWanted => (int)MathF.Round(S.Provinces.Count(p => p.Kind is "Forest" or "Taiga") * B.WolfPacksPerForest);
     public IEnumerable<Party> WolfPacks => S.Parties.Where(p => p.Breed == "wolf" && !p.Down);
     /// What a breed is called, many of them ("goblins", "wolves").
-    public static string Plural(string breed) => breed switch { "wolf" => "wolves", "undead" => "undead", _ => breed + "s" };
+    public static string Plural(string breed) => breed switch { "wolf" => "wolves", "werewolf" => "werewolves", "harpy" => "harpies", "undead" => "undead", _ => breed + "s" };
     /// Night on the map (wolves hunt from dusk to dawn).
     bool Night => S.Hours % 24 is >= 20 or < 6;
     static readonly string[] PackNames = { "Grey Pack", "Black Pack", "Hollow Howlers", "Frost Fangs", "Moon Pack", "Ash Pack", "Red Maws",

@@ -21,7 +21,7 @@ partial class MapScreen
 
     int BookWidth() => Math.Min(ui.U(580), ui.W - ui.U(40));
     int BookPicH() => Math.Clamp(ui.H / 5, ui.U(84), ui.U(130));
-    int ProseH => ui.U(11);
+    int ProseH => ui.U(18);
 
     /// The faces of the cast, framed in the picture's corners: the man (or the lord) at the left, the other (or a companion) at the right.
     void EventFaces(Rectangle pic, PendingEvent pe)
@@ -64,8 +64,8 @@ partial class MapScreen
         string check = "";
         float odds = -1;
         if (ch.Check is CheckDef k) { odds = C.Odds(k, pe); check = C.CheckText(k, pe); }
-        var hint = ch.Hint != "" && why == "" ? ui.Wrap(C.Fill(ch.Hint, pe), cw - ui.U(18), 1) : new List<string>();
-        return new(i, ch, ui.Wrap(C.Fill(ch.Label, pe), labelW, 1), cost, check, odds, hint, why);
+        var hint = ch.Hint != "" && why == "" ? Prose(C.Fill(ch.Hint, pe), cw - ui.U(18), 1) : new List<string>();
+        return new(i, ch, Prose(C.Fill(ch.Label, pe), labelW, 2), cost, check, odds, hint, why);
     }
 
     void EventPanel()
@@ -73,7 +73,7 @@ partial class MapScreen
         if (C.EventOutcome is EventResult res) { OutcomePage(res); return; }
         if (C.S.Event is not PendingEvent pe || Campaign.EventOf(pe.Id) is not EventDef e) { panel = PanelKind.None; return; }
         int w = BookWidth(), cw = w - ui.U(48), lh = ProseH, small = ui.U(10), picH = BookPicH();
-        var prose = ui.Wrap(C.Fill(e.Text, pe), cw, 1);
+        var prose = Prose(C.Fill(e.Text, pe), cw, 2);
         var rows = C.OfferedChoices(pe).Select(x => LayChoice(x.Index, x.Choice, pe, cw)).ToList();
         var siteAct = pe.Site >= 0 ? C.SiteById(pe.Site) : null;
         bool hasSitePlay = siteAct != null && C.SiteReady(siteAct) && siteAct.Kind is "shrine" or "stones" or "ruin" or "battlefield";
@@ -84,7 +84,7 @@ partial class MapScreen
         int shown = ui.Scroll(r, BookOpen($"{pe.Id}:{pe.Soldier}:{pe.Lord}:{pe.Settlement}"));
         int x = r.X + ui.U(24), y = r.Y + ui.U(26);
         y = PageHead(r, x, y, cw, picH, shown, e.Id, C.Fill(e.Title, pe), pe);
-        foreach (var line in prose) { if (y + lh <= shown) ui.InkProse(line, x, y, Kit.InkDeep); y += lh; }
+        foreach (var line in prose) { if (y + lh <= shown) ui.InkProse(line, x, y, Kit.InkDeep, 2); y += lh; }
         y += ui.U(6);
         if (y + ui.U(4) <= shown) ui.Rect(new Rectangle(x, y, cw, ui.U(1)), Kit.Ink * 0.35f);
         y += ui.U(8);
@@ -146,15 +146,15 @@ partial class MapScreen
         bool able = c.Why == "";
         var hit = new Rectangle(x - ui.U(6), y - ui.U(3), cw + ui.U(12), c.Height(lh, small) + ui.U(4));
         bool hover = able && ui.Hover(hit);
-        ui.Rect(hit, Kit.Ink * (hover ? 0.14f : able ? 0.055f : 0.025f));
-        ui.Frame(hit, hover ? InkRed * 0.8f : Kit.Ink * (able ? 0.30f : 0.15f), ui.U(1));
+        ui.Rect(hit, Kit.Ink * (hover ? 0.28f : able ? 0.14f : 0.04f));
+        ui.Frame(hit, hover ? InkRed : Kit.Ink * (able ? 0.62f : 0.2f), ui.U(1));
         if (hover) ui.Rect(new Rectangle(hit.X, hit.Y, ui.U(3), hit.Height), InkRed * 0.85f);
         var ink = able ? Kit.InkDeep : InkFade;
         var cap = new Rectangle(x - ui.U(1), y + ui.U(1), ui.U(14), ui.U(12));
         ui.Rect(cap, able ? (hover ? InkRed : Kit.InkDeep * 0.82f) : Kit.Ink * 0.22f);
         ui.TextC($"{n + 1}", cap.Center.X, cap.Y + ui.U(2), able ? Kit.Parchment : InkFade, 1);
         int lx = x + ui.U(20), ly = y + ui.U(2);
-        foreach (var line in c.Label) { ui.InkProse(line, lx, ly, ink); ly += lh; }
+        foreach (var line in c.Label) { ui.InkProse(line, lx, ly, ink, 2); ly += lh; }
         if (c.Cost != "" && able) ui.Ink(c.Cost, x + cw - ui.TW(c.Cost, 1), y + ui.U(2), InkRed, 1);
         if (!able) { ui.Ink(c.Why.ToUpperInvariant(), lx, ly + ui.U(1), InkRed, 1); return false; }
         if (c.Check != "")
@@ -183,11 +183,11 @@ partial class MapScreen
     {
         var pe = res.Event;
         int w = BookWidth(), cw = w - ui.U(48), lh = ProseH, picH = BookPicH();
-        var prose = ui.Wrap(res.Text, cw, 1);
-        var chose = ui.Wrap(res.Choice, cw - ui.U(18), 1);
+        var prose = Prose(res.Text, cw, 2);
+        var chose = Prose(res.Choice, cw - ui.U(18), 1);
         var lines = res.Lines.Where(l => l.Text != "").ToList();
         int cols = lines.Count > 4 ? 2 : 1, lineRows = (lines.Count + cols - 1) / cols;
-        int h = ui.U(28) + picH + ui.U(30) + chose.Count * lh + ui.U(6) + (res.Odds >= 0 ? ui.U(20) : 0) + prose.Count * lh + ui.U(12)
+        int h = ui.U(28) + picH + ui.U(30) + chose.Count * ui.U(11) + ui.U(6) + (res.Odds >= 0 ? ui.U(20) : 0) + prose.Count * lh + ui.U(12)
             + lineRows * ui.U(14) + (res.More ? ui.U(16) : 0) + ui.U(52);
         h = Math.Min(h, ui.H - ui.U(12));
         ui.Dim(0.55f);
@@ -199,8 +199,8 @@ partial class MapScreen
         foreach (var line in chose)
         {
             string quoted = $"\"{line}\"";
-            if (Seen(y, lh)) ui.InkProse(quoted, r.Center.X - ui.TW(quoted, 1) / 2f, y, InkFade);
-            y += lh;
+            if (Seen(y, ui.U(11))) ui.InkProse(quoted, r.Center.X - ui.TW(quoted, 1) / 2f, y, InkFade);
+            y += ui.U(11);
         }
         y += ui.U(6);
         if (res.Odds >= 0)
@@ -218,7 +218,7 @@ partial class MapScreen
             if (Seen(y, ui.U(14))) { ui.Rect(pill, col * 0.12f); ui.Frame(pill, col * 0.55f, ui.U(1)); ui.Ink(tag, r.Center.X, y + ui.U(1), col, 1, cx: true); }
             y += ui.U(20);
         }
-        foreach (var line in prose) { if (Seen(y, lh)) ui.InkProse(line, x, y, Kit.InkDeep); y += lh; }
+        foreach (var line in prose) { if (Seen(y, lh)) ui.InkProse(line, x, y, Kit.InkDeep, 2); y += lh; }
         y += ui.U(8);
         if (lines.Count > 0 && Seen(y, ui.U(2))) ui.Rect(new Rectangle(x, y - ui.U(4), cw, ui.U(1)), Kit.Ink * 0.3f);
         int colW = cw / cols;
@@ -229,7 +229,7 @@ partial class MapScreen
             if (!Seen(ly, ui.U(12))) continue;
             var col = l.Sign > 0 ? InkGreen : l.Sign < 0 ? InkRed : Kit.Ink;
             if (l.Icon != "") ui.Icon(l.Icon, lx, ly, col, 1);
-            ui.Ink(Kit.Fit(ui, l.Text.TrimEnd('.'), colW - ui.U(16), 1), lx + ui.U(12), ly, col, 1);
+            ui.Ink(Kit.Fit(ui, l.Text.TrimEnd('.').ToUpperInvariant(), colW - ui.U(16), 1), lx + ui.U(12), ly, col, 1);
         }
         y += lineRows * ui.U(14) + ui.U(2);
         if (res.More) { if (Seen(y, lh)) ui.InkProse("This is not the end of it.", r.Center.X - ui.TW("This is not the end of it.", 1) / 2f, y, InkFade); y += ui.U(16); }
@@ -271,7 +271,9 @@ partial class MapScreen
             float cy = p.Y + p.Height * (0.18f + 0.13f * i);
             var cc = (day ? Color.White : new Color(120, 90, 110)) * (day ? 0.25f : 0.12f);
             if (cx < p.X + ui.U(12) || cx + ui.U(72) > p.Right) continue; // only inside the frame
-            for (int k = 0; k < 5; k++) ui.Disc(new Vector2(cx + ui.U(k * 12), cy + ui.U(MathF.Sin(k * 2.1f + i) * 2)), ui.U(6 + (k * 5 + i) % 6), cc);
+            ui.Rect(new Rectangle((int)cx + ui.U(14), (int)cy, ui.U(30 + i * 8), ui.U(2)), cc); // long flat banks, not bubbles
+            ui.Rect(new Rectangle((int)cx, (int)cy + ui.U(2), ui.U(62 + i * 5), ui.U(3)), cc);
+            ui.Rect(new Rectangle((int)cx + ui.U(22), (int)cy + ui.U(5), ui.U(46), ui.U(2)), cc * 0.7f);
         }
         int ground = p.Bottom - ui.U(22);
         var far = day ? new Color(92, 100, 110) : new Color(54, 30, 36);
@@ -294,11 +296,42 @@ partial class MapScreen
             default: Camp(p, ground, near, t); break;
         }
         ui.Hills(p, ground + ui.U(6), ui.U(4), 3.3f, near);
+        if (id == "broken_axle") BrokenWagon(p, ground);
+        if (id == "smith_offer") Anvil(p, ground);
         if (C.Winter) for (int i = 0; i < 60; i++)
             {
                 float fx = (i * 0.618f + t * 0.03f * (1 + i % 3)) % 1, fy = (i * 0.37f + t * 0.08f * (1 + i % 2)) % 1;
                 ui.Rect(new Rectangle(p.X + (int)(fx * p.Width), p.Y + (int)(fy * p.Height), ui.U(1), ui.U(1)), Color.White * 0.7f);
             }
+    }
+
+    /// A baggage wagon down on one corner, its wheel lying in the road.
+    void BrokenWagon(Rectangle p, int ground)
+    {
+        int x = p.X + p.Width * 2 / 5, y = ground + ui.U(8);
+        var wood = new Color(96, 66, 40); var dark = new Color(34, 24, 18);
+        for (int i = 0; i < 16; i++) ui.Rect(new Rectangle(x + ui.U(i * 4), y - ui.U(26) + ui.U(i), ui.U(5), ui.U(12)), i % 4 == 0 ? dark : wood); // the tilted bed
+        for (int i = 0; i < 14; i++) ui.Rect(new Rectangle(x + ui.U(4 + i * 4), y - ui.U(38) + ui.U(i) + ui.U(Math.Abs(i - 7) / 2), ui.U(5), ui.U(12)), new Color(180, 166, 134)); // its canvas
+        void Wheel(int wx, int wy) { ui.Disc(new Vector2(wx, wy), ui.U(10), dark); ui.Disc(new Vector2(wx, wy), ui.U(7), wood); ui.Disc(new Vector2(wx, wy), ui.U(2), dark); }
+        Wheel(x + ui.U(10), y - ui.U(9));
+        ui.Rect(new Rectangle(x + ui.U(72), y - ui.U(4), ui.U(24), ui.U(6)), dark); ui.Rect(new Rectangle(x + ui.U(75), y - ui.U(3), ui.U(18), ui.U(3)), wood); // the other, flat in the road
+    }
+
+    /// A smith's anvil on its block beside a glowing forge.
+    void Anvil(Rectangle p, int ground)
+    {
+        int x = p.X + p.Width * 2 / 5, y = ground + ui.U(16);
+        ui.Rect(new Rectangle(x - ui.U(20), y - ui.U(44), ui.U(120), ui.U(46)), new Color(46, 32, 24)); // the smithy's open front
+        ui.Rect(new Rectangle(x - ui.U(26), y - ui.U(50), ui.U(132), ui.U(7)), new Color(24, 16, 12));
+        var iron = new Color(30, 30, 36); var edge = new Color(150, 150, 164);
+        ui.Disc(new Vector2(x + ui.U(70), y - ui.U(16)), ui.U(26), Kit.Ember * 0.22f);
+        ui.Rect(new Rectangle(x + ui.U(56), y - ui.U(18), ui.U(30), ui.U(18)), new Color(72, 56, 50));
+        ui.Icon("fire", x + ui.U(64), y - ui.U(32), Kit.Ember, 2);
+        ui.Rect(new Rectangle(x + ui.U(8), y - ui.U(12), ui.U(18), ui.U(12)), new Color(86, 60, 38));
+        ui.Rect(new Rectangle(x + ui.U(12), y - ui.U(18), ui.U(10), ui.U(6)), iron);
+        ui.Rect(new Rectangle(x, y - ui.U(25), ui.U(34), ui.U(7)), iron);
+        ui.Rect(new Rectangle(x, y - ui.U(25), ui.U(34), ui.U(1)), edge);
+        ui.Rect(new Rectangle(x - ui.U(8), y - ui.U(24), ui.U(8), ui.U(3)), iron);
     }
 
     /// Houses with pitched roofs and a church tower; burning ones throw fire and smoke.
