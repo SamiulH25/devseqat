@@ -68,7 +68,7 @@ public static class BannerPresets
             // Qadir (a star in each upper corner and one in the point, all whole)
             D(Cloth, "gonfalon_point", "crescent_star", L("tile_star", Dark, Cloth, x: 0.2f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, x: 0.8f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, y: 0.82f, w: 0.28f), L("sun_face", Trim, Dark, y: 0.46f, w: 0.88f)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
             // Naryn
-            D(Cloth, "flame", "tamga", L("sun_wavy", Dark, x: 0.4f, w: 0.98f), L("horse_head", Trim, Dark, x: 0.4f, w: 0.68f)).With(d => d.Tails = "two_tails"),
+            D(Cloth, "flame", "tamga", L("sun_wavy", Dark, x: 0.4f, w: 0.98f), L("horse_head", Trim, Cream, x: 0.4f, y: 0.46f, w: 0.68f)).With(d => d.Tails = "two_tails"),
             // Brinemere
             D(Cloth, "great", "wheel", L("base_wavy", Dark), L("base_wavy", Trim, y: 0.64f), L("cog", Trim, Dark, y: 0.46f, w: 0.84f)).With(d => d.Hem = "plain"),
             // Tarn (the wheel sun in its own white roundel, so the cross does not swallow it)
