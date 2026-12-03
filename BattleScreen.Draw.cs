@@ -515,6 +515,8 @@ partial class BattleScreen
         if (do3D)
         {
             puppet3D!.Now = battle.Time;
+        Motion.Rain = battle.Weather.Rain;
+        tpDrawn = true;
             puppet3D.Winner = battle.Winner;
             puppet3D.FxPuppet = forSun ? null : puppet;
             puppet3D.BeginCamera(viewer);

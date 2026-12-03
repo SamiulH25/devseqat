@@ -128,7 +128,7 @@ sealed partial class BattleScreen
     readonly string? shotDir = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS") is { Length: > 0 } sd ? sd : null;
     // IRONFIELD_SHOTS_FROM=clash starts the script at the melee clashes (docs/archive/MELEE.md), =magic at the magic scenes,
     // =spectacle at the spectacle scenes (docs/archive/SPECTACLE.md), skipping the rest.
-    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "sergeants" => 117, "hud" => 125, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
+    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "thirdperson" => 370, "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "sergeants" => 117, "hud" => 125, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
     string? pendingShot;
     bool shotWheel, hudHidden;
     /// The captain's ring (hold its key in the fight view): open, held since, a choice waiting to go into the next input.
@@ -601,6 +601,8 @@ sealed partial class BattleScreen
         if (intro >= 0) { intro += dt; if (intro > IntroTime || LmbPressed || Inp.Keys().GetPressedKeyCount() > 0) intro = -1; }
         if (battle.Winner >= 0) ending = ending < 0 ? 0 : ending + dt;
         if (BrollActive) { deploying = false; paused = false; }
+        if (tpShots != null && !tpDrawn) return; // the strips step once a drawn frame, so the springs see every tick
+        tpDrawn = false;
         float scale = paused || menuOpen || helpOpen || deploying ? 0 : wheelOpen || capWheel ? RingTimeScale : 1; // the rings slow the field while you choose
         scale *= Speeds[speed];
         if (Ending && !pursuing) scale = 0.5f; // the last moments of the fight, slowed, before the result

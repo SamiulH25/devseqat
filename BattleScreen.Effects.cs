@@ -66,6 +66,7 @@ partial class BattleScreen
                 bool hasBlow = battle.Blows.Count > 0 && battle.Blows[^1] is { OnPlayer: false };
                 var hitBlow = hasBlow ? battle.Blows[^1] : default;
                 bool fatal = hasBlow && hitBlow.Fatal;
+                if (p.Type.Ammo <= 0 || !p.Charging) p.Motion?.Bite(p.Swing, fatal); // the blade checks in the flesh
                 bool heavy = hasBlow && (fatal || hitBlow.Amount >= hitBlow.Target.Type.MaxHp * 0.4f || p.Swing == AttackDir.Overhead || text.Contains("LANCE"));
                 bool boss = fatal && (hitBlow.Target.IsLeader || hitBlow.Target.Hero || hitBlow.Target.Type.Huge || hitBlow.Target.Type.Has("boss") || hitBlow.Target.Sergeant);
                 if (fatal)

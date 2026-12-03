@@ -1,4 +1,4 @@
-# Third person: animation overhaul (TP0-TP6; nothing built)
+# Third person: animation overhaul (TP0-TP6; built 2026-12-02, awaiting the owner's call)
 
 Owner's brief 2026-12-02: first person is the most immersive way to play; third person must be its equal.
 
@@ -70,3 +70,22 @@ than missing states.
 
 Side by side, a swing, a parry and a hit taken read as strongly from behind the captain as through his eyes (the
 owner's call), `tools/check.sh` passes and 1500 a side costs no noticeably more than before.
+
+## As built (2026-12-02)
+
+- **Layers** (`Motion.Body.cs`): underdamped springs read from the unit's own state (hit, guard taking a blow, bounce, clash,
+  guard break, start, stop, dodge, landing), applied in `Puppet3D` to every man near enough to have carried joints
+  (`Lod >= 0.36`, which is TP6's gate). Contact is read from the unit, not from `Battle.PlayerHit`, so soldiers get it too;
+  only the flesh bite on your own blade comes from the screen (`Motion.Bite`).
+- **Idle and gait**: breath (deeper and faster when tired), weight from leg to leg, glances, small gestures; heel-to-toe
+  roll, more shoulder counter-turn and arm swing.
+- **Soldiers (TP6)**: head, arms, hips, shoulders, breath and idle; no sprung spine (it broke `MotionFollowsFight`), and
+  breath and tiredness only at rest. Momentum and contact on their spine stay with the pose code.
+- **Blows**: curved paths between the same key poses for the captain only (`Puppet.Arc`; on soldiers they broke the no-snap rule of `MotionFollowsFight`), hips ahead of the hand, shield arm answering. The
+  sim's timing is unchanged. Deviation from TP3: no separate 3D point paths per grip; the four-number keys remain.
+- **Camera** (`BattleScreen.ThirdPerson.cs`): small turn and roll, by the camera shake setting; wider shoulder at blows.
+- **Blood**: blade and chest stain, washed by time and rain.
+- **Judging**: `IRONFIELD_SHOTS_FROM=thirdperson` saves six frames of each scenario (`tp-*.png`), one sim tick a drawn frame.
+- **Not done**: the black `IRONFIELD_ANIM` sheet on a desktop Wayland session did not reproduce under `xvfb-run` (where it
+  renders); not chased, since runs must not open a window. No separate rework of crossbow span or javelin paths. No lance-
+  specific contact beyond the shared springs.

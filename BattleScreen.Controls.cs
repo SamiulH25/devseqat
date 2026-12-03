@@ -595,6 +595,8 @@ partial class BattleScreen
         // Critically damped focus height (CR1/P3.1): eliminates terrain-ripple jitter while keeping 1:1 mouse-look responsiveness.
         float targetY = t.Height(p) + MathHelper.Lerp(mounted ? 2.42f : 1.65f, mounted ? 2.52f : 1.66f, fpK);
         float targetShoulder = MathHelper.Lerp(0.48f, 0.68f, Math.Clamp(fieldDist - 2.4f, 0, 1)); // close in it is a duel camera
+        bool atBlows = battle.Player.Action is UnitAction.Windup or UnitAction.Active || battle.Player.Charging;
+        if (atBlows && fieldDist < 5) targetShoulder += 0.16f; // the strike shows past your own back
         float targetSpeedPull = mounted ? Math.Clamp((MathF.Abs(battle.Player.Speed) - 4f) / 8f, 0f, 1f) * 0.42f : 0f;
         if (!camInit || shotDir != null)
         {
@@ -658,7 +660,7 @@ partial class BattleScreen
 
         proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(fov), GraphicsDevice.Viewport.AspectRatio, fpK > 0.5f ? 0.08f : 0.15f, 700);
         if (film != null) proj.M31 += filmShift;
-        view = FirstPersonView(y, pt, focus, k) ?? Matrix.CreateLookAt(eye, focus, FilmUp(focus - eye));
+        view = FirstPersonView(y, pt, focus, k) ?? Matrix.CreateLookAt(eye, focus, FilmUp(focus - eye)) * AnswerTheBody(dt, k);
         hud.CamYaw = y;
         hud.CamFocus = camFocus;
     }

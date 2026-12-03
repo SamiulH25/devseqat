@@ -6,7 +6,7 @@ namespace Ironfield;
 /// afresh from the sim each frame; this remembers the last one, so a change of action carries on from where the limbs are
 /// instead of snapping, the gait follows the ground really covered, and a body thrown by a blow is seen to fly there.
 /// Made and stepped by whoever draws the unit first at a new battle time (`Of`); later passes at that time reuse it.
-sealed class Motion
+sealed partial class Motion
 {
     /// How far a person's eyes are shut this moment: 0 open, 1 half, 2 shut. Each blinks every three to six seconds in his own
     /// time, one blink in five a double one; the dead close theirs as they fall (`dead` seconds ago, below 0 = alive).
@@ -68,6 +68,7 @@ sealed class Motion
             throwOff = Vector2.Zero; thrownTime = 0;
             action = u.Action; ActionTime = FullTime(u); Followed = u.Action == UnitAction.Recover;
             key = int.MinValue; dt = 0;
+            StepBody(u, now, 0, true);
             return;
         }
         dt = gap;
@@ -89,6 +90,7 @@ sealed class Motion
         }
         else if (u.ActionTimer > ActionTime) ActionTime = u.ActionTimer;
         changed = false;
+        StepBody(u, now, gap, false);
         if (!used) return;
         Array.Copy(shown, before, Channels);
         if (!moving) return;

@@ -167,7 +167,7 @@ sealed partial class Puppet
         float run = Math.Clamp((speed - 2.2f) / 2.5f, 0, 1); // 0 walking, 1 running
         float stride = MathF.Sin(u.DrawCycle * MathF.Tau);
         float leg = moving && !u.Mounted ? stride * (26 + 15 * run) : 0;
-        float swing = moving && !u.Mounted ? -stride * (11 + 16 * run) : 0; // arms swing against the legs
+        float swing = moving && !u.Mounted ? -stride * (u.IsPlayer ? 15 + 22 * run : 11 + 16 * run) : 0; // arms swing against the legs
         float bob = moving && !u.Mounted ? MathF.Abs(stride) * (0.03f + 0.04f * run) : 0;
         float vFwdNorm = 1f, vSideNorm = 0f;
         if (moving && !u.Mounted)
@@ -245,7 +245,7 @@ sealed partial class Puppet
         // The blow `f` of the way along: the arm, and the body thrown from the coil into the cut behind it.
         void Swung(float f)
         {
-            arm = Lerp(Told(raise, u.Swing), strike, f);
+            arm = Arc(Told(raise, u.Swing), strike, u.Swing, f, u.IsPlayer);
             leanZ += MathHelper.Lerp(WindLean(u.Swing) * 1.12f, 16f, f) * lean;
             leanX += MathHelper.Lerp(two ? 12.3f : 7.3f, two ? -10f : -5.5f, f) * side;
         }
@@ -273,7 +273,7 @@ sealed partial class Puppet
                 if (u.Bounced)
                 {
                     // Warband/Bannerlord weapon recoil: blade/axe kicks back off the shield or parry, then resets to guard.
-                    var midHit = Lerp(Told(raise, u.Swing), strike, MathF.Min(met, 0.6f));
+                    var midHit = Arc(Told(raise, u.Swing), strike, u.Swing, MathF.Min(met, 0.6f), u.IsPlayer);
                     var recoil = midHit with { Alpha = midHit.Alpha + 26f, Pitch = midHit.Pitch + 24f, Yaw = midHit.Yaw + side * 26f, Reach = midHit.Reach * 0.78f };
                     float rk = k < 0.22f ? Ease.Out(k / 0.22f) : 1f - Ease.InOut((k - 0.22f) / 0.78f);
                     arm = k < 0.22f ? Lerp(midHit, recoil, rk) : Lerp(idle, recoil, rk);
@@ -395,6 +395,21 @@ sealed partial class Puppet
         if (u.Action == UnitAction.Recover && two) crouch = MathF.Max(crouch, 0.25f); // the weight goes down into a big blow
         return Life(u, new Pose(leg, arm.Alpha, arm.Pitch, arm.Yaw, shield ? 85 : 15 + leg * 0.4f - swing * 0.6f, shield, false, leanX, leanZ, bob)
         { TwoHand = two && u.Action != UnitAction.Stagger, Crouch = crouch, Reach = arm.Reach, Knees = knees }, now, phase, moving);
+    }
+
+    /// The way of a blow from the top of the windup to its mark: a curve, not a straight line between them. A cut swings out wide
+    /// at arm's length, a chop goes up and over before it falls, a thrust drives straight. Same ends, same timing. The captain's only:
+    /// in a crowd the longer way made hands jump (MotionFollowsFight).
+    static Key Arc(Key from, Key to, AttackDir swing, float f, bool captain)
+    {
+        var k = Lerp(from, to, f);
+        float bow = captain ? 4 * Math.Clamp(f, 0, 1) * (1 - Math.Clamp(f, 0, 1)) : 0; // 0 at both ends, 1 half way
+        return swing switch
+        {
+            AttackDir.Thrust => k with { Alpha = k.Alpha - 6 * bow },
+            AttackDir.Overhead => k with { Alpha = k.Alpha + 18 * bow, Pitch = k.Pitch + 12 * bow, Reach = MathF.Min(1, k.Reach + 0.22f * bow) },
+            _ => k with { Alpha = k.Alpha - 8 * bow, Pitch = k.Pitch - 14 * bow, Reach = MathF.Min(1, k.Reach + 0.24f * bow) },
+        };
     }
 
     /// The top of a windup, drawn wider than the raise so the blow can be read.

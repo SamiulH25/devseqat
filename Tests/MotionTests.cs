@@ -5,6 +5,42 @@ namespace Ironfield;
 /// Self-tests of how bodies are drawn moving (Motion.cs): what is seen is what the sim does, and nothing snaps.
 public static partial class SelfTest
 {
+    static void BodyHasWeight()
+    {
+        var u = new Unit { Type = Troops.Get("men_at_arms"), Stamina = 100, EnemyDist = 40 };
+        u.Hp = u.Type.MaxHp;
+        float now = 10;
+        var m = Motion.Of(u, now);
+        void Run(int ticks) { for (int i = 0; i < ticks; i++) m = Motion.Of(u, now += 1 / 60f); }
+
+        // A blow from the front throws him back, overshoots as it comes home, and dies away.
+        u.HitFrom = u.Pos + u.Dir * 2; u.HitFlash = 0.15f; u.Hp -= u.Type.MaxHp * 0.3f;
+        float back = 0, over = 0;
+        for (int i = 0; i < 90; i++) { Run(1); u.HitFlash = MathF.Max(0, u.HitFlash - 1 / 60f); back = MathF.Min(back, m.Lean.X); over = MathF.Max(over, m.Lean.X); }
+        Check(back < -3 && over > 0.3f, $"struck from the front he goes back and rocks past ({back:0.0}, {over:0.0})");
+        Check(MathF.Abs(m.Lean.X) < 0.5f && m.Gore > 0.1f, "and settles, bloodied");
+
+        // Starting to run leans him into it, stopping rocks him back.
+        u.Vel = u.Dir * 4; Run(6);
+        Check(m.Lean.X > 1, $"he leans into a start ({m.Lean.X:0.0})");
+        Run(90); u.Vel = Vector2.Zero; Run(6);
+        Check(m.Lean.X < -1, $"and back out of a stop ({m.Lean.X:0.0})");
+
+        // At rest he shifts from leg to leg and settles; winded, he breathes harder.
+        float least = 0, most = 0, fresh = 0, spent = 0;
+        for (int i = 0; i < 1200; i++) { Run(1); least = MathF.Min(least, m.Weight); most = MathF.Max(most, m.Weight); fresh = MathF.Max(fresh, MathF.Abs(m.Breath)); }
+        Check(m.Still > 0.9f && least < -0.4f && most > 0.4f, "weight goes from one leg to the other at rest");
+        u.Stamina = 0; Run(300);
+        for (int i = 0; i < 300; i++) { Run(1); spent = MathF.Max(spent, MathF.Abs(m.Breath)); }
+        Check(m.Tired > 0.9f && spent > fresh * 1.8f, "a blown man heaves");
+
+        // A cut that bites checks the hand and reddens the blade; rain washes it.
+        m.Bite(AttackDir.Right, false); Run(3);
+        Check(m.Hand.X > 0.02f && m.BladeGore > 0.1f, "the blade drags and comes out red");
+        float red = m.BladeGore; Motion.Rain = 1; Run(120); Motion.Rain = 0;
+        Check(m.BladeGore < red, "rain washes it");
+    }
+
     static void MotionFollowsFight()
     {
         // A planted foot does not slide: while it is down it goes back exactly as fast as the body goes forward.
