@@ -20,7 +20,7 @@ sealed partial class Puppet3D
         var lm = kit.Resolve(look);
         var grip = Look.GripOf(look.Weapon);
         return (lm.OffHandForward && grip == Grip.Pole, lm.OffHandOffset,
-            u.Type.HasShield && lm.HasShield && grip is Grip.One or Grip.Lance or Grip.Pole && u.Type.HasShield && lm.HasShield);
+            u.HasShield && lm.HasShield && grip is Grip.One or Grip.Lance or Grip.Pole && u.HasShield && lm.HasShield);
     }
 
     /// `aura`: the lit blade's colour, or null.
@@ -39,7 +39,7 @@ sealed partial class Puppet3D
         WorldFrame(eye);
 
         var grip = Look.GripOf(look.Weapon);
-        bool bow = grip == Grip.Bow, two = grip is Grip.Two || grip is Grip.Pole or Grip.Lance && !u.Type.HasShield;
+        bool bow = grip == Grip.Bow, two = grip is Grip.Two || grip is Grip.Pole or Grip.Lance && !u.HasShield;
         bool shield = FpHold(u).Shield;
 
         void Arm(int side, Vector3 hand, Vector3 wrist)
@@ -56,7 +56,8 @@ sealed partial class Puppet3D
 
         // ---- the weapon hand ----
         bool thrownAway = grip == Grip.Thrown && !rig.Loaded;
-        Arm(1, rig.Hand, rig.Edge);
+        // With a drawn bow the draw hand sits back at the cheek beside the eye (off-screen, like KCD2) so it never blocks the sightline.
+        if (!bow || rig.Draw < 0.18f) Arm(1, rig.Hand, rig.Edge);
         Vector3 hilt = Pt(rig.Hand), line = Way(rig.Dir), edge = Way(rig.Edge);
         if (lm.Weapon.Length > 0 && !bow && !thrownAway)
         {
@@ -81,23 +82,77 @@ sealed partial class Puppet3D
         if (bow)
         {
             Arm(-1, rig.Off, Vector3.UnitY);
-            Vector3 at = Pt(rig.Off), pull = Pt(rig.Hand);
-            // Canted a little, as it is held to see past it.
-            Vector3 up = Way(new Vector3(0.24f, 1, 0)), rt = Way(new Vector3(1, -0.24f, 0));
+            Vector3 at = Pt(rig.Off);
+            float draw = rig.Loaded ? Math.Clamp(rig.Draw, 0f, 1f) : 0f;
+            // KCD2-style slim, nearly vertical warbow stave: gentle 12-deg cant at idle straightening to ~3 deg at full draw.
+            float cant = MathHelper.Lerp(0.20f, 0.04f, Math.Clamp(draw * 1.8f, 0f, 1f));
+            Vector3 up = Way(new Vector3(cant, 1f, 0f)), rt = Way(new Vector3(1f, -cant, 0f));
             var mesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow;
-            EmitLocal(Unstrung(mesh), at, rt, up, ahead, 0.9f, 0.86f, 0.9f);
-            Vector3 mid = rig.Loaded && rig.Draw > 0.02f ? pull : at - ahead * 0.17f;
-            foreach (float end in new[] { -0.6f, 0.6f }) Cord(at + up * end - ahead * 0.17f, mid, 0.0022f, new Vector3(0.86f, 0.82f, 0.70f));
+            EmitBentBow(Unstrung(mesh), at, rt, up, ahead, 0.52f, 0.82f, 0.54f, draw);
+
+            // Arrow shelf sits cleanly on the right side of the bow grip; nock pulls smoothly back toward the lower-right cheek
+            // so at full draw you sight straight down the wooden arrow shaft directly at the center reticle!
+            Vector3 shelf = at + up * 0.024f + rt * 0.022f;
+            Vector3 nockLocal = Vector3.Lerp(rig.Off + new Vector3(0.055f, -0.02f, -0.14f), new Vector3(0.052f, -0.138f, 0.17f), Ease.Out(draw));
+            Vector3 nock = Pt(nockLocal);
+
+            // Bowstring connects the flexed upper/lower tips cleanly to the nock (at idle/release, taut behind the stave).
+            float tipY = 0.56f * (1f - 0.07f * draw);
+            float tipBack = 0.10f + 0.09f * draw;
+            Vector3 strMid = draw > 0.02f ? nock : at - ahead * 0.10f;
+            if (draw < 0.75f) // near full draw the string is back beside the eye, out of the center lens
+                foreach (float end in new[] { -tipY, tipY })
+                    Cord(at + up * end - ahead * tipBack, strMid, 0.0016f, new Vector3(0.84f, 0.80f, 0.68f));
+
             if (rig.Loaded && kit.Arrow.Length > 0)
             {
-                var nock = rig.Draw > 0 ? pull : at - ahead * 0.2f;
-                var to = Vector3.Normalize(at + up * 0.02f - nock);
-                EmitWeapon(kit.Arrow, nock + to * 0.03f, to, up, false, 0.8f, 1, 0.8f);
+                Vector3 to = Vector3.Normalize(shelf - nock);
+                // Place the arrow so its shaft runs straight from the lower-right draw point right across the bow shelf toward the reticle!
+                EmitWeapon(kit.Arrow, nock, to, up, false, 0.72f, 0.92f, 0.72f);
             }
         }
         else if (two || grip == Grip.Crossbow) Arm(-1, rig.Off, rig.Dir);
         else if (shield) Buckler(u, lm, rig, Arm, Pt, Way);
         else if (u.Mounted) Arm(-1, rig.Off, Vector3.UnitY);
+    }
+
+    /// Emit a bow mesh with physically flexing upper & lower limbs pulled backward along `-fz` by `draw` (0..1).
+    void EmitBentBow(MeshKit3D.Vert[] bow, Vector3 pos, Vector3 rx, Vector3 uy, Vector3 fz, float sx, float sy, float sz, float draw)
+    {
+        if (draw <= 0.01f || bow.Length == 0) { EmitLocal(bow, pos, rx, uy, fz, sx, sy, sz); return; }
+        int len = bow.Length;
+        verts.Reserve(len);
+        var dst = verts.A;
+        int n = verts.N;
+        Vector3 wPos = W(pos);
+        Vector3 nR = WDir(rx), nU = WDir(uy), nF = WDir(fz);
+        float sRx = scale * sx, sUy = scale * sy, sFz = scale * sz;
+        var cols = palCols;
+        var patAlpha = PatAlpha;
+        for (int i = 0; i < len; i++)
+        {
+            ref readonly var v = ref bow[i];
+            float y = v.Pos.Y, ay = MathF.Abs(y);
+            float flex = ay > 0.08f ? (ay - 0.08f) * (ay - 0.08f) : 0f;
+            float vx = v.Pos.X;
+            float vy = y - MathF.Sign(y) * flex * 0.18f * draw;
+            float vz = v.Pos.Z - flex * 0.34f * draw;
+            var wp = wPos + nR * (vx * sRx) + nU * (vy * sUy) + nF * (vz * sFz);
+            if (ShadowOnly)
+            {
+                dst[n++] = new VertexPNCT(wp, Vector3.Up, Color.White, Vector2.Zero);
+                continue;
+            }
+            var wn = nR * v.Norm.X + nU * v.Norm.Y + nF * v.Norm.Z;
+            int m = v.MatId;
+            ref readonly var mc = ref cols[m];
+            int cr = (int)(mc.X * v.R); if ((uint)cr > 255u) cr = cr < 0 ? 0 : 255;
+            int cg = (int)(mc.Y * v.G); if ((uint)cg > 255u) cg = cg < 0 ? 0 : 255;
+            int cb = (int)(mc.Z * v.B); if ((uint)cb > 255u) cb = cb < 0 ? 0 : 255;
+            uint packed = (uint)(cr | (cg << 8) | (cb << 16) | (patAlpha[m] << 24));
+            dst[n++] = new VertexPNCT(wp, wn, new Color { PackedValue = packed }, new Vector2(v.U, v.V));
+        }
+        verts.N = n;
     }
 
     readonly Dictionary<MeshKit3D.Vert[], MeshKit3D.Vert[]> unstrung = new();

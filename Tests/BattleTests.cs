@@ -3043,5 +3043,39 @@ public static partial class SelfTest
         var rAfter = p.Result().Companies.Single(c => c.Id == 42);
         Check(rAfter.Fallen == 2 && rAfter.Fled == 2, $"after riding down 2 routers: 2 fallen, 2 fled (got {rAfter.Fallen}/{rAfter.Fled})");
     }
+
+    static void ShieldDamageAndBreak()
+    {
+        var b = Battle.Empty(930);
+        var defSquad = b.AddSquad(1, Troops.Get("manor_foot"), 1, new(0, 1.5f), 1, -Vector2.UnitY);
+        var axeSquad = b.AddSquad(0, Troops.Get("axemen"), 1, new(0, 0), 1, Vector2.UnitY);
+        var def = defSquad.Units[0];
+        var atk = axeSquad.Units[0];
+        Check(def.HasShield && def.ShieldMaxHp > 0 && def.ShieldHp == def.ShieldMaxHp, "shielded unit spawns with intact combat shield durability");
+
+        // Active block absorbs melee blow and damages shield; axes deal bonus shield-splitting damage.
+        float startSh = def.ShieldHp;
+        def.Action = UnitAction.Block; def.ActionTimer = 1f; def.BlockStart = -10f; def.GuardDir = AttackDir.Left;
+        atk.Swing = AttackDir.Left;
+        b.Hit(atk, def, 25f, ranged: false);
+        Check(def.ShieldHp < startSh - 30f, $"axe blow deals heavy shield damage ({startSh:0} -> {def.ShieldHp:0})");
+        Check(!def.ShieldBroken && def.HasShield, "shield stays intact while durability remains");
+
+        // Repeated heavy blows shatter the shield in combat: sets ShieldBroken, staggers defender, emits shield_break flash.
+        b.Flashes.Clear();
+        for (int i = 0; i < 8 && !def.ShieldBroken; i++)
+        {
+            def.Action = UnitAction.Block; def.ActionTimer = 1f; def.BlockStart = -10f; def.Stamina = 100f; def.Hp = def.Type.MaxHp;
+            b.Hit(atk, def, 35f, ranged: false);
+        }
+        Check(def.ShieldBroken && !def.HasShield && def.ShieldHp == 0f, "shield shatters at 0 durability and disables shield blocking");
+        Check(def.Action == UnitAction.Stagger && def.GuardBroken, "shattering shield staggers and guard-breaks defender");
+        Check(b.Flashes.Any(f => f.What == "shield_break"), "shattering shield emits shield_break splinter flash");
+
+        // Fresh battle spawns fresh intact shield (combat-only breaking: never destroys campaign gear).
+        var b2 = Battle.Empty(931);
+        var fresh = b2.AddSquad(1, Troops.Get("manor_foot"), 1, new(0, 0), 1, -Vector2.UnitY).Units[0];
+        Check(fresh.HasShield && !fresh.ShieldBroken && fresh.ShieldHp == fresh.ShieldMaxHp, "new battle starts with fresh intact shield");
+    }
 }
 

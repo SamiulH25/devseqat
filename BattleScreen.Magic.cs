@@ -112,6 +112,11 @@ partial class BattleScreen
             case "clash":
                 if (tag != "") { AddSparkFlash(at, radius, 0.25f, new Color(255, 245, 195)); break; }
                 AddRipple(at, radius, radius, 8f, col, 0.08f); AddRipple(at, 0.3f, radius * 1.6f, 0.6f, Color.White, 0.5f); Kick(0.3f); Beat(BeatKind.Clash, at, "THE CHAMPIONS CLASH"); break; // the ring the men give (MA7)
+            case "shield_break":
+                Spray(at, 1.15f, 18, new Color(138, 96, 54), 3.6f, 0.7f, 0.08f, false);
+                Spray(at, 1.15f, 6, new Color(175, 182, 192), 3.2f, 0.5f, 0.05f, false);
+                if (near < 18f) Kick(0.14f);
+                break;
             case "broken": Spray(at, 1.2f, 24, col, 5f, 0.5f, 0.06f, false); AddRipple(at, radius, 0.3f, 0.35f, Color.White); break; // a working shattered (MA5)
             case "spell:attack":
                 if (tag == "faith") { beams.Add(new Beam { At = at, Born = battle.Time, Life = 0.7f, Radius = MathF.Max(1, radius), Col = col }); Spray(at, 0.4f, 24, new Color(255, 244, 200), 3f, 0.7f, 0.08f, true); AddScar(at, MathF.Max(2, radius * 0.9f), ScarKind.Glass); }

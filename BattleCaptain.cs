@@ -121,8 +121,8 @@ public sealed partial class Battle
         var kind = Look.GripOf(p.Type.Look.Weapon);
         bool isCrossbow = kind == Grip.Crossbow;
         float draw = isCrossbow
-            ? 0.35f * (1f - 0.2f * BowEdge)
-            : MathF.Max(0.28f, p.Type.Windup * 1.75f / MathF.Max(0.5f, p.Type.Reload)) * (1f - 0.25f * BowEdge);
+            ? 0.35f * (1f - 0.2f * BowEdge - 0.08f * ArmsEdge)
+            : MathF.Max(0.28f, p.Type.Windup * 1.75f / MathF.Max(0.5f, p.Type.Reload)) * (1f - 0.25f * BowEdge - 0.12f * ArmsEdge);
         if (inp.Attack)
         {
             if (p.Ammo <= 0) { if (!p.Charging) PlayerHit = ("NO ARROWS: SWAP WEAPON OR GO TO THE WAGON", Time); p.Charging = true; return; }
@@ -143,6 +143,7 @@ public sealed partial class Battle
         float angSpread = (isCrossbow ? MathHelper.Lerp(0.022f, 0.007f, charge) : MathHelper.Lerp(0.055f, 0.011f, charge))
             * (sweetBow ? 0.65f : 1f)
             * (1f - 0.35f * BowEdge)
+            * (1f - 0.30f * ArmsEdge)
             * (Perk("SteadyAim") ? 0.7f : 1f)
             * (Perk("Deadeye") && charge >= 0.92f ? 0.25f : 1f)
             * (p.Mounted && !Perk("HorseArcher") ? (1f + 0.14f * MathF.Abs(p.Speed)) : 1f)

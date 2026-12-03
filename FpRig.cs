@@ -236,16 +236,36 @@ sealed class FpRig
         float wait = u.Cooldown;
         if (grip == Grip.Bow)
         {
-            offHand = Vector3.Lerp(new Vector3(-0.19f, -0.20f, 0.50f), new Vector3(-0.10f, -0.07f, 0.56f), Ease.InOut(pull * 2));
+            float raise = Ease.InOut(Math.Clamp(pull * 2.0f, 0f, 1f));
+            // KCD2-style bow framing: low & unobtrusive at idle; extends forward from bottom-left to sight straight down the arrow.
+            Vector3 idleOff = new(-0.22f, -0.44f, 0.46f);
+            Vector3 aimOff  = new(-0.045f, -0.115f, 0.68f);
+            offHand = Vector3.Lerp(idleOff, aimOff, raise);
             if (pull > 0)
             {
-                float shake = MathF.Max(0, pull - 0.96f) * 0.10f; // held past the sweet spot the arms tremble
-                offHand += new Vector3(MathF.Sin(clock * 31), MathF.Sin(clock * 37), 0) * shake;
-                hand = Vector3.Lerp(offHand + new Vector3(0.03f, -0.005f, -0.20f), new Vector3(0.11f, -0.10f, 0.14f), Ease.Out(pull));
+                float shake = MathF.Max(0, pull - 0.94f) * 0.045f; // subtle overdraw tremor past the sweet spot
+                offHand += new Vector3(MathF.Sin(clock * 29), MathF.Sin(clock * 35), 0) * shake;
+                // Draw hand starts near the grip/nock and pulls cleanly back to the cheek below/right of the eye.
+                Vector3 nockStart = offHand + new Vector3(0.08f, -0.02f, -0.14f);
+                Vector3 cheekAnchor = new(0.095f, -0.155f, 0.12f);
+                hand = Vector3.Lerp(nockStart, cheekAnchor, Ease.Out(pull));
                 return (40, 0.09f, pull);
             }
-            if (wait > 0.16f || u.Ammo <= 0) { hand = new Vector3(0.38f, -0.46f, 0.12f); return (41, 0.13f, 0); } // back to the quiver
-            hand = offHand + new Vector3(0.03f, -0.005f, -0.20f);
+            if (u.Action == UnitAction.Recover && wait > 0.10f)
+            {
+                // Crisp release kick: bow dips slightly right/down and settles.
+                offHand = new Vector3(-0.01f, -0.16f, 0.66f);
+                hand = new Vector3(0.24f, -0.22f, 0.04f);
+                return (41, 0.06f, 0);
+            }
+            if (wait > 0.05f || u.Ammo <= 0)
+            {
+                // Low bow while nocking the next arrow from the quiver.
+                offHand = new Vector3(-0.18f, -0.38f, 0.48f);
+                hand = new Vector3(0.32f, -0.46f, 0.14f);
+                return (41, 0.14f, 0);
+            }
+            hand = idleOff + new Vector3(0.10f, -0.04f, -0.12f);
             return (42, 0.16f, 0);
         }
         if (grip == Grip.Crossbow)

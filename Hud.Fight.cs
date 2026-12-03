@@ -38,6 +38,7 @@ sealed partial class Hud
     {
         var p = B.Player;
         int vitalsH = U(13) + U(19) + U(12); // Header + HP + Stamina
+        if (p.Type.HasShield && p.ShieldMaxHp > 0f) vitalsH += U(12);
         if (p.Mounted) vitalsH += U(12);
         if (B.AuraTier > 0) vitalsH += U(12);
         vitalsH = Math.Max(U(50), vitalsH);
@@ -231,6 +232,15 @@ sealed partial class Hud
         Color stamCol = B.Fevered ? Bad : p.Stamina < 30 ? Warn : Style.Text * 0.85f;
         SubRow("boot", p.Stamina / 100f, B.Fevered ? Bad : Ok, 0x102, stamTxt, stamCol, 0.30f);
 
+        // Shield durability (conditional: shown while carrying a shield in combat)
+        if (p.Type.HasShield && p.ShieldMaxHp > 0f)
+        {
+            float sFrac = p.ShieldBroken ? 0f : p.ShieldHp / p.ShieldMaxHp;
+            Color sCol = p.ShieldBroken ? Bad : sFrac < 0.30f ? Warn : new Color(176, 190, 208);
+            string sTxt = p.ShieldBroken ? "BROKEN" : $"{MathF.Ceiling(p.ShieldHp):0}";
+            SubRow("shield", sFrac, sCol, 0x106, sTxt, sCol);
+        }
+
         // Mount HP (conditional)
         if (p.Mounted)
         {
@@ -358,6 +368,7 @@ sealed partial class Hud
         }
 
         if (B.Mad) Pill("fire", "THE FLAME", Bad, debuff: true);
+        if (p.ShieldBroken) Pill("shield", "SHIELD BROKEN", Bad, debuff: true);
         if (p.GuardBroken) Pill("shield", "GUARD BROKEN", Bad, debuff: true);
         if (p.Poison > 0.1f) Pill("skull", $"POISON {p.Poison:0}", new Color(130, 215, 90), debuff: true);
         if (B.Time < p.WebbedUntil) Pill("chain", "WEBBED", Warn, debuff: true);

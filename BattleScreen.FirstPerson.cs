@@ -540,13 +540,14 @@ partial class BattleScreen
         {
             bool ranged = Look.GripOf(w) is Grip.Bow or Grip.Crossbow or Grip.Thrown;
             Shot($"fp-{w}-idle", w, _ => { });
-            Shot($"fp-{w}-act", w, t => { if (ranged) { p.Charging = true; p.Charge = t * 0.9f; } else Swing(w == "spear" ? AttackDir.Thrust : AttackDir.Right, t, 0.55f); });
+            Shot($"fp-{w}-act", w, t => { if (ranged) { b.Input.Attack = true; p.Charging = true; p.Charge = MathF.Min(0.88f, t * 0.92f); } else Swing(w == "spear" ? AttackDir.Thrust : AttackDir.Right, t, 0.55f); });
             if (ranged) Shot($"fp-{w}-reload", w, _ => p.Cooldown = 0.8f);
         }
         Shot("fp-mounted", null, _ => { }, 0.12f, true);
         Shot("fp-mounted-swing", null, t => Swing(AttackDir.Right, t, 0.5f), 0.2f, true);
         Shot("fp-lance-couch", "lance", _ => p.CouchBlend = 1, 0.08f, true);
         Shot("fp-mounted-lookdown", null, _ => { }, 0.65f, true);
+        Shot("fp-bow-third", "bow", t => { firstPerson = false; b.Input.Attack = true; p.Charging = true; p.Charge = MathF.Min(0.88f, t * 0.92f); });
         Shot("fp-third", null, _ => firstPerson = false);
         return list;
     }

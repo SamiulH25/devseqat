@@ -485,7 +485,7 @@ sealed partial class Puppet3D
         float hitRecoil = u.HitFlash > 0 ? Math.Clamp(u.HitFlash / 0.15f, 0f, 1f) : 0f;
         float stagger = u.Action == UnitAction.Stagger ? 1f : 0f;
         bool bracedSpear = u.Braced && !u.Mounted && p.Armed && u.Action == UnitAction.None && Look.GripOf(u.Type.Look.Weapon) is Grip.Pole or Grip.Lance;
-        if (bracedSpear && u.Type.HasShield) p = p with { ShieldUp = true };
+        if (bracedSpear && u.HasShield) p = p with { ShieldUp = true };
         float extraCrouch = !u.Mounted ? MathF.Max(bracedSpear ? 0.34f : p.ShieldUp ? 0.11f : 0f, stagger * 0.26f) : 0f;
         if (extraCrouch > 0f && p.Crouch < extraCrouch) p = p with { Crouch = extraCrouch };
 
@@ -695,7 +695,7 @@ sealed partial class Puppet3D
         var grip = Look.GripOf(look.Weapon);
         bool isCrossbow = p.Armed && (p.Haul >= 0 || (grip == Grip.Crossbow && !u.Mounted));
         float gaitTwist = !u.Mounted ? legNorm * (u.IsPlayer ? 12f + 10f * runFactor : 9f + 9f * runFactor) : 0f;
-        float combatTwist = isCrossbow ? 0f : (ranged && p.Aim) ? 28f : (ranged || !p.Armed) ? 0f : Puppet.TwistOf(p);
+        float combatTwist = isCrossbow ? 0f : (ranged && p.Aim) ? (24f + 20f * p.Draw) : (ranged || !p.Armed) ? 0f : Puppet.TwistOf(p);
         if (p.TwoHand && u.Action != UnitAction.None) combatTwist = Math.Clamp(combatTwist * 1.28f, -44f, 44f);
         if (p.ShieldUp && u.Action == UnitAction.Block) combatTwist -= 14f;
         twist = combatTwist + ((u.Action == UnitAction.None && !(ranged && p.Aim)) ? gaitTwist : gaitTwist * 0.2f) + seatTwist;
@@ -876,9 +876,9 @@ sealed partial class Puppet3D
         {
             if (Detail == 0 && kit.Quiver.Length > 0)
                 EmitLocal(kit.Quiver, TorsoPoint(new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
-            if (u.Type.HasShield && lm.HasShield && Detail == 0 && look.Shield != "pavise")
+            if (u.HasShield && lm.HasShield && Detail == 0 && look.Shield != "pavise")
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
-            else if (u.Type.HasShield && lm.HasShield && look.Shield == "pavise" && Detail == 0)
+            else if (u.HasShield && lm.HasShield && look.Shield == "pavise" && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.03f, 1.10f, -0.20f)), 180f + twist, u.StuckArrows, true);
 
             if (p.Haul >= 0)
@@ -911,27 +911,46 @@ sealed partial class Puppet3D
         {
             if (Detail == 0 && kit.Quiver.Length > 0)
                 EmitLocal(kit.Quiver, TorsoPoint(new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
-            if (u.Type.HasShield && lm.HasShield && Detail == 0)
+            if (u.HasShield && lm.HasShield && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
 
-            var bowHand = Shoulder(-1) + RotY(Vector3.Normalize(new Vector3(0.10f, 0.08f, 1f)), -twist) * (UpperArm + Forearm) * 0.94f;
+            bool loosed = u.Action == UnitAction.Recover;
+            float draw = loosed ? 0f : Math.Clamp(p.Draw, 0f, 1f);
+            var bowHand = Shoulder(-1) + Vector3.Normalize(new Vector3(0.04f, 0.05f + 0.04f * draw, 1f)) * (UpperArm + Forearm) * 0.94f;
             bowHand = Moved(MOff, bowHand);
             if (body != null) bowHand += Vector3.Clamp(body.Off, new(-0.15f), new(0.15f)) + new Vector3(0, breath * 0.006f, 0);
-            DrawArm(-1, bowHand);
-            EmitLocal(lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow, bowHand, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
+            DrawArm(-1, bowHand, new Vector3(-0.75f, -0.25f, -0.45f));
 
-            bool loosed = u.Action == UnitAction.Recover;
-            var cheek = TorsoPoint(new Vector3(0.06f, 1.46f, 0.06f));
-            var nockStart = bowHand + new Vector3(0.02f, -0.01f, -0.22f);
-            var drawHand = loosed ? cheek + new Vector3(0.08f, 0.02f, -0.12f) : Vector3.Lerp(nockStart, cheek, p.Draw);
+            // Slight natural bow cant (12 deg) + flexing limbs + live drawn bowstring to the draw hand.
+            Vector3 bowUp = Vector3.Normalize(new Vector3(0.16f, 1f, 0f));
+            Vector3 bowRt = Vector3.Normalize(new Vector3(1f, -0.16f, 0f));
+            Vector3 bowFwd = Vector3.UnitZ;
+            var bowMesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow;
+            if (Detail == 0)
+                EmitBentBow(Unstrung(bowMesh), bowHand, bowRt, bowUp, bowFwd, 1f, 1f, 1f, draw);
+            else
+                EmitLocal(bowMesh, bowHand, bowRt, bowUp, bowFwd);
+
+            var cheek = TorsoPoint(new Vector3(0.07f, 1.44f, 0.03f));
+            var nockStart = bowHand + new Vector3(0.02f, 0f, -0.18f);
+            var drawHand = loosed ? cheek + new Vector3(0.11f, 0.03f, -0.14f) : Vector3.Lerp(nockStart, cheek, draw);
             drawHand = Moved(MHand, drawHand) + (body == null ? Vector3.Zero : Vector3.Clamp(body.Hand, new(-0.15f), new(0.15f)));
-            if (!loosed && p.Draw > 0.9f) drawHand += new Vector3(MathF.Sin(Now * 37f + phase * 9f), MathF.Sin(Now * 29f), 0) * (0.004f + 0.012f * tired); // the tremble at full draw
-            DrawArm(1, drawHand, new Vector3(0.65f, 0.15f + 0.5f * p.Draw, -1f));
-            if (!loosed && Detail == 0 && kit.Arrow.Length > 0)
+            if (!loosed && draw > 0.9f) drawHand += new Vector3(MathF.Sin(Now * 37f + phase * 9f), MathF.Sin(Now * 29f), 0) * (0.004f + 0.012f * tired); // the tremble at full draw
+            DrawArm(1, drawHand, new Vector3(0.85f, 0.35f + 0.55f * draw, -0.75f));
+
+            if (Detail == 0)
             {
-                var arrowVec = bowHand - drawHand;
-                var arrowDir = arrowVec.LengthSquared() > 1e-4f ? Vector3.Normalize(arrowVec) : Vector3.UnitZ;
-                EmitDir(kit.Arrow, drawHand, arrowDir, 1f, 0.95f, 1f);
+                float tipY = 0.64f * (1f - 0.07f * draw);
+                float tipBack = 0.17f + 0.12f * draw;
+                Vector3 strMid = !loosed && draw > 0.02f ? drawHand : bowHand - bowFwd * 0.17f;
+                foreach (float end in new[] { -tipY, tipY })
+                    Cord(bowHand + bowUp * end - bowFwd * tipBack, strMid, 0.003f, new Vector3(0.86f, 0.82f, 0.70f));
+                if (!loosed && kit.Arrow.Length > 0)
+                {
+                    var arrowVec = (bowHand + bowRt * 0.025f) - drawHand;
+                    var arrowDir = arrowVec.LengthSquared() > 1e-4f ? Vector3.Normalize(arrowVec) : Vector3.UnitZ;
+                    EmitDir(kit.Arrow, drawHand, arrowDir, 1f, 0.98f, 1f);
+                }
             }
             return true;
         }
@@ -1011,7 +1030,7 @@ sealed partial class Puppet3D
         }
         else DrawArm(1, wHand);
 
-        bool shieldArm = p.Armed && u.Type.HasShield && !ranged && !p.TwoHand && couchK < 0.5f;
+        bool shieldArm = p.Armed && u.HasShield && !ranged && !p.TwoHand && couchK < 0.5f;
         float shieldStrideBob = !u.Mounted ? legNorm * (0.032f + 0.025f * runFactor) : 0f;
         Vector3 offHand = p.TwoHand && p.Armed
             ? offHandTarget
@@ -1052,7 +1071,7 @@ sealed partial class Puppet3D
             var pennantHint = Vector3.Normalize(Vector3.Lerp(new Vector3(0.12f + flutter, 0.05f, -1f), new Vector3(0.32f + flutter, 0.94f, -0.10f), levelK));
             var lanceMesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Get("weapon_lance");
             EmitWeapon(lanceMesh, wHand - lanceDir * 0.48f, lanceDir, lm.WeaponEdgeZ ? pennantHint : -pennantHint, lm.WeaponEdgeZ);
-            if (u.Type.HasShield && lm.HasShield)
+            if (u.HasShield && lm.HasShield)
                 EmitShield(lm, palIdx, offHand + new Vector3(-0.07f, 0.02f, 0.06f), -58f, u.StuckArrows, false);
             return true;
         }
@@ -1062,7 +1081,7 @@ sealed partial class Puppet3D
         {
             if (Detail == 0 && kit.Quiver.Length > 0)
                 EmitLocal(kit.Quiver, TorsoPoint(new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
-            if (u.Type.HasShield && lm.HasShield && Detail == 0)
+            if (u.HasShield && lm.HasShield && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
             EmitLocal(lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow, offHand, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
             return true;
@@ -1126,7 +1145,7 @@ sealed partial class Puppet3D
             }
         }
 
-        if (u.Type.HasShield && lm.HasShield)
+        if (u.HasShield && lm.HasShield)
         {
             Vector3 shPos = p.ShieldUp ? offHand + new Vector3(0.04f, 0.02f, 0.11f) : offHand + new Vector3(-0.03f, 0.00f, 0.06f);
             float idleJitter = !ExactLook && u.Action == UnitAction.None ? (unitIdHash - 0.5f) : 0f;

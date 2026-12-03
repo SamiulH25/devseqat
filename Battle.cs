@@ -31,6 +31,22 @@ public sealed partial class Battle
     public const float Gravity = 9.8f, ArrowSpeed = 28, RallyRadius = 15;
 
     /// Muzzle speed (m/s) by ranged weapon class: crossbows fly flat and fast, longbows reach far, thrown weapons arc heavily.
+    /// Combat shield durability by shield silhouette and troop tier (fresh every battle; never damages campaign gear).
+    public static float ShieldMaxHpOf(UnitType t)
+    {
+        if (!t.HasShield) return 0f;
+        float baseHp = t.Look.Shield switch
+        {
+            "buckler" => 70f,
+            "round" or "targe" or "pelta" => 115f,
+            "heater" or "kite" or "teardrop" => 155f,
+            "pavise" or "tower" or "scutum" => 220f,
+            _ => 130f,
+        };
+        float tierScale = 1f + 0.14f * Math.Max(0, t.Tier - 1);
+        return MathF.Round(baseHp * tierScale * (t.Leader ? 1.35f : 1f));
+    }
+
     public static float ProjectileSpeed(Grip kind, string weapon) => kind switch
     {
         Grip.Crossbow => 52f,
@@ -387,6 +403,7 @@ public sealed partial class Battle
         var u = new Unit { Type = t, Index = Units.Count, Team = team, Squad = s, Home = s, Pos = pos, Hp = t.MaxHp, Ammo = t.Ammo, Anim = rng.NextSingle() * 2, Coat = rng.Next(Style.Coats.Length),
             Palette = Options.Palette[Math.Clamp(team, 0, 1)], Grit = GritOf(Units.Count), Mods = t.Mods };
         if (t.Mount != null) { u.Horse = t.Mount; u.HorseHp = t.Mount.Hp; } // horse stay in sieges (SE2)
+        if (t.HasShield) { u.ShieldMaxHp = ShieldMaxHpOf(t); u.ShieldHp = u.ShieldMaxHp; }
         anyAura |= t.HasAura;
         if (t.Flying) { flyers = true; u.Altitude = FlyHigh; } // a wyvern takes the field on the wing
         if (t.Wild && t.Has("web")) u.Spit = 1.5f + Units.Count % 5 * 0.5f; // spiders find their range before they spit

@@ -438,6 +438,35 @@ public partial class Battle
 
     /// One blow (melee, arrow or lance) from a at t: horse hits, blocks and parries, then damage multipliers.
     /// Returns true if the blow was blocked, parried, or stopped cleanly.
+    /// Deal combat-only durability damage to an intact shield. Axes, crushing weapons, lances, and monsters split shields fastest.
+    /// Returns true if the shield shattered on this blow.
+    bool DamageShield(Unit t, float rawDmg, Unit a, bool ranged, bool lance)
+    {
+        if (!t.HasShield || t.ShieldMaxHp <= 0f) return false;
+        float mult = 1f;
+        if (ranged)
+            mult = Look.GripOf(a.Type.Look.Weapon) == Grip.Crossbow ? 1.15f : 0.55f;
+        else
+        {
+            if (IsCrushWeapon(a)) mult *= 1.85f;
+            else if (Look.GripOf(a.Type.Look.Weapon) == Grip.Two) mult *= 1.35f;
+            if (lance) mult *= 2.2f;
+            if (a.Type.Huge) mult *= 2.4f;
+        }
+        t.ShieldHp = MathF.Max(0f, t.ShieldHp - MathF.Max(2f, rawDmg * mult));
+        if (t.ShieldHp > 0f) return false;
+
+        t.ShieldBroken = true;
+        t.StuckArrows = 0;
+        Stagger(t, 0.75f, guardBreak: true);
+        t.Morale = MathF.Max(0f, t.Morale - 6f);
+        Sound(Cue.ShieldSplinter, t.Pos, priority: t.IsPlayer || a.IsPlayer);
+        Flash("shield_break", t.Pos, 1.4f, t.Team, "shield_break");
+        if (t.IsPlayer) { PlayerHit = ("SHIELD SHATTERED!", Time); Log("Your shield shatters!"); }
+        else if (a.IsPlayer) PlayerHit = ("SHIELD SHATTERED!", Time);
+        return true;
+    }
+
     internal bool Hit(Unit a, Unit t, float dmg, bool ranged, bool lance = false, bool plunge = false, bool directRider = false)
     {
         if (!ranged && Apart(a, t)) return false; // one on the wall, the other under it
@@ -453,10 +482,13 @@ public partial class Battle
         }
 
         // Testudo (D4): a halted company of shield men under arrows raises its shields all round.
-        if (ranged && t.Mods.Testudo > 0 && t.Type.HasShield && !t.IsPlayer && t.Vel.LengthSquared() < 1 && rng.NextSingle() < t.Mods.Testudo)
+        if (ranged && t.Mods.Testudo > 0 && t.HasShield && !t.IsPlayer && t.Vel.LengthSquared() < 1 && rng.NextSingle() < t.Mods.Testudo)
         {
-            if (t.StuckArrows < 4) t.StuckArrows++;
-            Sound(Cue.ArrowShield, t.Pos);
+            if (!DamageShield(t, dmg, a, ranged: true, lance: false))
+            {
+                if (t.StuckArrows < 4) t.StuckArrows++;
+                Sound(Cue.ArrowShield, t.Pos);
+            }
             return true;
         }
         if (ranged && t.Mods.Veil > 0 && rng.NextSingle() < t.Mods.Veil) return true; // lost in mist or smoke, turned by a ward
@@ -480,14 +512,19 @@ public partial class Battle
                     Flash("parry", (a.Pos + t.Pos) * 0.5f, 1.2f, t.Team, "parry");
                     return true;
                 }
-                if (!t.Type.HasShield && !ranged && BlockDir != Dirs.Mirror(a.Swing))
+                if (!t.HasShield && !ranged && BlockDir != Dirs.Mirror(a.Swing))
                 {
                     dmg *= 0.55f; // a two-handed guard only half-stops a blow from the wrong side
                     goto Struck;
                 }
+                if (t.HasShield && DamageShield(t, dmg, a, ranged, lance))
+                {
+                    if (!ranged) { dmg *= 0.35f; goto Struck; } // shattering blow bleeds partially through
+                    return true;
+                }
                 float pCrush = !ranged && IsCrushWeapon(a) ? 1.6f : 1f; // CR3/CR4: axes & maces crush guard posture
                 float pLance = lance ? 1.6f : 1f; // CR4: couched lance shatters shields
-                t.Stamina -= (ranged ? 4 : dmg * 0.78f * pCrush * pLance) * (t.Type.HasShield ? 1f : 1.35f) * (Perk("IronGrip") ? 0.7f : 1f);
+                t.Stamina -= (ranged ? 4 : dmg * 0.78f * pCrush * pLance) * (t.HasShield ? 1f : 1.35f) * (Perk("IronGrip") ? 0.7f : 1f);
                 if (t.Stamina <= 0) { t.Stamina = 0; Stagger(t, 0.9f, guardBreak: true); Sound(Cue.ShieldSplinter, t.Pos, priority: true); PlayerHit = ("GUARD BROKEN!", Time); Log("Guard broken!"); }
                 else
                 {
@@ -503,17 +540,24 @@ public partial class Battle
             if (ranged)
             {
                 // Ranged arrows/bolts: shields and formations still cover the front cone.
-                float rChance = t.Type.BlockChance * (t.Type.HasShield ? 1f : 0.28f);
+                float rChance = t.Type.BlockChance * (t.HasShield ? 1f : 0.28f);
                 if (Webbed(t)) rChance *= 0.4f;
-                if (t.Squad?.Formation == Formation.ShieldWall && t.Type.HasShield && InOrder(t)) rChance = MathF.Min(0.9f, rChance * 1.8f);
+                if (t.Squad?.Formation == Formation.ShieldWall && t.HasShield && InOrder(t)) rChance = MathF.Min(0.9f, rChance * 1.8f);
                 rChance *= StyleGuard(a, t, true, plunge);
                 rChance = MathF.Min(0.95f, rChance * (1 + t.Mods.Block + (t.Vel.LengthSquared() < 1 ? t.Mods.BlockStill : 0)));
                 if (rng.NextSingle() < rChance)
                 {
                     t.Action = UnitAction.Block;
                     t.ActionTimer = 0.3f;
-                    if (t.Type.HasShield && t.StuckArrows < 4) t.StuckArrows++;
-                    Sound(Cue.ArrowShield, t.Pos, priority: a.IsPlayer);
+                    if (t.HasShield)
+                    {
+                        if (!DamageShield(t, dmg, a, ranged: true, lance: false))
+                        {
+                            if (t.StuckArrows < 4) t.StuckArrows++;
+                            Sound(Cue.ArrowShield, t.Pos, priority: a.IsPlayer);
+                        }
+                    }
+                    else Sound(Cue.ArrowShield, t.Pos, priority: a.IsPlayer);
                     return true;
                 }
             }
@@ -527,7 +571,7 @@ public partial class Battle
                     float skill = GuardSkill(t);
                     bool auraCut = (a.IsPlayer && AuraBlade) || FoeBlade(a, false);
                     float crushMult = (IsCrushWeapon(a) ? 1.6f : 1f) * (lance ? 1.6f : 1f) * (auraCut ? 1.5f : 1f) * (a.Type.Huge ? 2.0f : 1f);
-                    bool wallLock = t.Squad?.Formation == Formation.ShieldWall && t.Type.HasShield && InOrder(t);
+                    bool wallLock = t.Squad?.Formation == Formation.ShieldWall && t.HasShield && InOrder(t);
 
                     // Timed Parry: matching GuardDir freshly raised triggers a free parry + riposte opening!
                     float aiParryWin = 0.16f + 0.18f * skill;
@@ -554,9 +598,14 @@ public partial class Battle
                         && rng.NextSingle() < MathF.Min(PassiveCap, t.Type.BlockChance * styleBypass * (wallLock ? 1.45f : 1f) * (matched ? 1.25f : 0.95f) * (1f + t.Mods.Block)
                             * RankGuard(t) * (t.Action == UnitAction.Recover ? RecoverGuard : 1));
 
-                    // Shielded defender: active guard covers front cone at stamina cost; idle defenders rely on reflex roll.
-                    if (t.Type.HasShield && (t.Action == UnitAction.Block || passiveCatch))
+                    // Shielded defender: active guard covers front cone at stamina & shield durability cost; idle defenders rely on reflex roll.
+                    if (t.HasShield && (t.Action == UnitAction.Block || passiveCatch))
                     {
+                        if (DamageShield(t, dmg, a, ranged: false, lance))
+                        {
+                            dmg *= 0.35f; // splintering shield lets a partial blow through
+                            goto Struck;
+                        }
                         float cost = dmg * 0.78f * crushMult * (matched ? 0.65f : 1f) * (wallLock ? 0.65f : 1f) / MathF.Max(0.75f, RankGuard(t));
                         t.Stamina -= cost;
                         if (t.Stamina <= 0)
@@ -578,8 +627,8 @@ public partial class Battle
                         return true;
                     }
 
-                    // Unshielded / 2H defender: MUST match GuardDir to block cleanly; wrong-side guard takes heavy bleed-through.
-                    if (!t.Type.HasShield)
+                    // Unshielded / broken-shield / 2H defender: MUST match GuardDir to block cleanly; wrong-side guard takes heavy bleed-through.
+                    if (!t.HasShield)
                     {
                         if (matched && !auraCut && (t.Action == UnitAction.Block || (passiveCatch && t.Stamina > 15f)))
                         {

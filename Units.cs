@@ -216,6 +216,10 @@ public sealed class Unit
     public AttackDir GuardDir = AttackDir.Overhead;
     public float GuardSwitchCd;
     public bool GuardBroken;
+    /// Combat-only shield durability (reset every battle; never damages campaign gear).
+    public float ShieldHp, ShieldMaxHp;
+    public bool ShieldBroken;
+    public bool HasShield => Type.HasShield && !ShieldBroken;
     public float ClashedAt = -99, BashedAt = -99;
     public float DodgeTimer, DodgeCd, LungeTimer;
     public Vector2 DodgeDir, LungeVel;
