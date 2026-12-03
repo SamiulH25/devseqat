@@ -1,4 +1,4 @@
-# Paths of power: aura and magic as ways to play (draft for the owner; nothing built)
+# Paths of power: aura and magic as ways to play (PA0-PA8; nothing built)
 
 Owner's brief 2026-12-02: overhaul aura and magic and tie them to progression, so each is a truly viable path.
 Builds on docs/archive/ARCANA.md (read its "As built").
@@ -11,38 +11,34 @@ Builds on docs/archive/ARCANA.md (read its "As built").
 - Magic is something your company hires, not something you grow. Census: magic in about 1 battle in 13 (median).
 - Breakthroughs give numbers and fixed forms, not choices.
 
-## Proposed shape
+## Shape (owner's decisions, 2026-12-02)
 
-Three paths the captain commits to, each with its own growth, choices and battle verb:
+- **No Art path for a human captain.** The captain never casts. Magic stays the company's circle, which they command.
+- **Any path is open** (read as: no lock; a captain may advance in both).
+- **The forms go**: the U/I/O/L techniques, order and path forms, your own form and its aspects.
 
 | Path | You are | Grows by | In battle |
 |---|---|---|---|
-| Blade (aura) | the champion | your own kills, parries, duels | forms, aura blade and armour |
-| Banner (aura) | the commander | battles won, men kept alive | presence and company-wide forms |
-| Art (magic) | the master of a circle | spells cast, wells held, rites | you order the circle and cast yourself |
+| Blade | the champion | your own kills, parries, duels | aura blade and armour, passive choices |
+| Banner | the commander | battles won, men kept alive | presence, company-wide effects, your circle |
 
-- **A tree per path**: each tier (1-5) offers a choice of two, replacing flat gifts.
-- **Growth from play**: every battle moves your path visibly, auto-resolved ones too; walls become choices of trial that the
+- **A tree per path**: each tier (1-5) offers a choice of two, replacing flat gifts and forms.
+- **Growth from play**: every battle moves a path visibly, auto-resolved ones too; walls become a choice of trials that the
   quest log tracks and the map points to.
-- **Skills feed paths**: path perks in the skill tree, bought with the same points as the rest.
-- **Gear, orders, companions** each have a hook per path.
+- **Magic in progression**: Banner choices and skills deepen the circle (Will, prepared spells, doctrine).
+- **Skills, orders, gear, companions** each have a hook per path; orders teach tree choices where they taught forms.
 - **The world answers**: lords and champions on the same paths, at a rate the census checks.
 
 ## Phases
 
 - PA0: census targets and baseline (`--arcana 4`).
-- PA1: path choice (creator and first stirring), save fields, old saves mapped from `CaptainState.Path`.
-- PA2: growth and trials. PA3: Blade tree. PA4: Banner tree. PA5: Art tree and the captain casting.
-- PA6: skills, gear, orders, companions. PA7: enemies on paths. PA8: screens. PA9: balance (`--agree`, `--realms`).
+- PA1: remove the forms (`Forms.cs`, `BattleForms.cs`, `OwnForm.cs`, `Data/forms.json`, HUD, keys, enemy champions' forms);
+  old saves load.
+- PA2: two path tracks, growth and trials. PA3: Blade tree. PA4: Banner tree, with the circle.
+- PA5: skills, gear, orders, companions. PA6: enemies on paths. PA7: screens. PA8: balance (`--agree`, `--realms`).
 
 Rules kept from ARCANA: deterministic, auto-resolve agrees, old saves play, `AuraBound` holds (no one-man army).
 
 ## Targets (proposed)
 
-Each path: first tier by day 15, third by day 90, in a plain run of that path; a battle of every three shows its verb.
-
-## Decisions wanted
-
-1. Does the captain cast spells themself (Art), or only command a circle?
-2. Is a path exclusive, or one main and one lesser?
-3. Rebuild the tiers and forms, or keep today's 27 forms and hang the trees on them?
+Each path: first tier by day 15, third by day 90, in a plain run played that way.
