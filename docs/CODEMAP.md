@@ -991,6 +991,19 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **EngineDef** (class, L8)
 - **Engines** (class, L27): Get:33, Has:34, Load:38, Validate:55
 
+## EventArt.cs (344 lines)
+- **EventSky** (enum, L6)
+- **EventArt** (class, L11): Light:26, Dith:36, Mix:37, C:38, Set:40, Get:41, Blend:42, Fill:43, Disc:45, Line:52, Poly:63, Noise:82, EventArt:90, SkyFor:102, Air:114, PaintSky:129, Clouds:168, Range:191, Ground:216, Illuminate:242, Vignette:259, Animate:272
+
+## EventArt.Kit.cs (290 lines)
+- **EventArt** (class, L7): Man:33, AnyCloth:75, Fire:77, Pine:90, Oak:102, Leaf:120, Tent:123, House:137, Tower:169, Wall:194, Banner:205, Water:223, Road:245, Frame:265
+
+## EventArt.Scenes.cs (875 lines)
+- **EventArt** (class, L7): Compose:11, Country:42, Camp:50, Rack:171, Mound:179, RoadScene:187, Wagon:228, Ford:257, Forest:285, Hills:329, Sea:365, Village:395, Well:431, Town:439, Stall:479, Forge:489, Hall:512, Court:567, Battlefield:603, BlackFire:630, Shrine:657, Ruin:675, Stones:696, Cairn:716, Mine:737, Hermit:755, Watchtower:770, Spring:787, Inn:811, Toll:827, Mill:851
+
+## EventArtDump.cs (49 lines)
+- **EventArtDump** (class, L7): Run:9
+
 ## Factions.cs (209 lines)
 - **CultureDef** (class, L6)
 - **RelationDef** (class, L21)
@@ -1185,8 +1198,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Encounter.Field.cs (390 lines)
 - **MapScreen** (class, L12): Tone:20, Hash:27, Noise:34, Fbm:43, Lit:46, GrassOf:52, DirtOf:59, EnsureBackdrop:64, FieldScene:232, GroundRing:257, Banners:269, FieldProps:289, Hut:350, FieldWeather:369
 
-## MapScreen.Event.cs (625 lines)
-- **MapScreen** (class, L9): BookOpen:16, BookWidth:22, BookPicH:23, EventFaces:27, ChoiceLines:54, LayChoice:59, EventPanel:71, PageHead:126, ChoiceRow:144, OutcomePage:182, EventScene:249, BrokenWagon:309, Anvil:321, Village:338, Court:370, Camp:388, Road:408, Forest:440, Hills:464, Sea:481, Flame:504, SiteScene:526
+## MapScreen.Event.cs (278 lines)
+- **MapScreen** (class, L10): BookOpen:17, BookWidth:23, BookPicH:25, EventFaces:29, ChoiceLines:56, LayChoice:61, EventPanel:73, PageHead:128, ChoiceRow:146, OutcomePage:184, EventScene:256
 
 ## MapScreen.Fair.cs (143 lines)
 - **MapScreen** (class, L6): FairTab:8, HuntTab:63, SmuggleTab:123
@@ -1349,7 +1362,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **PortraitPainter** (class, L13): MoodOf:17, Of:21, SoldierSeed:53, Of:58, OfMan:62, CohesionMood:75, Captain:78, Of:82, Paint:86, Resample:93
 - **Portraits** (class, L119): Of:124, Sized:127
 
-## Program.cs (178 lines)
+## Program.cs (184 lines)
 
 ## Puppet.cs (1041 lines)
 - **Puppet** (class, L13): PalOf:31, SetPal:113, GetLook:119, Puppet:125, Begin:127, Rad:136, W:137, Awed:163, Lean:180, Frame:187, View:197, Draw:217, Crossbow:354, Bow:378, HorseScale:406, Horse:414, sp_breathe:519, static:521, Beast:529, WolfBody:541, Warg:571, BeastCorpse:589, DrawLooseHorse:604, DrawDeadHorse:614, RotY:645, Shoulder:656, Arm:660, ArmTo:667, Elbow:679, Sink:706, Leg:715, SpanRect:727, Fallen:736, SpiritAscent:804, Corpse:845, Haze:885, Particle:897, Decal:911, Quad:924, PlumeY:938, HelmTop:941, HeadBill:957, BillRect:960, Missile:971, AxialSrc:991, LongRect:1002, PlaneRect:1014, FlatRect:1024, FlatRot:1033

@@ -8,6 +8,12 @@ if (args.Contains("--cursors"))
     Ironfield.Cursors.Dump(args.SkipWhile(a => a != "--cursors").Skip(1).FirstOrDefault() ?? "cursors.png");
     return;
 }
+if (args.Contains("--scenes"))
+{
+    var rest = args.SkipWhile(a => a != "--scenes").Skip(1).ToArray();
+    Ironfield.EventArtDump.Run(rest.FirstOrDefault() ?? "scenes.png", rest.ElementAtOrDefault(1) ?? "", rest.ElementAtOrDefault(2) ?? "");
+    return;
+}
 if (args.Contains("--banners"))
 {
     Ironfield.BannerDump.Run(args.SkipWhile(a => a != "--banners").Skip(1).FirstOrDefault() ?? "banners.png");
