@@ -464,8 +464,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **DiceGame** (class, L6)
 - **Campaign** (class, L20): ArenaPaidReady:26, CannotEnterArena:28, PrepareArenaBout:39, AutoResolveArena:118, FinishArenaBout:126, DiceRuleName:176, StartDiceGame:185, DiceRoll:208, DiceRaise:230, static:245, DiceStand:260
 
-## Campaign/Armoury.cs (339 lines)
-- **Campaign** (class, L4): MigrateGear:10, ChooseRoad:33, TakeRoad:36, OfferRoad:78, Own:80, Own:87, Unequip:103, Owns:115, Wears:116, CannotUse:119, CannotBuy:122, ArmourerStock:145, BuyGear:155, Equip:166, ClearSide:210, SellGear:213, SellPrice:225, BattleGearLoot:254, SpoilMake:307, MarkFor:316, SpoilFrom:323, TakeSpoil:330
+## Campaign/Armoury.cs (340 lines)
+- **Campaign** (class, L4): MigrateGear:10, ChooseRoad:33, TakeRoad:36, OfferRoad:79, Own:81, Own:88, Unequip:104, Owns:116, Wears:117, CannotUse:120, CannotBuy:123, ArmourerStock:146, BuyGear:156, Equip:167, ClearSide:211, SellGear:214, SellPrice:226, BattleGearLoot:255, SpoilMake:308, MarkFor:317, SpoilFrom:324, TakeSpoil:331
 
 ## Campaign/Audience.cs (154 lines)
 - **Reply** (record, L5)
@@ -733,8 +733,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/LordBonds.cs (81 lines)
 - **Campaign** (class, L9): BondOf:12, Kin:22, Feud:26, BondRegard:29, StartFeud:32, FoughtTogether:40, SeatTaken:49, BondsWeekly:57, BondsLine:72
 
-## Campaign/Making.cs (60 lines)
-- **Campaign** (class, L4): ApplyMaking:8, FollowedYou:45
+## Campaign/Making.cs (63 lines)
+- **Campaign** (class, L4): ApplyMaking:8, FollowedYou:48
 
 ## Campaign/MapIndex.cs (217 lines)
 - **MapIndex** (class, L9): MapIndex:24, Fill:84, Always:132, Within:135, SegDist:137, CellOf:144, ProvinceAt:151, RoadDist:166, NearRoad:183, RiverDist:199
@@ -977,8 +977,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Bind** (struct, L45): ToString:47, Parse:73
 - **Controls** (class, L106): Controls:172, SaveUser:180, ResetDefaults:189, AnyPressed:197, FindFile:205, Load:215, Refresh:244, Share:254, WriteDefaults:256, Update:265, IsDown:271, Down:281, WasDown:282, Pressed:283, Released:284, Axis:285, First:288, Name:291
 
-## CreatorScreen.cs (915 lines)
-- **CreatorScreen** (class, L9): CreatorScreen:50, Prepare:71, Show:81, U:95, RandomName:99, RandomCompany:107, Randomise:110, RandomFace:130, Go:139, Refresh:153, Keys:172, Begin:202, Draw:211, DrawScreen:219, Likeness:263, Ledger:356, Tip:365, Card:380, LedgerBody:404, Homeland:507, Choices:589, Detail:632, RoadKit:687, InTheField:715, BoonCard:732, Face:756, BannerStep:806, Made:819, Stepper:822, Unroll:837, Field:840, Swatches:854, Oath:870, Footer:907
+## CreatorScreen.cs (914 lines)
+- **CreatorScreen** (class, L9): CreatorScreen:50, Prepare:71, Show:81, U:95, RandomName:99, RandomCompany:107, Randomise:110, RandomFace:130, Go:139, Refresh:153, Keys:172, Begin:202, Draw:211, DrawScreen:219, Likeness:263, Ledger:356, Tip:365, Card:380, LedgerBody:404, Homeland:506, Choices:588, Detail:631, RoadKit:686, InTheField:714, BoonCard:731, Face:755, BannerStep:805, Made:818, Stepper:821, Unroll:836, Field:839, Swatches:853, Oath:869, Footer:906
 
 ## CreatorStage.cs (254 lines)
 - **CreatorStage** (class, L10): Spin:49, TurnBy:51, ResetYaw:53, CreatorStage:55, Render:66, Build:154, Perform:175, readonly:200, Drill:209, Shoot:222, Camera:234
@@ -1337,10 +1337,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **StereoHall** (class, L232): StereoHall:246, ProcessInPlace:259
 - **MusicLibrary** (class, L312): Get:363, Has:364, Validate:367
 
-## Origins.cs (242 lines)
+## Origins.cs (314 lines)
 - **OriginDef** (class, L6)
 - **CaptainMaking** (class, L17)
-- **Origins** (class, L37): Find:63, Chosen:64, static:67, Num:69, Sum:72, BoonSpan:84, Free:86, Age:87, Perks:88, static:93, Shape:106, Wear:143, Preview:156, Followers:166, Describe:169, RoadGives:198, Validate:213
+- **Origins** (class, L37): Find:63, Chosen:64, static:67, Num:69, Sum:72, static:80, BoonSpan:149, Free:151, Age:152, Perks:153, static:158, Shape:171, Wear:208, Preview:221, Followers:231, Describe:234, RoadGives:268, Validate:283
 
 ## Overflow.cs (58 lines)
 - **Overflow** (class, L8): Frame:21, Box:24, Text:27, Flush:41
@@ -1607,7 +1607,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182
 
-## Tests/OriginTests.cs (128 lines)
+## Tests/OriginTests.cs (138 lines)
 - **SelfTest** (class, L4): CharacterCreator:8
 
 ## Tests/SergeantTests.cs (98 lines)

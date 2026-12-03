@@ -348,7 +348,7 @@ sealed class CreatorScreen
 
     float Gold => MathF.Max(0, Balance.Get().StartGold + Origins.Sum(M, "gold"));
     float Renown => MathF.Max(0, Balance.Get().StartRenown + Origins.Sum(M, "renown"));
-    int Men => Origins.Men(M).Where(x => x.Troop != "brevon_fyrd").Sum(x => Origins.Followers(x.Troop, x.Men, Balance.Get().ArmyScale));
+    int Men => Origins.Men(M).Where(x => x.Troop != "brevon_fyrd").Sum(x => x.Men);
 
     // ---------- the ledger ----------
 
@@ -493,10 +493,9 @@ sealed class CreatorScreen
     /// The men you start with, by troop: only the followers your birth and past bring (PF1: no default levies).
     List<(string Troop, int Men)> Muster()
     {
-        float scale = Balance.Get().ArmyScale;
         return Origins.Men(M).Where(x => x.Troop != "brevon_fyrd")
             .GroupBy(x => x.Troop)
-            .Select(g => (g.Key, Origins.Followers(g.Key, g.Sum(x => x.Men), scale)))
+            .Select(g => (g.Key, g.Sum(x => x.Men)))
             .Where(x => x.Item2 > 0)
             .ToList();
     }
@@ -612,8 +611,8 @@ sealed class CreatorScreen
                 ui.Icon(boon.Effect.Icon, (int)seal.X - U(7), (int)seal.Y - U(7), boon.Days <= 0 ? Kit.Gilt : new Color(178, 188, 203), 2);
                 right = row.Right - U(34);
             }
-            string sub = list.Count <= 6 ? string.Join(", ", Origins.Describe(o, 1)) : Skills.Perk(o.Perk) is PerkDef pk ? "PERK: " + pk.Name.ToUpperInvariant()
-                : string.Join(", ", Origins.Describe(o, 1).Take(2)) is { Length: > 0 } gives ? gives : o.Text.ToUpperInvariant();
+            string sub = list.Count <= 6 ? string.Join(", ", Origins.Describe(o, 1, M.Realm, M.FreeStart)) : Skills.Perk(o.Perk) is PerkDef pk ? "PERK: " + pk.Name.ToUpperInvariant()
+                : string.Join(", ", Origins.Describe(o, 1, M.Realm, M.FreeStart).Take(2)) is { Length: > 0 } gives ? gives : o.Text.ToUpperInvariant();
             bool two = row.Height >= U(26);
             int sc = two ? nameScale : 1;
             // A tall row (a short list) gives the sub line room to wrap, up to three lines.
@@ -653,7 +652,7 @@ sealed class CreatorScreen
         y = parch.Bottom + U(12);
         if (o.Age > 0) { ui.Text($"+{o.Age} YEARS", x, y, Style.Dim, 1); y += U(14); }
         ui.Text("GIVES", x, y, Kit.Gilt, 1); y += U(12);
-        foreach (var g in Origins.Describe(o, Balance.Get().ArmyScale).Where(g => !g.StartsWith("BOON:")))
+        foreach (var g in Origins.Describe(o, Balance.Get().ArmyScale, M.Realm, M.FreeStart).Where(g => !g.StartsWith("BOON:")))
         {
             if (y + U(10) > pane.Bottom - U(18)) break;
             bool bad = g.StartsWith("-") || g.Contains(" -") && !g.StartsWith("PERK") || g.StartsWith("NO ");

@@ -67,10 +67,11 @@ public sealed partial class Campaign
                 return "You carry a billhook and learned your trade in the line.";
             default:
                 c.Skills["Arms"] = MathF.Max(Skills.Level(c, "Arms"), 10);
-                Own(c, "arming_sword"); Own(c, "iron_round");
+                c.Skills["Tactics"] = MathF.Max(Skills.Level(c, "Tactics"), 6);
+                Own(c, "arming_sword"); Own(c, "iron_round"); Own(c, "nasal");
                 k.Weapon = "arming_sword";
                 if (k.Shield is "" or "no_shield" or "round_shield") k.Shield = "iron_round";
-                return "You fight on foot with sword and an iron-bound shield.";
+                return "You fight on foot with sword, iron-bound shield and a nasal helm in your pack.";
         }
     }
 

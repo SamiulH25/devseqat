@@ -29,7 +29,10 @@ public sealed partial class Campaign
                         foreach (var l in S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction == homeland))
                             l.Opinion[S.CaptainChar] = Math.Clamp(l.Opinion.GetValueOrDefault(S.CaptainChar) + n, -100, 100);
                         break;
-                    case "men": FollowedYou(a[0], Origins.Followers(a[0], (int)n, B.ArmyScale), home); break;
+                    case "men":
+                        var (troop, cnt) = Origins.ResolveFollowers(a[0], (int)n, homeland, m.FreeStart);
+                        FollowedYou(troop, cnt, home);
+                        break;
                     case "buff": // a boon of your old life, laid on the map (0 days: the whole campaign)
                         AddBuff(a[0], n <= 0 ? LastingDays : n);
                         LogYours($"{Effects.Get(a[0]).Name}: {Effects.Get(a[0]).Line}");

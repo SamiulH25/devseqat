@@ -20,7 +20,7 @@ public static partial class SelfTest
         Check(c.Skill("Riding") == 25 && c.Skill("Stewardship") == 12, "the lance road (Riding 10) and the past (+15) add up");
         Check(c.Has("MountedLord") && c.Captain.BonusPerks.Contains("MountedLord") && Skills.Picks(c.Captain, "Riding") == 1, "the past's perk is free of the branch's marks");
         Check(c.Captain.Kit.Horse == "courser" && c.Owns("courser") && c.Captain.Kit.Weapon == "lance" && c.Owns("lance") && c.Captain.Kit.Side == "arming_sword", "the kit is the road's and the past's");
-        Check(c.S.Gold == Balance.Get().StartGold + 450 && c.Captain.Renown == Balance.Get().StartRenown + 25, "gold and renown are the creator's sums");
+        Check(c.S.Gold == Balance.Get().StartGold + 550 && c.Captain.Renown == Balance.Get().StartRenown + 25, "gold and renown are the creator's sums");
         Check(c.Captain.Homeland == 2 && c.Captain.Contract == -1 && c.Captain.Birth == "guild" && c.Captain.Origin == "hedge_knight", "born in your homeland as an independent free company, and the origin is saved");
         float homeOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction == 2).Average(c.OpinionOfYou);
         float foreignOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction != 2).Average(c.OpinionOfYou);
@@ -44,7 +44,7 @@ public static partial class SelfTest
         Check(c.Player.Men == 0 && c.Player.Companies.Count == 0, "creator start without special-unit origins spawns with 0 men and no levies");
         Check(c.Player.Companies.All(co => co.Banner == (int)Emblem.Sun), "your first companies fly your arms");
         // Boons: the birth's and the past's map buffs, for their days; a lasting one never runs out and a renewal never shortens it.
-        Check(c.HasBuff("well_bought") && c.HasBuff("heralds_cry") && MathF.Abs(c.BuffDays("well_bought") - 60) < 0.1f && !c.Lasting("heralds_cry"), "the origin's boons are laid for their days");
+        Check(c.HasBuff("well_bought") && c.HasBuff("heralds_cry") && MathF.Abs(c.BuffDays("well_bought") - 60) < 0.1f && c.Lasting("heralds_cry"), "the origin's boons are laid for their days");
         Check(Origins.Boons(m).Count() == 2 && Origins.Describe(Origins.Find("guild")!, 3).Any(l => l.StartsWith("BOON: WELL-BOUGHT HARNESS (60 DAYS)")), "the creator names the boons it lays");
         Check(back.HasBuff("well_bought"), "boons survive a save");
         Check(new CaptainMaking { Cut = 4, Beard = 1 }.Style == 3 && new CaptainMaking { Cut = 4, Beard = 0 }.Style == 0, "a bald, bearded face is the bald battle head");
@@ -62,11 +62,21 @@ public static partial class SelfTest
         var d = new CaptainMaking { Name = "RUNAWAY", Realm = 1, Birth = "camp", Past = "deserter", Road = "sword" };
         var dc = Campaign.New(78, d.Realm, d);
         Check(dc.Captain.Contract == -1 && dc.Me.Faction == -1, "a deserter starts as a free company");
-        Check(dc.Player.Companies.Count == 1 && dc.Player.Companies[0].Stacks.Any(s => s.Troop == "shire_billmen" && s.Men == dc.Scaled(6)), "deserter spawns with only its special spearrunners and no levies");
-        var noLevy = Campaign.New(78, 0, new CaptainMaking { Birth = "yeoman", Past = "drillmaster", Road = "sword" });
-        Check(noLevy.Player.Men == 0 && !noLevy.Player.Companies.Any(co => co.Stacks.Any(s => s.Troop == "brevon_fyrd")), "creator start never spawns levies even from levy origins");
+        Check(dc.Player.Companies.Count == 1 && dc.Player.Companies[0].Stacks.Any(s => s.Troop == "guild_billmen" && s.Men == 8), "deserter spawns with 8 homeland T2 skirmishers and no levies");
+        var noLevy = Campaign.New(78, 0, new CaptainMaking { Birth = "yeoman", Past = "surgeon", Road = "sword" });
+        Check(noLevy.Player.Men == 0 && !noLevy.Player.Companies.Any(co => co.Stacks.Any(s => s.Troop == "brevon_fyrd")), "creator start never spawns levies");
         noLevy.Tick(26);
         Check(noLevy.Player.Men == 0, "lone-captain start does not auto-spawn 30 levies on day 1 midnight");
+
+        // Sellsword spawns 8 Tier 2 homeland infantry for infantry realms and 4 Tier 2 cavalry for cavalry realms (Naryn/steppe).
+        var swBrevon = Campaign.New(80, 0, new CaptainMaking { Realm = 0, Birth = "camp", Past = "sellsword", Road = "sword" });
+        Check(swBrevon.Player.Men == 8 && swBrevon.Player.Companies[0].Stacks.Any(s => s.Troop == "manor_foot" && s.Men == 8), "Brevon sellsword starts with 8 Manor Foot");
+        var swVespra = Campaign.New(81, 1, new CaptainMaking { Realm = 1, Birth = "camp", Past = "sellsword", Road = "sword" });
+        Check(swVespra.Player.Men == 8 && swVespra.Player.Companies[0].Stacks.Any(s => s.Troop == "ward_swordsmen" && s.Men == 8), "Vespra sellsword starts with 8 Ward Swordsmen");
+        var swSkar = Campaign.New(82, 2, new CaptainMaking { Realm = 2, Birth = "camp", Past = "sellsword", Road = "sword" });
+        Check(swSkar.Player.Men == 8 && swSkar.Player.Companies[0].Stacks.Any(s => s.Troop == "axemen" && s.Men == 8), "Skar sellsword starts with 8 Axemen");
+        var swNaryn = Campaign.New(84, 4, new CaptainMaking { Realm = 4, Birth = "camp", Past = "sellsword", Road = "sword" });
+        Check(swNaryn.Player.Men == 4 && swNaryn.Player.Companies[0].Stacks.Any(s => s.Troop == "herd_riders" && s.Men == 4), "Naryn (cavalry origin) sellsword starts with 4 Herd Riders");
         Check(dc.S.Characters.Where(l => l.Kind == "lord" && !l.Dead && l.Faction == 1).All(l => l.Opinion.GetValueOrDefault(dc.S.CaptainChar) <= -10), "your homeland's lords remember");
         Check(dc.S.Log.Any(e => e.Text.Contains("own banner")), "the log says you fly your own banner");
         Check(dc.Lasting("camp_born") && dc.Lasting("run_before"), "lasting boons last the whole campaign");

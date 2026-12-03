@@ -72,9 +72,74 @@ public static class Origins
     public static float Sum(CaptainMaking m, string verb) =>
         Chosen(m).SelectMany(o => o.Effects).Select(Parse).Where(e => e.Verb == verb && e.Args.Length == 1).Sum(e => Num(e.Args[0]));
 
-    /// Base men (before ArmyScale) the birth and the past bring, by troop.
+    /// Symbolic troop tokens that resolve to your homeland realm's matching Tier 2 troop.
+    public static readonly string[] RealmTroopTokens = { "realm_sellsword", "realm_skirm", "realm_bow", "realm_cav", "realm_caster" };
+
+    /// Resolve a troop token (or literal troop id) and exact starting count for a homeland realm.
+    /// Cavalry origins (steppe/Naryn) receive half the headcount as Tier 2 cavalry for sellsword/drill companies (8 -> 4, 6 -> 3).
+    public static (string Troop, int Men) ResolveFollowers(string spec, int count, int realm, bool freeStart = false)
+    {
+        string culture = freeStart ? "azure" : Factions.CultureOf(realm);
+        return spec switch
+        {
+            "realm_sellsword" => culture switch
+            {
+                "crimson"  => ("ward_swordsmen", count),
+                "northern" => ("axemen", count),
+                "southern" => ("qadir_foot", count),
+                "steppe"   => ("herd_riders", Math.Max(1, count / 2)),
+                "league"   => ("canal_foot", count),
+                "order"    => ("chapter_foot", count),
+                _          => ("manor_foot", count),
+            },
+            "realm_skirm" => (culture switch
+            {
+                "crimson"  => "guild_billmen",
+                "northern" => "spear_karls",
+                "southern" => "qadir_spears",
+                "steppe"   => "grass_skirmishers",
+                "league"   => "arsenal_spears",
+                "order"    => "pass_spears",
+                _          => "shire_billmen",
+            }, count),
+            "realm_bow" => (culture switch
+            {
+                "crimson"  => "commons_bowmen",
+                "northern" => "hunters",
+                "southern" => "slingers",
+                "steppe"   => "herd_boys",
+                "league"   => "militia_crossbows",
+                "order"    => "pilgrim_bows",
+                _          => "town_crossbows",
+            }, count),
+            "realm_cav" => (culture switch
+            {
+                "crimson"  => "hobilars",
+                "northern" => "fell_riders",
+                "southern" => "camel_scouts",
+                "steppe"   => "herd_riders",
+                "league"   => "light_horse",
+                "order"    => "pilgrim_riders",
+                _          => "crown_squires",
+            }, count),
+            "realm_caster" => (culture switch
+            {
+                "crimson"  => "hedge_apprentices",
+                "northern" => "rune_apprentices",
+                "southern" => "star_students",
+                "steppe"   => "sky_novices",
+                "league"   => "lab_apprentices",
+                "order"    => "choir_novices",
+                _          => "vigil_novices",
+            }, count),
+            _ => (spec, count),
+        };
+    }
+
+    /// Exact starting men the birth and the past bring, resolved for the captain's homeland realm.
     public static IEnumerable<(string Troop, int Men)> Men(CaptainMaking m) =>
-        Chosen(m).SelectMany(o => o.Effects).Select(Parse).Where(e => e.Verb == "men").Select(e => (e.Args[0], (int)Num(e.Args[1])));
+        Chosen(m).SelectMany(o => o.Effects).Select(Parse).Where(e => e.Verb == "men")
+            .Select(e => ResolveFollowers(e.Args[0], (int)Num(e.Args[1]), m.Realm, m.FreeStart));
 
     /// The boons an origin lays on the map when the campaign begins: an effect and its days (0 = the whole campaign).
     public static IEnumerable<(EffectDef Effect, float Days)> Boons(OriginDef o) =>
@@ -162,11 +227,11 @@ public static class Origins
     }
 
     /// What an origin gives, one line each for the creator ("ARMS +10", "+18 SHIELDMEN", "PERK: QUARTERMASTER, UPKEEP -10%").
-    /// How many follow you for `men` base men: scaled to the campaign's armies, but a mage is one mage.
-    public static int Followers(string troop, float men, float scale) => (int)MathF.Round(Troops.Get(troop).Class == UnitClass.Caster ? men : men * scale);
+    /// Exact follower headcount for creator starting troops (no ArmyScale multiplication so starting warbands stay balanced).
+    public static int Followers(string troop, float men, float scale) => Math.Max(0, (int)MathF.Round(men));
 
-    /// `scale` turns base men into the men you will lead (Balance.ArmyScale).
-    public static List<string> Describe(OriginDef o, float scale)
+    /// Human-readable summary lines for an origin, resolving homeland-specific troops when `realm` is given.
+    public static List<string> Describe(OriginDef o, float scale, int realm = 0, bool freeStart = false)
     {
         string Signed(float n) => (n >= 0 ? "+" : "") + n.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
         var lines = new List<string>();
@@ -175,6 +240,12 @@ public static class Origins
         foreach (var (verb, a) in o.Effects.Select(Parse))
         {
             if (verb == "men" && a[0] == "brevon_fyrd") continue; // creator starts never spawn levies (Making.cs)
+            if (verb == "men")
+            {
+                var (troop, cnt) = ResolveFollowers(a[0], (int)Num(a[1]), realm, freeStart);
+                lines.Add($"+{cnt} {Troops.Get(troop).Name.ToUpperInvariant()} FOLLOW YOU");
+                continue;
+            }
             lines.Add(verb switch
             {
                 "skill" => $"{(Skills.All.FirstOrDefault(s => s.Id == a[0])?.Name ?? a[0]).ToUpperInvariant()} {Signed(Num(a[1]))}",
@@ -183,7 +254,6 @@ public static class Origins
                 "food" => $"{Signed(Num(a[0]))} FOOD",
                 "horses" => $"{Signed(Num(a[0]))} HORSES",
                 "opinion_realm" => $"YOUR HOMELAND'S LORDS {Signed(Num(a[0]))}",
-                "men" => $"+{Followers(a[0], Num(a[1]), scale)} {Troops.Get(a[0]).Name.ToUpperInvariant()} FOLLOW YOU",
                 "gear" or "wear" => $"YOUR OWN {Gear.Get(a[0]).Name.ToUpperInvariant()}",
                 "free" => "NO CONTRACT: A FREE COMPANY, NO UPKEEP PAID",
                 "buff" => $"BOON: {(Effects.Has(a[0]) ? Effects.Get(a[0]).Name : a[0]).ToUpperInvariant()} ({BoonSpan(Num(a[1]))})",
@@ -229,7 +299,9 @@ public static class Origins
                     "skill" => a.Length == 2 && Skills.All.Any(s => s.Id == a[0]) && Num(a[1]) > 0,
                     "gear" or "wear" => a.Length == 1 && Gear.Find(a[0]) != null,
                     "buff" => a.Length == 2 && Effects.Has(a[0]) && Num(a[1]) >= 0 && Num(a[1]) <= 365 && !Effects.Get(a[0]).Harmful,
-                    "men" => a.Length == 2 && Troops.Has(a[0]) && !Troops.Get(a[0]).Wild && Num(a[1]) is > 0 and <= 10,
+                    "men" => a.Length == 2 && Num(a[1]) is > 0 and <= 12 && (RealmTroopTokens.Contains(a[0])
+                        ? Enumerable.Range(0, Factions.All.Count).All(r => { var (t, n) = ResolveFollowers(a[0], (int)Num(a[1]), r); return n > 0 && Troops.Has(t) && !Troops.Get(t).Wild; })
+                        : Troops.Has(a[0]) && !Troops.Get(a[0]).Wild),
                     "gold" or "renown" or "food" or "horses" or "opinion_realm" => a.Length == 1 && float.TryParse(a[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _),
                     _ => false,
                 };
