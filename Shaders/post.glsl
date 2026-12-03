@@ -2,6 +2,7 @@
 // Grade: x = saturation, y = contrast, z = vignette strength, w = FXAA on (1) / off (0). Texel = 1 / screen size.
 // Tint: rgb = the light's colour grade by hour and weather (1,1,1 = none), w = bloom strength (0 = off).
 // Awe (docs/archive/SPECTACLE.md S1): colour drains outside a circle: xy = its centre (uv), z = radius (in screen heights), w = amount.
+// Smear: motion blur, the screen distance (uv) to average along. Bright: the player's brightness.
 // Time: seconds, for the shimmer. Awe.z < 0 drains inside the circle (a dread). Warp: the Black Flame at the screen's edge.
 // Moment: x = letterbox bars (fraction of the height each), y = heat shimmer strength, z = white flash, w = shimmer top (uv y).
 varying vec2 vUV;
@@ -81,6 +82,12 @@ void main()
         uv.x += sin(uv.y * 90.0 + uv.x * 13.0 - Time * 7.0) * 0.0025 * Moment.y * rise;
     }
     vec3 col = Grade.w > 0.5 && !NearMen(uv) ? Fxaa(uv) : texture2D(Scene, uv).rgb;
+    if (dot(Smear, Smear) > 0.0) // the head turns: average along the way the picture moved
+    {
+        col = vec3(0.0);
+        for (int i = 0; i < 9; i++) col += texture2D(Scene, clamp(uv + Smear * (float(i) / 8.0 - 0.5), vec2(0.0), vec2(1.0))).rgb;
+        col /= 9.0;
+    }
     if (Tint.w > 0.0) col += Bloom(vUV) * Tint.w;
     col *= mix(vec3(1.0), Tint.rgb, 0.6);
     float l = dot(col, Luma);
@@ -104,6 +111,7 @@ void main()
         float e = smoothstep(0.28, 0.85, length(c) + sin(vUV.y * 23.0 + Time * 3.0) * 0.04 * Warp);
         col = mix(col, vec3(0.16, 0.04, 0.22) * (0.6 + 0.4 * sin(Time * 5.0 + vUV.x * 9.0)), e * Warp * 0.85);
     }
+    col = pow(max(col, vec3(0.0)), vec3(1.0 / Bright)); // lifts or sinks the middle tones, black and white stay
     col = mix(col, vec3(1.0), Moment.z);
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }

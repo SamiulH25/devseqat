@@ -487,7 +487,7 @@ partial class BattleScreen
     void LineAt(Vector2 center, Vector2 toward, string bark = "order_move")
     {
         var (a, b) = LineEnds(center, toward);
-        Distribute(a, b, toward, bark);
+        Distribute(a, b, bark);
     }
 
     /// A click with several companies: they keep the order they stand in, moved as one onto the spot and turned as one
@@ -524,11 +524,12 @@ partial class BattleScreen
         return (center - side * w / 2, center + side * w / 2);
     }
 
-    /// Split the segment a-b between target squads, proportional to their size.
-    void Distribute(Vector2 a, Vector2 b, Vector2 toward, string bark = "order_move")
+    /// Split the segment a-b between target squads, proportional to their size; all face the way the line was drawn.
+    void Distribute(Vector2 a, Vector2 b, string bark = "order_move")
     {
         if (deploying) ClampToZone(ref a, ref b); // behind the deployment line (BattleScreen.Planning.cs)
         var pairs = Split(a, b).ToList();
+        var toward = (a + b) / 2 + Squad.DragFront(a, b) * 1000; // one facing for every company on the line
         foreach (var (s, a1, b1) in pairs) Move(s, q => q.SetLine(a1, b1, toward));
         if (!deploying && pairs.Count > 0) battle.SpeakSquadOrder(pairs.Select(p => p.S).ToList(), bark);
     }
@@ -546,8 +547,9 @@ partial class BattleScreen
     }
 
     /// Where each man would stand if the line a-b were ordered now (drawn while dragging).
-    IEnumerable<Vector2> PreviewSlots(Vector2 a, Vector2 b, Vector2 toward)
+    IEnumerable<Vector2> PreviewSlots(Vector2 a, Vector2 b)
     {
+        var toward = (a + b) / 2 + Squad.DragFront(a, b) * 1000;
         foreach (var (s, a1, b1) in Split(a, b))
         {
             var ghost = new Squad(s.Name, s.Team) { Cavalry = s.Cavalry, Loose = s.Loose, Columns = s.Columns, Front = s.Front, Anchor = s.Anchor };

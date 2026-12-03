@@ -39,6 +39,9 @@ partial class MapScreen
     /// The place the spots were laid for: another place's buildings are not this one's.
     Settlement? spotsAt;
 
+    /// The businesses that take a taller panel.
+    static bool Roomy(string tab) => tab is "TAVERN" or "CONTRACT" or "ELDERS" or "RECRUIT" or "ESQUIRES" or "MUSTER" or "MERCENARIES" or "TRAIN";
+
     void SettlementPanel()
     {
         var s = at!;
@@ -48,14 +51,15 @@ partial class MapScreen
         modalIn = 1;
         ui.Block(new Rectangle(0, 0, ui.W, ui.H));
         var bar = new Rectangle(0, ui.H - ui.U(48), ui.W, ui.U(48));
-        int pw = Math.Min(ui.U(980), ui.W - ui.U(16)), ph = Math.Min(ui.U(440), bar.Y - ui.U(170));
+        int pw = Math.Min(ui.U(980), ui.W - ui.U(16)), ph = Math.Min(ui.U(Roomy(tab) ? 500 : 440), bar.Y - ui.U(Roomy(tab) ? 110 : 170));
         var well = new Rectangle((ui.W - pw) / 2, bar.Y - ui.U(6) - ph, pw, ph);
         bool open = tab != "";
         // The view lifts as a building's business comes up, so the street stays in sight above it.
         float lift = Ui.Anim(0x57ee7, open ? 1 : 0, 10);
         int ground = (int)MathHelper.Lerp(bar.Y - ui.U(46), well.Y + ui.U(12), lift);
         string? openPlace = open ? PlaceOfTab(s, tab) : null;
-        if (spotsAt != s) { spots.Clear(); lastTab.Clear(); spotsAt = s; } // a new place: last place's buildings and tabs do not carry over
+        if (spotsAt != s) { spots.Clear(); lastTab.Clear(); spotsAt = s; ForgetJobScrolls(); }
+        if (tab is not ("CONTRACT" or "ELDERS")) ForgetJobScrolls(); // a new place: last place's buildings and tabs do not carry over
         string? hover = null;
         foreach (var (p, r) in spots)
             if (r.Contains(ui.Mouse) && !bar.Contains(ui.Mouse) && !(open && well.Contains(ui.Mouse)) && Available(s, p, tabs)) hover = p;
@@ -207,7 +211,7 @@ partial class MapScreen
         var body = new Rectangle(r.X + ui.U(14), top, r.Width - ui.U(28), r.Bottom - ui.U(14) - top);
         ui.Rect(body, Color.Black * 0.22f);
         ui.Frame(body, Color.White * 0.06f, ui.U(1));
-        if (tab is "REST" or "FOOD" or "FORAGE" or "RECRUIT" or "ESQUIRES" or "CAPTIVES" or "TRAIN" or "ELDERS" or "WORKSHOP" or "HARBOUR") Watermark(body);
+        if (tab is "REST" or "FOOD" or "FORAGE" or "CAPTIVES" or "TRAIN" or "ELDERS" or "WORKSHOP" or "HARBOUR") Watermark(body);
         TabBody(s, Kit.Inset(body, ui.U(12)));
         Note(r);
     }

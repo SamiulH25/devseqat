@@ -2,8 +2,8 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// Redesigned Tavern screen: 2-column hearth-and-timber layout with Taproom actions (Buy a Round, Tip Innkeeper, Feast,
-/// Wanderer) on the left and categorized Rumours & Hidden Leads with concrete gameplay effects on the right.
+/// The tavern: on the left the common room painted, what can be done there as tiles and who sits in the corner; on the
+/// right the rumours and hidden leads.
 sealed partial class MapScreen
 {
     void TavernTab(Settlement s, Rectangle body)
@@ -54,87 +54,107 @@ sealed partial class MapScreen
         else DrawRumoursColumn(s, right);
     }
 
+    EventArt? taproomArt;
+    Microsoft.Xna.Framework.Graphics.Texture2D? taproomTex;
+    int taproomFor = -1;
+
+    /// The common room painted, its fire moving, with the innkeeper's word along the foot.
+    void TaproomPicture(Settlement s, Rectangle r, string word)
+    {
+        if (taproomArt == null || taproomFor != s.Id)
+        {
+            taproomFor = s.Id;
+            taproomArt = new EventArt("taproom" + s.Id, "taproom", EventSky.Night, C.Winter, Style.Sides[Style.PaletteOf(s.Faction)]);
+            taproomTex ??= new Microsoft.Xna.Framework.Graphics.Texture2D(ui.Sb.GraphicsDevice, EventArt.W, EventArt.H);
+            taproomTex.SetData(taproomArt.Px);
+        }
+        float kx = r.Width / (float)EventArt.W, ky = r.Height / (float)EventArt.H;
+        ui.Sb.Draw(taproomTex!, r, Color.White);
+        taproomArt.Animate(Environment.TickCount64 / 1000f, (x, y, w, h, c) =>
+            ui.Rect(new Rectangle(r.X + (int)(x * kx), r.Y + (int)(y * ky), Math.Max(1, (int)(w * kx)), Math.Max(1, (int)(h * ky))), c));
+        ui.Frame(r, Kit.GiltDark, ui.U(2));
+        var foot = new Rectangle(r.X + ui.U(2), r.Bottom - ui.U(18), r.Width - ui.U(4), ui.U(16));
+        ui.Rect(foot, Color.Black * 0.68f);
+        ui.TextFit(word, foot.X + ui.U(8), foot.Y + ui.U(5), foot.Width - ui.U(16), Kit.Parchment, 1);
+    }
+
+    /// One thing to do in the taproom, as a tile: its picture, its name, what it gets you and its price.
+    bool Tile(Rectangle r, string icon, string name, string gets, string price, bool enabled, bool done = false)
+    {
+        Overflow.Box(r);
+        bool hover = enabled && ui.Hover(r);
+        if (hover) Ui.Hovered(r);
+        int lift = (int)MathF.Round(Ui.Anim(Ui.Key(r, 0x7a7), hover ? 2 : 0, 18)) * Math.Max(1, ui.U(1));
+        r.Offset(0, -lift);
+        ui.VGrad(r, new Color(110, 72, 40) * (hover ? 0.75f : 0.45f), new Color(52, 32, 18) * 0.8f, 2);
+        ui.Frame(r, done ? Style.Ok * 0.8f : hover ? Kit.Gilt : Kit.GiltDark * 0.8f, ui.U(1));
+        if (icon == "goblet") Goblet(r.X + ui.U(9), r.Y + ui.U(10));
+        else ui.Icon(icon, r.X + ui.U(9), r.Y + ui.U(11), enabled || done ? Kit.Gilt : Style.Dim, 2);
+        int tx = r.X + ui.U(32), tw = r.Right - ui.U(6) - tx;
+        ui.TextFit(name, tx, r.Y + ui.U(7), tw, enabled || done ? Kit.Parchment : Style.Dim, 1);
+        int ly = r.Y + ui.U(20);
+        foreach (var line in ui.Wrap(gets, tw).Take(2)) { ui.Text(line, tx, ly, done ? Style.Ok : Style.Dim, 1); ly += ui.U(10); }
+        if (price != "") { ui.Icon("coin", tx, r.Bottom - ui.U(13), enabled ? Kit.Gilt : Style.Dim, 1); ui.Text(price, tx + ui.U(11), r.Bottom - ui.U(13), enabled ? Kit.Gilt : Style.Dim, 1); }
+        return enabled && ui.Clicked(r);
+    }
+
     void DrawTaproomColumn(Settlement s, Rectangle col, bool warm, bool feasted)
     {
-        int y = Heading(col.X, col.Y, col.Width, "THE TAPROOM");
-        int bw = ui.U(118), bh = ui.U(22), gap = ui.U(5);
+        var wanderer = C.WandererAt(s);
+        int gap = ui.U(6), th = ui.U(54), wh = ui.U(58);
+        int picH = Math.Clamp(col.Height - 2 * th - wh - 3 * gap, ui.U(60), col.Width * EventArt.H / EventArt.W);
+        string word = wanderer != null ? $"\"SEE THE ONE IN THE CORNER? LOOKING FOR WORK.\""
+            : feasted ? "\"YOUR LADS ARE STILL SINGING ABOUT THAT FEAST.\""
+            : warm ? "\"A ROUND FROM THE CAPTAIN! ASK ME ANYTHING.\""
+            : "\"DRY THROATS TELL NO TALES, CAPTAIN.\"";
+        TaproomPicture(s, new Rectangle(col.X, col.Y, col.Width, picH), word);
+        int y = col.Y + picH + gap, tw = (col.Width - gap) / 2;
+        Rectangle At(int i) => new(col.X + (i % 2) * (tw + gap), y + (i / 2) * (th + gap), tw, th);
 
-        // 1. Buy a Round
-        int rh = ui.U(44);
-        var r1 = new Rectangle(col.X, y, col.Width, rh);
-        TavernCard(r1, warm ? Kit.Gilt : Kit.GiltDark);
-        ui.Icon("mug", r1.X + ui.U(10), r1.Y + ui.U(10), Kit.Gilt, 2);
-        int tx = r1.X + ui.U(34), tw = r1.Width - bw - ui.U(46);
-        ui.TextFit("BUY A ROUND FOR THE ROOM", tx, r1.Y + ui.U(6), tw, Kit.Parchment, 1);
-        ui.TextFit(warm ? "ROOM WARMED: +15% HAGGLE & EXTRA RUMOUR" : "+4 COHESION . +15% HAGGLE . +1 RUMOUR", tx, r1.Y + ui.U(22), tw, warm ? Kit.Gilt : Style.Dim, 1);
-        if (ui.Button(new Rectangle(r1.Right - bw - ui.U(8), r1.Center.Y - bh / 2, bw, bh), warm ? "WARMED" : "BUY ROUND", !warm && C.S.Gold >= C.BuyRoundPrice, warm ? "" : $"{C.BuyRoundPrice}"))
+        if (Tile(At(0), "mug", warm ? "ROOM IS WARM" : "BUY A ROUND", warm ? "BETTER HAGGLING TODAY" : "COHESION, HAGGLING, A RUMOUR", warm ? "" : $"{C.BuyRoundPrice}", !warm && C.S.Gold >= C.BuyRoundPrice, warm))
+        {
             note = C.BuyRound(s) ?? "THE ROOM WARMS TO YOU";
-        y = r1.Bottom + gap;
-
-        // 2. Tip the Innkeeper
+        }
         bool canTip = C.CanTipInnkeeper(s);
-        var r2 = new Rectangle(col.X, y, col.Width, rh);
-        TavernCard(r2, canTip ? Style.Ok : Style.Dim);
-        ui.Icon("coin", r2.X + ui.U(10), r2.Y + ui.U(10), Kit.Gilt, 2);
-        ui.TextFit("TIP THE INNKEEPER", tx, r2.Y + ui.U(6), tw, Kit.Parchment, 1);
-        ui.TextFit(canTip ? "UNCOVER A HIDDEN STASH OR BOUNTY" : "NO NEW WHISPERS FOR A FEW DAYS", tx, r2.Y + ui.U(22), tw, Style.Dim, 1);
-        if (ui.Button(new Rectangle(r2.Right - bw - ui.U(8), r2.Center.Y - bh / 2, bw, bh), canTip ? "TIP HIM" : "ASK LATER", canTip && C.S.Gold >= Campaign.TipInnkeeperPrice, canTip ? $"{Campaign.TipInnkeeperPrice}" : ""))
+        if (Tile(At(1), "coin", "TIP THE KEEPER", canTip ? "A HIDDEN STASH OR BOUNTY" : "NO NEW WHISPERS YET", canTip ? $"{Campaign.TipInnkeeperPrice}" : "", canTip && C.S.Gold >= Campaign.TipInnkeeperPrice))
         {
             var (err, lead) = C.TipInnkeeper(s);
             note = err ?? (lead != null ? $"LEAD UNCOVERED: {lead.Title.ToUpperInvariant()}" : "DONE");
         }
-        y = r2.Bottom + gap;
-
-        // 3. Hold a Feast
-        var r3 = new Rectangle(col.X, y, col.Width, rh);
-        TavernCard(r3, feasted ? Style.Ok : Kit.GiltDark);
-        Goblet(r3.X + ui.U(10), r3.Y + ui.U(12));
-        ui.TextFit("FEAST THE COMPANY", tx, r3.Y + ui.U(6), tw, Kit.Parchment, 1);
-        ui.TextFit(feasted ? $"FEASTED: {C.BuffDays("feasted"):0.0} DAYS LEFT" : "3 DAYS STRONGER & STEADIER IN BATTLE", tx, r3.Y + ui.U(22), tw, feasted ? Style.Ok : Style.Dim, 1);
-        if (ui.Button(new Rectangle(r3.Right - bw - ui.U(8), r3.Center.Y - bh / 2, bw, bh), feasted ? "FEASTED" : "HOLD FEAST", !feasted && C.S.Gold >= C.FeastPrice, feasted ? "" : $"{C.FeastPrice}"))
+        if (Tile(At(2), "goblet", feasted ? "FEASTED" : "HOLD A FEAST", feasted ? $"{C.BuffDays("feasted"):0.0} DAYS LEFT" : "STRONGER IN BATTLE 3 DAYS", feasted ? "" : $"{C.FeastPrice}", !feasted && C.S.Gold >= C.FeastPrice, feasted))
             note = C.Feast(s) ?? "THE COMPANY FEASTS";
-        y = r3.Bottom + gap;
 
-        // 4. Crowns & Bones (Tavern Dice)
-        var visitingLord = C.HallFolk(s).FirstOrDefault(c => c.Kind == "lord" && !c.Dead);
-        var rDice = new Rectangle(col.X, y, col.Width, rh);
-        TavernCard(rDice, Kit.Gilt);
-        ui.Icon("crown", rDice.X + ui.U(10), rDice.Y + ui.U(10), Kit.Gilt, 2);
-        ui.TextFit("CROWNS & BONES (DICE)", tx, rDice.Y + ui.U(6), tw, Kit.Gilt, 1);
-        ui.TextFit(visitingLord != null ? $"PLAY {visitingLord.Name.ToUpperInvariant()} (120C + FAVOUR)" : "CAST 3 BONES  ·  LOCAL HOUSE RULES", tx, rDice.Y + ui.U(22), tw, Style.Dim, 1);
-        int dbw = ui.U(56);
-        if (ui.Button(new Rectangle(rDice.Right - dbw * 2 - ui.U(12), rDice.Center.Y - bh / 2, dbw, bh), "40C", C.S.Gold >= 40))
-            note = C.StartDiceGame(s, "regular", 40) ?? "";
-        if (ui.Button(new Rectangle(rDice.Right - dbw - ui.U(8), rDice.Center.Y - bh / 2, dbw, bh), visitingLord != null ? "LORD" : "120C", C.S.Gold >= 120))
-            note = C.StartDiceGame(s, visitingLord != null ? "lord" : "merchant", 120, visitingLord) ?? "";
-        y = rDice.Bottom + ui.U(8);
+        // Dice: the tile itself carries its two stakes.
+        var lord = C.HallFolk(s).FirstOrDefault(c => c.Kind == "lord" && !c.Dead);
+        var dice = At(3);
+        Tile(dice, "crown", "CROWNS & BONES", "", "", false);
+        int bw = (dice.Width - ui.U(18)) / 2;
+        if (ui.Button(new Rectangle(dice.X + ui.U(6), dice.Bottom - ui.U(26), bw, ui.U(20)), "40C", C.S.Gold >= 40)) note = C.StartDiceGame(s, "regular", 40) ?? "";
+        if (ui.Button(new Rectangle(dice.X + ui.U(12) + bw, dice.Bottom - ui.U(26), bw, ui.U(20)), lord != null ? "LORD 120" : "120C", C.S.Gold >= 120))
+            note = C.StartDiceGame(s, lord != null ? "lord" : "merchant", 120, lord) ?? "";
 
-        // 4. At the Corner Table (Wanderer / Companion)
-        if (y + ui.U(64) <= col.Bottom)
+        y += 2 * (th + gap);
+        if (y + ui.U(44) > col.Bottom) return;
+        var r4 = new Rectangle(col.X, y, col.Width, Math.Min(wh, col.Bottom - y));
+        TavernCard(r4, Kit.Gilt);
+        if (wanderer is Character w)
         {
-            y = Heading(col.X, y, col.Width, "AT THE CORNER TABLE");
-            var r4 = new Rectangle(col.X, y, col.Width, Math.Min(ui.U(84), col.Bottom - y));
-            TavernCard(r4, Kit.Gilt);
-            if (C.WandererAt(s) is Character w)
-            {
-                int ps = Math.Min(ui.U(52), r4.Height - ui.U(12));
-                var port = new Rectangle(r4.X + ui.U(8), r4.Center.Y - ps / 2, ps, ps);
-                PortraitWell(UnitType.Captain, port, 2);
-                ui.Frame(port, Kit.GiltDark, ui.U(1));
-                int wx = port.Right + ui.U(8), ww = r4.Right - bw - ui.U(16) - wx;
-                ui.TextFit(w.Name.ToUpperInvariant(), wx, r4.Y + ui.U(8), ww, Kit.Gilt, 2);
-                string traits = w.Traits.Count > 0 ? string.Join(", ", w.Traits).ToUpperInvariant() : "FREE SWORD";
-                ui.TextFit($"{w.Role.ToUpperInvariant()} . {traits}", wx, r4.Y + ui.U(28), ww, Kit.Parchment, 1);
-                ui.TextFit(RoleTextOf(w.Role).ToUpperInvariant(), wx, r4.Y + ui.U(42), ww, Style.Dim, 1);
-                int wp = C.WandererPrice(w);
-                if (ui.Button(new Rectangle(r4.Right - bw - ui.U(8), r4.Center.Y - bh / 2, bw, bh), "HIRE HERO", C.S.Gold >= wp, $"{wp}"))
-                    note = C.HireWanderer(s) ?? "HE JOINS YOUR HOUSEHOLD";
-            }
-            else
-            {
-                ui.TextFit("NO WANDERER IS DRINKING HERE TONIGHT.", r4.X + ui.U(12), r4.Y + ui.U(14), r4.Width - ui.U(24), Style.Dim, 1);
-                ui.TextFit("HEROES TRAVEL BETWEEN TOWNS SEEKING A CAPTAIN.", r4.X + ui.U(12), r4.Y + ui.U(30), r4.Width - ui.U(24), Style.Dim * 0.8f, 1);
-            }
+            int ps = r4.Height - ui.U(10), hw = ui.U(104);
+            var port = new Rectangle(r4.X + ui.U(7), r4.Y + ui.U(5), ps, ps);
+            PortraitWell(UnitType.Captain, port, 2);
+            ui.Frame(port, Kit.GiltDark, ui.U(1));
+            int wx = port.Right + ui.U(8), ww = r4.Right - hw - ui.U(14) - wx;
+            ui.TextFit(w.Name.ToUpperInvariant(), wx, r4.Y + ui.U(9), ww, Kit.Gilt, 1);
+            ui.TextFit($"{w.Role.ToUpperInvariant()} . {(w.Traits.Count > 0 ? string.Join(", ", w.Traits).ToUpperInvariant() : "FREE SWORD")}", wx, r4.Y + ui.U(23), ww, Kit.Parchment, 1);
+            ui.TextFit(RoleTextOf(w.Role).ToUpperInvariant(), wx, r4.Y + ui.U(37), ww, Style.Dim, 1);
+            int wp = C.WandererPrice(w);
+            if (ui.Button(new Rectangle(r4.Right - hw - ui.U(7), r4.Center.Y - ui.U(12), hw, ui.U(24)), "HIRE", C.S.Gold >= wp, $"{wp}"))
+                note = C.HireWanderer(s) ?? "HE JOINS YOUR HOUSEHOLD";
+        }
+        else
+        {
+            ui.TextFit("THE CORNER TABLE IS EMPTY TONIGHT.", r4.X + ui.U(12), r4.Y + ui.U(12), r4.Width - ui.U(24), Style.Dim, 1);
+            ui.TextFit("WANDERING HEROES COME AND GO.", r4.X + ui.U(12), r4.Y + ui.U(27), r4.Width - ui.U(24), Style.Dim * 0.8f, 1);
         }
     }
 
@@ -143,7 +163,7 @@ sealed partial class MapScreen
         var leads = C.LeadsAt(s);
         var talks = C.Rumours(s);
         int y = Heading(col.X, col.Y, col.Width, "WHISPERS & LEADS", $"{leads.Count} LEADS . {talks.Count} RUMOURS");
-        int bw = ui.U(136), bh = ui.U(24), gap = ui.U(6);
+        int bw = ui.U(116), bh = ui.U(24), gap = ui.U(6);
 
         // Bard / Legend callout
         if (C.TavernLegendLine(s) is { Length: > 0 } bard && y + ui.U(30) <= col.Bottom)
@@ -158,7 +178,8 @@ sealed partial class MapScreen
         // Hidden Leads (Secret Bounties & Stashes)
         foreach (var lead in leads)
         {
-            int rh = ui.U(56);
+            var detail = ui.Wrap(lead.Detail.ToUpperInvariant(), col.Width - bw - ui.U(24));
+            int rh = ui.U(34) + detail.Count * ui.U(11);
             if (y + rh > col.Bottom) break;
             bool isBounty = lead.Kind == "bounty";
             var row = new Rectangle(col.X, y, col.Width, rh);
@@ -168,7 +189,7 @@ sealed partial class MapScreen
             cx += ui.Chip(cx, row.Y + ui.U(6), isBounty ? "SECRET BOUNTY" : "HIDDEN STASH", isBounty ? Style.Warn : Style.Ok) + ui.U(6);
             ui.TextFit(lead.Title.ToUpperInvariant(), cx, row.Y + ui.U(8), row.Right - bw - ui.U(16) - cx, Kit.Gilt, 1);
             int ly = row.Y + ui.U(24);
-            foreach (var line in ui.Wrap(lead.Detail.ToUpperInvariant(), tw).Take(2))
+            foreach (var line in detail)
             {
                 ui.Text(line, tx, ly, Kit.Parchment, 1);
                 ly += ui.U(11);
@@ -185,7 +206,7 @@ sealed partial class MapScreen
                 if (ui.Button(btn, "RIDE THERE", true, ShortBearing(Campaign.Bearing(s.Pos, lead.Pos))))
                 {
                     C.MoveTo(lead.Pos);
-                    questMark = lead.Pos;
+                    spotMark = lead.Pos; questMark = null;
                     panel = PanelKind.None;
                     at = null;
                 }
@@ -196,7 +217,8 @@ sealed partial class MapScreen
         // Tavern Rumours with explicit gameplay impact chips
         foreach (var talk in talks)
         {
-            int rh = ui.U(52);
+            var words = ui.Wrap("\"" + talk.Text.ToUpperInvariant() + "\"", col.Width - bw - ui.U(24));
+            int rh = ui.U(30) + words.Count * ui.U(11);
             if (y + rh > col.Bottom) break;
             var row = new Rectangle(col.X, y, col.Width, rh);
             Color edge = talk.Kind switch { "threat" => Style.Bad, "intel" => Kit.Gilt, "site" => Style.Ok, _ => Kit.GiltDark };
@@ -208,7 +230,7 @@ sealed partial class MapScreen
             if (talk.Impact != "")
                 ui.TextFit(talk.Impact, cx, row.Y + ui.U(8), row.Right - bw - ui.U(16) - cx, talk.TargetId >= 0 ? Style.Ok : Style.Dim, 1);
             int ly = row.Y + ui.U(23);
-            foreach (var line in ui.Wrap("\"" + talk.Text.ToUpperInvariant() + "\"", tw).Take(2))
+            foreach (var line in words)
             {
                 ui.Text(line, tx, ly, Kit.Parchment, 1);
                 ly += ui.U(11);
@@ -219,7 +241,7 @@ sealed partial class MapScreen
                 if (ui.Button(new Rectangle(row.Right - bw - ui.U(8), row.Center.Y - bh / 2, bw, bh), lbl, true, ShortBearing(Campaign.Bearing(s.Pos, talk.At))))
                 {
                     C.Follow(talk);
-                    questMark = talk.At;
+                    spotMark = talk.At; questMark = null;
                     panel = PanelKind.None;
                     at = null;
                 }

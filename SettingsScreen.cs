@@ -3,21 +3,24 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Ironfield;
 
-/// The settings overlay (video, audio, controls with key rebinding, game), opened from the title, map or battle menus.
-sealed class SettingsScreen
+/// The settings overlay, opened from the title, map or battle menus: pages down the left, the page's rows under headings on the
+/// right (wheel to scroll), a line along the foot saying what the row under the mouse does. The rows themselves are in
+/// SettingsScreen.Rows.cs.
+sealed partial class SettingsScreen
 {
     readonly ScreenHost host;
     Ui? uiMade;
     /// Made on first use: the screen is built in the host's constructor, before the sprite batch, art and font exist.
     Ui ui => uiMade ??= new Ui(host.Sb, host.Art, host.Font);
-    string tab = "VIDEO";
+    Page tab = Page.Video;
     Act? listening;
-    int page;
     MouseState ms, pms;
     bool click;
+    int scroll;
+    /// The slider being dragged (its label), and the row the mouse is over.
+    string? dragging;
+    string hint = "";
     public bool Open;
-
-    static readonly (int W, int H)[] Resolutions = { (1280, 720), (1600, 900), (1920, 1080), (2560, 1440) };
 
     public SettingsScreen(ScreenHost host) => this.host = host;
 
@@ -25,6 +28,7 @@ sealed class SettingsScreen
     {
         pms = ms;
         ms = Inp.Mouse();
+        if (ms.LeftButton != ButtonState.Pressed) dragging = null;
         if (listening is Act a)
         {
             // Waiting for a key: the first key or mouse button pressed becomes the binding (Escape cancels).
@@ -36,6 +40,7 @@ sealed class SettingsScreen
             return;
         }
         if (ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released) click = true;
+        scroll -= Math.Sign(ms.ScrollWheelValue - pms.ScrollWheelValue) * 2;
         if (host.Ctl.Pressed(Act.Menu)) Close();
     }
 
@@ -47,189 +52,149 @@ sealed class SettingsScreen
         host.Ctl.SaveUser();
     }
 
+    void Show(Page p) { tab = p; scroll = 0; listening = null; dragging = null; }
+
     public void Draw()
     {
         var gd = host.GraphicsDevice;
         ui.Begin(gd.Viewport, ms.Position, click);
         click = false;
-        ui.Dim(0.6f);
-        int rw = Math.Min(ui.U(820), ui.W - ui.U(20)), rh = Math.Min(ui.U(540), ui.H - ui.U(20));
+        ui.Dim(0.72f);
+        int rw = Math.Min(ui.U(960), ui.W - ui.U(24)), rh = Math.Min(ui.U(620), ui.H - ui.U(24));
         var r = new Rectangle((ui.W - rw) / 2, (ui.H - rh) / 2, rw, rh);
-        ui.Panel(r);
-        ui.TextC("SETTINGS", r.X + r.Width / 2f, r.Y + ui.U(12), Style.Accent, 3);
-        string[] tabs = { "VIDEO", "AUDIO", "CONTROLS", "GAME" };
-        int tw = ui.U(150), tx = r.X + (r.Width - tabs.Length * (tw + ui.U(6))) / 2;
-        for (int i = 0; i < tabs.Length; i++)
-            if (ui.Button(new Rectangle(tx + i * (tw + ui.U(6)), r.Y + ui.U(50), tw, ui.U(26)), tabs[i], true, "", tab == tabs[i])) { tab = tabs[i]; page = 0; }
-        var body = new Rectangle(r.X + ui.U(30), r.Y + ui.U(92), r.Width - ui.U(60), r.Height - ui.U(150));
-        var s = Settings.Current;
-        int y = body.Y;
-        void Label(string t) => ui.Text(t, body.X, y + ui.U(6), Style.Text);
-        bool Choice(int i, string label, bool on) => ui.Button(new Rectangle(body.X + ui.U(260) + i * ui.U(124), y, ui.U(118), ui.U(26)), label, true, "", on);
-        void Row() => y += ui.U(tab == "VIDEO" ? 31 : 34);
+        ui.PlateBody(r, Kit.Rivet, 1, 0.97f);
 
-        switch (tab)
+        // The pages down the left.
+        var side = new Rectangle(r.X + ui.U(10), r.Y + ui.U(10), ui.U(184), r.Height - ui.U(20));
+        ui.Rect(side, Color.Black * 0.38f);
+        ui.Text("SETTINGS", side.X + ui.U(16), side.Y + ui.U(16), Style.Accent, 3);
+        ui.Rect(new Rectangle(side.X + ui.U(16), side.Y + ui.U(44), side.Width - ui.U(32), ui.U(1)), Kit.Rivet * 0.6f);
+        int y = side.Y + ui.U(58);
+        foreach (var (page, name, icon, _) in Pages)
         {
-            case "VIDEO":
-                Label("RESOLUTION");
-                for (int i = 0; i < Resolutions.Length; i++)
-                    if (Choice(i, $"{Resolutions[i].W}X{Resolutions[i].H}", s.Width == Resolutions[i].W && s.Height == Resolutions[i].H))
-                    { s.Width = Resolutions[i].W; s.Height = Resolutions[i].H; host.ApplyVideo(); }
-                Row();
-                Label("FULLSCREEN");
-                if (Choice(0, "OFF", !s.Fullscreen)) { s.Fullscreen = false; host.ApplyVideo(); }
-                if (Choice(1, "ON", s.Fullscreen)) { s.Fullscreen = true; host.ApplyVideo(); }
-                Row();
-                Label("INTERFACE SCALE");
-                for (int i = 0; i < Settings.UiScales.Length; i++)
-                {
-                    float sc = Settings.UiScales[i];
-                    string lbl = sc == 0 ? "AUTO" : sc == MathF.Floor(sc) ? $"{(int)sc}X" : $"{sc:0.##}X";
-                    if (ui.Button(new Rectangle(body.X + ui.U(260) + i * ui.U(63), y, ui.U(58), ui.U(26)), lbl, true, "", MathF.Abs(s.UiScale - sc) < 0.01f)) s.UiScale = sc;
-                }
-                Row();
-                Label("GRAPHICS");
-                foreach (var (q, i) in new[] { (Quality.High, 0), (Quality.Medium, 1), (Quality.Low, 2) })
-                    if (Choice(i, q.ToString().ToUpperInvariant(), host.Quality == q) && (host.Shading != null || q == Quality.Low)) host.Quality = q;
-                Row();
-                Label("3D PIXEL ART");
-                bool can3D = host.Shading != null && host.MeshKit != null && host.Quality != Quality.Low;
-                if (Choice(0, "OFF", !s.PixelArt || !can3D)) s.PixelArt = false;
-                if (Choice(1, "ON", can3D && s.PixelArt) && can3D) s.PixelArt = true;
-                Row();
-                Label("MODEL DETAIL");
-                if (ui.Button(new Rectangle(body.X + ui.U(260), y, ui.U(34), ui.U(26)), "-")) s.ModelDetail = MathF.Max(0.2f, MathF.Round((s.ModelDetail - 0.1f) * 10f) / 10f);
-                var lodBar = new Rectangle(body.X + ui.U(300), y + ui.U(7), ui.U(170), ui.U(12));
-                ui.Bar(lodBar, (s.ModelDetail - 0.2f) / 0.8f, Style.Accent);
-                if (ui.Clicked(lodBar)) s.ModelDetail = Math.Clamp(0.2f + (ui.Mouse.X - lodBar.X) / (float)lodBar.Width * 0.8f, 0.2f, 1f);
-                if (ui.Button(new Rectangle(body.X + ui.U(476), y, ui.U(34), ui.U(26)), "+")) s.ModelDetail = Math.Min(1f, MathF.Round((s.ModelDetail + 0.1f) * 10f) / 10f);
-                ui.Text($"{s.ModelDetail * 100:0}%", body.X + ui.U(518), y + ui.U(6), Style.Text);
-                if (ui.Button(new Rectangle(body.X + ui.U(574), y, ui.U(136), ui.U(26)), s.DynamicLod ? "DYNAMIC: ON" : "DYNAMIC: OFF", true, "", s.DynamicLod)) s.DynamicLod = !s.DynamicLod;
-                Row();
-                Label("VSYNC");
-                if (Choice(0, "OFF", !s.VSync)) { s.VSync = false; host.ApplyVideo(); }
-                if (Choice(1, "ON", s.VSync)) { s.VSync = true; host.ApplyVideo(); }
-                Row();
-                Label("EDGE SMOOTHING (FXAA)");
-                if (Choice(0, "OFF", !s.Fxaa)) s.Fxaa = false;
-                if (Choice(1, "ON", s.Fxaa)) s.Fxaa = true;
-                Row();
-                Label("CAMERA SHAKE");
-                foreach (var (v, name, i) in new[] { (0f, "OFF", 0), (0.5f, "SOFT", 1), (1f, "FULL", 2) })
-                    if (Choice(i, name, MathF.Abs(s.CameraShake - v) < 0.01f)) s.CameraShake = v;
-                Row();
-                Label("HIT PAUSE");
-                if (Choice(0, "OFF", !s.HitPause)) s.HitPause = false;
-                if (Choice(1, "ON", s.HitPause)) s.HitPause = true;
-                Row();
-                Label("MELEE DIRECTION");
-                if (Choice(0, "MOUSE", !s.MoveDirControl)) s.MoveDirControl = false;
-                if (Choice(1, "MOVE KEYS", s.MoveDirControl)) s.MoveDirControl = true;
-                Row();
-                Label("CINEMATIC MOMENTS");
-                if (Choice(0, "OFF", !s.Cinematics)) s.Cinematics = false;
-                if (Choice(1, "ON", s.Cinematics)) s.Cinematics = true;
-                Row();
-                Label("PAUSE ON ALERTS");
-                if (Choice(0, "OFF", !s.PauseOnAlerts)) s.PauseOnAlerts = false;
-                if (Choice(1, "ON", s.PauseOnAlerts)) s.PauseOnAlerts = true;
-                Row();
-                ui.Text("HIGH: SHADERS, SUN SHADOWS, POST. MEDIUM: NO SHADOWS. LOW: BASIC (ALSO THE FALLBACK).", body.X, y + ui.U(6), Style.Dim, 1);
-                break;
-            case "AUDIO":
-                void Volume(string label, Func<float> get, Action<float> set)
-                {
-                    Label(label);
-                    if (ui.Button(new Rectangle(body.X + ui.U(260), y, ui.U(40), ui.U(26)), "-")) set(MathF.Max(0, get() - 0.1f));
-                    ui.Bar(new Rectangle(body.X + ui.U(310), y + ui.U(9), ui.U(260), ui.U(8)), get(), Style.Accent);
-                    if (ui.Button(new Rectangle(body.X + ui.U(580), y, ui.U(40), ui.U(26)), "+")) set(MathF.Min(1, get() + 0.1f));
-                    ui.Text($"{get() * 100:0}%", body.X + ui.U(632), y + ui.U(6), Style.Text);
-                    Row();
-                }
-                Volume("MASTER", () => s.MasterVolume, v => s.MasterVolume = v);
-                Volume("EFFECTS", () => s.SfxVolume, v => s.SfxVolume = v);
-                Volume("AMBIENCE", () => s.AmbienceVolume, v => s.AmbienceVolume = v);
-                Volume("MUSIC", () => s.MusicVolume, v => s.MusicVolume = v);
-                if (host.Audio == null || !host.Audio.Enabled) ui.Text("NO AUDIO DEVICE FOUND: THE GAME IS SILENT.", body.X, y + ui.U(6), Style.Warn, 1);
-                break;
-            case "CONTROLS":
-            {
-                var c = host.Ctl;
-                Label("MOUSE SENSITIVITY");
-                if (ui.Button(new Rectangle(body.X + ui.U(260), y, ui.U(40), ui.U(26)), "-")) c.Sensitivity = MathF.Max(0.2f, c.Sensitivity - 0.1f);
-                ui.Text($"{c.Sensitivity:0.0}", body.X + ui.U(316), y + ui.U(6), Style.Text);
-                if (ui.Button(new Rectangle(body.X + ui.U(360), y, ui.U(40), ui.U(26)), "+")) c.Sensitivity = MathF.Min(4, c.Sensitivity + 0.1f);
-                if (ui.Button(new Rectangle(body.X + ui.U(430), y, ui.U(150), ui.U(26)), c.InvertY ? "INVERT Y: ON" : "INVERT Y: OFF")) c.InvertY = !c.InvertY;
-                if (ui.Button(new Rectangle(body.Right - ui.U(170), y, ui.U(170), ui.U(26)), "RESET DEFAULTS")) { c.ResetDefaults(); c.SaveUser(); }
-                Row();
-                var acts = Enum.GetValues<Act>();
-                Label("FIGHT VIEW");
-                if (Choice(0, "3RD PERSON", !s.FirstPerson)) host.Battle.PickPerspective(false);
-                if (Choice(1, "1ST PERSON", s.FirstPerson)) host.Battle.PickPerspective(true);
-                if (Choice(2, s.ScreenBlood ? "LENS BLOOD: ON" : "LENS BLOOD: OFF", s.ScreenBlood)) s.ScreenBlood = !s.ScreenBlood;
-                Row();
-                Label("1ST PERSON: FIELD OF VIEW");
-                if (ui.Button(new Rectangle(body.X + ui.U(260), y, ui.U(40), ui.U(26)), "-")) s.FirstPersonFov = MathF.Max(60, s.FirstPersonFov - 2);
-                ui.Text($"{s.FirstPersonFov:0}", body.X + ui.U(316), y + ui.U(6), Style.Text);
-                if (ui.Button(new Rectangle(body.X + ui.U(360), y, ui.U(40), ui.U(26)), "+")) s.FirstPersonFov = MathF.Min(100, s.FirstPersonFov + 2);
-                if (ui.Button(new Rectangle(body.X + ui.U(430), y, ui.U(170), ui.U(26)), s.HeadBob <= 0 ? "HEAD BOB: OFF" : s.HeadBob < 1 ? "HEAD BOB: SOFT" : "HEAD BOB: FULL")) s.HeadBob = s.HeadBob >= 1 ? 0 : s.HeadBob + 0.5f;
-                Row();
-                const int per = 7;
-                int pages = (acts.Length + per - 1) / per;
-                foreach (var a in acts.Skip(page * per).Take(per))
-                {
-                    ui.Text(Controls.Labels.TryGetValue(a, out var l) ? l : a.ToString().ToUpperInvariant(), body.X, y + ui.U(5), Style.Dim, 1);
-                    bool waiting = listening == a;
-                    if (ui.Button(new Rectangle(body.X + ui.U(330), y, ui.U(200), ui.U(22)), waiting ? "PRESS A KEY..." : c.Name(a), true, "", waiting)) listening = a;
-                    y += ui.U(27);
-                }
-                if (ui.Button(new Rectangle(body.X, body.Bottom - ui.U(24), ui.U(100), ui.U(24)), "< PREV", page > 0)) page--;
-                ui.TextC($"PAGE {page + 1} / {pages}", body.X + body.Width / 2f, body.Bottom - ui.U(18), Style.Dim, 1);
-                if (ui.Button(new Rectangle(body.Right - ui.U(100), body.Bottom - ui.U(24), ui.U(100), ui.U(24)), "NEXT >", page < pages - 1)) page++;
-                break;
-            }
-            case "GAME":
-                Label("DIFFICULTY");
-                foreach (var (d, i) in new[] { (Difficulty.Easy, 0), (Difficulty.Normal, 1), (Difficulty.Hard, 2) })
-                    if (Choice(i, d.ToString().ToUpperInvariant(), s.Difficulty == d)) s.Difficulty = d;
-                Row();
-                ui.Text("EASY: ENEMIES HIT 20% SOFTER, CONTRACTS PAY 15% MORE. HARD: THE OPPOSITE.", body.X, y, Style.Dim, 1);
-                y += ui.U(20);
-                Label("BATTLE SIZE");
-                for (int i = 0; i < Settings.BattleSizes.Length; i++)
-                    if (Choice(i, $"{Settings.BattleSizes[i]} MEN", s.BattleSize == Settings.BattleSizes[i])) s.BattleSize = Settings.BattleSizes[i];
-                Row();
-                ui.Text("THE MOST MEN ON THE FIELD AT ONCE. THE REST WAIT AS REINFORCEMENTS. LOWER IT ON A SLOW COMPUTER.", body.X, y, Style.Dim, 1);
-                y += ui.U(26);
-                Label("IRONMAN (NEW CAMPAIGNS)");
-                if (Choice(0, "OFF", !s.Ironman)) s.Ironman = false;
-                if (Choice(1, "ON", s.Ironman)) s.Ironman = true;
-                Row();
-                ui.Text("IRONMAN: ONE AUTOSAVE, NO QUICK LOAD, AND A CAPTURED CAPTAIN IS EXECUTED: THE CAMPAIGN ENDS.", body.X, y, Style.Dim, 1);
-                y += ui.U(26);
-                Label("THE CAPTAIN CAN DIE (NEW CAMPAIGNS)");
-                if (Choice(0, "OFF", !s.CaptainDeath)) s.CaptainDeath = false;
-                if (Choice(1, "ON", s.CaptainDeath)) s.CaptainDeath = true;
-                Row();
-                ui.Text("A CAPTAIN WHO FALLS ON A LOST FIELD MAY DIE (1 IN 6). A COMPANION TAKES COMMAND; WITH NONE, THE CAMPAIGN ENDS.", body.X, y, Style.Dim, 1);
-                y += ui.U(26);
-                Label("COLOUR-BLIND SIDES");
-                if (Choice(0, "OFF", !s.ColorBlind)) s.ColorBlind = false;
-                if (Choice(1, "ON", s.ColorBlind)) s.ColorBlind = true;
-                Row();
-                ui.Text("BLUE, VERMILION AND PURPLE HERALDRY THAT STAY APART WITH RED-GREEN COLOUR BLINDNESS. APPLIES ON RESTART.", body.X, y, Style.Dim, 1);
-                y += ui.U(26);
-                Label("COMMAND MODE");
-                if (Choice(0, "HOLD", !s.ToggleFieldCommand)) s.ToggleFieldCommand = false;
-                if (Choice(1, "TOGGLE", s.ToggleFieldCommand)) s.ToggleFieldCommand = true;
-                if (Choice(2, s.HideControlHints ? "HINTS: OFF" : "HINTS: ON", !s.HideControlHints)) s.HideControlHints = !s.HideControlHints;
-                Row();
-                if (ui.Button(new Rectangle(body.X, y, ui.U(240), ui.U(26)), "SHOW TIPS AGAIN", s.TipsSeen.Count > 0)) { s.TipsSeen.Clear(); s.Save(); }
-                if (ui.Button(new Rectangle(body.X + ui.U(252), y, ui.U(240), ui.U(26)), "REPLAY TUTORIAL", s.TutorialDone)) { s.TutorialDone = false; s.Save(); }
-                if (host.AtTitle && ui.Button(new Rectangle(body.X + ui.U(504), y, ui.U(200), ui.U(26)), "WATCH OPENING")) { Close(); host.PlayFilm(); }
-                break;
+            var b = new Rectangle(side.X, y, side.Width, ui.U(36));
+            bool on = tab == page, hover = ui.Hover(b);
+            if (hover) Ui.Hovered(b);
+            if (on) ui.HGrad(b, Kit.Gilt * 0.34f, Kit.Gilt * 0.04f);
+            else if (hover) ui.Rect(b, Color.White * 0.06f);
+            if (on) ui.Rect(new Rectangle(b.X, b.Y, ui.U(3), b.Height), Kit.Gilt);
+            var c = on ? Kit.Gilt : hover ? Style.Text : Style.Dim;
+            ui.Icon(icon, b.X + ui.U(16), b.Y + ui.U(11), c);
+            ui.Text(name, b.X + ui.U(42), b.Y + ui.U(11), c);
+            if (ui.Clicked(b) && !on) { Ui.OnClick?.Invoke(); Show(page); }
+            y += ui.U(40);
         }
-        if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(44), ui.U(180), ui.U(30)), "CLOSE")) Close();
+
+        // The page.
+        var main = new Rectangle(side.Right + ui.U(20), r.Y + ui.U(10), r.Right - side.Right - ui.U(32), r.Height - ui.U(20));
+        var info = Pages.First(p => p.Page == tab);
+        ui.Text(info.Name, main.X, main.Y + ui.U(14), Style.Text, 3);
+        ui.TextFit(info.About, main.X, main.Y + ui.U(42), main.Width, Style.Dim, 1);
+        var list = new Rectangle(main.X, main.Y + ui.U(60), main.Width, main.Height - ui.U(142));
+        DrawRows(list, Rows(tab));
+
+        var foot = new Rectangle(main.X, list.Bottom + ui.U(8), main.Width, ui.U(30));
+        ui.Rect(foot, Color.Black * 0.38f);
+        ui.TextFit(hint == "" ? "POINT AT A SETTING TO SEE WHAT IT DOES." : hint, foot.X + ui.U(10), foot.Y + ui.U(11), foot.Width - ui.U(20), hint == "" ? Style.Dim * 0.7f : Style.Text, 1);
+        int by = main.Bottom - ui.U(32);
+        if (ui.Button(new Rectangle(main.X, by, ui.U(230), ui.U(30)), tab == Page.Controls ? "DEFAULT KEYS AND MOUSE" : "DEFAULTS FOR THIS PAGE")) Defaults();
+        if (ui.Button(new Rectangle(main.Right - ui.U(150), by, ui.U(150), ui.U(30)), "DONE")) Close();
         ui.End();
+    }
+
+    /// Draw as many rows as fit from the scrolled one; only whole rows, so nothing unseen can be clicked.
+    void DrawRows(Rectangle list, List<Row> rows)
+    {
+        hint = "";
+        int Height(Row row) => ui.U(row.Kind == Kind.Heading ? 28 : 32);
+        // The furthest the page scrolls: where the rows from there to the end just fit.
+        int last = rows.Count, room = list.Height;
+        while (last > 0 && Height(rows[last - 1]) <= room) room -= Height(rows[--last]);
+        scroll = Math.Clamp(scroll, 0, last);
+        int w = list.Width - (last > 0 ? ui.U(14) : 0), y = list.Y;
+        for (int i = scroll; i < rows.Count && y + Height(rows[i]) <= list.Bottom; i++)
+        {
+            var row = rows[i];
+            var box = new Rectangle(list.X, y, w, Height(row));
+            y += box.Height;
+            if (row.Kind == Kind.Heading)
+            {
+                ui.Text(row.Label, box.X, box.Y + ui.U(13), Kit.Gilt, 1);
+                int lx = box.X + ui.TW(row.Label, 1) + ui.U(10);
+                ui.Rect(new Rectangle(lx, box.Y + ui.U(16), box.Right - lx, ui.U(1)), Kit.Rivet * 0.45f);
+                continue;
+            }
+            bool over = ui.Hover(box) || dragging == row.Label;
+            ui.Rect(new Rectangle(box.X, box.Y + ui.U(1), box.Width, box.Height - ui.U(2)), over ? Color.White * 0.07f : Color.White * 0.025f);
+            if (over) hint = row.Help;
+            bool enabled = row.Enabled?.Invoke() ?? true;
+            ui.Text(row.Label, box.X + ui.U(10), box.Y + ui.U(12), enabled ? Style.Text : Style.Dim * 0.6f, 1);
+            var at = new Rectangle(box.Right - ui.U(372), box.Y + ui.U(5), ui.U(364), ui.U(22));
+            switch (row.Kind)
+            {
+                case Kind.Switch: Switch(at, row, enabled); break;
+                case Kind.Choice: Choices(at, row, enabled); break;
+                case Kind.Slider: Slider(at, row, enabled); break;
+                case Kind.Button: if (ui.Button(new Rectangle(at.Right - ui.U(220), at.Y, ui.U(220), at.Height), row.Text!(), enabled, "", row.Act == listening && listening != null)) row.Press!(); break;
+            }
+        }
+        if (last > 0)
+        {
+            var track = new Rectangle(list.Right - ui.U(6), list.Y, ui.U(4), list.Height);
+            ui.Rect(track, Color.Black * 0.5f);
+            int th = Math.Max(ui.U(24), track.Height * (rows.Count - last) / rows.Count);
+            ui.Rect(new Rectangle(track.X, track.Y + (track.Height - th) * scroll / last, track.Width, th), Kit.Rivet);
+        }
+    }
+
+    void Switch(Rectangle at, Row row, bool enabled)
+    {
+        bool on = enabled && row.Get!() > 0.5f;
+        var s = new Rectangle(at.Right - ui.U(52), at.Y + ui.U(2), ui.U(52), ui.U(18));
+        bool hover = enabled && ui.Hover(s);
+        if (hover) Ui.Hovered(s);
+        float k = Ui.Anim(Ui.Key(s, 0x5e7), on ? 1 : 0, 20);
+        ui.Rect(s, Kit.IronDark);
+        ui.Rect(Kit.Inset(s, ui.U(2)), Color.Lerp(new Color(44, 40, 44), new Color(118, 92, 42), k));
+        ui.Frame(s, on || hover ? Kit.Gilt : Kit.Rivet * 0.7f, ui.U(1));
+        int knob = ui.U(14), x = s.X + ui.U(2) + (int)((s.Width - knob - ui.U(4)) * k);
+        ui.Rect(new Rectangle(x, s.Y + ui.U(2), knob, s.Height - ui.U(4)), enabled ? on ? Kit.Gilt : Style.Dim : Style.Dim * 0.4f);
+        ui.TextR(on ? "ON" : "OFF", s.X - ui.U(8), at.Y + ui.U(7), on ? Style.Text : Style.Dim, 1);
+        if (enabled && ui.Clicked(s)) { Ui.OnClick?.Invoke(); row.Set!(on ? 0 : 1); }
+    }
+
+    /// One of a few, as a strip of joined plates.
+    void Choices(Rectangle at, Row row, bool enabled)
+    {
+        var options = row.Options!;
+        int w = at.Width / options.Length, x = at.Right - w * options.Length;
+        float now = row.Get!();
+        foreach (var (v, name) in options)
+        {
+            if (ui.Button(new Rectangle(x, at.Y, w - ui.U(2), at.Height), name, enabled, "", enabled && MathF.Abs(now - v) < 0.01f)) row.Set!(v);
+            x += w;
+        }
+    }
+
+    void Slider(Rectangle at, Row row, bool enabled)
+    {
+        var bar = new Rectangle(at.X + ui.U(70), at.Y + ui.U(8), at.Width - ui.U(134), ui.U(6));
+        var grab = new Rectangle(bar.X - ui.U(6), at.Y, bar.Width + ui.U(12), at.Height);
+        if (enabled && ui.Clicked(grab)) dragging = row.Label;
+        float v = row.Get!();
+        if (dragging == row.Label)
+        {
+            float t = Math.Clamp((ms.X - bar.X) / (float)bar.Width, 0, 1);
+            v = row.Min + MathF.Round(t * (row.Max - row.Min) / row.Step) * row.Step;
+            row.Set!(v);
+        }
+        float f = Math.Clamp((v - row.Min) / (row.Max - row.Min), 0, 1);
+        ui.Rect(bar, Kit.IronDark);
+        ui.Rect(new Rectangle(bar.X, bar.Y, (int)(bar.Width * f), bar.Height), enabled ? Kit.Gilt : Style.Dim * 0.4f);
+        ui.Frame(bar, Kit.Rivet * 0.6f, ui.U(1));
+        var handle = new Rectangle(bar.X + (int)(bar.Width * f) - ui.U(4), at.Y + ui.U(3), ui.U(8), ui.U(16));
+        ui.Rect(handle, enabled && (dragging == row.Label || ui.Hover(grab)) ? new Color(255, 246, 222) : Style.Text);
+        ui.Frame(handle, Kit.IronDark, ui.U(1));
+        ui.TextR(row.Show!(v), at.Right, at.Y + ui.U(7), enabled ? Style.Text : Style.Dim, 1);
     }
 }

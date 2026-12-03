@@ -89,7 +89,7 @@ partial class BattleScreen
         DashedRing(at, 1.8f, Gold * 0.8f);
         if (Targets().Count == 0) return;
         var (a, b) = LineEnds(at, enemy);
-        foreach (var slot in PreviewSlots(a, b, enemy)) Ring(slot, 0.32f, Color.White * 0.95f, 6, 1f); // the men's places; no line, it ran from edge to edge
+        foreach (var slot in PreviewSlots(a, b)) Ring(slot, 0.32f, Color.White * 0.95f, 6, 1f); // the men's places; no line, it ran from edge to edge
     }
 
     /// Put the listening companies in a formation outright (the deck's formation row, or the next one on the cycle key);

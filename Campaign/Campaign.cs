@@ -290,7 +290,6 @@ public sealed partial class Campaign
     /// Advance time; stops early when something needs you (an encounter, an arrival).
     public void Tick(float hours)
     {
-        if (TutorialActive) UpdateTutorial();
         while (hours > 1e-4f && Encounter == null && Arrived == null)
         {
             float h = MathF.Min(0.25f, hours);
@@ -310,6 +309,8 @@ public sealed partial class Campaign
             StepSkirmishes(h);
             Probe?.Invoke(4);
         }
+        // After the march, not before: the screen takes `Arrived` as soon as this returns.
+        if (TutorialActive) UpdateTutorial();
     }
 
     /// Set by the campaign bench (`--campaign-bench`): called at the end of each tick stage (index into <see cref="Stages"/>;

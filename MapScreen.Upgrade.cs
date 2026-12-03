@@ -137,7 +137,7 @@ partial class MapScreen
 
         // Moving and splitting the stack, and the way back.
         int bw = ui.U(210), by2 = r.Bottom - ui.U(40);
-        var target = C.Player.Companies.FirstOrDefault(o => o != c && Rules.Fits(o, st.Troop) && Rules.Places(o) + (st.Men + st.Wounded) * Rules.TierWeight(st.Type.Tier) <= Rules.Cap(Rules.RoleOf(o)) + 1e-3f);
+        var target = C.Player.Companies.FirstOrDefault(o => o != c && Rules.Fits(o, st.Troop) && Rules.Places(o) + (st.Men + st.Wounded) * Rules.Weight(Rules.RoleOf(o), st.Type.Tier) <= Rules.Cap(Rules.RoleOf(o)) + 1e-3f);
         if (ui.Button(new Rectangle(mx, by2, bw, ui.U(26)), target != null ? ui.Fit($"MOVE TO {target.Name.ToUpperInvariant()}", bw - ui.U(8), 1) : "MOVE (NO ROOM)", target != null))
         { note = C.MoveStack(c, st, target!) ?? "MOVED"; upStack = null; panel = PanelKind.Party; return; }
         if (ui.Button(new Rectangle(mx + bw + ui.U(8), by2, bw, ui.U(26)), "SPLIT HALF OFF", st.Men >= 2))

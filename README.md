@@ -181,7 +181,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   house your kin (they think much better of you), raises the house's prestige and pleases her realm's lords. Lords' houses marry
   among themselves each year too.
 - **Towns:** train, hire mercenaries, buy horses and food, kit yourself out at the armourer (MARKET tab: weapons from spear to crossbow, shields, armour, helms and horses; stock changes weekly, heavy pieces need the Arms skill, the best need a rank; worn gear can be swapped, spare gear sold back at 40%; castles sell pieces up to 900 crowns, villages up to 300). You start in a gambeson, a kettle hat and a round shield; your armour is the sum of what you wear, body and helm, each scaled by its quality, rest to heal, sell prisoners
-  and ransom lords, sign or end contracts, and take work from the steward's board (hunt a lord, clear brigands, guard a village, scout a town,
+  and ransom lords, sign or end contracts, and take work from the steward's board: notices each with a patron and their story (some in HASTE: less time, more pay), which you haggle over and seal; handing one in, you choose how to be paid (hunt a lord, clear brigands, guard a village, scout a town; a **free company** can also patrol villages, carry grain or letters, drill a militia, survey a site or hunt wolves, while war jobs and ransom runs go only to those sworn to the realm;
   take a castle). **Villages:** each belongs to one castle or town, its holder: its men fill the holder's muster, its harvest the granary and its foals the stables, so stripping or burning villages starves the castle (its stores, its muster and its garrison's refill) before a siege. A castle's garrison rides out at brigands near its villages when it clearly outnumbers them. Villages: recruit (levies, or clansmen in the north), buy or forage food. Towns are rare (about three a realm) and castles common, in three sizes: tower houses, castles and great castles (bigger
   garrisons, walls and income). **Castles:** the **MUSTER** (the recruits of every village the castle holds, in one place, with the castellan's 15% cut; remounts from its stables; cheap food from its granary while its stores last; and its yard, which promotes men up to tier V), rest, prisoners and contracts, and (if you serve the castle's realm or hold it, with renown) **esquires**: noble recruits, on foot or mounted, who are the only way to field knights besides knighting a veteran. No amount of drill turns common troops (levies, sergeants, lancers) into noble ones (knights, paladins, order brothers): the upgrade panel says NOBLE BIRTH ONLY (docs/pre-demo/NOBILITY.md).
 - **Sieges:** ride to an enemy town or castle and besiege it. After a night your men have ladders and a ram; assault the walls (an on-foot
@@ -323,7 +323,7 @@ when blows come at him; FIGHT on it (or Tab) steps back into him, a click on his
   there and charge whoever comes near.
 - MMB drag turns and tilts the camera; the wheel zooms toward the cursor.
 - LMB select a squad, drag a box to select several (Shift adds). Click a unit card to select it, double-click to jump the camera to it.
-- RMB click moves (keeps the current width; several companies keep the order they stand in, turned as one to face the enemy), RMB drag draws the formation line (it faces the enemy) with a preview of every man's spot,
+- RMB click moves (keeps the current width; several companies keep the order they stand in, turned as one to face the enemy), RMB drag draws the formation line with a preview of every man's spot (drawn left to right it faces away from you, right to left toward you),
   RMB on an enemy squad attacks it (red line; hovered enemies are ringed). Companies march to a new place as a block, at their
   slowest man's pace, wheeling no faster than the outer file can walk and waiting for men who fall behind; a turn of more than
   a third about-faces on the spot. Charges, broken ranks, mobs, companies in contact and those pathing round water or hedges go as before.
@@ -407,6 +407,9 @@ The core tension: **you are strongest as a leader when you are in the fight, but
   him; a won duel brings half again the renown from an Aura Expert up.
 - **Morale and routing:** below 12 morale a unit routs and flees off the map (radius 95). It rallies again above 32, and a man who has
   broken twice stays broken. A side loses when it has no active, non-routing units.
+- **Running them down:** once the field is won every company of yours chases the routing enemy (who no longer rally) until
+  you end the pursuit; during the fight a company charging one that breaks stays after it. Pursuers outrun the fleeing.
+  (Your horse still rein in mid-battle, below.)
 - **Melee:** windup, strike, recover. Hits interrupt windups. AI units block hits from the front by chance (Shieldmen 55%). A player block staggers the attacker; if stamina runs out, the guard breaks. Player swings cleave up to 3 targets.
 - **Archers** shoot ballistic arrows that lead the target. They fire only when settled in formation, or on Charge. Loose spacing (V) reduces arrow hits, because hits are physical and not rolled.
 
@@ -480,8 +483,9 @@ the player rides a courser.
   from the gallop), League **Paid in full** (no running while the day is not lost), the Order's **Zeal** (heartens every
   company of their side within 20 m). Hover an upgrade card to read them. Auto-resolve counts styles
   and traits too (`TraitWeight` in `Data/campaign.json`).
-- **Mages are super units:** rare, costly, and few. A company of mages is a **circle** of three or four (one or two at the
-  smallest army scale), each one tougher and worth more than any soldier of his tier. You can keep **one circle** only, and it
+- **Mages are super units:** rare, costly, and few. Mages are individuals: a **circle** is one to three of them, whatever the army
+  scale, each with three times a man's health and a high price (apprentices 400 crowns, full mages 750 to 1350). Each mage
+  in the circle makes its spells stronger (1: 70%, 2: 85%, 3: 100%) and deepens its Will (60%, 80%, 100%). You can keep **one circle** only, and it
   cannot be split. No recruit is ever drilled into a mage: a town with a chapel, or a shrine or hermit near it, has a circle to
   hire about one week in six. Only great lords (army level 5 up, one in five) bring a circle.
   Acolytes (tier II) become one of seven culture mage lines at tier IV (chaplains, lectors, rune

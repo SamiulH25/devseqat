@@ -160,10 +160,27 @@ partial class BattleScreen
         else if (killStreak >= 12 && killStreak % 4 == 0) { killBannerText = $"{killStreak} SLAIN — BUTCHER OF THE FIELD!"; killBannerAt = realTime; }
     }
 
+    float smearYaw, smearPitch;
+
+    /// Motion blur (the player's setting): how far across the screen a sixtieth of a second's turning carries the picture.
+    /// Only in the fight view: the command camera, films and still shots stay sharp.
+    Vector2 MotionSmear()
+    {
+        var d = new Vector2(MathHelper.WrapAngle(yaw - smearYaw), pitch - smearPitch);
+        smearYaw = yaw; smearPitch = pitch;
+        float amount = Settings.Current.MotionBlur;
+        if (amount <= 0 || blend > 0.5f || film != null || shotDir != null || paused) return Vector2.Zero;
+        if (d.LengthSquared() > 0.25f) return Vector2.Zero; // a cut of the camera, not a turn
+        d *= amount * (1f / 60f) / Math.Max(frameDt, 1f / 240f);
+        d *= new Vector2(0.55f, -0.8f); // radians to screen widths and heights
+        float len = d.Length();
+        return len > 0.06f ? d * (0.06f / len) : d;
+    }
+
     /// Subtle crimson/gilt edge pulse on player kills + clean medieval banner for notable kills and streaks.
     void DrawKillOverlay(Ui ui)
     {
-        if (killFlash > 0.01f && blend < 0.5f)
+        if (killFlash > 0.01f && blend < 0.5f && Settings.Current.KillFlash)
         {
             float a = killFlash * killFlash * 0.22f * (1f - blend * 2f);
             var col = new Color(185, 38, 32) * a;
@@ -175,7 +192,7 @@ partial class BattleScreen
         }
 
         float bAge = realTime - killBannerAt;
-        if (killBannerText != "" && bAge >= 0f && bAge < 2.2f)
+        if (Settings.Current.KillBanners && killBannerText != "" && bAge >= 0f && bAge < 2.2f)
         {
             float alpha = bAge < 0.15f ? bAge / 0.15f : bAge > 1.65f ? (2.2f - bAge) / 0.55f : 1f;
             int tw = ui.TW(killBannerText, 2) + ui.U(36);

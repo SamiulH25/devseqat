@@ -242,6 +242,11 @@ public sealed class Contract
     /// A lord's quest (F8): the character who asked (-1 = board/elders/tavern); he rewards you mostly with his favour.
     public int Giver = -1;
     public string Kind = "", Text = "", Employer = "";
+    /// How the job reads on a board (ContractWriting.cs): its name, who asks, their words; wanted in haste for more coin.
+    public string Title = "", Patron = "", Pitch = "";
+    public bool Rush;
+    /// Which words it is written with when its kind alone does not say ("" = by kind).
+    public string Story = "";
     public float Deadline, Reward, BaseReward, AdvancePaid, Progress;
     /// The issuing settlement (-1 = none / any friendly town). Used for return-to-turn-in.
     public int From = -1;

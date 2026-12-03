@@ -499,6 +499,11 @@ public static partial class SelfTest
     /// Roadmap C1-C7 mechanics, each in a small scenario.
     static void Formations()
     {
+        // A dragged line faces by how it was drawn, whatever the cursor's jitter: it never flips toward the far side.
+        var from = new Vector2(-10, 0);
+        foreach (float jitter in new[] { -0.5f, 0f, 0.5f })
+            Check(Squad.DragFront(from, new Vector2(10, jitter)).Y < -0.9f && Squad.DragFront(new Vector2(10, jitter), from).Y > 0.9f, "a dragged line faces by its drag");
+        Check(Squad.DragFront(Vector2.Zero, new Vector2(0, 10)).X > 0.9f && Squad.DragFront(Vector2.Zero, new Vector2(0.4f, 10)).X > 0.9f, "and holds toward and away from the enemy");
         float ArrowLoss(Formation f)
         {
             var b = Battle.Empty(8);
@@ -1809,6 +1814,20 @@ public static partial class SelfTest
 
     /// Folding a worn company into a fuller one (docs/archive/COMBAT_QOL.md Q1): its standing men join, the fallen stay home, each
     /// company's result still counts its own men, refusals have reasons, and a replay repeats the fold.
+    static void RunsThemDown()
+    {
+        var b = Battle.Empty(5);
+        var mine = b.AddSquad(0, Troops.Get("manor_foot"), 20, new Vector2(0, -8), 10, new Vector2(0, 1));
+        var theirs = b.AddSquad(1, Troops.Get("brevon_fyrd"), 20, new Vector2(0, 8), 10, new Vector2(0, -1));
+        void Break() { foreach (var u in b.Units.Where(u => u.Team == 1 && u.Active)) { u.Routing = true; u.Routs = 9; u.Morale = 0; } }
+        Break();
+        int Down() => theirs.Units.Count(u => u.Dead);
+        for (int i = 0; i < 60 * 40; i++) { Break(); b.Update(1 / 60f); }
+        Check(b.Winner == 0, "a broken army has lost the field");
+        Check(Down() >= 5, $"your men on Hold run down the broken after the win ({Down()} of {theirs.Units.Count} cut down)");
+        Check(mine.Chasing, "and are still after them");
+    }
+
     static void FoldCompanies()
     {
         ArmySpec Mine() => new("mine", 0, new List<Company> { new("manor_foot", 16, "infantry", 1, "Full"), new("manor_foot", 12, "infantry", 2, "Worn",

@@ -10,6 +10,8 @@ sealed partial class ScreenHost
     /// The hour a campaign begins at on screen (the sim starts at midnight; headless runs keep that).
     const float MorningStart = 8;
     public bool AtTitle => mode == Mode.Title;
+    /// Hidden until the opening film is ready; flip to true to re-enable launch, idle attract and the Settings button.
+    public static readonly bool OpeningFilmEnabled = false;
 
     /// The first screen: the maker's mark, the opening film, then the title coming in.
     void Boot()
@@ -20,7 +22,7 @@ sealed partial class ScreenHost
 
     void OpenGame()
     {
-        if (Settings.Current.Cinematics) PlayFilm();
+        if (OpeningFilmEnabled && Settings.Current.Cinematics) PlayFilm();
         else title.BeginIntro(true);
     }
 

@@ -113,7 +113,9 @@ sealed partial class AudioEngine
         return true;
     }
 
-    static float Master => Settings.Current.MasterVolume;
+    /// False while another window has the keyboard (`Settings.MuteUnfocused`).
+    public static bool Focused = true;
+    static float Master => Settings.Current.MuteUnfocused && !Focused ? 0 : Settings.Current.MasterVolume;
     static float Sfx => Master * Settings.Current.SfxVolume;
     static float Amb => Master * Settings.Current.AmbienceVolume;
     static float Mus => Master * Settings.Current.MusicVolume;

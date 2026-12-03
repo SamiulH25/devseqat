@@ -83,23 +83,28 @@ public static class Rules
     /// How many places one man of a tier takes in a company (2.1): elites fill a company sooner *(tune)*.
     public static float TierWeight(int tier) => tier switch { <= 1 => 0.8f, 2 => 1f, 3 => 1.15f, 4 => 1.3f, 5 => 1.45f, _ => 1.6f };
 
+    /// Mages are individuals, not a company: at most this many ride together, whatever the army scale.
+    public const int MaxMages = 3;
+
+    /// The places one man takes in a company of this role: a mage is one of the three whatever his tier.
+    public static float Weight(string role, int tier) => role == "casters" ? 1 : TierWeight(tier);
+
     /// A company's places, from its role (shared by all its stacks).
-    /// Mages are a circle of a few, not a company of many (super units): three or four at ArmyScale 3, one or two at 1.
-    public static float Cap(string role) => role == "casters" ? B.ArmyScale * 1.2f + 1
+    public static float Cap(string role) => role == "casters" ? MaxMages
         : B.ArmyScale * role switch { "horse" => 16, _ => 22 }; // ~66 places: a company of 60-70 men, fewer of the better (TierWeight)
 
     /// A price per man (wage, levy, loot, ransom, promotion): the troop price spread over ArmyScale men.
     public static float PerMan(float cost) => cost / B.ArmyScale;
 
     /// The places a company's men (fit and wounded) take.
-    public static float Places(CompanyRecord c) => c.Stacks.Sum(s => (s.Men + s.Wounded) * TierWeight(s.Type.Tier));
+    public static float Places(CompanyRecord c) => c.Stacks.Sum(s => (s.Men + s.Wounded) * Weight(RoleOf(c), s.Type.Tier));
 
     /// How many more men of this troop the company has room for (0 if the troop does not fit it).
     public static int Room(CompanyRecord c, string troop) =>
-        !Fits(c, troop) ? 0 : Math.Max(0, (int)MathF.Floor((Cap(RoleOf(c)) - Places(c)) / TierWeight(Troops.Get(troop).Tier) + 1e-4f));
+        !Fits(c, troop) ? 0 : Math.Max(0, (int)MathF.Floor((Cap(RoleOf(c)) - Places(c)) / Weight(RoleOf(c), Troops.Get(troop).Tier) + 1e-4f));
 
     /// A full company of one troop: the most men of it a fresh company can hold.
-    public static int CapOf(string troop, string role) => (int)MathF.Floor(Cap(role) / TierWeight(Troops.Get(troop).Tier) + 1e-4f);
+    public static int CapOf(string troop, string role) => (int)MathF.Floor(Cap(role) / Weight(role, Troops.Get(troop).Tier) + 1e-4f);
 
     public static float Strength(UnitType t, int men)
     {

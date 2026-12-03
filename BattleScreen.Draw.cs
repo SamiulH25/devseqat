@@ -196,7 +196,7 @@ partial class BattleScreen
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
-        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow);
+        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow, MotionSmear());
         FrameProf.End("spritesAndPost");
     }
 
@@ -1392,7 +1392,7 @@ partial class BattleScreen
                     bool click = Vector2.Distance(d, cursorPos) < 2;
                     var (a, b) = click ? LineEnds(cursorPos, enemy) : (d, cursorPos);
                     if (deploying) ClampToZone(ref a, ref b);
-                    DrawFormationFootprints(a, b, enemy);
+                    DrawFormationFootprints(a, b);
                     DrawCommandBanner(click ? cursorPos : (a + b) * 0.5f, hostile: false);
                 }
                 else if (cursorOnField)
@@ -1410,7 +1410,7 @@ partial class BattleScreen
                             var enemy = battle.Centroid(1);
                             var (a, b) = LineEnds(cursorPos, enemy);
                             if (deploying) ClampToZone(ref a, ref b);
-                            DrawFormationFootprints(a, b, enemy);
+                            DrawFormationFootprints(a, b);
                         }
                         DrawCommandBanner(cursorPos, hostile: false);
                     }
@@ -1460,24 +1460,20 @@ partial class BattleScreen
     }
 
     /// Crisp two-tone translucent white ground footprint markers + bold front baseline & facing chevron for PreviewSlots (Pillar 1 P1.3).
-    void DrawFormationFootprints(Vector2 a, Vector2 b, Vector2 toward)
+    void DrawFormationFootprints(Vector2 a, Vector2 b)
     {
         var shadowFill = Color.Black * 0.42f;
         var shadowRim = Color.Black * 0.08f;
         var fill = Color.White * 0.90f;
         var rim = Color.White * 0.48f;
-        foreach (var slot in PreviewSlots(a, b, toward))
+        foreach (var slot in PreviewSlots(a, b))
         {
             DrawFootprintDisc(slot, 0.56f, shadowFill, shadowRim, 0.24f);
             DrawFootprintDisc(slot, 0.42f, fill, rim, 0.28f);
         }
         // Front baseline + bold directional facing chevron so formation width & orientation read from horseback.
         var mid = (a + b) * 0.5f;
-        var seg = b - a;
-        var fwd = seg.LengthSquared() > 0.25f ? new Vector2(seg.Y, -seg.X) : toward - mid;
-        if (fwd.LengthSquared() < 1e-4f) fwd = Vector2.UnitY;
-        fwd.Normalize();
-        if (Vector2.Dot(fwd, toward - mid) < 0) fwd = -fwd;
+        var fwd = Squad.DragFront(a, b);
         var rt = new Vector2(-fwd.Y, fwd.X);
         Band(G(a + fwd * 0.9f, 0.30f), G(b + fwd * 0.9f, 0.30f), new Color(110, 184, 255) * 0.78f, 1.15f);
         var tip = mid + fwd * 3.2f;

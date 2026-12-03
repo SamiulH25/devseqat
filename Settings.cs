@@ -42,6 +42,27 @@ public sealed class Settings
     /// First person: its field of view (degrees, top to bottom), how much the head moves with the stride, blood on the lens.
     public float FirstPersonFov = 74, HeadBob = 1;
     public bool ScreenBlood = true;
+    /// Third person's field of view (degrees, top to bottom).
+    public float ThirdPersonFov = 62;
+    /// Smear of the picture as you turn in the fight view: 0 off, 1 full (needs High or Medium graphics).
+    public float MotionBlur;
+    /// The view widening at a run and closing on a charged blow or drawn bow, and its jolt when a blow lands.
+    public bool FovEffects = true;
+    /// The red pulse at the screen's edge on a kill.
+    public bool KillFlash = true;
+    /// Picture: brightness (1 = as painted), glow round bright things, darkened corners.
+    public float Brightness = 1;
+    public bool Bloom = true, Vignette = true;
+    /// On the screen in battle: numbers over the men hit, the kill-streak banner, the aiming mark, frames a second.
+    public bool DamageNumbers = true, KillBanners = true, Crosshair = true, ShowFps;
+    public bool MuteUnfocused;
+    /// Fullscreen as a borderless window over the desktop, rather than taking the display over.
+    public bool Borderless;
+    /// Most frames drawn a second (0 = no limit).
+    public int FrameLimit;
+    /// The 3D land is drawn this many times the window's size and shrunk onto it (1 = off).
+    public float RenderScale = 1;
+    public float FirstPersonSensitivity = 1;
     /// How much of the news the campaign feed shows (Campaign.Log levels): Yours, Notable or Everything.
     public LogLevel LogLevel = LogLevel.Notable;
     /// The battle's one cinematic moment (docs/archive/SPECTACLE.md): a great working, a breakthrough or a clash slows the view

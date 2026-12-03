@@ -98,7 +98,7 @@ sealed class Shading : IDisposable
             new GlslEffect.Technique("Sky"));
 
         Post = GlslEffect.Create(gd, "post", Source("post.glsl"),
-            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel") },
+            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel"), Uniform.Vec2("Smear"), Uniform.Float("Bright") },
             new[] { new TextureSlot("Scene", 0, SamplerState.LinearClamp), new TextureSlot("Men", 1, SamplerState.PointClamp) },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("Post"));
@@ -254,10 +254,12 @@ sealed class Shading : IDisposable
     public RenderTarget2D Scene()
     {
         var pp = gd.PresentationParameters;
-        if (scene == null || scene.Width != pp.BackBufferWidth || scene.Height != pp.BackBufferHeight)
+        float k = Math.Clamp(Settings.Current.RenderScale, 1, 2); // supersampling: the post pass shrinks it onto the screen
+        int w = (int)(pp.BackBufferWidth * k), h = (int)(pp.BackBufferHeight * k);
+        if (scene == null || scene.Width != w || scene.Height != h)
         {
             scene?.Dispose();
-            scene = new RenderTarget2D(gd, pp.BackBufferWidth, pp.BackBufferHeight, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
+            scene = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
         }
         return scene;
     }
@@ -269,7 +271,7 @@ sealed class Shading : IDisposable
     /// (Sky.Grade; One = none), `bloom` lets bright highlights glow (0 = off; High quality only). `awe` drains colour
     /// outside a circle (xy its centre in screen uv, z its radius, w how much); `moment`: x = letterbox bars (fraction of the
     /// height each), y = heat shimmer, z = a white flash, w = the shimmer's height on screen (docs/archive/SPECTACLE.md S1).
-    public void PostToScreen(bool fxaa, Vector3? tint = null, float bloom = 0, Vector4 awe = default, Vector4 moment = default, float warp = 0)
+    public void PostToScreen(bool fxaa, Vector3? tint = null, float bloom = 0, Vector4 awe = default, Vector4 moment = default, float warp = 0, Vector2 smear = default)
     {
         var s = Scene();
         gd.SetRenderTarget(null);
@@ -284,8 +286,10 @@ sealed class Shading : IDisposable
         Post.Parameters["MenTexel"].SetValue(men ? new Vector2(1f / pixelTargetW, 1f / pixelTargetH) : Vector2.Zero);
         Post.Parameters["Texel"].SetValue(new Vector2(1f / s.Width, 1f / s.Height));
         var g = Looks.Grade;
-        Post.Parameters["Grade"].SetValue(new Vector4(g.X * (1 - 0.55f * Ironfield.Sky.NightHue), g.Y, g.Z, fxaa ? 1 : 0)); // saturation (drained at night), contrast, vignette, FXAA (Looks)
-        Post.Parameters["Tint"].SetValue(new Vector4(tint ?? Vector3.One, bloom));
+        Post.Parameters["Grade"].SetValue(new Vector4(g.X * (1 - 0.55f * Ironfield.Sky.NightHue), g.Y, Settings.Current.Vignette ? g.Z : 0, fxaa ? 1 : 0)); // saturation (drained at night), contrast, vignette, FXAA (Looks)
+        Post.Parameters["Tint"].SetValue(new Vector4(tint ?? Vector3.One, Settings.Current.Bloom ? bloom : 0));
+        Post.Parameters["Smear"]?.SetValue(smear);
+        Post.Parameters["Bright"]?.SetValue(Math.Clamp(Settings.Current.Brightness, 0.6f, 1.6f));
         Post.Parameters["Awe"].SetValue(awe);
         Post.Parameters["Moment"].SetValue(moment);
         Post.Parameters["Warp"]?.SetValue(warp);

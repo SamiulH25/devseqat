@@ -88,6 +88,7 @@ public static class Troops
             };
             var t = troops[d.Id];
             if (!t.Wild) BuildMan(t, d);
+            if (!t.Wild && t.Class == UnitClass.Caster) t.MaxHp *= MageToughness; // one of a handful, and hard to kill
             t.Flying = t.Has("flying");
             t.StyleRank = t.Wild || t.Leader ? 0 : Math.Clamp(t.Tier - 3, 0, 3);
             t.Style = t.StyleRank == 0 ? AttackStyle.None : d.Attack != null ? Enum.Parse<AttackStyle>(d.Attack, true) : Battle.StyleFor(t);
@@ -97,6 +98,9 @@ public static class Troops
         if (problems.Count > 0) throw new InvalidDataException("troops.json: " + string.Join("; ", problems));
         foreach (var t in troops.Values) { t.Mods = Battle.TroopMods(t); t.HasAura = t.Passives.Any(p => Effects.Get(p).Radius > 0); }
     }
+
+    /// A mage stands alone where a company would: this many times a man's health for his kit.
+    public const float MageToughness = 3;
 
     /// A man's numbers from his base, skills and the kit he visibly wears (docs/pre-demo/KIT.md); typed numbers are for creatures.
     static void BuildMan(UnitType t, TroopDto d)
@@ -283,6 +287,7 @@ public static class Armies
     /// better troops (Rules.TierWeight), give or take a few.
     static int FullCount(Company c, Random rng)
     {
+        if (c.Role == "casters") return Rules.MaxMages;
         float w = Rules.TierWeight(Troops.Get(c.Troop).Tier);
         return (int)MathF.Round((c.Role == "horse" ? 48 : 66) / w * (0.92f + 0.12f * rng.NextSingle()));
     }

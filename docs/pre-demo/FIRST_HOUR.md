@@ -15,6 +15,8 @@ Built 2026-11-29. What a new player sees, in order, and where each piece lives. 
 ## Rules it keeps
 
 - No lesson moves on by a timer. `SelfTest.FirstFightLessons` stands still through each and checks it waits.
+- The map screen takes `Campaign.Arrived` as soon as `Tick` returns, so `Tick` checks the first march after it moves. A test of
+  a step must go through the real calls, not set the state by hand (setting `Arrived` hid a first march that never advanced).
 - The first fight costs nothing: it is fought with copies, is not a replay, and the captain is pulled up at half health.
   `BattleOptions.Lesson` holds back the enemy general and the battle's end until the last lesson.
 - A captain with a bow or a thrust-only weapon borrows the plain sword for it.

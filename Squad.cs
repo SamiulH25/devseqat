@@ -82,6 +82,8 @@ public sealed class Squad
     public float ReliefAt, BreakOffUntil;
     /// Charging men also cut down routers (a division told to pursue).
     public bool Pursue;
+    /// Its men are running down a routing enemy this tick (BattlePursuit.cs).
+    public bool Chasing;
     /// A circle round every active man (routing too), refreshed at the start of each tick: cheap squad-to-squad distance bounds.
     public Vector2 Center;
     /// Effects on the whole company: its side's auras that reach it (BattleEffects.cs).
@@ -277,6 +279,10 @@ public sealed class Squad
         foreach (var u in Units) if (u.Active && !u.Routing) { sum += u.Pos; n++; }
         return n > 0 ? sum / n : Anchor;
     }
+
+    /// The way a line the player drags from a to b faces: set by the drag alone (left to right faces away from the one
+    /// dragging, right to left toward), so it cannot flip as the mouse moves or the enemy does.
+    public static Vector2 DragFront(Vector2 a, Vector2 b) => (b - a).LengthSquared() < 1e-6f ? Vector2.UnitY : Vector2.Normalize(new Vector2(b.Y - a.Y, a.X - b.X));
 
     /// Form a line from a to b, front facing whichever side `toward` is on.
     public void SetLine(Vector2 a, Vector2 b, Vector2 toward)

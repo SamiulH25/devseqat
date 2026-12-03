@@ -241,6 +241,8 @@ public sealed class Unit
     public bool Charging; // player holding the attack button
     public float BlockStart; // when the player raised the guard (parries need fresh timing)
     public Unit? Target;
+    /// The routing man he is running down (BattlePursuit.cs).
+    public Unit? Quarry;
     /// He holds the enemy captain as his mark (docs/archive/COMPANY.md C12; counted against `Battle.MarkCap`).
     public bool OnCaptain;
     /// His nearest foe is a beast or a giant: men crowd in on those (BattleSpacing.cs).

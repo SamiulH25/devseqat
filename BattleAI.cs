@@ -42,12 +42,12 @@ public partial class Battle
         if (u.Type.Flying) { ThinkFlyer(u, dt); return; } // a wyvern dives and climbs (BattleMonsters.cs)
         if (u.Action is UnitAction.Active or UnitAction.Recover or UnitAction.Stagger)
         {
-            if (!u.Mounted) u.Wish = Vector2.Zero; // committed to a swing; a rider keeps riding
+            if (!u.Mounted && u.Squad is not { Chasing: true }) u.Wish = Vector2.Zero; // committed to a swing; a rider, or a man running one down, keeps going
             return;
         }
         if (u.Action == UnitAction.Windup)
         {
-            if (!u.Mounted) u.Wish = Vector2.Zero;
+            if (!u.Mounted && u.Squad is not { Chasing: true }) u.Wish = Vector2.Zero;
             if (!u.Mounted && u.Target is { Active: true } wt && UseDuelAI(u, wt, Vector2.Distance(u.Pos, wt.Pos)))
                 TryFeint(u, wt, dt);
             return;
@@ -55,6 +55,7 @@ public partial class Battle
 
         var s = u.Squad!;
         var (enemy, d) = Nearest(u);
+        if (s.Chasing && Pursuit(u, enemy, d)) return; // run them down (BattlePursuit.cs)
         if (s.Pursue && s.Order == Order.Charge && NearestRouter(u, d) is (Unit r, float rd)) (enemy, d) = (r, rd); // run down the broken
         else (enemy, d) = Notice(u, enemy, d); // the captain draws the eye (BattleNotice.cs)
         u.EnemyDist = d;

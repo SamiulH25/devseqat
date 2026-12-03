@@ -40,6 +40,7 @@ public sealed partial class Campaign
         }
         jobs.Add(Job("militia", v.Id, 70, $"Drill the militia of {v.Name} for {MilitiaHours} hours."));
         foreach (var j in jobs.OrderBy(_ => rng.Next(1000)).Take(3)) v.Offers.Add(j);
+        DressBoard(v);
     }
 
     /// Town jobs added to the steward's board (S3): escort a caravan out of town, carry a ransom to a far town.
@@ -50,8 +51,8 @@ public sealed partial class Campaign
         var far = S.Settlements.Where(t => t.Kind == SettlementKind.Town && t != s && !FactionsAtWar(t.Faction, s.Faction) && Vector2.Distance(t.Pos, s.Pos) > 80 * Map.Spread).ToList();
         if (far.Count > 0 && rng.Chance(0.6f))
         {
-            var t = rng.Pick(far);
-            s.Offers.Add(make("deliver", t.Id, 100 + Vector2.Distance(t.Pos, s.Pos) * 0.8f, $"Carry a ransom to {t.Name} to free a captive."));
+            var t = rng.Pick(far.OrderBy(x => Vector2.Distance(x.Pos, s.Pos)).Take(4).ToList()); // a ride, not a season's march
+            s.Offers.Add(make("deliver", t.Id, 100 + MathF.Min(500, Vector2.Distance(t.Pos, s.Pos) * 0.25f), $"Carry a ransom to {t.Name} to free a captive."));
         }
         // WI4: town monster hunt contract for the nearest major monster or lair.
         if (S.Parties.Where(p => !p.Down && p.Kind == PartyKind.Monster && (p.Lair || p.Tier >= 3) && Vector2.Distance(p.Pos, s.Pos) < 120 * Map.Spread)
@@ -71,7 +72,7 @@ public sealed partial class Campaign
         if (c.Kind != "escort") return null;
         if (s.Besieged || SpawnCaravan(s) is not Party car) return "NO CARAVAN IS LEAVING";
         c.Target = car.Id;
-        float basePay = MathF.Round(120 + Vector2.Distance(car.Goal, s.Pos) * 0.6f);
+        float basePay = MathF.Round(120 + MathF.Min(500, Vector2.Distance(car.Goal, s.Pos) * 0.25f));
         c.BaseReward = basePay;
         c.Reward = MathF.Round(basePay * (1 + 0.15f * c.PayBumps));
         c.Text = $"Escort the {car.Name} to {SettlementById(car.GoalSettlement).Name}.";

@@ -275,7 +275,12 @@ public static partial class SelfTest
         // Faction-unlocked peacetime contracts vs faction-locked war contracts + negotiation + abandon.
         c.Captain.Contract = -1;
         var offers = c.Offers(t).ToList();
-        var openOffer = offers.FirstOrDefault(o => !Campaign.IsWarContract(o));
+        Check(offers.All(o => o.Title != "" && o.Patron != "" && o.Pitch != "" && !o.Pitch.Contains('{')), "every job on the board is written");
+        var ransom = offers.FirstOrDefault(o => o.Kind == "deliver");
+        Check(ransom == null || (ransom.Reward <= 900 && ransom.Deadline - c.S.Hours > 24), "a ransom run is paid and timed within reason");
+        Check(offers.Count(o => !Campaign.NeedsService(o)) >= 3, "a free company has work to choose from");
+        Check(c.CannotAccept(t, new Contract { Kind = "deliver", Faction = t.Faction }) != null, "a ransom run is never a free company's job");
+        var openOffer = offers.FirstOrDefault(o => !Campaign.NeedsService(o));
         Check(openOffer != null && c.CannotAccept(t, openOffer) == null, "free captains can take non-war town board contracts");
         var warOffer = new Contract { Id = c.S.NextId++, Kind = "hunt", Target = foe.Id, Faction = t.Faction, From = t.Id, Deadline = (float)c.S.Hours + 240, Reward = 300, BaseReward = 300, Text = "War hunt." };
         Check(c.CannotAccept(t, warOffer) != null, "war contracts stay exclusive to captains signed with the realm");

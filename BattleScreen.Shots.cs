@@ -263,7 +263,7 @@ partial class BattleScreen
                 {
                     selected.Add(ps);
                     var (pa, pb) = LineEnds(ps.Anchor + new Vector2(0, 40), b.Centroid(1));
-                    Distribute(pa, pb, b.Centroid(1)); // pushed past the line: held on it, the line glowing
+                    Distribute(pa, pb); // pushed past the line: held on it, the line glowing
                     camFocus = new Vector2(ps.Anchor.X, Battle.DeployFront - 4); camYaw = MathHelper.PiOver2 + 0.35f; camPitch = 0.7f; zoom = 55;
                 }
                 shotFrames = 0; shotIndex = 300; break;

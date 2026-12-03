@@ -2242,7 +2242,7 @@
       "upgradesTo": [
         "battle_priests"
       ],
-      "cost": 750,
+      "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
         "mend",
@@ -2269,7 +2269,7 @@
       "upgradesTo": [
         "saints_militant"
       ],
-      "cost": 1000,
+      "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
         "mend",
@@ -2295,7 +2295,7 @@
       "culture": "order",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 1350,
+      "cost": 4050,
       "upgradeXp": 0,
       "spells": [
         "mend",
@@ -2325,7 +2325,7 @@
       "upgradesTo": [
         "magisters"
       ],
-      "cost": 750,
+      "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
         "mend",
@@ -2352,7 +2352,7 @@
       "upgradesTo": [
         "grand_magisters"
       ],
-      "cost": 1000,
+      "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
         "mend",
@@ -2378,7 +2378,7 @@
       "culture": "azure",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 1350,
+      "cost": 4050,
       "upgradeXp": 0,
       "spells": [
         "mend",
@@ -2408,7 +2408,7 @@
       "upgradesTo": [
         "skalds"
       ],
-      "cost": 750,
+      "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
         "mend",
@@ -2435,7 +2435,7 @@
       "upgradesTo": [
         "galdr_masters"
       ],
-      "cost": 1000,
+      "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
         "mend",
@@ -2461,7 +2461,7 @@
       "culture": "northern",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 1350,
+      "cost": 4050,
       "upgradeXp": 0,
       "spells": [
         "mend",
@@ -2491,7 +2491,7 @@
       "upgradesTo": [
         "shamans"
       ],
-      "cost": 750,
+      "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
         "mend",
@@ -2518,7 +2518,7 @@
       "upgradesTo": [
         "sky_callers"
       ],
-      "cost": 1000,
+      "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
         "mend",
@@ -2544,7 +2544,7 @@
       "culture": "steppe",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 1350,
+      "cost": 4050,
       "upgradeXp": 0,
       "spells": [
         "mend",
@@ -2574,7 +2574,7 @@
       "upgradesTo": [
         "astrologers"
       ],
-      "cost": 750,
+      "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
         "mend",
@@ -2601,7 +2601,7 @@
       "upgradesTo": [
         "sages_of_the_sun"
       ],
-      "cost": 1000,
+      "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
         "mend",
@@ -2627,7 +2627,7 @@
       "culture": "southern",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 1350,
+      "cost": 4050,
       "upgradeXp": 0,
       "spells": [
         "mend",
@@ -2657,7 +2657,7 @@
       "upgradesTo": [
         "war_witches"
       ],
-      "cost": 750,
+      "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
         "mend",
@@ -2684,7 +2684,7 @@
       "upgradesTo": [
         "crimson_crones"
       ],
-      "cost": 1000,
+      "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
         "mend",
@@ -2710,7 +2710,7 @@
       "culture": "crimson",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 1350,
+      "cost": 4050,
       "upgradeXp": 0,
       "spells": [
         "mend",
@@ -2740,7 +2740,7 @@
       "upgradesTo": [
         "alchemists"
       ],
-      "cost": 750,
+      "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
         "mend",
@@ -2767,7 +2767,7 @@
       "upgradesTo": [
         "guild_alchemists"
       ],
-      "cost": 1000,
+      "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
         "mend",
@@ -2793,7 +2793,7 @@
       "culture": "league",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 1350,
+      "cost": 4050,
       "upgradeXp": 0,
       "spells": [
         "mend",
@@ -10080,7 +10080,7 @@
       "upgradesTo": [
         "lectors"
       ],
-      "cost": 40,
+      "cost": 1200,
       "upgradeXp": 160,
       "spells": [
         "mend"
@@ -10533,7 +10533,7 @@
       "upgradesTo": [
         "hedge_witches"
       ],
-      "cost": 40,
+      "cost": 1200,
       "upgradeXp": 160,
       "spells": [
         "mend"
@@ -10935,7 +10935,7 @@
       "upgradesTo": [
         "rune_singers"
       ],
-      "cost": 40,
+      "cost": 1200,
       "upgradeXp": 160,
       "spells": [
         "mend"
@@ -11268,7 +11268,7 @@
       "upgradesTo": [
         "star_readers"
       ],
-      "cost": 40,
+      "cost": 1200,
       "upgradeXp": 160,
       "spells": [
         "mend"
@@ -11668,7 +11668,7 @@
       "upgradesTo": [
         "drummers"
       ],
-      "cost": 40,
+      "cost": 1200,
       "upgradeXp": 160,
       "spells": [
         "mend"
@@ -12035,7 +12035,7 @@
       "upgradesTo": [
         "apothecaries"
       ],
-      "cost": 40,
+      "cost": 1200,
       "upgradeXp": 160,
       "spells": [
         "mend"
@@ -12395,7 +12395,7 @@
       "upgradesTo": [
         "chaplains"
       ],
-      "cost": 40,
+      "cost": 1200,
       "upgradeXp": 160,
       "spells": [
         "mend"

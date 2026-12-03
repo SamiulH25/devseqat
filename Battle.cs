@@ -535,6 +535,7 @@ public sealed partial class Battle
         s.Pressure *= MathF.Exp(-0.6f * dt);
         if (s.Order != Order.Charge) s.Reckless = false; // a reckless charge ends with the charge
         s.Loosen = 1 + (1 - Terrain.GroundDefAt(s.Anchor).Order) * 0.5f; // bad ground opens the ranks (docs/archive/TERRAIN.md T2)
+        s.Chasing = Chases(s);
         UpdatePath(s, dt);
         if (s.Target is { } foe && (foe.Alive == 0 || Broke(foe)))
         {

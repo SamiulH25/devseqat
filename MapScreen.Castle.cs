@@ -10,15 +10,13 @@ partial class MapScreen
         var B = Balance.Get();
         string? why = C.CannotMuster(s);
         var villages = C.Demesne(s).ToList();
-        int pool = C.MusterRecruits(s), cap = Math.Max(1, Math.Max(pool, villages.Sum(v => v.Recruits)));
+        int pool = C.MusterRecruits(s);
         var levy = Troops.Get(villages.Count > 0 ? C.RecruitTroopFor(villages.MaxBy(v => v.Recruits)!) : Factions.Root(s.Culture));
-        var row = new Rectangle(body.X, body.Y, body.Width, ui.U(104));
-        TroopOffer(row, levy, Style.PaletteOf(s.Faction), $"{villages.Count} VILLAGE{(villages.Count == 1 ? "" : "S")}", pool, cap, C.MusterPrice(s), new[]
-        {
-            ("house", "THE MEN OF ALL ITS VILLAGES, IN ONE PLACE", 1),
-            ("coin", $"THE CASTELLAN TAKES {(B.MusterMarkup - 1) * 100:0}% ON TOP", -1),
-        }, why == null && pool > 0, n => C.Muster(s, n), () => $"MUSTERED. {C.MusterRecruits(s)} LEFT");
-        int gap = ui.U(12), cw = (body.Width - gap * 2) / 3, cy = row.Bottom + gap, ch = Math.Min(ui.U(112), body.Bottom - cy - ui.U(30));
+        int gap = ui.U(10), cw = (body.Width - gap * 2) / 3, ch = ui.U(100);
+        var offer = new Rectangle(body.X, body.Y, body.Width, body.Height - ch - gap);
+        TroopOffer(s, offer, levy, Style.PaletteOf(s.Faction), $"{villages.Count} VILLAGE{(villages.Count == 1 ? "" : "S")}", pool, n => C.MusterCost(s, n),
+            new[] { "THE MEN OF ALL ITS VILLAGES, IN ONE PLACE", $"THE CASTELLAN TAKES {(B.MusterMarkup - 1) * 100:0}% ON TOP" }, why, n => C.Muster(s, n), $"muster{s.Id}");
+        int cy = offer.Bottom + gap;
         Rectangle Col(int i) => new(body.X + i * (cw + gap), cy, cw, ch);
 
         // Stables: remounts bred at the castle (buy or sell).
@@ -55,8 +53,5 @@ partial class MapScreen
         Stat(k.X, k.Y + ui.U(16), "up", $"TIER {Style.Numerals[Math.Clamp(B.CastleYardTier, 1, 7)]}", "TRAINS UP TO", Style.Text);
         ui.TextFit($"{ready} MEN READY HERE", k.X, k.Y + ui.U(48), k.Width, ready > 0 ? Kit.Gilt : Style.Dim, 1);
         if (ui.Button(new Rectangle(k.X, k.Bottom - ui.U(24), k.Width, ui.U(24)), "TO THE YARD", why == null, "", ready > 0)) { tab = "TRAIN"; note = ""; }
-
-        Outcome(body.X, cy + ch + ui.U(8), body.Width, why == null ? "flag" : "chain",
-            why ?? "HIGHER TIERS, MERCENARIES AND TRADE GOODS STILL NEED A TOWN", why == null ? 0 : -1);
     }
 }

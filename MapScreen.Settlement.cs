@@ -111,66 +111,6 @@ partial class MapScreen
         { ui.Icon(icon, x, y, Style.Dim, 1); ui.Text(v, x + ui.U(11), y, Style.Text, 1); x += ui.U(40); }
     }
 
-    /// A troop on offer as a card: the man, his tier in pips, his numbers, how many are ready, what taking them means
-    /// as pictured lines, the price and the buttons.
-    void TroopOffer(Rectangle row, UnitType t, int palette, string kind, int ready, int cap, int price, (string Icon, string Text, int Good)[] facts, bool can, Func<int, string?> buy, Func<string> done)
-    {
-        Card(row, Style.Sides[palette].Cloth, true);
-        int ph = row.Height - ui.U(12), per = (int)Balance.Get().ArmyScale;
-        PortraitWell(t, new Rectangle(row.X + ui.U(8), row.Y + ui.U(6), ph, ph), palette);
-        int tx = row.X + ph + ui.U(20), ty = row.Y + ui.U(8);
-        ui.TextFit(t.Name.ToUpperInvariant(), tx, ty, ui.U(320), Style.Text, 2);
-        for (int i = 0; i < Troops.MaxTier; i++) ui.Rect(new Rectangle(tx + i * ui.U(7), ty + ui.U(21), ui.U(5), ui.U(5)), i < t.Tier ? Kit.Gilt : Color.White * 0.1f);
-        ui.Text($"TIER {Style.Numerals[t.Tier]} . {kind}", tx + ui.U(54), ty + ui.U(20), Style.Dim, 1);
-        TroopStats(t, tx, ty + ui.U(36));
-        ui.Pips(new Rectangle(tx, ty + ui.U(54), ui.U(200), ui.U(7)), cap == 0 ? 0 : ready / (float)cap, Style.Friendly, 12);
-        ui.Text($"{ready} OF {cap} READY", tx + ui.U(208), ty + ui.U(54), ready > 0 ? Style.Text : Style.Dim, 1);
-        int fx = tx + ui.U(336), fy = ty + ui.U(2), fw = row.Right - ui.U(170) - fx;
-        foreach (var (icon, text, good) in facts) fy = Outcome(fx, fy, fw, icon, text, good);
-        int bx = row.Right - ui.U(158), by = row.Y + ui.U(8);
-        Price(bx, by, price, $"FOR {per} MEN");
-        by += ui.U(13);
-        foreach (var (label, n) in new[] { ("RECRUIT 1", 1), ("RECRUIT 5", 5), ("RECRUIT ALL", Math.Max(1, ready)) })
-        {
-            if (ui.Button(new Rectangle(bx, by, ui.U(150), ui.U(22)), label, can, "", can && label == "RECRUIT ALL")) note = buy(n) ?? done();
-            by += ui.U(25);
-        }
-    }
-
-    /// Recruit tab: local levies who will take your coin.
-    void RecruitTab(Settlement s, Rectangle body)
-    {
-        var levy = Troops.Get(C.RecruitTroopFor(s));
-        int willing = C.RecruitsForYou(s);
-        var row = new Rectangle(body.X, body.Y, body.Width, ui.U(104));
-        string cultureLabel = s.Culture.Replace('_', ' ').ToUpperInvariant();
-        TroopOffer(row, levy, Style.PaletteOf(s.Faction), $"{cultureLabel} MEN", willing, s.Recruits, C.LevyPrice(s), new[]
-        {
-            ("helm", "JOIN A COMPANY OF THEIR KIND, OR FORM ONE", 0),
-            ("up", $"TRAIN INTO {cultureLabel} LINES", 1),
-            ("star", "NEW MEN BRING NO XP", -1),
-        }, willing > 0, n => C.RecruitLevies(s, n), () => $"RECRUITED. {C.RecruitsForYou(s)} LEFT");
-        if (s.ThreatUntil > C.S.Hours) Outcome(body.X, row.Bottom + ui.U(12), body.Width, "fire", "THE VILLAGE WAS THREATENED: NO RECRUITS FOR NOW", -1);
-    }
-
-    /// Esquires tab (docs/pre-demo/NOBILITY.md N2): a castle's house sends noble recruits, on foot and mounted, with its own captains.
-    void NoblesTab(Settlement s, Rectangle body)
-    {
-        string? why = C.CannotRecruitNobles(s);
-        int cap = Math.Max(1, C.Scaled(Balance.Get().NobleRecruitsMax)), y = body.Y;
-        foreach (bool mounted in new[] { false, true })
-        {
-            var t = Troops.Get(Campaign.NobleTroop(s.Culture, mounted));
-            TroopOffer(new Rectangle(body.X, y, body.Width, ui.U(104)), t, Style.PaletteOf(s.Faction), "NOBLE", s.Nobles, cap, C.NoblePrice(s, mounted), new[]
-            {
-                ("crown", "TRAIN ONLY INTO THE NOBLE LINES: KNIGHTS, ORDERS", 1),
-                ("chain", "NO DRILL MAKES COMMON MEN NOBLE, NOR THEM COMMON", 0),
-            }, why == null, n => C.RecruitNobles(s, mounted, n), () => $"THEY RIDE WITH YOU. {s.Nobles} LEFT");
-            y += ui.U(112);
-        }
-        Outcome(body.X, y + ui.U(4), body.Width, why == null ? "flag" : "chain", why ?? "THE HOUSE TRUSTS ITS OWN CAPTAINS: SWORN TO ITS REALM, OR HOLDING THE CASTLE.", why == null ? 0 : -1);
-    }
-
     /// Train tab: promote men with enough XP up their line; each row shows the man he is and the man he becomes.
     void TrainTab(Settlement s, Rectangle body)
     {
@@ -475,28 +415,6 @@ partial class MapScreen
     }
 
     /// Mercenaries tab: companies for hire.
-    void MercenariesTab(Settlement s, Rectangle body)
-    {
-        if (s.Mercenaries.Count == 0) ui.Text("NO COMPANIES FOR HIRE THIS WEEK. NEW ONES COME EVERY WEEK.", body.X, body.Y, Style.Dim, 1);
-        int y = body.Y, rh = ui.U(66);
-        Rectangle Next() { var row = new Rectangle(body.X, y, body.Width, rh - ui.U(6)); y += rh; TownRow(row); return row; }
-        foreach (var m in s.Mercenaries.ToList())
-        {
-            if (y + rh - ui.U(6) > body.Bottom) break;
-            var row = Next();
-            PortraitWell(m.Type, new Rectangle(row.X + ui.U(4), row.Y + ui.U(4), row.Height - ui.U(8), row.Height - ui.U(8)), 3);
-            int tx = row.X + row.Height + ui.U(6);
-            ui.Text(m.Name.ToUpperInvariant(), tx, row.Y + ui.U(8), Style.Text, 2);
-            int cx = tx;
-            foreach (var st in m.Stacks) cx += ui.Chip(cx, row.Y + ui.U(26), $"{st.Men} {st.Type.Name.ToUpperInvariant()} {Style.Numerals[st.Type.Tier]}", Style.Dim, "shield") + ui.U(4);
-            if (m.Honours.Count > 0)
-                ui.Text("HONOURS: " + string.Join(", ", m.Honours.Select(h => Honours.Get(h)?.Name.ToUpperInvariant() ?? h)), tx, row.Y + ui.U(44), Kit.Gilt, 1);
-            int price = C.MercenaryPrice(m);
-            if (ui.Button(new Rectangle(row.Right - ui.U(196), row.Center.Y - ui.U(14), ui.U(190), ui.U(28)), "HIRE", C.S.Gold >= price, $"{price} CROWNS"))
-                note = C.Hire(s, m) ?? "HIRED";
-        }
-    }
-
     /// Market tab: unified buy/sell trading post (MapScreen.Market.cs).
     void MarketTab(Settlement s, Rectangle body) => MarketWell(s, body);
 

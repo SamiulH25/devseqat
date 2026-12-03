@@ -163,7 +163,7 @@ sealed partial class TitleScreen
     {
         bool quiet = ms == pms && kb.GetPressedKeyCount() == 0 && !creator.Open && !quickBattle.Open && !saves.Open && !legends.Open;
         idle = quiet ? idle + dt : 0;
-        if (idle > IdleFilm && ShotsDir == null && Settings.Current.Cinematics && host.IsActive) { idle = 0; host.PlayFilm(); }
+        if (ScreenHost.OpeningFilmEnabled && idle > IdleFilm && ShotsDir == null && Settings.Current.Cinematics && host.IsActive) { idle = 0; host.PlayFilm(); }
     }
 
     /// Moments of the entrance as PNGs (title shots).

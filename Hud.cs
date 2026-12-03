@@ -580,10 +580,10 @@ sealed partial class Hud
         if (!B.Player.Active) return;
         int cx = W / 2, cy = H / 2;
         var p = B.Player;
-        if (p.Type.Ammo > 0) RangedReticle(cx, cy);
+        if (p.Type.Ammo > 0) { if (Settings.Current.Crosshair) RangedReticle(cx, cy); }
         else
         {
-            CombatReticle(cx, cy);
+            if (Settings.Current.Crosshair) CombatReticle(cx, cy);
             if (p.Charging) Bar(new Rectangle(cx - U(24), cy + U(40), U(48), U(4)), p.Charge, Gold);
         }
         // Mid-combat text pop-ups intentionally omitted to keep combat clean and uncluttered.

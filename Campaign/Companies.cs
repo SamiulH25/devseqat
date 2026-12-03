@@ -113,7 +113,7 @@ public sealed partial class Campaign
     {
         reason = "";
         float Free(CompanyRecord k) => free.TryGetValue(k, out var f) ? f : free[k] = Rules.Cap(Rules.RoleOf(k)) - Rules.Places(k);
-        float w = Rules.TierWeight(Troops.Get(to).Tier), wFrom = Rules.TierWeight(Troops.Get(fromTroop).Tier);
+        float w = Rules.Weight(Rules.TroopRole(to), Troops.Get(to).Tier), wFrom = Rules.Weight(Rules.RoleOf(from), Troops.Get(fromTroop).Tier);
         if (Rules.Fits(from, to) && Free(from) + wFrom >= w - 1e-3f) return from;
         var other = p.Companies.FirstOrDefault(o => o != from && Rules.RoleOf(o) == Rules.TroopRole(to) && Rules.Fits(o, to) && Free(o) >= w - 1e-3f);
         if (other != null) return other;
@@ -226,7 +226,7 @@ public sealed partial class Campaign
         if (!ignorePlace && !CanTrainHere(p, to)) { reason = TrainPlaceNeed; return 0; }
         var free = new Dictionary<CompanyRecord, float>();
         int horses = p.Horses, extra = 0, n = 0;
-        float w = Rules.TierWeight(Troops.Get(to).Tier), wFrom = Rules.TierWeight(from.Tier);
+        float w = Rules.Weight(Rules.TroopRole(to), Troops.Get(to).Tier), wFrom = Rules.Weight(Rules.RoleOf(c), from.Tier);
         for (; n < Math.Min(want, s.Ready); n++)
         {
             bool horse = Rules.NeedsHorse(s.Troop, to) && horses > 0;
@@ -335,7 +335,7 @@ public sealed partial class Campaign
     {
         if (from == to) return "SAME COMPANY";
         if (!Rules.Fits(to, s.Troop)) return "WRONG ROLE";
-        float need = (s.Men + s.Wounded) * Rules.TierWeight(s.Type.Tier);
+        float need = (s.Men + s.Wounded) * Rules.Weight(Rules.RoleOf(to), s.Type.Tier);
         if (Rules.Places(to) + need > Rules.Cap(Rules.RoleOf(to)) + 1e-3f) return "NO ROOM";
         var t = to.Stack(s.Troop);
         t.Men += s.Men; t.Wounded += s.Wounded; t.Xp = Math.Clamp(t.Xp + s.Xp, 0, t.PoolCap);

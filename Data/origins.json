@@ -102,7 +102,7 @@
     {
       "id": "pilgrim", "name": "Returned Pilgrim", "icon": "sun", "age": 8, "perk": "Rallying",
       "text": "You walked to the far shrine to wash off a sin, and came back with sunburnt feet and a stillness men follow.",
-      "effects": ["skill:Charm:5", "skill:Medicine:5", "skill:Leadership:5", "renown:10", "opinion_realm:4", "men:vigil_novices:4", "buff:pilgrim_blessing:0"],
+      "effects": ["skill:Charm:5", "skill:Medicine:5", "skill:Leadership:5", "renown:10", "opinion_realm:4", "men:vigil_novices:1", "buff:pilgrim_blessing:0"],
       "line": "Pilgrims you met on the road took up spears when you raised your banner."
     },
     {

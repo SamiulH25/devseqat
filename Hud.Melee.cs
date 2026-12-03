@@ -15,6 +15,7 @@ sealed partial class Hud
     /// What made it bite (flank, rear...) sits small under the number. Blows on you rise red over your own head.
     void BlowNumbers()
     {
+        if (!Settings.Current.DamageNumbers) return;
         var vp = new Viewport(0, 0, W, H);
         foreach (var b in B.Blows)
         {

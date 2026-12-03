@@ -7,8 +7,25 @@ namespace Ironfield;
 sealed partial class MapScreen
 {
     int questTab;
-    /// A place SHOW ME marked on the map, until another is shown.
-    Vector2? questMark;
+    /// The quest SHOW ME marked on the map; its mark goes when the quest does.
+    QuestView? questMark;
+
+    /// A rumour's or a lord's spot marked on the map, until you get there.
+    Vector2? spotMark;
+
+    /// Where the marked quest points now (a finished job points to where it is turned in); forgets one that is over.
+    Vector2? ShownQuest()
+    {
+        if (questMark is not { } q) return null;
+        if (q.Id >= 0)
+        {
+            if (C.S.Contracts.FirstOrDefault(c => c.Id == q.Id) is Contract held) return C.PlaceOf(held).Place;
+            if (q.State == "AVAILABLE" && C.S.Settlements.Any(s => s.Offers.Any(o => o.Id == q.Id))) return q.Place;
+        }
+        else if (C.QuestList().Any(o => o.Id == q.Id && o.State == q.State && o.Title == q.Title)) return q.Place; // promises and loans
+        questMark = null;
+        return null;
+    }
 
     void QuestsPanel()
     {
@@ -63,7 +80,7 @@ sealed partial class MapScreen
         if (q.Place is Vector2 at)
         {
             var sb = new Rectangle(bx - ui.U(90), by, ui.U(90), ui.U(22));
-            if (ui.Button(sb, "SHOW ME")) { questMark = at; focus = at; follow = false; panel = PanelKind.None; }
+            if (ui.Button(sb, "SHOW ME")) { questMark = q; spotMark = null; focus = at; follow = false; panel = PanelKind.None; }
             if (ui.Hover(sb)) note = $"LOOK AT {q.Where.ToUpperInvariant()} ON THE MAP.";
             bx = sb.X - ui.U(6);
         }
@@ -98,7 +115,8 @@ sealed partial class MapScreen
     /// The pinned quest's place (or the last one SHOW ME marked, or the first-campaign tutorial beacon) as a gold marker on the map.
     void QuestMark()
     {
-        Vector2? at = questMark;
+        if (spotMark is { } spot && Vector2.Distance(spot, C.Player.Pos) < 3) spotMark = null;
+        Vector2? at = spotMark ?? ShownQuest();
         string tag = "QUEST";
         bool tutBeacon = false;
         if (C.S.Contracts.FirstOrDefault(c => c.Id == C.S.PinnedQuest) is Contract pin && C.PlaceOf(pin).Place is Vector2 p) at ??= p;

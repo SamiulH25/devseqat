@@ -278,6 +278,7 @@ public static partial class SelfTest
     {
         foreach (var t in Troops.All.Where(t => !t.Wild && t.Class == UnitClass.Caster))
         {
+            Check(Rules.CapOf(t.Id, "casters") == Rules.MaxMages, $"{t.Name}: mages are individuals, three at most");
             int n = Rules.CapOf(t.Id, "casters");
             Check(n is >= 1 and <= 4, $"a circle of {t.Name} is a few men ({n})");
             float best = Troops.All.Where(o => o.Tier == t.Tier && o.Class != UnitClass.Caster && !o.Wild && !o.Leader).Select(o => Rules.Strength(o, 1)).DefaultIfEmpty(0).Max();

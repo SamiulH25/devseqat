@@ -347,7 +347,7 @@ public sealed class QuickBattleConfig
             {
                 string id = chosen[idx % chosen.Count];
                 var t = Troops.Get(id);
-                int n = t.Huge ? Math.Clamp(left / 25, 1, 4) : Math.Min(left, Math.Max(8, (int)(32 / Rules.TierWeight(t.Tier))));
+                int n = t.Huge ? Math.Clamp(left / 25, 1, 4) : Math.Min(left, t.Class == UnitClass.Caster ? Rules.MaxMages : Math.Max(8, (int)(32 / Rules.TierWeight(t.Tier))));
                 list.Add((id, n));
                 left -= t.Huge ? n * 18 : n;
                 idx++;

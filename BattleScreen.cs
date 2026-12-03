@@ -413,7 +413,7 @@ sealed partial class BattleScreen
     {
         var extra = (Environment.GetEnvironmentVariable("IRONFIELD_MAGES") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)
             .Select(e => e.Split(':')).Where(p => p.Length >= 2 && p[1] == team.ToString() && Troops.All.Any(t => t.Id == p[0]))
-            .Select((p, i) => new Company(p[0], p.Length > 2 && int.TryParse(p[2], out var n) ? n : 12, "casters", team * 1000 + 900 + i)).ToList();
+            .Select((p, i) => new Company(p[0], p.Length > 2 && int.TryParse(p[2], out var n) ? n : Rules.MaxMages, "casters", team * 1000 + 900 + i)).ToList();
         return extra.Count == 0 ? army : army with { Companies = army.Companies.Concat(extra).ToList() };
     }
 

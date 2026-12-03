@@ -34,7 +34,7 @@ public partial class Battle
             }
             else
             {
-                u.Vel = wish * (u.Squad is { } fs && !u.Routing && fs.Order != Order.Charge && fs.Works == null ? fs.Pace : 1) * (u.Mounted ? 1 : Fatigue(u));
+                u.Vel = wish * (u.Squad is { } fs && !u.Routing && fs.Order != Order.Charge && !fs.Chasing && fs.Works == null ? fs.Pace : 1) * (u.Mounted ? 1 : Fatigue(u));
                 // CR2: sidestep dodge burst and forward attack lunge impulse (real spatial evasion & momentum, collision-checked below).
                 if (u.DodgeTimer > 0)
                 {

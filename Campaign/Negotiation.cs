@@ -18,6 +18,9 @@ public sealed partial class Campaign
     /// War contracts (hunting enemy lords, scouting enemy towns, taking castles) require serving the town's realm.
     public static bool IsWarContract(Contract c) => c.Kind is "hunt" or "take" or "scout";
 
+    /// Work a realm gives only to its own: its wars, and carrying a ransom in its name. A free company is never offered these.
+    public static bool NeedsService(Contract c) => IsWarContract(c) || c.Kind == "deliver";
+
     /// Whether the tavern room at this settlement is warmed (bought a round within 24 h): improves haggling and reveals extra rumours.
     public bool IsTavernWarm(Settlement s) => S.TavernWarmUntil.GetValueOrDefault(s.Id) > S.Hours;
 
@@ -28,8 +31,8 @@ public sealed partial class Campaign
     public string? CannotAccept(Settlement s, Contract c)
     {
         if (Refuses(s)) return "THEY WILL NOT DEAL WITH YOU";
-        if (IsWarContract(c) && c.Faction >= 0 && Captain.Contract != c.Faction)
-            return "SIGN WITH THIS FACTION FOR WAR CONTRACTS";
+        if (NeedsService(c) && c.Faction >= 0 && Captain.Contract != c.Faction)
+            return "SIGN WITH THIS REALM FOR ITS OWN JOBS";
         if (S.Contracts.Count >= 3) return "YOU ALREADY HOLD THREE CONTRACTS";
         return null;
     }

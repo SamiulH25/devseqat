@@ -46,7 +46,7 @@ sealed partial class ScreenHost : Game
     {
         ("town-street", "", "town"), ("castle-street", "", "castle"), ("village-street", "", "village"), ("town-train", "TRAIN", "town"), ("town-recruit", "RECRUIT", "town"), ("town-hire", "MERCENARIES", "town"), ("town-tavern", "TAVERN", "town"), ("town-arena", "ARENA", "town"),
         ("town-market", "MARKET", "town"), ("town-workshop", "WORKSHOP", "town"), ("town-food", "FOOD", "town"), ("town-rest", "REST", "town"),
-        ("town-hall", "HALL", "town"), ("town-armourer", "ARMOURER", "town"), ("castle-muster", "MUSTER", "castle"), ("castle-esquires", "ESQUIRES", "castle"), ("town-captives", "CAPTIVES", "town"), ("town-contract", "CONTRACT", "town"), ("castle-rest", "REST", "castle"), ("castle-contract", "CONTRACT", "castle"),
+        ("town-hall", "HALL", "town"), ("town-armourer", "ARMOURER", "town"), ("castle-muster", "MUSTER", "castle"), ("castle-esquires", "ESQUIRES", "castle"), ("town-captives", "CAPTIVES", "town"), ("town-contract", "CONTRACT", "town"), ("castle-rest", "REST", "castle"), ("castle-contract", "CONTRACT", "castle"), ("town-signed", "SIGNED", "town"), ("town-handin", "HANDIN", "town"), ("town-paid", "PAID", "town"),
         ("village-recruit", "RECRUIT", "village"), ("village-forage", "FORAGE", "village"), ("village-elders", "ELDERS", "village"),
         ("fief-fief", "FIEF", "fief"), ("fief-garrison", "GARRISON", "fief"), ("upgrade-tree", "UPGRADE", "town"), ("party-board", "PARTY", "town"),
     };
@@ -114,6 +114,7 @@ sealed partial class ScreenHost : Game
             || Environment.GetEnvironmentVariable("IRONFIELD_CREATOR_SHOTS") is { Length: > 0 }
             || Environment.GetEnvironmentVariable("IRONFIELD_TITLE_SHOTS") is { Length: > 0 }
             || BattleScreen.BrollActive || Clip.On;
+        gdm.HardwareModeSwitch = !s.Borderless;
         IsFixedTimeStep = anyShots && !BattleScreen.BrollActive && !Clip.On;
         if (Clip.On) { InactiveSleepTime = TimeSpan.Zero; gdm.SynchronizeWithVerticalRetrace = false; gdm.IsFullScreen = false; }
         Window.AllowUserResizing = true;
@@ -127,6 +128,7 @@ sealed partial class ScreenHost : Game
         var s = Settings.Current;
         gdm.PreferredBackBufferWidth = s.Width;
         gdm.PreferredBackBufferHeight = s.Height;
+        gdm.HardwareModeSwitch = !s.Borderless;
         gdm.IsFullScreen = s.Fullscreen;
         gdm.SynchronizeWithVerticalRetrace = s.VSync;
         gdm.ApplyChanges();
@@ -366,6 +368,7 @@ sealed partial class ScreenHost : Game
             CycleQuality();
             if (mode == Mode.Battle) battle.Battle.Log("Graphics: " + Quality switch { Quality.High => "high (shadows, post)", Quality.Medium => "medium (no shadows)", _ => "low (basic)" });
         }
+        AudioEngine.Focused = IsActive || Clip.On;
         Audio?.Update(dt);
         Tips.InBattle = mode == Mode.Battle;
         Tips.Taught = mode == Mode.Battle ? battle.InFirstFight || battle.Teaching || battle.Filming : campaign is { TutorialActive: true } || map.Arriving;
@@ -430,6 +433,18 @@ sealed partial class ScreenHost : Game
         Sb.End();
     }
 
+    float fps = 60;
+    Ui? fpsUi;
+
+    void DrawFps(float dt)
+    {
+        if (dt > 0) fps = MathHelper.Lerp(fps, 1 / dt, 0.05f);
+        var u = fpsUi ??= new Ui(Sb, Art, Font);
+        u.Begin(GraphicsDevice.Viewport, Point.Zero, false);
+        u.Text($"{fps:0} FPS", u.U(4), u.H - u.U(12), Style.Text, 1);
+        u.End();
+    }
+
     protected override void Draw(GameTime gameTime)
     {
         FrameProf.Begin("draw");
@@ -458,6 +473,7 @@ sealed partial class ScreenHost : Game
         }
         Fade();
         if (SettingsPanel.Open) SettingsPanel.Draw();
+        if (Settings.Current.ShowFps) DrawFps((float)gameTime.ElapsedGameTime.TotalSeconds);
         CaptureShot();
         DrawCursor();
         if (Clip.On) Clip.Capture(GraphicsDevice);
@@ -496,8 +512,23 @@ sealed partial class ScreenHost : Game
         else FrameProf.Frame(mode.ToString());
     }
 
+    long frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
+
+    /// Hold the frame back until its share of a second has passed (`Settings.FrameLimit`); never in shots or clips.
+    void LimitFrames()
+    {
+        int limit = Settings.Current.FrameLimit;
+        if (limit > 0 && !IsFixedTimeStep && !Clip.On)
+        {
+            var left = TimeSpan.FromSeconds(1.0 / limit) - System.Diagnostics.Stopwatch.GetElapsedTime(frameStart);
+            if (left > TimeSpan.Zero) Thread.Sleep(left);
+        }
+        frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
+    }
+
     protected override void EndDraw()
     {
+        LimitFrames();
         FrameProf.Begin("present");
         base.EndDraw();
         FrameProf.End("present");
@@ -569,6 +600,7 @@ sealed partial class ScreenHost : Game
         string? name = pendingShot ?? battle.PendingShot ?? title.PendingShot;
         string? dir = campaignShots ?? title.ShotsDir ?? Environment.GetEnvironmentVariable("IRONFIELD_SHOTS");
         if (name == null || string.IsNullOrEmpty(dir)) return;
+        if (mode == Mode.Map && map.YardSettling) return; // the next frame has the men in it
         var gd = GraphicsDevice;
         int w = gd.PresentationParameters.BackBufferWidth, h = gd.PresentationParameters.BackBufferHeight;
         var data = new Color[w * h];
@@ -1320,6 +1352,7 @@ sealed partial class ScreenHost : Game
                     if (c.S.Divisions.Count > 0 && c.Player.Companies.FirstOrDefault(k => k.Division < 0) is CompanyRecord free) c.AssignDivision(free, c.S.Divisions[0].Id);
                     map.Stage("party");
                 }
+                else if (tab is "SIGNED" or "HANDIN" or "PAID") { map.Stage("tab:CONTRACT", town); map.StageJob(c, town, tab); }
                 else if (tab == "UPGRADE") { map.Stage("tab:TRAIN", town); map.Stage("upgrade"); } // the promotion screen, in a town where men can be promoted
                 else map.Stage("tab:" + tab, where switch { "castle" => castle, "village" => village, "fief" => fief, _ => town });
                 Shot(name); cStage--; break;

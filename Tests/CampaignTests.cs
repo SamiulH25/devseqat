@@ -614,6 +614,11 @@ public static partial class SelfTest
             Check(c.S.Gold > before && c.PrisonerCount == 0, "prisoners sell in a town");
         }
         var home = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && s.Faction == 0);
+        var hamlet = c.S.Settlements.First(s => s.Kind == SettlementKind.Village && c.RecruitsForYou(s) > 0);
+        float purse = c.S.Gold; c.S.Gold = 100000;
+        int take = c.CanTake(c.RecruitsForYou(hamlet), n => c.LevyCost(hamlet, n));
+        if (take > 0) { int quoted = c.LevyCost(hamlet, take); Check(c.RecruitLevies(hamlet, take) == null && Math.Abs(100000 - c.S.Gold - quoted) < 1, "recruits cost what the yard quotes"); }
+        c.S.Gold = purse;
         var offers = c.Offers(home);
         Check(offers.Count > 0, "the steward has contracts");
         Check(c.Accept(home, offers[0]) == null && c.S.Contracts.Count == 1, "you can take a contract");
@@ -2341,11 +2346,14 @@ public static partial class SelfTest
         // Step 0 -> 1: arriving at a place grants +60 crowns.
         float g0 = c.S.Gold;
         c.S.Hours += 1;
-        c.Player.Moving = true;
+        var town = c.S.Settlements.Where(s => s.Kind == SettlementKind.Town && !c.Refuses(s))
+            .OrderBy(s => Vector2.DistanceSquared(s.Pos, c.Player.Pos)).First();
+        c.GoTo(town);
         c.UpdateTutorial(persist: false);
         Check(c.S.TutorialStep == 0, "setting off is not arriving");
-        c.Arrived = c.S.Settlements.First(s => s.Kind == SettlementKind.Town);
-        c.UpdateTutorial(persist: false);
+        // March there as the map screen does: tick, then take the arrival.
+        for (int i = 0; i < 4000 && c.Arrived == null; i++) { g0 = c.S.Gold; c.Tick(0.25f); c.Encounter = null; }
+        Check(c.Arrived != null, "the march reaches the town");
         c.Arrived = null;
         Check(c.S.TutorialStep == 1 && c.S.Gold == g0 + 60, "step 0 completes on march/arrival and awards 60 crowns");
 

@@ -177,9 +177,11 @@ sealed partial class MapScreen
     int placeTick, smokeSeen;
 
     /// Show a campaign; `prepared` is its terrain and world from `Prepare` if already built.
+    Campaign? lastOpened;
     public void Open(Campaign c, Prepared? prepared = null)
     {
         C = c;
+        if (c != lastOpened) { lastOpened = c; questMark = null; spotMark = null; } // marks belong to one campaign
         puppet.Scale = FigureScale * c.Map.FigureShrink; // smaller on the 4x draft (WS5b)
         if (puppet3D != null) puppet3D.Scale = puppet.Scale;
         world?.Dispose();
@@ -836,6 +838,7 @@ sealed partial class MapScreen
         PrepareCamp(); // the camp's men, into their texture before the interface's sprites begin
         PrepareAudience(); // a hall and who is in it
         PrepareEncounter(); // the encounter's two sides, likewise
+        PrepareYard(); // the men in the recruiting yard
         FrameProf.Begin("drawUi");
         long calls0 = FrameProf.On ? gd.Metrics.DrawCount : 0, sprites0 = FrameProf.On ? gd.Metrics.SpriteCount : 0;
         DrawUi();
@@ -1427,7 +1430,7 @@ sealed partial class MapScreen
             case "divisions": panel = PanelKind.Divisions; note = ""; break;
             case "quests": C.StageQuests(); panel = PanelKind.Quests; note = ""; break;
             case "questmap": // the pinned quest in the HUD's corner and its marker on the map
-                panel = PanelKind.None; follow = false; zoom = 120; pitch = 0.85f; questMark = null;
+                panel = PanelKind.None; follow = false; zoom = 120; pitch = 0.85f; questMark = null; spotMark = null;
                 if (C.S.Contracts.FirstOrDefault(k => k.Id == C.S.PinnedQuest) is Contract pin && C.PlaceOf(pin).Place is Vector2 qp) focus = qp;
                 break;
             case "skills": panel = PanelKind.Skills; note = ""; break;

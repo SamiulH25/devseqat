@@ -296,7 +296,7 @@ sealed partial class MapScreen
             if (ui.Button(new Rectangle(btnRight - mw, btnY, mw, ui.U(28)), "SHOW ME ON THE MAP"))
             {
                 if (C.Encounter is Party m && C.Meeting(m)) C.Part();
-                questMark = mark.Pos; focus = mark.Pos; follow = false; talkFromHall = false; talkBack = PanelKind.None; LeaveTalk(); panel = PanelKind.None;
+                spotMark = mark.Pos; questMark = null; focus = mark.Pos; follow = false; talkFromHall = false; talkBack = PanelKind.None; LeaveTalk(); panel = PanelKind.None;
                 return;
             }
             btnRight -= mw + ui.U(8);

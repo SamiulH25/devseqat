@@ -47,7 +47,7 @@ public partial class Battle
         s.CasterStart = s.Units.Count(u => u.Type.Spells.Length > 0);
         s.MasterRank = company?.MasterRank ?? 0;
         s.Doctrine = company?.Doctrine ?? "";
-        s.Will = WillCap(s);
+        s.Will = s.CasterStart == 0 ? WillCap(s) : WillCap(s) * CircleShare(s, s.CasterStart, 0.6f, 0);
         if (company?.Leaderless == true) s.GreatDone = true; // no great working without a master
         if (company is { HeroGifts.Length: > 0 } && s.Units.Any(u => u.Hero)) ids.AddRange(company.HeroGifts.Where(Abilities.Has).Select(id => (id, true)));
         if (ids.Count == 0) return;
@@ -68,14 +68,20 @@ public partial class Battle
     public const float DoctrineThrift = 5;
     public static bool CasterCompany(Squad s) => s.Units.Count > 0 && s.Units[0].Type.Class == UnitClass.Caster;
 
-    /// How strong a company's spells land: a caster's tier (0.6 at II, 1 at IV, 1.4 at VI) and how many of them still stand;
-    /// a hero's by his level.
+    /// What a circle is worth by its mages still standing: one `alone`, each more adding up to the full three. Creatures that
+    /// cast keep the old rule, the share of their number left.
+    static float CircleShare(Squad s, int alive, float alone, float oldFloor) => s.Units.Count > 0 && s.Units[0].Type.Wild
+        ? oldFloor + (1 - oldFloor) * alive / (float)Math.Max(1, s.CasterStart)
+        : alive == 0 ? 0 : alone + (1 - alone) * (Math.Min(alive, Rules.MaxMages) - 1) / (Rules.MaxMages - 1);
+
+    /// How strong a company's spells land: a caster's tier (0.6 at II, 1 at IV, 1.4 at VI) and how many mages still stand
+    /// (`CircleShare`); a hero's by his level.
     float SpellPower(Squad s, bool hero)
     {
         if (hero) return 1 + 0.05f * s.HeroLevel;
         int tier = 0, alive = 0;
         foreach (var u in s.Units) if (u.Active && !u.Routing && IsCaster(u)) { alive++; tier = Math.Max(tier, u.Type.Tier); }
-        return alive == 0 ? 0 : (0.6f + 0.2f * (tier - 2)) * (0.5f + 0.5f * alive / (float)Math.Max(1, s.CasterStart));
+        return alive == 0 ? 0 : (0.6f + 0.2f * (tier - 2)) * CircleShare(s, alive, 0.7f, 0.5f);
     }
 
     /// The caster who speaks for the company now: its hero for his abilities, else its best standing caster.
@@ -112,7 +118,7 @@ public partial class Battle
         bool still = true;
         foreach (var u in s.Units)
             if (u.Active && !u.Routing && IsCaster(u)) { casters++; tier = Math.Max(tier, u.Type.Tier); if (u.Vel.LengthSquared() > 1) still = false; }
-        float cap = s.CasterStart == 0 ? 0 : WillCap(s) * casters / s.CasterStart; // it is the men who cast
+        float cap = s.CasterStart == 0 || casters == 0 ? 0 : WillCap(s) * CircleShare(s, casters, 0.6f, 0); // it is the men who cast
         s.Will = MathF.Min(cap, s.Will + (0.5f + 0.5f * Math.Max(0, tier - 2)) * (still ? 2 : 1) * dt);
         if (Casts.Any(c => c.By == s)) return;
         bool engaged = casters > 0 && s.Units.Any(u => u.Active && IsCaster(u) && u.EnemyDist < 3); // a mage with a blade at him cannot work

@@ -162,6 +162,9 @@ public static class Origins
     }
 
     /// What an origin gives, one line each for the creator ("ARMS +10", "+18 SHIELDMEN", "PERK: QUARTERMASTER, UPKEEP -10%").
+    /// How many follow you for `men` base men: scaled to the campaign's armies, but a mage is one mage.
+    public static int Followers(string troop, float men, float scale) => (int)MathF.Round(Troops.Get(troop).Class == UnitClass.Caster ? men : men * scale);
+
     /// `scale` turns base men into the men you will lead (Balance.ArmyScale).
     public static List<string> Describe(OriginDef o, float scale)
     {
@@ -180,7 +183,7 @@ public static class Origins
                 "food" => $"{Signed(Num(a[0]))} FOOD",
                 "horses" => $"{Signed(Num(a[0]))} HORSES",
                 "opinion_realm" => $"YOUR HOMELAND'S LORDS {Signed(Num(a[0]))}",
-                "men" => $"+{MathF.Round(Num(a[1]) * scale):0} {Troops.Get(a[0]).Name.ToUpperInvariant()} FOLLOW YOU",
+                "men" => $"+{Followers(a[0], Num(a[1]), scale)} {Troops.Get(a[0]).Name.ToUpperInvariant()} FOLLOW YOU",
                 "gear" or "wear" => $"YOUR OWN {Gear.Get(a[0]).Name.ToUpperInvariant()}",
                 "free" => "NO CONTRACT: A FREE COMPANY, NO UPKEEP PAID",
                 "buff" => $"BOON: {(Effects.Has(a[0]) ? Effects.Get(a[0]).Name : a[0]).ToUpperInvariant()} ({BoonSpan(Num(a[1]))})",

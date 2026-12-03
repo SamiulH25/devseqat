@@ -35,6 +35,8 @@ public sealed partial class EventArt
             case "site_inn": Inn(); break;
             case "site_toll": Toll(); break;
             case "site_mill": Mill(); break;
+            case "taproom": Taproom(); break;
+            case "yard": DrillYard(); break;
             default: Camp(); break;
         }
     }
@@ -509,6 +511,71 @@ public sealed partial class EventArt
     }
 
     /// Inside a lord's hall: coursed stone, tall windows on the evening, banners, torches, and who sits or stands there.
+    /// The muster yard before the barracks: palisade, arms on their racks, straw butts, trodden earth.
+    void DrillYard()
+    {
+        Country();
+        Ground(66);
+        var wood = Mix(Timber, haze, 0.15f);
+        for (int x = -2; x < W; x += 6)
+        {
+            int top = 46 + r.Next(3);
+            Fill(x, top, 5, 68 - top, Mix(wood, ink, 0.15f + r.Next(3) * 0.07f));
+            Poly(Mix(wood, rim, 0.2f), (x, top), (x + 2.5f, top - 4), (x + 5, top));
+        }
+        Fill(0, 54, W, 2, Mix(wood, ink, 0.4f));
+        for (int y = 68; y < H; y++)
+            for (int x = 0; x < W; x++)
+                if (Noise(x / 9f, y / 3) > 0.55f - (y - 68) * 0.008f) Blend(x, y, C(118, 90, 60), 0.75f);
+        foreach (int x in new[] { 22, 244 }) { Disc(x, 56, 7, Thatch); Disc(x, 56, 4, C(160, 50, 44)); Disc(x, 56, 2, Thatch); Line(x - 4, 62, x - 6, 70, ink); Line(x + 4, 62, x + 6, 70, ink); }
+        Rack(54, 68); Rack(210, 68);
+        Banner(92, 66, 40, 12, 18, arms); Banner(174, 66, 40, 12, 18, arms);
+    }
+
+    /// A tavern's common room: the hearth, the barrels and the bar, drinkers at the trestles.
+    void Taproom()
+    {
+        var wall = C(78, 52, 40);
+        Fill(0, 0, W, 76, wall);
+        for (int x = 0; x < W; x += 12) { Line(x, 0, x, 75, Mix(wall, ink, 0.35f)); Line(x + 1, 0, x + 1, 75, Mix(wall, rim, 0.06f)); }
+        var beam = C(58, 36, 24);
+        Fill(0, 0, W, 7, beam); Fill(0, 7, W, 1, ink); Fill(0, 30, W, 3, beam);
+        foreach (int x in new[] { 4, 88, 178, 258 }) { Fill(x, 0, 5, 76, beam); Line(x, 7, x, 75, Mix(beam, rim, 0.2f)); }
+        // The hearth, stone about a black mouth.
+        var stone = C(110, 100, 96);
+        Fill(112, 22, 46, 54, Mix(stone, ink, 0.3f)); Fill(108, 36, 54, 5, stone);
+        for (int y = 42; y < 76; y += 6) for (int x = 113 + y / 6 % 2 * 4; x < 154; x += 9) Fill(x, y, 7, 4, Mix(stone, ink, 0.15f + r.Next(3) * 0.1f));
+        Disc(135, 58, 13, C(16, 10, 12)); Fill(122, 58, 27, 18, C(16, 10, 12));
+        Fire(135, 72, 1.25f);
+        Banner(135, 34, 22, 13, 14, arms);
+        // Barrels on their stands and the bar before them.
+        foreach (var (bx, by) in new[] { (22, 46), (40, 46), (58, 46), (31, 33), (49, 33) })
+        {
+            Disc(bx, by + 8, 8, C(116, 74, 42)); Disc(bx, by + 8, 5, C(138, 92, 54)); Line(bx - 7, by + 5, bx + 7, by + 5, C(60, 58, 62)); Line(bx - 7, by + 11, bx + 7, by + 11, C(60, 58, 62));
+            Fill(bx, by + 11, 2, 3, C(196, 160, 80));
+        }
+        Man("stand", 74, 66, C(120, 90, 70), true);
+        Fill(8, 62, 80, 4, C(146, 100, 62)); Fill(10, 66, 76, 14, C(96, 62, 40)); Line(8, 62, 87, 62, rim);
+        for (int x = 16; x < 82; x += 9) Fill(x, 58, 3, 4, C(170, 150, 110));
+        // A window on the night, and shelves of crocks.
+        Fill(196, 12, 22, 17, Mix(wall, ink, 0.6f)); Fill(198, 14, 18, 13, skyMid); Line(207, 14, 207, 26, ink); Line(198, 20, 215, 20, ink);
+        Fill(224, 44, 32, 2, beam);
+        for (int x = 226; x < 252; x += 7) Fill(x, 38, 5, 6, Mix(C(150, 110, 80), ink, r.Next(3) * 0.2f));
+        // The floor and the trestles.
+        for (int y = 76; y < H; y++)
+            for (int x = 0; x < W; x++)
+                Set(x, y, Mix(C(96, 66, 44), ink, 0.25f + ((y - 76) % 7 == 0 || (x + (y - 76) / 7 * 23) % 46 == 0 ? 0.3f : 0)));
+        foreach (int tx in new[] { 84, 188 })
+        {
+            Man("sit", tx - 4, 90, AnyCloth()); Man(tx < 100 ? "lute" : "sit", tx + 40, 90, AnyCloth(), true);
+            Fill(tx, 84, 34, 3, C(150, 102, 62)); Line(tx, 84, tx + 33, 84, rim); Fill(tx + 3, 87, 3, 9, ink); Fill(tx + 28, 87, 3, 9, ink);
+            Fill(tx + 8, 80, 3, 4, C(190, 170, 120)); Fill(tx + 22, 81, 3, 3, C(190, 170, 120));
+            Fill(tx + 15, 78, 2, 6, C(228, 220, 190)); Fire(tx + 16, 77, 0.2f, false);
+        }
+        Man("cheer", 176, 82, AnyCloth()); Man("dog", 154, 92, C(140, 96, 60), true);
+        motes = true;
+    }
+
     void Hall()
     {
         bool plot = id == "lord_plot";

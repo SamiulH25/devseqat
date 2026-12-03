@@ -85,7 +85,7 @@ partial class BattleScreen
                 }
                 else
                 {
-                    float k = 0.0035f * ctl.Sensitivity * (IsFirstPerson ? Math.Clamp(camFov / 74f, 0.45f, 1) : 1); // a drawn bow narrows the view: the hand steadies with it
+                    float k = 0.0035f * ctl.Sensitivity * (IsFirstPerson ? Math.Clamp(camFov / 74f, 0.45f, 1) * Settings.Current.FirstPersonSensitivity : 1); // a drawn bow narrows the view: the hand steadies with it
                     yaw += d.X * k;
                     pitch = Math.Clamp(pitch + d.Y * k * (ctl.InvertY ? -1 : 1), -0.58f, 1.1f);
                     // Decoupled mouse-flick direction (CR1): deadzone + idle decay + lock-on-press.
@@ -260,7 +260,7 @@ partial class BattleScreen
             }
             OrderArrows(click ? mouseGround : (a + mouseGround) / 2);
             if (click) GroupAt(mouseGround, enemy);
-            else Distribute(a, mouseGround, enemy);
+            else Distribute(a, mouseGround);
             battle.Log((selected.Count == 0 ? "All troops: " : "Squads: ") + (queueing ? "then move there" : "move"));
         }
     }
@@ -462,7 +462,7 @@ partial class BattleScreen
             }
             OrderArrows(click ? mouseGround : (a + mouseGround) / 2);
             if (click) GroupAt(mouseGround, enemy);   // click: move as they stand, keep width
-            else Distribute(a, mouseGround, enemy);   // drag: draw the line
+            else Distribute(a, mouseGround);   // drag: draw the line
             battle.Log((selected.Count == 0 ? "All troops: " : "Squads: ") + (queueing ? "then move there" : "move"));
         }
     }
@@ -649,12 +649,12 @@ partial class BattleScreen
         // Dynamic FOV (CR1): wider base in 1st person, +5 deg on sprint/gallop, -4/-10 deg on charged swings/bow draw.
         bool sprinting = battle.Player.Active && (mounted ? MathF.Abs(battle.Player.Speed) > 7f : battle.Input.Sprint && battle.Input.Move != Vector2.Zero);
         float drawZoom = battle.Player.Type.Ammo > 0 ? 10f : 4f;
-        float baseFov = MathHelper.Lerp(62f, Settings.Current.FirstPersonFov, fpK);
+        float baseFov = MathHelper.Lerp(Settings.Current.ThirdPersonFov, Settings.Current.FirstPersonFov, fpK);
         if (fpK > 0.5f) drawZoom = battle.Player.Type.Ammo > 0 ? 20f : 3f;
-        float targetFov = baseFov + (sprinting ? 5f : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f);
+        float targetFov = baseFov + (!Settings.Current.FovEffects ? 0f : (sprinting ? 5f : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f));
         camFov = MathHelper.Lerp(camFov, targetFov, 1f - MathF.Exp(-8f * dt));
         fovKick = MathF.Max(0f, fovKick - frameDt * 12f);
-        float fov = (pressFov is float pf && k > 0.5f ? pf : MathHelper.Lerp(camFov, 45f, k)) - fovKick * (1f - MathHelper.SmoothStep(0, 1, k));
+        float fov = (pressFov is float pf && k > 0.5f ? pf : MathHelper.Lerp(camFov, 45f, k)) - (Settings.Current.FovEffects ? fovKick : 0) * (1f - MathHelper.SmoothStep(0, 1, k));
 
         proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(fov), GraphicsDevice.Viewport.AspectRatio, fpK > 0.5f ? 0.08f : 0.15f, 700);
         if (film != null) proj.M31 += filmShift;

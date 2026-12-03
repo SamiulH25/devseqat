@@ -100,6 +100,7 @@ public static partial class SelfTest
 
         // PF2: Birth, Past and Road act as day-to-day system on-ramps.
         var cloister = Campaign.New(91, 0, new CaptainMaking { Realm = 0, Birth = "cloister", Past = "pilgrim", Road = "pole" });
+        Check(cloister.Player.Companies.Where(c => Rules.RoleOf(c) == "casters").Sum(c => c.Men) == 1, "a returned pilgrim brings one mage");
         Check(cloister.CanWork("faith") && cloister.Captain.Road == "pole", "cloister/pilgrim can work Faith camp rites from day 1, and Road is saved");
         var forge = Campaign.New(92, 0, new CaptainMaking { Realm = 0, Birth = "forge", Past = "sellsword", Road = "sword" });
         var swDef = Gear.Get("arming_sword");
