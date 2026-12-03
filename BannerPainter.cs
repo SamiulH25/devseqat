@@ -21,9 +21,23 @@ public static class BannerPainter
     {
         var d = BannerDesign.From(h);
         var c = BannerParts.Cloth(d.Cloth);
-        var px = Field(d, h, w, hh);
+        var px = Field(c.Bar ? d : Upright(d), h, w, hh);
         Cut(d, h, px, w, hh, c, !c.Bar);
         return px;
+    }
+
+    /// A flown design's charges sit toward the pole; hung by its hoist they are moved to the middle together, and up, clear of
+    /// the tails.
+    static BannerDesign Upright(BannerDesign d)
+    {
+        bool Charge(BannerLayer l) => !l.Hidden && BannerShapes.Get(l.Shape) is { Field: false };
+        var charges = d.Layers.Where(Charge).ToList();
+        if (charges.Count == 0) return d;
+        float shift = Math.Max(0, 0.5f - (charges.Min(l => l.X) + charges.Max(l => l.X)) / 2);
+        if (shift == 0) return d;
+        var o = d.Copy();
+        foreach (var l in o.Layers.Where(Charge)) { l.X += shift; l.Y -= 0.06f; }
+        return o;
     }
 
     /// The design's picture alone, filling `w` x `hh` (a shield's face, a tabard).

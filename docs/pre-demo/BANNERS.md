@@ -124,3 +124,5 @@ BN0-BN8 are built; `--selftest BannerDesigns`, `BannersInCampaign`, `StandardsFo
 - The pieces of a captured standard are parts opened by the first and third captures, not cut from that standard's own cloth. Earned
   parts not yet bound to every deed the plan named: the mural crown, 40 parts in all.
 - The field's texture holds 128 banners at once; past that the one unseen longest is repainted.
+
+- Hung views (screens): a flown design's charges, drawn toward the pole, are moved to the middle together and a little up (`BannerPainter.Upright`), so the tails and the narrower box do not cut them. Realm arms (`BannerPresets.OfPalette`) are kept whole on their cloth both flown and hung.

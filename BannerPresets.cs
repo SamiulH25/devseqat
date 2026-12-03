@@ -56,23 +56,23 @@ public static class BannerPresets
         realms ??= new[]
         {
             // Brevon
-            D(Cloth, "great", "lily", L("chief_stepped", Trim), L("lily", Cloth, Dark, y: 0.13f, w: 0.24f, rep: BannerRepeat.Row), L("chevron", Dark, y: 0.55f, h: 1, w: 1), L("sword", Trim, Dark, y: 0.62f, w: 0.62f)).With(d => { d.Hem = "plain"; d.Cords = "tassels"; }),
+            D(Cloth, "great", "lily", L("chief_stepped", Trim), L("lily", Cloth, Dark, y: 0.14f, w: 0.25f, rep: BannerRepeat.Row), L("chevron", Dark, y: 0.66f, w: 1, h: 0.8f), L("sword", Trim, Dark, y: 0.66f, w: 0.64f)).With(d => { d.Hem = "plain"; d.Cords = "tassels"; }),
             // Vespra
-            D(Cloth, "swallowtail", "eagle", L("saltire", Dark), L("eagle", Trim, Dark, x: 0.42f, w: 0.92f)).With(d => d.Hem = "double"),
+            D(Cloth, "swallowtail", "eagle", L("saltire", Dark), L("eagle", Trim, Trim, x: 0.45f, w: 0.84f)).With(d => d.Hem = "double"),
             // Gold (you)
-            D(Cloth, "square", "spear", L("lozenge", Dark, w: 0.9f), L("lozenge", Trim, Cloth, w: 0.6f)),
+            D(Cloth, "square", "spear", L("lozenge", Dark, w: 0.9f), L("lozenge", Trim, Cloth, w: 0.6f)).With(d => { d.Hem = "plain"; d.HemColor = Dark; }),
             // Brigands
             D(Cloth, "ragged", "none", L("slash", Dark, w: 0.9f), L("skull", Trim, Dark, w: 0.6f)).With(d => { d.Wear = 2; d.Pole = "birch"; }),
             // Skar
-            D(Cloth, "pennon", "raven", L("bend_sinister", Dark), L("raven_flying", Trim, Dark, x: 0.36f, w: 0.86f)).With(d => { d.Hem = "barred"; d.Tails = "fur"; }),
-            // Qadir
-            D(Cloth, "gonfalon_point", "crescent_star", L("tile_star", Dark, Cloth, w: 0.5f, rep: BannerRepeat.Scatter, n: 3), L("sun_face", Trim, Dark, y: 0.44f, w: 0.9f)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
+            D(Cloth, "scalloped", "raven", L("bend_sinister", Dark), L("raven_flying", Trim, Dark, x: 0.45f, y: 0.52f, w: 0.84f)).With(d => { d.Hem = "barred"; d.Tails = "fur"; }),
+            // Qadir (a star in each upper corner and one in the point, all whole)
+            D(Cloth, "gonfalon_point", "crescent_star", L("tile_star", Dark, Cloth, x: 0.2f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, x: 0.8f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, y: 0.82f, w: 0.28f), L("sun_face", Trim, Dark, y: 0.46f, w: 0.88f)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
             // Naryn
-            D(Cloth, "flame", "tamga", L("sun_wavy", Dark, x: 0.4f, w: 1.1f), L("horse", Trim, Dark, x: 0.4f, w: 0.84f)).With(d => d.Tails = "two_tails"),
+            D(Cloth, "flame", "tamga", L("sun_wavy", Dark, x: 0.4f, w: 0.98f), L("horse_head", Trim, Dark, x: 0.4f, w: 0.68f)).With(d => d.Tails = "two_tails"),
             // Brinemere
-            D(Cloth, "great", "wheel", L("waves", Dark, Trim), L("cog", Trim, Dark, y: 0.46f, w: 0.84f)).With(d => d.Hem = "plain"),
-            // Tarn
-            D(Cloth, "gonfalon", "cross_flared", L("cross", Trim), L("ashen_sun", Trim, Cloth, y: 0.45f, w: 0.95f), L("chalice", Trim, Cloth, y: 0.45f, w: 0.001f)).With(d => { d.Layers.RemoveAt(2); d.Hem = "plain"; }),
+            D(Cloth, "great", "wheel", L("base_wavy", Dark), L("base_wavy", Trim, y: 0.64f), L("cog", Trim, Dark, y: 0.46f, w: 0.84f)).With(d => d.Hem = "plain"),
+            // Tarn (the wheel sun in its own white roundel, so the cross does not swallow it)
+            D(Cloth, "gonfalon", "cross_flared", L("cross", Trim), L("circle", Trim, y: 0.45f, w: 0.88f), L("circle", Cloth, y: 0.45f, w: 0.76f), L("ashen_sun", Trim, Cloth, y: 0.45f, w: 0.74f)).With(d => d.Hem = "plain"),
         };
         return realms[Math.Clamp(p, 0, realms.Length - 1)];
     }

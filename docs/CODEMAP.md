@@ -101,8 +101,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BannerDump.cs (36 lines)
 - **BannerDump** (class, L6): Run:8
 
-## BannerPainter.cs (224 lines)
-- **BannerPainter** (class, L6): Flag:9, Hung:20, Field:30, static:82, Layer:89, Cut:117, Worn:180, Hash:191, Noise:192, Cutout:200
+## BannerPainter.cs (238 lines)
+- **BannerPainter** (class, L6): Flag:9, Hung:20, Upright:31, Field:44, static:96, Layer:103, Cut:131, Worn:194, Hash:205, Noise:206, Cutout:214
 
 ## BannerParts.cs (145 lines)
 - **BannerPart** (record, L5)
