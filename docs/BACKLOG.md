@@ -20,6 +20,7 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 | Plan | Open | Size | Notes |
 |---|---|---|---|
 | [`pre-demo/THIRD_PERSON.md`](pre-demo/THIRD_PERSON.md) | TP0-TP6: captures, contact, weight, blow paths, camera, detail and saddle, soldiers | large | Built 2026-12-02; awaiting the owner's call. Left: crossbow span, javelin and lance paths; the Wayland-black anim sheet |
+| [`pre-demo/PATHS.md`](pre-demo/PATHS.md) | PA0-PA9: aura and magic as paths of progression | large | Draft 2026-12-02; three decisions open |
 | [`pre-demo/EVENTS.md`](pre-demo/EVENTS.md) | EV0-EV7: storylet format and cast, the director (moments, weights, pacing, forced queue), checks and outcome pages, the parchment book, port of code-raised events, vignettes, new content | large | Owner's brief 2026-11-22. Nothing built. Old `Data/events.json` set to be dropped. Three open questions at the end |
 | [`pre-demo/SIEGES.md`](pre-demo/SIEGES.md) | SE1-SE10: the siege overhaul: the field built from the place's plan, a fortress to move through, capture points and the heart, layered defence, equipment and assault plans, sieges on the map (sallies, relief, terms, sack), every kind of place | large | Owner's brief 2026-11-21. Nothing built. Four open questions for the owner at the end of the plan |
 | [`pre-demo/NOBILITY.md`](pre-demo/NOBILITY.md) | Done (N1-N5 shipped 2026-11-24) | — | Noble stock gate, castle esquires, knighting named veterans on the roll, AI lord noble retinues, TrainTab noble badge & copy |
