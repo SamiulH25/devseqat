@@ -35,4 +35,8 @@
     <PackageReference Include="NVorbis" Version="0.10.5" />
     <PackageReference Include="FontStashSharp.MonoGame" Version="1.3.10" />
   </ItemGroup>
+  <!-- The captain's forms were removed (docs/pre-demo/PATHS.md). These files await deletion by the owner. -->
+  <ItemGroup>
+    <Compile Remove="BattleForms.cs;Forms.cs;Campaign/OwnForm.cs" />
+  </ItemGroup>
 </Project>

@@ -941,7 +941,7 @@ partial class BattleScreen
     /// ward, a blessing) or the captain's aura (the blade lit, a burst, a slash, presence).
     void MagicScene(bool spells)
     {
-        battle = Battle.Empty(9, new BattleOptions { AuraTier = 4, Forms = new[] { "red_rose_bloom", "rose_cut", "thorn_edge" } });
+        battle = Battle.Empty(9, new BattleOptions { AuraTier = 4, BannerTier = 4, Motif = "rose" });
         SetWorld();
         var b = battle;
         var circle = b.AddSquad(0, Troops.Get("saints_militant"), 3, new Vector2(-6, -14), 3, Vector2.UnitY);
@@ -972,8 +972,7 @@ partial class BattleScreen
         }
         else
         {
-            b.Flash("form:burst", b.Player.Pos, 5, 0, "rose");
-            b.Flash("land:slash", b.Player.Pos, 8, 0, "rose", Vector2.UnitY);
+            b.Flash("blade", b.Player.Pos + Vector2.UnitY * 2, 1, 0);
         }
         for (int i = 0; i < 14; i++) { b.Update(1 / 60f); Effects(1 / 60f); SpectacleFrame(1 / 60f); } // a moment on: rings spread, sparks fly
         foreach (var u in b.Units) { u.ViewFacing = u.Facing; u.ViewHeading = u.Heading; }
@@ -993,7 +992,7 @@ partial class BattleScreen
     void SpectacleScene(int which)
     {
         bool night = which == 0;
-        var opt = new BattleOptions { AuraTier = night ? 5 : 3, Forms = new[] { "red_rose_bloom" }, Weather = night ? new Weather(23.5f) : Weather.Clear };
+        var opt = new BattleOptions { AuraTier = night ? 5 : 3, Motif = "rose", Weather = night ? new Weather(23.5f) : Weather.Clear };
         battle = Battle.Empty(11, opt);
         SetWorld();
         var b = battle;
@@ -1047,7 +1046,7 @@ partial class BattleScreen
         var opt = new BattleOptions
         {
             AuraTier = aura ? (shot == "aura-ladder" ? 5 : 4) : 2, EnemyAura = shot == "clash-beat" ? 4 : 0,
-            Forms = new[] { shot == "aura-ladder" ? "lily_ward" : "red_rose_bloom" },
+            Motif = shot == "aura-ladder" ? "lily" : "rose",
             Weather = shot == "wildfire" ? new Weather(20.5f) : shot == "tempest" ? new Weather(15, 0.5f) : Weather.Clear,
         };
         battle = Battle.Empty(12 + which, opt);

@@ -70,7 +70,7 @@ public partial class Battle
         if (Marks && t.Squad != null && t.Active && Abilities.Has("fever")) AddTimed(t.Squad, Abilities.Get("fever"), 0.6f);
     }
 
-    /// Raise the relic (once a battle): a Blessing round you, and aura (over the top into the surge).
+    /// Raise the relic (once a battle): a Blessing round you, and aura.
     internal string? CannotRaise(Unit p) => !HasRelic ? "YOU CARRY NO RELIC" : RelicRaised ? "THE RELIC IS RAISED ALREADY" : !p.Active ? "" : null;
 
     void RaiseRelic(Unit p)
@@ -80,12 +80,7 @@ public partial class Battle
         if (Abilities.Has("blessing"))
             foreach (var s in Squads)
                 if (s.Team == p.Team && s.Alive > 0 && Vector2.Distance(s.Center, p.Pos) < RelicRadius + s.Radius) AddTimed(s, Abilities.Get("blessing"), 1);
-        if (AuraTier > 0)
-        {
-            float over = MathF.Max(0, Aura + RelicAura - AuraMax);
-            Aura = MathF.Min(AuraMax, Aura + RelicAura);
-            Surge = MathF.Min(SurgeMax, Surge + over);
-        }
+        if (AuraTier > 0) Aura = MathF.Min(AuraMax, Aura + RelicAura);
         Flash("spell:buff", p.Pos, RelicRadius, p.Team, "faith");
         Sound(Cue.Holy, p.Pos);
         PlayerHit = ("THE RELIC IS RAISED", Time);

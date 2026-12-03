@@ -135,7 +135,7 @@ sealed partial class Hud
         ShadowL(ready ? $"{Ctl.Name(Act.Rally)}" : $"{B.RallyCooldown:0}S", rx + U(10), ry, ready ? Gold : Dim, 1);
         kit.Icon("skull", rx, ry + U(12), Dim, 1);
         ShadowL($"{B.PlayerKills}", rx + U(10), ry + U(12), Color.White * 0.9f, 1);
-        if (B.AuraTier > 0 && (B.AuraBlade ? "BLADE" : B.Quenched ? "QUENCHED" : B.Spent ? "SPENT" : B.Surge >= 1 ? $"SURGE {B.Surge:0}" : "") is { Length: > 0 } aura)
+        if (B.AuraTier > 0 && (B.AuraBlade ? "BLADE" : B.Quenched ? "QUENCHED" : B.Spent ? "SPENT" : "") is { Length: > 0 } aura)
             ShadowL(aura, rx, ry + U(24), B.Quenched ? Bad : B.Spent ? Dim : Style.Aura, 1);
     }
 
@@ -427,9 +427,9 @@ sealed partial class Hud
     // ---------- the captain's ring ----------
 
     /// What the captain's ring holds: the things only he does, kept off the keyboard (each keeps its own key as a shortcut).
-    public enum CapCmd { Swap, Form1, Form2, Form3, Great, Relic, Mount, Couch }
+    public enum CapCmd { Swap, Relic, Mount, Couch }
     /// Round the ring from the top, clockwise.
-    public static readonly CapCmd[] CaptainRing = { CapCmd.Swap, CapCmd.Form1, CapCmd.Form2, CapCmd.Form3, CapCmd.Great, CapCmd.Relic, CapCmd.Mount, CapCmd.Couch };
+    public static readonly CapCmd[] CaptainRing = { CapCmd.Swap, CapCmd.Relic, CapCmd.Mount, CapCmd.Couch };
 
     /// One slot of the captain's ring as it stands now: its word, picture, a line under it, whether it can be done, and its key.
     (string Name, string Icon, string Sub, bool Ready, Act Key) CapSlot(CapCmd c)
@@ -439,16 +439,6 @@ sealed partial class Hud
         {
             case CapCmd.Swap:
                 return ("SWAP", "sword", B.HasSecondWeapon ? "WEAPON" : "ONLY ONE", B.HasSecondWeapon, Act.SwapWeapon);
-            case CapCmd.Form1 or CapCmd.Form2 or CapCmd.Form3 or CapCmd.Great:
-            {
-                int i = (int)c - (int)CapCmd.Form1;
-                var key = i switch { 0 => Act.Form1, 1 => Act.Form2, 2 => Act.Form3, _ => Act.GreatForm };
-                var f = i < B.FormSlot.Length ? B.FormSlot[i] : null;
-                if (f == null) return (i == 3 ? "GREAT FORM" : $"FORM {i + 1}", i == 3 ? "sun" : "star", "NONE SET", false, key);
-                bool ready = B.CannotForm(i) == null;
-                string sub = i == 3 && B.GreatUsed ? "SPENT" : B.FormWait(i) > 0 ? $"IN {B.FormWait(i):0}" : $"AURA {B.FormCost(f):0}";
-                return (f.Name.ToUpperInvariant(), i == 3 ? "sun" : "star", sub, ready, key);
-            }
             case CapCmd.Relic:
                 return ("RELIC", "cross", !B.HasRelic ? "NONE" : B.CannotRaise(p) == null ? "RAISE IT" : "RAISED", B.HasRelic && B.CannotRaise(p) == null, Act.Relic);
             case CapCmd.Mount:
@@ -458,7 +448,7 @@ sealed partial class Hud
         }
     }
 
-    /// The captain's ring (hold its key in the fight view; time slows): his weapons, forms, the relic and his horse round the
+    /// The captain's ring (hold its key in the fight view; time slows): their weapons, the relic and his horse round the
     /// reticle, greyed when he cannot do them now. Let go over one to do it.
     void CaptainWheel()
     {

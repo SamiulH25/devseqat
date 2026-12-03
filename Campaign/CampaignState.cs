@@ -158,7 +158,7 @@ public sealed class TroopStack
 /// teaches, the day it was founded, its knights (named men's ids) and how many grand masters it has had.
 public sealed class FoundedOrder
 {
-    public string Name = "", Form = "", Company = "";
+    public string Name = "", Company = "";
     public List<string> Vows = new();
     public List<int> Knights = new();
     public int Day, Masters = 1;
@@ -605,13 +605,15 @@ public sealed class CaptainState
     public bool AuraWall;
     /// Battles won while the first wall stands (docs/archive/ARCANA.md AR1): a fought one counts two; at `Campaign.SeasonWins` it wakes.
     public int WallWins;
-    /// The path the aura walks (docs/archive/ARCANA.md AR6): "sword", "banner", "hearth", or "" (not chosen yet).
+    /// The Banner path (docs/pre-demo/PATHS.md): tier 0-5 and XP towards the next; the gifts taken on both paths.
+    public int BannerTier;
+    public float BannerXp;
+    public List<string> Gifts = new();
+    /// Saves from before the paths: "banner" or "hearth" becomes banner tiers on load.
     public string Path = "";
     /// When a cracked core (the `core` wound, K5) mends of itself.
     public float CoreUntil;
-    /// The forms you know, in slot order (5.6), and how often each was used (its rank); the Black Flame in you (7).
-    public List<string> Forms = new();
-    public Dictionary<string, int> FormUses = new();
+    /// The Black Flame in you (docs/archive/KNIGHT_ORDERS.md 7).
     public float Corruption;
     /// The Black Flame (docs/archive/KNIGHT_ORDERS.md 7, K7): the Hollow Crown's pact taken; the highest threshold (25 each) whose
     /// price you have paid; purged once (no second bargain); how it ended ("" = it has not; "crown" or "burnt").
@@ -627,12 +629,6 @@ public sealed class CaptainState
     public List<string> Forsworn = new();
     /// Your rival in the order (a knight character id, -1 = none; docs/archive/KNIGHT_ORDERS.md 6.2).
     public int Rival = -1;
-    /// Your own form (docs/archive/MAGIC_AURA.md 4.4, MA6): how you fight, battle by battle (style -> points), the two styles offered
-    /// once you may make one, and the form you made (registered as Forms.OwnId). The aspect each form took at rank 3 (4.5).
-    public Dictionary<string, float> StyleTally = new();
-    public List<string> OwnFormOffer = new();
-    public FormDef? OwnForm;
-    public Dictionary<string, string> FormAspects = new();
     /// Who the captain was before the company (the character creator, Data/origins.json): birth and past ids ("" = a save
     /// from before origins, or a campaign started without the creator), and the face chosen (a Variety visage, -1 = the plain head).
     public string Birth = "", Origin = "", Road = "";

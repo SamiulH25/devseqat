@@ -13,7 +13,6 @@ public struct PlayerInput
     public bool Sprint, Attack, Block, Rally, Couch, Mount, Bash, Swap, Dodge, Feint;
     public Vector2? EngineAim; // where the crosshair meets the ground: the mark of an engine you work (docs/archive/SIEGECRAFT.md A5)
     public bool Aura;         // held: the aura blade burns (docs/archive/KNIGHT_ORDERS.md K1)
-    public bool Form1, Form2, Form3, Great; // pressed: a form (K2)
     public bool Relic;        // pressed: raise the relic (docs/archive/MAGIC_AURA.md 3.4)
 }
 
@@ -52,7 +51,7 @@ public sealed partial class Battle
         if (Sounds.Count < 256) Sounds.Add((c, at));
         else if (priority) Sounds[^1] = (c, at);
     }
-    /// Moments of magic and aura for the screen to draw (docs/archive/MAGIC_AURA.md 6): what ("cast", "spell:attack", "form:burst",
+    /// Moments of magic and aura for the screen to draw (docs/archive/MAGIC_AURA.md 6): what ("cast", "spell:attack",
     /// "land:leap", "soak", "blade"...), where, which way, how far it reaches, whose, and a tag (a tradition or an order).
     /// The screen takes them as it draws; nothing in the sim reads them, so it stays at most 64 long without one.
     public readonly List<(string What, Vector2 At, Vector2 Dir, float Radius, int Team, string Tag)> Flashes = new();
@@ -307,7 +306,6 @@ public sealed partial class Battle
             liveSkills["Tactics"] = Options.Tactics;
         }
         SetupAura();
-        SetupForms();
         SetupChampion();
         SetupTide();
         Player.Facing = Player.Heading = MathHelper.PiOver2;
@@ -661,7 +659,7 @@ public sealed partial class Battle
         int horses = LooseHorses.Count(h => h.Team == 1);
         return new BattleResult(Winner, Time, list, captain, foeLeader, Winner == 0 ? horses : 0, PlayerKills, SaddleKills, ArrowKills, LanceHits, ArrowHits, Parries, Ripostes)
         {
-            Goals = Goals.Select(g => g.Id).ToList(), GoalsMet = GoalsMet(), GoalTexts = Goals.Select(GoalText).ToList(), Omen = OmenRaised, FormUses = new Dictionary<string, int>(FormUses), Corruption = CorruptionRaised, MadSpells = MadSpells, RelicRaised = RelicRaised, BrokeThrough = BrokeThrough, StandardTaken = Winner == 0 && FoeStandard.Taken, StandardLost = BannerTaken, Wonders = Wonders.ToList(),
+            Goals = Goals.Select(g => g.Id).ToList(), GoalsMet = GoalsMet(), GoalTexts = Goals.Select(GoalText).ToList(), Omen = OmenRaised, Corruption = CorruptionRaised, MadSpells = MadSpells, RelicRaised = RelicRaised, BrokeThrough = BrokeThrough, StandardTaken = Winner == 0 && FoeStandard.Taken, StandardLost = BannerTaken, Wonders = Wonders.ToList(),
         };
     }
 

@@ -106,7 +106,6 @@ public partial class Campaign
             if (siegeBattle) TastesReact("siege");
             CompanionsHaveWords(won);
             if (r.Omen > 0) { S.Omen += r.Omen; CompanionsReact("craft"); } // craft draws Omen (C2)
-            FormsAfterBattle(r);
             if (won)
             {
                 string foeName = (playerTeam == 0 ? side1 : side0).FirstOrDefault()?.Name ?? "the enemy";
@@ -167,8 +166,13 @@ public partial class Campaign
         if (playerIn) SkillsAfterBattle(r, won, playerTeam == 0 ? startStrength0 : startStrength1, playerTeam == 0 ? startStrength1 : startStrength0, before[Player], playerTeam);
         if (playerIn) OrderAfterBattle(won, playerTeam == 0 ? side1.ToList() : side0.ToList());
         if (playerIn && r.BrokeThrough) BreakThrough("You felled a champion in the field, and the wall broke as he fell."); // MA7
-        if (playerIn) StyleAfterBattle(r); // how you fought: your own form (MA6)
         if (playerIn) AuraAfterBattle(r, won, (playerTeam == 0 ? startStrength1 : startStrength0) / MathF.Max(1, playerTeam == 0 ? startStrength0 : startStrength1));
+        if (playerIn)
+        {
+            var mineMen = reports.Where(x => x.Team == playerTeam).Sum(x => x.MenBefore);
+            float lost = reports.Where(x => x.Team == playerTeam).Sum(x => x.MenBefore - x.MenAfter) / (float)Math.Max(1, mineMen);
+            CommandAfterBattle(won, lost, (playerTeam == 0 ? startStrength1 : startStrength0) / MathF.Max(1, playerTeam == 0 ? startStrength0 : startStrength1), r.Duration > 0);
+        }
         int wf = winners.Select(SideOf).FirstOrDefault(f => f >= 0, -1), lf = losers.Select(SideOf).FirstOrDefault(f => f >= 0, -1);
         if (wf >= 0 && lf >= 0) Score(wf, lf, Rules.PerMan(lostStrength));
         AfterTheBattle(r, lookup, winners, losers, playerIn);
@@ -362,7 +366,7 @@ public partial class Campaign
             Leaderless = setup.Side1.All(RegularBand), Band = RegularBand(enemy) ? "bandit_" + enemy.Breed : "", // a regular band has no captain, and its own mouth (BanditMuster.cs)
             EnemyVoice = enemy.Kind == PartyKind.Lord && CharacterOf(enemy) is Character speaks ? VoiceProfile.ForCharacter(speaks) : null,
             EnemyLeader = LeaderOf(enemy), // a monster host is led by one of its own, not a man (Beasts.cs)
-            EnemyAura = ChampionAura(enemy), EnemyForms = ChampionFormsOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
+            EnemyAura = ChampionAura(enemy), EnemyBanner = BannerOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
             Weather = WeatherFor(enemy),
             Palette = new[] { PlayerPalette, Style.PaletteOf(SideOf(enemy)) },
             PlayerArms = PlayerBanner(), EnemyArms = ArmsOf(enemy), Standards = StandardOf(enemy),
@@ -406,7 +410,7 @@ public partial class Campaign
 
     /// Your side's edge in auto-resolve: aura, tactics, buffs, the duel, the ground, the Tide and the engines.
     float AutoEdge(BattleSetup setup, Party enemy) =>
-        (1 + B.AuraWeight * AuraInBattle) * TacticsEdge * BuffEdge * DuelEdge(enemy) * HuntEdge(enemy) * GroundEdge(setup.Options.Ground!, setup.Side0, setup.Side1, setup.Seed)
+        (1 + B.AuraWeight * (AuraInBattle + 0.5f * Captain.BannerTier)) * TacticsEdge * BuffEdge * DuelEdge(enemy) * HuntEdge(enemy) * GroundEdge(setup.Options.Ground!, setup.Side0, setup.Side1, setup.Seed)
         * TideEdge(setup.Options.Tide, setup.Side0, setup.Side1) * TrainEdge(setup.Side0, setup.Side1);
 
     /// What auto-resolve against this party would likely bring, for the encounter screen: the share of tries you win and the

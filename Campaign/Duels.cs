@@ -50,7 +50,7 @@ public sealed partial class Campaign
             Duel = true, Cap = 10, Scouted = true,
             EnemyVoice = VoiceProfile.ForCharacter(lord),
             EnemyLeader = LordChampion(e), EnemyDamage = Settings.Current.EnemyDamage,
-            EnemyAura = ChampionAura(e), EnemyForms = ChampionFormsOf(e), Madness = MadnessInBattle, // an order knight's aura and forms (K6)
+            EnemyAura = ChampionAura(e), Madness = MadnessInBattle, // an order knight's aura (K6)
             Ground = TerrainParams.Lists, Weather = Weather.For((float)(S.Hours % 24), SeasonIndex, Rng.Mix(S.Seed, (int)S.Hours, e.Id)),
             Palette = new[] { mine, his == mine ? 3 : his },
         }.WithCaptain(Captain);
@@ -68,7 +68,6 @@ public sealed partial class Campaign
         Practise("Arms", (won ? 2.5f : 1) + (r.Parries + r.Ripostes) * 0.15f);
         if (won && ChampionAbove(e)) BreakThrough($"You beat {name}, a champion above you, in single combat."); // K5
         AuraAfterDuel(r, won, CharacterOf(e)?.Name ?? e.Name);
-        FormsAfterBattle(r);
         float renown = won ? (DuelRenown + (DuelFamed ? 5 : 0)) * (Captain.AuraTier >= 3 ? 1.5f : 1) : 0; // an aura captain's or famed duellist's duels are talked of more (MA8, PF2)
         Captain.Renown += renown;
         var fate = won ? LeaderFate.Unhurt : LeaderFate.Wounded;

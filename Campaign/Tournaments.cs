@@ -303,7 +303,6 @@ public sealed partial class Campaign
             EnemyLeader = beastFinal ? Troops.Get("bear").Clone() : foeLeader,
             EnemyVoice = foeChar != null ? VoiceProfile.ForCharacter(foeChar) : null,
             EnemyAura = beastFinal ? 0 : foe.Aura,
-            EnemyForms = !beastFinal && foeParty != null ? ChampionFormsOf(foeParty) : Array.Empty<string>(),
             EnemyArms = foeParty != null ? ArmsOf(foeParty) : null,
             PlayerArms = PlayerBanner(),
             EnemyDamage = Settings.Current.EnemyDamage,

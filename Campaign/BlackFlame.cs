@@ -36,17 +36,8 @@ public sealed partial class Campaign
         Captain.Pact = true;
         Corrupt(PactCost);
         CompanionsReact("flame");
-        LearnFlameForms();
         Deed("You take the Hollow Crown's bargain. A black fire wakes in you.", "flame");
         return "The black flame is yours.";
-    }
-
-    /// The Black Flame forms up to your aura tier (with the pact only).
-    void LearnFlameForms()
-    {
-        if (!Captain.Pact) return;
-        foreach (var f in Forms.OfOrder("hollow"))
-            if (f.Tier <= Captain.AuraTier) LearnForm(f.Id);
     }
 
     /// Why the flame cannot burn through your wall now (null = it can).
@@ -73,14 +64,13 @@ public sealed partial class Campaign
         return null;
     }
 
-    /// Purge the flame: the pact and its forms go, corruption falls by half its scale, and your aura drops a tier.
+    /// Purge the flame: the pact goes, corruption falls by half its scale, and your aura drops a tier.
     public string? Purge()
     {
         if (CannotPurge() is string why) return why;
         if (!Companions.Any(k => k.Calling == "Priest" && Fit(k))) RelicSpent();
         Captain.Pact = false;
         Captain.Purged = true;
-        Captain.Forms.RemoveAll(id => Forms.Has(id) && Forms.Get(id).Order == "hollow");
         Captain.Corruption = MathF.Max(0, Captain.Corruption - PurgeOff);
         Captain.FlameSeen = FlameStage(Captain);
         if (Captain.AuraTier > 0) { Captain.AuraTier--; Captain.AuraXp = 0; Captain.AuraWall = false; }

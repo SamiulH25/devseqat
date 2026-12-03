@@ -92,7 +92,6 @@ public sealed partial class Campaign
                 EnemyLeader = champ,
                 EnemyVoice = VoiceProfile.ForCharacter(lord),
                 EnemyAura = lp != null ? ChampionAura(lp) : lord.Aura,
-                EnemyForms = lp != null ? ChampionFormsOf(lp) : Array.Empty<string>(),
                 EnemyArms = lp != null ? ArmsOf(lp) : null,
                 PlayerArms = PlayerBanner(),
                 EnemyDamage = Settings.Current.EnemyDamage,

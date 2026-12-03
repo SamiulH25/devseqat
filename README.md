@@ -306,9 +306,8 @@ Keys are MonoGame `Keys` names (`W`, `LeftShift`, `F1`...) or `LMB`/`RMB`/`MMB`/
 - RMB block (front only). A shield stops any direction at a stamina cost; blocking **in the direction the blow comes from**
   (red chevron) is a **parry**: free, and it staggers the attacker. RMB while winding up cancels the swing (feint).
 - R rally. **Hold MMB (or Z) for the order ring**: eight pictures round the reticle; lean the mouse toward one, release to give it (time slows while it is open).
-- **Hold Q for the captain's ring** (tap Q still couches the lance): swap weapon, your three forms and the great form, the
-  relic, mount or dismount, couch. Each slot says why it is greyed (no form set, cooling down, aura cost, slow first).
-  N, U, I, O, L and Backspace still do them directly.
+- **Hold Q for the captain's ring** (tap Q still couches the lance): swap weapon, the relic, mount or dismount,
+  couch. Each slot says why it is greyed. N and Backspace still do them directly.
 - **Who listens:** the foot by where it stands facing the enemy: 1 left, 2 centre, 3 right (each a third of your foot companies, ranked across the field; a company near the edge of two wings keeps the one it had until it has clearly crossed). 4 bows, 5 horse, 6 mages, 0 everyone (Shift adds a group). The chips at the bottom right show them; a chosen arm's chip glows gold.
 - **Orders go where you look:** C sends them at the enemy company under the reticle (else at the nearest); tap H to hold in
   place, or hold H and let go to draw them up on the ground you look at (a gold marker and each man's place show first).
@@ -390,29 +389,16 @@ The core tension: **you are strongest as a leader when you are in the fight, but
 - **If you fall,** the battle continues and you command from afar at normal speed, without an aura.
 - **The captain's aura** (a knight's power, distinct from leadership): it stirs as you fight and rises through five tiers
   (Kindled, Aura Knight, Aura Expert, Aura Master, Transcendent), each wall broken by a trial. The first wall also gives way
-  after twelve won battles (a battle you fight yourself counts two); a won duel or a won tournament breaks the walls up to
+  after six won battles (a battle you fight yourself counts two); a won duel or a won tournament breaks the walls up to
   Aura Knight. At a wall the captain sheet (K) lists each trial that would break it and where to find one now (the nearest
-  vigil site, a lord who would meet you). Once it wakes you choose its **path**, once, on the captain sheet: the **Sword**
-  (your forms cost less), the **Banner** (your aura steadies the companies round you from the first tier and further off;
-  forms that hold them and turn the broken back) or the **Hearth** (your circle near you draws half from the Tide; forms
-  that lend it your aura, anchor its overreach so it cannot lash back, and wake the Tide to the brim). The pool on your panel pays
-  for the aura blade (hold ALT) and your forms (U, I, O, and L for the great form). It comes back slowly as you move, twice as
-  fast standing still with no foe within 30 m, and only a little in a fight. Land blows at full aura and the overflow banks a
-  **surge** (up to 20) that your next form spends first. Under 20 you are **spent**: your blows land 10% lighter and your breath
-  comes back slowly. From Aura Knight, your companies within 10 m of you while you fight are **inspired** (steadier, a
-  better guard).
-  **Aura and magic meet:** a Blessing or War song from your own circle over you gives +10 aura. The foe's curses reach you:
-  an Evil eye quenches your blade for 6 s and Fever slows your breath; aura armour (Aura Expert) halves them and a
-  Transcendent captain turns them. Your lit blade, or a slash or leap form, breaks a working an enemy caster has begun
-  (his Will is spent). Enemy champions throw their forms at your circle first. Carry the relic and raise it once a battle
-  (BACKSPACE, a slot after your forms; it costs a charge): a Blessing round you and +30 aura, the overflow as surge. The craft
-  rite **Craft marks** (Omen +3) makes your lit blade leave fever on the companies it strikes, for one battle.
-  **Your own form:** a captain who never swore to an order makes a form from how he fights once he is an Aura Expert.
-  The battles keep a tally (parries and ripostes, lance and saddle, the bow, a heavy weapon, sword and shield); when it
-  is full, the captain sheet (K) offers your top two: an Answer (counter), a Charge (a leap you can make from the
-  saddle), a Mark (shot), a Ruin (burst) or a Wall (guard), named for your company and a little stronger than the form it
-  grew from. Your own order teaches it. **Aspects:** a form at rank III takes one of two aspects on the K sheet, for good
-  (a slash Wide or Far, a guard Long or Ready, a buff Broad or Lasting, and so on).
+  vigil site, a lord who would meet you). Hold ALT for the aura blade (tier II); aura armour from
+  tier III; under 20 aura you are **spent** (blows 10% lighter, breath slower). Your lit blade breaks a working an enemy
+  caster has begun. Carry the relic and raise it once a battle (BACKSPACE): a Blessing round you and aura for you.
+- **Two paths:** the **Blade** is your aura. The **Banner** is your command: it grows from battles won with your men kept
+  alive (higher tiers want cleaner or harder wins) and needs no aura. With any banner, the companies near you while you
+  fight take heart. At each tier I-V of either path you take **one of two gifts** on the K sheet, for good (Second Wind or
+  Hard Edge ... Tireless or Iron Banner). A knight order's rank lets you take both at one tier for every two ranks.
+  You may advance in both paths. Enemy lords carry banners of their own; order knights carry aura.
   **Moments:** at your wall, fell an enemy champion of your tier or above and the wall breaks there and then: your tier
   rises for the rest of the fight, your aura fills and the men near you rally. Two lit blades within 3 m start a **clash
   of champions**: the men give you a ring, and blows between you land harder for up to 8 s. A Transcendent's light

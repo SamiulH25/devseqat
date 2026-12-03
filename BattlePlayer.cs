@@ -62,7 +62,7 @@ public partial class Battle
 
         UpdateAura(p, inp.Aura, dt);
         UpdateClash(p); // a clash of champions (MA7)
-        UpdateForms(p, inp);
+        if (inp.Relic) RaiseRelic(p);
         if (Manned != null && (Commanding || p.Mounted)) Man(null);
         if (inp.Mount)
         {

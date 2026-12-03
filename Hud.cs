@@ -345,7 +345,7 @@ sealed partial class Hud
         {
             DrawNearbyEnemyBars();
             Vitals();
-            if (B.AuraTier > 0) FormBar();
+            RelicBar();
             ArmChips();
             if (Div != null) SergeantFieldBadge();
             OpponentMark();
@@ -451,34 +451,15 @@ sealed partial class Hud
         }
     }
 
-    /// Above your panel: your form slots (docs/archive/KNIGHT_ORDERS.md K2): key, name, and the wait or the aura it lacks.
-    void FormBar()
+    /// Above your panel: the relic's slot, when you carry it.
+    void RelicBar()
     {
-        if (Command || !B.Player.Active || B.FormSlot.All(f => f == null) && !B.HasRelic) return;
-        var keys = new[] { Act.Form1, Act.Form2, Act.Form3, Act.GreatForm };
-        int bw = U(68), bh = U(22), x = player.X, y = player.Y - bh - U(4);
-        if (B.HasRelic) RelicSlot(new Rectangle(x + 4 * (bw + U(3)), y, bw, bh));
-        for (int i = 0; i < 4; i++)
-        {
-            var f = B.FormSlot[i];
-            if (f == null) continue;
-            var r = new Rectangle(x, y, bw, bh);
-            x += bw + U(3);
-            string? why = B.CannotForm(i);
-            bool ready = why == null, spent = i == 3 && B.GreatUsed;
-            Rect(r, ready ? Kit.Mul(Style.Aura, 0.3f) : Color.Black * 0.5f);
-            Frame(r, ready ? Style.Aura : Color.White * 0.15f, U(1));
-            if (!ready && !spent && f.Cooldown > 0) Rect(new Rectangle(r.X, r.Bottom - U(2), (int)(r.Width * (1 - B.FormWait(i) / f.Cooldown)), U(2)), Style.Aura * 0.6f);
-            Text(Ctl.Name(keys[i]), r.X + U(4), r.Y + U(3), ready ? Gold : Dim, 1);
-            string name = f.Name.ToUpperInvariant();
-            while (name.Length > 2 && TW(name, 1) > bw - U(8)) name = name[..^1];
-            Text(name, r.X + U(4), r.Y + U(12), ready ? Color.White : Dim, 1);
-            string cost = spent ? "SPENT" : B.FormWait(i) > 0 ? $"{B.FormWait(i):0}" : $"{B.FormCost(f):0}";
-            TextR(cost, r.Right - U(4), r.Y + U(3), ready ? Style.Aura : Dim, 1);
-        }
+        if (Command || !B.Player.Active || !B.HasRelic) return;
+        int bw = U(68), bh = U(22);
+        RelicSlot(new Rectangle(player.X, player.Y - bh - U(4), bw, bh));
     }
 
-    /// The relic's slot after the forms (docs/archive/MAGIC_AURA.md 3.4): ready once a battle.
+    /// The relic's slot (docs/archive/MAGIC_AURA.md 3.4): ready once a battle.
     void RelicSlot(Rectangle r)
     {
         bool ready = B.CannotRaise(B.Player) == null;

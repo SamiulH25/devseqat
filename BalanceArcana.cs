@@ -25,7 +25,7 @@ public static partial class BalanceReport
         var lords = c.S.Parties.Where(q => q.Kind == PartyKind.Lord && !q.Down).ToList();
         return new ArcanaSample(c.Day, lords.Count, lords.Count(q => q.Companies.Any(k => Rules.RoleOf(k) == "casters")),
             c.S.Settlements.Sum(t => t.Mercenaries.Count(m => Rules.RoleOf(m) == "casters")), p.Battles, p.MagicBattles, p.EnemyMagic,
-            c.Captain.AuraTier, c.Captain.AuraXp, c.HasCircle, c.Captain.Forms.Count, c.S.Omen, p.Vigils, p.Rites);
+            c.Captain.AuraTier, c.Captain.AuraXp, c.HasCircle, c.Captain.Gifts.Count, c.S.Omen, p.Vigils, p.Rites);
     }
 
     /// Play one campaign for `days`, sampling every 30 days.

@@ -23,7 +23,7 @@ public sealed partial class Battle
     public float BowEdge => Math.Clamp((Options.Bowcraft - 5) / 95f, 0, 1);
     bool Perk(string id) => Options.Perks.Contains(id);
     bool secondWind;
-    float ParryTime => ParryWindow + 0.1f * ArmsEdge - (Options.Wounds.Contains("eye") ? 0.05f : 0) + (Countering ? 0.25f : 0); // Measured Blade (K2)
+    float ParryTime => ParryWindow + 0.1f * ArmsEdge - (Options.Wounds.Contains("eye") ? 0.05f : 0);
 
     /// You release a swing (P2/CR2): stamina cost, power, windup, forward lunge and smooth opposite-side combos.
     void ReleaseSwing(Unit p, bool combo = false)
@@ -36,7 +36,7 @@ public sealed partial class Battle
         bool tired = p.Stamina < cost;
         p.Stamina = MathF.Max(0, p.Stamina - cost);
         p.Power = (0.65f + p.Charge * 0.95f) * p.Swing switch { AttackDir.Overhead => 1.2f, AttackDir.Thrust => 1f, _ => 0.95f }
-            * (tired ? 0.6f : 1) * (riposteSwing ? 1.25f : 1) * FocusEdge * SpentEdge; // Focus (K2); spent, weaker (MA3)
+            * (tired ? 0.6f : 1) * (riposteSwing ? 1.25f : 1) * GiftEdge * SpentEdge; // Hard Edge; spent, weaker (MA3)
         p.Charge = 0;
         p.Action = UnitAction.Windup;
         float riposteMult = riposteSwing ? (IsSwordAndShield(p) ? 0.55f : 0.62f) : 1f; // CR4: sword & shield fastest riposte

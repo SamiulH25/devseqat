@@ -210,7 +210,7 @@ sealed partial class Hud
                 (Controls.Labels[Act.Menu], Ctl.Name(Act.Menu)), (Controls.Labels[Act.Help], Ctl.Name(Act.Help)),
                 ("SELECT SINGLE DIVISION", "1-9 (0 ALL)"), ("REORDER / REBIND / MERGE", "DEPLOYMENT ROSTER"),
                 ("ORDERS, FORMATIONS, FIRE, STAKES, CAST", "ORDER BUTTONS"), ("BATTLE SPEED", "SPEED BARS"), ("ALL COMPANIES", "CLICK THE DECK'S TITLE"),
-                ("THE GROUND MAP", "MAP BUTTON"), ("YOUR FORMS AND THE RELIC", "CAPTAIN'S RING"),
+                ("THE GROUND MAP", "MAP BUTTON"), ("SWAP, THE RELIC, MOUNT", "CAPTAIN'S RING"),
                 ("EACH BUTTON AND RING SLOT", "SHOWS ITS KEY"),
             }),
         };

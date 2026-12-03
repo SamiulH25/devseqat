@@ -22,7 +22,7 @@ public enum Act
     // battle (later additions)
     Formation, Bash, SwapWeapon, NextDivision, GroundView, Stakes,
     // the captain's aura and forms (docs/archive/KNIGHT_ORDERS.md)
-    AuraBlade, Form1, Form2, Form3, GreatForm,
+    AuraBlade,
     // magic for the player (docs/archive/MAGIC_AURA.md)
     Cast, Relic,
     // battle quality of life (docs/archive/COMBAT_QOL.md)
@@ -134,7 +134,7 @@ public sealed class Controls
         [Act.FollowParty] = new[] { "F" }, [Act.QuickSave] = new[] { "F5" }, [Act.QuickLoad] = new[] { "F9" },
         [Act.Formation] = new[] { "J" }, [Act.Bash] = new[] { "G", "MB4" }, [Act.SwapWeapon] = new[] { "Q" },
         [Act.NextDivision] = new[] { "Y" }, [Act.GroundView] = new[] { "M" }, [Act.Stakes] = new[] { "K" },
-        [Act.AuraBlade] = new[] { "ALT" }, [Act.Form1] = new[] { "U" }, [Act.Form2] = new[] { "I" }, [Act.Form3] = new[] { "O" }, [Act.GreatForm] = new[] { "L" }, [Act.Relic] = new[] { "BACKSPACE" },
+        [Act.AuraBlade] = new[] { "ALT" }, [Act.Relic] = new[] { "BACKSPACE" },
         [Act.Cast] = new[] { "P" }, [Act.Merge] = new[] { "," }, [Act.Slower] = new[] { "[" }, [Act.Faster] = new[] { "]" },
         [Act.Relieve] = new[] { "." }, [Act.SplitCompany] = new[] { "/" }, [Act.StandingOrder] = new[] { "=" },
         [Act.Horn] = new[] { "TILDE" }, [Act.CaptainWheel] = new[] { "Z" },
@@ -159,7 +159,7 @@ public sealed class Controls
         [Act.FollowParty] = "FOLLOW YOUR PARTY (MAP)", [Act.QuickSave] = "QUICK SAVE", [Act.QuickLoad] = "QUICK LOAD",
         [Act.Formation] = "CYCLE FORMATION", [Act.Bash] = "SHIELD BASH / KICK", [Act.SwapWeapon] = "SWAP WEAPON",
         [Act.NextDivision] = "CYCLE OFFICER", [Act.GroundView] = "GROUND MAP", [Act.Stakes] = "PLANT STAKES (LONGBOWMEN)",
-        [Act.AuraBlade] = "AURA BLADE (HOLD)", [Act.Form1] = "FORM 1", [Act.Form2] = "FORM 2", [Act.Form3] = "FORM 3", [Act.GreatForm] = "GREAT FORM", [Act.Relic] = "RAISE THE RELIC (ONCE A BATTLE)",
+        [Act.AuraBlade] = "AURA BLADE (HOLD)", [Act.Relic] = "RAISE THE RELIC (ONCE A BATTLE)",
         [Act.Cast] = "CAST (CASTERS, COMMAND VIEW)", [Act.Merge] = "FOLD SELECTED INTO THE FULLEST",
         [Act.Slower] = "BATTLE SLOWER", [Act.Faster] = "BATTLE FASTER", [Act.Relieve] = "RELIEVE (FRESH TAKES THE TIRED'S PLACE)", [Act.SplitCompany] = "SPLIT A COMPANY IN TWO", [Act.StandingOrder] = "STANDING ORDER (CYCLE)",
         [Act.Horn] = "SOUND THE HORN (OFFICERS' PLANS)", [Act.CaptainWheel] = "CAPTAIN'S RING (HOLD)",

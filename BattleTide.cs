@@ -43,7 +43,7 @@ public sealed partial class Battle
         s.Will -= will * 2;
         Tide = 0;
         Overreaches[s.Team]++;
-        if (rng.NextDouble() < OverreachRisk && !Anchored(s)) LashBack(s, a); // a Hearth captain's anchor holds it (BattlePaths.cs)
+        if (rng.NextDouble() < OverreachRisk) LashBack(s, a);
         return true;
     }
 

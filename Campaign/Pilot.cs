@@ -107,6 +107,7 @@ public sealed class Pilot
     /// What to do on arrival: food, wounded, promotions, recruits, contracts.
     void Visit(Settlement s)
     {
+        c.ChooseUsualGifts();
         if (c.Refuses(s)) return;
         if (Me.Food < 10) c.BuyFood(14 - (int)Me.Food);
         if (s.Kind != SettlementKind.Village && c.PrisonerCount > 0) c.SellPrisoners(s);

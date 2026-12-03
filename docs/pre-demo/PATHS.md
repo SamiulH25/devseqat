@@ -1,4 +1,4 @@
-# Paths of power: aura and magic as ways to play (PA0-PA8; nothing built)
+# Paths of power: aura and magic as ways to play (built 2026-12-02; see "As built")
 
 Owner's brief 2026-12-02: overhaul aura and magic and tie them to progression, so each is a truly viable path.
 Builds on docs/archive/ARCANA.md (read its "As built").
@@ -42,3 +42,17 @@ Rules kept from ARCANA: deterministic, auto-resolve agrees, old saves play, `Aur
 ## Targets (proposed)
 
 Each path: first tier by day 15, third by day 90, in a plain run played that way.
+
+## As built (2026-12-02)
+
+- Blade is the aura as before (tiers, walls, trials); Banner is new (`Campaign/Paths.cs`): tiers 1-5, XP from battles,
+  a trial per tier, no aura needed. Both can be advanced. 20 gifts in `Gifts.cs`.
+- First walls are nearer: Kindled after 15 XP or six seasoned wins.
+- Forms, aspects, your own form and the ARCANA paths (Sword, Banner, Hearth) are out. Old "banner"/"hearth" saves get
+  banner tiers. **`BattleForms.cs`, `Forms.cs`, `Campaign/OwnForm.cs`, `Data/forms.json` are still on disk**, excluded in
+  the csproj; delete them and the exclusion.
+- Hooks: Arms speeds Blade XP; Leadership, companions and earned banner honours speed Banner XP; the circle by the
+  Hearth and Deep Circle gifts; an order's rank allows second gifts; the Black Flame sharpens the blade and corrupts.
+- Enemies: order knights keep aura blade and armour; lords carry a banner (tier by their army's, to III).
+- Left out: item-based path hooks, creator choices, map pointers for banner trials beyond the K sheet and trial card,
+  and the PA8 balance passes (`--agree`, `--realms`, the day-15/day-90 targets) unless noted below.

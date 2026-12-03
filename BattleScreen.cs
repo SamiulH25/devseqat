@@ -73,9 +73,7 @@ sealed partial class BattleScreen
         else if (b.Spent)
             Tips.Show("spent", "Your aura is spent (under 20): your blows land lighter and your breath comes back slowly.\nIt returns twice as fast standing still with no foe within 30 m.");
         else if (b.AuraTier >= 2)
-            Tips.Show("blade", $"Hold {ctl.First(Act.AuraBlade)} to light the aura blade: harder blows through armour, paid from your aura.\nAt full aura, blows you land bank a surge that your next form spends first.");
-        else if (b.FormSlot.Any(f => f != null))
-            Tips.Show("forms", $"Your aura is awake. {ctl.First(Act.Form1)}, {ctl.First(Act.Form2)}, {ctl.First(Act.Form3)}: your forms; {ctl.First(Act.GreatForm)}: the great form, once a battle.\nEach costs aura. The aura row by your health shows the pool.");
+            Tips.Show("blade", $"Hold {ctl.First(Act.AuraBlade)} to light the aura blade: harder blows through armour, paid from your aura.");
         if (b.HasRelic && !b.RelicRaised)
             Tips.Show("relic", $"You carry the relic. Press {ctl.First(Act.Relic)} once this battle to raise it: a Blessing on the companies\naround you and aura for you. It costs a charge.");
         if (!Settings.Current.TipsSeen.Contains("circle") && b.Squads.Any(s => s.Team == 0 && s.Spells.Length > 0 && s.Units.Any(u => u.Active && u.Type.Spells.Length > 0)))
@@ -381,16 +379,15 @@ sealed partial class BattleScreen
             : shotDir != null ? Weather.Clear : Weather.For(rng.NextSingle() < 0.7f ? 9 + rng.Next(8) : rng.Next(2) == 0 ? 6.5f : 18.5f, rng.Next(3), seed);
         // A quick battle fills the field: about half the battle size a side (IRONFIELD_MEN=n sets the men a side).
         int men = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_MEN"), out var m) ? m : Settings.Current.BattleSize / 2;
-        // IRONFIELD_AURA=tier[,order] gives the quick battle's captain an aura and forms (docs/archive/KNIGHT_ORDERS.md), e.g. 4,rose.
+        // IRONFIELD_AURA=tier[,order] gives the quick battle's captain an aura, a banner (docs/archive/KNIGHT_ORDERS.md), e.g. 4,rose.
         var aura = (Environment.GetEnvironmentVariable("IRONFIELD_AURA") ?? "").Split(',');
         int auraTier = int.TryParse(aura[0], out var at) ? Math.Clamp(at, 0, 5) : 0;
-        var forms = Forms.Generic.Concat(aura.Length > 1 ? Forms.OfOrder(aura[1]) : Enumerable.Empty<FormDef>()).Where(f => f.Tier <= auraTier)
-            .OrderBy(f => f.Order == "" ? 1 : 0).Select(f => f.Id).ToArray();
         battle = new Battle(seed, Armies.Divide(WithMages(Armies.Large(rng, Math.Clamp(mine, 1, 4), 0, men), 0)), Armies.Divide(WithMages(Armies.Large(rng, Math.Clamp(theirs, 1, 4), 1, men), 1)),
             new BattleOptions
             {
                 EnemyDamage = Settings.Current.EnemyDamage, Weather = weather, Cap = Math.Max(Settings.Current.BattleSize, men * 2 + 20),
-                Ground = QuickGround(rng), AuraTier = auraTier, Forms = forms, AutoPlayer = (PressSeed != null && shotDir != null) || BrollActive,
+                Ground = QuickGround(rng), AuraTier = auraTier, BannerTier = auraTier, Gifts = Gifts.Usual(Gifts.Blade, auraTier).Concat(Gifts.Usual(Gifts.Banner, auraTier)).ToHashSet(),
+                Motif = aura.Length > 1 ? aura[1] : "", AutoPlayer = (PressSeed != null && shotDir != null) || BrollActive,
             });
         battle.StartRecording(seed);
         replaySaved = false;

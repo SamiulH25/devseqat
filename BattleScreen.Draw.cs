@@ -1231,7 +1231,6 @@ partial class BattleScreen
         float t = battle.Time, pulse = 0.85f + 0.15f * MathF.Sin(t * 9);
         ChampionGlow(pulse);
         if (battle.AuraTier > 0 && p.Active) PlayerGlow(p, t, pulse);
-        PendingFormsDrawn(t);
     }
 
     /// An enemy champion's aura (K6): his lit blade in a cold colour, his aura armour as a ring.
@@ -1257,31 +1256,7 @@ partial class BattleScreen
             Ring(p.Pos, 0.9f * pulse, aura * 0.55f, 12, 0.75f);
             Ring(p.Pos, 0.7f * pulse, aura * 0.35f, 10, 0.65f); // a shimmer, two rings breathing out of step
         }
-        if (battle.Guarding) Ring(p.Pos + p.Dir * 0.7f, 0.6f, Color.White * 0.8f, 8);
         if (battle.AuraTier >= 4 && !battle.Spent) DashedRing(p.Pos, Battle.PresenceRadius * (0.96f + 0.04f * MathF.Sin(t * 2)), aura * 0.35f, 24, 0.7f);
-    }
-
-    /// Thrown forms on their way, yours and a champion's (K2, K6).
-    void PendingFormsDrawn(float t)
-    {
-        // Thrown forms on their way (K2): a slash as a fan of streaks closing ahead, a volley as a ring on its spot, a shot as a glowing bolt.
-        foreach (var pf in battle.PendingForms)
-        {
-            float k = Math.Clamp((t - pf.Started) / MathF.Max(0.05f, pf.At - pf.Started), 0, 1);
-            var col = Color.Lerp(pf.Foe ? Style.Foe : Style.Aura, Color.White, k);
-            var side = new Vector2(-pf.Dir.Y, pf.Dir.X);
-            switch (pf.F.Kind)
-            {
-                case "volley": Ring(pf.From + pf.Dir * pf.F.Range, pf.F.Radius * (1.5f - 0.5f * k), col * 0.7f, 16); break;
-                case "shot": BeamQuad(G(pf.From, 1.3f), G(pf.From + pf.Dir * pf.F.Range, 1.0f), 0.14f, 0.07f, col * 0.75f, Color.White * 0.9f); break;
-                default:
-                    float reach = pf.F.Range * k, w = pf.F.Radius + reach * 0.25f;
-                    var tip = pf.From + pf.Dir * reach;
-                    BeamQuad(G(tip - side * w, 1.0f), G(tip + side * w, 1.0f), 0.14f, 0.14f, col * 0.7f, col * 0.7f);
-                    BeamQuad(G(pf.From, 1.1f), G(tip, 1.0f), 0.12f, 0.22f, col * 0.25f, col * 0.65f);
-                    break;
-            }
-        }
     }
 
     static readonly Color RouteGilt = new(244, 214, 120);

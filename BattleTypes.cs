@@ -32,19 +32,17 @@ public sealed class BattleOptions
     public float Renown;
     /// A lord with a grudge leads the enemy (docs/archive/COMPANY.md C13): the line he swore, empty for none. He comes for you himself.
     public string Grudge = "";
-    /// The captain's forms in slot order (docs/archive/KNIGHT_ORDERS.md 5.6): the first three that are not great go on U, I, O; the first
-    /// great one on L. Their ranks (1-3) by id.
-    public string[] Forms = Array.Empty<string>();
-    public Dictionary<string, int> FormRanks = new();
-    /// The aspect each form has taken (form id -> aspect id, docs/archive/MAGIC_AURA.md 4.5).
-    public Dictionary<string, string> FormAspects = new();
-    /// Your own form (MA6), carried whole so the battle (and its replay) does not need the campaign's registry.
-    public FormDef? OwnForm;
+    /// The captain's banner tier and the gifts taken on both paths (docs/pre-demo/PATHS.md; Gifts.cs).
+    public int BannerTier;
+    public HashSet<string> Gifts = new();
+    /// The captain has the Black Flame's pact: the blade bites harder and corrupts.
+    public bool BlackFlame;
+    /// The sworn order whose motif the aura shows ("" = none).
+    public string Motif = "";
     /// You stand at your aura's wall: felling a champion of your tier or above breaks it in the field (MA7).
     public bool AtWall;
-    /// The enemy leader's aura tier and forms (an order knight, a champion: docs/archive/KNIGHT_ORDERS.md 6.1, K6; BattleChampion.cs).
-    public int EnemyAura;
-    public string[] EnemyForms = Array.Empty<string>();
+    /// The enemy leader's aura tier (an order knight, a champion: BattleChampion.cs) and banner tier.
+    public int EnemyAura, EnemyBanner;
     /// The Black Flame's hold on you (docs/archive/KNIGHT_ORDERS.md 7, K7): a chance a second that it takes you (0 = never; BattleFlame.cs).
     public float Madness;
     /// The captain's lasting wounds (P4); the battle reads "eye" (a shorter parry window).
@@ -133,7 +131,6 @@ public sealed class BattleOptions
     public int Tide = 1;
     public string TideTradition = "";
     /// The captain's path (docs/archive/ARCANA.md AR6): "sword", "banner", "hearth", or "" (none chosen: as before).
-    public string Path = "";
     /// The captain's chosen road (sword, lance, bow, great, pole; PF2): personal battle & duel edge.
     public string CaptainRoad = "";
     /// Living World arena/special encounter flavour ("", "lists", "joust", "archery", "vigil", "hunt", "delve").
@@ -205,8 +202,6 @@ public sealed record BattleResult(int Winner, float Duration, IReadOnlyList<Comp
     public bool StandardLost { get; init; }
     /// Omen your side's craft raised (docs/archive/COMPANIONS_MAGIC.md C2).
     public float Omen { get; init; }
-    /// Uses of each of your forms (they rank up on the map) and the Black Flame's corruption raised (docs/archive/KNIGHT_ORDERS.md).
-    public IReadOnlyDictionary<string, int> FormUses { get; init; } = new Dictionary<string, int>();
     public float Corruption { get; init; }
     /// How often the Black Flame took you this battle (K7).
     public int MadSpells { get; init; }

@@ -61,7 +61,7 @@ public partial class Battle
     static bool IsCaster(Unit u) => u.Type.Spells.Length > 0;
 
     /// A circle's full Will: 100, and 10 more for each rank of its master (MA4).
-    static float WillCap(Squad s) => 100 + 10 * s.MasterRank;
+    float WillCap(Squad s) => (100 + 10 * s.MasterRank) * (s.Team == 0 && Has("deep_circle") ? 1.25f : 1);
     /// What a spell costs this company: a master of rank 3 works the great working for 15 less.
     static float WillCost(Squad s, AbilityDef a) => a.Will - (a.Great && s.MasterRank >= 3 ? 15 : 0) - (s.Doctrine != "" && a.Doctrine == s.Doctrine ? DoctrineThrift : 0);
     /// What a circle saves on the spells of its own doctrine (docs/archive/ARCANA.md AR4).

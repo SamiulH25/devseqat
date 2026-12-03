@@ -137,7 +137,7 @@ partial class MapScreen
     /// The three vows chosen for an order you are about to found (K8).
     readonly List<string> foundVows = new();
 
-    /// Your own order (docs/archive/KNIGHT_ORDERS.md 8, K8): founded, its creed, form and knights, and the button to knight the next
+    /// Your own order (docs/archive/KNIGHT_ORDERS.md 8, K8): founded, its creed and knights, and the button to knight the next
     /// named man; or what founding needs, the vows to choose and the button to found it.
     void OwnOrderBlock(int x, int y, int w, Func<string, string> cut)
     {
@@ -146,8 +146,7 @@ partial class MapScreen
         int bw = ui.U(170), bh = ui.U(20);
         if (C.S.OwnOrder is FoundedOrder own)
         {
-            string form = Forms.Has(own.Form) ? Forms.Get(own.Form).Name.ToUpperInvariant() : "NONE";
-            ui.Text(cut($"THE {own.Name.ToUpperInvariant()}. FOUNDED DAY {own.Day}. GRAND MASTERS: {own.Masters}. FORM: {form}."), x, y, Kit.Gilt, 1);
+            ui.Text(cut($"THE {own.Name.ToUpperInvariant()}. FOUNDED DAY {own.Day}. GRAND MASTERS: {own.Masters}."), x, y, Kit.Gilt, 1);
             y += ui.U(12);
             ui.Text(cut("CREED: " + string.Join(", ", own.Vows.Select(VowWord)) + "."), x, y, Style.Dim, 1);
             y += ui.U(12);

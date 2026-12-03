@@ -18,7 +18,7 @@ partial class BattleScreen
     readonly List<(Vector3 Tip, Vector3 Base, float At)> bladeTrail = new();
     float presencePulse;
 
-    /// Your aura's colour: your order's if you fight with one of its forms, else the plain aura blue.
+    /// Your aura's colour: your order's if you are sworn to one, else the plain aura blue.
     Color AuraColour
     {
         get
@@ -36,10 +36,10 @@ partial class BattleScreen
         _ => Style.Aura,
     };
 
-    /// The colour of a moment: a tradition's for spells, an order's (or yours) for forms; the foe's own forms run cold.
+    /// The colour of a moment: a tradition's for spells, an order's (or yours) for aura; the foe's own runs cold.
     Color FlashColour(string what, string tag, int team)
     {
-        if (what.StartsWith("form:") || what.StartsWith("land:") || what is "blade" or "soak")
+        if (what is "blade" or "soak")
         {
             var c = tag != "" ? OrderColour(tag) : team == 0 ? AuraColour : Style.Aura;
             return team == 0 ? c : Color.Lerp(c, Style.Foe, 0.5f);
@@ -134,47 +134,10 @@ partial class BattleScreen
                 AddRipple(at, radius, 1, 0.9f, new Color(150, 70, 190));
                 break;
             case "spell:field": case "spell:officer": AddRipple(at, 0.5f, MathF.Max(2, radius), 0.8f, col); break;
-            case "form:shout":
-                for (int i = 0; i < 3; i++) ripples.Add(new Ripple { At = at, R0 = 1, R1 = radius, Born = battle.Time + i * 0.12f, Life = 0.7f, Col = col, Y = 0.15f });
-                Spray(at, 0.1f, 14, new Color(176, 160, 124), 2.5f, 1f, 0.25f, false, 0.6f);
-                if (team == 0) Kick(0.2f);
-                break;
-            case "form:burst":
-                AddRipple(at, 0.5f, radius * 1.2f, 0.45f, Color.White, 0.6f);
-                AddRipple(at, 0.5f, radius, 0.7f, col);
-                Spray(at, 1.0f, 50, col, 5f, 0.6f, 0.12f, true);
-                Spray(at, 0.1f, 16, new Color(176, 160, 124), 3f, 1.2f, 0.3f, false, 0.7f);
-                if (team == 0) Kick(0.35f);
-                break;
-            case "form:buff": AddRipple(at, 1, radius, 1.1f, col); Rise(at, MathF.Min(radius, 12), 36, col); break;
-            case "form:focus": case "form:edge": case "form:counter": case "form:guard":
-                for (int i = 0; i < 12; i++) { float a = i * MathF.Tau / 12; Spray(at + new Vector2(MathF.Cos(a), MathF.Sin(a)) * 1.6f, 1.1f, 1, col, 0.6f, 0.5f, 0.07f, false); }
-                AddRipple(at, 1.6f, 0.3f, 0.4f, col, 1.1f);
-                break;
-            case "form:drain": AddRipple(at, radius, 0.5f, 0.8f, new Color(150, 40, 60)); Rise(at, 1, 16, new Color(190, 40, 60)); break;
-            case "form:burn": Spray(at + dir * 4, 0.3f, 20, new Color(120, 40, 160), 2f, 1.2f, 0.12f, false, 0, -1f); break;
-            case "land:leap":
-                for (int i = 0; i < 10; i++) Spray(at - dir * (radius * i / 10f), 1.0f, 1, col, 0.4f, 0.6f, 0.08f, false);
-                AddRipple(at, 0.5f, 3f, 0.5f, col);
-                Spray(at, 0.1f, 14, new Color(176, 160, 124), 2.4f, 1.1f, 0.28f, false, 0.6f);
-                if (team == 0) Kick(0.2f);
-                break;
-            case "land:slash":
-            {
-                var side = new Vector2(-dir.Y, dir.X);
-                for (int i = 0; i <= 14; i++)
-                {
-                    float s = i / 14f * 2 - 1, reach = radius * (0.75f + 0.25f * (1 - s * s));
-                    Spray(at + dir * reach + side * s * radius * 0.45f, 1.0f, 2, col, 1.2f, 0.45f, 0.08f, true);
-                }
-                break;
-            }
-            case "land:volley": Spray(at, 0.6f, 30, col, 4f, 0.6f, 0.08f, true); AddRipple(at, 0.5f, radius * 1.3f, 0.5f, col); break;
             case "soak": Spray(at, 1.2f, 7, col, 2.6f, 0.3f, 0.06f, true); AddRipple(at, 0.6f, 1.4f, 0.25f, col, 1.0f); break;
             case "blade": Spray(at, 1.1f, 6, Color.Lerp(col, Color.White, 0.4f), 3f, 0.3f, 0.06f, true); if (team == 0) Motif(AuraOrder, at, false); break;
             default: if (what.StartsWith("work:")) WorkFx(what[5..], at, at + dir, radius, team); break;
         }
-        if (team == 0 && what is "land:slash" or "land:leap" or "form:burst") Motif(tag != "" ? tag : AuraOrder, at, true);
     }
 
     /// Fields burn, drift or shine: fire and smoke over burning ground, grey banks of mist and smoke, light at a ward's edge.

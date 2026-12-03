@@ -117,10 +117,10 @@ public static partial class SelfTest
         Check(back.Captain.AuraTier == cap.AuraTier && back.Captain.AuraXp == cap.AuraXp, "the aura is saved");
     }
 
-    /// A scripted fight field for forms: the captain on foot at an aura tier with these forms, and men-at-arms ahead.
-    static (Battle B, List<Unit> Foes) FormField(int seed, int tier, string[] forms, int men = 3, float dist = 3)
+    /// A scripted fight field: the captain on foot at an aura tier, and men-at-arms ahead.
+    static (Battle B, List<Unit> Foes) FormField(int seed, int tier, int men = 3, float dist = 3)
     {
-        var b = Battle.Empty(seed, new BattleOptions { AuraTier = tier, Forms = forms });
+        var b = Battle.Empty(seed, new BattleOptions { AuraTier = tier });
         b.Player.Horse = null;
         b.EnemyCaptain.Pos = new Vector2(0, 400);
         var foes = b.AddSquad(1, Troops.Get("men_at_arms"), men, b.Player.Pos + new Vector2(0, dist), men, -Vector2.UnitY).Units.ToList();
@@ -128,119 +128,6 @@ public static partial class SelfTest
         b.Input = new PlayerInput { Facing = MathHelper.PiOver2 };
         b.Update(1 / 60f);
         return (b, foes);
-    }
-
-    static void Press(Battle b, int slot)
-    {
-        b.Input = new PlayerInput { Facing = MathHelper.PiOver2, Form1 = slot == 0, Form2 = slot == 1, Form3 = slot == 2, Great = slot == 3 };
-        b.Update(1 / 60f);
-        b.Input = new PlayerInput { Facing = MathHelper.PiOver2 };
-    }
-
-    /// K2: forms load, sit in their slots, are gated by tier, aura, cooldown and once a battle, and each kind does its work.
-    static void FormsWork()
-    {
-        Check(!Forms.Validate().Any(), "forms.json is valid: " + string.Join("; ", Forms.Validate()));
-        var (b, foes) = FormField(41, 3, new[] { "aura_burst", "focus", "aura_slash" });
-        Check(b.FormSlot[0]?.Id == "focus" && b.FormSlot[1]?.Id == "aura_slash" && b.FormSlot[3]?.Id == "aura_burst" && b.FormSlot[2] == null, "forms take their slots: three, and the great one apart");
-        Check(b.CannotForm(3) != null, "a great form needs its tier (master)");
-        // Focus: breath back, harder blows, aura spent, then a cooldown.
-        b.Player.Stamina = 10;
-        Press(b, 0);
-        Check(b.Player.Stamina == 100 && b.Focused && b.Aura < Battle.AuraMax, "Focus brings breath back and costs aura");
-        Check(b.CannotForm(0) != null, "and then waits out its cooldown");
-        // Aura Slash: after its warning, the men in front take it.
-        float hp0 = foes.Sum(f => f.Hp);
-        Press(b, 1);
-        Check(b.PendingForms.Count == 1 && foes.Sum(f => f.Hp) == hp0, "a thrown slash warns before it lands");
-        Run(b, 0.5f);
-        Check(foes.Sum(f => f.Hp) < hp0 - 60, "then it cuts the men in front");
-        var behind = b.AddSquad(1, Troops.Get("men_at_arms"), 1, b.Player.Pos + new Vector2(0, -3), 1, Vector2.UnitY).Units[0];
-        b.Aura = Battle.AuraMax;
-        Run(b, 13);
-        b.Aura = Battle.AuraMax;
-        float back = behind.Hp;
-        Press(b, 1);
-        Run(b, 0.5f);
-        Check(behind.Hp == back, "but not the man behind you");
-        var low = FormField(42, 2, new[] { "aura_slash" }).B;
-        Check(low.CannotForm(0)!.StartsWith("NEEDS AURA TIER"), "a form waits for its tier");
-
-        // Unbroken Wall: nothing from the front gets through, and the striker reels.
-        var (g, gf) = FormField(43, 1, new[] { "unbroken_wall" }, 1, 1.5f);
-        Press(g, 0);
-        float ghp = g.Player.Hp;
-        g.Hit(gf[0], g.Player, 40, false);
-        Check(g.Player.Hp == ghp && gf[0].Action == UnitAction.Stagger, "Unbroken Wall stops a blow from the front and the striker reels");
-
-        // Thorn Edge: the next blows go through armour, three of them.
-        var (e, ef) = FormField(44, 1, new[] { "thorn_edge" }, 1, 1.5f);
-        ef[0].Action = UnitAction.Stagger;
-        float before = ef[0].Hp;
-        e.Hit(e.Player, ef[0], 20, false);
-        float plain = before - ef[0].Hp;
-        Press(e, 0);
-        ef[0].Action = UnitAction.Stagger;
-        before = ef[0].Hp;
-        e.Hit(e.Player, ef[0], 20, false);
-        Check(before - ef[0].Hp > plain * 1.5f && e.EdgeLeft == 2, "Thorn Edge cuts through armour, one blow spent");
-
-        // Wolf Leap: onto the foe ahead, who takes a heavy blow.
-        var (l, lf) = FormField(45, 3, new[] { "winter_howl", "wolf_leap" }, 1, 7);
-        var from = l.Player.Pos;
-        Press(l, 1);
-        Check(Vector2.Distance(l.Player.Pos, lf[0].Pos) < 2 && Vector2.Distance(from, l.Player.Pos) > 4 && lf[0].Hp < lf[0].Type.MaxHp, "Wolf Leap springs onto the foe and strikes");
-        // Winter Howl: the men around lose heart.
-        float m = lf[0].Morale;
-        Press(l, 0);
-        Check(lf[0].Morale < m - 8, "Winter Howl shakes the men near you");
-
-        // A great form: once a battle; Lily's Bastion steadies your companies near you.
-        var (k, _) = FormField(46, 4, new[] { "lily_bastion" });
-        var mine = k.AddSquad(0, Troops.Get("manor_foot"), 6, k.Player.Pos + new Vector2(4, 0), 6, Vector2.UnitY);
-        Press(k, 3);
-        Check(mine.Mods.Block > 0.3f, "Lily's Bastion raises your companies' shields");
-        Check(k.GreatUsed && k.CannotForm(3) != null, "and a great form is spent for the battle");
-        k.Aura = Battle.AuraMax;
-        Run(k, 400);
-        Check(k.CannotForm(3) == "THE GREAT FORM IS SPENT", "even long after");
-
-        // Devour: life torn from the men around you comes back to you. Black Flame forms raise corruption.
-        var (d, df) = FormField(47, 2, new[] { "devour" }, 3, 1.5f);
-        d.Player.Hp = 40;
-        Press(d, 0);
-        Check(d.Player.Hp > 40 && d.CorruptionRaised > 0 && d.Result().Corruption > 0, "Devour heals you from your foes and feeds the black flame");
-        Check(d.Result().FormUses["devour"] == 1, "the battle counts each form's uses");
-
-        // Measured Blade: a parry strikes back.
-        var (c, cf) = FormField(48, 1, new[] { "measured_blade" }, 1, 1.6f);
-        Press(c, 0);
-        cf[0].Swing = AttackDir.Left;
-        c.Input = new PlayerInput { Facing = MathHelper.PiOver2, Block = true, Dir = Dirs.Mirror(cf[0].Swing) };
-        c.Update(1 / 60f);
-        float chp = cf[0].Hp;
-        c.Hit(cf[0], c.Player, 26, false);
-        Check(cf[0].Hp < chp, "under Measured Blade a parry strikes back");
-    }
-
-    /// K2 on the map: forms learned by tier, slot order, ranks from use, and the battle reads them.
-    static void FormsLearned()
-    {
-        var c = Campaign.New(89);
-        var cap = c.Captain;
-        Check(cap.Forms.Count == 0, "an unawakened captain knows no form");
-        c.GainAura(1000);
-        var duel = new BattleResult(0, 30, new List<CompanyResult>(), LeaderFate.Unhurt, LeaderFate.Wounded, 0);
-        c.AuraAfterDuel(duel, won: true, "Sir Test");
-        Check(cap.Forms.SequenceEqual(new[] { "focus" }), "the kindled captain learns Focus");
-        Check(c.LearnForm("thorn_edge") && !c.LearnForm("thorn_edge"), "a form is learned once");
-        Check(Campaign.SlottedForms(cap).SequenceEqual(new[] { "focus", "thorn_edge" }), "forms fill the slots in the order learned");
-        c.SlotForm("thorn_edge");
-        Check(Campaign.SlottedForms(cap)[0] == "thorn_edge", "a chosen form takes the first slot");
-        var o = new BattleOptions().WithCaptain(cap);
-        Check(o.Forms.SequenceEqual(cap.Forms) && o.FormRanks["focus"] == 1, "the battle gets your forms and their ranks");
-        cap.FormUses["focus"] = Campaign.FormRankUses * 2;
-        Check(Campaign.FormRank(cap, "focus") == 3 && new Battle(1, Armies.Standard(0), Armies.Standard(1), new BattleOptions().WithCaptain(cap)).FormSlot.Any(f => f?.Id == "focus"), "forms rank up with use, to three");
     }
 
     /// K3: the knight orders stand on a new map with chapters, grand masters and two mixed armies each; an old save gets them on
@@ -310,7 +197,6 @@ public static partial class SelfTest
         c.Captain.WoundedUntil = 0;
         var report = c.FinishBattle(Bout(true), c.PrepareTrial("lily"));
         Check(report.Won && c.Captain.Order == "lily" && c.Captain.OrderRank == 0 && c.OrderRankName == "Squire", "a won trial: you swear as a squire");
-        Check(c.Captain.Forms.Contains("unbroken_wall"), "the squire learns the order's first form");
         Check(c.CannotSeekTrial("rose") is string sworn && sworn.Contains("SWORN"), "one order at a time");
         var co = c.Player.Companies.First();
         string from = Troops.All.First(t => t.UpgradesTo.Contains("lily_squires")).Id;
@@ -377,10 +263,10 @@ public static partial class SelfTest
         c.RaiseStanding("rose", 30);
         Check(c.CannotRise() is string d && d.Contains("DEEDS"), "Knight-Captain needs an order deed");
         cap.OrderDeeds = 1;
-        Check(c.RiseInOrder() == null && cap.OrderRank == 2 && cap.Forms.Contains("rose_cut"), "Knight-Captain learns the second form");
+        Check(c.RiseInOrder() == null && cap.OrderRank == 2 && c.SecondGifts == 1, "a Knight-Captain may take both gifts of a tier");
         cap.AuraTier = 3; cap.OrderDeeds = 2;
         c.RaiseStanding("rose", 30);
-        Check(c.RiseInOrder() == null && cap.Forms.Contains("red_rose_bloom") && c.OrderRankName == "Knight-Commander", "Knight-Commander learns the great form");
+        Check(c.RiseInOrder() == null && c.OrderRankName == "Knight-Commander", "he rises to Knight-Commander");
         cap.AuraTier = 5; cap.OrderDeeds = 9;
         Check(c.CannotRise() is string gm && gm.Contains("CHOSEN"), "the grand master is chosen, not made");
         var chapter = c.SettlementById(c.OrderById("rose")!.Chapter)!;
@@ -465,12 +351,12 @@ public static partial class SelfTest
     }
 
     /// K5: a Master's presence shakes the foes near him and steadies his own, and does not reach the far end of the field;
-    /// an Expert has none. A Transcendent may use the great form twice.
+    /// an Expert has none.
     static void PresenceShakes()
     {
         (float near, float far, float own) Shake(int tier)
         {
-            var b = Battle.Empty(120, new BattleOptions { AuraTier = tier, Forms = new[] { "aura_burst" } });
+            var b = Battle.Empty(120, new BattleOptions { AuraTier = tier });
             b.Player.Horse = null;
             b.EnemyCaptain.Pos = new Vector2(0, 400);
             var near = b.AddSquad(1, Troops.Get("men_at_arms"), 6, b.Player.Pos + new Vector2(0, 9), 6, -Vector2.UnitY);
@@ -487,52 +373,27 @@ public static partial class SelfTest
         Check(master.near < expert.near - 8, $"a Master shakes the company in front of him ({master.near:0} against {expert.near:0})");
         Check(MathF.Abs(master.far - expert.far) < 1, $"but not the one across the field ({master.far:0} against {expert.far:0})");
         Check(master.own > expert.own + 4, $"and steadies his own men near him ({master.own:0} against {expert.own:0})");
-        var t5 = FormField(121, 5, new[] { "aura_burst" }).B;
-        t5.Aura = Battle.AuraMax; Press(t5, 3);
-        Check(t5.CannotForm(3) != "THE GREAT FORM IS SPENT", "a Transcendent may use the great form again");
-        var t4 = FormField(122, 4, new[] { "aura_burst" }).B;
-        t4.Aura = Battle.AuraMax; Press(t4, 3);
-        Check(t4.CannotForm(3) == "THE GREAT FORM IS SPENT", "a Master once a battle");
     }
 
-    /// K6: an enemy champion with aura lights his blade, wears aura armour and fires his forms by rule (a burst when men
-    /// crowd him, a leap at a foe ahead); one without aura does none of it.
+    /// K6: an enemy champion with aura wears aura armour; one without has none. A leader with a banner steadies their men.
     static void ChampionsUseAura()
     {
-        Battle Field(int seed, int aura, string[] forms, Vector2[] men)
-        {
-            var b = Battle.Empty(seed, new BattleOptions { EnemyAura = aura, EnemyForms = forms });
-            b.Player.Pos = new Vector2(0, -300);
-            var c = b.EnemyCaptain;
-            c.Horse = null;
-            foreach (var at in men)
-            {
-                var sq = b.AddSquad(0, Troops.Get("men_at_arms"), 1, c.Pos + at, 1, Vector2.UnitY);
-                sq.Order = Order.Hold;
-            }
-            b.Input = new PlayerInput();
-            return b;
-        }
-        var ring = new[] { new Vector2(2, 0), new Vector2(-2, 0), new Vector2(0, 2), new Vector2(0, -2), new Vector2(1.5f, 1.5f) };
-        var burst = Field(130, 4, new[] { "aura_burst", "winter_howl" }, ring);
-        float hp0 = burst.Units.Where(u => u.Team == 0 && !u.IsPlayer).Sum(u => u.Hp);
-        Run(burst, 2.5f);
-        Check(burst.FoeFormsUsed.Count > 0, "a crowded champion fires a form");
-        Check(burst.Units.Where(u => u.Team == 0 && !u.IsPlayer).Sum(u => u.Hp) < hp0, "and it hurts the men round him");
-        var plain = Field(130, 0, new[] { "aura_burst", "winter_howl" }, ring);
-        Run(plain, 2.5f);
-        Check(plain.FoeFormsUsed.Count == 0 && plain.FoeAura == 0, "a champion without aura has none of it");
-        var leap = Field(131, 1, new[] { "falcon_dive" }, new[] { new Vector2(0, -7) });
-        Run(leap, 1.5f);
-        Check(leap.FoeFormsUsed.Contains("falcon_dive"), "a champion leaps at a foe in reach");
-        // Aura armour: blows on him cost his pool.
-        var armour = Field(132, 3, Array.Empty<string>(), Array.Empty<Vector2>());
+        var plain = Battle.Empty(130, new BattleOptions());
+        Run(plain, 2);
+        Check(plain.FoeAura == 0, "a champion without aura has none of it");
+        var armour = Battle.Empty(132, new BattleOptions { EnemyAura = 3 });
+        armour.Player.Pos = new Vector2(0, -300);
         var striker = armour.AddSquad(0, Troops.Get("men_at_arms"), 1, armour.EnemyCaptain.Pos + new Vector2(0, 1.2f), 1, -Vector2.UnitY).Units[0];
         for (int i = 0; i < 12; i++) { armour.EnemyCaptain.Action = UnitAction.Stagger; armour.Hit(striker, armour.EnemyCaptain, 30, false); }
-        Check(armour.FoeAura < Battle.AuraMax, "blows on an aura expert champion drain his pool");
+        Check(armour.FoeAura < Battle.AuraMax, "blows on an aura expert champion drain their pool");
+        var led = Battle.Empty(133, new BattleOptions { EnemyBanner = 3 });
+        var theirs = led.AddSquad(1, Troops.Get("men_at_arms"), 8, led.EnemyCaptain.Pos + new Vector2(0, 3), 8, -Vector2.UnitY);
+        theirs.Order = Order.Hold;
+        Run(led, 2);
+        Check(theirs.Timed.Any(t => t.Effect.Id == "shield_line"), "a lord's banner lays its gifts on the company beside them");
     }
 
-    /// K6 on the map: order knights bring their aura and forms to duels and battles and weigh in auto-resolve; the rival's
+    /// K6 on the map: order knights bring their aura to duels and battles and weigh in auto-resolve; the rival's
     /// chain ends in a brother or a black flame; a grand master is chosen (you, if you have earned it), and then the order rides
     /// with you; crusades march on a great host of what an order hunts.
     static void OrderPolitics()
@@ -542,7 +403,7 @@ public static partial class SelfTest
         var knight = c.CharacterOf(army)!;
         knight.Aura = 3;
         var duel = c.PrepareDuel(army);
-        Check(duel.Options.EnemyAura == 3 && duel.Options.EnemyForms.Contains("thorn_edge") && duel.Options.EnemyForms.Contains("rose_cut"), "a knight duels with his aura and his order's forms");
+        Check(duel.Options.EnemyAura == 3, "a knight duels with their aura");
         var lord = c.S.Parties.First(p => p.Kind == PartyKind.Lord && p.KnightOrder == "");
         Check(c.ChampionAura(lord) == 0 && c.PrepareDuel(lord).Options.EnemyAura == 0, "lords have no aura");
         Check(MathF.Abs(c.Edge(army) - (1 + Balance.Get().AuraWeight * 3)) < 1e-4f, "a knight's aura weighs in auto-resolve");
@@ -614,11 +475,11 @@ public static partial class SelfTest
         c.CrackCore();
         Check(c.S.Event?.Id == "flame_bargain", "a cracked core: the Hollow Crown comes to you");
         c.Choose(0);
-        Check(c.Captain.Pact && c.Captain.Corruption == Campaign.PactCost && c.Captain.Forms.Contains("black_flame") && c.Captain.Forms.Contains("devour"),
+        Check(c.Captain.Pact && c.Captain.Corruption == Campaign.PactCost,
             "the pact: its price, and the Black Flame forms your aura can hold");
         Check(c.CanEnterLine(c.Player, c.Player.Companies[0], "vespra_billmen", "hollow_squires", out _), "with the pact the Hollow Crown's troops are yours to train");
         c.Captain.AuraWall = true;
-        Check(c.BurnWall() == null && c.Captain.AuraTier == 3 && c.Captain.Corruption == Campaign.PactCost + Campaign.BurnCost && c.Captain.Forms.Contains("hollow_crown"),
+        Check(c.BurnWall() == null && c.Captain.AuraTier == 3 && c.Captain.Corruption == Campaign.PactCost + Campaign.BurnCost,
             "the flame burns through a wall with no trial, at a price");
         Check(c.BurnWall() != null, "but only a wall that is there");
         c.Captain.Corruption = 30;
@@ -638,8 +499,7 @@ public static partial class SelfTest
         Check(c.Purge() != null, "no purge out in the field");
         c.Player.Pos = c.S.Settlements.First(t => t.Kind == SettlementKind.Town).Pos;
         c.S.Relic = true; c.S.RelicCharges = 1;
-        Check(c.Purge() == null && !c.Captain.Pact && c.Captain.Corruption == 30 && c.Captain.AuraTier == 2
-            && !c.Captain.Forms.Any(id => Forms.Get(id).Order == "hollow"), "purging: the pact and its forms go, corruption falls, a tier is lost");
+        Check(c.Purge() == null && !c.Captain.Pact && c.Captain.Corruption == 30 && c.Captain.AuraTier == 2, "purging: the pact goes, corruption falls, a tier is lost");
         Check(c.Purge() != null && c.S.RelicCharges == 0, "there is no second purge");
         c.S.Event = null;
         c.CrackCore();
@@ -693,10 +553,8 @@ public static partial class SelfTest
         Check(c.Fame >= Campaign.FoundFame && c.CannotFound()!.Contains("SEAT"), "fame enough, but no seat of your own");
         c.S.Settlements.First(t => t.Kind != SettlementKind.Village).Owner = c.Player.Id;
         Check(c.CannotFound() == null, "an expert with fame and a seat may found an order");
-        var form = Forms.Generic.Where(f => f.Tier <= Campaign.FoundAura).Last();
-        c.LearnForm(form.Id);
         Check(c.FoundOrder(new[] { "no_rob", "no_rob", "no_slaves" }) != null, "its creed needs three different vows");
-        Check(c.FoundOrder(new[] { "no_rob", "no_slaves", "contract" }) == null && c.S.OwnOrder!.Name == Campaign.OrderNameOf(co.Name) && c.S.OwnOrder.Form == form.Id,
+        Check(c.FoundOrder(new[] { "no_rob", "no_slaves", "contract" }) == null && c.S.OwnOrder!.Name == Campaign.OrderNameOf(co.Name),
             "the order is founded from your company and teaches your form");
         Check(c.CannotFound() != null && c.CannotSeekTrial(c.S.Orders[0].Id) != null, "one order of your own, and no other oath beside it");
         Check(c.Vowed("no_rob") && !c.Vowed("no_auto"), "your own creed binds you");
@@ -714,7 +572,7 @@ public static partial class SelfTest
         // Handing on: your successor leads the order a tier lower, with its form.
         var heir = new Character { Id = c.S.Characters.Max(k => k.Id) + 1, Name = "Aldo Fenn", Kind = "companion", Faction = -1 };
         c.S.Characters.Add(heir);
-        Check(c.HandOver() == null && c.Captain.AuraTier == Campaign.FoundAura - 1 && c.Captain.Forms.Contains(form.Id) && c.S.OwnOrder.Masters == 2,
+        Check(c.HandOver() == null && c.Captain.AuraTier == Campaign.FoundAura - 1 && c.S.OwnOrder.Masters == 2,
             "your successor is grand master a tier below you, with the order's form");
         Check(c.Summary().Any(l => l.Contains(c.S.OwnOrder.Name.ToUpperInvariant())), "the order goes into the story");
         // Without an order he starts two tiers below.
@@ -741,27 +599,6 @@ public static partial class SelfTest
         Run(b, 5);
         float moving = b.Aura - 40;
         Check(still > moving * 1.5f && moving > 2, $"aura comes back faster standing still ({still:0.0}) than on the move ({moving:0.0})");
-
-        b = Battle.Empty(32, new BattleOptions { AuraTier = 3, Forms = new[] { "aura_slash" } });
-        b.EnemyCaptain.Pos = new Vector2(0, 400);
-        b.Aura = Battle.AuraMax;
-        var foes = b.AddSquad(1, Troops.Get("brevon_fyrd"), 6, b.Player.Pos + new Vector2(0, 2.2f), 6, -Vector2.UnitY).Units;
-        for (int i = 0; i < 20 * 60 && b.Surge < Battle.SurgeMax; i++)
-        {
-            b.Aura = Battle.AuraMax;
-            var t = foes.Where(f => f.Active).OrderBy(f => Vector2.DistanceSquared(f.Pos, b.Player.Pos)).FirstOrDefault();
-            if (t == null) break;
-            t.Hp = t.Type.MaxHp; // a foe that will not fall, to strike again and again
-            var d = t.Pos - b.Player.Pos;
-            b.Input = new PlayerInput { Attack = i % 40 < 20, Facing = MathF.Atan2(d.Y, d.X), Move = d.Length() > 1.6f ? Vector2.Normalize(d) : Vector2.Zero };
-            b.Update(1 / 60f);
-        }
-        Check(b.Surge > 0, $"blows landed at full aura bank a surge ({b.Surge:0})");
-        float surge = b.Surge, aura = b.Aura = 60;
-        b.Input = new PlayerInput { Form1 = true };
-        for (int i = 0; i < 30 && b.Input.Form1; i++) { b.Update(1 / 60f); if (b.FormWait(0) > 0) b.Input = new PlayerInput(); }
-        var cost = Forms.Get("aura_slash").Aura;
-        Check(b.FormWait(0) > 0 && b.Surge < surge && aura - b.Aura < cost, $"a form spends the surge first (aura {aura - b.Aura:0} of {cost:0})");
 
         b = Battle.Empty(33, new BattleOptions { AuraTier = 3 });
         b.Aura = 5;
@@ -881,7 +718,7 @@ public static partial class SelfTest
         Check(!Breaks(false), "a plain blow does not");
     }
 
-    /// MA5 (3.4): the relic raised once a battle blesses the companies round you and gives aura, over the top into the surge.
+    /// MA5 (3.4): the relic raised once a battle blesses the companies round you and gives aura.
     static void RelicRaised()
     {
         var b = AuraField(85, 3, "relic");
@@ -889,67 +726,11 @@ public static partial class SelfTest
         b.Aura = 90;
         b.Input = new PlayerInput { Relic = true };
         b.Update(1 / 60f);
-        Check(b.RelicRaised && b.Aura >= Battle.AuraMax - 0.1f && b.Surge >= 19, $"the relic gives aura, the rest as surge ({b.Surge:0})");
+        Check(b.RelicRaised && b.Aura >= Battle.AuraMax - 0.1f, "the relic gives aura");
         Check(men.Timed.Any(x => x.Effect.Id == "blessed"), "and blesses the company beside you");
         Check(b.CannotRaise(b.Player) != null, "once a battle");
         Check(b.Result().RelicRaised, "the campaign hears of it");
         Check(AuraField(86, 3).CannotRaise(b.Player) == "YOU CARRY NO RELIC", "no relic, nothing to raise");
-    }
-
-    /// MA6 (docs/archive/MAGIC_AURA.md 4.4): an unsworn Aura Expert who parries a lot is offered his own counter, a lancer his own
-    /// leap (the one leap from the saddle); the form is named for his company, slots, and goes into battle.
-    static void OwnFormFromStyle()
-    {
-        var c = Campaign.New(87);
-        c.Captain.AuraTier = 3;
-        var fight = new BattleResult(0, 60, Array.Empty<CompanyResult>(), LeaderFate.Unhurt, LeaderFate.Unhurt, 0, Parries: 20, Ripostes: 8, LanceHits: 3);
-        c.StyleAfterBattle(fight);
-        Check(c.Captain.OwnFormOffer.Count == 2 && c.Captain.OwnFormOffer[0] == "answer" && c.Captain.OwnFormOffer[1] == "charge",
-            $"a parrying captain is offered his Answer, then his Charge ({string.Join(",", c.Captain.OwnFormOffer)})");
-        Check(c.ChooseOwnForm("mark") != null, "only a style he fights in");
-        Check(c.ChooseOwnForm("answer") == null && c.Captain.OwnForm is { Kind: "counter" } f && f.Name.EndsWith("Answer"), "his Answer is a counter named for his company");
-        Check(Campaign.SlottedForms(c.Captain)[0] == Forms.OwnId && !c.MayMakeForm, "it goes in the first slot; one form of his own");
-        Check(c.Captain.OwnForm!.Damage > Forms.Get("measured_blade").Damage, "a tenth stronger than the form it grew from");
-        var o = new BattleOptions().WithCaptain(c.Captain);
-        var b = new Battle(5, Armies.Standard(0), Armies.Standard(1), o);
-        Check(b.FormSlot[0] is { Id: Forms.OwnId, Kind: "counter" }, "it goes into battle");
-        Check(c.OrderFormNow == Forms.OwnId, "and it is what his own order would teach");
-        var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
-        Check(back.Captain.OwnForm?.Name == c.Captain.OwnForm.Name && Forms.Has(Forms.OwnId), "it keeps through a save");
-
-        var l = Campaign.New(88);
-        l.Captain.AuraTier = 3;
-        l.StyleAfterBattle(new BattleResult(0, 60, Array.Empty<CompanyResult>(), LeaderFate.Unhurt, LeaderFate.Unhurt, 0, SaddleKills: 10, LanceHits: 20));
-        Check(l.Captain.OwnFormOffer.FirstOrDefault() == "charge" && l.MakeOwnForm("charge").Kind == "leap", "a lancer is offered his Charge, a leap");
-        var sworn = Campaign.New(89);
-        sworn.Captain.AuraTier = 3; sworn.Captain.Order = "rose";
-        sworn.StyleAfterBattle(fight);
-        Check(sworn.Captain.OwnFormOffer.Count == 0, "a sworn knight fights in his order's forms");
-    }
-
-    /// MA6 (4.5): each aspect moves its number and only that; a form takes one at rank 3, once, and the battle feels it.
-    static void AspectChanges()
-    {
-        string[] fields = { "Radius", "Range", "Duration", "Damage", "Shock", "Cooldown", "Aura", "MaxHit", "Count" };
-        float Get(FormDef f, string n) => Convert.ToSingle(typeof(FormDef).GetField(n)!.GetValue(f));
-        foreach (var a in Forms.Aspects)
-        {
-            var meant = fields.Where(n => Convert.ToSingle(typeof(AspectDef).GetField(n)!.GetValue(a)) != (n is "MaxHit" or "Count" ? 0 : 1)).ToList();
-            var f = Forms.All.Where(x => x.Kind == a.Kind).FirstOrDefault(x => meant.All(n => n is "MaxHit" or "Count" || Get(x, n) != 0));
-            Check(f != null && meant.Count > 0, $"aspect {a.Id} has a form whose number it moves");
-            if (f == null) continue;
-            var moved = fields.Where(n => MathF.Abs(Get(a.On(f), n) - Get(f, n)) > 1e-4f).ToList();
-            Check(moved.SequenceEqual(meant), $"aspect {a.Id} moves {string.Join(",", meant)} only ({string.Join(",", moved)})");
-        }
-        var c = Campaign.New(90);
-        c.Captain.AuraTier = 3;
-        c.Captain.Forms = new() { "aura_slash" };
-        Check(c.TakeAspect("aura_slash", "slash_wide") == "AT RANK III", "an aspect waits for rank III");
-        c.Captain.FormUses["aura_slash"] = Campaign.FormRankUses * 2;
-        Check(c.TakeAspect("aura_slash", "leap_far") != null, "only an aspect of its kind");
-        Check(c.TakeAspect("aura_slash", "slash_wide") == null && c.TakeAspect("aura_slash", "slash_far") != null, "one aspect, for good");
-        var b = new Battle(6, Armies.Standard(0), Armies.Standard(1), new BattleOptions { AuraTier = 3 }.WithCaptain(c.Captain));
-        Check(b.FormSlot[0] is { } s && MathF.Abs(s.Radius - Forms.Get("aura_slash").Radius * 1.5f) < 1e-4f, "the wide slash is wider in battle");
     }
 
     /// MA7 (docs/archive/MAGIC_AURA.md 4.6): at your wall, felling a champion of your tier breaks it on the spot: the tier rises in the
@@ -1056,7 +837,6 @@ public static partial class SelfTest
         c.AuraAfterBattle(fought, true, 0.5f);
         c.AuraAfterBattle(auto, true, 0.5f);
         Check(cap.AuraTier == 1 && !cap.AuraWall && cap.WallWins == 0, $"twelve wins (a fought one counting two) wake it (tier {cap.AuraTier}, {cap.WallWins})");
-        Check(cap.Forms.Contains("focus"), "and the first form comes with it");
         // Seasoning wakes only the first wall.
         cap.AuraWall = true; cap.AuraXp = Campaign.AuraNeeds[1];
         for (int i = 0; i < 30; i++) c.AuraAfterBattle(auto, true, 0.5f);
@@ -1078,65 +858,46 @@ public static partial class SelfTest
         Check(c.NearestTrials().Count == 0, "no wall, no card");
     }
 
-    /// The captain's paths (docs/archive/ARCANA.md AR6): chosen once when the aura wakes, each changes the battle through its own
-    /// system: the Sword's forms cost less, the Banner inspires from the first tier and further off, the Hearth's circle draws
-    /// half from the Tide near him, takes his aura and is anchored against backlash.
-    static void PathsDiffer()
+
+    /// docs/pre-demo/PATHS.md: the banner grows from battles won with the men kept alive, each tier offers one of two
+    /// gifts (an order's rank, both), they go into battle and work there, and an old road becomes banner tiers.
+    static void PathsGrow()
     {
-        Check(!Forms.Validate().Any(), "forms.json is valid: " + string.Join("; ", Forms.Validate()));
-        Check(!Forms.Generic.Any(f => f.Path != "") && Forms.OfPath("banner").Count() == 3 && Forms.OfPath("hearth").Count() == 3, "path forms are their path's alone");
-        var c = Campaign.New(130);
-        Check(c.ChoosePath("banner") == "YOUR AURA HAS NOT WOKEN", "no path before the aura wakes");
-        c.Captain.AuraTier = 1;
-        Check(c.ChoosePath("banner") == null && c.Captain.Path == "banner" && c.Captain.Forms.Contains("hold_fast") && !c.Captain.Forms.Contains("steady_them"), "the Banner: its first form at once");
-        Check(c.ChoosePath("sword") != null, "a path is chosen once");
-        c.Captain.AuraWall = true; c.BreakThrough("t"); c.Captain.AuraWall = true; c.BreakThrough("t");
-        Check(c.Captain.AuraTier == 3 && c.Captain.Forms.Contains("steady_them"), "its next form comes with the tier");
-        Check(new BattleOptions().WithCaptain(c.Captain).Path == "banner", "the path goes into battle");
+        Check(Gifts.All.Length == 20 && Enumerable.Range(1, 5).All(t => Gifts.At(Gifts.Blade, t).Length == 2 && Gifts.At(Gifts.Banner, t).Length == 2), "two choices at every tier of both paths");
+        var c = Campaign.New(140);
+        var cap = c.Captain;
+        Check(c.CannotChooseGift("marching_drum") != null, "no gift before the tier");
+        for (int i = 0; i < 20; i++) c.CommandAfterBattle(false, 0.5f, 1, true);
+        Check(cap.BannerTier == 0, "lost battles do not raise the banner");
+        c.CommandAfterBattle(true, 0.1f, 1, true);
+        Check(cap.BannerTier == 1, "a win with a full banner raises it");
+        for (int i = 0; i < 40; i++) c.CommandAfterBattle(true, 0.6f, 1, true);
+        Check(cap.BannerTier == 1, "but not a bloody one, above the first tier");
+        c.CommandAfterBattle(true, 0.1f, 1, true);
+        Check(cap.BannerTier == 2, "a clean win does");
+        Check(c.ChooseGift("marching_drum") == null && c.CannotChooseGift("steady_voice") == "YOU HAVE CHOSEN AT THIS TIER", "one of the two");
+        cap.Order = "rose"; cap.OrderRank = 2;
+        Check(c.ChooseGift("steady_voice") == null && c.ChooseGift("wide_banner") == null && c.CannotChooseGift("rally_cry") != null, "an order's rank allows both at one tier");
+        c.ChooseUsualGifts();
+        var o = new BattleOptions().WithCaptain(cap);
+        Check(o.BannerTier == 2 && o.Gifts.Contains("marching_drum"), "banner and gifts go into battle");
+        var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
+        Check(back.Captain.BannerTier == 2 && back.Captain.Gifts.SequenceEqual(cap.Gifts), "and are saved");
+        cap.Path = "hearth"; cap.BannerTier = 0; cap.AuraTier = 3;
+        Check(new Campaign(CampaignState.Deserialize(c.S.Serialize())).Captain is { BannerTier: 3, Path: "" }, "an old road becomes banner tiers");
 
-        // The Sword: forms cost less.
-        float Spent(string path)
+        float Edge(string gift)
         {
-            var b = Battle.Empty(131, new BattleOptions { AuraTier = 3, Forms = new[] { "focus" }, Path = path });
-            b.Player.Horse = null;
-            b.Input = new PlayerInput { Facing = MathHelper.PiOver2 };
-            b.Update(1 / 60f);
-            b.Aura = Battle.AuraMax; b.Surge = 0;
-            Press(b, 0);
-            return Battle.AuraMax - b.Aura;
+            var b = Battle.Empty(141, new BattleOptions { AuraTier = 3, Gifts = { gift } });
+            b.EnemyCaptain.Pos = new Vector2(0, 400);
+            b.Aura = 20;
+            Run(b, 5);
+            return b.Aura - 20;
         }
-        float plain = Spent(""), sword = Spent("sword");
-        Check(MathF.Abs(sword - plain * Battle.SwordThrift) < 0.6f, $"the Sword's forms cost less ({sword:0.0} of {plain:0.0})");
-
-        // The Banner: inspires at the first tier and further off.
-        bool Inspires(string path)
-        {
-            var (b, _) = FormField(132, 1, Array.Empty<string>());
-            b.Options.Path = path;
-            var own = b.AddSquad(0, Troops.Get("manor_foot"), 6, b.Player.Pos + new Vector2(-13, 0), 6, Vector2.UnitY);
-            own.Order = Order.Hold;
-            Run(b, 2);
-            return own.Timed.Any(t => t.Effect.Id == "inspired");
-        }
-        Check(Inspires("banner") && !Inspires(""), "a Banner captain inspires a company 13 m off at the first tier; others do not");
-
-        // The Hearth: the circle near him draws half, takes his aura, is anchored.
-        var (h, _) = FormField(133, 3, new[] { "lend_aura", "anchor" });
-        h.Options.Path = "hearth";
-        var near = h.AddSquad(0, Troops.Get("skalds"), 3, h.Player.Pos + new Vector2(-6, -4), 3, Vector2.UnitY);
-        var far = h.AddSquad(0, Troops.Get("skalds"), 3, h.Player.Pos + new Vector2(-80, -4), 3, Vector2.UnitY);
-        near.Order = far.Order = Order.Hold; near.HoldSpells = far.HoldSpells = true;
-        h.Update(1 / 60f);
-        var storm = Abilities.Get("storm");
-        Check(h.TideDraw(storm, 30, near) == h.TideDraw(storm, 30, far) * Battle.HearthDraw, "the circle near a Hearth captain draws half from the Tide");
-        near.Will = 10;
-        h.Aura = Battle.AuraMax;
-        Press(h, 0);
-        Check(near.Will > 40, $"Lend Aura fills the circle's Will ({near.Will:0})");
-        Check(!h.Anchored(near), "not anchored yet");
-        h.Aura = Battle.AuraMax;
-        Press(h, 1);
-        Check(h.Anchored(near) && !h.Anchored(far), "Anchor holds the working of the circle near him");
+        Check(Edge("second_wind") > Edge("hard_edge") * 1.3f, "Second Wind brings aura back faster");
+        var last = Battle.Empty(142, new BattleOptions { Gifts = { "last_breath" } });
+        var foe = last.AddSquad(1, Troops.Get("men_at_arms"), 1, last.Player.Pos + new Vector2(0, 1.2f), 1, -Vector2.UnitY).Units[0];
+        last.Kill(last.Player, foe);
+        Check(last.Player.Active && last.Player.Hp == 25, "Last Breath leaves them standing once");
     }
 }
-

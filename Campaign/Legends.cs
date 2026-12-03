@@ -69,7 +69,7 @@ public sealed partial class Campaign
         new("remembered",     "company", "REMEMBERED DEAD",     "the Mourner",      "heart",  2, "HONOUR A TEN-BATTLE VETERAN WHO FELL UNDER YOU"),
         // Arcana & Orders
         new("awakened",       "arcana",  "THE AWAKENED",        "the Kindled",      "star",   2, "KINDLE YOUR AURA OR ENTER A KNIGHT ORDER"),
-        new("order_founder",  "arcana",  "FOUNDER OF THE ORDER","the Grand Master", "sun",    4, "FOUND YOUR OWN KNIGHT ORDER OR FORGE A FORM"),
+        new("order_founder",  "arcana",  "FOUNDER OF THE ORDER","the Grand Master", "sun",    4, "FOUND YOUR OWN KNIGHT ORDER"),
     };
 
     static readonly Dictionary<string, VerseDef> VerseById = AllVerses.ToDictionary(v => v.Id);
@@ -155,8 +155,8 @@ public sealed partial class Campaign
             RecordVerse("remembered", here, Player.Pos, $"{fallen.Name} fell after {fallen.Battles} battles and was remembered.", fallen.Name, fallen.Id);
         if (Captain.AuraTier >= 1 || Captain.Order != "")
             RecordVerse("awakened", here, Player.Pos, Captain.Order != "" ? "Took the vows of a knightly order." : "Kindled the aura within.");
-        if (S.OwnOrder != null || Captain.OwnForm != null)
-            RecordVerse("order_founder", here, Player.Pos, S.OwnOrder != null ? $"Founded the {S.OwnOrder.Name}." : "Forged a battle form of your own.");
+        if (S.OwnOrder != null)
+            RecordVerse("order_founder", here, Player.Pos, S.OwnOrder != null ? $"Founded the {S.OwnOrder.Name}." : "Founded an order.");
     }
 
     /// Up to `max` unearned Verses, prioritizing pillars the player has not yet touched.

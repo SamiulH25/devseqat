@@ -1257,8 +1257,9 @@ sealed partial class ScreenHost : Game
                 Shot("campaign-hall");
                 break;
             case 54:
-                // The captain sheet with a woken aura at a wall (docs/archive/ARCANA.md AR1, AR6): the path to choose and the trial card.
-                c.Captain.AuraTier = 1; c.Captain.AuraWall = true; c.Captain.AuraXp = Campaign.AuraNeeds[1]; c.Captain.Path = "";
+                // The captain sheet with a woken aura at a wall (docs/archive/ARCANA.md AR1, AR6): the gifts to choose and the trial card.
+                c.Captain.AuraTier = 1; c.Captain.AuraWall = true; c.Captain.AuraXp = Campaign.AuraNeeds[1];
+                c.Captain.BannerTier = 2; c.Captain.BannerXp = 20; c.Captain.Gifts = new() { "hard_edge", "marching_drum" };
                 map.Stage("skills");
                 Shot("campaign-aura");
                 break;

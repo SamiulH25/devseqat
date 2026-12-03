@@ -327,12 +327,11 @@ public static class Rules
         o.Renown = c.Renown;
         o.Wounds = c.Wounds.ToHashSet();
         o.AuraTier = Math.Max(0, c.AuraTier - (c.Wounds.Contains("core") ? 1 : 0)); // a cracked core holds you a tier down (K5)
-        o.Forms = c.Forms.Where(id => Forms.Has(id) || id == Forms.OwnId && c.OwnForm != null).ToArray();
-        o.FormRanks = c.Forms.ToDictionary(id => id, id => Campaign.FormRank(c, id));
-        o.FormAspects = new Dictionary<string, string>(c.FormAspects);
-        o.OwnForm = c.OwnForm;
+        o.BannerTier = c.BannerTier;
+        o.Gifts = c.Gifts.ToHashSet();
+        o.BlackFlame = c.Pact;
+        o.Motif = c.Pact ? "hollow" : c.Order;
         o.AtWall = c.AuraWall;
-        o.Path = c.AuraTier > 0 ? c.Path : ""; // the path walked (docs/archive/ARCANA.md AR6)
         o.CaptainRoad = c.Road;
         o.PlayerType = CaptainType(c);
         o.PlayerSide = c.Kit.Side != "" ? CaptainType(c, side: true) : null;

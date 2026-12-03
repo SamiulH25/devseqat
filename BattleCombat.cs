@@ -464,13 +464,6 @@ public partial class Battle
         if (ranged && t.Squad?.Formation == Formation.Loose && rng.NextSingle() < 0.3f) return true; // open ranks: the arrow finds a gap
         if (t.IsPlayer)
         {
-            if (facing && Guarding) // Unbroken Wall (K2): nothing from the front gets through
-            {
-                if (!ranged && !lance) Stagger(a, 0.8f);
-                Sound(ranged ? Cue.ArrowShield : ShieldCue(t), t.Pos, priority: true);
-                PlayerHit = ("UNBROKEN", Time);
-                return true;
-            }
             if (facing && t.Action == UnitAction.Block)
             {
                 // Matching the incoming direction just as the blow comes is a parry: free, and it throws the attacker off balance.
@@ -481,8 +474,7 @@ public partial class Battle
                     RiposteUntil = Time + RiposteTime * (Perk("Champion") ? 1.5f : 1); // the opening: a swing started now is quick and hard to stop (P2)
                     Parries++;
                     AwardBattleSkill("Arms", 0.22f);
-                    CounterStrike(t, a);
-                    PlayerHit = (Countering ? "PARRY! COUNTER" : "PARRY! RIPOSTE", Time);
+                    PlayerHit = ("PARRY! RIPOSTE", Time);
                     Sound(Cue.ParrySteel, t.Pos, priority: true);
                     Flash("parry", (a.Pos + t.Pos) * 0.5f, 1.2f, t.Team, "parry");
                     return true;
@@ -661,8 +653,7 @@ public partial class Battle
         float mult = saddle * officer * tacFlank * (a.Avenging ? 1.1f : 1) * (t.Avenging ? 1.1f : 1) * (1 + a.VeteranBonus + (a.Armed ? 0.15f : 0)) * (1 + a.Mods.Damage + fury + headsman) * (1 + speed) * (1 + high) * (side == Side.Rear ? 1.5f : side == Side.Flank ? 1.2f : 1) * (t.Mounted ? a.Type.VsMounted * (a.Squad?.Company?.VsMounted ?? 1) : 1)
             * (t.Type.Wild ? a.Type.VsMonster : 1)  // monster hunters
             * (ranged && t.Type.Has("bones") ? 0.3f : 1) // arrows pass between a skeleton's ribs
-            * (a.IsPlayer && AuraBlade && !ranged || FoeBlade(a, ranged) ? BladeDamage : 1) // the aura blade (K1; a champion's, K6)
-            * (a.IsPlayer && edgeLeft > 0 && !ranged ? 1 + edgeK : 1) // Thorn Edge (K2)
+            * (a.IsPlayer && AuraBlade && !ranged || FoeBlade(a, ranged) ? BladeBite(a) : 1) // the aura blade (K1; a champion's, K6)
             * ClashMult(a, t) // a clash of champions (MA7)
             * (a.Type.Wild ? BeastBlow(a) : 1); // a wounded bear's rage (BattleMonsters.cs)
         if (t.Squad != null) t.Squad.HitsTaken++;
@@ -692,7 +683,7 @@ public partial class Battle
         }
         float crushPierce = !ranged && IsCrushWeapon(a) ? 0.15f : 0f;
         bool foeBlade = FoeBlade(a, ranged);
-        float pierce = MathF.Min(0.9f, a.Type.Pierce + crushPierce + (a.IsPlayer && AuraBlade && !ranged || foeBlade ? BladePierce : 0) + (a.IsPlayer && edgeLeft > 0 && !ranged ? 0.9f : 0));
+        float pierce = MathF.Min(0.9f, a.Type.Pierce + crushPierce + (a.IsPlayer && AuraBlade && !ranged || foeBlade ? BladePierce : 0));
         float real = Damage(a, t, dmg * mult * poleMult, side == Side.Rear ? 4 : side == Side.Flank ? 1.5f : 0, pierce, ranged, BlowOf(a, ranged, lance)); // maces, axes, bolts and the aura blade bite through armour
         if (a.IsPlayer && !ranged && AuraBlade) BladeMarks(t); // breaks a working, leaves craft marks (MA5)
         if (a.IsPlayer && !ranged) BladeLanded();
@@ -853,7 +844,9 @@ public partial class Battle
             PlayerHit = ("BACK ON YOUR FEET", Time);
             return;
         }
+        if (LastBreath(t)) return;
         if (LastStand(t, killer)) return; // P6
+        Reaped(killer);
         bool wasMounted = t.Mounted;
         t.Dead = true;
         FellFromRanks(t);

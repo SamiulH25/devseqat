@@ -156,8 +156,6 @@ partial class BattleScreen
             Bash = ctl.Pressed(Act.Bash),
             Swap = ctl.Pressed(Act.SwapWeapon) || capPending == Hud.CapCmd.Swap,
             Aura = IsActive && !wheelOpen && !capWheel && ctl.Down(Act.AuraBlade),
-            Form1 = ctl.Pressed(Act.Form1) || capPending == Hud.CapCmd.Form1, Form2 = ctl.Pressed(Act.Form2) || capPending == Hud.CapCmd.Form2,
-            Form3 = ctl.Pressed(Act.Form3) || capPending == Hud.CapCmd.Form3, Great = ctl.Pressed(Act.GreatForm) || capPending == Hud.CapCmd.Great,
             Relic = ctl.Pressed(Act.Relic) || capPending == Hud.CapCmd.Relic,
         };
         capPending = null;

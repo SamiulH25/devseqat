@@ -30,24 +30,23 @@ public partial class Battle
 
     /// The pool that matters (docs/archive/MAGIC_AURA.md 4.1): aura comes back slowly out of a fight and twice as fast standing still
     /// with no foe near; at full, blows you land bank a surge that your next form spends first; spent, your blows and breath fail.
-    public const float RegenOut = 1, RegenStill = 2, StillFoe = 30, SurgeMax = 20, SurgePerBlow = 4, SpentBlow = 0.9f, SpentBreath = 0.75f;
-    /// Aura banked over the top (0-SurgeMax), spent first by a form.
-    public float Surge;
+    public const float RegenOut = 1, RegenStill = 2, StillFoe = 30, SpentBlow = 0.9f, SpentBreath = 0.75f;
     /// Your blows while spent.
-    float SpentEdge => Spent ? SpentBlow : 1;
+    float SpentEdge => Spent && !Has("unbroken_core") ? SpentBlow : 1;
 
-    /// Your men see your aura (4.2): from tier 2, fighting within this of one of your companies, it takes heart.
-    public const float InspireRadius = 10, InspireTier = 2;
+    /// Your men see your aura (4.2): from aura tier 2, or with any banner, fighting near one of your companies it takes heart.
+    public const float InspireRadius = LeadReach, InspireTier = 2;
     static readonly AbilityDef Inspired = new() { Id = "inspired", Name = "Inspired", Icon = "star", Kind = "buff", Effect = "inspired", Duration = 1.5f, Radius = InspireRadius, Tradition = "arms" };
     float inspireTick;
 
     void UpdateAura(Unit p, bool hold, float dt)
     {
-        if (AuraTier <= 0) return;
         bool fighting = Time - lastFought < 4;
+        Inspire(p, fighting, dt);
+        if (AuraTier <= 0) return;
         // A burning blade takes, it does not gather; a Master's aura comes back as he fights (K5).
         bool still = !fighting && p.Vel.LengthSquared() < 0.25f && p.EnemyDist > StillFoe;
-        if (!AuraBlade) Aura = MathF.Min(AuraMax, Aura + (fighting ? (AuraTier >= 4 ? 1.5f : 0.5f) : still ? RegenStill : RegenOut) * dt);
+        if (!AuraBlade) Aura = MathF.Min(AuraMax, Aura + (fighting ? (AuraTier >= 4 ? 1.5f : 0.5f) : still ? RegenStill : RegenOut) * RegenScale * dt);
         if (hold && AuraTier >= 2 && !AuraBlade && Aura >= AuraLow && p.Active && Time >= QuenchedUntil)
         {
             AuraBlade = true;
@@ -55,9 +54,8 @@ public partial class Battle
             Sound(Cue.AuraIgnite, p.Pos, priority: true);
         }
         if (AuraBlade && (!hold || Aura <= 0 || !p.Active)) AuraBlade = false;
-        if (AuraBlade) Aura = MathF.Max(0, Aura - BladeDrain * dt);
+        if (AuraBlade) Aura = MathF.Max(0, Aura - BladeBurn * dt);
         Presence(p, dt);
-        Inspire(p, fighting, dt);
     }
 
     /// Your companies near you while you fight take heart from your aura (tier 2+, not spent).
@@ -66,9 +64,11 @@ public partial class Battle
         inspireTick += dt;
         if (inspireTick < 0.5f) return;
         inspireTick = 0;
-        if (AuraTier < InspireFrom || Spent || !fighting || !p.Active) return; // the Banner inspires from the first tier, further off (BattlePaths.cs)
+        bool aura = AuraTier >= InspireTier && !Spent;
+        if (!(aura || BannerTier > 0) || !fighting || !p.Active) return;
+        RallyCry(p);
         foreach (var s in Squads)
-            if (s.Team == p.Team && s.Alive > 0 && Vector2.Distance(s.Center, p.Pos) < InspireReach + s.Radius) AddTimed(s, Inspired, 1);
+            if (s.Team == p.Team && s.Alive > 0 && Vector2.Distance(s.Center, p.Pos) < InspireReach + s.Radius) LayBanner(s, Options.Gifts);
     }
 
     /// A Master's presence (tier 4+, not spent, K5): foes within reach lose heart, your own men near you steady. It can
@@ -96,9 +96,11 @@ public partial class Battle
     /// Your blow lands with the blade lit: its cost.
     void BladeLanded()
     {
-        if (AuraTier > 0 && !AuraBlade && Aura >= AuraMax) Surge = MathF.Min(SurgeMax, Surge + SurgePerBlow); // fighting well at full banks the overflow
-        if (AuraBlade) { Aura = MathF.Max(0, Aura - BladeHitCost); Flash("blade", Player.Pos + Player.Dir * Player.Type.Reach, 1, 0); }
-        if (edgeLeft > 0) edgeLeft--; // Thorn Edge (K2): one blow spent
+        if (!AuraBlade) return;
+        Aura = MathF.Max(0, Aura - BladeHitCost);
+        Flash("blade", Player.Pos + Player.Dir * Player.Type.Reach, 1, 0);
+        if (Options.BlackFlame) CorruptionRaised += 0.15f;
+        StormBlade(Player);
     }
 
     /// Aura armour (tier 3+): the share of a blow on you that aura takes instead of flesh, paid from the pool.
@@ -106,7 +108,7 @@ public partial class Battle
     {
         if (a.IsPlayer || t.IsPlayer) lastFought = Time;
         if (!t.IsPlayer || AuraTier < 3 || Spent) return real;
-        float soaked = real * (ranged ? ArrowSoak : ArmourSoak);
+        float soaked = real * SoakShare(ranged);
         Flash("soak", t.Pos, 1, t.Team);
         Aura = MathF.Max(0, Aura - soaked * SoakCost);
         return real - soaked;

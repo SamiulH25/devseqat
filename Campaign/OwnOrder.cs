@@ -31,10 +31,6 @@ public sealed partial class Campaign
         return rest.StartsWith("Order", StringComparison.OrdinalIgnoreCase) ? rest : $"Order of the {rest}";
     }
 
-    /// The form your order would teach: your own form (MA6), else your great form, else your highest form in a slot (never the Black Flame's).
-    public string OrderFormNow => SlottedForms(Captain).Where(Forms.Has).Select(Forms.Get).Where(f => f.Order != "hollow")
-        .OrderByDescending(f => f.Id == Forms.OwnId).ThenByDescending(f => f.Great).ThenByDescending(f => f.Tier).Select(f => f.Id).FirstOrDefault() ?? "";
-
     /// Found your order from your company (the legend's, else your best), with a creed of three vows.
     public string? FoundOrder(IEnumerable<string> vows)
     {
@@ -42,7 +38,7 @@ public sealed partial class Campaign
         var v = vows.Distinct().ToList();
         if (v.Count != 3 || !v.All(KnightOrders.VowKinds.Contains)) return "CHOOSE THREE VOWS FOR ITS CREED";
         var co = LegendCompany ?? BestCompany!;
-        S.OwnOrder = new FoundedOrder { Name = OrderNameOf(co.Name), Company = co.Name, Vows = v, Form = OrderFormNow, Day = Day };
+        S.OwnOrder = new FoundedOrder { Name = OrderNameOf(co.Name), Company = co.Name, Vows = v, Day = Day };
         Captain.Renown += 25;
         Deed($"You found the {S.OwnOrder.Name} from {co.Name}. You are its first grand master.", "orders_founded");
         AudioEngine.Current?.PlayStinger("sting_found_order");
@@ -81,8 +77,7 @@ public sealed partial class Campaign
         LogYours($"You {what}, and your own creed forbids it. Your knights saw.");
     }
 
-    /// Handing over (L8): the new captain is another man. His aura is a tier below yours if he leads your order (with the
-    /// form it teaches), two below if there is none, never below his own. Your flame, oaths, rival and cracked core stay with you.
+    /// Handing over (L8): the new captain is another man. His aura is a tier below yours if he leads your order (and a banner a tier below), two below if there is none, never below his own. Your flame, oaths, rival and cracked core stay with you.
     void HandOnAura(Character heir)
     {
         var own = S.OwnOrder;
@@ -99,11 +94,10 @@ public sealed partial class Campaign
         Captain.Rival = -1;
         Captain.Wounds.Remove("core");
         Captain.CoreUntil = 0;
-        Captain.Forms.Clear();
-        Captain.FormUses.Clear();
-        LearnForms();
+        Captain.BannerTier = Math.Max(0, Captain.BannerTier - (own != null ? 1 : 2));
+        Captain.BannerXp = 0;
+        Captain.Gifts.RemoveAll(id => Gifts.Find(id) is not Gift g || PathTier(g.Path) < g.Tier);
         if (own == null) return;
-        if (own.Form != "") LearnForm(own.Form);
         own.Masters++;
         Deed($"{heir.Name} is the {own.Name}'s grand master now.", "");
     }

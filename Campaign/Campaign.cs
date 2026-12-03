@@ -55,13 +55,12 @@ public sealed partial class Campaign
         Map = map ?? WorldMap.Generate(state.Seed, state.MapExtent, state.Layout, state.DataRealms);
         rng = new Rng(state);
         Factions.Bind(S.Factions);
-        RegisterOwnForm(); // your own form is made in play (MA6)
         MigrateGear();
         foreach (var d in S.Divisions) d.Goal = Ironfield.Goal.FromName(d.Goal).Name; // old goal names to posts (OF6)
         BindVillages(); // HD3: each village's holder, once (old saves too)
         FillNatures();
         SergeantsRejoin();
-        LearnForms();
+        EnsurePaths();
         SyncOrders();
         MigrateSkills();
         EnsureHouses();

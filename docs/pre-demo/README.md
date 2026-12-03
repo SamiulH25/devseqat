@@ -6,7 +6,7 @@ ships, its "As built" note goes at its end and it moves to `docs/archive/`. Idea
 | Plan | What it covers |
 |---|---|
 | [`THIRD_PERSON.md`](THIRD_PERSON.md) | Third-person animation as immersive as first person: captures, contact, weight, blow paths, camera, saddle, then the soldiers (TP0-TP6; built, awaiting the owner's call) |
-| [`PATHS.md`](PATHS.md) | Aura and magic as paths of progression (PA0-PA8: Blade and Banner, forms removed; nothing built) |
+| [`PATHS.md`](PATHS.md) | Aura and magic as paths of progression (Blade and Banner, forms removed; built 2026-12-02) |
 | [`NOBILITY.md`](NOBILITY.md) | Common and noble troop trees, esquires, knighting a named man (N1-N5; N1-N2 built, N3-N5 open) |
 | [`SIEGES.md`](SIEGES.md) | The siege overhaul: the real place as the field, capture points, layered defence, sallies, relief and terms (SE1-SE10; nothing built) |
 | [`EVENTS.md`](EVENTS.md) | The events rework: storylets with conditions and a cast, a pacing director, choices with checks and an outcome page, the parchment book, new content (EV0-EV7; nothing built) |

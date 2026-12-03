@@ -199,57 +199,52 @@ partial class MapScreen
         // The trial card (docs/archive/ARCANA.md AR1): every way through the wall, and where to find it now.
         foreach (var trial in C.NearestTrials())
             foreach (var l in ui.Wrap(trial, c.Width - ui.U(8))) { ui.Text(l, c.X + ui.U(8), y, Style.Text * 0.9f, 1); y += ui.U(11); }
-        return FormList(c, OwnFormBlock(c, FlameBlock(c, PathBlock(c, y))));
+        return FlameBlock(c, PathBlock(c, y));
     }
 
-    /// The path the aura walks (docs/archive/ARCANA.md AR6): three buttons once it wakes, then the path chosen and what it gives.
+    /// The two paths (docs/pre-demo/PATHS.md): the banner's tier and progress, then the gifts held, and where a choice is
+    /// open the two to choose between. Returns the next y.
     int PathBlock(Rectangle c, int y)
     {
         var cap = C.Captain;
-        if (cap.AuraTier < 1) return y;
-        y += ui.U(2);
-        if (cap.Path != "")
+        y += ui.U(4);
+        ui.Text("BANNER", c.X, y, Style.Dim, 1);
+        ui.TextR(Campaign.BannerName(cap.BannerTier).ToUpperInvariant(), c.Right, y, cap.BannerTier > 0 ? Kit.Gilt : Style.Dim, 1); y += ui.U(11);
+        if (cap.BannerTier < Gifts.Top)
         {
-            foreach (var l in ui.Wrap(Campaign.PathLine(cap.Path), c.Width)) { ui.Text(l, c.X, y, Style.Aura, 1); y += ui.U(11); }
-            return y + ui.U(2);
+            ui.Pips(new Rectangle(c.X, y, c.Width, ui.U(7)), cap.BannerXp / Campaign.BannerNeeds[cap.BannerTier], Kit.Gilt, 10); y += ui.U(10);
+            foreach (var l in ui.Wrap(Campaign.BannerTrial(cap.BannerTier), c.Width)) { ui.Text(l, c.X, y, Style.Dim * 0.8f, 1); y += ui.U(11); }
         }
-        ui.Text("CHOOSE YOUR PATH (ONCE):", c.X, y, Kit.Gilt, 1); y += ui.U(12);
-        int w = (c.Width - ui.U(8)) / 3;
-        for (int i = 0; i < Forms.Paths.Length; i++)
+        foreach (var path in new[] { Gifts.Blade, Gifts.Banner })
         {
-            string path = Forms.Paths[i];
-            var b = new Rectangle(c.X + i * (w + ui.U(4)), y, w, ui.U(20));
-            if (ui.Button(b, path.ToUpperInvariant(), true)) note = C.ChoosePath(path) ?? "";
-            if (b.Contains(ui.Mouse)) ui.Tooltip(b.Center.X, b.Y - ui.U(2), path.ToUpperInvariant(), ui.Wrap(Campaign.PathLine(path), ui.U(260)).ToArray());
+            if (C.PathTier(path) == 0) continue;
+            y += ui.U(3);
+            ui.Text(path == Gifts.Blade ? "GIFTS OF THE BLADE" : "GIFTS OF THE BANNER", c.X, y, path == Gifts.Blade ? Style.Aura : Kit.Gilt, 1); y += ui.U(11);
+            int w = (c.Width - ui.U(18)) / 2, h = ui.U(13);
+            // Chosen gifts in a line or two; a row of buttons only where a choice is still open, so ten tiers fit.
+            var open_ = Enumerable.Range(1, C.PathTier(path)).Where(t => Gifts.At(path, t).Any(g => C.CannotChooseGift(g.Id) == null)).ToList();
+            var held = cap.Gifts.Select(Gifts.Find).Where(g => g?.Path == path).OrderBy(g => g!.Tier).Select(g => g!.Name.ToUpperInvariant()).ToList();
+            if (held.Count > 0) foreach (var l in ui.Wrap(string.Join(", ", held), c.Width)) { ui.Text(l, c.X, y, Style.Text, 1); y += ui.U(11); }
+            foreach (int tier in open_)
+            {
+                if (y > c.Bottom - h) break;
+                ui.Text(Style.Numerals[tier], c.X, y + ui.U(3), Style.Dim, 1);
+                var pair = Gifts.At(path, tier);
+                for (int i = 0; i < pair.Length; i++)
+                {
+                    var g = pair[i];
+                    var b = new Rectangle(c.X + ui.U(14) + i * (w + ui.U(4)), y, w, h);
+                    bool taken = cap.Gifts.Contains(g.Id), open = C.CannotChooseGift(g.Id) == null, over = ui.Hover(b);
+                    ui.Rect(b, taken ? Kit.Gilt * 0.18f : Color.White * (over && open ? 0.1f : 0.04f));
+                    ui.Frame(b, taken ? Kit.Gilt : open ? Kit.Gilt * 0.6f : Color.Black * 0.5f, ui.U(1));
+                    ui.TextFit(g.Name.ToUpperInvariant(), b.X + ui.U(3), b.Y + ui.U(3), w - ui.U(6), taken ? Kit.Gilt : open ? Style.Text : Style.Dim * 0.6f, 1);
+                    if (over) ui.Tooltip(b.Center.X, b.Y - ui.U(2), g.Name.ToUpperInvariant(), ui.Wrap(g.Line.ToUpperInvariant() + (taken ? " YOURS." : open ? " CLICK TO TAKE, FOR GOOD." : ""), ui.U(200)).ToArray());
+                    if (open && ui.Clicked(b)) { note = C.ChooseGift(g.Id) ?? $"{g.Name.ToUpperInvariant()} TAKEN"; Ui.OnClick?.Invoke(); }
+                }
+                y += h + ui.U(2);
+            }
         }
-        return y + ui.U(26);
-    }
-
-    /// Your own form on offer (docs/archive/MAGIC_AURA.md 4.4): the two styles you fight in most, one button each. Returns the next y.
-    int OwnFormBlock(Rectangle c, int y)
-    {
-        var cap = C.Captain;
-        if (cap.OwnFormOffer.Count == 0 && cap.OwnForm == null && cap.Order == "" && cap.Forsworn.Count == 0 && cap.AuraTier > 0)
-        {
-            // The road to your own form (MA9): how far the tally has come, and what else it needs.
-            float t = cap.StyleTally.Values.Sum();
-            string top = cap.StyleTally.Count == 0 ? "" : $" MOSTLY {Campaign.Styles.First(s => s.Style == cap.StyleTally.MaxBy(kv => kv.Value).Key).Word.ToUpperInvariant()}.";
-            string line = $"YOUR STYLE: {MathF.Min(t, Campaign.OwnFormAt):0} OF {Campaign.OwnFormAt:0} TOWARD A FORM OF YOUR OWN.{top}" + (cap.AuraTier < 3 ? " AT AURA EXPERT." : "");
-            foreach (var l in ui.Wrap(line, c.Width)) { ui.Text(l, c.X, y, Style.Dim * 0.8f, 1); y += ui.U(11); }
-            return y + ui.U(2);
-        }
-        if (cap.OwnFormOffer.Count == 0 || !C.MayMakeForm) return y;
-        ui.Text("A FORM OF YOUR OWN", c.X, y, Style.Aura, 1); y += ui.U(11);
-        int w = (c.Width - ui.U(6)) / 2, h = ui.U(18);
-        for (int i = 0; i < cap.OwnFormOffer.Count; i++)
-        {
-            string style = cap.OwnFormOffer[i];
-            var f = C.MakeOwnForm(style);
-            var b = new Rectangle(c.X + i * (w + ui.U(6)), y, w, h);
-            if (ui.Button(b, ui.Fit(f.Name.ToUpperInvariant(), w - ui.U(8)), true)) note = C.ChooseOwnForm(style) ?? "";
-            if (ui.Hover(b)) ui.Tooltip(b.Center.X, b.Y - ui.U(2), f.Name.ToUpperInvariant(), ui.Wrap(f.Line.ToUpperInvariant() + " YOUR ORDER WOULD TEACH IT. YOU CHOOSE ONCE.", ui.U(180)).ToArray());
-        }
-        return y + h + ui.U(6);
+        return y;
     }
 
     /// The Black Flame (docs/archive/KNIGHT_ORDERS.md 7, K7): corruption, and the buttons to burn through a wall or purge it. Returns the next y.
@@ -272,50 +267,10 @@ partial class MapScreen
         string? purge = C.CannotPurge();
         var pr = new Rectangle(c.Right - w, y, w, h);
         if (ui.Button(pr, "PURGE IT", purge == null)) note = C.Purge() ?? "";
-        if (ui.Hover(pr)) ui.Tooltip(pr.Center.X, pr.Y - ui.U(2), "PURGE THE FLAME", ui.Wrap($"ONCE ONLY. THE PACT AND ITS FORMS GO, CORRUPTION FALLS BY {Campaign.PurgeOff:0}, AND YOUR AURA DROPS A TIER. {purge ?? "YOU CAN DO IT NOW"}.", ui.U(180)).ToArray());
+        if (ui.Hover(pr)) ui.Tooltip(pr.Center.X, pr.Y - ui.U(2), "PURGE THE FLAME", ui.Wrap($"ONCE ONLY. THE PACT GOES, CORRUPTION FALLS BY {Campaign.PurgeOff:0}, AND YOUR AURA DROPS A TIER. {purge ?? "YOU CAN DO IT NOW"}.", ui.U(180)).ToArray());
         return y + h + ui.U(6);
     }
 
-    /// The forms you know (K2): those in battle slots with their keys, the rest dim. Click one to put it in the first slot.
-    int FormList(Rectangle c, int y)
-    {
-        var cap = C.Captain;
-        if (cap.Forms.Count == 0) return y;
-        var slotted = Campaign.SlottedForms(cap);
-        var keys = new[] { Act.Form1, Act.Form2, Act.Form3 };
-        int n = 0;
-        foreach (var id in cap.Forms.Where(Forms.Has))
-        {
-            if (y > c.Bottom - ui.U(24)) break;
-            var f = Forms.Get(id);
-            bool on = slotted.Contains(id);
-            string key = !on ? "" : f.Great ? ctl.Name(Act.GreatForm) : ctl.Name(keys[Math.Min(2, n++)]);
-            var row = new Rectangle(c.X, y - ui.U(1), c.Width, ui.U(11));
-            bool hover = ui.Hover(row);
-            if (hover) ui.Rect(row, Kit.Mul(Style.Aura, 0.15f));
-            ui.Text(key, c.X, y, Kit.Gilt, 1);
-            int rank = Campaign.FormRank(cap, id);
-            string asp = cap.FormAspects.TryGetValue(id, out var aid) && Forms.Aspect(aid) is { } ad ? $" ({ad.Name.ToUpperInvariant()})" : "";
-            ui.TextFit($"{f.Name.ToUpperInvariant()}{(rank > 1 ? $" {Style.Numerals[rank]}" : "")}{asp}", c.X + ui.U(14), y, c.Width - ui.U(40), on ? Style.Aura : Style.Dim, 1);
-            ui.TextR($"{f.Aura * (C.Captain.Path == "sword" ? Battle.SwordThrift : 1):0}", c.Right, y, Style.Dim, 1);
-            if (hover) ui.Tooltip(row.Center.X, row.Y - ui.U(2), f.Name.ToUpperInvariant(), ui.Wrap(f.Line.ToUpperInvariant() + (on ? "" : " CLICK TO PUT IT IN THE FIRST SLOT."), ui.U(180)).ToArray());
-            if (ui.Clicked(row)) note = C.SlotForm(id) ?? "";
-            y += ui.U(12);
-            var aspects = Forms.AspectsFor(f).ToList();
-            if (aspects.Count == 2 && C.CannotTakeAspect(id, aspects[0].Id) == null && y < c.Bottom - ui.U(30))
-            {
-                int aw = (c.Width - ui.U(20)) / 2;
-                for (int i = 0; i < 2; i++)
-                {
-                    var b = new Rectangle(c.X + ui.U(14) + i * (aw + ui.U(6)), y, aw, ui.U(14));
-                    if (ui.Button(b, ui.Fit(aspects[i].Name.ToUpperInvariant(), aw - ui.U(6)), true)) note = C.TakeAspect(id, aspects[i].Id) ?? "";
-                    if (ui.Hover(b)) ui.Tooltip(b.Center.X, b.Y - ui.U(2), $"{f.Name.ToUpperInvariant()}: {aspects[i].Name.ToUpperInvariant()}", ui.Wrap(aspects[i].Line.ToUpperInvariant() + " FOR GOOD: ONE OF THE TWO.", ui.U(180)).ToArray());
-                }
-                y += ui.U(17);
-            }
-        }
-        return y + ui.U(4);
-    }
 
     /// The captain's record: days, fights, kills, holdings, health, and how each skill rises.
     void CaptainRecord(Rectangle c)
@@ -343,6 +298,7 @@ partial class MapScreen
         ui.TextR(hurt > 0 ? $"WOUNDED {hurt:0.0} DAYS" : "HALE", c.Right, y, hurt > 0 ? Style.Warn : Style.Ok, 1); y += ui.U(11);
         ui.Gauge(new Rectangle(c.X, y, c.Width, ui.U(7)), hurt > 0 ? 0.35f : 1, hurt > 0 ? Style.Warn : Style.Ok); y += ui.U(16);
         y = AuraBlock(c, y);
+        if (y > c.Bottom - ui.U(36)) return; // a long trial card and both trees fill the column
         ui.Divider(c.X, y, c.Width, Kit.Gilt * 0.6f); y += ui.U(12);
         ui.Text("PERKS TAKEN", c.X, y, Kit.Gilt, 1); y += ui.U(13);
         foreach (var id in cap.Perks)

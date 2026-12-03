@@ -13,15 +13,13 @@ partial class BattleScreen
     bool leftFoot;
     float clashSpark, chargeLook, warpNow;
 
-    /// The order whose aura you carry (its forms), or "".
+    /// The order whose aura you carry, or "".
     string AuraOrder
     {
         get
         {
             if (battle.Mad) return "hollow";
-            foreach (var id in battle.Options.Forms)
-                if (Forms.Has(id) && Forms.Get(id).Order is { Length: > 0 } o) return o;
-            return "";
+            return battle.Options.Motif;
         }
     }
 

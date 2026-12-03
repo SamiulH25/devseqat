@@ -66,7 +66,7 @@ public sealed partial class Campaign
         ["trait"] = new(true, (c, _, a) => B01(c.Me.Traits.Contains(a))),
         ["skill"] = new(true, (c, _, a) => c.Skill(a)),
         ["origin"] = new(true, (c, _, a) => B01(c.Captain.Birth == a || c.Captain.Origin == a)),
-        ["path"] = new(true, (c, _, a) => B01(c.Captain.Path == a)),
+        ["path"] = new(true, (c, _, a) => B01(a == Gifts.Blade ? c.Captain.AuraTier > 0 : c.Captain.BannerTier > 0)),
         ["sworn"] = new(false, (c, _, _) => B01(c.Captain.Order != "")),
         ["aura"] = new(false, (c, _, _) => c.Captain.AuraTier),
         ["wall"] = new(false, (c, _, _) => B01(c.Captain.AuraWall)),

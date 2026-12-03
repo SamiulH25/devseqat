@@ -241,8 +241,7 @@ sealed partial class MapScreen
         LaterTips();
         // The arcane (docs/archive/ARCANA.md AR1-AR6).
         if (C.Captain.AuraWall) Tips.Show("aura_wall", $"Your aura stands at a wall: it grows no more until a trial breaks it.\nThe captain sheet ({ctl.First(Act.SkillsScreen)}) lists each trial and where to find one now.");
-        if (C.Captain.AuraTier >= 1 && C.Captain.Path == "") Tips.Show("aura_path", $"Your aura has woken. Choose its path on the captain sheet ({ctl.First(Act.SkillsScreen)}), once:\nthe Sword (forms), the Banner (your men) or the Hearth (your circle of mages).");
-        if (C.Circle is CompanyRecord circle && circle.Doctrine == "") Tips.Show("doctrine", $"Your circle can take a doctrine in its spellbook ({ctl.First(Act.PartyScreen)}, click the circle's roll):\nits spells cost less Will, and it may learn its doctrine's own.");
+        if (C.GiftWaiting) Tips.Show("aura_path", $"A gift waits on the captain sheet ({ctl.First(Act.SkillsScreen)}): at each tier of the Blade (your aura) or the Banner\n(your men) you take one of two, for good.");
         if (C.TideAt(C.Player.Pos).Strength >= 2) Tips.Show("wells", $"A well of power reaches here. The realm map ({ctl.First(Act.AtlasScreen)}) shows the wells: towns near them hire out circles,\nand a battle fought near one holds a deeper Tide for every caster on the field.");
         if (C.Day >= 7) Tips.Show("upkeep", "Upkeep is paid each week (the bar at the top). Your contract pays most of it;\nloot, ransoms and bounties pay the rest. Unpaid men desert.");
 

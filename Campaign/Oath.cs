@@ -100,7 +100,6 @@ public sealed partial class Campaign
         var skillsBefore = new Dictionary<string, float>(Captain.Skills);
         Practise("Arms", (won ? 2 : 1) + (r.Parries + r.Ripostes) * 0.15f);
         AuraAfterDuel(r, won, $"a knight of {def.Short}");
-        FormsAfterBattle(r);
         if (won) Swear(order);
         else
         {
@@ -113,7 +112,7 @@ public sealed partial class Campaign
         return Report;
     }
 
-    /// Swear the order's oath: you are its squire, and learn its first form.
+    /// Swear the order's oath: you are its squire, and may in time take second gifts.
     internal void Swear(string order)
     {
         var def = KnightOrders.Get(order);
@@ -122,7 +121,6 @@ public sealed partial class Campaign
         Captain.Penance = false;
         Captain.Forsworn.Remove(order);
         if (OrderById(order) is OrderState o) o.Standing = MathF.Max(o.Standing, TrialStanding);
-        LearnOrderForms();
         DrawRival(def);
         Deed($"You take the oath of {def.Short} as its squire. {def.Creed}", "oaths");
         AudioEngine.Current?.PlayStinger("sting_oath");
@@ -146,19 +144,9 @@ public sealed partial class Campaign
     {
         if (CannotRise() is string why) return why;
         Captain.OrderRank++;
-        LearnOrderForms();
         Captain.Renown += 5 * Captain.OrderRank;
         Deed($"{char.ToUpperInvariant(MyOrder!.Short[0])}{MyOrder.Short[1..]} name you {OrderRankName}.", "oaths");
         return null;
-    }
-
-    /// The order's forms by rank: its first as a squire, its second as a knight-captain, its great form as a knight-commander.
-    void LearnOrderForms()
-    {
-        if (Captain.Order == "") return;
-        var forms = Forms.OfOrder(Captain.Order).ToList();
-        int known = Captain.OrderRank >= 3 ? 3 : Captain.OrderRank >= 2 ? 2 : 1;
-        foreach (var f in forms.Take(known)) LearnForm(f.Id);
     }
 
     /// Leave your order: it and its friends think the worse of you, and some never take you back.

@@ -515,9 +515,6 @@ public sealed class QuickBattleConfig
             for (int i = 0; i < Springalds; i++) engines.Add(new EngineSpec { Team = 0, Id = "springald" });
         }
 
-        var forms = AuraTier > 0
-            ? Forms.Generic.Where(f => f.Tier <= AuraTier).Select(f => f.Id).ToArray()
-            : Array.Empty<string>();
 
         int totalMen = pArmy.Companies.Sum(c => c.Count) + eArmy.Companies.Sum(c => c.Count);
         bool pureAi = AutoPlayer && !duel;
@@ -551,7 +548,8 @@ public sealed class QuickBattleConfig
             AutoPlayer = AutoPlayer,
             Scouted = Scouted,
             AuraTier = Math.Clamp(AuraTier, 0, 5),
-            Forms = forms,
+            BannerTier = Math.Clamp(AuraTier, 0, 5),
+            Gifts = Gifts.Usual(Gifts.Blade, AuraTier).Concat(Gifts.Usual(Gifts.Banner, AuraTier)).ToHashSet(),
             Tide = Math.Clamp(Tide, 0, 3),
             LeaderTraits = Enemy.Trait != "" ? new[] { Enemy.Trait } : Array.Empty<string>(),
         };
