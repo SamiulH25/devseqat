@@ -104,7 +104,7 @@ partial class BattleScreen
                 gd.DepthStencilState = DepthStencilState.Default;
                 gd.RasterizerState = RasterizerState.CullNone;
                 gd.BlendState = BlendState.Opaque;
-                world.DrawShadowCasters(sh, realTime);
+                if (battle.Sea == null) world.DrawShadowCasters(sh, realTime);
                 FrameProf.End("worldShadow");
                 FrameProf.Begin("shadowBuild");
                 BuildSprites(sh.LightView, true); // puppets turned to face the sun, so shadows have their silhouette
@@ -135,7 +135,7 @@ partial class BattleScreen
         sh.Cut = MathHelper.SmoothStep(0, 1, blend);
         SetGlows(sh);
         FieldLifeMesh();
-        world.DrawShaded(sh, view, proj, eye, realTime, shadows);
+        if (battle.Sea == null) world.DrawShaded(sh, view, proj, eye, realTime, shadows);
         sh.GroundMap = null; sh.NearDetail = false; sh.Cut = 0; sh.CutEye = Vector4.Zero;
         DrawBlobs(shadows ? 0.4f : 1); // with real shadows the blobs only add contact darkening
         if (do3D)
@@ -167,7 +167,7 @@ partial class BattleScreen
             gd.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Transparent, 1f, 0);
             FrameProf.End("u3dClear");
             FrameProf.Begin("u3dDepthWorld");
-            world.DrawDepthOnly(sh, view, proj, eye, realTime);
+            if (battle.Sea == null) world.DrawDepthOnly(sh, view, proj, eye, realTime);
             FrameProf.End("u3dDepthWorld");
             FrameProf.Begin("u3dMesh");
             gd.SetRenderTargets(pCol, pNd);
@@ -772,6 +772,7 @@ partial class BattleScreen
         if (do3D) FilmDressing(); // a film's tents and graves (BattleScreen.FilmScenes.cs)
         if (do3D) DrawSiege3D(); // ladders, flying stones (BattleScreen.Siege.cs)
         if (do3D) DrawEngines3D(); // solid lit 3D siege engines (BattleScreen.Engines3D.cs)
+        if (do3D) DrawSea3D(); // BattleScreen.Sea.cs
         if (do3D && !forSun) DrawDebris3D();
         foreach (var h in battle.LooseHorses) { float hh = t.Height(h.Pos); if (Seen(h.Pos, hh, 2.5f)) { if (do3D && h.Mount.Barding != "wolf") puppet3D!.DrawLooseHorse(h, hh); else puppet.DrawLooseHorse(h, hh); } }
         foreach (var h in battle.DeadHorses) { if (battle.Time > 0 && battle.Time - h.At > (forSun ? 1.2f : CorpseKeepSec)) continue; float hh = t.Height(h.Pos); if (Seen(h.Pos, hh + 0.8f, 3.5f)) { if (do3D && h.Barding != "wolf") puppet3D!.DrawDeadHorse(h, hh); else puppet.DrawDeadHorse(h, hh); } }

@@ -38,6 +38,34 @@ public static class Bench
         Console.WriteLine("  stages: " + string.Join(", ", Battle.Stages.Select((s, i) => $"{s} {profile[i] / ticks.Count:0.00}")));
     }
 
+    /// `--bench --fleet`: ten pairs of lashed hulls on a rough sea, 65 men on each (docs/post-demo/NAVAL.md NV0).
+    public static void Fleet(int seconds = 60)
+    {
+        var b = Battle.SeaSpike(7, 1, true, 10);
+        foreach (var v in b.Vessels) v.Speed = 1; // under way, so the carry is paid for too
+        var profile = new double[Battle.Stages.Length];
+        long markAt = 0;
+        b.Probe = stage =>
+        {
+            long now = Stopwatch.GetTimestamp();
+            if (stage >= 0) profile[stage] += (now - markAt) * 1000.0 / Stopwatch.Frequency;
+            markAt = now;
+        };
+        var ticks = new List<double>();
+        var clock = new Stopwatch();
+        int on = b.Units.Count(u => u.Active);
+        for (int i = 0; i < 60 * seconds; i++)
+        {
+            clock.Restart();
+            b.Update(1 / 60f);
+            ticks.Add(clock.Elapsed.TotalMilliseconds);
+        }
+        ticks.Sort();
+        Console.WriteLine($"fleet bench: {on} men on {b.Vessels.Count} hulls, {b.Units.Count(u => u.Dead)} dead, {b.Overboard} overboard");
+        Console.WriteLine($"  tick ms: mean {ticks.Average():0.00}, p95 {ticks[(int)(ticks.Count * 0.95)]:0.00}, max {ticks[^1]:0.00}");
+        Console.WriteLine("  stages: " + string.Join(", ", Battle.Stages.Select((s, i) => $"{s} {profile[i] / ticks.Count:0.00}")));
+    }
+
     /// `dotnet run -c Release -- --campaign-bench [days]`: a headless campaign for some days (the player idles, encounters
     /// are waved through), printing ms per day for each tick stage. The check for every change that grows the world (docs/archive/WORLD.md W0).
     public static void Campaign(int days)

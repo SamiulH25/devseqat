@@ -303,8 +303,11 @@ public sealed partial class Battle
         return Math.Clamp(MathF.Sqrt(Math.Min(total, (options ?? new BattleOptions()).Cap) / 450f), 1, 230 / 95f);
     }
 
+    public readonly int Seed;
+
     Battle(int seed, bool scripted, BattleOptions? options = null, float scale = 1)
     {
+        Seed = seed;
         rng = new Random(seed);
         this.scripted = scripted;
         Options = options ?? new BattleOptions();
@@ -434,6 +437,7 @@ public sealed partial class Battle
         Sounds.Clear();
         Time += dt;
         tick++;
+        if (Vessels.Count > 0) SailVessels(dt); // decks move first, so everyone is found where he now is (BattleDecks.cs)
         BuildGrid();
         UpdateLastStand();
         RallyCooldown = MathF.Max(0, RallyCooldown - dt);

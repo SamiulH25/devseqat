@@ -89,6 +89,7 @@ public partial class Battle
             }
         }
         EnforceWall(before);
+        EnforceDecks();
         if (Terrain.StakesBroke) { Terrain.StakesBroke = false; ForgetHorseRoutes(); } // a horse rode stakes down from behind
     }
 

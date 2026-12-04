@@ -150,6 +150,29 @@ Two vessels on a moving sea, each of 65 men, hand-steered, with a plank between 
 If the last fails, try wider hulls and fewer men a ship (40) first. If the first or second fails, **stop and bring it to the owner**:
 the fallback is ships that fight moored (the deck freezes when hooks land).
 
+### NV0 result (2026-12-04): built; cost is just over the limit
+
+Code: `BattleHulls.cs` (`Sea`, `Vessel`, `Plank`), `BattleDecks.cs` (carry, edges, heel, `SeaSpike`), `BattleScreen.Sea.cs`
+(placeholder drawing), `Tests/NavalTests.cs`.
+
+| Go test | Result |
+|---|---|
+| Rough sea: companies fight, swell does not decide it | Pass. 20 seeds: dead 43 calm, 52 rough; 11.6 overboard a fight, 3.0 of them from swell alone; 31 board; no swell losses in calm |
+| No man leaves a hull except by link or being thrown | Pass |
+| Ranks hold in a full-rate turn | Pass |
+| Replay | Partly. A sea fight repeats exactly from its seed and land replays are unchanged; hand steering is not recorded yet |
+| 10 hulls and 650 men a side within 1.8 ms a tick | **Miss:** 1.93-1.95 ms (`--bench --fleet`, 16 cores). `think` is 1.15 of it |
+| Readable in shots | Pass (`IRONFIELD_SHOTS_FROM=sea`) |
+
+Rules as built: bulwarks hold every man except through the 3.2 m gate or off the plank, where a staggered man is lost. A roll
+past 0.07 rise per metre can stagger and slide a man (`HeelRate`, less by tier). Bows scatter with the tilt (`DeckSpread`).
+
+Found, not fixed:
+- **Side bias:** in the mirror sea fight the second side is ahead about 16 of 20, calm or rough. On land a mirror fight also
+  favours one side about 3 to 1, here the company added first. Find the cause in NV1.
+- Not built: steering from the keyboard (tests and bench set `Speed`/`Turn`), and so no way to start a sea fight in the game;
+  loosening shield walls; the carry of arrows, standards, spell fields, engines and ring places; real hulls and water.
+
 ## NV1. Ships that sail
 
 - `Data/ships.json` and `HullDef` (a registry with `Validate`, as `Engines`): hull, crew, oars, sail, draft, hold, engine mounts, upgrades.

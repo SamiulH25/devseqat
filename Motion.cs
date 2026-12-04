@@ -59,6 +59,13 @@ sealed partial class Motion
         return m;
     }
 
+    /// His ship moved him: not a stride, and his motion turns with her (BattleDecks.cs).
+    public void Carried(Vector2 by, float turn)
+    {
+        lastPos += by;
+        Vel = Vessel.Rotate(Vel, turn);
+    }
+
     void Step(Unit u, float now)
     {
         float gap = now - at;

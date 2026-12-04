@@ -21,7 +21,8 @@ public sealed partial class Battle
     }
 
     /// One man stands on the wall, the other under it.
-    internal bool Apart(Unit a, Unit b) => Wall != null && MathF.Abs(a.Lift - b.Lift) > LevelGap;
+    internal bool Apart(Unit a, Unit b) => Wall != null && MathF.Abs(a.Lift - b.Lift) > LevelGap
+        || a.Vessel != b.Vessel && (a.Vessel == null || b.Vessel == null || !Linked(a.Vessel, b.Vessel));
 
     /// Foot that storm: not bowmen, mages, horse, engine crews or the captain's own.
     static bool Storms(Squad s) => s.Company != null && s.Alive > 0 && s.Works == null && !s.Cavalry && !CasterCompany(s) && !s.Units.Any(u => u.Active && u.Ammo > 0);

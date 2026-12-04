@@ -223,6 +223,14 @@ partial class BattleScreen
             case 900 or 902 or 904 or 906 when pendingShot == null: BannerScene((shotIndex - 900) / 2); shotFrames = 0; shotIndex++; break;
             case 901 or 903 or 905 or 907 when shotFrames > 20: pendingShot = $"banners-{(shotIndex - 900) / 2 + 1}"; shotIndex++; break;
             case 908 when pendingShot == null: Exit(); break;
+            case 950 when pendingShot == null: SeaScene(); shotFrames = 0; shotIndex++; break;
+            case 951 when shotFrames > 20: camYaw = 0.5f; camPitch = 0.75f; zoom = 44; shotFrames = 0; shotIndex++; break;
+            case 952 when shotFrames > 10: pendingShot = "sea-formed"; shotIndex++; break;
+            case 953 when pendingShot == null && battle.Time > 9: camYaw = 0.5f; camPitch = 0.75f; zoom = 34; shotFrames = 0; shotIndex++; break;
+            case 954 when shotFrames > 10: pendingShot = "sea-fight"; shotIndex++; break;
+            case 955 when pendingShot == null: camYaw = 0; camPitch = 0.28f; zoom = 20; shotFrames = 0; shotIndex++; break;
+            case 956 when shotFrames > 10: pendingShot = "sea-close"; shotIndex++; break;
+            case 957 when pendingShot == null: Exit(); break;
             // Sergeants (docs/archive/SERGEANTS.md; IRONFIELD_SHOTS_FROM=sergeants starts deploying): the tray and ADD in deployment,
             // a horn plan in the goal panel, a question and the division rings in battle, the question in field view.
             case 117 when shotFrames > 10:

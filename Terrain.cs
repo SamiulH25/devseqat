@@ -288,6 +288,8 @@ public sealed partial class Terrain
     public readonly List<(Vector2 At, float Yaw)> Moored = new();
     /// The campaign map's settlements as laid out for their models (docs/archive/SETTLEMENTS.md); empty on a battlefield.
     public readonly List<PlacePlan> Places = new();
+    /// A sea battle's decks and swell (BattleDecks.cs): the height at a place, instead of the ground's.
+    public Func<Vector2, float?>? Deck;
     /// The sea's surface on a designed campaign map (docs/archive/WORLDMAP.md WM2); null where there is no sea.
     public float? SeaLevel;
     /// Field plots round the settlements (campaign map, layout 4) and the season they were drawn for (-1: a battlefield).
@@ -554,6 +556,7 @@ public sealed partial class Terrain
     /// Ground height, interpolated on the same triangles the renderer draws, plus smooth ladder/ramp climb height.
     public float Height(Vector2 p)
     {
+        if (Deck?.Invoke(p) is float deck) return deck;
         float h = BaseHeight(p);
         if (Wall == null || IsFlat) return h;
         h += Wall.Lift(p);

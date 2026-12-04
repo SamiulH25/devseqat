@@ -149,7 +149,7 @@ if (args.Contains("--world-bench"))
 if (args.Contains("--bench"))
 {
     int n = args.SkipWhile(a => a != "--bench").Skip(1).Select(a => int.TryParse(a, out var v) ? v : 0).FirstOrDefault();
-    Ironfield.Bench.Run(n > 0 ? n : 750);
+    if (args.Contains("--fleet")) Ironfield.Bench.Fleet(); else Ironfield.Bench.Run(n > 0 ? n : 750);
     return;
 }
 if (args.Contains("--trace"))

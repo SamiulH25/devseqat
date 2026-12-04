@@ -43,7 +43,7 @@ public sealed partial class Battle
     Vector2 Via(Unit u, Vector2 dest)
     {
         var w = Wall;
-        if (w == null) return PathVia(u, dest);
+        if (w == null) return Vessels.Count > 0 ? DeckVia(u, dest) : PathVia(u, dest);
         var f = u.Squad?.Path;
         byte mode = PathMode(u.Mounted, u.Team);
         if (f != null && !u.Routing && f.Mode == mode && Vector2.DistanceSquared(dest, f.Goal) <= 30 * 30)
