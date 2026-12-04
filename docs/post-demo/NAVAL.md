@@ -12,9 +12,10 @@ Roven's own (`docs/LORE.md`); nothing is copied from another game.
 
 ## The target
 
-1. **Your land companies do all the fighting** (owner, 2026-12-04). A ship's crew are sailors who only drive her: they take no
-   orders, are never micromanaged and never fight ashore. Their health is tied mostly, not wholly, to the ship's. A ship has a name
-   and a history of its own.
+1. **You command ships, and your own troops do the fighting** (owner, 2026-12-04). At sea your army is shared out among your
+   ships. Each ship's fighting men are a mix of your troops, from whatever land companies, and take orders as **one**: the ship
+   is the thing you command, not the companies. Ashore they are back in their own land companies. A ship's own crew are sailors
+   who only drive her: never micromanaged, never fighting ashore, their health tied mostly, not wholly, to the ship's.
 2. **The player commands a fleet and fights on a deck,** in the same battle and the same two views as on land.
 3. **Sea fights do not all go the same way.** A published review of War Sails complains that its battles "all tend to follow the
    same tedious pattern" (volleys, then boarding) and end in a brawl where friend and foe are hard to tell apart
@@ -76,6 +77,9 @@ Roven's own (`docs/LORE.md`); nothing is copied from another game.
 | Land battles | No vessels: no new code path runs | `ReplayExact` and land results must not move |
 | Scale | A ship is one company, at most 10 ships a side, set by the command cap | Warships drawn and simulated about 1.3x real size so 65 men fit |
 | Crew | Sailors, the ship's own, who drive her without orders and do not do the fighting. Their health follows the hull's mostly, not wholly (arrows, fire and boarders can hurt the crew of a sound ship) | Owner, 2026-12-04 |
+| Who you command | Ships. The fighting men aboard are a mix of your troops under one order | Owner, 2026-12-04 |
+| Back ashore | Each man returns to his land company; losses, XP and named men's deeds count there (`Unit.Home`, as for folded companies) | Follows from the row above |
+| Filling the ships | Shared out automatically, a balanced mix; the player may move men but never has to | No micromanagement |
 | Record | A `ShipRecord` (name, hull, hp, story), not a `CompanyRecord`: a ship is not a land company | Owner, 2026-12-04 |
 | Physics | Arcade: heading, speed, wind, oars. No flooding simulation; a hull has hp and a list | Readable; deterministic |
 | Hulls | Built in code from one `HullDef`, which gives both the deck polygon and the mesh | The picture and the walkable deck cannot disagree |
@@ -112,7 +116,7 @@ Flat water, two vessels of 65 men, hand-steered, with a plank between them. Quic
 1. `BattleHulls.cs`: `Vessel` (position, heading, velocity, turn rate, hull polygon, deck height). Two hulls in code, no data file yet.
 2. `Terrain.Decks`: `Height`, then the other terrain questions above, answer for a deck. Check that `World` does not bake decks into the ground mesh.
 3. `BattleDecks.cs`: `CarryAll`, `EnforceDecks`, one plank link, `Apart` extended to unlinked hulls. A man pushed over the side is lost.
-4. `Battle.AddVessel`, land companies put aboard it, riders spawned on foot.
+4. `Battle.AddVessel`, a mixed group of troops put aboard it under one order, riders spawned on foot.
 5. Hand steering for the test: heading and speed set directly (no wind, no HUD orders beyond a debug key).
 6. Draw: a flat deck mesh moved each frame, men on it, `Motion` told of the carry.
 7. Tests `DecksHold`, `DeckRanksKeep`, `CarryKnowsEveryPoint`, `SeaReplayExact` (`Tests/NavalTests.cs`); a `--bench` fleet mode; shots `IRONFIELD_SHOTS_FROM=sea`.
@@ -143,7 +147,7 @@ the fallback is ships that fight moored (the deck freezes when hooks land).
 
 ## NV1b. The mixed deck
 
-**Waiting on question 1:** needed only if the men aboard a ship are ordered as one mixed company.
+The men aboard one ship are one `Squad` of mixed troops, each with `Unit.Home` set to his land company.
 
 One company, several kinds of man. Needed before NV2.
 
@@ -201,7 +205,7 @@ aboard: `BattlePath` flow fields, the `BattleGround` survey, cavalry AI, ambush 
 - **Fight view:** you are on your deck. Take the helm (the use key) to steer and call the ram; leave it to fight, and your shipmaster sails on your
   last order. Man an engine with the code that exists. First across the plank gives your company heart.
 - Divisions become **squadrons** with the same posts (van, wings, reserve), so nothing new is learned.
-- Planning phase: draw up the fleet, draw up the line and choose which companies board which ship.
+- Planning phase: draw up the fleet, draw up the line; the men are already shared out.
 - Team colour on sails, shields on the rail, and a rim on men who stand on a foreign deck. This is the answer to "who is who".
 - Quick battle gets SEA: field, wind, fleets. This is also the test bed for NV2 and NV3.
 
@@ -305,8 +309,6 @@ first: harbour assault, then Naryn, Vespra and Tarn hulls, then the serpent.
 
 ## For the owner
 
-1. When your companies are aboard, what is a ship on the battle map? (a) Each company keeps its own card and orders, a ship
-   carrying one or more whole companies. (b) Everyone aboard a ship, whatever their company, is ordered as one mixed company.
-   (Recommended: a. It drops NV1b and the first-man problem, and companies stay as you know them.)
+1. (Settled 2026-12-04: you command ships.)
 2. Fights at sea for a captain with no ships: passage ships get attacked too, and you fight on a hired cog? (Recommended: yes, rarely, once NV7 is in.)
 3. May an AI realm take a coastal seat wholly by sea? (Recommended: yes, castles only, towns need an army ashore.)
