@@ -47,8 +47,8 @@
   };
 
   // ---- the station table: the hull and every deck come from it
-  const Z0 = -12.5, Z1 = 12, BEAM = 9.6, KEEL = -1.7, DECK = 1.8, RAIL = 2.75, FORE = 4.1, AFT = 4.5;
-  const FORE_Z = 6, AFT_Z = -6, GATE = 1.6; // the castles' inner faces, and half the boarding gate
+  const Z0 = -19, Z1 = 18, BEAM = 13.4, KEEL = -1.7, DECK = 1.8, RAIL = 2.75, FORE = 4.1, AFT = 4.5;
+  const FORE_Z = 9, AFT_Z = -9, GATE = 1.6; // the castles' inner faces, and half the boarding gate
   const halfAt = z => {
     const t = (z - (Z0 + Z1) / 2) / ((Z1 - Z0) / 2);
     const end = t > 0 ? 0.7 : 2.7; // a pointed bow, a broad flat stern
@@ -57,7 +57,7 @@
   const keelAt = z => { const t = (z - (Z0 + Z1) / 2) / ((Z1 - Z0) / 2); return KEEL + 1.4 * Math.pow(Math.abs(t), 4); };
   const side = (z, s, k) => [k * halfAt(z) * Math.pow(Math.sin(Math.max(0.04, s) * Math.PI / 2), 0.55), keelAt(z) + (DECK - keelAt(z)) * s, z];
   const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
-  const zs = range(Z0, Z1, 28);
+  const zs = range(Z0, Z1, 40);
 
   part('hull', () => {
     const strakes = 7;
@@ -71,7 +71,7 @@
         }
       path(zs.map(z => side(z, 1, k)), 0.45, 'spar');   // the wale at deck height
       path(zs.map(z => side(z, 0.55, k).map((v, i) => i === 0 ? v + k * 0.1 : v)), 0.34, 'spar');
-      for (let z = -9; z <= 9; z += 3) path(range(0.15, 1, 5).map(s => side(z, s, k).map((v, i) => i === 0 ? v + k * 0.2 : v)), 0.28, 'iron');
+      for (let z = -15; z <= 15; z += 3) path(range(0.15, 1, 5).map(s => side(z, s, k).map((v, i) => i === 0 ? v + k * 0.2 : v)), 0.28, 'iron');
     }
     for (let i = 0; i + 1 < zs.length; i++) poly([side(zs[i], 0, -1), side(zs[i], 0, 1), side(zs[i + 1], 0, 1), side(zs[i + 1], 0, -1)], 'spar');
     for (const z of [Z0, Z1]) for (let n = 0; n < strakes; n++) poly([side(z, n / strakes, -1), side(z, n / strakes, 1), side(z, (n + 1) / strakes, 1), side(z, (n + 1) / strakes, -1)], 'plankDark');
@@ -79,7 +79,7 @@
 
   const inner = z => halfAt(z) - 0.3;
   part('main_deck', () => {
-    const rows = range(AFT_Z, FORE_Z, 12), strips = 12;
+    const rows = range(AFT_Z, FORE_Z, 18), strips = 16;
     for (let i = 0; i + 1 < rows.length; i++)
       for (let k = 0; k < strips; k++) {
         const at = (z, f) => [inner(z) * (f * 2 / strips - 1), DECK, z];
@@ -92,7 +92,7 @@
   part('bulwarks', () => {
     for (const k of [-1, 1]) {
       for (const [a, b] of [[AFT_Z, -GATE], [GATE, FORE_Z]]) {
-        const rows = range(a, b, 5), x = z => k * (halfAt(z) - 0.12);
+        const rows = range(a, b, 7), x = z => k * (halfAt(z) - 0.12);
         for (let i = 0; i + 1 < rows.length; i++)
           poly([[x(rows[i]), DECK, rows[i]], [x(rows[i + 1]), DECK, rows[i + 1]], [x(rows[i + 1]), RAIL, rows[i + 1]], [x(rows[i]), RAIL, rows[i]]], 'plank');
         path(rows.map(z => [x(z), RAIL, z]), 0.3, 'spar');
@@ -116,7 +116,7 @@
 
   // a castle: walls standing a little proud of the hull, a flat deck, merlons all round, a stair down into the waist
   const castle = (name, from, to, top, face) => part(name, () => {
-    const rows = range(from, to, 8), w = z => halfAt(z) + 0.3;
+    const rows = range(from, to, 10), w = z => halfAt(z) + 0.3;
     for (let i = 0; i + 1 < rows.length; i++) {
       const a = rows[i], b = rows[i + 1];
       for (const k of [-1, 1]) {
@@ -156,21 +156,21 @@
 
   // the fantasy touch: a great gilded stag's head over an iron beak, lanterns like beacons
   part('prow', () => {
-    path([[0, -0.9, 11.4], [0, 0.3, 13.4], [0, 0.55, 15.2]], 1.1, 'iron', 0.12);
-    for (const k of [-1, 1]) path([[k * 0.8, 0.2, 11.6], [k * 0.4, 0.45, 13.2]], 0.35, 'ironLight', 0.1);
-    path([[0, 2.4, 12.2], [0, 3.4, 13.5], [0, 4.5, 14.1]], 1.0, 'spar', 0.75);
-    beam([0, 4.5, 13.8], [0, 4.55, 15.1], 0.95, 'gold', 0.75);
-    beam([0, 4.45, 14.9], [0, 3.9, 15.9], 0.7, 'gold', 0.34);
+    path([[0, -0.9, 17.40], [0, 0.3, 19.40], [0, 0.55, 21.20]], 1.1, 'iron', 0.12);
+    for (const k of [-1, 1]) path([[k * 0.8, 0.2, 17.60], [k * 0.4, 0.45, 19.20]], 0.35, 'ironLight', 0.1);
+    path([[0, 2.4, 18.20], [0, 3.4, 19.50], [0, 4.5, 20.10]], 1.0, 'spar', 0.75);
+    beam([0, 4.5, 19.80], [0, 4.55, 21.10], 0.95, 'gold', 0.75);
+    beam([0, 4.45, 20.90], [0, 3.9, 21.90], 0.7, 'gold', 0.34);
     for (const k of [-1, 1]) {
-      path([[k * 0.35, 4.9, 14.1], [k * 1.3, 5.9, 13.8], [k * 2.1, 7.1, 13.9], [k * 2.2, 8.2, 14.5]], 0.58, 'sail', 0.14); // antlers
-      path([[k * 1.3, 5.9, 13.8], [k * 1.2, 6.9, 14.6], [k * 1.35, 7.6, 15.1]], 0.36, 'sail', 0.1);
-      path([[k * 2.1, 7.1, 13.9], [k * 2.9, 7.6, 14.2]], 0.34, 'sail', 0.1);
-      beam([k * 0.5, 4.75, 14.65], [k * 0.52, 4.75, 14.85], 0.2, 'glow');
-      beam([k * 0.45, 4.9, 14.0], [k * 0.9, 5.25, 13.7], 0.25, 'gold', 0.05); // ears
+      path([[k * 0.35, 4.9, 20.10], [k * 1.3, 5.9, 19.80], [k * 2.1, 7.1, 19.90], [k * 2.2, 8.2, 20.50]], 0.58, 'sail', 0.14); // antlers
+      path([[k * 1.3, 5.9, 19.80], [k * 1.2, 6.9, 20.60], [k * 1.35, 7.6, 21.10]], 0.36, 'sail', 0.1);
+      path([[k * 2.1, 7.1, 19.90], [k * 2.9, 7.6, 20.20]], 0.34, 'sail', 0.1);
+      beam([k * 0.5, 4.75, 20.65], [k * 0.52, 4.75, 20.85], 0.2, 'glow');
+      beam([k * 0.45, 4.9, 20.00], [k * 0.9, 5.25, 19.70], 0.25, 'gold', 0.05); // ears
     }
   });
 
-  const MZ = -0.4, TOP = 17.5, YARD = 15.4, FOOT = 6.6, W = 11.5;
+  const MZ = -0.4, TOP = 23, YARD = 20.4, FOOT = 8, W = 16;
   part('mast', () => {
     beam([0, DECK, MZ], [0, TOP, MZ], 0.85, 'spar', 0.4);
     beam([0, DECK, MZ], [0, DECK + 0.5, MZ], 1.5, 'plankDark', 1.3);
@@ -182,7 +182,7 @@
     path([[-W / 2 - 0.5, YARD, MZ + 0.5], [0, YARD + 0.1, MZ + 0.55], [W / 2 + 0.5, YARD, MZ + 0.5]], 0.42, 'spar');
     beam([0, TOP - 0.5, MZ], [0, FORE + 0.5, Z1], 0.13, 'rope');
     beam([0, TOP - 0.5, MZ], [0, AFT + 0.5, Z0], 0.13, 'rope');
-    for (const k of [-1, 1]) for (const z of [-4.4, -3.2]) beam([0, YARD + 0.6, MZ], [k * (halfAt(z) - 0.1), RAIL, z], 0.12, 'rope');
+    for (const k of [-1, 1]) for (const z of [-7.8, -6.4]) beam([0, YARD + 0.6, MZ], [k * (halfAt(z) - 0.1), RAIL, z], 0.12, 'rope');
     poly([[0, TOP + 0.1, MZ], [0, TOP + 1.3, MZ], [0, TOP + 0.8, MZ - 3.2]], 'team');
     beam([0, TOP, MZ], [0, TOP + 1.5, MZ], 0.16, 'gold');
   });
@@ -204,8 +204,8 @@
 
   part('fittings', () => {
     const barrel = (x, z) => { beam([x, DECK, z], [x, DECK + 0.9, z], 0.6, 'plankLight'); beam([x, DECK + 0.2, z], [x, DECK + 0.3, z], 0.64, 'iron'); beam([x, DECK + 0.6, z], [x, DECK + 0.7, z], 0.64, 'iron'); };
-    for (const [x, z] of [[-3.5, 5.2], [-2.8, 5.35], [-3.7, 4.4], [-3.5, -5.2]]) barrel(x, z);
-    box(2.9, DECK, -5.5, 3.9, DECK + 0.65, -4.5, 'plank');
+    for (const [x, z] of [[-5.5, 8.4], [-4.8, 8.5], [-5.7, 7.6], [-5.6, -8.4]]) barrel(x, z);
+    box(5, DECK, -8.5, 6, DECK + 0.65, -7.5, 'plank');
     const lantern = (x, y, z) => { beam([x, y, z], [x, y + 1.3, z], 0.18, 'iron'); box(x - 0.3, y + 1.3, z - 0.3, x + 0.3, y + 1.95, z + 0.3, 'glow'); beam([x, y + 1.95, z], [x, y + 2.35, z], 0.75, 'iron', 0.08); };
     for (const x of [-2.4, 2.4]) lantern(x, AFT + 0.55, Z0 - 0.2);
     // banners on the sterncastle
@@ -216,9 +216,9 @@
     }
     // anchors at the bow, the rudder astern
     for (const k of [-1, 1]) {
-      const x = k * (halfAt(8) + 0.45);
-      beam([x, 2.2, 8], [x, 0.2, 8], 0.22, 'iron');
-      path([[x, 0.8, 7.2], [x, 0.2, 8], [x, 0.8, 8.8]], 0.2, 'iron');
+      const x = k * (halfAt(12) + 0.45);
+      beam([x, 2.2, 12], [x, 0.2, 12], 0.22, 'iron');
+      path([[x, 0.8, 11.2], [x, 0.2, 12], [x, 0.8, 12.8]], 0.2, 'iron');
     }
     box(-0.18, -1.5, Z0 - 1.2, 0.18, 1.5, Z0 - 0.1, 'spar');
     // boarding bridges stood up inside the gates, spiked to bite the enemy's deck
@@ -232,12 +232,16 @@
   });
 
   part('water', () => {
-    box(-14, -0.12, -19, 14, -0.1, 21, 'water');
+    box(-20, -0.12, -28, 20, -0.1, 31, 'water');
     for (const k of [-1, 1]) path(zs.map(z => [k * (Math.abs(side(z, (0 - keelAt(z)) / (DECK - keelAt(z)), 1)[0]) + 0.25), -0.05, z]), 0.28, 'foam');
   });
 
   part('scale_men', () => {
-    for (const [x, y, z] of [[-1.8, DECK, -2], [-0.8, DECK, -2.4], [0.4, DECK, -2.1], [1.8, DECK, -2.5], [0, FORE, 9], [1.2, AFT, -9]]) {
+    // a full company of 65 on the waist, at the line spacing the sim uses (Squad.Spacing 1.3 m): the capacity check
+    const men = [];
+    for (let row = 0; row < 11; row++)
+      for (const x of [-4.2, -2.9, -1.6, 1.6, 2.9, 4.2]) if (men.length < 65) men.push([x, DECK, -6.9 + row * 1.3]);
+    for (const [x, y, z] of [...men, [0, FORE, 13], [1.2, AFT, -13]]) {
       for (const k of [-1, 1]) beam([x + k * 0.12, y, z], [x + k * 0.12, y + 0.85, z], 0.17, 'spar');
       beam([x, y + 0.85, z], [x, y + 1.5, z], 0.46, 'man');
       beam([x, y + 1.5, z], [x, y + 1.8, z], 0.28, 'skin');
