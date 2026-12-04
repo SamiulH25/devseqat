@@ -283,7 +283,7 @@ public static class Rules
             string slot = g.Troop ? "body" : g.Slot == "weapon" ? wepSlot : g.Slot;
             return Campaign.QualityScale(Campaign.ItemInSlot(c, slot)?.CountsAs() ?? ItemQuality.Plain);
         }
-        var cb = Gear.Base("captain");
+        var cb = Gear.Base("player"); // yours alone: enemy captains and officers keep "captain"
         t.Skills = new(Skills.Level(c, "Arms"), Skills.Level(c, "Riding"), Skills.Level(c, "Bowcraft"));
         Fighter.Build(t, cb, t.Skills, kit, Q);
         t.ThrustOnly = w.Thrust;
@@ -309,7 +309,7 @@ public static class Rules
         float rid = Skills.Level(c, "Riding");
         m = m with
         {
-            Hp = m.Hp * q * (1 + rid * 0.006f + (c.Perks.Contains("MountedLord") ? 0.3f : 0)),
+            Hp = m.Hp * q * (1 + rid * 0.003f + (c.Perks.Contains("MountedLord") ? 0.3f : 0)),
             Gallop = m.Gallop * (1 + rid * 0.0015f) * (c.Perks.Contains("SaddleFast") ? 1.1f : 1f),
         };
         return m;

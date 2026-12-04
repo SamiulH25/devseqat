@@ -41,7 +41,7 @@ public sealed class WeaponPart
 }
 
 /// A recipe put together: each part, where its lower end lies from the hand, and its scale.
-public readonly record struct PlacedPart(WeaponPart Part, float Y, float Scale);
+public readonly record struct PlacedPart(WeaponPart Part, float Y, float Scale, bool Down = false);
 
 /// What a recipe's parts add up to.
 public readonly record struct WeaponShape(float Tip, float Mass, float Inertia, float Damage, float Pierce, string Hits);
@@ -52,7 +52,8 @@ public static class Weapons
     public static readonly string[] KnownTags = { "crushes", "longblade", "shieldsword", "cleaves", "blunt", "severs", "thuds", "heavyslash", "takes_pavise", "longbow", "swung" };
     static readonly WeaponDef none = new();
     sealed class FileDto { public List<WeaponDef> Weapons = new(); public List<WeaponPart> Parts = new(); }
-    public static readonly string[] Slots = { "grip", "haft", "guard", "blade", "head", "pommel", "butt" };
+    public static readonly string[] Slots = { "grip", "haft", "stock", "guard", "blade", "head", "limb", "string", "pommel", "butt" };
+    static bool Core(string slot) => slot is "grip" or "haft" or "stock";
     static readonly Dictionary<string, WeaponPart> parts = new();
     static readonly List<WeaponDef> all = Load();
     static readonly Dictionary<string, WeaponDef> byId = all.ToDictionary(w => w.Id);
@@ -65,17 +66,21 @@ public static class Weapons
     public static string For(string weapon, string culture) =>
         all.FirstOrDefault(w => w.Base == weapon && w.People.Any(p => culture == p || culture.StartsWith(p + "_")))?.Id ?? weapon;
 
-    /// The recipe laid along the weapon from the hand: butt or pommel, grip or haft, guard, blade or head.
+    /// The recipe laid along the weapon from the hand: butt or pommel, grip, haft or stock, guard, blade or head. A bow's limb
+    /// goes both ways from the grip, its string is centred on the hand.
     public static List<PlacedPart> Place(WeaponDef w)
     {
         var picked = w.Recipe.Select(r => r.Split('*')).Select(s => (P: parts[s[0]], S: s.Length > 1 ? float.Parse(s[1], System.Globalization.CultureInfo.InvariantCulture) : 1f)).ToList();
         var placed = new List<PlacedPart>();
         if (picked.Count == 0) return placed;
-        var core = picked.First(p => p.P.Slot is "grip" or "haft");
+        var core = picked.First(p => Core(p.P.Slot));
         float bottom = -core.P.Length * core.S * core.P.Hand, top = bottom + core.P.Length * core.S, guard = 0;
         foreach (var (p, s) in picked.Where(p => p.P.Slot == "guard")) guard = p.Length * s;
         foreach (var (p, s) in picked)
-            placed.Add(new(p, p.Slot switch { "pommel" or "butt" => bottom - p.Length * s, "guard" => top, "blade" => top + guard, "head" => top - p.Seat * s, _ => bottom }, s));
+        {
+            placed.Add(new(p, p.Slot switch { "pommel" or "butt" => bottom - p.Length * s, "guard" or "limb" => top, "blade" => top + guard, "head" => top - p.Seat * s, "string" => -p.Length * s / 2, _ => bottom }, s));
+            if (p.Slot == "limb") placed.Add(new(p, bottom, s, Down: true));
+        }
         return placed;
     }
 
@@ -84,13 +89,13 @@ public static class Weapons
     {
         float tip = 0, mass = 0, inertia = 0, damage = 1, pierce = 0;
         string hits = "";
-        foreach (var (p, y, s) in Place(w))
+        foreach (var (p, y, s, down) in Place(w))
         {
-            float len = p.Length * s, m = p.Mass * s, d = y + len * p.Com;
-            tip = MathF.Max(tip, y + len);
+            float len = p.Length * s, m = p.Mass * s, d = y + (down ? -len : len) * p.Com;
+            tip = MathF.Max(tip, down ? y : y + len);
             mass += m;
             inertia += m * (d * d + len * len / 12);
-            if (p.Slot is "blade" or "head") (damage, pierce, hits) = (p.Damage, p.Pierce, p.Hits);
+            if (p.Slot is "blade" or "head" or "limb") (damage, pierce, hits) = (p.Damage, p.Pierce, p.Hits);
         }
         return new(tip, mass, inertia, damage, pierce, hits);
     }
@@ -109,7 +114,7 @@ public static class Weapons
         foreach (var w in list)
         {
             bad.AddRange(w.Recipe.Where(r => !parts.ContainsKey(r.Split('*')[0])).Select(r => $"{w.Id}: unknown part {r}"));
-            if (w.Recipe.Length > 0 && !w.Recipe.Any(r => parts.GetValueOrDefault(r.Split('*')[0])?.Slot is "grip" or "haft")) bad.Add($"{w.Id}: no grip or haft");
+            if (w.Recipe.Length > 0 && !w.Recipe.Any(r => parts.GetValueOrDefault(r.Split('*')[0]) is { } p && Core(p.Slot))) bad.Add($"{w.Id}: no grip or haft");
             if (w.Base == "") continue;
             var b = list.FirstOrDefault(x => x.Id == w.Base && x.Base == "");
             if (b == null || b.Recipe.Length == 0 || w.Recipe.Length == 0) { bad.Add($"{w.Id}: a variant needs a recipe and a base with one"); continue; }

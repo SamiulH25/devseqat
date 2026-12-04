@@ -7,7 +7,7 @@ public sealed class FighterBase
 {
     public string Id = "";
     public float Hp, Speed, HpPerArms, Reach = 1, Damage = 1, DamagePerArms, Block = 1, BlockPerArms, Swing = 1, SwingPerArms,
-        Shot = 1, ShotPerBowcraft, Reload = 1, ReloadPerBowcraft, Range = 1, RangePerBowcraft, HorsePerRiding;
+        ArmourShare = 1, Shot = 1, ShotPerBowcraft, Reload = 1, ReloadPerBowcraft, Range = 1, RangePerBowcraft, HorsePerRiding;
 }
 
 /// A fighter's three skills (the captain's skills, `Skills.cs`; a troop's from troops.json `skills` or `Fighter.SkillsFor`).
@@ -65,7 +65,7 @@ public static class Fighter
         t.Reload = shoots ? w.Reload * (b.Reload + s.Bowcraft * b.ReloadPerBowcraft) : w.Reload;
         float guard = k.Shield.Look == "none" ? k.Shield.Block * w.Parry : k.Shield.Block * Q(k.Shield); // no shield: the weapon parries
         t.BlockChance = MathF.Min(0.95f, guard * (b.Block + s.Arms * b.BlockPerArms));
-        t.Armor = k.Armour.Sum(g => g.Armor * Q(g));
+        t.Armor = k.Armour.Sum(g => g.Armor * Q(g)) * b.ArmourShare;
         t.Hits = Armour.TryBlow(w.Hits, out var hits) ? hits : BlowKind.Cut;
         t.Coat = Armour.TryCoat(k.Body.Kind, out var coat) ? coat : CoatKind.Cloth;
         t.Speed = b.Speed + k.Body.Speed + k.Helm.Speed + k.Shield.Speed;

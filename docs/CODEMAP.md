@@ -1324,7 +1324,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, ShoulderRig:97, PaintedTexPath:113, TryLoad:121, ReadParts:135, Load:188, BuildStump:250, Get:290, GetShoulderRig:292, WornSplit:297, BuildPauldronSplits:307, Resolve:404, MapLimb:580, MapHelm:588, MapWeapon:641, MapShield:687, BuildLodLadder:727
 - **UnitMatTable** (struct, L918): Fill:931, FillBeast:969
 
-## Mesh3D.Weapons.cs (39 lines)
+## Mesh3D.Weapons.cs (40 lines)
 - **MeshKit3D** (class, L7): EdgeZ:10, ComposeWeapons:13
 
 ## Mesh3D.Women.cs (78 lines)
@@ -1410,8 +1410,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Puppet3D.cs (2153 lines)
 - **Puppet3D** (class, L12): HeadLift:61, HeadSize:62, Moved:71, Moved:72, MovedDir:73, At:79, Bloodied:85, Unbloodied:95, PoseKind:104, BuildPatAlpha:111, Puppet3D:130, BeginCamera:136, Rad:143, Frame:145, WorldFrame:154, Lean:163, W:172, WDir:183, EmitLocal:198, EmitBone:281, NoteLimb:298, EmitDir:321, EmitWeapon:333, RotX:358, RotZ:364, RotY:370, Elbow:376, LegIK:391, Sink:413, TryDraw:422, EmblemOf:1206, EmitSlashArc:1227, EmitShield:1300, DrawFallen3D:1365, DrawRagdoll3D:1529, EmitPauldron:1680, DrawMissile:1706, HorseScale:1724, Joint:1734, DrawHorse3D:1748, DrawLooseHorse:1892, LookMeshesOf:1906, DrawProp:1909, DrawDeadHorse:1922, Bench:1966, DrawModelProto:2031, BuildModelProtoMesh:2040
 
-## Puppet3D.FirstPerson.cs (264 lines)
-- **Puppet3D** (class, L6): DrawFirstPerson:27, EmitBentBow:120, Unstrung:161, Buckler:175, BladeTrail:201, Quad:224, Cord:234, Reins:246
+## Puppet3D.FirstPerson.cs (273 lines)
+- **Puppet3D** (class, L6): DrawFirstPerson:27, EmitBentBow:120, BowSpan:164, Unstrung:170, Buckler:184, BladeTrail:210, Quad:233, Cord:243, Reins:255
 
 ## Puppet3D.Heads.cs (60 lines)
 - **Puppet3D** (class, L7): Rgb:9, FurOf:12, EmitHumanHead:14
@@ -1714,12 +1714,12 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## VoiceSpeech.cs (201 lines)
 - **VoiceSpeech** (class, L6): Delivery:13, Of:15, Note:27, Sentences:29, Syllables:43, Opening:60, Render:80, Render:84, Render:86, Plan:109, Throat:157, ZoneFor:162, ThroatOf:164, Sound:176
 
-## Weapons.cs (122 lines)
+## Weapons.cs (127 lines)
 - **WeaponDef** (class, L7): Has:25
 - **WeaponPart** (class, L29)
 - **PlacedPart** (struct, L44)
 - **WeaponShape** (struct, L47)
-- **Weapons** (class, L50): Of:62, For:65, Place:69, Shape:83, Load:98
+- **Weapons** (class, L50): Core:56, Of:63, For:66, Place:71, Shape:88, Load:103
 
 ## World.Arena.cs (191 lines)
 - **World** (class, L7): BuildArenaProps:12, BuildListsArena:43, BuildVigilShrine:128, BuildRuinCourtyard:165

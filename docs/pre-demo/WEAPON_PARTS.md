@@ -47,7 +47,10 @@ read through `Weapons.Of` (Weapons.cs). Names are still matched only for drawing
    `made_<weapon>`; scale stretches along the weapon only). A separate pack, so `units3d.bin`'s triangle ratchet is untouched
    and the old `weapon_*` models stay as the fallback. Not done: the 2D sprites are still one picture per plain weapon, and a
    make is drawn with its base's.
-4. **WP4 Axes, maces, polearms.** Then bows and crossbows.
+4. **WP4 Axes, maces, polearms, bows, crossbows (built 2026-12-04).** Bows: `grip_bow` + a `limb` (placed twice, the
+   lower one mirrored) + `bow_string` (the close figure drops it and draws its own; its ends follow the bow's length,
+   `BowSpan`). Crossbows: a `stock` + a prod (slot `head`, which brings string, bolt and stirrup). A missile's make moves
+   damage, windup and recover; range and ammunition stay the kind's.
 5. **WP5 Many parts, a recipe a troop,** each people with its own. Optional per-man trim (drawing only).
 6. **WP6 Balance** (`--tiers`, `TroopTree`).
 

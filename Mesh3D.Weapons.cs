@@ -23,11 +23,12 @@ public sealed partial class MeshKit3D
             // Sword parts are drawn edge along X, and turned for a curved blade; axe and polearm heads already face right.
             bool turn = placed.Any(p => p.Part.Slot == "blade") && EdgeZ(MapWeapon(w.Art));
             var made = new List<Vert>();
-            foreach (var (part, y, s) in placed)
+            foreach (var (part, y, s, down) in placed)
                 foreach (var v in Parts["wp_" + part.Id])
                 {
-                    var pos = new Vector3(v.Pos.X, v.Pos.Y * s + y, v.Pos.Z);
-                    var n = Vector3.Normalize(new Vector3(v.Norm.X, v.Norm.Y / s, v.Norm.Z));
+                    float sy = down ? -s : s;
+                    var pos = new Vector3(v.Pos.X, v.Pos.Y * sy + y, v.Pos.Z);
+                    var n = Vector3.Normalize(new Vector3(v.Norm.X, v.Norm.Y / sy, v.Norm.Z));
                     if (turn) (pos, n) = (new(-pos.Z, pos.Y, pos.X), new(-n.Z, n.Y, n.X));
                     made.Add(new Vert(pos, n, v.U, v.V, v.R, v.G, v.B, v.MatId));
                 }

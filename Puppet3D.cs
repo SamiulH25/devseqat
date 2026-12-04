@@ -984,7 +984,7 @@ sealed partial class Puppet3D
 
             if (Detail == 0)
             {
-                float tipY = 0.64f * (1f - 0.07f * draw);
+                float tipY = 0.64f * BowSpan(bowMesh) * (1f - 0.07f * draw);
                 float tipBack = 0.17f + 0.12f * draw;
                 Vector3 strMid = !loosed && draw > 0.02f ? drawHand : bowHand - bowFwd * 0.17f;
                 foreach (float end in new[] { -tipY, tipY })

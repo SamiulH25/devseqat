@@ -79,7 +79,7 @@ public static class Skills
             new() { Id = "Haggler", Name = "Haggler", Text = "MERCENARIES AND HORSES 15% CHEAPER" },
             new() { Id = "Kingmaker", Name = "Kingmaker", Text = "EVERY LORD +15 OPINION, MERCENARIES AND HORSES 20% CHEAPER" },
         } },
-        new() { Id = "Arms", Name = "Arms", Rises = "MELEE KILLS (FOOT OR SADDLE), PARRIES AND RIPOSTES", Governs = "HP +1.5%/PT, MELEE DMG +0.85%/PT, FASTER SWINGS, UNLOCKS HEAVY GEAR", Perks =
+        new() { Id = "Arms", Name = "Arms", Rises = "MELEE KILLS (FOOT OR SADDLE), PARRIES AND RIPOSTES", Governs = "HP +0.8%/PT, MELEE DMG +0.5%/PT, FASTER SWINGS, UNLOCKS HEAVY GEAR", Perks =
         {
             new() { Id = "WarCry", Name = "War Cry", Text = "RALLY +10 MORALE, 3 S FASTER" },
             new() { Id = "Duellist", Name = "Duellist", Text = "YOUR DAMAGE +15%" },
@@ -87,7 +87,7 @@ public static class Skills
             new() { Id = "Hardened", Name = "Hardened", Text = "YOUR HEALTH +20%" },
             new() { Id = "Champion", Name = "Champion", Text = "YOUR RIPOSTE SLIPS ANY GUARD AND LASTS LONGER" },
         } },
-        new() { Id = "Riding", Name = "Riding", Rises = "RIDING ON THE MARCH, MOUNTED KILLS AND LANCE HITS", Governs = "HORSE HP +0.6%/PT, FASTER GALLOP AND TURNS, UNLOCKS WARHORSES", Perks =
+        new() { Id = "Riding", Name = "Riding", Rises = "RIDING ON THE MARCH, MOUNTED KILLS AND LANCE HITS", Governs = "HORSE HP +0.3%/PT, FASTER GALLOP AND TURNS, UNLOCKS WARHORSES", Perks =
         {
             new() { Id = "MountedLord", Name = "Mounted Lord", Text = "YOUR HORSE HAS 30% MORE HEALTH" },
             new() { Id = "Lancer", Name = "Lancer", Text = "YOUR COUCHED LANCE HITS 25% HARDER" },
@@ -95,7 +95,7 @@ public static class Skills
             new() { Id = "HorseBreaker", Name = "Horse Breaker", Text = "YOUR BLOWS AGAINST RIDERS +25%" },
             new() { Id = "KnightOfTheCharge", Name = "Knight of the Charge", Text = "SPEARS BELOW TIER IV CANNOT STOP YOUR CHARGE" },
         } },
-        new() { Id = "Bowcraft", Name = "Bowcraft", Rises = "YOUR ARROW HITS AND KILLS", Governs = "BOW DMG +0.9%/PT, FASTER DRAW, TIGHTER AIM, UNLOCKS WAR BOWS", Perks =
+        new() { Id = "Bowcraft", Name = "Bowcraft", Rises = "YOUR ARROW HITS AND KILLS", Governs = "BOW DMG +0.6%/PT, FASTER DRAW, TIGHTER AIM, UNLOCKS WAR BOWS", Perks =
         {
             new() { Id = "Fletcher", Name = "Fletcher", Text = "50% MORE ARROWS FOR YOUR BOW" },
             new() { Id = "SteadyAim", Name = "Steady Aim", Text = "YOUR SHOTS SCATTER 30% LESS" },
@@ -158,9 +158,9 @@ public static class Skills
             "Medicine" => $"NOW: +{v * 0.2f:0}% SURVIVAL, +{v * 0.5f:0}% HEAL RATE",
             "Stewardship" => $"NOW: -{v * 0.25f:0}% UPKEEP, +{v * 0.3f:0}% FIEF INCOME",
             "Charm" => $"NOW: +{v * 0.4f:0}% GOODWILL, -{v * 0.15f:0}% PRICES",
-            "Arms" => $"NOW: +{v * 1.5f:0}% HP, +{v * 0.85f:0}% MELEE DMG, -{v * 0.35f:0}% SWING",
-            "Riding" => $"NOW: +{v * 0.6f:0}% HORSE HP, +{v * 0.15f:0}% GALLOP",
-            "Bowcraft" => $"NOW: +{v * 0.9f:0}% BOW DMG, -{v * 0.4f:0}% DRAW TIME",
+            "Arms" => $"NOW: +{v * 0.8f:0}% HP, +{v * 0.5f:0}% MELEE DMG, -{v * 0.2f:0}% SWING",
+            "Riding" => $"NOW: +{v * 0.3f:0}% HORSE HP, +{v * 0.15f:0}% GALLOP",
+            "Bowcraft" => $"NOW: +{v * 0.6f:0}% BOW DMG, -{v * 0.25f:0}% DRAW TIME",
             _ => "",
         };
     }

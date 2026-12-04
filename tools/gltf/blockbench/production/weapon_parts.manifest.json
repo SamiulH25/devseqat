@@ -329,6 +329,72 @@
     "wp_head_lucerne"
    ],
    "mode": "local"
+  },
+  "wp_grip_bow": {
+   "meshes": [
+    "wp_grip_bow"
+   ],
+   "mode": "local"
+  },
+  "wp_limb_plain": {
+   "meshes": [
+    "wp_limb_plain"
+   ],
+   "mode": "local"
+  },
+  "wp_limb_long": {
+   "meshes": [
+    "wp_limb_long"
+   ],
+   "mode": "local"
+  },
+  "wp_limb_recurve": {
+   "meshes": [
+    "wp_limb_recurve"
+   ],
+   "mode": "local"
+  },
+  "wp_limb_horn": {
+   "meshes": [
+    "wp_limb_horn"
+   ],
+   "mode": "local"
+  },
+  "wp_bow_string": {
+   "meshes": [
+    "wp_bow_string"
+   ],
+   "mode": "local"
+  },
+  "wp_stock_plain": {
+   "meshes": [
+    "wp_stock_plain"
+   ],
+   "mode": "local"
+  },
+  "wp_stock_heavy": {
+   "meshes": [
+    "wp_stock_heavy"
+   ],
+   "mode": "local"
+  },
+  "wp_prod_wood": {
+   "meshes": [
+    "wp_prod_wood"
+   ],
+   "mode": "local"
+  },
+  "wp_prod_steel": {
+   "meshes": [
+    "wp_prod_steel"
+   ],
+   "mode": "local"
+  },
+  "wp_prod_great": {
+   "meshes": [
+    "wp_prod_great"
+   ],
+   "mode": "local"
   }
  }
 }

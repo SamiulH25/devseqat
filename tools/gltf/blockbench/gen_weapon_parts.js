@@ -5,7 +5,7 @@
 // A mesh is named wp_<part id> (Data/weapons.json), in metres x16, its lower end at the origin, +Y along the weapon. Sword parts
 // are drawn with their edges along +-X (the game turns them for curved blades); axe and polearm heads cut toward +Z.
 (repo) => {
-  const slots = { 1: '#2a62b0', 4: '#c8ccd4', 5: '#6e737c', 6: '#b8934a', 7: '#5a3a26', 8: '#7a5a36' };
+  const slots = { 1: '#2a62b0', 3: '#dcd4b8', 4: '#c8ccd4', 5: '#6e737c', 6: '#b8934a', 7: '#5a3a26', 8: '#7a5a36' };
   [...Mesh.all].forEach(m => m.remove());
   const tex = {};
   for (const [slot, colour] of Object.entries(slots)) {
@@ -202,6 +202,43 @@
     plate([[-0.03, 0.11], [-0.21, 0.13], [-0.03, 0.18]], 0.012, 4);
     loft([[0.2, 0.022, 0.022], [0.42, T, T]], 4, 4);
   });
+
+  // ---- bows: a limb is drawn upward from the grip (the game mirrors it below), curving back to the string at -Z
+  part('grip_bow', () => loft([[0, 0.028, 0.03], [0.16, 0.028, 0.03]], 6, 7));
+  const limb = (id, len, w, curve, mat = 8) => part(id, () => {
+    loft(curve.map(([f, z]) => [f * len, w * (1 - f * 0.55), w * (1 - f * 0.5), 0, z]), 6, 8);
+    const [, tip] = curve[curve.length - 1];
+    box(0, len - 0.02, tip, w, 0.03, w, mat);
+  });
+  limb('limb_plain', 0.62, 0.022, [[0, 0], [0.3, -0.028], [0.65, -0.09], [1, -0.17]]);
+  limb('limb_long', 0.74, 0.024, [[0, 0], [0.3, -0.02], [0.65, -0.075], [1, -0.17]]);
+  limb('limb_recurve', 0.55, 0.023, [[0, 0], [0.35, -0.08], [0.62, -0.17], [0.82, -0.2], [1, -0.14]], 6);
+  limb('limb_horn', 0.6, 0.026, [[0, 0], [0.3, -0.045], [0.6, -0.13], [0.85, -0.18], [1, -0.16]], 5);
+  part('bow_string', () => box(0, 0.7, -0.2, 0.008, 1.4, 0.008, 3));
+  // ---- crossbows: the stock holds the nut and trigger; the prod brings its string, bolt and stirrup
+  const stock = (id, len, w, plate_) => part(id, () => {
+    loft([[0, w * 0.75, w * 1.4], [len * 0.23, w * 0.9, w * 1.2], [len * 0.57, w, w * 1.2], [len, w * 0.83, w * 1.05]], 8, 8);
+    box(0, 0.3, 0.026, 0.036, 0.044, 0.018, 6);
+    box(0, 0.2, -0.038, 0.012, 0.095, 0.022, 6);
+    if (plate_) { box(0, 0.015, 0, w * 2, 0.03, w * 2.9, 5); box(0, 0.4, 0, w * 2.3, 0.04, w * 2.6, 5); }
+  });
+  stock('stock_plain', 0.6, 0.022, false);
+  stock('stock_heavy', 0.62, 0.027, true);
+  const prod = (id, half, r, mat) => part(id, () => {
+    const bar = (ax, ay, bx, by, thick, m) => box((ax + bx) / 2, (ay + by) / 2, 0.01, Math.hypot(bx - ax, by - ay), thick, thick, m, Math.atan2(by - ay, bx - ax));
+    for (const s of [-1, 1]) {
+      bar(0, 0.062, s * half * 0.55, 0.045, r * 2, mat);
+      bar(s * half * 0.55, 0.045, s * half, -0.025, r * 1.4, mat);
+      box(s * half / 2, -0.132, 0.03, Math.hypot(half, 0.215), 0.007, 0.007, 3, Math.atan2(s * 0.215, half));
+    }
+    box(0, 0.05, 0.004, 0.064, 0.056, 0.064, 5);
+    box(-0.045, 0.12, 0, 0.014, 0.09, 0.018, 5); box(0.045, 0.12, 0, 0.014, 0.09, 0.018, 5); box(0, 0.165, 0, 0.1, 0.016, 0.018, 5);
+    box(0, -0.06, 0.038, 0.012, 0.34, 0.012, 8);
+    loft([[0.11, 0.014, 0.014, 0, 0.038], [0.17, T, T, 0, 0.038]], 4, 4);
+  });
+  prod('prod_wood', 0.31, 0.018, 8);
+  prod('prod_steel', 0.34, 0.017, 4);
+  prod('prod_great', 0.4, 0.021, 4);
 
   Canvas.updateAll();
   const out = repo + '/tools/gltf/blockbench/production/weapon_parts.bbmodel';

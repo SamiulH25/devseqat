@@ -97,7 +97,7 @@ sealed partial class Puppet3D
             Vector3 nock = Pt(nockLocal);
 
             // Bowstring connects the flexed upper/lower tips cleanly to the nock (at idle/release, taut behind the stave).
-            float tipY = 0.56f * (1f - 0.07f * draw);
+            float tipY = 0.56f * BowSpan(mesh) * (1f - 0.07f * draw);
             float tipBack = 0.10f + 0.09f * draw;
             Vector3 strMid = draw > 0.02f ? nock : at - ahead * 0.10f;
             if (draw < 0.75f) // near full draw the string is back beside the eye, out of the center lens
@@ -158,6 +158,15 @@ sealed partial class Puppet3D
     readonly Dictionary<MeshKit3D.Vert[], MeshKit3D.Vert[]> unstrung = new();
 
     /// A bow without its string (the one long straight piece behind the grip): in first person the string is drawn to the hand.
+    readonly Dictionary<MeshKit3D.Vert[], float> bowSpans = new(ReferenceEqualityComparer.Instance);
+
+    /// How long this bow is against the one the string's ends were measured on (0.7 m above the hand).
+    float BowSpan(MeshKit3D.Vert[] bow)
+    {
+        if (!bowSpans.TryGetValue(bow, out float span)) bowSpans[bow] = span = bow.Length == 0 ? 1 : bow.Max(v => v.Pos.Y) / 0.7f;
+        return span;
+    }
+
     MeshKit3D.Vert[] Unstrung(MeshKit3D.Vert[] bow)
     {
         if (unstrung.TryGetValue(bow, out var got)) return got;

@@ -60,6 +60,26 @@
       "range": 0.85,
       "rangePerBowcraft": 0.003,
       "horsePerRiding": 0.006
+    },
+    {
+      "id": "player",
+      "hp": 68,
+      "speed": 3.85,
+      "hpPerArms": 0.008,
+      "damage": 0.52,
+      "damagePerArms": 0.005,
+      "block": 0.65,
+      "blockPerArms": 0.002,
+      "swing": 1.18,
+      "swingPerArms": -0.002,
+      "shot": 0.6,
+      "shotPerBowcraft": 0.006,
+      "reload": 1.2,
+      "reloadPerBowcraft": -0.0025,
+      "range": 0.85,
+      "rangePerBowcraft": 0.002,
+      "horsePerRiding": 0.003,
+      "armourShare": 0.6
     }
   ],
   "gear": [
