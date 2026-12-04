@@ -319,8 +319,12 @@ Play it: QUICK BATTLE, preset SEA FIGHT (or the SEA tab: waters, swell, wind, hu
 ring, deployment, marks on the water), `Hud.Sea.cs` (ship plates, wind, ring and ship bar, sea minimap),
 `QuickBattleConfig.Sea.cs` + `QuickBattleScreen.Sea.cs`. Test `SeaCaptain`; shots `IRONFIELD_SHOTS_FROM=sea`.
 
-- Choosing a company chooses its ship (it carries her name). Right-click water: sail there, keeping places. Right-click a
-  foe: BOARD, RAM, SHOOT, BURN, PASS CLOSE. Right-click your own ship: lash to her. HOLD and FLEE sit above the cards.
+- From above, ships are the pieces (owner, 2026-12-04, after first play: selecting a ship picked her soldiers, and there was
+  no clear way into a fight). Click a ship or her plate to choose her; none chosen means all. A chosen ship is ringed and has
+  her own card; company badges, footprints and formation buttons are not shown.
+- Right-click a foe: board her. The bar (BOARD, RAM, SHOOT, BURN, PASS CLOSE, HOLD, FLEE) changes how. Right-click water:
+  sail there, keeping places. Right-click your own unchosen ship: lash to her.
+- The fight opens in the command view, with the fleets 105 m apart.
 - Your captain starts on the first ship. The use key at the stern takes the helm (forward/back drive, left/right steer);
   the ship keeps her last order when you leave it. The first time you stand on a foe's deck your people take heart.
 - Your ships take no orders from the AI, but their people post themselves: repel boarders, hold the plank, cross when the
@@ -329,8 +333,7 @@ ring, deployment, marks on the water), `Hud.Sea.cs` (ship plates, wind, ring and
 - From above the sails are furled to the yard; a man on a foreign deck is ringed in his side's colour.
 
 **Left out of NV4:** squadrons with posts (use multi-select and number groups); manning an engine (engines still fire by
-themselves); a drawn firing arc (a range circle is drawn); shields on the rail; the camera setting that damps the roll; the
-land formation buttons still show on the chosen company's card and only say the ship takes the order.
+themselves); a drawn firing arc (a range circle is drawn); shields on the rail; the camera setting that damps the roll.
 
 ## NV5. The look and the sound
 

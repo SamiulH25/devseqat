@@ -164,7 +164,7 @@ sealed partial class Hud
     {
         cardBtns.Clear();
         selectedCard = Rectangle.Empty;
-        if (Selected.Count == 0 && !FieldCommand) return;
+        if (Selected.Count == 0 && !FieldCommand || B.AtSea) return; // a ship has her own card (Hud.Sea.cs)
         int cw = U(262), ch = U(82);
         selectedCard = new Rectangle(x, bottomY - ch, cw, ch);
 

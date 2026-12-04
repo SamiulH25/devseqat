@@ -935,7 +935,7 @@ partial class BattleScreen
     /// Orders just given: an arrow from each company to where it was sent, drawn out and then drawn in over a second (V7).
     readonly List<(Vector2 From, Vector2 To, float At)> arrows = new();
 
-    void OrderArrows(Vector2 to) { foreach (var s in Targets()) arrows.Add((s.Centroid(), to, Ui.Now)); }
+    void OrderArrows(Vector2 to) { if (!battle.AtSea) foreach (var s in Targets()) arrows.Add((s.Centroid(), to, Ui.Now)); }
 
     void OrderArrowLines()
     {
@@ -1326,9 +1326,10 @@ partial class BattleScreen
             SeaLines(); // wind, courses and boarders (BattleScreen.SeaOrders.cs)
             DeployBoundary(); // the deployment line (BattleScreen.Planning.cs)
             RouteDots();
-            foreach (var s in selected) PlanHook(s);
+            if (!battle.AtSea) foreach (var s in selected) PlanHook(s);
             foreach (var s in selected)
             {
+                if (battle.AtSea) break; // a chosen ship is ringed as a ship (BattleScreen.SeaOrders.cs)
                 // A company just chosen: its rings swell once, so you see which it was.
                 if (!selectedAt.TryGetValue(s, out float at)) selectedAt[s] = at = Ui.Now;
                 float swell = 1 + 0.7f * Ease.Kick((Ui.Now - at) / 0.45f);
@@ -1469,6 +1470,7 @@ partial class BattleScreen
     /// Crisp two-tone translucent white ground footprint markers + bold front baseline & facing chevron for PreviewSlots (Pillar 1 P1.3).
     void DrawFormationFootprints(Vector2 a, Vector2 b)
     {
+        if (battle.AtSea) return;
         var shadowFill = Color.Black * 0.42f;
         var shadowRim = Color.Black * 0.08f;
         var fill = Color.White * 0.90f;

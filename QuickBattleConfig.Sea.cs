@@ -34,7 +34,7 @@ public sealed partial class QuickBattleConfig
                 fleet.Add(new ShipSpec
                 {
                     Hull = hulls[i % hulls.Count].Id, Team = team, X = (i - (ships - 1) / 2f) * gap,
-                    Y = team == 0 ? -90 : 60, Yaw = team == 0 ? MathHelper.PiOver2 : -MathHelper.PiOver2,
+                    Y = team == 0 ? -70 : 35, Yaw = team == 0 ? MathHelper.PiOver2 : -MathHelper.PiOver2,
                 });
             // the side's host, dealt round the ships so that each carries a mix
             int men = Math.Clamp(side.MenAShip, 10, 65) * ships;

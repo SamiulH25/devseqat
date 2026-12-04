@@ -212,14 +212,15 @@ partial class BattleScreen
             }
             if (hud.CardAt(ms.Position) is Squad card)
             {
-                dragCard = card; dragStartPos = ms.Position; dragMoved = false;
+                dragCard = battle.AtSea ? null : card; dragStartPos = ms.Position; dragMoved = false;
                 dragGrabOffset = hud.CardRectOf(card) is Rectangle cr ? new Point(ms.X - cr.X, ms.Y - cr.Y) : new Point(24, 14);
                 selectedDivision = null;
                 if (add) { if (!selected.Remove(card)) selected.Add(card); }
                 else { selected.Clear(); selected.Add(card); }
                 return;
             }
-            if (!hud.Over(ms.Position))
+            if (battle.AtSea && !hud.Over(ms.Position)) SeaSelect(Rectangle.Empty);
+            else if (!hud.Over(ms.Position))
             {
                 var badge = hud.BannerAt(ms.Position);
                 var sq = (badge is { Team: 0, AiControlled: false } ? badge : null) ?? PickSquad(mouseGround, 0);
@@ -294,7 +295,7 @@ partial class BattleScreen
         if (!float.IsFinite(camFocus.X) || !float.IsFinite(camFocus.Y)) camFocus = battle.Player.Pos;
         float reach = battle.AtSea ? Battle.SeaRadius : battle.Terrain.Half - 20;
         if (camFocus.Length() > reach) camFocus = Vector2.Normalize(camFocus) * reach;
-        if (!TurnDeployed(dt)) camYaw += ctl.Axis(Act.RotateRight, Act.RotateLeft) * 1.6f * dt; // in deployment Q/E turn the chosen companies
+        if (battle.AtSea || !TurnDeployed(dt)) camYaw += ctl.Axis(Act.RotateRight, Act.RotateLeft) * 1.6f * dt; // in deployment Q/E turn the chosen companies
         if (IsActive && ms.MiddleButton == ButtonState.Pressed && pms.MiddleButton == ButtonState.Pressed)
         {
             // Middle-drag orbits: horizontal turns, vertical tilts.
@@ -402,7 +403,7 @@ partial class BattleScreen
             else if (hud.CardAt(ms.Position) is Squad card)
             {
                 rebindingSquad = null;
-                dragCard = card; dragStartPos = ms.Position; dragMoved = false;
+                dragCard = battle.AtSea ? null : card; dragStartPos = ms.Position; dragMoved = false;
                 dragGrabOffset = hud.CardRectOf(card) is Rectangle cr ? new Point(ms.X - cr.X, ms.Y - cr.Y) : new Point(24, 14);
                 if (card == lastCardSquad && realTime - lastCardClick < DoubleClick) camFocus = card.Centroid(); // double-click: look at it
                 lastCardSquad = card;
@@ -412,7 +413,7 @@ partial class BattleScreen
                 else { selected.Clear(); selected.Add(card); }
             }
             else if (hud.MinimapAt(ms.Position) is Vector2 w) { rebindingSquad = null; camFocus = w; }
-            else if (!hud.Over(ms.Position)) { rebindingSquad = null; GrabDeployed(); boxStart = ms.Position; } // on a chosen company in deployment: drag it
+            else if (!hud.Over(ms.Position)) { rebindingSquad = null; if (!battle.AtSea) GrabDeployed(); boxStart = ms.Position; } // on a chosen company in deployment: drag it
         }
         DragDeployed();
         if (UpdateCardDrag()) return;
@@ -420,9 +421,10 @@ partial class BattleScreen
         {
             boxStart = null;
             var box = BoxOf(start, ms.Position);
-            if (box.Width < 6 && box.Height < 6)
+            if (battle.AtSea) SeaSelect(box);
+            else if (box.Width < 6 && box.Height < 6)
             {
-                var sq = PickSquad(mouseGround, 0) ?? (battle.AtSea ? DeckPick(mouseGround) : null);
+                var sq = PickSquad(mouseGround, 0);
                 if (sq?.AiControlled == true) sq = null;
                 if (sq != null) selectedDivision = null;
                 if (sq == null) { if (!add) selected.Clear(); }
@@ -538,6 +540,7 @@ partial class BattleScreen
         if (hud.Over(p))
             return hud.CardAt(p) != null || hud.ButtonAt(p) != null || hud.PauseAt(p) || hud.SpeedAt(p) != null || hud.ModeAt(p) || hud.CaptainAt(p) || hud.AlertAt(p) != null || hud.DivisionAt(p) != null || hud.GoalAt(p) != null || hud.MinimapAt(p) != null
                 ? CursorKind.Hand : CursorKind.Pointer;
+        if (battle.AtSea) return ShipUnderMouse() is { } ship ? ship.Team == 0 ? CursorKind.Select : CursorKind.Attack : CursorKind.Move;
         if (castBy != null) return CursorKind.Cast;
         if (attackMoveMode) return CursorKind.Attack;
         if (!deploying && SelectedCrews().Count > 0) return CursorKind.Aim;

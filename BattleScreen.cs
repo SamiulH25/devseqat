@@ -851,7 +851,7 @@ sealed partial class BattleScreen
         hud.WheelOpen = wheelOpen; hud.CapWheelOpen = capWheel; hud.WheelSector = WheelSector() ?? -1; hud.WheelCenter = command && wheelOpen ? wheelOrigin : null;
         hud.Aim = aimDir; hud.View = view; hud.Proj = proj; hud.Mouse = shotMouse ?? (shotNoMouse ? new Point(-999, -999) : ms.Position);
         hud.Box = boxStart is Point b && command ? BoxOf(b, ms.Position) : null;
-        hud.HoverSquad = tac && shotMouse == null && !shotNoMouse && !hud.Over(ms.Position) ? PickSquad(mouseGround, 1) ?? PickSquad(mouseGround, 0) : null;
+        hud.HoverSquad = tac && !battle.AtSea && shotMouse == null && !shotNoMouse && !hud.Over(ms.Position) ? PickSquad(mouseGround, 1) ?? PickSquad(mouseGround, 0) : null;
         if (hud.Box is { Width: < 6, Height: < 6 }) hud.Box = null;
         SyncSeaHud();
         hud.Layout(GraphicsDevice.Viewport);

@@ -8,10 +8,6 @@ namespace Ironfield;
 /// button moves a ship, and a drag turns her too.
 sealed partial class BattleScreen
 {
-    /// The enemy ship whose ring of orders is open, and where on screen.
-    Vessel? seaRing;
-    Point seaRingAt;
-
     /// Your ships that an order goes to: those of the companies chosen, else all of them.
     List<Vessel> OrderedShips()
     {
@@ -20,9 +16,12 @@ sealed partial class BattleScreen
         return chosen.Count > 0 ? chosen : mine.ToList();
     }
 
-    /// The ship at a point of the water, a little generously.
+    /// The ship at a point of the water, generously.
     Vessel? ShipAt(Vector2 p) =>
-        battle.Vessels.Where(v => v.Afloat && Vector2.Distance(v.Clamp(p), p) < 3).OrderBy(v => Vector2.DistanceSquared(v.Pos, p)).FirstOrDefault();
+        battle.Vessels.Where(v => v.Afloat && Vector2.Distance(v.Clamp(p), p) < 6).OrderBy(v => Vector2.DistanceSquared(v.Clamp(p), p)).FirstOrDefault();
+
+    /// The ship the mouse is on: her plate, or her hull.
+    Vessel? ShipUnderMouse() => hud.SeaPlateAt(ms.Position) ?? (hud.Over(ms.Position) ? null : ShipAt(mouseGround));
 
     void SeaOrderShips(SeaOrder order, Vessel? target = null, Vector2 goal = default)
     {
@@ -61,24 +60,48 @@ sealed partial class BattleScreen
         }
     }
 
-    /// The ring and the ship bar. True when the click was theirs.
+    /// The order bar, and a click on a ship's plate. True when the click was theirs.
     bool SeaLeftClick(Point p)
     {
         if (hud.SeaButtonAt(p) is SeaOrder order)
         {
-            SeaOrderShips(order, seaRing ?? (order == SeaOrder.Flee && OrderedShips() is { Count: > 0 } s ? FoeShip(s[0].Pos) : null));
-            seaRing = null;
+            var ships = OrderedShips();
+            Vessel? target = null;
+            if (ships.Count > 0 && order is not (SeaOrder.Hold))
+                target = ships[0].Target is { Afloat: true, Struck: false } t && t.Team != 0 ? t : FoeShip(ships[0].Pos);
+            SeaOrderShips(order, target);
             return true;
         }
-        if (seaRing == null) return false;
-        seaRing = null;
+        if (hud.SeaPlateAt(p) is not { } v) return false;
+        SeaPick(v);
         return true;
+    }
+
+    /// Choose your ship (Shift adds or drops her).
+    void SeaPick(Vessel v)
+    {
+        if (v.Team != 0 || v.Squad == null) return;
+        if (!ctl.Down(Act.AddToSelection)) { selected.Clear(); selected.Add(v.Squad); }
+        else if (!selected.Remove(v.Squad)) selected.Add(v.Squad);
+    }
+
+    /// A left click or drag box on the water.
+    void SeaSelect(Rectangle box)
+    {
+        if (box.Width < 6 && box.Height < 6)
+        {
+            if (ShipUnderMouse() is { } v) SeaPick(v);
+            else if (!ctl.Down(Act.AddToSelection)) selected.Clear();
+            return;
+        }
+        if (!ctl.Down(Act.AddToSelection)) selected.Clear();
+        foreach (var v in battle.Vessels)
+            if (v.Team == 0 && v.Squad != null && v.Afloat && OnScreen(v.Pos, out var sp) && box.Contains(sp)) selected.Add(v.Squad);
     }
 
     /// The right button at sea; `from` is where it went down.
     void SeaRight(Vector2 from, Vector2 to)
     {
-        seaRing = null;
         if (deploying)
         {
             if (OrderedShips() is not { Count: > 0 } ships) return;
@@ -90,24 +113,32 @@ sealed partial class BattleScreen
                     battle.Log(v.Name + " cannot lie there.");
             return;
         }
-        if (ShipAt(to) is { } hit && !hit.Struck)
+        if (ShipUnderMouse() is { Struck: false } hit)
         {
-            if (hit.Team != 0) { seaRing = hit; seaRingAt = ms.Position; return; }
+            if (hit.Team != 0) { SeaOrderShips(SeaOrder.Board, hit); return; }
             if (hit.Squad == null || !selected.Contains(hit.Squad)) { SeaOrderShips(SeaOrder.Lash, hit); return; }
         }
         OrderArrows(to);
         SeaOrderShips(SeaOrder.Move, goal: to);
     }
 
-    /// A click on a deck of yours chooses that ship, even where no man stands.
-    Squad? DeckPick(Vector2 p) => ShipAt(p) is { Team: 0 } v ? v.Squad : null;
-
     void SyncSeaHud()
     {
-        if (seaRing is { Afloat: false } or { Struck: true } || !command) seaRing = null;
-        hud.SeaRing = seaRing;
-        hud.SeaRingAt = seaRingAt;
-        hud.SeaShips = battle.AtSea ? OrderedShips().Count : 0;
+        var ships = battle.AtSea ? OrderedShips() : new();
+        hud.SeaShips = ships.Count;
+        hud.SeaLead = ships.FirstOrDefault();
+    }
+
+    /// The outline of a ship on the water.
+    void HullRing(Vessel v, Color c, float width)
+    {
+        Vector2[] pts = { new(1, 0.5f), new(0.55f, 1.25f), new(-0.55f, 1.25f), new(-1, 0.5f), new(-1, -0.5f), new(-0.55f, -1.25f), new(0.55f, -1.25f), new(1, -0.5f) };
+        Vector3 P(Vector2 f)
+        {
+            var q = v.World(new(f.X * (v.HalfLength + 1.5f), f.Y * v.HalfBeam));
+            return new(q.X, v.DeckHeight(q) + 0.3f, q.Y);
+        }
+        for (int i = 0; i < pts.Length; i++) Band(P(pts[i]), P(pts[(i + 1) % pts.Length]), c, width);
     }
 
     void FrameFleet()
@@ -152,6 +183,15 @@ sealed partial class BattleScreen
                     Band(At(tip), At(tip - dir * 1.6f + side), Color.White * 0.45f);
                     Band(At(tip), At(tip - dir * 1.6f - side), Color.White * 0.45f);
                 }
+        }
+        var over = command ? ShipUnderMouse() : null;
+        var marked = OrderedShips().Select(v => v.Target).ToHashSet();
+        foreach (var v in battle.Vessels)
+        {
+            if (!v.Afloat || !command) continue;
+            if (v.Team == 0 && v.Squad != null && selected.Contains(v.Squad)) HullRing(v, Gold, 2.5f);
+            else if (v.Team != 0 && marked.Contains(v)) HullRing(v, Foe, 2);
+            else if (v == over) HullRing(v, v.Team == 0 ? Color.White : Foe, 1.5f);
         }
         // where your chosen ships are bound, and how far their people can shoot
         foreach (var v in battle.Vessels)

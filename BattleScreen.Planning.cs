@@ -37,6 +37,13 @@ partial class BattleScreen
         deployFade = 1;
         moveDrag = null;
         host.Audio?.Play(Cue.HornCharge, 0.8f);
+        if (battle.AtSea)
+        {
+            // a sea fight is opened from above: your ships wait for orders
+            battle.Log("Right-click an enemy ship to board her.");
+            selected.Clear();
+            return;
+        }
         if (!battle.Player.Active) return;
         var foe = battle.Centroid(1) - battle.Player.Pos;
         yaw = foe.LengthSquared() > 1 ? MathF.Atan2(foe.Y, foe.X) : MathHelper.PiOver2; // face their line on arrival

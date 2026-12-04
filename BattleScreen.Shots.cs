@@ -232,10 +232,10 @@ partial class BattleScreen
                 selected.Add(battle.Flagship!.Squad!);
                 camFocus = new(0, -20); camYaw = MathHelper.PiOver2; camPitch = 0.9f; zoom = 150; shotFrames = 0; shotIndex++; break;
             case 953 when shotFrames > 40:
-                seaRing = FoeShip(battle.Flagship!.Pos); seaRingAt = new(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 3); shotFrames = 0; shotIndex++; break;
+                shotFrames = 0; shotIndex++; break;
             case 954 when shotFrames > 3: pendingShot = "sea-orders"; shotIndex++; break;
             case 955 when pendingShot == null && battle.Planks.Count > 0 && battle.Time > 20 || battle.Time > 150:
-                seaRing = null; camFocus = battle.Planks.Count > 0 ? battle.Planks[0].EndA : battle.Flagship!.Pos; camPitch = 0.75f; zoom = 40; shotFrames = 0; shotIndex++; break;
+                camFocus = battle.Planks.Count > 0 ? battle.Planks[0].EndA : battle.Flagship!.Pos; camPitch = 0.75f; zoom = 40; shotFrames = 0; shotIndex++; break;
             case 956 when shotFrames > 10: pendingShot = "sea-fight"; shotIndex++; break;
             case 957 when pendingShot == null: SetCommand(false); blend = 0; yaw = battle.Flagship!.Yaw; pitch = 0.25f; shotFrames = 0; shotIndex++; break;
             case 958 when shotFrames > 30: pendingShot = "sea-deck"; shotIndex++; break;

@@ -603,7 +603,7 @@ sealed partial class Hud
 
     void Banners()
     {
-        if (B.Options.Duel) return;
+        if (B.Options.Duel || B.AtSea && (Command || FieldCommand)) return; // from above, ships are the pieces (Hud.Sea.cs)
         if (FirstPerson && !Command && !FieldCommand && !InfoMode) return;
         var vp = new Viewport(0, 0, W, H);
         var mine = Mine;
@@ -756,6 +756,7 @@ sealed partial class Hud
     /// Hovering a company in command view: what it is and how it stands.
     void SquadTooltip()
     {
+        if (B.AtSea) return;
         if (HoverSquad is not Squad s || s.Units.Count == 0) return;
         if (s.Team != 0) { EnemyGlass(s); return; }
         var t = s.Units[0].Type;
