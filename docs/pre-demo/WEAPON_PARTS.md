@@ -38,8 +38,7 @@ read through `Weapons.Of` (Weapons.cs). Names are still matched only for drawing
 1. **WP1 Tags (built 2026-12-04).** Replace name matching with data tags. No change in behaviour.
 2. **WP2 Format and physics (built 2026-12-04).** `Data/weapons.json` has `parts` and a `recipe` for every melee weapon.
    Deviation from "stats from parts alone": the plain weapons keep their `gear.json` numbers as the calibration, and only a
-   make (a weapon with `base`) moves them by the ratio of its parts' shape to the base's (`Gear.Make`: windup and recover by
-   inertia^0.25, damage by the head's factor and inertia^0.12, reach by the tip, pierce by the head). So nothing drifts and
+   make (a weapon with `base`) moves them by the ratio of its parts' shape to the base's (`Gear.Make`). So nothing drifts and
    `--kit` is unchanged by construction. A make has no gear row: it keeps the plain piece's id (spoils, saves).
 3. **WP3 Swords from parts (built 2026-12-04).** All melee parts, not only swords, are meshes made in Blockbench by
    `tools/gltf/blockbench/gen_weapon_parts.js` (run through the MCP server; it also writes the `.bbmodel` and its manifest),
@@ -51,7 +50,12 @@ read through `Weapons.Of` (Weapons.cs). Names are still matched only for drawing
    lower one mirrored) + `bow_string` (the close figure drops it and draws its own; its ends follow the bow's length,
    `BowSpan`). Crossbows: a `stock` + a prod (slot `head`, which brings string, bolt and stirrup). A missile's make moves
    damage, windup and recover; range and ammunition stay the kind's.
-5. **WP5 Many parts, a recipe a troop,** each people with its own. Optional per-man trim (drawing only).
+5. **WP5 A recipe for each people (built 2026-12-04).** 38 makes in `Data/weapons.json` (`people` = realm culture,
+   subcultures included); `Weapons.For` gives them to troops at load. A make's sprite is its base's. No new parts beyond
+   WP3/WP4's; no per-man trim. Numbers were picked by trying each make's differences against the seeded scenario tests
+   (owner, 2026-12-04): 8 are `"even"` (their own pierce, otherwise the plain numbers): `brevon_sword`, `naryn_axe`, `qadir_scimitar`, `skar_axe`, `vespra_greatsword`, `vespra_longbow`, `vespra_sword`, `tarn_pike`.
+   A new or changed make can flip those seeded tests (RamAtGate, Roads, MotionFollowsFight, SiegeLaddersStairsAndHorse,
+   MagesInTheWorld, Calibration, FiefLife): run them.
 6. **WP6 Balance** (`--tiers`, `TroopTree`).
 
 ## Open

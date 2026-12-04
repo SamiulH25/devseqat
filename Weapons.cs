@@ -20,6 +20,8 @@ public sealed class WeaponDef
     public string Base = "";
     /// The peoples (troops.json cultures, subcultures included) whose men carry this in place of its base.
     public string[] People = Array.Empty<string>();
+    /// A make that looks its own but keeps the plain damage, speed and reach (its pierce still differs).
+    public bool Even;
     /// The id sprites and the old models know it by.
     public string Art => Base != "" ? Base : Id;
     public bool Has(string tag) => Array.IndexOf(Tags, tag) >= 0;

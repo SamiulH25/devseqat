@@ -20,6 +20,9 @@ public static partial class SelfTest
         Check(long_.Reach > plain.Reach && long_.Windup > plain.Windup && long_.Damage >= plain.Damage, $"a longer blade reaches further and swings slower ({long_.Reach} {long_.Windup} {long_.Damage})");
         foreach (var w in Weapons.All.Where(w => w.Recipe.Length > 0))
             Check(Weapons.Shape(w) is { Tip: > 0, Mass: > 0, Inertia: > 0 }, $"{w.Id}: its recipe adds up");
+        var own = Troops.All.Where(t => !t.Wild && Weapons.Of(t.Look.Weapon).Base != "").ToList();
+        Check(own.Count > 100, $"the peoples' troops carry their own makes ({own.Count})");
+        Check(own.All(t => Weapons.Of(t.Look.Weapon) is var m && m.People.Any(p => t.Culture == p || t.Culture.StartsWith(p + "_"))), "only their own people's");
         var kit = MeshKit3D.TryLoad();
         var unbuilt = Weapons.All.Where(w => w.Recipe.Length > 0 && kit!.Get("made_" + w.Id).Length == 0).Select(w => w.Id).ToList();
         Check(unbuilt.Count == 0, "every recipe is modelled: " + string.Join(", ", unbuilt));

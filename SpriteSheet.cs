@@ -118,7 +118,7 @@ public sealed partial class SpriteSheet
         foreach (var legs in Look.LegsKinds) Add($"leg.{legs}{s}", Leg(legs));
         foreach (var hands in Look.HandsKinds) Add($"hand.{hands}{s}", Hand(hands));
         foreach (var shield in Look.Shields.Skip(1)) Add($"shield.{shield}{s}", Shield(shield));
-        foreach (var weapon in Look.Weapons) Add($"{weapon}{s}", Weapon(weapon));
+        foreach (var weapon in Look.Weapons.Where(w => Weapons.Of(w).Base == "")) Add($"{weapon}{s}", Weapon(weapon));
         Add($"arrow{s}", Arrow());
         Add($"quiver{s}", Quiver());
         Add($"plume{s}", Plume());

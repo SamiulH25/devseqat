@@ -1601,7 +1601,7 @@ public static partial class SelfTest
                 if (l.Head != "none") yield return $"helm.{l.Head}.{v}";
                 if (l.Tabard) yield return $"tabard.{v}";
             }
-            yield return $"sleeve.{l.Body}"; yield return $"leg.{l.Legs}"; yield return $"hand.{l.Hands}"; yield return l.Weapon;
+            yield return $"sleeve.{l.Body}"; yield return $"leg.{l.Legs}"; yield return $"hand.{l.Hands}"; yield return Weapons.Of(l.Weapon).Art; // a make is drawn as its base
             if (l.Shield != "none") yield return $"shield.{l.Shield}";
             if (l.Plume) yield return "plume";
             if (l.Cape) yield return "cape";

@@ -463,9 +463,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Bench.cs (96 lines)
 - **Bench** (class, L7): Run:9, Campaign:43, World:66
 
-## Campaign/Arena.cs (332 lines)
+## Campaign/Arena.cs (329 lines)
 - **DiceGame** (class, L6)
-- **Campaign** (class, L20): ArenaPaidReady:26, CannotEnterArena:28, PrepareArenaBout:40, Cased:132, BoutSkill:135, AutoResolveArena:139, FinishArenaBout:147, DiceRuleName:197, StartDiceGame:206, DiceRoll:229, DiceRaise:251, static:266, DiceStand:281
+- **Campaign** (class, L20): ArenaPaidReady:26, CannotEnterArena:28, PrepareArenaBout:40, Cased:129, BoutSkill:132, AutoResolveArena:136, FinishArenaBout:144, DiceRuleName:194, StartDiceGame:203, DiceRoll:226, DiceRaise:248, static:263, DiceStand:278
 
 ## Campaign/ArenaDefs.cs (23 lines)
 - **ArenaDef** (record, L4): Of:12
@@ -629,8 +629,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Divisions.cs (136 lines)
 - **Campaign** (class, L5): DivisionName:16, CompaniesOf:20, LeaderCompanyOf:23, MakeDivision:27, DisbandDivision:39, AssignDivision:46, GoalOf:56, SetDivisionGoal:59, SetDivisionPost:62, SetDivisionStance:65, TemperOf:68, IsDistinguished:77, CommandOf:81, PruneDivisions:90, WithDivisions:105, DivisionsAfterBattle:127
 
-## Campaign/Duels.cs (84 lines)
-- **Campaign** (class, L5): CannotChallenge:15, LordChampion:28, PrepareDuel:40, FinishDuel:61, DuelMoraleFor:82, DuelEdge:83
+## Campaign/Duels.cs (79 lines)
+- **Campaign** (class, L5): CannotChallenge:15, LordChampion:28, PrepareDuel:35, FinishDuel:56, DuelMoraleFor:77, DuelEdge:78
 
 ## Campaign/Errands.cs (226 lines)
 - **Campaign** (class, L7): ErrandDef:10, ErrandsFor:24, ErrandVillage:26, ErrandLord:29, CannotSend:32, Send:45, ErrandWorth:57, ErrandDaily:60, CannotKeep:113, Keep:117, Recall:129, FiefKeepersDaily:138, AmbitionText:154, CannotFulfil:166, BattlesOf:178, Fulfil:181, AmbitionMet:202, GoHome:212, HomecomerShare:225
@@ -767,8 +767,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Nobility.cs (133 lines)
 - **Campaign** (class, L8): NobleTroop:13, NobleTroop:14, NobleShare:17, NobleCap:18, CannotRecruitNobles:21, NoblePrice:33, NoblePrice:34, RecruitNobles:37, KnightTarget:84, CannotKnight:101, KnightMan:114
 
-## Campaign/Oath.cs (296 lines)
-- **Campaign** (class, L7): StandingWith:26, SwornTo:27, RaiseStanding:29, ChapterAt:36, CannotSeekTrial:41, TrialKnight:58, PrepareTrial:69, AutoTrial:89, FinishTrial:96, Swear:116, CannotRise:130, RiseInOrder:143, LeaveOrder:153, Vowed:168, BreakVow:172, OrderAfterBattle:193, Hunted:213, RecruitBrothers:224, TakeOrderContract:249, OrderContractDone:267, OrderContractLost:274, OathAndWar:281, ChapterTraining:291
+## Campaign/Oath.cs (291 lines)
+- **Campaign** (class, L7): StandingWith:26, SwornTo:27, RaiseStanding:29, ChapterAt:36, CannotSeekTrial:41, TrialKnight:58, PrepareTrial:64, AutoTrial:84, FinishTrial:91, Swear:111, CannotRise:125, RiseInOrder:138, LeaveOrder:148, Vowed:163, BreakVow:167, OrderAfterBattle:188, Hunted:208, RecruitBrothers:219, TakeOrderContract:244, OrderContractDone:262, OrderContractLost:269, OathAndWar:276, ChapterTraining:286
 
 ## Campaign/OrderPolitics.cs (150 lines)
 - **Campaign** (class, L7): OrderPoliticsDaily:13, DrawRival:30, RivalBout:41, RivalFate:58, Elect:79, LeadsOrder:99, Crusade:105, CrusadeWon:123, OrderMarches:135
@@ -889,9 +889,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Ties.cs (106 lines)
 - **Campaign** (class, L9): LivingMan:16, Free:18, TiedTo:19, Tie:22, TieOnNaming:32, TiesAfterBattle:43, TiesOnFall:54, StageTies:86, TieLine:96
 
-## Campaign/Tournaments.cs (626 lines)
+## Campaign/Tournaments.cs (623 lines)
 - **TourneyRoundDef** (record, L6)
-- **Campaign** (class, L9): TournamentRounds:14, TournamentSignatureText:66, BuildTournamentRoster:79, NobleTitleOf:139, CannotEnterTournament:146, EnterTournament:158, NextTournamentOpponent:203, MaxTournamentWager:213, TournamentWagerOdds:216, PlaceTournamentWager:225, PrepareTournamentRound:239, PickBestPlayerTroop:345, BuildTournamentChampionType:351, AutoResolveTournamentRound:373, FinishTournamentRound:384, CrownTournamentPatron:530, ClaimRoseCourtFavour:544, HostTournament:566, ResolveTournamentGathering:581, RealmChampionName:620
+- **Campaign** (class, L9): TournamentRounds:14, TournamentSignatureText:66, BuildTournamentRoster:79, NobleTitleOf:139, CannotEnterTournament:146, EnterTournament:158, NextTournamentOpponent:203, MaxTournamentWager:213, TournamentWagerOdds:216, PlaceTournamentWager:225, PrepareTournamentRound:239, PickBestPlayerTroop:345, BuildTournamentChampionType:351, AutoResolveTournamentRound:370, FinishTournamentRound:381, CrownTournamentPatron:527, ClaimRoseCourtFavour:541, HostTournament:563, ResolveTournamentGathering:578, RealmChampionName:617
 
 ## Campaign/Town.cs (311 lines)
 - **Rumour** (record, L6)
@@ -1057,9 +1057,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## FrameProf.cs (60 lines)
 - **FrameProf** (class, L7): Count:16, Begin:18, End:20, Reset:27, Tick:30, Flush:40, Frame:49
 
-## Gear.cs (145 lines)
+## Gear.cs (147 lines)
 - **GearDef** (class, L7): ToString:25, Make:29
-- **Gear** (class, L47): Get:63, Find:64, InSlot:65, PieceOf:67, Piece:68, Base:69, HasBase:70, Load:74, Validate:95
+- **Gear** (class, L49): Get:65, Find:66, InSlot:67, PieceOf:69, Piece:70, Base:71, HasBase:72, Load:76, Validate:97
 
 ## Gifts.cs (40 lines)
 - **Gift** (record, L4)
@@ -1588,8 +1588,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/EventTests.cs (105 lines)
 - **SelfTest** (class, L4): EventsValidate:7, EventPacing:21, EventOddsMatch:42, EventChains:65, EventNeedsAndCosts:87
 
-## Tests/GearTests.cs (346 lines)
-- **SelfTest** (class, L4): WeaponRecipes:11, GearItems:28, InventoryActions:94, GearSources:122, TroopKitDisplay:175, CompanyStorage:192, UnifiedMarketAndLoot:242
+## Tests/GearTests.cs (349 lines)
+- **SelfTest** (class, L4): WeaponRecipes:11, GearItems:31, InventoryActions:97, GearSources:125, TroopKitDisplay:178, CompanyStorage:195, UnifiedMarketAndLoot:245
 
 ## Tests/KnightTests.cs (903 lines)
 - **SelfTest** (class, L6): AuraBlade:9, AuraArmour:46, AuraBound:69, AuraGrows:94, OrdersOnMap:135, Bout:182, OrderOath:186, CreedBroken:211, OrderRankGate:252, CoreAndTrials:294, PresenceShakes:355, ChampionsUseAura:379, OrderPolitics:399, BlackFlame:467, FlameTakesYou:521, OwnOrderFounded:544, AuraPool:590, AuraField:636, CastNow:644, BlessingFeedsAura:652, CurseOnCaptain:668, BladeBreaksCast:696, RelicRaised:722, BreakInBattle:738, ClashRing:760, TranscendentLight:785, AwakeningByDeeds:825, PathsGrow:864
@@ -1658,14 +1658,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## TitleScreen.Scene.cs (849 lines)
 - **TitleScreen** (class, L8): readonly:11, readonly:16, readonly:21, readonly:26, TimeLabel:64, ResolveSceneState:72, EnsureMarch:154, Q:238, Tri:239, R:240, Scene:243, SampleStops:284, SkyAt:291, PaintSky:309, CelestialBody:317, Streak:360, Clouds:371, ShootingStar:401, Flock:413, FarY:430, CragY:445, MidY:454, NearY:461, FrontY:467, SeaExpanse:474, Foreground:497, Layer:513, Haze:524, Castle:531, OnFlagCharge:577, Flag:579, BiomeFlora:599, Hamlet:627, Column:655, Man:676, Horse:748, Rider:768, Wagon:796, Grass:805, Embers:816, Snowfall:827, Rainfall:838
 
-## Troops.cs (392 lines)
-- **Troops** (class, L7): Has:15, Get:16, HasMount:17, Mount:18, Path:58, Load:71, BuildMan:106, Validate:129, WorseUpgrade:180, Toughness:193, Offence:196, Tree:199
-- **NamedSpec** (record, L217)
-- **Company** (record, L219): Has:226
-- **StackSpec** (record, L232)
-- **ArmySpec** (record, L234)
-- **DivisionSpec** (record, L241)
-- **Armies** (class, L246): LineTroop:249, readonly:251, Count:259, Standard:267, Random:270, Large:277, FullCount:288, Divide:299, OfficerSkill:307, Split:320, Make:372, MageTroop:376, LineTroop:385, RoleOf:387
+## Troops.cs (403 lines)
+- **Troops** (class, L7): Has:15, Get:16, HasMount:17, Mount:18, Path:58, Load:71, BuildMan:106, Leader:130, Validate:140, WorseUpgrade:191, Toughness:204, Offence:207, Tree:210
+- **NamedSpec** (record, L228)
+- **Company** (record, L230): Has:237
+- **StackSpec** (record, L243)
+- **ArmySpec** (record, L245)
+- **DivisionSpec** (record, L252)
+- **Armies** (class, L257): LineTroop:260, readonly:262, Count:270, Standard:278, Random:281, Large:288, FullCount:299, Divide:310, OfficerSkill:318, Split:331, Make:383, MageTroop:387, LineTroop:396, RoleOf:398
 
 ## TroopSheet.cs (153 lines)
 - **TroopSheet** (class, L9): TroopSheet:21, Write:32, One:61
@@ -1714,12 +1714,12 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## VoiceSpeech.cs (201 lines)
 - **VoiceSpeech** (class, L6): Delivery:13, Of:15, Note:27, Sentences:29, Syllables:43, Opening:60, Render:80, Render:84, Render:86, Plan:109, Throat:157, ZoneFor:162, ThroatOf:164, Sound:176
 
-## Weapons.cs (127 lines)
-- **WeaponDef** (class, L7): Has:25
-- **WeaponPart** (class, L29)
-- **PlacedPart** (struct, L44)
-- **WeaponShape** (struct, L47)
-- **Weapons** (class, L50): Core:56, Of:63, For:66, Place:71, Shape:88, Load:103
+## Weapons.cs (129 lines)
+- **WeaponDef** (class, L7): Has:27
+- **WeaponPart** (class, L31)
+- **PlacedPart** (struct, L46)
+- **WeaponShape** (struct, L49)
+- **Weapons** (class, L52): Core:58, Of:65, For:68, Place:73, Shape:90, Load:105
 
 ## World.Arena.cs (191 lines)
 - **World** (class, L7): BuildArenaProps:12, BuildListsArena:43, BuildVigilShrine:128, BuildRuinCourtyard:165
