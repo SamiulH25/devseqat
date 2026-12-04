@@ -7,7 +7,7 @@ the demo are in `docs/pre-demo/`; built plans in `docs/archive/`. When the demo 
 |---|---|
 | [`MONSTER_HUNTER.md`](MONSTER_HUNTER.md) | The monster hunter as a career: hunters' lodges, ranks, lore and the bestiary, hunter troops (draft) |
 | [`TIERS.md`](TIERS.md) | Tiers that matter: what each tier can do, seen in battle and on the map, and why the campaign wants good troops (TI0-TI1 built; TI2-TI6 deferred until after the demo) |
-| [`NAVAL.md`](NAVAL.md) | **Release epic.** War at sea: a company a ship, wind, rams, boarding, fire, fleets on the map, AI at sea, blockades and raids (NV0-NV10; started 2026-12-03 on branch `naval` at the owner's call, ahead of the demo; nothing built) |
+| [`NAVAL.md`](NAVAL.md) | **Release epic.** War at sea: each ship its own mixed company, wind, rams, boarding, fire, fleets on the map, AI at sea, blockades and raids (NV0-NV10; started 2026-12-03 on branch `naval` at the owner's call, ahead of the demo; nothing built) |
 | [`UNKEPT.md`](UNKEPT.md) | **Release epic.** The monster general's campaign: the Bone-caller, then the Hollow King (UK0-UK10; nothing built) |
 
 ## The release epics, in order (2026-12-01, proposed)
