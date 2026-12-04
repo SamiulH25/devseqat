@@ -214,6 +214,10 @@ through `Replay`; keys in `Controls.cs`.
 
 ## NV5. The look and the sound
 
+**Example (2026-12-04, awaiting the owner's verdict):** `tools/gltf/blockbench/gen_longship.js` builds a Skar longship in
+Blockbench (`ships/longship_example.bbmodel`; deck 20.6 m, 105 m²). The game does not load it yet. If this way is taken, it
+replaces the C# hull builder below: the script writes the model and the deck outline from one station table.
+
 - A hull generator with about 12 silhouettes a player can name at a glance, each people's own; sails carry the company's painted banner
   (`BannerPainter`), figureheads are earned parts.
 - Water: wave field in the shader with a matching *visual* heave for ships, wake, foam at the ram, rain, spray, night lanterns.
