@@ -159,6 +159,7 @@ sealed partial class ScreenHost : Game
         try { Shading = new Shading(GraphicsDevice); }
         catch (Exception e) { Console.WriteLine("shaders unavailable: " + e.Message); Quality = Quality.Low; shaderError = e.Message; }
         MeshKit = MeshKit3D.TryLoad();
+        if (Shading != null && MeshKit != null) Portrait3D.Now = new(GraphicsDevice, Shading, MeshKit, () => Quality != Quality.Low && Settings.Current.EffectivePixelArt);
         if (Environment.GetEnvironmentVariable("IRONFIELD_TROOPS") is { Length: > 0 } troopDir)
         {
             TroopSheet.Write(GraphicsDevice, Art, Shading, MeshKit, troopDir); // debug: every troop as a transparent PNG
@@ -448,6 +449,7 @@ sealed partial class ScreenHost : Game
 
     protected override void Draw(GameTime gameTime)
     {
+        Portrait3D.Now?.Flush(); // before any sprite batch: it renders into its own targets
         FrameProf.Begin("draw");
         wantCursor = IsMouseVisible; // the cursor is drawn by the game on Linux (see DrawCursor)
         if (SoftCursor) IsMouseVisible = false;
@@ -598,6 +600,7 @@ sealed partial class ScreenHost : Game
     void CaptureShot()
     {
         CaptureBrollFrame();
+        if (Portrait3D.Now?.Pending == true) return; // soldier pictures still to be made: shoot next frame
         string? name = pendingShot ?? battle.PendingShot ?? title.PendingShot;
         string? dir = campaignShots ?? title.ShotsDir ?? Environment.GetEnvironmentVariable("IRONFIELD_SHOTS");
         if (name == null || string.IsNullOrEmpty(dir)) return;

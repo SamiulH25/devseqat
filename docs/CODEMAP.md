@@ -1089,10 +1089,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Command.cs (164 lines)
 - **Hud** (class, L8): ReserveAt:17, ToMeAt:18, AutoFillAt:19, HornAt:20, HornToggleAt:21, AddAt:22, OverCommand:23, DivisionColour:30, Movable:38, LayoutCommand:40, Tray:61, SmallButton:103, DivisionRings:116
 
-## Hud.cs (811 lines)
+## Hud.cs (825 lines)
 - **Cmd** (enum, L7)
 - **MenuItem** (enum, L14)
-- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:148, MapButtonAt:151, DeckTitleAt:153, ButtonAt:154, MenuAt:155, PauseAt:156, SpeedAt:157, ModeAt:159, CaptainAt:160, MinimapAt:161, BannerAt:163, Over:171, Rect:178, Panel:181, Frame:183, Line:191, Bar:197, Text:200, TW:205, TextC:206, TextR:207, MoraleColor:209, GradeColor:235, RanksOf:236, PlanOf:237, AvgMorale:244, AvgMorale:251, Draw:260, DrawCommand:304, DrawFight:329, Strength:364, SideArms:375, CompanyArms:377, GoalLines:380, MapButtons:393, MinimapPanel:406, RelicBar:453, RelicSlot:461, SpellFan:473, OrderFlash:502, EffectMarks:513, Icon:531, Portrait:535, Crosshair:576, WheelPos:593, Banners:600, Banner:645, StateOf:747, FormationName:750, SquadTooltip:753, EnemyGlass:786
+- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:148, MapButtonAt:151, DeckTitleAt:153, ButtonAt:154, MenuAt:155, PauseAt:156, SpeedAt:157, ModeAt:159, CaptainAt:160, MinimapAt:161, BannerAt:163, Over:171, Rect:178, Panel:181, Frame:183, Line:191, Bar:197, Text:200, TW:205, TextC:206, TextR:207, MoraleColor:209, GradeColor:235, RanksOf:236, PlanOf:237, AvgMorale:244, AvgMorale:251, Draw:260, DrawCommand:304, DrawFight:329, Strength:364, SideArms:375, CompanyArms:377, GoalLines:380, MapButtons:393, MinimapPanel:406, RelicBar:453, RelicSlot:461, SpellFan:473, OrderFlash:502, EffectMarks:513, Icon:531, Portrait:535, Crosshair:590, WheelPos:607, Banners:614, Banner:659, StateOf:761, FormationName:764, SquadTooltip:767, EnemyGlass:800
 
 ## Hud.Deck.cs (501 lines)
 - **Hud** (class, L11): OrderInfo:14, ShapeOf:46, Shoots:52, Listening:64, ButtonCentre:76, LayoutDeck:83, LayoutOrders:121, TopBar:192, CaptainPlate:252, Unlearned:294, Lit:298, EngineDeck:313, OrderDeck:350, Cards:421
@@ -1375,6 +1375,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Png.cs (138 lines)
 - **Png** (class, L10): Encode:14, static:42, Unfilter:100, Paeth:117, Chunk:123, Crc:132
 
+## Portrait3D.cs (85 lines)
+- **Portrait3D** (class, L9): Get:27, Flush:36, Render:46
+
 ## PortraitBust.cs (397 lines)
 - **Bust** (class, L9): Bust:28, Paint:48, Hs:72, G:73, Mul:74, Tone:78, Q:93, Put:99, Mat:105, IsSkin:106, Crease:109, HeadHalf:118, Z:127, Head:153, Ears:182, Neck:199, Neckline:214, Eyes:234, Brows:267, Nose:286, Mouth:297, Wrinkles:321, Scars:335, Finish:354, Frame:384
 
@@ -1446,8 +1449,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## ScreenHost.Clip.cs (58 lines)
 - **ScreenHost** (class, L6): ClipBoot:10, ClipStage:12
 
-## ScreenHost.cs (1364 lines)
-- **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:97, ApplyVideo:126, OpenSettings:140, LoadContent:142, StartCampaign:224, Load:254, FinishLoading:270, ContinueCampaign:294, LoadSave:301, QuickBattle:310, QuickBattle:317, OpenQuickBattle:323, StartCampaignBattle:329, FinishCampaignBattle:339, CycleQuality:347, Update:351, DrawCursor:417, DrawFps:440, Draw:449, LimitFrames:519, EndDraw:530, Fade:539, CaptureBrollFrame:572, OnExiting:590, CaptureShot:598, readonly:627, RestoreTavernTown:640, StagingRefused:647, PlaceShots:654, LegendShots:719, SaveShots:746, CampShots:761, TalkShots:806, EncounterShots:823, EventShots:854, CampaignShots:888
+## ScreenHost.cs (1367 lines)
+- **ScreenHost** (class, L9): readonly:45, readonly:60, ScreenHost:97, ApplyVideo:126, OpenSettings:140, LoadContent:142, StartCampaign:225, Load:255, FinishLoading:271, ContinueCampaign:295, LoadSave:302, QuickBattle:311, QuickBattle:318, OpenQuickBattle:324, StartCampaignBattle:330, FinishCampaignBattle:340, CycleQuality:348, Update:352, DrawCursor:418, DrawFps:441, Draw:450, LimitFrames:521, EndDraw:532, Fade:541, CaptureBrollFrame:574, OnExiting:592, CaptureShot:600, readonly:630, RestoreTavernTown:643, StagingRefused:650, PlaceShots:657, LegendShots:722, SaveShots:749, CampShots:764, TalkShots:809, EncounterShots:826, EventShots:857, CampaignShots:891
 
 ## ScreenHost.Opening.cs (121 lines)
 - **ScreenHost** (class, L7): Boot:17, OpenGame:23, PlayFilm:29, ToTitle:36, OpenNewCampaign:39, OpeningShots:63

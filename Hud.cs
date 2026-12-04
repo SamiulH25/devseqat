@@ -563,6 +563,19 @@ sealed partial class Hud
         float WeaponY(string w) => 1.0f + (0.5f - SpriteSheet.Grip[w]) * art[w + "/0"].Height * Art.Px;
         if (t.Mount is { Barding: "wolf" }) Part("whead", -0.3f, 0.8f, "/n", new Color(150, 140, 135));
         else if (t.Mount != null) Part("hhead", -0.25f, 0.78f, "/n", new Color(Style.Coats[0]));
+        // The man himself comes from the 3D models (Portrait3D); the 2D parts are for when 3D men are off.
+        if (Portrait3D.Now is { On: true } models)
+        {
+            if (models.Get(t, palette) is not { } tex) return;
+            const float Headroom = 0.12f; // a 3D helm stands a little taller than the painted one
+            var dest = new Rectangle((int)(box.Center.X - tex.Width * k / 2f), (int)(box.Y + (top + Headroom - Portrait3D.Top) / Art.Px * k),
+                (int)(tex.Width * k), (int)(tex.Height * k));
+            var d = Rectangle.Intersect(dest, box);
+            if (!d.IsEmpty)
+                sb.Draw(tex, d, new Rectangle((int)((d.X - dest.X) / k), (int)((d.Y - dest.Y) / k),
+                    (int)MathF.Ceiling(d.Width / k), (int)MathF.Ceiling(d.Height / k)), Color.White);
+            return;
+        }
         if (t.Class == UnitClass.Archer) Part(weapon, 0.42f, 1.2f);
         if (l.Cape) Part("cape", 0, 1.0f);
         Part($"torso.{l.Body}.f", 0, 1.0f);
