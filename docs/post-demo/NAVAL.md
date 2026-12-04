@@ -371,6 +371,11 @@ holds a line inboard of the plank, shields then blades then bows (`Squad.HoldsRa
 pace after a foe, no duel brain until he is in reach), and goes forward only when she has two men for each boarder. Your own
 order to board makes your ship charge anyway. Test `SeaDefenderHolds`.
 
+**Heavy and committed (owner, 2026-12-04).** `Vessel.Heft` (by deck area) sets how fast a hull gathers and loses way
+(`GatherWay`, `LoseWay`), how long the rudder takes to bite and come off (`Turn`), how long she skids (`Slip`), and who gives
+way in a collision (`Shove`: way traded by weight, a blow off the middle swings her; a rammer is no longer stopped by
+script). A ship sent to a point takes her way off early. Test `SeaWeight`.
+
 ## NV5. The look and the sound
 
 **Built (2026-12-04): sea water and sky.** The swell mesh (`BattleScreen.Sea.cs` `BuildSeaWater`) is drawn by the world's

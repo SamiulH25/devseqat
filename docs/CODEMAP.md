@@ -249,10 +249,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleHelm.cs (173 lines)
 - **Battle** (class, L7): readonly:15, HelmSpot:26, PutCaptainAboard:28, HookMark:43, BoardMark:48, Held:56, UpdateHelm:59, TakeHelm:80, LeaveHelm:91, ThrowOrCut:99, PlankHeld:116, Volley:128, FirstAcross:149, PlaceShip:159
 
-## BattleHulls.cs (174 lines)
+## BattleHulls.cs (178 lines)
 - **Sea** (class, L7): Sea:14, Height:25
-- **Vessel** (class, L35): Vessel:44, Vessel:46, Rotate:76, RailHolds:84, Trig:88, Local:94, World:101, HalfAt:108, Contains:110, Clamp:119, DeckHeight:128, Ride:134
-- **Plank** (class, L145): Plank:156, Nearest:162, Holds:172
+- **Vessel** (class, L35): Vessel:48, Vessel:50, Rotate:80, RailHolds:88, Trig:92, Local:98, World:105, HalfAt:112, Contains:114, Clamp:123, DeckHeight:132, Ride:138
+- **Plank** (class, L149): Plank:160, Nearest:166, Holds:176
 
 ## BattleHunt.cs (197 lines)
 - **Battle** (class, L10): HuntGeneral:31, Forward:44, SendHunterNow:53, SendHunter:56, MarkWithBows:77, OwnMenNear:100, LoosesAtCaptain:108, CloseTheGuard:111, GuardSpot:123, Grudge:134, HuntThink:144, UpdateHunt:176, StandState:187, HuntersState:190
@@ -318,8 +318,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **StandingRule** (enum, L10)
 - **Battle** (class, L13): RulesFor:19, RuleText:23, RuleTag:30, StepOf:36, StepDone:40, UpdateOrders:51, KeepRule:66
 
-## BattleRam.cs (97 lines)
-- **Battle** (class, L6): Touches:11, Collide:18, LayAboard:42, RamHit:48, Ram:51, Hurt:88
+## BattleRam.cs (119 lines)
+- **Battle** (class, L6): Touches:11, Collide:18, Shove:42, LayAboard:65, RamHit:71, Ram:74, Hurt:110
 
 ## BattleRanks.cs (278 lines)
 - **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:59, CloseFiles:73, Muster:107, Ranked:109, Close:113, Overwhelms:158, NearestFoe:161, FootGap:176, Lunge:183, Footing:186, FightFromRanks:193, Guard:238, RankError:256, Intermix:266
@@ -334,14 +334,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Ring** (class, L7)
 - **Battle** (class, L16): RingSwings:27, RingCap:30, MaySwing:33, RingRadius:40, RingPlaces:41, RingAngle:42, AngleFrom:43, JoinRing:45, LeaveRing:60, UpdateRings:67, PassTurns:92, DealPlaces:132, TakePlace:159, RingStep:173, WaitInRing:181
 
-## BattleSail.cs (300 lines)
+## BattleSail.cs (322 lines)
 - **SeaField** (enum, L6)
 - **SeaOrder** (enum, L9)
 - **CrewSpec** (class, L11)
 - **ShipSpec** (class, L19)
 - **NavalSpec** (class, L27)
 - **VesselResult** (record, L38)
-- **Battle** (class, L42): SetupNaval:54, AddShip:78, Man:88, OrderShip:111, Helm:117, SeaTick:120, ShiftWind:148, SailShare:158, TopSpeed:165, Sail:173, Unit1:265, Avoid:268, Depth:287, Shoals:295
+- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:119, SeaTick:122, ShiftWind:150, SailShare:160, TopSpeed:167, Sail:175, Unit1:287, Avoid:290, Depth:309, Shoals:317
 
 ## BattleScreen.Arrows.cs (161 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
@@ -1686,8 +1686,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (357 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:144, Mage:172, LandCompaniesUnchanged:174, SeaColoursStrike:185, ShipsComeFree:204, SeaReplayExact:218, SeaHookAndCross:236, SeaBoards:260, SeaCaptain:282, SeaDefenderHolds:316, SeaFleetsFinish:345
+## Tests/NavalTests.cs (401 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:144, Mage:172, LandCompaniesUnchanged:174, SeaColoursStrike:185, ShipsComeFree:204, SeaReplayExact:218, SeaHookAndCross:236, SeaBoards:260, SeaCaptain:282, SeaDefenderHolds:316, SeaWeight:347, SeaFleetsFinish:389
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

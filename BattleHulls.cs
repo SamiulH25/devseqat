@@ -35,7 +35,11 @@ public sealed class Sea
 public sealed class Vessel
 {
     public Vector2 Pos;
-    public float Yaw, Speed, Turn; // hand-set in the spike: m/s ahead, radians a second
+    public float Yaw, Speed, Turn; // m/s ahead, radians a second (her swing)
+    /// The way she carries that is not along her keel: she skids in a turn and is shoved by a blow (m/s).
+    public Vector2 Slip;
+    /// How heavy she is to start, stop, swing and shove, by her size: 1 is a middling ship.
+    public float Heft => Math.Clamp(HalfLength * HalfBeam * 4 / 250, 0.4f, 2.2f);
     public float HalfLength = 17, HalfBeam = 6, DeckY = 1.8f; // the spike's plain hull; a HullDef sets them
     /// The list a ram leaves her with, dying away (radians, + to starboard).
     public float Jolt;

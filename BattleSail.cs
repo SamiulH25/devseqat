@@ -44,6 +44,8 @@ public partial class Battle
     public const float SeaRadius = 220, SeaTimeLimit = 600;
     /// How much brisker ships go and turn than the figures in ships.json (the owner's feel pass, 2026-12-04).
     public const float SeaPace = 1.8f, SeaHandiness = 1.35f;
+    /// What a middling hull gathers and loses of her way, m/s each second (heavy and committed: the owner, 2026-12-04).
+    public const float GatherWay = 1, LoseWay = 0.8f;
     public bool AtSea => Vessels.Count > 0;
     public SeaField Field;
     /// Where the wind blows to, times its strength (0-1). It shifts slowly.
@@ -176,13 +178,27 @@ public partial class Battle
         var (heading, throttle) = bound ? (v.Forward, 0f) : Helmed(v) ?? Steer(v);
         float wanted = MathF.Atan2(heading.Y, heading.X), off = MathHelper.WrapAngle(wanted - v.Yaw);
         float rate = v.Def.Turn * SeaHandiness * MathHelper.Clamp(0.35f + MathF.Abs(v.Speed) / 6, 0, 1) * (0.3f + 0.7f * v.CrewShare);
-        float turn = throttle != 0 ? MathHelper.Clamp(off, -rate * dt, rate * dt) : 0;
+        // The rudder takes time to bite and to come off, and way takes time to gather and to lose: both more in a big hull.
+        float heft = v.Heft;
+        float wantTurn = throttle != 0 ? MathHelper.Clamp(off * 1.6f, -rate, rate) : 0;
+        float swing = rate / (0.8f * MathF.Sqrt(heft)) * dt;
+        v.Turn += MathHelper.Clamp(wantTurn - v.Turn, -swing, swing);
+        float turn = v.Turn * dt;
         float top = TopSpeed(v, v.Forward, out bool rowing);
         float target = top * throttle * MathHelper.Clamp(1.2f - MathF.Abs(off) / MathF.PI, 0.3f, 1);
-        v.Speed += MathHelper.Clamp(target - v.Speed, -(bound ? 4.5f : 2.2f) * dt, 1.8f * dt);
+        float heave = MathF.Pow(heft, 0.7f);
+        float gain = GatherWay / heave * dt, lose = bound ? 4.5f * dt : (throttle < 0 ? 2 : 1) * LoseWay / heave * dt;
+        // gathering is more way in the direction she already goes; anything else is checking her
+        bool gathering = MathF.Abs(target) > MathF.Abs(v.Speed) && target * v.Speed >= 0;
+        float step = gathering ? gain : lose;
+        v.Speed += MathHelper.Clamp(target - v.Speed, -step, step);
         v.Stamina = MathHelper.Clamp(v.Stamina + (rowing && throttle > 0.5f ? -dt / 90 : dt / 60), 0, 1);
         var drift = Wind * (bound ? 0.25f : 0.35f); // leeway: she is set down the wind
-        var to = v.Pos + (v.Forward * v.Speed + drift) * dt;
+        // her bow comes round before her way does
+        var keel = v.Forward;
+        v.Slip += (keel - Vessel.Rotate(keel, turn)) * v.Speed;
+        v.Slip *= MathF.Exp(-(bound ? 3 : 1.1f / heft) * dt);
+        var to = v.Pos + (v.Forward * v.Speed + v.Slip + drift) * dt;
         // close aboard her mark the sailors sweep and pole her sideways onto it: no hull has to turn a perfect circle to lay alongside
         if (!bound && v.Order is SeaOrder.Board or SeaOrder.Lash && v.Target is { Afloat: true } near && Gap(v, near) is > 1.5f and < 22)
             to += Unit1(near.Pos - v.Pos) * 0.9f * v.CrewShare * dt;
@@ -194,6 +210,8 @@ public partial class Battle
             {
                 if (MathF.Abs(v.Speed) > 3) v.Hp -= v.Speed * v.Speed * 4;
                 v.Speed = -0.4f * MathF.Sign(v.Speed);
+                v.Slip = Vector2.Zero;
+                v.Turn = 0;
                 v.Aground = true;
                 return;
             }
@@ -209,7 +227,11 @@ public partial class Battle
         float throttle = 1;
         switch (v.Order)
         {
-            case SeaOrder.Move: aim = v.Goal; if (Vector2.Distance(v.Pos, aim) < 8) throttle = 0; break;
+            case SeaOrder.Move:
+                aim = v.Goal; // her master takes the way off early enough to fetch up there
+                float carries = v.Speed * v.Speed * MathF.Pow(v.Heft, 0.7f) / (2 * LoseWay);
+                if (Vector2.Distance(v.Pos, aim) < 5 + carries) throttle = 0;
+                break;
             case SeaOrder.Flee:
                 var from = foe?.Pos ?? Vector2.Zero;
                 aim = v.Pos + Unit1(v.Pos - from) * 60;

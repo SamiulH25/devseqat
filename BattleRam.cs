@@ -29,13 +29,36 @@ public partial class Battle
                 else if (ba == 0 && b.RamReady <= 0) Ram(b, a);
                 LayAboard(a, b);
                 LayAboard(b, a);
-                // timber on timber takes only the way that drives into her: you can always back or turn off
-                if (Vector2.Dot(a.Forward * a.Speed, b.Pos - a.Pos) > 0) a.Speed *= 1 - MathF.Min(1, dt);
-                if (Vector2.Dot(b.Forward * b.Speed, a.Pos - b.Pos) > 0) b.Speed *= 1 - MathF.Min(1, dt);
-                var apart = Unit1(b.Pos - a.Pos) * 4 * dt;
-                if (!a.Sunk && !Linked(a)) Carry(a, a.Pos - apart, a.Yaw);
-                if (!b.Sunk && !Linked(b)) Carry(b, b.Pos + apart, b.Yaw);
+                Shove(a, b);
+                // and out of each other, the lighter giving more ground
+                var apart = Unit1(b.Pos - a.Pos) * 8 * dt;
+                float share = b.Heft / (a.Heft + b.Heft);
+                if (!a.Sunk && !Linked(a)) Carry(a, a.Pos - apart * share, a.Yaw);
+                if (!b.Sunk && !Linked(b)) Carry(b, b.Pos + apart * (1 - share), b.Yaw);
             }
+    }
+
+    /// Timber on timber: the way that drives them together is traded by weight, and a blow off the middle swings them.
+    void Shove(Vessel a, Vessel b)
+    {
+        var n = Unit1(b.Pos - a.Pos);
+        var at = (a.Clamp(b.Pos) + b.Clamp(a.Pos)) / 2;
+        float closing = Vector2.Dot(a.Forward * a.Speed + a.Slip - b.Forward * b.Speed - b.Slip, n);
+        if (closing <= 0) return; // already coming apart: you can always back or turn off
+        float push = closing * 1.15f / (1 / a.Heft + 1 / b.Heft);
+        Take(a, -n * push, at);
+        Take(b, n * push, at);
+
+        static void Take(Vessel v, Vector2 blow, Vector2 at)
+        {
+            if (v.Sunk) return;
+            var change = blow / v.Heft;
+            float ahead = Vector2.Dot(change, v.Forward);
+            v.Speed += ahead;
+            v.Slip += change - v.Forward * ahead;
+            var arm = at - v.Pos;
+            v.Turn += MathHelper.Clamp((arm.X * change.Y - arm.Y * change.X) * 3 / (v.HalfLength * v.HalfLength), -0.4f, 0.4f);
+        }
     }
 
     /// A ship that has run into the one she was sent to ram goes on to board her.
@@ -81,7 +104,6 @@ public partial class Battle
                     u.Pos += by.Forward * 1.1f;
                 }
         }
-        by.Speed *= 0.15f;
     }
 
     /// Damage to a ship: her hull, and a few of her sailors with it. At nothing she begins to go down.

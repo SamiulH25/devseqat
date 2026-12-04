@@ -342,6 +342,50 @@ public static partial class SelfTest
         Check(big.Squad is { HoldsRail: false, Order: Order.Charge }, "outnumbering the boarders three to one, the defenders still stood");
     }
 
+    /// Ships are heavy: a big one is slow to gather way, her swing carries on after the helm is let go, and a ram shoves
+    /// and turns the ship it strikes.
+    static void SeaWeight()
+    {
+        float Gather(string hull)
+        {
+            var b = Quiet(3, Duel(hull, "longship", 12, 12, 180), 1, 0);
+            var v = b.Vessels[0];
+            b.OrderShip(v, SeaOrder.Move, goal: v.Pos + v.Forward * 150);
+            float top = b.TopSpeed(v, v.Forward, out _), t = 0;
+            while (v.Speed < top * 0.6f && t < 60) { b.Update(1 / 60f); t += 1 / 60f; }
+            return t;
+        }
+        float small = Gather("karve"), big = Gather("castled_cog");
+        Console.WriteLine($"  to 6/10 of her speed: karve {small:0.0} s, castled cog {big:0.0} s");
+        Check(big > small * 1.8f && big > 4, $"a great ship gathers way like a small one: {big:0.0} s against {small:0.0} s");
+
+        var c = Quiet(3, Duel("cog", "longship", 12, 12, 180));
+        var s = c.Vessels[0];
+        c.OrderShip(s, SeaOrder.Move, goal: s.Pos + Vessel.Rotate(s.Forward, 1.5f) * 150);
+        SailFor(c, 4);
+        float swing = s.Turn, yaw = s.Yaw;
+        c.OrderShip(s, SeaOrder.Hold);
+        SailFor(c, 0.5f);
+        Check(MathF.Abs(swing) > 0.03f && MathF.Abs(MathHelper.WrapAngle(s.Yaw - yaw)) > 0.01f, $"her swing stopped dead with the helm: {swing:0.000}");
+
+        var r = Quiet(3, Duel("cog", "karve", 12, 12, 180));
+        Vessel ram = r.Vessels[0], hit = r.Vessels[1];
+        r.Carry(ram, new(-40, 0), 0);
+        r.Carry(hit, new(8, 3), MathHelper.PiOver2);
+        var was = hit.Pos;
+        float faced = hit.Yaw;
+        r.OrderShip(ram, SeaOrder.Hand);
+        r.OrderShip(hit, SeaOrder.Hold);
+        for (int t = 0; t < 8 * 60 && r.RamHits.Count == 0; t++) { ram.Speed = 9; r.Update(1 / 60f); }
+        Check(r.RamHits.Count > 0, "the ram never struck");
+        ram.Speed = MathF.Min(ram.Speed, 9);
+        r.OrderShip(ram, SeaOrder.Hold);
+        SailFor(r, 3);
+        Console.WriteLine($"  rammed karve shoved {Vector2.Distance(was, hit.Pos):0.0} m, swung {MathHelper.WrapAngle(hit.Yaw - faced):0.00}");
+        Check(Vector2.Distance(was, hit.Pos) > 3, $"a cog's ram barely moved a karve: {Vector2.Distance(was, hit.Pos):0.0} m");
+        Check(MathF.Abs(MathHelper.WrapAngle(hit.Yaw - faced)) > 0.03f, "a blow off the middle did not swing her");
+    }
+
     static void SeaFleetsFinish()
     {
         int fought = 0;
