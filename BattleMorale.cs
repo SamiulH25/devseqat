@@ -115,6 +115,7 @@ public partial class Battle
             if (charged) m -= 2.5f * shock;
             if (feared) m -= 2.5f * shock; // a troll looming over you
             if (steadied && u.Type.Tier < 6) m += 0.4f;
+            if (u.Vessel != null) m = (m < 0 ? m * 0.35f : m) + SeaMorale(u); // nowhere to run on a deck: nerve goes slower
             u.Morale = Math.Clamp(u.Morale + m * step, 0, 100);
             // Iron Will: near you, a company that still has a third of its men will not break.
             if (Options.IronWill && u.Team == 0 && inspired && u.Squad.Alive >= u.Squad.StartCount * 0.3f) u.Morale = MathF.Max(u.Morale, 16);

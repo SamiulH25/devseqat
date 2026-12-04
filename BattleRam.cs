@@ -1,0 +1,75 @@
+using Microsoft.Xna.Framework;
+
+namespace Ironfield;
+
+/// Hull against hull (docs/post-demo/NAVAL.md NV2): speed and angle make a ram; a pass alongside shears oars.
+public partial class Battle
+{
+    public const float RamSpeed = 2.2f, RamDamage = 28;
+    static readonly Vector2[] Outline = { new(1, 0), new(0.6f, 1), new(0.6f, -1), new(0, 1), new(0, -1), new(-0.6f, 1), new(-0.6f, -1), new(-1, 0) };
+
+    static int Touches(Vessel a, Vessel b)
+    {
+        for (int i = 0; i < Outline.Length; i++)
+            if (b.Contains(a.World(new(Outline[i].X * a.HalfLength, Outline[i].Y * a.HalfBeam)))) return i;
+        return -1;
+    }
+
+    void Collide(float dt)
+    {
+        foreach (var v in Vessels) v.RamReady = MathF.Max(0, v.RamReady - dt);
+        for (int i = 0; i < Vessels.Count; i++)
+            for (int j = i + 1; j < Vessels.Count; j++)
+            {
+                Vessel a = Vessels[i], b = Vessels[j];
+                if (a.Escaped || b.Escaped || Vector2.DistanceSquared(a.Pos, b.Pos) > (a.HalfLength + b.HalfLength + 1) * (a.HalfLength + b.HalfLength + 1) || Grappled(a, b)) continue;
+                int ab = Touches(a, b), ba = Touches(b, a);
+                if (ab < 0 && ba < 0) continue;
+                if (ab == 0 && a.RamReady <= 0) Ram(a, b);
+                else if (ba == 0 && b.RamReady <= 0) Ram(b, a);
+                var apart = Unit1(b.Pos - a.Pos) * 3 * dt;
+                if (!a.Sunk && !Linked(a)) Carry(a, a.Pos - apart, a.Yaw);
+                if (!b.Sunk && !Linked(b)) Carry(b, b.Pos + apart, b.Yaw);
+            }
+    }
+
+    void Ram(Vessel by, Vessel into)
+    {
+        if (!by.Afloat || by.Sunk || into.Sunk) return;
+        float closing = Vector2.Dot(by.Forward * by.Speed - into.Forward * into.Speed, by.Forward);
+        if (closing < RamSpeed || by.Team == into.Team) return;
+        by.RamReady = into.RamReady = 10;
+        if (MathF.Abs(Vector2.Dot(by.Forward, into.Forward)) > 0.92f)
+        {
+            into.Oars *= 0.5f; // a pass along her side: her oars go
+            by.Oars *= 0.8f;
+            Hurt(into, closing * 6, SeaWay.Ram);
+            Log($"{by.Name} shears the oars of {into.Name}.");
+        }
+        else
+        {
+            float blow = closing * closing * RamDamage * by.Def.Ram;
+            Hurt(into, blow, SeaWay.Ram);
+            Hurt(by, blow * 0.15f, SeaWay.Ram);
+            Log($"{by.Name} rams {into.Name}.");
+            foreach (var u in Units)
+                if (u.Active && u.Vessel == into && !u.IsPlayer && rng.NextSingle() < 0.5f)
+                {
+                    Stagger(u, 1);
+                    u.Pos += by.Forward * 0.7f;
+                }
+        }
+        by.Speed *= 0.15f;
+    }
+
+    /// Damage to a ship: her hull, and a few of her sailors with it. At nothing she begins to go down.
+    void Hurt(Vessel v, float amount, SeaWay way)
+    {
+        v.Hp = MathF.Max(0, v.Hp - amount);
+        v.Crew = MathF.Max(0, v.Crew - amount * 0.008f);
+        if (v.Hp > 0 || v.Sinking > 0) return;
+        v.Sinking = 0.001f;
+        v.LostBy = way;
+        Log($"{v.Name} is going down.");
+    }
+}

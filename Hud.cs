@@ -768,6 +768,7 @@ sealed partial class Hud
             ($"MORALE {morale}   STAMINA {stamina}" + (t.Ammo > 0 ? $"   ARROWS {act.Sum(u => u.Ammo)}" : ""), morale < 30 ? Bad : Dim),
             ($"ARMOUR {t.Armor:0}  DAMAGE {t.Damage:0}" + (t.Range > 0 ? $"  RANGE {t.Range:0} M" : ""), Dim),
         };
+        if (s.Ship != null) lines.Add(("ABOARD: " + s.MakeUp.ToUpperInvariant(), Color.White)); // a deck is a mix of men
         if (Ironfield.Fighter.KitLine(t) is { Length: > 0 } kl) lines.Add(("KIT: " + kl, Dim));
         if (Ironfield.Fighter.SkillsLine(t) is { Length: > 0 } sl) lines.Add((sl, Dim));
         if (fights.TryGetValue(s, out var fight)) lines.Insert(3, (FightLine(s, fight), Standing(s, fight).Col));

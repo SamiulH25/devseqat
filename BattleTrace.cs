@@ -6,7 +6,7 @@ namespace Ironfield;
 
 /// `--trace out [seed] [men] [seconds] [field]`: a headless AI battle from above. Every 10 s `out-NNN.svg` (each man a dot, each company's
 /// place, order and target) and one line a company in `out.txt`: how a fight falls apart is seen here, not guessed.
-public static class BattleTrace
+public static partial class BattleTrace
 {
     public static void Run(string path, int seed, int men, int seconds, FieldLayout field)
     {

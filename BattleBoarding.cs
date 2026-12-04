@@ -1,0 +1,229 @@
+using Microsoft.Xna.Framework;
+
+namespace Ironfield;
+
+/// Hooks, planks and colours (docs/post-demo/NAVAL.md NV2): ships grapple, haul together and lay a plank; a ship is won
+/// when her stern is held and her crew's nerve is gone, not when her last man dies.
+public partial class Battle
+{
+    public const float HookReach = 7, HookTime = 6, CutTime = 4;
+    readonly List<(Vessel A, Vessel B, float T)> grapples = new();
+
+    /// The gap between two hulls' sides, metres.
+    public static float Gap(Vessel a, Vessel b)
+    {
+        var onA = a.Clamp(b.Pos);
+        return Vector2.Distance(onA, b.Clamp(onA));
+    }
+
+    public bool Linked(Vessel v)
+    {
+        foreach (var p in Planks)
+            if (!p.Broken && (p.A == v || p.B == v)) return true;
+        return false;
+    }
+
+    public bool Grappled(Vessel a, Vessel b) => Linked(a, b) || grapples.Any(g => g.A == a && g.B == b || g.A == b && g.B == a);
+
+    void Grapples(float dt)
+    {
+        foreach (var v in Vessels)
+            if (v.Afloat && v.Sinking <= 0 && v.Order is SeaOrder.Board or SeaOrder.Lash && v.Target is { Afloat: true, Sinking: <= 0 } w
+                && !Grappled(v, w) && Gap(v, w) < HookReach && Vector2.Distance(v.Forward * v.Speed, w.Forward * w.Speed) < 6)
+                grapples.Add((v, w, 0));
+        for (int i = grapples.Count - 1; i >= 0; i--)
+        {
+            var (a, b, t) = grapples[i];
+            if (!a.Afloat || !b.Afloat || a.Sinking > 0 || b.Sinking > 0 || Gap(a, b) > HookReach * 1.7f || a.Order == SeaOrder.Flee || b.Order == SeaOrder.Flee)
+            {
+                grapples.RemoveAt(i);
+                continue;
+            }
+            grapples[i] = (a, b, t += dt);
+            a.Speed *= 1 - MathF.Min(1, 1.5f * dt);
+            b.Speed *= 1 - MathF.Min(1, 1.5f * dt);
+            // haul her in and swing her alongside
+            var onA = a.Clamp(b.Pos);
+            var across = b.Clamp(onA) - onA;
+            float gap = across.Length(), off = MathHelper.WrapAngle(a.Yaw - b.Yaw);
+            if (MathF.Abs(off) > MathHelper.PiOver2) off = MathHelper.WrapAngle(off + MathF.PI);
+            var to = gap > 2.5f ? b.Pos - across / gap * MathF.Min(1.8f * dt, gap - 2.5f) : b.Pos;
+            Carry(b, to, b.Yaw + MathHelper.Clamp(off, -0.3f * dt, 0.3f * dt));
+            if (t < HookTime || Gap(a, b) > 4.5f) continue;
+            onA = a.Clamp(b.Pos);
+            var onB = b.Clamp(onA);
+            onA = a.Clamp(onB);
+            Lash(a, a.Local(Vector2.Lerp(onA, a.Pos, 0.03f)), b, b.Local(Vector2.Lerp(onB, b.Pos, 0.03f)));
+            a.Quiet = b.Quiet = 0;
+            grapples.RemoveAt(i);
+        }
+        foreach (var v in Vessels) CutFree(v, dt);
+    }
+
+    /// Her sailors hack through the lines when she is ordered away, unless boarders stand over the plank.
+    void CutFree(Vessel v, float dt)
+    {
+        bool wants = false, held = false;
+        foreach (var p in Planks)
+        {
+            if (p.Broken || p.A != v && p.B != v) continue;
+            var other = p.A == v ? p.B : p.A;
+            if (v.Order is not (SeaOrder.Move or SeaOrder.Flee or SeaOrder.Shoot or SeaOrder.Burn or SeaOrder.Ram)
+                && !(v.Order == SeaOrder.Board && v.Target != other && other.Team == v.Team)) continue;
+            wants = true;
+            var end = p.A == v ? p.EndA : p.EndB;
+            held |= Units.Any(u => u.Active && u.Team != v.Team && Vector2.DistanceSquared(u.Pos, end) < 9);
+        }
+        v.CutTimer = !wants ? 0 : held ? v.CutTimer : v.CutTimer + dt;
+        if (v.CutTimer < CutTime) return;
+        Unlash(v);
+    }
+
+    void Unlash(Vessel v)
+    {
+        foreach (var p in Planks)
+            if (p.A == v || p.B == v) p.Broken = true;
+        grapples.RemoveAll(g => g.A == v || g.B == v);
+        v.CutTimer = v.Quiet = 0;
+    }
+
+    /// The first plank on the way from one hull to another, over as many ships as it takes (null: no way across).
+    (Plank Plank, bool FromA)? WayAcross(Vessel from, Vessel to)
+    {
+        if (Planks.Count == 0) return null;
+        var seen = new HashSet<Vessel> { to };
+        var queue = new Queue<Vessel>();
+        queue.Enqueue(to); // searched from the far end, so the first plank that touches `from` is his next step
+        while (queue.Count > 0)
+        {
+            var v = queue.Dequeue();
+            foreach (var p in Planks)
+            {
+                if (p.Broken || p.A != v && p.B != v) continue;
+                var next = p.A == v ? p.B : p.A;
+                if (next == from) return (p, p.A == from);
+                if (seen.Add(next)) queue.Enqueue(next);
+            }
+        }
+        return null;
+    }
+
+    /// Whether the bulwark stops a man going over at p: not at the gate amidships, nor where a plank is laid.
+    bool RailStops(Vessel v, Vector2 p)
+    {
+        if (!v.RailHolds(p)) return false;
+        foreach (var plank in Planks)
+            if (!plank.Broken && (plank.A == v && Vector2.DistanceSquared(plank.EndA, p) < Vessel.Gate * Vessel.Gate
+                || plank.B == v && Vector2.DistanceSquared(plank.EndB, p) < Vessel.Gate * Vessel.Gate)) return false;
+        return true;
+    }
+
+    /// Colours come down when boarders hold the stern and the crew's nerve is gone, or none of the crew are left standing.
+    void Colours(float dt)
+    {
+        if (tick % 30 != 0) return;
+        foreach (var v in Vessels)
+        {
+            if (!v.Afloat || v.Struck || v.Sinking > 0) continue;
+            int foes = 0, own = 0, sternFoes = 0, sternOwn = 0;
+            float nerve = 0;
+            foreach (var u in Units)
+            {
+                if (!u.Active || u.Vessel != v) continue;
+                bool stern = v.Local(u.Pos).X < -v.HalfLength * 0.45f;
+                if (u.Team != v.Team) { foes++; if (stern) sternFoes++; }
+                else if (!u.Routing) { own++; nerve += u.Morale; if (stern) sternOwn++; }
+            }
+            if (foes < 3) continue;
+            bool gone = own * 3 <= foes || nerve / MathF.Max(1, own) < 40;
+            bool held = sternFoes >= 3 && sternFoes > sternOwn;
+            if (own == 0 || gone && (held || own * 6 <= foes)) Strike(v);
+        }
+    }
+
+    /// A company whose own ship is lost to it takes over the unmanned deck of its side that it stands on.
+    void TakeDecks()
+    {
+        foreach (var home in Vessels)
+        {
+            if (home.Squad is not { } s || Fighting(home) && s.Units.Any(u => u.Active && u.Vessel == home)) continue;
+            var on = s.Units.FirstOrDefault(u => u.Active && u.Vessel is { Afloat: true, Sinking: <= 0 } w && w != home && w.Team == s.Team && w.Squad == null)?.Vessel;
+            if (on == null) continue;
+            (home.Squad, on.Squad, s.Ship, on.Struck) = (null, s, on, false);
+            (s.Order, s.Target, s.Anchor) = (Order.Hold, null, on.Pos);
+            Helm(on, SeaOrder.Hold, null, default);
+            Log($"{s.Name} take over {on.Name}.");
+        }
+    }
+
+    /// A beaten fleet's ships that are still afloat give up.
+    void Surrender(int team)
+    {
+        foreach (var v in Vessels)
+            if (v.Team == team && Fighting(v) && v.Squad != null)
+                Strike(v, Units.Any(u => u.Active && u.Team != team && u.Vessel == v) ? SeaWay.Board : SeaWay.Shoot);
+    }
+
+    void Strike(Vessel v, SeaWay way = SeaWay.Board)
+    {
+        int captor = 1 - v.Team;
+        foreach (var u in Units)
+            if (u.Active && u.Vessel == v && u.Team == v.Team) u.Yielded = u.Fled = true;
+        Log($"{v.Name} strikes her colours.");
+        v.Struck = true;
+        v.LostBy = way;
+        v.Crew = 0; // her sailors give up with her
+        v.Team = captor;
+        v.Squad = null;
+        Helm(v, SeaOrder.Hold, null, default);
+        // a prize crew crosses from a ship lashed to her, so she can be sailed again
+        if (Vessels.FirstOrDefault(o => o != v && o.Team == captor && Linked(o, v)) is { } by)
+        {
+            float lent = MathF.Min(by.Crew * 0.4f, v.Def.Crew);
+            by.Crew -= lent;
+            v.Crew = lent;
+        }
+    }
+
+    /// A ship ordered to flee that clears the edge of the sea is gone, with everyone aboard.
+    void Escapes()
+    {
+        foreach (var v in Vessels)
+        {
+            if (!v.Afloat || v.Order != SeaOrder.Flee || v.Pos.Length() < SeaRadius || Linked(v)) continue;
+            v.Escaped = true;
+            v.LostBy ??= SeaWay.Outsail;
+            foreach (var u in Units)
+                if (u.Active && u.Vessel == v) u.Fled = true;
+            Log($"{v.Name} gets away.");
+        }
+    }
+
+    /// A man in mail or plate sinks; a lighter one swims, and a friendly ship close by pulls him out (alive, out of the fight).
+    void LoseOverboard(Unit u)
+    {
+        Overboard++;
+        u.Overboard = true;
+        Log($"A man of {u.Squad?.Name} goes over the side.");
+        bool light = u.Type.Coat is not (CoatKind.Mail or CoatKind.Scale or CoatKind.Plate);
+        if (light && Vessels.Any(v => v.Afloat && v.Sinking <= 0 && v.Team == u.Team && Vector2.Distance(v.Clamp(u.Pos), u.Pos) < 12))
+        {
+            u.Fled = true;
+            PulledOut++;
+            return;
+        }
+        FellDead(u);
+    }
+
+    /// Dead with no blow struck: drowned, or taken by an engine's shot.
+    void FellDead(Unit u)
+    {
+        u.Dead = true;
+        FellFromRanks(u);
+        u.DiedAt = Time;
+        u.DiedFrom = u.Pos;
+        u.Hp = 0;
+        u.Action = UnitAction.None;
+        u.Vel = u.Wish = Vector2.Zero;
+    }
+}

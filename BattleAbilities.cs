@@ -246,12 +246,12 @@ public partial class Battle
                 pick = Own(s, from, range, o => o.Units.Count(u => u.Active && u.Hp < u.Type.MaxHp * 0.6f) >= 3);
                 break;
             case "archers":
-                if (a.Kind == "buff") pick = Own(s, from, range, o => !Carries(o, a) && o.Units[0].Type.Ammo > 0 && o.Units.Any(u => u.Active && u.Ammo > 0) && FoeGap(o) < o.Units[0].Type.Range);
-                else pick = Foe(s, from, range, e => e.Units[0].Type.Ammo > 0 && !Carries(e, a));
+                if (a.Kind == "buff") pick = Own(s, from, range, o => !Carries(o, a) && o.Bows && o.Units.Any(u => u.Active && u.Ammo > 0) && FoeGap(o) < o.Units[0].Type.Range);
+                else pick = Foe(s, from, range, e => e.Bows && !Carries(e, a));
                 break;
             case "shot":
-                pick = Own(s, from, range, o => !Covered(o, a) && Squads.Any(e => e.Team != s.Team && e.Alive > 0 && e.Units[0].Type.Ammo > 0
-                    && Time - e.LooseAt < 3 && Vector2.Distance(e.Center, o.Center) < e.Units[0].Type.Range + o.Radius));
+                pick = Own(s, from, range, o => !Covered(o, a) && Squads.Any(e => e.Team != s.Team && e.Alive > 0 && e.Bows
+                    && Time - e.LooseAt < 3 && Vector2.Distance(e.Center, o.Center) < e.ShotRange + o.Radius));
                 if (a.Kind == "field" && a.Tag == "undead" && pick == null)
                     pick = Own(s, from, range, o => !Covered(o, a) && Squads.Any(e => e.Team != s.Team && e.Alive > 0 && e.Units[0].Type.Breed == "undead" && Vector2.Distance(e.Center, o.Center) < 25));
                 break;

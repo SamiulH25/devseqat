@@ -36,7 +36,7 @@ public partial class Battle
             u.Wish = away * (u.Mounted ? u.Horse!.Gallop : u.Type.Speed * 1.15f);
             if (!u.Mounted) u.Face(away);
             u.EnemyDist = float.MaxValue;
-            if (u.Pos.Length() > MapRadius) u.Fled = true;
+            if (!AtSea && u.Pos.Length() > MapRadius) u.Fled = true;
             return;
         }
         if (u.Type.Flying) { ThinkFlyer(u, dt); return; } // a wyvern dives and climbs (BattleMonsters.cs)
@@ -75,6 +75,7 @@ public partial class Battle
             if (toSlot > 0.4f) { var back = Via(u, u.Slot) - u.Pos; u.Wish = back / MathF.Max(0.01f, back.Length()) * u.Type.Speed; u.Face(back); }
             return;
         }
+        if (AtSea && StaysAboard(u, s, enemy, d)) return; // bows and mages hold their own deck (BattleSeaAI.cs)
         bool free = Unordered(u, s);
         bool charge = s.Order == Order.Charge || free;
         if (charge && s.Target != null && d > 3 && !free) (enemy, d) = Nearest(u, s.Target); // go for the ordered target

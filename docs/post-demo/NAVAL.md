@@ -169,7 +169,7 @@ past 0.07 rise per metre can stagger and slide a man (`HeelRate`, less by tier).
 
 Found, not fixed:
 - **Side bias:** in the mirror sea fight the second side is ahead about 16 of 20, calm or rough. On land a mirror fight also
-  favours one side about 3 to 1, here the company added first. Find the cause in NV1.
+  favours one side about 3 to 1, here the company added first. Found in NV1 (below).
 - Not built: steering from the keyboard (tests and bench set `Speed`/`Turn`), and so no way to start a sea fight in the game;
   loosening shield walls; the carry of arrows, standards, spell fields, engines and ring places; real hulls and water.
 
@@ -239,6 +239,63 @@ quarter end with a ship escaping or striking her colours before the decks are em
 
 **Code:** `Battle.Update` calls a sea general in place of `General` and `UpdateDivisions`. Land-only systems that must not run
 aboard: `BattlePath` flow fields, the `BattleGround` survey, cavalry AI, ambush sight; `BattleRing` places unless carried.
+
+## NV1 to NV3 as built (2026-12-04)
+
+Headless only: no sea fight can be started in the game yet (NV4). Run one with `--naval [n]` (random AI fleets) or
+`--trace out <seed> 0 0 Sea` (hulls, planks and men from above).
+
+**Code:** `Data/ships.json` + `Hulls.cs` (16 hulls), `BattleSail.cs` (specs, wind, helm movement, fields, `OrderShip`),
+`BattleBoarding.cs` (grapples, planks, cutting free, overboard, colours, taking over decks), `BattleRam.cs`, `BattleFire.cs`
+(fire, sinking, engines, raking, morale), `BattleSeaAI.cs` (fleet general, helm, crew posts, never stuck, results),
+`BalanceNaval.cs`, `BattleTrace.Sea.cs`.
+
+**How to use it:** `BattleOptions.Naval` (a `NavalSpec`: field, swell, ships with hull, place and men) with two empty armies.
+Wind is `Weather.Wind`/`WindDir`. `Battle.OrderShip` gives a ship `Move`, `Ram`, `Board`, `Lash`, `Shoot`, `Burn`, `Flee`
+or `Hold`; orders are recorded in replays (`Replay.Frame.ShipOrders`).
+
+**Rules:**
+- A ship's sailors are a number (`Vessel.Crew`), never men on deck. Hull damage, arrows and fire cost sailors; fewer sailors
+  mean slower oars and weaker fire fighting. Oars also slow while the deck is fought over.
+- Colours come down when the boarders hold the stern and the defenders are outmatched or shaken, or none stand. A beaten
+  fleet's ships strike. A taken ship gets some sailors from a ship lashed to her and can be sailed.
+- A company whose ship is lost takes over an unmanned deck of its side that it stands on.
+- A man overboard in cloth or leather is pulled out if a friendly hull is near; in mail, scale or plate he drowns.
+- A deck's morale falls at 0.35 of the land rate (nowhere to run), plus fire, sinking and a holed hull.
+- Ten minutes ends the fight; the side with more men standing wins.
+
+| System in `Battle.Update` | At sea |
+|---|---|
+| `General`, `UpdateDivisions` | off (the sea general, `SeaGeneral`, instead) |
+| Siege, reinforcements, rings, called horse, resupply, `UpdatePath`, urge | off |
+| `MapRadius` rout | off (a ship escapes at `SeaRadius`) |
+| `CheckEnd` | changed: time limit, beaten ships strike |
+| `Via` | changed: a search over planks |
+| Morale, shooting | changed: ship state; target ship's way led, sailors hit |
+| Think, move, melee, arrows, abilities, sight, effects | runs |
+
+**Measured** (`--naval 120`, AI against AI):
+
+| Target | Result |
+|---|---|
+| No way decides more than half | Pass: board 46%, shoot 33%, outsail 10%, burn 8%, ram 1% |
+| A quarter or more end with a ship struck or escaped | Pass: 90% |
+| Median length 4-7 minutes | **Miss: 3.3 minutes**; about 1 in 9 reaches the 10 minute limit |
+| 10 hulls, 650 men a side within 1.8 ms | Pass: 1.65 ms (`--bench --fleet`, 16 cores) |
+
+Land battles trace line for line as before (`--trace`, seeds 5, 21, 77).
+
+**The mirror-fight bias** (NV0): it follows which company was added first, not the side or hull (swapping creation order
+swaps the winner). It comes from men being updated one after another, as on land, so it was left alone. Random fleet
+fights come out 63 to 57.
+
+**Left out or different from the plan above:**
+- Sea fields are a `SeaField` enum with a depth function, not `TerrainParams`; no shore, mole or quay is drawn yet.
+- Engines are an abstract count on the hull that shoots by itself; they are not crewed engines on the deck. No mantlets.
+- A named man overboard follows the same rule as any man (the rescue needs the captain, who is not aboard until NV4).
+- Hull upgrades wait for NV6. Spell fields, arrows in flight, standards and ring places are not carried with a hull.
+- Ramming rarely decides a fight, and the AI almost never lashes its fleet together.
+- The high-deck answer to boarding is only the existing high-ground rule; castles on decks are not built.
 
 ## NV4. Commanding and fighting
 

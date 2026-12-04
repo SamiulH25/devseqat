@@ -1018,6 +1018,7 @@ public partial class Battle
         float tierSpread = u.Type.Tier switch { <= 1 => 1.65f, 2 => 1.35f, 3 => 1.10f, 4 => 0.90f, _ => 0.72f };
         float d = Vector2.Distance(u.Pos, at);
         var aim = at + (t?.Vel ?? Vector2.Zero) * (d / spd); // lead the target
+        if (t?.Vessel is { } hull) { aim += hull.Forward * hull.Speed * (d / spd); ShotAtSea(u, t); } // and the ship under him
         if (t != null) aim += new Vector2(Gauss(), Gauss()) * t.Vel.Length() * (d / spd) * LeadError * tierSpread; // fast marks are harder to lead
         float mountedPen = u.Mounted && !(u.IsPlayer && Perk("HorseArcher")) && u.Mods.Gallop <= 0 ? 1.7f : 1f;
         aim += new Vector2(Gauss(), Gauss()) * d * 0.052f * tierSpread * spread * mountedPen * Weather.Spread * DeckSpread(u);

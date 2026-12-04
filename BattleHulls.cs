@@ -34,10 +34,38 @@ public sealed class Vessel
 {
     public Vector2 Pos;
     public float Yaw, Speed, Turn; // hand-set in the spike: m/s ahead, radians a second
-    public float HalfLength = 17, HalfBeam = 6, DeckY = 1.8f;
+    public float HalfLength = 17, HalfBeam = 6, DeckY = 1.8f; // the spike's plain hull; a HullDef sets them
     public float Heave, Pitch, Roll; // what the swell does to her now: metres, and rise per metre fore and starboard
 
     public Vessel(Vector2 pos, float yaw) { Pos = pos; Yaw = yaw; }
+
+    public Vessel(HullDef def, int team, Vector2 pos, float yaw) : this(pos, yaw)
+    {
+        Def = def;
+        (HalfLength, HalfBeam, DeckY) = (def.Length / 2, def.Beam / 2, def.Deck);
+        (Team, FirstTeam, Hp, Crew, Pots, Name) = (team, team, def.Hp, def.Crew, def.Pots, def.Name);
+        Order = SeaOrder.Hold;
+    }
+
+    public int Id, Team, FirstTeam;
+    public string Name = "";
+    public HullDef Def = Hulls.Get("cog");
+    /// Her fighting men's company (null for a prize or an empty hull).
+    public Squad? Squad;
+    /// The fighting men she sailed out with (for the count after).
+    public List<Unit> Complement = new();
+    public SeaOrder Order = SeaOrder.Hand;
+    public Vessel? Target;
+    public Vector2 Goal;
+    public SeaWay Way;
+    public float Hp, Crew, Oars = 1, Stamina = 1, Fire, Sinking, CutTimer, RamReady, PotReady = 4, EngineReady = 6, Quiet, Blood;
+    public int Pots;
+    public bool Struck, Sunk, Escaped, Aground;
+    /// How she was lost, if she was: the way that did it.
+    public SeaWay? LostBy;
+    public bool Afloat => !Sunk && !Escaped;
+    public Vector2 Forward { get { Trig(); return new Vector2(cos, sin); } }
+    public float CrewShare => MathHelper.Clamp(Crew / Def.Crew, 0, 1);
 
     public static Vector2 Rotate(Vector2 v, float a)
     {

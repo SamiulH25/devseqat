@@ -130,6 +130,7 @@ public sealed partial class Battle
         MapRadius = 95 * FieldScale(player, enemy, Options) + (Back - 15); // the deeper stand needs room behind the lines
         Deploy(0, player, (int)(player.Companies.Sum(c => c.Count) * share));
         Deploy(1, enemy, (int)(enemy.Companies.Sum(c => c.Count) * share));
+        if (Options.Naval != null) { SetupNaval(); return; } // ships and their men instead of the two lines (BattleSail.cs)
         UpdateCentroids();
         BuildDivisions(0, player);
         BuildDivisions(1, enemy);
@@ -304,6 +305,8 @@ public sealed partial class Battle
     }
 
     public readonly int Seed;
+    /// Self-tests: no fleet general or crew posts (the test gives the orders), and no end however the fight stands.
+    public bool NoAdmirals, NoVictory;
 
     Battle(int seed, bool scripted, BattleOptions? options = null, float scale = 1)
     {
@@ -311,7 +314,7 @@ public sealed partial class Battle
         rng = new Random(seed);
         this.scripted = scripted;
         Options = options ?? new BattleOptions();
-        Terrain = scripted ? Terrain.Flat() : new Terrain(seed, (Options.Ground ?? TerrainParams.Meadow) with { Scale = scale },
+        Terrain = scripted || Options.Naval != null ? Terrain.Flat() : new Terrain(seed, (Options.Ground ?? TerrainParams.Meadow) with { Scale = scale },
             Options.Siege ? new Fortress(Options.Fortress ?? FortressSpec.Procedural(seed, Options.FortressKind, Options.WallsLevel, Options.SiegeSupplies), Options.Ladders, Options.GateHp, Options.WallHp, seed) : null);
         Player = Spawn(Options.PlayerType ?? UnitType.Captain, 0, null, new Vector2(0, scripted ? -80 : -34 - Back));
         Player.IsPlayer = Player.IsLeader = true;
@@ -442,28 +445,28 @@ public sealed partial class Battle
         UpdateLastStand();
         RallyCooldown = MathF.Max(0, RallyCooldown - dt);
         UpdateCentroids();
-        UpdateRings(); // places and turns round a lone foe (BattleRing.cs)
+        if (!AtSea) UpdateRings(); // places and turns round a lone foe (BattleRing.cs)
         CountMarks(); // who holds the captain as his mark (BattleNotice.cs)
         Mark(0);
-        if (!scripted && !Options.Lesson && (generalTimer -= dt) <= 0)
+        if (!scripted && !Options.Lesson && !AtSea && (generalTimer -= dt) <= 0)
         {
             generalTimer = 0.5f;
             General(1);
             if (Options.AutoPlayer || Squads.Any(q => q.AiControlled && q.Alive > 0)) General(0);
         }
-        UpdateDivisions();
+        if (!AtSea) UpdateDivisions();
         UpdateEffects();
         UpdateAbilities(dt);
         Batter(dt);
         UpdateSiege(dt);
-        if ((reinforceTimer -= dt) <= 0) { reinforceTimer = 1; Reinforce(); }
+        if (!AtSea && (reinforceTimer -= dt) <= 0) { reinforceTimer = 1; Reinforce(); }
         RaiseDead(dt);
         UpdateBrood(dt);
         Mark(1);
         UpdateSight(dt);
         Mark(2);
-        UpdateCalledHorse(dt);
-        Resupply(dt);
+        if (!AtSea) UpdateCalledHorse(dt);
+        if (!AtSea) Resupply(dt);
         UpdateReliefs();
         foreach (var s in Squads) UpdateSquad(s, dt);
         Mark(3);
@@ -493,7 +496,7 @@ public sealed partial class Battle
         UpdateEngines(dt); // engines of war (BattleEngines.cs)
         Mark(7);
         UpdateMorale(dt);
-        UpdateUrge(dt); // each man's itch to go in, or hang back (BattleUrge.cs)
+        if (!AtSea) UpdateUrge(dt); // each man's itch to go in, or hang back (BattleUrge.cs)
         DrainPendingBarks(); // delayed command rebounds & brother replies (BattleVoice.cs): read-only
         UpdateAlerts(dt); // what needs you (BattleAlerts.cs): reads the sim, changes nothing
         UpdateHunt(dt); // the stand goal when four come for you (BattleHunt.cs)
@@ -558,7 +561,7 @@ public sealed partial class Battle
         if (s.Order != Order.Charge) s.Reckless = false; // a reckless charge ends with the charge
         s.Loosen = 1 + (1 - Terrain.GroundDefAt(s.Anchor).Order) * 0.5f; // bad ground opens the ranks (docs/archive/TERRAIN.md T2)
         s.Chasing = Chases(s);
-        UpdatePath(s, dt);
+        if (AtSea) CountParts(s); else UpdatePath(s, dt);
         if (s.Target is { } foe && (foe.Alive == 0 || Broke(foe)))
         {
             if (HorseReinIn(s)) s.Target = null; // your horse ride back once the company they were sent at breaks (BattleWings.cs)
@@ -682,6 +685,7 @@ public sealed partial class Battle
         int horses = LooseHorses.Count(h => h.Team == 1);
         return new BattleResult(Winner, Time, list, captain, foeLeader, Winner == 0 ? horses : 0, PlayerKills, SaddleKills, ArrowKills, LanceHits, ArrowHits, Parries, Ripostes)
         {
+            Vessels = Vessels.Select(Tally).ToList(),
             Goals = Goals.Select(g => g.Id).ToList(), GoalsMet = GoalsMet(), GoalTexts = Goals.Select(GoalText).ToList(), Omen = OmenRaised, Corruption = CorruptionRaised, MadSpells = MadSpells, RelicRaised = RelicRaised, BrokeThrough = BrokeThrough, StandardTaken = Winner == 0 && FoeStandard.Taken, StandardLost = BannerTaken, Wonders = Wonders.ToList(),
         };
     }
@@ -714,13 +718,15 @@ public sealed partial class Battle
 
     void CheckEnd()
     {
-        if (Winner >= 0 || Options.Lesson) return;
+        if (Winner >= 0 || Options.Lesson || NoVictory) return;
         if (CheckSiegeEnd()) return;
         if (CheckVigilWave()) return;
+        if (AtSea && Options.Naval != null && Time >= SeaTimeLimit) { Winner = MenOf(0) > MenOf(1) ? 0 : 1; return; } // night parts them
         for (int t = 0; t < 2; t++)
         {
             if (Units.Any(u => u.Team == t && u.Active && !u.Routing) || reserves[t].Count > 0 && Units.Any(u => u.Team == t && u.Active && u.Routing)) continue;
             Winner = 1 - t;
+            if (AtSea) Surrender(t);
             Log(Winner == 0 ? "Victory! The field is yours." : "Defeat. Your army is broken.");
             if (Winner == 0) SpeakVictory();
             return;

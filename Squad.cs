@@ -22,6 +22,14 @@ public sealed class Squad
     public Vector2 Anchor, Front = Vector2.UnitY; // Anchor = centre of the front rank
     public int Columns = 8, StartCount, Alive;    // Alive = active and not routing, refreshed each tick
     public bool Cavalry, FireAtWill = true;        // FireAtWill off: archers hold their arrows
+    /// A mixed company by what its men are, not by its first man (docs/post-demo/NAVAL.md NV1b); refreshed each tick at sea.
+    public int Shooters, Casters, Melee, Shields;
+    /// The ship whose fighting men these are.
+    public Vessel? Ship;
+    /// Does the company shoot, and how far? A deck is asked what its men are; a land company is one kind of man.
+    public bool Bows => Ship != null ? Shooters > 0 : Units.Count > 0 && Units[0].Type.Ammo > 0;
+    public float ShotRange => Ship == null ? Units[0].Type.Range : Units.Where(u => u.Active && u.Ammo > 0).Select(u => u.Type.Range).DefaultIfEmpty(0).Max();
+    public string MakeUp => string.Join(", ", Units.Where(u => u.Active).GroupBy(u => u.Type.Name).OrderByDescending(g => g.Count()).Select(g => $"{g.Count()} {g.Key}"));
     public Formation Formation;
     public bool Loose
     {

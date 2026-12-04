@@ -193,7 +193,9 @@ public sealed class Unit
     public Vector2 Pos, Vel, Wish, Slot;
     /// The hull he stands on in a sea battle (BattleDecks.cs), and whether he died going over her side.
     public Vessel? Vessel;
-    public bool Overboard;
+    public bool Overboard, Yielded;
+    /// The land company a man at sea came from (0: none).
+    public int FromCompany;
     public float Facing, ViewFacing; // radians on the ground plane; ViewFacing is the eased value the renderer draws
     public float Hp, Morale = 70, Stamina = 100, EnemyDist = float.MaxValue;
     /// Battle time of the last wound (a troll heals only when left alone).

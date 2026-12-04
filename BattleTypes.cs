@@ -107,6 +107,8 @@ public sealed class BattleOptions
     /// Engines each side brings (a siege camp's works, a company's train: docs/archive/SIEGECRAFT.md A3, A4); each is crewed by men
     /// detached from one of its side's foot companies (Battle.DeployEngines).
     public List<EngineSpec> Engines = new();
+    /// A fight at sea (BattleSail.cs): the water and every ship with her men. Null on land.
+    public NavalSpec? Naval;
     public Weather Weather = Weather.Clear;
     /// A tournament (S5): blunt weapons, so your captain is never taken and the champion who leads them is not slain.
     public bool Tournament;
@@ -147,7 +149,7 @@ public sealed class BattleOptions
 }
 
 /// When and in what weather a battle is fought (roadmap C4). The campaign passes its hour and season.
-public sealed record Weather(float Hour = 13, float Rain = 0, float Fog = 0, bool Snow = false)
+public sealed record Weather(float Hour = 13, float Rain = 0, float Fog = 0, bool Snow = false, float Wind = 0, float WindDir = 0)
 {
     /// Weather for a campaign battle: the hour, and rain, snow or fog by season (deterministic from the seed). `rain` scales the
     /// chance of rain by the country (docs/archive/WORLDMAP.md WM3); a cold country snows outside summer, a hot one never.
@@ -197,6 +199,8 @@ public sealed record StackResult(string Troop, int Start, int Standing, int Fled
 public sealed record BattleResult(int Winner, float Duration, IReadOnlyList<CompanyResult> Companies, LeaderFate Captain, LeaderFate EnemyLeader, int HorsesTaken,
     int PlayerKills = 0, int SaddleKills = 0, int ArrowKills = 0, int LanceHits = 0, int ArrowHits = 0, int Parries = 0, int Ripostes = 0)
 {
+    /// Every ship of a sea fight (BattleSail.cs; empty on land).
+    public IReadOnlyList<VesselResult> Vessels { get; init; } = Array.Empty<VesselResult>();
     /// The battle's personal goals (P6, `Battle.GoalKinds` ids) and those met.
     public IReadOnlyList<string> Goals { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> GoalsMet { get; init; } = Array.Empty<string>();

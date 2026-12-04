@@ -38,6 +38,15 @@ public sealed class Replay
         /// The horn sounded this tick, and reserve companies called up (team, reserve index, division or -1) (docs/archive/SERGEANTS.md).
         public bool Horn;
         public List<int[]>? CallUps;
+        /// Orders given to ships this tick (BattleSail.cs).
+        public List<ShipOrder>? ShipOrders;
+    }
+
+    public sealed class ShipOrder
+    {
+        public int Ship, Target = -1;
+        public SeaOrder Order;
+        public Vector2 Goal;
     }
 
     /// Changes made in deployment before the first tick: [0, company, division or -1] moves a company to a sergeant or the
@@ -127,6 +136,7 @@ public sealed class Replay
             if (f.CallUps != null) foreach (var c in f.CallUps) b.CallUp(c[0], c[1], c[2] >= 0 ? b.Divisions[c[2]] : null);
             if (f.Horn) b.SoundHorn(0);
             if (f.Stakes != null) foreach (int i in f.Stakes) b.PlantStakes(b.Squads[i]);
+            if (f.ShipOrders != null) foreach (var o in f.ShipOrders) b.OrderShip(b.Vessels[o.Ship], o.Order, o.Target >= 0 ? b.Vessels[o.Target] : null, o.Goal);
             b.Input = f.Input;
             b.Commanding = f.Commanding;
             if (f.Withdraw) b.Withdraw();
@@ -175,6 +185,8 @@ public sealed partial class Battle
         }
         var f = new Replay.Frame { Dt = dt, Input = Input, Commanding = Commanding, Withdraw = withdrawRequested, Goals = goalRecords, Stakes = stakeRecords, Merges = mergeRecords?.Select(m => m.Count > 0 ? new[] { m.From, m.Into, m.Count } : new[] { m.From, m.Into }).ToList() };
         mergeRecords = null;
+        f.ShipOrders = shipRecords;
+        shipRecords = null;
         f.Reliefs = reliefRecords?.Select(m => new[] { m.Tired, m.Fresh }).ToList();
         f.Splits = splitRecords;
         f.Horn = hornRecorded;

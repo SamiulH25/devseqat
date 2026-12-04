@@ -92,15 +92,155 @@ public static partial class SelfTest
         Probe(s, exemptSquad, () => { });
     }
 
+    static NavalSpec Duel(string a, string b, int men, int foes, float apart = 80) => new()
+    {
+        State = 0.3f,
+        Ships =
+        {
+            new() { Hull = a, Team = 0, Y = -apart / 2, Yaw = 0, Men = { new() { Troop = UnitType.Shieldman.Id, Count = men * 2 / 3, Company = 1 }, new() { Troop = UnitType.Bowman.Id, Count = men / 3, Company = 2 } } },
+            new() { Hull = b, Team = 1, Y = apart / 2, Yaw = 0, Men = { new() { Troop = UnitType.Shieldman.Id, Count = foes * 2 / 3 }, new() { Troop = UnitType.Bowman.Id, Count = foes / 3 } } },
+        },
+    };
+
+    /// A sea battle with no admirals: the test gives the orders.
+    static Battle Quiet(int seed, NavalSpec spec, float wind = 0, float windDir = 0)
+    {
+        var none = new ArmySpec("fleet", 0, new List<Company>());
+        return new Battle(seed, none, none, new BattleOptions { Naval = spec, Weather = new Weather(12, 0, 0, false, wind, windDir) }) { NoAdmirals = true };
+    }
+
+    static void ShipsSail()
+    {
+        // oars: she goes where she is sent
+        var b = Quiet(1, Duel("longship", "cog", 30, 30, 200));
+        var v = b.Vessels[0];
+        b.OrderShip(v, SeaOrder.Move, goal: new(80, -100));
+        SailFor(b, 40);
+        Check(Vector2.Distance(v.Pos, new(80, -100)) < 15, $"the longship did not get there: {v.Pos}");
+        Check(v.Squad!.Units.Where(u => u.Active).All(u => v.Contains(u.Pos)), "her men did not go with her");
+        // sail alone is faster before the wind than into it
+        var w = Quiet(2, Duel("cog", "cog", 30, 30, 200), 1, 0);
+        var cog = w.Vessels[0];
+        float down = w.TopSpeed(cog, Vector2.UnitX, out _), up = w.TopSpeed(cog, -Vector2.UnitX, out bool rowed);
+        Check(down > 4 && up < 1.5f && rowed, $"the wind does not matter: {down:0.0} before it, {up:0.0} into it");
+        // a deep hull grounds where a shallow one floats
+        var spec = Duel("cog", "reed_skiff", 20, 20, 200);
+        spec.Field = SeaField.Coastal;
+        var c = Quiet(3, spec);
+        c.OrderShip(c.Vessels[0], SeaOrder.Move, goal: new(0, 130));
+        SailFor(c, 90);
+        Check(c.Depth(c.Vessels[0].Pos) >= c.Vessels[0].Def.Draft - 0.1f, $"the cog sailed onto the land: {c.Vessels[0].Pos}");
+        // a ram holes her
+        var m = Quiet(4, Duel("war_galley", "cog", 30, 30, 120));
+        m.Vessels[0].Yaw = MathHelper.PiOver2;
+        m.Vessels[0].Pos = new(0, -90);
+        foreach (var u in m.Vessels[0].Squad!.Units) u.Pos = m.Vessels[0].Pos;
+        m.OrderShip(m.Vessels[0], SeaOrder.Ram, m.Vessels[1]);
+        SailFor(m, 40);
+        Check(m.Vessels[1].Hp < m.Vessels[1].Def.Hp - 100, $"the ram did nothing: {m.Vessels[1].Hp:0}");
+    }
+
+    static void MixedCrewFights()
+    {
+        var spec = Duel("cog", "cog", 45, 45, 40);
+        spec.Ships[0].Men.Add(new() { Troop = Mage(), Count = 3, Company = 3 });
+        var b = Quiet(5, spec);
+        Vessel a = b.Vessels[0], z = b.Vessels[1];
+        var mine = a.Squad!;
+        b.OrderShip(a, SeaOrder.Board, z);
+        int shots = 0, crossedBows = 0;
+        bool cast = false;
+        for (int t = 0; t < 60 * 60 && b.Winner < 0; t++)
+        {
+            b.Update(1 / 60f);
+            if (t % 60 != 0) continue;
+            if (b.Linked(a, z) && z.Squad is { } theirs && mine.Alive > 0) { mine.Order = Order.Charge; mine.Target = theirs; }
+            cast |= mine.SpellReady != null && mine.SpellReady.Any(x => x > 8);
+            if (z.Squad is { } on && on.Alive * 4 >= mine.Alive)
+                crossedBows = Math.Max(crossedBows, mine.Units.Count(u => u.Active && u.Vessel == z && u.Type.Id == UnitType.Bowman.Id));
+        }
+        shots = mine.Units.Where(u => u.Type.Id == UnitType.Bowman.Id).Sum(u => u.Type.Ammo - u.Ammo);
+        int boarded = mine.Units.Count(u => u.Vessel == z);
+        Console.WriteLine($"  mixed crew: {shots} arrows, cast {cast}, {boarded} of {mine.Units.Count} crossed, {crossedBows} bows early");
+        Check(shots > 20, "the shooters did not shoot");
+        Check(cast, "the mage did not cast");
+        Check(boarded >= 5, "the blades did not board");
+        Check(crossedBows <= 2, "the bows went over with the blades");
+    }
+
+    static string Mage() => Troops.All.First(t => t.Class == UnitClass.Caster && t.Spells.Length > 0 && t.Mount == null).Id;
+
+    static void LandCompaniesUnchanged()
+    {
+        var b = Battle.Empty(11);
+        var bows = b.AddSquad(0, UnitType.Bowman, 10, new(0, -20), 5, Vector2.UnitY);
+        var blades = b.AddSquad(1, UnitType.Shieldman, 10, new(0, 20), 5, -Vector2.UnitY);
+        SailFor(b, 1);
+        Check(!b.AtSea && bows.Ship == null && blades.Ship == null, "a land battle has no ships");
+        Check(bows.Bows && !blades.Bows && bows.ShotRange == UnitType.Bowman.Range, "a land company answers as its one kind of man");
+        Check(bows.Shooters + blades.Melee == 0, "land companies are never counted by parts");
+    }
+
+    static void SeaColoursStrike()
+    {
+        var spec = Duel("cog", "cog", 60, 18, 40);
+        spec.Ships[0].Men = new() { new() { Troop = UnitType.Shieldman.Id, Count = 40, Company = 1 }, new() { Troop = UnitType.Spearrunner.Id, Count = 20, Company = 2 } };
+        var b = Quiet(6, spec);
+        Vessel a = b.Vessels[0], z = b.Vessels[1];
+        b.OrderShip(a, SeaOrder.Board, z);
+        for (int t = 0; t < 150 * 60 && !z.Struck && b.Winner < 0; t++)
+        {
+            b.Update(1 / 60f);
+            if (t % 60 == 0 && b.Linked(a, z) && z.Squad is { } theirs) { a.Squad!.Order = Order.Charge; a.Squad.Target = theirs; }
+        }
+        var res = b.Result();
+        Check(z.Struck && z.Team == 0, $"an outmanned ship never struck her colours: t {b.Time:0} linked {b.Linked(a, z)} z left {b.Units.Count(u => u.Active && u.Team == 1)} stern foes {b.Units.Count(u => u.Active && u.Vessel == z && u.Team == 0)}, in stern {b.Units.Count(u => u.Active && u.Vessel == z && u.Team == 0 && z.Local(u.Pos).X < -z.HalfLength * 0.45f)} routing {b.Units.Count(u => u.Active && u.Team == 1 && u.Routing)} winner {b.Winner} hp {z.Hp:0}");
+        Check(b.Units.Any(u => u.Yielded), "nobody yielded: she was fought to the last man");
+        Check(res.Vessels.First(v => v.Team == 1).LostBy == SeaWay.Board, "the result does not say she was boarded");
+        Check(res.Vessels.First(v => v.Team == 0).Companies.Select(c => c.Company).OrderBy(c => c).SequenceEqual(new[] { 1, 2 }), "the men's land companies are not counted");
+    }
+
+    static void ShipsComeFree()
+    {
+        var b = Quiet(7, Duel("cog", "cog", 30, 12, 40));
+        Vessel a = b.Vessels[0], z = b.Vessels[1];
+        b.OrderShip(a, SeaOrder.Board, z);
+        for (int t = 0; t < 60 * 60 && !b.Linked(a, z); t++) b.Update(1 / 60f);
+        Check(b.Linked(a, z), $"they never lashed: gap {Battle.Gap(a, z):0.0} a {a.Pos} yaw {a.Yaw:0.00} v {a.Speed:0.0} order {a.Order} z {z.Pos} yaw {z.Yaw:0.00}");
+        foreach (var u in z.Squad!.Units) u.Fled = true; // the fight there is over, whatever happened
+        b.NoVictory = true;
+        SailFor(b, Battle.DeadFight + 1);
+        Check(!b.Linked(a), $"still lashed to a dead fight after ten seconds: quiet {a.Quiet}/{z.Quiet} order {a.Order} {z.Order} near {b.Units.Count(u => u.Active && u.EnemyDist < 7)}");
+        Check(a.Squad!.Units.Where(u => u.Active).Count(u => a.Contains(u.Pos)) >= a.Squad.Units.Count(u => u.Active) - 2, "the lines were cut with her men still over there");
+    }
+
     static void SeaReplayExact()
     {
-        string Fought()
+        var b = Quiet(8, Duel("longship", "balinger", 40, 40, 70), 0.6f, 1);
+        b.NoAdmirals = false;
+        b.StartRecording(8);
+        b.OrderShip(b.Vessels[0], SeaOrder.Move, goal: new(30, 0));
+        for (int t = 0; t < 40 * 60 && b.Winner < 0; t++)
         {
-            var (b, a, _) = SeaFight(7, 1, true);
-            a.Speed = 0.2f;
-            SailFor(b, 40);
-            return string.Join(';', b.Units.Select(u => $"{u.Pos.X:R},{u.Pos.Y:R},{u.Hp:R}"));
+            if (t == 600) b.OrderShip(b.Vessels[0], SeaOrder.Board, b.Vessels[1]);
+            b.Update(1 / 60f);
         }
-        Check(Fought() == Fought(), "a sea fight is not the same twice from one seed");
+        var rec = b.FinishRecording()!;
+        var again = Replay.Deserialize(rec.Serialize()).Play();
+        string Where(Battle x) => string.Join(';', x.Units.Select(u => $"{u.Pos.X:R},{u.Pos.Y:R},{u.Hp:R}"));
+        Check(rec.Frames.Any(f => f.ShipOrders != null) && Where(b) == Where(again), "a sea fight with orders does not replay exactly");
+    }
+
+    static void SeaFleetsFinish()
+    {
+        int fought = 0;
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            var b = BalanceNaval.Fight(seed);
+            while (b.Winner < 0) b.Update(1 / 60f);
+            Check(b.Time <= Battle.SeaTimeLimit + 1, "a fleet fight ran past its limit");
+            if (b.Units.Any(u => u.Dead)) fought++;
+        }
+        Check(fought >= 3, "the fleets never came to blows");
     }
 }

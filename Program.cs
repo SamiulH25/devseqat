@@ -152,11 +152,18 @@ if (args.Contains("--bench"))
     if (args.Contains("--fleet")) Ironfield.Bench.Fleet(); else Ironfield.Bench.Run(n > 0 ? n : 750);
     return;
 }
+if (args.Contains("--naval"))
+{
+    int n = args.SkipWhile(a => a != "--naval").Skip(1).Select(a => int.TryParse(a, out var v) ? v : 0).FirstOrDefault();
+    Ironfield.BalanceNaval.Run(n > 0 ? n : 40);
+    return;
+}
 if (args.Contains("--trace"))
 {
     var a = args.SkipWhile(x => x != "--trace").Skip(1).ToArray();
     int Num(int i, int d) => a.Length > i && int.TryParse(a[i], out var v) ? v : d;
-    Ironfield.BattleTrace.Run(a.Length > 0 ? a[0] : "trace", Num(1, 21), Num(2, 260), Num(3, 120), a.Length > 4 && Enum.TryParse<Ironfield.FieldLayout>(a[4], out var f) ? f : Ironfield.FieldLayout.Open);
+    if (a.Length > 4 && a[4] == "Sea") Ironfield.BattleTrace.Sea(a[0], Num(1, 1000));
+    else Ironfield.BattleTrace.Run(a.Length > 0 ? a[0] : "trace", Num(1, 21), Num(2, 260), Num(3, 120), a.Length > 4 && Enum.TryParse<Ironfield.FieldLayout>(a[4], out var f) ? f : Ironfield.FieldLayout.Open);
     return;
 }
 if (args.Contains("--replay"))

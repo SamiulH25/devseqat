@@ -10,7 +10,7 @@ public partial class Battle
     public readonly List<Plank> Planks = new();
     public Sea? Sea { get; private set; }
     /// Men lost over the side, and how many of those the swell alone threw (for the self-tests).
-    public int Overboard, SweptOver;
+    public int Overboard, SweptOver, PulledOut;
 
     public void SetSea(float state)
     {
@@ -65,6 +65,9 @@ public partial class Battle
             }
         s.StartCount = s.Alive = n;
         s.Cavalry = false;
+        s.Ship = v;
+        v.Squad = s;
+        if (mix.Length > 1) LearnSpells(s, null); // the mages joined after the company was made
         for (int i = 0; i < n; i++)
         {
             var u = s.Units[i];
@@ -91,7 +94,7 @@ public partial class Battle
 
     public Vessel? VesselAt(Vector2 p)
     {
-        foreach (var v in Vessels) if (v.Contains(p)) return v;
+        foreach (var v in Vessels) if (!v.Sunk && !v.Escaped && v.Contains(p)) return v;
         return null;
     }
 
@@ -110,13 +113,8 @@ public partial class Battle
     /// Sail, ride the swell, and carry what is aboard. Before BuildGrid.
     void SailVessels(float dt)
     {
-        foreach (var v in Vessels)
-        {
-            float turn = v.Turn * dt;
-            var to = v.Pos + new Vector2(MathF.Cos(v.Yaw), MathF.Sin(v.Yaw)) * v.Speed * dt;
-            if (turn != 0 || to != v.Pos) Carry(v, to, v.Yaw + turn);
-            v.Ride(Sea!, Time);
-        }
+        SeaTick(dt);
+        foreach (var v in Vessels) v.Ride(Sea!, Time);
         foreach (var p in Planks)
             if (!p.Broken && Vector2.Distance(p.EndA, p.EndB) > Plank.Longest) p.Broken = true;
         foreach (var u in Units)
@@ -133,7 +131,7 @@ public partial class Battle
         Vector2 D(Vector2 d) => Vessel.Rotate(d, turn);
         foreach (var s in Squads)
         {
-            if (!v.Contains(s.Anchor)) continue;
+            if (s.Ship != v) continue;
             s.Anchor = P(s.Anchor); s.FramePos = P(s.FramePos); s.LastSeen = P(s.LastSeen); s.ReliefTo = P(s.ReliefTo);
             s.CastAt = P(s.CastAt); s.VolleyAim = P(s.VolleyAim); s.RallyAt = P(s.RallyAt); s.FrontPos = P(s.FrontPos);
             s.Center = P(s.Center);
@@ -163,7 +161,7 @@ public partial class Battle
         Stagger(u, 0.7f);
         u.Pos -= Vector2.Normalize(Vessel.Rotate(tilt, v.Yaw)) * HeelSlide;
         if (OnDeck(u)) return;
-        if (v.RailHolds(u.Pos)) u.Pos = v.Clamp(u.Pos);
+        if (RailStops(v, u.Pos)) u.Pos = v.Clamp(u.Pos);
         else { LoseOverboard(u); SweptOver++; }
     }
 
@@ -192,7 +190,7 @@ public partial class Battle
         foreach (var u in Units)
         {
             if (!u.Active || u.Vessel == null || OnDeck(u)) continue;
-            if (u.Action == UnitAction.Stagger && !u.Vessel.RailHolds(u.Pos)) { LoseOverboard(u); continue; }
+            if (u.Action == UnitAction.Stagger && !RailStops(u.Vessel, u.Pos)) { LoseOverboard(u); continue; }
             var held = u.Vessel.Clamp(u.Pos);
             foreach (var p in Planks)
             {
@@ -204,32 +202,13 @@ public partial class Battle
         }
     }
 
-    void LoseOverboard(Unit u)
-    {
-        Overboard++;
-        u.Overboard = u.Dead = true;
-        FellFromRanks(u);
-        u.DiedAt = Time;
-        u.DiedFrom = u.Pos;
-        u.Hp = 0;
-        u.Action = UnitAction.None;
-        u.Vel = u.Wish = Vector2.Zero;
-        Log($"A man of {u.Squad?.Name} goes over the side.");
-    }
-
     /// The way to a place on another hull: up to the plank, then across it.
     Vector2 DeckVia(Unit u, Vector2 dest)
     {
-        if (u.Vessel == null || u.Vessel.Contains(dest) || VesselAt(dest) is not { } there) return dest;
-        foreach (var p in Planks)
-        {
-            bool ab = p.A == u.Vessel && p.B == there, ba = p.B == u.Vessel && p.A == there;
-            if (p.Broken || !ab && !ba) continue;
-            Vector2 near = ab ? p.EndA : p.EndB, far = ab ? p.EndB : p.EndA;
-            var step = Vector2.Normalize(far - near);
-            return p.Holds(u.Pos) || Vector2.DistanceSquared(u.Pos, near) < 2.25f ? far + step * 1.5f : near - step * 0.5f;
-        }
-        return dest;
+        if (u.Vessel == null || u.Vessel.Contains(dest) || VesselAt(dest) is not { } there || WayAcross(u.Vessel, there) is not (var p, var fromA)) return dest;
+        Vector2 near = fromA ? p.EndA : p.EndB, far = fromA ? p.EndB : p.EndA;
+        var step = Vector2.Normalize(far - near);
+        return p.Holds(u.Pos) || Vector2.DistanceSquared(u.Pos, near) < 2.25f ? far + step * 1.5f : near - step * 0.5f;
     }
 
     /// Shooting from or at a heeling deck scatters more.
