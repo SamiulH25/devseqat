@@ -726,32 +726,34 @@ sealed partial class MapScreen
                     gd.Textures[1] = null;
                     gd.SetRenderTarget(sh.ShadowMap);
                     gd.Clear(Color.White);
-                    gd.DepthStencilState = DepthStencilState.Default;
-                    gd.RasterizerState = RasterizerState.CullNone;
-                    world!.DrawShadowCasters(sh, time);
                     FrameProf.End("worldShadow");
-                    if (do3D)
+                    FrameProf.Begin("u3dShadowBuild");
+                    if (do3D) BuildUnits3D(sh.LightView, sh.LightViewProj, forSun: true);
+                    else BuildSprites(sh.LightView);
+                    FrameProf.End("u3dShadowBuild");
+                    FrameProf.Begin("u3dShadowDraw");
+                    sh.ForEachCascade(() =>
                     {
-                        FrameProf.Begin("u3dShadowBuild");
-                        BuildUnits3D(sh.LightView, sh.LightViewProj, forSun: true);
-                        FrameProf.End("u3dShadowBuild");
-                        if (units3D.N > 0)
+                        gd.DepthStencilState = DepthStencilState.Default;
+                        gd.RasterizerState = RasterizerState.CullNone;
+                        gd.BlendState = BlendState.Opaque;
+                        world!.DrawShadowCasters(sh, time);
+                        if (do3D)
                         {
-                            FrameProf.Begin("u3dShadowDraw");
+                            if (units3D.N == 0) return;
                             sh.Setup(sh.Unit3D, Matrix.Identity, sh.LightEye, time, false, 0);
                             sh.Unit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
                             sh.Unit3D.Parameters["View"].SetValue(sh.LightView);
                             DrawUnits3D(sh.Unit3D, "Unit3DShadow");
-                            FrameProf.End("u3dShadowDraw");
                         }
-                    }
-                    else
-                    {
-                        BuildSprites(sh.LightView);
-                        sh.Setup(sh.Sprite, Matrix.Identity, sh.LightEye, time, false, 0);
-                        sh.Sprite.Parameters["ShadowMap"].SetValue((Texture2D?)null);
-                        DrawSprites(sh.Sprite, "SpriteShadow");
-                    }
+                        else
+                        {
+                            sh.Setup(sh.Sprite, Matrix.Identity, sh.LightEye, time, false, 0);
+                            sh.Sprite.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+                            DrawSprites(sh.Sprite, "SpriteShadow");
+                        }
+                    });
+                    FrameProf.End("u3dShadowDraw");
                 }
             }
             gd.Textures[1] = null;

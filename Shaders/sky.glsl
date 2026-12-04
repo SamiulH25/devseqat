@@ -124,6 +124,6 @@ void main()
         }
     }
 
-    gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
+    gl_FragColor = vec4(col, 1.0);
 }
 #endif

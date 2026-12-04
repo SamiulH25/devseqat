@@ -329,8 +329,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Debris.cs (243 lines)
 - **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
 
-## BattleScreen.Draw.cs (1591 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:222, Total3DInstances:223, DrawBlobs:225, EaseFacings:267, Spray:283, SprayCone:296, Effects:311, AtmosphereFx:383, GroundSteps:429, BuildSprites:509, GatherArms:785, ArmsCell:793, EnsureSkinned:800, DrawUnits3D:808, LensFill:881, SpriteStates:884, DrawSpritesBasic:892, DrawSpritesShaded:902, DrawSoft:913, Line:927, G:928, OrderArrows:937, OrderArrowLines:939, FortressPointRings:955, Ring:966, DashedRing:977, SelectionBox:992, Band:1025, BeamQuad:1047, BattleTutorialRibbon:1073, TorchRow:1092, Precipitation:1102, Fall:1113, StakePoles:1136, units3DSink:1174, Stakes:1176, SpellColor:1211, Spells:1217, AuraGlow:1233, ChampionGlow:1242, PlayerGlow:1255, RouteDots:1270, PlanHook:1283, DrawLines:1313, Quad3:1446, DrawFootprintDisc:1453, DrawFormationFootprints:1468, DrawCommandBanner:1491
+## BattleScreen.Draw.cs (1594 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:225, Total3DInstances:226, DrawBlobs:228, EaseFacings:270, Spray:286, SprayCone:299, Effects:314, AtmosphereFx:386, GroundSteps:432, BuildSprites:512, GatherArms:788, ArmsCell:796, EnsureSkinned:803, DrawUnits3D:811, LensFill:884, SpriteStates:887, DrawSpritesBasic:895, DrawSpritesShaded:905, DrawSoft:916, Line:930, G:931, OrderArrows:940, OrderArrowLines:942, FortressPointRings:958, Ring:969, DashedRing:980, SelectionBox:995, Band:1028, BeamQuad:1050, BattleTutorialRibbon:1076, TorchRow:1095, Precipitation:1105, Fall:1116, StakePoles:1139, units3DSink:1177, Stakes:1179, SpellColor:1214, Spells:1220, AuraGlow:1236, ChampionGlow:1245, PlayerGlow:1258, RouteDots:1273, PlanHook:1286, DrawLines:1316, Quad3:1449, DrawFootprintDisc:1456, DrawFormationFootprints:1471, DrawCommandBanner:1494
 
 ## BattleScreen.Effects.cs (634 lines)
 - **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:147, MotionSmear:169, DrawKillOverlay:183, Kick:212, Shake:215, AddMark:232, LeaveMarks:242, BloodSplatTexture:272, DrawMarks:324, DrawBloodSplats:338, Stamp:405, Trample:414, MenMap:432, TrampleTexture:455, RearOf:472, BannerFalls:494, DrawFallingBanners:505, ResetCombatFx:526, AddSparkFlash:528, TrackSlashes:542, DrawCombatFx:565
@@ -1201,8 +1201,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Contracts.cs (315 lines)
 - **MapScreen** (class, L7): RealmTitle:22, Seconds:25, ContractTab:27, EldersTab:47, ServiceStrip:57, DrawTurnInBanner:82, DrawContractDesk:102, WarLocked:125, DrawNoticeBoard:128, Stamped:186, WaxBlob:194, SealDrop:215, ProseLines:227, DrawJobScroll:242
 
-## MapScreen.cs (1518 lines)
-- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:87, MapScreen:126, Prepared:141, Prepare:146, PlaceStateOf:155, Open:181, ShowResults:208, Pressed:216, Update:220, readonly:332, LaterTips:346, Pan:370, ScreenKeys:372, OpenScreen:380, Soundscape:391, CameFrom:485, Camera:487, Rename:511, Trails:524, MapPick:544, OnScreen:550, DistToSegment:565, OnScreenSpan:573, PickAt:581, ClickWorld:624, Ground:633, Draw:647, UpdateBearers:850, Follow:902, SetReveal:936, FinishLife:959, UpdateLife:966, BuildSprites:1004, BuildSpritesInner:1011, BuildUnits3D:1018, DrawUnits3D:1042, DrawSprites:1053, BuildSmoke:1065, DrawSoft:1157, Surface:1171, G:1173, DrawLines:1175, MapWeather:1242, DrawMapAmbience:1265, Stage:1328
+## MapScreen.cs (1520 lines)
+- **MapScreen** (class, L9): Save:24, Write:27, ShotSave:30, QuickLoad:33, GrabThumb:41, BenchStep:87, MapScreen:126, Prepared:141, Prepare:146, PlaceStateOf:155, Open:181, ShowResults:208, Pressed:216, Update:220, readonly:332, LaterTips:346, Pan:370, ScreenKeys:372, OpenScreen:380, Soundscape:391, CameFrom:485, Camera:487, Rename:511, Trails:524, MapPick:544, OnScreen:550, DistToSegment:565, OnScreenSpan:573, PickAt:581, ClickWorld:624, Ground:633, Draw:647, UpdateBearers:852, Follow:904, SetReveal:938, FinishLife:961, UpdateLife:968, BuildSprites:1006, BuildSpritesInner:1013, BuildUnits3D:1020, DrawUnits3D:1044, DrawSprites:1055, BuildSmoke:1067, DrawSoft:1159, Surface:1173, G:1175, DrawLines:1177, MapWeather:1244, DrawMapAmbience:1267, Stage:1330
 
 ## MapScreen.Dialogs.cs (243 lines)
 - **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:75, BeatPanel:143, GameOverPanel:170, StoryFaceRow:189, MenuPanel:215, SavesPanel:231
@@ -1472,9 +1472,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SettingsScreen.Rows.cs (216 lines)
 - **SettingsScreen** (class, L4): readonly:9, readonly:34, Head:37, Restore:39, On:41, Pick:47, Slide:52, Press:57, Percent:62, Number:63, Rows:65, VideoRows:75, CameraRows:113, ScreenRows:131, AudioRows:146, ControlRows:164, GameRows:191, Defaults:210
 
-## Shading.cs (404 lines)
+## Shading.cs (430 lines)
 - **Quality** (enum, L8)
-- **Shading** (class, L12): Source:44, FullAtlas:55, Shading:66, AimSun:162, Setup:211, Blank:247, Scene:254, PostToScreen:274, PixelPostToScreen:337, PixelCompositeTo:346, PixelPostTo:374, Dispose:399
+- **Shading** (class, L12): Source:46, FullAtlas:57, Shading:68, AimSun:166, ForEachCascade:191, Setup:234, Blank:272, Scene:279, PostToScreen:300, PixelPostToScreen:363, PixelCompositeTo:372, PixelPostTo:400, Dispose:425
 
 ## SkinnedMesh3D.cs (258 lines)
 - **VertexPNCTBW** (struct, L10)

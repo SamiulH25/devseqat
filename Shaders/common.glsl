@@ -1,5 +1,5 @@
 // Shared lighting helpers for world.glsl and sprite.glsl (fragment stage only, but the noise is for both).
-// Needs uniforms LightViewProj, ShadowParams, CameraPos, SunDir, SunColor, FogColor, FogParams, Field, Look and the ShadowMap sampler.
+// Needs uniforms Cascade0..2, ShadowBias, ShadowParams, CameraPos, SunDir, SunColor, FogColor, FogParams, Field, Look and the ShadowMap sampler.
 // Field: x = 1 / ground-map size in metres, y = ground map on (1), z = cloud shadow strength, w = wetness.
 // Look: x = snow cover, y = close-up ground detail on (1), z = night (0 day .. 1 full night), w = rain.
 
@@ -24,17 +24,25 @@ float CloudAt(vec3 world)
 }
 
 // Fraction of sunlight reaching `world` (1 = lit): a 3x3 percentage-closer filter over the sun's shadow map.
-// ShadowParams: x = texel size, y = depth bias, z = enabled.
+// The map holds three cascades in a row (near, middle, far); the finest one that covers the point is used.
+// ShadowParams: x = texel size within a cascade, z = enabled. ShadowBias: depth bias of each cascade.
 // The shadow map was rendered into a render target, which MonoGame's GL path stores upside down: hence 0.5 - 0.5 y.
+float ShadowTap(vec2 uv, float cascade, float d)
+{
+    return step(d, texture2D(ShadowMap, vec2((clamp(uv.x, 0.0, 1.0) + cascade) / 3.0, uv.y)).r);
+}
+
 float ShadowAt(vec3 world)
 {
     if (ShadowParams.z < 0.5) return 1.0;
-    vec4 lp = vec4(world, 1.0) * LightViewProj;
-    vec3 c = lp.xyz / lp.w;
+    float cascade = 0.0, bias = ShadowBias.x;
+    vec3 c = (vec4(world, 1.0) * Cascade0).xyz; // orthographic: w is 1
+    if (max(abs(c.x), abs(c.y)) > 0.97) { cascade = 1.0; bias = ShadowBias.y; c = (vec4(world, 1.0) * Cascade1).xyz; }
+    if (max(abs(c.x), abs(c.y)) > 0.97) { cascade = 2.0; bias = ShadowBias.z; c = (vec4(world, 1.0) * Cascade2).xyz; }
     float edge = max(abs(c.x), abs(c.y));
     if (edge > 1.0 || c.z > 1.0) return 1.0;
     vec2 uv = vec2(c.x * 0.5 + 0.5, 0.5 - c.y * 0.5);
-    float d = c.z - ShadowParams.y;
+    float d = c.z - bias;
     // A continuous 3x3 tent filter (9 taps) weighted by sub-texel position, smooth across texels without stepping.
     float penumbra = ShadowParams.x * 1.35;
     vec2 tc = uv / ShadowParams.x;
@@ -47,11 +55,11 @@ float ShadowAt(vec3 world)
         for (int j = -1; j <= 1; j++)
         {
             float wy = j == 0 ? 1.0 : (j < 0 ? 0.5 - f.y : 0.5 + f.y);
-            s += step(d, texture2D(ShadowMap, base + vec2(float(i), float(j)) * penumbra).r) * wx * wy;
+            s += ShadowTap(base + vec2(float(i), float(j)) * penumbra, cascade, d) * wx * wy;
         }
     }
     s *= 0.25;
-    return mix(s, 1.0, smoothstep(0.85, 1.0, edge)); // fade out at the edge of the map
+    return cascade > 1.5 ? mix(s, 1.0, smoothstep(0.85, 1.0, edge)) : s; // fade out only at the last map's edge
 }
 
 // Light from a besieged town's torches (Torch: x = the row's z, y = its height, z = strength, w = spacing): the nearest

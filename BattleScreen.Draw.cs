@@ -101,27 +101,30 @@ partial class BattleScreen
                 gd.Textures[1] = null;
                 gd.SetRenderTarget(sh.ShadowMap);
                 gd.Clear(Color.White);
-                gd.DepthStencilState = DepthStencilState.Default;
-                gd.RasterizerState = RasterizerState.CullNone;
-                gd.BlendState = BlendState.Opaque;
-                world.DrawShadowCasters(sh, realTime);
                 FrameProf.End("worldShadow");
                 FrameProf.Begin("shadowBuild");
                 BuildSprites(sh.LightView, true); // puppets turned to face the sun, so shadows have their silhouette
                 FrameProf.End("shadowBuild");
                 FrameProf.Begin("shadowDraw");
-                sh.Setup(sh.Sprite, Matrix.Identity, sh.LightEye, realTime, false, 0);
-                sh.Sprite.Parameters["ShadowMap"].SetValue((Texture2D?)null);
-                DrawSpritesShaded(sh.Sprite, "SpriteShadow");
-                int shdN = do3D ? Total3DVerts() + Total3DInstances() + skinnedQueue.Count : 0;
-                if (shdN > 0)
+                sh.ForEachCascade(() =>
                 {
-                    sh.Setup(sh.Unit3D, Matrix.Identity, sh.LightEye, realTime, false, 0);
-                    sh.Unit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
-                    sh.Unit3D.Parameters["View"].SetValue(sh.LightView);
-                    int instTris = DrawUnits3D(sh, sh.Unit3D, "Unit3DShadow", false);
-                    if (FrameProf.On) FrameProf.Count("shdTris", Total3DVerts() / 3 + instTris);
-                }
+                    gd.DepthStencilState = DepthStencilState.Default;
+                    gd.RasterizerState = RasterizerState.CullNone;
+                    gd.BlendState = BlendState.Opaque;
+                    world.DrawShadowCasters(sh, realTime);
+                    sh.Setup(sh.Sprite, Matrix.Identity, sh.LightEye, realTime, false, 0);
+                    sh.Sprite.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+                    DrawSpritesShaded(sh.Sprite, "SpriteShadow");
+                    int shdN = do3D ? Total3DVerts() + Total3DInstances() + skinnedQueue.Count : 0;
+                    if (shdN > 0)
+                    {
+                        sh.Setup(sh.Unit3D, Matrix.Identity, sh.LightEye, realTime, false, 0);
+                        sh.Unit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+                        sh.Unit3D.Parameters["View"].SetValue(sh.LightView);
+                        int instTris = DrawUnits3D(sh, sh.Unit3D, "Unit3DShadow", false);
+                        if (FrameProf.On) FrameProf.Count("shdTris", Total3DVerts() / 3 + instTris);
+                    }
+                });
                 FrameProf.End("shadowDraw");
             }
         }

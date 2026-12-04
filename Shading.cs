@@ -11,7 +11,9 @@ public enum Quality { High, Medium, Low }
 /// and the post pass. Light and fog values come from the design tokens so the shaded and plain paths match.
 sealed class Shading : IDisposable
 {
-    public const int ShadowSize = 2048;
+    /// One cascade's side in texels. The shadow map holds `Cascades` of them in a row: near, middle, far.
+    public const int ShadowSize = 2048, Cascades = 3;
+    static readonly float[] CascadeScale = { 0.4f, 1f, 2.8f }; // each cascade's width as a share of the size asked of AimSun
     public static Vector3 SunColor => Ironfield.Sky.SunColor;
     public static Vector3 SkyColor => Ironfield.Sky.SkyColor;
     public static Vector3 GroundColor => Ironfield.Sky.GroundColor;
@@ -71,6 +73,7 @@ sealed class Shading : IDisposable
         {
             Uniform.Mat4("ViewProj"), Uniform.Mat4("LightViewProj"), Uniform.Vec3("CameraPos"), Uniform.Vec3("SunDir"), Uniform.Vec3("SunColor"),
             Uniform.Vec3("SkyColor"), Uniform.Vec3("GroundColor"), Uniform.Vec3("FogColor"), Uniform.Vec4("FogParams"), Uniform.Vec4("MapFog"), Uniform.Vec4("ShadowParams"),
+            Uniform.Mat4("Cascade0"), Uniform.Mat4("Cascade1"), Uniform.Mat4("Cascade2"), Uniform.Vec4("ShadowBias"),
             Uniform.Float("Time"), Uniform.Vec4("Wind"), Uniform.Vec2("SpriteLight"), Uniform.Vec4("Field"), Uniform.Vec4("Look"), Uniform.Vec4("Torch"), Uniform.Float("Cut"), Uniform.Vec4("CutEye"), Uniform.Vec4("Palette"),
             Uniform.Vec4("Reveal0"), Uniform.Vec4("Reveal1"), Uniform.Vec4("Reveal2"), Uniform.Vec4("Reveal3"),
             Uniform.Vec4("Reveal4"), Uniform.Vec4("Reveal5"), Uniform.Vec4("Reveal6"), Uniform.Vec4("Reveal7"),
@@ -154,30 +157,50 @@ sealed class Shading : IDisposable
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("PixelPost"));
 
-        ShadowMap = new RenderTarget2D(gd, ShadowSize, ShadowSize, false, SurfaceFormat.Single, DepthFormat.Depth24);
+        ShadowMap = new RenderTarget2D(gd, ShadowSize * Cascades, ShadowSize, false, SurfaceFormat.Single, DepthFormat.Depth24);
     }
 
-    /// Aim the sun's orthographic shadow camera at `focus`, covering `size` metres; snapped to whole texels so
-    /// shadows do not shimmer as the camera moves.
+    /// Aim the sun's orthographic shadow cameras at `focus`: the middle cascade covers `size` metres, the others
+    /// CascadeScale times that; each snapped to its whole texels so shadows do not shimmer as the camera moves.
+    /// Leaves LightView, LightViewProj and LightEye on the far (widest) cascade, which callers cull casters against.
     public void AimSun(Vector3 focus, float size)
     {
         var dir = Ironfield.World.SunDir;
-        var view = Matrix.CreateLookAt(Vector3.Zero, dir, MathF.Abs(dir.Y) > 0.99f ? Vector3.UnitZ : Vector3.Up);
-        var f = Vector3.Transform(focus, view);
-        float texel = size / ShadowSize;
-        f.X = MathF.Floor(f.X / texel) * texel;
-        f.Y = MathF.Floor(f.Y / texel) * texel;
-        var snapped = Vector3.Transform(f, Matrix.Invert(view));
-        LightEye = snapped - dir * 250;
-        LightView = Matrix.CreateLookAt(LightEye, snapped, MathF.Abs(dir.Y) > 0.99f ? Vector3.UnitZ : Vector3.Up);
-        LightViewProj = LightView * Matrix.CreateOrthographic(size, size, 1, 500);
-        ShadowTexel = 1f / ShadowSize;
-        // Depth is normalised over the 499 m depth range; the bias (in metres) grows with the texel size.
-        ShadowBias = (0.12f + texel * 1.5f) / 499f;
-        ShadowTexelMetres = texel;
+        var up = MathF.Abs(dir.Y) > 0.99f ? Vector3.UnitZ : Vector3.Up;
+        var view = Matrix.CreateLookAt(Vector3.Zero, dir, up);
+        var back = Matrix.Invert(view);
+        for (int i = 0; i < Cascades; i++)
+        {
+            float width = size * CascadeScale[i], texel = width / ShadowSize;
+            var f = Vector3.Transform(focus, view);
+            f.X = MathF.Floor(f.X / texel) * texel;
+            f.Y = MathF.Floor(f.Y / texel) * texel;
+            var snapped = Vector3.Transform(f, back);
+            LightEye = snapped - dir * 250;
+            LightView = Matrix.CreateLookAt(LightEye, snapped, up);
+            CascadeMatrix[i] = LightView * Matrix.CreateOrthographic(width, width, 1, 500);
+            // Depth is normalised over the 499 m depth range; the bias (in metres) grows with the texel size.
+            cascadeBias[i] = (0.12f + texel * 1.5f) / 499f;
+            if (i == 1) ShadowTexelMetres = texel;
+        }
+        LightViewProj = CascadeMatrix[Cascades - 1];
     }
 
-    public float ShadowTexel, ShadowBias, ShadowTexelMetres;
+    /// Draw the casters once into each cascade's part of the shadow map (already set and cleared). `draw` must take
+    /// its matrix from LightViewProj, which Setup passes to the shadow techniques.
+    public void ForEachCascade(Action draw)
+    {
+        for (int i = 0; i < Cascades; i++)
+        {
+            LightViewProj = CascadeMatrix[i];
+            gd.Viewport = new Viewport(i * ShadowSize, 0, ShadowSize, ShadowSize);
+            draw();
+        }
+    }
+
+    public readonly Matrix[] CascadeMatrix = new Matrix[Cascades];
+    readonly float[] cascadeBias = new float[Cascades];
+    public float ShadowTexelMetres;
     /// The ground map (trampled grass, red channel) and its size in metres, or null; set by the battle screen.
     public Texture2D? GroundMap;
     public float GroundSize = 1;
@@ -221,7 +244,9 @@ sealed class Shading : IDisposable
         p["FogColor"]?.SetValue(Ironfield.World.Horizon.ToVector3());
         p["FogParams"]?.SetValue(new Vector4(FogFrom + Fog.X * Ironfield.Sky.FogScale, FogFrom + Fog.Y * Ironfield.Sky.FogScale, 0.55f, 0));
         p["MapFog"]?.SetValue(MapFog);
-        p["ShadowParams"]?.SetValue(new Vector4(ShadowTexel, ShadowBias, shadows ? 1 : 0, normalOffset));
+        p["ShadowParams"]?.SetValue(new Vector4(1f / ShadowSize, 0, shadows ? 1 : 0, normalOffset));
+        p["Cascade0"]?.SetValue(CascadeMatrix[0]); p["Cascade1"]?.SetValue(CascadeMatrix[1]); p["Cascade2"]?.SetValue(CascadeMatrix[2]);
+        p["ShadowBias"]?.SetValue(new Vector4(cascadeBias[0], cascadeBias[1], cascadeBias[2], 0));
         p["Time"]?.SetValue(time);
         p["Wind"]?.SetValue(new Vector4(Wind.X, Wind.Y, Wind.Z * (1 - Calm * 0.9f), Wind.W * (1 - Calm * 0.6f)));
         p["SpriteLight"]?.SetValue(SpriteLight);
@@ -259,7 +284,8 @@ sealed class Shading : IDisposable
         if (scene == null || scene.Width != w || scene.Height != h)
         {
             scene?.Dispose();
-            scene = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
+            scene = new RenderTarget2D(gd, w, h, false, SurfaceFormat.HalfVector4, // HDR: highlights over 1 reach the post pass
+                 DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
         }
         return scene;
     }
@@ -325,7 +351,7 @@ sealed class Shading : IDisposable
         {
             pixelScene?.Dispose();
             pixelNormDepth?.Dispose();
-            pixelScene = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
+            pixelScene = new RenderTarget2D(gd, w, h, false, SurfaceFormat.HalfVector4, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
             pixelNormDepth = new RenderTarget2D(gd, w, h, false, SurfaceFormat.HalfVector4, // eight bits of depth cannot tell two men apart at 40 m
                 DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
             pixelTargetW = w; pixelTargetH = h;

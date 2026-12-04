@@ -643,13 +643,18 @@ The rules for a shader file:
 - Parameters are set by name from C# (`effect.Parameters["SunDir"].SetValue(...)`). Sampler states travel with the effect.
 
 The pipeline (`Shading.cs`, driven from `BattleScreen.DrawShaded` and `MapScreen`):
-1. **Sun shadow map:** a 2048² R32F target. An orthographic sun camera is aimed at what you look at (90 m in the field, more as the
-   command camera zooms out) and snapped to texels so shadows do not shimmer. Terrain, foliage and units cast shadows. Units
-   are rebuilt as puppets **facing the sun** for this pass, so a horse's shadow has legs.
+1. **Sun shadow cascades:** three 2048² maps side by side in one 6144×2048 R32F target. Orthographic sun cameras are aimed at
+   what you look at; the middle one covers 65 m in the field (more as the command camera zooms out), the near one 0.4 of that,
+   the far one 2.8 times it (`Shading.CascadeScale`). `ShadowAt` takes the finest cascade covering a point. Each is snapped to
+   its texels so shadows do not shimmer. Casters are built once and drawn once per cascade (`Shading.ForEachCascade`), so the
+   shadow pass costs about three times the draws it did with one map. Units are rebuilt as puppets **facing the sun** for
+   this pass, so a horse's shadow has legs.
 2. **Scene into an off-screen target:** the sky (gradient, sun disc and glow, drifting fbm clouds), terrain and foliage (per-pixel
    sun and hemispheric sky light, 3x3 PCF shadows, wind on grass and leaves, backlit leaves glow, distance and height fog), contact blobs,
    lit and shadowed unit sprites, then arrows and markers.
-3. **Post:** FXAA (the game runs without MSAA), a colour grade that follows the hour and the weather (`Sky.Grade`: warm dawns,
+3. **Post:** the scene and the men's colour targets are half-float (HDR), so light over 1 survives until here, where a soft
+   rolloff above 0.85 eases it to white (`Rolloff` in post.glsl; darker colours pass unchanged; this is not a linear-light
+   pipeline). Then FXAA (the game runs without MSAA), a colour grade that follows the hour and the weather (`Sky.Grade`: warm dawns,
    grey rain, blue nights) with split toning, a cheap bloom on High, and a vignette.
 
 The world shader also adds near ground detail, trampled earth where men have fought (a trample texture fed from the battle),

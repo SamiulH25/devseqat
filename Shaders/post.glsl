@@ -72,6 +72,15 @@ vec3 Bloom(vec2 uv)
     return sum / 12.8;
 }
 
+// HDR to screen: colours up to Knee pass unchanged (the art is painted for them); brighter ones ease toward 1
+// instead of clipping flat.
+const float Knee = 0.85;
+vec3 Rolloff(vec3 c)
+{
+    vec3 over = max(c - Knee, 0.0);
+    return min(max(c, 0.0), vec3(Knee)) + (1.0 - Knee) * (1.0 - exp(-over / (1.0 - Knee)));
+}
+
 void main()
 {
     if (vUV.y < Moment.x || vUV.y > 1.0 - Moment.x) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; } // the beat's bars
@@ -90,6 +99,7 @@ void main()
     }
     if (Tint.w > 0.0) col += Bloom(vUV) * Tint.w;
     col *= mix(vec3(1.0), Tint.rgb, 0.6);
+    col = Rolloff(col);
     float l = dot(col, Luma);
     col = mix(vec3(l), col, Grade.x);
     col = (col - 0.5) * Grade.y + 0.5;

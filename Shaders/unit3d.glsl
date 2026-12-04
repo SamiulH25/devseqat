@@ -312,7 +312,7 @@ void main()
     col = Fog(col, vWorld);
 
     // RT0: lit cel-shaded color.
-    gl_FragData[0] = vec4(clamp(col, 0.0, 1.0), 1.0);
+    gl_FragData[0] = vec4(max(col, 0.0), 1.0); // over 1 kept for the HDR post pass
 
     // RT1: unperturbed geometry view-space normal (RGB in 0..1) + linear depth, so outline detection stays crisp without texture bump noise.
     vec3 vn = normalize((vec4(geomN, 0.0) * View).xyz);
