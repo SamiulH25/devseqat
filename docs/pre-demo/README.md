@@ -5,7 +5,6 @@ ships, its "As built" note goes at its end and it moves to `docs/archive/`. Idea
 
 | Plan | What it covers |
 |---|---|
-| [`WEAPON_PARTS.md`](WEAPON_PARTS.md) | Weapons built from parts with derived stats, and each people with its own (WP1-WP6; WP1 built) |
 | [`THIRD_PERSON.md`](THIRD_PERSON.md) | Third-person animation as immersive as first person: captures, contact, weight, blow paths, camera, saddle, then the soldiers (TP0-TP6; built, awaiting the owner's call) |
 | [`PATHS.md`](PATHS.md) | Aura and magic as paths of progression (Blade and Banner, forms removed; built 2026-12-02) |
 | [`NOBILITY.md`](NOBILITY.md) | Common and noble troop trees, esquires, knighting a named man (N1-N5; N1-N2 built, N3-N5 open) |

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Ironfield;
 
-/// What one weapon is and does (Data/weapons.json; docs/pre-demo/WEAPON_PARTS.md). The rules ask this, never the weapon's name.
+/// What one weapon is and does (Data/weapons.json; docs/archive/WEAPON_PARTS.md). The rules ask this, never the weapon's name.
 public sealed class WeaponDef
 {
     public string Id = "", Kin = "";

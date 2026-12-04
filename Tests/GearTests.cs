@@ -6,7 +6,7 @@ public static partial class SelfTest
     /// C9: an old save's owned ids become plain pieces; quality scales a piece's numbers and price; a smith's mark reaches the
     /// captain's Mods in battle (the weapon's only while in hand); an overloaded baggage slows the march; a weapon counts its
     /// kills and earns a name; and pieces survive a save.
-    /// Weapons made of parts (docs/pre-demo/WEAPON_PARTS.md): a recipe of its own parts changes nothing, and a longer,
+    /// Weapons made of parts (docs/archive/WEAPON_PARTS.md): a recipe of its own parts changes nothing, and a longer,
     /// heavier head reaches further and swings slower.
     static void WeaponRecipes()
     {

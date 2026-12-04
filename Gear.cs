@@ -24,7 +24,7 @@ public sealed class GearDef
     public bool Free => Cost == 0;
     public override string ToString() => Name;
 
-    /// This weapon piece made from another recipe (docs/pre-demo/WEAPON_PARTS.md): the typed numbers are the plain
+    /// This weapon piece made from another recipe (docs/archive/WEAPON_PARTS.md): the typed numbers are the plain
     /// weapon's, moved by how the make's parts differ. A heavier head further out swings slower and hits harder.
     public GearDef Make(string look, WeaponShape plain, WeaponShape make, bool even = false)
     {

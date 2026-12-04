@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// Weapons put together from their parts (Data/meshes/weaponparts.bin, made by tools/gltf/blockbench/gen_weapon_parts.js;
-/// recipes in Data/weapons.json; docs/pre-demo/WEAPON_PARTS.md).
+/// recipes in Data/weapons.json; docs/archive/WEAPON_PARTS.md).
 public sealed partial class MeshKit3D
 {
     /// Models whose cutting side lies along +-Z; the rest cut along +-X.

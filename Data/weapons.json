@@ -2,7 +2,7 @@
   // parts: what recipes are made of (length m, mass kg; com 0..1 up the part; hand: where a grip or haft is held;
   // seat: how far below the haft's top a head starts). A recipe entry is "part" or "part*scale". A weapon with "base" is a
   // make of it carried by "people": it behaves as the base does, its numbers moved by how its parts differ (Gear.Make).
-  // Every weapon a man can hold, by its look id (docs/pre-demo/WEAPON_PARTS.md WP1). The sim reads what a weapon does from
+  // Every weapon a man can hold, by its look id (docs/archive/WEAPON_PARTS.md WP1). The sim reads what a weapon does from
   // here, never from its name. grip: how it is held (default One). style: the tier IV+ attack style on foot without a shield;
   // styleShield, styleMounted override it (mounted wins). passives, mountedPassives: the tier V+ traits; passivesUnshielded:
   // only with no shield. active: seconds a swing is live (default by grip). kin: men of one troop may carry any of the kin.

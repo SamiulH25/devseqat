@@ -1,4 +1,4 @@
-// Builds the weapon parts (docs/pre-demo/WEAPON_PARTS.md) as meshes in Blockbench and saves them. Run in Blockbench through its
+// Builds the weapon parts (docs/archive/WEAPON_PARTS.md) as meshes in Blockbench and saves them. Run in Blockbench through its
 // MCP server (risky_eval) in an empty "free" project:
 //   eval(requireNativeModule('fs').readFileSync('<repo>/tools/gltf/blockbench/gen_weapon_parts.js','utf8'))('<repo>')
 // then:  node tools/gltf/bbmodel_to_imsh.mjs tools/gltf/blockbench/production/weapon_parts.bbmodel Data/meshes/weaponparts.bin --verify

@@ -56,9 +56,14 @@ read through `Weapons.Of` (Weapons.cs). Names are still matched only for drawing
    (owner, 2026-12-04): 8 are `"even"` (their own pierce, otherwise the plain numbers): `brevon_sword`, `naryn_axe`, `qadir_scimitar`, `skar_axe`, `vespra_greatsword`, `vespra_longbow`, `vespra_sword`, `tarn_pike`.
    A new or changed make can flip those seeded tests (RamAtGate, Roads, MotionFollowsFight, SiegeLaddersStairsAndHorse,
    MagesInTheWorld, Calibration, FiefLife): run them.
-6. **WP6 Balance** (`--tiers`, `TroopTree`).
+6. **WP6 Balance (checked 2026-12-04).** `--tiers 3` before and after the makes, 474 upgrade links, links where the
+   higher tier loses: equal men 13 -> 12, equal upkeep 35 -> 34, equal places 21 -> 20. Nine links flipped to losing at
+   upkeep or places (none at equal men) and twelve flipped back, all at three fights a link; nothing was retuned.
+   `TroopTree` fails on the same eight upgrades as before this work.
 
-## Open
+## Left out
 
-- Does the captain's gear (`Data/gear.json`, quality, smith's marks) read recipes too? Assumed yes from WP2, with no new UI.
-- Triangle budget: a composed weapon must fit the rig budget in `tools/gltf/parts.manifest.json`.
+- 2D sprites: a make is drawn with its base's picture.
+- Optional per-man trim (drawing only).
+- First-person and mounted views were not looked at one by one.
+- Player forging (the plan was troops first).

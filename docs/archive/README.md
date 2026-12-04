@@ -6,6 +6,7 @@ Open work is listed in `docs/BACKLOG.md`. The living docs are `CLAUDE.md`, `docs
 
 | Plan | What it covered |
 |---|---|
+| [`WEAPON_PARTS.md`](WEAPON_PARTS.md) | Weapons made of parts (WP1-WP6): tags, recipes and their physics, Blockbench-built parts, each people's own makes |
 | [`ANIMATION_ROSTER.md`](ANIMATION_ROSTER.md) | Animation and roster pass: poses by grip, knees, idles and falls; branch troops for the thin realms |
 | [`ARCANA.md`](ARCANA.md) | Magic and aura redesign (AR0-AR9): wells, the Tide, doctrines, court mages, paths, workings |
 | [`AUDIO.md`](AUDIO.md) | Audio overhaul: combat, world and adaptive soundtrack (plan AU0–AU6) |
