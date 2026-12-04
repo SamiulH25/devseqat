@@ -559,17 +559,18 @@ sealed partial class Hud
             var s2 = new Rectangle(src.X + sx, src.Y + sy, sw, sh);
             sb.Draw(art.Atlas, d, s2, tint ?? Color.White);
         }
+        string weapon = Weapons.Of(l.Weapon).Art; // a make is drawn as its base
         float WeaponY(string w) => 1.0f + (0.5f - SpriteSheet.Grip[w]) * art[w + "/0"].Height * Art.Px;
         if (t.Mount is { Barding: "wolf" }) Part("whead", -0.3f, 0.8f, "/n", new Color(150, 140, 135));
         else if (t.Mount != null) Part("hhead", -0.25f, 0.78f, "/n", new Color(Style.Coats[0]));
-        if (t.Class == UnitClass.Archer) Part(l.Weapon, 0.42f, 1.2f);
+        if (t.Class == UnitClass.Archer) Part(weapon, 0.42f, 1.2f);
         if (l.Cape) Part("cape", 0, 1.0f);
         Part($"torso.{l.Body}.f", 0, 1.0f);
         if (l.Tabard) Part("tabard.f", 0, 0.98f);
         Part(l.HeadKey + ".f", 0, 1.53f, l.NeutralHead ? "/n" : side);
         if (l.Head != "none") Part($"helm.{l.Head}.f", 0, Puppet.HelmTop(l.Head) - art[$"helm.{l.Head}.f/0"].Height * Art.Px / 2);
         if (l.Plume) Part("plume", 0, Puppet.HelmTop(l.Head) + art["plume/0"].Height * Art.Px / 2 - 0.06f);
-        if (t.Class != UnitClass.Archer) Part(l.Weapon, -0.42f, WeaponY(l.Weapon));
+        if (t.Class != UnitClass.Archer) Part(weapon, -0.42f, WeaponY(weapon));
         if (l.Shield != "none") Part($"shield.{l.Shield}", 0.36f, 0.95f);
     }
 
