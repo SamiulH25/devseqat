@@ -3,6 +3,10 @@
 Owner's brief (2026-12-01): full naval combat, for the full release, of the kind Bannerlord's War Sails brought to its game.
 Phase prefix **NV**. **Nothing is built.** The other release epic is [`UNKEPT.md`](UNKEPT.md).
 
+**Started 2026-12-03** at the owner's call, ahead of the demo, on branch `naval` (worktree `.claude/worktrees/naval`, cut from
+`combat-rework` at `a48148e7`). The code facts, the deck design and the phase code notes below were written that day against
+that commit. Line numbers drift: check them with `docs/CODEMAP.md`.
+
 The genre's parts are shared (wind, oars, rams, hooks, boarding, fleets, blockades). Ships, peoples, places, art and rules here are
 Roven's own (`docs/LORE.md`); nothing is copied from another game.
 
@@ -18,44 +22,98 @@ Roven's own (`docs/LORE.md`); nothing is copied from another game.
    ([Wccftech](https://wccftech.com/mount-and-blade-ii-bannerlord-war-sails-preview-and-impressions/)). This is our main design risk.
 4. **The sea matters to the war:** AI lords sail, ports starve, coasts burn, trade pays.
 
-## Where things stand (read in the code, 2026-12-01)
+## Where things stand (read and run 2026-12-03)
 
-| There | What it gives us |
+### Campaign
+
+| There | What it gives, or what is in the way |
 |---|---|
-| `Campaign/Ships.cs`, `Campaign/WorldSea.cs` | Paid passage along fixed lanes; 27 lanes drawn in `world6.json`, 22 ports at their ends. Only the player sails; `Campaign.Encounters` and `Skirmishes` skip any party with a `Voyage`, `EventDirector` is silent at sea |
-| `WorldMap.PlanBySea`, `Landness` | A water route planner and "is this water deep": free sailing needs no new world data |
-| `Fortress.cs`, `BattleSiege.EnforceWall`, `Fortress.MayCross` | Precedent for men who may cross an edge only at certain places: the same shape as boarding planks |
-| `Engines.cs`, `BattleEngines.cs` | Bolt and stone throwers with crews, aim marks and manning: ship engines |
-| `FieldLayout.Shore`, `AtSea` | A beach to land on |
-| `BattleGrid` (clamped to +-256 m) | A 512 m square of sea without touching the grid |
-| `World.Ship`, `MapLife` | A small ship model, moored cogs, fishing boats |
+| `Campaign/Ships.cs` | `Sail`, `Fare`, `CannotSail`, `Sailing`. `Party.Voyage` is a list of points walked at `Balance.ShipSpeed`; on arrival `GoTo(port)`. Only the player sails |
+| `Campaign/WorldSea.cs`, `WorldDesigned.cs:375` | 27 lanes drawn in `world6.json`, 26 survive between 21 ports (`ShipTravel`). `PlanBySea` is private, caches a water grid, and returns just `[to]` when there is no way (so check `OverWater` too, as `DesignSeaLanes` does) |
+| `Campaign.cs:360`, `:444`, `Skirmishes.cs:65` | A party with a `Voyage` only sails: no AI, no encounters, no skirmishes |
+| `EventDirector.cs:26`, `:129`, `Remembered.cs:89` | Events are silent at sea |
+| `CampaignActions.cs:11-13`, `Sites.cs:74` | Move, chase and go-to are refused while `Sailing`: free sailing must open these |
+| `MapScreen.cs:449`, `:499`, `:893`, `:980` | Sound, camera and the ship drawn for your party only (`MapLife.Ship`) |
+| `Rules.cs:93`, `:352`; `Companies.cs:122` | A company holds 66 places on foot, 48 mounted, mages 3 men. You have up to **11** companies (10 and the guard); AI parties 5 |
+| `CampaignState.CurrentVersion` = 4 | New fields with defaults need no bump. Free sailing needs no new world data and no new map layout |
 
-**What is missing:** moving floors (men stand on `Terrain.Height(pos)`, called 58 times in 26 files), any wind, owned ships, AI at
-sea. There is no sea serpent in the code: `THE_WILD.md` lists it in WI6, but not among what was built.
+### Battle
+
+| There | What it gives, or what is in the way |
+|---|---|
+| `Terrain.Height` (`Terrain.cs:555`) | Already adds `Wall.Lift(p)` on top of the baked ground: **a moving deck can be one more layer here**, and the sim, puppets, ragdolls, picking and camera follow without edits to their 80-odd call sites. Note the `IsFlat` early return: decks go before it, or `Battle.Empty` tests see none |
+| `GroundAt`, `GroundDefAt`, `CoverAt`, `WaterDepth`, `PushOut` | The other terrain questions the sim asks (`BattlePath`, `BattleGround`, `BattleMove`, `BattleCombat`, `BattleSight`). Each must answer for a deck, or return the sea's value under it |
+| `Unit.Lift`, `Battle.Apart` (`BattleAssault.cs:24`) | Men on different levels cannot strike each other: the same test can serve two hulls with no link |
+| `BattleSiege.EnforceWall` (`:91`), called at `BattleMove.cs:91` | The edge rule's shape: compare with the position before the step, slide along the edge |
+| `BattleGrid` (+-256 m), `MapRadius` (95 to about 230) | Room for the fleets. `MapRadius` is also where routers leave (`BattleAI.cs:39`) |
+| `Battle.CheckEnd` (`Battle.cs:711`) | A side loses when no man is active and not routing. A routing man on a deck has nowhere to go: yielding needs its own rule |
+| `Battle.Deploy`, `Reinforce`, `BattleOptions.Cap` = 400 by default | Ten crews of 66 pass that cap, and reinforcements walk on from the field's edge. At sea there are none: the cap must hold every crew |
+| `AddSquad`, `Spawn` (`Battle.cs:346`, `:401`) | A rider type always spawns mounted. I found **no way to field a company dismounted**; only the captain has `PlayerOnFoot` |
+| `Weather` (`BattleTypes.cs:150`) | Hour, rain, fog, snow. No wind in the sim |
+| `Replay.Frame` (`Replay.cs`) | Every order is recorded and replayed by hand; ship orders need the same, as a new nullable list (no version bump) |
+| `Motion.Step` (`Motion.cs:60`) | Gait comes from the ground really covered: carried men would walk on the spot unless the carry is taken out |
+| `Engines.cs`, `BattleEngines.cs` | Bolt and stone throwers with crews, aim marks and manning |
+| `World.Ship` (`World.Water.cs`), `FieldLayout.Shore`, `AtSea` | A small ship model; a beach to land on |
+
+**Baseline:** `--bench 650` (1316 men, 60 s, 16 cores): mean 1.38 ms a tick, p95 1.73. `ShipTravel` and `ReplayExact` pass.
+
+**Neighbouring plans:** `COMBAT_SHAPE.md` (CS1-CS8) is not built. `SIEGES.md` has SE1-SE8 built and a rebuild in progress.
+`FACTION_TREES.md` (planned) would change the troops that crew ships.
 
 ## Decisions taken in this plan
 
 | Question | Decision | Why |
 |---|---|---|
-| Where do men on a ship live? | World positions. A ship is a rigid body, and each tick its motion is applied to everything aboard | Ranks, targets, arrows and the grid keep working unchanged. Ship-local positions would touch every distance in the sim |
+| Where do men on a ship live? | World positions. A vessel is a rigid body, and each tick its motion is applied to everything aboard | Ranks, targets, arrows and the grid keep working unchanged. Ship-local positions would touch every distance in the sim |
+| How does anything know the deck's height? | A `Decks` layer on `Terrain`, asked by `Height` as `Wall` is | One change instead of a floor call at every site |
 | Roll and pitch | Drawing only; the sim's deck is flat | Cheap, steady to fight on, replays stay exact |
 | Where may a man walk? | Inside his hull's polygon, and across a *link* (plank, lashing, beach) | One rule, modelled on `EnforceWall`. Routes between ships are a search over the links, with no flow field |
-| Scale | One company a ship, at most 10 ships a side, set by the command cap | Warships drawn and simulated about 1.3x real size so 65 men fit |
+| Names | The sim's class is `Vessel` (`World.Ship` is already a method). Sim files are `Battle*.cs` | `tools/check.sh` guards `Battle*.cs` as headless and deterministic |
+| Land battles | No vessels: no new code path runs | `ReplayExact` and land results must not move |
+| Scale | One company a ship, at most 10 ships a side, set by the command cap (see question 1) | Warships drawn and simulated about 1.3x real size so 65 men fit |
 | Physics | Arcade: heading, speed, wind, oars. No flooding simulation; a hull has hp and a list | Readable; deterministic |
 | Hulls | Built in code from one `HullDef`, which gives both the deck polygon and the mesh | The picture and the walkable deck cannot disagree |
 | Horses | Carried in the hold, never ridden at sea. They land with the men | |
 | Passage for hire | Stays, for a company with no ships | |
 
+## The carry: the part most likely to go wrong
+
+Order in `Battle.Update`: sail the vessels, then carry, both **before `BuildGrid`**. Edges are enforced after `Move`, beside `EnforceWall`.
+
+Everything aboard that holds a world position moves with the hull; every direction turns with it:
+
+| Owner | Positions | Directions |
+|---|---|---|
+| `Unit` | `Pos`, `Slot`, `CastAim`, `DiedFrom`, `HitFrom` | `Vel`, `Wish`, `DodgeDir`, `LungeVel`, `Facing`, `Heading`, `ViewFacing` |
+| `Squad` | `Anchor`, `FramePos`, `LastSeen`, `ReliefTo`, `CastAt`, `VolleyAim`, `RallyAt`, `FrontPos`, queued `OrderStep` points | `Front`, `FrameFront` |
+| Others | stuck arrows, dropped standards (`BannerPos`), spell fields (`BattleAbilities`), engines (`Pos`, `Aim`, `Mark`, `Goal`), ring places (`BattleRing`) | engine `Front` |
+
+This table is a starting list, not a proven one.
+
+- One `Carry(Vessel)` method does all of it. A test (`CarryKnowsEveryPoint`) lists every `Vector2`/`Vector3` field of `Unit`, `Squad` and
+  `Engine` by reflection and fails on one that is neither carried nor listed as exempt, so a later field cannot be forgotten.
+- `Vel` stays deck-relative. Blows and lances then use relative speed for free; anything crossing between hulls (arrows, a man
+  boarding) must add or remove the hull's velocity.
+- `Motion` is given the carry and takes it out of `moved`.
+- Flow fields (`BattlePath`) and `BattleGround` places are fixed in the world: neither runs in a sea battle.
+
 ## NV0. The spike: go or no-go
 
-Before anything else, on a branch: flat water, two ships of 65 men, hand-steered, with a plank between them. Build `Ship`, the carry step,
-`Battle.Floor(pos)` (the deck, else `Terrain.Height`) in the headless files and the puppet draw, and the edge rule.
+Flat water, two vessels of 65 men, hand-steered, with a plank between them. Quick and rough; kept only if it passes.
+
+1. `BattleHulls.cs`: `Vessel` (position, heading, velocity, turn rate, hull polygon, deck height). Two hulls in code, no data file yet.
+2. `Terrain.Decks`: `Height`, then the other terrain questions above, answer for a deck. Check that `World` does not bake decks into the ground mesh.
+3. `BattleDecks.cs`: `CarryAll`, `EnforceDecks`, one plank link, `Apart` extended to unlinked hulls. A man pushed over the side is lost.
+4. `Battle.AddVessel`, a company put aboard it, riders spawned on foot.
+5. Hand steering for the test: heading and speed set directly (no wind, no HUD orders beyond a debug key).
+6. Draw: a flat deck mesh moved each frame, men on it, `Motion` told of the carry.
+7. Tests `DecksHold`, `DeckRanksKeep`, `CarryKnowsEveryPoint`, `SeaReplayExact` (`Tests/NavalTests.cs`); a `--bench` fleet mode; shots `IRONFIELD_SHOTS_FROM=sea`.
 
 **Go only if all hold:**
 - No man leaves a hull except by a link or by being thrown, over 20 seeds.
-- A formed company keeps its ranks while the ship turns at full rate (mean rank error within 1.5x of the same company on land).
-- `ReplayExact` holds with ships; every land battle ends exactly as before (no ships: no code path taken).
-- 10 ships and 650 men a side cost no more than 1.3x a land battle of the same size (`--bench`).
+- A formed company keeps its ranks while the vessel turns at full rate (mean rank error within 1.5x of the same company on land).
+- `ReplayExact` holds with vessels; every land battle ends exactly as before.
+- 10 vessels and 650 men a side cost no more than 1.3x the land baseline (mean 1.8 ms a tick on the machine above).
 - A deck brawl is readable in shots: you can tell whose men are whose.
 
 If the last fails, try wider hulls and fewer men a ship (40) first. If the first or second fails, **stop and bring it to the owner**:
@@ -63,12 +121,16 @@ the fallback is ships that fight moored (the deck freezes when hooks land).
 
 ## NV1. Ships that sail
 
-- `Data/ships.json` and `ShipDef` (`Ships` registry with `Validate`, as `Engines`): hull, crew, oars, sail, draft, hold, engine mounts, upgrades.
-- `BattleShips.cs`: wind (direction and strength from `BattleOptions.Weather`, steady with slow shifts from the battle's `rng`), sail trim,
-  oars that tire the rowers, turning, leeway, shoals by draft.
-- `BattleDecks.cs`: carry, floor, edges, links, men overboard. A man in mail sinks; a light man swims and may be pulled out, and a
+- `Data/ships.json` and `HullDef` (a registry with `Validate`, as `Engines`): hull, crew, oars, sail, draft, hold, engine mounts, upgrades.
+- `BattleSail.cs`: wind (new fields on `Weather`: direction and strength; slow shifts from the battle's `rng`), sail trim,
+  oars that tire the rowers, turning, leeway, shoals by draft, hull against hull and shore.
+- `BattleDecks.cs` finished: links, men overboard. A man in mail sinks; a light man swims and may be pulled out, and a
   named man overboard uses the rescue that exists (`BattleRescue.cs`).
+- Ways across: a search over the links for a company's route (in place of `Via`).
 - A sea field: `TerrainParams.OpenSea`, `Coastal` (shoals and a shore), `Estuary` (a narrow channel), `Harbour` (a mole and quays).
+- `BattleOptions.Fleets` (serialised into replays); `Replay.Frame.ShipOrders`, recorded and played back.
+- No reinforcements and no `MapRadius` rout at sea; the cap holds every crew.
+- A table here of every system in `Battle.Update`, each marked "runs", "off" or "changed" aboard.
 - Tests: `DecksHold`, `ShipsSail`, `SeaReplayExact`.
 
 ## NV2. How a sea fight is decided
@@ -96,12 +158,18 @@ Rules that keep it from being one long brawl:
 Target, checked over 40 AI battles with mixed fleets: no one way decides more than half; median length 4-7 minutes; at least a
 quarter end with a ship escaping or striking her colours before the decks are empty.
 
+**Code:** `BattleBoarding.cs` (hooks, planks, colours), `BattleRam.cs`, `BattleFire.cs`; `UpdateMorale` gets the vessel's state;
+`CheckEnd` gets a sea rule (struck colours, escape) before the land one; `BattleResult` reports vessels. Engines mount on hulls and ride the carry.
+
 ## NV3. The AI at sea
 
 - The **helm**: a fleet line, wind gauge, ram approach, avoiding friends and shoals, pushing off when losing.
 - The **fleet general**: picks one of the six ways from its hulls, wind, numbers and people, and may change its mind once.
 - The **crew**: boarders by grade (rabble rush, veterans cross as a shield wall), defenders form at the planks. Reuses `BattleTactics` grades.
 - **Never stuck:** a ship lashed to a dead fight frees itself within 10 s. Test `ShipsComeFree`; trace by `--trace` extended to hulls.
+
+**Code:** `Battle.Update` calls a sea general in place of `General` and `UpdateDivisions`. Land-only systems that must not run
+aboard: `BattlePath` flow fields, the `BattleGround` survey, cavalry AI, ambush sight; `BattleRing` places unless carried.
 
 ## NV4. Commanding and fighting
 
@@ -113,6 +181,9 @@ quarter end with a ship escaping or striking her colours before the decks are em
 - Planning phase: draw up the fleet, choose which company crews which ship. Auto-crew button.
 - Team colour on sails, shields on the rail, and a rim on men who stand on a foreign deck. This is the answer to "who is who".
 - Quick battle gets SEA: field, wind, fleets. This is also the test bed for NV2 and NV3.
+
+**Code:** `BattleScreen.Sea.cs`, `Hud.Sea.cs`; picking a deck uses `GroundPick`, which follows `Terrain.Height`; orders go
+through `Replay`; keys in `Controls.cs`.
 
 ## NV5. The look and the sound
 
@@ -133,6 +204,9 @@ quarter end with a ship escaping or striking her colours before the decks are em
 | Vespra | river galley, hired crag-marines | Board, Shoot |
 | Tarn | no fleet: pilgrim cogs and hired keels | Lash, Board |
 
+**Code:** a hull mesh builder from `HullDef` (the `World` kit); water and wake in `Shaders/world.glsl` and `World.Water.cs`;
+cues in `AudioSynth.World.cs`; scores in `Data/music/`.
+
 ## NV6. Your fleet on the map
 
 - `ShipRecord` (name, hull, hp, upgrades, where, whose, crew company, story) in the save; old saves load with none, so no version bump.
@@ -147,6 +221,10 @@ quarter end with a ship escaping or striking her colours before the decks are em
   wreck, smuggle past a blockade. **This answers the "no real reason to interact" note in `BACKLOG.md`: each pays better than
   its land version and needs something the land game gives.**
 
+**Code:** free sailing reuses `Party.Voyage` filled from `PlanBySea` (made public, with an honest "no way" answer); open
+`MoveTo`, `Chase` and `GoTo` at sea; `MapScreen.Street.cs` gets the harbour place, `HarbourTab` stays for passage. `ShipTravel`
+still passes for passage.
+
 ## NV7. The world sails
 
 - AI lords embark when the sea way is under 60% of the road's time and their realm has hulls; realms build fleets from port income.
@@ -154,6 +232,9 @@ quarter end with a ship escaping or striking her colours before the decks are em
 - Encounters at sea: `SeaEncounter` beside the land one on the same screen, painted with the real sea, hour and weather.
 - **Auto-resolve** for fleets, calibrated against fought battles as `--agree` does on land. Hulls, crews and wind all weigh in.
 - Guard: `--realms 8` and `--campaign-bench` before and after. Skar must not snowball; a tick may cost at most 10% more.
+
+**Code:** `LordThink` and `ArmyThink` pick a sea way; the `Voyage` skips listed above become "at sea" rules; auto-resolve
+(`Rules.AutoResolve`) gets hulls. Take a `--campaign-bench 30` and `--realms 8` baseline **before** the first change.
 
 ## NV8. Sea and land together
 
@@ -196,10 +277,11 @@ verbs, balance runs, controller pass.
 **Smallest version worth releasing:** NV0-NV7 with four hull families (Skar, Brevon, Brinemere, Qadir; the rest borrow) and NV8's blockade. Cut
 first: harbour assault, then Naryn, Vespra and Tarn hulls, then the serpent.
 
-**Needs first:** `COMBAT_SHAPE.md` settled (both change how companies hold together) and the demo shipped.
+**Needs first:** nothing for NV0. `COMBAT_SHAPE.md` should be settled before NV2 and NV3 (both change how companies hold together).
 
 ## For the owner
 
-1. One company a ship, 10 ships a side: agreed? (Recommended: yes.)
+1. One company a ship, 10 ships a side. You can have 11 companies (the guard), and a mage company is 3 men. May small companies
+   share a ship? (Recommended: yes; a ship holds one full company, or small ones up to its crew.)
 2. Fights at sea for a captain with no ships: passage ships get attacked too, and you fight on a hired cog? (Recommended: yes, rarely, once NV7 is in.)
 3. May an AI realm take a coastal seat wholly by sea? (Recommended: yes, castles only, towns need an army ashore.)
