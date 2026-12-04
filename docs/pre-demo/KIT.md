@@ -102,7 +102,7 @@ demo's core is stable. Size: large; KT1 and KT3 are the bulk.
 ## As built
 
 ### KT4 (rebalance and measure), as built (2026-11-21)
-- **Tuned bases and pieces** (no individual non-wild troop overrides; captain base untouched; since 2026-12-03 the player has his own weaker `player` base (gear.json `bases`, `armourShare` 0.6: his armour counts for less)):
+- **Tuned bases and pieces** (no individual non-wild troop overrides; since 2026-12-03 the `captain` base is much weaker (`armourShare` 0.6) and every leader is built from it with skills and kit: yours in `Rules.CaptainType`, others in `Troops.Leader`):
   - `Data/gear.json` `man` base anchored around tier III (Arms 40) so tier I is softer and tier II–VI scale cleanly: `hp: 52, hpPerArms: 0.0325`, `damage: 0.30, damagePerArms: 0.0125`, `block: 0.51, blockPerArms: 0.006`, `swing: 1.18, swingPerArms: -0.004`, `speed: 3.55`.
   - `mage` base: `hp: 100, hpPerArms: 0.05` (bringing tier II `acolytes` from 210 back near 163 HP while tier IV–VI stay 238–313), matching `man` speed/damage/block/swing.
   - Weapon polish: `flamberge` (`troop: true`) damage `46 -> 41` and `dane_axe` `windup/recover 0.55/0.65 -> 0.54/0.62` so `zweihanders -> executioners` wins 3/3 (0.41/0.00) at equal men.

@@ -57,12 +57,7 @@ public sealed partial class Campaign
     /// The order's knight who tests you: a knight-brother, more than a match for a green captain.
     public static UnitType TrialKnight()
     {
-        var t = Troops.Get("captain").Clone();
-        t.MaxHp += 24;
-        t.Damage += 4;
-        t.Armor += 2;
-        t.Look = t.Look with { Head = "greathelm", Body = "plate", Legs = "plate", Feet = "sabatons" };
-        return t;
+        return Troops.Leader(2, plate: true);
     }
 
     /// The trial of entry: a duel in the chapter's yard with one of its knights.

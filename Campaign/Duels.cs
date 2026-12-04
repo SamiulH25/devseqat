@@ -27,13 +27,8 @@ public sealed partial class Campaign
     /// A lord's fighting form: the captain's, a little better for every tier his army has reached.
     public static UnitType LordChampion(Party e)
     {
-        var t = Troops.Get("captain").Clone();
         int up = Math.Clamp(e.Tier - 2, 0, 5);
-        t.MaxHp += 12 * up;
-        t.Damage += 2 * up;
-        t.Armor += up;
-        if (up >= 2) t.Look = t.Look with { Head = "greathelm", Body = "plate", Legs = "plate", Feet = "sabatons" };
-        return t;
+        return Troops.Leader(up, plate: up >= 2);
     }
 
     /// The fight between the lines: you and him on flat ground, nobody else.

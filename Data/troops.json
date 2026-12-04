@@ -2218,6 +2218,7 @@
       "class": "Captain",
       "culture": "common",
       "tier": 0,
+      "skills": { "arms": 5, "riding": 2, "bowcraft": 2 },
       "upgradesTo": [],
       "leader": true,
       "look": {

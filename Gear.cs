@@ -134,7 +134,7 @@ public static class Gear
         }
         foreach (var slot in Slots)
             if (!captains!.Any(g => g.Slot == slot && g.Free)) yield return $"slot {slot} has no free starting gear";
-        foreach (var id in new[] { "man", "captain", "player" })
+        foreach (var id in new[] { "man", "captain" })
             if (!bases!.ContainsKey(id)) yield return $"no fighter base {id}";
         // The captain's suit: his legs, feet and hands come with his body piece, so each must have a piece of its own.
         foreach (var g in captains!.Where(g => g.Slot == "body"))

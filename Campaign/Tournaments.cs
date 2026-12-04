@@ -350,11 +350,8 @@ public sealed partial class Campaign
 
     UnitType BuildTournamentChampionType(TournamentEntrant e, TourneyRoundDef rd, Settlement host)
     {
-        var t = Troops.Get("captain").Clone();
         int up = Math.Clamp(e.Tier - 2, 0, 5);
-        t.MaxHp += 10 * up;
-        t.Damage += 2 * up;
-        t.Armor += up;
+        var t = Troops.Leader(up);
         if (rd.NoShield) t.Look = t.Look with { Shield = "none" };
         if (rd.Mounted) t.Mount = Mount.Courser;
         else t.Mount = null;

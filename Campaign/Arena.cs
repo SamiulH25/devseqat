@@ -47,11 +47,8 @@ public sealed partial class Campaign
         bool brawl = mode == "brawl";
         var partner = partnerCharId >= 0 ? S.Characters.FirstOrDefault(c => c.Id == partnerCharId) : null;
 
-        var foeLeader = Troops.Get("captain").Clone();
         int up = partner != null ? Math.Clamp(partner.Level / 2, 0, 4) : Math.Clamp(1 + Captain.Level / 3, 1, 4);
-        foeLeader.MaxHp += 8 * up;
-        foeLeader.Damage += 1.5f * up;
-        foeLeader.Armor += up;
+        var foeLeader = Troops.Leader(up);
         foeLeader.Mount = mounted ? Troops.Get("brevon_lancers").Mount : null;
         if (sig?.NoShield == true) foeLeader.Look = foeLeader.Look with { Shield = "none" };
         if (archery)

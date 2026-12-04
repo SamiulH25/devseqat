@@ -125,6 +125,17 @@ public static class Troops
         Fighter.Build(t, Gear.Base(b), t.Skills, kit);
     }
 
+    /// A leader other than you: the captain troop built as any man is (base + skills + kit), 15 Arms a step above a new
+    /// captain. From the second step he can afford plate (`plate`).
+    public static UnitType Leader(int up, bool plate = false)
+    {
+        var t = Get("captain").Clone();
+        if (plate) t.Look = t.Look with { Head = "greathelm", Body = "plate", Legs = "plate", Feet = "sabatons" };
+        t.Skills = t.Skills with { Arms = t.Skills.Arms + 15 * up };
+        Fighter.Build(t, Gear.Base("captain"), t.Skills, FighterKit.Of(t.Look)!);
+        return t;
+    }
+
     /// Data checks: links exist, upgrades raise the tier, every look part has sprites, cavalry has horses, every man's kit has pieces.
     public static IEnumerable<string> Validate()
     {
