@@ -81,6 +81,8 @@ Roven's own (`docs/LORE.md`); nothing is copied from another game.
 | Physics | Arcade: heading, speed, wind, oars. No flooding simulation; a hull has hp and a list | Readable; deterministic |
 | Hulls | Built in code from one `HullDef`, which gives both the deck polygon and the mesh | The picture and the walkable deck cannot disagree |
 | Horses | Carried in the hold, never ridden at sea. They land with the men | |
+| Ashore | Ship crews stay with the ship, and never fight a land battle. Land battles, landings and raids are fought by land companies | Owner, 2026-12-04: the rest is too much complexity |
+| Company slots | Ships take none of your land company slots | Owner, 2026-12-04 |
 | Passage for hire | Stays, for a company with no ships | |
 
 ## The carry: the part most likely to go wrong
@@ -302,8 +304,7 @@ first: harbour assault, then Naryn, Vespra and Tarn hulls, then the serpent.
 
 ## For the owner
 
-1. When a ship company lands, does it march and fight ashore as one more mixed company, or stay with the ship? (Recommended: it
-   lands and fights; it is a company.) (Slots are settled, owner 2026-12-04: a ship is not a land company
-   and takes none of your land company slots.)
+1. Do your land companies travel on your ships as passengers? (Recommended: yes; ships carry your army, and passengers do not
+   join sea fights.)
 2. Fights at sea for a captain with no ships: passage ships get attacked too, and you fight on a hired cog? (Recommended: yes, rarely, once NV7 is in.)
 3. May an AI realm take a coastal seat wholly by sea? (Recommended: yes, castles only, towns need an army ashore.)
