@@ -246,6 +246,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Place** (struct, L9)
 - **Battle** (class, L13): Survey:19, Thin:69, BestPlace:78, SnapToGround:93, Patience:105, GoodGround:109, HoldsGround:119, DryAnchor:141, HorseGoing:154, GroundWarning:183, CrossesWater:198, CannotStake:212, ForgetHorseRoutes:222, PlantStakes:230
 
+## BattleHelm.cs (80 lines)
+- **Battle** (class, L7): HelmSpot:18, PutCaptainAboard:20, UpdateHelm:35, FirstAcross:56, PlaceShip:66
+
 ## BattleHulls.cs (164 lines)
 - **Sea** (class, L7): Sea:12, Height:23
 - **Vessel** (class, L33): Vessel:40, Vessel:42, Rotate:70, RailHolds:78, Trig:82, Local:88, World:95, HalfAt:102, Contains:104, Clamp:113, DeckHeight:122, Ride:128
@@ -419,6 +422,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## BattleScreen.Sea.cs (99 lines)
 - **BattleScreen** (class, L7): DrawSea3D:13, Hull3D:51, Sail3D:81, SeaScene:98
+
+## BattleScreen.SeaOrders.cs (170 lines)
+- **BattleScreen** (class, L9): OrderedShips:16, ShipAt:24, SeaOrderShips:27, FoeShip:46, SeaCommand:50, SeaLeftClick:65, SeaRight:79, DeckPick:103, SyncSeaHud:105, FrameFleet:113, SeaTips:123, SeaLines:132
 
 ## BattleScreen.Shots.cs (1147 lines)
 - **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:513, BeastScene:553, readonly:575, readonly:583, PoseSheet:593, GripSheet:667, ShooterSheet:691, StanceSheet:723, LifeSheet:744, Clash:777, MarkedScene:804, BannerScene:829, NamedScene:862, HuntedScene:896, ArrowScene:923, MagicScene:959, SpectacleScene:1009, WorkScene:1059, StageCast:1115, Gallery:1123
@@ -1165,6 +1171,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Posts.cs (173 lines)
 - **Hud** (class, L9): ZonesShown:29, ZoneAt:32, PostZones:51, PostLabel:94, DragGhost:109
 
+## Hud.Sea.cs (80 lines)
+- **Hud** (class, L7): SeaButtonAt:13, LayoutSea:15, SeaWord:34, SeaMinimap:36, DrawSea:48
+
 ## Hud.Siege.cs (185 lines)
 - **Hud** (class, L8): Proclaim:15, SiegeHud:24, SiegeTask:32, SiegeChain:47, SiegeMarks:85, SiegeSpot:124, Mark:132, LadderGlyph:151, LadderTag:161, Proclamation:166
 
@@ -1470,8 +1479,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **QuickSideConfig** (class, L9): Clone:26
 - **QuickBattleConfig** (class, L35): readonly:71, FromPreset:112, FromDuel:196, ParseDuelEnv:207, ParseArenaEnv:224, PickDuelTroop:292, FactionName:311, PaletteOf:318, CultureOf:324, BuildArmy:399, ForceDivide:424
 
+## QuickBattleConfig.Sea.cs (66 lines)
+- **QuickBattleConfig** (class, L6)
+
 ## QuickBattleScreen.cs (548 lines)
 - **QuickBattleScreen** (class, L8): QuickBattleScreen:23, Show:25, U:32, Draw:34, Launch:48, DrawBody:56, DrawSide:91, DrawDuelSide:226, DrawCenter:285, DrawTroopPicker:403, DrawFooter:473, SplitCaps:497, Stepper:504, NumStepper:518, MiniNum:531, Toggle:541
+
+## QuickBattleScreen.Sea.cs (37 lines)
+- **QuickBattleScreen** (class, L6): DrawSeaSide:8, DrawSeaCenter:24
 
 ## Ragdoll3D.cs (324 lines)
 - **RagdollPool** (class, L7): readonly:20, RagdollPool:50, Clear:55, TryGet:63, Spawn:66, Verlet:209, Keep:223, Update:234

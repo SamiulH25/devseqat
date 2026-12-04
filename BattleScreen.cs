@@ -823,9 +823,9 @@ sealed partial class BattleScreen
         hud.B = battle; hud.Selected = selected; hud.Ctl = ctl; hud.Minimap = world.Minimap; hud.GroundMap = world.GroundMap;
         bool tac = command || fieldCommand;
         hud.GroundView = !battle.AtSea && (groundView ?? deploying); // the ground map is up while you deploy, until you close it
-        hud.GroundLine = tac && shotMouse == null && !hud.Over(ms.Position) && dragStart == null ? Grounds.Describe(battle.Terrain.GroundAt(mouseGround)) : null;
-        hud.OrderWarning = tac && dragStart != null && Targets().Count > 0 ? battle.GroundWarning(Targets(), mouseGround) : null;
-        if (tac && dragStart != null && Targets() is { Count: > 0 } ts)
+        hud.GroundLine = tac && !battle.AtSea && shotMouse == null && !hud.Over(ms.Position) && dragStart == null ? Grounds.Describe(battle.Terrain.GroundAt(mouseGround)) : null;
+        hud.OrderWarning = tac && !battle.AtSea && dragStart != null && Targets().Count > 0 ? battle.GroundWarning(Targets(), mouseGround) : null;
+        if (tac && !battle.AtSea && dragStart != null && Targets() is { Count: > 0 } ts)
         {
             if (routeAt == null || Vector2.DistanceSquared(routeAt.Value, mouseGround) > 4) { route = battle.Route(ts[0], mouseGround); routeAt = mouseGround; }
         }
