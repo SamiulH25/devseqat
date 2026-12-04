@@ -71,17 +71,17 @@ Roven's own (`docs/LORE.md`); nothing is copied from another game.
 |---|---|---|
 | Where do men on a ship live? | World positions. A vessel is a rigid body, and each tick its motion is applied to everything aboard | Ranks, targets, arrows and the grid keep working unchanged. Ship-local positions would touch every distance in the sim |
 | How does anything know the deck's height? | A `Decks` layer on `Terrain`, asked by `Height` as `Wall` is | One change instead of a floor call at every site |
-| Roll and pitch | Drawing only; the sim's deck is flat | Cheap, steady to fight on, replays stay exact |
+| The sea moves, and it counts | Swell heaves, pitches and rolls each hull in the sim; the deck is a tilted plane that changes every tick | Owner, 2026-12-04. Replaces the flat-deck rule |
 | Where may a man walk? | Inside his hull's polygon, and across a *link* (plank, lashing, beach) | One rule, modelled on `EnforceWall`. Routes between ships are a search over the links, with no flow field |
 | Names | The sim's class is `Vessel` (`World.Ship` is already a method). Sim files are `Battle*.cs` | `tools/check.sh` guards `Battle*.cs` as headless and deterministic |
 | Land battles | No vessels: no new code path runs | `ReplayExact` and land results must not move |
-| Scale | A ship is one company, at most 10 ships a side, set by the command cap | Warships drawn and simulated about 1.3x real size so 65 men fit |
+| Scale | A ship is one command, at most 10 a side, set by the command cap. The war cog's hull is 37 x 13.4 m so 65 men fit with room to be boarded | Owner approved the cog's look and size, 2026-12-04; its castles stay, so raised decks and stairs are in scope |
 | Crew | Sailors, the ship's own, who drive her without orders and do not do the fighting. Their health follows the hull's mostly, not wholly (arrows, fire and boarders can hurt the crew of a sound ship) | Owner, 2026-12-04 |
 | Who you command | Ships. The fighting men aboard are a mix of your troops under one order | Owner, 2026-12-04 |
 | Back ashore | Each man returns to his land company; losses, XP and named men's deeds count there (`Unit.Home`, as for folded companies) | Follows from the row above |
 | Filling the ships | Shared out automatically, a balanced mix; the player may move men but never has to | No micromanagement |
 | Record | A `ShipRecord` (name, hull, hp, story), not a `CompanyRecord`: a ship is not a land company | Owner, 2026-12-04 |
-| Physics | Arcade: heading, speed, wind, oars. No flooding simulation; a hull has hp and a list | Readable; deterministic |
+| Physics | Arcade: heading, speed, wind, oars, and a swell. No flooding simulation; a hull has hp and a list | Readable; deterministic |
 | Hulls | Built in code from one `HullDef`, which gives both the deck polygon and the mesh | The picture and the walkable deck cannot disagree |
 | Horses | Carried in the hold, never ridden at sea. They land with the men | |
 | Ashore | Crews stay with their ships | Owner, 2026-12-04 |
@@ -109,19 +109,38 @@ This table is a starting list, not a proven one.
 - `Motion` is given the carry and takes it out of `moved`.
 - Flow fields (`BattlePath`) and `BattleGround` places are fixed in the world: neither runs in a sea battle.
 
+## The moving sea (owner, 2026-12-04)
+
+- **One wave function** of place, time and weather, with no state, drawn from the battle's seed. The sim and the water shader
+  use the same numbers, so what you see is what you fight on, and replays stay exact.
+- A hull samples it at a few points for heave, pitch and roll, smoothed by its size. `Terrain.Decks` returns the height of that
+  tilted plane (and of the castles above it), so puppets, arrows, ragdolls, picking and the high-ground bonus
+  (`BattleCombat.cs:675`) follow without changes. The carry stays flat: positions are 2D.
+- What it does to the fight, with sea state from calm to storm:
+  - men uphill of a foe on a rolling deck have the edge (the existing high-ground rule);
+  - a heavy roll staggers men, less for sea legs and drill; shield walls loosen;
+  - a man staggered or knocked back at a gate or low rail may go overboard;
+  - bows and engines scatter more, worst at the top of the roll (as `Weather.Spread`);
+  - planks and boarding bridges are harder to land, shift, and can break loose.
+- First person and the close camera need a setting to damp the roll.
+- Calm water must stay a fair fight: nobody goes over the side from swell alone.
+
 ## NV0. The spike: go or no-go
 
-Flat water, two vessels of 65 men, hand-steered, with a plank between them. Quick and rough; kept only if it passes.
+Two vessels on a moving sea, each of 65 men, hand-steered, with a plank between them. Quick and rough; kept only if it passes.
 
 1. `BattleHulls.cs`: `Vessel` (position, heading, velocity, turn rate, hull polygon, deck height). Two hulls in code, no data file yet.
 2. `Terrain.Decks`: `Height`, then the other terrain questions above, answer for a deck. Check that `World` does not bake decks into the ground mesh.
-3. `BattleDecks.cs`: `CarryAll`, `EnforceDecks`, one plank link, `Apart` extended to unlinked hulls. A man pushed over the side is lost.
-4. `Battle.AddVessel`, a mixed group of troops put aboard it under one order, riders spawned on foot.
-5. Hand steering for the test: heading and speed set directly (no wind, no HUD orders beyond a debug key).
-6. Draw: a flat deck mesh moved each frame, men on it, `Motion` told of the carry.
-7. Tests `DecksHold`, `DeckRanksKeep`, `CarryKnowsEveryPoint`, `SeaReplayExact` (`Tests/NavalTests.cs`); a `--bench` fleet mode; shots `IRONFIELD_SHOTS_FROM=sea`.
+3. The wave function and each hull riding it (heave, pitch, roll), with a calm and a rough setting.
+4. `BattleDecks.cs`: `CarryAll`, `EnforceDecks`, one plank link, `Apart` extended to unlinked hulls. A man pushed over the side is lost.
+5. `Battle.AddVessel`, a mixed group of troops put aboard it under one order, riders spawned on foot.
+6. Hand steering for the test: heading and speed set directly (no wind, no HUD orders beyond a debug key).
+7. Draw: a plain deck mesh and water moved each frame, men on it, `Motion` told of the carry.
+8. Tests `DecksHold`, `DeckRanksKeep`, `CarryKnowsEveryPoint`, `SeaReplayExact` (`Tests/NavalTests.cs`); a `--bench` fleet mode; shots `IRONFIELD_SHOTS_FROM=sea`.
 
 **Go only if all hold:**
+- In a rough sea a company can still form and fight; over 20 seeds the swell tilts a fight without deciding it on its own, and
+  in a calm nobody goes over the side from the swell.
 - No man leaves a hull except by a link or by being thrown, over 20 seeds.
 - A formed company keeps its ranks while the vessel turns at full rate (mean rank error within 1.5x of the same company on land).
 - `ReplayExact` holds with vessels; every land battle ends exactly as before.
