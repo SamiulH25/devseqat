@@ -41,8 +41,12 @@ read through `Weapons.Of` (Weapons.cs). Names are still matched only for drawing
    make (a weapon with `base`) moves them by the ratio of its parts' shape to the base's (`Gear.Make`: windup and recover by
    inertia^0.25, damage by the head's factor and inertia^0.12, reach by the tip, pierce by the head). So nothing drifts and
    `--kit` is unchanged by construction. A make has no gear row: it keeps the plain piece's id (spoils, saves).
-3. **WP3 Swords from parts.** Blockbench parts with agreed anchor points (`tools/gltf/MODELING.md`, `grip` pivot;
-   `bbmodel_to_imsh.mjs`), composed in 3D and in the sprites, with scaling.
+3. **WP3 Swords from parts (built 2026-12-04).** All melee parts, not only swords, are meshes made in Blockbench by
+   `tools/gltf/blockbench/gen_weapon_parts.js` (run through the MCP server; it also writes the `.bbmodel` and its manifest),
+   packed with `bbmodel_to_imsh.mjs` into `Data/meshes/weaponparts.bin` and composed at load (`Mesh3D.Weapons.cs`,
+   `made_<weapon>`; scale stretches along the weapon only). A separate pack, so `units3d.bin`'s triangle ratchet is untouched
+   and the old `weapon_*` models stay as the fallback. Not done: the 2D sprites are still one picture per plain weapon, and a
+   make is drawn with its base's.
 4. **WP4 Axes, maces, polearms.** Then bows and crossbows.
 5. **WP5 Many parts, a recipe a troop,** each people with its own. Optional per-man trim (drawing only).
 6. **WP6 Balance** (`--tiers`, `TroopTree`).

@@ -1,0 +1,334 @@
+{
+ "parts": {
+  "wp_grip_short": {
+   "meshes": [
+    "wp_grip_short"
+   ],
+   "mode": "local"
+  },
+  "wp_grip_long": {
+   "meshes": [
+    "wp_grip_long"
+   ],
+   "mode": "local"
+  },
+  "wp_grip_great": {
+   "meshes": [
+    "wp_grip_great"
+   ],
+   "mode": "local"
+  },
+  "wp_guard_cross": {
+   "meshes": [
+    "wp_guard_cross"
+   ],
+   "mode": "local"
+  },
+  "wp_guard_curved": {
+   "meshes": [
+    "wp_guard_curved"
+   ],
+   "mode": "local"
+  },
+  "wp_guard_ring": {
+   "meshes": [
+    "wp_guard_ring"
+   ],
+   "mode": "local"
+  },
+  "wp_guard_lugged": {
+   "meshes": [
+    "wp_guard_lugged"
+   ],
+   "mode": "local"
+  },
+  "wp_pommel_disc": {
+   "meshes": [
+    "wp_pommel_disc"
+   ],
+   "mode": "local"
+  },
+  "wp_pommel_lobed": {
+   "meshes": [
+    "wp_pommel_lobed"
+   ],
+   "mode": "local"
+  },
+  "wp_pommel_stopper": {
+   "meshes": [
+    "wp_pommel_stopper"
+   ],
+   "mode": "local"
+  },
+  "wp_pommel_ring": {
+   "meshes": [
+    "wp_pommel_ring"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_arming": {
+   "meshes": [
+    "wp_blade_arming"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_viking": {
+   "meshes": [
+    "wp_blade_viking"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_tapered": {
+   "meshes": [
+    "wp_blade_tapered"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_broad": {
+   "meshes": [
+    "wp_blade_broad"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_sabre": {
+   "meshes": [
+    "wp_blade_sabre"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_scimitar": {
+   "meshes": [
+    "wp_blade_scimitar"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_falchion": {
+   "meshes": [
+    "wp_blade_falchion"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_long": {
+   "meshes": [
+    "wp_blade_long"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_long_taper": {
+   "meshes": [
+    "wp_blade_long_taper"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_great": {
+   "meshes": [
+    "wp_blade_great"
+   ],
+   "mode": "local"
+  },
+  "wp_blade_flame": {
+   "meshes": [
+    "wp_blade_flame"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_hand": {
+   "meshes": [
+    "wp_haft_hand"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_two": {
+   "meshes": [
+    "wp_haft_two"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_pole": {
+   "meshes": [
+    "wp_haft_pole"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_spear": {
+   "meshes": [
+    "wp_haft_spear"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_pike": {
+   "meshes": [
+    "wp_haft_pike"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_lance": {
+   "meshes": [
+    "wp_haft_lance"
+   ],
+   "mode": "local"
+  },
+  "wp_butt_cap": {
+   "meshes": [
+    "wp_butt_cap"
+   ],
+   "mode": "local"
+  },
+  "wp_butt_spike": {
+   "meshes": [
+    "wp_butt_spike"
+   ],
+   "mode": "local"
+  },
+  "wp_head_axe": {
+   "meshes": [
+    "wp_head_axe"
+   ],
+   "mode": "local"
+  },
+  "wp_head_bearded": {
+   "meshes": [
+    "wp_head_bearded"
+   ],
+   "mode": "local"
+  },
+  "wp_head_tabarzin": {
+   "meshes": [
+    "wp_head_tabarzin"
+   ],
+   "mode": "local"
+  },
+  "wp_head_daneaxe": {
+   "meshes": [
+    "wp_head_daneaxe"
+   ],
+   "mode": "local"
+  },
+  "wp_head_bardiche": {
+   "meshes": [
+    "wp_head_bardiche"
+   ],
+   "mode": "local"
+  },
+  "wp_head_mace": {
+   "meshes": [
+    "wp_head_mace"
+   ],
+   "mode": "local"
+  },
+  "wp_head_flanged": {
+   "meshes": [
+    "wp_head_flanged"
+   ],
+   "mode": "local"
+  },
+  "wp_head_star": {
+   "meshes": [
+    "wp_head_star"
+   ],
+   "mode": "local"
+  },
+  "wp_head_hammer": {
+   "meshes": [
+    "wp_head_hammer"
+   ],
+   "mode": "local"
+  },
+  "wp_head_maul": {
+   "meshes": [
+    "wp_head_maul"
+   ],
+   "mode": "local"
+  },
+  "wp_head_spear": {
+   "meshes": [
+    "wp_head_spear"
+   ],
+   "mode": "local"
+  },
+  "wp_head_winged": {
+   "meshes": [
+    "wp_head_winged"
+   ],
+   "mode": "local"
+  },
+  "wp_head_boar": {
+   "meshes": [
+    "wp_head_boar"
+   ],
+   "mode": "local"
+  },
+  "wp_head_narrow": {
+   "meshes": [
+    "wp_head_narrow"
+   ],
+   "mode": "local"
+  },
+  "wp_head_pike": {
+   "meshes": [
+    "wp_head_pike"
+   ],
+   "mode": "local"
+  },
+  "wp_head_lance": {
+   "meshes": [
+    "wp_head_lance"
+   ],
+   "mode": "local"
+  },
+  "wp_head_lance_hook": {
+   "meshes": [
+    "wp_head_lance_hook"
+   ],
+   "mode": "local"
+  },
+  "wp_head_lance_pennon": {
+   "meshes": [
+    "wp_head_lance_pennon"
+   ],
+   "mode": "local"
+  },
+  "wp_head_fork": {
+   "meshes": [
+    "wp_head_fork"
+   ],
+   "mode": "local"
+  },
+  "wp_head_halberd": {
+   "meshes": [
+    "wp_head_halberd"
+   ],
+   "mode": "local"
+  },
+  "wp_head_bill": {
+   "meshes": [
+    "wp_head_bill"
+   ],
+   "mode": "local"
+  },
+  "wp_head_glaive": {
+   "meshes": [
+    "wp_head_glaive"
+   ],
+   "mode": "local"
+  },
+  "wp_head_poleaxe": {
+   "meshes": [
+    "wp_head_poleaxe"
+   ],
+   "mode": "local"
+  },
+  "wp_head_partisan": {
+   "meshes": [
+    "wp_head_partisan"
+   ],
+   "mode": "local"
+  },
+  "wp_head_lucerne": {
+   "meshes": [
+    "wp_head_lucerne"
+   ],
+   "mode": "local"
+  }
+ }
+}

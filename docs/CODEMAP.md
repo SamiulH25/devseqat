@@ -1320,9 +1320,12 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Upgrade.cs (354 lines)
 - **MapScreen** (class, L8): TroopTree:28, LayTree:43, UpgradePanel:70, TreeTile:154, TroopDetail:187, Leads:342
 
-## Mesh3D.cs (977 lines)
-- **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, ShoulderRig:97, PaintedTexPath:113, TryLoad:121, Load:134, BuildStump:243, Get:283, GetShoulderRig:285, WornSplit:290, BuildPauldronSplits:300, Resolve:397, MapLimb:573, MapHelm:581, MapWeapon:634, MapShield:680, BuildLodLadder:720
-- **UnitMatTable** (struct, L911): Fill:924, FillBeast:962
+## Mesh3D.cs (984 lines)
+- **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, ShoulderRig:97, PaintedTexPath:113, TryLoad:121, ReadParts:135, Load:188, BuildStump:250, Get:290, GetShoulderRig:292, WornSplit:297, BuildPauldronSplits:307, Resolve:404, MapLimb:580, MapHelm:588, MapWeapon:641, MapShield:687, BuildLodLadder:727
+- **UnitMatTable** (struct, L918): Fill:931, FillBeast:969
+
+## Mesh3D.Weapons.cs (39 lines)
+- **MeshKit3D** (class, L7): EdgeZ:10, ComposeWeapons:13
 
 ## Mesh3D.Women.cs (78 lines)
 - **MeshKit3D** (class, L7): FaceSet:10, LoadPeople:18, Worn:37, Bump:48, Figure:51, Cut:60
@@ -1585,8 +1588,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/EventTests.cs (105 lines)
 - **SelfTest** (class, L4): EventsValidate:7, EventPacing:21, EventOddsMatch:42, EventChains:65, EventNeedsAndCosts:87
 
-## Tests/GearTests.cs (343 lines)
-- **SelfTest** (class, L4): WeaponRecipes:11, GearItems:25, InventoryActions:91, GearSources:119, TroopKitDisplay:172, CompanyStorage:189, UnifiedMarketAndLoot:239
+## Tests/GearTests.cs (346 lines)
+- **SelfTest** (class, L4): WeaponRecipes:11, GearItems:28, InventoryActions:94, GearSources:122, TroopKitDisplay:175, CompanyStorage:192, UnifiedMarketAndLoot:242
 
 ## Tests/KnightTests.cs (903 lines)
 - **SelfTest** (class, L6): AuraBlade:9, AuraArmour:46, AuraBound:69, AuraGrows:94, OrdersOnMap:135, Bout:182, OrderOath:186, CreedBroken:211, OrderRankGate:252, CoreAndTrials:294, PresenceShakes:355, ChampionsUseAura:379, OrderPolitics:399, BlackFlame:467, FlameTakesYou:521, OwnOrderFounded:544, AuraPool:590, AuraField:636, CastNow:644, BlessingFeedsAura:652, CurseOnCaptain:668, BladeBreaksCast:696, RelicRaised:722, BreakInBattle:738, ClashRing:760, TranscendentLight:785, AwakeningByDeeds:825, PathsGrow:864

@@ -131,9 +131,9 @@ sealed partial class MeshKit3D
         return null;
     }
 
-    public static MeshKit3D Load(string path)
+    /// One IMSH pack's parts, added to the kit.
+    void ReadParts(string path)
     {
-        var kit = new MeshKit3D();
         using var fs = File.OpenRead(path);
         using var br = new BinaryReader(fs, Encoding.UTF8);
         var magic = Encoding.ASCII.GetString(br.ReadBytes(4));
@@ -179,10 +179,17 @@ sealed partial class MeshKit3D
             if (name.StartsWith("head_") || name.StartsWith("lid_") || name.StartsWith("nose_") || name.StartsWith("hair_") || name.StartsWith("beard_") || name == "chest_gown")
                 for (int i = 0; i < verts.Length; i++)
                     if (verts[i].MatId is 9 or 10 && verts[i].U < PaintedFrom) { var v = verts[i]; verts[i] = new Vert(v.Pos, v.Norm, 0.2f, 0.2f, v.R, v.G, v.B, v.MatId); }
-            kit.Parts[name] = verts;
+            Parts[name] = verts;
             if (verts.Length >= 72 && !name.StartsWith("lod_", StringComparison.Ordinal))
-                kit.lodLadders[verts] = BuildLodLadder(verts);
+                lodLadders[verts] = BuildLodLadder(verts);
         }
+    }
+
+    public static MeshKit3D Load(string path)
+    {
+        var kit = new MeshKit3D();
+        kit.ReadParts(path);
+        kit.ComposeWeapons(path);
         kit.Plume = kit.Get("plume"); kit.Cape = kit.Get("cape"); kit.Bow = kit.Get("weapon_bow");
         kit.Quiver = kit.Get("quiver"); kit.Arrow = kit.Get("weapon_arrow"); kit.Javelin = kit.Get("weapon_javelin");
         kit.WebSnare = kit.Get("web_snare"); kit.BannerPole = kit.Get("banner_pole");
@@ -475,7 +482,7 @@ sealed partial class MeshKit3D
             BeltVarGroup = beltVar,
             ShldVarGroup = shldVar,
             ShieldKind = shieldKey,
-            WeaponEdgeZ = plainKey is "weapon_scimitar" or "weapon_steppe_sabre" or "weapon_falchion" or "weapon_kriegsmesser" or "weapon_axe" or "weapon_boarding_axe" or "weapon_throwing_axe" or "weapon_tabarzin" or "weapon_warhammer" or "weapon_great_maul" or "weapon_daneaxe" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_hooked_lance",
+            WeaponEdgeZ = EdgeZ(plainKey),
             OffHandForward = plainKey is "weapon_spear" or "weapon_boar_spear" or "weapon_marsh_fork" or "weapon_pike" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_great_maul" or "weapon_goedendag" or "weapon_partisan",
             OffHandOffset = plainKey switch
             {
