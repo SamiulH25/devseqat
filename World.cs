@@ -258,6 +258,8 @@ sealed partial class World : IDisposable
         gd.SetVertexBuffer(skyVb);
         gd.DrawPrimitives(PrimitiveType.TriangleList, 0, skyTris);
 
+        sh.AimGlare(view, proj);
+
         gd.DepthStencilState = DepthStencilState.Default;
         var fx = sh.World;
         sh.Setup(fx, view * proj, camPos, time, shadows, 0.15f + sh.ShadowTexelMetres);

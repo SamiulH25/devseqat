@@ -1472,9 +1472,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SettingsScreen.Rows.cs (216 lines)
 - **SettingsScreen** (class, L4): readonly:9, readonly:34, Head:37, Restore:39, On:41, Pick:47, Slide:52, Press:57, Percent:62, Number:63, Rows:65, VideoRows:75, CameraRows:113, ScreenRows:131, AudioRows:146, ControlRows:164, GameRows:191, Defaults:210
 
-## Shading.cs (430 lines)
+## Shading.cs (501 lines)
 - **Quality** (enum, L8)
-- **Shading** (class, L12): Source:46, FullAtlas:57, Shading:68, AimSun:166, ForEachCascade:191, Setup:234, Blank:272, Scene:279, PostToScreen:300, PixelPostToScreen:363, PixelCompositeTo:372, PixelPostTo:400, Dispose:425
+- **Shading** (class, L12): Source:46, FullAtlas:57, Shading:68, AimSun:174, ForEachCascade:199, Setup:242, Blank:281, Scene:288, AimGlare:310, Pass:325, BuildGlow:338, PostToScreen:363, PixelPostToScreen:434, PixelCompositeTo:443, PixelPostTo:471, Dispose:496
 
 ## SkinnedMesh3D.cs (258 lines)
 - **VertexPNCTBW** (struct, L10)
@@ -1730,9 +1730,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Cache.cs (165 lines)
 - **World** (class, L11): FlushCacheWrites:15, CacheDir:20, MeshCachePath:27, TryLoadBakedCache:30, SaveBakedCacheAsync:71, WriteArray:116, ReadArray:122, WriteBlocks:140, ReadBlocks:152
 
-## World.cs (1485 lines)
+## World.cs (1487 lines)
 - **VertexPNCT** (struct, L7): VertexPNCT:19
-- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:271, DrawShadowCasters:285, DrawGeometry:295, SetExtra:332, Dispose:334, Smooth:347, GroundColor:354, GroundColorAt:356, BuildDetail:480, WorldToMinimap:556, MinimapToWorld:557, BuildSky:561, BuildFoliage:583, Item:636, DrawTerrain:685, DrawFoliage:718, Jitter:747, Broadleaf:753, Pine:770, Bush:784, Rock:794, House:806, Windows:835, Chimney:865, Village:873, Town:886, SiteModel:922, Wheel:1033, Wagon:1068, TownHouse:1130, TowerHouse:1139, GreatCastle:1164, Castle:1202, Grass:1221, Skirt:1278
+- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:273, DrawShadowCasters:287, DrawGeometry:297, SetExtra:334, Dispose:336, Smooth:349, GroundColor:356, GroundColorAt:358, BuildDetail:482, WorldToMinimap:558, MinimapToWorld:559, BuildSky:563, BuildFoliage:585, Item:638, DrawTerrain:687, DrawFoliage:720, Jitter:749, Broadleaf:755, Pine:772, Bush:786, Rock:796, House:808, Windows:837, Chimney:867, Village:875, Town:888, SiteModel:924, Wheel:1035, Wagon:1070, TownHouse:1132, TowerHouse:1141, GreatCastle:1166, Castle:1204, Grass:1223, Skirt:1280
 
 ## World.Dress.cs (207 lines)
 - **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190

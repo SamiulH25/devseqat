@@ -652,10 +652,20 @@ The pipeline (`Shading.cs`, driven from `BattleScreen.DrawShaded` and `MapScreen
 2. **Scene into an off-screen target:** the sky (gradient, sun disc and glow, drifting fbm clouds), terrain and foliage (per-pixel
    sun and hemispheric sky light, 3x3 PCF shadows, wind on grass and leaves, backlit leaves glow, distance and height fog), contact blobs,
    lit and shadowed unit sprites, then arrows and markers.
-3. **Post:** the scene and the men's colour targets are half-float (HDR), so light over 1 survives until here, where a soft
-   rolloff above 0.85 eases it to white (`Rolloff` in post.glsl; darker colours pass unchanged; this is not a linear-light
-   pipeline). Then FXAA (the game runs without MSAA), a colour grade that follows the hour and the weather (`Sky.Grade`: warm dawns,
-   grey rain, blue nights) with split toning, a cheap bloom on High, and a vignette.
+3. **Glow** (`bloom.glsl`, `Shading.BuildGlow`; the BLOOM setting): the scene and the men's colour targets are half-float
+   (HDR), so light over 1 survives. What is over the threshold is halved down five levels and added back up (a wide, soft
+   glow), and smeared away from the sun's place on screen (light shafts that ridges, trees and men cut; `Shading.AimGlare`,
+   off at night, mostly off in rain).
+4. **Post:** FXAA (the game runs without MSAA), glow and shafts added, a grade that follows the hour and the weather
+   (`Sky.Grade`: warm dawns, grey rain, blue nights), then exposure and a filmic curve (`Filmic` in post.glsl, an ACES fit;
+   not a linear-light pipeline: colours are lit as authored and the curve shapes them), split toning and a vignette.
+
+**Water** (the `vUV.y < -9.5` branch of `world.glsl`): wave normals from moving noise (rivers run theirs downstream), a body
+colour from turquoise shallows to deep blue-green, a mirror of the sky, clouds and far bank (`SkyMirror` in common.glsl,
+not a real reflection of the scene) weighted by Fresnel, a sun path with over-bright sparks that the glow picks up, foam,
+surf, rain pocks and winter ice. **Haze** (`Fog` in common.glsl): blue away from the sun, gold toward it.
+The levels to tune are `Looks.cs` (sun, ambient, palette), the sun and sky colours in `Sky.cs`, and exposure, glow and shaft
+strength in `Shading.PostToScreen` (`Glare`).
 
 The world shader also adds near ground detail, trampled earth where men have fought (a trample texture fed from the battle),
 puddles and a wet sheen in rain, snow in winter, drifting cloud shadows (on the men too) and rippling rivers.
@@ -690,7 +700,7 @@ The visuals pass (`docs/archive/VISUALS.md`) changed nothing in the simulation: 
   plate, ends with a closing beat before the result, and career steps sound a horn. The title scene and event pictures move.
 - **The map lives:** chimneys smoke, marching parties raise dust, trees are scaled below the towns, nights are lighter, and
   labels stay on screen.
-- **Quality** gates the cost: Low turns off ground marks, hit pause, arrow streaks, bloom and the shader effects.
+- **Quality** gates the cost: Low turns off ground marks, hit pause, arrow streaks and the shader effects.
 
 ## Design: divisions and scale
 

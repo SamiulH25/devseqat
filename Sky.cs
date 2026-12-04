@@ -30,10 +30,10 @@ public static class Sky
 
     static Sky() => Set(Weather.Clear);
 
-    static readonly Vector3 NoonSun = new(0.96f, 0.88f, 0.74f), DuskSun = new(1.04f, 0.56f, 0.28f), MoonSun = new(0.24f, 0.30f, 0.48f);
-    static readonly Vector3 NoonSky = new(0.42f, 0.48f, 0.58f), DuskSky = new(0.38f, 0.32f, 0.40f), NightSky = new(0.11f, 0.14f, 0.25f);
-    static readonly Color NoonHorizon = new(186, 204, 220), DuskHorizon = new(236, 156, 108), NightHorizon = new(26, 32, 54);
-    static readonly Color NoonZenith = new(78, 126, 194), DuskZenith = new(70, 84, 140), NightZenith = new(10, 14, 32);
+    static readonly Vector3 NoonSun = new(1.0f, 0.89f, 0.72f), DuskSun = new(1.38f, 0.66f, 0.26f), MoonSun = new(0.24f, 0.30f, 0.48f);
+    static readonly Vector3 NoonSky = new(0.42f, 0.48f, 0.58f), DuskSky = new(0.32f, 0.34f, 0.52f), NightSky = new(0.11f, 0.14f, 0.25f);
+    static readonly Color NoonHorizon = new(182, 208, 232), DuskHorizon = new(250, 158, 92), NightHorizon = new(26, 32, 54);
+    static readonly Color NoonZenith = new(52, 108, 196), DuskZenith = new(52, 72, 146), NightZenith = new(10, 14, 32);
 
     /// `nightFloor` keeps the darkest night this bright (the campaign map stays readable at night).
     public static void Set(Weather w, float nightFloor = 0)

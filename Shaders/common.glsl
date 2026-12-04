@@ -104,6 +104,30 @@ float Masonry(vec3 w, vec3 n, float dist)
     return mix(shade, 0.95, smoothstep(80.0, 200.0, dist));
 }
 
+// The sky along `r`, as still water gives it back: the same gradient, clouds and sun as sky.glsl, cheaper.
+vec3 SkyMirror(vec3 r)
+{
+    float h = max(r.y, 0.0);
+    float night = Look.z;
+    vec3 col = mix(FogColor, Zenith, pow(h, 0.5));
+    vec2 uv = r.xz / (h + 0.12) * 0.9 + Time * vec2(0.006, 0.002);
+    float n = Noise2(uv * 1.4) * 0.55 + Noise2(uv * 2.9) * 0.3 + Noise2(uv * 6.1) * 0.15;
+    col = mix(col, mix(vec3(1.0, 0.99, 0.96), FogColor, night), smoothstep(0.52, 0.8, n) * 0.8 * smoothstep(0.0, 0.18, h) * (1.0 - night * 0.7));
+    float sd = max(dot(r, -SunDir), 0.0);
+    col += SunColor * (pow(sd, 12.0) * 0.35 + pow(sd, 120.0) * 0.8) * (1.0 - night * 0.8);
+    // The far bank: low reflections near the horizon are land, not sky.
+    return mix(col * vec3(0.32, 0.4, 0.34), col, smoothstep(0.02, 0.14, h));
+}
+
+// Height of the moving water at a point (metres of noise space): two crossing swells and a fine chop.
+float Waves(vec2 p, float chop)
+{
+    float h = Noise2(p * 0.9 + vec2(Time * 0.55, Time * 0.31)) * 0.55;
+    h += Noise2(p * 2.1 - vec2(Time * 0.43, -Time * 0.74)) * 0.3;
+    h += Noise2(p * 5.3 + vec2(-Time * 1.1, Time * 0.9)) * 0.15 * chop;
+    return h;
+}
+
 // Distance fog, thinner on high ground, tinted warm toward the sun.
 // FogParams: x = start, y = end, z = how much fog remains 40 m up.
 // MapFog: xy = active map focus on the ground, z = inner radius (clear), w = outer radius (full mist; 0 = off).
@@ -129,7 +153,11 @@ vec3 Fog(vec3 col, vec3 world)
     float fogAmt = max(fDist, edge);
     float sun = pow(max(dot(v / max(d, 0.001), -SunDir), 0.0), 8.0);
     vec3 nightTint = mix(FogColor, SkyColor * 0.85, Look.z * 0.35);
-    vec3 mistCol = mix(FogColor, nightTint * 0.94 + SkyColor * 0.12, edge * 0.65) + SunColor * sun * 0.22 * (1.0 - Look.z * 0.7);
+    vec3 mistCol = mix(FogColor, nightTint * 0.94 + SkyColor * 0.12, edge * 0.65) + SunColor * sun * 0.28 * (1.0 - Look.z * 0.7);
+    // Air between: a thin haze from near by, blue away from the sun and gold toward it.
+    float toward = pow(max(dot(v / max(d, 0.001), -SunDir), 0.0), 3.0);
+    float air = (1.0 - exp(-max(d - 80.0, 0.0) * 0.0014)) * (1.0 - Look.z * 0.8) * (MapFog.w > 0.0 ? 0.0 : 1.0);
+    col = mix(col, mix(SkyColor * vec3(0.8, 0.98, 1.25), SunColor * vec3(0.85, 0.66, 0.46), toward), air * 0.3);
     return mix(col, mistCol, fogAmt);
 }
 

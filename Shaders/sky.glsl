@@ -68,7 +68,7 @@ void main()
     float disc = smoothstep(0.9991, 0.99945, sd);
     if (night < 0.5)
     {
-        col += SunColor * (disc * 2.8 + pow(sd, 900.0) * 4.5 + pow(sd, 24.0) * 0.20 + pow(sd, 4.0) * 0.06);
+        col += SunColor * (disc * 9.0 + pow(sd, 900.0) * 3.0 + pow(sd, 48.0) * 0.30 + pow(sd, 6.0) * 0.14);
     }
     else
     {
@@ -95,6 +95,7 @@ void main()
         vec3 cloudNight = mix(Zenith * 1.8 + vec3(0.05, 0.06, 0.10), Horizon * 0.75, 0.5);
         vec3 cloud = mix(cloudDay, cloudNight, night);
         cloud += SunColor * pow(sd, 6.0) * 0.35;
+        cloud += SunColor * pow(sd, 12.0) * (1.0 - cloudMask) * 1.6 * (1.0 - night); // the thin edges burn near the sun
         col = mix(col, cloud, cloudMask * 0.85);
     }
 

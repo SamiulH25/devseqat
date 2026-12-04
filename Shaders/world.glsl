@@ -152,17 +152,34 @@ void main()
         wc *= mix(vec3(1.0), mix(vec3(0.86, 0.9, 0.94), vec3(1.12, 1.1, 1.04), clamp(bands, 0.0, 1.0)), still); // still water: broad lighter and darker reaches
         wc = mix(vec3(dot(wc, vec3(0.299, 0.587, 0.114))), wc, Palette.x) * Palette.y;
         vec3 wl = -SunDir;
-        vec3 rn = normalize(vec3((rip - 0.5) * 0.5, 1.0, (Noise2(q * 1.3 + 7.0) - 0.5) * 0.5));
         vec3 vw = normalize(CameraPos - vWorld);
+        float wdist = length(CameraPos - vWorld);
         float wsh = ShadowAt(vWorld + vec3(0.0, ShadowParams.w, 0.0)) * CloudAt(vWorld);
         vec3 wamb = SkyColor;
-        vec3 wcol = wc * (wamb + SunColor * max(wl.y, 0.0) * wsh) * (0.9 + rip * 0.2);
-        float fres = pow(1.0 - max(dot(vw, rn), 0.0), 3.0);
-        wcol = mix(wcol, FogColor * 0.85, fres * 0.55);                                                   // the sky in it
-        float glintFar = 1.0 - smoothstep(60.0, 190.0, length(CameraPos - vWorld));
-        vec3 fineRn = normalize(vec3((Noise2(q * 3.1) - 0.5) * 0.7, 1.0, (Noise2(q * 3.1 + 11.0) - 0.5) * 0.7));
-        float rawGlint = pow(max(dot(reflect(-wl, fineRn), vw), 0.0), 84.0) * wsh * glintFar;
-        wcol += SunColor * rawGlint * 0.85;
+        // Wave normals from the slope of the moving height; rivers run theirs downstream. Chop and then swell fade with
+        // distance, so the far water lies calm instead of shimmering.
+        vec2 wp = mix(vec2(along * 0.8 - Time * 1.2, vUV.x * 3.4), vWorld.xz * 0.75, still);
+        float chop = 1.0 - smoothstep(25.0, 90.0, wdist);
+        float swell = mix(1.0, 0.25, smoothstep(60.0, 420.0, wdist));
+        float h0 = Waves(wp, chop);
+        vec2 slope = vec2(Waves(wp + vec2(0.12, 0.0), chop), Waves(wp + vec2(0.0, 0.12), chop)) - h0;
+        vec3 rn = normalize(vec3(-slope.x * 1.8 * swell, 1.0, -slope.y * 1.8 * swell));
+        // Body of the water: turquoise over the shallows, deep blue-green in the middle, lit by sun and sky.
+        float shallow = smoothstep(0.35, 0.98, edge);
+        vec3 body = mix(vec3(0.015, 0.095, 0.15), vec3(0.09, 0.34, 0.33), shallow);
+        body = mix(body, wc * 0.7, 0.25);
+        body *= wamb * 1.1 + SunColor * max(wl.y, 0.0) * wsh * 0.9;
+        body += vec3(0.05, 0.22, 0.2) * SunColor * pow(max(h0 - 0.45, 0.0), 1.0) * wsh * (0.35 + 0.65 * shallow); // light through the crests
+        // What it mirrors, more the flatter you look at it.
+        vec3 mir = reflect(-vw, rn);
+        mir.y = abs(mir.y);
+        float fres = 0.04 + 0.96 * pow(1.0 - max(dot(vw, rn), 0.0), 4.0);
+        vec3 wcol = mix(body, SkyMirror(mir), clamp(fres * 1.15 + 0.1, 0.0, 0.92));
+        // The sun's path across it: a broad sheen and hard sparks, over 1 so the glow takes them.
+        float sd = max(dot(mir, wl), 0.0);
+        wcol += SunColor * (pow(sd, 60.0) * 0.5 + pow(sd, 600.0) * 7.0) * wsh * (1.0 - Look.z * 0.75);
+        float glint = step(0.985, Noise2(wp * 9.0 + vec2(Time * 2.0, -Time))) * pow(sd, 8.0) * chop;
+        wcol += SunColor * glint * 5.0 * wsh;
         float streak = (1.0 - smoothstep(0.0, 0.4, abs(vUV.x))) * smoothstep(0.45, 0.75, Noise2(vec2(along * 0.06 - Time * 0.3, vUV.x * 0.7))) * (1.0 - still);
         wcol += (wamb + SunColor * 0.5) * vec3(0.13, 0.15, 0.16) * streak;                                // the bright thread of the current
         float foam = smoothstep(0.8, 1.0, edge) * smoothstep(0.45, 0.75, Noise2(q * 3.0 + 1.0)) * (1.0 - still);

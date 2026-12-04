@@ -20,7 +20,7 @@ sealed class Shading : IDisposable
     public static readonly Vector2 SpriteLight = new(1.05f, 0.62f); // sprite brightness: sky part, sun part (lit ~1.0, shade ~0.5)
     public static readonly Vector4 Wind = new(0.8f, 0.6f, 0.12f, 0.25f); // direction xz, strength, steady lean
 
-    public readonly Effect World, Sprite, Sky, Post, Unit3D, InstancedUnit3D, SkinnedUnit3D, PixelPost;
+    public readonly Effect World, Sprite, Sky, Post, Bloom, Unit3D, InstancedUnit3D, SkinnedUnit3D, PixelPost;
     public readonly Texture2D WhiteTex, HumanTex;
     /// The monsters' painted textures (docs/BLOCKBENCH_REMAKE_PLAN.md), a multiply over the palette: mid grey = unchanged.
     public readonly Texture2D PaintedTex;
@@ -72,7 +72,7 @@ sealed class Shading : IDisposable
         var lit = new[]
         {
             Uniform.Mat4("ViewProj"), Uniform.Mat4("LightViewProj"), Uniform.Vec3("CameraPos"), Uniform.Vec3("SunDir"), Uniform.Vec3("SunColor"),
-            Uniform.Vec3("SkyColor"), Uniform.Vec3("GroundColor"), Uniform.Vec3("FogColor"), Uniform.Vec4("FogParams"), Uniform.Vec4("MapFog"), Uniform.Vec4("ShadowParams"),
+            Uniform.Vec3("SkyColor"), Uniform.Vec3("Zenith"), Uniform.Vec3("GroundColor"), Uniform.Vec3("FogColor"), Uniform.Vec4("FogParams"), Uniform.Vec4("MapFog"), Uniform.Vec4("ShadowParams"),
             Uniform.Mat4("Cascade0"), Uniform.Mat4("Cascade1"), Uniform.Mat4("Cascade2"), Uniform.Vec4("ShadowBias"),
             Uniform.Float("Time"), Uniform.Vec4("Wind"), Uniform.Vec2("SpriteLight"), Uniform.Vec4("Field"), Uniform.Vec4("Look"), Uniform.Vec4("Torch"), Uniform.Float("Cut"), Uniform.Vec4("CutEye"), Uniform.Vec4("Palette"),
             Uniform.Vec4("Reveal0"), Uniform.Vec4("Reveal1"), Uniform.Vec4("Reveal2"), Uniform.Vec4("Reveal3"),
@@ -101,10 +101,18 @@ sealed class Shading : IDisposable
             new GlslEffect.Technique("Sky"));
 
         Post = GlslEffect.Create(gd, "post", Source("post.glsl"),
-            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel"), Uniform.Vec2("Smear"), Uniform.Float("Bright") },
-            new[] { new TextureSlot("Scene", 0, SamplerState.LinearClamp), new TextureSlot("Men", 1, SamplerState.PointClamp) },
+            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel"), Uniform.Vec2("Smear"), Uniform.Float("Bright"), Uniform.Vec4("Glare"), Uniform.Vec3("SunColor") },
+            new[] { new TextureSlot("Scene", 0, SamplerState.LinearClamp), new TextureSlot("Men", 1, SamplerState.PointClamp),
+                    new TextureSlot("BloomTex", 2, SamplerState.LinearClamp), new TextureSlot("ShaftTex", 3, SamplerState.LinearClamp) },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("Post"));
+
+        Bloom = GlslEffect.Create(gd, "bloom", Source("bloom.glsl"),
+            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Param") },
+            new[] { new TextureSlot("Source", 0, SamplerState.LinearClamp) },
+            new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
+            new GlslEffect.Technique("Bright", "BRIGHT"), new GlslEffect.Technique("Down"), new GlslEffect.Technique("Up", "UP"),
+            new GlslEffect.Technique("Shafts", "SHAFTS"));
 
         WhiteTex = new Texture2D(gd, 1, 1);
         WhiteTex.SetData(new[] { Color.White });
@@ -240,6 +248,7 @@ sealed class Shading : IDisposable
         p["SunDir"]?.SetValue(Ironfield.World.SunDir);
         p["SunColor"]?.SetValue(SunColor);
         p["SkyColor"]?.SetValue(SkyColor);
+        p["Zenith"]?.SetValue(Ironfield.World.Zenith.ToVector3());
         p["GroundColor"]?.SetValue(GroundColor);
         p["FogColor"]?.SetValue(Ironfield.World.Horizon.ToVector3());
         p["FogParams"]?.SetValue(new Vector4(FogFrom + Fog.X * Ironfield.Sky.FogScale, FogFrom + Fog.Y * Ironfield.Sky.FogScale, 0.55f, 0));
@@ -293,14 +302,76 @@ sealed class Shading : IDisposable
     /// The men were composited into this frame's scene (so the post pass keeps FXAA off them).
     public bool MenDrawn;
 
+    /// Where the sun stands on screen (uv, y down) and how much of its glare the view takes (0 when it is behind).
+    /// Set by World.DrawShaded; PostToScreen draws the shafts from it.
+    public Vector2 SunUv;
+    public float SunGlare;
+
+    public void AimGlare(Matrix view, Matrix proj)
+    {
+        var d = Vector3.TransformNormal(-Ironfield.World.SunDir, view); // view space: the camera looks down -z
+        var clip = Vector4.Transform(new Vector4(d, 0), proj);
+        SunGlare = 0;
+        if (d.Z >= -0.05f || clip.W <= 0) return;
+        SunUv = new Vector2(clip.X / clip.W * 0.5f + 0.5f, 0.5f - clip.Y / clip.W * 0.5f);
+        float off = MathF.Max(MathF.Abs(SunUv.X - 0.5f), MathF.Abs(SunUv.Y - 0.5f)); // fades as it leaves the frame
+        SunGlare = Math.Clamp((1.1f - off) / 0.5f, 0, 1) * Math.Clamp(-d.Z * 2, 0, 1) * (1 - Ironfield.Sky.Night) * (1 - Math.Clamp(Ironfield.Sky.Rain, 0, 1) * 0.8f);
+    }
+
+    const int GlowLevels = 5;
+    readonly RenderTarget2D?[] glow = new RenderTarget2D?[GlowLevels];
+    RenderTarget2D? shafts;
+
+    void Pass(RenderTarget2D target, Texture2D source, string technique, Vector4 param, BlendState blend)
+    {
+        gd.SetRenderTarget(target);
+        gd.BlendState = blend;
+        Bloom.Parameters["Source"].SetValue(source);
+        Bloom.Parameters["Texel"].SetValue(new Vector2(1f / source.Width, 1f / source.Height));
+        Bloom.Parameters["Param"]?.SetValue(param);
+        Bloom.CurrentTechnique = Bloom.Techniques[technique];
+        Bloom.CurrentTechnique.Passes[0].Apply();
+        gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
+    }
+
+    /// The bright parts of the scene, blurred wide (glow[0]) and smeared from the sun (shafts).
+    void BuildGlow(RenderTarget2D s)
+    {
+        int w = s.Width / 2, h = s.Height / 2;
+        if (glow[0] == null || glow[0]!.Width != w || glow[0]!.Height != h)
+        {
+            for (int i = 0; i < GlowLevels; i++)
+            {
+                glow[i]?.Dispose();
+                glow[i] = new RenderTarget2D(gd, Math.Max(1, w >> i), Math.Max(1, h >> i), false, SurfaceFormat.HalfVector4, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+            }
+            shafts?.Dispose();
+            shafts = new RenderTarget2D(gd, w, h, false, SurfaceFormat.HalfVector4, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+        }
+        gd.DepthStencilState = DepthStencilState.None;
+        gd.RasterizerState = RasterizerState.CullNone;
+        Pass(glow[0]!, s, "Bright", new Vector4(0, 0, 1.05f, 0), BlendState.Opaque);
+        Pass(shafts!, glow[0]!, "Shafts", new Vector4(SunUv, 0, 0), BlendState.Opaque);
+        for (int i = 1; i < GlowLevels; i++) Pass(glow[i]!, glow[i - 1]!, "Down", default, BlendState.Opaque);
+        for (int i = GlowLevels - 2; i >= 0; i--) Pass(glow[i]!, glow[i + 1]!, "Up", default, BlendState.Additive);
+    }
+
     /// Draw the scene target to the screen through the post shader: `tint` grades the light by hour and weather
-    /// (Sky.Grade; One = none), `bloom` lets bright highlights glow (0 = off; High quality only). `awe` drains colour
+    /// (Sky.Grade; One = none), `bloom` lets bright highlights glow (0 = off). `awe` drains colour
     /// outside a circle (xy its centre in screen uv, z its radius, w how much); `moment`: x = letterbox bars (fraction of the
     /// height each), y = heat shimmer, z = a white flash, w = the shimmer's height on screen (docs/archive/SPECTACLE.md S1).
     public void PostToScreen(bool fxaa, Vector3? tint = null, float bloom = 0, Vector4 awe = default, Vector4 moment = default, float warp = 0, Vector2 smear = default)
     {
         var s = Scene();
+        bool glowOn = Settings.Current.Bloom;
+        if (glowOn) BuildGlow(s);
         gd.SetRenderTarget(null);
+        Post.Parameters["BloomTex"].SetValue(glowOn ? glow[0]! : (Texture2D)WhiteTex);
+        Post.Parameters["ShaftTex"].SetValue(glowOn ? shafts! : (Texture2D)WhiteTex);
+        // x = glow strength, y = shaft strength, z = exposure.
+        Post.Parameters["Glare"].SetValue(new Vector4(glowOn ? 0.1f : 0, glowOn ? 0.32f * SunGlare : 0, 0.74f, 0));
+        Post.Parameters["SunColor"].SetValue(SunColor);
+        SunGlare = 0;
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.None;
         gd.RasterizerState = RasterizerState.CullNone;
@@ -313,7 +384,7 @@ sealed class Shading : IDisposable
         Post.Parameters["Texel"].SetValue(new Vector2(1f / s.Width, 1f / s.Height));
         var g = Looks.Grade;
         Post.Parameters["Grade"].SetValue(new Vector4(g.X * (1 - 0.55f * Ironfield.Sky.NightHue), g.Y, Settings.Current.Vignette ? g.Z : 0, fxaa ? 1 : 0)); // saturation (drained at night), contrast, vignette, FXAA (Looks)
-        Post.Parameters["Tint"].SetValue(new Vector4(tint ?? Vector3.One, Settings.Current.Bloom ? bloom : 0));
+        Post.Parameters["Tint"].SetValue(new Vector4(tint ?? Vector3.One, 0));
         Post.Parameters["Smear"]?.SetValue(smear);
         Post.Parameters["Bright"]?.SetValue(Math.Clamp(Settings.Current.Brightness, 0.6f, 1.6f));
         Post.Parameters["Awe"].SetValue(awe);
@@ -425,6 +496,6 @@ sealed class Shading : IDisposable
     public void Dispose()
     {
         World.Dispose(); Sprite.Dispose(); Sky.Dispose(); Post.Dispose(); Unit3D.Dispose(); InstancedUnit3D.Dispose(); SkinnedUnit3D.Dispose(); PixelPost.Dispose(); WhiteTex.Dispose(); if (HumanTex != WhiteTex) HumanTex.Dispose(); PaintedTex.Dispose(); Cloths.Tex.Dispose();
-        ShadowMap.Dispose(); scene?.Dispose(); pixelScene?.Dispose(); pixelNormDepth?.Dispose();
+        ShadowMap.Dispose(); Bloom.Dispose(); shafts?.Dispose(); foreach (var g in glow) g?.Dispose(); scene?.Dispose(); pixelScene?.Dispose(); pixelNormDepth?.Dispose();
     }
 }
