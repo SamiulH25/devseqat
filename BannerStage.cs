@@ -45,6 +45,7 @@ static class BannerStage
         float now = Ui.Instant ? 2.2f : Ui.Now;
         verts.N = 0;
         puppet.BeginCamera(Matrix.CreateLookAt(new Vector3(cx, 2, 10), new Vector3(cx, 2, 0), Vector3.Up));
+        var sky = Sky.Last;
         Sky.Set(new Weather(12.5f, 0, 0));
         puppet.Banner(Vector2.Zero, 0, arms, now * 2.2f, 0.35f + 0.2f * MathF.Sin(now * 0.7f));
         gd.SetRenderTarget(nd); gd.Clear(Color.Transparent);
@@ -60,6 +61,7 @@ static class BannerStage
         shading.Unit3D.CurrentTechnique.Passes[0].Apply();
         verts.Draw(gd, PrimitiveType.TriangleList, verts.N / 3);
         shading.PixelPostTo(rt, col!, nd!, px, Vector3.One, outlineCfg: new Vector4(0.95f, 0.85f, 0.90f, 1f));
+        Sky.Set(sky.Weather, sky.NightFloor);
         gd.SetRenderTargets(keep);
     }
 }

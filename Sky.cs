@@ -35,9 +35,13 @@ public static class Sky
     static readonly Color NoonHorizon = new(182, 208, 232), DuskHorizon = new(250, 158, 92), NightHorizon = new(40, 70, 118);
     static readonly Color NoonZenith = new(52, 108, 196), DuskZenith = new(52, 72, 146), NightZenith = new(6, 12, 36);
 
+    /// What was last set: a studio picture borrows the sky at noon and must put the battle's back.
+    public static (Weather Weather, float NightFloor) Last { get; private set; }
+
     /// `nightFloor` keeps the darkest night this bright (the campaign map stays readable at night).
     public static void Set(Weather w, float nightFloor = 0)
     {
+        Last = (w, nightFloor);
         float h = w.Hour;
         float day = MathF.Sin(MathF.PI * (h - 6) / 12);                        // 1 at noon, 0 at 6:00 and 18:00, negative at night
         float elev = MathHelper.ToRadians(53) * day / MathF.Sin(MathF.PI * 7 / 12);
