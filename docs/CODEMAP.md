@@ -1089,10 +1089,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Command.cs (164 lines)
 - **Hud** (class, L8): ReserveAt:17, ToMeAt:18, AutoFillAt:19, HornAt:20, HornToggleAt:21, AddAt:22, OverCommand:23, DivisionColour:30, Movable:38, LayoutCommand:40, Tray:61, SmallButton:103, DivisionRings:116
 
-## Hud.cs (811 lines)
+## Hud.cs (812 lines)
 - **Cmd** (enum, L7)
 - **MenuItem** (enum, L14)
-- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:148, MapButtonAt:151, DeckTitleAt:153, ButtonAt:154, MenuAt:155, PauseAt:156, SpeedAt:157, ModeAt:159, CaptainAt:160, MinimapAt:161, BannerAt:163, Over:171, Rect:178, Panel:181, Frame:183, Line:191, Bar:197, Text:200, TW:205, TextC:206, TextR:207, MoraleColor:209, GradeColor:235, RanksOf:236, PlanOf:237, AvgMorale:244, AvgMorale:251, Draw:260, DrawCommand:304, DrawFight:329, Strength:364, SideArms:375, CompanyArms:377, GoalLines:380, MapButtons:393, MinimapPanel:406, RelicBar:453, RelicSlot:461, SpellFan:473, OrderFlash:502, EffectMarks:513, Icon:531, Portrait:535, Crosshair:576, WheelPos:593, Banners:600, Banner:645, StateOf:747, FormationName:750, SquadTooltip:753, EnemyGlass:786
+- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:148, MapButtonAt:151, DeckTitleAt:153, ButtonAt:154, MenuAt:155, PauseAt:156, SpeedAt:157, ModeAt:159, CaptainAt:160, MinimapAt:161, BannerAt:163, Over:171, Rect:178, Panel:181, Frame:183, Line:191, Bar:197, Text:200, TW:205, TextC:206, TextR:207, MoraleColor:209, GradeColor:235, RanksOf:236, PlanOf:237, AvgMorale:244, AvgMorale:251, Draw:260, DrawCommand:304, DrawFight:329, Strength:364, SideArms:375, CompanyArms:377, GoalLines:380, MapButtons:393, MinimapPanel:406, RelicBar:453, RelicSlot:461, SpellFan:473, OrderFlash:502, EffectMarks:513, Icon:531, Portrait:535, Crosshair:577, WheelPos:594, Banners:601, Banner:646, StateOf:748, FormationName:751, SquadTooltip:754, EnemyGlass:787
 
 ## Hud.Deck.cs (501 lines)
 - **Hud** (class, L11): OrderInfo:14, ShapeOf:46, Shoots:52, Listening:64, ButtonCentre:76, LayoutDeck:83, LayoutOrders:121, TopBar:192, CaptainPlate:252, Unlearned:294, Lit:298, EngineDeck:313, OrderDeck:350, Cards:421
@@ -1487,8 +1487,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **BeatKind** (enum, L6)
 - **Beats** (class, L11): Ask:23, Running:32, Amount:36, Scale:44, Reset:47
 
-## SpriteBake.cs (200 lines)
-- **SpriteBake** (class, L18): SchemeName:39, Find:43, Load:54, Rgb:97, Hex:98, Hex:99, Run:106, SwapFor:161, Same:178, Check:187
+## SpriteBake.cs (208 lines)
+- **SpriteBake** (class, L18): SchemeName:39, Find:43, Load:54, Rgb:97, Hex:98, Hex:99, Run:106, SwapFor:169, Same:186, Check:195
+
+## SpriteBake3D.cs (186 lines)
+- **SpriteBake3D** (class, L9): Apply:16, Bounds:84, Render:95, Outline:176
 
 ## SpriteDump.cs (113 lines)
 - **SpriteDump** (class, L9): Run:13, Portraits:45, Png:80, Crc:107

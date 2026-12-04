@@ -39,6 +39,7 @@ dotnet run -- --write-controls                           # write default control
 dotnet run -c Release --no-build -- --sprites out.png torso.plate helm   # headless: chosen sprite parts 6x on one PNG (pixel-art check)
 dotnet run -c Release --no-build -- --bake-sprites                      # paint parts the code has but Data/sprites lacks; keeps existing (maybe hand-edited) PNGs
 dotnet run -c Release --no-build -- --bake-sprites --force helm.kettle  # repaint matching PNGs from code (no filter = all); --check lists PNGs that differ from the code
+dotnet run -c Release --no-build -- --bake-sprites --3d [filter]         # body, helm, weapon, leg and sleeve sprites rendered from the 3D meshes (SpriteBake3D.cs); run after changing those meshes, and again after any --force
 dotnet run -c Release --no-build -- --scenes out.png [filter]           # headless: every event page's picture on one PNG
 dotnet run -c Release --no-build -- --banners out.png                   # headless: every banner shape, cloth and preset on one PNG
 tools/sprite_tool.py show helm.kettle.f                                 # a part as a text grid with its legend (team colours starred); write KEY FILE, lint, team
@@ -306,7 +307,7 @@ Player actions (most in `CampaignActions.cs`) are public methods on `Campaign` r
 - **Change how a sprite part looks:** edit its PNG in `Data/sprites/parts/` (team parts, drawn in the Azure palette; other sides are a colour swap of it,
   so keep the master's team colours for team cloth) or `Data/sprites/neutral/` (horse coats, faces). Keep its size (the rig reads metres from pixels).
   Parts whose charge differs by side also have per-palette copies in `Data/sprites/sides/<scheme>/<p>/` (edit those too). Or change the painting code and
-  `--bake-sprites --force <part>`. Doc: docs/DEVELOPING.md 7 "Sprites as PNGs".
+  `--bake-sprites --force <part>`. Bodies, helms, weapons, legs and sleeves come from the 3D meshes (`--bake-sprites --3d`, `SpriteBake3D.cs`): change those in the mesh, not the PNG (`--check` lists them as differing from the paint code; that is expected). Doc: docs/DEVELOPING.md 7 "Sprites as PNGs".
 - **Update or add 3D unit/weapon/mount/beast models (`Data/meshes/units3d.bin`):** first read `tools/gltf/MODELING.md` (the hard pivot/material/AO/budget contract), `tools/gltf/STYLE.md` (the visual construction/silhouette bible), the reference sheets in `tools/gltf/reference/`, and `tools/gltf/parts.manifest.json`.
   The modular parts are authored in Three.js under `tools/gltf/parts/*.mjs` (`bodies`, `limbs`, `heads`, `people`, `weapons`, `props`, `mounts`, `beasts`; shared primitives in `tools/gltf/geom.mjs`).
   Iterate with `cd tools/gltf && npm run check` (build + audit without touching Data), `npm run preview` (per-part pivot contact sheet) and real game renders. `IRONFIELD_MESH_PACK=/path/pack.bin` previews an experimental pack in the real renderer without overwriting Data; it replaces the whole pack, so partial experiments should first be merged with `node merge_pack.mjs overlay.bin merged.bin --audit`.

@@ -109,9 +109,15 @@ public static class SpriteBake
         if (args.Contains("--check")) { Check(root); return; }
         bool force = args.Contains("--force");
         var filters = args.Where(a => !a.StartsWith("--")).ToArray();
-        bool Repaint(string k) => force && (filters.Length == 0 || filters.Any(k.Contains));
+        // `--3d`: the parts rendered from the meshes, and only those, written over what is there.
+        bool from3d = args.Contains("--3d");
+        var done = new HashSet<string>();
+        bool Repaint(string k) => from3d
+            ? (done.Contains(k) || done.Contains(k + "/0")) && (filters.Length == 0 || filters.Any(k.Contains))
+            : force && (filters.Length == 0 || filters.Any(k.Contains));
 
         var standard = SpriteSheet.Paint(Style.Standard());
+        if (from3d) done.UnionWith(SpriteBake3D.Apply(standard, Style.Standard()));
         var m = new Manifest();
         var masters = new Dictionary<string, SpriteSheet.Part>();
         foreach (var part in standard)
@@ -133,7 +139,9 @@ public static class SpriteBake
 
         foreach (bool cb in new[] { false, true })
         {
-            var painted = (cb ? SpriteSheet.Paint(Style.ColorBlind()) : standard).ToDictionary(p => p.Key);
+            var list = cb ? SpriteSheet.Paint(Style.ColorBlind()) : standard;
+            if (cb && from3d) SpriteBake3D.Apply(list, Style.ColorBlind());
+            var painted = list.ToDictionary(p => p.Key);
             int sides = (cb ? Style.ColorBlind() : Style.Standard()).Length;
             var scheme = new Scheme();
             for (int p = 0; p < sides; p++)
