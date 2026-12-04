@@ -109,7 +109,7 @@ public sealed partial class Battle
     public string SecondaryWeapon => SecondaryType is { } s ? WeaponName(s) : "";
     public int SecondaryAmmo => SecondaryType is { Ammo: > 0 } ? sideAmmo : 0;
 
-    static string WeaponName(UnitType t) => t.Look.Weapon switch
+    static string WeaponName(UnitType t) => (Weapons.Of(t.Look.Weapon) is { Base: not "" } make ? make.Base : t.Look.Weapon) switch
     {
         "sword" => t.HasShield ? "sword and shield" : "sword", "daneaxe" => "dane axe", "club" => "mace",
         var w => t.HasShield ? w + " and shield" : w,

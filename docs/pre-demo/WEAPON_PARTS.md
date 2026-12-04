@@ -36,8 +36,11 @@ read through `Weapons.Of` (Weapons.cs). Names are still matched only for drawing
 ## Phases
 
 1. **WP1 Tags (built 2026-12-04).** Replace name matching with data tags. No change in behaviour.
-2. **WP2 Format and physics.** `Data/weapons.json` gains parts and recipes, the derived stats, today's weapons as recipes. `--kit`
-   shows the drift.
+2. **WP2 Format and physics (built 2026-12-04).** `Data/weapons.json` has `parts` and a `recipe` for every melee weapon.
+   Deviation from "stats from parts alone": the plain weapons keep their `gear.json` numbers as the calibration, and only a
+   make (a weapon with `base`) moves them by the ratio of its parts' shape to the base's (`Gear.Make`: windup and recover by
+   inertia^0.25, damage by the head's factor and inertia^0.12, reach by the tip, pierce by the head). So nothing drifts and
+   `--kit` is unchanged by construction. A make has no gear row: it keeps the plain piece's id (spoils, saves).
 3. **WP3 Swords from parts.** Blockbench parts with agreed anchor points (`tools/gltf/MODELING.md`, `grip` pivot;
    `bbmodel_to_imsh.mjs`), composed in 3D and in the sprites, with scaling.
 4. **WP4 Axes, maces, polearms.** Then bows and crossbows.

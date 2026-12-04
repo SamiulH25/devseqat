@@ -12,6 +12,10 @@ namespace Ironfield;
 /// Unit space: +X right hand, +Y up, +Z facing; metres.
 sealed partial class Puppet
 {
+    /// Sprites are painted for the plain weapon only; a make of it is drawn as that.
+    static string PlainArt(string weapon) => Weapons.Of(weapon) is { Base: not "" } w ? w.Base : weapon;
+
+
     const float Saddle = 0.87f; // rider origin height when mounted
     const float RearDeg = 32;   // how far a horse rears
 
@@ -94,7 +98,7 @@ sealed partial class Puppet
             SleeveTop = new Rectangle(slv.X, slv.Y, slv.Width, sh + 1);
             Hand = G($"hand.{look.Hands}{pal}");
             if (look.Shield != "none") Shield = G($"shield.{look.Shield}{pal}");
-            if (look.Weapon != "none") { Weapon = G($"{look.Weapon}{pal}"); WeaponLen = Weapon.Height * Art.Px; }
+            if (look.Weapon != "none") { Weapon = G($"{Weapons.Of(look.Weapon).Art}{pal}"); WeaponLen = Weapon.Height * Art.Px; }
         }
 
         public Rectangle Torso(int v) => v == 0 ? TorsoF : v == 1 ? TorsoS : TorsoB;
@@ -305,7 +309,7 @@ sealed partial class Puppet
         {
             if (Detail == 0) BillRect(new(-0.1f, 1.15f, -0.2f), curPal.Quiver, false);
             if (u.Type.HasShield && Detail == 0) PlaneRect(new(0.05f, 1.0f, -0.24f), -Vector3.UnitZ, curLook.Shield); // slung on the back
-            SpanRect(off, Vector3.Up, curLook.Weapon, curLook.WeaponLen, SpriteSheet.Grip[look.Weapon]);
+            SpanRect(off, Vector3.Up, curLook.Weapon, curLook.WeaponLen, SpriteSheet.Grip[PlainArt(look.Weapon)]);
             if (p.Aim && u.Action != UnitAction.Recover) SpanRect(hand, Vector3.UnitZ, curPal.Arrow, curPal.ArrowLen, 0.2f);
             return;
         }
@@ -319,7 +323,7 @@ sealed partial class Puppet
         }
         if (!p.Empty)
         {
-            SpanRect(hand, dir, curLook.Weapon, curLook.WeaponLen, SpriteSheet.Grip[look.Weapon]);
+            SpanRect(hand, dir, curLook.Weapon, curLook.WeaponLen, SpriteSheet.Grip[PlainArt(look.Weapon)]);
             if (Detail < 2) BillRect(hand, curLook.Hand, false, 0.02f); // the fist closed over the grip (docs/archive/PLAYTEST.md PT5)
             if (Detail == 0 && Soft != null && grip is Grip.One or Grip.Two or Grip.Pole)
             {
@@ -336,7 +340,7 @@ sealed partial class Puppet
                 }
                 if (strikeK >= 0)
                 {
-                    float gf = SpriteSheet.Grip[look.Weapon];
+                    float gf = SpriteSheet.Grip[PlainArt(look.Weapon)];
                     var tip = W(hand + dir * curLook.WeaponLen * (1 - gf) * 0.85f);
                     var mid = W(hand + dir * curLook.WeaponLen * (1 - gf) * 0.52f);
                     float a = MathF.Sin(strikeK * MathF.PI) * (p.TwoHand ? 0.52f : 0.36f);
@@ -382,7 +386,7 @@ sealed partial class Puppet
         twist = 28; // side-on to the mark, the bow shoulder forward
         var bowHand = Shoulder(-1) + RotY(Vector3.Normalize(new Vector3(0.12f, 0.08f, 1)), -twist) * (UpperArm + Forearm) * 0.97f;
         ArmTo(-1, bowHand);
-        SpanRect(bowHand, Vector3.Normalize(new Vector3(0, 1, 0.08f)), curLook.Weapon, curLook.WeaponLen, SpriteSheet.Grip[look.Weapon]);
+        SpanRect(bowHand, Vector3.Normalize(new Vector3(0, 1, 0.08f)), curLook.Weapon, curLook.WeaponLen, SpriteSheet.Grip[PlainArt(look.Weapon)]);
         bool loosed = u.Action == UnitAction.Recover;
         var cheek = new Vector3(0.06f, 1.47f, 0.08f);
         var drawHand = loosed ? cheek + new Vector3(0.08f, 0.02f, -0.12f) : Vector3.Lerp(bowHand + new Vector3(0.02f, -0.02f, -0.08f), cheek, p.Draw);
@@ -794,7 +798,7 @@ sealed partial class Puppet
         twist = 0;
         var hand = Arm(1, p.ArmA, 0);
         Arm(-1, p.OffA, 0);
-        if (k < 0.4f) SpanRect(hand, RotY(new Vector3(0, 0.5f, 0.87f), 20), curLook.Weapon, curLook.WeaponLen, SpriteSheet.Grip[look.Weapon]); // still in his hand
+        if (k < 0.4f) SpanRect(hand, RotY(new Vector3(0, 0.5f, 0.87f), 20), curLook.Weapon, curLook.WeaponLen, SpriteSheet.Grip[PlainArt(look.Weapon)]); // still in his hand
         if (k > 0.65f) SpiritAscent(u, ground, size, phase, (k - 0.65f) * 0.28f); // light begins to rise as he hits the ground
         tilt = 0;
     }

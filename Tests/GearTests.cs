@@ -6,6 +6,22 @@ public static partial class SelfTest
     /// C9: an old save's owned ids become plain pieces; quality scales a piece's numbers and price; a smith's mark reaches the
     /// captain's Mods in battle (the weapon's only while in hand); an overloaded baggage slows the march; a weapon counts its
     /// kills and earns a name; and pieces survive a save.
+    /// Weapons made of parts (docs/pre-demo/WEAPON_PARTS.md): a recipe of its own parts changes nothing, and a longer,
+    /// heavier head reaches further and swings slower.
+    static void WeaponRecipes()
+    {
+        var sword = Weapons.Of("sword");
+        var plain = Gear.Piece("weapon", "sword");
+        var shape = Weapons.Shape(sword);
+        var same = plain.Make("sword", shape, shape);
+        Check(same.Damage == plain.Damage && same.Reach == plain.Reach && same.Windup == plain.Windup && same.Recover == plain.Recover && same.Pierce == plain.Pierce, "a weapon's own parts leave its numbers alone");
+        var big = new WeaponDef { Recipe = sword.Recipe.Select(r => r.StartsWith("blade") ? r + "*1.2" : r).ToArray() };
+        var long_ = plain.Make("sword", shape, Weapons.Shape(big));
+        Check(long_.Reach > plain.Reach && long_.Windup > plain.Windup && long_.Damage >= plain.Damage, $"a longer blade reaches further and swings slower ({long_.Reach} {long_.Windup} {long_.Damage})");
+        foreach (var w in Weapons.All.Where(w => w.Recipe.Length > 0))
+            Check(Weapons.Shape(w) is { Tip: > 0, Mass: > 0, Inertia: > 0 }, $"{w.Id}: its recipe adds up");
+    }
+
     static void GearItems()
     {
         // Migration: Owned ids (before C9) become plain items, the list is emptied, unknown ids are dropped.

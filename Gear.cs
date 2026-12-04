@@ -23,6 +23,23 @@ public sealed class GearDef
     /// Gear that costs nothing is the captain's from the start.
     public bool Free => Cost == 0;
     public override string ToString() => Name;
+
+    /// This weapon piece made from another recipe (docs/pre-demo/WEAPON_PARTS.md): the typed numbers are the plain
+    /// weapon's, moved by how the make's parts differ. A heavier head further out swings slower and hits harder.
+    public GearDef Make(string look, WeaponShape plain, WeaponShape make)
+    {
+        var g = (GearDef)MemberwiseClone();
+        float inertia = make.Inertia / plain.Inertia, time = Math.Clamp(MathF.Pow(inertia, 0.25f), 0.8f, 1.25f);
+        bool shot = Ironfield.Look.Missile(look);
+        g.Look = look;
+        g.Windup = MathF.Round(Windup * time, 2);
+        g.Recover = MathF.Round(Recover * time, 2);
+        g.Damage = MathF.Round(Damage * make.Damage / plain.Damage * (shot ? 1 : Math.Clamp(MathF.Pow(inertia, 0.12f), 0.9f, 1.12f)));
+        if (!shot) g.Reach = MathF.Round(Reach + make.Tip - plain.Tip, 2);
+        g.Pierce = Math.Clamp(Pierce + make.Pierce - plain.Pierce, 0, 0.8f);
+        if (make.Hits != "") g.Hits = make.Hits;
+        return g;
+    }
 }
 
 /// The gear data: the captain's weapons, shields, body armour, helms and horses, every soldier's kit piece (KT1) and the
@@ -64,6 +81,10 @@ public static class Gear
         gear = new Dictionary<string, GearDef>();
         byLook = new();
         foreach (var g in file.Gear) { gear[g.Id] = g; byLook.TryAdd((g.Slot, g.Look), g); }
+        // A make of a weapon has no row of its own: it keeps the plain piece's id (spoils and saves see that one).
+        foreach (var w in Weapons.All.Where(w => w.Base != ""))
+            if (byLook.GetValueOrDefault(("weapon", w.Base)) is { } plain)
+                byLook[("weapon", w.Id)] = plain.Make(w.Id, Weapons.Shape(Weapons.Of(w.Base)), Weapons.Shape(w));
         captains = gear.Values.Where(g => !g.Troop).ToList();
         bases = file.Bases.ToDictionary(b => b.Id);
         var problems = Validate().ToList();

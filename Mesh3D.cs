@@ -423,7 +423,10 @@ sealed partial class MeshKit3D
         }
         bool woman = look.Woman;
         if (look.Gown) (chestKey, shldKey, beltKey, skirtKey, forceTabard) = GownLayers(look.Body, chestKey, shldKey, beltKey);
-        string weaponKey = look.Weapon != "none" ? MapWeapon(look.Weapon) : "";
+        // A weapon with a recipe whose parts are all modelled is drawn from them; the rest keep their one old model.
+        var def = Weapons.Of(look.Weapon);
+        string plainKey = look.Weapon != "none" ? MapWeapon(def.Base != "" ? def.Base : look.Weapon) : "";
+        string weaponKey = Parts.ContainsKey("made_" + look.Weapon) ? "made_" + look.Weapon : plainKey;
         string shieldKey = look.Shield != "none" ? MapShield(look.Shield) : "";
         static byte LayerPat(string k) => k switch
         {
@@ -472,9 +475,9 @@ sealed partial class MeshKit3D
             BeltVarGroup = beltVar,
             ShldVarGroup = shldVar,
             ShieldKind = shieldKey,
-            WeaponEdgeZ = weaponKey is "weapon_scimitar" or "weapon_steppe_sabre" or "weapon_falchion" or "weapon_kriegsmesser" or "weapon_axe" or "weapon_boarding_axe" or "weapon_throwing_axe" or "weapon_tabarzin" or "weapon_warhammer" or "weapon_great_maul" or "weapon_daneaxe" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_hooked_lance",
-            OffHandForward = weaponKey is "weapon_spear" or "weapon_boar_spear" or "weapon_marsh_fork" or "weapon_pike" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_great_maul" or "weapon_goedendag" or "weapon_partisan",
-            OffHandOffset = weaponKey switch
+            WeaponEdgeZ = plainKey is "weapon_scimitar" or "weapon_steppe_sabre" or "weapon_falchion" or "weapon_kriegsmesser" or "weapon_axe" or "weapon_boarding_axe" or "weapon_throwing_axe" or "weapon_tabarzin" or "weapon_warhammer" or "weapon_great_maul" or "weapon_daneaxe" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_hooked_lance",
+            OffHandForward = plainKey is "weapon_spear" or "weapon_boar_spear" or "weapon_marsh_fork" or "weapon_pike" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_great_maul" or "weapon_goedendag" or "weapon_partisan",
+            OffHandOffset = plainKey switch
             {
                 "weapon_greatsword" or "weapon_flamberge" or "weapon_kriegsmesser" => 0.24f,
                 "weapon_longsword" => 0.18f,

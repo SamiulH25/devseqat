@@ -1057,9 +1057,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## FrameProf.cs (60 lines)
 - **FrameProf** (class, L7): Count:16, Begin:18, End:20, Reset:27, Tick:30, Flush:40, Frame:49
 
-## Gear.cs (124 lines)
-- **GearDef** (class, L7): ToString:25
-- **Gear** (class, L30): Get:46, Find:47, InSlot:48, PieceOf:50, Piece:51, Base:52, HasBase:53, Load:57, Validate:74
+## Gear.cs (145 lines)
+- **GearDef** (class, L7): ToString:25, Make:29
+- **Gear** (class, L47): Get:63, Find:64, InSlot:65, PieceOf:67, Piece:68, Base:69, HasBase:70, Load:74, Validate:95
 
 ## Gifts.cs (40 lines)
 - **Gift** (record, L4)
@@ -1320,9 +1320,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Upgrade.cs (354 lines)
 - **MapScreen** (class, L8): TroopTree:28, LayTree:43, UpgradePanel:70, TreeTile:154, TroopDetail:187, Leads:342
 
-## Mesh3D.cs (974 lines)
-- **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, ShoulderRig:97, PaintedTexPath:113, TryLoad:121, Load:134, BuildStump:243, Get:283, GetShoulderRig:285, WornSplit:290, BuildPauldronSplits:300, Resolve:397, MapLimb:570, MapHelm:578, MapWeapon:631, MapShield:677, BuildLodLadder:717
-- **UnitMatTable** (struct, L908): Fill:921, FillBeast:959
+## Mesh3D.cs (977 lines)
+- **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, ShoulderRig:97, PaintedTexPath:113, TryLoad:121, Load:134, BuildStump:243, Get:283, GetShoulderRig:285, WornSplit:290, BuildPauldronSplits:300, Resolve:397, MapLimb:573, MapHelm:581, MapWeapon:634, MapShield:680, BuildLodLadder:720
+- **UnitMatTable** (struct, L911): Fill:924, FillBeast:962
 
 ## Mesh3D.Women.cs (78 lines)
 - **MeshKit3D** (class, L7): FaceSet:10, LoadPeople:18, Worn:37, Bump:48, Figure:51, Cut:60
@@ -1385,8 +1385,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## Program.cs (184 lines)
 
-## Puppet.cs (1041 lines)
-- **Puppet** (class, L13): PalOf:31, SetPal:113, GetLook:119, Puppet:125, Begin:127, Rad:136, W:137, Awed:163, Lean:180, Frame:187, View:197, Draw:217, Crossbow:354, Bow:378, HorseScale:406, Horse:414, sp_breathe:519, static:521, Beast:529, WolfBody:541, Warg:571, BeastCorpse:589, DrawLooseHorse:604, DrawDeadHorse:614, RotY:645, Shoulder:656, Arm:660, ArmTo:667, Elbow:679, Sink:706, Leg:715, SpanRect:727, Fallen:736, SpiritAscent:804, Corpse:845, Haze:885, Particle:897, Decal:911, Quad:924, PlumeY:938, HelmTop:941, HeadBill:957, BillRect:960, Missile:971, AxialSrc:991, LongRect:1002, PlaneRect:1014, FlatRect:1024, FlatRot:1033
+## Puppet.cs (1045 lines)
+- **Puppet** (class, L13): PlainArt:16, PalOf:35, SetPal:117, GetLook:123, Puppet:129, Begin:131, Rad:140, W:141, Awed:167, Lean:184, Frame:191, View:201, Draw:221, Crossbow:358, Bow:382, HorseScale:410, Horse:418, sp_breathe:523, static:525, Beast:533, WolfBody:545, Warg:575, BeastCorpse:593, DrawLooseHorse:608, DrawDeadHorse:618, RotY:649, Shoulder:660, Arm:664, ArmTo:671, Elbow:683, Sink:710, Leg:719, SpanRect:731, Fallen:740, SpiritAscent:808, Corpse:849, Haze:889, Particle:901, Decal:915, Quad:928, PlumeY:942, HelmTop:945, HeadBill:961, BillRect:964, Missile:975, AxialSrc:995, LongRect:1006, PlaneRect:1018, FlatRect:1028, FlatRot:1037
 
 ## Puppet3D.Anim.cs (119 lines)
 - **Puppet3D** (class, L7): BasisOf:12, ResolveTrollClip:20, TryDrawAnimatedTroll:62
@@ -1585,8 +1585,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/EventTests.cs (105 lines)
 - **SelfTest** (class, L4): EventsValidate:7, EventPacing:21, EventOddsMatch:42, EventChains:65, EventNeedsAndCosts:87
 
-## Tests/GearTests.cs (327 lines)
-- **SelfTest** (class, L4): GearItems:9, InventoryActions:75, GearSources:103, TroopKitDisplay:156, CompanyStorage:173, UnifiedMarketAndLoot:223
+## Tests/GearTests.cs (343 lines)
+- **SelfTest** (class, L4): WeaponRecipes:11, GearItems:25, InventoryActions:91, GearSources:119, TroopKitDisplay:172, CompanyStorage:189, UnifiedMarketAndLoot:239
 
 ## Tests/KnightTests.cs (903 lines)
 - **SelfTest** (class, L6): AuraBlade:9, AuraArmour:46, AuraBound:69, AuraGrows:94, OrdersOnMap:135, Bout:182, OrderOath:186, CreedBroken:211, OrderRankGate:252, CoreAndTrials:294, PresenceShakes:355, ChampionsUseAura:379, OrderPolitics:399, BlackFlame:467, FlameTakesYou:521, OwnOrderFounded:544, AuraPool:590, AuraField:636, CastNow:644, BlessingFeedsAura:652, CurseOnCaptain:668, BladeBreaksCast:696, RelicRaised:722, BreakInBattle:738, ClashRing:760, TranscendentLight:785, AwakeningByDeeds:825, PathsGrow:864
@@ -1711,9 +1711,12 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## VoiceSpeech.cs (201 lines)
 - **VoiceSpeech** (class, L6): Delivery:13, Of:15, Note:27, Sentences:29, Syllables:43, Opening:60, Render:80, Render:84, Render:86, Plan:109, Throat:157, ZoneFor:162, ThroatOf:164, Sound:176
 
-## Weapons.cs (44 lines)
-- **WeaponDef** (class, L7): Has:17
-- **Weapons** (class, L21): Of:31, Load:33
+## Weapons.cs (122 lines)
+- **WeaponDef** (class, L7): Has:25
+- **WeaponPart** (class, L29)
+- **PlacedPart** (struct, L44)
+- **WeaponShape** (struct, L47)
+- **Weapons** (class, L50): Of:62, For:65, Place:69, Shape:83, Load:98
 
 ## World.Arena.cs (191 lines)
 - **World** (class, L7): BuildArenaProps:12, BuildListsArena:43, BuildVigilShrine:128, BuildRuinCourtyard:165
