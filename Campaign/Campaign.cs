@@ -140,6 +140,8 @@ public sealed partial class Campaign
         // Open with outlaw camps tucked into the provinces plus a light scatter of roaming bands.
         for (int i = 0; i < c.BanditCampsWanted; i++) c.SpawnBanditCamp();
         for (int i = 0; i < Math.Max(3, c.BanditsWanted / 5); i++) c.SpawnBandits();
+        // A village-poor homeland (the Skarlands) opens with as much to hunt as a crowded one.
+        for (int n = c.BanditsNearPlayer; n < B.BanditNearMin; n++) c.SpawnBandits(near: true);
         // The wilds already have their goblins, some of them well dug in.
         for (int i = 0; i < c.HoldoutsWanted; i++)
             if (c.SpawnHoldout()) for (int d = c.rng.Next(40); d > 0; d--) c.Grow(c.S.Parties[^1]);

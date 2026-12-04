@@ -413,6 +413,35 @@ public static partial class SelfTest
         }
     }
 
+    /// Layout 7's mends: nothing drawn in the water, no road over a lake, no lake at a place's door.
+    static void MendedMapIsDry()
+    {
+        var m = WorldMap.Generate(7, layout: WorldMap.MendedLayout);
+        var wet = m.Settlements.Where(s => m.InSea(s.Pos) || m.InLake(s.Pos)).Select(s => s.Name)
+            .Concat(m.Sites.Where(s => m.InSea(s.Pos) || m.InLake(s.Pos)).Select(s => s.Name)).ToList();
+        Check(wet.Count == 0, "nothing stands in water: " + string.Join(", ", wet));
+        int over = m.Roads.Count(r => m.InLake((r.A + r.B) / 2));
+        Check(over == 0, $"no road runs over a lake ({over})");
+    }
+
+    /// A march never cuts over the sea: one clipped corner in the path once let the whole way be pulled straight.
+    static void MarchesKeepToLand()
+    {
+        var m = WorldMap.Generate(7, layout: WorldMap.CurrentLayout);
+        var from = m.Settlements[0].Pos;
+        foreach (var s in m.Settlements)
+        {
+            var prev = from;
+            float wet = 0; // a corner of a bay clipped is allowed, a crossing is not
+            foreach (var q in m.PlanRoute(from, s.Pos, 1.3f))
+            {
+                for (float u = 0, d = Vector2.Distance(prev, q); u < d; u += 4) if (m.InSea(Vector2.Lerp(prev, q, u / d))) wet += 4;
+                prev = q;
+            }
+            Check(wet <= 60, $"the march to {s.Name} keeps to land ({wet} wet)");
+        }
+    }
+
     static void CliffsBar()
     {
         var m = WorldMap.Generate(7, layout: WorldMap.DraftLayout);

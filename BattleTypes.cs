@@ -135,6 +135,11 @@ public sealed class BattleOptions
     public string CaptainRoad = "";
     /// Living World arena/special encounter flavour ("", "lists", "joust", "archery", "vigil", "hunt", "delve").
     public string ArenaMode = "";
+    /// Whose yard the bout is fought in (its scenery, World.Arena.cs; "" = the plain lists).
+    public string ArenaPeople = "";
+    /// A bout's own rules (BattleBout.cs): a ring that puts a man out (square: the raft), first blood, the sun on stamina.
+    public float RingRadius, YieldBelow, SunSap;
+    public bool SquareRing;
     /// Extra waves spawned after the opening enemy force falls (Night Vigil dawn-survival fights).
     public int VigilWaves;
     /// Heraldic banners of attending lords flown on pavilions around the Lists (visual flavour only).

@@ -20,7 +20,16 @@ partial class World
             case "lists":
             case "joust":
             case "archery":
-                BuildListsArena(m, ao, rng);
+                switch (ao.ArenaPeople)
+                {
+                    case "crimson": BuildRoseCourt(m, rng); break;
+                    case "northern": BuildHolmgang(m, rng); break;
+                    case "southern": BuildSandCourt(m, rng); break;
+                    case "steppe": BuildRidingGround(m, rng); break;
+                    case "league": BuildRaftYard(m, rng); break;
+                    case "order": BuildCloister(m, rng); break;
+                    default: BuildListsArena(m, ao, rng); break;
+                }
                 break;
             case "vigil":
                 BuildVigilShrine(m, rng);

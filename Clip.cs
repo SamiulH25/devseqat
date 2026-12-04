@@ -10,8 +10,19 @@ namespace Ironfield;
 /// Where every screen reads the keyboard and the mouse: the devices, or a clip script's hands (Clip.cs).
 static class Inp
 {
-    public static KeyboardState Keys() => Clip.On ? new KeyboardState(Clip.Held.ToArray()) : Keyboard.GetState();
-    public static MouseState Mouse() => !Clip.On ? Microsoft.Xna.Framework.Input.Mouse.GetState()
+    /// Set by the host each frame. The devices report what is held anywhere on the desktop, so a window in the background
+    /// must not read them: clicks in another program would work its buttons.
+    public static bool Focused = true;
+    static bool stale; // buttons held since we lost focus (the click that comes back) count for nothing until let go
+    public static KeyboardState Keys() => Clip.On ? new KeyboardState(Clip.Held.ToArray()) : Focused ? Keyboard.GetState() : default;
+    static MouseState Device()
+    {
+        var m = Microsoft.Xna.Framework.Input.Mouse.GetState();
+        bool held = m.LeftButton == ButtonState.Pressed || m.RightButton == ButtonState.Pressed || m.MiddleButton == ButtonState.Pressed;
+        stale = !Focused || stale && held;
+        return stale ? new MouseState(m.X, m.Y, m.ScrollWheelValue, default, default, default, default, default) : m;
+    }
+    public static MouseState Mouse() => !Clip.On ? Device()
         : new MouseState((int)Clip.Cursor.X, (int)Clip.Cursor.Y, Clip.Wheel, B(Clip.Lmb), B(Clip.Mmb), B(Clip.Rmb), ButtonState.Released, ButtonState.Released);
     public static void Warp(int x, int y) { if (Clip.On) Clip.Cursor = new Vector2(x, y); else Microsoft.Xna.Framework.Input.Mouse.SetPosition(x, y); }
     static ButtonState B(bool on) => on ? ButtonState.Pressed : ButtonState.Released;

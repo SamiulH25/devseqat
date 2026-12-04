@@ -495,6 +495,7 @@ public sealed partial class Battle
         UpdateHunt(dt); // the stand goal when four come for you (BattleHunt.cs)
         UpdateBanner(dt);
         UpdateRescue(dt);
+        UpdateBout(dt); // a yard's own rules (BattleBout.cs)
         Mark(8);
         CheckEnd();
         Mark(9);

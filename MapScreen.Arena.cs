@@ -12,7 +12,8 @@ partial class MapScreen
         var right = new Rectangle(left.Right + ui.U(12), body.Y, body.Width - leftW - ui.U(12), body.Height);
 
         bool paidReady = C.ArenaPaidReady(s);
-        int y = Heading(left.X, left.Y, left.Width, "THE PRACTICE YARD", paidReady ? "PURSES OPEN TODAY" : "PAID BOUTS TOMORROW");
+        var yard = ArenaDef.Of(Factions.PeopleOf(s.Culture));
+        int y = Heading(left.X, left.Y, left.Width, yard.Name, paidReady ? "PURSES OPEN TODAY" : "PAID BOUTS TOMORROW");
         int bw = ui.U(76), bh = ui.U(24), ch = ui.U(66);
 
         void BoutCard(string title, string desc, string mode, string icon, bool paid, Color edge)
@@ -47,7 +48,7 @@ partial class MapScreen
 
         int pitPurse = (int)MathF.Round(Campaign.PitBrawlPurseBase + s.Prosperity * 0.75f);
         BoutCard("YARD PIT BRAWL (1v3)", $"BLUNTED STEEL  ·  WIN {pitPurse}C, +3 RENOWN & ARMS XP", "brawl", "sword", true, Kit.Gilt);
-        BoutCard("MOUNTED TILT DRILL", "LANCE PASS ON HORSEBACK  ·  WIN 35C & RIDING XP", "tilt", "horse", true, Style.Friendly);
+        BoutCard(yard.Bout, $"{yard.Rules}  ·  WIN 35C & {yard.Skill.ToUpperInvariant()} XP", "signature", yard.Mounted ? "horse" : "shield", true, Style.Friendly);
         BoutCard("ARCHERY BOUT", "BLUNTED ARROWS  ·  WIN BOWCRAFT XP", "archery", "arrow", true, Style.Ok);
         BoutCard("SPAR THE YARD MASTER", "FREE 1v1 PRACTICE  ·  TEST KIT, AURA & ARMS XP", "spar", "shield", false, Kit.Parchment);
 

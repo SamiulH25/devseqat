@@ -797,8 +797,9 @@ public static partial class SelfTest
         Check(!c.Calmed(c.Player.Pos), "for a month");
         // Realms of arcana 2 and 3 work blights on their enemies.
         var w = Campaign.New(66);
+        w.Player.Cooldown = 1e6f; // an idle captain is caught by brigands, and every catch halts the clock
         for (int d = 0; d < 120; d++) { w.Tick(24); w.Encounter = null; w.Arrived = null; }
-        Console.WriteLine($"workings: {w.S.Blights.Count} provinces blighted by realms in 120 days");
+        Console.WriteLine($"day {w.Day}; workings: {w.S.Blights.Count} provinces blighted by realms in 120 days");
         Check(w.S.Blights.Count > 0, "sorcerous realms blight their enemies' fields");
     }
 

@@ -98,10 +98,44 @@ public static partial class SelfTest
         Check(!c.ArenaPaidReady(town), "paid arena bout sets 24h cooldown");
         Check(c.CannotEnterArena(town, paid: false) == null, "free sparring stays available during paid cooldown");
 
-        var tiltSetup = c.PrepareArenaBout(town, "tilt");
-        Check(tiltSetup.Options.DuelMounted && tiltSetup.Options.ArenaMode == "joust", "mounted tilt sets joust arena");
         var archSetup = c.PrepareArenaBout(town, "archery");
         Check(archSetup.Options.PlayerType!.Range > 0 && archSetup.Options.ArenaMode == "archery", "archery bout equips bow");
+
+        // Your own horse stays outside a bout fought on foot; each people's yard has its own bout.
+        c.Captain.Kit.Horse = Gear.InSlot("horse").First(g => g.Mount != "").Id;
+        foreach (var mode in new[] { "brawl", "archery", "spar" })
+            Check(c.PrepareArenaBout(town, mode).Options.PlayerOnFoot, $"{mode} is fought on foot though you own a horse");
+        string was = town.Culture;
+        c.Captain.Kit.Horse = Gear.InSlot("horse").First(g => g.Mount == "").Id;
+        foreach (var f in Factions.All.Select(f => f.Culture).Distinct())
+        {
+            town.Culture = f;
+            var yard = ArenaDef.Of(f);
+            var bout = c.PrepareArenaBout(town, "signature");
+            bout.Options.AutoPlayer = true;
+            var whole = new Battle(bout.Seed, bout.Player, bout.Enemy, bout.Options);
+            for (int i = 0; i < 60 * 300 && whole.Winner < 0; i++) whole.Update(1 / 60f);
+            Console.WriteLine($"yard {f}: {yard.Bout} {(whole.Winner < 0 ? "unfinished" : whole.Winner == 0 ? "won" : "lost")} in {whole.Time:0} s");
+            Check(whole.Winner >= 0, $"{f}: the bout comes to an end");
+            bout.Options.AutoPlayer = false;
+            Check(yard.Name != "THE PRACTICE YARD" && bout.Options.ArenaPeople == f, $"{f} has its own yard");
+            Check(bout.Options.PlayerOnFoot != yard.Mounted, $"{f}: the horse only for a mounted bout, lent if you own none");
+            Check(bout.Player.Companies.Sum(k => k.Count) == yard.Allies, $"{f}: your side");
+            var b = new Battle(bout.Seed, bout.Player, bout.Enemy, bout.Options);
+            for (int i = 0; i < 60; i++) b.Update(1 / 60f);
+            Check(b.Player.Active && b.Winner < 0 && b.Units.All(u => u.Active && u.Pos.Length() < 14), $"{f}: both sides start inside the marks and the bout is on");
+        }
+        town.Culture = was;
+
+        // A ring puts a man out; first blood ends it.
+        var ring = Battle.Empty(5, new BattleOptions { RingRadius = 7 });
+        ring.Player.Pos = new Vector2(9, 0);
+        ring.Update(1 / 60f);
+        Check(!ring.Player.Active && ring.Winner == 1, "stepping out of the ring loses");
+        var blood = Battle.Empty(6, new BattleOptions { YieldBelow = 0.67f });
+        blood.EnemyCaptain.Hp = blood.EnemyCaptain.Type.MaxHp * 0.5f;
+        blood.Update(1 / 60f);
+        Check(blood.Winner == 0, "first blood wins the bout");
 
         // Crowns & Bones tavern dice.
         Check(c.StartDiceGame(town, "regular", 40) == null && c.ActiveDice != null, "starts Crowns & Bones dice game");

@@ -352,6 +352,7 @@ sealed partial class ScreenHost : Game
     {
         FrameProf.Begin("update");
         if (Clip.On && !Clip.Step(this)) { SuppressDraw(); return; } // a clip script: its clock, its input (Clip.cs)
+        Inp.Focused = IsActive;
         kb = Inp.Keys(); ms = Inp.Mouse();
         Ctl.Update(kb, ms);
         float dt = Clip.On ? Clip.Dt * Clip.Speed : MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 1 / 30f);

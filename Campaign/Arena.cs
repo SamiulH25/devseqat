@@ -35,12 +35,15 @@ public sealed partial class Campaign
     }
 
     /// Build a playable zero-death Practice Arena bout:
-    /// mode = "spar" (companion/sergeant 1v1), "brawl" (1v3 paid pit fight), "tilt" (mounted lance practice), "archery" (bow duel).
+    /// mode = "spar" (companion/sergeant 1v1), "brawl" (1v3 paid pit fight), "archery" (bow duel), or "signature": the bout
+    /// this people's yard alone holds (ArenaDef).
     public BattleSetup PrepareArenaBout(Settlement s, string mode, int partnerCharId = -1)
     {
         string people = Factions.PeopleOf(s.Culture);
-        bool mounted = mode == "tilt";
-        bool archery = mode == "archery";
+        var yard = ArenaDef.Of(people);
+        var sig = mode == "signature" ? yard : null;
+        bool mounted = sig?.Mounted == true;
+        bool archery = mode == "archery" || sig?.Archery == true;
         bool brawl = mode == "brawl";
         var partner = partnerCharId >= 0 ? S.Characters.FirstOrDefault(c => c.Id == partnerCharId) : null;
 
@@ -50,6 +53,7 @@ public sealed partial class Campaign
         foeLeader.Damage += 1.5f * up;
         foeLeader.Armor += up;
         foeLeader.Mount = mounted ? Troops.Get("brevon_lancers").Mount : null;
+        if (sig?.NoShield == true) foeLeader.Look = foeLeader.Look with { Shield = "none" };
         if (archery)
         {
             var bow = Troops.Get("longbowmen");
@@ -64,13 +68,21 @@ public sealed partial class Campaign
             enemies.Add(new Company(troop, 2, "infantry", -1, "Yard Pit Fighters", 85));
         }
 
+        var mine = new List<Company>();
+        if (sig is { Foes: > 1 } or { Allies: > 0 })
+        {
+            string troop = Armies.LineTroop("infantry", Math.Clamp(2 + Captain.Level / 3, 2, 4), Math.Max(0, s.Faction));
+            if (sig.Foes > 1) enemies.Add(new Company(troop, sig.Foes - 1, "infantry", -1, "Yard Fighters", 85));
+            if (sig.Allies > 0) mine.Add(new Company(troop, sig.Allies, "infantry", -1, "Your Side", 90));
+        }
+
         int mePal = PlayerPalette, foePal = Style.PaletteOf(s.Faction);
         if (foePal == mePal) foePal = 3;
 
         var opts = new BattleOptions
         {
             Tournament = true,
-            Duel = !brawl,
+            Duel = !brawl, // a signature bout of several a side still lines up face to face (SetupDuel)
             DuelMounted = mounted,
             NoRout = true,
             Cap = 20,
@@ -79,13 +91,16 @@ public sealed partial class Campaign
             EnemyLeader = foeLeader,
             EnemyVoice = partner != null ? VoiceProfile.ForCharacter(partner) : null,
             EnemyDamage = Settings.Current.EnemyDamage,
-            Ground = TerrainParams.Lists,
+            Ground = TerrainParams.Lists with { Look = yard.Look },
             Weather = new Weather(13),
             Palette = new[] { mePal, foePal },
-            ArenaMode = mounted ? "joust" : archery ? "archery" : "lists",
+            ArenaMode = mounted && !archery ? "joust" : archery ? "archery" : "lists",
+            ArenaPeople = people,
+            RingRadius = sig?.Ring ?? 0, SquareRing = sig?.SquareRing ?? false, YieldBelow = sig?.YieldBelow ?? 0, SunSap = sig?.SunSap ?? 0,
         }.WithCaptain(Captain);
 
-        if (mounted && opts.PlayerMount == null) opts.PlayerMount = Mount.Courser;
+        if (mounted) { opts.PlayerMount ??= Mount.Courser; opts.PlayerOnFoot = false; } // a horse is lent for the tilt
+        if (sig?.NoShield == true && opts.PlayerType != null) { opts.PlayerType = opts.PlayerType.Clone(); opts.PlayerType.Look = opts.PlayerType.Look with { Shield = "none" }; }
         if (archery && opts.PlayerType != null && opts.PlayerType.Range <= 0)
         {
             var bow = Troops.Get("longbowmen");
@@ -97,7 +112,7 @@ public sealed partial class Campaign
         string label = mode switch
         {
             "spar" => partner != null ? $"Sparring {partner.Name}" : $"Yard Master of {s.Name}",
-            "tilt" => $"Tilt Master of {s.Name}",
+            "signature" => $"{Cased(yard.Bout)} at {s.Name}",
             "archery" => $"Archery Bout at {s.Name}",
             _ => $"Pit Brawl at {s.Name}",
         };
@@ -108,17 +123,23 @@ public sealed partial class Campaign
             Activity = "arena",
             ActivityId = s.Id,
             ActivityTag = partner != null ? $"{mode}:{partner.Id}" : mode,
-            Player = new ArmySpec(Me.Name, 0, new List<Company>()),
+            Player = new ArmySpec(Me.Name, 0, mine),
             Enemy = new ArmySpec(label, 0, enemies),
             Options = opts,
         };
     }
 
+    static string Cased(string caps) => System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(caps.ToLowerInvariant());
+
+    /// The skill a bout in this place trains and is judged by.
+    static string BoutSkill(Settlement? s, string mode) =>
+        mode == "archery" ? "Bowcraft" : mode == "signature" && s != null ? ArenaDef.Of(Factions.PeopleOf(s.Culture)).Skill : "Arms";
+
     /// Headless resolve for practice arena bouts (tests & quick training).
     public BattleReport AutoResolveArena(Settlement s, string mode, int partnerCharId = -1)
     {
         var setup = PrepareArenaBout(s, mode, partnerCharId);
-        float stat = mode == "tilt" ? Skill("Riding") : mode == "archery" ? Skill("Bowcraft") : Skill("Arms");
+        float stat = Skill(BoutSkill(s, mode));
         bool won = WorldRng.Chance(Math.Clamp(0.45f + stat / 140f, 0.2f, 0.85f));
         return FinishArenaBout(new BattleResult(won ? 0 : 1, 0, new List<CompanyResult>(), LeaderFate.Unhurt, LeaderFate.Unhurt, 0), setup);
     }
@@ -132,8 +153,8 @@ public sealed partial class Campaign
         var s = SettlementById(setup.ActivityId);
         var skillsBefore = new Dictionary<string, float>(Captain.Skills);
 
-        if (mode == "tilt") Practise("Riding", won ? 3.0f : 1.5f);
-        else if (mode == "archery") Practise("Bowcraft", won ? 3.0f : 1.5f);
+        string skill = BoutSkill(s, mode);
+        if (skill != "Arms") Practise(skill, won ? 3.0f : 1.5f);
         else Practise("Arms", (won ? 2.5f : 1.2f) + (r.Parries + r.Ripostes) * 0.15f);
 
         float coin = 0, renown = 0;
@@ -161,7 +182,7 @@ public sealed partial class Campaign
         {
             S.ArenaPaidAt[s.Id] = (float)S.Hours + PitCooldownHours;
             if (won) { coin = 35; S.Gold += coin; renown = 1; Captain.Renown += renown; }
-            LogYours($"You finish {(mode == "tilt" ? "a mounted tilt drill" : "an archery bout")} at {s.Name}.");
+            LogYours($"You finish {(mode == "signature" ? ArenaDef.Of(Factions.PeopleOf(s.Culture)).Bout.ToLowerInvariant() : "an archery bout")} at {s.Name}.");
         }
 
         Report = new BattleReport(won, setup.EnemyName, new List<CompanyReport>(), coin, 0, 0, renown, 0, LeaderFate.Unhurt)

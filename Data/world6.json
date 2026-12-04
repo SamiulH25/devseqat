@@ -1,8 +1,8 @@
 {
   "version": 2,
   "title": "Roven (4x draft)",
-  "revision": 4,
-  "updated": "2026-11-24",
+  "revision": 5,
+  "updated": "2026-12-03",
   "source": "4x draft of Data/world.json revision 17: every place and line at 4x, ridges 4x wide, rivers 1.5x, lakes 4x (docs/pre-demo/WORLD_SCALE.md); revision 4: the WS1 redraw (more provinces, wild land, inns, toll bridges)",
   "extent": 2480,
   "warp": 4,
@@ -870,7 +870,7 @@
     },
     {
       "id": 94,
-      "name": "Orvalle",
+      "name": "Orvik",
       "kind": "Coast",
       "realm": 0,
       "x": -1866,
@@ -2230,7 +2230,7 @@
   "settlements": [
     {
       "id": 0,
-      "name": "Orvalle",
+      "name": "Orvik",
       "kind": "town",
       "realm": 2,
       "culture": "northern",
@@ -2241,7 +2241,7 @@
     },
     {
       "id": 1,
-      "name": "Esterel",
+      "name": "Eskeheim",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -2251,7 +2251,7 @@
     },
     {
       "id": 2,
-      "name": "Champvert",
+      "name": "Grenvang",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -2261,7 +2261,7 @@
     },
     {
       "id": 3,
-      "name": "Montfaucon",
+      "name": "Falkberg",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -2562,7 +2562,7 @@
     },
     {
       "id": 32,
-      "name": "Heronval",
+      "name": "Hegredal",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -2582,7 +2582,7 @@
     },
     {
       "id": 34,
-      "name": "Givenchy",
+      "name": "Geirstad",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -2757,7 +2757,7 @@
     },
     {
       "id": 51,
-      "name": "Fougeray",
+      "name": "Furuvik",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -3557,7 +3557,7 @@
     },
     {
       "id": 129,
-      "name": "Sabliere",
+      "name": "Sandnes",
       "kind": "castle",
       "realm": 2,
       "culture": "northern",
@@ -3660,7 +3660,7 @@
     },
     {
       "id": 139,
-      "name": "Marrakin",
+      "name": "Marat Kol",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -4277,7 +4277,7 @@
     },
     {
       "id": 199,
-      "name": "Aghmat",
+      "name": "Aksai",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4547,7 +4547,7 @@
     },
     {
       "id": 225,
-      "name": "Pitlochry",
+      "name": "Temir Bulak",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4703,7 +4703,7 @@
     },
     {
       "id": 240,
-      "name": "Sunstone",
+      "name": "Altyn Tobe",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -4714,7 +4714,7 @@
     },
     {
       "id": 241,
-      "name": "Ashcroft",
+      "name": "Kok Ozen",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4724,7 +4724,7 @@
     },
     {
       "id": 242,
-      "name": "Gloryhold",
+      "name": "Altan Ordu",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4734,7 +4734,7 @@
     },
     {
       "id": 243,
-      "name": "Lumenhold",
+      "name": "Nur Kala",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4785,7 +4785,7 @@
     },
     {
       "id": 248,
-      "name": "Tengri Kul",
+      "name": "Tyrsborg",
       "kind": "town",
       "realm": 2,
       "culture": "northern",
@@ -4806,7 +4806,7 @@
     },
     {
       "id": 250,
-      "name": "Yurt Jol",
+      "name": "Jotunby",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -4816,7 +4816,7 @@
     },
     {
       "id": 251,
-      "name": "Emberkirk",
+      "name": "Ulan Jar",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -4838,7 +4838,7 @@
     },
     {
       "id": 253,
-      "name": "Brightmoor",
+      "name": "Sary Dala",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4848,7 +4848,7 @@
     },
     {
       "id": 254,
-      "name": "Ashkeep",
+      "name": "Kul Saray",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4909,7 +4909,7 @@
     },
     {
       "id": 260,
-      "name": "Al-Mansura",
+      "name": "Mansur Tobe",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4970,7 +4970,7 @@
     },
     {
       "id": 266,
-      "name": "Ilkley",
+      "name": "Ilek",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -4981,7 +4981,7 @@
     },
     {
       "id": 267,
-      "name": "Newark",
+      "name": "Nogai Bel",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -4991,7 +4991,7 @@
     },
     {
       "id": 268,
-      "name": "Elmsley",
+      "name": "Elek Su",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5001,7 +5001,7 @@
     },
     {
       "id": 269,
-      "name": "Otley",
+      "name": "Otar",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5011,7 +5011,7 @@
     },
     {
       "id": 270,
-      "name": "Litany",
+      "name": "Dombra Tash",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -5022,7 +5022,7 @@
     },
     {
       "id": 271,
-      "name": "Sunhallow",
+      "name": "Kunes",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5032,7 +5032,7 @@
     },
     {
       "id": 272,
-      "name": "Charnel Gate",
+      "name": "Kara Kapka",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5042,7 +5042,7 @@
     },
     {
       "id": 273,
-      "name": "Sext Tower",
+      "name": "Toghan Kala",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5104,7 +5104,7 @@
     },
     {
       "id": 279,
-      "name": "Shymkol",
+      "name": "Skeldal",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -5165,7 +5165,7 @@
     },
     {
       "id": 285,
-      "name": "Norrvik",
+      "name": "Naran Ul",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5226,7 +5226,7 @@
     },
     {
       "id": 291,
-      "name": "Khovd Su",
+      "name": "Kvitnes",
       "kind": "town",
       "realm": 2,
       "culture": "northern",
@@ -5247,7 +5247,7 @@
     },
     {
       "id": 293,
-      "name": "Ak Kurgan",
+      "name": "Askerud",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -5267,7 +5267,7 @@
     },
     {
       "id": 295,
-      "name": "Ludlow",
+      "name": "Lugan",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -5279,7 +5279,7 @@
     },
     {
       "id": 296,
-      "name": "Walsham",
+      "name": "Balkash",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5309,7 +5309,7 @@
     },
     {
       "id": 299,
-      "name": "Wakeley",
+      "name": "Uil Su",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5319,7 +5319,7 @@
     },
     {
       "id": 300,
-      "name": "Yeadon",
+      "name": "Yedi Kuduk",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5341,7 +5341,7 @@
     },
     {
       "id": 302,
-      "name": "Uppingham",
+      "name": "Ordos Kol",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5351,7 +5351,7 @@
     },
     {
       "id": 303,
-      "name": "Alnwick",
+      "name": "Alakol",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5609,7 +5609,7 @@
     },
     {
       "id": 328,
-      "name": "Esil",
+      "name": "Eidsby",
       "kind": "village",
       "realm": 2,
       "culture": "northern",
@@ -5639,7 +5639,7 @@
     },
     {
       "id": 331,
-      "name": "Selby",
+      "name": "Sarysu",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -5650,7 +5650,7 @@
     },
     {
       "id": 332,
-      "name": "Morley",
+      "name": "Mergen",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5660,7 +5660,7 @@
     },
     {
       "id": 333,
-      "name": "Wroxley",
+      "name": "Tarbagan",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5670,7 +5670,7 @@
     },
     {
       "id": 334,
-      "name": "Glossop",
+      "name": "Kapchagai",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5783,7 +5783,7 @@
     },
     {
       "id": 345,
-      "name": "Kirkby",
+      "name": "Kobda",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5793,7 +5793,7 @@
     },
     {
       "id": 346,
-      "name": "Penrith",
+      "name": "Targyn",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -5906,7 +5906,7 @@
     },
     {
       "id": 357,
-      "name": "Hexham",
+      "name": "Karakol",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6000,7 +6000,7 @@
     },
     {
       "id": 366,
-      "name": "Kendal",
+      "name": "Kendyr",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6010,7 +6010,7 @@
     },
     {
       "id": 367,
-      "name": "Ulverston",
+      "name": "Ulgen Tash",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6020,7 +6020,7 @@
     },
     {
       "id": 368,
-      "name": "Fenwick",
+      "name": "Zaisan",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -6031,7 +6031,7 @@
     },
     {
       "id": 369,
-      "name": "Skelton",
+      "name": "Sauran",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6041,7 +6041,7 @@
     },
     {
       "id": 370,
-      "name": "Wetherby",
+      "name": "Otrar",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6185,7 +6185,7 @@
     },
     {
       "id": 384,
-      "name": "Ixworth",
+      "name": "Kurchum",
       "kind": "castle",
       "realm": 4,
       "culture": "steppe",
@@ -6196,7 +6196,7 @@
     },
     {
       "id": 385,
-      "name": "Lambley",
+      "name": "Ayagoz",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6206,7 +6206,7 @@
     },
     {
       "id": 386,
-      "name": "Frodsham",
+      "name": "Turgen",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6216,7 +6216,7 @@
     },
     {
       "id": 387,
-      "name": "Eastwick",
+      "name": "Emba",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6934,7 +6934,7 @@
     },
     {
       "id": 453,
-      "name": "Moorwood",
+      "name": "Bogda Ul",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6974,7 +6974,7 @@
     },
     {
       "id": 457,
-      "name": "Larkley",
+      "name": "Larbek",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6984,7 +6984,7 @@
     },
     {
       "id": 458,
-      "name": "Keldbrook",
+      "name": "Kelte Mashat",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -6994,7 +6994,7 @@
     },
     {
       "id": 459,
-      "name": "Hartmere",
+      "name": "Argyn Su",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -7004,7 +7004,7 @@
     },
     {
       "id": 460,
-      "name": "Glenby",
+      "name": "Kerei Tobe",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -7024,7 +7024,7 @@
     },
     {
       "id": 462,
-      "name": "Fenstead",
+      "name": "Naiman Jar",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -7044,7 +7044,7 @@
     },
     {
       "id": 464,
-      "name": "Elmcroft",
+      "name": "Taraz",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -7054,7 +7054,7 @@
     },
     {
       "id": 465,
-      "name": "Dunthorpe",
+      "name": "Dungen",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -7064,7 +7064,7 @@
     },
     {
       "id": 466,
-      "name": "Calddale",
+      "name": "Kaldaman",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -7144,7 +7144,7 @@
     },
     {
       "id": 474,
-      "name": "Thornstead",
+      "name": "Torsai",
       "kind": "village",
       "realm": 4,
       "culture": "steppe",
@@ -7156,7 +7156,7 @@
   "sites": [
     {
       "id": 0,
-      "name": "Orvalle Mill",
+      "name": "Orvik Mill",
       "kind": "mill",
       "x": -1372.4,
       "y": -1280.4
@@ -7506,7 +7506,7 @@
     },
     {
       "id": 50,
-      "name": "Marrakin Stones",
+      "name": "Marat Kol Stones",
       "kind": "stones",
       "x": 1309.2,
       "y": -808
@@ -7793,14 +7793,14 @@
     },
     {
       "id": 91,
-      "name": "Tengri Kul Spring",
+      "name": "Tyrsborg Spring",
       "kind": "spring",
       "x": 807.6,
       "y": -996.8
     },
     {
       "id": 92,
-      "name": "Emberkirk Mill",
+      "name": "Ulan Jar Mill",
       "kind": "mill",
       "x": 687.2,
       "y": 459.2
@@ -7842,7 +7842,7 @@
     },
     {
       "id": 98,
-      "name": "Ilkley Spring",
+      "name": "Ilek Spring",
       "kind": "spring",
       "x": 1463.6,
       "y": 1446.4
@@ -7982,7 +7982,7 @@
     },
     {
       "id": 118,
-      "name": "Selby Stones",
+      "name": "Sarysu Stones",
       "kind": "stones",
       "x": 91.2,
       "y": 228.4
@@ -8136,7 +8136,7 @@
     },
     {
       "id": 140,
-      "name": "Ixworth Stones",
+      "name": "Kurchum Stones",
       "kind": "stones",
       "x": 225.6,
       "y": 191.2
@@ -8395,7 +8395,7 @@
     },
     {
       "id": 177,
-      "name": "Yam of Newark",
+      "name": "Yam of Nogai Bel",
       "kind": "inn",
       "x": 689,
       "y": -498.6
@@ -8409,7 +8409,7 @@
     },
     {
       "id": 179,
-      "name": "Yam of Gloryhold",
+      "name": "Yam of Altan Ordu",
       "kind": "inn",
       "x": 1545.5,
       "y": -884.6
@@ -8451,7 +8451,7 @@
     },
     {
       "id": 185,
-      "name": "Litany Bridge",
+      "name": "Dombra Tash Bridge",
       "kind": "toll",
       "x": 1333.1,
       "y": -260.8

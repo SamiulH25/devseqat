@@ -19,6 +19,8 @@ public sealed partial class WorldMap
     /// The layout built from the 4x draft, Data/world6.json, with its uplands and cliffs (docs/pre-demo/WORLD_SCALE.md WS2).
     /// Not yet what new campaigns get: the map's terrain and drawing at this size wait for WS4.
     public const int DraftLayout = 6;
+    /// Layout 7: the draft with its oddities mended (lakes off places and roads, sites ashore, ragged uplands, fields off slopes). Layout 6 stays for old saves.
+    public const int MendedLayout = 7;
     /// The seed every designed map's own noise uses (ground, hills, ponds, invented names): the same land for every campaign.
     public const int DesignSeed = 1105;
     /// The size of a cell of the province grid on a designed map (world units): 2 on layout 5; the draft's grid is as fine
@@ -166,15 +168,27 @@ public sealed partial class WorldMap
             m.Ridges.Add(new River(pts.ToArray(), r.Width * DesignScale, passes.ToArray(), 18 + rng.NextSingle() * 6) { Skip = d.Warp > 1 ? r.Width * DesignScale + 8 : 40 });
         }
         m.ridgeIndex = null;
-        foreach (var l in d.Lakes) m.Lakes.Add(new Lake(Drawn(l.X, l.Y), l.Radius * DesignScale, DesignSeed * 31 + l.Id));
+        foreach (var l in d.Lakes)
+        {
+            Vector2 at = Drawn(l.X, l.Y);
+            float radius = l.Radius * DesignScale;
+            if (layout >= MendedLayout) at = m.OffPlaces(at, radius);
+            m.Lakes.Add(new Lake(at, radius, DesignSeed * 31 + l.Id));
+        }
         DMark("rivers+hills+ridges+lakes");
         m.PlaceLakes(new Random(DesignSeed * 31 + 7), span, ponds: true);
         DMark("PlaceLakes(ponds)");
         m.LayRoads(true);
         DMark("LayRoads");
+        if (layout >= MendedLayout) // the roads are routed after the ponds are dug: a pond one still crosses is filled in
+        {
+            m.Lakes.RemoveAll(l => l.Radius < 4 && m.RoadDist(l.Center) < l.Radius + 1);
+            m.index = null;
+        }
         foreach (var s in d.Sites)
         {
             var pos = Drawn(s.X, s.Y);
+            if (layout >= MendedLayout && m.InSea(pos)) pos = m.OntoLand(pos);
             if (Campaign.RoadSiteKinds.Contains(s.Kind)) pos = m.Roadside(pos); // the roads were routed since they were drawn
             m.Sites.Add(new Site { Id = m.Sites.Count, Province = m.DesignProvinceAt(pos).Id, Kind = s.Kind, Pos = pos, Name = s.Name });
         }
@@ -260,6 +274,19 @@ public sealed partial class WorldMap
 
     /// The nearest point on land to p (p itself on land): the middle of the nearest land cell, a step further in so a
     /// party stopped there stands clear of the water's edge.
+    /// A drawn lake slid off any place it would drown (and off the road at its gate).
+    Vector2 OffPlaces(Vector2 at, float radius)
+    {
+        for (int i = 0; i < 4; i++)
+            foreach (var s in Settlements)
+            {
+                var away = at - s.Pos;
+                float need = radius * 1.3f + 16, d = away.Length();
+                if (d < need) at = s.Pos + (d > 0.1f ? away / d : Vector2.UnitX) * need;
+            }
+        return at;
+    }
+
     Vector2 OntoLand(Vector2 p)
     {
         int i = Cell(p, out _, out _);

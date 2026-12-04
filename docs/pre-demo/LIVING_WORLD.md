@@ -282,3 +282,11 @@ Turns static sites and generic bounties into tight personal skirmishes.
 2. **All combat rounds use real opponents (grounded Ironfield combat):** Rather than arcade target-shooting mini-entities, Naryn's Round 1 is a **Mounted Archery Skirmish** (horseback bow bout with blunted arrows vs steppe riders), and the Yard (`ARENA`) offers real **Sparring**, **Mounted Tilt Practice**, **Archery Bouts**, and **Yard Brawls** — using 100% real battle physics, 3D puppets, first/third-person camera, and deterministic `--selftest` parity.
 3. **Ruin Delves kept (no Tide Surges):** Major `ruin` and `battlefield` sites offer grounded small-squad fights (Captain + Companions + up to 6 Named Men vs Kobs, Draugs, or a Hollow Crown cell) — directly rewarding personal kit, Companions, Named Men, and Aura without any arcane Tide Surge mechanic.
 4. **Build order:** LW1 (Gatherings spine + AI lord travel) → LW2–LW3 (7-culture Tournaments + upgraded Lists arena) → LW4 (Practice Arena & Tavern Dice) → LW5–LW6 (Royal Hunts & Grand Feasts) → LW7–LW9 (Trade Fairs/Auctions/Smuggling, Relic Processions & Night Vigils, Ruin Delves & Named Manhunts) → LW10 (tests, UI shots, `tools/check.sh`).
+
+## Yards as built (2026-12-03)
+
+Every people has its own yard: scenery, ground and one signature bout (`Campaign/ArenaDefs.cs`), which replaces the old
+tilt drill everywhere but Brevon. Brawl, archery and spar are fought in all of them. Rules live in `BattleBout.cs`: a ring
+(driven past it while staggered, or stepping out yourself, loses; the AI is otherwise held inside), first blood at two
+thirds of strength, and a stamina ceiling that falls under the Qadiri sun. Tournaments use the host's scenery but keep
+their own formats. Not built: walls with collision, a crowd, yard-specific rewards.

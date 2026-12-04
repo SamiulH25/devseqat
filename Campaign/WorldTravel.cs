@@ -112,7 +112,8 @@ public sealed partial class WorldMap
     List<Vector2> Straighten(List<Vector2> pts, float roadBonus)
     {
         var along = new float[pts.Count]; // the path's own cost up to each point
-        for (int i = 1; i < pts.Count; i++) along[i] = along[i - 1] + LineCost(pts[i - 1], pts[i], roadBonus);
+        // A step of the path may clip a barred corner (infinite): priced high, or every later shortcut would pass against it.
+        for (int i = 1; i < pts.Count; i++) along[i] = along[i - 1] + MathF.Min(LineCost(pts[i - 1], pts[i], roadBonus), 40 * Vector2.Distance(pts[i - 1], pts[i]));
         var o = new List<Vector2>();
         int at = 0;
         while (at < pts.Count - 1)
@@ -120,7 +121,8 @@ public sealed partial class WorldMap
             int next = at + 1;
             for (int j = at + 2, misses = 0; j < pts.Count && misses < 12; j++)
             {
-                if (LineCost(pts[at], pts[j], roadBonus) <= (along[j] - along[at]) * 1.01f + 0.5f) { next = j; misses = 0; }
+                float line = LineCost(pts[at], pts[j], roadBonus);
+                if (float.IsFinite(line) && line <= (along[j] - along[at]) * 1.01f + 0.5f) { next = j; misses = 0; }
                 else misses++;
             }
             o.Add(pts[next]);

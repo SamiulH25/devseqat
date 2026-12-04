@@ -341,7 +341,7 @@ public static class Rules
         o.PlayerType = CaptainType(c);
         o.PlayerSide = c.Kit.Side != "" ? CaptainType(c, side: true) : null;
         o.PlayerMount = CaptainMount(c);
-        o.PlayerOnFoot = o.PlayerMount == null;
+        o.PlayerOnFoot |= o.PlayerMount == null; // a bout or vigil fought on foot stays on foot, horse or no
         return o;
     }
 

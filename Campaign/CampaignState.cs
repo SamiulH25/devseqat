@@ -1103,8 +1103,8 @@ public sealed class Balance
     /// Brigands near the player: the share of each day's bands raised near him, the min/max bands kept in his
     /// region, and how far "near" reaches in player sights (Campaign.BanditReach).
     public float BanditNearPlayer = 0.15f;
-    public int BanditNearMin = 2;
-    public int BanditNearMax = 4;
+    public int BanditNearMin = 5;
+    public int BanditNearMax = 7;
     public float BanditNearRange = 2.5f;
     /// Lords per faction and bandit bands are quoted per the original 26-province map and multiply by how much world there
     /// is (Campaign.LordsWanted, Campaign.BanditsWanted), so a realm has as many parties as its ground needs.

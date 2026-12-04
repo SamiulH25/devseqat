@@ -105,7 +105,7 @@ public sealed partial class WorldMap
     /// from WM4, 6 = the 4x draft with uplands and cliffs (docs/pre-demo/WORLD_SCALE.md), what new campaigns play on since 2026-11-24.
     /// Layouts 1-2 keep the three homes they were made with. `GeneratedLayout` is the newest map made from a seed: what
     /// `Generate` makes when no layout is named (the generator's own tests ask for it).
-    public const int LegacyLayout = 0, GeneratedLayout = 4, CurrentLayout = DraftLayout;
+    public const int LegacyLayout = 0, GeneratedLayout = 4, CurrentLayout = MendedLayout;
     /// The three realms' homes (x, z, reach) on layout 1-2 maps, as factions.json had them before the realms became seven.
     static readonly (float X, float Z, float Reach)[] ThreeRealmHomes = { (-0.8f, 0.45f, 0), (0.8f, 0.45f, 0), (0, -0.85f, -20) };
     public int Layout;
@@ -113,7 +113,7 @@ public sealed partial class WorldMap
     /// `realms` = how many data realms the map shares out (a save's DataRealms; 0 = all of them, as a new campaign has).
     public static WorldMap Generate(int seed, float extent = Extent, int layout = GeneratedLayout, int realms = 0)
     {
-        if (layout >= DesignLayout) return layout >= DraftLayout ? FromDesign(WorldDesign.Draft(), realms, DraftLayout) // layout 6: the 4x draft (WS2)
+        if (layout >= DesignLayout) return layout >= DraftLayout ? FromDesign(WorldDesign.Draft(), realms, layout) // layout 6: the 4x draft (WS2)
             : FromDesign(WorldDesign.Get(), realms); // layout 5: the drawn world (WorldDesigned.cs)
         var m = new WorldMap(seed) { ExtentUsed = extent, Layout = layout };
         int realmCount = layout < 3 ? 3 : realms > 0 ? Math.Min(realms, Factions.All.Count) : Factions.All.Count;

@@ -102,7 +102,7 @@ public sealed partial class WorldMap
             var at = centre + PlacePlan.Dir(a) * ((nomads ? 3.4f : 3.8f) + r.NextSingle() * 1.6f + MathF.Min(2.5f, tries / 40f));
             reach = R + 1.8f + MathF.Min(2.5f, tries / 40f);
             var lot = House(at, Vector2.Normalize(centre - at + new Vector2(1e-5f, 0))) with { Use = LotUse.Suburb };
-            if (Fits(lot)) lots.Add(lot);
+            if (Fits(lot) && LotClear(lot)) lots.Add(lot);
         }
         return p with { Lots = lots.ToArray(), Square = centre };
     }

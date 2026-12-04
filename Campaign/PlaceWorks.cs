@@ -164,7 +164,7 @@ public sealed partial class WorldMap
         {
             foreach (var c in lot.Corners.Append(lot.Pos))
                 if (Wet(c, 0.25f) || OnRoad(clear, c, 0.8f) || InRing(ring, c) || RingDist(ring, c) < 0.9f || !Owns(p, near, c)) return false;
-            return !lots.Any(o => o.W > 0 && Lot.Overlap(o, lot, 0.1f));
+            return LotClear(lot) && !lots.Any(o => o.W > 0 && Lot.Overlap(o, lot, 0.1f));
         }
         foreach (var (pts, half) in roads.OrderByDescending(x => x.Half))
         {

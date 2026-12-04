@@ -36,7 +36,7 @@ public sealed partial class WorldMap
         foreach (var u in d.Uplands)
         {
             var pts = u.Points.Select(Drawn).ToArray();
-            uplands.Add(new UplandArea(pts, u.Kind, u.Height, SkirtOf(u.Kind), Bound(pts, -RagAmp - 1), Bound(pts, RagAmp + 1)));
+            uplands.Add(new UplandArea(pts, u.Kind, u.Height, SkirtOf(u.Kind), Bound(pts, -RagReach - 1), Bound(pts, RagReach + 1)));
         }
     }
 
@@ -49,9 +49,18 @@ public sealed partial class WorldMap
 
     /// Where (x, z) is looked up in the relief: the point moved by a smooth noise (uplands and cliffs both, so a cliff stays on
     /// its plateau's rim). Anything asking "which side of a cliff" (WS3) asks it of this point.
-    public Vector2 Ragged(float x, float z) => new(
-        x + Terrain.Noise(x * 0.012f, z * 0.012f, Seed + 31) * RagAmp,
-        z + Terrain.Noise(x * 0.012f, z * 0.012f, Seed + 32) * RagAmp);
+    public Vector2 Ragged(float x, float z)
+    {
+        var p = new Vector2(
+            x + Terrain.Noise(x * 0.012f, z * 0.012f, Seed + 31) * RagAmp,
+            z + Terrain.Noise(x * 0.012f, z * 0.012f, Seed + 32) * RagAmp);
+        if (Layout >= MendedLayout) // a longer wander, so a rim drawn as one straight stroke bows in and out
+            p += new Vector2(Terrain.Noise(x * 0.005f, z * 0.005f, Seed + 33), Terrain.Noise(x * 0.005f, z * 0.005f, Seed + 34)) * LongRag;
+        return p;
+    }
+
+    const float LongRag = 18;
+    float RagReach => Layout >= MendedLayout ? RagAmp + LongRag : RagAmp;
 
     /// Terrain's noise (-1 to 1) as 0 to 1.
     static float Unit01(float x, float z, int seed) => (Terrain.Noise(x, z, seed) + 1) * 0.5f;
@@ -172,7 +181,7 @@ public sealed partial class WorldMap
         {
             if (faceTiles != null) return faceTiles;
             var keys = new HashSet<long>();
-            float pad = FaceFar + RagAmp * 1.5f;
+            float pad = FaceFar + RagReach * 1.5f;
             foreach (var c in cliffs)
                 for (int i = 1; i < c.Points.Length; i++)
                 {
@@ -218,8 +227,8 @@ public sealed partial class WorldMap
     {
         if (cliffs.Count == 0) return false;
         // Most ways are nowhere near a cliff: a box test first.
-        var lo = Vector2.Min(a, b) - new Vector2(FaceFar + RagAmp * 1.5f);
-        var hi = Vector2.Max(a, b) + new Vector2(FaceFar + RagAmp * 1.5f);
+        var lo = Vector2.Min(a, b) - new Vector2(FaceFar + RagReach * 1.5f);
+        var hi = Vector2.Max(a, b) + new Vector2(FaceFar + RagReach * 1.5f);
         bool near = false;
         foreach (var c in cliffs)
             if (hi.X >= c.Min.X + c.Reach && lo.X <= c.Max.X - c.Reach && hi.Y >= c.Min.Y + c.Reach && lo.Y <= c.Max.Y - c.Reach) { near = true; break; }

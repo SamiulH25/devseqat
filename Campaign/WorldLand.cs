@@ -41,11 +41,11 @@ public sealed partial class WorldMap
                 var half = new Vector2(cw * (0.3f + rng.NextSingle() * 0.17f), ch * (0.3f + rng.NextSingle() * 0.15f));
                 float turn = (rng.NextSingle() - 0.5f) * 0.3f;
                 var plot = new FieldPlot(c, new Vector2(axis.X * MathF.Cos(turn) - axis.Y * MathF.Sin(turn), axis.X * MathF.Sin(turn) + axis.Y * MathF.Cos(turn)), half, FieldKind.Grain, 0, rng.Next());
-                if (!FieldClear(plot, s))
+                if (!FieldClear(plot, s) || Steep(plot))
                 {
                     // A road or a stream through the cell: keep whichever half of it is clear.
                     var halves = new[] { -1f, 1f }.Select(side => plot with { Center = c + axis * side * cw * 0.25f, Half = new Vector2(cw * 0.2f, half.Y) })
-                        .Where(h => FieldClear(h, s)).ToList();
+                        .Where(h => FieldClear(h, s) && !Steep(h)).ToList();
                     if (halves.Count == 0) continue;
                     plot = halves[rng.Next(halves.Count)];
                 }
@@ -66,6 +66,15 @@ public sealed partial class WorldMap
             }
         }
         return plots;
+    }
+
+    /// On the mended map a crop is not laid over a bank: a flat plot on a slope reads as a floating slab.
+    bool Steep(FieldPlot f)
+    {
+        if (Layout < MendedLayout) return false;
+        Vector2 a = f.Axis * f.Half.X, b = new Vector2(-f.Axis.Y, f.Axis.X) * f.Half.Y;
+        var h = new[] { f.Center, f.Center + a + b, f.Center + a - b, f.Center - a + b, f.Center - a - b }.Select(p => Relief(p.X, p.Y)).ToList();
+        return h.Max() - h.Min() > 2;
     }
 
     static int BitCount(int m) => System.Numerics.BitOperations.PopCount((uint)m);

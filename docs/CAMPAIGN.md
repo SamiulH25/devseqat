@@ -452,7 +452,7 @@ build differs:
   (Mercenary Band → Lord of War) that both panels show. (Since overhaul step F5 the title is the career rank, Free Company → King.)
 - **Brigand pressure.** `BanditsMax` is 80 and `BanditSpawnsPerDay` is 5 (`BanditSpawnChance` 0.95 each) while below that cap, so
   the roads fill with bands quickly. Half of each day's bands (`BanditNearPlayer`) come up at a village just past the player's
-  sight and within `BanditNearRange` sights of him, and his country is topped up to `BanditNearMin` (3) bands a day even past the cap
+  sight and within `BanditNearRange` sights of him, and his country is topped up to `BanditNearMin` (5) bands, on day 1 and every day after, even past the cap
   (`Campaign.BanditVillage`, `BanditsNearPlayer`), so there is always a fight within reach. Both counts scale with `WorldMap.ProvinceScale`: the numbers in `Data/campaign.json` are quoted
   against the original 26-province map, so on the 60-province map the world holds around 190 bands (`Campaign.BanditsWanted`).
   A roaming band within `BanditReach` of you is mustered against your party (`Campaign/BanditMuster.cs`): its men cost 1.5 times what

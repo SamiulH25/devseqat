@@ -310,12 +310,13 @@ public sealed partial class Campaign
             Weather = new Weather(13, 0, 0, people == "northern" && Winter),
             Palette = new[] { mePal, foePal },
             ArenaMode = rd.Mode,
+            ArenaPeople = people,
             SpectatorArms = specArms,
         }.WithCaptain(Captain);
 
         // Enforce format rules on captain kit (shieldless for Vespra/Skar R2/Naryn R2; horse + bow for Naryn R1; mount for jousts).
         if (rd.NoShield && opts.PlayerType != null) { opts.PlayerType = opts.PlayerType.Clone(); opts.PlayerType.Look = opts.PlayerType.Look with { Shield = "none" }; }
-        if (rd.Mounted && opts.PlayerMount == null) opts.PlayerMount = Mount.Courser;
+        if (rd.Mounted) { opts.PlayerMount ??= Mount.Courser; opts.PlayerOnFoot = false; } // a horse is lent for the lists
         if (rd.Archery && opts.PlayerType != null && opts.PlayerType.Range <= 0)
         {
             var bow = Troops.Get("steppe_bows");
