@@ -1,44 +1,76 @@
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace Ironfield;
 
-/// Drawing a sea battle (docs/post-demo/NAVAL.md NV0): the swell and plain decks, rebuilt each frame into the men's own pass.
-/// shortcut: a lit placeholder, not the ships; the cog's mesh and a water shader come with NV5.
+/// Drawing a sea battle (docs/post-demo/NAVAL.md): the swell through the world's water shader, and plain decks, rebuilt each frame.
 sealed partial class BattleScreen
 {
-    // Alpha 0: the men's shader reads a colour's alpha as its surface pattern and metal, not as see-through.
-    static readonly Color SeaDeepCol = new(36, 78, 104, 0), SeaCrestCol = new(78, 128, 146, 0), DeckCol = new(176, 141, 92, 0), DeckAltCol = new(154, 122, 78, 0),
+    // Alpha 0 on the timber: the men's shader reads a colour's alpha as its surface pattern and metal, not as see-through.
+    static readonly Color SeaCol = new(52, 88, 112), SeaCrestCol = new(78, 128, 146, 0), DeckCol = new(176, 141, 92, 0), DeckAltCol = new(154, 122, 78, 0),
         HullCol = new(84, 56, 36, 0), RailCol = new(59, 40, 25, 0), PlankCol = new(133, 96, 60, 0);
 
-    void DrawSea3D()
+    readonly Verts<VertexPNCT> seaWater = new();
+
+    /// The swell as a mesh for the world's water shader: tagged as still water with x = 4.9, which marks open sea
+    /// (world.glsl); alpha under 1 is foam on the crest.
+    void BuildSeaWater()
     {
         if (battle.Sea is not { } sea) return;
-        const float step = 3, half = 96, far = 288, big = 24;
+        const float step = 3, half = 96, far = 288, big = 24, horizon = 900;
         var mid = command ? camFocus : battle.Player.Pos;
         var o = new Vector2(MathF.Round(mid.X / big) * big, MathF.Round(mid.Y / big) * big); // the fine water follows you
-        Vector3 W(float x, float z) => new(x, sea.Height(new(x, z), battle.Time), z);
-        void Water(float x, float z, float step)
+        var uv = new Vector2(4.9f, -10);
+        float amp = MathF.Max(0.15f, sea.State * Sea.Swell);
+        seaWater.N = 0;
+        VertexPNCT At(float x, float z)
         {
-                Vector3 a = W(x, z), b = W(x + step, z), c = W(x + step, z + step), d = W(x, z + step);
-                var n = Vector3.Normalize(Vector3.Cross(c - a, b - d));
-                if (n.Y < 0) n = -n;
-                float up = (a.Y + c.Y) * 0.5f / MathF.Max(0.15f, sea.State * Sea.Swell); // -1.5 in a trough to 1.5 on a crest
-                var col = Color.Lerp(SeaDeepCol, SeaCrestCol, MathHelper.Clamp(0.4f + up * 0.35f, 0, 1));
-                if (step < 4 && up > 1.1f) col = Color.Lerp(col, FoamCol, MathHelper.Clamp((up - 1.1f) * 0.9f, 0, 0.55f)); // the crests break white
-                Quad3D(a, b, c, d, n, col);
+            var p = new Vector2(x, z);
+            float h = sea.Height(p, battle.Time);
+            var n = new Vector3(h - sea.Height(p + new Vector2(0.5f, 0), battle.Time), 0.5f, h - sea.Height(p + new Vector2(0, 0.5f), battle.Time));
+            var col = SeaCol;
+            col.A = (byte)(255 * (1 - MathHelper.Clamp((h / amp - 0.9f) * 0.9f, 0, 0.6f))); // the crests break white
+            return new(new Vector3(x, h, z), Vector3.Normalize(n), col, uv);
         }
+        void Tri(VertexPNCT a, VertexPNCT b, VertexPNCT c) { seaWater.Add(a); seaWater.Add(b); seaWater.Add(c); }
+        void Quad(VertexPNCT a, VertexPNCT b, VertexPNCT c, VertexPNCT d) { Tri(a, b, c); Tri(a, c, d); }
+        void Water(float x, float z, float step) => Quad(At(x, z), At(x + step, z), At(x + step, z + step), At(x, z + step));
         for (float x = o.X - half; x < o.X + half; x += step)
             for (float z = o.Y - half; z < o.Y + half; z += step) Water(x, z, step);
         for (float x = o.X - far; x < o.X + far; x += big)
             for (float z = o.Y - far; z < o.Y + far; z += big)
                 if (x < o.X - half || x >= o.X + half || z < o.Y - half || z >= o.Y + half) Water(x, z, big);
+        // Skirts close the cracks between the fine water and the coarse.
         for (float s = -half; s < half; s += step)
             foreach (var (p, q) in new[] { (new Vector2(s, -half), new Vector2(s + step, -half)), (new Vector2(s, half), new Vector2(s + step, half)),
                 (new Vector2(-half, s), new Vector2(-half, s + step)), (new Vector2(half, s), new Vector2(half, s + step)) })
             {
-                Vector3 a = W(o.X + p.X, o.Y + p.Y), b = W(o.X + q.X, o.Y + q.Y), down = new(0, -3, 0);
-                Quad3D(a, b, b + down, a + down, Vector3.UnitY, SeaDeepCol);
+                VertexPNCT a = At(o.X + p.X, o.Y + p.Y), b = At(o.X + q.X, o.Y + q.Y), c = b, d = a;
+                c.Position.Y -= 3; d.Position.Y -= 3;
+                Quad(a, b, c, d);
             }
+        // One flat sheet under the deepest trough carries the water on to the horizon.
+        VertexPNCT Flat(float x, float z) => new(new Vector3(o.X + x, -1.6f * amp, o.Y + z), Vector3.Up, SeaCol, uv);
+        Quad(Flat(-horizon, -horizon), Flat(horizon, -horizon), Flat(horizon, horizon), Flat(-horizon, horizon));
+    }
+
+    void DrawSeaWater(Shading sh, bool shadows, bool depthOnly)
+    {
+        var gd = GraphicsDevice;
+        gd.RasterizerState = RasterizerState.CullNone;
+        gd.BlendState = depthOnly ? Shading.DepthOnlyBlend : BlendState.Opaque;
+        gd.DepthStencilState = DepthStencilState.Default;
+        sh.Setup(sh.World, view * proj, eye, realTime, shadows, 0.15f + sh.ShadowTexelMetres);
+        sh.World.CurrentTechnique = sh.World.Techniques["Foliage"]; // the water branch lives there
+        sh.World.CurrentTechnique.Passes[0].Apply();
+        seaWater.Draw(gd, PrimitiveType.TriangleList, seaWater.N / 3);
+    }
+
+    /// The ships and what is on the sea, solid and lit, in the men's own pass.
+    /// shortcut: plain hulls, not the cog and longship meshes; those come with NV5.
+    void DrawSea3D()
+    {
+        if (battle.Sea is not { } sea) return;
         foreach (var v in battle.Vessels)
             if (v.Afloat) { Hull3D(v); Sail3D(v); }
         DrawSeaFx(sea);
@@ -99,5 +131,10 @@ sealed partial class BattleScreen
     }
 
     /// IRONFIELD_SHOTS_FROM=sea: the quick battle's sea fight.
-    void SeaScene() => BeginQuickBattle(QuickBattleConfig.FromPreset("SEA FIGHT", 3));
+    void SeaScene()
+    {
+        var cfg = QuickBattleConfig.FromPreset("SEA FIGHT", 3);
+        if (float.TryParse((Environment.GetEnvironmentVariable("IRONFIELD_WEATHER") ?? "").Split(',')[0], System.Globalization.CultureInfo.InvariantCulture, out var hour)) cfg.Hour = hour;
+        BeginQuickBattle(cfg);
+    }
 }

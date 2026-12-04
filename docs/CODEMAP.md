@@ -118,9 +118,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BannerShapes.cs (256 lines)
 - **BannerShapes** (class, L9): Has:112, Get:113, readonly:114, Load:120, Add:151, Ordinaries:154, Bayer:208, Bayer:209, Parse:211, Smooth:239
 
-## BannerStage.cs (92 lines)
+## BannerStage.cs (94 lines)
 - **BannerStage** (class, L8): Want:17, Render:23
-- **Clipboard** (class, L68): Load:71, Fn:78, SetText:80, GetText:81, FreeText:82, Set:84, Get:85
+- **Clipboard** (class, L70): Load:73, Fn:80, SetText:82, GetText:83, FreeText:84, Set:86, Get:87
 
 ## BannerWorkshop.cs (392 lines)
 - **BannerWorkshop** (class, L10): U:36, Load:40, Show:41, Edit:44, EditLayer:56, Undo:58, Redo:59, Hit:61, Draw:66, Tile:97, Stage:109, CanvasPanel:133, Take:167, Handles:181, Pick:258, Line:281, Dot:291, Brush:300, Publish:355, Dab:357, Flood:371
@@ -361,8 +361,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Debris.cs (243 lines)
 - **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
 
-## BattleScreen.Draw.cs (1600 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:226, Total3DInstances:227, DrawBlobs:229, EaseFacings:271, Spray:287, SprayCone:300, Effects:315, AtmosphereFx:387, GroundSteps:433, BuildSprites:513, GatherArms:791, ArmsCell:799, EnsureSkinned:806, DrawUnits3D:814, LensFill:887, SpriteStates:890, DrawSpritesBasic:898, DrawSpritesShaded:908, DrawSoft:919, Line:933, G:934, OrderArrows:943, OrderArrowLines:945, FortressPointRings:961, Ring:972, DashedRing:983, SelectionBox:998, Band:1031, BeamQuad:1053, BattleTutorialRibbon:1079, TorchRow:1098, Precipitation:1108, Fall:1119, StakePoles:1142, units3DSink:1180, Stakes:1182, SpellColor:1217, Spells:1223, AuraGlow:1239, ChampionGlow:1248, PlayerGlow:1261, RouteDots:1276, PlanHook:1289, DrawLines:1319, Quad3:1454, DrawFootprintDisc:1461, DrawFormationFootprints:1476, DrawCommandBanner:1500
+## BattleScreen.Draw.cs (1607 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:233, Total3DInstances:234, DrawBlobs:236, EaseFacings:278, Spray:294, SprayCone:307, Effects:322, AtmosphereFx:394, GroundSteps:440, BuildSprites:520, GatherArms:798, ArmsCell:806, EnsureSkinned:813, DrawUnits3D:821, LensFill:894, SpriteStates:897, DrawSpritesBasic:905, DrawSpritesShaded:915, DrawSoft:926, Line:940, G:941, OrderArrows:950, OrderArrowLines:952, FortressPointRings:968, Ring:979, DashedRing:990, SelectionBox:1005, Band:1038, BeamQuad:1060, BattleTutorialRibbon:1086, TorchRow:1105, Precipitation:1115, Fall:1126, StakePoles:1149, units3DSink:1187, Stakes:1189, SpellColor:1224, Spells:1230, AuraGlow:1246, ChampionGlow:1255, PlayerGlow:1268, RouteDots:1283, PlanHook:1296, DrawLines:1326, Quad3:1461, DrawFootprintDisc:1468, DrawFormationFootprints:1483, DrawCommandBanner:1507
 
 ## BattleScreen.Effects.cs (634 lines)
 - **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:147, MotionSmear:169, DrawKillOverlay:183, Kick:212, Shake:215, AddMark:232, LeaveMarks:242, BloodSplatTexture:272, DrawMarks:324, DrawBloodSplats:338, Stamp:405, Trample:414, MenMap:432, TrampleTexture:455, RearOf:472, BannerFalls:494, DrawFallingBanners:505, ResetCombatFx:526, AddSparkFlash:528, TrackSlashes:542, DrawCombatFx:565
@@ -420,8 +420,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Sea.cs (103 lines)
-- **BattleScreen** (class, L7): DrawSea3D:13, Hull3D:55, Sail3D:85, SeaScene:102
+## BattleScreen.Sea.cs (140 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:17, DrawSeaWater:57, DrawSea3D:71, Hull3D:87, Sail3D:117, SeaScene:134
 
 ## BattleScreen.SeaFx.cs (105 lines)
 - **BattleScreen** (class, L7): Spread:20, Splash:22, DrawSeaFx:34, RamFelt:90
@@ -1436,8 +1436,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Png.cs (138 lines)
 - **Png** (class, L10): Encode:14, static:42, Unfilter:100, Paeth:117, Chunk:123, Crc:132
 
-## Portrait3D.cs (85 lines)
-- **Portrait3D** (class, L9): Get:27, Flush:36, Render:46
+## Portrait3D.cs (87 lines)
+- **Portrait3D** (class, L9): Get:27, Flush:36, Render:48
 
 ## PortraitBust.cs (397 lines)
 - **Bust** (class, L9): Bust:28, Paint:48, Hs:72, G:73, Mul:74, Tone:78, Q:93, Put:99, Mat:105, IsSkin:106, Crease:109, HeadHalf:118, Z:127, Head:153, Ears:182, Neck:199, Neckline:214, Eyes:234, Brows:267, Nose:286, Mouth:297, Wrinkles:321, Scars:335, Finish:354, Frame:384
@@ -1547,8 +1547,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **VertexPNCTBW** (struct, L10)
 - **SkinnedMesh3D** (class, L31): SkinnedMesh3D:40, TryLoad:46, Load:67, Stand:123, DrawBear:152, DrawWolf:205, Dispose:252
 
-## Sky.cs (119 lines)
-- **Sky** (class, L7): Sky:31, Set:39, Moonlit:89, Omen:108
+## Sky.cs (123 lines)
+- **Sky** (class, L7): Sky:31, static:39, Set:42, Moonlit:93, Omen:112
 
 ## SoundDump.cs (115 lines)
 - **SoundDump** (class, L4): Run:6, WriteMono:94, WriteStereo:105
@@ -1800,9 +1800,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Cache.cs (165 lines)
 - **World** (class, L11): FlushCacheWrites:15, CacheDir:20, MeshCachePath:27, TryLoadBakedCache:30, SaveBakedCacheAsync:71, WriteArray:116, ReadArray:122, WriteBlocks:140, ReadBlocks:152
 
-## World.cs (1488 lines)
+## World.cs (1493 lines)
 - **VertexPNCT** (struct, L7): VertexPNCT:19
-- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:274, DrawShadowCasters:288, DrawGeometry:298, SetExtra:335, Dispose:337, Smooth:350, GroundColor:357, GroundColorAt:359, BuildDetail:483, WorldToMinimap:559, MinimapToWorld:560, BuildSky:564, BuildFoliage:586, Item:639, DrawTerrain:688, DrawFoliage:721, Jitter:750, Broadleaf:756, Pine:773, Bush:787, Rock:797, House:809, Windows:838, Chimney:868, Village:876, Town:889, SiteModel:925, Wheel:1036, Wagon:1071, TownHouse:1133, TowerHouse:1142, GreatCastle:1167, Castle:1205, Grass:1224, Skirt:1281
+- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawSky:256, DrawDepthOnly:279, DrawShadowCasters:293, DrawGeometry:303, SetExtra:340, Dispose:342, Smooth:355, GroundColor:362, GroundColorAt:364, BuildDetail:488, WorldToMinimap:564, MinimapToWorld:565, BuildSky:569, BuildFoliage:591, Item:644, DrawTerrain:693, DrawFoliage:726, Jitter:755, Broadleaf:761, Pine:778, Bush:792, Rock:802, House:814, Windows:843, Chimney:873, Village:881, Town:894, SiteModel:930, Wheel:1041, Wagon:1076, TownHouse:1138, TowerHouse:1147, GreatCastle:1172, Castle:1210, Grass:1229, Skirt:1286
 
 ## World.Dress.cs (207 lines)
 - **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190

@@ -142,6 +142,7 @@ void main()
     {
         float still = step(2.0, vUV.x);
         float along = -10.0 - vUV.y;
+        float seaw = still * step(vUV.x, 4.95); // open sea (BattleScreen.Sea.cs): x = 4.9, a swell in the mesh, alpha under 1 = foam
         vec2 q = mix(vec2(along * 0.45 - Time * 0.9, vUV.x * 1.6), vWorld.xz * 0.45 + vec2(Time * 0.05, Time * 0.04), still);
         float rip = Noise2(q) * 0.6 + Noise2(q * 2.7 + vec2(-Time * 0.3, 3.0)) * 0.4;
         float rad = (vUV.x - 5.0) / 1.12; // still water: 0 at the middle, 1 at the shore
@@ -164,6 +165,7 @@ void main()
         float h0 = Waves(wp, chop);
         vec2 slope = vec2(Waves(wp + vec2(0.12, 0.0), chop), Waves(wp + vec2(0.0, 0.12), chop)) - h0;
         vec3 rn = normalize(vec3(-slope.x * 1.8 * swell, 1.0, -slope.y * 1.8 * swell));
+        rn = normalize(rn + vec3(vNormal.x, 0.0, vNormal.z) * seaw); // the sea's swell tilts the ripples with it
         // Body of the water: turquoise over the shallows, deep blue-green in the middle, lit by sun and sky.
         float shallow = smoothstep(0.35, 0.98, edge);
         vec3 body = mix(vec3(0.015, 0.095, 0.15), vec3(0.09, 0.34, 0.33), shallow);
@@ -172,7 +174,7 @@ void main()
         body += vec3(0.05, 0.22, 0.2) * SunColor * pow(max(h0 - 0.45, 0.0), 1.0) * wsh * (0.35 + 0.65 * shallow); // light through the crests
         // What it mirrors, more the flatter you look at it.
         vec3 mir = reflect(-vw, rn);
-        mir.y = abs(mir.y);
+        mir.y = max(abs(mir.y), 0.14 * seaw); // no far bank to mirror at sea
         float fres = 0.04 + 0.96 * pow(1.0 - max(dot(vw, rn), 0.0), 4.0);
         vec3 wcol = mix(body, SkyMirror(mir), clamp(fres * 1.15 + 0.1, 0.0, 0.92));
         // The sun's path across it: a broad sheen and hard sparks, over 1 so the glow takes them.
@@ -190,7 +192,9 @@ void main()
         // Ice in winter: a cold blue sheet, cracked, darker toward a rim at the banks so it does not melt into the snow.
         float crack = 1.0 - smoothstep(0.0, 0.02, abs(Noise2(vWorld.xz * 0.3) - 0.5));
         vec3 ice = vec3(0.6, 0.72, 0.84) * (1.0 - 0.25 * crack) * mix(1.0, 0.72, smoothstep(0.6, 1.0, edge));
-        wcol = mix(wcol, ice * (wamb + SunColor * max(wl.y, 0.0) * wsh), Look.x * 0.85);
+        wcol = mix(wcol, ice * (wamb + SunColor * max(wl.y, 0.0) * wsh), Look.x * 0.85 * (1.0 - seaw));
+        float crest = (1.0 - vColor.a) * seaw * smoothstep(0.35, 0.7, Noise2(vWorld.xz * 1.7 + Time * 0.4));
+        wcol = mix(wcol, vec3(0.9, 0.93, 0.93) * (wamb + SunColor * max(wl.y, 0.0) * wsh), crest);
         float bankFeather = smoothstep(0.85, 1.0, edge);
         vec3 bankFoam = mix(GroundColor * 1.1, FogColor * 0.85, 0.35);
         bankFoam = mix(bankFoam, vec3(0.86, 0.88, 0.86) * (wamb + SunColor * max(wl.y, 0.0) * wsh), 0.25);

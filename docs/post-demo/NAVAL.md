@@ -367,6 +367,11 @@ themselves); a drawn firing arc (a range circle is drawn); shields on the rail; 
 
 ## NV5. The look and the sound
 
+**Built (2026-12-04): sea water and sky.** The swell mesh (`BattleScreen.Sea.cs` `BuildSeaWater`) is drawn by the world's
+water branch (`Shaders/world.glsl`), tagged by UV x = 4.9, and again in the men's depth pass; `World.DrawSky` draws the sky
+and aims the sun shafts. Foam on crests comes from vertex alpha. Shots take the hour from `IRONFIELD_WEATHER`. Still to do:
+hulls and sails, wake and damage looks, sound. The sky's far ranges also stand round the open sea.
+
 **Style (owner, 2026-12-04):** chunky and heroic with a touch of fantasy: thick timber, big prows and figureheads, boarding
 bridges. **Layout for boarding:** an open flat waist, a gate about 3.2 m wide in each bulwark where the plank or bridge falls,
 stairs to any raised deck, clutter at the edges only. `gen_cog.js` (a Brevon war cog, hull 37 x 13.4 m, sized to stand a full 65 on the waist: waist 225 m², forecastle 70 m², sterncastle

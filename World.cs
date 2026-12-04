@@ -242,6 +242,19 @@ sealed partial class World : IDisposable
     /// Shaded path: sky shader, then lit and shadowed terrain and foliage (see Shaders/world.glsl, sky.glsl).
     public void DrawShaded(Shading sh, Matrix view, Matrix proj, Vector3 camPos, float time, bool shadows)
     {
+        DrawSky(sh, view, proj, camPos, time);
+        gd.DepthStencilState = DepthStencilState.Default;
+        var fx = sh.World;
+        sh.Setup(fx, view * proj, camPos, time, shadows, 0.15f + sh.ShadowTexelMetres);
+        fx.Parameters["Detail"].SetValue(detail);
+        plantEye = camPos;
+        drawFrustum.Matrix = view * proj;
+        DrawGeometry(fx, "Terrain", "Foliage", drawFrustum, false);
+    }
+
+    /// The sky dome, and where the sun stands on screen for the shafts. A sea battle draws this with no land under it.
+    public void DrawSky(Shading sh, Matrix view, Matrix proj, Vector3 camPos, float time)
+    {
         gd.RasterizerState = RasterizerState.CullNone;
         gd.BlendState = BlendState.Opaque;
 
@@ -260,14 +273,6 @@ sealed partial class World : IDisposable
         gd.DrawPrimitives(PrimitiveType.TriangleList, 0, skyTris);
 
         sh.AimGlare(view, proj);
-
-        gd.DepthStencilState = DepthStencilState.Default;
-        var fx = sh.World;
-        sh.Setup(fx, view * proj, camPos, time, shadows, 0.15f + sh.ShadowTexelMetres);
-        fx.Parameters["Detail"].SetValue(detail);
-        plantEye = camPos;
-        drawFrustum.Matrix = view * proj;
-        DrawGeometry(fx, "Terrain", "Foliage", drawFrustum, false);
     }
 
     /// Write world terrain & foliage depth into the current target without touching color (used to occlude low-res units).

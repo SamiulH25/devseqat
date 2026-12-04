@@ -140,6 +140,12 @@ partial class BattleScreen
         SetTorches(sh);
         FieldLifeMesh();
         if (battle.Sea == null) world.DrawShaded(sh, view, proj, eye, realTime, shadows);
+        else
+        {
+            world.DrawSky(sh, view, proj, eye, realTime);
+            BuildSeaWater();
+            DrawSeaWater(sh, shadows, false);
+        }
         sh.GroundMap = null; sh.NearDetail = false; sh.Cut = 0; sh.CutEye = Vector4.Zero;
         DrawBlobs(shadows ? 0.4f : 1); // with real shadows the blobs only add contact darkening
         if (do3D)
@@ -172,6 +178,7 @@ partial class BattleScreen
             FrameProf.End("u3dClear");
             FrameProf.Begin("u3dDepthWorld");
             if (battle.Sea == null) world.DrawDepthOnly(sh, view, proj, eye, realTime);
+            else DrawSeaWater(sh, false, true); // men overboard and hulls sink behind the swell
             FrameProf.End("u3dDepthWorld");
             FrameProf.Begin("u3dMesh");
             gd.SetRenderTargets(pCol, pNd);
