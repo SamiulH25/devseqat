@@ -214,6 +214,12 @@ through `Replay`; keys in `Controls.cs`.
 
 ## NV5. The look and the sound
 
+**Style (owner, 2026-12-04):** chunky and heroic with a touch of fantasy: thick timber, big prows and figureheads, boarding
+bridges. **Layout for boarding:** an open flat waist, a gate about 3.2 m wide in each bulwark where the plank or bridge falls,
+stairs to any raised deck, clutter at the edges only. `gen_cog.js` (a Brevon war cog: waist 106 m², forecastle 33 m², sterncastle
+48 m²) tries this. Its castles stand 2.3-2.7 m over the waist, so keeping them means raised decks and stairs in `Terrain.Decks`
+(not in NV0, whose deck is one level).
+
 **Example (2026-12-04, awaiting the owner's verdict):** `tools/gltf/blockbench/gen_longship.js` builds a Skar longship in
 Blockbench (`ships/longship_example.bbmodel`; deck 20.6 m, 105 m²). The game does not load it yet. If this way is taken, it
 replaces the C# hull builder below: the script writes the model and the deck outline from one station table.
