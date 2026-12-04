@@ -55,8 +55,8 @@ sealed partial class BattleScreen
     {
         if (battle.Player.Vessel is not { } v) return;
         yaw = sailYaw = v.Yaw;
-        pitch = 0.55f; // over the sail
-        sailDist = v.HalfLength * 2 + 24;
+        pitch = 0.22f;
+        sailDist = v.HalfLength + 13;
         skipMouse = true;
     }
 
@@ -74,7 +74,7 @@ sealed partial class BattleScreen
         {
             float k = 0.0035f * ctl.Sensitivity;
             yaw += d.X * k;
-            pitch = Math.Clamp(pitch + d.Y * k * (ctl.InvertY ? -1 : 1), 0.12f, 1.2f);
+            pitch = Math.Clamp(pitch + d.Y * k * (ctl.InvertY ? -1 : 1), 0.06f, 1.1f);
         }
         skipMouse = false;
         Inp.Warp(c.X, c.Y);

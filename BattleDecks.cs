@@ -165,7 +165,7 @@ public partial class Battle
         else { LoseOverboard(u); SweptOver++; }
     }
 
-    public const float HeelFrom = 0.07f, HeelRate = 0.8f, HeelSlide = 0.6f;
+    public const float HeelFrom = 0.07f * Ironfield.Sea.Swell, HeelRate = 0.8f / Ironfield.Sea.Swell, HeelSlide = 0.6f;
 
     /// Whether he stands on his hull, a plank or another hull (which he then belongs to).
     bool OnDeck(Unit u)

@@ -5,7 +5,7 @@ namespace Ironfield;
 /// Hull against hull (docs/post-demo/NAVAL.md NV2): speed and angle make a ram; a pass alongside shears oars.
 public partial class Battle
 {
-    public const float RamSpeed = 1.5f, RamDamage = 60;
+    public const float RamSpeed = 3, RamDamage = 20;
     static readonly Vector2[] Outline = { new(1, 0), new(0.6f, 1), new(0.6f, -1), new(0, 1), new(0, -1), new(-0.6f, 1), new(-0.6f, -1), new(-1, 0) };
 
     static int Touches(Vessel a, Vessel b)
@@ -44,6 +44,10 @@ public partial class Battle
         if (v.Order == SeaOrder.Ram && v.Target == struck && v.Team != struck.Team && v.Squad != null) v.Order = SeaOrder.Board;
     }
 
+    /// A blow just struck, for the screen: where, how fast she came on, who by and into whom.
+    public readonly record struct RamHit(float At, Vector2 Where, float Closing, Vessel By, Vessel Into);
+    public readonly List<RamHit> RamHits = new();
+
     void Ram(Vessel by, Vessel into)
     {
         if (!by.Afloat || by.Sunk || into.Sunk) return;
@@ -60,16 +64,20 @@ public partial class Battle
         }
         else
         {
-            float blow = closing * closing * RamDamage * by.Def.Ram;
+            // a great ship stoves in a small one: weight tells
+            float blow = closing * closing * RamDamage * by.Def.Ram * MathHelper.Clamp(by.Def.Hp / into.Def.Hp, 0.6f, 2);
+            into.Jolt = MathF.Min(0.22f, closing * 0.03f) * (into.Local(by.Pos).Y > 0 ? -1 : 1);
+            by.Jolt = into.Jolt * 0.35f;
+            RamHits.Add(new(Time, by.World(new(by.HalfLength, 0)), closing, by, into));
             Hurt(into, blow, SeaWay.Ram);
             Hurt(by, blow * 0.15f, SeaWay.Ram);
             Log($"{by.Name} rams {into.Name}.");
             Sound(Cue.Ram, by.World(new(by.HalfLength, 0)), priority: true);
             foreach (var u in Units)
-                if (u.Active && u.Vessel == into && !u.IsPlayer && rng.NextSingle() < 0.5f)
+                if (u.Active && u.Vessel == into && !u.IsPlayer && rng.NextSingle() < 0.8f)
                 {
-                    Stagger(u, 1);
-                    u.Pos += by.Forward * 0.7f;
+                    Stagger(u, 1.4f);
+                    u.Pos += by.Forward * 1.1f;
                 }
         }
         by.Speed *= 0.15f;

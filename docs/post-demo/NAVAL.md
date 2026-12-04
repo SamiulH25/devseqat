@@ -331,7 +331,7 @@ ring, deployment, marks on the water), `Hud.Sea.cs` (ship plates, wind, ring and
   lists who is aboard.
 - **You drive your flagship** (owner, 2026-12-04, third play: the order-only controls felt worse; settled by questions: drive
   the flagship, a key hooks on, weighty handling). Your captain sails the greatest ship of the side (most hull). The fight
-  opens at its helm with a chase camera: W/S more or less way (S can back her), A/D turn, mouse looks, SPACE hooks on or
+  opens at its helm with a chase camera: W/S one notch faster or slower (down to backing), A/D turn, mouse looks, SPACE hooks on or
   cuts loose (not while foes hold the plank), hold LMB and the bows aboard loose at the point you look at (they hold their
   fire while you steer), 1/2/3 the other ships follow you / board the ship you look at / hold, F leads your people over a
   plank, or with none steps from helm to deck (F again takes the helm), TAB the command view. Left under way, she holds
@@ -348,6 +348,19 @@ ring, deployment, marks on the water), `Hud.Sea.cs` (ship plates, wind, ring and
   ship's order is board or lash.
 - Deployment: right button places a ship, a drag turns her, behind the dashed line. Recorded in replays.
 - From above the sails are furled to the yard; a man on a foreign deck is ringed in his side's colour.
+
+**Feel pass** (owner, 2026-12-04, fourth play, with a War Sails video as inspiration only: control and play still felt
+off; agreed order: motion and camera with ramming first, then one-key boarding, then a ship dial and target marker):
+
+- Ships go 1.8 times and turn 1.35 times the `ships.json` figures (`Battle.SeaPace`, `SeaHandiness`), and gather way faster.
+- The helm has notches (BACKING, STOPPED, SLOW, HALF, FULL): one press of W/S, one notch.
+- Waves stand 1.6 times taller (`Sea.Swell`); the men's footing thresholds are scaled with them. Crests break white.
+- Camera low off the starboard quarter, looking past the mast; field of view widens with speed; your own sail is furled.
+- Wakes, bow spray, and on a ram foam, splinters, a camera jolt if it was your ship, and a banner (`BattleScreen.SeaFx.cs`).
+- Rams: from 3 m/s closing, heavier hulls hit smaller ones harder, the struck ship lists (`Vessel.Jolt`), most of her men
+  are thrown. The sim records each in `Battle.RamHits` for the screen.
+
+Still to do from that agreement: one-key boarding; ship dial and target marker. After those: a manned ballista, ship models.
 
 **Left out of NV4:** squadrons with posts (use multi-select and number groups); manning an engine (engines still fire by
 themselves); a drawn firing arc (a range circle is drawn); shields on the rail; the camera setting that damps the roll.

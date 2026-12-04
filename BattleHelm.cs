@@ -9,10 +9,16 @@ public partial class Battle
     /// The ship you sailed out on; null when no captain is aboard (AI fights) or on land.
     public Vessel? Flagship;
     public bool AtHelm { get; private set; }
-    float helmThrottle, helmSteer;
+    float helmSteer;
+    int helmNotch, prevThrottle;
+    /// The speeds the helm steps through, and what each is called.
+    public static readonly (float Drive, string Name)[] Notches = { (-0.35f, "BACKING"), (0, "STOPPED"), (0.35f, "SLOW"), (0.7f, "HALF"), (1, "FULL") };
+    const int Stopped = 1;
+    public string HelmWord => Notches[helmNotch].Name;
+    public int HelmNotch => helmNotch;
     bool boardedFirst;
 
-    public const float ShipZone = -40, HookSpeed = 6, Astern = 0.35f, HelmCover = 0.75f;
+    public const float ShipZone = -40, HookSpeed = 9, HelmCover = 0.75f;
     Vessel? helmShip;
     bool helmFireAtWill, prevHook;
 
@@ -60,7 +66,9 @@ public partial class Battle
         if (inp.Cross && CanSail && BoardMark(p.Vessel!) is { } foe) Helm(p.Vessel!, SeaOrder.Board, foe, default);
         if (!AtHelm) return;
         var v = helmShip!;
-        helmThrottle = MathHelper.Clamp(helmThrottle + inp.Throttle * dt * 0.6f, -Astern, 1);
+        int push = Math.Sign(inp.Throttle);
+        if (push != 0 && push != prevThrottle) helmNotch = Math.Clamp(helmNotch + push, 0, Notches.Length - 1);
+        prevThrottle = push;
         helmSteer = MathHelper.Clamp(inp.Steer, -1, 1);
         p.Pos = HelmSpot(v);
         inp.Move = Vector2.Zero;
@@ -73,7 +81,8 @@ public partial class Battle
     {
         AtHelm = true;
         helmShip = v;
-        helmThrottle = MathHelper.Clamp(v.Speed / MathF.Max(1, TopSpeed(v, v.Forward, out _)), -Astern, 1);
+        float share = v.Speed / MathF.Max(1, TopSpeed(v, v.Forward, out _));
+        helmNotch = Enumerable.Range(0, Notches.Length).MinBy(i => MathF.Abs(Notches[i].Drive - share));
         Helm(v, SeaOrder.Hold, null, default); // no order of hers may throw hooks while you have her
         if (v.Squad is { } s) { helmFireAtWill = s.FireAtWill; s.FireAtWill = false; } // her bows wait for your word
     }
@@ -84,7 +93,7 @@ public partial class Battle
         AtHelm = false;
         var v = helmShip!;
         if (v.Squad is { } s) s.FireAtWill = helmFireAtWill;
-        if (v.Order == SeaOrder.Hold && helmThrottle > 0.2f && !Held(v)) Helm(v, SeaOrder.Move, null, v.Pos + v.Forward * 90);
+        if (v.Order == SeaOrder.Hold && helmNotch > Stopped && !Held(v)) Helm(v, SeaOrder.Move, null, v.Pos + v.Forward * 90);
     }
 
     void ThrowOrCut(Vessel v)
@@ -134,7 +143,7 @@ public partial class Battle
     /// While you steer, her heading and drive are yours instead of her order's.
     (Vector2 Heading, float Throttle)? Helmed(Vessel v) =>
         AtHelm && Player.Active && helmShip == v
-            ? (Vessel.Rotate(v.Forward, helmSteer * 0.9f), helmThrottle != 0 ? helmThrottle : helmSteer != 0 ? 0.2f : 0) : null;
+            ? (Vessel.Rotate(v.Forward, helmSteer * 0.9f), helmNotch != Stopped ? Notches[helmNotch].Drive : helmSteer != 0 ? 0.2f : 0) : null;
 
     /// The first time you stand on an enemy's deck, those who came with you take heart.
     void FirstAcross()

@@ -42,6 +42,8 @@ public sealed record VesselResult(string Name, string Hull, int Team, int EndTea
 public partial class Battle
 {
     public const float SeaRadius = 220, SeaTimeLimit = 600;
+    /// How much brisker ships go and turn than the figures in ships.json (the owner's feel pass, 2026-12-04).
+    public const float SeaPace = 1.8f, SeaHandiness = 1.35f;
     public bool AtSea => Vessels.Count > 0;
     public SeaField Field;
     /// Where the wind blows to, times its strength (0-1). It shifts slowly.
@@ -118,6 +120,7 @@ public partial class Battle
     void SeaTick(float dt)
     {
         ShiftWind(dt);
+        foreach (var v in Vessels) v.Jolt *= MathF.Exp(-0.8f * dt);
         if (!NoAdmirals && (generalTimer -= dt) <= 0) { generalTimer = 1; SeaGeneral(); }
         foreach (var v in Vessels)
         {
@@ -164,7 +167,7 @@ public partial class Battle
         float sail = v.Def.Sail * Wind.Length() * SailShare(heading);
         float oars = v.Def.Oars * v.Oars * v.CrewShare * (v.Blood > 0 ? 0.6f : 1) * (v.Stamina > 0 ? 1 : 0.35f);
         rowing = oars > sail;
-        return MathF.Max(sail, oars) * (v.Hp < v.Def.Hp * 0.4f ? 0.7f : 1);
+        return MathF.Max(sail, oars) * SeaPace * (v.Hp < v.Def.Hp * 0.4f ? 0.7f : 1);
     }
 
     void Sail(Vessel v, float dt)
@@ -172,11 +175,11 @@ public partial class Battle
         bool bound = Linked(v) || v.Sinking > 0;
         var (heading, throttle) = bound ? (v.Forward, 0f) : Helmed(v) ?? Steer(v);
         float wanted = MathF.Atan2(heading.Y, heading.X), off = MathHelper.WrapAngle(wanted - v.Yaw);
-        float rate = v.Def.Turn * MathHelper.Clamp(0.35f + MathF.Abs(v.Speed) / 6, 0, 1) * (0.3f + 0.7f * v.CrewShare);
+        float rate = v.Def.Turn * SeaHandiness * MathHelper.Clamp(0.35f + MathF.Abs(v.Speed) / 6, 0, 1) * (0.3f + 0.7f * v.CrewShare);
         float turn = throttle != 0 ? MathHelper.Clamp(off, -rate * dt, rate * dt) : 0;
         float top = TopSpeed(v, v.Forward, out bool rowing);
         float target = top * throttle * MathHelper.Clamp(1.2f - MathF.Abs(off) / MathF.PI, 0.3f, 1);
-        v.Speed += MathHelper.Clamp(target - v.Speed, -(bound ? 3f : 1.2f) * dt, 0.9f * dt);
+        v.Speed += MathHelper.Clamp(target - v.Speed, -(bound ? 4.5f : 2.2f) * dt, 1.8f * dt);
         v.Stamina = MathHelper.Clamp(v.Stamina + (rowing && throttle > 0.5f ? -dt / 90 : dt / 60), 0, 1);
         var drift = Wind * (bound ? 0.25f : 0.35f); // leeway: she is set down the wind
         var to = v.Pos + (v.Forward * v.Speed + drift) * dt;

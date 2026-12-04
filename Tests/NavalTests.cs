@@ -122,7 +122,7 @@ public static partial class SelfTest
         var w = Quiet(2, Duel("cog", "cog", 30, 30, 200), 1, 0);
         var cog = w.Vessels[0];
         float down = w.TopSpeed(cog, Vector2.UnitX, out _), up = w.TopSpeed(cog, -Vector2.UnitX, out bool rowed);
-        Check(down > 4 && up < 1.5f && rowed, $"the wind does not matter: {down:0.0} before it, {up:0.0} into it");
+        Check(down > 4 * Battle.SeaPace && up < 1.5f * Battle.SeaPace && rowed, $"the wind does not matter: {down:0.0} before it, {up:0.0} into it");
         // a deep hull grounds where a shallow one floats
         var spec = Duel("cog", "reed_skiff", 20, 20, 200);
         spec.Field = SeaField.Coastal;
@@ -138,6 +138,7 @@ public static partial class SelfTest
         m.OrderShip(m.Vessels[0], SeaOrder.Ram, m.Vessels[1]);
         SailFor(m, 40);
         Check(m.Vessels[1].Hp < m.Vessels[1].Def.Hp - 100, $"the ram did nothing: {m.Vessels[1].Hp:0}");
+        Check(m.RamHits.Count > 0 && m.RamHits[0].Into == m.Vessels[1] && m.RamHits[0].Closing >= Battle.RamSpeed, "the ram was not told to the screen");
     }
 
     static void MixedCrewFights()
@@ -294,7 +295,7 @@ public static partial class SelfTest
         var was = flag.Pos;
         for (int t = 0; t < 20 * 60; t++)
         {
-            b.Input = new PlayerInput { Sail = true, Throttle = 1, Steer = t < 600 ? 0 : 1, Facing = flag.Yaw };
+            b.Input = new PlayerInput { Sail = true, Throttle = t % 40 < 20 && t < 200 ? 1 : 0, Steer = t < 600 ? 0 : 1, Facing = flag.Yaw };
             b.Update(1 / 60f);
             if (t == 1) Check(b.AtHelm, "sailing did not take the helm");
         }

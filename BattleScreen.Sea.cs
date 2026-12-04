@@ -22,7 +22,10 @@ sealed partial class BattleScreen
                 Vector3 a = W(x, z), b = W(x + step, z), c = W(x + step, z + step), d = W(x, z + step);
                 var n = Vector3.Normalize(Vector3.Cross(c - a, b - d));
                 if (n.Y < 0) n = -n;
-                Quad3D(a, b, c, d, n, Color.Lerp(SeaDeepCol, SeaCrestCol, MathHelper.Clamp(0.5f + (a.Y + c.Y) * 0.3f, 0, 1)));
+                float up = (a.Y + c.Y) * 0.5f / MathF.Max(0.15f, sea.State * Sea.Swell); // -1.5 in a trough to 1.5 on a crest
+                var col = Color.Lerp(SeaDeepCol, SeaCrestCol, MathHelper.Clamp(0.4f + up * 0.35f, 0, 1));
+                if (step < 4 && up > 1.1f) col = Color.Lerp(col, FoamCol, MathHelper.Clamp((up - 1.1f) * 0.9f, 0, 0.55f)); // the crests break white
+                Quad3D(a, b, c, d, n, col);
         }
         for (float x = o.X - half; x < o.X + half; x += step)
             for (float z = o.Y - half; z < o.Y + half; z += step) Water(x, z, step);
@@ -38,6 +41,7 @@ sealed partial class BattleScreen
             }
         foreach (var v in battle.Vessels)
             if (v.Afloat) { Hull3D(v); Sail3D(v); }
+        DrawSeaFx(sea);
         foreach (var p in battle.Planks)
         {
             if (p.Broken) continue;
@@ -89,7 +93,7 @@ sealed partial class BattleScreen
         var across = v.World(new(-v.HalfLength * 0.35f, v.HalfBeam * 0.8f)) - at;
         var n = new Vector3(v.Forward.X, 0, v.Forward.Y);
         Beam3D(new(at.X - across.X, top - 0.5f, at.Y - across.Y), new(at.X + across.X, top - 0.5f, at.Y + across.Y), 0.18f, RailCol);
-        float foot = command ? top - 1.6f : deck + 5; // furled from above, or it would hide the deck
+        float foot = command || Sailing && battle.Player.Vessel == v ? top - 1.6f : deck + 5; // furled where it would hide the view
         Quad3D(new(at.X - across.X, foot, at.Y - across.Y), new(at.X + across.X, foot, at.Y + across.Y),
             new(at.X + across.X, top - 0.5f, at.Y + across.Y), new(at.X - across.X, top - 0.5f, at.Y - across.Y), n, cloth);
     }

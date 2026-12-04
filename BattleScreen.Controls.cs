@@ -629,7 +629,10 @@ partial class BattleScreen
         var shoulder = new Vector3(-MathF.Sin(yaw), 0, MathF.Cos(yaw)) * (camShoulder * (1 - fpK)); // over the right shoulder
         var fpFwd = new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw)) * (0.14f * fpK);
         var fieldFocus = new Vector3(p.X, camFocusY, p.Y) + shoulder + fpFwd;
-        if (Sailing && p == battle.Player.Pos && battle.Player.Vessel is { } ship) fieldFocus = new Vector3(ship.Pos.X, ship.DeckHeight(ship.Pos) + 4, ship.Pos.Y);
+        if (Sailing && p == battle.Player.Pos && battle.Player.Vessel is { } ship) {
+            var ahead = ship.World(new(ship.HalfLength * 0.45f, 0)) + new Vector2(-MathF.Sin(yaw), MathF.Cos(yaw)) * (ship.HalfBeam + 2);
+            fieldFocus = new Vector3(ahead.X, ship.DeckHeight(ship.Pos) + 3.5f, ahead.Y);
+        }
         var cmdFocus = new Vector3(camFocus.X, t.Height(camFocus) + filmLift, camFocus.Y);
         float k = MathHelper.SmoothStep(0, 1, blend);
         var focus = Vector3.Lerp(fieldFocus, cmdFocus, k);
@@ -663,7 +666,7 @@ partial class BattleScreen
         float drawZoom = battle.Player.Type.Ammo > 0 ? 10f : 4f;
         float baseFov = MathHelper.Lerp(Settings.Current.ThirdPersonFov, Settings.Current.FirstPersonFov, fpK);
         if (fpK > 0.5f) drawZoom = battle.Player.Type.Ammo > 0 ? 20f : 3f;
-        float targetFov = baseFov + (!Settings.Current.FovEffects ? 0f : (sprinting ? 5f : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f));
+        float targetFov = baseFov + (Sailing && Settings.Current.FovEffects && battle.Player.Vessel is { } under ? MathF.Min(10, MathF.Abs(under.Speed)) : 0) + (!Settings.Current.FovEffects ? 0f : (sprinting ? 5f : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f));
         camFov = MathHelper.Lerp(camFov, targetFov, 1f - MathF.Exp(-8f * dt));
         fovKick = MathF.Max(0f, fovKick - frameDt * 12f);
         float fov = (pressFov is float pf && k > 0.5f ? pf : MathHelper.Lerp(camFov, 45f, k)) - (Settings.Current.FovEffects ? fovKick : 0) * (1f - MathHelper.SmoothStep(0, 1, k));

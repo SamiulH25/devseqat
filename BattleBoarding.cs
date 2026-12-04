@@ -29,7 +29,7 @@ public partial class Battle
     {
         foreach (var v in Vessels)
             if (v.Afloat && v.Sinking <= 0 && v.Order is SeaOrder.Board or SeaOrder.Lash && v.Target is { Afloat: true, Sinking: <= 0 } w
-                && !Grappled(v, w) && Gap(v, w) < HookReach && Vector2.Distance(v.Forward * v.Speed, w.Forward * w.Speed) < 6)
+                && !Grappled(v, w) && Gap(v, w) < HookReach && Vector2.Distance(v.Forward * v.Speed, w.Forward * w.Speed) < HookSpeed)
                 grapples.Add((v, w, 0));
         for (int i = grapples.Count - 1; i >= 0; i--)
         {

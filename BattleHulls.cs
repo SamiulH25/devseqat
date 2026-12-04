@@ -7,6 +7,8 @@ namespace Ironfield;
 public sealed class Sea
 {
     public readonly float State;
+    /// How much taller the waves stand than the state alone gives.
+    public const float Swell = 1.6f;
     readonly (Vector2 K, float Amp, float Omega, float Phase)[] waves;
 
     public Sea(int seed, float state)
@@ -16,7 +18,7 @@ public sealed class Sea
         waves = new[] { (45f, 0.9f), (23f, 0.45f), (11f, 0.15f) }.Select((w, i) =>
         {
             float a = wind + (i - 1) * 0.5f, k = MathF.Tau / w.Item1;
-            return (new Vector2(MathF.Cos(a), MathF.Sin(a)) * k, w.Item2 * state, MathF.Sqrt(9.81f * k), (Rng.Mix(seed, 72 + i) & 1023) / 163f);
+            return (new Vector2(MathF.Cos(a), MathF.Sin(a)) * k, w.Item2 * state * Swell, MathF.Sqrt(9.81f * k), (Rng.Mix(seed, 72 + i) & 1023) / 163f);
         }).ToArray();
     }
 
@@ -35,6 +37,8 @@ public sealed class Vessel
     public Vector2 Pos;
     public float Yaw, Speed, Turn; // hand-set in the spike: m/s ahead, radians a second
     public float HalfLength = 17, HalfBeam = 6, DeckY = 1.8f; // the spike's plain hull; a HullDef sets them
+    /// The list a ram leaves her with, dying away (radians, + to starboard).
+    public float Jolt;
     public float Heave, Pitch, Roll; // what the swell does to her now: metres, and rise per metre fore and starboard
 
     public Vessel(Vector2 pos, float yaw) { Pos = pos; Yaw = yaw; }
@@ -131,7 +135,7 @@ public sealed class Vessel
         float bow = Wave(HalfLength * 0.7f, 0), stern = Wave(-HalfLength * 0.7f, 0), port = Wave(0, -HalfBeam), starboard = Wave(0, HalfBeam);
         Heave = (bow + stern + port + starboard) / 4;
         Pitch = (bow - stern) / (HalfLength * 1.4f);
-        Roll = (starboard - port) / (HalfBeam * 2);
+        Roll = (starboard - port) / (HalfBeam * 2) + Jolt * MathF.Cos(time * 2.6f);
     }
 }
 

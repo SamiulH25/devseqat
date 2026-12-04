@@ -7,6 +7,10 @@ namespace Ironfield;
 sealed partial class Hud
 {
     public bool Sailing;
+    string shout = "";
+    float shoutAt = -10;
+    bool shoutGood;
+    public void SeaShout(string words, bool good) => (shout, shoutAt, shoutGood) = (words, Ironfield.Ui.Now, good);
     public int SeaShips;
     /// The ship the order bar speaks for (the first of those it goes to), for the card and the lit button.
     public Vessel? SeaLead;
@@ -37,7 +41,9 @@ sealed partial class Hud
         Bar(new Rectangle(card.X + U(90), card.Y + U(23), U(130), U(5)), v.Hp / v.Def.Hp, Ok);
         Text($"SAILORS {v.Crew:0}", card.X + U(8), card.Y + U(36), Dim, 1);
         Bar(new Rectangle(card.X + U(90), card.Y + U(37), U(130), U(5)), v.CrewShare, HorseCol);
-        Text($"{(v.Speed < -0.3f ? "BACKING" : "SPEED")} {MathF.Abs(v.Speed):0.0}   MEN {v.Squad?.Alive ?? 0}", card.X + U(8), card.Y + U(51), Color.White, 1);
+        Text($"{B.HelmWord}  {MathF.Abs(v.Speed):0.0}   MEN {v.Squad?.Alive ?? 0}", card.X + U(8), card.Y + U(51), Gold, 1);
+        for (int i = 0; i < Battle.Notches.Length; i++) // the helm's notches, lit up to the one set
+            Rect(new Rectangle(card.X + U(160) + i * U(13), card.Y + U(51), U(10), U(9)), i == B.HelmNotch ? Gold : i < B.HelmNotch && i > 0 ? Edge : new Color(40, 40, 40));
 
         // what the hooks and the board key would do now, large, over the keys
         string now = B.BoardMark(v) is { } held ? $"[{Ctl.Name(Act.Follow)}] BOARD THE {held.Name.ToUpperInvariant()}"
@@ -72,6 +78,12 @@ sealed partial class Hud
 
     void DrawSea()
     {
+        if (Ironfield.Ui.Now - shoutAt < 2.6f && shout.Length > 0)
+        {
+            int w = TW(shout, 3) + U(40);
+            Panel(new Rectangle((W - w) / 2, U(92), w, U(44)), shoutGood ? Gold : Foe, 2);
+            TextC(shout, W / 2f, U(104), shoutGood ? Gold : Foe, 3);
+        }
         seaPlates.Clear();
         if (!B.AtSea || ShowResult) return;
         if (Command || FieldCommand || InfoMode || Sailing)
