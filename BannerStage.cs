@@ -70,7 +70,8 @@ static class Clipboard
     static readonly IntPtr lib = Load();
     static IntPtr Load()
     {
-        foreach (var n in new[] { "SDL2", "libSDL2-2.0.so.0", "libSDL2-2.0.0.dylib", "SDL2.dll" })
+        // DesktopGL4 builds SDL into mgruntime; the other names are the system's own SDL.
+        foreach (var n in new[] { "mgruntime", "SDL2","libSDL2-2.0.so.0", "libSDL2-2.0.0.dylib", "SDL2.dll" })
             if (System.Runtime.InteropServices.NativeLibrary.TryLoad(n, typeof(Game).Assembly, null, out var p)) return p;
         return IntPtr.Zero;
     }

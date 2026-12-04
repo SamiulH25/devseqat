@@ -115,9 +115,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BannerShapes.cs (256 lines)
 - **BannerShapes** (class, L9): Has:112, Get:113, readonly:114, Load:120, Add:151, Ordinaries:154, Bayer:208, Bayer:209, Parse:211, Smooth:239
 
-## BannerStage.cs (91 lines)
+## BannerStage.cs (92 lines)
 - **BannerStage** (class, L8): Want:17, Render:23
-- **Clipboard** (class, L68): Load:71, Fn:77, SetText:79, GetText:80, FreeText:81, Set:83, Get:84
+- **Clipboard** (class, L68): Load:71, Fn:78, SetText:80, GetText:81, FreeText:82, Set:84, Get:85
 
 ## BannerWorkshop.cs (392 lines)
 - **BannerWorkshop** (class, L10): U:36, Load:40, Show:41, Edit:44, EditLayer:56, Undo:58, Redo:59, Hit:61, Draw:66, Tile:97, Stage:109, CanvasPanel:133, Take:167, Handles:181, Pick:258, Line:281, Dot:291, Brush:300, Publish:355, Dab:357, Flood:371
@@ -1065,7 +1065,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Gift** (record, L4)
 - **Gifts** (class, L8): Find:35, At:37, Usual:39
 
-## GlslEffect.cs (178 lines)
+## GlslEffect.cs (197 lines)
 - **Uniform** (struct, L7): Float:9, Vec2:10, Vec3:11, Vec4:12, Mat4:13
 - **TextureSlot** (struct, L18)
 - **Attribute** (struct, L21)

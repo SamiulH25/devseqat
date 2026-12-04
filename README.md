@@ -1,6 +1,6 @@
 # Ironfield
 
-A 2.5D (2D sprites in a 3D world) medieval battle game in C# + MonoGame (DesktopGL), inspired by the
+A 2.5D (2D sprites in a 3D world) medieval battle game in C# + MonoGame (DesktopGL4), inspired by the
 "lead your army in person" genre. This is an original setting: no names, assets or factions from other games.
 
 You fight in person as a soldier while you command your army as a general, and between battles you lead a mercenary company
@@ -626,11 +626,18 @@ The world is 3D; only the units (and horses) are 2D sprite puppets.
 ## Shaders
 
 The renderer runs on custom GLSL shaders (`Shaders/*.glsl`), turned into MonoGame effects **at runtime** by `GlslEffect.cs`.
-MonoGame's own effect compiler (MGFXC) needs Wine on Linux and macOS. But a DesktopGL compiled effect (MGFX, profile 0) simply carries GLSL text,
-so `GlslEffect` writes that binary itself (layout as read by MonoGame 3.8.6's `Effect`/`Shader`). The rules for a shader file:
-- One file for both stages. The builder prepends `#version 120`, then `#define VERTEX` or `#define FRAGMENT`, the technique's own
+MonoGame's own effect compiler (MGFXC) needs Wine on Linux and macOS. But an OpenGL compiled effect (MGFX, profile 0) simply carries GLSL text,
+so `GlslEffect` writes that binary itself (layout as read by MonoGame 3.8.6's `Effect`/`Shader`).
+The backend is **DesktopGL4** (`MonoGame.Framework.Native` plus a runtime package per OS): a core OpenGL context, 4.1 falling back to 3.1.
+It finds things by fixed names, which `GlslEffect` maps with `#define`s: vertex inputs `vs_v<n>` (in the attribute list's order),
+textures `ps_s<slot>`, the parameter array `vs_uniforms_vec4`/`ps_uniforms_vec4`. It also picks draw buffers by finding
+`gl_FragColor`/`gl_FragData[n]` in the shader text, so the builder renames the outputs to `mg_out[n]` and leaves the old names in a comment.
+The rules for a shader file:
+- One file for both stages. The builder prepends `#version 140` (with `attribute`, `varying` and `texture2D` mapped to their new
+  names), then `#define VERTEX` or `#define FRAGMENT`, the technique's own
   defines (e.g. `FOLIAGE`, `SHADOW`), one `uniform vec4 U[n]` holding all parameters, and a `#define` per parameter
-  (matrices become `mat4(...)` columns, so write `pos * ViewProj` like HLSL). Samplers are fragment-only.
+  (matrices become `mat4(...)` columns, so write `pos * ViewProj` like HLSL). A vertex stage may sample a texture the fragment stage also declares.
+- Write fragment outputs only as `gl_FragColor` or `gl_FragData[n]` with a literal `n` (0 or 1).
 - Vertex shaders end with `FIXUP_POSITION` (MonoGame's GL `posFixup` y-flip for render targets, and D3D 0..1 depth to GL clip).
 - Anything sampled from a render target is upside down on GL, so use `uv.y = 0.5 - 0.5 * ndc.y`.
 - Parameters are set by name from C# (`effect.Parameters["SunDir"].SetValue(...)`). Sampler states travel with the effect.

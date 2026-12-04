@@ -18,10 +18,10 @@ Keep both current: see "Keeping this map current" at the end.
 
 ## What this is
 
-**Ironfield**: a 2.5D medieval battle + campaign game. C# / .NET 10 / MonoGame 3.8 DesktopGL. One project
+**Ironfield**: a 2.5D medieval battle + campaign game. C# / .NET 10 / MonoGame 3.8.6.1 DesktopGL4. One project
 (`Ironfield.csproj`, namespace `Ironfield`, ~17k lines). **No content pipeline**: unit sprites are painted by code (`SpriteSheet.cs`) and baked to PNGs in `Data/sprites/`, which the game loads (the PNGs are the product, the code the pipeline); terrain, font,
 sound cues and beds are generated in code and scores render through a micro-sample bank; shaders are plain GLSL compiled at runtime. The only data is `Data/sprites/*.png`, `Data/*.json` (weapons: `weapons.json`), `Data/events/*.json`, `Data/music/*.json` and `Data/audio/instruments.bank`.
-`Content/Content.mgcb` has settings only, no content items.
+`Content/Content.mgcb` is unused (the build task was removed); no content items.
 
 ## Commands
 
