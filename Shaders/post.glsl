@@ -1,6 +1,7 @@
-// Full-screen pass over the rendered scene: FXAA (the game runs without MSAA), colour grade, vignette.
+// Full-screen pass over the HDR scene: FXAA (the game runs without MSAA), glow and sun shafts (bloom.glsl), filmic curve,
+// colour grade, vignette.
 // Grade: x = saturation, y = contrast, z = vignette strength, w = FXAA on (1) / off (0). Texel = 1 / screen size.
-// Tint: rgb = the light's colour grade by hour and weather (1,1,1 = none), w = bloom strength (0 = off).
+// Tint: rgb = the light's colour grade by hour and weather (1,1,1 = none), w unused.
 // Awe (docs/archive/SPECTACLE.md S1): colour drains outside a circle: xy = its centre (uv), z = radius (in screen heights), w = amount.
 // Smear: motion blur, the screen distance (uv) to average along. Bright: the player's brightness.
 // Time: seconds, for the shimmer. Awe.z < 0 drains inside the circle (a dread). Warp: the Black Flame at the screen's edge.
@@ -59,17 +60,12 @@ bool NearMen(vec2 uv)
     return m > 0.005;
 }
 
-// A cheap glow: the bright part of a ring of taps round the pixel (sun on helms, fires, snow in sun).
-vec3 Bloom(vec2 uv)
+// HDR to screen: a filmic curve (Narkowicz's ACES fit) with deep shadows, rich middles and highlights that roll off
+// to white instead of clipping. Glare: x = glow strength, y = sun-shaft strength, z = exposure.
+vec3 Filmic(vec3 x)
 {
-    vec3 sum = vec3(0.0);
-    for (int i = 0; i < 8; i++)
-    {
-        float a = float(i) * 0.7854;
-        vec2 o = vec2(cos(a), sin(a)) * Texel;
-        sum += max(texture2D(Scene, uv + o * 4.0).rgb - 0.72, 0.0) + max(texture2D(Scene, uv + o * 10.0).rgb - 0.72, 0.0) * 0.6;
-    }
-    return sum / 12.8;
+    x = max(x * Glare.z, 0.0);
+    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }
 
 void main()
@@ -88,8 +84,11 @@ void main()
         for (int i = 0; i < 9; i++) col += texture2D(Scene, clamp(uv + Smear * (float(i) / 8.0 - 0.5), vec2(0.0), vec2(1.0))).rgb;
         col /= 9.0;
     }
-    if (Tint.w > 0.0) col += Bloom(vUV) * Tint.w;
+    col += texture2D(BloomTex, vUV).rgb * Glare.x;
+    col += texture2D(ShaftTex, vUV).rgb * SunColor * Glare.y;
     col *= mix(vec3(1.0), Tint.rgb, 0.6);
+    col = Filmic(col);
+    col = mix(vec3(dot(col, Luma)), col, 1.16); // the curve greys the colours a little: give them back
     float l = dot(col, Luma);
     col = mix(vec3(l), col, Grade.x);
     col = (col - 0.5) * Grade.y + 0.5;

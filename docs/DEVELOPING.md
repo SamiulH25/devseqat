@@ -639,6 +639,7 @@ There are no bought art, texture or pre-rendered WAV/OGG files. The images are t
 - **Sprites:** `SpriteSheet.cs` paints every body part, for every look, view (front/side/back) and side colour, using
   `Painter.cs` materials (`SpriteSheet.Paint`), and the sheet packs them into a 1024x1024 atlas. Keys look like `helm.kettle.f/0`.
   A new `Look` part needs painting code here, then a bake.
+- **Menu soldier pictures** come from the 3D models (`Portrait3D.cs`), not from the sprites; the 2D rig is the Low-quality / pixel-art-off path. A bake of 2D parts from the meshes was tried and reverted (2026-12-04): the 2D rig's proportions differ, so parts overlapped and gear shrank. Camp and other shots show 2D men unless run with `IRONFIELD_QUALITY=High`.
 - **Sprites as PNGs:** the painting code is the pipeline and the PNGs in `Data/sprites/` are the product: `new SpriteSheet()`
   loads them (`SpriteBake.Load`) and paints from code only when no `manifest.json` is found (working directory first, so an
   edited PNG shows even with `--no-build`, then next to the game). Layout: `parts/KEY.png` one master per team part, painted

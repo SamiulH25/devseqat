@@ -101,27 +101,30 @@ partial class BattleScreen
                 gd.Textures[1] = null;
                 gd.SetRenderTarget(sh.ShadowMap);
                 gd.Clear(Color.White);
-                gd.DepthStencilState = DepthStencilState.Default;
-                gd.RasterizerState = RasterizerState.CullNone;
-                gd.BlendState = BlendState.Opaque;
-                if (battle.Sea == null) world.DrawShadowCasters(sh, realTime);
                 FrameProf.End("worldShadow");
                 FrameProf.Begin("shadowBuild");
                 BuildSprites(sh.LightView, true); // puppets turned to face the sun, so shadows have their silhouette
                 FrameProf.End("shadowBuild");
                 FrameProf.Begin("shadowDraw");
-                sh.Setup(sh.Sprite, Matrix.Identity, sh.LightEye, realTime, false, 0);
-                sh.Sprite.Parameters["ShadowMap"].SetValue((Texture2D?)null);
-                DrawSpritesShaded(sh.Sprite, "SpriteShadow");
-                int shdN = do3D ? Total3DVerts() + Total3DInstances() + skinnedQueue.Count : 0;
-                if (shdN > 0)
+                sh.ForEachCascade(() =>
                 {
-                    sh.Setup(sh.Unit3D, Matrix.Identity, sh.LightEye, realTime, false, 0);
-                    sh.Unit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
-                    sh.Unit3D.Parameters["View"].SetValue(sh.LightView);
-                    int instTris = DrawUnits3D(sh, sh.Unit3D, "Unit3DShadow", false);
-                    if (FrameProf.On) FrameProf.Count("shdTris", Total3DVerts() / 3 + instTris);
-                }
+                    gd.DepthStencilState = DepthStencilState.Default;
+                    gd.RasterizerState = RasterizerState.CullNone;
+                    gd.BlendState = BlendState.Opaque;
+                    if (battle.Sea == null) world.DrawShadowCasters(sh, realTime);
+                    sh.Setup(sh.Sprite, Matrix.Identity, sh.LightEye, realTime, false, 0);
+                    sh.Sprite.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+                    DrawSpritesShaded(sh.Sprite, "SpriteShadow");
+                    int shdN = do3D ? Total3DVerts() + Total3DInstances() + skinnedQueue.Count : 0;
+                    if (shdN > 0)
+                    {
+                        sh.Setup(sh.Unit3D, Matrix.Identity, sh.LightEye, realTime, false, 0);
+                        sh.Unit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+                        sh.Unit3D.Parameters["View"].SetValue(sh.LightView);
+                        int instTris = DrawUnits3D(sh, sh.Unit3D, "Unit3DShadow", false);
+                        if (FrameProf.On) FrameProf.Count("shdTris", Total3DVerts() / 3 + instTris);
+                    }
+                });
                 FrameProf.End("shadowDraw");
             }
         }
@@ -134,6 +137,7 @@ partial class BattleScreen
         sh.Torch = TorchRow();
         sh.Cut = MathHelper.SmoothStep(0, 1, blend);
         SetGlows(sh);
+        SetTorches(sh);
         FieldLifeMesh();
         if (battle.Sea == null) world.DrawShaded(sh, view, proj, eye, realTime, shadows);
         sh.GroundMap = null; sh.NearDetail = false; sh.Cut = 0; sh.CutEye = Vector4.Zero;
@@ -195,11 +199,11 @@ partial class BattleScreen
         sh.Setup(sh.Sprite, view * proj, eye, realTime, shadows, 0.45f);
         DrawSpritesShaded(sh.Sprite, "Sprite");
         DrawSoft(sh.Sprite);
-        sh.Torch = Vector4.Zero; sh.FogFrom = 0;
+        sh.Torch = Vector4.Zero; Array.Clear(sh.Lamps); sh.FogFrom = 0;
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
-        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, host.Quality == Quality.High ? 0.5f : 0, awe, moment, warpNow, MotionSmear());
+        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, 0, awe, moment, warpNow, MotionSmear());
         FrameProf.End("spritesAndPost");
     }
 
@@ -773,6 +777,7 @@ partial class BattleScreen
         if (do3D) DrawSiege3D(); // ladders, flying stones (BattleScreen.Siege.cs)
         if (do3D) DrawEngines3D(); // solid lit 3D siege engines (BattleScreen.Engines3D.cs)
         if (do3D) DrawSea3D(); // BattleScreen.Sea.cs
+        if (do3D && !forSun) TorchPoles();
         if (do3D && !forSun) DrawDebris3D();
         foreach (var h in battle.LooseHorses) { float hh = t.Height(h.Pos); if (Seen(h.Pos, hh, 2.5f)) { if (do3D && h.Mount.Barding != "wolf") puppet3D!.DrawLooseHorse(h, hh); else puppet.DrawLooseHorse(h, hh); } }
         foreach (var h in battle.DeadHorses) { if (battle.Time > 0 && battle.Time - h.At > (forSun ? 1.2f : CorpseKeepSec)) continue; float hh = t.Height(h.Pos); if (Seen(h.Pos, hh + 0.8f, 3.5f)) { if (do3D && h.Barding != "wolf") puppet3D!.DrawDeadHorse(h, hh); else puppet.DrawDeadHorse(h, hh); } }

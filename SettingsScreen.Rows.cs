@@ -103,7 +103,7 @@ sealed partial class SettingsScreen
             On("EDGE SMOOTHING (FXAA)", "A CHEAP SOFTENING OF JAGGED EDGES.", s => s.Fxaa, v => S.Fxaa = v),
             Head("PICTURE"),
             Slide("BRIGHTNESS", "LIFTS OR DEEPENS THE SHADOWS.", s => s.Brightness, v => S.Brightness = v, 0.6f, 1.6f, 0.05f, Percent),
-            On("GLOW (BLOOM)", "BRIGHT THINGS GLOW IN BATTLE. HIGH GRAPHICS ONLY.", s => s.Bloom, v => S.Bloom = v),
+            On("GLOW (BLOOM)", "BRIGHT THINGS GLOW, AND THE SUN THROWS SHAFTS.", s => s.Bloom, v => S.Bloom = v),
             On("DARK CORNERS", "SHADE THE EDGES OF THE PICTURE.", s => s.Vignette, v => S.Vignette = v),
         };
         rows.First(r => r.Label == "3D PIXEL ART").Enabled = () => can3D;

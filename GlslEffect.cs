@@ -40,6 +40,8 @@ public static class GlslEffect
         int slots = Math.Max(1, uniforms.Sum(u => u.Slots));
         var prelude = new StringBuilder();
         prelude.Append($"uniform vec4 U[{slots}];\n");
+        // DesktopGL4 finds textures by the fixed name ps_s<slot>; a vertex stage that samples shares it.
+        foreach (var t in textures) prelude.Append($"#define {t.Name} ps_s{t.Slot}\n");
         int at = 0;
         foreach (var u in uniforms)
         {
@@ -57,15 +59,32 @@ public static class GlslEffect
 
         string Stage(bool vertex, Technique tech)
         {
-            var s = new StringBuilder("#version 120\n");
+            // 1.40 is the oldest GLSL DesktopGL4 falls back to; the defines keep the shader files in 1.20 spelling.
+            var s = new StringBuilder("#version 140\n");
             s.Append(vertex ? "#define VERTEX\n" : "#define FRAGMENT\n");
             foreach (var d in tech.Defines) s.Append($"#define {d}\n");
+            s.Append("#define texture2D texture\n#define texture2DLod textureLod\n");
+            s.Append(vertex ? "#define varying out\n#define U vs_uniforms_vec4\n" : "#define varying in\n#define U ps_uniforms_vec4\n");
+            // The gl_Frag outputs are gone in core GL. MonoGame still reads their names from the text to pick
+            // draw buffers, so keep them in a comment.
+            string body = source, marks = "";
+            if (!vertex)
+            {
+                s.Append("out vec4 mg_out[2];\n");
+                foreach (var mark in new[] { "gl_FragColor", "gl_FragData[1]" })
+                    if (source.Contains(mark)) marks += " " + mark;
+                if (source.Contains("gl_FragData[0]")) marks += " gl_FragData[0]";
+                body = source.Replace("gl_FragColor", "mg_out[0]").Replace("gl_FragData[", "mg_out[");
+            }
             if (vertex)
             {
+                // Vertex inputs are found by the fixed name vs_v<n>, in the order of the attribute list.
+                s.Append("#define attribute in\n");
+                for (int i = 0; i < attributes.Length; i++) s.Append($"#define {attributes[i].Name} vs_v{i}\n");
                 s.Append("uniform vec4 posFixup;\n");
                 s.Append("#define FIXUP_POSITION gl_Position.y *= posFixup.y; gl_Position.xy += posFixup.zw * gl_Position.ww; gl_Position.z = gl_Position.z * 2.0 - gl_Position.w;\n");
             }
-            s.Append(prelude).Append("#line 1\n").Append(source);
+            s.Append(prelude).Append("#line 1\n").Append(body).Append("\n//").Append(marks).Append('\n');
             return s.ToString();
         }
 

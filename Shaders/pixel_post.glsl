@@ -233,7 +233,7 @@ void main()
         }
         col = mix(col, vec3(1.0), Moment.z);
     }
-    gl_FragColor = vec4(clamp(col, 0.0, 1.0), outAlpha);
+    gl_FragColor = vec4(max(col, 0.0), outAlpha);
     // Their depth goes into the scene with them, so what is drawn next (the fallen, dropped arms, arrows, dust, rings) is
     // hidden behind a man who stands in front of it. A little deep, so marks at his feet are not cut by his boots.
     if (DepthAB.x != 0.0 && ownDepth > 0.0)

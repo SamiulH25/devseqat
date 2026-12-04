@@ -1,6 +1,6 @@
 # Ironfield
 
-A 2.5D (2D sprites in a 3D world) medieval battle game in C# + MonoGame (DesktopGL), inspired by the
+A 2.5D (2D sprites in a 3D world) medieval battle game in C# + MonoGame (DesktopGL4), inspired by the
 "lead your army in person" genre. This is an original setting: no names, assets or factions from other games.
 
 You fight in person as a soldier while you command your army as a general, and between battles you lead a mercenary company
@@ -626,24 +626,52 @@ The world is 3D; only the units (and horses) are 2D sprite puppets.
 ## Shaders
 
 The renderer runs on custom GLSL shaders (`Shaders/*.glsl`), turned into MonoGame effects **at runtime** by `GlslEffect.cs`.
-MonoGame's own effect compiler (MGFXC) needs Wine on Linux and macOS. But a DesktopGL compiled effect (MGFX, profile 0) simply carries GLSL text,
-so `GlslEffect` writes that binary itself (layout as read by MonoGame 3.8.6's `Effect`/`Shader`). The rules for a shader file:
-- One file for both stages. The builder prepends `#version 120`, then `#define VERTEX` or `#define FRAGMENT`, the technique's own
+MonoGame's own effect compiler (MGFXC) needs Wine on Linux and macOS. But an OpenGL compiled effect (MGFX, profile 0) simply carries GLSL text,
+so `GlslEffect` writes that binary itself (layout as read by MonoGame 3.8.6's `Effect`/`Shader`).
+The backend is **DesktopGL4** (`MonoGame.Framework.Native` plus a runtime package per OS): a core OpenGL context, 4.1 falling back to 3.1.
+It finds things by fixed names, which `GlslEffect` maps with `#define`s: vertex inputs `vs_v<n>` (in the attribute list's order),
+textures `ps_s<slot>`, the parameter array `vs_uniforms_vec4`/`ps_uniforms_vec4`. It also picks draw buffers by finding
+`gl_FragColor`/`gl_FragData[n]` in the shader text, so the builder renames the outputs to `mg_out[n]` and leaves the old names in a comment.
+The rules for a shader file:
+- One file for both stages. The builder prepends `#version 140` (with `attribute`, `varying` and `texture2D` mapped to their new
+  names), then `#define VERTEX` or `#define FRAGMENT`, the technique's own
   defines (e.g. `FOLIAGE`, `SHADOW`), one `uniform vec4 U[n]` holding all parameters, and a `#define` per parameter
-  (matrices become `mat4(...)` columns, so write `pos * ViewProj` like HLSL). Samplers are fragment-only.
+  (matrices become `mat4(...)` columns, so write `pos * ViewProj` like HLSL). A vertex stage may sample a texture the fragment stage also declares.
+- Write fragment outputs only as `gl_FragColor` or `gl_FragData[n]` with a literal `n` (0 or 1).
 - Vertex shaders end with `FIXUP_POSITION` (MonoGame's GL `posFixup` y-flip for render targets, and D3D 0..1 depth to GL clip).
 - Anything sampled from a render target is upside down on GL, so use `uv.y = 0.5 - 0.5 * ndc.y`.
 - Parameters are set by name from C# (`effect.Parameters["SunDir"].SetValue(...)`). Sampler states travel with the effect.
 
 The pipeline (`Shading.cs`, driven from `BattleScreen.DrawShaded` and `MapScreen`):
-1. **Sun shadow map:** a 2048² R32F target. An orthographic sun camera is aimed at what you look at (90 m in the field, more as the
-   command camera zooms out) and snapped to texels so shadows do not shimmer. Terrain, foliage and units cast shadows. Units
-   are rebuilt as puppets **facing the sun** for this pass, so a horse's shadow has legs.
+1. **Sun shadow cascades:** three 2048² maps side by side in one 6144×2048 R32F target. Orthographic sun cameras are aimed at
+   what you look at; the middle one covers 65 m in the field (more as the command camera zooms out), the near one 0.4 of that,
+   the far one 2.8 times it (`Shading.CascadeScale`). `ShadowAt` takes the finest cascade covering a point. Each is snapped to
+   its texels so shadows do not shimmer. Casters are built once and drawn once per cascade (`Shading.ForEachCascade`), so the
+   shadow pass costs about three times the draws it did with one map. Units are rebuilt as puppets **facing the sun** for
+   this pass, so a horse's shadow has legs.
 2. **Scene into an off-screen target:** the sky (gradient, sun disc and glow, drifting fbm clouds), terrain and foliage (per-pixel
    sun and hemispheric sky light, 3x3 PCF shadows, wind on grass and leaves, backlit leaves glow, distance and height fog), contact blobs,
    lit and shadowed unit sprites, then arrows and markers.
-3. **Post:** FXAA (the game runs without MSAA), a colour grade that follows the hour and the weather (`Sky.Grade`: warm dawns,
-   grey rain, blue nights) with split toning, a cheap bloom on High, and a vignette.
+3. **Glow** (`bloom.glsl`, `Shading.BuildGlow`; the BLOOM setting): the scene and the men's colour targets are half-float
+   (HDR), so light over 1 survives. What is over the threshold is halved down five levels and added back up (a wide, soft
+   glow), and smeared away from the sun's place on screen (light shafts that ridges, trees and men cut; `Shading.AimGlare`,
+   off at night, mostly off in rain).
+4. **Post:** FXAA (the game runs without MSAA), glow and shafts added, a grade that follows the hour and the weather
+   (`Sky.Grade`: warm dawns, grey rain, blue nights), then exposure and a filmic curve (`Filmic` in post.glsl, an ACES fit;
+   not a linear-light pipeline: colours are lit as authored and the curve shapes them), split toning and a vignette.
+
+**Water** (the `vUV.y < -9.5` branch of `world.glsl`): wave normals from moving noise (rivers run theirs downstream), a body
+colour from turquoise shallows to deep blue-green, a mirror of the sky, clouds and far bank (`SkyMirror` in common.glsl,
+not a real reflection of the scene) weighted by Fresnel, a sun path with over-bright sparks that the glow picks up, foam,
+surf, rain pocks and winter ice. **Haze** (`Fog` in common.glsl): blue away from the sun, gold toward it.
+The levels to tune are `Looks.cs` (sun, ambient, palette), the sun and sky colours in `Sky.cs`, and exposure, glow and shaft
+strength in `Shading.PostToScreen` (`Glare`).
+
+**Night:** the sky, haze and key light go all the way to moonlight (`Sky.Set`), also where a night floor keeps the land
+bright; the floor only keeps brightness. The moon hangs 16° up over the far side of the field, with stars, a pale star band,
+silver-edged clouds, mist, a road of glints on water and shafts. In battle some men carry torches
+(`BattleScreen.Torches.cs`): eight warm lights (`Lamp0..7`, `LampLight` in common.glsl) go to carriers near what the eye
+looks at, at least 11 m apart; none by day, in rain or on Low. Torch light is drawing only: it does not change what anyone sees.
 
 The world shader also adds near ground detail, trampled earth where men have fought (a trample texture fed from the battle),
 puddles and a wet sheen in rain, snow in winter, drifting cloud shadows (on the men too) and rippling rivers.
@@ -678,7 +706,7 @@ The visuals pass (`docs/archive/VISUALS.md`) changed nothing in the simulation: 
   plate, ends with a closing beat before the result, and career steps sound a horn. The title scene and event pictures move.
 - **The map lives:** chimneys smoke, marching parties raise dust, trees are scaled below the towns, nights are lighter, and
   labels stay on screen.
-- **Quality** gates the cost: Low turns off ground marks, hit pause, arrow streaks, bloom and the shader effects.
+- **Quality** gates the cost: Low turns off ground marks, hit pause, arrow streaks and the shader effects.
 
 ## Design: divisions and scale
 

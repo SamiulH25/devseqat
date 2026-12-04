@@ -303,7 +303,7 @@ void main()
     float sunRim = fres * max(gNdotl * 0.5 + 0.5, 0.0) * sh;
     float backRim = fres * smoothstep(-0.15, 0.85, dot(-v, l)) * (0.45 + 0.55 * sh);
     col += (SunColor * 0.60 + SkyColor * 0.40) * smoothstep(0.44, 0.56, sunRim) * 0.22;
-    col += (SunColor * 0.72 + SkyColor * 0.28) * smoothstep(0.38, 0.58, backRim) * 0.26;
+    col += (SunColor * 0.85 + SkyColor * 0.15) * smoothstep(0.38, 0.58, backRim) * 0.55;
 
     // Night torches & moving spell glows.
     col += albedo * (TorchLight(vWorld) + GlowLight(vWorld));
@@ -312,7 +312,7 @@ void main()
     col = Fog(col, vWorld);
 
     // RT0: lit cel-shaded color.
-    gl_FragData[0] = vec4(clamp(col, 0.0, 1.0), 1.0);
+    gl_FragData[0] = vec4(max(col, 0.0), 1.0); // over 1 kept for the HDR post pass
 
     // RT1: unperturbed geometry view-space normal (RGB in 0..1) + linear depth, so outline detection stays crisp without texture bump noise.
     vec3 vn = normalize((vec4(geomN, 0.0) * View).xyz);

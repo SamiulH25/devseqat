@@ -254,9 +254,12 @@ sealed partial class World : IDisposable
         sky["Zenith"].SetValue(Zenith.ToVector3());
         sky["Time"].SetValue(time);
         sky["Swirl"]?.SetValue(Sky.Swirl);
+        sky["Moon"]?.SetValue(Sky.NightHue / 0.8f);
         sh.Sky.CurrentTechnique.Passes[0].Apply();
         gd.SetVertexBuffer(skyVb);
         gd.DrawPrimitives(PrimitiveType.TriangleList, 0, skyTris);
+
+        sh.AimGlare(view, proj);
 
         gd.DepthStencilState = DepthStencilState.Default;
         var fx = sh.World;
