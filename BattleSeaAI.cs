@@ -108,33 +108,78 @@ public partial class Battle
         Helm(v, order, foe, default);
     }
 
-    /// The fighting men look after themselves: repel boarders, cross when she boards, else stand along the side toward the foe.
+    public const float RailMuster = 3;
+
+    /// The fighting men look after themselves. The boarder gathers at the rail and goes over as a body; the ship she caught
+    /// holds a line inboard and goes forward only when the boarders are outnumbered two to one. Your own word to board
+    /// overrides that on your ships.
     void CrewPosts(Vessel v)
     {
         if (v.Order == SeaOrder.Hand || v.Squad is not { Alive: > 0 } s) return;
+        bool was = s.HoldsRail;
+        s.HoldsRail = false;
+        PostCrew(v, s);
+        if (s.HoldsRail != was) s.LayoutCols = -1; // deal the places afresh: shields to the front
+    }
+
+    void PostCrew(Vessel v, Squad s)
+    {
         bool ai = SeaCommands(v.Team); // your ships post their own men too: you order the ship, not them
-        var boarders = Units.FirstOrDefault(u => u.Active && u.Team != v.Team && u.Vessel == v);
-        if (boarders?.Squad is { } on) { (s.Order, s.Target) = (Order.Charge, on); return; }
-        var link = Planks.FirstOrDefault(p => !p.Broken && (p.A == v || p.B == v) && (p.A == v ? p.B : p.A).Team != v.Team);
+        Plank? link = null;
+        bool took = false, caught = false;
+        foreach (var p in Planks)
+        {
+            if (p.Broken || p.A != v && p.B != v || (p.A == v ? p.B : p.A).Team == v.Team) continue;
+            if (p.By == v) took = true;
+            else if (p.By != null) { caught = true; link = p; }
+            link ??= p;
+        }
         if (link != null && (link.A == v ? link.B : link.A) is { Squad: { Alive: > 0 } theirs })
         {
-            bool cross = v.Order is SeaOrder.Board or SeaOrder.Lash && (!ai || Standing(s) >= Standing(theirs) * 0.7f);
-            if (cross)
+            Vector2 end = link.A == v ? link.EndA : link.EndB, inward = Unit1(v.Pos - end);
+            bool ordered = v.Order is SeaOrder.Board or SeaOrder.Lash;
+            if (caught && !took)
             {
-                (s.Order, s.Target) = (Order.Charge, theirs);
+                // defending: the AI's order to a lashed ship is always BOARD, so it says nothing here
+                if (Standing(theirs) * 2 <= Standing(s) || !ai && ordered) (s.Order, s.Target) = (Order.Charge, theirs);
+                else Line(s, end + inward * 2.5f, -inward, Math.Clamp((int)(v.Def.Length * 0.55f / 1.3f), 4, 16));
+                return;
             }
-            else
-            {
-                Vector2 end = link.A == v ? link.EndA : link.EndB, inward = Unit1(v.Pos - end);
-                (s.Order, s.Target, s.Anchor, s.Front, s.Columns) = (Order.Hold, null, end + inward * 2.2f, -inward, 6);
-            }
+            if (!ordered || ai && Standing(s) * 2 < Standing(theirs)) Line(s, end + inward * 2.2f, -inward, 6);
+            else if (link.By == v && Time - link.At < RailMuster && !Units.Any(u => u.Active && u.Team != v.Team && u.Vessel == v))
+                Line(s, end + inward * 2, -inward, 4); // gather at the rail first
+            else (s.Order, s.Target) = (Order.Charge, theirs);
             return;
         }
+        if (Units.FirstOrDefault(u => u.Active && u.Team != v.Team && u.Vessel == v)?.Squad is { } on) { (s.Order, s.Target) = (Order.Charge, on); return; }
         // nothing to cross to: come home to the side nearest the foe
         float side = v.Target is { } t && v.Local(t.Pos).Y < 0 ? -1 : 1;
         var starboard = new Vector2(-v.Forward.Y, v.Forward.X);
         (s.Order, s.Target, s.Anchor, s.Front) = (Order.Hold, null, v.World(new(0, side * (v.HalfBeam - 1.5f))), starboard * side);
         s.Columns = Math.Clamp((int)(v.Def.Length * 0.55f / 1.3f), 4, 16);
+    }
+
+    static void Line(Squad s, Vector2 at, Vector2 front, int columns) =>
+        (s.Order, s.Target, s.Anchor, s.Front, s.Columns, s.HoldsRail) = (Order.Hold, null, at, front, columns, true);
+
+    /// A man in the rail line strikes what reaches it and steps no more than a pace out of his place.
+    void HoldRail(Unit u, Squad s, Unit? enemy, float d)
+    {
+        float reach = enemy == null ? 0 : ReachOf(u);
+        if (enemy != null && d <= reach)
+        {
+            u.Face(enemy.Pos - u.Pos);
+            if (u.Cooldown <= 0) StartSwing(u, enemy);
+            return;
+        }
+        float toSlot = Vector2.Distance(u.Pos, u.Slot);
+        var to = enemy != null && d < reach + 1.2f && toSlot < 1 ? enemy.Pos - u.Pos : u.Slot - u.Pos;
+        if (to.LengthSquared() > 0.16f)
+        {
+            u.Wish = Vector2.Normalize(to) * MathF.Min(u.Type.Speed, s.MarchSpeed);
+            u.Face(to);
+        }
+        else u.Face(enemy != null && d < 8 ? enemy.Pos - u.Pos : s.Front);
     }
 
     /// Never stuck: lashed with nobody left at blows, her men are called home and the lines are cut within ten seconds.

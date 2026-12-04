@@ -80,7 +80,7 @@ public partial class Battle
 
     public Plank Lash(Vessel a, Vector2 localA, Vessel b, Vector2 localB)
     {
-        var p = new Plank(a, localA, b, localB);
+        var p = new Plank(a, localA, b, localB) { At = Time };
         Planks.Add(p);
         return p;
     }

@@ -26,6 +26,8 @@ public sealed class Squad
     public int Shooters, Casters, Melee, Shields;
     /// The ship whose fighting men these are.
     public Vessel? Ship;
+    /// Aboard: the company stands in a line at the rail and does not go after men (BattleSeaAI.cs).
+    public bool HoldsRail;
     /// Does the company shoot, and how far? A deck is asked what its men are; a land company is one kind of man.
     public bool Bows => Ship != null ? Shooters > 0 : Units.Count > 0 && Units[0].Type.Ammo > 0;
     public float ShotRange => Ship == null ? Units[0].Type.Range : Units.Where(u => u.Active && u.Ammo > 0).Select(u => u.Type.Range).DefaultIfEmpty(0).Max();

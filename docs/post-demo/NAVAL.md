@@ -365,6 +365,12 @@ Still to do from that agreement: one-key boarding; ship dial and target marker. 
 **Left out of NV4:** squadrons with posts (use multi-select and number groups); manning an engine (engines still fire by
 themselves); a drawn firing arc (a range circle is drawn); shields on the rail; the camera setting that damps the roll.
 
+**Boarder and defender (owner, 2026-12-04).** Both crews used to charge. The ship whose hooks or ram caught the other is
+the boarder (`Plank.By`, `Aggressor`): her people gather at the rail for `RailMuster` seconds, then go over. The caught ship
+holds a line inboard of the plank, shields then blades then bows (`Squad.HoldsRail`, `HoldRail`: no man steps more than a
+pace after a foe, no duel brain until he is in reach), and goes forward only when she has two men for each boarder. Your own
+order to board makes your ship charge anyway. Test `SeaDefenderHolds`.
+
 ## NV5. The look and the sound
 
 **Built (2026-12-04): sea water and sky.** The swell mesh (`BattleScreen.Sea.cs` `BuildSeaWater`) is drawn by the world's

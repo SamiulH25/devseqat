@@ -312,6 +312,36 @@ public static partial class SelfTest
         Check(Where(b) == Where(again), "a fight with your ship drawn up and steered does not replay exactly");
     }
 
+    /// The ship that was caught holds her rail while the boarder comes over; outnumbering the boarders two to one, she goes at them.
+    static void SeaDefenderHolds()
+    {
+        (Battle B, Vessel A, Vessel Z) Caught(int attackers, int defenders)
+        {
+            var c = Quiet(8, Duel("longship", "longship", attackers, defenders, 24));
+            c.NoVictory = true;
+            Vessel a = c.Vessels[0], z = c.Vessels[1];
+            c.OrderShip(a, SeaOrder.Board, z);
+            for (int t = 0; t < 60 * 60 && !c.Linked(a, z); t++) c.Update(1 / 60f);
+            Check(c.Linked(a, z) && c.Planks[^1].By == a, $"the ship sent to board is not the boarder: linked {c.Linked(a, z)} gap {Battle.Gap(a, z):0.0}");
+            c.NoAdmirals = false; // her AI takes over, and orders her to BOARD as it does every lashed ship
+            return (c, a, z);
+        }
+        var (b, a, z) = Caught(45, 45);
+        int crossed = 0, strayed = 0;
+        for (int t = 0; t < 20 * 60; t++)
+        {
+            b.Update(1 / 60f);
+            crossed = Math.Max(crossed, b.Units.Count(u => u.Active && u.Team == 0 && u.Vessel == z));
+            strayed = Math.Max(strayed, b.Units.Count(u => u.Active && u.Team == 1 && u.Vessel == a));
+        }
+        Console.WriteLine($"  rail defence: {crossed} boarders went over, {strayed} defenders strayed");
+        Check(crossed >= 5, $"the boarders did not go over: {crossed}");
+        Check(strayed <= 2, $"the defenders charged: {strayed} of them aboard the boarder");
+        var (c2, _, big) = Caught(18, 60);
+        SailFor(c2, 3);
+        Check(big.Squad is { HoldsRail: false, Order: Order.Charge }, "outnumbering the boarders three to one, the defenders still stood");
+    }
+
     static void SeaFleetsFinish()
     {
         int fought = 0;

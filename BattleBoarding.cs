@@ -30,7 +30,7 @@ public partial class Battle
         foreach (var v in Vessels)
             if (v.Afloat && v.Sinking <= 0 && v.Order is SeaOrder.Board or SeaOrder.Lash && v.Target is { Afloat: true, Sinking: <= 0 } w
                 && !Grappled(v, w) && Gap(v, w) < HookReach && Vector2.Distance(v.Forward * v.Speed, w.Forward * w.Speed) < HookSpeed)
-                grapples.Add((v, w, 0));
+                grapples.Add(Aggressor(v, w) == v ? (v, w, 0) : (w, v, 0)); // the first of a grapple is the boarder
         for (int i = grapples.Count - 1; i >= 0; i--)
         {
             var (a, b, t) = grapples[i];
@@ -55,11 +55,24 @@ public partial class Battle
             onA = a.Clamp(b.Pos);
             var onB = b.Clamp(onA);
             onA = a.Clamp(onB);
-            Lash(a, a.Local(Vector2.Lerp(onA, a.Pos, 0.03f)), b, b.Local(Vector2.Lerp(onB, b.Pos, 0.03f)));
+            Lash(a, a.Local(Vector2.Lerp(onA, a.Pos, 0.03f)), b, b.Local(Vector2.Lerp(onB, b.Pos, 0.03f))).By = a;
             a.Quiet = b.Quiet = 0;
             grapples.RemoveAt(i);
         }
         foreach (var v in Vessels) CutFree(v, dt);
+    }
+
+    /// Of two ships coming to hooks, which is the boarder: the one that rammed, else the only one sent to board, else the
+    /// one bearing down faster, else the one with more men. `v` is sent to board or lash to `w`.
+    Vessel Aggressor(Vessel v, Vessel w)
+    {
+        if (v.Rammed == w) return v;
+        if (w.Rammed == v) return w;
+        if (w.Target != v || w.Order is not (SeaOrder.Board or SeaOrder.Lash)) return v;
+        var line = Unit1(w.Pos - v.Pos);
+        float mine = Vector2.Dot(v.Forward * v.Speed, line), theirs = Vector2.Dot(w.Forward * w.Speed, -line);
+        if (MathF.Abs(mine - theirs) > 0.5f) return mine > theirs ? v : w;
+        return Standing(v.Squad) >= Standing(w.Squad) ? v : w;
     }
 
     /// Her sailors hack through the lines when she is ordered away, unless boarders stand over the plank.

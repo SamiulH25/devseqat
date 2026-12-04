@@ -62,6 +62,8 @@ public sealed class Vessel
     public Vessel? Target;
     public Vector2 Goal;
     public SeaWay Way;
+    /// Whom she last rammed: if hooks follow, she is the boarder.
+    public Vessel? Rammed;
     public float Hp, Crew, Oars = 1, Stamina = 1, Fire, Sinking, CutTimer, RamReady, PotReady = 4, EngineReady = 6, Quiet, Blood;
     public int Pots;
     public bool Struck, Sunk, Escaped, Aground;
@@ -144,6 +146,10 @@ public sealed class Plank
 {
     public const float Width = 2.7f, Longest = 7;
     public readonly Vessel A, B;
+    /// The ship whose hooks or ram caught the other: she boards, the other defends (null: neither is told apart).
+    public Vessel? By;
+    /// When it was laid (battle time).
+    public float At;
     readonly Vector2 onA, onB;
     public bool Broken;
 

@@ -94,6 +94,8 @@ public partial class Battle
             return;
         }
 
+        if (s.HoldsRail && !u.IsPlayer) { HoldRail(u, s, enemy, d); return; }
+
         float reach = enemy == null ? 0 : ReachOf(u) + (enemy.Mounted ? 0.9f : 0);
         // Brace for the charge: hold the slot and present the point instead of stepping out to meet it (a charging company
         // only stops for a horse actually coming at it, not a standing one).

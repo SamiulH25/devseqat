@@ -54,6 +54,7 @@ public partial class Battle
         float closing = Vector2.Dot(by.Forward * by.Speed - into.Forward * into.Speed, by.Forward);
         if (closing < RamSpeed || by.Team == into.Team) return;
         by.RamReady = into.RamReady = 10;
+        by.Rammed = into;
         if (MathF.Abs(Vector2.Dot(by.Forward, into.Forward)) > 0.92f)
         {
             into.Oars *= 0.5f; // a pass along her side: her oars go

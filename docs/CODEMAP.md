@@ -138,8 +138,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Field** (class, L18)
 - **Battle** (class, L31): LearnSpells:41, IsCaster:61, WillCap:64, WillCost:66, CasterCompany:69, CircleShare:73, SpellPower:79, Speaker:88, AddCast:91, MarkCast:94, UpdateAbilities:100, ThinkSpells:115, WouldOverreach:155, CannotCast:158, OrderedCast:173, DropCast:214, Target:222, Own:297, Foe:311, FoeGap:324, Engaged:332, Carries:333, Covered:334, OwnNear:335, Losing:338, Ready:350, Dry:357, Raining:359, Fire:363, Blast:431, AddTimed:438, AddField:448, UpdateFields:456, FieldsOn:476, TimedOn:488, Unweave:498
 
-## BattleAI.cs (519 lines)
-- **Battle** (class, L6): PackApproach:11, HeightRange:25, Think:27, ThinkCav:152, Ride:352, Approach:360, TurnRate:362, Steer:365, Led:388, General:392, Opposite:503
+## BattleAI.cs (521 lines)
+- **Battle** (class, L6): PackApproach:11, HeightRange:25, Think:27, ThinkCav:154, Ride:354, Approach:362, TurnRate:364, Steer:367, Led:390, General:394, Opposite:505
 
 ## BattleAlerts.cs (61 lines)
 - **Alert** (record, L6)
@@ -163,8 +163,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleBanner.cs (120 lines)
 - **Battle** (class, L10): SetupBanner:24, UpdateBanner:33, BannerFalls:57, RaiseBanner:69, LastStand:86, UpdateLastStand:100
 
-## BattleBoarding.cs (229 lines)
-- **Battle** (class, L7): Gap:13, Linked:19, Grappled:26, Grapples:28, CutFree:66, Unlash:82, RailStops:112, Colours:122, TakeDecks:145, Surrender:160, Strike:167, Escapes:189, LoseOverboard:203, FellDead:219
+## BattleBoarding.cs (242 lines)
+- **Battle** (class, L7): Gap:13, Linked:19, Grappled:26, Grapples:28, Aggressor:67, CutFree:79, Unlash:95, RailStops:125, Colours:135, TakeDecks:158, Surrender:173, Strike:180, Escapes:202, LoseOverboard:216, FellDead:232
 
 ## BattleBout.cs (32 lines)
 - **Battle** (class, L6): UpdateBout:8, Reach:25, Out:27
@@ -207,8 +207,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Grade** (enum, L6)
 - **Battle** (class, L10): Roman:17, RalliesOf:20, DrillOf:24, DrillOf:28, DrillOf:53, GradeOf:73, GradeName:74, FellFromRanks:77, Flanked:84, UpdateFormed:88, Steadied:117, RankGuard:129, RankEdge:153
 
-## BattleDuelAI.cs (213 lines)
-- **Battle** (class, L7): FightsInRanks:11, Unordered:18, UseDuelAI:20, SmartSwingDir:41, TryFeint:68, DuelThink:85
+## BattleDuelAI.cs (214 lines)
+- **Battle** (class, L7): FightsInRanks:11, Unordered:18, UseDuelAI:20, SmartSwingDir:42, TryFeint:69, DuelThink:86
 
 ## BattleEffects.cs (113 lines)
 - **Battle** (class, L8): PassivesFor:12, SignatureOf:23, PassivesWithSignature:40, PassiveWeight:45, TroopMods:54, UpdateEffects:71, RefreshMods:83, StandEffect:90, AurasOn:98
@@ -249,10 +249,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleHelm.cs (173 lines)
 - **Battle** (class, L7): readonly:15, HelmSpot:26, PutCaptainAboard:28, HookMark:43, BoardMark:48, Held:56, UpdateHelm:59, TakeHelm:80, LeaveHelm:91, ThrowOrCut:99, PlankHeld:116, Volley:128, FirstAcross:149, PlaceShip:159
 
-## BattleHulls.cs (168 lines)
+## BattleHulls.cs (174 lines)
 - **Sea** (class, L7): Sea:14, Height:25
-- **Vessel** (class, L35): Vessel:44, Vessel:46, Rotate:74, RailHolds:82, Trig:86, Local:92, World:99, HalfAt:106, Contains:108, Clamp:117, DeckHeight:126, Ride:132
-- **Plank** (class, L143): Plank:150, Nearest:156, Holds:166
+- **Vessel** (class, L35): Vessel:44, Vessel:46, Rotate:76, RailHolds:84, Trig:88, Local:94, World:101, HalfAt:108, Contains:110, Clamp:119, DeckHeight:128, Ride:134
+- **Plank** (class, L145): Plank:156, Nearest:162, Holds:172
 
 ## BattleHunt.cs (197 lines)
 - **Battle** (class, L10): HuntGeneral:31, Forward:44, SendHunterNow:53, SendHunter:56, MarkWithBows:77, OwnMenNear:100, LoosesAtCaptain:108, CloseTheGuard:111, GuardSpot:123, Grudge:134, HuntThink:144, UpdateHunt:176, StandState:187, HuntersState:190
@@ -318,11 +318,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **StandingRule** (enum, L10)
 - **Battle** (class, L13): RulesFor:19, RuleText:23, RuleTag:30, StepOf:36, StepDone:40, UpdateOrders:51, KeepRule:66
 
-## BattleRam.cs (96 lines)
-- **Battle** (class, L6): Touches:11, Collide:18, LayAboard:42, RamHit:48, Ram:51, Hurt:87
+## BattleRam.cs (97 lines)
+- **Battle** (class, L6): Touches:11, Collide:18, LayAboard:42, RamHit:48, Ram:51, Hurt:88
 
-## BattleRanks.cs (276 lines)
-- **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:59, CloseFiles:71, Muster:105, Ranked:107, Close:111, Overwhelms:156, NearestFoe:159, FootGap:174, Lunge:181, Footing:184, FightFromRanks:191, Guard:236, RankError:254, Intermix:264
+## BattleRanks.cs (278 lines)
+- **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:59, CloseFiles:73, Muster:107, Ranked:109, Close:113, Overwhelms:158, NearestFoe:161, FootGap:176, Lunge:183, Footing:186, FightFromRanks:193, Guard:238, RankError:256, Intermix:266
 
 ## BattleRelief.cs (164 lines)
 - **Battle** (class, L8): Root:18, CannotRelieve:23, Relieve:42, StartRelief:50, UpdateReliefs:68, EndRelief:94, CannotSplit:99, Split:113, SplitNow:120, ReplayRelief:162, ReplaySplit:163
@@ -453,8 +453,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Workings.cs (322 lines)
 - **BattleScreen** (class, L9): ResetWorkings:18, Age:20, Linger:22, WorkFx:26, Jitter:64, WorkingsFx:71, FieldLook:136, SkyBolt:166, StormSky:175, WorkingLines:198, Flock:243, Hash:264, Bird:267, WardDome:284, PotArcs:305
 
-## BattleSeaAI.cs (196 lines)
-- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:112, ComeFree:142, StaysAboard:163, CountParts:176, Tally:189
+## BattleSeaAI.cs (241 lines)
+- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:116, PostCrew:125, Line:162, HoldRail:166, ComeFree:187, StaysAboard:208, CountParts:221, Tally:234
 
 ## BattleSergeants.cs (106 lines)
 - **SgtTask** (enum, L6)
@@ -1575,10 +1575,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SpriteSheet.Peoples.cs (581 lines)
 - **SpriteSheet** (class, L7): HelmBase:21, PeopleHelm:37, SunCrest:308, PeopleTorso:322, PeopleSleeve:412, PeopleBarding:430, Full:500, Crinet:552, Chanfron:565
 
-## Squad.cs (332 lines)
+## Squad.cs (334 lines)
 - **Order** (enum, L5)
 - **Formation** (enum, L10)
-- **Squad** (class, L13): Squad:123, Shapes:207, Choices:213, FormationTier:229, CannotForm:232, FaceAt:236, Slot:243, Centroid:283, DragFront:293, SetLine:296, Shift:316, HoldInPlace:324
+- **Squad** (class, L13): Squad:125, Shapes:209, Choices:215, FormationTier:231, CannotForm:234, FaceAt:238, Slot:245, Centroid:285, DragFront:295, SetLine:298, Shift:318, HoldInPlace:326
 
 ## Style.cs (336 lines)
 - **Emblem** (enum, L5)
@@ -1686,8 +1686,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (327 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:144, Mage:172, LandCompaniesUnchanged:174, SeaColoursStrike:185, ShipsComeFree:204, SeaReplayExact:218, SeaHookAndCross:236, SeaBoards:260, SeaCaptain:282, SeaFleetsFinish:315
+## Tests/NavalTests.cs (357 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:144, Mage:172, LandCompaniesUnchanged:174, SeaColoursStrike:185, ShipsComeFree:204, SeaReplayExact:218, SeaHookAndCross:236, SeaBoards:260, SeaCaptain:282, SeaDefenderHolds:316, SeaFleetsFinish:345
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

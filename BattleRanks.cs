@@ -58,8 +58,10 @@ public partial class Battle
     /// Places 0..n-1 in the order the men already stood (new men last, ties broken stably by index).
     static void Redeal(List<Unit> men)
     {
+        static int Rail(Unit u) => u.Squad is not { HoldsRail: true } ? 0 : u.Ammo > 0 || u.Type.Class == UnitClass.Caster ? 2 : u.ShieldHp > 0 ? 0 : 1;
         men.Sort((a, b) =>
         {
+            if (Rail(a) != Rail(b)) return Rail(a).CompareTo(Rail(b)); // at the rail: shields, then blades, then bows
             int c = (a.Place < 0 ? int.MaxValue : a.Place).CompareTo(b.Place < 0 ? int.MaxValue : b.Place);
             return c != 0 ? c : a.Index.CompareTo(b.Index);
         });
