@@ -341,6 +341,9 @@ ring, deployment, marks on the water), `Hud.Sea.cs` (ship plates, wind, ring and
 - Code: `BattleHelm.cs` (`PlayerInput.Sail/Hook/Cross/Volley`, replayed), `BattleScreen.SeaSail.cs`, `Hud.DrawSailing`,
   `SeaOrder.Follow`. Tests `SeaCaptain`, `SeaHookAndCross`, `SeaBoards`. The earlier "stand at the stern and press E" helm
   is gone.
+- No formations aboard (owner, 2026-12-04): a ship's people are never ranked, stand as a loose crowd (`Battle.Muster`), cross
+  without a shield wall, and every melee man with a foe within 14 m on his own deck fights with the duel brain and the ring
+  round a lone foe (`UseDuelAI`).
 - Your ships take no orders from the AI, but their people post themselves: repel boarders, hold the plank, cross when the
   ship's order is board or lash.
 - Deployment: right button places a ship, a drag turns her, behind the dashed line. Recorded in replays.

@@ -21,6 +21,7 @@ public partial class Battle
     {
         if (enemy == null || !enemy.Active || u.Mounted || u.Type.Look.Beast || u.Type.Huge || u.Ammo > 0) return false;
         if (Options.Duel) return true;
+        if (u.Vessel != null) return enemy.Vessel == u.Vessel && d <= 14; // aboard, always; getting to him over a plank is the crew posts' work
         if (d > 14f || enemy.Mounted && MathF.Abs(enemy.Speed) > 3 || u.Squad is { } q && (q.Works is { Wrecked: false } || q.BreakOffUntil > Time)) return false; // nobody rings a horse at speed
         if (!enemy.IsPlayer)
         {

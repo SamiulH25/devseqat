@@ -251,6 +251,9 @@ public static partial class SelfTest
         Check(b.BoardMark(flag) != null, "the hooks never made fast");
         Run(new PlayerInput { Cross = true }, 0.1f);
         Check(flag.Order == SeaOrder.Board && !b.AtHelm, "the word to board did not send them over");
+        bool duels = false;
+        for (int t = 0; t < 40 * 60 && !duels; t++) { b.Input = default; b.Update(1 / 60f); duels = b.Units.Any(u => u.Active && u.Vessel != null && u.Ring != null); }
+        Check(duels, "men at blows aboard never used the duel brain");
     }
 
     static void SeaBoards()

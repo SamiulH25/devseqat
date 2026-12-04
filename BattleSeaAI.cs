@@ -122,8 +122,6 @@ public partial class Battle
             if (cross)
             {
                 (s.Order, s.Target) = (Order.Charge, theirs);
-                // veterans cross as a shield wall; rabble just rush
-                if (ai) s.Formation = s.Grade >= Grade.Veteran && s.CannotForm(Formation.ShieldWall) == null && s.Shields * 2 > s.Alive ? Formation.ShieldWall : Formation.Line;
             }
             else
             {

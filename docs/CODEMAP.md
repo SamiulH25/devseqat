@@ -207,8 +207,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Grade** (enum, L6)
 - **Battle** (class, L10): Roman:17, RalliesOf:20, DrillOf:24, DrillOf:28, DrillOf:53, GradeOf:73, GradeName:74, FellFromRanks:77, Flanked:84, UpdateFormed:88, Steadied:117, RankGuard:129, RankEdge:153
 
-## BattleDuelAI.cs (212 lines)
-- **Battle** (class, L7): FightsInRanks:11, Unordered:18, UseDuelAI:20, SmartSwingDir:40, TryFeint:67, DuelThink:84
+## BattleDuelAI.cs (213 lines)
+- **Battle** (class, L7): FightsInRanks:11, Unordered:18, UseDuelAI:20, SmartSwingDir:41, TryFeint:68, DuelThink:85
 
 ## BattleEffects.cs (113 lines)
 - **Battle** (class, L8): PassivesFor:12, SignatureOf:23, PassivesWithSignature:40, PassiveWeight:45, TroopMods:54, UpdateEffects:71, RefreshMods:83, StandEffect:90, AurasOn:98
@@ -321,8 +321,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleRam.cs (88 lines)
 - **Battle** (class, L6): Touches:11, Collide:18, LayAboard:42, Ram:47, Hurt:79
 
-## BattleRanks.cs (271 lines)
-- **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:57, CloseFiles:69, Ranked:102, Close:106, Overwhelms:151, NearestFoe:154, FootGap:169, Lunge:176, Footing:179, FightFromRanks:186, Guard:231, RankError:249, Intermix:259
+## BattleRanks.cs (276 lines)
+- **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:59, CloseFiles:71, Muster:105, Ranked:107, Close:111, Overwhelms:156, NearestFoe:159, FootGap:174, Lunge:181, Footing:184, FightFromRanks:191, Guard:236, RankError:254, Intermix:264
 
 ## BattleRelief.cs (164 lines)
 - **Battle** (class, L8): Root:18, CannotRelieve:23, Relieve:42, StartRelief:50, UpdateReliefs:68, EndRelief:94, CannotSplit:99, Split:113, SplitNow:120, ReplayRelief:162, ReplaySplit:163
@@ -447,8 +447,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Workings.cs (322 lines)
 - **BattleScreen** (class, L9): ResetWorkings:18, Age:20, Linger:22, WorkFx:26, Jitter:64, WorkingsFx:71, FieldLook:136, SkyBolt:166, StormSky:175, WorkingLines:198, Flock:243, Hash:264, Bird:267, WardDome:284, PotArcs:305
 
-## BattleSeaAI.cs (198 lines)
-- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:112, ComeFree:144, StaysAboard:165, CountParts:178, Tally:191
+## BattleSeaAI.cs (196 lines)
+- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:112, ComeFree:142, StaysAboard:163, CountParts:176, Tally:189
 
 ## BattleSergeants.cs (106 lines)
 - **SgtTask** (enum, L6)
@@ -1677,8 +1677,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (323 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:143, Mage:171, LandCompaniesUnchanged:173, SeaColoursStrike:184, ShipsComeFree:203, SeaReplayExact:217, SeaHookAndCross:235, SeaBoards:256, SeaCaptain:278, SeaFleetsFinish:311
+## Tests/NavalTests.cs (326 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:143, Mage:171, LandCompaniesUnchanged:173, SeaColoursStrike:184, ShipsComeFree:203, SeaReplayExact:217, SeaHookAndCross:235, SeaBoards:259, SeaCaptain:281, SeaFleetsFinish:314
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

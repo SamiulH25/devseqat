@@ -450,7 +450,7 @@ public sealed partial class Battle
         UpdateLastStand();
         RallyCooldown = MathF.Max(0, RallyCooldown - dt);
         UpdateCentroids();
-        if (!AtSea) UpdateRings(); // places and turns round a lone foe (BattleRing.cs)
+        UpdateRings(); // places and turns round a lone foe (BattleRing.cs)
         CountMarks(); // who holds the captain as his mark (BattleNotice.cs)
         Mark(0);
         if (!scripted && !Options.Lesson && !AtSea && (generalTimer -= dt) <= 0)

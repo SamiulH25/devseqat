@@ -72,7 +72,7 @@ public partial class Battle
         {
             var u = s.Units[i];
             u.Horse = null;
-            u.Pos = u.Slot = v.Clamp(s.Slot(i, n));
+            u.Pos = u.Slot = v.Clamp(s.Slot(i, n) + Vessel.Rotate(Muster(u), v.Yaw));
             u.Vessel = v;
         }
         return s;

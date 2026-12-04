@@ -30,11 +30,12 @@ public partial class Battle
         int cols = Math.Clamp(s.Columns, 1, Math.Max(1, n));
         bool ranked = s.Formation is not (Formation.Square or Formation.Wedge);
         bool full = !ranked || cols != s.LayoutCols || s.Formation != s.LayoutForm;
-        bool changed = full || n != s.LayoutN || !Ranked(s);
+        bool mob = !Ranked(s) && s.Ship == null; // on deck a man keeps his spot, ranks or none
+        bool changed = full || n != s.LayoutN || mob;
         if (!changed) foreach (var u in placing) if (u.Place < 0) { changed = true; break; }
         if (changed)
         {
-            if (full || cols == 1 || !Ranked(s)) Redeal(placing); // mobs and rabble keep no files
+            if (full || cols == 1 || mob) Redeal(placing); // mobs and rabble keep no files
             else CloseFiles(placing, cols);
             s.LayoutCols = cols;
             s.LayoutForm = s.Formation;
@@ -46,6 +47,7 @@ public partial class Battle
         {
             u.Rank = s.Formation switch { Formation.Square => 0, Formation.Wedge => (int)MathF.Sqrt(u.Place), _ => u.Place / cols };
             u.Slot = s.Slot(u.Place, n);
+            if (s.Ship is { } deck) u.Slot = deck.Clamp(u.Slot + Vessel.Rotate(Muster(u), deck.Yaw)); // a loose crowd, never files
             if (u.Rank != 0) continue;
             all += u.Pos; na++;
             if (Vector2.DistanceSquared(u.Pos, u.Slot) < 36) { front += u.Pos; nf++; } // a man caught far behind (on a house) does not hold the line back
@@ -99,7 +101,10 @@ public partial class Battle
     /// Fights from its ranks: foot companies of men in the open field (rabble too, until their ranks break: BattleDrill.cs),
     /// and the raised dead. Beasts and swarms (goblins, packs, trolls, ghouls) fight as mobs, and a siege's walls and
     /// ladders take men one by one.
-    bool Ranked(Squad s) => !s.Swarm && !s.Cavalry && Wall == null && (s.Units.Count == 0 || !s.Units[0].Type.Wild || DrillOf(s.Units[0].Type) > 0);
+    /// How far from a tidy place a man stands about on deck: the same for him every time.
+    static Vector2 Muster(Unit u) => new((u.Index * 37 % 17 - 8) * 0.09f, (u.Index * 53 % 13 - 6) * 0.11f);
+
+    bool Ranked(Squad s) => s.Ship == null && !s.Swarm && !s.Cavalry && Wall == null && (s.Units.Count == 0 || !s.Units[0].Type.Wild || DrillOf(s.Units[0].Type) > 0);
 
     /// A charging company closes with its foe as a body: its front-rank line walks up to a sword's length short of the foe's
     /// nearest man, turning to face him, never more than a few metres ahead of where the front rank is. In contact it holds.
