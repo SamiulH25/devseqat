@@ -303,7 +303,7 @@ first: harbour assault, then Naryn, Vespra and Tarn hulls, then the serpent.
 ## For the owner
 
 1. When a ship company lands, does it march and fight ashore as one more mixed company, or stay with the ship? (Recommended: it
-   lands and fights; it is a company.) Do ships take company slots? (Recommended: no, their own limit of 10, or a fleet leaves no room
-   for a land army.)
+   lands and fights; it is a company.) (Slots are settled, owner 2026-12-04: a ship is not a land company
+   and takes none of your land company slots.)
 2. Fights at sea for a captain with no ships: passage ships get attacked too, and you fight on a hired cog? (Recommended: yes, rarely, once NV7 is in.)
 3. May an AI realm take a coastal seat wholly by sea? (Recommended: yes, castles only, towns need an army ashore.)
