@@ -231,6 +231,38 @@ public static partial class SelfTest
         Check(rec.Frames.Any(f => f.ShipOrders != null) && Where(b) == Where(again), "a sea fight with orders does not replay exactly");
     }
 
+    static void SeaCaptain()
+    {
+        var cfg = QuickBattleConfig.FromPreset("SEA FIGHT", 11);
+        var (seed, mine, theirs, opts) = cfg.Build();
+        var b = new Battle(seed, mine, theirs, opts);
+        b.StartRecording(seed);
+        var flag = b.Flagship!;
+        Check(b.Player.Active && b.Player.Vessel == flag && flag.Squad!.Name == flag.Name, "your captain is not aboard his flagship");
+        Check(b.PlaceShip(flag, flag.Pos + new Vector2(0, 20), flag.Yaw) && b.Player.Vessel == flag && flag.Contains(b.Player.Pos), "drawing up did not carry the captain");
+        Check(!b.PlaceShip(b.Vessels.First(v => v.Team == 1), Vector2.Zero, 0), "you drew up an enemy ship");
+        b.Player.Pos = Battle.HelmSpot(flag);
+        float yaw = flag.Yaw;
+        var was = flag.Pos;
+        for (int t = 0; t < 20 * 60; t++)
+        {
+            b.Input = new PlayerInput { Mount = t == 0, Throttle = 1, Steer = t < 600 ? 0 : 1, Facing = flag.Yaw };
+            b.Update(1 / 60f);
+            if (t == 1) Check(b.AtHelm, "the use key did not take the helm");
+        }
+        Check(Vector2.Distance(was, flag.Pos) > 15 && MathF.Abs(MathHelper.WrapAngle(flag.Yaw - yaw)) > 0.4f, "the helm did not sail and turn her");
+        Check(flag.Order == SeaOrder.Hold, "your ship took an order nobody gave");
+        b.Input = new PlayerInput { Mount = true, Facing = flag.Yaw };
+        b.Update(1 / 60f);
+        Check(!b.AtHelm, "the use key did not leave the helm");
+        var foe = b.Vessels.First(v => v.Team == 1);
+        b.OrderShip(flag, SeaOrder.Pass, foe);
+        for (int t = 0; t < 30 * 60 && b.Winner < 0; t++) { b.Input = new PlayerInput { Facing = flag.Yaw }; b.Update(1 / 60f); }
+        var again = Replay.Deserialize(b.FinishRecording()!.Serialize()).Play();
+        string Where(Battle x) => string.Join(';', x.Units.Select(u => $"{u.Pos.X:R},{u.Pos.Y:R},{u.Hp:R}"));
+        Check(Where(b) == Where(again), "a fight with your ship drawn up and steered does not replay exactly");
+    }
+
     static void SeaFleetsFinish()
     {
         int fought = 0;

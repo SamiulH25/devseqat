@@ -139,8 +139,8 @@ partial class BattleScreen
         battle.Input = new PlayerInput
         {
             Move = move,
-            Throttle = mounted ? fwdAxis : 0, // on horseback forward/back is the rein, left/right turns the horse
-            Steer = mounted ? rightAxis : 0,
+            Throttle = mounted || battle.AtHelm ? fwdAxis : 0, // on horseback forward/back is the rein, left/right turns the horse (or the ship)
+            Steer = mounted || battle.AtHelm ? rightAxis : 0,
             Dir = aimDir,
             Couch = couchTap || ctl.Pressed(Act.Couch) && !ctl.Share(Act.Couch, Act.CaptainWheel) || capPending == Hud.CapCmd.Couch,
             Mount = ctl.Pressed(Act.Interact) || capPending == Hud.CapCmd.Mount,
@@ -172,6 +172,7 @@ partial class BattleScreen
         if (castBy != null && (castBy.Alive == 0 || !selected.Contains(castBy) && selected.Count > 0)) { castBy = null; castPick = -1; }
         if (castBy != null && ms.RightButton == ButtonState.Pressed && pms.RightButton == ButtonState.Released) { castBy = null; castPick = -1; return; }
         if (castBy != null && LmbPressed && !hud.Over(ms.Position)) { CastAt(mouseGround); return; }
+        if (battle.AtSea && LmbPressed && SeaLeftClick(ms.Position)) return;
         if (LmbPressed && CommandClick(ms.Position)) return;
         if (attackMoveMode)
         {
@@ -244,6 +245,7 @@ partial class BattleScreen
         if (ms.RightButton == ButtonState.Released && dragStart is Vector2 a)
         {
             dragStart = null;
+            if (battle.AtSea) { SeaRight(a, mouseGround); return; }
             var enemy = battle.Centroid(1);
             bool click = Vector2.Distance(a, mouseGround) < 2;
             if (selectedDivision is { } dv) OrderDivisionCompanies(dv);
@@ -290,7 +292,8 @@ partial class BattleScreen
         }
         camFocus += pan * zoom * 0.9f * dt;
         if (!float.IsFinite(camFocus.X) || !float.IsFinite(camFocus.Y)) camFocus = battle.Player.Pos;
-        if (camFocus.Length() > battle.Terrain.Half - 20) camFocus = Vector2.Normalize(camFocus) * (battle.Terrain.Half - 20);
+        float reach = battle.AtSea ? Battle.SeaRadius : battle.Terrain.Half - 20;
+        if (camFocus.Length() > reach) camFocus = Vector2.Normalize(camFocus) * reach;
         if (!TurnDeployed(dt)) camYaw += ctl.Axis(Act.RotateRight, Act.RotateLeft) * 1.6f * dt; // in deployment Q/E turn the chosen companies
         if (IsActive && ms.MiddleButton == ButtonState.Pressed && pms.MiddleButton == ButtonState.Pressed)
         {
@@ -313,6 +316,7 @@ partial class BattleScreen
         if (castBy != null && (castBy.Alive == 0 || !selected.Contains(castBy) && selected.Count > 0)) { castBy = null; castPick = -1; }
         if (castBy != null && ms.RightButton == ButtonState.Pressed && pms.RightButton == ButtonState.Released) { castBy = null; castPick = -1; return; }
         if (castBy != null && LmbPressed && !hud.Over(ms.Position)) { CastAt(mouseGround); return; }
+        if (battle.AtSea && LmbPressed && SeaLeftClick(ms.Position)) return;
         if (LmbPressed && CommandClick(ms.Position)) return; // tray, ADD, answers, the horn (BattleScreen.Orders.cs)
         if (attackMoveMode && IsActive)
         {
@@ -418,7 +422,7 @@ partial class BattleScreen
             var box = BoxOf(start, ms.Position);
             if (box.Width < 6 && box.Height < 6)
             {
-                var sq = PickSquad(mouseGround, 0);
+                var sq = PickSquad(mouseGround, 0) ?? (battle.AtSea ? DeckPick(mouseGround) : null);
                 if (sq?.AiControlled == true) sq = null;
                 if (sq != null) selectedDivision = null;
                 if (sq == null) { if (!add) selected.Clear(); }
@@ -446,6 +450,7 @@ partial class BattleScreen
         if (ms.RightButton == ButtonState.Released && dragStart is Vector2 a)
         {
             dragStart = null;
+            if (battle.AtSea) { SeaRight(a, mouseGround); return; }
             var enemy = battle.Centroid(1);
             bool click = Vector2.Distance(a, mouseGround) < 2;
             if (selectedDivision is { } dv && !deploying) OrderDivisionCompanies(dv); // an officer takes posts and stances; RMB orders his companies

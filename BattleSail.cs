@@ -6,7 +6,7 @@ namespace Ironfield;
 public enum SeaField { Open, Coastal, Estuary, Harbour }
 
 /// What a ship is told to do. Her master and sailors do it without further orders. Hand: speed and turn set directly (tests).
-public enum SeaOrder { Hand, Hold, Move, Ram, Board, Lash, Shoot, Burn, Flee }
+public enum SeaOrder { Hand, Hold, Move, Ram, Board, Lash, Shoot, Burn, Flee, Pass }
 
 public sealed class CrewSpec
 {
@@ -30,6 +30,8 @@ public sealed class NavalSpec
     /// The swell, 0 calm to 1 rough.
     public float State = 0.4f;
     public List<ShipSpec> Ships = new();
+    /// Your captain sails on the first ship of side 0.
+    public bool Captain;
 }
 
 /// One ship's tally: where she ended, and her men by the land company they came from (Company, Start, Standing, Fallen).
@@ -64,8 +66,10 @@ public partial class Battle
         {
             var v = AddShip(Hulls.Get(s.Hull), s.Team, new(s.X, s.Y), s.Yaw);
             if (s.Name.Length > 0) v.Name = s.Name;
+            else if (Vessels.Count(o => o != v && o.Def == v.Def && o.Team == v.Team) is > 0 and var same) v.Name = $"{v.Def.Name} {same + 1}";
             Man(v, s.Men);
         }
+        if (spec.Captain) PutCaptainAboard();
         UpdateCentroids();
     }
 
@@ -93,6 +97,7 @@ public partial class Battle
         parts.RemoveAll(p => p.Count == 0);
         int total = parts.Sum(p => p.Count), cols = Math.Clamp((int)(v.Def.Length * 0.55f / 1.3f), 4, 16);
         var s = AddAboard(v, v.Team, parts.Select(p => (p.Type, p.Count)).ToArray(), new(0, v.HalfBeam - 1.5f), Math.Min(cols, total), Vector2.UnitY);
+        s.Name = v.Name; // her people are one company, and go by her name
         int at = 0;
         foreach (var p in parts)
             for (int i = 0; i < p.Count; i++) s.Units[at++].FromCompany = p.Company;
@@ -125,6 +130,7 @@ public partial class Battle
         }
         Collide(dt);
         Grapples(dt);
+        FirstAcross();
         if (tick % 60 == 0) TakeDecks();
         if (tick % 60 == 0)
             foreach (var v in Vessels)
@@ -163,7 +169,7 @@ public partial class Battle
     void Sail(Vessel v, float dt)
     {
         bool bound = Linked(v) || v.Sinking > 0;
-        var (heading, throttle) = bound ? (v.Forward, 0f) : Steer(v);
+        var (heading, throttle) = bound ? (v.Forward, 0f) : Helmed(v) ?? Steer(v);
         float wanted = MathF.Atan2(heading.Y, heading.X), off = MathHelper.WrapAngle(wanted - v.Yaw);
         float rate = v.Def.Turn * MathHelper.Clamp(0.35f + MathF.Abs(v.Speed) / 6, 0, 1) * (0.3f + 0.7f * v.CrewShare);
         float turn = throttle > 0 ? MathHelper.Clamp(off, -rate * dt, rate * dt) : 0;
@@ -203,6 +209,15 @@ public partial class Battle
             case SeaOrder.Flee:
                 var from = foe?.Pos ?? Vector2.Zero;
                 aim = v.Pos + Unit1(v.Pos - from) * 60;
+                break;
+            case SeaOrder.Pass when foe != null:
+                // run close down her side, shooting, and on past
+                var rel = v.Pos - foe.Pos;
+                var abeam = new Vector2(-v.Forward.Y, v.Forward.X);
+                if (Vector2.Dot(abeam, rel) < 0) abeam = -abeam;
+                if (Vector2.Dot(-rel, v.Forward) > 0) aim = foe.Pos + abeam * (v.HalfBeam + foe.HalfBeam + 12);
+                else if (rel.Length() < 70) aim = v.Pos + v.Forward * 40;
+                else { v.Order = SeaOrder.Hold; return (v.Forward, 0); }
                 break;
             case SeaOrder.Ram when foe != null:
                 aim = foe.Pos + foe.Forward * foe.Speed * MathF.Min(6, Vector2.Distance(v.Pos, foe.Pos) / MathF.Max(1, v.Speed));

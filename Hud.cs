@@ -132,6 +132,7 @@ sealed partial class Hud
             if (FieldCommand) LayoutFieldCommand();
         }
         LayoutDivisions();
+        LayoutSea(); // BattleScreen's sea buttons (Hud.Sea.cs)
         if (Command && Div != null) LayoutGoals();
 
         var items = ShowResult ? (InCampaign ? new[] { MenuItem.Continue } : new[] { MenuItem.NewBattle, MenuItem.BattleSetup, MenuItem.Title })
@@ -168,7 +169,7 @@ sealed partial class Hud
     }
 
     /// The mouse is on the interface, not the field.
-    public bool Over(Point p) => Command && (topBar.Contains(p) || deck.Contains(p) || player.Contains(p) || minimap.Contains(p) || MapButtonAt(p) != null || selectedCard.Contains(p))
+    public bool Over(Point p) => SeaButtonAt(p) != null || Command && (topBar.Contains(p) || deck.Contains(p) || player.Contains(p) || minimap.Contains(p) || MapButtonAt(p) != null || selectedCard.Contains(p))
         || FieldCommand && (selectedCard.Contains(p) || compactBar.Contains(p))
         || AlertAt(p) != null || CardAt(p) != null || ButtonAt(p) != null || DivisionAt(p) != null || GoalAt(p) != null || GoalCloseAt(p) || OverCommand(p)
         || start.Contains(p) || deployToggle.Contains(p);
@@ -279,6 +280,7 @@ sealed partial class Hud
             TextC($"YOU ARE DOWN: {Ctl.Name(Act.Rally)} TO FIGHT ON ({MathF.Max(0, Battle.LastStandWindow - (B.Time - B.DownSince)):0})", W / 2f, r.Y + U(12), Color.White, 1);
         }
         if (Box is Rectangle box) { Rect(box, Gold * 0.12f); Frame(box, Gold, 1); }
+        DrawSea(); // Hud.Sea.cs
         if (Deploying) DrawPlanning(); // the header, the layout pill and the planning keys (Hud.Planning.cs)
         else if (Paused && !MenuOpen && !HelpOpen && !ShowResult)
         {
@@ -408,7 +410,8 @@ sealed partial class Hud
         var r = minimap;
         var frame = new Rectangle(r.X - U(5), r.Y - U(5), r.Width + U(10), r.Height + U(10));
         Panel(frame);
-        if (Minimap != null) sb.Draw(Minimap, r, Color.White);
+        if (B.AtSea) SeaMinimap(r);
+        else if (Minimap != null) sb.Draw(Minimap, r, Color.White);
         Frame(r, Color.Black * 0.7f, U(1));
         int c4 = U(4);
         var cornerCol = Kit.Gilt * 0.8f;

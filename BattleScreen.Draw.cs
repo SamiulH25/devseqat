@@ -1323,6 +1323,7 @@ partial class BattleScreen
         if (!hudHidden)
         {
             LessonMarks(); // a first fight's ring (BattleScreen.FirstFight.cs)
+            SeaLines(); // wind, courses and boarders (BattleScreen.SeaOrders.cs)
             DeployBoundary(); // the deployment line (BattleScreen.Planning.cs)
             RouteDots();
             foreach (var s in selected) PlanHook(s);

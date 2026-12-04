@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// Battle mode for the Quick Battle / Battle Lab dev tool.
-public enum QuickBattleMode { Field, Siege, Duel }
+public enum QuickBattleMode { Field, Siege, Duel, Sea }
 
 /// One side's army configuration in the Battle Lab.
 public sealed class QuickSideConfig
@@ -17,6 +17,8 @@ public sealed class QuickSideConfig
     /// Force-split companies into sergeant divisions (so sergeants/posts/stances can be tested at any army size).
     public bool Divisions;
     public int OfficerSkill = 5;
+    /// At sea: ships, men aboard each, and whose hulls (an index into QuickBattleConfig.FleetPeoples).
+    public int Ships = 3, MenAShip = 50, Fleet;
     /// Enemy AI general personality ("", "Reckless", "Cautious", "Ambitious", "Honourable").
     public string Trait = "";
     public List<(string Troop, int Count)> Companies = new();
@@ -24,13 +26,13 @@ public sealed class QuickSideConfig
     public QuickSideConfig Clone() => new()
     {
         Faction = Faction, Custom = Custom, Men = Men, Tier = Tier,
-        Divisions = Divisions, OfficerSkill = OfficerSkill, Trait = Trait,
+        Divisions = Divisions, OfficerSkill = OfficerSkill, Trait = Trait, Ships = Ships, MenAShip = MenAShip, Fleet = Fleet,
         Companies = Companies.ToList(),
     };
 }
 
 /// Complete headless configuration for a Quick Battle / Battle Lab test run.
-public sealed class QuickBattleConfig
+public sealed partial class QuickBattleConfig
 {
     public string Preset = "OPEN FIELD";
     public QuickBattleMode Mode = QuickBattleMode.Field;
@@ -104,7 +106,7 @@ public sealed class QuickBattleConfig
     public static readonly string[] PresetNames =
     {
         "AI ARENA", "OPEN FIELD", "VILLAGE", "RIVER", "TOWN SIEGE", "CASTLE SIEGE",
-        "GREAT CASTLE", "SERGEANTS", "CAVALRY", "ARCANA", "MONSTERS", "DUEL",
+        "GREAT CASTLE", "SERGEANTS", "CAVALRY", "ARCANA", "MONSTERS", "DUEL", "SEA FIGHT",
     };
 
     public static QuickBattleConfig FromPreset(string name, int seed = 777)
@@ -112,6 +114,11 @@ public sealed class QuickBattleConfig
         var c = new QuickBattleConfig { Preset = name, Seed = seed };
         switch (name)
         {
+            case "SEA FIGHT":
+                c.Mode = QuickBattleMode.Sea;
+                c.Player.Faction = 0; c.Enemy.Faction = 1;
+                c.Enemy.Fleet = 1;
+                break;
             case "AI ARENA":
                 c.Ground = "Meadow"; c.Layout = FieldLayout.Open;
                 c.Player.Faction = 0; c.Enemy.Faction = 1;
@@ -446,6 +453,7 @@ public sealed class QuickBattleConfig
     /// Build the concrete Battle arguments from this config (headless, deterministic for a given Seed).
     public (int Seed, ArmySpec Player, ArmySpec Enemy, BattleOptions Options) Build()
     {
+        if (Mode == QuickBattleMode.Sea) return BuildSea(); // QuickBattleConfig.Sea.cs
         var rng = new Random(Seed);
         bool siege = Mode == QuickBattleMode.Siege;
         bool duel = Mode == QuickBattleMode.Duel;

@@ -129,7 +129,7 @@ partial class BattleScreen
     void DeployBoundary()
     {
         float alpha = deploying ? 1 : Ease.InOut(deployFade);
-        if (alpha <= 0.01f || battle.Options.Duel) return;
+        if (alpha <= 0.01f || battle.Options.Duel || battle.AtSea) return; // the sea draws its own (BattleScreen.SeaOrders.cs)
         var (x0, x1, _, front) = battle.DeployBounds();
         float push = MathF.Max(0, 1 - (Ui.Now - deployPushed) / 0.6f);
         float glow = alpha * (1 + 0.9f * push);

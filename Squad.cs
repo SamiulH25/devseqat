@@ -12,7 +12,7 @@ public enum Formation { Line, ShieldWall, Square, Wedge, Loose }
 /// A group of units that takes orders together and keeps a rectangular formation.
 public sealed class Squad
 {
-    public readonly string Name;
+    public string Name; // a ship's company takes her name
     public readonly int Team;
     public readonly List<Unit> Units = new();
     public Order Order = Order.Hold;

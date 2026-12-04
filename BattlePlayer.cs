@@ -64,6 +64,7 @@ public partial class Battle
         UpdateClash(p); // a clash of champions (MA7)
         if (inp.Relic) RaiseRelic(p);
         if (Manned != null && (Commanding || p.Mounted)) Man(null);
+        if (AtSea) UpdateHelm(p, ref inp, dt); // the use key takes the helm (BattleHelm.cs)
         if (inp.Mount)
         {
             if (Manned != null) Man(null);

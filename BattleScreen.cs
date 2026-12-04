@@ -250,6 +250,7 @@ sealed partial class BattleScreen
         deploying = true;
         SetCommand(true);
         blend = 1;
+        if (battle.AtSea) FrameFleet();
         intro = shotDir == null && !Ui.Instant ? 0 : -1;
     }
 
@@ -497,19 +498,20 @@ sealed partial class BattleScreen
                     Tips.Show("rescue", "One of your named men is down (the gold mark). Stand over him while the fight goes on\nand you carry him out alive, if you are quick.");
                     break;
                 }
-        if (deploying && !battle.Options.Duel) Tips.Show("deploy", $"Deployment. Select a company (click its card or press 1-9), then hold RMB and drag to draw its line.\nDrag chosen companies to move them, {ctl.First(Act.RotateLeft)}/{ctl.First(Act.RotateRight)} to turn them. They stand behind the blue line. Press ENTER (or START BATTLE) to begin.");
-        else if (!command && battle.Player.Active)
+        if (battle.AtSea) SeaTips();
+        else if (deploying && !battle.Options.Duel) Tips.Show("deploy", $"Deployment. Select a company (click its card or press 1-9), then hold RMB and drag to draw its line.\nDrag chosen companies to move them, {ctl.First(Act.RotateLeft)}/{ctl.First(Act.RotateRight)} to turn them. They stand behind the blue line. Press ENTER (or START BATTLE) to begin.");
+        else if (!command && battle.Player.Active && !battle.AtSea)
         {
             Tips.Show("field", $"Field view: you fight. On horseback {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} rein, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Sprint)} gallops.\nMove the mouse to choose a swing direction, {ctl.First(Act.Attack)} to attack, {ctl.First(Act.Block)} to block (match the red mark to parry).\n{ctl.First(Act.CameraView)}: see through his eyes, or from behind him. {ctl.First(Act.CommandView)}: command the whole field. {ctl.First(Act.Help)}: all the keys.");
             if (battle.Time > 6) Tips.Show("listen", $"Your men listen in groups: 1 left, 2 centre, 3 right of the foot, 4 bows, 5 horse, 0 all. {ctl.First(Act.Charge)} sends them at the company you look at.\nHold {ctl.First(Act.HoldPosition)} and let go: they draw up on the ground you look at. Hold {ctl.Name(Act.OrderWheel)}: the order ring.");
         }
-        if (command && !deploying)
+        if (command && !deploying && !battle.AtSea)
         {
             Tips.Show("command", $"Command view: you are the general. Select companies, RMB to move them, RMB-drag to draw a line, RMB on an enemy to attack it.\nThe deck at the bottom right shows what they can do. {ctl.First(Act.Pause)} pauses; the bars at the top left set the speed.\nYour captain keeps his guard but does not strike: FIGHT ({ctl.First(Act.CommandView)}) steps back into him, and he inspires the men near him.");
             if (battle.DivisionsOf(0).Any(d => d.Alive > 0))
                 Tips.Show("divisions", $"Officers hold posts: the front, a wing, the skirmishers or the reserve. Each keeps the stance you give him.\nClick an officer's card on the right (or press {ctl.First(Act.NextDivision)}), then pick a stance (1-3) or a new post. His skill decides how well he does it.\nRMB with an officer picked orders his companies yourself. Each company's sergeant keeps its ranks; if he falls they fight a grade worse.");
         }
-        if (deploying) GroundTips();
+        if (deploying) { if (!battle.AtSea) GroundTips(); }
         else MagicTips();
 
         if (ctl.Pressed(Act.Menu)) { if (helpOpen) helpOpen = false; else if (battle.Winner < 0 || pursuing) menuOpen = !menuOpen; skipMouse = true; }
@@ -820,7 +822,7 @@ sealed partial class BattleScreen
         hudSynced = true;
         hud.B = battle; hud.Selected = selected; hud.Ctl = ctl; hud.Minimap = world.Minimap; hud.GroundMap = world.GroundMap;
         bool tac = command || fieldCommand;
-        hud.GroundView = groundView ?? deploying; // the ground map is up while you deploy, until you close it
+        hud.GroundView = !battle.AtSea && (groundView ?? deploying); // the ground map is up while you deploy, until you close it
         hud.GroundLine = tac && shotMouse == null && !hud.Over(ms.Position) && dragStart == null ? Grounds.Describe(battle.Terrain.GroundAt(mouseGround)) : null;
         hud.OrderWarning = tac && dragStart != null && Targets().Count > 0 ? battle.GroundWarning(Targets(), mouseGround) : null;
         if (tac && dragStart != null && Targets() is { Count: > 0 } ts)
@@ -851,6 +853,7 @@ sealed partial class BattleScreen
         hud.Box = boxStart is Point b && command ? BoxOf(b, ms.Position) : null;
         hud.HoverSquad = tac && shotMouse == null && !shotNoMouse && !hud.Over(ms.Position) ? PickSquad(mouseGround, 1) ?? PickSquad(mouseGround, 0) : null;
         if (hud.Box is { Width: < 6, Height: < 6 }) hud.Box = null;
+        SyncSeaHud();
         hud.Layout(GraphicsDevice.Viewport);
     }
 

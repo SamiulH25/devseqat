@@ -50,7 +50,8 @@ public sealed class Replay
     }
 
     /// Changes made in deployment before the first tick: [0, company, division or -1] moves a company to a sergeant or the
-    /// captain; [1, team, reserve index, division or -1] calls a reserve company up (docs/archive/SERGEANTS.md SG1).
+    /// captain; [1, team, reserve index, division or -1] calls a reserve company up (docs/archive/SERGEANTS.md SG1);
+    /// [2, ship, x cm, y cm, yaw mrad] places one of your ships (BattleHelm.cs).
     public List<int[]>? Setup;
 
     /// A goal you sent one of your divisions (it then rides to him inside the sim, so it replays exactly).
@@ -101,8 +102,9 @@ public sealed class Replay
         if (Setup != null)
             foreach (var x in Setup)
             {
-                var into = x[^1] >= 0 ? b.Divisions[x[^1]] : null;
-                if (x[0] == 0) b.Assign(b.Squads[x[1]], into); else b.CallUp(x[1], x[2], into);
+                var into = x[0] != 2 && x[^1] >= 0 ? b.Divisions[x[^1]] : null;
+                if (x[0] == 2) b.PlaceShip(b.Vessels[x[1]], new(x[2] / 100f, x[3] / 100f), x[4] / 1000f);
+                else if (x[0] == 0) b.Assign(b.Squads[x[1]], into); else b.CallUp(x[1], x[2], into);
             }
         for (int i = 0; i < Start.Count && i < b.Units.Count; i++)
         {

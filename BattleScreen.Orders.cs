@@ -128,6 +128,7 @@ partial class BattleScreen
 
     void Command(Cmd c)
     {
+        if (battle.AtSea) { SeaCommand(c); return; } // BattleScreen.SeaOrders.cs
         var enemy = battle.Centroid(1);
         switch (c)
         {

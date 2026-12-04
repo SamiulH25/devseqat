@@ -120,6 +120,7 @@ sealed partial class Hud
     /// (bows get FIRE, longbows STAKES, mages CAST; SPLIT, FOLD IN and RELIEVE come with one, two and exactly two chosen).
     void LayoutOrders()
     {
+        if (B.AtSea) return; // a ship has its own orders (Hud.Sea.cs)
         var who = Listening();
         layoutShapes.Clear();
         for (int ci = 0; ci < ShapeRow.Length; ci++)

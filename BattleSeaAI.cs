@@ -112,9 +112,9 @@ public partial class Battle
     void CrewPosts(Vessel v)
     {
         if (v.Order == SeaOrder.Hand || v.Squad is not { Alive: > 0 } s) return;
-        bool ai = SeaCommands(v.Team);
+        bool ai = SeaCommands(v.Team); // your ships post their own men too: you order the ship, not them
         var boarders = Units.FirstOrDefault(u => u.Active && u.Team != v.Team && u.Vessel == v);
-        if (boarders?.Squad is { } on && ai) { (s.Order, s.Target) = (Order.Charge, on); return; }
+        if (boarders?.Squad is { } on) { (s.Order, s.Target) = (Order.Charge, on); return; }
         var link = Planks.FirstOrDefault(p => !p.Broken && (p.A == v || p.B == v) && (p.A == v ? p.B : p.A).Team != v.Team);
         if (link != null && (link.A == v ? link.B : link.A) is { Squad: { Alive: > 0 } theirs })
         {
@@ -125,7 +125,7 @@ public partial class Battle
                 // veterans cross as a shield wall; rabble just rush
                 if (ai) s.Formation = s.Grade >= Grade.Veteran && s.CannotForm(Formation.ShieldWall) == null && s.Shields * 2 > s.Alive ? Formation.ShieldWall : Formation.Line;
             }
-            else if (ai)
+            else
             {
                 Vector2 end = link.A == v ? link.EndA : link.EndB, inward = Unit1(v.Pos - end);
                 (s.Order, s.Target, s.Anchor, s.Front, s.Columns) = (Order.Hold, null, end + inward * 2.2f, -inward, 6);
@@ -133,7 +133,6 @@ public partial class Battle
             return;
         }
         // nothing to cross to: come home to the side nearest the foe
-        if (!ai && s.Order != Order.Charge) return;
         float side = v.Target is { } t && v.Local(t.Pos).Y < 0 ? -1 : 1;
         var starboard = new Vector2(-v.Forward.Y, v.Forward.X);
         (s.Order, s.Target, s.Anchor, s.Front) = (Order.Hold, null, v.World(new(0, side * (v.HalfBeam - 1.5f))), starboard * side);

@@ -13,17 +13,31 @@ sealed partial class BattleScreen
     void DrawSea3D()
     {
         if (battle.Sea is not { } sea) return;
-        const float step = 3, half = 96;
+        const float step = 3, half = 96, far = 288, big = 24;
+        var mid = command ? camFocus : battle.Player.Pos;
+        var o = new Vector2(MathF.Round(mid.X / big) * big, MathF.Round(mid.Y / big) * big); // the fine water follows you
         Vector3 W(float x, float z) => new(x, sea.Height(new(x, z), battle.Time), z);
-        for (float x = -half; x < half; x += step)
-            for (float z = -half; z < half; z += step)
-            {
+        void Water(float x, float z, float step)
+        {
                 Vector3 a = W(x, z), b = W(x + step, z), c = W(x + step, z + step), d = W(x, z + step);
                 var n = Vector3.Normalize(Vector3.Cross(c - a, b - d));
                 if (n.Y < 0) n = -n;
                 Quad3D(a, b, c, d, n, Color.Lerp(SeaDeepCol, SeaCrestCol, MathHelper.Clamp(0.5f + (a.Y + c.Y) * 0.3f, 0, 1)));
+        }
+        for (float x = o.X - half; x < o.X + half; x += step)
+            for (float z = o.Y - half; z < o.Y + half; z += step) Water(x, z, step);
+        for (float x = o.X - far; x < o.X + far; x += big)
+            for (float z = o.Y - far; z < o.Y + far; z += big)
+                if (x < o.X - half || x >= o.X + half || z < o.Y - half || z >= o.Y + half) Water(x, z, big);
+        for (float s = -half; s < half; s += step)
+            foreach (var (p, q) in new[] { (new Vector2(s, -half), new Vector2(s + step, -half)), (new Vector2(s, half), new Vector2(s + step, half)),
+                (new Vector2(-half, s), new Vector2(-half, s + step)), (new Vector2(half, s), new Vector2(half, s + step)) })
+            {
+                Vector3 a = W(o.X + p.X, o.Y + p.Y), b = W(o.X + q.X, o.Y + q.Y), down = new(0, -3, 0);
+                Quad3D(a, b, b + down, a + down, Vector3.UnitY, SeaDeepCol);
             }
-        foreach (var v in battle.Vessels) Hull3D(v);
+        foreach (var v in battle.Vessels)
+            if (v.Afloat) { Hull3D(v); Sail3D(v); }
         foreach (var p in battle.Planks)
         {
             if (p.Broken) continue;
@@ -63,14 +77,23 @@ sealed partial class BattleScreen
         }
     }
 
-    /// IRONFIELD_SHOTS_FROM=sea: the spike's two hulls, formed up and then fighting.
-    void SeaScene()
+    /// A mast and a sail in her side's cloth, set aft of the gates and across her: whose she is, at any distance.
+    void Sail3D(Vessel v)
     {
-        battle = Battle.SeaSpike(3, 1, true);
-        SetWorld();
-        selected.Clear();
-        SetCommand(true);
-        blend = 1;
-        camFocus = Vector2.Zero;
+        var at = v.World(new(-v.HalfLength * 0.35f, 0));
+        float deck = v.DeckHeight(at), top = deck + 11;
+        Beam3D(new(at.X, deck, at.Y), new(at.X, top, at.Y), 0.35f, RailCol);
+        if (v.Struck || v.Sinking > 0) return;
+        var cloth = Style.Sides[battle.Options.Palette[v.Team]].Ui;
+        cloth.A = 0;
+        var across = v.World(new(-v.HalfLength * 0.35f, v.HalfBeam * 0.8f)) - at;
+        var n = new Vector3(v.Forward.X, 0, v.Forward.Y);
+        Beam3D(new(at.X - across.X, top - 0.5f, at.Y - across.Y), new(at.X + across.X, top - 0.5f, at.Y + across.Y), 0.18f, RailCol);
+        float foot = command ? top - 1.6f : deck + 5; // furled from above, or it would hide the deck
+        Quad3D(new(at.X - across.X, foot, at.Y - across.Y), new(at.X + across.X, foot, at.Y + across.Y),
+            new(at.X + across.X, top - 0.5f, at.Y + across.Y), new(at.X - across.X, top - 0.5f, at.Y - across.Y), n, cloth);
     }
+
+    /// IRONFIELD_SHOTS_FROM=sea: the quick battle's sea fight.
+    void SeaScene() => BeginQuickBattle(QuickBattleConfig.FromPreset("SEA FIGHT", 3));
 }

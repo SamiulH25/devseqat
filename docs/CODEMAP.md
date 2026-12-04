@@ -77,6 +77,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BalanceEvents.cs (43 lines)
 - **BalanceReport** (class, L8): EventReport:10
 
+## BalanceNaval.cs (74 lines)
+- **BalanceNaval** (class, L6): Armada:9, Fight:35, Run:47
+
 ## BalanceReport.cs (248 lines)
 - **BalanceReport** (class, L8): Hours:16, readonly:20, Pacing:26, Realms:68, Csv:110, Run:112, Grounds:183, Agree:225
 
@@ -160,6 +163,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleBanner.cs (120 lines)
 - **Battle** (class, L10): SetupBanner:24, UpdateBanner:33, BannerFalls:57, RaiseBanner:69, LastStand:86, UpdateLastStand:100
 
+## BattleBoarding.cs (229 lines)
+- **Battle** (class, L7): Gap:13, Linked:19, Grappled:26, Grapples:28, CutFree:64, Unlash:82, RailStops:112, Colours:122, TakeDecks:145, Surrender:160, Strike:167, Escapes:189, LoseOverboard:203, FellDead:219
+
 ## BattleBout.cs (32 lines)
 - **Battle** (class, L6): UpdateBout:8, Reach:25, Out:27
 
@@ -215,6 +221,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleFights.cs (35 lines)
 - **Fight** (struct, L7)
 - **Battle** (class, L10): FightOf:15
+
+## BattleFire.cs (87 lines)
+- **Battle** (class, L6): Burning:10, Founder:35, Rakes:49, Shooting:52, ShotAtSea:73, SeaMorale:82
 
 ## BattleFirstFight.cs (167 lines)
 - **FirstFight** (class, L9): FirstFight:38, Prepare:49, Update:73, Spare:83, Met:91, Posted:104, Stage:112, Next:124, Put:149, Clear:152, Warband:160
@@ -291,8 +300,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattlePaths.cs (93 lines)
 - **Battle** (class, L7): Has:16, BladeBite:22, SoakShare:23, Reaped:29, LastBreath:35, StormBlade:45, Presence_:53, readonly:54, LayBanner:61, EnemyPresence:69, RallyCry:82, Hearthside:91
 
-## BattlePlayer.cs (325 lines)
-- **Battle** (class, L6): Guard:17, BufferInput:43, UpdatePlayer:56, CanCouch:247, ToggleMount:256, Rally:291, KingsCharge:314
+## BattlePlayer.cs (326 lines)
+- **Battle** (class, L6): Guard:17, BufferInput:43, UpdatePlayer:56, CanCouch:248, ToggleMount:257, Rally:292, KingsCharge:315
 
 ## BattlePosts.cs (339 lines)
 - **Line** (struct, L7)
@@ -305,6 +314,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **OrderStep** (record, L7)
 - **StandingRule** (enum, L10)
 - **Battle** (class, L13): RulesFor:19, RuleText:23, RuleTag:30, StepOf:36, StepDone:40, UpdateOrders:51, KeepRule:66
+
+## BattleRam.cs (75 lines)
+- **Battle** (class, L6): Touches:11, Collide:18, Ram:36, Hurt:66
 
 ## BattleRanks.cs (271 lines)
 - **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:57, CloseFiles:69, Ranked:102, Close:106, Overwhelms:151, NearestFoe:154, FootGap:169, Lunge:176, Footing:179, FightFromRanks:186, Guard:231, RankError:249, Intermix:259
@@ -319,6 +331,15 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Ring** (class, L7)
 - **Battle** (class, L16): RingSwings:27, RingCap:30, MaySwing:33, RingRadius:40, RingPlaces:41, RingAngle:42, AngleFrom:43, JoinRing:45, LeaveRing:60, UpdateRings:67, PassTurns:92, DealPlaces:132, TakePlace:159, RingStep:173, WaitInRing:181
 
+## BattleSail.cs (288 lines)
+- **SeaField** (enum, L6)
+- **SeaOrder** (enum, L9)
+- **CrewSpec** (class, L11)
+- **ShipSpec** (class, L19)
+- **NavalSpec** (class, L27)
+- **VesselResult** (record, L38)
+- **Battle** (class, L42): SetupNaval:52, AddShip:76, Man:86, OrderShip:109, Helm:115, SeaTick:118, ShiftWind:144, SailShare:154, TopSpeed:161, Sail:169, Unit1:253, Avoid:256, Depth:275, Shoals:283
+
 ## BattleScreen.Arrows.cs (161 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
 
@@ -328,17 +349,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Broll.cs (281 lines)
 - **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:45, BrollScript:52, CaptureBrollAnchor:111, ApplyBrollCamera:130
 
-## BattleScreen.Controls.cs (758 lines)
-- **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:164, WheelSector:268, CapSector:269, Sector:270, CommandControls:277, UpdateCardDrag:471, CommandCursor:527, BoxOf:545, OnScreen:547, PickSquad:554, GroundUnderMouse:568, GroundUnder:570, UpdateCamera:582, PullCameraIn:667, SegSegT:706, SegCircleT:718, SegObbT:732
+## BattleScreen.Controls.cs (763 lines)
+- **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:164, WheelSector:270, CapSector:271, Sector:272, CommandControls:279, UpdateCardDrag:476, CommandCursor:532, BoxOf:550, OnScreen:552, PickSquad:559, GroundUnderMouse:573, GroundUnder:575, UpdateCamera:587, PullCameraIn:672, SegSegT:711, SegCircleT:723, SegObbT:737
 
-## BattleScreen.cs (876 lines)
-- **BattleScreen** (class, L12): Exit:18, GroundTips:55, MagicTips:67, BattleScreen:139, Load:153, QuickGround:187, BeginCampaign:197, StartDeployment:248, StageCommandView:264, BenchStage:274, FinishCampaignBattle:315, BeginQuickBattle:334, NewBattle:367, WithMages:412, SetWorld:421, SetCommand:444, Pressed:467, Update:475, PlaySounds:667, PlayPlayerSounds:696, Soundscape:718, SyncHud:818, MenuChoice:857
+## BattleScreen.cs (879 lines)
+- **BattleScreen** (class, L12): Exit:18, GroundTips:55, MagicTips:67, BattleScreen:139, Load:153, QuickGround:187, BeginCampaign:197, StartDeployment:248, StageCommandView:265, BenchStage:275, FinishCampaignBattle:316, BeginQuickBattle:335, NewBattle:368, WithMages:413, SetWorld:422, SetCommand:445, Pressed:468, Update:476, PlaySounds:669, PlayPlayerSounds:698, Soundscape:720, SyncHud:820, MenuChoice:860
 
 ## BattleScreen.Debris.cs (243 lines)
 - **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
 
-## BattleScreen.Draw.cs (1592 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:222, Total3DInstances:223, DrawBlobs:225, EaseFacings:267, Spray:283, SprayCone:296, Effects:311, AtmosphereFx:383, GroundSteps:429, BuildSprites:509, GatherArms:786, ArmsCell:794, EnsureSkinned:801, DrawUnits3D:809, LensFill:882, SpriteStates:885, DrawSpritesBasic:893, DrawSpritesShaded:903, DrawSoft:914, Line:928, G:929, OrderArrows:938, OrderArrowLines:940, FortressPointRings:956, Ring:967, DashedRing:978, SelectionBox:993, Band:1026, BeamQuad:1048, BattleTutorialRibbon:1074, TorchRow:1093, Precipitation:1103, Fall:1114, StakePoles:1137, units3DSink:1175, Stakes:1177, SpellColor:1212, Spells:1218, AuraGlow:1234, ChampionGlow:1243, PlayerGlow:1256, RouteDots:1271, PlanHook:1284, DrawLines:1314, Quad3:1447, DrawFootprintDisc:1454, DrawFormationFootprints:1469, DrawCommandBanner:1492
+## BattleScreen.Draw.cs (1593 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:222, Total3DInstances:223, DrawBlobs:225, EaseFacings:267, Spray:283, SprayCone:296, Effects:311, AtmosphereFx:383, GroundSteps:429, BuildSprites:509, GatherArms:786, ArmsCell:794, EnsureSkinned:801, DrawUnits3D:809, LensFill:882, SpriteStates:885, DrawSpritesBasic:893, DrawSpritesShaded:903, DrawSoft:914, Line:928, G:929, OrderArrows:938, OrderArrowLines:940, FortressPointRings:956, Ring:967, DashedRing:978, SelectionBox:993, Band:1026, BeamQuad:1048, BattleTutorialRibbon:1074, TorchRow:1093, Precipitation:1103, Fall:1114, StakePoles:1137, units3DSink:1175, Stakes:1177, SpellColor:1212, Spells:1218, AuraGlow:1234, ChampionGlow:1243, PlayerGlow:1256, RouteDots:1271, PlanHook:1284, DrawLines:1314, Quad3:1448, DrawFootprintDisc:1455, DrawFormationFootprints:1470, DrawCommandBanner:1493
 
 ## BattleScreen.Effects.cs (634 lines)
 - **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:147, MotionSmear:169, DrawKillOverlay:183, Kick:212, Shake:215, AddMark:232, LeaveMarks:242, BloodSplatTexture:272, DrawMarks:324, DrawBloodSplats:338, Stamp:405, Trample:414, MenMap:432, TrampleTexture:455, RearOf:472, BannerFalls:494, DrawFallingBanners:505, ResetCombatFx:526, AddSparkFlash:528, TrackSlashes:542, DrawCombatFx:565
@@ -387,8 +408,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Magic.cs (419 lines)
 - **BattleScreen** (class, L8): OrderColour:31, FlashColour:40, ResetMagicFx:54, AddRipple:56, Rise:60, MagicFx:70, FlashFx:84, FieldFx:151, BuffFx:208, AuraFx:223, MagicLines:268
 
-## BattleScreen.Orders.cs (560 lines)
-- **BattleScreen** (class, L8): Targets:12, SelectedCrews:16, EngineOrder:19, Issue:29, Send:43, Move:62, Charge:75, NextRule:88, GiveGoal:107, OrderDivisionCompanies:122, Command:129, MergeSelected:211, RelieveSelected:232, SplitSelected:247, GroupKey:262, Group:265, SelectDivisionKey:287, OrderKeys:311, NextSpell:393, CastAt:406, PlantStakes:420, CommandClick:435, MoveTo:460, SoundHorn:470, NextDivision:477, LineAt:487, GroupAt:495, Distribute:528, PreviewSlots:550
+## BattleScreen.Orders.cs (561 lines)
+- **BattleScreen** (class, L8): Targets:12, SelectedCrews:16, EngineOrder:19, Issue:29, Send:43, Move:62, Charge:75, NextRule:88, GiveGoal:107, OrderDivisionCompanies:122, Command:129, MergeSelected:212, RelieveSelected:233, SplitSelected:248, GroupKey:263, Group:266, SelectDivisionKey:288, OrderKeys:312, NextSpell:394, CastAt:407, PlantStakes:421, CommandClick:436, MoveTo:461, SoundHorn:471, NextDivision:478, LineAt:488, GroupAt:496, Distribute:529, PreviewSlots:551
 
 ## BattleScreen.Planning.cs (157 lines)
 - **BattleScreen** (class, L9): ClampToZone:23, BeginFight:32, PlanningFrame:49, TurnDeployed:61, GrabDeployed:87, DragDeployed:99, DeployBoundary:129
@@ -396,11 +417,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Sea.cs (76 lines)
-- **BattleScreen** (class, L7): DrawSea3D:13, Hull3D:37, SeaScene:67
+## BattleScreen.Sea.cs (99 lines)
+- **BattleScreen** (class, L7): DrawSea3D:13, Hull3D:51, Sail3D:81, SeaScene:98
 
-## BattleScreen.Shots.cs (1138 lines)
-- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:504, BeastScene:544, readonly:566, readonly:574, PoseSheet:584, GripSheet:658, ShooterSheet:682, StanceSheet:714, LifeSheet:735, Clash:768, MarkedScene:795, BannerScene:820, NamedScene:853, HuntedScene:887, ArrowScene:914, MagicScene:950, SpectacleScene:1000, WorkScene:1050, StageCast:1106, Gallery:1114
+## BattleScreen.Shots.cs (1147 lines)
+- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:513, BeastScene:553, readonly:575, readonly:583, PoseSheet:593, GripSheet:667, ShooterSheet:691, StanceSheet:723, LifeSheet:744, Clash:777, MarkedScene:804, BannerScene:829, NamedScene:862, HuntedScene:896, ArrowScene:923, MagicScene:959, SpectacleScene:1009, WorkScene:1059, StageCast:1115, Gallery:1123
 
 ## BattleScreen.Siege.cs (271 lines)
 - **BattleScreen** (class, L8): ResetSiegeFx:20, DustCloud:23, Fling:31, SiegeFlash:52, AddBurn:138, SiegeBeat:146, SiegeFx:153, SiegeLights:212, DrawSiege3D:225, Ladder3D:237
@@ -416,6 +437,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## BattleScreen.Workings.cs (322 lines)
 - **BattleScreen** (class, L9): ResetWorkings:18, Age:20, Linger:22, WorkFx:26, Jitter:64, WorkingsFx:71, FieldLook:136, SkyBolt:166, StormSky:175, WorkingLines:198, Flock:243, Hash:264, Bird:267, WardDome:284, PotArcs:305
+
+## BattleSeaAI.cs (198 lines)
+- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:112, ComeFree:144, StaysAboard:165, CountParts:178, Tally:191
 
 ## BattleSergeants.cs (106 lines)
 - **SgtTask** (enum, L6)
@@ -447,6 +471,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## BattleTrace.cs (97 lines)
 - **BattleTrace** (class, L9): Run:11, Note:69, Svg:82
+
+## BattleTrace.Sea.cs (50 lines)
+- **BattleTrace** (class, L8): Sea:10, SeaSvg:35
 
 ## BattleTypes.cs (226 lines)
 - **EngineSpec** (class, L4)
@@ -1100,19 +1127,19 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Command.cs (164 lines)
 - **Hud** (class, L8): ReserveAt:17, ToMeAt:18, AutoFillAt:19, HornAt:20, HornToggleAt:21, AddAt:22, OverCommand:23, DivisionColour:30, Movable:38, LayoutCommand:40, Tray:61, SmallButton:103, DivisionRings:116
 
-## Hud.cs (813 lines)
+## Hud.cs (816 lines)
 - **Cmd** (enum, L7)
 - **MenuItem** (enum, L14)
-- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:148, MapButtonAt:151, DeckTitleAt:153, ButtonAt:154, MenuAt:155, PauseAt:156, SpeedAt:157, ModeAt:159, CaptainAt:160, MinimapAt:161, BannerAt:163, Over:171, Rect:178, Panel:181, Frame:183, Line:191, Bar:197, Text:200, TW:205, TextC:206, TextR:207, MoraleColor:209, GradeColor:235, RanksOf:236, PlanOf:237, AvgMorale:244, AvgMorale:251, Draw:260, DrawCommand:304, DrawFight:329, Strength:364, SideArms:375, CompanyArms:377, GoalLines:380, MapButtons:393, MinimapPanel:406, RelicBar:453, RelicSlot:461, SpellFan:473, OrderFlash:502, EffectMarks:513, Icon:531, Portrait:535, Crosshair:577, WheelPos:594, Banners:601, Banner:646, StateOf:748, FormationName:751, SquadTooltip:754, EnemyGlass:788
+- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:149, MapButtonAt:152, DeckTitleAt:154, ButtonAt:155, MenuAt:156, PauseAt:157, SpeedAt:158, ModeAt:160, CaptainAt:161, MinimapAt:162, BannerAt:164, Over:172, Rect:179, Panel:182, Frame:184, Line:192, Bar:198, Text:201, TW:206, TextC:207, TextR:208, MoraleColor:210, GradeColor:236, RanksOf:237, PlanOf:238, AvgMorale:245, AvgMorale:252, Draw:261, DrawCommand:306, DrawFight:331, Strength:366, SideArms:377, CompanyArms:379, GoalLines:382, MapButtons:395, MinimapPanel:408, RelicBar:456, RelicSlot:464, SpellFan:476, OrderFlash:505, EffectMarks:516, Icon:534, Portrait:538, Crosshair:580, WheelPos:597, Banners:604, Banner:649, StateOf:751, FormationName:754, SquadTooltip:757, EnemyGlass:791
 
-## Hud.Deck.cs (501 lines)
-- **Hud** (class, L11): OrderInfo:14, ShapeOf:46, Shoots:52, Listening:64, ButtonCentre:76, LayoutDeck:83, LayoutOrders:121, TopBar:192, CaptainPlate:252, Unlearned:294, Lit:298, EngineDeck:313, OrderDeck:350, Cards:421
+## Hud.Deck.cs (502 lines)
+- **Hud** (class, L11): OrderInfo:14, ShapeOf:46, Shoots:52, Listening:64, ButtonCentre:76, LayoutDeck:83, LayoutOrders:121, TopBar:193, CaptainPlate:253, Unlearned:295, Lit:299, EngineDeck:314, OrderDeck:351, Cards:422
 
 ## Hud.Divisions.cs (411 lines)
 - **Hud** (class, L8): WheelGoals:17, LayoutDivisions:20, LayoutGoals:34, DivisionAt:51, GoalAt:52, GoalCloseAt:53, DivisionTag:57, GoalTag:65, DivisionCards:67, StanceExplain:109, PostExplain:124, GoalPanel:133, DivisionTooltip:177, SergeantFieldBadge:197, GoalWheel:207, SergeantPennants:230, NamedMarks:248, BannerMark:303, FoeStandardMark:327, DivisionMarkers:342
 
-## Hud.Fight.cs (681 lines)
-- **Hud** (class, L11): ArmOf:19, GroupsOf:23, GroupOf:33, LayoutFight:37, ShadowL:60, ShadowR:66, ListenWord:69, FightTop:77, WeaponIconOf:114, ShortKey:121, Vitals:129, DrawPlayerStatuses:353, ControlHints:382, SwingWords:400, ArmChips:411, OrderToast:445, DrawInteractPrompt:461, DrawSkillToasts:542, FightHints:574, Wheel:583, CaptainWheel:646
+## Hud.Fight.cs (683 lines)
+- **Hud** (class, L11): ArmOf:19, GroupsOf:23, GroupOf:33, LayoutFight:37, ShadowL:60, ShadowR:66, ListenWord:69, FightTop:77, WeaponIconOf:114, ShortKey:121, Vitals:129, DrawPlayerStatuses:353, ControlHints:382, SwingWords:400, ArmChips:411, OrderToast:445, DrawInteractPrompt:461, DrawSkillToasts:544, FightHints:576, Wheel:585, CaptainWheel:648
 
 ## Hud.Fights.cs (134 lines)
 - **Hud** (class, L11): SampleFights:22, Lost:45, FightLine:61, FightMarks:69, Swords:106, Dashed:127
@@ -1143,6 +1170,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## Hud.Tactical.cs (441 lines)
 - **Hud** (class, L8): CardRectOf:21, BindLabelOf:28, BindBadgeAt:32, shortNameOf:65, RoleIconOf:67, MoraleWord:91, StanceWord:93, FormationIconOf:102, LayoutRosterLeft:111, LayoutSelectedCard:163, LayoutFieldCommand:197, DrawRosterLeft:217, DrawSelectedCard:351, DrawCompactOrderBar:409
+
+## Hulls.cs (54 lines)
+- **SeaWay** (enum, L6)
+- **HullDef** (class, L8): GoodAt:14
+- **Hulls** (class, L18): Get:24, Load:28, Validate:44
 
 ## InstancedMesh3D.cs (300 lines)
 - **Instance3D** (struct, L9)
@@ -1433,13 +1465,13 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## PuppetPoses.cs (523 lines)
 - **Puppet** (class, L7): Pose:11, Key:40, Lerp:42, TwistOf:46, TwoHanded:49, static:54, WeaponDirOf:114, RestEdge:115, ArmPlane:117, SwingEdge:125, EdgeOf:139, PoseOf:163, Arc:403, Told:416, WindLean:424, Idle:427, static:432, Life:443, FrontOfShooters:457, CrossbowPose:462, ThrowPose:484, CastPose:510
 
-## QuickBattleConfig.cs (558 lines)
+## QuickBattleConfig.cs (566 lines)
 - **QuickBattleMode** (enum, L6)
-- **QuickSideConfig** (class, L9): Clone:24
-- **QuickBattleConfig** (class, L33): readonly:69, FromPreset:110, FromDuel:189, ParseDuelEnv:200, ParseArenaEnv:217, PickDuelTroop:285, FactionName:304, PaletteOf:311, CultureOf:317, BuildArmy:392, ForceDivide:417
+- **QuickSideConfig** (class, L9): Clone:26
+- **QuickBattleConfig** (class, L35): readonly:71, FromPreset:112, FromDuel:196, ParseDuelEnv:207, ParseArenaEnv:224, PickDuelTroop:292, FactionName:311, PaletteOf:318, CultureOf:324, BuildArmy:399, ForceDivide:424
 
-## QuickBattleScreen.cs (536 lines)
-- **QuickBattleScreen** (class, L8): QuickBattleScreen:23, Show:25, U:32, Draw:34, Launch:48, DrawBody:56, DrawSide:91, DrawDuelSide:220, DrawCenter:279, DrawTroopPicker:391, DrawFooter:461, SplitCaps:485, Stepper:492, NumStepper:506, MiniNum:519, Toggle:529
+## QuickBattleScreen.cs (548 lines)
+- **QuickBattleScreen** (class, L8): QuickBattleScreen:23, Show:25, U:32, Draw:34, Launch:48, DrawBody:56, DrawSide:91, DrawDuelSide:226, DrawCenter:285, DrawTroopPicker:403, DrawFooter:473, SplitCaps:497, Stepper:504, NumStepper:518, MiniNum:531, Toggle:541
 
 ## Ragdoll3D.cs (324 lines)
 - **RagdollPool** (class, L7): readonly:20, RagdollPool:50, Clear:55, TryGet:63, Spawn:66, Verlet:209, Keep:223, Update:234
@@ -1447,9 +1479,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## ReliefDump.cs (67 lines)
 - **ReliefDump** (class, L8): Run:10
 
-## Replay.cs (228 lines)
-- **Replay** (class, L8): Serialize:86, Deserialize:87, Save:91, Play:98, Matches:149, Run:152
-- **Battle** (class, L166): StartRecording:173, RecordFrame:178, FinishRecording:220
+## Replay.cs (230 lines)
+- **Replay** (class, L8): Serialize:87, Deserialize:88, Save:92, Play:99, Matches:151, Run:154
+- **Battle** (class, L168): StartRecording:175, RecordFrame:180, FinishRecording:222
 
 ## SaveScreen.cs (286 lines)
 - **SaveScreen** (class, L10): Show:29, Close:39, Draw:47, CampaignRow:155, SaveRow:177, Card:195, TypeName:235, NameBox:245, Thumb:258, Ago:277
@@ -1627,8 +1659,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (246 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:143, Mage:171, LandCompaniesUnchanged:173, SeaColoursStrike:184, ShipsComeFree:203, SeaReplayExact:217, SeaFleetsFinish:234
+## Tests/NavalTests.cs (278 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:143, Mage:171, LandCompaniesUnchanged:173, SeaColoursStrike:184, ShipsComeFree:203, SeaReplayExact:217, SeaCaptain:234, SeaFleetsFinish:266
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

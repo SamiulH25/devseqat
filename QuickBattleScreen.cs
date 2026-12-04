@@ -5,7 +5,7 @@ namespace Ironfield;
 
 /// Battle Lab / Quick Battle setup screen: a proper dev & playtester tool for configuring armies, custom companies,
 /// factions, siege fortresses & engines, terrain layouts, weather, sergeants/divisions, captain kit, and AI vs AI tests.
-sealed class QuickBattleScreen
+sealed partial class QuickBattleScreen
 {
     readonly Ui ui;
     readonly Action<QuickBattleConfig> launch;
@@ -112,6 +112,12 @@ sealed class QuickBattleScreen
         if (C.Mode == QuickBattleMode.Duel)
         {
             DrawDuelSide(x, y, w, inner.Bottom, s, side, pal, block);
+            return;
+        }
+
+        if (C.Mode == QuickBattleMode.Sea)
+        {
+            DrawSeaSide(x, y, w, s, side, block);
             return;
         }
 
@@ -283,12 +289,18 @@ sealed class QuickBattleScreen
         bool block = pickerSide >= 0;
 
         // Mode tabs: FIELD / SIEGE / DUEL
-        int tw = (w - U(8)) / 3;
-        var modes = new[] { (QuickBattleMode.Field, "FIELD"), (QuickBattleMode.Siege, "SIEGE"), (QuickBattleMode.Duel, "DUEL") };
-        for (int i = 0; i < 3; i++)
+        int tw = (w - U(12)) / 4;
+        var modes = new[] { (QuickBattleMode.Field, "FIELD"), (QuickBattleMode.Siege, "SIEGE"), (QuickBattleMode.Duel, "DUEL"), (QuickBattleMode.Sea, "SEA") };
+        for (int i = 0; i < 4; i++)
             if (ui.Button(new Rectangle(x + i * (tw + U(4)), y, tw, U(22)), modes[i].Item2, active: C.Mode == modes[i].Item1) && !block)
             { C.Mode = modes[i].Item1; C.Preset = "CUSTOM"; }
         y += U(28);
+
+        if (C.Mode == QuickBattleMode.Sea)
+        {
+            DrawSeaCenter(x, y, w, block);
+            return;
+        }
 
         // Ground preset
         int gi = Math.Max(0, Array.IndexOf(QuickBattleConfig.Grounds, C.Ground));

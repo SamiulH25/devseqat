@@ -242,7 +242,7 @@ aboard: `BattlePath` flow fields, the `BattleGround` survey, cavalry AI, ambush 
 
 ## NV1 to NV3 as built (2026-12-04)
 
-Headless only: no sea fight can be started in the game yet (NV4). Run one with `--naval [n]` (random AI fleets) or
+Headless on their own (NV4 puts them in the game). Run one with `--naval [n]` (random AI fleets) or
 `--trace out <seed> 0 0 Sea` (hulls, planks and men from above).
 
 **Code:** `Data/ships.json` + `Hulls.cs` (16 hulls), `BattleSail.cs` (specs, wind, helm movement, fields, `OrderShip`),
@@ -286,8 +286,8 @@ or `Hold`; orders are recorded in replays (`Replay.Frame.ShipOrders`).
 Land battles trace line for line as before (`--trace`, seeds 5, 21, 77).
 
 **The mirror-fight bias** (NV0): it follows which company was added first, not the side or hull (swapping creation order
-swaps the winner). It comes from men being updated one after another, as on land, so it was left alone. Random fleet
-fights come out 63 to 57.
+swaps the winner). The likely cause is men being updated one after another, but that is not proven; it was left alone.
+Random fleet fights come out 62 to 58.
 
 **Left out or different from the plan above:**
 - Sea fields are a `SeaField` enum with a depth function, not `TerrainParams`; no shore, mole or quay is drawn yet.
@@ -310,6 +310,27 @@ fights come out 63 to 57.
 
 **Code:** `BattleScreen.Sea.cs`, `Hud.Sea.cs`; picking a deck uses `GroundPick`, which follows `Terrain.Height`; orders go
 through `Replay`; keys in `Controls.cs`.
+
+## NV4 as built (2026-12-04)
+
+Play it: QUICK BATTLE, preset SEA FIGHT (or the SEA tab: waters, swell, wind, hull family, ships, men a ship).
+
+**Code:** `BattleHelm.cs` (captain aboard, helm, first across, `PlaceShip`), `BattleScreen.SeaOrders.cs` (ship orders, the
+ring, deployment, marks on the water), `Hud.Sea.cs` (ship plates, wind, ring and ship bar, sea minimap),
+`QuickBattleConfig.Sea.cs` + `QuickBattleScreen.Sea.cs`. Test `SeaCaptain`; shots `IRONFIELD_SHOTS_FROM=sea`.
+
+- Choosing a company chooses its ship (it carries her name). Right-click water: sail there, keeping places. Right-click a
+  foe: BOARD, RAM, SHOOT, BURN, PASS CLOSE. Right-click your own ship: lash to her. HOLD and FLEE sit above the cards.
+- Your captain starts on the first ship. The use key at the stern takes the helm (forward/back drive, left/right steer);
+  the ship keeps her last order when you leave it. The first time you stand on a foe's deck your people take heart.
+- Your ships take no orders from the AI, but their people post themselves: repel boarders, hold the plank, cross when the
+  ship's order is board or lash.
+- Deployment: right button places a ship, a drag turns her, behind the dashed line. Recorded in replays.
+- From above the sails are furled to the yard; a man on a foreign deck is ringed in his side's colour.
+
+**Left out of NV4:** squadrons with posts (use multi-select and number groups); manning an engine (engines still fire by
+themselves); a drawn firing arc (a range circle is drawn); shields on the rail; the camera setting that damps the roll; the
+land formation buttons still show on the chosen company's card and only say the ship takes the order.
 
 ## NV5. The look and the sound
 
