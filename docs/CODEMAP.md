@@ -163,8 +163,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleBanner.cs (120 lines)
 - **Battle** (class, L10): SetupBanner:24, UpdateBanner:33, BannerFalls:57, RaiseBanner:69, LastStand:86, UpdateLastStand:100
 
-## BattleBoarding.cs (242 lines)
-- **Battle** (class, L7): Gap:13, Linked:19, Grappled:26, Grapples:28, Aggressor:67, CutFree:79, Unlash:95, RailStops:125, Colours:135, TakeDecks:158, Surrender:173, Strike:180, Escapes:202, LoseOverboard:216, FellDead:232
+## BattleBoarding.cs (264 lines)
+- **Battle** (class, L7): Gap:13, Linked:19, Grappled:26, Grapples:28, LaySide:73, Aggressor:89, CutFree:101, Unlash:117, RailStops:147, Colours:157, TakeDecks:180, Surrender:195, Strike:202, Escapes:224, LoseOverboard:238, FellDead:254
 
 ## BattleBout.cs (32 lines)
 - **Battle** (class, L6): UpdateBout:8, Reach:25, Out:27
@@ -184,8 +184,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleCreatures.cs (109 lines)
 - **Battle** (class, L7): BodyRadius:13, BodyMass:14, Sweep:18, Knock:28, Regen:41, RaiseDead:55, Raisable:68, Rise:70, MasterFalls:91, Collapse:100
 
-## BattleDecks.cs (216 lines)
-- **Battle** (class, L7): SetSea:15, SeaSpike:22, AddVessel:42, AddAboard:52, Lash:81, Linked:88, VesselAt:95, DeckHeight:101, SailVessels:114, Carry:126, Heel:153, OnDeck:171, EnforceDecks:187, DeckVia:206, DeckSpread:215
+## BattleDecks.cs (222 lines)
+- **Battle** (class, L7): SetSea:15, SeaSpike:22, AddVessel:42, AddAboard:52, Lash:81, Linked:88, VesselAt:95, DeckHeight:101, SailVessels:114, Carry:126, Heel:153, OnDeck:171, EnforceDecks:187, DeckVia:206, DeckSpread:221
 
 ## BattleDeeds.cs (84 lines)
 - **BattleGoal** (record, L4)
@@ -334,14 +334,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Ring** (class, L7)
 - **Battle** (class, L16): RingSwings:27, RingCap:30, MaySwing:33, RingRadius:40, RingPlaces:41, RingAngle:42, AngleFrom:43, JoinRing:45, LeaveRing:60, UpdateRings:67, PassTurns:92, DealPlaces:132, TakePlace:159, RingStep:173, WaitInRing:181
 
-## BattleSail.cs (322 lines)
+## BattleSail.cs (323 lines)
 - **SeaField** (enum, L6)
 - **SeaOrder** (enum, L9)
 - **CrewSpec** (class, L11)
 - **ShipSpec** (class, L19)
 - **NavalSpec** (class, L27)
 - **VesselResult** (record, L38)
-- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:119, SeaTick:122, ShiftWind:150, SailShare:160, TopSpeed:167, Sail:175, Unit1:287, Avoid:290, Depth:309, Shoals:317
+- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:119, SeaTick:122, ShiftWind:150, SailShare:160, TopSpeed:167, Sail:175, Unit1:288, Avoid:291, Depth:310, Shoals:318
 
 ## BattleScreen.Arrows.cs (161 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
@@ -453,8 +453,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Workings.cs (322 lines)
 - **BattleScreen** (class, L9): ResetWorkings:18, Age:20, Linger:22, WorkFx:26, Jitter:64, WorkingsFx:71, FieldLook:136, SkyBolt:166, StormSky:175, WorkingLines:198, Flock:243, Hash:264, Bird:267, WardDome:284, PotArcs:305
 
-## BattleSeaAI.cs (241 lines)
-- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:116, PostCrew:125, Line:162, HoldRail:166, ComeFree:187, StaysAboard:208, CountParts:221, Tally:234
+## BattleSeaAI.cs (245 lines)
+- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:116, PostCrew:125, Line:166, HoldRail:170, ComeFree:191, StaysAboard:212, CountParts:225, Tally:238
 
 ## BattleSergeants.cs (106 lines)
 - **SgtTask** (enum, L6)
@@ -1686,8 +1686,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (401 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:144, Mage:172, LandCompaniesUnchanged:174, SeaColoursStrike:185, ShipsComeFree:204, SeaReplayExact:218, SeaHookAndCross:236, SeaBoards:260, SeaCaptain:282, SeaDefenderHolds:316, SeaWeight:347, SeaFleetsFinish:389
+## Tests/NavalTests.cs (423 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:144, Mage:172, LandCompaniesUnchanged:174, SeaColoursStrike:185, ShipsComeFree:204, SeaReplayExact:218, SeaHookAndCross:236, SeaBoards:260, SeaCaptain:282, SeaDefenderHolds:316, SeaWeight:347, SeaSideBoards:390, SeaFleetsFinish:411
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

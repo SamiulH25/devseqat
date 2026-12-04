@@ -206,6 +206,12 @@ public partial class Battle
     Vector2 DeckVia(Unit u, Vector2 dest)
     {
         if (u.Vessel == null || u.Vessel.Contains(dest) || VesselAt(dest) is not { } there || WayAcross(u.Vessel, there) is not (var p, var fromA)) return dest;
+        foreach (var q in Planks) // of the boards between the same two hulls, the one he is on, else the nearest
+        {
+            if (q.Broken || q.A != p.A || q.B != p.B) continue;
+            if (q.Holds(u.Pos)) { p = q; break; }
+            if (Vector2.DistanceSquared(u.Pos, fromA ? q.EndA : q.EndB) < Vector2.DistanceSquared(u.Pos, fromA ? p.EndA : p.EndB)) p = q;
+        }
         Vector2 near = fromA ? p.EndA : p.EndB, far = fromA ? p.EndB : p.EndA;
         var step = Vector2.Normalize(far - near);
         return p.Holds(u.Pos) || Vector2.DistanceSquared(u.Pos, near) < 2.25f ? far + step * 1.5f : near - step * 0.5f;

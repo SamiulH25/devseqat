@@ -376,6 +376,11 @@ order to board makes your ship charge anyway. Test `SeaDefenderHolds`.
 way in a collision (`Shove`: way traded by weight, a blow off the middle swings her; a rammer is no longer stopped by
 script). A ship sent to a point takes her way off early. Test `SeaWeight`.
 
+**Boarding along the side (2026-12-04).** Grapples haul the caught hull abreast (out to the side, then along, swung to
+lie parallel) before she is made fast; then gangboards are laid every `Plank.Width` where the sides lie close (`LaySide`), and
+each man takes the nearest (`DeckVia`). Lashed hulls stop dead; carrying shared way through the lock raised fights that
+ran out the clock, so it was left out. Test `SeaSideBoards`.
+
 ## NV5. The look and the sound
 
 **Built (2026-12-04): sea water and sky.** The swell mesh (`BattleScreen.Sea.cs` `BuildSeaWater`) is drawn by the world's

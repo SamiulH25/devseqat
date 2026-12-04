@@ -180,6 +180,7 @@ public partial class Battle
         float rate = v.Def.Turn * SeaHandiness * MathHelper.Clamp(0.35f + MathF.Abs(v.Speed) / 6, 0, 1) * (0.3f + 0.7f * v.CrewShare);
         // The rudder takes time to bite and to come off, and way takes time to gather and to lose: both more in a big hull.
         float heft = v.Heft;
+        if (Linked(v)) (v.Speed, v.Turn) = (0, 0); // locked hulls neither drive nor swing
         float wantTurn = throttle != 0 ? MathHelper.Clamp(off * 1.6f, -rate, rate) : 0;
         float swing = rate / (0.8f * MathF.Sqrt(heft)) * dt;
         v.Turn += MathHelper.Clamp(wantTurn - v.Turn, -swing, swing);

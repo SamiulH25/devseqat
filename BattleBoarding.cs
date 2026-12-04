@@ -42,24 +42,46 @@ public partial class Battle
             grapples[i] = (a, b, t += dt);
             a.Speed *= 1 - MathF.Min(1, 1.5f * dt);
             b.Speed *= 1 - MathF.Min(1, 1.5f * dt);
-            // haul her in and swing her alongside
-            var onA = a.Clamp(b.Pos);
-            var across = b.Clamp(onA) - onA;
-            float gap = across.Length(), off = MathHelper.WrapAngle(a.Yaw - b.Yaw);
+            // haul her abreast: out to the side first, then up or down it, and swing her to lie along
+            float off = MathHelper.WrapAngle(a.Yaw - b.Yaw);
             if (MathF.Abs(off) > MathHelper.PiOver2) off = MathHelper.WrapAngle(off + MathF.PI);
-            var to = gap > 2.5f ? b.Pos - across / gap * MathF.Min(1.8f * dt, gap - 2.5f) : b.Pos;
+            var local = a.Local(b.Pos);
+            float abreast = a.HalfBeam + b.HalfBeam + 1.5f, lap = MathF.Min(a.HalfLength, b.HalfLength) * 0.5f;
+            float along = MathF.Abs(local.Y) < abreast - 1 ? local.X : MathHelper.Clamp(local.X, -lap, lap);
+            var move = a.World(new(along, local.Y < 0 ? -abreast : abreast)) - b.Pos;
+            var to = b.Pos + move * MathF.Min(1, 3.5f * dt / MathF.Max(0.01f, move.Length()));
             bool foul = Touches(a, b) >= 0 || Touches(b, a) >= 0;
             if (foul) to = b.Pos + Unit1(b.Pos - a.Pos) * 3 * dt;
-            Carry(b, to, b.Yaw + MathHelper.Clamp(off, -0.3f * dt, 0.3f * dt));
-            if (t < HookTime || foul || Gap(a, b) > 4.5f) continue;
-            onA = a.Clamp(b.Pos);
+            Carry(b, to, b.Yaw + MathHelper.Clamp(off, -0.4f * dt, 0.4f * dt));
+            // alongside, or as near as she will come after a long haul
+            bool lies = MathF.Abs(a.Local(b.Pos).X) <= lap + 2 && MathF.Abs(off) < 0.3f || t > HookTime * 4;
+            if (t < HookTime || foul || !lies || Gap(a, b) > 4.5f) continue;
+            var onA = a.Clamp(b.Pos);
             var onB = b.Clamp(onA);
             onA = a.Clamp(onB);
-            Lash(a, a.Local(Vector2.Lerp(onA, a.Pos, 0.03f)), b, b.Local(Vector2.Lerp(onB, b.Pos, 0.03f))).By = a;
+            var first = Lash(a, a.Local(Vector2.Lerp(onA, a.Pos, 0.03f)), b, b.Local(Vector2.Lerp(onB, b.Pos, 0.03f)));
+            first.By = a;
+            (a.Speed, a.Slip, a.Turn, b.Speed, b.Slip, b.Turn) = (0, default, 0, 0, default, 0); // made fast: or they slide into each other
+            LaySide(first);
             a.Quiet = b.Quiet = 0;
             grapples.RemoveAt(i);
         }
         foreach (var v in Vessels) CutFree(v, dt);
+    }
+
+    /// Gangboards along the whole length where the two sides lie close, so boarding is a front and not one door.
+    void LaySide(Plank first)
+    {
+        Vessel a = first.A, b = first.B;
+        float side = MathF.Sign(a.Local(first.EndB).Y);
+        var at = first.EndA;
+        for (float x = -a.HalfLength * 0.7f; x <= a.HalfLength * 0.7f; x += Plank.Width)
+        {
+            var edge = a.Clamp(a.World(new(x, side * a.HalfBeam * 2)));
+            var over = b.Clamp(edge);
+            if (Vector2.Distance(edge, over) > Plank.Longest - 1 || Vector2.Distance(edge, at) < Plank.Width * 0.9f) continue;
+            Lash(a, a.Local(Vector2.Lerp(edge, a.Pos, 0.03f)), b, b.Local(Vector2.Lerp(over, b.Pos, 0.03f))).By = a;
+        }
     }
 
     /// Of two ships coming to hooks, which is the boarder: the one that rammed, else the only one sent to board, else the

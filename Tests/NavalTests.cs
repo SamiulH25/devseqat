@@ -386,6 +386,28 @@ public static partial class SelfTest
         Check(MathF.Abs(MathHelper.WrapAngle(hit.Yaw - faced)) > 0.03f, "a blow off the middle did not swing her");
     }
 
+    /// Two hulls alongside are boarded along their length, not through one door.
+    static void SeaSideBoards()
+    {
+        var b = Quiet(8, Duel("longship", "longship", 45, 30, 24));
+        b.NoVictory = true;
+        Vessel a = b.Vessels[0], z = b.Vessels[1];
+        b.OrderShip(a, SeaOrder.Board, z);
+        for (int t = 0; t < 60 * 60 && !b.Linked(a, z); t++) b.Update(1 / 60f);
+        int boards = b.Planks.Count(p => !p.Broken);
+        var used = new HashSet<Plank>();
+        for (int t = 0; t < 30 * 60; t++)
+        {
+            b.Update(1 / 60f);
+            if (t % 10 == 0)
+                foreach (var u in b.Units)
+                    if (u.Active && u.Team == 0 && b.Planks.FirstOrDefault(p => !p.Broken && p.Holds(u.Pos)) is { } on) used.Add(on);
+        }
+        Console.WriteLine($"  alongside: {boards} boards, boarders seen on {used.Count}");
+        Check(boards >= 4, $"only {boards} boards between two longships alongside");
+        Check(used.Count >= 3, $"the boarders queued at {used.Count} of {boards} boards");
+    }
+
     static void SeaFleetsFinish()
     {
         int fought = 0;

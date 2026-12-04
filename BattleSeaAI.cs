@@ -136,18 +136,22 @@ public partial class Battle
         }
         if (link != null && (link.A == v ? link.B : link.A) is { Squad: { Alive: > 0 } theirs })
         {
-            Vector2 end = link.A == v ? link.EndA : link.EndB, inward = Unit1(v.Pos - end);
+            // the middle of the boards laid to that ship, and how long a front they make
+            var ends = Planks.Where(p => !p.Broken && p.A == link.A && p.B == link.B).Select(p => link.A == v ? p.EndA : p.EndB).ToList();
+            var end = ends.Aggregate(Vector2.Zero, (sum, e) => sum + e) / ends.Count;
+            var inward = Unit1(v.World(new(v.Local(end).X, 0)) - end); // square in from the side
+            int wide = Math.Clamp((int)(ends.Max(a => ends.Max(c => Vector2.Distance(a, c))) / 1.2f) + 4, 6, 16);
             bool ordered = v.Order is SeaOrder.Board or SeaOrder.Lash;
             if (caught && !took)
             {
                 // defending: the AI's order to a lashed ship is always BOARD, so it says nothing here
                 if (Standing(theirs) * 2 <= Standing(s) || !ai && ordered) (s.Order, s.Target) = (Order.Charge, theirs);
-                else Line(s, end + inward * 2.5f, -inward, Math.Clamp((int)(v.Def.Length * 0.55f / 1.3f), 4, 16));
+                else Line(s, end + inward * 2.5f, -inward, wide);
                 return;
             }
-            if (!ordered || ai && Standing(s) * 2 < Standing(theirs)) Line(s, end + inward * 2.2f, -inward, 6);
+            if (!ordered || ai && Standing(s) * 2 < Standing(theirs)) Line(s, end + inward * 2.2f, -inward, wide);
             else if (link.By == v && Time - link.At < RailMuster && !Units.Any(u => u.Active && u.Team != v.Team && u.Vessel == v))
-                Line(s, end + inward * 2, -inward, 4); // gather at the rail first
+                Line(s, end + inward * 2, -inward, wide); // gather at the rail first
             else (s.Order, s.Target) = (Order.Charge, theirs);
             return;
         }
