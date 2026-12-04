@@ -236,7 +236,7 @@ sealed partial class Hud
         // 3. Graduated 3-range ballistic drop ladder below center (tighter for flat-shooting crossbows)
         if (!empty && !reloading)
         {
-            float dropScale = isCrossbow ? 0.65f : p.Type.Look.Weapon is "longbow" or "greatbow" ? 0.85f : 1.0f;
+            float dropScale = isCrossbow ? 0.65f : Weapons.Of(p.Type.Look.Weapon).Has("longbow") ? 0.85f : 1.0f;
             float ladderStart = MathF.Max(spreadGap, U(8));
             SightLine(cPos + new Vector2(0, ladderStart), cPos + new Vector2(0, ladderStart + U(24 * dropScale)), col * 0.55f, Math.Max(1f, U(1.1f)));
             int[] offs = { (int)U(10 * dropScale), (int)U(20 * dropScale), (int)U(32 * dropScale) };

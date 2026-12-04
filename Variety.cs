@@ -53,18 +53,7 @@ public static class Variety
         new[] { "heater", "heater_gilded", "heater_quartered", "kite" },
         new[] { "dhal", "kalkan" },
     };
-    static readonly string[][] WeaponKin =
-    {
-        new[] { "sword", "sword_viking", "sword_knightly", "axe", "axe_bearded", "mace", "morningstar", "falchion" },
-        new[] { "longsword", "longsword_estoc", "longsword_gilded" },
-        new[] { "greatsword", "greatsword_claymore", "flamberge" },
-        new[] { "daneaxe", "daneaxe_bearded", "bardiche" },
-        new[] { "halberd", "billhook", "glaive" },
-        new[] { "lance", "pennonlance" },
-        new[] { "spear", "spear_winged" },
-        new[] { "bow", "bow_horn", "recurve" },
-        new[] { "crossbow", "crossbow_heavy", "arbalest" },
-    };
+    static readonly string[][] WeaponKin = Weapons.All.Where(w => w.Kin != "").GroupBy(w => w.Kin).Select(g => g.Select(w => w.Id).ToArray()).ToArray();
 
     static readonly Dictionary<Look, Dictionary<int, Look>> cache = new(ReferenceEqualityComparer.Instance);
 

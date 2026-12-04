@@ -169,8 +169,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleChampion.cs (38 lines)
 - **Battle** (class, L7): SetupChampion:13, FoeBlade:17, UpdateChampion:19, FoeSoak:29
 
-## BattleCombat.cs (1279 lines)
-- **Battle** (class, L6): ActiveTimeOf:9, HighFidelity:21, IsCrushWeapon:24, IsPoleWeapon:27, IsTwoHandSword:29, IsSwordAndShield:32, GuardSkill:36, UpdateGuardDir:39, HeavyCleaver:68, CleaveCap:70, TickAction:77, SwingPause:130, TickActive:137, SweepActive:153, NudgePos:264, TriggerClash:271, RecoilBlock:302, Strike:319, CountDeed:377, InArc:393, HighGround:403, SpeedBonus:406, SideOf:429, DamageShield:443, Hit:470, CoatSoak:767, BlowOf:775, NoteBlow:788, Damage:795, HitHorse:824, HitStaggerChance:849, Stagger:865, BossFalls:877, SeverOf:887, Kill:912, Shoot:979, LooseAimed:989, Loose:1012, Gauss:1041, UpdateArrows:1046, Covered:1098, Braces:1106, Lances:1184, DistToSegment:1229, DistToSegmentK:1231, ShieldCue:1239, HitCue:1244, DeathCue:1257, LooseCue:1272
+## BattleCombat.cs (1275 lines)
+- **Battle** (class, L6): ActiveTimeOf:9, HighFidelity:17, IsCrushWeapon:20, IsPoleWeapon:23, IsTwoHandSword:25, IsSwordAndShield:28, GuardSkill:32, UpdateGuardDir:35, HeavyCleaver:64, CleaveCap:66, TickAction:73, SwingPause:126, TickActive:133, SweepActive:149, NudgePos:260, TriggerClash:267, RecoilBlock:298, Strike:315, CountDeed:373, InArc:389, HighGround:399, SpeedBonus:402, SideOf:425, DamageShield:439, Hit:466, CoatSoak:763, BlowOf:771, NoteBlow:784, Damage:791, HitHorse:820, HitStaggerChance:845, Stagger:861, BossFalls:873, SeverOf:883, Kill:908, Shoot:975, LooseAimed:985, Loose:1008, Gauss:1037, UpdateArrows:1042, Covered:1094, Braces:1102, Lances:1180, DistToSegment:1225, DistToSegmentK:1227, ShieldCue:1235, HitCue:1240, DeathCue:1253, LooseCue:1268
 
 ## BattleCommand.cs (261 lines)
 - **Battle** (class, L7): LedCount:17, FreeSlots:19, Under:25, CannotCallUp:28, CallUp:38, UpdateCallUps:57, MarchOn:71, CannotAssign:91, Assign:102, SetHornPlan:131, SoundHorn:140, Report:161, Situation:184, Suits:199, AutoFill:209, CountLosses:226, SergeantGrade:238, WitsGrade:241, GeneralPos:246, SergeantName:255
@@ -201,8 +201,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleDuelAI.cs (212 lines)
 - **Battle** (class, L7): FightsInRanks:11, Unordered:18, UseDuelAI:20, SmartSwingDir:40, TryFeint:67, DuelThink:84
 
-## BattleEffects.cs (127 lines)
-- **Battle** (class, L8): PassivesFor:12, SignatureOf:37, PassivesWithSignature:54, PassiveWeight:59, TroopMods:68, UpdateEffects:85, RefreshMods:97, StandEffect:104, AurasOn:112
+## BattleEffects.cs (113 lines)
+- **Battle** (class, L8): PassivesFor:12, SignatureOf:23, PassivesWithSignature:40, PassiveWeight:45, TroopMods:54, UpdateEffects:71, RefreshMods:83, StandEffect:90, AurasOn:98
 
 ## BattleEngines.cs (503 lines)
 - **Engine** (class, L7)
@@ -422,10 +422,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleStandard.cs (94 lines)
 - **Battle** (class, L8): SetupFoeStandard:18, UpdateFoeStandard:27, StandardOnGround:57, SendForStandard:61, Seized:73, Raiser:87, Shake:90
 
-## BattleStyles.cs (184 lines)
+## BattleStyles.cs (172 lines)
 - **AttackStyle** (enum, L6)
-- **Battle** (class, L10): StyleFor:13, static:32, Styled:51, StyleSwing:55, StyleSwingStarts:64, StyleBlow:72, Bashing:79, StyleGuard:83, StyleBlocked:97, StyleLanded:105, Closing:150, Behind:158, StyleReload:177
-- **StyleExtensions** (class, L180): Mounted:183
+- **Battle** (class, L10): StyleFor:13, static:20, Styled:39, StyleSwing:43, StyleSwingStarts:52, StyleBlow:60, Bashing:67, StyleGuard:71, StyleBlocked:85, StyleLanded:93, Closing:138, Behind:146, StyleReload:165
+- **StyleExtensions** (class, L168): Mounted:171
 
 ## BattleTactics.cs (260 lines)
 - **Plan** (enum, L6)
@@ -1682,7 +1682,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## UiScroll.cs (199 lines)
 - **Kit** (class, L9): Paper:19, Tile:79, Torn:95, Scroll:104, Sheet:120, Roller:162
 
-## Units.cs (343 lines)
+## Units.cs (331 lines)
 - **UnitClass** (enum, L6)
 - **UnitAction** (enum, L7)
 - **AttackDir** (enum, L11)
@@ -1692,14 +1692,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **CavState** (enum, L25)
 - **Dirs** (class, L27): Mirror:29
 - **Mount** (record, L36)
-- **Look** (record, L45): Ranged:71, Missile:73, GripOf:74
-- **UnitType** (class, L89): Has:141, Clone:165, ToString:166
-- **Unit** (class, L177): ClearHits:237, AlreadyHit:238, RecordHit:239, Face:331
-- **LooseHorse** (class, L335)
-- **DeadHorse** (struct, L344)
+- **Look** (record, L45): Ranged:70, Missile:72, GripOf:73
+- **UnitType** (class, L77): Has:129, Clone:153, ToString:154
+- **Unit** (class, L165): ClearHits:225, AlreadyHit:226, RecordHit:227, Face:319
+- **LooseHorse** (class, L323)
+- **DeadHorse** (struct, L332)
 
-## Variety.cs (196 lines)
-- **Variety** (class, L9): static:16, Seed:72, Of:75, Of:83, Stature:111, Kin:113, Pick:116, Visage:125, Weighted:142, FaceFeatures:150, PackFeatures:153, PackFeatures:167, PackFeatures:169, UnpackFeatures:171, DeriveFeatures:185
+## Variety.cs (185 lines)
+- **Variety** (class, L9): static:16, Seed:61, Of:64, Of:72, Stature:100, Kin:102, Pick:105, Visage:114, Weighted:131, FaceFeatures:139, PackFeatures:142, PackFeatures:156, PackFeatures:158, UnpackFeatures:160, DeriveFeatures:174
 
 ## Verts.cs (56 lines)
 - **Verts<T>** (class, L7): Reserve:15, Add:24, Draw:30, Dispose:55
@@ -1710,6 +1710,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## VoiceSpeech.cs (201 lines)
 - **VoiceSpeech** (class, L6): Delivery:13, Of:15, Note:27, Sentences:29, Syllables:43, Opening:60, Render:80, Render:84, Render:86, Plan:109, Throat:157, ZoneFor:162, ThroatOf:164, Sound:176
+
+## Weapons.cs (44 lines)
+- **WeaponDef** (class, L7): Has:17
+- **Weapons** (class, L21): Of:31, Load:33
 
 ## World.Arena.cs (191 lines)
 - **World** (class, L7): BuildArenaProps:12, BuildListsArena:43, BuildVigilShrine:128, BuildRuinCourtyard:165

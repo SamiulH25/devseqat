@@ -8,12 +8,8 @@ public partial class Battle
     /// CR2: Active swing duration by weapon weight (0.12s - 0.20s).
     static float ActiveTimeOf(Unit u)
     {
-        float t = Look.GripOf(u.Type.Look.Weapon) switch
-        {
-            Grip.Two => 0.18f,
-            Grip.Pole => u.Type.Look.Weapon is "pike" or "halberd" ? 0.19f : 0.16f,
-            _ => u.Type.Look.Weapon is "sword" or "sword_viking" or "sword_knightly" or "scimitar" or "falchion" ? 0.13f : 0.15f,
-        };
+        var w = Weapons.Of(u.Type.Look.Weapon);
+        float t = w.Active > 0 ? w.Active : w.Grip switch { Grip.Two => 0.18f, Grip.Pole => 0.16f, _ => 0.15f };
         return u.Swing == AttackDir.Thrust ? MathF.Max(0.12f, t - 0.02f) : t;
     }
 
@@ -22,15 +18,15 @@ public partial class Battle
 
     /// CR4: Weapon class helpers shared by both player and AI troops.
     internal static bool IsCrushWeapon(Unit a) => a.Type.Style == AttackStyle.Crush
-        || a.Type.Look.Weapon is "axe" or "axe_bearded" or "daneaxe" or "daneaxe_bearded" or "mace" or "morningstar" or "warhammer" or "club" or "bardiche";
+        || Weapons.Of(a.Type.Look.Weapon).Has("crushes");
 
     internal static bool IsPoleWeapon(Unit a) => Look.GripOf(a.Type.Look.Weapon) == Grip.Pole;
 
     internal static bool IsTwoHandSword(Unit a) => !a.Type.HasShield
-        && a.Type.Look.Weapon is "greatsword" or "greatsword_claymore" or "flamberge" or "longsword" or "longsword_estoc" or "longsword_gilded";
+        && Weapons.Of(a.Type.Look.Weapon).Has("longblade");
 
     internal static bool IsSwordAndShield(Unit a) => a.Type.HasShield
-        && a.Type.Look.Weapon is "sword" or "sword_viking" or "sword_knightly" or "scimitar" or "falchion" or "longsword" or "longsword_gilded";
+        && Weapons.Of(a.Type.Look.Weapon).Has("shieldsword");
 
     /// CR3: Skill factor (0..1) from troop tier and squad drill governing guard-switch speed, parry window and stamina recovery.
     internal static float GuardSkill(Unit u) => Math.Clamp((u.Type.Tier - 1) / 5f * 0.65f + (u.Squad?.Drill ?? 0.45f) * 0.35f, 0f, 1f);
@@ -65,7 +61,7 @@ public partial class Battle
             u.Face(threat.Pos - u.Pos);
         }
     }
-    static bool HeavyCleaver(Unit u) => u.Type.Look.Weapon is "greatsword" or "greatsword_claymore" or "flamberge" or "bardiche" or "glaive";
+    static bool HeavyCleaver(Unit u) => Weapons.Of(u.Type.Look.Weapon).Has("cleaves");
 
     static int CleaveCap(Unit u) => u.Swing switch
     {
@@ -888,10 +884,10 @@ public partial class Battle
     {
         if (t.IsPlayer || t.Type.Look.Beast || t.Type.Wild || t.Type.Huge || t.Type.Look.Body == "bones") return Sever.None;
         if (killer == t || killer.Type.Look.Beast || killer.Type.Wild || Vector2.DistanceSquared(killer.Pos, t.Pos) > 16f) return Sever.None;
-        string w = killer.Type.Look.Weapon;
-        bool blunt = w is "mace" or "morningstar" or "warhammer" or "club" or "staff" or "flail";
+        var w = Weapons.Of(killer.Type.Look.Weapon);
+        bool blunt = w.Has("blunt");
         bool edged = !blunt && killer.Swing != AttackDir.Thrust
-            && (killer.Type.Hits == BlowKind.Cut || w is "axe" or "axe_bearded" or "daneaxe" or "daneaxe_bearded" or "bardiche" or "glaive" or "halberd");
+            && (killer.Type.Hits == BlowKind.Cut || w.Has("severs"));
         float r = (Rng.Mix(t.Index, killer.Index, (int)(time * 60f) + 17) & 0xFFFF) / 65536f;
         if (edged)
         {
@@ -1246,11 +1242,11 @@ public partial class Battle
         if (t.Type.Has("bones")) return Cue.BoneHit;
         if (ranged) return t.Type.Armor >= 9 ? Cue.ArrowPlate : Cue.ArrowFlesh;
         if (lance) return rawDmg >= 42 ? Cue.LanceShatter : Cue.LanceImpact;
-        var w = a.Type.Look.Weapon;
-        if (w is "mace" or "warhammer" or "club" or "staff") return t.Type.Armor >= 7 ? Cue.BluntPlate : Cue.BluntFlesh;
-        var grip = Look.GripOf(w);
+        var w = Weapons.Of(a.Type.Look.Weapon);
+        if (w.Has("thuds")) return t.Type.Armor >= 7 ? Cue.BluntPlate : Cue.BluntFlesh;
+        var grip = w.Grip;
         if (grip is Grip.Pole or Grip.Lance && a.Swing == AttackDir.Thrust) return t.Type.Armor >= 11 ? Cue.Clash : Cue.PierceHit;
-        if (grip == Grip.Two || w is "halberd" or "glaive") return Cue.SlashHeavy;
+        if (grip == Grip.Two || w.Has("heavyslash")) return Cue.SlashHeavy;
         return t.Type.Armor >= 10 ? Cue.Clash : Cue.SlashLight;
     }
 
@@ -1274,6 +1270,6 @@ public partial class Battle
         Grip.Crossbow => Cue.CrossbowSnap,
         Grip.Sling => Cue.SlingCrack,
         Grip.Thrown => Cue.JavelinCast,
-        _ => weapon == "longbow" ? Cue.LongbowLoose : Cue.Bow,
+        _ => Weapons.Of(weapon).Has("longbow") ? Cue.LongbowLoose : Cue.Bow,
     };
 }

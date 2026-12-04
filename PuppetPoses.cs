@@ -141,7 +141,7 @@ sealed partial class Puppet
         var rest = RestEdge(p.WeapB, p.Yaw);
         if (u.Action is not (UnitAction.Windup or UnitAction.Active or UnitAction.Recover) || u.Swing == AttackDir.Thrust) return rest;
         var grip = Look.GripOf(u.Type.Look.Weapon);
-        if (grip is Grip.Thrown) grip = u.Type.Look.Weapon == "throwing_axe" ? Grip.One : Grip.Pole;
+        if (grip is Grip.Thrown) grip = Weapons.Of(u.Type.Look.Weapon).Has("swung") ? Grip.One : Grip.Pole;
         bool backhand = u.Swing == AttackDir.Left || (u.Swing != AttackDir.Right && phase > 0.5f);
         var (_, raise, strike) = Keys(grip, u.Swing, u.Mounted, u.Type.HasShield, backhand);
         var edge = SwingEdge(raise, strike, new Key(p.ArmA, p.WeapB, p.Yaw, p.Reach), reach);
@@ -235,7 +235,7 @@ sealed partial class Puppet
         bool two = TwoHanded(grip, t.HasShield, u.Mounted);
         bool backhand = u.Swing == AttackDir.Left || (u.Swing != AttackDir.Right && phase > 0.5f);
         var (idle, raise, strike) = grip is Grip.Thrown
-            ? Keys(t.Look.Weapon == "throwing_axe" ? Grip.One : Grip.Pole, u.Swing, u.Mounted, true, backhand)
+            ? Keys(Weapons.Of(t.Look.Weapon).Has("swung") ? Grip.One : Grip.Pole, u.Swing, u.Mounted, true, backhand)
             : Keys(grip, u.Swing, u.Mounted, t.HasShield, backhand);
         idle = idle with { Alpha = idle.Alpha + (phase - 0.5f) * 14 + MathF.Sin(now * 0.4f + phase * 11) * 3 }; // each man rests his weapon his own way
         var arm = idle;

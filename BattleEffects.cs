@@ -11,25 +11,11 @@ public partial class Battle
     /// main trait, the second comes at tier VI.
     public static string[] PassivesFor(UnitType t)
     {
-        if (t.Mount != null)
-            return t.Look.Weapon switch
-            {
-                "lance" or "pennonlance" => new[] { "heavy_charge", "iron_skin" },
-                "bow" or "longbow" or "recurve" or "crossbow" or "arbalest" => new[] { "swift", "steady_aim" },
-                _ => new[] { "swift", "fearsome" },
-            };
-        return t.Look.Weapon switch
-        {
-            "daneaxe" or "bardiche" => new[] { "fearsome", "iron_skin" },
-            "morningstar" when !t.HasShield => new[] { "fearsome", "iron_skin" },
-            "greatsword" or "flamberge" => new[] { "fearsome", "tireless" },
-            "longsword" or "longsword_gilded" when !t.HasShield => new[] { "fearsome", "tireless" },
-            "pike" => new[] { "set_spears", "unshakeable" },
-            "spear" => new[] { "set_spears", "tireless" },
-            "longbow" or "bow" or "recurve" => new[] { "steady_aim", "sure_footed" },
-            "crossbow" or "arbalest" => t.Look.Shield == "pavise" ? new[] { "pavise", "steady_aim" } : new[] { "steady_aim", "iron_skin" },
-            _ => t.HasShield ? new[] { "locked_shields", "unshakeable" } : new[] { "tireless", "sure_footed" },
-        };
+        var w = Weapons.Of(t.Look.Weapon);
+        if (t.Mount != null) return w.MountedPassives ?? new[] { "swift", "fearsome" };
+        if (w.Passives is { } own && !(w.PassivesUnshielded && t.HasShield))
+            return w.Has("takes_pavise") && t.Look.Shield == "pavise" ? new[] { "pavise", "steady_aim" } : own;
+        return t.HasShield ? new[] { "locked_shields", "unshakeable" } : new[] { "tireless", "sure_footed" };
     }
 
     /// A culture's signature (D4): a third passive for its tier VII troops, where it fits the troop (a testudo needs

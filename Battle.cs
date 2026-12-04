@@ -50,7 +50,7 @@ public sealed partial class Battle
     public static float ProjectileSpeed(Grip kind, string weapon) => kind switch
     {
         Grip.Crossbow => 52f,
-        Grip.Bow => weapon is "longbow" or "greatbow" ? 44f : 38f,
+        Grip.Bow => Weapons.Of(weapon).Has("longbow") ? 44f : 38f,
         Grip.Sling => 32f,
         Grip.Thrown => 24f,
         _ => ArrowSpeed,

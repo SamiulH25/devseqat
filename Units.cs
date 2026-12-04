@@ -66,23 +66,11 @@ public sealed record Look(string Head, string Body, string Legs, string Feet, st
     public static readonly string[] FeetKinds = { "boots", "ridingboots", "furboots", "sabatons", "bare", "bone" };
     public static readonly string[] HandsKinds = { "skin", "gauntlets", "claw", "bone" };
     public static readonly string[] Shields = { "none", "round", "round_bossed", "round_iron", "kite", "tower", "heater", "heater_gilded", "heater_quartered", "pavise", "buckler", "targe", "rotella", "dhal", "kalkan", "lantern_pavise", "tarn_kite", "sun_kalkan" };
-    public static readonly string[] Weapons = { "sword", "sword_viking", "sword_knightly", "schiavona", "longsword", "longsword_estoc", "longsword_gilded", "axe", "axe_bearded", "boarding_axe", "throwing_axe", "tabarzin", "spear", "spear_winged", "boar_spear", "marsh_fork", "pike", "lance", "pennonlance", "cane_lance", "hooked_lance", "stradiot_lance", "bow", "bow_horn", "longbow", "recurve", "crossbow", "crossbow_heavy", "arbalest", "greatsword", "greatsword_claymore", "flamberge", "kriegsmesser", "daneaxe", "daneaxe_bearded", "bardiche", "club", "staff", "mace", "shestoper", "morningstar",
-        "halberd", "billhook", "glaive", "atgeir", "poleaxe", "lucerne_hammer", "goedendag", "partisan", "javelin", "jarid", "sling", "scimitar", "steppe_sabre", "falchion", "warhammer", "great_maul" };
-    public static bool Ranged(string weapon) => weapon is "bow" or "bow_horn" or "longbow" or "recurve" or "crossbow" or "crossbow_heavy" or "arbalest";
+    public static readonly string[] Weapons = Ironfield.Weapons.All.Select(w => w.Id).ToArray();
+    public static bool Ranged(string weapon) => GripOf(weapon) is Grip.Bow or Grip.Crossbow;
     /// Anything that is shot or thrown, so needs ammo: bows, javelins and slings.
-    public static bool Missile(string weapon) => Ranged(weapon) || weapon is "javelin" or "jarid" or "sling" or "throwing_axe";
-    public static Grip GripOf(string weapon) => weapon switch
-    {
-        "greatsword" or "greatsword_claymore" or "flamberge" or "kriegsmesser" or "daneaxe" or "daneaxe_bearded" or "bardiche" or "club" or "warhammer" or "great_maul" => Grip.Two,
-        "spear" or "spear_winged" or "boar_spear" or "marsh_fork" or "pike" or "halberd" or "billhook" or "glaive" or "atgeir" or "poleaxe" or "lucerne_hammer" or "goedendag" or "partisan" => Grip.Pole,
-        "lance" or "pennonlance" or "cane_lance" or "hooked_lance" or "stradiot_lance" => Grip.Lance,
-        "bow" or "bow_horn" or "longbow" or "recurve" => Grip.Bow,
-        "crossbow" or "crossbow_heavy" or "arbalest" => Grip.Crossbow,
-        "staff" => Grip.Staff,
-        "javelin" or "jarid" or "throwing_axe" => Grip.Thrown,
-        "sling" => Grip.Sling,
-        _ => Grip.One,
-    };
+    public static bool Missile(string weapon) => GripOf(weapon) is Grip.Bow or Grip.Crossbow or Grip.Thrown or Grip.Sling;
+    public static Grip GripOf(string weapon) => Ironfield.Weapons.Of(weapon).Grip;
 }
 
 /// A troop type from Data/troops.json: stats, place in the upgrade tree, and look.

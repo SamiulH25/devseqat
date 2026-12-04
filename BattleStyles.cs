@@ -10,23 +10,11 @@ public enum AttackStyle { None, Crush, Sweep, Riposte, Bash, Thrust, HoldOff, Ri
 public partial class Battle
 {
     /// The style a troop's weapon gives it, when troops.json names none.
-    public static AttackStyle StyleFor(UnitType t) => t.Look.Weapon switch
+    public static AttackStyle StyleFor(UnitType t)
     {
-        "daneaxe" or "daneaxe_bearded" or "warhammer" or "great_maul" or "bardiche" => AttackStyle.Crush,
-        "greatsword" or "greatsword_claymore" or "flamberge" or "kriegsmesser" => AttackStyle.Sweep,
-        "longsword" or "longsword_estoc" or "longsword_gilded" => t.HasShield ? AttackStyle.Riposte : AttackStyle.Sweep,
-        "scimitar" or "steppe_sabre" => t.Mounted() ? AttackStyle.CutWheel : t.HasShield ? AttackStyle.Riposte : AttackStyle.Sweep, // the curved blade turns a blow and cuts back
-        "morningstar" when !t.Mounted() && !t.HasShield => AttackStyle.Crush, // the spiked head two-handed comes down over a guard
-        "sword" or "sword_viking" or "sword_knightly" or "schiavona" or "axe" or "axe_bearded" or "boarding_axe" or "tabarzin" or "mace" or "shestoper" or "morningstar" or "falchion" => t.Mounted() ? AttackStyle.CutWheel : t.HasShield ? AttackStyle.Bash : AttackStyle.None,
-        "pike" or "halberd" or "billhook" or "poleaxe" or "lucerne_hammer" or "partisan" => AttackStyle.Thrust,
-        "spear" or "spear_winged" or "boar_spear" or "marsh_fork" or "goedendag" or "glaive" or "atgeir" or "javelin" or "jarid" or "throwing_axe" => AttackStyle.HoldOff,
-        "sling" => AttackStyle.QuickLoose,
-        "lance" or "pennonlance" or "cane_lance" or "hooked_lance" or "stradiot_lance" => AttackStyle.RideDown,
-        "longbow" => AttackStyle.Plunge,
-        "bow" or "bow_horn" or "recurve" => AttackStyle.QuickLoose,
-        "crossbow" or "crossbow_heavy" or "arbalest" => AttackStyle.Punch,
-        _ => AttackStyle.None,
-    };
+        var w = Weapons.Of(t.Look.Weapon);
+        return t.Mounted() && w.StyleMounted is { } m ? m : t.HasShield && w.StyleShield is { } s ? s : w.Style;
+    }
 
     /// Player-facing name and one line on what the style does (tooltips).
     public static (string name, string line) StyleText(AttackStyle s) => s switch

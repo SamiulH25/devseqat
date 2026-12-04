@@ -1132,7 +1132,7 @@ sealed partial class Puppet3D
         }
 
         // Spare javelins strapped diagonally across skirmisher's back (not for throwing axes)
-        if (grip == Grip.Thrown && u.Type.Look.Weapon != "throwing_axe" && u.Ammo > 1 && Detail == 0 && kit.Javelin.Length > 0)
+        if (grip == Grip.Thrown && !Weapons.Of(u.Type.Look.Weapon).Has("swung") && u.Ammo > 1 && Detail == 0 && kit.Javelin.Length > 0)
         {
             for (int i = 0; i < 2; i++)
                 EmitDir(kit.Javelin, RotY(new Vector3(-0.06f + i * 0.08f, 1.02f, -0.21f), twist),
