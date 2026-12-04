@@ -3,12 +3,11 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Ironfield;
 
-/// Drawing a sea battle (docs/post-demo/NAVAL.md): the swell through the world's water shader, and plain decks, rebuilt each frame.
+/// Drawing a sea battle (docs/post-demo/NAVAL.md): the swell through the world's water shader, the hull models, and sails.
 sealed partial class BattleScreen
 {
     // Alpha 0 on the timber: the men's shader reads a colour's alpha as its surface pattern and metal, not as see-through.
-    static readonly Color SeaCol = new(52, 88, 112), SeaCrestCol = new(78, 128, 146, 0), DeckCol = new(176, 141, 92, 0), DeckAltCol = new(154, 122, 78, 0),
-        HullCol = new(84, 56, 36, 0), RailCol = new(59, 40, 25, 0), PlankCol = new(133, 96, 60, 0);
+    static readonly Color SeaCol = new(52, 88, 112), SeaCrestCol = new(78, 128, 146, 0),         RailCol = new(59, 40, 25, 0), PlankCol = new(133, 96, 60, 0);
 
     readonly Verts<VertexPNCT> seaWater = new();
 
@@ -67,7 +66,6 @@ sealed partial class BattleScreen
     }
 
     /// The ships and what is on the sea, solid and lit, in the men's own pass.
-    /// shortcut: plain hulls, not the cog and longship meshes; those come with NV5.
     void DrawSea3D()
     {
         if (battle.Sea is not { } sea) return;
@@ -84,32 +82,22 @@ sealed partial class BattleScreen
         }
     }
 
+    /// Her model (Data/meshes/ships.bin, tools/gltf/blockbench/gen_ships.js), laid on the deck the sim walks: it heaves,
+    /// pitches and rolls with it. Cloth marked as the side's (material 1) takes her colours.
     void Hull3D(Vessel v)
     {
-        // the same outline as Vessel.Contains, walked from stern to bow along each side
-        float[] xs = { -1, -0.8f, -0.6f, -0.3f, -Vessel.Gate / v.HalfLength, Vessel.Gate / v.HalfLength, 0.3f, 0.6f, 0.8f, 1 };
-        Vector2 Edge(float fx, float side) => v.World(v.Local(v.Clamp(v.World(new(fx * v.HalfLength, side * v.HalfBeam * 2)))));
-        Vector3 Deck(Vector2 p, float up = 0) => new(p.X, v.DeckHeight(p) + up, p.Y);
-        for (int i = 0; i + 1 < xs.Length; i++)
+        if (host.MeshKit == null || !host.MeshKit.Parts.TryGetValue("ship_" + v.Def.Id, out var verts)) return;
+        var side = Style.Sides[battle.Options.Palette[v.Team]].Ui;
+        Vector2 ahead = v.Forward, across = v.World(new(0, 1)) - v.Pos;
+        float level = v.Heave, pitch = (v.DeckHeight(v.World(new(1, 0))) - v.DeckHeight(v.Pos)), roll = v.DeckHeight(v.World(new(0, 1))) - v.DeckHeight(v.Pos);
+        foreach (ref readonly var m in verts.AsSpan())
         {
-            Vector2 a = Edge(xs[i], -1), b = Edge(xs[i + 1], -1), c = Edge(xs[i + 1], 1), d = Edge(xs[i], 1);
-            Quad3D(Deck(a), Deck(b), Deck(c), Deck(d), Vector3.UnitY, i % 2 == 0 ? DeckCol : DeckAltCol);
-            bool gate = MathF.Abs(xs[i] + xs[i + 1]) < 0.01f;
-            foreach (var (p, q) in new[] { (a, b), (c, d) })
-            {
-                var along = q - p;
-                var n = Vector3.Normalize(new Vector3(along.Y, 0, -along.X));
-                Quad3D(new(p.X, v.Heave - 0.6f, p.Y), new(q.X, v.Heave - 0.6f, q.Y), Deck(q), Deck(p), n, HullCol);
-                if (!gate) Beam3D(Deck(p, 0.8f), Deck(q, 0.8f), 0.14f, RailCol);
-                Beam3D(Deck(p), Deck(p, 0.8f), 0.12f, RailCol);
-            }
-        }
-        foreach (float end in new[] { -1f, 1f })
-        {
-            Vector2 p = Edge(end, -1), q = Edge(end, 1);
-            var f = v.World(new(end, 0)) - v.Pos;
-            Quad3D(new(p.X, v.Heave - 0.6f, p.Y), new(q.X, v.Heave - 0.6f, q.Y), Deck(q), Deck(p), new(f.X, 0, f.Y), HullCol);
-            Beam3D(Deck(p, 0.8f), Deck(q, 0.8f), 0.14f, RailCol);
+            // model: x across, y up from the water, z toward the bow
+            var p = v.Pos + ahead * m.Pos.Z + across * m.Pos.X;
+            var n = new Vector3(ahead.X * m.Norm.Z + across.X * m.Norm.X, m.Norm.Y, ahead.Y * m.Norm.Z + across.Y * m.Norm.X);
+            var col = m.MatId == 1 ? side : new Color(m.R, m.G, m.B);
+            col.A = 0;
+            units3D.Add(new VertexPNCT(new(p.X, m.Pos.Y + level + pitch * m.Pos.Z + roll * m.Pos.X, p.Y), n, col, Vector2.Zero));
         }
     }
 

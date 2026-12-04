@@ -420,8 +420,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Sea.cs (140 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:17, DrawSeaWater:57, DrawSea3D:71, Hull3D:87, Sail3D:117, SeaScene:134
+## BattleScreen.Sea.cs (128 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:87, Sail3D:105, SeaScene:122
 
 ## BattleScreen.SeaFx.cs (105 lines)
 - **BattleScreen** (class, L7): Spread:20, Splash:22, DrawSeaFx:34, RamFelt:90
@@ -1381,9 +1381,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Upgrade.cs (354 lines)
 - **MapScreen** (class, L8): TroopTree:28, LayTree:43, UpgradePanel:70, TreeTile:154, TroopDetail:187, Leads:342
 
-## Mesh3D.cs (984 lines)
-- **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, ShoulderRig:97, PaintedTexPath:113, TryLoad:121, ReadParts:135, Load:188, BuildStump:250, Get:290, GetShoulderRig:292, WornSplit:297, BuildPauldronSplits:307, Resolve:404, MapLimb:580, MapHelm:588, MapWeapon:641, MapShield:687, BuildLodLadder:727
-- **UnitMatTable** (struct, L918): Fill:931, FillBeast:969
+## Mesh3D.cs (987 lines)
+- **MeshKit3D** (class, L9): AllPartArrays:51, ForLod:60, ShoulderRig:97, PaintedTexPath:113, TryLoad:121, ReadParts:135, Load:188, BuildStump:253, Get:293, GetShoulderRig:295, WornSplit:300, BuildPauldronSplits:310, Resolve:407, MapLimb:583, MapHelm:591, MapWeapon:644, MapShield:690, BuildLodLadder:730
+- **UnitMatTable** (struct, L921): Fill:934, FillBeast:972
 
 ## Mesh3D.Weapons.cs (40 lines)
 - **MeshKit3D** (class, L7): EdgeZ:10, ComposeWeapons:13

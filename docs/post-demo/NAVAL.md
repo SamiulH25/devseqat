@@ -386,7 +386,7 @@ ran out the clock, so it was left out. Test `SeaSideBoards`.
 **Built (2026-12-04): sea water and sky.** The swell mesh (`BattleScreen.Sea.cs` `BuildSeaWater`) is drawn by the world's
 water branch (`Shaders/world.glsl`), tagged by UV x = 4.9, and again in the men's depth pass; `World.DrawSky` draws the sky
 and aims the sun shafts. Foam on crests comes from vertex alpha. Shots take the hour from `IRONFIELD_WEATHER`. Still to do:
-hulls and sails, wake and damage looks, sound. The sky's far ranges also stand round the open sea.
+sails, wake and damage looks, sound. The sky's far ranges also stand round the open sea.
 
 **Style (owner, 2026-12-04):** chunky and heroic with a touch of fantasy: thick timber, big prows and figureheads, boarding
 bridges. **Layout for boarding:** an open flat waist, a gate about 3.2 m wide in each bulwark where the plank or bridge falls,
@@ -394,9 +394,11 @@ stairs to any raised deck, clutter at the edges only. `gen_cog.js` (a Brevon war
 97 m²) tries this. Its castles stand 2.3-2.7 m over the waist, so keeping them means raised decks and stairs in `Terrain.Decks`
 (not in NV0, whose deck is one level).
 
-**Example (2026-12-04, awaiting the owner's verdict):** `tools/gltf/blockbench/gen_longship.js` builds a Skar longship in
-Blockbench (`ships/longship_example.bbmodel`; deck 20.6 m, 105 m²). The game does not load it yet. If this way is taken, it
-replaces the C# hull builder below: the script writes the model and the deck outline from one station table.
+**Hull models built (2026-12-04, awaiting the owner's verdict):** `tools/gltf/blockbench/gen_ships.js` builds all 16 hulls of
+`Data/ships.json` in Blockbench and writes `Data/meshes/ships.bin` (drawn by `BattleScreen.Sea.cs` `Hull3D`, loaded with the
+unit kit) and `production/ships.bbmodel`. The deck outline is the sim's (`Vessel.HalfAt`), so after changing a hull's size or
+the outline, run it again. Brevon castles ride on posts with head room and nobody on them; raised decks still need
+`Terrain.Decks`. Masts and sails are still drawn in code. `gen_cog.js` and `gen_longship.js` are the older look tests.
 
 - A hull generator with about 12 silhouettes a player can name at a glance, each people's own; sails carry the company's painted banner
   (`BannerPainter`), figureheads are earned parts.

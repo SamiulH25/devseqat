@@ -180,7 +180,7 @@ sealed partial class MeshKit3D
                 for (int i = 0; i < verts.Length; i++)
                     if (verts[i].MatId is 9 or 10 && verts[i].U < PaintedFrom) { var v = verts[i]; verts[i] = new Vert(v.Pos, v.Norm, 0.2f, 0.2f, v.R, v.G, v.B, v.MatId); }
             Parts[name] = verts;
-            if (verts.Length >= 72 && !name.StartsWith("lod_", StringComparison.Ordinal))
+            if (verts.Length >= 72 && !name.StartsWith("lod_", StringComparison.Ordinal) && !name.StartsWith("ship_", StringComparison.Ordinal))
                 lodLadders[verts] = BuildLodLadder(verts);
         }
     }
@@ -190,6 +190,9 @@ sealed partial class MeshKit3D
         var kit = new MeshKit3D();
         kit.ReadParts(path);
         kit.ComposeWeapons(path);
+        var ships = Path.Combine(Path.GetDirectoryName(path) ?? "", "ships.bin");
+        if (!File.Exists(ships)) ships = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", "ships.bin"); // a preview pack elsewhere
+        if (File.Exists(ships)) kit.ReadParts(ships);
         kit.Plume = kit.Get("plume"); kit.Cape = kit.Get("cape"); kit.Bow = kit.Get("weapon_bow");
         kit.Quiver = kit.Get("quiver"); kit.Arrow = kit.Get("weapon_arrow"); kit.Javelin = kit.Get("weapon_javelin");
         kit.WebSnare = kit.Get("web_snare"); kit.BannerPole = kit.Get("banner_pole");
