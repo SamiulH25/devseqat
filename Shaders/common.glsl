@@ -64,15 +64,30 @@ float ShadowAt(vec3 world)
 
 // Light from a besieged town's torches (Torch: x = the row's z, y = its height, z = strength, w = spacing): the nearest
 // torch on the row, flickering, falling off with distance. The row is fixed, so there is no list of lights.
+// Torches carried in a night battle (BattleScreen.Torches.cs): warm pools in the blue.
+float OneLamp(vec3 w, vec4 l)
+{
+    if (l.w <= 0.0) return 0.0;
+    vec3 d = w - l.xyz;
+    float d2 = dot(d, d);
+    return l.w / (d2 + 3.0) * (1.0 - smoothstep(90.0, 256.0, d2));
+}
+vec3 LampLight(vec3 w)
+{
+    float s = OneLamp(w, Lamp0) + OneLamp(w, Lamp1) + OneLamp(w, Lamp2) + OneLamp(w, Lamp3)
+            + OneLamp(w, Lamp4) + OneLamp(w, Lamp5) + OneLamp(w, Lamp6) + OneLamp(w, Lamp7);
+    return vec3(1.05, 0.48, 0.15) * min(s * 9.0, 1.1);
+}
+
 vec3 TorchLight(vec3 w)
 {
-    if (Torch.z <= 0.0) return vec3(0.0);
+    if (Torch.z <= 0.0) return LampLight(w);
     float x = floor(w.x / Torch.w + 0.5) * Torch.w;
-    if (abs(x) > 240.5) return vec3(0.0);
+    if (abs(x) > 240.5) return LampLight(w);
     vec3 d = w - vec3(x, Torch.y, Torch.x);
     float d2 = dot(d, d);
     float flick = 0.86 + 0.14 * sin(Time * 13.0 + x * 1.7) * sin(Time * 7.3 + x * 0.6);
-    return vec3(1.05, 0.54, 0.22) * Torch.z * flick * 8.5 / (d2 + 2.6) * (1.0 - smoothstep(60.0, 160.0, d2));
+    return LampLight(w) + vec3(1.05, 0.54, 0.22) * Torch.z * flick * 8.5 / (d2 + 2.6) * (1.0 - smoothstep(60.0, 160.0, d2));
 }
 
 // Moving lights (docs/archive/SPECTACLE.md S1): up to four a frame, picked by the battle screen (a smite's pillar, a bolt, fire,
@@ -114,7 +129,7 @@ vec3 SkyMirror(vec3 r)
     float n = Noise2(uv * 1.4) * 0.55 + Noise2(uv * 2.9) * 0.3 + Noise2(uv * 6.1) * 0.15;
     col = mix(col, mix(vec3(1.0, 0.99, 0.96), FogColor, night), smoothstep(0.52, 0.8, n) * 0.8 * smoothstep(0.0, 0.18, h) * (1.0 - night * 0.7));
     float sd = max(dot(r, -SunDir), 0.0);
-    col += SunColor * (pow(sd, 12.0) * 0.35 + pow(sd, 120.0) * 0.8) * (1.0 - night * 0.8);
+    col += SunColor * (pow(sd, 12.0) * 0.35 + pow(sd, 120.0) * mix(0.8, 2.2, night));
     // The far bank: low reflections near the horizon are land, not sky.
     return mix(col * vec3(0.32, 0.4, 0.34), col, smoothstep(0.02, 0.14, h));
 }
@@ -153,11 +168,12 @@ vec3 Fog(vec3 col, vec3 world)
     float fogAmt = max(fDist, edge);
     float sun = pow(max(dot(v / max(d, 0.001), -SunDir), 0.0), 8.0);
     vec3 nightTint = mix(FogColor, SkyColor * 0.85, Look.z * 0.35);
-    vec3 mistCol = mix(FogColor, nightTint * 0.94 + SkyColor * 0.12, edge * 0.65) + SunColor * sun * 0.28 * (1.0 - Look.z * 0.7);
+    vec3 mistCol = mix(FogColor, nightTint * 0.94 + SkyColor * 0.12, edge * 0.65) + SunColor * sun * 0.28;
     // Air between: a thin haze from near by, blue away from the sun and gold toward it.
     float toward = pow(max(dot(v / max(d, 0.001), -SunDir), 0.0), 3.0);
-    float air = (1.0 - exp(-max(d - 80.0, 0.0) * 0.0014)) * (1.0 - Look.z * 0.8) * (MapFog.w > 0.0 ? 0.0 : 1.0);
-    col = mix(col, mix(SkyColor * vec3(0.8, 0.98, 1.25), SunColor * vec3(0.85, 0.66, 0.46), toward), air * 0.3);
+    float air = (1.0 - exp(-max(d - mix(80.0, 25.0, Look.z), 0.0) * mix(0.0014, 0.004, Look.z))) // moon mist lies nearer and thicker
+         * (MapFog.w > 0.0 ? 0.0 : 1.0);
+    col = mix(col, mix(SkyColor * vec3(0.8, 0.98, 1.25), SunColor * mix(vec3(0.85, 0.66, 0.46), vec3(0.55, 0.62, 0.72), Look.z), toward), air * 0.3);
     return mix(col, mistCol, fogAmt);
 }
 

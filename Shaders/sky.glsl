@@ -42,7 +42,7 @@ void main()
 {
     vec3 d = normalize(vDir);
     float h = d.y;
-    float night = clamp(1.0 - dot(Zenith, vec3(0.3, 0.59, 0.11)) * 4.5, 0.0, 1.0);
+    float night = Moon; // how far the light has gone to moonlight
     vec3 col = mix(Horizon, Zenith, pow(clamp(h, 0.0, 1.0), 0.55));
 
     // Twinkling stars at night (above horizon, before clouds & mountains)
@@ -53,19 +53,27 @@ void main()
         vec2 cell = floor(starUV);
         vec2 f = fract(starUV) - 0.5;
         float rnd = hash(cell);
-        if (rnd > 0.962)
+        if (rnd > 0.93)
         {
             float dist = length(f);
             float star = smoothstep(0.28, 0.05, dist);
             float twink = 0.65 + 0.35 * sin(Time * (1.8 + rnd * 4.0) + rnd * 62.8);
             vec3 starCol = mix(vec3(0.82, 0.90, 1.0), vec3(1.0, 0.94, 0.80), fract(rnd * 31.7));
-            col += starCol * star * twink * night * smoothstep(0.02, 0.22, h) * 0.95;
+            col += starCol * star * twink * night * smoothstep(0.02, 0.22, h) * (0.6 + 1.6 * step(0.985, rnd)); // a few burn bright
         }
+    }
+
+    // The river of stars: a broken pale band across the night.
+    if (night > 0.05 && h > 0.0)
+    {
+        float band = exp(-pow(dot(d, normalize(vec3(0.62, 0.35, -0.7))) * 4.5, 2.0));
+        vec2 mw = vec2(atan(d.z, d.x) * 5.0, d.y * 9.0);
+        col += vec3(0.10, 0.12, 0.22) * band * smoothstep(0.3, 0.85, fbm(mw)) * night * smoothstep(0.0, 0.3, h);
     }
 
     // Sun (day/dusk) or Moon (night) disc + corona
     float sd = max(dot(d, -SunDir), 0.0);
-    float disc = smoothstep(0.9991, 0.99945, sd);
+    float disc = night < 0.5 ? smoothstep(0.9991, 0.99945, sd) : smoothstep(0.99875, 0.99905, sd); // a big moon
     if (night < 0.5)
     {
         col += SunColor * (disc * 9.0 + pow(sd, 900.0) * 3.0 + pow(sd, 48.0) * 0.30 + pow(sd, 6.0) * 0.14);
@@ -74,9 +82,9 @@ void main()
     {
         // Moon with subtle surface craters & silver-blue halo
         float mNoise = noise(d.xy * 110.0 + d.zx * 90.0);
-        vec3 moonCol = vec3(0.90, 0.94, 1.0) * (0.84 + 0.16 * mNoise);
+        vec3 moonCol = vec3(1.5, 1.62, 1.85) * (0.68 + 0.32 * mNoise);
         col = mix(col, moonCol, disc * 0.95);
-        col += vec3(0.32, 0.42, 0.64) * (pow(sd, 90.0) * 0.35 + pow(sd, 12.0) * 0.08);
+        col += vec3(0.32, 0.46, 0.80) * (pow(sd, 600.0) * 1.2 + pow(sd, 60.0) * 0.40 + pow(sd, 6.0) * 0.14);
     }
 
     // Drifting clouds
@@ -96,7 +104,8 @@ void main()
         vec3 cloud = mix(cloudDay, cloudNight, night);
         cloud += SunColor * pow(sd, 6.0) * 0.35;
         cloud += SunColor * pow(sd, 12.0) * (1.0 - cloudMask) * 1.6 * (1.0 - night); // the thin edges burn near the sun
-        col = mix(col, cloud, cloudMask * 0.85);
+        cloud += vec3(0.45, 0.60, 0.95) * pow(sd, 14.0) * (1.0 - cloudMask) * 1.4 * night; // silver edges by the moon
+        col = mix(col, cloud, cloudMask * mix(0.85, 0.6, night));
     }
 
     // Layered distant mountains & rolling hills along the horizon

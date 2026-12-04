@@ -30,10 +30,10 @@ public static class Sky
 
     static Sky() => Set(Weather.Clear);
 
-    static readonly Vector3 NoonSun = new(1.0f, 0.89f, 0.72f), DuskSun = new(1.38f, 0.66f, 0.26f), MoonSun = new(0.24f, 0.30f, 0.48f);
-    static readonly Vector3 NoonSky = new(0.42f, 0.48f, 0.58f), DuskSky = new(0.32f, 0.34f, 0.52f), NightSky = new(0.11f, 0.14f, 0.25f);
-    static readonly Color NoonHorizon = new(182, 208, 232), DuskHorizon = new(250, 158, 92), NightHorizon = new(26, 32, 54);
-    static readonly Color NoonZenith = new(52, 108, 196), DuskZenith = new(52, 72, 146), NightZenith = new(10, 14, 32);
+    static readonly Vector3 NoonSun = new(1.0f, 0.89f, 0.72f), DuskSun = new(1.38f, 0.66f, 0.26f), MoonSun = new(0.34f, 0.54f, 0.98f);
+    static readonly Vector3 NoonSky = new(0.42f, 0.48f, 0.58f), DuskSky = new(0.32f, 0.34f, 0.52f), NightSky = new(0.07f, 0.12f, 0.28f);
+    static readonly Color NoonHorizon = new(182, 208, 232), DuskHorizon = new(250, 158, 92), NightHorizon = new(40, 70, 118);
+    static readonly Color NoonZenith = new(52, 108, 196), DuskZenith = new(52, 72, 146), NightZenith = new(6, 12, 36);
 
     /// `nightFloor` keeps the darkest night this bright (the campaign map stays readable at night).
     public static void Set(Weather w, float nightFloor = 0)
@@ -49,15 +49,16 @@ public static class Sky
         Night = n;
         NightHue = hue;
         Rain = w.Rain;
-        float shown = elev > 0 ? elev : MathHelper.ToRadians(40);               // at night the moon lights from high up
-        float showAz = elev > 0 ? az : az + MathF.PI;
+        float shown = elev > 0 ? elev : MathHelper.ToRadians(16);               // at night the moon hangs low enough to see, and throws long shadows
+        float showAz = elev > 0 ? az : MathHelper.ToRadians(112 + ((h + 12) % 24 - 12) * 4); // over the far side of the field, where it can be seen
         var pos = new Vector3(MathF.Cos(showAz) * MathF.Cos(shown), MathF.Sin(shown), MathF.Sin(showAz) * MathF.Cos(shown));
         SunDir = -Vector3.Normalize(pos);
 
         var sun = Moonlit(Vector3.Lerp(DuskSun, NoonSun, k), MoonSun, n, hue);
         var sky = Moonlit(Vector3.Lerp(DuskSky, NoonSky, k), NightSky, n, hue);
-        var hor = Color.Lerp(Color.Lerp(DuskHorizon, NoonHorizon, k), NightHorizon, n);
-        var zen = Color.Lerp(Color.Lerp(DuskZenith, NoonZenith, k), NightZenith, n);
+        // The sky itself goes all the way to night even where a floor holds the land bright: no dusk left in the haze.
+        var hor = Color.Lerp(Color.Lerp(DuskHorizon, NoonHorizon, k), NightHorizon, hue / 0.8f);
+        var zen = Color.Lerp(Color.Lerp(DuskZenith, NoonZenith, k), NightZenith, hue / 0.8f);
         // Rain and fog grey everything out and dim the sun.
         float grey = Math.Clamp(w.Rain * 0.8f + w.Fog * 0.6f, 0, 0.9f);
         static Vector3 Grey(Vector3 c) { float l = (c.X + c.Y + c.Z) / 3; return new Vector3(l); }
@@ -66,6 +67,7 @@ public static class Sky
         hor = Color.Lerp(hor, new Color(Grey(hor.ToVector3()) * 0.95f), grey);
         zen = Color.Lerp(zen, new Color(Grey(zen.ToVector3()) * 1.1f + new Vector3(0.05f)), grey);
         // The world's look (Looks, docs/archive/WORLD_LIFE.md WL0): a softer sun, shadows lit a little warmer.
+        if (Looks.Grounded) { float lift = 1 + 0.35f * hue / 0.8f; sun *= lift; sky *= lift; } // towns must read on the night map
         SunColor = sun * Looks.Sun;
         SkyColor = sky * Looks.Ambient * Looks.ShadowTint;
         GroundColor = Vector3.Lerp(new Vector3(0.3f, 0.29f, 0.24f), new Vector3(0.08f, 0.08f, 0.1f), n) * Looks.Ambient * Looks.ShadowTint;
@@ -77,7 +79,7 @@ public static class Sky
         Snow = w.Snow ? 0.8f : 0;
         var gold = new Vector3(1.06f, 0.98f, 0.86f);
         var cool = new Vector3(0.94f, 0.98f, 1.05f);
-        Grade = Vector3.Lerp(Vector3.Lerp(Vector3.Lerp(gold, Vector3.One, k), cool, Math.Clamp(w.Rain + w.Fog * 0.5f, 0, 1)), new Vector3(0.74f, 0.86f, 1.08f), hue); // night: the grade takes the green and warmth out
+        Grade = Vector3.Lerp(Vector3.Lerp(Vector3.Lerp(gold, Vector3.One, k), cool, Math.Clamp(w.Rain + w.Fog * 0.5f, 0, 1)), new Vector3(0.8f, 0.92f, 1.12f), hue); // night: the grade takes the green and warmth out
         baseSun = SunColor; baseSky = SkyColor; baseGround = GroundColor; baseHorizon = Horizon; baseZenith = Zenith; baseGrade = Grade;
         OmenDark = 0; Swirl = Vector2.Zero;
     }
@@ -87,7 +89,7 @@ public static class Sky
     static Vector3 Moonlit(Vector3 day, Vector3 night, float n, float hue)
     {
         static float Lum(Vector3 c) => 0.3f * c.X + 0.59f * c.Y + 0.11f * c.Z;
-        var tint = Vector3.Lerp(day, night, hue);
+        var tint = Vector3.Lerp(day, night, hue / 0.8f); // all moon at full night: none of the low sun's orange
         return tint * (Lum(Vector3.Lerp(day, night, n)) / MathF.Max(1e-4f, Lum(tint)));
     }
 

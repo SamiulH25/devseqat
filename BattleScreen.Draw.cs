@@ -137,6 +137,7 @@ partial class BattleScreen
         sh.Torch = TorchRow();
         sh.Cut = MathHelper.SmoothStep(0, 1, blend);
         SetGlows(sh);
+        SetTorches(sh);
         FieldLifeMesh();
         world.DrawShaded(sh, view, proj, eye, realTime, shadows);
         sh.GroundMap = null; sh.NearDetail = false; sh.Cut = 0; sh.CutEye = Vector4.Zero;
@@ -198,7 +199,7 @@ partial class BattleScreen
         sh.Setup(sh.Sprite, view * proj, eye, realTime, shadows, 0.45f);
         DrawSpritesShaded(sh.Sprite, "Sprite");
         DrawSoft(sh.Sprite);
-        sh.Torch = Vector4.Zero; sh.FogFrom = 0;
+        sh.Torch = Vector4.Zero; Array.Clear(sh.Lamps); sh.FogFrom = 0;
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
@@ -775,6 +776,7 @@ partial class BattleScreen
         if (do3D) FilmDressing(); // a film's tents and graves (BattleScreen.FilmScenes.cs)
         if (do3D) DrawSiege3D(); // ladders, flying stones (BattleScreen.Siege.cs)
         if (do3D) DrawEngines3D(); // solid lit 3D siege engines (BattleScreen.Engines3D.cs)
+        if (do3D && !forSun) TorchPoles();
         if (do3D && !forSun) DrawDebris3D();
         foreach (var h in battle.LooseHorses) { float hh = t.Height(h.Pos); if (Seen(h.Pos, hh, 2.5f)) { if (do3D && h.Mount.Barding != "wolf") puppet3D!.DrawLooseHorse(h, hh); else puppet.DrawLooseHorse(h, hh); } }
         foreach (var h in battle.DeadHorses) { if (battle.Time > 0 && battle.Time - h.At > (forSun ? 1.2f : CorpseKeepSec)) continue; float hh = t.Height(h.Pos); if (Seen(h.Pos, hh + 0.8f, 3.5f)) { if (do3D && h.Barding != "wolf") puppet3D!.DrawDeadHorse(h, hh); else puppet.DrawDeadHorse(h, hh); } }

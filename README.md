@@ -667,6 +667,12 @@ surf, rain pocks and winter ice. **Haze** (`Fog` in common.glsl): blue away from
 The levels to tune are `Looks.cs` (sun, ambient, palette), the sun and sky colours in `Sky.cs`, and exposure, glow and shaft
 strength in `Shading.PostToScreen` (`Glare`).
 
+**Night:** the sky, haze and key light go all the way to moonlight (`Sky.Set`), also where a night floor keeps the land
+bright; the floor only keeps brightness. The moon hangs 16° up over the far side of the field, with stars, a pale star band,
+silver-edged clouds, mist, a road of glints on water and shafts. In battle some men carry torches
+(`BattleScreen.Torches.cs`): eight warm lights (`Lamp0..7`, `LampLight` in common.glsl) go to carriers near what the eye
+looks at, at least 11 m apart; none by day, in rain or on Low. Torch light is drawing only: it does not change what anyone sees.
+
 The world shader also adds near ground detail, trampled earth where men have fought (a trample texture fed from the battle),
 puddles and a wet sheen in rain, snow in winter, drifting cloud shadows (on the men too) and rippling rivers.
 

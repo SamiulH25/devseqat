@@ -177,7 +177,7 @@ void main()
         vec3 wcol = mix(body, SkyMirror(mir), clamp(fres * 1.15 + 0.1, 0.0, 0.92));
         // The sun's path across it: a broad sheen and hard sparks, over 1 so the glow takes them.
         float sd = max(dot(mir, wl), 0.0);
-        wcol += SunColor * (pow(sd, 60.0) * 0.5 + pow(sd, 600.0) * 7.0) * wsh * (1.0 - Look.z * 0.75);
+        wcol += SunColor * (pow(sd, 60.0) * mix(0.5, 1.4, Look.z) + pow(sd, 600.0) * mix(7.0, 11.0, Look.z)) * wsh; // a silver road under the moon
         float glint = step(0.985, Noise2(wp * 9.0 + vec2(Time * 2.0, -Time))) * pow(sd, 8.0) * chop;
         wcol += SunColor * glint * 5.0 * wsh;
         float streak = (1.0 - smoothstep(0.0, 0.4, abs(vUV.x))) * smoothstep(0.45, 0.75, Noise2(vec2(along * 0.06 - Time * 0.3, vUV.x * 0.7))) * (1.0 - still);
