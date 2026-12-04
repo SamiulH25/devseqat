@@ -95,8 +95,8 @@ sealed partial class MapScreen
         {
             if (q.Reward > 0) { ui.Icon("coin", ix, by + ui.U(1), Kit.Gilt, 1); ui.Text($"{q.Reward:0}", ix + ui.U(12), by + ui.U(1), Kit.Gilt, 1); }
             float days = (q.Deadline - (float)C.S.Hours) / 24;
-            ui.Icon("clock", ix, by + ui.U(13), days < 2 ? Style.Warn : Style.Dim, 1);
-            ui.Text(days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS", ix + ui.U(12), by + ui.U(13), days < 2 ? Style.Warn : Style.Text, 1);
+            ui.Icon("clock", ix, by + ui.U(13), !q.Ready && days < 2 ? Style.Warn : Style.Dim, 1);
+            ui.Text(q.Ready ? "NO LIMIT" : days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS", ix + ui.U(12), by + ui.U(13), !q.Ready && days < 2 ? Style.Warn : Style.Text, 1);
         }
         // What to do, and who asked and where.
         int tx = box.X + ui.U(10), tw = ix - tx - ui.U(10);

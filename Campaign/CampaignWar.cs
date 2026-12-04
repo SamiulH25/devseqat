@@ -274,17 +274,7 @@ public sealed partial class Campaign
         CheckLeads();
         foreach (var c in S.Contracts.ToList())
         {
-            if (c.Ready)
-            {
-                if (S.Hours > c.Deadline)
-                {
-                    Captain.Renown = MathF.Max(0, Captain.Renown - 3);
-                    S.Contracts.Remove(c);
-                    Log($"Contract expired before turn-in: {c.Text}");
-                    RecordQuest(c, false);
-                }
-                continue;
-            }
+            if (c.Ready) continue; // the pay waits for you: no time limit on claiming it
             bool defeated = S.DefeatedFoes.Contains(c.Target) || S.LastBattleFoe == c.Target;
             bool done = QuestDone(c) ?? c.Kind switch
             {
@@ -308,7 +298,6 @@ public sealed partial class Campaign
                 else
                 {
                     c.Ready = true;
-                    c.Deadline = MathF.Max(c.Deadline, (float)S.Hours + 7 * 24);
                     LogYours($"Job complete: {c.Text} Return to {TurnInPlaceName(c)} to collect.");
                     AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.8f);
                 }

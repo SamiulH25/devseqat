@@ -358,7 +358,8 @@ public static partial class SelfTest
     /// WS3 (docs/pre-demo/WORLD_SCALE.md): nothing climbs a cliff. From below the middle of the Tarn plateau's long rim to the
     /// top, the player's route and the AI's way both go round by a pass (no leg climbs the face, and the way is longer than
     /// the straight line), and the straight line is not "over land". Roads keep off the faces too.
-    /// WS6: on the 4x draft a march on foot from a town to the nearest town takes about two real minutes at normal speed.
+    /// WS6: on the 4x draft a march on foot from a town to the nearest town takes under three real minutes at normal speed
+    /// (the march was made 1.5 times quicker on 2026-12-03, the clock left alone).
     static void MarchTakesMinutes()
     {
         var m = WorldMap.Generate(7, layout: WorldMap.DraftLayout);
@@ -381,7 +382,7 @@ public static partial class SelfTest
         secs.Sort();
         float median = secs[secs.Count / 2];
         Console.WriteLine($"town to nearest town on foot: median {median:0} s real at normal speed ({secs[0]:0}-{secs[^1]:0} s, {towns.Count} towns)");
-        Check(median > 160 && median < 400, "town to town takes about four minutes at normal speed");
+        Check(median > 105 && median < 270, "town to town takes under three minutes at normal speed");
         Check(WorldMap.Generate(7).HourScale == 1, "the drawn world keeps its clock");
     }
 

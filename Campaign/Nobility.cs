@@ -13,6 +13,10 @@ public partial class Campaign
     public static string NobleTroop(bool mounted) => mounted ? EsquireHorse : EsquireFoot;
     public static string NobleTroop(string culture, bool mounted) => mounted ? Factions.NobleHorse(culture) : Factions.NobleFoot(culture);
 
+    /// The steppe's noble houses are many: this many times the esquires, waiting and refilled.
+    public static int NobleShare(Settlement s) => Factions.PeopleOf(s.Culture) == "steppe" ? 2 : 1;
+    public int NobleCap(Settlement s) => Scaled(B.NobleRecruitsMax) * NobleShare(s);
+
     /// Why this castle will not send esquires with you now; null if it will.
     public string? CannotRecruitNobles(Settlement s)
     {

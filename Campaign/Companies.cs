@@ -231,7 +231,7 @@ public sealed partial class Campaign
         {
             bool horse = Rules.NeedsHorse(s.Troop, to) && horses > 0;
             int each = PromoteCostFor(p, s.Troop, to, horse);
-            if (cost + each > gold) { if (n == 0) reason = $"NEEDS {each} CROWNS"; break; }
+            if (each > 0 && cost + each > gold) { if (n == 0) reason = $"NEEDS {each} CROWNS"; break; } // a free one needs no purse
             var into = Destination(p, c, s.Troop, to, free, ref extra, out string why);
             if (into == null) { if (n == 0) reason = why; break; }
             free[c] = free.GetValueOrDefault(c, Rules.Cap(Rules.RoleOf(c)) - Rules.Places(c)) + wFrom; // he leaves his place
@@ -273,6 +273,7 @@ public sealed partial class Campaign
             done++;
         }
         c.Prune();
+        if (p != Player && c.Men + c.Wounded == 0) p.Companies.Remove(c); // every man promoted out of it
         return done;
     }
 

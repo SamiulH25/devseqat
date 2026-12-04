@@ -261,7 +261,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   are worth half as much again as yours; they have no captain to cut down. Rabble is slow (brigand bands of tier II and below, goblins); trained bands (tier IV and up) are quicker
   than lords' men, and from tier III a band may be **robber knights**, all on horse and quicker still. Hover a lord to see
   whose army he rides in. Villages get threatened, the war score moves,
-  the losing side sues for a 30-day truce, and the war resumes when it ends. Upkeep is weekly, a contract pays 85% of it, and unpaid men desert.
+  the losing side sues for a 30-day truce, and the war resumes when it ends. Upkeep is weekly, a contract pays 85% of it (a company with no employer still takes in 25%), and unpaid men desert.
 - **A career, from hired sword to king.** Your **rank** rises: Free Company → Sworn Sword (a month in one realm's service; its recruits
   cost you half, and your liege pays a weekly retainer) → the noble titles, which your ruler grants when you ask (R, THE PEERAGE): **Knight**
   (swear fealty at 150 renown; hold land, vote in council) → **Baron** (one seat; knight your companions, call the levy) → **Count** (two seats;
@@ -704,8 +704,10 @@ The visuals pass (`docs/archive/VISUALS.md`) changed nothing in the simulation: 
   horse, but cannot lock shields; tier II forms the shield wall and rallies once after breaking (levies never come back); tier III
   can relieve the line and be split; tier IV forms square and wedge; tier V shrugs off monsters' fear and rallies twice; a tier VI
   man steadies the men around him. A formation a company has not learned is greyed on the order deck with the tier it needs.
-- **Wages by tier:** a man's weekly wage grows slower than his price (`WageCurve` 0.6 in campaign.json): a levy costs a little
-  more to keep than his price says and a knight much less, so at the same wage bill a better company wins from tier III up.
+- **Wages by tier:** a man's weekly wage grows much slower than his price (`WageCurve` 0.45, `WageAnchor` 19 in
+  campaign.json): a tier VI man is kept for about 3.5 levies' wages, so at the same wage bill a better company wins.
+- **Promotion cost:** into tier II costs XP only; into tier III 60% of the price difference (`PromoteRateT2`/`T3`); higher
+  tiers the full difference. A horse is always paid for.
 - **Order:** a long run, a melee (for rabble), losses, a flank attack and bad ground shake a company's ranks; under 40 % they break
   (card: RANKS BROKEN) and its men fight each for himself, blocking worse and striking at 0.7. Drilled men re-form, even at
   blows; a sergeant or your banner near makes it half as quick again.

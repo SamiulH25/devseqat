@@ -1050,15 +1050,19 @@ public sealed class Balance
     public List<HonourDef> Honours = new();
     /// The captain's skill tree (F4); the built-in defaults when empty.
     public List<SkillDef> Skills = new();
-    public float HourSeconds = 1.0f, FootSpeed = 5.5f, HorseSpeed = 9, RoadBonus = 1.3f, Vision = 55, EncounterRadius = 3.5f, JoinRadius = 10;
+    public float HourSeconds = 1.0f, FootSpeed = 8.25f, HorseSpeed = 13.5f, RoadBonus = 1.3f, Vision = 55, EncounterRadius = 3.5f, JoinRadius = 10;
     /// How much closer two AI parties must be before they fight (the player's own encounters use EncounterRadius).
     public float AiClashRadius = 5.5f;
     /// Ships (docs/archive/WORLDMAP.md WM7): map units an hour under sail, the master's fee, and the fare a man for each hundred units.
-    public float ShipSpeed = 14, ShipFare = 10, ShipFareMan = 0.3f;
+    public float ShipSpeed = 21, ShipFare = 10, ShipFareMan = 0.3f;
     public float StartGold = 300, StartRenown = 50;
     /// Wages by tier (docs/post-demo/TIERS.md TI0, TI4): a man's wage is figured from his `cost` bent toward `WageAnchor` by
     /// `WageCurve` (1 = his cost as it is; under 1 the dear troops cost less to keep and the cheap ones more). Hire prices keep `cost`.
-    public float WageCurve = 0.72f, WageAnchor = 36;
+    public float WageCurve = 0.45f, WageAnchor = 19;
+    /// The share of the price difference a promotion into tier II and tier III costs; higher tiers pay all of it.
+    public float PromoteRateT2 = 0, PromoteRateT3 = 0.6f;
+    /// Share of upkeep a captain with no employer still takes in (spoils, village gifts).
+    public float NoContractPay = 0.25f;
     public float UpkeepRate = 0.1f, FreeContractPay = 0.35f, ContractPay = 0.85f, VassalContractPay = 0.45f, LordContractPay = 0.25f, LootRate = 0.45f, LootCoinShare = 0.3f, RansomRate = 1, MercMarkup = 1.5f;
     public float WoundBase = 0.3f, WoundArmor = 40, WoundMin = 0.25f, WoundMax = 0.7f, CaptureChance = 0.5f, FledReturnOnDefeat = 0.7f;
     public float XpParticipation = 10, XpVictory = 1.5f, XpPerKillTier = 6;
@@ -1129,7 +1133,7 @@ public sealed class Balance
     /// its villages (km before Spread) the castellan rides out at brigands, and by how much his garrison must outweigh them.
     public float GranaryPrice = 0.8f, VillageFood = 2.5f, SallyReach = 14, SallyOdds = 1.5f;
     public float TownIncome = 150, CastleIncome = 90, VillageIncome = 40, LordWage = 1.3f;
-    public float TruceDays = 30, BountyBandits = 50, BountyLord = 120;
+    public float TruceDays = 30, BountyBandits = 90, BountyLord = 120;
     /// Goblin holdouts (docs/archive/CREATURES.md): how many per forest or hill province, the daily chance one is raised while
     /// under that, how far from any settlement, and (in base men, times ArmyScale) their size when raised, their cap,
     /// daily growth and when a boss appears. Raids leave every HoldoutRaidDays once the holdout has HoldoutRaidMen,

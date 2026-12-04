@@ -154,7 +154,9 @@ public static partial class SelfTest
         c.S.Contracts.Add(late);
         c.Tick(2);
         Check(visit.Ready && c.QuestList().Any(q => q.State == "ACTIVE" && q.Ready && q.Id == visit.Id), "a finished quest awaits turn-in");
-        Check(c.TurnIn(visit, "coin", town) != null, "a ready quest can be turned in");
+        visit.Deadline = (float)c.S.Hours - 500;
+        c.Tick(2);
+        Check(c.TurnIn(visit, "coin", town) != null, "a ready quest can be turned in, however late");
         var list = c.QuestList();
         Check(list.Any(q => q.State == "DONE" && q.Title == visit.Text), "a turned-in quest moves to the history");
         Check(list.Any(q => q.State == "FAILED" && q.Title == late.Text), "a quest failed moves to the history");

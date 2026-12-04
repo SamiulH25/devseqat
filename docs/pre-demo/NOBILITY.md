@@ -22,6 +22,9 @@ Edges in `upgradesTo` are **kept**, not cut. `Factions.Validate` needs each real
 
 ## N2 decisions and gaps
 - **T6 and some T4 nobles are reached by knighting, not by castle drill.** Nobles with a commoner parent and no noble one (e.g. grand_blademasters' siblings dread_cleavers, thane_champions, khan-line nobles, doge_guard, citadel_sentinels) keep that commoner edge: it is the knighting edge N3 will use. `NobleRecruits` proves every non-order noble is reachable from the castle roots or by knighting.
+- **Naryn (steppe peoples):** castles hold and refill twice the esquires (`Campaign.NobleShare`); `kheshig_youths` start as horse
+  archers; a promotion into the saddle pays half the horse price (`Rules.SteppeHorseShare`). The Free Banners' T1 is on foot
+  (`banner_riders`, now Banner Herdsmen).
 - **Gap cultures:** northern, southern, steppe and league have no non-order noble T4, so esquires of those cultures stay at T3 until they join an order or an azure/crimson kin line allows it. Their nobles come from knighting and orders. Adding a noble T4 entry per culture is open (needs new troops and sprites).
 - **Mounted bowmen are common.** N1's marking caught mounted archers at T6-T7 (khan_guard, royal_dragoons, golden_horde_masters, sovereign_dragoons, kheshig, khagans_own, the turcopoles); N2 unmarked them, as decided. `crown_squires` is common too: it is the cheap horse root (levies to crown_squires to lancers); the gate now bites at lancers to knights.
 - **Scripted grants still give nobles, left alone on purpose (list for the user):** the household guard (`Campaign/Household.cs` `GuardTroop` picks any troop of the tier, e.g. foot_knights at Lord rank), order brothers (`Campaign/Oath.cs`, behind the order rank), and origin or event `men:troop` grants (all common troops today).

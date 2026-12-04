@@ -438,13 +438,13 @@ partial class MapScreen
         {
             foreach (var t in lines) { ui.Text(t, x + ui.U(8), y, Style.Text, 1); y += ui.U(11); }
             y -= ui.U(11);
-            float days = (c.Deadline - (float)C.S.Hours) / 24;
+            float days = c.Ready ? float.MaxValue : (c.Deadline - (float)C.S.Hours) / 24; // done: the pay waits
             // Reward and time as on the quests screen: a coin, a clock.
             int qx = x + ui.U(8);
             if (c.Reward > 0) { ui.Icon("coin", qx, y + ui.U(11), Kit.Gilt, 1); ui.Text($"{c.Reward:0}", qx + ui.U(11), y + ui.U(11), Kit.Gilt, 1); qx += ui.U(18) + ui.TW($"{c.Reward:0}", 1); }
             ui.Icon("clock", qx, y + ui.U(11), days < 2 ? Style.Warn : Style.Dim, 1);
             string extra = c.Ready ? $"  RETURN TO {C.TurnInPlaceName(c).ToUpperInvariant()}" : c.Kind switch { "defend" => $"  {c.Progress:0}/24 H", "militia" => $"  {c.Progress:0}/{Campaign.MilitiaHours} H", _ => c.Then != null ? "  MORE TO DO" : "" };
-            ui.Text((days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS") + extra, qx + ui.U(11), y + ui.U(11), c.Ready ? Style.Ok : days < 2 ? Style.Warn : Style.Text, 1);
+            ui.Text((c.Ready ? "NO LIMIT" : days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS") + extra, qx + ui.U(11), y + ui.U(11), c.Ready ? Style.Ok : days < 2 ? Style.Warn : Style.Text, 1);
             y += ui.U(26);
         }
     }

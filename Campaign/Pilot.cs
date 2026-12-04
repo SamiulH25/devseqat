@@ -58,6 +58,7 @@ public sealed class Pilot
             if (c.Lists is Settlement lists) c.AutoTournament(lists);
             if (c.S.Hours >= nextThink) { Think(); nextThink = (float)c.S.Hours + 2; }
             if (!StageDay.ContainsKey(c.Stage)) StageDay[c.Stage] = c.Day;
+            StageDay.TryAdd(Campaign.RankName(c.Rank), c.Day); // pacing targets are ranks; titles differ by realm
             if (RenownForVassalDay < 0 && c.Captain.Renown >= Campaign.VassalRenown) RenownForVassalDay = c.Day;
             if (FirstT5Day < 0 && Me.Companies.Any(co => co.Stacks.Any(st => st.Men > 0 && st.Type.Tier >= 5))) FirstT5Day = c.Day;
             for (int t = 1; t <= c.Captain.AuraTier && t < AuraDay.Length; t++) if (AuraDay[t] < 0) AuraDay[t] = c.Day;

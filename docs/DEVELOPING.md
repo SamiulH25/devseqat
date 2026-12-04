@@ -239,7 +239,9 @@ pinned foe in the flank: `Close` walks the front to `FlankPoint`; or wrap: `Squa
 (`Squad.Rallying`, `RideToRally`); a veteran's or elite's charge goes round a foot company's front (`ChargeLane`).
 
 `ThinkCav(u, s, enemy, d, dt)` is a small state machine on `u.Cav`:
-- passing strikes at anything in reach; horse archers shoot from the saddle and skirmish when charging;
+- passing strikes at anything in reach; horse archers shoot from the saddle and skirmish when charging. A mounted shooter carries
+  `Fighter.SaddleAmmo` (0.67) of a foot shooter's ammo, rides at `Fighter.SaddleHorsePace` (0.8) of his mount's speed, and scatters
+  1.7x wider while mounted (`Battle.Loose`);
 - not charging: hold the slot, but counter-charge anything within 15 m;
 - `Charge`: aim 6 m past the target to ride through, couch the lance at speed; once through, `Withdraw`;
 - `Withdraw`: ride away from the enemy mass for 4 s, then `Charge` again (veteran horse instead ride to the company's rally

@@ -549,7 +549,7 @@ public sealed partial class Campaign
         foreach (var v in S.Settlements.Where(v => v.ThreatUntil <= S.Hours))
         {
             int more = (v.Owner == Player.Id && Has("JustRuler") ? 2 : 1) * (v.Prosperity >= 70 ? 2 : 1);
-            if (v.Kind == SettlementKind.Castle && v.Faction >= 0 && Day % B.NobleRefillDays == 0) v.Nobles = Math.Min(Scaled(B.NobleRecruitsMax), v.Nobles + Scaled(1)); // no dice: nobles are bred, not levied (N2)
+            if (v.Kind == SettlementKind.Castle && v.Faction >= 0 && Day % B.NobleRefillDays == 0) v.Nobles = Math.Min(NobleCap(v), v.Nobles + Scaled(1) * NobleShare(v)); // no dice: nobles are bred, not levied (N2)
             if (v.Prosperity < 20 && rng.Chance(0.5f)) continue; // a poor village raises men slowly
             int cap = v.Kind == SettlementKind.Village ? Scaled(B.VillageRecruitsMax) : Scaled(12);
             int add = v.Kind == SettlementKind.Village ? Scaled(more) : Scaled(2 * more);
@@ -642,7 +642,7 @@ public sealed partial class Campaign
     }
 
     /// Share of weekly upkeep paid by your employer: modest for a free captain, full for a Sworn Sword, tapering once you hold fiefs (PF5).
-    public float ContractPayRate => Captain.Contract < 0 ? 0 : (Rank switch
+    public float ContractPayRate => Captain.Contract < 0 ? B.NoContractPay : (Rank switch
     {
         Rank.FreeCompany => B.FreeContractPay,
         Rank.SwornSword => B.ContractPay,

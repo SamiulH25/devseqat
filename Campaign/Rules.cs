@@ -208,14 +208,18 @@ public static class Rules
     /// Has any stack a man ready for promotion?
     public static bool UpgradeReady(CompanyRecord c) => c.Ready > 0;
 
-    /// What promoting one man from `from` to `to` costs: the difference in troop price, and a horse when he moves into the
-    /// saddle (from the party's horses if `hasHorse`, else bought at the horse price).
+    /// The Khaganate's peoples breed their own horses: the share of the horse price their riders pay.
+    public const float SteppeHorseShare = 0.5f;
+
+    /// What promoting one man from `from` to `to` costs: the difference in troop price (nothing into tier II, a share into
+    /// tier III: his XP has earned it), and a horse when he moves into the saddle (from the party's horses if `hasHorse`,
+    /// else bought at the horse price).
     public static int PromoteCost(string from, string to, bool hasHorse)
     {
         var a = Troops.Get(from);
         var b = Troops.Get(to);
-        float cost = Math.Max(0, b.Cost - a.Cost);
-        if (b.Mount != null && a.Mount == null && !hasHorse) cost += b.Mount.Hp * B.HorseCostRate;
+        float cost = Math.Max(0, b.Cost - a.Cost) * (b.Tier <= 2 ? B.PromoteRateT2 : b.Tier == 3 ? B.PromoteRateT3 : 1);
+        if (b.Mount != null && a.Mount == null && !hasHorse) cost += b.Mount.Hp * B.HorseCostRate * (Factions.PeopleOf(b.Culture) == "steppe" ? SteppeHorseShare : 1);
         return (int)MathF.Ceiling(PerMan(cost));
     }
 

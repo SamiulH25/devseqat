@@ -46,6 +46,9 @@ public static class Fighter
     /// A shooter's sidearm (a knife or short sword) as a weapon's damage: about half an arming sword's 30.
     public const float Sidearm = 16;
 
+    /// Horse archers against foot bows: the share of a weapon's ammo they carry, and how fast their horses go.
+    public const float SaddleAmmo = 0.67f, SaddleHorsePace = 0.8f;
+
     /// Set `t`'s battle numbers from base, skills and kit. `quality` scales a piece's own numbers (the captain's well-made gear, C9).
     public static void Build(UnitType t, FighterBase b, FighterSkills s, FighterKit k, Func<GearDef, float>? quality = null)
     {
@@ -66,7 +69,12 @@ public static class Fighter
         t.Hits = Armour.TryBlow(w.Hits, out var hits) ? hits : BlowKind.Cut;
         t.Coat = Armour.TryCoat(k.Body.Kind, out var coat) ? coat : CoatKind.Cloth;
         t.Speed = b.Speed + k.Body.Speed + k.Helm.Speed + k.Shield.Speed;
-        if (t.Mount != null) t.Mount = t.Mount with { Hp = t.Mount.Hp * (1 + s.Riding * b.HorsePerRiding) };
+        if (t.Mount != null)
+        {
+            float pace = shoots ? SaddleHorsePace : 1;
+            if (shoots) t.Ammo = (int)MathF.Round(w.Ammo * SaddleAmmo);
+            t.Mount = t.Mount with { Hp = t.Mount.Hp * (1 + s.Riding * b.HorsePerRiding), Trot = t.Mount.Trot * pace, Gallop = t.Mount.Gallop * pace };
+        }
     }
 
     /// Short summary of what one piece of kit gives (KT6: promotion screen, troop details).

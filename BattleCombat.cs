@@ -1023,7 +1023,7 @@ public partial class Battle
         float d = Vector2.Distance(u.Pos, at);
         var aim = at + (t?.Vel ?? Vector2.Zero) * (d / spd); // lead the target
         if (t != null) aim += new Vector2(Gauss(), Gauss()) * t.Vel.Length() * (d / spd) * LeadError * tierSpread; // fast marks are harder to lead
-        float mountedPen = u.Mounted && !(u.IsPlayer && Perk("HorseArcher")) && u.Mods.Gallop <= 0 ? 1.55f : 1f;
+        float mountedPen = u.Mounted && !(u.IsPlayer && Perk("HorseArcher")) && u.Mods.Gallop <= 0 ? 1.7f : 1f;
         aim += new Vector2(Gauss(), Gauss()) * d * 0.052f * tierSpread * spread * mountedPen * Weather.Spread;
         float time = MathF.Max(0.1f, Vector2.Distance(u.Pos, aim) / spd * (1f + Gauss() * 0.035f * tierSpread));
         var h = (aim - u.Pos) / time;

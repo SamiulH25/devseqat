@@ -2253,7 +2253,10 @@ public static partial class SelfTest
         Check(c.RecruitNobles(castle, false, 3) is string s2 && s2.Contains("NO ESQUIRES"), "an empty pool sends none");
         c.Player.Cooldown = 1e6f;
         for (int h = 0; h < 40 * 24; h++) { c.Tick(1); c.Encounter = null; c.Arrived = null; c.Report = null; c.Beat = null; if (c.S.Event != null) c.Choose(c.EventOf0()); }
-        Check(castle.Nobles > 0 && castle.Nobles <= c.Scaled(Balance.Get().NobleRecruitsMax), $"the pool refills to its cap ({castle.Nobles})");
+        Check(castle.Nobles > 0 && castle.Nobles <= c.NobleCap(castle), $"the pool refills to its cap ({castle.Nobles})");
+        float Saddle(string a, string b) => Rules.PromoteCost(a, b, false) - Rules.PromoteCost(a, b, true);
+        Check(Saddle("steppe_herdsmen", "herd_riders") < Saddle("clansmen", "fell_riders"), "the steppe horses its men cheaper");
+        Check(Troops.Get(Factions.Root("steppe_horde")).Mount == null && Troops.Get(Factions.NobleHorse("steppe_horde")).Ammo > 0, "free banners raise foot; steppe noble youths ride with bows");
         c.Captain.Renown = 10;
         Check(c.CannotRecruitNobles(castle) is string lowRenown && lowRenown.Contains("RENOWN"), "a house wants renown");
         c.Captain.Renown = 160;

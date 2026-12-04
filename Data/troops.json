@@ -11656,7 +11656,7 @@
         "feet": "ridingboots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "spear"
+        "weapon": "bow"
       }
     },
     {
@@ -11755,8 +11755,8 @@
     },
     {
       "id": "banner_riders",
-      "name": "Banner Riders",
-      "class": "Cavalry",
+      "name": "Banner Herdsmen",
+      "class": "Infantry",
       "culture": "steppe_horde",
       "tier": 1,
       "upgradesTo": [
@@ -11766,17 +11766,16 @@
         "herd_boys",
         "herd_riders"
       ],
-      "cost": 16,
+      "cost": 10,
       "upgradeXp": 60,
-      "mount": "steppe_pony",
       "look": {
         "head": "furcap",
         "body": "deel",
         "legs": "cloth",
-        "feet": "ridingboots",
+        "feet": "furboots",
         "hands": "skin",
-        "shield": "none",
-        "weapon": "bow"
+        "shield": "kalkan",
+        "weapon": "spear"
       }
     },
     {

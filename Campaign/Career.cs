@@ -518,7 +518,7 @@ public sealed partial class Campaign
         foreach (var t in Fiefs.ToList()) TakeOver(t, f);
         S.Factions[old].Pending.RemoveAll(g => g.Captor == S.CaptainChar);
         if (S.Factions[old].Marshal == S.CaptainChar) S.Factions[old].Marshal = -1;
-        S.Contracts.Clear();
+        S.Contracts.RemoveAll(c => !c.Ready); // pay for work done is still owed
         Captain.Contract = f;
         Captain.ContractSince = (float)S.Hours;
         Captain.ServiceDeeds = 0;
