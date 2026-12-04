@@ -334,6 +334,7 @@ sealed partial class Hud
         FightTop();
         SiegeHud(U(40));
         AlertStrip(6);
+        if (Sailing) { DrawSailing(); return; }
         if (FieldCommand)
         {
             DrawRosterLeft();

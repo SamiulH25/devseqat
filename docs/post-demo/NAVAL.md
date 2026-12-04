@@ -329,8 +329,18 @@ ring, deployment, marks on the water), `Hud.Sea.cs` (ship plates, wind, ring and
   fends the hulls apart before the plank drops. A RAM that touches goes on to board. Rams hit from 1.5 m/s, about twice as
   hard, with a crash. The quick battle deals each troop type evenly over the ships, so every ship has bows; the ship card
   lists who is aboard.
-- Your captain starts on the first ship. The use key at the stern takes the helm (forward/back drive, left/right steer);
-  the ship keeps her last order when you leave it. The first time you stand on a foe's deck your people take heart.
+- **You drive your flagship** (owner, 2026-12-04, third play: the order-only controls felt worse; settled by questions: drive
+  the flagship, a key hooks on, weighty handling). Your captain sails the greatest ship of the side (most hull). The fight
+  opens at its helm with a chase camera: W/S more or less way (S can back her), A/D turn, mouse looks, SPACE hooks on or
+  cuts loose (not while foes hold the plank), hold LMB and the bows aboard loose at the point you look at (they hold their
+  fire while you steer), 1/2/3 the other ships follow you / board the ship you look at / hold, F leads your people over a
+  plank, or with none steps from helm to deck (F again takes the helm), TAB the command view. Left under way, she holds
+  her course. Your flagship never hooks by herself while you steer; other ships still do on a BOARD order.
+- Both hands on the oar: three in four arrows at the helmsman are turned (`HelmCover`).
+- Hulls never stick: contact takes only the way that drives into the other hull.
+- Code: `BattleHelm.cs` (`PlayerInput.Sail/Hook/Cross/Volley`, replayed), `BattleScreen.SeaSail.cs`, `Hud.DrawSailing`,
+  `SeaOrder.Follow`. Tests `SeaCaptain`, `SeaHookAndCross`, `SeaBoards`. The earlier "stand at the stern and press E" helm
+  is gone.
 - Your ships take no orders from the AI, but their people post themselves: repel boarders, hold the plank, cross when the
   ship's order is board or lash.
 - Deployment: right button places a ship, a drag turns her, behind the dashed line. Recorded in replays.

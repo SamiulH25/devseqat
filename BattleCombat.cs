@@ -975,11 +975,14 @@ public partial class Battle
     void Shoot(Unit u, Unit t)
     {
         if (u.Squad != null) u.Squad.LoosedAt = Time;
-        u.Cooldown = (u.Type.Windup + u.Type.Recover + 0.8f + rng.NextSingle() * 0.8f) * u.Type.Reload * StyleReload(u) * (1 + u.Mods.Reload); // a crossbow takes long to span
+        SetReload(u);
         float spread = (u.Squad?.Company?.Has("Sharpshooter") == true ? 0.65f : 1) * MathF.Max(0.2f, 1 + u.Mods.Spread); // steady aim
         if (MirageFor(u) is { } m) { Loose(u, m.Pos, null, u.Type.Damage, spread); return; } // a mirage draws their arrows (MA8)
         Loose(u, t.Pos, t, u.Type.Damage, spread);
     }
+
+    /// A crossbow takes long to span.
+    void SetReload(Unit u) => u.Cooldown = (u.Type.Windup + u.Type.Recover + 0.8f + rng.NextSingle() * 0.8f) * u.Type.Reload * StyleReload(u) * (1 + u.Mods.Reload);
 
     /// Manual 3D aimed shot (player): launches directly along camera yaw and elevation angle with real ballistic drop.
     void LooseAimed(Unit u, float yaw, float elev, float speed, float damage, float angSpread)
@@ -1065,6 +1068,7 @@ public partial class Battle
             foreach (var t in Near(segMid, segSearch, nearArrow))
             {
                 if (t.Team == p.Shooter.Team || !t.Active) continue;
+                if (t.IsPlayer && AtHelm && rng.NextSingle() < HelmCover) continue;
                 float r = t.Mounted ? 0.8f : 0.42f;
                 if (DistToSegmentK(t.Pos, from, flat, out float hitK) > r) continue;
                 float hitH = MathHelper.Lerp(prevY, p.Pos.Y, hitK) - Terrain.Height(t.Pos);

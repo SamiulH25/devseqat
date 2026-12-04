@@ -6,7 +6,7 @@ namespace Ironfield;
 public enum SeaField { Open, Coastal, Estuary, Harbour }
 
 /// What a ship is told to do. Her master and sailors do it without further orders. Hand: speed and turn set directly (tests).
-public enum SeaOrder { Hand, Hold, Move, Ram, Board, Lash, Shoot, Burn, Flee, Pass }
+public enum SeaOrder { Hand, Hold, Move, Ram, Board, Lash, Shoot, Burn, Flee, Pass, Follow }
 
 public sealed class CrewSpec
 {
@@ -128,6 +128,7 @@ public partial class Battle
             }
             else Sail(v, dt);
         }
+        if (AtHelm && !Player.Active) LeaveHelm();
         Collide(dt);
         Grapples(dt);
         FirstAcross();
@@ -172,7 +173,7 @@ public partial class Battle
         var (heading, throttle) = bound ? (v.Forward, 0f) : Helmed(v) ?? Steer(v);
         float wanted = MathF.Atan2(heading.Y, heading.X), off = MathHelper.WrapAngle(wanted - v.Yaw);
         float rate = v.Def.Turn * MathHelper.Clamp(0.35f + MathF.Abs(v.Speed) / 6, 0, 1) * (0.3f + 0.7f * v.CrewShare);
-        float turn = throttle > 0 ? MathHelper.Clamp(off, -rate * dt, rate * dt) : 0;
+        float turn = throttle != 0 ? MathHelper.Clamp(off, -rate * dt, rate * dt) : 0;
         float top = TopSpeed(v, v.Forward, out bool rowing);
         float target = top * throttle * MathHelper.Clamp(1.2f - MathF.Abs(off) / MathF.PI, 0.3f, 1);
         v.Speed += MathHelper.Clamp(target - v.Speed, -(bound ? 3f : 1.2f) * dt, 0.9f * dt);
@@ -218,6 +219,14 @@ public partial class Battle
                 if (Vector2.Dot(-rel, v.Forward) > 0) aim = foe.Pos + abeam * (v.HalfBeam + foe.HalfBeam + 12);
                 else if (rel.Length() < 70) aim = v.Pos + v.Forward * 40;
                 else { v.Order = SeaOrder.Hold; return (v.Forward, 0); }
+                break;
+            case SeaOrder.Follow when foe != null:
+                // astern of her leader, each on her own quarter
+                var astern = foe.Pos - foe.Forward * (foe.HalfLength + v.HalfLength + 12)
+                    + new Vector2(-foe.Forward.Y, foe.Forward.X) * (v.Id % 2 == 0 ? 14 : -14);
+                aim = astern;
+                float off = Vector2.Distance(v.Pos, astern);
+                throttle = off < 10 ? 0 : off < 28 ? 0.55f : 1;
                 break;
             case SeaOrder.Ram when foe != null:
                 aim = foe.Pos + foe.Forward * foe.Speed * MathF.Min(6, Vector2.Distance(v.Pos, foe.Pos) / MathF.Max(1, v.Speed));

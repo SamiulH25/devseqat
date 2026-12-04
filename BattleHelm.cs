@@ -12,14 +12,16 @@ public partial class Battle
     float helmThrottle, helmSteer;
     bool boardedFirst;
 
-    public const float HelmReach = 3, ShipZone = -40;
+    public const float ShipZone = -40, HookSpeed = 6, Astern = 0.35f, HelmCover = 0.75f;
+    Vessel? helmShip;
+    bool helmFireAtWill, prevHook;
 
     /// Where the steering oar is.
     public static Vector2 HelmSpot(Vessel v) => v.World(new(-v.HalfLength * 0.7f, 0));
 
     void PutCaptainAboard()
     {
-        if (Vessels.FirstOrDefault(v => v.Team == 0) is not { } v) return;
+        if (Vessels.Where(v => v.Team == 0).MaxBy(v => v.Def.Hp) is not { } v) return;
         Flagship = v;
         Player.Fled = false;
         Player.Horse = null;
@@ -28,30 +30,111 @@ public partial class Battle
         Player.Facing = Player.Heading = Player.ViewFacing = Player.ViewHeading = v.Yaw;
     }
 
-    public bool CanTakeHelm =>
-        !AtHelm && Player.Active && Player.Vessel is { Team: 0 } v && Fighting(v) && !Linked(v) && Vector2.Distance(Player.Pos, HelmSpot(v)) < HelmReach;
+    /// You can sail any ship of yours whose deck you stand on.
+    public bool CanSail => Player.Active && Player.Vessel is { Team: 0 } v && Fighting(v);
 
-    /// The use key at sea, and what the helm keys do while you hold it. Taking the movement keys: you stand to steer.
+    /// The enemy your hooks would reach from v: close aboard and not tearing past.
+    public Vessel? HookMark(Vessel v) =>
+        Vessels.Where(w => w.Team != v.Team && w.Afloat && !w.Struck && w.Sinking <= 0 && Gap(v, w) < HookReach
+            && Vector2.Distance(v.Forward * v.Speed, w.Forward * w.Speed) < HookSpeed).OrderBy(w => Gap(v, w)).FirstOrDefault();
+
+    /// The enemy lashed to v by a plank: the one you can board.
+    public Vessel? BoardMark(Vessel v)
+    {
+        foreach (var p in Planks)
+            if (!p.Broken && (p.A == v || p.B == v) && (p.A == v ? p.B : p.A) is var w && w.Team != v.Team) return w;
+        return null;
+    }
+
+    /// Whether hooks or planks hold v to anything.
+    public bool Held(Vessel v) => Linked(v) || grapples.Any(g => g.A == v || g.B == v);
+
+    /// Your own hand on your ship: the helm while you sail, the hooks, the bows, and the word to board.
     void UpdateHelm(Unit p, ref PlayerInput inp, float dt)
     {
-        if (AtHelm && (Commanding || p.Vessel is not { Team: 0 } on || !Fighting(on) || Vector2.Distance(p.Pos, HelmSpot(on)) > HelmReach + 1)) AtHelm = false;
-        if (inp.Mount)
-        {
-            if (AtHelm) AtHelm = false;
-            else if (CanTakeHelm) { AtHelm = true; helmThrottle = MathHelper.Clamp(p.Vessel!.Speed / MathF.Max(1, TopSpeed(p.Vessel, p.Vessel.Forward, out _)), 0.2f, 1); }
-            inp.Mount = false; // no horses at sea
-        }
+        bool hook = inp.Hook && !prevHook;
+        prevHook = inp.Hook;
+        bool want = inp.Sail && !Commanding && CanSail;
+        if (AtHelm && (!want || p.Vessel != helmShip)) LeaveHelm();
+        if (want && !AtHelm) TakeHelm(p.Vessel!);
+        if (inp.Cross && CanSail && BoardMark(p.Vessel!) is { } foe) Helm(p.Vessel!, SeaOrder.Board, foe, default);
         if (!AtHelm) return;
-        helmThrottle = MathHelper.Clamp(helmThrottle + inp.Throttle * dt * 0.6f, 0, 1);
+        var v = helmShip!;
+        helmThrottle = MathHelper.Clamp(helmThrottle + inp.Throttle * dt * 0.6f, -Astern, 1);
         helmSteer = MathHelper.Clamp(inp.Steer, -1, 1);
+        p.Pos = HelmSpot(v);
         inp.Move = Vector2.Zero;
-        inp.Attack = inp.Block = inp.Dodge = inp.Bash = false;
+        inp.Attack = inp.Block = inp.Dodge = inp.Bash = inp.Mount = false;
+        if (hook) ThrowOrCut(v);
+        if (inp.Volley is Vector2 at) Volley(v, at);
+    }
+
+    void TakeHelm(Vessel v)
+    {
+        AtHelm = true;
+        helmShip = v;
+        helmThrottle = MathHelper.Clamp(v.Speed / MathF.Max(1, TopSpeed(v, v.Forward, out _)), -Astern, 1);
+        Helm(v, SeaOrder.Hold, null, default); // no order of hers may throw hooks while you have her
+        if (v.Squad is { } s) { helmFireAtWill = s.FireAtWill; s.FireAtWill = false; } // her bows wait for your word
+    }
+
+    /// Hands off: she holds her course if she had way on, and her bows shoot on their own again.
+    void LeaveHelm()
+    {
+        AtHelm = false;
+        var v = helmShip!;
+        if (v.Squad is { } s) s.FireAtWill = helmFireAtWill;
+        if (v.Order == SeaOrder.Hold && helmThrottle > 0.2f && !Held(v)) Helm(v, SeaOrder.Move, null, v.Pos + v.Forward * 90);
+    }
+
+    void ThrowOrCut(Vessel v)
+    {
+        if (Held(v))
+        {
+            if (PlankHeld(v)) { Log("Their men hold the plank: she cannot cut loose."); return; }
+            Unlash(v);
+            Log($"{v.Name} cuts loose.");
+        }
+        else if (HookMark(v) is { } w)
+        {
+            grapples.Add((v, w, 0));
+            Sound(Cue.LadderHook, v.Pos, priority: true);
+            Log($"Hooks away! {v.Name} grapples {w.Name}.");
+        }
+        else Log("No ship within reach of your hooks.");
+    }
+
+    bool PlankHeld(Vessel v)
+    {
+        foreach (var p in Planks)
+        {
+            if (p.Broken || p.A != v && p.B != v) continue;
+            var end = p.A == v ? p.EndA : p.EndB;
+            if (Units.Any(u => u.Active && u.Team != v.Team && Vector2.DistanceSquared(u.Pos, end) < 9)) return true;
+        }
+        return false;
+    }
+
+    /// Every bow aboard that is ready and can reach looses at the point, or at the man nearest it.
+    void Volley(Vessel v, Vector2 at)
+    {
+        if (v.Squad is not { } s) return;
+        var mark = Units.Where(u => u.Active && u.Team != v.Team && Vector2.DistanceSquared(u.Pos, at) < 25).OrderBy(u => Vector2.DistanceSquared(u.Pos, at)).FirstOrDefault();
+        foreach (var u in s.Units)
+        {
+            if (!u.Active || u.IsPlayer || u.Vessel != v || u.Ammo <= 0 || u.Cooldown > 0 || u.Action != UnitAction.None) continue;
+            var to = mark?.Pos ?? at;
+            if (Vector2.Distance(u.Pos, to) > u.Type.Range) continue;
+            u.Facing = MathF.Atan2(to.Y - u.Pos.Y, to.X - u.Pos.X);
+            if (mark != null) Shoot(u, mark);
+            else { SetReload(u); Loose(u, to, null, u.Type.Damage, 1); }
+        }
     }
 
     /// While you steer, her heading and drive are yours instead of her order's.
     (Vector2 Heading, float Throttle)? Helmed(Vessel v) =>
-        AtHelm && Player.Active && Player.Vessel == v
-            ? (Vessel.Rotate(v.Forward, helmSteer * 0.9f), MathF.Max(helmThrottle, helmSteer != 0 ? 0.2f : 0)) : null;
+        AtHelm && Player.Active && helmShip == v
+            ? (Vessel.Rotate(v.Forward, helmSteer * 0.9f), helmThrottle != 0 ? helmThrottle : helmSteer != 0 ? 0.2f : 0) : null;
 
     /// The first time you stand on an enemy's deck, those who came with you take heart.
     void FirstAcross()

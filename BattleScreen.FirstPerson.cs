@@ -50,7 +50,7 @@ partial class BattleScreen
     void StepFirstPerson(float dt)
     {
         if (rigFor != battle) { rigFor = battle; rig.Reset(); wounds.Clear(); blots.Clear(); fpT = 0; }
-        bool want = FirstPersonWanted;
+        bool want = FirstPersonWanted && !Sailing; // a ship is sailed from behind her
         fpT = shotDir != null ? (want ? 1 : 0) : Math.Clamp(fpT + (want ? dt : -dt) / PerspectiveTime, 0, 1);
         fpK = Ease.InOut(fpT);
         bool on = IsFirstPerson;

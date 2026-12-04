@@ -14,6 +14,7 @@ partial class BattleScreen
 
     void FieldControls(float dt)
     {
+        if (Sailing) { SailControls(dt); return; }
         if (ctl.Pressed(Act.CameraView)) SetPerspective(!firstPerson);
 
         if (fieldCommand)
@@ -139,9 +140,10 @@ partial class BattleScreen
         battle.Input = new PlayerInput
         {
             Move = move,
-            Throttle = mounted || battle.AtHelm ? fwdAxis : 0, // on horseback forward/back is the rein, left/right turns the horse (or the ship)
-            Steer = mounted || battle.AtHelm ? rightAxis : 0,
+            Throttle = mounted ? fwdAxis : 0, // on horseback forward/back is the rein, left/right turns the horse
+            Steer = mounted ? rightAxis : 0,
             Dir = aimDir,
+            Cross = crossing,
             Couch = couchTap || ctl.Pressed(Act.Couch) && !ctl.Share(Act.Couch, Act.CaptainWheel) || capPending == Hud.CapCmd.Couch,
             Mount = ctl.Pressed(Act.Interact) || capPending == Hud.CapCmd.Mount,
             Facing = yaw, // the player looks (and strikes) where the camera looks
@@ -159,6 +161,7 @@ partial class BattleScreen
             Relic = ctl.Pressed(Act.Relic) || capPending == Hud.CapCmd.Relic,
         };
         capPending = null;
+        crossing = false;
     }
 
     void FieldCommandPointer()
@@ -626,12 +629,13 @@ partial class BattleScreen
         var shoulder = new Vector3(-MathF.Sin(yaw), 0, MathF.Cos(yaw)) * (camShoulder * (1 - fpK)); // over the right shoulder
         var fpFwd = new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw)) * (0.14f * fpK);
         var fieldFocus = new Vector3(p.X, camFocusY, p.Y) + shoulder + fpFwd;
+        if (Sailing && p == battle.Player.Pos && battle.Player.Vessel is { } ship) fieldFocus = new Vector3(ship.Pos.X, ship.DeckHeight(ship.Pos) + 4, ship.Pos.Y);
         var cmdFocus = new Vector3(camFocus.X, t.Height(camFocus) + filmLift, camFocus.Y);
         float k = MathHelper.SmoothStep(0, 1, blend);
         var focus = Vector3.Lerp(fieldFocus, cmdFocus, k);
         float y = yaw + MathHelper.WrapAngle(camYaw - yaw) * k; // shortest way round
         float pt = MathHelper.Lerp(pitch, camPitch, k);
-        float dist = MathHelper.Lerp(MathHelper.Lerp(fieldDist + (mounted ? 0.58f + camSpeedPull : 0), 0.01f, fpK), zoom, k);
+        float dist = MathHelper.Lerp(MathHelper.Lerp(Sailing ? sailDist : fieldDist + (mounted ? 0.58f + camSpeedPull : 0), 0.01f, fpK), zoom, k);
         if (intro >= 0)
         {
             // The opening: from high over the far side the camera swings round and down to where you deploy.

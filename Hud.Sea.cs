@@ -6,6 +6,7 @@ namespace Ironfield;
 /// the ring over a foe.
 sealed partial class Hud
 {
+    public bool Sailing;
     public int SeaShips;
     /// The ship the order bar speaks for (the first of those it goes to), for the card and the lit button.
     public Vessel? SeaLead;
@@ -23,6 +24,36 @@ sealed partial class Hud
         int bw = U(80), bh = U(28), gap = U(4);
         int x = (W - SeaBar.Length * (bw + gap)) / 2, y = H - U(142);
         for (int i = 0; i < SeaBar.Length; i++) seaButtons.Add((new Rectangle(x + i * (bw + gap) + (i >= 5 ? U(12) : 0), y, bw, bh), SeaBar[i]));
+    }
+
+    /// The helm's HUD: your ship, what each key does now, and the aim.
+    void DrawSailing()
+    {
+        if (B.Player.Vessel is not { } v) return;
+        var card = new Rectangle(U(10), H - U(78), U(230), U(68));
+        Panel(card, Gold);
+        Text(v.Name.ToUpperInvariant(), card.X + U(8), card.Y + U(7), Color.White, 1);
+        Text($"HULL {v.Hp / v.Def.Hp * 100:0}%", card.X + U(8), card.Y + U(22), Dim, 1);
+        Bar(new Rectangle(card.X + U(90), card.Y + U(23), U(130), U(5)), v.Hp / v.Def.Hp, Ok);
+        Text($"SAILORS {v.Crew:0}", card.X + U(8), card.Y + U(36), Dim, 1);
+        Bar(new Rectangle(card.X + U(90), card.Y + U(37), U(130), U(5)), v.CrewShare, HorseCol);
+        Text($"{(v.Speed < -0.3f ? "BACKING" : "SPEED")} {MathF.Abs(v.Speed):0.0}   MEN {v.Squad?.Alive ?? 0}", card.X + U(8), card.Y + U(51), Color.White, 1);
+
+        // what the hooks and the board key would do now, large, over the keys
+        string now = B.BoardMark(v) is { } held ? $"[{Ctl.Name(Act.Follow)}] BOARD THE {held.Name.ToUpperInvariant()}"
+            : B.Held(v) ? "HOOKED: HAULING HER IN"
+            : B.HookMark(v) is { } mark ? $"[{Ctl.Name(Act.Dodge)}] HOOK THE {mark.Name.ToUpperInvariant()}" : "";
+        if (now.Length > 0)
+        {
+            int w = TW(now, 2) + U(24);
+            Panel(new Rectangle((W - w) / 2, H - U(86), w, U(30)), Gold, 2);
+            TextC(now, W / 2f, H - U(78), Gold, 2);
+        }
+        string keys = $"{Ctl.First(Act.Forward)}/{Ctl.First(Act.Back)} SPEED   {Ctl.First(Act.Left)}/{Ctl.First(Act.Right)} TURN   {Ctl.First(Act.Attack)} LOOSE   "
+            + $"{Ctl.Name(Act.Dodge)} {(B.Held(v) ? "CUT LOOSE" : "HOOK")}   {Ctl.Name(Act.Follow)} {(B.BoardMark(v) != null ? "BOARD" : "ON DECK")}   1 FOLLOW  2 ATTACK  3 HOLD   {Ctl.Name(Act.CommandView)} MAP";
+        int kw = TW(keys, 1) + U(20), kx = Math.Max(card.Right + U(8), (W - kw) / 2);
+        Panel(new Rectangle(kx, H - U(34), kw, U(24)));
+        Text(keys, kx + U(10), H - U(26), Color.White, 1);
     }
 
     static string SeaWord(SeaOrder o) => o switch { SeaOrder.Flee => "FLEE", SeaOrder.Pass => "PASS CLOSE", SeaOrder.Move => "SAILING", _ => o.ToString().ToUpperInvariant() };
@@ -43,7 +74,7 @@ sealed partial class Hud
     {
         seaPlates.Clear();
         if (!B.AtSea || ShowResult) return;
-        if (Command || FieldCommand || InfoMode)
+        if (Command || FieldCommand || InfoMode || Sailing)
         {
             var vp = new Microsoft.Xna.Framework.Graphics.Viewport(0, 0, W, H);
             foreach (var v in B.Vessels)

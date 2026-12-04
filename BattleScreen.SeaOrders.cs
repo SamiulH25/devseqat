@@ -35,7 +35,7 @@ sealed partial class BattleScreen
         {
             SeaOrder.Move => "make sail", SeaOrder.Ram => "ram " + target?.Name, SeaOrder.Board => "board " + target?.Name,
             SeaOrder.Shoot => "shoot at " + target?.Name, SeaOrder.Burn => "burn " + target?.Name, SeaOrder.Pass => "pass close by " + target?.Name,
-            SeaOrder.Lash => "lash to " + target?.Name, SeaOrder.Flee => "run for open water", _ => "hold",
+            SeaOrder.Lash => "lash to " + target?.Name, SeaOrder.Follow => "follow " + target?.Name, SeaOrder.Flee => "run for open water", _ => "hold",
         };
         if (!command) Prompt("SHIPS: " + what.ToUpperInvariant());
         battle.Log(string.Join(", ", ships.Select(v => v.Name)) + ": " + what);
@@ -54,6 +54,7 @@ sealed partial class BattleScreen
                 var at = !command && LookFoe() is { Ship: { } looked } ? looked : FoeShip(ships[0].Pos);
                 if (at != null) SeaOrderShips(SeaOrder.Board, at);
                 break;
+            case Cmd.Follow: break; // the key is the board key at sea (BattleScreen.SeaSail.cs)
             case Cmd.Hold: SeaOrderShips(SeaOrder.Hold); break;
             case Cmd.FallBack: SeaOrderShips(SeaOrder.Flee, OrderedShips() is { Count: > 0 } s ? FoeShip(s[0].Pos) : null); break;
             default: battle.Log("At sea you order the ship; her people see to the rest."); break;
@@ -155,7 +156,8 @@ sealed partial class BattleScreen
     {
         if (deploying) Tips.Show("sea_deploy", "Draw up your fleet. Choose a ship, press the right button on water to put her there, and drag to turn her.\nShe stays behind the line. Press ENTER to begin.");
         else if (command) Tips.Show("sea_command", "You order ships. Right-click water to sail there. Right-click a foe: board, ram, shoot, burn or pass close.\nRight-click one of your own to lash to her. The streaks on the water show the wind.");
-        else if (battle.Player.Active) Tips.Show("sea_deck", $"You are on your own deck. Stand at the stern and press {ctl.First(Act.Interact)} to take the helm.\nLeave it to fight: your ship master carries on with her last order.");
+        else if (Sailing) Tips.Show("sea_helm", $"You sail your own ship. {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} more or less way, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Dodge)} hooks on or cuts loose.\nHold {ctl.First(Act.Attack)} and your bows loose where you look. {ctl.First(Act.Follow)} boards. {ctl.First(Act.CommandView)} commands from above.");
+        else if (battle.Player.Active) Tips.Show("sea_deck", $"You are on deck and fight on foot. {ctl.First(Act.Follow)} on your own ship takes the helm again.");
     }
 
     // ---------- marks on the water ----------
@@ -163,6 +165,7 @@ sealed partial class BattleScreen
     void SeaLines()
     {
         if (!battle.AtSea) return;
+        SailMarks();
         Vector3 At(Vector2 p, float up = 0.4f) => new(p.X, battle.Terrain.Height(p) + up, p.Y);
         if (deploying)
             for (float x = -Battle.SeaRadius + 40; x < Battle.SeaRadius - 40; x += 8)

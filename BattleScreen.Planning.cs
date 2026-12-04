@@ -39,9 +39,12 @@ partial class BattleScreen
         host.Audio?.Play(Cue.HornCharge, 0.8f);
         if (battle.AtSea)
         {
-            // a sea fight is opened from above: your ships wait for orders
-            battle.Log("Right-click an enemy ship to board her.");
+            // you start at your own helm (BattleScreen.SeaSail.cs)
             selected.Clear();
+            if (!battle.CanSail) return;
+            sailing = true;
+            TakeSailView();
+            SetCommand(false);
             return;
         }
         if (!battle.Player.Active) return;

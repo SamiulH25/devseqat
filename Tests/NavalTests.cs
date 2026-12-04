@@ -231,6 +231,28 @@ public static partial class SelfTest
         Check(rec.Frames.Any(f => f.ShipOrders != null) && Where(b) == Where(again), "a sea fight with orders does not replay exactly");
     }
 
+    /// You hook on with your own key, and the word to board sends your people over.
+    static void SeaHookAndCross()
+    {
+        var (seed, mine, theirs, opts) = QuickBattleConfig.FromPreset("SEA FIGHT", 777).Build();
+        var own = opts.Naval!.Ships.Where(s => s.Team == 0).MaxBy(s => Hulls.Get(s.Hull).Hp)!;
+        var foeSpec = opts.Naval.Ships.First(s => s.Team == 1);
+        (foeSpec.X, foeSpec.Y, foeSpec.Yaw) = (own.X + 11, own.Y, own.Yaw);
+        opts.Naval.Captain = true;
+        var b = new Battle(seed, mine, theirs, opts) { NoVictory = true, NoAdmirals = true };
+        var flag = b.Flagship!;
+        var foe = b.Vessels.First(v => v.Team == 1);
+        void Run(PlayerInput input, float seconds) { for (int t = 0; t < seconds * 60; t++) { b.Input = input; b.Update(1 / 60f); } }
+        Run(new PlayerInput { Sail = true }, 0.2f);
+        Check(b.HookMark(flag) == foe, "a ship alongside is out of reach of the hooks");
+        Check(flag.Order == SeaOrder.Hold && !b.Linked(flag, foe), "she hooked on by herself");
+        Run(new PlayerInput { Sail = true, Hook = true }, 0.1f);
+        Run(new PlayerInput { Sail = true }, 12);
+        Check(b.BoardMark(flag) != null, "the hooks never made fast");
+        Run(new PlayerInput { Cross = true }, 0.1f);
+        Check(flag.Order == SeaOrder.Board && !b.AtHelm, "the word to board did not send them over");
+    }
+
     static void SeaBoards()
     {
         var (seed, mine, theirs, opts) = QuickBattleConfig.FromPreset("SEA FIGHT", 777).Build();
@@ -269,15 +291,15 @@ public static partial class SelfTest
         var was = flag.Pos;
         for (int t = 0; t < 20 * 60; t++)
         {
-            b.Input = new PlayerInput { Mount = t == 0, Throttle = 1, Steer = t < 600 ? 0 : 1, Facing = flag.Yaw };
+            b.Input = new PlayerInput { Sail = true, Throttle = 1, Steer = t < 600 ? 0 : 1, Facing = flag.Yaw };
             b.Update(1 / 60f);
-            if (t == 1) Check(b.AtHelm, "the use key did not take the helm");
+            if (t == 1) Check(b.AtHelm, "sailing did not take the helm");
         }
         Check(Vector2.Distance(was, flag.Pos) > 15 && MathF.Abs(MathHelper.WrapAngle(flag.Yaw - yaw)) > 0.4f, "the helm did not sail and turn her");
         Check(flag.Order == SeaOrder.Hold, "your ship took an order nobody gave");
-        b.Input = new PlayerInput { Mount = true, Facing = flag.Yaw };
+        b.Input = new PlayerInput { Facing = flag.Yaw };
         b.Update(1 / 60f);
-        Check(!b.AtHelm, "the use key did not leave the helm");
+        Check(!b.AtHelm, "she was not let go of");
         var foe = b.Vessels.First(v => v.Team == 1);
         b.OrderShip(flag, SeaOrder.Pass, foe);
         for (int t = 0; t < 30 * 60 && b.Winner < 0; t++) { b.Input = new PlayerInput { Facing = flag.Yaw }; b.Update(1 / 60f); }

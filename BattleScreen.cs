@@ -589,7 +589,8 @@ sealed partial class BattleScreen
                 }
                 if (ctl.Pressed(Act.Slower) && speed > 0) speed--;
                 if (ctl.Pressed(Act.Faster) && speed < Speeds.Length - 1) speed++;
-                OrderKeys();
+                if (battle.AtSea) SeaKeys();
+                if (!Sailing) OrderKeys(); // at the helm the keys are the ship's (BattleScreen.SeaSail.cs)
                 if (command) CommandControls(dt); else FieldControls(dt);
             }
         }
@@ -822,6 +823,7 @@ sealed partial class BattleScreen
         hudSynced = true;
         hud.B = battle; hud.Selected = selected; hud.Ctl = ctl; hud.Minimap = world.Minimap; hud.GroundMap = world.GroundMap;
         bool tac = command || fieldCommand;
+        hud.Sailing = Sailing;
         hud.GroundView = !battle.AtSea && (groundView ?? deploying); // the ground map is up while you deploy, until you close it
         hud.GroundLine = tac && !battle.AtSea && shotMouse == null && !hud.Over(ms.Position) && dragStart == null ? Grounds.Describe(battle.Terrain.GroundAt(mouseGround)) : null;
         hud.OrderWarning = tac && !battle.AtSea && dragStart != null && Targets().Count > 0 ? battle.GroundWarning(Targets(), mouseGround) : null;

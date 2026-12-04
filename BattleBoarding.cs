@@ -65,18 +65,16 @@ public partial class Battle
     /// Her sailors hack through the lines when she is ordered away, unless boarders stand over the plank.
     void CutFree(Vessel v, float dt)
     {
-        bool wants = false, held = false;
+        bool wants = false;
         foreach (var p in Planks)
         {
             if (p.Broken || p.A != v && p.B != v) continue;
             var other = p.A == v ? p.B : p.A;
-            if (v.Order is not (SeaOrder.Move or SeaOrder.Flee or SeaOrder.Shoot or SeaOrder.Burn or SeaOrder.Ram)
+            if (v.Order is not (SeaOrder.Move or SeaOrder.Flee or SeaOrder.Shoot or SeaOrder.Burn or SeaOrder.Ram or SeaOrder.Follow)
                 && !(v.Order == SeaOrder.Board && v.Target != other && other.Team == v.Team)) continue;
             wants = true;
-            var end = p.A == v ? p.EndA : p.EndB;
-            held |= Units.Any(u => u.Active && u.Team != v.Team && Vector2.DistanceSquared(u.Pos, end) < 9);
         }
-        v.CutTimer = !wants ? 0 : held ? v.CutTimer : v.CutTimer + dt;
+        v.CutTimer = !wants ? 0 : PlankHeld(v) ? v.CutTimer : v.CutTimer + dt;
         if (v.CutTimer < CutTime) return;
         Unlash(v);
     }

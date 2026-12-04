@@ -14,6 +14,11 @@ public struct PlayerInput
     public Vector2? EngineAim; // where the crosshair meets the ground: the mark of an engine you work (docs/archive/SIEGECRAFT.md A5)
     public bool Aura;         // held: the aura blade burns (docs/archive/KNIGHT_ORDERS.md K1)
     public bool Relic;        // pressed: raise the relic (docs/archive/MAGIC_AURA.md 3.4)
+    // at sea (BattleHelm.cs)
+    public bool Sail;         // held: you are sailing your ship, not walking her deck
+    public bool Hook;         // pressed: throw grapples, or cut loose
+    public bool Cross;        // pressed: lead your people over the plank
+    public Vector2? Volley;   // held: your ship's bows loose at this point
 }
 
 public sealed class Projectile

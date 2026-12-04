@@ -466,8 +466,7 @@ sealed partial class Hud
         string? key = null, label = null;
         float? horseHpFrac = null;
 
-        if (B.AtHelm) { key = Ctl.Name(Act.Interact); label = $"LEAVE THE HELM   [{Ctl.Name(Act.Forward)}/{Ctl.Name(Act.Back)}] SPEED   [{Ctl.Name(Act.Left)}/{Ctl.Name(Act.Right)}] STEER"; }
-        else if (B.CanTakeHelm) { key = Ctl.Name(Act.Interact); label = "TAKE THE HELM"; }
+        if (B.AtSea && B.CanSail) { key = Ctl.Name(Act.Follow); label = "TAKE THE HELM"; }
         else if (B.Manned is { } me)
         {
             key = Ctl.Name(Act.Interact);

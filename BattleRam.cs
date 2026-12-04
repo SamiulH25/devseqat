@@ -29,8 +29,9 @@ public partial class Battle
                 else if (ba == 0 && b.RamReady <= 0) Ram(b, a);
                 LayAboard(a, b);
                 LayAboard(b, a);
-                a.Speed *= 1 - MathF.Min(1, dt); // timber on timber takes the way off them
-                b.Speed *= 1 - MathF.Min(1, dt);
+                // timber on timber takes only the way that drives into her: you can always back or turn off
+                if (Vector2.Dot(a.Forward * a.Speed, b.Pos - a.Pos) > 0) a.Speed *= 1 - MathF.Min(1, dt);
+                if (Vector2.Dot(b.Forward * b.Speed, a.Pos - b.Pos) > 0) b.Speed *= 1 - MathF.Min(1, dt);
                 var apart = Unit1(b.Pos - a.Pos) * 4 * dt;
                 if (!a.Sunk && !Linked(a)) Carry(a, a.Pos - apart, a.Yaw);
                 if (!b.Sunk && !Linked(b)) Carry(b, b.Pos + apart, b.Yaw);
