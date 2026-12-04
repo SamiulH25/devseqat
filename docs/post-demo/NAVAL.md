@@ -12,9 +12,10 @@ Roven's own (`docs/LORE.md`); nothing is copied from another game.
 
 ## The target
 
-1. **A ship is a company** (owner, 2026-12-04). Not a land company put aboard: each ship carries its own **mixed crew** (melee,
-   shooters, perhaps a mage) and is one company on the battle map, with one card, one order, one morale and one banner. A ship has
-   a name and a history of its own, and losing one is losing a place your men lived in.
+1. **A ship is a company** (owner, 2026-12-04). It has its **own dedicated crew**, mixed (melee, shooters, perhaps a mage), who
+   run the ship themselves: the player never mans oars, sails or stations. On the battle map it is one company, with one card, one
+   order, one morale and one banner. Like any company it fights battles, earns banner honours and can become a legend
+   (`Campaign.LegendCompany`); losing a ship is losing a place your men lived in.
 2. **The player commands a fleet and fights on a deck,** in the same battle and the same two views as on land.
 3. **Sea fights do not all go the same way.** A published review of War Sails complains that its battles "all tend to follow the
    same tedious pattern" (volleys, then boarding) and end in a brawl where friend and foe are hard to tell apart
@@ -75,7 +76,8 @@ Roven's own (`docs/LORE.md`); nothing is copied from another game.
 | Names | The sim's class is `Vessel` (`World.Ship` is already a method). Sim files are `Battle*.cs` | `tools/check.sh` guards `Battle*.cs` as headless and deterministic |
 | Land battles | No vessels: no new code path runs | `ReplayExact` and land results must not move |
 | Scale | A ship is one company, at most 10 ships a side, set by the command cap | Warships drawn and simulated about 1.3x real size so 65 men fit |
-| Crew | Mixed by troop kind; each man fights by his own type, the ship is ordered as one | Owner, 2026-12-04. See NV1b |
+| Crew | The ship's own, kept for good, mixed by troop kind; each man fights by his own type, the ship is ordered as one; no micromanagement | Owner, 2026-12-04. See NV1b |
+| Record | A ship is a `CompanyRecord` with a hull on it, not a separate `ShipRecord` | XP, named men, banner, honours and legend then come from the code that exists (`Legacy.cs`) |
 | Physics | Arcade: heading, speed, wind, oars. No flooding simulation; a hull has hp and a list | Readable; deterministic |
 | Hulls | Built in code from one `HullDef`, which gives both the deck polygon and the mesh | The picture and the walkable deck cannot disagree |
 | Horses | Carried in the hold, never ridden at sea. They land with the men | |
@@ -146,8 +148,8 @@ One company, several kinds of man. Needed before NV2.
   `UpdateSquad`. Every `Units[0].Type` use is gone through and marked "any man will do", "ask the part" or "off at sea".
 - Land companies are one role each, so they must answer exactly as before (`ReplayExact`, `--selftest`).
 - Aboard, one order, parts act by kind: melee take the rails and the planks, shooters hold the high deck and shoot until
-  boarded, a mage stands with the shooters and casts by the rules that exist. Board sends the melee; the others follow only on
-  ALL HANDS.
+  boarded, a mage stands with the shooters and casts by the rules that exist. Board sends the melee; shooters and mage stay aboard
+  and join only if their own deck is boarded or the fight is nearly won.
 - The card shows the crew's make-up. Morale, banner, sergeant and rout are the ship's.
 - Tests: `MixedCrewFights` (the shooters shoot, the mage casts, the melee boards), `LandCompaniesUnchanged`.
 
@@ -160,15 +162,15 @@ Six ways to win, each with an answer. Every people's fleet is good at two.
 | **Board** | Hooks, then planks; take the stern and the colours come down | Cut the hooks, a higher deck, push off |
 | **Ram** | Speed and angle; a glancing pass shears oars | Turn bow-on, stay under way, fend off |
 | **Shoot** | Bows and engines; rake a ship from the stern | Close fast, mantlets, the wind gauge |
-| **Burn** | Fire-pots and pitch; fire spreads along lashed ships | Crew told off to buckets, cut loose, rain |
+| **Burn** | Fire-pots and pitch; fire spreads along lashed ships | The crew fights the fire by itself (slower while fighting), cut loose, rain |
 | **Lash** | Bind your ships into one floating field and fight as on land | Fire, or leave them there and take the prize they guard |
 | **Outsail** | Hold the wind, draw them over shoals, run for the edge | Faster hulls, fight in narrow water |
 
 Rules that keep it from being one long brawl:
 - **A ship is won by its colours, not by its last man.** The crew yields when the stern castle is held and its nerve is gone. Morale
   uses `UpdateMorale`, with a ship's state as a term.
-- **Crew stations** are the central trade: how many row, how many fight, how many work the sail and the buckets. Three presets a ship
-  (ROW, FIGHT, ALL HANDS), with fine control only in command view.
+- **The crew runs itself.** It rows, works the sail and fights fires without orders. The trade is automatic: men who are fighting or
+   dead are not rowing, so a ship in a melee or short of men is slow.
 - **Planks are narrow** (3-4 men abreast), so a third ship on the far side is worth more than more men on one.
 - **Aftermath lives in the fight:** a drifting wreck is an obstacle, a taken ship can be re-crewed and used the same battle, and a beaten
   captain may run.
@@ -196,7 +198,7 @@ aboard: `BattlePath` flow fields, the `BattleGround` survey, cavalry AI, ambush 
 - **Fight view:** you are on your deck. Take the helm (the use key) to steer and call the ram; leave it to fight, and your shipmaster sails on your
   last order. Man an engine with the code that exists. First across the plank gives your company heart.
 - Divisions become **squadrons** with the same posts (van, wings, reserve), so nothing new is learned.
-- Planning phase: draw up the fleet, choose each ship's crew. Auto-crew button.
+- Planning phase: draw up the fleet, draw up the line; crews come with their ships.
 - Team colour on sails, shields on the rail, and a rim on men who stand on a foreign deck. This is the answer to "who is who".
 - Quick battle gets SEA: field, wind, fleets. This is also the test bed for NV2 and NV3.
 
@@ -227,12 +229,13 @@ cues in `AudioSynth.World.cs`; scores in `Data/music/`.
 
 ## NV6. Your fleet on the map
 
-- `ShipRecord` (name, hull, hp, upgrades, where, whose, its mixed crew, story) in the save; old saves load with none, so no version bump.
+- The save keeps each ship as a `CompanyRecord` with hull, hp, upgrades and berth; old saves load with none, so no version bump.
+  Losses are made good at a port in one click, for a price; the crew keeps its own mix.
 - **Free sailing:** click the sea with a fleet and go there by `PlanBySea`. Speed from hull, wind and load. Storms scatter and wear;
   keeping near a coast is slower and safer. Food and water run down faster at sea. Supplies set how far you dare go.
 - **Embark and land** at ports; light hulls also at any beach. Ships left behind need a guard or a friendly harbour, or they may be taken or burnt.
 - **The harbour** becomes a place on the painted street (`MapScreen.Street.cs`): shipwright, quay, sailors' tavern, harbourmaster. No
-  tab pile. Buy, build, refit, rename, choose crews, all by clicking the ships drawn at the quay.
+  tab pile. Buy, build, refit, rename, refill crews, all by clicking the ships drawn at the quay.
 - **Sea legs:** a company grows used to the sea (0-3), shown on its card: landsmen are sick and slow on planks. No separate skill tree; the captain's existing
   skills cover it, plus a shipmaster companion calling.
 - What the player can do at sea from day one with one small hull: carry cargo, hunt a corsair for a bounty, escort a merchant, fish a
@@ -299,8 +302,8 @@ first: harbour assault, then Naryn, Vespra and Tarn hulls, then the serpent.
 
 ## For the owner
 
-1. Where do a ship's men live ashore? Either (a) the crew is the ship's own, kept for good, and lands as one mixed company, or
-   (b) you fill crews from your land companies and the men go home to them ashore (`Unit.Home` already counts that way).
-   (Recommended: a. A ship is a company, so its men, veterans and honours stay with it.)
+1. When a ship company lands, does it march and fight ashore as one more mixed company, or stay with the ship? (Recommended: it
+   lands and fights; it is a company.) Do ships take company slots? (Recommended: no, their own limit of 10, or a fleet leaves no room
+   for a land army.)
 2. Fights at sea for a captain with no ships: passage ships get attacked too, and you fight on a hired cog? (Recommended: yes, rarely, once NV7 is in.)
 3. May an AI realm take a coastal seat wholly by sea? (Recommended: yes, castles only, towns need an army ashore.)
