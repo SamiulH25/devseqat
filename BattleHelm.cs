@@ -50,7 +50,8 @@ public partial class Battle
 
     /// While you steer, her heading and drive are yours instead of her order's.
     (Vector2 Heading, float Throttle)? Helmed(Vessel v) =>
-        AtHelm && Player.Vessel == v ? (Vessel.Rotate(v.Forward, helmSteer * 0.9f), MathF.Max(helmThrottle, helmSteer != 0 ? 0.2f : 0)) : null;
+        AtHelm && Player.Active && Player.Vessel == v
+            ? (Vessel.Rotate(v.Forward, helmSteer * 0.9f), MathF.Max(helmThrottle, helmSteer != 0 ? 0.2f : 0)) : null;
 
     /// The first time you stand on an enemy's deck, those who came with you take heart.
     void FirstAcross()

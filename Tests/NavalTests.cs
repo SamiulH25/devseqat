@@ -235,6 +235,7 @@ public static partial class SelfTest
     {
         var cfg = QuickBattleConfig.FromPreset("SEA FIGHT", 11);
         var (seed, mine, theirs, opts) = cfg.Build();
+        foreach (var s in opts.Naval!.Ships) if (s.Team == 1) s.Y = 150; // out of bowshot while the helm is tried
         var b = new Battle(seed, mine, theirs, opts);
         b.StartRecording(seed);
         var flag = b.Flagship!;
