@@ -231,6 +231,28 @@ public static partial class SelfTest
         Check(rec.Frames.Any(f => f.ShipOrders != null) && Where(b) == Where(again), "a sea fight with orders does not replay exactly");
     }
 
+    static void SeaBoards()
+    {
+        var (seed, mine, theirs, opts) = QuickBattleConfig.FromPreset("SEA FIGHT", 777).Build();
+        foreach (var v in new Battle(seed, mine, theirs, opts).Vessels)
+            Check(v.Complement.Any(u => u.Ammo > 0), $"{v.Name} has no bows aboard");
+        foreach (var order in new[] { SeaOrder.Board, SeaOrder.Ram })
+            for (int i = 0; i < 3; i++)
+            {
+                var b = new Battle(seed, mine, theirs, opts) { NoVictory = true };
+                Vessel a = b.Vessels[i], foe = b.Vessels[4];
+                b.OrderShip(a, order, foe);
+                bool hooked = false;
+                for (int t = 0; t < 60 * 60 && !hooked; t++)
+                {
+                    b.Input = new PlayerInput { Facing = 0 };
+                    b.Update(1 / 60f);
+                    hooked = b.Linked(a, foe);
+                }
+                Check(hooked, $"{a.Name} sent to {order} {foe.Name} never got a plank across");
+            }
+    }
+
     static void SeaCaptain()
     {
         var cfg = QuickBattleConfig.FromPreset("SEA FIGHT", 11);

@@ -77,7 +77,9 @@ sealed partial class Hud
         TextC((SeaShips == 1 && SeaLead != null ? SeaLead.Name.ToUpperInvariant() : $"{SeaShips} SHIPS") + foe, W / 2f, seaButtons[0].R.Y - U(26), Gold, 1);
         TextC("RIGHT-CLICK AN ENEMY SHIP TO BOARD HER, OR WATER TO SAIL THERE", W / 2f, seaButtons[0].R.Y - U(13), Dim, 1);
         if (SeaLead is not { Squad: { } crew } v1 || !Command) return;
-        var card = new Rectangle(player.Right + U(8), H - U(86), U(230), U(76));
+        var kinds = crew.Units.Where(u => u.Active).GroupBy(u => u.Type).OrderByDescending(g => g.Count()).Take(6).ToList();
+        int ch = U(80) + kinds.Count * U(12);
+        var card = new Rectangle(U(10), H - ch - U(104), U(230), ch); // above the captain plate, clear of the order bar
         Panel(card, Gold);
         Text(v1.Name.ToUpperInvariant(), card.X + U(8), card.Y + U(7), Color.White, 1);
         Text($"HULL {v1.Hp / v1.Def.Hp * 100:0}%", card.X + U(8), card.Y + U(22), Dim, 1);
@@ -86,5 +88,7 @@ sealed partial class Hud
         Bar(new Rectangle(card.X + U(90), card.Y + U(37), U(130), U(5)), v1.CrewShare, HorseCol);
         Text($"FIGHTING MEN {crew.Alive}/{crew.StartCount}", card.X + U(8), card.Y + U(50), Dim, 1);
         Text(SeaWord(v1.Order), card.X + U(8), card.Y + U(63), Gold, 1);
+        for (int i = 0; i < kinds.Count; i++)
+            Text($"{kinds[i].Count()} {kinds[i].Key.Name.ToUpperInvariant()}{(kinds[i].Key.Ammo > 0 ? " (SHOOTS)" : "")}", card.X + U(8), card.Y + U(78) + i * U(12), Color.White, 1);
     }
 }

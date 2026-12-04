@@ -163,8 +163,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleBanner.cs (120 lines)
 - **Battle** (class, L10): SetupBanner:24, UpdateBanner:33, BannerFalls:57, RaiseBanner:69, LastStand:86, UpdateLastStand:100
 
-## BattleBoarding.cs (229 lines)
-- **Battle** (class, L7): Gap:13, Linked:19, Grappled:26, Grapples:28, CutFree:64, Unlash:82, RailStops:112, Colours:122, TakeDecks:145, Surrender:160, Strike:167, Escapes:189, LoseOverboard:203, FellDead:219
+## BattleBoarding.cs (231 lines)
+- **Battle** (class, L7): Gap:13, Linked:19, Grappled:26, Grapples:28, CutFree:66, Unlash:84, RailStops:114, Colours:124, TakeDecks:147, Surrender:162, Strike:169, Escapes:191, LoseOverboard:205, FellDead:221
 
 ## BattleBout.cs (32 lines)
 - **Battle** (class, L6): UpdateBout:8, Reach:25, Out:27
@@ -318,8 +318,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **StandingRule** (enum, L10)
 - **Battle** (class, L13): RulesFor:19, RuleText:23, RuleTag:30, StepOf:36, StepDone:40, UpdateOrders:51, KeepRule:66
 
-## BattleRam.cs (75 lines)
-- **Battle** (class, L6): Touches:11, Collide:18, Ram:36, Hurt:66
+## BattleRam.cs (87 lines)
+- **Battle** (class, L6): Touches:11, Collide:18, LayAboard:41, Ram:46, Hurt:78
 
 ## BattleRanks.cs (271 lines)
 - **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:57, CloseFiles:69, Ranked:102, Close:106, Overwhelms:151, NearestFoe:154, FootGap:169, Lunge:176, Footing:179, FightFromRanks:186, Guard:231, RankError:249, Intermix:259
@@ -1171,7 +1171,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Posts.cs (173 lines)
 - **Hud** (class, L9): ZonesShown:29, ZoneAt:32, PostZones:51, PostLabel:94, DragGhost:109
 
-## Hud.Sea.cs (90 lines)
+## Hud.Sea.cs (94 lines)
 - **Hud** (class, L7): SeaButtonAt:14, SeaPlateAt:15, LayoutSea:19, SeaWord:28, SeaMinimap:30, DrawSea:42
 
 ## Hud.Siege.cs (185 lines)
@@ -1479,7 +1479,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **QuickSideConfig** (class, L9): Clone:26
 - **QuickBattleConfig** (class, L35): readonly:71, FromPreset:112, FromDuel:196, ParseDuelEnv:207, ParseArenaEnv:224, PickDuelTroop:292, FactionName:311, PaletteOf:318, CultureOf:324, BuildArmy:399, ForceDivide:424
 
-## QuickBattleConfig.Sea.cs (66 lines)
+## QuickBattleConfig.Sea.cs (75 lines)
 - **QuickBattleConfig** (class, L6)
 
 ## QuickBattleScreen.cs (548 lines)
@@ -1674,8 +1674,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (279 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:143, Mage:171, LandCompaniesUnchanged:173, SeaColoursStrike:184, ShipsComeFree:203, SeaReplayExact:217, SeaCaptain:234, SeaFleetsFinish:267
+## Tests/NavalTests.cs (301 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:143, Mage:171, LandCompaniesUnchanged:173, SeaColoursStrike:184, ShipsComeFree:203, SeaReplayExact:217, SeaBoards:234, SeaCaptain:256, SeaFleetsFinish:289
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

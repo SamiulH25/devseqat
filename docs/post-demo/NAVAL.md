@@ -325,6 +325,10 @@ ring, deployment, marks on the water), `Hud.Sea.cs` (ship plates, wind, ring and
 - Right-click a foe: board her. The bar (BOARD, RAM, SHOOT, BURN, PASS CLOSE, HOLD, FLEE) changes how. Right-click water:
   sail there, keeping places. Right-click your own unchosen ship: lash to her.
 - The fight opens in the command view, with the fleets 105 m apart.
+- Second play (2026-12-04): ships circled alongside without hooking, so BOARD now steers straight in, hooks from 10 m and
+  fends the hulls apart before the plank drops. A RAM that touches goes on to board. Rams hit from 1.5 m/s, about twice as
+  hard, with a crash. The quick battle deals each troop type evenly over the ships, so every ship has bows; the ship card
+  lists who is aboard.
 - Your captain starts on the first ship. The use key at the stern takes the helm (forward/back drive, left/right steer);
   the ship keeps her last order when you leave it. The first time you stand on a foe's deck your people take heart.
 - Your ships take no orders from the AI, but their people post themselves: repel boarders, hold the plank, cross when the

@@ -225,7 +225,7 @@ public partial class Battle
             case SeaOrder.Board or SeaOrder.Lash when foe != null:
                 float gap = Gap(v, foe);
                 aim = foe.Pos + foe.Forward * foe.Speed * 3;
-                if (gap < 14) { aim = v.Pos + foe.Forward * MathF.Sign(Vector2.Dot(v.Forward, foe.Forward) + 0.001f) * 30 + Unit1(foe.Pos - v.Pos) * 8; throttle = gap < 5 ? 0.15f : 0.5f; }
+                if (gap < 12) { aim = foe.Pos; throttle = gap < 4 ? 0.15f : 0.6f; }
                 break;
             case SeaOrder.Shoot or SeaOrder.Burn when foe != null:
                 float want = v.Order == SeaOrder.Burn ? 26 : 38, d = Vector2.Distance(v.Pos, foe.Pos);

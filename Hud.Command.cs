@@ -48,7 +48,7 @@ sealed partial class Hud
         var waiting = B.ReservesOf(0);
         int pending = B.CallUpsOf(0).Count(), chips = Math.Min(8, waiting.Count + pending);
         int rows = Math.Max(1, (chips + 1) / 2), h = U(30) + rows * U(18);
-        tray = new Rectangle(player.X, player.Y - h - U(6), player.Width, h);
+        tray = B.AtSea ? Rectangle.Empty : new Rectangle(player.X, player.Y - h - U(6), player.Width, h); // no reserves at sea
         int cw = (tray.Width - U(14)) / 2;
         for (int i = 0; i < Math.Min(chips, waiting.Count); i++)
             reserveChips.Add((new Rectangle(tray.X + U(6) + i % 2 * (cw + U(2)), tray.Y + U(18) + i / 2 * U(18), cw, U(15)), i));

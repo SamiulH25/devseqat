@@ -5,7 +5,7 @@ namespace Ironfield;
 /// Hull against hull (docs/post-demo/NAVAL.md NV2): speed and angle make a ram; a pass alongside shears oars.
 public partial class Battle
 {
-    public const float RamSpeed = 2.2f, RamDamage = 28;
+    public const float RamSpeed = 1.5f, RamDamage = 60;
     static readonly Vector2[] Outline = { new(1, 0), new(0.6f, 1), new(0.6f, -1), new(0, 1), new(0, -1), new(-0.6f, 1), new(-0.6f, -1), new(-1, 0) };
 
     static int Touches(Vessel a, Vessel b)
@@ -27,10 +27,20 @@ public partial class Battle
                 if (ab < 0 && ba < 0) continue;
                 if (ab == 0 && a.RamReady <= 0) Ram(a, b);
                 else if (ba == 0 && b.RamReady <= 0) Ram(b, a);
-                var apart = Unit1(b.Pos - a.Pos) * 3 * dt;
+                LayAboard(a, b);
+                LayAboard(b, a);
+                a.Speed *= 1 - MathF.Min(1, dt); // timber on timber takes the way off them
+                b.Speed *= 1 - MathF.Min(1, dt);
+                var apart = Unit1(b.Pos - a.Pos) * 4 * dt;
                 if (!a.Sunk && !Linked(a)) Carry(a, a.Pos - apart, a.Yaw);
                 if (!b.Sunk && !Linked(b)) Carry(b, b.Pos + apart, b.Yaw);
             }
+    }
+
+    /// A ship that has run into the one she was sent to ram goes on to board her.
+    void LayAboard(Vessel v, Vessel struck)
+    {
+        if (v.Order == SeaOrder.Ram && v.Target == struck && v.Team != struck.Team && v.Squad != null) v.Order = SeaOrder.Board;
     }
 
     void Ram(Vessel by, Vessel into)
@@ -45,6 +55,7 @@ public partial class Battle
             by.Oars *= 0.8f;
             Hurt(into, closing * 6, SeaWay.Ram);
             Log($"{by.Name} shears the oars of {into.Name}.");
+            Sound(Cue.Crash, by.Pos);
         }
         else
         {
@@ -52,6 +63,7 @@ public partial class Battle
             Hurt(into, blow, SeaWay.Ram);
             Hurt(by, blow * 0.15f, SeaWay.Ram);
             Log($"{by.Name} rams {into.Name}.");
+            Sound(Cue.Ram, by.World(new(by.HalfLength, 0)), priority: true);
             foreach (var u in Units)
                 if (u.Active && u.Vessel == into && !u.IsPlayer && rng.NextSingle() < 0.5f)
                 {

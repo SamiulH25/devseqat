@@ -37,15 +37,24 @@ public sealed partial class QuickBattleConfig
                     Y = team == 0 ? -70 : 35, Yaw = team == 0 ? MathHelper.PiOver2 : -MathHelper.PiOver2,
                 });
             // the side's host, dealt round the ships so that each carries a mix
-            int men = Math.Clamp(side.MenAShip, 10, 65) * ships;
+            var room = fleet.Select(s => Math.Min(Math.Clamp(side.MenAShip, 10, 65), Hulls.Get(s.Hull).Hold)).ToArray();
+            int men = room.Sum();
             var host = side.Custom && side.Companies.Count > 0 ? side.Companies : BuildFactionCompanies(side.Faction, men, side.Tier, new Random(Seed + team));
             var aboard = new List<(string Troop, int Company)>();
             for (int c = 0; c < host.Count; c++)
                 if (!Troops.Get(host[c].Troop).Huge)
                     for (int n = 0; n < host[c].Count && aboard.Count < men; n++) aboard.Add((host[c].Troop, c + 1));
+            // dealt one at a time to the ship with the smallest share of that kind, so bows and blades spread alike
+            var dealt = new List<(string Troop, int Company)>[ships];
+            for (int i = 0; i < ships; i++) dealt[i] = new();
+            foreach (var man in aboard)
+            {
+                int to = Enumerable.Range(0, ships).Where(i => dealt[i].Count < room[i])
+                    .OrderBy(i => (dealt[i].Count(m => m == man) + 0.5f) / room[i]).ThenBy(i => (float)dealt[i].Count / room[i]).First();
+                dealt[to].Add(man);
+            }
             for (int i = 0; i < ships; i++)
-                fleet[i].Men = aboard.Where((_, n) => n % ships == i).GroupBy(a => a)
-                    .Select(g => new CrewSpec { Troop = g.Key.Troop, Company = g.Key.Company, Count = g.Count() }).ToList();
+                fleet[i].Men = dealt[i].GroupBy(a => a).Select(g => new CrewSpec { Troop = g.Key.Troop, Company = g.Key.Company, Count = g.Count() }).ToList();
             spec.Ships.AddRange(fleet);
         }
         var none = new ArmySpec("fleet", 0, new List<Company>());

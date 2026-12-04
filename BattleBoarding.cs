@@ -6,7 +6,7 @@ namespace Ironfield;
 /// when her stern is held and her crew's nerve is gone, not when her last man dies.
 public partial class Battle
 {
-    public const float HookReach = 7, HookTime = 6, CutTime = 4;
+    public const float HookReach = 10, HookTime = 6, CutTime = 4;
     readonly List<(Vessel A, Vessel B, float T)> grapples = new();
 
     /// The gap between two hulls' sides, metres.
@@ -48,8 +48,10 @@ public partial class Battle
             float gap = across.Length(), off = MathHelper.WrapAngle(a.Yaw - b.Yaw);
             if (MathF.Abs(off) > MathHelper.PiOver2) off = MathHelper.WrapAngle(off + MathF.PI);
             var to = gap > 2.5f ? b.Pos - across / gap * MathF.Min(1.8f * dt, gap - 2.5f) : b.Pos;
+            bool foul = Touches(a, b) >= 0 || Touches(b, a) >= 0;
+            if (foul) to = b.Pos + Unit1(b.Pos - a.Pos) * 3 * dt;
             Carry(b, to, b.Yaw + MathHelper.Clamp(off, -0.3f * dt, 0.3f * dt));
-            if (t < HookTime || Gap(a, b) > 4.5f) continue;
+            if (t < HookTime || foul || Gap(a, b) > 4.5f) continue;
             onA = a.Clamp(b.Pos);
             var onB = b.Clamp(onA);
             onA = a.Clamp(onB);
