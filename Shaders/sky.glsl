@@ -124,13 +124,13 @@ void main()
             // Subtle snow/mist highlight on highest ridges
             mtnCol = mix(mtnCol, Horizon * 1.05, smoothstep(0.75, 1.0, peak) * 0.30);
             float mtnEdge = smoothstep(mtnH, mtnH - 0.004, h);
-            col = mix(col, mtnCol, mtnEdge * 0.88);
+            col = mix(col, mtnCol, mtnEdge * 0.88 * smoothstep(-0.012, 0.022, h));
         }
         if (h < hillH)
         {
             vec3 hillCol = mix(Horizon * 0.64, Horizon * 0.72 + SunColor * 0.12, sunSide * 0.5);
             float hillEdge = smoothstep(hillH, hillH - 0.003, h);
-            col = mix(col, hillCol, hillEdge * 0.92);
+            col = mix(col, hillCol, hillEdge * 0.7 * smoothstep(-0.004, 0.016, h));
         }
     }
 

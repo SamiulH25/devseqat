@@ -419,6 +419,39 @@
       }
       for (const y of [y0 + 0.1, y0 + 0.5 * big]) tube([[0, y, z0 + 0.1], [0, y + 0.12, z0 + 0.12]], 0.3 * big, 'gold', { sides: 10, tex: 'carve' });
     };
+    // carved and gilded beasts for the stems that carry no dragon: a lion for the cogs, an eagle for the southern peoples
+    const beastHead = (kind) => {
+      const z0 = HL + E - 0.05, y0 = tipY + 0.15, s = Math.max(1, Math.min(1.35, h.length / 28));
+      const P = (x, y, z) => [x * s, y0 + y * s, z0 + z * s];
+      tube([P(0, -0.5, -0.1), P(0, 0.35, 0.15), P(0, 0.95, 0.2), P(0, 1.35, 0.4)], [0.24, 0.26, 0.2, 0.2].map(r => r * s), kind === 'lion' ? 'gold' : 'plankDark', { sides: 10, tex: 'scales' });
+      for (const y of [0.1, 0.55]) tube([P(0, y, 0.07 + y * 0.12), P(0, y + 0.1, 0.09 + y * 0.12)], 0.3 * s, 'red', { sides: 10, tex: 'carve' });
+      if (kind === 'lion') {
+        for (let i = 0; i < 12; i++) { // the mane, a ruff of carved locks
+          const a = i / 12 * Math.PI * 2;
+          tube([P(Math.cos(a) * 0.17, 1.42 + Math.sin(a) * 0.17, 0.34), P(Math.cos(a) * 0.46, 1.42 + Math.sin(a) * 0.46, 0.12)], [0.14 * s, 0.02], i % 2 ? 'gold' : 'clay', { sides: 6, tex: 'carve' });
+        }
+        ball(P(0, 1.45, 0.42), 0.27 * s, 'gold', { tex: 'carve' });
+        tube([P(0, 1.42, 0.55), P(0, 1.38, 0.9)], [0.17 * s, 0.11 * s], 'gold', { sides: 8, tex: 'carve' }); // muzzle
+        tube([P(0, 1.22, 0.5), P(0, 1.12, 0.84)], [0.12 * s, 0.07 * s], 'gold', { sides: 8 });            // jaw
+        tube([P(0, 1.27, 0.62), P(0, 1.2, 0.96)], [0.05 * s, 0.02], 'red', { sides: 5, tex: 'paint' });   // tongue
+        ball(P(0, 1.47, 0.93), 0.07 * s, 'black', { tex: 'plain' });
+        for (const k of [-1, 1]) {
+          ball(P(k * 0.16, 1.56, 0.62), 0.055 * s, 'eye', { tex: 'plain' });
+          tube([P(k * 0.17, 1.66, 0.38), P(k * 0.25, 1.88, 0.34)], [0.09 * s, 0.01], 'gold', { sides: 6 });
+          rod(P(k * 0.07, 1.31, 0.83), P(k * 0.07, 1.2, 0.84), 0.025 * s, 'bone', {}, 0.004);
+          // forepaws gripping the stem
+          tube([P(k * 0.2, 0.45, 0.15), P(k * 0.3, 0.3, 0.55), P(k * 0.3, 0.05, 0.62)], [0.11 * s, 0.09 * s, 0.1 * s], 'gold', { sides: 7, tex: 'carve' });
+        }
+      } else {
+        ball(P(0, 1.45, 0.45), 0.25 * s, 'white', { tex: 'carve' });
+        tube([P(0, 1.48, 0.62), P(0, 1.45, 0.88), P(0, 1.28, 0.98), P(0, 1.14, 0.94)], [0.14, 0.1, 0.06, 0.008].map(r => r * s), 'gold', { sides: 7 }); // hooked beak
+        for (const k of [-1, 1]) {
+          ball(P(k * 0.17, 1.55, 0.6), 0.05 * s, 'black', { tex: 'plain' });
+          for (let i = 0; i < 6; i++) // wings swept back along the bow
+            tube([P(k * 0.2, 0.75 - i * 0.07, 0.1), P(k * (0.62 + i * 0.05), 1.5 - i * 0.24, -0.55 - i * 0.2)], [0.12 * s, 0.015], i % 2 ? 'gold' : 'clay', { sides: 6, tex: 'carve' });
+        }
+      }
+    };
     const finial = (e, mat) => { spiral(e * (HL + E - 0.25), tipY + 0.25, 0.55, 1.4, e, mat, 0.15); ball([0, tipY + 0.82, e * (HL + E - 0.25)], 0.12, 'gold', { tex: 'iron' }); };
     const lantern = (x, y, z) => {
       rod([x, y - 0.9, z], [x, y, z], 0.05, 'iron', { tex: 'iron' });
@@ -434,15 +467,10 @@
       }
       const big = h.id === 'great_drake' ? 1.4 : h.id === 'longship' ? 1.1 : 0.85;
       dragon(big);
-      if (h.id === 'great_drake') for (const k of [-1, 1]) { // a webbed wing standing off each bow
-        const z = HL * 0.86, x = k * (halfAt(z) + 0.25), root = [x, D + sheer(z) + 0.1, z];
-        const tips = [[0.5, 3.0, -0.9], [0.9, 2.5, -2.4], [1.1, 1.6, -3.6], [1.0, 0.5, -4.2]].map(t => add(root, [k * t[0], t[1], t[2]]));
-        for (let i = 0; i + 1 < tips.length; i++) {
-          const dip = lerp(root, lerp(tips[i], tips[i + 1], 0.5), 0.72); // the web scalloped between the ribs
-          for (const [a, b] of [[tips[i], dip], [dip, tips[i + 1]]]) for (const off of [-0.025, 0.025])
-            poly([add(root, [off, 0, 0]), add(a, [off, 0, 0]), add(b, [off, 0, 0])], 'red', add(root, [-off * 40, 0, 0]), { tex: 'carve' });
-        }
-        for (const t of tips) tube([root, t], [0.11, 0.03], 'gold', { sides: 6, tex: 'carve' });
+      if (h.id === 'great_drake') for (const k of [-1, 1]) { // her flanks scaled in gold and red, her tail forked
+        for (let z = -HL * 0.8, n = 0; z <= HL * 0.8; z += 0.62, n++)
+          poly([side(z - 0.34, 0.9, k, 0.1), side(z + 0.34, 0.9, k, 0.1), side(z, 0.66, k, 0.13)], n % 2 ? 'gold' : 'red', [0, D, z], { tex: 'carve' });
+        tube([[0, tipY + 0.2, -(HL + E) + 0.1], [k * 0.5, tipY + 1.1, -(HL + E) - 0.45], [k * 0.85, tipY + 1.75, -(HL + E) - 0.2]], [0.17, 0.1, 0.01], 'gold', { sides: 7, tex: 'scales' });
       }
       spiral(-(HL + E - 0.15), tipY + 0.35, 0.62 * big, 1.35, -1, 'plankDark', 0.2 * big);
       for (const t of [0.3, 0.55, 0.8]) ball([0, tipY + 0.35 + 1.3 * big * t, -(HL + E) + 0.2], 0.09, 'gold', { tex: 'iron' });
@@ -516,7 +544,7 @@
       house(-HL * 0.93, -HL * 0.66, aft);
       if (h.id === 'castled_cog') for (const k of [-1, 1]) turret(k * (halfAt(-HL * 0.9) + 0.35), aft, -HL * 0.93);
       lantern(0, aft + 1.9, -HL - E * 0.45);
-      finial(1, 'plankDark');
+      beastHead('lion');
       for (const k of [-1, 1]) for (let z = -HL * 0.55; z <= HL * 0.55; z += 2.1) // the frames standing proud of a cog's side
         tube([side(z, 0.24, k, 0.05), side(z, 0.52, k, 0.07), side(z, 0.8, k, 0.07)], 0.09, 'spar', { sides: 5 });
     }

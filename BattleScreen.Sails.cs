@@ -179,11 +179,11 @@ sealed partial class BattleScreen
     /// Whether this cloth of her sail is dyed in the side's colour: each build of ship cuts her canvas her own way.
     bool Painted(string hull, int i, int j) => hull switch
     {
-        "karve" => (i / 2 + j / 2) % 2 == 0,                                                   // chequered
-        "great_drake" => (i + j) / 2 % 2 == 0,                                                 // slanting bands
+        "karve" => j % SailRows < SailRows / 3 || j >= SailRows - SailRows / 3,                 // head and foot dyed
+        "great_drake" => i < SailCols / 4 || i >= SailCols - SailCols / 4,                      // broad dyed leeches
         "cog" => !(Math.Abs(i - (SailCols - 1) / 2f) < 1 || j == SailRows / 2),                // her colour with a pale cross
         "castled_cog" => i < SailCols / 2 != j < SailRows / 2,                                 // quartered
-        "balinger" => j / 2 % 2 == 0,                                                          // barred
+        "balinger" => j < SailRows / 2,                                                          // party: dark over pale
         _ => i / 2 % 2 == 0,                                                                   // striped
     };
 
@@ -215,30 +215,6 @@ sealed partial class BattleScreen
                     units3D.Add(V(r, k)); units3D.Add(V(r + 1, k)); units3D.Add(V(r + 1, k + 1));
                     units3D.Add(V(r, k)); units3D.Add(V(r + 1, k + 1)); units3D.Add(V(r, k + 1));
                 }
-    }
-
-    /// A carved device at her stem head: the finial of her banner, gilded and large (none if the banner has none).
-    void Figurehead(Vessel v)
-    {
-        if (BannerAtlas.Now is not { } atlas) return;
-        var cell = atlas.Get(v.Squad is { } crew ? battle.ArmsOf(crew) : battle.SideArms(v.Team));
-        if (cell.Design.Finial == "none") return;
-        var stem = v.World(new(v.HalfLength + 1.1f, 0));
-        float size = 1.2f + v.HalfBeam * 0.18f, low = v.DeckHeight(v.World(new(v.HalfLength, 0))) + 1.1f;
-        Vector2 way = v.Forward, across = new(-v.Forward.Y, v.Forward.X);
-        var n = new Vector3(across.X, 0.3f, across.Y);
-        n.Normalize();
-        const int Layers = 4;
-        for (int layer = -Layers; layer <= Layers; layer++) // cut deep as carved timber: faces bright, the thickness shaded
-        {
-            var shift = across * layer * 0.055f;
-            byte tone = (byte)(Math.Abs(layer) == Layers ? 255 : 150);
-            Vector3 P(float s, float up) => new(stem.X + shift.X + way.X * s * size / 2, low + up * size, stem.Y + shift.Y + way.Y * s * size / 2);
-            VertexPNCT V(float s, float up) => new(P(s, up), layer < 0 ? -n : n, new Color(tone, tone, tone, (byte)0), cell.FinialUV((s + 1) / 2, 1 - up));
-            units3D.Add(V(-1, 0)); units3D.Add(V(1, 0)); units3D.Add(V(1, 1));
-            units3D.Add(V(-1, 0)); units3D.Add(V(1, 1)); units3D.Add(V(-1, 1));
-        }
-        Beam3D(new(stem.X, low - 0.7f, stem.Y), new(stem.X, low + size * 0.2f, stem.Y), 0.17f, new Color(74, 50, 32, 0)); // its post
     }
 
     /// A stern lantern: an iron cage and its light, lit once the dark comes on (the light itself: SetTorches).

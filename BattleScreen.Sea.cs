@@ -76,7 +76,7 @@ sealed partial class BattleScreen
         seen = new BoundingFrustum(view * proj);
         Hulls3D();
         foreach (var v in battle.Vessels)
-            if (v.Afloat && InView(v)) { Stairs3D(v); Oars3D(v, sea); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
+            if (v.Afloat && InView(v)) { Stairs3D(v); Oars3D(v, sea); Scars3D(v); Rig3D(v); Lantern(v); }
         DrawBoarding(sea);
         DrawMounts();
         DrawCoast();

@@ -151,23 +151,27 @@ sealed partial class BattleScreen
     {
         if (battle.Sea is not { } sea) return;
         float now = battle.Time;
-        int n = 0;
         foreach (var line in surf)
-            for (int i = 0; i + 1 < line.Length; i++)
+            for (int ribbon = 0; ribbon < 2; ribbon++) // the wave on the sand and the one behind it
             {
-                Vector2 a = line[i], along = line[i + 1] - a;
-                if (Vector2.DistanceSquared(a, focusAt) > 190 * 190) continue;
-                var off = Vector2.Normalize(new Vector2(-along.Y, along.X));
-                for (int k = 0; k < 26; k++, n++)
+                (Vector3 In, Vector3 Out) At(int i)
                 {
-                    float dice = n * 0.61803f % 1, other = n * 0.41421f % 1;
-                    float run = MathF.Sin(now * 0.9f + a.X * 0.09f + a.Y * 0.07f + dice * 1.4f); // the wave coming in
-                    if (other * 1.5f - 0.9f > run) continue;
-                    var at = a + along * dice + off * ((other - 0.5f) * 2.6f + run * 1.3f);
-                    var foot = new Vector3(at.X, MathF.Max(0.1f, sea.Height(at, now)) + 0.28f, at.Y);
-                    float size = 0.1f + 0.45f * other * other;
-                    Vector3 x = new(size, 0, size * (dice - 0.5f)), z = new(size * (other - 0.5f), 0, size * 0.7f);
-                    Quad3D(foot - x, foot - z, foot + x, foot + z, Vector3.UnitY, Color.Lerp(FoamCol, SeaCrestCol, 0.1f + 0.5f * dice));
+                    Vector2 here = line[i], along = line[Math.Min(i + 1, line.Length - 1)] - line[Math.Max(i - 1, 0)];
+                    var off = Vector2.Normalize(new Vector2(-along.Y, along.X));
+                    if (sea.Height(here, now) > 100) off = -off;
+                    float run = MathF.Sin(now * 0.9f + here.X * 0.09f + here.Y * 0.07f + ribbon * 2.4f);
+                    float ragged = MathF.Sin(here.X * 1.7f + here.Y * 2.3f + now) * MathF.Sin(here.X * 0.53f - here.Y * 0.71f);
+                    var mid = here + off * (run * 0.9f + ragged * 0.35f + (ribbon - 0.5f) * 1.7f);
+                    float half = MathF.Max(0, 0.16f + ragged * 0.2f + run * 0.12f - ribbon * 0.06f);
+                    Vector3 P(Vector2 p) => new(p.X, MathF.Max(0.1f, sea.Height(p, now)) + 0.2f, p.Y);
+                    return (P(mid - off * half), P(mid + off * half));
+                }
+                if (Vector2.DistanceSquared(line[line.Length / 2], focusAt) > 400 * 400) continue;
+                for (int i = 0; i + 1 < line.Length; i++)
+                {
+                    if (Vector2.DistanceSquared(line[i], focusAt) > 190 * 190) continue;
+                    var (a, b) = (At(i), At(i + 1));
+                    Quad3D(a.In, b.In, b.Out, a.Out, Vector3.UnitY, Color.Lerp(FoamCol, SeaCrestCol, 0.3f + 0.25f * ribbon));
                 }
             }
     }

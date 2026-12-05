@@ -145,10 +145,16 @@ sealed partial class BattleScreen
         Vector2[] pts = { new(1, 0.5f), new(0.55f, 1.25f), new(-0.55f, 1.25f), new(-1, 0.5f), new(-1, -0.5f), new(-0.55f, -1.25f), new(0.55f, -1.25f), new(1, -0.5f) };
         Vector3 P(Vector2 f)
         {
-            var q = v.World(new(f.X * (v.HalfLength + 1.5f), f.Y * v.HalfBeam));
-            return new(q.X, v.DeckHeight(q) + 0.3f, q.Y);
+            var q = v.World(new(f.X * (v.HalfLength + 2.5f), f.Y * (v.HalfBeam + 0.6f)));
+            return new(q.X, battle.Sea!.Height(q, battle.Time) + 0.25f, q.Y);
         }
-        for (int i = 0; i < pts.Length; i++) Band(P(pts[i]), P(pts[(i + 1) % pts.Length]), c, width);
+        // short strokes at bow and stern and along the waist: a mark, not a fence round her
+        for (int i = 0; i < pts.Length; i++)
+        {
+            Vector3 a = P(pts[i]), b = P(pts[(i + 1) % pts.Length]);
+            Band(a, Vector3.Lerp(a, b, 0.28f), c * 0.7f, width * 0.6f);
+            Band(Vector3.Lerp(a, b, 0.72f), b, c * 0.7f, width * 0.6f);
+        }
     }
 
     void FrameFleet()
