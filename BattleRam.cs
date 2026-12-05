@@ -17,7 +17,7 @@ public partial class Battle
 
     void Collide(float dt)
     {
-        foreach (var v in Vessels) v.RamReady = MathF.Max(0, v.RamReady - dt);
+        foreach (var v in Vessels) (v.RamReady, v.KnockReady) = (MathF.Max(0, v.RamReady - dt), MathF.Max(0, v.KnockReady - dt));
         for (int i = 0; i < Vessels.Count; i++)
             for (int j = i + 1; j < Vessels.Count; j++)
             {
@@ -25,8 +25,13 @@ public partial class Battle
                 if (a.Escaped || b.Escaped || Vector2.DistanceSquared(a.Pos, b.Pos) > (a.HalfLength + b.HalfLength + 1) * (a.HalfLength + b.HalfLength + 1) || Grappled(a, b)) continue;
                 int ab = Touches(a, b), ba = Touches(b, a);
                 if (ab < 0 && ba < 0) continue;
+                Vector2 drive = a.Forward * a.Speed + a.Slip - b.Forward * b.Speed - b.Slip;
+                float closing = Vector2.Dot(drive, Unit1(b.Pos - a.Pos));
                 if (ab == 0 && a.RamReady <= 0) Ram(a, b);
                 else if (ba == 0 && b.RamReady <= 0) Ram(b, a);
+                // any other touch that has way on it: a bump, or sides grinding past
+                if (closing > 0.5f || drive.Length() > 1.5f)
+                    Knocked(SeaKnockKind.Bump, (a.Clamp(b.Pos) + b.Clamp(a.Pos)) / 2, Unit1(drive), MathF.Max(closing, drive.Length() * 0.4f), a, b);
                 LayAboard(a, b);
                 LayAboard(b, a);
                 Shove(a, b);
@@ -61,15 +66,49 @@ public partial class Battle
         }
     }
 
+    /// Shots only: both hulls cut loose, the rammer set a few metres off the other's side, driving.
+    public void StageRam(Vessel by, Vessel into)
+    {
+        Unlash(by); Unlash(into);
+        var side = new Vector2(-into.Forward.Y, into.Forward.X);
+        var from = into.Pos + side * (into.HalfBeam + by.HalfLength + 4);
+        Carry(by, from, MathF.Atan2(-side.Y, -side.X));
+        (by.Speed, by.Slip, by.RamReady, into.RamReady, into.Speed, into.Slip) = (9, default, 0, 0, 0, default);
+        Helm(by, SeaOrder.Ram, into, default);
+    }
+
     /// A ship that has run into the one she was sent to ram goes on to board her.
     void LayAboard(Vessel v, Vessel struck)
     {
         if (v.Order == SeaOrder.Ram && v.Target == struck && v.Team != struck.Team && v.Squad != null) v.Order = SeaOrder.Board;
     }
 
-    /// A blow just struck, for the screen: where, how fast she came on, who by and into whom.
-    public readonly record struct RamHit(float At, Vector2 Where, float Closing, Vessel By, Vessel Into);
-    public readonly List<RamHit> RamHits = new();
+    public enum SeaKnockKind { Ram, Oars, Bump, Ground, Lash }
+
+    /// Timber just struck, for the screen: what kind, where, which way, how fast, by whom and into whom (aground: herself).
+    public readonly record struct SeaKnock(SeaKnockKind Kind, float At, Vector2 Where, Vector2 Dir, float Closing, Vessel By, Vessel Into);
+    public readonly List<SeaKnock> SeaKnocks = new();
+
+    /// Tell a knock to the screen and sound it. A hull grinding on says so only now and then; a ram and a lashing always do.
+    void Knocked(SeaKnockKind kind, Vector2 where, Vector2 dir, float closing, Vessel by, Vessel into)
+    {
+        bool always = kind is SeaKnockKind.Ram or SeaKnockKind.Oars or SeaKnockKind.Lash;
+        if (!always && (by.KnockReady > 0 || into.KnockReady > 0)) return;
+        by.KnockReady = into.KnockReady = 1.2f;
+        SeaKnocks.Add(new(kind, Time, where, dir, closing, by, into));
+        switch (kind)
+        {
+            case SeaKnockKind.Ram: Sound(Cue.Ram, where, priority: true); Sound(Cue.Crash, where, priority: true); Sound(Cue.Splash, where); break;
+            case SeaKnockKind.Oars: Sound(Cue.Crash, where, priority: true); Sound(Cue.ShieldSplinter, where); Sound(Cue.Scrape, where); break;
+            case SeaKnockKind.Ground: Sound(Cue.Scrape, where, priority: true); Sound(closing > 3 ? Cue.Crash : Cue.Hollow, where); Sound(Cue.Splash, where); break;
+            default:
+                Sound(Cue.Scrape, where);
+                if (closing > 1.2f) { Sound(Cue.Hollow, where); Sound(Cue.Splash, where); }
+                break;
+        }
+        // a hard bump rocks both hulls (a ram and a lashing rock them where they happen)
+        if (kind == SeaKnockKind.Bump && closing > 1.2f) (by.Jolt, into.Jolt) = (MathF.Min(0.06f, closing * 0.015f), -MathF.Min(0.06f, closing * 0.015f));
+    }
 
     void Ram(Vessel by, Vessel into)
     {
@@ -84,7 +123,7 @@ public partial class Battle
             by.Oars *= 0.8f;
             Hurt(into, closing * 6, SeaWay.Ram);
             Log($"{by.Name} shears the oars of {into.Name}.");
-            Sound(Cue.Crash, by.Pos);
+            Knocked(SeaKnockKind.Oars, into.Clamp(by.Pos), by.Forward, closing, by, into);
         }
         else
         {
@@ -92,11 +131,10 @@ public partial class Battle
             float blow = closing * closing * RamDamage * by.Def.Ram * MathHelper.Clamp(by.Def.Hp / into.Def.Hp, 0.6f, 2);
             into.Jolt = MathF.Min(0.22f, closing * 0.03f) * (into.Local(by.Pos).Y > 0 ? -1 : 1);
             by.Jolt = into.Jolt * 0.35f;
-            RamHits.Add(new(Time, by.World(new(by.HalfLength, 0)), closing, by, into));
             Hurt(into, blow, SeaWay.Ram);
             Hurt(by, blow * 0.15f, SeaWay.Ram);
             Log($"{by.Name} rams {into.Name}.");
-            Sound(Cue.Ram, by.World(new(by.HalfLength, 0)), priority: true);
+            Knocked(SeaKnockKind.Ram, by.World(new(by.HalfLength, 0)), by.Forward, closing, by, into); // after the blow: the screen asks if she is going down
             foreach (var u in Units)
                 if (u.Active && u.Vessel == into && !u.IsPlayer && rng.NextSingle() < 0.8f)
                 {

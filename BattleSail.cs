@@ -212,6 +212,7 @@ public partial class Battle
             if (Depth(to) <= Depth(v.Pos) + 1e-4f)
             {
                 if (MathF.Abs(v.Speed) > 3) v.Hp -= v.Speed * v.Speed * 4;
+                if (MathF.Abs(v.Speed) > 1) Knocked(SeaKnockKind.Ground, v.World(new(MathF.Sign(v.Speed) * v.HalfLength, 0)), v.Forward * MathF.Sign(v.Speed), MathF.Abs(v.Speed), v, v);
                 v.Speed = -0.4f * MathF.Sign(v.Speed);
                 v.Slip = Vector2.Zero;
                 v.Turn = 0;

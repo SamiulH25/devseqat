@@ -25,6 +25,8 @@ public enum Cue
     GravelStep, SnowCrunch, RecruitCheer, EquipBlade, EquipArmor, HorseTack, AnvilRing, WaxSeal, RiteDrum, FeastToast, ScrollUnroll,
     // Visceral kill-confirm audio layers
     KillCleave, KillBoss,
+    // war at sea: timber grinding on timber or shingle
+    Scrape,
 }
 
 public enum MusicTrack { None, Title, Creator, Map, Battle, Victory, Defeat, Deploy, Chronicle }

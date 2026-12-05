@@ -2,7 +2,8 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// What the water shows (docs/post-demo/NAVAL.md NV4): wakes, spray off the bows, and a ram's burst of foam and splinters.
+/// What the water shows (docs/post-demo/NAVAL.md NV4, NV5): wakes, spray off the bows, and what a knock of timber throws up:
+/// spray, rings on the water, planks and oars that tumble, splash down and float.
 /// Drawing only, on the screen's own dice; it goes into the men's pass with the sea.
 sealed partial class BattleScreen
 {
@@ -13,7 +14,11 @@ sealed partial class BattleScreen
     readonly List<Droplet> droplets = new();
     readonly Dictionary<Vessel, List<(Vector2 At, float Time)>> wakes = new();
     readonly Random seaDice = new(7);
-    int ramsSeen;
+    int knocksSeen;
+    struct Flotsam { public Vector3 Pos, Vel, Axis, Spin; public float Life, Length, Width; public bool Afloat; public Color Col; }
+    readonly List<Flotsam> flotsam = new();
+    readonly List<(Vector2 At, float Time, float Reach)> rings = new();
+    static readonly Color SandCol = new(176, 156, 112, 0), OarCol = new(160, 126, 82, 0);
     float seaFxAt;
     object? seaFxFor;
 
@@ -21,7 +26,7 @@ sealed partial class BattleScreen
 
     void Splash(Vector2 at, float y, Vector2 carry, int count, float force, Color col, float size = 0.16f)
     {
-        for (int i = 0; i < count && droplets.Count < 900; i++)
+        for (int i = 0; i < count && droplets.Count < 2400; i++)
             droplets.Add(new Droplet
             {
                 Pos = new(at.X + Spread(0.8f), y, at.Y + Spread(0.8f)),
@@ -33,10 +38,12 @@ sealed partial class BattleScreen
     /// Wakes, spray and what the last rams threw up, advanced by the battle's clock and drawn.
     void DrawSeaFx(Sea sea)
     {
-        if (seaFxFor != battle) { seaFxFor = battle; droplets.Clear(); wakes.Clear(); ramsSeen = 0; seaFxAt = battle.Time; }
+        if (seaFxFor != battle) { seaFxFor = battle; droplets.Clear(); wakes.Clear(); flotsam.Clear(); rings.Clear(); knocksSeen = 0; seaFxAt = battle.Time; }
         float now = battle.Time, dt = MathHelper.Clamp(now - seaFxAt, 0, 0.1f);
         seaFxAt = now;
-        for (; ramsSeen < battle.RamHits.Count; ramsSeen++) RamFelt(battle.RamHits[ramsSeen], sea);
+        for (; knocksSeen < battle.SeaKnocks.Count; knocksSeen++) KnockFelt(battle.SeaKnocks[knocksSeen], sea);
+        DrawRings(sea, now);
+        DrawFlotsam(sea, now, dt);
 
         foreach (var v in battle.Vessels)
         {
@@ -82,24 +89,154 @@ sealed partial class BattleScreen
             d.Pos += d.Vel * dt;
             if (d.Life <= 0 || d.Pos.Y < sea.Height(new(d.Pos.X, d.Pos.Z), now) - 0.3f) { droplets.RemoveAt(i); continue; }
             droplets[i] = d;
-            Beam3D(d.Pos, d.Pos + d.Vel * 0.08f + new Vector3(0, d.Size, 0), d.Size * 0.45f, d.Col); // a streak, not a block
+            float thin = MathF.Min(1, d.Life * 1.6f); // it breaks up as it falls
+            Beam3D(d.Pos, d.Pos + d.Vel * 0.06f + new Vector3(0, d.Size, 0), d.Size * 0.22f * thin, d.Col); // a streak, not a block
         }
     }
 
-    /// A ram: foam and splinters where the bow went in, the word of it across the screen, and a jolt if it was near you.
-    void RamFelt(Battle.RamHit hit, Sea sea)
+    /// A knock of timber: how much it throws up goes by its kind and how fast they met. Yours shakes the camera.
+    void KnockFelt(Battle.SeaKnock hit, Sea sea)
     {
         if (battle.Time - hit.At > 1) return;
-        float y = sea.Height(hit.Where, battle.Time) + 0.5f, hard = MathHelper.Clamp(hit.Closing / 6, 0.5f, 1);
-        Splash(hit.Where, y, hit.By.Forward * 2, (int)(260 * hard), 11 * hard, FoamCol, 0.6f);
-        Splash(hit.Where, y + 1, hit.By.Forward * 3, (int)(110 * hard), 9 * hard, SplinterCol, 0.45f);
+        float water = sea.Height(hit.Where, battle.Time), y = water + 0.5f, hard = MathHelper.Clamp(hit.Closing / 6, 0.2f, 1);
+        var dir = hit.Dir;
+        var across = new Vector2(-dir.Y, dir.X);
+        float shake = 0;
+        switch (hit.Kind)
+        {
+            case Battle.SeaKnockKind.Ram:
+                // a sheet thrown high, and a thick low burst of white water round the stem
+                Splash(hit.Where, y, dir * 2, (int)(500 * hard), 8 * hard, FoamCol, 0.26f);
+                Splash(hit.Where, y - 0.3f, dir, (int)(450 * hard), 4 * hard, FoamCol, 0.34f);
+                Splash(hit.Where, y + 1, dir * 3, (int)(120 * hard), 9 * hard, SplinterCol, 0.2f);
+                Throw(hit.Where, water + 1.4f, dir * 2, (int)(26 + 30 * hard), 7 * hard + 2, 1.4f, 0.09f, SplinterCol);
+                rings.Add((hit.Where, battle.Time, 16 * hard));
+                rings.Add((hit.Where, battle.Time + 0.25f, 10 * hard));
+                shake = 0.35f + 0.5f * hard;
+                break;
+            case Battle.SeaKnockKind.Oars:
+                for (int i = -2; i <= 2; i++)
+                {
+                    var at = hit.Where + dir * i * 1.8f;
+                    Splash(at, y, dir * 2, 18, 4, FoamCol, 0.3f);
+                    Throw(at, water + 1, dir * 2.5f, 3, 4.5f, 2.6f, 0.05f, OarCol);
+                    Throw(at, water + 1, dir * 2, 3, 3.5f, 0.6f, 0.07f, SplinterCol);
+                }
+                rings.Add((hit.Where, battle.Time, 8));
+                shake = 0.3f;
+                break;
+            case Battle.SeaKnockKind.Ground:
+                Splash(hit.Where, y - 0.3f, -dir, (int)(60 + 120 * hard), 3 + 5 * hard, FoamCol, 0.4f);
+                Splash(hit.Where, y - 0.3f, -dir, (int)(30 + 60 * hard), 2 + 4 * hard, SandCol, 0.35f);
+                Throw(hit.Where, water + 0.5f, -dir, (int)(10 * hard), 3, 0.8f, 0.07f, SplinterCol);
+                rings.Add((hit.Where, battle.Time, 6 + 6 * hard));
+                shake = 0.2f + 0.4f * hard;
+                break;
+            default: // a bump or a lashing: the sea squeezed up between the sides
+                for (int i = -1; i <= 1; i++)
+                    Splash(hit.Where + across * i * 1.5f, y - 0.3f, Vector2.Zero, (int)(14 + 40 * hard), 2.5f + 4 * hard, FoamCol, 0.28f);
+                Throw(hit.Where, water + 1.2f, dir, (int)(3 + 12 * hard), 3, 0.5f, 0.05f, SplinterCol);
+                rings.Add((hit.Where, battle.Time, 4 + 8 * hard));
+                shake = 0.1f + 0.3f * hard;
+                break;
+        }
         bool mine = battle.Player.Vessel is { } on && (on == hit.By || on == hit.Into);
         if (mine)
         {
-            Kick(0.35f + 0.5f * hard);
-            KickDir(new Vector3(hit.By.Forward.X, -0.4f, hit.By.Forward.Y), 3 * hard);
+            Kick(shake);
+            KickDir(new Vector3(dir.X, -0.4f, dir.Y), 3 * hard);
         }
         string name = hit.Into.Name.ToUpperInvariant();
-        hud.SeaShout(hit.Into.Sinking > 0 ? $"THE {name} IS GOING DOWN!" : $"{hit.By.Name.ToUpperInvariant()} RAMS THE {name}!", hit.Into.Team != 0);
+        if (hit.Kind == Battle.SeaKnockKind.Ram)
+            hud.SeaShout(hit.Into.Sinking > 0 ? $"THE {name} IS GOING DOWN!" : $"{hit.By.Name.ToUpperInvariant()} RAMS THE {name}!", hit.Into.Team != 0);
+        else if (hit.Kind == Battle.SeaKnockKind.Ground && mine) hud.SeaShout($"THE {name} IS AGROUND!", true);
+    }
+
+    int knocksBefore;
+
+    /// Shots only: put your flagship bow-on to an enemy's side with way on her, and look at the spot from the side she comes from.
+    void StageRam()
+    {
+        var by = battle.Flagship!;
+        var into = battle.Vessels.First(v => v.Team == 1 && v.Afloat);
+        battle.StageRam(by, into);
+        knocksBefore = battle.SeaKnocks.Count;
+        var side = new Vector2(-into.Forward.Y, into.Forward.X);
+        camFocus = into.Pos + side * into.HalfBeam; camYaw = MathF.Atan2(-side.Y, -side.X) + 1; camPitch = 0.6f; zoom = 45;
+    }
+
+    /// Shots only: when the staged ram struck.
+    float? RamStruck() => battle.SeaKnocks.Skip(knocksBefore).Where(k => k.Kind == Battle.SeaKnockKind.Ram).Select(k => (float?)k.At).FirstOrDefault();
+
+    /// Timber thrown up: each piece tumbles on its own.
+    void Throw(Vector2 at, float y, Vector2 carry, int count, float force, float length, float width, Color col)
+    {
+        for (int i = 0; i < count && flotsam.Count < 400; i++)
+            flotsam.Add(new Flotsam
+            {
+                Pos = new(at.X + Spread(1), y + Spread(0.4f), at.Y + Spread(1)),
+                Vel = new(carry.X + Spread(force * 0.7f), force * (0.4f + (float)seaDice.NextDouble() * 0.7f), carry.Y + Spread(force * 0.7f)),
+                Axis = Vector3.Normalize(new Vector3(Spread(1), Spread(1), Spread(1) + 0.01f)), Spin = new(Spread(9), Spread(9), Spread(9)),
+                Life = 6 + (float)seaDice.NextDouble() * 5, Length = length * (0.4f + (float)seaDice.NextDouble()), Width = width, Col = col,
+            });
+    }
+
+    /// Fly, splash down, then lie on the swell and drift till it goes under.
+    void DrawFlotsam(Sea sea, float now, float dt)
+    {
+        for (int i = flotsam.Count - 1; i >= 0; i--)
+        {
+            var f = flotsam[i];
+            f.Life -= dt;
+            if (f.Life <= 0) { flotsam.RemoveAt(i); continue; }
+            var at = new Vector2(f.Pos.X, f.Pos.Z);
+            float water = sea.Height(at, now) + 0.1f;
+            if (!f.Afloat)
+            {
+                f.Vel.Y -= 9.8f * dt;
+                f.Pos += f.Vel * dt;
+                if (dt > 0 && f.Spin.LengthSquared() > 0.01f)
+                    f.Axis = Vector3.Transform(f.Axis, Matrix.CreateFromAxisAngle(Vector3.Normalize(f.Spin), f.Spin.Length() * dt));
+                if (f.Vel.Y < 0 && f.Pos.Y <= water)
+                {
+                    f.Afloat = true;
+                    Splash(at, water, Vector2.Zero, 5, 1.6f, FoamCol, 0.14f);
+                    f.Axis = Vector3.Normalize(new Vector3(f.Axis.X, 0, f.Axis.Z + 0.01f));
+                }
+            }
+            if (f.Afloat)
+            {
+                f.Vel *= MathF.Exp(-1.5f * dt);
+                f.Pos.X += f.Vel.X * dt;
+                f.Pos.Z += f.Vel.Z * dt;
+                f.Pos.Y = water - MathF.Max(0, 1 - f.Life) * 0.4f; // the last second it goes under
+            }
+            flotsam[i] = f;
+            var half = f.Axis * (f.Length / 2);
+            Beam3D(f.Pos - half, f.Pos + half, f.Width, f.Col);
+        }
+    }
+
+    /// A ring of foam running out over the water from a blow, thinning as it goes.
+    void DrawRings(Sea sea, float now)
+    {
+        rings.RemoveAll(r => now - r.Time > 1.8f);
+        foreach (var (at, from, reach) in rings)
+        {
+            float t = (now - from) / 1.8f;
+            if (t < 0) continue;
+            float r = 1 + reach * (1 - (1 - t) * (1 - t)), width = 0.9f * (1 - t) + 0.1f;
+            var col = Color.Lerp(FoamCol, SeaCrestCol, t);
+            const int Sides = 28;
+            for (int i = 0; i < Sides; i++)
+            {
+                Vector3 On(int k, float radius)
+                {
+                    var p = at + new Vector2(MathF.Cos(k * MathF.Tau / Sides), MathF.Sin(k * MathF.Tau / Sides)) * radius;
+                    return new(p.X, sea.Height(p, now) + 0.16f, p.Y);
+                }
+                Quad3D(On(i, r), On(i + 1, r), On(i + 1, r + width), On(i, r + width), Vector3.UnitY, col);
+            }
+        }
     }
 }

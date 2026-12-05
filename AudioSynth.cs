@@ -150,7 +150,7 @@ static partial class Synth
         Cue.Volley => 0.55f, Cue.Neigh or Cue.WolfSnarl => 0.6f,
         Cue.ArrowHit or Cue.ArrowShield or Cue.ArrowPlate or Cue.ArrowFlesh => 0.6f,
         Cue.Bow or Cue.LongbowLoose or Cue.CrossbowSnap or Cue.SlingCrack or Cue.JavelinCast => 0.6f, Cue.Throw => 0.5f,
-        Cue.Splash or Cue.Squelch or Cue.Rustle or Cue.Hollow or Cue.GravelStep or Cue.SnowCrunch or Cue.LadderHook or Cue.RamSwing or Cue.EngineWinch => 0.55f,
+        Cue.Splash or Cue.Squelch or Cue.Rustle or Cue.Hollow or Cue.Scrape or Cue.GravelStep or Cue.SnowCrunch or Cue.LadderHook or Cue.RamSwing or Cue.EngineWinch => 0.55f,
         Cue.EngineRelease => 0.7f,
         Cue.Horn or Cue.Rout => 0.5f, // a horn is all body: at a lower peak it is still the loudest thing on the field
         _ => 0.85f,
@@ -200,6 +200,7 @@ static partial class Synth
         Cue.Volley => Volley(r),
         Cue.Ram => Ram(r),
         Cue.Crash => Crash(r),
+        Cue.Scrape => Scrape(r),
         Cue.Cheer => Cheer(r),
         Cue.Order => Order(r, v),
         Cue.Page => Page(r),
@@ -557,6 +558,24 @@ static partial class Synth
         }
         float lp = 0;
         for (int i = 0; i < b.Length; i++) { lp += (N(r) - lp) * 0.04f; b[i] += lp * 2 * MathF.Exp(-T(i) * 3); }
+        return b;
+    }
+
+    /// Timber grinding: a hull's groan under a stick and slip of wood on wood.
+    static float[] Scrape(Random r)
+    {
+        float len = R(r, 0.9f, 1.3f), rate = R(r, 22, 34), groan = R(r, 62, 85);
+        var b = Buf(len);
+        var wood = new Band(R(r, 320, 520), 5);
+        float ph = 0, hp = 0;
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), swell = MathF.Sin(MathF.PI * t / len);
+            ph += rate * (1 + 0.5f * MathF.Sin(t * 7)) / Rate;
+            hp += MathF.Tau * groan * (1 + 0.12f * MathF.Sin(t * 4.3f)) / Rate;
+            float slip = MathF.Exp(-(ph % 1) * 6); // each catch and let go
+            b[i] = (wood.Run(N(r)) * slip * 3 + MathF.Sin(hp) * MathF.Sin(hp * 2.7f) * 0.5f) * swell;
+        }
         return b;
     }
 

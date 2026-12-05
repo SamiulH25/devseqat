@@ -446,6 +446,13 @@ the mast's place and height (7 + length x 0.12) must match the generator. Cost: 
 **Code:** a hull mesh builder from `HullDef` (the `World` kit); water and wake in `Shaders/world.glsl` and `World.Water.cs`;
 cues in `AudioSynth.World.cs`; scores in `Data/music/`.
 
+**Collisions (2026-12-05).** Every knock of timber is recorded by the sim (`Battle.SeaKnocks`, kinds Ram, Oars, Bump,
+Ground, Lash) with its sound there (`Knocked`, `BattleRam.cs`; new cue `Scrape`, timber grinding). A bump or a grounding is
+told at most every 1.2 s a hull; hulls at rest are silent. A hard bump rocks both hulls (a little, in the sim). The screen
+answers each by kind (`KnockFelt`, `BattleScreen.SeaFx.cs`): fine spray, foam rings running out, planks and oar shafts that
+tumble, splash down and float 6-11 s, camera kick on your own ship. Test `SeaKnocksHeard`; shots `sea-ram.png`,
+`sea-ram-after.png`. Not done: no damage marks left on the hulls; shot striking water or hull is unchanged.
+
 ## NV6. Your fleet on the map
 
 - `ShipRecord` (name, hull, hp, upgrades, where, whose, story) in the save; old saves load with none, so no version bump.

@@ -254,7 +254,12 @@ partial class BattleScreen
             case 956 when shotFrames > 10: pendingShot = "sea-fight"; shotIndex++; break;
             case 957 when pendingShot == null: SetCommand(false); blend = 0; yaw = battle.Flagship!.Yaw; pitch = 0.25f; shotFrames = 0; shotIndex++; break;
             case 958 when shotFrames > 30: pendingShot = "sea-deck"; shotIndex++; break;
-            case 959 when pendingShot == null: Exit(); break;
+            // a ram, struck on purpose: her bow into the other's side, then the burst and what floats after
+            case 959 when pendingShot == null:
+                SetCommand(true); blend = 1; StageRam(); shotFrames = 0; shotIndex = 989; break;
+            case 989 when RamStruck() is { } at && battle.Time > at + 0.35f: pendingShot = "sea-ram"; shotIndex++; break;
+            case 990 when pendingShot == null && RamStruck() is { } then && battle.Time > then + 2.5f: pendingShot = "sea-ram-after"; shotIndex++; break;
+            case 989 when shotFrames > 600: case 991 when pendingShot == null: Exit(); break;
             // Sergeants (docs/archive/SERGEANTS.md; IRONFIELD_SHOTS_FROM=sergeants starts deploying): the tray and ADD in deployment,
             // a horn plan in the goal panel, a question and the division rings in battle, the question in field view.
             case 117 when shotFrames > 10:

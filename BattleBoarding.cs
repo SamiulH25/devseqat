@@ -67,6 +67,7 @@ public partial class Battle
             (a.Speed, a.Slip, a.Turn, b.Speed, b.Slip, b.Turn) = (0, default, 0, 0, default, 0); // made fast: or they slide into each other
             LaySide(first);
             (a.Jolt, b.Jolt) = (0.05f, -0.07f); // the hulls knock together
+            Knocked(SeaKnockKind.Lash, (onA + onB) / 2, Unit1(b.Pos - a.Pos), 1.5f, a, b);
             a.Quiet = b.Quiet = 0;
             grapples.RemoveAt(i);
         }

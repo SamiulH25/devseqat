@@ -37,11 +37,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Art.cs (58 lines)
 - **Art** (class, L8): Has:14, TryGet:16, Art:18, Mipped:38
 
-## Audio.cs (370 lines)
+## Audio.cs (372 lines)
 - **Cue** (enum, L7)
-- **MusicTrack** (enum, L30)
-- **Bed** (enum, L33)
-- **AudioEngine** (class, L42): AudioEngine:63, MakeAll:80, Ready:107, Chance:125, Cap:127, Family:132, FamilyCap:142, TriggersDuck:144, Duck:148, Play:154, PlayAt:181, SetBed:192, BedStep:207, BedGain:209, Beds:216, SetStemWeights:224, PlayStinger:227, UpdateMapMusic:235, UpdateBattleMusic:255, Music:277, HasPiece:298, StartPiece:300, Overlay:328, Update:335, Make:359
+- **MusicTrack** (enum, L32)
+- **Bed** (enum, L35)
+- **AudioEngine** (class, L44): AudioEngine:65, MakeAll:82, Ready:109, Chance:127, Cap:129, Family:134, FamilyCap:144, TriggersDuck:146, Duck:150, Play:156, PlayAt:183, SetBed:194, BedStep:209, BedGain:211, Beds:218, SetStemWeights:226, PlayStinger:229, UpdateMapMusic:237, UpdateBattleMusic:257, Music:279, HasPiece:300, StartPiece:302, Overlay:330, Update:337, Make:361
 
 ## Audio.Voice.cs (84 lines)
 - **AudioEngine** (class, L7): Speak:15, SpeakPcm:22, StopVoices:62, PruneVoices:70, DisposeVoiceAt:77
@@ -65,8 +65,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## AudioSynth.Creatures.cs (291 lines)
 - **Synth** (class, L4): TrollRoar:6, TrollSweep:18, WolfHowl:26, WolfSnarl:35, SpiderChitter:45, WebSpit:59, BearRoar:73, WyvernScreech:82, WyvernFlap:92, GoblinShriek:101, BoneHit:110, BoneCollapse:122, RaiseDead:135, CastGaldr:146, CastHex:163, CastNecro:178, WardShatter:192, CrowSwarm:209, AuraIgnite:222, AuraBreakthrough:235, ChampionClash:251, HornCall:260, HornCharge:272, HornHold:273, HornRetreat:274, HorseWhistle:276
 
-## AudioSynth.cs (963 lines)
-- **Synth** (class, L6): Buf:12, N:13, R:14, T:15, Pole:17, Mix:20, Normalize:45, Space:57, Far:93, Loop:111, Wrap:121, Versions:132, InWorld:135, Peak:141, Cues:160, Make:173, KillCleave:280, KillBoss:300, Clash:318, Block:337, Hit:350, Bow:365, Throw:380, ArrowHit:396, Impact:405, Thud:414, Click:428, Pluck:436, Voices:452, readonly:477, Shout:480, Death:489, Neigh:499, Volley:513, Ram:534, Crash:547, Cheer:564, Order:572, Horn:588, Coin:606, Page:619, Splash:635, Squelch:649, Rustle:665, Spell:680, Thunder:694, Holy:712, Flame:727, AuraThrum:743, Gather:758, MakeBed:775, Wind:785, Gallop:801, Din:816, Roar:835, March:860, Rain:879, Birds:899, Crickets:921, Town:940
+## AudioSynth.cs (982 lines)
+- **Synth** (class, L6): Buf:12, N:13, R:14, T:15, Pole:17, Mix:20, Normalize:45, Space:57, Far:93, Loop:111, Wrap:121, Versions:132, InWorld:135, Peak:141, Cues:160, Make:173, KillCleave:281, KillBoss:301, Clash:319, Block:338, Hit:351, Bow:366, Throw:381, ArrowHit:397, Impact:406, Thud:415, Click:429, Pluck:437, Voices:453, readonly:478, Shout:481, Death:490, Neigh:500, Volley:514, Ram:535, Crash:548, Scrape:565, Cheer:583, Order:591, Horn:607, Coin:625, Page:638, Splash:654, Squelch:668, Rustle:684, Spell:699, Thunder:713, Holy:731, Flame:746, AuraThrum:762, Gather:777, MakeBed:794, Wind:804, Gallop:820, Din:835, Roar:854, March:879, Rain:898, Birds:918, Crickets:940, Town:959
 
 ## AudioSynth.World.cs (319 lines)
 - **Synth** (class, L5): Surf:10, River:41, Level:72, Forest:80, Blizzard:111, Tavern:129, Forge:149, OmenDrone:170, GravelStep:190, SnowCrunch:203, RecruitCheer:217, EquipBlade:229, EquipArmor:231, HorseTack:240, AnvilRing:257, WaxSeal:275, RiteDrum:283, FeastToast:292, ScrollUnroll:304
@@ -163,8 +163,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleBanner.cs (120 lines)
 - **Battle** (class, L10): SetupBanner:24, UpdateBanner:33, BannerFalls:57, RaiseBanner:69, LastStand:86, UpdateLastStand:100
 
-## BattleBoarding.cs (268 lines)
-- **Battle** (class, L7): Gap:16, Linked:22, Grappled:29, Grapples:31, LaySide:77, Aggressor:93, CutFree:105, Unlash:121, RailStops:151, Colours:161, TakeDecks:184, Surrender:199, Strike:206, Escapes:228, LoseOverboard:242, FellDead:258
+## BattleBoarding.cs (269 lines)
+- **Battle** (class, L7): Gap:16, Linked:22, Grappled:29, Grapples:31, LaySide:78, Aggressor:94, CutFree:106, Unlash:122, RailStops:152, Colours:162, TakeDecks:185, Surrender:200, Strike:207, Escapes:229, LoseOverboard:243, FellDead:259
 
 ## BattleBout.cs (32 lines)
 - **Battle** (class, L6): UpdateBout:8, Reach:25, Out:27
@@ -321,8 +321,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **StandingRule** (enum, L10)
 - **Battle** (class, L13): RulesFor:19, RuleText:23, RuleTag:30, StepOf:36, StepDone:40, UpdateOrders:51, KeepRule:66
 
-## BattleRam.cs (119 lines)
-- **Battle** (class, L6): Touches:11, Collide:18, Shove:42, LayAboard:65, RamHit:71, Ram:74, Hurt:110
+## BattleRam.cs (157 lines)
+- **Battle** (class, L6): Touches:11, Collide:18, Shove:47, StageRam:70, LayAboard:81, SeaKnock:89, Knocked:93, Ram:113, Hurt:148
 
 ## BattleRanks.cs (278 lines)
 - **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:59, CloseFiles:73, Muster:107, Ranked:109, Close:113, Overwhelms:158, NearestFoe:161, FootGap:176, Lunge:183, Footing:186, FightFromRanks:193, Guard:238, RankError:256, Intermix:266
@@ -337,14 +337,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Ring** (class, L7)
 - **Battle** (class, L16): RingSwings:27, RingCap:30, MaySwing:33, RingRadius:40, RingPlaces:41, RingAngle:42, AngleFrom:43, JoinRing:45, LeaveRing:60, UpdateRings:67, PassTurns:92, DealPlaces:132, TakePlace:159, RingStep:173, WaitInRing:181
 
-## BattleSail.cs (325 lines)
+## BattleSail.cs (326 lines)
 - **SeaField** (enum, L6)
 - **SeaOrder** (enum, L9)
 - **CrewSpec** (class, L11)
 - **ShipSpec** (class, L19)
 - **NavalSpec** (class, L27)
 - **VesselResult** (record, L38)
-- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:119, SeaTick:122, ShiftWind:150, SailShare:160, TopSpeed:168, Sail:176, Unit1:290, Avoid:293, Depth:312, Shoals:320
+- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:119, SeaTick:122, ShiftWind:150, SailShare:160, TopSpeed:168, Sail:176, Unit1:291, Avoid:294, Depth:313, Shoals:321
 
 ## BattleScreen.Arrows.cs (161 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
@@ -361,8 +361,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Controls.cs (773 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:167, WheelSector:274, CapSector:275, Sector:276, CommandControls:283, UpdateCardDrag:481, CommandCursor:537, BoxOf:556, OnScreen:558, PickSquad:565, GroundUnderMouse:579, GroundUnder:581, UpdateCamera:593, PullCameraIn:682, SegSegT:721, SegCircleT:733, SegObbT:747
 
-## BattleScreen.cs (881 lines)
-- **BattleScreen** (class, L12): Exit:18, GroundTips:55, MagicTips:67, BattleScreen:139, Load:153, QuickGround:187, BeginCampaign:197, StartDeployment:248, StageCommandView:265, BenchStage:275, FinishCampaignBattle:316, BeginQuickBattle:335, NewBattle:368, WithMages:413, SetWorld:422, SetCommand:445, Pressed:468, Update:476, PlaySounds:670, PlayPlayerSounds:699, Soundscape:721, SyncHud:821, MenuChoice:862
+## BattleScreen.cs (882 lines)
+- **BattleScreen** (class, L12): Exit:18, GroundTips:55, MagicTips:67, BattleScreen:139, Load:153, QuickGround:187, BeginCampaign:197, StartDeployment:248, StageCommandView:265, BenchStage:275, FinishCampaignBattle:316, BeginQuickBattle:335, NewBattle:368, WithMages:413, SetWorld:422, SetCommand:445, Pressed:468, Update:476, PlaySounds:670, PlayPlayerSounds:700, Soundscape:722, SyncHud:822, MenuChoice:863
 
 ## BattleScreen.Debris.cs (243 lines)
 - **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
@@ -432,8 +432,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sea.cs (118 lines)
 - **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:81, SeaClose:101, SeaScene:110
 
-## BattleScreen.SeaFx.cs (105 lines)
-- **BattleScreen** (class, L7): Spread:20, Splash:22, DrawSeaFx:34, RamFelt:90
+## BattleScreen.SeaFx.cs (242 lines)
+- **BattleScreen** (class, L8): Spread:25, Splash:27, DrawSeaFx:39, KnockFelt:98, StageRam:158, RamStruck:169, Throw:172, DrawFlotsam:185, DrawRings:221
 
 ## BattleScreen.SeaOrders.cs (213 lines)
 - **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:82, SeaSelect:90, SeaRight:104, SyncSeaHud:126, HullRing:134, FrameFleet:145, SeaTips:155, SeaLines:165
@@ -441,8 +441,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.SeaSail.cs (105 lines)
 - **BattleScreen** (class, L7): Consorts:16, LookedShip:19, SeaKeys:28, FleetOrder:45, TakeSailView:54, SailControls:63, SailAim:93, SailMarks:96
 
-## BattleScreen.Shots.cs (1162 lines)
-- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:528, BeastScene:568, readonly:590, readonly:598, PoseSheet:608, GripSheet:682, ShooterSheet:706, StanceSheet:738, LifeSheet:759, Clash:792, MarkedScene:819, BannerScene:844, NamedScene:877, HuntedScene:911, ArrowScene:938, MagicScene:974, SpectacleScene:1024, WorkScene:1074, StageCast:1130, Gallery:1138
+## BattleScreen.Shots.cs (1167 lines)
+- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:533, BeastScene:573, readonly:595, readonly:603, PoseSheet:613, GripSheet:687, ShooterSheet:711, StanceSheet:743, LifeSheet:764, Clash:797, MarkedScene:824, BannerScene:849, NamedScene:882, HuntedScene:916, ArrowScene:943, MagicScene:979, SpectacleScene:1029, WorkScene:1079, StageCast:1135, Gallery:1143
 
 ## BattleScreen.Siege.cs (271 lines)
 - **BattleScreen** (class, L8): ResetSiegeFx:20, DustCloud:23, Fling:31, SiegeFlash:52, AddBurn:138, SiegeBeat:146, SiegeFx:153, SiegeLights:212, DrawSiege3D:225, Ladder3D:237
@@ -1695,8 +1695,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (476 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaDeckRoles:352, SeaWeight:400, SeaSideBoards:443, SeaFleetsFinish:464
+## Tests/NavalTests.cs (518 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaKnocksHeard:352, SeaDeckRoles:394, SeaWeight:442, SeaSideBoards:485, SeaFleetsFinish:506
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

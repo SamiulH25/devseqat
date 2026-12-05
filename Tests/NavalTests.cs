@@ -142,7 +142,7 @@ public static partial class SelfTest
         m.OrderShip(m.Vessels[0], SeaOrder.Ram, m.Vessels[1]);
         SailFor(m, 40);
         Check(m.Vessels[1].Hp < m.Vessels[1].Def.Hp - 100, $"the ram did nothing: {m.Vessels[1].Hp:0}");
-        Check(m.RamHits.Count > 0 && m.RamHits[0].Into == m.Vessels[1] && m.RamHits[0].Closing >= Battle.RamSpeed, "the ram was not told to the screen");
+        Check(m.SeaKnocks.FirstOrDefault(k => k.Kind == Battle.SeaKnockKind.Ram) is { Into: { } hit, Closing: >= Battle.RamSpeed } && hit == m.Vessels[1], "the ram was not told to the screen");
     }
 
     static void MixedCrewFights()
@@ -348,6 +348,48 @@ public static partial class SelfTest
         Check(big.Squad is { HoldsRail: false, Order: Order.Charge }, "outnumbering the boarders three to one, the defenders still stood");
     }
 
+    /// Every knock of timber is told to the screen and heard: a bump, a hull run aground, a lashing, and none from hulls at rest.
+    static void SeaKnocksHeard()
+    {
+        (int Knocks, List<Cue> Heard) Run(Battle b, Battle.SeaKnockKind kind, float seconds, Action? each = null)
+        {
+            var heard = new List<Cue>();
+            for (int t = 0; t < seconds * 60; t++)
+            {
+                each?.Invoke();
+                b.Sounds.Clear();
+                b.Update(1 / 60f);
+                heard.AddRange(b.Sounds.Select(s => s.Cue));
+            }
+            return (b.SeaKnocks.Count(k => k.Kind == kind), heard);
+        }
+        var rest = Quiet(3, Duel("cog", "cog", 12, 12, 60));
+        Check(Run(rest, Battle.SeaKnockKind.Bump, 5).Knocks == 0, "hulls at rest knock");
+
+        var head = Duel("cog", "cog", 12, 12, 30);
+        head.Ships[0].Yaw = MathHelper.PiOver2; // bows on to the other's side
+        var bump = Quiet(3, head);
+        Vessel a = bump.Vessels[0], z = bump.Vessels[1];
+        var (knocks, heard) = Run(bump, Battle.SeaKnockKind.Bump, 20, () => { if (bump.SeaKnocks.Count == 0) a.Speed = 2.4f; });
+        a.Speed = 0;
+        Check(knocks is > 0 and < 12 && heard.Contains(Cue.Scrape), $"a slow bump was not told once and heard: {knocks} knocks");
+
+        var lash = Quiet(8, Duel("longship", "longship", 20, 20, 24));
+        lash.NoVictory = true;
+        lash.OrderShip(lash.Vessels[0], SeaOrder.Board, lash.Vessels[1]);
+        var (lashed, hooks) = Run(lash, Battle.SeaKnockKind.Lash, 40);
+        Check(lashed == 1 && hooks.Contains(Cue.Scrape), $"the hulls made fast without a knock: {lashed}");
+
+        var cfg = Duel("cog", "cog", 12, 12, 120);
+        cfg.Field = SeaField.Coastal;
+        (cfg.Ships[0].Y, cfg.Ships[0].Yaw) = (55, MathHelper.PiOver2); // making for the land
+        cfg.Ships[1].X = -150;
+        var shore = Quiet(3, cfg);
+        var v = shore.Vessels[0];
+        var (ran, ground) = Run(shore, Battle.SeaKnockKind.Ground, 20, () => { if (!v.Aground && shore.SeaKnocks.Count == 0) v.Speed = 5; });
+        Check(ran > 0 && ground.Contains(Cue.Scrape), $"she ran aground in silence: {ran}, at {v.Pos}");
+    }
+
     /// Men fight a deck by their kit: shields go over first and plug the boards, bows hold their own deck back from them.
     static void SeaDeckRoles()
     {
@@ -429,8 +471,8 @@ public static partial class SelfTest
         float faced = hit.Yaw;
         r.OrderShip(ram, SeaOrder.Hand);
         r.OrderShip(hit, SeaOrder.Hold);
-        for (int t = 0; t < 8 * 60 && r.RamHits.Count == 0; t++) { ram.Speed = 9; r.Update(1 / 60f); }
-        Check(r.RamHits.Count > 0, "the ram never struck");
+        for (int t = 0; t < 8 * 60 && !r.SeaKnocks.Any(k => k.Kind == Battle.SeaKnockKind.Ram); t++) { ram.Speed = 9; r.Update(1 / 60f); }
+        Check(r.SeaKnocks.Any(k => k.Kind == Battle.SeaKnockKind.Ram), "the ram never struck");
         ram.Speed = MathF.Min(ram.Speed, 9);
         r.OrderShip(ram, SeaOrder.Hold);
         SailFor(r, 3);

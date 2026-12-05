@@ -686,6 +686,7 @@ sealed partial class BattleScreen
                 {
                     Cue.Shout or Cue.Horn or Cue.Rout or Cue.Cheer or Cue.HornRetreat or Cue.TrollRoar or Cue.WolfHowl or Cue.WyvernScreech or Cue.AuraBreakthrough => 220,
                     Cue.Crash or Cue.CrowSwarm or Cue.WallFall => 260,
+                    Cue.Scrape or Cue.Splash when battle.AtSea => 180,
                     Cue.Ram or Cue.RamSwing or Cue.EngineRelease or Cue.EngineWinch or Cue.RaiseDead or Cue.ChampionClash or Cue.BearRoar => 180,
                     Cue.Volley => 150,
                     _ => 120,
