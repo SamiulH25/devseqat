@@ -53,7 +53,7 @@ sealed partial class BattleScreen
                 {
                     var at = v.World(new(v.HalfLength * 0.92f, side * v.HalfBeam * 0.8f));
                     var off = Vessel.Rotate(v.Forward, side * 1.2f) * fast * 0.45f + v.Forward * v.Speed * 0.5f;
-                    if (seaDice.NextDouble() < fast * dt * 6) Splash(at, sea.Height(at, now) + 0.4f, off, 5, 1.8f + fast * 0.3f, FoamCol, 0.3f);
+                    if (seaDice.NextDouble() < fast * dt * 6) Splash(at, sea.Height(at, now) + 0.4f, off, 7, 1.8f + fast * 0.3f, FoamCol, 0.16f);
                 }
             }
             // the wake: two lines of foam opening astern and fading back into the sea

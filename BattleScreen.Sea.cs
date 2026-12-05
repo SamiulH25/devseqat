@@ -7,7 +7,7 @@ namespace Ironfield;
 sealed partial class BattleScreen
 {
     // Alpha 0 on the timber: the men's shader reads a colour's alpha as its surface pattern and metal, not as see-through.
-    static readonly Color SeaCol = new(52, 88, 112), SeaCrestCol = new(78, 128, 146, 0),         RailCol = new(59, 40, 25, 0), PlankCol = new(133, 96, 60, 0);
+    static readonly Color SeaCol = new(52, 88, 112), SeaCrestCol = new(78, 128, 146, 0),         RailCol = new(59, 40, 25, 0), PlankCol = new(150, 110, 70, 0);
 
     readonly Verts<VertexPNCT> seaWater = new();
 
@@ -71,15 +71,8 @@ sealed partial class BattleScreen
         if (battle.Sea is not { } sea) return;
         foreach (var v in battle.Vessels)
             if (v.Afloat) { Hull3D(v); Rig3D(v); }
+        DrawBoarding(sea);
         DrawSeaFx(sea);
-        foreach (var p in battle.Planks)
-        {
-            if (p.Broken) continue;
-            var along = Vector2.Normalize(p.EndB - p.EndA);
-            var side = new Vector2(-along.Y, along.X) * Plank.Width / 2;
-            Vector3 At(Vector2 q, Vessel on, Vector2 off) => new(q.X + off.X, on.DeckHeight(q) + 0.05f, q.Y + off.Y);
-            Quad3D(At(p.EndA, p.A, -side), At(p.EndB, p.B, -side), At(p.EndB, p.B, side), At(p.EndA, p.A, side), Vector3.UnitY, PlankCol);
-        }
     }
 
     /// Her model (Data/meshes/ships.bin, tools/gltf/blockbench/gen_ships.js), laid on the deck the sim walks: it heaves,
@@ -100,6 +93,17 @@ sealed partial class BattleScreen
             col.A = (byte)(m.MatId == 2 ? 9 : 0); // the shader's pattern (none) and how metal
             units3D.Add(new VertexPNCT(new(p.X, m.Pos.Y + level + pitch * m.Pos.Z + roll * m.Pos.X, p.Y), n, col, new Vector2(m.U, m.V)));
         }
+    }
+
+    float boardsSeenAt;
+
+    /// A near look at the first grapple or gangboard, for the shots.
+    void SeaClose(float distance, bool hooks = false)
+    {
+        var mid = !hooks && battle.Planks.FirstOrDefault(p => !p.Broken) is { } plank ? (plank.EndA + plank.EndB) / 2
+            : battle.Grapplings.Select(g => (g.A.Clamp(g.B.Pos) + g.B.Clamp(g.A.Pos)) / 2).FirstOrDefault(battle.Flagship!.Pos);
+        camFocus = mid; camPitch = 0.8f; zoom = distance * 1.7f;
+        if (battle.Grapplings.Select(g => g.A).Concat(battle.Planks.Select(p => p.A)).FirstOrDefault() is { } a) camYaw = a.Yaw + 0.25f;
     }
 
     /// IRONFIELD_SHOTS_FROM=sea: the quick battle's sea fight.

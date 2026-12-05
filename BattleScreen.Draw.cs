@@ -668,6 +668,7 @@ partial class BattleScreen
             if (deploying && !battle.Options.Scouted && u.Team == 1 && !u.IsLeader) continue; // unscouted: banners only
             if (u.Team == 1 && !u.IsLeader && !battle.Shown(u.Squad)) continue; // hidden by a crest or a wood
             float h = t.Height(u.Pos);
+            if (battle.AtSea) h += BoardingLift(u);
             if (!forSun && !IsFirstPerson && !u.IsPlayer && u.Team == 0 && blend < 0.5f && LensFill(u.Pos, h)) continue; // friends don't fill the lens
             float seenRad = u.Dead ? 2.6f : MathF.Max(u.Mounted ? 2.5f : 1.5f, u.Type.Size * (u.Type.Flying ? 3.5f : 1.5f));
             if (!Seen(u.Pos, h + (u.Dead ? 0.5f : u.Altitude), seenRad)) continue;

@@ -394,6 +394,11 @@ stairs to any raised deck, clutter at the edges only. `gen_cog.js` (a Brevon war
 97 m²) tries this. Its castles stand 2.3-2.7 m over the waist, so keeping them means raised decks and stairs in `Terrain.Decks`
 (not in NV0, whose deck is one level).
 
+**Boarding as it looks (2026-12-04):** `BattleScreen.Boarding.cs` (drawing and sound only; the sim lays the way across at once):
+seven grapnels thrown a beat apart with their lines, gangboards swung up and slammed down in a ripple and arched over both
+rails, spray and splinters, horn, cheer, shout and camera kick; `BoardingLift` raises a man on a board over the rails. The sim
+adds only a knock to both hulls' list at the lash. Shots: `sea-hooks.png`, `sea-boards.png`, `sea-vault.png`.
+
 **The wind and way (2026-12-04):** `Battle.TopSpeed` is the stronger of canvas and oars plus half the other (a longship in a
 strong wind: about 55% faster running than beating), and a drawing sail gathers way up to twice as fast.
 

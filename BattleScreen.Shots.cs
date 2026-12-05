@@ -241,8 +241,16 @@ partial class BattleScreen
             case 953 when shotFrames > 40:
                 shotFrames = 0; shotIndex++; break;
             case 954 when shotFrames > 3: pendingShot = "sea-orders"; shotIndex++; break;
-            case 955 when pendingShot == null && battle.Planks.Count > 0 && battle.Time > 20 || battle.Time > 150:
-                camFocus = battle.Planks.Count > 0 ? battle.Planks[0].EndA : battle.Flagship!.Pos; camPitch = 0.75f; zoom = 40; shotFrames = 0; shotIndex++; break;
+            case 955 when pendingShot == null && (battle.Grapplings.Any(g => g.T > 1.15f) || battle.Planks.Count > 0 || battle.Time > 150):
+                SeaClose(16, hooks: true); shotFrames = 0; shotIndex = 983; break;
+            case 983 when shotFrames > 1: pendingShot = "sea-hooks"; shotIndex++; break;
+            case 984 when pendingShot == null && (battle.Planks.Count > 0 || battle.Time > 150):
+                SeaClose(24); boardsSeenAt = battle.Time; shotIndex++; break;
+            case 985 when battle.Time > boardsSeenAt + 0.45f: pendingShot = "sea-boards"; shotIndex++; break;
+            case 986 when pendingShot == null && battle.Time > boardsSeenAt + 3.5f: SeaClose(20); shotFrames = 0; shotIndex++; break;
+            case 987 when shotFrames > 1: pendingShot = "sea-vault"; shotIndex = 988; break;
+            case 988 when pendingShot == null && battle.Time > 20 || battle.Time > 150:
+                camFocus = battle.Planks.Count > 0 ? battle.Planks[0].EndA : battle.Flagship!.Pos; camPitch = 0.75f; zoom = 40; shotFrames = 0; shotIndex = 956; break;
             case 956 when shotFrames > 10: pendingShot = "sea-fight"; shotIndex++; break;
             case 957 when pendingShot == null: SetCommand(false); blend = 0; yaw = battle.Flagship!.Yaw; pitch = 0.25f; shotFrames = 0; shotIndex++; break;
             case 958 when shotFrames > 30: pendingShot = "sea-deck"; shotIndex++; break;

@@ -9,6 +9,9 @@ public partial class Battle
     public const float HookReach = 10, HookTime = 6, CutTime = 4;
     readonly List<(Vessel A, Vessel B, float T)> grapples = new();
 
+    /// The hooks in the air or biting now: the thrower, the caught, and how long since (for the screen).
+    public IEnumerable<(Vessel A, Vessel B, float T)> Grapplings => grapples;
+
     /// The gap between two hulls' sides, metres.
     public static float Gap(Vessel a, Vessel b)
     {
@@ -63,6 +66,7 @@ public partial class Battle
             first.By = a;
             (a.Speed, a.Slip, a.Turn, b.Speed, b.Slip, b.Turn) = (0, default, 0, 0, default, 0); // made fast: or they slide into each other
             LaySide(first);
+            (a.Jolt, b.Jolt) = (0.05f, -0.07f); // the hulls knock together
             a.Quiet = b.Quiet = 0;
             grapples.RemoveAt(i);
         }

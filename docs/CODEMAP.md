@@ -163,8 +163,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleBanner.cs (120 lines)
 - **Battle** (class, L10): SetupBanner:24, UpdateBanner:33, BannerFalls:57, RaiseBanner:69, LastStand:86, UpdateLastStand:100
 
-## BattleBoarding.cs (264 lines)
-- **Battle** (class, L7): Gap:13, Linked:19, Grappled:26, Grapples:28, LaySide:73, Aggressor:89, CutFree:101, Unlash:117, RailStops:147, Colours:157, TakeDecks:180, Surrender:195, Strike:202, Escapes:224, LoseOverboard:238, FellDead:254
+## BattleBoarding.cs (268 lines)
+- **Battle** (class, L7): Gap:16, Linked:22, Grappled:29, Grapples:31, LaySide:77, Aggressor:93, CutFree:105, Unlash:121, RailStops:151, Colours:161, TakeDecks:184, Surrender:199, Strike:206, Escapes:228, LoseOverboard:242, FellDead:258
 
 ## BattleBout.cs (32 lines)
 - **Battle** (class, L6): UpdateBout:8, Reach:25, Out:27
@@ -346,6 +346,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Arrows.cs (161 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
 
+## BattleScreen.Boarding.cs (204 lines)
+- **BattleScreen** (class, L8): DrawBoarding:18, NewBoard:39, Slam:54, Arch:67, BoardingLift:70, Gangboard:84, Slab3D:117, Rope3D:138, RailPoint:151, Grapnels:160, Lines:198
+
 ## BattleScreen.Bot.cs (226 lines)
 - **BattleScreen** (class, L9): Bot:17, BotPick:31, BotLook:46, BotFoot:56, BotRide:96, BotBow:120, BotClash:132, BotMiddle:142, BotFront:164, ClipJoin:174, BotTrack:184, ClipView:191, ClipFight:208, ClipClose:211, ClipState:224
 
@@ -361,8 +364,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Debris.cs (243 lines)
 - **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
 
-## BattleScreen.Draw.cs (1607 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:233, Total3DInstances:234, DrawBlobs:236, EaseFacings:278, Spray:294, SprayCone:307, Effects:322, AtmosphereFx:394, GroundSteps:440, BuildSprites:520, GatherArms:798, ArmsCell:806, EnsureSkinned:813, DrawUnits3D:821, LensFill:894, SpriteStates:897, DrawSpritesBasic:905, DrawSpritesShaded:915, DrawSoft:926, Line:940, G:941, OrderArrows:950, OrderArrowLines:952, FortressPointRings:968, Ring:979, DashedRing:990, SelectionBox:1005, Band:1038, BeamQuad:1060, BattleTutorialRibbon:1086, TorchRow:1105, Precipitation:1115, Fall:1126, StakePoles:1149, units3DSink:1187, Stakes:1189, SpellColor:1224, Spells:1230, AuraGlow:1246, ChampionGlow:1255, PlayerGlow:1268, RouteDots:1283, PlanHook:1296, DrawLines:1326, Quad3:1461, DrawFootprintDisc:1468, DrawFormationFootprints:1483, DrawCommandBanner:1507
+## BattleScreen.Draw.cs (1608 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:233, Total3DInstances:234, DrawBlobs:236, EaseFacings:278, Spray:294, SprayCone:307, Effects:322, AtmosphereFx:394, GroundSteps:440, BuildSprites:520, GatherArms:799, ArmsCell:807, EnsureSkinned:814, DrawUnits3D:822, LensFill:895, SpriteStates:898, DrawSpritesBasic:906, DrawSpritesShaded:916, DrawSoft:927, Line:941, G:942, OrderArrows:951, OrderArrowLines:953, FortressPointRings:969, Ring:980, DashedRing:991, SelectionBox:1006, Band:1039, BeamQuad:1061, BattleTutorialRibbon:1087, TorchRow:1106, Precipitation:1116, Fall:1127, StakePoles:1150, units3DSink:1188, Stakes:1190, SpellColor:1225, Spells:1231, AuraGlow:1247, ChampionGlow:1256, PlayerGlow:1269, RouteDots:1284, PlanHook:1297, DrawLines:1327, Quad3:1462, DrawFootprintDisc:1469, DrawFormationFootprints:1484, DrawCommandBanner:1508
 
 ## BattleScreen.Effects.cs (634 lines)
 - **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:147, MotionSmear:169, DrawKillOverlay:183, Kick:212, Shake:215, AddMark:232, LeaveMarks:242, BloodSplatTexture:272, DrawMarks:324, DrawBloodSplats:338, Stamp:405, Trample:414, MenMap:432, TrampleTexture:455, RearOf:472, BannerFalls:494, DrawFallingBanners:505, ResetCombatFx:526, AddSparkFlash:528, TrackSlashes:542, DrawCombatFx:565
@@ -423,8 +426,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (185 lines)
 - **BattleScreen** (class, L7): Rig3D:21, Square:69, Lateen:108, SailFaces:137, Cloth3D:152, Spar:165
 
-## BattleScreen.Sea.cs (114 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:88, SeaScene:106
+## BattleScreen.Sea.cs (118 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:81, SeaClose:101, SeaScene:110
 
 ## BattleScreen.SeaFx.cs (105 lines)
 - **BattleScreen** (class, L7): Spread:20, Splash:22, DrawSeaFx:34, RamFelt:90
@@ -435,8 +438,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.SeaSail.cs (105 lines)
 - **BattleScreen** (class, L7): Consorts:16, LookedShip:19, SeaKeys:28, FleetOrder:45, TakeSailView:54, SailControls:63, SailAim:93, SailMarks:96
 
-## BattleScreen.Shots.cs (1154 lines)
-- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:520, BeastScene:560, readonly:582, readonly:590, PoseSheet:600, GripSheet:674, ShooterSheet:698, StanceSheet:730, LifeSheet:751, Clash:784, MarkedScene:811, BannerScene:836, NamedScene:869, HuntedScene:903, ArrowScene:930, MagicScene:966, SpectacleScene:1016, WorkScene:1066, StageCast:1122, Gallery:1130
+## BattleScreen.Shots.cs (1162 lines)
+- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:528, BeastScene:568, readonly:590, readonly:598, PoseSheet:608, GripSheet:682, ShooterSheet:706, StanceSheet:738, LifeSheet:759, Clash:792, MarkedScene:819, BannerScene:844, NamedScene:877, HuntedScene:911, ArrowScene:938, MagicScene:974, SpectacleScene:1024, WorkScene:1074, StageCast:1130, Gallery:1138
 
 ## BattleScreen.Siege.cs (271 lines)
 - **BattleScreen** (class, L8): ResetSiegeFx:20, DustCloud:23, Fling:31, SiegeFlash:52, AddBurn:138, SiegeBeat:146, SiegeFx:153, SiegeLights:212, DrawSiege3D:225, Ladder3D:237
