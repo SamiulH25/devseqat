@@ -70,7 +70,7 @@ sealed partial class BattleScreen
     {
         if (battle.Sea is not { } sea) return;
         foreach (var v in battle.Vessels)
-            if (v.Afloat) { Hull3D(v); Sail3D(v); }
+            if (v.Afloat) { Hull3D(v); Rig3D(v); }
         DrawSeaFx(sea);
         foreach (var p in battle.Planks)
         {
@@ -83,7 +83,8 @@ sealed partial class BattleScreen
     }
 
     /// Her model (Data/meshes/ships.bin, tools/gltf/blockbench/gen_ships.js), laid on the deck the sim walks: it heaves,
-    /// pitches and rolls with it. Cloth marked as the side's (material 1) takes her colours.
+    /// pitches and rolls with it. Parts marked as the side's (material 1) take her
+    /// colours; material 2 is metal. Their U and V point at the ships' painted textures (ships_tex.png).
     void Hull3D(Vessel v)
     {
         if (host.MeshKit == null || !host.MeshKit.Parts.TryGetValue("ship_" + v.Def.Id, out var verts)) return;
@@ -95,27 +96,10 @@ sealed partial class BattleScreen
             // model: x across, y up from the water, z toward the bow
             var p = v.Pos + ahead * m.Pos.Z + across * m.Pos.X;
             var n = new Vector3(ahead.X * m.Norm.Z + across.X * m.Norm.X, m.Norm.Y, ahead.Y * m.Norm.Z + across.Y * m.Norm.X);
-            var col = m.MatId == 1 ? side : new Color(m.R, m.G, m.B);
-            col.A = 0;
-            units3D.Add(new VertexPNCT(new(p.X, m.Pos.Y + level + pitch * m.Pos.Z + roll * m.Pos.X, p.Y), n, col, Vector2.Zero));
+            var col = m.MatId == 1 ? new Color(side.R * m.R / 255, side.G * m.G / 255, side.B * m.B / 255) : new Color(m.R, m.G, m.B);
+            col.A = (byte)(m.MatId == 2 ? 9 : 0); // the shader's pattern (none) and how metal
+            units3D.Add(new VertexPNCT(new(p.X, m.Pos.Y + level + pitch * m.Pos.Z + roll * m.Pos.X, p.Y), n, col, new Vector2(m.U, m.V)));
         }
-    }
-
-    /// A mast and a sail in her side's cloth, set aft of the gates and across her: whose she is, at any distance.
-    void Sail3D(Vessel v)
-    {
-        var at = v.World(new(-v.HalfLength * 0.35f, 0));
-        float deck = v.DeckHeight(at), top = deck + 11;
-        Beam3D(new(at.X, deck, at.Y), new(at.X, top, at.Y), 0.35f, RailCol);
-        if (v.Struck || v.Sinking > 0) return;
-        var cloth = Style.Sides[battle.Options.Palette[v.Team]].Ui;
-        cloth.A = 0;
-        var across = v.World(new(-v.HalfLength * 0.35f, v.HalfBeam * 0.8f)) - at;
-        var n = new Vector3(v.Forward.X, 0, v.Forward.Y);
-        Beam3D(new(at.X - across.X, top - 0.5f, at.Y - across.Y), new(at.X + across.X, top - 0.5f, at.Y + across.Y), 0.18f, RailCol);
-        float foot = command || Sailing && battle.Player.Vessel == v ? top - 1.6f : deck + 5; // furled where it would hide the view
-        Quad3D(new(at.X - across.X, foot, at.Y - across.Y), new(at.X + across.X, foot, at.Y + across.Y),
-            new(at.X + across.X, top - 0.5f, at.Y + across.Y), new(at.X - across.X, top - 0.5f, at.Y - across.Y), n, cloth);
     }
 
     /// IRONFIELD_SHOTS_FROM=sea: the quick battle's sea fight.
@@ -123,6 +107,8 @@ sealed partial class BattleScreen
     {
         var cfg = QuickBattleConfig.FromPreset("SEA FIGHT", 3);
         if (float.TryParse((Environment.GetEnvironmentVariable("IRONFIELD_WEATHER") ?? "").Split(',')[0], System.Globalization.CultureInfo.InvariantCulture, out var hour)) cfg.Hour = hour;
+        if (Environment.GetEnvironmentVariable("IRONFIELD_FLEETS")?.Split(',') is { Length: 2 } two)
+            (cfg.Player.Fleet, cfg.Enemy.Fleet) = (int.Parse(two[0]), int.Parse(two[1]));
         BeginQuickBattle(cfg);
     }
 }

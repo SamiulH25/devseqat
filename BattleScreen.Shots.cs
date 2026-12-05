@@ -225,7 +225,14 @@ partial class BattleScreen
             case 908 when pendingShot == null: Exit(); break;
             // War at sea (docs/post-demo/NAVAL.md; IRONFIELD_SHOTS_FROM=sea): drawing up, the orders, the fight, your own deck.
             case 950 when pendingShot == null: SeaScene(); shotNoMouse = true; shotFrames = 0; shotIndex++; break;
-            case 951 when shotFrames > 20: pendingShot = "sea-deploy"; shotIndex++; break;
+            case 951 when shotFrames > 20: pendingShot = "sea-deploy"; shotIndex = 970; break;
+            // each hull close to, as she lies drawn up (IRONFIELD_FLEETS=a,b picks the two peoples)
+            case >= 970 and < 982 when pendingShot == null && shotIndex % 2 == 0:
+                if ((shotIndex - 970) / 2 is var n && n >= battle.Vessels.Count) { shotIndex = 952; break; }
+                var close = battle.Vessels[n];
+                SetCommand(true); blend = 1; camFocus = close.Pos; camYaw = close.Yaw + 2.3f; camPitch = 0.32f; zoom = close.HalfLength * 2 + 4; shotFrames = 0; shotIndex++; break;
+            case >= 970 and < 982 when shotFrames > 8 && shotIndex % 2 == 1: pendingShot = "sea-hull-" + battle.Vessels[(shotIndex - 971) / 2].Def.Id; shotIndex++; break;
+            case 982 when pendingShot == null: shotIndex = 952; break;
             case 952 when pendingShot == null:
                 BeginFight(); SetCommand(true); blend = 1;
                 SeaOrderShips(SeaOrder.Board, FoeShip(Vector2.Zero));

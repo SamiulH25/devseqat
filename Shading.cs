@@ -65,6 +65,19 @@ sealed class Shading : IDisposable
         return full;
     }
 
+    /// The ships' tiles (Data/meshes/ships_tex.png, tools/gltf/blockbench/gen_ships.js) laid into the painted atlas's free rows,
+    /// 13 on (cells 104 up), so a hull draws in the men's own batch.
+    void AddShipTiles(GraphicsDevice gd)
+    {
+        var path = new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() }.Select(d => Path.Combine(d, "Data", "meshes", "ships_tex.png")).FirstOrDefault(File.Exists);
+        if (path == null || PaintedTex.Width != 512) return;
+        using var fs = File.OpenRead(path);
+        using var tiles = Texture2D.FromStream(gd, fs);
+        var px = new Color[tiles.Width * tiles.Height];
+        tiles.GetData(px);
+        PaintedTex.SetData(0, new Rectangle(0, 832, tiles.Width, tiles.Height), px, 0, px.Length);
+    }
+
     public Shading(GraphicsDevice gd)
     {
         this.gd = gd;
@@ -126,6 +139,7 @@ sealed class Shading : IDisposable
 
         if (MeshKit3D.PaintedTexPath() is { } painted) { using var pfs = File.OpenRead(painted); PaintedTex = FullAtlas(gd, Texture2D.FromStream(gd, pfs)); }
         else { PaintedTex = new Texture2D(gd, 1, 1); PaintedTex.SetData(new[] { new Color(128, 128, 128) }); }
+        AddShipTiles(gd);
         var paintedSlot = new TextureSlot("PaintedTex", 4, SamplerState.PointClamp);
 
         Cloths = new BannerAtlas(gd);

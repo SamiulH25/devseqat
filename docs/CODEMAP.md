@@ -420,8 +420,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Sea.cs (128 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:87, Sail3D:105, SeaScene:122
+## BattleScreen.Sails.cs (185 lines)
+- **BattleScreen** (class, L7): Rig3D:21, Square:69, Lateen:108, SailFaces:137, Cloth3D:152, Spar:165
+
+## BattleScreen.Sea.cs (114 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:88, SeaScene:106
 
 ## BattleScreen.SeaFx.cs (105 lines)
 - **BattleScreen** (class, L7): Spread:20, Splash:22, DrawSeaFx:34, RamFelt:90
@@ -432,8 +435,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.SeaSail.cs (105 lines)
 - **BattleScreen** (class, L7): Consorts:16, LookedShip:19, SeaKeys:28, FleetOrder:45, TakeSailView:54, SailControls:63, SailAim:93, SailMarks:96
 
-## BattleScreen.Shots.cs (1147 lines)
-- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:513, BeastScene:553, readonly:575, readonly:583, PoseSheet:593, GripSheet:667, ShooterSheet:691, StanceSheet:723, LifeSheet:744, Clash:777, MarkedScene:804, BannerScene:829, NamedScene:862, HuntedScene:896, ArrowScene:923, MagicScene:959, SpectacleScene:1009, WorkScene:1059, StageCast:1115, Gallery:1123
+## BattleScreen.Shots.cs (1154 lines)
+- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:520, BeastScene:560, readonly:582, readonly:590, PoseSheet:600, GripSheet:674, ShooterSheet:698, StanceSheet:730, LifeSheet:751, Clash:784, MarkedScene:811, BannerScene:836, NamedScene:869, HuntedScene:903, ArrowScene:930, MagicScene:966, SpectacleScene:1016, WorkScene:1066, StageCast:1122, Gallery:1130
 
 ## BattleScreen.Siege.cs (271 lines)
 - **BattleScreen** (class, L8): ResetSiegeFx:20, DustCloud:23, Fling:31, SiegeFlash:52, AddBurn:138, SiegeBeat:146, SiegeFx:153, SiegeLights:212, DrawSiege3D:225, Ladder3D:237
@@ -1539,9 +1542,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SettingsScreen.Rows.cs (216 lines)
 - **SettingsScreen** (class, L4): readonly:9, readonly:34, Head:37, Restore:39, On:41, Pick:47, Slide:52, Press:57, Percent:62, Number:63, Rows:65, VideoRows:75, CameraRows:113, ScreenRows:131, AudioRows:146, ControlRows:164, GameRows:191, Defaults:210
 
-## Shading.cs (507 lines)
+## Shading.cs (521 lines)
 - **Quality** (enum, L8)
-- **Shading** (class, L12): Source:46, FullAtlas:57, Shading:68, AimSun:175, ForEachCascade:200, Setup:246, Blank:286, Scene:293, AimGlare:315, Pass:330, BuildGlow:343, PostToScreen:368, PixelPostToScreen:440, PixelCompositeTo:449, PixelPostTo:477, Dispose:502
+- **Shading** (class, L12): Source:46, FullAtlas:57, AddShipTiles:70, Shading:81, AimSun:189, ForEachCascade:214, Setup:260, Blank:300, Scene:307, AimGlare:329, Pass:344, BuildGlow:357, PostToScreen:382, PixelPostToScreen:454, PixelCompositeTo:463, PixelPostTo:491, Dispose:516
 
 ## SkinnedMesh3D.cs (258 lines)
 - **VertexPNCTBW** (struct, L10)

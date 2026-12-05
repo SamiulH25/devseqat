@@ -394,11 +394,16 @@ stairs to any raised deck, clutter at the edges only. `gen_cog.js` (a Brevon war
 97 m²) tries this. Its castles stand 2.3-2.7 m over the waist, so keeping them means raised decks and stairs in `Terrain.Decks`
 (not in NV0, whose deck is one level).
 
-**Hull models built (2026-12-04, awaiting the owner's verdict):** `tools/gltf/blockbench/gen_ships.js` builds all 16 hulls of
-`Data/ships.json` in Blockbench and writes `Data/meshes/ships.bin` (drawn by `BattleScreen.Sea.cs` `Hull3D`, loaded with the
-unit kit) and `production/ships.bbmodel`. The deck outline is the sim's (`Vessel.HalfAt`), so after changing a hull's size or
-the outline, run it again. Brevon castles ride on posts with head room and nobody on them; raised decks still need
-`Terrain.Decks`. Masts and sails are still drawn in code. `gen_cog.js` and `gen_longship.js` are the older look tests.
+**Hull models and rig (2026-12-04, second pass: the owner found the first one bad; awaiting a verdict on this).**
+`tools/gltf/blockbench/gen_ships.js` builds all 16 hulls of `Data/ships.json` in Blockbench: lofted planking with a pointed stem
+and stern run on past the walkable deck, painted tiles (deck, strakes, tar, iron, rope, carving), baked shade, masts and rigging,
+and each people's own fittings. It writes `Data/meshes/ships.bin`, `Data/meshes/ships_tex.png` (laid by `Shading.AddShipTiles`
+into the painted atlas's free cells 104-127: keep those free) and `production/ships.bbmodel`. The deck outline is the sim's
+(`Vessel.HalfAt`), so after changing a hull's size or the outline, run it again. Yards and sails are drawn live
+(`BattleScreen.Sails.cs`): braced to the wind, filling and shaking with it, a lateen for the Qadir, a pennant down the wind;
+the mast's place and height (7 + length x 0.12) must match the generator. Cost: about 21k triangles a ship, 3 ms CPU a frame for
+6 ships; not measured on larger fleets. Brevon castles ride on posts with nobody on them (raised decks still need
+`Terrain.Decks`). `gen_cog.js` and `gen_longship.js` are the older look tests.
 
 - A hull generator with about 12 silhouettes a player can name at a glance, each people's own; sails carry the company's painted banner
   (`BannerPainter`), figureheads are earned parts.

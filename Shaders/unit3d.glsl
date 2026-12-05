@@ -152,7 +152,9 @@ void main()
         vec2 at = fract(vec2(vUV.x - (cell + 1.0) * 100.0, vUV.y));
         at = clamp(at, 0.004, 0.996);
         vec3 paint = texture2D(PaintedTex, (vec2(mod(cell, 8.0), floor(cell / 8.0)) + at) * vec2(0.125, 0.0625)).rgb * 2.0;
-        albedo *= mix(paint, vec3(1.0), smoothstep(45.0, 110.0, dist));
+        // a ship's tiles (cells 104 on) are big and seen from far off: they hold twice as long
+        float far = cell > 103.5 ? 2.2 : 1.0;
+        albedo *= mix(paint, vec3(1.0), smoothstep(45.0 * far, 110.0 * far, dist));
     }
 #endif
 
