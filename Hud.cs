@@ -170,7 +170,7 @@ sealed partial class Hud
     }
 
     /// The mouse is on the interface, not the field.
-    public bool Over(Point p) => SeaButtonAt(p) != null || Command && (topBar.Contains(p) || deck.Contains(p) || player.Contains(p) || minimap.Contains(p) || MapButtonAt(p) != null || selectedCard.Contains(p))
+    public bool Over(Point p) => SeaButtonAt(p) != null || SeaPostAt(p) != null || Command && (topBar.Contains(p) || deck.Contains(p) || player.Contains(p) || minimap.Contains(p) || MapButtonAt(p) != null || selectedCard.Contains(p))
         || FieldCommand && (selectedCard.Contains(p) || compactBar.Contains(p))
         || AlertAt(p) != null || CardAt(p) != null || ButtonAt(p) != null || DivisionAt(p) != null || GoalAt(p) != null || GoalCloseAt(p) || OverCommand(p)
         || start.Contains(p) || deployToggle.Contains(p);

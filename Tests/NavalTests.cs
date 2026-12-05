@@ -411,6 +411,23 @@ public static partial class SelfTest
         Check(s.Units.Any(u => u.Active && b.Terrain.Height(u.Pos) > v.DeckHeight(v.Pos) + 2), "men stand up on the castle");
     }
 
+    static void SeaSquadronsKeepPosts()
+    {
+        var b = Battle.Empty(6);
+        b.SetSea(0);
+        Vessel van = b.AddShip(Hulls.Get("longship"), 0, new(-20, -60), MathF.PI / 2), left = b.AddShip(Hulls.Get("longship"), 0, new(0, -60), MathF.PI / 2),
+            held = b.AddShip(Hulls.Get("longship"), 0, new(20, -60), MathF.PI / 2), foe = b.AddShip(Hulls.Get("cog"), 1, new(0, 50), -MathF.PI / 2);
+        foreach (var v in b.Vessels) b.AddAboard(v, v.Team, new[] { (UnitType.Shieldman, 10) }, Vector2.Zero, 5, Vector2.UnitX);
+        b.NoAdmirals = false;
+        b.PostShip(van, SeaPost.Van); b.PostShip(left, SeaPost.LeftWing); b.PostShip(held, SeaPost.Reserve);
+        for (int i = 0; i < 90; i++) b.Update(1 / 60f);
+        Check(van.Order == SeaOrder.Board && van.Target == foe, "the van goes straight in");
+        Check(left.Order == SeaOrder.Move && left.Goal.X < foe.Pos.X - 30 || left.Order == SeaOrder.Move && left.Goal.X > foe.Pos.X + 30, $"the wing goes wide ({left.Order} {left.Goal.X:0})");
+        Check(held.Order == SeaOrder.Move && held.Goal.Y < van.Pos.Y, "the reserve waits astern");
+        b.OrderShip(held, SeaOrder.Hold);
+        Check(held.Post == SeaPost.None, "your own order takes her off her post");
+    }
+
     static void SeaKnocksHeard()
     {
         (int Knocks, List<Cue> Heard) Run(Battle b, Battle.SeaKnockKind kind, float seconds, Action? each = null)

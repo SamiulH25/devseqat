@@ -16,6 +16,9 @@ sealed partial class Hud
     public Vessel? SeaLead;
     readonly List<(Rectangle R, SeaOrder O)> seaButtons = new();
     readonly List<(Rectangle R, Vessel V)> seaPlates = new();
+    readonly List<(Rectangle R, SeaPost P)> seaPosts = new();
+    public SeaPost? SeaPostAt(Point p) => seaPosts.Where(b => b.R.Contains(p)).Select(b => (SeaPost?)b.P).FirstOrDefault();
+    static readonly (SeaPost Post, string Word)[] PostBar = { (SeaPost.Van, "VAN"), (SeaPost.LeftWing, "LEFT WING"), (SeaPost.RightWing, "RIGHT WING"), (SeaPost.Reserve, "RESERVE") };
     public SeaOrder? SeaButtonAt(Point p) => seaButtons.Where(b => b.R.Contains(p)).Select(b => (SeaOrder?)b.O).FirstOrDefault();
     public Vessel? SeaPlateAt(Point p) => Command ? seaPlates.Where(b => b.R.Contains(p)).Select(b => b.V).FirstOrDefault() : null;
 
@@ -66,11 +69,13 @@ sealed partial class Hud
 
     void LayoutSea()
     {
-        seaButtons.Clear();
+        seaButtons.Clear(); seaPosts.Clear();
         if (!B.AtSea || !Command || Deploying || ShowResult || SeaShips == 0 || Clean && Selected.Count == 0) return;
         int bw = U(80), bh = U(28), gap = U(4);
         int x = (W - SeaBar.Length * (bw + gap)) / 2, y = H - U(142);
         for (int i = 0; i < SeaBar.Length; i++) seaButtons.Add((new Rectangle(x + i * (bw + gap) + (i >= 5 ? U(12) : 0), y, bw, bh), SeaBar[i]));
+        int pw = U(100), px = (W - PostBar.Length * (pw + gap)) / 2;
+        for (int i = 0; i < PostBar.Length; i++) seaPosts.Add((new Rectangle(px + i * (pw + gap), y + bh + gap, pw, U(22)), PostBar[i].Post));
     }
 
     /// The helm's HUD: your ship, what each key does now, and the aim.
@@ -155,6 +160,12 @@ sealed partial class Hud
             bool lit = SeaLead?.Order == o, over = r.Contains(Mouse);
             Panel(r, over || lit ? Gold : Edge, lit ? 2 : 1);
             TextC(SeaWord(o), r.Center.X, r.Y + (r.Height - U(8)) / 2f, over || lit ? Gold : Color.White, 1);
+        }
+        foreach (var (r, post) in seaPosts)
+        {
+            bool lit = SeaLead?.Post == post, over = r.Contains(Mouse);
+            Panel(r, over || lit ? Gold : Edge, lit ? 2 : 1);
+            TextC(PostBar.First(b => b.Post == post).Word, r.Center.X, r.Y + (r.Height - U(8)) / 2f, over || lit ? Gold : Dim, 1);
         }
         if (seaButtons.Count == 0 || Clean) return;
         Panel(new Rectangle(W / 2 - U(240), seaButtons[0].R.Y - U(32), U(480), U(30)));

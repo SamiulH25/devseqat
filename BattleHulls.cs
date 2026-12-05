@@ -56,6 +56,7 @@ public sealed class Vessel
     }
 
     public int Id, Team, FirstTeam;
+    public SeaPost Post;
     public string Name = "";
     public HullDef Def = Hulls.Get("cog");
     /// Her fighting men's company (null for a prize or an empty hull).

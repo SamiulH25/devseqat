@@ -44,6 +44,8 @@ public sealed class Replay
 
     public sealed class ShipOrder
     {
+        /// Set: a post given, not an order.
+        public SeaPost? Post;
         public int Ship, Target = -1;
         public SeaOrder Order;
         public Vector2 Goal;
@@ -138,7 +140,9 @@ public sealed class Replay
             if (f.CallUps != null) foreach (var c in f.CallUps) b.CallUp(c[0], c[1], c[2] >= 0 ? b.Divisions[c[2]] : null);
             if (f.Horn) b.SoundHorn(0);
             if (f.Stakes != null) foreach (int i in f.Stakes) b.PlantStakes(b.Squads[i]);
-            if (f.ShipOrders != null) foreach (var o in f.ShipOrders) b.OrderShip(b.Vessels[o.Ship], o.Order, o.Target >= 0 ? b.Vessels[o.Target] : null, o.Goal);
+            if (f.ShipOrders != null) foreach (var o in f.ShipOrders)
+                if (o.Post is { } post) b.PostShip(b.Vessels[o.Ship], post);
+                else b.OrderShip(b.Vessels[o.Ship], o.Order, o.Target >= 0 ? b.Vessels[o.Target] : null, o.Goal);
             b.Input = f.Input;
             b.Commanding = f.Commanding;
             if (f.Withdraw) b.Withdraw();

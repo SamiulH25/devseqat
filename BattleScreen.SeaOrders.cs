@@ -73,6 +73,15 @@ sealed partial class BattleScreen
             SeaOrderShips(order, target);
             return true;
         }
+        if (hud.SeaPostAt(p) is SeaPost post)
+        {
+            var posted = OrderedShips();
+            var give = posted.All(v => v.Post == post) ? SeaPost.None : post;
+            foreach (var s in posted) battle.PostShip(s, give);
+            host.Audio?.Play(Cue.Order, 0.65f);
+            battle.Log(string.Join(", ", posted.Select(s => s.Name)) + ": " + (give == SeaPost.None ? "no post" : post.ToString().ToLowerInvariant()));
+            return true;
+        }
         if (hud.SeaPlateAt(p) is not { } v) return false;
         SeaPick(v);
         return true;

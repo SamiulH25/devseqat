@@ -113,6 +113,7 @@ public partial class Battle
     public void OrderShip(Vessel v, SeaOrder order, Vessel? target = null, Vector2 goal = default)
     {
         Helm(v, order, target, goal);
+        v.Post = SeaPost.None; // your own word overrides her post
         if (Recording != null) (shipRecords ??= new()).Add(new Replay.ShipOrder { Ship = v.Id, Order = order, Target = target?.Id ?? -1, Goal = goal });
     }
 
@@ -123,7 +124,7 @@ public partial class Battle
     {
         ShiftWind(dt);
         foreach (var v in Vessels) v.Jolt *= MathF.Exp(-0.8f * dt);
-        if (!NoAdmirals && (generalTimer -= dt) <= 0) { generalTimer = 1; SeaGeneral(); }
+        if (!NoAdmirals && (generalTimer -= dt) <= 0) { generalTimer = 1; SeaGeneral(); Squadrons(); }
         foreach (var v in Vessels)
         {
             if (!v.Afloat) continue;
