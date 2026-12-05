@@ -21,10 +21,53 @@ sealed partial class Hud
 
     static readonly SeaOrder[] SeaBar = { SeaOrder.Board, SeaOrder.Ram, SeaOrder.Shoot, SeaOrder.Burn, SeaOrder.Pass, SeaOrder.Hold, SeaOrder.Flee };
 
+    /// At sea the screen is bare: the ships, the water and the men say how it goes. Hold INFO MODE (Alt) for the numbers.
+    public bool Clean => B.AtSea && !InfoMode && !FieldCommand && !Deploying && !ShowResult && !MenuOpen && !HelpOpen;
+
+    void HideLayout()
+    {
+        cards.Clear(); buttons.Clear(); speedBtns.Clear(); armChips.Clear(); mapBtns.Clear(); alertRows.Clear();
+        minimap = player = pauseBtn = modeBtn = captainBtn = topBar = deck = selectedCard = compactBar = Rectangle.Empty;
+    }
+
+    /// What stays on a bare screen: orders for a chosen ship, what your hand can do now, your aim, and wounds at the edges.
+    void DrawClean()
+    {
+        if (Command) { DragGhost(); return; }
+        HurtEdges();
+        if (Sailing)
+        {
+            if (B.Player.Vessel is { } v && HelmPrompt(v) is { Length: > 0 } now) TextC(now, W / 2f, H - U(26), Gold, 2);
+            return;
+        }
+        OpponentMark();
+        MarkedMarks();
+        Crosshair();
+        DrawInteractPrompt();
+        OrderToast();
+        WoundMarks();
+        DrawSkillToasts();
+    }
+
+    /// Blood at the edges of sight once you are under half health, in place of the health bar.
+    void HurtEdges()
+    {
+        float hurt = 1 - B.Player.Hp / B.Player.Type.MaxHp;
+        if (hurt <= 0.5f) return;
+        int t = U(7);
+        for (int i = 0; i < 10; i++)
+            Frame(new Rectangle(i * t, i * t, W - 2 * i * t, H - 2 * i * t), new Color(120, 8, 8) * ((hurt - 0.4f) * (1 - i / 10f)), t);
+    }
+
+    /// What the hooks and the board key would do now.
+    string HelmPrompt(Vessel v) => B.BoardMark(v) is { } held ? $"[{Ctl.Name(Act.Follow)}] BOARD THE {held.Name.ToUpperInvariant()}"
+        : B.Held(v) ? "HOOKED: HAULING HER IN"
+        : B.HookMark(v) is { } mark ? $"[{Ctl.Name(Act.Dodge)}] HOOK THE {mark.Name.ToUpperInvariant()}" : "";
+
     void LayoutSea()
     {
         seaButtons.Clear();
-        if (!B.AtSea || !Command || Deploying || ShowResult || SeaShips == 0) return;
+        if (!B.AtSea || !Command || Deploying || ShowResult || SeaShips == 0 || Clean && Selected.Count == 0) return;
         int bw = U(80), bh = U(28), gap = U(4);
         int x = (W - SeaBar.Length * (bw + gap)) / 2, y = H - U(142);
         for (int i = 0; i < SeaBar.Length; i++) seaButtons.Add((new Rectangle(x + i * (bw + gap) + (i >= 5 ? U(12) : 0), y, bw, bh), SeaBar[i]));
@@ -46,9 +89,7 @@ sealed partial class Hud
             Rect(new Rectangle(card.X + U(160) + i * U(13), card.Y + U(51), U(10), U(9)), i == B.HelmNotch ? Gold : i < B.HelmNotch && i > 0 ? Edge : new Color(40, 40, 40));
 
         // what the hooks and the board key would do now, large, over the keys
-        string now = B.BoardMark(v) is { } held ? $"[{Ctl.Name(Act.Follow)}] BOARD THE {held.Name.ToUpperInvariant()}"
-            : B.Held(v) ? "HOOKED: HAULING HER IN"
-            : B.HookMark(v) is { } mark ? $"[{Ctl.Name(Act.Dodge)}] HOOK THE {mark.Name.ToUpperInvariant()}" : "";
+        string now = HelmPrompt(v);
         if (now.Length > 0)
         {
             int w = TW(now, 2) + U(24);
@@ -80,13 +121,12 @@ sealed partial class Hud
     {
         if (Ironfield.Ui.Now - shoutAt < 2.6f && shout.Length > 0)
         {
-            int w = TW(shout, 3) + U(40);
-            Panel(new Rectangle((W - w) / 2, U(92), w, U(44)), shoutGood ? Gold : Foe, 2);
+            TextC(shout, W / 2f + U(2), U(106), Color.Black * 0.8f, 3); // a cry over the field, no plate
             TextC(shout, W / 2f, U(104), shoutGood ? Gold : Foe, 3);
         }
         seaPlates.Clear();
         if (!B.AtSea || ShowResult) return;
-        if (Command || FieldCommand || InfoMode || Sailing)
+        if (Command || FieldCommand || InfoMode || Sailing && !Clean)
         {
             var vp = new Microsoft.Xna.Framework.Graphics.Viewport(0, 0, W, H);
             foreach (var v in B.Vessels)
@@ -95,6 +135,8 @@ sealed partial class Hud
                 var sp = vp.Project(new Vector3(v.Pos.X, v.DeckHeight(v.Pos) + 12, v.Pos.Y), Proj, View, Matrix.Identity);
                 if (sp.Z is < 0 or > 1) continue;
                 int w = U(112), x = (int)sp.X - w / 2, y = (int)sp.Y - U(40);
+                // bare screen: only the ship under the mouse gives her name
+                if (Clean && (!Command || Vector2.DistanceSquared(new Vector2(sp.X, y + U(30)), Mouse.ToVector2()) > U(60) * U(60))) continue;
                 bool mine = v.Team == 0;
                 seaPlates.Add((new Rectangle(x, y, w, U(36)), v));
                 Panel(new Rectangle(x, y, w, U(36)), v.Squad != null && Selected.Contains(v.Squad) ? Gold : mine ? Friendly : Foe);
@@ -107,14 +149,14 @@ sealed partial class Hud
         }
         string[] strength = { "CALM", "LIGHT WIND", "FRESH WIND", "STRONG WIND" };
         string wind = strength[Math.Clamp((int)MathF.Ceiling(B.Wind.Length() * 3), 0, 3)];
-        TextC(wind, W / 2f, U(Command ? 52 : 34), Dim, 1);
+        if (!Clean) TextC(wind, W / 2f, U(Command ? 52 : 34), Dim, 1);
         foreach (var (r, o) in seaButtons)
         {
             bool lit = SeaLead?.Order == o, over = r.Contains(Mouse);
             Panel(r, over || lit ? Gold : Edge, lit ? 2 : 1);
             TextC(SeaWord(o), r.Center.X, r.Y + (r.Height - U(8)) / 2f, over || lit ? Gold : Color.White, 1);
         }
-        if (seaButtons.Count == 0) return;
+        if (seaButtons.Count == 0 || Clean) return;
         Panel(new Rectangle(W / 2 - U(240), seaButtons[0].R.Y - U(32), U(480), U(30)));
         string foe = SeaLead?.Target is { } t && t.Team != 0 ? "  AGAINST " + t.Name.ToUpperInvariant() : "";
         TextC((SeaShips == 1 && SeaLead != null ? SeaLead.Name.ToUpperInvariant() : $"{SeaShips} SHIPS") + foe, W / 2f, seaButtons[0].R.Y - U(26), Gold, 1);

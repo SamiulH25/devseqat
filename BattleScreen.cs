@@ -835,7 +835,7 @@ sealed partial class BattleScreen
         else { route = null; routeAt = null; }
         hud.CastBy = castBy; hud.CastPick = castPick;
         hud.HoldPlace = tac ? -1 : holdHeld; hud.LookFoe = !tac && !deploying && !Overlay && Targets().Count > 0 ? LookFoe() : null;
-        hud.Command = command; hud.FieldCommand = fieldCommand; hud.InfoMode = infoMode; hud.Paused = paused; hud.Speed = Speeds[speed]; hud.SpeedIdx = speed; hud.AttackMoveMode = attackMoveMode; hud.MenuOpen = menuOpen; hud.HelpOpen = helpOpen;
+        hud.Command = command; hud.FieldCommand = fieldCommand; hud.InfoMode = infoMode || shotInfo; hud.Paused = paused; hud.Speed = Speeds[speed]; hud.SpeedIdx = speed; hud.AttackMoveMode = attackMoveMode; hud.MenuOpen = menuOpen; hud.HelpOpen = helpOpen;
         hud.Pursuing = pursuing;
         hud.VictorySince = ending;
         hud.ShowResult = battle.Winner >= 0 && !pursuing && !helpOpen && !Ending;

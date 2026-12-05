@@ -140,6 +140,7 @@ sealed partial class Hud
             : Array.Empty<MenuItem>();
         LayoutPlanning(); // the BATTLE PLANNING header (Hud.Planning.cs)
         LayoutCommand(); // the tray, ADD on the cards, a sergeant's question (Hud.Command.cs)
+        if (Clean) HideLayout(); // nothing unseen takes a click (Hud.Sea.cs)
         int mw = U(220), mh = U(30), top = H / 2 - items.Length * (mh + U(8)) / 2 + U(10);
         if (ShowResult) // side by side along the bottom of the result
             for (int i = 0; i < items.Length; i++) menu.Add((new Rectangle(W / 2 - (items.Length * (mw + U(10)) - U(10)) / 2 + i * (mw + U(10)), ResultBox.Bottom - U(44), mw, mh), items[i]));
@@ -264,13 +265,17 @@ sealed partial class Hud
         SampleStrength();
         SampleFights();
         sb.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
-        SergeantPennants();
-        BannerMark();
-        if (!Deploying) FightMarks();
-        NamedMarks(); // over the fight marks: a named man's tag, on its dark strip, reads over the crossed swords
-        VolleyRings(); // a volley marked on you (C13): on the ground, under the panels
-        DuelBars();
-        if (Command) DrawCommand(); else DrawFight();
+        if (Clean) { VolleyRings(); DrawClean(); }
+        else
+        {
+            SergeantPennants();
+            BannerMark();
+            if (!Deploying) FightMarks();
+            NamedMarks(); // over the fight marks: a named man's tag, on its dark strip, reads over the crossed swords
+            VolleyRings(); // a volley marked on you (C13): on the ground, under the panels
+            DuelBars();
+            if (Command) DrawCommand(); else DrawFight();
+        }
         if (WheelOpen) { if (Div != null) GoalWheel(); else Wheel(); }
         else if (CapWheelOpen) CaptainWheel();
         if (B.DownSince >= 0) // the last stand (P6)

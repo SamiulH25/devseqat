@@ -259,7 +259,15 @@ partial class BattleScreen
                 SetCommand(true); blend = 1; StageRam(); shotFrames = 0; shotIndex = 989; break;
             case 989 when RamStruck() is { } at && battle.Time > at + 0.35f: pendingShot = "sea-ram"; shotIndex++; break;
             case 990 when pendingShot == null && RamStruck() is { } then && battle.Time > then + 2.5f: pendingShot = "sea-ram-after"; shotIndex++; break;
-            case 989 when shotFrames > 600: case 991 when pendingShot == null: Exit(); break;
+            // a holed hull close to, then the same with INFO MODE held
+            case 991 when pendingShot == null:
+                var hurt = battle.Vessels.First(v => v.Team == 1 && v.Afloat);
+                hurt.Hp = hurt.Def.Hp * 0.35f; SeaOrderShips(SeaOrder.Hold, null); selected.Clear();
+                SetCommand(true); blend = 1; camFocus = hurt.Pos; camYaw = hurt.Yaw + MathHelper.PiOver2; camPitch = 0.3f; zoom = hurt.HalfLength * 2 + 6; shotFrames = 0; shotIndex = 992; break;
+            case 992 when shotFrames > 8: pendingShot = "sea-scars"; shotIndex++; break;
+            case 993 when pendingShot == null: shotInfo = true; zoom = 90; camPitch = 0.8f; shotFrames = 0; shotIndex++; break;
+            case 994 when shotFrames > 8: pendingShot = "sea-info"; shotIndex++; break;
+            case 989 when shotFrames > 600: case 995 when pendingShot == null: Exit(); break;
             // Sergeants (docs/archive/SERGEANTS.md; IRONFIELD_SHOTS_FROM=sergeants starts deploying): the tray and ADD in deployment,
             // a horn plan in the goal panel, a question and the division rings in battle, the question in field view.
             case 117 when shotFrames > 10:

@@ -155,8 +155,8 @@ sealed partial class BattleScreen
     void SeaTips()
     {
         if (deploying) Tips.Show("sea_deploy", "Draw up your fleet. Choose a ship, press the right button on water to put her there, and drag to turn her.\nShe stays behind the line. Press ENTER to begin.");
-        else if (command) Tips.Show("sea_command", "You order ships. Right-click water to sail there. Right-click a foe: board, ram, shoot, burn or pass close.\nRight-click one of your own to lash to her. The streaks on the water show the wind.");
-        else if (Sailing) Tips.Show("sea_helm", $"You sail your own ship. {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} a notch faster or slower, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Dodge)} hooks on or cuts loose.\nHold {ctl.First(Act.Attack)} and your bows loose where you look. {ctl.First(Act.Follow)} boards. {ctl.First(Act.CommandView)} commands from above.");
+        else if (command) Tips.Show("sea_command", "You order ships. Right-click water to sail there. Right-click a foe: board, ram, shoot, burn or pass close.\nRight-click one of your own to lash to her. The streaks on the water show the wind.\nThe screen is kept bare: hold {ctl.First(Act.InfoMode)} to see the ships' numbers.");
+        else if (Sailing) Tips.Show("sea_helm", $"You sail your own ship. {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} a notch faster or slower, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Dodge)} hooks on or cuts loose.\nHold {ctl.First(Act.Attack)} and your bows loose where you look. {ctl.First(Act.Follow)} boards. {ctl.First(Act.CommandView)} commands from above.\nHold {ctl.First(Act.InfoMode)} to see your ship's numbers and the keys.");
         else if (battle.Player.Active) Tips.Show("sea_deck", $"You are on deck and fight on foot. {ctl.First(Act.Follow)} on your own ship takes the helm again.");
     }
 

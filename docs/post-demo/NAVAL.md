@@ -446,6 +446,14 @@ the mast's place and height (7 + length x 0.12) must match the generator. Cost: 
 **Code:** a hull mesh builder from `HullDef` (the `World` kit); water and wake in `Shaders/world.glsl` and `World.Water.cs`;
 cues in `AudioSynth.World.cs`; scores in `Data/music/`.
 
+**Bare screen at sea (owner, 2026-12-05: most of the UI should be diegetic or meta; sea battles first, clean with a hold
+to see).** `Hud.Clean` (`Hud.Sea.cs`) hides every plate, card, list, bar and the minimap, and their click areas. What stays:
+the order buttons while a ship is chosen, a ship's plate under the mouse, the helm's hook/board prompt, aim and wound marks,
+order and ship cries, menus, planning and the pause box. State is read in the world: sails and wind streaks, fire, sinking,
+stove-in planking by hull lost (`Scars3D`, `BattleScreen.Sea.cs`), men on deck, red screen edges under half health.
+Holding INFO MODE (Alt) brings the whole HUD back; field command (Ctrl) does too. Land battles are unchanged. Shots
+`sea-scars.png`, `sea-info.png`.
+
 **Collisions (2026-12-05).** Every knock of timber is recorded by the sim (`Battle.SeaKnocks`, kinds Ram, Oars, Bump,
 Ground, Lash) with its sound there (`Knocked`, `BattleRam.cs`; new cue `Scrape`, timber grinding). A bump or a grounding is
 told at most every 1.2 s a hull; hulls at rest are silent. A hard bump rocks both hulls (a little, in the sim). The screen

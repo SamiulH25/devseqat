@@ -429,8 +429,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (185 lines)
 - **BattleScreen** (class, L7): Rig3D:21, Square:69, Lateen:108, SailFaces:137, Cloth3D:152, Spar:165
 
-## BattleScreen.Sea.cs (118 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:81, SeaClose:101, SeaScene:110
+## BattleScreen.Sea.cs (169 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:81, Scars3D:99, SeaClose:152, SeaScene:161
 
 ## BattleScreen.SeaFx.cs (242 lines)
 - **BattleScreen** (class, L8): Spread:25, Splash:27, DrawSeaFx:39, KnockFelt:98, StageRam:158, RamStruck:169, Throw:172, DrawFlotsam:185, DrawRings:221
@@ -441,8 +441,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.SeaSail.cs (105 lines)
 - **BattleScreen** (class, L7): Consorts:16, LookedShip:19, SeaKeys:28, FleetOrder:45, TakeSailView:54, SailControls:63, SailAim:93, SailMarks:96
 
-## BattleScreen.Shots.cs (1167 lines)
-- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:533, BeastScene:573, readonly:595, readonly:603, PoseSheet:613, GripSheet:687, ShooterSheet:711, StanceSheet:743, LifeSheet:764, Clash:797, MarkedScene:824, BannerScene:849, NamedScene:882, HuntedScene:916, ArrowScene:943, MagicScene:979, SpectacleScene:1029, WorkScene:1079, StageCast:1135, Gallery:1143
+## BattleScreen.Shots.cs (1175 lines)
+- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:541, BeastScene:581, readonly:603, readonly:611, PoseSheet:621, GripSheet:695, ShooterSheet:719, StanceSheet:751, LifeSheet:772, Clash:805, MarkedScene:832, BannerScene:857, NamedScene:890, HuntedScene:924, ArrowScene:951, MagicScene:987, SpectacleScene:1037, WorkScene:1087, StageCast:1143, Gallery:1151
 
 ## BattleScreen.Siege.cs (271 lines)
 - **BattleScreen** (class, L8): ResetSiegeFx:20, DustCloud:23, Fling:31, SiegeFlash:52, AddBurn:138, SiegeBeat:146, SiegeFx:153, SiegeLights:212, DrawSiege3D:225, Ladder3D:237
@@ -1151,10 +1151,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Command.cs (164 lines)
 - **Hud** (class, L8): ReserveAt:17, ToMeAt:18, AutoFillAt:19, HornAt:20, HornToggleAt:21, AddAt:22, OverCommand:23, DivisionColour:30, Movable:38, LayoutCommand:40, Tray:61, SmallButton:103, DivisionRings:116
 
-## Hud.cs (831 lines)
+## Hud.cs (836 lines)
 - **Cmd** (enum, L7)
 - **MenuItem** (enum, L14)
-- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:149, MapButtonAt:152, DeckTitleAt:154, ButtonAt:155, MenuAt:156, PauseAt:157, SpeedAt:158, ModeAt:160, CaptainAt:161, MinimapAt:162, BannerAt:164, Over:172, Rect:179, Panel:182, Frame:184, Line:192, Bar:198, Text:201, TW:206, TextC:207, TextR:208, MoraleColor:210, GradeColor:236, RanksOf:237, PlanOf:238, AvgMorale:245, AvgMorale:252, Draw:261, DrawCommand:306, DrawFight:331, Strength:367, SideArms:378, CompanyArms:380, GoalLines:383, MapButtons:396, MinimapPanel:409, RelicBar:457, RelicSlot:465, SpellFan:477, OrderFlash:506, EffectMarks:517, Icon:535, Portrait:539, Crosshair:594, WheelPos:611, Banners:618, Banner:663, StateOf:765, FormationName:768, SquadTooltip:771, EnemyGlass:806
+- **Hud** (class, L20): StartAt:61, DeployToggleAt:65, Hud:92, U:94, Layout:108, CardAt:150, MapButtonAt:153, DeckTitleAt:155, ButtonAt:156, MenuAt:157, PauseAt:158, SpeedAt:159, ModeAt:161, CaptainAt:162, MinimapAt:163, BannerAt:165, Over:173, Rect:180, Panel:183, Frame:185, Line:193, Bar:199, Text:202, TW:207, TextC:208, TextR:209, MoraleColor:211, GradeColor:237, RanksOf:238, PlanOf:239, AvgMorale:246, AvgMorale:253, Draw:262, DrawCommand:311, DrawFight:336, Strength:372, SideArms:383, CompanyArms:385, GoalLines:388, MapButtons:401, MinimapPanel:414, RelicBar:462, RelicSlot:470, SpellFan:482, OrderFlash:511, EffectMarks:522, Icon:540, Portrait:544, Crosshair:599, WheelPos:616, Banners:623, Banner:668, StateOf:770, FormationName:773, SquadTooltip:776, EnemyGlass:811
 
 ## Hud.Deck.cs (502 lines)
 - **Hud** (class, L11): OrderInfo:14, ShapeOf:46, Shoots:52, Listening:64, ButtonCentre:76, LayoutDeck:83, LayoutOrders:121, TopBar:193, CaptainPlate:253, Unlearned:295, Lit:299, EngineDeck:314, OrderDeck:351, Cards:422
@@ -1189,8 +1189,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Posts.cs (173 lines)
 - **Hud** (class, L9): ZonesShown:29, ZoneAt:32, PostZones:51, PostLabel:94, DragGhost:109
 
-## Hud.Sea.cs (137 lines)
-- **Hud** (class, L7): SeaShout:13, SeaButtonAt:19, SeaPlateAt:20, LayoutSea:24, DrawSailing:34, SeaWord:65, SeaMinimap:67, DrawSea:79
+## Hud.Sea.cs (179 lines)
+- **Hud** (class, L7): SeaShout:13, SeaButtonAt:19, SeaPlateAt:20, HideLayout:27, DrawClean:34, HurtEdges:53, HelmPrompt:63, LayoutSea:67, DrawSailing:77, SeaWord:106, SeaMinimap:108, DrawSea:120
 
 ## Hud.Siege.cs (185 lines)
 - **Hud** (class, L8): Proclaim:15, SiegeHud:24, SiegeTask:32, SiegeChain:47, SiegeMarks:85, SiegeSpot:124, Mark:132, LadderGlyph:151, LadderTag:161, Proclamation:166

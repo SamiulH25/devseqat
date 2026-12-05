@@ -70,7 +70,7 @@ sealed partial class BattleScreen
     {
         if (battle.Sea is not { } sea) return;
         foreach (var v in battle.Vessels)
-            if (v.Afloat) { Hull3D(v); Rig3D(v); }
+            if (v.Afloat) { Hull3D(v); Scars3D(v); Rig3D(v); }
         DrawBoarding(sea);
         DrawSeaFx(sea);
     }
@@ -95,7 +95,58 @@ sealed partial class BattleScreen
         }
     }
 
+    /// Her hurts, worn on her sides in place of a health bar: a patch of stove-in planking for each share of hull lost.
+    void Scars3D(Vessel v)
+    {
+        int holes = Math.Min((int)((1 - v.Hp / v.Def.Hp) * 18), 14);
+        if (holes <= 0) return;
+        int ship = battle.Vessels.IndexOf(v);
+        Vector2 ahead = v.Forward, across = v.World(new(0, 1)) - v.Pos;
+        float pitch = v.DeckHeight(v.World(new(1, 0))) - v.DeckHeight(v.Pos), roll = v.DeckHeight(v.World(new(0, 1))) - v.DeckHeight(v.Pos);
+        Color hollow = new(16, 10, 6, 0), shade = new(38, 24, 14, 0), split = new(204, 162, 106, 0), plank = new(92, 62, 38, 0);
+        for (int i = 0; i < holes; i++)
+        {
+            float Roll01(int k) => (uint)Rng.Mix(ship * 131 + i, k) % 1000 / 1000f; // fixed places: a scar stays where it was struck
+            float side = i % 2 == 0 ? 1 : -1, along = (Roll01(1) - 0.5f) * v.HalfLength * 1.2f, up = v.DeckY * (0.52f + 0.24f * Roll01(2));
+            VertexPNCT At(Vector2 q, float outward, Color col) // q: along the hull, up it
+            {
+                q *= 1.45f;
+                float z = along + q.X, x = side * (v.HalfBeam + outward);
+                var p = v.Pos + ahead * z + across * x;
+                var n = Vector2.Normalize(across * side);
+                return new(new Vector3(p.X, v.Heave + pitch * z + roll * x + up + q.Y, p.Y), new Vector3(n.X, 0.2f, n.Y), col, new Vector2(SparU + q.X / 2, q.Y));
+            }
+            void Tri(Vector2 a, Vector2 b, Vector2 c, float outward, Color col)
+            {
+                units3D.Add(At(a, outward, col)); units3D.Add(At(b, outward, col)); units3D.Add(At(c, outward, col));
+                units3D.Add(At(a, outward, col)); units3D.Add(At(c, outward, col)); units3D.Add(At(b, outward, col));
+            }
+            const float row = 0.2f;
+            for (int r = -1; r <= 1; r++) // three strakes, each broken off at its own length
+            {
+                float reach = r == 0 ? 0.7f : 0.3f, left = -reach * (0.5f + Roll01(5 + r)), right = reach * (0.5f + Roll01(8 + r));
+                float lo = r * row - row / 2, hi = lo + row, mid = lo + row / 2;
+                var col = r == 0 ? hollow : shade;
+                Tri(new(left, lo), new(right, lo), new(right, hi), 0.04f, col);
+                Tri(new(left, lo), new(right, hi), new(left, hi), 0.04f, col);
+                // the torn ends: a long splinter and a short one reaching into the gap from either side
+                foreach (var (end, into) in new[] { (left, 1f), (right, -1f) })
+                {
+                    float long_ = 0.2f + 0.35f * Roll01(11 + r + (into > 0 ? 0 : 20));
+                    Tri(new(end - into * 0.14f, lo), new(end - into * 0.14f, mid), new(end + into * long_, lo + row * 0.2f), 0.07f, split);
+                    Tri(new(end - into * 0.14f, mid), new(end - into * 0.14f, hi), new(end + into * long_ * 0.45f, hi - row * 0.25f), 0.07f, split);
+                }
+            }
+            // a strake sprung loose, hanging by one end
+            Vector2 root = new(-0.3f - 0.3f * Roll01(40), row), tip = root + new Vector2(0.8f + 0.5f * Roll01(41), -0.3f - 0.5f * Roll01(42)), thick = new(0.03f, 0.15f);
+            Tri(root, tip, tip + thick, 0.16f, plank);
+            Tri(root, tip + thick, root + thick, 0.16f, plank);
+            Tri(tip, tip + thick, tip + new Vector2(0.22f, 0.02f), 0.16f, split);
+        }
+    }
+
     float boardsSeenAt;
+    bool shotInfo; // the shots hold INFO MODE
 
     /// A near look at the first grapple or gangboard, for the shots.
     void SeaClose(float distance, bool hooks = false)
