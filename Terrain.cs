@@ -229,6 +229,12 @@ public sealed record TerrainParams(string Name, int HillsMin, int HillsMax, floa
     public float Wet { get; init; }
     public int Season { get; init; } = -1;
     public int Favour { get; init; } = -1;
+    /// From the map (docs/pre-demo/BATTLEFIELDS.md BF7): the seed of the land itself (null: the battle's), and the way its road
+    /// and river run and its ground climbs, as angles on the field (null: the seed decides).
+    public int? GroundSeed { get; init; }
+    public float? RoadBearing { get; init; }
+    public float? RiverBearing { get; init; }
+    public float? Uphill { get; init; }
     /// The drawn world's grounds (docs/archive/WORLDMAP.md WM3): the colour the open ground takes (green, moss, frost, sand, dry
     /// grass), and woods of pines only.
     public GroundLook Look { get; init; }
@@ -277,7 +283,7 @@ public sealed partial class Terrain
 {
     /// The layout a field with this seed and ground is built to (the encounter panel asks before the battle).
     public static FieldLayout LayoutFor(int seed, TerrainParams p, bool siege = false) =>
-        siege || p.Layouts is not { Length: > 0 } ? FieldLayout.Open : p.Layouts[new Random(seed + 17).Next(p.Layouts.Length)];
+        siege || p.Layouts is not { Length: > 0 } ? FieldLayout.Open : p.Layouts[new Random((p.GroundSeed ?? seed) + 17).Next(p.Layouts.Length)];
 
     /// A battlefield: +-256 m of ground on 2.5 m vertices. The campaign map is much bigger and coarser (WorldMap.WorldShape).
     public const float BattleHalf = 256, BattleStep = 2.5f;
@@ -427,6 +433,7 @@ public sealed partial class Terrain
 
     Terrain(int seed, bool flat, TerrainParams p, Fortress? wall = null)
     {
+        if (wall == null) seed = p.GroundSeed ?? seed;
         Seed = seed;
         IsFlat = flat;
         Layout = flat ? FieldLayout.Open : LayoutFor(seed, p, wall != null);

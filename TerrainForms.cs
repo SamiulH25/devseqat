@@ -46,6 +46,11 @@ public sealed partial class Terrain
         float turn = rng.NextSingle() * 1.4f - 0.7f + (rng.Next(2) == 0 ? 0 : MathF.PI);
         formAxis = new Vector2(MathF.Cos(turn), MathF.Sin(turn));
         formAt = (rng.NextSingle() * 50 - 25) * Params.Scale;
+        if (Params.Uphill is { } up && Layout is FieldLayout.Open or FieldLayout.Village or FieldLayout.WoodedFlank or FieldLayout.Hedgerows or FieldLayout.ForestClearing)
+        {
+            Form = Landform.Slope; // the map's own slope
+            formAxis = new Vector2(MathF.Cos(up), MathF.Sin(up));
+        }
         formHeight = Form switch
         {
             Landform.Slope => 4 + rng.NextSingle() * 4, Landform.Valley => 4 + rng.NextSingle() * 4, Landform.Spur => 4 + rng.NextSingle() * 3,

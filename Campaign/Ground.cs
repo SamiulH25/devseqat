@@ -48,7 +48,7 @@ public sealed partial class Campaign
 
     /// The field a fight with this party would be on: the map's ground, wet from the rain, in this season, chosen by `favour`.
     public TerrainParams GroundFor(Party enemy, int favour) =>
-        Map.BattleGround(Player.Pos, WetAt(Player.Pos), SeasonIndex) with { Favour = favour };
+        Map.FieldAt(Map.BattleGround(Player.Pos, WetAt(Player.Pos), SeasonIndex), Player.Pos, enemy.Pos - Player.Pos) with { Favour = favour };
 
     /// The seed a battle with this party would have now (PrepareBattle uses it).
     int BattleSeed(Party enemy) => Rng.Mix(S.Seed, (int)(S.Hours * 4), enemy.Id);

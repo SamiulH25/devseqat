@@ -508,6 +508,23 @@ public static partial class SelfTest
         Check(c.GroundNote(foe).Length > 0, "the encounter panel says what the ground is");
     }
 
+    /// The same spot is the same field (docs/pre-demo/BATTLEFIELDS.md BF7): another day or another foe changes nothing of the
+    /// land, and coming from another side turns its lines.
+    static void SameSpotSameField()
+    {
+        var c = Campaign.New(31);
+        var foes = c.S.Parties.Where(p => p != c.Player && p.Men > 0).Take(2).ToList();
+        foreach (var f in foes) { f.ChaseId = -1; f.Pos = c.Player.Pos + new Vector2(3, 0); }
+        TerrainParams a = c.GroundFor(foes[0], 0);
+        c.S.Hours += 240;
+        TerrainParams b = c.GroundFor(foes[1], 0) with { Wet = a.Wet, Season = a.Season };
+        Check(a.GroundSeed != null && a.GroundSeed == b.GroundSeed && Terrain.LayoutFor(1, a) == Terrain.LayoutFor(2, b), "the same land and layout on another day");
+        var one = new Terrain(1, a); var two = new Terrain(2, b);
+        Check(one.GroundHash() == two.GroundHash() && one.Height(7, 9) == two.Height(7, 9), "down to the last stone");
+        var road = TerrainParams.Meadow with { Layouts = new[] { FieldLayout.Open }, GroundSeed = 5, RoadBearing = 1.2f };
+        Check(MathF.Abs(MathF.Atan2(new Terrain(1, road).RoadAxis.Y, new Terrain(1, road).RoadAxis.X) - 1.2f) < 0.01f, "the road lies as the map has it");
+    }
+
     /// Auto-resolve weighs the ground: the side that chose it has an edge, and horse loses worth on wet ground.
     static void AutoResolveGroundEdge()
     {

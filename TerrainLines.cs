@@ -16,6 +16,14 @@ public sealed partial class Terrain
         riverTurn = rng.NextSingle() * 0.56f - 0.28f;
         float road = Params.River ? riverTurn + MathHelper.PiOver2 + rng.NextSingle() * 0.9f - 0.45f : rng.NextSingle() * MathF.PI;
         if (Layout == FieldLayout.Village && !Params.River) road = rng.NextSingle() * 1.1f - 0.55f; // a village strung along its road lies between the armies
+        // The map's own lines where it gave them: a river still has to lie between the armies, as near its true slant as that allows.
+        if (Params.RiverBearing is { } rb) riverTurn = Math.Clamp(MathF.IEEERemainder(rb, MathF.PI), -0.4f, 0.4f);
+        if (Params.RoadBearing is { } road2)
+        {
+            road = road2;
+            if (Params.River && MathF.Abs(MathF.Sin(road - riverTurn)) < 0.5f) road = riverTurn + MathHelper.PiOver2; // it has to cross
+            else if (Layout == FieldLayout.Village) road = Math.Clamp(MathF.IEEERemainder(road, MathF.PI), -0.55f, 0.55f);
+        }
         RoadAxis = new Vector2(MathF.Cos(road), MathF.Sin(road));
     }
 

@@ -676,6 +676,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **BuildingDef** (class, L6)
 - **Campaign** (class, L15): BuildingOf:36, Level:38, SeatOf:42, FiefFactor:47, SeedBuildings:54, CanBuild:62, Build:77, StartBuilding:87, SetTax:94, KinRealm:105, ProsperityDrift:135, Rebels:148, FiefsDaily:151, Revolt:171, RebelsBeaten:192, Defects:201, BuildWeekly:212, IsVassal:244, FiefToGrant:247, CanRaiseVassal:255, RaiseVassal:265, SetOrder:302, OrderedProvince:313, Defections:327, PiousWeekly:345, Raided:353, RecruitTroopFor:363
 
+## Campaign/FieldGeography.cs (48 lines)
+- **WorldMap** (class, L7): FieldAt:15, NearestLine:34
+
 ## Campaign/FirstFightSetup.cs (42 lines)
 - **Campaign** (class, L5): FirstFightWon:34
 
@@ -1527,7 +1530,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Heraldry** (record, L23)
 - **Style** (class, L32): ColorBlind:43, Standard:56, PaletteOf:70, readonly:98, readonly:115, BannerOf:130, CompanyBanner:151, OnDivision:215, DivisionName:229, BorderName:237, CutName:238, EmblemName:240, OnCharge:251
 
-## Terrain.cs (807 lines)
+## Terrain.cs (814 lines)
 - **FoliageKind** (enum, L5): tree:8
 - **River** (record, L19): AtBridge:33, Dist:44, SegmentDist:53, Within:63, AtFord:109, LevelAt:117, Carve:130, Smooth:132, Across:135, Turned:145
 - **Lake** (record, L154): Edge:157, Inside:160, Carve:169
@@ -1536,8 +1539,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **FieldKind** (enum, L188)
 - **FieldPlot** (struct, L192): Inside:195, At:201, Overlaps:204
 - **Foliage** (struct, L218)
-- **TerrainParams** (record, L223): Named:269
-- **Terrain** (class, L276): LayoutFor:279, WaterDepth:336, Flat:347, Terrain:348, Terrain:349, Terrain:353, FlushGridCacheWrites:383, GridCachePath:385, TryLoadGridCache:393, SaveGridCacheAsync:409, Terrain:428, LevelRivers:476, RawHeight:497, RoadDist:542, BaseHeight:552, Height:565, Height:574, GridHeight:575, Gradient:578, BucketOf:588, AddProp:595, Add:597, Blocked:604, AvoidObstacle:619, PushOut:672, Core:699, PlaceFoliage:701, SmoothStep:780, Hash:786, Noise:798
+- **TerrainParams** (record, L223): Named:275
+- **Terrain** (class, L282): LayoutFor:285, WaterDepth:342, Flat:353, Terrain:354, Terrain:355, Terrain:359, FlushGridCacheWrites:389, GridCachePath:391, TryLoadGridCache:399, SaveGridCacheAsync:415, Terrain:434, LevelRivers:483, RawHeight:504, RoadDist:549, BaseHeight:559, Height:572, Height:581, GridHeight:582, Gradient:585, BucketOf:595, AddProp:602, Add:604, Blocked:611, AvoidObstacle:626, PushOut:679, Core:706, PlaceFoliage:708, SmoothStep:787, Hash:793, Noise:805
 
 ## TerrainChecks.cs (121 lines)
 - **TerrainChecks** (class, L6): Measure:22, Of:24, Stands:63, Frontage:67, Problems:100, Likeness:112
@@ -1547,10 +1550,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Feature** (struct, L10): Stops:20, Stops:23, Behind:25
 - **Terrain** (class, L29): AddFeature:38, RemoveFeatureAt:54, CellX:60, FeatureLine:63, PushOutFeatures:78, GoRound:109, IsStructure:128, House:133, CrossesHouse:152, CrossesFeatureNear:166, CrossesFeature:193, SegmentsCross:200, BridgeTheRoad:214
 
-## TerrainForms.cs (162 lines)
+## TerrainForms.cs (167 lines)
 - **Landform** (enum, L6)
-- **Terrain** (class, L9): FormsOf:17, ShapeForm:35, FormHeight:63, Roll:92, Rim:101
-- **Terrain** (class, L110): EaseDeployments:117
+- **Terrain** (class, L9): FormsOf:17, ShapeForm:35, FormHeight:68, Roll:97, Rim:106
+- **Terrain** (class, L115): EaseDeployments:122
 
 ## TerrainGround.cs (165 lines)
 - **GroundKind** (enum, L7)
@@ -1563,8 +1566,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **GroundLook** (enum, L11)
 - **Terrain** (class, L15): RidgeCrest:26, ShapeLayout:35, PastShore:106, AtSea:108, ShoreHeight:111, LayoutHeight:120, GroundOf:141, ShapeGround:156, LookGround:194, Sq:213, ScatterMiddle:220, PlaceHedges:249, HedgeLine:268
 
-## TerrainLines.cs (51 lines)
-- **Terrain** (class, L7): ShapeLines:14, Turn:22, RoadOff:25, RoadAt:28, PlaceWalls:31
+## TerrainLines.cs (59 lines)
+- **Terrain** (class, L7): ShapeLines:14, Turn:30, RoadOff:33, RoadAt:36, PlaceWalls:39
 
 ## TerrainSites.cs (155 lines)
 - **VillagePlan** (enum, L6)
@@ -1582,8 +1585,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/BattleTests.cs (3175 lines)
 - **SelfTest** (class, L6): EdgeLeadsBlow:9, Animation:35, SeverAndRagdoll:114, Javelins:188, Charge:203, WingsAndSpread:229, KeysLabelled:262, LineScreensBows:287, KeepsDeployedFormation:318, HorseByWeight:341, UiScaling:371, CavalryCycleCharge:395, CavalryBalance:433, Flanks:493, Parry:509, BlowsShown:537, FightsRead:559, Formations:575, HorseFollowsRider:612, CaptainCombat:634, CaptainKit:660, SkillBouts:718, Bout:768, Fight:782, BattleGoals:816, BannerAndLastStand:838, DuelFight:875, RangedRoles:896, FatigueAndSupply:916, GroundLayer:934, GroundMoves:959, GroundFights:990, FieldsSound:1029, Layouts:1046, HedgesAndBridges:1077, EveryLayoutResolves:1125, SightAndCover:1146, Rivers:1188, HoldsTheCrest:1216, HorseAvoidsBadGround:1242, TakesTheFord:1259, GroundForThePlayer:1281, Stakes:1300, Pathfinder:1355, GoesToFord:1375, FilesThroughGap:1404, RoundTheNearFence:1429, OutOfTheYard:1443, ChargeFindsCaptain:1461, FlowCacheBound:1476, Generals:1491, HorseDown:1508, Ground:1517, HoldFire:1541, Power:1556, TroopTree:1559, SpritesBaked:1587, Sprites:1608, TroopVariety:1645, BigBattle:1681, StackBattle:1711, NamedMenFight:1746, AutoResolveNamedMen:1788, PullBack:1814, NamedInTheFight:1846, ReplayExact:1877, RunsThemDown:1911, FoldCompanies:1925, DivisionReorderAndMerge:1968, LanceCombatAndAutoCouch:2033, AdvanceSteps:2103, RelieveAndSplit:2118, QueuedAndStanding:2155, AlertsRaise:2214, DeploymentMemory:2252, SpearsStopHorse:2291, CommandCap:2302, ScaleBattle:2321, DivisionGoals:2358, LodFollowsFrameRate:2510, ChargeAroundBuilding:2550, BattleLabPresets:2588, SelectableDuels:2603, DevArenaSpectate:2625, DynamicDuelAI:2672, LinePlanNoOverlap:2704, HorseChargeCohesion:2732, DrillCohesionBreaks:2760, CombatReworkCR2:2790, CombatReworkCR3CR4:2859, DuelAISpacing:2925, MovementMountedAndRanged:2947, Pillar3CombatFeel:3042, Pillar4BattlefieldPresence:3109, ShieldDamageAndBreak:3141
 
-## Tests/CampaignTests.cs (2492 lines)
-- **SelfTest** (class, L6): CampaignMap:8, BanditsNearPlayer:42, CampaignPersistence:51, StartingTownHasRecruits:62, BanditOverhaul:82, BandsMuster:100, BandsLeaderless:140, CampaignRun:176, Progression:218, CampPromotion:245, CastleMuster:266, VillagesFeedCastle:300, CaravansTownToTown:334, Economy:351, Bridge:367, Calibration:389, LordsFightAsTheyAre:414, RiverRoadGivesBridge:443, RainMakesMud:469, DefenderChoosesGround:496, AutoResolveGroundEdge:512, EncounterForecast:524, SiegeBattle:541, CampaignWar:579, RefuseOldSave:648, SaveFolders:674, RollEarnsNames:743, FallenRemembered:813, RisesFromRanks:858, BannerHonours:901, FameDraws:940, RetireAndSucceed:966, BuryNamed:996, Stacks:1024, UpgradeTreeVisibility:1069, Cultures:1083, Characters:1165, CampaignDivisions:1284, Armoury:1339, Duels:1408, RidingAndBowcraft:1441, PerkTiers:1491, SkillRises:1518, LastingWounds:1571, CaptainTraits:1594, HouseholdGuard:1633, RankRewards:1661, StartingRoad:1689, SkillTree:1711, BalanceMatchesData:1802, HousesAndKin:1816, PortraitsVary:1851, AudienceFavours:1873, TalkBondsWants:1963, LordArmies:2026, HorsesCostGold:2073, GoodsSell:2083, SaveMidRun:2101, Drive:2124, CheckSound:2137, ReportMatchesRecord:2152, StableMix:2195, LogLevels:2203, NobleBirth:2220, NobleRecruits:2245, PlaytestHarness:2311, FirstCampaignTutorial:2342, FirstFightLessons:2396, LiveSkirmishes:2450, FightAloneDeniesAllies:2477
+## Tests/CampaignTests.cs (2509 lines)
+- **SelfTest** (class, L6): CampaignMap:8, BanditsNearPlayer:42, CampaignPersistence:51, StartingTownHasRecruits:62, BanditOverhaul:82, BandsMuster:100, BandsLeaderless:140, CampaignRun:176, Progression:218, CampPromotion:245, CastleMuster:266, VillagesFeedCastle:300, CaravansTownToTown:334, Economy:351, Bridge:367, Calibration:389, LordsFightAsTheyAre:414, RiverRoadGivesBridge:443, RainMakesMud:469, DefenderChoosesGround:496, SameSpotSameField:513, AutoResolveGroundEdge:529, EncounterForecast:541, SiegeBattle:558, CampaignWar:596, RefuseOldSave:665, SaveFolders:691, RollEarnsNames:760, FallenRemembered:830, RisesFromRanks:875, BannerHonours:918, FameDraws:957, RetireAndSucceed:983, BuryNamed:1013, Stacks:1041, UpgradeTreeVisibility:1086, Cultures:1100, Characters:1182, CampaignDivisions:1301, Armoury:1356, Duels:1425, RidingAndBowcraft:1458, PerkTiers:1508, SkillRises:1535, LastingWounds:1588, CaptainTraits:1611, HouseholdGuard:1650, RankRewards:1678, StartingRoad:1706, SkillTree:1728, BalanceMatchesData:1819, HousesAndKin:1833, PortraitsVary:1868, AudienceFavours:1890, TalkBondsWants:1980, LordArmies:2043, HorsesCostGold:2090, GoodsSell:2100, SaveMidRun:2118, Drive:2141, CheckSound:2154, ReportMatchesRecord:2169, StableMix:2212, LogLevels:2220, NobleBirth:2237, NobleRecruits:2262, PlaytestHarness:2328, FirstCampaignTutorial:2359, FirstFightLessons:2413, LiveSkirmishes:2467, FightAloneDeniesAllies:2494
 
 ## Tests/CaptainTests.cs (179 lines)
 - **SelfTest** (class, L6): CaptainKeepsGuard:10, EnemySeesCaptain:36, EnemyHuntsCaptain:111

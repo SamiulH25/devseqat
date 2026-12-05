@@ -1,7 +1,7 @@
 # Battlefields: variety and consistency (BF0-BF8)
 
 Owner's brief 2026-12-05: villages, hills, everything feels the same; the battle fields need more variety and more
-consistency. BF0-BF5 built (see "As built"); BF6-BF8 open.
+consistency. BF0-BF5 and BF7 built (see "As built"); BF6 and BF8 open.
 
 ## What is wrong now
 
@@ -122,3 +122,10 @@ falls in the river now forms on the bank ahead (`DryAnchor`): before, an attacke
 field keeps within 31 degrees of the battle line, or the village is cut off by the deployments); a house's drawn yaw is
 carried in `Foliage.Dry`. Other open fields may have a farmstead, an orchard (settled country) or a ring of standing
 stones (wild country). `Terrain.Version` 5. Checked in the renderer. Left for later: mill, chapel, ruins, quarry, camp.
+
+**BF7 (2026-12-05).** `Campaign/FieldGeography.cs` (`WorldMap.FieldAt`): `TerrainParams.GroundSeed` comes from the world
+seed and the 4-unit map square, so layout, land and houses are the same whenever you fight there (weather, wetness,
+season and who holds it still change); `RoadBearing`, `RiverBearing` and `Uphill` turn the road, river and slope by the
+approach (rounded to eighths, from you toward the foe). A river's turn is clamped to 23 degrees so it stays between the
+armies. Only those lines turn: the rest of the land is the same from every side. Woods and nearby places are not yet
+read from the map. Test `SameSpotSameField`. Assaults and quick battles are unchanged.
