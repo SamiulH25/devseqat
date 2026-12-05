@@ -523,6 +523,23 @@ night and the orders framing are not fixed. What the auditor still ranks worst, 
 - Smaller bugs: gaps in the team outlines, oar blades not reading, hard-edged dark shapes in the water,
   the harbour mole crowding the enemy cogs (check: may be perspective), ship tags over the HUD.
 
+### The lenient rounds (2026-12-05)
+
+The owner judged the auditor too harsh. The prompt now grades against a stylised indie game (7 = solid, 8 = very good), not AAA.
+Both sets are scored on that scale each run, so these numbers do not compare with the harsh ones above; much of the rise is the scale.
+
+| Run | Original | New |
+|---|---|---|
+| 1 | 7.0 | 7.5 |
+| 2 (TIP box and deck view mis-staged) | 6.5 | 7.3 |
+| 3 | 6.9 | 7.5 |
+
+The target of 8 was **not reached**. Added across these rounds: men over the rail, higher leaps, ram spray, readable oar blades,
+timber ship engines, moonlit hulls, team rings while boarding, wider surf, ringed outlines in command view, pale breach edges.
+Still open per the auditor: murky night, melee sides hard to tell apart, noisy glitter in command view, weak ram impact, alike harbour houses.
+Wind arrows and range arc showing only on hold-for-info is intended.
+Shots and render scripts: `out/naval-audit/` (untracked).
+
 ## NV6. Your fleet on the map
 
 - `ShipRecord` (name, hull, hp, upgrades, where, whose, story) in the save; old saves load with none, so no version bump.

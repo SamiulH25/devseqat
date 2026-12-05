@@ -150,7 +150,11 @@ sealed partial class BattleScreen
         }
         for (int i = 0; i < pts.Length; i++)
             for (int k = 0; k < 8; k++)
-                Band(P(Vector2.Lerp(pts[i], pts[(i + 1) % pts.Length], k / 8f)), P(Vector2.Lerp(pts[i], pts[(i + 1) % pts.Length], (k + 1) / 8f)), c * 0.8f, width * 0.65f);
+            {
+                Vector3 a = P(Vector2.Lerp(pts[i], pts[(i + 1) % pts.Length], k / 8f)), b = P(Vector2.Lerp(pts[i], pts[(i + 1) % pts.Length], (k + 1) / 8f));
+                Band(a - Vector3.UnitY * 0.05f, b - Vector3.UnitY * 0.05f, new Color(8, 12, 18) * 0.7f, width * 1.4f);
+                Band(a, b, c, width * 0.8f);
+            }
     }
 
     void FrameFleet()

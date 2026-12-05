@@ -176,7 +176,7 @@ sealed partial class BattleScreen
             {
                 Vector2 a = rim[p], b = rim[(p + 1) % Points];
                 Tri(Vector2.Zero, a * 0.82f, b * 0.82f, 0.05f, hollow);
-                Tri(a * 0.82f, a * 1.12f, b * 0.82f, 0.06f, p % 3 == 0 ? split : plank);
+                Tri(a * 0.82f, a * 1.12f, b * 0.82f, 0.06f, p % 2 == 0 || breach ? split : plank);
                 Tri(b * 0.82f, a * 1.12f, b * 1.12f, 0.06f, shade);
                 if (p % 3 == 1) Tri(a * 0.8f, a * 1.6f + new Vector2(0.05f, -0.04f), b * 0.9f, 0.1f, split); // a splinter standing proud
             }

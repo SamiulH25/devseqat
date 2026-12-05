@@ -8,7 +8,7 @@ namespace Ironfield;
 sealed partial class BattleScreen
 {
     const float BoardFall = 0.55f, BoardRipple = 0.13f, Vault = 0.95f;
-    static readonly Color HookCol = new(66, 60, 56, 5), LineCol = new(112, 88, 56, 0), SpikeCol = new(96, 104, 116, 9), GangCol = new(206, 166, 108, 0);
+    static readonly Color HookCol = new(66, 60, 56, 5), LineCol = new(88, 68, 44, 0), SpikeCol = new(96, 104, 116, 9), GangCol = new(170, 132, 84, 0);
 
     /// When each gangboard starts to fall, and whether it has struck home.
     readonly Dictionary<Plank, (float From, bool Down)> boards = new();
