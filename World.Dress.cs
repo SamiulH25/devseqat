@@ -17,6 +17,11 @@ sealed partial class World
     {
         var leaf = Parched(Color.Lerp(new Color(60, 100, 44), new Color(96, 126, 56), r.NextSingle()), dry);
         m.Tag = new Vector2(0.2f, 1);
+        if (t.Grass) // a battlefield: broken leafage up close (field_props), not the map's far-off lump
+        {
+            FieldProps3D.Emit(m, "leafclump", b - Vector3.Up * 0.14f * s, r.NextSingle() * 6.28f, new Vector3(0.95f, 0.7f, 0.95f) * s, leaf);
+            return;
+        }
         m.Lump(b + Vector3.Up * 0.3f * s, new Vector3(0.9f, 0.62f, 0.9f) * s, leaf, r, 0.25f);
         if (r.Next(2) == 0)
             m.Lump(b + new Vector3((r.NextSingle() - 0.5f) * 1.5f, 0.2f, (r.NextSingle() - 0.5f) * 1.5f) * s, new Vector3(0.6f, 0.45f, 0.6f) * s, Jitter(leaf, r, 0.1f), r, 0.25f);

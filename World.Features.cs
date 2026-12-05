@@ -33,9 +33,7 @@ sealed partial class World
                     // A knot of rounded growth, uneven at the top, with a darker foot.
                     float h = f.Height + rng.NextSingle() * 0.55f;
                     m.Tag = new Vector2(0.2f, 1); // leaves, shaded and stirred as a bush is
-                    m.Blob(at + Vector3.Up * (0.3f + h * 0.45f), new Vector3(0.8f, h * 0.55f, 0.7f), Jitter(HedgeLeaf, rng, 0.16f), rng, 0.28f);
-                    m.Blob(at + Vector3.Up * (0.3f + h * (0.75f + 0.2f * rng.NextSingle())) + new Vector3(n.X, 0, n.Y) * ((rng.NextSingle() - 0.5f) * 0.5f),
-                        new Vector3(0.45f, 0.38f, 0.45f), Jitter(Color.Lerp(HedgeLeaf, new Color(110, 140, 56), 0.4f), rng, 0.12f), rng, 0.35f);
+                    FieldProps3D.Emit(m, "leafclump", at + Vector3.Up * 0.2f, rng.NextSingle() * 6.28f, new Vector3(0.95f, h, 0.85f), Jitter(HedgeLeaf, rng, 0.16f));
                     m.Tag = Vector2.Zero;
                 }
             }

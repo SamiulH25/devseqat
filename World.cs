@@ -803,10 +803,10 @@ sealed partial class World : IDisposable
     {
         var leaf = Color.Lerp(new Color(52, 98, 44), new Color(86, 122, 52), r.NextSingle());
         m.Tag = new Vector2(0.2f, 1);
-        for (int i = 4 + r.Next(3); i > 0; i--)
+        for (int i = r.Next(2); i >= 0; i--)
         {
-            var off = new Vector3(r.NextSingle() - 0.5f, 0, r.NextSingle() - 0.5f) * 1.3f * s + Vector3.Up * (0.18f + r.NextSingle() * 0.45f) * s;
-            m.Blob(b + off, new Vector3(0.45f, 0.36f, 0.45f) * s * (0.7f + r.NextSingle() * 0.6f), Jitter(leaf, r, 0.18f), r, 0.45f);
+            var off = new Vector3(r.NextSingle() - 0.5f, 0, r.NextSingle() - 0.5f) * 1.1f * s * i;
+            FieldProps3D.Emit(m, "leafclump", b + off - Vector3.Up * 0.12f * s, r.NextSingle() * 6.28f, new Vector3(1, 0.75f + r.NextSingle() * 0.45f, 1) * s * (1 - i * 0.3f), Jitter(leaf, r, 0.12f));
         }
     }
 

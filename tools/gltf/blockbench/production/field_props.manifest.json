@@ -1,0 +1,103 @@
+{
+ "parts": {
+  "fp_outcrop": {
+   "meshes": [
+    "fp_outcrop"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fp_crag": {
+   "meshes": [
+    "fp_crag"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fp_cairn": {
+   "meshes": [
+    "fp_cairn"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fp_kurgan": {
+   "meshes": [
+    "fp_kurgan"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fp_ruin": {
+   "meshes": [
+    "fp_ruin"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fp_bones": {
+   "meshes": [
+    "fp_bones"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fp_drift": {
+   "meshes": [
+    "fp_drift"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fp_pool": {
+   "meshes": [
+    "fp_pool"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  "fp_leafclump": {
+   "meshes": [
+    "fp_leafclump"
+   ],
+   "mode": "local",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

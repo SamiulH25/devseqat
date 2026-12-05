@@ -88,6 +88,8 @@ sealed partial class World
         Blades(m, b, s, 11, 0.8f, 0.12f, 0.45f, new Color(72, 66, 52), r.Next(3) == 0 ? new Color(120, 130, 70) : new Color(156, 90, 140), r);
     }
 
+    Color RockColour() => t.Params.Name is "Desert" or "Oasis" ? new Color(186, 148, 104) : t.Params.Name == "Badlands" ? new Color(164, 104, 76) : new Color(132, 128, 118);
+
     /// One thing in a yard.
     void Yard(Mesh m, Vector2 p, Random r)
     {
@@ -166,25 +168,26 @@ sealed partial class World
         float steep = name is "Badlands" or "Highlands" or "Hills" or "Desert" or "Tundra" ? 0.2f : 0.32f;
         Scatter(3200, 160, (mm, p) =>
         {
-            if (t.Layout is FieldLayout.Pass or FieldLayout.TwoHills && t.Height(p) > 7 && t.Gradient(p).Length() > 0.18f && r.Next(5) == 0) // crags on the flanks that make the layout
-                mm.Blob(On(p), new Vector3(1.8f + r.NextSingle() * 1.6f, 2 + r.NextSingle() * 2.5f, 1.8f + r.NextSingle() * 1.6f), Jitter(new Color(138, 130, 116), r, 0.12f), r, 0.45f);
+            if (t.Layout is FieldLayout.Pass or FieldLayout.TwoHills or FieldLayout.Ridge && t.Height(p) > 5 && t.Gradient(p).Length() > 0.2f && r.Next(9) == 0) // crags on the flanks that make the layout
+            {
+                var downhill = t.Gradient(p);
+                FieldProps3D.Emit(mm, "crag", On(p), MathF.Atan2(downhill.X, -downhill.Y), new Vector3(1.3f + r.NextSingle() * 0.9f, 0.9f + r.NextSingle() * 0.7f, 1 + r.NextSingle() * 0.6f), Jitter(RockColour(), r, 0.1f));
+            }
             if (t.Gradient(p).Length() < steep) return;
             var stone = name is "Badlands" or "Desert" ? new Color(172, 128, 88) : new Color(132, 128, 118);
             mm.Tag = Vector2.Zero;
             mm.Blob(On(p), new Vector3(0.6f + r.NextSingle() * 0.7f, 0.45f + r.NextSingle() * 0.5f, 0.6f + r.NextSingle() * 0.5f), Jitter(stone, r, 0.15f), r, 0.4f);
         });
-        if (name is "Meadow" or "Farmland" or "Hills" or "Highlands" or "Tundra" or "Steppe")
+        Mesh mm_;
+        if (name is "Meadow" or "Farmland" or "Hills" or "Highlands" or "Tundra" or "Steppe" or "Desert" or "Badlands")
             for (int i = 0; i < 14; i++) // outcrops: a few big stones heaped where the rock shows through
             {
                 var c = new Vector2(r.NextSingle() * 2 - 1, r.NextSingle() * 2 - 1) * 150;
-                if (!Free(c) || MathF.Abs(c.X) < 100 && MathF.Abs(c.Y) < 100) continue;
-                for (int k = 3 + r.Next(5); k > 0; k--)
-                {
-                    var q = c + new Vector2(r.NextSingle() - 0.5f, r.NextSingle() - 0.5f) * 9;
-                    At(q).Tag = Vector2.Zero;
-                    At(q).Blob(On(q), new Vector3(1.2f + r.NextSingle() * 1.8f, 0.9f + r.NextSingle() * 1.6f, 1.2f + r.NextSingle() * 1.4f), Jitter(new Color(128, 126, 116), r, 0.14f), r, 0.4f);
-                }
+                if (!Free(c) || MathF.Abs(c.X) < 100) continue; // out on the flanks: nothing here stops a man
+                mm_ = At(c); mm_.Tag = Vector2.Zero;
+                FieldProps3D.Emit(mm_, "outcrop", On(c), r.NextSingle() * 6.28f, Vector3.One * (0.8f + r.NextSingle() * 0.8f), Jitter(RockColour(), r, 0.1f));
             }
+        Landmarks();
         // Features the size of a company in the open countries, so the middle distance is not one flat sheet.
         if (name is "Desert" or "Steppe" or "Tundra" or "Coast" or "Badlands" or "Hills")
             for (int i = 0; i < 70; i++)
@@ -207,13 +210,44 @@ sealed partial class World
                     else if (name == "Tundra")
                     {
                         mm.Tag = Vector2.Zero;
-                        if (what < 2) mm.Blob(b - Vector3.Up * 0.12f, new Vector3(1.5f, 0.28f, 1.5f) * s, Jitter(new Color(232, 238, 244), r, 0.03f), r, 0.3f); // drifts
+                        if (what < 2) { if (r.Next(5) == 0) FieldProps3D.Emit(mm, "drift", b, 0.5f + r.NextSingle() * 0.5f, new Vector3(1, 0.9f, 1) * s * 0.8f, new Color(214, 224, 234), new Color(238, 243, 248)); }
                         else Rock(mm, b, s, r);
                     }
                     else if (what == 0) Rock(mm, b, s, r);
                     else if (what == 1) DryGrass(mm, b, s, r); else Shrub(mm, b, s * 0.8f, 0.5f, r);
                 }
             }
+        // What a player remembers a field by: a few large things to a country, out on the flanks where no line forms.
+        void Landmarks()
+        {
+            void Put(string prop, int count, float min, float max, Color main, Color? top = null, Color? shade = null, bool flat = false)
+            {
+                for (int n = 0, tries = 0; n < count && tries < 200; tries++)
+                {
+                    var p = new Vector2((r.Next(2) * 2 - 1) * (62 + r.NextSingle() * 55), (r.NextSingle() * 2 - 1) * 90);
+                    if (!Free(p) || t.Gradient(p).Length() > (flat ? 0.1f : 0.25f)) continue;
+                    n++;
+                    var mm = At(p);
+                    mm.Tag = Vector2.Zero;
+                    FieldProps3D.Emit(mm, prop, On(p), r.NextSingle() * 6.28f, Vector3.One * (min + r.NextSingle() * (max - min)) * (prop is "pool" or "drift" or "bones" ? 1 : 1.7f), main, top, shade);
+                }
+            }
+            var stone = RockColour();
+            var bank = new Color(92, 78, 52);
+            switch (name)
+            {
+                case "Desert": Put("ruin", 2, 1, 1.5f, new Color(196, 160, 112)); Put("bones", 3, 1.2f, 2.2f, stone); Put("crag", 3, 0.8f, 1.3f, stone); break;
+                case "Badlands": Put("crag", 6, 0.8f, 1.5f, stone); Put("bones", 2, 1, 1.8f, stone); break;
+                case "Steppe": Put("kurgan", 3, 0.8f, 1.2f, new Color(142, 140, 128), new Color(150, 140, 74), new Color(136, 130, 66)); Put("cairn", 2, 1, 1.5f, stone); break;
+                case "Tundra": Put("pool", 7, 0.9f, 2, stone, null, new Color(226, 232, 238), true); Put("cairn", 3, 1, 1.4f, stone); Put("drift", 14, 1, 2, new Color(214, 224, 234), new Color(238, 243, 248)); break;
+                case "Marsh": Put("pool", 26, 0.7f, 2.2f, stone, null, bank, true); break;
+                case "Highlands": Put("cairn", 3, 1.1f, 1.6f, stone); Put("crag", 4, 0.8f, 1.4f, stone); Put("ruin", 1, 1, 1.3f, stone); break;
+                case "Hills": Put("cairn", 2, 1, 1.4f, stone); Put("crag", 3, 0.7f, 1.2f, stone); break;
+                case "Meadow": if (r.Next(2) == 0) Put("ruin", 1, 0.9f, 1.2f, new Color(150, 144, 130)); break;
+                case "Coast": Put("crag", 4, 0.6f, 1.1f, stone); break;
+            }
+        }
+
         // Yards round the houses: a vegetable bed, a woodpile, a haystack, barrels, so a village is lived in.
         if (t.Wall == null)
             foreach (var h in t.Foliage)

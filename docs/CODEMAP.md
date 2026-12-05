@@ -1034,6 +1034,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## FieldDump.cs (102 lines)
 - **FieldDump** (class, L8): Run:13, Paint:53, ColourOf:94
 
+## FieldProps3D.cs (36 lines)
+- **FieldProps3D** (class, L8): Emit:21
+
 ## Fighter.cs (155 lines)
 - **FighterBase** (class, L6)
 - **FighterSkills** (struct, L14)
@@ -1758,15 +1761,15 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **VertexPNCT** (struct, L7): VertexPNCT:19
 - **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:274, DrawShadowCasters:288, DrawGeometry:298, SetExtra:335, Dispose:337, Smooth:350, GroundColor:357, GroundColorAt:359, BuildDetail:490, WorldToMinimap:566, MinimapToWorld:567, BuildSky:571, BuildFoliage:593, Item:652, DrawTerrain:703, DrawFoliage:736, Jitter:765, Broadleaf:771, Pine:788, Bush:802, Rock:814, House:835, Windows:864, Chimney:894, Village:902, Town:915, SiteModel:951, Wheel:1062, Wagon:1097, TownHouse:1161, TowerHouse:1210, GreatCastle:1235, Castle:1273, Grass:1292, Skirt:1350
 
-## World.Dress.cs (210 lines)
-- **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:131, Marram:149, Milestone:157, Wayside:166, Well:180, Rowboat:193
+## World.Dress.cs (215 lines)
+- **World** (class, L7): Parched:13, Shrub:16, Tussock:31, ReedClump:40, Blades:51, Heather:64, DeadTree:74, Palm:89, Flowers:113, Driftwood:136, Marram:154, Milestone:162, Wayside:171, Well:185, Rowboat:198
 
-## World.Features.cs (140 lines)
+## World.Features.cs (138 lines)
 - **World** (class, L7): Features:11
-- **World** (class, L83): KindColor:86, Contour:96, MapFeatures:121
+- **World** (class, L81): KindColor:84, Contour:94, MapFeatures:119
 
-## World.FieldDress.cs (236 lines)
-- **World** (class, L7): CountryColour:25, Pool:61, FieldBush:64, DryGrass:79, Heath:85, Yard:92, FieldDress:129
+## World.FieldDress.cs (270 lines)
+- **World** (class, L7): CountryColour:25, Pool:61, FieldBush:64, DryGrass:79, Heath:85, RockColour:91, Yard:94, FieldDress:131
 
 ## World.Fortress.cs (371 lines)
 - **World** (class, L8): BuildFortress:10, FortStone:36, Logs:37, Prism:40, FortressWallSeg:59, FortressBreach:133, FortressStair:182, FortArms:210, FortressTower:212, Hanging:257, FortressGateMesh:272, FortressCampLot:331, FortressTorches:352
