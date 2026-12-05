@@ -136,6 +136,7 @@ public partial class Battle
         }
         if (AtHelm && !Player.Active) LeaveHelm();
         Collide(dt);
+        Unfoul();
         Grapples(dt);
         FirstAcross();
         if (tick % 60 == 0) TakeDecks();

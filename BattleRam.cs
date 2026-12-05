@@ -6,7 +6,7 @@ namespace Ironfield;
 public partial class Battle
 {
     public const float RamSpeed = 3, RamDamage = 20;
-    static readonly Vector2[] Outline = { new(1, 0), new(0.6f, 1), new(0.6f, -1), new(0, 1), new(0, -1), new(-0.6f, 1), new(-0.6f, -1), new(-1, 0) };
+    static readonly Vector2[] Outline = { new(1, 0), new(1, 0.4f), new(1, -0.4f), new(0.6f, 1), new(0.6f, -1), new(0, 1), new(0, -1), new(-0.6f, 1), new(-0.6f, -1), new(-1, 0) };
 
     static int Touches(Vessel a, Vessel b)
     {
@@ -27,8 +27,8 @@ public partial class Battle
                 if (ab < 0 && ba < 0) continue;
                 Vector2 drive = a.Forward * a.Speed + a.Slip - b.Forward * b.Speed - b.Slip;
                 float closing = Vector2.Dot(drive, Unit1(b.Pos - a.Pos));
-                if (ab == 0 && a.RamReady <= 0) Ram(a, b);
-                else if (ba == 0 && b.RamReady <= 0) Ram(b, a);
+                if (ab is >= 0 and < 3 && a.RamReady <= 0) Ram(a, b); // the first three are her stem
+                else if (ba is >= 0 and < 3 && b.RamReady <= 0) Ram(b, a);
                 // any other touch that has way on it: a bump, or sides grinding past
                 if (closing > 0.5f || drive.Length() > 1.5f)
                     Knocked(SeaKnockKind.Bump, (a.Clamp(b.Pos) + b.Clamp(a.Pos)) / 2, Unit1(drive), MathF.Max(closing, drive.Length() * 0.4f), a, b);
@@ -41,6 +41,58 @@ public partial class Battle
                 if (!a.Sunk && !Linked(a)) Carry(a, a.Pos - apart * share, a.Yaw);
                 if (!b.Sunk && !Linked(b)) Carry(b, b.Pos + apart * (1 - share), b.Yaw);
             }
+    }
+
+    /// How far two hulls' plank lines stand inside each other: the shortest way to move `b` clear of `a` (zero: clear).
+    public static Vector2 Overlap(Vessel a, Vessel b)
+    {
+        float reach = a.HalfLength + a.HalfBeam + b.HalfLength + b.HalfBeam;
+        if (Vector2.DistanceSquared(a.Pos, b.Pos) > reach * reach) return default;
+        Span<Vector2> p = stackalloc Vector2[8], q = stackalloc Vector2[8];
+        Plan(a, p); Plan(b, q);
+        float least = float.MaxValue;
+        Vector2 way = default;
+        for (int i = 0; i < 16; i++)
+        {
+            var side = i < 8 ? p[(i + 1) % 8] - p[i] : q[(i - 7) % 8] - q[i - 8];
+            var n = Unit1(new(side.Y, -side.X));
+            float aLo = float.MaxValue, aHi = float.MinValue, bLo = float.MaxValue, bHi = float.MinValue;
+            for (int k = 0; k < 8; k++)
+            {
+                float u = Vector2.Dot(p[k], n), w = Vector2.Dot(q[k], n);
+                (aLo, aHi, bLo, bHi) = (MathF.Min(aLo, u), MathF.Max(aHi, u), MathF.Min(bLo, w), MathF.Max(bHi, w));
+            }
+            float on = aHi - bLo, back = bHi - aLo;
+            if (on <= 0 || back <= 0) return default;
+            if (on < least) (least, way) = (on, n);
+            if (back < least) (least, way) = (back, -n);
+        }
+        return way * least;
+
+        // her sides as `Vessel.Contains` has them: full beam amidships, drawn in to stem and stern
+        static void Plan(Vessel v, Span<Vector2> into)
+        {
+            float l = v.HalfLength, w = v.HalfBeam, m = l * 0.6f;
+            into[0] = v.World(new(l, w * 0.4f)); into[1] = v.World(new(m, w)); into[2] = v.World(new(-m, w)); into[3] = v.World(new(-l, w * 0.4f));
+            into[4] = v.World(new(-l, -w * 0.4f)); into[5] = v.World(new(-m, -w)); into[6] = v.World(new(m, -w)); into[7] = v.World(new(l, -w * 0.4f));
+        }
+    }
+
+    /// Timber does not pass through timber: after the blows are struck, every pair still standing in each other is set clear.
+    void Unfoul()
+    {
+        for (int pass = 0; pass < 3; pass++)
+            for (int i = 0; i < Vessels.Count; i++)
+                for (int j = i + 1; j < Vessels.Count; j++)
+                {
+                    Vessel a = Vessels[i], b = Vessels[j];
+                    if (a.Escaped || b.Escaped || a.Sunk || b.Sunk) continue;
+                    var clear = Overlap(a, b);
+                    if (clear == default) continue;
+                    float share = b.Heft / (a.Heft + b.Heft);
+                    Carry(a, a.Pos - clear * share, a.Yaw);
+                    Carry(b, b.Pos + clear * (1 - share), b.Yaw);
+                }
     }
 
     /// Timber on timber: the way that drives them together is traded by weight, and a blow off the middle swings them.

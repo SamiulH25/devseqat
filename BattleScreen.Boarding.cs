@@ -8,7 +8,7 @@ namespace Ironfield;
 sealed partial class BattleScreen
 {
     const float BoardFall = 0.55f, BoardRipple = 0.13f, Vault = 0.95f;
-    static readonly Color HookCol = new(58, 62, 70, 5), LineCol = new(222, 196, 138, 0), SpikeCol = new(96, 104, 116, 9);
+    static readonly Color HookCol = new(66, 60, 56, 5), LineCol = new(112, 88, 56, 0), SpikeCol = new(96, 104, 116, 9);
 
     /// When each gangboard starts to fall, and whether it has struck home.
     readonly Dictionary<Plank, (float From, bool Down)> boards = new();
@@ -138,11 +138,11 @@ sealed partial class BattleScreen
     void Rope3D(Vector3 p, Vector3 q, float sag)
     {
         var last = p;
-        for (int i = 1; i <= 8; i++)
+        for (int i = 1; i <= 12; i++)
         {
-            float s = i / 8f;
+            float s = i / 12f;
             var next = Vector3.Lerp(p, q, s) - new Vector3(0, MathF.Sin(s * MathF.PI) * sag, 0);
-            Beam3D(last, next, 0.075f, LineCol);
+            Beam3D(last, next, 0.028f, LineCol);
             last = next;
         }
     }
@@ -155,20 +155,20 @@ sealed partial class BattleScreen
         return new(q.X, on.DeckHeight(q) + 0.9f, q.Y);
     }
 
-    /// Seven grapnels thrown a beat apart, each whirling over in an arc with its line paying out; once home they hold and
+    /// Five grapnels thrown a beat apart, each whirling over in an arc with its line paying out; once home they hold and
     /// the lines come taut as she is hauled in.
     void Grapnels(Vessel a, Vessel b, float t)
     {
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < 5; i++)
         {
             float start = i * 0.21f + 0.05f * (i % 3), flight = 0.75f, age = t - start;
             if (age < 0) continue;
-            float share = -0.9f + 1.8f * ((i * 3) % 7) / 6f;
+            float share = -0.9f + 1.8f * ((i * 3) % 5) / 4f;
             Vector3 from = RailPoint(a, b, share), to = RailPoint(b, a, share * (Vector2.Dot(a.Forward, b.Forward) < 0 ? -1 : 1));
             if (hooksThrown.Add((a, b, i))) host.Audio?.Play(Cue.Throw, 0.35f);
             // the line runs back from the rail to the hands that threw it, well inboard
             var inboard = Vector2.Lerp(new(from.X, from.Z), a.Pos + a.Forward * share * a.HalfLength * 0.72f, 0.75f);
-            from = new(inboard.X, a.DeckHeight(inboard) + 1.5f, inboard.Y);
+            from = new(inboard.X, a.DeckHeight(inboard) + 1.1f, inboard.Y);
             float k = MathHelper.Clamp(age / flight, 0, 1), high = 2.5f + Vector3.Distance(from, to) * 0.18f;
             var at = Vector3.Lerp(from, to, k) + new Vector3(0, MathF.Sin(k * MathF.PI) * high, 0);
             if (k >= 1 && hooksHome.Add((a, b, i)))
@@ -177,19 +177,19 @@ sealed partial class BattleScreen
                 Splash(new(to.X, to.Z), to.Y, Vector2.Zero, 7, 2.6f, SplinterCol, 0.18f);
             }
             float haul = MathHelper.Clamp((age - flight) / (Battle.HookTime - flight), 0, 1);
-            Rope3D(from, at, k < 1 ? 0.35f : 0.55f * (1 - haul) + 0.05f);
+            Rope3D(from, at, k < 1 ? 0.5f : 1.1f * (1 - haul) + 0.2f);
             // three flukes, turning as it flies
             var along = Vector3.Normalize(to - from);
             var across = Vector3.Normalize(Vector3.Cross(along, Vector3.UnitY));
             var over = Vector3.Cross(across, along);
-            Beam3D(at - along * 0.7f, at + along * 0.3f, 0.15f, HookCol);
+            Beam3D(at - along * 0.3f, at + along * 0.1f, 0.045f, HookCol);
             for (int f = 0; f < 3; f++)
             {
                 float turn = (k < 1 ? age * 14 : 0) + f * MathHelper.TwoPi / 3;
                 var out2 = across * MathF.Cos(turn) + over * MathF.Sin(turn);
-                var tip = at + along * 0.3f + out2 * 0.6f;
-                Beam3D(at + along * 0.3f, tip, 0.11f, HookCol);
-                Beam3D(tip, tip - along * 0.45f, 0.09f, HookCol);
+                var tip = at + along * 0.1f + out2 * 0.2f;
+                Beam3D(at + along * 0.1f, tip, 0.035f, HookCol);
+                Beam3D(tip, tip - along * 0.18f, 0.028f, HookCol);
             }
         }
     }

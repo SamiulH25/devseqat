@@ -72,7 +72,7 @@ sealed partial class BattleScreen
         seen = new BoundingFrustum(view * proj);
         Hulls3D();
         foreach (var v in battle.Vessels)
-            if (v.Afloat && InView(v)) { Stairs3D(v); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
+            if (v.Afloat && InView(v)) { Stairs3D(v); Oars3D(v, sea); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
         DrawBoarding(sea);
         DrawMounts();
         DrawCoast();
@@ -126,18 +126,24 @@ sealed partial class BattleScreen
     void Scars3D(Vessel v)
     {
         int holes = Math.Min((int)((1 - v.Hp / v.Def.Hp) * 18), 14);
-        if (holes <= 0) return;
+        var torn = breaches.Where(b => b.On == v).ToList();
+        if (holes <= 0 && torn.Count == 0) return;
+        holes = Math.Max(0, holes);
         int ship = battle.Vessels.IndexOf(v);
         Vector2 ahead = v.Forward, across = v.World(new(0, 1)) - v.Pos;
         float pitch = v.DeckHeight(v.World(new(1, 0))) - v.DeckHeight(v.Pos), roll = v.DeckHeight(v.World(new(0, 1))) - v.DeckHeight(v.Pos);
         Color hollow = new(16, 10, 6, 0), shade = new(38, 24, 14, 0), split = new(204, 162, 106, 0), plank = new(92, 62, 38, 0);
-        for (int i = 0; i < holes; i++)
+        for (int i = 0; i < holes + torn.Count * 3; i++)
         {
+            bool breach = i >= holes; // where a stem went in: three great ones close together, high up her side
+            var hit = breach ? torn[(i - holes) / 3] : default;
+            float big = breach ? 2.2f + hit.Hard - (i - holes) % 3 * 0.4f : 1.45f;
             float Roll01(int k) => (uint)Rng.Mix(ship * 131 + i, k) % 1000 / 1000f; // fixed places: a scar stays where it was struck
-            float side = i % 2 == 0 ? 1 : -1, along = (Roll01(1) - 0.5f) * v.HalfLength * 1.2f, up = v.DeckY * (0.52f + 0.24f * Roll01(2));
+            float side = breach ? MathF.Sign(hit.At.Y) : i % 2 == 0 ? 1 : -1, up = v.DeckY * (breach ? 0.5f + 0.2f * ((i - holes) % 3) : 0.52f + 0.24f * Roll01(2));
+            float along = breach ? Math.Clamp(hit.At.X + ((i - holes) % 3 - 1) * 1.1f, -v.HalfLength * 0.6f, v.HalfLength * 0.6f) : (Roll01(1) - 0.5f) * v.HalfLength * 1.2f;
             VertexPNCT At(Vector2 q, float outward, Color col) // q: along the hull, up it
             {
-                q *= 1.45f;
+                q *= big;
                 float z = along + q.X, x = side * (v.HalfBeam + outward);
                 var p = v.Pos + ahead * z + across * x;
                 var n = Vector2.Normalize(across * side);

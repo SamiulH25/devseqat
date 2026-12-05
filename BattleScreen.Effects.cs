@@ -223,7 +223,7 @@ partial class BattleScreen
 
     // ---------- marks on the ground ----------
 
-    struct Mark { public Vector2 Pos; public float Size, Rot; public Color Col; public bool Blood; }
+    struct Mark { public Vector2 Pos; public float Size, Rot; public Color Col; public bool Blood; public Vessel? On; } // On: a stain on her deck, Pos in her own measure
     readonly Mark[] marks = new Mark[700];
     int markNext, markCount;
 
@@ -233,7 +233,9 @@ partial class BattleScreen
     {
         int cap = MarkCap;
         if (cap == 0) return;
-        marks[markNext] = new Mark { Pos = at, Size = size, Rot = fx.NextSingle() * MathHelper.TwoPi, Col = col, Blood = blood };
+        var on = ShipUnder(at);
+        if (battle.Sea != null && (on == null || !blood)) return; // nothing marks the water, and planks take no churned earth
+        marks[markNext] = new Mark { Pos = on == null ? at : on.Local(at), Size = size, Rot = fx.NextSingle() * MathHelper.TwoPi, Col = col, Blood = blood, On = on };
         markNext = (markNext + 1) % cap;
         markCount = Math.Min(cap, markCount + 1);
     }
@@ -346,21 +348,22 @@ partial class BattleScreen
         for (int i = 0; i < markCount; i++)
         {
             ref var m = ref marks[i];
-            if (!m.Blood) continue;
-            if (Vector2.DistanceSquared(m.Pos, eye2) > rangeSq) continue;
+            if (!m.Blood || m.On is { Afloat: false }) continue;
+            var centre = m.On?.World(m.Pos) ?? m.Pos;
+            if (Vector2.DistanceSquared(centre, eye2) > rangeSq) continue;
             float half = m.Size * 0.52f;
             float cs = MathF.Cos(m.Rot) * half, sn = MathF.Sin(m.Rot) * half;
             var rx = new Vector2(cs, sn);
             var rz = new Vector2(-sn, cs);
             float lift = 0.022f + (i % 32) * 0.0005f;
-            var p0 = m.Pos - rx - rz;
-            var p1 = m.Pos + rx - rz;
-            var p2 = m.Pos + rx + rz;
-            var p3 = m.Pos - rx + rz;
-            var v0 = new Vector3(p0.X, t.Height(p0) + lift, p0.Y);
-            var v1 = new Vector3(p1.X, t.Height(p1) + lift, p1.Y);
-            var v2 = new Vector3(p2.X, t.Height(p2) + lift, p2.Y);
-            var v3 = new Vector3(p3.X, t.Height(p3) + lift, p3.Y);
+            var p0 = centre - rx - rz;
+            var p1 = centre + rx - rz;
+            var p2 = centre + rx + rz;
+            var p3 = centre - rx + rz;
+            var v0 = new Vector3(p0.X, (m.On?.DeckHeight(p0) ?? t.Height(p0)) + lift, p0.Y);
+            var v1 = new Vector3(p1.X, (m.On?.DeckHeight(p1) ?? t.Height(p1)) + lift, p1.Y);
+            var v2 = new Vector3(p2.X, (m.On?.DeckHeight(p2) ?? t.Height(p2)) + lift, p2.Y);
+            var v3 = new Vector3(p3.X, (m.On?.DeckHeight(p3) ?? t.Height(p3)) + lift, p3.Y);
             var col = Color.White;
             bloodVerts.Add(new(v0, col, new Vector2(0, 0)));
             bloodVerts.Add(new(v1, col, new Vector2(1, 0)));

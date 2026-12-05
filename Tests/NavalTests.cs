@@ -428,6 +428,27 @@ public static partial class SelfTest
         Check(held.Post == SeaPost.None, "your own order takes her off her post");
     }
 
+    static void SeaHullsStayApart()
+    {
+        float worst = 0;
+        for (int seed = 0; seed < 6; seed++)
+        {
+            var b = BalanceNaval.Fight(2000 + seed);
+            for (int i = 0; i < 60 * 150 && b.Winner < 0; i++)
+            {
+                b.Update(1 / 60f);
+                if (i % 15 != 0) continue;
+                for (int p = 0; p < b.Vessels.Count; p++)
+                    for (int q = p + 1; q < b.Vessels.Count; q++)
+                    {
+                        Vessel a = b.Vessels[p], c = b.Vessels[q];
+                        if (!a.Escaped && !c.Escaped && !a.Sunk && !c.Sunk) worst = MathF.Max(worst, Battle.Overlap(a, c).Length());
+                    }
+            }
+        }
+        Check(worst < 0.6f, $"no hull stands inside another (worst {worst:0.00} m)");
+    }
+
     static void SeaKnocksHeard()
     {
         (int Knocks, List<Cue> Heard) Run(Battle b, Battle.SeaKnockKind kind, float seconds, Action? each = null)

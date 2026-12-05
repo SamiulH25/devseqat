@@ -331,19 +331,13 @@
       for (const y of [-0.2, 0.3]) box([-0.11, y, z - 0.55], [0.11, y + 0.1, z + 0.05], 'iron', { tex: 'iron' });
     }
 
-    // ---- oars through their ports ----
+    // ---- oar ports (the oars are the game's: BattleScreen.Oars.cs, so they row, are run in, and break) ----
     if (h.oars >= 3 && !reed) {
       const step = 1.55;
       for (const k of [-1, 1]) for (let z = -HL * 0.64; z <= HL * 0.64; z += step) {
         if (Math.abs(z) < 1.8) continue;
-        const port = side(z, 0.7, k, st.lap), root = [port[0] - k * 0.3, port[1] + 0.06, z], tip = [k * (halfAt(z) + 2.9), -0.05, z - 0.55];
+        const port = side(z, 0.7, k, st.lap);
         tube(range(0, 1, 8).map(a => [port[0] + k * 0.02, port[1] + Math.sin(a * Math.PI * 2) * 0.14, z + Math.cos(a * Math.PI * 2) * 0.14]), 0.04, 'iron', { sides: 4, tex: 'iron', caps: false });
-        const neck = lerp(root, tip, 0.78);
-        tube([root, neck], [0.075, 0.055], 'plankLight', { sides: 6 });
-        const d = unit(sub(tip, neck)), w = unit(cross(d, [0, 0, 1]));
-        const blade = [[-0.05, 0], [-0.2, 0.35], [-0.22, 1], [0.22, 1], [0.2, 0.35], [0.05, 0]];
-        poly(blade.map(([s, t]) => add(lerp(neck, tip, t), mul(w, s))), 'plankLight', add(neck, [0, -1, 0]));
-        poly(blade.map(([s, t]) => add(lerp(neck, tip, t), mul(w, s * 0.55))).map(p => add(p, [0, 0.012, 0])), 'team', add(neck, [0, -1, 0]), { tex: 'paint' });
       }
     }
     if (h.ram >= 0.8) { // the iron-shod spur

@@ -15,6 +15,8 @@ sealed partial class BattleScreen
     readonly Dictionary<Vessel, List<(Vector2 At, float Time)>> wakes = new();
     readonly Random seaDice = new(7);
     int knocksSeen;
+    /// Where a stem went in: her own measure, and how hard (drawn with her hurts for the rest of the fight).
+    readonly List<(Vessel On, Vector2 At, float Hard)> breaches = new();
     struct Flotsam { public Vector3 Pos, Vel, Axis, Spin; public float Life, Length, Width; public bool Afloat; public Color Col; }
     readonly List<Flotsam> flotsam = new();
     readonly List<(Vector2 At, float Time, float Reach)> rings = new();
@@ -38,7 +40,7 @@ sealed partial class BattleScreen
     /// Wakes, spray and what the last rams threw up, advanced by the battle's clock and drawn.
     void DrawSeaFx(Sea sea)
     {
-        if (seaFxFor != battle) { seaFxFor = battle; droplets.Clear(); wakes.Clear(); flotsam.Clear(); rings.Clear(); knocksSeen = 0; seaFxAt = battle.Time; }
+        if (seaFxFor != battle) { seaFxFor = battle; droplets.Clear(); wakes.Clear(); flotsam.Clear(); rings.Clear(); breaches.Clear(); knocksSeen = 0; seaFxAt = battle.Time; }
         float now = battle.Time, dt = MathHelper.Clamp(now - seaFxAt, 0, 0.1f);
         seaFxAt = now;
         for (; knocksSeen < battle.SeaKnocks.Count; knocksSeen++) KnockFelt(battle.SeaKnocks[knocksSeen], sea);
@@ -90,7 +92,7 @@ sealed partial class BattleScreen
             if (d.Life <= 0 || d.Pos.Y < sea.Height(new(d.Pos.X, d.Pos.Z), now) - 0.3f) { droplets.RemoveAt(i); continue; }
             droplets[i] = d;
             float thin = MathF.Min(1, d.Life * 1.6f); // it breaks up as it falls
-            Beam3D(d.Pos, d.Pos + d.Vel * 0.06f + new Vector3(0, d.Size, 0), d.Size * 0.22f * thin, d.Col); // a streak, not a block
+            Beam3D(d.Pos, d.Pos + d.Vel * 0.018f + new Vector3(0, d.Size * 0.5f, 0), d.Size * 0.42f * thin, d.Col); // a fleck, drawn out a little the way it flies
         }
     }
 
@@ -106,10 +108,13 @@ sealed partial class BattleScreen
         {
             case Battle.SeaKnockKind.Ram:
                 // a sheet thrown high, and a thick low burst of white water round the stem
-                Splash(hit.Where, y, dir * 2, (int)(500 * hard), 8 * hard, FoamCol, 0.26f);
-                Splash(hit.Where, y - 0.3f, dir, (int)(450 * hard), 4 * hard, FoamCol, 0.34f);
-                Splash(hit.Where, y + 1, dir * 3, (int)(120 * hard), 9 * hard, SplinterCol, 0.2f);
-                Throw(hit.Where, water + 1.4f, dir * 2, (int)(26 + 30 * hard), 7 * hard + 2, 1.4f, 0.09f, SplinterCol);
+                Splash(hit.Where, y - 0.2f, dir * 2, (int)(260 * hard), 5 * hard, FoamCol, 0.26f);
+                Splash(hit.Where, water, dir, (int)(300 * hard), 2.5f * hard, FoamCol, 0.36f);
+                Splash(hit.Where, y + 1, dir * 3, (int)(60 * hard), 6 * hard, SplinterCol, 0.16f);
+                // broken timber: heavy plank ends and long splinters, bright where they tore
+                Throw(hit.Where, water + 1.4f, dir * 2, (int)(10 + 14 * hard), 5 * hard + 2, 1.7f, 0.2f, OarCol);
+                Throw(hit.Where, water + 1.4f, dir * 2, (int)(18 + 20 * hard), 7 * hard + 2, 0.9f, 0.07f, SplinterCol);
+                breaches.Add((hit.Into, hit.Into.Local(hit.Where), hard));
                 rings.Add((hit.Where, battle.Time, 16 * hard));
                 rings.Add((hit.Where, battle.Time + 0.25f, 10 * hard));
                 shake = 0.35f + 0.5f * hard;
