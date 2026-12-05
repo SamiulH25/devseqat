@@ -38,6 +38,20 @@ sealed partial class World
         else if (t.Params.Name == "Forest") c = Vector3.Lerp(c, new Vector3(0.3f, 0.27f, 0.15f), 0.35f * Smooth(-0.1f, 0.35f, Terrain.Noise(p.X * 0.06f, p.Y * 0.06f, t.Seed + 82))); // leaf litter
         else if (t.Params.Name == "Steppe") c = Vector3.Lerp(c, new Vector3(0.68f, 0.6f, 0.32f), 0.65f + 0.08f * n); // sun-cured grass
         var grad = t.Gradient(p);
+        if (t.Params.Name is "Meadow" or "Hills" or "Highlands" or "Steppe" or "Tundra" or "Forest" or "Taiga" or "Coast")
+        {
+            // drifts of longer, darker grass, dry straw and bare earth, each with a ragged edge
+            float ragged = 0.35f * Terrain.Noise(p.X * 0.21f, p.Y * 0.21f, t.Seed + 93);
+            c = Vector3.Lerp(c, c * new Vector3(0.72f, 0.84f, 0.66f), Smooth(0.12f, 0.26f, Terrain.Noise(p.X * 0.047f, p.Y * 0.047f, t.Seed + 92) + ragged));
+            c = Vector3.Lerp(c, new Vector3(0.66f, 0.6f, 0.34f), 0.6f * Smooth(0.18f, 0.32f, Terrain.Noise(p.X * 0.039f, p.Y * 0.039f, t.Seed + 94) + ragged));
+            c = Vector3.Lerp(c, new Vector3(0.5f, 0.4f, 0.28f), 0.65f * Smooth(0.3f, 0.42f, Terrain.Noise(p.X * 0.071f, p.Y * 0.071f, t.Seed + 95) + ragged));
+        }
+        if (t.Layout is FieldLayout.Ridge or FieldLayout.TwoHills or FieldLayout.Pass && t.Params.Name is not ("Desert" or "Badlands"))
+        {
+            // the landform that names the field: stony brown flanks and a pale crest
+            c = Vector3.Lerp(c, new Vector3(0.45f, 0.38f, 0.28f), 0.7f * Smooth(0.1f, 0.28f, grad.Length()));
+            c = Vector3.Lerp(c, new Vector3(0.74f, 0.7f, 0.44f), 0.55f * Smooth(4, 8, t.Height(p)) * (1 - Smooth(0.08f, 0.18f, grad.Length())));
+        }
         if (t.Params.Name is "Desert") c = Vector3.Lerp(c, new Vector3(0.8f, 0.66f, 0.45f), 0.6f);
         else if (t.Params.Name is "Badlands") c = Vector3.Lerp(c, Vector3.Lerp(new Vector3(0.68f, 0.45f, 0.3f), new Vector3(0.74f, 0.6f, 0.42f), Smooth(-0.3f, 0.3f, n)), 0.75f); // red and ochre earth
         else if (t.Params.Name is "Oasis") c = Vector3.Lerp(c, new Vector3(0.8f, 0.68f, 0.46f), Smooth(14, 40, t.Rivers.Count > 0 ? t.Rivers.Min(v => v.Dist(p)) : 99)); // green by the water only

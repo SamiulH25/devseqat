@@ -153,3 +153,5 @@ and lanes, `GroundEdge` reading the new features, `--trace` per landform; mill, 
 **Scenery overhaul (after round 4).** `World.Horizon.cs`: the land goes on past the edge into a skyline per country; `common.glsl` fog keeps it from washing white. Denser shorter grass, blade grain underfoot (no square flecks), flowers on stalks, irregular farm plots with furrows and hedge banks, village yards (beds, woodpiles, haystacks, barrels). Drawing only.
 
 **Round 5 audit fixes.** The haze eases out over the field edge; far hills have two faces and snow; company-sized features in the open countries; crags on pass and twin-hill flanks. Lenient rating of the previous build: 7.2 (the one before it 6.85).
+
+**Round 6 audit fixes.** Far land meets the field vertex for vertex; drifts of long grass, straw and bare earth; ridge, hill and pass flanks stony with pale crests. Lenient rating before these: 7.4.

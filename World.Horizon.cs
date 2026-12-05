@@ -25,7 +25,8 @@ sealed partial class World
 
     void BattleHorizon(Mesh m)
     {
-        const int Rings = 11, Around = 48;
+        const int Rings = 11;
+        int Around = (int)MathF.Round(2 * t.Half / t.Step); // a vertex for each of the field edge's, so no slit shows the sky
         var (height, mesa, woods, low, high) = FarCountry();
         float half = t.Half - 0.5f;
         int n = Around * 4;
@@ -45,6 +46,7 @@ sealed partial class World
                 float peak = Math.Clamp(0.4f + Terrain.Noise(p.X * 0.007f, p.Y * 0.007f, t.Seed + 22) * 1.5f + Terrain.Noise(p.X * 0.025f, p.Y * 0.025f, t.Seed + 23) * 0.45f, 0, 1.4f);
                 if (mesa) peak = MathHelper.SmoothStep(0, 1, Math.Clamp((peak - 0.5f) * 5, 0, 1)) * 0.9f + peak * 0.12f; // flat tops, sheer sides
                 float y = k == 0 ? h0 : MathHelper.Lerp(h0, h0 * 0.5f, Math.Min(1, d / 150)) + peak * s * height;
+                if (k == 0) y -= 0.25f; // tucked just under the field's edge
                 pts[k, i] = t.SeaLevel is float sea && k > 0 && t.Height(edge) < sea ? new Vector3(p.X, sea - 6, p.Y) : new Vector3(p.X, y, p.Y);
             }
         }
@@ -76,7 +78,7 @@ sealed partial class World
                 V(k, i); V(k, j); V(k + 1, j);
                 V(k, i); V(k + 1, j); V(k + 1, i);
                 if (woods <= 0 || k < 2 || k > 7) continue;
-                for (int w = 0; w < 5; w++) // far woods: plain cones in stands
+                for (int w = 0; w < (i % 4 == 0 ? 5 : 0); w++) // far woods: plain cones in stands
                 {
                     float a = r.NextSingle(), b = r.NextSingle();
                     var q = Vector3.Lerp(Vector3.Lerp(pts[k, i], pts[k, j], a), Vector3.Lerp(pts[k + 1, i], pts[k + 1, j], a), b);
