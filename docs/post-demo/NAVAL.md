@@ -478,6 +478,23 @@ fights from a mast; the realms' fleets other than Brevon have no raised decks.
 
 Not to be built: hull upgrades (NV6); a firing arc (the sim has none, the range circle is true); rail shields (the hull models carry them).
 
+### Visual audit (2026-12-05, Sonnet auditor rated the stills 4/10; owner: "implement them all")
+
+Before NV6. Tick when built, rendered, looked at and committed.
+
+Contact: - [ ] 1 hulls overlap on ram and board - [ ] 2 grapnels read as cream poles and blue blocks - [ ] 9 oars hang like stilts
+- [ ] 10 blood as red discs in air - [ ] 11 no leaping or crush at the rail - [ ] 12 ram and damage weightless
+
+Sea: - [ ] 3 hard horizon band - [ ] 4 far shore white ghosts - [ ] 5 water seams and repeating glints - [ ] 6 no waterline foam or wake
+- [ ] 18 night washes men white - [ ] 19 rain barely shows - [ ] 20 arrows and course lines look like debug overlay
+
+Models: - [ ] 13 cog castles look unfinished - [ ] 14 hulls alike - [ ] 15 flat figureheads - [ ] 16 stiff sails, no shrouds - [ ] 17 bare decks
+
+HUD and placing: - [ ] 7 ship tags over cards - [ ] 8 mole and skerry overlap ships - [ ] 21 order bar covers own fleet
+- [ ] 24 captain cut off, blotchy hurt edge
+
+Shores: - [ ] 22 lifeless harbour - [ ] 23 plain shores and skerries
+
 ## NV6. Your fleet on the map
 
 - `ShipRecord` (name, hull, hp, upgrades, where, whose, story) in the save; old saves load with none, so no version bump.
