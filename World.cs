@@ -630,7 +630,11 @@ sealed partial class World : IDisposable
         if (t.Wall != null) BuildFortress(m);
         BuildArenaProps(m);
         if (!t.Grass) Skirt(m);
-        else if (t.Wall == null) Outskirts(m); // a farmstead out past the fighting (World.Land.cs, WL6)
+        else
+        {
+            if (FieldCountry) BattleHorizon(m); // the country beyond (World.Horizon.cs)
+            if (t.Wall == null) Outskirts(m);   // a farmstead out past the fighting (World.Land.cs, WL6)
+        }
         if (m.V.Count == 0) m.Tri(Vector3.Zero, Vector3.Zero, Vector3.Zero, Color.Black, Vector3.Down); // keep the buffer valid on a bare field
         alwaysTris = (m.V.Count - alwaysStart) / 3;
         Mark("features, skirt", m.V.Count);
@@ -1289,7 +1293,7 @@ sealed partial class World : IDisposable
     {
         if (!t.Grass) return;
         var r = new Random(t.Seed + 13);
-        const int count = 9000; // clumps of 2-4 tufts
+        const int count = 17000; // clumps of tufts, short and close to the ground's own colour
         var flowers = new[] { new Color(236, 214, 80), new Color(240, 240, 232), new Color(176, 120, 200) };
         var buckets = new Dictionary<(int, int), Mesh>();
         for (int i = 0; i < count; i++)
@@ -1304,7 +1308,7 @@ sealed partial class World : IDisposable
             var key = ((int)MathF.Floor(p.X / 48), (int)MathF.Floor(p.Y / 48));
             if (!buckets.TryGetValue(key, out var gm)) buckets[key] = gm = new Mesh();
             var ground = GroundColor(p);
-            var baseCol = new Color(ground * 0.78f);
+            var baseCol = new Color(ground * 0.9f);
             var tip = new Color(Vector3.Lerp(ground, ground.Y > ground.X ? new Vector3(0.62f, 0.72f, 0.36f) : ground * 1.25f, 0.5f));
             int tufts = 2 + r.Next(3);
             for (int c = 0; c < tufts; c++)
@@ -1313,7 +1317,7 @@ sealed partial class World : IDisposable
                 var b = new Vector3(q.X, t.Height(q) - 0.02f, q.Y);
                 for (int k = 0; k < 3; k++)
                 {
-                    float ang = r.NextSingle() * MathF.Tau, w = 0.04f + r.NextSingle() * 0.04f, h = 0.16f + r.NextSingle() * 0.22f;
+                    float ang = r.NextSingle() * MathF.Tau, w = 0.02f + r.NextSingle() * 0.025f, h = 0.1f + r.NextSingle() * 0.17f;
                     var side = new Vector3(MathF.Cos(ang), 0, MathF.Sin(ang)) * w;
                     var lean = new Vector3(r.NextSingle() - 0.5f, 0, r.NextSingle() - 0.5f) * 0.25f;
                     var o = new Vector3(r.NextSingle() - 0.5f, 0, r.NextSingle() - 0.5f) * 0.25f;
@@ -1325,7 +1329,7 @@ sealed partial class World : IDisposable
             {
                 var top = b0 + Vector3.Up * (0.3f + r.NextSingle() * 0.15f);
                 var col = flowers[r.Next(flowers.Length)];
-                float f = 0.06f;
+                float f = 0.035f;
                 gm.TriUp(top + new Vector3(-f, 0, 0), top + new Vector3(f, 0, 0), top + new Vector3(0, f, 0), col, col, col, 0.9f);
                 gm.TriUp(top + new Vector3(0, 0, -f), top + new Vector3(0, 0, f), top + new Vector3(0, f, 0), col, col, col, 0.9f);
             }

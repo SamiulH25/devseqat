@@ -12,11 +12,12 @@ sealed partial class World
     (int Kind, float Edge) PlotAt(Vector2 p)
     {
         float a = (t.Seed % 7) * 0.45f, c = MathF.Cos(a), s = MathF.Sin(a);
-        float u = p.X * c + p.Y * s + 4 * Terrain.Noise(p.Y * 0.02f, p.X * 0.02f, t.Seed + 81), v = p.Y * c - p.X * s;
+        float u = p.X * c + p.Y * s + 22 * Terrain.Noise(p.Y * 0.016f, p.X * 0.016f, t.Seed + 81), v = p.Y * c - p.X * s + 17 * Terrain.Noise(p.X * 0.014f, p.Y * 0.014f, t.Seed + 89);
         int row = (int)MathF.Floor(v / 34);
-        float along = (u + row * 23) / 52;
+        float wide = 38 + (uint)Rng.Mix(t.Seed, row) % 34; // every strip its own width
+        float along = (u + row * 23) / wide;
         int col = (int)MathF.Floor(along);
-        float edge = MathF.Min(MathF.Min(v - row * 34, (row + 1) * 34 - v), MathF.Min(along - col, col + 1 - along) * 52);
+        float edge = MathF.Min(MathF.Min(v - row * 34, (row + 1) * 34 - v), MathF.Min(along - col, col + 1 - along) * wide);
         return ((int)((uint)Rng.Mix(t.Seed, row, col) % 4), edge);
     }
 
@@ -30,7 +31,8 @@ sealed partial class World
         {
             var (kind, edge) = PlotAt(p);
             var crop = kind switch { 0 => new Vector3(0.76f, 0.63f, 0.27f), 1 => new Vector3(0.34f, 0.55f, 0.2f), 2 => new Vector3(0.43f, 0.31f, 0.21f), _ => c };
-            c = Vector3.Lerp(c, crop * (1 + 0.1f * n), edge > 1.2f ? 0.85f : 0.1f);
+            if (kind < 3) crop *= 1 + 0.09f * MathF.Sin((kind == 1 ? p.X : p.Y) * 2.4f); // furrows
+            c = Vector3.Lerp(c, crop * (1 + 0.1f * n), 0.8f * Smooth(0.4f, 2.2f, edge));
         }
         else if (t.Params.Name == "Marsh" && Pool(p) is > 0 and var wet) c = Vector3.Lerp(c, new Vector3(0.2f, 0.33f, 0.4f), 0.8f * wet); // standing water
         else if (t.Params.Name == "Forest") c = Vector3.Lerp(c, new Vector3(0.3f, 0.27f, 0.15f), 0.35f * Smooth(-0.1f, 0.35f, Terrain.Noise(p.X * 0.06f, p.Y * 0.06f, t.Seed + 82))); // leaf litter
@@ -72,6 +74,44 @@ sealed partial class World
         Blades(m, b, s, 11, 0.8f, 0.12f, 0.45f, new Color(72, 66, 52), r.Next(3) == 0 ? new Color(120, 130, 70) : new Color(156, 90, 140), r);
     }
 
+    /// One thing in a yard.
+    void Yard(Mesh m, Vector2 p, Random r)
+    {
+        var b = new Vector3(p.X, t.Height(p), p.Y);
+        float yaw = r.NextSingle() * MathF.Tau;
+        var ax = new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw));
+        var az = new Vector3(-ax.Z, 0, ax.X);
+        var wood = new Color(116, 84, 54);
+        m.Tag = Vector2.Zero;
+        switch (r.Next(4))
+        {
+            case 0: // a vegetable bed: ridges of earth with greens
+                for (int row = -2; row <= 2; row++)
+                {
+                    var c = b + az * (row * 0.55f);
+                    m.Box(c - Vector3.Up * 0.15f, 2.6f, 0.34f, 0.27f, yaw, new Color(94, 66, 44));
+                    for (int i = -3; i <= 3; i++) m.Blob(c + ax * (i * 0.36f) + Vector3.Up * 0.18f, new Vector3(0.14f, 0.14f, 0.14f), Jitter(new Color(86, 132, 54), r, 0.2f), r, 0.3f);
+                }
+                break;
+            case 1: // a woodpile
+                for (int row = 0; row < 3; row++)
+                    for (int i = row; i < 5 - row; i++)
+                        m.Box(b + ax * ((i - 2) * 0.3f + row * 0.02f) + Vector3.Up * (row * 0.24f), 0.26f, 1.2f, 0.25f, yaw, Jitter(wood, r, 0.2f));
+                break;
+            case 2: // a haystack
+                m.Frustum(b, b + Vector3.Up * 0.9f, 1.15f, 0.95f, 8, Jitter(new Color(196, 164, 82), r, 0.1f), r, false);
+                m.Frustum(b + Vector3.Up * 0.9f, b + Vector3.Up * 2.1f, 0.98f, 0.06f, 8, Jitter(new Color(176, 144, 70), r, 0.1f), r, false);
+                break;
+            default: // barrels
+                for (int i = 0, n = 2 + r.Next(2); i < n; i++)
+                {
+                    var c = b + ax * (i * 0.65f) + az * (r.NextSingle() * 0.3f);
+                    m.Frustum(c, c + Vector3.Up * 0.8f, 0.3f, 0.26f, 8, Jitter(wood, r, 0.15f), r, true);
+                }
+                break;
+        }
+    }
+
     void FieldDress(Mesh m)
     {
         if (!FieldCountry) return;
@@ -102,7 +142,8 @@ sealed partial class World
                 mm.Tag = new Vector2(0.2f, 1);
                 Blades(mm, On(p), 1, 7, 0.7f, 0.06f, kind == 0 ? 0.45f : 0.32f, kind == 0 ? new Color(150, 122, 50) : new Color(60, 100, 40), kind == 0 ? new Color(200, 170, 84) : new Color(112, 150, 62), r);
             });
-        else if (name == "Marsh") Scatter(9000, 140, (mm, p) => { if (Pool(p) > 0.02f && Pool(p) < 0.6f) ReedClump(mm, On(p), 0.7f + r.NextSingle() * 0.5f, r); });
+        if (name == "Farmland") Scatter(9000, 170, (mm, p) => { if (PlotAt(p).Edge < 1.1f && Terrain.Noise(p.X * 0.04f, p.Y * 0.04f, t.Seed + 90) > 0) Shrub(mm, On(p), 0.45f + r.NextSingle() * 0.3f, 0.2f, r); }); // hedge banks between plots
+        if (name == "Marsh") Scatter(9000, 140, (mm, p) => { if (Pool(p) > 0.02f && Pool(p) < 0.6f) ReedClump(mm, On(p), 0.7f + r.NextSingle() * 0.5f, r); });
         else if (name == "Steppe") Scatter(3200, 160, (mm, p) => { if (Terrain.Noise(p.X * 0.045f, p.Y * 0.045f, t.Seed + 84) > 0.05f) DryGrass(mm, On(p), 0.6f + r.NextSingle() * 0.6f, r); });
         else if (name == "Highlands") Scatter(2600, 160, (mm, p) => { if (Terrain.Noise(p.X * 0.05f, p.Y * 0.05f, t.Seed + 88) > 0) Heath(mm, On(p), 0.7f + r.NextSingle() * 0.5f, r); });
         else if (name == "Forest") Scatter(1400, 160, (mm, p) => { if (r.Next(3) == 0) Bush(mm, On(p), 0.4f + r.NextSingle() * 0.4f, r); else { mm.Tag = new Vector2(0.15f, 1); Blades(mm, On(p), 1, 6, 0.6f, 0.12f, 0.55f, new Color(52, 84, 40), new Color(104, 134, 62), r); } });
@@ -126,6 +167,18 @@ sealed partial class World
                     var q = c + new Vector2(r.NextSingle() - 0.5f, r.NextSingle() - 0.5f) * 9;
                     At(q).Tag = Vector2.Zero;
                     At(q).Blob(On(q), new Vector3(1.2f + r.NextSingle() * 1.8f, 0.9f + r.NextSingle() * 1.6f, 1.2f + r.NextSingle() * 1.4f), Jitter(new Color(128, 126, 116), r, 0.14f), r, 0.4f);
+                }
+            }
+        // Yards round the houses: a vegetable bed, a woodpile, a haystack, barrels, so a village is lived in.
+        if (t.Wall == null)
+            foreach (var h in t.Foliage)
+            {
+                if (h.Kind != FoliageKind.House) continue;
+                for (int k = 2 + r.Next(3); k > 0; k--)
+                {
+                    float a = r.NextSingle() * MathF.Tau;
+                    var q = h.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * (4.2f + r.NextSingle() * 2.5f) * MathF.Max(1, h.Scale);
+                    if (Free(q) && !t.Foliage.Any(o => o.Kind == FoliageKind.House && Vector2.Distance(o.Pos, q) < 3.8f)) Yard(At(q), q, r);
                 }
             }
         foreach (var part in tiles48.Values)

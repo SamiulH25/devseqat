@@ -111,9 +111,12 @@ sealed partial class World
         var col = Blooms[(r.Next(4) == 0 ? r.Next() : patch) % Blooms.Length];
         for (int i = 9 + r.Next(8); i > 0; i--)
         {
-            float ang = r.NextSingle() * MathF.Tau, d = MathF.Sqrt(r.NextSingle()) * 2.2f * s, f = (0.14f + r.NextSingle() * 0.08f) * s;
+            float ang = r.NextSingle() * MathF.Tau, d = MathF.Sqrt(r.NextSingle()) * 2.2f * s, f = (0.04f + r.NextSingle() * 0.025f) * s;
             var q = at + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * d;
-            var c = new Vector3(q.X, t.Height(q) + 0.14f, q.Y);
+            var c = new Vector3(q.X, t.Height(q) + 0.16f + r.NextSingle() * 0.12f, q.Y);
+            var foot = new Vector3(q.X, c.Y - 0.3f, q.Y);
+            var stalk = new Color(78, 108, 50);
+            m.TriUp(foot - Vector3.UnitX * 0.015f, foot + Vector3.UnitX * 0.015f, c, stalk, stalk, stalk, 0.2f);
             var bloom = Jitter(col, r, 0.08f);
             m.TriUp(c - Vector3.UnitX * f, c + Vector3.UnitX * f, c + Vector3.UnitZ * f, bloom, bloom, bloom, 0.2f);
             m.TriUp(c - Vector3.UnitX * f, c + Vector3.UnitX * f, c - Vector3.UnitZ * f, bloom, bloom, bloom, 0.2f);

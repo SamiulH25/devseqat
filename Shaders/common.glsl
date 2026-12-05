@@ -166,6 +166,9 @@ vec3 Fog(vec3 col, vec3 world)
         edge = clamp(edge * (0.88 + 0.24 * Noise2(wp * 1.6 + vec2(11.1, 3.7))), 0.0, 1.0);
     }
     float fogAmt = max(fDist, edge);
+    // The country beyond a battlefield (World.Horizon.cs) keeps its shape: out there the haze stops short of the sky's white.
+    float far = Field.y > 0.5 ? smoothstep(240.0, 330.0, max(abs(world.x), abs(world.z))) : 0.0;
+    fogAmt = mix(fogAmt, min(fogAmt, 0.55), far);
     float sun = pow(max(dot(v / max(d, 0.001), -SunDir), 0.0), 8.0);
     vec3 nightTint = mix(FogColor, SkyColor * 0.85, Look.z * 0.35);
     vec3 mistCol = mix(FogColor, nightTint * 0.94 + SkyColor * 0.12, edge * 0.65) + SunColor * sun * 0.28;
@@ -174,7 +177,7 @@ vec3 Fog(vec3 col, vec3 world)
     float air = (1.0 - exp(-max(d - mix(80.0, 25.0, Look.z), 0.0) * mix(0.0014, 0.004, Look.z))) // moon mist lies nearer and thicker
          * (MapFog.w > 0.0 ? 0.0 : 1.0);
     col = mix(col, mix(SkyColor * vec3(0.8, 0.98, 1.25), SunColor * mix(vec3(0.85, 0.66, 0.46), vec3(0.55, 0.62, 0.72), Look.z), toward), air * 0.3);
-    return mix(col, mistCol, fogAmt);
+    return mix(col, mix(mistCol, mistCol * vec3(0.62, 0.72, 0.86), far), fogAmt);
 }
 
 #endif

@@ -289,13 +289,12 @@ void main()
             float fine = Noise2(vWorld.xz * 6.5) * 0.55 + Noise2(vWorld.xz * 19.0 + 5.0) * 0.45;
             albedo *= 1.0 + (fine - 0.5) * 0.34 * feet;
             float dirtN = Noise2(vWorld.xz * 1.4 + 2.0) * 0.65 + Noise2(vWorld.xz * 4.8 + 9.0) * 0.35;
-            vec2 gbp = mod(floor(gl_FragCoord.xy * 0.5), 4.0);
-            vec2 gb1 = mod(gbp, 2.0), gb2 = floor(gbp / 2.0);
-            float gbayer = (mod(2.0 * gb1.x + 3.0 * gb1.y, 4.0) * 4.0 + mod(2.0 * gb2.x + 3.0 * gb2.y, 4.0) + 0.5) / 16.0 - 0.5;
-            float dirtMask = smoothstep(0.66, 0.78, dirtN + gbayer * 0.14);
-            albedo = mix(albedo, vec3(0.36, 0.29, 0.19) * (0.88 + 0.24 * fine), dirtMask * 0.50 * feet);
-            float fleck = smoothstep(0.90, 0.95, Noise2(vWorld.xz * 11.0 + 17.0)) * smoothstep(0.55, 0.72, Noise2(vWorld.xz * 0.6 + 4.0));
-            albedo = mix(albedo, mix(vec3(0.95, 0.88, 0.42), vec3(0.95, 0.95, 0.92), step(0.5, Hash2(floor(vWorld.xz * 12.0)))), fleck * 0.55 * feet);
+            float dirtMask = smoothstep(0.58, 0.86, dirtN);
+            albedo = mix(albedo, albedo * vec3(0.82, 0.74, 0.62), dirtMask * 0.7 * feet);
+            // Blade strokes: short dark and light streaks lying with the wind, so the ground has a grain instead of a blur.
+            vec2 sp = vec2(vWorld.x * 0.8 + vWorld.z * 0.6, vWorld.z * 0.8 - vWorld.x * 0.6) + Noise2(vWorld.xz * 2.0) * 0.5;
+            float stroke = Noise2(sp * vec2(22.0, 5.0)) - Noise2(sp * vec2(19.0, 4.0) + 31.0);
+            albedo *= 1.0 + stroke * 0.38 * feet * smoothstep(-0.02, 0.05, albedo.g - albedo.r);
         }
         float patch = Noise2(vWorld.xz * 0.35 + 3.0);
         albedo = mix(albedo, albedo * vec3(1.1, 1.05, 0.78), smoothstep(0.6, 0.78, patch) * 0.7 * near * smoothstep(-0.02, 0.05, albedo.g - albedo.r));

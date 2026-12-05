@@ -1754,25 +1754,28 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Cache.cs (165 lines)
 - **World** (class, L11): FlushCacheWrites:15, CacheDir:20, MeshCachePath:27, TryLoadBakedCache:30, SaveBakedCacheAsync:71, WriteArray:116, ReadArray:122, WriteBlocks:140, ReadBlocks:152
 
-## World.cs (1553 lines)
+## World.cs (1557 lines)
 - **VertexPNCT** (struct, L7): VertexPNCT:19
-- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:274, DrawShadowCasters:288, DrawGeometry:298, SetExtra:335, Dispose:337, Smooth:350, GroundColor:357, GroundColorAt:359, BuildDetail:490, WorldToMinimap:566, MinimapToWorld:567, BuildSky:571, BuildFoliage:593, Item:648, DrawTerrain:699, DrawFoliage:732, Jitter:761, Broadleaf:767, Pine:784, Bush:798, Rock:810, House:831, Windows:860, Chimney:890, Village:898, Town:911, SiteModel:947, Wheel:1058, Wagon:1093, TownHouse:1157, TowerHouse:1206, GreatCastle:1231, Castle:1269, Grass:1288, Skirt:1346
+- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:274, DrawShadowCasters:288, DrawGeometry:298, SetExtra:335, Dispose:337, Smooth:350, GroundColor:357, GroundColorAt:359, BuildDetail:490, WorldToMinimap:566, MinimapToWorld:567, BuildSky:571, BuildFoliage:593, Item:652, DrawTerrain:703, DrawFoliage:736, Jitter:765, Broadleaf:771, Pine:788, Bush:802, Rock:814, House:835, Windows:864, Chimney:894, Village:902, Town:915, SiteModel:951, Wheel:1062, Wagon:1097, TownHouse:1161, TowerHouse:1210, GreatCastle:1235, Castle:1273, Grass:1292, Skirt:1350
 
-## World.Dress.cs (207 lines)
-- **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190
+## World.Dress.cs (210 lines)
+- **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:131, Marram:149, Milestone:157, Wayside:166, Well:180, Rowboat:193
 
 ## World.Features.cs (140 lines)
 - **World** (class, L7): Features:11
 - **World** (class, L83): KindColor:86, Contour:96, MapFeatures:121
 
-## World.FieldDress.cs (138 lines)
-- **World** (class, L7): CountryColour:24, Pool:45, FieldBush:48, DryGrass:63, Heath:69, FieldDress:75
+## World.FieldDress.cs (191 lines)
+- **World** (class, L7): CountryColour:25, Pool:47, FieldBush:50, DryGrass:65, Heath:71, Yard:78, FieldDress:115
 
 ## World.Fortress.cs (371 lines)
 - **World** (class, L8): BuildFortress:10, FortStone:36, Logs:37, Prism:40, FortressWallSeg:59, FortressBreach:133, FortressStair:182, FortArms:210, FortressTower:212, Hanging:257, FortressGateMesh:272, FortressCampLot:331, FortressTorches:352
 
 ## World.FortressTown.cs (109 lines)
 - **World** (class, L7): StreetAt:10, FortressStreets:19, FortressBuildingMesh:36, Barrel:58, FortressBarricade:70, FortressHeart:98
+
+## World.Horizon.cs (86 lines)
+- **World** (class, L7): BattleHorizon:26
 
 ## World.Kit.cs (786 lines)
 - **World** (class, L7): Dir3:152, Dir2:153, At:154, WallColour:157, Weathered:165, Coursed:168, WetAt:184, Dwelling:192, Window:413, Tower:426, CapOn:449, Merlons:478, Merlon:507, Curtain:518, Palisade:554, TimberTower:586, Gatehouse:604, Keep:647, Chapel:695, Flag:754
