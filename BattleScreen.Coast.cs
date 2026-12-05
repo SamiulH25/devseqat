@@ -19,12 +19,16 @@ sealed partial class BattleScreen
             if (shoreFor != battle)
             {
                 shoreFor = battle;
-                shore = battle.Field == SeaField.Open ? null : new World(host.GraphicsDevice, ShoreGround());
+                shoreLand = battle.Field == SeaField.Open ? null : ShoreGround();
+                shore = shoreLand == null ? null : new World(host.GraphicsDevice, shoreLand);
                 stonework = battle.Field == SeaField.Harbour ? Stonework() : Array.Empty<VertexPNCT>();
             }
             return shore;
         }
     }
+
+    /// The ground the shore is built on: the water foams where it nearly breaks the surface (BuildSeaWater).
+    Terrain? shoreLand;
 
     static readonly Vector2[] Skerries = { new(-60, 40), new(70, 10) };
 
@@ -107,80 +111,13 @@ sealed partial class BattleScreen
                     for (int i = 0; i < 18; i++) Put(FoliageKind.Marram, rock.X + Jitter(9), rock.Y + Jitter(9), 0.8f + rng.NextSingle());
                 }
         }
-        // where the water meets the land, for the surf (DrawCoast)
-        surf.Clear();
-        if (!harbour)
-        {
-            if (estuary)
-                foreach (float bank in new[] { -1f, 1f })
-                    Trace(z => new(bank * Edge(x => Height(bank * x, z), 70, 110), z), -190, 190);
-            else
-            {
-                Trace(x => new(x, Edge(z => Height(x, z), 95, 135)), -190, 190);
-                foreach (var rock in Skerries)
-                {
-                    var ring = new List<Vector2>();
-                    for (int i = 0; i <= 40; i++)
-                    {
-                        var way = new Vector2(MathF.Cos(i * MathF.Tau / 40), MathF.Sin(i * MathF.Tau / 40));
-                        ring.Add(rock + way * Edge(r => Height(rock.X + way.X * r, rock.Y + way.Y * r), 14, 2));
-                    }
-                    surf.Add(ring.ToArray());
-                }
-            }
-        }
-        /// The distance between sea (`wet`) and land (`dry`) where the ground breaks the surface.
-        static float Edge(Func<float, float> height, float wet, float dry)
-        {
-            for (int i = 0; i < 14; i++) { float mid = (wet + dry) / 2; if (height(mid) < 0) wet = mid; else dry = mid; }
-            return wet;
-        }
-        void Trace(Func<float, Vector2> at, float from, float to)
-        {
-            var line = new List<Vector2>();
-            for (float s = from; s <= to; s += 2) line.Add(at(s));
-            surf.Add(line.ToArray());
-        }
         return new Terrain(7, 270, 2.5f, Height, _ => float.MaxValue, plants, Tint, grass: true, style: harbour ? "league_lagoon" : null);
-    }
-
-    readonly List<Vector2[]> surf = new();
-
-    /// Broken water along each shore and round each rock, running in and drawing back.
-    void Surf()
-    {
-        if (battle.Sea is not { } sea) return;
-        float now = battle.Time;
-        foreach (var line in surf)
-            for (int ribbon = 0; ribbon < 2; ribbon++) // the wave on the sand and the one behind it
-            {
-                (Vector3 In, Vector3 Out) At(int i)
-                {
-                    Vector2 here = line[i], along = line[Math.Min(i + 1, line.Length - 1)] - line[Math.Max(i - 1, 0)];
-                    var off = Vector2.Normalize(new Vector2(-along.Y, along.X));
-                    if (sea.Height(here, now) > 100) off = -off;
-                    float run = MathF.Sin(now * 0.9f + here.X * 0.09f + here.Y * 0.07f + ribbon * 2.4f);
-                    float ragged = MathF.Sin(here.X * 1.7f + here.Y * 2.3f + now) * MathF.Sin(here.X * 0.53f - here.Y * 0.71f);
-                    var mid = here + off * (run * 0.9f + ragged * 0.35f + (ribbon - 0.5f) * 1.7f);
-                    float half = MathF.Max(0, 0.16f + ragged * 0.2f + run * 0.12f - ribbon * 0.06f);
-                    Vector3 P(Vector2 p) => new(p.X, MathF.Max(0.1f, sea.Height(p, now)) + 0.2f, p.Y);
-                    return (P(mid - off * half), P(mid + off * half));
-                }
-                if (Vector2.DistanceSquared(line[line.Length / 2], focusAt) > 400 * 400) continue;
-                for (int i = 0; i + 1 < line.Length; i++)
-                {
-                    if (Vector2.DistanceSquared(line[i], focusAt) > 190 * 190) continue;
-                    var (a, b) = (At(i), At(i + 1));
-                    Quad3D(a.In, b.In, b.Out, a.Out, Vector3.UnitY, Color.Lerp(FoamCol, SeaCrestCol, 0.3f + 0.25f * ribbon));
-                }
-            }
     }
 
     Vector2 focusAt => new(focusPoint.X, focusPoint.Z);
 
     void DrawCoast()
     {
-        Surf();
         if (battle.Field != SeaField.Harbour || stonework.Length == 0) return;
         units3D.Reserve(stonework.Length);
         Array.Copy(stonework, 0, units3D.A, units3D.N, stonework.Length);

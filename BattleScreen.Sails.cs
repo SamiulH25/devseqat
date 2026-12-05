@@ -220,11 +220,23 @@ sealed partial class BattleScreen
     /// A stern lantern: an iron cage and its light, lit once the dark comes on (the light itself: SetTorches).
     void Lantern(Vessel v)
     {
-        var at = LanternAt(v);
+        Lamp(LanternAt(v));
+        Lamp(MastLanternAt(v));
+    }
+
+    void Lamp(Vector3 at)
+    {
         var foot = at - new Vector3(0, 1.1f, 0);
         Beam3D(foot, at, 0.07f, new Color(30, 26, 24, 0));
         Spar(at - new Vector3(0, 0.05f, 0), at + new Vector3(0, 0.4f, 0), 0.22f, 0.16f, SparU, Sky.Night > 0.2f ? new Color(255, 214, 120, 0) : new Color(120, 104, 70, 0));
         Spar(at + new Vector3(0, 0.4f, 0), at + new Vector3(0, 0.6f, 0), 0.24f, 0.02f, SparU, new Color(36, 32, 30, 0));
+    }
+
+    /// A second lamp on a post by the mast, so the men amidships are seen.
+    static Vector3 MastLanternAt(Vessel v)
+    {
+        var at = v.World(new(v.HalfLength * 0.12f, v.HalfBeam * 0.55f));
+        return new(at.X, v.DeckHeight(at) + 2.6f, at.Y);
     }
 
     static Vector3 LanternAt(Vessel v)

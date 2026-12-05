@@ -43,13 +43,6 @@ sealed partial class BattleScreen
                 var normal = Vector3.Normalize(Vector3.Cross(along, edge));
                 Quad3D(neck - edge * 0.35f, tip - edge, tip + edge, neck + edge * 0.35f, normal, BladeCol);
                 Quad3D(neck + edge * 0.35f, tip + edge, tip - edge, neck - edge * 0.35f, -normal, BladeCol);
-                if (lift < 0.12f) // white water round the biting blade
-                    for (int f = 0; f < 5; f++)
-                    {
-                        var p = at + new Vector2(MathF.Cos(f * 1.3f + n), MathF.Sin(f * 1.3f + n)) * (0.2f + 0.08f * f) - (at - port) * 0.12f;
-                        var foot = new Vector3(p.X, sea.Height(p, battle.Time) + 0.1f, p.Y);
-                        Quad3D(foot - new Vector3(0.14f, 0, 0), foot - new Vector3(0, 0, 0.1f), foot + new Vector3(0.14f, 0, 0), foot + new Vector3(0, 0, 0.1f), Vector3.Up, FoamCol);
-                    }
             }
         }
     }

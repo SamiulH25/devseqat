@@ -30,7 +30,7 @@ sealed partial class BattleScreen
         torchAt.Clear();
         float dark = MathHelper.Clamp(Sky.Night * 2, 0, 1) * MathHelper.Clamp(1 - Sky.Rain * 1.5f, 0, 1);
         if (dark <= 0.05f || quality == Quality.Low) return;
-        if (battle.AtSea) dark *= 0.5f; // pale decks throw it back: full light washed the men white
+        if (battle.AtSea) dark *= 0.65f; // pale decks throw it back: full light washes the men white
         torchMen.Clear();
         var ahead = eye + new Vector3(-view.M13, -view.M23, -view.M33) * 16; // light what is looked at, not what is behind
         var look = new Vector2(ahead.X, ahead.Z);
@@ -42,13 +42,14 @@ sealed partial class BattleScreen
         bool spark = realTime >= torchSpark;
         if (spark) torchSpark = realTime + 0.05f;
         int lit = 0;
-        foreach (var v in battle.Vessels) // at sea the stern lanterns come first
+        foreach (var v in battle.Vessels.OrderBy(v => Vector2.DistanceSquared(v.Pos, look))) // at sea the lanterns are the only light
         {
-            if (lit >= sh.Lamps.Length / 2 || !v.Afloat || v.Sinking > 0) continue;
-            var at = LanternAt(v);
-            sh.Lamps[lit++] = new Vector4(at.X, at.Y, at.Z, dark);
+            if (lit + 2 > sh.Lamps.Length) break;
+            if (!v.Afloat || v.Sinking > 0) continue;
+            foreach (var at in new[] { LanternAt(v), MastLanternAt(v) })
+                sh.Lamps[lit++] = new Vector4(at.X, at.Y, at.Z, dark);
         }
-        for (int c = 0; c < torchMen.Count && lit < sh.Lamps.Length && !battle.AtSea; c++) // at sea the ships' lanterns are the only light
+        for (int c = 0; c < torchMen.Count && lit < sh.Lamps.Length && !battle.AtSea; c++)
         {
             var man = torchMen[c].Man;
             bool crowded = false; // companies locked together would stack their light into a white blot

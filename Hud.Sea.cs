@@ -158,7 +158,12 @@ sealed partial class Hud
         }
         string[] strength = { "CALM", "LIGHT WIND", "FRESH WIND", "STRONG WIND" };
         string wind = strength[Math.Clamp((int)MathF.Ceiling(B.Wind.Length() * 3), 0, 3)];
-        if (!Clean) TextC(wind, W / 2f, Deploying ? planHeader.Bottom + U(4) : U(Command ? 52 : 34), Color.White, 1);
+        if (!Clean)
+        {
+            int top = Deploying ? planHeader.Bottom + U(2) : U(Command ? 50 : 32);
+            Panel(new Rectangle(W / 2 - U(46), top, U(92), U(14)));
+            TextC(wind, W / 2f, top + U(3), Color.White, 1);
+        }
         foreach (var (r, o) in seaButtons)
         {
             bool lit = SeaLead?.Order == o, over = r.Contains(Mouse);

@@ -362,8 +362,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Broll.cs (281 lines)
 - **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:45, BrollScript:52, CaptureBrollAnchor:111, ApplyBrollCamera:130
 
-## BattleScreen.Coast.cs (349 lines)
-- **BattleScreen** (class, L7): ShoreGround:31, Surf:150, DrawCoast:181, Stonework:191
+## BattleScreen.Coast.cs (286 lines)
+- **BattleScreen** (class, L7): ShoreGround:35, DrawCoast:119, Stonework:128
 
 ## BattleScreen.Controls.cs (773 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:167, WheelSector:274, CapSector:275, Sector:276, CommandControls:283, UpdateCardDrag:481, CommandCursor:537, BoxOf:556, OnScreen:558, PickSquad:565, GroundUnderMouse:579, GroundUnder:581, UpdateCamera:593, PullCameraIn:682, SegSegT:721, SegCircleT:733, SegObbT:747
@@ -424,7 +424,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Magic.cs (419 lines)
 - **BattleScreen** (class, L8): OrderColour:31, FlashColour:40, ResetMagicFx:54, AddRipple:56, Rise:60, MagicFx:70, FlashFx:84, FieldFx:151, BuffFx:208, AuraFx:223, MagicLines:268
 
-## BattleScreen.Oars.cs (56 lines)
+## BattleScreen.Oars.cs (49 lines)
 - **BattleScreen** (class, L7): Oars3D:11
 
 ## BattleScreen.Orders.cs (561 lines)
@@ -436,17 +436,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Sails.cs (270 lines)
-- **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, Painted:180, SailDevice:191, Lantern:221, LanternAt:230, Cloth3D:237, Spar:250
+## BattleScreen.Sails.cs (282 lines)
+- **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, Painted:180, SailDevice:191, Lantern:221, Lamp:227, MastLanternAt:236, LanternAt:242, Cloth3D:249, Spar:262
 
-## BattleScreen.Sea.cs (313 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:59, DrawSea3D:73, InView:90, Hulls3D:96, Hull3D:113, Scars3D:130, Stairs3D:194, Flight:200, DrawMounts:242, OarBeat:281, SeaClose:294, SeaScene:303
+## BattleScreen.Sea.cs (316 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:62, DrawSea3D:76, InView:93, Hulls3D:99, Hull3D:116, Scars3D:133, Stairs3D:197, Flight:203, DrawMounts:245, OarBeat:284, SeaClose:297, SeaScene:306
 
 ## BattleScreen.SeaFx.cs (277 lines)
 - **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:192, RamStruck:203, Throw:206, DrawFlotsam:219, DrawRings:255
 
-## BattleScreen.SeaOrders.cs (232 lines)
-- **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:160, SeaTips:174, SeaLines:184
+## BattleScreen.SeaOrders.cs (226 lines)
+- **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:154, SeaTips:168, SeaLines:178
 
 ## BattleScreen.SeaSail.cs (105 lines)
 - **BattleScreen** (class, L7): Consorts:16, LookedShip:19, SeaKeys:28, FleetOrder:45, TakeSailView:54, SailControls:63, SailAim:93, SailMarks:96
@@ -466,7 +466,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.ThirdPerson.cs (103 lines)
 - **BattleScreen** (class, L7): AnswerTheBody:12, StepThirdPersonShots:89
 
-## BattleScreen.Torches.cs (68 lines)
+## BattleScreen.Torches.cs (69 lines)
 - **BattleScreen** (class, L6): TorchPoles:13, SetTorches:27
 
 ## BattleScreen.Workings.cs (322 lines)
@@ -1203,7 +1203,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Posts.cs (173 lines)
 - **Hud** (class, L9): ZonesShown:29, ZoneAt:32, PostZones:51, PostLabel:94, DragGhost:109
 
-## Hud.Sea.cs (194 lines)
+## Hud.Sea.cs (199 lines)
 - **Hud** (class, L7): SeaShout:13, SeaPostAt:20, readonly:21, SeaButtonAt:22, SeaPlateAt:23, HideLayout:30, DrawClean:37, HurtEdges:56, HelmPrompt:66, LayoutSea:70, DrawSailing:82, SeaWord:111, SeaMinimap:113, DrawSea:125
 
 ## Hud.Siege.cs (185 lines)

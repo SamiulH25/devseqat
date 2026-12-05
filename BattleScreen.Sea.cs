@@ -28,7 +28,10 @@ sealed partial class BattleScreen
             float h = sea.Height(p, battle.Time);
             var n = new Vector3(h - sea.Height(p + new Vector2(0.5f, 0), battle.Time), 0.5f, h - sea.Height(p + new Vector2(0, 0.5f), battle.Time));
             var col = SeaCol;
-            col.A = (byte)(255 * (1 - MathHelper.Clamp((h / amp - 0.9f) * 0.9f, 0, 0.6f))); // the crests break white
+            float foam = MathHelper.Clamp((h / amp - 0.9f) * 0.9f, 0, 0.6f); // the crests break white
+            if (shoreLand != null && MathF.Abs(x) < 260 && MathF.Abs(z) < 260 && shoreLand.Height(p) is var land && land > -1.3f)
+                foam = MathF.Max(foam, MathHelper.Clamp((land + 1.3f) * 0.7f, 0, 0.9f) * (0.8f + 0.2f * MathF.Sin(battle.Time * 1.3f + x * 0.21f + z * 0.17f))); // surf, breathing
+            col.A = (byte)(255 * (1 - foam));
             return new(new Vector3(x, h, z), Vector3.Normalize(n), col, uv);
         }
         void Tri(VertexPNCT a, VertexPNCT b, VertexPNCT c) { seaWater.Add(a); seaWater.Add(b); seaWater.Add(c); }
