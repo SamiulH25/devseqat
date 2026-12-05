@@ -57,9 +57,9 @@ sealed partial class Hud
     {
         float hurt = 1 - B.Player.Hp / B.Player.Type.MaxHp;
         if (hurt <= 0.5f) return;
-        int t = U(7);
-        for (int i = 0; i < 10; i++)
-            Frame(new Rectangle(i * t, i * t, W - 2 * i * t, H - 2 * i * t), new Color(120, 8, 8) * ((hurt - 0.4f) * (1 - i / 10f)), t);
+        int t = U(2);
+        for (int i = 0; i < 36; i++) // many thin rings, fading by the square: a wash, not stripes
+            Frame(new Rectangle(i * t, i * t, W - 2 * i * t, H - 2 * i * t), new Color(120, 8, 8) * ((hurt - 0.4f) * (1 - i / 36f) * (1 - i / 36f)), t);
     }
 
     /// What the hooks and the board key would do now.
@@ -72,7 +72,7 @@ sealed partial class Hud
         seaButtons.Clear(); seaPosts.Clear();
         if (!B.AtSea || !Command || Deploying || ShowResult || SeaShips == 0 || Clean && Selected.Count == 0) return;
         int bw = U(80), bh = U(28), gap = U(4);
-        int x = (W - SeaBar.Length * (bw + gap)) / 2, y = H - U(142);
+        int x = (W - SeaBar.Length * (bw + gap)) / 2, y = H - U(Clean ? 62 : 142); // low on a bare screen, off the fleet
         for (int i = 0; i < SeaBar.Length; i++) seaButtons.Add((new Rectangle(x + i * (bw + gap) + (i >= 5 ? U(12) : 0), y, bw, bh), SeaBar[i]));
         int pw = U(100), px = (W - PostBar.Length * (pw + gap)) / 2;
         for (int i = 0; i < PostBar.Length; i++) seaPosts.Add((new Rectangle(px + i * (pw + gap), y + bh + gap, pw, U(22)), PostBar[i].Post));
@@ -143,7 +143,11 @@ sealed partial class Hud
                 // bare screen: only the ship under the mouse gives her name
                 if (Clean && (!Command || Vector2.DistanceSquared(new Vector2(sp.X, y + U(30)), Mouse.ToVector2()) > U(60) * U(60))) continue;
                 bool mine = v.Team == 0;
-                seaPlates.Add((new Rectangle(x, y, w, U(36)), v));
+                var plate = new Rectangle(x, y, w, U(36));
+                // never over a panel: the roster, top bar, planning header, map and captain keep their ground
+                if (plate.Intersects(topBar) || plate.Intersects(planHeader) || plate.Intersects(minimap) || plate.Intersects(player)
+                    || cards.Any(c => c.R.Intersects(plate))) continue;
+                seaPlates.Add((plate, v));
                 Panel(new Rectangle(x, y, w, U(36)), v.Squad != null && Selected.Contains(v.Squad) ? Gold : mine ? Friendly : Foe);
                 TextC(v.Name.ToUpperInvariant(), x + w / 2f, y + U(3), mine ? Color.White : Foe, 1);
                 Bar(new Rectangle(x + U(4), y + U(14), w - U(8), U(4)), v.Hp / v.Def.Hp, Ok);
@@ -154,7 +158,7 @@ sealed partial class Hud
         }
         string[] strength = { "CALM", "LIGHT WIND", "FRESH WIND", "STRONG WIND" };
         string wind = strength[Math.Clamp((int)MathF.Ceiling(B.Wind.Length() * 3), 0, 3)];
-        if (!Clean) TextC(wind, W / 2f, U(Command ? 52 : 34), Dim, 1);
+        if (!Clean) TextC(wind, W / 2f, Deploying ? planHeader.Bottom + U(4) : U(Command ? 52 : 34), Color.White, 1);
         foreach (var (r, o) in seaButtons)
         {
             bool lit = SeaLead?.Order == o, over = r.Contains(Mouse);
@@ -165,7 +169,7 @@ sealed partial class Hud
         {
             bool lit = SeaLead?.Post == post, over = r.Contains(Mouse);
             Panel(r, over || lit ? Gold : Edge, lit ? 2 : 1);
-            TextC(PostBar.First(b => b.Post == post).Word, r.Center.X, r.Y + (r.Height - U(8)) / 2f, over || lit ? Gold : Dim, 1);
+            TextC(PostBar.First(b => b.Post == post).Word, r.Center.X, r.Y + (r.Height - U(8)) / 2f, over || lit ? Gold : Color.White, 1);
         }
         if (seaButtons.Count == 0 || Clean) return;
         Panel(new Rectangle(W / 2 - U(240), seaButtons[0].R.Y - U(32), U(480), U(30)));
@@ -175,7 +179,7 @@ sealed partial class Hud
         if (SeaLead is not { Squad: { } crew } v1 || !Command) return;
         var kinds = crew.Units.Where(u => u.Active).GroupBy(u => u.Type).OrderByDescending(g => g.Count()).Take(6).ToList();
         int ch = U(80) + kinds.Count * U(12);
-        var card = new Rectangle(U(10), H - ch - U(104), U(230), ch); // above the captain plate, clear of the order bar
+        var card = new Rectangle(U(10), (player.IsEmpty ? H - U(98) : player.Top) - ch - U(6), U(230), ch); // above the captain plate, however tall
         Panel(card, Gold);
         Text(v1.Name.ToUpperInvariant(), card.X + U(8), card.Y + U(7), Color.White, 1);
         Text($"HULL {v1.Hp / v1.Def.Hp * 100:0}%", card.X + U(8), card.Y + U(22), Dim, 1);

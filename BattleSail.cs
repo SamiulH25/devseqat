@@ -69,12 +69,38 @@ public partial class Battle
         foreach (var s in spec.Ships)
         {
             var v = AddShip(Hulls.Get(s.Hull), s.Team, new(s.X, s.Y), s.Yaw);
+            v.Pos = ClearBerth(v);
+            v.Ride(Sea!, Time);
             if (s.Name.Length > 0) v.Name = s.Name;
             else if (Vessels.Count(o => o != v && o.Def == v.Def && o.Team == v.Team) is > 0 and var same) v.Name = $"{v.Def.Name} {same + 1}";
             Man(v, s.Men);
         }
         if (spec.Captain) PutCaptainAboard();
         UpdateCentroids();
+    }
+
+    /// The nearest spot to where she was drawn up that keeps her whole length clear of shore, mole and rocks.
+    Vector2 ClearBerth(Vessel v)
+    {
+        for (float off = 0; off <= 60; off += 3)
+            for (int way = 0; way < 8; way++)
+            {
+                // toward the middle of the water first: along her own heading
+                float a = v.Yaw + way * MathF.PI / 4;
+                var at = v.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * off;
+                if (BerthClear(v, at)) return at;
+            }
+        return v.Pos;
+    }
+
+    public bool BerthClear(Vessel v, Vector2 at)
+    {
+        var f = new Vector2(MathF.Cos(v.Yaw), MathF.Sin(v.Yaw));
+        var side = new Vector2(-f.Y, f.X) * (v.HalfBeam + 4);
+        for (float s = -v.HalfLength - 6; s <= v.HalfLength + 6; s += 3)
+            foreach (var p in new[] { at + f * s, at + f * s + side, at + f * s - side })
+                if (Depth(p) < MathF.Max(0.5f, v.Def.Draft)) return false;
+        return true;
     }
 
     public Vessel AddShip(HullDef def, int team, Vector2 pos, float yaw)

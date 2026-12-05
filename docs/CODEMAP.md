@@ -341,14 +341,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Ring** (class, L7)
 - **Battle** (class, L16): RingSwings:27, RingCap:30, MaySwing:33, RingRadius:40, RingPlaces:41, RingAngle:42, AngleFrom:43, JoinRing:45, LeaveRing:60, UpdateRings:67, PassTurns:92, DealPlaces:132, TakePlace:159, RingStep:173, WaitInRing:181
 
-## BattleSail.cs (328 lines)
+## BattleSail.cs (354 lines)
 - **SeaField** (enum, L6)
 - **SeaOrder** (enum, L9)
 - **CrewSpec** (class, L11)
 - **ShipSpec** (class, L19)
 - **NavalSpec** (class, L27)
 - **VesselResult** (record, L38)
-- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:120, SeaTick:123, ShiftWind:152, SailShare:162, TopSpeed:170, Sail:178, Unit1:293, Avoid:296, Depth:315, Shoals:323
+- **Battle** (class, L42): SetupNaval:56, ClearBerth:83, BerthClear:96, AddShip:106, Man:116, OrderShip:139, Helm:146, SeaTick:149, ShiftWind:178, SailShare:188, TopSpeed:196, Sail:204, Unit1:319, Avoid:322, Depth:341, Shoals:349
 
 ## BattleScreen.Arrows.cs (183 lines)
 - **BattleScreen** (class, L10): Landed:13, Now:16, ResetArrows:34, TrackArrows:38, Steep:69, Puff:79, DrawMissiles:96, MissileLines:123, DrawArrowRibbons:153
@@ -445,8 +445,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.SeaFx.cs (277 lines)
 - **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:192, RamStruck:203, Throw:206, DrawFlotsam:219, DrawRings:255
 
-## BattleScreen.SeaOrders.cs (222 lines)
-- **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:154, SeaTips:164, SeaLines:174
+## BattleScreen.SeaOrders.cs (226 lines)
+- **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:154, SeaTips:168, SeaLines:178
 
 ## BattleScreen.SeaSail.cs (105 lines)
 - **BattleScreen** (class, L7): Consorts:16, LookedShip:19, SeaKeys:28, FleetOrder:45, TakeSailView:54, SailControls:63, SailAim:93, SailMarks:96
@@ -1203,7 +1203,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Posts.cs (173 lines)
 - **Hud** (class, L9): ZonesShown:29, ZoneAt:32, PostZones:51, PostLabel:94, DragGhost:109
 
-## Hud.Sea.cs (190 lines)
+## Hud.Sea.cs (194 lines)
 - **Hud** (class, L7): SeaShout:13, SeaPostAt:20, readonly:21, SeaButtonAt:22, SeaPlateAt:23, HideLayout:30, DrawClean:37, HurtEdges:56, HelmPrompt:66, LayoutSea:70, DrawSailing:82, SeaWord:111, SeaMinimap:113, DrawSea:125
 
 ## Hud.Siege.cs (185 lines)
@@ -1709,8 +1709,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (618 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaListsAndSinks:352, SeaCatchesAndCarries:367, SeaEnginesNeedHands:383, SeaCastlesStandHigh:400, SeaSquadronsKeepPosts:414, SeaHullsStayApart:431, SeaKnocksHeard:452, SeaDeckRoles:494, SeaWeight:542, SeaSideBoards:585, SeaFleetsFinish:606
+## Tests/NavalTests.cs (631 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaListsAndSinks:352, SeaCatchesAndCarries:367, SeaEnginesNeedHands:383, SeaCastlesStandHigh:400, SeaSquadronsKeepPosts:414, SeaHullsStayApart:431, SeaKnocksHeard:452, SeaDeckRoles:494, SeaWeight:542, SeaSideBoards:585, SeaFleetsFinish:606, SeaFleetsStartClear:620
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

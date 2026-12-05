@@ -615,4 +615,17 @@ public static partial class SelfTest
         }
         Check(fought >= 3, "the fleets never came to blows");
     }
+
+    /// No ship of a quick sea fight starts with her timbers through a shore, mole or skerry.
+    static void SeaFleetsStartClear()
+    {
+        foreach (var field in Enum.GetValues<SeaField>())
+        {
+            var cfg = QuickBattleConfig.FromPreset("SEA FIGHT", 3);
+            cfg.Water = field;
+            var (seed, us, them, options) = cfg.Build();
+            var b = new Battle(seed, us, them, options);
+            foreach (var v in b.Vessels) Check(b.BerthClear(v, v.Pos), $"{field}: {v.Name} starts fouled at {v.Pos}");
+        }
+    }
 }

@@ -155,10 +155,14 @@ sealed partial class BattleScreen
     {
         var mine = battle.Vessels.Where(v => v.Team == 0).ToList();
         if (mine.Count == 0) return;
-        camFocus = mine.Aggregate(Vector2.Zero, (s, v) => s + v.Pos) / mine.Count + new Vector2(0, 20);
+        // both fleets in the picture, the enemy's clear of the planning header
+        static Vector2 Mid(List<Vessel> of) => of.Aggregate(Vector2.Zero, (s, v) => s + v.Pos) / of.Count;
+        var foes = battle.Vessels.Where(v => v.Team != 0).ToList();
+        var us = Mid(mine);
+        camFocus = foes.Count > 0 ? Vector2.Lerp(us, Mid(foes), 0.3f) : us + new Vector2(0, 20);
         camYaw = MathHelper.PiOver2;
-        camPitch = 0.9f;
-        zoom = 110;
+        camPitch = 1.0f;
+        zoom = 170;
     }
 
     void SeaTips()

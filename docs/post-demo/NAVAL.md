@@ -493,8 +493,9 @@ Models: - [x] 13 castles planked to the floor with ports, stair handrails, turre
 the great drake - [x] 15 figureheads cut deep on a post (still the arms' silhouette, not a sculpted beast) - [x] 16 bolt ropes, reef points,
 flapping torn cloth, ratlines - [x] 17 barrels, chests and spars along the sides (no rowers or steersman: that needs crew poses)
 
-HUD and placing: - [ ] 7 ship tags over cards - [ ] 8 mole and skerry overlap ships - [ ] 21 order bar covers own fleet
-- [ ] 24 captain cut off, blotchy hurt edge
+HUD and placing: - [x] 7 tags never over panels, wind word below the planning header (the "V" in DEPLOY was a misread) - [x] 8 `ClearBerth`
+moves a ship fouling shore, mole or rock (test `SeaFleetsStartClear`) - [x] 21 order bar low on a bare screen, deploy camera frames both
+fleets - [x] 24 helm camera keeps the captain in frame, smooth hurt edge
 
 Shores: - [ ] 22 lifeless harbour - [ ] 23 plain shores and skerries
 

@@ -630,7 +630,7 @@ partial class BattleScreen
         var fpFwd = new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw)) * (0.14f * fpK);
         var fieldFocus = new Vector3(p.X, camFocusY, p.Y) + shoulder + fpFwd;
         if (Sailing && p == battle.Player.Pos && battle.Player.Vessel is { } ship) {
-            var ahead = ship.World(new(ship.HalfLength * 0.45f, 0)) + new Vector2(-MathF.Sin(yaw), MathF.Cos(yaw)) * (ship.HalfBeam + 2);
+            var ahead = ship.World(new(ship.HalfLength * 0.15f, 0)) + new Vector2(-MathF.Sin(yaw), MathF.Cos(yaw)) * (ship.HalfBeam + 2);
             fieldFocus = new Vector3(ahead.X, (Settings.Current.SteadySea ? ship.DeckY : ship.DeckHeight(ship.Pos)) + 3.5f, ahead.Y);
         }
         var cmdFocus = new Vector3(camFocus.X, t.Height(camFocus) + filmLift, camFocus.Y);
