@@ -1,7 +1,7 @@
 # Battlefields: variety and consistency (BF0-BF8)
 
 Owner's brief 2026-12-05: villages, hills, everything feels the same; the battle fields need more variety and more
-consistency. BF0-BF1 built (see "As built"); BF2-BF8 open.
+consistency. BF0-BF3 built (see "As built"); BF4-BF8 open.
 
 ## What is wrong now
 
@@ -97,3 +97,15 @@ The two open questions are being built to these defaults until the owner says ot
 moderately; the middle may be narrowed, but never to fewer than two ways through.
 
 BF0's in-battle shots are left to BF3, the first phase that changes how a field looks.
+
+**BF2-BF3 (2026-12-05).** Deviation: no separate identical-output refactor (BF2); it would have rewritten code BF3 changed
+at once, so the layers are being split as each phase touches them. `TerrainForms.cs`: nine landforms (`Terrain.Form`, a
+weighted list per ground, on their own stream) at slanted angles; the rolling noise is drawn out along a grain per field;
+the rim is tall on some sides and nearly open on others; ridges and passes are tilted, passes wider; round hills capped to
+a quarter of their radius; `ScatterMiddle` puts up to three copses, thickets or boulder heaps between the armies;
+`EaseDeployments` wears down steep deployment ground and levels a gap over 5 m where nobody chose the field. No field of
+the 104 breaks a rule (`FieldsSound` now demands it). `Terrain.Version` 3. Assaults keep their old ground. Ridge, pass,
+two hills, fen and shore keep the Rolling form. Checked in the renderer (`IRONFIELD_GROUND=Highlands`, `Steppe`).
+
+Full self-test before any terrain change: 17 of 391 already failing. After BF3 no new failures (`DesignedMap` fails alone
+on the old code too).

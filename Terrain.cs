@@ -446,13 +446,17 @@ public sealed partial class Terrain
         {
             float a = rng.NextSingle() * MathF.Tau, d = (30 + rng.NextSingle() * 70) * p.Scale;
             hills.Add((new Vector2(MathF.Cos(a), MathF.Sin(a)) * d, (18 + rng.NextSingle() * 17) * MathF.Sqrt(p.Scale), (2.5f + rng.NextSingle() * 3.5f) * p.HillHeight));
+            var last = hills[^1];
+            hills[^1] = (last.C, last.R, wall != null ? last.H : MathF.Min(last.H, last.R * MaxKnoll)); // never a wall to deploy on
         }
         BridgeTheRoad();
         ShapeLayout(new Random(seed + 18));
+        ShapeForm(new Random(seed + 31));
         foreach (var r in Rivers) LevelRivers(r);
         for (int z = 0; z < N; z++)
             for (int x = 0; x < N; x++)
                 grid[z * N + x] = RawHeight(-Half + x * Step, -Half + z * Step);
+        EaseDeployments();
         PlaceFoliage(new Random(seed + 99));
         PaintGround();
     }
@@ -487,17 +491,16 @@ public sealed partial class Terrain
         if (customHeight != null) return customHeight(x, z);
         float r = MathF.Sqrt(x * x + z * z);
         // Rolling ground, calmer where the armies meet.
-        float roll = Noise(x * 0.011f, z * 0.011f, Seed) * 3.5f + Noise(x * 0.027f, z * 0.027f, Seed + 1) * 1.3f
-                   + Noise(x * 0.07f, z * 0.07f, Seed + 2) * 0.35f;
+        float roll = Roll(x, z);
         float h = roll * Params.Roll * (0.55f + 0.45f * SmoothStep(30, 120, r));
         foreach (var (c, hr, hh) in hills)
         {
             float d = Vector2.Distance(new Vector2(x, z), c) / hr;
             if (d < 1) h += hh * (1 - d * d) * (1 - d * d);
         }
-        h += LayoutHeight(x, z);
+        h += LayoutHeight(x, z) + FormHeight(x, z);
         // High ground all round frames the valley (and the horizon).
-        float rim = SmoothStep(120, 240, r) * (14 + 10 * Noise(x * 0.008f, z * 0.008f, Seed + 3));
+        float rim = Rim(x, z, r);
         if (Layout == FieldLayout.Shore) rim *= 1 - SmoothStep(-90, -10, PastShore(x, z)); // no rim between the field and the sea
         h += rim;
         float rd = RoadDist(new Vector2(x, z));
@@ -746,6 +749,7 @@ public sealed partial class Terrain
             Add(new Foliage(FoliageKind.Bush, p, 0.7f + rng.NextSingle() * 0.6f, 0, rng.Next()));
         }
         if (Layout == FieldLayout.Hedgerows) PlaceHedges(new Random(Seed + 20));
+        ScatterMiddle(new Random(Seed + 32));
         for (int i = 0; i < 90; i++) // pebbles and small rocks
         {
             float a = rng.NextSingle() * MathF.Tau, d = MathF.Sqrt(rng.NextSingle()) * 180;

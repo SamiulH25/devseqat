@@ -1527,7 +1527,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Heraldry** (record, L23)
 - **Style** (class, L32): ColorBlind:43, Standard:56, PaletteOf:70, readonly:98, readonly:115, BannerOf:130, CompanyBanner:151, OnDivision:215, DivisionName:229, BorderName:237, CutName:238, EmblemName:240, OnCharge:251
 
-## Terrain.cs (794 lines)
+## Terrain.cs (798 lines)
 - **FoliageKind** (enum, L5): tree:8
 - **River** (record, L19): AtBridge:33, Dist:44, SegmentDist:53, Within:63, AtFord:109, LevelAt:117, Carve:130, Smooth:132, Across:135
 - **Lake** (record, L147): Edge:150, Inside:153, Carve:162
@@ -1537,7 +1537,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **FieldPlot** (struct, L185): Inside:188, At:194, Overlaps:197
 - **Foliage** (struct, L211)
 - **TerrainParams** (record, L216): Named:262
-- **Terrain** (class, L269): LayoutFor:272, WaterDepth:329, Flat:340, Terrain:341, Terrain:342, Terrain:346, FlushGridCacheWrites:376, GridCachePath:378, TryLoadGridCache:386, SaveGridCacheAsync:402, Terrain:421, LevelRivers:464, RawHeight:485, RoadCenter:530, RoadDist:533, BaseHeight:542, Height:555, Height:564, GridHeight:565, Gradient:568, BucketOf:578, AddProp:585, Add:587, Blocked:594, AvoidObstacle:609, PushOut:662, Core:689, PlaceFoliage:691, SmoothStep:767, Hash:773, Noise:785
+- **Terrain** (class, L269): LayoutFor:272, WaterDepth:329, Flat:340, Terrain:341, Terrain:342, Terrain:346, FlushGridCacheWrites:376, GridCachePath:378, TryLoadGridCache:386, SaveGridCacheAsync:402, Terrain:421, LevelRivers:468, RawHeight:489, RoadCenter:533, RoadDist:536, BaseHeight:545, Height:558, Height:567, GridHeight:568, Gradient:571, BucketOf:581, AddProp:588, Add:590, Blocked:597, AvoidObstacle:612, PushOut:665, Core:692, PlaceFoliage:694, SmoothStep:771, Hash:777, Noise:789
 
 ## TerrainChecks.cs (121 lines)
 - **TerrainChecks** (class, L6): Measure:22, Of:24, Stands:63, Frontage:67, Problems:100, Likeness:112
@@ -1547,16 +1547,21 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Feature** (struct, L10): Stops:20, Stops:23, Behind:25
 - **Terrain** (class, L29): AddFeature:38, RemoveFeatureAt:54, CellX:60, FeatureLine:63, PushOutFeatures:78, GoRound:109, IsStructure:128, House:133, CrossesHouse:152, CrossesFeatureNear:166, CrossesFeature:193, SegmentsCross:200, BridgeTheRoad:214, RiverZ:237
 
+## TerrainForms.cs (162 lines)
+- **Landform** (enum, L6)
+- **Terrain** (class, L9): FormsOf:17, ShapeForm:35, FormHeight:63, Roll:92, Rim:101
+- **Terrain** (class, L110): EaseDeployments:117
+
 ## TerrainGround.cs (165 lines)
 - **GroundKind** (enum, L7)
 - **GroundDef** (class, L11): ToString:16
 - **Grounds** (class, L20): Get:25, Name:28, Describe:35, Load:57, Validate:72, Check:74
 - **Terrain** (class, L94): CellOf:103, GroundAt:110, CoverAt:112, GroundDefAt:114, PaintGround:118, Paint:138, InWood:150, GroundHash:157
 
-## TerrainLayouts.cs (269 lines)
+## TerrainLayouts.cs (304 lines)
 - **FieldLayout** (enum, L7)
 - **GroundLook** (enum, L11)
-- **Terrain** (class, L15): RidgeCrest:24, ShapeLayout:34, PastShore:101, AtSea:103, ShoreHeight:106, LayoutHeight:115, GroundOf:136, ShapeGround:151, LookGround:189, Sq:208, PlaceVillage:211, PlaceHedges:241, HedgeLine:257
+- **Terrain** (class, L15): RidgeCrest:26, ShapeLayout:36, PastShore:107, AtSea:109, ShoreHeight:112, LayoutHeight:121, GroundOf:142, ShapeGround:157, LookGround:195, Sq:214, ScatterMiddle:218, PlaceVillage:246, PlaceHedges:276, HedgeLine:292
 
 ## TesterSaves.cs (195 lines)
 - **TesterSaves** (class, L9): Scenario:11, Run:29, Build:60, Build:62, Settle:75, Rested:84, Nearest:86, Place:89, Army:96, Rich:106, readonly:114, Sandbox:120, AtWarWith:127, BigBattle:129, Siege:138, CircleAndAura:148, KnightOrder:161, Monsters:171, Port:180, CastleMuster:187

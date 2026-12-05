@@ -1040,7 +1040,7 @@ public static partial class SelfTest
                 if (MathF.Abs(m.HeightGap) > TerrainChecks.MaxHeightGap) uneven++;
             }
         Console.WriteLine($"fields: {steep} of 104 deploy on a steep slope, {uneven} uneven");
-        Check(steep <= 28 && uneven <= 5, "no more steep or uneven deployments than the old ground had");
+        Check(steep == 0 && uneven == 0, "no deployment on a steep slope, neither side far above the other");
     }
 
     static void Layouts()

@@ -19,9 +19,11 @@ public sealed partial class Terrain
     /// Ridge: the crest's line (Z at X = 0; it bends a little), height and half-width. RidgeSide is the team whose front it covers.
     public float RidgeZ { get; private set; }
     public int RidgeSide { get; private set; } = -1;
-    float ridgeH, ridgeW, ridgePhase;
+    float ridgeH, ridgeW, ridgePhase, ridgeTilt, passTilt;
+    /// The most a round hill rises for its radius.
+    const float MaxKnoll = 0.25f;
     /// Ridge: the crest's Z at this X (it bends a little).
-    public float RidgeCrest(float x) => RidgeZ + MathF.Sin(x * 0.015f + ridgePhase) * 5;
+    public float RidgeCrest(float x) => RidgeZ + x * ridgeTilt + MathF.Sin(x * 0.015f + ridgePhase) * 5;
     /// Pass: the floor's centre (X), its half-width before the sides rise, and how high they climb.
     float passX, passFloor, passH;
     /// Village: where it stands and how far it spreads (an ellipse, wider than deep).
@@ -44,12 +46,14 @@ public sealed partial class Terrain
                 ridgeH = (4 + rng.NextSingle() * 2.5f) * MathF.Max(1, p.HillHeight * 0.8f);
                 ridgeW = 14 + rng.NextSingle() * 5;
                 ridgePhase = rng.NextSingle() * MathF.Tau;
+                ridgeTilt = rng.NextSingle() * 0.36f - 0.18f;
+                ridgeH = MathF.Min(ridgeH, ridgeW * 0.36f);
                 break;
             case FieldLayout.TwoHills:
                 // A knoll on each wing, between the lines: whoever holds both rules the field.
                 for (int side = -1; side <= 1; side += 2)
                     hills.Add((new Vector2(side * (40 + rng.NextSingle() * 16) * p.Scale, rng.NextSingle() * 16 - 8 + (p.Favour < 0 ? 0 : p.Favour == 0 ? -10 : 10)), // nearer the side that chose
-                        20 + rng.NextSingle() * 6, (5 + rng.NextSingle() * 2) * MathF.Max(1, p.HillHeight * 0.8f)));
+                        20 + rng.NextSingle() * 6, MathF.Min(5, 4 + rng.NextSingle() * 2) * MathF.Max(1, p.HillHeight * 0.8f)));
                 break;
             case FieldLayout.WoodedFlank:
                 // One big wood on a wing, reaching forward past the lines: it hides a way round.
@@ -69,8 +73,9 @@ public sealed partial class Terrain
             case FieldLayout.Pass:
                 // High ground both sides; the armies meet on the narrow floor between.
                 passX = rng.NextSingle() * 16 - 8;
-                passFloor = (38 + rng.NextSingle() * 10) * p.Scale;
-                passH = (10 + rng.NextSingle() * 5) * MathF.Max(1, p.HillHeight * 0.7f);
+                passFloor = (52 + rng.NextSingle() * 6) * p.Scale;
+                passTilt = rng.NextSingle() * 0.4f - 0.2f;
+                passH = (9 + rng.NextSingle() * 4) * MathF.Max(1, p.HillHeight * 0.7f);
                 break;
             case FieldLayout.Village:
                 VillageAt = new Vector2((rng.NextSingle() * 50 - 25) * p.Scale, rng.NextSingle() * 6 - 3 + (p.Favour < 0 ? 0 : p.Favour == 0 ? -8 : 8)); // on the chooser's side
@@ -86,7 +91,8 @@ public sealed partial class Terrain
                 for (int i = 0; i < 4; i++)
                 {
                     float a = rng.NextSingle() * MathF.Tau, d = (15 + rng.NextSingle() * 60) * p.Scale;
-                    hills.Add((new Vector2(MathF.Cos(a), MathF.Sin(a)) * d, 9 + rng.NextSingle() * 6, 4 + rng.NextSingle() * 3));
+                    float hr = 11 + rng.NextSingle() * 9;
+                    hills.Add((new Vector2(MathF.Cos(a), MathF.Sin(a)) * d, hr, hr * (0.18f + rng.NextSingle() * 0.1f)));
                 }
                 break;
         }
@@ -115,7 +121,7 @@ public sealed partial class Terrain
     float LayoutHeight(float x, float z)
     {
         if (Layout == FieldLayout.Pass)
-            return passH * SmoothStep(passFloor, passFloor * 1.8f, MathF.Abs(x - passX - MathF.Sin(z * 0.02f) * 6)) * (0.8f + 0.2f * Noise(x * 0.03f, z * 0.03f, Seed + 42));
+            return passH * SmoothStep(passFloor, passFloor * 1.8f, MathF.Abs(x - passX - z * passTilt - MathF.Sin(z * 0.02f) * 6)) * (0.8f + 0.2f * Noise(x * 0.03f, z * 0.03f, Seed + 42));
         if (Layout == FieldLayout.Village) // the village sits on a gentle rise, levelled for its houses
         {
             float v = MathF.Sqrt(Sq((x - VillageAt.X) / VillageRx) + Sq((z - VillageAt.Y) / VillageRz));
@@ -206,6 +212,35 @@ public sealed partial class Terrain
     }
 
     static float Sq(float v) => v * v;
+
+    /// What stands between the armies (BF3): a few copses, thickets and boulder heaps, never where either side deploys,
+    /// with open ground left round each.
+    void ScatterMiddle(Random rng)
+    {
+        if (Wall != null || Params.HillsMax == 0 || Layout is FieldLayout.Village or FieldLayout.Hedgerows or FieldLayout.Pass) return;
+        float s = Params.Scale;
+        bool trees = Params.Woods > 3, stones = Params.Look is GroundLook.Sand or GroundLook.Frost or GroundLook.Moor || Params.Name is "Badlands" or "Hills" or "Steppe";
+        int patches = rng.Next(4);
+        for (int i = 0; i < patches; i++)
+        {
+            var c = new Vector2((rng.NextSingle() * 130 - 65) * s, (rng.NextSingle() * 44 - 22) * s);
+            float r = 4 + rng.NextSingle() * 5;
+            if (RoadDist(c) < r + 4 || Rivers.Any(v => v.Dist(c) < v.Width / 2 + r + 4) || AtSea(c) || Blocked(c, r)) continue;
+            bool rocky = stones && (!trees || rng.Next(2) == 0), wooded = !rocky && trees && rng.Next(3) > 0;
+            if (wooded) woods.Add((c, r));
+            int n = (int)(r * r * (wooded ? 0.14f : 0.3f));
+            for (int k = 0; k < n; k++)
+            {
+                float a = rng.NextSingle() * MathF.Tau, d = MathF.Sqrt(rng.NextSingle()) * r;
+                var p = c + new Vector2(MathF.Cos(a), MathF.Sin(a)) * d;
+                float size = 0.7f + rng.NextSingle() * 0.5f;
+                if (Blocked(p, 1.8f)) continue;
+                if (wooded) Add(new Foliage(Params.Conifer ? FoliageKind.Pine : FoliageKind.Broadleaf, p, size, 0.32f * size, rng.Next()));
+                else if (rocky && k % 4 == 0) Add(new Foliage(FoliageKind.Rock, p, size, 0.65f * size, rng.Next()));
+                else Add(new Foliage(rocky ? FoliageKind.Rock : FoliageKind.Bush, p, rocky ? 0.35f : size, 0, rng.Next()));
+            }
+        }
+    }
 
     /// The village: houses on its rise (solid, like boulders), garden fences, and a fence round its edge with gaps.
     void PlaceVillage(Random rng)
