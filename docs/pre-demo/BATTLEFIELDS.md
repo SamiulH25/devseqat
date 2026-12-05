@@ -1,7 +1,7 @@
 # Battlefields: variety and consistency (BF0-BF8)
 
 Owner's brief 2026-12-05: villages, hills, everything feels the same; the battle fields need more variety and more
-consistency. BF0-BF4 built (see "As built"); BF5-BF8 open.
+consistency. BF0-BF5 built (see "As built"); BF6-BF8 open.
 
 ## What is wrong now
 
@@ -116,3 +116,9 @@ dry-stone walls (`FeatureKind.Wall`, 1-3 short runs on open country, between the
 falls in the river now forms on the bank ahead (`DryAnchor`): before, an attacker could halt at the bridge for good.
 `Terrain.Version` 4. Rule changed: solid things may stand within `MiddleDepth` (32 m) of the centre line; `Ground` and
 `Layouts` check the deployment ground only. Left for later: sunken lanes, ditches, dykes, crossroads.
+
+**BF5 (2026-12-05).** `TerrainSites.cs`: villages are strung along their street, ringed round a green or scattered crofts
+(`Terrain.Plan`), 7-18 houses with lanes, yards and a broken boundary fence, on and along the road (which on a village
+field keeps within 31 degrees of the battle line, or the village is cut off by the deployments); a house's drawn yaw is
+carried in `Foliage.Dry`. Other open fields may have a farmstead, an orchard (settled country) or a ring of standing
+stones (wild country). `Terrain.Version` 5. Checked in the renderer. Left for later: mill, chapel, ruins, quarry, camp.

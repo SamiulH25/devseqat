@@ -667,7 +667,7 @@ sealed partial class World : IDisposable
             case FoliageKind.Castle when f.Dry == 3: GreatCastle(m, b, f.Scale, rng); break;
             case FoliageKind.Castle: Castle(m, b, f.Scale, rng); break;
             case FoliageKind.House when FieldStyle is PlaceStyle fs: FieldHouse(m, fs, f, rng, t.Wall == null); break;
-            case FoliageKind.House: TownHouse(m, b, f.Scale, rng); break;
+            case FoliageKind.House: TownHouse(m, b, f.Scale, rng, f.Dry); break;
             case FoliageKind.Keep: FieldKeep(m, FieldStyle ?? Architecture.Of("azure_heart"), f, rng); break;
             case FoliageKind.Landmark: FieldLandmark(m, FieldStyle ?? Architecture.Of("azure_heart"), f, rng); break;
             case FoliageKind.Wagon: Wagon(m, b, rng); break;
@@ -1130,10 +1130,11 @@ sealed partial class World : IDisposable
         }
     }
 
-    static void TownHouse(Mesh m, Vector3 b, float s, Random r)
+    static void TownHouse(Mesh m, Vector3 b, float s, Random r, float facing = 0)
     {
         m.Tag = Vector2.Zero;
         float yaw = r.Next(4) * MathHelper.PiOver2;
+        if (facing != 0) yaw = facing; // a field village's houses face their street
         House(m, b, 4.5f * s, 3.4f * s, 2.8f * s, yaw, Jitter(new Color(204, 192, 166), r, 0.08f), Jitter(new Color(140, 74, 52), r, 0.1f));
     }
 

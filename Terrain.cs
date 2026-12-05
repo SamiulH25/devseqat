@@ -755,6 +755,7 @@ public sealed partial class Terrain
             if (RoadDist(p) < 3 || Blocked(p, 0.5f) || AtSea(p)) continue;
             Add(new Foliage(FoliageKind.Bush, p, 0.7f + rng.NextSingle() * 0.6f, 0, rng.Next()));
         }
+        PlaceSite(new Random(Seed + 35));
         PlaceWalls(new Random(Seed + 34));
         if (Layout == FieldLayout.Hedgerows) PlaceHedges(new Random(Seed + 20));
         ScatterMiddle(new Random(Seed + 32));

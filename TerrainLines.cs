@@ -15,6 +15,7 @@ public sealed partial class Terrain
     {
         riverTurn = rng.NextSingle() * 0.56f - 0.28f;
         float road = Params.River ? riverTurn + MathHelper.PiOver2 + rng.NextSingle() * 0.9f - 0.45f : rng.NextSingle() * MathF.PI;
+        if (Layout == FieldLayout.Village && !Params.River) road = rng.NextSingle() * 1.1f - 0.55f; // a village strung along its road lies between the armies
         RoadAxis = new Vector2(MathF.Cos(road), MathF.Sin(road));
     }
 

@@ -50,6 +50,7 @@ sealed partial class World
             _ => (2.4f, 1.8f),
         };
         float k = HouseU * f.Scale, yaw = r.Next(4) * MathHelper.PiOver2;
+        if (f.Dry != 0) yaw = f.Dry; // facing its street (field villages)
         float h = village ? VillageHeight(kind, r) : kind is HouseKind.Yurt ? 1.1f : TownHeight(kind, st, r);
         Dwelling(m, kind, look, f.Pos, w * k, d * k, h * k, yaw, r, chimney: kind is not (HouseKind.Yurt or HouseKind.Tent) && r.Next(3) == 0);
     }

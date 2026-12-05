@@ -16,7 +16,13 @@ public static class FieldDump
         var presets = new[] { TerrainParams.Meadow, TerrainParams.Farmland, TerrainParams.Forest, TerrainParams.Hills, TerrainParams.Marsh,
             TerrainParams.Steppe, TerrainParams.Badlands, TerrainParams.Coast, TerrainParams.Taiga, TerrainParams.Highlands, TerrainParams.Tundra,
             TerrainParams.Desert, TerrainParams.Oasis };
-        if (ground != null) presets = new[] { TerrainParams.Named(ground) ?? throw new ArgumentException($"no ground '{ground}'") };
+        if (ground != null) // a ground, or Ground:Layout
+        {
+            var parts = ground.Split(':');
+            var one = TerrainParams.Named(parts[0]) ?? throw new ArgumentException($"no ground '{parts[0]}'");
+            if (parts.Length > 1) one = one with { Layouts = new[] { Enum.Parse<FieldLayout>(parts[1], true) } };
+            presets = new[] { one };
+        }
         var csv = new List<string> { "ground,seed,layout,form,relief,cover,rough,frontage,houses,height_gap,cover_gap,slope,blocked,problems" };
         int broken = 0;
         foreach (var p in presets)
@@ -32,7 +38,7 @@ public static class FieldDump
                 var m = TerrainChecks.Of(t);
                 var bad = TerrainChecks.Problems(t);
                 if (bad.Count > 0) broken++;
-                csv.Add(string.Create(CultureInfo.InvariantCulture, $"{p.Name},{i + 1},{t.Layout},{t.Form},{m.Relief:0.0},{m.Cover:0.00},{m.Rough:0.00},{m.Frontage:0},{m.Houses},{m.HeightGap:0.0},{m.CoverGap:0.00},{m.Slope:0.00},{m.Blocked:0.00},\"{string.Join("; ", bad)}\""));
+                csv.Add(string.Create(CultureInfo.InvariantCulture, $"{p.Name},{i + 1},{(t.Layout == FieldLayout.Village ? $"Village-{t.Plan}" : t.Layout.ToString())},{t.Form},{m.Relief:0.0},{m.Cover:0.00},{m.Rough:0.00},{m.Frontage:0},{m.Houses},{m.HeightGap:0.0},{m.CoverGap:0.00},{m.Slope:0.00},{m.Blocked:0.00},\"{string.Join("; ", bad)}\""));
             }
             File.WriteAllBytes(Path.Combine(dir, p.Name.ToLowerInvariant() + ".png"), Png.Encode(px, w, h));
             var alike = (from i in Enumerable.Range(0, seeds) from j in Enumerable.Range(0, i) select TerrainChecks.Likeness(fields[i], fields[j])).DefaultIfEmpty(0).Average();

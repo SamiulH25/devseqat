@@ -28,7 +28,6 @@ public sealed partial class Terrain
     float passX, passFloor, passH;
     /// Village: where it stands and how far it spreads (an ellipse, wider than deep).
     public Vector2 VillageAt { get; private set; }
-    const float VillageRx = 30, VillageRz = 13;
     /// Woods a layout asks for (centre, radius), grown by PlaceFoliage like any other wood.
     readonly List<(Vector2 C, float R)> layoutWoods = new();
 
@@ -78,7 +77,7 @@ public sealed partial class Terrain
                 passH = (9 + rng.NextSingle() * 4) * MathF.Max(1, p.HillHeight * 0.7f);
                 break;
             case FieldLayout.Village:
-                VillageAt = new Vector2((rng.NextSingle() * 50 - 25) * p.Scale, rng.NextSingle() * 6 - 3 + (p.Favour < 0 ? 0 : p.Favour == 0 ? -8 : 8)); // on the chooser's side
+                ShapeVillage(rng);
                 break;
             case FieldLayout.Shore:
                 // The sea along one flank: the beach starts past the deployment ground, the water a little further out.
@@ -124,7 +123,7 @@ public sealed partial class Terrain
             return passH * SmoothStep(passFloor, passFloor * 1.8f, MathF.Abs(x - passX - z * passTilt - MathF.Sin(z * 0.02f) * 6)) * (0.8f + 0.2f * Noise(x * 0.03f, z * 0.03f, Seed + 42));
         if (Layout == FieldLayout.Village) // the village sits on a gentle rise, levelled for its houses
         {
-            float v = MathF.Sqrt(Sq((x - VillageAt.X) / VillageRx) + Sq((z - VillageAt.Y) / VillageRz));
+            float v = InVillage(new Vector2(x, z));
             return 0.8f * (1 - SmoothStep(0.6f, 1.6f, v));
         }
         if (Layout != FieldLayout.Ridge) return 0;
@@ -172,7 +171,7 @@ public sealed partial class Terrain
                 if (Noise(p.X * 0.05f, p.Y * 0.05f, Seed + 52) > 0.25f) return GroundKind.Scrub;
                 break;
             case FieldLayout.Village:
-                float v = MathF.Sqrt(Sq((p.X - VillageAt.X) / VillageRx) + Sq((p.Y - VillageAt.Y) / VillageRz));
+                float v = InVillage(p);
                 if (v < 0.95f) return GroundKind.Street;
                 if (v < 2.2f && Noise(p.X * 0.04f, p.Y * 0.04f, Seed + 55) > -0.2f) return GroundKind.Crops; // the village's fields
                 break;
@@ -242,35 +241,6 @@ public sealed partial class Terrain
                 else if (rocky && k % 4 == 0) Add(new Foliage(FoliageKind.Rock, p, size, 0.65f * size, rng.Next()));
                 else Add(new Foliage(rocky ? FoliageKind.Rock : FoliageKind.Bush, p, rocky ? 0.35f : size, 0, rng.Next()));
             }
-        }
-    }
-
-    /// The village: houses on its rise (solid, like boulders), garden fences, and a fence round its edge with gaps.
-    void PlaceVillage(Random rng)
-    {
-        for (int i = 0, placed = 0; i < 80 && placed < 10; i++)
-        {
-            var p = VillageAt + new Vector2((rng.NextSingle() * 2 - 1) * VillageRx * 0.85f, (rng.NextSingle() * 2 - 1) * VillageRz * 0.8f);
-            if (Sq((p.X - VillageAt.X) / VillageRx) + Sq((p.Y - VillageAt.Y) / VillageRz) > 0.7f || RoadDist(p) < 5 || WaterDepth(p) > 0 || Blocked(p, 5.5f)) continue; // lanes between the houses
-            Add(new Foliage(FoliageKind.House, p, 0.9f + rng.NextSingle() * 0.3f, 2.6f, rng.Next()));
-            placed++;
-            // A garden fence behind some houses (away from the street, well inside the village fence so the two never form a dead-end pinch).
-            if (rng.Next(2) == 0)
-            {
-                float side = p.Y > VillageAt.Y ? 1 : -1;
-                var g = p + new Vector2(0, side * 5);
-                if (RoadDist(g) > 4 && Sq((g.X - VillageAt.X) / VillageRx) + Sq((g.Y - VillageAt.Y) / VillageRz) < 0.65f)
-                    AddFeature(FeatureKind.Fence, g - new Vector2(4, 0), g + new Vector2(4, 0));
-            }
-        }
-        // The fence round the village, broken by gaps for lanes.
-        const int segs = 20;
-        for (int i = 0; i < segs; i++)
-        {
-            if (rng.Next(3) == 0) continue;
-            float a0 = i * MathF.Tau / segs, a1 = (i + 0.7f) * MathF.Tau / segs;
-            Vector2 E(float a) => VillageAt + new Vector2(MathF.Cos(a) * VillageRx * 1.05f, MathF.Sin(a) * VillageRz * 1.1f);
-            if (RoadDist(E(a0)) > 4 && RoadDist(E(a1)) > 4 && WaterDepth(E(a0)) == 0 && WaterDepth(E(a1)) == 0) AddFeature(FeatureKind.Fence, E(a0), E(a1));
         }
     }
 
