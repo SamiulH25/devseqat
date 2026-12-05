@@ -109,7 +109,7 @@ public sealed partial class Terrain
                 break;
         }
         // A barn or two on the edge, and a well in the middle of things.
-        for (int i = 0, barns = 0; i < 30 && barns < 2; i++)
+        for (int i = 0, barns = 0; i < 30 && barns < 1; i++)
             if (BuildHouse(VillagePoint((rng.NextSingle() * 2 - 1) * villageRx, (rng.Next(2) * 2 - 1) * villageRz * (0.7f + 0.4f * rng.NextSingle())), along, rng, 1.4f)) barns++;
         for (int i = 0; i < 20; i++)
         {

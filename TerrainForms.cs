@@ -57,6 +57,7 @@ public sealed partial class Terrain
             Landform.Gully => 2.5f + rng.NextSingle() * 1.5f, Landform.Terraces => 2.5f + rng.NextSingle(), Landform.Dunes => 3 + rng.NextSingle() * 2.5f,
             Landform.Plateau => 6 + rng.NextSingle() * 4, Landform.Saddle => 7 + rng.NextSingle() * 3, _ => 0,
         };
+        if (Layout is FieldLayout.Hedgerows) formHeight *= 0.55f;
         formWidth = Form switch
         {
             Landform.Gully => 8 + rng.NextSingle() * 5, Landform.Dunes => 9 + rng.NextSingle() * 6, Landform.Terraces => 22 + rng.NextSingle() * 12,

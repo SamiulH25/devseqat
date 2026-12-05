@@ -94,7 +94,7 @@ public static class Grounds
 public sealed partial class Terrain
 {
     /// Bump when battlefield generation changes, so replays made on older ground refuse to play (Replay.TerrainVersion).
-    public const int Version = 8;
+    public const int Version = 9;
 
     /// Woods placed on this field (centre, radius); the ground layer marks them.
     readonly List<(Vector2 C, float R)> woods = new();

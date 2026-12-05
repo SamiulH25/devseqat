@@ -1550,10 +1550,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Feature** (struct, L10): Stops:20, Stops:23, Behind:25
 - **Terrain** (class, L29): AddFeature:38, RemoveFeatureAt:54, CellX:60, FeatureLine:63, PushOutFeatures:78, GoRound:109, IsStructure:128, House:133, CrossesHouse:152, CrossesFeatureNear:166, CrossesFeature:193, SegmentsCross:200, BridgeTheRoad:214
 
-## TerrainForms.cs (167 lines)
+## TerrainForms.cs (168 lines)
 - **Landform** (enum, L6)
-- **Terrain** (class, L9): FormsOf:17, ShapeForm:35, FormHeight:68, Roll:97, Rim:106
-- **Terrain** (class, L115): EaseDeployments:122
+- **Terrain** (class, L9): FormsOf:17, ShapeForm:35, FormHeight:69, Roll:98, Rim:107
+- **Terrain** (class, L116): EaseDeployments:123
 
 ## TerrainGround.cs (165 lines)
 - **GroundKind** (enum, L7)

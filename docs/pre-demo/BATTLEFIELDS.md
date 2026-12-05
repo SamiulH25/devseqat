@@ -131,9 +131,17 @@ armies. Only those lines turn: the rest of the land is the same from every side.
 read from the map. Test `SameSpotSameField`. Assaults and quick battles are unchanged.
 
 **BF8, first pass (2026-12-05).** `--grounds 12` against the old generator: choosers win 10-15 of 24 on every layout
-(old: 7-15), battles run 109-166 s (old 111-192), one unfinished battle in all (Ridge; old had 5). Hedge fields slanted
+(old: 7-15), battles run 109-166 s (old 111-192), one unfinished battle in all (Ridge; old had 6). Hedge fields slanted
 by up to 0.25 rad left 4 of 24 unfinished, so the slant is 0.1 rad at most: why a company sticks on a steeper slant is
 not yet traced. `Terrain.Version` 7.
+
+**Audit fixes (2026-12-05).** A rendered audit rated the fields 4/10. Fixed: each layer draws from `Stream(seed, n)`
+(`Rng.Mix`), as neighbouring `Random` seeds clustered (village plans were badly skewed); hill grounds also take open country,
+so their landforms show; landforms stronger; a battlefield river has one water level in a levelled valley floor; sand and
+dry earth are no longer tinted green; soft tundra snow; village houses in several builds with a barn and a well; menhirs,
+rough drystone, leafy hedges; outskirts farm only on settled ground. Hedgerow fields keep gentler landforms and a village
+one barn, or battles stuck. `--grounds 12`: 0 unfinished. Self-test: only the 17 old failures and `DesignedMap`.
+`Terrain.Version` 9. Still weak: passes are hard to see (their sides lie out past the wide deployments).
 
 Still open: BF6 (weighted tables in `Lands.All`, combined features, season on the ground); BF8's AI use of walls, gullies
 and lanes, `GroundEdge` reading the new features, `--trace` per landform; mill, chapel, ruins, sunken lanes.
