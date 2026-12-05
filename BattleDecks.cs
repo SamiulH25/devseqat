@@ -75,6 +75,7 @@ public partial class Battle
             u.Pos = u.Slot = v.Clamp(s.Slot(i, n) + Vessel.Rotate(Muster(u), v.Yaw));
             u.Vessel = v;
         }
+        DealDeckRanks(s);
         return s;
     }
 

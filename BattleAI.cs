@@ -28,6 +28,7 @@ public partial class Battle
     {
         if (u.Routing)
         {
+            if (u.Vessel != null) { DeckRout(u); return; }
             var away = u.Pos - centroid[1 - u.Team];
             if (away.LengthSquared() < 1e-3f) away = Vector2.UnitX;
             away.Normalize();
@@ -54,6 +55,13 @@ public partial class Battle
         }
 
         var s = u.Squad!;
+        if (u.Vessel != null && !u.Type.Wild)
+        {
+            // on a deck the land brain does not apply (BattleDeckAI.cs); blade to blade, he duels
+            if (Nearest(u) is (Unit at, var ad) && UseDuelAI(u, at, ad)) { u.EnemyDist = ad; DuelThink(u, at, ad, dt); }
+            else ThinkDeck(u, s, dt);
+            return;
+        }
         var (enemy, d) = Nearest(u);
         if (s.Chasing && Pursuit(u, enemy, d)) return; // run them down (BattlePursuit.cs)
         if (s.Pursue && s.Order == Order.Charge && NearestRouter(u, d) is (Unit r, float rd)) (enemy, d) = (r, rd); // run down the broken
@@ -75,7 +83,6 @@ public partial class Battle
             if (toSlot > 0.4f) { var back = Via(u, u.Slot) - u.Pos; u.Wish = back / MathF.Max(0.01f, back.Length()) * u.Type.Speed; u.Face(back); }
             return;
         }
-        if (AtSea && StaysAboard(u, s, enemy, d)) return; // bows and mages hold their own deck (BattleSeaAI.cs)
         bool free = Unordered(u, s);
         bool charge = s.Order == Order.Charge || free;
         if (charge && s.Target != null && d > 3 && !free) (enemy, d) = Nearest(u, s.Target); // go for the ordered target
@@ -93,8 +100,6 @@ public partial class Battle
             if (u.Cooldown <= 0) Shoot(u, enemy);
             return;
         }
-
-        if (s.HoldsRail && !u.IsPlayer) { HoldRail(u, s, enemy, d); return; }
 
         float reach = enemy == null ? 0 : ReachOf(u) + (enemy.Mounted ? 0.9f : 0);
         // Brace for the charge: hold the slot and present the point instead of stepping out to meet it (a charging company

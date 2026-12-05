@@ -251,6 +251,7 @@ public static partial class SelfTest
         Run(new PlayerInput { Sail = true }, 0.2f);
         Check(b.HookMark(flag) == foe, "a ship alongside is out of reach of the hooks");
         Check(flag.Order == SeaOrder.Hold && !b.Linked(flag, foe), "she hooked on by herself");
+        b.NoAdmirals = false; // from here her crew is posted, as in play
         Run(new PlayerInput { Sail = true, Hook = true }, 0.1f);
         Run(new PlayerInput { Sail = true }, 12);
         Check(b.BoardMark(flag) != null, "the hooks never made fast");
@@ -279,7 +280,8 @@ public static partial class SelfTest
                     b.Update(1 / 60f);
                     hooked = b.Linked(a, foe);
                 }
-                Check(hooked, $"{a.Name} sent to {order} {foe.Name} never got a plank across");
+                // a karve sent alone at a castled cog's engines is sunk on the way as often as not
+                Check(hooked || a.Hp <= 0, $"{a.Name} sent to {order} {foe.Name} never got a plank across");
             }
     }
 
@@ -344,6 +346,53 @@ public static partial class SelfTest
         var (c2, _, big) = Caught(18, 60);
         SailFor(c2, 3);
         Check(big.Squad is { HoldsRail: false, Order: Order.Charge }, "outnumbering the boarders three to one, the defenders still stood");
+    }
+
+    /// Men fight a deck by their kit: shields go over first and plug the boards, bows hold their own deck back from them.
+    static void SeaDeckRoles()
+    {
+        var spec = Duel("longship", "longship", 0, 0, 24);
+        foreach (var ship in spec.Ships)
+        {
+            ship.Men.Clear();
+            ship.Men.Add(new() { Troop = "manor_foot", Count = 16, Company = 1 });
+            ship.Men.Add(new() { Troop = UnitType.Spearrunner.Id, Count = 12, Company = 2 });
+            ship.Men.Add(new() { Troop = UnitType.Bowman.Id, Count = 12, Company = 3 });
+        }
+        var c = Quiet(8, spec);
+        c.NoVictory = true;
+        Vessel a = c.Vessels[0], z = c.Vessels[1];
+        c.OrderShip(a, SeaOrder.Board, z);
+        for (int t = 0; t < 60 * 60 && !c.Linked(a, z); t++) c.Update(1 / 60f);
+        c.NoAdmirals = false;
+        var first = new List<Battle.DeckRole>();
+        var crossed = new HashSet<Unit>();
+        int bowsOver = 0;
+        float shieldGap = 0, bowGap = 0;
+        for (int t = 0; t < 14 * 60; t++)
+        {
+            c.Update(1 / 60f);
+            foreach (var u in c.Units)
+                if (u.Active && u.Team == 0 && u.Vessel == z && crossed.Add(u) && first.Count < 8) first.Add(Battle.RoleOf(u));
+            bowsOver = Math.Max(bowsOver, c.Units.Count(u => u.Active && u.Vessel != null && u.Ammo > 0 && u.Vessel != (u.Team == 0 ? a : z)));
+            if (t != 4 * 60) continue;
+            float Gap(Battle.DeckRole role) => c.Units.Where(u => u.Active && u.Team == 1 && Battle.RoleOf(u) == role)
+                .Average(u => c.Planks.Where(p => !p.Broken).Min(p => Vector2.Distance(u.Pos, p.A == z ? p.EndA : p.EndB)));
+            (shieldGap, bowGap) = (Gap(Battle.DeckRole.Shield), Gap(Battle.DeckRole.Bow));
+        }
+        int shields = first.Count(r => r == Battle.DeckRole.Shield);
+        Console.WriteLine($"  first over: {string.Join(" ", first)}; defenders from the boards: shields {shieldGap:0.0} m, bows {bowGap:0.0} m; bows over {bowsOver}");
+        Check(first.Count == 8 && shields >= 6, $"the shields did not lead: {string.Join(" ", first)}");
+        Check(shieldGap + 1 < bowGap, $"the defenders' bows stand as far forward as their shields: {bowGap:0.0} against {shieldGap:0.0} m");
+        Check(bowsOver == 0, $"{bowsOver} bows left their own deck while the fight was open");
+
+        // a broken man makes for the end of his own deck, away from them
+        var (r, ra, rz) = SeaFight(1, 0, false);
+        r.Planks.Clear();
+        var man = r.Units.First(u => u.Team == 1 && u.Vessel == rz && !u.IsLeader);
+        man.Pos = rz.World(Vector2.Zero);
+        for (int t = 0; t < 4 * 60; t++) { man.Routing = true; r.Update(1 / 60f); }
+        Check(man.Active && MathF.Abs(rz.Local(man.Pos).X) > rz.HalfLength * 0.6f, $"a broken man did not make for an end: {rz.Local(man.Pos)}");
     }
 
     /// Ships are heavy: a big one is slow to gather way, her swing carries on after the helm is let go, and a ram shoves

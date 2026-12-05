@@ -21,8 +21,8 @@ public partial class Battle
     {
         if (enemy == null || !enemy.Active || u.Mounted || u.Type.Look.Beast || u.Type.Huge || u.Ammo > 0) return false;
         if (Options.Duel) return true;
-        // aboard, always, except that a man holding the rail duels only what has reached him; getting over a plank is the crew posts' work
-        if (u.Vessel != null) return enemy.Vessel == u.Vessel && d <= (u.Squad is { HoldsRail: true } ? ReachOf(u) + 0.3f : 14);
+        // aboard, only what has reached him: getting about the decks is BattleDeckAI.cs
+        if (u.Vessel != null) return enemy.Vessel == u.Vessel && d <= ReachOf(u) + 0.3f;
         if (d > 14f || enemy.Mounted && MathF.Abs(enemy.Speed) > 3 || u.Squad is { } q && (q.Works is { Wrecked: false } || q.BreakOffUntil > Time)) return false; // nobody rings a horse at speed
         if (!enemy.IsPlayer)
         {

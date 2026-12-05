@@ -166,26 +166,6 @@ public partial class Battle
     static void Line(Squad s, Vector2 at, Vector2 front, int columns) =>
         (s.Order, s.Target, s.Anchor, s.Front, s.Columns, s.HoldsRail) = (Order.Hold, null, at, front, columns, true);
 
-    /// A man in the rail line strikes what reaches it and steps no more than a pace out of his place.
-    void HoldRail(Unit u, Squad s, Unit? enemy, float d)
-    {
-        float reach = enemy == null ? 0 : ReachOf(u);
-        if (enemy != null && d <= reach)
-        {
-            u.Face(enemy.Pos - u.Pos);
-            if (u.Cooldown <= 0) StartSwing(u, enemy);
-            return;
-        }
-        float toSlot = Vector2.Distance(u.Pos, u.Slot);
-        var to = enemy != null && d < reach + 1.2f && toSlot < 1 ? enemy.Pos - u.Pos : u.Slot - u.Pos;
-        if (to.LengthSquared() > 0.16f)
-        {
-            u.Wish = Vector2.Normalize(to) * MathF.Min(u.Type.Speed, s.MarchSpeed);
-            u.Face(to);
-        }
-        else u.Face(enemy != null && d < 8 ? enemy.Pos - u.Pos : s.Front);
-    }
-
     /// Never stuck: lashed with nobody left at blows, her men are called home and the lines are cut within ten seconds.
     /// A fleet lashed together on purpose is let be until the fight comes to it or ninety seconds pass.
     void ComeFree(Vessel v)
@@ -205,20 +185,6 @@ public partial class Battle
             if (o != v && Linked(o, v) && o.Order is SeaOrder.Board or SeaOrder.Lash) Helm(o, SeaOrder.Hold, null, default); // or the hooks fly again at once
         Helm(v, SeaOrder.Hold, null, default);
         Unlash(v);
-    }
-
-    /// At sea, bows and mages stay on their own deck and shoot until boarded or the fight over there is nearly won
-    /// (NV1b). True when this man is doing that instead of going with the charge.
-    bool StaysAboard(Unit u, Squad s, Unit? enemy, float d)
-    {
-        if (s.Ship is not { } home || s.Order != Order.Charge || u.Vessel != home || u.IsPlayer) return false;
-        if (u.Ammo <= 0 && u.Type.Class != UnitClass.Caster) return false;
-        if (enemy == null || enemy.Vessel == home || d < 4 || s.Melee == 0) return false;
-        if (s.Target is { } foe && foe.Alive * 4 < s.Alive) return false; // nearly won: everyone goes
-        u.Wish = Vector2.Zero;
-        u.Face(enemy.Pos - u.Pos);
-        if (u.Ammo > 0 && s.FireAtWill && d < u.Type.Range && u.Cooldown <= 0) Shoot(u, enemy);
-        return true;
     }
 
     /// What a company's men are, one by one (NV1b).

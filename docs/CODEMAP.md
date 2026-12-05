@@ -128,18 +128,18 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BannerWorkshop.Tabs.cs (284 lines)
 - **BannerWorkshop** (class, L6): Swatches:9, Step:32, LayersTab:43, Grid:109, ShapesTab:124, PaintTab:155, readonly:185, StandardTab:191, IsOn:249, PresetsTab:255
 
-## Battle.cs (740 lines)
+## Battle.cs (741 lines)
 - **PlayerInput** (struct, L5)
 - **Projectile** (class, L24)
-- **Battle** (class, L34): ShieldMaxHpOf:40, ProjectileSpeed:55, Sound:70, Flash:79, IsLance:81, Battle:124, Battle:127, SetupDuel:164, Role:195, Deploy:199, Leads:261, OpenSlots:264, Ranks:281, ColumnsFor:282, Empty:302, Empty:303, FieldScale:306, Battle:316, SquadsOf:351, Centroid:352, Log:353, AddSquad:357, Spawn:412, Mark:429, Advance:433, Update:440, AwardBattleSkill:519, Bounds:533, ThinkNow:548, UpdateCentroids:551, UpdateSquad:563, CanBrace:601, Braced:606, InOrder:610, ReachOf:613, RandomSwing:619, StartSwing:623, Reinforce:639, Result:660, GapTo:700, Withdraw:715, CheckEnd:724
+- **Battle** (class, L34): ShieldMaxHpOf:40, ProjectileSpeed:55, Sound:70, Flash:79, IsLance:81, Battle:124, Battle:127, SetupDuel:164, Role:195, Deploy:199, Leads:261, OpenSlots:264, Ranks:281, ColumnsFor:282, Empty:302, Empty:303, FieldScale:306, Battle:316, SquadsOf:351, Centroid:352, Log:353, AddSquad:357, Spawn:412, Mark:429, Advance:433, Update:440, AwardBattleSkill:519, Bounds:533, ThinkNow:548, UpdateCentroids:551, UpdateSquad:563, CanBrace:602, Braced:607, InOrder:611, ReachOf:614, RandomSwing:620, StartSwing:624, Reinforce:640, Result:661, GapTo:701, Withdraw:716, CheckEnd:725
 
 ## BattleAbilities.cs (507 lines)
 - **Cast** (class, L7)
 - **Field** (class, L18)
 - **Battle** (class, L31): LearnSpells:41, IsCaster:61, WillCap:64, WillCost:66, CasterCompany:69, CircleShare:73, SpellPower:79, Speaker:88, AddCast:91, MarkCast:94, UpdateAbilities:100, ThinkSpells:115, WouldOverreach:155, CannotCast:158, OrderedCast:173, DropCast:214, Target:222, Own:297, Foe:311, FoeGap:324, Engaged:332, Carries:333, Covered:334, OwnNear:335, Losing:338, Ready:350, Dry:357, Raining:359, Fire:363, Blast:431, AddTimed:438, AddField:448, UpdateFields:456, FieldsOn:476, TimedOn:488, Unweave:498
 
-## BattleAI.cs (521 lines)
-- **Battle** (class, L6): PackApproach:11, HeightRange:25, Think:27, ThinkCav:154, Ride:354, Approach:362, TurnRate:364, Steer:367, Led:390, General:394, Opposite:505
+## BattleAI.cs (526 lines)
+- **Battle** (class, L6): PackApproach:11, HeightRange:25, Think:27, ThinkCav:159, Ride:359, Approach:367, TurnRate:369, Steer:372, Led:395, General:399, Opposite:510
 
 ## BattleAlerts.cs (61 lines)
 - **Alert** (record, L6)
@@ -184,8 +184,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleCreatures.cs (109 lines)
 - **Battle** (class, L7): BodyRadius:13, BodyMass:14, Sweep:18, Knock:28, Regen:41, RaiseDead:55, Raisable:68, Rise:70, MasterFalls:91, Collapse:100
 
-## BattleDecks.cs (222 lines)
-- **Battle** (class, L7): SetSea:15, SeaSpike:22, AddVessel:42, AddAboard:52, Lash:81, Linked:88, VesselAt:95, DeckHeight:101, SailVessels:114, Carry:126, Heel:153, OnDeck:171, EnforceDecks:187, DeckVia:206, DeckSpread:221
+## BattleDeckAI.cs (229 lines)
+- **Battle** (class, L8): RoleOf:12, DealDeckRanks:24, ThinkDeck:30, DeckRout:63, Inboard:102, Board:106, PlugBoards:146, DeckShooter:159, Cross:203, DeckGo:209, DeckStand:218
+
+## BattleDecks.cs (223 lines)
+- **Battle** (class, L7): SetSea:15, SeaSpike:22, AddVessel:42, AddAboard:52, Lash:82, Linked:89, VesselAt:96, DeckHeight:102, SailVessels:115, Carry:127, Heel:154, OnDeck:172, EnforceDecks:188, DeckVia:207, DeckSpread:222
 
 ## BattleDeeds.cs (84 lines)
 - **BattleGoal** (record, L4)
@@ -459,8 +462,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Workings.cs (322 lines)
 - **BattleScreen** (class, L9): ResetWorkings:18, Age:20, Linger:22, WorkFx:26, Jitter:64, WorkingsFx:71, FieldLook:136, SkyBolt:166, StormSky:175, WorkingLines:198, Flock:243, Hash:264, Bird:267, WardDome:284, PotArcs:305
 
-## BattleSeaAI.cs (245 lines)
-- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:116, PostCrew:125, Line:166, HoldRail:170, ComeFree:191, StaysAboard:212, CountParts:225, Tally:238
+## BattleSeaAI.cs (211 lines)
+- **Battle** (class, L7): FleetWay:14, SeaCommands:15, Fighting:16, Standing:17, MenOf:18, SeaGeneral:21, Choose:42, HelmFor:69, CrewPosts:116, PostCrew:125, Line:166, ComeFree:171, CountParts:191, Tally:204
 
 ## BattleSergeants.cs (106 lines)
 - **SgtTask** (enum, L6)
@@ -1692,8 +1695,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (427 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:264, SeaCaptain:286, SeaDefenderHolds:320, SeaWeight:351, SeaSideBoards:394, SeaFleetsFinish:415
+## Tests/NavalTests.cs (476 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaDeckRoles:352, SeaWeight:400, SeaSideBoards:443, SeaFleetsFinish:464
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182
@@ -1764,7 +1767,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## UiScroll.cs (199 lines)
 - **Kit** (class, L9): Paper:19, Tile:79, Torn:95, Scroll:104, Sheet:120, Roller:162
 
-## Units.cs (336 lines)
+## Units.cs (338 lines)
 - **UnitClass** (enum, L6)
 - **UnitAction** (enum, L7)
 - **AttackDir** (enum, L11)
@@ -1776,9 +1779,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Mount** (record, L36)
 - **Look** (record, L45): Ranged:70, Missile:72, GripOf:73
 - **UnitType** (class, L77): Has:129, Clone:153, ToString:154
-- **Unit** (class, L165): ClearHits:230, AlreadyHit:231, RecordHit:232, Face:324
-- **LooseHorse** (class, L328)
-- **DeadHorse** (struct, L337)
+- **Unit** (class, L165): ClearHits:232, AlreadyHit:233, RecordHit:234, Face:326
+- **LooseHorse** (class, L330)
+- **DeadHorse** (struct, L339)
 
 ## Variety.cs (185 lines)
 - **Variety** (class, L9): static:16, Seed:61, Of:64, Of:72, Stature:100, Kin:102, Pick:105, Visage:114, Weighted:131, FaceFeatures:139, PackFeatures:142, PackFeatures:156, PackFeatures:158, UnpackFeatures:160, DeriveFeatures:174

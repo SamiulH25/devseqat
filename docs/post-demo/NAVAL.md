@@ -367,9 +367,22 @@ themselves); a drawn firing arc (a range circle is drawn); shields on the rail; 
 
 **Boarder and defender (owner, 2026-12-04).** Both crews used to charge. The ship whose hooks or ram caught the other is
 the boarder (`Plank.By`, `Aggressor`): her people gather at the rail for `RailMuster` seconds, then go over. The caught ship
-holds a line inboard of the plank, shields then blades then bows (`Squad.HoldsRail`, `HoldRail`: no man steps more than a
-pace after a foe, no duel brain until he is in reach), and goes forward only when she has two men for each boarder. Your own
+holds a line inboard of the plank (`Squad.HoldsRail`; how each man holds it is the deck brain below), and goes forward only when she has two men for each boarder. Your own
 order to board makes your ship charge anyway. Test `SeaDefenderHolds`.
+
+**The deck brain (owner, 2026-12-04: no land laws aboard).** A man aboard never runs the land AI: no ranks, company wits,
+urges, charge closing or rings round a lone man (`Think` hands him to `ThinkDeck`, `BattleDeckAI.cs`; `Tactics`, `Close`,
+`TipCompany` are off at sea). Blade to blade he still duels. What he does comes from his kit (`Battle.RoleOf`):
+- *Shield*: first over the gangboards, `WaveGap` seconds a row; holds the far end until `Bridgehead` men are across, then
+  hunts. Defending, stands at the head of each gangboard and steps no more than a pace out.
+- *Reach* (past `LongReach`): crosses after the shields; defending, stands behind them and strikes past.
+- *Blade*: crosses last; once across, goes past the front for bows and mages within 12 m.
+- *Bow, mage*: never crosses while the fight is open (nearly won: they join). Stands along the far rail, shoots men on a
+  gangboard first, then boarders, then the far deck; steps back from steel.
+- *Broken*: makes for his own ship, or the end of the deck away from the enemy.
+The order of crossing is `Unit.DeckRank` (`DealDeckRanks`). Crews are posted by the sea general (`CrewPosts`), so a test
+with `NoAdmirals` has nobody sent across. Test `SeaDeckRoles`. Not done: no player order by kit; nobody swings by rope or
+fights from a mast or castle.
 
 **Heavy and committed (owner, 2026-12-04).** `Vessel.Heft` (by deck area) sets how fast a hull gathers and loses way
 (`GatherWay`, `LoseWay`), how long the rudder takes to bite and come off (`Turn`), how long she skids (`Slip`), and who gives

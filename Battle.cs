@@ -567,6 +567,7 @@ public sealed partial class Battle
         s.Loosen = 1 + (1 - Terrain.GroundDefAt(s.Anchor).Order) * 0.5f; // bad ground opens the ranks (docs/archive/TERRAIN.md T2)
         s.Chasing = Chases(s);
         if (AtSea) CountParts(s); else UpdatePath(s, dt);
+        if (AtSea && tick % 60 == 1) DealDeckRanks(s);
         if (s.Target is { } foe && (foe.Alive == 0 || Broke(foe)))
         {
             if (HorseReinIn(s)) s.Target = null; // your horse ride back once the company they were sent at breaks (BattleWings.cs)
@@ -585,13 +586,13 @@ public sealed partial class Battle
         s.Alive = n;
         UpdateOrders(s); // queued steps and the standing rule (BattleQueue.cs)
         if (!s.RoutSounded && n > 0 && s.Units.Count(u => u.Active && u.Routing) > n) { s.RoutSounded = true; Sound(Cue.Rout, s.Centroid()); if (s.Team == 1) { Sound(Cue.Cheer, s.Centroid()); AwardBattleSkill("Tactics", 0.5f); } }
-        Tactics(s);     // its own wits: refuse a flank, wrap, re-form (BattleTactics.cs)
+        if (!AtSea) Tactics(s); // its own wits: refuse a flank, wrap, re-form (BattleTactics.cs)
         March(s, dt);   // the formation marches to its orders as a block (BattleMarch.cs)
         PlaceMen(s, n); // places in the ranks, and slots (BattleRanks.cs)
-        Close(s, dt);   // a charging company closes as a body
+        if (!AtSea) Close(s, dt); // a charging company closes as a body
         UpdateFormed(s, dt); // its order: lost and won back (BattleDrill.cs)
         if (tick % 60 == 30) UpdateSergeant(s); // its sergeant keeps its order (BattleSergeants.cs)
-        if (tick % 60 == 0) TipCompany(s); // a company whose men have lunged one by one goes in as a body (BattleUrge.cs)
+        if (!AtSea && tick % 60 == 0) TipCompany(s); // a company whose men have lunged one by one goes in as a body (BattleUrge.cs)
     }
 
     /// Nearest active, non-routing enemy; restricted to squad `only` when given.

@@ -193,6 +193,8 @@ public sealed class Unit
     public Vector2 Pos, Vel, Wish, Slot;
     /// The hull he stands on in a sea battle (BattleDecks.cs), and whether he died going over her side.
     public Vessel? Vessel;
+    /// His turn among his ship's men: shields first (BattleDeckAI.cs).
+    public int DeckRank;
     public bool Overboard, Yielded;
     /// The land company a man at sea came from (0: none).
     public int FromCompany;
