@@ -41,6 +41,9 @@ sealed partial class BattleScreen
             r.Fill += (want.Fill - r.Fill) * k;
             r.Draw += (want.Draw - r.Draw) * k;
         }
+        // canvas that was shaking and now draws again cracks full
+        if (want.Draw > 0.45f && rigs.TryGetValue(v, out var was) && was.Draw <= 0.35f && r.Draw > 0.35f)
+            host.Audio?.Play(Cue.SailCrack, Math.Clamp(1 - Vector2.Distance(v.Pos, new(focusPoint.X, focusPoint.Z)) / 110, 0, 0.8f));
         rigs[v] = r;
         var side = Style.Sides[battle.Options.Palette[v.Team]].Ui;
         side.A = 0;

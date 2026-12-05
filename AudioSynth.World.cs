@@ -7,6 +7,27 @@ static partial class Synth
     // ---------- AU3 ambient beds (looped) ----------
 
     /// Rolling surf and marsh water: slow wave swells washing up and receding, with an occasional far gull call.
+    /// Open water: long seas sliding past a hull, slapping at the strakes, and timber working.
+    public static float[] Swell()
+    {
+        var r = new Random(331);
+        var b = Buf(12f);
+        float lp = 0, lp2 = 0, k1 = Pole(0.05f), k2 = Pole(0.12f), creak = 0;
+        var wood = new Band(380, 9);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), n = N(r);
+            float sea = 0.35f + 0.65f * MathF.Pow(0.5f + 0.5f * MathF.Sin(t * MathF.Tau / 6f), 2);
+            lp += (n - lp) * (k1 + k2 * sea * 0.4f);
+            lp2 += (lp - lp2) * k2;
+            float slap = MathF.Exp(-(t * 0.9f % 1) * 14) * (0.5f + 0.5f * MathF.Sin(t * 2.3f));
+            float groan = MathF.Max(0, MathF.Sin(t * MathF.Tau / 4f) - 0.75f) * 4;
+            creak += 34f / Rate;
+            b[i] = lp2 * sea * 2.4f + lp * slap * 0.7f + wood.Run(n) * MathF.Exp(-(creak % 1) * 7) * groan * 0.7f;
+        }
+        return Loop(b, 0.5f);
+    }
+
     public static float[] Surf()
     {
         var r = new Random(301);

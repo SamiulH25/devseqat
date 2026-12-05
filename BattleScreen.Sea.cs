@@ -145,7 +145,19 @@ sealed partial class BattleScreen
         }
     }
 
-    float boardsSeenAt;
+    float boardsSeenAt, oarAt;
+
+    /// The drum of the nearest ship under oars, quicker the faster she goes.
+    void OarBeat(Vector2 ear)
+    {
+        if (realTime < oarAt) return;
+        var rowing = battle.Vessels.Where(v => v.Afloat && v.Def.Oars > 0 && v.Sinking <= 0 && !v.Struck && MathF.Abs(v.Speed) > 0.8f && !battle.Linked(v))
+            .MinBy(v => Vector2.DistanceSquared(v.Pos, ear));
+        if (rowing == null) return;
+        float far = Vector2.Distance(rowing.Pos, ear);
+        host.Audio?.Play(Cue.OarStroke, Math.Clamp(1.1f - far / 120, 0, 0.7f), distant: far > 55);
+        oarAt = realTime + MathHelper.Clamp(2.4f - MathF.Abs(rowing.Speed) * 0.3f, 1.1f, 2.2f);
+    }
     bool shotInfo; // the shots hold INFO MODE
 
     /// A near look at the first grapple or gangboard, for the shots.

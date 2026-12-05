@@ -467,7 +467,7 @@ Tick each when built, tested, looked at and committed.
 
 - [x] Sail devices (the company's arms), figureheads (her banner's finial), torn sails, night lanterns
 - [x] List by damage, sinking by the bow (`Vessel.Ride`, test `SeaListsAndSinks`)
-- [ ] Oar drum, sail crack, sea beds by weather, a sea score
+- [x] Oar drum (`Cue.OarStroke`), sail crack, open-sea bed by swell (`Bed.Swell`), sea score `battle_sea.json`
 - [ ] Steady camera setting; named man overboard rescue; arrows, spell fields and standards carried with a hull
 - [ ] Crewed deck engines and mantlets
 - [ ] Raised castle decks and stairs

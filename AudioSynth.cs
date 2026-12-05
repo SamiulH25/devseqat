@@ -150,7 +150,7 @@ static partial class Synth
         Cue.Volley => 0.55f, Cue.Neigh or Cue.WolfSnarl => 0.6f,
         Cue.ArrowHit or Cue.ArrowShield or Cue.ArrowPlate or Cue.ArrowFlesh => 0.6f,
         Cue.Bow or Cue.LongbowLoose or Cue.CrossbowSnap or Cue.SlingCrack or Cue.JavelinCast => 0.6f, Cue.Throw => 0.5f,
-        Cue.Splash or Cue.Squelch or Cue.Rustle or Cue.Hollow or Cue.Scrape or Cue.GravelStep or Cue.SnowCrunch or Cue.LadderHook or Cue.RamSwing or Cue.EngineWinch => 0.55f,
+        Cue.Splash or Cue.Squelch or Cue.Rustle or Cue.Hollow or Cue.Scrape or Cue.OarStroke or Cue.SailCrack or Cue.GravelStep or Cue.SnowCrunch or Cue.LadderHook or Cue.RamSwing or Cue.EngineWinch => 0.55f,
         Cue.EngineRelease => 0.7f,
         Cue.Horn or Cue.Rout => 0.5f, // a horn is all body: at a lower peak it is still the loudest thing on the field
         _ => 0.85f,
@@ -201,6 +201,8 @@ static partial class Synth
         Cue.Ram => Ram(r),
         Cue.Crash => Crash(r),
         Cue.Scrape => Scrape(r),
+        Cue.OarStroke => OarStroke(r),
+        Cue.SailCrack => SailCrack(r),
         Cue.Cheer => Cheer(r),
         Cue.Order => Order(r, v),
         Cue.Page => Page(r),
@@ -579,6 +581,41 @@ static partial class Synth
         return b;
     }
 
+    /// The rowers' beat: a deep drum, the oars knocking in their ports, then the pull of the blades through water.
+    static float[] OarStroke(Random r)
+    {
+        var b = Buf(1.1f);
+        float ph = 0, lp = 0, k = Pole(0.07f), skin = R(r, 66, 76);
+        var port = new Band(R(r, 700, 900), 6);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), n = N(r);
+            ph += MathF.Tau * skin * (1 + 0.5f * MathF.Exp(-t * 30)) / Rate;
+            lp += (n - lp) * k;
+            float drum = MathF.Sin(ph) * MathF.Exp(-t * 8);
+            float knock = port.Run(n) * MathF.Exp(-MathF.Abs(t - 0.12f) * 70) * 1.6f;
+            float pull = t < 0.2f ? 0 : lp * MathF.Sin(MathF.PI * Math.Clamp((t - 0.2f) / 0.8f, 0, 1)) * 1.4f;
+            b[i] = drum + knock + pull;
+        }
+        return b;
+    }
+
+    /// Canvas filling with a crack: one sharp report, then a few slaps dying away.
+    static float[] SailCrack(Random r)
+    {
+        var b = Buf(0.9f);
+        var cloth = new Band(R(r, 900, 1400), 1.2f);
+        float[] slaps = { 0.02f, R(r, 0.2f, 0.27f), R(r, 0.34f, 0.45f), R(r, 0.55f, 0.68f) };
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), e = 0;
+            for (int s = 0; s < slaps.Length; s++)
+                if (t >= slaps[s]) e += MathF.Exp(-(t - slaps[s]) * (s == 0 ? 38 : 55)) / (1 + s * 1.4f);
+            b[i] = cloth.Run(N(r)) * e * 3;
+        }
+        return b;
+    }
+
     /// A cheer: a crowd of voices swelling into "hurrah", rising in pitch.
     static float[] Cheer(Random r)
     {
@@ -796,7 +833,7 @@ static partial class Synth
         Bed.Wind => Wind(), Bed.Gallop => Gallop(), Bed.Din => Din(), Bed.Roar => Roar(),
         Bed.March => March(), Bed.Rain => Rain(), Bed.Birds => Birds(), Bed.Crickets => Crickets(),
         Bed.Surf => Surf(), Bed.River => River(), Bed.Forest => Forest(), Bed.Blizzard => Blizzard(),
-        Bed.Tavern => Tavern(), Bed.Forge => Forge(), Bed.OmenDrone => OmenDrone(),
+        Bed.Tavern => Tavern(), Bed.Forge => Forge(), Bed.OmenDrone => OmenDrone(), Bed.Swell => Swell(),
         _ => Town(),
     };
 

@@ -27,6 +27,8 @@ public enum Cue
     KillCleave, KillBoss,
     // war at sea: timber grinding on timber or shingle
     Scrape,
+    OarStroke,
+    SailCrack,
 }
 
 public enum MusicTrack { None, Title, Creator, Map, Battle, Victory, Defeat, Deploy, Chronicle }
@@ -35,7 +37,7 @@ public enum MusicTrack { None, Title, Creator, Map, Battle, Victory, Defeat, Dep
 public enum Bed
 {
     Wind, Gallop, Din, Roar, March, Rain, Birds, Crickets, Town,
-    Surf, River, Forest, Blizzard, Tavern, Forge, OmenDrone,
+    Surf, River, Forest, Blizzard, Tavern, Forge, OmenDrone, Swell,
 }
 
 /// Sound and music engine (AU0–AU6): 44.1 kHz procedural cues and looping beds (`AudioSynth.cs`), plus 44.1 kHz stereo
@@ -212,7 +214,7 @@ sealed partial class AudioEngine
     {
         Bed.Wind => 0.35f, Bed.Gallop => 0.8f, Bed.Din => 0.6f, Bed.Roar => 0.5f, Bed.March => 0.45f, Bed.Rain => 0.4f,
         Bed.Birds => 0.35f, Bed.Crickets => 0.25f, Bed.Surf => 0.38f, Bed.River => 0.36f, Bed.Forest => 0.34f,
-        Bed.Blizzard => 0.44f, Bed.Tavern => 0.42f, Bed.Forge => 0.38f, Bed.OmenDrone => 0.36f, _ => 0.4f,
+        Bed.Blizzard => 0.44f, Bed.Tavern => 0.42f, Bed.Forge => 0.38f, Bed.OmenDrone => 0.36f, Bed.Swell => 0.4f, _ => 0.4f,
     };
 
     public void Beds(float windLevel, float gallopLevel, float dinLevel, float roarLevel = 0, float marchLevel = 0, float rain = 0)

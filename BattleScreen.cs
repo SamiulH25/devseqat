@@ -770,11 +770,18 @@ sealed partial class BattleScreen
         audio.Beds(0.7f * (1 - Sky.OmenDark * 0.8f), quiet ? 0 : MathF.Min(1, horses / 5f) * hush, quiet ? 0 : MathF.Min(1, fighting / 14f) * hush,
             quiet ? 0 : MathF.Min(1, MathF.Sqrt(field / 600f)) * hush, quiet ? 0 : MathF.Min(1, marching / 30f) * hush, battle.Weather.Snow ? 0 : battle.Weather.Rain);
         if (battle.Weather.Snow) audio.SetBed(Bed.Blizzard, 0.65f);
-        if (battle.Terrain.WaterDepth(ear) > 0.01f) audio.SetBed(Bed.River, 0.55f);
+        if (battle.Sea is { } sea)
+        {
+            audio.SetBed(Bed.Swell, 0.45f + 0.4f * Math.Clamp(sea.State, 0, 1));
+            if (sea.State > 0.5f) audio.SetBed(Bed.Surf, sea.State - 0.5f);
+            if (!quiet) OarBeat(ear);
+        }
+        else if (battle.Terrain.WaterDepth(ear) > 0.01f) audio.SetBed(Bed.River, 0.55f);
         if (battle.Terrain.GroundAt(ear) is GroundKind.Wood or GroundKind.DenseWood) audio.SetBed(Bed.Forest, 0.5f);
         if (Sky.OmenDark > 0.05f) audio.SetBed(Bed.OmenDrone, Sky.OmenDark);
 
-        string suiteId = battle.Options.Duel ? "battle_duel"
+        string suiteId = battle.AtSea ? "battle_sea"
+            : battle.Options.Duel ? "battle_duel"
             : battle.Options.Tournament ? "battle_tournament"
             : battle.Options.Siege ? "battle_siege"
             : battle.Options.Madness > 0 ? "battle_hollow"
