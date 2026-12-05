@@ -129,3 +129,11 @@ season and who holds it still change); `RoadBearing`, `RiverBearing` and `Uphill
 approach (rounded to eighths, from you toward the foe). A river's turn is clamped to 23 degrees so it stays between the
 armies. Only those lines turn: the rest of the land is the same from every side. Woods and nearby places are not yet
 read from the map. Test `SameSpotSameField`. Assaults and quick battles are unchanged.
+
+**BF8, first pass (2026-12-05).** `--grounds 12` against the old generator: choosers win 10-15 of 24 on every layout
+(old: 7-15), battles run 109-166 s (old 111-192), one unfinished battle in all (Ridge; old had 5). Hedge fields slanted
+by up to 0.25 rad left 4 of 24 unfinished, so the slant is 0.1 rad at most: why a company sticks on a steeper slant is
+not yet traced. `Terrain.Version` 7.
+
+Still open: BF6 (weighted tables in `Lands.All`, combined features, season on the ground); BF8's AI use of walls, gullies
+and lanes, `GroundEdge` reading the new features, `--trace` per landform; mill, chapel, ruins, sunken lanes.

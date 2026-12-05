@@ -248,7 +248,7 @@ public sealed partial class Terrain
     /// Every hedge has gaps a company can pass through.
     void PlaceHedges(Random rng)
     {
-        float s = Params.Scale, w = 95 * s, slant = rng.NextSingle() * 0.5f - 0.25f;
+        float s = Params.Scale, w = 95 * s, slant = rng.NextSingle() * 0.2f - 0.1f;
         int first = Features.Count;
         for (int side = -1; side <= 1; side += 2)
         {
