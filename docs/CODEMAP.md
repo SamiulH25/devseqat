@@ -1765,7 +1765,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **World** (class, L7): Features:11
 - **World** (class, L83): KindColor:86, Contour:96, MapFeatures:121
 
-## World.FieldDress.cs (191 lines)
+## World.FieldDress.cs (222 lines)
 - **World** (class, L7): CountryColour:25, Pool:47, FieldBush:50, DryGrass:65, Heath:71, Yard:78, FieldDress:115
 
 ## World.Fortress.cs (371 lines)
@@ -1774,7 +1774,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.FortressTown.cs (109 lines)
 - **World** (class, L7): StreetAt:10, FortressStreets:19, FortressBuildingMesh:36, Barrel:58, FortressBarricade:70, FortressHeart:98
 
-## World.Horizon.cs (86 lines)
+## World.Horizon.cs (90 lines)
 - **World** (class, L7): BattleHorizon:26
 
 ## World.Kit.cs (786 lines)
