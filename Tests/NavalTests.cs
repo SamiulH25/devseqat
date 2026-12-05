@@ -380,6 +380,23 @@ public static partial class SelfTest
         Check(Vector2.Distance(a.Local(f.Pos), was) < 0.01f, "a spell on her deck goes with her");
     }
 
+    static void SeaEnginesNeedHands()
+    {
+        var b = Battle.Empty(4);
+        b.SetSea(0);
+        b.NoAdmirals = true;
+        Vessel a = b.AddShip(Hulls.Get("war_galley"), 0, new(0, 0), 0), z = b.AddShip(Hulls.Get("cog"), 1, new(0, 50), 0);
+        Check(a.Def.Engines > 0, "a war galley carries engines");
+        for (int i = 0; i < 600; i++) b.Update(1 / 60f);
+        Check(b.SeaShots.Count == 0, "an engine with nobody to wind it never looses");
+        var s = b.AddAboard(a, 0, new[] { (UnitType.Shieldman, 12) }, Vector2.Zero, 6, Vector2.UnitY);
+        for (int i = 0; i < 1500; i++) b.Update(1 / 60f);
+        int told = s.Units.Count(u => u.Gun >= 0);
+        Check(told == a.Def.Engines, $"a man told off to each engine ({told} of {a.Def.Engines})");
+        Check(b.SeaShots.Count > 0, "and manned, they loose");
+        Console.WriteLine($"  {b.SeaShots.Count} shots from {told} engines");
+    }
+
     static void SeaKnocksHeard()
     {
         (int Knocks, List<Cue> Heard) Run(Battle b, Battle.SeaKnockKind kind, float seconds, Action? each = null)

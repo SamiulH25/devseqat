@@ -24,7 +24,12 @@ public sealed partial class Battle
     static void DealDeckRanks(Squad s)
     {
         int at = 0;
-        foreach (var u in s.Units.Where(u => u.Active && !u.IsPlayer).OrderBy(RoleOf).ThenBy(u => u.Index)) u.DeckRank = at++;
+        var order = s.Units.Where(u => u.Active && !u.IsPlayer).OrderBy(RoleOf).ThenBy(u => u.Index).ToList();
+        foreach (var u in order) { u.DeckRank = at++; u.Gun = -1; }
+        // a man to each engine, taken from the back of the order (never a mage)
+        int guns = s.Ship?.Def.Engines ?? 0, gun = 0;
+        for (int i = order.Count - 1; i >= 0 && gun < guns; i--)
+            if (RoleOf(order[i]) != DeckRole.Mage) order[i].Gun = gun++;
     }
 
     void ThinkDeck(Unit u, Squad s, float dt)
@@ -40,6 +45,12 @@ public sealed partial class Battle
         var role = RoleOf(u);
         bool nearlyWon = s.Order == Order.Charge && s.Target is { } t && t.Alive * 4 < s.Alive;
         if (foe != null && d < 4.5f) UpdateGuardDir(u, foe, dt);
+        // told off to an engine: he stands to it while no foe is near and his ship is not going over to them
+        if (u.Gun >= 0 && here == home && u.Gun < home.Def.Engines && (foe == null || d > 5) && !(s.Order == Order.Charge && s.Melee > 0))
+        {
+            DeckStand(u, GunnerSpot(home, u.Gun), any?.Pos ?? u.Pos + s.Front);
+            return;
+        }
         if (role is DeckRole.Bow or DeckRole.Mage && !(nearlyWon && s.Melee > 0)) { DeckShooter(u, s, home, foe, d, any); return; }
 
         float reach = ReachOf(u);

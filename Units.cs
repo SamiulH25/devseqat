@@ -195,6 +195,8 @@ public sealed class Unit
     public Vessel? Vessel;
     /// His turn among his ship's men: shields first (BattleDeckAI.cs).
     public int DeckRank;
+    /// The deck engine he is told off to (-1: none).
+    public int Gun = -1;
     public bool Overboard, Yielded;
     /// The land company a man at sea came from (0: none).
     public int FromCompany;

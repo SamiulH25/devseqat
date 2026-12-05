@@ -68,7 +68,9 @@ public sealed class Vessel
     public SeaWay Way;
     /// Whom she last rammed: if hooks follow, she is the boarder.
     public Vessel? Rammed;
-    public float Hp, Crew, Oars = 1, Stamina = 1, Fire, Sinking, CutTimer, RamReady, KnockReady, PotReady = 4, EngineReady = 6, Quiet, Blood;
+    public float Hp, Crew, Oars = 1, Stamina = 1, Fire, Sinking, CutTimer, RamReady, KnockReady, PotReady = 4, Quiet, Blood;
+    /// Seconds each deck engine has still to wind (BattleMounts.cs).
+    public readonly float[] MountReady = { 6, 8, 10, 12, 14, 16 };
     public int Pots;
     public bool Struck, Sunk, Escaped, Aground;
     /// How she was lost, if she was: the way that did it.

@@ -1069,6 +1069,7 @@ public partial class Battle
             {
                 if (t.Team == p.Shooter.Team || !t.Active) continue;
                 if (t.IsPlayer && AtHelm && rng.NextSingle() < HelmCover) continue;
+                if (Mantled(t) && rng.NextSingle() < MantletCover) continue;
                 float r = t.Mounted ? 0.8f : 0.42f;
                 if (DistToSegmentK(t.Pos, from, flat, out float hitK) > r) continue;
                 float hitH = MathHelper.Lerp(prevY, p.Pos.Y, hitK) - Terrain.Height(t.Pos);

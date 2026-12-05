@@ -469,7 +469,7 @@ Tick each when built, tested, looked at and committed.
 - [x] List by damage, sinking by the bow (`Vessel.Ride`, test `SeaListsAndSinks`)
 - [x] Oar drum (`Cue.OarStroke`), sail crack, open-sea bed by swell (`Bed.Swell`), sea score `battle_sea.json`
 - [x] STEADY SEA VIEW setting; your named man caught at the rail (`ReachOver`); stuck arrows, spell fields and standards ride with the hull (test `SeaCatchesAndCarries`). Arrows in the air are not carried, which is right
-- [ ] Crewed deck engines and mantlets
+- [x] Deck engines stand behind mantlets and loose only while manned (`BattleMounts.cs`; a man told off to each, `Unit.Gun`; yours winds twice as fast at the ship you face; mantlets turn 6 in 10 arrows; test `SeaEnginesNeedHands`). Balance after: Board 48%, Shoot 20%, Ram 15%
 - [ ] Raised castle decks and stairs
 - [ ] Squadrons
 - [ ] Drawn shore, mole and quay

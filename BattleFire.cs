@@ -48,27 +48,6 @@ public partial class Battle
     /// Whether a shot from `from` comes in over her stern and runs the length of her.
     static bool Rakes(Vector2 from, Vessel v) => Vector2.Dot(Unit1(from - v.Pos), v.Forward) < -0.85f;
 
-    /// The engines mounted on a hull, worked by her sailors.
-    void Shooting(float dt)
-    {
-        foreach (var v in Vessels)
-        {
-            v.Blood = MathF.Max(0, v.Blood - dt);
-            if (!v.Afloat || v.Sinking > 0 || v.Def.Engines == 0 || v.Order == SeaOrder.Flee || v.Crew < 2) continue;
-            if ((v.EngineReady -= dt * v.Def.Engines * v.CrewShare) > 0) continue;
-            Vessel? mark = null;
-            float best = MountRange;
-            foreach (var o in Vessels)
-                if (o.Team != v.Team && o.Afloat && !o.Struck && o.Sinking <= 0 && Vector2.Distance(o.Pos, v.Pos) is var d && d < best) (mark, best) = (o, d);
-            if (mark == null) { v.EngineReady = 1; continue; }
-            v.EngineReady = 7;
-            if (rng.NextSingle() > 0.8f - best / 200) continue;
-            Hurt(mark, Rakes(v.Pos, mark) ? 130 : 65, SeaWay.Shoot);
-            var aboard = Units.Where(u => u.Active && u.Vessel == mark && !u.IsPlayer).ToList();
-            if (aboard.Count > 0 && rng.NextSingle() < 0.5f) FellDead(aboard[rng.Next(aboard.Count)]);
-        }
-    }
-
     /// Arrows into a ship find her sailors too, and rake her from astern.
     void ShotAtSea(Unit shooter, Unit mark)
     {

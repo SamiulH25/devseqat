@@ -72,6 +72,7 @@ sealed partial class BattleScreen
         foreach (var v in battle.Vessels)
             if (v.Afloat) { Hull3D(v); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
         DrawBoarding(sea);
+        DrawMounts();
         DrawSeaFx(sea);
     }
 
@@ -146,6 +147,46 @@ sealed partial class BattleScreen
     }
 
     float boardsSeenAt, oarAt;
+    Engine? mountLook; // one stand-in engine, laid at each mount in turn for the land engines' model
+
+    /// Her engines behind their mantlets, and the bolts in flight.
+    void DrawMounts()
+    {
+        mountLook ??= new Engine { Def = Engines.Get("scorpion") };
+        foreach (var v in battle.Vessels)
+        {
+            if (!v.Afloat || v.Def.Engines == 0) continue;
+            var h = Style.Sides[battle.Options.Palette[v.Team]];
+            for (int i = 0; i < v.Def.Engines; i++)
+            {
+                var at = Battle.MountSpot(v, i);
+                var outward = i == 0 ? v.Forward : Vector2.Normalize(v.World(new(0, MathF.Sign(Battle.MountLocal(v, i).Y))) - v.Pos);
+                (mountLook.Pos, mountLook.Reload) = (at, MathF.Max(0, v.MountReady[i]) * mountLook.Def.Reload / Battle.MountReload);
+                var fr = new EFrame(G(at, 0), outward);
+                Bolter3D(mountLook, fr, h.Cloth, h.Trim, 0.85f);
+                foreach (int side in new[] { -1, 1 }) // the mantlet: planked screens either side of the throwing arm, banded in her colour
+                {
+                    for (int k = 0; k < 3; k++)
+                        Box3D(fr, side * (1.25f + k * 0.34f) - 0.15f, 0, 0.7f - k * 0.16f, side * (1.25f + k * 0.34f) + 0.15f, 1.45f - 0.07f * (k % 2), 0.86f - k * 0.16f, k % 2 == 0 ? OakMid : OakDark);
+                    Box3D(fr, side * 1.6f - 0.52f, 0.95f, 0.56f, side * 1.6f + 0.52f, 1.12f, 0.9f, h.Cloth);
+                }
+            }
+        }
+        foreach (var shot in battle.SeaShots)
+        {
+            float far = Vector2.Distance(shot.From, shot.To), t = (battle.Time - shot.At) / (far / 60);
+            if (t is < 0 or > 1) continue;
+            Vector3 Along(float k)
+            {
+                var p = Vector2.Lerp(shot.From, shot.To, k);
+                return G(p, 0) + new Vector3(0, 1.3f + MathF.Sin(MathF.PI * k) * far * 0.04f - (shot.Hit ? 0 : k * 1.3f), 0);
+            }
+            var head = Along(t);
+            var tail = Along(MathF.Max(0, t - 2.2f / far));
+            Beam3D(tail, head, 0.07f, OakLight);
+            Beam3D(Vector3.Lerp(tail, head, 0.82f), head, 0.11f, IronDark);
+        }
+    }
 
     /// The drum of the nearest ship under oars, quicker the faster she goes.
     void OarBeat(Vector2 ear)
