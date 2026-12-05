@@ -249,7 +249,7 @@ public sealed record TerrainParams(string Name, int HillsMin, int HillsMax, floa
     public static readonly TerrainParams Meadow = new("Meadow", 3, 5, 1f, 1f, 64, 11, 60, 220, true, Layouts: new[] { FieldLayout.Open, FieldLayout.Open, FieldLayout.Ridge, FieldLayout.WoodedFlank, FieldLayout.Village, FieldLayout.RiverLine });
     public static readonly TerrainParams Farmland = new("Farmland", 1, 3, 0.7f, 0.6f, 70, 6, 30, 380, true, Layouts: new[] { FieldLayout.Hedgerows, FieldLayout.Hedgerows, FieldLayout.Village, FieldLayout.Open });
     public static readonly TerrainParams Forest = new("Forest", 2, 4, 0.9f, 1f, 55, 22, 150, 320, false, Layouts: new[] { FieldLayout.ForestClearing, FieldLayout.WoodedFlank });
-    public static readonly TerrainParams Hills = new("Hills", 5, 7, 1.7f, 1.4f, 66, 9, 50, 200, false, Layouts: new[] { FieldLayout.Ridge, FieldLayout.TwoHills, FieldLayout.Pass });
+    public static readonly TerrainParams Hills = new("Hills", 5, 7, 1.7f, 1.4f, 66, 9, 50, 200, false, Layouts: new[] { FieldLayout.Open, FieldLayout.Open, FieldLayout.Ridge, FieldLayout.TwoHills, FieldLayout.Pass });
     /// Fens: low and wet (a stream always runs through), thick with bushes and alders, soft mud underfoot.
     public static readonly TerrainParams Marsh = new("Marsh", 1, 2, 0.5f, 0.5f, 52, 14, 90, 520, false, true, new[] { FieldLayout.Fen });
     /// Steppe: open grass to the horizon, gentle swells, hardly a tree (room for horse).
@@ -261,7 +261,7 @@ public sealed record TerrainParams(string Name, int HillsMin, int HillsMax, floa
     /// Taiga: dark pine forest on mossy ground; the fight is in a clearing or beside a great wood.
     public static readonly TerrainParams Taiga = new("Taiga", 2, 4, 1f, 1f, 55, 20, 260, 220, false, Layouts: new[] { FieldLayout.ForestClearing, FieldLayout.WoodedFlank }) { Look = GroundLook.Moss, Conifer = true };
     /// Highlands: high, bare moorland, steeper than the hills, stony on its slopes, a few pines.
-    public static readonly TerrainParams Highlands = new("Highlands", 5, 8, 2.2f, 1.6f, 70, 5, 60, 160, false, Layouts: new[] { FieldLayout.Ridge, FieldLayout.Pass, FieldLayout.Pass, FieldLayout.TwoHills }) { Look = GroundLook.Moor, Conifer = true };
+    public static readonly TerrainParams Highlands = new("Highlands", 5, 8, 2.2f, 1.6f, 70, 5, 60, 160, false, Layouts: new[] { FieldLayout.Open, FieldLayout.Open, FieldLayout.Open, FieldLayout.Ridge, FieldLayout.Pass, FieldLayout.TwoHills }) { Look = GroundLook.Moor, Conifer = true };
     /// Tundra: cold open barrens, frost on the grass, stones everywhere, stunted pines.
     public static readonly TerrainParams Tundra = new("Tundra", 2, 4, 0.8f, 1.1f, 90, 2, 10, 70, false) { Look = GroundLook.Frost, Conifer = true };
     /// Desert: dunes of loose sand between hard, stony pans; no woods at all.
@@ -283,7 +283,10 @@ public sealed partial class Terrain
 {
     /// The layout a field with this seed and ground is built to (the encounter panel asks before the battle).
     public static FieldLayout LayoutFor(int seed, TerrainParams p, bool siege = false) =>
-        siege || p.Layouts is not { Length: > 0 } ? FieldLayout.Open : p.Layouts[new Random((p.GroundSeed ?? seed) + 17).Next(p.Layouts.Length)];
+        siege || p.Layouts is not { Length: > 0 } ? FieldLayout.Open : p.Layouts[Stream(p.GroundSeed ?? seed, 17).Next(p.Layouts.Length)];
+
+    /// A field's own stream for one layer, mixed so no two layers (or neighbouring seeds) draw alike.
+    static Random Stream(int seed, int layer) => new(Rng.Mix(seed, layer));
 
     /// A battlefield: +-256 m of ground on 2.5 m vertices. The campaign map is much bigger and coarser (WorldMap.WorldShape).
     public const float BattleHalf = 256, BattleStep = 2.5f;
@@ -449,7 +452,7 @@ public sealed partial class Terrain
         buckets = new List<int>[bucketSide * bucketSide];
         for (int i = 0; i < buckets.Length; i++) buckets[i] = new List<int>();
         if (flat) return;
-        if (wall == null) ShapeLines(new Random(seed + 33));
+        if (wall == null) ShapeLines(Stream(seed, 33));
         if (p.River && wall == null) Rivers.Add(River.Across(new Random(seed + 5)).Turned(riverTurn));
 
         var rng = new Random(seed);
@@ -465,8 +468,8 @@ public sealed partial class Terrain
             hills[^1] = (last.C, last.R, wall != null ? last.H : MathF.Min(last.H, last.R * MaxKnoll)); // never a wall to deploy on
         }
         BridgeTheRoad();
-        ShapeLayout(new Random(seed + 18));
-        ShapeForm(new Random(seed + 31));
+        ShapeLayout(Stream(seed, 18));
+        ShapeForm(Stream(seed, 31));
         foreach (var r in Rivers) LevelRivers(r);
         for (int z = 0; z < N; z++)
             for (int x = 0; x < N; x++)
@@ -478,28 +481,26 @@ public sealed partial class Terrain
 
     // ---------- heights ----------
 
-    /// A battlefield river's water level along its course: a little under the lower of its uncut banks, eased along the
-    /// course and never above the bank it had (World.Water.cs draws the surface at it).
+    /// A battlefield river's water level: one level from end to end (water does not climb), a little under the banks the
+    /// armies see. `RawHeight` lays a valley floor round it.
     void LevelRivers(River r)
     {
-        int n = r.Path.Length;
-        var raw = new float[n];
-        for (int i = 0; i < n; i++)
+        var banks = new List<float>();
+        for (int i = 0; i < r.Path.Length; i++)
         {
-            var d = r.Path[Math.Min(i + 1, n - 1)] - r.Path[Math.Max(i - 1, 0)];
+            if (MathF.Abs(r.Path[i].X) > 140) continue;
+            var d = r.Path[Math.Min(i + 1, r.Path.Length - 1)] - r.Path[Math.Max(i - 1, 0)];
             var across = Vector2.Normalize(new Vector2(-d.Y, d.X)) * (r.Width / 2 + 3.5f);
-            Vector2 a = r.Path[i] + across, b = r.Path[i] - across;
-            raw[i] = MathF.Min(RawHeight(a.X, a.Y, false), RawHeight(b.X, b.Y, false)) - 0.3f;
+            foreach (var p in new[] { r.Path[i] + across, r.Path[i] - across }) banks.Add(RawHeight(p.X, p.Y, false));
         }
-        var lv = new float[n];
-        for (int i = 0; i < n; i++)
-        {
-            float sum = 0; int k = 0;
-            for (int j = Math.Max(0, i - 3); j <= Math.Min(n - 1, i + 3); j++) { sum += raw[j]; k++; }
-            lv[i] = MathF.Min(raw[i], sum / k);
-        }
+        banks.Sort();
+        var lv = new float[r.Path.Length];
+        if (banks.Count > 0) Array.Fill(lv, banks[banks.Count / 3] - 0.3f);
         r.Levels = lv;
     }
+
+    /// How far out from its water's edge a river's valley floor eases back into the land.
+    const float RiverFlat = 8, RiverValley = 34;
 
     float RawHeight(float x, float z, bool carve = true)
     {
@@ -524,7 +525,9 @@ public sealed partial class Terrain
         {
             var at = new Vector2(x, z);
             float d = river.Dist(at);
-            if (!carve || d >= river.Width / 2 + 3) continue;
+            if (!carve) continue;
+            if (river.Levels != null) h = MathHelper.Lerp(h, river.LevelAt(at) + 0.5f, 1 - SmoothStep(river.Width / 2 + RiverFlat, river.Width / 2 + RiverValley, d));
+            if (d >= river.Width / 2 + 3) continue;
             if (river.Levels == null) h -= river.Carve(at, d);
             else if (!river.AtBridge(at)) // the bed a set depth under the water, whatever the ground does across the river
             {
@@ -709,7 +712,7 @@ public sealed partial class Terrain
     {
         bool Ok(Vector2 p, float space) => !Core(p) && RoadDist(p) > 4 && WaterDepth(p) == 0 && Rivers.All(r => r.Dist(p) > r.Width / 2 + 2) && MathF.Abs(p.X) < Half - 8 && MathF.Abs(p.Y) < Half - 8 && !Blocked(p, space)
             && (Wall == null || (Vector2.Distance(p, Wall.Center) > Wall.Radius + 24 && !(p.Y > -120 && p.Y < Wall.Center.Y && MathF.Abs(p.X) < 105)));
-        if (Layout == FieldLayout.Village) PlaceVillage(new Random(Seed + 19));
+        if (Layout == FieldLayout.Village) PlaceVillage(Stream(Seed, 19));
         void Wood(Vector2 c, float r)
         {
             if (Layout == FieldLayout.Shore && PastShore(c.X, c.Y) > -24 - r) return; // no wood on the beach or in the sea
@@ -762,10 +765,10 @@ public sealed partial class Terrain
             if (RoadDist(p) < 3 || Blocked(p, 0.5f) || AtSea(p)) continue;
             Add(new Foliage(FoliageKind.Bush, p, 0.7f + rng.NextSingle() * 0.6f, 0, rng.Next()));
         }
-        PlaceSite(new Random(Seed + 35));
-        PlaceWalls(new Random(Seed + 34));
-        if (Layout == FieldLayout.Hedgerows) PlaceHedges(new Random(Seed + 20));
-        ScatterMiddle(new Random(Seed + 32));
+        PlaceSite(Stream(Seed, 35));
+        PlaceWalls(Stream(Seed, 34));
+        if (Layout == FieldLayout.Hedgerows) PlaceHedges(Stream(Seed, 20));
+        ScatterMiddle(Stream(Seed, 32));
         for (int i = 0; i < 90; i++) // pebbles and small rocks
         {
             float a = rng.NextSingle() * MathF.Tau, d = MathF.Sqrt(rng.NextSingle()) * 180;

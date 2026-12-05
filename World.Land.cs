@@ -183,6 +183,7 @@ sealed partial class World
     void Outskirts(Mesh m)
     {
         var r = new Random(t.Seed * 17 + 5);
+        if (t.Params.Name is not ("Meadow" or "Farmland" or "Coast" or "Oasis" or "Hills") || r.Next(2) == 0) return; // not every field has a neighbour
         for (int tries = 0; tries < 40; tries++)
         {
             float a = r.NextSingle() * MathF.Tau, d = 175 + r.NextSingle() * 40;

@@ -38,6 +38,9 @@ public sealed partial class Terrain
         VillageAt = new Vector2(VillageAt.X, Params.Road ? Math.Clamp(VillageAt.Y, -12, 12) : VillageAt.Y + lean);
     }
 
+    /// A `Foliage.Dry` that marks a rock as a standing stone.
+    public const float Menhir = 9;
+
     /// How far out of the village p lies: 0 at its middle, 1 at its edge.
     float InVillage(Vector2 p)
     {
@@ -54,8 +57,8 @@ public sealed partial class Terrain
     {
         if (MathF.Abs(p.Y) > HouseDepth * Params.Scale || RoadDist(p) < 4.8f || WaterDepth(p) > 0 || Rivers.Any(r => r.Dist(p) < r.Width / 2 + 6) || AtSea(p)) return false;
         if (Foliage.Any(f => f.Kind == FoliageKind.House && Vector2.DistanceSquared(f.Pos, p) < Lane * Lane) || Blocked(p, 3.5f)) return false;
-        float s = scale * (0.85f + rng.NextSingle() * 0.3f);
-        Add(new Foliage(FoliageKind.House, p, s, 2.6f * MathF.Min(1.05f, s), rng.Next(), yaw == 0 ? MathF.Tau : yaw)); // Dry holds the yaw a house is drawn at
+        float s = scale > 1.2f ? scale : scale * (0.85f + rng.NextSingle() * 0.3f);
+        Add(new Foliage(FoliageKind.House, p, s, 2.6f * (scale > 1.2f ? 1.2f : MathF.Min(1.05f, s)), rng.Next(), yaw == 0 ? MathF.Tau : yaw)); // Dry holds the yaw a house is drawn at
         return true;
     }
 
@@ -63,7 +66,7 @@ public sealed partial class Terrain
     void YardFence(Vector2 a, Vector2 b)
     {
         var m = (a + b) / 2;
-        if (RoadDist(a) > 4 && RoadDist(b) > 4 && RoadDist(m) > 4 && WaterDepth(a) == 0 && WaterDepth(b) == 0 && MathF.Abs(a.Y) < 28 && MathF.Abs(b.Y) < 28 && !House(m, 1.5f))
+        if (RoadDist(a) > 4 && RoadDist(b) > 4 && RoadDist(m) > 4 && !Rivers.Any(r => MathF.Min(r.Dist(m), MathF.Min(r.Dist(a), r.Dist(b))) < r.Width / 2 + 5) && WaterDepth(a) == 0 && WaterDepth(b) == 0 && MathF.Abs(a.Y) < 28 && MathF.Abs(b.Y) < 28 && !House(m, 1.5f))
             AddFeature(FeatureKind.Fence, a, b);
     }
 
@@ -105,6 +108,16 @@ public sealed partial class Terrain
                 }
                 break;
         }
+        // A barn or two on the edge, and a well in the middle of things.
+        for (int i = 0, barns = 0; i < 30 && barns < 2; i++)
+            if (BuildHouse(VillagePoint((rng.NextSingle() * 2 - 1) * villageRx, (rng.Next(2) * 2 - 1) * villageRz * (0.7f + 0.4f * rng.NextSingle())), along, rng, 1.4f)) barns++;
+        for (int i = 0; i < 20; i++)
+        {
+            var w = Plan == VillagePlan.Green ? VillagePoint(rng.NextSingle() * 6 - 3, rng.NextSingle() * 4 - 2) : VillagePoint(rng.NextSingle() * 24 - 12, (rng.Next(2) * 2 - 1) * 5.5f);
+            if (RoadDist(w) < 3 || WaterDepth(w) > 0 || Blocked(w, 2) || Rivers.Any(r => r.Dist(w) < r.Width / 2 + 5)) continue;
+            Add(new Foliage(FoliageKind.Well, w, 1.5f, 1.1f, rng.Next()));
+            break;
+        }
         // The fence round the village, broken by gaps for lanes.
         const int segs = 24;
         for (int i = 0; i < segs; i++)
@@ -131,17 +144,19 @@ public sealed partial class Terrain
             for (int i = 0; i < n; i++)
             {
                 var p = At(MathF.Cos(i * MathF.Tau / n) * 8, MathF.Sin(i * MathF.Tau / n) * 8);
-                float s = 1.1f + rng.NextSingle() * 0.8f;
-                if (rng.Next(5) > 0) Add(new Foliage(FoliageKind.Rock, p, s, 0.6f * s, rng.Next()));
+                float s = 0.85f + rng.NextSingle() * 0.5f;
+                if (rng.Next(6) > 0) Add(new Foliage(FoliageKind.Rock, p, s, 0.55f * s, rng.Next(), Menhir));
             }
         }
         else if (rng.Next(2) == 0) // a farmstead round its yard
         {
             BuildHouse(At(-6, 0), turn + MathHelper.PiOver2, rng, 1.05f);
-            BuildHouse(At(3, -7), turn, rng, 0.85f);
+            BuildHouse(At(3, -8), turn, rng, 1.4f); // the barn
+            if (!Blocked(At(1, 2), 1.5f) && WaterDepth(At(1, 2)) == 0) Add(new Foliage(FoliageKind.Well, At(1, 2), 1.4f, 1f, rng.Next()));
             if (rng.Next(2) == 0) BuildHouse(At(7, 5), turn + MathHelper.PiOver2, rng, 0.8f);
             YardFence(At(-8, 9), At(0, 9));
             YardFence(At(11, -8), At(11, 0));
+            YardFence(At(-11, -8), At(-11, 8));
         }
         else // an orchard in rows
             for (int i = -2; i <= 2; i++)

@@ -53,9 +53,9 @@ public sealed partial class Terrain
         }
         formHeight = Form switch
         {
-            Landform.Slope => 4 + rng.NextSingle() * 4, Landform.Valley => 4 + rng.NextSingle() * 4, Landform.Spur => 4 + rng.NextSingle() * 3,
-            Landform.Gully => 2 + rng.NextSingle() * 1.5f, Landform.Terraces => 2 + rng.NextSingle(), Landform.Dunes => 1.5f + rng.NextSingle() * 2,
-            Landform.Plateau => 4 + rng.NextSingle() * 4, Landform.Saddle => 5 + rng.NextSingle() * 3, _ => 0,
+            Landform.Slope => 7 + rng.NextSingle() * 5, Landform.Valley => 7 + rng.NextSingle() * 5, Landform.Spur => 8 + rng.NextSingle() * 4,
+            Landform.Gully => 2.5f + rng.NextSingle() * 1.5f, Landform.Terraces => 2.5f + rng.NextSingle(), Landform.Dunes => 3 + rng.NextSingle() * 2.5f,
+            Landform.Plateau => 6 + rng.NextSingle() * 4, Landform.Saddle => 7 + rng.NextSingle() * 3, _ => 0,
         };
         formWidth = Form switch
         {
@@ -82,11 +82,11 @@ public sealed partial class Terrain
                 return -formHeight * (1 - SmoothStep(2, formWidth, MathF.Abs(u))) * (1 - 0.8f * slump);
             case Landform.Terraces:
                 float step = u / formWidth;
-                return Math.Clamp(MathF.Floor(step) + SmoothStep(0.6f, 1, step - MathF.Floor(step)), -2, 2) * formHeight;
+                return Math.Clamp(MathF.Floor(step) + SmoothStep(0.75f, 1, step - MathF.Floor(step)), -2, 2) * formHeight;
             case Landform.Dunes:
                 float wave = MathF.Sin(u / formWidth * 2 + 2.5f * Noise(along * 0.02f, 5, Seed + 73));
                 return formHeight * (wave * 0.5f + 0.5f) * (0.5f + Noise(x * 0.015f, z * 0.015f, Seed + 74) * 0.5f + 0.25f);
-            case Landform.Plateau: return formHeight * SmoothStep(18 * s, 18 * s + formHeight * 4, u + 6 * Noise(along * 0.05f, 9, Seed + 75));
+            case Landform.Plateau: return formHeight * SmoothStep(18 * s, 18 * s + formHeight * 3.5f, u + 6 * Noise(along * 0.05f, 9, Seed + 75));
             case Landform.Saddle: // high at both ends of a line, low in the middle
                 return formHeight * SmoothStep(15 * s, 80 * s, MathF.Abs(along - formAt)) * MathF.Exp(-Sq(u / formWidth));
         }

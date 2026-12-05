@@ -270,7 +270,8 @@ void main()
         float sw = Noise2(vWorld.xz * 0.016 + 7.0) * 0.65 + Noise2(vWorld.xz * 0.045 + 1.0) * 0.35;
         float lush = Noise2(vWorld.xz * 0.028 + 13.0);
         float level = smoothstep(0.8, 0.95, n.y);
-        float own = 1.0 - smoothstep(0.55, 0.75, dot(albedo, vec3(0.3, 0.55, 0.15))); // snow and pale sand keep their own colour (WM3)
+        float greenish = smoothstep(-0.02, 0.05, albedo.g - albedo.r);
+        float own = greenish * (1.0 - smoothstep(0.55, 0.75, dot(albedo, vec3(0.3, 0.55, 0.15)))); // snow, sand and dry earth keep their own colour (WM3)
         albedo = mix(albedo, mix(albedo * vec3(0.82, 0.96, 0.8), albedo * vec3(1.14, 1.06, 0.7), smoothstep(0.32, 0.72, sw)), level * own);
         albedo *= 0.88 + 0.22 * smoothstep(0.2, 0.8, lush);
     }
@@ -297,15 +298,15 @@ void main()
             albedo = mix(albedo, mix(vec3(0.95, 0.88, 0.42), vec3(0.95, 0.95, 0.92), step(0.5, Hash2(floor(vWorld.xz * 12.0)))), fleck * 0.55 * feet);
         }
         float patch = Noise2(vWorld.xz * 0.35 + 3.0);
-        albedo = mix(albedo, albedo * vec3(1.1, 1.05, 0.78), smoothstep(0.6, 0.78, patch) * 0.7 * near);
-        albedo = mix(albedo, albedo * vec3(0.82, 0.95, 0.8), smoothstep(0.62, 0.8, 1.0 - patch) * 0.6 * near);
+        albedo = mix(albedo, albedo * vec3(1.1, 1.05, 0.78), smoothstep(0.6, 0.78, patch) * 0.7 * near * smoothstep(-0.02, 0.05, albedo.g - albedo.r));
+        albedo = mix(albedo, albedo * vec3(0.82, 0.95, 0.8), smoothstep(0.62, 0.8, 1.0 - patch) * 0.6 * near * smoothstep(-0.02, 0.05, albedo.g - albedo.r));
     }
     // The battlefield's own wear (WL6): bare, worn earth in patches and along sheep tracks, seen from any distance.
     if (Field.y > 0.5)
     {
         float worn = smoothstep(0.7, 0.8, Noise2(vWorld.xz * 0.045 + 21.0) * 0.75 + Noise2(vWorld.xz * 0.3) * 0.25);
         float track = (1.0 - smoothstep(0.0, 0.025, abs(Noise2(vWorld.xz * 0.012 + 5.0) - 0.5))) * smoothstep(0.4, 0.6, Noise2(vWorld.xz * 0.02 + 9.0));
-        albedo = mix(albedo, vec3(0.4, 0.34, 0.25) * (0.85 + 0.3 * Noise2(vWorld.xz * 1.7)), max(worn * 0.45, track * 0.4) * smoothstep(0.85, 0.97, n.y) * (1.0 - Look.x));
+        albedo = mix(albedo, mix(albedo * 0.8, vec3(0.4, 0.34, 0.25), smoothstep(-0.02, 0.05, albedo.g - albedo.r)) * (0.85 + 0.3 * Noise2(vWorld.xz * 1.7)), max(worn * 0.45, track * 0.4) * smoothstep(0.85, 0.97, n.y) * (1.0 - Look.x));
     }
     // Trampled earth where the fighting has been: bruised grass first, then churned mud, broken up so it is not a smooth stain.
     if (Field.y > 0.5)

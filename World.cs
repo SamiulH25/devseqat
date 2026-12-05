@@ -368,11 +368,16 @@ sealed partial class World : IDisposable
             GroundLook.Moss => Vector3.Lerp(c, new Vector3(0.17f, 0.25f, 0.2f) * (0.9f + 0.2f * n2), 0.88f), // dark blue-green moss (the light is warm: inputs run cool)
             GroundLook.Moor => Vector3.Lerp(Vector3.Lerp(c, new Vector3(0.42f, 0.37f, 0.3f), 0.78f), new Vector3(0.44f, 0.29f, 0.4f), 0.65f * Smooth(0.15f, 0.4f, 0.7f * n2 + 0.5f * n)), // brown moor, heather in drifts
             GroundLook.Frost => Vector3.Lerp(Vector3.Lerp(c, new Vector3(0.4f, 0.45f, 0.48f), 0.95f), new Vector3(0.82f, 0.88f, 1.0f),
-                Smooth(0.42f, 0.47f, 0.75f * Terrain.Noise(p.X * 0.21f, p.Y * 0.21f, s + 9) + 0.25f * n)), // lichen grey, old snow lying in small crisp patches
+                Smooth(0.15f, 0.7f, 0.5f * Terrain.Noise(p.X * 0.055f, p.Y * 0.055f, s + 9) + 0.5f * n)), // lichen grey, old snow lying in broad soft drifts
             GroundLook.Sand => Vector3.Lerp(c, new Vector3(0.72f, 0.63f, 0.47f) * (0.94f + 0.08f * n), 0.85f),
             GroundLook.Dry => Vector3.Lerp(c, new Vector3(0.62f, 0.56f, 0.38f), 0.7f),
             _ => c,
         };
+        if (t.RoadLines.Count == 0 && t.Wall == null) // a battlefield: bare breaks and lit crests, so its shape reads from above
+        {
+            c = Vector3.Lerp(c, new Vector3(0.5f, 0.42f, 0.3f), 0.65f * Smooth(0.2f, 0.42f, gradLen + 0.05f * n2));
+            c *= 0.9f + 0.22f * Smooth(-5, 9, baseH);
+        }
         float rd = t.RoadDist(p);
         if (t.RoadLines.Count > 0) c = Vector3.Lerp(c, new Vector3(0.5f, 0.47f, 0.33f), 0.45f * (1 - Smooth(2.6f, 6f + n2, rd))); // worn verges (the road itself is a ribbon)
         else c = Vector3.Lerp(c, new Vector3(0.56f, 0.47f, 0.34f), 1 - Smooth(1.8f, 3.4f + n2 * 0.6f, rd));   // road
@@ -796,6 +801,15 @@ sealed partial class World : IDisposable
     /// `dry`: the map's dry lands have warm sandstone, not grey rock (docs/archive/WORLD_DRESS.md).
     static void Rock(Mesh m, Vector3 b, float s, Random r, float dry = 0)
     {
+        if (dry == Terrain.Menhir) // a standing stone: tall, leaning a little, lichened at the head
+        {
+            var grey = Jitter(new Color(138, 136, 126), r, 0.1f);
+            var top = b + new Vector3((r.NextSingle() - 0.5f) * 0.4f, 2.5f * s, (r.NextSingle() - 0.5f) * 0.4f);
+            m.Tag = Vector2.Zero;
+            m.Frustum(b - Vector3.Up * 0.2f, top, 0.55f * s, 0.34f * s, 5, grey, r);
+            m.Blob(top, new Vector3(0.36f, 0.3f, 0.3f) * s, Color.Lerp(grey, new Color(150, 150, 100), 0.35f), r, 0.2f);
+            return;
+        }
         var stone = Jitter(Color.Lerp(new Color(128, 126, 122), new Color(182, 152, 110), dry), r, 0.12f);
         m.Tag = Vector2.Zero;
         m.Blob(b + Vector3.Up * 0.12f * s, new Vector3(1.0f, 0.62f, 0.85f) * s, stone, r, 0.28f);
@@ -1130,12 +1144,33 @@ sealed partial class World : IDisposable
         }
     }
 
-    static void TownHouse(Mesh m, Vector3 b, float s, Random r, float facing = 0)
+    /// A field village's house, one of several builds: thatched cottage, tiled timber frame, stone under slate, a tall house with
+    /// a lean-to; the big ones (scale over 1.15) are barns. The footprint stays inside what the sim holds solid.
+    void TownHouse(Mesh m, Vector3 b, float s, Random r, float facing = 0)
     {
         m.Tag = Vector2.Zero;
         float yaw = r.Next(4) * MathHelper.PiOver2;
         if (facing != 0) yaw = facing; // a field village's houses face their street
-        House(m, b, 4.5f * s, 3.4f * s, 2.8f * s, yaw, Jitter(new Color(204, 192, 166), r, 0.08f), Jitter(new Color(140, 74, 52), r, 0.1f));
+        var ax = new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw)); var az = new Vector3(-ax.Z, 0, ax.X);
+        if (s > 1.15f) // a barn: long, low, dark boards, deep thatch and great doors
+        {
+            House(m, b, 4.9f * s, 3.5f * s, 2.3f * s, yaw, Jitter(new Color(118, 92, 66), r, 0.08f), Jitter(Thatch, r, 0.1f));
+            m.Box(b + az * (1.77f * s), 1.9f * s, 0.12f, 2.0f * s, yaw, Jitter(new Color(70, 50, 34), r, 0.06f));
+            return;
+        }
+        switch (r.Next(4))
+        {
+            case 0: House(m, b, 4.3f * s, 3.2f * s, 2.1f * s, yaw, Jitter(Wattle, r, 0.1f), Jitter(Thatch, r, 0.12f)); break;
+            case 1: House(m, b, 4.5f * s, 3.4f * s, 2.8f * s, yaw, Jitter(new Color(204, 192, 166), r, 0.08f), Jitter(Tile, r, 0.12f)); break;
+            case 2: House(m, b, 4.8f * s, 3.1f * s, 2.4f * s, yaw, Jitter(Stone, r, 0.1f), Jitter(Slate, r, 0.1f)); break;
+            default:
+                House(m, b - ax * (0.5f * s), 3.4f * s, 3.3f * s, 3.7f * s, yaw, Jitter(new Color(188, 164, 128), r, 0.1f), Jitter(new Color(112, 78, 52), r, 0.12f));
+                House(m, b + ax * (1.9f * s), 1.6f * s, 2.6f * s, 1.6f * s, yaw, Jitter(Wattle, r, 0.1f), Jitter(Thatch, r, 0.1f));
+                break;
+        }
+        if (r.Next(2) == 0) Chimney(m, b, 3.4f * s, 2.6f * s, yaw);
+        if (r.Next(3) == 0) // a woodpile against the end wall
+            for (int i = 0; i < 4; i++) m.Box(b - az * (1.9f * s) + ax * ((i - 1.5f) * 0.45f), 0.4f, 0.5f, 0.55f - 0.08f * (i % 2), yaw, Jitter(new Color(128, 96, 62), r, 0.12f));
     }
 
     /// A tower house (HD5): a tall square keep under a pitched roof, a turret on one corner, and a low walled yard (barmkin)
@@ -1235,13 +1270,14 @@ sealed partial class World : IDisposable
             var p = new Vector2(MathF.Cos(a), MathF.Sin(a)) * d;
             if (t.RoadDist(p) < 2.6f) continue;
             if (t.Wall is { } fort && (fort.InsideOuter(p) || fort.InDitch(p) || Fortress.PolyDist(fort.OuterRing, p) < 6 + r.NextSingle() * 26)) continue; // trodden bare
+            if (t.Params.Look == GroundLook.Sand && r.Next(8) > 0) continue; // a rare dry tuft in the desert
             if (t.Params.Look != GroundLook.Green || t.Layout == FieldLayout.Shore) // no tufts on sand or in the sea; frost lets few through
                 if (t.GroundAt(p) is GroundKind.Sand or GroundKind.Water or GroundKind.Ford || t.Params.Look == GroundLook.Frost && r.Next(3) > 0) continue;
             var key = ((int)MathF.Floor(p.X / 48), (int)MathF.Floor(p.Y / 48));
             if (!buckets.TryGetValue(key, out var gm)) buckets[key] = gm = new Mesh();
             var ground = GroundColor(p);
             var baseCol = new Color(ground * 0.78f);
-            var tip = new Color(Vector3.Lerp(ground, new Vector3(0.62f, 0.72f, 0.36f), 0.5f));
+            var tip = new Color(Vector3.Lerp(ground, ground.Y > ground.X ? new Vector3(0.62f, 0.72f, 0.36f) : ground * 1.25f, 0.5f));
             int tufts = 2 + r.Next(3);
             for (int c = 0; c < tufts; c++)
             {

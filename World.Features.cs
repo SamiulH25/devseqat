@@ -30,17 +30,24 @@ sealed partial class World
                     if (rng.Next(9) == 0) continue;
                     var p = f.A + d * s + n * ((rng.NextSingle() - 0.5f) * 0.28f);
                     var at = new Vector3(p.X, t.Height(p) - 0.3f, p.Y);
-                    m.Box(at, 1.1f + rng.NextSingle() * 0.7f, 0.85f + rng.NextSingle() * 0.45f, f.Height + 0.15f + rng.NextSingle() * 0.5f, yaw + (rng.NextSingle() - 0.5f) * 0.45f, Jitter(HedgeLeaf, rng, 0.12f));
+                    // A knot of rounded growth, uneven at the top, with a darker foot.
+                    float h = f.Height + rng.NextSingle() * 0.55f;
+                    m.Blob(at + Vector3.Up * (0.3f + h * 0.45f), new Vector3(0.8f, h * 0.55f, 0.7f), Jitter(HedgeLeaf, rng, 0.16f), rng, 0.28f);
+                    m.Blob(at + Vector3.Up * (0.3f + h * (0.75f + 0.2f * rng.NextSingle())) + new Vector3(n.X, 0, n.Y) * ((rng.NextSingle() - 0.5f) * 0.5f),
+                        new Vector3(0.45f, 0.38f, 0.45f), Jitter(Color.Lerp(HedgeLeaf, new Color(110, 140, 56), 0.4f), rng, 0.12f), rng, 0.35f);
                 }
             }
             else if (f.Kind == FeatureKind.Wall)
             {
-                // Rough stones laid in a run, capped with a row of smaller ones.
-                for (float s = 0.4f; s < len; s += 0.75f)
+                // Dry stone: two courses of uneven rounded stones, the odd one fallen at the foot.
+                var side = new Vector3(-d.Y, 0, d.X);
+                for (float s = 0.3f; s < len; s += 0.55f)
                 {
-                    float w = 0.7f + rng.NextSingle() * 0.25f, h = f.Height - 0.3f + rng.NextSingle() * 0.2f;
-                    m.Box(At(s, -0.25f), 0.85f, w, h + 0.25f, yaw + (rng.NextSingle() - 0.5f) * 0.2f, Jitter(DryStone, rng, 0.1f));
-                    m.Box(At(s, h), 0.5f, w * 0.7f, 0.22f, yaw + (rng.NextSingle() - 0.5f) * 0.5f, Jitter(DryStone, rng, 0.14f));
+                    for (int k = -1; k <= 1; k += 2)
+                        m.Blob(At(s + k * 0.1f, 0.22f) + side * (k * 0.14f), new Vector3(0.34f, 0.3f, 0.3f), Jitter(DryStone, rng, 0.14f), rng, 0.3f);
+                    m.Blob(At(s + 0.27f, f.Height * 0.55f), new Vector3(0.36f, 0.24f, 0.32f), Jitter(DryStone, rng, 0.14f), rng, 0.3f);
+                    if (rng.Next(3) > 0) m.Blob(At(s, f.Height * 0.86f), new Vector3(0.27f, 0.19f, 0.25f), Jitter(Color.Lerp(DryStone, new Color(120, 128, 84), 0.25f), rng, 0.14f), rng, 0.35f);
+                    if (rng.Next(7) == 0) m.Blob(At(s, 0.08f) + side * ((rng.Next(2) * 2 - 1) * 0.55f), new Vector3(0.22f, 0.15f, 0.2f), Jitter(DryStone, rng, 0.14f), rng, 0.35f);
                 }
             }
             else

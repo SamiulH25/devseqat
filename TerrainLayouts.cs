@@ -74,7 +74,7 @@ public sealed partial class Terrain
                 passX = rng.NextSingle() * 16 - 8;
                 passFloor = (52 + rng.NextSingle() * 6) * p.Scale;
                 passTilt = rng.NextSingle() * 0.4f - 0.2f;
-                passH = (9 + rng.NextSingle() * 4) * MathF.Max(1, p.HillHeight * 0.7f);
+                passH = (13 + rng.NextSingle() * 5) * MathF.Max(1, p.HillHeight * 0.7f);
                 break;
             case FieldLayout.Village:
                 ShapeVillage(rng);
@@ -120,7 +120,7 @@ public sealed partial class Terrain
     float LayoutHeight(float x, float z)
     {
         if (Layout == FieldLayout.Pass)
-            return passH * SmoothStep(passFloor, passFloor * 1.8f, MathF.Abs(x - passX - z * passTilt - MathF.Sin(z * 0.02f) * 6)) * (0.8f + 0.2f * Noise(x * 0.03f, z * 0.03f, Seed + 42));
+            return passH * SmoothStep(passFloor, passFloor * 1.7f, MathF.Abs(x - passX - z * passTilt - MathF.Sin(z * 0.02f) * 6)) * (0.8f + 0.2f * Noise(x * 0.03f, z * 0.03f, Seed + 42));
         if (Layout == FieldLayout.Village) // the village sits on a gentle rise, levelled for its houses
         {
             float v = InVillage(new Vector2(x, z));
