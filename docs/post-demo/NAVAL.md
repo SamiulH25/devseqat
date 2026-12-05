@@ -501,6 +501,28 @@ Shores: - [x] 22 jetties with steps, moored skiffs, cranes, folk, round bollards
 face is still a straight line) - [x] 23 surf on shores and rocks, rocks and driftwood on the tide line, broken skerries with marram
 (the trees are the land battles' own and unchanged)
 
+### The audit loop (2026-12-05, owner: loop until the Sonnet audit gives 8/10): stopped short
+
+The same prompt each round, rating the pre-audit stills (ORIGINAL) beside the current ones (NEW), 47 each.
+The auditor was never told the target or earlier scores. Overall out of 10:
+
+| round | original | new | commits |
+|---|---|---|---|
+| 1 | 4.5 | 4.8 | `daeca206`, `923ce0b4` and the round 1 work after it |
+| 2 | 4.5 | 5.5 | `24ef6609` |
+| 3 (committed as "round 3") | 3.8 | 4.5 | `f6dce909` |
+
+Stopped: the same original stills scored 3.8 to 4.5 between runs, so the gain over them (+0.3, +1.0, +0.7) shows no climb, and 8
+is not reachable by this kind of fix. **The ticks in the audit list above overstate what was done**: boarding, ramming,
+night and the orders framing are not fixed. What the auditor still ranks worst, and what each needs:
+
+- Boarding: men mid-leap, duels along the rail, falls overboard. New animation, and probably sim changes.
+- Ramming and damage: the hull splitting, listing and flooding; splinters in place of cube spray.
+- Ships: curved hulls, narrow stairs, less tiled decks. A remodel, not a parameter change.
+- Crews: loose ranks, men at oars and sheets, clearer team colour.
+- Smaller bugs: gaps in the team outlines, oar blades not reading, hard-edged dark shapes in the water,
+  the harbour mole crowding the enemy cogs (check: may be perspective), ship tags over the HUD.
+
 ## NV6. Your fleet on the map
 
 - `ShipRecord` (name, hull, hp, upgrades, where, whose, story) in the save; old saves load with none, so no version bump.
