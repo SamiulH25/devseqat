@@ -240,7 +240,7 @@ public partial class Battle
     }
 
     /// A man in mail or plate sinks; a lighter one swims, and a friendly ship close by pulls him out (alive, out of the fight).
-    void LoseOverboard(Unit u)
+    internal void LoseOverboard(Unit u)
     {
         Overboard++;
         u.Overboard = true;
@@ -252,8 +252,20 @@ public partial class Battle
             PulledOut++;
             return;
         }
+        if (u.Team == 0 && u.SoldierId != 0 && Player.Active && u != Player && Vector2.Distance(Player.Pos, u.Pos) < ReachOver)
+        {
+            u.Fled = true;
+            PulledOut++;
+            Log($"You catch {NameOf(u)} by the collar and haul him back.");
+            Speak(u, "man_saved");
+            PlayerHit = ("YOU HAUL HIM BACK", Time);
+            return;
+        }
         FellDead(u);
     }
+
+    /// How near you must be to catch a named man going over, whatever he wears.
+    public const float ReachOver = 4;
 
     /// Dead with no blow struck: drowned, or taken by an engine's shot.
     void FellDead(Unit u)

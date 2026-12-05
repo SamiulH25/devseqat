@@ -74,6 +74,8 @@ public sealed class Settings
     public bool ToggleFieldCommand;
     /// Hide the subtle mid-left [Left Ctrl] Command Mode / [Left Alt] Info Mode hint tag in combat.
     public bool HideControlHints;
+    /// At sea, hold the camera level against the swell.
+    public bool SteadySea;
     public Difficulty Difficulty = Difficulty.Normal;
     /// Most men on a battlefield at once, both sides together (the rest wait as reinforcements).
     public int BattleSize = 1500;

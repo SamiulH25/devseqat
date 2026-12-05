@@ -123,7 +123,7 @@ public partial class Battle
     }
 
     /// Move a hull and everything aboard it: positions turn about her, directions turn with her.
-    /// shortcut: units and companies only; arrows in the ground, standards, spell fields, engines and ring places come with NV1.
+    /// Spell fields and standards lying on her go with her; arrows stuck in her are the screen's (BattleScreen.Arrows.cs).
     internal void Carry(Vessel v, Vector2 to, float yaw)
     {
         var from = v.Pos;
@@ -138,6 +138,10 @@ public partial class Battle
             s.Center = P(s.Center);
             s.Front = D(s.Front); s.FrameFront = D(s.FrameFront);
         }
+        foreach (var f in Fields)
+            if (v.Contains(f.Pos)) f.Pos = P(f.Pos);
+        if (BannerPos != default && v.Contains(BannerPos)) BannerPos = P(BannerPos);
+        if (FoeStandard.Down && v.Contains(FoeStandard.Pos)) FoeStandard.Pos = P(FoeStandard.Pos);
         foreach (var u in Units)
         {
             if (u.Vessel != v) continue;

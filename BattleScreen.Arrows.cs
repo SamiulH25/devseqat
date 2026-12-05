@@ -10,7 +10,16 @@ namespace Ironfield;
 sealed partial class BattleScreen
 {
     /// An arrow standing where it fell: the point in the ground, the way it came down, what it was and whose.
-    readonly record struct Landed(Vector3 At, Vector3 Dir, Grip Kind, int Palette, float Time);
+    readonly record struct Landed(Vector3 At, Vector3 Dir, Grip Kind, int Palette, float Time, Vessel? On = null, (int, int) Cell = default);
+
+    /// Where a standing arrow is now: one stuck in a deck rides with the ship (kept in her own measure).
+    static Landed Now(Landed l)
+    {
+        if (l.On is not { } v) return l;
+        var p = v.World(new(l.At.X, l.At.Z));
+        var d = Vessel.Rotate(new(l.Dir.X, l.Dir.Z), v.Yaw);
+        return l with { At = new(p.X, v.DeckHeight(p) + l.At.Y, p.Y), Dir = new(d.X, l.Dir.Y, d.Y) };
+    }
 
     readonly List<Landed> landed = new();
     readonly HashSet<Projectile> seenLanding = new();
@@ -39,8 +48,17 @@ sealed partial class BattleScreen
             if (n < LandedPerCell) // a thick fall reads as a thicket, not a mat
             {
                 landedIn[cell] = n + 1;
-                landed.Add(new Landed(a.Pos, dir, a.Kind, a.Shooter.Palette, battle.Time));
-                if (landed.Count > LandedCap) { var old = landed[0]; landed.RemoveAt(0); var oc = ((int)MathF.Floor(old.At.X / LandedCell), (int)MathF.Floor(old.At.Z / LandedCell)); landedIn[oc] = Math.Max(0, landedIn.GetValueOrDefault(oc) - 1); }
+                var mark = new Landed(a.Pos, dir, a.Kind, a.Shooter.Palette, battle.Time, Cell: cell);
+                if (battle.AtSea)
+                {
+                    var at = new Vector2(a.Pos.X, a.Pos.Z);
+                    if (battle.VesselAt(at) is not { } v) continue; // into the sea, and gone
+                    var local = v.Local(at);
+                    var flat = Vessel.Rotate(new(dir.X, dir.Z), -v.Yaw);
+                    mark = mark with { At = new(local.X, a.Pos.Y - v.DeckHeight(at), local.Y), Dir = new(flat.X, dir.Y, flat.Y), On = v };
+                }
+                landed.Add(mark);
+                if (landed.Count > LandedCap) { var old = landed[0]; landed.RemoveAt(0); var oc = old.Cell; landedIn[oc] = Math.Max(0, landedIn.GetValueOrDefault(oc) - 1); }
             }
             if (quality != Quality.Low) Puff(new Vector2(a.Pos.X, a.Pos.Z));
         }
@@ -88,8 +106,10 @@ sealed partial class BattleScreen
             if (do3D && puppet3D != null) puppet3D.DrawMissile(a.Pos, a.Pos - dir * len, a.Kind, a.Shooter.Palette);
             else puppet.Missile(a.Pos, a.Pos - dir * len, part, thick, Style.Sides[Math.Clamp(a.Shooter.Palette, 0, Style.Sides.Length - 1)].Cloth);
         }
-        foreach (var l in landed)
+        foreach (var stuck in landed)
         {
+            if (stuck.On is { Afloat: false }) continue;
+            var l = Now(stuck);
             if (Vector2.DistanceSquared(new Vector2(l.At.X, l.At.Z), eye2) > near2) continue;
             var (part, len, thick) = MissileLook(l.Kind);
             float embed = 0.16f + Ease.Hash((int)(l.At.X * 197 + l.At.Z * 503)) * 0.22f;
@@ -119,8 +139,10 @@ sealed partial class BattleScreen
             if (!sprite) { Line(a.Pos, a.Pos - dir * 0.14f, ArrowHead); Line(a.Pos - dir * 0.14f, a.Pos - dir * (len + 0.9f), ArrowStreak); } // far: a bright head and compact streak
             else Line(a.Pos - dir * len, a.Pos - dir * (len + 0.35f), ArrowStreak); // subtle tail flicker behind near sprite arrows
         }
-        foreach (var l in landed)
+        foreach (var stuck in landed)
         {
+            if (stuck.On is { Afloat: false }) continue;
+            var l = Now(stuck);
             if (Vector2.DistanceSquared(new Vector2(l.At.X, l.At.Z), eye2) <= near2) continue;
             float len = MissileLook(l.Kind).Len * 0.6f;
             Line(l.At, l.At - l.Dir * len, ArrowColor);

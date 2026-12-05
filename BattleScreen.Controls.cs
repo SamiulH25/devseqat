@@ -618,7 +618,7 @@ partial class BattleScreen
         }
         else
         {
-            const float w = 14f;
+            float w = battle.AtSea && Settings.Current.SteadySea ? 1.2f : 14f; // steadied, the view drifts over the swell
             float acc = w * w * (targetY - camFocusY) - 2f * w * camFocusYVel;
             camFocusYVel += acc * dt;
             camFocusY += camFocusYVel * dt;
@@ -631,7 +631,7 @@ partial class BattleScreen
         var fieldFocus = new Vector3(p.X, camFocusY, p.Y) + shoulder + fpFwd;
         if (Sailing && p == battle.Player.Pos && battle.Player.Vessel is { } ship) {
             var ahead = ship.World(new(ship.HalfLength * 0.45f, 0)) + new Vector2(-MathF.Sin(yaw), MathF.Cos(yaw)) * (ship.HalfBeam + 2);
-            fieldFocus = new Vector3(ahead.X, ship.DeckHeight(ship.Pos) + 3.5f, ahead.Y);
+            fieldFocus = new Vector3(ahead.X, (Settings.Current.SteadySea ? ship.DeckY : ship.DeckHeight(ship.Pos)) + 3.5f, ahead.Y);
         }
         var cmdFocus = new Vector3(camFocus.X, t.Height(camFocus) + filmLift, camFocus.Y);
         float k = MathHelper.SmoothStep(0, 1, blend);

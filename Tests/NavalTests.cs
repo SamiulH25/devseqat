@@ -364,6 +364,22 @@ public static partial class SelfTest
         Check(v.DeckHeight(v.World(new(v.HalfLength, 0))) < v.DeckHeight(v.World(new(-v.HalfLength, 0))) - 1, "a sinking ship goes down by the bow");
     }
 
+    static void SeaCatchesAndCarries()
+    {
+        var (b, a, _) = SeaFight(5, 0, false);
+        var man = b.Units.First(u => u.Team == 0 && !u.IsPlayer && u.Vessel == a && u.Type.Coat is CoatKind.Mail or CoatKind.Plate or CoatKind.Scale
+            || u.Team == 0 && !u.IsPlayer && u.Vessel == a);
+        man.SoldierId = 77;
+        b.Player.Pos = man.Pos + new Vector2(1, 0);
+        b.LoseOverboard(man);
+        Check(!man.Dead && man.Fled, "your named man going over beside you is hauled back");
+        var f = new Field { Pos = a.Pos + new Vector2(2, 0), Radius = 3, Until = 100, By = b.Player };
+        b.Fields.Add(f);
+        var was = a.Local(f.Pos);
+        b.Carry(a, a.Pos + new Vector2(9, 4), a.Yaw + 0.5f);
+        Check(Vector2.Distance(a.Local(f.Pos), was) < 0.01f, "a spell on her deck goes with her");
+    }
+
     static void SeaKnocksHeard()
     {
         (int Knocks, List<Cue> Heard) Run(Battle b, Battle.SeaKnockKind kind, float seconds, Action? each = null)

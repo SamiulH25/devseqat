@@ -120,6 +120,7 @@ sealed partial class SettingsScreen
         Pick("MOTION BLUR", "SMEARS THE PICTURE AS YOU TURN. NEEDS HIGH OR MEDIUM GRAPHICS.", s => s.MotionBlur, v => S.MotionBlur = v, (0, "OFF"), (0.35f, "LOW"), (0.65f, "MEDIUM"), (1, "HIGH")),
         Pick("HEAD BOB", "THE HEAD MOVES WITH THE STRIDE, IN FIRST PERSON.", s => s.HeadBob, v => S.HeadBob = v, (0, "OFF"), (0.5f, "SOFT"), (1, "FULL")),
         Pick("CAMERA SHAKE", "THE KICK OF THE CAMERA WHEN BLOWS LAND.", s => s.CameraShake, v => S.CameraShake = v, (0, "OFF"), (0.5f, "SOFT"), (1, "FULL")),
+        On("STEADY SEA VIEW", "AT SEA THE CAMERA DOES NOT RIDE UP AND DOWN WITH THE SWELL.", s => s.SteadySea, v => S.SteadySea = v),
         On("SPEED AND CHARGE ZOOM", "THE VIEW WIDENS AT A RUN AND CLOSES ON A CHARGED BLOW OR DRAWN BOW.", s => s.FovEffects, v => S.FovEffects = v),
         Head("IMPACT"),
         On("HIT PAUSE", "THE MOMENT HOLDS FOR A BREATH WHEN YOUR BLOW LANDS.", s => s.HitPause, v => S.HitPause = v),

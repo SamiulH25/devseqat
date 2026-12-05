@@ -468,7 +468,7 @@ Tick each when built, tested, looked at and committed.
 - [x] Sail devices (the company's arms), figureheads (her banner's finial), torn sails, night lanterns
 - [x] List by damage, sinking by the bow (`Vessel.Ride`, test `SeaListsAndSinks`)
 - [x] Oar drum (`Cue.OarStroke`), sail crack, open-sea bed by swell (`Bed.Swell`), sea score `battle_sea.json`
-- [ ] Steady camera setting; named man overboard rescue; arrows, spell fields and standards carried with a hull
+- [x] STEADY SEA VIEW setting; your named man caught at the rail (`ReachOver`); stuck arrows, spell fields and standards ride with the hull (test `SeaCatchesAndCarries`). Arrows in the air are not carried, which is right
 - [ ] Crewed deck engines and mantlets
 - [ ] Raised castle decks and stairs
 - [ ] Squadrons
