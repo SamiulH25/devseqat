@@ -353,8 +353,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Arrows.cs (183 lines)
 - **BattleScreen** (class, L10): Landed:13, Now:16, ResetArrows:34, TrackArrows:38, Steep:69, Puff:79, DrawMissiles:96, MissileLines:123, DrawArrowRibbons:153
 
-## BattleScreen.Boarding.cs (237 lines)
-- **BattleScreen** (class, L8): DrawBoarding:18, NewBoard:40, Slam:55, Arch:68, BoardingLift:71, Scrum:89, Gangboard:112, Slab3D:150, Rope3D:171, RailPoint:184, Grapnels:193, Lines:231
+## BattleScreen.Boarding.cs (254 lines)
+- **BattleScreen** (class, L8): DrawBoarding:18, TeamFeet:40, NewBoard:57, Slam:72, Arch:85, BoardingLift:88, Scrum:106, Gangboard:129, Slab3D:167, Rope3D:188, RailPoint:201, Grapnels:210, Lines:248
 
 ## BattleScreen.Bot.cs (226 lines)
 - **BattleScreen** (class, L9): Bot:17, BotPick:31, BotLook:46, BotFoot:56, BotRide:96, BotBow:120, BotClash:132, BotMiddle:142, BotFront:164, ClipJoin:174, BotTrack:184, ClipView:191, ClipFight:208, ClipClose:211, ClipState:224
@@ -439,8 +439,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (282 lines)
 - **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, Painted:180, SailDevice:191, Lantern:221, Lamp:227, MastLanternAt:236, LanternAt:242, Cloth3D:249, Spar:262
 
-## BattleScreen.Sea.cs (318 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:62, DrawSea3D:76, InView:94, Hulls3D:100, Hull3D:117, Scars3D:134, Stairs3D:198, Flight:204, DrawMounts:246, OarBeat:286, SeaClose:299, SeaScene:308
+## BattleScreen.Sea.cs (320 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:62, DrawSea3D:76, InView:94, Hulls3D:100, Hull3D:117, Scars3D:136, Stairs3D:200, Flight:206, DrawMounts:248, OarBeat:288, SeaClose:301, SeaScene:310
 
 ## BattleScreen.SeaFx.cs (283 lines)
 - **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:195, RamStruck:206, Mist:209, Throw:212, DrawFlotsam:225, DrawRings:261

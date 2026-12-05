@@ -6,7 +6,7 @@ namespace Ironfield;
 /// she is hooked or has struck, and those a ram or a sweep took are left as splintered stubs.
 sealed partial class BattleScreen
 {
-    static readonly Color LoomCol = new(112, 82, 52, 0), BladeCol = new(86, 60, 40, 0), StubCol = new(214, 188, 138, 0);
+    static readonly Color LoomCol = new(112, 82, 52, 0), BladeCol = new(150, 108, 68, 0), StubCol = new(214, 188, 138, 0);
 
     void Oars3D(Vessel v, Sea sea)
     {
@@ -34,7 +34,7 @@ sealed partial class BattleScreen
                 float swing = MathF.Sin(beat) * 1.1f * way, lift = MathF.Max(0, MathF.Cos(beat)) * 0.55f * way;
                 var at = v.World(new(x - 1.5f * (1 - way) + swing, k * (half + 3.4f)));
                 float water = sea.Height(at, battle.Time);
-                var tip = new Vector3(at.X, water - 0.45f + lift, at.Y);
+                var tip = new Vector3(at.X, water + 0.18f - 0.6f * way + lift, at.Y);
                 var neck = Vector3.Lerp(from, tip, 0.68f);
                 Beam3D(from - (neck - from) * 0.1f, neck, 0.06f, LoomCol);
                 // the blade: a broad flat board set on edge, its end under the water on the pull

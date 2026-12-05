@@ -19,6 +19,7 @@ sealed partial class BattleScreen
     {
         if (boardedFor != battle) { boardedFor = battle; boards.Clear(); hooksThrown.Clear(); hooksHome.Clear(); scrumAt.Clear(); }
         foreach (var (a, b, t) in battle.Grapplings) Grapnels(a, b, t);
+        TeamFeet();
         // a pair let go may be hooked again
         hooksThrown.RemoveWhere(h => !battle.Grappled(h.Item1, h.Item2));
         hooksHome.RemoveWhere(h => !battle.Grappled(h.Item1, h.Item2));
@@ -32,6 +33,22 @@ sealed partial class BattleScreen
             if (!s.Down && age >= BoardFall) { boards[p] = (s.From, true); Slam(p, sea); }
             Gangboard(p, age);
             if (s.Down) Scrum(p, sea);
+        }
+    }
+
+    /// A small ring in his side's colour under each man of two crews that share a way across: steel looks like steel.
+    void TeamFeet()
+    {
+        foreach (var u in battle.Units)
+        {
+            if (!u.Active || u.Vessel is not { } v || !battle.Planks.Any(p => !p.Broken && (p.A == v || p.B == v))) continue;
+            var col = Style.Sides[battle.Options.Palette[u.Team]].Ui;
+            Vector3 At(float a)
+            {
+                var p = u.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * 0.45f;
+                return new(p.X, battle.Terrain.Height(p) + 0.07f, p.Y);
+            }
+            for (int i = 0; i < 8; i++) Beam3D(At(i * MathF.Tau / 8), At((i + 1) * MathF.Tau / 8), 0.045f, new Color(col.R, col.G, col.B, (byte)0));
         }
     }
 

@@ -29,8 +29,8 @@ sealed partial class BattleScreen
             var n = new Vector3(h - sea.Height(p + new Vector2(0.5f, 0), battle.Time), 0.5f, h - sea.Height(p + new Vector2(0, 0.5f), battle.Time));
             var col = SeaCol;
             float foam = MathHelper.Clamp((h / amp - 0.9f) * 0.9f, 0, 0.6f); // the crests break white
-            if (shoreLand != null && MathF.Abs(x) < 260 && MathF.Abs(z) < 260 && shoreLand.Height(p) is var land && land > -1.3f)
-                foam = MathF.Max(foam, MathHelper.Clamp((land + 1.3f) * 0.7f, 0, 0.9f) * (0.8f + 0.2f * MathF.Sin(battle.Time * 1.3f + x * 0.21f + z * 0.17f))); // surf, breathing
+            if (shoreLand != null && MathF.Abs(x) < 260 && MathF.Abs(z) < 260 && shoreLand.Height(p) is var land && land > -2.4f)
+                foam = MathF.Max(foam, MathHelper.Clamp((land + 2.4f) * 0.45f, 0, 0.9f) * (0.8f + 0.2f * MathF.Sin(battle.Time * 1.3f + x * 0.21f + z * 0.17f))); // surf, breathing
             col.A = (byte)(255 * (1 - foam));
             return new(new Vector3(x, h, z), Vector3.Normalize(n), col, uv);
         }
@@ -119,12 +119,14 @@ sealed partial class BattleScreen
         var side = Style.Sides[battle.Options.Palette[v.Team]].Ui;
         Vector2 ahead = v.Forward, across = v.World(new(0, 1)) - v.Pos;
         float level = v.Heave, pitch = (v.DeckHeight(v.World(new(1, 0))) - v.DeckHeight(v.Pos)), roll = v.DeckHeight(v.World(new(0, 1))) - v.DeckHeight(v.Pos);
+        float moon = 1 + Sky.Night * 0.8f; // tarred timber catches the moon, or a hull is lost in the water
         foreach (ref readonly var m in verts.AsSpan())
         {
             // model: x across, y up from the water, z toward the bow
             var p = v.Pos + ahead * m.Pos.Z + across * m.Pos.X;
             var n = new Vector3(ahead.X * m.Norm.Z + across.X * m.Norm.X, m.Norm.Y, ahead.Y * m.Norm.Z + across.Y * m.Norm.X);
             var col = m.MatId == 1 ? new Color(side.R * m.R / 255, side.G * m.G / 255, side.B * m.B / 255) : new Color(m.R, m.G, m.B);
+            if (moon > 1) col = new Color(MathF.Min(1, col.R / 255f * moon), MathF.Min(1, col.G / 255f * moon), MathF.Min(1, col.B / 255f * (moon + 0.1f)));
             col.A = (byte)(m.MatId == 2 ? 9 : 0); // the shader's pattern (none) and how metal
             into[at++] = new VertexPNCT(new(p.X, m.Pos.Y + level + pitch * m.Pos.Z + roll * m.Pos.X, p.Y), n, col, new Vector2(m.U, m.V));
         }
