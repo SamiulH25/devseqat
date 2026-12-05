@@ -19,6 +19,7 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 
 | Plan | Open | Size | Notes |
 |---|---|---|---|
+| [`pre-demo/BATTLEFIELDS.md`](pre-demo/BATTLEFIELDS.md) | BF0-BF8: field images and measures, field checks, layered generator, landforms, lines at any angle, real villages and sites, map-true fields, AI and balance | large | Owner's brief 2026-12-05. Nothing built. Two open questions at its end |
 | [`pre-demo/THIRD_PERSON.md`](pre-demo/THIRD_PERSON.md) | TP0-TP6: captures, contact, weight, blow paths, camera, detail and saddle, soldiers | large | Built 2026-12-02; awaiting the owner's call. Left: crossbow span, javelin and lance paths; the Wayland-black anim sheet |
 | [`pre-demo/PATHS.md`](pre-demo/PATHS.md) | Aura and magic as paths: built; left: delete the old form files, balance passes, item and creator hooks | large | Built 2026-12-02 |
 | [`pre-demo/EVENTS.md`](pre-demo/EVENTS.md) | EV0-EV7: storylet format and cast, the director (moments, weights, pacing, forced queue), checks and outcome pages, the parchment book, port of code-raised events, vignettes, new content | large | Owner's brief 2026-11-22. Nothing built. Old `Data/events.json` set to be dropped. Three open questions at the end |

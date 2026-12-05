@@ -115,6 +115,13 @@ if (args.Contains("--tiers"))
     Ironfield.BalanceReport.Tiers(n > 0 ? n : 3, rest.FirstOrDefault(a => !int.TryParse(a, out _)) ?? "");
     return;
 }
+if (args.Contains("--fields"))
+{
+    var rest = args.SkipWhile(a => a != "--fields").Skip(1).ToArray();
+    int n = rest.Select(a => int.TryParse(a, out var v) ? v : 0).FirstOrDefault(v => v > 0);
+    Ironfield.FieldDump.Run(rest.Length > 0 ? rest[0] : "fields", rest.Skip(1).FirstOrDefault(a => !int.TryParse(a, out _)), n > 0 ? n : 8);
+    return;
+}
 if (args.Contains("--grounds"))
 {
     int n = args.SkipWhile(a => a != "--grounds").Skip(1).Select(a => int.TryParse(a, out var v) ? v : 0).FirstOrDefault();

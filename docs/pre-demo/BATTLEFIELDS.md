@@ -1,0 +1,99 @@
+# Battlefields: variety and consistency (BF0-BF8)
+
+Owner's brief 2026-12-05: villages, hills, everything feels the same; the battle fields need more variety and more
+consistency. BF0-BF1 built (see "As built"); BF2-BF8 open.
+
+## What is wrong now
+
+- One skeleton for every field: the same noise frequencies, calmed in the middle, with a rim 14-24 m high all round
+  (`Terrain.RawHeight`).
+- The fighting ground is empty: `Terrain.Core` bars trees and boulders from a central box about 100 x 180 m.
+- Two woods flank the middle on nearly every field (`PlaceFoliage`).
+- Roads, rivers, ridges and hedge fronts all run along X, parallel to the lines.
+- One `FieldLayout` a field; they cannot be combined. Steppe, Tundra and Lists have none.
+- Villages are at most 10 houses in a 60 x 26 m ellipse with a broken fence.
+- The map gives only flags (kind, road near, river near, village near); directions are dropped.
+- The seed mixes the hour and the enemy's id, so one spot is a different field each visit.
+
+## Aims
+
+1. **Variety:** two fields of one kind of country are told apart at a glance and played differently.
+2. **True to the map:** the same spot is the same ground, with its road, river, woods and slopes lying as the map shows
+   them, turned by the way the armies approach.
+3. **Fair and sound:** every field passes the same checks: both sides can deploy, a way to each other exists, no side is
+   handed the ground unless it chose it.
+
+## Design
+
+A field is built from four layers, described by a `FieldSpec` (headless data, kept in `TerrainParams` so replays carry it):
+
+| Layer | Holds | Examples |
+|---|---|---|
+| Landform | the heights, one main form and maybe a minor one, at any angle | flat, rolling, valley, ridge, spur, plateau edge, slope, saddle, gully, terraces, dunes |
+| Lines | polylines crossing the field | river, stream, road, crossroads, sunken lane, stone wall, hedge, ditch, dyke |
+| Sites | placed groups that sit on the landform and face the lines | street village, green village, farmstead, mill, chapel, ruins, orchard, quarry, standing stones, abandoned camp |
+| Cover | patches, allowed into the middle within limits | copse, wood edge, scrub, crops, boulder field, bog, snow drift |
+
+- **Geography** comes from `Rng.Mix(world seed, map cell)`; weather, season and wetness stay as now.
+- **Approach:** the field is rotated so each side comes from the way it marched; deployment stays at -Z / +Z, the land turns.
+- **Choosing:** `Lands.All` lists, per kind of country, the weighted landforms, sites and cover it may use.
+- **Checks** (run on every generated field, retry with the next sub-seed): flat enough ground to deploy both sides; a
+  walkable way between them; open frontage at least a set share of the battle line; no house, wall or deep water in a
+  deployment zone; height and cover difference between the halves within a limit, except for the chooser's edge.
+
+## Phases
+
+Each phase ends with `tools/check.sh` green, field images looked at, docs updated and a commit. Any change to generation
+bumps `Terrain.Version` (old replays are then refused).
+
+- **BF0 Look and measure.** `--fields out/ [ground] [seeds]`: headless top-down PNGs (height shading, ground kinds,
+  features, deployment zones) and `fields.csv` (relief, cover share in the middle, open frontage, houses, difference
+  between halves, likeness between seeds). Baseline of today's fields, plus a few in-battle shots. No game changes.
+- **BF1 The field checks.** `TerrainChecks` with the rules above as one self-test over many seeds and every preset;
+  record what today's generator fails.
+- **BF2 FieldSpec and the builder.** Split generation into landform, lines, sites, cover; the 12 layouts become specs
+  that give the same fields as now (checked by a height and ground checksum). Behaviour unchanged.
+- **BF3 Landforms.** New forms at any angle and the rim replaced: horizon shaped by the landform, open on some sides,
+  noise frequencies and strength set per kind of country. The empty `Core` box gives way to the checks.
+- **BF4 Lines.** Rivers, roads, walls, hedges, lanes and ditches at any angle; bridges and fords placed for the armies'
+  approach; pathing (`BattlePath`) and horse routes checked against each.
+- **BF5 Sites.** Real villages (street, green, scattered) of 8-30 houses with lanes wide enough for companies, in the
+  people's style (`Architecture`); farm, mill, chapel, ruins, orchard, quarry, stones. Streets and lanes must not trap men.
+- **BF6 Cover and mix.** Per-country weighted tables in `Lands.All`; combinations (village on a stream below a ridge);
+  rare features; season on the ground (snow, bare woods).
+- **BF7 The map's truth.** Seed from the map cell; read road and river direction, slope, woods and nearby places from
+  `WorldMap`; rotate by approach. Encounter backdrop, `GroundNote`, quick battle options and `IRONFIELD_LAYOUT` follow
+  the spec. Same spot twice gives the same field (test).
+- **BF8 The AI and balance.** The ground survey (`BattleGround.Places`) finds the new places without layout special
+  cases; divisions use walls, lanes and gullies; `--grounds` and `--trace` runs per landform; auto-resolve's
+  `GroundEdge` reads the spec; fix sides that win too often by ground.
+
+## Order and risk
+
+BF0-BF2 come first and change nothing the player sees. BF3-BF6 give the variety and can be judged one at a time. BF7
+gives the map consistency. BF8 closes. The main risks are the AI and pathing around new obstacles (BF4, BF5) and frame
+cost from more houses and cover (`--bench`, `render.txt`).
+
+Sieges are out of scope: `SIEGES.md` owns the assault field; it should reuse the layers built here.
+
+## Open questions
+
+- May fields be uneven (one side clearly better off) when the map says so, or must they stay near even?
+- Should the middle ever be blocked enough to force a fight through a gap, bridge or street?
+
+## As built
+
+**BF0-BF1 (2026-12-05).** `--fields` and `TerrainChecks` (frontage across the middle, blocked and slope of the two
+deployment boxes, height gap, relief, cover, likeness of heights). Baseline over 13 grounds x 8 seeds at scale 1:
+
+- Every field has a way across (98 m or more) and room to deploy. The old ground is too open rather than blocked.
+- 28 of 104 break a rule: deployments on slopes over 0.45 (ridges, passes, knolls: Highlands up to 1.13), and 5 ridge
+  fields with one side 6-10 m higher. `FieldsSound` holds these counts as a ceiling; BF3 should bring them to none.
+- Images: ridges and passes lie dead straight on the axes, every road runs east-west across the middle, knolls are the
+  same round bump, villages the same small oval, marsh rivers the same line.
+- Cover in the middle averages 0-28%.
+
+The two open questions are being built to these defaults until the owner says otherwise: a field may favour a side
+moderately; the middle may be narrowed, but never to fewer than two ways through.
+
+BF0's in-battle shots are left to BF3, the first phase that changes how a field looks.

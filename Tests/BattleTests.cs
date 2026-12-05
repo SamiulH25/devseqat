@@ -1024,6 +1024,25 @@ public static partial class SelfTest
 
     /// Fields built to a layout (docs/archive/TERRAIN.md T2): the deployment ground stays clear at every size of battle, a ridge
     /// rises in front of one army, two hills stand on the wings, broken ground is stony and the fen is mud.
+    /// Every kind of ground, many seeds (docs/pre-demo/BATTLEFIELDS.md BF1): always a way across and room to stand; the
+    /// steep or uneven deployments the old generator still makes may only grow fewer.
+    static void FieldsSound()
+    {
+        var grounds = new[] { "Meadow", "Farmland", "Forest", "Hills", "Marsh", "Steppe", "Badlands", "Coast", "Taiga", "Highlands", "Tundra", "Desert", "Oasis" };
+        int steep = 0, uneven = 0;
+        foreach (var name in grounds)
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var m = TerrainChecks.Of(new Terrain(seed, TerrainParams.Named(name)!));
+                Check(m.Frontage >= TerrainChecks.MinFrontage, $"{name} {seed}: a way between the armies ({m.Frontage:0} m)");
+                Check(m.Blocked <= 0.1f, $"{name} {seed}: room to deploy ({m.Blocked:P0} blocked)");
+                if (m.Slope > TerrainChecks.MaxDeploySlope) steep++;
+                if (MathF.Abs(m.HeightGap) > TerrainChecks.MaxHeightGap) uneven++;
+            }
+        Console.WriteLine($"fields: {steep} of 104 deploy on a steep slope, {uneven} uneven");
+        Check(steep <= 28 && uneven <= 5, "no more steep or uneven deployments than the old ground had");
+    }
+
     static void Layouts()
     {
         foreach (var g in new[] { TerrainParams.Meadow, TerrainParams.Forest, TerrainParams.Hills, TerrainParams.Marsh, TerrainParams.Badlands })
