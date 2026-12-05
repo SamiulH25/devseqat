@@ -362,6 +362,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Broll.cs (281 lines)
 - **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:45, BrollScript:52, CaptureBrollAnchor:111, ApplyBrollCamera:130
 
+## BattleScreen.Coast.cs (128 lines)
+- **BattleScreen** (class, L7): DrawCoast:12, BuildCoast:21
+
 ## BattleScreen.Controls.cs (773 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:167, WheelSector:274, CapSector:275, Sector:276, CommandControls:283, UpdateCardDrag:481, CommandCursor:537, BoxOf:556, OnScreen:558, PickSquad:565, GroundUnderMouse:579, GroundUnder:581, UpdateCamera:593, PullCameraIn:682, SegSegT:721, SegCircleT:733, SegObbT:747
 
@@ -433,8 +436,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (261 lines)
 - **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, SailDevice:163, Figurehead:193, Lantern:212, LanternAt:221, Cloth3D:228, Spar:241
 
-## BattleScreen.Sea.cs (261 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:83, Scars3D:101, Stairs3D:153, Flight:159, DrawMounts:191, OarBeat:230, SeaClose:243, SeaScene:252
+## BattleScreen.Sea.cs (286 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, InView:86, Hulls3D:92, Hull3D:109, Scars3D:126, Stairs3D:178, Flight:184, DrawMounts:216, OarBeat:255, SeaClose:268, SeaScene:277
 
 ## BattleScreen.SeaFx.cs (242 lines)
 - **BattleScreen** (class, L8): Spread:25, Splash:27, DrawSeaFx:39, KnockFelt:98, StageRam:158, RamStruck:169, Throw:172, DrawFlotsam:185, DrawRings:221

@@ -61,7 +61,7 @@ public partial class Battle
         score[(int)SeaWay.Ram] += fleet.Average(v => v.Def.Ram) * 3 - 1.2f;
         score[(int)SeaWay.Shoot] += shooters == 0 ? -9 : bows * 4 - 1;
         score[(int)SeaWay.Burn] += pots == 0 ? -9 : MathF.Min(pots, 12) * 0.15f - 0.5f;
-        score[(int)SeaWay.Lash] += fleet.Count >= 2 && ratio > 1.1f && foes.Count > fleet.Count ? 2 : -3;
+        score[(int)SeaWay.Lash] += fleet.Count >= 2 && ratio > 1 && (foes.Count > fleet.Count || fleet.Count(v => v.Def.GoodAt(SeaWay.Lash)) * 2 >= fleet.Count) ? 1.2f : -3;
         score[(int)SeaWay.Outsail] += ratio < 0.7f ? 4 : -6;
         fleetWay[team] = (SeaWay)Array.IndexOf(score, score.Max());
     }

@@ -69,8 +69,10 @@ sealed partial class BattleScreen
     void DrawSea3D()
     {
         if (battle.Sea is not { } sea) return;
+        seen = new BoundingFrustum(view * proj);
+        Hulls3D();
         foreach (var v in battle.Vessels)
-            if (v.Afloat) { Hull3D(v); Stairs3D(v); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
+            if (v.Afloat && InView(v)) { Stairs3D(v); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
         DrawBoarding(sea);
         DrawMounts();
         DrawCoast();
@@ -80,9 +82,32 @@ sealed partial class BattleScreen
     /// Her model (Data/meshes/ships.bin, tools/gltf/blockbench/gen_ships.js), laid on the deck the sim walks: it heaves,
     /// pitches and rolls with it. Parts marked as the side's (material 1) take her
     /// colours; material 2 is metal. Their U and V point at the ships' painted textures (ships_tex.png).
-    void Hull3D(Vessel v)
+    /// A margin round her, so a ship just out of sight still throws her shadow into it.
+    bool InView(Vessel v) => seen!.Intersects(new BoundingSphere(new Vector3(v.Pos.X, 8, v.Pos.Y), v.HalfLength + 14));
+
+    BoundingFrustum? seen;
+    readonly List<(Vessel V, MeshKit3D.Vert[] Verts, int At)> hullJobs = new();
+
+    /// The models are the bulk of a fleet's vertices: their places are set out first, then each is laid on its own core.
+    void Hulls3D()
     {
-        if (host.MeshKit == null || !host.MeshKit.Parts.TryGetValue("ship_" + v.Def.Id, out var verts)) return;
+        if (host.MeshKit == null) return;
+        hullJobs.Clear();
+        int total = 0;
+        foreach (var v in battle.Vessels)
+            if (v.Afloat && InView(v) && host.MeshKit.Parts.TryGetValue("ship_" + v.Def.Id, out var mesh))
+            {
+                hullJobs.Add((v, mesh, units3D.N + total));
+                total += mesh.Length;
+            }
+        units3D.Reserve(total);
+        var into = units3D.A;
+        Parallel.For(0, hullJobs.Count, i => Hull3D(hullJobs[i].V, hullJobs[i].Verts, into, hullJobs[i].At));
+        units3D.N += total;
+    }
+
+    void Hull3D(Vessel v, MeshKit3D.Vert[] verts, VertexPNCT[] into, int at)
+    {
         var side = Style.Sides[battle.Options.Palette[v.Team]].Ui;
         Vector2 ahead = v.Forward, across = v.World(new(0, 1)) - v.Pos;
         float level = v.Heave, pitch = (v.DeckHeight(v.World(new(1, 0))) - v.DeckHeight(v.Pos)), roll = v.DeckHeight(v.World(new(0, 1))) - v.DeckHeight(v.Pos);
@@ -93,7 +118,7 @@ sealed partial class BattleScreen
             var n = new Vector3(ahead.X * m.Norm.Z + across.X * m.Norm.X, m.Norm.Y, ahead.Y * m.Norm.Z + across.Y * m.Norm.X);
             var col = m.MatId == 1 ? new Color(side.R * m.R / 255, side.G * m.G / 255, side.B * m.B / 255) : new Color(m.R, m.G, m.B);
             col.A = (byte)(m.MatId == 2 ? 9 : 0); // the shader's pattern (none) and how metal
-            units3D.Add(new VertexPNCT(new(p.X, m.Pos.Y + level + pitch * m.Pos.Z + roll * m.Pos.X, p.Y), n, col, new Vector2(m.U, m.V)));
+            into[at++] = new VertexPNCT(new(p.X, m.Pos.Y + level + pitch * m.Pos.Z + roll * m.Pos.X, p.Y), n, col, new Vector2(m.U, m.V));
         }
     }
 
