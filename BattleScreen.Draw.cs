@@ -1131,7 +1131,7 @@ partial class BattleScreen
         // Rain is grey streaks, dimmer at night (bright white lines read as scratches on a dark field).
         var col = w.Snow ? new Color(236, 238, 244) : Color.Lerp(new Color(150, 162, 178), new Color(70, 80, 98), Sky.Night);
         float heavy = battle.AtSea && !w.Snow ? 3 : 1;
-        if (heavy > 1) col = Color.Lerp(col, new Color(205, 215, 228), 0.45f * (1 - Sky.Night));
+        if (heavy > 1) col = Color.Lerp(new Color(112, 126, 146), new Color(60, 70, 88), Sky.Night); // soft against the storm sky
         Fall(eye, 25, (int)(1100 * w.Rain * heavy), 0, w, col);
         if (heavy > 1) // drops striking sea and planks round what you look at
             for (int i = 0; i < 14 * w.Rain; i++)

@@ -61,7 +61,7 @@ static class BannerStage
         shading.Unit3D.CurrentTechnique.Passes[0].Apply();
         verts.Draw(gd, PrimitiveType.TriangleList, verts.N / 3);
         shading.PixelPostTo(rt, col!, nd!, px, Vector3.One, outlineCfg: new Vector4(0.95f, 0.85f, 0.90f, 1f));
-        Sky.Set(sky.Weather, sky.NightFloor);
+        Sky.Set(sky.Weather, sky.NightFloor, sky.Sea);
         gd.SetRenderTargets(keep);
     }
 }

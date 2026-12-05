@@ -265,6 +265,22 @@
     const mastZ = -HL * 0.35;
     const flat = (x0, z0, x1, z1, y, mat, t, ao = 1) => poly([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], mat, [0, y - 1, z0], { tex: t, ao: [ao, ao, ao, ao] });
     if (!reed) {
+      // the deck laid out as a working deck: dark waterways at the sides, a king plank down the middle, rowing thwarts or beams across
+      for (let z = -HL * 0.93, i = 0; z < HL * 0.92; z += 1.2, i++) {
+        const z1 = Math.min(HL * 0.93, z + 1.2);
+        for (const k of [-1, 1]) {
+          const a = k * halfAt(z), b = k * halfAt(z1);
+          poly([[a - k * 0.52, D + 0.006, z], [a - k * 0.04, D + 0.006, z], [b - k * 0.04, D + 0.006, z1], [b - k * 0.52, D + 0.006, z1]], 'plankDark', [0, D - 1, z], { tex: 'planks' });
+          poly([[a - k * 0.62, D + 0.008, z], [a - k * 0.52, D + 0.008, z], [b - k * 0.52, D + 0.008, z1], [b - k * 0.62, D + 0.008, z1]], 'spar', [0, D - 1, z], { tex: 'grain' });
+        }
+        flat(-0.28, z, 0.28, z1, D + 0.007, i % 2 ? 'plank' : 'plankDark', 'planks');
+      }
+      for (let z = -HL * 0.74, n = 0; z <= HL * 0.74; z += h.oars >= 3 ? 1.55 : 3.1, n++) {
+        const w = halfAt(z) - 0.62;
+        flat(-w, z - 0.14, w, z + 0.14, D + 0.01, 'plank', 'grain', 0.92);
+        flat(-w, z + 0.14, w, z + 0.21, D + 0.009, 'spar', 'grain', 0.7); // its shadow
+        for (const k of [-1, 1]) flat(k * (w - 0.2) - 0.05, z - 0.05, k * (w - 0.2) + 0.05, z + 0.05, D + 0.016, 'iron', 'iron');
+      }
       flat(-0.8, mastZ - 0.8, 0.8, mastZ + 0.8, D + 0.012, 'spar', 'planks');
       for (const [z, w] of [[HL * 0.22, HB * 0.32], [-HL * 0.62, HB * 0.24]]) {
         flat(-w, z - 1.1, w, z + 1.1, D + 0.014, 'plankDark', 'boards', 0.9);
@@ -290,8 +306,8 @@
         for (const dz of [-w * 0.6, w * 0.6]) box([x - 0.34, D + 0.02, z + dz - 0.05], [x + 0.34, D + 0.57, z + dz + 0.05], 'iron', { tex: 'iron' });
       };
       let n = 0;
-      for (let z = -HL * 0.6; z <= HL * 0.6; z += 2.7) {
-        if (Math.abs(z) < 2.4) continue;
+      for (let z = -HL * 0.68; z <= HL * 0.68; z += 1.9) {
+        if (Math.abs(z) < 2.0) continue;
         const k = n % 2 ? 1 : -1, x = k * (halfAt(z) - 0.52), what = (n + h.length) % 4;
         if (what === 0) { barrel(x, z); barrel(x, z + 0.72); }
         else if (what === 1) chest(x, z, 0.55);

@@ -158,27 +158,33 @@ sealed partial class BattleScreen
                 units3D.Add(At(a, outward, col)); units3D.Add(At(b, outward, col)); units3D.Add(At(c, outward, col));
                 units3D.Add(At(a, outward, col)); units3D.Add(At(c, outward, col)); units3D.Add(At(b, outward, col));
             }
-            const float row = 0.2f;
-            for (int r = -1; r <= 1; r++) // three strakes, each broken off at its own length
+            // a ragged mouth: its edge torn point by point, dark within, pale where the timber broke
+            const int Points = 14;
+            Span<Vector2> rim = stackalloc Vector2[Points];
+            for (int p = 0; p < Points; p++)
             {
-                float reach = r == 0 ? 0.7f : 0.3f, left = -reach * (0.5f + Roll01(5 + r)), right = reach * (0.5f + Roll01(8 + r));
-                float lo = r * row - row / 2, hi = lo + row, mid = lo + row / 2;
-                var col = r == 0 ? hollow : shade;
-                Tri(new(left, lo), new(right, lo), new(right, hi), 0.04f, col);
-                Tri(new(left, lo), new(right, hi), new(left, hi), 0.04f, col);
-                // the torn ends: a long splinter and a short one reaching into the gap from either side
-                foreach (var (end, into) in new[] { (left, 1f), (right, -1f) })
-                {
-                    float long_ = 0.2f + 0.35f * Roll01(11 + r + (into > 0 ? 0 : 20));
-                    Tri(new(end - into * 0.14f, lo), new(end - into * 0.14f, mid), new(end + into * long_, lo + row * 0.2f), 0.07f, split);
-                    Tri(new(end - into * 0.14f, mid), new(end - into * 0.14f, hi), new(end + into * long_ * 0.45f, hi - row * 0.25f), 0.07f, split);
-                }
+                float turn = p * MathF.Tau / Points, jag = (p % 2 == 0 ? 0.62f : 1.15f) + 0.35f * Roll01(50 + p);
+                rim[p] = new(MathF.Cos(turn) * 0.55f * jag, MathF.Sin(turn) * 0.3f * jag);
+            }
+            for (int p = 0; p < Points; p++)
+            {
+                Vector2 a = rim[p], b = rim[(p + 1) % Points];
+                Tri(Vector2.Zero, a * 0.82f, b * 0.82f, 0.05f, hollow);
+                Tri(a * 0.82f, a * 1.12f, b * 0.82f, 0.06f, p % 3 == 0 ? split : plank);
+                Tri(b * 0.82f, a * 1.12f, b * 1.12f, 0.06f, shade);
+                if (p % 3 == 1) Tri(a * 0.8f, a * 1.6f + new Vector2(0.05f, -0.04f), b * 0.9f, 0.1f, split); // a splinter standing proud
+            }
+            for (int rib = -1; rib <= 1; rib++) // her frames showing, one of them snapped
+            {
+                float x = rib * 0.24f, top = rib == 0 ? 0.02f : 0.24f;
+                Tri(new(x - 0.04f, -0.24f), new(x + 0.04f, -0.24f), new(x + 0.04f, top), 0.08f, plank);
+                Tri(new(x - 0.04f, -0.24f), new(x + 0.04f, top), new(x - 0.04f, top - 0.08f), 0.08f, plank);
             }
             // a strake sprung loose, hanging by one end
-            Vector2 root = new(-0.3f - 0.3f * Roll01(40), row), tip = root + new Vector2(0.8f + 0.5f * Roll01(41), -0.3f - 0.5f * Roll01(42)), thick = new(0.03f, 0.15f);
-            Tri(root, tip, tip + thick, 0.16f, plank);
-            Tri(root, tip + thick, root + thick, 0.16f, plank);
-            Tri(tip, tip + thick, tip + new Vector2(0.22f, 0.02f), 0.16f, split);
+            Vector2 root = new(-0.55f, 0.18f), tip = root + new Vector2(0.9f + 0.5f * Roll01(41), -0.3f - 0.5f * Roll01(42)), thick = new(0.03f, 0.13f);
+            Tri(root, tip, tip + thick, 0.18f, plank);
+            Tri(root, tip + thick, root + thick, 0.18f, plank);
+            Tri(tip, tip + thick, tip + new Vector2(0.22f, 0.02f), 0.18f, split);
         }
     }
 
@@ -194,7 +200,7 @@ sealed partial class BattleScreen
     void Flight(Vessel v, float foot, int way, float height)
     {
         var timber = new Color(70, 46, 28, 0);
-        foreach (float lane in new[] { -0.92f, -0.33f, 0.33f, 0.92f })
+        foreach (float lane in new[] { -0.94f, 0.94f })
         {
             float top = foot + way * Vessel.Stair;
             Vector2 a = v.World(new(foot, lane * v.HalfBeam * 0.8f)), b = v.World(new(top, lane * v.HalfBeam * 0.8f));
@@ -203,9 +209,9 @@ sealed partial class BattleScreen
             Beam3D(from, to, 0.075f, timber);
             for (float t = 0; t <= 1; t += 0.5f) { var p = Vector3.Lerp(from, to, t); Beam3D(p, p - new Vector3(0, 0.95f, 0), 0.06f, timber); }
         }
-        int steps = (int)MathF.Ceiling(height / 0.32f);
+        int steps = (int)MathF.Ceiling(height / 0.5f);
         float run = Vessel.Stair / steps, rise = height / steps;
-        Color tread = new(150, 108, 66, 0), riser = new(88, 58, 36, 0), nose = new(60, 40, 26, 0);
+        Color tread = new(142, 102, 64, 0), riser = new(114, 80, 50, 0), nose = new(86, 58, 38, 0);
         Vector3 At(float x, float z, float up)
         {
             var p = v.World(new(x, z));
@@ -225,7 +231,7 @@ sealed partial class BattleScreen
             // as wide as the deck there
             float w0 = v.Local(v.Clamp(v.World(new(x0, 99)))).Y - 0.15f, w1 = v.Local(v.Clamp(v.World(new(x1, 99)))).Y - 0.15f;
             Face(At(x0, -w0, low), At(x0, w0, low), At(x0, w0, high), At(x0, -w0, high), riser);
-            Face(At(x0, -w0, high), At(x0, w0, high), At(x1, w1, high), At(x1, -w1, high), i % 2 == 0 ? tread : Color.Lerp(tread, riser, 0.18f));
+            Face(At(x0, -w0, high), At(x0, w0, high), At(x1, w1, high), At(x1, -w1, high), tread);
             Face(At(x0, -w0, high), At(x0, w0, high), At(x0, w0, high + 0.05f), At(x0, -w0, high + 0.05f), nose);
             foreach (int s in new[] { -1, 1 }) Face(At(x0, s * w0, 0), At(x1, s * w1, 0), At(x1, s * w1, high), At(x0, s * w0, high), nose);
         }

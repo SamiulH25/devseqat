@@ -353,8 +353,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Arrows.cs (183 lines)
 - **BattleScreen** (class, L10): Landed:13, Now:16, ResetArrows:34, TrackArrows:38, Steep:69, Puff:79, DrawMissiles:96, MissileLines:123, DrawArrowRibbons:153
 
-## BattleScreen.Boarding.cs (230 lines)
-- **BattleScreen** (class, L8): DrawBoarding:18, NewBoard:40, Slam:55, Arch:68, BoardingLift:71, Scrum:89, Gangboard:110, Slab3D:143, Rope3D:164, RailPoint:177, Grapnels:186, Lines:224
+## BattleScreen.Boarding.cs (237 lines)
+- **BattleScreen** (class, L8): DrawBoarding:18, NewBoard:40, Slam:55, Arch:68, BoardingLift:71, Scrum:89, Gangboard:112, Slab3D:150, Rope3D:171, RailPoint:184, Grapnels:193, Lines:231
 
 ## BattleScreen.Bot.cs (226 lines)
 - **BattleScreen** (class, L9): Bot:17, BotPick:31, BotLook:46, BotFoot:56, BotRide:96, BotBow:120, BotClash:132, BotMiddle:142, BotFront:164, ClipJoin:174, BotTrack:184, ClipView:191, ClipFight:208, ClipClose:211, ClipState:224
@@ -362,8 +362,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Broll.cs (281 lines)
 - **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:45, BrollScript:52, CaptureBrollAnchor:111, ApplyBrollCamera:130
 
-## BattleScreen.Coast.cs (345 lines)
-- **BattleScreen** (class, L7): ShoreGround:31, Surf:150, DrawCoast:177, Stonework:187
+## BattleScreen.Coast.cs (349 lines)
+- **BattleScreen** (class, L7): ShoreGround:31, Surf:150, DrawCoast:181, Stonework:191
 
 ## BattleScreen.Controls.cs (773 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:167, WheelSector:274, CapSector:275, Sector:276, CommandControls:283, UpdateCardDrag:481, CommandCursor:537, BoxOf:556, OnScreen:558, PickSquad:565, GroundUnderMouse:579, GroundUnder:581, UpdateCamera:593, PullCameraIn:682, SegSegT:721, SegCircleT:733, SegObbT:747
@@ -424,7 +424,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Magic.cs (419 lines)
 - **BattleScreen** (class, L8): OrderColour:31, FlashColour:40, ResetMagicFx:54, AddRipple:56, Rise:60, MagicFx:70, FlashFx:84, FieldFx:151, BuffFx:208, AuraFx:223, MagicLines:268
 
-## BattleScreen.Oars.cs (47 lines)
+## BattleScreen.Oars.cs (56 lines)
 - **BattleScreen** (class, L7): Oars3D:11
 
 ## BattleScreen.Orders.cs (561 lines)
@@ -436,17 +436,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Sails.cs (294 lines)
-- **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, Painted:180, SailDevice:191, Figurehead:221, Lantern:245, LanternAt:254, Cloth3D:261, Spar:274
+## BattleScreen.Sails.cs (270 lines)
+- **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, Painted:180, SailDevice:191, Lantern:221, LanternAt:230, Cloth3D:237, Spar:250
 
-## BattleScreen.Sea.cs (307 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:59, DrawSea3D:73, InView:90, Hulls3D:96, Hull3D:113, Scars3D:130, Stairs3D:188, Flight:194, DrawMounts:236, OarBeat:275, SeaClose:288, SeaScene:297
+## BattleScreen.Sea.cs (313 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:59, DrawSea3D:73, InView:90, Hulls3D:96, Hull3D:113, Scars3D:130, Stairs3D:194, Flight:200, DrawMounts:242, OarBeat:281, SeaClose:294, SeaScene:303
 
 ## BattleScreen.SeaFx.cs (277 lines)
 - **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:192, RamStruck:203, Throw:206, DrawFlotsam:219, DrawRings:255
 
-## BattleScreen.SeaOrders.cs (226 lines)
-- **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:154, SeaTips:168, SeaLines:178
+## BattleScreen.SeaOrders.cs (232 lines)
+- **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:160, SeaTips:174, SeaLines:184
 
 ## BattleScreen.SeaSail.cs (105 lines)
 - **BattleScreen** (class, L7): Consorts:16, LookedShip:19, SeaKeys:28, FleetOrder:45, TakeSailView:54, SailControls:63, SailAim:93, SailMarks:96
@@ -1570,8 +1570,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **VertexPNCTBW** (struct, L10)
 - **SkinnedMesh3D** (class, L31): SkinnedMesh3D:40, TryLoad:46, Load:67, Stand:123, DrawBear:152, DrawWolf:205, Dispose:252
 
-## Sky.cs (123 lines)
-- **Sky** (class, L7): Sky:31, static:39, Set:42, Moonlit:93, Omen:112
+## Sky.cs (137 lines)
+- **Sky** (class, L7): Sky:31, static:39, Set:42, Storm:93, Moonlit:107, Omen:126
 
 ## SoundDump.cs (115 lines)
 - **SoundDump** (class, L4): Run:6, WriteMono:94, WriteStereo:105

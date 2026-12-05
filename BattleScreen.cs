@@ -422,7 +422,7 @@ sealed partial class BattleScreen
     void SetWorld(World? baked = null)
     {
         Looks.Grounded = false;
-        Sky.Set(battle.Weather, nightFloor: film != null && filmPlace is Place.Kobs or Place.Dead ? 0.85f : 0.42f); // moonlight: dark, but you can still see who is who
+        Sky.Set(battle.Weather, nightFloor: film != null && filmPlace is Place.Kobs or Place.Dead ? 0.85f : 0.42f, sea: battle.AtSea); // moonlight: dark, but you can still see who is who
         ResetMagicFx();
         ResetArrows();
         ResetSpectacle();

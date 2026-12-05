@@ -36,12 +36,12 @@ public static class Sky
     static readonly Color NoonZenith = new(52, 108, 196), DuskZenith = new(52, 72, 146), NightZenith = new(6, 12, 36);
 
     /// What was last set: a studio picture borrows the sky at noon and must put the battle's back.
-    public static (Weather Weather, float NightFloor) Last { get; private set; }
+    public static (Weather Weather, float NightFloor, bool Sea) Last { get; private set; }
 
     /// `nightFloor` keeps the darkest night this bright (the campaign map stays readable at night).
-    public static void Set(Weather w, float nightFloor = 0)
+    public static void Set(Weather w, float nightFloor = 0, bool sea = false)
     {
-        Last = (w, nightFloor);
+        Last = (w, nightFloor, sea);
         float h = w.Hour;
         float day = MathF.Sin(MathF.PI * (h - 6) / 12);                        // 1 at noon, 0 at 6:00 and 18:00, negative at night
         float elev = MathHelper.ToRadians(53) * day / MathF.Sin(MathF.PI * 7 / 12);
@@ -86,6 +86,20 @@ public static class Sky
         Grade = Vector3.Lerp(Vector3.Lerp(Vector3.Lerp(gold, Vector3.One, k), cool, Math.Clamp(w.Rain + w.Fog * 0.5f, 0, 1)), new Vector3(0.8f, 0.92f, 1.12f), hue); // night: the grade takes the green and warmth out
         baseSun = SunColor; baseSky = SkyColor; baseGround = GroundColor; baseHorizon = Horizon; baseZenith = Zenith; baseGrade = Grade;
         OmenDark = 0; Swirl = Vector2.Zero;
+        if (sea) Storm();
+    }
+
+    /// Open water takes the weather harder: rain brings a low dark sky over it.
+    static void Storm()
+    {
+        float k = MathHelper.Clamp(Rain * 2.5f, 0, 1);
+        if (k <= 0) return;
+        Horizon = Color.Lerp(Horizon, new Color(62, 72, 86), 0.85f * k);
+        Zenith = Color.Lerp(Zenith, new Color(26, 32, 44), 0.9f * k);
+        SunColor *= 1 - 0.55f * k;
+        SkyColor *= 1 - 0.2f * k;
+        Clouds *= 1 - 0.8f * k; // the shader paints clouds white: a storm sky is the dark gradient alone
+        (baseSun, baseSky, baseHorizon, baseZenith) = (SunColor, SkyColor, Horizon, Zenith);
     }
 
     /// Day light turned to night light: the colour of the night at `hue`, as bright as the day-night mix at `n` (with a

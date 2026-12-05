@@ -8,7 +8,7 @@ namespace Ironfield;
 sealed partial class BattleScreen
 {
     const float BoardFall = 0.55f, BoardRipple = 0.13f, Vault = 0.95f;
-    static readonly Color HookCol = new(66, 60, 56, 5), LineCol = new(112, 88, 56, 0), SpikeCol = new(96, 104, 116, 9);
+    static readonly Color HookCol = new(66, 60, 56, 5), LineCol = new(112, 88, 56, 0), SpikeCol = new(96, 104, 116, 9), GangCol = new(206, 166, 108, 0);
 
     /// When each gangboard starts to fall, and whether it has struck home.
     readonly Dictionary<Plank, (float From, bool Down)> boards = new();
@@ -89,7 +89,7 @@ sealed partial class BattleScreen
     void Scrum(Plank p, Sea sea)
     {
         if (scrumAt.TryGetValue(p, out float next) && battle.Time < next) return;
-        scrumAt[p] = battle.Time + 0.35f + (float)seaDice.NextDouble() * 0.6f;
+        scrumAt[p] = battle.Time + 0.18f + (float)seaDice.NextDouble() * 0.3f;
         var along = p.EndB - p.EndA;
         foreach (var end in new[] { p.EndA, p.EndB })
         {
@@ -98,9 +98,11 @@ sealed partial class BattleScreen
                 if (u.Active && Vector2.DistanceSquared(u.Pos, end) < 5) { if (u.Team == 0) ours = true; else theirs = true; }
             if (!ours || !theirs) continue;
             var at = end + new Vector2(Spread(1), Spread(1));
-            AddSparkFlash(at, 1.4f, 0.7f, new Color(255, 232, 170));
-            Spray(at, 1.3f, 8, new Color(255, 232, 165), 3.8f, 0.3f, 0.09f, true);
             var gap = (p.EndA + p.EndB) / 2 + Vessel.Rotate(along, MathHelper.PiOver2) * Spread(0.3f);
+            AddSparkFlash(at, 1.4f, 0.7f, new Color(255, 232, 170));
+            Spray(at, 1.3f, 16, new Color(255, 232, 165), 5.5f, 0.35f, 0.11f, true);
+            if (seaDice.Next(3) == 0) Spray(at, 1.0f, 3, new Color(150, 144, 136), 0.8f, 2.2f, 0.4f, false, 0.9f); // the dust and breath of it
+            if (seaDice.Next(4) == 0) Splash(gap + new Vector2(Spread(2), Spread(2)), sea.Height(gap, battle.Time) + 0.2f, Vector2.Zero, 34, 6.5f, FoamCol, 0.34f);
             var water = sea.Height(gap, battle.Time);
             Throw(at, battle.Terrain.Height(at) + 1.2f, (gap - at) * 0.8f, 3, 2.6f, 0.6f, 0.08f, seaDice.Next(2) == 0 ? SplinterCol : OarCol);
             Splash(gap, water + 0.1f, Vector2.Zero, 14, 3, FoamCol, 0.22f);
@@ -114,7 +116,7 @@ sealed partial class BattleScreen
         float length = run.Length();
         if (length < 0.2f) return;
         var flat = Vector3.Normalize(new Vector3(run.X, 0, run.Z));
-        var side = new Vector3(-flat.Z, 0, flat.X) * (Plank.Width * 0.29f);
+        var side = new Vector3(-flat.Z, 0, flat.X) * (Plank.Width * 0.42f);
         // stood nearly upright at the boarder's rail, it falls faster and faster and bounces once
         float k = MathHelper.Clamp(age / BoardFall, 0, 1), up = (1 - k * k) * 1.55f;
         if (age > BoardFall && age < BoardFall + 0.3f) up = MathF.Sin((age - BoardFall) / 0.3f * MathF.PI) * 0.09f;
@@ -131,9 +133,14 @@ sealed partial class BattleScreen
         for (int i = 0; i < parts; i++)
         {
             float a = i / (float)parts, b = (i + 1f) / parts;
-            Slab3D(At(a, 0) - side, At(b, 0) - side, At(b, 0) + side, At(a, 0) + side, 0.14f, PlankCol);
+            Slab3D(At(a, 0) - side, At(b, 0) - side, At(b, 0) + side, At(a, 0) + side, 0.18f, GangCol);
             Slab3D(At(a, 0.07f) - side * 0.96f, At(a + 0.02f, 0.07f) - side * 0.96f, At(a + 0.02f, 0.07f) + side * 0.96f, At(a, 0.07f) + side * 0.96f, 0.07f, RailCol); // cleats
-            foreach (float e in new[] { -1f, 1f }) Beam3D(At(a, 0.09f) + side * e, At(b, 0.09f) + side * e, 0.07f, RailCol);
+            foreach (float e in new[] { -1f, 1f })
+            {
+                Beam3D(At(a, 0.09f) + side * e, At(b, 0.09f) + side * e, 0.1f, RailCol);
+                Beam3D(At(a, 0.95f) + side * e, At(b, 0.95f) + side * e, 0.04f, LineCol); // hand rope
+                if (i % 2 == 0) Beam3D(At(a, 0) + side * e, At(a, 1) + side * e, 0.06f, RailCol);
+            }
         }
         // the iron beak that bites her deck
         Beam3D(At(0.97f, 0.05f), At(1, -0.45f), 0.11f, SpikeCol);

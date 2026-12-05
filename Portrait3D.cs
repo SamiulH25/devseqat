@@ -41,7 +41,7 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
         Sky.Set(new Weather(13, 0, 0));
         foreach (var (key, (type, palette)) in asked) done[key] = Render(type, palette);
         asked.Clear();
-        Sky.Set(sky.Weather, sky.NightFloor);
+        Sky.Set(sky.Weather, sky.NightFloor, sky.Sea);
         gd.SetRenderTargets(keep);
     }
 
