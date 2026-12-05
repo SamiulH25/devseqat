@@ -653,7 +653,7 @@ sealed partial class World : IDisposable
         if (t.ThingScale != 1) f = f with { Scale = f.Scale * (Plant(f.Kind) && f.Kind is not (FoliageKind.Rock or FoliageKind.Flowers or FoliageKind.Driftwood) ? 1 : t.ThingScale) }; // trees shrink by treeScale
         switch (f.Kind)
         {
-            case FoliageKind.Broadleaf when FieldCountry && t.Params.Name == "Oasis": Palm(m, b, f.Scale * treeScale, rng); break;
+            case FoliageKind.Broadleaf or FoliageKind.Pine when FieldCountry && t.Params.Name is "Oasis" or "Desert": Palm(m, b, f.Scale * treeScale, rng); break;
             case FoliageKind.Broadleaf: Broadleaf(m, b, f.Scale * treeScale, rng); break;
             case FoliageKind.Pine: Pine(m, b, f.Scale * treeScale, rng); break;
             case FoliageKind.Bush when FieldCountry: FieldBush(m, b, f.Scale * treeScale, rng); break;
@@ -799,9 +799,11 @@ sealed partial class World : IDisposable
     {
         var leaf = Color.Lerp(new Color(52, 98, 44), new Color(86, 122, 52), r.NextSingle());
         m.Tag = new Vector2(0.2f, 1);
-        m.Blob(b + Vector3.Up * 0.3f * s, new Vector3(0.95f, 0.7f, 0.95f) * s, leaf, r, 0.22f);
-        if (r.Next(2) == 0)
-            m.Blob(b + new Vector3(0.6f * s, 0.2f * s, 0.2f * s), new Vector3(0.6f, 0.5f, 0.6f) * s, Jitter(leaf, r, 0.1f), r, 0.2f);
+        for (int i = 4 + r.Next(3); i > 0; i--)
+        {
+            var off = new Vector3(r.NextSingle() - 0.5f, 0, r.NextSingle() - 0.5f) * 1.3f * s + Vector3.Up * (0.18f + r.NextSingle() * 0.45f) * s;
+            m.Blob(b + off, new Vector3(0.45f, 0.36f, 0.45f) * s * (0.7f + r.NextSingle() * 0.6f), Jitter(leaf, r, 0.18f), r, 0.45f);
+        }
     }
 
     /// `dry`: the map's dry lands have warm sandstone, not grey rock (docs/archive/WORLD_DRESS.md).
@@ -1158,6 +1160,26 @@ sealed partial class World : IDisposable
         float yaw = r.Next(4) * MathHelper.PiOver2;
         if (facing != 0) yaw = facing; // a field village's houses face their street
         var ax = new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw)); var az = new Vector3(-ax.Z, 0, ax.X);
+        if (FieldCountry && t.Params.Name is "Oasis" or "Desert" or "Badlands") // flat roofs of mud brick
+        {
+            var brick = Jitter(new Color(188, 148, 102), r, 0.1f);
+            float w = 4.4f * s, d = 3.4f * s, h = (2.4f + (r.Next(3) == 0 ? 1.1f : 0)) * s;
+            m.Box(b - Vector3.Up * 0.2f, w, d, h + 0.2f, yaw, brick);
+            m.Box(b + Vector3.Up * h, w + 0.2f, d + 0.2f, 0.28f * s, yaw, Jitter(new Color(205, 170, 124), r, 0.08f));
+            if (r.Next(2) == 0) m.Box(b - ax * (w * 0.2f) + Vector3.Up * (h + 0.28f * s), w * 0.45f, d * 0.7f, 1.2f * s, yaw, brick);
+            m.Box(b + az * (d / 2 + 0.02f), 0.9f * s, 0.08f, 1.6f * s, yaw, new Color(84, 58, 40));
+            var dark = new Color(66, 48, 36);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                m.Box(b + az * (d / 2 + 0.02f) + ax * (side * w * 0.3f) + Vector3.Up * (1.2f * s), 0.5f * s, 0.06f, 0.6f * s, yaw, dark);
+                m.Box(b - az * (d / 2 + 0.02f) + ax * (side * w * 0.25f) + Vector3.Up * (1.2f * s), 0.5f * s, 0.06f, 0.6f * s, yaw, dark);
+                m.Box(b + ax * (side * (w / 2 + 0.02f)) + Vector3.Up * (1.3f * s), 0.06f, 0.5f * s, 0.55f * s, yaw, dark);
+            }
+            for (int i = -3; i <= 3; i++) m.Box(b + az * (d / 2 + 0.18f) + ax * (i * w * 0.13f) + Vector3.Up * (h - 0.45f * s), 0.16f, 0.4f, 0.16f, yaw, dark); // roof beams standing out
+            if (r.Next(3) == 0) m.Blob(b + ax * (w * 0.15f) + Vector3.Up * (h + 0.25f * s), new Vector3(1.2f, 1.0f, 1.2f) * s, Jitter(new Color(214, 190, 150), r, 0.06f), r, 0.04f); // a dome
+            else if (r.Next(2) == 0) m.Box(b + az * (d / 2 + 0.75f) + Vector3.Up * (1.85f * s), 1.9f * s, 1.5f, 0.1f, yaw, Jitter(r.Next(2) == 0 ? new Color(160, 60, 48) : new Color(60, 92, 128), r, 0.1f)); // an awning
+            return;
+        }
         if (s > 1.15f) // a barn: long, low, dark boards, deep thatch and great doors
         {
             House(m, b, 4.9f * s, 3.5f * s, 2.3f * s, yaw, Jitter(new Color(118, 92, 66), r, 0.08f), Jitter(Thatch, r, 0.1f));

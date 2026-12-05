@@ -258,7 +258,7 @@ public sealed record TerrainParams(string Name, int HillsMin, int HillsMax, floa
     /// Badlands: dry, broken ground with tall knolls, stones and scrub, and little cover.
     public static readonly TerrainParams Badlands = new("Badlands", 6, 8, 2.1f, 1.6f, 80, 2, 14, 90, false, Layouts: new[] { FieldLayout.Broken, FieldLayout.Broken, FieldLayout.TwoHills, FieldLayout.Pass }) { Look = GroundLook.Dry };
     /// Coast: low rolling ground by the sea; on the shore the sea runs along one flank (FieldLayout.Shore).
-    public static readonly TerrainParams Coast = new("Coast", 2, 3, 0.7f, 0.8f, 72, 4, 24, 160, true, Layouts: new[] { FieldLayout.Shore, FieldLayout.Shore, FieldLayout.Open, FieldLayout.Village });
+    public static readonly TerrainParams Coast = new("Coast", 2, 3, 0.7f, 0.8f, 72, 4, 24, 160, true, Layouts: new[] { FieldLayout.Shore, FieldLayout.Shore, FieldLayout.Shore, FieldLayout.Village });
     /// Taiga: dark pine forest on mossy ground; the fight is in a clearing or beside a great wood.
     public static readonly TerrainParams Taiga = new("Taiga", 2, 4, 1f, 1f, 55, 20, 260, 220, false, Layouts: new[] { FieldLayout.ForestClearing, FieldLayout.WoodedFlank }) { Look = GroundLook.Moss, Conifer = true };
     /// Highlands: high, bare moorland, steeper than the hills, stony on its slopes, a few pines.
@@ -727,6 +727,7 @@ public sealed partial class Terrain
                 if (!Ok(p, 2.4f)) continue;
                 float s = 0.8f + rng.NextSingle() * 0.5f;
                 bool pine = pines ? rng.NextSingle() < 0.85f : Height(p) > 7 || rng.NextSingle() < 0.15f;
+                if (Params.Name is "Steppe" or "Oasis" or "Desert" or "Badlands") pine = false; // no spruce in the dry lands
                 if (Params.Conifer) pine = true;
                 Add(new Foliage(pine ? FoliageKind.Pine : FoliageKind.Broadleaf, p, s, 0.32f * s, rng.Next()));
             }
@@ -747,7 +748,7 @@ public sealed partial class Terrain
             var p = new Vector2(rng.NextSingle() * 440 - 220, rng.NextSingle() * 440 - 220);
             if (!Ok(p, 3)) continue;
             float s = 0.9f + rng.NextSingle() * 0.5f;
-            Add(new Foliage(rng.NextSingle() < 0.3f || Params.Conifer ? FoliageKind.Pine : FoliageKind.Broadleaf, p, s, 0.32f * s, rng.Next()));
+            Add(new Foliage((rng.NextSingle() < 0.3f || Params.Conifer) && Params.Name is not ("Steppe" or "Oasis" or "Desert" or "Badlands") ? FoliageKind.Pine : FoliageKind.Broadleaf, p, s, 0.32f * s, rng.Next()));
         }
         for (int i = 0; i < Params.Bushes; i++) // bushes: no collision; many hug the edges of the woods
         {

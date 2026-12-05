@@ -71,6 +71,7 @@ public sealed partial class Terrain
         if (Form == Landform.Rolling) return 0;
         float across = x * formAxis.X + z * formAxis.Y - formAt, along = z * formAxis.X - x * formAxis.Y;
         float wander = 9 * Noise(along * 0.012f, 3, Seed + 71);
+        if (Form is Landform.Gully or Landform.Terraces or Landform.Dunes) wander += 22 * Noise(along * 0.022f, x * 0.006f, Seed + 77) + 7 * Noise(x * 0.04f, z * 0.04f, Seed + 78); // never ruled lines
         float u = across + wander, s = Params.Scale;
         switch (Form)
         {
@@ -80,13 +81,15 @@ public sealed partial class Terrain
                 return formHeight * MathF.Exp(-Sq(u / (formWidth * 0.6f))) * (1 - SmoothStep(-25 * s, 35 * s, along));
             case Landform.Gully: // a dry cut across the field, crossable where its sides slump
                 float slump = SmoothStep(0.25f, 0.55f, Noise(along * 0.035f, 7, Seed + 72));
-                return -formHeight * (1 - SmoothStep(2, formWidth, MathF.Abs(u))) * (1 - 0.8f * slump);
+                return -formHeight * (1 - SmoothStep(2, formWidth, MathF.Abs(u))) * (1 - 0.8f * slump) * (1 - SmoothStep(60 * s, 120 * s, MathF.Abs(along))); // it peters out
             case Landform.Terraces:
                 float step = u / formWidth;
-                return Math.Clamp(MathF.Floor(step) + SmoothStep(0.75f, 1, step - MathF.Floor(step)), -2, 2) * formHeight;
+                // steps on one stretch of hillside, melting into a plain slope elsewhere
+                float stepped = Math.Clamp(MathF.Floor(step) + SmoothStep(0.7f, 1, step - MathF.Floor(step)), -2, 2), plain = Math.Clamp(step - 0.5f, -2, 2);
+                return MathHelper.Lerp(plain, stepped, SmoothStep(-0.15f, 0.35f, Noise(x * 0.017f, z * 0.017f, Seed + 79))) * formHeight;
             case Landform.Dunes:
                 float wave = MathF.Sin(u / formWidth * 2 + 2.5f * Noise(along * 0.02f, 5, Seed + 73));
-                return formHeight * (wave * 0.5f + 0.5f) * (0.5f + Noise(x * 0.015f, z * 0.015f, Seed + 74) * 0.5f + 0.25f);
+                return formHeight * (wave * 0.5f + 0.5f) * Math.Clamp(0.55f + Noise(x * 0.022f, z * 0.022f, Seed + 74) * 1.3f, 0, 1.4f); // heaps, not corrugation
             case Landform.Plateau: return formHeight * SmoothStep(18 * s, 18 * s + formHeight * 3.5f, u + 6 * Noise(along * 0.05f, 9, Seed + 75));
             case Landform.Saddle: // high at both ends of a line, low in the middle
                 return formHeight * SmoothStep(15 * s, 80 * s, MathF.Abs(along - formAt)) * MathF.Exp(-Sq(u / formWidth));

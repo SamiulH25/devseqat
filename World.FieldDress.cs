@@ -33,10 +33,13 @@ sealed partial class World
             c = Vector3.Lerp(c, crop * (1 + 0.1f * n), edge > 1.2f ? 0.85f : 0.1f);
         }
         else if (t.Params.Name == "Marsh" && Pool(p) is > 0 and var wet) c = Vector3.Lerp(c, new Vector3(0.2f, 0.33f, 0.4f), 0.8f * wet); // standing water
-        else if (t.Params.Name == "Forest") c = Vector3.Lerp(c, new Vector3(0.3f, 0.27f, 0.15f), 0.6f * Smooth(-0.1f, 0.35f, Terrain.Noise(p.X * 0.06f, p.Y * 0.06f, t.Seed + 82))); // leaf litter
-        else if (t.Params.Name == "Steppe") c = Vector3.Lerp(c, new Vector3(0.68f, 0.6f, 0.32f), 0.55f + 0.25f * n); // sun-cured grass
+        else if (t.Params.Name == "Forest") c = Vector3.Lerp(c, new Vector3(0.3f, 0.27f, 0.15f), 0.35f * Smooth(-0.1f, 0.35f, Terrain.Noise(p.X * 0.06f, p.Y * 0.06f, t.Seed + 82))); // leaf litter
+        else if (t.Params.Name == "Steppe") c = Vector3.Lerp(c, new Vector3(0.68f, 0.6f, 0.32f), 0.65f + 0.08f * n); // sun-cured grass
         var grad = t.Gradient(p);
-        return c * Math.Clamp(1 + (grad.X * 0.55f + grad.Y * 0.35f), 0.72f, 1.25f); // one flank of a rise lit, the other shaded
+        if (t.Params.Name is "Desert") c = Vector3.Lerp(c, new Vector3(0.8f, 0.66f, 0.45f), 0.6f);
+        else if (t.Params.Name is "Badlands") c = Vector3.Lerp(c, Vector3.Lerp(new Vector3(0.68f, 0.45f, 0.3f), new Vector3(0.74f, 0.6f, 0.42f), Smooth(-0.3f, 0.3f, n)), 0.75f); // red and ochre earth
+        else if (t.Params.Name is "Oasis") c = Vector3.Lerp(c, new Vector3(0.8f, 0.68f, 0.46f), Smooth(14, 40, t.Rivers.Count > 0 ? t.Rivers.Min(v => v.Dist(p)) : 99)); // green by the water only
+        return c * Math.Clamp(1 + (grad.X * 0.35f + grad.Y * 0.22f), 0.82f, 1.18f); // one flank of a rise lit, the other shaded
     }
 
     float Pool(Vector2 p) => Smooth(0.3f, 0.5f, Terrain.Noise(p.X * 0.085f, p.Y * 0.085f, t.Seed + 83) + 0.2f * Terrain.Noise(p.X * 0.3f, p.Y * 0.3f, t.Seed + 87));
@@ -60,7 +63,7 @@ sealed partial class World
     static void DryGrass(Mesh m, Vector3 b, float s, Random r)
     {
         m.Tag = new Vector2(0.15f, 1);
-        Blades(m, b, s, 9, 0.6f, 0.1f, 0.75f, new Color(140, 124, 64), new Color(208, 188, 108), r);
+        Blades(m, b, s, 10, 0.7f, 0.06f, 0.6f, new Color(140, 124, 64), new Color(208, 188, 108), r);
     }
 
     static void Heath(Mesh m, Vector3 b, float s, Random r)
@@ -97,7 +100,7 @@ sealed partial class World
                 var (kind, edge) = PlotAt(p);
                 if (kind > 1 || edge < 1.5f) return;
                 mm.Tag = new Vector2(0.2f, 1);
-                Blades(mm, On(p), 1, 5, 0.5f, 0.1f, kind == 0 ? 0.7f : 0.5f, kind == 0 ? new Color(150, 122, 50) : new Color(60, 100, 40), kind == 0 ? new Color(220, 190, 90) : new Color(130, 170, 70), r);
+                Blades(mm, On(p), 1, 7, 0.7f, 0.06f, kind == 0 ? 0.45f : 0.32f, kind == 0 ? new Color(150, 122, 50) : new Color(60, 100, 40), kind == 0 ? new Color(200, 170, 84) : new Color(112, 150, 62), r);
             });
         else if (name == "Marsh") Scatter(9000, 140, (mm, p) => { if (Pool(p) > 0.02f && Pool(p) < 0.6f) ReedClump(mm, On(p), 0.7f + r.NextSingle() * 0.5f, r); });
         else if (name == "Steppe") Scatter(3200, 160, (mm, p) => { if (Terrain.Noise(p.X * 0.045f, p.Y * 0.045f, t.Seed + 84) > 0.05f) DryGrass(mm, On(p), 0.6f + r.NextSingle() * 0.6f, r); });
@@ -113,6 +116,18 @@ sealed partial class World
             mm.Tag = Vector2.Zero;
             mm.Blob(On(p), new Vector3(0.6f + r.NextSingle() * 0.7f, 0.45f + r.NextSingle() * 0.5f, 0.6f + r.NextSingle() * 0.5f), Jitter(stone, r, 0.15f), r, 0.4f);
         });
+        if (name is "Meadow" or "Farmland" or "Hills" or "Highlands" or "Tundra" or "Steppe")
+            for (int i = 0; i < 14; i++) // outcrops: a few big stones heaped where the rock shows through
+            {
+                var c = new Vector2(r.NextSingle() * 2 - 1, r.NextSingle() * 2 - 1) * 150;
+                if (!Free(c) || MathF.Abs(c.X) < 100 && MathF.Abs(c.Y) < 100) continue;
+                for (int k = 3 + r.Next(5); k > 0; k--)
+                {
+                    var q = c + new Vector2(r.NextSingle() - 0.5f, r.NextSingle() - 0.5f) * 9;
+                    At(q).Tag = Vector2.Zero;
+                    At(q).Blob(On(q), new Vector3(1.2f + r.NextSingle() * 1.8f, 0.9f + r.NextSingle() * 1.6f, 1.2f + r.NextSingle() * 1.4f), Jitter(new Color(128, 126, 116), r, 0.14f), r, 0.4f);
+                }
+            }
         foreach (var part in tiles48.Values)
         {
             int start = m.V.Count;

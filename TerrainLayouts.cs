@@ -42,11 +42,11 @@ public sealed partial class Terrain
                 RidgeSide = rng.Next(2);
                 if (p.Favour >= 0) RidgeSide = p.Favour; // the side that chose its ground stands on the crest
                 RidgeZ = (RidgeSide == 0 ? -1 : 1) * (24 + Battle.Stand + rng.NextSingle() * 6);
-                ridgeH = (4 + rng.NextSingle() * 2.5f) * MathF.Max(1, p.HillHeight * 0.8f);
+                ridgeH = (5 + rng.NextSingle() * 2.5f) * MathF.Max(1, p.HillHeight * 0.8f);
                 ridgeW = 14 + rng.NextSingle() * 5;
                 ridgePhase = rng.NextSingle() * MathF.Tau;
                 ridgeTilt = rng.NextSingle() * 0.36f - 0.18f;
-                ridgeH = MathF.Min(ridgeH, ridgeW * 0.36f);
+                ridgeH = MathF.Min(ridgeH, ridgeW * 0.42f);
                 break;
             case FieldLayout.TwoHills:
                 // A knoll on each wing, between the lines: whoever holds both rules the field.
