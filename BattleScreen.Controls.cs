@@ -671,7 +671,7 @@ partial class BattleScreen
         fovKick = MathF.Max(0f, fovKick - frameDt * 12f);
         float fov = (pressFov is float pf && k > 0.5f ? pf : MathHelper.Lerp(camFov, 45f, k)) - (Settings.Current.FovEffects ? fovKick : 0) * (1f - MathHelper.SmoothStep(0, 1, k));
 
-        proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(fov), GraphicsDevice.Viewport.AspectRatio, fpK > 0.5f ? 0.08f : 0.15f, 700);
+        proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(fov), GraphicsDevice.Viewport.AspectRatio, fpK > 0.5f ? 0.08f : 0.15f, battle.AtSea ? 3000 : 700);
         if (film != null) proj.M31 += filmShift;
         view = FirstPersonView(y, pt, focus, k) ?? Matrix.CreateLookAt(eye, focus, FilmUp(focus - eye)) * AnswerTheBody(dt, k);
         hud.CamYaw = y;

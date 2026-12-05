@@ -374,8 +374,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Debris.cs (243 lines)
 - **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
 
-## BattleScreen.Draw.cs (1618 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:233, Total3DInstances:234, DrawBlobs:236, EaseFacings:278, ShipUnder:294, Spray:302, SprayCone:316, Effects:332, AtmosphereFx:404, GroundSteps:450, BuildSprites:530, GatherArms:809, ArmsCell:817, EnsureSkinned:824, DrawUnits3D:832, LensFill:905, SpriteStates:908, DrawSpritesBasic:916, DrawSpritesShaded:926, DrawSoft:937, Line:951, G:952, OrderArrows:961, OrderArrowLines:963, FortressPointRings:979, Ring:990, DashedRing:1001, SelectionBox:1016, Band:1049, BeamQuad:1071, BattleTutorialRibbon:1097, TorchRow:1116, Precipitation:1126, Fall:1137, StakePoles:1160, units3DSink:1198, Stakes:1200, SpellColor:1235, Spells:1241, AuraGlow:1257, ChampionGlow:1266, PlayerGlow:1279, RouteDots:1294, PlanHook:1307, DrawLines:1337, Quad3:1472, DrawFootprintDisc:1479, DrawFormationFootprints:1494, DrawCommandBanner:1518
+## BattleScreen.Draw.cs (1628 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:234, Total3DInstances:235, DrawBlobs:237, EaseFacings:279, ShipUnder:295, Spray:303, SprayCone:317, Effects:333, AtmosphereFx:405, GroundSteps:451, BuildSprites:531, GatherArms:810, ArmsCell:818, EnsureSkinned:825, DrawUnits3D:833, LensFill:906, SpriteStates:909, DrawSpritesBasic:917, DrawSpritesShaded:927, DrawSoft:938, Line:952, G:953, OrderArrows:962, OrderArrowLines:964, FortressPointRings:980, Ring:991, DashedRing:1002, SelectionBox:1017, Band:1050, BeamQuad:1072, BattleTutorialRibbon:1098, TorchRow:1117, Precipitation:1127, Fall:1147, StakePoles:1170, units3DSink:1208, Stakes:1210, SpellColor:1245, Spells:1251, AuraGlow:1267, ChampionGlow:1276, PlayerGlow:1289, RouteDots:1304, PlanHook:1317, DrawLines:1347, Quad3:1482, DrawFootprintDisc:1489, DrawFormationFootprints:1504, DrawCommandBanner:1528
 
 ## BattleScreen.Effects.cs (637 lines)
 - **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:147, MotionSmear:169, DrawKillOverlay:183, Kick:212, Shake:215, AddMark:232, LeaveMarks:244, BloodSplatTexture:274, DrawMarks:326, DrawBloodSplats:340, Stamp:408, Trample:417, MenMap:435, TrampleTexture:458, RearOf:475, BannerFalls:497, DrawFallingBanners:508, ResetCombatFx:529, AddSparkFlash:531, TrackSlashes:545, DrawCombatFx:568
@@ -439,11 +439,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (261 lines)
 - **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, SailDevice:163, Figurehead:193, Lantern:212, LanternAt:221, Cloth3D:228, Spar:241
 
-## BattleScreen.Sea.cs (293 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, InView:86, Hulls3D:92, Hull3D:109, Scars3D:126, Stairs3D:184, Flight:190, DrawMounts:222, OarBeat:261, SeaClose:274, SeaScene:283
+## BattleScreen.Sea.cs (297 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:59, DrawSea3D:73, InView:90, Hulls3D:96, Hull3D:113, Scars3D:130, Stairs3D:188, Flight:194, DrawMounts:226, OarBeat:265, SeaClose:278, SeaScene:287
 
-## BattleScreen.SeaFx.cs (247 lines)
-- **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, KnockFelt:100, StageRam:163, RamStruck:174, Throw:177, DrawFlotsam:190, DrawRings:226
+## BattleScreen.SeaFx.cs (277 lines)
+- **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:192, RamStruck:203, Throw:206, DrawFlotsam:219, DrawRings:255
 
 ## BattleScreen.SeaOrders.cs (222 lines)
 - **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:154, SeaTips:164, SeaLines:174
@@ -466,7 +466,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.ThirdPerson.cs (103 lines)
 - **BattleScreen** (class, L7): AnswerTheBody:12, StepThirdPersonShots:89
 
-## BattleScreen.Torches.cs (67 lines)
+## BattleScreen.Torches.cs (68 lines)
 - **BattleScreen** (class, L6): TorchPoles:13, SetTorches:27
 
 ## BattleScreen.Workings.cs (322 lines)

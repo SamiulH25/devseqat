@@ -180,7 +180,7 @@ sealed partial class BattleScreen
             for (float x = -Battle.SeaRadius + 40; x < Battle.SeaRadius - 40; x += 8)
                 Band(At(new(x, Battle.ShipZone), 0.8f), At(new(x + 5, Battle.ShipZone), 0.8f), Sel * 0.8f);
         // the wind, as streaks on the water round what you look at
-        if (command && battle.Wind != Vector2.Zero)
+        if (command && (hud.InfoMode || deploying) && battle.Wind != Vector2.Zero)
         {
             var dir = Vector2.Normalize(battle.Wind);
             var side = new Vector2(-dir.Y, dir.X);
@@ -213,7 +213,7 @@ sealed partial class BattleScreen
             if (to is Vector2 g)
                 for (int i = 0; i < 16; i += 2) Band(At(Vector2.Lerp(v.Pos, g, i / 16f)), At(Vector2.Lerp(v.Pos, g, (i + 1) / 16f)), v.Target != null && v.Order != SeaOrder.Move ? Foe : Gold);
             float range = v.Squad.Units.Where(u => u.Active && u.Ammo > 0).Select(u => u.Type.Range).DefaultIfEmpty(0).Max();
-            if (range > 0) DashedRing(v.Pos, range, Gold * 0.5f, 36);
+            if (range > 0 && hud.InfoMode) DashedRing(v.Pos, range, Gold * 0.5f, 36);
         }
         // who is who on a crowded deck: a man on a foreign ship is ringed in his own side's colour
         foreach (var u in battle.Units)

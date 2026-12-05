@@ -485,8 +485,9 @@ Before NV6. Tick when built, rendered, looked at and committed.
 Contact: - [x] 1 hulls overlap (`Battle.Overlap`/`Unfoul`, test `SeaHullsStayApart`) - [x] 2 grapnels thin hemp and small hooks - [x] 9 oars drawn in game: row, run in, break (`BattleScreen.Oars.cs`)
 - [x] 10 blood smaller at sea, stains ride the ship - [x] 11 leaps, sparks, splinters and splashes at the boards (no new man poses) - [x] 12 heavy timber, low white water, a lasting breach
 
-Sea: - [ ] 3 hard horizon band - [ ] 4 far shore white ghosts - [ ] 5 water seams and repeating glints - [ ] 6 no waterline foam or wake
-- [ ] 18 night washes men white - [ ] 19 rain barely shows - [ ] 20 arrows and course lines look like debug overlay
+Sea: - [x] 3 far clip, sheet and fog pushed out (`SeaFog`) - [x] 4 shores keep their colour in the same fog - [x] 5 crest foam in patches
+(the glint bands are the sun's path and stay) - [x] 6 flecked waterline foam, broken wake
+- [x] 18 deck lamps burn lower - [x] 19 three times the rain, and splashes - [x] 20 wind streaks and range rings only when info is held
 
 Models: - [ ] 13 cog castles look unfinished - [ ] 14 hulls alike - [ ] 15 flat figureheads - [ ] 16 stiff sails, no shrouds - [ ] 17 bare decks
 

@@ -139,6 +139,7 @@ partial class BattleScreen
         SetGlows(sh);
         SetTorches(sh);
         FieldLifeMesh();
+        sh.Fog = battle.AtSea ? SeaFog : new Vector2(World.FogStart, World.FogEnd);
         if (Land is { } land) land.DrawShaded(sh, view, proj, eye, realTime, shadows);
         else world.DrawSky(sh, view, proj, eye, realTime);
         if (battle.Sea != null)
@@ -1129,7 +1130,16 @@ partial class BattleScreen
         if (w.Rain < 0.05f) return;
         // Rain is grey streaks, dimmer at night (bright white lines read as scratches on a dark field).
         var col = w.Snow ? new Color(236, 238, 244) : Color.Lerp(new Color(150, 162, 178), new Color(70, 80, 98), Sky.Night);
-        Fall(eye, 25, (int)(1100 * w.Rain), 0, w, col);
+        float heavy = battle.AtSea && !w.Snow ? 3 : 1;
+        if (heavy > 1) col = Color.Lerp(col, new Color(205, 215, 228), 0.45f * (1 - Sky.Night));
+        Fall(eye, 25, (int)(1100 * w.Rain * heavy), 0, w, col);
+        if (heavy > 1) // drops striking sea and planks round what you look at
+            for (int i = 0; i < 14 * w.Rain; i++)
+            {
+                var at = new Vector2(focusPoint.X + (fx.NextSingle() - 0.5f) * 34, focusPoint.Z + (fx.NextSingle() - 0.5f) * 34);
+                var foot = new Vector3(at.X, battle.Terrain.Height(at) + 0.05f, at.Y);
+                Line(foot, foot + new Vector3((fx.NextSingle() - 0.5f) * 0.25f, 0.16f, (fx.NextSingle() - 0.5f) * 0.25f), col);
+            }
         if (eye.Y - focusPoint.Y > 30) Fall(focusPoint + new Vector3(0, 8, 0), 60, (int)(1400 * w.Rain), 1, w, col);
     }
 
@@ -1145,7 +1155,7 @@ partial class BattleScreen
             var p = new Vector3(MathF.Floor(c.X / size) * size + x, c.Y - 6 + y, MathF.Floor(c.Z / size) * size + z);
             if (p.X < c.X - half) p.X += size; if (p.X > c.X + half) p.X -= size;
             if (p.Z < c.Z - half) p.Z += size; if (p.Z > c.Z + half) p.Z -= size;
-            var drift = w.Snow ? new Vector3(MathF.Sin(t + i) * 0.05f, -0.08f, 0) : new Vector3(0.04f, -0.45f, 0.015f);
+            var drift = w.Snow ? new Vector3(MathF.Sin(t + i) * 0.05f, -0.08f, 0) : battle.AtSea ? new Vector3(0.22f, -0.9f, 0.08f) : new Vector3(0.04f, -0.45f, 0.015f);
             Line(p, p + drift, col);
         }
     }

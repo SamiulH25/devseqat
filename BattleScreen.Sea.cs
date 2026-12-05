@@ -16,7 +16,7 @@ sealed partial class BattleScreen
     void BuildSeaWater()
     {
         if (battle.Sea is not { } sea) return;
-        const float step = 3, half = 96, far = 288, big = 24, horizon = 900;
+        const float step = 3, half = 96, far = 288, big = 24, horizon = 3200;
         var mid = command ? camFocus : battle.Player.Pos;
         var o = new Vector2(MathF.Round(mid.X / big) * big, MathF.Round(mid.Y / big) * big); // the fine water follows you
         var uv = new Vector2(4.9f, -10);
@@ -53,9 +53,13 @@ sealed partial class BattleScreen
         Quad(Flat(-horizon, -horizon), Flat(horizon, -horizon), Flat(horizon, horizon), Flat(-horizon, horizon));
     }
 
+    /// Sea air is clearer than a valley's: the water runs on to the sky and a shore keeps its colour.
+    static readonly Vector2 SeaFog = new(260, 1900);
+
     void DrawSeaWater(Shading sh, bool shadows, bool depthOnly)
     {
         var gd = GraphicsDevice;
+        sh.Fog = SeaFog;
         gd.RasterizerState = RasterizerState.CullNone;
         gd.BlendState = depthOnly ? Shading.DepthOnlyBlend : BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;

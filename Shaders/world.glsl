@@ -193,7 +193,8 @@ void main()
         float crack = 1.0 - smoothstep(0.0, 0.02, abs(Noise2(vWorld.xz * 0.3) - 0.5));
         vec3 ice = vec3(0.6, 0.72, 0.84) * (1.0 - 0.25 * crack) * mix(1.0, 0.72, smoothstep(0.6, 1.0, edge));
         wcol = mix(wcol, ice * (wamb + SunColor * max(wl.y, 0.0) * wsh), Look.x * 0.85 * (1.0 - seaw));
-        float crest = (1.0 - vColor.a) * seaw * smoothstep(0.35, 0.7, Noise2(vWorld.xz * 1.7 + Time * 0.4));
+        float crest = (1.0 - vColor.a) * seaw * smoothstep(0.35, 0.7, Noise2(vWorld.xz * 1.7 + Time * 0.4))
+            * smoothstep(0.4, 0.68, Noise2(vec2(vWorld.x * 0.071 - vWorld.z * 0.043, vWorld.z * 0.083 + vWorld.x * 0.029) + Time * 0.07)); // in patches, not ruled rows
         wcol = mix(wcol, vec3(0.9, 0.93, 0.93) * (wamb + SunColor * max(wl.y, 0.0) * wsh), crest);
         float bankFeather = smoothstep(0.85, 1.0, edge);
         vec3 bankFoam = mix(GroundColor * 1.1, FogColor * 0.85, 0.35);

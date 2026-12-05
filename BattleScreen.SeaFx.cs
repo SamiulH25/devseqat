@@ -50,6 +50,7 @@ sealed partial class BattleScreen
         foreach (var v in battle.Vessels)
         {
             if (!v.Afloat) continue;
+            Collar(v, sea, now);
             if (!wakes.TryGetValue(v, out var trail)) wakes[v] = trail = new();
             var stern = v.World(new(-v.HalfLength, 0));
             if (trail.Count == 0 || now - trail[^1].Time > 0.25f && MathF.Abs(v.Speed) > 0.8f) trail.Add((stern, now));
@@ -77,6 +78,7 @@ sealed partial class BattleScreen
                 var col = Color.Lerp(FoamCol, SeaCrestCol, MathHelper.Clamp((now - tb) / 5, 0, 1));
                 foreach (float side in new[] { -1f, 1f })
                 {
+                    if ((i + (side > 0 ? 1 : 0)) % 3 == 0) continue; // broken foam, not a painted rail
                     Vector3 On(Vector2 p) => new(p.X, sea.Height(p, now) + 0.12f, p.Y);
                     Quad3D(On(a + n * side * wa), On(b + n * side * wb), On(b + n * side * (wb + 0.5f)), On(a + n * side * (wa + 0.5f)), Vector3.UnitY, col);
                 }
@@ -93,6 +95,33 @@ sealed partial class BattleScreen
             droplets[i] = d;
             float thin = MathF.Min(1, d.Life * 1.6f); // it breaks up as it falls
             Beam3D(d.Pos, d.Pos + d.Vel * 0.018f + new Vector3(0, d.Size * 0.5f, 0), d.Size * 0.42f * thin, d.Col); // a fleck, drawn out a little the way it flies
+        }
+    }
+
+    /// Water breaking along her side: a ragged, shifting line of foam, broad at the stem when she has way on.
+    void Collar(Vessel v, Sea sea, float now)
+    {
+        float way = MathHelper.Clamp(MathF.Abs(v.Speed) / 4, 0, 1), l = v.HalfLength, w = v.HalfBeam;
+        Span<Vector2> plan = stackalloc Vector2[] { new(l, 0), new(l * 0.6f, w), new(-l * 0.6f, w), new(-l, w * 0.35f), new(-l, -w * 0.35f), new(-l * 0.6f, -w), new(l * 0.6f, -w), new(l, 0) };
+        int n = 0;
+        for (int e = 0; e < plan.Length - 1; e++)
+        {
+            Vector2 a = plan[e], side = plan[e + 1] - a;
+            float length = side.Length();
+            var outward = Vector2.Normalize(new Vector2(-side.Y, side.X));
+            if (Vector2.Dot(outward, a + side / 2) < 0) outward = -outward;
+            for (float s = 0; s < length; s += 0.22f, n++)
+            {
+                // flecks, each on its own beat, strewn out from the planking: never a line of tiles
+                float dice = n * 0.61803f % 1, other = n * 0.41421f % 1, lap = MathF.Sin(now * (1.6f + dice) + n * 2.4f);
+                float bow = MathHelper.Clamp((a.X + side.X * s / length) / l, 0, 1), spread = 0.25f + way * (0.4f + 1.2f * bow * bow);
+                if (lap < other * 1.4f - 0.8f) continue;
+                var at = v.World(a + side * (s / length) + outward * (0.06f + other * other * spread * (0.7f + 0.3f * lap)));
+                var foot = new Vector3(at.X, sea.Height(at, now) + 0.13f, at.Y);
+                float size = 0.05f + 0.1f * dice * (1 - other * 0.5f);
+                Vector3 x = new(size, 0, size * (other - 0.5f)), z = new(size * (dice - 0.5f), 0, size * 0.8f);
+                Quad3D(foot - x, foot - z, foot + x, foot + z, Vector3.UnitY, Color.Lerp(FoamCol, SeaCrestCol, 0.15f + 0.5f * other));
+            }
         }
     }
 
@@ -230,11 +259,12 @@ sealed partial class BattleScreen
         {
             float t = (now - from) / 1.8f;
             if (t < 0) continue;
-            float r = 1 + reach * (1 - (1 - t) * (1 - t)), width = 0.9f * (1 - t) + 0.1f;
+            float r = 1 + reach * (1 - (1 - t) * (1 - t)), width = 0.5f * (1 - t) + 0.08f;
             var col = Color.Lerp(FoamCol, SeaCrestCol, t);
-            const int Sides = 28;
+            const int Sides = 48;
             for (int i = 0; i < Sides; i++)
             {
+                if (i * 7 % 11 < 5) continue; // torn into arcs, not a drawn circle
                 Vector3 On(int k, float radius)
                 {
                     var p = at + new Vector2(MathF.Cos(k * MathF.Tau / Sides), MathF.Sin(k * MathF.Tau / Sides)) * radius;

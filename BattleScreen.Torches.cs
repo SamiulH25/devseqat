@@ -30,6 +30,7 @@ sealed partial class BattleScreen
         torchAt.Clear();
         float dark = MathHelper.Clamp(Sky.Night * 2, 0, 1) * MathHelper.Clamp(1 - Sky.Rain * 1.5f, 0, 1);
         if (dark <= 0.05f || quality == Quality.Low) return;
+        if (battle.AtSea) dark *= 0.55f; // pale decks throw it back: full torches washed the men white
         torchMen.Clear();
         var ahead = eye + new Vector3(-view.M13, -view.M23, -view.M33) * 16; // light what is looked at, not what is behind
         var look = new Vector2(ahead.X, ahead.Z);
