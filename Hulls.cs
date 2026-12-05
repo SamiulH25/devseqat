@@ -10,6 +10,8 @@ public sealed class HullDef
     public string Id = "", Name = "", People = "";
     public float Length, Beam, Deck, Oars, Sail, Turn, Draft, Hp, Ram;
     public int Crew, Hold, Pots, Engines;
+    /// The height of the fighting castles over bow and stern above the waist (0: none).
+    public float ForeCastle, AftCastle;
     public string[] Ways = Array.Empty<string>();
     public bool GoodAt(SeaWay w) => Array.IndexOf(Ways, w.ToString()) >= 0;
 }

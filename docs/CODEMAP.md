@@ -163,8 +163,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleBanner.cs (120 lines)
 - **Battle** (class, L10): SetupBanner:24, UpdateBanner:33, BannerFalls:57, RaiseBanner:69, LastStand:86, UpdateLastStand:100
 
-## BattleBoarding.cs (281 lines)
-- **Battle** (class, L7): Gap:16, Linked:22, Grappled:29, Grapples:31, LaySide:78, Aggressor:94, CutFree:106, Unlash:122, RailStops:152, Colours:162, TakeDecks:185, Surrender:200, Strike:207, Escapes:229, LoseOverboard:243, FellDead:271
+## BattleBoarding.cs (282 lines)
+- **Battle** (class, L7): Gap:16, Linked:22, Grappled:29, Grapples:31, LaySide:78, Aggressor:95, CutFree:107, Unlash:123, RailStops:153, Colours:163, TakeDecks:186, Surrender:201, Strike:208, Escapes:230, LoseOverboard:244, FellDead:272
 
 ## BattleBout.cs (32 lines)
 - **Battle** (class, L6): UpdateBout:8, Reach:25, Out:27
@@ -252,10 +252,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleHelm.cs (173 lines)
 - **Battle** (class, L7): readonly:15, HelmSpot:26, PutCaptainAboard:28, HookMark:43, BoardMark:48, Held:56, UpdateHelm:59, TakeHelm:80, LeaveHelm:91, ThrowOrCut:99, PlankHeld:116, Volley:128, FirstAcross:149, PlaceShip:159
 
-## BattleHulls.cs (186 lines)
+## BattleHulls.cs (197 lines)
 - **Sea** (class, L7): Sea:14, Height:25
-- **Vessel** (class, L35): Vessel:48, Vessel:50, Rotate:82, RailHolds:90, Trig:94, Local:100, World:107, HalfAt:114, Contains:116, Clamp:125, DeckHeight:134, Ride:142
-- **Plank** (class, L157): Plank:168, Nearest:174, Holds:184
+- **Vessel** (class, L35): Vessel:48, Vessel:50, Rotate:82, RailHolds:90, Trig:94, Local:100, World:107, HalfAt:114, Contains:116, Clamp:125, Rise:138, DeckHeight:145, Ride:153
+- **Plank** (class, L168): Plank:179, Nearest:185, Holds:195
 
 ## BattleHunt.cs (197 lines)
 - **Battle** (class, L10): HuntGeneral:31, Forward:44, SendHunterNow:53, SendHunter:56, MarkWithBows:77, OwnMenNear:100, LoosesAtCaptain:108, CloseTheGuard:111, GuardSpot:123, Grudge:134, HuntThink:144, UpdateHunt:176, StandState:187, HuntersState:190
@@ -281,6 +281,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## BattleMorale.cs (208 lines)
 - **Battle** (class, L6): UpdateMorale:11, CheckCompanyBreaks:139
+
+## BattleMounts.cs (82 lines)
+- **SeaShot** (struct, L6)
+- **Battle** (class, L11): MountLocal:17, MountSpot:20, GunnerSpot:23, Gunner:30, Shooting:40, Mantled:79
 
 ## BattleMove.cs (166 lines)
 - **Battle** (class, L6): StrideRate:11, Move:13, GroundSpeed:99, Stumble:109, Slope:119, SlopeFactor:122, SlopeFactor:123, Impact:126
@@ -429,8 +433,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (261 lines)
 - **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, SailDevice:163, Figurehead:193, Lantern:212, LanternAt:221, Cloth3D:228, Spar:241
 
-## BattleScreen.Sea.cs (222 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:82, Scars3D:100, DrawMounts:153, OarBeat:192, SeaClose:205, SeaScene:214
+## BattleScreen.Sea.cs (259 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:82, Scars3D:100, Stairs3D:152, Flight:158, DrawMounts:190, OarBeat:229, SeaClose:242, SeaScene:251
 
 ## BattleScreen.SeaFx.cs (242 lines)
 - **BattleScreen** (class, L8): Spread:25, Splash:27, DrawSeaFx:39, KnockFelt:98, StageRam:158, RamStruck:169, Throw:172, DrawFlotsam:185, DrawRings:221
@@ -1198,10 +1202,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Hud.Tactical.cs (441 lines)
 - **Hud** (class, L8): CardRectOf:21, BindLabelOf:28, BindBadgeAt:32, shortNameOf:65, RoleIconOf:67, MoraleWord:91, StanceWord:93, FormationIconOf:102, LayoutRosterLeft:111, LayoutSelectedCard:163, LayoutFieldCommand:197, DrawRosterLeft:217, DrawSelectedCard:351, DrawCompactOrderBar:409
 
-## Hulls.cs (54 lines)
+## Hulls.cs (56 lines)
 - **SeaWay** (enum, L6)
-- **HullDef** (class, L8): GoodAt:14
-- **Hulls** (class, L18): Get:24, Load:28, Validate:44
+- **HullDef** (class, L8): GoodAt:16
+- **Hulls** (class, L20): Get:26, Load:30, Validate:46
 
 ## InstancedMesh3D.cs (300 lines)
 - **Instance3D** (struct, L9)
@@ -1695,8 +1699,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (566 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaListsAndSinks:352, SeaCatchesAndCarries:367, SeaEnginesNeedHands:383, SeaKnocksHeard:400, SeaDeckRoles:442, SeaWeight:490, SeaSideBoards:533, SeaFleetsFinish:554
+## Tests/NavalTests.cs (580 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaListsAndSinks:352, SeaCatchesAndCarries:367, SeaEnginesNeedHands:383, SeaCastlesStandHigh:400, SeaKnocksHeard:414, SeaDeckRoles:456, SeaWeight:504, SeaSideBoards:547, SeaFleetsFinish:568
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

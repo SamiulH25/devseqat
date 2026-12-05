@@ -85,6 +85,7 @@ public partial class Battle
             var edge = a.Clamp(a.World(new(x, side * a.HalfBeam * 2)));
             var over = b.Clamp(edge);
             if (Vector2.Distance(edge, over) > Plank.Longest - 1 || Vector2.Distance(edge, at) < Plank.Width * 0.9f) continue;
+            if (MathF.Abs(a.Rise(x) - b.Rise(b.Local(over).X)) > 1.5f) continue; // no board up a castle's side
             Lash(a, a.Local(Vector2.Lerp(edge, a.Pos, 0.03f)), b, b.Local(Vector2.Lerp(over, b.Pos, 0.03f))).By = a;
         }
     }

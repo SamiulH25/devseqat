@@ -397,6 +397,20 @@ public static partial class SelfTest
         Console.WriteLine($"  {b.SeaShots.Count} shots from {told} engines");
     }
 
+    static void SeaCastlesStandHigh()
+    {
+        var b = Battle.Empty(5);
+        b.SetSea(0);
+        var v = b.AddShip(Hulls.Get("castled_cog"), 0, Vector2.Zero, 0);
+        float waist = v.DeckHeight(v.Pos), aft = v.DeckHeight(v.World(new(-v.HalfLength * 0.9f, 0))), fore = v.DeckHeight(v.World(new(v.HalfLength * 0.9f, 0)));
+        Check(aft - waist > 4 && fore - waist > 3.5f, $"castles stand over the waist ({aft - waist:0.0}, {fore - waist:0.0} m)");
+        for (float x = -v.HalfLength; x < v.HalfLength; x += 0.25f)
+            Check(MathF.Abs(v.Rise(x + 0.25f) - v.Rise(x)) < 0.35f, $"a stair, not a wall, at {x:0.0}");
+        var s = b.AddAboard(v, 0, new[] { (UnitType.Shieldman, 8) }, new(-v.HalfLength * 0.8f, 0), 4, Vector2.UnitX);
+        for (int i = 0; i < 120; i++) b.Update(1 / 60f);
+        Check(s.Units.Any(u => u.Active && b.Terrain.Height(u.Pos) > v.DeckHeight(v.Pos) + 2), "men stand up on the castle");
+    }
+
     static void SeaKnocksHeard()
     {
         (int Knocks, List<Cue> Heard) Run(Battle b, Battle.SeaKnockKind kind, float seconds, Action? each = null)

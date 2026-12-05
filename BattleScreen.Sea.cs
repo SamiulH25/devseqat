@@ -70,7 +70,7 @@ sealed partial class BattleScreen
     {
         if (battle.Sea is not { } sea) return;
         foreach (var v in battle.Vessels)
-            if (v.Afloat) { Hull3D(v); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
+            if (v.Afloat) { Hull3D(v); Stairs3D(v); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
         DrawBoarding(sea);
         DrawMounts();
         DrawSeaFx(sea);
@@ -147,6 +147,43 @@ sealed partial class BattleScreen
     }
 
     float boardsSeenAt, oarAt;
+
+    /// The broad stairs up to her castles, tread by tread, as the men walk them (Vessel.Rise).
+    void Stairs3D(Vessel v)
+    {
+        if (v.Def.AftCastle > 0) Flight(v, -Vessel.AftEdge * v.HalfLength + Vessel.Stair, -1, v.Def.AftCastle);
+        if (v.Def.ForeCastle > 0) Flight(v, Vessel.ForeEdge * v.HalfLength - Vessel.Stair, 1, v.Def.ForeCastle);
+    }
+
+    void Flight(Vessel v, float foot, int way, float height)
+    {
+        int steps = (int)MathF.Ceiling(height / 0.32f);
+        float run = Vessel.Stair / steps, rise = height / steps;
+        Color tread = new(150, 108, 66, 0), riser = new(88, 58, 36, 0), nose = new(60, 40, 26, 0);
+        Vector3 At(float x, float z, float up)
+        {
+            var p = v.World(new(x, z));
+            return new(p.X, v.DeckHeight(p) - v.Rise(x) + up, p.Y);
+        }
+        void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col)
+        {
+            var n = Vector3.Normalize(Vector3.Cross(c - a, d - b));
+            if (Vector3.Dot(n, eye - a) < 0) n = -n;
+            VertexPNCT P(Vector3 q, float u, float w) => new(q, n, col, new Vector2(SparU + u, w));
+            units3D.Add(P(a, 0, 0)); units3D.Add(P(b, 1, 0)); units3D.Add(P(c, 1, 0.4f));
+            units3D.Add(P(a, 0, 0)); units3D.Add(P(c, 1, 0.4f)); units3D.Add(P(d, 0, 0.4f));
+        }
+        for (int i = 0; i < steps; i++)
+        {
+            float x0 = foot + way * i * run, x1 = foot + way * (i + 1) * run, low = i * rise, high = (i + 1) * rise;
+            // as wide as the deck there
+            float w0 = v.Local(v.Clamp(v.World(new(x0, 99)))).Y - 0.15f, w1 = v.Local(v.Clamp(v.World(new(x1, 99)))).Y - 0.15f;
+            Face(At(x0, -w0, low), At(x0, w0, low), At(x0, w0, high), At(x0, -w0, high), riser);
+            Face(At(x0, -w0, high), At(x0, w0, high), At(x1, w1, high), At(x1, -w1, high), i % 2 == 0 ? tread : Color.Lerp(tread, riser, 0.18f));
+            Face(At(x0, -w0, high), At(x0, w0, high), At(x0, w0, high + 0.05f), At(x0, -w0, high + 0.05f), nose);
+            foreach (int s in new[] { -1, 1 }) Face(At(x0, s * w0, 0), At(x1, s * w1, 0), At(x1, s * w1, high), At(x0, s * w0, high), nose);
+        }
+    }
     Engine? mountLook; // one stand-in engine, laid at each mount in turn for the land engines' model
 
     /// Her engines behind their mantlets, and the bolts in flight.

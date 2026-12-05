@@ -131,10 +131,21 @@ public sealed class Vessel
         return World(l);
     }
 
+    /// A broad stair runs up to each castle over this many metres; the castle itself begins where the model's does.
+    public const float Stair = 4.5f, AftEdge = 0.64f, ForeEdge = 0.68f;
+
+    /// How far the deck stands above the waist at `x` along her: the castles and the stairs to them.
+    public float Rise(float x)
+    {
+        float aft = Def.AftCastle <= 0 || Name.Length == 0 ? 0 : Def.AftCastle * Math.Clamp((-AftEdge * HalfLength + Stair - x) / Stair, 0, 1);
+        float fore = Def.ForeCastle <= 0 || Name.Length == 0 ? 0 : Def.ForeCastle * Math.Clamp((x - ForeEdge * HalfLength + Stair) / Stair, 0, 1);
+        return MathF.Max(aft, fore);
+    }
+
     public float DeckHeight(Vector2 world)
     {
         var l = Local(world);
-        return DeckY + Heave + Pitch * l.X + Roll * l.Y;
+        return DeckY + Heave + Pitch * l.X + Roll * l.Y + Rise(l.X);
     }
 
     public const float MaxList = 0.05f, SinkPitch = 0.11f;

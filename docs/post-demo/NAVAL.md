@@ -470,7 +470,7 @@ Tick each when built, tested, looked at and committed.
 - [x] Oar drum (`Cue.OarStroke`), sail crack, open-sea bed by swell (`Bed.Swell`), sea score `battle_sea.json`
 - [x] STEADY SEA VIEW setting; your named man caught at the rail (`ReachOver`); stuck arrows, spell fields and standards ride with the hull (test `SeaCatchesAndCarries`). Arrows in the air are not carried, which is right
 - [x] Deck engines stand behind mantlets and loose only while manned (`BattleMounts.cs`; a man told off to each, `Unit.Gun`; yours winds twice as fast at the ship you face; mantlets turn 6 in 10 arrows; test `SeaEnginesNeedHands`). Balance after: Board 48%, Shoot 20%, Ram 15%
-- [ ] Raised castle decks and stairs
+- [x] Brevon castles are walkable (`Vessel.Rise`, `foreCastle`/`aftCastle` in ships.json), broad stairs up to them (`Stairs3D`); gangboards only where decks are within 1.5 m (test `SeaCastlesStandHigh`)
 - [ ] Squadrons
 - [ ] Drawn shore, mole and quay
 - [ ] Ramming and lashing matter to the AI; 20-ship budget

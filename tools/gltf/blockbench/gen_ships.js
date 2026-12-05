@@ -3,7 +3,8 @@
 // empty "free" project open:
 //   eval(requireNativeModule('fs').readFileSync('<repo>/tools/gltf/blockbench/gen_ships.js','utf8'))('<repo>')
 // Metres, +Y up, bow +Z, waterline y 0. The deck from -length/2 to length/2 is the sim's own outline (Vessel.HalfAt) and men walk
-// anywhere inside it, so nothing solid stands on it below head height (flat things only): castles ride on posts, clutter hugs the
+// anywhere inside it, so nothing solid stands on it below head height (flat things only): castles ride on posts (the game raises the
+// deck under them to their floor and draws the stair up: Vessel.Rise, BattleScreen.Sea.cs), clutter hugs the
 // rail. Stem and stern run on past the deck to a point. Sails and yards are the game's (BattleScreen.Sails.cs); masts are here.
 // shortcut: the bin is written from these meshes, so a hand edit in Blockbench does not reach the game; change the script.
 (repo) => {
@@ -416,7 +417,7 @@
 
     if (h.people === 'Brevon') {
       // fighting castles on posts over bow and stern: head room under them
-      const castle = (z0, z1, y) => {
+      const castle = (z0, z1, y, inner) => { // inner: the end the stair comes up to, left open
         const half = z => width(clamp(z, -HL, HL)) + 0.28;
         const zz = range(z0, z1, 6);
         for (let i = 0; i + 1 < zz.length; i++) {
@@ -445,6 +446,7 @@
           for (const z of range(z0 + 0.9, z1 - 0.9, Math.max(1, Math.round((z1 - z0) / 2.2)))) shield(k * (half(z) + 0.05), y + 0.12, z, k, 0.34, 'red', Math.round(z * 3) & 3);
         }
         for (const z of [z0, z1]) {
+          if (z === inner) continue;
           const w = half(z), mid = (z0 + z1) / 2;
           poly([[-w, y - 0.34, z], [w, y - 0.34, z], [w, y + 0.6, z], [-w, y + 0.6, z]], 'plank', [0, y, mid], { tex: 'boards' });
           for (let x = -w; x < w - 0.5; x += 1.1) poly([[x, y + 0.6, z], [x + 0.6, y + 0.6, z], [x + 0.6, y + 1.05, z], [x, y + 1.05, z]], 'plank', [0, y, mid], { tex: 'boards' });
@@ -452,9 +454,9 @@
         }
       };
       const tall = h.id === 'castled_cog' ? 3.9 : 3;
-      if (h.id !== 'balinger') castle(HL * 0.68, HL + E * 0.45, D + tall);
+      if (h.id !== 'balinger') castle(HL * 0.68, HL + E * 0.45, D + tall, HL * 0.68);
       const aft = D + (h.id === 'balinger' ? 2.8 : tall + 0.4);
-      castle(-HL - E * 0.45, -HL * 0.64, aft);
+      castle(-HL - E * 0.45, -HL * 0.64, aft, -HL * 0.64);
       lantern(0, aft + 1.9, -HL - E * 0.45);
       finial(1, 'plankDark');
       for (const k of [-1, 1]) for (let z = -HL * 0.55; z <= HL * 0.55; z += 2.1) // the frames standing proud of a cog's side
