@@ -48,7 +48,7 @@ sealed partial class BattleScreen
                 var p = u.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * 0.45f;
                 return new(p.X, battle.Terrain.Height(p) + 0.07f, p.Y);
             }
-            for (int i = 0; i < 8; i++) Beam3D(At(i * MathF.Tau / 8), At((i + 1) * MathF.Tau / 8), 0.045f, new Color(col.R, col.G, col.B, (byte)0));
+            for (int i = 0; i < 8; i++) Beam3D(At(i * MathF.Tau / 8), At((i + 1) * MathF.Tau / 8), 0.025f, new Color(col.R * 3 / 4, col.G * 3 / 4, col.B * 3 / 4, 0));
         }
     }
 

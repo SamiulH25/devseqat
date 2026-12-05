@@ -119,14 +119,14 @@ sealed partial class BattleScreen
         var side = Style.Sides[battle.Options.Palette[v.Team]].Ui;
         Vector2 ahead = v.Forward, across = v.World(new(0, 1)) - v.Pos;
         float level = v.Heave, pitch = (v.DeckHeight(v.World(new(1, 0))) - v.DeckHeight(v.Pos)), roll = v.DeckHeight(v.World(new(0, 1))) - v.DeckHeight(v.Pos);
-        float moon = 1 + Sky.Night * 0.8f; // tarred timber catches the moon, or a hull is lost in the water
+        float moon = 1 + Sky.Night * 0.5f; // tarred timber catches the moon, or a hull is lost in the water
         foreach (ref readonly var m in verts.AsSpan())
         {
             // model: x across, y up from the water, z toward the bow
             var p = v.Pos + ahead * m.Pos.Z + across * m.Pos.X;
             var n = new Vector3(ahead.X * m.Norm.Z + across.X * m.Norm.X, m.Norm.Y, ahead.Y * m.Norm.Z + across.Y * m.Norm.X);
             var col = m.MatId == 1 ? new Color(side.R * m.R / 255, side.G * m.G / 255, side.B * m.B / 255) : new Color(m.R, m.G, m.B);
-            if (moon > 1) col = new Color(MathF.Min(1, col.R / 255f * moon), MathF.Min(1, col.G / 255f * moon), MathF.Min(1, col.B / 255f * (moon + 0.1f)));
+            if (moon > 1) col = new Color(MathF.Min(1, col.R / 255f * moon), MathF.Min(1, col.G / 255f * moon), MathF.Min(1, col.B / 255f * moon));
             col.A = (byte)(m.MatId == 2 ? 9 : 0); // the shader's pattern (none) and how metal
             into[at++] = new VertexPNCT(new(p.X, m.Pos.Y + level + pitch * m.Pos.Z + roll * m.Pos.X, p.Y), n, col, new Vector2(m.U, m.V));
         }

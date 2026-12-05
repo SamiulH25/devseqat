@@ -145,12 +145,12 @@ sealed partial class BattleScreen
         Vector2[] pts = { new(1, 0.5f), new(0.55f, 1.25f), new(-0.55f, 1.25f), new(-1, 0.5f), new(-1, -0.5f), new(-0.55f, -1.25f), new(0.55f, -1.25f), new(1, -0.5f) };
         Vector3 P(Vector2 f)
         {
-            var q = v.World(new(f.X * (v.HalfLength + 2.5f), f.Y * (v.HalfBeam + 0.6f)));
+            var q = v.World(new(f.X * (v.HalfLength + 1.8f), f.Y * (v.HalfBeam + 0.4f)));
             return new(q.X, battle.Sea!.Height(q, battle.Time) + 0.4f, q.Y);
         }
         for (int i = 0; i < pts.Length; i++)
             for (int k = 0; k < 8; k++)
-                Band(P(Vector2.Lerp(pts[i], pts[(i + 1) % pts.Length], k / 8f)), P(Vector2.Lerp(pts[i], pts[(i + 1) % pts.Length], (k + 1) / 8f)), c, width);
+                Band(P(Vector2.Lerp(pts[i], pts[(i + 1) % pts.Length], k / 8f)), P(Vector2.Lerp(pts[i], pts[(i + 1) % pts.Length], (k + 1) / 8f)), c * 0.8f, width * 0.65f);
     }
 
     void FrameFleet()
