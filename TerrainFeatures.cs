@@ -2,14 +2,14 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// A line across the field that men cannot walk through (docs/archive/TERRAIN.md 3): a hedge, a fence, a bridge's rail; or a row of
+/// A line across the field that men cannot walk through (docs/archive/TERRAIN.md 3): a hedge, a fence, a bridge's rail, a dry-stone wall; or a row of
 /// sharpened stakes, which only stops horse coming at their points (T6). Gaps are simply the spaces between segments.
-public enum FeatureKind { Hedge, Fence, Rail, Stakes }
+public enum FeatureKind { Hedge, Fence, Rail, Stakes, Wall }
 
 /// One straight length of a line feature, from A to B, `Half` thick either side of the line.
 public readonly record struct Feature(FeatureKind Kind, Vector2 A, Vector2 B, float Half)
 {
-    public float Height => Kind switch { FeatureKind.Hedge => 1.7f, FeatureKind.Stakes => 1.0f, _ => 1.1f };
+    public float Height => Kind switch { FeatureKind.Hedge => 1.7f, FeatureKind.Stakes => 1.0f, FeatureKind.Wall => 1.2f, _ => 1.1f };
     /// Stakes: men on foot pass between them, horse cannot.
     public bool HorseOnly => Kind == FeatureKind.Stakes;
     /// The way a run of stakes points (toward the enemy; zero for other features).
@@ -37,7 +37,7 @@ public sealed partial class Terrain
     /// Lay a length of hedge, fence or rail from a to b (stakes: their points toward `facing`).
     public void AddFeature(FeatureKind kind, Vector2 a, Vector2 b, Vector2 facing = default)
     {
-        var f = new Feature(kind, a, b, kind switch { FeatureKind.Hedge => 0.5f, FeatureKind.Stakes => 0.35f, _ => 0.12f }) { Facing = facing };
+        var f = new Feature(kind, a, b, kind switch { FeatureKind.Hedge => 0.5f, FeatureKind.Stakes => 0.35f, FeatureKind.Wall => 0.35f, _ => 0.12f }) { Facing = facing };
         Features.Add(f);
         float pad = f.Half + 1;
         int x0 = CellX(MathF.Min(a.X, b.X) - pad), x1 = CellX(MathF.Max(a.X, b.X) + pad);
@@ -215,16 +215,23 @@ public sealed partial class Terrain
     {
         if (Rivers.Count == 0 || IsFlat || !Params.Road) return;
         var river = Rivers[0];
-        float Gap(float x) => RoadCenter(x) - RiverZ(river, x);
-        float best = float.MaxValue;
-        for (float x = -150; x < 150; x += 1)
-            if (MathF.Sign(Gap(x)) != MathF.Sign(Gap(x + 1)) && MathF.Abs(x) < MathF.Abs(best)) best = x;
-        if (best == float.MaxValue) return;
-        float bx = best + Gap(best) / (Gap(best) - Gap(best + 1));
-        var at = new Vector2(bx, RoadCenter(bx));
-        // Square across the river, bank to bank: the road meets the river at a shallow slant (both run along X), and a deck
-        // laid along the road would lie lengthwise in the water.
-        var flow = Vector2.Normalize(new Vector2(1, RiverZ(river, bx + 0.5f) - RiverZ(river, bx - 0.5f)));
+        // Where road and river cross nearest the middle.
+        Vector2? found = null;
+        var flow = Vector2.UnitX;
+        for (float u = -180; u < 180; u += 2)
+        {
+            Vector2 a = RoadAt(u), b = RoadAt(u + 2);
+            for (int i = 0; i < river.Path.Length - 1; i++)
+            {
+                Vector2 c = river.Path[i], d = river.Path[i + 1];
+                if (!SegmentsCross(a, b, c, d)) continue;
+                Vector2 r = b - a, q = d - c;
+                var x = a + r * (((c - a).X * q.Y - (c - a).Y * q.X) / (r.X * q.Y - r.Y * q.X));
+                if (found is not { } best || x.LengthSquared() < best.LengthSquared()) { found = x; flow = Vector2.Normalize(q); }
+            }
+        }
+        if (found is not { } at) return;
+        // Square across the river, bank to bank, whatever slant the road meets it at.
         var along = new Vector2(-flow.Y, flow.X);
         Rivers[0] = river with { Bridges = new[] { (at, along) } };
         var side = new Vector2(-along.Y, along.X) * (River.BridgeHalf + 0.1f);
@@ -233,11 +240,4 @@ public sealed partial class Terrain
         AddFeature(FeatureKind.Rail, at - along * reach - side, at + along * reach - side);
     }
 
-    /// The river's centre line at x (battlefield rivers run along X).
-    static float RiverZ(River r, float x)
-    {
-        float i = Math.Clamp((x - r.Path[0].X) / (r.Path[1].X - r.Path[0].X), 0, r.Path.Length - 1.001f);
-        int k = (int)i;
-        return MathHelper.Lerp(r.Path[k].Y, r.Path[k + 1].Y, i - k);
-    }
 }

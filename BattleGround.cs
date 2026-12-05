@@ -60,7 +60,7 @@ public partial class Battle
             foreach (var (at, _) in r.Bridges) found.Add(new Place(PlaceKind.Bridge, at, 1.5f, 0, 0));
         }
         foreach (var f in t.Features)
-            if (f.Kind == FeatureKind.Hedge) found.Add(new Place(PlaceKind.Hedge, (f.A + f.B) / 2, 1, 2, 0.5f));
+            if (f.Kind is FeatureKind.Hedge or FeatureKind.Wall) found.Add(new Place(PlaceKind.Hedge, (f.A + f.B) / 2, 1, 2, 0.5f));
         if (t.Layout == FieldLayout.Village) found.Add(new Place(PlaceKind.Village, t.VillageAt, 2.5f, 1, 1));
         return found;
     }
@@ -138,10 +138,14 @@ public partial class Battle
 
     /// An anchor the general would put in deep water or inside a building moves to clear ground nearby,
     /// so companies route around structures and take crossings instead of walking into walls (T5).
-    Vector2 DryAnchor(Vector2 anchor)
+    /// A line's place in the river (`onward` given) is taken on the bank ahead, or the line would stop at the crossing.
+    Vector2 DryAnchor(Vector2 anchor, Vector2 onward = default)
     {
         if (Terrain.Rivers.Count > 0 && Terrain.WaterDepth(anchor) >= 0.6f)
         {
+            if (onward != default)
+                for (float d = 4; d <= 20; d += 2)
+                    if (Terrain.WaterDepth(anchor + onward * d) == 0) return anchor + onward * d;
             var crossing = BestPlace(anchor, 200, p => p.Kind is PlaceKind.Ford or PlaceKind.Bridge ? 1 : 0);
             if (crossing is { } cr) anchor = cr.Pos;
         }

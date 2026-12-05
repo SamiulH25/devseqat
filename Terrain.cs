@@ -140,6 +140,13 @@ public sealed record River(Vector2[] Path, float Width, Vector2[] Fords, float D
         Vector2 At(float x) => new(x, z0 + MathF.Sin(x * 0.02f + phase) * amp);
         return new River(path, 9, new[] { At(f1), At(f2) });
     }
+
+    /// The same river turned about the middle of the field.
+    public River Turned(float a)
+    {
+        Vector2 T(Vector2 p) => new(p.X * MathF.Cos(a) - p.Y * MathF.Sin(a), p.X * MathF.Sin(a) + p.Y * MathF.Cos(a));
+        return new River(Path.Select(T).ToArray(), Width, Fords.Select(T).ToArray(), Depth);
+    }
 }
 
 /// Still water on the campaign map (docs/archive/WORLD_LIFE.md WL2, layout 4): a lake or a village pond. Its shore wanders with
@@ -433,9 +440,10 @@ public sealed partial class Terrain
         bucketSide = Math.Max(1, (int)(2 * Half / Cell));
         grid = new float[N * N];
         buckets = new List<int>[bucketSide * bucketSide];
-        if (p.River && wall == null) Rivers.Add(River.Across(new Random(seed + 5)));
         for (int i = 0; i < buckets.Length; i++) buckets[i] = new List<int>();
         if (flat) return;
+        if (wall == null) ShapeLines(new Random(seed + 33));
+        if (p.River && wall == null) Rivers.Add(River.Across(new Random(seed + 5)).Turned(riverTurn));
 
         var rng = new Random(seed);
         roadZ = rng.NextSingle() * 12 - 6;
@@ -530,15 +538,14 @@ public sealed partial class Terrain
         return h;
     }
 
-    public float RoadCenter(float x) => roadZ + MathF.Sin(x * 0.018f + roadPhase) * roadAmp;
-
     /// Approximate distance to the road's centre line (infinite when there is no road).
     public float RoadDist(Vector2 p)
     {
         if (customRoad != null) return customRoad(p);
         if (IsFlat || !Params.Road) return float.MaxValue;
-        float slope = 0.018f * roadAmp * MathF.Cos(p.X * 0.018f + roadPhase);
-        return MathF.Abs(p.Y - RoadCenter(p.X)) / MathF.Sqrt(1 + slope * slope);
+        float u = Vector2.Dot(p, RoadAxis), v = p.Y * RoadAxis.X - p.X * RoadAxis.Y;
+        float slope = 0.018f * roadAmp * MathF.Cos(u * 0.018f + roadPhase);
+        return MathF.Abs(v - RoadOff(u)) / MathF.Sqrt(1 + slope * slope);
     }
 
     /// Raw terrain heightmap elevation (without dynamic ladder/ramp climb elevation).
@@ -748,6 +755,7 @@ public sealed partial class Terrain
             if (RoadDist(p) < 3 || Blocked(p, 0.5f) || AtSea(p)) continue;
             Add(new Foliage(FoliageKind.Bush, p, 0.7f + rng.NextSingle() * 0.6f, 0, rng.Next()));
         }
+        PlaceWalls(new Random(Seed + 34));
         if (Layout == FieldLayout.Hedgerows) PlaceHedges(new Random(Seed + 20));
         ScatterMiddle(new Random(Seed + 32));
         for (int i = 0; i < 90; i++) // pebbles and small rocks

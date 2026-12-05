@@ -190,6 +190,6 @@ public partial class Battle
     Vector2 PlanAnchor(LinePlan plan, Squad s)
     {
         var off = plan.Slots.TryGetValue(s, out var v) ? v : Vector2.Zero;
-        return DryAnchor(plan.Mid + plan.Right * off.X + plan.Fwd * off.Y);
+        return DryAnchor(plan.Mid + plan.Right * off.X + plan.Fwd * off.Y, plan.Fwd);
     }
 }

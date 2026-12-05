@@ -72,7 +72,7 @@ public static class FieldDump
             else if (f.Kind == FoliageKind.House) Dot(f.Pos, f.Radius, new Color(150, 60, 44));
         }
         foreach (var f in t.Features)
-            for (float k = 0; k <= 1; k += 0.05f) Dot(Vector2.Lerp(f.A, f.B, k), 0.8f, f.Kind == FeatureKind.Hedge ? new Color(34, 56, 28) : new Color(92, 66, 40));
+            for (float k = 0; k <= 1; k += 0.05f) Dot(Vector2.Lerp(f.A, f.B, k), 0.8f, f.Kind == FeatureKind.Hedge ? new Color(34, 56, 28) : f.Kind == FeatureKind.Wall ? new Color(220, 216, 204) : new Color(92, 66, 40));
         float s = t.Params.Scale;
         for (int team = 0; team < 2; team++)
         {

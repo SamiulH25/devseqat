@@ -229,10 +229,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleGrid.cs (292 lines)
 - **Battle** (class, L7): CellOf:16, BuildGrid:18, Near:39, BraceMass:151, HoldHorseOff:183, Separate:218
 
-## BattleGround.cs (245 lines)
+## BattleGround.cs (249 lines)
 - **PlaceKind** (enum, L6)
 - **Place** (struct, L9)
-- **Battle** (class, L13): Survey:19, Thin:69, BestPlace:78, SnapToGround:93, Patience:105, GoodGround:109, HoldsGround:119, DryAnchor:141, HorseGoing:154, GroundWarning:183, CrossesWater:198, CannotStake:212, ForgetHorseRoutes:222, PlantStakes:230
+- **Battle** (class, L13): Survey:19, Thin:69, BestPlace:78, SnapToGround:93, Patience:105, GoodGround:109, HoldsGround:119, DryAnchor:142, HorseGoing:158, GroundWarning:187, CrossesWater:202, CannotStake:216, ForgetHorseRoutes:226, PlantStakes:234
 
 ## BattleHunt.cs (197 lines)
 - **Battle** (class, L10): HuntGeneral:31, Forward:44, SendHunterNow:53, SendHunter:56, MarkWithBows:77, OwnMenNear:100, LoosesAtCaptain:108, CloseTheGuard:111, GuardSpot:123, Grudge:134, HuntThink:144, UpdateHunt:176, StandState:187, HuntersState:190
@@ -1527,17 +1527,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Heraldry** (record, L23)
 - **Style** (class, L32): ColorBlind:43, Standard:56, PaletteOf:70, readonly:98, readonly:115, BannerOf:130, CompanyBanner:151, OnDivision:215, DivisionName:229, BorderName:237, CutName:238, EmblemName:240, OnCharge:251
 
-## Terrain.cs (798 lines)
+## Terrain.cs (806 lines)
 - **FoliageKind** (enum, L5): tree:8
-- **River** (record, L19): AtBridge:33, Dist:44, SegmentDist:53, Within:63, AtFord:109, LevelAt:117, Carve:130, Smooth:132, Across:135
-- **Lake** (record, L147): Edge:150, Inside:153, Carve:162
-- **RoadLine** (struct, L174)
-- **MapBridge** (struct, L178)
-- **FieldKind** (enum, L181)
-- **FieldPlot** (struct, L185): Inside:188, At:194, Overlaps:197
-- **Foliage** (struct, L211)
-- **TerrainParams** (record, L216): Named:262
-- **Terrain** (class, L269): LayoutFor:272, WaterDepth:329, Flat:340, Terrain:341, Terrain:342, Terrain:346, FlushGridCacheWrites:376, GridCachePath:378, TryLoadGridCache:386, SaveGridCacheAsync:402, Terrain:421, LevelRivers:468, RawHeight:489, RoadCenter:533, RoadDist:536, BaseHeight:545, Height:558, Height:567, GridHeight:568, Gradient:571, BucketOf:581, AddProp:588, Add:590, Blocked:597, AvoidObstacle:612, PushOut:665, Core:692, PlaceFoliage:694, SmoothStep:771, Hash:777, Noise:789
+- **River** (record, L19): AtBridge:33, Dist:44, SegmentDist:53, Within:63, AtFord:109, LevelAt:117, Carve:130, Smooth:132, Across:135, Turned:145
+- **Lake** (record, L154): Edge:157, Inside:160, Carve:169
+- **RoadLine** (struct, L181)
+- **MapBridge** (struct, L185)
+- **FieldKind** (enum, L188)
+- **FieldPlot** (struct, L192): Inside:195, At:201, Overlaps:204
+- **Foliage** (struct, L218)
+- **TerrainParams** (record, L223): Named:269
+- **Terrain** (class, L276): LayoutFor:279, WaterDepth:336, Flat:347, Terrain:348, Terrain:349, Terrain:353, FlushGridCacheWrites:383, GridCachePath:385, TryLoadGridCache:393, SaveGridCacheAsync:409, Terrain:428, LevelRivers:476, RawHeight:497, RoadDist:542, BaseHeight:552, Height:565, Height:574, GridHeight:575, Gradient:578, BucketOf:588, AddProp:595, Add:597, Blocked:604, AvoidObstacle:619, PushOut:672, Core:699, PlaceFoliage:701, SmoothStep:779, Hash:785, Noise:797
 
 ## TerrainChecks.cs (121 lines)
 - **TerrainChecks** (class, L6): Measure:22, Of:24, Stands:63, Frontage:67, Problems:100, Likeness:112
@@ -1545,7 +1545,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## TerrainFeatures.cs (243 lines)
 - **FeatureKind** (enum, L7)
 - **Feature** (struct, L10): Stops:20, Stops:23, Behind:25
-- **Terrain** (class, L29): AddFeature:38, RemoveFeatureAt:54, CellX:60, FeatureLine:63, PushOutFeatures:78, GoRound:109, IsStructure:128, House:133, CrossesHouse:152, CrossesFeatureNear:166, CrossesFeature:193, SegmentsCross:200, BridgeTheRoad:214, RiverZ:237
+- **Terrain** (class, L29): AddFeature:38, RemoveFeatureAt:54, CellX:60, FeatureLine:63, PushOutFeatures:78, GoRound:109, IsStructure:128, House:133, CrossesHouse:152, CrossesFeatureNear:166, CrossesFeature:193, SegmentsCross:200, BridgeTheRoad:214
 
 ## TerrainForms.cs (162 lines)
 - **Landform** (enum, L6)
@@ -1558,10 +1558,13 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Grounds** (class, L20): Get:25, Name:28, Describe:35, Load:57, Validate:72, Check:74
 - **Terrain** (class, L94): CellOf:103, GroundAt:110, CoverAt:112, GroundDefAt:114, PaintGround:118, Paint:138, InWood:150, GroundHash:157
 
-## TerrainLayouts.cs (304 lines)
+## TerrainLayouts.cs (310 lines)
 - **FieldLayout** (enum, L7)
 - **GroundLook** (enum, L11)
-- **Terrain** (class, L15): RidgeCrest:26, ShapeLayout:36, PastShore:107, AtSea:109, ShoreHeight:112, LayoutHeight:121, GroundOf:142, ShapeGround:157, LookGround:195, Sq:214, ScatterMiddle:218, PlaceVillage:246, PlaceHedges:276, HedgeLine:292
+- **Terrain** (class, L15): RidgeCrest:26, ShapeLayout:36, PastShore:107, AtSea:109, ShoreHeight:112, LayoutHeight:121, GroundOf:142, ShapeGround:157, LookGround:195, Sq:214, ScatterMiddle:221, PlaceVillage:249, PlaceHedges:279, HedgeLine:298
+
+## TerrainLines.cs (50 lines)
+- **Terrain** (class, L7): ShapeLines:14, Turn:21, RoadOff:24, RoadAt:27, PlaceWalls:30
 
 ## TesterSaves.cs (195 lines)
 - **TesterSaves** (class, L9): Scenario:11, Run:29, Build:60, Build:62, Settle:75, Rested:84, Nearest:86, Place:89, Army:96, Rich:106, readonly:114, Sandbox:120, AtWarWith:127, BigBattle:129, Siege:138, CircleAndAura:148, KnightOrder:161, Monsters:171, Port:180, CastleMuster:187
@@ -1751,9 +1754,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Dress.cs (207 lines)
 - **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190
 
-## World.Features.cs (121 lines)
+## World.Features.cs (131 lines)
 - **World** (class, L7): Features:11
-- **World** (class, L64): KindColor:67, Contour:77, MapFeatures:102
+- **World** (class, L74): KindColor:77, Contour:87, MapFeatures:112
 
 ## World.Fortress.cs (371 lines)
 - **World** (class, L8): BuildFortress:10, FortStone:36, Logs:37, Prism:40, FortressWallSeg:59, FortressBreach:133, FortressStair:182, FortArms:210, FortressTower:212, Hanging:257, FortressGateMesh:272, FortressCampLot:331, FortressTorches:352

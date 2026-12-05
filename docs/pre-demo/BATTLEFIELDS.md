@@ -1,7 +1,7 @@
 # Battlefields: variety and consistency (BF0-BF8)
 
 Owner's brief 2026-12-05: villages, hills, everything feels the same; the battle fields need more variety and more
-consistency. BF0-BF3 built (see "As built"); BF4-BF8 open.
+consistency. BF0-BF4 built (see "As built"); BF5-BF8 open.
 
 ## What is wrong now
 
@@ -109,3 +109,10 @@ two hills, fen and shore keep the Rolling form. Checked in the renderer (`IRONFI
 
 Full self-test before any terrain change: 17 of 391 already failing. After BF3 no new failures (`DesignedMap` fails alone
 on the old code too).
+
+**BF4 (2026-12-05).** `TerrainLines.cs`: the river turns up to 16 degrees; the road runs at any angle (across the river,
+give or take 26 degrees, where there is one) and the bridge is found where the two really cross; hedge fields slant; new
+dry-stone walls (`FeatureKind.Wall`, 1-3 short runs on open country, between the armies). A company line whose place
+falls in the river now forms on the bank ahead (`DryAnchor`): before, an attacker could halt at the bridge for good.
+`Terrain.Version` 4. Rule changed: solid things may stand within `MiddleDepth` (32 m) of the centre line; `Ground` and
+`Layouts` check the deployment ground only. Left for later: sunken lanes, ditches, dykes, crossroads.

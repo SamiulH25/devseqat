@@ -6,7 +6,7 @@ namespace Ironfield;
 /// World: line features (hedges, fences, a bridge's rails) and bridge decks (TerrainFeatures.cs).
 sealed partial class World
 {
-    static readonly Color HedgeLeaf = new(58, 92, 40), FenceWood = new(118, 88, 58), DeckWood = new(112, 82, 52);
+    static readonly Color HedgeLeaf = new(58, 92, 40), FenceWood = new(118, 88, 58), DeckWood = new(112, 82, 52), DryStone = new(134, 128, 116);
 
     void Features(Mesh m)
     {
@@ -31,6 +31,16 @@ sealed partial class World
                     var p = f.A + d * s + n * ((rng.NextSingle() - 0.5f) * 0.28f);
                     var at = new Vector3(p.X, t.Height(p) - 0.3f, p.Y);
                     m.Box(at, 1.1f + rng.NextSingle() * 0.7f, 0.85f + rng.NextSingle() * 0.45f, f.Height + 0.15f + rng.NextSingle() * 0.5f, yaw + (rng.NextSingle() - 0.5f) * 0.45f, Jitter(HedgeLeaf, rng, 0.12f));
+                }
+            }
+            else if (f.Kind == FeatureKind.Wall)
+            {
+                // Rough stones laid in a run, capped with a row of smaller ones.
+                for (float s = 0.4f; s < len; s += 0.75f)
+                {
+                    float w = 0.7f + rng.NextSingle() * 0.25f, h = f.Height - 0.3f + rng.NextSingle() * 0.2f;
+                    m.Box(At(s, -0.25f), 0.85f, w, h + 0.25f, yaw + (rng.NextSingle() - 0.5f) * 0.2f, Jitter(DryStone, rng, 0.1f));
+                    m.Box(At(s, h), 0.5f, w * 0.7f, 0.22f, yaw + (rng.NextSingle() - 0.5f) * 0.5f, Jitter(DryStone, rng, 0.14f));
                 }
             }
             else
@@ -111,7 +121,7 @@ sealed partial class World
         foreach (var f in t.Features)
         {
             float len = Vector2.Distance(f.A, f.B);
-            for (float s = 0; s <= len; s += texel * 0.5f) Dot(Vector2.Lerp(f.A, f.B, len < 0.01f ? 0 : s / len), f.Kind == FeatureKind.Hedge ? hedge : fence);
+            for (float s = 0; s <= len; s += texel * 0.5f) Dot(Vector2.Lerp(f.A, f.B, len < 0.01f ? 0 : s / len), f.Kind == FeatureKind.Hedge ? hedge : f.Kind == FeatureKind.Wall ? new Color(96, 92, 84) : fence);
         }
         foreach (var f in t.Foliage)
             if (f.Kind is FoliageKind.House or FoliageKind.Keep or FoliageKind.Landmark)

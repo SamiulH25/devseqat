@@ -941,7 +941,7 @@ public static partial class SelfTest
         var r = a.Rivers.Single();
         var open = r.Path.Skip(55).First(q => !r.AtBridge(q) && !r.AtFord(q) && !r.AtBridge(q + new Vector2(3, 0)) && !r.AtBridge(q - new Vector2(3, 0)));
         Check(a.GroundAt(open) == GroundKind.Water && a.GroundAt(r.Fords[0]) == GroundKind.Ford, "the river is water, shallow at its fords");
-        var road = Enumerable.Range(0, 40).Select(i => new Vector2(-200 + i * 10, a.RoadCenter(-200 + i * 10))).First(q => a.Rivers.All(rv => rv.Dist(q) > 12));
+        var road = Enumerable.Range(0, 40).Select(i => a.RoadAt(-200 + i * 10)).First(q => a.Rivers.All(rv => rv.Dist(q) > 12));
         Check(a.GroundAt(road) == GroundKind.Road, "the road is road (away from the river: no bridges yet)");
         var trunks = a.Foliage.Where(f => f.Kind is FoliageKind.Pine or FoliageKind.Broadleaf && f.Radius > 0).ToList();
         int inWood = trunks.Count(f => a.GroundAt(f.Pos) == GroundKind.Wood);
@@ -1049,7 +1049,7 @@ public static partial class SelfTest
             foreach (float scale in new[] { 1f, 2.4f })
             {
                 var t = new Terrain(13, g with { Scale = scale });
-                Check(!t.Foliage.Any(f => f.Radius > 0 && t.Core(f.Pos)), $"{g.Name} at scale {scale}: no trees or boulders where the armies deploy");
+                Check(!t.Foliage.Any(f => f.Radius > 0 && t.Core(f.Pos) && MathF.Abs(f.Pos.Y) > Terrain.MiddleDepth * scale), $"{g.Name} at scale {scale}: no trees or boulders where the armies deploy");
                 Check(t.Core(new Vector2(0, -30 * scale)) && t.Core(new Vector2(48 * scale, 0)), $"{g.Name} at scale {scale}: the clear ground grows with the battle");
             }
         Terrain Built(FieldLayout l, int seed = 13) => new(seed, TerrainParams.Hills with { Layouts = new[] { l }, HillsMin = 0, HillsMax = 0 });
@@ -1523,7 +1523,7 @@ public static partial class SelfTest
             for (float z = -200; z <= 200; z += 7)
                 Check(float.IsFinite(t.Height(new Vector2(x, z))) && MathF.Abs(t.Height(new Vector2(x, z))) < 60, "heights stay sane");
         Check(t.Foliage.Count(f => f.Kind is FoliageKind.Broadleaf or FoliageKind.Pine) > 150, "the land is wooded");
-        Check(!t.Foliage.Any(f => f.Radius > 0 && t.Core(f.Pos)), "no trees or boulders where the armies deploy");
+        Check(!t.Foliage.Any(f => f.Radius > 0 && t.Core(f.Pos) && MathF.Abs(f.Pos.Y) > Terrain.MiddleDepth), "no trees or boulders where the armies deploy");
         var tree = t.Foliage.First(f => f.Kind == FoliageKind.Broadleaf);
         var p = tree.Pos + new Vector2(0.05f, 0);
         Check(t.PushOut(ref p, 0.35f) && Vector2.Distance(p, tree.Pos) >= tree.Radius + 0.34f, "trunks push units out");

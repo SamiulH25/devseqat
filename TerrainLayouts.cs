@@ -213,6 +213,9 @@ public sealed partial class Terrain
 
     static float Sq(float v) => v * v;
 
+    /// How far either side of the centre line solid things may stand between the armies (at scale 1).
+    public const float MiddleDepth = 32;
+
     /// What stands between the armies (BF3): a few copses, thickets and boulder heaps, never where either side deploys,
     /// with open ground left round each.
     void ScatterMiddle(Random rng)
@@ -275,17 +278,20 @@ public sealed partial class Terrain
     /// Every hedge has gaps a company can pass through.
     void PlaceHedges(Random rng)
     {
-        float s = Params.Scale, w = 95 * s;
+        float s = Params.Scale, w = 95 * s, slant = rng.NextSingle() * 0.5f - 0.25f;
+        int first = Features.Count;
         for (int side = -1; side <= 1; side += 2)
         {
             float z = side * (12 + rng.NextSingle() * 5);
-            HedgeLine(new Vector2(-w, z), new Vector2(w, z), rng);
+            HedgeLine(Turn(new Vector2(-w, z), slant), Turn(new Vector2(w, z), slant), rng);
         }
         for (int i = 0; i < 4; i++)
         {
             float x = (i < 2 ? -1 : 1) * (28 + 34 * (i % 2) + rng.NextSingle() * 10) * s;
-            HedgeLine(new Vector2(x, -10), new Vector2(x + rng.NextSingle() * 8 - 4, 10), rng); // between the lines, not where they deploy
+            HedgeLine(Turn(new Vector2(x, -10), slant), Turn(new Vector2(x + rng.NextSingle() * 8 - 4, 10), slant), rng); // between the lines, not where they deploy
         }
+        for (int i = Features.Count - 1; i >= first; i--)
+            if (MathF.Abs(Features[i].A.Y) > 22 || MathF.Abs(Features[i].B.Y) > 22) RemoveFeatureAt(i); // the slant never reaches a deployment
     }
 
     /// A hedge in runs of about 18 m with 6 m gaps, kept off the road and out of the water.

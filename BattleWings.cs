@@ -124,7 +124,7 @@ public partial class Battle
         for (int i = 0; i < feats.Count; i++)
         {
             var f = feats[i];
-            if (f.Kind is not (FeatureKind.Hedge or FeatureKind.Stakes)) continue;
+            if (f.Kind is not (FeatureKind.Hedge or FeatureKind.Stakes or FeatureKind.Wall)) continue;
             var mid = (f.A + f.B) * 0.5f;
             if (DistToSegment(mid, from, to) < 2.5f) return true;
         }
