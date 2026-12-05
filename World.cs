@@ -400,6 +400,7 @@ sealed partial class World : IDisposable
             };
             if (t.Params.Look == GroundLook.Sand && gk == GroundKind.Stony) c = Vector3.Lerp(c, new Vector3(0.64f, 0.58f, 0.47f), 0.6f); // pale hard pans, not dark blotches
         }
+        c = CountryColour(c, p, n);
         if (t.Tint != null) c = t.Tint(p, c);
         if (t.Wall is { } fort) // a besieged place (World.FortressTown.cs): packed earth within, paved streets, its ditch, the trodden ground before it
         {
@@ -635,6 +636,8 @@ sealed partial class World : IDisposable
         Mark("features, skirt", m.V.Count);
         Grass(m);
         Mark("grass", m.V.Count);
+        FieldDress(m);
+        Mark("country", m.V.Count);
         var all = m.V.ToArray();
         Chimneys.AddRange(m.Chimneys);
         Mark("to array", m.V.Count);
@@ -650,8 +653,10 @@ sealed partial class World : IDisposable
         if (t.ThingScale != 1) f = f with { Scale = f.Scale * (Plant(f.Kind) && f.Kind is not (FoliageKind.Rock or FoliageKind.Flowers or FoliageKind.Driftwood) ? 1 : t.ThingScale) }; // trees shrink by treeScale
         switch (f.Kind)
         {
+            case FoliageKind.Broadleaf when FieldCountry && t.Params.Name == "Oasis": Palm(m, b, f.Scale * treeScale, rng); break;
             case FoliageKind.Broadleaf: Broadleaf(m, b, f.Scale * treeScale, rng); break;
             case FoliageKind.Pine: Pine(m, b, f.Scale * treeScale, rng); break;
+            case FoliageKind.Bush when FieldCountry: FieldBush(m, b, f.Scale * treeScale, rng); break;
             case FoliageKind.Bush: Bush(m, b, f.Scale * treeScale, rng); break;
             case FoliageKind.Birch: Birch(m, b, f.Scale * treeScale, rng); break;
             case FoliageKind.Shrub: Shrub(m, b, f.Scale * treeScale, f.Dry, rng); break;
@@ -762,7 +767,7 @@ sealed partial class World : IDisposable
     static void Broadleaf(Mesh m, Vector3 b, float s, Random r)
     {
         float th = (2.0f + r.NextSingle() * 1.0f) * s;
-        m.Tag = Vector2.Zero;
+        m.Tag = new Vector2(0.3f, 0.06f); // goes with the crown when the command view thins it
         m.Frustum(b - Vector3.Up * 0.4f, b + Vector3.Up * th, 0.27f * s, 0.16f * s, 6, Jitter(new Color(96, 70, 46), r, 0.1f), r);
         m.Tag = new Vector2(0.35f, 1);
         var leaf = Color.Lerp(new Color(58, 104, 46), new Color(92, 132, 56), r.NextSingle());
@@ -778,7 +783,7 @@ sealed partial class World : IDisposable
 
     static void Pine(Mesh m, Vector3 b, float s, Random r)
     {
-        m.Tag = Vector2.Zero;
+        m.Tag = new Vector2(0.3f, 0.06f);
         m.Frustum(b - Vector3.Up * 0.4f, b + Vector3.Up * 1.8f * s, 0.22f * s, 0.12f * s, 6, Jitter(new Color(90, 64, 42), r, 0.1f), r);
         m.Tag = new Vector2(0.25f, 0.7f);
         var needles = Color.Lerp(new Color(34, 78, 50), new Color(52, 98, 58), r.NextSingle());

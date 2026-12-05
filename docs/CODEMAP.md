@@ -1530,17 +1530,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Heraldry** (record, L23)
 - **Style** (class, L32): ColorBlind:43, Standard:56, PaletteOf:70, readonly:98, readonly:115, BannerOf:130, CompanyBanner:151, OnDivision:215, DivisionName:229, BorderName:237, CutName:238, EmblemName:240, OnCharge:251
 
-## Terrain.cs (817 lines)
+## Terrain.cs (818 lines)
 - **FoliageKind** (enum, L5): tree:8
-- **River** (record, L19): AtBridge:33, Dist:44, SegmentDist:53, Within:63, AtFord:109, LevelAt:117, Carve:130, Smooth:132, Across:135, Turned:145
-- **Lake** (record, L154): Edge:157, Inside:160, Carve:169
-- **RoadLine** (struct, L181)
-- **MapBridge** (struct, L185)
-- **FieldKind** (enum, L188)
-- **FieldPlot** (struct, L192): Inside:195, At:201, Overlaps:204
-- **Foliage** (struct, L218)
-- **TerrainParams** (record, L223): Named:275
-- **Terrain** (class, L282): LayoutFor:285, Stream:289, WaterDepth:345, Flat:356, Terrain:357, Terrain:358, Terrain:362, FlushGridCacheWrites:392, GridCachePath:394, TryLoadGridCache:402, SaveGridCacheAsync:418, Terrain:437, LevelRivers:486, RawHeight:505, RoadDist:552, BaseHeight:562, Height:575, Height:584, GridHeight:585, Gradient:588, BucketOf:598, AddProp:605, Add:607, Blocked:614, AvoidObstacle:629, PushOut:682, Core:709, PlaceFoliage:711, SmoothStep:790, Hash:796, Noise:808
+- **River** (record, L19): AtBridge:33, Dist:44, SegmentDist:53, Within:63, AtFord:109, LevelAt:117, Carve:130, Smooth:132, Across:135, Turned:146
+- **Lake** (record, L155): Edge:158, Inside:161, Carve:170
+- **RoadLine** (struct, L182)
+- **MapBridge** (struct, L186)
+- **FieldKind** (enum, L189)
+- **FieldPlot** (struct, L193): Inside:196, At:202, Overlaps:205
+- **Foliage** (struct, L219)
+- **TerrainParams** (record, L224): Named:276
+- **Terrain** (class, L283): LayoutFor:286, Stream:290, WaterDepth:346, Flat:357, Terrain:358, Terrain:359, Terrain:363, FlushGridCacheWrites:393, GridCachePath:395, TryLoadGridCache:403, SaveGridCacheAsync:419, Terrain:438, LevelRivers:487, RawHeight:506, RoadDist:553, BaseHeight:563, Height:576, Height:585, GridHeight:586, Gradient:589, BucketOf:599, AddProp:606, Add:608, Blocked:615, AvoidObstacle:630, PushOut:683, Core:710, PlaceFoliage:712, SmoothStep:791, Hash:797, Noise:809
 
 ## TerrainChecks.cs (121 lines)
 - **TerrainChecks** (class, L6): Measure:22, Of:24, Stands:63, Frontage:67, Problems:100, Likeness:112
@@ -1754,9 +1754,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Cache.cs (165 lines)
 - **World** (class, L11): FlushCacheWrites:15, CacheDir:20, MeshCachePath:27, TryLoadBakedCache:30, SaveBakedCacheAsync:71, WriteArray:116, ReadArray:122, WriteBlocks:140, ReadBlocks:152
 
-## World.cs (1526 lines)
+## World.cs (1531 lines)
 - **VertexPNCT** (struct, L7): VertexPNCT:19
-- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:274, DrawShadowCasters:288, DrawGeometry:298, SetExtra:335, Dispose:337, Smooth:350, GroundColor:357, GroundColorAt:359, BuildDetail:489, WorldToMinimap:565, MinimapToWorld:566, BuildSky:570, BuildFoliage:592, Item:645, DrawTerrain:694, DrawFoliage:727, Jitter:756, Broadleaf:762, Pine:779, Bush:793, Rock:803, House:824, Windows:853, Chimney:883, Village:891, Town:904, SiteModel:940, Wheel:1051, Wagon:1086, TownHouse:1150, TowerHouse:1179, GreatCastle:1204, Castle:1242, Grass:1261, Skirt:1319
+- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:274, DrawShadowCasters:288, DrawGeometry:298, SetExtra:335, Dispose:337, Smooth:350, GroundColor:357, GroundColorAt:359, BuildDetail:490, WorldToMinimap:566, MinimapToWorld:567, BuildSky:571, BuildFoliage:593, Item:648, DrawTerrain:699, DrawFoliage:732, Jitter:761, Broadleaf:767, Pine:784, Bush:798, Rock:808, House:829, Windows:858, Chimney:888, Village:896, Town:909, SiteModel:945, Wheel:1056, Wagon:1091, TownHouse:1155, TowerHouse:1184, GreatCastle:1209, Castle:1247, Grass:1266, Skirt:1324
 
 ## World.Dress.cs (207 lines)
 - **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190
@@ -1764,6 +1764,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Features.cs (140 lines)
 - **World** (class, L7): Features:11
 - **World** (class, L83): KindColor:86, Contour:96, MapFeatures:121
+
+## World.FieldDress.cs (123 lines)
+- **World** (class, L7): CountryColour:24, Pool:42, FieldBush:45, DryGrass:60, Heath:66, FieldDress:72
 
 ## World.Fortress.cs (371 lines)
 - **World** (class, L8): BuildFortress:10, FortStone:36, Logs:37, Prism:40, FortressWallSeg:59, FortressBreach:133, FortressStair:182, FortArms:210, FortressTower:212, Hanging:257, FortressGateMesh:272, FortressCampLot:331, FortressTorches:352

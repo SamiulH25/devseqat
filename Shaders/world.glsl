@@ -123,7 +123,7 @@ void main()
     // Command view: how far a tree's leaves are thinned away for lying well in front of the camera's focus (CutEye: xyz =
     // the camera, w = its distance to the focus across the ground, 0 = off). Shared by the sun's pass, so a thinned tree drops its shadow too.
     float nearCut = 0.0;
-    if (CutEye.w > 0.0 && Field.y > 0.5 && vUV.y > 0.05 && vUV.x < 50.0 && vNormal.y < 0.999)
+    if (CutEye.w > 0.0 && Field.y > 0.5 && vUV.y > 0.05 && vUV.x > 0.22 && vUV.x < 50.0 && vNormal.y < 0.999) // not bushes and hedges: they hide nothing
         nearCut = 1.0 - smoothstep(0.6, 0.68, length(vWorld.xz - CutEye.xz) / CutEye.w); // across the ground, so a whole tree goes at once
 #endif
 #ifdef SHADOW

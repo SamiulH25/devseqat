@@ -52,7 +52,7 @@ public sealed partial class Terrain
                 // A knoll on each wing, between the lines: whoever holds both rules the field.
                 for (int side = -1; side <= 1; side += 2)
                     hills.Add((new Vector2(side * (40 + rng.NextSingle() * 16) * p.Scale, rng.NextSingle() * 16 - 8 + (p.Favour < 0 ? 0 : p.Favour == 0 ? -10 : 10)), // nearer the side that chose
-                        20 + rng.NextSingle() * 6, MathF.Min(5, 4 + rng.NextSingle() * 2) * MathF.Max(1, p.HillHeight * 0.8f)));
+                        20 + rng.NextSingle() * 6, (6 + rng.NextSingle() * 2) * MathF.Max(1, p.HillHeight * 0.65f)));
                 break;
             case FieldLayout.WoodedFlank:
                 // One big wood on a wing, reaching forward past the lines: it hides a way round.

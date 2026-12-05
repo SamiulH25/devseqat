@@ -145,3 +145,5 @@ one barn, or battles stuck. `--grounds 12`: 0 unfinished. Self-test: only the 17
 
 Still open: BF6 (weighted tables in `Lands.All`, combined features, season on the ground); BF8's AI use of walls, gullies
 and lanes, `GroundEdge` reading the new features, `--trace` per landform; mill, chapel, ruins, sunken lanes.
+
+**Round 2 audit fixes.** `World.FieldDress.cs`: country cover and ground (drawing only); command view thins trunks with crowns and leaves bushes and hedges (their shadows were left behind); rivers meander more; thicker forest; taller twin hills. `Terrain.Version` 10. Ragged wood edges were tried and left battles unfinished.

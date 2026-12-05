@@ -135,9 +135,10 @@ public sealed record River(Vector2[] Path, float Width, Vector2[] Fords, float D
     public static River Across(Random rng)
     {
         float z0 = rng.NextSingle() * 8 - 4, phase = rng.NextSingle() * MathF.Tau, amp = 5 + rng.NextSingle() * 5;
-        var path = Enumerable.Range(0, 131).Select(i => { float x = -260 + i * 4; return new Vector2(x, z0 + MathF.Sin(x * 0.02f + phase) * amp); }).ToArray();
         float f1 = -20 - rng.NextSingle() * 15, f2 = 15 + rng.NextSingle() * 15;
-        Vector2 At(float x) => new(x, z0 + MathF.Sin(x * 0.02f + phase) * amp);
+        float bend = 3 + rng.NextSingle() * 3, turn = rng.NextSingle() * MathF.Tau; // the tighter loops on the long swing
+        Vector2 At(float x) => new(x, z0 + MathF.Sin(x * 0.02f + phase) * amp + MathF.Sin(x * 0.061f + turn) * bend);
+        var path = Enumerable.Range(0, 131).Select(i => At(-260 + i * 4)).ToArray();
         return new River(path, 9, new[] { At(f1), At(f2) });
     }
 
@@ -248,7 +249,7 @@ public sealed record TerrainParams(string Name, int HillsMin, int HillsMax, floa
 
     public static readonly TerrainParams Meadow = new("Meadow", 3, 5, 1f, 1f, 64, 11, 60, 220, true, Layouts: new[] { FieldLayout.Open, FieldLayout.Open, FieldLayout.Ridge, FieldLayout.WoodedFlank, FieldLayout.Village, FieldLayout.RiverLine });
     public static readonly TerrainParams Farmland = new("Farmland", 1, 3, 0.7f, 0.6f, 70, 6, 30, 380, true, Layouts: new[] { FieldLayout.Hedgerows, FieldLayout.Hedgerows, FieldLayout.Village, FieldLayout.Open });
-    public static readonly TerrainParams Forest = new("Forest", 2, 4, 0.9f, 1f, 55, 22, 150, 320, false, Layouts: new[] { FieldLayout.ForestClearing, FieldLayout.WoodedFlank });
+    public static readonly TerrainParams Forest = new("Forest", 2, 4, 0.9f, 1f, 55, 44, 420, 520, false, Layouts: new[] { FieldLayout.ForestClearing, FieldLayout.WoodedFlank });
     public static readonly TerrainParams Hills = new("Hills", 5, 7, 1.7f, 1.4f, 66, 9, 50, 200, false, Layouts: new[] { FieldLayout.Open, FieldLayout.Open, FieldLayout.Ridge, FieldLayout.TwoHills, FieldLayout.Pass });
     /// Fens: low and wet (a stream always runs through), thick with bushes and alders, soft mud underfoot.
     public static readonly TerrainParams Marsh = new("Marsh", 1, 2, 0.5f, 0.5f, 52, 14, 90, 520, false, true, new[] { FieldLayout.Fen });
