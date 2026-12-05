@@ -123,6 +123,10 @@ public static partial class SelfTest
         var cog = w.Vessels[0];
         float down = w.TopSpeed(cog, Vector2.UnitX, out _), up = w.TopSpeed(cog, -Vector2.UnitX, out bool rowed);
         Check(down > 4 * Battle.SeaPace && up < 1.5f * Battle.SeaPace && rowed, $"the wind does not matter: {down:0.0} before it, {up:0.0} into it");
+        // and a galley under oars feels it too
+        var g = Quiet(2, Duel("longship", "longship", 30, 30, 200), 1, 0);
+        float running = g.TopSpeed(g.Vessels[0], Vector2.UnitX, out _), beating = g.TopSpeed(g.Vessels[0], -Vector2.UnitX, out _);
+        Check(running > beating * 1.4f, $"a fair wind does not speed a galley: {running:0.0} before it, {beating:0.0} into it");
         // a deep hull grounds where a shallow one floats
         var spec = Duel("cog", "reed_skiff", 20, 20, 200);
         spec.Field = SeaField.Coastal;

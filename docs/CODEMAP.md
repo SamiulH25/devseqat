@@ -334,14 +334,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Ring** (class, L7)
 - **Battle** (class, L16): RingSwings:27, RingCap:30, MaySwing:33, RingRadius:40, RingPlaces:41, RingAngle:42, AngleFrom:43, JoinRing:45, LeaveRing:60, UpdateRings:67, PassTurns:92, DealPlaces:132, TakePlace:159, RingStep:173, WaitInRing:181
 
-## BattleSail.cs (323 lines)
+## BattleSail.cs (325 lines)
 - **SeaField** (enum, L6)
 - **SeaOrder** (enum, L9)
 - **CrewSpec** (class, L11)
 - **ShipSpec** (class, L19)
 - **NavalSpec** (class, L27)
 - **VesselResult** (record, L38)
-- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:119, SeaTick:122, ShiftWind:150, SailShare:160, TopSpeed:167, Sail:175, Unit1:288, Avoid:291, Depth:310, Shoals:318
+- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:119, SeaTick:122, ShiftWind:150, SailShare:160, TopSpeed:168, Sail:176, Unit1:290, Avoid:293, Depth:312, Shoals:320
 
 ## BattleScreen.Arrows.cs (161 lines)
 - **BattleScreen** (class, L10): Landed:13, ResetArrows:25, TrackArrows:29, Steep:51, Puff:61, DrawMissiles:78, MissileLines:103, DrawArrowRibbons:131
@@ -1689,8 +1689,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (423 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:144, Mage:172, LandCompaniesUnchanged:174, SeaColoursStrike:185, ShipsComeFree:204, SeaReplayExact:218, SeaHookAndCross:236, SeaBoards:260, SeaCaptain:282, SeaDefenderHolds:316, SeaWeight:347, SeaSideBoards:390, SeaFleetsFinish:411
+## Tests/NavalTests.cs (427 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:264, SeaCaptain:286, SeaDefenderHolds:320, SeaWeight:351, SeaSideBoards:394, SeaFleetsFinish:415
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182

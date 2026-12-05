@@ -164,12 +164,13 @@ public partial class Battle
         return along > -0.7f ? MathHelper.Lerp(0.35f, 1, (along + 0.7f) / 1.7f) : 0;
     }
 
+    /// Her best on a heading: the stronger of canvas and oars, and half of the other on top, so a fair wind tells even in a galley.
     public float TopSpeed(Vessel v, Vector2 heading, out bool rowing)
     {
         float sail = v.Def.Sail * Wind.Length() * SailShare(heading);
         float oars = v.Def.Oars * v.Oars * v.CrewShare * (v.Blood > 0 ? 0.6f : 1) * (v.Stamina > 0 ? 1 : 0.35f);
         rowing = oars > sail;
-        return MathF.Max(sail, oars) * SeaPace * (v.Hp < v.Def.Hp * 0.4f ? 0.7f : 1);
+        return (MathF.Max(sail, oars) + 0.5f * MathF.Min(sail, oars)) * SeaPace * (v.Hp < v.Def.Hp * 0.4f ? 0.7f : 1);
     }
 
     void Sail(Vessel v, float dt)
@@ -188,7 +189,8 @@ public partial class Battle
         float top = TopSpeed(v, v.Forward, out bool rowing);
         float target = top * throttle * MathHelper.Clamp(1.2f - MathF.Abs(off) / MathF.PI, 0.3f, 1);
         float heave = MathF.Pow(heft, 0.7f);
-        float gain = GatherWay / heave * dt, lose = bound ? 4.5f * dt : (throttle < 0 ? 2 : 1) * LoseWay / heave * dt;
+        float gain = GatherWay / heave * (1 + Wind.Length() * SailShare(v.Forward)) * dt, // a filled sail gets her going sooner
+             lose = bound ? 4.5f * dt : (throttle < 0 ? 2 : 1) * LoseWay / heave * dt;
         // gathering is more way in the direction she already goes; anything else is checking her
         bool gathering = MathF.Abs(target) > MathF.Abs(v.Speed) && target * v.Speed >= 0;
         float step = gathering ? gain : lose;

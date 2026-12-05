@@ -394,6 +394,9 @@ stairs to any raised deck, clutter at the edges only. `gen_cog.js` (a Brevon war
 97 m²) tries this. Its castles stand 2.3-2.7 m over the waist, so keeping them means raised decks and stairs in `Terrain.Decks`
 (not in NV0, whose deck is one level).
 
+**The wind and way (2026-12-04):** `Battle.TopSpeed` is the stronger of canvas and oars plus half the other (a longship in a
+strong wind: about 55% faster running than beating), and a drawing sail gathers way up to twice as fast.
+
 **Hull models and rig (2026-12-04, second pass: the owner found the first one bad; awaiting a verdict on this).**
 `tools/gltf/blockbench/gen_ships.js` builds all 16 hulls of `Data/ships.json` in Blockbench: lofted planking with a pointed stem
 and stern run on past the walkable deck, painted tiles (deck, strakes, tar, iron, rope, carving), baked shade, masts and rigging,
