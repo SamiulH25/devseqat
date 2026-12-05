@@ -96,8 +96,7 @@ public static class Sky
         if (k <= 0) return;
         Horizon = Color.Lerp(Horizon, new Color(62, 72, 86), 0.85f * k);
         Zenith = Color.Lerp(Zenith, new Color(26, 32, 44), 0.9f * k);
-        SunColor *= 1 - 0.55f * k;
-        SkyColor *= 1 - 0.2f * k;
+        SunColor *= 1 - 0.3f * k;
         Clouds *= 1 - 0.8f * k; // the shader paints clouds white: a storm sky is the dark gradient alone
         (baseSun, baseSky, baseHorizon, baseZenith) = (SunColor, SkyColor, Horizon, Zenith);
     }

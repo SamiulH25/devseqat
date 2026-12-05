@@ -255,7 +255,7 @@ sealed partial class BattleScreen
                 var outward = i == 0 ? v.Forward : Vector2.Normalize(v.World(new(0, MathF.Sign(Battle.MountLocal(v, i).Y))) - v.Pos);
                 (mountLook.Pos, mountLook.Reload) = (at, MathF.Max(0, v.MountReady[i]) * mountLook.Def.Reload / Battle.MountReload);
                 var fr = new EFrame(G(at, 0), outward);
-                Bolter3D(mountLook, fr, h.Cloth, h.Trim, 0.85f);
+                Bolter3D(mountLook, fr, h.Cloth, OakDark, 0.85f); // timber, not the side's pale trim
                 foreach (int side in new[] { -1, 1 }) // the mantlet: planked screens either side of the throwing arm, banded in her colour
                 {
                     for (int k = 0; k < 3; k++)

@@ -374,8 +374,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Debris.cs (243 lines)
 - **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
 
-## BattleScreen.Draw.cs (1628 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:234, Total3DInstances:235, DrawBlobs:237, EaseFacings:279, ShipUnder:295, Spray:303, SprayCone:317, Effects:333, AtmosphereFx:405, GroundSteps:451, BuildSprites:531, GatherArms:810, ArmsCell:818, EnsureSkinned:825, DrawUnits3D:833, LensFill:906, SpriteStates:909, DrawSpritesBasic:917, DrawSpritesShaded:927, DrawSoft:938, Line:952, G:953, OrderArrows:962, OrderArrowLines:964, FortressPointRings:980, Ring:991, DashedRing:1002, SelectionBox:1017, Band:1050, BeamQuad:1072, BattleTutorialRibbon:1098, TorchRow:1117, Precipitation:1127, Fall:1147, StakePoles:1170, units3DSink:1208, Stakes:1210, SpellColor:1245, Spells:1251, AuraGlow:1267, ChampionGlow:1276, PlayerGlow:1289, RouteDots:1304, PlanHook:1317, DrawLines:1347, Quad3:1482, DrawFootprintDisc:1489, DrawFormationFootprints:1504, DrawCommandBanner:1528
+## BattleScreen.Draw.cs (1629 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:234, Total3DInstances:235, DrawBlobs:237, EaseFacings:279, ShipUnder:295, Spray:303, SprayCone:317, Effects:333, AtmosphereFx:405, GroundSteps:451, BuildSprites:531, GatherArms:810, ArmsCell:818, EnsureSkinned:825, DrawUnits3D:833, LensFill:906, SpriteStates:909, DrawSpritesBasic:917, DrawSpritesShaded:927, DrawSoft:938, Line:952, G:953, OrderArrows:962, OrderArrowLines:964, FortressPointRings:980, Ring:991, DashedRing:1002, SelectionBox:1017, Band:1050, BeamQuad:1072, BattleTutorialRibbon:1098, TorchRow:1117, Precipitation:1127, Fall:1147, StakePoles:1171, units3DSink:1209, Stakes:1211, SpellColor:1246, Spells:1252, AuraGlow:1268, ChampionGlow:1277, PlayerGlow:1290, RouteDots:1305, PlanHook:1318, DrawLines:1348, Quad3:1483, DrawFootprintDisc:1490, DrawFormationFootprints:1505, DrawCommandBanner:1529
 
 ## BattleScreen.Effects.cs (637 lines)
 - **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:147, MotionSmear:169, DrawKillOverlay:183, Kick:212, Shake:215, AddMark:232, LeaveMarks:244, BloodSplatTexture:274, DrawMarks:326, DrawBloodSplats:340, Stamp:408, Trample:417, MenMap:435, TrampleTexture:458, RearOf:475, BannerFalls:497, DrawFallingBanners:508, ResetCombatFx:529, AddSparkFlash:531, TrackSlashes:545, DrawCombatFx:568
@@ -442,8 +442,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sea.cs (316 lines)
 - **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:62, DrawSea3D:76, InView:93, Hulls3D:99, Hull3D:116, Scars3D:133, Stairs3D:197, Flight:203, DrawMounts:245, OarBeat:284, SeaClose:297, SeaScene:306
 
-## BattleScreen.SeaFx.cs (277 lines)
-- **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:192, RamStruck:203, Throw:206, DrawFlotsam:219, DrawRings:255
+## BattleScreen.SeaFx.cs (278 lines)
+- **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:193, RamStruck:204, Throw:207, DrawFlotsam:220, DrawRings:256
 
 ## BattleScreen.SeaOrders.cs (226 lines)
 - **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:154, SeaTips:168, SeaLines:178
@@ -1570,8 +1570,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **VertexPNCTBW** (struct, L10)
 - **SkinnedMesh3D** (class, L31): SkinnedMesh3D:40, TryLoad:46, Load:67, Stand:123, DrawBear:152, DrawWolf:205, Dispose:252
 
-## Sky.cs (137 lines)
-- **Sky** (class, L7): Sky:31, static:39, Set:42, Storm:93, Moonlit:107, Omen:126
+## Sky.cs (136 lines)
+- **Sky** (class, L7): Sky:31, static:39, Set:42, Storm:93, Moonlit:106, Omen:125
 
 ## SoundDump.cs (115 lines)
 - **SoundDump** (class, L4): Run:6, WriteMono:94, WriteStereo:105

@@ -139,6 +139,7 @@ sealed partial class BattleScreen
                 // a sheet thrown high, and a thick low burst of white water round the stem
                 Splash(hit.Where, y - 0.2f, dir * 2, (int)(260 * hard), 5 * hard, FoamCol, 0.26f);
                 Splash(hit.Where, water, dir, (int)(300 * hard), 2.5f * hard, FoamCol, 0.36f);
+                Splash(hit.Where, water + 0.4f, Vector2.Zero, (int)(240 * hard), 11 * hard, FoamCol, 0.22f); // and a column straight up between them
                 Splash(hit.Where, y + 1, dir * 3, (int)(60 * hard), 6 * hard, SplinterCol, 0.16f);
                 // broken timber: heavy plank ends and long splinters, bright where they tore
                 Throw(hit.Where, water + 1.4f, dir * 2, (int)(10 + 14 * hard), 5 * hard + 2, 1.7f, 0.2f, OarCol);
@@ -243,7 +244,7 @@ sealed partial class BattleScreen
                 f.Vel *= MathF.Exp(-1.5f * dt);
                 f.Pos.X += f.Vel.X * dt;
                 f.Pos.Z += f.Vel.Z * dt;
-                f.Pos.Y = water - MathF.Max(0, 1 - f.Life) * 0.4f; // the last second it goes under
+                f.Pos.Y = water - 0.1f - f.Width * 0.35f - MathF.Max(0, 1 - f.Life) * 0.4f; // awash; the last second it goes under
             }
             flotsam[i] = f;
             var half = f.Axis * (f.Length / 2);

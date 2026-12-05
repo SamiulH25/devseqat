@@ -1156,7 +1156,8 @@ partial class BattleScreen
             if (p.X < c.X - half) p.X += size; if (p.X > c.X + half) p.X -= size;
             if (p.Z < c.Z - half) p.Z += size; if (p.Z > c.Z + half) p.Z -= size;
             var drift = w.Snow ? new Vector3(MathF.Sin(t + i) * 0.05f, -0.08f, 0) : battle.AtSea ? new Vector3(0.22f, -0.9f, 0.08f) : new Vector3(0.04f, -0.45f, 0.015f);
-            Line(p, p + drift, col);
+            if (battle.AtSea && !w.Snow) Line(p, p + drift * (0.35f + (h >> 5 & 15) / 18f), Color.Lerp(col, SeaCol, (h >> 12 & 7) / 10f)); // near and far drops: no ruled curtain
+            else Line(p, p + drift, col);
         }
     }
 

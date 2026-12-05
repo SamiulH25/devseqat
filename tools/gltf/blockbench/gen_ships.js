@@ -631,12 +631,6 @@
         tube([[x, D, z], [x, D + 0.12, z], [x, D + 0.32, z], [x, D + 0.5, z], [x, D + 0.58, z]], [0.14, 0.25, 0.26, 0.1, 0.13], 'clay', { sides: 8, tex: 'plain' });
         tube([[x, D + 0.56, z], [x, D + 0.72, z]], [0.07, 0.01], 'cloth', { sides: 4, tex: 'weave' });
       }
-    for (const k of [-1, 1]) { // the side's cloth hung over the quarters
-      const z = -HL * 0.86, x = k * (halfAt(z) + 0.28), y = D + sheer(z);
-      poly([[x, y + 0.6, z - 0.75], [x, y + 0.6, z + 0.75], [x, y - 0.75, z + 0.75], [x, y - 1.15, z], [x, y - 0.75, z - 0.75]], 'team', [0, D, z], { tex: 'canvas' });
-      poly([[x + k * 0.02, y + 0.2, z - 0.28], [x + k * 0.02, y + 0.2, z + 0.28], [x + k * 0.02, y - 0.45, z]], 'gold', [0, D, z], { tex: 'carve' });
-      rod([x, y + 0.64, z - 0.9], [x, y + 0.64, z + 0.9], 0.05, 'spar');
-    }
 
     // ---- pack: 36 bytes a vertex; aux is 0 or the painted cell and u, v in 256ths of a tile (Mesh3D.PaintedUv) ----
     const buf = Buffer.alloc(out.length * 36);
