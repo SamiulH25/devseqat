@@ -193,6 +193,16 @@ sealed partial class BattleScreen
 
     void Flight(Vessel v, float foot, int way, float height)
     {
+        var timber = new Color(70, 46, 28, 0);
+        foreach (float lane in new[] { -0.92f, -0.33f, 0.33f, 0.92f })
+        {
+            float top = foot + way * Vessel.Stair;
+            Vector2 a = v.World(new(foot, lane * v.HalfBeam * 0.8f)), b = v.World(new(top, lane * v.HalfBeam * 0.8f));
+            var from = new Vector3(a.X, v.DeckHeight(a) + 0.95f, a.Y);
+            var to = new Vector3(b.X, v.DeckHeight(b) + 0.95f, b.Y);
+            Beam3D(from, to, 0.075f, timber);
+            for (float t = 0; t <= 1; t += 0.5f) { var p = Vector3.Lerp(from, to, t); Beam3D(p, p - new Vector3(0, 0.95f, 0), 0.06f, timber); }
+        }
         int steps = (int)MathF.Ceiling(height / 0.32f);
         float run = Vessel.Stair / steps, rise = height / steps;
         Color tread = new(150, 108, 66, 0), riser = new(88, 58, 36, 0), nose = new(60, 40, 26, 0);

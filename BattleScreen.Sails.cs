@@ -148,8 +148,15 @@ sealed partial class BattleScreen
                 int a = j * (SailCols + 1) + i, b = a + 1, c = b + SailCols + 1, d = c - 1;
                 // a hurt ship's canvas is shot through: more cloths gone the more she has lost, low ones first
                 uint hole = (uint)Rng.Mix(rigged!.Id, i, j);
-                if (hole % 1000 < torn * 260 * (0.4f + j / (float)SailRows)) continue;
-                var col = i / 2 % 2 == 0 ? side : SailCream;
+                if (hole % 1000 < torn * 260 * (0.4f + j / (float)SailRows))
+                {
+                    // the torn cloth hangs from the seam above, flapping
+                    var swing = new Vector3(0, -tall / SailRows * 0.9f, MathF.Sin(battle.Time * 6 + hole % 7) * 0.25f);
+                    var dull = Color.Lerp(SailCream, new Color(80, 66, 48, 0), 0.35f);
+                    Cloth3D(sailAt[a], sailAt[b], Vector3.Lerp(sailAt[a], sailAt[b], 0.7f) + swing, Vector3.Lerp(sailAt[a], sailAt[b], 0.45f) + swing * 0.7f, dull, Vector2.Zero, new(0.3f, 0), new(0.3f, 0.3f), new(0, 0.3f));
+                    continue;
+                }
+                var col = Painted(rigged.Def.Id, i, j) ? side : SailCream;
                 if (hole % 7 == 0) col = Color.Lerp(col, new Color(40, 30, 22, 0), torn * 0.7f); // scorched and fouled
                 if (j == 0 || j == SailRows - 1) col = Color.Lerp(col, new Color(60, 40, 24, 0), 0.25f); // the bolt rope's hem
                 col.A = 0;
@@ -157,7 +164,28 @@ sealed partial class BattleScreen
                 Cloth3D(sailAt[a], sailAt[b], sailAt[c], sailAt[d], col, new(u0, w0), new(u1, w0), new(u1, w1), new(u0, w1));
             }
         if (torn < 0.5f) SailDevice();
+        // the bolt rope round her, and a row of reef points hanging
+        var rope = new Color(92, 72, 46, 0);
+        Vector3 P(int i, int j) => sailAt[j * (SailCols + 1) + i];
+        for (int i = 0; i < SailCols; i++) { Beam3D(P(i, 0), P(i + 1, 0), 0.045f, rope); Beam3D(P(i, SailRows), P(i + 1, SailRows), 0.045f, rope); }
+        for (int j = 0; j < SailRows; j++) { Beam3D(P(0, j), P(0, j + 1), 0.045f, rope); Beam3D(P(SailCols, j), P(SailCols, j + 1), 0.045f, rope); }
+        for (int i = 0; i <= SailCols; i++)
+        {
+            var at = P(i, SailRows * 2 / 3);
+            Beam3D(at, at - new Vector3(0, 0.35f, 0), 0.02f, rope);
+        }
     }
+
+    /// Whether this cloth of her sail is dyed in the side's colour: each build of ship cuts her canvas her own way.
+    bool Painted(string hull, int i, int j) => hull switch
+    {
+        "karve" => (i / 2 + j / 2) % 2 == 0,                                                   // chequered
+        "great_drake" => (i + j) / 2 % 2 == 0,                                                 // slanting bands
+        "cog" => !(Math.Abs(i - (SailCols - 1) / 2f) < 1 || j == SailRows / 2),                // her colour with a pale cross
+        "castled_cog" => i < SailCols / 2 != j < SailRows / 2,                                 // quartered
+        "balinger" => j / 2 % 2 == 0,                                                          // barred
+        _ => i / 2 % 2 == 0,                                                                   // striped
+    };
 
     /// The company's own device sewn to the middle of her canvas, a round of its arms on both faces.
     void SailDevice()
@@ -197,15 +225,20 @@ sealed partial class BattleScreen
         if (cell.Design.Finial == "none") return;
         var stem = v.World(new(v.HalfLength + 1.1f, 0));
         float size = 1.2f + v.HalfBeam * 0.18f, low = v.DeckHeight(v.World(new(v.HalfLength, 0))) + 1.1f;
-        Vector2 across = new(-v.Forward.Y, v.Forward.X);
-        foreach (var way in new[] { v.Forward, across }) // two crossed boards, so it reads from any side
+        Vector2 way = v.Forward, across = new(-v.Forward.Y, v.Forward.X);
+        var n = new Vector3(across.X, 0.3f, across.Y);
+        n.Normalize();
+        const int Layers = 4;
+        for (int layer = -Layers; layer <= Layers; layer++) // cut deep as carved timber: faces bright, the thickness shaded
         {
-            Vector3 P(float s, float up) => new(stem.X + way.X * s * size / 2, low + up * size, stem.Y + way.Y * s * size / 2);
-            var n = Vector3.Normalize(new Vector3(-way.Y, 0.3f, way.X));
-            VertexPNCT V(float s, float up) => new(P(s, up), n, new Color(255, 255, 255, 0), cell.FinialUV((s + 1) / 2, 1 - up));
+            var shift = across * layer * 0.055f;
+            byte tone = (byte)(Math.Abs(layer) == Layers ? 255 : 150);
+            Vector3 P(float s, float up) => new(stem.X + shift.X + way.X * s * size / 2, low + up * size, stem.Y + shift.Y + way.Y * s * size / 2);
+            VertexPNCT V(float s, float up) => new(P(s, up), layer < 0 ? -n : n, new Color(tone, tone, tone, (byte)0), cell.FinialUV((s + 1) / 2, 1 - up));
             units3D.Add(V(-1, 0)); units3D.Add(V(1, 0)); units3D.Add(V(1, 1));
             units3D.Add(V(-1, 0)); units3D.Add(V(1, 1)); units3D.Add(V(-1, 1));
         }
+        Beam3D(new(stem.X, low - 0.7f, stem.Y), new(stem.X, low + size * 0.2f, stem.Y), 0.17f, new Color(74, 50, 32, 0)); // its post
     }
 
     /// A stern lantern: an iron cage and its light, lit once the dark comes on (the light itself: SetTorches).

@@ -277,6 +277,30 @@
       for (let r = 0.16; r < 0.5; r += 0.13)
         tube(range(0, 1, 12).map(a => [x * 0.9 + Math.cos(a * Math.PI * 2) * r, D + 0.045, z + Math.sin(a * Math.PI * 2) * r]), 0.045, 'rope', { sides: 4, tex: 'rope', caps: false });
 
+    // ---- gear stowed hard against the sides, out of the men's way ----
+    {
+      const barrel = (x, z) => {
+        const y = D + 0.03;
+        tube([[x, y, z], [x, y + 0.28, z], [x, y + 0.55, z], [x, y + 0.82, z]], [0.27, 0.34, 0.34, 0.27], 'plank', { sides: 10, tex: 'planks' });
+        for (const dy of [0.12, 0.68]) tube([[x, y + dy, z], [x, y + dy + 0.07, z]], 0.345, 'iron', { sides: 10, tex: 'iron' });
+      };
+      const chest = (x, z, w) => {
+        box([x - 0.3, D + 0.02, z - w], [x + 0.3, D + 0.46, z + w], 'plankDark', { tex: 'planks' });
+        box([x - 0.33, D + 0.46, z - w - 0.03], [x + 0.33, D + 0.55, z + w + 0.03], 'plank', { tex: 'planks' });
+        for (const dz of [-w * 0.6, w * 0.6]) box([x - 0.34, D + 0.02, z + dz - 0.05], [x + 0.34, D + 0.57, z + dz + 0.05], 'iron', { tex: 'iron' });
+      };
+      let n = 0;
+      for (let z = -HL * 0.6; z <= HL * 0.6; z += 2.7) {
+        if (Math.abs(z) < 2.4) continue;
+        const k = n % 2 ? 1 : -1, x = k * (halfAt(z) - 0.52), what = (n + h.length) % 4;
+        if (what === 0) { barrel(x, z); barrel(x, z + 0.72); }
+        else if (what === 1) chest(x, z, 0.55);
+        else if (what === 2) for (const dx of [0, 0.2, 0.4]) tube([[x - k * dx, D + 0.1, z - 1.3], [x - k * dx, D + 0.1, z + 1.3]], 0.055, 'plankLight', { sides: 5 });
+        else { chest(x, z - 0.3, 0.3); barrel(x, z + 0.55); }
+        n++;
+      }
+    }
+
     // ---- rail: posts and a cap, open so the men show, with the boarding gate amidships (Vessel.Gate) ----
     for (const k of [-1, 1]) {
       const at = (z, up) => [k * (halfAt(z) - 0.05), D + up + sheer(z), z];
@@ -309,6 +333,11 @@
       const z = clamp(mastZ + dz * 1.3, -HL, HL), foot = [k * (halfAt(z) + 0.1), D + RAIL + sheer(z), z];
       line([0, top - 0.3, mastZ], foot);
       ball(add(foot, [0, 0.05, 0]), 0.09, 'black', { sides: 6 });
+    }
+    for (const k of [-1, 1]) { // ratlines: rungs between each side's pair of shrouds
+      const head = [0, top - 0.3, mastZ];
+      const feet = [-1.5, -0.5].map(dz => { const z = clamp(mastZ + dz * 1.3, -HL, HL); return [k * (halfAt(z) + 0.1), D + RAIL + sheer(z), z]; });
+      for (let t = 0.12; t < 0.8; t += 0.075) line(lerp(feet[0], head, t), lerp(feet[1], head, t), 0.022);
     }
     if (h.length >= 34 && h.oars < 3) { // a fighting top on the great sailing hulls
       const y = D + mastH * 0.72;
@@ -405,6 +434,16 @@
       }
       const big = h.id === 'great_drake' ? 1.4 : h.id === 'longship' ? 1.1 : 0.85;
       dragon(big);
+      if (h.id === 'great_drake') for (const k of [-1, 1]) { // a webbed wing standing off each bow
+        const z = HL * 0.86, x = k * (halfAt(z) + 0.25), root = [x, D + sheer(z) + 0.1, z];
+        const tips = [[0.5, 3.0, -0.9], [0.9, 2.5, -2.4], [1.1, 1.6, -3.6], [1.0, 0.5, -4.2]].map(t => add(root, [k * t[0], t[1], t[2]]));
+        for (let i = 0; i + 1 < tips.length; i++) {
+          const dip = lerp(root, lerp(tips[i], tips[i + 1], 0.5), 0.72); // the web scalloped between the ribs
+          for (const [a, b] of [[tips[i], dip], [dip, tips[i + 1]]]) for (const off of [-0.025, 0.025])
+            poly([add(root, [off, 0, 0]), add(a, [off, 0, 0]), add(b, [off, 0, 0])], 'red', add(root, [-off * 40, 0, 0]), { tex: 'carve' });
+        }
+        for (const t of tips) tube([root, t], [0.11, 0.03], 'gold', { sides: 6, tex: 'carve' });
+      }
       spiral(-(HL + E - 0.15), tipY + 0.35, 0.62 * big, 1.35, -1, 'plankDark', 0.2 * big);
       for (const t of [0.3, 0.55, 0.8]) ball([0, tipY + 0.35 + 1.3 * big * t, -(HL + E) + 0.2], 0.09, 'gold', { tex: 'iron' });
     }
@@ -447,10 +486,35 @@
           rod([-w, y - 0.36, z], [w, y - 0.36, z], 0.11, 'gold', { tex: 'carve' });
         }
       };
+      // under each castle the side is planked up to its floor, framed, with a row of small ports: a house, not a scaffold
+      const house = (z0, z1, y) => {
+        const zz = range(z0, z1, Math.max(2, Math.round((z1 - z0) / 1.2)));
+        for (const k of [-1, 1]) for (let i = 0; i + 1 < zz.length; i++) {
+          const a = zz[i], b = zz[i + 1], xa = k * (halfAt(clamp(a, -HL, HL)) - 0.08), xb = k * (halfAt(clamp(b, -HL, HL)) - 0.08);
+          const lo = z => D + sheer(z) - 0.05, top = y - 0.34;
+          poly([[xa, lo(a), a], [xb, lo(b), b], [xb, top, b], [xa, top, a]], i % 3 === 1 ? 'plankDark' : 'plank', [0, D, a], { tex: 'planks' });
+          tube([[xa * 1.01, lo(a), a], [xa * 1.01, top, a]], 0.11, 'spar', { sides: 6 });
+          const m = (a + b) / 2, xm = (xa + xb) / 2 + k * 0.04, wy = D + sheer(m) + (top - D) * 0.55;
+          if (i % 2 === 0) {
+            poly([[xm, wy - 0.22, m - 0.18], [xm, wy - 0.22, m + 0.18], [xm, wy + 0.22, m + 0.18], [xm, wy + 0.22, m - 0.18]], 'black', [0, wy, m], { tex: 'plain' });
+            rod([xm + k * 0.03, wy + 0.27, m - 0.24], [xm + k * 0.03, wy + 0.27, m + 0.24], 0.05, 'gold', { tex: 'carve' });
+          }
+        }
+      };
+      const turret = (x, y, z) => {
+        tube([[x, y - 1.2, z], [x, y - 0.3, z]], [0.1, 0.5], 'spar', { sides: 8 });
+        tube([[x, y - 0.3, z], [x, y + 1.25, z]], 0.62, 'cloth', { sides: 8, tex: 'boards' });
+        for (const dy of [-0.3, 0.6, 1.25]) tube([[x, y + dy, z], [x, y + dy + 0.1, z]], 0.68, 'gold', { sides: 8, tex: 'carve' });
+        tube([[x, y + 1.35, z], [x, y + 2.5, z]], [0.8, 0.02], 'team', { sides: 8, tex: 'boards' });
+        ball([x, y + 2.55, z], 0.11, 'gold', { tex: 'iron' });
+      };
       const tall = h.id === 'castled_cog' ? 3.9 : 3;
       if (h.id !== 'balinger') castle(HL * 0.68, HL + E * 0.45, D + tall, HL * 0.68);
       const aft = D + (h.id === 'balinger' ? 2.8 : tall + 0.4);
       castle(-HL - E * 0.45, -HL * 0.64, aft, -HL * 0.64);
+      if (h.id !== 'balinger') house(HL * 0.7, HL * 0.93, D + tall);
+      house(-HL * 0.93, -HL * 0.66, aft);
+      if (h.id === 'castled_cog') for (const k of [-1, 1]) turret(k * (halfAt(-HL * 0.9) + 0.35), aft, -HL * 0.93);
       lantern(0, aft + 1.9, -HL - E * 0.45);
       finial(1, 'plankDark');
       for (const k of [-1, 1]) for (let z = -HL * 0.55; z <= HL * 0.55; z += 2.1) // the frames standing proud of a cog's side

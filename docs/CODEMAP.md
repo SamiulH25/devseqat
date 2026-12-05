@@ -436,11 +436,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Sails.cs (261 lines)
-- **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, SailDevice:163, Figurehead:193, Lantern:212, LanternAt:221, Cloth3D:228, Spar:241
+## BattleScreen.Sails.cs (294 lines)
+- **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, Painted:180, SailDevice:191, Figurehead:221, Lantern:245, LanternAt:254, Cloth3D:261, Spar:274
 
-## BattleScreen.Sea.cs (297 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:59, DrawSea3D:73, InView:90, Hulls3D:96, Hull3D:113, Scars3D:130, Stairs3D:188, Flight:194, DrawMounts:226, OarBeat:265, SeaClose:278, SeaScene:287
+## BattleScreen.Sea.cs (307 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:59, DrawSea3D:73, InView:90, Hulls3D:96, Hull3D:113, Scars3D:130, Stairs3D:188, Flight:194, DrawMounts:236, OarBeat:275, SeaClose:288, SeaScene:297
 
 ## BattleScreen.SeaFx.cs (277 lines)
 - **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:192, RamStruck:203, Throw:206, DrawFlotsam:219, DrawRings:255

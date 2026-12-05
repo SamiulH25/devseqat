@@ -489,7 +489,9 @@ Sea: - [x] 3 far clip, sheet and fog pushed out (`SeaFog`) - [x] 4 shores keep t
 (the glint bands are the sun's path and stay) - [x] 6 flecked waterline foam, broken wake
 - [x] 18 deck lamps burn lower - [x] 19 three times the rain, and splashes - [x] 20 wind streaks and range rings only when info is held
 
-Models: - [ ] 13 cog castles look unfinished - [ ] 14 hulls alike - [ ] 15 flat figureheads - [ ] 16 stiff sails, no shrouds - [ ] 17 bare decks
+Models: - [x] 13 castles planked to the floor with ports, stair handrails, turrets on the castled cog - [x] 14 a sail pattern a hull, wings on
+the great drake - [x] 15 figureheads cut deep on a post (still the arms' silhouette, not a sculpted beast) - [x] 16 bolt ropes, reef points,
+flapping torn cloth, ratlines - [x] 17 barrels, chests and spars along the sides (no rowers or steersman: that needs crew poses)
 
 HUD and placing: - [ ] 7 ship tags over cards - [ ] 8 mole and skerry overlap ships - [ ] 21 order bar covers own fleet
 - [ ] 24 captain cut off, blotchy hurt edge
