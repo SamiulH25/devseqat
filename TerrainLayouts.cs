@@ -42,17 +42,17 @@ public sealed partial class Terrain
                 RidgeSide = rng.Next(2);
                 if (p.Favour >= 0) RidgeSide = p.Favour; // the side that chose its ground stands on the crest
                 RidgeZ = (RidgeSide == 0 ? -1 : 1) * (24 + Battle.Stand + rng.NextSingle() * 6);
-                ridgeH = (5 + rng.NextSingle() * 2.5f) * MathF.Max(1, p.HillHeight * 0.8f);
+                ridgeH = (8 + rng.NextSingle() * 3) * MathF.Max(1, p.HillHeight * 0.8f);
                 ridgeW = 14 + rng.NextSingle() * 5;
                 ridgePhase = rng.NextSingle() * MathF.Tau;
                 ridgeTilt = rng.NextSingle() * 0.36f - 0.18f;
-                ridgeH = MathF.Min(ridgeH, ridgeW * 0.42f);
+                ridgeH = MathF.Min(ridgeH, ridgeW * 0.58f);
                 break;
             case FieldLayout.TwoHills:
                 // A knoll on each wing, between the lines: whoever holds both rules the field.
                 for (int side = -1; side <= 1; side += 2)
                     hills.Add((new Vector2(side * (40 + rng.NextSingle() * 16) * p.Scale, rng.NextSingle() * 16 - 8 + (p.Favour < 0 ? 0 : p.Favour == 0 ? -10 : 10)), // nearer the side that chose
-                        20 + rng.NextSingle() * 6, (6 + rng.NextSingle() * 2) * MathF.Max(1, p.HillHeight * 0.65f)));
+                        20 + rng.NextSingle() * 6, (10 + rng.NextSingle() * 3) * MathF.Max(1, p.HillHeight * 0.65f)));
                 break;
             case FieldLayout.WoodedFlank:
                 // One big wood on a wing, reaching forward past the lines: it hides a way round.
@@ -74,7 +74,7 @@ public sealed partial class Terrain
                 passX = rng.NextSingle() * 16 - 8;
                 passFloor = (52 + rng.NextSingle() * 6) * p.Scale;
                 passTilt = rng.NextSingle() * 0.4f - 0.2f;
-                passH = (13 + rng.NextSingle() * 5) * MathF.Max(1, p.HillHeight * 0.7f);
+                passH = (19 + rng.NextSingle() * 6) * MathF.Max(1, p.HillHeight * 0.7f);
                 break;
             case FieldLayout.Village:
                 ShapeVillage(rng);

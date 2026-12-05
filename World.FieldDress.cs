@@ -88,7 +88,7 @@ sealed partial class World
         Blades(m, b, s, 11, 0.8f, 0.12f, 0.45f, new Color(72, 66, 52), r.Next(3) == 0 ? new Color(120, 130, 70) : new Color(156, 90, 140), r);
     }
 
-    Color RockColour() => t.Params.Name is "Desert" or "Oasis" ? new Color(186, 148, 104) : t.Params.Name == "Badlands" ? new Color(164, 104, 76) : new Color(132, 128, 118);
+    Color RockColour() => t.Params.Name is "Desert" or "Oasis" ? new Color(186, 148, 104) : t.Params.Name == "Badlands" ? new Color(164, 104, 76) : new Color(150, 146, 132);
 
     /// One thing in a yard.
     void Yard(Mesh m, Vector2 p, Random r)
@@ -171,10 +171,10 @@ sealed partial class World
             if (t.Layout is FieldLayout.Pass or FieldLayout.TwoHills or FieldLayout.Ridge && t.Height(p) > 5 && t.Gradient(p).Length() > 0.2f && r.Next(9) == 0) // crags on the flanks that make the layout
             {
                 var downhill = t.Gradient(p);
-                FieldProps3D.Emit(mm, "crag", On(p), MathF.Atan2(downhill.X, -downhill.Y), new Vector3(1.3f + r.NextSingle() * 0.9f, 0.9f + r.NextSingle() * 0.7f, 1 + r.NextSingle() * 0.6f), Jitter(RockColour(), r, 0.1f));
+                FieldProps3D.Emit(mm, "crag", On(p), MathF.Atan2(downhill.X, -downhill.Y), new Vector3(1.3f + r.NextSingle() * 0.9f, 0.9f + r.NextSingle() * 0.7f, 1 + r.NextSingle() * 0.6f), Jitter(RockColour(), r, 0.1f), new Color(184, 180, 166), new Color(126, 120, 106));
             }
             if (t.Gradient(p).Length() < steep) return;
-            var stone = name is "Badlands" or "Desert" ? new Color(172, 128, 88) : new Color(132, 128, 118);
+            var stone = name is "Badlands" or "Desert" ? new Color(172, 128, 88) : new Color(150, 146, 132);
             mm.Tag = Vector2.Zero;
             mm.Blob(On(p), new Vector3(0.6f + r.NextSingle() * 0.7f, 0.45f + r.NextSingle() * 0.5f, 0.6f + r.NextSingle() * 0.5f), Jitter(stone, r, 0.15f), r, 0.4f);
         });

@@ -157,3 +157,5 @@ and lanes, `GroundEdge` reading the new features, `--trace` per landform; mill, 
 **Round 6 audit fixes.** Far land meets the field vertex for vertex; drifts of long grass, straw and bare earth; ridge, hill and pass flanks stony with pale crests. Lenient rating before these: 7.4.
 
 **Field props.** `FieldProps3D.cs` and `Data/meshes/field_props.bin` (Blockbench): hedges and bushes of broken leafage, crags, outcrops and a few landmarks per country, set on the flanks since nothing in them is solid.
+
+**Taller landforms.** Ridges, twin hills and passes are about half again as tall, with modelled crags on their flanks. `Terrain.Version` 12. `--grounds 12` leaves 3 of 288 unfinished (end-of-battle standoffs: an idle stand-in captain, or two horse no foot can catch), and the chooser edge on Ridge is 16 of 24.
