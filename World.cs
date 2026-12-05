@@ -628,7 +628,7 @@ sealed partial class World : IDisposable
         if (t.Wall != null) BuildFortress(m);
         BuildArenaProps(m);
         if (!t.Grass) Skirt(m);
-        else if (t.Wall == null) Outskirts(m); // a farmstead out past the fighting (World.Land.cs, WL6)
+        else if (t.Wall == null && !t.OwnShape) Outskirts(m); // a farmstead out past the fighting (World.Land.cs, WL6)
         if (m.V.Count == 0) m.Tri(Vector3.Zero, Vector3.Zero, Vector3.Zero, Color.Black, Vector3.Down); // keep the buffer valid on a bare field
         alwaysTris = (m.V.Count - alwaysStart) / 3;
         Mark("features, skirt", m.V.Count);

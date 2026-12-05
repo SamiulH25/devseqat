@@ -362,8 +362,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Broll.cs (281 lines)
 - **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:45, BrollScript:52, CaptureBrollAnchor:111, ApplyBrollCamera:130
 
-## BattleScreen.Coast.cs (128 lines)
-- **BattleScreen** (class, L7): DrawCoast:12, BuildCoast:21
+## BattleScreen.Coast.cs (178 lines)
+- **BattleScreen** (class, L7): ShoreGround:31, DrawCoast:109, Stonework:118
 
 ## BattleScreen.Controls.cs (773 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:167, WheelSector:274, CapSector:275, Sector:276, CommandControls:283, UpdateCardDrag:481, CommandCursor:537, BoxOf:556, OnScreen:558, PickSquad:565, GroundUnderMouse:579, GroundUnder:581, UpdateCamera:593, PullCameraIn:682, SegSegT:721, SegCircleT:733, SegObbT:747
@@ -1608,7 +1608,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Heraldry** (record, L23)
 - **Style** (class, L32): ColorBlind:43, Standard:56, PaletteOf:70, readonly:98, readonly:115, BannerOf:130, CompanyBanner:151, OnDivision:215, DivisionName:229, BorderName:237, CutName:238, EmblemName:240, OnCharge:251
 
-## Terrain.cs (797 lines)
+## Terrain.cs (799 lines)
 - **FoliageKind** (enum, L5): tree:8
 - **River** (record, L19): AtBridge:33, Dist:44, SegmentDist:53, Within:63, AtFord:109, LevelAt:117, Carve:130, Smooth:132, Across:135
 - **Lake** (record, L147): Edge:150, Inside:153, Carve:162
@@ -1618,7 +1618,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **FieldPlot** (struct, L185): Inside:188, At:194, Overlaps:197
 - **Foliage** (struct, L211)
 - **TerrainParams** (record, L216): Named:262
-- **Terrain** (class, L269): LayoutFor:272, WaterDepth:331, Flat:342, Terrain:343, Terrain:344, Terrain:348, FlushGridCacheWrites:378, GridCachePath:380, TryLoadGridCache:388, SaveGridCacheAsync:404, Terrain:423, LevelRivers:466, RawHeight:487, RoadCenter:532, RoadDist:535, BaseHeight:544, Height:557, Height:567, GridHeight:568, Gradient:571, BucketOf:581, AddProp:588, Add:590, Blocked:597, AvoidObstacle:612, PushOut:665, Core:692, PlaceFoliage:694, SmoothStep:770, Hash:776, Noise:788
+- **Terrain** (class, L269): LayoutFor:272, WaterDepth:332, Flat:343, Terrain:344, Terrain:345, Terrain:349, FlushGridCacheWrites:380, GridCachePath:382, TryLoadGridCache:390, SaveGridCacheAsync:406, Terrain:425, LevelRivers:468, RawHeight:489, RoadCenter:534, RoadDist:537, BaseHeight:546, Height:559, Height:569, GridHeight:570, Gradient:573, BucketOf:583, AddProp:590, Add:592, Blocked:599, AvoidObstacle:614, PushOut:667, Core:694, PlaceFoliage:696, SmoothStep:772, Hash:778, Noise:790
 
 ## TerrainFeatures.cs (243 lines)
 - **FeatureKind** (enum, L7)

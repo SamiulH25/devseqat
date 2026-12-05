@@ -473,7 +473,7 @@ fights from a mast; the realms' fleets other than Brevon have no raised decks.
 - [x] Deck engines stand behind mantlets and loose only while manned (`BattleMounts.cs`; a man told off to each, `Unit.Gun`; yours winds twice as fast at the ship you face; mantlets turn 6 in 10 arrows; test `SeaEnginesNeedHands`). Balance after: Board 48%, Shoot 20%, Ram 15%
 - [x] Brevon castles are walkable (`Vessel.Rise`, `foreCastle`/`aftCastle` in ships.json), broad stairs up to them (`Stairs3D`); gangboards only where decks are within 1.5 m (test `SeaCastlesStandHigh`)
 - [x] Squadrons: post chosen ships VAN, LEFT WING, RIGHT WING or RESERVE (second row of the order bar; `BattleSquadrons.cs`, replayed; your own order clears the post; test `SeaSquadronsKeepPosts`)
-- [x] Drawn shore, skerries, river banks, quay, sheds, mole and beacon from `Battle.Depth` (`BattleScreen.Coast.cs`; shots with `IRONFIELD_WATER=Coastal|Estuary|Harbour`)
+- [x] Drawn shore, skerries, river banks, port town, quay, mole and beacon from `Battle.Depth`, built with the land battle's ground, trees and houses after flat facets and boxes were rejected (`BattleScreen.Coast.cs`; shots with `IRONFIELD_WATER=Coastal|Estuary|Harbour`)
 - [x] The AI lashes its fleet more often (11 of 119 fleet choices, was 1; ramming decides 16%); 20 hulls: sim 2.7 ms a tick (`--bench --fleet`), drawing 6.6 ms a frame under xvfb after laying hulls across cores and culling those out of view (the game itself offers at most 12)
 
 Not to be built: hull upgrades (NV6); a firing arc (the sim has none, the range circle is true); rail shields (the hull models carry them).

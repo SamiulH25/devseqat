@@ -307,6 +307,7 @@ public sealed partial class Terrain
     readonly float roadZ, roadPhase, roadAmp;
     public readonly TerrainParams Params = TerrainParams.Meadow;
     // The campaign map supplies its own shape.
+    public bool OwnShape => customHeight != null;
     readonly Func<float, float, float>? customHeight;
     readonly Func<Vector2, float>? customRoad;
     /// Optional ground colour multiplier (the campaign map's fields and forest floors). Visual only.
@@ -345,8 +346,9 @@ public sealed partial class Terrain
 
     /// A campaign map: heights, roads, foliage and settlements all given; no grass, overview covers everything.
     /// `extent` is half the side of the ground (WorldMap.Extent); `step` its vertex spacing.
-    public Terrain(int seed, float extent, float step, Func<float, float, float> height, Func<Vector2, float> roadDist, IEnumerable<Foliage> foliage, Func<Vector2, Vector3, Vector3>? tint, IEnumerable<River>? rivers = null, string? heightCacheKey = null)
+    public Terrain(int seed, float extent, float step, Func<float, float, float> height, Func<Vector2, float> roadDist, IEnumerable<Foliage> foliage, Func<Vector2, Vector3, Vector3>? tint, IEnumerable<River>? rivers = null, string? heightCacheKey = null, bool grass = false, string? style = null)
     {
+        if (style != null) Params = TerrainParams.Meadow with { Style = style }; // whose houses stand on it
         if (rivers != null) Rivers.AddRange(rivers);
         Seed = seed;
         Half = extent;
@@ -358,7 +360,7 @@ public sealed partial class Terrain
         customHeight = height;
         customRoad = roadDist;
         Tint = tint;
-        Grass = false;
+        Grass = grass;
         MinimapRange = Half;
         for (int i = 0; i < buckets.Length; i++) buckets[i] = new List<int>();
         if (!TryLoadGridCache(heightCacheKey, grid, N))
