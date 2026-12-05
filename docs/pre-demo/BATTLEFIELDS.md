@@ -151,3 +151,5 @@ and lanes, `GroundEdge` reading the new features, `--trace` per landform; mill, 
 **Round 3 audit fixes.** Terraces, dunes and gullies wander and break up; no spruce in dry lands, palms at oasis and desert, mud-brick houses there; red badlands; leafy bushes; coast grounds are shore or village; taller ridges (taller passes left battles stuck). `Terrain.Version` 11.
 
 **Scenery overhaul (after round 4).** `World.Horizon.cs`: the land goes on past the edge into a skyline per country; `common.glsl` fog keeps it from washing white. Denser shorter grass, blade grain underfoot (no square flecks), flowers on stalks, irregular farm plots with furrows and hedge banks, village yards (beds, woodpiles, haystacks, barrels). Drawing only.
+
+**Round 5 audit fixes.** The haze eases out over the field edge; far hills have two faces and snow; company-sized features in the open countries; crags on pass and twin-hill flanks. Lenient rating of the previous build: 7.2 (the one before it 6.85).

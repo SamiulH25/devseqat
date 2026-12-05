@@ -152,6 +152,8 @@ sealed partial class World
         float steep = name is "Badlands" or "Highlands" or "Hills" or "Desert" or "Tundra" ? 0.2f : 0.32f;
         Scatter(3200, 160, (mm, p) =>
         {
+            if (t.Layout is FieldLayout.Pass or FieldLayout.TwoHills && t.Height(p) > 7 && t.Gradient(p).Length() > 0.18f && r.Next(5) == 0) // crags on the flanks that make the layout
+                mm.Blob(On(p), new Vector3(1.8f + r.NextSingle() * 1.6f, 2 + r.NextSingle() * 2.5f, 1.8f + r.NextSingle() * 1.6f), Jitter(new Color(138, 130, 116), r, 0.12f), r, 0.45f);
             if (t.Gradient(p).Length() < steep) return;
             var stone = name is "Badlands" or "Desert" ? new Color(172, 128, 88) : new Color(132, 128, 118);
             mm.Tag = Vector2.Zero;
@@ -167,6 +169,35 @@ sealed partial class World
                     var q = c + new Vector2(r.NextSingle() - 0.5f, r.NextSingle() - 0.5f) * 9;
                     At(q).Tag = Vector2.Zero;
                     At(q).Blob(On(q), new Vector3(1.2f + r.NextSingle() * 1.8f, 0.9f + r.NextSingle() * 1.6f, 1.2f + r.NextSingle() * 1.4f), Jitter(new Color(128, 126, 116), r, 0.14f), r, 0.4f);
+                }
+            }
+        // Features the size of a company in the open countries, so the middle distance is not one flat sheet.
+        if (name is "Desert" or "Steppe" or "Tundra" or "Coast" or "Badlands" or "Hills")
+            for (int i = 0; i < 70; i++)
+            {
+                var c = new Vector2(r.NextSingle() * 2 - 1, r.NextSingle() * 2 - 1) * 165;
+                if (!Free(c)) continue;
+                int what = r.Next(4);
+                var along = Vector2.Normalize(new Vector2(r.NextSingle() - 0.5f, r.NextSingle() - 0.5f));
+                for (int k = 10 + r.Next(18); k > 0; k--)
+                {
+                    var q = c + along * (r.NextSingle() - 0.5f) * 20 + new Vector2(r.NextSingle() - 0.5f, r.NextSingle() - 0.5f) * 6;
+                    if (!Free(q)) continue;
+                    var mm = At(q);
+                    var b = On(q);
+                    float s = 0.7f + r.NextSingle() * 0.8f;
+                    if (name == "Desert") { if (what == 0) Rock(mm, b, s * 1.1f, r); else if (what == 1) Shrub(mm, b, s, 1, r); else DryGrass(mm, b, s * 1.4f, r); }
+                    else if (name == "Badlands") { if (what < 2) Shrub(mm, b, s, 1, r); else if (r.Next(14) == 0) DeadTree(mm, b, s, r); else DryGrass(mm, b, s * 0.8f, r); }
+                    else if (name == "Steppe") { if (what == 0 && r.Next(4) == 0) Rock(mm, b, s * 0.8f, r); else DryGrass(mm, b, s * 1.7f, r); }
+                    else if (name == "Coast") { if (what == 0) Rock(mm, b, s * 0.8f, r); else Marram(mm, b, s * 1.3f, 0.3f, r); }
+                    else if (name == "Tundra")
+                    {
+                        mm.Tag = Vector2.Zero;
+                        if (what < 2) mm.Blob(b - Vector3.Up * 0.12f, new Vector3(1.5f, 0.28f, 1.5f) * s, Jitter(new Color(232, 238, 244), r, 0.03f), r, 0.3f); // drifts
+                        else Rock(mm, b, s, r);
+                    }
+                    else if (what == 0) Rock(mm, b, s, r);
+                    else if (what == 1) DryGrass(mm, b, s, r); else Shrub(mm, b, s * 0.8f, 0.5f, r);
                 }
             }
         // Yards round the houses: a vegetable bed, a woodpile, a haystack, barrels, so a village is lived in.

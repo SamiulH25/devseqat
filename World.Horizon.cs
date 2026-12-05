@@ -60,7 +60,11 @@ sealed partial class World
             var c = Color.Lerp(low, high, Math.Clamp((q.Y - pts[0, i].Y) / height + (1 - nn.Y) * 1.4f - 0.35f, 0, 1));
             c = Color.Lerp(c, low, 0.5f + 0.5f * Terrain.Noise(q.X * 0.02f, q.Z * 0.02f, t.Seed + 26));
             if (k == 1) c = Color.Lerp(new Color(GroundColor(new Vector2(pts[0, i].X, pts[0, i].Z))), c, 0.5f);
-            return Color.Lerp(c, new Color(haze), 0.55f * k / Rings);
+            // two faces to every height, snow on the cold tops
+            float face = Math.Clamp(nn.X * 0.8f + nn.Z * 0.5f, -0.5f, 0.5f);
+            if (t.Params.Name is "Highlands" or "Taiga" or "Tundra" && q.Y - pts[0, i].Y > height * (0.7f + 0.2f * Terrain.Noise(q.X * 0.03f, q.Z * 0.03f, t.Seed + 29))) c = new Color(236, 240, 246);
+            c = new Color(c.ToVector3() * (1 + face * 0.7f));
+            return Color.Lerp(c, new Color(haze), 0.35f * k / Rings);
         }
         m.Tag = Vector2.Zero;
         var r = new Random(t.Seed + 27);
@@ -71,7 +75,7 @@ sealed partial class World
                 void V(int kk, int ii) { var nn = Normal(kk, ii); m.Raw(pts[kk, ii], nn, Col(kk, ii, nn), Vector2.Zero); }
                 V(k, i); V(k, j); V(k + 1, j);
                 V(k, i); V(k + 1, j); V(k + 1, i);
-                if (woods <= 0 || k > 7) continue;
+                if (woods <= 0 || k < 2 || k > 7) continue;
                 for (int w = 0; w < 5; w++) // far woods: plain cones in stands
                 {
                     float a = r.NextSingle(), b = r.NextSingle();
