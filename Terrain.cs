@@ -255,7 +255,7 @@ public sealed record TerrainParams(string Name, int HillsMin, int HillsMax, floa
     /// Steppe: open grass to the horizon, gentle swells, hardly a tree (room for horse).
     public static readonly TerrainParams Steppe = new("Steppe", 2, 3, 0.8f, 1.2f, 96, 1, 6, 60, false);
     /// Badlands: dry, broken ground with tall knolls, stones and scrub, and little cover.
-    public static readonly TerrainParams Badlands = new("Badlands", 6, 8, 2.1f, 1.6f, 80, 2, 14, 90, false, Layouts: new[] { FieldLayout.Broken, FieldLayout.Broken, FieldLayout.TwoHills, FieldLayout.Pass });
+    public static readonly TerrainParams Badlands = new("Badlands", 6, 8, 2.1f, 1.6f, 80, 2, 14, 90, false, Layouts: new[] { FieldLayout.Broken, FieldLayout.Broken, FieldLayout.TwoHills, FieldLayout.Pass }) { Look = GroundLook.Dry };
     /// Coast: low rolling ground by the sea; on the shore the sea runs along one flank (FieldLayout.Shore).
     public static readonly TerrainParams Coast = new("Coast", 2, 3, 0.7f, 0.8f, 72, 4, 24, 160, true, Layouts: new[] { FieldLayout.Shore, FieldLayout.Shore, FieldLayout.Open, FieldLayout.Village });
     /// Taiga: dark pine forest on mossy ground; the fight is in a clearing or beside a great wood.

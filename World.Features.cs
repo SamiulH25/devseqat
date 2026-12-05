@@ -6,7 +6,7 @@ namespace Ironfield;
 /// World: line features (hedges, fences, a bridge's rails) and bridge decks (TerrainFeatures.cs).
 sealed partial class World
 {
-    static readonly Color HedgeLeaf = new(58, 92, 40), FenceWood = new(118, 88, 58), DeckWood = new(112, 82, 52), DryStone = new(134, 128, 116);
+    static readonly Color HedgeLeaf = new(80, 118, 50), FenceWood = new(118, 88, 58), DeckWood = new(112, 82, 52), DryStone = new(134, 128, 116);
 
     void Features(Mesh m)
     {
@@ -32,9 +32,11 @@ sealed partial class World
                     var at = new Vector3(p.X, t.Height(p) - 0.3f, p.Y);
                     // A knot of rounded growth, uneven at the top, with a darker foot.
                     float h = f.Height + rng.NextSingle() * 0.55f;
+                    m.Tag = new Vector2(0.2f, 1); // leaves, shaded and stirred as a bush is
                     m.Blob(at + Vector3.Up * (0.3f + h * 0.45f), new Vector3(0.8f, h * 0.55f, 0.7f), Jitter(HedgeLeaf, rng, 0.16f), rng, 0.28f);
                     m.Blob(at + Vector3.Up * (0.3f + h * (0.75f + 0.2f * rng.NextSingle())) + new Vector3(n.X, 0, n.Y) * ((rng.NextSingle() - 0.5f) * 0.5f),
                         new Vector3(0.45f, 0.38f, 0.45f), Jitter(Color.Lerp(HedgeLeaf, new Color(110, 140, 56), 0.4f), rng, 0.12f), rng, 0.35f);
+                    m.Tag = Vector2.Zero;
                 }
             }
             else if (f.Kind == FeatureKind.Wall)

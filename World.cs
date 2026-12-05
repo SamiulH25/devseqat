@@ -378,6 +378,7 @@ sealed partial class World : IDisposable
             c = Vector3.Lerp(c, new Vector3(0.5f, 0.42f, 0.3f), 0.65f * Smooth(0.2f, 0.42f, gradLen + 0.05f * n2));
             c *= 0.9f + 0.22f * Smooth(-5, 9, baseH);
         }
+        if (t.Form == Landform.Dunes && t.Params.Look == GroundLook.Green) c = Vector3.Lerp(c, new Vector3(0.7f, 0.63f, 0.45f), 0.8f * Smooth(0.5f, 2.5f, baseH + n)); // sandy crests
         float rd = t.RoadDist(p);
         if (t.RoadLines.Count > 0) c = Vector3.Lerp(c, new Vector3(0.5f, 0.47f, 0.33f), 0.45f * (1 - Smooth(2.6f, 6f + n2, rd))); // worn verges (the road itself is a ribbon)
         else c = Vector3.Lerp(c, new Vector3(0.56f, 0.47f, 0.34f), 1 - Smooth(1.8f, 3.4f + n2 * 0.6f, rd));   // road
@@ -1285,7 +1286,7 @@ sealed partial class World : IDisposable
                 var b = new Vector3(q.X, t.Height(q) - 0.02f, q.Y);
                 for (int k = 0; k < 3; k++)
                 {
-                    float ang = r.NextSingle() * MathF.Tau, w = 0.04f + r.NextSingle() * 0.04f, h = 0.22f + r.NextSingle() * 0.3f;
+                    float ang = r.NextSingle() * MathF.Tau, w = 0.04f + r.NextSingle() * 0.04f, h = 0.16f + r.NextSingle() * 0.22f;
                     var side = new Vector3(MathF.Cos(ang), 0, MathF.Sin(ang)) * w;
                     var lean = new Vector3(r.NextSingle() - 0.5f, 0, r.NextSingle() - 0.5f) * 0.25f;
                     var o = new Vector3(r.NextSingle() - 0.5f, 0, r.NextSingle() - 0.5f) * 0.25f;

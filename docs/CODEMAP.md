@@ -1754,16 +1754,16 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## World.Cache.cs (165 lines)
 - **World** (class, L11): FlushCacheWrites:15, CacheDir:20, MeshCachePath:27, TryLoadBakedCache:30, SaveBakedCacheAsync:71, WriteArray:116, ReadArray:122, WriteBlocks:140, ReadBlocks:152
 
-## World.cs (1525 lines)
+## World.cs (1526 lines)
 - **VertexPNCT** (struct, L7): VertexPNCT:19
-- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:274, DrawShadowCasters:288, DrawGeometry:298, SetExtra:335, Dispose:337, Smooth:350, GroundColor:357, GroundColorAt:359, BuildDetail:488, WorldToMinimap:564, MinimapToWorld:565, BuildSky:569, BuildFoliage:591, Item:644, DrawTerrain:693, DrawFoliage:726, Jitter:755, Broadleaf:761, Pine:778, Bush:792, Rock:802, House:823, Windows:852, Chimney:882, Village:890, Town:903, SiteModel:939, Wheel:1050, Wagon:1085, TownHouse:1149, TowerHouse:1178, GreatCastle:1203, Castle:1241, Grass:1260, Skirt:1318
+- **World** (class, L25): Baked:50, World:59, World:63, Checksum:97, Mark:129, Upload:141, Image:168, FoliageBuffer:175, RebuildFoliage:183, Lit:191, Draw:209, SetFog:236, DrawShaded:243, DrawDepthOnly:274, DrawShadowCasters:288, DrawGeometry:298, SetExtra:335, Dispose:337, Smooth:350, GroundColor:357, GroundColorAt:359, BuildDetail:489, WorldToMinimap:565, MinimapToWorld:566, BuildSky:570, BuildFoliage:592, Item:645, DrawTerrain:694, DrawFoliage:727, Jitter:756, Broadleaf:762, Pine:779, Bush:793, Rock:803, House:824, Windows:853, Chimney:883, Village:891, Town:904, SiteModel:940, Wheel:1051, Wagon:1086, TownHouse:1150, TowerHouse:1179, GreatCastle:1204, Castle:1242, Grass:1261, Skirt:1319
 
 ## World.Dress.cs (207 lines)
 - **World** (class, L7): Parched:13, Shrub:16, Tussock:26, ReedClump:35, Blades:46, Heather:59, DeadTree:69, Palm:84, Flowers:108, Driftwood:128, Marram:146, Milestone:154, Wayside:163, Well:177, Rowboat:190
 
-## World.Features.cs (138 lines)
+## World.Features.cs (140 lines)
 - **World** (class, L7): Features:11
-- **World** (class, L81): KindColor:84, Contour:94, MapFeatures:119
+- **World** (class, L83): KindColor:86, Contour:96, MapFeatures:121
 
 ## World.Fortress.cs (371 lines)
 - **World** (class, L8): BuildFortress:10, FortStone:36, Logs:37, Prism:40, FortressWallSeg:59, FortressBreach:133, FortressStair:182, FortArms:210, FortressTower:212, Hanging:257, FortressGateMesh:272, FortressCampLot:331, FortressTorches:352
