@@ -433,8 +433,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (261 lines)
 - **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, SailDevice:163, Figurehead:193, Lantern:212, LanternAt:221, Cloth3D:228, Spar:241
 
-## BattleScreen.Sea.cs (259 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:82, Scars3D:100, Stairs3D:152, Flight:158, DrawMounts:190, OarBeat:229, SeaClose:242, SeaScene:251
+## BattleScreen.Sea.cs (261 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:83, Scars3D:101, Stairs3D:153, Flight:159, DrawMounts:191, OarBeat:230, SeaClose:243, SeaScene:252
 
 ## BattleScreen.SeaFx.cs (242 lines)
 - **BattleScreen** (class, L8): Spread:25, Splash:27, DrawSeaFx:39, KnockFelt:98, StageRam:158, RamStruck:169, Throw:172, DrawFlotsam:185, DrawRings:221
@@ -481,6 +481,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## BattleSpacing.cs (71 lines)
 - **Battle** (class, L9): FightDist:14, CrowdDist:15, HoldsGround:21, AttackStep:24, KeepDistance:35, Queue:48, Barred:60
+
+## BattleSquadrons.cs (59 lines)
+- **SeaPost** (enum, L7)
+- **Battle** (class, L9): PostShip:14, Squadrons:21
 
 ## BattleStandard.cs (94 lines)
 - **Battle** (class, L8): SetupFoeStandard:18, UpdateFoeStandard:27, StandardOnGround:57, SendForStandard:61, Seized:73, Raiser:87, Shake:90

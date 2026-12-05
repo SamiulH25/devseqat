@@ -472,7 +472,7 @@ Tick each when built, tested, looked at and committed.
 - [x] Deck engines stand behind mantlets and loose only while manned (`BattleMounts.cs`; a man told off to each, `Unit.Gun`; yours winds twice as fast at the ship you face; mantlets turn 6 in 10 arrows; test `SeaEnginesNeedHands`). Balance after: Board 48%, Shoot 20%, Ram 15%
 - [x] Brevon castles are walkable (`Vessel.Rise`, `foreCastle`/`aftCastle` in ships.json), broad stairs up to them (`Stairs3D`); gangboards only where decks are within 1.5 m (test `SeaCastlesStandHigh`)
 - [x] Squadrons: post chosen ships VAN, LEFT WING, RIGHT WING or RESERVE (second row of the order bar; `BattleSquadrons.cs`, replayed; your own order clears the post; test `SeaSquadronsKeepPosts`)
-- [ ] Drawn shore, mole and quay
+- [x] Drawn shore, skerries, river banks, quay, sheds, mole and beacon from `Battle.Depth` (`BattleScreen.Coast.cs`; shots with `IRONFIELD_WATER=Coastal|Estuary|Harbour`)
 - [ ] Ramming and lashing matter to the AI; 20-ship budget
 
 Not to be built: hull upgrades (NV6); a firing arc (the sim has none, the range circle is true); rail shields (the hull models carry them).

@@ -73,6 +73,7 @@ sealed partial class BattleScreen
             if (v.Afloat) { Hull3D(v); Stairs3D(v); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
         DrawBoarding(sea);
         DrawMounts();
+        DrawCoast();
         DrawSeaFx(sea);
     }
 
@@ -254,6 +255,7 @@ sealed partial class BattleScreen
         if (float.TryParse((Environment.GetEnvironmentVariable("IRONFIELD_WEATHER") ?? "").Split(',')[0], System.Globalization.CultureInfo.InvariantCulture, out var hour)) cfg.Hour = hour;
         if (Environment.GetEnvironmentVariable("IRONFIELD_FLEETS")?.Split(',') is { Length: 2 } two)
             (cfg.Player.Fleet, cfg.Enemy.Fleet) = (int.Parse(two[0]), int.Parse(two[1]));
+        if (Enum.TryParse<SeaField>(Environment.GetEnvironmentVariable("IRONFIELD_WATER"), out var water)) cfg.Water = water;
         BeginQuickBattle(cfg);
     }
 }
