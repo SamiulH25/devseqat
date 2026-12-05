@@ -349,6 +349,21 @@ public static partial class SelfTest
     }
 
     /// Every knock of timber is told to the screen and heard: a bump, a hull run aground, a lashing, and none from hulls at rest.
+    static void SeaListsAndSinks()
+    {
+        var b = Battle.Empty(3);
+        b.SetSea(0);
+        var v = new Vessel(Hulls.Get("cog"), 0, Vector2.Zero, 0);
+        v.Ride(b.Sea!, 0);
+        Check(v.Roll == 0 && v.Pitch == 0, "a sound ship sits level on flat water");
+        v.Hp = v.Def.Hp * 0.1f;
+        v.Ride(b.Sea!, 0);
+        Check(MathF.Abs(v.Roll) is > 0.03f and <= Vessel.MaxList, $"a holed ship lists ({v.Roll:0.000})");
+        v.Sinking = Battle.SinkTime / 2;
+        v.Ride(b.Sea!, 0);
+        Check(v.DeckHeight(v.World(new(v.HalfLength, 0))) < v.DeckHeight(v.World(new(-v.HalfLength, 0))) - 1, "a sinking ship goes down by the bow");
+    }
+
     static void SeaKnocksHeard()
     {
         (int Knocks, List<Cue> Heard) Run(Battle b, Battle.SeaKnockKind kind, float seconds, Action? each = null)

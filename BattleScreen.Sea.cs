@@ -70,7 +70,7 @@ sealed partial class BattleScreen
     {
         if (battle.Sea is not { } sea) return;
         foreach (var v in battle.Vessels)
-            if (v.Afloat) { Hull3D(v); Scars3D(v); Rig3D(v); }
+            if (v.Afloat) { Hull3D(v); Scars3D(v); Rig3D(v); Figurehead(v); Lantern(v); }
         DrawBoarding(sea);
         DrawSeaFx(sea);
     }

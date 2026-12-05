@@ -15,13 +15,16 @@ sealed partial class BattleScreen
     struct Rigging { public float Trim, Fill, Draw; }
     readonly Dictionary<Vessel, Rigging> rigs = new();
     readonly Vector3[] sailAt = new Vector3[(SailCols + 1) * (SailRows + 1)];
-    float rigAt = -1, rigStep;
+    float rigAt = -1, rigStep, torn; // torn: how much of the hull now being rigged is lost
+    Vessel? rigged;
     object? riggedFor;
 
     void Rig3D(Vessel v)
     {
         if (riggedFor != battle) { riggedFor = battle; rigs.Clear(); rigAt = battle.Time; }
         float now = battle.Time;
+        rigged = v;
+        torn = Math.Clamp(1 - v.Hp / v.Def.Hp, 0, 1);
         if (now != rigAt) (rigStep, rigAt) = (MathHelper.Clamp(now - rigAt, 0, 0.1f), now);
         var mast = v.World(new(-v.HalfLength * 0.35f, 0));
         float deck = v.DeckHeight(mast), top = deck + 7 + v.Def.Length * 0.12f;
@@ -140,12 +143,82 @@ sealed partial class BattleScreen
             for (int i = 0; i < SailCols; i++)
             {
                 int a = j * (SailCols + 1) + i, b = a + 1, c = b + SailCols + 1, d = c - 1;
+                // a hurt ship's canvas is shot through: more cloths gone the more she has lost, low ones first
+                uint hole = (uint)Rng.Mix(rigged!.Id, i, j);
+                if (hole % 1000 < torn * 260 * (0.4f + j / (float)SailRows)) continue;
                 var col = i / 2 % 2 == 0 ? side : SailCream;
+                if (hole % 7 == 0) col = Color.Lerp(col, new Color(40, 30, 22, 0), torn * 0.7f); // scorched and fouled
                 if (j == 0 || j == SailRows - 1) col = Color.Lerp(col, new Color(60, 40, 24, 0), 0.25f); // the bolt rope's hem
                 col.A = 0;
                 float u0 = i * wide / SailCols / 2, u1 = (i + 1) * wide / SailCols / 2, w0 = j * tall / SailRows / 2, w1 = (j + 1) * tall / SailRows / 2;
                 Cloth3D(sailAt[a], sailAt[b], sailAt[c], sailAt[d], col, new(u0, w0), new(u1, w0), new(u1, w1), new(u0, w1));
             }
+        if (torn < 0.5f) SailDevice();
+    }
+
+    /// The company's own device sewn to the middle of her canvas, a round of its arms on both faces.
+    void SailDevice()
+    {
+        if (BannerAtlas.Now is not { } atlas) return;
+        var cell = atlas.Get(rigged!.Squad is { } crew ? battle.ArmsOf(crew) : battle.SideArms(rigged.Team));
+        Vector3 At(float u, float w) // a point of the cloth, u across and w down, both 0..1
+        {
+            float x = Math.Clamp(u, 0, 0.999f) * SailCols, y = Math.Clamp(w, 0, 0.999f) * SailRows;
+            int i = (int)x, j = (int)y, a = j * (SailCols + 1) + i, d = a + SailCols + 1;
+            return Vector3.Lerp(Vector3.Lerp(sailAt[a], sailAt[a + 1], x - i), Vector3.Lerp(sailAt[d], sailAt[d + 1], x - i), y - j);
+        }
+        const int rings = 4, spokes = 20;
+        const float ru = 0.22f, rw = 0.3f;
+        for (int face = -1; face <= 1; face += 2)
+            for (int r = 0; r < rings; r++)
+                for (int k = 0; k < spokes; k++)
+                {
+                    VertexPNCT V(int ring, int spoke)
+                    {
+                        float t = spoke * MathHelper.TwoPi / spokes, q = ring / (float)rings, cos = MathF.Cos(t) * q, sin = MathF.Sin(t) * q;
+                        float u = 0.5f + cos * ru, w = 0.52f + sin * rw;
+                        var p = At(u, w);
+                        var n = Vector3.Normalize(Vector3.Cross(At(u + 0.04f, w) - p, At(u, w + 0.04f) - p)) * face;
+                        return new(p + n * 0.07f, n, new Color(255, 255, 255, 0), cell.FaceUV(0.5f + cos * face * -0.48f, 0.5f + sin * 0.4f));
+                    }
+                    units3D.Add(V(r, k)); units3D.Add(V(r + 1, k)); units3D.Add(V(r + 1, k + 1));
+                    units3D.Add(V(r, k)); units3D.Add(V(r + 1, k + 1)); units3D.Add(V(r, k + 1));
+                }
+    }
+
+    /// A carved device at her stem head: the finial of her banner, gilded and large (none if the banner has none).
+    void Figurehead(Vessel v)
+    {
+        if (BannerAtlas.Now is not { } atlas) return;
+        var cell = atlas.Get(v.Squad is { } crew ? battle.ArmsOf(crew) : battle.SideArms(v.Team));
+        if (cell.Design.Finial == "none") return;
+        var stem = v.World(new(v.HalfLength + 1.1f, 0));
+        float size = 1.2f + v.HalfBeam * 0.18f, low = v.DeckHeight(v.World(new(v.HalfLength, 0))) + 1.1f;
+        Vector2 across = new(-v.Forward.Y, v.Forward.X);
+        foreach (var way in new[] { v.Forward, across }) // two crossed boards, so it reads from any side
+        {
+            Vector3 P(float s, float up) => new(stem.X + way.X * s * size / 2, low + up * size, stem.Y + way.Y * s * size / 2);
+            var n = Vector3.Normalize(new Vector3(-way.Y, 0.3f, way.X));
+            VertexPNCT V(float s, float up) => new(P(s, up), n, new Color(255, 255, 255, 0), cell.FinialUV((s + 1) / 2, 1 - up));
+            units3D.Add(V(-1, 0)); units3D.Add(V(1, 0)); units3D.Add(V(1, 1));
+            units3D.Add(V(-1, 0)); units3D.Add(V(1, 1)); units3D.Add(V(-1, 1));
+        }
+    }
+
+    /// A stern lantern: an iron cage and its light, lit once the dark comes on (the light itself: SetTorches).
+    void Lantern(Vessel v)
+    {
+        var at = LanternAt(v);
+        var foot = at - new Vector3(0, 1.1f, 0);
+        Beam3D(foot, at, 0.07f, new Color(30, 26, 24, 0));
+        Spar(at - new Vector3(0, 0.05f, 0), at + new Vector3(0, 0.4f, 0), 0.22f, 0.16f, SparU, Sky.Night > 0.2f ? new Color(255, 214, 120, 0) : new Color(120, 104, 70, 0));
+        Spar(at + new Vector3(0, 0.4f, 0), at + new Vector3(0, 0.6f, 0), 0.24f, 0.02f, SparU, new Color(36, 32, 30, 0));
+    }
+
+    static Vector3 LanternAt(Vessel v)
+    {
+        var stern = v.World(new(-v.HalfLength - 0.2f, 0));
+        return new(stern.X, v.DeckHeight(v.World(new(-v.HalfLength, 0))) + 2.2f, stern.Y);
     }
 
     /// A patch of canvas, lit on whichever face you see.

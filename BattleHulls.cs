@@ -135,6 +135,8 @@ public sealed class Vessel
         return DeckY + Heave + Pitch * l.X + Roll * l.Y;
     }
 
+    public const float MaxList = 0.05f, SinkPitch = 0.11f;
+
     public void Ride(Sea sea, float time)
     {
         float Wave(float x, float y) => sea.Height(World(new Vector2(x, y)), time);
@@ -142,6 +144,10 @@ public sealed class Vessel
         Heave = (bow + stern + port + starboard) / 4;
         Pitch = (bow - stern) / (HalfLength * 1.4f);
         Roll = (starboard - port) / (HalfBeam * 2) + Jolt * MathF.Cos(time * 2.6f);
+        // a holed ship lists to the side that took the water, and goes down by the bow
+        if (Name.Length == 0) return; // the spike's plain hulls carry no damage
+        Roll += (Id % 2 == 0 ? 1 : -1) * MaxList * Math.Clamp(1 - Hp / (Def.Hp * 0.6f), 0, 1);
+        Pitch -= SinkPitch * Math.Clamp(Sinking / Battle.SinkTime * 2, 0, 1);
     }
 }
 

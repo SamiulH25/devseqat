@@ -41,6 +41,12 @@ sealed partial class BattleScreen
         bool spark = realTime >= torchSpark;
         if (spark) torchSpark = realTime + 0.05f;
         int lit = 0;
+        foreach (var v in battle.Vessels) // at sea the stern lanterns come first
+        {
+            if (lit >= sh.Lamps.Length / 2 || !v.Afloat || v.Sinking > 0) continue;
+            var at = LanternAt(v);
+            sh.Lamps[lit++] = new Vector4(at.X, at.Y, at.Z, dark);
+        }
         for (int c = 0; c < torchMen.Count && lit < sh.Lamps.Length; c++)
         {
             var man = torchMen[c].Man;

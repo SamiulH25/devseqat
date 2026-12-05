@@ -461,6 +461,22 @@ answers each by kind (`KnockFelt`, `BattleScreen.SeaFx.cs`): fine spray, foam ri
 tumble, splash down and float 6-11 s, camera kick on your own ship. Test `SeaKnocksHeard`; shots `sea-ram.png`,
 `sea-ram-after.png`. Not done: no damage marks left on the hulls; shot striking water or hull is unchanged.
 
+### Finishing NV0-NV5 (owner, 2026-12-05: "finish up to NV5")
+
+Tick each when built, tested, looked at and committed.
+
+- [x] Sail devices (the company's arms), figureheads (her banner's finial), torn sails, night lanterns
+- [x] List by damage, sinking by the bow (`Vessel.Ride`, test `SeaListsAndSinks`)
+- [ ] Oar drum, sail crack, sea beds by weather, a sea score
+- [ ] Steady camera setting; named man overboard rescue; arrows, spell fields and standards carried with a hull
+- [ ] Crewed deck engines and mantlets
+- [ ] Raised castle decks and stairs
+- [ ] Squadrons
+- [ ] Drawn shore, mole and quay
+- [ ] Ramming and lashing matter to the AI; 20-ship budget
+
+Not to be built: hull upgrades (NV6); a firing arc (the sim has none, the range circle is true); rail shields (the hull models carry them).
+
 ## NV6. Your fleet on the map
 
 - `ShipRecord` (name, hull, hp, upgrades, where, whose, story) in the save; old saves load with none, so no version bump.

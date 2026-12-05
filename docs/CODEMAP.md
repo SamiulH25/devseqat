@@ -252,10 +252,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleHelm.cs (173 lines)
 - **Battle** (class, L7): readonly:15, HelmSpot:26, PutCaptainAboard:28, HookMark:43, BoardMark:48, Held:56, UpdateHelm:59, TakeHelm:80, LeaveHelm:91, ThrowOrCut:99, PlankHeld:116, Volley:128, FirstAcross:149, PlaceShip:159
 
-## BattleHulls.cs (178 lines)
+## BattleHulls.cs (184 lines)
 - **Sea** (class, L7): Sea:14, Height:25
-- **Vessel** (class, L35): Vessel:48, Vessel:50, Rotate:80, RailHolds:88, Trig:92, Local:98, World:105, HalfAt:112, Contains:114, Clamp:123, DeckHeight:132, Ride:138
-- **Plank** (class, L149): Plank:160, Nearest:166, Holds:176
+- **Vessel** (class, L35): Vessel:48, Vessel:50, Rotate:80, RailHolds:88, Trig:92, Local:98, World:105, HalfAt:112, Contains:114, Clamp:123, DeckHeight:132, Ride:140
+- **Plank** (class, L155): Plank:166, Nearest:172, Holds:182
 
 ## BattleHunt.cs (197 lines)
 - **Battle** (class, L10): HuntGeneral:31, Forward:44, SendHunterNow:53, SendHunter:56, MarkWithBows:77, OwnMenNear:100, LoosesAtCaptain:108, CloseTheGuard:111, GuardSpot:123, Grudge:134, HuntThink:144, UpdateHunt:176, StandState:187, HuntersState:190
@@ -426,8 +426,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Sails.cs (185 lines)
-- **BattleScreen** (class, L7): Rig3D:21, Square:69, Lateen:108, SailFaces:137, Cloth3D:152, Spar:165
+## BattleScreen.Sails.cs (258 lines)
+- **BattleScreen** (class, L7): Rig3D:22, Square:72, Lateen:111, SailFaces:140, SailDevice:160, Figurehead:190, Lantern:209, LanternAt:218, Cloth3D:225, Spar:238
 
 ## BattleScreen.Sea.cs (169 lines)
 - **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, Hull3D:81, Scars3D:99, SeaClose:152, SeaScene:161
@@ -456,7 +456,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.ThirdPerson.cs (103 lines)
 - **BattleScreen** (class, L7): AnswerTheBody:12, StepThirdPersonShots:89
 
-## BattleScreen.Torches.cs (61 lines)
+## BattleScreen.Torches.cs (67 lines)
 - **BattleScreen** (class, L6): TorchPoles:13, SetTorches:27
 
 ## BattleScreen.Workings.cs (322 lines)
@@ -1695,8 +1695,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (518 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaKnocksHeard:352, SeaDeckRoles:394, SeaWeight:442, SeaSideBoards:485, SeaFleetsFinish:506
+## Tests/NavalTests.cs (533 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaListsAndSinks:352, SeaKnocksHeard:367, SeaDeckRoles:409, SeaWeight:457, SeaSideBoards:500, SeaFleetsFinish:521
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182
