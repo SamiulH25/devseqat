@@ -42,9 +42,9 @@ sealed partial class World
         {
             // drifts of longer, darker grass, dry straw and bare earth, each with a ragged edge
             float ragged = 0.35f * Terrain.Noise(p.X * 0.21f, p.Y * 0.21f, t.Seed + 93);
-            c = Vector3.Lerp(c, c * new Vector3(0.72f, 0.84f, 0.66f), Smooth(0.12f, 0.26f, Terrain.Noise(p.X * 0.047f, p.Y * 0.047f, t.Seed + 92) + ragged));
-            c = Vector3.Lerp(c, new Vector3(0.66f, 0.6f, 0.34f), 0.6f * Smooth(0.18f, 0.32f, Terrain.Noise(p.X * 0.039f, p.Y * 0.039f, t.Seed + 94) + ragged));
-            c = Vector3.Lerp(c, new Vector3(0.5f, 0.4f, 0.28f), 0.65f * Smooth(0.3f, 0.42f, Terrain.Noise(p.X * 0.071f, p.Y * 0.071f, t.Seed + 95) + ragged));
+            c = Vector3.Lerp(c, c * new Vector3(0.84f, 0.91f, 0.8f), Smooth(0.06f, 0.34f, Terrain.Noise(p.X * 0.047f, p.Y * 0.047f, t.Seed + 92) + ragged));
+            c = Vector3.Lerp(c, new Vector3(0.66f, 0.6f, 0.34f), 0.35f * Smooth(0.12f, 0.4f, Terrain.Noise(p.X * 0.039f, p.Y * 0.039f, t.Seed + 94) + ragged));
+            c = Vector3.Lerp(c, new Vector3(0.5f, 0.4f, 0.28f), 0.35f * Smooth(0.24f, 0.5f, Terrain.Noise(p.X * 0.071f, p.Y * 0.071f, t.Seed + 95) + ragged));
         }
         if (t.Layout is FieldLayout.Ridge or FieldLayout.TwoHills or FieldLayout.Pass && t.Params.Name is not ("Desert" or "Badlands"))
         {
