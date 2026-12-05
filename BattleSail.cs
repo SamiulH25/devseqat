@@ -342,7 +342,8 @@ public partial class Battle
     {
         SeaField.Coastal => MathF.Min((110 - p.Y) / 10, MathF.Min(Vector2.Distance(p, new(-60, 40)) / 8, Vector2.Distance(p, new(70, 10)) / 8)),
         SeaField.Estuary => (80 - MathF.Abs(p.X)) / 8,
-        SeaField.Harbour => p.Y > 100 || MathF.Abs(p.Y - 60) < 3 && p.X is > -80 and < 10 ? 0 : MathF.Min(8, (100 - p.Y) / 4 + 2),
+        // jetties and moored boats fill the strip off the quay; the mole stands on a rubble foot
+        SeaField.Harbour => p.Y > 91 || MathF.Abs(p.Y - 60) < 5 && p.X is > -82 and < 12 ? 0 : MathF.Min(8, (100 - p.Y) / 4 + 2),
         _ => 30,
     };
 

@@ -497,7 +497,9 @@ HUD and placing: - [x] 7 tags never over panels, wind word below the planning he
 moves a ship fouling shore, mole or rock (test `SeaFleetsStartClear`) - [x] 21 order bar low on a bare screen, deploy camera frames both
 fleets - [x] 24 helm camera keeps the captain in frame, smooth hurt edge
 
-Shores: - [ ] 22 lifeless harbour - [ ] 23 plain shores and skerries
+Shores: - [x] 22 jetties with steps, moored skiffs, cranes, folk, round bollards, rubble-footed mole, house sizes vary, wagons gone (the quay
+face is still a straight line) - [x] 23 surf on shores and rocks, rocks and driftwood on the tide line, broken skerries with marram
+(the trees are the land battles' own and unchanged)
 
 ## NV6. Your fleet on the map
 

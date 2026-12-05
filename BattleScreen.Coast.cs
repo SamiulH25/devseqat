@@ -75,15 +75,14 @@ sealed partial class BattleScreen
                 {
                     float px = x + Jitter(1), pz = z + Jitter(wander) + Noise(x, z, 40, 13) * wander;
                     if (rng.Next(skip) == 0) { Put(rng.Next(2) == 0 ? FoliageKind.Broadleaf : FoliageKind.Bush, px, pz + 2, 0.8f); x += 2; continue; }
-                    if (Vector2.Distance(new(px, pz), church) > 13) Put(FoliageKind.House, px, pz, size + rng.NextSingle() * 0.4f);
+                    if (Vector2.Distance(new(px, pz), church) > 13) Put(FoliageKind.House, px, pz, size + MathF.Pow(rng.NextSingle(), 2) * 0.9f); // mostly small, here and there a great one
                 }
             }
-            Row(116, 6.2f, 1.5f, 1.15f, 9);
+            Row(116, 6.2f, 3, 0.95f, 7);
             Row(128, 8.5f, 6, 0.9f, 5);
             Row(143, 10, 8, 0.8f, 4);
             Row(157, 14, 9, 0.75f, 3);
             Put(FoliageKind.Landmark, church.X, church.Y, 1.35f);
-            for (float x = -180; x < 180; x += 23) Put(FoliageKind.Wagon, x + Jitter(12), 109 + Jitter(2), 1);
             for (int i = 0; i < 500; i++) Put(rng.Next(3) == 0 ? FoliageKind.Pine : FoliageKind.Broadleaf, Jitter(520), 166 + rng.NextSingle() * 95, 0.8f + rng.NextSingle() * 0.6f);
         }
         else
@@ -93,21 +92,91 @@ sealed partial class BattleScreen
                 {
                     float px = x + Jitter(4), pz = z + Jitter(4), s = Inland(px, pz);
                     float copse = Noise(px, pz, 26, 12), roll = rng.NextSingle();
-                    if (s < -1 || s > 150) continue;
-                    if (s < 5) { if (roll < (estuary ? 0.4f : 0.05f)) Put(estuary ? FoliageKind.Reed : FoliageKind.Marram, px, pz, 0.8f + rng.NextSingle() * 0.7f); }
+                    if (s < -3 || s > 150) continue;
+                    if (s < 2) { if (roll < 0.3f) Put(roll < 0.2f ? FoliageKind.Rock : FoliageKind.Driftwood, px, pz, 0.5f + rng.NextSingle() * 0.9f); } // the tide line
+                    else if (s < 5) { if (roll < (estuary ? 0.4f : 0.05f)) Put(estuary ? FoliageKind.Reed : FoliageKind.Marram, px, pz, 0.8f + rng.NextSingle() * 0.7f); }
                     else if (s < 13) { if (roll < 0.14f) Put(roll < 0.02f ? FoliageKind.Rock : roll < 0.08f ? FoliageKind.Bush : FoliageKind.Marram, px, pz, 0.7f + rng.NextSingle() * 0.6f); }
                     else if (copse > 0.05f && roll < 0.55f) Put(roll < 0.2f ? FoliageKind.Pine : FoliageKind.Broadleaf, px, pz, 0.75f + rng.NextSingle() * 0.6f);
                     else if (roll < 0.04f) Put(FoliageKind.Bush, px, pz, 0.7f + rng.NextSingle() * 0.7f);
                 }
             if (field == SeaField.Coastal)
                 foreach (var rock in Skerries)
-                    for (int i = 0; i < 46; i++) Put(FoliageKind.Rock, rock.X + Jitter(13), rock.Y + Jitter(13), i < 6 ? 2 + rng.NextSingle() : 0.6f + rng.NextSingle() * 1.2f);
+                {
+                    for (int i = 0; i < 110; i++) // two or three great stones, then broken stuff down to the water
+                        Put(FoliageKind.Rock, rock.X + Jitter(17), rock.Y + Jitter(17), i < 3 ? 2.4f + rng.NextSingle() : 0.25f + MathF.Pow(rng.NextSingle(), 3) * 1.4f);
+                    for (int i = 0; i < 18; i++) Put(FoliageKind.Marram, rock.X + Jitter(9), rock.Y + Jitter(9), 0.8f + rng.NextSingle());
+                }
+        }
+        // where the water meets the land, for the surf (DrawCoast)
+        surf.Clear();
+        if (!harbour)
+        {
+            if (estuary)
+                foreach (float bank in new[] { -1f, 1f })
+                    Trace(z => new(bank * Edge(x => Height(bank * x, z), 70, 110), z), -190, 190);
+            else
+            {
+                Trace(x => new(x, Edge(z => Height(x, z), 95, 135)), -190, 190);
+                foreach (var rock in Skerries)
+                {
+                    var ring = new List<Vector2>();
+                    for (int i = 0; i <= 40; i++)
+                    {
+                        var way = new Vector2(MathF.Cos(i * MathF.Tau / 40), MathF.Sin(i * MathF.Tau / 40));
+                        ring.Add(rock + way * Edge(r => Height(rock.X + way.X * r, rock.Y + way.Y * r), 14, 2));
+                    }
+                    surf.Add(ring.ToArray());
+                }
+            }
+        }
+        /// The distance between sea (`wet`) and land (`dry`) where the ground breaks the surface.
+        static float Edge(Func<float, float> height, float wet, float dry)
+        {
+            for (int i = 0; i < 14; i++) { float mid = (wet + dry) / 2; if (height(mid) < 0) wet = mid; else dry = mid; }
+            return wet;
+        }
+        void Trace(Func<float, Vector2> at, float from, float to)
+        {
+            var line = new List<Vector2>();
+            for (float s = from; s <= to; s += 2) line.Add(at(s));
+            surf.Add(line.ToArray());
         }
         return new Terrain(7, 270, 2.5f, Height, _ => float.MaxValue, plants, Tint, grass: true, style: harbour ? "league_lagoon" : null);
     }
 
+    readonly List<Vector2[]> surf = new();
+
+    /// Broken water along each shore and round each rock, running in and drawing back.
+    void Surf()
+    {
+        if (battle.Sea is not { } sea) return;
+        float now = battle.Time;
+        int n = 0;
+        foreach (var line in surf)
+            for (int i = 0; i + 1 < line.Length; i++)
+            {
+                Vector2 a = line[i], along = line[i + 1] - a;
+                if (Vector2.DistanceSquared(a, focusAt) > 190 * 190) continue;
+                var off = Vector2.Normalize(new Vector2(-along.Y, along.X));
+                for (int k = 0; k < 26; k++, n++)
+                {
+                    float dice = n * 0.61803f % 1, other = n * 0.41421f % 1;
+                    float run = MathF.Sin(now * 0.9f + a.X * 0.09f + a.Y * 0.07f + dice * 1.4f); // the wave coming in
+                    if (other * 1.5f - 0.9f > run) continue;
+                    var at = a + along * dice + off * ((other - 0.5f) * 2.6f + run * 1.3f);
+                    var foot = new Vector3(at.X, MathF.Max(0.1f, sea.Height(at, now)) + 0.28f, at.Y);
+                    float size = 0.1f + 0.45f * other * other;
+                    Vector3 x = new(size, 0, size * (dice - 0.5f)), z = new(size * (other - 0.5f), 0, size * 0.7f);
+                    Quad3D(foot - x, foot - z, foot + x, foot + z, Vector3.UnitY, Color.Lerp(FoamCol, SeaCrestCol, 0.1f + 0.5f * dice));
+                }
+            }
+    }
+
+    Vector2 focusAt => new(focusPoint.X, focusPoint.Z);
+
     void DrawCoast()
     {
+        Surf();
         if (battle.Field != SeaField.Harbour || stonework.Length == 0) return;
         units3D.Reserve(stonework.Length);
         Array.Copy(stonework, 0, units3D.A, units3D.N, stonework.Length);
@@ -154,7 +223,7 @@ sealed partial class BattleScreen
         for (float x = -208; x < 208; x += 4.6f)
         {
             Box(x, -3, 99.2f, x + 0.35f, 2.9f, 99.6f, timber, true); // a pile
-            if ((int)x % 3 == 0) Box(x + 2, 2.3f, 100.4f, x + 2.4f, 2.85f, 100.8f, new(48, 44, 42)); // a bollard
+            if ((int)x % 3 == 0) { Post(x + 2.2f, 100.7f, 2.25f, 2.75f, 0.2f, timber); Post(x + 2.2f, 100.7f, 2.75f, 2.9f, 0.28f, new(60, 54, 50)); } // a bollard
         }
         for (float x = -200; x < 200; x += 7 + rng.NextSingle() * 11) // cargo waiting on the quay
             for (int i = rng.Next(1, 5); i > 0; i--)
@@ -173,6 +242,104 @@ sealed partial class BattleScreen
         Box(6.8f, 10.1f, 58.3f, 10.2f, 10.5f, 61.7f, cap);
         Box(7.8f, 10.5f, 59.3f, 9.2f, 11.7f, 60.7f, new(255, 190, 90));
         Box(7.2f, 11.7f, 58.7f, 9.8f, 12.1f, 61.3f, new(122, 62, 48));
+        // the mole's foot: tumbled blocks down into the water, seaward and lee
+        for (float x = -81; x < 13; x += 0.8f)
+            foreach (float edge in new[] { 57.5f, 62.5f })
+                for (int i = 0; i < 2; i++)
+                {
+                    float out2 = (edge < 60 ? -1 : 1) * (0.2f + i * 0.9f + rng.NextSingle() * 0.5f), s = 0.35f + rng.NextSingle() * 0.45f;
+                    Rock(x + rng.NextSingle(), 0.35f - i * 0.5f, edge + out2, s, Worn());
+                }
+        // jetties on their piles, boats alongside, folk at work on them
+        foreach (float x in Jetties)
+        {
+            for (float z = 92; z < 100; z += 0.62f) Box(x - 1.6f, 1.15f, z, x + 1.6f, 1.35f, z + 0.52f, Color.Lerp(new Color(128, 96, 62), Color.Black, rng.NextSingle() * 0.3f), true);
+            for (float z = 92.3f; z < 100; z += 2.5f)
+                foreach (float side in new[] { -1.6f, 1.6f }) Post(x + side, z, -3, 1.9f, 0.2f, timber);
+            for (int step = 0; step < 4; step++) Box(x - 1.2f, 1.2f, 98.2f + step * 0.5f, x + 1.2f, 1.35f + (step + 1) * 0.2f, 98.7f + step * 0.5f, cap); // up to the quay
+            Folk(x + rng.NextSingle() - 0.5f, 1.35f, 93.5f + rng.NextSingle() * 3);
+        }
+        foreach (float x in Jetties)
+            for (float side = -1; side <= 1; side += 2)
+                if (rng.Next(4) > 0) Boat(x + side * (3 + rng.NextSingle()), 93.5f + rng.NextSingle() * 3, 2 + rng.NextSingle() * 1.2f);
+        for (float x = -170; x < 180; x += 21 + rng.NextSingle() * 16) Boat(x, 98 + rng.NextSingle(), 1.6f + rng.NextSingle(), across: true);
+        foreach (float x in new[] { -96f, -12f, 88f }) // cranes, jib out over the water with a bale in the sling
+        {
+            Box(x - 1.1f, 2.2f, 101.4f, x + 1.1f, 2.7f, 103.6f, timber, true);
+            Post(x, 102.5f, 2.7f, 8.4f, 0.32f, timber);
+            for (int i = 0; i <= 14; i++) // the jib, stepped out and up
+            {
+                float t = i / 14f, y = 6.4f + t * 3, z = 102.5f - t * 5.5f;
+                Box(x - 0.18f, y, z - 0.25f, x + 0.18f, y + 0.34f, z + 0.25f, timber, true);
+            }
+            Box(x - 0.05f, 4.2f, 96.95f, x + 0.05f, 9.4f, 97.05f, new(185, 164, 119));
+            Box(x - 0.6f, 3.2f, 96.4f, x + 0.6f, 4.3f, 97.6f, new(176, 150, 106), true);
+            Folk(x + 1.8f, 2.2f, 101.6f);
+        }
+        for (float x = -180; x < 185; x += 6 + rng.NextSingle() * 13)
+            for (int i = rng.Next(1, 4); i > 0; i--) Folk(x + rng.NextSingle() * 2, 2.25f, 101.2f + rng.NextSingle() * 3.8f);
         return o.ToArray();
+
+        void Post(float x, float z, float y0, float y1, float r, Color col) // eight-sided
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 At(int k, float y) => new(x + MathF.Cos(k * MathF.Tau / 8) * r, y, z + MathF.Sin(k * MathF.Tau / 8) * r);
+                var n = new Vector3(MathF.Cos((i + 0.5f) * MathF.Tau / 8), 0, MathF.Sin((i + 0.5f) * MathF.Tau / 8));
+                Tri(At(i, y0), At(i + 1, y0), At(i + 1, y1), n, col);
+                Tri(At(i, y0), At(i + 1, y1), At(i, y1), n, col);
+                Tri(At(i, y1), At(i + 1, y1), new(x, y1, z), Vector3.Up, col);
+            }
+        }
+        void Tri(Vector3 a, Vector3 b, Vector3 c, Vector3 n, Color col)
+        {
+            col.A = 0;
+            o.Add(new(a, n, col, Vector2.Zero)); o.Add(new(b, n, col, Vector2.Zero)); o.Add(new(c, n, col, Vector2.Zero));
+        }
+        void Rock(float x, float y, float z, float s, Color col) // a lopsided eight-faced lump
+        {
+            float J() => (rng.NextSingle() - 0.5f) * s;
+            Vector3 c = new(x, y, z), top = c + new Vector3(J(), s, J()), foot = c - Vector3.Up * s;
+            var ring = new[] { c + new Vector3(s * 1.2f, J(), J()), c + new Vector3(J(), J(), s), c + new Vector3(-s * 1.2f, J(), J()), c + new Vector3(J(), J(), -s) };
+            for (int i = 0; i < 4; i++)
+                foreach (var tip in new[] { top, foot })
+                {
+                    var n = Vector3.Normalize((ring[i] + ring[(i + 1) % 4] + tip) / 3 - c);
+                    Tri(ring[i], ring[(i + 1) % 4], tip, n, col);
+                }
+        }
+        void Boat(float x, float z, float half, bool across = false) // a skiff riding at her rope
+        {
+            Vector3 P(float along, float wide, float y) => across ? new(x + along, y, z + wide) : new(x + wide, y, z + along);
+            var plank = Color.Lerp(new Color(122, 84, 48), rng.Next(3) == 0 ? new Color(140, 60, 48) : Color.Black, rng.NextSingle() * 0.5f);
+            float beam = half * 0.38f;
+            var rim = new (float A, float W)[] { (half, 0), (half * 0.5f, beam), (-half * 0.6f, beam), (-half, beam * 0.5f), (-half, -beam * 0.5f), (-half * 0.6f, -beam), (half * 0.5f, -beam), (half, 0) };
+            for (int i = 0; i + 1 < rim.Length; i++)
+            {
+                var (a, b) = (rim[i], rim[i + 1]);
+                var n = Vector3.Normalize(P((a.A + b.A) / 2, (a.W + b.W) / 2, 0) - P(0, 0, 0));
+                Vector3 hiA = P(a.A, a.W, 0.55f), hiB = P(b.A, b.W, 0.55f), loA = P(a.A * 0.75f, a.W * 0.6f, -0.1f), loB = P(b.A * 0.75f, b.W * 0.6f, -0.1f);
+                Tri(loA, loB, hiB, n, plank); Tri(loA, hiB, hiA, n, plank);
+                Tri(P(0, 0, 0.18f), P(a.A * 0.9f, a.W * 0.8f, 0.2f), P(b.A * 0.9f, b.W * 0.8f, 0.2f), Vector3.Up, Color.Lerp(plank, Color.Black, 0.35f)); // bottom boards
+                Tri(hiA, hiB, P(b.A * 0.9f, b.W * 0.8f, 0.55f), Vector3.Up, cap); Tri(hiA, P(b.A * 0.9f, b.W * 0.8f, 0.55f), P(a.A * 0.9f, a.W * 0.8f, 0.55f), Vector3.Up, cap);
+            }
+            foreach (float seat in new[] { -0.3f, 0.2f })
+            {
+                Vector3 a = P(half * seat, -beam * 0.9f, 0.4f), b = P(half * seat, beam * 0.9f, 0.4f), c = P(half * seat + 0.25f, beam * 0.9f, 0.4f), d = P(half * seat + 0.25f, -beam * 0.9f, 0.4f);
+                Tri(a, b, c, Vector3.Up, timber); Tri(a, c, d, Vector3.Up, timber);
+            }
+        }
+        void Folk(float x, float y, float z) // someone about their work: legs, coat, head, hat
+        {
+            var coats = new Color[] { new(150, 70, 56), new(74, 96, 128), new(122, 112, 74), new(96, 74, 52), new(168, 156, 130) };
+            var coat = coats[rng.Next(coats.Length)];
+            Box(x - 0.2f, y, z - 0.12f, x - 0.04f, y + 0.6f, z + 0.12f, new(60, 48, 40));
+            Box(x + 0.04f, y, z - 0.12f, x + 0.2f, y + 0.6f, z + 0.12f, new(60, 48, 40));
+            Box(x - 0.28f, y + 0.6f, z - 0.17f, x + 0.28f, y + 1.3f, z + 0.17f, coat);
+            Box(x - 0.15f, y + 1.3f, z - 0.15f, x + 0.15f, y + 1.62f, z + 0.15f, new(204, 160, 124));
+            Box(x - 0.2f, y + 1.62f, z - 0.2f, x + 0.2f, y + 1.74f, z + 0.2f, Color.Lerp(coat, Color.Black, 0.45f));
+        }
     }
+
+    static readonly float[] Jetties = { -142, -68, -34, 34, 66, 128 };
 }

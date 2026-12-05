@@ -341,14 +341,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Ring** (class, L7)
 - **Battle** (class, L16): RingSwings:27, RingCap:30, MaySwing:33, RingRadius:40, RingPlaces:41, RingAngle:42, AngleFrom:43, JoinRing:45, LeaveRing:60, UpdateRings:67, PassTurns:92, DealPlaces:132, TakePlace:159, RingStep:173, WaitInRing:181
 
-## BattleSail.cs (354 lines)
+## BattleSail.cs (355 lines)
 - **SeaField** (enum, L6)
 - **SeaOrder** (enum, L9)
 - **CrewSpec** (class, L11)
 - **ShipSpec** (class, L19)
 - **NavalSpec** (class, L27)
 - **VesselResult** (record, L38)
-- **Battle** (class, L42): SetupNaval:56, ClearBerth:83, BerthClear:96, AddShip:106, Man:116, OrderShip:139, Helm:146, SeaTick:149, ShiftWind:178, SailShare:188, TopSpeed:196, Sail:204, Unit1:319, Avoid:322, Depth:341, Shoals:349
+- **Battle** (class, L42): SetupNaval:56, ClearBerth:83, BerthClear:96, AddShip:106, Man:116, OrderShip:139, Helm:146, SeaTick:149, ShiftWind:178, SailShare:188, TopSpeed:196, Sail:204, Unit1:319, Avoid:322, Depth:341, Shoals:350
 
 ## BattleScreen.Arrows.cs (183 lines)
 - **BattleScreen** (class, L10): Landed:13, Now:16, ResetArrows:34, TrackArrows:38, Steep:69, Puff:79, DrawMissiles:96, MissileLines:123, DrawArrowRibbons:153
@@ -362,8 +362,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Broll.cs (281 lines)
 - **BattleScreen** (class, L8): InitBroll:28, BrollFixedDt:45, BrollScript:52, CaptureBrollAnchor:111, ApplyBrollCamera:130
 
-## BattleScreen.Coast.cs (178 lines)
-- **BattleScreen** (class, L7): ShoreGround:31, DrawCoast:109, Stonework:118
+## BattleScreen.Coast.cs (345 lines)
+- **BattleScreen** (class, L7): ShoreGround:31, Surf:150, DrawCoast:177, Stonework:187
 
 ## BattleScreen.Controls.cs (773 lines)
 - **BattleScreen** (class, L8): Forward:12, RightOf:13, FieldControls:15, FieldCommandPointer:167, WheelSector:274, CapSector:275, Sector:276, CommandControls:283, UpdateCardDrag:481, CommandCursor:537, BoxOf:556, OnScreen:558, PickSquad:565, GroundUnderMouse:579, GroundUnder:581, UpdateCamera:593, PullCameraIn:682, SegSegT:721, SegCircleT:733, SegObbT:747
