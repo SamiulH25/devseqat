@@ -482,8 +482,8 @@ Not to be built: hull upgrades (NV6); a firing arc (the sim has none, the range 
 
 Before NV6. Tick when built, rendered, looked at and committed.
 
-Contact: - [ ] 1 hulls overlap on ram and board - [ ] 2 grapnels read as cream poles and blue blocks - [ ] 9 oars hang like stilts
-- [ ] 10 blood as red discs in air - [ ] 11 no leaping or crush at the rail - [ ] 12 ram and damage weightless
+Contact: - [x] 1 hulls overlap (`Battle.Overlap`/`Unfoul`, test `SeaHullsStayApart`) - [x] 2 grapnels thin hemp and small hooks - [x] 9 oars drawn in game: row, run in, break (`BattleScreen.Oars.cs`)
+- [x] 10 blood smaller at sea, stains ride the ship - [x] 11 leaps, sparks, splinters and splashes at the boards (no new man poses) - [x] 12 heavy timber, low white water, a lasting breach
 
 Sea: - [ ] 3 hard horizon band - [ ] 4 far shore white ghosts - [ ] 5 water seams and repeating glints - [ ] 6 no waterline foam or wake
 - [ ] 18 night washes men white - [ ] 19 rain barely shows - [ ] 20 arrows and course lines look like debug overlay

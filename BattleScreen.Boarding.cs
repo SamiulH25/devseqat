@@ -17,7 +17,7 @@ sealed partial class BattleScreen
 
     void DrawBoarding(Sea sea)
     {
-        if (boardedFor != battle) { boardedFor = battle; boards.Clear(); hooksThrown.Clear(); hooksHome.Clear(); }
+        if (boardedFor != battle) { boardedFor = battle; boards.Clear(); hooksThrown.Clear(); hooksHome.Clear(); scrumAt.Clear(); }
         foreach (var (a, b, t) in battle.Grapplings) Grapnels(a, b, t);
         // a pair let go may be hooked again
         hooksThrown.RemoveWhere(h => !battle.Grappled(h.Item1, h.Item2));
@@ -31,6 +31,7 @@ sealed partial class BattleScreen
             if (age < 0) continue;
             if (!s.Down && age >= BoardFall) { boards[p] = (s.From, true); Slam(p, sea); }
             Gangboard(p, age);
+            if (s.Down) Scrum(p, sea);
         }
     }
 
@@ -75,10 +76,35 @@ sealed partial class BattleScreen
             if (p.Broken || !p.Holds(u.Pos)) continue;
             p.Nearest(u.Pos, out float along);
             if (along <= 0.02f || along >= 0.98f) continue;
-            float spring = u.Vel.LengthSquared() > 0.5f ? MathF.Abs(MathF.Sin(battle.Time * 8 + u.Index)) * 0.28f : 0;
+            float spring = u.Vel.LengthSquared() > 0.5f ? MathF.Abs(MathF.Sin(battle.Time * 7 + u.Index)) * (u.Index % 3 == 0 ? 0.95f : 0.4f) : 0; // some leap the gap outright
             return Arch(along) + spring * MathF.Sin(along * MathF.PI);
         }
         return 0;
+    }
+
+    readonly Dictionary<Plank, float> scrumAt = new();
+
+    /// Where both sides meet at the end of a board: sparks off steel, shields and splinters knocked into the gap, the sea
+    /// splashing up under what falls.
+    void Scrum(Plank p, Sea sea)
+    {
+        if (scrumAt.TryGetValue(p, out float next) && battle.Time < next) return;
+        scrumAt[p] = battle.Time + 0.35f + (float)seaDice.NextDouble() * 0.6f;
+        var along = p.EndB - p.EndA;
+        foreach (var end in new[] { p.EndA, p.EndB })
+        {
+            bool ours = false, theirs = false;
+            foreach (var u in battle.Units)
+                if (u.Active && Vector2.DistanceSquared(u.Pos, end) < 5) { if (u.Team == 0) ours = true; else theirs = true; }
+            if (!ours || !theirs) continue;
+            var at = end + new Vector2(Spread(1), Spread(1));
+            AddSparkFlash(at, 1.4f, 0.7f, new Color(255, 232, 170));
+            Spray(at, 1.3f, 8, new Color(255, 232, 165), 3.8f, 0.3f, 0.09f, true);
+            var gap = (p.EndA + p.EndB) / 2 + Vessel.Rotate(along, MathHelper.PiOver2) * Spread(0.3f);
+            var water = sea.Height(gap, battle.Time);
+            Throw(at, battle.Terrain.Height(at) + 1.2f, (gap - at) * 0.8f, 3, 2.6f, 0.6f, 0.08f, seaDice.Next(2) == 0 ? SplinterCol : OarCol);
+            Splash(gap, water + 0.1f, Vector2.Zero, 14, 3, FoamCol, 0.22f);
+        }
     }
 
     void Gangboard(Plank p, float age)

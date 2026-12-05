@@ -291,13 +291,6 @@ partial class BattleScreen
     readonly List<Mote> motes = new();
     readonly Random fx = new(5);
 
-    /// What a drop or a splinter falls onto: a deck at sea, else the ground.
-    float FloorAt(Vector2 p)
-    {
-        if (ShipUnder(p) is { } v) return v.DeckHeight(p);
-        return battle.Terrain.Height(p);
-    }
-
     Vessel? ShipUnder(Vector2 p)
     {
         if (battle.Sea == null) return null;
@@ -309,7 +302,8 @@ partial class BattleScreen
     void Spray(Vector2 at, float height, int n, Color col, float speed, float life, float size, bool heavy, float grow = 0, float fall = 0)
     {
         if (motes.Count > 1500) return;
-        var g = FloorAt(at);
+        var g = battle.Terrain.Height(at); // at sea this is the deck (BattleDecks.cs)
+        if (battle.AtSea) size *= 0.65f; // decks are seen close: big drops read as red balls
         for (int i = 0; i < n; i++)
         {
             var dir = new Vector3(fx.NextSingle() * 2 - 1, fx.NextSingle() * 0.8f + (heavy ? 0.4f : 0.1f), fx.NextSingle() * 2 - 1);
@@ -322,7 +316,8 @@ partial class BattleScreen
     void SprayCone(Vector2 at, float height, Vector3 dir, int n, Color col, float speed, float spread, float life, float size, bool heavy = true)
     {
         if (motes.Count > 1500) return;
-        var g = FloorAt(at);
+        var g = battle.Terrain.Height(at); // at sea this is the deck (BattleDecks.cs)
+        if (battle.AtSea) size *= 0.65f; // decks are seen close: big drops read as red balls
         var fwd = dir.LengthSquared() > 1e-4f ? Vector3.Normalize(dir) : Vector3.UnitX;
         for (int i = 0; i < n; i++)
         {
@@ -397,7 +392,7 @@ partial class BattleScreen
             m.Pos += m.Vel * dt;
             m.Pos.Y -= m.Fall * dt;
             m.Size += m.Grow * dt;
-            float ground = FloorAt(new Vector2(m.Pos.X, m.Pos.Z));
+            float ground = battle.Terrain.Height(new Vector2(m.Pos.X, m.Pos.Z));
             if (m.Pos.Y < ground) { m.Pos.Y = ground + 0.01f; m.Vel = Vector3.Zero; if (m.Heavy) m.Life = MathF.Min(m.Life, 0.08f); } // a drop or spark that lands is gone (blood stays as the ground mark)
             motes[i] = m;
         }

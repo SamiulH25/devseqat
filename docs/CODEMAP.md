@@ -325,8 +325,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **StandingRule** (enum, L10)
 - **Battle** (class, L13): RulesFor:19, RuleText:23, RuleTag:30, StepOf:36, StepDone:40, UpdateOrders:51, KeepRule:66
 
-## BattleRam.cs (157 lines)
-- **Battle** (class, L6): Touches:11, Collide:18, Shove:47, StageRam:70, LayAboard:81, SeaKnock:89, Knocked:93, Ram:113, Hurt:148
+## BattleRam.cs (209 lines)
+- **Battle** (class, L6): Touches:11, Collide:18, Overlap:47, Unfoul:82, Shove:99, StageRam:122, LayAboard:133, SeaKnock:141, Knocked:145, Ram:165, Hurt:200
 
 ## BattleRanks.cs (278 lines)
 - **Battle** (class, L7): GritOf:13, PlaceMen:22, Redeal:59, CloseFiles:73, Muster:107, Ranked:109, Close:113, Overwhelms:158, NearestFoe:161, FootGap:176, Lunge:183, Footing:186, FightFromRanks:193, Guard:238, RankError:256, Intermix:266
@@ -341,20 +341,20 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Ring** (class, L7)
 - **Battle** (class, L16): RingSwings:27, RingCap:30, MaySwing:33, RingRadius:40, RingPlaces:41, RingAngle:42, AngleFrom:43, JoinRing:45, LeaveRing:60, UpdateRings:67, PassTurns:92, DealPlaces:132, TakePlace:159, RingStep:173, WaitInRing:181
 
-## BattleSail.cs (327 lines)
+## BattleSail.cs (328 lines)
 - **SeaField** (enum, L6)
 - **SeaOrder** (enum, L9)
 - **CrewSpec** (class, L11)
 - **ShipSpec** (class, L19)
 - **NavalSpec** (class, L27)
 - **VesselResult** (record, L38)
-- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:120, SeaTick:123, ShiftWind:151, SailShare:161, TopSpeed:169, Sail:177, Unit1:292, Avoid:295, Depth:314, Shoals:322
+- **Battle** (class, L42): SetupNaval:56, AddShip:80, Man:90, OrderShip:113, Helm:120, SeaTick:123, ShiftWind:152, SailShare:162, TopSpeed:170, Sail:178, Unit1:293, Avoid:296, Depth:315, Shoals:323
 
 ## BattleScreen.Arrows.cs (183 lines)
 - **BattleScreen** (class, L10): Landed:13, Now:16, ResetArrows:34, TrackArrows:38, Steep:69, Puff:79, DrawMissiles:96, MissileLines:123, DrawArrowRibbons:153
 
-## BattleScreen.Boarding.cs (204 lines)
-- **BattleScreen** (class, L8): DrawBoarding:18, NewBoard:39, Slam:54, Arch:67, BoardingLift:70, Gangboard:84, Slab3D:117, Rope3D:138, RailPoint:151, Grapnels:160, Lines:198
+## BattleScreen.Boarding.cs (230 lines)
+- **BattleScreen** (class, L8): DrawBoarding:18, NewBoard:40, Slam:55, Arch:68, BoardingLift:71, Scrum:89, Gangboard:110, Slab3D:143, Rope3D:164, RailPoint:177, Grapnels:186, Lines:224
 
 ## BattleScreen.Bot.cs (226 lines)
 - **BattleScreen** (class, L9): Bot:17, BotPick:31, BotLook:46, BotFoot:56, BotRide:96, BotBow:120, BotClash:132, BotMiddle:142, BotFront:164, ClipJoin:174, BotTrack:184, ClipView:191, ClipFight:208, ClipClose:211, ClipState:224
@@ -374,11 +374,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Debris.cs (243 lines)
 - **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
 
-## BattleScreen.Draw.cs (1608 lines)
-- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:233, Total3DInstances:234, DrawBlobs:236, EaseFacings:278, Spray:294, SprayCone:307, Effects:322, AtmosphereFx:394, GroundSteps:440, BuildSprites:520, GatherArms:799, ArmsCell:807, EnsureSkinned:814, DrawUnits3D:822, LensFill:895, SpriteStates:898, DrawSpritesBasic:906, DrawSpritesShaded:916, DrawSoft:927, Line:941, G:942, OrderArrows:951, OrderArrowLines:953, FortressPointRings:969, Ring:980, DashedRing:991, SelectionBox:1006, Band:1039, BeamQuad:1061, BattleTutorialRibbon:1087, TorchRow:1106, Precipitation:1116, Fall:1127, StakePoles:1150, units3DSink:1188, Stakes:1190, SpellColor:1225, Spells:1231, AuraGlow:1247, ChampionGlow:1256, PlayerGlow:1269, RouteDots:1284, PlanHook:1297, DrawLines:1327, Quad3:1462, DrawFootprintDisc:1469, DrawFormationFootprints:1484, DrawCommandBanner:1508
+## BattleScreen.Draw.cs (1618 lines)
+- **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:233, Total3DInstances:234, DrawBlobs:236, EaseFacings:278, ShipUnder:294, Spray:302, SprayCone:316, Effects:332, AtmosphereFx:404, GroundSteps:450, BuildSprites:530, GatherArms:809, ArmsCell:817, EnsureSkinned:824, DrawUnits3D:832, LensFill:905, SpriteStates:908, DrawSpritesBasic:916, DrawSpritesShaded:926, DrawSoft:937, Line:951, G:952, OrderArrows:961, OrderArrowLines:963, FortressPointRings:979, Ring:990, DashedRing:1001, SelectionBox:1016, Band:1049, BeamQuad:1071, BattleTutorialRibbon:1097, TorchRow:1116, Precipitation:1126, Fall:1137, StakePoles:1160, units3DSink:1198, Stakes:1200, SpellColor:1235, Spells:1241, AuraGlow:1257, ChampionGlow:1266, PlayerGlow:1279, RouteDots:1294, PlanHook:1307, DrawLines:1337, Quad3:1472, DrawFootprintDisc:1479, DrawFormationFootprints:1494, DrawCommandBanner:1518
 
-## BattleScreen.Effects.cs (634 lines)
-- **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:147, MotionSmear:169, DrawKillOverlay:183, Kick:212, Shake:215, AddMark:232, LeaveMarks:242, BloodSplatTexture:272, DrawMarks:324, DrawBloodSplats:338, Stamp:405, Trample:414, MenMap:432, TrampleTexture:455, RearOf:472, BannerFalls:494, DrawFallingBanners:505, ResetCombatFx:526, AddSparkFlash:528, TrackSlashes:542, DrawCombatFx:565
+## BattleScreen.Effects.cs (637 lines)
+- **BattleScreen** (class, L7): KickDir:18, UpdateCamKick:24, Feel:37, NotePlayerKill:147, MotionSmear:169, DrawKillOverlay:183, Kick:212, Shake:215, AddMark:232, LeaveMarks:244, BloodSplatTexture:274, DrawMarks:326, DrawBloodSplats:340, Stamp:408, Trample:417, MenMap:435, TrampleTexture:458, RearOf:475, BannerFalls:497, DrawFallingBanners:508, ResetCombatFx:529, AddSparkFlash:531, TrackSlashes:545, DrawCombatFx:568
 
 ## BattleScreen.Engines.cs (323 lines)
 - **BattleScreen** (class, L9): Timber:22, EngineLines:29, DrawEngine:63, Wound:79, ArmAngle:83, Wheel:92, Pennant:104, Bolter:112, Thrower:141, Ram:189, Tower:219, Wreck:260, EngineMarks:275
@@ -436,11 +436,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (261 lines)
 - **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, SailDevice:163, Figurehead:193, Lantern:212, LanternAt:221, Cloth3D:228, Spar:241
 
-## BattleScreen.Sea.cs (287 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, InView:86, Hulls3D:92, Hull3D:109, Scars3D:126, Stairs3D:178, Flight:184, DrawMounts:216, OarBeat:255, SeaClose:268, SeaScene:277
+## BattleScreen.Sea.cs (293 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, InView:86, Hulls3D:92, Hull3D:109, Scars3D:126, Stairs3D:184, Flight:190, DrawMounts:222, OarBeat:261, SeaClose:274, SeaScene:283
 
-## BattleScreen.SeaFx.cs (242 lines)
-- **BattleScreen** (class, L8): Spread:25, Splash:27, DrawSeaFx:39, KnockFelt:98, StageRam:158, RamStruck:169, Throw:172, DrawFlotsam:185, DrawRings:221
+## BattleScreen.SeaFx.cs (247 lines)
+- **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, KnockFelt:100, StageRam:163, RamStruck:174, Throw:177, DrawFlotsam:190, DrawRings:226
 
 ## BattleScreen.SeaOrders.cs (222 lines)
 - **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:154, SeaTips:164, SeaLines:174
@@ -1706,8 +1706,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MotionTests.cs (202 lines)
 - **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161
 
-## Tests/NavalTests.cs (597 lines)
-- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaListsAndSinks:352, SeaCatchesAndCarries:367, SeaEnginesNeedHands:383, SeaCastlesStandHigh:400, SeaSquadronsKeepPosts:414, SeaKnocksHeard:431, SeaDeckRoles:473, SeaWeight:521, SeaSideBoards:564, SeaFleetsFinish:585
+## Tests/NavalTests.cs (618 lines)
+- **SelfTest** (class, L6): SailFor:14, DecksHold:19, DeckRanksKeep:50, CarryKnowsEveryPoint:70, Duel:95, Quiet:106, ShipsSail:112, MixedCrewFights:148, Mage:176, LandCompaniesUnchanged:178, SeaColoursStrike:189, ShipsComeFree:208, SeaReplayExact:222, SeaHookAndCross:240, SeaBoards:265, SeaCaptain:288, SeaDefenderHolds:322, SeaListsAndSinks:352, SeaCatchesAndCarries:367, SeaEnginesNeedHands:383, SeaCastlesStandHigh:400, SeaSquadronsKeepPosts:414, SeaHullsStayApart:431, SeaKnocksHeard:452, SeaDeckRoles:494, SeaWeight:542, SeaSideBoards:585, SeaFleetsFinish:606
 
 ## Tests/OfficerTests.cs (214 lines)
 - **SelfTest** (class, L6): OfficerSkill:24, AiOnPosts:112, SkirmishersRead:143, PostsInDeployment:164, CompanySergeants:182
