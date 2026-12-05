@@ -424,6 +424,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Magic.cs (419 lines)
 - **BattleScreen** (class, L8): OrderColour:31, FlashColour:40, ResetMagicFx:54, AddRipple:56, Rise:60, MagicFx:70, FlashFx:84, FieldFx:151, BuffFx:208, AuraFx:223, MagicLines:268
 
+## BattleScreen.Oars.cs (47 lines)
+- **BattleScreen** (class, L7): Oars3D:11
+
 ## BattleScreen.Orders.cs (561 lines)
 - **BattleScreen** (class, L8): Targets:12, SelectedCrews:16, EngineOrder:19, Issue:29, Send:43, Move:62, Charge:75, NextRule:88, GiveGoal:107, OrderDivisionCompanies:122, Command:129, MergeSelected:212, RelieveSelected:233, SplitSelected:248, GroupKey:263, Group:266, SelectDivisionKey:288, OrderKeys:312, NextSpell:394, CastAt:407, PlantStakes:421, CommandClick:436, MoveTo:461, SoundHorn:471, NextDivision:478, LineAt:488, GroupAt:496, Distribute:529, PreviewSlots:551
 
