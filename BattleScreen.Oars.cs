@@ -39,7 +39,8 @@ sealed partial class BattleScreen
                 Beam3D(from - (neck - from) * 0.1f, neck, 0.06f, LoomCol);
                 // the blade: a broad flat board set on edge, its end under the water on the pull
                 var along = Vector3.Normalize(tip - neck);
-                var edge = Vector3.Normalize(Vector3.Cross(along, Vector3.Cross(Vector3.Up, along))) * 0.2f;
+                var flat = Vector3.Normalize(Vector3.Cross(Vector3.Up, along));
+                var edge = Vector3.Normalize(Vector3.Cross(along, flat) + flat) * 0.28f;
                 var normal = Vector3.Normalize(Vector3.Cross(along, edge));
                 Quad3D(neck - edge * 0.35f, tip - edge, tip + edge, neck + edge * 0.35f, normal, BladeCol);
                 Quad3D(neck + edge * 0.35f, tip + edge, tip - edge, neck - edge * 0.35f, -normal, BladeCol);

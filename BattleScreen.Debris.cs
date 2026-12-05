@@ -41,11 +41,33 @@ partial class BattleScreen
     readonly ArterySpray[] arteries = new ArterySpray[24];
     int arteryNext, arteryCount;
 
+    /// Where and when the men going over the side strike the water.
+    readonly List<(Vector2 At, float When)> overboard = new();
+
+    /// Within a stride of her side, where a falling man goes over the rail.
+    static bool AtRail(Vessel v, Vector2 p) => !v.Contains(p + Vector2.Normalize(p - v.World(new(v.Local(p).X, 0)) + new Vector2(0.001f, 0)) * 1.3f);
+
+    /// The splash of each man who went over.
+    void Overboards(Sea sea)
+    {
+        for (int i = overboard.Count - 1; i >= 0; i--)
+        {
+            var (at, when) = overboard[i];
+            if (battle.Time < when) continue;
+            overboard.RemoveAt(i);
+            float water = sea.Height(at, battle.Time);
+            Splash(at, water + 0.2f, Vector2.Zero, 30, 6, FoamCol, 0.2f);
+            Mist(at, water + 0.4f, 6, 0.7f);
+            rings.Add((at, battle.Time, 4));
+        }
+    }
+
     void ResetDebris()
     {
         debrisNext = debrisCount = poolNext = poolCount = arteryNext = arteryCount = 0;
         ragdolls.Clear();
         fallenSeen.Clear();
+        overboard.Clear();
     }
 
     /// Spawn a Verlet ragdoll (when nearby/player kill) or tumbling 3D gear/severed debris + expanding blood pool.
@@ -53,10 +75,21 @@ partial class BattleScreen
     {
         if (quality == Quality.Low || puppet3D == null || !fallenSeen.Add(u.Index)) return;
         float distSq = Vector2.DistanceSquared(u.Pos, new Vector2(eye.X, eye.Z));
-        if (!isPlayerKill && distSq > 55f * 55f) return;
+        // at sea a man who dies at the rail goes over it, and is seen to from any height
+        Vector2 over = default;
+        if (battle.AtSea && u.Vessel is { } hull && AtRail(hull, u.Pos))
+            over = Vector2.Normalize(u.Pos - hull.World(new(hull.Local(u.Pos).X, 0)) + new Vector2(0.001f, 0));
+        if (!isPlayerKill && over == default && distSq > 55f * 55f) return;
 
         bool decap = (u.DiedSever & Sever.Head) != 0;
         bool armOff = (u.DiedSever & (Sever.RightArm | Sever.LeftArm)) != 0;
+
+        if (over != default)
+        {
+            from = u.Pos - over * 2; // flung outboard
+            heavy = true;
+            overboard.Add((u.Pos + over * 2.6f, battle.Time + 0.55f));
+        }
 
         // Expanding blood pool under the fallen unit (larger on amputations).
         bloodPools[poolNext] = new BloodPool
@@ -105,7 +138,7 @@ partial class BattleScreen
         }
 
         // Nearby humanoid deaths & player kills get a live 16-joint Verlet ragdoll (with constraint-skipping severing!).
-        bool useRagdoll = !u.Type.Huge && u.Type.Look.Body != "bones" && (isPlayerKill || distSq <= 28f * 28f);
+        bool useRagdoll = !u.Type.Huge && u.Type.Look.Body != "bones" && (isPlayerKill || over != default || distSq <= 28f * 28f);
         if (useRagdoll)
         {
             float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * puppet3D.Scale * Variety.Stature(u) * (look.Woman ? 0.955f : 1f);

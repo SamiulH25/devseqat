@@ -81,6 +81,7 @@ sealed partial class BattleScreen
         foreach (var v in battle.Vessels)
             if (v.Afloat && InView(v)) { Stairs3D(v); Oars3D(v, sea); Scars3D(v); Rig3D(v); Lantern(v); }
         DrawBoarding(sea);
+        Overboards(sea);
         DrawMounts();
         DrawCoast();
         DrawSeaFx(sea);
@@ -254,7 +255,8 @@ sealed partial class BattleScreen
                 var at = Battle.MountSpot(v, i);
                 var outward = i == 0 ? v.Forward : Vector2.Normalize(v.World(new(0, MathF.Sign(Battle.MountLocal(v, i).Y))) - v.Pos);
                 (mountLook.Pos, mountLook.Reload) = (at, MathF.Max(0, v.MountReady[i]) * mountLook.Def.Reload / Battle.MountReload);
-                var fr = new EFrame(G(at, 0), outward);
+                var fr = new EFrame(G(at, 0.35f), outward);
+                Box3D(fr, -0.85f, -1, -0.8f, 0.85f, 0.03f, 0.8f, OakDark); // its level bed, bedded into stair or deck
                 Bolter3D(mountLook, fr, h.Cloth, OakDark, 0.85f); // timber, not the side's pale trim
                 foreach (int side in new[] { -1, 1 }) // the mantlet: planked screens either side of the throwing arm, banded in her colour
                 {

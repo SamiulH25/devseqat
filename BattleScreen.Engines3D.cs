@@ -33,6 +33,7 @@ sealed partial class BattleScreen
 
     void Quad3D(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Color col)
     {
+        if (battle.AtSea && col.A == 255) col.A = 0; // at sea alpha says how metal: opaque timber shone white
         units3D.Reserve(6);
         var dst = units3D.A;
         int i = units3D.N;
@@ -47,6 +48,7 @@ sealed partial class BattleScreen
 
     void Tri3D(Vector3 a, Vector3 b, Vector3 c, Vector3 n, Color col)
     {
+        if (battle.AtSea && col.A == 255) col.A = 0;
         units3D.Reserve(3);
         var dst = units3D.A;
         int i = units3D.N;

@@ -76,7 +76,7 @@ sealed partial class BattleScreen
             if (p.Broken || !p.Holds(u.Pos)) continue;
             p.Nearest(u.Pos, out float along);
             if (along <= 0.02f || along >= 0.98f) continue;
-            float spring = u.Vel.LengthSquared() > 0.5f ? MathF.Abs(MathF.Sin(battle.Time * 7 + u.Index)) * (u.Index % 3 == 0 ? 0.95f : 0.4f) : 0; // some leap the gap outright
+            float spring = u.Vel.LengthSquared() > 0.5f ? MathF.Abs(MathF.Sin(battle.Time * 7 + u.Index)) * (u.Index % 3 == 0 ? 1.8f : 0.4f) : 0; // some leap the gap outright
             return Arch(along) + spring * MathF.Sin(along * MathF.PI);
         }
         return 0;

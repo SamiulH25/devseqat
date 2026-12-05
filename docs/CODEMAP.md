@@ -371,8 +371,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.cs (889 lines)
 - **BattleScreen** (class, L12): Exit:18, GroundTips:55, MagicTips:67, BattleScreen:139, Load:153, QuickGround:187, BeginCampaign:197, StartDeployment:248, StageCommandView:265, BenchStage:275, FinishCampaignBattle:316, BeginQuickBattle:335, NewBattle:368, WithMages:413, SetWorld:422, SetCommand:445, Pressed:468, Update:476, PlaySounds:670, PlayPlayerSounds:700, Soundscape:722, SyncHud:829, MenuChoice:870
 
-## BattleScreen.Debris.cs (243 lines)
-- **BattleScreen** (class, L8): ResetDebris:44, SpawnKillDebris:52, UpdateDebris:148, DrawDebris3D:230
+## BattleScreen.Debris.cs (276 lines)
+- **BattleScreen** (class, L8): AtRail:48, Overboards:51, ResetDebris:65, SpawnKillDebris:74, UpdateDebris:181, DrawDebris3D:263
 
 ## BattleScreen.Draw.cs (1629 lines)
 - **BattleScreen** (class, L8): Draw:12, DrawShaded:80, Total3DVerts:234, Total3DInstances:235, DrawBlobs:237, EaseFacings:279, ShipUnder:295, Spray:303, SprayCone:317, Effects:333, AtmosphereFx:405, GroundSteps:451, BuildSprites:531, GatherArms:810, ArmsCell:818, EnsureSkinned:825, DrawUnits3D:833, LensFill:906, SpriteStates:909, DrawSpritesBasic:917, DrawSpritesShaded:927, DrawSoft:938, Line:952, G:953, OrderArrows:962, OrderArrowLines:964, FortressPointRings:980, Ring:991, DashedRing:1002, SelectionBox:1017, Band:1050, BeamQuad:1072, BattleTutorialRibbon:1098, TorchRow:1117, Precipitation:1127, Fall:1147, StakePoles:1171, units3DSink:1209, Stakes:1211, SpellColor:1246, Spells:1252, AuraGlow:1268, ChampionGlow:1277, PlayerGlow:1290, RouteDots:1305, PlanHook:1318, DrawLines:1348, Quad3:1483, DrawFootprintDisc:1490, DrawFormationFootprints:1505, DrawCommandBanner:1529
@@ -383,8 +383,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Engines.cs (323 lines)
 - **BattleScreen** (class, L9): Timber:22, EngineLines:29, DrawEngine:63, Wound:79, ArmAngle:83, Wheel:92, Pennant:104, Bolter:112, Thrower:141, Ram:189, Tower:219, Wreck:260, EngineMarks:275
 
-## BattleScreen.Engines3D.cs (344 lines)
-- **BattleScreen** (class, L7): DrawEngines3D:13, Quad3D:34, Tri3D:48, Box3D:60, Beam3D:75, Wheel3D:97, Pennant3D:119, Ram3D:135, Tower3D:195, Thrower3D:266, Bolter3D:314, Wreck3D:331
+## BattleScreen.Engines3D.cs (346 lines)
+- **BattleScreen** (class, L7): DrawEngines3D:13, Quad3D:34, Tri3D:49, Box3D:62, Beam3D:77, Wheel3D:99, Pennant3D:121, Ram3D:137, Tower3D:197, Thrower3D:268, Bolter3D:316, Wreck3D:333
 
 ## BattleScreen.Fight.cs (120 lines)
 - **BattleScreen** (class, L8): Prompt:16, LookGround:19, LookFoe:33, ListenArm:48, HoldKey:67, HoldMarker:84, SetShape:97
@@ -424,7 +424,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Magic.cs (419 lines)
 - **BattleScreen** (class, L8): OrderColour:31, FlashColour:40, ResetMagicFx:54, AddRipple:56, Rise:60, MagicFx:70, FlashFx:84, FieldFx:151, BuffFx:208, AuraFx:223, MagicLines:268
 
-## BattleScreen.Oars.cs (49 lines)
+## BattleScreen.Oars.cs (50 lines)
 - **BattleScreen** (class, L7): Oars3D:11
 
 ## BattleScreen.Orders.cs (561 lines)
@@ -439,14 +439,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (282 lines)
 - **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, Painted:180, SailDevice:191, Lantern:221, Lamp:227, MastLanternAt:236, LanternAt:242, Cloth3D:249, Spar:262
 
-## BattleScreen.Sea.cs (316 lines)
-- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:62, DrawSea3D:76, InView:93, Hulls3D:99, Hull3D:116, Scars3D:133, Stairs3D:197, Flight:203, DrawMounts:245, OarBeat:284, SeaClose:297, SeaScene:306
+## BattleScreen.Sea.cs (318 lines)
+- **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:62, DrawSea3D:76, InView:94, Hulls3D:100, Hull3D:117, Scars3D:134, Stairs3D:198, Flight:204, DrawMounts:246, OarBeat:286, SeaClose:299, SeaScene:308
 
-## BattleScreen.SeaFx.cs (278 lines)
-- **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:193, RamStruck:204, Throw:207, DrawFlotsam:220, DrawRings:256
+## BattleScreen.SeaFx.cs (283 lines)
+- **BattleScreen** (class, L8): Spread:27, Splash:29, DrawSeaFx:41, Collar:102, KnockFelt:129, StageRam:195, RamStruck:206, Mist:209, Throw:212, DrawFlotsam:225, DrawRings:261
 
-## BattleScreen.SeaOrders.cs (226 lines)
-- **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:154, SeaTips:168, SeaLines:178
+## BattleScreen.SeaOrders.cs (228 lines)
+- **BattleScreen** (class, L9): OrderedShips:12, ShipAt:20, ShipUnderMouse:24, SeaOrderShips:26, FoeShip:45, SeaCommand:49, SeaLeftClick:65, SeaPick:91, SeaSelect:99, SeaRight:113, SyncSeaHud:135, HullRing:143, FrameFleet:156, SeaTips:170, SeaLines:180
 
 ## BattleScreen.SeaSail.cs (105 lines)
 - **BattleScreen** (class, L7): Consorts:16, LookedShip:19, SeaKeys:28, FleetOrder:45, TakeSailView:54, SailControls:63, SailAim:93, SailMarks:96

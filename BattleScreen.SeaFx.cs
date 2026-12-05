@@ -137,9 +137,11 @@ sealed partial class BattleScreen
         {
             case Battle.SeaKnockKind.Ram:
                 // a sheet thrown high, and a thick low burst of white water round the stem
-                Splash(hit.Where, y - 0.2f, dir * 2, (int)(260 * hard), 5 * hard, FoamCol, 0.26f);
-                Splash(hit.Where, water, dir, (int)(300 * hard), 2.5f * hard, FoamCol, 0.36f);
-                Splash(hit.Where, water + 0.4f, Vector2.Zero, (int)(240 * hard), 11 * hard, FoamCol, 0.22f); // and a column straight up between them
+                Splash(hit.Where, y - 0.2f, dir * 2, (int)(220 * hard), 5 * hard, FoamCol, 0.14f);
+                Splash(hit.Where, water, dir, (int)(200 * hard), 2.5f * hard, FoamCol, 0.2f);
+                Splash(hit.Where, water + 0.4f, Vector2.Zero, (int)(240 * hard), 11 * hard, FoamCol, 0.12f); // and a column straight up between them
+                for (int i = 0; i < 4; i++) Mist(hit.Where, water + 0.6f + i * 1.1f, (int)(7 * hard) + 2, 1.5f - i * 0.2f);
+                Throw(hit.Where, water + 1.6f, dir * 3, (int)(6 + 8 * hard), 6 * hard + 3, 3.2f, 0.09f, SplinterCol); // whole strakes torn out
                 Splash(hit.Where, y + 1, dir * 3, (int)(60 * hard), 6 * hard, SplinterCol, 0.16f);
                 // broken timber: heavy plank ends and long splinters, bright where they tore
                 Throw(hit.Where, water + 1.4f, dir * 2, (int)(10 + 14 * hard), 5 * hard + 2, 1.7f, 0.2f, OarCol);
@@ -202,6 +204,9 @@ sealed partial class BattleScreen
 
     /// Shots only: when the staged ram struck.
     float? RamStruck() => battle.SeaKnocks.Skip(knocksBefore).Where(k => k.Kind == Battle.SeaKnockKind.Ram).Select(k => (float?)k.At).FirstOrDefault();
+
+    /// Soft clouds of spray hanging where water was struck hard.
+    void Mist(Vector2 at, float y, int count, float size) => Spray(at, y - battle.Terrain.Height(at), count, new Color(214, 228, 236), 2.2f, 1.4f, size, false, 1.2f);
 
     /// Timber thrown up: each piece tumbles on its own.
     void Throw(Vector2 at, float y, Vector2 carry, int count, float force, float length, float width, Color col)

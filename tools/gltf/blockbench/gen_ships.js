@@ -273,12 +273,12 @@
           poly([[a - k * 0.52, D + 0.006, z], [a - k * 0.04, D + 0.006, z], [b - k * 0.04, D + 0.006, z1], [b - k * 0.52, D + 0.006, z1]], 'plankDark', [0, D - 1, z], { tex: 'planks' });
           poly([[a - k * 0.62, D + 0.008, z], [a - k * 0.52, D + 0.008, z], [b - k * 0.52, D + 0.008, z1], [b - k * 0.62, D + 0.008, z1]], 'spar', [0, D - 1, z], { tex: 'grain' });
         }
-        flat(-0.28, z, 0.28, z1, D + 0.007, i % 2 ? 'plank' : 'plankDark', 'planks');
+        flat(-0.28, z, 0.28, z1, D + 0.007, 'plank', 'planks');
       }
-      for (let z = -HL * 0.74, n = 0; z <= HL * 0.74; z += h.oars >= 3 ? 1.55 : 3.1, n++) {
+      for (let z = -HL * 0.74; h.oars >= 3 && z <= HL * 0.74; z += 3.1) { // thwarts, only where men row
         const w = halfAt(z) - 0.62;
         flat(-w, z - 0.14, w, z + 0.14, D + 0.01, 'plank', 'grain', 0.92);
-        flat(-w, z + 0.14, w, z + 0.21, D + 0.009, 'spar', 'grain', 0.7); // its shadow
+        flat(-w, z + 0.14, w, z + 0.19, D + 0.009, 'plankDark', 'grain', 0.8); // its shadow
         for (const k of [-1, 1]) flat(k * (w - 0.2) - 0.05, z - 0.05, k * (w - 0.2) + 0.05, z + 0.05, D + 0.016, 'iron', 'iron');
       }
       flat(-0.8, mastZ - 0.8, 0.8, mastZ + 0.8, D + 0.012, 'spar', 'planks');
