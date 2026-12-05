@@ -313,6 +313,11 @@ Keys are MonoGame `Keys` names (`W`, `LeftShift`, `F1`...) or `LMB`/`RMB`/`MMB`/
 - **Orders go where you look:** C sends them at the enemy company under the reticle (else at the nearest); tap H to hold in
   place, or hold H and let go to draw them up on the ground you look at (a gold marker and each man's place show first).
 
+**War at sea** (QUICK BATTLE, SEA FIGHT): you sail your flagship, hook a foe and board her; from above (Tab) you order
+ships to board, ram, shoot, burn, pass close, hold or flee, and may post them to the van, a wing or the reserve. The screen
+is kept bare; hold Alt for the numbers. Hurts show on the ships: stove-in planking, torn sails, a list, then she goes down
+by the bow. Deck engines shoot only while a man stands to them; stand to one yourself to aim it where you face.
+
 **Command view** (Tab; the battle runs at its own speed: Space pauses, `[` `]` or the bars on the plate at the bottom pick x0.25 to x3).
 Your captain keeps his guard while you are away (he blocks, he never strikes), and his plate at the bottom left turns red
 when blows come at him; FIGHT on it (or Tab) steps back into him, a click on his picture looks at him.

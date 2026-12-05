@@ -280,6 +280,7 @@ sealed partial class BattleScreen
         if (float.TryParse((Environment.GetEnvironmentVariable("IRONFIELD_WEATHER") ?? "").Split(',')[0], System.Globalization.CultureInfo.InvariantCulture, out var hour)) cfg.Hour = hour;
         if (Environment.GetEnvironmentVariable("IRONFIELD_FLEETS")?.Split(',') is { Length: 2 } two)
             (cfg.Player.Fleet, cfg.Enemy.Fleet) = (int.Parse(two[0]), int.Parse(two[1]));
+        if (Environment.GetEnvironmentVariable("IRONFIELD_WEATHER")?.Split(',') is { Length: > 1 } sky && sky[1] != "0") cfg.WeatherKind = 2; // rain: the storm
         if (Enum.TryParse<SeaField>(Environment.GetEnvironmentVariable("IRONFIELD_WATER"), out var water)) cfg.Water = water;
         BeginQuickBattle(cfg);
     }

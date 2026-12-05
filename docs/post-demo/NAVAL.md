@@ -362,8 +362,7 @@ off; agreed order: motion and camera with ramming first, then one-key boarding, 
 
 Still to do from that agreement: one-key boarding; ship dial and target marker. After those: a manned ballista, ship models.
 
-**Left out of NV4:** squadrons with posts (use multi-select and number groups); manning an engine (engines still fire by
-themselves); a drawn firing arc (a range circle is drawn); shields on the rail; the camera setting that damps the roll.
+Squadrons, crewed deck engines, castle decks, shores and the steady camera came with the finishing pass below.
 
 **Boarder and defender (owner, 2026-12-04).** Both crews used to charge. The ship whose hooks or ram caught the other is
 the boarder (`Plank.By`, `Aggressor`): her people gather at the rail for `RailMuster` seconds, then go over. The caught ship
@@ -398,8 +397,8 @@ ran out the clock, so it was left out. Test `SeaSideBoards`.
 
 **Built (2026-12-04): sea water and sky.** The swell mesh (`BattleScreen.Sea.cs` `BuildSeaWater`) is drawn by the world's
 water branch (`Shaders/world.glsl`), tagged by UV x = 4.9, and again in the men's depth pass; `World.DrawSky` draws the sky
-and aims the sun shafts. Foam on crests comes from vertex alpha. Shots take the hour from `IRONFIELD_WEATHER`. Still to do:
-sails, wake and damage looks, sound. The sky's far ranges also stand round the open sea.
+and aims the sun shafts. Foam on crests comes from vertex alpha. Shots take the hour (and `,1` for rain) from
+`IRONFIELD_WEATHER`, the water from `IRONFIELD_WATER`. The sky's far ranges also stand round the open sea.
 
 **Style (owner, 2026-12-04):** chunky and heroic with a touch of fantasy: thick timber, big prows and figureheads, boarding
 bridges. **Layout for boarding:** an open flat waist, a gate about 3.2 m wide in each bulwark where the plank or bridge falls,
@@ -463,7 +462,9 @@ tumble, splash down and float 6-11 s, camera kick on your own ship. Test `SeaKno
 
 ### Finishing NV0-NV5 (owner, 2026-12-05: "finish up to NV5")
 
-Tick each when built, tested, looked at and committed.
+Done 2026-12-05. Light-coated men also go over the side from a ship more than half sunk. Still not there: oars knocked off
+stay on the hull model (only the broken shafts fly and float); no company or order uses a man's kit by choice; nobody
+fights from a mast; the realms' fleets other than Brevon have no raised decks.
 
 - [x] Sail devices (the company's arms), figureheads (her banner's finial), torn sails, night lanterns
 - [x] List by damage, sinking by the bow (`Vessel.Ride`, test `SeaListsAndSinks`)

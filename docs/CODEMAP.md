@@ -225,8 +225,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Fight** (struct, L7)
 - **Battle** (class, L10): FightOf:15
 
-## BattleFire.cs (66 lines)
-- **Battle** (class, L6): Burning:10, Founder:35, Rakes:49, ShotAtSea:52, SeaMorale:61
+## BattleFire.cs (70 lines)
+- **Battle** (class, L6): Burning:10, Founder:35, Rakes:53, ShotAtSea:56, SeaMorale:65
 
 ## BattleFirstFight.cs (167 lines)
 - **FirstFight** (class, L9): FirstFight:38, Prepare:49, Update:73, Spare:83, Met:91, Posted:104, Stage:112, Next:124, Put:149, Clear:152, Warband:160
@@ -436,7 +436,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Sails.cs (261 lines)
 - **BattleScreen** (class, L7): Rig3D:22, Square:75, Lateen:114, SailFaces:143, SailDevice:163, Figurehead:193, Lantern:212, LanternAt:221, Cloth3D:228, Spar:241
 
-## BattleScreen.Sea.cs (286 lines)
+## BattleScreen.Sea.cs (287 lines)
 - **BattleScreen** (class, L7): BuildSeaWater:16, DrawSeaWater:56, DrawSea3D:69, InView:86, Hulls3D:92, Hull3D:109, Scars3D:126, Stairs3D:178, Flight:184, DrawMounts:216, OarBeat:255, SeaClose:268, SeaScene:277
 
 ## BattleScreen.SeaFx.cs (242 lines)

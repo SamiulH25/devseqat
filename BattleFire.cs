@@ -37,6 +37,10 @@ public partial class Battle
         if (v.Sunk) return;
         v.Sinking += dt;
         v.DeckY = v.Def.Deck * (1 - MathF.Min(1, v.Sinking / SinkTime));
+        // once she is half under, those in light coats go over the side one by one rather than wait for the end
+        if (v.Sinking > SinkTime / 2 && v.Sinking < SinkTime && tick % 30 == 0
+            && Units.FirstOrDefault(u => u.Active && u.Vessel == v && !u.IsPlayer && u.Type.Coat is not (CoatKind.Mail or CoatKind.Scale or CoatKind.Plate)) is { } jumper)
+            LoseOverboard(jumper);
         if (v.Sinking < SinkTime) return;
         v.Sunk = true;
         v.Speed = 0;
