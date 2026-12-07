@@ -237,6 +237,8 @@ sealed partial class Puppet
         var (idle, raise, strike) = grip is Grip.Thrown
             ? Keys(Weapons.Of(t.Look.Weapon).Has("swung") ? Grip.One : Grip.Pole, u.Swing, u.Mounted, true, backhand)
             : Keys(grip, u.Swing, u.Mounted, t.HasShield, backhand);
+        bool knife = Weapons.Of(t.Look.Weapon).Has("knife");
+        if (knife && !u.Mounted) { idle = new Key(40, 16, 24, 0.62f); leanZ += 9; } // low and forward, the point at the other man
         idle = idle with { Alpha = idle.Alpha + (phase - 0.5f) * 14 + MathF.Sin(now * 0.4f + phase * 11) * 3 }; // each man rests his weapon his own way
         var arm = idle;
         bool shield = false;

@@ -2484,6 +2484,34 @@
       "text": "Dark lacquered iron lamellar plates laced with brass cord."
     },
     {
+      "id": "knife",
+      "slot": "weapon",
+      "hits": "cut",
+      "name": "Long Knife",
+      "troop": true,
+      "cost": 60,
+      "look": "knife",
+      "damage": 25,
+      "reach": 1.7,
+      "windup": 0.28,
+      "recover": 0.36,
+      "text": "Short and very quick. Little use against good armour."
+    },
+    {
+      "id": "knife_pair",
+      "slot": "weapon",
+      "hits": "cut",
+      "name": "Paired Knives",
+      "troop": true,
+      "cost": 130,
+      "look": "knife_pair",
+      "damage": 25,
+      "reach": 1.7,
+      "windup": 0.22,
+      "recover": 0.28,
+      "text": "A blade in each hand. Quicker still, and no shield."
+    },
+    {
       "id": "schiavona",
       "slot": "weapon",
       "hits": "cut",

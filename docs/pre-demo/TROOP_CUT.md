@@ -32,7 +32,12 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
 
 ## Asset list
 
-Still not built: pack beast with a crew platform; knife and two-weapon poses; outlaw traits and regional weapon variants.
+Still not built: pack beast with a crew platform; outlaw traits and regional weapon variants.
+
+Built: knives and paired knives (`knife`, `knife_pair` in weapons.json and gear.json; tags `knife`: a low forward guard,
+`paired`: a second blade in the left hand, drawn only). Bravos carry knife and buckler; Knife Duellists, Masked Blades and
+Glass Knives carry a pair and no shield. Very quick, short, cut only, so poor against mail and plate. The left blade never
+strikes on screen.
 
 Built: boar and bear tack (saddle, cloth in the side's colour, straps; spiked bear collar; head plate from tier IV), and
 The boar (wild and ridden) and the

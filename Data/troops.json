@@ -10037,7 +10037,7 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "buckler",
-        "weapon": "sword"
+        "weapon": "knife"
       }
     },
     {
@@ -10058,8 +10058,8 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "buckler",
-        "weapon": "schiavona"
+        "shield": "none",
+        "weapon": "knife_pair"
       }
     },
     {
@@ -10078,8 +10078,8 @@
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "buckler",
-        "weapon": "longsword_estoc"
+        "shield": "none",
+        "weapon": "knife_pair"
       }
     },
     {
@@ -10533,8 +10533,8 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "dhal",
-        "weapon": "scimitar"
+        "shield": "none",
+        "weapon": "knife_pair"
       }
     },
     {

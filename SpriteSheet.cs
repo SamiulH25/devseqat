@@ -26,7 +26,7 @@ public sealed partial class SpriteSheet
         ["sword"] = 0.20f, ["sword_viking"] = 0.20f, ["sword_knightly"] = 0.20f, ["schiavona"] = 0.20f, ["longsword"] = 0.19f, ["longsword_estoc"] = 0.19f, ["longsword_gilded"] = 0.19f, ["axe"] = 0.2f, ["axe_bearded"] = 0.2f, ["spear"] = 0.3f, ["spear_winged"] = 0.3f, ["marsh_fork"] = 0.32f, ["pike"] = 0.3f, ["lance"] = 0.3f, ["pennonlance"] = 0.3f, ["stradiot_lance"] = 0.3f,
         ["bow"] = 0.5f, ["bow_horn"] = 0.5f, ["longbow"] = 0.5f, ["recurve"] = 0.5f, ["crossbow"] = 0.55f, ["crossbow_heavy"] = 0.55f, ["arbalest"] = 0.55f, ["greatsword"] = 0.22f, ["greatsword_claymore"] = 0.22f, ["flamberge"] = 0.22f, ["kriegsmesser"] = 0.22f,
         ["daneaxe"] = 0.3f, ["daneaxe_bearded"] = 0.3f, ["bardiche"] = 0.3f, ["club"] = 0.22f, ["staff"] = 0.55f, ["mace"] = 0.2f, ["morningstar"] = 0.2f,
-        ["halberd"] = 0.35f, ["billhook"] = 0.35f, ["glaive"] = 0.35f, ["atgeir"] = 0.35f, ["boar_spear"] = 0.32f, ["poleaxe"] = 0.35f, ["lucerne_hammer"] = 0.35f, ["goedendag"] = 0.32f, ["partisan"] = 0.35f, ["boarding_axe"] = 0.2f, ["throwing_axe"] = 0.25f, ["tabarzin"] = 0.2f, ["cane_lance"] = 0.3f, ["hooked_lance"] = 0.3f, ["shestoper"] = 0.2f, ["javelin"] = 0.45f, ["jarid"] = 0.45f, ["firepot"] = 0.3f, ["net"] = 0.2f, ["harpoon"] = 0.45f, ["sling"] = 0.1f, ["scimitar"] = 0.19f, ["steppe_sabre"] = 0.19f, ["falchion"] = 0.19f, ["warhammer"] = 0.3f, ["great_maul"] = 0.32f,
+        ["halberd"] = 0.35f, ["billhook"] = 0.35f, ["glaive"] = 0.35f, ["atgeir"] = 0.35f, ["boar_spear"] = 0.32f, ["poleaxe"] = 0.35f, ["lucerne_hammer"] = 0.35f, ["goedendag"] = 0.32f, ["partisan"] = 0.35f, ["boarding_axe"] = 0.2f, ["throwing_axe"] = 0.25f, ["tabarzin"] = 0.2f, ["cane_lance"] = 0.3f, ["hooked_lance"] = 0.3f, ["shestoper"] = 0.2f, ["javelin"] = 0.45f, ["jarid"] = 0.45f, ["firepot"] = 0.3f, ["net"] = 0.2f, ["harpoon"] = 0.45f, ["sling"] = 0.1f, ["scimitar"] = 0.19f, ["knife"] = 0.25f, ["knife_pair"] = 0.25f, ["steppe_sabre"] = 0.19f, ["falchion"] = 0.19f, ["warhammer"] = 0.3f, ["great_maul"] = 0.32f,
     };
 
     static readonly string[] Views = { "f", "s", "b" };
@@ -1724,6 +1724,14 @@ public sealed partial class SpriteSheet
                 for (int y = 4; y < 20; y++) { c.Set(2 - (19 - y) / 8, y, leather, 0.2f); c.Set(3 + (19 - y) / 8, y, leather, 0.4f); }
                 c.Ellipse(3, 2.6f, 2.4f, 2.2f, leather);
                 c.Set(3, 3, Mat.Flat(new Color(150, 146, 136)));
+                return c;
+            }
+            case "knife": case "knife_pair":
+            {
+                var c = new Canvas(8, 20);
+                c.Rect(3, 1, 5, 12, steel);
+                c.Rect(1, 12, 7, 14, brass);
+                c.Rect(3, 14, 5, 19, wood);
                 return c;
             }
             case "scimitar": return Scimitar();

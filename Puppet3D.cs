@@ -1097,6 +1097,7 @@ sealed partial class Puppet3D
         if (shieldArm && !p.ShieldUp && u.Action == UnitAction.Active)
             offHand += RotY(new Vector3(-0.09f, 0.05f, -0.14f) * MathF.Sin(Motion.Strike(u) * MathF.PI), twist);
         offHand += p.TwoHand && p.Armed ? carried : offCarried;
+        if (p.Armed && !u.Mounted && Weapons.Of(u.Type.Look.Weapon).Has("paired")) offHand = TorsoPoint(new Vector3(-0.24f, 1.06f, 0.32f));
         DrawArm(-1, offHand, offPole);
 
         if (!p.Armed) return true; // routed man has thrown away his weapon and shield
@@ -1155,6 +1156,12 @@ sealed partial class Puppet3D
             Vector3 edgeHint = MovedDir(MEdge, Puppet.EdgeOf(u, p, phase, lm.BladeReach));
             Bloodied(body?.BladeGore ?? 0);
             EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
+            if (Weapons.Of(u.Type.Look.Weapon).Has("paired"))
+            {
+                // The second knife, point forward in the left hand. shortcut: it guards and never strikes, give it its own keys if that reads as idle.
+                var leftDir = RotY(Vector3.Normalize(new Vector3(-0.08f, 0.22f, 1f)), twist);
+                EmitWeapon(lm.Weapon, offHand, leftDir, -Vector3.UnitY, lm.WeaponEdgeZ);
+            }
             Unbloodied();
 
             // Crisp 3D steel slash-arc ribbons (CR6: driven directly by UnitAction.Active SwingProgress 0..1).

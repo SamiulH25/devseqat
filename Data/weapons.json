@@ -80,6 +80,9 @@
     { "id": "sword", "styleShield": "Bash", "styleMounted": "CutWheel", "tags": ["shieldsword"], "active": 0.13, "kin": "hand", "recipe": ["grip_short", "guard_cross", "blade_arming", "pommel_disc"] },
     { "id": "sword_viking", "styleShield": "Bash", "styleMounted": "CutWheel", "tags": ["shieldsword"], "active": 0.13, "kin": "hand", "recipe": ["grip_short", "guard_cross", "blade_viking", "pommel_lobed"] },
     { "id": "sword_knightly", "styleShield": "Bash", "styleMounted": "CutWheel", "tags": ["shieldsword"], "active": 0.13, "kin": "hand", "recipe": ["grip_short", "guard_curved", "blade_tapered", "pommel_stopper"] },
+    // short blades (tag knife: a low forward guard; paired: a second one in the left hand, drawn only)
+    { "id": "knife", "tags": ["knife"], "active": 0.1, "recipe": ["grip_short", "guard_cross*0.6", "blade_arming*0.45", "pommel_disc*0.8"] },
+    { "id": "knife_pair", "tags": ["knife", "paired"], "active": 0.1, "recipe": ["grip_short", "guard_curved*0.7", "blade_tapered*0.45", "pommel_stopper*0.8"] },
     { "id": "schiavona", "styleShield": "Bash", "styleMounted": "CutWheel", "recipe": ["grip_short", "guard_ring", "blade_broad", "pommel_stopper"] },
     { "id": "longsword", "style": "Sweep", "styleShield": "Riposte", "passives": ["fearsome", "tireless"], "tags": ["longblade", "shieldsword"], "kin": "longsword", "passivesUnshielded": true, "recipe": ["grip_long", "guard_cross", "blade_long", "pommel_stopper"] },
     { "id": "longsword_estoc", "style": "Sweep", "styleShield": "Riposte", "tags": ["longblade"], "kin": "longsword", "recipe": ["grip_long", "guard_curved", "blade_long_taper", "pommel_stopper"] },
