@@ -1703,7 +1703,7 @@ sealed partial class Puppet3D
     }
 
     /// Crisp 3D arrow, crossbow bolt, or javelin in flight or embedded in the terrain on the unified pixel grid.
-    public void DrawMissile(Vector3 head, Vector3 tail, Grip kind, int palette)
+    public void DrawMissile(Vector3 head, Vector3 tail, Grip kind, int palette, string weapon = "", float spin = 0)
     {
         var diff = head - tail;
         float len = diff.Length();
@@ -1712,12 +1712,18 @@ sealed partial class Puppet3D
         UnitMatTable.Fill(palIdx, -1, 0, false, Color.White, palCols); palDirty = true;
         WorldFrame(tail);
         var dir = diff / len;
-        if (kind == Grip.Thrown && kit.Javelin.Length > 0)
+        if (weapon == "firepot" && kit.FirePot.Length > 0) // it tumbles end over end
+            EmitDir(kit.FirePot, dir * (len * 0.5f), Vector3.Normalize(new Vector3(MathF.Cos(spin), MathF.Sin(spin), MathF.Sin(spin * 0.7f))), 1.5f, 1.5f, 1.5f);
+        else if (weapon == "net" && kit.Net.Length > 0) // it opens as it flies
+            EmitDir(kit.Net, dir * (len * 0.5f), Vector3.Normalize(new Vector3(MathF.Cos(spin) * 0.25f, 1, MathF.Sin(spin) * 0.25f)), 1.2f, 1.2f, 1.2f);
+        else if (weapon == "harpoon" && kit.Harpoon.Length > 0)
+            EmitDir(kit.Harpoon, dir * (len * 0.42f), dir, 1.1f, len / 1.35f, 1.1f);
+        else if (kind == Grip.Thrown && kit.Javelin.Length > 0)
             EmitDir(kit.Javelin, dir * (len * 0.42f), dir, 1.05f, len / 1.30f, 1.05f);
-        else if (kit.Arrow.Length > 0)
+        else
         {
-            float thick = kind == Grip.Crossbow ? 1.25f : 1.0f;
-            EmitDir(kit.Arrow, Vector3.Zero, dir, thick, len / 0.74f, thick);
+            var mesh = kind == Grip.Crossbow && kit.Bolt.Length > 0 ? kit.Bolt : kit.Arrow;
+            if (mesh.Length > 0) EmitDir(mesh, Vector3.Zero, dir, 1.15f, len / 0.76f, 1.15f);
         }
     }
 

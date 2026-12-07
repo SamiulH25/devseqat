@@ -229,7 +229,7 @@ sealed partial class Puppet
             if (u.Mounted) leanZ -= 9 * MathF.Max(0, -MathF.Cos(MathHelper.WrapAngle(u.ViewFacing - u.ViewHeading))); // shooting back over the horse's tail, he sits back
             bool kneel = FrontOfShooters(u, moving);
             if (u.Action == UnitAction.Recover) return new Pose(leg, 100, 0, 0, 92, false, true, leanX, leanZ - 2, bob, 0) { Kneel = kneel }; // the release: the hand flies back
-            float draw = u.IsPlayer ? Ease.Out(u.Charge) : Ease.InOut(1 - u.Cooldown / 1.1f);
+            float draw = u.IsPlayer ? Ease.Out(u.Charge) : Ease.InOut(u.Pull);
             return new Pose(leg, 62 + 28 * draw, 0, 0, 88, false, true, leanX, leanZ - 3 * draw, bob, draw) { Kneel = kneel };
         }
         bool two = TwoHanded(grip, t.HasShield, u.Mounted);

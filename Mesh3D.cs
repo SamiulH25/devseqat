@@ -67,6 +67,7 @@ sealed partial class MeshKit3D
     // Pre-cached common, mount, beast, prop, emblem, and LOD parts (zero dictionary lookups in hot loop).
     public Vert[] Plume = Array.Empty<Vert>(), Cape = Array.Empty<Vert>(), Bow = Array.Empty<Vert>();
     public Vert[] Quiver = Array.Empty<Vert>(), Arrow = Array.Empty<Vert>(), Javelin = Array.Empty<Vert>();
+    public Vert[] Bolt = Array.Empty<Vert>(), FirePot = Array.Empty<Vert>(), Net = Array.Empty<Vert>(), Harpoon = Array.Empty<Vert>();
     public Vert[] WebSnare = Array.Empty<Vert>(), BannerPole = Array.Empty<Vert>();
     public Vert[][] Emblems = Array.Empty<Vert[]>();
     public Vert[] HorseBody = Array.Empty<Vert>(), HorseBodyBarded = Array.Empty<Vert>(), HorseBodyHalf = Array.Empty<Vert>(), HorseBodyScale = Array.Empty<Vert>(), HorseBodyFur = Array.Empty<Vert>();
@@ -185,13 +186,23 @@ sealed partial class MeshKit3D
         }
     }
 
+    /// Missiles and thrown gear made in Blender (tools/blender/war_assets.py), laid over the unit pack.
+    void ReadWar(string packPath)
+    {
+        string path = Path.Combine(Path.GetDirectoryName(packPath)!, "war.bin");
+        if (!File.Exists(path)) path = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", "war.bin");
+        if (File.Exists(path)) ReadParts(path);
+    }
+
     public static MeshKit3D Load(string path)
     {
         var kit = new MeshKit3D();
         kit.ReadParts(path);
+        kit.ReadWar(path);
         kit.ComposeWeapons(path);
         kit.Plume = kit.Get("plume"); kit.Cape = kit.Get("cape"); kit.Bow = kit.Get("weapon_bow");
         kit.Quiver = kit.Get("quiver"); kit.Arrow = kit.Get("weapon_arrow"); kit.Javelin = kit.Get("weapon_javelin");
+        kit.Bolt = kit.Get("weapon_bolt"); kit.FirePot = kit.Get("weapon_firepot"); kit.Net = kit.Get("missile_net"); kit.Harpoon = kit.Get("weapon_harpoon");
         kit.WebSnare = kit.Get("web_snare"); kit.BannerPole = kit.Get("banner_pole");
         kit.Emblems = new Vert[9][];
         kit.Emblems[(int)Emblem.Chevron] = kit.Get("emblem_chevron");
@@ -672,6 +683,9 @@ sealed partial class MeshKit3D
         "lance" or "pennonlance" => "weapon_lance",
         "pike" => "weapon_pike",
         "jarid" => "weapon_jarid",
+        "firepot" => "weapon_firepot",
+        "net" => "weapon_net",
+        "harpoon" => "weapon_harpoon",
         "javelin" => "weapon_javelin",
         "marsh_fork" => "weapon_marsh_fork",
         "boar_spear" => "weapon_boar_spear",

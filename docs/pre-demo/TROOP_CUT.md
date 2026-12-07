@@ -23,7 +23,11 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
 - Outlaws: 88, a set of up to four lines for each realm's land, all trained from Cutthroats (`Campaign/Bandits.cs`
   `OutlawLines`). The kind of band (highwaymen, poachers, reivers, robbers) picks which lines lead; sea raiders use
   Brinemere's lines on any coast. The land is the province's present holder, so conquest changes its outlaws.
-  Lasso, harpoon, grapnel and fire pot men fight as javelin men.
+  Lasso, harpoon, grapnel and fire pot men throw their own gear (`BattleThrown.cs`, models
+  `tools/blender/war_assets.py`): a pot leaves burning ground that harms the foes standing in it, a net holds a man 2.5 s, a harpoon
+  drags him 1.5 m out of rank. Overlapping fires burn a man no faster than one.
+  A bow is now pulled for 1.2 s (longbow 1.5 s) before it looses, and bows and crossbows wait 1.4 s longer between shots,
+  about half the old rate.
 
 ## Left open
 

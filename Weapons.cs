@@ -51,7 +51,7 @@ public readonly record struct WeaponShape(float Tip, float Mass, float Inertia, 
 /// The weapon table, loaded once.
 public static class Weapons
 {
-    public static readonly string[] KnownTags = { "crushes", "longblade", "shieldsword", "cleaves", "blunt", "severs", "thuds", "heavyslash", "takes_pavise", "longbow", "swung" };
+    public static readonly string[] KnownTags = { "crushes", "longblade", "shieldsword", "cleaves", "blunt", "severs", "thuds", "heavyslash", "takes_pavise", "longbow", "swung", "burns", "snares", "hooks" };
     static readonly WeaponDef none = new();
     sealed class FileDto { public List<WeaponDef> Weapons = new(); public List<WeaponPart> Parts = new(); }
     public static readonly string[] Slots = { "grip", "haft", "stock", "guard", "blade", "head", "limb", "string", "pommel", "butt" };

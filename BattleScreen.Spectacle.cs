@@ -185,6 +185,8 @@ partial class BattleScreen
     void LightsFx()
     {
         glows.Clear(); // asked anew each frame
+        foreach (var f in battle.Blazes) // a burning patch lights the men round it; a fresh one flashes
+            AddGlow(f.Pos, 1.1f, new Color(255, 136, 52), (f.Until - battle.Time > Battle.BlazeTime - 0.25f ? 1.4f : 0.45f) * (0.85f + 0.15f * MathF.Sin(realTime * 17 + f.Pos.X)), 6);
         GatherLights();
         SiegeLights();
         float t = battle.Time;

@@ -185,6 +185,45 @@ public static partial class SelfTest
     }
 
     /// Javelin men throw what they carry as the foe comes on, then close with the last one in hand (docs/archive/ANIMATION_ROSTER.md R1).
+    /// An archer pulls before he looses, and shoots no faster than one arrow in three seconds.
+    static void ArchersDraw()
+    {
+        var b = Battle.Empty(5);
+        var bows = b.AddSquad(0, Troops.Get("poachers"), 6, Vector2.Zero, 6, Vector2.UnitY);
+        b.AddSquad(1, Troops.Get("brigands"), 6, new Vector2(0, 30), 6, -Vector2.UnitY);
+        var man = bows.Units[0];
+        int ammo = man.Ammo, shots = 0;
+        float first = -1, pulled = 0;
+        for (int i = 0; i < 60 * 12; i++)
+        {
+            b.Update(1 / 60f);
+            pulled = MathF.Max(pulled, man.Pull);
+            if (man.Ammo < ammo) { shots++; ammo = man.Ammo; if (first < 0) first = b.Time; }
+        }
+        Check(pulled > 0.8f && first >= 1.1f, $"he pulls the string before the first arrow (loosed at {first:0.0} s)");
+        Check(shots is >= 1 and <= 4, $"no faster than an arrow in three seconds ({shots} in 12 s)");
+    }
+
+    /// Thrown gear does more than wound: pots leave fire, nets hold, harpoons drag.
+    static void ThrownGear()
+    {
+        foreach (var (id, tag) in new[] { ("naffatun", "burns"), ("lasso_men", "snares"), ("harpoon_masters", "hooks") })
+        {
+            var b = Battle.Empty(9);
+            var us = b.AddSquad(0, Troops.Get(id), 8, Vector2.Zero, 8, Vector2.UnitY);
+            var them = b.AddSquad(1, Troops.Get("brigands"), 12, new Vector2(0, 11), 6, -Vector2.UnitY);
+            Check(Battle.Throws(us.Units[0], tag), $"{id} throws what {tag}");
+            bool seen = false;
+            for (int i = 0; i < 60 * 10 && !seen; i++)
+            {
+                b.Update(1 / 60f);
+                seen = tag == "burns" ? b.Blazes.Count > 0
+                    : them.Units.Any(u => u.Action == UnitAction.Stagger && u.ActionTimer > (tag == "snares" ? 1.5f : 0.4f));
+            }
+            Check(seen, $"{id}: the throw takes effect");
+        }
+    }
+
     static void Javelins()
     {
         var b = Battle.Empty(3);

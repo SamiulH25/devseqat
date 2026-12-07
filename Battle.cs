@@ -474,6 +474,7 @@ public sealed partial class Battle
             float couchTarget = u.Couched ? 1f : 0f;
             if (u.CouchBlend != couchTarget) u.CouchBlend = Approach(u.CouchBlend, couchTarget, (u.Couched ? 1f / 0.28f : 1f / 0.32f) * dt);
             TickAction(u, dt);
+            if (u.Pull > 0 && Time - u.PullHeld > 0.2f) u.Pull = 0; // lost his mark: the string goes slack
             Tire(u, dt);
             if (u.Type.Has("regen")) Regen(u, dt);
             if (u.Poison > 0 || u.Type.Wild) UpdateBeast(u, dt); // poison, webs, flight (BattleMonsters.cs)
@@ -486,6 +487,7 @@ public sealed partial class Battle
         Mark(6);
         UpdateChampion(dt);
         UpdateArrows(dt);
+        UpdateBlazes();
         UpdateEngines(dt); // engines of war (BattleEngines.cs)
         Mark(7);
         UpdateMorale(dt);

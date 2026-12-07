@@ -972,10 +972,33 @@ public partial class Battle
         else if (t.IsLeader) Log(t.Type.Wild ? $"The {t.Type.Name.ToLowerInvariant()} is slain!" : "The enemy captain is slain!");
     }
 
+    /// Seconds to pull a bow to the cheek; a heavier bow takes longer. Everything else looses as soon as it is ready.
+    internal static float DrawTime(Unit u) => Look.GripOf(u.Type.Look.Weapon) != Grip.Bow ? 0
+        : (Weapons.Of(u.Type.Look.Weapon).Tags.Contains("longbow") ? 1.5f : 1.2f) * u.Type.Reload * StyleReload(u);
+    /// Extra seconds between a bow or crossbow's shots, to nock or span.
+    const float NockTime = 1.4f;
+
+    /// A man ready to shoot: he pulls the string while he keeps his mark, and looses at full draw. True once loosed.
+    bool DrawAndShoot(Unit u, Unit t)
+    {
+        float need = DrawTime(u);
+        if (need > 0)
+        {
+            if (Time - u.PullHeld > 0.2f) u.PullSince = Time; // he had let it down
+            u.PullHeld = Time;
+            u.Pull = MathF.Min(1, (Time - u.PullSince) / need);
+            if (u.Pull < 1) return false;
+            u.Pull = 0;
+            u.PullHeld = -1;
+        }
+        Shoot(u, t);
+        return true;
+    }
+
     void Shoot(Unit u, Unit t)
     {
         if (u.Squad != null) u.Squad.LoosedAt = Time;
-        u.Cooldown = (u.Type.Windup + u.Type.Recover + 0.8f + rng.NextSingle() * 0.8f) * u.Type.Reload * StyleReload(u) * (1 + u.Mods.Reload); // a crossbow takes long to span
+        u.Cooldown = (u.Type.Windup + u.Type.Recover + 0.8f + (Look.GripOf(u.Type.Look.Weapon) is Grip.Bow or Grip.Crossbow ? NockTime : 0) + rng.NextSingle() * 0.8f) * u.Type.Reload * StyleReload(u) * (1 + u.Mods.Reload); // a crossbow takes long to span
         float spread = (u.Squad?.Company?.Has("Sharpshooter") == true ? 0.65f : 1) * MathF.Max(0.2f, 1 + u.Mods.Spread); // steady aim
         if (MirageFor(u) is { } m) { Loose(u, m.Pos, null, u.Type.Damage, spread); return; } // a mirage draws their arrows (MA8)
         Loose(u, t.Pos, t, u.Type.Damage, spread);
@@ -1055,7 +1078,7 @@ public partial class Battle
             p.Pos += p.Vel * dt;
             var flat = new Vector2(p.Pos.X, p.Pos.Z);
             float ground = Terrain.Height(flat);
-            if (p.Pos.Y <= ground) { p.Pos.Y = ground; p.Stuck = 0; continue; }
+            if (p.Pos.Y <= ground) { p.Pos.Y = ground; p.Stuck = 0; Burst(p); continue; }
             if (flyers && FlyerHit(flat, p.Pos.Y - ground, p.Shooter.Team) is Unit flier) { Hit(p.Shooter, flier, p.Damage, true); Arrows.RemoveAt(i); continue; } // a wyvern taken in the air
             if (MathF.Min(prevY, p.Pos.Y) > ground + 2.9f) continue;
             if (Covered(from, flat, p.Pos.Y - ground)) { p.Pos.Y = MathF.Max(ground, p.Pos.Y - 0.5f); p.Stuck = 0; continue; } // into a tree or a hedge
@@ -1074,6 +1097,8 @@ public partial class Battle
                 if (t.Mounted && hitH < 1.38f)
                 {
                     HitHorse(t, p.Damage * p.Shooter.Type.VsMounted * (p.Shooter.Squad?.Company?.VsMounted ?? 1f) * HorseArrow, p.Shooter);
+                    Burst(p);
+                    Snare(p, t);
                     Arrows.RemoveAt(i);
                     break;
                 }
@@ -1082,6 +1107,8 @@ public partial class Battle
                 bool plunge = Vector2.DistanceSquared(p.Shooter.Pos, flat) > Plunging * Plunging * p.Shooter.Type.Range * p.Shooter.Type.Range;
                 if (headshot && p.Shooter.IsPlayer) PlayerHit = ("HEADSHOT!", Time);
                 Hit(p.Shooter, t, shotDmg, true, plunge: plunge, directRider: t.Mounted);
+                Burst(p);
+                Snare(p, t);
                 Arrows.RemoveAt(i);
                 break;
             }

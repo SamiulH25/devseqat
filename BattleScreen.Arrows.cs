@@ -10,7 +10,7 @@ namespace Ironfield;
 sealed partial class BattleScreen
 {
     /// An arrow standing where it fell: the point in the ground, the way it came down, what it was and whose.
-    readonly record struct Landed(Vector3 At, Vector3 Dir, Grip Kind, int Palette, float Time);
+    readonly record struct Landed(Vector3 At, Vector3 Dir, Grip Kind, int Palette, float Time, string Weapon);
 
     readonly List<Landed> landed = new();
     readonly HashSet<Projectile> seenLanding = new();
@@ -20,9 +20,9 @@ sealed partial class BattleScreen
     const float LandedCell = 0.95f;
     /// Most arrows left standing in the ground, and the metres within which missiles are sprites rather than streaks.
     const int LandedCap = 1200;
-    const float SpriteNear = 35;
+    const float SpriteNear = 90;
 
-    void ResetArrows() { landed.Clear(); seenLanding.Clear(); landedIn.Clear(); }
+    void ResetArrows() { landed.Clear(); seenLanding.Clear(); landedIn.Clear(); burst.Clear(); }
 
     /// Each frame the battle runs: note arrows that have just come down (they stand there for the battle) and kick up the
     /// ground where they fell.
@@ -32,6 +32,7 @@ sealed partial class BattleScreen
         foreach (var a in battle.Arrows)
         {
             if (a.Stuck < 0 || a.Kind == Grip.Sling || !seenLanding.Add(a)) continue;
+            if (Battle.Throws(a.Shooter, "burns") || Battle.Throws(a.Shooter, "snares")) continue; // a pot breaks, a net lies flat
             var dir = a.Vel.LengthSquared() > 1e-4f ? Vector3.Normalize(a.Vel) : Vector3.Down;
             dir = Steep(dir); // it stands in the ground, leaning the way it came
             var cell = ((int)MathF.Floor(a.Pos.X / LandedCell), (int)MathF.Floor(a.Pos.Z / LandedCell));
@@ -39,7 +40,7 @@ sealed partial class BattleScreen
             if (n < LandedPerCell) // a thick fall reads as a thicket, not a mat
             {
                 landedIn[cell] = n + 1;
-                landed.Add(new Landed(a.Pos, dir, a.Kind, a.Shooter.Palette, battle.Time));
+                landed.Add(new Landed(a.Pos, dir, a.Kind, a.Shooter.Palette, battle.Time, a.Shooter.Type.Look.Weapon));
                 if (landed.Count > LandedCap) { var old = landed[0]; landed.RemoveAt(0); var oc = ((int)MathF.Floor(old.At.X / LandedCell), (int)MathF.Floor(old.At.Z / LandedCell)); landedIn[oc] = Math.Max(0, landedIn.GetValueOrDefault(oc) - 1); }
             }
             if (quality != Quality.Low) Puff(new Vector2(a.Pos.X, a.Pos.Z));
@@ -70,8 +71,8 @@ sealed partial class BattleScreen
     static (string Part, float Len, float Thick) MissileLook(Grip kind) => kind switch
     {
         Grip.Thrown => ("javelin", 1.3f, 0.34f),
-        Grip.Crossbow => ("arrow", 0.38f, 0.28f), // a short thick bolt
-        _ => ("arrow", 0.65f, 0.25f),
+        Grip.Crossbow => ("arrow", 0.6f, 0.34f), // a short thick bolt
+        _ => ("arrow", 0.95f, 0.3f),
     };
 
     /// Missiles near the camera as 3D meshes (3D pixel-art mode) or sprites (classic mode), in flight and standing.
@@ -85,7 +86,7 @@ sealed partial class BattleScreen
             if (a.Kind == Grip.Sling || a.Stuck >= 0 || Vector2.DistanceSquared(new Vector2(a.Pos.X, a.Pos.Z), eye2) > near2) continue;
             var dir = a.Vel.LengthSquared() > 1e-4f ? Vector3.Normalize(a.Vel) : Vector3.Down;
             var (part, len, thick) = MissileLook(a.Kind);
-            if (do3D && puppet3D != null) puppet3D.DrawMissile(a.Pos, a.Pos - dir * len, a.Kind, a.Shooter.Palette);
+            if (do3D && puppet3D != null) puppet3D.DrawMissile(a.Pos, a.Pos - dir * len, a.Kind, a.Shooter.Palette, a.Shooter.Type.Look.Weapon, battle.Time * 9);
             else puppet.Missile(a.Pos, a.Pos - dir * len, part, thick, Style.Sides[Math.Clamp(a.Shooter.Palette, 0, Style.Sides.Length - 1)].Cloth);
         }
         foreach (var l in landed)
@@ -94,7 +95,7 @@ sealed partial class BattleScreen
             var (part, len, thick) = MissileLook(l.Kind);
             float embed = 0.16f + Ease.Hash((int)(l.At.X * 197 + l.At.Z * 503)) * 0.22f;
             var head = l.At + l.Dir * embed; // the point sunk deep into the turf
-            if (do3D && puppet3D != null) puppet3D.DrawMissile(head, head - l.Dir * len, l.Kind, l.Palette);
+            if (do3D && puppet3D != null) puppet3D.DrawMissile(head, head - l.Dir * len, l.Kind, l.Palette, l.Weapon);
             else puppet.Missile(head, head - l.Dir * len, part, thick, Style.Sides[Math.Clamp(l.Palette, 0, Style.Sides.Length - 1)].Cloth);
         }
     }
@@ -117,8 +118,7 @@ sealed partial class BattleScreen
             bool sprite = Vector2.DistanceSquared(new Vector2(a.Pos.X, a.Pos.Z), eye2) <= near2;
             if (quality == Quality.Low) { Line(a.Pos, a.Pos - dir * len, ArrowColor); continue; }
             if (!sprite) { Line(a.Pos, a.Pos - dir * 0.14f, ArrowHead); Line(a.Pos - dir * 0.14f, a.Pos - dir * (len + 0.9f), ArrowStreak); } // far: a bright head and compact streak
-            else Line(a.Pos - dir * len, a.Pos - dir * (len + 0.35f), ArrowStreak); // subtle tail flicker behind near sprite arrows
-        }
+                    }
         foreach (var l in landed)
         {
             if (Vector2.DistanceSquared(new Vector2(l.At.X, l.At.Z), eye2) <= near2) continue;
@@ -130,6 +130,7 @@ sealed partial class BattleScreen
     /// Tapered alpha-blended volley ribbons & glowing fire-arrow trails (at dusk, night, or during sieges).
     void DrawArrowRibbons()
     {
+        BlazeFlames();
         if (quality == Quality.Low || battle.Arrows.Count == 0) return;
         bool flaming = battle.Options.Siege || battle.Weather.Hour < 6.5f || battle.Weather.Hour > 18.2f;
         var eye2 = new Vector2(eye.X, eye.Z);
@@ -152,10 +153,72 @@ sealed partial class BattleScreen
             }
             else
             {
-                var streak = new Color(236, 234, 222) * 0.36f;
-                BeamQuad(a.Pos - dir * 0.35f, a.Pos - dir * 2.1f, 0.045f, 0.008f, streak, Color.Transparent);
+                var streak = new Color(236, 234, 222) * 0.16f;
+                BeamQuad(a.Pos - dir * 1.0f, a.Pos - dir * 1.9f, 0.022f, 0.004f, streak, Color.Transparent);
             }
             if (++drawn >= 160) break;
+        }
+    }
+
+    readonly HashSet<Battle.Blaze> burst = new();
+
+    /// A fire pot: the shatter and fireball the moment it breaks, then flames, embers and smoke while the ground burns.
+    void BlazeFx(float dt)
+    {
+        foreach (var f in battle.Blazes)
+        {
+            float near = Vector2.Distance(f.Pos, new Vector2(eye.X, eye.Z));
+            if (burst.Add(f)) Explode(f.Pos, near);
+            float left = Math.Clamp((f.Until - battle.Time) / 2f, 0, 1); // it dies down over the last two seconds
+            if (near < 70) Shimmer(0.35f * left);
+            if (fx.NextSingle() < dt * 14 * left) Spray(f.Pos + Jitter(1.6f), 0.7f, 1, new Color(255, 214, 110), 2.4f, 1.1f, 0.07f, true, 0, -1.6f); // embers
+            if (fx.NextSingle() < dt * 7) Spray(f.Pos + Jitter(1.1f), 1.7f, 1, new Color(50, 44, 40), 0.5f, 2.8f, 0.55f, false, 0.7f, -1.7f); // smoke
+        }
+        if (burst.Count > 200) burst.RemoveWhere(f => !battle.Blazes.Contains(f));
+    }
+
+    void Explode(Vector2 at, float near)
+    {
+        Spray(at, 0.4f, 30, new Color(255, 236, 170), 4.5f, 0.3f, 0.09f, true, 0.3f);           // sparks off the break
+        Spray(at, 0.5f, 40, new Color(255, 136, 30), 6f, 0.55f, 0.11f, true, 0.1f, 4f);          // burning oil thrown out
+        Spray(at, 0.4f, 18, new Color(120, 66, 38), 6.5f, 0.9f, 0.06f, true, 0, 9f);             // shards of the pot
+        Spray(at, 1.2f, 7, new Color(44, 38, 34), 1.4f, 2.2f, 0.4f, false, 0.9f, -1.3f);         // the black puff after
+        AddScar(at, 3.2f + fx.NextSingle(), ScarKind.Scorch);
+        AddRipple(at, 0.3f, Battle.BlazeRadius * 1.7f, 0.4f, new Color(255, 180, 70), 0.5f);
+        AddAwe(at, Battle.BlazeRadius * 2.2f, 0.8f);
+        if (near < 60) { Flash(0.12f); Kick(0.14f); }
+    }
+
+    /// The burning ground itself: tongues of flame in three skins (red, orange, a yellow core), each flickering on its own
+    /// beat; in the first moments they stand twice as high and wide, the burst of the pot.
+    void BlazeFlames()
+    {
+        var side = new Vector3(view.M11, view.M21, view.M31);
+        foreach (var f in battle.Blazes)
+        {
+            float age = battle.Time - (f.Until - Battle.BlazeTime), left = Math.Clamp((f.Until - battle.Time) / 1.8f, 0, 1);
+            float burstK = Math.Clamp(1 - age / 0.4f, 0, 1);
+            int seed = (int)(f.Pos.X * 131 + f.Pos.Y * 977);
+            for (int i = 0; i < 13; i++)
+            {
+                float h1 = Ease.Hash(seed + i * 7), h2 = Ease.Hash(seed + i * 7 + 3), a = i * 2.4f;
+                float r = MathF.Sqrt((i + 0.5f) / 13f) * Battle.BlazeRadius * 0.82f * (1 - burstK * 0.4f);
+                var at = f.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
+                var foot = new Vector3(at.X, battle.Terrain.Height(at) + 0.02f, at.Y);
+                float beat = realTime * (7 + h1 * 5) + h2 * MathF.Tau;
+                float tall = (0.75f + h1 * 0.8f) * (1.25f - r / Battle.BlazeRadius * 0.55f) * (0.78f + 0.22f * MathF.Sin(beat)) * left * (1 + burstK * 1.5f);
+                float wide = (0.34f + h2 * 0.2f) * (0.4f + 0.6f * left) * (1 + burstK);
+                var sway = side * (MathF.Sin(beat * 0.6f) * 0.16f);
+                void Tongue(float h, float w, Color low, Color tip)
+                {
+                    var mid = foot + Vector3.Up * (tall * h * 0.45f) + sway * 0.4f;
+                    BeamQuad(foot, mid, wide * w * 0.55f, wide * w, low, low);
+                    BeamQuad(mid, foot + Vector3.Up * (tall * h) + sway, wide * w, 0.01f, low, tip);
+                }
+                Tongue(1f, 1f, new Color(214, 58, 12) * 0.8f, new Color(150, 30, 8) * 0.35f);
+                Tongue(0.72f, 0.62f, new Color(255, 134, 24) * 0.92f, new Color(255, 100, 14) * 0.55f);
+                Tongue(0.42f, 0.34f, new Color(255, 228, 130), new Color(255, 190, 60) * 0.8f);
+            }
         }
     }
 }

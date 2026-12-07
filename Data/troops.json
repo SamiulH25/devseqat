@@ -5327,7 +5327,7 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "javelin"
+        "weapon": "firepot"
       }
     },
     {
@@ -5348,7 +5348,7 @@
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "javelin",
+        "weapon": "firepot",
         "tabard": true
       }
     },
@@ -5367,7 +5367,7 @@
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "javelin",
+        "weapon": "firepot",
         "tabard": true
       },
       "stock": "noble"
@@ -9711,7 +9711,7 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "round",
-        "weapon": "jarid"
+        "weapon": "net"
       }
     },
     {
@@ -10185,7 +10185,7 @@
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "round_iron",
-        "weapon": "jarid"
+        "weapon": "net"
       }
     },
     {
@@ -10426,7 +10426,7 @@
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "dhal",
-        "weapon": "jarid"
+        "weapon": "firepot"
       }
     },
     {
@@ -10687,7 +10687,7 @@
         "feet": "ridingboots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "javelin"
+        "weapon": "net"
       },
       "mount": "steppe_pony"
     },
@@ -10793,7 +10793,7 @@
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "round",
-        "weapon": "jarid"
+        "weapon": "harpoon"
       }
     },
     {
@@ -10835,7 +10835,7 @@
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "pavise",
-        "weapon": "jarid"
+        "weapon": "harpoon"
       }
     },
     {

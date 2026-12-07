@@ -89,7 +89,7 @@ public partial class Battle
         if (enemy != null && u.Ammo > 0 && s.FireAtWill && d > 4 && d < range && (charge || toSlot < 2.5f) && Visible(enemy, u.Team) && !HoldsFire(s, enemy)) // only at what your side can see
         {
             u.Face(enemy.Pos - u.Pos);
-            if (u.Cooldown <= 0) Shoot(u, enemy);
+            if (u.Cooldown <= 0) DrawAndShoot(u, enemy);
             return;
         }
 
@@ -166,8 +166,7 @@ public partial class Battle
         // Horse archers loose from the saddle at anything in range, whatever their order.
         if (u.Ammo > 0 && enemy != null && s.FireAtWill && d > 5 && d < u.Type.Range && u.Cooldown <= 0 && u.Action == UnitAction.None)
         {
-            Shoot(u, enemy);
-            u.Cooldown *= 1.3f; // slower from horseback
+            if (DrawAndShoot(u, enemy)) u.Cooldown *= 1.3f; // slower from horseback
         }
         if (u.Ammo > 0 && s.Order == Order.Charge && enemy != null)
         {

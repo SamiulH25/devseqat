@@ -118,6 +118,7 @@ partial class BattleScreen
             }
         }
         foreach (var f in battle.Fields) FieldLook(f, dt, near(f.Pos));
+        BlazeFx(dt);
         // A field that has just ended: a mirage breaks into sparkles, a ward's dome falls in light.
         foreach (var f in fieldsSeen)
             if (!battle.Fields.Contains(f))
