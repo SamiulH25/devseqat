@@ -326,7 +326,7 @@ partial class MapScreen
             y += ui.U(27);
             i++;
         }
-        var (pr, pt, how, opens) = rungs[rankPick >= 0 && rankPick < rungs.Count ? rankPick : mine];
+        var (pr, pt, how, opens) = rungs[rankPick >= 0 && rankPick < rungs.Count ? rankPick : Math.Min(mine + 1, rungs.Count - 1)];
         y += ui.U(6);
         void Block(string head, string text, Color c)
         {
@@ -334,9 +334,27 @@ partial class MapScreen
             foreach (var l in ui.Wrap(Casing.Sentence(text), lw)) { ui.Text(l, x, y, c, 1); y += ui.U(13); }
             y += ui.U(5);
         }
-        Block($"{Word(pr, pt)}: HOW", how, Style.Text);
+        // A rung still ahead that counts something is a checklist with where you stand; the rest is told in a sentence.
+        bool ahead = pt == Peer.None ? C.MyPeer == Peer.None && pr > rank : pt > C.MyPeer;
+        var checks = C.RankChecks(pr, pt);
+        if (ahead && checks.Count > 0)
+        {
+            ui.Text($"{Word(pr, pt)}: NEEDS", x, y, Kit.Gilt, 1); y += ui.U(15);
+            foreach (var (met, text) in checks)
+            {
+                var box = new Rectangle(x, y, ui.U(9), ui.U(9));
+                ui.Rect(box, met ? Style.Ok * 0.35f : Color.Black * 0.4f);
+                ui.Frame(box, met ? Style.Ok : Style.Dim, ui.U(1));
+                if (met) ui.Rect(new Rectangle(box.X + ui.U(3), box.Y + ui.U(3), box.Width - ui.U(6), box.Height - ui.U(6)), Style.Ok);
+                ui.Text(text, x + ui.U(16), y, met ? Style.Dim : Style.Text, 1);
+                y += ui.U(14);
+            }
+            if (pt > Peer.Knight && checks.All(c => c.Met)) { ui.Text("ALL MET: ASK YOUR RULER ON THE PEERAGE TAB.", x, y, Style.Accent, 1); y += ui.U(14); }
+            y += ui.U(5);
+        }
+        else Block($"{Word(pr, pt)}: HOW", how, Style.Text);
         Block("OPENS", opens, Style.Text);
-        if (C.NextRank() is var (next, needs)) Block(next == rank ? "TO WIN" : next == Rank.Lord ? "STILL NEEDED" : $"STILL NEEDED FOR {C.RankTitle(next)}", needs.ToUpperInvariant(), Style.Accent);
+        if (!(ahead && checks.Count > 0) && C.NextRank() is var (next, needs)) Block(next == rank ? "TO WIN" : next == Rank.Lord ? "STILL NEEDED" : $"STILL NEEDED FOR {C.RankTitle(next)}", needs.ToUpperInvariant(), Style.Accent);
     }
 
     /// The right column when you serve a realm: its state, the council, and the acts your rank allows.

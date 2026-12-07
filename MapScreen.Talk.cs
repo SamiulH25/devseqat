@@ -174,13 +174,16 @@ sealed partial class MapScreen
     // ---------- the panel ----------
 
     /// Words wrapped as prose (mixed case).
-    List<string> Prose(string s, int w, int scale)
+    /// Replies at single scale are drawn a little larger than plain prose, so they hold their own against the speech.
+    const float ReplyGrow = 1.2f;
+
+    List<string> Prose(string s, int w, int scale, float grow = 1)
     {
         var lines = new List<string>(); string line = "";
         foreach (var word in s.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             string next = line == "" ? word : line + " " + word;
-            if (line != "" && ui.ProseW(next, scale) > w) { lines.Add(line); line = word; } else line = next;
+            if (line != "" && ui.ProseW(next, scale, grow) > w) { lines.Add(line); line = word; } else line = next;
         }
         if (line != "") lines.Add(line);
         return lines;
@@ -215,8 +218,8 @@ sealed partial class MapScreen
 
         // Uniform choice scale across every row in the list (never mix 1x and 2x between siblings).
         int ws = cols == 1 && lines.Count is > 0 and <= 4 && lines.All(l => Prose(l.Words, ChoiceTextW(l, cellW), 2).Count == 1) ? 2 : 1;
-        bool anyWrap = lines.Any(l => Prose(l.Words, ChoiceTextW(l, cellW), ws).Count > 1);
-        int rowH = ws == 2 ? ui.U(36) : anyWrap ? ui.U(36) : ui.U(30);
+        bool anyWrap = lines.Any(l => Prose(l.Words, ChoiceTextW(l, cellW), ws, ws == 1 ? ReplyGrow : 1).Count > 1);
+        int rowH = ws == 2 ? ui.U(36) : anyWrap ? ui.U(40) : ui.U(32);
         int rowGap = ui.U(6);
         int choicesH = rowCount == 0 ? 0 : rowCount * rowH + (rowCount - 1) * rowGap;
 
@@ -420,10 +423,11 @@ sealed partial class MapScreen
         }
         else if (l.Tag != "") { ui.TextR(l.Tag, right, cy - ui.U(4), able ? l.TagColor : Style.Dim * 0.8f, 1); right -= ui.TW(l.Tag, 1) + ui.U(14); }
         int x = row.X + ui.U(38), w = Math.Max(ui.U(60), right - x);
-        var words = Prose(l.Words, w, ws);
+        float grow = ws == 1 ? ReplyGrow : 1;
+        var words = Prose(l.Words, w, ws, grow);
         if (words.Count > 2) words = words.Take(2).ToList();
-        int lh = ui.U(ws == 2 ? 20 : 13), y = cy - words.Count * lh / 2;
-        foreach (var s in words) { ui.InkProse(s, x, y, able ? Color.Lerp(new Color(228, 214, 188), Color.White, lift) : new Color(128, 118, 108), ws); y += lh; }
+        int lh = ui.U(ws == 2 ? 20 : 16), y = cy - words.Count * lh / 2;
+        foreach (var s in words) { ui.InkProse(s, x, y, able ? Color.Lerp(new Color(228, 214, 188), Color.White, lift) : new Color(128, 118, 108), ws, grow); y += lh; }
         if (hover) Ui.Hovered(row);
         bool click = able && ui.Clicked(row);
         if (click) Ui.OnClick?.Invoke();

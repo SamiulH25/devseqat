@@ -86,9 +86,17 @@ sealed partial class MapScreen
         ui.Frame(b, Color.White * 0.08f, ui.U(1));
         var job = q.Id < 0 ? null : C.S.Contracts.FirstOrDefault(c => c.Id == q.Id) ?? C.S.Settlements.SelectMany(s => s.Offers).FirstOrDefault(c => c.Id == q.Id);
         int x = b.X + ui.U(14), w = b.Width - ui.U(28), y = b.Y + ui.U(14);
-        foreach (var l in ui.Wrap(q.Title.ToUpperInvariant(), w).Take(2)) { ui.Text(l, x, y, Kit.Gilt, 1); y += ui.U(14); }
-        ui.TextFit("FROM " + q.Giver.ToUpperInvariant() + (q.Where != "" ? "  ·  " + q.Where.ToUpperInvariant() : ""), x, y, w, Style.Dim, 1);
-        y += ui.U(20);
+        int headX = x, headW = w, headBottom = 0;
+        if (job is { Patron.Length: > 0 })
+        {
+            var face = new Rectangle(x, y, ui.U(64), ui.U(80));
+            ui.Face(PatronFace(job), face);
+            ui.Frame(face, Kit.GiltDark, ui.U(1));
+            headX += ui.U(76); headW -= ui.U(76); headBottom = face.Bottom + ui.U(8);
+        }
+        foreach (var l in ui.Wrap(q.Title.ToUpperInvariant(), headW).Take(2)) { ui.Text(l, headX, y, Kit.Gilt, 1); y += ui.U(14); }
+        ui.TextFit("FROM " + q.Giver.ToUpperInvariant() + (q.Where != "" ? "  ·  " + q.Where.ToUpperInvariant() : ""), headX, y, headW, Style.Dim, 1);
+        y = Math.Max(y + ui.U(20), headBottom);
         if (job?.Pitch is { Length: > 0 } pitch)
         {
             foreach (var l in ui.Wrap(Casing.Sentence(pitch.ToUpperInvariant()), w).Take(7)) { ui.Text(l, x, y, Style.Text, 1); y += ui.U(13); }
@@ -132,6 +140,23 @@ sealed partial class MapScreen
             if (ui.Button(ab, "ABANDON")) note = C.AbandonContract(active) ?? "CONTRACT ABANDONED";
             if (ui.Hover(ab)) note = "WALK AWAY FROM THIS JOB (-4 RENOWN; ANY ADVANCE RETURNED).";
         }
+    }
+
+    static readonly HashSet<string> PatronWomen = new() { "Berta", "Dagny", "Fenna", "Hilde", "Jutta", "Mabyn", "Ragna", "Sibyl", "Ulla" };
+
+    /// A patron is only a name ("Reeve Hilde of Ash"): the face is made up from it, the same every time, in the town's people and colours.
+    Face PatronFace(Contract job)
+    {
+        int h = 17;
+        foreach (char ch in job.Patron) h = h * 31 + ch;
+        h &= 0xFFFF;
+        var from = C.S.Settlements.FirstOrDefault(s => job.Patron.EndsWith(" of " + s.Name));
+        var who = new Character
+        {
+            Id = h, Kind = "kin", Female = job.Patron.Split(' ').Any(PatronWomen.Contains), Age = 25 + h % 40,
+            Culture = from == null ? "" : Factions.PeopleOf(from.Culture), Faction = from?.Faction ?? -1,
+        };
+        return PortraitPainter.Of(C, who);
     }
 
     /// The pinned quest's place (or the last one SHOW ME marked, or the first-campaign tutorial beacon) as a gold marker on the map.

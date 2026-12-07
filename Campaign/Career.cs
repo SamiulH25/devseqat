@@ -104,6 +104,32 @@ public sealed partial class Campaign
         }
     }
 
+    /// What a rung asks of you, each with where you stand now; empty for a rung with nothing to count.
+    public List<(bool Met, string Text)> RankChecks(Rank rank, Peer title)
+    {
+        var l = new List<(bool, string)>();
+        var ruler = RulerOf(Captain.Contract);
+        float regard = ruler == null ? 0 : OpinionOfYou(ruler);
+        void Count(string what, float have, float need) => l.Add((have >= need, $"{what}: {MathF.Floor(have):0} OF {need:0}"));
+        void Regard(float need) => l.Add((ruler != null && regard >= need, $"RULER'S REGARD: {regard:+0;-0;0}, NEEDS {need:+0}"));
+        if (Patents.FirstOrDefault(d => d.Title == title) is PatentDef p)
+        {
+            Count("SEATS HELD", FiefSeats, p.Seats);
+            if (p.Town) l.Add((Fiefs.Any(t => t.Kind == SettlementKind.Town), "A TOWN AMONG THEM"));
+            Count("RENOWN", Captain.Renown, p.Renown);
+            Regard(p.Opinion);
+            Count("CROWNS", S.Gold, p.Fee);
+        }
+        else if (rank == Rank.SwornSword)
+        {
+            l.Add((Captain.Contract >= 0, "SIGNED WITH A REALM"));
+            Count("DAYS SERVED", Captain.Contract < 0 ? 0 : MathF.Min(SwornDays, (float)(S.Hours - Captain.ContractSince) / 24), SwornDays);
+            Count("DEEDS DONE", Captain.Contract < 0 ? 0 : Math.Min(SwornDeeds, Captain.ServiceDeeds), SwornDeeds);
+        }
+        else if (rank == Rank.Vassal) { Count("RENOWN", Captain.Renown, VassalRenown); Regard(VassalOpinion); }
+        return l;
+    }
+
     public static string Pct(float x) => $"{x * 100:0}%";
 
     /// Share of all provinces a realm holds.
