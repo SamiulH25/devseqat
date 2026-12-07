@@ -278,7 +278,11 @@ public sealed partial class Campaign
         // The day's talk: a stable choice for today, nearest things more likely. A warmed room reveals one extra rumour.
         int day = (int)(S.Hours / 24);
         int take = IsTavernWarm(t) ? 4 : 3;
-        return all.OrderBy(x => (x.Kind == "gathering" ? 0.15f : 1f) * Vector2.Distance(x.At, t.Pos) * (0.5f + (Rng.Mix(day, t.Id, x.Text.Length) & 255) / 255f)).Take(take).ToList();
+        var talk = all.OrderBy(x => (x.Kind == "gathering" ? 0.15f : 1f) * Vector2.Distance(x.At, t.Pos) * (0.5f + (Rng.Mix(day, t.Id, x.Text.Length) & 255) / 255f)).ToList();
+        var told = talk.Take(take).ToList();
+        // Word of a gathering always gets round: near troubles must not crowd it out.
+        if (told.All(x => x.Kind != "gathering") && talk.Find(x => x.Kind == "gathering") is { } news) told[^1] = news;
+        return told;
     }
 
     /// Ride where a rumour points, granting actionable intel against combat targets or tracking quarries.
