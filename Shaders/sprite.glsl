@@ -31,6 +31,13 @@ void main()
 {
 #ifdef SOFT
     // Soft motes (dust, smoke, mist): two-octave ragged feather blended over the scene (UV = 0..1 across the quad).
+    if (vUV.x > 1.5) // a glow of its own (fireflies): a hot core in a halo, added over the scene
+    {
+        float r = length(vUV - 2.5) * 2.0;
+        float k = (1.0 - smoothstep(0.12, 0.26, r)) * 2.6 + max(0.0, 1.0 - r) * max(0.0, 1.0 - r) * 0.55;
+        gl_FragColor = vec4(vColor.rgb * k, 0.0);
+        return;
+    }
     vec2 d = vUV - 0.5;
     float n = Noise2(vUV * 3.2) * 0.65 + Noise2(vUV * 7.2 + vec2(1.7, 3.1)) * 0.35;
     float edge = length(d) * 2.0 + (n - 0.5) * 0.45;

@@ -80,6 +80,7 @@ sealed class Shading : IDisposable
             Uniform.Vec4("Glow0"), Uniform.Vec4("Glow1"), Uniform.Vec4("Glow2"), Uniform.Vec4("Glow3"),
             Uniform.Vec4("GlowCol0"), Uniform.Vec4("GlowCol1"), Uniform.Vec4("GlowCol2"), Uniform.Vec4("GlowCol3"),
             Uniform.Vec4("Lamp0"), Uniform.Vec4("Lamp1"), Uniform.Vec4("Lamp2"), Uniform.Vec4("Lamp3"), Uniform.Vec4("Lamp4"), Uniform.Vec4("Lamp5"), Uniform.Vec4("Lamp6"), Uniform.Vec4("Lamp7"),
+            Uniform.Vec4("Fly0"), Uniform.Vec4("Fly1"), Uniform.Vec4("Fly2"), Uniform.Vec4("Fly3"), Uniform.Vec4("Fly4"), Uniform.Vec4("Fly5"), Uniform.Vec4("Fly6"), Uniform.Vec4("Fly7"), Uniform.Vec4("Fly8"), Uniform.Vec4("Fly9"), Uniform.Vec4("Fly10"), Uniform.Vec4("Fly11"), Uniform.Float("FlyReach"),
         };
         var shadowTex = new TextureSlot("ShadowMap", 1, ShadowSampler);
 
@@ -228,6 +229,10 @@ sealed class Shading : IDisposable
     /// 1 while the camp is drawn: its fires light only the sides turned to them (`HearthOne`, unit3d.glsl).
     public float Hearth;
     static readonly string[] LampNames = { "Lamp0", "Lamp1", "Lamp2", "Lamp3", "Lamp4", "Lamp5", "Lamp6", "Lamp7" };
+    /// Firefly swarms (Fireflies.cs): xyz = swarm, w = strength (0 = none); FlyReach scales their pools to the screen's metres.
+    public readonly Vector4[] Flies = new Vector4[12];
+    public float FlyReach = 1;
+    static readonly string[] FlyNames = Enumerable.Range(0, 12).Select(i => "Fly" + i).ToArray();
     static readonly string[] GlowNames = { "Glow0", "Glow1", "Glow2", "Glow3", "GlowCol0", "GlowCol1", "GlowCol2", "GlowCol3" };
     /// How far leaves over men are cut away (the command view's blend, 0 = none); reads the ground map's green channel.
     public float Cut;
@@ -274,6 +279,8 @@ sealed class Shading : IDisposable
         for (int i = 0; i < 8; i++) p[RevealNames[i]]?.SetValue(Reveal[i]);
         for (int i = 0; i < 4; i++) { p[GlowNames[i]]?.SetValue(Glow[i]); p[GlowNames[i + 4]]?.SetValue(GlowCol[i]); }
         for (int i = 0; i < Lamps.Length; i++) p[LampNames[i]]?.SetValue(Lamps[i]);
+        for (int i = 0; i < Flies.Length; i++) p[FlyNames[i]]?.SetValue(Flies[i]);
+        p["FlyReach"]?.SetValue(FlyReach);
         p["Palette"]?.SetValue(Looks.Palette);
         p["Look"]?.SetValue(new Vector4(Ironfield.Sky.Snow, NearDetail ? 1 : 0, Ironfield.Sky.Night, Ironfield.Sky.Rain));
         if (p["GroundMap"] is { } gm) gm.SetValue(GroundMap ?? Blank(gd));

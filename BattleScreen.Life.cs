@@ -14,7 +14,7 @@ partial class BattleScreen
     bool fieldLifeDirty;
     Quality lastLifeQuality = (Quality)(-1);
 
-    void NewFieldLife() { fieldLife = new MapLife(battle.Terrain, battle.Terrain.Seed, battle: true); fieldLifeDirty = true; lifeAcc = 0; }
+    void NewFieldLife() { torchBearers.Clear(); torchSquads.Clear(); retinueBearer = null; fieldLife = new MapLife(battle.Terrain, battle.Terrain.Seed, battle: true); fieldLifeDirty = true; lifeAcc = 0; }
 
     void FieldLife(float dt)
     {

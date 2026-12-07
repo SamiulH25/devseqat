@@ -139,6 +139,7 @@ partial class BattleScreen
         sh.Cut = MathHelper.SmoothStep(0, 1, blend);
         SetGlows(sh);
         SetTorches(sh);
+        SetFireflies(sh);
         FieldLifeMesh();
         world.DrawShaded(sh, view, proj, eye, realTime, shadows);
         sh.GroundMap = null; sh.NearDetail = false; sh.Cut = 0; sh.CutEye = Vector4.Zero;
@@ -200,7 +201,7 @@ partial class BattleScreen
         sh.Setup(sh.Sprite, view * proj, eye, realTime, shadows, 0.45f);
         DrawSpritesShaded(sh.Sprite, "Sprite");
         DrawSoft(sh.Sprite);
-        sh.Torch = Vector4.Zero; Array.Clear(sh.Lamps); sh.FogFrom = 0;
+        sh.Torch = Vector4.Zero; Array.Clear(sh.Lamps); Array.Clear(sh.Flies); sh.FogFrom = 0;
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
@@ -510,6 +511,27 @@ partial class BattleScreen
         }
     }
 
+    /// Which way a standard flies on the field: with the wind, swung back behind its bearer as he moves. Never the camera's.
+    static Vector2 BannerFly(Unit u, float stream)
+    {
+        var wind = Vector2.Normalize(new Vector2(Shading.Wind.X, Shading.Wind.Y));
+        var back = -new Vector2(MathF.Cos(u.ViewFacing), MathF.Sin(u.ViewFacing));
+        var fly = Vector2.Lerp(wind, back, stream);
+        return fly.LengthSquared() > 0.04f ? Vector2.Normalize(fly) : wind;
+    }
+
+    /// Where a bearer's pole stands: behind his shoulder, following the drawn (eased) facing so it never snaps.
+    static Vector2 PoleAt(Unit u, float side)
+    {
+        var dir = new Vector2(MathF.Cos(u.ViewFacing), MathF.Sin(u.ViewFacing));
+        return u.Pos - dir * 0.35f + new Vector2(-dir.Y, dir.X) * side;
+    }
+
+    Unit? retinueBearer;
+
+    /// A far standard is drawn larger, up to 1.8 times, so it still reads across the field.
+    float FarScale(Vector2 at) => 1 + Math.Clamp((Vector2.Distance(at, new Vector2(eye.X, eye.Z)) - 50) / 170, 0, 0.8f);
+
     /// Build every puppet's quads, billboarded toward the camera of `viewer` (the player's camera or the sun).
     void BuildSprites(Matrix viewer, bool forSun)
     {
@@ -567,40 +589,35 @@ partial class BattleScreen
                 float bh = t.Height(s.LastSeen);
                 if (spriteFrustum.Contains(new BoundingSphere(new Vector3(s.LastSeen.X, bh + 2f, s.LastSeen.Y), 3.5f)) != ContainmentType.Disjoint)
                 {
-                    if (do3D) puppet3D!.Banner(s.LastSeen, bh, battle.ArmsOf(s), 0);
-                    else puppet.Banner(s.LastSeen, bh, battle.ArmsOf(s), 0);
+                    var wind = new Vector2(Shading.Wind.X, Shading.Wind.Y);
+                    if (do3D) puppet3D!.Banner(s.LastSeen, bh, battle.ArmsOf(s), 0, fly: Vector2.Normalize(wind));
+                    else puppet.Banner(s.LastSeen, bh, battle.ArmsOf(s), 0, fly: Vector2.Normalize(wind));
                 }
                 continue;
             }
-            var at = bearer.Pos - bearer.Dir * 0.35f + new Vector2(-bearer.Dir.Y, bearer.Dir.X) * 0.25f;
+            var at = PoleAt(bearer, 0.25f);
             float by = t.Height(at) + (bearer.Mounted ? 1.1f : 0);
-            if (spriteFrustum.Contains(new BoundingSphere(new Vector3(at.X, by + 2f, at.Y), 3.5f)) == ContainmentType.Disjoint) continue;
+            if (spriteFrustum.Contains(new BoundingSphere(new Vector3(at.X, by + 4f, at.Y), 8f)) == ContainmentType.Disjoint) continue; // room for a far, enlarged one
             float stream = Math.Clamp((bearer.Mounted ? MathF.Abs(bearer.Speed) : bearer.Vel.Length()) / 6, 0, 1);
             // Fighting on the field, a friendly standard close by is drawn small so it does not wall off the enemy.
             float small = !command && s.Team == 0 && Vector2.DistanceSquared(at, battle.Player.Pos) < 18 * 18 ? 0.6f : 1f;
-            if (do3D) puppet3D!.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe, scale: small);
-            else puppet.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe, scale: small);
+            if (do3D) puppet3D!.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe, scale: small * FarScale(at), fly: BannerFly(bearer, stream));
+            else puppet.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe, scale: small * FarScale(at), fly: BannerFly(bearer, stream));
             // Pillar 4 P4.1: secondary flank pennon on large companies (>= 40 standing men), placed on the true opposite lateral flank.
             if (do3D && s.Alive >= 40)
             {
-                var right = new Vector2(-s.Front.Y, s.Front.X);
+                // The last man in the ranks holds it until he falls: picking by who stands widest made it hop about.
                 Unit? flanker = null;
-                float bestLat = 2f;
-                for (int fi = 0; fi < s.Units.Count; fi++)
-                {
-                    var fu = s.Units[fi];
-                    if (!fu.Active || fu.Routing || fu == bearer) continue;
-                    float lat = MathF.Abs(Vector2.Dot(fu.Pos - bearer.Pos, right));
-                    if (lat > bestLat) { bestLat = lat; flanker = fu; }
-                }
+                for (int fi = s.Units.Count - 1; fi >= 0 && flanker == null; fi--)
+                    if (s.Units[fi] is { Active: true, Routing: false } fu && fu != bearer) flanker = fu;
                 if (flanker != null)
                 {
-                    var fat = flanker.Pos - flanker.Dir * 0.35f - new Vector2(-flanker.Dir.Y, flanker.Dir.X) * 0.25f;
+                    var fat = PoleAt(flanker, -0.25f);
                     float fby = t.Height(fat) + (flanker.Mounted ? 1.1f : 0);
                     if (spriteFrustum.Contains(new BoundingSphere(new Vector3(fat.X, fby + 2.5f, fat.Y), 3.5f)) != ContainmentType.Disjoint)
                     {
                         float fstream = Math.Clamp((flanker.Mounted ? MathF.Abs(flanker.Speed) : flanker.Vel.Length()) / 6, 0, 1);
-                        puppet3D!.Banner(fat, fby, battle.ArmsOf(s), battle.Time * 3.2f + s.Units.Count + 1.7f, fstream, scale: 0.72f);
+                        puppet3D!.Banner(fat, fby, battle.ArmsOf(s), battle.Time * 3.2f + s.Units.Count + 1.7f, fstream, scale: 0.72f * FarScale(fat), fly: BannerFly(flanker, fstream));
                     }
                 }
             }
@@ -608,22 +625,20 @@ partial class BattleScreen
         // Pillar 4 P4.1: captain's personal retinue pennon carried by the closest standing friendly soldier within 16 m.
         if (do3D && battle.Player.Active && !battle.Options.Duel)
         {
-            Unit? retinue = null;
-            float bestD2 = 16f * 16f;
-            foreach (var u in battle.Units)
-            {
-                if (u.Team != 0 || !u.Active || u.Routing || u.IsPlayer) continue;
-                float d2 = Vector2.DistanceSquared(u.Pos, battle.Player.Pos);
-                if (d2 > 4.5f * 4.5f && d2 < bestD2) { bestD2 = d2; retinue = u; }
-            }
+            // The same man keeps it while he stands within 16 m; only then is another picked.
+            bool Near(Unit u, float r) => Vector2.DistanceSquared(u.Pos, battle.Player.Pos) < r * r;
+            if (retinueBearer is not { Active: true, Routing: false } || !Near(retinueBearer, 16) || !battle.Units.Contains(retinueBearer))
+                retinueBearer = battle.Units.Where(u => u.Team == 0 && u.Active && !u.Routing && !u.IsPlayer && !Near(u, 4.5f) && Near(u, 16))
+                    .MinBy(u => Vector2.DistanceSquared(u.Pos, battle.Player.Pos));
+            var retinue = retinueBearer;
             if (retinue != null)
             {
-                var rat = retinue.Pos - retinue.Dir * 0.35f + new Vector2(-retinue.Dir.Y, retinue.Dir.X) * 0.25f;
+                var rat = PoleAt(retinue, 0.25f);
                 float rby = t.Height(rat) + (retinue.Mounted ? 1.1f : 0);
                 if (spriteFrustum.Contains(new BoundingSphere(new Vector3(rat.X, rby + 2.5f, rat.Y), 3.5f)) != ContainmentType.Disjoint)
                 {
                     float rstream = Math.Clamp((retinue.Mounted ? MathF.Abs(retinue.Speed) : retinue.Vel.Length()) / 6, 0, 1);
-                    puppet3D!.Banner(rat, rby, battle.SideArms(0), battle.Time * 3.4f + 0.9f, rstream, scale: 0.78f);
+                    puppet3D!.Banner(rat, rby, battle.SideArms(0), battle.Time * 3.4f + 0.9f, rstream, scale: 0.78f, fly: BannerFly(retinue, rstream));
                 }
             }
         }
@@ -632,6 +647,8 @@ partial class BattleScreen
         {
             if (!(use3DPixel && puppet3D != null && host.Quality != Quality.Low)) { DrawMarks(); DrawScars(); }
             soft.N = 0;
+            fireflies.Draw(puppet, eye);
+            TorchFlames();
             foreach (var m0 in motes)
             {
                 var m = m0;

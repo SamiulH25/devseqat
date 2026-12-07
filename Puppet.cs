@@ -897,6 +897,16 @@ sealed partial class Puppet
         Soft.Add(new(tr, col, new(1, 0))); Soft.Add(new(br, col, new(1, 1))); Soft.Add(new(bl, col, new(0, 1)));
     }
 
+    /// A light that shines of itself (a firefly): added over the scene, unlit. Drawn with the soft motes; UVs 2..3 mark it.
+    public void Glow(Vector3 c, float size, Color col)
+    {
+        if (Soft == null) return;
+        Vector3 a = camRight * (size / 2), b = camUp * (size / 2);
+        Vector3 bl = c - a - b, br = c + a - b, tl = c - a + b, tr = c + a + b;
+        Soft.Add(new(tl, col, new(2, 2))); Soft.Add(new(tr, col, new(3, 2))); Soft.Add(new(bl, col, new(2, 3)));
+        Soft.Add(new(tr, col, new(3, 2))); Soft.Add(new(br, col, new(3, 3))); Soft.Add(new(bl, col, new(2, 3)));
+    }
+
     /// A solid-colour square facing the camera: dust, blood and sparks (pixel-art particles).
     public void Particle(Vector3 c, float size, Color col)
     {

@@ -3,12 +3,14 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// A standard as it stands in the field (docs/pre-demo/BANNERS.md BN1, BN3), for the 3D puppet and the painted one: the pole, the design's
-/// cloth (cut to its shape by its picture), finial, crossbar, cords, tails, bells and trophies. The cloth turns to the camera.
+/// cloth (cut to its shape by its picture), finial, crossbar, cords, tails, bells and trophies. In battle the cloth flies with the wind (`fly`); elsewhere it turns to the camera.
 struct BannerPose
 {
     public Vector3 Foot, Up, Side, Face;
     public float Wave, Stream, Scale;
     public bool Fallen;
+
+    public static Vector3 FlySide(Vector2? fly, Vector3 camRight) => fly is Vector2 f ? new Vector3(f.X, 0, f.Y) : camRight;
 
     public static BannerPose At(Vector2 pos, float ground, Vector3 camRight, float wave, float stream, float lean, Vector2 fallDir, float scale)
     {
@@ -250,11 +252,11 @@ sealed partial class Puppet3D
     readonly List<BannerBit> bits = new();
 
     /// A company's standard on the pixel grid. Main thread only (its picture may have to be painted first).
-    public void Banner(Vector2 pos, float ground, Heraldry h, float wave, float stream = 0, float lean = 0, Vector2 fallDir = default, int streamers = 0, bool fringe = false, float scale = 1f)
+    public void Banner(Vector2 pos, float ground, Heraldry h, float wave, float stream = 0, float lean = 0, Vector2 fallDir = default, int streamers = 0, bool fringe = false, float scale = 1f, Vector2? fly = null)
     {
         if (BannerAtlas.Now?.Get(h) is not { } cell) return;
         var d = cell.Design;
-        var p = BannerPose.At(pos, ground, camRight, wave, stream, lean, fallDir, scale * d.Size);
+        var p = BannerPose.At(pos, ground, BannerPose.FlySide(fly, camRight), wave, stream, lean, fallDir, scale * d.Size);
         bits.Clear();
         BannerBits.Lay(p, d, h, streamers, fringe, bits);
         var (nx, ny) = BannerBits.Patches(cell.Cloth);
@@ -374,11 +376,11 @@ sealed partial class Puppet
     readonly List<BannerBit> bannerBits = new();
 
     /// A company's standard among the painted men: the design laid as small patches of plain colour.
-    public void Banner(Vector2 pos, float ground, Heraldry h, float wave, float stream = 0, float lean = 0, Vector2 fallDir = default, int streamers = 0, bool fringe = false, float scale = 1)
+    public void Banner(Vector2 pos, float ground, Heraldry h, float wave, float stream = 0, float lean = 0, Vector2 fallDir = default, int streamers = 0, bool fringe = false, float scale = 1, Vector2? fly = null)
     {
         var d = BannerDesign.From(h);
         var cloth = BannerParts.Cloth(d.Cloth);
-        var p = BannerPose.At(pos, ground, Vector3.Normalize(new Vector3(camRight.X, 0, camRight.Z)), wave, stream, lean, fallDir, scale * d.Size * 0.72f);
+        var p = BannerPose.At(pos, ground, BannerPose.FlySide(fly, Vector3.Normalize(new Vector3(camRight.X, 0, camRight.Z))), wave, stream, lean, fallDir, scale * d.Size * 0.72f);
         bannerBits.Clear();
         BannerBits.Lay(p, d, h, streamers, fringe, bannerBits);
         var keep = tint;

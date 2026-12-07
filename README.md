@@ -672,8 +672,12 @@ strength in `Shading.PostToScreen` (`Glare`).
 **Night:** the sky, haze and key light go all the way to moonlight (`Sky.Set`), also where a night floor keeps the land
 bright; the floor only keeps brightness. The moon hangs 16° up over the far side of the field, with stars, a pale star band,
 silver-edged clouds, mist, a road of glints on water and shafts. In battle some men carry torches
-(`BattleScreen.Torches.cs`): eight warm lights (`Lamp0..7`, `LampLight` in common.glsl) go to carriers near what the eye
-looks at, at least 11 m apart; none by day, in rain or on Low. Torch light is drawing only: it does not change what anyone sees.
+(`BattleScreen.Torches.cs`): one man in twelve of each company, chosen once, so a torch stays with him. Every carrier shows
+a flame (larger far off, so it still reads); eight warm lights (`Lamp0..7`, `LampLight` in common.glsl) go to carriers near
+what the eye looks at, at least 11 m apart; none by day, in rain or on Low. Standards fly with the wind and behind a moving
+bearer, never toward the camera, and grow up to 1.8 times far off. On dry nights out of winter, fireflies swarm in battle and
+on the map (`Fireflies.cs`); the swarms nearest the view are small lights (`Fly0..11`: twelve on High, six on Medium, none on
+Low). All of it is drawing only: it does not change what anyone sees.
 
 The world shader also adds near ground detail, trampled earth where men have fought (a trample texture fed from the battle),
 puddles and a wet sheen in rain, snow in winter, drifting cloud shadows (on the men too) and rippling rivers.

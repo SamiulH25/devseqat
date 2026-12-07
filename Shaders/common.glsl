@@ -72,11 +72,25 @@ float OneLamp(vec3 w, vec4 l)
     float d2 = dot(d, d);
     return l.w / (d2 + 3.0) * (1.0 - smoothstep(90.0, 256.0, d2));
 }
+// Firefly swarms: small yellow-green pools, gone by four times FlyReach.
+float OneFly(vec3 w, vec4 l)
+{
+    if (l.w <= 0.0) return 0.0;
+    vec3 d = w - l.xyz;
+    float k = dot(d, d) / (FlyReach * FlyReach);
+    return l.w / (1.0 + k * 0.35) * (1.0 - smoothstep(4.0, 16.0, k));
+}
+vec3 FlyLight(vec3 w)
+{
+    float s = OneFly(w, Fly0) + OneFly(w, Fly1) + OneFly(w, Fly2) + OneFly(w, Fly3) + OneFly(w, Fly4) + OneFly(w, Fly5)
+            + OneFly(w, Fly6) + OneFly(w, Fly7) + OneFly(w, Fly8) + OneFly(w, Fly9) + OneFly(w, Fly10) + OneFly(w, Fly11);
+    return vec3(0.62, 0.9, 0.2) * min(s, 1.3);
+}
 vec3 LampLight(vec3 w)
 {
     float s = OneLamp(w, Lamp0) + OneLamp(w, Lamp1) + OneLamp(w, Lamp2) + OneLamp(w, Lamp3)
             + OneLamp(w, Lamp4) + OneLamp(w, Lamp5) + OneLamp(w, Lamp6) + OneLamp(w, Lamp7);
-    return vec3(1.05, 0.48, 0.15) * min(s * 9.0, 1.1);
+    return vec3(1.05, 0.48, 0.15) * min(s * 9.0, 1.1) + FlyLight(w);
 }
 
 vec3 TorchLight(vec3 w)

@@ -758,6 +758,7 @@ sealed partial class MapScreen
             }
             gd.Textures[1] = null;
             SetReveal(sh);
+            SetFireflies(sh);
             if (do3D)
             {
                 FrameProf.Begin("worldDraw");
@@ -819,6 +820,7 @@ sealed partial class MapScreen
             }
             sh.Fog = fog;
             sh.MapFog = prevMapFog;
+            Array.Clear(sh.Flies);
         }
         else
         {
@@ -1069,6 +1071,7 @@ sealed partial class MapScreen
         soft.N = 0;
         if (world == null || zoom > 260 || (bare && !ShotLife)) return;
         puppet.Begin(viewer);
+        fireflies.Draw(puppet, eye);
         float reach = Math.Clamp(zoom * 1.4f, 60, 260), reach2 = reach * reach;
         int cap = lifeQuality == Quality.High ? 40 : 16;
         int drawn = 0;
@@ -1263,7 +1266,18 @@ sealed partial class MapScreen
         return new Weather(hour, rain, fog, Snow: C.SeasonIndex == 3);
     }
 
-    /// 3D atmospheric particles around the camera focus: rain streaks, snowflakes, wind motes, and night fireflies.
+    readonly Fireflies fireflies = new();
+
+    /// Fireflies over the land on dry nights out of winter, while the camera is near enough to see them.
+    void SetFireflies(Shading sh)
+    {
+        float amount = C.SeasonIndex == 3 || Sky.Rain >= 0.08f || (bare && !ShotLife) ? 0
+            : MathHelper.Clamp((Sky.Night - 0.25f) * 2, 0, 1) * MathHelper.Clamp((220 - zoom) / 60, 0, 1);
+        fireflies.Gather(terrain, focus, Math.Clamp(zoom * 1.1f, 40, 130), 20, 2.6f, time, amount);
+        fireflies.Light(sh, lifeQuality, 7);
+    }
+
+    /// 3D atmospheric particles around the camera focus: rain streaks and snowflakes.
     void DrawMapAmbience(Action<Vector3, Vector3, Color> line)
     {
         float t = time;
@@ -1299,26 +1313,6 @@ sealed partial class MapScreen
                 {
                     line(new Vector3(wx, y, wz), new Vector3(wx + 0.25f, y - 1.6f, wz + 0.08f), col);
                 }
-            }
-        }
-        else if (Sky.Night > 0.25f && !winter && zoom < 220f)
-        {
-            // Warm fireflies drifting over woods, meadows, and marshes at dusk and night.
-            int count = (int)(90 * Sky.Night * fade);
-            for (int i = 0; i < count; i++)
-            {
-                uint h = (uint)(i + 7919) * 2654435761u;
-                float rx = (h & 1023) / 1023f * span * 2f - span;
-                float rz = ((h >> 10) & 1023) / 1023f * span * 2f - span;
-                float ph = ((h >> 20) & 1023) / 1023f * MathF.Tau;
-                float wx = focus.X + rx + MathF.Sin(t * 0.7f + ph) * 1.4f;
-                float wz = focus.Y + rz + MathF.Cos(t * 0.6f + ph * 1.3f) * 1.4f;
-                if (terrain.WaterDepth(new Vector2(wx, wz)) > 0.2f) continue;
-                float blink = MathF.Max(0f, MathF.Sin(t * 2.4f + ph * 2f));
-                if (blink < 0.15f) continue;
-                float wy = terrain.Height(new Vector2(wx, wz)) + 0.6f + 0.7f * MathF.Sin(t * 1.3f + ph);
-                Color fc = Color.Lerp(new Color(210, 235, 110), new Color(255, 195, 85), (i % 3) * 0.45f) * (blink * 0.9f);
-                line(new Vector3(wx, wy, wz), new Vector3(wx + 0.12f, wy + 0.12f, wz), fc);
             }
         }
     }
