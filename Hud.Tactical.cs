@@ -126,8 +126,8 @@ sealed partial class Hud
     bool dockCards;
     Rectangle dock;
 
-    /// How far up from the screen's foot a tip must sit to clear what is drawn there.
-    public int TipBottom => !Command ? U(118) : H - Math.Min(dock.IsEmpty ? H : dock.Y, deck.IsEmpty ? H : deck.Y) + U(Deploying ? 44 : 22);
+    /// Where a tip's top goes: under the score bar (and in deployment, under its header).
+    public int TipTop => U(Deploying ? 134 : 80);
 
     /// The command view's cards: rows along the bottom between the captain's plate and the order deck.
     void LayoutRosterDock(int left, int right, int bottom)
@@ -136,10 +136,10 @@ sealed partial class Hud
         dockCards = true;
         var mine = Mine;
         int ch = U(58), gap = U(4), room = Math.Max(U(120), right - left);
-        int per = Math.Max(1, (room + gap) / (U(104) + gap));
+        int per = Math.Max(1, (room + gap) / (U(76) + gap));
         if (mine.Count <= per) per = Math.Max(1, mine.Count);
         int rows = Math.Min(3, (mine.Count + per - 1) / per);
-        int cw = Math.Min(U(132), (room - gap * (per - 1)) / Math.Max(1, Math.Min(per, (room + gap) / (U(104) + gap))));
+        int cw = Math.Min(U(132), (room - gap * (per - 1)) / per);
         int x0 = left + (room - per * (cw + gap) + gap) / 2, y0 = bottom - rows * (ch + gap) + gap;
         int shown = Math.Min(mine.Count, rows * per);
         for (int i = 0; i < shown; i++)

@@ -22,11 +22,11 @@ sealed partial class Hud
         if (Deploying || !B.Player.Active || WheelOpen || CapWheelOpen) { return; }
         if (!perspectiveShown) { perspectiveShown = true; perspectiveAt = Ironfield.Ui.Now; perspectiveWhy = ""; }
         float age = Ironfield.Ui.Now - perspectiveAt, glow = Math.Clamp((4.5f - age) / 0.8f, 0, 1);
-        if (age > 5 && B.Time > HintsFor) return; // said once; it comes back when you change the view
+        if (age > 5) return; // said once; it comes back when you change the view
         string key = Ctl.First(Act.CameraView);
         const string third = "3RD PERSON", first = "1ST PERSON";
         int h = U(22), kw = Math.Max(U(24), TW(key, 2) + U(12)), seg = TW(third, 1) + U(34), w = kw + seg * 2 + U(8);
-        int x = (W - w) / 2, y = H - h - U(10);
+        int x = (W - w) / 2, y = H - h - U(74); // above the arm chips
         float dim = 0.86f + 0.14f * glow;
         Rect(new Rectangle(x - U(3), y - U(3), w + U(6), h + U(6)), new Color(12, 14, 18) * (0.66f * dim));
         Frame(new Rectangle(x - U(3), y - U(3), w + U(6), h + U(6)), Color.Lerp(Kit.GiltDark, Gold, glow) * (0.8f * dim), U(1));

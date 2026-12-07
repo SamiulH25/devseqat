@@ -37,10 +37,10 @@ sealed partial class Hud
     void LayoutFight()
     {
         var p = B.Player;
-        int vitalsH = U(13) + U(19) + U(12); // Header + HP + Stamina
-        if (p.Type.HasShield && p.ShieldMaxHp > 0f) vitalsH += U(12);
-        if (p.Mounted) vitalsH += U(12);
-        if (B.AuraTier > 0) vitalsH += U(12);
+        int vitalsH = U(13) + U(19) + U(15); // Header + HP + Stamina
+        if (p.Type.HasShield && p.ShieldMaxHp > 0f) vitalsH += U(15);
+        if (p.Mounted) vitalsH += U(15);
+        if (B.AuraTier > 0) vitalsH += U(15);
         vitalsH = Math.Max(U(50), vitalsH);
         int ph = U(7) + vitalsH + U(6) + U(27) + U(7);
         int pw = U(B.AuraTier > 0 && B.HasRelic ? 404 : 374);
@@ -48,7 +48,7 @@ sealed partial class Hud
         groupOf = GroupsOf(B);
         var mine = Mine.Where(s => s.Alive > 0 && s.Works == null).ToList();
         int shown = Math.Min(9, mine.Count);
-        int cw = U(shown >= 8 ? 56 : shown > 6 ? 64 : shown > 4 ? 76 : 88), ch = U(38), x = W - U(12);
+        int cw = U(shown >= 9 ? 74 : shown > 4 ? 82 : 92), ch = U(38), x = W - U(12);
         for (int i = shown - 1; i >= 0; i--)
         {
             x -= cw;
@@ -201,14 +201,14 @@ sealed partial class Hud
 
         // Bar geometry: icon | bar | dedicated right readout column (no overlap with fills).
         int readW = U(46);
-        int bx = vx + U(12);
-        int bw = vw - U(12) - readW - U(4);
+        int bx = vx + U(18);
+        int bw = vw - U(18) - readW - U(4);
 
         // Primary HP bar
         int hpH = U(13);
         var hpRect = new Rectangle(bx, y, bw, hpH);
         Color heartCol = lowHp ? Color.Lerp(Bad, Color.White, lowPulse * 0.45f) : Bad;
-        kit.Icon("heart", vx, y + (hpH - U(7)) / 2, heartCol, 1);
+        kit.Icon("heart", vx, y + (hpH - U(12)) / 2, heartCol, 2);
         Bar(hpRect, p.Hp / MathF.Max(1f, p.Type.MaxHp), Bad, 0x101);
         for (int q = 1; q <= 3; q++)
             Rect(new Rectangle(hpRect.X + bw * q / 4, hpRect.Y + U(2), px, hpH - U(4)), Color.Black * 0.36f);
@@ -217,14 +217,14 @@ sealed partial class Hud
 
         void SubRow(string icon, float frac, Color c, int key, string readout, Color readCol, float? tickAt = null)
         {
-            int h = U(7);
-            kit.Icon(icon, vx, y + (h - U(7)) / 2, c, 1);
+            int h = U(9);
+            kit.Icon(icon, vx, y + (h - U(12)) / 2, c, 2);
             var br = new Rectangle(bx, y, bw, h);
             Bar(br, frac, c, key);
             if (tickAt is float t)
                 Rect(new Rectangle(br.X + (int)(br.Width * t), br.Y + px, px, Math.Max(1, br.Height - px * 2)), Gold * 0.55f);
             ShadowR(readout, player.Right - pad, y, readCol, 1);
-            y += h + U(5);
+            y += h + U(6);
         }
 
         // Stamina (with 30-stamina Rally threshold tick)
@@ -380,24 +380,6 @@ sealed partial class Hud
 
     /// Key hints show at the start of a fight and then get out of the way (F1 lists them all).
     const float HintsFor = 20;
-
-    /// Subtle mid-left control hint tag in default combat (hideable in Settings).
-    void ControlHints()
-    {
-        if (FieldCommand || Deploying || Settings.Current.HideControlHints || B.Time > HintsFor) return;
-        int x = U(12), y = H / 2 - U(18);
-        void Tag(string key, string label, int ty)
-        {
-            string s = $"[{key}] {label}";
-            int tw = TW(s, 1) + U(10);
-            var r = new Rectangle(x, ty, tw, U(14));
-            Rect(r, new Color(12, 14, 18) * 0.52f);
-            Frame(r, Kit.GiltDark * 0.45f, U(1));
-            Text(s, r.X + U(5), r.Y + U(4), Style.Text * 0.85f, 1);
-        }
-        Tag(Ctl.First(Act.FieldCommand), "COMMAND MODE", y);
-        Tag(Ctl.First(Act.InfoMode), "INFO MODE", y + U(17));
-    }
 
     /// The swing (P2) under the reticle: a riposte window open, a chain of blows under way, the Black Flame on you.
     void SwingWords()

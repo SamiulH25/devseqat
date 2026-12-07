@@ -22,8 +22,13 @@ static class Tips
         queue.Add((key, text, Ui.Now, InBattle));
     }
 
+    /// The battle is in command view: a tip about fighting waits for the field view, and one about commanding for this one.
+    public static bool InCommand;
+    static readonly HashSet<string> FieldOnly = new() { "field", "listen" }, CommandOnly = new() { "command", "divisions", "tray" };
+    static int page;
+
     /// The tip now showing on this screen, if any.
-    static int Current => queue.FindIndex(q => q.Battle == InBattle);
+    static int Current => queue.FindIndex(q => q.Battle == InBattle && !(InBattle && (InCommand ? FieldOnly : CommandOnly).Contains(q.Key)));
 
     /// When the tip now showing was raised (interface time), or +inf with none.
     public static float Since => Current is int i and >= 0 ? queue[i].At : float.PositiveInfinity;
@@ -34,6 +39,8 @@ static class Tips
     {
         int i = Current;
         if (i < 0) return;
+        if (queue[i].Battle && ++page < queue[i].Text.Split('\n').Length) return; // a battle tip is read a step at a time
+        page = 0;
         Settings.Current.FirstTime(queue[i].Key);
         queue.RemoveAt(i);
     }
@@ -58,6 +65,16 @@ static class Tips
 
     static int Height(Ui ui, List<string> lines) => lines.Count * ui.U(13) + ui.U(46);
 
+    /// The battle's tip, at the top and out of the way of the men: one step at a time.
+    public static void DrawStep(Ui ui, int top)
+    {
+        if (!Active) return;
+        var steps = queue[Current].Text.Split('\n');
+        int w = ui.U(420), at = Math.Min(page, steps.Length - 1);
+        var lines = ui.Wrap(steps[at].ToUpperInvariant(), w - ui.U(24));
+        Card(ui, new Rectangle((ui.W - w) / 2, top, w, Height(ui, lines)), lines, at + 1 < steps.Length ? $"NEXT {at + 1}/{steps.Length}" : "GOT IT");
+    }
+
     /// Draw the current tip with its top at `top` (over an open panel: at the top of the screen, clear of its buttons).
     public static void DrawAt(Ui ui, int top)
     {
@@ -67,12 +84,12 @@ static class Tips
         Card(ui, new Rectangle((ui.W - w) / 2, top, w, Height(ui, lines)), lines);
     }
 
-    static void Card(Ui ui, Rectangle r, List<string> lines)
+    static void Card(Ui ui, Rectangle r, List<string> lines, string button = "GOT IT")
     {
         ui.Rect(r, Kit.IronDark); // solid: nothing on the field shows through the words
         ui.Panel(r, Style.Accent);
         ui.Text("TIP", r.X + ui.U(12), r.Y + ui.U(8), Style.Accent, 1);
         for (int i = 0; i < lines.Count; i++) ui.Text(lines[i], r.X + ui.U(12), r.Y + ui.U(23) + i * ui.U(13), Style.Text, 1);
-        if (ui.Button(new Rectangle(r.Right - ui.U(110), r.Bottom - ui.U(22), ui.U(100), ui.U(16)), "GOT IT", true, "ENTER")) Dismiss();
+        if (ui.Button(new Rectangle(r.Right - ui.U(150), r.Bottom - ui.U(22), ui.U(140), ui.U(16)), button, true, "ENTER")) Dismiss();
     }
 }

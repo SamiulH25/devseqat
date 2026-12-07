@@ -159,7 +159,8 @@ sealed partial class Hud
         bool fan = ShapesOpen && layoutShapes.Count > 0;
         int rowCount = 1 + (fan ? 1 : 0) + (layoutMore.Count + cols - 1) / cols;
         int bs = U(62), bh = U(44), gap = U(4), gw = cols * bs + (cols - 1) * gap;
-        int x0 = W - gw - U(18), y0 = H - U(18) - rowCount * (bh + gap) + gap;
+        int split = layoutMore.Count > 0 ? U(8) : 0; // marching and fighting above, the company's own business below
+        int x0 = W - gw - U(18), y0 = H - U(18) - rowCount * (bh + gap) + gap - split;
         deck = new Rectangle(x0 - U(8), y0 - U(24), gw + U(16), H - U(10) - (y0 - U(24)));
         int r = 0;
         if (fan) // the fan opens above the orders, so those keep their places
@@ -172,7 +173,7 @@ sealed partial class Hud
             buttons.Add((new Rectangle(x0 + i * (bs + gap), y0 + r * (bh + gap), bs, bh), layoutMove[i]));
         r++;
         for (int i = 0; i < layoutMore.Count; i++)
-            buttons.Add((new Rectangle(x0 + (i % cols) * (bs + gap), y0 + (r + i / cols) * (bh + gap), bs, bh), layoutMore[i]));
+            buttons.Add((new Rectangle(x0 + (i % cols) * (bs + gap), y0 + (r + i / cols) * (bh + gap) + split, bs, bh), layoutMore[i]));
     }
 
     // ---------- the top bar ----------

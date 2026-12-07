@@ -22,7 +22,7 @@ sealed partial class Hud
         divCards.Clear();
         goals.Clear();
         // Right, under the minimap: the battle log is top left and the score bar in the middle.
-        int w = U(214), h = U(46), x = W - w - U(10), y = minimap.Bottom + U(42); // under the minimap and its turn and ground buttons
+        int w = U(252), h = U(33), x = W - w - U(10), y = minimap.Bottom + U(42); // under the minimap and its turn and ground buttons
         if (!Command && !Deploying) return; // in the field you fight: the sergeants' cards wait for the command view (PT2g)
         foreach (var d in B.DivisionsOf(0))
         {
@@ -83,7 +83,7 @@ sealed partial class Hud
             int x = r.X + U(8);
             // Head: the division, and its men (or ADD while you deploy with companies picked).
             var add = divAdds.FirstOrDefault(a => a.D == d).R;
-            string count = d.Squads.Count == 0 ? "" : $"{alive}/{d.Start}"; // "NO MEN" on the next line says it
+            string count = d.Squads.Count == 0 ? "" : (d.Horn != null ? "HORN  " : "") + $"{alive}/{d.Start}"; // "NO MEN" on the next line says it
             Text(kit.Fit(d.Name.ToUpperInvariant(), r.Right - x - (add.IsEmpty ? TW(count, 1) : add.Width) - U(10)), x, r.Y + U(4), sel ? Gold : Color.White, 1);
             if (!add.IsEmpty) SmallButton(add, $"ADD {Movable(d)}", hue);
             else TextR(count, r.Right - U(5), r.Y + U(4), sel ? Gold : Color.White, 1);
@@ -95,14 +95,8 @@ sealed partial class Hud
             Text(head, x + TW(post, 1), r.Y + U(15), d.Pending != null ? Warn : Dim, 1);
             int nx = x + TW(post + head, 1);
             Text(kit.Fit(news, r.Right - nx - U(6)), nx, r.Y + U(15), rc, 1);
-            // His skill as pips, his nature, and the horn plan.
-            for (int i = 0; i < 10; i++) Rect(new Rectangle(x + i * U(4), r.Y + U(27), U(3), U(4)), i < d.Skill ? Gold : Color.White * 0.15f);
-            string tail = d.Horn != null ? $"HORN: {GoalTag(d.Horn)}" : "";
-            if (tail.Length > 0) TextR(tail, r.Right - U(5), r.Y + U(26), Gold, 1);
-            string nature = d.Traits.Length > 0 ? d.Traits[0].ToUpperInvariant() : d.Temper.ToString().ToUpperInvariant();
-            Text(kit.Fit(nature, r.Right - x - U(44) - TW(tail, 1) - U(10)), x + U(44), r.Y + U(26), Dim, 1);
-            Bar(new Rectangle(x, r.Y + U(38), (r.Right - x) / 2 - U(6), U(3)), alive / (float)start, Friendly);
-            Bar(new Rectangle(x + (r.Right - x) / 2, r.Y + U(38), (r.Right - x) / 2 - U(5), U(3)), morale / 100f, MoraleColor(morale));
+            Bar(new Rectangle(x, r.Y + U(27), (r.Right - x) / 2 - U(6), U(3)), alive / (float)start, Friendly);
+            Bar(new Rectangle(x + (r.Right - x) / 2, r.Y + U(27), (r.Right - x) / 2 - U(5), U(3)), morale / 100f, MoraleColor(morale));
         }
     }
 
@@ -182,7 +176,7 @@ sealed partial class Hud
         string who = Battle.SergeantName(d) is { Length: > 0 } nm ? $"{nm.ToUpperInvariant()}, " : "";
         string l1 = $"{d.Name.ToUpperInvariant()}  ({who}{d.Temper.ToString().ToUpperInvariant()}{(d.Traits.Length > 0 ? " " + string.Join(" ", d.Traits).ToUpperInvariant() : "")} SERGEANT, SKILL {d.Skill})";
         string l2 = $"{Goal.Label(d.Post)}: {d.Goal.Describe.ToUpperInvariant()}";
-        string l3 = $"{d.Squads.Count} COMPANIES   {d.Alive}/{d.Start} MEN";
+        string l3 = $"{d.Squads.Count} COMPANIES   {d.Alive}/{d.Start} MEN" + (d.Horn != null ? $"   HORN: {GoalTag(d.Horn)}" : "");
         string l4 = sel ? $"CLICK CARD, BACK, OR {Ctl.Name(Act.SelectAll)} TO ORDER COMPANIES" : $"CLICK OR PRESS {Ctl.Name(Act.NextDivision)} TO COMMAND SERGEANT";
         int w = Math.Max(Math.Max(TW(l1, 1), TW(l2, 1)), Math.Max(TW(l3, 1), TW(l4, 1))) + U(16);
         int h = U(58);

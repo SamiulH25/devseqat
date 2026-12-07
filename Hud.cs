@@ -123,7 +123,7 @@ sealed partial class Hud
         {
             // Under the minimap: turn the view left, the ground map, turn it right.
             int bw = (ms - U(8)) / 3;
-            for (int i = 0; i < 3; i++) mapBtns.Add(new Rectangle(minimap.X + i * (bw + U(4)), minimap.Bottom + U(8), bw, U(13)));
+            for (int i = 0; i < 3; i++) mapBtns.Add(new Rectangle(minimap.X + i * (bw + U(4)), minimap.Bottom + U(5), bw, U(13)));
         }
         if (Command) LayoutDeck();
         else
@@ -355,7 +355,7 @@ sealed partial class Hud
             OrderToast();
             WoundMarks();
             PerspectiveChip();
-            ControlHints();
+            
             FightHints();
         }
         DrawSkillToasts();
@@ -407,7 +407,7 @@ sealed partial class Hud
     void MinimapPanel()
     {
         var r = minimap;
-        var frame = new Rectangle(r.X - U(5), r.Y - U(5), r.Width + U(10), r.Height + U(10));
+        var frame = new Rectangle(r.X - U(5), r.Y - U(5), r.Width + U(10), r.Height + U(mapBtns.Count > 0 ? 28 : 10)); // the turn and ground buttons are part of it
         Panel(frame);
         if (Minimap != null) sb.Draw(Minimap, r, Color.White);
         Frame(r, Color.Black * 0.7f, U(1));
@@ -812,10 +812,12 @@ sealed partial class Hud
             (seen ? $"{StateOf(s)}   {FormationName(s.Formation)}   {heart}" : "NOT SEEN OF LATE", seen && heart != "STEADY" ? Warn : Dim),
             ($"ARMOUR {t.Armor:0}  DAMAGE {t.Damage:0}" + (t.Range > 0 ? $"  RANGE {t.Range:0} M" : ""), Dim),
         };
-        if (seen && Ironfield.Fighter.KitLine(t) is { Length: > 0 } kl) lines.Add(("KIT: " + kl, Dim));
-        if (t.Style != AttackStyle.None) lines.Add(("ATTACK: " + Battle.StyleText(t.Style).name.ToUpperInvariant(), Gold));
-        if (t.Passives is { Length: > 0 } ps) lines.Add(("TRAITS: " + string.Join(", ", ps.Select(p => Effects.Has(p) ? Effects.Get(p).Name : p)).ToUpperInvariant(), Gold));
+        if (!InfoMode) lines.RemoveAt(3);
+        if (InfoMode && seen && Ironfield.Fighter.KitLine(t) is { Length: > 0 } kl) lines.Add(("KIT: " + kl, Dim));
+        if (InfoMode && t.Style != AttackStyle.None) lines.Add(("ATTACK: " + Battle.StyleText(t.Style).name.ToUpperInvariant(), Gold));
+        if (InfoMode && t.Passives is { Length: > 0 } ps) lines.Add(("TRAITS: " + string.Join(", ", ps.Select(p => Effects.Has(p) ? Effects.Get(p).Name : p)).ToUpperInvariant(), Gold));
         if (seen && s.Swarm) lines.Add(("A MOB", Dim)); else if (seen) lines.Add((Battle.GradeName(s.Grade).ToUpperInvariant(), GradeColor(s.Grade)));
+        if (!InfoMode) lines.Add(($"HOLD {Ctl.First(Act.InfoMode)} FOR MORE", Dim));
         int w = lines.Max(l => TW(l.Item1, 1)) + U(16), h = lines.Count * U(13) + U(10);
         int tx = Mouse.X < W / 2 && Mouse.X - w - U(16) >= U(8) ? Mouse.X - w - U(16) : Math.Min(Mouse.X + U(18), W - w - U(8));
         var r = new Rectangle(tx, Math.Min(Mouse.Y + U(18), H - h - U(12)), w, h);

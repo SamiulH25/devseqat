@@ -69,7 +69,8 @@ partial class BattleScreen
                 BeatCaption(tipUi);
                 DrawFirstFight(tipUi);
                 BattleTutorialRibbon(tipUi);
-                Tips.Draw(tipUi, hud.TipBottom); // above the dock, or the fight view's vitals
+                Tips.InCommand = command;
+                if (!wheelOpen && !capWheel) Tips.DrawStep(tipUi, hud.TipTop);
                 tipUi.End();
             }
         }
@@ -575,8 +576,10 @@ partial class BattleScreen
             float by = t.Height(at) + (bearer.Mounted ? 1.1f : 0);
             if (spriteFrustum.Contains(new BoundingSphere(new Vector3(at.X, by + 2f, at.Y), 3.5f)) == ContainmentType.Disjoint) continue;
             float stream = Math.Clamp((bearer.Mounted ? MathF.Abs(bearer.Speed) : bearer.Vel.Length()) / 6, 0, 1);
-            if (do3D) puppet3D!.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe);
-            else puppet.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe);
+            // Fighting on the field, a friendly standard close by is drawn small so it does not wall off the enemy.
+            float small = !command && s.Team == 0 && Vector2.DistanceSquared(at, battle.Player.Pos) < 18 * 18 ? 0.6f : 1f;
+            if (do3D) puppet3D!.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe, scale: small);
+            else puppet.Banner(at, by, battle.ArmsOf(s), battle.Time * 3 + s.Units.Count, stream, streamers: s.Company.Streamers, fringe: s.Company.Fringe, scale: small);
             // Pillar 4 P4.1: secondary flank pennon on large companies (>= 40 standing men), placed on the true opposite lateral flank.
             if (do3D && s.Alive >= 40)
             {

@@ -13,7 +13,7 @@ static class Casing
     static readonly HashSet<string> Keep = new()
     {
         "I", "II", "III", "IV", "V", "VI", "VII", "LMB", "RMB", "MMB", "WASD", "ENTER", "ESC", "TAB", "SHIFT", "CTRL", "ALT",
-        "F1", "F2", "F5", "F9", "XP", "HP",
+        "W/S", "A/D", "Q/E", "RMB-DRAG", "LMB-DRAG", "F1", "F2", "F5", "F9", "XP", "HP",
     };
 
     /// The names to keep capitalised: realms, places, people and companies of the campaign now open.
