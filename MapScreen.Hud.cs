@@ -159,6 +159,32 @@ partial class MapScreen
         public Action<Label> Draw = null!;
     }
 
+    /// The blue night flattens the places and your company into the ground: a pool of lamplight lies under each.
+    /// shortcut: drawn on the screen, so a pool also lies over a tree in front of its place; light it in world.glsl if that shows.
+    void NightMarks(float cullR2)
+    {
+        float night = MathHelper.Clamp((Sky.NightHue - 0.2f) * 2, 0, 1); // the hue, not Night: the map floors Night at 0.4
+        if (night <= 0) return;
+        void Pool(Vector2 at, Color col, float size)
+        {
+            if (Screen(G(at, 1)) is not Vector2 sp) return;
+            int rx = (int)(ui.U(size) * Math.Clamp(110 / MathF.Max(40, zoom), 0.4f, 1.6f)), step = Math.Max(2, ui.U(2));
+            if (sp.X < -rx || sp.X > ui.W + rx || sp.Y < -rx || sp.Y > ui.H + rx) return;
+            foreach (var (k, a) in new[] { (1f, 0.10f), (0.65f, 0.12f), (0.35f, 0.15f) })
+            {
+                int h = Math.Max(step, (int)(rx * k * 0.5f));
+                for (int y = -h; y < h; y += step)
+                {
+                    int w = (int)(rx * k * MathF.Sqrt(MathF.Max(0, 1 - y * (float)y / (h * h))));
+                    ui.Rect(new Rectangle((int)sp.X - w, (int)sp.Y + y, w * 2, step), col * (a * night));
+                }
+            }
+        }
+        foreach (var v in C.S.Settlements)
+            if (Vector2.DistanceSquared(v.Pos, focus) <= cullR2) Pool(v.Pos, new Color(255, 196, 120), 46);
+        Pool(bearers.TryGetValue(C.Player.Id, out var me) ? me.Pos : C.Player.Pos, new Color(236, 240, 255), 38);
+    }
+
     readonly List<Label> flagAll = new(64), flagPlaced = new(64);
     readonly List<Rectangle> hudZones = new(8);
 
@@ -197,6 +223,7 @@ partial class MapScreen
                 },
             });
         }
+        NightMarks(cullR2);
         DrawGatheringBadges(all, cullR2);
         // Sites: small pale labels, only close in; a spent one is dimmed, one you have never visited is marked "?".
         if (zoom <= 200)

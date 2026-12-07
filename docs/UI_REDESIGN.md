@@ -146,11 +146,6 @@ A Sonnet reviewer rated the first build 6.5 / 10 from the shots and listed 16 ch
   list and detail; career ladder with the picked rank in full; skill track with perk nodes; atlas realm names and legend.
 - Map HUD, armourer, contract board, siege panel, roll, kit, quick battle and settings fixes.
 
-Not done from that list:
-
-- No night rim light on the map; your own label is framed instead.
-- The realm names that differ between shot sets (Azure Crown / Kingdom of Brevon) were not looked into.
-
 ## Third pass (2026-12-07): the rest of that list
 
 - Battle small text is a fifth larger (HUD font 11.6 -> 13.6). Officer cards, order buttons and spoken lines make room.
@@ -160,3 +155,8 @@ Not done from that list:
 
 - Career: a rung ahead is a checklist with where you stand (`Campaign.RankChecks`). Quest detail shows a patron face made
   up from the patron's name (a patron is not a character). Talk replies are drawn a fifth larger.
+- Armourer rows keep their stats in columns; the smith writes the cost or the reason over each button.
+- At night a pool of light lies under each place and your company (`NightMarks`; screen-drawn, so it can lie over a tree).
+- Realm names differing between shot sets is not a fault: the UI clip's save predates the 2026-11-22 rename, and a save keeps
+  its realm names.
+

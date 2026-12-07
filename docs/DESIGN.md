@@ -180,12 +180,13 @@ All widgets are extension methods on `Ui` in `UiKit.cs` (the UI lab, F3 on the t
   and a morale strip beneath.
 - **Order ring** (fight view): eight picture tiles clockwise from the top: Charge, Advance, Form on me, Spacing, Fall back,
   Fire/Hold, Hold, Follow me. The chosen tile grows and turns gold, its name shows in the middle.
-- **Order deck** (command view): square picture buttons in rows (orders, then context actions); SHAPE fans the
-  formations out above them. Gold = what the chosen companies are doing now; only what they can do is shown. Text lives on the hover card.
+- **Order deck** (command view): square picture buttons in three groups (fighting left, marching top right, the
+  company's business under it); SHAPE fans the formations out above them. Gold = what the chosen companies are doing now; only what they can do is shown. Text lives on the hover card.
 - **Two HUDs, never mixed:** the command view has the top plate, minimap, cards, captain's plate and deck; the fight view
   has bare vitals, the arm chips and the reticle. A widget belongs to one of them. Key hints in the fight view show for
   the first 20 s of a battle only. A battle tip is a card under the balance bar, one step at a time, only in the view it
-  is about and never under an order ring.
+  is about and never under an order ring; doing what a step asks moves it on. The reserve is a tab at the end of the card
+  dock in a fight (a tray over the captain in deployment). At night a pool of lamplight lies under places and your company on the map.
 - **Crosshair:** four chevrons for the attack directions. Gold is your chosen direction, red is an incoming blow.
 - **Overlays** (menu, controls, result) dim the battle to 50% and centre one plate with a ribbon title. The result is an
   after-action report: the tally side against side, both sides' strength over the battle, and how it went.

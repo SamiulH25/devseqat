@@ -313,13 +313,15 @@ Keys are MonoGame `Keys` names (`W`, `LeftShift`, `F1`...) or `LMB`/`RMB`/`MMB`/
 - **Orders go where you look:** C sends them at the enemy company under the reticle (else at the nearest); tap H to hold in
   place, or hold H and let go to draw them up on the ground you look at (a gold marker and each man's place show first).
 
-**Command view** (Tab; the battle runs at its own speed: Space pauses, `[` `]` or the bars on the plate at the bottom pick x0.25 to x3).
+**Command view** (Tab; the battle runs at its own speed: Space pauses, `[` `]` or the bars on the plate at the top pick x0.25 to x3).
 Your captain keeps his guard while you are away (he blocks, he never strikes), and his plate at the bottom left turns red
 when blows come at him; FIGHT on it (or Tab) steps back into him, a click on his picture looks at him.
-- The **company cards** run along the top; a chosen company's card steps down with a gold frame and tab while the
+- The **company cards** run along the bottom; a chosen company's card has a gold frame and tab while the
   others dim, its flag glows with a gold pointer over it, and its men stand in a gold box on the ground (in both views).
-- The **order deck** (bottom right) is a grid of picture buttons for the companies chosen: orders, the formations they can
-  take (picked outright), and what else fits (FIRE for bows, STAKES for longbows, CAST for mages, SPLIT, FOLD IN, RELIEVE).
+- The **order deck** (bottom right) is a grid of picture buttons for the companies chosen, in three groups: fighting (left:
+  charge, engage, and FIRE for bows, STAKES for longbows, CAST for mages), marching (top right) and the company's own business
+  (under it: SHAPE, which fans out the formations, spacing, SPLIT, FOLD IN, RELIEVE).
+- In a fight, the tab at the end of the cards shows how many companies you lead and how many wait in reserve; hover it to call one up.
   What they are doing is lit gold; hover a button for its name, key and what it does. ATTACK MOVE, then a click: march
   there and charge whoever comes near.
 - MMB drag turns and tilts the camera; the wheel zooms toward the cursor.
