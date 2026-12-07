@@ -96,6 +96,10 @@ Your garrisons (`Campaign/Garrisons.cs`, GARRISON tab of your fief):
   before; it never removes men).
 - Men on your walls drill: after about four weeks RAISE promotes them in place (same role, not noble or newly mounted).
 
+Golem (first of the new models, awaiting the user's judgement): wild troop `golem`, parts `golem_*` in
+`tools/blender/kit.py`, drawn on the brute rig with its own parts and no weapon. Arrows do little (the skeleton's `bones`
+trait, so it also shares that hit sound). A few roam highlands, hills and badlands.
+
 ## Proposed, not yet agreed
 
 - Villagers' nicknames for each of the Underlain differ by realm.

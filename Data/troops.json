@@ -6187,6 +6187,28 @@
       }
     },
     {
+      "id": "golem",
+      "name": "Golem",
+      "class": "Infantry",
+      "culture": "wild",
+      "breed": "golem",
+      "tier": 5,
+      "upgradesTo": [],
+      "cost": 360,
+      "upgradeXp": 0,
+      "hp": 2400,
+      "damage": 80,
+      "armor": 30,
+      "reach": 2.2,
+      "windup": 1.0,
+      "recover": 1.1,
+      "speed": 2.6,
+      "block": 0,
+      "size": 1.9,
+      "traits": ["bones", "sweep", "knockback", "fear", "fearless"],
+      "look": { "head": "none", "body": "fur", "legs": "hide", "feet": "bare", "hands": "claw", "shield": "none", "weapon": "mace", "face": "troll" }
+    },
+    {
       "id": "hill_giant",
       "name": "Hill Giants",
       "class": "Infantry",

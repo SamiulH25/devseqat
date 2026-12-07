@@ -1459,7 +1459,72 @@ def quad_foot():
     return p
 
 
-BEASTS = [horse_shank, horse_foot, quad_shank, quad_foot, great_body, great_head, great_thigh, great_shin, great_foot, howdah, boar_body, boar_head, boar_thigh, boar_leg, boar_foot, bear_body, bear_head, bear_thigh, bear_shin, bear_foot]
+# ---------- the golem: quarried blocks held together by nothing you can see; moss on the high faces, a light in the head ----------
+
+def rock(p, c, hx, hy, hz, slot=COAT, grey=0.86, jag=0.22, moss=False):
+    """A rough-hewn block: eight corners knocked about, each face split so it catches the light unevenly."""
+    at = {(i, j, k): c + V(i * hx * (1 - jag * rng.random()), j * hy * (1 - jag * rng.random()), k * hz * (1 - jag * rng.random()))
+          for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)}
+    for axis in range(3):
+        for side in (-1, 1):
+            loop = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+            q = [at[tuple([side if a == axis else (u if a == (axis + 1) % 3 else v) for a in range(3)])] for u, v in loop]
+            out = V(*[side if a == axis else 0 for a in range(3)])
+            use = MANE if moss and axis == 1 and side == 1 else slot
+            mid = sum(q, V(0, 0, 0)) / 4 + out * (0.12 * min(hx, hy, hz))
+            for i in range(4):
+                p.tri(q[i], q[(i + 1) % 4], mid, use, grey * (0.84 + 0.3 * rng.random()), out)
+
+
+def golem_body():
+    p = Part()
+    rock(p, V(0, 0.08, 0.0), 0.24, 0.14, 0.18, grey=0.76)                       # hips
+    rock(p, V(0, 0.28, 0.0), 0.15, 0.10, 0.11, DARK, 0.9)                       # the gap at the waist
+    rock(p, V(0, 0.58, 0.02), 0.40, 0.24, 0.26)                                 # chest
+    rock(p, V(0, 0.54, 0.27), 0.17, 0.17, 0.05, grey=1.0)                       # breast slab
+    for sd in (-1, 1):
+        rock(p, V(sd * 0.42, 0.76, -0.03), 0.20, 0.17, 0.21, moss=True)         # shoulder boulders
+        rock(p, V(sd * 0.19, 0.84, -0.14), 0.15, 0.10, 0.14, grey=0.8, moss=True)
+    rock(p, V(0, 0.80, -0.20), 0.20, 0.17, 0.13, grey=0.72, moss=True)          # hump
+    return p
+
+
+def golem_head():
+    p = Part()
+    rock(p, V(0, 0.05, 0.06), 0.15, 0.13, 0.14, jag=0.15)
+    rock(p, V(0, 0.15, 0.10), 0.17, 0.045, 0.13, grey=0.7, moss=True)           # brow
+    rock(p, V(0, 0.07, 0.19), 0.095, 0.022, 0.016, DARK)
+    for x in (-0.045, 0.045):
+        rock(p, V(x, 0.07, 0.21), 0.024, 0.017, 0.012, TRIM, 1.2, 0.05)         # the light
+    rock(p, V(0, -0.07, 0.13), 0.11, 0.05, 0.08, grey=0.76)                     # jaw
+    return p
+
+
+def golem_arm():
+    p = Part()
+    rock(p, V(0, 0.28, 0), 0.12, 0.34, 0.13)
+    rock(p, V(0, 0.80, 0), 0.10, 0.22, 0.10, grey=0.76)
+    rock(p, V(0, 1.02, 0), 0.07, 0.08, 0.07, DARK)
+    return p
+
+
+def golem_fist():
+    p = Part()
+    rock(p, V(0, 0.28, 0), 0.12, 0.30, 0.12, grey=0.8)
+    rock(p, V(0, 0.80, 0.02), 0.21, 0.30, 0.20, moss=False)                     # a fist like a gatepost
+    for x in (-0.12, 0.0, 0.12):
+        rock(p, V(x, 1.04, 0.10), 0.056, 0.09, 0.09, grey=0.72)
+    return p
+
+
+def golem_shin():
+    p = Part()
+    rock(p, V(0, 0.34, 0), 0.13, 0.38, 0.14, grey=0.8)
+    rock(p, V(0, 0.90, 0.05), 0.19, 0.16, 0.22)                                 # foot
+    return p
+
+
+BEASTS = [golem_body, golem_head, golem_arm, golem_fist, golem_shin, horse_shank, horse_foot, quad_shank, quad_foot, great_body, great_head, great_thigh, great_shin, great_foot, howdah, boar_body, boar_head, boar_thigh, boar_leg, boar_foot, bear_body, bear_head, bear_thigh, bear_shin, bear_foot]
 
 
 # ---------- tack for the ridden boar and bear (drawn over the beast's own body and head, in their space) ----------

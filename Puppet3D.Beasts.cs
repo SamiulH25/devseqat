@@ -16,7 +16,7 @@ sealed partial class Puppet3D
             case "basilisk": DrawBasilisk3D(u, ground, tint); return true;
             case "wurm": DrawSandWurm3D(u, ground, tint); return true;
             case "werewolf": DrawWerewolf3D(u, ground, tint); return true;
-            case "troll" or "ogre" or "giant": DrawBrute3D(u, ground, tint); return true;
+            case "troll" or "ogre" or "giant" or "golem": DrawBrute3D(u, ground, tint); return true;
         }
         switch (look.Face)
         {
@@ -500,6 +500,11 @@ sealed partial class Puppet3D
                 pelt = new Color(84, 60, 42);     // damp peat fur & leather loincloth
                 trim = new Color(224, 206, 124);  // amber eyes & pale tusks
                 break;
+            case "golem":
+                skin = new Color(150, 146, 136);  // quarry stone
+                pelt = new Color(96, 118, 58);    // moss
+                trim = new Color(238, 178, 52);
+                break;
             case "ogre":
                 skin = new Color(148, 126, 94);   // scarred weathered brute hide (distinct from mossy troll)
                 pelt = new Color(76, 52, 36);     // heavy rawhide war-kilt & harness straps
@@ -518,6 +523,7 @@ sealed partial class Puppet3D
         }
         UnitMatTable.FillBeast(skin, pelt, trim, tint, palCols); palDirty = true;
         if (u.Type.Breed == "troll") palCols[10] = new Color(104, 110, 112).ToVector3() * tint.ToVector3(); // the slates in its back
+        if (u.Type.Breed == "golem") palCols[13] = new Color(58, 56, 54).ToVector3() * tint.ToVector3(); // shadowed gaps; only the eyes are lit
 
         float windup = bWind, smash = bHit;
 
@@ -530,6 +536,7 @@ sealed partial class Puppet3D
             return;
         }
 
+        bool golem = u.Type.Breed == "golem";
         // Each footfall drops his weight and rolls the shoulders over it.
         float step = MathF.Sin(bCycle * MathF.Tau) * bStride, bob = MathF.Cos(bCycle * MathF.Tau * 2) * 0.035f * bStride;
         float hipY = 0.78f + bob - bGait.Half * 0.14f * bStride - windup * 0.03f - smash * 0.12f, z = smash * 0.18f - windup * 0.1f;
@@ -539,20 +546,20 @@ sealed partial class Puppet3D
         {
             float lead = sd > 0 ? -1 : 1;
             var stand = new Vector3(sd * 0.28f, 0.03f, 0.04f + lead * 0.1f * windup + lead * 0.22f * smash);
-            BeastLeg(kit.BruteArm, kit.BruteLeg, new Vector3(sd * 0.24f, hipY, -0.02f + z * 0.6f), stand, sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, u.Type.Breed == "ogre" ? MeshKit3D.PatFur : MeshKit3D.PatScale);
+            BeastLeg(golem ? kit.GolemArm : kit.BruteArm, golem ? kit.GolemShin : kit.BruteLeg, new Vector3(sd * 0.24f, hipY, -0.02f + z * 0.6f), stand, sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, golem ? MeshKit3D.PatSmooth : u.Type.Breed == "ogre" ? MeshKit3D.PatFur : MeshKit3D.PatScale);
         }
 
         bool ogre = u.Type.Breed == "ogre" && kit.OgreBody.Length > 0;
-        byte brutePat = ogre ? MeshKit3D.PatFur : MeshKit3D.PatScale;
+        byte brutePat = golem ? MeshKit3D.PatSmooth : ogre ? MeshKit3D.PatFur : MeshKit3D.PatScale;
         // Hulking hunched torso + fierce head
-        float hunch = (ogre ? 10f : 18f) + smash * 32f - windup * 22f, yaw = side * (30f * windup - 36f * smash) + step * 6f, sway = step * 5f;
+        float hunch = (golem ? 6f : ogre ? 10f : 18f) + smash * 32f - windup * 22f, yaw = side * (30f * windup - 36f * smash) + step * 6f, sway = step * 5f;
         Vector3 Turn(Vector3 v) => RotY(RotX(RotZ(v, sway), hunch), yaw);
         Vector3 bR = Turn(Vector3.UnitX), bU = Turn(Vector3.UnitY), bF = Turn(Vector3.UnitZ);
         var hips = new Vector3(0, hipY - 0.04f, z);
         Vector3 On(float x, float up, float ahead) => hips + bR * x + bU * up + bF * ahead;
-        EmitLocal(ogre ? kit.OgreBody : kit.BruteBody, hips, bR, bU, bF, 1f, 1f, 1f, brutePat);
-        var headPos = On(0, ogre ? 0.98f : 0.93f, ogre ? 0.0f : -0.08f);
-        EmitLocal(ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead, headPos, RotY(Vector3.UnitX, yaw * 0.4f), RotY(RotX(Vector3.UnitY, smash * 14f - windup * 10f), yaw * 0.4f), RotY(RotX(Vector3.UnitZ, smash * 14f - windup * 10f), yaw * 0.4f), 1f, 1f, 1f, brutePat);
+        EmitLocal(golem ? kit.GolemBody : ogre ? kit.OgreBody : kit.BruteBody, hips, bR, bU, bF, 1f, 1f, 1f, brutePat);
+        var headPos = On(0, golem ? 0.90f : ogre ? 0.98f : 0.93f, golem ? 0.10f : ogre ? 0.0f : -0.08f);
+        EmitLocal(golem ? kit.GolemHead : ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead, headPos, RotY(Vector3.UnitX, yaw * 0.4f), RotY(RotX(Vector3.UnitY, smash * 14f - windup * 10f), yaw * 0.4f), RotY(RotX(Vector3.UnitZ, smash * 14f - windup * 10f), yaw * 0.4f), 1f, 1f, 1f, brutePat);
         if (u.Type.Id == "giant_chief")
         {
             var crown = kit.Get("helm_spangen_horns");
@@ -563,7 +570,7 @@ sealed partial class Puppet3D
         // Massive 2-bone brute arms + gnarled tree-trunk club in right hand!
         for (int sd = -1; sd <= 1; sd += 2)
         {
-            var sh = On(sd * 0.44f, 0.74f, -0.08f);
+            var sh = On(sd * (golem ? 0.56f : 0.44f), 0.74f, -0.08f);
             bool right = sd > 0;
             var hand = On(sd * 0.52f, 0.06f, 0.26f - sd * step * 0.18f);
             if (right)
@@ -574,10 +581,10 @@ sealed partial class Puppet3D
             }
             else hand = Vector3.Lerp(Vector3.Lerp(hand, sh + new Vector3(-0.2f, 0.02f, 0.42f), windup), sh + new Vector3(-0.22f, -0.42f, -0.26f), MathF.Min(1, smash)); // the off arm balances it
             var elbow = Vector3.Lerp(sh, hand, 0.50f) + new Vector3(sd * 0.14f, -0.04f, -0.14f);
-            EmitBone(kit.BruteArm, sh, elbow, Vector3.UnitZ, 1f, brutePat);
-            EmitBone(ogre ? kit.OgreForearm : kit.BruteArm, elbow, hand, Vector3.UnitZ, 1f, brutePat);
+            EmitBone(golem ? kit.GolemArm : kit.BruteArm, sh, elbow, Vector3.UnitZ, 1f, brutePat);
+            EmitBone(golem ? kit.GolemFist : ogre ? kit.OgreForearm : kit.BruteArm, elbow, hand, Vector3.UnitZ, 1f, brutePat);
 
-            if (right)
+            if (right && !golem) // a golem fights with its fists
             {
                 // Hold the club/cleaver angled forward and outward so it reads cleanly beside the body instead of blocking the head.
                 float back = Math.Clamp(windup, 0, 1), out_ = Math.Clamp(smash, 0, 1);

@@ -96,6 +96,7 @@ sealed partial class MeshKit3D
     public Vert[] BasiliskBody = Array.Empty<Vert>(), BasiliskHead = Array.Empty<Vert>();
     public Vert[] WurmHead = Array.Empty<Vert>(), WurmSeg = Array.Empty<Vert>();
     public Vert[] WerewolfBody = Array.Empty<Vert>(), WerewolfArm = Array.Empty<Vert>();
+    public Vert[] GolemBody = Array.Empty<Vert>(), GolemHead = Array.Empty<Vert>(), GolemArm = Array.Empty<Vert>(), GolemFist = Array.Empty<Vert>(), GolemShin = Array.Empty<Vert>();
     public Vert[] BruteBody = Array.Empty<Vert>(), BruteHead = Array.Empty<Vert>(), BruteArm = Array.Empty<Vert>(), BruteLeg = Array.Empty<Vert>(), BruteClub = Array.Empty<Vert>();
     public Vert[] WerewolfHead = Array.Empty<Vert>();
     public Vert[] TrollBody = Array.Empty<Vert>(), TrollHead = Array.Empty<Vert>(), TrollForearm = Array.Empty<Vert>(), OgreForearm = Array.Empty<Vert>();
@@ -252,6 +253,7 @@ sealed partial class MeshKit3D
         kit.BasiliskBody = kit.Get("basilisk_body"); kit.BasiliskHead = kit.Get("basilisk_head");
         kit.WurmHead = kit.Get("wurm_head"); kit.WurmSeg = kit.Get("wurm_seg");
         kit.WerewolfBody = kit.Get("werewolf_body"); kit.WerewolfArm = kit.Get("werewolf_arm");
+        (kit.GolemBody, kit.GolemHead, kit.GolemArm, kit.GolemFist, kit.GolemShin) = (kit.Get("golem_body"), kit.Get("golem_head"), kit.Get("golem_arm"), kit.Get("golem_fist"), kit.Get("golem_shin"));
         kit.BruteBody = kit.Get("brute_body"); kit.BruteHead = kit.Get("brute_head"); kit.BruteArm = kit.Get("brute_arm"); kit.BruteLeg = kit.Get("brute_leg"); kit.BruteClub = kit.Get("brute_club");
         kit.WerewolfHead = kit.Get("werewolf_head"); if (kit.WerewolfHead.Length == 0) kit.WerewolfHead = kit.WolfHead;
         kit.TrollBody = kit.Get("troll_body"); if (kit.TrollBody.Length == 0) kit.TrollBody = kit.BruteBody;
