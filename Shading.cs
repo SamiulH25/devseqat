@@ -131,7 +131,7 @@ sealed class Shading : IDisposable
         Cloths = new BannerAtlas(gd);
         var clothSlot = new TextureSlot("ClothTex", 5, SamplerState.PointClamp);
         var unitTexSlot = new TextureSlot("UnitTex", 2, SamplerState.PointClamp);
-        var lit3D = lit.Concat(new[] { Uniform.Mat4("View"), Uniform.Float("HasUnitTex") }).ToArray();
+        var lit3D = lit.Concat(new[] { Uniform.Mat4("View"), Uniform.Float("HasUnitTex"), Uniform.Float("Hearth") }).ToArray();
         Unit3D = GlslEffect.Create(gd, "unit3d", common + Source("unit3d.glsl"), lit3D,
             new[] { shadowTex, unitTexSlot, paintedSlot, clothSlot },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aNormal", VertexElementUsage.Normal),
@@ -172,9 +172,9 @@ sealed class Shading : IDisposable
     /// Aim the sun's orthographic shadow cameras at `focus`: the middle cascade covers `size` metres, the others
     /// CascadeScale times that; each snapped to its whole texels so shadows do not shimmer as the camera moves.
     /// Leaves LightView, LightViewProj and LightEye on the far (widest) cascade, which callers cull casters against.
-    public void AimSun(Vector3 focus, float size)
+    public void AimSun(Vector3 focus, float size, Vector3? from = null)
     {
-        var dir = Ironfield.World.SunDir;
+        var dir = from ?? Ironfield.World.SunDir; // the way the light travels
         var up = MathF.Abs(dir.Y) > 0.99f ? Vector3.UnitZ : Vector3.Up;
         var view = Matrix.CreateLookAt(Vector3.Zero, dir, up);
         var back = Matrix.Invert(view);
@@ -225,6 +225,8 @@ sealed class Shading : IDisposable
     public readonly Vector4[] Glow = new Vector4[4], GlowCol = new Vector4[4];
     /// Torches carried in a night battle: xyz = flame, w = strength (0 = none).
     public readonly Vector4[] Lamps = new Vector4[8];
+    /// 1 while the camp is drawn: its fires light only the sides turned to them (`HearthOne`, unit3d.glsl).
+    public float Hearth;
     static readonly string[] LampNames = { "Lamp0", "Lamp1", "Lamp2", "Lamp3", "Lamp4", "Lamp5", "Lamp6", "Lamp7" };
     static readonly string[] GlowNames = { "Glow0", "Glow1", "Glow2", "Glow3", "GlowCol0", "GlowCol1", "GlowCol2", "GlowCol3" };
     /// How far leaves over men are cut away (the command view's blend, 0 = none); reads the ground map's green channel.
@@ -266,6 +268,7 @@ sealed class Shading : IDisposable
         p["ShadowMap"]?.SetValue(ShadowMap);
         p["Field"]?.SetValue(new Vector4(1f / GroundSize, GroundMap != null ? 1 : 0, Ironfield.Sky.Clouds, Ironfield.Sky.Wet));
         p["Torch"]?.SetValue(Torch);
+        p["Hearth"]?.SetValue(Hearth);
         p["Cut"]?.SetValue(Cut);
         p["CutEye"]?.SetValue(CutEye);
         for (int i = 0; i < 8; i++) p[RevealNames[i]]?.SetValue(Reveal[i]);

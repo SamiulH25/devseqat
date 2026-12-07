@@ -7,7 +7,6 @@ namespace Ironfield;
 /// camp activity, ties, a live back-and-forth conversation log with campfire talks and branching replies, and his duties.
 partial class MapScreen
 {
-    CampStage? folkStage;
     readonly List<(Unit U, Character Ch)> campFolk = new();
     /// The companion whose page is open (null: none), the page shown (0 converse, 1 duties), what he last said, and the scene being played.
     Character? campChar;
@@ -40,18 +39,6 @@ partial class MapScreen
                 Index = 5000 + ch.Id, SoldierId = 0, Type = t, Palette = pal, Coat = ch.Id % Style.Coats.Length, Hp = t.MaxHp, Anim = Ease.Hash(ch.Id) * 2,
                 Pos = pos, Facing = face, ViewFacing = face, Heading = face, ViewHeading = face, EnemyDist = float.MaxValue,
             }, ch));
-        }
-    }
-
-    void FolkShadows()
-    {
-        foreach (var (u, _) in campFolk)
-        {
-            var p = campStage!.Project(new Vector3(u.Pos.X, 0, u.Pos.Y));
-            float pm = campStage.PerMetre(u.Pos.Y);
-            int s = CampPixel, w = (int)(pm * 0.9f) / s * s;
-            ui.Rect(new Rectangle((int)p.X - w / 2, (int)p.Y - s, w, s * 2), Color.Black * 0.22f);
-            ui.Rect(new Rectangle((int)p.X - w / 3, (int)p.Y - s * 2, w * 2 / 3, s * 4), Color.Black * 0.14f);
         }
     }
 

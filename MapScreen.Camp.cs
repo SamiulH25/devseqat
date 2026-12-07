@@ -4,7 +4,7 @@ namespace Ironfield;
 
 /// MapScreen: the camp (docs/archive/COMPANY.md C5, key C). Where the company is between battles: the country at the hour it
 /// is, the tents, a fire for each company with its banner and its named men standing round it (the battle's own puppets and
-/// faces, `CampStage`), the hurt ones on pallets by the surgeon's tent. Click a man for his page. Drawing and input only; what
+/// faces), the hurt ones on pallets by the surgeon's tent: all one 3D scene (`CampStage.RenderCamp`) under a painted sky. Click a man for his page. Drawing and input only; what
 /// the camp knows is in Campaign/Camp.cs.
 partial class MapScreen
 {
@@ -15,7 +15,9 @@ partial class MapScreen
     /// The men drawn this frame and where their fires are (laid out by `CampLayout`, the same in the draw and the UI).
     readonly List<(Unit U, Soldier M, CompanyRecord K)> campMen = new();
     readonly List<(CompanyRecord K, Vector3 Fire)> campFires = new();
-    readonly List<CampProp3D> campProps = new();
+    CampWorld campWorld = new();
+    /// Where the hurt lie, by the surgeon's tent.
+    readonly List<Vector3> campPallets = new();
     int campPage;
     /// Whether the dedicated company banner designer modal is open in camp.
     bool campBannerOpen;
@@ -48,7 +50,7 @@ partial class MapScreen
     void CampLayout(int w, int h)
     {
         campStage!.Frame(w, h);
-        campMen.Clear(); campFires.Clear(); campProps.Clear();
+        campMen.Clear(); campFires.Clear();
         var all = C.CampFires();
         int pages = Math.Max(1, (all.Count + CampPerPage - 1) / CampPerPage);
         campPage = Math.Clamp(campPage, 0, pages - 1);
@@ -80,35 +82,7 @@ partial class MapScreen
             }
         }
         LayCampFolk(pal);
-        // 3D camp props (tents, wagon, spear rack, surgeon's tent + pallets, barrels, log + saddle, cauldron, sacks).
-        var l = CampLook();
-        var c = ColoursOf(l);
-        var hd = C.PlayerBanner();
-        var canvas = Color.Lerp(c.Near, new Color(214, 200, 170), 0.85f);
-        float back = -7.5f, hw = campStage!.HalfWidth(back);
-        int seed = C.Map.ProvinceAt(C.Player.Pos).Id;
-        var rng = new Random(seed * 31 + 5);
-        for (float x = -hw + 1.6f; x < hw - 1; x += 3.4f + (float)rng.NextDouble())
-            campProps.Add(new("tent", new(x, 0, back - 1.4f), 0.08f * ((x % 2) - 0.5f), Kit.Mul(canvas, 0.88f)));
-        foreach (var (k, fire) in campFires)
-            campProps.Add(new("tent", new(fire.X + 0.4f, 0, back), 0, Color.Lerp(canvas, hd.Cloth, 0.55f)));
-        campProps.Add(new("wagon", new(-campStage.HalfWidth(-4.5f) + 2.5f, 0, -4.5f), 0.28f, Kit.Mul(canvas, 0.94f)));
-        campProps.Add(new("spears", new(-1.4f, 0, -5.8f), 0.15f, hd.Cloth));
-
-        var hurt = C.Player.Companies.SelectMany(k => Campaign.AtFire(k).Hurt.Select(m => (m, k))).Take(6).ToList();
-        if (hurt.Count > 0 || C.Player.Wounded > 0)
-        {
-            float sz = -5.6f, sx = campStage.HalfWidth(sz) - 1.9f;
-            var surgCanvas = Color.Lerp(c.Near, new Color(226, 218, 200), 0.85f);
-            campProps.Add(new("tent", new(sx, 0, sz - 1.2f), -0.15f, surgCanvas, Flag: true));
-            for (int i = 0; i < hurt.Count; i++)
-                campProps.Add(new("pallet", new(sx - 1.5f + i % 3 * 1.0f, 0, sz + 0.9f + i / 3 * 1.0f), 0, Kit.Mul(hd.Cloth, 0.92f)));
-        }
-
-        campProps.Add(new("barrels", new(-3.35f, 0, 10.6f), 0.2f, Color.White));
-        campProps.Add(new("log", new(-1.8f, 0, 10.2f), -0.12f, Color.White));
-        campProps.Add(new("cauldron", new(0.6f, 0, 9.5f), 0.35f, Color.White));
-        campProps.Add(new("sacks", new(3.1f, 0, 9.6f), -0.18f, Color.White));
+        LayCampWorld(mood);
     }
 
     /// Where the `i`th of `n` fires burns: two near, wide apart, and the others farther back between them, so the field has depth
@@ -124,23 +98,21 @@ partial class MapScreen
         _ => new Vector3(1.9f, 0, -3.4f),
     };
 
-    /// Draw the men into their texture before the frame's sprites (from `Draw`).
+    /// Draw the camp into its texture before the frame's sprites (from `Draw`).
     void PrepareCamp()
     {
         if (panel != PanelKind.Camp || bare) return;
-        campStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality);
+        campStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality, new Vector3(0, 3.9f, 20f), new Vector3(0, 1.4f, 0), 0.52f);
         long now = Environment.TickCount64;
         float dt = campTick == 0 ? 0 : Math.Min(0.1f, (now - campTick) / 1000f);
         campTick = now;
         int w = gd.Viewport.Width, h = gd.Viewport.Height;
         CampLayout(w, h);
-        var look = CampLook();
-        float hour = (float)(C.S.Hours % 24);
         var mineArms = C.PlayerBanner();
         campStage.ArmsOf = _ => mineArms;
-        campStage.Render(w, h, campMen.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), C.MoodOfCamp() == Campaign.CampMood.Won, dt, campProps.Where(p => p.Pos.Z <= 8.5f).ToList(), hour);
-        folkStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality); // your companions stand before the fires, so they are drawn over them
-        folkStage.Render(w, h, campFolk.Select(x => x.U).ToList(), CampPixel, look.Night ? 0.4f : CampLight(look), false, dt, campProps.Where(p => p.Pos.Z > 8.5f).ToList(), hour);
+        var people = campMen.Select(x => x.U).Concat(campFolk.Select(x => x.U)).ToList();
+        campStage.RenderCamp(w, h, campWorld, people, CampPixel, C.MoodOfCamp() == Campaign.CampMood.Won, dt, lifeQuality != Quality.Low);
+        shadowValid = false; // the camp's sun used the shadow map: the country behind lays its own again
     }
 
     void CampPanel()
@@ -155,18 +127,14 @@ partial class MapScreen
         var bar = new Rectangle(0, ui.H - ui.U(48), ui.W, ui.U(48));
         float s0 = ui.S;
         ui.S = CampPixel;
-        try { CampScene(l, c, mood, t); }
+        try { CampSky(l, c, t); }
         finally { ui.S = s0; }
         if (campStage.Texture != null) ui.Sb.Draw(campStage.Texture, new Rectangle(0, 0, ui.W, ui.H), Color.White);
         ui.S = CampPixel;
-        try { foreach (var (fk, fire) in campFires.OrderBy(f => f.Fire.Z)) Fire(campStage.Project(fire), campStage.PerMetre(fire.Z), mood, l, t, fk.Id, Cold(fk, mood)); }
+        try { CampSmoke(l, t); }
         finally { ui.S = s0; }
-        ui.S = CampPixel;
-        try { CampEmbersAndShadows(l, t); }
-        finally { ui.S = s0; }
-        FolkShadows();
-        if (folkStage?.Texture != null) ui.Sb.Draw(folkStage.Texture, new Rectangle(0, 0, ui.W, ui.H), Color.White);
-        CampStone(l, t);
+        hurtSpots.Clear();
+        SurgeonMarks();
         if (l.Snow) { ui.S = CampPixel; try { Snowfall(new Rectangle(0, 0, ui.W, ui.H), t, l.Night); } finally { ui.S = s0; } }
         bool open = campMan != null || campChar != null || memorialOpen || campBannerOpen;
         var hover = !open ? CampMarks() : null;
@@ -187,159 +155,161 @@ partial class MapScreen
 
     // ---------- the scene ----------
 
-    /// The sky, the country, the field, the tents, the banners and the surgeon's: everything behind the men.
-    void CampScene(TownLook l, TownColours c, Campaign.CampMood mood, float t)
+    /// Only the sky is painted: everything under it is 3D (`CampStage.RenderCamp`), and its haze fades into this horizon.
+    void CampSky(TownLook l, TownColours c, float t)
     {
-        var st = campStage!;
-        hurtSpots.Clear(); // laid again with the surgeon's pallets
-        int seed = C.Map.ProvinceAt(C.Player.Pos).Id;
-        var full = new Rectangle(0, 0, ui.W, ui.H);
-        int horizon = (int)st.Project(new Vector3(0, 0, -60)).Y;
+        int horizon = (int)campStage!.Project(new Vector3(0, 3.9f, -400)).Y; // eye height, far off: the true horizon
         var sky = new Rectangle(0, 0, ui.W, horizon);
-        ui.VGrad(sky, c.SkyTop, c.SkyLow, 2);
-        if (l.Night) ui.Stars(new Rectangle(0, 0, ui.W, horizon * 2 / 3), t, 70);
-        else Clouds(sky, l, c, t, seed);
-        Orb(sky, l, 0.78f);
-        snowCap = l.Snow ? c.Snow : Color.Transparent;
-        var far = Color.Lerp(Color.Lerp(c.Far, c.SkyTop, 0.5f), c.SkyLow, 0.35f);
-        if (l.Country != "Coast") ui.Hills(full, horizon - ui.U(40), ui.U(14), 1.6f + seed % 5, far);
-        Country(full, l, c, horizon, new Random(seed * 7 + 3));
-        // The field: grass from the horizon down to your feet, darker near, and the snow over it in winter.
-        Color grass = l.Snow ? c.Snow : Lands.Of(l.Country).Hot ? Color.Lerp(c.Near, new Color(196, 168, 118), CampLight(l) - 0.2f)
-            : Color.Lerp(c.Near, new Color(96, 120, 64), l.Night ? 0.35f : l.Dusk ? 0.6f : 0.9f);
-        ui.VGrad(new Rectangle(0, horizon, ui.W, ui.H - horizon), Color.Lerp(grass, c.Far, 0.35f), Kit.Mul(grass, 0.78f), 2);
-        var rng = new Random(seed * 31 + 5);
-        for (int i = 0; i < 70; i++) // tufts, thicker near
+        ui.VGrad(sky, Sky.Zenith, Sky.Horizon, 2);
+        ui.Rect(new Rectangle(0, horizon, ui.W, ui.H - horizon), Sky.Horizon);
+        if (l.Night) { ui.Stars(new Rectangle(0, 0, ui.W, horizon * 2 / 3), t, 70); Orb(new Rectangle(0, horizon / 5, ui.W, horizon * 4 / 5), l, 0.62f); } // the moon, whence its light falls
+        else Clouds(sky, l, c, t, C.Map.ProvinceAt(C.Player.Pos).Id);
+    }
+
+    /// Thin smoke off each fire, rising and spreading until it is gone.
+    void CampSmoke(TownLook l, float t)
+    {
+        var grey = l.Night ? new Color(116, 108, 128) : new Color(206, 202, 204);
+        foreach (var f in campWorld.Fires)
         {
-            float d = rng.NextSingle();
-            int y = horizon + (int)((ui.H - horizon) * d * d + ui.U(2)), x = rng.Next(ui.W);
-            ui.Rect(new Rectangle(x, y, ui.U(2 + (int)(d * 3)), ui.U(1)), Kit.Mul(grass, l.Snow ? 0.92f : 0.82f));
+            if (!f.Lit || f.Size < 0.5f) continue;
+            for (int i = 0; i < 9; i++)
+            {
+                float k = (t * 0.11f + i / 9f + f.Pos.X * 0.13f + 5) % 1;
+                var at = f.Pos + new Vector3(MathF.Sin(k * 6 + i) * 0.18f + k * k * 1.1f, 1.7f + k * 3.2f, 0);
+                var p = campStage!.Project(at);
+                ui.Disc(p, campStage.PerMetre(f.Pos.Z) * (0.07f + k * 0.28f), grey * (0.2f * (1 - k) * Math.Min(1, k * 5)));
+            }
         }
-        // Soft contact shadows under the 3D props + hurt-men click marks above the surgeon's tent.
-        foreach (var pr in campProps)
+    }
+
+    /// Lay out the camp itself: tents drawn up behind, the fires with their standards, the baggage at the sides.
+    void LayCampWorld(Campaign.CampMood mood)
+    {
+        var l = CampLook();
+        var prov = C.Map.ProvinceAt(C.Player.Pos);
+        bool hot = Lands.Of(prov.Kind).Hot, snow = l.Snow;
+        bool cold = snow || prov.Kind is "Taiga" or "Highlands" or "Tundra";
+        var st = campStage!;
+        var w = campWorld = new CampWorld
         {
-            var sp = st.Project(pr.Pos);
-            float pm = st.PerMetre(pr.Pos.Z);
-            int sw = (int)((pr.Kind == "tent" || pr.Kind == "wagon" ? 2.2f : pr.Kind == "log" ? 1.8f : 1.1f) * pm);
-            ui.Rect(new Rectangle((int)sp.X - sw / 2, (int)sp.Y - ui.U(1), sw, ui.U(2)), Color.Black * 0.16f);
+            Seed = prov.Id,
+            Hour = (float)(C.S.Hours % 24),
+            Roll = prov.Kind is "Hills" or "Highlands" or "Mountains" ? 1.5f : prov.Kind is "Coast" or "Desert" or "Farmland" or "Plains" ? 0.45f : 1f,
+            Grass = snow ? new Color(206, 214, 226) : hot ? new Color(180, 154, 104) : new Color(92, 116, 58),
+            Earth = snow ? new Color(150, 138, 130) : hot ? new Color(156, 118, 76) : new Color(128, 98, 68),
+            Hill = snow ? new Color(188, 200, 220) : hot ? new Color(166, 134, 96) : new Color(70, 100, 60),
+        };
+        var cloth = C.PlayerBanner().Cloth;
+        var canvas = new Color(214, 198, 166);
+        var leaf = snow ? new Color(120, 148, 140) : hot ? new Color(112, 120, 62) : new Color(70, 108, 50);
+        var rng = new Random(prov.Id * 31 + 5);
+        void Put(string part, float x, float z, float yaw = 0, float scale = 1, Color? tent = null, Color? flag = null) =>
+            w.Pieces.Add(new CampPiece(part, new Vector3(x, 0, z), yaw, scale, tent ?? canvas, flag ?? cloth, leaf));
+        float Toward(float x, float z) => MathF.Atan2(-x, 8 - z) * 1.5f; // turned in to the middle of the camp, a wall to you
+        float Edge(float z) => st.HalfWidth(z);
+
+        // The tents: yours in the middle, the companies' drawn up on both sides, a second row behind.
+        Put("tent_round", 0, -11f, 0, 1.15f);
+        foreach (var (x, z) in new[] { (-4.6f, -9.4f), (4.6f, -9.6f), (-8.2f, -8.2f), (8.4f, -10.8f), (-11.6f, -10.2f), (11.8f, -8.4f), (-6.6f, -14f), (6.2f, -14.4f) })
+            Put("tent_ridge", x, z, Toward(x, z), 0.95f + rng.NextSingle() * 0.1f, Color.Lerp(canvas, cloth, rng.Next(3) * 0.14f));
+        Put("rack", -2.7f, -6.6f, 0.15f);
+        Put("table", 2.7f, -6.4f, -0.2f);
+        Put("lantern", -3.9f, -5.4f);
+        Put("lantern", 1.4f, -7.6f, MathF.PI);
+        w.Lanterns.Add(new Vector3(-3.57f, 1.45f, -5.4f));
+        w.Lanterns.Add(new Vector3(1.07f, 1.45f, -7.6f));
+        // The baggage on the left.
+        float wx = -Edge(-3f) + 2.6f;
+        Put("wagon", wx, -3.2f, 0.45f);
+        Put("stores", wx + 2.2f, -1.6f, -0.2f);
+        Put("woodpile", -Edge(1.4f) + 1.1f, 1.4f, 0.7f);
+        Put("stores", -Edge(8.2f) + 0.85f, 8.2f, 0.35f, 0.9f);
+        Put("sacks", Edge(2f) - 1.0f, 2f, -0.4f);
+        Put("logseat", -Edge(6.2f) + 1.3f, 6.2f, 0.75f);
+
+        // The surgeon's on the right, with a pallet for each of the hurt.
+        float sx = Edge(-4.5f) - 2.6f;
+        int hurt = Math.Min(6, C.Player.Companies.Sum(k => Campaign.AtFire(k).Hurt.Count));
+        bool surgeon = hurt > 0 || C.Player.Wounded > 0;
+        Put(surgeon ? "tent_surgeon" : "tent_ridge", sx, -5.4f, -0.5f, 1, surgeon ? new Color(232, 226, 212) : canvas);
+        Put("lantern", sx - 1.9f, -3.4f);
+        w.Lanterns.Add(new Vector3(sx - 1.57f, 1.45f, -3.4f));
+        campPallets.Clear();
+        for (int i = 0; i < hurt; i++)
+        {
+            var at = new Vector3(sx - 1.2f + i % 3 * 1.1f, 0, -2.7f + i / 3 * 1.85f);
+            campPallets.Add(at);
+            Put("pallet", at.X, at.Z, -0.1f);
         }
-        SurgeonMarks();
-        foreach (var (k, fire) in campFires) // the smoke goes up behind the men
-            if (mood != Campaign.CampMood.Lost || !Cold(k, mood)) Smoke((int)st.Project(fire).X, (int)st.Project(fire + new Vector3(0, 0.9f, 0)).Y, t, l.Night);
-        // Each company's banner by its fire, on the company's charge.
+
+        // The fires, each company's standard by its own.
         foreach (var (k, fire) in campFires)
         {
-            var foot = new Vector3(fire.X + 1.05f, 0, fire.Z - 1.1f);
-            var p = st.Project(foot);
-            float pm = st.PerMetre(foot.Z);
-            int ps = Math.Max(1, (int)ui.S), top = (int)(p.Y - 3.2f * pm), bw = Math.Max(ui.U(8), (int)(0.75f * pm)) / ps * ps;
-            ui.Rect(new Rectangle((int)p.X - ui.U(1), top, ui.U(2), (int)p.Y - top), l.Night ? new Color(44, 32, 28) : new Color(96, 68, 44));
-            ui.Banner((int)p.X + bw / 2 + ui.U(2), top + ui.U(2), bw, (int)(1.15f * pm), C.CompanyBannerOf(k), t * 1.3f + k.Id);
+            bool lit = !Cold(k, mood);
+            Put("campfire", fire.X, fire.Z, k.Id);
+            w.Fires.Add(new CampBlaze(fire, mood == Campaign.CampMood.Lost ? 0.65f : 1f, lit));
+            var foot = new Vector3(fire.X + (fire.X > 0.5f ? -1.3f : 1.3f), 0, fire.Z - 1.6f); // on the side toward the middle
+            Put("banner_stand", foot.X, foot.Z);
+            w.Banners.Add((foot, C.CompanyBannerOf(k), k.Id));
+            w.Trodden.Add((new Vector2(fire.X, fire.Z), 2.2f));
         }
-        snowCap = Color.Transparent;
+        float cx = campFires.Count == 1 ? 3.2f : 2.1f, cz = campFires.Count == 1 ? 0.4f : 4f;
+        Put("cauldron", cx, cz, 0.4f);
+        w.Lanterns.Add(new Vector3(cx, 0.35f, cz + 0.4f));
+        w.Fires.Add(new CampBlaze(new Vector3(cx, 0, cz), 0.32f, true));
+        Put("memorial", StoneAt.X, StoneAt.Z, -0.2f, 0.85f);
+        int candles = Math.Min(5, C.OnTheStone.Count(d => d.Dead));
+        for (int i = 0; i < candles; i++) w.Candles.Add(Vector3.Transform(new Vector3((i - 2) * 0.17f, 0.13f + 0.05f * (i % 2), 0.42f) * 0.85f, Matrix.CreateRotationY(-0.2f)) + StoneAt);
+        w.Trodden.Add((new Vector2(0, -8.2f), 2.6f));
+        w.Trodden.Add((new Vector2(cx, cz), 1.5f));
+        w.Trodden.Add((new Vector2(sx, -3.6f), 1.9f));
+        w.Trodden.Add((new Vector2(0.4f, -3.6f), 1.8f));
+        w.Trodden.Add((new Vector2(0, 5.4f), 2.1f));
+
+        // The country: grass underfoot, bushes and stones at the sides, a wood behind.
+        float R(float a, float b) => a + rng.NextSingle() * (b - a);
+        for (int i = 0; i < 700; i++)
+        {
+            float z = R(-16, 11), x = R(-Edge(z) - 1, Edge(z) + 1);
+            if (w.Trodden.Any(q => Vector2.Distance(q.At, new Vector2(x, z)) < q.R)) continue;
+            if (hot && i % 3 != 0) continue;
+            Put("tuft", x, z, R(0, 6), R(0.6f, 1.15f));
+        }
+        for (int i = 0; i < 26; i++)
+        {
+            float z = R(-17, 7), side = rng.Next(2) * 2 - 1, x = side * (Edge(z) + R(-0.9f, 1.5f));
+            Put(i % 3 == 0 ? "rocks" : "bush", x, z, R(0, 6), R(0.5f, 1.1f));
+        }
+        string Tree() => cold || (!hot && rng.Next(3) == 0) ? "pine" : "oak";
+        int trees = hot ? 18 : prov.Kind is "Forest" or "Taiga" ? 170 : 90;
+        for (int i = 0; i < trees; i++)
+        {
+            float z = R(-44, -16), x = R(-34, 34);
+            if (MathF.Abs(x) < 8 && z > -20) continue;
+            Put(Tree(), x, z, R(0, 6), R(0.75f, 1.25f));
+        }
+        foreach (float z in new[] { -4.5f, -10f, -14f })
+            for (int side = -1; side <= 1; side += 2)
+                if (!hot) Put(Tree(), side * (Edge(z) + R(0.4f, 1.6f)), z + R(-1, 1), R(0, 6), R(0.9f, 1.15f));
+
+        w.Key = $"{prov.Id}:{snow}:{hurt}:{surgeon}:{cloth.PackedValue}:{st.HalfWidth(0):0.000}:{string.Join(",", campFires.Select(f => $"{f.K.Id}{Cold(f.K, mood)}"))}";
     }
 
     void SurgeonMarks()
     {
-        var st = campStage!;
-        var hurt = C.Player.Companies.SelectMany(k => Campaign.AtFire(k).Hurt.Select(m => (m, k))).Take(6).ToList();
-        if (hurt.Count == 0 && C.Player.Wounded == 0) return;
-        float z = -5.6f, x = st.HalfWidth(z) - 1.9f;
-        var p = st.Project(new Vector3(x, 0, z - 1.2f));
-        float pm = st.PerMetre(z - 1.2f);
+        var hurt = C.Player.Companies.SelectMany(k => Campaign.AtFire(k).Hurt.Select(m => (m, k))).Take(campPallets.Count).ToList();
         for (int i = 0; i < hurt.Count; i++)
         {
-            var (m, k) = hurt[i];
-            int mx = (int)p.X + (int)((i - (hurt.Count - 1) / 2f) * ui.U(20)), my = (int)(p.Y - pm * 2.3f);
-            hurtSpots.Add((m, k, new Rectangle(mx - ui.U(8), my, ui.U(16), ui.U(16))));
+            var p = campStage!.Project(campPallets[i] + new Vector3(0, 0.9f, 0));
+            hurtSpots.Add((hurt[i].m, hurt[i].k, new Rectangle((int)p.X - ui.U(8), (int)p.Y - ui.U(8), ui.U(16), ui.U(16))));
         }
     }
 
     readonly List<(Soldier M, CompanyRecord K, Rectangle Head)> hurtSpots = new();
-    readonly Dictionary<string, Microsoft.Xna.Framework.Graphics.Texture2D> campSprites = new();
 
-    Microsoft.Xna.Framework.Graphics.Texture2D? CampSprite(string name)
-    {
-        if (campSprites.TryGetValue(name, out var cached)) return cached;
-        foreach (var root in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
-        {
-            string p = Path.Combine(root, "Data", "camp", name + ".png");
-            if (File.Exists(p))
-            {
-                using var fs = File.OpenRead(p);
-                var tex = Microsoft.Xna.Framework.Graphics.Texture2D.FromStream(gd, fs);
-                var px = new Color[tex.Width * tex.Height];
-                tex.GetData(px);
-                for (int i = 0; i < px.Length; i++)
-                    if (px[i].A < 255)
-                        px[i] = new Color(px[i].R * px[i].A / 255, px[i].G * px[i].A / 255, px[i].B * px[i].A / 255, px[i].A);
-                tex.SetData(px);
-                campSprites[name] = tex;
-                return tex;
-            }
-        }
-        return null;
-    }
-
-    void DrawCampSprite(string name, int cx, int bottomY, Color tint, bool flipX = false)
-    {
-        if (CampSprite(name) is not { } tex) return;
-        int s = CampPixel;
-        int w = tex.Width * s, h = tex.Height * s;
-        int x = ((cx - w / 2) / s) * s, y = ((bottomY - h) / s) * s;
-        ui.Sb.Draw(tex, new Rectangle(x, y, w, h), null, tint, 0f, Vector2.Zero,
-            flipX ? Microsoft.Xna.Framework.Graphics.SpriteEffects.FlipHorizontally : Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
-    }
-
-    /// A fire at `foot` (`pm` pixels a metre there): trodden earth, a ring of stones, logs, flames that move and their light;
-    /// after a lost field it is embers. Drawn over the men, so those behind it stand in its light.
     /// After a lost field only every other company keeps its fire lit: "few fires tonight".
     bool Cold(CompanyRecord k, Campaign.CampMood mood) => mood == Campaign.CampMood.Lost && campFires.FindIndex(f => f.K == k) % 2 == 1;
-
-    void Fire(Vector2 foot, float pm, Campaign.CampMood mood, TownLook l, float t, int seed, bool cold = false)
-    {
-        int x = (int)foot.X, y = (int)foot.Y, s = Math.Max(1, ui.U(1));
-        float glow = l.Night ? 1f : l.Dusk ? 0.6f : 0.25f, hgt = mood == Campaign.CampMood.Lost ? 0.28f : 0.62f;
-        var warm = new Color(255, 170, 80);
-        if (!cold) for (int i = 0; i < 10; i++) ui.Disc(new Vector2(x, y - pm * 0.3f), pm * (2.6f - i * 0.22f), warm * ((l.Night ? 0.024f : 0.016f) * glow));
-        int rx = (int)(0.5f * pm), ry = Math.Max(s * 2, (int)(0.14f * pm));
-        for (int i = 0; i < 12; i++) // the stones
-        {
-            float a = i / 12f * MathHelper.TwoPi;
-            ui.Rect(new Rectangle(x + (int)(MathF.Cos(a) * rx) - s, y + (int)(MathF.Sin(a) * ry) - s, s * 3, s * 2), l.Night ? new Color(70, 60, 64) : new Color(120, 114, 108));
-        }
-        var log = l.Night ? new Color(46, 30, 24) : new Color(84, 56, 36);
-        ui.Rect(new Rectangle(x - rx * 2 / 3, y - s * 2, rx * 4 / 3, s * 2), log);
-        ui.Rect(new Rectangle(x - rx / 3, y - s * 4, rx * 2 / 3, s * 2), Kit.Mul(log, 1.2f));
-        if (cold) { ui.Rect(new Rectangle(x - rx / 2, y - s * 2, rx, s * 2), l.Night ? new Color(40, 38, 40) : new Color(70, 66, 64)); return; } // grey ash, no flame
-        int tongues = mood == Campaign.CampMood.Lost ? 2 : 4;
-        for (int i = 0; i < tongues; i++)
-        {
-            float f = 0.75f + 0.25f * MathF.Sin(t * (5.3f + i * 1.7f) + seed * 1.3f + i * 2.1f);
-            int fh = (int)(hgt * pm * f * (i == 1 || i == 2 ? 1 : 0.7f)), fx = x + (int)((i - (tongues - 1) / 2f) * rx * 0.42f);
-            for (int row = 0; row < fh; row += s)
-            {
-                float k = row / (float)Math.Max(1, fh);
-                int half = (int)((1 - k) * rx * 0.3f) + s;
-                var col = k < 0.35f ? new Color(255, 236, 170) : k < 0.7f ? new Color(250, 160, 60) : new Color(206, 76, 36);
-                int sway = (int)(MathF.Sin(t * 7 + i + row * 0.2f) * k * s * 2);
-                ui.Rect(new Rectangle(fx - half + sway, y - s * 3 - row, half * 2, s), col);
-            }
-        }
-    }
-
-    void CampEmbersAndShadows(TownLook l, float t)
-    {
-        var st = campStage!;
-        int s = Math.Max(1, ui.U(1));
-        var cp = st.Project(new Vector3(0.6f, 0, 9.5f));
-        int X = (int)cp.X, Y = (int)cp.Y;
-        float ember = 0.75f + 0.25f * MathF.Sin(t * 6.4f);
-        for (int g = 0; g < 5; g++)
-            ui.Disc(new Vector2(X, Y - 5 * s), (22 - g * 3) * s, new Color(255, 140, 50) * ((l.Night ? 0.035f : 0.016f) * ember));
-        ui.Rect(new Rectangle(X - 4 * s, Y - 2 * s, 8 * s, s * 2), new Color(180, 62, 24));
-        ui.Rect(new Rectangle(X - 2 * s, Y - 2 * s, 4 * s, s), new Color(250, 178, 72) * ember);
-    }
 
     /// A few words with him (C5): what he says, and the questions you can put to him as buttons under it.
     void ManTalk(Soldier m, CompanyRecord k, Rectangle box)

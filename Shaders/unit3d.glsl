@@ -86,6 +86,14 @@ void main()
 #endif
 
 #ifdef FRAGMENT
+// The camp's fires (CampStage.Scene.cs): the same four glows, but falling on the side turned to them.
+vec3 HearthOne(vec3 w, vec3 n, vec4 g, vec4 c)
+{
+    if (g.w == 0.0) return vec3(0.0);
+    vec3 d = g.xyz - w;
+    return OneGlow(w, g, c) * clamp(dot(n, d / max(length(d), 0.001)) * 0.8 + 0.28, 0.0, 1.0);
+}
+
 float Bayer4(vec2 p)
 {
     vec2 bp = mod(floor(p), 4.0);
@@ -145,6 +153,9 @@ void main()
     if (cloth) { painted = true; albedo *= clothPix.rgb * 1.12; }
 #endif
 #ifndef SKINNED
+    // A thing that is its own light (a flame, a candle): UV x in -50..-40, y = how bright.
+    bool emissive = vUV.x < -40.0 && vUV.x > -50.0;
+    if (emissive) painted = true;
     if (vUV.x > 50.0) painted = true;
     if (vUV.x > 50.0)
     {
@@ -306,7 +317,14 @@ void main()
     col += (SunColor * 0.85 + SkyColor * 0.15) * smoothstep(0.38, 0.58, backRim) * 0.55;
 
     // Night torches & moving spell glows.
-    col += albedo * (TorchLight(vWorld) + GlowLight(vWorld));
+    if (Hearth > 0.5)
+        col += albedo * (LampLight(vWorld) + HearthOne(vWorld, geomN, Glow0, GlowCol0) + HearthOne(vWorld, geomN, Glow1, GlowCol1)
+                         + HearthOne(vWorld, geomN, Glow2, GlowCol2) + HearthOne(vWorld, geomN, Glow3, GlowCol3));
+    else
+        col += albedo * (TorchLight(vWorld) + GlowLight(vWorld));
+#ifndef SKINNED
+    if (emissive) col = vColor.rgb * vUV.y;
+#endif
 
     // Distance and map-edge fog matching world.glsl.
     col = Fog(col, vWorld);

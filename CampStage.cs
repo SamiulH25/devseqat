@@ -5,8 +5,8 @@ namespace Ironfield;
 
 /// The camp's men (docs/archive/COMPANY.md C5): the named men drawn as the battle draws them (the same puppet, the same face
 /// from their soldier id), standing at their fires, into one transparent texture laid over the painted camp. A fixed camera
-/// looks over the field from a little above, so a point on the ground can be found on the screen (`Project`) and the painted
-/// fires, tents and banners stand where the men stand. Drawing only, like the creator's stage it is built after.
+/// looks over the field from a little above, so a point on the ground can be found on the screen (`Project`). The camp itself
+/// is drawn whole in 3D (`CampStage.Scene.cs`); the other screens that use this stage paint their own ground. Drawing only, like the creator's stage it is built after.
 sealed partial class CampStage
 {
     readonly GraphicsDevice gd;

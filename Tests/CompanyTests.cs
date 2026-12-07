@@ -253,6 +253,14 @@ public static partial class SelfTest
         Check(fit.Deeds.Count == before, "a man no longer on the roll gets no deed");
     }
 
+    /// Every model the camp stands up is in its pack (tools/blender/camp_models.py).
+    static void CampModels()
+    {
+        var kit = MeshKit3D.Load(Path.Combine(AppContext.BaseDirectory, "Data", "meshes", "camp.bin"));
+        foreach (var name in "tent_ridge tent_round tent_surgeon wagon rack stores sacks cauldron campfire flame logseat woodpile table pallet banner_stand lantern memorial pine oak bush rocks tuft".Split(' '))
+            Check(kit.Get(name).Length >= 3, $"camp model {name} is missing from camp.bin");
+    }
+
     /// The men's talk (C5): the lines validate; every man can answer every question, by what is true and by his nature.
     static void CampTalk()
     {

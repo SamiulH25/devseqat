@@ -17,49 +17,6 @@ partial class MapScreen
         return new Rectangle((int)(p.X - pm * 0.62f), (int)(p.Y - pm * 1.6f), (int)(pm * 1.24f), (int)(pm * 1.75f));
     }
 
-    /// The stone, drawn in the camp's art pixels over the field: a rough slab on a heap of field stones, names cut in lines, candles.
-    void CampStone(TownLook l, float t)
-    {
-        var p = campStage!.Project(StoneAt);
-        float pm = campStage.PerMetre(StoneAt.Z);
-        int s = Math.Max(1, CampPixel), x0 = (int)p.X / s * s, y0 = (int)p.Y / s * s;
-        int h = Math.Max(14, (int)(1.45f * pm / s)), hw = Math.Max(5, (int)(0.42f * pm / s));
-        float k = CampLight(l);
-        Color Lit(int r, int g, int b) => new((int)(r * k), (int)(g * k), (int)(Math.Min(255, b * (k < 0.8f ? k * 1.12f : k))));
-        Color face = Lit(142, 140, 134), light = Lit(176, 174, 164), dark = Lit(98, 96, 98), ink = Lit(40, 36, 38), cut = Lit(84, 82, 86), moss = Lit(94, 112, 70);
-        void Px(int x, int y, int w, int hh, Color c) => ui.Rect(new Rectangle(x0 + x * s, y0 - (y + hh) * s, w * s, hh * s), c);
-        Px(-hw - 5, -2, hw * 2 + 10, 3, Color.Black * 0.22f);
-        for (int y = 0; y < h; y++) // the slab, leaning to a rounded head
-        {
-            float q = (y - (h - hw)) / (float)hw;
-            int half = q <= 0 ? hw - (y * 2 / h == 0 ? 0 : (y - h / 2) / Math.Max(1, h / 2)) : Math.Max(1, (int)(hw * MathF.Sqrt(Math.Max(0, 1 - q * q))));
-            Px(-half - 1, y, half * 2 + 2, 1, ink);
-            Px(-half, y, half * 2, 1, face);
-            Px(-half, y, Math.Max(1, hw / 4), 1, light);
-            Px(half - Math.Max(1, hw / 3), y, Math.Max(1, hw / 3), 1, dark);
-        }
-        Px(-1, h, 2, 1, ink);
-        // A sword cut in the head of it, then a line for each name.
-        int sy = h - 4;
-        Px(0, sy - 5, 1, 6, cut); Px(-2, sy - 1, 5, 1, cut);
-        int names = Math.Min(Math.Max(1, C.OnTheStone.Count), (sy - 9) / 2);
-        for (int i = 0; i < names; i++) { int nw = Math.Max(3, hw - 1 - (int)(Ease.Hash(i * 7 + 3) * 3)); Px(-nw / 2 - 1, sy - 8 - i * 2, nw + 1, 1, cut); }
-        for (int i = 0; i < 5; i++) Px(-hw + (int)(Ease.Hash(i + 20) * hw * 1.6f), (int)(Ease.Hash(i + 40) * 4), 2, 1, moss);
-        for (int i = 0; i < 7; i++) // the field stones round its foot
-        {
-            int sx = -hw - 4 + i * (hw * 2 + 7) / 6, sw = 3 + (int)(Ease.Hash(i + 60) * 3), sh = 2 + (int)(Ease.Hash(i + 70) * 2);
-            Px(sx - 1, -2, sw + 2, sh + 1, ink); Px(sx, -1, sw, sh, dark); Px(sx, sh - 2, sw - 1, 1, face);
-        }
-        int candles = Math.Min(5, C.OnTheStone.Count(d => d.Dead));
-        for (int i = 0; i < candles; i++)
-        {
-            int cx = (int)((i - (candles - 1) / 2f) * 5), ch = 3 + i % 2;
-            ui.Disc(new Vector2(x0 + cx * s, y0 - (ch + 1) * s), pm * 0.35f, new Color(255, 180, 90) * (l.Night ? 0.16f : 0.06f));
-            Px(cx, -2, 2, ch, Lit(226, 214, 184));
-            Px(cx, ch - 2, 1 + (int)(MathF.Sin(t * 6 + i * 2) > 0 ? 1 : 0), 2, new Color(255, 214, 120));
-        }
-    }
-
     void StoneMark()
     {
         var b = StoneBox();
