@@ -47,7 +47,7 @@ partial class MapScreen
             .OrderBy(i => Array.IndexOf(Gear.Slots, Gear.Get(i.Def).Slot))
             .ThenBy(i => Gear.Get(i.Def).Cost).ToList();
 
-        int rh = ui.U(36), barH = ui.U(18);
+        int rh = ui.U(44), barH = ui.U(18);
         int listH = c.Height - barH - ui.U(2);
         int vis = Math.Max(1, listH / rh);
         int maxScroll = Math.Max(0, stock.Count - vis);
@@ -92,9 +92,17 @@ partial class MapScreen
         ui.TextR(priceTag, bx - ui.U(6), r.Y + ui.U(5), why == null ? Kit.Gilt : Style.Warn, 1);
 
         string stats = GearStats(g);
-        ui.TextFit(stats, tx, r.Y + ui.U(18), bx - tx - ui.U(6), Style.Dim, 1);
+        ui.TextFit(stats, tx, r.Y + ui.U(17), bx - tx - ui.U(6), Style.Dim, 1);
+        // Against what you wear: better in green, worse in red.
+        int dx = tx;
+        foreach (var (text, better) in Compare(g))
+        {
+            if (dx + ui.TW(text, 1) > bx - ui.U(6)) break;
+            ui.Text(text, dx, r.Y + ui.U(29), better ? Style.Ok : Style.Bad, 1);
+            dx += ui.TW(text, 1) + ui.U(10);
+        }
 
-        if (ui.Button(new Rectangle(bx, r.Center.Y - ui.U(10), bw, ui.U(20)), cantUse == null ? "BUY" : "BUY BAG", why == null))
+        if (ui.Button(new Rectangle(bx, r.Center.Y - ui.U(10), bw, ui.U(20)), "BUY", why == null))
             note = C.BuyMarketGear(s, item, equipNow: cantUse == null) ?? (cantUse == null ? $"YOU WEAR THE {Campaign.ItemName(item, g).ToUpperInvariant()}" : $"PUT {Campaign.ItemName(item, g).ToUpperInvariant()} IN BAGGAGE");
 
         if (ui.Hover(r))
@@ -127,7 +135,7 @@ partial class MapScreen
             .ThenBy(x => Array.IndexOf(Gear.Slots, x.Gear.Slot))
             .ThenByDescending(x => x.Gear.Cost).ToList();
 
-        int rh = ui.U(36), barH = ui.U(18);
+        int rh = ui.U(44), barH = ui.U(18);
         int listH = c.Height - barH - ui.U(2);
         int vis = Math.Max(1, listH / rh);
         int maxScroll = Math.Max(0, list.Count - vis);
@@ -274,10 +282,10 @@ partial class MapScreen
     /// One short line of what a piece does.
     static string GearStats(GearDef g) => g.Slot switch
     {
-        "weapon" => g.Ranged ? $"DMG {g.Damage:0} . RANGE {g.Range:0} M . {g.Ammo} SHOTS" + (g.Pierce > 0 ? $" . PIERCE {g.Pierce * 100:0}%" : "")
-            : $"DMG {g.Damage:0} . REACH {g.Reach:0.0} M" + (g.Pierce > 0 ? $" . PIERCE {g.Pierce * 100:0}%" : "") + (g.TwoHanded ? " . 2 HANDS" : "") + (g.Thrust ? " . THRUSTS" : ""),
-        "shield" => $"BLOCK {g.Block * 100:0}%" + (g.Speed != 0 ? $" . SPEED {g.Speed:+0.0;-0.0}" : ""),
-        "horse" => g.Mount != "" && Troops.HasMount(g.Mount) && Troops.Mount(g.Mount) is var m ? $"HEALTH {m.Hp:0} . GALLOP {m.Gallop:0.0} M/S" : "ON FOOT",
-        _ => $"ARMOUR {g.Armor:0.#}" + (g.Speed != 0 ? $" . SPEED {g.Speed:+0.0;-0.0}" : ""),
+        "weapon" => g.Ranged ? $"DMG {g.Damage:0}  RANGE {g.Range:0} M  {g.Ammo} SHOTS" + (g.Pierce > 0 ? $"  PIERCE {g.Pierce * 100:0}%" : "")
+            : $"DMG {g.Damage:0}  REACH {g.Reach:0.0}" + (g.Pierce > 0 ? $"  PIERCE {g.Pierce * 100:0}%" : "") + (g.TwoHanded ? "  2 HANDS" : "") + (g.Thrust ? "  THRUSTS" : ""),
+        "shield" => $"BLOCK {g.Block * 100:0}%" + (g.Speed != 0 ? $"  SPEED {g.Speed:+0.0;-0.0}" : ""),
+        "horse" => g.Mount != "" && Troops.HasMount(g.Mount) && Troops.Mount(g.Mount) is var m ? $"HEALTH {m.Hp:0}  GALLOP {m.Gallop:0.0} M/S" : "ON FOOT",
+        _ => $"ARMOUR {g.Armor:0.#}" + (g.Speed != 0 ? $"  SPEED {g.Speed:+0.0;-0.0}" : ""),
     };
 }

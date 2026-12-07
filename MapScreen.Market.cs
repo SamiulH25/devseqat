@@ -368,10 +368,13 @@ partial class MapScreen
     {
         ui.Text(summary, r.X, r.Y + ui.U(6), Style.Dim, 1);
         if (maxScroll <= 0) return;
-        int sbw = ui.U(22);
-        if (ui.Button(new Rectangle(r.Right - sbw, r.Y, sbw, r.Height), "V", scroll < maxScroll)) scroll++;
-        if (ui.Button(new Rectangle(r.Right - sbw * 2 - ui.U(3), r.Y, sbw, r.Height), "^", scroll > 0)) scroll--;
-        ui.TextR($"{scroll + 1}/{maxScroll + 1}", r.Right - sbw * 2 - ui.U(8), r.Y + ui.U(6), Style.Dim, 1);
+        // A bar with a thumb where you are in the list; click it to leap there.
+        var track = new Rectangle(r.Right - Math.Min(r.Width / 2, ui.U(200)), r.Y + ui.U(5), Math.Min(r.Width / 2, ui.U(200)), ui.U(9));
+        int thumb = Math.Max(ui.U(16), track.Width / (maxScroll + 1));
+        ui.Rect(track, Color.Black * 0.6f);
+        ui.Rect(new Rectangle(track.X + (track.Width - thumb) * Math.Min(scroll, maxScroll) / maxScroll, track.Y, thumb, track.Height), ui.Hover(track) ? Kit.Gilt : Kit.GiltDark);
+        ui.TextR("MOUSE WHEEL", track.X - ui.U(8), r.Y + ui.U(6), Style.Dim, 1);
+        if (ui.Clicked(track)) scroll = Math.Clamp((ui.Mouse.X - track.X) * (maxScroll + 1) / track.Width, 0, maxScroll);
     }
 
     void MarketFooter(Settlement s, Rectangle r)

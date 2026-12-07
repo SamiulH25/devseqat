@@ -179,7 +179,7 @@ partial class MapScreen
         var b1 = new Rectangle(r.X, by, bw, bh); var b2 = new Rectangle(b1.Right + ui.U(6), by, bw, bh); var b3 = new Rectangle(b2.Right + ui.U(6), by, bw, bh);
         string? mend = C.CannotMend(i), up = C.CannotImprove(i);
         if (i.Battered && ui.Button(b1, $"MEND {C.MendPrice(g)}", mend == null)) note = C.Mend(i) ?? "MENDED";
-        else if (!i.Battered) ui.Button(b1, "WHOLE", false);
+        else if (!i.Battered) ui.Button(b1, "NOT DAMAGED", false);
         var (crowns, goods, lots) = i.Quality < ItemQuality.Masterwork ? C.ImprovePrice(g, i.Quality) : (0, "", 0);
         string upLabel = i.Quality >= ItemQuality.Masterwork || g.Slot == "horse" ? "IMPROVE" : $"MAKE {Campaign.QualityName(i.Quality + 1).ToUpperInvariant()}";
         string costs = up != null ? $"BETTER MAKE: {up}" : $"BETTER MAKE: {crowns} CROWNS" + (lots > 0 ? $" AND {lots} LOTS OF {goods.ToUpperInvariant()}" : "");

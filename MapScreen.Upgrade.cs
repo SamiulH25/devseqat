@@ -172,7 +172,7 @@ partial class MapScreen
         }
         else ui.TextFit(n.T.Name.ToUpperInvariant(), tx, b.Y + (two ? ui.U(5) : (b.Height - ui.U(7)) / 2), tw, root || picked ? Kit.Gilt : Style.Text, 1);
         string cultName = (Factions.Culture(n.T.Culture)?.Name ?? n.T.Culture).ToUpperInvariant();
-        if (two && nameLines is not { Count: > 1 }) ui.TextFit(root ? $"{st.Men} MEN" : $"{n.T.Class.ToString().ToUpperInvariant()}{(own ? " . " + cultName : "")}", tx, b.Y + ui.U(17), tw, own && !root ? Kit.Mul(Style.Accent, 0.85f) : Style.Dim, 1);
+        if (two && nameLines is not { Count: > 1 }) ui.TextFit(root ? $"{st.Men} MEN" : $"{n.T.Class.ToString().ToUpperInvariant()}{(own && ui.TW($"{n.T.Class} . {cultName}".ToUpperInvariant(), 1) <= tw ? " . " + cultName : "")}", tx, b.Y + ui.U(17), tw, own && !root ? Kit.Mul(Style.Accent, 0.85f) : Style.Dim, 1);
         if (n.Locked) ui.Icon("chain", b.Right - ui.U(11), b.Y + (b.Height - ui.U(7)) / 2, Style.Bad, 1);
         if (!root && !onPath) ui.Rect(b, Kit.IronDark * 0.5f); // not on the way to or from the troop in focus
         else if (!root && !n.Option && !focus) ui.Rect(b, Kit.IronDark * 0.22f);
@@ -285,7 +285,7 @@ partial class MapScreen
         {
             ui.Icon(icon, sx, sy + ui.U(2), Style.Dim, 1);
             ui.Text(label, sx + ui.U(12), sy + ui.U(2), Style.Dim, 1);
-            var bar = new Rectangle(sx + ui.U(56), sy + ui.U(1), Math.Max(ui.U(20), sw - ui.U(118)), ui.U(9));
+            var bar = new Rectangle(sx + ui.U(68), sy + ui.U(1), Math.Max(ui.U(20), sw - ui.U(130)), ui.U(9));
             float m = Math.Max(0.01f, max);
             float diff = v - was;
             ui.Rect(bar, Color.Black * 0.5f);

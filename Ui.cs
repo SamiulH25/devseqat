@@ -307,11 +307,13 @@ sealed class Ui
         if (!art.Has(key) || box.Width <= 0 || box.Height <= 0) return;
         var src = art[key];
         bool lay = layTall && src.Height > src.Width * 2 && box.Width >= box.Height;
+        // In a square slot a long weapon lies corner to corner, where it is longest.
+        bool slant = lay && box.Width < box.Height * 3 / 2;
         int sw = lay ? src.Height : src.Width, sh = lay ? src.Width : src.Height;
-        float fit = Math.Min((float)box.Width / sw, (float)box.Height / sh);
+        float fit = slant ? box.Width * 1.3f / sw : Math.Min((float)box.Width / sw, (float)box.Height / sh);
         float scale = fit >= 1f ? MathF.Floor(fit) : fit;
         var c = box.Center.ToVector2();
-        Sb.Draw(art.Atlas, c, src, tint ?? Color.White, lay ? MathF.PI / 2 : 0, new Vector2(src.Width / 2f, src.Height / 2f), scale, SpriteEffects.None, 0);
+        Sb.Draw(art.Atlas, c, src, tint ?? Color.White, slant ? MathF.PI / 4 : lay ? MathF.PI / 2 : 0, new Vector2(src.Width / 2f, src.Height / 2f), scale, SpriteEffects.None, 0);
     }
 
     /// The baked sprite for any gear piece (weapon, shield, body armour, helm, or mount) fitted inside `box`.

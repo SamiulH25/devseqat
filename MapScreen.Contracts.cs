@@ -112,7 +112,7 @@ sealed partial class MapScreen
         var selected = sorted.FirstOrDefault(o => o.Id == selectedOfferId) ?? sorted.FirstOrDefault();
         if (selected != null && selected.Id != selectedOfferId) { selectedOfferId = selected.Id; haggleMsg = ""; unrolledAt = Environment.TickCount64; }
         DrawNoticeBoard(left, sorted, selected, boardTitle, emptyMsg);
-        if (pages > 1 && ui.Button(new Rectangle(left.Right - ui.U(168), left.Y + ui.U(3), ui.U(100), ui.U(16)), $"MORE {boardPage + 1}/{pages}"))
+        if (pages > 1 && ui.Button(new Rectangle(left.Right - ui.U(110), left.Bottom - ui.U(21), ui.U(100), ui.U(16)), $"MORE {boardPage + 1}/{pages}"))
         {
             boardPage++;
             selectedOfferId = -1;
@@ -147,7 +147,9 @@ sealed partial class MapScreen
             return;
         }
         int top = inner.Y + ui.U(18), rows = Math.Max(1, (jobs.Count + 1) / 2);
-        int cw = (inner.Width - ui.U(24)) / 2, ch = Math.Min(ui.U(104), (inner.Bottom - top - ui.U(4)) / Math.Max(2, rows) - ui.U(6));
+        int cw = (inner.Width - ui.U(24)) / 2, ch = Math.Min(ui.U(104), (inner.Bottom - top - ui.U(24)) / Math.Max(2, rows) - ui.U(6)); // the foot holds the pager and the key to the skulls
+        ui.Icon("skull", inner.X + ui.U(8), inner.Bottom - ui.U(13), Kit.Parchment, 1);
+        ui.Text("= DANGER", inner.X + ui.U(20), inner.Bottom - ui.U(13), Kit.Parchment, 1);
         for (int i = 0; i < jobs.Count; i++)
         {
             var o = jobs[i];
@@ -224,14 +226,14 @@ sealed partial class MapScreen
     }
 
     /// Words wrapped to a width, capitals and small letters as written.
-    List<string> ProseLines(string text, int w)
+    List<string> ProseLines(string text, int w, int size = 1)
     {
         var lines = new List<string>();
         string cur = "";
         foreach (var word in text.Split(' '))
         {
             string next = cur == "" ? word : cur + " " + word;
-            if (cur != "" && ui.ProseW(next) > w) { lines.Add(cur); cur = word; }
+            if (cur != "" && ui.ProseW(next, size) > w) { lines.Add(cur); cur = word; }
             else cur = next;
         }
         if (cur != "") lines.Add(cur);
@@ -251,8 +253,9 @@ sealed partial class MapScreen
         y += ui.U(19);
         ui.Ink(Kit.Fit(ui, c.Patron.ToUpperInvariant(), w, 1), r.Center.X, y, InkSoft, 1, cx: true);
         y += ui.U(13);
-        int roomForPitch = r.Height > ui.U(300) ? 4 : 3;
-        foreach (var line in ProseLines(c.Pitch, w).Take(roomForPitch)) { ui.InkProse(line, x, y, InkDark); y += ui.U(11); }
+        // A tall scroll has room for the pitch in large writing.
+        int size = r.Height > ui.U(300) ? 2 : 1;
+        foreach (var line in ProseLines(c.Pitch, w, size).Take(size == 2 ? 6 : 3)) { ui.InkProse(line, x, y, InkDark, size); y += ui.U(size == 2 ? 20 : 11); }
         y += ui.U(4);
         foreach (var line in ui.Wrap(c.Text.ToUpperInvariant(), w).Take(2)) { ui.Ink(line, x, y, SealRed, 1); y += ui.U(11); }
         y += ui.U(3);
