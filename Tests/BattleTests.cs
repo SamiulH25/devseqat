@@ -386,7 +386,7 @@ public static partial class SelfTest
             Settings.Current.UiScale = 0;
             Check(Settings.UiFor(1024, 768) == 1.0f, $"narrow 1024x768 clamped to 1.0x ({Settings.UiFor(1024, 768)})");
             Settings.Current.UiScale = 1.75f;
-            Check(Settings.UiFor(1280, 720) == 1.75f, "manual UiScale override respected");
+            Check(Settings.UiFor(2560, 1440) == 1.75f, "manual UiScale override respected");
             Check(PixelFont.Width("TEST", 1.5f) == 36, $"fractional PixelFont.Width ({PixelFont.Width("TEST", 1.5f)})");
             var px = new Color[PortraitPainter.W * PortraitPainter.H];
             foreach (int h in new[] { 60, 75, 90, 105 })
