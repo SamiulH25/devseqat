@@ -65,6 +65,7 @@ sealed partial class Puppet3D
             BeastLeg3(kit.QuadThigh, kit.QuadShank, kit.QuadFoot, hip, stand, QuadPhase(i), 0.13f + 0.1f * bGait.Run, 0.52f, !front, MeshKit3D.PatFur, reach, MathF.Min(1, bHit), 0.75f);
         }
         EmitLocal(kit.WolfBody, On(0, 0, 0), Vector3.UnitX, bU, bF, 1f, 1f, 1f, MeshKit3D.PatFur);
+        if (bRider > 0) EmitLocal(kit.WolfTack, On(0, 0, 0), Vector3.UnitX, bU, bF);
         float head = pitch * 0.4f - bWind * 14f + bHit * 24f + rock * 4f + bDead * 18f;
         float look = Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.4f, -26, 26);
         Vector3 hR = RotY(Vector3.UnitX, look), hU = RotY(RotX(Vector3.UnitY, head), look), hF = RotY(RotX(Vector3.UnitZ, head), look);
@@ -74,14 +75,14 @@ sealed partial class Puppet3D
             float wag = MathF.Sin(bClock * 5.5f + origin.X * 0.1f) * 0.09f;
             EmitBone(kit.WolfTail, On(0, 0.08f, -0.50f), On(wag - bTurn * 0.15f, -0.14f + bGait.Run * 0.28f + bHit * 0.2f + bWind * 0.1f - rock * 0.08f, -0.94f - bGait.Run * 0.18f), Vector3.UnitZ, 1f, MeshKit3D.PatFur);
         }
-        return (y + 0.06f) * scale;
+        return (y + (bRider > 0 ? 0.27f : 0.06f)) * scale; // a rider sits on top of the ruff, not inside the barrel
     }
 
     /// The rider's tier while a beast is being drawn under him (0: a wild one, no tack).
     int bRider;
 
     /// How big a ridden beast is drawn, and the half width its rider's legs go round (in its own units).
-    static float BeastSize(string kind) => kind == "boar" ? 1.68f : kind == "bear" ? 1.62f : kind == "greatbeast" ? 1.75f : 1.5f;
+    static float BeastSize(string kind) => kind == "boar" ? 1.68f : kind == "bear" ? 1.62f : kind == "greatbeast" ? 1.75f : 1.32f; // the last: a warg, sized to its Kob
     static float BeastHalf(string kind) => kind == "bear" ? 0.37f : kind == "boar" ? 0.34f : kind == "greatbeast" ? 0.46f : 0.19f;
 
     /// A ridden beast (warg, war boar, war bear): the creature's own rig under a rider. Returns the saddle lift in metres.
@@ -93,7 +94,7 @@ sealed partial class Puppet3D
             "bear" => (BeastSize("bear"), new Color(104, 72, 48), new Color(66, 46, 32)),
             "boar" => (BeastSize("boar"), new Color(100, 72, 56), new Color(52, 38, 32)),
             "greatbeast" => (BeastSize("greatbeast"), new Color(150, 124, 96), new Color(86, 68, 54)),
-            _ => (BeastSize(""), new Color(78, 74, 72), new Color(44, 40, 40)),
+            _ => (BeastSize(""), new Color(124, 112, 100), new Color(62, 54, 50)),
         };
         UnitMatTable.FillBeast(hide, mane, new Color(34, 30, 30), tint, palCols); palDirty = true;
         Frame(At(u), u.ViewHeading, ground + (motion?.Hop ?? 0), size * Scale);

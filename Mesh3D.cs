@@ -81,6 +81,7 @@ sealed partial class MeshKit3D
     public Vert[] HorseHead = Array.Empty<Vert>(), HorseHeadBarded = Array.Empty<Vert>(), HorseHeadScale = Array.Empty<Vert>();
     public Vert[] HorseLegUp = Array.Empty<Vert>(), HorseLegHindUp = Array.Empty<Vert>(), HorseLegLow = Array.Empty<Vert>(), HorseTail = Array.Empty<Vert>();
     public Vert[] CamelBody = Array.Empty<Vert>(), CamelNeck = Array.Empty<Vert>(), CamelHead = Array.Empty<Vert>();
+    public Vert[] WolfTack = Array.Empty<Vert>();
     public Vert[] WolfBody = Array.Empty<Vert>(), WolfHead = Array.Empty<Vert>(), WolfLeg = Array.Empty<Vert>(), WolfTail = Array.Empty<Vert>();
     public Vert[] QuadThigh = Array.Empty<Vert>(), QuadShin = Array.Empty<Vert>();
     public Vert[] HorseShank = Array.Empty<Vert>(), HorseFoot = Array.Empty<Vert>(), QuadShank = Array.Empty<Vert>(), QuadFoot = Array.Empty<Vert>();
@@ -242,7 +243,7 @@ sealed partial class MeshKit3D
         kit.HorseLegHindUp = kit.Get("horse_leg_hind_up"); if (kit.HorseLegHindUp.Length == 0) kit.HorseLegHindUp = kit.HorseLegUp;
         kit.HorseLegLow = kit.Get("horse_leg_low"); kit.HorseTail = kit.Get("horse_tail");
         kit.CamelBody = kit.Get("camel_body"); kit.CamelNeck = kit.Get("camel_neck"); kit.CamelHead = kit.Get("camel_head");
-        kit.WolfBody = kit.Get("wolf_body"); kit.WolfHead = kit.Get("wolf_head"); kit.WolfLeg = kit.Get("wolf_leg"); kit.WolfTail = kit.Get("wolf_tail");
+        kit.WolfBody = kit.Get("wolf_body"); kit.WolfHead = kit.Get("wolf_head"); kit.WolfLeg = kit.Get("wolf_leg"); kit.WolfTail = kit.Get("wolf_tail"); kit.WolfTack = kit.Get("wolf_tack");
         kit.QuadThigh = kit.Get("quad_thigh"); kit.QuadShin = kit.Get("quad_shin");
         kit.BearBody = kit.Get("bear_body"); kit.BearHead = kit.Get("bear_head"); kit.BearLeg = kit.Get("bear_leg");
         kit.BearThigh = kit.Get("bear_thigh"); kit.BearShin = kit.Get("bear_shin");

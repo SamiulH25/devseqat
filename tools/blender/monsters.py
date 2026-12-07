@@ -449,9 +449,62 @@ def wolf_skin():
     print(f"monster skin wolf: {len(out) // 3} tris")
 
 
+# The same wolf cut into the rig's parts, for a ridden one: coat 11, mane 12, dark 13, bone 0.
+
+def moved(p, by):
+    for t in p.t:
+        t[0] = [v - by for v in t[0]]
+    return p
+
+
+def wolf_body():
+    blobs = [(b[0], b[1], b[2], b[3], 11, 1.0) for b in wolf_torso()[:5]]
+    blobs += [cap((0, 0.80, -0.34), (0, 0.86, 0.14), 0.045, 0.075, 12), cap((0, 0.86, 0.14), (0, 0.87, 0.40), 0.075, 0.050, 12)]
+    p = sculpt(Part(), blobs, 800, voxel=0.016, shade=0.95, mottle=0.12)
+    spikes(p, [(V(x, y, z), V(x * 4, 1, 0)) for x in (-0.035, 0.035) for y, z in ((0.88, 0.40), (0.90, 0.30), (0.78, -0.12), (0.77, -0.24))], 0.10, 0.032, 12, V(0, 0, -1.3))
+    return moved(p, V(0, 0.62, 0))
+
+
+def wolf_head():
+    keep = [cap((0, 0.78, 0.43), (0, 0.835, 0.55), 0.085, 0.100, 11),
+            cap((0, 0.83, 0.50), (0, 0.835, 0.58), 0.115, 0.105, 11),
+            cap((0, 0.815, 0.62), (0, 0.790, 0.82), 0.066, 0.038, 11),
+            cap((0, 0.735, 0.55), (0, 0.685, 0.77), 0.052, 0.024, 11, 0.9),
+            cap((-0.065, 0.865, 0.62), (0.065, 0.865, 0.62), 0.032, 0.032, 12)]
+    for sx in (-1, 1):
+        keep += [cap((sx * 0.090, 0.795, 0.58), (sx * 0.125, 0.765, 0.50), 0.040, 0.052, 11),
+                 cap((sx * 0.072, 0.905, 0.52), (sx * 0.105, 1.035, 0.485), 0.040, 0.006, 12)]
+    p = sculpt(Part(), keep, 600, voxel=0.011, shade=0.95, mottle=0.12)
+    horn(p, [V(0, 0.806, 0.815), V(0, 0.800, 0.862)], [0.030, 0.016], DARK, 0.6, 6)
+    p.poly([V(-0.045, 0.760, 0.60), V(0.045, 0.760, 0.60), V(0.022, 0.752, 0.80), V(-0.022, 0.752, 0.80)], DARK, 0.25, V(0, -1, 0.3))
+    for sx in (-1, 1):
+        horn(p, [V(sx * 0.030, 0.768, 0.775), V(sx * 0.032, 0.712, 0.785)], [0.012, 0.001], 0, 1.0, 4)
+        eye(p, sx * 0.050, 0.848, 0.668, 0.017, 0.011)
+    return moved(p, V(0, 0.76, 0.40))
+
+
+def wolf_tail():
+    return limb_part([cap((0, 0.0, 0), (0, 0.45, 0), 0.062, 0.098, 11), cap((0, 0.45, 0), (0, 1.0, 0), 0.098, 0.016, 12)], 0.5, 220, thick=1.0)
+
+
+def wolf_tack():
+    """A stolen blanket and a strap: what a Kob rides on. Slot 0 keeps its own colour."""
+    p = Part()
+    red, hide = (0.46, 0.17, 0.12), (0.30, 0.18, 0.09)
+    ring = lambda z: [V(x, y, z) for x, y in ((-0.20, -0.02), (-0.175, 0.14), (-0.09, 0.265), (0, 0.285), (0.09, 0.265), (0.175, 0.14), (0.20, -0.02))]
+    for za, zb, colour, lift in ((-0.14, 0.20, red, 0.0), (0.03, 0.09, hide, 0.012)):
+        a, b = ring(za), ring(zb)
+        for i in range(len(a) - 1):
+            q = [a[i], a[i + 1], b[i + 1], b[i]]
+            q = [v * 1.0 + V(v.x, max(0, v.y), 0).normalized() * lift for v in q]
+            mid = sum(q, V(0, 0, 0)) / 4
+            p.poly(q, 0, tuple(c * (0.9 + 0.2 * (i % 2)) for c in colour), V(mid.x, mid.y, 0))
+    return p
+
+
 def build():
     wolf_skin()
-    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm]
+    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, wolf_body, wolf_head, wolf_tail, wolf_tack]
     built = {}
     for fn in parts:
         built[fn.__name__] = fn()
