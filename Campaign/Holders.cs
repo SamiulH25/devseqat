@@ -36,13 +36,14 @@ public sealed partial class Campaign
     internal void CastellansDaily()
     {
         float reach = B.SallyReach * Map.Spread;
-        var bands = S.Parties.Where(p => !p.Down && !p.Lair && p.CharId < 0 && p.Kind is PartyKind.Bandit or PartyKind.Monster && p.Breed is not ("troll" or "wyvern" or "undead")).ToList();
+        var bands = S.Parties.Where(p => !p.Down && !p.Lair && p.CharId < 0 && p.Kind is PartyKind.Bandit or PartyKind.Monster && p.Breed is not ("troll" or "wyvern" or "undead")
+            && (p.Kind != PartyKind.Monster || p.HuntedBy >= 0 && S.Hours < p.HuntedUntil)).ToList(); // monsters only once they have plundered
         if (bands.Count == 0) return;
         var demesnes = S.Settlements.Where(v => v.Kind == SettlementKind.Village).GroupBy(v => SeatOf(v).Id).ToDictionary(g => g.Key, g => g.ToList());
         foreach (var castle in S.Settlements.Where(c => c.Kind == SettlementKind.Castle && !c.Besieged && c.Garrison.Count > 0))
         {
             if (!demesnes.TryGetValue(castle.Id, out var villages)) continue;
-            var near = bands.Where(p => !p.Down && villages.Any(v => Vector2.DistanceSquared(v.Pos, p.Pos) < reach * reach)).ToList();
+            var near = bands.Where(p => !p.Down && (p.Kind != PartyKind.Monster || p.HuntedBy == castle.Faction) && villages.Any(v => Vector2.DistanceSquared(v.Pos, p.Pos) < reach * reach)).ToList();
             if (near.Count == 0) continue;
             var g = GarrisonParty(castle);
             float mine = Rules.Strength(g);

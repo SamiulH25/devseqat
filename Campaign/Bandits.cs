@@ -348,7 +348,7 @@ public sealed partial class Campaign
 
         // Bands near you are always the bigger (BanditMuster.cs), so without this every one of them would come for you at once.
         bool crowded = S.Parties.Count(q => q != p && q.Kind == PartyKind.Bandit && !q.Down && q.ChaseId == Player.Id) >= BandHunters;
-        if (near.Where(q => !q.Lair && q.Breed is not ("troll" or "undead" or "wyvern" or "bear") && !(crowded && q == Player) && Rules.Strength(q) * Dread(q) < me * chaseRatio)
+        if (near.Where(q => !q.Lair && q.Kind != PartyKind.Monster && !(crowded && q == Player) && Rules.Strength(q) * Dread(q) < me * chaseRatio)
             .OrderBy(q => Vector2.Distance(q.Pos, p.Pos)).FirstOrDefault() is Party prey)
         {
             p.ChaseId = prey.Id; p.Moving = true; p.Task = "hunt"; p.TaskUntil = (float)S.Hours + 4;

@@ -1,6 +1,6 @@
 # Monsters, magic and aura: making them part of the game
 
-Status: **being decided with the owner (from 2026-12-07). Building started: flyers are out.** Only what is under "Decided" is agreed.
+Status: **being decided with the owner (from 2026-12-07). Building started: flyers are out; monsters near you and left alive (step 2).** Only what is under "Decided" is agreed.
 
 ## The problem
 
@@ -65,13 +65,28 @@ Names (single folk words; no two-word names). Together they are **the Underlain*
 
 Extra creatures: **golem, minotaur, gargoyle** (grounded). Not hydra or treant for now.
 
+## As built (2026-12-07)
+
+Monsters within reach (`Campaign.KeepWildNear`, Campaign/Monsters.cs):
+- A new campaign lays a wolf pack and a goblin hold about a day's march from you and bears within three. Later a missing
+  one comes back beyond your sight (30% chance a day, one at a time).
+- Measured, all 7 starts, 60 idle days: wolves within 91-359 units, goblins 81-324, bears 318-707 (a march-day is 198).
+
+Left alone until they do harm (the cause of "monsters vanish": castle sallies killed new wolf packs within days, and
+lords and brigands took the rest):
+- Lords hunt a monster only once it has plundered their realm. Realms and orders that hunt monsters still do.
+- Castle garrisons sally at monsters only once those have plundered that realm.
+- Brigands no longer go after monsters; lords and brigands do not fight monsters they merely pass.
+
+Not checked: how a long war or the economy fares with more monsters alive.
+
 ## Proposed, not yet agreed
 
 - Villagers' nicknames for each of the Underlain differ by realm.
 - Assets: the three Underlain; Whinners and Grubbers; golem, minotaur, gargoyle; binding stones in four states, drained
   ground, ruined farm, tracks, lair marks; mage dress and tools per people; a visible aura look. Leap, waking and
   withering effects.
-- Build order: flyers out, monsters near the start, then lords raised from garrisons (none need new models).
+- Build order: ~~flyers out, monsters near the start~~, then lords raised from garrisons, then models.
 - Roles by country; a leap for the werewolf and a large spider; a wingless drake from the wyvern model.
 - Aura best against mages and these things; troops swarm mages and aura fighters; magic breaks massed troops.
 

@@ -28,16 +28,16 @@ public partial class Campaign
         "Night Runners", "Bone Gnawers", "Pale Pack", "Hill Howlers", "Ember Eyes", "Thorn Pack", "Winter Teeth" };
 
     /// Raise a wolf pack in a forest, away from settlements and from you: wolves and the dire wolf that leads them.
-    internal bool SpawnWolfPack()
+    internal bool SpawnWolfPack(Vector2? spot = null)
     {
-        var forests = S.Provinces.Where(p => p.Kind is "Forest" or "Taiga").ToList();
+        var forests = S.Provinces.Where(p => spot is { } s ? p.Id == Map.ProvinceAt(s).Id : p.Kind is "Forest" or "Taiga").ToList();
         if (forests.Count == 0) return false;
         for (int attempt = 0; attempt < 16; attempt++)
         {
             var prov = rng.Pick(forests);
-            var at = prov.Center + new Vector2(rng.Range(-16, 16), rng.Range(-16, 16)) * Map.Spread;
-            if (Map.ProvinceAt(at).Id != prov.Id || S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < 8 * Map.Spread)) continue;
-            if (Vector2.Distance(Player.Pos, at) < 30 * Map.Spread) continue;
+            var at = spot ?? prov.Center + new Vector2(rng.Range(-16, 16), rng.Range(-16, 16)) * Map.Spread;
+            if (spot == null && (Map.ProvinceAt(at).Id != prov.Id || S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < 8 * Map.Spread))) continue;
+            if (spot == null && Vector2.Distance(Player.Pos, at) < 30 * Map.Spread) continue;
             var pack = new Party
             {
                 Id = S.NextId++, Kind = PartyKind.Monster, Breed = "wolf", Name = rng.Pick(PackNames), Pos = at, Goal = at, Task = "roam", PatrolProvince = prov.Id, Tier = 2,
@@ -129,17 +129,16 @@ public partial class Campaign
     }
 
     /// Raise a small holdout somewhere in the wilds, away from every settlement and from you. False if no ground was found.
-    internal bool SpawnHoldout()
+    internal bool SpawnHoldout(Vector2? spot = null)
     {
-        var wild = S.Provinces.Where(Wild).ToList();
+        var wild = S.Provinces.Where(p => spot is { } s ? p.Id == Map.ProvinceAt(s).Id : Wild(p)).ToList();
         if (wild.Count == 0) return false;
         for (int attempt = 0; attempt < 24; attempt++)
         {
             var prov = rng.Pick(wild);
-            var at = prov.Center + new Vector2(rng.Range(-18, 18), rng.Range(-18, 18)) * Map.Spread;
-            if (Map.ProvinceAt(at).Id != prov.Id) continue;
-            if (S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < B.HoldoutClearance * Map.Spread)) continue;
-            if (Vector2.Distance(Player.Pos, at) < 30 * Map.Spread || Lairs.Any(h => Vector2.Distance(h.Pos, at) < 25 * Map.Spread)) continue;
+            var at = spot ?? prov.Center + new Vector2(rng.Range(-18, 18), rng.Range(-18, 18)) * Map.Spread;
+            if (spot == null && (Map.ProvinceAt(at).Id != prov.Id || S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < B.HoldoutClearance * Map.Spread))) continue;
+            if (spot == null && (Vector2.Distance(Player.Pos, at) < 30 * Map.Spread || Lairs.Any(h => Vector2.Distance(h.Pos, at) < 25 * Map.Spread))) continue;
             var lair = new Party
             {
                 Id = S.NextId++, Kind = PartyKind.Monster, Breed = "goblin", Lair = true, Name = $"{prov.Name} {rng.Pick(LairNames)}",
@@ -150,6 +149,33 @@ public partial class Campaign
             return true;
         }
         return false;
+    }
+
+    /// A day's march on foot, in map units.
+    float MarchDay => B.FootSpeed * 24;
+
+    /// There is always something to hunt within reach (docs/pre-demo/SUPERNATURAL.md): a wolf pack and a goblin hold about
+    /// a day's march from you, and bears within three. At the start they are laid where you stand; later only beyond your
+    /// sight, one at a time.
+    internal void KeepWildNear(bool atStart)
+    {
+        bool Has(Func<Party, bool> kind, float days) => S.Parties.Any(p => !p.Down && kind(p) && Vector2.Distance(p.Pos, Player.Pos) < days * MarchDay);
+        bool Lay(Func<Vector2?, bool> spawn, float from, float to)
+        {
+            if (!atStart) { float seen = PlayerSight * 1.1f / MarchDay; to = MathF.Max(to, seen + 0.5f); from = MathF.Max(from, seen); }
+            for (int attempt = 0; attempt < 40; attempt++)
+            {
+                float a = rng.Range(0, MathHelper.TwoPi), d = rng.Range(from, to) * MarchDay;
+                var at = Player.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * d;
+                if (MathF.Abs(at.X) >= Map.ExtentUsed || MathF.Abs(at.Y) >= Map.ExtentUsed || Map.InSea(at)) continue;
+                if (S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < 8 * Map.Spread)) continue;
+                return spawn(at);
+            }
+            return false;
+        }
+        if (!Has(p => p.Breed == "wolf", 1.8f) && Lay(SpawnWolfPack, 0.5f, 1f) && !atStart) return;
+        if (!Has(p => p.Lair && p.Breed == "goblin", 1.8f) && Lay(SpawnHoldout, 0.7f, 1.2f) && !atStart) return;
+        if (!Has(p => p.Breed is "bear" or "troll", 3.2f)) Lay(SpawnBears, 1.8f, 3f);
     }
 
     internal void MonstersDaily()
@@ -178,6 +204,7 @@ public partial class Campaign
         for (int n = Math.Max(1, NestsWanted / 6); n > 0; n--)
             if (Nests.Count() < NestsWanted && rng.Chance(B.NestSpawnChance)) SpawnNest();
         LairsGrowDaily();
+        if (rng.Chance(0.3f)) KeepWildNear(atStart: false);
         SpawnWildRosterDaily();
         SpawnLegendariesDaily();
         WildnessDaily();

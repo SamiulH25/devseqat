@@ -84,16 +84,16 @@ public partial class Campaign
     public IEnumerable<Party> Bears => S.Parties.Where(p => p.Breed == "bear" && !p.Down);
 
     /// Wake a sleuth of cave bears in hill or forest country, away from settlements and from you.
-    internal bool SpawnBears()
+    internal bool SpawnBears(Vector2? spot = null)
     {
-        var wild = S.Provinces.Where(p => p.Kind is "Hills" or "Forest" or "Taiga" or "Highlands").ToList();
+        var wild = spot is { } s0 ? S.Provinces.Where(p => p.Id == Map.ProvinceAt(s0).Id).ToList() : S.Provinces.Where(p => p.Kind is "Hills" or "Forest" or "Taiga" or "Highlands").ToList();
         if (wild.Count == 0) return false;
         for (int attempt = 0; attempt < 16; attempt++)
         {
             var prov = rng.Pick(wild);
-            var at = prov.Center + new Vector2(rng.Range(-16, 16), rng.Range(-16, 16)) * Map.Spread;
-            if (Map.ProvinceAt(at).Id != prov.Id || S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < 8 * Map.Spread)) continue;
-            if (Vector2.Distance(Player.Pos, at) < 30 * Map.Spread) continue;
+            var at = spot ?? prov.Center + new Vector2(rng.Range(-16, 16), rng.Range(-16, 16)) * Map.Spread;
+            if (spot == null && (Map.ProvinceAt(at).Id != prov.Id || S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < 8 * Map.Spread))) continue;
+            if (spot == null && Vector2.Distance(Player.Pos, at) < 30 * Map.Spread) continue;
             var bears = new Party
             {
                 Id = S.NextId++, Kind = PartyKind.Monster, Breed = "bear", Name = $"{rng.Pick(BearNames)} of {prov.Name}", Pos = at, Goal = at, Task = "roam", PatrolProvince = prov.Id, Tier = 4,

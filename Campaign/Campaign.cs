@@ -158,6 +158,7 @@ public sealed partial class Campaign
         c.SyncOrders();
         if (making != null) c.ApplyMaking(making, capital);
         c.MusterBands(evenInSight: true); // now that your company is what it is
+        c.KeepWildNear(atStart: true);
         // The guided first fight: a weak band close by, scaled to your starting band when created without default levies.
         var first = new Party { Id = s.NextId++, Kind = PartyKind.Bandit, Breed = "highwaymen", Name = "Ditch Wolves", Pos = player.Pos + new Vector2(0, 16), Tier = 1, ChaseId = player.Id, Moving = true, TaskUntil = 72 };
         int wolfMen = making == null ? c.Scaled(9) : Math.Clamp(Math.Max(6, player.Men), 6, c.Scaled(9));
@@ -489,7 +490,7 @@ public sealed partial class Campaign
         // A lord with a job rides past rabble that is not after him (LordArmies.cs).
         if (!playerInvolved && a.ChaseId != b.Id && b.ChaseId != a.Id && (OnDuty(a) && Rabble(b) || OnDuty(b) && Rabble(a))) return;
         // Brigands and beasts give each other a wide berth unless one is hunting the other.
-        if (!playerInvolved && a.ChaseId != b.Id && b.ChaseId != a.Id && (a.Kind, b.Kind) is (PartyKind.Monster, PartyKind.Bandit) or (PartyKind.Bandit, PartyKind.Monster)) return;
+        if (!playerInvolved && a.ChaseId != b.Id && b.ChaseId != a.Id && (a.Kind, b.Kind) is (PartyKind.Monster, PartyKind.Bandit or PartyKind.Lord) or (PartyKind.Bandit or PartyKind.Lord, PartyKind.Monster)) return;
         // AI parties are a little slower to close than the player is, so the field is not one long chain of fights.
         float radius = playerInvolved ? B.EncounterRadius : B.AiClashRadius;
         if (Vector2.DistanceSquared(a.Pos, b.Pos) > radius * radius) return;
