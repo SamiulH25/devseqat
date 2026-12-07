@@ -63,9 +63,11 @@ public sealed partial class Campaign
             foreach (var st in s.Garrison.SelectMany(c => c.Stacks)) { st.Men += st.Wounded; st.Wounded = 0; }
             var fs = S.Factions[s.Faction];
             RaiseGarrison(s, 0.4f);
+            bool yours = s.Owner == Player.Id;
+            if (yours) DrillGarrison(s);
             foreach (var c in s.Garrison.Where(c => c.Type.Tier <= 5))
             {
-                int want = (int)(Rules.CapOf(c.Troop, Rules.RoleOf(c)) * (0.8f + 0.07f * Level(s, "walls")) * GarrisonTemper(s) * (s.Size == 1 ? 0.6f : 1)) - c.Men;
+                int want = (int)(Rules.CapOf(c.Troop, Rules.RoleOf(c)) * (yours && s.GarrisonTarget > 0 ? s.GarrisonTarget : (0.8f + 0.07f * Level(s, "walls")) * GarrisonTemper(s) * (s.Size == 1 ? 0.6f : 1))) - c.Men;
                 want = Math.Min(want, Math.Max(1, Rules.CapOf(c.Troop, Rules.RoleOf(c)) / 6)); // ranks fill over weeks: a stripped realm stays weak
                 int n = Math.Min(Math.Min(want, Rules.Room(c, c.Troop)), (int)(MathF.Max(0, fs.Treasury - 300) / Rules.PerMan(20))); // the chest keeps the floor lords' wages keep
                 n = (int)(n * HeldShare(s)); // a seat fills its ranks from its villages (HD3): struck villages mean weaker lords

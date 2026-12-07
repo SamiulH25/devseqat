@@ -384,7 +384,8 @@ partial class MapScreen
         Stat(top.X, top.Y, "coin", $"{income:0}", "CROWNS A WEEK", Kit.Gilt);
         Stat(top.X + top.Width / 3, top.Y, "bread", $"{s.Supplies:0}", "DAYS OF SUPPLIES", s.Supplies < 5 ? Style.Warn : Style.Text);
         Stat(top.X + top.Width * 2 / 3, top.Y, "tower", $"{men}", "MEN ON THE WALLS", men == 0 ? Style.Warn : Style.Text);
-        int half = (body.Width - ui.U(12)) / 2, wy = body.Y + ui.U(60), wh = body.Bottom - wy;
+        GarrisonOrders(s, new Rectangle(body.X, body.Y + ui.U(56), body.Width, ui.U(26)));
+        int half = (body.Width - ui.U(12)) / 2, wy = body.Y + ui.U(90), wh = body.Bottom - wy;
         var left = Well(new Rectangle(body.X, wy, half, wh), "ON THE WALLS", Kit.Gilt);
         var right = Well(new Rectangle(body.X + half + ui.U(12), wy, half, wh), "WITH YOU", Style.Friendly);
         int y = left.Y;
@@ -395,8 +396,12 @@ partial class MapScreen
             var row = new Rectangle(left.X, y, left.Width, ui.U(38));
             Card(row, null, true);
             PortraitWell(g.Type, new Rectangle(row.X + ui.U(4), row.Y + ui.U(4), ui.U(30), ui.U(30)), 2);
-            ui.TextFit(g.Name.ToUpperInvariant(), row.X + ui.U(40), row.Y + ui.U(7), row.Width - ui.U(150), Style.Text, 1);
-            ui.TextFit($"{g.Men} {g.Type.Name.ToUpperInvariant()}", row.X + ui.U(40), row.Y + ui.U(20), row.Width - ui.U(150), Style.Dim, 1);
+            var rise = C.GarrisonPromotion(g);
+            int words = row.Width - ui.U(rise == null ? 150 : 254);
+            ui.TextFit(g.Name.ToUpperInvariant(), row.X + ui.U(40), row.Y + ui.U(7), words, Style.Text, 1);
+            ui.TextFit($"{g.Men} {g.Type.Name.ToUpperInvariant()}", row.X + ui.U(40), row.Y + ui.U(20), words, Style.Dim, 1);
+            if (rise is var (_, _, ready, price) && ui.Button(new Rectangle(row.Right - ui.U(208), row.Y + ui.U(7), ui.U(98), ui.U(24)), $"RAISE {ready}", C.S.Gold >= price, $"{price}"))
+                note = C.PromoteGarrison(s, g) ?? "";
             if (ui.Button(new Rectangle(row.Right - ui.U(104), row.Y + ui.U(7), ui.U(98), ui.U(24)), "TAKE")) note = C.Withdraw(g, s) ?? "";
             y += ui.U(42);
         }
@@ -412,6 +417,22 @@ partial class MapScreen
             if (ui.Button(new Rectangle(row.Right - ui.U(104), row.Y + ui.U(7), ui.U(98), ui.U(24)), "STATION", C.Player.Companies.Count > 1)) note = C.Station(c, s) ?? "";
             y += ui.U(42);
         }
+    }
+
+    /// Recruit onto the walls, and how full to keep them.
+    void GarrisonOrders(Settlement s, Rectangle at)
+    {
+        var (men, cost) = C.GarrisonQuote(s, 20);
+        if (ui.Button(new Rectangle(at.X, at.Y, ui.U(190), at.Height), men > 0 ? $"RECRUIT {men}" : "NO RECRUITS", men > 0 && C.S.Gold >= cost, men > 0 ? $"{cost}" : ""))
+            note = C.RecruitGarrison(s, 20) ?? "";
+        int x = at.Right;
+        foreach (var (label, share) in new[] { ("FULL", 1f), ("HALF", 0.5f), ("NORMAL", 0f) })
+        {
+            x -= ui.U(74);
+            bool on = MathF.Abs(s.GarrisonTarget - share) < 0.01f;
+            if (ui.Button(new Rectangle(x, at.Y, ui.U(70), at.Height), on ? $"[{label}]" : label)) s.GarrisonTarget = share;
+        }
+        ui.TextFit("KEEP AT", x - ui.U(64), at.Y + ui.U(9), ui.U(60), Style.Dim, 1);
     }
 
     /// Mercenaries tab: companies for hire.

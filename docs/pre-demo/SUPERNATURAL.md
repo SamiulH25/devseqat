@@ -1,7 +1,7 @@
 # Monsters, magic and aura: making them part of the game
 
 Status: **being decided with the owner (from 2026-12-07). Building started: flyers are out; monsters near you and left alive (step 2);
-lords raised from garrisons (step 3, player garrison management still to do).** Only what is under "Decided" is agreed.
+lords raised from garrisons, and your own garrisons under your hand (step 3).** Only what is under "Decided" is agreed.
 
 ## The problem
 
@@ -90,13 +90,19 @@ Lords from garrisons (`SpawnLord(f, fromGarrison: true)`, `MarchOut`, Campaign/C
 - Measured against the build before (2 seeds, 180 days): lords 122-127 (before 119-128), mean 183-210 men (189-233),
   garrisons 97-102 (92-106), no realm collapsing.
 
+Your garrisons (`Campaign/Garrisons.cs`, GARRISON tab of your fief):
+- RECRUIT takes up to 20 from the province's unstruck villages, paid at their price.
+- KEEP AT normal, half or full sets the weekly refill's aim (the refill itself is still paid by the realm's chest, as
+  before; it never removes men).
+- Men on your walls drill: after about four weeks RAISE promotes them in place (same role, not noble or newly mounted).
+
 ## Proposed, not yet agreed
 
 - Villagers' nicknames for each of the Underlain differ by realm.
 - Assets: the three Underlain; Whinners and Grubbers; golem, minotaur, gargoyle; binding stones in four states, drained
   ground, ruined farm, tracks, lair marks; mage dress and tools per people; a visible aura look. Leap, waking and
   withering effects.
-- Build order: ~~flyers out, monsters near the start~~, ~~lords raised from garrisons~~, garrison management, then models.
+- Build order: ~~flyers out, monsters near the start~~, ~~lords raised from garrisons, garrison management~~, then models.
 - Roles by country; a leap for the werewolf and a large spider; a wingless drake from the wyvern model.
 - Aura best against mages and these things; troops swarm mages and aura fighters; magic breaks massed troops.
 

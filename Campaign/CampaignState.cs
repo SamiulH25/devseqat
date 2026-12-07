@@ -391,6 +391,8 @@ public sealed class Settlement
     public int Id, Province, Faction, Recruits, Horses;
     /// Levies you already took from the current pool, so taking your share leaves 0 willing instead of re-scaling the remainder.
     public int RecruitsTaken;
+    /// How full you keep your fief's garrison, as a share of full companies; 0 = as its realm would (Campaign/Garrisons.cs).
+    public float GarrisonTarget;
     /// Esquires a castle's house will send with you (docs/pre-demo/NOBILITY.md N2); only castles raise them.
     public int Nobles;
     /// War hounds ready at this place's kennel (docs/archive/CREATURES.md phase 4).
