@@ -174,6 +174,7 @@ public static partial class SelfTest
     /// a wyvern that hunts by day and roosts by night, and great beasts that ravage villages when no prey is about.
     static void MonstersAbroad()
     {
+        Campaign.Flyers = true; // this test is about the wyvern's ways too, kept for when flight returns
         var c = Campaign.New(231);
         var nests = c.Nests.ToList();
         Check(nests.Count >= 1 && nests.Count <= c.NestsWanted, $"the woods have their spider nests ({nests.Count} of {c.NestsWanted})");
@@ -211,6 +212,7 @@ public static partial class SelfTest
         c.MonsterThink(troll);
         Check(village.ThreatUntil > c.S.Hours && village.Prosperity < prosperity, "a troll ravages a village");
         Check(troll.HuntedBy == village.Faction && troll.HuntedUntil > c.S.Hours, "and the village's realm rides after it");
+        Check(troll.HuntedFrom > c.S.Hours, "but not at once: its lords muster first");
         Check(c.S.Log.Any(l => l.Text.Contains("troll ravages")), "the land hears of it");
 
         // Bears keep their country by day and sleep by night.

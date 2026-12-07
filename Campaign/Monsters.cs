@@ -151,6 +151,9 @@ public partial class Campaign
         return false;
     }
 
+    /// A realm has mustered its answer to what this band did and not yet given up.
+    bool Hunted(Party q) => q.HuntedBy >= 0 && S.Hours >= q.HuntedFrom && S.Hours < q.HuntedUntil;
+
     /// A day's march on foot, in map units.
     float MarchDay => B.FootSpeed * 24;
 
@@ -334,7 +337,8 @@ public partial class Campaign
         band.Gold += B.HoldoutRaidLoot;
         // The realm answers: its lords ride out after the lair that sent the band (or the beast itself), for a while.
         var hunted = PartyById(band.LairId) is { Lair: true } lair ? lair : band;
-        hunted.HuntedBy = v.Faction; hunted.HuntedUntil = (float)S.Hours + B.HoldoutHuntDays * 24;
+        if (hunted.HuntedBy != v.Faction || S.Hours >= hunted.HuntedUntil) hunted.HuntedFrom = (float)S.Hours + B.HuntMusterDays * 24; // more harm does not push the answer back
+        hunted.HuntedBy = v.Faction; hunted.HuntedUntil = MathF.Max((float)S.Hours, hunted.HuntedFrom) + B.HoldoutHuntDays * 24;
         bool great = band.Breed is "troll" or "wyvern"; // a great beast's ravages are news across the land
         if (great || v.Owner == Player.Id || v.Faction == Captain.Contract) Log(PlunderNews(band.Breed, v.Name));
     }

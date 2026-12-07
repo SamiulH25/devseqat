@@ -77,6 +77,8 @@ Left alone until they do harm (the cause of "monsters vanish": castle sallies ki
 lords and brigands took the rest):
 - Lords hunt a monster only once it has plundered their realm. Realms and orders that hunt monsters still do.
 - Castle garrisons sally at monsters only once those have plundered that realm.
+- The answer is slow: lords and castellans move only `HuntMusterDays` (4) after the plunder, then hunt for
+  `HoldoutHuntDays`. Monster-hunting realms and orders do not wait.
 - Brigands no longer go after monsters; lords and brigands do not fight monsters they merely pass.
 
 Not checked: how a long war or the economy fares with more monsters alive.

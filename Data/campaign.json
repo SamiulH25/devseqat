@@ -17,7 +17,7 @@
   "TruceDays": 30, "BountyBandits": 90, "BountyLord": 120,
   "HoldoutsPerWildProvince": 0.7, "HoldoutSpawnChance": 0.45, "HoldoutClearance": 12,
   "HoldoutStartMen": 10, "HoldoutMaxMen": 45, "HoldoutGrowPerDay": 0.7, "HoldoutBossMen": 25,
-  "HoldoutRaidDays": 4, "HoldoutRaidMen": 18, "HoldoutRaidBand": 10, "HoldoutRaidRange": 45, "HoldoutDefence": 2.5, "HoldoutHuntDays": 6,
+  "HoldoutRaidDays": 4, "HoldoutRaidMen": 18, "HoldoutRaidBand": 10, "HoldoutRaidRange": 45, "HoldoutDefence": 2.5, "HoldoutHuntDays": 6, "HuntMusterDays": 4,
   "WolfPacksPerForest": 0.45, "WolfSpawnChance": 0.15, "WolfPackMin": 4, "WolfPackMax": 9,
   "HoldoutStartHoard": 60, "HoldoutHoardPerDay": 4, "HoldoutRaidLoot": 40, "BountyHoldout": 80,
   "RareStart": 3, "RareEvery": 60, "RareMax": 8, "RareSpawnChance": 0.3, "TrollMen": 2, "BountyTroll": 300, "TrollNight": 1.0, "TrollDay": 0.85,

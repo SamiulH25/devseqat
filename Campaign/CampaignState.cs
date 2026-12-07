@@ -351,6 +351,8 @@ public sealed class Party
     /// A holdout whose raiders plundered a realm's village is hunted by that realm's lords until HuntedUntil.
     public int HuntedBy = -1;
     public float HuntedUntil;
+    /// A realm takes a while to muster an answer: its lords stay home until then, so the player can get there first.
+    public float HuntedFrom;
     /// A knight order's army (docs/archive/KNIGHT_ORDERS.md 4.3): the order's id, "" for every other party.
     public string KnightOrder = "";
     /// The army this lord rides in (CampaignState.Armies, LordArmies.cs); -1 for none.
@@ -1155,6 +1157,7 @@ public sealed class Balance
     public float HoldoutDefence = 2.5f;
     /// Days a realm's lords hunt a holdout after its raiders plunder one of their villages.
     public float HoldoutHuntDays = 6;
+    public float HuntMusterDays = 4;
     /// Wolf packs: how many per forest province, the daily chance one appears while under that, and their size in base
     /// men (times ArmyScale; a wolf more for every 30 days), plus the dire wolf that leads each.
     public float WolfPacksPerForest = 0.45f, WolfSpawnChance = 0.15f, WolfPackMin = 4, WolfPackMax = 9;
