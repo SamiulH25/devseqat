@@ -73,7 +73,7 @@ public sealed partial class Campaign
                 var st = LentStack(p!)!;
                 int n = Math.Min(Math.Min(st.Men, Scaled(13)), RoomForMen);
                 var co = NewCompany(st.Troop, Rules.TroopRole(st.Troop), n, 0);
-                n = Math.Min(n, Math.Max(1, (int)(Rules.Cap(Rules.RoleOf(co)) / MathF.Max(0.1f, Rules.Weight(Rules.RoleOf(co), st.Type.Tier)))));
+                n = Math.Min(n, Math.Max(1, (int)(Rules.Cap(Rules.RoleOf(co)) / MathF.Max(0.1f, Rules.Weight(Rules.RoleOf(co), st.Type)))));
                 co.Stacks[0].Men = n;
                 co.Name = $"{HouseOf(ch)?.Name ?? ch.Name}'s Men";
                 st.Men -= n;

@@ -77,17 +77,23 @@ sealed partial class Puppet3D
         return (y + 0.06f) * scale;
     }
 
-    /// A ridden warg (dark dire wolf mount): returns saddle lift height in metres.
-    float DrawWarg3D(Unit u, float ground, Color tint, float turnDelta = 0f)
+    /// A ridden beast (warg, war boar, war bear): the creature's own rig under a rider. Returns the saddle lift in metres.
+    float DrawBeastMount3D(Unit u, float ground, Color tint, float turnDelta = 0f)
     {
-        const float wargSize = 1.5f;
-        UnitMatTable.FillBeast(new Color(78, 74, 72), new Color(44, 40, 40), new Color(34, 30, 30), tint, palCols); palDirty = true;
-        Frame(At(u), u.ViewHeading, ground + (motion?.Hop ?? 0), wargSize * Scale);
+        string kind = u.Horse!.Barding;
+        var (size, hide, mane) = kind switch
+        {
+            "bear" => (1.35f, new Color(104, 72, 48), new Color(66, 46, 32)),
+            "boar" => (1.45f, new Color(100, 72, 56), new Color(52, 38, 32)),
+            _ => (1.5f, new Color(78, 74, 72), new Color(44, 40, 40)),
+        };
+        UnitMatTable.FillBeast(hide, mane, new Color(34, 30, 30), tint, palCols); palDirty = true;
+        Frame(At(u), u.ViewHeading, ground + (motion?.Hop ?? 0), size * Scale);
         bGait = Gait.Of(u, u.Speed);
         bCycle = u.DrawCycle; bStride = Math.Clamp(u.Speed / 0.8f, 0, 1);
         bWind = bHit = bDead = 0; bClock = Now; bTurn = turnDelta;
         Lean(Math.Clamp(turnDelta * (8f + 14f * bGait.Run), -14f, 14f), 0);
-        float seat = DrawWolfRig();
+        float seat = kind == "bear" ? BearRig(u) : kind == "boar" ? BoarRig(u) : DrawWolfRig();
         return seat - 0.63f * u.Type.Size * Scale;
     }
 
@@ -99,6 +105,12 @@ sealed partial class Puppet3D
             king ? new Color(92, 62, 42) : new Color(118, 82, 54),
             king ? new Color(48, 34, 24) : new Color(76, 52, 36),
             new Color(40, 32, 26), tint, palCols); palDirty = true;
+        BearRig(u);
+    }
+
+    /// A bear in the frame already set. Returns its back's height above the frame.
+    float BearRig(Unit u)
+    {
         var (bob, rock) = Bound();
         float waddle = MathF.Sin(bCycle * MathF.Tau) * 0.05f * bStride;
         float y = 0.72f + bob * 0.04f - bHit * 0.06f;
@@ -130,6 +142,7 @@ sealed partial class Puppet3D
         float nod = 22f * bWind - 16f * bHit - bDead * 20f, look = yaw * 0.6f + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.35f, -20, 20);
         float hc = MathF.Cos(Rad(nod)), hs = MathF.Sin(Rad(nod));
         EmitLocal(kit.BearHead, P(new Vector3(waddle * 0.6f, y + 0.15f, 0.44f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look), 1f, 1f, 1f, MeshKit3D.PatFur);
+        return (y + 0.2f) * scale;
     }
 
     void DrawSpider3D(Unit u, float ground, Color tint)
@@ -244,6 +257,12 @@ sealed partial class Puppet3D
         Color hide = great ? new Color(68, 56, 52) : tusker ? new Color(96, 68, 52) : new Color(112, 82, 62);
         Color mane = great ? new Color(36, 30, 30) : new Color(56, 40, 34);
         UnitMatTable.FillBeast(hide, mane, new Color(32, 26, 24), tint, palCols); palDirty = true;
+        BoarRig(u);
+    }
+
+    /// A boar in the frame already set. Returns its back's height above the frame.
+    float BoarRig(Unit u)
+    {
         // It drops its head and digs in, then drives forward and rips the tusks upward.
         var (bob, rock) = Bound();
         float y = 0.56f + bob * 0.035f - bWind * 0.08f, z = bHit * 0.34f - bWind * 0.18f, pitch = -rock * 7f + bWind * 8f - bHit * 10f;
@@ -260,6 +279,7 @@ sealed partial class Puppet3D
         EmitLocal(kit.BoarBody, On(0, 0, 0), Vector3.UnitX, bU, bF);
         float nod = pitch + 22f * bWind - 34f * bHit - rock * 4f, rip = bSide * 14f * bHit + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.35f, -18, 18);
         EmitLocal(kit.BoarHead, On(0, 0.04f - bWind * 0.07f + bHit * 0.07f, 0.48f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
+        return (y + 0.16f) * scale;
     }
 
     void DrawHarpy3D(Unit u, float ground, Color tint)

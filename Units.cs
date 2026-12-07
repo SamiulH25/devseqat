@@ -35,6 +35,8 @@ public static class Dirs
 /// "camel" is the horse rig in a sand coat with a hump (docs/archive/WORLD.md W4).
 public sealed record Mount(string Id, string Name, float Hp, float Trot, float Gallop, float Accel, float TurnRate, string Barding)
 {
+    /// A ridden beast, not a horse: it runs off when its rider falls and nobody else can take it.
+    public bool Beast => Barding is "wolf" or "boar" or "bear";
     public static Mount Courser => Troops.Mount("courser");
     public static Mount Warhorse => Troops.Mount("warhorse");
 }
@@ -127,6 +129,8 @@ public sealed class UnitType
     public bool Huge => Size >= 1.6f;
     /// Bound to its boss: loses heart when he falls.
     public bool Bound => Has("craven") || Has("pack");
+    /// How much of a man this is beside the common sort (Skar warriors): more life and weight of blow, fewer to a company.
+    public float Bulk = 1;
     public bool Has(string trait) => Traits.Length > 0 && Array.IndexOf(Traits, trait) >= 0;
     /// Has the "flying" trait (set once on load: the sim asks every tick).
     public bool Flying;

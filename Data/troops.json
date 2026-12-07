@@ -349,6 +349,26 @@
       "accel": 4,
       "turnRate": 1.6,
       "barding": "mailbarding"
+    },
+    {
+      "id": "war_boar",
+      "name": "War Boar",
+      "hp": 190,
+      "trot": 5,
+      "gallop": 10.2,
+      "accel": 5.5,
+      "turnRate": 2.5,
+      "barding": "boar"
+    },
+    {
+      "id": "war_bear",
+      "name": "War Bear",
+      "hp": 320,
+      "trot": 4.5,
+      "gallop": 9.2,
+      "accel": 4.2,
+      "turnRate": 2.1,
+      "barding": "bear"
     }
   ],
   "troops": [
@@ -365,7 +385,7 @@
         "hunters",
         "fell_riders"
       ],
-      "cost": 10,
+      "cost": 13,
       "upgradeXp": 60,
       "look": {
         "head": "hood",
@@ -378,7 +398,8 @@
       },
       "was": [
         "fjord_oarsmen"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "men_at_arms",
@@ -675,7 +696,7 @@
       "upgradesTo": [
         "berserkers"
       ],
-      "cost": 26,
+      "cost": 34,
       "upgradeXp": 160,
       "look": {
         "head": "spangen",
@@ -688,7 +709,8 @@
       },
       "was": [
         "prow_axemen"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "raiders",
@@ -699,7 +721,7 @@
       "upgradesTo": [
         "hearthguard"
       ],
-      "cost": 24,
+      "cost": 31,
       "upgradeXp": 150,
       "look": {
         "head": "spangen",
@@ -709,7 +731,8 @@
         "hands": "skin",
         "shield": "round",
         "weapon": "axe"
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "berserkers",
@@ -720,7 +743,7 @@
       "upgradesTo": [
         "ulfhednar"
       ],
-      "cost": 48,
+      "cost": 62,
       "upgradeXp": 260,
       "look": {
         "head": "hood",
@@ -735,7 +758,8 @@
         "holt_berserkers",
         "huscarls",
         "longship_raiders"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "hearthguard",
@@ -747,7 +771,7 @@
         "northern_hearthguard",
         "fjord_veterans"
       ],
-      "cost": 46,
+      "cost": 60,
       "upgradeXp": 260,
       "look": {
         "head": "spangen",
@@ -758,7 +782,8 @@
         "shield": "round",
         "weapon": "sword",
         "cape": true
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "ulfhednar",
@@ -770,7 +795,7 @@
         "doomcleavers",
         "sworn_brothers"
       ],
-      "cost": 76,
+      "cost": 99,
       "upgradeXp": 400,
       "look": {
         "head": "hood",
@@ -785,7 +810,8 @@
       "was": [
         "shieldbreakers",
         "varangians"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "fjord_veterans",
@@ -797,7 +823,7 @@
         "jarl_guard",
         "sworn_brothers"
       ],
-      "cost": 74,
+      "cost": 96,
       "upgradeXp": 400,
       "look": {
         "head": "spangen_spectacle",
@@ -812,7 +838,8 @@
       "was": [
         "hammer_thegns",
         "sea_huscarls"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "doomcleavers",
@@ -823,7 +850,7 @@
       "upgradesTo": [
         "valhalla_reavers"
       ],
-      "cost": 112,
+      "cost": 146,
       "upgradeXp": 560,
       "look": {
         "head": "spangen",
@@ -842,7 +869,8 @@
         "einherjar",
         "fjord_jarls",
         "thunder_thegns"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "jarl_guard",
@@ -853,7 +881,7 @@
       "upgradesTo": [
         "iron_thanes"
       ],
-      "cost": 114,
+      "cost": 148,
       "upgradeXp": 560,
       "look": {
         "head": "wolfsworn",
@@ -865,7 +893,8 @@
         "weapon": "sword",
         "tabard": true,
         "cape": true
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "valhalla_reavers",
@@ -875,7 +904,7 @@
       "stock": "noble",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 178,
+      "cost": 231,
       "upgradeXp": 750,
       "look": {
         "head": "wolfsworn",
@@ -893,7 +922,8 @@
       },
       "was": [
         "thane_champions"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "iron_thanes",
@@ -903,7 +933,7 @@
       "stock": "noble",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 152,
+      "cost": 198,
       "upgradeXp": 750,
       "look": {
         "head": "wolfsworn",
@@ -919,7 +949,8 @@
       "was": [
         "longship_huscarls",
         "storm_wardens"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "pikemen",
@@ -1005,7 +1036,7 @@
       "upgradesTo": [
         "vanguard_glaives"
       ],
-      "cost": 70,
+      "cost": 91,
       "upgradeXp": 390,
       "look": {
         "head": "nasal",
@@ -1019,7 +1050,8 @@
       },
       "skills": {
         "arms": 61
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "silver_pikes",
@@ -1082,7 +1114,7 @@
       "upgradesTo": [
         "dragon_glaives"
       ],
-      "cost": 106,
+      "cost": 138,
       "upgradeXp": 550,
       "look": {
         "head": "nasal",
@@ -1094,7 +1126,8 @@
         "weapon": "glaive",
         "tabard": true,
         "cape": true
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "grand_phalanx",
@@ -1148,7 +1181,7 @@
       "culture": "northern",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 150,
+      "cost": 195,
       "upgradeXp": 740,
       "look": {
         "head": "sallet",
@@ -1162,7 +1195,8 @@
         "plume": true,
         "cape": true
       },
-      "stock": "noble"
+      "stock": "noble",
+      "bulk": 1.35
     },
     {
       "id": "longbowmen",
@@ -1195,7 +1229,7 @@
       "culture": "northern",
       "tier": 3,
       "upgradesTo": [],
-      "cost": 46,
+      "cost": 60,
       "upgradeXp": 260,
       "look": {
         "head": "hood",
@@ -1206,7 +1240,8 @@
         "shield": "none",
         "weapon": "bow",
         "cape": true
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "crossbowmen",
@@ -1424,15 +1459,15 @@
     },
     {
       "id": "mounted_yeomen",
-      "name": "Mounted Yeomen",
+      "name": "Tusk Riders",
       "class": "Cavalry",
       "culture": "northern",
       "tier": 3,
       "upgradesTo": [
         "reaver_horsemen"
       ],
-      "mount": "warhorse",
-      "cost": 64,
+      "mount": "war_boar",
+      "cost": 83,
       "upgradeXp": 310,
       "look": {
         "head": "kettle",
@@ -1441,11 +1476,12 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "round",
-        "weapon": "sword"
+        "weapon": "spear"
       },
       "was": [
         "horse_archers"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "knights",
@@ -1498,15 +1534,15 @@
     },
     {
       "id": "reaver_horsemen",
-      "name": "Reaver Horsemen",
+      "name": "Bear Riders",
       "class": "Cavalry",
       "culture": "northern",
       "tier": 4,
       "upgradesTo": [
         "valkyrie_lancers"
       ],
-      "mount": "warhorse",
-      "cost": 94,
+      "mount": "war_bear",
+      "cost": 122,
       "upgradeXp": 450,
       "look": {
         "head": "spangen",
@@ -1522,7 +1558,8 @@
         "mounted_crossbows",
         "nomad_bows",
         "thane_riders"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "banner_knights",
@@ -1579,15 +1616,15 @@
     },
     {
       "id": "valkyrie_lancers",
-      "name": "Valkyrie Lancers",
+      "name": "Bear Wardens",
       "class": "Cavalry",
       "culture": "northern",
       "tier": 5,
       "upgradesTo": [
         "storm_riders"
       ],
-      "mount": "warhorse",
-      "cost": 138,
+      "mount": "war_bear",
+      "cost": 179,
       "upgradeXp": 600,
       "look": {
         "head": "spangen",
@@ -1595,8 +1632,8 @@
         "legs": "mail",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "lance",
+        "shield": "round_bossed",
+        "weapon": "axe",
         "plume": true,
         "cape": true
       },
@@ -1604,7 +1641,8 @@
         "carabiniers",
         "steppe_marksmen",
         "storm_lancers"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "paladin_knights",
@@ -1658,14 +1696,14 @@
     },
     {
       "id": "storm_riders",
-      "name": "Storm Riders",
+      "name": "Den Lords",
       "class": "Cavalry",
       "culture": "northern",
       "stock": "noble",
       "tier": 6,
       "upgradesTo": [],
-      "mount": "steppe_horse",
-      "cost": 185,
+      "mount": "war_bear",
+      "cost": 240,
       "upgradeXp": 780,
       "look": {
         "head": "spangen",
@@ -1673,8 +1711,8 @@
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "lance",
+        "shield": "round_iron",
+        "weapon": "axe",
         "tabard": true,
         "plume": true,
         "cape": true
@@ -1682,7 +1720,8 @@
       "was": [
         "khan_guard",
         "royal_dragoons"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "captain",
@@ -4444,7 +4483,7 @@
       "upgradesTo": [
         "wolfsworn"
       ],
-      "cost": 104,
+      "cost": 135,
       "upgradeXp": 410,
       "look": {
         "head": "spangen_spectacle",
@@ -4458,7 +4497,8 @@
         "cape": true,
         "plume": true
       },
-      "order": "wolf"
+      "order": "wolf",
+      "bulk": 1.35
     },
     {
       "id": "wolfsworn",
@@ -4470,7 +4510,7 @@
       "upgradesTo": [
         "winter_wolves"
       ],
-      "cost": 151,
+      "cost": 196,
       "upgradeXp": 570,
       "look": {
         "head": "wolfsworn",
@@ -4484,7 +4524,8 @@
         "plume": true,
         "cape": true
       },
-      "order": "wolf"
+      "order": "wolf",
+      "bulk": 1.35
     },
     {
       "id": "winter_wolves",
@@ -4494,7 +4535,7 @@
       "stock": "noble",
       "tier": 6,
       "upgradesTo": [],
-      "cost": 213,
+      "cost": 277,
       "look": {
         "head": "wolfsworn",
         "body": "jarl_scale",
@@ -4507,7 +4548,8 @@
         "plume": true,
         "cape": true
       },
-      "order": "wolf"
+      "order": "wolf",
+      "bulk": 1.35
     },
     {
       "id": "falcon_riders",
@@ -4971,7 +5013,7 @@
       "upgradesTo": [
         "rangers"
       ],
-      "cost": 26,
+      "cost": 34,
       "upgradeXp": 160,
       "look": {
         "head": "hood",
@@ -4981,19 +5023,20 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "bow"
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "fell_riders",
-      "name": "Fell Riders",
+      "name": "Boar Runners",
       "class": "Cavalry",
       "culture": "northern",
       "tier": 2,
       "upgradesTo": [
         "mounted_yeomen"
       ],
-      "mount": "courser",
-      "cost": 40,
+      "mount": "war_boar",
+      "cost": 52,
       "upgradeXp": 200,
       "look": {
         "head": "hood",
@@ -5002,8 +5045,9 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "bow"
-      }
+        "weapon": "spear"
+      },
+      "bulk": 1.35
     },
     {
       "id": "slingers",
@@ -6580,7 +6624,7 @@
       "upgradesTo": [
         "iron_thanes"
       ],
-      "cost": 118,
+      "cost": 153,
       "upgradeXp": 340,
       "look": {
         "head": "spangen",
@@ -6592,7 +6636,8 @@
         "weapon": "bardiche",
         "tabard": true,
         "cape": true
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "faris_foot",
@@ -6898,7 +6943,7 @@
       "upgradesTo": [
         "huscarl_thanes"
       ],
-      "cost": 82,
+      "cost": 107,
       "upgradeXp": 220,
       "look": {
         "head": "spangen",
@@ -6909,7 +6954,8 @@
         "shield": "none",
         "weapon": "daneaxe",
         "tabard": true
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "cutthroats",
@@ -8467,7 +8513,7 @@
       "upgradesTo": [
         "skar_atgeir"
       ],
-      "cost": 24,
+      "cost": 31,
       "upgradeXp": 150,
       "look": {
         "head": "spangen",
@@ -8481,7 +8527,8 @@
       "was": [
         "bear_cultists",
         "fjord_raiders"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "skar_atgeir",
@@ -8492,7 +8539,7 @@
       "upgradesTo": [
         "glaivemen"
       ],
-      "cost": 46,
+      "cost": 60,
       "upgradeXp": 250,
       "look": {
         "head": "spangen",
@@ -8505,7 +8552,8 @@
       },
       "was": [
         "prow_guards"
-      ]
+      ],
+      "bulk": 1.35
     },
     {
       "id": "hearth_youths",
@@ -8520,7 +8568,7 @@
         "sworn_brothers",
         "hollow_squires"
       ],
-      "cost": 54,
+      "cost": 70,
       "upgradeXp": 260,
       "look": {
         "head": "vendel_helm",
@@ -8530,11 +8578,12 @@
         "hands": "gauntlets",
         "shield": "round_bossed",
         "weapon": "sword_viking"
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "storm_squires",
-      "name": "Storm Squires",
+      "name": "Den Wards",
       "class": "Cavalry",
       "culture": "northern",
       "stock": "noble",
@@ -8542,18 +8591,19 @@
       "upgradesTo": [
         "reaver_horsemen"
       ],
-      "cost": 66,
+      "cost": 86,
       "upgradeXp": 280,
-      "mount": "fjord_pony",
+      "mount": "war_boar",
       "look": {
         "head": "vendel_helm",
         "body": "gambeson_fur",
         "legs": "mail",
         "feet": "furboots",
         "hands": "gauntlets",
-        "shield": "round_bossed",
+        "shield": "round",
         "weapon": "spear"
-      }
+      },
+      "bulk": 1.35
     },
     {
       "id": "rune_apprentices",

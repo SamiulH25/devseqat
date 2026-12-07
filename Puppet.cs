@@ -228,7 +228,7 @@ sealed partial class Puppet
         neutralPal ??= palCache.TryGetValue("/n", out var np) ? np : (palCache["/n"] = new PalSprites(art, "/n"));
         tint = !u.Dead && u.HitFlash > 0 ? new Color(255, 110, 110) : u.Routing ? new Color(165, 165, 165) : Color.White;
         float lift = ground;
-        if (u.Mounted && !u.Dead && u.Horse!.Barding == "wolf") lift = ground + Warg(u, ground);
+        if (u.Mounted && !u.Dead && u.Horse!.Beast) lift = ground + Warg(u, ground);
         else if (u.Mounted && !u.Dead) lift = ground + Horse(u.Pos, ground, u.ViewHeading, u.Anim, u.Speed, u.Coat, u.Horse!.Barding, true, Ease.Hash(u.Index));
         float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1) * u.Type.Size * Scale * Variety.Stature(u);
         float phase = Ease.Hash(u.Index);
@@ -572,6 +572,7 @@ sealed partial class Puppet
     }
 
     /// A ridden warg (a mount with "wolf" barding) and the rider's legs astride it. Returns the rider's seat height.
+    // shortcut: the flat sprites draw every ridden beast as a wolf, paint boar and bear if Low quality must tell them apart
     float Warg(Unit u, float ground)
     {
         const float size = 1.5f;
@@ -611,7 +612,7 @@ sealed partial class Puppet
         SetPal(PalOf(h.Team));
         neutralPal ??= palCache.TryGetValue("/n", out var np) ? np : (palCache["/n"] = new PalSprites(art, "/n"));
         tint = Color.White;
-        if (h.Mount.Barding == "wolf") { WolfBody(h.Pos, ground, h.Heading, 0, 0, 1.5f, 0, true); return; }
+        if (h.Mount.Beast) { WolfBody(h.Pos, ground, h.Heading, 0, 0, 1.5f, 0, true); return; }
         Horse(h.Pos, ground, h.Heading, 0, 0, h.Coat, h.Mount.Barding, false, Ease.Hash((int)(h.Pos.X * 7) + (int)(h.Pos.Y * 13) * 31));
     }
 
@@ -621,7 +622,7 @@ sealed partial class Puppet
         SetPal(PalOf(h.Team));
         neutralPal ??= palCache.TryGetValue("/n", out var np) ? np : (palCache["/n"] = new PalSprites(art, "/n"));
         // Going down: the knees buckle and it rolls onto its side, then lies flat (below).
-        float k = Now > 0 && h.Barding != "wolf" ? (Now - h.At) / 0.7f : 1;
+        float k = Now > 0 && h.Barding is not ("wolf" or "boar" or "bear") ? (Now - h.At) / 0.7f : 1;
         if (k < 1)
         {
             tint = Color.White;

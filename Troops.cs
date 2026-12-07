@@ -38,6 +38,7 @@ public static class Troops
         public string Id = "", Name = "", Class = "Infantry", Culture = "common", Breed = "", Order = "", Stock = "common";
         public string? Mount;
         public int Tier, Cost, UpgradeXp, Ammo;
+        public float Bulk = 1;
         public string[] Was = Array.Empty<string>();
         public string[] UpgradesTo = Array.Empty<string>();
         public float Hp, Damage, Armor, Reach, Windup, Recover, Speed, Block, Range, VsMounted = 1, VsMonster = 1, Pierce, Reload = 1, Size = 1, Drill = -1;
@@ -128,6 +129,13 @@ public static class Troops
         string b = d.Base != "" ? d.Base : t.Class switch { UnitClass.Caster => "mage", UnitClass.Captain => "captain", _ => "man" };
         if (!Gear.HasBase(b)) { kitProblems.Add($"{t.Id}: unknown base {b}"); return; }
         Fighter.Build(t, Gear.Base(b), t.Skills, kit);
+        t.Bulk = d.Bulk;
+        if (t.Bulk != 1)
+        {
+            t.MaxHp *= t.Bulk;
+            t.Damage *= 1 + (t.Bulk - 1) * 0.6f;
+            t.Size *= 1 + (t.Bulk - 1) * 0.35f;
+        }
     }
 
     /// A leader other than you: the captain troop built as any man is (base + skills + kit), 15 Arms a step above a new
@@ -185,7 +193,7 @@ public static class Troops
             if (!Look.Weapons.Contains(l.Weapon)) yield return $"{t.Id}: unknown weapon {l.Weapon}";
         }
         foreach (var m in mounts!.Values)
-            if (m.Barding is not ("wolf" or "camel") && !SpriteSheet.Bardings.Contains(m.Barding)) yield return $"{m.Id}: unknown barding {m.Barding}";
+            if (!m.Beast && m.Barding is not "camel" && !SpriteSheet.Bardings.Contains(m.Barding)) yield return $"{m.Id}: unknown barding {m.Barding}";
     }
 
     /// A higher tier is always better (docs/archive/COMPANIONS_MAGIC.md D0). An upgrade that keeps its class, weapon and shield
@@ -304,7 +312,7 @@ public static class Armies
     static int FullCount(Company c, Random rng)
     {
         if (c.Role == "casters") return Rules.MaxMages;
-        float w = Rules.TierWeight(Troops.Get(c.Troop).Tier);
+        float w = Rules.Weight(c.Role, Troops.Get(c.Troop));
         return (int)MathF.Round((c.Role == "horse" ? 48 : 66) / w * (0.92f + 0.12f * rng.NextSingle()));
     }
 

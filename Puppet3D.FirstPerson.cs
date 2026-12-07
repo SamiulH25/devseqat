@@ -254,7 +254,7 @@ sealed partial class Puppet3D
     /// The reins of the captain's own horse, from the bit to his hand (world space).
     void Reins(Unit u)
     {
-        if (FpRein is not Vector3 hand || u.Horse!.Barding == "wolf") return;
+        if (FpRein is not Vector3 hand || u.Horse!.Beast) return;
         var side = new Vector3(-MathF.Sin(u.ViewHeading), 0, MathF.Cos(u.ViewHeading));
         var at = bit;
         WorldFrame(Vector3.Zero);

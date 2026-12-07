@@ -204,7 +204,7 @@ readonly record struct Gait(float Half, float Duty, float Run, float Length)
     public static Gait Of(Unit u, float speed)
     {
         float size = u.Type.Size;
-        if (u.Mounted) return u.Horse!.Barding == "wolf" ? Make(0.2f, 0.34f, 0.6f, 0.32f, 1.5f, 7, speed, 1.5f) : Horse(speed);
+        if (u.Mounted) return u.Horse!.Beast ? Make(0.2f, 0.34f, 0.6f, 0.32f, 1.5f, 7, speed, 1.5f) : Horse(speed);
         return u.Type.Breed switch
         {
             "wolf" or "hound" or "werewolf" => Make(0.2f, 0.34f, 0.6f, 0.32f, 1.5f, 7, speed, size),

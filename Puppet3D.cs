@@ -458,16 +458,16 @@ sealed partial class Puppet3D
             float stride = spd > 0.3f ? MathF.Sin(u.DrawCycle * MathF.Tau) : 0f;
             float bob = spd > 0.3f ? MathF.Abs(stride) * 0.055f : 0f;
             float liftFar = ground;
-            if (u.Mounted && u.Horse!.Barding != "wolf")
+            if (u.Mounted && !u.Horse!.Beast)
             {
                 float hScale = HorseScale(u.Horse!.Barding);
                 Frame(At(u), u.ViewHeading, ground + bob * 1.4f * Scale, Scale * hScale);
                 EmitLocal(kit.LodHorse, Vector3.Zero, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
                 liftFar = ground + (Saddle * hScale + bob * 1.2f) * Scale;
             }
-            else if (u.Mounted && u.Horse!.Barding == "wolf")
+            else if (u.Mounted && u.Horse!.Beast)
             {
-                liftFar = ground + DrawWarg3D(u, ground, tint);
+                liftFar = ground + DrawBeastMount3D(u, ground, tint);
                 if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, false, tint, palCols, look.Face); palDirty = true; }
             }
             Frame(At(u), u.ViewFacing, liftFar + (u.Mounted ? 0f : bob * size), size);
@@ -501,9 +501,9 @@ sealed partial class Puppet3D
 
         float mountTurn = u.Mounted ? MathHelper.WrapAngle(u.Heading - u.ViewHeading) : 0f;
         float lift = ground;
-        if (u.Mounted && u.Horse!.Barding == "wolf")
+        if (u.Mounted && u.Horse!.Beast)
         {
-            lift = ground + DrawWarg3D(u, ground, tint, mountTurn);
+            lift = ground + DrawBeastMount3D(u, ground, tint, mountTurn);
             UnitMatTable.Fill(palIdx, look.Visage, u.Coat, false, tint, palCols, look.Face);
         }
         else if (u.Mounted)
@@ -1723,6 +1723,8 @@ sealed partial class Puppet3D
 
     static float HorseScale(string barding) => barding switch
     {
+        "bear" => 1.75f,
+        "boar" => 1.35f,
         "steppetack" or "camel" => 1.08f,
         "saddle" or "halfbarding" or "furbarding" => 1.18f,
         "scalebarding" or "mailbarding" or "lamellarbarding" or "gildedcaparison" => 1.30f,
@@ -1891,7 +1893,7 @@ sealed partial class Puppet3D
 
     public void DrawLooseHorse(LooseHorse h, float ground)
     {
-        if (h.Mount.Barding == "wolf") return;
+        if (h.Mount.Beast) return;
         UnitMatTable.Fill(h.Team, -1, h.Coat, h.Mount.Barding == "camel", Color.White, palCols); palDirty = true;
         unitIdHash = Ease.Hash((int)(h.Pos.X * 13 + h.Pos.Y * 29));
         if (ShadowOnly && Detail >= 2)

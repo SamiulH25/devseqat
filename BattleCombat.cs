@@ -935,7 +935,7 @@ public partial class Battle
         Sound(DeathCue(t), t.Pos);
         if (t.Mounted)
         {
-            if (t.Horse!.Barding != "wolf") // a warg whose rider falls runs off into the wild; nobody else can ride it
+            if (!t.Horse!.Beast) // a warg whose rider falls runs off into the wild; nobody else can ride it
                 LooseHorses.Add(new LooseHorse { Mount = t.Horse!, Hp = t.HorseHp, Pos = t.Pos, Heading = t.Heading, Team = t.Team, Coat = t.Coat });
             if (killer.Squad != null && killer.Team != t.Team && t.Horse.Barding != "wolf") killer.Squad.HorseKills++;
             t.Horse = null;

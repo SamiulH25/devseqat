@@ -562,7 +562,7 @@ sealed partial class Hud
         }
         string weapon = Weapons.Of(l.Weapon).Art; // a make is drawn as its base
         float WeaponY(string w) => 1.0f + (0.5f - SpriteSheet.Grip[w]) * art[w + "/0"].Height * Art.Px;
-        if (t.Mount is { Barding: "wolf" }) Part("whead", -0.3f, 0.8f, "/n", new Color(150, 140, 135));
+        if (t.Mount is { Beast: true }) Part("whead", -0.3f, 0.8f, "/n", new Color(150, 140, 135));
         else if (t.Mount != null) Part("hhead", -0.25f, 0.78f, "/n", new Color(Style.Coats[0]));
         // The man himself comes from the 3D models (Portrait3D); the 2D parts are for when 3D men are off.
         if (Portrait3D.Now is { On: true } models)
