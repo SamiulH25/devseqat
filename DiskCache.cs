@@ -6,8 +6,8 @@ namespace Ironfield;
 /// a map file has one live copy per map and season, and the folder is held under `Cap`.
 static class DiskCache
 {
-    /// Room for one 4x map in all four seasons (about 470 MB each) and the small files beside them.
-    const long Cap = 2L << 30;
+    /// Room for a 4x map in all four seasons (about 140 MB a file, packed), and another most of the way, and the small files beside them.
+    const long Cap = 1L << 30;
 
     public static string Dir()
     {
@@ -40,6 +40,7 @@ static class DiskCache
                 bool drop;
                 if (f.Extension == ".tmp") drop = DateTime.UtcNow - f.LastWriteTimeUtc > TimeSpan.FromHours(1); // else another game is writing it
                 else if (f.Extension != ".bin") continue;
+                else if (f.Name.StartsWith("world-v1-", StringComparison.Ordinal)) drop = true; // the unpacked files of before
                 else if (at > 0 && f.Name.StartsWith(name[..at], StringComparison.Ordinal) && !f.Name.Contains(stamp)) drop = true;
                 else drop = (kept += f.Length) > cap;
                 if (drop) try { f.Delete(); } catch { }

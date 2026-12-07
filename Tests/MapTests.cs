@@ -101,6 +101,14 @@ public static partial class SelfTest
             Check(!File.Exists(dead), "a half-written file goes");
         }
         finally { Directory.Delete(dir, true); }
+
+        // The packed arrays come back as they went in, over more than one chunk.
+        var data = Enumerable.Range(0, 3_000_000).Select(i => i * 7 % 1000).ToArray();
+        var ms = new MemoryStream();
+        using (var bw = new BinaryWriter(ms, System.Text.Encoding.UTF8, true)) World.WriteArray(bw, data);
+        ms.Position = 0;
+        Check(World.ReadArray<int>(new BinaryReader(ms)).SequenceEqual(data), "a packed array reads back");
+        Check(ms.Length < data.Length * 2, "and is smaller than it was");
     }
 
     /// W0: the look-up grid gives exactly the full scans' answers (on and off the grid, new and legacy maps), so a map

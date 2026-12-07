@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -13,7 +14,7 @@ sealed partial class World
     const uint CacheMagic = 0x49465743; // "IFWC"
     static Task? lastCacheWrite;
     internal static void FlushCacheWrites() { try { lastCacheWrite?.Wait(); } catch { } }
-    const int CacheVersion = 1;
+    const int CacheVersion = 2; // 2: arrays zlib-packed in chunks
 
     static bool CacheEnabled => Environment.GetEnvironmentVariable("IRONFIELD_NO_CACHE") != "1";
 
@@ -108,26 +109,56 @@ sealed partial class World
         });
     }
 
-    static void WriteArray<T>(BinaryWriter bw, T[] data) where T : unmanaged
+    /// Arrays are packed in pieces of this many bytes, a core a piece, so unpacking a 4x map costs a fraction of a second.
+    const int PackChunk = 4 << 20;
+
+    internal static void WriteArray<T>(BinaryWriter bw, T[] data) where T : unmanaged
     {
         bw.Write(data.Length);
-        if (data.Length > 0) bw.Write(MemoryMarshal.AsBytes(data.AsSpan()));
+        long bytes = (long)data.Length * Marshal.SizeOf<T>();
+        int chunks = (int)((bytes + PackChunk - 1) / PackChunk), batch = Environment.ProcessorCount;
+        for (int first = 0; first < chunks; first += batch)
+        {
+            var raw = new byte[Math.Min(batch, chunks - first)][];
+            for (int i = 0; i < raw.Length; i++)
+            {
+                long at = (long)(first + i) * PackChunk;
+                raw[i] = MemoryMarshal.AsBytes(data.AsSpan()).Slice((int)at, (int)Math.Min(PackChunk, bytes - at)).ToArray();
+            }
+            var packed = new byte[raw.Length][];
+            Parallel.For(0, raw.Length, i =>
+            {
+                var to = new MemoryStream();
+                using (var z = new ZLibStream(to, CompressionLevel.Fastest)) z.Write(raw[i]);
+                packed[i] = to.ToArray();
+            });
+            foreach (var p in packed) { bw.Write(p.Length); bw.Write(p); }
+        }
     }
 
-    static T[] ReadArray<T>(BinaryReader br) where T : unmanaged
+    internal static T[] ReadArray<T>(BinaryReader br) where T : unmanaged
     {
         int len = br.ReadInt32();
         var arr = new T[len];
-        if (len > 0)
+        long bytes = (long)len * Marshal.SizeOf<T>();
+        int chunks = (int)((bytes + PackChunk - 1) / PackChunk), batch = Environment.ProcessorCount;
+        for (int first = 0; first < chunks; first += batch)
         {
-            var bytes = MemoryMarshal.AsBytes(arr.AsSpan());
-            int off = 0;
-            while (off < bytes.Length)
+            var packed = new byte[Math.Min(batch, chunks - first)][];
+            for (int i = 0; i < packed.Length; i++)
             {
-                int r = br.BaseStream.Read(bytes[off..]);
-                if (r <= 0) throw new EndOfStreamException();
-                off += r;
+                int n = br.ReadInt32();
+                packed[i] = br.ReadBytes(n);
+                if (packed[i].Length != n) throw new EndOfStreamException();
             }
+            var raw = new byte[packed.Length][];
+            Parallel.For(0, packed.Length, i =>
+            {
+                raw[i] = new byte[Math.Min(PackChunk, bytes - (long)(first + i) * PackChunk)];
+                using var z = new ZLibStream(new MemoryStream(packed[i]), CompressionMode.Decompress);
+                z.ReadExactly(raw[i]);
+            });
+            for (int i = 0; i < raw.Length; i++) raw[i].CopyTo(MemoryMarshal.AsBytes(arr.AsSpan())[(int)((long)(first + i) * PackChunk)..]);
         }
         return arr;
     }
