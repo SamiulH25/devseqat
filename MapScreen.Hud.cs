@@ -636,7 +636,7 @@ partial class MapScreen
             ("SCREENS", new[] { Act.PartyScreen, Act.SkillsScreen, Act.LordsScreen, Act.RealmScreen, Act.DivisionsScreen, Act.AtlasScreen, Act.InventoryScreen, Act.QuestsScreen, Act.CampScreen, Act.LegendScreen, Act.SiegeScreen }
                 .Select(a => (Controls.Labels[a].Replace(" (MAP)", ""), ctl.Name(a))).ToArray()),
             ("THE GAME", new[] { Act.QuickSave, Act.QuickLoad, Act.Menu, Act.Help, Act.Graphics }
-                .Select(a => (Controls.Labels[a], ctl.Name(a))).Append(("DISMISS A TIP", "ENTER")).ToArray()),
+                .Select(a => (Controls.Labels[a], ctl.Name(a))).Append(("DISMISS A TIP", "ENTER")).Append(("NEXT PAGE OF THE BOOK", $"{ctl.First(Act.RotateLeft)} {ctl.First(Act.RotateRight)}")).ToArray()),
         };
         int cw = (r.Width - ui.U(40)) / 3;
         for (int i = 0; i < cols.Length; i++)
@@ -647,8 +647,8 @@ partial class MapScreen
             foreach (var (label, key) in cols[i].Rows)
             {
                 ui.Text(label, x, y, Style.Dim, 1);
-                ui.Text(key, x, y + ui.U(9), Style.Text, 1);
-                y += ui.U(24);
+                ui.Text(key, x, y + ui.U(13), Style.Text, 1);
+                y += ui.U(30);
             }
         }
         ui.TextC($"REBIND IN SETTINGS (MENU) OR {Controls.FileName.ToUpperInvariant()}", r.Center.X, r.Bottom - ui.U(56), Style.Dim, 1);

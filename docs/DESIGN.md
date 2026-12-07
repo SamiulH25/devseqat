@@ -143,12 +143,20 @@ keep fur, spangenhelms and round shields at every tier.
   - **State colours:** `Ok` (steady, full), `Warn` (wavering, held fire), `Orange` (flanked), `Bad` (routing, wounds, defeat).
   - **Text and dim:** `Text` for content, `Dim` for labels and key hints.
 - **Grid:** 4 px (`Style.Grid`) times the UI scale (1 at 720p, 2 at 1080p and up). Every margin and gap is a multiple.
-- **Type:** one 5x7 pixel font in uppercase only, at integer scales: caption x1 (labels, key hints), body x2,
-  heading x3, title x5. No other fonts and no mixed case.
+- **Type:** one pixel face (`PixelFont`, sized centrally), mostly uppercase: caption x1 (12 px at 720p; labels, key
+  hints), body x2, heading x3, title x5. Story prose (events, talk) is mixed case.
+- **Interface scale:** a chosen scale is held to what the window can hold (`Settings.UiFor`); layouts assume 1280x720 units.
 
 ### Components
 All widgets are extension methods on `Ui` in `UiKit.cs` (the UI lab, F3 on the title, shows every one).
-- **Ribbon title:** every dialog has its title on a cloth ribbon across its top edge, tinted by side when it belongs to one.
+- **The captain's book** (`MapScreen.Book.cs`): the management screens fill the screen under one tab strip (COMPANY,
+  SERGEANTS, CAPTAIN, KIT, CAMP, QUESTS, LORDS, REALMS, MAP, SCROLL) with the purse on its right. Any screen is one click
+  from any other; the rotate keys (Q/E) leaf through. Career, legend, orders and peerage are pages under CAPTAIN. A new
+  management screen is a tab here, not a new modal.
+- **Map HUD:** one bar across the top (day, war, renown, purse, men, food, speed); quest and next goal bottom left; a
+  company strip bottom centre that grows into cards under the mouse; BOOK, ME and ? over the minimap bottom right. The log
+  fades after a few seconds.
+- **Ribbon title:** every dialog outside the book has its title on a cloth ribbon across its top edge, tinted by side when it belongs to one.
 - **Buttons:** a bevelled iron button with a top light, a shade line and a drop shadow; its key hint sits on the right (dim).
   On hover or when active: a gold edge and a gold wash. `Gilded` is the larger gold-edged button for the main choices
   (leave, continue).
@@ -160,19 +168,21 @@ All widgets are extension methods on `Ui` in `UiKit.cs` (the UI lab, F3 on the t
   places), `Gauge` (a bevelled bar), `TugBar` (two sides pulling: the battle balance), `Chart` (a line over time), and
   `Chip` (a small coloured tag with an icon: rank, stance, an event's effect).
 - **Heraldry:** `Shield` and `Banner` draw a side's arms from `Style.Sides`; a realm, a town and an army always show theirs.
-- **Unit card** (battle dock and muster): index badge (gold when selected), tier numeral, order tag (HLD / CHG / ATK / FLW), a
+- **Unit card** (muster): index badge (gold when selected), tier numeral, order tag (HLD / CHG / ATK / FLW), a
   portrait from the troop's own sprites on its side's cloth, its name, men left, a strength gauge (side colour) and a morale
-  gauge (state colour). A state chip sits above the card when it is not steady. Battle cards sit on one dock plate.
+  gauge (state colour). A state chip sits above the card when it is not steady. In battle the command view's cards are small plates (key, arm, men, name, what it
+  is doing, strength and morale) in rows along the bottom between the captain and the deck.
 - **Battle HUD:** the balance as a tug bar between the two sides' shields; the feed as toasts with an icon per kind of news;
   the minimap in a plate with gilt corners; the player panel with gauges and a rally key; order keys with an icon each.
 - **Banners** (command view): a pole and a flag in the side colour with the company number (yours) or initial (theirs),
   and a morale strip beneath.
 - **Order ring** (fight view): eight picture tiles clockwise from the top: Charge, Advance, Form on me, Spacing, Fall back,
   Fire/Hold, Hold, Follow me. The chosen tile grows and turns gold, its name shows in the middle.
-- **Order deck** (command view): square picture buttons in rows (orders, formations as men seen from above, context
-  actions). Gold = what the chosen companies are doing now; only what they can do is shown. Text lives on the hover card.
+- **Order deck** (command view): square picture buttons in rows (orders, then context actions); SHAPE fans the
+  formations out above them. Gold = what the chosen companies are doing now; only what they can do is shown. Text lives on the hover card.
 - **Two HUDs, never mixed:** the command view has the top plate, minimap, cards, captain's plate and deck; the fight view
-  has bare vitals, the arm chips and the reticle. A widget belongs to one of them.
+  has bare vitals, the arm chips and the reticle. A widget belongs to one of them. Key hints in the fight view show for
+  the first 20 s of a battle only. Tips are a wide, low strip above the dock or the vitals.
 - **Crosshair:** four chevrons for the attack directions. Gold is your chosen direction, red is an incoming blow.
 - **Overlays** (menu, controls, result) dim the battle to 50% and centre one plate with a ribbon title. The result is an
   after-action report: the tally side against side, both sides' strength over the battle, and how it went.
@@ -191,7 +201,8 @@ All widgets are extension methods on `Ui` in `UiKit.cs` (the UI lab, F3 on the t
 - **Party (P), the muster roll:** a card per company with its stacks to promote and its moves; open slots; the captain down
   the right. **Skills (K), the captain sheet:** the captain, a ring and a perk branch per skill, the record.
   **Realm (R):** a card per realm, the relations grid and the chronicle; the career ladder and your acts on a second tab.
-- **Settlement:** the town's arms, standing and prosperity/unrest rings over tabs of rows; the purse and LEAVE beneath.
+- **Settlement:** the painted street; a building's business is a sheet down the right side, the building signs stacked
+  beside it; the purse, errands and LEAVE beneath.
 - **Battle results (campaign):** the after-action report: tally, spoils, each company's losses and XP, your career.
 
 ### Voice

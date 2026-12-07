@@ -1,6 +1,6 @@
 # UI audit and redesign proposal (2026-12-07, branch `playtest`)
 
-Status: proposal only. Nothing in the game has been changed.
+Status: built on `playtest`, 2026-12-07. The audit below describes the game **before** the work; see "As built" at the end.
 
 ## How it was checked
 
@@ -115,3 +115,21 @@ Each phase ships and can be checked by shots on its own.
 4. Map HUD.
 5. Battle HUD.
 6. Settlement side sheet.
+
+## As built
+
+Done: interface scale held to the window; panel notes wrap; the captain's book (`MapScreen.Book.cs`); the new map HUD;
+the battle dock, SHAPE fan, tip strip and fading hints; the settlement side sheet; captions raised from 10.8 to 12 px at
+720p and battle text scale from 0.75 to 0.875; a button-overlap check in shot runs (`Overflow.cs`).
+
+Defect 4 was wrong: the blank HALL tab is one staged frame before the hall scene opens, not a fault in play.
+
+Not done as proposed:
+
+- No row/column layout kit in `Ui`; layouts are still hand-placed rectangles.
+- Captions are 12 px at 720p, not the proposed 14 px floor, and sentences outside events and talk stay uppercase.
+- The book does not use one list | detail | actions grid; each page keeps its own layout. Sergeants is its own tab.
+- Officers do not fold into the company cards: officers' companies have no card, so the officer list stays on the right.
+- Camp and the company scroll keep their painted layouts under the tab strip.
+- Gold is still used for headings, prices and borders as well as selection.
+
