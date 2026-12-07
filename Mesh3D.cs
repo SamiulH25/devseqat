@@ -992,6 +992,29 @@ struct UnitMatTable
         0, 0, 0, 0, 14, 9, 14, 0, 0, 0, 0, 0, 0, 0
     };
 
+    /// Each land's outlaws wear their own faded dye over the brigands' brown (drawing only): cloth, its shadow, trim.
+    static readonly Dictionary<string, (Color Cloth, Color Dark, Color Trim)> OutlawDye = new()
+    {
+        ["azure"] = (new(86, 104, 132), new(52, 62, 82), new(160, 150, 128)),
+        ["crimson"] = (new(138, 72, 58), new(86, 46, 40), new(176, 146, 96)),
+        ["northern"] = (new(88, 104, 66), new(54, 64, 44), new(158, 146, 112)),
+        ["southern"] = (new(176, 140, 82), new(112, 88, 54), new(206, 192, 156)),
+        ["steppe"] = (new(76, 112, 108), new(46, 70, 68), new(178, 150, 92)),
+        ["league"] = (new(110, 82, 120), new(70, 52, 78), new(168, 164, 160)),
+        ["order"] = (new(150, 148, 140), new(94, 92, 88), new(124, 62, 52)),
+    };
+
+    /// After Fill: an outlaw on the brigands' palette takes his land's dye.
+    public static void Dress(Unit u, Color tint, Span<Vector3> cols)
+    {
+        if (u.Palette != 3 || Campaign.OutlawHome(u.Type.Id) is not { } land || !OutlawDye.TryGetValue(land, out var dye)) return;
+        var tv = tint.ToVector3();
+        Vector3 Pack(Color c, float boost) => c.ToVector3() * boost * tv;
+        cols[1] = Pack(dye.Cloth, 1.16f);
+        cols[2] = Pack(dye.Dark, 1.18f);
+        cols[3] = Pack(dye.Trim, 1.24f);
+    }
+
     public static void Fill(int paletteIdx, int visage, int coatIdx, bool camel, Color tint, Span<Vector3> cols, string face = "man")
     {
         var side = Style.Sides[Math.Clamp(paletteIdx, 0, Style.Sides.Length - 1)];

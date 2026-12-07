@@ -40,6 +40,14 @@ public sealed partial class Campaign
             new[] { "rock_throwers", "crag_ambushers" }),
     };
 
+    /// The land whose outlaw lines a troop belongs to, or null.
+    internal static string? OutlawHome(string troop)
+    {
+        foreach (var (land, l) in OutlawLines)
+            if (l.Foot.Contains(troop) || l.Bows.Contains(troop) || l.Horse.Contains(troop) || l.Extra.Contains(troop)) return land;
+        return null;
+    }
+
     /// Active stationary outlaw camps (hideouts) on the map.
     public IEnumerable<Party> BanditCamps => S.Parties.Where(p => p.Kind == PartyKind.Bandit && p.Lair && !p.Down);
 

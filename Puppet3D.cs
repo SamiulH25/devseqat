@@ -446,7 +446,7 @@ sealed partial class Puppet3D
         if (look.Beast || u.Type.Breed is "troll" or "ogre" or "giant") return DrawBeast3D(u, ground, tint, look);
 
         bool camel = u.Mounted && u.Horse?.Barding == "camel";
-        if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, camel, tint, palCols, look.Face); palDirty = true; }
+        if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, camel, tint, palCols, look.Face); UnitMatTable.Dress(u, tint, palCols); palDirty = true; }
 
         woman = look.Woman;
         float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * Scale * Variety.Stature(u) * (woman ? 0.955f : 1f)
@@ -469,7 +469,7 @@ sealed partial class Puppet3D
             else if (u.Mounted && u.Horse!.Beast)
             {
                 liftFar = ground + DrawBeastMount3D(u, ground, tint);
-                if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, false, tint, palCols, look.Face); palDirty = true; }
+                if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, false, tint, palCols, look.Face); UnitMatTable.Dress(u, tint, palCols); palDirty = true; }
             }
             Frame(At(u), u.ViewFacing, liftFar + (u.Mounted ? 0f : bob * size), size);
             if (!u.Mounted && spd > 0.3f) Lean(stride * 3.5f, Math.Clamp(spd * 2.5f, 0f, 10f));
@@ -506,6 +506,7 @@ sealed partial class Puppet3D
         {
             lift = ground + DrawBeastMount3D(u, ground, tint, mountTurn);
             UnitMatTable.Fill(palIdx, look.Visage, u.Coat, false, tint, palCols, look.Face);
+            UnitMatTable.Dress(u, tint, palCols);
         }
         else if (u.Mounted)
             lift = ground + DrawHorse3D(At(u), ground, u.ViewHeading, u.DrawCycle, u.Speed, u.Horse!.Barding, Ease.Hash(u.Index), mountTurn);

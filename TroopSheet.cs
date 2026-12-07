@@ -61,7 +61,7 @@ sealed partial class TroopSheet
     void One(UnitType t, string path, float angleOffset = 0.6f)
     {
         const float Facing = MathHelper.PiOver2;
-        int pal = t.Culture == "wild" ? 5 : Factions.All.FirstOrDefault(f => f.Culture == Factions.PeopleOf(t.Culture))?.Palette ?? 0;
+        int pal = t.Culture == "wild" ? 5 : t.Culture == "bandit" ? 3 : Factions.All.FirstOrDefault(f => f.Culture == Factions.PeopleOf(t.Culture))?.Palette ?? 0;
         var u = new Unit { Index = 3, Palette = pal, Coat = 1, Type = t, Facing = Facing, ViewFacing = Facing, Heading = Facing, ViewHeading = Facing, EnemyDist = 2 };
         if (t.Mount != null) { u.Horse = t.Mount; u.HorseHp = t.Mount.Hp; }
         bool rider = u.Mounted;

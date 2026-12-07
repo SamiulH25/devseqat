@@ -32,6 +32,7 @@ sealed partial class Puppet3D
         Color tint = u.HitFlash > 0 ? new Color(255, 196, 186) : Color.White;
         if (u.Poison > 0 && u.HitFlash <= 0) tint = Color.Lerp(tint, new Color(150, 230, 110), 0.4f);
         UnitMatTable.Fill(u.Palette, look.Visage, u.Coat, false, tint, palCols, look.Face);
+        UnitMatTable.Dress(u, tint, palCols);
         palDirty = true;
 
         Vector3 Pt(Vector3 v) => camRight * v.X + camUp * v.Y + ahead * v.Z;

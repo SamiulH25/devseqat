@@ -31,8 +31,11 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
 
 ## Asset list
 
-Still not built: pack beast with a crew platform; knife and two-weapon poses; regional outlaw colours; boar and bear
-tack; outlaw traits and regional weapon variants.
+Still not built: pack beast with a crew platform; knife and two-weapon poses; outlaw traits and regional weapon variants.
+
+Built: boar and bear tack (saddle, cloth in the side's colour, straps; spiked bear collar; head plate from tier IV), and
+regional outlaw dyes (`UnitMatTable.Dress`, drawing only: by the troop's own land, over the brigands' palette; menu
+portraits still show the brigands' brown).
 
 Built: the tattered outlaw kit (`tools/blender/kit.py` -> `Data/meshes/kit.bin`), worn by the 43 outlaws of tier III and
 under. Each piece has exactly the numbers of the sound one it is made from. At Low quality it draws as that sound piece.
