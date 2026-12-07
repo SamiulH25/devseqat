@@ -32,8 +32,8 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
 
 ## Asset list
 
-Still not built: outlaw traits and regional weapon variants (tried 2026-12-07, kept in `git stash`: it broke
-`WeaponRecipes` and three campaign tests).
+Built: outlaws carry their own land's weapon makes (`Campaign.OutlawHome`), and twenty of them have a home trait (bows of
+the Azure and the north: woodwise; southern bows: sandborn; steppe horse: outrider; fen men: fenborn; Tarn: hillborn).
 
 Built: Fire Towers (`fire_tower`, Qadir tier V, trained from Fire Throwers): a driver on a Great Pack Beast (mount
 `pack_beast`, barding `greatbeast`, 900 life, slow) with a crewed platform. The two crew are `Unit`s of their own (`BattleCrew.cs`, `Unit.Crew`): each marks, aims, throws his

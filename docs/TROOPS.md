@@ -386,10 +386,10 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
     - Marauders `marauders` 3
       - Bandit Reavers `reavers` 4
         - Bandit Chieftains `bandit_chieftains` 5
-  - Poachers `poachers` 2
-    - Forest Stalkers `forest_stalkers` 3
-      - Black Arrows `black_arrows` 4
-        - Master Poachers `master_poachers` 5
+  - Poachers `poachers` 2 [woodwise]
+    - Forest Stalkers `forest_stalkers` 3 [woodwise]
+      - Black Arrows `black_arrows` 4 [woodwise]
+        - Master Poachers `master_poachers` 5 [woodwise]
   - Hedge Spears `hedge_spears` 2
     - Hedge Pikes `hedge_pikes` 3
   - Highwaymen `highwaymen` 2
@@ -413,9 +413,9 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
     - Wolfsheads `wolfsheads` 3
       - Bare-Sarks `bare_sarks` 4
         - Outlaw Jarls `outlaw_jarls` 5
-  - Snaremen `snaremen` 2
-    - Man Trappers `trappers` 3
-      - Pelt Lords `pelt_lords` 4
+  - Snaremen `snaremen` 2 [woodwise]
+    - Man Trappers `trappers` 3 [woodwise]
+      - Pelt Lords `pelt_lords` 4 [woodwise]
   - Winter Hunters `winter_hunters` 2
     - Frost Stalkers `frost_stalkers` 3
   - Boar Thieves `boar_thieves` 2
@@ -428,9 +428,9 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
   - Road Slingers `road_slingers` 2
     - Well Poisoners `well_poisoners` 3
       - Fire Thieves `fire_thieves` 4
-  - Sand Snipers `sand_snipers` 2
-    - Dune Archers `dune_archers` 3
-      - Night Arrows `night_arrows` 4
+  - Sand Snipers `sand_snipers` 2 [sandborn]
+    - Dune Archers `dune_archers` 3 [sandborn]
+      - Night Arrows `night_arrows` 4 [sandborn]
   - Tomb Robbers `tomb_robbers` 2
     - Glass Knives `glass_knives` 3
       - Caravan Breakers `caravan_breakers` 4
@@ -438,9 +438,9 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
     - Reiver Bows `reiver_bows` 3
       - Black Arrow Riders `black_arrow_riders` 4
         - Bannerless Noyans `bannerless_noyans` 5
-  - Rustlers `rustlers` 2
-    - Moss Troopers `moss_troopers` 3
-      - Wolf Lancers `wolf_lancers` 4
+  - Rustlers `rustlers` 2 [outrider]
+    - Moss Troopers `moss_troopers` 3 [outrider]
+      - Wolf Lancers `wolf_lancers` 4 [outrider]
   - Lasso Men `lasso_men` 2
     - Drag Riders `drag_riders` 3
   - Camp Followers `camp_followers` 2
@@ -455,9 +455,9 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
   - Wreckers `wreckers` 2
     - Corsair Crossbows `corsair_bows` 3
       - Harpoon Masters `harpoon_masters` 4
-  - Eel Men `eel_men` 2
-    - Reed Spears `reed_spears` 3
-      - Mire Stalkers `mire_stalkers` 4
+  - Eel Men `eel_men` 2 [fenborn]
+    - Reed Spears `reed_spears` 3 [fenborn]
+      - Mire Stalkers `mire_stalkers` 4 [fenborn]
   - Pass Thieves `pass_thieves` 2
     - Toll Guards `toll_guards` 3
       - Gate Breakers `gate_breakers` 4
@@ -465,10 +465,10 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
     - Forsworn Sergeants `forsworn_sergeants` 3
       - Fallen Brothers `fallen_brothers` 4
         - Grey Apostates `grey_apostates` 5
-  - Rock Throwers `rock_throwers` 2
-    - Crag Ambushers `crag_ambushers` 3
-  - Goat Hunters `goat_hunters` 2
-    - Cliff Crossbows `cliff_crossbows` 3
+  - Rock Throwers `rock_throwers` 2 [hillborn]
+    - Crag Ambushers `crag_ambushers` 3 [hillborn]
+  - Goat Hunters `goat_hunters` 2 [hillborn]
+    - Cliff Crossbows `cliff_crossbows` 3 [hillborn]
 
 ## Marchers (5)
 

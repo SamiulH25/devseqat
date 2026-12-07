@@ -7124,7 +7124,7 @@
       }
     },
     {
-      "id": "poachers",
+      "id": "poachers", "traits": ["woodwise"],
       "name": "Poachers",
       "class": "Archer",
       "culture": "bandit",
@@ -7146,7 +7146,7 @@
       }
     },
     {
-      "id": "forest_stalkers",
+      "id": "forest_stalkers", "traits": ["woodwise"],
       "name": "Forest Stalkers",
       "class": "Archer",
       "culture": "bandit",
@@ -7168,7 +7168,7 @@
       }
     },
     {
-      "id": "black_arrows",
+      "id": "black_arrows", "traits": ["woodwise"],
       "name": "Black Arrows",
       "class": "Archer",
       "culture": "bandit",
@@ -7190,7 +7190,7 @@
       }
     },
     {
-      "id": "master_poachers",
+      "id": "master_poachers", "traits": ["woodwise"],
       "name": "Master Poachers",
       "class": "Archer",
       "culture": "bandit",
@@ -9701,7 +9701,7 @@
       }
     },
     {
-      "id": "snaremen",
+      "id": "snaremen", "traits": ["woodwise"],
       "name": "Snaremen",
       "class": "Skirmisher",
       "culture": "bandit",
@@ -9723,7 +9723,7 @@
       }
     },
     {
-      "id": "trappers",
+      "id": "trappers", "traits": ["woodwise"],
       "name": "Man Trappers",
       "class": "Skirmisher",
       "culture": "bandit",
@@ -9745,7 +9745,7 @@
       }
     },
     {
-      "id": "moss_troopers",
+      "id": "moss_troopers", "traits": ["outrider"],
       "name": "Moss Troopers",
       "class": "Cavalry",
       "culture": "bandit",
@@ -10199,7 +10199,7 @@
       }
     },
     {
-      "id": "pelt_lords",
+      "id": "pelt_lords", "traits": ["woodwise"],
       "name": "Pelt Lords",
       "class": "Skirmisher",
       "culture": "bandit",
@@ -10460,7 +10460,7 @@
       }
     },
     {
-      "id": "sand_snipers",
+      "id": "sand_snipers", "traits": ["sandborn"],
       "name": "Sand Snipers",
       "class": "Archer",
       "culture": "bandit",
@@ -10482,7 +10482,7 @@
       }
     },
     {
-      "id": "dune_archers",
+      "id": "dune_archers", "traits": ["sandborn"],
       "name": "Dune Archers",
       "class": "Archer",
       "culture": "bandit",
@@ -10504,7 +10504,7 @@
       }
     },
     {
-      "id": "night_arrows",
+      "id": "night_arrows", "traits": ["sandborn"],
       "name": "Night Arrows",
       "class": "Archer",
       "culture": "bandit",
@@ -10655,7 +10655,7 @@
       "mount": "steppe_destrier"
     },
     {
-      "id": "rustlers",
+      "id": "rustlers", "traits": ["outrider"],
       "name": "Rustlers",
       "class": "Cavalry",
       "culture": "bandit",
@@ -10678,7 +10678,7 @@
       "mount": "steppe_pony"
     },
     {
-      "id": "wolf_lancers",
+      "id": "wolf_lancers", "traits": ["outrider"],
       "name": "Wolf Lancers",
       "class": "Cavalry",
       "culture": "bandit",
@@ -10869,7 +10869,7 @@
       }
     },
     {
-      "id": "eel_men",
+      "id": "eel_men", "traits": ["fenborn"],
       "name": "Eel Men",
       "class": "Skirmisher",
       "culture": "bandit",
@@ -10891,7 +10891,7 @@
       }
     },
     {
-      "id": "reed_spears",
+      "id": "reed_spears", "traits": ["fenborn"],
       "name": "Reed Spears",
       "class": "Skirmisher",
       "culture": "bandit",
@@ -10913,7 +10913,7 @@
       }
     },
     {
-      "id": "mire_stalkers",
+      "id": "mire_stalkers", "traits": ["fenborn"],
       "name": "Mire Stalkers",
       "class": "Skirmisher",
       "culture": "bandit",
@@ -11083,7 +11083,7 @@
       }
     },
     {
-      "id": "rock_throwers",
+      "id": "rock_throwers", "traits": ["hillborn"],
       "name": "Rock Throwers",
       "class": "Archer",
       "culture": "bandit",
@@ -11105,7 +11105,7 @@
       }
     },
     {
-      "id": "crag_ambushers",
+      "id": "crag_ambushers", "traits": ["hillborn"],
       "name": "Crag Ambushers",
       "class": "Skirmisher",
       "culture": "bandit",
@@ -11125,7 +11125,7 @@
       }
     },
     {
-      "id": "goat_hunters",
+      "id": "goat_hunters", "traits": ["hillborn"],
       "name": "Goat Hunters",
       "class": "Archer",
       "culture": "bandit",
@@ -11147,7 +11147,7 @@
       }
     },
     {
-      "id": "cliff_crossbows",
+      "id": "cliff_crossbows", "traits": ["hillborn"],
       "name": "Cliff Crossbows",
       "class": "Archer",
       "culture": "bandit",
