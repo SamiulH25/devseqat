@@ -463,17 +463,17 @@ sealed partial class Puppet3D
     {
         BeastFrame(u, ground, Math.Clamp(MathHelper.WrapAngle(u.Facing - u.ViewFacing) * 14f, -10f, 10f), 0, true);
         // Ash-charcoal pelage, dark iron mane, amber glowing eyes & ivory claws/fangs
-        UnitMatTable.FillBeast(new Color(92, 88, 94), new Color(44, 42, 48), new Color(30, 28, 32), tint, palCols); palDirty = true;
+        UnitMatTable.FillBeast(new Color(122, 104, 92), new Color(52, 42, 40), new Color(30, 26, 26), tint, palCols); palDirty = true;
         float step = MathF.Sin(bCycle * MathF.Tau) * bStride, bob = MathF.Cos(bCycle * MathF.Tau * 2) * bStride;
         bool both = u.Swing is AttackDir.Overhead or AttackDir.Thrust;
-        float hipY = 0.74f + bob * 0.03f - bGait.Half * 0.12f * bStride - bWind * 0.1f - bHit * 0.06f, z = bHit * 0.28f - bWind * 0.12f;
+        float hipY = 0.66f + bob * 0.03f - bGait.Half * 0.12f * bStride - bWind * 0.1f - bHit * 0.06f, z = bHit * 0.28f - bWind * 0.12f;
         // Digitigrade legs; a claw drawn back over the shoulder, then raked across and down with the whole back behind it.
         for (int sd = -1; sd <= 1; sd += 2)
         {
             var stand = new Vector3(sd * 0.20f, 0.02f, 0.04f + (sd == bSide ? -0.12f : 0.12f) * MathF.Min(1, bWind + bHit) + (sd == bSide ? 0 : bHit * 0.2f));
-            BeastLeg3(kit.QuadThigh, kit.QuadShank, kit.QuadFoot, new Vector3(sd * 0.17f, hipY, -0.04f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.68f, true);
+            BeastLeg3(kit.WereThigh, kit.WereShank, kit.WereFoot, new Vector3(sd * 0.19f, hipY, -0.08f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.68f, true);
         }
-        float hunch = 18f + 14f * bGait.Run * bStride + 26f * bHit - 16f * bWind, yaw = (both ? 0 : bSide * (26f * bWind - 30f * bHit)) + step * 7f;
+        float hunch = 32f + 12f * bGait.Run * bStride + 26f * bHit - 16f * bWind, yaw = (both ? 0 : bSide * (26f * bWind - 30f * bHit)) + step * 7f;
         Vector3 bR = RotY(Vector3.UnitX, yaw), bU = RotY(RotX(Vector3.UnitY, hunch), yaw), bF = RotY(RotX(Vector3.UnitZ, hunch), yaw);
         var hips = new Vector3(0, hipY - 0.04f, z);
         Vector3 On(float x, float up, float ahead) => hips + bR * x + bU * up + bF * ahead;
@@ -482,7 +482,7 @@ sealed partial class Puppet3D
         {
             bool strikes = both || sd == bSide;
             var sh = On(sd * 0.32f, 0.66f, -0.04f);
-            var rest = On(sd * 0.40f, 0.12f, 0.16f - sd * step * 0.2f);
+            var rest = On(sd * 0.46f, -0.02f, 0.30f - sd * step * 0.2f);
             var hand = rest;
             if (strikes)
             {
@@ -491,11 +491,11 @@ sealed partial class Puppet3D
             }
             else hand += new Vector3(sd * 0.1f, 0.1f, -0.16f) * bHit;
             var elbow = Vector3.Lerp(sh, hand, 0.48f) + new Vector3(sd * 0.12f, -0.06f, -0.12f * (1 - bHit * 0.6f));
-            EmitBone(kit.QuadThigh, sh, elbow, Vector3.UnitZ);
+            EmitBone(kit.WereThigh, sh, elbow, Vector3.UnitZ);
             EmitBone(kit.WerewolfArm, elbow, hand, Vector3.UnitZ);
         }
-        float nod = bHit * 14f - bWind * 14f, look = yaw * 0.35f + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.4f, -24, 24);
-        EmitLocal(kit.WerewolfHead, On(0, 0.93f, 0.04f), RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look));
+        float nod = 8f + bHit * 14f - bWind * 14f, look = yaw * 0.35f + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.4f, -24, 24);
+        EmitLocal(kit.WerewolfHead, On(0, 0.90f, 0.20f), RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look));
         float wag = MathF.Sin(bClock * 4f + u.Index) * 0.10f - step * 0.1f;
         EmitBone(kit.WolfTail, hips + new Vector3(0, 0.06f, -0.14f), hips + new Vector3(wag, -0.24f + bGait.Run * bStride * 0.24f, -0.66f), Vector3.UnitZ);
     }
@@ -508,7 +508,7 @@ sealed partial class Puppet3D
         switch (u.Type.Id)
         {
             case "troll" or "troll_elder":
-                skin = u.Type.Id == "troll_elder" ? new Color(118, 158, 88) : new Color(128, 168, 94); // mossy green brute hide
+                skin = u.Type.Id == "troll_elder" ? new Color(94, 104, 84) : new Color(110, 122, 92); // lichen on grey stone
                 pelt = new Color(84, 60, 42);     // damp peat fur & leather loincloth
                 trim = new Color(224, 206, 124);  // amber eyes & pale tusks
                 break;
@@ -518,7 +518,7 @@ sealed partial class Puppet3D
                 trim = new Color(238, 178, 52);
                 break;
             case "ogre":
-                skin = new Color(148, 126, 94);   // scarred weathered brute hide (distinct from mossy troll)
+                skin = new Color(156, 132, 108);  // sallow weathered hide, apart from the troll's stone
                 pelt = new Color(76, 52, 36);     // heavy rawhide war-kilt & harness straps
                 trim = new Color(218, 196, 126);  // fangs & worn brass/bone accents
                 break;
@@ -534,7 +534,7 @@ sealed partial class Puppet3D
                 break;
         }
         UnitMatTable.FillBeast(skin, pelt, trim, tint, palCols); palDirty = true;
-        if (u.Type.Breed == "troll") palCols[10] = new Color(104, 110, 112).ToVector3() * tint.ToVector3(); // the slates in its back
+        if (u.Type.Breed == "troll") palCols[10] = new Color(86, 90, 96).ToVector3() * tint.ToVector3(); // the slates in its back
         if (u.Type.Breed == "golem") palCols[13] = new Color(58, 56, 54).ToVector3() * tint.ToVector3(); // shadowed gaps; only the eyes are lit
 
         float windup = bWind, smash = bHit;
@@ -558,11 +558,11 @@ sealed partial class Puppet3D
         {
             float lead = sd > 0 ? -1 : 1;
             var stand = new Vector3(sd * 0.28f, 0.03f, 0.04f + lead * 0.1f * windup + lead * 0.22f * smash);
-            BeastLeg(golem ? kit.GolemArm : kit.BruteArm, golem ? kit.GolemShin : kit.BruteLeg, new Vector3(sd * 0.24f, hipY, -0.02f + z * 0.6f), stand, sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, golem ? MeshKit3D.PatSmooth : u.Type.Breed == "ogre" ? MeshKit3D.PatFur : MeshKit3D.PatScale);
+            BeastLeg(golem ? kit.GolemArm : kit.BruteArm, golem ? kit.GolemShin : kit.BruteLeg, new Vector3(sd * 0.24f, hipY, -0.02f + z * 0.6f), stand, sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, golem || u.Type.Breed == "ogre" ? MeshKit3D.PatSmooth : MeshKit3D.PatScale);
         }
 
         bool ogre = u.Type.Breed == "ogre" && kit.OgreBody.Length > 0;
-        byte brutePat = golem ? MeshKit3D.PatSmooth : ogre ? MeshKit3D.PatFur : MeshKit3D.PatScale;
+        byte brutePat = golem || ogre ? MeshKit3D.PatSmooth : MeshKit3D.PatScale;
         // Hulking hunched torso + fierce head
         float hunch = (golem ? 6f : ogre ? 10f : 18f) + smash * 32f - windup * 22f, yaw = side * (30f * windup - 36f * smash) + step * 6f, sway = step * 5f;
         Vector3 Turn(Vector3 v) => RotY(RotX(RotZ(v, sway), hunch), yaw);

@@ -134,16 +134,16 @@ sealed partial class Puppet3D
         float sway = MathF.Sin(bCycle * MathF.Tau) * bStride;
         float hipY = 0.62f + bob * 0.035f + wind * 0.16f - hit * 0.12f + breath, hipZ = -0.34f - wind * 0.06f + hit * 0.16f;
         for (int sd = -1; sd <= 1; sd += 2)
-            BeastLeg(kit.BruteArm, kit.BruteLeg, new Vector3(sd * 0.28f, hipY, hipZ), new Vector3(sd * 0.34f, 0.03f, -0.4f - hit * 0.04f), sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, MeshKit3D.PatScale);
+            BeastLeg(kit.BruteArm, kit.BruteLeg, new Vector3(sd * 0.28f, hipY, hipZ), new Vector3(sd * 0.34f, 0.03f, -0.4f - hit * 0.04f), sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, MeshKit3D.PatSmooth);
 
         float pitch = 48f - wind * (slam ? 44f : 26f) + hit * (slam ? 24f : 16f) - rock * 5f;
         float yaw = (slam ? 0 : bSide * (wind * 28f - hit * 36f)) + sway * 5f;
         Vector3 Turn(Vector3 v) => RotY(RotX(RotZ(v, sway * 5f), pitch), yaw);
         Vector3 tR = Turn(Vector3.UnitX), tU = Turn(Vector3.UnitY), tF = Turn(Vector3.UnitZ);
         var hips = new Vector3(0, hipY - 0.04f, hipZ + 0.04f);
-        EmitLocal(kit.TrollBody, hips, tR, tU, tF, 1.06f, 1.02f, 1.04f, MeshKit3D.PatScale);
+        EmitLocal(kit.TrollBody, hips, tR, tU, tF, 1.06f, 1.02f, 1.04f, MeshKit3D.PatSmooth);
         float nod = -12f - wind * 8f + hit * 22f + rock * 3f + bDead * 20f, look = yaw * 0.4f + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.35f, -20, 20);
-        EmitLocal(kit.TrollHead, hips + tU * 0.92f + tF * 0.24f, RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look), 1.02f, 1.02f, 1.02f, MeshKit3D.PatScale);
+        EmitLocal(kit.TrollHead, hips + tU * 0.96f + tF * 0.50f, RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look), 1.02f, 1.02f, 1.02f, MeshKit3D.PatSmooth);
 
         for (int sd = -1; sd <= 1; sd += 2)
         {
@@ -169,8 +169,8 @@ sealed partial class Puppet3D
             if (d.Length() > 1.15f) hand = sh + Vector3.Normalize(d) * 1.15f;
             if (bDead <= 0) hand.Y = MathF.Max(hand.Y, 0.07f);
             var elbow = Vector3.Lerp(sh, hand, 0.48f) + new Vector3(sd * 0.20f, 0.06f, -0.18f);
-            EmitBone(kit.BruteArm, sh, elbow, Vector3.UnitZ, 1.16f, MeshKit3D.PatScale);
-            EmitBone(kit.TrollForearm, elbow, hand, Vector3.UnitZ, 1.24f, MeshKit3D.PatScale);
+            EmitBone(kit.BruteArm, sh, elbow, Vector3.UnitZ, 1.16f, MeshKit3D.PatSmooth);
+            EmitBone(kit.TrollForearm, elbow, hand, Vector3.UnitZ, 1.24f, MeshKit3D.PatSmooth);
         }
     }
 }
