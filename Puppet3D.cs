@@ -886,16 +886,16 @@ sealed partial class Puppet3D
         Vector3 hR = RotY(Vector3.UnitX, headYaw);
         Vector3 hU = RotY(RotX(Vector3.UnitY, headPitch), headYaw);
         Vector3 hF = RotY(RotX(Vector3.UnitZ, headPitch), headYaw);
-        Vector3 headPos = TorsoPoint(new Vector3(0, HeadY + HeadLift(lm) + breath * 0.012f, 0.012f));
+        Vector3 headPos = TorsoPoint(new Vector3(0, HeadY + HeadLift(lm) + breath * 0.012f, 0.012f) + lm.HeadShift);
         if (!lm.FullEnclosedHelm)
         {
             if (lm.IsHumanFace && (Lod >= 0.60f || lm.Woman) && kit.HasFaces)
                 EmitHumanHead(look, lm, Variety.Seed(u), headPos, hR, hU, hF, HeadSize(lm), Motion.Blink(Variety.Seed(u), Now, u.Dead ? Now - u.DiedAt : -1));
             else
-                EmitLocal(lm.Head, headPos, hR, hU, hF, HeadScale, HeadScale, HeadScale);
+                EmitLocal(lm.Head, headPos, hR, hU, hF, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul);
         }
         if (lm.Helm.Length > 0)
-            EmitLocal(lm.Helm, headPos, hR, hU, hF, HeadScale, HeadScale, HeadScale);
+            EmitLocal(lm.Helm, headPos, hR, hU, hF, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul);
         if (lm.HasPlume && Lod >= 0.72f)
         {
             float pSpeed = Math.Clamp(speed, 0f, 10f);
@@ -1504,10 +1504,10 @@ sealed partial class Puppet3D
                 if (lm.IsHumanFace && kit.HasFaces)
                     EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadSize(lm), Motion.Blink(Variety.Seed(u), Now, Now > 0 ? Now - u.DiedAt : 9));
                 else
-                    EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
+                    EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul);
             }
             if (!helmLost && lm.Helm.Length > 0)
-                EmitLocal(lm.Helm, headAt, hR, hU, hF, HeadScale, HeadScale, HeadScale);
+                EmitLocal(lm.Helm, headAt, hR, hU, hF, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul);
         }
 
         float limp = Ease.Out(k);
@@ -1619,10 +1619,10 @@ sealed partial class Puppet3D
                 if (lm.IsHumanFace && kit.HasFaces)
                     EmitHumanHead(look, lm, Variety.Seed(u), headAt, hR, hU, hF, HeadSize(lm) * s, 2);
                 else
-                    EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale * s, HeadScale * s, HeadScale * s);
+                    EmitLocal(lm.Head, headAt, hR, hU, hF, HeadScale * s * lm.HeadMul, HeadScale * s * lm.HeadMul, HeadScale * s * lm.HeadMul);
             }
             if (lm.Helm.Length > 0)
-                EmitLocal(lm.Helm, headAt, hR, hU, hF, HeadScale * s, HeadScale * s, HeadScale * s);
+                EmitLocal(lm.Helm, headAt, hR, hU, hF, HeadScale * s * lm.HeadMul, HeadScale * s * lm.HeadMul, HeadScale * s * lm.HeadMul);
         }
         else
         {
@@ -1632,10 +1632,10 @@ sealed partial class Puppet3D
                 if (lm.IsHumanFace && kit.HasFaces)
                     EmitHumanHead(look, lm, Variety.Seed(u), headAt, bR, bUp, bFwd, HeadSize(lm) * s, 2);
                 else
-                    EmitLocal(lm.Head, headAt, bR, bUp, bFwd, HeadScale * s, HeadScale * s, HeadScale * s);
+                    EmitLocal(lm.Head, headAt, bR, bUp, bFwd, HeadScale * s * lm.HeadMul, HeadScale * s * lm.HeadMul, HeadScale * s * lm.HeadMul);
             }
             if (!helmLost && lm.Helm.Length > 0)
-                EmitLocal(lm.Helm, headAt, bR, bUp, bFwd, HeadScale * s, HeadScale * s, HeadScale * s);
+                EmitLocal(lm.Helm, headAt, bR, bUp, bFwd, HeadScale * s * lm.HeadMul, HeadScale * s * lm.HeadMul, HeadScale * s * lm.HeadMul);
         }
 
         // Right arm (attached or severed tumbling forearm + shoulder stump)

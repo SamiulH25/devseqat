@@ -32,6 +32,8 @@ sealed partial class MeshKit3D
         public required Vert[] Chest, Shoulders, PauldronL, PauldronR, Belt, Skirt, TabardPanel;
         public required Vert[] Head, Helm, UArm, FArm, Thigh, Shin, Weapon, Shield;
         public bool Woman, Gown;
+        public float HeadMul = 1f;
+        public Vector3 HeadShift;
         public required bool FullEnclosedHelm, HoodOrCoif, IsHumanFace, HasCape, HasPlume, HasShield, HasTabard, Surcoat;
         public required byte ChestPat, ShldPat, SkirtPat, LimbPat, LegPat;
         public required byte BeltVarGroup, ShldVarGroup;
@@ -209,6 +211,7 @@ sealed partial class MeshKit3D
         kit.ReadParts(path);
         kit.ReadExtra(path, "war.bin");
         kit.ReadExtra(path, "kit.bin");
+        kit.ReadExtra(path, "monsters.bin");
         kit.ComposeWeapons(path);
         kit.Plume = kit.Get("plume"); kit.Cape = kit.Get("cape"); kit.Bow = kit.Get("weapon_bow");
         kit.Quiver = kit.Get("quiver"); kit.Arrow = kit.Get("weapon_arrow"); kit.Javelin = kit.Get("weapon_javelin");
@@ -457,6 +460,10 @@ sealed partial class MeshKit3D
         {
             skirtKey = "skirt_tunic";
         }
+        // Kobs go bare: their own hide, strap and loincloth. Armoured Hobs keep their armour over their own legs.
+        bool kob = look.Face == "goblin", kobBare = kob && look.Body is "rags" or "fur";
+        if (kobBare) { limbTag = "kob"; (chestKey, shldKey, beltKey, skirtKey) = ("chest_kob", look.Body == "fur" ? shldKey : "", "", ""); }
+        if (kob && look.Legs == "hide") legTag = "kob";
         bool woman = look.Woman;
         if (look.Gown) (chestKey, shldKey, beltKey, skirtKey, forceTabard) = GownLayers(look.Body, chestKey, shldKey, beltKey);
         // A weapon with a recipe whose parts are all modelled is drawn from them; the rest keep their one old model.
@@ -498,6 +505,8 @@ sealed partial class MeshKit3D
             FullEnclosedHelm = helmKey is "helm_lily_great" or "helm_sun_slit" or "helm_greathelm" or "helm_austere_greathelm" or "helm_greathelm_wings" or "helm_greathelm_sun" or "helm_greathelm_horns" or "helm_dragon" or "helm_armet" or "helm_bascinet" or "helm_lily_armet" or "helm_rose_sallet" or "helm_tarn_cowl" or "helm_hollow_crown" or "helm_sky_mask",
             HoodOrCoif = helmKey is "helm_sack_hood" or "helm_hood" or "helm_coif" or "helm_tarn_cowl",
             IsHumanFace = look.Face == "man",
+            HeadMul = kob ? 1.34f : 1f,
+            HeadShift = kob ? new Vector3(0, -0.06f, 0.07f) : Vector3.Zero, // carried low and forward: a hunch
             HasCape = look.Cape,
             HasPlume = look.Plume,
             HasShield = look.Shield != "none",
@@ -1017,9 +1026,18 @@ struct UnitMatTable
     /// After Fill: an outlaw on the brigands' palette takes his land's dye.
     public static void Dress(Unit u, Color tint, Span<Vector3> cols)
     {
-        if (u.Palette != 3 || Campaign.OutlawHome(u.Type.Id) is not { } land || !OutlawDye.TryGetValue(land, out var dye)) return;
         var tv = tint.ToVector3();
         Vector3 Pack(Color c, float boost) => c.ToVector3() * boost * tv;
+        // Monsters wear what they find, never a side's colours.
+        if (u.Type.Wild && u.Type.Breed is "goblin" or "undead")
+        {
+            bool dead = u.Type.Breed == "undead";
+            cols[1] = Pack(dead ? new Color(86, 92, 84) : new Color(106, 78, 50), 1.1f);
+            cols[2] = Pack(dead ? new Color(52, 56, 54) : new Color(66, 50, 36), 1.1f);
+            cols[3] = Pack(dead ? new Color(134, 188, 170) : new Color(214, 160, 48), 1.2f);
+            return;
+        }
+        if (u.Palette != 3 || Campaign.OutlawHome(u.Type.Id) is not { } land || !OutlawDye.TryGetValue(land, out var dye)) return;
         cols[1] = Pack(dye.Cloth, 1.16f);
         cols[2] = Pack(dye.Dark, 1.18f);
         cols[3] = Pack(dye.Trim, 1.24f);
