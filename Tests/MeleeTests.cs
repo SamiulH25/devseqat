@@ -610,4 +610,17 @@ public static partial class SelfTest
         Console.WriteLine($"melee: {n} tier 7 against 60 levies: strength {even:0.00}, might {ratio:0.00}");
         Check(ratio > even * 2, "auto-resolve counts drill: the elites' might is far above their raw strength");
     }
+
+    /// A subculture's own men are at home on their ground (BattleHome.cs).
+    static void HomeGround()
+    {
+        foreach (var (trait, _, _) in Battle.HomeTraits)
+            Check(Troops.All.Count(t => t.Has(trait)) >= 3, $"some people are {trait}");
+        var fen = Troops.All.First(t => t.Has("fenborn"));
+        var plain = Troops.Get("manor_foot");
+        var warden = Troops.All.First(t => t.Has("holdfast") && t.Tier < 4);
+        Check(Battle.TroopMods(warden).Shock < 0 && Battle.TroopMods(plain).Shock == 0, "wardens are hard to shake");
+        Check(fen.Culture == "league_fen", "fenborn men come from the fens");
+    }
+
 }

@@ -815,6 +815,7 @@ sealed partial class Hud
         if (!InfoMode) lines.RemoveAt(3);
         if (InfoMode && seen && Ironfield.Fighter.KitLine(t) is { Length: > 0 } kl) lines.Add(("KIT: " + kl, Dim));
         if (InfoMode && t.Style != AttackStyle.None) lines.Add(("ATTACK: " + Battle.StyleText(t.Style).name.ToUpperInvariant(), Gold));
+        foreach (var own in Battle.HomeTraits) if (t.Has(own.Trait)) lines.Add((own.Name + ": " + own.Line.ToUpperInvariant(), Gold));
         if (InfoMode && t.Passives is { Length: > 0 } ps) lines.Add(("TRAITS: " + string.Join(", ", ps.Select(p => Effects.Has(p) ? Effects.Get(p).Name : p)).ToUpperInvariant(), Gold));
         if (seen && s.Swarm) lines.Add(("A MOB", Dim)); else if (seen) lines.Add((Battle.GradeName(s.Grade).ToUpperInvariant(), GradeColor(s.Grade)));
         if (!InfoMode) lines.Add(($"HOLD {Ctl.First(Act.InfoMode)} FOR MORE", Dim));

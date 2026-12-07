@@ -595,7 +595,7 @@ public sealed partial class Battle
 
     /// Can a man keep his place in the ranks here? Not in a wood or deep water (Data/ground.json `order` below 0.6):
     /// no braced points, no locked shields.
-    bool InOrder(Unit u) => Terrain.GroundDefAt(u.Pos).Order >= 0.6f;
+    bool InOrder(Unit u) => Terrain.GroundDefAt(u.Pos).Order >= 0.6f || AtHome(u);
 
     /// A man's reach on this ground: a long weapon (past 2 m) loses part of its length among trees (ground `reach`).
     float ReachOf(Unit u)

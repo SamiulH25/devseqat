@@ -60,6 +60,7 @@ public partial class Battle
         if (d > Weather.Vision * far) return false;
         if (Time - s.LooseAt < 2) return true; // a volley gives you away
         if (Terrain.CoverAt(s.Center) >= 0.5f && d > WoodSight * far) return false;
+        if (HiddenInWoods(s, d, far)) return false;
         float through = 15f * far;
         if (ClearLine(eye, s.Center, through)) return true;
         // A wide company is seen if either end of its line is in sight, not only its middle.

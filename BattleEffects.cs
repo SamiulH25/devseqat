@@ -54,6 +54,8 @@ public partial class Battle
     public static Mods TroopMods(UnitType t)
     {
         var m = new Mods();
+        if (t.Has("ironclad")) m.ArrowArmour += 4;
+        if (t.Has("holdfast")) { m.Shock -= 0.35f; m.Brace += 0.25f; }
         for (int i = 0; i < t.Passives.Length; i++)
         {
             var e = Effects.Get(t.Passives[i]);

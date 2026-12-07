@@ -50,7 +50,7 @@ public partial class Battle
             if (u.DodgeCd > 0) u.DodgeCd = MathF.Max(0, u.DodgeCd - dt);
             bool climbing = !u.Mounted && Wall != null && Wall.OnClimb(u.Pos);
             u.Slope = climbing ? 0 : Slope(Terrain, u.Pos, u.Vel);
-            float pace = u.Type.Flying ? 1 : climbing ? 0.72f : SlopeFactor(u.Slope, u.Mounted) * GroundSpeed(u); // steady climb up ladders/ramps without vertical slope stall
+            float pace = u.Type.Flying ? 1 : climbing ? 0.72f : (u.Type.Has("hillborn") ? MathF.Max(1, SlopeFactor(u.Slope, u.Mounted)) : SlopeFactor(u.Slope, u.Mounted)) * GroundSpeed(u); // steady climb up ladders/ramps without vertical slope stall
             if (pace < 1) pace += (1 - pace) * u.Mods.Footing;              // sure-footed men shrug off part of it
             u.GroundPace = pace * (1 + u.Mods.Speed) * (Webbed(u) ? WebSlow : u.Poison > 0 ? 0.85f : 1); // a web holds him; poison slows
             if (u.Mounted) Stumble(u, dt);
@@ -99,6 +99,7 @@ public partial class Battle
     {
         var g = Terrain.GroundDefAt(u.Pos);
         float pace = u.Mounted ? g.HorseSpeed : g.FootSpeed;
+        if (pace < 1 && AtHome(u)) pace = 1;
         // Pathfinder: your men lose half the pace woods, scrub and marsh cost them.
         if (pace < 1 && u.Team == 0 && Perk("Pathfinder") && Terrain.GroundAt(u.Pos) is GroundKind.Wood or GroundKind.DenseWood or GroundKind.Scrub or GroundKind.Mud) pace = 1 - (1 - pace) / 2;
         return pace;
@@ -107,7 +108,7 @@ public partial class Battle
     /// A horse galloping over stones, scrub or mud may stumble: it checks hard and the lance comes up (no harm done).
     void Stumble(Unit u, float dt)
     {
-        float chance = Terrain.GroundDefAt(u.Pos).Stumble;
+        float chance = AtHome(u) ? 0 : Terrain.GroundDefAt(u.Pos).Stumble;
         if (chance <= 0 || u.Speed < u.Horse!.Gallop * 0.7f || rng.NextSingle() >= chance * dt) return;
         u.Speed *= 0.4f;
         u.Couched = false;

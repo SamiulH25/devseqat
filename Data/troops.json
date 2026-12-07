@@ -7309,7 +7309,10 @@
         "shield": "none",
         "weapon": "spear"
       },
-      "mount": "march_hobby"
+      "mount": "march_hobby",
+      "traits": [
+        "outrider"
+      ]
     },
     {
       "id": "pass_reivers",
@@ -7330,7 +7333,10 @@
         "shield": "heater",
         "weapon": "lance"
       },
-      "mount": "march_warhorse"
+      "mount": "march_warhorse",
+      "traits": [
+        "outrider"
+      ]
     },
     {
       "id": "alpine_axemen",
@@ -7352,7 +7358,10 @@
         "hands": "skin",
         "shield": "round",
         "weapon": "axe"
-      }
+      },
+      "traits": [
+        "hillborn"
+      ]
     },
     {
       "id": "summit_wardens",
@@ -7372,7 +7381,10 @@
         "hands": "gauntlets",
         "shield": "none",
         "weapon": "bardiche"
-      }
+      },
+      "traits": [
+        "hillborn"
+      ]
     },
     {
       "id": "taiga_trappers",
@@ -7421,7 +7433,10 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "longbow"
-      }
+      },
+      "traits": [
+        "woodwise"
+      ]
     },
     {
       "id": "snow_stalkers",
@@ -7447,6 +7462,9 @@
       "was": [
         "composite_bowmen",
         "woodland_stalkers"
+      ],
+      "traits": [
+        "woodwise"
       ]
     },
     {
@@ -7472,6 +7490,9 @@
         "highland_marksmen",
         "shadow_hunters",
         "snowfield_hunters"
+      ],
+      "traits": [
+        "woodwise"
       ]
     },
     {
@@ -7495,7 +7516,10 @@
         "shield": "none",
         "weapon": "javelin"
       },
-      "mount": "camel"
+      "mount": "camel",
+      "traits": [
+        "sandborn"
+      ]
     },
     {
       "id": "sand_raiders",
@@ -7521,7 +7545,10 @@
       "mount": "camel",
       "skills": {
         "arms": 36
-      }
+      },
+      "traits": [
+        "sandborn"
+      ]
     },
     {
       "id": "dune_lancers",
@@ -7544,7 +7571,10 @@
         "shield": "kalkan",
         "weapon": "spear"
       },
-      "mount": "camel"
+      "mount": "camel",
+      "traits": [
+        "sandborn"
+      ]
     },
     {
       "id": "mirage_riders",
@@ -7568,7 +7598,10 @@
       "mount": "war_camel",
       "skills": {
         "arms": 53.5
-      }
+      },
+      "traits": [
+        "sandborn"
+      ]
     },
     {
       "id": "salt_scouts",
@@ -7594,6 +7627,9 @@
       "mount": "steppe_pony",
       "was": [
         "horde_lancers"
+      ],
+      "traits": [
+        "ironclad"
       ]
     },
     {
@@ -7620,6 +7656,9 @@
       "mount": "warhorse",
       "was": [
         "free_lancers"
+      ],
+      "traits": [
+        "ironclad"
       ]
     },
     {
@@ -7645,6 +7684,9 @@
       "mount": "salt_cataphract_charger",
       "was": [
         "horde_champions"
+      ],
+      "traits": [
+        "ironclad"
       ]
     },
     {
@@ -7667,7 +7709,10 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "marsh_fork"
-      }
+      },
+      "traits": [
+        "fenborn"
+      ]
     },
     {
       "id": "gate_militia",
@@ -7715,7 +7760,10 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "halberd"
-      }
+      },
+      "traits": [
+        "holdfast"
+      ]
     },
     {
       "id": "gate_champions",
@@ -7736,7 +7784,10 @@
         "shield": "none",
         "weapon": "lucerne_hammer",
         "cape": true
-      }
+      },
+      "traits": [
+        "holdfast"
+      ]
     },
     {
       "id": "brevon_fyrd",
@@ -8035,7 +8086,10 @@
         "hands": "skin",
         "shield": "heater",
         "weapon": "spear"
-      }
+      },
+      "traits": [
+        "outrider"
+      ]
     },
     {
       "id": "border_lancers",
@@ -8057,7 +8111,10 @@
         "hands": "gauntlets",
         "shield": "heater",
         "weapon": "lance"
-      }
+      },
+      "traits": [
+        "outrider"
+      ]
     },
     {
       "id": "civic_militia",
@@ -8372,7 +8429,10 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "daneaxe"
-      }
+      },
+      "traits": [
+        "hillborn"
+      ]
     },
     {
       "id": "crag_reavers",
@@ -8393,7 +8453,10 @@
         "hands": "gauntlets",
         "shield": "none",
         "weapon": "daneaxe_bearded"
-      }
+      },
+      "traits": [
+        "hillborn"
+      ]
     },
     {
       "id": "spear_karls",
@@ -8535,7 +8598,10 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "bow"
-      }
+      },
+      "traits": [
+        "woodwise"
+      ]
     },
     {
       "id": "oasis_levy",
@@ -8979,7 +9045,10 @@
         "hands": "skin",
         "shield": "kalkan",
         "weapon": "lance"
-      }
+      },
+      "traits": [
+        "ironclad"
+      ]
     },
     {
       "id": "charter_watch",
@@ -9241,7 +9310,10 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "marsh_fork"
-      }
+      },
+      "traits": [
+        "fenborn"
+      ]
     },
     {
       "id": "fen_wardens",
@@ -9262,7 +9334,10 @@
         "hands": "gauntlets",
         "shield": "none",
         "weapon": "marsh_fork"
-      }
+      },
+      "traits": [
+        "fenborn"
+      ]
     },
     {
       "id": "lay_brothers",
@@ -9428,7 +9503,10 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "spear"
-      }
+      },
+      "traits": [
+        "holdfast"
+      ]
     },
     {
       "id": "warden_polehammers",
@@ -9449,7 +9527,10 @@
         "hands": "gauntlets",
         "shield": "none",
         "weapon": "lucerne_hammer"
-      }
+      },
+      "traits": [
+        "holdfast"
+      ]
     }
   ]
 }

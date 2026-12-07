@@ -121,7 +121,8 @@ public sealed class UnitType
     public string[] Traits = Array.Empty<string>();
     public static readonly string[] KnownTraits = { "craven", "boss", "pack", "sweep", "knockback", "fear", "regen", "daylight", "fearless", "bones", "raised", "raise", "feed", "stakes",
         "poison", "web", "brood", "rage", "flying",
-        "trample", "boulder", "prey_bows", "seize", "gaze", "burrow", "damp", "silver_weak", "spectral" };
+        "trample", "boulder", "prey_bows", "seize", "gaze", "burrow", "damp", "silver_weak", "spectral",
+        "outrider", "hillborn", "woodwise", "sandborn", "fenborn", "ironclad", "holdfast" };
     /// A body big enough to take more room, shove men aside and stand up to a horse (a troll).
     public bool Huge => Size >= 1.6f;
     /// Bound to its boss: loses heart when he falls.
