@@ -122,7 +122,7 @@ sealed partial class Puppet3D
     {
         var (bob, rock) = Bound();
         float waddle = MathF.Sin(bCycle * MathF.Tau) * 0.05f * bStride;
-        float y = 0.72f + bob * 0.04f - bHit * 0.06f;
+        float y = 0.86f + bob * 0.04f - bHit * 0.06f;
         // It rears on its hind legs and hangs there, then comes down with its weight behind the paw.
         float rear = 52f * bWind + 10f * bHit, a = Rad(rear - rock * 5f), c = MathF.Cos(a), sn = MathF.Sin(a);
         float z = bHit * 0.2f - bWind * 0.06f;
@@ -132,9 +132,9 @@ sealed partial class Puppet3D
         {
             bool front = i < 2;
             float sd = i % 2 == 0 ? -1 : 1;
-            var rest = new Vector3(sd * 0.30f + waddle * 0.4f, y - 0.06f, front ? 0.36f : -0.42f);
+            var rest = new Vector3(sd * 0.35f + waddle * 0.4f, y - 0.06f, front ? 0.36f : -0.42f);
             var hip = front ? P(rest) : rest + new Vector3(0, 0, z);
-            var stand = new Vector3(sd * 0.32f, 0.05f, front ? 0.42f : -0.46f);
+            var stand = new Vector3(sd * 0.37f, 0.05f, front ? 0.42f : -0.46f);
             var reach = stand;
             if (front)
             {
@@ -143,7 +143,7 @@ sealed partial class Puppet3D
                 var struck = new Vector3(paw ? -sd * 0.08f : sd * 0.24f, paw ? 0.28f : 0.06f, paw ? 1.0f : 0.6f);
                 reach = Vector3.Lerp(cocked, struck, bHit / MathF.Max(0.01f, bWind + bHit));
             }
-            BeastLeg(kit.BearThigh, kit.BearShin, hip, stand, QuadPhase(i), 0.13f, 0.70f, false, MeshKit3D.PatFur, reach, front ? Math.Clamp(bWind + bHit, 0, 1) : 0);
+            BeastLeg3(kit.BearThigh, kit.BearShin, kit.BearFoot, hip, stand, QuadPhase(i), 0.13f, 0.72f, !front, MeshKit3D.PatFur, reach, front ? Math.Clamp(bWind + bHit, 0, 1) : 0);
         }
         float yaw = bSide * (bWind * 14f - bHit * 18f) + waddle * 70f;
         Vector3 bR = RotY(Vector3.UnitX, yaw), bUp = RotY(new Vector3(0, c, -sn), yaw), bFwd = RotY(new Vector3(0, sn, c), yaw);
@@ -277,16 +277,16 @@ sealed partial class Puppet3D
     {
         // It drops its head and digs in, then drives forward and rips the tusks upward.
         var (bob, rock) = Bound();
-        float y = 0.56f + bob * 0.035f - bWind * 0.08f, z = bHit * 0.34f - bWind * 0.18f, pitch = -rock * 7f + bWind * 8f - bHit * 10f;
+        float y = 0.68f + bob * 0.035f - bWind * 0.08f, z = bHit * 0.34f - bWind * 0.18f, pitch = -rock * 7f + bWind * 8f - bHit * 10f;
         Vector3 bU = RotX(Vector3.UnitY, pitch), bF = RotX(Vector3.UnitZ, pitch);
         Vector3 On(float x, float up, float ahead) => new Vector3(x, y, z) + bU * up + bF * ahead;
         for (int i = 0; i < 4; i++)
         {
             bool front = i < 2;
             float sd = i % 2 == 0 ? -1 : 1;
-            var stand = new Vector3(sd * 0.23f, 0.03f, (front ? 0.34f : -0.34f) + bHit * (front ? 0.3f : -0.02f));
+            var stand = new Vector3(sd * 0.31f, 0.03f, (front ? 0.34f : -0.34f) + bHit * (front ? 0.3f : -0.02f));
             float paw = front && sd == bSide ? MathF.Max(0, MathF.Sin(bWind * MathF.PI * 2)) : 0;
-            BeastLeg(kit.BoarThigh.Length > 0 ? kit.BoarThigh : kit.QuadThigh, kit.BoarLeg, On(sd * 0.22f, -0.04f, front ? 0.34f : -0.34f), stand, QuadPhase(i), 0.12f, 0.56f, false, 0, stand + new Vector3(0, 0.14f, -0.12f), paw);
+            BeastLeg3(kit.BoarThigh, kit.BoarLeg, kit.BoarFoot, On(sd * 0.29f, -0.04f, front ? 0.34f : -0.38f), stand, QuadPhase(i), 0.12f, 0.54f, !front, 0, stand + new Vector3(0, 0.14f, -0.12f), paw);
         }
         EmitLocal(kit.BoarBody, On(0, 0, 0), Vector3.UnitX, bU, bF);
         if (bRider > 0) EmitLocal(kit.BoarTack, On(0, 0, 0), Vector3.UnitX, bU, bF);

@@ -85,6 +85,25 @@ sealed partial class Puppet3D
         EmitBone(shin, mid, foot, Vector3.UnitZ, thick, pat);
     }
 
+    /// A heavy beast's leg in three bones, so it reads as jointed: haunch, shank, foot. A hind leg's knee points forward
+    /// and its hock back; a foreleg's elbow points back. `len` is the two upper bones together, longer than they reach.
+    void BeastLeg3(MeshKit3D.Vert[] thigh, MeshKit3D.Vert[] shin, MeshKit3D.Vert[] foot, Vector3 hip, Vector3 stand, float phase, float lift, float len, bool hind,
+        byte pat = 0, Vector3 reach = default, float k = 0)
+    {
+        var (along, up) = Step(phase, lift);
+        var paw = stand + new Vector3(0, up, along);
+        if (k > 0) paw = Vector3.Lerp(paw, reach, k);
+        if (bDead > 0) paw = Vector3.Lerp(paw, hip + new Vector3(MathF.Sign(hip.X) * 0.04f, -len * 0.8f, hind ? -0.1f : 0.14f), bDead);
+        // The ankle rides above and behind the paw, further back when the foot is off the ground (it curls under).
+        var ankle = paw + new Vector3(0, hind ? 0.22f : 0.17f, (hind ? -0.14f : -0.04f) - up * 0.7f);
+        var d = ankle - hip;
+        if (d.Length() > len * 0.99f) { ankle = hip + Vector3.Normalize(d) * len * 0.99f; paw = ankle + new Vector3(0, hind ? -0.22f : -0.17f, hind ? 0.14f : 0.04f); }
+        var knee = Joint(hip, ankle, len * 0.52f, len * 0.5f, hind) + new Vector3(MathF.Sign(hip.X) * 0.02f, 0, 0);
+        EmitBone(thigh, hip, knee, Vector3.UnitZ, 1f, pat);
+        EmitBone(shin, knee, ankle, Vector3.UnitZ, 1f, pat);
+        EmitBone(foot, ankle, paw, Vector3.UnitZ, 1f, pat);
+    }
+
     /// The bob and the rock of a running body, both 0 at rest: up as it gathers, nose up as the hinds drive.
     (float Bob, float Rock) Bound()
     {

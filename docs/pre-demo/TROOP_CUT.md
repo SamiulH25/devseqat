@@ -35,7 +35,8 @@ Still not built: pack beast with a crew platform; knife and two-weapon poses; ou
 
 Built: boar and bear tack (saddle, cloth in the side's colour, straps; spiked bear collar; head plate from tier IV), and
 The boar (wild and ridden) and the
-ridden bear were then remodelled in `kit.py` (the first ones read as dogs); the wild bear is the skinned one and unchanged. Also
+ridden bear were then remodelled in `kit.py` (the first ones read as dogs); the wild bear is the skinned one and unchanged. Their legs are three
+bones (`BeastLeg3`): two in a straight line read as a stick. Also
 regional outlaw dyes (`UnitMatTable.Dress`, drawing only: by the troop's own land, over the brigands' palette; menu
 portraits still show the brigands' brown).
 
