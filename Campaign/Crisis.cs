@@ -38,7 +38,7 @@ public partial class Campaign
     public Party? SpawnLegendary(string key)
     {
         var def = LegendaryDefs.FirstOrDefault(d => d.Key == key);
-        if (string.IsNullOrEmpty(def.Key) || S.LegendRegions.Contains(key)) return null;
+        if (string.IsNullOrEmpty(def.Key) || S.LegendRegions.Contains(key) || def.Breed == "wyvern" && !Flyers) return null;
         var pool = S.Provinces.Where(pr => def.Lands.Contains(pr.Kind)).ToList();
         if (pool.Count == 0) pool = S.Provinces.Where(Wild).ToList();
         if (pool.Count == 0) return null;

@@ -124,6 +124,10 @@ public partial class Campaign
 
     // ---------- wyverns ----------
 
+    /// Flyers (wyvern, harpy, griffon) are out of the world until flight moves well (docs/pre-demo/SUPERNATURAL.md).
+    /// Their rigs and rules stay. shortcut: a save made before keeps the ones already on its map.
+    public static bool Flyers = false;
+
     static readonly string[] WyvernNames = { "Ashwing", "the Red Drake", "Gallowscreech", "Old Scald", "Thornspine", "the Grey Widow", "Stormtail", "Carrionqueen" };
     /// Wyverns the world keeps: WyvernStart at the start, one more every WyvernEvery days, at most WyvernMax.
     public int WyvernsWanted => Math.Min((int)B.WyvernMax, (int)B.WyvernStart + (int)(Day / B.WyvernEvery));
@@ -133,6 +137,7 @@ public partial class Campaign
     /// the other wyverns.
     internal bool SpawnWyvern()
     {
+        if (!Flyers) return false;
         var high = S.Provinces.Where(p => p.Kind is "Hills" or "Badlands" or "Highlands" or "Desert").ToList();
         if (high.Count == 0) high = S.Provinces.Where(Wild).ToList();
         if (high.Count == 0) return false;

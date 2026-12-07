@@ -287,7 +287,7 @@ public sealed class QuickBattleConfig
         tier = Math.Clamp(tier, 1, Troops.MaxTier);
         if (faction == -2)
         {
-            var pool = Troops.All.Where(t => (t.Wild || t.Culture == "wild") && t.Id != "captain")
+            var pool = Troops.All.Where(t => (t.Wild || t.Culture == "wild") && t.Id != "captain" && (Campaign.Flyers || !t.Has("flying")))
                 .OrderBy(t => Math.Abs(t.Tier - tier)).ToList();
             return pool.Count > 0 ? pool[0].Id : "troll";
         }
@@ -338,7 +338,7 @@ public sealed class QuickBattleConfig
         {
             var pool = Troops.All.Where(t => t.Wild || t.Culture == "wild").ToList();
             if (pool.Count == 0) { list.Add(("brevon_fyrd", men)); return list; }
-            string[] preferred = { "troll", "wyvern", "cave_bear", "giant_spider", "dire_wolf", "goblin_raiders", "goblin_shooters", "skeleton_warriors" };
+            string[] preferred = { "troll", "cave_bear", "giant_spider", "dire_wolf", "goblin_raiders", "goblin_shooters", "skeleton_warriors" };
             var chosen = preferred.Where(Troops.Has).ToList();
             if (chosen.Count == 0) chosen = pool.Take(5).Select(t => t.Id).ToList();
             int left = men;

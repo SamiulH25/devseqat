@@ -1,6 +1,6 @@
 # Monsters, magic and aura: making them part of the game
 
-Status: **being decided with the owner (from 2026-12-07). Nothing built.** Only what is under "Decided" is agreed.
+Status: **being decided with the owner (from 2026-12-07). Building started: flyers are out.** Only what is under "Decided" is agreed.
 
 ## The problem
 
@@ -33,9 +33,12 @@ Monsters in the world:
 - Villages and towns pay for the job.
 
 Monster types:
-- **Flying monsters are dropped for now** (wyvern, griffon, harpy): too janky to be fun.
+- **Flying monsters are dropped for now** (wyvern, griffon, harpy): too janky to be fun. They may return if flight is
+  rebuilt to move and animate fluidly. **Built 2026-12-07:** `Campaign.Flyers = false` stops their spawns (world,
+  apex "Ashwing", quick battle); rigs, rules and data stay. Old saves keep flyers already on their map. The banner part
+  and trophies won from them cannot be earned meanwhile. Tests that spawn them need `Flyers = true`.
 - Leaping monsters, which jump into the middle of a formation, may stay. No other way over the line.
-- Demons and more fantasy creatures are added (which ones beyond the demons is still open).
+- Demons and more fantasy creatures are added. The `fo/1d-demons` imp, brute and great demon models are **not** reused.
 
 The faction overhaul on `beta` and `fo/*` (2026-12-05) is **dropped**: this plan does not build on it. The branches are
 kept, not deleted.
@@ -69,8 +72,7 @@ Extra creatures: **golem, minotaur, gargoyle** (grounded). Not hydra or treant f
   ground, ruined farm, tracks, lair marks; mage dress and tools per people; a visible aura look. Leap, waking and
   withering effects.
 - Build order: flyers out, monsters near the start, then lords raised from garrisons (none need new models).
-- Roles by country; a leap for the werewolf and a large spider; the wyvern reworked as a wingless drake, griffon and
-  harpy removed.
+- Roles by country; a leap for the werewolf and a large spider; a wingless drake from the wyvern model.
 - Aura best against mages and these things; troops swarm mages and aura fighters; magic breaks massed troops.
 
 - Targets: all three seen by day 10; 1 battle in 3 with magic or aura; 1 lord army in 3 with a mage or aura fighter;

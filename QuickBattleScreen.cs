@@ -407,7 +407,7 @@ sealed class QuickBattleScreen
         y += U(26);
 
         string facCul = QuickBattleConfig.CultureOf(sideCfg.Faction);
-        var troops = Troops.All.Where(t => t.Id != "captain" && pickerFilter switch
+        var troops = Troops.All.Where(t => t.Id != "captain" && (Campaign.Flyers || !t.Has("flying")) && pickerFilter switch
         {
             1 => t.Culture == facCul || t.Culture.StartsWith(facCul + "_"),
             2 => t.Class is UnitClass.Infantry or UnitClass.Skirmisher && !t.Wild,

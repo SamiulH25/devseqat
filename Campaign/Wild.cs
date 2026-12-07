@@ -297,8 +297,11 @@ public partial class Campaign
         }
         TrySpawn("boar", "boar", "Sounder", 2, pr => pr.Kind == "Forest", 3, 4, 8, "great_boar");
         TrySpawn("giant", "hill_giant", "Hill Giants", 5, pr => pr.Kind is "Hills" or "Highlands", 2, 1, 2);
-        TrySpawn("harpy", "harpy", "Harpy Flock", 3, pr => pr.Kind == "Highlands", 2, 4, 7);
-        TrySpawn("griffon", "griffon", "Crag-Griffon", 5, pr => pr.Kind == "Highlands", 1, 1, 1);
+        if (Flyers)
+        {
+            TrySpawn("harpy", "harpy", "Harpy Flock", 3, pr => pr.Kind == "Highlands", 2, 4, 7);
+            TrySpawn("griffon", "griffon", "Crag-Griffon", 5, pr => pr.Kind == "Highlands", 1, 1, 1);
+        }
         TrySpawn("basilisk", "basilisk", "Basilisk", 4, pr => pr.Kind is "Desert" or "Oasis", 2, 1, 2);
         TrySpawn("wurm", "sand_wurm", "Sand Wurm", 6, pr => pr.Kind is "Desert" or "Badlands", 1, 1, 1);
         TrySpawn("werewolf", "werewolf", "Skinchangers", 4, pr => pr.Kind is "Taiga" or "Tundra" or "Forest", 2, 2, 4);
