@@ -589,6 +589,7 @@ sealed partial class Puppet3D
         float baseLeanFrac = u.Mounted ? 0.55f : bracedSpear ? 0.35f : (u.Action == UnitAction.Stagger ? 0.30f : walkFactor * 0.22f);
         float spineRoll = Math.Clamp(totalLeanX * (1f - baseLeanFrac), -28f, 28f);
         float spinePitch = Math.Clamp(totalLeanZ * (1f - baseLeanFrac), -26f, 34f);
+        if (u.Mounted && SkinnedMesh3D.Warg(u)) spinePitch += 22f; // crouched over the neck, not sat like a knight
         spineRoll = Moved(MRoll, spineRoll);
         spinePitch = Moved(MPitch, spinePitch);
         // Over the pose: jolts, momentum, breath and the weight at rest (Motion.Body.cs), for men near enough to see it.
@@ -748,6 +749,11 @@ sealed partial class Puppet3D
                 var hip = new Vector3(side * 0.11f, 0.68f, -0.16f - legTuck * 0.4f);
                 var knee = new Vector3(side * (barrel + 0.07f), 0.34f + legBob + legTuck * 0.5f, 0.09f + legTuck);
                 var foot = new Vector3(side * (barrel + 0.02f), 0.00f + legBob * 1.2f + legTuck * 0.7f, -0.09f - legTuck * 0.6f);
+                if (SkinnedMesh3D.Warg(u)) // knees up and forward, heels tucked into the ribs
+                {
+                    knee = new Vector3(side * (barrel + 0.05f), 0.52f + legBob, 0.17f);
+                    foot = new Vector3(side * (barrel + 0.01f), 0.24f + legBob, -0.12f);
+                }
                 EmitBone(lm.Thigh, hip, knee, Vector3.UnitZ, LegRadial, lm.LegPat);
                 EmitBone(lm.Shin, knee, foot, Vector3.UnitZ, LegRadial, lm.LegPat);
             }

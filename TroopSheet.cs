@@ -25,7 +25,7 @@ sealed partial class TroopSheet
         this.skinnedBear = skinnedBear;
         this.skinnedWolf = skinnedWolf;
         puppet = new Puppet(art, sprites);
-        if (sh != null && kit != null) puppet3D = new Puppet3D(kit, units3D) { ExactLook = true };
+        if (sh != null && kit != null) puppet3D = new Puppet3D(kit, units3D) { ExactLook = true, SkinnedWargs = true };
         fx = new AlphaTestEffect(gd) { Texture = art.Atlas, VertexColorEnabled = true, AlphaFunction = CompareFunction.Greater, ReferenceAlpha = 128 };
     }
 
@@ -88,12 +88,13 @@ sealed partial class TroopSheet
             puppet3D.Detail = 0;
             bool useSkinnedBear = skinnedBear != null && t.Breed == "bear";
             bool useSkinnedWolf = skinnedWolf != null && !useSkinnedBear && t.Look.Beast && t.Breed is "wolf" or "hound";
+            bool warg = skinnedWolf != null && SkinnedMesh3D.Warg(u);
             if (!useSkinnedBear && !useSkinnedWolf)
             {
                 puppet3D.BeginCamera(view);
                 puppet3D.TryDraw(u, 0);
             }
-            if (units3D.N > 0 || useSkinnedBear || useSkinnedWolf)
+            if (units3D.N > 0 || useSkinnedBear || useSkinnedWolf)  // a warg rider is both
             {
                 gd.SetRenderTargets(rtCol, rtNd);
                 gd.BlendState = BlendState.Opaque;
@@ -111,7 +112,7 @@ sealed partial class TroopSheet
                     sh.Unit3D.CurrentTechnique.Passes[0].Apply();
                     units3D.Draw(gd, PrimitiveType.TriangleList, units3D.N / 3);
                 }
-                if (useSkinnedBear || useSkinnedWolf)
+                if (useSkinnedBear || useSkinnedWolf || warg)
                 {
                     sh.Setup(sh.SkinnedUnit3D, view * proj, eye, 1f, false, 0.45f);
                     sh.SkinnedUnit3D.Parameters["SunDir"].SetValue(keyDir);

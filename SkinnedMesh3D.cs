@@ -112,7 +112,7 @@ sealed class SkinnedMesh3D : IDisposable
     {
         var m = Now > 0 && (!u.Dead || Now - u.DiedAt < 1.5f) ? Motion.Of(u, Now) : null;
         m?.Pose((int)u.Action | (int)u.Swing << 3 | (u.HitFlash > 0 ? 32 : 0) | (u.Dead ? 64 : 0), Motion.Arrive(u));
-        float speed = u.Dead ? 0 : u.DrawVel.Length();
+        float speed = u.Dead ? 0 : Warg(u) ? u.Speed : u.DrawVel.Length();
         var (wind, hit) = u.Dead ? (0, 0) : Motion.Blow(u);
         float time = 0.4f + 0.18f * u.Type.Size;
         return (m, Gait.Of(u, speed), Math.Clamp(speed / 0.8f, 0, 1), u.DrawCycle, m?.Show(0, wind) ?? wind, m?.Show(1, hit) ?? hit,
@@ -122,7 +122,7 @@ sealed class SkinnedMesh3D : IDisposable
     /// Where it stands: leaning into its turns, thrown by a wound, over on its side when dead.
     Matrix Stand(Unit u, float ground, float scale, Motion? m, float dead)
     {
-        float f = u.ViewFacing, size = u.Type.Size * scale;
+        float f = Warg(u) ? u.ViewHeading : u.ViewFacing, size = (Warg(u) ? WargSize : u.Type.Size) * scale;
         var fwd = new Vector3(MathF.Cos(f), 0, MathF.Sin(f));
         var right = new Vector3(fwd.Z, 0, -fwd.X);
         var blow = u.Dead ? u.DiedFrom : u.HitFrom;
@@ -148,8 +148,12 @@ sealed class SkinnedMesh3D : IDisposable
             * new Matrix(right.X, right.Y, right.Z, 0, 0, 1, 0, 0, fwd.X, fwd.Y, fwd.Z, 0, 0, 0, 0, 1) * Matrix.CreateTranslation(at.X, y, at.Y);
     }
 
+    /// A ridden wolf is drawn by this mesh too, under its rider.
+    public static bool Warg(Unit u) => u.Mounted && u.Horse!.Beast && u.Horse.Barding is not ("bear" or "boar" or "greatbeast");
+    public const float WargSize = 1.35f;
+
     /// What each breed does to the painted coat of the shared mesh.
-    static Vector3 Coat(Unit u) => u.Type.Id switch
+    static Vector3 Coat(Unit u) => Warg(u) ? new(0.74f, 0.62f, 0.52f) : u.Type.Id switch
     {
         "dire_wolf" => new(0.46f, 0.44f, 0.46f),   // near black
         "alpha_wolf" => new(1.5f, 1.55f, 1.68f),   // white

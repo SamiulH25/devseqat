@@ -78,6 +78,9 @@ sealed partial class Puppet3D
         return (y + (bRider > 0 ? 0.27f : 0.06f)) * scale; // a rider sits on top of the ruff, not inside the barrel
     }
 
+    /// Set by a screen that draws ridden wolves with the skinned mesh; otherwise the rig stands in.
+    public bool SkinnedWargs;
+
     /// The rider's tier while a beast is being drawn under him (0: a wild one, no tack).
     int bRider;
 
@@ -89,6 +92,14 @@ sealed partial class Puppet3D
     float DrawBeastMount3D(Unit u, float ground, Color tint, float turnDelta = 0f)
     {
         string kind = u.Horse!.Barding;
+        if (SkinnedWargs && !u.Dead && SkinnedMesh3D.Warg(u))
+        {
+            // The screen draws the wolf itself; here only how high its back is, with the same bound and spring.
+            var gait = Gait.Of(u, u.Speed);
+            float a = u.DrawCycle * MathF.Tau * (gait.Run > 0.5f ? 1 : 2), run = Math.Clamp(u.Speed / 0.8f, 0, 1) * MathF.Abs(gait.Run - 0.5f) * 2;
+            float back = 0.84f + MathF.Sin(a - 0.4f) * 0.05f * run;
+            return (motion?.Hop ?? 0) + (back * SkinnedMesh3D.WargSize - 0.63f * u.Type.Size) * Scale;
+        }
         var (size, hide, mane) = kind switch
         {
             "bear" => (BeastSize("bear"), new Color(104, 72, 48), new Color(66, 46, 32)),

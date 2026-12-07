@@ -712,6 +712,7 @@ partial class BattleScreen
                         skinnedQueue.Add((u, h, false));
                         continue;
                     }
+                    if (!u.Fled && !u.Dead && SkinnedMesh3D.Warg(u) && skinnedWolf != null) skinnedQueue.Add((u, h, false)); // and its rider below
                     bool farProxy = unitLod < 0.14f && !u.Dead;
                     var look = farProxy || puppet3D!.ExactLook || u.Type.Id == "alden" ? u.Type.Look : Variety.Of(u);
                     float rear = farProxy ? 0f : RearOf(u, !forSun);
