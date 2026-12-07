@@ -67,7 +67,7 @@ sealed class AnimSheet
 
     static IEnumerable<Clip> Beasts()
     {
-        foreach (var (id, dirs) in new[] { ("wolf", "T"), ("bear", "RO"), ("spider", "T"), ("boar", "T"), ("basilisk", "T"), ("sand_wurm", "T"), ("werewolf", "RO"), ("troll", "ROL"), ("ogre", "RO"), ("hill_giant", "L"), ("wyvern", "T"), ("griffon", "T"), ("harpy", "T") })
+        foreach (var (id, dirs) in new[] { ("wolf", "T"), ("bear", "RO"), ("spider", "T"), ("boar", "T"), ("basilisk", "T"), ("sand_wurm", "T"), ("werewolf", "RO"), ("troll", "ROL"), ("ogre", "RO"), ("hill_giant", "L"), ("minotaur", "RO"), ("gargoyle", "RO"), ("golem", "RO"), ("wyvern", "T"), ("griffon", "T"), ("harpy", "T") })
         {
             var t = Troops.Get(id);
             float up = t.Flying ? 1.2f : 0;

@@ -15,8 +15,8 @@ sealed partial class Puppet3D
             case "griffon": DrawGriffon3D(u, ground + u.Altitude * Scale, tint); return true;
             case "basilisk": DrawBasilisk3D(u, ground, tint); return true;
             case "wurm": DrawSandWurm3D(u, ground, tint); return true;
-            case "werewolf": DrawWerewolf3D(u, ground, tint); return true;
-            case "troll" or "ogre" or "giant" or "golem": DrawBrute3D(u, ground, tint); return true;
+            case "werewolf" or "gargoyle": DrawWerewolf3D(u, ground, tint); return true;
+            case "troll" or "ogre" or "giant" or "golem" or "minotaur": DrawBrute3D(u, ground, tint); return true;
         }
         switch (look.Face)
         {
@@ -463,7 +463,10 @@ sealed partial class Puppet3D
     {
         BeastFrame(u, ground, Math.Clamp(MathHelper.WrapAngle(u.Facing - u.ViewFacing) * 14f, -10f, 10f), 0, true);
         // Ash-charcoal pelage, dark iron mane, amber glowing eyes & ivory claws/fangs
-        UnitMatTable.FillBeast(new Color(122, 104, 92), new Color(52, 42, 40), new Color(30, 26, 26), tint, palCols); palDirty = true;
+        bool gargoyle = u.Type.Breed == "gargoyle";
+        if (gargoyle) UnitMatTable.FillBeast(new Color(124, 130, 140), new Color(72, 76, 90), new Color(238, 178, 52), tint, palCols);
+        else UnitMatTable.FillBeast(new Color(122, 104, 92), new Color(52, 42, 40), new Color(30, 26, 26), tint, palCols);
+        palDirty = true;
         float step = MathF.Sin(bCycle * MathF.Tau) * bStride, bob = MathF.Cos(bCycle * MathF.Tau * 2) * bStride;
         bool both = u.Swing is AttackDir.Overhead or AttackDir.Thrust;
         float hipY = 0.66f + bob * 0.03f - bGait.Half * 0.12f * bStride - bWind * 0.1f - bHit * 0.06f, z = bHit * 0.28f - bWind * 0.12f;
@@ -477,7 +480,7 @@ sealed partial class Puppet3D
         Vector3 bR = RotY(Vector3.UnitX, yaw), bU = RotY(RotX(Vector3.UnitY, hunch), yaw), bF = RotY(RotX(Vector3.UnitZ, hunch), yaw);
         var hips = new Vector3(0, hipY - 0.04f, z);
         Vector3 On(float x, float up, float ahead) => hips + bR * x + bU * up + bF * ahead;
-        EmitLocal(kit.WerewolfBody, hips, bR, bU, bF);
+        EmitLocal(gargoyle ? kit.GargoyleBody : kit.WerewolfBody, hips, bR, bU, bF);
         for (int sd = -1; sd <= 1; sd += 2)
         {
             bool strikes = both || sd == bSide;
@@ -495,9 +498,9 @@ sealed partial class Puppet3D
             EmitBone(kit.WerewolfArm, elbow, hand, Vector3.UnitZ);
         }
         float nod = 8f + bHit * 14f - bWind * 14f, look = yaw * 0.35f + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.4f, -24, 24);
-        EmitLocal(kit.WerewolfHead, On(0, 0.90f, 0.20f), RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look));
+        EmitLocal(gargoyle ? kit.GargoyleHead : kit.WerewolfHead, On(0, 0.90f, 0.20f), RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look));
         float wag = MathF.Sin(bClock * 4f + u.Index) * 0.10f - step * 0.1f;
-        EmitBone(kit.WolfTail, hips + new Vector3(0, 0.06f, -0.14f), hips + new Vector3(wag, -0.24f + bGait.Run * bStride * 0.24f, -0.66f), Vector3.UnitZ);
+        EmitBone(gargoyle ? kit.GargoyleTail : kit.WolfTail, hips + new Vector3(0, 0.06f, -0.14f), hips + new Vector3(wag, -0.24f + bGait.Run * bStride * 0.24f, -0.66f), Vector3.UnitZ);
     }
 
     void DrawBrute3D(Unit u, float ground, Color tint)
@@ -516,6 +519,11 @@ sealed partial class Puppet3D
                 skin = new Color(150, 146, 136);  // quarry stone
                 pelt = new Color(96, 118, 58);    // moss
                 trim = new Color(238, 178, 52);
+                break;
+            case "minotaur":
+                skin = new Color(146, 96, 72);    // russet hide
+                pelt = new Color(62, 40, 30);     // black-brown shag
+                trim = new Color(236, 188, 70);   // eyes and nose ring
                 break;
             case "ogre":
                 skin = new Color(156, 132, 108);  // sallow weathered hide, apart from the troll's stone
@@ -548,7 +556,7 @@ sealed partial class Puppet3D
             return;
         }
 
-        bool golem = u.Type.Breed == "golem";
+        bool golem = u.Type.Breed == "golem", bull = u.Type.Breed == "minotaur";
         // Each footfall drops his weight and rolls the shoulders over it.
         float step = MathF.Sin(bCycle * MathF.Tau) * bStride, bob = MathF.Cos(bCycle * MathF.Tau * 2) * 0.035f * bStride;
         float hipY = 0.78f + bob - bGait.Half * 0.14f * bStride - windup * 0.03f - smash * 0.12f, z = smash * 0.18f - windup * 0.1f;
@@ -558,20 +566,20 @@ sealed partial class Puppet3D
         {
             float lead = sd > 0 ? -1 : 1;
             var stand = new Vector3(sd * 0.28f, 0.03f, 0.04f + lead * 0.1f * windup + lead * 0.22f * smash);
-            BeastLeg(golem ? kit.GolemArm : kit.BruteArm, golem ? kit.GolemShin : kit.BruteLeg, new Vector3(sd * 0.24f, hipY, -0.02f + z * 0.6f), stand, sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, golem || u.Type.Breed == "ogre" ? MeshKit3D.PatSmooth : MeshKit3D.PatScale);
+            BeastLeg(golem ? kit.GolemArm : kit.BruteArm, golem ? kit.GolemShin : bull ? kit.MinotaurShin : kit.BruteLeg, new Vector3(sd * 0.24f, hipY, -0.02f + z * 0.6f), stand, sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, golem || bull || u.Type.Breed == "ogre" ? MeshKit3D.PatSmooth : MeshKit3D.PatScale);
         }
 
         bool ogre = u.Type.Breed == "ogre" && kit.OgreBody.Length > 0;
-        byte brutePat = golem || ogre ? MeshKit3D.PatSmooth : MeshKit3D.PatScale;
+        byte brutePat = golem || ogre || bull ? MeshKit3D.PatSmooth : MeshKit3D.PatScale;
         // Hulking hunched torso + fierce head
-        float hunch = (golem ? 6f : ogre ? 10f : 18f) + smash * 32f - windup * 22f, yaw = side * (30f * windup - 36f * smash) + step * 6f, sway = step * 5f;
+        float hunch = (golem ? 6f : ogre || bull ? 10f : 18f) + smash * 32f - windup * 22f, yaw = side * (30f * windup - 36f * smash) + step * 6f, sway = step * 5f;
         Vector3 Turn(Vector3 v) => RotY(RotX(RotZ(v, sway), hunch), yaw);
         Vector3 bR = Turn(Vector3.UnitX), bU = Turn(Vector3.UnitY), bF = Turn(Vector3.UnitZ);
         var hips = new Vector3(0, hipY - 0.04f, z);
         Vector3 On(float x, float up, float ahead) => hips + bR * x + bU * up + bF * ahead;
-        EmitLocal(golem ? kit.GolemBody : ogre ? kit.OgreBody : kit.BruteBody, hips, bR, bU, bF, 1f, 1f, 1f, brutePat);
-        var headPos = On(0, golem ? 0.90f : ogre ? 0.98f : 0.93f, golem ? 0.10f : ogre ? 0.0f : -0.08f);
-        EmitLocal(golem ? kit.GolemHead : ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead, headPos, RotY(Vector3.UnitX, yaw * 0.4f), RotY(RotX(Vector3.UnitY, smash * 14f - windup * 10f), yaw * 0.4f), RotY(RotX(Vector3.UnitZ, smash * 14f - windup * 10f), yaw * 0.4f), 1f, 1f, 1f, brutePat);
+        EmitLocal(bull ? kit.MinotaurBody : golem ? kit.GolemBody : ogre ? kit.OgreBody : kit.BruteBody, hips, bR, bU, bF, 1f, 1f, 1f, brutePat);
+        var headPos = On(0, golem ? 0.90f : ogre || bull ? 0.98f : 0.93f, golem ? 0.10f : bull ? 0.12f : ogre ? 0.0f : -0.08f);
+        EmitLocal(bull ? kit.MinotaurHead : golem ? kit.GolemHead : ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead, headPos, RotY(Vector3.UnitX, yaw * 0.4f), RotY(RotX(Vector3.UnitY, smash * 14f - windup * 10f), yaw * 0.4f), RotY(RotX(Vector3.UnitZ, smash * 14f - windup * 10f), yaw * 0.4f), 1f, 1f, 1f, brutePat);
         if (u.Type.Id == "giant_chief")
         {
             var crown = kit.Get("helm_spangen_horns");
@@ -610,7 +618,7 @@ sealed partial class Puppet3D
                 Vector3 cR = Vector3.Cross(cU, chop || mid < 0.01f ? Vector3.UnitZ : Vector3.UnitY);
                 cR = cR.LengthSquared() < 0.01f ? Vector3.UnitX : Vector3.Normalize(cR);
                 Vector3 cF = Vector3.Normalize(Vector3.Cross(cR, cU));
-                EmitLocal(ogre && kit.OgreCleaver.Length > 0 ? kit.OgreCleaver : kit.BruteClub, hand, cR, cU, cF, 1f, 1f, 1f, MeshKit3D.PatBrushed);
+                EmitLocal(bull ? kit.MinotaurAxe : ogre && kit.OgreCleaver.Length > 0 ? kit.OgreCleaver : kit.BruteClub, hand, cR, cU, cF, 1f, 1f, 1f, MeshKit3D.PatBrushed);
             }
         }
     }

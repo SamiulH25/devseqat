@@ -303,6 +303,8 @@ public partial class Campaign
             TrySpawn("griffon", "griffon", "Crag-Griffon", 5, pr => pr.Kind == "Highlands", 1, 1, 1);
         }
         TrySpawn("golem", "golem", "Golem", 5, pr => pr.Kind is "Highlands" or "Hills" or "Badlands", 3, 1, 1);
+        TrySpawn("minotaur", "minotaur", "Minotaur", 5, pr => pr.Kind is "Hills" or "Badlands" or "Forest", 2, 1, 1);
+        TrySpawn("gargoyle", "gargoyle", "Gargoyles", 4, pr => pr.Kind is "Highlands" or "Badlands", 2, 2, 4);
         TrySpawn("basilisk", "basilisk", "Basilisk", 4, pr => pr.Kind is "Desert" or "Oasis", 2, 1, 2);
         TrySpawn("wurm", "sand_wurm", "Sand Wurm", 6, pr => pr.Kind is "Desert" or "Badlands", 1, 1, 1);
         TrySpawn("werewolf", "werewolf", "Skinchangers", 4, pr => pr.Kind is "Taiga" or "Tundra" or "Forest", 2, 2, 4);
@@ -351,6 +353,9 @@ public partial class Campaign
         "giant" => $"{p.Name} hurls boulders onto the passes near {near.Name}. Rush it down.",
         "basilisk" or "wurm" => $"{p.Name} has closed the desert tracks near {near.Name}. Hunt it down.",
         "werewolf" => $"{p.Name} stalks the night roads near {near.Name}. Hunt it with fire or faith.",
+        "golem" => $"{p.Name} has walked out onto the quarry roads near {near.Name}. Break it.",
+        "minotaur" => $"{p.Name} kills whatever crosses its ground near {near.Name}. Hunt it down.",
+        "gargoyle" => $"{p.Name} come down from the old stones near {near.Name}. Break them.",
         "boar" => $"{p.Name} tramples the fields around {near.Name}. Set spears and break the herd.",
         _ => $"{p.Name} plagues the country around {near.Name}. Clear it out.",
     };
@@ -363,6 +368,8 @@ public partial class Campaign
         "harpy" => "COVER YOUR ARCHERS — HARPIES PICK OFF BOWS AND THE WOUNDED.",
         "griffon" => "KEEP TIGHT RANKS AND BRING BOWS — IT SEIZES ISOLATED MEN.",
         "boar" => "BRACE SPEARS OR STAKES — BOARS BOWL SHIELD LINES OVER.",
+        "golem" or "gargoyle" => "ARROWS GLANCE OFF STONE — GO IN WITH WEIGHT.",
+        "minotaur" => "SURROUND IT — WOUNDED, IT FIGHTS HARDER.",
         "giant" => "SPREAD OUT AND RUSH IT — ITS BOULDERS SHATTER MASSES.",
         "basilisk" => "FLANK IT — ITS GAZE FREEZES MEN WHO FACE IT HEAD-ON.",
         "wurm" => "KEEP SPREAD OUT — IT BURSTS UP UNDER BUNCHED RANKS.",

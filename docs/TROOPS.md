@@ -337,7 +337,7 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
     - Alchemists `alchemists` 5
       - Guild Alchemists `guild_alchemists` 6
 
-## Wild (39)
+## Wild (42)
 
 - Kobs `goblin` 1 [craven]
 - Kob Archers `goblin_archer` 1 [craven]
@@ -366,6 +366,9 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
 - Wild Boars `boar` 2 [trample]
 - Tuskers `tusker` 3 [trample, rage]
 - Great Boar `great_boar` 5 [trample, knockback, rage, fear, boss]
+- Minotaur `minotaur` 5 [rage, sweep, knockback, fear]
+- Gargoyle `gargoyle` 4 [bones, fear, fearless]
+- Golem `golem` 5 [bones, sweep, knockback, fear, fearless]
 - Hill Giants `hill_giant` 5 [boulder, sweep, knockback, fear, fearless]
 - Giant Chief `giant_chief` 6 [boulder, sweep, knockback, fear, fearless, boss]
 - Goblin Shamans `goblin_shaman` 3 [craven]

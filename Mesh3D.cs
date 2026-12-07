@@ -82,6 +82,8 @@ sealed partial class MeshKit3D
     public Vert[] HorseLegUp = Array.Empty<Vert>(), HorseLegHindUp = Array.Empty<Vert>(), HorseLegLow = Array.Empty<Vert>(), HorseTail = Array.Empty<Vert>();
     public Vert[] CamelBody = Array.Empty<Vert>(), CamelNeck = Array.Empty<Vert>(), CamelHead = Array.Empty<Vert>();
     public Vert[] WolfTack = Array.Empty<Vert>();
+    public Vert[] MinotaurBody = Array.Empty<Vert>(), MinotaurHead = Array.Empty<Vert>(), MinotaurShin = Array.Empty<Vert>(), MinotaurAxe = Array.Empty<Vert>();
+    public Vert[] GargoyleBody = Array.Empty<Vert>(), GargoyleHead = Array.Empty<Vert>(), GargoyleTail = Array.Empty<Vert>();
     public Vert[] WereThigh = Array.Empty<Vert>(), WereShank = Array.Empty<Vert>(), WereFoot = Array.Empty<Vert>();
     public Vert[] WolfBody = Array.Empty<Vert>(), WolfHead = Array.Empty<Vert>(), WolfLeg = Array.Empty<Vert>(), WolfTail = Array.Empty<Vert>();
     public Vert[] QuadThigh = Array.Empty<Vert>(), QuadShin = Array.Empty<Vert>();
@@ -258,6 +260,8 @@ sealed partial class MeshKit3D
         kit.BasiliskBody = kit.Get("basilisk_body"); kit.BasiliskHead = kit.Get("basilisk_head");
         kit.WurmHead = kit.Get("wurm_head"); kit.WurmSeg = kit.Get("wurm_seg");
         (kit.WereThigh, kit.WereShank, kit.WereFoot) = (kit.Get("werewolf_thigh"), kit.Get("werewolf_shank"), kit.Get("werewolf_foot"));
+        (kit.MinotaurBody, kit.MinotaurHead, kit.MinotaurShin, kit.MinotaurAxe) = (kit.Get("minotaur_body"), kit.Get("minotaur_head"), kit.Get("minotaur_shin"), kit.Get("minotaur_axe"));
+        (kit.GargoyleBody, kit.GargoyleHead, kit.GargoyleTail) = (kit.Get("gargoyle_body"), kit.Get("gargoyle_head"), kit.Get("gargoyle_tail"));
         kit.WerewolfBody = kit.Get("werewolf_body"); kit.WerewolfArm = kit.Get("werewolf_arm");
         (kit.GolemBody, kit.GolemHead, kit.GolemArm, kit.GolemFist, kit.GolemShin) = (kit.Get("golem_body"), kit.Get("golem_head"), kit.Get("golem_arm"), kit.Get("golem_fist"), kit.Get("golem_shin"));
         kit.BruteBody = kit.Get("brute_body"); kit.BruteHead = kit.Get("brute_head"); kit.BruteArm = kit.Get("brute_arm"); kit.BruteLeg = kit.Get("brute_leg"); kit.BruteClub = kit.Get("brute_club");

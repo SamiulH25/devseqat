@@ -329,6 +329,120 @@ def werewolf_body():
     return p
 
 
+# ---------- the minotaur: a bull's head on a wrestler, hooves, a two-bladed axe ----------
+
+def minotaur_body():
+    p = Part()
+    blobs = [cap((-0.09, 0.02, 0), (0.09, 0.02, 0), 0.16, 0.16, PELT),                               # shaggy hips
+             cap((0, 0.10, 0.02), (0, 0.32, 0.03), 0.15, 0.17, SKINB),                               # a hard waist
+             cap((0, 0.40, 0.0), (0, 0.58, 0.0), 0.22, 0.30, SKINB),
+             cap((-0.33, 0.72, -0.02), (0.33, 0.72, -0.02), 0.19, 0.19, SKINB),
+             cap((0, 0.66, -0.14), (0, 0.92, -0.02), 0.27, 0.17, PELT),                              # a bull's hump and neck
+             cap((0, 0.78, 0.04), (0, 0.94, 0.12), 0.17, 0.13, PELT)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.22, 0.60, 0.16), (sx * 0.03, 0.57, 0.22), 0.13, 0.12, 9, 0.95),
+                  cap((sx * 0.07, 0.42, 0.14), (sx * 0.06, 0.22, 0.14), 0.072, 0.062, 9, 0.85),
+                  cap((sx * 0.42, 0.74, -0.02), (sx * 0.50, 0.64, -0.02), 0.17, 0.12, SKINB)]
+    sculpt(p, blobs, 1300, voxel=0.026, shade=0.95, mottle=0.04)
+    for i in range(12):                                                                              # a leather kilt
+        a0, a1 = i * math.tau / 12, (i + 1) * math.tau / 12
+        top = [V(math.sin(a) * 0.29, 0.06, math.cos(a) * 0.20) for a in (a0, a1)]
+        low = [V(math.sin(a) * 0.33, -0.28 - 0.07 * (i % 2), math.cos(a) * 0.25) for a in (a0, a1)]
+        p.poly([top[0], top[1], low[1], low[0]], 12, 0.9 + 0.1 * (i % 2), top[0] - V(0, top[0].y, 0))
+    spikes(p, [(V(x, y, -0.30), V(x, 0.3, -1)) for x in (-0.10, 0.0, 0.10) for y in (0.72, 0.86)], 0.20, 0.06, PELT, V(0, -0.9, 0))
+    return p
+
+
+def minotaur_head():
+    p = Part()
+    blobs = [ball(0, 0.07, -0.02, 0.15, PELT),
+             cap((-0.09, 0.11, 0.08), (0.09, 0.11, 0.08), 0.062, 0.062, PELT, 0.9),                  # a broad poll
+             cap((0, 0.05, 0.08), (0, -0.09, 0.24), 0.10, 0.075, SKINB),                             # the long face
+             cap((-0.035, -0.10, 0.25), (0.035, -0.10, 0.25), 0.072, 0.072, 9, 1.0),                 # pale muzzle
+             cap((0, -0.12, 0.08), (0, -0.14, 0.20), 0.07, 0.05, SKINB)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.13, 0.04, -0.03), (sx * 0.27, 0.0, -0.06), 0.045, 0.016, PELT)]        # ears under the horns
+    sculpt(p, blobs, 720, voxel=0.013, shade=0.95, mottle=0.05)
+    for sx in (-1, 1):
+        horn(p, [V(sx * 0.10, 0.14, 0.02), V(sx * 0.30, 0.17, 0.04), V(sx * 0.40, 0.29, 0.10), V(sx * 0.38, 0.40, 0.17)], [0.062, 0.046, 0.028, 0.002], 0, 0.95, 7)
+        eye(p, sx * 0.085, 0.055, 0.150, 0.030, 0.015, socket=DARK)
+        p.poly([V(sx * 0.050, -0.085, 0.322), V(sx * 0.028, -0.100, 0.326), V(sx * 0.050, -0.118, 0.322), V(sx * 0.064, -0.100, 0.318)], DARK, 0.2, V(0, 0, 1))
+    horn(p, [V(-0.035, -0.115, 0.315), V(-0.030, -0.165, 0.325), V(0, -0.185, 0.330), V(0.030, -0.165, 0.325), V(0.035, -0.115, 0.315)], [0.009] * 5, TRIM, 1.0, 5)
+    for t in p.t:
+        t[0] = [v * 1.2 for v in t[0]]
+    return p
+
+
+def minotaur_shin():
+    p = limb_part([cap((0, 0.0, 0), (0, 0.40, -0.02), 0.10, 0.085, PELT, 1.0), cap((0, 0.40, -0.02), (0, 0.80, 0.0), 0.085, 0.062, PELT, 1.0),
+                   cap((0, 0.88, 0.02), (0, 1.0, 0.04), 0.085, 0.105, 12, 0.45)], 0.46, 340, thick=1.15)
+    return p
+
+
+def minotaur_axe():
+    p = Part()
+    horn(p, [V(0, -0.22, 0), V(0, 1.28, 0)], [0.036, 0.036], 12, 1.0, 7)
+    for sx in (-1, 1):
+        edge = [V(sx * 0.03, 1.04, 0), V(sx * 0.30, 0.80, 0), V(sx * 0.42, 1.06, 0), V(sx * 0.31, 1.36, 0), V(sx * 0.03, 1.18, 0)]
+        for dz in (-0.022, 0.022):
+            p.poly([v + V(0, 0, dz) for v in edge], 4, 0.55 if dz < 0 else 0.7, V(0, 0, dz))
+        for a, b in zip(edge, edge[1:]):
+            p.poly([a + V(0, 0, -0.022), b + V(0, 0, -0.022), b + V(0, 0, 0.022), a + V(0, 0, 0.022)], 4, 0.95, (a + b) / 2 - V(0, 1.08, 0))
+    horn(p, [V(0, 1.28, 0), V(0, 1.46, 0)], [0.04, 0.002], 4, 0.8, 5)
+    return p
+
+
+# ---------- the gargoyle: carved stone that crouches, wings folded on its back; it does not fly ----------
+
+def gargoyle_body():
+    p = Part()
+    blobs = [cap((-0.08, 0.02, 0), (0.08, 0.02, 0), 0.12, 0.12, SKINB, 0.85),
+             cap((0, 0.10, 0.0), (0, 0.30, 0.02), 0.11, 0.14, SKINB),
+             cap((0, 0.38, 0.0), (0, 0.56, 0.0), 0.18, 0.23, SKINB),
+             cap((-0.22, 0.66, -0.02), (0.22, 0.66, -0.02), 0.14, 0.14, SKINB),
+             cap((0, 0.62, 0.0), (0, 0.88, 0.07), 0.13, 0.09, SKINB)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.15, 0.53, 0.13), (sx * 0.02, 0.51, 0.17), 0.09, 0.085, 9, 0.95)]
+    sculpt(p, blobs, 750, voxel=0.022, shade=0.95, mottle=0.03)
+    for sx in (-1, 1):                                                                               # folded wings: high elbows, tips to the ground
+        root, elbow, wrist = V(sx * 0.10, 0.66, -0.14), V(sx * 0.42, 1.14, -0.34), V(sx * 0.62, 0.90, -0.34)
+        horn(p, [root, elbow, wrist], [0.055, 0.045, 0.030], 12, 0.9, 6)
+        horn(p, [elbow, elbow + V(sx * 0.02, 0.17, 0.02)], [0.030, 0.002], 0, 0.9, 5)
+        tips = [wrist + V(sx * 0.06, -0.62, -0.04), V(sx * 0.46, 0.14, -0.44), V(sx * 0.24, 0.20, -0.36), V(sx * 0.08, 0.34, -0.18)]
+        rim = [wrist] + tips
+        for i, (a, b) in enumerate(zip(rim, rim[1:])):
+            p.poly([elbow, a, a.lerp(b, 0.5) + V(0, 0.10, 0), b], 12, 0.55 + 0.22 * (i % 2), V(0, 0, -1))
+        p.poly([elbow, tips[-1], root], 12, 0.6, V(0, 0, -1))
+        for tip in tips[:3]:
+            horn(p, [elbow, tip], [0.022, 0.006], 12, 1.0, 4)
+    return p
+
+
+def gargoyle_head():
+    p = Part()
+    blobs = [ball(0, 0.05, -0.01, 0.135, SKINB),
+             cap((-0.09, 0.10, 0.09), (0.09, 0.10, 0.09), 0.048, 0.048, 12, 1.0),
+             cap((0, 0.03, 0.09), (0, -0.01, 0.19), 0.062, 0.048, 9, 1.0),
+             cap((-0.06, -0.09, 0.07), (0.06, -0.09, 0.07), 0.055, 0.055, 9, 0.9),
+             cap((0, -0.08, 0.0), (0, -0.10, 0.09), 0.09, 0.065, SKINB)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.11, 0.06, -0.02), (sx * 0.26, 0.17, -0.07), 0.048, 0.006, SKINB)]
+    sculpt(p, blobs, 600, voxel=0.012, shade=0.95, mottle=0.03)
+    for sx in (-1, 1):
+        eye(p, sx * 0.058, 0.050, 0.135, 0.030, 0.016, socket=DARK)
+        horn(p, [V(sx * 0.07, 0.15, 0.03), V(sx * 0.12, 0.27, -0.03), V(sx * 0.11, 0.31, -0.15)], [0.042, 0.026, 0.002], 0, 0.75, 6)
+        horn(p, [V(sx * 0.052, -0.085, 0.125), V(sx * 0.062, -0.025, 0.150)], [0.020, 0.002], 0, 1.0, 4)
+    p.poly([V(-0.07, -0.048, 0.115), V(0, -0.055, 0.155), V(0.07, -0.048, 0.115), V(0, -0.070, 0.150)], DARK, 0.2, V(0, 0, 1))
+    for t in p.t:
+        t[0] = [v * 1.18 for v in t[0]]
+    return p
+
+
+def gargoyle_tail():
+    return limb_part([cap((0, 0.0, 0), (0, 0.55, 0), 0.060, 0.032, SKINB, 1.0), cap((0, 0.55, 0), (0, 0.88, 0), 0.032, 0.016, SKINB, 1.0),
+                      cap((0, 0.90, 0), (0, 1.0, 0), 0.050, 0.004, 12, 1.0)], 0.7, 200, thick=1.0)
+
+
 def werewolf_head():
     p = Part()
     blobs = [ball(0, 0.03, 0.0, 0.135, SKINB),
@@ -638,7 +752,7 @@ def wolf_tack():
 
 def build():
     wolf_skin()
-    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, wolf_body, wolf_head, wolf_tail, wolf_tack]
+    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack]
     built = {}
     for fn in parts:
         built[fn.__name__] = fn()
