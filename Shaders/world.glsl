@@ -292,9 +292,9 @@ void main()
             float dirtMask = smoothstep(0.58, 0.86, dirtN);
             albedo = mix(albedo, albedo * vec3(0.82, 0.74, 0.62), dirtMask * 0.7 * feet);
             // Blade strokes: short dark and light streaks lying with the wind, so the ground has a grain instead of a blur.
-            vec2 sp = vec2(vWorld.x * 0.8 + vWorld.z * 0.6, vWorld.z * 0.8 - vWorld.x * 0.6) + Noise2(vWorld.xz * 2.0) * 0.5;
-            float stroke = Noise2(sp * vec2(22.0, 5.0)) - Noise2(sp * vec2(19.0, 4.0) + 31.0);
-            albedo *= 1.0 + stroke * 0.38 * feet * smoothstep(-0.02, 0.05, albedo.g - albedo.r);
+            vec2 sp = vec2(vWorld.x * 0.8 + vWorld.z * 0.6, vWorld.z * 0.8 - vWorld.x * 0.6); // not warped: bent streaks read as swirls
+            float stroke = Noise2(sp * vec2(22.0, 8.0)) - Noise2(sp * vec2(19.0, 7.0) + 31.0);
+            albedo *= 1.0 + stroke * 0.22 * feet * smoothstep(-0.02, 0.05, albedo.g - albedo.r);
         }
         float patch = Noise2(vWorld.xz * 0.35 + 3.0);
         albedo = mix(albedo, albedo * vec3(1.1, 1.05, 0.78), smoothstep(0.6, 0.78, patch) * 0.7 * near * smoothstep(-0.02, 0.05, albedo.g - albedo.r));
