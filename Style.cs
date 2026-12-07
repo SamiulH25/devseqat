@@ -34,7 +34,7 @@ public static class Style
     // ---------- sides ----------
 
     /// Palette index: 0 = the Azure Crown, 1 = the Crimson Compact, 2 = you (gold, so you can always find yourself), 3 = bandits,
-    /// 4 = the Northmarch clans, 5 = the Sunward Emirates, 6 = the Khaganate, 7 = the Saltmarsh League, 8 = the Order of the
+    /// 4 = the Northmarch clans, 5 = the Collegium of Qadir, 6 = the Khaganate, 7 = the Saltmarsh League, 8 = the Order of the
     /// Ashen Sun (docs/archive/WORLD.md W3). Every palette paints a full set of sprite parts (the atlas holds them).
     public static readonly Heraldry[] Sides = (Settings.Current.ColorBlind ? ColorBlind() : Standard()).Select((h, i) => h with { Design = BannerPresets.OfPalette(i) }).ToArray();
 

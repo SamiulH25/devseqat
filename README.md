@@ -230,7 +230,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
 - **Seasons and food:** winter slows the march, slows healing and doubles rations; starving men lose cohesion and desert. Your liege's towns feed you.
 - **Seven realms:** wars and truces are per pair, and realms go to war with their neighbours; two realms fighting the same
   stronger realm tend to ally, and a realm that holds too much (30% of the seats with seven realms) unites its neighbours against
-  it. Each realm has a temper: the Khaganate and the Northmarch are quick to war, the Saltmarsh League and the Sunward Emirates
+  it. Each realm has a temper: the Khaganate and the Northmarch are quick to war, the Saltmarsh League and the Collegium of Qadir
   keep full garrisons and take terms readily, the Khaganate dislikes sieges, and the Order of the Ashen Sun hunts goblins, beasts
   and the dead before men. A new campaign asks which realm your company starts in. Each realm has its own
   heraldry and its own troops in all four lines, in its own kit: turbans, lamellar and camel riders in the south, fur-brimmed helms and

@@ -67,8 +67,8 @@ Magic in Roven is real, dangerous, and rare enough that ordinary soldiers still 
    - **Vespra** kneels in chapel on feast days and quietly hires **hedge-witches and Crimson Crones** out of the hill-caves when a war turns ugly.
    - **Brinemere** treats priests like marine insurance: pay for a blessing before the galley sails, then let the **Guild Alchemists** keep mixing fire-oil in the Arsenal.
 
-2. **The High Sun** *(Qadir)*
-   Across the Maren, Qadir reveres the **Unblinking Sun** — strict, scholarly, and mathematical. To Qadiri **Star-Readers and Astrologers**, reading the heavens and bending heat-haze is not dirty Craft; it is reading the Creator's ledger. *(Tarn calls it sorcery anyway. Qadir calls Tarn superstitious hill-monks.)*
+2. **The Reckoning** *(Qadir)*
+   Not a faith. Across the Maren, Qadir holds that the world can be measured: water, weight, light and the turning stars. There are no temples, only observatories, water clocks and the colleges that keep them. Their **Star-Readers and Astrologers** do not call what they do Craft; they call it arithmetic with consequences. *(Tarn calls it sorcery anyway. Qadir calls Tarn superstitious hill-monks.)*
 
 3. **The Old Names** *(Skar)*
    No church and no scripture — only blood-oaths, carved timbers, and the **Old Names** of sea, pine, frost, and beast. **Rune-singers and Skalds** sing into the wind and leave salt on the standing stones. In the deep taiga, **bear-cults** believe a warrior can borrow a beast's temper in battle.
@@ -85,7 +85,7 @@ Magic in Roven is real, dangerous, and rare enough that ordinary soldiers still 
 ### Aura & The Black Flame
 Ordinary people do not view **Aura** as magic — they see it as **will hammered into flesh**. Perhaps one fighting man in several thousand ever wakes it. An **Aura Master** is a once-in-a-generation figure whose name goes into songs; soldiers who see a lit blade cut through a shield wall talk about it for the rest of their lives.
 
-Priests claim Aura is the favour of the saints; Skalds call it old hero-blood waking; Qadiri sages call it a spark of the sun. Nobody truly knows. What every warrior knows is **the Wall** — the limit most men never pass, broken only through a duel to the death, a lonely vigil, or holding a line against impossible odds.
+Priests claim Aura is the favour of the saints; Skalds call it old hero-blood waking; Qadiri sages call it a constant not yet measured. Nobody truly knows. What every warrior knows is **the Wall** — the limit most men never pass, broken only through a duel to the death, a lonely vigil, or holding a line against impossible odds.
 
 The **Black Flame** is hated because it is a shortcut: it burns straight through the Wall without a trial, feeding on something older and hungrier than human will, until nothing is left inside the armour.
 
@@ -98,7 +98,7 @@ The **Black Flame** is hated because it is a shortcut: it burns straight through
 | **Brevon** | Kingdom of Brevon | Crownlanders, Marchers, Bayfolk | Lectors / Magisters *(Faith)* | **Order of the Silver Lily** — heavy foot; hunts the Unquiet. *"Never leave a wounded brother on the field."* |
 | **Vespra** | The Vespra Compact | Vesprans, Cragfolk | Hedge-witches / Crimson Crones *(Craft)* | **Brotherhood of the Red Rose** — proud greatsword duellists; hunts outlaws. *"A challenge is never refused."* |
 | **Skar** | The Skarlands | Fjordmen, Holtmen | Rune-singers / Galdr-masters *(Craft)* | **The Wolfsworn** — axes in the snow; hunts the Unkept. *"The pack eats together."* |
-| **Qadir** | The Emirates of Qadir | Qadiri, Rimal, Marenites | Star-readers / Sages of the Sun *(Craft)* | **Order of the Burning Falcon** — fast riders; hunts outlaws. *"Strike fast, and never at a man's back."* |
+| **Qadir** | The Collegium of Qadir | Qadiri, Rimal, Marenites | Star-readers / Sages of the Sun *(Craft)* | **Order of the Burning Falcon** — fast riders; hunts outlaws. *"Strike fast, and never at a man's back."* |
 | **Naryn** | The Naryn Khaganate | Free Banners, Saltmen | Drummers / Sky-callers *(Craft)* | **Sworn of the Eternal Sky** — horse archers; hunts the Unkept. *"The oath binds beyond death."* |
 | **Brinemere** | The League of Brinemere | Brinemen, Fenmen *(+ Bayfolk)* | Apothecaries / Guild Alchemists *(Craft)* | **The Lantern Company** — sworn pike mercenaries; hunts outlaws. *"A contract is holy. A broken one is death."* |
 | **Tarn** | The Chapter of Tarn | The Sworn, Pass-Wardens | Chaplains / Saints Militant *(Faith)* | **Knights of Tarn** *(mother order)* — hunts the Unquiet; forbids Craft and chains. *"The grey light over all; no craft, no chains."* |
@@ -123,8 +123,8 @@ Nobility does not look the same across Roven. A castle esquire in Brevon and a s
 - **Skar — Jarls, Sea-Kings & Holtmen:**
   No permanent crown and no written feudal ladder. Power belongs to **Jarls** who hold fjord timber-halls and longship fleets, bound together loosely by a seasonal **Ting** (assembly). A **High Jarl** rules only while his raids bring back silver and grain; when he grows old or unlucky, rival jarls walk away. Inland, the **Holtmen** of the deep taiga answer to hearth-chiefs and hunt-elders rather than coastal jarls, and blood-feuds pass down generations until paid in blood-price or steel.
 
-- **Qadir — Emirates, Oasis Dynasties & Desert Sheikhs:**
-  Ruled by a **Grand Emir** from the wealthiest snowmelt oasis, with great **Emirs** (the settled **Qadiri**) holding walled garden-valleys as hereditary fiefs. Their courts run on patronage, marriage ties, and household mamluks loyal only to the Emir who armed them. Between the oases, **Rimal** sheikhs hold no castles — only wells, salt-tracks, and caravan rights — while the **Marenite** corsair beys along the coast pay tribute when the Grand Emir's galleys are near and raid freely when they are not.
+- **Qadir — The Collegium, Wardens & Caravan Provosts:**
+  Ruled by an **Archon** chosen by the colleges of the richest snowmelt valley. **Wardens** (the settled **Qadiri**) hold the canals, glassworks and walled garden-valleys, and pay a small, well-drilled household guard rather than raise a host of vassals. Between the oases, **Rimal** provosts hold no castles, only wells, salt-tracks and caravan rights.
 
 - **Naryn — The Khagan, Noyans & Salt-Beys:**
   The **Khagan** of the **Naryn bloodline** (descended from Temir Naryn) rules by personal prestige and the loyalty of the **Noyans**, lords of the great *Tumens* (Free Banners). There are no landed dukedoms on the open grass — a Noyan's wealth is his herds, his riders, and his share of plunder. Along the Salt Sea, however, the **Salt-Beys** of the **Saltmen** (descended from the Khagan's marriage into the old coastal families) hold walled harbour towns and pay tribute in iron and salt, caught between steppe contempt and coastal riches.
@@ -147,7 +147,7 @@ Every realm is a patchwork of local peoples with their own habits, grudges, and 
 | `crimson_alpine` | Vespra | **Cragfolk** | Cragfolk | Stubborn Spine-valley clans in slate-roofed keeps; axe and halberd fighters who only march when paid. |
 | `northern_fjord` | Skar | **Fjordmen** | Fjord-Reavers | Coastal longship crews, Storm Isle jarldoms, and axe huscarls living off the sea and raids. |
 | `northern_taiga` | Skar | **Holtmen** | Wood-Clans | Deep-taiga trappers, frost hunters, and bear-cults *(currently 0 provinces on `world.json` — assign Skar's Taiga provinces in the map pass)*. |
-| `southern_oasis` | Qadir | **Qadiri** | River-Lords | Settled snowmelt-valley dynasties, walled gardens, irrigated grain, and gilded mamluk guards. |
+| `southern_oasis` | Qadir | **Qadiri** | River-Lords | Settled snowmelt-valley dynasties, walled gardens, irrigated grain, and paid household guards. |
 | `southern_dune` | Qadir | **Rimal** | Dune-Kin | Nomadic desert camel-riders and caravan guides in black goat-hair tents who despise city soft-hands. |
 | `southern_rift` | Qadir | **Marenites** | Rift-Corsairs | Spice-port sailors, lateen-rigged galleys, and corsairs along the southern shore of the Maren. |
 | `steppe_horde` | Naryn | **Free Banners** | Free Banners | Pure open-grass horse-archer clans in painted felt yurts who answer only to the Khagan's call. |
@@ -205,7 +205,7 @@ Wayside shrines and saints' relics belong to real men and women of Roven's past 
 ### Trade, Coin & Everyday Speech
 - **Coin:** Soldiers call all silver coin **"crowns"** (after the old Brevon silver crown whose weight became the camp standard), though Brinemere's gold ducats, Qadir's dinars, and Skar's hacksilver rings all jingle in the same purses.
 - **What Moves on the Roads & Sea Lanes:** Skar trades pine timber, furs, and salt herring; Brevon trades grain, wool, and heavy warhorses; Brinemere controls sea-salt, blown glass, and banking credit; Vespra trades fine steel, armour, and dyed cloth; Qadir trades spices, silk, dates, and star-charts; Naryn trades remounts, hides, and horn bows; Tarn trades nothing — it lives on pass-tolls, pious grants, and highland iron.
-- **Time & Oaths:** Common folk count years from the last great war or a king's reign rather than one universal calendar. Everyday oaths mirror the faiths: *"By the Grey Light"*, *"St. Bram keep us"*, *"Under the Unblinking Sun"*, *"By the Wide Sky"*, *"May the Fells take him."*
+- **Time & Oaths:** Common folk count years from the last great war or a king's reign rather than one universal calendar. Everyday oaths mirror the faiths: *"By the Grey Light"*, *"St. Bram keep us"*, *"By true measure"*, *"By the Wide Sky"*, *"May the Fells take him."*
 
 ---
 
@@ -229,7 +229,7 @@ For when we migrate the game data (`Data/world.json`, `Data/factions.json`, `Dat
 | Realm 0 | Azure Crown | **Brevon** *(Kingdom of Brevon)* |
 | Realm 1 | Crimson Compact | **Vespra** *(The Vespra Compact)* |
 | Realm 2 | Northmarch | **Skar** *(The Skarlands)* |
-| Realm 3 | Sunward Emirates | **Qadir** *(The Emirates of Qadir)* |
+| Realm 3 | Sunward Emirates | **Qadir** *(The Collegium of Qadir)* |
 | Realm 4 | Khaganate of the Grass | **Naryn** *(The Naryn Khaganate)* |
 | Realm 5 | Saltmarsh League | **Brinemere** *(The League of Brinemere)* |
 | Realm 6 | Order of the Ashen Sun | **Tarn** *(The Chapter of Tarn)* |

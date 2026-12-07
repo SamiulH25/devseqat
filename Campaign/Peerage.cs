@@ -28,7 +28,7 @@ public sealed partial class Campaign
         ["azure"] = (new[] { "Knight", "Baron", "Count", "Duke", "King" }, new[] { "Dame", "Baroness", "Countess", "Duchess", "Queen" }),
         ["crimson"] = (new[] { "Cavalier", "Signor", "Margrave", "High Signor", "First Signor" }, new[] { "Cavalier", "Signora", "Margravine", "High Signora", "First Signora" }),
         ["northern"] = (new[] { "Hirdman", "Hersir", "Jarl", "Great Jarl", "High Jarl" }, new[] { "Shieldmaid", "Hersir", "Jarl", "Great Jarl", "High Jarl" }),
-        ["southern"] = (new[] { "Faris", "Sheikh", "Emir", "Great Emir", "Grand Emir" }, new[] { "Faris", "Sheikha", "Emira", "Great Emira", "Grand Emira" }),
+        ["southern"] = (new[] { "Retainer", "Provost", "Warden", "High Warden", "Archon" }, new[] { "Retainer", "Provost", "Warden", "High Warden", "Archon" }),
         ["steppe"] = (new[] { "Nokor", "Darkhan", "Noyan", "Tumen-Noyan", "Khagan" }, new[] { "Nokor", "Darkhan", "Noyan", "Tumen-Noyan", "Khatun" }),
         ["league"] = (new[] { "Freeman", "Reeve", "Syndic", "Grand Syndic", "Doge" }, new[] { "Freewoman", "Reeve", "Syndic", "Grand Syndic", "Dogaressa" }),
         ["order"] = (new[] { "Knight-Brother", "Pass-Warden", "Commander", "Grand Commander", "Grand Master" }, new[] { "Knight-Sister", "Pass-Warden", "Commander", "Grand Commander", "Grand Mistress" }),

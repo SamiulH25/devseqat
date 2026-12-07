@@ -708,7 +708,14 @@ sealed partial class World
                 float mh = (st.Landmark == Landmark.Minaret ? 5.2f : 4.2f) * u;
                 m.Drum(At(mp, lo2 - 0.2f), 0.34f * u * (1 + st.Taper), 0.28f * u, mh, st.Landmark == Landmark.Minaret ? 4 : 8, yaw + MathF.PI / 4, stone);
                 m.Drum(At(mp, lo2 - 0.2f + mh), 0.4f * u, 0.4f * u, 0.18f * u, 8, yaw, Kit.Mul(stone, 0.9f));
-                m.Spike(At(mp, lo2 - 0.2f + mh + 0.18f * u), 0.3f * u, 0.7f * u, 8, yaw, st.Landmark == Landmark.Tomb ? st.CapColour : Kit.Mul(stone, 0.95f));
+                var brass = new Color(196, 160, 84);
+                if (st.Landmark == Landmark.Tomb) m.Spike(At(mp, lo2 - 0.2f + mh + 0.18f * u), 0.3f * u, 0.7f * u, 8, yaw, st.CapColour);
+                else
+                {
+                    m.Drum(At(mp, lo2 - 0.2f + mh + 0.18f * u), 0.04f * u, 0.04f * u, 0.5f * u, 4, yaw, brass);
+                    m.Drum(At(mp, lo2 - 0.2f + mh + 0.55f * u), 0.34f * u, 0.34f * u, 0.07f * u, 10, yaw, brass);
+                    m.Dome(At(mp, lo2 - 0.2f + mh + 0.62f * u), 0.12f * u, 0.14f * u, 8, yaw, brass);
+                }
                 break;
             }
             case Landmark.GreatYurt:

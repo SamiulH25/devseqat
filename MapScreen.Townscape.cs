@@ -368,8 +368,8 @@ partial class MapScreen
             case "azure": // the cathedral's west front: two spires and the rose
                 Cathedral(x - ui.U(14), ground, c, night, lit);
                 break;
-            case "southern": // the great mosque, its dome and minaret, palms before it
-                GreatMosque(x + ui.U(12), ground, c, night, lit);
+            case "southern": // the observatory and its star-tower, palms before it
+                Observatory(x + ui.U(12), ground, c, night, lit);
                 break;
             case "steppe": // the ovoo on the rise, its cloth strips and standards
                 Ovoo(x + ui.U(12), ground, c, night, lit, cloth, t);

@@ -3,8 +3,8 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// MapScreen: the southern people's pieces of the street (white and earthen building): the caravanserai (their tavern), the
-/// kasbah on its hill (their keep), the ribat (their barracks), the majlis (their elders' house), the great mosque with its
-/// minaret over the roofs (their landmark); and the parts they share: horseshoe arches, stepped merlons, beam ends in earthen
+/// citadel on its hill (their keep), the barracks, the council (their elders' house), the observatory with its
+/// star-tower over the roofs (their landmark); and the parts they share: horseshoe arches, stepped merlons, beam ends in earthen
 /// walls, tile bands, wooden lattice windows, hung carpets. Drawing only.
 partial class MapScreen
 {
@@ -401,37 +401,40 @@ partial class MapScreen
         ui.Rect(new Rectangle(poleX + s, poleY, ui.U(11), ui.U(5) + wave), cloth);
     }
 
-    // ---------- the great mosque ----------
+    // ---------- the observatory ----------
 
-    /// The southern landmark over the roofs: a great dome on its drum over a cube of a prayer hall, and beside it a square
-    /// minaret with a gallery under merlons, a narrower stage over it and a little domed lantern with its finial; flat in the far
-    /// colour, its lamps lit at night. `x` is the minaret's middle.
-    void GreatMosque(int x, int ground, Color c, bool night, Color lit)
+    /// The southern landmark over the roofs: the observatory, a slit dome on its drum with the great glass looking out of
+    /// it, and beside it a square star-tower under a brass armillary; flat in the far colour, its lamps lit at night. `x` is the
+    /// tower's middle.
+    void Observatory(int x, int ground, Color c, bool night, Color lit)
     {
         int s = Math.Max(1, ui.U(1));
         var rim0 = rimLight;
         if (rimLight.A > 0) rimLight = Color.Lerp(c, rimLight, 0.3f);
         var dark = Kit.Mul(c, 0.82f);
-        // The prayer hall and its dome, to the left of the minaret.
+        // The hall of reckoning and its dome, to the left of the tower.
         int hx = x - ui.U(52);
         ui.Rect(new Rectangle(hx, ground - ui.U(46), ui.U(44), ui.U(46)), c);
         Merlons(hx, hx + ui.U(44), ground - ui.U(46), c, ui.U(2));
         ui.Rect(new Rectangle(hx + ui.U(8), ground - ui.U(56), ui.U(28), ui.U(10)), c);
         Dome(hx + ui.U(22), ground - ui.U(56), ui.U(18), ui.U(20), c);
-        ui.Rect(new Rectangle(hx + ui.U(22), ground - ui.U(82), s, ui.U(6)), c);
-        // The minaret.
+        ui.Rect(new Rectangle(hx + ui.U(20), ground - ui.U(74), ui.U(4), ui.U(17)), dark); // the slit
+        for (int k = 0; k < 6; k++) ui.Rect(new Rectangle(hx + ui.U(21 - 3 * k), ground - ui.U(68 + 2 * k), ui.U(4), ui.U(3)), dark); // the glass
+        // The star-tower and its armillary.
         ui.Rect(new Rectangle(x - ui.U(6), ground - ui.U(82), ui.U(12), ui.U(82)), c);
         ui.Rect(new Rectangle(x + ui.U(3), ground - ui.U(82), ui.U(3), ui.U(82)), dark);
-        ui.Rect(new Rectangle(x - ui.U(8), ground - ui.U(84), ui.U(16), ui.U(3)), c); // the gallery
-        Merlons(x - ui.U(8), x + ui.U(8), ground - ui.U(84), c, s);
-        ui.Rect(new Rectangle(x - ui.U(4), ground - ui.U(98), ui.U(8), ui.U(13)), c);
-        Dome(x, ground - ui.U(98), ui.U(4), ui.U(5), c);
-        ui.Rect(new Rectangle(x, ground - ui.U(106), s, ui.U(4)), c); // the finial: a short rod and a ball on it
-        ui.Rect(new Rectangle(x - s, ground - ui.U(109), 3 * s, 3 * s), c);
+        ui.Rect(new Rectangle(x - ui.U(9), ground - ui.U(85), ui.U(18), ui.U(3)), c);
+        ui.Rect(new Rectangle(x, ground - ui.U(92), s, ui.U(7)), c);
+        for (int k = 0; k < 24; k++)
+        {
+            float q = k * MathF.Tau / 24;
+            ui.Rect(new Rectangle(x + (int)(MathF.Cos(q) * ui.U(9)), ground - ui.U(101) + (int)(MathF.Sin(q) * ui.U(9)), s, s), c);
+            ui.Rect(new Rectangle(x + (int)(MathF.Cos(q) * ui.U(9)), ground - ui.U(101) + (int)(MathF.Sin(q) * ui.U(3)), s, s), c);
+        }
+        ui.Rect(new Rectangle(x - s, ground - ui.U(102), 3 * s, 3 * s), c);
         foreach (int wy in new[] { 30, 52, 70 }) ui.Rect(new Rectangle(x - s, ground - ui.U(wy), ui.U(2), ui.U(4)), night ? lit * 0.8f : dark);
         if (night)
         {
-            ui.Rect(new Rectangle(x - ui.U(2), ground - ui.U(94), ui.U(4), ui.U(4)), lit * 0.9f);
             foreach (int wx in new[] { 6, 16, 26, 36 }) ui.Rect(new Rectangle(hx + ui.U(wx), ground - ui.U(32), ui.U(3), ui.U(6)), lit * 0.75f);
         }
         rimLight = rim0;

@@ -69,7 +69,7 @@ public sealed partial class Campaign
         "crimson" => "No shields. Win to claim a Favour from the finalist or settle a grudge.",
         "northern" => "Option in the Final: face a captured Crag-Bear for double renown.",
         "steppe" => "Horse bows, close steel, and steppe riding. Prize: pedigreed warhorse.",
-        "southern" => "Highest purses and wager caps in Roven under the Unblinking Sun.",
+        "southern" => "Highest purses and wager caps in Roven under the great water clock.",
         "league" => "Your best company fights beside you. Win for +15% contract pay (30 days).",
         "order" => "Outnumbered foot trials with no Craft. Direct Aura Wall breakthrough.",
         _ => "Three rounds of blunted steel for the purse, prize and champion's laurel.",
@@ -129,7 +129,7 @@ public sealed partial class Campaign
             ts.Entrants.Add(new TournamentEntrant
             {
                 Id = nextEid++, CharId = -1, Name = full, Culture = people,
-                Title = people switch { "northern" => "Huscarl", "steppe" => "Outrider", "southern" => "Mamluk", "order" => "Sworn Brother", _ => "Free Champion" },
+                Title = people switch { "northern" => "Huscarl", "steppe" => "Outrider", "southern" => "Household Rider", "order" => "Sworn Brother", _ => "Free Champion" },
                 Faction = host?.Faction ?? 0, Tier = tier, Skill = 26 + tier * 7 + wr.Range(-4, 6),
             });
         }

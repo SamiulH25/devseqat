@@ -40,7 +40,7 @@ public static class BannerPresets
         ("STORM CROW", D(Slate, "double_tail", "star4", L("storm", Ice, Sky, x: 0.2f, w: 0.8f), L("lightning", Gold, x: 0.62f, y: 0.24f, w: 0.4f, turn: -80), L("lightning", Gold, x: 0.62f, y: 0.76f, w: 0.4f, turn: -80)).With(d => d.Finial = "raven")),
         ("GILDED COG", D(Royal, "great", "wheel", L("waves", Azure, Navy), L("cog", Gold, Cream, y: 0.46f, w: 0.85f)).With(d => { d.Hem = "gilt"; d.HemColor = Gold; d.Cords = "tassels"; })),
         ("BOAR AND FLAME", D(Ochre, "axe_blade", "boar", L("flames_low", Scarlet, Gold), L("boar", Umber, Cream, x: 0.5f, y: 0.48f, w: 0.8f)).With(d => { d.Pole = "bound"; d.Tails = "fur"; })),
-        ("QADIR STAR", D(Ochre, "gonfalon_swallow", "crescent_star", L("tile_star", Cream, Ochre, w: 0.34f, rep: BannerRepeat.Grid, n: 3, solid: 2), L("tile_star", Cream, Teal, y: 0.42f, w: 0.86f), L("key_band", Teal, y: 0.92f, w: 1, h: 0.8f)).With(d => { d.Hem = "plain"; d.HemColor = Teal; d.Cords = "tassels"; d.CordColor = Teal; })),
+        ("QADIR STAR", D(Ochre, "gonfalon_swallow", "sun_wavy", L("tile_star", Cream, Ochre, w: 0.34f, rep: BannerRepeat.Grid, n: 3, solid: 2), L("tile_star", Cream, Teal, y: 0.42f, w: 0.86f), L("key_band", Teal, y: 0.92f, w: 1, h: 0.8f)).With(d => { d.Hem = "plain"; d.HemColor = Teal; d.Cords = "tassels"; d.CordColor = Teal; })),
         ("ANTLER HALL", D(Forest, "wing", "antlers", L("per_bend", Pine), L("stag_head", Argent, Gold, x: 0.36f, y: 0.46f, w: 0.78f)).With(d => { d.Hem = "stitched"; d.HemColor = Argent; d.Tails = "foxes"; d.TailColor = Rust; })),
         ("THREE SKULLS ROAD", D(Crimson, "fork", "skull_beast", L("pall", Sable), L("skull", Cream, Sable, x: 0.34f, w: 0.5f), L("stitch", Cream, x: 0.34f, w: 0.95f)).With(d => d.Finial = "horns")),
         ("ROSE AND BLADE", D(Burgundy, "gonfalon_point", "lily", L("half_down", Plum), L("swords_crossed", Silver, Iron, y: 0.44f, w: 0.92f), L("rose", Scarlet, Cream, y: 0.44f, w: 0.5f)).With(d => { d.Hem = "wide"; d.HemColor = Gold; })),
@@ -66,7 +66,7 @@ public static class BannerPresets
             // Skar
             D(Cloth, "scalloped", "raven", L("bend_sinister", Dark), L("raven_flying", Trim, Dark, x: 0.45f, y: 0.52f, w: 0.84f)).With(d => { d.Hem = "barred"; d.Tails = "fur"; }),
             // Qadir (a star in each upper corner and one in the point, all whole)
-            D(Cloth, "gonfalon_point", "crescent_star", L("tile_star", Dark, Cloth, x: 0.2f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, x: 0.8f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, y: 0.82f, w: 0.28f), L("sun_face", Trim, Dark, y: 0.46f, w: 0.88f)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
+            D(Cloth, "gonfalon_point", "sun_wavy", L("tile_star", Dark, Cloth, x: 0.2f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, x: 0.8f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, y: 0.82f, w: 0.28f), L("sun_face", Trim, Dark, y: 0.46f, w: 0.88f)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
             // Naryn
             D(Cloth, "flame", "tamga", L("sun_wavy", Dark, x: 0.4f, w: 0.98f), L("horse_head", Trim, Cream, x: 0.4f, y: 0.46f, w: 0.68f)).With(d => d.Tails = "two_tails"),
             // Brinemere

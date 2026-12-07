@@ -55,7 +55,7 @@ public sealed partial class Campaign
         {
             string rname = FactionNames[prov.Faction]
                 .Replace("Kingdom of ", "").Replace("Duchy of ", "").Replace("Principality of ", "")
-                .Replace("Republic of ", "").Replace("Grand ", "").Replace("The ", "");
+                .Replace("Republic of ", "").Replace("Collegium of ", "").Replace("Grand ", "").Replace("The ", "");
             return $"{rname} Deserters";
         }
         string place = OutlawPlaceName(pos, prov);

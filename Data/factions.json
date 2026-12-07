@@ -13,7 +13,7 @@
     { "id": "azure", "name": "Brevon", "root": "brevon_fyrd", "nobleFoot": "brevon_esquires", "nobleHorse": "tourney_squires", "mageRoot": "vigil_novices", "text": "heavy foot, crossbows and lances", "flavour": "Blue roofs and quiet bells" },
     { "id": "crimson", "name": "Vespra", "root": "civic_militia", "nobleFoot": "signorial_cadets", "nobleHorse": "compagnia_squires", "mageRoot": "hedge_apprentices", "text": "greatswords, halberds, longbows and heavy horse", "flavour": "Red banners and loud markets" },
     { "id": "northern", "name": "Skar", "root": "clansmen", "nobleFoot": "hearth_youths", "nobleHorse": "storm_squires", "mageRoot": "rune_apprentices", "text": "few and huge: great axes, shield-breakers and riders of boar and bear", "flavour": "Timber halls and smoke" },
-    { "id": "southern", "name": "Qadir", "root": "oasis_levy", "nobleFoot": "ghulam_foot", "nobleHorse": "mamluk_pages", "mageRoot": "star_students", "kin": ["crimson", "northern"], "text": "spears and javelins, light horse and mamluks", "flavour": "White domes, palms and the noon bell" },
+    { "id": "southern", "name": "Qadir", "root": "oasis_levy", "nobleFoot": "ghulam_foot", "nobleHorse": "mamluk_pages", "mageRoot": "star_students", "kin": ["crimson", "northern"], "text": "fire and javelins, camel riders, archers and a paid household guard", "flavour": "Glassworks, star-towers and the water clocks" },
     { "id": "steppe", "name": "Naryn", "root": "steppe_herdsmen", "nobleFoot": "noyan_foot_youths", "nobleHorse": "kheshig_youths", "mageRoot": "sky_novices", "kin": ["northern"], "text": "horse archers first, bows on foot, axes and spears", "flavour": "Felt tents around a wooden hall" },
     { "id": "league", "name": "Brinemere", "root": "charter_watch", "nobleFoot": "guild_ensigns", "nobleHorse": "condottieri_squires", "mageRoot": "lab_apprentices", "kin": ["azure"], "text": "pikes and pavise crossbows, hired steel", "flavour": "Canals, cranes and counting houses" },
     { "id": "order", "name": "Tarn", "root": "lay_brothers", "nobleFoot": "vow_postulants", "nobleHorse": "squire_brothers", "mageRoot": "choir_novices", "kin": ["azure", "crimson"], "text": "sworn brothers on foot and knight-brothers", "flavour": "Bells, grey cloaks and a great stone chapter house" },
@@ -67,7 +67,7 @@
       }
     },
     {
-      "name": "Emirates of Qadir", "palette": 5, "culture": "southern", "home": [0.1, 0.85],
+      "name": "Collegium of Qadir", "palette": 5, "culture": "southern", "home": [0.1, 0.85],
       "garrison": 1.2, "tribute": 1.4, "arcana": 2,
       "lines": {
         "infantry": ["oasis_levy", "qadir_foot", "ghazis", "jandars", "dervish_blades", "emir_guard"],
@@ -113,8 +113,8 @@
     { "a": "Kingdom of Brevon", "b": "Vespra Compact", "truceDays": 20 },
     { "a": "Vespra Compact", "b": "The Skarlands", "truceDays": 40 },
     { "a": "Naryn Khaganate", "b": "The Skarlands", "truceDays": 30 },
-    { "a": "Emirates of Qadir", "b": "Vespra Compact", "truceDays": 25 },
-    { "a": "Emirates of Qadir", "b": "League of Brinemere", "truceDays": 60 },
+    { "a": "Collegium of Qadir", "b": "Vespra Compact", "truceDays": 25 },
+    { "a": "Collegium of Qadir", "b": "League of Brinemere", "truceDays": 60 },
     { "a": "League of Brinemere", "b": "Kingdom of Brevon", "truceDays": 35 },
     { "a": "Chapter of Tarn", "b": "Kingdom of Brevon", "truceDays": 50 },
     { "a": "Chapter of Tarn", "b": "Vespra Compact", "truceDays": 50 }

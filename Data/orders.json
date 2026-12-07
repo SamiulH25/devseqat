@@ -16,7 +16,7 @@
     { "id": "wolf", "name": "The Wolfsworn", "short": "the Wolfsworn", "patron": "The Skarlands", "hunts": "monsters",
       "troops": ["wolf_thegns", "wolfsworn", "winter_wolves"], "vows": ["no_auto", "no_desert"],
       "creed": "The pack eats together. Who leaves the pack is prey.", "text": "Axes in the snow. They hunt what hunts men." },
-    { "id": "falcon", "name": "Order of the Burning Falcon", "short": "the Falcon", "patron": "Emirates of Qadir", "hunts": "bandits",
+    { "id": "falcon", "name": "Order of the Burning Falcon", "short": "the Falcon", "patron": "Collegium of Qadir", "hunts": "bandits",
       "troops": ["falcon_riders", "falcon_knights", "sun_hawks"], "vows": ["no_rob", "no_slaves"],
       "creed": "Strike fast, and never at a man's back.", "text": "Riders in gold and white who strike like falling birds." },
     { "id": "sky", "name": "Sworn of the Eternal Sky", "short": "the Sky-Sworn", "patron": "Naryn Khaganate", "hunts": "monsters",

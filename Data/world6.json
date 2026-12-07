@@ -43,7 +43,7 @@
     },
     {
       "id": 3,
-      "name": "Emirates of Qadir",
+      "name": "Collegium of Qadir",
       "culture": "southern",
       "colour": "#ce8028"
     },
@@ -11532,7 +11532,7 @@
         {
           "by": "model",
           "at": "2026-11-19",
-          "text": "HOLDS (docs/archive/HOLDS.md HD4) for the Sunward Emirates: towns become rare (2-3 a realm), castles common. KEEP AS TOWNS: Rothwell, Cawood, Hatfield (the capital first, then the best ports and road hubs, spread apart). BECOME CASTLES: Grauhaven, Lanternwharf, Al-Hamra, Tafilalt, Burwell, Bir Halim, Khaysar, Oakham, Dalby. NEW HOLDS: Qasr Rimal in Acre at (352.4, 316.6); Burj Safa in Jerusalem at (228.1, 419.0); Hisn Tamar in Mosul at (-152.7, 302.5); Qalat Nur in Baghdad at (281.6, 364.0); Ribat Zahir in Shiraz at (-303.0, 318.3); Qasr Hilal in Tripoli at (426.4, 308.4); Hisn Kafur in Fez at (226.5, 313.6) (each on a road or its province's middle, where a province has no seat or one seat on a frontier, at least 25 units from any seat; names in the realm's style). Villages bind to their nearest seat by themselves. Agree, or tell me what to change (a town to keep, a hold to move or rename). Nothing changes until you say so.",
+          "text": "HOLDS (docs/archive/HOLDS.md HD4) for the Collegium of Qadir: towns become rare (2-3 a realm), castles common. KEEP AS TOWNS: Rothwell, Cawood, Hatfield (the capital first, then the best ports and road hubs, spread apart). BECOME CASTLES: Grauhaven, Lanternwharf, Al-Hamra, Tafilalt, Burwell, Bir Halim, Khaysar, Oakham, Dalby. NEW HOLDS: Qasr Rimal in Acre at (352.4, 316.6); Burj Safa in Jerusalem at (228.1, 419.0); Hisn Tamar in Mosul at (-152.7, 302.5); Qalat Nur in Baghdad at (281.6, 364.0); Ribat Zahir in Shiraz at (-303.0, 318.3); Qasr Hilal in Tripoli at (426.4, 308.4); Hisn Kafur in Fez at (226.5, 313.6) (each on a road or its province's middle, where a province has no seat or one seat on a frontier, at least 25 units from any seat; names in the realm's style). Villages bind to their nearest seat by themselves. Agree, or tell me what to change (a town to keep, a hold to move or rename). Nothing changes until you say so.",
           "ask": true
         },
         {
