@@ -474,7 +474,7 @@ sealed partial class Puppet3D
         for (int sd = -1; sd <= 1; sd += 2)
         {
             var stand = new Vector3(sd * 0.20f, 0.02f, 0.04f + (sd == bSide ? -0.12f : 0.12f) * MathF.Min(1, bWind + bHit) + (sd == bSide ? 0 : bHit * 0.2f));
-            BeastLeg3(kit.WereThigh, kit.WereShank, kit.WereFoot, new Vector3(sd * 0.19f, hipY, -0.08f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.68f, true);
+            BeastLeg3(u.Type.Breed == "gargoyle" ? kit.GargoyleThigh : kit.WereThigh, kit.WereShank, kit.WereFoot, new Vector3(sd * 0.19f, hipY, -0.08f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.68f, true);
         }
         float hunch = 32f + 12f * bGait.Run * bStride + 26f * bHit - 16f * bWind, yaw = (both ? 0 : bSide * (26f * bWind - 30f * bHit)) + step * 7f;
         Vector3 bR = RotY(Vector3.UnitX, yaw), bU = RotY(RotX(Vector3.UnitY, hunch), yaw), bF = RotY(RotX(Vector3.UnitZ, hunch), yaw);

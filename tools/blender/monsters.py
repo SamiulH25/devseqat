@@ -396,7 +396,7 @@ def minotaur_axe():
 
 def gargoyle_body():
     p = Part()
-    blobs = [cap((-0.08, 0.02, 0), (0.08, 0.02, 0), 0.12, 0.12, SKINB, 0.85),
+    blobs = [cap((-0.05, 0.03, 0.0), (0.05, 0.03, 0.0), 0.095, 0.095, SKINB, 0.65),
              cap((0, 0.10, 0.0), (0, 0.30, 0.02), 0.11, 0.14, SKINB),
              cap((0, 0.38, 0.0), (0, 0.56, 0.0), 0.18, 0.23, SKINB),
              cap((-0.22, 0.66, -0.02), (0.22, 0.66, -0.02), 0.14, 0.14, SKINB),
@@ -436,6 +436,11 @@ def gargoyle_head():
     for t in p.t:
         t[0] = [v * 1.18 for v in t[0]]
     return p
+
+
+def gargoyle_thigh():
+    # Lean at the hip: the skinchanger's round haunches, side by side in pale stone, read as buttocks from behind.
+    return limb_part([cap((0, 0.0, 0), (0, 0.30, 0.02), 0.062, 0.088, SKINB, 0.72), cap((0, 0.30, 0.02), (0, 1.0, 0), 0.088, 0.050, SKINB, 0.9)], 0.34, 180, thick=1.0)
 
 
 def gargoyle_tail():
@@ -752,7 +757,7 @@ def wolf_tack():
 
 def build():
     wolf_skin()
-    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack]
+    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_thigh, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack]
     built = {}
     for fn in parts:
         built[fn.__name__] = fn()
