@@ -10,7 +10,7 @@ sealed partial class Hud
     /// The goal you pick for the chosen sergeant becomes his horn plan (SG2).
     public bool HornMode;
 
-    Rectangle tray, toMe, hornButton, hornToggle, autoFill;
+    Rectangle tray, reserveTab, toMe, hornButton, hornToggle, autoFill;
     readonly List<(Rectangle R, int I)> reserveChips = new();
     readonly List<(Rectangle R, Division D)> divAdds = new();
 
@@ -20,7 +20,7 @@ sealed partial class Hud
     public bool HornAt(Point p) => hornButton.Contains(p);
     public bool HornToggleAt(Point p) => Div != null && Command && hornToggle.Contains(p);
     public Division? AddAt(Point p) => divAdds.FirstOrDefault(c => c.R.Contains(p)).D;
-    bool OverCommand(Point p) => tray.Contains(p) || AddAt(p) != null || HornToggleAt(p) || AutoFillAt(p);
+    bool OverCommand(Point p) => tray.Contains(p) || reserveTab.Contains(p) || AddAt(p) != null || HornToggleAt(p) || AutoFillAt(p);
 
     /// Each of your divisions in its own colour, by its place among your divisions (gold stays the colour of a choice).
     static readonly Color[] DivisionHues =
@@ -40,36 +40,56 @@ sealed partial class Hud
     void LayoutCommand()
     {
         reserveChips.Clear(); divAdds.Clear();
-        tray = toMe = hornButton = autoFill = Rectangle.Empty;
+        tray = reserveTab = toMe = hornButton = autoFill = Rectangle.Empty;
         if (!Command || ShowResult) return;
         foreach (var (r, d) in divCards)
             if (Movable(d) > 0) divAdds.Add((new Rectangle(r.Right - U(50), r.Y + U(2), U(46), U(12)), d));
-        // The tray sits over your own panel: a head row, then the reserve's chips three to a row.
         var waiting = B.ReservesOf(0);
-        int pending = B.CallUpsOf(0).Count(), chips = Math.Min(8, waiting.Count + pending);
-        // In the fight the reserve folds to its head row until the pointer is on it.
+        int held = waiting.Count + B.CallUpsOf(0).Count(), chips = Math.Min(8, held);
+        bool horn = !Deploying && B.DivisionsOf(0).Any(d => d.Horn != null && d.Alive > 0);
         int h = U(30) + Math.Max(1, chips) * U(18);
-        tray = new Rectangle(player.X, player.Y - h - U(6), player.Width, h);
-        if (!Deploying && !tray.Contains(Mouse)) { chips = 0; tray = new Rectangle(player.X, player.Y - U(28), player.Width, U(22)); }
+        if (Deploying) // the tray sits over your own panel: a head row, then the reserve's chips
+        {
+            tray = new Rectangle(player.X, player.Y - h - U(6), player.Width, h);
+            if (Movable(null) > 0) toMe = new Rectangle(tray.Right - U(70), tray.Y + U(3), U(64), U(14));
+            else if (B.DivisionsOf(0).Any()) autoFill = new Rectangle(tray.Right - U(70), tray.Y + U(3), U(64), U(14)); // OF4
+        }
+        else if (held > 0 || horn) // in the fight: a tab at the end of the card dock, its list opening above it
+        {
+            reserveTab = new Rectangle((dock.IsEmpty ? player.Right + U(6) : dock.Right) + U(4), H - U(68), U(TabWidth), U(58));
+            if (horn) hornButton = new Rectangle(reserveTab.X + U(3), reserveTab.Bottom - U(18), reserveTab.Width - U(6), U(15));
+            var list = new Rectangle(reserveTab.Right - player.Width, reserveTab.Y - h, player.Width, h);
+            if (held == 0 || !reserveTab.Contains(Mouse) && !(listOpen && list.Contains(Mouse))) { listOpen = false; return; }
+            listOpen = true;
+            tray = list;
+        }
+        else return;
         for (int i = 0; i < Math.Min(chips, waiting.Count); i++)
-            reserveChips.Add((new Rectangle(tray.X + U(6), tray.Y + U(18) + i * U(18), tray.Width - U(12), U(15)), i));
-        if (Deploying && Movable(null) > 0) toMe = new Rectangle(tray.Right - U(70), tray.Y + U(3), U(64), U(12));
-        else if (Deploying && B.DivisionsOf(0).Any()) autoFill = new Rectangle(tray.Right - U(70), tray.Y + U(3), U(64), U(12)); // OF4
-        else if (!Deploying && B.DivisionsOf(0).Any(d => d.Horn != null && d.Alive > 0)) hornButton = new Rectangle(tray.Right - U(96), tray.Y + U(3), U(90), U(12));
+            reserveChips.Add((new Rectangle(tray.X + U(6), tray.Y + U(20) + i * U(18), tray.Width - U(12), U(16)), i));
     }
 
-    /// Left, over your panel: how many companies you lead, the reserve (click to call one up), TO ME and the horn.
+    const int TabWidth = 58;
+    bool listOpen;
+
+    /// Left, over your panel (deployment) or at the dock's end (battle): how many companies you lead, the reserve (click to call one up).
     void Tray()
     {
+        int led = B.LedCount(0), held = B.ReservesOf(0).Count + B.CallUpsOf(0).Count();
+        bool full = led >= Armies.CommandCap;
+        if (!reserveTab.IsEmpty)
+        {
+            Panel(reserveTab, listOpen ? Gold : Edge);
+            TextC($"{led}/{Armies.CommandCap}", reserveTab.Center.X, reserveTab.Y + U(6), full ? Gold : Color.White, 1);
+            if (held > 0) TextC($"+{held} RES", reserveTab.Center.X, reserveTab.Y + U(22), Gold, 1);
+        }
+        if (!hornButton.IsEmpty) SmallButton(hornButton, $"HORN {Ctl.Name(Act.Horn)}", Gold);
         if (tray.IsEmpty) return;
         Panel(tray, Edge);
-        int led = B.LedCount(0);
-        bool full = led >= Armies.CommandCap;
-        Text($"COMMAND {led}/{Armies.CommandCap}", tray.X + U(6), tray.Y + U(5), full ? Gold : Color.White, 1);
-        string sub = B.ReservesOf(0).Count + B.CallUpsOf(0).Count() == 0 ? "NO RESERVE" : Div != null ? $"FOR {Div.Name.ToUpperInvariant()}" : full ? "PICK A SERGEANT (Y)" : "CLICK: CALL UP";
-        if (tray.Height <= U(22) && B.ReservesOf(0).Count + B.CallUpsOf(0).Count() is var held and > 0) sub = $"+{held} RESERVE";
-        int subX = tray.X + U(14) + TW($"COMMAND {led}/{Armies.CommandCap}", 1);
-        int subRoom = (!toMe.IsEmpty ? toMe.X : !hornButton.IsEmpty ? hornButton.X : !autoFill.IsEmpty ? autoFill.X : tray.Right) - subX - U(6);
+        string head = $"COMMAND {led}/{Armies.CommandCap}";
+        Text(head, tray.X + U(6), tray.Y + U(5), full ? Gold : Color.White, 1);
+        string sub = held == 0 ? "NO RESERVE" : Div != null ? $"FOR {Div.Name.ToUpperInvariant()}" : full ? "PICK A SERGEANT (Y)" : "CLICK: CALL UP";
+        int subX = tray.X + U(14) + TW(head, 1);
+        int subRoom = (!toMe.IsEmpty ? toMe.X : !autoFill.IsEmpty ? autoFill.X : tray.Right) - subX - U(6);
         if (TW(sub, 1) <= subRoom) Text(sub, subX, tray.Y + U(5), Dim, 1); // whole or not at all: a cut hint reads as noise
         var waiting = B.ReservesOf(0);
         foreach (var (r, i) in reserveChips)
@@ -80,26 +100,24 @@ sealed partial class Hud
             Frame(r, hover ? (can ? Gold : Bad) : Edge, U(1));
             var t = Troops.Get(c.Troop);
             string n = $"{c.Count}";
-            Text(kit.Fit(t.Name.ToUpperInvariant(), r.Width - TW(n, 1) - U(12)), r.X + U(4), r.Y + U(4), can ? Color.White : Dim, 1);
-            TextR(n, r.Right - U(4), r.Y + U(4), Dim, 1);
+            Text(kit.Fit(t.Name.ToUpperInvariant(), r.Width - TW(n, 1) - U(12)), r.X + U(4), r.Y + U(3), can ? Color.White : Dim, 1);
+            TextR(n, r.Right - U(4), r.Y + U(3), Dim, 1);
         }
         // Riders already gone back for a company: the chips after the reserve's, with the time left.
         int k = reserveChips.Count;
         foreach (var (c, eta) in B.CallUpsOf(0))
         {
-            if (k >= 8 || tray.Height <= U(22)) break;
-            var r = new Rectangle(tray.X + U(6), tray.Y + U(18) + k * U(18), tray.Width - U(12), U(15));
+            if (k >= 8) break;
+            var r = new Rectangle(tray.X + U(6), tray.Y + U(20) + k * U(18), tray.Width - U(12), U(16));
             Frame(r, Warn * 0.7f, U(1));
             string n = $"{MathF.Max(0, eta):0}S";
-            Text(kit.Fit(Troops.Get(c.Troop).Name.ToUpperInvariant(), r.Width - TW(n, 1) - U(12)), r.X + U(4), r.Y + U(4), Warn, 1);
-            TextR(n, r.Right - U(4), r.Y + U(4), Warn, 1);
+            Text(kit.Fit(Troops.Get(c.Troop).Name.ToUpperInvariant(), r.Width - TW(n, 1) - U(12)), r.X + U(4), r.Y + U(3), Warn, 1);
+            TextR(n, r.Right - U(4), r.Y + U(3), Warn, 1);
             k++;
         }
-        int more = waiting.Count + B.CallUpsOf(0).Count() - k;
-        if (more > 0 && tray.Height > U(22)) TextR($"+{more} MORE", tray.Right - U(6), tray.Bottom - U(9), Dim, 1);
+        if (held > k) TextR($"+{held - k} MORE", tray.Right - U(6), tray.Bottom - U(10), Dim, 1);
         if (!toMe.IsEmpty) SmallButton(toMe, $"TO ME ({Movable(null)})", Gold);
         if (!autoFill.IsEmpty) SmallButton(autoFill, "AUTO-FILL", Color.White * 0.85f); // a one-shot button, not a lit toggle
-        if (!hornButton.IsEmpty) SmallButton(hornButton, $"HORN ({Ctl.Name(Act.Horn)})", Gold);
     }
 
     void SmallButton(Rectangle r, string label, Color c)

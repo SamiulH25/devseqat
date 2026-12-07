@@ -464,6 +464,27 @@ sealed partial class BattleScreen
         }
     }
 
+    /// A battle tip's step is done by doing it (the click or ENTER still steps it too).
+    void TipDeeds()
+    {
+        bool ordered = ms.RightButton == ButtonState.Released && pms.RightButton == ButtonState.Pressed;
+        if (deploying && ordered) Tips.Did("deploy", 0);
+        else if (command)
+        {
+            if (ordered) Tips.Did("command", 0);
+            if (ctl.Pressed(Act.Pause)) Tips.Did("command", 1);
+            if (ctl.Pressed(Act.CommandView)) Tips.Did("command", 2);
+        }
+        else
+        {
+            if (ctl.Pressed(Act.Forward) || ctl.Pressed(Act.Back) || ctl.Pressed(Act.Left) || ctl.Pressed(Act.Right)) Tips.Did("field", 0);
+            if (ctl.Pressed(Act.Attack) || ctl.Pressed(Act.Block)) Tips.Did("field", 1);
+            if (ctl.Pressed(Act.CameraView) || ctl.Pressed(Act.CommandView) || ctl.Pressed(Act.Help)) Tips.Did("field", 2);
+            if (ctl.Pressed(Act.Charge)) Tips.Did("listen", 0);
+            if (ctl.Pressed(Act.HoldPosition) || ctl.Pressed(Act.OrderWheel)) Tips.Did("listen", 1);
+        }
+    }
+
     bool Pressed(Keys k) => kb.IsKeyDown(k) && !pkb.IsKeyDown(k);
     bool Overlay => menuOpen || helpOpen || (battle.Winner >= 0 && !pursuing && firstFight == null);
     /// Tips wait while the menu, the controls or the result is up, so they never cover its buttons.
@@ -498,7 +519,8 @@ sealed partial class BattleScreen
                     break;
                 }
         if (deploying && !battle.Options.Duel) Tips.Show("deploy", $"Deployment. Select a company (click its card or press 1-9), then hold RMB and drag to draw its line.\nDrag chosen companies to move them, {ctl.First(Act.RotateLeft)}/{ctl.First(Act.RotateRight)} to turn them. They stand behind the blue line. Press ENTER (or START BATTLE) to begin.");
-        else if (!command && battle.Player.Active)
+        else if (!deploying) Tips.Drop("deploy");
+        if (!deploying && !command && battle.Player.Active)
         {
             Tips.Show("field", $"Field view: you fight. On horseback {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} rein, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Sprint)} gallops.\nMove the mouse to choose a swing direction, {ctl.First(Act.Attack)} to attack, {ctl.First(Act.Block)} to block (match the red mark to parry).\n{ctl.First(Act.CameraView)}: see through his eyes, or from behind him. {ctl.First(Act.CommandView)}: command the whole field. {ctl.First(Act.Help)}: all the keys.");
             if (battle.Time > 6) Tips.Show("listen", $"Your men listen in groups: 1 left, 2 centre, 3 right of the foot, 4 bows, 5 horse, 0 all. {ctl.First(Act.Charge)} sends them at the company you look at.\nHold {ctl.First(Act.HoldPosition)} and let go: they draw up on the ground you look at. Hold {ctl.Name(Act.OrderWheel)}: the order ring.");
@@ -511,6 +533,7 @@ sealed partial class BattleScreen
         }
         if (deploying) GroundTips();
         else MagicTips();
+        if (!TipsHeld) TipDeeds();
 
         if (ctl.Pressed(Act.Menu)) { if (helpOpen) helpOpen = false; else if (battle.Winner < 0 || pursuing) menuOpen = !menuOpen; skipMouse = true; }
         if (ctl.Pressed(Act.Help)) { helpOpen = !helpOpen; skipMouse = true; }

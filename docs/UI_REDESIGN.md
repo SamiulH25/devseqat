@@ -149,8 +149,14 @@ A Sonnet reviewer rated the first build 6.5 / 10 from the shots and listed 16 ch
 Not done from that list:
 
 - Quest detail has no patron portrait (a patron is a name, not a character).
-- A battle tip is not dismissed by doing the action; it waits for its view and steps on click or ENTER.
 - Career requirements are wrapped text, not checkboxes with current values.
 - No night rim light on the map; your own label is framed instead.
 - The realm names that differ between shot sets (Azure Crown / Kingdom of Brevon) were not looked into.
+
+## Third pass (2026-12-07): the rest of that list
+
+- Battle small text is a fifth larger (HUD font 11.6 -> 13.6). Officer cards, order buttons and spoken lines make room.
+- In the fight the reserve is a tab at the end of the card dock (count led, reserve, horn); its list opens on hover.
+- The order deck is three groups: fighting (left), marching (top right), the company's business (under it).
+- A battle tip's step is also done by doing what it asks (`Tips.Did`); the deployment tip goes when the battle starts.
 

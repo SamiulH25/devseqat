@@ -199,7 +199,7 @@ public sealed class PixelFont
         }
         else
         {
-            int px = Math.Clamp((int)MathF.Round(11.6f * uiScale), 10, 54);
+            int px = Math.Clamp((int)MathF.Round(13.6f * uiScale), 10, 54);
             return (bodySys!.GetFont(px), -MathF.Floor(px * 0.24f));
         }
     }

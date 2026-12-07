@@ -18,8 +18,8 @@ sealed partial class Hud
     void GroundPanel()
     {
         if (GroundMap == null) return;
-        int maxW = Deploying ? Math.Max(U(160), W / 2 - U(244) - U(14) - U(120) - U(24)) : U(360);
-        int size = Math.Clamp(Math.Min(H - U(380), maxW), U(160), U(360)), legend = U(120);
+        int maxW = Deploying ? Math.Max(U(160), W / 2 - U(244) - U(14) - U(140) - U(24)) : U(360);
+        int size = Math.Clamp(Math.Min(H - U(380), maxW), U(160), U(360)), legend = U(140);
         var frame = new Rectangle(U(14), U(146), size + legend + U(24), size + U(40));
         Panel(frame, Gold);
         Text("THE GROUND", frame.X + U(10), frame.Y + U(8), Gold, 1);

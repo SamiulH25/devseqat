@@ -40,8 +40,8 @@ sealed partial class Hud
         [Cmd.Relieve] = new("RELIEVE", "RELIEVE", "relieve", Act.Relieve, "THE FRESH TAKE THE TIRED ONES' LINE"),
     };
 
-    /// The deck's first row: where to go and whom to fight.
-    static readonly Cmd[] MoveRow = { Cmd.Charge, Cmd.Engage, Cmd.AttackMove, Cmd.Advance, Cmd.Hold, Cmd.Follow, Cmd.FallBack };
+    /// The deck's three groups: fighting (left block), marching (top right), the company's own business (under it).
+    static readonly Cmd[] FightRow = { Cmd.Charge, Cmd.Engage }, MoveRow = { Cmd.AttackMove, Cmd.Advance, Cmd.Hold, Cmd.Follow, Cmd.FallBack };
     static readonly Cmd[] ShapeRow = { Cmd.ShapeLine, Cmd.ShapeWall, Cmd.ShapeSquare, Cmd.ShapeWedge, Cmd.ShapeLoose };
 
     public static Formation? ShapeOf(Cmd c) => c switch
@@ -94,7 +94,8 @@ sealed partial class Hud
         selectedCard = Rectangle.Empty; cardBtns.Clear();
 
         // Bottom middle: the company cards, between the captain and the orders.
-        LayoutRosterDock(player.Right + U(10), (deck.IsEmpty ? W - U(240) : deck.X) - U(10), H - U(10));
+        int tab = !Deploying && (B.ReservesOf(0).Count > 0 || B.CallUpsOf(0).Any() || B.DivisionsOf(0).Any(d => d.Horn != null)) ? U(TabWidth + 4) : 0;
+        LayoutRosterDock(player.Right + U(10), (deck.IsEmpty ? W - U(240) : deck.X) - U(10) - tab, H - U(10));
 
         // Top centre: one plate with pause/speeds (in battle) or phase tag (in deployment), heraldic shields + balance tug bar, and clock.
         int leftWing = Deploying ? U(74) : U(96), rightWing = U(74);
@@ -113,7 +114,7 @@ sealed partial class Hud
     /// The formations are fanned out above the deck (the SHAPE button).
     public bool ShapesOpen;
 
-    readonly List<Cmd> layoutShapes = new(8), layoutMore = new(12), layoutMove = new(8);
+    readonly List<Cmd> layoutShapes = new(8), layoutFight = new(8), layoutMore = new(12), layoutMove = new(8);
 
     /// The deck's buttons for the companies that listen: orders, the formations any of them can take, and what else fits
     /// (bows get FIRE, longbows STAKES, mages CAST; SPLIT, FOLD IN and RELIEVE come with one, two and exactly two chosen).
@@ -133,7 +134,8 @@ sealed partial class Hud
         }
         // Only what they can do now is on the deck.
         layoutShapes.RemoveAll(c => Unlearned(c, who) != null);
-        layoutMove.Clear();
+        layoutFight.Clear(); layoutMove.Clear();
+        foreach (var c in FightRow) if (Unlearned(c, who) == null) layoutFight.Add(c);
         foreach (var c in MoveRow) if (Unlearned(c, who) == null) layoutMove.Add(c);
         layoutMore.Clear();
         bool anyShoots = false, anyStakes = false, anySpells = false;
@@ -145,22 +147,21 @@ sealed partial class Hud
             if (!anySpells && s.Spells.Length > 0) anySpells = true;
         }
         if (layoutShapes.Count > 0) layoutMore.Add(Cmd.Shapes);
-        if (anyShoots) layoutMore.Add(Cmd.FireAtWill);
+        if (anyShoots) layoutFight.Add(Cmd.FireAtWill);
         layoutMore.Add(Cmd.Spacing);
         if (!Deploying) layoutMore.Add(Cmd.Rule);
-        if (B.Player.Active && !Deploying) layoutMore.Add(Cmd.FormHere);
-        if (anyStakes) layoutMore.Add(Cmd.Stakes);
-        if (!Deploying && anySpells) layoutMore.Add(Cmd.Cast);
+        if (B.Player.Active && !Deploying) layoutMove.Add(Cmd.FormHere);
+        if (anyStakes) layoutFight.Add(Cmd.Stakes);
+        if (!Deploying && anySpells) layoutFight.Add(Cmd.Cast);
         if (Selected.Count >= 1) layoutMore.Add(Cmd.Split);
         if (Selected.Count >= 2) layoutMore.Add(Cmd.Merge);
         if (Selected.Count == 2) layoutMore.Add(Cmd.Relieve);
 
-        int cols = MoveRow.Length;
+        const int left = 2, right = 6;
         bool fan = ShapesOpen && layoutShapes.Count > 0;
-        int rowCount = 1 + (fan ? 1 : 0) + (layoutMore.Count + cols - 1) / cols;
-        int bs = U(62), bh = U(44), gap = U(4), gw = cols * bs + (cols - 1) * gap;
-        int split = layoutMore.Count > 0 ? U(8) : 0; // marching and fighting above, the company's own business below
-        int x0 = W - gw - U(18), y0 = H - U(18) - rowCount * (bh + gap) + gap - split;
+        int rowCount = Math.Max((layoutFight.Count + left - 1) / left, 1 + (layoutMore.Count + right - 1) / right) + (fan ? 1 : 0);
+        int bs = U(58), bh = U(44), gap = U(4), split = U(10), gw = (left + right) * (bs + gap) - gap + split;
+        int x0 = W - gw - U(18), y0 = H - U(18) - rowCount * (bh + gap) + gap;
         deck = new Rectangle(x0 - U(8), y0 - U(24), gw + U(16), H - U(10) - (y0 - U(24)));
         int r = 0;
         if (fan) // the fan opens above the orders, so those keep their places
@@ -169,11 +170,13 @@ sealed partial class Hud
                 buttons.Add((new Rectangle(x0 + i * (bs + gap), y0, bs, bh), layoutShapes[i]));
             r++;
         }
+        int xr = x0 + left * (bs + gap) + split;
+        for (int i = 0; i < layoutFight.Count; i++)
+            buttons.Add((new Rectangle(x0 + i % left * (bs + gap), y0 + (r + i / left) * (bh + gap), bs, bh), layoutFight[i]));
         for (int i = 0; i < layoutMove.Count; i++)
-            buttons.Add((new Rectangle(x0 + i * (bs + gap), y0 + r * (bh + gap), bs, bh), layoutMove[i]));
-        r++;
+            buttons.Add((new Rectangle(xr + i * (bs + gap), y0 + r * (bh + gap), bs, bh), layoutMove[i]));
         for (int i = 0; i < layoutMore.Count; i++)
-            buttons.Add((new Rectangle(x0 + (i % cols) * (bs + gap), y0 + (r + i / cols) * (bh + gap) + split, bs, bh), layoutMore[i]));
+            buttons.Add((new Rectangle(xr + i % right * (bs + gap), y0 + (r + 1 + i / right) * (bh + gap), bs, bh), layoutMore[i]));
     }
 
     // ---------- the top bar ----------

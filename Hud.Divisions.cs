@@ -22,7 +22,7 @@ sealed partial class Hud
         divCards.Clear();
         goals.Clear();
         // Right, under the minimap: the battle log is top left and the score bar in the middle.
-        int w = U(252), h = U(33), x = W - w - U(10), y = minimap.Bottom + U(42); // under the minimap and its turn and ground buttons
+        int w = U(252), h = U(36), x = W - w - U(10), y = minimap.Bottom + U(42); // under the minimap and its turn and ground buttons
         if (!Command && !Deploying) return; // in the field you fight: the sergeants' cards wait for the command view (PT2g)
         foreach (var d in B.DivisionsOf(0))
         {
@@ -91,12 +91,12 @@ sealed partial class Hud
             string news = B.Situation(d);
             var rc = news switch { "SERGEANT DOWN" or "BROKEN" => Bad, "UNDER ARROWS" or "GIVING WAY" => Warn, "AT BLOWS" or "PLUGGING THE LINE" => Orange, _ => Dim };
             string post = Goal.Label(d.Post), head = $" \u00b7 {Goal.Label((d.Pending ?? d.Goal).Stance)} \u00b7 ";
-            Text(post, x, r.Y + U(15), Color.White, 1); // the post first and brightest: it is what you scan for
-            Text(head, x + TW(post, 1), r.Y + U(15), d.Pending != null ? Warn : Dim, 1);
+            Text(post, x, r.Y + U(16), Color.White, 1); // the post first and brightest: it is what you scan for
+            Text(head, x + TW(post, 1), r.Y + U(16), d.Pending != null ? Warn : Dim, 1);
             int nx = x + TW(post + head, 1);
-            Text(kit.Fit(news, r.Right - nx - U(6)), nx, r.Y + U(15), rc, 1);
-            Bar(new Rectangle(x, r.Y + U(27), (r.Right - x) / 2 - U(6), U(3)), alive / (float)start, Friendly);
-            Bar(new Rectangle(x + (r.Right - x) / 2, r.Y + U(27), (r.Right - x) / 2 - U(5), U(3)), morale / 100f, MoraleColor(morale));
+            Text(kit.Fit(news, r.Right - nx - U(6)), nx, r.Y + U(16), rc, 1);
+            Bar(new Rectangle(x, r.Y + U(30), (r.Right - x) / 2 - U(6), U(3)), alive / (float)start, Friendly);
+            Bar(new Rectangle(x + (r.Right - x) / 2, r.Y + U(30), (r.Right - x) / 2 - U(5), U(3)), morale / 100f, MoraleColor(morale));
         }
     }
 

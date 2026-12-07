@@ -35,6 +35,22 @@ static class Tips
 
     public static bool Active => Current >= 0;
 
+    /// The player did what the step shown asks for: move on without a click.
+    public static void Did(string key, int step)
+    {
+        if (Current is int i and >= 0 && queue[i].Key == key && page == step) Dismiss();
+    }
+
+    /// What the tip was about is over (the battle began): it goes, seen.
+    public static void Drop(string key)
+    {
+        int i = queue.FindIndex(q => q.Key == key);
+        if (i < 0) return;
+        if (i == Current) page = 0;
+        Settings.Current.FirstTime(key);
+        queue.RemoveAt(i);
+    }
+
     public static void Dismiss()
     {
         int i = Current;

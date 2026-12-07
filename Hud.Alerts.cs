@@ -66,7 +66,7 @@ partial class Hud
             float alpha = Math.Clamp((6 - (B.Time - said.Time)) / 1.5f, 0, 1);
             var spec = said.Squad?.Company?.Named?.FirstOrDefault(m => m.Id == said.Soldier);
             var unit = said.Squad?.Units.FirstOrDefault(u => u.SoldierId == said.Soldier);
-            int fw = U(14), fh = U(18);
+            int fw = U(18), fh = U(26);
             var lines = kit.Wrap($"{said.Name.ToUpperInvariant()}: \"{said.Text.ToUpperInvariant()}\"", room - fw - U(16)).Take(2).ToList();
             int tw = lines.Max(l => TW(l, 1));
             kit.HGrad(new Rectangle(U(10), y, tw + fw + U(40), fh + U(2)), Color.Black * (0.55f * alpha), Color.Black * 0f);
@@ -76,7 +76,7 @@ partial class Hud
                 Rect(new Rectangle(U(10), y, fw + 2, fh + 2), Gold * (0.8f * alpha));
                 sb.Draw(Portraits.Sized(sb.GraphicsDevice, face, fw, fh), new Rectangle(U(10) + 1, y + 1, fw, fh), Color.White * alpha);
             }
-            for (int i = 0; i < lines.Count; i++) Text(lines[i], U(10) + fw + U(8), y + (lines.Count == 1 ? U(7) : U(2) + i * U(10)), Color.Lerp(Gold, Color.White, 0.5f) * alpha, 1);
+            for (int i = 0; i < lines.Count; i++) Text(lines[i], U(10) + fw + U(8), y + (lines.Count == 1 ? U(9) : U(2) + i * U(13)), Color.Lerp(Gold, Color.White, 0.5f) * alpha, 1);
             y += fh + U(6);
         }
     }
