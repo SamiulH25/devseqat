@@ -40,13 +40,15 @@ under. Each piece has exactly the numbers of the sound one it is made from. At L
 Built too: the Skar broad painted chest and heavy arms, shoulder pelt, pelt kilt, trophy belt, bear mantle, wild mane and
 braided beards, tusked and antlered caps, great round shield. A man with `bulk` over 1 is also drawn a tenth bigger.
 
+Built too: Qadir glass lamellar, fire coat and siphon coat with its tank and pot satchel, lens helm, glass visor, mirror
+shield.
+
 New armour and equipment:
 
 | Who | Helm | Body | Shield and extras |
 |---|---|---|---|
 | Brevon | great helm with iron lily crest | quartered surcoat over mail; ailettes | long heater with a notch for the lance |
 | Vespra | crested burgonet | half plate over puffed sleeves | engraved rotella; feathered cap for sergeants |
-| Qadir | lens helm, glass-visored cap | glass lamellar; quilted fire coat with apron | mirror shield; pot satchel, siphon tank |
 | Naryn | wolf-fur helm with neck guard | silk-backed lamellar; felt coat | bow case and quiver at the hip; horsehair standard |
 | Brinemere | broad-brimmed pot with chain veil | cork-and-leather boarding jack | tall pavise with a ship; coiled line and grapnel |
 | Tarn | closed helm with sun slit | grey scapular over plate | sun-boss kite; lantern and chain of office |

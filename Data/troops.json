@@ -2097,7 +2097,7 @@
         "foresight"
       ],
       "look": {
-        "head": "turban",
+        "head": "glass_visor",
         "body": "robe",
         "legs": "cloth",
         "feet": "boots",
@@ -2125,7 +2125,7 @@
         "fair_wind"
       ],
       "look": {
-        "head": "turban",
+        "head": "glass_visor",
         "body": "robe",
         "legs": "cloth",
         "feet": "boots",
@@ -2153,7 +2153,7 @@
         "tempest"
       ],
       "look": {
-        "head": "turban",
+        "head": "lens_helm",
         "body": "robe",
         "legs": "cloth",
         "feet": "boots",
@@ -2866,12 +2866,12 @@
       "cost": 108,
       "upgradeXp": 550,
       "look": {
-        "head": "spike",
-        "body": "lamellar",
+        "head": "lens_helm",
+        "body": "glass_lamellar",
         "legs": "mail",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "round",
+        "shield": "mirror_shield",
         "weapon": "spear",
         "tabard": true
       }
@@ -3595,11 +3595,11 @@
       "upgradeXp": 560,
       "look": {
         "head": "spike",
-        "body": "lamellar",
+        "body": "glass_lamellar",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "round",
+        "shield": "mirror_shield",
         "weapon": "scimitar",
         "tabard": true,
         "plume": true
@@ -3621,12 +3621,12 @@
       "cost": 160,
       "upgradeXp": 750,
       "look": {
-        "head": "spike",
-        "body": "lamellar",
+        "head": "lens_helm",
+        "body": "glass_lamellar",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "round",
+        "shield": "mirror_shield",
         "weapon": "scimitar",
         "tabard": true,
         "plume": true
@@ -3701,7 +3701,7 @@
       "upgradeXp": 550,
       "look": {
         "head": "turban",
-        "body": "lamellar",
+        "body": "glass_lamellar",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -3720,8 +3720,8 @@
       "cost": 148,
       "upgradeXp": 740,
       "look": {
-        "head": "turban",
-        "body": "lamellar",
+        "head": "glass_visor",
+        "body": "glass_lamellar",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -5321,8 +5321,8 @@
       "cost": 72,
       "upgradeXp": 390,
       "look": {
-        "head": "turban",
-        "body": "gambeson",
+        "head": "glass_visor",
+        "body": "fire_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -5342,8 +5342,8 @@
       "cost": 108,
       "upgradeXp": 550,
       "look": {
-        "head": "turban",
-        "body": "lamellar",
+        "head": "glass_visor",
+        "body": "siphon_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "gauntlets",
@@ -5361,8 +5361,8 @@
       "upgradesTo": [],
       "cost": 178,
       "look": {
-        "head": "turban",
-        "body": "lamellar",
+        "head": "lens_helm",
+        "body": "siphon_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "gauntlets",
@@ -6679,11 +6679,11 @@
       "upgradeXp": 340,
       "look": {
         "head": "kulah",
-        "body": "lamellar",
+        "body": "glass_lamellar",
         "legs": "plate",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "round",
+        "shield": "mirror_shield",
         "weapon": "scimitar",
         "tabard": true,
         "cape": true
@@ -8866,7 +8866,7 @@
       "upgradeXp": 560,
       "look": {
         "head": "kulah",
-        "body": "lamellar",
+        "body": "glass_lamellar",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
@@ -8887,12 +8887,12 @@
       "cost": 163,
       "upgradeXp": 750,
       "look": {
-        "head": "spike_turban",
-        "body": "lamellar",
+        "head": "lens_helm",
+        "body": "glass_lamellar",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "sun_kalkan",
+        "shield": "mirror_shield",
         "weapon": "morningstar",
         "tabard": true,
         "plume": true,

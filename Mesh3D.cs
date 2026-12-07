@@ -585,6 +585,9 @@ sealed partial class MeshKit3D
         "mariner_jerkin"    => ("chest_oilskin", "", "belt_leather", "skirt_tunic", false, 1, 0),
         "wolf_hide"         => ("chest_leather", "shld_fur_collar", "belt_cross_straps", "skirt_tunic", false, 3, 0),
         "fyrd_smock"        => ("chest_tunic", "", "belt_leather", "skirt_tunic", false, 1, 0),
+        "glass_lamellar"    => ("chest_glass_lamellar", "shld_glass", "belt_sash_dark", "skirt_glass", false, 0, 0),
+        "fire_coat"         => ("chest_fire_coat", "", "belt_leather", "skirt_kaftan", false, 0, 0),
+        "siphon_coat"       => ("chest_siphon_coat", "", "belt_leather", "skirt_kaftan", false, 0, 0),
         "war_paint"         => ("chest_war_paint", "shld_pelt", "belt_trophy", "skirt_pelt", false, 0, 0),
         "patched_gambeson"  => ("chest_patched_gambeson", "", "belt_leather", "skirt_rags", false, 0, 0),
         "patched_leather"   => ("chest_patched_leather", "shld_rag_cloak", "belt_leather", "skirt_rags", false, 0, 0),
@@ -599,6 +602,7 @@ sealed partial class MeshKit3D
     {
         "bones" => "bones",
         "war_paint" => "bare",
+        "glass_lamellar" => "mail",
         "plate" or "plate_fluted" or "plate_surcoat" or "plate_gilded" or "plate_fur" or "plate_dark" or "plate_lance" or "breastplate" or "splint" or "mirror" or "plate_lily" or "plate_vespran" or "plate_tarn" or "plate_hollow" or "plate_lantern" or "grey_plate_surcoat" => "plate",
         "rusty_mail" or "mail" or "mail_hauberk" or "coatofplates" or "brigandine" or "brigandine_gilded" or "mail_fur" or "lamellar" or "scale" or "scale_iron" or "lamellar_gilded" or "lamellar_dark" or "jarl_scale" or "mirror_qadir" or "lamellar_khan" or "tarn_habit" or "kazaghand" or "lacquered_lamellar" => "mail",
         _ => "cloth",
@@ -634,6 +638,8 @@ sealed partial class MeshKit3D
             "wool_coif" => "helm_hood",
             "sack_hood" => "helm_sack_hood",
             "boar_helm" => "helm_boar",
+            "lens_helm" => "helm_lens",
+            "glass_visor" => "helm_glass_visor",
             "war_mane" => "helm_mane",
             "antler_helm" => "helm_antler",
             "dented_pot" => "helm_dented_pot",
@@ -715,6 +721,7 @@ sealed partial class MeshKit3D
     static string MapShield(string sh) => sh switch
     {
         "plank" => "shield_plank",
+        "mirror_shield" => "shield_mirror",
         "war_round" => "shield_war_round",
         "cracked_kite" => "shield_cracked_kite",
         "lantern_pavise" => "shield_lantern_pavise",

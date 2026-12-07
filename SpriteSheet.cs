@@ -327,7 +327,9 @@ public sealed partial class SpriteSheet
         "patched_gambeson" => "gambeson", "patched_leather" => "leather", "rusty_mail" => "mail", "torn_tabard" => "brigandine",
         "odd_plate" => "coatofplates", "sack_hood" => "hood", "dented_pot" => "kettle", "half_visor" => "spangen",
         "plank" => "round", "cracked_kite" => "heater", "war_paint" => "fur",
-        "war_mane" => "hood", "boar_helm" => "spangen", "antler_helm" => "spangen", "war_round" => "round_iron", _ => k,
+        "war_mane" => "hood", "boar_helm" => "spangen", "antler_helm" => "spangen", "war_round" => "round_iron",
+        "glass_lamellar" => "lamellar", "fire_coat" => "gambeson", "siphon_coat" => "lamellar", "lens_helm" => "spike",
+        "glass_visor" => "turban", "mirror_shield" => "dhal", _ => k,
     };
 
     Canvas Helm(string kind, string v)

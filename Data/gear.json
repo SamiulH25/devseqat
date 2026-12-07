@@ -64,6 +64,12 @@
     }
   ],
   "gear": [
+    {"id": "glass_lamellar", "slot": "body", "kind": "scale", "name": "Glass Lamellar", "troop": true, "cost": 300, "look": "glass_lamellar", "armor": 7, "speed": -0.05},
+    {"id": "fire_coat", "slot": "body", "kind": "padded", "name": "Fire Coat", "cost": 100, "look": "fire_coat", "legs": "cloth", "feet": "boots", "armor": 4, "speed": 0.15, "troop": true},
+    {"id": "siphon_coat", "slot": "body", "kind": "scale", "name": "Siphon Coat", "troop": true, "cost": 300, "look": "siphon_coat", "armor": 7, "speed": -0.05},
+    {"id": "lens_helm", "slot": "helm", "name": "Lens Helm", "troop": true, "cost": 100, "look": "lens_helm", "armor": 2.5},
+    {"id": "glass_visor", "slot": "helm", "name": "Glass Visor", "troop": true, "cost": 10, "look": "glass_visor", "armor": 0.5},
+    {"id": "mirror_shield", "slot": "shield", "name": "Mirror Shield", "cost": 180, "look": "mirror_shield", "block": 0.55, "troop": true},
     {"id": "war_mane", "slot": "helm", "name": "War Mane", "troop": true, "cost": 10, "look": "war_mane", "armor": 0.3},
     {"id": "war_paint", "slot": "body", "kind": "leather", "name": "War Paint", "troop": true, "cost": 20, "look": "war_paint", "armor": 1.5, "speed": 0.1},
     {"id": "boar_helm", "slot": "helm", "name": "Boar Helm", "cost": 150, "look": "boar_helm", "armor": 2.5, "troop": true},
