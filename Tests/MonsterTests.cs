@@ -17,7 +17,7 @@ public static partial class SelfTest
         Check(setup.Options.EnemyLeader?.Id == "goblin_chief", $"a goblin holdout is led by its chieftain ({setup.Options.EnemyLeader?.Id})");
         var b = new Battle(setup.Seed, setup.Player, setup.Enemy, setup.Options);
         Check(b.EnemyCaptain.Type.Wild && b.EnemyCaptain.Type.Breed == "goblin" && b.EnemyCaptain.IsLeader, "the enemy leader on the field is a goblin, not a man");
-        foreach (var p in new[] { c.WolfPacks.First(), c.Rares.First(), c.Nests.First(), c.Wyverns.First() })
+        foreach (var p in new[] { c.WolfPacks.First(), c.Rares.First(), c.Nests.First() }.Concat(Campaign.Flyers ? c.Wyverns.Take(1) : Enumerable.Empty<Party>())) // flyers are out of the world for now
         {
             var lead = Campaign.MonsterLeader(p);
             Check(lead != "" && Troops.Get(lead).Wild && Troops.Get(lead).Breed == p.Breed, $"{p.Name} ({p.Breed}) is led by its own kind ({lead})");
