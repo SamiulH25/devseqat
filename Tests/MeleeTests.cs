@@ -623,4 +623,17 @@ public static partial class SelfTest
         Check(fen.Culture == "league_fen", "fenborn men come from the fens");
     }
 
+
+    /// Every kind of outlaw band is a mix: three or more sorts of men once it is big enough (Bandits.cs).
+    static void BandsMixed()
+    {
+        var c = Campaign.New(11, layout: WorldMap.GeneratedLayout);
+        foreach (var breed in new[] { "highwaymen", "poachers", "reivers", "corsairs", "robbers" })
+        {
+            var kinds = c.OutlawMix(breed, 3, 60);
+            Check(kinds.Count >= 3 && kinds.Distinct().Count() == kinds.Count, $"{breed}: {string.Join(", ", kinds)}");
+        }
+        Check(c.OutlawMix("highwaymen", 3, 4).Count == 1, "a handful of men is one company");
+    }
+
 }

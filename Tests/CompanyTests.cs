@@ -492,7 +492,8 @@ public static partial class SelfTest
         Check(c.S.Deeds.Any(d => d.Text.Contains(first) && d.Text.Contains("did not rise")), "the chronicle keeps it");
         // No one left to take command.
         c.S.Characters.RemoveAll(k => k.Kind == "companion");
-        LoseUntilFallen(c, 60, () => c.S.DeadCaptains.Count > 1);
+        // Men rise from the ranks to companions between fields: keep sending them off, so nobody is there to take over.
+        LoseUntilFallen(c, 60, () => { c.S.Characters.RemoveAll(k => k.Kind == "companion"); return c.S.DeadCaptains.Count > 1; });
         Check(c.S.DeadCaptains.Count == 2 && c.S.GameOver, "with no companion, his death ends the campaign");
         Check(CampaignState.Deserialize(c.S.Serialize()).DeadCaptains.Count == 2, "the dead captains are saved");
     }

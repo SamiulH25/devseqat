@@ -11,6 +11,16 @@ public sealed partial class Campaign
     static readonly string[] PoacherLine = { "poachers", "forest_stalkers", "black_arrows", "master_poachers" };
     static readonly string[] ReiverLine = { "highwaymen", "freebooters", "black_riders", "outlaw_captains" };
     static readonly string[] CorsairLine = { "sea_rovers", "corsairs", "dread_corsairs", "pirate_captains" };
+    // The specialists beside each band's main men, by tier from II.
+    static readonly string[] HedgeLine = { "hedge_spears", "hedge_pikes" };
+    static readonly string[] SlingLine = { "road_slingers" };
+    static readonly string[] SnareLine = { "snaremen", "trappers" };
+    static readonly string[] MossLine = { "brigands", "moss_troopers" };
+    static readonly string[] HorseBowLine = { "highwaymen", "reiver_bows" };
+    static readonly string[] ThrowLine = { "sea_rovers", "deck_throwers" };
+    static readonly string[] DeckBowLine = { "poachers", "corsair_bows" };
+    static readonly string[] BlackFootLine = { "brigands", "marauders", "black_guard" };
+    static readonly string[] HiredBowLine = { "poachers", "forest_stalkers", "hired_bolts" };
 
     /// Active stationary outlaw camps (hideouts) on the map.
     public IEnumerable<Party> BanditCamps => S.Parties.Where(p => p.Kind == PartyKind.Bandit && p.Lair && !p.Down);
@@ -84,36 +94,20 @@ public sealed partial class Campaign
         };
     }
 
+    /// The troops a band of this kind, tier and size turns out (for the self-test).
+    internal List<string> OutlawMix(string breed, int tier, int men)
+    {
+        var p = new Party { Lair = true };
+        FillOutlawCompanies(p, breed, tier, Scaled(men) , Map.ProvinceAt(Player.Pos));
+        return p.Companies.Select(x => x.Stacks[0].Troop).ToList();
+    }
+
     /// Populate a bandit party or camp with companies matching its archetype and tier.
     void FillOutlawCompanies(Party p, string breed, int tier, int men, Province prov)
     {
         void AddBand(string troop, int count) => p.Companies.Add(NewCompany(troop, Rules.TroopRole(troop), count, 0));
 
-        if (breed == "poachers")
-        {
-            int bows = Math.Max(Scaled(4), (int)(men * 0.65f));
-            int screen = Math.Max(0, men - bows);
-            AddBand(OutlawTroop(PoacherLine, tier), bows);
-            if (screen >= Scaled(3)) AddBand(OutlawTroop(BrigandLine, Math.Max(2, tier - 1)), screen);
-        }
-        else if (breed == "reivers")
-        {
-            int riders = Math.Max(Scaled(4), (int)(men * 0.7f));
-            AddBand(OutlawTroop(ReiverLine, tier), riders);
-        }
-        else if (breed == "robbers")
-        {
-            int knights = Math.Max(Scaled(4), (int)(men * 0.55f));
-            AddBand(OutlawTroop(ReiverLine, Math.Max(4, tier)), knights);
-            if (p.Lair) AddBand(OutlawTroop(PoacherLine, Math.Max(3, tier)), Math.Max(Scaled(3), men / 3));
-        }
-        else if (breed == "corsairs")
-        {
-            AddBand(OutlawTroop(CorsairLine, tier), men);
-            if (p.Lair || rng.Chance(0.4f))
-                AddBand(OutlawTroop(PoacherLine, Math.Max(2, tier - 1)), Math.Max(Scaled(3), men / 3));
-        }
-        else if (breed == "deserters")
+        if (breed == "deserters")
         {
             int fac = prov.Faction >= 0 ? prov.Faction : rng.Next(S.Factions.Count);
             string foot = Armies.LineTroop("infantry", Math.Clamp(tier, 1, Troops.MaxTier), fac);
@@ -126,12 +120,29 @@ public sealed partial class Campaign
             for (int l = tier; Troops.Get(sup).Noble && l > 1;) sup = Armies.LineTroop(role2, --l, fac);
             AddBand(sup, rest);
         }
-        else // highwaymen
+        else
         {
-            int foot = Math.Max(Scaled(5), (int)(men * 0.7f));
-            AddBand(OutlawTroop(BrigandLine, tier), foot);
-            if (p.Lair || rng.Chance(0.55f))
-                AddBand(OutlawTroop(PoacherLine, Math.Max(2, tier - 1)), Math.Max(Scaled(3), men / 3));
+            // Each kind of band: its main men, then those who fill out what the main men cannot do.
+            var kinds = breed switch
+            {
+                "poachers" => new[] { (PoacherLine, 0.45f), (SnareLine, 0.3f), (BrigandLine, 0.25f) },
+                "reivers" => new[] { (ReiverLine, 0.45f), (MossLine, 0.3f), (HorseBowLine, 0.25f) },
+                "corsairs" => new[] { (CorsairLine, 0.45f), (DeckBowLine, 0.3f), (ThrowLine, 0.25f) },
+                "robbers" => new[] { (ReiverLine, 0.4f), (BlackFootLine, 0.35f), (HiredBowLine, 0.25f) },
+                _ => new[] { (BrigandLine, 0.45f), (HedgeLine, 0.25f), (SlingLine, 0.15f), (ReiverLine, 0.15f) },
+            };
+            int skill = breed == "robbers" ? Math.Max(4, tier) : tier, left = men;
+            // A kind too few to stand as a company stays home; the main men make up the number.
+            foreach (var (line, share) in kinds.Skip(1))
+            {
+                int n = (int)(men * share);
+                if (n < Scaled(3)) continue;
+                AddBand(OutlawTroop(line, skill), n);
+                left -= n;
+            }
+            AddBand(OutlawTroop(kinds[0].Item1, skill), Math.Max(Scaled(4), left));
+            p.Companies.Insert(0, p.Companies[^1]); // the main men lead the roll
+            p.Companies.RemoveAt(p.Companies.Count - 1);
         }
         if (!p.Lair) CunningFolk(p);
     }
