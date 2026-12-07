@@ -354,8 +354,9 @@ def horn(p, pts, radii, slot, grey=0.9, segs=5):
         for i in range(segs):
             j = (i + 1) % segs
             q = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
-            shade = (0.85 + 0.15 * k / len(pts)) * grey
-            p.poly(q, slot, tuple(c * shade for c in BONE) if slot == 0 else shade, sum(q, V(0, 0, 0)) / 4 - (pts[k] + pts[k + 1]) / 2)
+            tone = 0.85 + 0.15 * k / len(pts)
+            colour = shade(grey, tone) if isinstance(grey, tuple) else shade(BONE, tone * grey) if slot == 0 else tone * grey
+            p.poly(q, slot, colour, sum(q, V(0, 0, 0)) / 4 - (pts[k] + pts[k + 1]) / 2)
 
 
 def skull(p, c, r):
@@ -1157,12 +1158,113 @@ def shield_sun_kite():
     return p
 
 
+# ---------- tack for the ridden boar and bear (drawn over the beast's own body and head, in their space) ----------
+
+def skin(p, z, a, lift, cy):
+    """The beast's skin at station z, angle a from the top (about a spine at height cy)."""
+    d = V(math.sin(a), math.cos(a), 0)
+    hit = p.hull.ray_cast(V(0, cy, z) + d * 2, -d)[0]
+    return (hit if hit else V(0, cy, z) + d * 0.2) + d * lift
+
+
+def wrap(out, base, z0, z1, a0, a1, lift, cy, slot, grey, n=10, rows=2):
+    """A piece of leather or cloth lying on the skin."""
+    for i in range(n):
+        for j in range(rows):
+            q = [skin(base, z0 + (z1 - z0) * (j + dj) / rows, a0 + (a1 - a0) * (i + di) / n, lift, cy) for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1))]
+            mid = a0 + (a1 - a0) * (i + 0.5) / n
+            out.poly(q, slot, shade(grey, 1.0 if (i + j) % 2 else 0.9), V(math.sin(mid), math.cos(mid), 0))
+
+
+def stud(out, base, z, a, lift, cy, r, slot, tall=0.0):
+    d = V(math.sin(a), math.cos(a), 0)
+    c = skin(base, z, a, lift, cy)
+    if tall:
+        horn(out, [c, c + d * tall], [r, 0.002], slot, 1.0, 4)
+    else:
+        disc(out, c, r, slot, 1.0, d, r * 0.6, 6)
+
+
+def body_tack(body, cy, girth_z, breast_z):
+    base, p = Part(body), Part()
+    wrap(p, base, -0.30, 0.20, -1.9, 1.9, 0.020, cy, CLOTH, 1.0, 14, 3)          # saddle cloth in the side's colour
+    for side in (-1, 1):
+        wrap(p, base, -0.30, 0.20, side * 1.72, side * 1.92, 0.030, cy, TRIM, 0.95, 1, 3)
+        for i in range(6):
+            z = -0.28 + i * 0.09
+            c = skin(base, z, side * 1.9, 0.03, cy)
+            p.sheet([c + V(0, 0, -0.03), c + V(0, 0, 0.03), c + V(side * 0.015, -0.10, 0)], TRIM, 0.9, V(side, 0, 0))
+    wrap(p, base, -0.20, 0.10, -0.85, 0.85, 0.055, cy, LEATHER, 1.0, 6, 2)       # the seat
+    for z, high in ((0.12, 0.14), (-0.23, 0.17)):                                # pommel and cantle
+        top = skin(base, z, 0, 0.05, cy).y
+        horn(p, [V(-0.13, top - 0.05, z), V(-0.07, top + high * 0.6, z), V(0.07, top + high * 0.6, z), V(0.13, top - 0.05, z)], [0.028, 0.034, 0.034, 0.028], LEATHER, 0.8, 5)
+    roll_y = skin(base, -0.36, 0, 0.07, cy).y
+    horn(p, [V(-0.24, roll_y - 0.04, -0.36), V(0, roll_y + 0.02, -0.36), V(0.24, roll_y - 0.04, -0.36)], [0.065, 0.08, 0.065], 0, FELT, 7)
+    for z in (girth_z, breast_z):
+        wrap(p, base, z - 0.035, z + 0.035, -math.pi, math.pi, 0.028, cy, LEATHER, 0.85, 18, 1)
+    for i in range(-3, 4):
+        stud(p, base, breast_z, i * 0.55, 0.04, cy, 0.034, BRASS)
+    return p
+
+
+def head_tack(head, cy, noseband_z, brow_z):
+    base, p = Part(head), Part()
+    for z in (noseband_z, brow_z):
+        wrap(p, base, z - 0.025, z + 0.025, -math.pi, math.pi, 0.016, cy, LEATHER, 0.8, 14, 1)
+    for side in (-1, 1):
+        wrap(p, base, brow_z, noseband_z, side * 1.35, side * 1.6, 0.018, cy, LEATHER, 0.8, 1, 4)
+        stud(p, base, noseband_z, side * 1.45, 0.025, cy, 0.04, BRASS)
+    return p
+
+
+def head_guard(head, cy, z0, z1):
+    base, p = Part(head), Part()
+    wrap(p, base, z0, z1, -0.8, 0.8, 0.032, cy, STEEL, 1.0, 5, 4)
+    for side in (-1, 1):
+        wrap(p, base, z0, z1, side * 0.80, side * 0.95, 0.040, cy, BRASS, 0.9, 1, 4)
+    for i in range(3):
+        stud(p, base, z0 + (z1 - z0) * (0.2 + i * 0.3), 0, 0.035, cy, 0.035, STEEL, tall=0.11 - i * 0.015)
+    return p
+
+
+def tack_boar():
+    return body_tack("boar_body", 0.10, 0.02, 0.34)
+
+
+def tack_boar_head():
+    return head_tack("boar_head", 0.02, 0.38, 0.10)
+
+
+def guard_boar():
+    return head_guard("boar_head", 0.02, 0.10, 0.46)
+
+
+def tack_bear():
+    return body_tack("bear_body", 0.18, -0.02, 0.38)
+
+
+def tack_bear_head():
+    p = head_tack("bear_head", 0.05, 0.34, 0.12)
+    base = Part("bear_head")
+    wrap(p, base, -0.08, 0.02, -math.pi, math.pi, 0.03, 0.05, LEATHER, 0.7, 16, 1)   # a spiked war collar
+    for i in range(-4, 5):
+        stud(p, base, -0.03, i * 0.5, 0.035, 0.05, 0.026, STEEL, tall=0.09)
+    return p
+
+
+def guard_bear():
+    return head_guard("bear_head", 0.05, 0.06, 0.40)
+
+
+TACK = [tack_boar, tack_boar_head, guard_boar, tack_bear, tack_bear_head, guard_bear]
+
+
 PEOPLES = [chest_quartered_surcoat, helm_lily_great, shield_notched, chest_half_plate, helm_burgonet, helm_feather_cap, shield_engraved,
            helm_wolf_fur, chest_silk_lamellar, chest_tug_lamellar, helm_veil_pot, chest_boarding_jack, shield_ship_pavise,
            helm_sun_slit, chest_scapular, shield_sun_kite, shield_tarn_kite, chest_plate_tarn, helm_austere_greathelm, emblem_star, chest_tarn_habit]
 
 
-PARTS = [*PEOPLES, skirt_scholar, uarm_scholar, farm_scholar, chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_turban, helm_glass_visor, shield_mirror, shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
+PARTS = [*TACK, *PEOPLES, skirt_scholar, uarm_scholar, farm_scholar, chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_turban, helm_glass_visor, shield_mirror, shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
          skirt_rags, skirt_rags_mail, chest_patched_gambeson, chest_patched_leather, chest_rusty_mail, chest_torn_tabard, chest_odd_plate, shld_rag_cloak,
          helm_sack_hood, helm_dented_pot, helm_half_visor, shield_plank, shield_cracked_kite]
 

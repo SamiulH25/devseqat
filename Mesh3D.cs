@@ -71,6 +71,9 @@ sealed partial class MeshKit3D
     public Vert[] WebSnare = Array.Empty<Vert>(), BannerPole = Array.Empty<Vert>();
     public Vert[][] Emblems = Array.Empty<Vert[]>();
     public Vert[] StarSun = Array.Empty<Vert>();
+    /// Tack for the ridden boar and bear (tools/blender/kit.py): on the body, on the head, and the head plate of the better riders.
+    public Vert[] BoarTack = Array.Empty<Vert>(), BoarHeadTack = Array.Empty<Vert>(), BoarGuard = Array.Empty<Vert>();
+    public Vert[] BearTack = Array.Empty<Vert>(), BearHeadTack = Array.Empty<Vert>(), BearGuard = Array.Empty<Vert>();
     public Vert[] HorseBody = Array.Empty<Vert>(), HorseBodyBarded = Array.Empty<Vert>(), HorseBodyHalf = Array.Empty<Vert>(), HorseBodyScale = Array.Empty<Vert>(), HorseBodyFur = Array.Empty<Vert>();
     public Vert[] HorseNeck = Array.Empty<Vert>(), HorseNeckBarded = Array.Empty<Vert>(), HorseNeckScale = Array.Empty<Vert>();
     public Vert[] HorseHead = Array.Empty<Vert>(), HorseHeadBarded = Array.Empty<Vert>(), HorseHeadScale = Array.Empty<Vert>();
@@ -217,6 +220,8 @@ sealed partial class MeshKit3D
         kit.Emblems[(int)Emblem.Fess] = kit.Get("emblem_fess");
         kit.Emblems[(int)Emblem.Sun] = kit.Get("emblem_sun");
         kit.StarSun = kit.Get("emblem_star");
+        kit.BoarTack = kit.Get("tack_boar"); kit.BoarHeadTack = kit.Get("tack_boar_head"); kit.BoarGuard = kit.Get("guard_boar");
+        kit.BearTack = kit.Get("tack_bear"); kit.BearHeadTack = kit.Get("tack_bear_head"); kit.BearGuard = kit.Get("guard_bear");
         kit.HorseBody = kit.Get("horse_body"); kit.HorseBodyBarded = kit.Get("horse_body_barded");
         kit.HorseBodyHalf = kit.Get("horse_body_half"); if (kit.HorseBodyHalf.Length == 0) kit.HorseBodyHalf = kit.HorseBodyBarded;
         kit.HorseBodyScale = kit.Get("horse_body_scale"); kit.HorseBodyFur = kit.Get("horse_body_fur");
