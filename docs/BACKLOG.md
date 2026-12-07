@@ -19,6 +19,7 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 
 | Plan | Open | Size | Notes |
 |---|---|---|---|
+| [`pre-demo/SUPERNATURAL.md`](pre-demo/SUPERNATURAL.md) | Being decided: monsters, magic, aura, lords and garrisons | huge | Owner, 2026-12-07. Nothing built |
 | [`pre-demo/BATTLEFIELDS.md`](pre-demo/BATTLEFIELDS.md) | BF6 (feature mixes per country, season on the ground) and the rest of BF8 (AI use of walls and lanes, auto-resolve edge) | medium | BF0-BF5, BF7 built 2026-12-05 on branch `battlefields`. Two questions answered by default in the plan |
 | [`pre-demo/THIRD_PERSON.md`](pre-demo/THIRD_PERSON.md) | TP0-TP6: captures, contact, weight, blow paths, camera, detail and saddle, soldiers | large | Built 2026-12-02; awaiting the owner's call. Left: crossbow span, javelin and lance paths; the Wayland-black anim sheet |
 | [`pre-demo/PATHS.md`](pre-demo/PATHS.md) | Aura and magic as paths: built; left: delete the old form files, balance passes, item and creator hooks | large | Built 2026-12-02 |
