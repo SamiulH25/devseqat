@@ -64,6 +64,16 @@
     }
   ],
   "gear": [
+    {"id": "patched_gambeson", "slot": "body", "kind": "padded", "name": "Patched Gambeson", "cost": 100, "look": "patched_gambeson", "legs": "cloth", "feet": "boots", "armor": 4, "speed": 0.15, "troop": true},
+    {"id": "patched_leather", "slot": "body", "kind": "leather", "name": "Patched Jerkin", "troop": true, "cost": 50, "look": "patched_leather", "armor": 2.5, "speed": 0.15},
+    {"id": "rusty_mail", "slot": "body", "kind": "mail", "name": "Rusted Mail", "cost": 180, "look": "rusty_mail", "legs": "mail", "feet": "boots", "armor": 6.5, "speed": 0, "troop": true},
+    {"id": "torn_tabard", "slot": "body", "kind": "scale", "name": "Torn Tabard", "cost": 230, "look": "torn_tabard", "legs": "cloth", "feet": "boots", "armor": 6, "troop": true},
+    {"id": "odd_plate", "slot": "body", "kind": "scale", "name": "Odd Breastplate", "troop": true, "cost": 440, "look": "odd_plate", "armor": 8.5, "speed": -0.1},
+    {"id": "sack_hood", "slot": "helm", "name": "Sack Hood", "troop": true, "cost": 10, "look": "sack_hood", "armor": 0.3},
+    {"id": "dented_pot", "slot": "helm", "name": "Dented Pot", "cost": 85, "look": "dented_pot", "armor": 1, "troop": true},
+    {"id": "half_visor", "slot": "helm", "name": "Half Visor", "cost": 150, "look": "half_visor", "armor": 2.5, "troop": true},
+    {"id": "plank", "slot": "shield", "name": "Plank Shield", "cost": 65, "look": "plank", "block": 0.54, "troop": true},
+    {"id": "cracked_kite", "slot": "shield", "name": "Cracked Shield", "cost": 220, "look": "cracked_kite", "block": 0.62, "troop": true},
     {
       "id": "worn_blade",
       "slot": "weapon",

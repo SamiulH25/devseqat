@@ -34,6 +34,9 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
 From the first pass: pack beast with a crew platform; knife and two-weapon poses; regional outlaw colours; Skar bodies
 and helms; Qadir glass kit; boar and bear tack; outlaw traits and regional weapon variants.
 
+Built: the tattered outlaw kit (`tools/blender/kit.py` -> `Data/meshes/kit.bin`), worn by the 43 outlaws of tier III and
+under. Each piece has exactly the numbers of the sound one it is made from. At Low quality it draws as that sound piece.
+
 New armour and equipment:
 
 | Who | Helm | Body | Shield and extras |
@@ -45,7 +48,6 @@ New armour and equipment:
 | Naryn | wolf-fur helm with neck guard | silk-backed lamellar; felt coat | bow case and quiver at the hip; horsehair standard |
 | Brinemere | broad-brimmed pot with chain veil | cork-and-leather boarding jack | tall pavise with a ship; coiled line and grapnel |
 | Tarn | closed helm with sun slit | grey scapular over plate | sun-boss kite; lantern and chain of office |
-| Outlaws | sack hood, dented pot, half a visor | patched gambeson, holed and rusted mail, one-shouldered plate, torn stolen tabard | split plank shield, cracked kite, rag wraps, ragged cloak |
 
 ## Left open
 

@@ -321,8 +321,17 @@ public sealed partial class SpriteSheet
         return c;
     }
 
+    /// shortcut: the tattered kit paints as the sound piece it is made from, until the 2D look (Low quality) matters.
+    static string Sound2D(string k) => k switch
+    {
+        "patched_gambeson" => "gambeson", "patched_leather" => "leather", "rusty_mail" => "mail", "torn_tabard" => "brigandine",
+        "odd_plate" => "coatofplates", "sack_hood" => "hood", "dented_pot" => "kettle", "half_visor" => "spangen",
+        "plank" => "round", "cracked_kite" => "heater", _ => k,
+    };
+
     Canvas Helm(string kind, string v)
     {
+        kind = Sound2D(kind);
         if (LoreHelm(kind, v) is { } loreH) return loreH;
         if (PeopleHelm(kind, v) is { } own) return own;
         switch (kind)
@@ -785,6 +794,7 @@ public sealed partial class SpriteSheet
 
     Canvas Torso(string body, string v)
     {
+        body = Sound2D(body);
         bool side = v == "s";
         var c = new Canvas(side ? 13 : 20, 23);
         Func<float, (float, float)> span = side ? SideSpan : TorsoSpan;
@@ -1116,6 +1126,7 @@ public sealed partial class SpriteSheet
 
     Canvas Sleeve(string body)
     {
+        body = Sound2D(body);
         if (LoreSleeve(body) is { } loreS) return loreS;
         if (PeopleSleeve(body) is { } own) return own;
         var c = new Canvas(8, 20);
@@ -1238,6 +1249,7 @@ public sealed partial class SpriteSheet
 
     Canvas Shield(string kind)
     {
+        kind = Sound2D(kind);
         if (LoreShield(kind) is { } loreSh) return loreSh;
         if (kind == "pavise")
         {

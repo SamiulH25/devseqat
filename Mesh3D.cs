@@ -186,11 +186,11 @@ sealed partial class MeshKit3D
         }
     }
 
-    /// Missiles and thrown gear made in Blender (tools/blender/war_assets.py), laid over the unit pack.
-    void ReadWar(string packPath)
+    /// Packs made in Blender and laid over the unit pack: missiles and thrown gear (war_assets.py), armour (kit.py).
+    void ReadExtra(string packPath, string file)
     {
-        string path = Path.Combine(Path.GetDirectoryName(packPath)!, "war.bin");
-        if (!File.Exists(path)) path = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", "war.bin");
+        string path = Path.Combine(Path.GetDirectoryName(packPath)!, file);
+        if (!File.Exists(path)) path = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", file);
         if (File.Exists(path)) ReadParts(path);
     }
 
@@ -198,7 +198,8 @@ sealed partial class MeshKit3D
     {
         var kit = new MeshKit3D();
         kit.ReadParts(path);
-        kit.ReadWar(path);
+        kit.ReadExtra(path, "war.bin");
+        kit.ReadExtra(path, "kit.bin");
         kit.ComposeWeapons(path);
         kit.Plume = kit.Get("plume"); kit.Cape = kit.Get("cape"); kit.Bow = kit.Get("weapon_bow");
         kit.Quiver = kit.Get("quiver"); kit.Arrow = kit.Get("weapon_arrow"); kit.Javelin = kit.Get("weapon_javelin");
@@ -448,9 +449,9 @@ sealed partial class MeshKit3D
         string shieldKey = look.Shield != "none" ? MapShield(look.Shield) : "";
         static byte LayerPat(string k) => k switch
         {
-            "chest_mail" or "chest_tarn_habit" or "shld_mail_aventail" or "skirt_mail" => PatMail,
+            "chest_mail" or "chest_rusty_mail" or "skirt_rags_mail" or "chest_tarn_habit" or "shld_mail_aventail" or "skirt_mail" => PatMail,
             "chest_lamellar" or "chest_scale" or "chest_jarl_scale" or "chest_lamellar_khan" or "chest_lacquered_lamellar" or "shld_lamellar" or "shld_scale" or "skirt_lamellar" or "skirt_scale" => PatScale,
-            "chest_tunic" or "chest_surcoat" or "chest_brigandine" or "chest_robe" or "chest_jubbah" or "chest_buffcoat" or "chest_oilskin" or "chest_slashed" or "chest_kazaghand" or "chest_corsair_vest" or "chest_reed_cloak" or "shld_collar_cloth" or "shld_cowl_cloth" or "shld_tarn_mantle" or "skirt_tunic" or "skirt_deel" or "skirt_kaftan" or "skirt_tabard" or "chest_gown" or "skirt_gown" => PatQuilt,
+            "skirt_rags" or "chest_patched_gambeson" or "chest_torn_tabard" or "shld_rag_cloak" or "chest_tunic" or "chest_surcoat" or "chest_brigandine" or "chest_robe" or "chest_jubbah" or "chest_buffcoat" or "chest_oilskin" or "chest_slashed" or "chest_kazaghand" or "chest_corsair_vest" or "chest_reed_cloak" or "shld_collar_cloth" or "shld_cowl_cloth" or "shld_tarn_mantle" or "skirt_tunic" or "skirt_deel" or "skirt_kaftan" or "skirt_tabard" or "chest_gown" or "skirt_gown" => PatQuilt,
             "chest_crag_plaid" => PatClothCheck,
             "chest_bear_pelt" or "shld_fur_mantle" or "shld_wolf_mantle" => PatFur,
             "chest_plate" or "chest_plate_fluted" or "chest_plate_dark" or "chest_plate_gilded" or "chest_breastplate" or "chest_mirror" or "chest_plate_lily" or "chest_plate_vespran" or "chest_plate_tarn" or "chest_plate_hollow" or "chest_mirror_qadir" or "chest_plate_lantern" or "chest_grey_plate" or "shld_gorget_steel" or "shld_pauldrons_steel" or "shld_pauldrons_gilded" or "shld_pauldrons_fluted" or "shld_pauldrons_dark" or "shld_pauldrons_lance" or "shld_pauldrons_hollow" or "skirt_fauld_steel" or "skirt_fauld_gilded" or "skirt_fauld_dark" or "skirt_fauld_long" or "skirt_tarn_scapular" or "skirt_fauld_hollow" => PatBrushed,
@@ -478,7 +479,7 @@ sealed partial class MeshKit3D
             Weapon = weaponKey.Length > 0 ? Get(weaponKey) : Array.Empty<Vert>(),
             Shield = shieldKey.Length > 0 ? Get(shieldKey) : Array.Empty<Vert>(),
             FullEnclosedHelm = helmKey is "helm_greathelm" or "helm_austere_greathelm" or "helm_greathelm_wings" or "helm_greathelm_sun" or "helm_greathelm_horns" or "helm_dragon" or "helm_armet" or "helm_bascinet" or "helm_lily_armet" or "helm_rose_sallet" or "helm_tarn_cowl" or "helm_hollow_crown" or "helm_sky_mask",
-            HoodOrCoif = helmKey is "helm_hood" or "helm_coif" or "helm_tarn_cowl",
+            HoodOrCoif = helmKey is "helm_sack_hood" or "helm_hood" or "helm_coif" or "helm_tarn_cowl",
             IsHumanFace = look.Face == "man",
             HasCape = look.Cape,
             HasPlume = look.Plume,
@@ -584,6 +585,11 @@ sealed partial class MeshKit3D
         "mariner_jerkin"    => ("chest_oilskin", "", "belt_leather", "skirt_tunic", false, 1, 0),
         "wolf_hide"         => ("chest_leather", "shld_fur_collar", "belt_cross_straps", "skirt_tunic", false, 3, 0),
         "fyrd_smock"        => ("chest_tunic", "", "belt_leather", "skirt_tunic", false, 1, 0),
+        "patched_gambeson"  => ("chest_patched_gambeson", "", "belt_leather", "skirt_rags", false, 0, 0),
+        "patched_leather"   => ("chest_patched_leather", "shld_rag_cloak", "belt_leather", "skirt_rags", false, 0, 0),
+        "rusty_mail"        => ("chest_rusty_mail", "", "belt_leather", "skirt_rags_mail", false, 0, 0),
+        "torn_tabard"       => ("chest_torn_tabard", "shld_rag_cloak", "belt_leather", "skirt_rags", false, 0, 0),
+        "odd_plate"         => ("chest_odd_plate", "", "belt_leather", "skirt_rags", false, 0, 0),
         "raider_hide"       => ("chest_leather", "shld_fur_collar", "belt_leather", "skirt_tunic", false, 3, 0),
         _                   => ("chest_tunic", "", "belt_leather", "skirt_tunic", false, 1, 0),
     };
@@ -592,7 +598,7 @@ sealed partial class MeshKit3D
     {
         "bones" => "bones",
         "plate" or "plate_fluted" or "plate_surcoat" or "plate_gilded" or "plate_fur" or "plate_dark" or "plate_lance" or "breastplate" or "splint" or "mirror" or "plate_lily" or "plate_vespran" or "plate_tarn" or "plate_hollow" or "plate_lantern" or "grey_plate_surcoat" => "plate",
-        "mail" or "mail_hauberk" or "coatofplates" or "brigandine" or "brigandine_gilded" or "mail_fur" or "lamellar" or "scale" or "scale_iron" or "lamellar_gilded" or "lamellar_dark" or "jarl_scale" or "mirror_qadir" or "lamellar_khan" or "tarn_habit" or "kazaghand" or "lacquered_lamellar" => "mail",
+        "rusty_mail" or "mail" or "mail_hauberk" or "coatofplates" or "brigandine" or "brigandine_gilded" or "mail_fur" or "lamellar" or "scale" or "scale_iron" or "lamellar_gilded" or "lamellar_dark" or "jarl_scale" or "mirror_qadir" or "lamellar_khan" or "tarn_habit" or "kazaghand" or "lacquered_lamellar" => "mail",
         _ => "cloth",
     };
 
@@ -624,6 +630,9 @@ sealed partial class MeshKit3D
             "cabasset" or "arsenal_pot" => "helm_cabasset",
             "cervelliere" => "helm_coif",
             "wool_coif" => "helm_hood",
+            "sack_hood" => "helm_sack_hood",
+            "dented_pot" => "helm_dented_pot",
+            "half_visor" => "helm_half_visor",
             "felt_bonnet" => "helm_brigand_hat",
             "sea_cap" => "helm_cap",
             "morion" => "helm_morion",
@@ -700,6 +709,8 @@ sealed partial class MeshKit3D
 
     static string MapShield(string sh) => sh switch
     {
+        "plank" => "shield_plank",
+        "cracked_kite" => "shield_cracked_kite",
         "lantern_pavise" => "shield_lantern_pavise",
         "tarn_kite" => "shield_tarn_kite",
         "sun_kalkan" => "shield_sun_kalkan",

@@ -6997,12 +6997,12 @@
       "cost": 11,
       "upgradeXp": 60,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "sack_hood",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "axe"
       }
     },
@@ -7019,12 +7019,12 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "sack_hood",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "axe"
       }
     },
@@ -7041,12 +7041,12 @@
       "cost": 45,
       "upgradeXp": 160,
       "look": {
-        "head": "kettle",
-        "body": "mail",
+        "head": "dented_pot",
+        "body": "rusty_mail",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "heater",
+        "shield": "cracked_kite",
         "weapon": "morningstar"
       }
     },
@@ -7106,8 +7106,8 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "sack_hood",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -7128,8 +7128,8 @@
       "cost": 52,
       "upgradeXp": 160,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "sack_hood",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -7193,8 +7193,8 @@
       "cost": 38,
       "upgradeXp": 100,
       "look": {
-        "head": "hood",
-        "body": "gambeson",
+        "head": "sack_hood",
+        "body": "patched_gambeson",
         "legs": "cloth",
         "feet": "ridingboots",
         "hands": "skin",
@@ -7217,11 +7217,11 @@
       "upgradeXp": 160,
       "look": {
         "head": "nasal",
-        "body": "mail",
+        "body": "rusty_mail",
         "legs": "cloth",
         "feet": "ridingboots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "spear"
       },
       "mount": "courser"
@@ -7289,7 +7289,7 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "falchion"
       }
     },
@@ -7307,11 +7307,11 @@
       "upgradeXp": 160,
       "look": {
         "head": "turban",
-        "body": "gambeson",
+        "body": "patched_gambeson",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "scimitar"
       }
     },
@@ -9619,8 +9619,8 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "sack_hood",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -9639,8 +9639,8 @@
       "cost": 44,
       "upgradeXp": 0,
       "look": {
-        "head": "kettle",
-        "body": "mail",
+        "head": "dented_pot",
+        "body": "rusty_mail",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
@@ -9661,8 +9661,8 @@
       "cost": 21,
       "upgradeXp": 100,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "sack_hood",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -9683,12 +9683,12 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "sack_hood",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "javelin"
       }
     },
@@ -9705,12 +9705,12 @@
       "cost": 44,
       "upgradeXp": 160,
       "look": {
-        "head": "hood",
-        "body": "mail",
+        "head": "sack_hood",
+        "body": "rusty_mail",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "net"
       }
     },
@@ -9727,8 +9727,8 @@
       "cost": 64,
       "upgradeXp": 160,
       "look": {
-        "head": "kettle",
-        "body": "mail",
+        "head": "dented_pot",
+        "body": "rusty_mail",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
@@ -9751,7 +9751,7 @@
       "upgradeXp": 160,
       "look": {
         "head": "nasal",
-        "body": "mail",
+        "body": "rusty_mail",
         "legs": "cloth",
         "feet": "ridingboots",
         "hands": "skin",
@@ -9774,11 +9774,11 @@
       "upgradeXp": 160,
       "look": {
         "head": "turban",
-        "body": "gambeson",
+        "body": "patched_gambeson",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "throwing_axe"
       }
     },
@@ -9796,7 +9796,7 @@
       "upgradeXp": 160,
       "look": {
         "head": "turban",
-        "body": "gambeson",
+        "body": "patched_gambeson",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -9860,11 +9860,11 @@
       "upgradeXp": 100,
       "look": {
         "head": "cap",
-        "body": "leather",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "sword"
       }
     },
@@ -9882,7 +9882,7 @@
       "upgradeXp": 160,
       "look": {
         "head": "cabasset",
-        "body": "brigandine",
+        "body": "torn_tabard",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -9924,7 +9924,7 @@
       "upgradeXp": 100,
       "look": {
         "head": "cap",
-        "body": "leather",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -9946,7 +9946,7 @@
       "upgradeXp": 160,
       "look": {
         "head": "cabasset",
-        "body": "brigandine",
+        "body": "torn_tabard",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -9988,7 +9988,7 @@
       "upgradeXp": 100,
       "look": {
         "head": "cap",
-        "body": "leather",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -10010,7 +10010,7 @@
       "upgradeXp": 160,
       "look": {
         "head": "cabasset",
-        "body": "brigandine",
+        "body": "torn_tabard",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -10032,7 +10032,7 @@
       "upgradeXp": 100,
       "look": {
         "head": "cap",
-        "body": "leather",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -10054,7 +10054,7 @@
       "upgradeXp": 160,
       "look": {
         "head": "cabasset",
-        "body": "brigandine",
+        "body": "torn_tabard",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -10100,7 +10100,7 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "axe"
       }
     },
@@ -10117,12 +10117,12 @@
       "cost": 46,
       "upgradeXp": 160,
       "look": {
-        "head": "spangen",
+        "head": "half_visor",
         "body": "gambeson_fur",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "axe_bearded"
       }
     },
@@ -10221,7 +10221,7 @@
       "cost": 46,
       "upgradeXp": 160,
       "look": {
-        "head": "spangen",
+        "head": "half_visor",
         "body": "gambeson_fur",
         "legs": "cloth",
         "feet": "boots",
@@ -10266,12 +10266,12 @@
       "cost": 64,
       "upgradeXp": 160,
       "look": {
-        "head": "spangen",
+        "head": "half_visor",
         "body": "gambeson_fur",
         "legs": "cloth",
         "feet": "ridingboots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "boar_spear"
       },
       "mount": "war_boar"
@@ -10511,7 +10511,7 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "falchion"
       }
     },
@@ -10707,7 +10707,7 @@
         "legs": "cloth",
         "feet": "ridingboots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "jarid"
       },
       "mount": "steppe_horse"
@@ -10730,7 +10730,7 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "spear"
       }
     },
@@ -10750,7 +10750,7 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "axe"
       }
     },
@@ -10878,7 +10878,7 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "spear"
       }
     },
@@ -10916,11 +10916,11 @@
       "upgradeXp": 100,
       "look": {
         "head": "wool_coif",
-        "body": "leather",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "mace"
       }
     },
@@ -10938,7 +10938,7 @@
       "upgradeXp": 160,
       "look": {
         "head": "coif",
-        "body": "gambeson",
+        "body": "patched_gambeson",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -10980,11 +10980,11 @@
       "upgradeXp": 100,
       "look": {
         "head": "wool_coif",
-        "body": "leather",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "sword"
       }
     },
@@ -11002,11 +11002,11 @@
       "upgradeXp": 160,
       "look": {
         "head": "coif",
-        "body": "gambeson",
+        "body": "patched_gambeson",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "heater",
+        "shield": "cracked_kite",
         "weapon": "sword_knightly"
       }
     },
@@ -11066,7 +11066,7 @@
       "upgradeXp": 100,
       "look": {
         "head": "wool_coif",
-        "body": "leather",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -11086,11 +11086,11 @@
       "upgradeXp": 160,
       "look": {
         "head": "coif",
-        "body": "gambeson",
+        "body": "patched_gambeson",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "plank",
         "weapon": "javelin"
       }
     },
@@ -11108,7 +11108,7 @@
       "upgradeXp": 100,
       "look": {
         "head": "wool_coif",
-        "body": "leather",
+        "body": "patched_leather",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -11128,7 +11128,7 @@
       "upgradeXp": 160,
       "look": {
         "head": "coif",
-        "body": "gambeson",
+        "body": "patched_gambeson",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
