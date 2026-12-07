@@ -599,7 +599,7 @@ public static partial class SelfTest
         Check(c.S.Factions.Count == Factions.All.Count && c.FactionsAtWar(0, 2) && c.FactionsAtWar(1, 4) && !c.FactionsAtWar(0, 1) && !c.FactionsAtWar(1, 2), $"{c.S.Factions.Count} realms; the Crown fights the Northmarch and the Compact the Khaganate, truces elsewhere");
         Check(Enumerable.Range(3, c.S.Factions.Count - 3).All(f => c.S.Parties.Any(p => p.Kind == PartyKind.Lord && p.Faction == f)), "the new realms raise lords");
         Check(c.S.Settlements.Where(s => s.Kind != SettlementKind.Village).All(s => s.Garrison.Count > 0), "every town and castle has a garrison");
-        Check(c.S.Parties.Where(p => p.Kind == PartyKind.Lord && p.Faction == 2).SelectMany(p => p.Companies).Any(co => co.Troop is "clansmen" or "axemen" or "huscarls" or "horse_archers"), "Northmarch lords field their own troops");
+        Check(c.S.Parties.Where(p => p.Kind == PartyKind.Lord && p.Faction == 2).SelectMany(p => p.Companies).Any(co => co.Troop is "clansmen" or "axemen" or "berserkers" or "steppe_bows"), "Northmarch lords field their own troops");
         // Your own siege, on paper: a strong company takes a castle and, as a sworn vassal (F5), holds it as its first fief.
         c.Captain.Fealty = true;
         var castle = c.S.Settlements.Where(s => s.Kind == SettlementKind.Castle && s.Faction == 2).OrderBy(s => Vector2.Distance(s.Pos, c.Player.Pos)).First();
@@ -1117,9 +1117,11 @@ public static partial class SelfTest
             var topAll = seen.Select(Troops.Get).Where(t => t.Tier == Troops.MaxTier).ToList();
             bool main = Factions.All.Any(f => f.Culture == cul.Id);
             Console.WriteLine($"culture {cul.Id}: {seen.Count} troops open from {cul.Root}, tier VI: {string.Join(", ", topOwn.Select(t => t.Id))}");
-            Check(topOwn.Count >= (main ? 3 : 1), $"{cul.Id} men can climb from {cul.Root} to tier VI lines of their own");
+            // A subculture's own troops stop at V (they are specialists); Skar fields no tier VI bows (barbarians, not archers).
+            if (main) Check(topOwn.Count >= 3, $"{cul.Id} men can climb from {cul.Root} to tier VI lines of their own");
             foreach (var role in new[] { "infantry", "archers", "horse" })
-                Check((main ? topOwn : topAll).Any(t => Rules.TroopRole(t.Id) == role), $"{cul.Id} has a tier VI {role} line");
+                if (!(role == "archers" && Factions.PeopleOf(cul.Id) == "northern"))
+                    Check((main ? topOwn : topAll).Any(t => Rules.TroopRole(t.Id) == role), $"{cul.Id} has a tier VI {role} line");
         }
         // A realm's own people: its culture, or on the drawn map one of its subcultures (whose kin is the realm's; WM5).
         static bool OwnPeople(int f, string culture) => Factions.PeopleOf(culture) == Factions.CultureOf(f);
@@ -2244,7 +2246,7 @@ public static partial class SelfTest
         Check(!c.CanEnterLine(c.Player, co, "brevon_lancers", "knights", out string why) && why.Contains("NOBLE"), "lancers cannot drill into knights");
         Check(!c.CanEnterLine(c.Player, co, "ironguard", "paladins", out _), "ironguard cannot drill into paladins");
         Check(c.CanEnterLine(c.Player, co, "brevon_fyrd", "manor_foot", out _), "levies still become shieldmen");
-        Check(c.CanEnterLine(c.Player, co, "paladins", "royal_crusaders", out _) || !Troops.Get("royal_crusaders").Noble, "a noble troop trains up the noble line");
+        Check(c.CanEnterLine(c.Player, co, "paladins", "crown_maulers", out _) || !Troops.Get("crown_maulers").Noble, "a noble troop trains up the noble line");
         // Everything XP can reach from the commoner roots without crossing the gate is common.
         var seen = new HashSet<string>(); var todo = new Stack<string>(new[] { "brevon_fyrd", "clansmen" });
         while (todo.Count > 0)

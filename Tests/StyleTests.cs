@@ -56,11 +56,11 @@ public static partial class SelfTest
     /// D2: a shield bash shoves and staggers a man; a lance and a close bolt throw him back.
     static void KnockThrowsBack()
     {
-        var (b, a, foes) = StyleScene("longship_huscarls", new Vector2(0, 1.3f));
+        var (b, a, foes) = StyleScene("fjord_veterans", new Vector2(0, 1.3f));
         a.Blows = 3; // his third blow: a bash
         b.Hit(a, foes[0], 10, false);
         Check(foes[0].Pos.Y > 1.4f && foes[0].Action == UnitAction.Stagger, $"a shield bash shoves a man ({foes[0].Pos.Y - 1.3f:0.00} m) and staggers him");
-        (b, a, foes) = StyleScene("longship_huscarls", new Vector2(0, 1.3f));
+        (b, a, foes) = StyleScene("fjord_veterans", new Vector2(0, 1.3f));
         a.Blows = 2;
         b.Hit(a, foes[0], 10, false);
         Check(foes[0].Pos.Y < 1.35f, "the blows between bashes do not");
@@ -71,7 +71,7 @@ public static partial class SelfTest
         Check(foes[0].Pos.Y > 3.5f || foes[0].Dead, "a lance rides a man down");
         Check(foes[1].Hp < behind, "and the horse tramples the man behind");
 
-        (b, a, foes) = StyleScene("guild_sharpshooters", new Vector2(0, 12));
+        (b, a, foes) = StyleScene("fortress_bolters", new Vector2(0, 12));
         b.Hit(a, foes[0], 5, true);
         Check(foes[0].Pos.Y > 12.4f, "a close bolt punches a man back");
     }
@@ -99,7 +99,7 @@ public static partial class SelfTest
             {
                 var b = Battle.Empty(940 + seed);
                 var sa = b.AddSquad(0, axes, 16, new(0, -12), 8, Vector2.UnitY);
-                var sb = b.AddSquad(1, Troops.Get("citadel_sentinels"), 16, new(0, 12), 8, -Vector2.UnitY);
+                var sb = b.AddSquad(1, Troops.Get("iron_legionaries"), 16, new(0, 12), 8, -Vector2.UnitY);
                 sa.Order = sb.Order = Order.Charge;
                 sa.Target = sb; sb.Target = sa;
                 for (int i = 0; i < 25 * 60; i++) b.Update(1 / 60f);
@@ -116,7 +116,7 @@ public static partial class SelfTest
     /// tier IV-VI foes, three seeds (score: own men standing plus foes out of the fight, dead or running; one man's slack for the dice).
     static void StylesOnlyAdd()
     {
-        foreach (var (troop, foe) in new[] { ("iron_thanes", "iron_legionaries"), ("valhalla_reavers", "citadel_sentinels"), ("grand_blademasters", "citadel_sentinels"),
+        foreach (var (troop, foe) in new[] { ("iron_thanes", "iron_legionaries"), ("valhalla_reavers", "iron_legionaries"), ("grand_blademasters", "iron_legionaries"),
                      ("grand_phalanx", "grand_phalanx"), ("paladin_knights", "paladin_knights"), ("dragon_glaives", "iron_legionaries"), ("emir_mamluks", "storm_riders") })
         {
             float Score(UnitType t)

@@ -41,7 +41,7 @@ public static partial class SelfTest
     /// Two companies at blows near the captain keep their fighting distance: nobody is shoved into his foe (BattleSpacing.cs).
     static void KeepsDistance()
     {
-        foreach (string troop in new[] { "manor_foot", "men_at_arms", "citadel_sentinels" })
+        foreach (string troop in new[] { "manor_foot", "men_at_arms", "iron_legionaries" })
         {
             var b = Battle.Empty(7);
             b.Player.Pos = new(0, -17); // within 18 m of the lines: full swings and attack steps
@@ -117,7 +117,7 @@ public static partial class SelfTest
     {
         var b = Battle.Empty(47);
         Unit One(string id) => b.AddSquad(0, Troops.Get(id), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
-        var low = One("manor_foot"); var high = One("citadel_sentinels");
+        var low = One("manor_foot"); var high = One("iron_legionaries");
         float Mean(Unit u) => Enumerable.Range(0, 400).Average(_ => b.SwingPause(u));
         float l = Mean(low), h = Mean(high);
         Console.WriteLine($"  pace: pause between blows, {low.Type.Id} (Arms {low.Type.Skills.Arms:0}) {l:0.00} s, {high.Type.Id} (Arms {high.Type.Skills.Arms:0}) {h:0.00} s");

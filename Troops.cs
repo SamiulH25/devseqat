@@ -9,6 +9,9 @@ public static class Troops
     public const string FileName = "Data/troops.json";
     public const int MaxTier = 6;
     static Dictionary<string, UnitType>? troops;
+    static Dictionary<string, string> former = new();
+    /// The troop that took over from one that was cut ("was" in troops.json), else the id as given.
+    public static string Resolve(string id) { Load(); return former.GetValueOrDefault(id, id); }
     static Dictionary<string, Mount>? mounts;
 
     public static IReadOnlyCollection<UnitType> All { get { Load(); return troops!.Values; } }
@@ -35,6 +38,7 @@ public static class Troops
         public string Id = "", Name = "", Class = "Infantry", Culture = "common", Breed = "", Order = "", Stock = "common";
         public string? Mount;
         public int Tier, Cost, UpgradeXp, Ammo;
+        public string[] Was = Array.Empty<string>();
         public string[] UpgradesTo = Array.Empty<string>();
         public float Hp, Damage, Armor, Reach, Windup, Recover, Speed, Block, Range, VsMounted = 1, VsMonster = 1, Pierce, Reload = 1, Size = 1, Drill = -1;
         public string[] Traits = Array.Empty<string>();
@@ -73,6 +77,7 @@ public static class Troops
         if (troops != null) return;
         var opts = new JsonSerializerOptions { IncludeFields = true, PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
         var file = JsonSerializer.Deserialize<FileDto>(File.ReadAllText(Path()), opts)!;
+        former = file.Troops.SelectMany(d => d.Was.Select(w => (w, d.Id))).ToDictionary(x => x.w, x => x.Id);
         mounts = file.Mounts.ToDictionary(m => m.Id, m => new Mount(m.Id, m.Name, m.Hp, m.Trot, m.Gallop, m.Accel, m.TurnRate, m.Barding));
         troops = new Dictionary<string, UnitType>();
         foreach (var d in file.Troops)

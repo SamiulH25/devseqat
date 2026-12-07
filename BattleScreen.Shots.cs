@@ -80,7 +80,7 @@ partial class BattleScreen
                 zoom = 7.5f; camPitch = 0.08f; camFocus = new Vector2(-31f, 0.6f);
                 pendingShot = "gallery-side-close"; shotIndex++; break;
             case 17 when pendingShot == null:
-                Gallery(new[] { "clansmen", "axemen", "huscarls", "greatswords", "crossbowmen", "horse_archers" }, 4);
+                Gallery(new[] { "clansmen", "axemen", "berserkers", "greatswords", "crossbowmen", "steppe_bows" }, 4);
                 shotFrames = 0; shotIndex++; break;
             case 18 when shotFrames > 20:
                 pendingShot = "gallery-north"; shotIndex++; break;
@@ -558,15 +558,15 @@ partial class BattleScreen
     static readonly (string Name, int Palette, string[] Troops)[] RosterShots =
     {
         ("recruits", 0, new[] { "town_crossbows", "crown_squires", "commons_bowmen", "hobilars", "hunters", "fell_riders", "herd_boys", "herd_riders", "militia_crossbows", "light_horse" }),
-        ("sunward-branches", 5, new[] { "slingers", "storm_slingers", "camel_scouts", "camel_guard", "naffatun", "sun_fire", "dervishes", "sword_dancers" }),
-        ("steppe-league-branches", 6, new[] { "steppe_lancers", "khans_lancers", "wolf_runners", "noyan_guard", "marines", "admirals_guard", "lagoon_wall", "captains_of_fortune" }),
-        ("order-wild-branches", 8, new[] { "pilgrim_bows", "pilgrim_riders", "hammer_brothers", "hammers_of_the_sun", "chapter_turcopoles", "goblin_warlord", "wight", "death_knight" }),
+        ("sunward-branches", 5, new[] { "slingers", "oasis_bows", "camel_scouts", "camel_guard", "naffatun", "sun_fire", "jandars", "emir_guard" }),
+        ("steppe-league-branches", 6, new[] { "steppe_lancers", "khans_lancers", "kheshig_riders", "noyan_guard", "canal_guards", "doge_guard", "captains_of_fortune", "captains_of_fortune" }),
+        ("order-wild-branches", 8, new[] { "pilgrim_bows", "pilgrim_riders", "hammer_brothers", "hammers_of_the_sun", "sun_knights", "goblin_warlord", "wight", "death_knight" }),
     };
 
     static readonly (string Name, int Palette, string[] Troops)[] NewRealms =
     {
-        ("sunward", 5, new[] { "sun_javelins", "ghazis", "jandars", "emir_guard", "sand_archers", "falcon_eyes", "desert_riders", "mamluks", "emir_mamluks" }),
-        ("khaganate", 6, new[] { "yurt_guards", "torguud", "noyan_guard", "grass_spears", "sky_spears", "steppe_archers", "steppe_bows", "kheshig", "khan_guard" }),
+        ("sunward", 5, new[] { "sun_javelins", "ghazis", "jandars", "emir_guard", "sand_archers", "falcon_eyes", "desert_riders", "faris_riders", "emir_mamluks" }),
+        ("khaganate", 6, new[] { "yurt_guards", "torguud", "noyan_guard", "grass_spears", "sky_spears", "steppe_archers", "steppe_bows", "kheshig", "storm_riders" }),
         ("saltmarsh", 7, new[] { "canal_guards", "brigandiers", "doge_guard", "league_pikes", "league_crossbows", "pavisiers", "doge_arbalesters", "stradiots", "doge_lances" }),
         ("order", 8, new[] { "order_sergeants", "ashen_brothers", "sun_templars", "order_spears", "pilgrim_guard", "order_crossbows", "sun_arbalests", "order_riders", "ashen_knights" }),
     };
@@ -666,8 +666,8 @@ partial class BattleScreen
         Swing("halberdiers", AttackDir.Overhead, UnitAction.Windup, 0.05f);
         Swing("halberdiers", AttackDir.Overhead, UnitAction.Recover, 0.85f);
         Swing("dune_spears", AttackDir.Overhead, UnitAction.Recover, 0.85f);
-        Swing("mamluks", AttackDir.Thrust, UnitAction.Windup, 0.1f);
-        Swing("mamluks", AttackDir.Thrust, UnitAction.Recover, 0.85f);
+        Swing("faris_riders", AttackDir.Thrust, UnitAction.Windup, 0.1f);
+        Swing("faris_riders", AttackDir.Thrust, UnitAction.Recover, 0.85f);
     }
 
     /// Sheet 4: crossbows, casters, javelins and slings (A3).
@@ -742,7 +742,7 @@ partial class BattleScreen
         AtEase("men_at_arms", 3);
         var w = add("men_at_arms", 0); w.HitFlash = 0.09f; w.HitFrom = w.Pos + new Vector2(MathF.Sin(w.Facing), -MathF.Cos(w.Facing)) * 2; // struck from his left
         w = add("men_at_arms", 0); w.ThrownAt = b.Time - 0.25f; // his horse fell under him
-        w = add("horse_archers", 0); w.Ammo = 10; w.EnemyDist = 20; w.Cooldown = 0.05f; w.Facing = w.ViewFacing = w.Heading + 2.6f; // a shot back over the tail
+        w = add("steppe_bows", 0); w.Ammo = 10; w.EnemyDist = 20; w.Cooldown = 0.05f; w.Facing = w.ViewFacing = w.Heading + 2.6f; // a shot back over the tail
         w = add("knights", 0); // a horse pawing the ground
         for (int i = 1000; i < 100000; i++) if (Puppet.HorseIdle(Ease.Hash(i), b.Time) is (2, > 0.05f and < 0.09f)) { w.Index = i; break; }
         foreach (var (fall, k) in new[] { (Ironfield.Fall.Cut, 0.5f), (Ironfield.Fall.Thrust, 0.6f), (Ironfield.Fall.Flung, 0.5f), (Ironfield.Fall.Saddle, 0.5f) })

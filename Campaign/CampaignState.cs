@@ -882,7 +882,7 @@ public sealed class CampaignState
     {
         if (id == "" || Troops.Has(id)) return id;
         string cul = culture != "" && culture != Ironfield.Factions.Common ? culture : "azure";
-        return id switch
+        return Troops.Resolve(id switch
         {
             "levies" => Ironfield.Factions.Root(cul),
             "shieldmen" => "manor_foot",
@@ -895,7 +895,7 @@ public sealed class CampaignState
             "esquires" => Ironfield.Factions.NobleFoot(cul),
             "mounted_esquires" => Ironfield.Factions.NobleHorse(cul),
             _ => id,
-        };
+        });
     }
 
     static void MigrateLegacyTroops(CampaignState s)

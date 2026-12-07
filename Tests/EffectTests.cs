@@ -38,10 +38,10 @@ public static partial class SelfTest
             for (int i = 0; i < 3; i++)
                 Check(Battle.PassiveWeight(tier + 1, i) >= Battle.PassiveWeight(tier, i), $"passive {i} is no weaker at tier {tier + 1} than at {tier}");
         Check(Troops.All.Where(t => t.Culture == "order" && t.Tier == 6).All(t => t.Passives.Contains("zeal")), "the Order's tier VI troops carry Zeal");
-        foreach (var (troop, sig) in new[] { ("thane_champions", "battle_fury"), ("iron_legionaries", "testudo"), ("grand_blademasters", "headsmen"), ("emir_guard", "whirlwind"),
+        foreach (var (troop, sig) in new[] { ("valhalla_reavers", "battle_fury"), ("iron_legionaries", "testudo"), ("grand_blademasters", "headsmen"), ("emir_guard", "whirlwind"),
                      ("kheshig", "ghost_riders"), ("doge_arbalesters", "paid_in_full") })
             Check(Troops.Get(troop).Passives.Contains(sig), $"{Troops.Get(troop).Name} carry their culture's signature, {Effects.Get(sig).Name}");
-        Check(!Troops.Get("paladin_knights").Passives.Contains("testudo") && !Troops.Get("highland_marksmen").Passives.Contains("battle_fury"), "a signature only goes where it fits (no testudo on horseback, no fury for archers)");
+        Check(!Troops.Get("paladin_knights").Passives.Contains("testudo") && !Troops.Get("taiga_rangers").Passives.Contains("battle_fury"), "a signature only goes where it fits (no testudo on horseback, no fury for archers)");
         Console.WriteLine($"effects: {Troops.All.Count(t => t.Passives.Length > 0)} troops with passive traits");
     }
 
@@ -108,7 +108,7 @@ public static partial class SelfTest
         // Battle fury: the same blow is harder once half the company has fallen.
         float Fury(int alive)
         {
-            var (b, a, foes) = StyleScene("thane_champions", new Vector2(0, 1.3f));
+            var (b, a, foes) = StyleScene("valhalla_reavers", new Vector2(0, 1.3f));
             a.Squad!.StartCount = 20;
             a.Squad.Alive = alive;
             float hp = foes[0].Hp = 999;
@@ -155,7 +155,7 @@ public static partial class SelfTest
     /// (20 against 30 close foes, three seeds; score as StylesOnlyAdd).
     static void PassivesOnlyAdd()
     {
-        foreach (var (troop, foe) in new[] { ("iron_thanes", "iron_legionaries"), ("valhalla_reavers", "citadel_sentinels"), ("grand_phalanx", "grand_phalanx"),
+        foreach (var (troop, foe) in new[] { ("iron_thanes", "iron_legionaries"), ("valhalla_reavers", "iron_legionaries"), ("grand_phalanx", "grand_phalanx"),
                      ("paladin_knights", "paladin_knights"), ("dragon_glaives", "iron_legionaries") })
         {
             float Score(UnitType t)

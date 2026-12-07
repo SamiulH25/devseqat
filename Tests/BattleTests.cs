@@ -54,7 +54,7 @@ public static partial class SelfTest
         Check(Puppet.PoseOf(two, 1, 0.5f).TwoHand, "a greatsword is held in both hands");
         Check(!Puppet.PoseOf(b.AddSquad(0, Troops.Get("dune_spears"), 1, new Vector2(6, 0), 1, Vector2.UnitY).Units[0], 1, 0.5f).TwoHand,
             "a spear with a shield is held in one hand");
-        var rider = b.AddSquad(0, Troops.Get("mamluks"), 1, new Vector2(8, 0), 1, Vector2.UnitY).Units[0];
+        var rider = b.AddSquad(0, Troops.Get("faris_riders"), 1, new Vector2(8, 0), 1, Vector2.UnitY).Units[0];
         rider.Action = UnitAction.Recover; rider.Swing = AttackDir.Thrust; rider.ActionTimer = rider.Type.Recover * 0.8f;
         Check(Puppet.PoseOf(rider, 1, 0.2f).WeapB < 0, "a sword in the saddle cuts down, it does not thrust");
         var xbow = b.AddSquad(0, Troops.Get("crossbowmen"), 1, new Vector2(10, 0), 1, Vector2.UnitY).Units[0];
@@ -917,7 +917,7 @@ public static partial class SelfTest
         h0 = knight.Hp; b.Hit(bow, knight, bow.Type.Damage, true); float arrow = h0 - knight.Hp;
         Check(bolt > arrow * 2, $"a bolt punches through armour an arrow cannot ({bolt:0} vs {arrow:0})");
         var c = Battle.Empty(12);
-        var ha = c.AddSquad(0, Troops.Get("horse_archers"), 6, new(0, -10), 6, Vector2.UnitY);
+        var ha = c.AddSquad(0, Troops.Get("steppe_bows"), 6, new(0, -10), 6, Vector2.UnitY);
         ha.Order = Order.Charge;
         c.AddSquad(1, UnitType.Shieldman, 12, new(0, 15), 6, -Vector2.UnitY);
         Run(c, 12);
@@ -2896,7 +2896,7 @@ public static partial class SelfTest
 
         // 2. Crush weapon (axe/mace) deals 1.6x posture damage vs shield and triggers Guard Break at 0 stamina.
         var b2 = Battle.Empty(22);
-        var axe = Troops.Get("huscarls").Clone(); axe.Leader = true;
+        var axe = Troops.Get("berserkers").Clone(); axe.Leader = true;
         b2.Player.Type = axe; b2.Player.Horse = null; b2.Player.Pos = Vector2.Zero; b2.Player.Facing = 0;
         var sh = b2.AddSquad(1, UnitType.Shieldman, 1, new Vector2(1.4f, 0), 1, -Vector2.UnitX).Units[0];
         sh.Facing = MathF.PI; sh.Action = UnitAction.Block; sh.ActionTimer = 0.5f; sh.GuardDir = AttackDir.Overhead; sh.BlockStart = -1f;
