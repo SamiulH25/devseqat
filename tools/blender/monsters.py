@@ -84,9 +84,9 @@ def cap(a, b, ra, rb, slot=SKIN, tone=1.0):
     return (V(*a), V(*b), ra, rb, slot, tone)
 
 
-def eye(p, x, y, z, w=0.017, h=0.011, lit=True):
+def eye(p, x, y, z, w=0.017, h=0.011, lit=True, socket=DARK):
     """A lit eye in a dark socket: two flat lozenges, so they stay sharp at a few pixels."""
-    for dz, s, slot, grey in ((0, 1.7, DARK, 0.25), (0.006, 1.0, TRIM, 1.0)):
+    for dz, s, slot, grey in ((0, 1.7, socket, 0.25), (0.006, 1.0, TRIM, 1.0)):
         if slot == TRIM and not lit:
             continue
         c = V(x, y, z + dz)
@@ -241,6 +241,123 @@ def chest_draug():
 PARTS = [head_goblin, chest_kob, uarm_kob, farm_kob, thigh_kob, shin_kob, head_skull, head_ghoul, chest_draug]
 
 
+# ---------- the great brutes (giants; the troll borrows the limbs): skin 11, hide and hair 12, bone 0 ----------
+
+SKINB, PELT = 11, 12
+
+
+def brute_body():
+    p = Part()
+    blobs = [cap((-0.10, 0.02, 0), (0.10, 0.02, 0), 0.20, 0.20, SKINB),                              # hips
+             cap((0, 0.12, 0.07), (0, 0.24, 0.08), 0.24, 0.23, SKINB, 1.05),                         # belly
+             cap((0, 0.28, -0.02), (0, 0.56, -0.02), 0.22, 0.31, SKINB),
+             cap((-0.30, 0.74, -0.04), (0.30, 0.74, -0.04), 0.20, 0.20, SKINB),                      # shoulders
+             cap((0, 0.62, -0.16), (0, 0.84, -0.12), 0.24, 0.22, SKINB, 0.85),                       # the hump
+             cap((0, 0.74, -0.02), (0, 0.92, 0.04), 0.16, 0.12, SKINB),                              # no neck to speak of
+             cap((-0.30, 0.18, 0.0), (0.30, 0.18, 0.0), 0.055, 0.055, PELT, 0.7),
+             cap((-0.16, -0.01, 0.0), (0.16, -0.01, 0.0), 0.205, 0.205, PELT, 0.8)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.22, 0.60, 0.17), (sx * 0.03, 0.56, 0.22), 0.13, 0.12, SKINB, 1.05),    # slabs of breast
+                  cap((sx * 0.10, 0.44, 0.17), (sx * 0.09, 0.30, 0.21), 0.075, 0.07, SKINB),         # belly muscle
+                  cap((sx * 0.40, 0.76, -0.04), (sx * 0.48, 0.66, -0.04), 0.17, 0.12, SKINB)]
+    sculpt(p, blobs, 1300, voxel=0.028, shade=0.95, mottle=0.1)
+    for i in range(14):                                                                              # a skirt of ragged hide
+        a0, a1 = i * math.tau / 14, (i + 1) * math.tau / 14
+        drop = -0.30 - 0.14 * (0.5 + noise.noise(V(i * 1.9, 0.7, 0)))
+        top = [V(math.sin(a) * 0.37, 0.05, math.cos(a) * 0.22) for a in (a0, a1)]
+        low = [V(math.sin(a) * 0.40, drop + 0.10 * (k % 2), math.cos(a) * 0.27) for k, a in enumerate((a0, a1))]
+        p.poly([top[0], top[1], low[1], low[0]], PELT, 0.75 + 0.2 * (i % 2), top[0] - V(0, top[0].y, 0))
+    spikes(p, [(V(x, y, -0.30), V(x, 0.3, -1)) for x in (-0.14, 0.0, 0.14) for y in (0.72, 0.86)], 0.18, 0.07, PELT, V(0, -0.8, 0))
+    return p
+
+
+def brute_head():
+    p = Part()
+    blobs = [ball(0, 0.07, -0.02, 0.155, SKINB),
+             cap((-0.11, 0.115, 0.105), (0.11, 0.115, 0.105), 0.055, 0.055, SKINB, 0.9),             # a shelf of a brow
+             cap((0, 0.07, 0.13), (0, 0.005, 0.185), 0.040, 0.052, SKINB),                           # flat nose
+             cap((-0.09, -0.07, 0.085), (0.09, -0.07, 0.085), 0.072, 0.072, SKINB, 0.95),            # the jaw juts
+             cap((0, -0.09, 0.03), (0, -0.10, 0.12), 0.09, 0.07, SKINB)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.14, 0.04, -0.01), (sx * 0.235, 0.09, -0.04), 0.048, 0.022, SKINB),     # ears
+                  cap((sx * 0.10, 0.0, 0.09), (sx * 0.12, 0.04, 0.05), 0.052, 0.050, SKINB)]
+    sculpt(p, blobs, 700, voxel=0.013, shade=0.95, mottle=0.1)
+    for sx in (-1, 1):
+        eye(p, sx * 0.060, 0.056, 0.148, 0.020, 0.012, socket=PELT)
+        horn(p, [V(sx * 0.070, -0.055, 0.155), V(sx * 0.092, 0.005, 0.175), V(sx * 0.094, 0.040, 0.170)], [0.026, 0.017, 0.002], 0, 1.0, 5)
+    p.poly([V(-0.085, -0.038, 0.140), V(0, -0.046, 0.168), V(0.085, -0.038, 0.140), V(0, -0.062, 0.162)], PELT, 0.3, V(0, 0, 1))
+    for x in (-0.036, -0.012, 0.012, 0.036):
+        horn(p, [V(x, -0.062, 0.160), V(x, -0.036, 0.164)], [0.011, 0.005], 0, 0.85, 4)
+    spikes(p, [(V(x, 0.20, z), V(x * 4, 1, 0)) for x in (-0.06, 0.0, 0.06) for z in (-0.08, -0.01)], 0.16, 0.045, PELT, V(0, -0.2, -1.2))
+    for t in p.t:                                                                                   # heads read at a distance
+        t[0] = [v * 1.35 for v in t[0]]
+    return p
+
+
+def brute_arm():
+    p = limb_part([cap((0, 0.0, 0), (0, 0.36, 0), 0.145, 0.105, SKINB), cap((0, 0.30, 0.02), (0, 0.42, 0.02), 0.13, 0.12, SKINB),
+                   cap((0, 0.42, 0), (0, 0.86, 0), 0.105, 0.080, SKINB), cap((0, 0.56, 0.0), (0, 0.66, 0.0), 0.125, 0.12, SKINB),
+                   cap((0, 0.92, 0.01), (0, 1.0, 0.02), 0.105, 0.095, SKINB)], 0.55, 320, thick=1.0)
+    return p
+
+
+def brute_leg():
+    p = limb_part([cap((0, 0.0, 0), (0, 0.30, -0.02), 0.13, 0.135, SKINB), cap((0, 0.30, -0.02), (0, 0.86, 0), 0.135, 0.085, SKINB),
+                   cap((0, 0.93, 0.0), (0, 0.96, 0.17), 0.10, 0.085, SKINB)], 0.55, 320, thick=1.0)
+    for x in (-0.065, 0.0, 0.065):
+        horn(p, [V(x, 0.97, 0.22), V(x * 1.1, 1.0, 0.29)], [0.030, 0.003], 0, 0.9, 4)
+    return p
+
+
+# ---------- the werewolf: a wolf's head and a chest like a barrel on a man's frame ----------
+
+def werewolf_body():
+    p = Part()
+    blobs = [cap((-0.07, 0.02, 0), (0.07, 0.02, 0), 0.11, 0.11, SKINB),
+             cap((0, 0.08, 0.0), (0, 0.30, 0.0), 0.115, 0.13, SKINB),                                # a starved waist
+             cap((0, 0.38, -0.02), (0, 0.56, 0.0), 0.19, 0.26, SKINB),
+             cap((-0.24, 0.66, -0.04), (0.24, 0.66, -0.04), 0.15, 0.15, SKINB),
+             cap((0, 0.58, -0.14), (0, 0.80, -0.08), 0.19, 0.15, 12),                                # hunched, maned
+             cap((0, 0.66, 0.0), (0, 0.90, 0.06), 0.15, 0.10, 12)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.17, 0.52, 0.14), (sx * 0.03, 0.50, 0.18), 0.095, 0.09, SKINB, 1.1),
+                  cap((sx * 0.06, 0.34, 0.09), (sx * 0.05, 0.14, 0.10), 0.060, 0.050, SKINB, 1.05)]
+    sculpt(p, blobs, 900, voxel=0.022, shade=0.95, mottle=0.12)
+    spikes(p, [(V(x, y, z), V(x * 3, 0.5, -1)) for x in (-0.12, -0.04, 0.04, 0.12) for y, z in ((0.80, -0.19), (0.68, -0.27), (0.56, -0.24), (0.44, -0.18))], 0.20, 0.055, 12, V(0, -0.3, -0.8))
+    spikes(p, [(V(sx * 0.34, y, -0.05), V(sx, 0.2, 0)) for sx in (-1, 1) for y in (0.60, 0.72)], 0.16, 0.06, 12, V(0, -0.8, -0.3))
+    spikes(p, [(V(x, 0.74, 0.12), V(x, -0.2, 1)) for x in (-0.07, 0.0, 0.07)], 0.15, 0.05, 12, V(0, -1.2, 0))
+    return p
+
+
+def werewolf_head():
+    p = Part()
+    blobs = [ball(0, 0.04, 0.0, 0.14, SKINB), cap((0, 0.05, 0.08), (0, -0.01, 0.35), 0.088, 0.050, SKINB),
+             cap((0, -0.07, 0.06), (0, -0.17, 0.30), 0.065, 0.030, SKINB, 0.9),                      # jaw dropped
+             cap((-0.09, 0.10, 0.10), (0.09, 0.10, 0.10), 0.042, 0.042, 12),
+             cap((0, -0.02, -0.06), (0, -0.14, -0.08), 0.14, 0.12, 12)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.09, 0.13, -0.02), (sx * 0.17, 0.36, -0.08), 0.062, 0.006, 12),
+                  cap((sx * 0.11, -0.01, 0.05), (sx * 0.18, -0.07, -0.03), 0.062, 0.030, 12)]
+    sculpt(p, blobs, 700, voxel=0.013, shade=0.95, mottle=0.1)
+    horn(p, [V(0, 0.0, 0.37), V(0, -0.005, 0.425)], [0.040, 0.020], DARK, 0.6, 6)
+    p.poly([V(-0.062, -0.045, 0.10), V(0.062, -0.045, 0.10), V(0.030, -0.055, 0.34), V(-0.030, -0.055, 0.34)], DARK, 0.2, V(0, -1, 0.3))
+    for sx in (-1, 1):
+        eye(p, sx * 0.062, 0.072, 0.150, 0.024, 0.013)
+        horn(p, [V(sx * 0.042, -0.035, 0.31), V(sx * 0.046, -0.12, 0.325)], [0.018, 0.001], 0, 1.0, 4)
+        horn(p, [V(sx * 0.034, -0.15, 0.27), V(sx * 0.036, -0.09, 0.285)], [0.013, 0.001], 0, 0.95, 4)
+        horn(p, [V(sx * 0.055, -0.045, 0.20), V(sx * 0.057, -0.09, 0.205)], [0.010, 0.001], 0, 0.95, 4)
+    return p
+
+
+def werewolf_arm():
+    p = limb_part([cap((0, 0.0, 0), (0, 0.30, 0), 0.070, 0.088, SKINB), cap((0, 0.30, 0), (0, 0.84, 0), 0.088, 0.048, SKINB),
+                   cap((0, 0.88, 0.0), (0, 1.0, 0.01), 0.082, 0.075, 12)], 0.46, 280, thick=1.0)
+    spikes(p, [(V(sx * 0.05, 0.28, -0.06), V(sx * 0.4, 0, -1)) for sx in (-1, 1)], 0.16, 0.04, 12, V(0, 0.9, 0))
+    for x in (-0.055, -0.018, 0.018, 0.055):
+        horn(p, [V(x, 1.02, 0.03), V(x * 1.2, 1.14, 0.07), V(x * 1.3, 1.24, 0.06)], [0.022, 0.013, 0.001], 0, 1.0, 4)
+    return p
+
+
 # ---------- the wild wolf: one skinned mesh (Data/meshes/wolf_skinned.skin) on the bones SkinnedMesh3D animates ----------
 # The tag where a slot would be is the leg's bone (3..6) or TORSO. UVs point into wolf_tex.png (build_skinned_wolf.mjs).
 
@@ -334,8 +451,9 @@ def wolf_skin():
 
 def build():
     wolf_skin()
+    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm]
     built = {}
-    for fn in PARTS:
+    for fn in parts:
         built[fn.__name__] = fn()
         print(f"monster part {fn.__name__}: {len(built[fn.__name__].t)} tris")
     kit.write(os.path.join(ROOT, "Data", "meshes", "monsters.bin"), built)

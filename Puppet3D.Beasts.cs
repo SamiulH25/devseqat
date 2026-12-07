@@ -564,7 +564,7 @@ sealed partial class Puppet3D
         {
             var crown = kit.Get("helm_spangen_horns");
             if (crown.Length > 0)
-                EmitLocal(crown, headPos + new Vector3(0, 0.16f, -0.02f), Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, 1.38f, 1.38f, 1.38f);
+                EmitLocal(crown, headPos + new Vector3(0, 0.12f, -0.02f), Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, 1.38f, 1.38f, 1.38f);
         }
 
         // Massive 2-bone brute arms + gnarled tree-trunk club in right hand!

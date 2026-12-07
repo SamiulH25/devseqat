@@ -100,6 +100,9 @@ Golem (first of the new models, awaiting the user's judgement): wild troop `gole
 `tools/blender/kit.py`, drawn on the brute rig with its own parts and no weapon. Arrows do little (the skeleton's `bones`
 trait, so it also shares that hit sound). A few roam highlands, hills and badlands.
 
+Old monsters reworked (2026-12-07, `tools/blender/monsters.py`): Kobs, the dead, wolves, hill giants, werewolf.
+Still the old models: boars, bear, spiders, troll, Ettin, basilisk, sand wurm (flyers are out).
+
 ## Proposed, not yet agreed
 
 - Villagers' nicknames for each of the Underlain differ by realm.
