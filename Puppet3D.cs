@@ -421,6 +421,14 @@ sealed partial class Puppet3D
     /// Draw a unit (human, non-human, mounted, or beast) in full 3D. Returns false only for ascended dead spirit wisps.
     public bool TryDraw(Unit u, float ground, Look? preLook = null)
     {
+        bool drawn = DrawMan(u, ground, preLook);
+        if (u.Crew != null && !u.Dead && !u.Fled)
+            foreach (var m in u.Crew) DrawMan(m, ground + m.Deck * Scale, null);
+        return drawn;
+    }
+
+    bool DrawMan(Unit u, float ground, Look? preLook)
+    {
         if (u.Fled || u.Raised) return true;
         if (BattleScreen.ModelProtoMode > 0 && !ShadowOnly && !u.IsPlayer) { DrawModelProto(u, ground, BattleScreen.ModelProtoMode); return true; } // MODEL_PROTO (throwaway)
         var look = preLook ?? (ExactLook ? u.Type.Look : Variety.Of(u));

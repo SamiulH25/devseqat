@@ -404,6 +404,7 @@ public sealed partial class Battle
             Palette = Options.Palette[Math.Clamp(team, 0, 1)], Grit = GritOf(Units.Count), Mods = t.Mods };
         if (t.Mount != null) { u.Horse = t.Mount; u.HorseHp = t.Mount.Hp; } // horse stay in sieges (SE2)
         if (t.HasShield) { u.ShieldMaxHp = ShieldMaxHpOf(t); u.ShieldHp = u.ShieldMaxHp; }
+        if (u.Horse?.Deck > 0) { SeatCrew(u); anyCrew = true; }
         anyAura |= t.HasAura;
         if (t.Flying) { flyers = true; u.Altitude = FlyHigh; } // a wyvern takes the field on the wing
         if (t.Wild && t.Has("web")) u.Spit = 1.5f + Units.Count % 5 * 0.5f; // spiders find their range before they spit
@@ -474,6 +475,7 @@ public sealed partial class Battle
             float couchTarget = u.Couched ? 1f : 0f;
             if (u.CouchBlend != couchTarget) u.CouchBlend = Approach(u.CouchBlend, couchTarget, (u.Couched ? 1f / 0.28f : 1f / 0.32f) * dt);
             TickAction(u, dt);
+            if (u.Crew != null) UpdateCrew(u, dt);
             if (u.Pull > 0 && Time - u.PullHeld > 0.2f) u.Pull = 0; // lost his mark: the string goes slack
             Tire(u, dt);
             if (u.Type.Has("regen")) Regen(u, dt);

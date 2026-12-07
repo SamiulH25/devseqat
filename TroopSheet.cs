@@ -64,6 +64,7 @@ sealed partial class TroopSheet
         int pal = t.Culture == "wild" ? 5 : t.Culture == "bandit" ? 3 : Factions.All.FirstOrDefault(f => f.Culture == Factions.PeopleOf(t.Culture))?.Palette ?? 0;
         var u = new Unit { Index = 3, Palette = pal, Coat = 1, Type = t, Facing = Facing, ViewFacing = Facing, Heading = Facing, ViewHeading = Facing, EnemyDist = 2 };
         if (t.Mount != null) { u.Horse = t.Mount; u.HorseHp = t.Mount.Hp; }
+        Battle.SeatCrew(u);
         bool rider = u.Mounted;
         bool tall = Look.GripOf(t.Look.Weapon) is Grip.Pole or Grip.Lance;
         float fit = MathF.Max(1f, t.Size * (t.Flying ? 1.25f : 1.05f));

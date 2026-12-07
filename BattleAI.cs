@@ -164,7 +164,7 @@ public partial class Battle
             StartSwing(u, enemy);
 
         // Horse archers loose from the saddle at anything in range, whatever their order.
-        if (u.Ammo > 0 && enemy != null && s.FireAtWill && d > 5 && d < u.Type.Range && u.Cooldown <= 0 && u.Action == UnitAction.None)
+        if (u.Crew == null && u.Ammo > 0 && enemy != null && s.FireAtWill && d > 5 && d < u.Type.Range && u.Cooldown <= 0 && u.Action == UnitAction.None)
         {
             if (DrawAndShoot(u, enemy)) u.Cooldown *= 1.3f; // slower from horseback
         }

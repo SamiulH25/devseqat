@@ -277,6 +277,7 @@ partial class BattleScreen
         {
             u.ViewFacing += MathHelper.WrapAngle(u.Facing - u.ViewFacing) * turn;
             u.ViewHeading += MathHelper.WrapAngle(u.Heading - u.ViewHeading) * turn;
+            if (u.Crew != null) foreach (var m in u.Crew) m.ViewFacing += MathHelper.WrapAngle(m.Facing - m.ViewFacing) * turn;
         }
     }
 

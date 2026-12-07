@@ -471,7 +471,8 @@ public partial class Battle
         if (ranged && Wall != null && Wall.Inside(t.Pos) && !Wall.Inside(a.Pos) && Terrain.Height(t.Pos) > Terrain.Height(a.Pos) + 2) dmg *= 0.6f; // merlons
         if (ranged && Engines.Count > 0 && Sheltered(t)) dmg *= 0.25f; // under a ram's roof, behind a tower (BattleEngines.cs)
         // Melee/unaimed strikes may hit the horse; aimed projectiles already resolved horse vs rider by impact height.
-        if (t.Mounted && !directRider && rng.NextSingle() < (ranged ? 0.55f : a.Type.Class == UnitClass.Skirmisher ? 0.55f : 0.18f))
+        if (t.Mounted && !directRider && (!ranged && t.Horse!.Deck > 0 // nobody on foot reaches a driver that high: the beast takes the blow
+            || rng.NextSingle() < (ranged ? 0.55f : a.Type.Class == UnitClass.Skirmisher ? 0.55f : 0.18f)))
         {
             HitHorse(t, dmg * a.Type.VsMounted * (a.Squad?.Company?.VsMounted ?? 1) * (ranged ? HorseArrow : 1), a); // a horse carries many arrows before it falls
             return false;
@@ -1016,7 +1017,7 @@ public partial class Battle
         float se = elev + Gauss() * angSpread * 0.85f;
         float ce = MathF.Cos(se);
         var vel = new Vector3(MathF.Cos(sy) * ce * speed, MathF.Sin(se) * speed, MathF.Sin(sy) * ce * speed);
-        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.25f : 1.55f) + (u.Mounted ? u.Horse!.Lift : 0);
+        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.25f : 1.55f) + u.Deck;
         Arrows.Add(new Projectile
         {
             Pos = new(u.Pos.X, from, u.Pos.Y),
@@ -1046,7 +1047,7 @@ public partial class Battle
         aim += new Vector2(Gauss(), Gauss()) * d * 0.052f * tierSpread * spread * mountedPen * Weather.Spread;
         float time = MathF.Max(0.1f, Vector2.Distance(u.Pos, aim) / spd * (1f + Gauss() * 0.035f * tierSpread));
         var h = (aim - u.Pos) / time;
-        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.2f : 1.5f) + (u.Mounted ? u.Horse!.Lift : 0), land = Terrain.Height(aim) + (t?.Mounted == true ? 1.5f : 1.0f) + (t?.Altitude ?? 0); // up at a flyer
+        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.2f : 1.5f) + u.Deck, land = Terrain.Height(aim) + (t?.Mounted == true ? 1.5f : 1.0f) + (t?.Altitude ?? 0); // up at a flyer
         Arrows.Add(new Projectile
         {
             Pos = new(u.Pos.X, from, u.Pos.Y),
@@ -1080,21 +1081,23 @@ public partial class Battle
             float ground = Terrain.Height(flat);
             if (p.Pos.Y <= ground) { p.Pos.Y = ground; p.Stuck = 0; Burst(p); continue; }
             if (flyers && FlyerHit(flat, p.Pos.Y - ground, p.Shooter.Team) is Unit flier) { Hit(p.Shooter, flier, p.Damage, true); Arrows.RemoveAt(i); continue; } // a wyvern taken in the air
-            if (MathF.Min(prevY, p.Pos.Y) > ground + 2.9f) continue;
+            if (MathF.Min(prevY, p.Pos.Y) > ground + (anyCrew ? 4.6f : 2.9f)) continue;
             if (Covered(from, flat, p.Pos.Y - ground)) { p.Pos.Y = MathF.Max(ground, p.Pos.Y - 0.5f); p.Stuck = 0; continue; } // into a tree or a hedge
             var segMid = (from + flat) * 0.5f;
             float segSearch = Vector2.Distance(from, flat) * 0.5f + 1.2f;
             foreach (var t in Near(segMid, segSearch, nearArrow))
             {
                 if (t.Team == p.Shooter.Team || !t.Active) continue;
+                if (t.Crew != null && CrewHit(p, t, from, flat, prevY)) { Burst(p); Arrows.RemoveAt(i); break; }
                 float r = t.Mounted ? 0.8f : 0.42f;
                 if (DistToSegmentK(t.Pos, from, flat, out float hitK) > r) continue;
                 float hitH = MathHelper.Lerp(prevY, p.Pos.Y, hitK) - Terrain.Height(t.Pos);
-                float maxH = t.Mounted ? 2.85f : 2.08f;
+                float high = t.Mounted && t.Horse!.Deck > 0 ? t.Horse.Deck - 1.2f : 0; // a great beast and its driver stand taller
+                float maxH = (t.Mounted ? 2.85f : 2.08f) + high;
                 if (hitH < 0f || hitH > maxH) continue;
                 if (CutsArrow(t, p.Vel)) { p.Pos.Y = ground; p.Stuck = 0; break; } // a Transcendent's blade cuts it from the air (MA7)
                 // Height-based hit zones: low hits on cavalry strike the horse; high hits strike the head.
-                if (t.Mounted && hitH < 1.38f)
+                if (t.Mounted && hitH < 1.38f + high)
                 {
                     HitHorse(t, p.Damage * p.Shooter.Type.VsMounted * (p.Shooter.Squad?.Company?.VsMounted ?? 1f) * HorseArrow, p.Shooter);
                     Burst(p);
@@ -1102,7 +1105,7 @@ public partial class Battle
                     Arrows.RemoveAt(i);
                     break;
                 }
-                bool headshot = t.Mounted ? hitH >= 2.28f : hitH >= 1.50f;
+                bool headshot = t.Mounted ? hitH >= 2.28f + high : hitH >= 1.50f;
                 float shotDmg = headshot ? p.Damage * 1.55f : p.Damage;
                 bool plunge = Vector2.DistanceSquared(p.Shooter.Pos, flat) > Plunging * Plunging * p.Shooter.Type.Range * p.Shooter.Type.Range;
                 if (headshot && p.Shooter.IsPlayer) PlayerHit = ("HEADSHOT!", Time);

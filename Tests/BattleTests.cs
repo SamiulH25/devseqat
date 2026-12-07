@@ -224,6 +224,27 @@ public static partial class SelfTest
         }
     }
 
+    /// A pack beast's two crew mark, throw and fall on their own; the driver throws nothing while they can.
+    static void PackBeastCrew()
+    {
+        var b = Battle.Empty(9);
+        var tower = b.AddSquad(0, Troops.Get("fire_tower"), 1, Vector2.Zero, 1, Vector2.UnitY);
+        var them = b.AddSquad(1, Troops.Get("brigands"), 12, new Vector2(0, 14), 6, -Vector2.UnitY);
+        var beast = tower.Units[0];
+        Check(beast.Crew is { Length: 2 }, "the platform is manned");
+        int full = beast.Type.Ammo;
+        for (int i = 0; i < 60 * 12; i++) b.Update(1 / 60f);
+        Check(beast.Crew!.All(m => m.Ammo < full), "each of the crew throws his own pots");
+        Check(beast.Crew!.All(m => m.Hp > 0), "both stand while nothing shoots at them");
+        var man = beast.Crew![0];
+        man.Hp = 1;
+        var h = b.Terrain.Height(beast.Pos) + man.Deck + 1;
+        b.Arrows.Add(new Projectile { Pos = new(man.Pos.X, h, man.Pos.Y + 0.4f), Vel = new(0, 0.2f, -30), Shooter = them.Units[0], Damage = 40, Kind = Grip.Bow });
+        b.Update(1 / 60f);
+        Check(man.Hp <= 0 && beast.Hp > 0, "an arrow at the platform takes a crewman, not the driver");
+        Check(beast.Crew!.Length == 2 && b.Units.Count(u => u.Team == 0 && u.Type.Id == "fire_tower") == 1, "the crew are not extra men on the roll");
+    }
+
     static void Javelins()
     {
         var b = Battle.Empty(3);

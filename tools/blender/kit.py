@@ -1405,23 +1405,6 @@ def great_foot():
     return p
 
 
-def crewman(p, x, y, z, face):
-    """A small fixed figure standing at the rail: a night-blue coat, an ivory turban, a fire pot raised in hand."""
-    coat, skin, ivory = (0.13, 0.17, 0.36), (0.80, 0.58, 0.42), (0.92, 0.88, 0.76)
-    for y0, y1, r0, r1, g in ((y, y + 0.46, 0.16, 0.12, coat), (y + 0.46, y + 0.60, 0.082, 0.082, skin), (y + 0.60, y + 0.72, 0.125, 0.07, ivory)):
-        low = [V(x + math.sin(i * math.tau / 8) * r0, y0, z + math.cos(i * math.tau / 8) * r0) for i in range(8)]
-        top = [V(x + math.sin(i * math.tau / 8) * r1, y1, z + math.cos(i * math.tau / 8) * r1) for i in range(8)]
-        for i in range(8):
-            j = (i + 1) % 8
-            q = [low[i], low[j], top[j], top[i]]
-            p.poly(q, 0, shade(g, 1.0 if i % 2 else 0.86), sum(q, V(0, 0, 0)) / 4 - V(x, (y0 + y1) / 2, z))
-        p.poly(top, 0, g, V(0, 1, 0))
-    hand = V(x + face * 0.27, y + 0.62, z)
-    horn(p, [V(x + face * 0.11, y + 0.40, z), V(x + face * 0.23, y + 0.42, z), hand], [0.062, 0.052, 0.045], 0, coat, 5)
-    disc(p, hand + V(face * 0.02, 0.07, 0), 0.085, LEATHER, 1.0, V(face, 0.2, 0).normalized(), 0.06, 8)
-    disc(p, hand + V(face * 0.02, 0.07, 0), 0.085, LEATHER, 0.8, V(-face, 0, 0), 0.06, 8)
-
-
 def howdah():
     """The platform behind the driver, in the great beast's own axes (its middle at the origin)."""
     p = Part()
@@ -1443,8 +1426,6 @@ def howdah():
     for z in (z0 + 0.16, -0.02 + z1):
         p.slab([V(-0.50, -0.30, z), V(-0.47, -0.30, z), V(-0.47, floor, z), V(-0.50, floor, z)], 0.05, LEATHER, 0.8)
         p.slab([V(0.47, -0.30, z), V(0.50, -0.30, z), V(0.50, floor, z), V(0.47, floor, z)], 0.05, LEATHER, 0.8)
-    crewman(p, -0.22, floor, -0.34, -1)
-    crewman(p, 0.22, floor, -0.56, 1)
     return p
 
 

@@ -36,9 +36,10 @@ Still not built: outlaw traits and regional weapon variants (tried 2026-12-07, k
 `WeaponRecipes` and three campaign tests).
 
 Built: Fire Towers (`fire_tower`, Qadir tier V, trained from Fire Throwers): a driver on a Great Pack Beast (mount
-`pack_beast`, barding `greatbeast`, 900 life, slow) with a crewed platform. Its pots leave from 1.3 m higher
-(`Mount.Lift`). The two crew are part of the model: they do not move, aim or die, and the throws are the driver's.
-It collides like any mounted man, so neighbours overlap it. Not tuned for balance.
+`pack_beast`, barding `greatbeast`, 900 life, slow) with a crewed platform. The two crew are `Unit`s of their own (`BattleCrew.cs`, `Unit.Crew`): each marks, aims, throws his
+own pots from the platform and can be shot off it. They are not on the company's roll and go down with the beast. The driver
+throws nothing while they can; out of pots or crew, the beast closes. Foot soldiers' blows always land on the beast, and
+arrows reach the driver only high up (`Mount.Deck`). It collides like any mounted man, so neighbours overlap it. Not tuned for balance.
 
 Built: knives and paired knives (`knife`, `knife_pair` in weapons.json and gear.json; tags `knife`: a low forward guard,
 `paired`: a second blade in the left hand, drawn only). Bravos carry knife and buckler; Knife Duellists, Masked Blades and

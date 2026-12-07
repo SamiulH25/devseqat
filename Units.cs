@@ -37,8 +37,8 @@ public sealed record Mount(string Id, string Name, float Hp, float Trot, float G
 {
     /// A ridden beast, not a horse: it runs off when its rider falls and nobody else can take it.
     public bool Beast => Barding is "wolf" or "boar" or "bear" or "greatbeast";
-    /// A crewed platform on its back: what is thrown or shot from it leaves from this much higher up.
-    public float Lift => Barding == "greatbeast" ? 1.3f : 0;
+    /// A crewed platform on its back, this high off the ground (BattleCrew.cs); 0 for every other mount.
+    public float Deck => Barding == "greatbeast" ? 2.45f : 0;
     public static Mount Courser => Troops.Mount("courser");
     public static Mount Warhorse => Troops.Mount("warhorse");
 }
@@ -286,6 +286,9 @@ public sealed class Unit
 
     // Mounted state. The horse moves along Heading at Speed; the rider looks (and strikes) along Facing.
     public Mount? Horse;
+    /// The men on a great beast's platform (BattleCrew.cs), and for one of them how high he stands and when he next looks.
+    public Unit[]? Crew;
+    public float Deck, CrewLook;
     public int Coat;                       // horse coat colour (index into Style.Coats)
     public int Palette;                    // heraldry to paint (Style.Sides index); the battle sets it per team
     public float HorseHp, Heading, ViewHeading, Speed;
