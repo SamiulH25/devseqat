@@ -15,7 +15,8 @@ partial class MapScreen
     void SkillsPanel()
     {
         var r = Modal(1060, 620, "THE CAPTAIN");
-        int gap = ui.U(10), lw = ui.U(220), rw = ui.U(200), top = r.Y + ui.U(30), h = r.Height - ui.U(96);
+        CaptainPages(r);
+        int gap = ui.U(10), lw = ui.U(220), rw = ui.U(200), top = r.Y + ui.U(40), h = r.Height - ui.U(96);
         CaptainCard(Well(new Rectangle(r.X + ui.U(20), top, lw, h), "THE CAPTAIN", Kit.Gilt));
         var mid = new Rectangle(r.X + ui.U(20) + lw + gap, top, r.Width - lw - rw - 2 * gap - ui.U(40), h);
         int picks = Skills.PicksTotal(C.Captain), sp = C.Captain.SkillPoints, fp = C.Captain.FocusPoints;

@@ -238,7 +238,7 @@ sealed class Ui
         bool hover = enabled && Hover(r);
         if (hover) Hovered(r);
         float h = Anim(Key(r, 0xb7), hover ? 1 : 0, 25); // hover brightens over about 80 ms
-        Overflow.Box(r);
+        Overflow.Button(r, label);
         if (r.Height >= U(18)) Rect(new Rectangle(r.X + U(1), r.Y + U(2), r.Width, r.Height), Color.Black * 0.4f);
         var chrome = UiChrome.For(Sb.GraphicsDevice);
         var bodyCol = active ? new Color(118, 92, 42)

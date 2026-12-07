@@ -52,10 +52,9 @@ partial class MapScreen
     void RealmPanel()
     {
         var r = Modal(1060, 620, "THE REALMS");
-        var tabs = new[] { "THE REALMS", "YOUR CAREER", "THE LEGEND", "THE ORDERS", "THE PEERAGE" };
-        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), r.Y + ui.U(24), ui.U(650), ui.U(22)), tabs, realmTab);
-        if (pick >= 0) { realmTab = pick; note = ""; }
-        var body = new Rectangle(r.X + ui.U(20), r.Y + ui.U(56), r.Width - ui.U(40), r.Height - ui.U(122));
+        if (realmTab != 0) CaptainPages(r);
+        int under = ui.U(realmTab == 0 ? 16 : 40);
+        var body = new Rectangle(r.X + ui.U(20), r.Y + under, r.Width - ui.U(40), r.Height - under - ui.U(66));
         if (realmTab == 0) Realms(body);
         else if (realmTab == 2) Legend(body);
         else if (realmTab == 3) OrdersTab(body);

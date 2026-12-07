@@ -361,9 +361,9 @@ sealed partial class MapScreen
         if (C.Fiefs.Any())
             Tips.Show("fief", "You hold a fief. Its FIEF tab sets the taxes and builds; its GARRISON tab keeps men there.\nHigh taxes and an empty garrison breed unrest, and unrest breeds revolt.");
         if (C.Fame >= 20)
-            Tips.Show("fame", "Your company is spoken of. Fame comes from battles and honours: it draws recruits to you,\nand contracts pay more to a company with a name. See THE LEGEND in the realms screen.");
+            Tips.Show("fame", "Your company is spoken of. Fame comes from battles and honours: it draws recruits to you,\nand contracts pay more to a company with a name. See THE LEGEND among your captain's pages.");
         if (C.CannotRetire() == null)
-            Tips.Show("legend", $"A company of yours has made its legend. In THE LEGEND ({ctl.First(Act.RealmScreen)}) you may retire on it and end the\ncampaign as a win, or hand the company to a companion and play on as him.");
+            Tips.Show("legend", $"A company of yours has made its legend. In THE LEGEND ({ctl.First(Act.SkillsScreen)}, then THE LEGEND) you may retire on it and end the\ncampaign as a win, or hand the company to a companion and play on as him.");
     }
 
     /// The four pan keys as one word ("WASD").
@@ -373,7 +373,7 @@ sealed partial class MapScreen
     {
         if (!Browsing || panel == PanelKind.None && (C.Encounter != null || C.Beat != null || C.S.Event != null)) return;
         foreach (var (key, kind) in Screens)
-            if (ctl.Pressed(key)) { if (panel == kind) panel = CameFrom(kind); else OpenScreen(kind); return; }
+            if (ctl.Pressed(key)) { if (panel == kind && BookTab == kind) panel = CameFrom(kind); else { if (kind == PanelKind.Realm) realmTab = 0; OpenScreen(kind); } return; }
     }
 
     /// Open a screen, remembering where from (the party screen is remembered; other screens go back to the map).

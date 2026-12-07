@@ -185,7 +185,7 @@ public sealed class PixelFont
         }
         else
         {
-            int px = Math.Clamp((int)MathF.Round(10.8f * uiScale), 9, 48);
+            int px = Math.Clamp((int)MathF.Round(12f * uiScale), 10, 54);
             return (boldSys!.GetFont(px), -MathF.Floor(px * 0.24f));
         }
     }
@@ -199,7 +199,7 @@ public sealed class PixelFont
         }
         else
         {
-            int px = Math.Clamp((int)MathF.Round(10.6f * uiScale), 9, 48);
+            int px = Math.Clamp((int)MathF.Round(11.6f * uiScale), 10, 54);
             return (bodySys!.GetFont(px), -MathF.Floor(px * 0.24f));
         }
     }

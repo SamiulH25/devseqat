@@ -18,10 +18,14 @@ static class Overflow
     static int screenW, screenH;
 
     /// A new frame: forget last frame's boxes.
-    public static void Frame(int width, int height) { if (!On) return; boxes.Clear(); texts.Clear(); screenW = width; screenH = height; }
+    public static void Frame(int width, int height) { if (!On) return; boxes.Clear(); texts.Clear(); buttons.Clear(); screenW = width; screenH = height; }
 
     /// A panel, plate or button text may be drawn inside.
     public static void Box(Rectangle r) { if (On) boxes.Add(r); }
+
+    static readonly List<(Rectangle R, string Label)> buttons = new();
+    /// A button drawn this frame: two that overlap are a layout fault whatever their text does.
+    public static void Button(Rectangle r, string label) { if (On) { boxes.Add(r); buttons.Add((r, label)); } }
 
     /// Text `s` drawn at (x, y), `w` pixels wide: note it if it leaves the box it starts in.
     public static void Text(string s, float x, float y, int w)
@@ -49,6 +53,12 @@ static class Overflow
                 if (b.Contains(r.Location) || !b.Intersects(r) || home is not Rectangle h || !h.Contains(b)) continue;
                 found.Add($"\"{s}\" at {r.X - 1},{r.Y - 1} runs under the box {b.X},{b.Y} {b.Width}x{b.Height}");
                 break;
+            }
+        for (int i = 0; i < buttons.Count; i++)
+            for (int j = i + 1; j < buttons.Count; j++)
+            {
+                var both = Rectangle.Intersect(buttons[i].R, buttons[j].R);
+                if (both.Width > 2 && both.Height > 2) found.Add($"buttons overlap: \"{buttons[i].Label}\" and \"{buttons[j].Label}\" at {both.X},{both.Y} {both.Width}x{both.Height}");
             }
         var path = Path.Combine(dir, "overflow.txt");
         if (found.Count > 0) File.AppendAllLines(path, found.Select(f => $"{shot}: {f}"));

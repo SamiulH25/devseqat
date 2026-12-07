@@ -745,6 +745,16 @@ partial class MapScreen
     Rectangle Modal(int w, int h, string title, Color? tc = null)
     {
         ui.Dim(0.45f);
+        if (InBook(panel))
+        {
+            // A page of the book fills the screen under the tabs; the lit tab is its title.
+            var page = new Rectangle(ui.U(8), ui.U(44), ui.W - ui.U(16), ui.H - ui.U(52));
+            modalIn = 1;
+            modalRect = page;
+            ui.PlateBody(page, Kit.Gilt);
+            BookStrip();
+            return page;
+        }
         int pw = Math.Min(ui.U(w), ui.W - ui.U(16)), ph = Math.Min(ui.U(h), ui.H - ui.U(28)); // never wider or taller than the screen
         float t = Ui.Since(HashCode.Combine(title, 0x30da1));
         modalIn = Ease.OutCubic(t / 0.12f);
