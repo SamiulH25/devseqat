@@ -175,7 +175,7 @@ public sealed class PixelFont
     {
         if (prose)
         {
-            int px = Math.Clamp((int)MathF.Round(scale * 11.2f * uiScale), 10, 64);
+            int px = Math.Clamp((int)MathF.Round(scale * 12.4f * uiScale), 10, 64);
             return (bodySys!.GetFont(px), -MathF.Floor(px * 0.20f));
         }
         if (scale >= 2)

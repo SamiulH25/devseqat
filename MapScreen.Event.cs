@@ -23,7 +23,7 @@ partial class MapScreen
     int BookWidth() => Math.Min(ui.U(580), ui.W - ui.U(40));
     /// The picture keeps its painting's shape across the page.
     int BookPicH() => Math.Min((BookWidth() - ui.U(48)) * EventArt.H / EventArt.W, ui.H * 2 / 7);
-    int ProseH => ui.U(18);
+    int ProseH => ui.U(23);
 
     /// The faces of the cast, framed in the picture's corners: the man (or the lord) at the left, the other (or a companion) at the right.
     void EventFaces(Rectangle pic, PendingEvent pe)
