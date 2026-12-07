@@ -35,8 +35,30 @@ Monsters in the world:
 Monster types:
 - **Flying monsters are dropped for now** (wyvern, griffon, harpy): too janky to be fun.
 - Leaping monsters, which jump into the middle of a formation, may stay. No other way over the line.
+- Demons and more fantasy creatures are added (which ones beyond the demons is still open).
+
+The faction overhaul on `beta` and `fo/*` (2026-12-05) is **dropped**: this plan does not build on it. The branches are
+kept, not deleted.
+
+Demons, magic and aura (the world's own roots, deliberately **not Warhammer**):
+- Demons are under the ground, not from another world. The old people could not kill them and bound them under stones.
+- Each is one particular old thing with a name, a place and lesser creatures round it. No hordes from portals, no chaos
+  gods, no mutation.
+- Magic drinks the land's Tide, the same Tide that holds the bindings. The cost falls on the ground, later, not on the
+  mage in the moment (no miscasts that summon things).
+- A drained place goes bad slowly (springs fail, crops die, beasts flee, stones tilt) and then the thing wakes. Bad land
+  means famine, empty villages and fewer recruits.
+- Each waking is a hunt: rumours, signs, learning its weakness, then the fight.
+- Aura is human, will hardened into the body. It owes nothing to the Tide, costs the land nothing, and works where magic
+  fails.
 
 ## Proposed, not yet agreed
+
+- What these things are called (a name of their own, such as "the Bound", instead of "demons").
+- Roles by country; a leap for the werewolf and a large spider; the wyvern reworked as a wingless drake, griffon and
+  harpy removed.
+- Extra creatures: stone golem, minotaur, hydra, treant, grounded gargoyle.
+- Aura best against mages and these things; troops swarm mages and aura fighters; magic breaks massed troops.
 
 - Targets: all three seen by day 10; 1 battle in 3 with magic or aura; 1 lord army in 3 with a mage or aura fighter;
   first aura tier by day 15; a mage offered by day 20; one hunt a week for a player who looks.
@@ -47,6 +69,8 @@ Monster types:
 ## Open
 
 - Monster types (in discussion).
+- Can anyone summon or bind these things, or only fight them? Do any of them speak and bargain (the Black Flame pact)?
+- What a mage actually does in battle, and what happens to today's Tide, wells and doctrines.
 - Do realms field creatures in war?
 - Do lords recruit from the same village pools as the player?
 - The second way the owner had in mind for full lord armies.
