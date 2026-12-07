@@ -150,7 +150,7 @@ sealed class Shading : IDisposable
 
         var skinnedLit = lit3D.Concat(new[]
         {
-            Uniform.Mat4("World"),
+            Uniform.Mat4("World"), Uniform.Vec3("CoatShift"),
             Uniform.Mat4("Bone0"), Uniform.Mat4("Bone1"), Uniform.Mat4("Bone2"), Uniform.Mat4("Bone3"),
             Uniform.Mat4("Bone4"), Uniform.Mat4("Bone5"), Uniform.Mat4("Bone6"), Uniform.Mat4("Bone7"),
         }).ToArray();

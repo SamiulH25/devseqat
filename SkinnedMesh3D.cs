@@ -148,6 +148,16 @@ sealed class SkinnedMesh3D : IDisposable
             * new Matrix(right.X, right.Y, right.Z, 0, 0, 1, 0, 0, fwd.X, fwd.Y, fwd.Z, 0, 0, 0, 0, 1) * Matrix.CreateTranslation(at.X, y, at.Y);
     }
 
+    /// What each breed does to the painted coat of the shared mesh.
+    static Vector3 Coat(Unit u) => u.Type.Id switch
+    {
+        "dire_wolf" => new(0.46f, 0.44f, 0.46f),   // near black
+        "alpha_wolf" => new(1.5f, 1.55f, 1.68f),   // white
+        "war_hounds" => new(1.12f, 0.76f, 0.48f),  // tan
+        "bear_king" => new(0.55f, 0.50f, 0.50f),
+        _ => Vector3.One,
+    };
+
     /// Compute 8-bone bear animation (Root, Chest, Head, Jaw, FrontL, FrontR, HindL, HindR) on GPU.
     public void DrawBear(GraphicsDevice gd, Shading sh, Unit u, float ground, float scale, string tech)
     {
@@ -188,6 +198,7 @@ sealed class SkinnedMesh3D : IDisposable
 
         var p = sh.SkinnedUnit3D.Parameters;
         p["World"]?.SetValue(world);
+        p["CoatShift"]?.SetValue(Coat(u) - Vector3.One);
         for (int i = 0; i < 8; i++) p[BoneNames[i]]?.SetValue(poseBones[i]);
         if (Texture != null)
         {
@@ -236,6 +247,7 @@ sealed class SkinnedMesh3D : IDisposable
 
         var p = sh.SkinnedUnit3D.Parameters;
         p["World"]?.SetValue(world);
+        p["CoatShift"]?.SetValue(Coat(u) - Vector3.One);
         for (int i = 0; i < 8; i++) p[BoneNames[i]]?.SetValue(poseBones[i]);
         if (Texture != null)
         {

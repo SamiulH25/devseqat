@@ -172,7 +172,7 @@ void main()
 #ifdef SKINNED
         vec2 bumpUV = vUV;
         vec3 texCol = texture2D(UnitTex, bumpUV).rgb;
-        albedo *= texCol;
+        albedo *= texCol * (vec3(1.0) + CoatShift); // one mesh, several breeds
 #else
         vec2 bumpUV = vUV;
         bool isClothPat = (patId >= 2.5 && patId < 3.5) || patId >= 10.5;
