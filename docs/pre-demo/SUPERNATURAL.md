@@ -52,12 +52,25 @@ Demons, magic and aura (the world's own roots, deliberately **not Warhammer**):
 - Aura is human, will hardened into the body. It owes nothing to the Tide, costs the land nothing, and works where magic
   fails.
 
+Names (single folk words; no two-word names). Together they are **the Underlain**:
+
+| Thing | Where | Look | Lesser creatures | Beaten by |
+|---|---|---|---|---|
+| **Sallow** | marsh, coast | vast, bloated, half in the water | **Sodlings** (drowned dead) | drawing it onto dry ground |
+| **Harrock** | forest | tall, antlered, too many joints | **Whinners** (leaping hounds, named for their sound) | fire, aura to hold its charge |
+| **Gorm** | highlands | slow mass of rock and iron | **Grubbers** (burrowing lurkers) | hammers, breaking its joints |
+
+Extra creatures: **golem, minotaur, gargoyle** (grounded). Not hydra or treant for now.
+
 ## Proposed, not yet agreed
 
-- What these things are called (a name of their own, such as "the Bound", instead of "demons").
+- Villagers' nicknames for each of the Underlain differ by realm.
+- Assets: the three Underlain; Whinners and Grubbers; golem, minotaur, gargoyle; binding stones in four states, drained
+  ground, ruined farm, tracks, lair marks; mage dress and tools per people; a visible aura look. Leap, waking and
+  withering effects.
+- Build order: flyers out, monsters near the start, then lords raised from garrisons (none need new models).
 - Roles by country; a leap for the werewolf and a large spider; the wyvern reworked as a wingless drake, griffon and
   harpy removed.
-- Extra creatures: stone golem, minotaur, hydra, treant, grounded gargoyle.
 - Aura best against mages and these things; troops swarm mages and aura fighters; magic breaks massed troops.
 
 - Targets: all three seen by day 10; 1 battle in 3 with magic or aura; 1 lord army in 3 with a mage or aura fighter;
