@@ -46,14 +46,14 @@ partial class MapScreen
         var divs = C.S.Divisions.ToList();
         var lanes = new List<(DivisionRecord? D, List<CompanyRecord> Comps)> { (null, list.Where(c => divs.All(v => v.Id != c.Division)).ToList()) };
         foreach (var d in divs) lanes.Add((d, list.Where(c => c.Division == d.Id).ToList()));
-        int headW = ui.U(136), gap = ui.U(6), tileW = ui.U(168); // wide enough for a full company name (25 letters)
-        int perRow = Math.Max(1, (board.Width - headW - ui.U(14) + gap) / (tileW + gap));
+        int headW = ui.U(112), gap = ui.U(6), perRow = 3; // three wide tiles: company and troop names whole
+        int tileW = (board.Width - headW - ui.U(14) + gap) / perRow - gap;
         bool newLane = divs.Count < Campaign.MaxDivisions;
         int avail = board.Bottom - y - (newLane ? ui.U(50) : 0);
-        int LaneH(DivisionRecord? d, int tiles, int th) => Math.Max(ui.U(d == null ? 48 : 72), Math.Max(1, (tiles + perRow - 1) / perRow) * (th + gap) + gap);
+        int LaneH(DivisionRecord? d, int tiles, int th) => Math.Max(ui.U(d == null ? 50 : 72), Math.Max(1, (tiles + perRow - 1) / perRow) * (th + gap) + gap);
         // A place to put the picked company shows in every lane it is not in (one tile more).
         int Tiles((DivisionRecord? D, List<CompanyRecord> Comps) l) => l.Comps.Count + (musterPick != null && !l.Comps.Contains(musterPick) ? 1 : 0);
-        int tileH = ui.U(76);
+        int tileH = ui.U(80);
         if (lanes.Sum(l => LaneH(l.D, Tiles(l), tileH) + gap) > avail) tileH = ui.U(48);
         for (int i = 0; i < lanes.Count; i++)
         {
@@ -62,7 +62,12 @@ partial class MapScreen
             DrawLane(lane, d, comps, headW, tileW, tileH, perRow, moving, released);
             y = lane.Bottom + gap;
         }
-        if (newLane && y + ui.U(40) <= board.Bottom) { NewLane(new Rectangle(board.X, y, board.Width, ui.U(42)), headW + ui.U(20), moving, released); y += ui.U(42) + gap; }
+        if (newLane && y + ui.U(40) <= board.Bottom)
+        {
+            // With room to spare the place for a new division grows into a wide drop target.
+            int nh = C.S.LastFight == null ? Math.Clamp(board.Bottom - y, ui.U(42), ui.U(110)) : ui.U(42);
+            NewLane(new Rectangle(board.X, y, board.Width, nh), headW + ui.U(34), moving, released); y += nh + gap;
+        }
         if (C.S.LastFight is LastFight lf && board.Bottom - y >= ui.U(110)) LastFightBlock(new Rectangle(board.X, y + ui.U(8), board.Width, board.Bottom - y - ui.U(8)), lf);
 
         // The side: the company picked, or the captain.
@@ -86,7 +91,6 @@ partial class MapScreen
         if (ms.LeftButton == ButtonState.Released) { dragCo = -1; dragging = false; }
 
         if (note != "") ui.TextFitC(note, board.Center.X, r.Bottom - ui.U(46), board.Width, Style.Warn, 1);
-        if (ui.Gilded(new Rectangle(r.Right - ui.U(200), r.Bottom - ui.U(40), ui.U(180), ui.U(28)), "CLOSE", ctl.Name(Act.Menu))) { panel = PanelKind.None; renaming = null; disbandConfirm = null; }
     }
 
     /// The board's lower half (docs/archive/COMPANY.md C8): your last battle, and a card for each named man it touched.
@@ -141,7 +145,7 @@ partial class MapScreen
         Stat(c.X + ui.U(204), c.Y, "heart", $"{C.Player.Wounded}", "WOUNDED", C.Player.Wounded > 0 ? Style.Warn : Style.Dim);
         Stat(c.X + ui.U(284), c.Y, "horse", $"{C.Player.Horses}", "HORSES", Style.Text);
         Stat(c.X + ui.U(358), c.Y, "coin", $"{wages}", "CROWNS/WK", wages > C.S.Gold ? Style.Warn : Kit.Gilt);
-        int bx = c.X + ui.U(448), bw = Math.Max(ui.U(40), c.Right - bx), total = Math.Max(1, list.Sum(k => k.Men)), x = bx, lx = bx;
+        int bx = c.X + ui.U(472), bw = Math.Max(ui.U(40), c.Right - bx), total = Math.Max(1, list.Sum(k => k.Men)), x = bx, lx = bx;
         foreach (var (role, label, col) in RoleLook)
         {
             int n = list.Where(k => Rules.RoleOf(k) == role).Sum(k => k.Men), w = bw * n / total;
@@ -170,7 +174,8 @@ partial class MapScreen
         if (d == null)
         {
             ui.Text("YOUR RETINUE", hx, hy, Kit.Gilt, 1);
-            ui.Text($"{comps.Count} {(comps.Count == 1 ? "COMPANY" : "COMPANIES")} · {comps.Sum(c => c.Men)} MEN", hx, hy + ui.U(14), Style.Dim, 1);
+            ui.Text($"{comps.Count} {(comps.Count == 1 ? "COMPANY" : "COMPANIES")}", hx, hy + ui.U(14), Style.Dim, 1);
+            ui.Text($"{comps.Sum(c => c.Men)} MEN", hx, hy + ui.U(27), Style.Dim, 1);
         }
         else
         {
@@ -280,8 +285,10 @@ partial class MapScreen
         if (leads) { ui.Icon("crown", rx - ui.U(7), top + ui.U(1), Kit.Gilt, 1); rx -= ui.U(11); }
         if (ready) { ui.TextR($"{c.Ready}", rx, top + ui.U(1), Kit.Gilt, 1); ui.Icon("up", rx - ui.TW($"{c.Ready}", 1) - ui.U(10), top + ui.U(1), Kit.Gilt, 1); }
         float full = Rules.Places(c) / MathF.Max(1, Rules.Cap(role));
-        ui.Gauge(new Rectangle(tx, top + ui.U(13), tw, ui.U(4)), full, RoleColor(role));
-        if (!small) ui.Gauge(new Rectangle(tx, top + ui.U(21), tw, ui.U(4)), c.Cohesion / 30f, c.Cohesion >= 15 ? Style.Ok : c.Cohesion >= 8 ? Style.Warn : Style.Bad);
+        ui.Icon("helm", tx, top + ui.U(11), Style.Dim, 1);
+        ui.Gauge(new Rectangle(tx + ui.U(11), top + ui.U(13), tw - ui.U(11), ui.U(4)), full, RoleColor(role));
+        if (!small) ui.Icon("shield", tx, top + ui.U(20), Style.Dim, 1);
+        if (!small) ui.Gauge(new Rectangle(tx + ui.U(11), top + ui.U(22), tw - ui.U(11), ui.U(4)), c.Cohesion / 30f, c.Cohesion >= 15 ? Style.Ok : c.Cohesion >= 8 ? Style.Warn : Style.Bad);
         int upk = Rules.Upkeep(c);
         if (!small)
         {

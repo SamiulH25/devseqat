@@ -52,7 +52,6 @@ sealed partial class MapScreen
             y += rh + ui.U(6);
         }
         Note(r);
-        if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(40), ui.U(180), ui.U(30)), "CLOSE", note: ctl.Name(Act.QuestsScreen))) panel = CameFrom(PanelKind.Quests);
     }
 
     /// One quest: what to do and who asked on the left; reward, time left and the buttons on the right.

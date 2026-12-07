@@ -34,7 +34,6 @@ partial class MapScreen
         BaggageGrid(Well(new Rectangle(right.X, right.Y, right.Width, right.Height - footH - gap), title, Kit.Gilt), vault);
         BaggageTrainFooter(Well(new Rectangle(right.X, right.Bottom - footH, right.Width, footH), "BAGGAGE TRAIN AND STORES", Kit.Gilt), vault);
         Note(r);
-        if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(40), ui.U(180), ui.U(30)), "CLOSE", note: ctl.Name(Act.InventoryScreen))) panel = CameFrom(PanelKind.Inventory);
     }
 
     /// The colour of a make: dim worn, the text's plain, green fine, blue masterwork, gold named.

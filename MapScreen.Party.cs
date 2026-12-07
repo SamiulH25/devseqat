@@ -55,7 +55,6 @@ partial class MapScreen
             }
             Vassals(r, y + (shown + 1) / 2 * (cardH + ui.U(8)) + ui.U(4));
             Note(r);
-            if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(40), ui.U(180), ui.U(30)), "CLOSE", note: ctl.Name(Act.LordsScreen))) panel = CameFrom(PanelKind.Characters);
             return;
         }
         int i2 = 0;
@@ -105,7 +104,6 @@ partial class MapScreen
         }
         if (charTab == realms) Vassals(r, r.Y + ui.U(100) + ((list.Count + 1) / 2) * (rowH + ui.U(4)) + ui.U(12));
         Note(r);
-        if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(40), ui.U(180), ui.U(30)), "CLOSE", note: ctl.Name(Act.LordsScreen))) panel = CameFrom(PanelKind.Characters);
     }
 
     /// A companion of your household as a card (docs/archive/COMPANY.md C8): his face, calling and level, the company he leads,
@@ -245,7 +243,6 @@ partial class MapScreen
         // Right under the last row of cards, not down by CLOSE.
         ui.TextFitC(hint, r.Center.X, y + rows * (ch + gap) + ui.U(4), r.Width - ui.U(40), picked != null ? Kit.Gilt : Style.Text, 1);
         Note(r);
-        if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(40), ui.U(180), ui.U(30)), from == PanelKind.Party ? "BACK" : "CLOSE", note: ctl.Name(Act.DivisionsScreen))) panel = CameFrom(PanelKind.Divisions);
     }
 
     /// One division's card (null = your retinue: the companies you lead yourself).
