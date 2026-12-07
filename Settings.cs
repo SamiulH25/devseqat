@@ -106,9 +106,10 @@ public sealed class Settings
     /// 900p (1.25x), 1080p (1.5x), 1440p (2.0x) and 4K (3.0x) keep consistent proportions without jumping 1 -> 2 -> 3.
     public static float UiFor(int width, int height)
     {
-        if (Current.UiScale > 0) return Math.Clamp(Current.UiScale, 0.75f, 3f);
         float fit = MathF.Min(width / 1280f, height / 720f);
-        return Math.Clamp(MathF.Floor(fit * 4f + 0.05f) / 4f, 1f, 3f);
+        float most = Math.Clamp(MathF.Floor(fit * 4f + 0.05f) / 4f, 1f, 3f);
+        // A chosen size is held to what the window can hold: panels are laid out for 1280x720 units.
+        return Current.UiScale > 0 ? Math.Clamp(Current.UiScale, 0.75f, most) : most;
     }
     public static float UiFor(int height) => UiFor(height * 16 / 9, height);
 

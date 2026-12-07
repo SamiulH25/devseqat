@@ -89,7 +89,7 @@ sealed partial class SettingsScreen
             On("VSYNC", "WAIT FOR THE SCREEN, SO THE PICTURE NEVER TEARS.", s => s.VSync, v => Video(() => S.VSync = v)),
             Pick("FRAME RATE LIMIT", "THE MOST FRAMES DRAWN A SECOND. SAVES HEAT AND BATTERY.", s => s.FrameLimit, v => S.FrameLimit = (int)v,
                 (0, "NONE"), (30, "30"), (60, "60"), (120, "120"), (144, "144"), (240, "240")),
-            Pick("INTERFACE SCALE", "THE SIZE OF PANELS AND WRITING. AUTO FITS THE WINDOW.", s => s.UiScale, v => S.UiScale = v,
+            Pick("INTERFACE SCALE", "THE SIZE OF PANELS AND WRITING. AUTO FITS THE WINDOW; NO CHOICE GOES BIGGER THAN THAT.", s => s.UiScale, v => S.UiScale = v,
                 Settings.UiScales.Select(u => (u, u == 0 ? "AUTO" : $"{u:0.##}X")).ToArray()),
             Head("QUALITY"),
             Pick("GRAPHICS", "HIGH: SHADERS, SUN SHADOWS, POST. MEDIUM: NO SHADOWS. LOW: BASIC (ALSO THE FALLBACK).",

@@ -381,6 +381,9 @@ public static partial class SelfTest
             Check(Settings.UiFor(2560, 1440) == 2.0f, $"1440p -> 2.0x ({Settings.UiFor(2560, 1440)})");
             Check(Settings.UiFor(3440, 1440) == 2.0f, $"ultrawide 1440p -> 2.0x ({Settings.UiFor(3440, 1440)})");
             Check(Settings.UiFor(3840, 2160) == 3.0f, $"4K -> 3.0x ({Settings.UiFor(3840, 2160)})");
+            Settings.Current.UiScale = 2;
+            Check(Settings.UiFor(1280, 720) == 1.0f && Settings.UiFor(2560, 1440) == 2.0f, "a chosen scale is held to what fits");
+            Settings.Current.UiScale = 0;
             Check(Settings.UiFor(1024, 768) == 1.0f, $"narrow 1024x768 clamped to 1.0x ({Settings.UiFor(1024, 768)})");
             Settings.Current.UiScale = 1.75f;
             Check(Settings.UiFor(1280, 720) == 1.75f, "manual UiScale override respected");

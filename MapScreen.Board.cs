@@ -53,7 +53,7 @@ partial class MapScreen
         int LaneH(DivisionRecord? d, int tiles, int th) => Math.Max(ui.U(d == null ? 48 : 72), Math.Max(1, (tiles + perRow - 1) / perRow) * (th + gap) + gap);
         // A place to put the picked company shows in every lane it is not in (one tile more).
         int Tiles((DivisionRecord? D, List<CompanyRecord> Comps) l) => l.Comps.Count + (musterPick != null && !l.Comps.Contains(musterPick) ? 1 : 0);
-        int tileH = ui.U(66);
+        int tileH = ui.U(76);
         if (lanes.Sum(l => LaneH(l.D, Tiles(l), tileH) + gap) > avail) tileH = ui.U(48);
         for (int i = 0; i < lanes.Count; i++)
         {
@@ -285,11 +285,9 @@ partial class MapScreen
         int upk = Rules.Upkeep(c);
         if (!small)
         {
-            string troopLine = c.Type.Name.ToUpperInvariant();
-            string upkTxt = $"{upk}/WK";
-            int uw = ui.TW(upkTxt, 1) + ui.U(4);
-            ui.TextFit(troopLine, tx, top + ui.U(30), Math.Max(ui.U(20), tw - uw), Style.Dim, 1);
-            ui.TextR(upkTxt, r.Right - ui.U(5), top + ui.U(30), Kit.Mul(Kit.Gilt, 0.85f), 1);
+            // The troop's name has the whole row; the wage sits under it.
+            ui.TextFit(c.Type.Name.ToUpperInvariant(), tx, top + ui.U(29), tw, Style.Dim, 1);
+            if (r.Height >= ui.U(70)) ui.TextR($"{upk}/WK", r.Right - ui.U(5), top + ui.U(41), Kit.Mul(Kit.Gilt, 0.85f), 1);
         }
         if (held) ui.Rect(r, Kit.IronDark * 0.6f);
         ui.Frame(r, picked ? Kit.Gilt : ready ? Kit.Mul(Kit.Gilt, 0.6f) : Color.White * (hover ? 0.3f : 0.1f), ui.U(picked ? 2 : 1));

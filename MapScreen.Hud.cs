@@ -758,6 +758,8 @@ partial class MapScreen
 
     void Note(Rectangle r)
     {
-        if (note != "") ui.TextC(note, r.X + r.Width / 2f, r.Bottom - ui.U(54), Style.Warn, 1);
+        if (note == "") return;
+        var lines = ui.Wrap(note, r.Width - ui.U(40));
+        for (int i = 0; i < lines.Count; i++) ui.TextC(lines[i], r.X + r.Width / 2f, r.Bottom - ui.U(54 + 11 * (lines.Count - 1 - i)), Style.Warn, 1);
     }
 }

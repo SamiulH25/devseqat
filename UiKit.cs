@@ -579,6 +579,7 @@ static partial class Kit
         int h = ui.U(18 + 11 * lines.Length);
         var r = new Rectangle(x - w / 2, y - h - ui.U(6), w, h);
         ui.Rect(new Rectangle(r.X + ui.U(2), r.Y + ui.U(3), r.Width, r.Height), Color.Black * 0.4f);
+        Overflow.Box(r);
         ui.Rect(r, new Color(10, 10, 14) * 0.95f);
         ui.Frame(r, Gilt * 0.8f, ui.U(1));
         for (int i = 0; i < 6; i++) ui.Rect(new Rectangle(x - ui.U(6 - i), r.Bottom + ui.U(i) - ui.U(1), ui.U(2 * (6 - i)), ui.U(1)), i == 0 ? new Color(10, 10, 14) : Gilt * 0.8f);
