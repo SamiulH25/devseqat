@@ -368,6 +368,15 @@ public static partial class SelfTest
     /// Melee cavalry on Charge consistently charge, break through or disengage, turn around, and recharge until the enemy
     /// company is broken/eliminated — never getting stuck in CavState.Melee.
     /// Smooth 0.25x-stepped UI scaling fitted to both width and height across common resolutions.
+    static void ProseCase()
+    {
+        Casing.Learn(new[] { "Azure Crown", "Orvik" });
+        var got = Casing.Line("YOU SERVE THE AZURE CROWN AT ORVIK. PRESS V OR LMB.");
+        Check(got == "You serve the Azure Crown at Orvik. Press V or LMB.", got);
+        Check(Casing.Line("YOUR COMPANY") == "YOUR COMPANY", "headings stay in capitals");
+        Check(Casing.Line("INFANTRY . 35 MEN") == "INFANTRY  ·  35 MEN", "separators");
+    }
+
     static void UiScaling()
     {
         float saved = Settings.Current.UiScale;

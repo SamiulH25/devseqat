@@ -68,7 +68,7 @@ partial class MapScreen
         if (C.NextRank() is var (next, needs))
         {
             y += ui.U(4);
-            foreach (var l in ui.Wrap($"TO BE {C.RankTitle(next)}: {needs.ToUpperInvariant()}", c.Width)) { if (y > c.Bottom - ui.U(30)) break; ui.Text(l, c.X, y, Style.Dim * 0.8f, 1); y += ui.U(11); }
+            foreach (var l in ui.Wrap(Casing.Sentence($"TO BE {C.RankTitle(next)}: {needs.ToUpperInvariant()}"), c.Width)) { if (y > c.Bottom - ui.U(30)) break; ui.Text(l, c.X, y, Style.Dim * 0.8f, 1); y += ui.U(11); }
         }
         y += ui.U(6);
         cx = c.X;
@@ -164,7 +164,7 @@ partial class MapScreen
             string label = pk.Name.ToUpperInvariant();
             ui.Text(label, tx, row.Y + ui.U(5), state == 0 ? Style.Dim : state == 2 ? Kit.Gilt : Style.Text, 1);
             ui.Text(tier == 4 ? "CAPSTONE" : "TIER " + Style.Numerals[tier], tx + ui.TW(label, 1) + ui.U(8), row.Y + ui.U(5), Style.Dim * 0.8f, 1);
-            var lines = ui.Wrap(pk.Text.ToUpperInvariant(), row.Width - ui.U(30) - right);
+            var lines = ui.Wrap(Casing.Sentence(pk.Text.ToUpperInvariant()), row.Width - ui.U(30) - right);
             for (int li = 0; li < Math.Min(2, lines.Count); li++)
                 ui.Text(li == 1 && lines.Count > 2 ? ui.Fit(lines[1] + " " + lines[2], row.Width - ui.U(30) - right) : lines[li], tx, row.Y + ui.U(17 + 10 * li), state == 0 ? Style.Dim * 0.7f : Style.Dim, 1);
             string what = state == 2 ? (forgetAsk == pk.Id ? "CLICK AGAIN TO FORGET" : "TAKEN") : state == 1 ? "CLICK TO TAKE" : (locked ?? "").ToUpperInvariant();
@@ -306,7 +306,7 @@ partial class MapScreen
         {
             if (y > c.Bottom - ui.U(11)) break;
             var pk = Skills.All.SelectMany(s => s.Perks).FirstOrDefault(p => p.Id == id);
-            foreach (var l in ui.Wrap(pk == null ? id.ToUpperInvariant() : $"{pk.Name.ToUpperInvariant()}: {pk.Text.ToUpperInvariant()}", c.Width))
+            foreach (var l in ui.Wrap(pk == null ? id.ToUpperInvariant() : Casing.Sentence($"{pk.Name.ToUpperInvariant()}: {pk.Text.ToUpperInvariant()}"), c.Width))
             { if (y > c.Bottom - ui.U(11)) break; ui.Text(l, c.X, y, Style.Dim, 1); y += ui.U(11); }
             y += ui.U(3);
         }

@@ -59,9 +59,17 @@ partial class MapScreen
     PanelKind lastPanel;
     float panelSince;
 
+    int namesDay = -1;
+
     void DrawUi()
     {
         if (bare) return;
+        if (namesDay != C.Day)
+        {
+            namesDay = C.Day;
+            Casing.Learn(C.FactionNames.Concat(C.S.Settlements.Select(s => s.Name)).Concat(C.S.Characters.Select(c => c.Name))
+                .Concat(C.Player.Companies.Select(c => c.Name)).Concat(C.Map.Provinces.Select(p => p.Name)).Concat(C.S.Parties.Select(p => p.Name)));
+        }
         bool click = pendingClick;
         pendingClick = false;
         ui.Begin(gd.Viewport, ms.Position, click);

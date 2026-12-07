@@ -592,6 +592,7 @@ static partial class Kit
     {
         var lines = new List<string>();
         string cur = "";
+        text = Casing.Line(text); // before breaking: a broken sentence no longer looks like one
         foreach (var word in text.Split(' '))
         {
             string next = cur == "" ? word : cur + " " + word;

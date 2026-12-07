@@ -172,6 +172,7 @@ sealed class Ui
     /// Text at whole-pixel positions (a half-pixel offset makes the point-sampled glyphs lose rows).
     public void Text(string s, float x, float y, Color c, int scale = 2)
     {
+        s = Casing.Line(s);
         if (Overflow.On) Overflow.Text(s, MathF.Floor(x), MathF.Floor(y), TW(s, scale));
         font.DrawSerif(Sb, s, new Vector2(MathF.Floor(x), MathF.Floor(y)), c, scale, S, shadow: true);
     }
@@ -201,7 +202,7 @@ sealed class Ui
     }
     /// The width of a line of prose (`InkProse`), wider than the capitals' at some scales.
     public int ProseW(string s, int scale = 1) => font.MeasureSerif(s, scale, S, prose: true);
-    public int TW(string s, int scale = 2) => font.MeasureSerif(s, scale, S);
+    public int TW(string s, int scale = 2) => font.MeasureSerif(Casing.Line(s), scale, S);
     public void TextC(string s, float cx, float y, Color c, int scale = 2) => Text(s, cx - TW(s, scale) / 2f, y, c, scale);
     public void TextPlainC(string s, float cx, float y, Color c, int scale = 2) => TextPlain(s, cx - TW(s, scale) / 2f, y, c, scale);
     public void TextR(string s, float rx, float y, Color c, int scale = 2) => Text(s, rx - TW(s, scale), y, c, scale);

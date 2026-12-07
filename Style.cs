@@ -326,7 +326,7 @@ public static class Style
     /// The captain's aura (gauge, blade glow; docs/archive/KNIGHT_ORDERS.md).
     public static readonly Color Aura = new(120, 200, 255);
     public static readonly Color Ok = new(110, 196, 104), Warn = new(236, 186, 60), Bad = new(226, 72, 60), Orange = new(240, 140, 50);
-    public static readonly Color Text = new(240, 234, 220), Dim = new(174, 168, 158), HorseBar = new(178, 124, 74);
+    public static readonly Color Text = new(240, 234, 220), Dim = new(194, 188, 178), HorseBar = new(178, 124, 74);
     public static readonly Color Panel = new Color(20, 18, 21) * 0.86f, PanelEdge = new Color(146, 126, 88) * 0.55f;
 
     /// Type scale for the 5x7 pixel font (times the UI scale): captions, body, headings, titles.
