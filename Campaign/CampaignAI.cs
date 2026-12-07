@@ -7,10 +7,22 @@ public partial class Campaign
 {
     // ---------- AI ----------
 
-    void SpawnLord(int faction)
+    /// How much of a company's full strength a garrison keeps when a new lord draws from it.
+    const float HoldingShare = 0.4f;
+
+    int SpareMen(CompanyRecord g) => Math.Max(0, g.Men - (int)(Rules.CapOf(g.Troop, Rules.RoleOf(g)) * HoldingShare));
+
+    /// A lord of `faction` takes the field. At the world's start he comes with his army; one raised later (`fromGarrison`)
+    /// takes only what a town or castle can spare and recruits the rest (docs/pre-demo/SUPERNATURAL.md). False if none can.
+    bool SpawnLord(int faction, bool fromGarrison = false)
     {
         var towns = S.Settlements.Where(t => t.Faction == faction && t.Kind != SettlementKind.Village).ToList();
-        if (towns.Count == 0) return;
+        if (towns.Count == 0) return false;
+        if (fromGarrison)
+        {
+            towns = towns.Where(t => !t.Besieged && t.Garrison.Sum(SpareMen) >= Scaled(8)).OrderByDescending(t => t.Garrison.Sum(SpareMen)).Take(1).ToList();
+            if (towns.Count == 0) return false;
+        }
         var home = rng.Pick(towns);
         var n = Names.Get();
         var lord = new Party
@@ -20,34 +32,53 @@ public partial class Campaign
         };
         MakeLord(lord);
         lord.Goal = lord.Pos;
-        int tier = Math.Clamp(1 + rng.Next(2) + Day / 30, 1, Troops.MaxTier);
-        foreach (var role in new[] { "infantry", "archers", rng.Next(2) == 0 ? "spears" : "horse" })
+        if (fromGarrison) MarchOut(lord, home);
+        else
         {
-            int t = Math.Clamp(tier + rng.Next(-1, 1), 1, Troops.MaxTier);
-            string troop = Armies.LineTroop(role, t, faction);
-            // Common levy/line companies stay common; noble retinues ride in their own company (NOBILITY.md N4).
-            for (int lower = t; Troops.Get(troop).Noble && lower > 1;) troop = Armies.LineTroop(role, --lower, faction);
-            string actualRole = Rules.TroopRole(troop);
-            lord.Companies.Add(NewCompany(troop, actualRole, (int)(Rules.CapOf(troop, actualRole) * rng.Range(0.7f, 1f)), 0, home));
-        }
-        // High-tier lords bring a dedicated noble household retinue alongside their common levies (N4).
-        if (tier >= 4)
-        {
-            string nRole = rng.Next(2) == 0 ? "horse" : "infantry";
-            string noble = Armies.LineTroop(nRole, tier, faction);
-            if (!Troops.Get(noble).Noble) noble = NobleTroop(Factions.CultureOf(faction), nRole == "horse");
-            string actualNobleRole = Rules.TroopRole(noble);
-            lord.Companies.Add(NewCompany(noble, actualNobleRole, Math.Max(Scaled(3), (int)(Rules.CapOf(noble, actualNobleRole) * 0.45f)), 0, home));
-        }
-        // Mages are super units: only a great lord brings a circle of his realm's mages, as many in four as his realm's arcana
-        // (docs/archive/ARCANA.md AR5; E1); no dice, so the campaign's draws stay as they were.
-        if (tier >= 5 && KeepsCircle(lord))
-        {
-            string mage = Armies.MageTroop(Factions.CultureOf(faction), tier - 1);
-            lord.Companies.Add(NewCompany(mage, "casters", (int)(Rules.CapOf(mage, "casters") * 0.8f), 0, home));
-            NameCourtMage(lord, lord.Companies[^1]); // a named court mage leads it (CourtMages.cs)
+            int tier = Math.Clamp(1 + rng.Next(2) + Day / 30, 1, Troops.MaxTier);
+            foreach (var role in new[] { "infantry", "archers", rng.Next(2) == 0 ? "spears" : "horse" })
+            {
+                int t = Math.Clamp(tier + rng.Next(-1, 1), 1, Troops.MaxTier);
+                string troop = Armies.LineTroop(role, t, faction);
+                // Common levy/line companies stay common; noble retinues ride in their own company (NOBILITY.md N4).
+                for (int lower = t; Troops.Get(troop).Noble && lower > 1;) troop = Armies.LineTroop(role, --lower, faction);
+                string actualRole = Rules.TroopRole(troop);
+                lord.Companies.Add(NewCompany(troop, actualRole, (int)(Rules.CapOf(troop, actualRole) * rng.Range(0.7f, 1f)), 0, home));
+            }
+            // High-tier lords bring a dedicated noble household retinue alongside their common levies (N4).
+            if (tier >= 4)
+            {
+                string nRole = rng.Next(2) == 0 ? "horse" : "infantry";
+                string noble = Armies.LineTroop(nRole, tier, faction);
+                if (!Troops.Get(noble).Noble) noble = NobleTroop(Factions.CultureOf(faction), nRole == "horse");
+                string actualNobleRole = Rules.TroopRole(noble);
+                lord.Companies.Add(NewCompany(noble, actualNobleRole, Math.Max(Scaled(3), (int)(Rules.CapOf(noble, actualNobleRole) * 0.45f)), 0, home));
+            }
+            // Mages are super units: only a great lord brings a circle of his realm's mages, as many in four as his realm's arcana
+            // (docs/archive/ARCANA.md AR5; E1); no dice, so the campaign's draws stay as they were.
+            if (tier >= 5 && KeepsCircle(lord))
+            {
+                string mage = Armies.MageTroop(Factions.CultureOf(faction), tier - 1);
+                lord.Companies.Add(NewCompany(mage, "casters", (int)(Rules.CapOf(mage, "casters") * 0.8f), 0, home));
+                NameCourtMage(lord, lord.Companies[^1]); // a named court mage leads it (CourtMages.cs)
+            }
         }
         S.Parties.Add(lord);
+        return true;
+    }
+
+    /// A new lord's first men: each garrison company's spare, with the practice they had.
+    void MarchOut(Party lord, Settlement home)
+    {
+        foreach (var g in home.Garrison.Where(g => SpareMen(g) > 0).ToList())
+        {
+            var st = g.Stacks.OrderByDescending(x => x.Men).First();
+            int n = Math.Min(SpareMen(g), st.Men);
+            float xp = st.Xp / st.Men;
+            st.Take(n);
+            lord.Companies.Add(NewCompany(st.Troop, Rules.RoleOf(g), n, xp, home));
+        }
+        lord.Tier = Math.Clamp((int)MathF.Round((float)lord.Companies.Average(c => c.Type.Tier)), 1, Troops.MaxTier);
     }
 
     /// A band name no band on the map carries now, if one is left (S1).
@@ -328,7 +359,7 @@ public partial class Campaign
             int affordable = Math.Max(1, seatsHeld * 2 + 2);
             int wanted = Math.Min(LordsWantedOf(f), affordable);
             // Keep a reserve in the chest before a new lord is raised, so a run of defeats does not leave the realm broke.
-            if (lords.Count - orderArmies < wanted && fs.Treasury >= 600 + 400) { SpawnLord(f); fs.Treasury -= 600; }
+            if (lords.Count - orderArmies < wanted && fs.Treasury >= 600 + 400 && SpawnLord(f, fromGarrison: true)) fs.Treasury -= 600;
             var front = S.Provinces.Where(p => p.Faction == f && p.Neighbors.Any(n => FactionsAtWar(f, S.Provinces[n].Faction))).ToList();
             var enemyFront = S.Provinces.Where(p => FactionsAtWar(f, p.Faction) && p.Neighbors.Any(n => S.Provinces[n].Faction == f)).ToList();
             var idle = lords.Where(l => !l.Down && l.Task == "patrol" && l.ArmyId < 0 && !(IsVassal(l) && l.Order is "defend" or "follow")).ToList();

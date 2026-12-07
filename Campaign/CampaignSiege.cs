@@ -66,8 +66,9 @@ public sealed partial class Campaign
             foreach (var c in s.Garrison.Where(c => c.Type.Tier <= 5))
             {
                 int want = (int)(Rules.CapOf(c.Troop, Rules.RoleOf(c)) * (0.8f + 0.07f * Level(s, "walls")) * GarrisonTemper(s) * (s.Size == 1 ? 0.6f : 1)) - c.Men;
+                want = Math.Min(want, Math.Max(1, Rules.CapOf(c.Troop, Rules.RoleOf(c)) / 6)); // ranks fill over weeks: a stripped realm stays weak
                 int n = Math.Min(Math.Min(want, Rules.Room(c, c.Troop)), (int)(MathF.Max(0, fs.Treasury - 300) / Rules.PerMan(20))); // the chest keeps the floor lords' wages keep
-                if (s.Kind == SettlementKind.Castle) n = (int)(n * HeldShare(s)); // a castle fills its ranks from its villages (HD3)
+                n = (int)(n * HeldShare(s)); // a seat fills its ranks from its villages (HD3): struck villages mean weaker lords
                 if (n <= 0) continue;
                 Rules.AddMen(c, c.Troop, n);
                 fs.Treasury -= n * Rules.PerMan(20);

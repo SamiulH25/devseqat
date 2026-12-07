@@ -1,6 +1,7 @@
 # Monsters, magic and aura: making them part of the game
 
-Status: **being decided with the owner (from 2026-12-07). Building started: flyers are out; monsters near you and left alive (step 2).** Only what is under "Decided" is agreed.
+Status: **being decided with the owner (from 2026-12-07). Building started: flyers are out; monsters near you and left alive (step 2);
+lords raised from garrisons (step 3, player garrison management still to do).** Only what is under "Decided" is agreed.
 
 ## The problem
 
@@ -80,13 +81,22 @@ lords and brigands took the rest):
 
 Not checked: how a long war or the economy fares with more monsters alive.
 
+Lords from garrisons (`SpawnLord(f, fromGarrison: true)`, `MarchOut`, Campaign/CampaignAI.cs):
+- A lord raised during play takes only what one town or castle can spare above 40% of full companies, from the seat with
+  most to spare; no seat with 24 men to spare, no new lord (and no charge). He then recruits at home as before, from the
+  same village pools as the player, and joins sieges only when strong enough.
+- World-start lords are unchanged: they come with their armies.
+- Garrisons refill at most a sixth of a company a week, and towns now fill by their whole villages as castles did.
+- Measured against the build before (2 seeds, 180 days): lords 122-127 (before 119-128), mean 183-210 men (189-233),
+  garrisons 97-102 (92-106), no realm collapsing.
+
 ## Proposed, not yet agreed
 
 - Villagers' nicknames for each of the Underlain differ by realm.
 - Assets: the three Underlain; Whinners and Grubbers; golem, minotaur, gargoyle; binding stones in four states, drained
   ground, ruined farm, tracks, lair marks; mage dress and tools per people; a visible aura look. Leap, waking and
   withering effects.
-- Build order: ~~flyers out, monsters near the start~~, then lords raised from garrisons, then models.
+- Build order: ~~flyers out, monsters near the start~~, ~~lords raised from garrisons~~, garrison management, then models.
 - Roles by country; a leap for the werewolf and a large spider; a wingless drake from the wyvern model.
 - Aura best against mages and these things; troops swarm mages and aura fighters; magic breaks massed troops.
 
@@ -102,6 +112,5 @@ Not checked: how a long war or the economy fares with more monsters alive.
 - Can anyone summon or bind these things, or only fight them? Do any of them speak and bargain (the Black Flame pact)?
 - What a mage actually does in battle, and what happens to today's Tide, wells and doctrines.
 - Do realms field creatures in war?
-- Do lords recruit from the same village pools as the player?
 - The second way the owner had in mind for full lord armies.
 - Magic: what exists and what it should be. Then aura.
