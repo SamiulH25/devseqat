@@ -42,6 +42,14 @@ def read_pack(path):
 BASE = None
 
 
+LINEN, DRAB, SLATE = (0.74, 0.68, 0.54), (0.47, 0.45, 0.38), (0.37, 0.39, 0.40)
+MADDER, WOAD, MOSS = (0.56, 0.24, 0.19), (0.27, 0.36, 0.52), (0.35, 0.41, 0.24)
+
+
+def shade(g, k):
+    return tuple(c * k for c in g) if isinstance(g, tuple) else g * k
+
+
 class Part:
     """Triangles in game axes: [points, slot, greys, normals]."""
 
@@ -62,7 +70,7 @@ class Part:
     def sheet(self, pts, slot, grey=0.86, out=V(0, 0, 1)):
         """A piece of cloth or plank seen from both sides."""
         self.poly(pts, slot, grey, out)
-        self.poly(pts, slot, grey * 0.72, -out)
+        self.poly(pts, slot, shade(grey, 0.72), -out)
 
     def slab(self, pts, depth, slot, grey=0.86, out=V(0, 0, 1)):
         front = [p + out * depth for p in pts]
@@ -74,6 +82,12 @@ class Part:
             side = (front[i] + front[j]) / 2 - mid
             self.poly([pts[i], pts[j], front[j], front[i]], slot, grey * 0.8, side)
 
+    def dye(self, colour, *slots):
+        """Faded cloth of its own colour, in place of the side's: the shading of the shape is kept."""
+        for t in self.t:
+            if t[1] in slots:
+                t[1], t[2] = 0, [shade(colour, min(1.15, g if not isinstance(g, tuple) else 1) * 1.08) for g in t[2]]
+
     def on(self, x, y, front=True, lift=0.008):
         """The point of the base shape's skin at (x, y), seen from the front or the back."""
         s = 1 if front else -1
@@ -81,6 +95,7 @@ class Part:
         return (hit if hit else V(x, y, 0.15 * s)) + V(0, 0, lift * s)
 
     def patch(self, x, y, w, h, slot, grey=0.86, front=True, stitch=True):
+        w, h = (w * 1.2, h * 1.2) if stitch else (w, h)               # mends must read at a dozen pixels
         """A ragged piece sewn on, following the surface, with dark stitches along two edges."""
         j = lambda: (rng.random() - 0.5) * w * 0.35
         grid = [[self.on(x + w * (i / 2 - 0.5) + j(), y + h * (k / 2 - 0.5) + j(), front, 0.012) for i in range(3)] for k in range(3)]
@@ -113,50 +128,54 @@ class Part:
             low = y - (lo + rng.random() * (hi - lo))
             am = a0 + (a1 - a0) * (0.2 + 0.6 * rng.random())
             out = p((a0 + a1) / 2, 0, 1)
-            self.sheet([p(a0, y, 1), p(a1, y, 1), p(am, low, 1.1)], slot, grey * (0.85 + 0.3 * rng.random()), out)
+            self.sheet([p(a0, y, 1), p(a1, y, 1), p(am, low, 1.1)], slot, shade(grey, 0.85 + 0.3 * rng.random()), out)
 
 
 # ---------- tattered outlaw kit ----------
 
 def chest_patched_gambeson():
+    """A faded quilted coat, mended in whatever cloth came to hand."""
     p = Part("chest_tunic")
-    p.rust(11, 0.28, CLOTHDARK, 0.62, only=CLOTH)
-    p.patch(-0.09, 1.20, 0.13, 0.12, LEATHER, 0.95)
-    p.patch(0.08, 0.96, 0.11, 0.14, CLOTHDARK, 0.9)
-    p.patch(0.10, 1.25, 0.08, 0.09, SKIN, 0.35)                      # a burst seam with the straw showing
-    p.patch(-0.02, 1.08, 0.12, 0.10, HAIR, 0.95, front=False)
-    p.patch(0.09, 1.24, 0.12, 0.12, LEATHER, 0.8, front=False)
+    p.dye(DRAB, CLOTH, CLOTHDARK)
+    for x in (-0.12, -0.04, 0.05, 0.13):                              # the quilting seams
+        for k in range(6):
+            y0, y1 = 0.84 + k * 0.08, 0.915 + k * 0.08
+            a, b = p.on(x, y0, True, 0.006), p.on(x, y1, True, 0.006)
+            p.poly([a + V(-0.004, 0, 0), a + V(0.004, 0, 0), b + V(0.004, 0, 0), b + V(-0.004, 0, 0)], 0, shade(DRAB, 0.6), V(0, 0, 1))
+    p.patch(-0.09, 1.21, 0.12, 0.11, 0, MADDER)
+    p.patch(0.08, 0.95, 0.11, 0.13, 0, LINEN)
+    p.patch(0.11, 1.25, 0.07, 0.08, DARK, 0.6, stitch=False)          # a hole through to the dark inside
+    p.patch(-0.02, 1.08, 0.13, 0.11, 0, MOSS, front=False)
+    p.patch(0.09, 1.24, 0.11, 0.11, 0, LINEN, front=False)
     return p
 
-
 def chest_patched_leather():
+    """A worn jerkin laced with rope, an old blue patch on it."""
     p = Part("chest_leather")
-    p.rust(14, 0.26, LEATHER, 0.55, only=7)
-    p.patch(0.07, 1.16, 0.12, 0.15, CLOTHDARK, 0.9)
-    p.patch(-0.10, 0.93, 0.10, 0.09, HAIR, 1.0)
-    p.patch(-0.06, 1.18, 0.14, 0.12, CLOTH, 0.7, front=False)
+    p.dye((0.50, 0.36, 0.24), 7, 11, 12)
+    p.patch(0.08, 1.17, 0.11, 0.13, 0, WOAD)
+    p.patch(-0.10, 0.93, 0.10, 0.09, 0, LINEN)
+    p.patch(-0.06, 1.18, 0.14, 0.12, 0, MOSS, front=False)
     for i in range(9):                                               # a rope baldric in place of the buckled strap
         a, b = i / 9, (i + 1) / 9
         q = lambda t: p.on(-0.17 + 0.33 * t, 1.30 - 0.42 * t, True, 0.02)
-        p.sheet([q(a) + V(0, 0.016, 0), q(b) + V(0, 0.016, 0), q(b) - V(0, 0.016, 0), q(a) - V(0, 0.016, 0)], HAIR, 0.9 if i % 2 else 0.7)
+        p.sheet([q(a) + V(0, 0.016, 0), q(b) + V(0, 0.016, 0), q(b) - V(0, 0.016, 0), q(a) - V(0, 0.016, 0)], 0, shade(LINEN, 1.0 if i % 2 else 0.8))
     return p
-
 
 def chest_rusty_mail():
+    """Old mail, dull and holed, the shirt showing through the tears."""
     p = Part("chest_mail")
-    p.rust(9, 0.16, LEATHER, 1.0)
-    for x, y, w, front in ((0.09, 1.17, 0.10, True), (-0.08, 0.90, 0.08, True), (-0.05, 1.22, 0.11, False)):
-        p.patch(x, y, w * 1.25, w * 1.25, DARK, 0.9, front, stitch=False)  # holes torn in the rings
-        p.patch(x, y - w * 0.2, w * 0.5, w * 0.6, CLOTHDARK, 0.9, front, stitch=False)
+    for t in p.t:
+        t[2] = [g * 0.8 for g in t[2]]
+    for x, y, w, front in ((0.09, 1.17, 0.10, True), (-0.08, 0.92, 0.08, True), (-0.05, 1.22, 0.11, False)):
+        p.patch(x, y, w * 1.2, w * 1.2, DARK, 0.7, front, stitch=False)
+        p.patch(x, y - w * 0.1, w * 0.65, w * 0.7, 0, LINEN, front, stitch=False)
     return p
-
 
 def chest_torn_tabard():
     """A stolen surcoat, ripped and hanging off one shoulder, over a stained coat."""
     p = Part("chest_tunic")
-    for t in p.t:
-        if t[1] == CLOTH:
-            t[1], t[2] = LEATHER, [g * 0.8 for g in t[2]]
+    p.dye(DRAB, CLOTH, CLOTHDARK)
     for front in (True, False):
         out = V(0, 0, 1 if front else -1)
         rows = [(1.34, -0.04, 0.14), (1.20, -0.13, 0.14), (1.04, -0.125, 0.12), (0.88, -0.14, 0.13), (0.70, -0.15, 0.10)]
@@ -177,6 +196,7 @@ def chest_torn_tabard():
 def chest_odd_plate():
     """One dented breastplate, too big and strapped on askew, over a leather coat."""
     p = Part("chest_leather")
+    p.dye((0.50, 0.36, 0.24), 7, 11, 12)
     ring = [(-0.15, 1.27), (-0.06, 1.34), (0.08, 1.32), (0.13, 1.22), (0.12, 1.02), (0.02, 0.96), (-0.12, 1.01), (-0.17, 1.14)]
     rim = [p.on(x, y, True, 0.022) for x, y in ring]
     mid = p.on(-0.03, 1.16, True, 0.062)
@@ -184,7 +204,7 @@ def chest_odd_plate():
     for i in range(len(rim)):
         a, b = rim[i], rim[(i + 1) % len(rim)]
         m = dent if 3 <= i <= 4 else mid
-        p.tri(a, b, m, LEATHER if i == 5 else STEEL, 0.62 + 0.3 * ((i * 5) % 7) / 7, V(0, 0, 1))
+        p.tri(a, b, m, STEEL, 0.62 + 0.3 * ((i * 5) % 7) / 7, V(0, 0, 1))
     p.tri(mid, rim[3], dent, STEEL, 0.5, V(0, 0, 1))
     p.tri(mid, dent, rim[5], STEEL, 0.95, V(0, 0, 1))
     for a, b in (((-0.15, 1.27), (0.05, 1.39)), ((0.12, 1.04), (0.19, 0.98))):
@@ -195,22 +215,22 @@ def chest_odd_plate():
 
 
 def skirt_rags():
-    """The skirt under all of it: stained, patched and torn at the foot."""
+    """The skirt under all of it: faded, patched and torn at the foot."""
     p = Part("skirt_tunic")
-    for t in p.t:
-        t[1], t[2] = CLOTHDARK, [g * 0.85 for g in t[2]]
-    p.rust(10, 0.12, LEATHER, 0.7)
-    p.hem(0.50, 0.288, 0.236, 0.03, 0.17, 14, CLOTHDARK)
+    p.dye(SLATE, CLOTH, CLOTHDARK)
+    p.patch(0.07, 0.66, 0.11, 0.12, 0, LINEN)
+    p.patch(-0.09, 0.57, 0.09, 0.08, 0, MADDER)
+    p.patch(-0.04, 0.68, 0.11, 0.10, 0, MOSS, front=False)
+    p.hem(0.50, 0.288, 0.236, 0.03, 0.17, 14, 0, SLATE)
     return p
-
 
 def skirt_rags_mail():
     p = Part("skirt_mail")
-    p.rust(9, 0.16, LEATHER, 1.0)
+    for t in p.t:
+        t[2] = [g * 0.8 for g in t[2]]
     low = min(v.y for t in p.t for v in t[0])
-    p.hem(low + 0.03, 0.288, 0.236, 0.03, 0.17, 18, MAIL, 0.75, skip=0.25)
+    p.hem(low + 0.03, 0.288, 0.236, 0.03, 0.17, 18, MAIL, 0.7, skip=0.25)
     return p
-
 
 def shld_rag_cloak():
     """A ragged cloak off the shoulders, longer on one side."""
@@ -226,12 +246,12 @@ def shld_rag_cloak():
         for i in range(cols):
             if (i, k) in ((2, 3), (4, 2)):
                 continue                                              # moth and sword holes
-            p.sheet([at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)], CLOTHDARK, 0.62 + 0.24 * ((i * 3 + k) % 4) / 3, V(0, 0, -1))
+            p.sheet([at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)], 0, shade(MOSS, 0.85 + 0.25 * ((i * 3 + k) % 4) / 3), V(0, 0, -1))
     for i in range(cols):
         a, b = at(i, rows), at(i + 1, rows)
-        p.sheet([a, b, a.lerp(b, 0.5) - V(0, 0.05 + 0.08 * rng.random(), 0)], CLOTHDARK, 0.6, V(0, 0, -1))
+        p.sheet([a, b, a.lerp(b, 0.5) - V(0, 0.05 + 0.08 * rng.random(), 0)], 0, shade(MOSS, 0.8), V(0, 0, -1))
     for sx in (-1, 1):                                                # knotted over the collarbones
-        p.sheet([V(sx * 0.21, 1.39, -0.15), V(sx * 0.17, 1.40, 0.02), V(sx * 0.05, 1.31, 0.19), V(sx * 0.11, 1.27, 0.18), V(sx * 0.23, 1.33, 0.0)], CLOTHDARK, 0.8, V(0, 0.4, 1))
+        p.sheet([V(sx * 0.21, 1.39, -0.15), V(sx * 0.17, 1.40, 0.02), V(sx * 0.05, 1.31, 0.19), V(sx * 0.11, 1.27, 0.18), V(sx * 0.23, 1.33, 0.0)], 0, MOSS, V(0, 0.4, 1))
     return p
 
 
@@ -239,10 +259,9 @@ def helm_sack_hood():
     """A feed sack pulled over the head, eye holes cut in it and a cord round the neck."""
     p = Part("helm_hood")
     for t in p.t:
-        t[1], t[2] = HAIR if t[1] == CLOTH else LEATHER, [min(1, g * 1.15) for g in t[2]]
-    p.rust(13, 0.2, LEATHER, 1.0)
+        t[1], t[2] = 0, [shade(LINEN, min(1.0, g * 1.1)) for g in t[2]]
     face = [V(-0.13, 0.11, 0.17), V(0.13, 0.11, 0.17), V(0.15, -0.05, 0.19), V(0.10, -0.19, 0.16), V(-0.11, -0.18, 0.16), V(-0.15, -0.04, 0.19)]
-    p.poly(face, HAIR, 0.92, V(0, 0, 1))
+    p.poly(face, 0, shade(LINEN, 1.1), V(0, 0, 1))
     for x in (-0.058, 0.058):
         c = V(x, 0.015 + (0.012 if x > 0 else 0), 0.197)
         p.poly([c + V(-0.034, 0, 0), c + V(0, -0.026, 0), c + V(0.034, 0.004, 0), c + V(0, 0.024, 0)], DARK, 0.2, V(0, 0, 1))
@@ -251,7 +270,7 @@ def helm_sack_hood():
         q = lambda t, y: V(math.sin(t) * 0.17, y + 0.012 * math.cos(t), math.cos(t) * 0.185)
         p.sheet([q(a, -0.16), q(b, -0.16), q(b, -0.19), q(a, -0.19)], DARK, 0.9, q(a, 0))
     for x, y in ((-0.11, 0.22), (0.12, 0.20)):                        # the sack's corners stick up like ears
-        p.sheet([V(x - 0.045, y - 0.06, 0.02), V(x + 0.045, y - 0.06, 0.02), V(x * 1.35, y + 0.06, -0.01)], HAIR, 0.85)
+        p.sheet([V(x - 0.045, y - 0.06, 0.02), V(x + 0.045, y - 0.06, 0.02), V(x * 1.35, y + 0.06, -0.01)], 0, shade(LINEN, 0.9))
     return p
 
 
@@ -270,16 +289,14 @@ def helm_dented_pot():
         n = (b - a).cross(c - a)
         if n.length > 1e-9:
             t[3] = [n.normalized()] * 3
-    p.rust(12, 0.12, LEATHER, 1.0)
     for sx in (-1, 1):
-        p.sheet([V(sx * 0.15, 0.03, 0.05), V(sx * 0.165, 0.03, 0.01), V(sx * 0.07, -0.20, 0.12), V(sx * 0.05, -0.19, 0.14)], HAIR, 0.8, V(sx, 0, 0.4))
+        p.sheet([V(sx * 0.15, 0.03, 0.05), V(sx * 0.165, 0.03, 0.01), V(sx * 0.07, -0.20, 0.12), V(sx * 0.05, -0.19, 0.14)], LEATHER, 0.8, V(sx, 0, 0.4))
     return p
 
 
 def helm_half_visor():
     """A looted visor with one cheek gone, riveted to an iron cap."""
     p = Part("helm_spangen")
-    p.rust(14, 0.18, LEATHER, 0.95)
     plate = [V(-0.165, 0.055, 0.12), V(-0.02, 0.065, 0.205), V(0.035, 0.06, 0.20), V(0.015, -0.02, 0.215), V(-0.01, -0.07, 0.21),
              V(0.005, -0.15, 0.19), V(-0.09, -0.17, 0.17), V(-0.17, -0.07, 0.11)]
     p.slab(plate, 0.012, STEEL, 0.72)
@@ -313,7 +330,6 @@ def shield_cracked_kite():
     """A knight's shield with a corner cut away and a crack to the boss."""
     p = Part("shield_kite")
     p.t = [t for t in p.t if not (sum(v.x for v in t[0]) / 3 > 0.06 and sum(v.y for v in t[0]) / 3 > 0.2)]
-    p.rust(9, 0.2, WOOD, 0.7)
     front = Part("shield_kite")
     line = [(0.04, 0.40), (0.09, 0.26), (0.02, 0.15), (0.07, 0.03), (-0.01, -0.09), (0.03, -0.2)]
     for (x0, y0), (x1, y1) in zip(line, line[1:]):
@@ -594,7 +610,7 @@ def write(path, parts):
                     f.write(struct.pack("<8f4B", v.x, v.y, v.z, n.x, n.y, n.z, slot, 0.0, *[int(round(max(0, min(1, c)) * 255)) for c in rgb], 255))
 
 
-COLOURS = {0: (.75, .66, .45), CLOTH: (.20, .17, .13), CLOTHDARK: (.10, .085, .07), TRIM: (.25, .03, .03), STEEL: (.36, .39, .43), MAIL: (.20, .22, .24),
+COLOURS = {0: (.6, .55, .45), CLOTH: (.20, .17, .13), CLOTHDARK: (.10, .085, .07), TRIM: (.25, .03, .03), STEEL: (.36, .39, .43), MAIL: (.20, .22, .24),
            BRASS: (.7, .4, .06), LEATHER: (.22, .09, .035), WOOD: (.30, .17, .07), SKIN: (.55, .32, .2), HAIR: (.34, .24, .11), 11: (.25, .16, .09), 12: (.12, .08, .05), DARK: (.02, .02, .025)}
 
 
