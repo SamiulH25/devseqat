@@ -29,10 +29,10 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
   A bow is now pulled for 1.2 s (longbow 1.5 s) before it looses, and bows and crossbows wait 1.4 s longer between shots,
   about half the old rate.
 
-## Asset list (not built)
+## Asset list
 
-From the first pass: pack beast with a crew platform; knife and two-weapon poses; regional outlaw colours; Skar bodies
-and helms; Qadir glass kit; boar and bear tack; outlaw traits and regional weapon variants.
+Still not built: pack beast with a crew platform; knife and two-weapon poses; regional outlaw colours; boar and bear
+tack; outlaw traits and regional weapon variants.
 
 Built: the tattered outlaw kit (`tools/blender/kit.py` -> `Data/meshes/kit.bin`), worn by the 43 outlaws of tier III and
 under. Each piece has exactly the numbers of the sound one it is made from. At Low quality it draws as that sound piece.
@@ -40,18 +40,14 @@ under. Each piece has exactly the numbers of the sound one it is made from. At L
 Built too: the Skar broad painted chest and heavy arms, shoulder pelt, pelt kilt, trophy belt, bear mantle, wild mane and
 braided beards, tusked and antlered caps, great round shield. A man with `bulk` over 1 is also drawn a tenth bigger.
 
-Built too: Qadir glass lamellar, fire coat and siphon coat with its tank and pot satchel, lens helm, glass visor, mirror
-shield.
+Built too: Qadir long night-blue coats, smoked glass lamellar, fire and siphon coats (pot bandolier, brass tank), a pointed
+lens helm, ivory turbans (also replacing the old turban for everyone who wears one), mirror shield. The first version
+(orange and cyan) was rejected: keep Qadir dark and ivory, with the side's colour only as sash and hem.
 
-New armour and equipment:
+Built too: Brevon lily helm, quartered surcoat, notched shield; Vespra burgonet, plumed cap, half plate, engraved round;
+Naryn wolf-fur helm, silk lamellar with bow case and quiver, horsehair standard; Brinemere veiled pot, boarding jack, ship
+pavise; Tarn sun helm, scapular plate with lantern, sun kite.
 
-| Who | Helm | Body | Shield and extras |
-|---|---|---|---|
-| Brevon | great helm with iron lily crest | quartered surcoat over mail; ailettes | long heater with a notch for the lance |
-| Vespra | crested burgonet | half plate over puffed sleeves | engraved rotella; feathered cap for sergeants |
-| Naryn | wolf-fur helm with neck guard | silk-backed lamellar; felt coat | bow case and quiver at the hip; horsehair standard |
-| Brinemere | broad-brimmed pot with chain veil | cork-and-leather boarding jack | tall pavise with a ship; coiled line and grapnel |
-| Tarn | closed helm with sun slit | grey scapular over plate | sun-boss kite; lantern and chain of office |
 
 ## Left open
 

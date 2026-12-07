@@ -417,11 +417,11 @@
       "upgradeXp": 260,
       "look": {
         "head": "bascinet",
-        "body": "mail_hauberk",
+        "body": "quartered_surcoat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "heater_quartered",
+        "shield": "notched_heater",
         "weapon": "sword",
         "tabard": true
       },
@@ -516,12 +516,12 @@
       "cost": 115,
       "upgradeXp": 560,
       "look": {
-        "head": "greathelm_visor",
+        "head": "lily_great",
         "body": "plate_surcoat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "heater_quartered",
+        "shield": "notched_heater",
         "weapon": "longsword",
         "tabard": true,
         "plume": true
@@ -541,7 +541,7 @@
       "cost": 160,
       "upgradeXp": 750,
       "look": {
-        "head": "lily_armet",
+        "head": "lily_great",
         "body": "plate_lily",
         "legs": "plate",
         "feet": "sabatons",
@@ -571,7 +571,7 @@
       "cost": 48,
       "upgradeXp": 260,
       "look": {
-        "head": "sallet_visored",
+        "head": "feather_cap",
         "body": "coatofplates",
         "legs": "mail",
         "feet": "boots",
@@ -597,7 +597,7 @@
       "cost": 78,
       "upgradeXp": 400,
       "look": {
-        "head": "sallet_bevor",
+        "head": "burgonet",
         "body": "plate",
         "legs": "splint",
         "feet": "boots",
@@ -644,7 +644,7 @@
       "cost": 115,
       "upgradeXp": 560,
       "look": {
-        "head": "sallet_crest",
+        "head": "feather_cap",
         "body": "brigandine_gilded",
         "legs": "plate",
         "feet": "sabatons",
@@ -1013,8 +1013,8 @@
       "cost": 74,
       "upgradeXp": 390,
       "look": {
-        "head": "sallet_visored",
-        "body": "brigandine",
+        "head": "burgonet",
+        "body": "half_plate",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -1575,7 +1575,7 @@
       "cost": 145,
       "upgradeXp": 620,
       "look": {
-        "head": "greathelm",
+        "head": "lily_great",
         "body": "plate",
         "legs": "plate",
         "feet": "sabatons",
@@ -1656,7 +1656,7 @@
       "cost": 195,
       "upgradeXp": 800,
       "look": {
-        "head": "greathelm_wings",
+        "head": "lily_great",
         "body": "plate",
         "legs": "plate",
         "feet": "sabatons",
@@ -2990,7 +2990,7 @@
       "cost": 92,
       "upgradeXp": 440,
       "look": {
-        "head": "steppe",
+        "head": "wolf_fur",
         "body": "deel",
         "legs": "cloth",
         "feet": "boots",
@@ -3016,8 +3016,8 @@
       "cost": 130,
       "upgradeXp": 590,
       "look": {
-        "head": "steppe",
-        "body": "lamellar",
+        "head": "wolf_fur",
+        "body": "silk_lamellar",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -3039,7 +3039,7 @@
       "upgradeXp": 780,
       "look": {
         "head": "steppe_mask",
-        "body": "lamellar_gilded",
+        "body": "tug_lamellar",
         "legs": "mail",
         "feet": "ridingboots",
         "hands": "gauntlets",
@@ -3107,7 +3107,7 @@
       "cost": 105,
       "upgradeXp": 550,
       "look": {
-        "head": "steppe",
+        "head": "wolf_fur",
         "body": "deel",
         "legs": "mail",
         "feet": "boots",
@@ -3128,7 +3128,7 @@
       "upgradeXp": 740,
       "look": {
         "head": "steppe",
-        "body": "lamellar",
+        "body": "silk_lamellar",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -3153,8 +3153,8 @@
       "cost": 44,
       "upgradeXp": 250,
       "look": {
-        "head": "morion",
-        "body": "buffcoat",
+        "head": "veil_pot",
+        "body": "boarding_jack",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -3196,7 +3196,7 @@
       "cost": 108,
       "upgradeXp": 550,
       "look": {
-        "head": "kettle",
+        "head": "veil_pot",
         "body": "plate",
         "legs": "mail",
         "feet": "sabatons",
@@ -3241,7 +3241,7 @@
       "upgradeXp": 260,
       "look": {
         "head": "chapel",
-        "body": "buffcoat",
+        "body": "boarding_jack",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -3265,7 +3265,7 @@
       "cost": 78,
       "upgradeXp": 400,
       "look": {
-        "head": "kettle",
+        "head": "veil_pot",
         "body": "brigandine",
         "legs": "mail",
         "feet": "boots",
@@ -3295,7 +3295,7 @@
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "pavise",
+        "shield": "ship_pavise",
         "weapon": "crossbow",
         "tabard": true
       },
@@ -3318,7 +3318,7 @@
         "legs": "mail",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "pavise",
+        "shield": "ship_pavise",
         "weapon": "arbalest",
         "tabard": true,
         "plume": true
@@ -3373,7 +3373,7 @@
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "tarn_kite",
+        "shield": "sun_kite",
         "weapon": "mace",
         "tabard": true
       },
@@ -3393,11 +3393,11 @@
       "upgradeXp": 560,
       "look": {
         "head": "tarn_cowl",
-        "body": "plate_tarn",
+        "body": "scapular_plate",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "tarn_kite",
+        "shield": "sun_kite",
         "weapon": "longsword",
         "tabard": true,
         "plume": true
@@ -3416,11 +3416,11 @@
       "upgradeXp": 750,
       "look": {
         "head": "tarn_cowl",
-        "body": "plate_tarn",
+        "body": "scapular_plate",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "tarn_kite",
+        "shield": "sun_kite",
         "weapon": "longsword",
         "tabard": true,
         "plume": true,
@@ -3490,7 +3490,7 @@
       "cost": 160,
       "upgradeXp": 620,
       "look": {
-        "head": "greathelm_wings",
+        "head": "sun_slit",
         "body": "plate",
         "legs": "plate",
         "feet": "sabatons",
@@ -3516,7 +3516,7 @@
       "cost": 215,
       "upgradeXp": 800,
       "look": {
-        "head": "greathelm_wings",
+        "head": "sun_slit",
         "body": "plate",
         "legs": "plate",
         "feet": "sabatons",
@@ -3745,8 +3745,8 @@
       "cost": 50,
       "upgradeXp": 270,
       "look": {
-        "head": "steppe",
-        "body": "lamellar",
+        "head": "wolf_fur",
+        "body": "silk_lamellar",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -3769,8 +3769,8 @@
       "cost": 80,
       "upgradeXp": 410,
       "look": {
-        "head": "steppe",
-        "body": "lamellar",
+        "head": "wolf_fur",
+        "body": "silk_lamellar",
         "legs": "plate",
         "feet": "boots",
         "hands": "gauntlets",
@@ -3796,8 +3796,8 @@
       "cost": 116,
       "upgradeXp": 570,
       "look": {
-        "head": "steppe",
-        "body": "lamellar",
+        "head": "wolf_fur",
+        "body": "silk_lamellar",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
@@ -3823,7 +3823,7 @@
       "upgradeXp": 760,
       "look": {
         "head": "steppe",
-        "body": "lamellar_gilded",
+        "body": "tug_lamellar",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
@@ -3899,7 +3899,7 @@
       "upgradeXp": 550,
       "look": {
         "head": "steppe",
-        "body": "lamellar",
+        "body": "silk_lamellar",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -3952,8 +3952,8 @@
       "cost": 45,
       "upgradeXp": 260,
       "look": {
-        "head": "morion",
-        "body": "buffcoat",
+        "head": "veil_pot",
+        "body": "boarding_jack",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
@@ -4057,7 +4057,7 @@
       "cost": 68,
       "upgradeXp": 320,
       "look": {
-        "head": "kettle_brimmed",
+        "head": "veil_pot",
         "body": "buffcoat",
         "legs": "mail",
         "feet": "boots",
@@ -4224,7 +4224,7 @@
       "cost": 172,
       "upgradeXp": 750,
       "look": {
-        "head": "greathelm",
+        "head": "sun_slit",
         "body": "plate",
         "legs": "mail",
         "feet": "sabatons",
@@ -4292,7 +4292,7 @@
       "cost": 119,
       "upgradeXp": 550,
       "look": {
-        "head": "greathelm",
+        "head": "sun_slit",
         "body": "plate",
         "legs": "mail",
         "feet": "sabatons",
@@ -4312,7 +4312,7 @@
       "cost": 167,
       "upgradeXp": 740,
       "look": {
-        "head": "greathelm",
+        "head": "sun_slit",
         "body": "plate",
         "legs": "plate",
         "feet": "sabatons",
@@ -4413,7 +4413,7 @@
       "cost": 101,
       "upgradeXp": 400,
       "look": {
-        "head": "sallet_visored",
+        "head": "burgonet",
         "body": "plate_vespran",
         "legs": "mail",
         "feet": "boots",
@@ -5385,8 +5385,8 @@
       "cost": 68,
       "upgradeXp": 320,
       "look": {
-        "head": "steppe",
-        "body": "lamellar",
+        "head": "wolf_fur",
+        "body": "silk_lamellar",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -5407,8 +5407,8 @@
       "cost": 105,
       "upgradeXp": 450,
       "look": {
-        "head": "steppe",
-        "body": "lamellar",
+        "head": "wolf_fur",
+        "body": "silk_lamellar",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -5575,7 +5575,7 @@
       "cost": 115,
       "upgradeXp": 560,
       "look": {
-        "head": "greathelm",
+        "head": "sun_slit",
         "body": "plate",
         "legs": "plate",
         "feet": "sabatons",
@@ -6604,7 +6604,7 @@
       "cost": 82,
       "upgradeXp": 220,
       "look": {
-        "head": "bascinet",
+        "head": "burgonet",
         "body": "coatofplates",
         "legs": "plate",
         "feet": "boots",
@@ -6755,7 +6755,7 @@
       "upgradeXp": 220,
       "look": {
         "head": "steppe",
-        "body": "lamellar",
+        "body": "silk_lamellar",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -6778,7 +6778,7 @@
       "upgradeXp": 340,
       "look": {
         "head": "steppe",
-        "body": "lamellar",
+        "body": "silk_lamellar",
         "legs": "plate",
         "feet": "boots",
         "hands": "gauntlets",
@@ -7976,7 +7976,7 @@
       "upgradeXp": 260,
       "look": {
         "head": "bascinet",
-        "body": "mail_hauberk",
+        "body": "quartered_surcoat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -8007,7 +8007,7 @@
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "heater_quartered",
+        "shield": "notched_heater",
         "weapon": "lance",
         "tabard": true
       }
@@ -8095,7 +8095,7 @@
       "cost": 163,
       "upgradeXp": 750,
       "look": {
-        "head": "greathelm_visor",
+        "head": "lily_great",
         "body": "plate",
         "legs": "plate",
         "feet": "sabatons",
@@ -8226,11 +8226,11 @@
       "upgradeXp": 150,
       "look": {
         "head": "kettle",
-        "body": "slashed_doublet",
+        "body": "half_plate",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "rotella",
+        "shield": "engraved_rotella",
         "weapon": "sword"
       },
       "was": [
@@ -8301,7 +8301,7 @@
       "mount": "warhorse",
       "look": {
         "head": "sallet",
-        "body": "mail",
+        "body": "half_plate",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
@@ -8326,7 +8326,7 @@
       "cost": 54,
       "upgradeXp": 260,
       "look": {
-        "head": "sallet_visored",
+        "head": "feather_cap",
         "body": "coatofplates",
         "legs": "mail",
         "feet": "boots",
@@ -8396,7 +8396,7 @@
       "cost": 78,
       "upgradeXp": 400,
       "look": {
-        "head": "sallet_bevor",
+        "head": "burgonet",
         "body": "plate",
         "legs": "plate",
         "feet": "sabatons",

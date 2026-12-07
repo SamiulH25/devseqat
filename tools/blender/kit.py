@@ -75,12 +75,12 @@ class Part:
     def slab(self, pts, depth, slot, grey=0.86, out=V(0, 0, 1)):
         front = [p + out * depth for p in pts]
         self.poly(front, slot, grey, out)
-        self.poly(pts, slot, grey * 0.7, -out)
+        self.poly(pts, slot, shade(grey, 0.7), -out)
         mid = sum(front, V(0, 0, 0)) / len(front)
         for i in range(len(pts)):
             j = (i + 1) % len(pts)
             side = (front[i] + front[j]) / 2 - mid
-            self.poly([pts[i], pts[j], front[j], front[i]], slot, grey * 0.8, side)
+            self.poly([pts[i], pts[j], front[j], front[i]], slot, shade(grey, 0.8), side)
 
     def dye(self, colour, *slots):
         """Faded cloth of its own colour, in place of the side's: the shading of the shape is kept."""
@@ -595,8 +595,9 @@ def shield_war_round():
 
 
 # ---------- Qadir: the Collegium's glass and brass ----------
+# Dark and ivory with brass at the edges; glass is smoked and used sparingly; the side's colour only as sash and hem.
 
-GLASS, DEEP, OCHRE, INDIGO = (0.55, 0.86, 0.86), (0.20, 0.52, 0.62), (0.80, 0.62, 0.28), (0.22, 0.24, 0.50)
+GLASS, SMOKE, NIGHT, IVORY = (0.52, 0.80, 0.82), (0.17, 0.33, 0.40), (0.17, 0.18, 0.31), (0.91, 0.86, 0.72)
 
 
 def disc(p, c, r, slot, grey, out, bulge=0.012, n=10, rim=None):
@@ -610,78 +611,133 @@ def disc(p, c, r, slot, grey, out, bulge=0.012, n=10, rim=None):
             p.poly([at(i) + out * 0.004, at(i, 1.22), at(i + 1, 1.22), at(i + 1) + out * 0.004], rim, 0.85, out)
 
 
-def tiles(base, a, b):
-    """The plates of a lamellar part turned to glass, two tones in a checker, brass between."""
-    p = Part(base)
-    for t in p.t:
-        m = sum(t[0], V(0, 0, 0)) / 3
-        row, col = int(m.y / 0.075), int((math.atan2(m.x, m.z) + 4) / 0.42)
-        t[1], t[2] = 0, [shade(a if (row + col) % 2 else b, 1.0)] * 3
-        if abs(m.y / 0.075 - row - 0.5) > 0.40:
-            t[1], t[2] = BRASS, [0.8] * 3
-    return p
+def band(p, y0, y1, rx0, rz0, rx1, rz1, slot, grey, n=14, z=0.0):
+    """A ring of facets between two ellipses."""
+    for i in range(n):
+        a0, a1 = i * math.tau / n, (i + 1) * math.tau / n
+        q = [V(math.sin(a0) * rx0, y0, math.cos(a0) * rz0 + z), V(math.sin(a1) * rx0, y0, math.cos(a1) * rz0 + z),
+             V(math.sin(a1) * rx1, y1, math.cos(a1) * rz1 + z), V(math.sin(a0) * rx1, y1, math.cos(a0) * rz1 + z)]
+        p.poly(q, slot, shade(grey, 1.0 if i % 2 else 0.88), sum(q, V(0, 0, 0)) / 4 - V(0, (y0 + y1) / 2, z))
+
+
+def long_skirt(p, colour, edge):
+    """A coat skirt to the shin, split down the front, edged and lined."""
+    rows = [(0.84, 0.195, 0.150), (0.64, 0.245, 0.195), (0.46, 0.290, 0.235), (0.30, 0.325, 0.265)]
+    n = 16
+    at = lambda i, y, rx, rz: V(math.sin(i * math.tau / n) * rx, y, math.cos(i * math.tau / n) * rz)
+    for r, ((y0, ax, az), (y1, bx, bz)) in enumerate(zip(rows, rows[1:])):
+        for i in range(n):
+            q = [at(i, y0, ax, az), at(i + 1, y0, ax, az), at(i + 1, y1, bx, bz), at(i, y1, bx, bz)]
+            out = sum(q, V(0, 0, 0)) / 4 - V(0, (y0 + y1) / 2, 0)
+            if i in (0, n - 1) and r > 0:                                # the split shows the under-robe
+                p.sheet([v * 0.985 for v in q], 0, shade(IVORY, 0.8), out)
+            else:
+                p.sheet(q, 0, shade(colour, 1.1 if i % 2 else 0.88), out)
+    band(p, 0.30, 0.355, 0.330, 0.270, 0.322, 0.261, edge[0], edge[1], n)
+
+
+def sash(p, y=0.88):
+    band(p, y - 0.045, y + 0.035, 0.212, 0.168, 0.205, 0.160, CLOTH, 1.0)
+    for dx, low in ((0.05, 0.52), (0.10, 0.60)):
+        p.sheet([V(dx - 0.028, y - 0.04, 0.19), V(dx + 0.028, y - 0.04, 0.19), V(dx + 0.034, low, 0.27), V(dx - 0.022, low, 0.27)], CLOTH, 0.9)
 
 
 def chest_glass_lamellar():
-    p = tiles("chest_lamellar", GLASS, DEEP)
-    disc(p, p.on(0, 1.21, True, 0.012), 0.062, 0, GLASS, V(0, 0, 1), 0.035, rim=BRASS)
-    for sx in (-1, 1):                                                # a sash in the side's colour
-        a, b = p.on(sx * 0.14, 0.93, True, 0.016), p.on(0, 0.88, True, 0.018)
-        p.sheet([a + V(0, 0.035, 0), b + V(0, 0.035, 0), b - V(0, 0.035, 0), a - V(0, 0.035, 0)], CLOTH, 1.0)
+    """Smoked glass scales in rows, each row lipped with brass, an ivory collar and a lens on the breast."""
+    p = Part("chest_lamellar")
+    for t in p.t:
+        m = sum(t[0], V(0, 0, 0)) / 3
+        t[1], t[2] = 0, [shade(SMOKE, 1.2 if m.y > 1.15 else 1.0 if m.y > 0.98 else 0.84)] * 3
+    for y in (0.99, 1.09):                                            # clean brass lips between the rows
+        for front in (True, False):
+            for k in range(8):
+                a, b = p.on(-0.16 + k * 0.04, y, front, 0.008), p.on(-0.12 + k * 0.04, y, front, 0.008)
+                p.poly([a + V(0, -0.011, 0), b + V(0, -0.011, 0), b + V(0, 0.011, 0), a + V(0, 0.011, 0)], BRASS, 0.85, V(0, 0, 1 if front else -1))
+    band(p, 1.33, 1.40, 0.15, 0.135, 0.115, 0.105, 0, IVORY)
+    disc(p, p.on(0, 1.20, True, 0.014), 0.058, 0, GLASS, V(0, 0, 1), 0.032, 10, rim=BRASS)
     return p
 
 
 def shld_glass():
-    return tiles("shld_lamellar", DEEP, GLASS)
-
-
-def skirt_glass():
-    p = tiles("skirt_lamellar", GLASS, DEEP)
-    p.hem(0.52, 0.285, 0.232, 0.06, 0.065, 18, CLOTH, 0.9, skip=0)
+    p = Part("shld_lamellar")
+    for t in p.t:
+        m = sum(t[0], V(0, 0, 0)) / 3
+        t[1], t[2] = 0, [shade(SMOKE, 1.4 if m.y > 1.27 else 1.05)] * 3
     return p
 
 
-def satchel(p, x, y, z):
-    """A hip bag with the necks of two pots standing out of it."""
-    p.slab([V(x - 0.065, y - 0.09, z), V(x + 0.065, y - 0.09, z), V(x + 0.075, y + 0.04, z), V(x - 0.075, y + 0.04, z)], 0.07, LEATHER, 0.75)
-    for dx in (-0.032, 0.034):
-        horn(p, [V(x + dx, y + 0.03, z + 0.035), V(x + dx, y + 0.075, z + 0.035), V(x + dx, y + 0.115, z + 0.035)], [0.034, 0.018, 0.022], LEATHER, 1.15, 6)
-        horn(p, [V(x + dx, y + 0.115, z + 0.035), V(x + dx + 0.008, y + 0.145, z + 0.04)], [0.012, 0.002], TRIM, 1.0, 4)
+def skirt_glass():
+    p = Part()
+    long_skirt(p, NIGHT, (BRASS, 0.9))
+    sash(p)
+    return p
+
+
+def skirt_scholar():
+    p = Part()
+    long_skirt(p, NIGHT, (CLOTH, 0.95))
+    return p
+
+
+def pot(p, c, r=0.048):
+    horn(p, [c + V(0, -r, 0), c, c + V(0, r * 0.8, 0), c + V(0, r * 1.4, 0)], [r * 0.55, r, r * 0.35, r * 0.4], LEATHER, 1.2, 6)
+    horn(p, [c + V(0, r * 1.4, 0), c + V(0.008, r * 2.1, 0)], [r * 0.28, 0.002], BRASS, 1.0, 4)
 
 
 def chest_fire_coat():
-    """A thick quilted coat the colour of sand, a scorched hide apron over it and fire pots at the hip."""
+    """A night-blue coat, an ivory scarf at the throat and a bandolier hung with clay fire pots."""
     p = Part("chest_tunic")
-    p.dye(OCHRE, CLOTH, CLOTHDARK)
-    for y in (0.99, 1.08, 1.17, 1.26):
-        for k in range(8):
-            x0, x1 = -0.16 + k * 0.04, -0.12 + k * 0.04
-            for front in (True, False):
-                a, b = p.on(x0, y, front, 0.006), p.on(x1, y, front, 0.006)
-                p.poly([a + V(0, -0.006, 0), b + V(0, -0.006, 0), b + V(0, 0.006, 0), a + V(0, 0.006, 0)], 0, shade(OCHRE, 0.62), V(0, 0, 1 if front else -1))
-    bib = [p.on(x, y, True, 0.018) for x, y in ((-0.09, 1.27), (0.09, 1.27), (0.13, 1.0), (-0.13, 1.0))]
-    p.slab(bib, 0.01, LEATHER, 0.55)
-    p.slab([V(-0.13, 1.0, 0.19), V(0.13, 1.0, 0.19), V(0.16, 0.58, 0.28), V(-0.16, 0.58, 0.28)], 0.012, LEATHER, 0.5)
-    for sx in (-1, 1):
-        a, b = p.on(sx * 0.08, 1.27, True, 0.03), p.on(sx * 0.12, 1.36, True, 0.02)
-        p.sheet([a + V(0.014, 0, 0), b + V(0.014, 0, 0), b - V(0.014, 0, 0), a - V(0.014, 0, 0)], DARK, 0.9)
-    satchel(p, -0.21, 0.82, 0.12)
+    p.dye(NIGHT, CLOTH, CLOTHDARK)
+    band(p, 1.31, 1.41, 0.17, 0.15, 0.11, 0.10, 0, IVORY)
+    p.sheet([p.on(-0.07, 1.31, True, 0.02), p.on(0.07, 1.31, True, 0.02), p.on(0.0, 1.14, True, 0.025)], 0, IVORY)
+    for i in range(8):
+        t0, t1 = i / 8, (i + 1) / 8
+        q = lambda t, front: p.on(-0.17 + 0.32 * t, 1.30 - 0.40 * t, front, 0.02)
+        for front in (True, False):
+            p.sheet([q(t0, front) + V(0, 0.028, 0), q(t1, front) + V(0, 0.028, 0), q(t1, front) - V(0, 0.028, 0), q(t0, front) - V(0, 0.028, 0)], LEATHER, 0.7, V(0, 0, 1 if front else -1))
+    for t in (0.22, 0.50, 0.78):
+        at = p.on(-0.17 + 0.32 * t, 1.30 - 0.40 * t, True, 0.062)
+        pot(p, at, 0.044)
+    for y in (1.0, 1.08):
+        disc(p, p.on(0.11, y, True, 0.014), 0.018, BRASS, 0.9, V(0, 0, 1), 0.008, 6)
+    sash(p)
     return p
 
 
 def chest_siphon_coat():
-    """The fire coat with the siphon crew's brass tank on the back and its pipe over the shoulder."""
+    """The fire coat with a brass tank on the back, its hose over the shoulder and a long nozzle at the hip."""
     p = chest_fire_coat()
-    for x in (-0.085, 0.085):
-        horn(p, [V(x, 0.92, -0.255), V(x, 0.96, -0.265), V(x, 1.34, -0.265), V(x, 1.39, -0.255)], [0.040, 0.082, 0.082, 0.030], BRASS, 0.85, 8)
-        for y in (1.03, 1.26):
-            horn(p, [V(x, y, -0.265), V(x, y + 0.03, -0.265)], [0.090, 0.090], DARK, 0.8, 8)
-    horn(p, [V(0.085, 1.39, -0.255), V(0.15, 1.48, -0.15), V(0.20, 1.42, 0.05), V(0.17, 1.14, 0.21), V(0.02, 0.98, 0.25)], [0.026, 0.026, 0.026, 0.026, 0.026], DARK, 0.9, 6)
-    horn(p, [V(0.05, 1.0, 0.245), V(-0.14, 0.90, 0.31)], [0.036, 0.048], BRASS, 0.9, 8)
+    c = V(0, 0, -0.285)
+    horn(p, [c + V(0, 0.86, 0), c + V(0, 0.93, 0), c + V(0, 1.34, 0), c + V(0, 1.43, 0)], [0.05, 0.135, 0.135, 0.04], BRASS, 0.9, 10)
+    for y in (1.00, 1.24):
+        horn(p, [c + V(0, y, 0), c + V(0, y + 0.035, 0)], [0.146, 0.146], DARK, 0.9, 10)
+    disc(p, c + V(0, 1.13, -0.14), 0.05, 0, GLASS, V(0, 0, -1), 0.02, 8, rim=BRASS)
+    horn(p, [c + V(0.02, 1.43, 0), V(0.15, 1.52, -0.18), V(0.23, 1.43, 0.02), V(0.23, 1.12, 0.18), V(0.17, 0.97, 0.25)], [0.030] * 5, DARK, 0.9, 6)
+    horn(p, [V(0.20, 0.99, 0.24), V(-0.02, 0.93, 0.31), V(-0.24, 0.89, 0.36)], [0.040, 0.030, 0.026], BRASS, 1.0, 8)
+    horn(p, [V(-0.24, 0.89, 0.36), V(-0.30, 0.88, 0.37)], [0.044, 0.050], BRASS, 0.8, 8)
     return p
 
 
-def dome(p, rings, slot, grey, n=10):
+def uarm_scholar():
+    p = Part("uarm_cloth")
+    p.dye(NIGHT, CLOTH, CLOTHDARK)
+    return p
+
+
+def farm_scholar():
+    """A night sleeve closed in a brass vambrace."""
+    p = Part("farm_cloth")
+    p.dye(NIGHT, CLOTH, CLOTHDARK)
+    ys = [v.y for t in p.t for v in t[0]]
+    lo, hi = min(ys), max(ys)
+    for t in p.t:
+        at = (sum(v.y for v in t[0]) / 3 - lo) / (hi - lo)
+        if 0.45 < at < 0.85 and t[1] != SKIN:
+            t[1], t[2] = BRASS, [0.75] * 3
+    return p
+
+
+def dome(p, rings, slot, grey, n=12):
     at = lambda i, y, r: V(math.sin(i * math.tau / n) * r, y, math.cos(i * math.tau / n) * r * 1.06 - 0.008)
     for (y0, r0), (y1, r1) in zip(rings, rings[1:]):
         for i in range(n):
@@ -689,29 +745,50 @@ def dome(p, rings, slot, grey, n=10):
             p.poly(q, slot, shade(grey, 0.82 + 0.3 * ((i * 3) % 4) / 4), sum(q, V(0, 0, 0)) / 4 - V(0, 0.05, 0))
 
 
-def helm_lens():
-    """A tall brass cap with a neck cloth and two great lenses over the eyes."""
-    p = Part()
-    dome(p, [(0.045, 0.19), (0.11, 0.182), (0.19, 0.13), (0.25, 0.055), (0.29, 0.018)], BRASS, 0.85)
-    horn(p, [V(0, 0.28, -0.008), V(0, 0.34, -0.008)], [0.022, 0.018], BRASS, 0.9, 8)
-    disc(p, V(0, 0.365, -0.008), 0.032, 0, GLASS, V(0, 0, 1), 0.02, 8)
+def goggles(p):
     for sx in (-1, 1):
-        disc(p, V(sx * 0.063, 0.02, 0.182), 0.046, 0, GLASS, V(sx * 0.18, 0, 1).normalized(), 0.02, 10, rim=BRASS)
-        p.sheet([V(sx * 0.18, 0.06, 0.07), V(sx * 0.19, 0.05, -0.10), V(sx * 0.21, -0.19, -0.09), V(sx * 0.17, -0.15, 0.08)], CLOTH, 0.95, V(sx, 0, 0))
-    p.sheet([V(-0.19, 0.05, -0.10), V(0.19, 0.05, -0.10), V(0.21, -0.19, -0.13), V(-0.21, -0.19, -0.13)], CLOTH, 0.9, V(0, 0, -1))
-    p.sheet([V(-0.02, 0.025, 0.2), V(0.02, 0.025, 0.2), V(0.02, 0.008, 0.2), V(-0.02, 0.008, 0.2)], BRASS, 0.7)
+        disc(p, V(sx * 0.055, 0.015, 0.180), 0.030, 0, GLASS, V(sx * 0.2, 0, 1).normalized(), 0.014, 8, rim=BRASS)
+
+
+def helm_lens():
+    """A tall onion-pointed helm of steel banded in brass, mail falling to the shoulders, small lenses."""
+    p = Part()
+    dome(p, [(0.05, 0.188), (0.12, 0.196), (0.20, 0.160), (0.27, 0.080), (0.34, 0.030), (0.44, 0.006)], STEEL, 1.0)
+    band(p, 0.045, 0.095, 0.196, 0.208, 0.196, 0.208, BRASS, 0.9, 12, -0.008)
+    disc(p, V(0, 0.15, 0.198), 0.028, 0, GLASS, V(0, 0.2, 1).normalized(), 0.012, 8, rim=BRASS)
+    for i in range(14):
+        a0, a1 = i * math.tau / 14, (i + 1) * math.tau / 14
+        am = (a0 + a1) / 2
+        if abs(math.atan2(math.sin(am), math.cos(am))) < 0.8:
+            continue
+        at = lambda a, y, r: V(math.sin(a) * r, y, math.cos(a) * r - 0.008)
+        p.sheet([at(a0, 0.05, 0.19), at(a1, 0.05, 0.19), at(a1, -0.21, 0.23), at(a0, -0.21, 0.23)], MAIL, 0.95 if i % 2 else 0.75, at(am, 0, 1))
+    goggles(p)
+    return p
+
+
+def helm_turban():
+    """An ivory turban wound in leaning rolls round a cap in the side's colour, its tail down the back."""
+    p = Part()
+    wraps = [(0.055, 0.205, 0.0, 0.020), (0.105, 0.225, 0.55, -0.025), (0.155, 0.205, 2.2, 0.025), (0.200, 0.160, 3.9, -0.018)]
+    for y, r, phase, tilt in wraps:
+        n = 14
+        pts = lambda i, dy, k: V(math.sin(i * math.tau / n) * r * k, y + dy + tilt * math.sin(i * math.tau / n + phase), math.cos(i * math.tau / n) * r * k * 1.04 - 0.01)
+        for i in range(n):
+            for (dy0, k0), (dy1, k1), tone in (((-0.035, 0.86), (0.0, 1.06), 0.86), ((0.0, 1.06), (0.04, 0.84), 1.06)):
+                q = [pts(i, dy0, k0), pts(i + 1, dy0, k0), pts(i + 1, dy1, k1), pts(i, dy1, k1)]
+                p.poly(q, 0, shade(IVORY, tone), sum(q, V(0, 0, 0)) / 4 - V(0, y, 0))
+    dome(p, [(0.215, 0.135), (0.265, 0.085), (0.29, 0.01)], CLOTH, 1.0)
+    p.sheet([V(-0.10, 0.05, -0.19), V(0.03, 0.05, -0.21), V(0.0, -0.28, -0.24), V(-0.12, -0.24, -0.22)], 0, shade(IVORY, 0.92), V(0, 0, -1))
     return p
 
 
 def helm_glass_visor():
-    """The turban with a band of smoked glass drawn across the eyes."""
-    p = Part("helm_turban")
-    for k in range(6):
-        a0, a1 = -1.0 + k / 3, -1.0 + (k + 1) / 3
-        q = lambda a, y: V(math.sin(a) * 0.175, y, math.cos(a) * 0.185)
-        p.poly([q(a0, -0.01), q(a1, -0.01), q(a1, 0.05), q(a0, 0.05)], 0, shade(GLASS if k % 2 else DEEP, 1.05), q((a0 + a1) / 2, 0))
-        p.poly([q(a0, 0.05), q(a1, 0.05), q(a1, 0.068), q(a0, 0.068)], BRASS, 0.85, q((a0 + a1) / 2, 0))
-    disc(p, V(0, 0.15, 0.2), 0.034, 0, GLASS, V(0, 0, 1), 0.022, 8, rim=BRASS)
+    """The turban with a brass pin and goggles."""
+    p = helm_turban()
+    disc(p, V(0, 0.13, 0.232), 0.030, 0, GLASS, V(0, 0, 1), 0.016, 8, rim=BRASS)
+    p.sheet([V(0, 0.15, 0.215), V(-0.022, 0.25, 0.19), V(0.0, 0.34, 0.16), V(0.018, 0.25, 0.19)], BRASS, 1.0)
+    goggles(p)
     return p
 
 
@@ -730,7 +807,300 @@ def shield_mirror():
     return p
 
 
-PARTS = [chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_glass_visor, shield_mirror, shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
+# ---------- Brevon, Vespra, Naryn, Brinemere, Tarn ----------
+
+WHITE, GOLD, SILVER, FELT, CORK = (0.90, 0.87, 0.78), (0.93, 0.72, 0.24), (0.80, 0.84, 0.90), (0.42, 0.33, 0.24), (0.72, 0.55, 0.32)
+
+
+def draped(p, rows, slot_of, front=True, lift=0.022, cols=4, hang=0.285):
+    """A cloth panel hung down the body: rows of (height, left, right); slot_of(row, col) -> (slot, grey)."""
+    pts = []
+    for y, a, b in rows:
+        line = [a + (b - a) * i / cols for i in range(cols + 1)]
+        pts.append([p.on(x, y, front, lift) if y > 0.84 else V(x, y, hang if front else -hang + 0.015) for x in line])
+    out = V(0, 0, 1 if front else -1)
+    for r in range(len(rows) - 1):
+        for c in range(cols):
+            slot, grey = slot_of(r, c)
+            p.sheet([pts[r][c], pts[r][c + 1], pts[r + 1][c + 1], pts[r + 1][c]], slot, grey, out)
+
+
+SURCOAT_ROWS = [(1.32, -0.13, 0.13), (1.18, -0.14, 0.14), (1.02, -0.125, 0.125), (0.88, -0.14, 0.14), (0.72, -0.16, 0.16), (0.56, -0.17, 0.17)]
+
+
+def chest_quartered_surcoat():
+    """Mail under a surcoat quartered in the side's colour and white, with flat boards on the shoulders."""
+    p = Part("chest_mail")
+    for front in (True, False):
+        draped(p, SURCOAT_ROWS, lambda r, c: (CLOTH, 1.0) if (r < 3) == (c < 2) else (0, WHITE), front)
+    for sx in (-1, 1):
+        q = [V(sx * 0.19, 1.34, -0.075), V(sx * 0.19, 1.34, 0.075), V(sx * 0.245, 1.55, 0.065), V(sx * 0.245, 1.55, -0.065)]
+        p.slab(q, 0.016, CLOTH, 1.0, V(sx, -0.25, 0).normalized())
+        m = sum(q, V(0, 0, 0)) / 4 + V(sx * 0.02, 0, 0)
+        disc(p, m, 0.036, 0, GOLD, V(sx, -0.25, 0).normalized(), 0.012, 6)
+    return p
+
+
+def fleur(p, base, h, colour):
+    """A lily in flat gold: a tall middle leaf and two curled side leaves over a band."""
+    for sx in (-1, 0, 1):
+        tip = base + V(sx * h * 0.62, h * (1.0 if sx == 0 else 0.68), 0)
+        belly = base + V(sx * h * 0.20, h * (0.55 if sx == 0 else 0.62), 0)
+        w = V(h * 0.15, 0, 0)
+        p.sheet([base, belly - w, tip, belly + w], 0, colour)
+    p.sheet([base + V(-h * 0.35, 0.0, 0.004), base + V(h * 0.35, 0.0, 0.004), base + V(h * 0.35, h * 0.14, 0.004), base + V(-h * 0.35, h * 0.14, 0.004)], 0, shade(colour, 0.85))
+
+
+def helm_lily_great():
+    p = Part("helm_greathelm")
+    top = max(v.y for t in p.t for v in t[0])
+    fleur(p, V(0, top - 0.015, 0.0), 0.21, GOLD)
+    return p
+
+
+def shield_notched():
+    """A tall heater with a notch for the lance, quartered, a lily on it."""
+    p = Part()
+    rim = [(-0.24, 0.30), (0.07, 0.30), (0.10, 0.20), (0.17, 0.20), (0.24, 0.27), (0.24, 0.02), (0.17, -0.22), (0.0, -0.42), (-0.17, -0.22), (-0.24, 0.02)]
+    mid = V(0, 0.0, 0.085)
+    for i in range(len(rim)):
+        (x0, y0), (x1, y1) = rim[i], rim[(i + 1) % len(rim)]
+        a, b = V(x0, y0, 0.03), V(x1, y1, 0.03)
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        quarter = (mx < 0) == (my > -0.02)
+        p.tri(a, b, mid, CLOTH if quarter else 0, 1.0 if quarter else WHITE, V(0, 0, 1))
+        p.poly([a, a * 1.08, b * 1.08, b], STEEL, 0.8, V(0, 0, 1))
+        p.tri(b, a, V(0, 0, -0.02), WOOD, 0.6, V(0, 0, -1))
+    fleur(p, V(0, -0.12, 0.092), 0.22, GOLD)
+    return p
+
+
+def chest_half_plate():
+    """A bright breastplate over a doublet, with great slashed puffs at the shoulders."""
+    p = Part("chest_plate")
+    for sx in (-1, 1):
+        c = V(sx * 0.255, 1.30, 0.0)
+        for i in range(8):
+            a0, a1 = i * math.tau / 8, (i + 1) * math.tau / 8
+            at = lambda a, y, r: c + V(math.cos(a) * r * 0.9, y, math.sin(a) * r)
+            slot, grey = (CLOTH, 1.0) if i % 2 else (0, WHITE)
+            for (y0, r0), (y1, r1) in (((0.09, 0.045), (0.03, 0.108)), ((0.03, 0.108), (-0.06, 0.098)), ((-0.06, 0.098), (-0.11, 0.055))):
+                q = [at(a0, y0, r0), at(a1, y0, r0), at(a1, y1, r1), at(a0, y1, r1)]
+                p.poly(q, slot, grey, sum(q, V(0, 0, 0)) / 4 - c)
+    disc(p, p.on(0, 1.19, True, 0.012), 0.045, BRASS, 0.85, V(0, 0, 1), 0.02, 8)
+    return p
+
+
+def helm_burgonet():
+    """An open helm with a peak, cheek plates and a tall comb."""
+    p = Part()
+    dome(p, [(0.05, 0.188), (0.12, 0.178), (0.19, 0.13), (0.235, 0.06), (0.245, 0.0)], STEEL, 0.9)
+    comb = [(0.17, 0.12), (0.12, 0.23), (0.03, 0.31), (-0.08, 0.31), (-0.17, 0.23), (-0.21, 0.10)]
+    for (z0, y0), (z1, y1) in zip(comb, comb[1:]):
+        p.sheet([V(0, y0 - 0.09, z0 * 0.8), V(0, y1 - 0.09, z1 * 0.8), V(0, y1, z1), V(0, y0, z0)], STEEL, 1.05, V(1, 0, 0))
+    p.slab([V(-0.17, 0.055, 0.12), V(0.17, 0.055, 0.12), V(0.09, 0.045, 0.275), V(-0.09, 0.045, 0.275)], 0.014, STEEL, 0.8, V(0, 1, -0.1).normalized())
+    for sx in (-1, 1):
+        p.slab([V(sx * 0.18, 0.05, 0.08), V(sx * 0.18, 0.05, -0.03), V(sx * 0.15, -0.13, 0.04), V(sx * 0.13, -0.12, 0.13)], 0.012, STEEL, 0.75, V(sx, 0, 0.2).normalized())
+        disc(p, V(sx * 0.19, 0.04, 0.03), 0.022, BRASS, 0.9, V(sx, 0, 0), 0.01, 6)
+    for i in range(3):
+        horn(p, [V(0.02 * i, 0.25, -0.12), V(0.02 * i, 0.40, -0.19), V(0.02 * i, 0.38, -0.31)], [0.02, 0.045, 0.004], CLOTH if i != 1 else 0, 1.0, 5)
+    return p
+
+
+def helm_feather_cap():
+    """A flat slashed cap with a sweep of feathers: the sergeant's pride."""
+    p = Part()
+    n = 10
+    at = lambda i, y, r: V(math.sin(i * math.tau / n) * r + 0.025, y, math.cos(i * math.tau / n) * r)
+    for i in range(n):
+        for (y0, r0), (y1, r1) in (((0.075, 0.17), (0.13, 0.27)), ((0.13, 0.27), (0.20, 0.17)), ((0.20, 0.17), (0.215, 0.01))):
+            q = [at(i, y0, r0), at(i + 1, y0, r0), at(i + 1, y1, r1), at(i, y1, r1)]
+            p.poly(q, CLOTH if i % 2 or r1 < 0.2 else 0, 1.0 if i % 2 or r1 < 0.2 else WHITE, sum(q, V(0, 0, 0)) / 4 - V(0, 0.1, 0))
+    for k, (dx, colour) in enumerate(((0.0, WHITE), (0.05, GOLD), (-0.05, WHITE))):
+        pts = [V(0.18 + dx, 0.14, 0.02), V(0.26 + dx, 0.30, -0.05), V(0.24 + dx, 0.38 - k * 0.04, -0.19), V(0.17 + dx, 0.33, -0.32)]
+        for a, b, w0, w1 in zip(pts, pts[1:], (0.01, 0.05, 0.04), (0.05, 0.04, 0.002)):
+            p.sheet([a + V(0, w0, 0), b + V(0, w1, 0), b - V(0, w1, 0), a - V(0, w0, 0)], 0, colour, V(1, 0, 0))
+    return p
+
+
+def shield_engraved():
+    """A polished round of steel with gilt rings and the side's colour at the heart."""
+    p = Part()
+    n, r = 18, 0.30
+    at = lambda i, k, z: V(math.cos(i * math.tau / n) * r * k, math.sin(i * math.tau / n) * r * k, z)
+    rings = [(0.0, 0.10, CLOTH, 1.0), (0.30, 0.085, BRASS, 0.95), (0.38, 0.08, STEEL, 1.05), (0.68, 0.055, BRASS, 0.85), (0.76, 0.048, STEEL, 0.85), (0.94, 0.028, BRASS, 0.9), (1.0, 0.012, None, 0)]
+    for (k0, z0, slot, grey), (k1, z1, _, _) in zip(rings, rings[1:]):
+        for i in range(n):
+            q = [at(i, k0, z0), at(i, k1, z1), at(i + 1, k1, z1), at(i + 1, k0, z0)] if k0 else [at(i, 0, z0), at(i, k1, z1), at(i + 1, k1, z1)]
+            p.poly(q, slot, grey * (1.0 if i % 3 else 0.85), V(0, 0, 1))
+    for i in range(n):
+        p.poly([at(i, 1.0, 0.0), V(0, 0, -0.03), at(i + 1, 1.0, 0.0)], LEATHER, 0.6, V(0, 0, -1))
+    horn(p, [V(0, 0, 0.10), V(0, 0, 0.17)], [0.030, 0.003], BRASS, 0.9, 6)
+    return p
+
+
+def helm_wolf_fur():
+    """An iron peak in a deep wolf-fur brim, ears pricked, felt down the neck."""
+    p = Part()
+    dome(p, [(0.07, 0.185), (0.15, 0.15), (0.23, 0.07), (0.30, 0.015)], STEEL, 0.85)
+    horn(p, [V(0, 0.29, -0.008), V(0, 0.37, -0.008)], [0.018, 0.003], BRASS, 0.9, 5)
+    for i in range(20):
+        a = i * math.tau / 20
+        c = V(math.sin(a) * 0.19, 0.065, math.cos(a) * 0.20 - 0.008)
+        tufts(p, c, V(math.sin(a), -0.05, math.cos(a)), 2, 0.075, 0.034, 12 if i % 3 else 11, 1.0, 0.012)
+    for sx in (-1, 1):
+        p.sheet([V(sx * 0.07, 0.17, 0.12), V(sx * 0.17, 0.14, 0.06), V(sx * 0.17, 0.30, 0.09)], 11, 1.0, V(0, 0, 1))
+        p.sheet([V(sx * 0.19, 0.05, 0.05), V(sx * 0.19, 0.05, -0.12), V(sx * 0.24, -0.20, -0.10), V(sx * 0.20, -0.16, 0.07)], 0, FELT, V(sx, 0, 0))
+    p.sheet([V(-0.19, 0.05, -0.12), V(0.19, 0.05, -0.12), V(0.24, -0.21, -0.15), V(-0.24, -0.21, -0.15)], 0, shade(FELT, 0.85), V(0, 0, -1))
+    return p
+
+
+def chest_silk_lamellar():
+    """Lamellar over silk, a broad sash, the bow case at one hip and the quiver at the other."""
+    p = Part("chest_lamellar")
+    for x0, x1, y0, y1 in ((-0.17, 0.0, 0.95, 0.86), (0.0, 0.17, 0.86, 0.95)):
+        a, b = p.on(x0, y0, True, 0.02), p.on(x1, y1, True, 0.02)
+        p.sheet([a + V(0, 0.045, 0), b + V(0, 0.045, 0), b - V(0, 0.045, 0), a - V(0, 0.045, 0)], CLOTH, 1.0)
+    draped(p, [(0.86, -0.05, 0.04), (0.62, -0.075, 0.02), (0.50, -0.08, 0.0)], lambda r, c: (CLOTH, 0.9), True, 0.03, 2)
+    case = [V(-0.27, 0.92, -0.02), V(-0.21, 0.94, 0.10), V(-0.31, 0.60, 0.16), V(-0.40, 0.50, 0.04), V(-0.34, 0.62, -0.08)]
+    p.slab(case, 0.04, LEATHER, 0.8, V(-1, 0.2, 0).normalized())
+    disc(p, V(-0.35, 0.68, 0.045), 0.05, BRASS, 0.85, V(-1, 0.1, 0).normalized(), 0.012, 8)
+    horn(p, [V(-0.28, 0.90, 0.05), V(-0.30, 1.02, 0.02), V(-0.33, 1.16, -0.07)], [0.024, 0.018, 0.006], WOOD, 1.1, 5)
+    horn(p, [V(0.27, 0.55, -0.04), V(0.27, 0.92, -0.14)], [0.045, 0.072], LEATHER, 0.65, 7)
+    for i, (dx, dz) in enumerate(((0, 0), (0.035, -0.02), (-0.03, -0.025), (0.01, -0.045))):
+        end = V(0.27 + dx, 1.10, -0.205 + dz)
+        horn(p, [V(0.27 + dx * 0.4, 0.88, -0.13), end], [0.008, 0.008], WOOD, 1.2, 4)
+        p.sheet([end + V(-0.022, 0.03, 0), end + V(0, 0.075, 0), end + V(0.022, 0.03, 0), end + V(0, -0.02, 0)], 0 if i % 2 else CLOTH, WHITE if i % 2 else 1.0)
+    return p
+
+
+def chest_tug_lamellar():
+    """The guard's lamellar with a horsehair standard rising from the back."""
+    p = chest_silk_lamellar()
+    horn(p, [V(0.07, 1.0, -0.22), V(0.09, 2.05, -0.30)], [0.015, 0.012], WOOD, 1.0, 5)
+    top = V(0.09, 2.03, -0.30)
+    for i in range(18):
+        a = i * math.tau / 18
+        o = top + V(math.cos(a) * 0.035, 0, math.sin(a) * 0.035)
+        horn(p, [o, o + V(math.cos(a) * 0.07, -0.13, math.sin(a) * 0.07), o + V(math.cos(a) * 0.085, -0.30, math.sin(a) * 0.085)], [0.018, 0.016, 0.002], 12 if i % 3 else CLOTH, 1.0, 3)
+    disc(p, V(0.09, 2.06, -0.285), 0.05, BRASS, 0.9, V(0, 0, 1), 0.015, 8)
+    horn(p, [V(0.09, 2.08, -0.30), V(0.09, 2.18, -0.31)], [0.022, 0.002], BRASS, 0.9, 5)
+    return p
+
+
+def helm_veil_pot():
+    """A broad brimmed pot with a veil of mail hung round the face."""
+    p = Part("helm_kettle")
+    n = 14
+    for i in range(n):
+        a0, a1 = i * math.tau / n, (i + 1) * math.tau / n
+        am = (a0 + a1) / 2
+        if abs(math.atan2(math.sin(am), math.cos(am))) < 0.75:
+            continue                                                   # the face is open
+        at = lambda a, y, r: V(math.sin(a) * r, y, math.cos(a) * r)
+        q = [at(a0, 0.05, 0.19), at(a1, 0.05, 0.19), at(a1, -0.20, 0.215), at(a0, -0.20, 0.215)]
+        p.sheet(q, MAIL, 0.95 if i % 2 else 0.8, at(am, 0, 1))
+        p.sheet([q[3], q[2], at(am, -0.25, 0.22)], MAIL, 0.8, at(am, 0, 1))
+    return p
+
+
+def chest_boarding_jack():
+    """A jack stuffed with cork in great squares, a coil of line over the shoulder and a grapnel at the hip."""
+    p = Part("chest_buffcoat")
+    for row, y in enumerate((1.22, 1.11, 1.00)):
+        for col, x in enumerate((-0.095, 0.0, 0.095)):
+            for front in (True, False):
+                q = [p.on(x + dx, y + dy, front, 0.016) for dx, dy in ((-0.038, -0.045), (0.038, -0.045), (0.038, 0.045), (-0.038, 0.045))]
+                p.slab(q, 0.022, 0, shade(CORK, 1.0 if (row + col) % 2 else 0.82), V(0, 0, 1 if front else -1))
+    for loop, (r, z) in enumerate(((0.21, 0.0), (0.225, 0.02), (0.20, -0.02))):
+        n = 18
+        pts = [V(math.sin(i * math.tau / n) * r * 0.95 + 0.04, 1.13 + math.sin(i * math.tau / n) * r * 0.9, math.cos(i * math.tau / n) * 0.215 + z) for i in range(n + 1)]
+        for a, b in zip(pts, pts[1:]):
+            w = V(0.014, -0.014, 0)
+            p.sheet([a + w, b + w, b - w, a - w], 0, shade((0.78, 0.68, 0.46), 1.0 - loop * 0.13), V(0, 0, 1 if (a.z + b.z) > 0 else -1))
+    hub = V(-0.27, 0.74, 0.12)
+    horn(p, [hub + V(0, 0.16, 0), hub], [0.014, 0.018], STEEL, 0.9, 5)
+    for dx, dz in ((0.09, 0), (-0.09, 0), (0, 0.09)):
+        horn(p, [hub, hub + V(dx * 0.7, -0.07, dz * 0.7), hub + V(dx, 0.02, dz)], [0.017, 0.015, 0.002], STEEL, 0.9, 5)
+    return p
+
+
+def shield_ship_pavise():
+    """The tall pavise with a cog under sail painted on it."""
+    p = Part("shield_pavise")
+    face = Part("shield_pavise")
+    z = max(v.z for t in face.t for v in t[0]) + 0.006
+    flat = lambda pts, slot, grey, dz=0.0: p.poly([V(x, y, z + dz) for x, y in pts], slot, grey, V(0, 0, 1))
+    flat([(-0.17, -0.30), (0.17, -0.30), (0.17, 0.30), (-0.17, 0.30)], CLOTH, 0.95)
+    flat([(-0.13, -0.06), (0.13, -0.04), (0.09, -0.16), (-0.08, -0.16)], 0, (0.46, 0.28, 0.14), 0.004)
+    flat([(-0.012, -0.05), (0.012, -0.05), (0.012, 0.25), (-0.012, 0.25)], 0, (0.46, 0.28, 0.14), 0.006)
+    flat([(-0.11, 0.0), (0.11, 0.0), (0.09, 0.18), (-0.09, 0.18)], 0, WHITE, 0.008)
+    flat([(0.012, 0.25), (0.11, 0.22), (0.012, 0.19)], 0, GOLD, 0.008)
+    for k in range(5):
+        x = -0.15 + k * 0.06
+        flat([(x, -0.23), (x + 0.03, -0.19), (x + 0.06, -0.23), (x + 0.03, -0.215)], 0, WHITE, 0.004)
+    return p
+
+
+def helm_sun_slit():
+    """A closed helm whose eye slit is the heart of a gilt sun."""
+    p = Part("helm_greathelm")
+    z = max(v.z for t in p.t for v in t[0] if abs(v.x) < 0.05 and abs(v.y) < 0.08) + 0.006
+    for i in range(12):
+        a = i * math.tau / 12
+        long = 0.16 if i % 3 == 0 else 0.12
+        side = a + math.pi / 2
+        base = V(math.cos(a) * 0.055, 0.02 + math.sin(a) * 0.055, z)
+        w = V(math.cos(side), math.sin(side), 0) * 0.018
+        p.poly([base - w, V(math.cos(a) * long, 0.02 + math.sin(a) * long, z), base + w], 0, GOLD, V(0, 0, 1))
+    disc(p, V(0, 0.02, z), 0.062, 0, GOLD, V(0, 0, 1), 0.012, 12)
+    p.poly([V(-0.085, 0.005, z + 0.02), V(0.085, 0.005, z + 0.02), V(0.085, 0.034, z + 0.02), V(-0.085, 0.034, z + 0.02)], DARK, 0.25, V(0, 0, 1))
+    return p
+
+
+def chest_scapular():
+    """Plate under a long grey scapular, a chain of office across it and a lantern at the hip."""
+    p = Part("chest_grey_plate")
+    grey = (0.52, 0.53, 0.55)
+    for front in (True, False):
+        draped(p, [(1.33, -0.085, 0.085), (1.18, -0.095, 0.095), (1.02, -0.09, 0.09), (0.88, -0.10, 0.10), (0.68, -0.11, 0.11), (0.46, -0.12, 0.12)],
+               lambda r, c: (0, grey) if 0 < c < 3 else (TRIM, 0.9), front)
+    disc(p, p.on(0, 1.17, True, 0.032), 0.045, 0, GOLD, V(0, 0, 1), 0.016, 10)
+    chain = [(-0.17, 1.34), (-0.11, 1.28), (-0.05, 1.255), (0.0, 1.248), (0.05, 1.255), (0.11, 1.28), (0.17, 1.34)]
+    for x, y in chain:
+        disc(p, p.on(x, y, True, 0.034), 0.017, 0, GOLD, V(0, 0, 1), 0.006, 6)
+    c = V(0.27, 0.70, 0.13)
+    horn(p, [c + V(-0.02, 0.17, -0.03), c + V(0, 0.09, 0)], [0.007, 0.007], DARK, 0.9, 4)
+    horn(p, [c + V(0, 0.09, 0), c + V(0, 0.055, 0), c + V(0, 0.05, 0)], [0.004, 0.05, 0.05], BRASS, 0.8, 6)
+    for i in range(6):
+        a, b = i * math.tau / 6, (i + 1) * math.tau / 6
+        q = lambda t, y: c + V(math.cos(t) * 0.042, y, math.sin(t) * 0.042)
+        p.poly([q(a, -0.05), q(b, -0.05), q(b, 0.05), q(a, 0.05)], 0, (1.0, 0.86, 0.40), q((a + b) / 2, 0) - c)
+        horn(p, [q(a, -0.055), q(a, 0.055)], [0.006, 0.006], DARK, 0.9, 3)
+    horn(p, [c + V(0, -0.05, 0), c + V(0, -0.075, 0)], [0.05, 0.035], BRASS, 0.8, 6)
+    return p
+
+
+def shield_sun_kite():
+    """The order's kite with a great gilt sun for a boss."""
+    p = Part("shield_tarn_kite")
+    z = max(v.z for t in p.t for v in t[0]) + 0.006
+    for i in range(16):
+        a = i * math.tau / 16
+        long = 0.21 if i % 2 == 0 else 0.14
+        w = V(-math.sin(a), math.cos(a), 0) * 0.025
+        base = V(math.cos(a) * 0.075, 0.07 + math.sin(a) * 0.075, z - 0.004)
+        p.poly([base - w, V(math.cos(a) * long, 0.07 + math.sin(a) * long, z - 0.01), base + w], 0, GOLD, V(0, 0, 1))
+    disc(p, V(0, 0.07, z), 0.088, 0, GOLD, V(0, 0, 1), 0.04, 12)
+    return p
+
+
+PEOPLES = [chest_quartered_surcoat, helm_lily_great, shield_notched, chest_half_plate, helm_burgonet, helm_feather_cap, shield_engraved,
+           helm_wolf_fur, chest_silk_lamellar, chest_tug_lamellar, helm_veil_pot, chest_boarding_jack, shield_ship_pavise,
+           helm_sun_slit, chest_scapular, shield_sun_kite]
+
+
+PARTS = [*PEOPLES, skirt_scholar, uarm_scholar, farm_scholar, chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_turban, helm_glass_visor, shield_mirror, shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
          skirt_rags, skirt_rags_mail, chest_patched_gambeson, chest_patched_leather, chest_rusty_mail, chest_torn_tabard, chest_odd_plate, shld_rag_cloak,
          helm_sack_hood, helm_dented_pot, helm_half_visor, shield_plank, shield_cracked_kite]
 
