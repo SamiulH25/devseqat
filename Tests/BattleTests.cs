@@ -245,6 +245,17 @@ public static partial class SelfTest
         Check(beast.Crew!.Length == 2 && b.Units.Count(u => u.Team == 0 && u.Type.Id == "fire_tower") == 1, "the crew are not extra men on the roll");
     }
 
+    static void PackBeastsKeepApart()
+    {
+        var b = Battle.Empty(5);
+        var towers = b.AddSquad(0, Troops.Get("fire_tower"), 3, Vector2.Zero, 3, Vector2.UnitY);
+        b.AddSquad(1, Troops.Get("brigands"), 1, new Vector2(0, 90), 1, -Vector2.UnitY);
+        for (int i = 0; i < 60 * 8; i++) b.Update(1 / 60f);
+        var u = towers.Units;
+        float near = Math.Min(Vector2.Distance(u[0].Pos, u[1].Pos), Math.Min(Vector2.Distance(u[1].Pos, u[2].Pos), Vector2.Distance(u[0].Pos, u[2].Pos)));
+        Check(near > 3.5f, $"great beasts do not stand inside each other ({near:0.0} m)");
+    }
+
     static void Javelins()
     {
         var b = Battle.Empty(3);

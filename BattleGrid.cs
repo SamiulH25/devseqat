@@ -225,7 +225,8 @@ public sealed partial class Battle
             if (!a.Active || Airborne(a)) continue; // a wyvern aloft passes over them
             float ra = BodyRadius(a), ma = BodyMass(a);
             var ap = a.Pos;
-            int x0 = CellOf(ap.X - 2.1f), x1 = CellOf(ap.X + 2.1f), z0 = CellOf(ap.Y - 2.1f), z1 = CellOf(ap.Y + 2.1f);
+            float look = anyCrew ? 4.1f : 2.1f; // two great beasts touch from further off
+            int x0 = CellOf(ap.X - look), x1 = CellOf(ap.X + look), z0 = CellOf(ap.Y - look), z1 = CellOf(ap.Y + look);
             for (int z = z0; z <= z1; z++)
             {
                 int row = z * GridN;

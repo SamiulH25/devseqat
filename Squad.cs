@@ -184,7 +184,10 @@ public sealed class Squad
     /// Blows landed in an enemy's flank or rear, and blows taken (for the self-tests and the after-action count).
     public int FlankHits, HitsTaken;
 
-    public float Spacing => Loosen * Formation switch
+    /// A company of great beasts stands far wider apart.
+    public bool Towering => Units.Count > 0 && Units[0].Type.Mount?.Deck > 0;
+
+    public float Spacing => Loosen * (Towering ? 1.5f : 1) * Formation switch
     {
         Formation.Loose => Cavalry ? 4.5f : 2.6f,
         Formation.ShieldWall => 1.0f,

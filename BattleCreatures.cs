@@ -10,8 +10,8 @@ public partial class Battle
     public bool Sunlit => Options.Weather is { Night: false, Hour: > 7.5f and < 18.5f, Fog: < 0.5f };
 
     /// Body radius on the ground (a huge creature takes more room) and its weight when bodies shove each other.
-    static float BodyRadius(Unit u) => u.Mounted ? 1.0f : u.Type.Huge ? 0.375f * u.Type.Size : 0.375f;
-    static float BodyMass(Unit u) => u.Mounted ? 6 : u.Type.Huge ? 8 : 1;
+    static float BodyRadius(Unit u) => u.Mounted ? u.Horse!.Deck > 0 ? 2.0f : 1.0f : u.Type.Huge ? 0.375f * u.Type.Size : 0.375f;
+    static float BodyMass(Unit u) => u.Mounted ? u.Horse!.Deck > 0 ? 20 : 6 : u.Type.Huge ? 8 : 1;
 
     /// A sweeping blow lands on its target and carries on into the men beside it (a troll: up to two more at 0.8;
     /// a greatsword's sweep, BattleStyles.cs, fewer and lighter).
