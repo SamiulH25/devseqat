@@ -359,11 +359,11 @@ quarter quicker, he holds back men straining to break ranks and rallies shaken m
 steps up, 8 to 24 s later by its drill.
 
 **Command and sergeants (docs/archive/SERGEANTS.md):** you lead at most 10 companies yourself (**COMMAND n/10** in the tray over your
-panel). The rest serve under sergeants (up to 8 companies each) or wait in the **reserve** off the field. While you deploy, select
+panel while you deploy; in the fight, the tab at the end of the company cards, which opens the reserve on hover). The rest serve under sergeants (up to 8 companies each) or wait in the **reserve** off the field. While you deploy, select
 companies and press a card's **ADD** (or **TO ME** in the tray) to move them between you and your sergeants; click a reserve chip to
 bring it on, for you or for the chosen sergeant. During the battle a call-up sends a rider back and the company marches on 8 s
-later. **Horn plans:** with an officer chosen, switch **HORN PLAN** on and pick a stance or post: he holds and waits, and **~** (HORN in the
-tray) sends every plan at once; a plan's dotted route shows on the field. A sergeant's
+later. **Horn plans:** with an officer chosen, switch **HORN PLAN** on and pick a stance or post: he holds and waits, and **~** (HORN on
+that tab) sends every plan at once; a plan's dotted route shows on the field. A sergeant's
 skill lifts his companies' wits (skill 3 trained, 5 veteran, 8 elite) and his nature shows on his card: a Hothead charges
 sooner, a Stubborn one never falls back, a Drillmaster drills his men harder, a Veteran thinks a grade up. In command view each
 division has its own colour, and a box of that colour marks each of its companies.

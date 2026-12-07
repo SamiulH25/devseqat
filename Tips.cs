@@ -25,7 +25,9 @@ static class Tips
     /// The battle is in command view: a tip about fighting waits for the field view, and one about commanding for this one.
     public static bool InCommand;
     static readonly HashSet<string> FieldOnly = new() { "field", "listen" }, CommandOnly = new() { "command", "divisions", "tray" };
-    static int page;
+    /// The step each stepped tip is on: its own, so a tip left half read in one view does not move another's.
+    static readonly Dictionary<string, int> pages = new();
+    static int PageOf(int i) => pages.GetValueOrDefault(queue[i].Key);
 
     /// The tip now showing on this screen, if any.
     static int Current => queue.FindIndex(q => q.Battle == InBattle && !(InBattle && (InCommand ? FieldOnly : CommandOnly).Contains(q.Key)));
@@ -38,7 +40,7 @@ static class Tips
     /// The player did what the step shown asks for: move on without a click.
     public static void Did(string key, int step)
     {
-        if (Current is int i and >= 0 && queue[i].Key == key && page == step) Dismiss();
+        if (Current is int i and >= 0 && queue[i].Key == key && PageOf(i) == step) Dismiss();
     }
 
     /// What the tip was about is over (the battle began): it goes, seen.
@@ -46,7 +48,7 @@ static class Tips
     {
         int i = queue.FindIndex(q => q.Key == key);
         if (i < 0) return;
-        if (i == Current) page = 0;
+        pages.Remove(key);
         Settings.Current.FirstTime(key);
         queue.RemoveAt(i);
     }
@@ -55,8 +57,8 @@ static class Tips
     {
         int i = Current;
         if (i < 0) return;
-        if (queue[i].Battle && ++page < queue[i].Text.Split('\n').Length) return; // a battle tip is read a step at a time
-        page = 0;
+        if (queue[i].Battle && (pages[queue[i].Key] = PageOf(i) + 1) < queue[i].Text.Split('\n').Length) return; // a battle tip is read a step at a time
+        pages.Remove(queue[i].Key);
         Settings.Current.FirstTime(queue[i].Key);
         queue.RemoveAt(i);
     }
@@ -86,7 +88,7 @@ static class Tips
     {
         if (!Active) return;
         var steps = queue[Current].Text.Split('\n');
-        int w = ui.U(420), at = Math.Min(page, steps.Length - 1);
+        int w = ui.U(420), at = Math.Min(PageOf(Current), steps.Length - 1);
         var lines = ui.Wrap(steps[at].ToUpperInvariant(), w - ui.U(24));
         Card(ui, new Rectangle((ui.W - w) / 2, top, w, Height(ui, lines)), lines, at + 1 < steps.Length ? $"NEXT {at + 1}/{steps.Length}" : "GOT IT");
     }
