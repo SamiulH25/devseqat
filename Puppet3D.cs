@@ -423,9 +423,17 @@ sealed partial class Puppet3D
     {
         bool drawn = DrawMan(u, ground, preLook);
         if (u.Crew != null && !u.Dead && !u.Fled)
-            foreach (var m in u.Crew) DrawMan(m, ground + m.Deck * Scale, null);
+            // Their looks are found here, one thread at a time: `Variety.Of` keeps a cache and the men are drawn from several.
+            foreach (var m in u.Crew)
+            {
+                Look worn;
+                lock (CrewLooks) worn = ExactLook ? m.Type.Look : Variety.Of(m);
+                DrawMan(m, ground + m.Deck * Scale, worn);
+            }
         return drawn;
     }
+
+    static readonly object CrewLooks = new();
 
     bool DrawMan(Unit u, float ground, Look? preLook)
     {
