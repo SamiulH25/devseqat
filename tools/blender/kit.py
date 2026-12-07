@@ -1158,6 +1158,196 @@ def shield_sun_kite():
     return p
 
 
+# ---------- the war boar and the war bear, remodelled: bulk, hump, a head that means harm ----------
+# Beast slots: 11 coat, 12 its darker parts, 13 near black, 9 pale snout. These replace the pack's parts for wild ones too.
+
+COAT, MANE, PALE = 11, 12, 9
+
+
+def hulled(p):
+    p.hull = BVHTree.FromPolygons([v for t in p.t for v in t[0]], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(p.t))])
+    return p
+
+
+def loft(p, stations, slot=COAT, n=12, grey=0.86, belly=None, back=None, caps=True):
+    """A body along z through ellipses (z, centre height, half width, reach above, reach below), facets mottled like hide."""
+    def ring(s):
+        z, cy, rx, up, down = s
+        return [V(math.sin(i * math.tau / n) * rx, cy + math.cos(i * math.tau / n) * (up if math.cos(i * math.tau / n) > 0 else down), z) for i in range(n)]
+    rings = [ring(s) for s in stations]
+    for k in range(len(rings) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            q = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
+            high = math.cos((i + 0.5) * math.tau / n)
+            use = back if back is not None and high > 0.8 else belly if belly is not None and high < -0.6 else slot
+            mid = sum(q, V(0, 0, 0)) / 4
+            out = mid - V(0, (stations[k][1] + stations[k + 1][1]) / 2, mid.z)
+            p.poly(q, use, grey * (0.9 + 0.2 * rng.random()), out)
+    if caps:
+        for r, s, d in ((rings[0], stations[0], -1), (rings[-1], stations[-1], 1)):
+            for i in range(n):
+                p.tri(V(0, s[1], s[0] + d * 0.03), r[i], r[(i + 1) % n], slot, grey * 0.9, V(0, 0, d))
+
+
+def spikes(p, roots, length, width, slot, lean=V(0, 0, -0.6)):
+    """Bristles or shag: flat blades standing off the hide, leaning back."""
+    for at, out in roots:
+        tip = at + (out + lean).normalized() * length * (0.7 + 0.6 * rng.random())
+        for side in (V(width, 0, 0), V(0, 0, width)):
+            p.sheet([at - side, at + side, tip], slot, 0.8 + 0.25 * rng.random(), side.cross(out) if side.cross(out).length > 0 else out)
+
+
+def boar_hide():
+    p = Part()
+    loft(p, [(-0.68, 0.06, 0.13, 0.17, 0.13), (-0.52, 0.05, 0.27, 0.29, 0.23), (-0.22, 0.03, 0.30, 0.32, 0.26),
+             (0.08, 0.05, 0.37, 0.46, 0.30), (0.34, 0.08, 0.39, 0.52, 0.31), (0.52, 0.06, 0.31, 0.40, 0.26), (0.66, 0.02, 0.23, 0.26, 0.20)], belly=MANE)
+    return hulled(p)
+
+
+def boar_body():
+    p = boar_hide()
+    roots = []
+    for i in range(34):                                                  # the crest: tallest over the shoulders, bare under the saddle
+        z = 0.62 - i * 0.037
+        if -0.30 < z < 0.17:
+            continue
+        for x in (-0.045, 0.045):
+            top = p.hull.ray_cast(V(x, 2, z), V(0, -1, 0))[0]
+            if top:
+                roots.append((top - V(0, 0.04, 0), V(x * 3, 1, 0)))
+    spikes(p, [r for r in roots if r[0].z > 0], 0.34, 0.042, DARK)
+    spikes(p, [r for r in roots if r[0].z <= 0], 0.14, 0.026, DARK)
+    horn(p, [V(0, 0.14, -0.66), V(0, 0.10, -0.79), V(0, -0.04, -0.83)], [0.035, 0.022, 0.014], COAT, 0.8, 5)
+    spikes(p, [(V(0, -0.04, -0.83), V(0, -1, 0))] * 4, 0.12, 0.022, DARK)
+    return p
+
+
+def boar_skull():
+    p = Part()
+    loft(p, [(-0.16, 0.02, 0.27, 0.32, 0.26), (0.06, 0.02, 0.26, 0.28, 0.25), (0.24, -0.04, 0.19, 0.20, 0.19),
+             (0.46, -0.12, 0.13, 0.13, 0.12), (0.60, -0.15, 0.12, 0.12, 0.11)], n=10)
+    return hulled(p)
+
+
+def boar_head():
+    p = boar_skull()
+    loft(p, [(0.60, -0.15, 0.145, 0.14, 0.13), (0.68, -0.15, 0.14, 0.135, 0.125)], slot=PALE, n=10, grey=0.8)
+    for side in (-1, 1):
+        disc(p, V(side * 0.052, -0.14, 0.712), 0.032, DARK, 0.5, V(0, 0, 1), -0.008, 6)
+        # tusks: out from the jaw and curling up past the snout
+        horn(p, [V(side * 0.10, -0.23, 0.40), V(side * 0.21, -0.25, 0.54), V(side * 0.29, -0.14, 0.60), V(side * 0.27, 0.04, 0.58), V(side * 0.20, 0.12, 0.54)],
+             [0.056, 0.050, 0.038, 0.022, 0.003], 0, 1.0, 6)
+        horn(p, [V(side * 0.12, -0.14, 0.50), V(side * 0.19, -0.08, 0.56), V(side * 0.18, 0.0, 0.57)], [0.028, 0.018, 0.002], 0, 0.92, 5)
+        ear = [V(side * 0.13, 0.24, 0.0), V(side * 0.25, 0.20, -0.04), V(side * 0.30, 0.46, -0.14)]
+        p.sheet(ear, MANE, 0.9, V(side * 0.3, 0.2, 1))
+        disc(p, V(side * 0.175, 0.10, 0.25), 0.030, 3, 1.0, V(side * 0.8, 0.2, 0.6).normalized(), 0.012, 6)   # a small hot eye
+        horn(p, [V(side * 0.07, 0.17, 0.30), V(side * 0.18, 0.18, 0.22), V(side * 0.24, 0.13, 0.12)], [0.030, 0.045, 0.030], MANE, 0.75, 5)
+    spikes(p, [(V(x, 0.28 - z * 0.25, z), V(x * 3, 1, 0)) for z in (-0.12, -0.05, 0.02, 0.09, 0.16) for x in (-0.04, 0.04)], 0.18, 0.028, DARK)
+    spikes(p, [(V(s * 0.22, -0.14, z), V(s, -0.6, 0)) for s in (-1, 1) for z in (-0.06, 0.04, 0.14)], 0.14, 0.030, MANE)
+    return p
+
+
+def bear_hide():
+    p = Part()
+    loft(p, [(-0.72, 0.07, 0.20, 0.24, 0.20), (-0.52, 0.07, 0.37, 0.38, 0.30), (-0.20, 0.03, 0.34, 0.33, 0.28), (0.05, 0.04, 0.38, 0.38, 0.31),
+             (0.28, 0.09, 0.45, 0.55, 0.36), (0.50, 0.08, 0.37, 0.39, 0.31), (0.68, 0.06, 0.23, 0.22, 0.22)], belly=MANE)
+    return hulled(p)
+
+
+def bear_body():
+    p = bear_hide()
+    def roots(z0, z1, angles, step):
+        got = []
+        z = z0
+        while z <= z1:
+            for a in angles:
+                d = V(math.sin(a), math.cos(a), 0)
+                hit = p.hull.ray_cast(V(0, 0.05, z) + d * 2, -d)[0]
+                if hit:
+                    got.append((hit - d * 0.03, d))
+            z += step
+        return got
+    spikes(p, roots(0.16, 0.66, [-0.6, -0.2, 0.2, 0.6], 0.09), 0.17, 0.045, MANE)           # the shag on the hump
+    spikes(p, roots(-0.62, 0.60, [-2.5, 2.5], 0.16), 0.09, 0.045, COAT)          # and under the belly
+    spikes(p, roots(-0.70, -0.46, [-0.4, 0.0, 0.4], 0.08), 0.12, 0.040, MANE)
+    return p
+
+
+def bear_skull():
+    p = Part()
+    loft(p, [(-0.18, 0.0, 0.28, 0.27, 0.26), (0.04, 0.02, 0.31, 0.28, 0.23), (0.22, 0.0, 0.26, 0.22, 0.20),
+             (0.34, -0.05, 0.15, 0.13, 0.13), (0.56, -0.07, 0.12, 0.095, 0.08)], n=10)
+    return hulled(p)
+
+
+def bear_head():
+    p = bear_skull()
+    disc(p, V(0, -0.04, 0.595), 0.062, DARK, 0.6, V(0, 0, 1), 0.03, 8)
+    loft(p, [(0.10, -0.20, 0.15, 0.06, 0.07), (0.34, -0.23, 0.11, 0.045, 0.055), (0.50, -0.24, 0.08, 0.035, 0.04)], slot=COAT, n=8, grey=0.7)   # the open jaw
+    p.sheet([V(-0.09, -0.17, 0.30), V(0.09, -0.17, 0.30), V(0.075, -0.18, 0.52), V(-0.075, -0.18, 0.52)], DARK, 0.4, V(0, 1, 0))
+    for side in (-1, 1):
+        for z, long in ((0.50, 0.085), (0.40, 0.05)):
+            horn(p, [V(side * 0.075, -0.13, z), V(side * 0.08, -0.13 - long, z + 0.01)], [0.022, 0.002], 0, 1.0, 4)
+        horn(p, [V(side * 0.065, -0.21, 0.48), V(side * 0.07, -0.15, 0.50)], [0.018, 0.002], 0, 0.95, 4)
+        c = V(side * 0.23, 0.31, 0.04)
+        disc(p, c, 0.105, COAT, 0.85, V(side * 0.2, 0.2, 1).normalized(), 0.01, 8)
+        disc(p, c - V(0, 0, 0.01), 0.105, COAT, 0.75, V(0, 0, -1), 0.04, 8)
+        disc(p, c + V(0, 0, 0.012), 0.055, DARK, 0.6, V(side * 0.2, 0.2, 1).normalized(), 0.004, 8)
+        disc(p, V(side * 0.15, 0.085, 0.27), 0.028, 3, 1.0, V(side * 0.6, 0.2, 0.8).normalized(), 0.012, 6)
+        horn(p, [V(side * 0.04, 0.13, 0.31), V(side * 0.15, 0.17, 0.23), V(side * 0.24, 0.11, 0.14)], [0.028, 0.048, 0.030], MANE, 0.7, 5)
+    spikes(p, [(V(s * 0.27, y, z), V(s, y, 0)) for s in (-1, 1) for y in (-0.12, 0.02) for z in (-0.12, 0.0, 0.10)], 0.14, 0.045, MANE)
+    return p
+
+
+def limb(p, rings, slot=COAT, n=8, grey=0.86):
+    """A unit-length bone along y: (y, half width x, half depth z, z offset)."""
+    def at(r, i):
+        y, rx, rz, z = r
+        return V(math.sin(i * math.tau / n) * rx, y, z + math.cos(i * math.tau / n) * rz)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            q = [at(a, i), at(a, i + 1), at(b, i + 1), at(b, i)]
+            mid = sum(q, V(0, 0, 0)) / 4
+            p.poly(q, slot, grey * (0.9 + 0.2 * rng.random()), mid - V(0, mid.y, (a[3] + b[3]) / 2))
+    for r, d in ((rings[0], -1), (rings[-1], 1)):
+        for i in range(n):
+            p.tri(V(0, r[0], r[3]), at(r, i), at(r, i + 1), slot, grey * 0.8, V(0, d, 0))
+
+
+def bear_thigh():
+    p = Part()
+    limb(p, [(-0.10, 0.12, 0.16, 0.0), (0.18, 0.21, 0.25, 0.0), (0.62, 0.17, 0.20, 0.01), (1.06, 0.125, 0.14, 0.0)])
+    return p
+
+
+def bear_shin():
+    p = Part()
+    limb(p, [(-0.06, 0.135, 0.15, 0.0), (0.45, 0.12, 0.13, 0.0), (0.80, 0.13, 0.14, 0.02)])
+    limb(p, [(0.76, 0.14, 0.15, 0.04), (0.90, 0.17, 0.22, 0.09), (1.02, 0.17, 0.23, 0.10)], MANE)      # the paw
+    for x in (-0.11, -0.037, 0.037, 0.11):
+        horn(p, [V(x, 0.92, 0.29), V(x * 1.08, 0.99, 0.39), V(x * 1.1, 1.05, 0.42)], [0.032, 0.020, 0.002], 0, 1.0, 4)
+    spikes(p, [(V(s * 0.10, 0.25, -0.08), V(s * 0.4, 0, -1)) for s in (-1, 1)], 0.20, 0.05, MANE, V(0, 0.8, 0))
+    return p
+
+
+def boar_thigh():
+    p = Part()
+    limb(p, [(-0.10, 0.10, 0.15, 0.0), (0.20, 0.15, 0.20, 0.0), (0.70, 0.10, 0.13, 0.0), (1.05, 0.075, 0.085, 0.0)])
+    return p
+
+
+def boar_leg():
+    p = Part()
+    limb(p, [(-0.05, 0.085, 0.095, 0.0), (0.45, 0.062, 0.07, 0.0), (0.80, 0.07, 0.075, 0.02)], MANE)
+    for side in (-1, 1):                                                  # the cloven hoof
+        horn(p, [V(side * 0.045, 0.78, 0.02), V(side * 0.062, 0.93, 0.07), V(side * 0.06, 1.01, 0.12)], [0.055, 0.060, 0.030], DARK, 0.8, 5)
+    return p
+
+
+BEASTS = [boar_body, boar_head, boar_thigh, boar_leg, bear_body, bear_head, bear_thigh, bear_shin]
+
+
 # ---------- tack for the ridden boar and bear (drawn over the beast's own body and head, in their space) ----------
 
 def skin(p, z, a, lift, cy):
@@ -1185,8 +1375,8 @@ def stud(out, base, z, a, lift, cy, r, slot, tall=0.0):
         disc(out, c, r, slot, 1.0, d, r * 0.6, 6)
 
 
-def body_tack(body, cy, girth_z, breast_z):
-    base, p = Part(body), Part()
+def body_tack(base, cy, girth_z, breast_z):
+    p = Part()
     wrap(p, base, -0.30, 0.20, -1.9, 1.9, 0.020, cy, CLOTH, 1.0, 14, 3)          # saddle cloth in the side's colour
     for side in (-1, 1):
         wrap(p, base, -0.30, 0.20, side * 1.72, side * 1.92, 0.030, cy, TRIM, 0.95, 1, 3)
@@ -1207,8 +1397,8 @@ def body_tack(body, cy, girth_z, breast_z):
     return p
 
 
-def head_tack(head, cy, noseband_z, brow_z):
-    base, p = Part(head), Part()
+def head_tack(base, cy, noseband_z, brow_z):
+    p = Part()
     for z in (noseband_z, brow_z):
         wrap(p, base, z - 0.025, z + 0.025, -math.pi, math.pi, 0.016, cy, LEATHER, 0.8, 14, 1)
     for side in (-1, 1):
@@ -1217,8 +1407,8 @@ def head_tack(head, cy, noseband_z, brow_z):
     return p
 
 
-def head_guard(head, cy, z0, z1):
-    base, p = Part(head), Part()
+def head_guard(base, cy, z0, z1):
+    p = Part()
     wrap(p, base, z0, z1, -0.8, 0.8, 0.032, cy, STEEL, 1.0, 5, 4)
     for side in (-1, 1):
         wrap(p, base, z0, z1, side * 0.80, side * 0.95, 0.040, cy, BRASS, 0.9, 1, 4)
@@ -1228,32 +1418,32 @@ def head_guard(head, cy, z0, z1):
 
 
 def tack_boar():
-    return body_tack("boar_body", 0.10, 0.02, 0.34)
+    return body_tack(boar_hide(), 0.06, 0.02, 0.38)
 
 
 def tack_boar_head():
-    return head_tack("boar_head", 0.02, 0.38, 0.10)
+    return head_tack(boar_skull(), -0.04, 0.38, 0.12)
 
 
 def guard_boar():
-    return head_guard("boar_head", 0.02, 0.10, 0.46)
+    return head_guard(boar_skull(), -0.03, 0.18, 0.52)
 
 
 def tack_bear():
-    return body_tack("bear_body", 0.18, -0.02, 0.38)
+    return body_tack(bear_hide(), 0.07, -0.02, 0.44)
 
 
 def tack_bear_head():
-    p = head_tack("bear_head", 0.05, 0.34, 0.12)
-    base = Part("bear_head")
-    wrap(p, base, -0.08, 0.02, -math.pi, math.pi, 0.03, 0.05, LEATHER, 0.7, 16, 1)   # a spiked war collar
+    base = bear_skull()
+    p = head_tack(base, -0.03, 0.42, 0.20)
+    wrap(p, base, -0.12, -0.02, -math.pi, math.pi, 0.03, 0.0, LEATHER, 0.7, 16, 1)   # a spiked war collar
     for i in range(-4, 5):
-        stud(p, base, -0.03, i * 0.5, 0.035, 0.05, 0.026, STEEL, tall=0.09)
+        stud(p, base, -0.07, i * 0.5, 0.035, 0.0, 0.030, STEEL, tall=0.11)
     return p
 
 
 def guard_bear():
-    return head_guard("bear_head", 0.05, 0.06, 0.40)
+    return head_guard(bear_skull(), -0.03, 0.08, 0.42)
 
 
 TACK = [tack_boar, tack_boar_head, guard_boar, tack_bear, tack_bear_head, guard_bear]
@@ -1264,7 +1454,7 @@ PEOPLES = [chest_quartered_surcoat, helm_lily_great, shield_notched, chest_half_
            helm_sun_slit, chest_scapular, shield_sun_kite, shield_tarn_kite, chest_plate_tarn, helm_austere_greathelm, emblem_star, chest_tarn_habit]
 
 
-PARTS = [*TACK, *PEOPLES, skirt_scholar, uarm_scholar, farm_scholar, chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_turban, helm_glass_visor, shield_mirror, shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
+PARTS = [*BEASTS, *TACK, *PEOPLES, skirt_scholar, uarm_scholar, farm_scholar, chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_turban, helm_glass_visor, shield_mirror, shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
          skirt_rags, skirt_rags_mail, chest_patched_gambeson, chest_patched_leather, chest_rusty_mail, chest_torn_tabard, chest_odd_plate, shld_rag_cloak,
          helm_sack_hood, helm_dented_pot, helm_half_visor, shield_plank, shield_cracked_kite]
 

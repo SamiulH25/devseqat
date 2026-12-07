@@ -86,6 +86,7 @@ sealed partial class MeshKit3D
     public Vert[] SpiderAbdomen = Array.Empty<Vert>(), SpiderHead = Array.Empty<Vert>(), SpiderLeg = Array.Empty<Vert>();
     public Vert[] WyvernBody = Array.Empty<Vert>(), WyvernNeck = Array.Empty<Vert>(), WyvernHead = Array.Empty<Vert>();
     public Vert[] WyvernWing = Array.Empty<Vert>(), WyvernLeg = Array.Empty<Vert>(), WyvernTail = Array.Empty<Vert>(), WyvernSting = Array.Empty<Vert>();
+    public Vert[] BoarThigh = Array.Empty<Vert>();
     public Vert[] BoarBody = Array.Empty<Vert>(), BoarHead = Array.Empty<Vert>(), BoarLeg = Array.Empty<Vert>();
     public Vert[] HarpyBody = Array.Empty<Vert>(), HarpyHead = Array.Empty<Vert>(), HarpyWing = Array.Empty<Vert>();
     public Vert[] GriffonBody = Array.Empty<Vert>(), GriffonHead = Array.Empty<Vert>();
@@ -238,6 +239,7 @@ sealed partial class MeshKit3D
         kit.SpiderAbdomen = kit.Get("spider_abdomen"); kit.SpiderHead = kit.Get("spider_head"); kit.SpiderLeg = kit.Get("spider_leg");
         kit.WyvernBody = kit.Get("wyvern_body"); kit.WyvernNeck = kit.Get("wyvern_neck"); kit.WyvernHead = kit.Get("wyvern_head");
         kit.WyvernWing = kit.Get("wyvern_wing"); kit.WyvernLeg = kit.Get("wyvern_leg"); kit.WyvernTail = kit.Get("wyvern_tail"); kit.WyvernSting = kit.Get("wyvern_sting");
+        kit.BoarThigh = kit.Get("boar_thigh");
         kit.BoarBody = kit.Get("boar_body"); kit.BoarHead = kit.Get("boar_head"); kit.BoarLeg = kit.Get("boar_leg");
         kit.HarpyBody = kit.Get("harpy_body"); kit.HarpyHead = kit.Get("harpy_head"); kit.HarpyWing = kit.Get("harpy_wing");
         kit.GriffonBody = kit.Get("griffon_body"); kit.GriffonHead = kit.Get("griffon_head");

@@ -81,8 +81,8 @@ sealed partial class Puppet3D
     int bRider;
 
     /// How big a ridden beast is drawn, and the half width its rider's legs go round (in its own units).
-    static float BeastSize(string kind) => kind == "boar" ? 1.32f : kind == "bear" ? 1.25f : 1.5f;
-    static float BeastHalf(string kind) => kind == "bear" ? 0.43f : kind == "boar" ? 0.37f : 0.19f;
+    static float BeastSize(string kind) => kind == "boar" ? 1.68f : kind == "bear" ? 1.62f : 1.5f;
+    static float BeastHalf(string kind) => kind == "bear" ? 0.37f : kind == "boar" ? 0.34f : 0.19f;
 
     /// A ridden beast (warg, war boar, war bear): the creature's own rig under a rider. Returns the saddle lift in metres.
     float DrawBeastMount3D(Unit u, float ground, Color tint, float turnDelta = 0f)
@@ -132,9 +132,9 @@ sealed partial class Puppet3D
         {
             bool front = i < 2;
             float sd = i % 2 == 0 ? -1 : 1;
-            var rest = new Vector3(sd * 0.26f + waddle * 0.4f, y - 0.06f, front ? 0.36f : -0.42f);
+            var rest = new Vector3(sd * 0.30f + waddle * 0.4f, y - 0.06f, front ? 0.36f : -0.42f);
             var hip = front ? P(rest) : rest + new Vector3(0, 0, z);
-            var stand = new Vector3(sd * 0.27f, 0.05f, front ? 0.42f : -0.46f);
+            var stand = new Vector3(sd * 0.32f, 0.05f, front ? 0.42f : -0.46f);
             var reach = stand;
             if (front)
             {
@@ -151,10 +151,10 @@ sealed partial class Puppet3D
         if (bRider > 0) EmitLocal(kit.BearTack, P(new Vector3(waddle * 0.5f, y, 0)), bR, bUp, bFwd);
         float nod = 22f * bWind - 16f * bHit - bDead * 20f, look = yaw * 0.6f + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.35f, -20, 20);
         float hc = MathF.Cos(Rad(nod)), hs = MathF.Sin(Rad(nod));
-        EmitLocal(kit.BearHead, P(new Vector3(waddle * 0.6f, y + 0.15f, 0.44f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look), 1f, 1f, 1f, MeshKit3D.PatFur);
-        if (bRider > 0) EmitLocal(kit.BearHeadTack, P(new Vector3(waddle * 0.6f, y + 0.15f, 0.44f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look));
-        if (bRider >= 4) EmitLocal(kit.BearGuard, P(new Vector3(waddle * 0.6f, y + 0.15f, 0.44f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look));
-        return (y + (bRider > 0 ? 0.55f : 0.2f)) * scale; // a rider sits on the back, in the saddle
+        EmitLocal(kit.BearHead, P(new Vector3(waddle * 0.6f, y + 0.17f, 0.68f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look), 1f, 1f, 1f, MeshKit3D.PatFur);
+        if (bRider > 0) EmitLocal(kit.BearHeadTack, P(new Vector3(waddle * 0.6f, y + 0.17f, 0.68f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look));
+        if (bRider >= 4) EmitLocal(kit.BearGuard, P(new Vector3(waddle * 0.6f, y + 0.17f, 0.68f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look));
+        return (y + (bRider > 0 ? 0.44f : 0.2f)) * scale; // a rider sits on the back, in the saddle
     }
 
     void DrawSpider3D(Unit u, float ground, Color tint)
@@ -284,17 +284,17 @@ sealed partial class Puppet3D
         {
             bool front = i < 2;
             float sd = i % 2 == 0 ? -1 : 1;
-            var stand = new Vector3(sd * 0.20f, 0.03f, (front ? 0.34f : -0.34f) + bHit * (front ? 0.3f : -0.02f));
+            var stand = new Vector3(sd * 0.23f, 0.03f, (front ? 0.34f : -0.34f) + bHit * (front ? 0.3f : -0.02f));
             float paw = front && sd == bSide ? MathF.Max(0, MathF.Sin(bWind * MathF.PI * 2)) : 0;
-            BeastLeg(kit.QuadThigh, kit.BoarLeg, On(sd * 0.20f, -0.04f, front ? 0.34f : -0.34f), stand, QuadPhase(i), 0.12f, 0.56f, false, 0, stand + new Vector3(0, 0.14f, -0.12f), paw);
+            BeastLeg(kit.BoarThigh.Length > 0 ? kit.BoarThigh : kit.QuadThigh, kit.BoarLeg, On(sd * 0.22f, -0.04f, front ? 0.34f : -0.34f), stand, QuadPhase(i), 0.12f, 0.56f, false, 0, stand + new Vector3(0, 0.14f, -0.12f), paw);
         }
         EmitLocal(kit.BoarBody, On(0, 0, 0), Vector3.UnitX, bU, bF);
         if (bRider > 0) EmitLocal(kit.BoarTack, On(0, 0, 0), Vector3.UnitX, bU, bF);
         float nod = pitch + 22f * bWind - 34f * bHit - rock * 4f, rip = bSide * 14f * bHit + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.35f, -18, 18);
-        EmitLocal(kit.BoarHead, On(0, 0.04f - bWind * 0.07f + bHit * 0.07f, 0.48f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
-        if (bRider > 0) EmitLocal(kit.BoarHeadTack, On(0, 0.04f - bWind * 0.07f + bHit * 0.07f, 0.48f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
-        if (bRider >= 4) EmitLocal(kit.BoarGuard, On(0, 0.04f - bWind * 0.07f + bHit * 0.07f, 0.48f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
-        return (y + (bRider > 0 ? 0.52f : 0.16f)) * scale;
+        EmitLocal(kit.BoarHead, On(0, 0.06f - bWind * 0.07f + bHit * 0.07f, 0.60f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
+        if (bRider > 0) EmitLocal(kit.BoarHeadTack, On(0, 0.06f - bWind * 0.07f + bHit * 0.07f, 0.60f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
+        if (bRider >= 4) EmitLocal(kit.BoarGuard, On(0, 0.06f - bWind * 0.07f + bHit * 0.07f, 0.60f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
+        return (y + (bRider > 0 ? 0.42f : 0.16f)) * scale;
     }
 
     void DrawHarpy3D(Unit u, float ground, Color tint)

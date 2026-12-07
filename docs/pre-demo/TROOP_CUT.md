@@ -34,6 +34,8 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
 Still not built: pack beast with a crew platform; knife and two-weapon poses; outlaw traits and regional weapon variants.
 
 Built: boar and bear tack (saddle, cloth in the side's colour, straps; spiked bear collar; head plate from tier IV), and
+The boar (wild and ridden) and the
+ridden bear were then remodelled in `kit.py` (the first ones read as dogs); the wild bear is the skinned one and unchanged. Also
 regional outlaw dyes (`UnitMatTable.Dress`, drawing only: by the troop's own land, over the brigands' palette; menu
 portraits still show the brigands' brown).
 
