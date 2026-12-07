@@ -57,7 +57,7 @@ sealed class QuickBattleScreen
     {
         ui.Dim(0.68f);
         int margin = U(14), top = U(12);
-        ui.Ribbon(ui.W / 2, top, "BATTLE LAB: QUICK BATTLE", Kit.Gilt, 2);
+        ui.Ribbon(ui.W / 2, top, "QUICK BATTLE", Kit.Gilt, 2);
 
         // Scenario presets strip along the top.
         int py = top + U(34);
@@ -72,7 +72,7 @@ sealed class QuickBattleScreen
                 C = QuickBattleConfig.FromPreset(name, C.Seed);
         }
 
-        int bodyY = py + U(34), footH = U(32), bodyH = ui.H - bodyY - footH - U(16);
+        int bodyY = py + U(42), footH = U(32), bodyH = ui.H - bodyY - footH - U(16);
         int avail = pw - 2 * U(10);
         int sideW = (int)(avail * 0.31f), midW = avail - 2 * sideW;
         var left = new Rectangle(margin, bodyY, sideW, bodyH);
@@ -80,9 +80,9 @@ sealed class QuickBattleScreen
         var right = new Rectangle(mid.Right + U(10), bodyY, sideW, bodyH);
 
         bool duel = C.Mode == QuickBattleMode.Duel;
-        DrawSide(left, C.Player, 0, duel ? "YOUR SIDE (TEAM 0)" : "YOUR ARMY (TEAM 0)", wheel);
+        DrawSide(left, C.Player, 0, duel ? "YOUR SIDE" : "YOUR ARMY", wheel);
         DrawCenter(mid);
-        DrawSide(right, C.Enemy, 1, duel ? "OPPONENTS (TEAM 1)" : "ENEMY ARMY (TEAM 1)", wheel);
+        DrawSide(right, C.Enemy, 1, duel ? "OPPONENTS" : "ENEMY ARMY", wheel);
         DrawFooter(new Rectangle(margin, ui.H - footH - U(10), pw, footH));
 
         if (pickerSide >= 0) DrawTroopPicker(wheel);
@@ -465,7 +465,7 @@ sealed class QuickBattleScreen
         if (ui.Gilded(new Rectangle(r.X, r.Y, backW, r.Height), "BACK", "ESC") && !block) Open = false;
         int midX = r.X + backW + gap;
         int midAvail = r.Width - backW - launchW - gap * 4;
-        int midW = Math.Max(U(80), midAvail / 3);
+        int midW = Math.Max(U(80), midAvail / 2);
         if (ui.Gilded(new Rectangle(midX, r.Y, midW, r.Height), "MIRROR SIDE") && !block)
             C.Enemy = C.Player.Clone();
         if (ui.Gilded(new Rectangle(midX + midW + gap, r.Y, midW, r.Height), "SWAP SIDES") && !block)
@@ -474,8 +474,6 @@ sealed class QuickBattleScreen
             if (C.Mode == QuickBattleMode.Duel)
                 (C.DuelAllies, C.DuelEnemies, C.DuelAllyTroop, C.DuelEnemyTroop) = (Math.Clamp(C.DuelEnemies, 1, 5), Math.Clamp(C.DuelAllies, 1, 6), C.DuelEnemyTroop, C.DuelAllyTroop);
         }
-        if (ui.Gilded(new Rectangle(midX + (midW + gap) * 2, r.Y, midW, r.Height), "RANDOM SEED") && !block)
-            C.Seed = Random.Shared.Next(1, 99999);
         string launchLabel = C.Mode == QuickBattleMode.Duel ? $"LAUNCH {C.DuelAllies}V{C.DuelEnemies} DUEL"
             : C.AutoPlayer ? "SPECTATE AI BATTLE" : "LAUNCH BATTLE";
         if (ui.Gilded(new Rectangle(r.Right - launchW, r.Y, launchW, r.Height), launchLabel, "ENTER", tone: Style.Ok) && !block)

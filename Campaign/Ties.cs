@@ -98,7 +98,7 @@ public sealed partial class Campaign
         var parts = new List<string>();
         foreach (var t in m.Ties)
         {
-            string name = LivingMan(t.Other)?.Name ?? "?";
+            if (LivingMan(t.Other)?.Name is not { } name) continue; // a man who has left the roll is not named
             parts.Add((t.Kind switch { "Brothers" => "BROTHER TO ", "Kin" => "KIN TO ", "Rivals" => "RIVAL TO ", "Master" => "MASTER TO ", _ => "LAD TO " }) + name.ToUpperInvariant());
         }
         return string.Join(", ", parts) + (m.Avenging ? (parts.Count > 0 ? ", " : "") + "OUT FOR VENGEANCE" : "");

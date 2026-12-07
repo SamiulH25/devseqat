@@ -48,7 +48,7 @@ partial class MapScreen
     {
         var cap = C.Captain;
         int pal = C.PlayerPalette;
-        int sw = ui.U(132), sh = ui.U(48);
+        int sw = ui.U(152), sh = ui.U(48);
         var stage = new Rectangle(c.X + sw + ui.U(6), c.Y, c.Width - 2 * (sw + ui.U(6)), ui.U(184));
         ui.VGrad(stage, Kit.Mul(Style.Sides[pal].Cloth, 0.6f), new Color(18, 16, 14), 2);
         ui.Stars(new Rectangle(stage.X, stage.Y, stage.Width, stage.Height / 3), (float)C.S.Hours, 24);
@@ -109,7 +109,7 @@ partial class MapScreen
         var item = invItem;
         if (item != null && !C.Captain.Baggage.Contains(item) && !(invFromVault && C.VaultAt() is Settlement vs && vs.Vault.Contains(item)))
         { invItem = null; item = null; }
-        string defId = item?.Def ?? invPick;
+        string defId = item?.Def ?? (Gear.Find(invPick) != null ? invPick : C.Captain.Kit.Weapon); // nothing picked: the weapon in hand
         if (Gear.Find(defId) is not GearDef g)
         {
             ui.Text("PICK A PIECE OR GOODS STACK TO INSPECT IT HERE.", x, y, Style.Dim, 1);

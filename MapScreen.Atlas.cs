@@ -70,7 +70,7 @@ sealed partial class MapScreen
         foreach (var s in C.S.Settlements.Where(s => s.Kind != SettlementKind.Village))
         {
             var p = M(s.Pos);
-            int d = ui.U(s.Kind == SettlementKind.Town ? 6 : 4);
+            int d = ui.U(s.Kind == SettlementKind.Town ? 8 : 5);
             ui.Rect(new Rectangle((int)p.X - d / 2 - 1, (int)p.Y - d / 2 - 1, d + 2, d + 2), Color.Black);
             ui.Rect(new Rectangle((int)p.X - d / 2, (int)p.Y - d / 2, d, d), s.Kind == SettlementKind.Town ? Kit.Parchment : SideColor(s.Faction));
         }
@@ -93,6 +93,15 @@ sealed partial class MapScreen
             var p = M(gs.Pos);
             int d = ui.U(g.Phase == GatheringPhase.Open ? 10 : 8);
             ui.Frame(new Rectangle((int)p.X - d / 2, (int)p.Y - d / 2, d, d), g.Phase == GatheringPhase.Open ? Kit.Gilt : Kit.Parchment, ui.U(2));
+        }
+        // Each realm's name over the middle of what it holds.
+        foreach (var held in C.S.Settlements.Where(s => s.Faction >= 0).GroupBy(s => s.Faction))
+        {
+            var p = M(new Vector2(held.Average(s => s.Pos.X), held.Average(s => s.Pos.Y)));
+            string name = C.FactionNames[held.Key].ToUpperInvariant();
+            int half = ui.TW(name, 1) / 2 + ui.U(4);
+            ui.Rect(new Rectangle((int)p.X - half, (int)p.Y - ui.U(3), half * 2, ui.U(14)), Color.Black * 0.65f);
+            ui.TextC(name, p.X, p.Y, Color.White, 1);
         }
         var me = M(C.Player.Pos);
         ui.Rect(new Rectangle((int)me.X - ui.U(5), (int)me.Y - ui.U(5), ui.U(10), ui.U(10)), Color.Black);
@@ -132,9 +141,9 @@ sealed partial class MapScreen
             y += row;
         }
         y += ui.U(8);
-        DrawAtlasGatherings(new Rectangle(r.X, y, r.Width, Math.Max(ui.U(60), r.Bottom - y - ui.U(54))));
-        int ly = r.Bottom - ui.U(48);
-        foreach (var (c, label) in new[] { (Style.Accent, "YOUR COMPANY"), (Kit.Gilt, "GATHERING (CLICK TO RIDE)"), (Kit.Parchment, "TOWN / CASTLE") })
+        DrawAtlasGatherings(new Rectangle(r.X, y, r.Width, Math.Max(ui.U(60), r.Bottom - y - ui.U(80))));
+        int ly = r.Bottom - ui.U(74);
+        foreach (var (c, label) in new[] { (Style.Accent, "YOUR COMPANY"), (Kit.Gilt, "GATHERING (CLICK TO RIDE)"), (Kit.Parchment, "TOWN (CASTLES IN REALM COLOURS)"), (TideColour("faith"), "WELL OF FAITH"), (TideColour("craft"), "WELL OF CRAFT") })
         {
             ui.Rect(new Rectangle(r.X + ui.U(2), ly + ui.U(2), ui.U(7), ui.U(7)), c);
             ui.Text(label, r.X + ui.U(16), ly, Style.Dim, 1);

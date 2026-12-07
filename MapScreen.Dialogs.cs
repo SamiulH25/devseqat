@@ -60,7 +60,8 @@ partial class MapScreen
         {
             var row = new Rectangle(x, y, r.Width - ui.U(48), ui.U(40));
             TownRow(row);
-            ui.Text(def.Name.ToUpperInvariant(), row.X + ui.U(10), row.Y + ui.U(4), Style.Text, 1);
+            ui.Icon(def.Id.Contains("ladder") ? "step" : def.Id.Contains("ram") ? "hammer" : def.Id.Contains("tower") ? "tower" : "anvil", row.X + ui.U(8), row.Y + ui.U(4), Kit.Gilt, 1);
+            ui.Text(def.Name.ToUpperInvariant(), row.X + ui.U(22), row.Y + ui.U(4), Style.Text, 1);
             int ly = row.Y + ui.U(16);
             foreach (var line in ui.Wrap(def.Line.ToUpperInvariant(), row.Width - ui.U(196)).Take(2)) { ui.Text(line, row.X + ui.U(10), ly, Style.Dim, 1); ly += ui.U(10); }
             var why = C.CannotBuildWork(s, def.Id);
@@ -70,12 +71,20 @@ partial class MapScreen
             if (why != null && ui.Hover(bt)) note = why;
             y += ui.U(44);
         }
+        // The mine is a work like the others.
+        var mine = new Rectangle(x, y, r.Width - ui.U(48), ui.U(40));
+        TownRow(mine);
+        ui.Icon("fire", mine.X + ui.U(8), mine.Y + ui.U(4), Kit.Gilt, 1);
+        ui.Text("MINE SAP", mine.X + ui.U(22), mine.Y + ui.U(4), Style.Text, 1);
+        ui.Text("DIG UNDER THE WALL AND FIRE THE PROPS.", mine.X + ui.U(10), mine.Y + ui.U(16), Style.Dim, 1);
+        string sapLabel = C.SapReady(s) ? "SAP READY" : s.SapReadyAt > 0 ? $"DIGGING ({MathF.Ceiling(s.SapReadyAt - (float)C.S.Hours)} H)" : "DIG";
+        if (ui.Button(new Rectangle(mine.Right - ui.U(176), mine.Y + ui.U(7), ui.U(172), ui.U(26)), sapLabel, s.SapReadyAt <= 0 && C.S.Gold >= 180, s.SapReadyAt <= 0 ? "180" : "")) note = C.MineSap(s) ?? "";
     }
 
     void SiegePanel()
     {
         var s = at!;
-        var r = Modal(680, C.Besieging == s ? 580 : 400, (C.Besieging == s ? "THE SIEGE OF " : "") + s.Name.ToUpperInvariant(), SideColor(s.Faction));
+        var r = Modal(680, C.Besieging == s ? 624 : 400, (C.Besieging == s ? "THE SIEGE OF " : "") + s.Name.ToUpperInvariant(), SideColor(s.Faction));
         int x = r.X + ui.U(24), y = r.Y + ui.U(50);
         ui.Text($"{s.KindWord} {OfRealm(s.Faction)}", x, y, Style.Dim, 1);
         y += ui.U(18);
@@ -105,17 +114,15 @@ partial class MapScreen
             SiegeWorksRows(s, r, x, y);
             int sy = r.Bottom - ui.U(76);
             int sw = ui.U(156);
-            string sapLabel = C.SapReady(s) ? "SAP READY" : s.SapReadyAt > 0 ? $"SAP ({MathF.Ceiling(s.SapReadyAt - (float)C.S.Hours)}H)" : "MINE SAP";
-            if (ui.Button(new Rectangle(x, sy, sw, ui.U(26)), sapLabel, s.SapReadyAt <= 0 && C.S.Gold >= 180, s.SapReadyAt <= 0 ? "180" : "")) { note = C.MineSap(s) ?? ""; }
             if (Campaign.Level(s, "walls") >= 2)
             {
                 string ditchLabel = s.DitchFilled ? "DITCH FILLED" : "FILL DITCH";
-                if (ui.Button(new Rectangle(x + sw + ui.U(8), sy, sw, ui.U(26)), ditchLabel, !s.DitchFilled && C.S.Gold >= 80, !s.DitchFilled ? "80" : "")) { note = C.FillDitch(s) ?? ""; }
+                if (ui.Button(new Rectangle(x, sy, sw, ui.U(26)), ditchLabel, !s.DitchFilled && C.S.Gold >= 80, !s.DitchFilled ? "80" : "")) { note = C.FillDitch(s) ?? ""; }
             }
             bool canTerms = C.CanOfferTerms(s, out string termsWhy);
             var termsRect = new Rectangle(r.Right - ui.U(24) - sw, sy, sw, ui.U(26));
             if (ui.Button(termsRect, "OFFER TERMS", canTerms)) { C.OfferTerms(s); panel = PanelKind.None; return; }
-            if (!canTerms && ui.Hover(termsRect)) note = termsWhy;
+            if (!canTerms) ui.TextR(termsWhy.ToUpperInvariant(), termsRect.Right, termsRect.Y - ui.U(11), Style.Dim, 1);
         }
         else ui.Text("YOUR MEN WILL NEED A NIGHT TO BUILD LADDERS AND A RAM.", x, y, Style.Dim, 1);
         Note(r);

@@ -115,6 +115,8 @@ sealed partial class SettingsScreen
         for (int i = scroll; i < rows.Count && y + Height(rows[i]) <= list.Bottom; i++)
         {
             var row = rows[i];
+            // A heading with none of its rows under it waits for the next page.
+            if (row.Kind == Kind.Heading && i + 1 < rows.Count && y + Height(row) + Height(rows[i + 1]) > list.Bottom) break;
             var box = new Rectangle(list.X, y, w, Height(row));
             y += box.Height;
             if (row.Kind == Kind.Heading)

@@ -151,7 +151,7 @@ partial class MapScreen
                 var lines = ui.Wrap(string.Join(" ", m.Deeds).ToUpperInvariant() + $" ON THE ROLL SINCE DAY {m.Joined}." + (m.Home != "" ? $" FROM {m.Home.ToUpperInvariant()}." : ""), ui.U(260)).ToList();
                 if (ties != "") lines.AddRange(ui.Wrap("TIES: " + ties + (m.Avenging ? ". HE STRIKES HARDER NEXT BATTLE, AND TAKES MORE RISK." : "."), ui.U(260)));
                 if (m.Nature != "") lines.AddRange(ui.Wrap($"{m.Nature.ToUpperInvariant()}: {Campaign.NatureLine(m.Nature).ToUpperInvariant()}" + (Campaign.Senior(c) == m ? " THE COMPANY FEELS IT." : " HIS COMPANY FEELS ITS SENIOR MAN'S NATURE."), ui.U(260)));
-                ui.Tooltip(row.Right - ui.U(150), row.Y - ui.U(2), m.Name.ToUpperInvariant(), lines.ToArray()); // to the right, clear of the names
+                ui.Tooltip(ui.W - ui.U(146), r.Bottom - ui.U(60), m.Name.ToUpperInvariant(), lines.ToArray()); // fixed at the screen's right, off the rows being compared
             }
             y += ui.U(41);
         }

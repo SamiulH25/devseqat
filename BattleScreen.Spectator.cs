@@ -342,7 +342,7 @@ partial class BattleScreen
             Color tc = Style.Sides[Math.Clamp(fu.Palette, 0, Style.Sides.Length - 1)].Ui;
             ui.Frame(card, tc * 0.85f, U(1));
             int x = card.X + U(8), y = card.Y + U(6);
-            string teamLbl = fu.Team == 0 ? "TEAM 0" : "TEAM 1";
+            string teamLbl = fu.Team == 0 ? "YOUR SIDE" : "ENEMY";
             ui.TextFit($"{fu.Type.Name.ToUpperInvariant()} (T{fu.Type.Tier}) · {teamLbl}", x, y, cw - U(16), tc, 1);
             y += U(14);
             string act = fu.Routing ? "ROUTING" : fu.Action == UnitAction.None ? (fu.Mounted ? "RIDING" : "MOVING") : fu.Action.ToString().ToUpperInvariant();

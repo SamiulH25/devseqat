@@ -11,7 +11,7 @@ sealed partial class SettingsScreen
         (Page.Video, "VIDEO", "eye", "THE WINDOW, THE PICTURE AND HOW HARD THE MACHINE WORKS FOR IT."),
         (Page.Camera, "CAMERA", "play", "HOW THE FIGHT LOOKS AND FEELS THROUGH YOUR CAPTAIN."),
         (Page.Screen, "SCREEN", "pause", "WHAT IS WRITTEN AND DRAWN OVER THE PICTURE."),
-        (Page.Audio, "AUDIO", "play", "HOW LOUD EACH PART OF THE GAME IS."),
+        (Page.Audio, "AUDIO", "spread", "HOW LOUD EACH PART OF THE GAME IS."),
         (Page.Controls, "CONTROLS", "relieve", "THE MOUSE AND EVERY KEY. CLICK A KEY TO CHANGE IT."),
         (Page.Game, "GAME", "stakes", "HOW HARD THE WAR IS, AND THE RULES OF NEW CAMPAIGNS."),
     };

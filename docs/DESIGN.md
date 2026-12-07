@@ -150,12 +150,14 @@ keep fur, spangenhelms and round shields at every tier.
 ### Components
 All widgets are extension methods on `Ui` in `UiKit.cs` (the UI lab, F3 on the title, shows every one).
 - **The captain's book** (`MapScreen.Book.cs`): the management screens fill the screen under one tab strip (COMPANY,
-  SERGEANTS, CAPTAIN, KIT, CAMP, QUESTS, LORDS, REALMS, MAP, SCROLL) with the purse on its right. Any screen is one click
+  CAPTAIN, KIT, CAMP, QUESTS, LORDS, REALMS, MAP, CHRONICLE; each with its icon and key) with the purse and the one close
+  button on its right; the sergeants (V) sit under COMPANY. A list that needs detail puts it in a pane on the right. Any screen is one click
   from any other; the rotate keys (Q/E) leaf through. Career, legend, orders and peerage are pages under CAPTAIN. A new
   management screen is a tab here, not a new modal.
 - **Map HUD:** one bar across the top (day, war, renown, purse, men, food, speed); quest and next goal bottom left; a
-  company strip bottom centre that grows into cards under the mouse; BOOK, ME and ? over the minimap bottom right. The log
-  fades after a few seconds.
+  company strip bottom centre that grows into cards under the mouse; BOOK, find-me and ? over the minimap bottom right. The log
+  shows three lines and fades after 8 s.
+- **Case:** headings and buttons in capitals; sentences are drawn in sentence case (`Casing.cs`).
 - **Ribbon title:** every dialog outside the book has its title on a cloth ribbon across its top edge, tinted by side when it belongs to one.
 - **Buttons:** a bevelled iron button with a top light, a shade line and a drop shadow; its key hint sits on the right (dim).
   On hover or when active: a gold edge and a gold wash. `Gilded` is the larger gold-edged button for the main choices
@@ -182,7 +184,8 @@ All widgets are extension methods on `Ui` in `UiKit.cs` (the UI lab, F3 on the t
   formations out above them. Gold = what the chosen companies are doing now; only what they can do is shown. Text lives on the hover card.
 - **Two HUDs, never mixed:** the command view has the top plate, minimap, cards, captain's plate and deck; the fight view
   has bare vitals, the arm chips and the reticle. A widget belongs to one of them. Key hints in the fight view show for
-  the first 20 s of a battle only. Tips are a wide, low strip above the dock or the vitals.
+  the first 20 s of a battle only. A battle tip is a card under the balance bar, one step at a time, only in the view it
+  is about and never under an order ring.
 - **Crosshair:** four chevrons for the attack directions. Gold is your chosen direction, red is an incoming blow.
 - **Overlays** (menu, controls, result) dim the battle to 50% and centre one plate with a ribbon title. The result is an
   after-action report: the tally side against side, both sides' strength over the battle, and how it went.

@@ -145,6 +145,18 @@ partial class MapScreen
         y += ui.U(12);
         ui.TextFit($"RISES BY {pick.Rises}. LEARN RATE x{Skills.FocusMult(cap, pick.Id):0.#}.", c.X, y, c.Width, Style.Dim, 1);
         y += ui.U(13);
+        // One track for the skill, with a node where each perk opens.
+        var track = new Rectangle(c.X, y + ui.U(3), c.Width - ui.U(24), ui.U(4));
+        ui.Rect(track, Color.Black * 0.6f);
+        ui.Rect(new Rectangle(track.X, track.Y, (int)(track.Width * Math.Clamp(plv / (float)Skills.Max, 0, 1)), track.Height), Kit.Gilt);
+        for (int t = 1; t <= 4; t++)
+        {
+            float need = t * Skills.Step;
+            int nx = track.X + (int)(track.Width * Math.Min(1, need / Skills.Max));
+            ui.Rect(new Rectangle(nx - ui.U(4), track.Y - ui.U(2), ui.U(8), ui.U(8)), plv >= need ? Kit.Gilt : Style.Dim * 0.6f);
+            ui.TextC($"{need:0}", nx, track.Bottom + ui.U(4), plv >= need ? Style.Text : Style.Dim, 1);
+        }
+        y += ui.U(24);
         int rh = Math.Min(ui.U(44), (c.Bottom - y) / Math.Max(1, Math.Min(5, pick.Perks.Count)));
         for (int k = 0; k < pick.Perks.Count && k < 5; k++)
         {
@@ -167,6 +179,7 @@ partial class MapScreen
             for (int li = 0; li < Math.Min(2, lines.Count); li++)
                 ui.Text(li == 1 && lines.Count > 2 ? ui.Fit(lines[1] + " " + lines[2], row.Width - ui.U(30) - right) : lines[li], tx, row.Y + ui.U(17 + 10 * li), state == 0 ? Style.Dim * 0.7f : Style.Dim, 1);
             string what = state == 2 ? (forgetAsk == pk.Id ? "CLICK AGAIN TO FORGET" : "TAKEN") : state == 1 ? "CLICK TO TAKE" : (locked ?? "").ToUpperInvariant();
+            if (what.StartsWith($"NEEDS {pick.Name.ToUpperInvariant()} ")) what = "AT " + what[(what.LastIndexOf(' ') + 1)..]; // the skill is named above
             foreach (var (l, i) in ui.Wrap(what, right - ui.U(12)).Take(2).Select((l, i) => (l, i)))
                 ui.TextR(l, row.Right - ui.U(8), row.Y + ui.U(5 + 10 * i), state == 1 ? Kit.Gilt : state == 2 ? Kit.Gilt * 0.8f : Style.Dim * 0.8f, 1);
             if (state == 1 && ui.Clicked(row)) { note = C.TakePerk(pk.Id) ?? $"{label} LEARNED"; Ui.OnClick?.Invoke(); }
