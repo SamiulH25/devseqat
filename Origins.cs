@@ -172,6 +172,7 @@ public static class Origins
     {
         c.Birth = m.Birth;
         c.Origin = m.Past;
+        c.Homeland = m.Realm; // the creator's preview shows what your people make of you
         c.Visage = m.Visage;
         c.Likeness = m.Look;
         c.Arms = m.Arms;

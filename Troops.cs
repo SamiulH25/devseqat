@@ -129,13 +129,18 @@ public static class Troops
         string b = d.Base != "" ? d.Base : t.Class switch { UnitClass.Caster => "mage", UnitClass.Captain => "captain", _ => "man" };
         if (!Gear.HasBase(b)) { kitProblems.Add($"{t.Id}: unknown base {b}"); return; }
         Fighter.Build(t, Gear.Base(b), t.Skills, kit);
-        t.Bulk = d.Bulk;
-        if (t.Bulk != 1)
-        {
-            t.MaxHp *= t.Bulk;
-            t.Damage *= 1 + (t.Bulk - 1) * 0.6f;
-            t.Size *= 1 + (t.Bulk - 1) * 0.35f;
-        }
+        Grow(t, d.Bulk);
+    }
+
+    /// The Skar are born big (`bulk` on their troops in troops.json, and a captain born among them).
+    public const float SkarBulk = 1.35f;
+
+    public static void Grow(UnitType t, float bulk)
+    {
+        t.Bulk = bulk;
+        t.MaxHp *= bulk;
+        t.Damage *= 1 + (bulk - 1) * 0.6f;
+        t.Size *= 1 + (bulk - 1) * 0.35f;
     }
 
     /// A leader other than you: the captain troop built as any man is (base + skills + kit), 15 Arms a step above a new

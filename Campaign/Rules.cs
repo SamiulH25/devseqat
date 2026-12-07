@@ -286,6 +286,7 @@ public static class Rules
         var cb = Gear.Base("captain");
         t.Skills = new(Skills.Level(c, "Arms"), Skills.Level(c, "Riding"), Skills.Level(c, "Bowcraft"));
         Fighter.Build(t, cb, t.Skills, kit, Q);
+        if (c.Homeland >= 0 && Factions.CultureOf(c.Homeland) == "northern") Troops.Grow(t, Troops.SkarBulk);
         t.ThrustOnly = w.Thrust;
         t.Mods = t.Mods + Campaign.MarkMods(c, side); // the smith's marks ride on the man's Mods
         // Arms (F4) gives health in the base (+2% per 10 points); Hardened +20%, Duellist +15% damage.

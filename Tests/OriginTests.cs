@@ -22,6 +22,9 @@ public static partial class SelfTest
         Check(c.Captain.Kit.Horse == "courser" && c.Owns("courser") && c.Captain.Kit.Weapon == "lance" && c.Owns("lance") && c.Captain.Kit.Side == "arming_sword", "the kit is the road's and the past's");
         Check(c.S.Gold == Balance.Get().StartGold + 550 && c.Captain.Renown == Balance.Get().StartRenown + 25, "gold and renown are the creator's sums");
         Check(c.Captain.Homeland == 2 && c.Captain.Contract == -1 && c.Captain.Birth == "guild" && c.Captain.Origin == "hedge_knight", "born in your homeland as an independent free company, and the origin is saved");
+        int skar = Enumerable.Range(0, Factions.All.Count).First(f => Factions.CultureOf(f) == "northern");
+        UnitType Born(int realm) => Rules.CaptainType(Origins.Preview(new CaptainMaking { Realm = realm }));
+        Check(Born(skar).Bulk == Troops.SkarBulk && Born(skar).Size > 1 && Born(0).Bulk == 1, "a captain born in the Skarlands is as big as their men");
         float homeOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction == 2).Average(c.OpinionOfYou);
         float foreignOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction != 2).Average(c.OpinionOfYou);
         Check(homeOp > foreignOp + 10, $"homeland lords favour you over foreign lords ({homeOp:0.0} vs {foreignOp:0.0})");

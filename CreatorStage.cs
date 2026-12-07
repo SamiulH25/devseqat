@@ -242,6 +242,7 @@ sealed class CreatorStage
             _ => (1.22f, 5.8f, 0.55f),
         };
         if (aspect < 0.9f) dist *= 0.9f / aspect * 0.95f; // a narrow well needs a step back to fit the width
+        float tall = foot.Size * (foot.Bulk > 1 ? 1.1f : 1f); y *= tall; dist *= tall; // a big captain: the same framing, further off
         float k = started && !Ui.Instant ? 1 - MathF.Exp(-dt * 3.5f) : 1;
         started = true;
         camY += (y - camY) * k; camDist += (dist - camDist) * k; camYaw += (yaw - camYaw) * k;
