@@ -7,20 +7,38 @@ namespace Ironfield;
 /// (highwaymen, poachers, deserters, reivers, corsairs, robber knights), and strict local density caps.
 public sealed partial class Campaign
 {
-    static readonly string[] BrigandLine = { "brigands", "marauders", "reavers", "bandit_chieftains" };
-    static readonly string[] PoacherLine = { "poachers", "forest_stalkers", "black_arrows", "master_poachers" };
-    static readonly string[] ReiverLine = { "highwaymen", "freebooters", "black_riders", "outlaw_captains" };
-    static readonly string[] CorsairLine = { "sea_rovers", "corsairs", "dread_corsairs", "pirate_captains" };
-    // The specialists beside each band's main men, by tier from II.
-    static readonly string[] HedgeLine = { "hedge_spears", "hedge_pikes" };
-    static readonly string[] SlingLine = { "road_slingers" };
-    static readonly string[] SnareLine = { "snaremen", "trappers" };
-    static readonly string[] MossLine = { "brigands", "moss_troopers" };
-    static readonly string[] HorseBowLine = { "highwaymen", "reiver_bows" };
-    static readonly string[] ThrowLine = { "sea_rovers", "deck_throwers" };
-    static readonly string[] DeckBowLine = { "poachers", "corsair_bows" };
-    static readonly string[] BlackFootLine = { "brigands", "marauders", "black_guard" };
-    static readonly string[] HiredBowLine = { "poachers", "forest_stalkers", "hired_bolts" };
+    /// A realm's outlaws, four lines each, by tier from II. Where a land breeds no riders, Horse is its heavy sort.
+    static readonly Dictionary<string, (string[] Foot, string[] Bows, string[] Horse, string[] Extra)> OutlawLines = new()
+    {
+        ["azure"] = (new[] { "brigands", "marauders", "reavers", "bandit_chieftains" },
+            new[] { "poachers", "forest_stalkers", "black_arrows", "master_poachers" },
+            new[] { "highwaymen", "freebooters", "black_riders", "outlaw_captains" },
+            new[] { "hedge_spears", "hedge_pikes" }),
+        ["crimson"] = (new[] { "deserters_blade", "free_swords", "black_guard", "condotta_captains" },
+            new[] { "alley_slingers", "stray_crossbows", "hired_bolts" },
+            new[] { "camp_pikes", "unpaid_halberds", "black_band" },
+            new[] { "bravos", "knife_duellists", "masked_blades" }),
+        ["northern"] = (new[] { "outlawed_karls", "wolfsheads", "bare_sarks", "outlaw_jarls" },
+            new[] { "winter_hunters", "frost_stalkers" },
+            new[] { "boar_thieves", "tusk_raiders", "bear_breakers" },
+            new[] { "snaremen", "trappers", "pelt_lords" }),
+        ["southern"] = (new[] { "tomb_robbers", "glass_knives", "caravan_breakers" },
+            new[] { "sand_snipers", "dune_archers", "night_arrows" },
+            new[] { "dune_thieves", "camel_raiders", "saltroad_lancers", "raider_provosts" },
+            new[] { "road_slingers", "well_poisoners", "fire_thieves" }),
+        ["steppe"] = (new[] { "camp_followers", "felt_axes" },
+            new[] { "horse_thieves", "reiver_bows", "black_arrow_riders", "bannerless_noyans" },
+            new[] { "rustlers", "moss_troopers", "wolf_lancers" },
+            new[] { "lasso_men", "drag_riders" }),
+        ["league"] = (new[] { "sea_rovers", "corsairs", "dread_corsairs", "pirate_captains" },
+            new[] { "wreckers", "corsair_bows", "harpoon_masters" },
+            new[] { "eel_men", "reed_spears", "mire_stalkers" },
+            new[] { "wharf_rats", "deck_throwers", "grapnel_men" }),
+        ["order"] = (new[] { "pass_thieves", "toll_guards", "gate_breakers" },
+            new[] { "goat_hunters", "cliff_crossbows" },
+            new[] { "lapsed_novices", "forsworn_sergeants", "fallen_brothers", "grey_apostates" },
+            new[] { "rock_throwers", "crag_ambushers" }),
+    };
 
     /// Active stationary outlaw camps (hideouts) on the map.
     public IEnumerable<Party> BanditCamps => S.Parties.Where(p => p.Kind == PartyKind.Bandit && p.Lair && !p.Down);
@@ -32,6 +50,12 @@ public sealed partial class Campaign
     internal int RoamingBanditsNearPlayer => S.Parties.Count(p => p.Kind == PartyKind.Bandit && !p.Lair && !p.Down && Vector2.Distance(p.Pos, Player.Pos) < BanditReach);
 
     static string OutlawTroop(string[] line, int tier) => line[Math.Clamp(tier - 2, 0, line.Length - 1)];
+
+    string OutlawLand(Province prov)
+    {
+        var people = prov.Faction >= 0 && prov.Faction < S.Factions.Count ? Factions.PeopleOf(Factions.Get(prov.Faction).Culture) : "";
+        return OutlawLines.ContainsKey(people) ? people : "azure";
+    }
 
     /// Choose an outlaw archetype fitting the province's terrain, wars and campaign day.
     string PickOutlawBreed(Province prov, int tier, bool forCamp)
@@ -94,11 +118,13 @@ public sealed partial class Campaign
         };
     }
 
+    internal static IEnumerable<string> OutlawRoster => OutlawLines.Values.SelectMany(l => l.Foot.Concat(l.Bows).Concat(l.Horse).Concat(l.Extra));
+
     /// The troops a band of this kind, tier and size turns out (for the self-test).
-    internal List<string> OutlawMix(string breed, int tier, int men)
+    internal List<string> OutlawMix(string breed, int tier, int men, int faction)
     {
         var p = new Party { Lair = true };
-        FillOutlawCompanies(p, breed, tier, Scaled(men) , Map.ProvinceAt(Player.Pos));
+        FillOutlawCompanies(p, breed, tier, Scaled(men), new Province { Faction = faction });
         return p.Companies.Select(x => x.Stacks[0].Troop).ToList();
     }
 
@@ -122,14 +148,16 @@ public sealed partial class Campaign
         }
         else
         {
-            // Each kind of band: its main men, then those who fill out what the main men cannot do.
+            // Each kind of band: its main men, then those who fill out what the main men cannot do. Who they are is
+            // by whose land they haunt; sea raiders are Brinemere's sort on any coast.
+            var l = OutlawLines[breed == "corsairs" ? "league" : OutlawLand(prov)];
             var kinds = breed switch
             {
-                "poachers" => new[] { (PoacherLine, 0.45f), (SnareLine, 0.3f), (BrigandLine, 0.25f) },
-                "reivers" => new[] { (ReiverLine, 0.45f), (MossLine, 0.3f), (HorseBowLine, 0.25f) },
-                "corsairs" => new[] { (CorsairLine, 0.45f), (DeckBowLine, 0.3f), (ThrowLine, 0.25f) },
-                "robbers" => new[] { (ReiverLine, 0.4f), (BlackFootLine, 0.35f), (HiredBowLine, 0.25f) },
-                _ => new[] { (BrigandLine, 0.45f), (HedgeLine, 0.25f), (SlingLine, 0.15f), (ReiverLine, 0.15f) },
+                "poachers" => new[] { (l.Bows, 0.45f), (l.Extra, 0.3f), (l.Foot, 0.25f) },
+                "reivers" => new[] { (l.Horse, 0.45f), (l.Foot, 0.3f), (l.Bows, 0.25f) },
+                "corsairs" => new[] { (l.Foot, 0.45f), (l.Bows, 0.3f), (l.Extra, 0.25f) },
+                "robbers" => new[] { (l.Horse, 0.4f), (l.Foot, 0.35f), (l.Extra, 0.25f) },
+                _ => new[] { (l.Foot, 0.45f), (l.Extra, 0.25f), (l.Bows, 0.15f), (l.Horse, 0.15f) },
             };
             int skill = breed == "robbers" ? Math.Max(4, tier) : tier, left = men;
             // A kind too few to stand as a company stays home; the main men make up the number.

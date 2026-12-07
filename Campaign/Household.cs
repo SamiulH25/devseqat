@@ -33,7 +33,7 @@ partial class Campaign
     /// The guard's troop: of your culture at its tier (horse if it rides), else the nearest any culture has.
     public string GuardTroop(int tier, bool horse)
     {
-        var all = Troops.All.Where(t => t.Culture != "wild" && t.Tier == tier).OrderBy(t => t.Id).ToList();
+        var all = Troops.All.Where(t => t.Culture is not ("wild" or "bandit") && t.Tier == tier).OrderBy(t => t.Id).ToList();
         bool Rides(UnitType t) => t.Class == UnitClass.Cavalry;
         bool Foot(UnitType t) => t.Class == UnitClass.Infantry;
         string culture = CharacterById(S.CaptainChar)?.Culture ?? "common";

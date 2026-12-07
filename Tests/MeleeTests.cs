@@ -628,12 +628,15 @@ public static partial class SelfTest
     static void BandsMixed()
     {
         var c = Campaign.New(11, layout: WorldMap.GeneratedLayout);
-        foreach (var breed in new[] { "highwaymen", "poachers", "reivers", "corsairs", "robbers" })
-        {
-            var kinds = c.OutlawMix(breed, 3, 60);
-            Check(kinds.Count >= 3 && kinds.Distinct().Count() == kinds.Count, $"{breed}: {string.Join(", ", kinds)}");
-        }
-        Check(c.OutlawMix("highwaymen", 3, 4).Count == 1, "a handful of men is one company");
+        for (int realm = 0; realm < 7; realm++)
+            foreach (var breed in new[] { "highwaymen", "poachers", "reivers", "corsairs", "robbers" })
+            {
+                var kinds = c.OutlawMix(breed, 3, 60, realm);
+                Check(kinds.Count >= 3 && kinds.Distinct().Count() == kinds.Count, $"{c.FactionNames[realm]} {breed}: {string.Join(", ", kinds)}");
+            }
+        var missing = Troops.All.Where(t => t.Culture == "bandit" && t.Tier > 1).Select(t => t.Id).Except(Campaign.OutlawRoster).ToList();
+        Check(missing.Count == 0, $"every outlaw troop is fielded somewhere: {string.Join(", ", missing)}");
+        Check(c.OutlawMix("highwaymen", 3, 4, 0).Count == 1, "a handful of men is one company");
     }
 
 }
