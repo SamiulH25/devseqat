@@ -158,24 +158,5 @@ for (const leg of [
   );
 }
 
-const bufSize = 4 + 4 + BONES.length * 12 + 4 + 4 + verts.length * 56 + indices.length * 2;
-const out = Buffer.alloc(bufSize);
-let o = 0;
-out.write('SKN1', o, 'ascii'); o += 4;
-out.writeInt32LE(BONES.length, o); o += 4;
-for (const [bx, by, bz] of BONES) { out.writeFloatLE(bx, o); out.writeFloatLE(by, o + 4); out.writeFloatLE(bz, o + 8); o += 12; }
-out.writeInt32LE(verts.length, o); o += 4;
-out.writeInt32LE(indices.length, o); o += 4;
-for (const vt of verts) {
-  out.writeFloatLE(vt.p[0], o); out.writeFloatLE(vt.p[1], o + 4); out.writeFloatLE(vt.p[2], o + 8); o += 12;
-  out.writeFloatLE(vt.n[0], o); out.writeFloatLE(vt.n[1], o + 4); out.writeFloatLE(vt.n[2], o + 8); o += 12;
-  out.writeFloatLE(vt.u, o); out.writeFloatLE(vt.v, o + 4); o += 8;
-  out[o++] = vt.c[0]; out[o++] = vt.c[1]; out[o++] = vt.c[2]; out[o++] = 255;
-  out[o++] = vt.bones[0]; out[o++] = vt.bones[1]; out[o++] = vt.bones[2]; out[o++] = vt.bones[3];
-  out.writeFloatLE(vt.weights[0], o); out.writeFloatLE(vt.weights[1], o + 4);
-  out.writeFloatLE(vt.weights[2], o + 8); out.writeFloatLE(vt.weights[3], o + 12); o += 16;
-}
-for (const ix of indices) { out.writeUInt16LE(ix, o); o += 2; }
-mkdirSync(dirname(skinOut), { recursive: true });
-writeFileSync(skinOut, out.subarray(0, o));
-console.log(`Wrote ${skinOut}: ${verts.length} verts, ${indices.length / 3} tris (${(o / 1024).toFixed(1)} KB) + ${texOut}`);
+// The skinned mesh itself is sculpted by tools/blender/monsters.py now; this script only paints its texture.
+console.log(`Wrote ${texOut}`);

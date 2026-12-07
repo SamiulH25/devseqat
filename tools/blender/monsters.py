@@ -5,7 +5,7 @@ Writes Data/meshes/monsters.bin, laid over the unit pack and kit.bin (a part of 
 
 Material slots and axes are kit.py's: +y up, +z front. Heads sit round the head's centre.
 """
-import bpy, bmesh, math, os, sys
+import bpy, bmesh, math, os, struct, sys
 from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
 
@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import importlib, kit
 importlib.reload(kit)
-from kit import V, Part, horn, ROOT, SKIN, HAIR, DARK, TRIM, CLOTH, CLOTHDARK, LEATHER
+from kit import V, Part, horn, spikes, ROOT, SKIN, HAIR, DARK, TRIM, CLOTH, CLOTHDARK, LEATHER
 
 RAYS = [V(math.sin(a) * math.sin(b), math.cos(b), math.cos(a) * math.sin(b)) for b in (0.5, 1.2, 1.9) for a in (0, 1.26, 2.5, 3.77, 5.03)]
 
@@ -241,7 +241,99 @@ def chest_draug():
 PARTS = [head_goblin, chest_kob, uarm_kob, farm_kob, thigh_kob, shin_kob, head_skull, head_ghoul, chest_draug]
 
 
+# ---------- the wild wolf: one skinned mesh (Data/meshes/wolf_skinned.skin) on the bones SkinnedMesh3D animates ----------
+# The tag where a slot would be is the leg's bone (3..6) or TORSO. UVs point into wolf_tex.png (build_skinned_wolf.mjs).
+
+WOLF_BONES = [(0, 0.62, -0.32), (0, 0.64, 0.24), (0, 0.76, 0.44), (-0.15, 0.58, 0.34), (0.15, 0.58, 0.34), (-0.15, 0.58, -0.38), (0.15, 0.58, -0.38)]
+TORSO, MANE_FUR, NOSE, FANG, AMBER = 20, 21, 22, 23, 24
+SPOT = {NOSE: (0.75, 0.88), FANG: (0.75, 0.62), AMBER: (0.645, 0.18)}
+
+
+def wolf_torso():
+    blobs = [cap((0, 0.62, -0.46), (0, 0.65, -0.28), 0.155, 0.150, TORSO),                 # haunches
+             cap((0, 0.65, -0.28), (0, 0.64, 0.02), 0.130, 0.140, TORSO),                  # the tucked waist
+             cap((0, 0.62, 0.06), (0, 0.65, 0.28), 0.175, 0.205, TORSO),                   # deep chest
+             cap((0, 0.76, 0.12), (0, 0.76, 0.28), 0.135, 0.140, TORSO),                   # shoulders high
+             cap((0, 0.70, 0.30), (0, 0.82, 0.50), 0.150, 0.098, TORSO),                   # thick neck
+             cap((0, 0.83, 0.50), (0, 0.835, 0.58), 0.115, 0.105, TORSO),                  # skull
+             cap((0, 0.815, 0.62), (0, 0.790, 0.82), 0.066, 0.038, TORSO),                 # muzzle
+             cap((0, 0.735, 0.55), (0, 0.685, 0.77), 0.052, 0.024, TORSO),                 # the jaw, open
+             cap((-0.065, 0.865, 0.62), (0.065, 0.865, 0.62), 0.032, 0.032, TORSO),        # brow
+             cap((0, 0.64, -0.56), (0, 0.55, -0.74), 0.062, 0.098, TORSO),                 # a heavy brush of a tail
+             cap((0, 0.55, -0.74), (0, 0.42, -0.96), 0.098, 0.018, TORSO)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.090, 0.795, 0.58), (sx * 0.125, 0.765, 0.50), 0.040, 0.052, TORSO),   # cheek ruff
+                  cap((sx * 0.072, 0.905, 0.52), (sx * 0.105, 1.045, 0.485), 0.040, 0.006, TORSO)]  # ears
+        for bone, z, hind in ((3 if sx < 0 else 4, 0.32, False), (5 if sx < 0 else 6, -0.40, True)):
+            x = sx * 0.150
+            joints = ([(x * 0.8, 0.62, z), (x, 0.40, z + 0.075), (x, 0.19, z - 0.105), (x, 0.045, z - 0.035)] if hind else
+                      [(x * 0.8, 0.62, z), (x, 0.38, z - 0.045), (x, 0.17, z + 0.005), (x, 0.045, z + 0.015)])
+            thick = [0.100 if hind else 0.085, 0.056, 0.036, 0.034]
+            blobs += [cap(joints[i], joints[i + 1], thick[i], thick[i + 1], bone) for i in range(3)]
+            blobs += [cap((x, 0.032, joints[3][2]), (x, 0.030, joints[3][2] + 0.085), 0.040, 0.032, bone)]   # paw
+    return blobs
+
+
+def wolf_skin():
+    blobs, p = wolf_torso(), Part()
+    sculpt(p, blobs, 2200, voxel=0.013, shade=1.0, mottle=0.04)
+    body = len(p.t)
+    spikes(p, [(V(x, y, z), V(x * 4, 1, 0)) for x in (-0.035, 0.035) for y, z in ((0.87, 0.40), (0.88, 0.30), (0.87, 0.20), (0.86, 0.10), (0.78, -0.02), (0.76, -0.14))], 0.13, 0.034, MANE_FUR, V(0, 0, -1.3))
+    spikes(p, [(V(sx * 0.115, y, 0.46), V(sx, -0.3, 0)) for sx in (-1, 1) for y in (0.80, 0.73)], 0.09, 0.034, MANE_FUR, V(0, 0, -1.0))
+    horn(p, [V(0, 0.806, 0.815), V(0, 0.800, 0.862)], [0.030, 0.016], NOSE, 1.0, 6)
+    p.poly([V(-0.045, 0.760, 0.60), V(0.045, 0.760, 0.60), V(0.022, 0.752, 0.80), V(-0.022, 0.752, 0.80)], NOSE, 1.0, V(0, -1, 0.3))   # roof of the mouth
+    for sx in (-1, 1):
+        horn(p, [V(sx * 0.030, 0.768, 0.775), V(sx * 0.032, 0.712, 0.785)], [0.012, 0.001], FANG, 1.0, 4)
+        horn(p, [V(sx * 0.024, 0.702, 0.755), V(sx * 0.025, 0.740, 0.762)], [0.009, 0.001], FANG, 1.0, 4)
+        c, side = V(sx * 0.062, 0.852, 0.652), V(sx * 0.7, 0.1, 0.7).normalized()
+        across = V(0, 1, 0).cross(side).normalized()
+        for s, slot, out in ((1.7, NOSE, 0.000), (1.0, AMBER, 0.006)):
+            q = c + side * out
+            p.poly([q - across * 0.017 * s, q - V(0, 0.011 * s, 0), q + across * 0.017 * s, q + V(0, 0.011 * s, 0)], slot, 1.0, side)
+    torso = [b for b in blobs]
+
+    def smooth(a, b, t):
+        t = max(0, min(1, (t - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+
+    def spine(z):
+        if z <= -0.32:
+            return [(0, 1.0)]
+        if z < 0.24:
+            s = smooth(-0.32, 0.24, z)
+            return [(0, 1 - s), (1, s)]
+        s = smooth(0.30, 0.50, z)
+        return [(1, 1 - s), (2, s)]
+
+    out = []
+    for k, (pts, slot, greys, normals) in enumerate(p.t):
+        for v, grey, n in zip(pts, greys, normals):
+            tag = min(torso, key=lambda b: distance(v, b))[4] if k < body else TORSO
+            weights = spine(v.z)
+            if 3 <= tag <= 6:
+                w = smooth(0.0, 0.16, 0.62 - v.y)
+                weights = [(tag, w), (1 if tag < 5 else 0, 1 - w)]
+            if slot in SPOT:
+                uv = SPOT[slot]
+                g = 1.0
+            else:                                                       # fur: round the barrel across, nose to tail down
+                around = abs(math.atan2(v.x, v.y - 0.62)) / math.pi
+                u = 0.01 + 0.46 * (around if slot != MANE_FUR else 0.04)
+                if 3 <= tag <= 6:
+                    u = 0.15 + abs(v.x) * 0.4
+                uv = (u, max(0.01, min(0.99, (v.z + 0.96) / 1.82)))
+                g = max(0.45, min(1.0, (grey if isinstance(grey, float) else 0.86) * (0.86 + 0.2 * smooth(0.4, 0.9, v.y))))
+            weights += [(0, 0.0)] * (4 - len(weights))
+            out.append(struct.pack("<8f4B4B4f", v.x, v.y, v.z, n.x, n.y, n.z, uv[0], uv[1], *[int(g * 255)] * 3, 255,
+                                   *[b for b, _ in weights], *[w for _, w in weights]))
+    with open(os.path.join(ROOT, "Data", "meshes", "wolf_skinned.skin"), "wb") as f:
+        f.write(b"SKN1" + struct.pack("<i", len(WOLF_BONES)) + b"".join(struct.pack("<3f", *b) for b in WOLF_BONES))
+        f.write(struct.pack("<ii", len(out), len(out)) + b"".join(out) + b"".join(struct.pack("<H", i) for i in range(len(out))))
+    print(f"monster skin wolf: {len(out) // 3} tris")
+
+
 def build():
+    wolf_skin()
     built = {}
     for fn in PARTS:
         built[fn.__name__] = fn()
