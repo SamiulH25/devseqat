@@ -92,7 +92,7 @@ partial class MapScreen
         ui.TextR(priceTag, bx - ui.U(6), r.Y + ui.U(5), why == null ? Kit.Gilt : Style.Warn, 1);
 
         string stats = GearStats(g);
-        ui.TextFit(stats, tx, r.Y + ui.U(17), bx - tx - ui.U(6), Style.Dim, 1);
+        StatColumns(g, "", tx, r.Y + ui.U(17), bx - tx - ui.U(6));
         // Against what you wear: better in green, worse in red.
         int dx = tx;
         foreach (var (text, better) in Compare(g))
@@ -212,8 +212,7 @@ partial class MapScreen
         string state = main ? (g.Slot == "weapon" ? " . HAND" : " . WORN") : second ? " . 2ND" : "";
         string title = Campaign.ItemName(item, g).ToUpperInvariant() + state + (item is { Battered: true } ? " !" : item is { Marks.Count: > 0 } ? " *" : "");
         ui.TextFit(title, tx, r.Y + ui.U(5), tw, item is { Battered: true } ? Style.Bad : col, 1);
-        string sub = GearStats(g) + (item is { Kills: > 0 } ? $" . {item.Kills}K" : "");
-        ui.TextFit(sub, tx, r.Y + ui.U(18), tw, Style.Dim, 1);
+        StatColumns(g, item is { Kills: > 0 } ? $"{item.Kills}K" : "", tx, r.Y + ui.U(18), tw);
 
         var clickZone = new Rectangle(r.X, r.Y, Math.Max(ui.U(40), bx - r.X), r.Height);
         if (ui.Clicked(clickZone)) { armPicked = item; armPickedFree = item == null ? g.Id : ""; }
@@ -277,6 +276,18 @@ partial class MapScreen
             default: Add("ARMOUR", g.Armor - worn.Armor, "+0;-0"); Add("SPEED", g.Speed - worn.Speed, "+0.0;-0.0"); break;
         }
         return d;
+    }
+
+    /// A row's stats in fixed columns, so a list reads down as well as across: the main number, the second, then the rest.
+    void StatColumns(GearDef g, string extra, int x, int y, int w)
+    {
+        var parts = GearStats(g).Split("  ", StringSplitOptions.RemoveEmptyEntries);
+        int c1 = ui.U(68), c2 = ui.U(82);
+        if (parts.Length > 0) ui.TextFit(parts[0], x, y, g.Slot == "horse" ? c1 + ui.U(20) : c1 - ui.U(4), Style.Dim, 1);
+        if (parts.Length > 1) ui.TextFit(parts[1], x + (g.Slot == "horse" ? c1 + ui.U(24) : c1), y, Math.Min(c2 + ui.U(24), w - c1), Style.Dim, 1);
+        string rest = string.Join("  ", parts.Skip(2).Append(extra).Where(p => p != ""));
+        int at = x + c1 + c2;
+        if (rest != "" && at < x + w - ui.U(20)) ui.TextFit(rest, at, y, x + w - at, Style.Dim * 0.85f, 1);
     }
 
     /// One short line of what a piece does.

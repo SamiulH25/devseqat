@@ -175,16 +175,17 @@ partial class MapScreen
         ui.Rect(new Rectangle(r.X, r.Y, r.Width, 1), Kit.Mul(Kit.Gilt, 0.35f));
         var i = existing ?? C.SmithItem(g.Id);
         ui.TextFit($"THE SMITH OF {s.Name.ToUpperInvariant()} . {Campaign.ItemName(i, g).ToUpperInvariant()}" + (C.GreatSmith(s) ? " . WORKS MASTERWORK" : ""), r.X, r.Y + ui.U(4), r.Width, Kit.Gilt, 1);
-        int bw = (r.Width - ui.U(12)) / 3, by = r.Y + ui.U(30), bh = ui.U(20);
+        int bw = (r.Width - ui.U(12)) / 3, by = r.Y + ui.U(31), bh = ui.U(20);
         var b1 = new Rectangle(r.X, by, bw, bh); var b2 = new Rectangle(b1.Right + ui.U(6), by, bw, bh); var b3 = new Rectangle(b2.Right + ui.U(6), by, bw, bh);
         string? mend = C.CannotMend(i), up = C.CannotImprove(i);
-        if (i.Battered && ui.Button(b1, $"MEND {C.MendPrice(g)}", mend == null)) note = C.Mend(i) ?? "MENDED";
-        else if (!i.Battered) ui.Button(b1, "NOT DAMAGED", false);
+        // Over each button: what it costs, or why it cannot be done.
+        void Under(Rectangle b, string? why, string price) => ui.TextFit(why ?? price, b.X, r.Y + ui.U(17), b.Width, why == null ? Kit.Gilt : Style.Warn, 1);
+        if (i.Battered && ui.Button(b1, "MEND", mend == null)) note = C.Mend(i) ?? "MENDED";
+        else if (!i.Battered) ui.Button(b1, "MEND", false);
+        Under(b1, i.Battered ? mend : "NOT DAMAGED", $"{C.MendPrice(g)}C");
         var (crowns, goods, lots) = i.Quality < ItemQuality.Masterwork ? C.ImprovePrice(g, i.Quality) : (0, "", 0);
         string upLabel = i.Quality >= ItemQuality.Masterwork || g.Slot == "horse" ? "IMPROVE" : $"MAKE {Campaign.QualityName(i.Quality + 1).ToUpperInvariant()}";
-        string costs = up != null ? $"BETTER MAKE: {up}" : $"BETTER MAKE: {crowns} CROWNS" + (lots > 0 ? $" AND {lots} LOTS OF {goods.ToUpperInvariant()}" : "");
-        if (i.Battered) costs = mend != null ? $"MEND: {mend}" : $"MEND: {C.MendPrice(g)} CROWNS. " + costs;
-        ui.TextFit(costs, r.X, r.Y + ui.U(16), r.Width, up != null && (!i.Battered || mend != null) ? Style.Warn : Style.Text, 1);
+        Under(b2, up, $"{crowns}C" + (lots > 0 ? $" + {lots} {goods.ToUpperInvariant()}" : ""));
         if (ui.Button(b2, ui.Fit(upLabel, bw - ui.U(8)), up == null))
         {
             note = C.Improve(i) ?? $"IT IS {Campaign.QualityName(i.Quality).ToUpperInvariant()} NOW";
@@ -197,6 +198,7 @@ partial class MapScreen
             var m = marks[smithMark % marks.Count];
             string? why = C.CannotRemark(i, m.Id);
             int nw = ui.U(38);
+            Under(b3, why, $"{C.RemarkPrice(g)}C");
             if (ui.Button(new Rectangle(b3.X, b3.Y, b3.Width - nw - ui.U(4), bh), ui.Fit(m.Name.ToUpperInvariant(), b3.Width - nw - ui.U(12)), why == null)) note = C.Remark(i, m.Id) ?? $"MARKED {m.Name.ToUpperInvariant()}";
             if (ui.Button(new Rectangle(b3.Right - nw, b3.Y, nw, bh), "NEXT")) smithMark++;
             if (ui.Hover(b3)) ui.Tooltip(b3.Center.X, b3.Y - ui.U(2), m.Name.ToUpperInvariant(), ui.Wrap(m.Line.ToUpperInvariant() + " " + (why ?? $"{C.RemarkPrice(g)} CROWNS."), ui.U(200)).ToArray());
