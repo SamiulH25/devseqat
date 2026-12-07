@@ -304,22 +304,39 @@ partial class MapScreen
         if (C.S.Log.Count == 0) ui.Text("NOTHING WORTH THE INK YET.", c.X, y, Style.Dim, 1);
     }
 
-    /// The career ladder down the left: every rank, what it takes and what it opens, then what the next step needs.
+    int rankPick = -1;
+
+    /// The career ladder down the left: a rung a rank, and under it the picked rank (else yours) told in full.
     void RankLadder(Rank rank, int x, int y, int lw)
     {
-        foreach (var (rk, title, how, opens) in C.Hierarchy())
+        var rungs = C.Hierarchy().ToList();
+        int i = 0, mine = 0;
+        string Word(Rank rk, Peer title) => title == Peer.None ? Campaign.RankName(rk) : C.PeerWord(C.Captain.Contract, title, C.Captain.Female).ToUpperInvariant();
+        foreach (var (rk, title, _, _) in rungs)
         {
             bool now = title == Peer.None ? C.MyPeer == Peer.None && rk == rank : title == C.MyPeer, done = !now && (title == Peer.None ? C.MyPeer != Peer.None || rk < rank : title < C.MyPeer);
-            var box = new Rectangle(x, y, lw, ui.U(52));
-            ui.Rect(box, now ? Style.Accent * 0.18f : Color.White * 0.04f);
-            ui.Text(title == Peer.None ? Campaign.RankName(rk) : C.PeerWord(C.Captain.Contract, title, C.Captain.Female).ToUpperInvariant(), box.X + ui.U(8), box.Y + ui.U(5), now ? Style.Accent : done ? Style.Text : Style.Dim, 2);
+            if (now) mine = i;
+            var box = new Rectangle(x, y, lw, ui.U(24));
+            ui.Rect(box, now ? Style.Accent * 0.18f : Color.White * (ui.Hover(box) ? 0.08f : 0.04f));
+            if (i == rankPick) ui.Frame(box, Kit.Gilt, ui.U(1));
+            ui.Text(Word(rk, title), box.X + ui.U(8), box.Y + ui.U(8), now ? Style.Accent : done ? Style.Text : Style.Dim, 1);
             if (done) ui.TextR("REACHED", box.Right - ui.U(8), box.Y + ui.U(8), Style.Ok, 1);
-            if (now && rank == Rank.Marshal) ui.TextR("AND MARSHAL", box.Right - ui.U(8), box.Y + ui.U(8), Kit.Gilt, 1);
-            ui.TextFit(how, box.X + ui.U(8), box.Y + ui.U(25), lw - ui.U(16), Style.Dim, 1);
-            ui.TextFit("OPENS: " + opens, box.X + ui.U(8), box.Y + ui.U(37), lw - ui.U(16), Style.Dim, 1);
-            y += ui.U(56);
+            if (now) ui.TextR(rank == Rank.Marshal ? "YOU, AND MARSHAL" : "YOU", box.Right - ui.U(8), box.Y + ui.U(8), Kit.Gilt, 1);
+            if (ui.Clicked(box)) rankPick = i;
+            y += ui.U(27);
+            i++;
         }
-        if (C.NextRank() is var (next, needs)) ui.TextFit(next == rank ? $"TO WIN: {needs}" : next == Rank.Lord ? $"NEXT: {needs}" : $"NEXT: {C.RankTitle(next)}: {needs}", x, y + ui.U(4), lw, Style.Accent, 1);
+        var (pr, pt, how, opens) = rungs[rankPick >= 0 && rankPick < rungs.Count ? rankPick : mine];
+        y += ui.U(6);
+        void Block(string head, string text, Color c)
+        {
+            ui.Text(head, x, y, Kit.Gilt, 1); y += ui.U(13);
+            foreach (var l in ui.Wrap(Casing.Sentence(text), lw)) { ui.Text(l, x, y, c, 1); y += ui.U(13); }
+            y += ui.U(5);
+        }
+        Block($"{Word(pr, pt)}: HOW", how, Style.Text);
+        Block("OPENS", opens, Style.Text);
+        if (C.NextRank() is var (next, needs)) Block(next == rank ? "TO WIN" : next == Rank.Lord ? "STILL NEEDED" : $"STILL NEEDED FOR {C.RankTitle(next)}", needs.ToUpperInvariant(), Style.Accent);
     }
 
     /// The right column when you serve a realm: its state, the council, and the acts your rank allows.

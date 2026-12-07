@@ -31,84 +31,107 @@ sealed partial class MapScreen
     {
         var all = C.QuestList();
         var groups = new[] { all.Where(q => q.State == "ACTIVE").ToList(), all.Where(q => q.State == "AVAILABLE").ToList(), all.Where(q => q.State is "DONE" or "FAILED").ToList() };
-        // As tall as the open tab needs, within the screen.
-        var r = Modal(900, Math.Clamp(58 + Math.Max(1, groups[questTab].Count) * 52 + 96, 220, 640), "QUESTS");
-        var tabs = new[] { $"YOURS ({groups[0].Count})", $"ON OFFER ({groups[1].Count})", "DONE AND FAILED" };
-        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), r.Y + ui.U(24), r.Width - ui.U(40), ui.U(22)), tabs, questTab);
-        if (pick >= 0) { questTab = pick; note = ""; }
+        var r = Modal(1240, 680, "QUESTS");
+        // The list on the left, the quest picked told in full on the right.
+        int lw = ui.U(500), top = r.Y + ui.U(24);
+        var tabs = new[] { $"YOURS ({groups[0].Count})", $"ON OFFER ({groups[1].Count})", "ENDED" };
+        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), top, lw, ui.U(22)), tabs, questTab);
+        if (pick >= 0) { questTab = pick; note = ""; questPick = null; }
         var list = groups[questTab];
-        int x = r.X + ui.U(20), y = r.Y + ui.U(58), w = r.Width - ui.U(40), rh = ui.U(62);
+        int x = r.X + ui.U(20), y = top + ui.U(34), rh = ui.U(46);
+        if (questPick == null || !list.Contains(questPick)) questPick = list.FirstOrDefault();
         if (list.Count == 0)
-            ui.Text(questTab switch
+            foreach (var l in ui.Wrap(Casing.Sentence(questTab switch
             {
                 0 => "YOU HOLD NO QUESTS. A TOWN'S STEWARD, A VILLAGE'S ELDERS AND THE LORDS YOU TALK TO HAVE WORK.",
                 1 => "NO OFFERS YET. VISIT A TOWN'S STEWARD OR A VILLAGE'S ELDERS TO SEE THEIR WORK.",
                 _ => "NOTHING FINISHED YET.",
-            }, x, y + ui.U(4), Style.Dim, 1);
+            }), lw)) { ui.Text(l, x, y, Style.Dim, 1); y += ui.U(13); }
         foreach (var q in list)
         {
-            if (y + rh > r.Bottom - ui.U(64)) { ui.Text($"+{list.Count - list.IndexOf(q)} MORE", x, y, Style.Dim, 1); break; }
-            QuestRow(q, new Rectangle(x, y, w, rh));
-            y += rh + ui.U(6);
+            if (y + rh > r.Bottom - ui.U(34)) { ui.Text($"+{list.Count - list.IndexOf(q)} MORE", x, y, Style.Dim, 1); break; }
+            QuestRow(q, new Rectangle(x, y, lw, rh));
+            y += rh + ui.U(5);
         }
+        if (questPick != null) QuestDetail(new Rectangle(r.X + lw + ui.U(36), top, r.Width - lw - ui.U(56), r.Height - ui.U(60)), questPick);
         Note(r);
     }
 
-    /// One quest: what to do and who asked on the left; reward, time left and the buttons on the right.
+    QuestView? questPick;
+
+    string QuestTime(QuestView q)
+    {
+        float days = (q.Deadline - (float)C.S.Hours) / 24;
+        return q.State is "DONE" or "FAILED" ? $"DAY {(int)(q.Deadline / 24) + 1}" : q.Ready ? "NO LIMIT" : days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS";
+    }
+
     void QuestRow(QuestView q, Rectangle box)
     {
-        bool pinned = q.State == "ACTIVE" && q.Id >= 0 && C.S.PinnedQuest == q.Id;
-        ui.Rect(box, q.Ready ? Style.Ok * 0.10f : pinned ? Kit.Gilt * 0.10f : Color.White * 0.04f);
-        ui.Frame(box, q.Ready ? Style.Ok : pinned ? Kit.Gilt : Color.White * 0.10f, ui.U(1));
-        int bx = box.Right - ui.U(8), by = box.Y + ui.U(20);
-        // The buttons, right to left.
-        if (q.State == "ACTIVE" && q.Id >= 0)
+        bool pinned = q.State == "ACTIVE" && q.Id >= 0 && C.S.PinnedQuest == q.Id, picked = q == questPick;
+        ui.Rect(box, q.Ready ? Style.Ok * 0.10f : picked ? Kit.Gilt * 0.10f : Color.White * (ui.Hover(box) ? 0.08f : 0.04f));
+        ui.Frame(box, picked ? Kit.Gilt : q.Ready ? Style.Ok : Color.White * 0.10f, ui.U(1));
+        int tx = box.X + ui.U(10), titleX = tx;
+        if (q.Ready) titleX += ui.Chip(tx, box.Y + ui.U(7), "TURN IN", Style.Ok) + ui.U(6);
+        if (pinned) ui.Icon("flag", box.Right - ui.U(16), box.Y + ui.U(9), Kit.Gilt, 1);
+        ui.TextFit(q.Title.ToUpperInvariant(), titleX, box.Y + ui.U(10), box.Right - ui.U(20) - titleX, Style.Text, 1);
+        ui.TextFit(q.Giver.ToUpperInvariant(), tx, box.Y + ui.U(28), box.Width - ui.U(150), Style.Dim, 1);
+        ui.TextR((q.Reward > 0 && q.State is not ("DONE" or "FAILED") ? $"{q.Reward:0}C  ·  " : "") + QuestTime(q), box.Right - ui.U(10), box.Y + ui.U(28), q.State == "FAILED" ? Style.Bad : Kit.Gilt, 1);
+        if (ui.Clicked(box)) { questPick = q; note = ""; }
+    }
+
+    /// The picked quest: the pitch as the patron put it, what it pays, how long is left, where it is, and what to do about it.
+    void QuestDetail(Rectangle b, QuestView q)
+    {
+        ui.Rect(b, Color.Black * 0.22f);
+        ui.Frame(b, Color.White * 0.08f, ui.U(1));
+        var job = q.Id < 0 ? null : C.S.Contracts.FirstOrDefault(c => c.Id == q.Id) ?? C.S.Settlements.SelectMany(s => s.Offers).FirstOrDefault(c => c.Id == q.Id);
+        int x = b.X + ui.U(14), w = b.Width - ui.U(28), y = b.Y + ui.U(14);
+        foreach (var l in ui.Wrap(q.Title.ToUpperInvariant(), w).Take(2)) { ui.Text(l, x, y, Kit.Gilt, 1); y += ui.U(14); }
+        ui.TextFit("FROM " + q.Giver.ToUpperInvariant() + (q.Where != "" ? "  ·  " + q.Where.ToUpperInvariant() : ""), x, y, w, Style.Dim, 1);
+        y += ui.U(20);
+        if (job?.Pitch is { Length: > 0 } pitch)
         {
-            if (!q.Ready && C.S.Contracts.FirstOrDefault(c => c.Id == q.Id) is Contract active)
+            foreach (var l in ui.Wrap(Casing.Sentence(pitch.ToUpperInvariant()), w).Take(7)) { ui.Text(l, x, y, Style.Text, 1); y += ui.U(13); }
+            y += ui.U(8);
+        }
+        ui.Icon("coin", x, y, Kit.Gilt, 1); ui.Text($"{q.Reward:0} CROWNS", x + ui.U(12), y, Kit.Gilt, 1);
+        ui.Icon("clock", x + ui.U(140), y, Style.Dim, 1); ui.Text(QuestTime(q), x + ui.U(152), y, Style.Text, 1);
+        y += ui.U(15);
+        if (q.AdvancePaid > 0) { ui.Text($"{q.AdvancePaid:0} CROWNS PAID IN ADVANCE.", x, y, Style.Dim, 1); y += ui.U(15); }
+        if (q.MoreSteps) { ui.Text("THERE IS MORE TO DO AFTER THIS.", x, y, Style.Dim, 1); y += ui.U(15); }
+        int by = b.Bottom - ui.U(34), size = Math.Min(w, by - y - ui.U(16));
+        if (q.Place is Vector2 at && size >= ui.U(80))
+        {
+            var map = new Rectangle(x, y + ui.U(6), size, size);
+            ui.Sb.Draw(world!.Minimap, map, Color.White);
+            ui.Frame(map, Style.PanelEdge, ui.U(1));
+            void Dot(Vector2 p, Color c, int d)
             {
-                var ab = new Rectangle(bx - ui.U(74), by, ui.U(74), ui.U(22));
-                if (ui.Button(ab, "ABANDON")) note = C.AbandonContract(active) ?? "CONTRACT ABANDONED";
-                if (ui.Hover(ab)) note = "WALK AWAY FROM THIS JOB (-4 RENOWN; ANY ADVANCE RETURNED).";
-                bx = ab.X - ui.U(6);
+                var m = World.WorldToMinimap(p, terrain.MinimapRange);
+                ui.Rect(new Rectangle(map.X + (int)(m.X * map.Width) - d / 2, map.Y + (int)(m.Y * map.Height) - d / 2, d, d), c);
             }
-            var pb = new Rectangle(bx - ui.U(66), by, ui.U(66), ui.U(22));
-            if (ui.Button(pb, pinned ? "PINNED" : "PIN", true, "", pinned)) C.S.PinnedQuest = pinned ? -1 : q.Id;
-            if (ui.Hover(pb)) note = pinned ? "ON THE MAP'S CORNER. CLICK TO TAKE IT OFF." : "PUT THIS QUEST IN THE MAP'S CORNER.";
-            bx = pb.X - ui.U(6);
+            Dot(C.Player.Pos, Color.White, ui.U(6));
+            Dot(at, Color.Black, ui.U(10));
+            Dot(at, Kit.Gilt, ui.U(6));
         }
-        if (q.Place is Vector2 at)
+        int bx = x, bw = ui.U(130);
+        if (q.Place is Vector2 show)
         {
-            var sb = new Rectangle(bx - ui.U(90), by, ui.U(90), ui.U(22));
-            if (ui.Button(sb, "SHOW ME")) { questMark = q; spotMark = null; focus = at; follow = false; panel = PanelKind.None; }
-            if (ui.Hover(sb)) note = $"LOOK AT {q.Where.ToUpperInvariant()} ON THE MAP.";
-            bx = sb.X - ui.U(6);
+            if (ui.Button(new Rectangle(bx, by, bw, ui.U(24)), "SHOW ME")) { questMark = q; spotMark = null; focus = show; follow = false; panel = PanelKind.None; }
+            bx += bw + ui.U(8);
         }
-        // Reward and time, before the buttons.
-        int ix = bx - ui.U(150);
-        if (q.State is "DONE" or "FAILED")
+        if (q.State != "ACTIVE" || q.Id < 0) return;
+        bool pinned = C.S.PinnedQuest == q.Id;
+        var pb = new Rectangle(bx, by, bw, ui.U(24));
+        if (ui.Button(pb, pinned ? "PINNED" : "PIN", true, "", pinned)) C.S.PinnedQuest = pinned ? -1 : q.Id;
+        if (ui.Hover(pb)) note = pinned ? "ON THE MAP'S CORNER. CLICK TO TAKE IT OFF." : "PUT THIS QUEST IN THE MAP'S CORNER.";
+        bx += bw + ui.U(8);
+        if (!q.Ready && C.S.Contracts.FirstOrDefault(c => c.Id == q.Id) is Contract active)
         {
-            ui.Chip(ix, by + ui.U(4), q.State, q.State == "DONE" ? Style.Ok : Style.Bad);
-            ui.TextR($"DAY {(int)(q.Deadline / 24) + 1}", bx, by + ui.U(7), Style.Dim, 1);
+            var ab = new Rectangle(bx, by, bw, ui.U(24));
+            if (ui.Button(ab, "ABANDON")) note = C.AbandonContract(active) ?? "CONTRACT ABANDONED";
+            if (ui.Hover(ab)) note = "WALK AWAY FROM THIS JOB (-4 RENOWN; ANY ADVANCE RETURNED).";
         }
-        else
-        {
-            if (q.Reward > 0) { ui.Icon("coin", ix, by + ui.U(1), Kit.Gilt, 1); ui.Text($"{q.Reward:0}", ix + ui.U(12), by + ui.U(1), Kit.Gilt, 1); }
-            float days = (q.Deadline - (float)C.S.Hours) / 24;
-            ui.Icon("clock", ix, by + ui.U(13), !q.Ready && days < 2 ? Style.Warn : Style.Dim, 1);
-            ui.Text(q.Ready ? "NO LIMIT" : days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS", ix + ui.U(12), by + ui.U(13), !q.Ready && days < 2 ? Style.Warn : Style.Text, 1);
-        }
-        // What to do, and who asked and where.
-        int tx = box.X + ui.U(10), tw = ix - tx - ui.U(10);
-        int titleX = tx;
-        if (q.Ready) titleX += ui.Chip(tx, box.Y + ui.U(12), "TURN IN", Style.Ok) + ui.U(6);
-        ui.TextFit(q.Title.ToUpperInvariant(), titleX, box.Y + ui.U(11), ix - titleX - ui.U(10), Style.Text, 2);
-        // Who asked, and where (left out when the task already names the place).
-        bool named = q.Where != "" && q.Title.Contains(q.Where, StringComparison.OrdinalIgnoreCase);
-        string whereTxt = q.Ready ? (q.Where != "" ? " . RETURN TO " + q.Where.ToUpperInvariant() : " . RETURN TO ANY TOWN")
-            : (q.Where != "" && !named ? " . AT " + q.Where.ToUpperInvariant() : "");
-        string advTxt = q.AdvancePaid > 0 ? $" . {q.AdvancePaid:0}C ADVANCE PAID" : "";
-        string sub = q.Giver.ToUpperInvariant() + whereTxt + advTxt + (q.MoreSteps ? " . MORE TO DO AFTER" : "");
-        ui.TextFit(sub, tx, box.Y + ui.U(40), tw, q.Ready ? Style.Ok : Color.Lerp(Style.Dim, Style.Text, 0.45f), 1);
     }
 
     /// The pinned quest's place (or the last one SHOW ME marked, or the first-campaign tutorial beacon) as a gold marker on the map.
