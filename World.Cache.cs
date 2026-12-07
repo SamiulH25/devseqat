@@ -5,8 +5,8 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Ironfield;
 
 /// On-disk binary cache for a designed campaign map's static heightfield and baked World meshes.
-/// Keyed on layout, season, treeScale, grid size, foliage count, and a hash of the source world JSON,
-/// so any edit to Data/world*.json or mesh format automatically invalidates it.
+/// Keyed on layout, season, treeScale, grid size, foliage count, and `DiskCache.Stamp` (the world JSON's bytes and this
+/// build), so an edit to Data/world*.json or to the code invalidates it. `DiskCache.Prune` removes what that leaves behind.
 /// Disabled when IRONFIELD_NO_CACHE=1.
 sealed partial class World
 {
@@ -17,15 +17,8 @@ sealed partial class World
 
     static bool CacheEnabled => Environment.GetEnvironmentVariable("IRONFIELD_NO_CACHE") != "1";
 
-    internal static string CacheDir()
-    {
-        var saves = CampaignState.SaveDir;
-        var parent = Path.GetDirectoryName(saves.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-        return Path.Combine(string.IsNullOrEmpty(parent) ? saves : parent, "cache");
-    }
-
     static string MeshCachePath(string key, float treeScale, int n, int foliageCount)
-        => Path.Combine(CacheDir(), $"world-v{CacheVersion}-{key}-{n}-{foliageCount}-{(int)MathF.Round(treeScale * 1000)}.bin");
+        => Path.Combine(DiskCache.Dir(), $"world-v{CacheVersion}-{key}-{n}-{foliageCount}-{(int)MathF.Round(treeScale * 1000)}.bin");
 
     bool TryLoadBakedCache(string key)
     {
@@ -60,6 +53,7 @@ sealed partial class World
             // Lay out streamed plant tile descriptors (fast, ~15 ms) so DrawPlants streams on demand as usual.
             LayPlants();
             baked = new Baked(terrainV, indices, foliageV, skyV, mini, miniSize, ground, groundSize);
+            DiskCache.Used(path);
             return true;
         }
         catch
@@ -83,7 +77,7 @@ sealed partial class World
         {
             try
             {
-                Directory.CreateDirectory(CacheDir());
+                Directory.CreateDirectory(DiskCache.Dir());
                 var tmp = path + "." + Environment.ProcessId + ".tmp";
                 using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
                 using (var bw = new BinaryWriter(fs))
@@ -108,6 +102,7 @@ sealed partial class World
                     WriteArray(bw, baseCh);
                 }
                 File.Move(tmp, path, overwrite: true);
+                DiskCache.Prune(path, key[(key.LastIndexOf('-') + 1)..]);
             }
             catch { }
         });

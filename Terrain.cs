@@ -395,9 +395,7 @@ public sealed partial class Terrain
     static string? GridCachePath(string? key, int n)
     {
         if (string.IsNullOrEmpty(key) || Environment.GetEnvironmentVariable("IRONFIELD_NO_CACHE") == "1") return null;
-        var saves = CampaignState.SaveDir;
-        var parent = Path.GetDirectoryName(saves.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-        return Path.Combine(string.IsNullOrEmpty(parent) ? saves : parent, "cache", $"height-v1-{key}-{n}.bin");
+        return Path.Combine(DiskCache.Dir(), $"height-v1-{key}-{n}.bin");
     }
 
     static bool TryLoadGridCache(string? key, float[] grid, int n)
@@ -411,6 +409,7 @@ public sealed partial class Terrain
             if (fs.Length != bytes.Length) return false;
             int off = 0;
             while (off < bytes.Length) { int r = fs.Read(bytes[off..]); if (r <= 0) return false; off += r; }
+            DiskCache.Used(path);
             return true;
         }
         catch { return false; }
@@ -430,6 +429,7 @@ public sealed partial class Terrain
                 using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
                     fs.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(copy.AsSpan()));
                 File.Move(tmp, path, overwrite: true);
+                DiskCache.Prune(path, key![(key!.LastIndexOf('-') + 1)..]);
             }
             catch { }
         });

@@ -678,11 +678,7 @@ public sealed partial class WorldMap
         {
             var path = Path.Combine(root, "Data", file);
             if (!File.Exists(path)) continue;
-            var fi = new FileInfo(path);
-            ulong h = 1469598103934665603UL;
-            h = (h ^ (ulong)fi.Length) * 1099511628211UL;
-            h = (h ^ (ulong)fi.LastWriteTimeUtc.Ticks) * 1099511628211UL;
-            return $"{h:x12}";
+            return DiskCache.Stamp(File.ReadAllBytes(path));
         }
         return "0";
     }

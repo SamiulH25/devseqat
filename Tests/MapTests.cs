@@ -76,6 +76,33 @@ public static partial class SelfTest
         Console.WriteLine($"march routes: {tried} bridge crossings, {wade} wet samples; across the map {long_.Count} legs in {ms} ms, {again} ms the second time (all {clock.ElapsedMilliseconds} ms)");
     }
 
+    /// The map cache keeps one copy a map and stays under its cap, newest first (DiskCache.cs).
+    static void CacheStaysSmall()
+    {
+        var dir = Directory.CreateTempSubdirectory("ifcache").FullName;
+        try
+        {
+            string Make(string name, int hoursOld)
+            {
+                var path = Path.Combine(dir, name);
+                File.WriteAllBytes(path, new byte[100]);
+                File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddHours(-hoursOld));
+                return path;
+            }
+            var fresh = Make("world-sn0-new-5.bin", 0);
+            var stale = Make("world-sn0-old-5.bin", 1);
+            var other = Make("world-sn1-a-5.bin", 2);
+            var oldest = Make("world-sn2-b-5.bin", 3);
+            var dead = Make("world-sn3-c-5.bin.1.tmp", 5);
+            DiskCache.Prune(fresh, "new", 250);
+            Check(File.Exists(fresh) && File.Exists(other), "the new file and the latest other map stay");
+            Check(!File.Exists(stale), "the older copy of the same map goes");
+            Check(!File.Exists(oldest), "past the cap the longest unused goes");
+            Check(!File.Exists(dead), "a half-written file goes");
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     /// W0: the look-up grid gives exactly the full scans' answers (on and off the grid, new and legacy maps), so a map
     /// built from a save's seed places everything where it was.
     static void MapIndexMatches()
