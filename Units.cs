@@ -36,7 +36,9 @@ public static class Dirs
 public sealed record Mount(string Id, string Name, float Hp, float Trot, float Gallop, float Accel, float TurnRate, string Barding)
 {
     /// A ridden beast, not a horse: it runs off when its rider falls and nobody else can take it.
-    public bool Beast => Barding is "wolf" or "boar" or "bear";
+    public bool Beast => Barding is "wolf" or "boar" or "bear" or "greatbeast";
+    /// A crewed platform on its back: what is thrown or shot from it leaves from this much higher up.
+    public float Lift => Barding == "greatbeast" ? 1.3f : 0;
     public static Mount Courser => Troops.Mount("courser");
     public static Mount Warhorse => Troops.Mount("warhorse");
 }

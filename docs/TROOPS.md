@@ -237,7 +237,7 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
     - Shamans `shamans` 5
       - Sky-callers `sky_callers` 6
 
-## Qadir (41)
+## Qadir (42)
 
 - Canal Levy `oasis_levy` 1
   - Gate Foot `qadir_foot` 2
@@ -258,6 +258,7 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
         - Gate Spears `sun_guard` 5
           - Citadel Spears `emir_spears` 6
       - Fire Throwers `naffatun` 4
+        - Fire Towers `fire_tower` 5
         - Siphon Crews `flame_bearers` 5
           - Fire Masters `sun_fire` 6
   - Slingers `slingers` 2

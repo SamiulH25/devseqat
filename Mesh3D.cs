@@ -86,6 +86,8 @@ sealed partial class MeshKit3D
     public Vert[] SpiderAbdomen = Array.Empty<Vert>(), SpiderHead = Array.Empty<Vert>(), SpiderLeg = Array.Empty<Vert>();
     public Vert[] WyvernBody = Array.Empty<Vert>(), WyvernNeck = Array.Empty<Vert>(), WyvernHead = Array.Empty<Vert>();
     public Vert[] WyvernWing = Array.Empty<Vert>(), WyvernLeg = Array.Empty<Vert>(), WyvernTail = Array.Empty<Vert>(), WyvernSting = Array.Empty<Vert>();
+    public Vert[] GreatBody = Array.Empty<Vert>(), GreatHead = Array.Empty<Vert>(), Howdah = Array.Empty<Vert>();
+    public Vert[] GreatThigh = Array.Empty<Vert>(), GreatShin = Array.Empty<Vert>(), GreatFoot = Array.Empty<Vert>();
     public Vert[] BoarThigh = Array.Empty<Vert>(), BoarFoot = Array.Empty<Vert>(), BearFoot = Array.Empty<Vert>();
     public Vert[] BoarBody = Array.Empty<Vert>(), BoarHead = Array.Empty<Vert>(), BoarLeg = Array.Empty<Vert>();
     public Vert[] HarpyBody = Array.Empty<Vert>(), HarpyHead = Array.Empty<Vert>(), HarpyWing = Array.Empty<Vert>();
@@ -221,6 +223,8 @@ sealed partial class MeshKit3D
         kit.Emblems[(int)Emblem.Fess] = kit.Get("emblem_fess");
         kit.Emblems[(int)Emblem.Sun] = kit.Get("emblem_sun");
         kit.StarSun = kit.Get("emblem_star");
+        (kit.GreatBody, kit.GreatHead, kit.Howdah) = (kit.Get("great_body"), kit.Get("great_head"), kit.Get("howdah"));
+        (kit.GreatThigh, kit.GreatShin, kit.GreatFoot) = (kit.Get("great_thigh"), kit.Get("great_shin"), kit.Get("great_foot"));
         kit.BoarTack = kit.Get("tack_boar"); kit.BoarHeadTack = kit.Get("tack_boar_head"); kit.BoarGuard = kit.Get("guard_boar");
         kit.BearTack = kit.Get("tack_bear"); kit.BearHeadTack = kit.Get("tack_bear_head"); kit.BearGuard = kit.Get("guard_bear");
         kit.HorseBody = kit.Get("horse_body"); kit.HorseBodyBarded = kit.Get("horse_body_barded");

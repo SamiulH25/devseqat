@@ -1742,6 +1742,7 @@ sealed partial class Puppet3D
     {
         "bear" => 1.75f,
         "boar" => 1.35f,
+        "greatbeast" => 2.4f,
         "steppetack" or "camel" => 1.08f,
         "saddle" or "halfbarding" or "furbarding" => 1.18f,
         "scalebarding" or "mailbarding" or "lamellarbarding" or "gildedcaparison" => 1.30f,

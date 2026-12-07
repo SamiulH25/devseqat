@@ -1016,7 +1016,7 @@ public partial class Battle
         float se = elev + Gauss() * angSpread * 0.85f;
         float ce = MathF.Cos(se);
         var vel = new Vector3(MathF.Cos(sy) * ce * speed, MathF.Sin(se) * speed, MathF.Sin(sy) * ce * speed);
-        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.25f : 1.55f);
+        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.25f : 1.55f) + (u.Mounted ? u.Horse!.Lift : 0);
         Arrows.Add(new Projectile
         {
             Pos = new(u.Pos.X, from, u.Pos.Y),
@@ -1046,7 +1046,7 @@ public partial class Battle
         aim += new Vector2(Gauss(), Gauss()) * d * 0.052f * tierSpread * spread * mountedPen * Weather.Spread;
         float time = MathF.Max(0.1f, Vector2.Distance(u.Pos, aim) / spd * (1f + Gauss() * 0.035f * tierSpread));
         var h = (aim - u.Pos) / time;
-        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.2f : 1.5f), land = Terrain.Height(aim) + (t?.Mounted == true ? 1.5f : 1.0f) + (t?.Altitude ?? 0); // up at a flyer
+        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.2f : 1.5f) + (u.Mounted ? u.Horse!.Lift : 0), land = Terrain.Height(aim) + (t?.Mounted == true ? 1.5f : 1.0f) + (t?.Altitude ?? 0); // up at a flyer
         Arrows.Add(new Projectile
         {
             Pos = new(u.Pos.X, from, u.Pos.Y),

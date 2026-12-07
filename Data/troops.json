@@ -369,6 +369,16 @@
       "accel": 4.2,
       "turnRate": 2.1,
       "barding": "bear"
+    },
+    {
+      "id": "pack_beast",
+      "name": "Great Pack Beast",
+      "hp": 900,
+      "trot": 3.2,
+      "gallop": 5.4,
+      "accel": 2.0,
+      "turnRate": 1.5,
+      "barding": "greatbeast"
     }
   ],
   "troops": [
@@ -5316,6 +5326,7 @@
       "culture": "southern",
       "tier": 4,
       "upgradesTo": [
+        "fire_tower",
         "flame_bearers"
       ],
       "cost": 72,
@@ -5350,6 +5361,25 @@
         "shield": "none",
         "weapon": "firepot",
         "tabard": true
+      }
+    },
+    {
+      "id": "fire_tower",
+      "name": "Fire Towers",
+      "class": "Cavalry",
+      "culture": "southern",
+      "tier": 5,
+      "upgradesTo": [],
+      "cost": 190,
+      "mount": "pack_beast",
+      "look": {
+        "head": "turban",
+        "body": "fire_coat",
+        "legs": "cloth",
+        "feet": "boots",
+        "hands": "skin",
+        "shield": "none",
+        "weapon": "firepot"
       }
     },
     {

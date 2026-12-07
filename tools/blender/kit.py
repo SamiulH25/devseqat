@@ -1360,7 +1360,95 @@ def boar_foot():
     return p
 
 
-BEASTS = [boar_body, boar_head, boar_thigh, boar_leg, boar_foot, bear_body, bear_head, bear_thigh, bear_shin, bear_foot]
+# ---------- Qadir's great pack beast: a slow horned hill of hide with a crewed platform ----------
+
+def great_body():
+    p = Part()
+    loft(p, [(-0.86, 0.10, 0.22, 0.26, 0.24), (-0.62, 0.08, 0.42, 0.42, 0.36), (-0.20, 0.04, 0.46, 0.42, 0.40),
+             (0.22, 0.08, 0.50, 0.50, 0.40), (0.48, 0.12, 0.46, 0.56, 0.36), (0.70, 0.08, 0.30, 0.34, 0.28)], belly=MANE)
+    horn(p, [V(0, 0.18, -0.84), V(0, 0.06, -1.04), V(0, -0.26, -1.10)], [0.07, 0.045, 0.03], COAT, 0.8, 6)
+    spikes(p, [(V(0, -0.26, -1.10), V(0, -1, 0))] * 5, 0.20, 0.035, MANE)
+    spikes(p, [(V(s * 0.34, -0.24, z), V(s * 0.4, -1, 0)) for s in (-1, 1) for z in (-0.4, -0.2, 0.0, 0.2, 0.4)], 0.18, 0.05, MANE)
+    return p
+
+
+def great_head():
+    p = Part()
+    loft(p, [(-0.14, 0.02, 0.26, 0.28, 0.26), (0.14, 0.02, 0.27, 0.26, 0.24), (0.38, -0.08, 0.19, 0.18, 0.19), (0.56, -0.16, 0.17, 0.15, 0.15)], n=10)
+    for side in (-1, 1):
+        horn(p, [V(side * 0.20, 0.16, 0.10), V(side * 0.52, 0.14, 0.14), V(side * 0.70, 0.34, 0.26), V(side * 0.64, 0.58, 0.34)],
+             [0.11, 0.085, 0.05, 0.004], 0, 0.95, 6)
+        disc(p, V(side * 0.25, 0.05, 0.22), 0.032, 3, 1.0, V(side * 0.9, 0.1, 0.4).normalized(), 0.012, 6)
+        disc(p, V(side * 0.07, -0.15, 0.592), 0.040, DARK, 0.5, V(0, 0, 1), -0.008, 6)
+        p.sheet([V(side * 0.25, 0.08, -0.02), V(side * 0.42, 0.0, -0.08), V(side * 0.30, -0.10, -0.02)], MANE, 0.9, V(side * 0.4, 0.2, 1))
+        p.slab([V(side * 0.02, 0.30, -0.04), V(side * 0.20, 0.25, -0.04), V(side * 0.15, 0.02, 0.38), V(side * 0.02, 0.04, 0.40)], 0.02, BRASS, 0.9, V(0, 0.8, 0.6).normalized())
+    return p
+
+
+def great_thigh():
+    p = Part()
+    limb(p, [(-0.14, 0.13, 0.18, 0.0), (0.16, 0.21, 0.25, 0.0), (0.62, 0.16, 0.17, 0.0), (1.0, 0.15, 0.16, 0.0), (1.12, 0.10, 0.10, 0.0)])
+    return p
+
+
+def great_shin():
+    p = Part()
+    limb(p, [(-0.08, 0.14, 0.15, 0.0), (0.30, 0.12, 0.13, 0.0), (0.90, 0.13, 0.14, 0.0), (1.08, 0.10, 0.10, 0.0)])
+    return p
+
+
+def great_foot():
+    p = Part()
+    limb(p, [(-0.08, 0.12, 0.13, 0.0), (0.60, 0.13, 0.14, 0.01), (1.02, 0.19, 0.20, 0.03)], MANE)
+    for x in (-0.09, 0.0, 0.09):
+        horn(p, [V(x, 0.84, 0.19), V(x * 1.1, 1.02, 0.25)], [0.045, 0.030], 0, 0.8, 5)
+    return p
+
+
+def crewman(p, x, y, z, face):
+    """A small fixed figure standing at the rail: a night-blue coat, an ivory turban, a fire pot raised in hand."""
+    coat, skin, ivory = (0.13, 0.17, 0.36), (0.80, 0.58, 0.42), (0.92, 0.88, 0.76)
+    for y0, y1, r0, r1, g in ((y, y + 0.46, 0.16, 0.12, coat), (y + 0.46, y + 0.60, 0.082, 0.082, skin), (y + 0.60, y + 0.72, 0.125, 0.07, ivory)):
+        low = [V(x + math.sin(i * math.tau / 8) * r0, y0, z + math.cos(i * math.tau / 8) * r0) for i in range(8)]
+        top = [V(x + math.sin(i * math.tau / 8) * r1, y1, z + math.cos(i * math.tau / 8) * r1) for i in range(8)]
+        for i in range(8):
+            j = (i + 1) % 8
+            q = [low[i], low[j], top[j], top[i]]
+            p.poly(q, 0, shade(g, 1.0 if i % 2 else 0.86), sum(q, V(0, 0, 0)) / 4 - V(x, (y0 + y1) / 2, z))
+        p.poly(top, 0, g, V(0, 1, 0))
+    hand = V(x + face * 0.27, y + 0.62, z)
+    horn(p, [V(x + face * 0.11, y + 0.40, z), V(x + face * 0.23, y + 0.42, z), hand], [0.062, 0.052, 0.045], 0, coat, 5)
+    disc(p, hand + V(face * 0.02, 0.07, 0), 0.085, LEATHER, 1.0, V(face, 0.2, 0).normalized(), 0.06, 8)
+    disc(p, hand + V(face * 0.02, 0.07, 0), 0.085, LEATHER, 0.8, V(-face, 0, 0), 0.06, 8)
+
+
+def howdah():
+    """The platform behind the driver, in the great beast's own axes (its middle at the origin)."""
+    p = Part()
+    floor, z0, z1, w = 0.62, -0.74, -0.14, 0.42
+    for y, half, front, back in ((floor - 0.07, w, z0, z1),):
+        p.slab([V(-half, y, front), V(half, y, front), V(half, y, back), V(-half, y, back)], 0.07, WOOD, 0.9, V(0, 1, 0))
+    p.slab([V(-w * 0.6, 0.38, z0 + 0.05), V(w * 0.6, 0.38, z0 + 0.05), V(w * 0.6, 0.38, z1 - 0.05), V(-w * 0.6, 0.38, z1 - 0.05)], 0.17, WOOD, 0.65, V(0, 1, 0))
+    for side in (-1, 1):
+        x = side * w
+        p.slab([V(x, floor, z0), V(x, floor, z1), V(x, floor + 0.17, z1), V(x, floor + 0.17, z0)], 0.03, WOOD, 0.8, V(side, 0, 0))
+        p.slab([V(x * 1.07, floor + 0.17, z0), V(x * 1.07, floor + 0.17, z1), V(x * 1.07, floor + 0.21, z1), V(x * 1.07, floor + 0.21, z0)], 0.03, BRASS, 0.9, V(side, 0, 0))
+        p.sheet([V(x * 1.12, floor, z0), V(x * 1.12, floor, z1), V(x * 1.28, 0.14, z1), V(x * 1.28, 0.14, z0)], CLOTH, 0.85, V(side, 0.2, 0))
+        p.sheet([V(x * 1.28, 0.16, z0), V(x * 1.28, 0.16, z1), V(x * 1.30, 0.08, z1), V(x * 1.30, 0.08, z0)], TRIM, 0.9, V(side, 0.2, 0))
+        for z in (z0, z1):
+            horn(p, [V(x, floor, z), V(x, floor + 0.34, z)], [0.032, 0.028], WOOD, 0.7, 5)
+            disc(p, V(x, floor + 0.37, z), 0.045, BRASS, 1.0, V(0, 1, 0), 0.04, 8)
+    for z in (z0, z1):
+        p.slab([V(-w, floor, z), V(w, floor, z), V(w, floor + 0.17, z), V(-w, floor + 0.17, z)], 0.03, WOOD, 0.75, V(0, 0, 1 if z == z1 else -1))
+    for z in (z0 + 0.16, -0.02 + z1):
+        p.slab([V(-0.50, -0.30, z), V(-0.47, -0.30, z), V(-0.47, floor, z), V(-0.50, floor, z)], 0.05, LEATHER, 0.8)
+        p.slab([V(0.47, -0.30, z), V(0.50, -0.30, z), V(0.50, floor, z), V(0.47, floor, z)], 0.05, LEATHER, 0.8)
+    crewman(p, -0.22, floor, -0.34, -1)
+    crewman(p, 0.22, floor, -0.56, 1)
+    return p
+
+
+BEASTS = [great_body, great_head, great_thigh, great_shin, great_foot, howdah, boar_body, boar_head, boar_thigh, boar_leg, boar_foot, bear_body, bear_head, bear_thigh, bear_shin, bear_foot]
 
 
 # ---------- tack for the ridden boar and bear (drawn over the beast's own body and head, in their space) ----------

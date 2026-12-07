@@ -81,8 +81,8 @@ sealed partial class Puppet3D
     int bRider;
 
     /// How big a ridden beast is drawn, and the half width its rider's legs go round (in its own units).
-    static float BeastSize(string kind) => kind == "boar" ? 1.68f : kind == "bear" ? 1.62f : 1.5f;
-    static float BeastHalf(string kind) => kind == "bear" ? 0.37f : kind == "boar" ? 0.34f : 0.19f;
+    static float BeastSize(string kind) => kind == "boar" ? 1.68f : kind == "bear" ? 1.62f : kind == "greatbeast" ? 1.75f : 1.5f;
+    static float BeastHalf(string kind) => kind == "bear" ? 0.37f : kind == "boar" ? 0.34f : kind == "greatbeast" ? 0.46f : 0.19f;
 
     /// A ridden beast (warg, war boar, war bear): the creature's own rig under a rider. Returns the saddle lift in metres.
     float DrawBeastMount3D(Unit u, float ground, Color tint, float turnDelta = 0f)
@@ -92,6 +92,7 @@ sealed partial class Puppet3D
         {
             "bear" => (BeastSize("bear"), new Color(104, 72, 48), new Color(66, 46, 32)),
             "boar" => (BeastSize("boar"), new Color(100, 72, 56), new Color(52, 38, 32)),
+            "greatbeast" => (BeastSize("greatbeast"), new Color(150, 124, 96), new Color(86, 68, 54)),
             _ => (BeastSize(""), new Color(78, 74, 72), new Color(44, 40, 40)),
         };
         UnitMatTable.FillBeast(hide, mane, new Color(34, 30, 30), tint, palCols); palDirty = true;
@@ -101,9 +102,30 @@ sealed partial class Puppet3D
         bWind = bHit = bDead = 0; bClock = Now; bTurn = turnDelta;
         Lean(Math.Clamp(turnDelta * (8f + 14f * bGait.Run), -14f, 14f), 0);
         bRider = Math.Max(1, u.Type.Tier);
-        float seat = kind == "bear" ? BearRig(u) : kind == "boar" ? BoarRig(u) : DrawWolfRig();
+        float seat = kind == "bear" ? BearRig(u) : kind == "boar" ? BoarRig(u) : kind == "greatbeast" ? GreatRig() : DrawWolfRig();
         bRider = 0;
         return seat - 0.63f * u.Type.Size * Scale;
+    }
+
+    /// Qadir's pack beast under its driver, who sits ahead of the crewed platform. Slow, so it only walks and nods.
+    float GreatRig()
+    {
+        var (bob, rock) = Bound();
+        float y = 0.92f + bob * 0.02f, pitch = -rock * 2.5f;
+        Vector3 bU = RotX(Vector3.UnitY, pitch), bF = RotX(Vector3.UnitZ, pitch);
+        Vector3 On(float x, float up, float ahead) => new Vector3(x, y, 0) + bU * up + bF * ahead;
+        for (int i = 0; i < 4; i++)
+        {
+            bool front = i < 2;
+            float sd = i % 2 == 0 ? -1 : 1;
+            var stand = new Vector3(sd * 0.42f, 0.03f, front ? 0.44f : -0.56f);
+            BeastLeg3(kit.GreatThigh, kit.GreatShin, kit.GreatFoot, On(sd * 0.38f, -0.08f, front ? 0.42f : -0.58f), stand, QuadPhase(i), 0.09f, 0.74f, !front);
+        }
+        EmitLocal(kit.GreatBody, On(0, 0, 0), Vector3.UnitX, bU, bF);
+        EmitLocal(kit.Howdah, On(0, 0, 0), Vector3.UnitX, bU, bF);
+        float nod = pitch + 6f + bob * 3f;
+        EmitLocal(kit.GreatHead, On(0, 0.02f, 0.84f), Vector3.UnitX, RotX(Vector3.UnitY, nod), RotX(Vector3.UnitZ, nod));
+        return (y + 0.52f) * scale;
     }
 
     void DrawBear3D(Unit u, float ground, Color tint)

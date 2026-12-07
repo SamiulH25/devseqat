@@ -32,7 +32,13 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
 
 ## Asset list
 
-Still not built: pack beast with a crew platform; outlaw traits and regional weapon variants.
+Still not built: outlaw traits and regional weapon variants (tried 2026-12-07, kept in `git stash`: it broke
+`WeaponRecipes` and three campaign tests).
+
+Built: Fire Towers (`fire_tower`, Qadir tier V, trained from Fire Throwers): a driver on a Great Pack Beast (mount
+`pack_beast`, barding `greatbeast`, 900 life, slow) with a crewed platform. Its pots leave from 1.3 m higher
+(`Mount.Lift`). The two crew are part of the model: they do not move, aim or die, and the throws are the driver's.
+It collides like any mounted man, so neighbours overlap it. Not tuned for balance.
 
 Built: knives and paired knives (`knife`, `knife_pair` in weapons.json and gear.json; tags `knife`: a low forward guard,
 `paired`: a second blade in the left hand, drawn only). Bravos carry knife and buckler; Knife Duellists, Masked Blades and
@@ -67,8 +73,7 @@ with no point straight up or across. Thin sun rays on the axes read as a cross a
 
 ## Left open
 
-- No new art for outlaws, Qadir or Skar men; only the beast mounts are new on screen. The flat (Low quality) sprites draw
-  boar and bear mounts as wolves.
+- The flat (Low quality) sprites draw boar, bear and pack beast mounts as wolves.
 - Cutthroats now branch 27 ways; the promotion screen was not checked for that.
 - Other faiths and the Chapter of Tarn were not touched.
 - Self-test: 23 fail. 15 failed before this work. `Calibration` (auto-resolve agrees 8 of 12, needs 9) and
@@ -76,3 +81,5 @@ with no point straight up or across. Thin sun rays on the axes read as a cross a
   `LivingWorldGatherings`, `MagesInTheWorld`, `MonstersAbroad`, `Sites` and `WildnessAndLairs` are fixed-seed campaign
   tests that moved when outlaw bands changed; `MonstersAbroad` passes and `WildnessAndLairs` mostly passes on other
   seeds, the rest were not tried.
+- 2026-12-07, after the knives: `LivingWorldGatherings` fails again (the tavern picks three rumours by chance and none
+  was a gathering). It passed on the commit before.

@@ -207,7 +207,7 @@ public static partial class SelfTest
     /// Thrown gear does more than wound: pots leave fire, nets hold, harpoons drag.
     static void ThrownGear()
     {
-        foreach (var (id, tag) in new[] { ("naffatun", "burns"), ("lasso_men", "snares"), ("harpoon_masters", "hooks") })
+        foreach (var (id, tag) in new[] { ("naffatun", "burns"), ("fire_tower", "burns"), ("lasso_men", "snares"), ("harpoon_masters", "hooks") })
         {
             var b = Battle.Empty(9);
             var us = b.AddSquad(0, Troops.Get(id), 8, Vector2.Zero, 8, Vector2.UnitY);
