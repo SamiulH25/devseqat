@@ -723,7 +723,8 @@ sealed partial class Puppet3D
         {
             // Astride the barrel: the hips close together in the saddle, the thighs run out and forward over the horse's
             // sides, the knee grips just outside the barrel, and the shin hangs back along the flank to the stirrup.
-            float barrel = 0.33f * HorseScale(u.Horse!.Barding) * Scale / size; // the barrel's half width in the rider's units
+            string mount = u.Horse!.Barding;
+            float barrel = (u.Horse.Beast ? BeastHalf(mount) * BeastSize(mount) + 0.03f : 0.33f * HorseScale(mount)) * Scale / size; // the barrel's half width in the rider's units
             float legTuck = gallop * 0.06f;
             float legBob = -stirrupBounce * 0.65f;
             for (int side = -1; side <= 1; side += 2)

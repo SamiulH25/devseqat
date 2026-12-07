@@ -80,15 +80,19 @@ sealed partial class Puppet3D
     /// The rider's tier while a beast is being drawn under him (0: a wild one, no tack).
     int bRider;
 
+    /// How big a ridden beast is drawn, and the half width its rider's legs go round (in its own units).
+    static float BeastSize(string kind) => kind == "boar" ? 1.32f : kind == "bear" ? 1.25f : 1.5f;
+    static float BeastHalf(string kind) => kind == "bear" ? 0.43f : kind == "boar" ? 0.37f : 0.19f;
+
     /// A ridden beast (warg, war boar, war bear): the creature's own rig under a rider. Returns the saddle lift in metres.
     float DrawBeastMount3D(Unit u, float ground, Color tint, float turnDelta = 0f)
     {
         string kind = u.Horse!.Barding;
         var (size, hide, mane) = kind switch
         {
-            "bear" => (1.35f, new Color(104, 72, 48), new Color(66, 46, 32)),
-            "boar" => (1.45f, new Color(100, 72, 56), new Color(52, 38, 32)),
-            _ => (1.5f, new Color(78, 74, 72), new Color(44, 40, 40)),
+            "bear" => (BeastSize("bear"), new Color(104, 72, 48), new Color(66, 46, 32)),
+            "boar" => (BeastSize("boar"), new Color(100, 72, 56), new Color(52, 38, 32)),
+            _ => (BeastSize(""), new Color(78, 74, 72), new Color(44, 40, 40)),
         };
         UnitMatTable.FillBeast(hide, mane, new Color(34, 30, 30), tint, palCols); palDirty = true;
         Frame(At(u), u.ViewHeading, ground + (motion?.Hop ?? 0), size * Scale);
@@ -150,7 +154,7 @@ sealed partial class Puppet3D
         EmitLocal(kit.BearHead, P(new Vector3(waddle * 0.6f, y + 0.15f, 0.44f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look), 1f, 1f, 1f, MeshKit3D.PatFur);
         if (bRider > 0) EmitLocal(kit.BearHeadTack, P(new Vector3(waddle * 0.6f, y + 0.15f, 0.44f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look));
         if (bRider >= 4) EmitLocal(kit.BearGuard, P(new Vector3(waddle * 0.6f, y + 0.15f, 0.44f)), RotY(Vector3.UnitX, look), RotY(new Vector3(0, hc, -hs), look), RotY(new Vector3(0, hs, hc), look));
-        return (y + 0.2f) * scale;
+        return (y + (bRider > 0 ? 0.55f : 0.2f)) * scale; // a rider sits on the back, in the saddle
     }
 
     void DrawSpider3D(Unit u, float ground, Color tint)
@@ -290,7 +294,7 @@ sealed partial class Puppet3D
         EmitLocal(kit.BoarHead, On(0, 0.04f - bWind * 0.07f + bHit * 0.07f, 0.48f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
         if (bRider > 0) EmitLocal(kit.BoarHeadTack, On(0, 0.04f - bWind * 0.07f + bHit * 0.07f, 0.48f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
         if (bRider >= 4) EmitLocal(kit.BoarGuard, On(0, 0.04f - bWind * 0.07f + bHit * 0.07f, 0.48f + bHit * 0.1f), RotY(Vector3.UnitX, rip), RotY(RotX(Vector3.UnitY, nod), rip), RotY(RotX(Vector3.UnitZ, nod), rip));
-        return (y + 0.16f) * scale;
+        return (y + (bRider > 0 ? 0.52f : 0.16f)) * scale;
     }
 
     void DrawHarpy3D(Unit u, float ground, Color tint)
