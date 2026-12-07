@@ -39,9 +39,6 @@ partial class MapScreen
     /// The place the spots were laid for: another place's buildings are not this one's.
     Settlement? spotsAt;
 
-    /// The businesses that take a taller panel.
-    static bool Roomy(string tab) => tab is "TAVERN" or "CONTRACT" or "ELDERS" or "RECRUIT" or "ESQUIRES" or "MUSTER" or "MERCENARIES" or "TRAIN";
-
     void SettlementPanel()
     {
         var s = at!;
@@ -51,12 +48,12 @@ partial class MapScreen
         modalIn = 1;
         ui.Block(new Rectangle(0, 0, ui.W, ui.H));
         var bar = new Rectangle(0, ui.H - ui.U(48), ui.W, ui.U(48));
-        int pw = Math.Min(ui.U(980), ui.W - ui.U(16)), ph = Math.Min(ui.U(Roomy(tab) ? 500 : 440), bar.Y - ui.U(Roomy(tab) ? 110 : 170));
-        var well = new Rectangle((ui.W - pw) / 2, bar.Y - ui.U(6) - ph, pw, ph);
+        // A building's business is a sheet down the right side: the street stays in sight beside it (docs/UI_REDESIGN.md).
+        int pw = Math.Min(ui.U(900), ui.W - ui.U(280));
+        var well = new Rectangle(ui.W - pw - ui.U(6), ui.U(6), pw, bar.Y - ui.U(12));
         bool open = tab != "";
-        // The view lifts as a building's business comes up, so the street stays in sight above it.
         float lift = Ui.Anim(0x57ee7, open ? 1 : 0, 10);
-        int ground = (int)MathHelper.Lerp(bar.Y - ui.U(46), well.Y + ui.U(12), lift);
+        int ground = bar.Y - ui.U(46);
         string? openPlace = open ? PlaceOfTab(s, tab) : null;
         if (spotsAt != s) { spots.Clear(); lastTab.Clear(); spotsAt = s; ForgetJobScrolls(); }
         if (tab is not ("CONTRACT" or "ELDERS")) ForgetJobScrolls(); // a new place: last place's buildings and tabs do not carry over
@@ -68,13 +65,10 @@ partial class MapScreen
         ui.S = Math.Max(2, ui.H / 240); // the street is painted big, by the screen's height (about 430 of its pixels across at 16:9): the town fills the screen
         try { Street(s, ground, hover, openPlace); }
         finally { ui.S = s0; }
-        Signs(s, tabs, openPlace, hover);
-        if (!open) // inside a building the street is short and its signs high: the plates give way
-        {
-            PlacePlate(s, new Rectangle(ui.U(10), ui.U(10), Math.Min(ui.U(420), ui.W / 2), ui.U(112)), true);
-            StandingPlate(s, new Rectangle(ui.W - ui.U(178), ui.U(10), ui.U(168), ui.U(64)));
-        }
-        if (open) Business(s, new Rectangle(well.X, well.Y + (int)((1 - lift) * ui.U(30)), well.Width, well.Height), tabs, openPlace);
+        Signs(s, tabs, openPlace, hover, open ? well.X : 0);
+        PlacePlate(s, new Rectangle(ui.U(10), ui.U(10), open ? well.X - ui.U(20) : Math.Min(ui.U(420), ui.W / 2), ui.U(112)), !open);
+        if (!open) StandingPlate(s, new Rectangle(ui.W - ui.U(178), ui.U(10), ui.U(168), ui.U(64)));
+        else Business(s, new Rectangle(well.X + (int)((1 - lift) * ui.U(30)), well.Y, well.Width, well.Height), tabs, openPlace);
         ErrandBar(s, bar, tabs);
     }
 
@@ -84,8 +78,9 @@ partial class MapScreen
 
     /// A sign over each building you can go into: its picture, its name and a count of what waits there; under the mouse it lifts
     /// and says what is inside. A click opens the building, a second one shuts it.
-    void Signs(Settlement s, string[] tabs, string? openPlace, string? hover)
+    void Signs(Settlement s, string[] tabs, string? openPlace, string? hover, int sheetX)
     {
+        int stack = ui.U(134); // beside an open sheet the signs stand in a column, none hidden under it
         foreach (var (place, r) in spots)
         {
             var def = PlacesOf(s).FirstOrDefault(p => p.Place == place);
@@ -95,13 +90,14 @@ partial class MapScreen
             int n = inside.Sum(t => TabCount(t, s));
             int w = ui.TW(place, 2) + ui.U(38) + (n > 0 ? ui.TW($"{n}", 1) + ui.U(8) : 0), h = ui.U(24);
             int x = Math.Clamp(r.Center.X - w / 2, ui.U(4), ui.W - w - ui.U(4)), y = Math.Max(ui.U(4), r.Y - h - ui.U(14) - (over ? ui.U(3) : 0));
+            if (sheetX > 0) { x = ui.U(10); y = stack; stack += h + ui.U(8); }
             var plate = new Rectangle(x, y, w, h);
             ui.Rect(new Rectangle(plate.X + ui.U(2), plate.Y + ui.U(3), plate.Width, plate.Height), Color.Black * 0.45f);
             ui.VGrad(plate, on ? Kit.Mul(Kit.Gilt, 0.42f) : over ? new Color(58, 56, 50) : new Color(30, 32, 40), on ? Kit.Mul(Kit.Gilt, 0.14f) : Kit.IronDark, 1);
             ui.Frame(plate, on || over ? Kit.Gilt : Kit.Mul(Kit.GiltDark, 0.8f), ui.U(on || over ? 2 : 1));
             // The bracket it hangs from: a short stem down to the roof.
             int stem = Math.Max(ui.U(2), r.Y - plate.Bottom);
-            ui.Rect(new Rectangle(r.Center.X - ui.U(1), plate.Bottom, ui.U(2), stem), on || over ? Kit.Gilt : Kit.Mul(Kit.GiltDark, 0.8f));
+            if (sheetX == 0) ui.Rect(new Rectangle(r.Center.X - ui.U(1), plate.Bottom, ui.U(2), stem), on || over ? Kit.Gilt : Kit.Mul(Kit.GiltDark, 0.8f));
             var col = on || over ? Kit.Gilt : Kit.Mul(Kit.Parchment, 0.9f);
             ui.Icon(def.Icon, plate.X + ui.U(8), plate.Y + ui.U(5), col, 2);
             ui.Text(place, plate.X + ui.U(28), plate.Y + ui.U(5), col, 2);
@@ -112,7 +108,7 @@ partial class MapScreen
                 ui.Rect(b, Kit.Mul(Kit.Gilt, 0.55f));
                 ui.Text(num, b.X + ui.U(2), b.Y + ui.U(2), Color.White, 1);
             }
-            if (over)
+            if (over && sheetX == 0)
             {
                 // What is inside, under the sign.
                 string what = string.Join("  ", inside.Select(t => TabLook.GetValueOrDefault(t, ("", t)).Item2));
@@ -123,7 +119,7 @@ partial class MapScreen
             }
             if (!on && LitPlaces(s).Contains(place)) LitSign(plate);
             if (over || plate.Contains(ui.Mouse)) Ui.Hovered(Rng.Of("street:" + place));
-            if (ui.Clicked(plate) || over && ui.Clicked(r)) Enter(s, place, inside);
+            if (ui.Clicked(plate) || over && (sheetX == 0 || ui.Mouse.X < sheetX) && ui.Clicked(r)) Enter(s, place, inside);
         }
     }
 

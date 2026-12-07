@@ -421,14 +421,18 @@ partial class MapScreen
     /// Your accepted contracts, under the overview map.
     void Contracts()
     {
+        questTop = ui.H - ui.U(10);
         if (C.S.Contracts.Count == 0) return;
         // One quest only (docs/archive/PLAYTEST.md PT3): the pinned one, else any ready to turn in, else soonest due.
         var show = C.S.Contracts.FirstOrDefault(c => c.Id == C.S.PinnedQuest) ?? C.S.Contracts.OrderByDescending(c => c.Ready).ThenBy(c => c.Deadline).First();
         int more = C.S.Contracts.Count - 1;
-        int w = ui.U(230), x = ui.W - w - ui.U(10), y = ui.U(194 + 12 * 23 + 8); // under the minimap and the 12-button menu rail
+        int w = ui.U(270), x = ui.U(10);
         var lines = ui.Wrap(show.Text.ToUpperInvariant(), w - ui.U(16)).Take(2).ToList();
-        var r = new Rectangle(x, y, w, ui.U(35) + lines.Count * ui.U(11) + (more > 0 ? ui.U(12) : 0));
+        int h = ui.U(37) + lines.Count * ui.U(13) + (more > 0 ? ui.U(14) : 0), y = ui.H - h - ui.U(10);
+        var r = new Rectangle(x, y, w, h);
+        questTop = y;
         ui.Panel(r);
+        ui.Block(r);
         ui.Text(show.Ready ? "READY TO TURN IN" : show.Id == C.S.PinnedQuest ? "PINNED QUEST" : "QUEST", x + ui.U(8), y + ui.U(6), show.Ready ? Style.Ok : Style.Accent, 1);
         ui.TextR(ctl.First(Act.QuestsScreen), r.Right - ui.U(8), y + ui.U(6), Style.Dim, 1);
         if (ui.Clicked(r)) OpenScreen(PanelKind.Quests);
@@ -436,7 +440,7 @@ partial class MapScreen
         y += ui.U(20);
         foreach (var c in new[] { show })
         {
-            foreach (var t in lines) { ui.Text(t, x + ui.U(8), y, Style.Text, 1); y += ui.U(11); }
+            foreach (var t in lines) { ui.Text(t, x + ui.U(8), y, Style.Text, 1); y += ui.U(13); }
             y -= ui.U(11);
             float days = c.Ready ? float.MaxValue : (c.Deadline - (float)C.S.Hours) / 24; // done: the pay waits
             // Reward and time as on the quests screen: a coin, a clock.
@@ -501,7 +505,7 @@ partial class MapScreen
         {
             var row = new Rectangle(body.X + n % cols * (tw2 + ui.U(8)), y + n / cols * ui.U(36), tw2, ui.U(31));
             n++;
-            if (row.Bottom > body.Bottom - ui.U(32)) break;
+            if (row.Bottom > body.Bottom - ui.U(62)) break;
             int lv = Campaign.Level(s, d.Id);
             bool can = C.CanBuild(s, d, out string why2, out int cost);
             // While something is building, the heading says so once; each tile shows its cost, not the same reason.
@@ -510,6 +514,6 @@ partial class MapScreen
             for (int i = 0; i < d.Max; i++) ui.Rect(new Rectangle(row.X + ui.U(6) + i * ui.U(10), row.Bottom - ui.U(7), ui.U(8), ui.U(4)), i < lv ? Kit.Gilt : Color.White * 0.18f);
             if (ui.Hover(row)) note = d.Text;
         }
-        DrawFiefHosting(s, body.X, body.Bottom - ui.U(28), body.Width);
+        DrawFiefHosting(s, body.X, body.Bottom - ui.U(58), body.Width); // room under it for the note line
     }
 }

@@ -576,7 +576,7 @@ static partial class Kit
     {
         if (Ui.Since(HashCode.Combine(title, 0x7f)) < 0.25f) return; // a tooltip waits a moment, so a passing mouse does not flash one
         int w = Math.Max(ui.TW(title, 1), lines.Select(l => ui.TW(l, 1)).DefaultIfEmpty(0).Max()) + ui.U(16);
-        int h = ui.U(18 + 11 * lines.Length);
+        int h = ui.U(20 + 13 * lines.Length);
         var r = new Rectangle(x - w / 2, y - h - ui.U(6), w, h);
         ui.Rect(new Rectangle(r.X + ui.U(2), r.Y + ui.U(3), r.Width, r.Height), Color.Black * 0.4f);
         Overflow.Box(r);
@@ -584,7 +584,7 @@ static partial class Kit
         ui.Frame(r, Gilt * 0.8f, ui.U(1));
         for (int i = 0; i < 6; i++) ui.Rect(new Rectangle(x - ui.U(6 - i), r.Bottom + ui.U(i) - ui.U(1), ui.U(2 * (6 - i)), ui.U(1)), i == 0 ? new Color(10, 10, 14) : Gilt * 0.8f);
         ui.Text(title, r.X + ui.U(8), r.Y + ui.U(6), Gilt, 1);
-        for (int i = 0; i < lines.Length; i++) ui.Text(lines[i], r.X + ui.U(8), r.Y + ui.U(18 + 11 * i), Style.Dim, 1);
+        for (int i = 0; i < lines.Length; i++) ui.Text(lines[i], r.X + ui.U(8), r.Y + ui.U(20 + 13 * i), Style.Dim, 1);
     }
 
     /// Words broken into lines no wider than `w`.

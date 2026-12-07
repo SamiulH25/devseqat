@@ -239,7 +239,7 @@ partial class MapScreen
                 note = C.SellGoods(s) ?? $"SOLD ALL GOODS FOR {goodsTotal} CROWNS";
             qx -= ui.U(4);
         }
-        if (wornJunk.Count > 0 && qx - c.X > ui.U(240))
+        if (wornJunk.Count > 0 && qx - c.X > ui.U(330))
         {
             string lbl = $"SELL WORN +{wornTotal}C";
             int qw = Math.Min(ui.U(108), ui.TW(lbl, 1) + ui.U(12));

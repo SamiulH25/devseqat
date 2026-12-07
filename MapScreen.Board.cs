@@ -46,7 +46,7 @@ partial class MapScreen
         var divs = C.S.Divisions.ToList();
         var lanes = new List<(DivisionRecord? D, List<CompanyRecord> Comps)> { (null, list.Where(c => divs.All(v => v.Id != c.Division)).ToList()) };
         foreach (var d in divs) lanes.Add((d, list.Where(c => c.Division == d.Id).ToList()));
-        int headW = ui.U(164), gap = ui.U(6), tileW = ui.U(156); // wide enough for a full company name (25 letters)
+        int headW = ui.U(136), gap = ui.U(6), tileW = ui.U(168); // wide enough for a full company name (25 letters)
         int perRow = Math.Max(1, (board.Width - headW - ui.U(14) + gap) / (tileW + gap));
         bool newLane = divs.Count < Campaign.MaxDivisions;
         int avail = board.Bottom - y - (newLane ? ui.U(50) : 0);
@@ -62,7 +62,7 @@ partial class MapScreen
             DrawLane(lane, d, comps, headW, tileW, tileH, perRow, moving, released);
             y = lane.Bottom + gap;
         }
-        if (newLane && y + ui.U(40) <= board.Bottom) { NewLane(new Rectangle(board.X, y, board.Width, ui.U(42)), headW, moving, released); y += ui.U(42) + gap; }
+        if (newLane && y + ui.U(40) <= board.Bottom) { NewLane(new Rectangle(board.X, y, board.Width, ui.U(42)), headW + ui.U(20), moving, released); y += ui.U(42) + gap; }
         if (C.S.LastFight is LastFight lf && board.Bottom - y >= ui.U(110)) LastFightBlock(new Rectangle(board.X, y + ui.U(8), board.Width, board.Bottom - y - ui.U(8)), lf);
 
         // The side: the company picked, or the captain.

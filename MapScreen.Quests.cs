@@ -37,7 +37,7 @@ sealed partial class MapScreen
         int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), r.Y + ui.U(24), r.Width - ui.U(40), ui.U(22)), tabs, questTab);
         if (pick >= 0) { questTab = pick; note = ""; }
         var list = groups[questTab];
-        int x = r.X + ui.U(20), y = r.Y + ui.U(58), w = r.Width - ui.U(40), rh = ui.U(46);
+        int x = r.X + ui.U(20), y = r.Y + ui.U(58), w = r.Width - ui.U(40), rh = ui.U(62);
         if (list.Count == 0)
             ui.Text(questTab switch
             {
@@ -61,7 +61,7 @@ sealed partial class MapScreen
         bool pinned = q.State == "ACTIVE" && q.Id >= 0 && C.S.PinnedQuest == q.Id;
         ui.Rect(box, q.Ready ? Style.Ok * 0.10f : pinned ? Kit.Gilt * 0.10f : Color.White * 0.04f);
         ui.Frame(box, q.Ready ? Style.Ok : pinned ? Kit.Gilt : Color.White * 0.10f, ui.U(1));
-        int bx = box.Right - ui.U(8), by = box.Y + ui.U(12);
+        int bx = box.Right - ui.U(8), by = box.Y + ui.U(20);
         // The buttons, right to left.
         if (q.State == "ACTIVE" && q.Id >= 0)
         {
@@ -101,15 +101,15 @@ sealed partial class MapScreen
         // What to do, and who asked and where.
         int tx = box.X + ui.U(10), tw = ix - tx - ui.U(10);
         int titleX = tx;
-        if (q.Ready) titleX += ui.Chip(tx, box.Y + ui.U(8), "TURN IN", Style.Ok) + ui.U(6);
-        ui.TextFit(q.Title.ToUpperInvariant(), titleX, box.Y + ui.U(10), ix - titleX - ui.U(10), Style.Text, 1);
+        if (q.Ready) titleX += ui.Chip(tx, box.Y + ui.U(12), "TURN IN", Style.Ok) + ui.U(6);
+        ui.TextFit(q.Title.ToUpperInvariant(), titleX, box.Y + ui.U(11), ix - titleX - ui.U(10), Style.Text, 2);
         // Who asked, and where (left out when the task already names the place).
         bool named = q.Where != "" && q.Title.Contains(q.Where, StringComparison.OrdinalIgnoreCase);
         string whereTxt = q.Ready ? (q.Where != "" ? " . RETURN TO " + q.Where.ToUpperInvariant() : " . RETURN TO ANY TOWN")
             : (q.Where != "" && !named ? " . AT " + q.Where.ToUpperInvariant() : "");
         string advTxt = q.AdvancePaid > 0 ? $" . {q.AdvancePaid:0}C ADVANCE PAID" : "";
         string sub = q.Giver.ToUpperInvariant() + whereTxt + advTxt + (q.MoreSteps ? " . MORE TO DO AFTER" : "");
-        ui.TextFit(sub, tx, box.Y + ui.U(26), tw, q.Ready ? Style.Ok : Color.Lerp(Style.Dim, Style.Text, 0.45f), 1);
+        ui.TextFit(sub, tx, box.Y + ui.U(40), tw, q.Ready ? Style.Ok : Color.Lerp(Style.Dim, Style.Text, 0.45f), 1);
     }
 
     /// The pinned quest's place (or the last one SHOW ME marked, or the first-campaign tutorial beacon) as a gold marker on the map.

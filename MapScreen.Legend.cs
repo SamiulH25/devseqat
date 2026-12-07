@@ -16,9 +16,10 @@ partial class MapScreen
         int w = Math.Min(ui.U(660), ui.W - ui.U(36));
         int verseH = C.S.Verses.Count == 0 ? ui.U(96) : Math.Min(6, C.S.Verses.Count) * ui.U(46) + ui.U(6);
         int unwrittenH = C.UnwrittenVerses(3).Count > 0 ? ui.U(64) : 0;
-        int h = Math.Clamp(ui.U(148) + verseH + unwrittenH, ui.U(290), ui.H - ui.U(24));
+        int h = Math.Clamp(ui.U(148) + verseH + unwrittenH, ui.U(290), ui.H - ui.U(60));
         ui.Dim(0.6f);
-        var r = new Rectangle((ui.W - w) / 2, (ui.H - h) / 2, w, h);
+        var r = new Rectangle((ui.W - w) / 2, Math.Max(ui.U(48), (ui.H - h) / 2), w, h);
+        BookStrip();
         var data = new LegendScroll.Data(
             FullName: C.CaptainFullName,
             Rank: C.LegendRank,

@@ -10,7 +10,7 @@ partial class MapScreen
     {
         ("COMPANY", PanelKind.Party), ("SERGEANTS", PanelKind.Divisions), ("CAPTAIN", PanelKind.Skills), ("KIT", PanelKind.Inventory),
         ("CAMP", PanelKind.Camp), ("QUESTS", PanelKind.Quests), ("LORDS", PanelKind.Characters), ("REALMS", PanelKind.Realm),
-        ("MAP", PanelKind.Atlas), ("LEGEND", PanelKind.Legend),
+        ("MAP", PanelKind.Atlas), ("SCROLL", PanelKind.Legend),
     };
 
     /// The screens drawn in the book's frame (the camp and the legend scroll are painted scenes of their own).

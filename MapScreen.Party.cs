@@ -35,7 +35,7 @@ partial class MapScreen
             if (ui.TW(label, 1) > tw - ui.U(8)) label = ui.Fit(label.Split(' ').Last(), tw - ui.U(8));
             if (ui.Button(new Rectangle(tx + i * (tw + ui.U(4)), r.Y + ui.U(46), tw, ui.U(24)), label, true, "", charTab == i)) { charTab = i; note = ""; }
         }
-        int x = r.X + ui.U(24), y = r.Y + ui.U(100), colW = (r.Width - ui.U(60)) / 2, rowH = ui.U(38);
+        int x = r.X + ui.U(24), y = r.Y + ui.U(100), colW = (r.Width - ui.U(60)) / 2, rowH = ui.U(64);
         // Sort the realm's lords by what you came to find: who likes you, or whose host is strongest (docs/archive/PLAYTEST.md PT2e).
         if (charTab < realms && ui.WordTabs(x + ui.U(4), r.Y + ui.U(76), new[] { "FRIENDLIEST FIRST", "STRONGEST FIRST" }, lordSort) is int ls and >= 0) lordSort = ls;
         var lords = C.S.Characters.Where(ch => ch.Kind == "lord" && !ch.Dead && ch.Faction == charTab);
@@ -68,19 +68,19 @@ partial class MapScreen
             float op = C.OpinionOfYou(ch);
             var party = ch.PartyId >= 0 ? C.PartyById(ch.PartyId) : null;
             // His face at the left of the row (docs/archive/LORDS.md LD1); the rest of the row moves over.
-            ui.Face(PortraitPainter.Of(C, ch), new Rectangle(box.X + ui.U(2), box.Y + ui.U(2), ui.U(28), rowH - ui.U(4)));
-            box = new Rectangle(box.X + ui.U(30), box.Y, box.Width - ui.U(30), box.Height);
+            ui.Face(PortraitPainter.Of(C, ch), new Rectangle(box.X + ui.U(2), box.Y + ui.U(2), ui.U(48), rowH - ui.U(4)));
+            box = new Rectangle(box.X + ui.U(52), box.Y, box.Width - ui.U(52), box.Height);
             string state = ch.Kind == "lord" && party is { Captive: false, Down: false } ? $"{C.StyleOf(ch).ToUpperInvariant()}, {party.Men} MEN" : ch.Kind == "companion" ? $"{ch.Calling.ToUpperInvariant()} LV {ch.Level}, {ch.Role.ToUpperInvariant()}"
                 : party == null ? "" : party.Captive ? "YOUR PRISONER" : party.Down ? "SCATTERED" : $"{party.Men} MEN, {party.Task.ToUpperInvariant()}";
-            ui.Text(ch.Name.ToUpperInvariant(), box.X + ui.U(6), box.Y + ui.U(4), Style.Text, 1);
-            ui.TextR(state, box.Right - ui.U(6), box.Y + ui.U(4), ch.Kind == "companion" && C.S.Hours < ch.WoundedUntil ? Style.Warn : Style.Dim, 1);
+            ui.TextFit(ch.Name.ToUpperInvariant(), box.X + ui.U(6), box.Y + ui.U(10), box.Width - ui.U(12), Style.Text, 2);
+            ui.TextR(state, box.Right - ui.U(6), box.Y + ui.U(39), ch.Kind == "companion" && C.S.Hours < ch.WoundedUntil ? Style.Warn : Style.Dim, 1);
             // The second line: what he thinks of you in a word, and his first trait; house, the rest of his traits and his age
             // are on hover (the note line), with his memories of you.
             string rose = C.RoseFrom(ch);
             // Indifference, the usual state, has no chip: only lords who feel something about you stand out.
-            int cx = box.X + ui.U(6) + (op > -20 && op < 20 ? 0 : ui.Chip(box.X + ui.U(6), box.Y + ui.U(18), Regard(op), OpinionColor(op), "heart") + ui.U(6));
+            int cx = box.X + ui.U(6) + (op > -20 && op < 20 ? 0 : ui.Chip(box.X + ui.U(6), box.Y + ui.U(36), Regard(op), OpinionColor(op), "heart") + ui.U(6));
             string first = rose != "" ? rose : ch.Traits.Count > 0 ? ch.Traits[0].ToUpperInvariant() : "";
-            ui.TextFit(first, cx, box.Y + ui.U(21), box.Right - ui.U(6) - cx, rose != "" ? Kit.Gilt : Style.Dim, 1);
+            ui.TextFit(first, cx, box.Y + ui.U(39), box.Right - ui.U(8) - ui.TW(state, 1) - ui.U(8) - cx, rose != "" ? Kit.Gilt : Style.Dim, 1);
             if (ch.Kind == "lord" && ui.Clicked(box))
             {
                 if (C.CannotTalk(ch) is string cant) note = cant;
@@ -231,7 +231,8 @@ partial class MapScreen
         int cols = 4, rows = (divs.Count + (divs.Count < Campaign.MaxDivisions ? 2 : 1) + cols - 1) / cols;
         var r = Modal(1000, 46 + rows * 122 + 106, "DIVISIONS");
         int x = r.X + ui.U(20), y = r.Y + ui.U(46), gap = ui.U(10);
-        int cw = (r.Width - ui.U(40) - gap * (cols - 1)) / cols, ch = ui.U(112);
+        int cw = (r.Width - ui.U(40) - gap * (cols - 1)) / cols;
+        int ch = Math.Min(ui.U(320), (r.Height - ui.U(150) - gap * (rows - 1)) / rows);
         if (divPick >= 0 && C.Player.Companies.All(c => c.Id != divPick)) divPick = -1;
         Rectangle Slot(int i) => new(x + i % cols * (cw + gap), y + i / cols * (ch + gap), cw, ch);
         DivisionCard(null, Slot(0), divs);

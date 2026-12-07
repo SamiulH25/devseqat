@@ -77,17 +77,17 @@ partial class MapScreen
                 if (C.CrisisBannerText() is { Length: > 0 } cb)
                 {
                     int bw = Math.Min(ui.W - ui.U(40), ui.TW(cb, 1) + ui.U(24));
-                    var br = new Rectangle((ui.W - bw) / 2, ui.U(44), bw, ui.U(18));
+                    var br = new Rectangle((ui.W - bw) / 2, ui.U(46), bw, ui.U(18));
                     ui.Rect(br, new Color(76, 18, 22) * 0.92f);
                     ui.Frame(br, new Color(210, 82, 74), ui.U(1));
                     ui.TextC(cb, br.Center.X, br.Y + ui.U(5), new Color(255, 228, 210), 1);
                 }
                 Feed();
-                if (!C.TutorialActive && !Tips.Active) NextChip(); // Alden says what is next
                 Overview();
-                CaptainPanel();
                 Cards();
                 Contracts();
+                nextRect = Rectangle.Empty;
+                if (!C.TutorialActive) NextChip(); // Alden says what is next
                 QuestMark();
                 TutorialCard();
             }
@@ -125,7 +125,7 @@ partial class MapScreen
             if (panel != lastPanel) { lastPanel = panel; panelSince = Ui.Now; }
             // Tips draw last so nothing covers them; over an open panel they sit at the top, clear of its buttons. A tip that was
             // already waiting when the panel opened keeps waiting for the map (only tips about the panel itself show over it).
-            if (panel == PanelKind.None) Tips.Draw(ui, ui.U(10));
+            if (panel == PanelKind.None) Tips.Draw(ui, ui.U(228)); // above the book button and minimap
             else { TutorialStrip(); if (Tips.Since >= panelSince) Tips.DrawAt(ui, ui.U(6)); }
         }
         finally { ui.End(); }
@@ -344,53 +344,108 @@ partial class MapScreen
         }
     }
 
+    /// The one bar across the top (docs/UI_REDESIGN.md): the day and the war, the purse and the host, the clock.
     void TopBar()
     {
-        int w = ui.U(480), x = (ui.W - w) / 2, y = ui.U(10);
-        var r = new Rectangle(x, y, w, ui.U(46));
-        ui.Panel(r);
+        var cap = C.Captain;
+        var r = new Rectangle(0, 0, ui.W, ui.U(40));
+        ui.Rect(r, Kit.IronDark * 0.95f);
+        ui.Rect(new Rectangle(0, r.Bottom - ui.U(2), ui.W, ui.U(2)), Kit.GiltDark);
+        ui.Block(r);
         int hour = (int)(C.S.Hours % 24);
-        ui.Text($"DAY {C.Day}  {hour:00}:00  {C.Season.ToUpperInvariant()}", x + ui.U(10), y + ui.U(8), C.Winter ? Style.Friendly : Style.Text);
-        int me = Math.Max(0, C.Captain.Contract);
+        ui.Text($"DAY {C.Day}  {hour:00}:00  {C.Season.ToUpperInvariant()}", ui.U(12), ui.U(5), C.Winter ? Style.Friendly : Style.Text);
+        int me = Math.Max(0, cap.Contract);
         var foes = Enumerable.Range(0, C.S.Factions.Count).Where(f => C.FactionsAtWar(me, f)).Select(f => C.FactionNames[f].Split(' ').Last().ToUpperInvariant()).ToList();
-        string war = C.Captain.Contract < 0 ? "FREE CAPTAIN" : foes.Count > 0 ? "WAR: " + string.Join(", ", foes) : "AT PEACE";
-        ui.Text(war, x + ui.U(10), y + ui.U(28), foes.Count > 0 ? Style.Foe : Style.Ok, 1);
+        string war = cap.Contract < 0 ? "FREE CAPTAIN" : foes.Count > 0 ? "WAR: " + string.Join(", ", foes) : "AT PEACE";
+        ui.TextFit(war, ui.U(12), ui.U(25), ui.U(250), foes.Count > 0 ? Style.Foe : Style.Ok, 1);
+
+        // The captain: stage and renown, with the bar running to the next thing renown buys.
+        var (unlock, at) = Rules.NextRenownUnlock(cap);
+        var rank = new Rectangle(ui.U(272), ui.U(4), ui.U(190), ui.U(32));
+        ui.TextFit("CAPTAIN  " + C.Stage, rank.X, ui.U(7), rank.Width, Style.Accent, 1);
+        ui.Bar(new Rectangle(rank.X, ui.U(24), rank.Width, ui.U(5)), cap.Renown / MathF.Max(1, at), Style.Accent);
+        if (ui.Hover(rank))
+        {
+            string contract = cap.Contract >= 0 ? $"{C.Stage} OF THE {C.FactionNames[cap.Contract].ToUpperInvariant()}" : "FREE COMPANY: NO PAY";
+            ui.Tooltip(rank.Center.X, ui.U(110), contract, $"NEXT: {unlock}", $"RENOWN {cap.Renown:0} / {at:0}");
+        }
+
+        int sx = ui.U(484);
+        void Stat(string icon, string text, Color c, string tip, string line)
+        {
+            int w = ui.TW(text, 1) + ui.U(20);
+            var hit = new Rectangle(sx, ui.U(8), w, ui.U(24));
+            ui.Icon(icon, sx, ui.U(13), c, 2);
+            ui.Text(text, sx + ui.U(20), ui.U(15), c, 1);
+            if (ui.Hover(hit)) ui.Tooltip(hit.Center.X, ui.U(100), tip, line);
+            sx += w + ui.U(14);
+        }
+        float bal = C.S.LastWeekBalance;
+        Stat("coin", $"{C.S.Gold:0}" + (MathF.Abs(bal) < 0.5f ? "" : $" ({(bal > 0 ? "+" : "")}{bal:0}/WK)"), bal < -0.5f ? Style.Warn : Kit.Gilt, "CROWNS", "THE PURSE, AND WHAT LAST WEEK ADDED OR TOOK.");
+        int limit = Rules.MenLimit(cap);
+        Stat("flag", C.Player.Wounded > 0 ? $"{C.Player.Men}+{C.Player.Wounded}W / {limit}" : $"{C.Player.Men} / {limit}", Style.Text,
+            "MEN", $"{C.Player.Companies.Count} OF {Rules.CompanySlots(cap)} COMPANIES. {limit} MEN AT MOST.");
+        Stat("bread", $"{C.Player.Food:0} DAYS", C.Player.Food < 3 ? Style.Bad : Style.Text, "FOOD", "DAYS OF FOOD LEFT. BUY MORE IN A TOWN.");
+        Stat("horse", $"{C.Player.Horses}", Style.Text, "SPARE HORSES", "FOR MEN PROMOTED INTO CAVALRY.");
+        if (C.PrisonerCount > 0) Stat("chain", $"{C.PrisonerCount}", Style.Text, "PRISONERS", "SELL OR RANSOM THEM IN A TOWN.");
+
         string[] labels = { "II", ">", ">>", ">>>" };
         int[] speeds = { 0, 1, 3, 8 };
         for (int i = 0; i < 4; i++)
-            if (ui.Button(new Rectangle(x + w - ui.U(4 + (4 - i) * 46), y + ui.U(6), ui.U(42), ui.U(22)), labels[i], true, "", speed == speeds[i])) speed = speeds[i];
-        ui.Text("UPKEEP", x + w - ui.U(188), y + ui.U(32), Style.Dim, 1);
-        ui.Bar(new Rectangle(x + w - ui.U(140), y + ui.U(33), ui.U(134), ui.U(5)), (float)(C.S.Hours % 168 / 168), Style.Accent);
+            if (ui.Button(new Rectangle(ui.W - ui.U(6 + (4 - i) * 46), ui.U(6), ui.U(42), ui.U(22)), labels[i], true, "", speed == speeds[i])) speed = speeds[i];
+        ui.Bar(new Rectangle(ui.W - ui.U(190), ui.U(31), ui.U(180), ui.U(4)), (float)(C.S.Hours % 168 / 168), Style.Accent); // the week to pay day
+        BuffChips(new Rectangle(ui.W - ui.U(460), ui.U(60), ui.U(450), 0));
+        CaptainStatus();
     }
 
+    /// Wounded, or besieging (then the line is a button to the siege screen), as a plate under the bar.
+    void CaptainStatus()
+    {
+        var cap = C.Captain;
+        bool wounded = C.S.Hours < cap.WoundedUntil;
+        string? status = wounded ? $"WOUNDED: {(cap.WoundedUntil - C.S.Hours) / 24:0.0} DAYS"
+            : C.Besieging is Settlement sg ? $"BESIEGING {sg.Name.ToUpperInvariant()} ({ctl.First(Act.SiegeScreen)})" : null;
+        if (status == null) return;
+        bool siege = !wounded && C.Besieging is Settlement && C.Player.SiegeTarget >= 0 && !C.Player.Moving && C.Encounter == null && panel == PanelKind.None;
+        int w = ui.TW(status, 1) + ui.U(24);
+        var sr = new Rectangle(ui.W - ui.U(10) - w, ui.U(46), w, ui.U(18));
+        if (siege) { if (ui.Button(sr, status) && C.Besieging is Settlement bs) { this.at = bs; panel = PanelKind.Siege; } }
+        else { ui.Panel(sr); ui.TextC(status, sr.Center.X, sr.Y + ui.U(5), wounded ? Style.Bad : Style.Warn, 1); }
+    }
+
+    int logSeen;
+    float logAt;
+
+    /// The newest news under the bar. It shows for a while after something happens, then gets out of the way;
+    /// the LOG switch brings it back while the mouse is on it.
     void Feed()
     {
-        int y = ui.U(10), room = Math.Max(ui.U(80), (ui.W - ui.U(480)) / 2 - ui.U(30));
-        // The log's level: a small switch above the lines (click to go from your own news, to the realm's, to everything).
+        int y = ui.U(48), room = Math.Max(ui.U(80), ui.U(360));
         var level = Settings.Current.LogLevel;
         string[] names = { "YOURS", "NOTABLE", "EVERYTHING" };
-        if (ui.Button(new Rectangle(ui.U(10), y - ui.U(4), ui.U(118), ui.U(15)), $"LOG: {names[(int)level]}"))
+        var sw = new Rectangle(ui.U(10), y, ui.U(130), ui.U(17));
+        if (ui.Button(sw, $"LOG: {names[(int)level]}"))
         {
             Settings.Current.LogLevel = (LogLevel)(((int)level + 1) % 3);
             Settings.Current.Save();
+            logAt = Ui.Now;
         }
-        y += ui.U(18);
-        // The three newest items from the last three days (older news is in the realm's chronicle, R), four lines at most;
-        // an item too long for one line wraps to a second rather than being cut mid-sentence.
+        y += ui.U(23);
+        if (C.S.Log.Count != logSeen) { logSeen = C.S.Log.Count; logAt = Ui.Now; }
         var rows = new List<(string Text, Color C)>();
-        foreach (var e in C.S.Log.Where(e => e.Level <= Settings.Current.LogLevel && C.S.Hours - e.At < 72).Reverse().Take(3))
-        {
-            float age = (float)(C.S.Hours - e.At) / 24;
-            var c = Color.White * Math.Clamp(1.4f - age * 0.25f, 0.45f, 1);
-            var wrapped = ui.Wrap(e.Text.ToUpperInvariant(), room);
-            if (rows.Count + wrapped.Count > 4) break;
-            for (int i = 0; i < wrapped.Count; i++) rows.Add(((i > 0 ? "  " : "") + wrapped[i], c));
-        }
+        if (Ui.Instant || Ui.Now - logAt < 9 || ui.Hover(sw))
+            foreach (var e in C.S.Log.Where(e => e.Level <= Settings.Current.LogLevel && C.S.Hours - e.At < 72).Reverse().Take(3))
+            {
+                float age = (float)(C.S.Hours - e.At) / 24;
+                var c = Color.White * Math.Clamp(1.4f - age * 0.25f, 0.45f, 1);
+                var wrapped = ui.Wrap(e.Text.ToUpperInvariant(), room);
+                if (rows.Count + wrapped.Count > 4) break;
+                for (int i = 0; i < wrapped.Count; i++) rows.Add(((i > 0 ? "  " : "") + wrapped[i], c));
+            }
         if (rows.Count > 0)
         {
-            // One dark plate behind the lines, dark enough that map names do not show through it.
-            ui.Rect(new Rectangle(ui.U(10), y - ui.U(5), rows.Max(r => ui.TW(r.Text, 1)) + ui.U(12), rows.Count * ui.U(13) + ui.U(6)), Color.Black * 0.75f);
-            foreach (var (t, c) in rows) { ui.Text(t, ui.U(16), y, c, 1); y += ui.U(13); }
+            ui.Rect(new Rectangle(ui.U(10), y - ui.U(5), rows.Max(r => ui.TW(r.Text, 1)) + ui.U(12), rows.Count * ui.U(14) + ui.U(6)), Color.Black * 0.75f);
+            foreach (var (t, c) in rows) { ui.Text(t, ui.U(16), y, c, 1); y += ui.U(14); }
         }
         feedBottom = y;
     }
@@ -398,7 +453,8 @@ partial class MapScreen
     void Overview()
     {
         int size = ui.U(170);
-        var r = new Rectangle(ui.W - size - ui.U(10), ui.U(10), size, size);
+        var r = new Rectangle(ui.W - size - ui.U(10), ui.H - size - ui.U(10), size, size);
+        mapRect = new Rectangle(r.X - ui.U(3), r.Y - ui.U(40), r.Width + ui.U(6), r.Height + ui.U(43));
         ui.Panel(new Rectangle(r.X - ui.U(3), r.Y - ui.U(3), r.Width + ui.U(6), r.Height + ui.U(6)));
         ui.Sb.Draw(world!.Minimap, r, Color.White);
         Vector2 M(Vector2 w) { var m = World.WorldToMinimap(w, terrain.MinimapRange); return new Vector2(r.X + m.X * r.Width, r.Y + m.Y * r.Height); }
@@ -427,105 +483,44 @@ partial class MapScreen
         }
     }
 
-    /// The captain's card at the bottom left (docs/archive/PLAYTEST.md PT2b): rank and renown with its bar, the purse, and one row of
-    /// men, food and horses. What renown buys next and whom you serve are on hover; the party screen (P) has the rest, and
-    /// the next step is the chip under the clock (`NextChip`).
-    void CaptainPanel()
-    {
-        var cap = C.Captain;
-        bool wounded = C.S.Hours < cap.WoundedUntil;
-        string? status = wounded ? $"WOUNDED: {(cap.WoundedUntil - C.S.Hours) / 24:0.0} DAYS"
-            : C.Besieging is Settlement sg ? $"BESIEGING {sg.Name.ToUpperInvariant()} ({ctl.First(Act.SiegeScreen)})" : null;
-        int h = ui.U(status != null ? 92 : 78);
-        var r = new Rectangle(ui.U(10), ui.H - h - ui.U(10), ui.U(280), h);
-        captainRect = r;
-        ui.Panel(r);
-        BuffChips(r);
-        int x = r.X + ui.U(10), y = r.Y + ui.U(8), inner = r.Width - ui.U(20);
-        var (unlock, at) = Rules.NextRenownUnlock(cap);
-        string renown = $"RENOWN {cap.Renown:0} / {at:0}", title = "CAPTAIN  " + C.Stage;
-        int room = inner - ui.U(8) - ui.TW(renown, 1), ts = ui.FitScale(title, room);
-        ui.Text(ui.Fit(title, room, ts), x, y + (ts == 1 ? ui.U(3) : 0), Style.Accent, ts);
-        ui.TextR(renown, r.Right - ui.U(10), y + ui.U(2), Style.Text, 1);
-        // Renown is the campaign's score: the bar runs to the next thing it buys, named on hover.
-        y += ui.U(17);
-        ui.Bar(new Rectangle(x, y, inner, ui.U(4)), cap.Renown / MathF.Max(1, at), Style.Accent); // matches the numbers beside it
-        var top = new Rectangle(r.X, r.Y, r.Width, ui.U(31));
-        string contract = cap.Contract >= 0 ? $"{C.Stage} OF THE {C.FactionNames[cap.Contract].ToUpperInvariant()}" : "FREE COMPANY: NO PAY";
-        if (ui.Hover(top)) ui.Tooltip(r.X + r.Width / 2, r.Y - ui.U(18), contract, $"NEXT: {unlock}", $"RENOWN {cap.Renown:0} / {at:0}");
-        y += ui.U(10);
-        float bal = C.S.LastWeekBalance;
-        ui.Icon("coin", x, y + ui.U(1), Kit.Gilt, 2);
-        ui.Text($"{C.S.Gold:0}", x + ui.U(20), y, Style.Text);
-        ui.TextR($"{(bal >= 0 ? "+" : "")}{bal:0} / WEEK", r.Right - ui.U(10), y + ui.U(4), MathF.Abs(bal) < 0.5f ? Style.Dim : bal > 0 ? Style.Ok : Style.Bad, 1);
-        y += ui.U(21);
-        // One row: men against the cap, days of food, horses (and prisoners, when you hold any).
-        int limit = Rules.MenLimit(cap), sx = x;
-        void Stat(string icon, string text, Color c, string tip, string line)
-        {
-            int w = ui.TW(text, 1) + ui.U(18);
-            var hit = new Rectangle(sx, y - ui.U(2), w, ui.U(17));
-            ui.Icon(icon, sx, y, c, 2);
-            ui.Text(text, sx + ui.U(18), y + ui.U(4), c, 1);
-            if (ui.Hover(hit)) ui.Tooltip(hit.Center.X, hit.Y - ui.U(2), tip, line);
-            sx += w + ui.U(12);
-        }
-        Stat("flag", C.Player.Wounded > 0 ? $"{C.Player.Men}+{C.Player.Wounded}W / {limit}" : $"{C.Player.Men} / {limit}", Style.Text,
-            "MEN", $"{C.Player.Companies.Count} OF {Rules.CompanySlots(cap)} COMPANIES. {limit} MEN AT MOST.");
-        Stat("bread", $"{C.Player.Food:0} DAYS", C.Player.Food < 3 ? Style.Bad : Style.Text, "FOOD", "DAYS OF FOOD LEFT. BUY MORE IN A TOWN.");
-        Stat("horse", $"{C.Player.Horses}", Style.Text, "SPARE HORSES", "FOR MEN PROMOTED INTO CAVALRY.");
-        if (C.PrisonerCount > 0) Stat("chain", $"{C.PrisonerCount}", Style.Text, "PRISONERS", "SELL OR RANSOM THEM IN A TOWN.");
-        if (status != null)
-        {
-            // Besieging: the line is a button to the siege screen.
-            var sr = new Rectangle(x - ui.U(3), y + ui.U(16), inner + ui.U(6), ui.U(13));
-            bool siege = !wounded && C.Besieging is Settlement && C.Player.SiegeTarget >= 0 && !C.Player.Moving && C.Encounter == null && panel == PanelKind.None;
-            if (siege && ui.Hover(sr)) ui.Rect(sr, Style.Warn * 0.2f);
-            ui.TextFit(siege ? status.Replace($"({ctl.First(Act.SiegeScreen)})", "> OPEN") : status, x, y + ui.U(19), inner, wounded ? Style.Bad : Style.Warn, 1);
-            if (siege && ui.Clicked(sr) && C.Besieging is Settlement bs) { this.at = bs; panel = PanelKind.Siege; }
-        }
-    }
-
     string nextChipText = "";
     (double H, float Gold, int Men, int Wounded, int Contracts, float Renown, int Faction) nextChipKey;
 
-    /// The one thing to do next (`Campaign.NextStep`), as a single chip under the clock.
+    /// The one thing to do next (`Campaign.NextStep`), above the quest card at the bottom left.
     void NextChip()
     {
         var key = (C.S.Hours, C.S.Gold, C.Player.Men, C.Player.Wounded, C.S.Contracts.Count, C.Captain.Renown, C.Captain.Contract);
         if (nextChipText == "" || key != nextChipKey) { nextChipKey = key; nextChipText = "NEXT: " + C.NextStep().Text.ToUpperInvariant(); }
         string t = nextChipText;
-        int maxW = ui.U(480);
-        t = ui.Fit(t, maxW - ui.U(24));
-        int w = ui.TW(t, 1) + ui.U(24), x = (ui.W - w) / 2, y = ui.U(63);
-        var r = new Rectangle(x, y, w, ui.U(16));
+        var lines = ui.Wrap(t, ui.U(248)).Take(3).ToList();
+        var r = new Rectangle(ui.U(10), questTop - ui.U(14 + 13 * lines.Count) - ui.U(6), ui.U(270), ui.U(10 + 13 * lines.Count));
         nextRect = r;
-        ui.Rect(r, Color.Black * 0.75f);
-        ui.Frame(r, Kit.Mul(Kit.Gilt, 0.8f), ui.U(1));
-        ui.Icon("star", x + ui.U(5), y + ui.U(4), Kit.Gilt, 1);
-        ui.Text(t, x + ui.U(16), y + ui.U(5), Style.Accent, 1);
+        ui.Panel(r);
+        ui.Icon("star", r.X + ui.U(6), r.Y + ui.U(7), Kit.Gilt, 1);
+        for (int i = 0; i < lines.Count; i++) ui.Text(lines[i], r.X + ui.U(18), r.Y + ui.U(6 + 13 * i), Style.Accent, 1);
     }
 
-    Rectangle captainRect, nextRect;
+    Rectangle mapRect, nextRect, cardsRect;
+    int questTop;
     int feedBottom;
 
     /// Where the map's HUD sits this frame: a map label under any of these is not drawn, so names never peek out from
     /// behind the feed, the clock or the cards.
     IEnumerable<Rectangle> HudZones()
     {
-        yield return new Rectangle(0, 0, ui.U(400), feedBottom);
-        yield return new Rectangle((ui.W - ui.U(480)) / 2, 0, ui.U(480), ui.U(60));
+        yield return new Rectangle(0, 0, ui.W, ui.U(44));
+        yield return new Rectangle(0, 0, ui.U(380), feedBottom);
         yield return nextRect;
-        yield return new Rectangle(ui.W - ui.U(200), 0, ui.U(200), ui.U(380));
-        yield return new Rectangle(captainRect.X, captainRect.Y - ui.U(18), captainRect.Width, captainRect.Height + ui.U(18));
-        yield return new Rectangle(ui.U(300), ui.H - ui.U(132), ui.W - ui.U(500), ui.U(132));
+        yield return new Rectangle(0, questTop, ui.U(280), ui.H - questTop);
+        yield return mapRect;
+        yield return cardsRect;
     }
 
-    /// What the company carries into its next battle (Buffs.cs, Rites.cs): a chip each above the captain's panel, red when it hurts;
+    /// What the company carries into its next battle (Buffs.cs, Rites.cs): a chip each under the top bar, red when it hurts;
     /// hover one for what it does and the days left.
     void BuffChips(Rectangle r)
     {
-        int x = r.X, y = r.Y - ui.U(17);
+        int x = r.X, y = r.Y + ui.U(10);
         var ids = C.ActiveBuffs.ToList();
         if (C.RelicReady) ids.Add("relic");
         foreach (var id in ids)
@@ -542,20 +537,36 @@ partial class MapScreen
     /// How much renown the last rung of the ladder covered, so the bar runs from there to the next unlock.
     static float RenownStep(CaptainState cap, float next) => MathF.Min(cap.Renown, MathF.Max(0, next - Balance.Get().MenRenownDivisor));
 
+    /// The companies along the bottom: a face and a head count each, the full cards while the mouse is on them.
     void Cards()
     {
         var list = C.Player.Companies;
-        int cw = list.Count >= 10 ? ui.U(88) : ui.U(96), ch = ui.U(108), gap = list.Count >= 10 ? ui.U(4) : ui.U(6), total = list.Count * cw + Math.Max(0, list.Count - 1) * gap;
-        int x0 = Math.Max(ui.U(300), (ui.W - total) / 2);
+        cardsRect = Rectangle.Empty;
+        if (list.Count == 0) return;
+        int left = ui.U(290), right = ui.W - ui.U(190);
+        int gap = ui.U(4), cw = Math.Min(ui.U(96), (right - left - gap * (list.Count - 1)) / list.Count), total = list.Count * cw + (list.Count - 1) * gap;
+        int x0 = left + (right - left - total) / 2;
+        bool open = ui.Hover(new Rectangle(x0, ui.H - ui.U(stripOpen ? 118 : 62), total, ui.U(118)));
+        stripOpen = open;
+        int ch = ui.U(open ? 108 : 52);
+        cardsRect = new Rectangle(x0, ui.H - ch - ui.U(22), total, ch + ui.U(22));
         for (int i = 0; i < list.Count; i++)
         {
             var c = list[i];
             var r = new Rectangle(x0 + i * (cw + gap), ui.H - ch - ui.U(10), cw, ch);
-            if (r.Right > ui.W - ui.U(10)) break;
-            Card(c, r, i + 1);
+            if (open) Card(c, r, i + 1);
+            else
+            {
+                ui.Panel(r, c.Ready > 0 ? Style.Accent : Style.PanelEdge, c.Ready > 0 ? 2 : 1);
+                ui.Portrait(c.Type, new Rectangle(r.X + ui.U(4), r.Y + ui.U(2), r.Width - ui.U(8), ui.U(32)));
+                ui.TextC(c.Wounded > 0 ? $"{c.Men}+{c.Wounded}W" : $"{c.Men}", r.X + r.Width / 2f, r.Y + ui.U(37), c.Ready > 0 ? Style.Accent : Style.Text, 1);
+            }
+            ui.Block(r);
             if (panel == PanelKind.None && ui.Clicked(r)) panel = PanelKind.Party;
         }
     }
+
+    bool stripOpen;
 
     void Card(CompanyRecord c, Rectangle r, int index)
     {
@@ -599,28 +610,14 @@ partial class MapScreen
         }
     }
 
-    /// The screens a mouse can reach: a rail of buttons down the right edge under the minimap, each with its key, so the captain's
-    /// card at the bottom left is only the captain.
+    /// Over the minimap: the captain's book (every management screen), back to your company, and the keys.
     void Hints()
     {
-        var row = new (string Label, Act Key, PanelKind Panel)[]
-        {
-            ("COMPANY", Act.PartyScreen, PanelKind.Party), ("SERGEANTS", Act.DivisionsScreen, PanelKind.Divisions), ("CAPTAIN", Act.SkillsScreen, PanelKind.Skills), ("KIT", Act.InventoryScreen, PanelKind.Inventory), ("CAMP", Act.CampScreen, PanelKind.Camp),
-            ("LEGEND", Act.LegendScreen, PanelKind.Legend), ("QUESTS", Act.QuestsScreen, PanelKind.Quests), ("LORDS", Act.LordsScreen, PanelKind.Characters), ("REALMS", Act.RealmScreen, PanelKind.Realm), ("MAP", Act.AtlasScreen, PanelKind.Atlas), ("FIND ME", Act.FollowParty, PanelKind.None), ("KEYS", Act.Help, PanelKind.Help),
-        };
-        int h = ui.U(20), w = row.Max(r => ui.TW(r.Label, 1) + ui.TW(ctl.First(r.Key), 1)) + ui.U(26);
-        int x = ui.W - w - ui.U(10), y = ui.U(10 + 170 + 12); // under the minimap, which is 170 high at the top right
-        for (int i = 0; i < row.Length; i++)
-        {
-            var (label, key, kind) = row[i];
-            bool lit = kind == PanelKind.None && follow;
-            if (ui.Button(new Rectangle(x, y, w, h), label, !lit, ctl.First(key)))
-            {
-                if (kind == PanelKind.None) follow = true; // look at your company and keep it in view
-                else if (kind == PanelKind.Help) panel = kind; else OpenScreen(kind);
-            }
-            y += h + ui.U(3);
-        }
+        int x = mapRect.X, y = mapRect.Y, w = mapRect.Width;
+        if (ui.Button(new Rectangle(x, y, w - ui.U(78), ui.U(34)), "BOOK", true, ctl.First(Act.PartyScreen))) OpenScreen(PanelKind.Party);
+        if (ui.Button(new Rectangle(x + w - ui.U(74), y, ui.U(36), ui.U(34)), "ME", !follow)) follow = true;
+        else if (ui.Hover(new Rectangle(x + w - ui.U(74), y, ui.U(36), ui.U(34)))) ui.Tooltip(x + w - ui.U(56), y, "FIND ME", $"KEY {ctl.First(Act.FollowParty)}");
+        if (ui.Button(new Rectangle(x + w - ui.U(36), y, ui.U(36), ui.U(34)), "?")) panel = PanelKind.Help;
     }
 
     /// The map's keys (F1), laid out like the battle's controls.
@@ -770,6 +767,6 @@ partial class MapScreen
     {
         if (note == "") return;
         var lines = ui.Wrap(note, r.Width - ui.U(40));
-        for (int i = 0; i < lines.Count; i++) ui.TextC(lines[i], r.X + r.Width / 2f, r.Bottom - ui.U(54 + 11 * (lines.Count - 1 - i)), Style.Warn, 1);
+        for (int i = 0; i < lines.Count; i++) ui.TextC(lines[i], r.X + r.Width / 2f, r.Bottom - ui.U(54 + 13 * (lines.Count - 1 - i)), Style.Warn, 1);
     }
 }

@@ -171,8 +171,9 @@ partial class MapScreen
         bool open = campMan != null || campChar != null || memorialOpen || campBannerOpen;
         var hover = !open ? CampMarks() : null;
         var folk = CampFolkMarks();
-        CampPlate(new Rectangle(ui.U(10), ui.U(10), Math.Min(ui.U(440), ui.W / 2), ui.U(84)), mood);
-        if (!open) CampRites(new Rectangle(ui.W - ui.U(310), ui.U(10), ui.U(300), 0));
+        CampPlate(new Rectangle(ui.U(10), ui.U(50), Math.Min(ui.U(490), ui.W / 2), ui.U(84)), mood);
+        if (!open) CampRites(new Rectangle(ui.W - ui.U(310), ui.U(50), ui.U(300), 0));
+        if (!open) BookStrip();
         if (!open) CampCompanionStrip(bar);
         CampBar(bar);
         if (!open) StoneMark();
@@ -478,7 +479,7 @@ partial class MapScreen
         Purse(new Rectangle(bar.X, bar.Y, bar.Width, ui.U(48)));
         var leave = new Rectangle(bar.Right - ui.U(190), bar.Y + ui.U(10), ui.U(176), ui.U(28));
         int pages = Math.Max(1, (C.CampFires().Count + CampPerPage - 1) / CampPerPage);
-        int mid = bar.X + ui.U(360), right = leave.X - ui.U(160), stoneX = right - ui.U(120), bannerX = stoneX - ui.U(100);
+        int mid = bar.X + ui.U(410), right = leave.X - ui.U(160), stoneX = right - ui.U(120), bannerX = stoneX - ui.U(100);
         if (pages > 1)
         {
             if (ui.Button(new Rectangle(mid, bar.Y + ui.U(10), ui.U(28), ui.U(28)), "<", campPage > 0)) campPage--;
