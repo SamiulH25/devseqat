@@ -84,13 +84,13 @@ static class Tips
     static int Height(Ui ui, List<string> lines) => lines.Count * ui.U(13) + ui.U(46);
 
     /// The battle's tip, at the top and out of the way of the men: one step at a time.
-    public static void DrawStep(Ui ui, int top)
+    public static void DrawStep(Ui ui, int top, int left = 0)
     {
         if (!Active) return;
         var steps = queue[Current].Text.Split('\n');
         int w = ui.U(420), at = Math.Min(PageOf(Current), steps.Length - 1);
         var lines = ui.Wrap(steps[at].ToUpperInvariant(), w - ui.U(24));
-        Card(ui, new Rectangle((ui.W - w) / 2, top, w, Height(ui, lines)), lines, at + 1 < steps.Length ? $"NEXT {at + 1}/{steps.Length}" : "GOT IT");
+        Card(ui, new Rectangle(Math.Max(left, (ui.W - w) / 2), top, w, Height(ui, lines)), lines, at + 1 < steps.Length ? $"NEXT {at + 1}/{steps.Length}" : "GOT IT");
     }
 
     /// Draw the current tip with its top at `top` (over an open panel: at the top of the screen, clear of its buttons).

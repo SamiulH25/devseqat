@@ -298,7 +298,7 @@ sealed partial class Hud
         sb.End();
     }
 
-    Rectangle PauseBox => new(W / 2 - U(135), U(46) + Drop + SiegeDrop, U(270), U(B.PendingDirects.Any() ? 50 : 38));
+    Rectangle PauseBox => new(W / 2 - U(160), U(46) + Drop + SiegeDrop, U(320), U(B.PendingDirects.Any() ? 50 : 38));
 
     /// The command view: the field's flags and marks, then the top bar, the minimap and sergeants, and the bottom row
     /// (captain, companies, orders). Nothing of the fight view shows here.

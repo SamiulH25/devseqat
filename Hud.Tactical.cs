@@ -127,7 +127,10 @@ sealed partial class Hud
     Rectangle dock;
 
     /// Where a tip's top goes: under the score bar (and in deployment, under its header).
-    public int TipTop => U(Deploying ? 134 : 80);
+    public int TipTop => Deploying ? U(134) : Paused ? PauseBox.Bottom + U(8) : U(80);
+    /// The battle tip stays right of this: the ground map, while it is up.
+    public int TipLeft => GroundView && Command ? groundRight + U(8) : 0;
+    int groundRight;
 
     /// The command view's cards: rows along the bottom between the captain's plate and the order deck.
     void LayoutRosterDock(int left, int right, int bottom)

@@ -70,7 +70,7 @@ partial class BattleScreen
                 DrawFirstFight(tipUi);
                 BattleTutorialRibbon(tipUi);
                 Tips.InCommand = command;
-                if (!wheelOpen && !capWheel) Tips.DrawStep(tipUi, hud.TipTop);
+                if (!wheelOpen && !capWheel) Tips.DrawStep(tipUi, hud.TipTop, hud.TipLeft);
                 tipUi.End();
             }
         }
