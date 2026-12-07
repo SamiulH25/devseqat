@@ -29,6 +29,24 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
   A bow is now pulled for 1.2 s (longbow 1.5 s) before it looses, and bows and crossbows wait 1.4 s longer between shots,
   about half the old rate.
 
+## Asset list (not built)
+
+From the first pass: pack beast with a crew platform; knife and two-weapon poses; regional outlaw colours; Skar bodies
+and helms; Qadir glass kit; boar and bear tack; outlaw traits and regional weapon variants.
+
+New armour and equipment:
+
+| Who | Helm | Body | Shield and extras |
+|---|---|---|---|
+| Brevon | great helm with iron lily crest | quartered surcoat over mail; ailettes | long heater with a notch for the lance |
+| Vespra | crested burgonet | half plate over puffed sleeves | engraved rotella; feathered cap for sergeants |
+| Skar | boar-tusk helm, antler helm | bare chest with war paint; bear-hide mantle | great round shield with iron rim; arm rings, trophy belt |
+| Qadir | lens helm, glass-visored cap | glass lamellar; quilted fire coat with apron | mirror shield; pot satchel, siphon tank |
+| Naryn | wolf-fur helm with neck guard | silk-backed lamellar; felt coat | bow case and quiver at the hip; horsehair standard |
+| Brinemere | broad-brimmed pot with chain veil | cork-and-leather boarding jack | tall pavise with a ship; coiled line and grapnel |
+| Tarn | closed helm with sun slit | grey scapular over plate | sun-boss kite; lantern and chain of office |
+| Outlaws | sack hood, dented pot, half a visor | patched gambeson, holed and rusted mail, one-shouldered plate, torn stolen tabard | split plank shield, cracked kite, rag wraps, ragged cloak |
+
 ## Left open
 
 - No new art for outlaws, Qadir or Skar men; only the beast mounts are new on screen. The flat (Low quality) sprites draw
