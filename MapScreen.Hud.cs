@@ -269,7 +269,7 @@ partial class MapScreen
             // Beyond your sight you see banners on the move, not whose (S7).
             bool seen = mine || C.InSight(p.Pos);
             if (!seen && zoom > 200) continue; // far out, unknown banners are only clutter
-            string label = seen ? $"{p.Name.ToUpperInvariant()} {p.Men}" : "?";
+            string label = p == pl ? $"YOU  ·  {p.Men}" : seen ? $"{p.Name.ToUpperInvariant()} {p.Men}" : "?";
             bool beast = seen && p.Kind == PartyKind.Monster, outlaw = beast || seen && p.Kind == PartyKind.Bandit;
             int padW = outlaw ? ui.U(20) : ui.U(8);
             int w = ui.TW(label, 1) + padW;
@@ -293,6 +293,7 @@ partial class MapScreen
                     else
                     {
                         ui.Rect(r, seen ? PartyColor(p) * 0.85f : Color.Black * 0.5f);
+                        if (p == pl) ui.Frame(new Rectangle(r.X - ui.U(2), r.Y - ui.U(2), r.Width + ui.U(4), r.Height + ui.U(4)), Color.White, ui.U(2)); // yours stands out at night
                         if (seen) ui.TextPlainC(text, r.Center.X, r.Y + ui.U(3), Color.Black, 1);
                         else ui.TextC(text, r.Center.X, r.Y + ui.U(3), Style.Dim, 1);
                     }
@@ -389,9 +390,9 @@ partial class MapScreen
             sx += w + ui.U(14);
         }
         float bal = C.S.LastWeekBalance;
-        Stat("coin", $"{C.S.Gold:0}" + (MathF.Abs(bal) < 0.5f ? "" : $" ({(bal > 0 ? "+" : "")}{bal:0}/WK)"), bal < -0.5f ? Style.Warn : Kit.Gilt, "CROWNS", "THE PURSE, AND WHAT LAST WEEK ADDED OR TOOK.");
+        Stat("coin", $"{C.S.Gold:0}" + (MathF.Abs(bal) < 0.5f ? "" : $" ({(bal > 0 ? "+" : "")}{bal:0}/WK)"), bal < -0.5f ? Style.Bad : Kit.Gilt, "CROWNS", "THE PURSE, AND WHAT LAST WEEK ADDED OR TOOK.");
         int limit = Rules.MenLimit(cap);
-        Stat("flag", C.Player.Wounded > 0 ? $"{C.Player.Men}+{C.Player.Wounded}W / {limit}" : $"{C.Player.Men} / {limit}", Style.Text,
+        Stat("flag", C.Player.Wounded > 0 ? $"{C.Player.Men}+{C.Player.Wounded}W / {limit}" : $"{C.Player.Men} / {limit}", C.Player.Men > limit ? Style.Bad : Style.Text,
             "MEN", $"{C.Player.Companies.Count} OF {Rules.CompanySlots(cap)} COMPANIES. {limit} MEN AT MOST.");
         Stat("bread", $"{C.Player.Food:0} DAYS", C.Player.Food < 3 ? Style.Bad : Style.Text, "FOOD", "DAYS OF FOOD LEFT. BUY MORE IN A TOWN.");
         Stat("horse", $"{C.Player.Horses}", Style.Text, "SPARE HORSES", "FOR MEN PROMOTED INTO CAVALRY.");
@@ -441,13 +442,13 @@ partial class MapScreen
         y += ui.U(23);
         if (C.S.Log.Count != logSeen) { logSeen = C.S.Log.Count; logAt = Ui.Now; }
         var rows = new List<(string Text, Color C)>();
-        if (Ui.Instant || Ui.Now - logAt < 9 || ui.Hover(sw))
+        if (Ui.Instant || Ui.Now - logAt < 8 || ui.Hover(sw))
             foreach (var e in C.S.Log.Where(e => e.Level <= Settings.Current.LogLevel && C.S.Hours - e.At < 72).Reverse().Take(3))
             {
                 float age = (float)(C.S.Hours - e.At) / 24;
                 var c = Color.White * Math.Clamp(1.4f - age * 0.25f, 0.45f, 1);
                 var wrapped = ui.Wrap(e.Text.ToUpperInvariant(), room);
-                if (rows.Count + wrapped.Count > 4) break;
+                if (rows.Count + wrapped.Count > 3) break;
                 for (int i = 0; i < wrapped.Count; i++) rows.Add(((i > 0 ? "  " : "") + wrapped[i], c));
             }
         if (rows.Count > 0)
@@ -500,10 +501,12 @@ partial class MapScreen
         var key = (C.S.Hours, C.S.Gold, C.Player.Men, C.Player.Wounded, C.S.Contracts.Count, C.Captain.Renown, C.Captain.Contract);
         if (nextChipText == "" || key != nextChipKey) { nextChipKey = key; nextChipText = "NEXT: " + C.NextStep().Text.ToUpperInvariant(); }
         string t = nextChipText;
-        var lines = ui.Wrap(t, ui.U(248)).Take(3).ToList();
-        var r = new Rectangle(ui.U(10), questTop - ui.U(14 + 13 * lines.Count) - ui.U(6), ui.U(270), ui.U(10 + 13 * lines.Count));
+        // One line, sitting on the quest card: the two read as one tracker.
+        var lines = new List<string> { ui.Fit(t, ui.U(246)) };
+        var r = new Rectangle(ui.U(10), questTop - ui.U(22), ui.U(270), ui.U(23));
         nextRect = r;
         ui.Panel(r);
+        if (ui.Hover(r) && lines[0] != t) note = t;
         ui.Icon("star", r.X + ui.U(6), r.Y + ui.U(7), Kit.Gilt, 1);
         for (int i = 0; i < lines.Count; i++) ui.Text(lines[i], r.X + ui.U(18), r.Y + ui.U(6 + 13 * i), Style.Accent, 1);
     }
@@ -556,7 +559,7 @@ partial class MapScreen
         int x0 = left + (right - left - total) / 2;
         bool open = ui.Hover(new Rectangle(x0, ui.H - ui.U(stripOpen ? 118 : 62), total, ui.U(118)));
         stripOpen = open;
-        int ch = ui.U(open ? 108 : 52);
+        int ch = ui.U(open ? 108 : 58);
         cardsRect = new Rectangle(x0, ui.H - ch - ui.U(22), total, ch + ui.U(22));
         for (int i = 0; i < list.Count; i++)
         {
@@ -568,6 +571,9 @@ partial class MapScreen
                 ui.Panel(r, c.Ready > 0 ? Style.Accent : Style.PanelEdge, c.Ready > 0 ? 2 : 1);
                 ui.Portrait(c.Type, new Rectangle(r.X + ui.U(4), r.Y + ui.U(2), r.Width - ui.U(8), ui.U(32)));
                 ui.TextC(c.Wounded > 0 ? $"{c.Men}+{c.Wounded}W" : $"{c.Men}", r.X + r.Width / 2f, r.Y + ui.U(37), c.Ready > 0 ? Style.Accent : Style.Text, 1);
+                string role = Rules.RoleOf(c);
+                ui.Icon(RoleIcon(role), r.X + ui.U(3), r.Y + ui.U(3), RoleColor(role), 1);
+                ui.Bar(new Rectangle(r.X + ui.U(5), r.Y + ui.U(49), r.Width - ui.U(10), ui.U(4)), c.Cohesion / 30f, c.Cohesion >= 15 ? Style.Ok : c.Cohesion >= 8 ? Style.Warn : Style.Bad);
             }
             ui.Block(r);
             if (panel == PanelKind.None && ui.Clicked(r)) panel = PanelKind.Party;
@@ -575,6 +581,11 @@ partial class MapScreen
     }
 
     bool stripOpen;
+
+    static string RoleIcon(string role) => RoleLook.FirstOrDefault(l => l.Role == role).Label switch
+    {
+        "SPEARS" => "spear", "BOWS" => "arrow", "HORSE" => "horse", _ => "helm",
+    };
 
     void Card(CompanyRecord c, Rectangle r, int index)
     {
@@ -623,7 +634,10 @@ partial class MapScreen
     {
         int x = mapRect.X, y = mapRect.Y, w = mapRect.Width;
         if (ui.Button(new Rectangle(x, y, w - ui.U(78), ui.U(34)), "BOOK", true, ctl.First(Act.PartyScreen))) OpenScreen(PanelKind.Party);
-        if (ui.Button(new Rectangle(x + w - ui.U(74), y, ui.U(36), ui.U(34)), "ME", !follow)) follow = true;
+        bool find = ui.Button(new Rectangle(x + w - ui.U(74), y, ui.U(36), ui.U(34)), "", !follow);
+        ui.Icon("eye", x + w - ui.U(63), y + ui.U(7), follow ? Style.Dim : Kit.Gilt, 2);
+        ui.TextC(ctl.First(Act.FollowParty), x + w - ui.U(56), y + ui.U(23), Style.Dim, 1);
+        if (find) follow = true;
         else if (ui.Hover(new Rectangle(x + w - ui.U(74), y, ui.U(36), ui.U(34)))) ui.Tooltip(x + w - ui.U(56), y, "FIND ME", $"KEY {ctl.First(Act.FollowParty)}");
         if (ui.Button(new Rectangle(x + w - ui.U(36), y, ui.U(36), ui.U(34)), "?")) panel = PanelKind.Help;
     }

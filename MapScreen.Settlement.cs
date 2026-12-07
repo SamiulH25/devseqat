@@ -427,7 +427,7 @@ partial class MapScreen
         var show = C.S.Contracts.FirstOrDefault(c => c.Id == C.S.PinnedQuest) ?? C.S.Contracts.OrderByDescending(c => c.Ready).ThenBy(c => c.Deadline).First();
         int more = C.S.Contracts.Count - 1;
         int w = ui.U(270), x = ui.U(10);
-        var lines = ui.Wrap(show.Text.ToUpperInvariant(), w - ui.U(16)).Take(2).ToList();
+        var lines = new List<string> { ui.Fit(show.Text.ToUpperInvariant(), w - ui.U(16)) };
         int h = ui.U(37) + lines.Count * ui.U(13) + (more > 0 ? ui.U(14) : 0), y = ui.H - h - ui.U(10);
         var r = new Rectangle(x, y, w, h);
         questTop = y;
