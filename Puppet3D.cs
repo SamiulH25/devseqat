@@ -449,7 +449,8 @@ sealed partial class Puppet3D
         if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, camel, tint, palCols, look.Face); palDirty = true; }
 
         woman = look.Woman;
-        float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * Scale * Variety.Stature(u) * (woman ? 0.955f : 1f);
+        float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * Scale * Variety.Stature(u) * (woman ? 0.955f : 1f)
+            * (u.Type.Bulk > 1 ? 1.1f : 1f); // a big man is drawn big
 
         // Shadow-map silhouette proxy (ShadowOnly && Lod < 0.14): ~68 tris keeps sun shadow passes fast while visible units always show their real gear.
         if (ShadowOnly && Lod < 0.14f && !u.Dead)

@@ -64,6 +64,11 @@
     }
   ],
   "gear": [
+    {"id": "war_mane", "slot": "helm", "name": "War Mane", "troop": true, "cost": 10, "look": "war_mane", "armor": 0.3},
+    {"id": "war_paint", "slot": "body", "kind": "leather", "name": "War Paint", "troop": true, "cost": 20, "look": "war_paint", "armor": 1.5, "speed": 0.1},
+    {"id": "boar_helm", "slot": "helm", "name": "Boar Helm", "cost": 150, "look": "boar_helm", "armor": 2.5, "troop": true},
+    {"id": "antler_helm", "slot": "helm", "name": "Antler Helm", "cost": 150, "look": "antler_helm", "armor": 2.5, "troop": true},
+    {"id": "war_round", "slot": "shield", "name": "Great Round Shield", "cost": 65, "look": "war_round", "block": 0.54, "troop": true},
     {"id": "patched_gambeson", "slot": "body", "kind": "padded", "name": "Patched Gambeson", "cost": 100, "look": "patched_gambeson", "legs": "cloth", "feet": "boots", "armor": 4, "speed": 0.15, "troop": true},
     {"id": "patched_leather", "slot": "body", "kind": "leather", "name": "Patched Jerkin", "troop": true, "cost": 50, "look": "patched_leather", "armor": 2.5, "speed": 0.15},
     {"id": "rusty_mail", "slot": "body", "kind": "mail", "name": "Rusted Mail", "cost": 180, "look": "rusty_mail", "legs": "mail", "feet": "boots", "armor": 6.5, "speed": 0, "troop": true},

@@ -453,7 +453,7 @@ sealed partial class MeshKit3D
             "chest_lamellar" or "chest_scale" or "chest_jarl_scale" or "chest_lamellar_khan" or "chest_lacquered_lamellar" or "shld_lamellar" or "shld_scale" or "skirt_lamellar" or "skirt_scale" => PatScale,
             "skirt_rags" or "chest_patched_gambeson" or "chest_torn_tabard" or "shld_rag_cloak" or "chest_tunic" or "chest_surcoat" or "chest_brigandine" or "chest_robe" or "chest_jubbah" or "chest_buffcoat" or "chest_oilskin" or "chest_slashed" or "chest_kazaghand" or "chest_corsair_vest" or "chest_reed_cloak" or "shld_collar_cloth" or "shld_cowl_cloth" or "shld_tarn_mantle" or "skirt_tunic" or "skirt_deel" or "skirt_kaftan" or "skirt_tabard" or "chest_gown" or "skirt_gown" => PatQuilt,
             "chest_crag_plaid" => PatClothCheck,
-            "chest_bear_pelt" or "shld_fur_mantle" or "shld_wolf_mantle" => PatFur,
+            "chest_bear_pelt" or "shld_bear_mantle" or "shld_fur_mantle" or "shld_wolf_mantle" => PatFur,
             "chest_plate" or "chest_plate_fluted" or "chest_plate_dark" or "chest_plate_gilded" or "chest_breastplate" or "chest_mirror" or "chest_plate_lily" or "chest_plate_vespran" or "chest_plate_tarn" or "chest_plate_hollow" or "chest_mirror_qadir" or "chest_plate_lantern" or "chest_grey_plate" or "shld_gorget_steel" or "shld_pauldrons_steel" or "shld_pauldrons_gilded" or "shld_pauldrons_fluted" or "shld_pauldrons_dark" or "shld_pauldrons_lance" or "shld_pauldrons_hollow" or "skirt_fauld_steel" or "skirt_fauld_gilded" or "skirt_fauld_dark" or "skirt_fauld_long" or "skirt_tarn_scapular" or "skirt_fauld_hollow" => PatBrushed,
             _ => PatSmooth,
         };
@@ -540,7 +540,7 @@ sealed partial class MeshKit3D
         "oilskin_coat"      => ("chest_oilskin", "", "belt_leather", "skirt_tunic", false, 1, 0),
         "slashed_doublet"   => ("chest_slashed", "", "belt_leather", "skirt_tunic", false, 0, 0),
         "crag_plaid"        => ("chest_crag_plaid", "shld_fur_collar", "belt_leather", "skirt_tunic", false, 3, 0),
-        "bear_pelt"         => ("chest_bear_pelt", "shld_fur_mantle", "belt_cross_straps", "skirt_tunic", false, 3, 0),
+        "bear_pelt"         => ("chest_bear_pelt", "shld_bear_mantle", "belt_trophy", "skirt_tunic", false, 3, 0),
         "kazaghand"         => ("chest_kazaghand", "", "belt_sash_trim", "skirt_kaftan", false, 0, 0),
         "corsair_vest"      => ("chest_corsair_vest", "", "belt_sash_trim", "skirt_kaftan", false, 0, 0),
         "lacquered_lamellar" => ("chest_lacquered_lamellar", "shld_lamellar", "belt_sash_dark", "skirt_lamellar", false, 0, 0),
@@ -585,6 +585,7 @@ sealed partial class MeshKit3D
         "mariner_jerkin"    => ("chest_oilskin", "", "belt_leather", "skirt_tunic", false, 1, 0),
         "wolf_hide"         => ("chest_leather", "shld_fur_collar", "belt_cross_straps", "skirt_tunic", false, 3, 0),
         "fyrd_smock"        => ("chest_tunic", "", "belt_leather", "skirt_tunic", false, 1, 0),
+        "war_paint"         => ("chest_war_paint", "shld_pelt", "belt_trophy", "skirt_pelt", false, 0, 0),
         "patched_gambeson"  => ("chest_patched_gambeson", "", "belt_leather", "skirt_rags", false, 0, 0),
         "patched_leather"   => ("chest_patched_leather", "shld_rag_cloak", "belt_leather", "skirt_rags", false, 0, 0),
         "rusty_mail"        => ("chest_rusty_mail", "", "belt_leather", "skirt_rags_mail", false, 0, 0),
@@ -597,6 +598,7 @@ sealed partial class MeshKit3D
     static string MapLimb(string gear) => gear switch
     {
         "bones" => "bones",
+        "war_paint" => "bare",
         "plate" or "plate_fluted" or "plate_surcoat" or "plate_gilded" or "plate_fur" or "plate_dark" or "plate_lance" or "breastplate" or "splint" or "mirror" or "plate_lily" or "plate_vespran" or "plate_tarn" or "plate_hollow" or "plate_lantern" or "grey_plate_surcoat" => "plate",
         "rusty_mail" or "mail" or "mail_hauberk" or "coatofplates" or "brigandine" or "brigandine_gilded" or "mail_fur" or "lamellar" or "scale" or "scale_iron" or "lamellar_gilded" or "lamellar_dark" or "jarl_scale" or "mirror_qadir" or "lamellar_khan" or "tarn_habit" or "kazaghand" or "lacquered_lamellar" => "mail",
         _ => "cloth",
@@ -631,6 +633,9 @@ sealed partial class MeshKit3D
             "cervelliere" => "helm_coif",
             "wool_coif" => "helm_hood",
             "sack_hood" => "helm_sack_hood",
+            "boar_helm" => "helm_boar",
+            "war_mane" => "helm_mane",
+            "antler_helm" => "helm_antler",
             "dented_pot" => "helm_dented_pot",
             "half_visor" => "helm_half_visor",
             "felt_bonnet" => "helm_brigand_hat",
@@ -710,6 +715,7 @@ sealed partial class MeshKit3D
     static string MapShield(string sh) => sh switch
     {
         "plank" => "shield_plank",
+        "war_round" => "shield_war_round",
         "cracked_kite" => "shield_cracked_kite",
         "lantern_pavise" => "shield_lantern_pavise",
         "tarn_kite" => "shield_tarn_kite",

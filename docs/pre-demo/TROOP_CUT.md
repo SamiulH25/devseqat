@@ -37,13 +37,15 @@ and helms; Qadir glass kit; boar and bear tack; outlaw traits and regional weapo
 Built: the tattered outlaw kit (`tools/blender/kit.py` -> `Data/meshes/kit.bin`), worn by the 43 outlaws of tier III and
 under. Each piece has exactly the numbers of the sound one it is made from. At Low quality it draws as that sound piece.
 
+Built too: the Skar broad painted chest and heavy arms, shoulder pelt, pelt kilt, trophy belt, bear mantle, wild mane and
+braided beards, tusked and antlered caps, great round shield. A man with `bulk` over 1 is also drawn a tenth bigger.
+
 New armour and equipment:
 
 | Who | Helm | Body | Shield and extras |
 |---|---|---|---|
 | Brevon | great helm with iron lily crest | quartered surcoat over mail; ailettes | long heater with a notch for the lance |
 | Vespra | crested burgonet | half plate over puffed sleeves | engraved rotella; feathered cap for sergeants |
-| Skar | boar-tusk helm, antler helm | bare chest with war paint; bear-hide mantle | great round shield with iron rim; arm rings, trophy belt |
 | Qadir | lens helm, glass-visored cap | glass lamellar; quilted fire coat with apron | mirror shield; pot satchel, siphon tank |
 | Naryn | wolf-fur helm with neck guard | silk-backed lamellar; felt coat | bow case and quiver at the hip; horsehair standard |
 | Brinemere | broad-brimmed pot with chain veil | cork-and-leather boarding jack | tall pavise with a ship; coiled line and grapnel |

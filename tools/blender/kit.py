@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "blender"))
 
 CLOTH, CLOTHDARK, TRIM, STEEL, MAIL, BRASS, LEATHER, WOOD, SKIN, HAIR, DARK = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13
 rng = random.Random(7)
+BONE = (0.88, 0.81, 0.64)             # slot 0 with its own colour: horn must not take the man's hair colour
 
 
 def V(x, y, z):
@@ -323,7 +324,262 @@ def shield_cracked_kite():
     return p
 
 
-PARTS = [skirt_rags, skirt_rags_mail, chest_patched_gambeson, chest_patched_leather, chest_rusty_mail, chest_torn_tabard, chest_odd_plate, shld_rag_cloak,
+# ---------- Skarlands ----------
+
+def horn(p, pts, radii, slot, grey=0.9, segs=5):
+    """A tapering curved tooth, tusk, tine or lock of hair along the points. Slot 0 is bone-coloured."""
+    rings = []
+    for k, (c, r) in enumerate(zip(pts, radii)):
+        d = (pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]).normalized()
+        a = d.orthogonal().normalized()
+        b = d.cross(a)
+        rings.append([c + (a * math.cos(i * math.tau / segs) + b * math.sin(i * math.tau / segs)) * r for i in range(segs)])
+    for k in range(len(pts) - 1):
+        for i in range(segs):
+            j = (i + 1) % segs
+            q = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
+            shade = (0.85 + 0.15 * k / len(pts)) * grey
+            p.poly(q, slot, tuple(c * shade for c in BONE) if slot == 0 else shade, sum(q, V(0, 0, 0)) / 4 - (pts[k] + pts[k + 1]) / 2)
+
+
+def skull(p, c, r):
+    for sx in (-1, 1):
+        p.poly([c + V(0, r, 0.4 * r), c + V(sx * r, 0.2 * r, 0), c + V(sx * 0.5 * r, -r, 0.3 * r), c + V(0, -r * 1.2, 0.5 * r)], 0, tuple(c_ * (1.0 if sx > 0 else 0.85) for c_ in BONE), V(sx * 0.4, 0, 1))
+        e = c + V(sx * 0.38 * r, 0.05 * r, 0.55 * r)
+        p.poly([e + V(-0.22 * r, 0, 0), e + V(0, -0.25 * r, 0), e + V(0.22 * r, 0, 0), e + V(0, 0.25 * r, 0)], DARK, 0.3, V(0, 0, 1))
+
+
+def ease(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def reshape(p, fn):
+    for t in p.t:
+        t[0] = [fn(v) for v in t[0]]
+        a, b, c = t[0]
+        n = (b - a).cross(c - a)
+        if n.length > 1e-9:
+            t[3] = [n.normalized()] * 3
+    p.hull = BVHTree.FromPolygons([v for t in p.t for v in t[0]], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(p.t))])
+
+
+def chest_war_paint():
+    """A great bare chest: broad shoulders and heavy muscle, half of it dyed in the side's woad and clawed with soot."""
+    p = Part("chest_tunic")
+    for t in p.t:
+        t[1], t[2] = SKIN, [0.95] * 3
+    wide = lambda y: ease(0.96, 1.24, y) * (1 - ease(1.37, 1.42, y))
+    reshape(p, lambda v: V(v.x * (1 + 0.34 * wide(v.y)), v.y, v.z * (1 + 0.14 * wide(v.y))))
+    for sx in (-1, 1):                                                # slabs of the breast and the neck muscles
+        rim = [(0.01, 1.28), (0.12, 1.31), (0.20, 1.25), (0.17, 1.17), (0.07, 1.15), (0.01, 1.18)]
+        pts = [p.on(sx * x, y, True, 0.004) for x, y in rim]
+        mid = p.on(sx * 0.10, 1.23, True, 0.045)
+        for i in range(len(pts)):
+            p.tri(pts[i], pts[(i + 1) % len(pts)], mid, CLOTH if sx < 0 else SKIN, 1.0 if i < 3 else 0.72, V(0, 0, 1))
+        for row, y in enumerate((1.09, 1.02, 0.95)):
+            p.patch(sx * 0.043, y, 0.062, 0.050, SKIN, 0.86 - row * 0.03, True, stitch=False)
+        p.poly([V(sx * 0.07, 1.43, -0.01), V(sx * 0.23, 1.35, -0.02), V(sx * 0.10, 1.32, 0.14)], SKIN, 0.8, V(sx * 0.4, 0.6, 0.7))
+        p.poly([V(sx * 0.07, 1.43, -0.01), V(sx * 0.23, 1.35, -0.02), V(sx * 0.10, 1.32, -0.14)], SKIN, 0.7, V(sx * 0.4, 0.6, -0.7))
+    p.hull = BVHTree.FromPolygons([v for t in p.t for v in t[0]], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(p.t))])
+    for t in p.t:                                                     # woad down one side
+        m = sum(t[0], V(0, 0, 0)) / 3
+        if t[1] == SKIN and m.x + (m.y - 1.1) * 0.35 < -0.07:
+            t[1], t[2] = CLOTH, [0.9] * 3
+
+    def stripe(a, b, w, slot, grey, front=True):
+        for i in range(6):
+            q = lambda t: p.on(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, front, 0.012)
+            side = V(-(b[1] - a[1]), b[0] - a[0], 0).normalized() * w * math.sin(math.pi * (i + 0.7) / 7)
+            u, v = i / 6, (i + 1) / 6
+            p.poly([q(u) - side, q(v) - side, q(v) + side, q(u) + side], slot, grey, V(0, 0, 1 if front else -1))
+
+    for k in (0, 1, 2):                                               # three claws dragged across the ribs
+        stripe((0.17 - k * 0.012, 1.25 - k * 0.07), (0.01, 1.08 - k * 0.07), 0.017, DARK, 0.9)
+    stripe((-0.17, 1.31), (0.15, 0.90), 0.030, LEATHER, 0.75)          # a broad baldric
+    stripe((-0.16, 1.28), (0.16, 0.94), 0.030, LEATHER, 0.65, False)
+    stripe((0.0, 1.30), (0.0, 0.92), 0.012, DARK, 0.8, False)
+    for sx in (-1, 1):
+        stripe((sx * 0.03, 1.22), (sx * 0.17, 1.30), 0.020, DARK, 0.85, False)
+    return p
+
+def bare_arm(name, band_at, thick):
+    """A heavy arm: thickened about its own length, painted bands and a ring."""
+    p = Part(name)
+    ys = [v.y for t in p.t for v in t[0]]
+    lo, hi = min(ys), max(ys)
+    cx = sum(v.x for t in p.t for v in t[0]) / (len(p.t) * 3)
+    cz = sum(v.z for t in p.t for v in t[0]) / (len(p.t) * 3)
+    for t in p.t:
+        t[1], t[2] = SKIN, [0.95] * 3
+    reshape(p, lambda v: V(cx + (v.x - cx) * thick, v.y, cz + (v.z - cz) * thick))
+    for t in p.t:
+        at = (sum(v.y for v in t[0]) / 3 - lo) / (hi - lo)
+        if abs(at - band_at) < 0.06:
+            t[1], t[2] = BRASS, [0.8] * 3
+        elif abs(at - band_at - 0.18) < 0.05 or abs(at - band_at + 0.18) < 0.05:
+            t[1], t[2] = CLOTH, [0.9] * 3
+    return p
+
+def uarm_bare():
+    return bare_arm("uarm_cloth", 0.55, 1.5)
+
+def farm_bare():
+    p = bare_arm("farm_cloth", 0.7, 1.35)
+    for t in p.t:
+        if t[1] == BRASS:
+            t[1], t[2] = LEATHER, [0.85] * 3                          # a wrist guard of hide
+    return p
+
+def belt_trophy():
+    """A broad belt hung with skulls, teeth and pelts."""
+    p = Part("belt_leather")
+    for x in (-0.11, 0.105):
+        skull(p, V(x, 0.78, 0.235), 0.045)
+    for x in (-0.05, -0.02, 0.01, 0.045):
+        horn(p, [V(x, 0.815, 0.215), V(x + 0.006, 0.75, 0.225)], [0.014, 0.002], 0, 1.0, 4)
+    for sx in (-1, 1):
+        p.sheet([V(sx * 0.17, 0.83, 0.13), V(sx * 0.24, 0.82, -0.02), V(sx * 0.31, 0.56, 0.0), V(sx * 0.27, 0.62, 0.07), V(sx * 0.24, 0.55, 0.15)], HAIR, 0.55, V(sx, 0, 0.3))
+    return p
+
+
+def skirt_pelt():
+    """A kilt of hide with a fur edge."""
+    p = Part("skirt_tunic")
+    for t in p.t:
+        t[1], t[2] = LEATHER, [g * 0.8 for g in t[2]]
+    p.rust(10, 0.1, 12, 0.9)
+    p.hem(0.52, 0.285, 0.232, 0.04, 0.11, 16, 12, 0.9, skip=0)
+    return p
+
+
+def shld_bear_mantle():
+    """A bear's hide over the shoulders, its head riding the left one."""
+    p = Part("shld_fur_mantle")
+    for t in p.t:
+        t[1] = 12
+    c = V(-0.27, 1.40, 0.07)
+    horn(p, [c + V(0.02, 0.0, -0.09), c, c + V(-0.01, -0.025, 0.09), c + V(-0.01, -0.05, 0.15)], [0.085, 0.092, 0.05, 0.026], 12, 0.95, 7)
+    for sx in (-1, 1):
+        horn(p, [c + V(sx * 0.055, 0.06, -0.02), c + V(sx * 0.08, 0.13, -0.03)], [0.032, 0.008], 11, 0.9)
+        e = c + V(sx * 0.036, 0.035, 0.072)
+        p.poly([e + V(-0.012, 0, 0), e + V(0, -0.011, 0), e + V(0.012, 0, 0), e + V(0, 0.011, 0)], DARK, 0.2, V(0, 0, 1))
+        horn(p, [c + V(sx * 0.022, -0.055, 0.14), c + V(sx * 0.024, -0.11, 0.145)], [0.012, 0.001], 0, 1.0, 4)
+    horn(p, [c + V(-0.01, -0.045, 0.158), c + V(-0.01, -0.045, 0.172)], [0.018, 0.008], DARK, 0.6)
+    for x, y in ((0.14, 1.12), (-0.20, 1.10)):                        # paws knotted on the breast
+        for i in (-1, 0, 1):
+            horn(p, [V(x + i * 0.02, y, 0.215), V(x + i * 0.026, y - 0.05, 0.22)], [0.009, 0.001], 0, 0.95, 4)
+    return p
+
+
+def tufts(p, at, away, n, length, width, slot, grey=0.9, jitter=0.05):
+    """A ragged mass of locks starting round a point and flung one way."""
+    for i in range(n):
+        o = at + V(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)) * jitter
+        d = (away + V(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)) * 0.45).normalized() * length * rng.uniform(0.6, 1.2)
+        horn(p, [o, o + d * 0.55 + V(0, -length * 0.1, 0), o + d + V(0, -length * 0.35, 0)], [width, width * 0.7, 0.002], slot, grey * rng.uniform(0.8, 1.1), 3)
+
+
+def shld_pelt():
+    """A shaggy wolf hide slung over one shoulder and down the back."""
+    p = Part()
+    for i in range(5):
+        a = i / 4
+        c = V(0.30 - 0.10 * a, 1.37 + 0.03 * math.sin(a * 3), 0.10 - 0.22 * a)
+        tufts(p, c, V(0.8, 0.3, 0), 6, 0.13, 0.045, 12 if i % 2 else 11, 1.0, 0.045)
+        tufts(p, V(0.14 - 0.30 * a, 1.35, -0.17), V(0, -0.7, -0.6), 5, 0.20, 0.05, 11 if i % 2 else 12, 0.95, 0.05)
+    p.slab([V(0.20, 1.39, -0.17), V(-0.19, 1.34, -0.17), V(-0.14, 1.03, -0.18), V(0.02, 0.96, -0.19), V(0.17, 1.05, -0.18)], 0.025, 12, 0.85, V(0, 0, -1))
+    return p
+
+
+def beard(p, braids=True):
+    tufts(p, V(0, -0.095, 0.12), V(0, -1, 0.35), 14, 0.13, 0.034, HAIR, 1.0, 0.035)
+    for sx in (-1, 1):
+        tufts(p, V(sx * 0.09, -0.06, 0.07), V(sx * 0.3, -1, 0.2), 5, 0.10, 0.03, HAIR, 0.9, 0.02)
+        horn(p, [V(sx * 0.01, -0.052, 0.162), V(sx * 0.07, -0.07, 0.165), V(sx * 0.095, -0.15, 0.15)], [0.022, 0.018, 0.003], HAIR, 1.05, 4)
+        if braids:
+            horn(p, [V(sx * 0.035, -0.15, 0.15), V(sx * 0.05, -0.25, 0.17), V(sx * 0.052, -0.33, 0.18)], [0.028, 0.019, 0.004], HAIR, 0.95, 5)
+            horn(p, [V(sx * 0.048, -0.235, 0.169), V(sx * 0.05, -0.26, 0.172)], [0.027, 0.027], BRASS, 0.8, 5)
+
+
+def helm_mane():
+    """No helm at all: a wild mane flung back, and a braided beard."""
+    p = Part()
+    for i in range(16):
+        a = -2.4 + 4.8 * i / 15                                        # round the back from ear to ear
+        c = V(math.sin(a) * 0.13, 0.12 - 0.02 * abs(a), -math.cos(a) * 0.11)
+        tufts(p, c, V(math.sin(a), 0.1, -math.cos(a) - 0.2), 3, 0.19, 0.042, HAIR, 1.0, 0.025)
+    for i in range(14):                                                # a crest of it swept up and back
+        z = 0.12 - 0.017 * i
+        tufts(p, V(0, 0.17 - 0.02 * ease(0.0, 0.12, abs(z)), z), V(0, 0.8, -0.6), 2, 0.14, 0.038, HAIR, 1.05, 0.03)
+    beard(p)
+    return p
+
+
+def cap(p):
+    """A rough iron skull-cap bound in hide, with a nose guard: nothing a knight would wear."""
+    rings = [(0.050, 0.178), (0.105, 0.172), (0.165, 0.140), (0.215, 0.080), (0.232, 0.0)]
+    n = 10
+    at = lambda i, y, r: V(math.sin(i * math.tau / n) * r, y, math.cos(i * math.tau / n) * r * 1.06 - 0.008)
+    for (y0, r0), (y1, r1) in zip(rings, rings[1:]):
+        for i in range(n):
+            q = [at(i, y0, r0), at(i + 1, y0, r0), at(i + 1, y1, r1), at(i, y1, r1)]
+            p.poly(q, STEEL, 0.36 + 0.16 * ((i * 3) % 4) / 4, sum(q, V(0, 0, 0)) / 4 - V(0, 0.05, 0))
+    for i in range(n):
+        q = [at(i, 0.035, 0.188), at(i + 1, 0.035, 0.188), at(i + 1, 0.085, 0.184), at(i, 0.085, 0.184)]
+        p.poly(q, LEATHER, 0.8, sum(q, V(0, 0, 0)) / 4)
+    p.slab([V(-0.022, 0.06, 0.19), V(0.022, 0.06, 0.19), V(0.012, -0.045, 0.19), V(-0.012, -0.045, 0.19)], 0.014, STEEL, 0.42)
+    for sx in (-1, 1):                                                 # hide cheek flaps
+        p.sheet([V(sx * 0.18, 0.05, 0.03), V(sx * 0.175, 0.04, -0.10), V(sx * 0.14, -0.09, -0.05), V(sx * 0.155, -0.12, 0.05)], LEATHER, 0.7, V(sx, 0, 0))
+
+
+def helm_boar():
+    """The cap with a boar's tusks swept up from the cheeks and a bristle crest."""
+    p = Part()
+    cap(p)
+    for sx in (-1, 1):
+        horn(p, [V(sx * 0.16, -0.06, 0.08), V(sx * 0.28, -0.09, 0.17), V(sx * 0.36, 0.02, 0.21), V(sx * 0.33, 0.17, 0.21)], [0.055, 0.046, 0.028, 0.003], 0, 1.0, 6)
+    for i in range(11):
+        z = 0.16 - 0.034 * i
+        y = 0.232 * math.sqrt(max(0.05, 1 - (z / 0.2) ** 2))
+        horn(p, [V(0, y - 0.02, z), V(0, y + 0.08, z - 0.035), V(0, y + 0.13, z - 0.09)], [0.026, 0.017, 0.002], 12, 0.9, 4)
+    beard(p, braids=False)
+    return p
+
+
+def helm_antler():
+    """The cap crowned with a stag's antlers, pale and wide."""
+    p = Part()
+    cap(p)
+    for sx in (-1, 1):
+        beam = [V(sx * 0.13, 0.15, 0.0), V(sx * 0.27, 0.27, -0.02), V(sx * 0.35, 0.44, -0.01), V(sx * 0.31, 0.62, 0.05)]
+        horn(p, beam, [0.048, 0.040, 0.029, 0.004], 0, 0.95, 6)
+        horn(p, [beam[1], V(sx * 0.42, 0.33, 0.08), V(sx * 0.46, 0.47, 0.12)], [0.032, 0.021, 0.003], 0, 0.9)
+        horn(p, [beam[2], V(sx * 0.49, 0.50, -0.04), V(sx * 0.52, 0.62, -0.02)], [0.026, 0.017, 0.003], 0, 0.9)
+        horn(p, [V(sx * 0.15, 0.17, 0.05), V(sx * 0.20, 0.24, 0.21)], [0.028, 0.003], 0, 0.9)
+    beard(p)
+    return p
+
+def shield_war_round():
+    """A great round shield: painted quarters, an iron rim and a spiked boss."""
+    p = Part()
+    n, r = 20, 0.36
+    z = lambda rr: 0.07 - 0.06 * (rr / r) ** 2
+    at = lambda i, rr, up=0.0: V(math.cos(i * math.tau / n) * rr, math.sin(i * math.tau / n) * rr, z(rr) + up)
+    for i in range(n):
+        slot = TRIM if (i * 4 // n) % 2 == 0 else WOOD
+        for a, b in ((0.0, 0.17), (0.17, r - 0.035)):
+            pts = [at(i, a), at(i, b), at(i + 1, b), at(i + 1, a)] if a else [at(i, 0), at(i, b), at(i + 1, b)]
+            p.poly(pts, slot, 0.95 if i % 2 else 0.82, V(0, 0, 1))
+        p.poly([at(i, r - 0.035, 0.012), at(i, r, 0.01), at(i + 1, r, 0.01), at(i + 1, r - 0.035, 0.012)], STEEL, 0.75, V(0, 0, 1))
+        p.poly([at(i, r, -0.02), at(0, 0, -0.1), at(i + 1, r, -0.02)], WOOD, 0.55, V(0, 0, -1))
+        p.tri(at(i, 0.09, 0.012), at(i + 1, 0.09, 0.012), V(0, 0, 0.125), STEEL, 0.95 if i % 2 else 0.7, V(0, 0, 1))
+    horn(p, [V(0, 0, 0.12), V(0, 0, 0.20)], [0.028, 0.002], STEEL, 0.9, 6)
+    return p
+
+
+PARTS = [shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
+         skirt_rags, skirt_rags_mail, chest_patched_gambeson, chest_patched_leather, chest_rusty_mail, chest_torn_tabard, chest_odd_plate, shld_rag_cloak,
          helm_sack_hood, helm_dented_pot, helm_half_visor, shield_plank, shield_cracked_kite]
 
 
@@ -334,11 +590,11 @@ def write(path, parts):
             f.write(struct.pack("<H", len(name)) + name.encode() + struct.pack("<I", len(part.t) * 3))
             for pts, slot, greys, normals in part.t:
                 for v, grey, n in zip(pts, greys, normals):
-                    g = int(round(max(0, min(1, grey)) * 255))
-                    f.write(struct.pack("<8f4B", v.x, v.y, v.z, n.x, n.y, n.z, slot, 0.0, g, g, g, 255))
+                    rgb = grey if isinstance(grey, tuple) else (grey,) * 3
+                    f.write(struct.pack("<8f4B", v.x, v.y, v.z, n.x, n.y, n.z, slot, 0.0, *[int(round(max(0, min(1, c)) * 255)) for c in rgb], 255))
 
 
-COLOURS = {0: (.5, .5, .5), CLOTH: (.20, .17, .13), CLOTHDARK: (.10, .085, .07), TRIM: (.25, .03, .03), STEEL: (.36, .39, .43), MAIL: (.20, .22, .24),
+COLOURS = {0: (.75, .66, .45), CLOTH: (.20, .17, .13), CLOTHDARK: (.10, .085, .07), TRIM: (.25, .03, .03), STEEL: (.36, .39, .43), MAIL: (.20, .22, .24),
            BRASS: (.7, .4, .06), LEATHER: (.22, .09, .035), WOOD: (.30, .17, .07), SKIN: (.55, .32, .2), HAIR: (.34, .24, .11), 11: (.25, .16, .09), 12: (.12, .08, .05), DARK: (.02, .02, .025)}
 
 

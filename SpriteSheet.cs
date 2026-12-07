@@ -321,12 +321,13 @@ public sealed partial class SpriteSheet
         return c;
     }
 
-    /// shortcut: the tattered kit paints as the sound piece it is made from, until the 2D look (Low quality) matters.
+    /// shortcut: the Blender kit paints as the piece it is made from, until the 2D look (Low quality) matters.
     static string Sound2D(string k) => k switch
     {
         "patched_gambeson" => "gambeson", "patched_leather" => "leather", "rusty_mail" => "mail", "torn_tabard" => "brigandine",
         "odd_plate" => "coatofplates", "sack_hood" => "hood", "dented_pot" => "kettle", "half_visor" => "spangen",
-        "plank" => "round", "cracked_kite" => "heater", _ => k,
+        "plank" => "round", "cracked_kite" => "heater", "war_paint" => "fur",
+        "war_mane" => "hood", "boar_helm" => "spangen", "antler_helm" => "spangen", "war_round" => "round_iron", _ => k,
     };
 
     Canvas Helm(string kind, string v)

@@ -388,12 +388,12 @@
       "cost": 13,
       "upgradeXp": 60,
       "look": {
-        "head": "hood",
-        "body": "fur",
+        "head": "war_mane",
+        "body": "war_paint",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "war_round",
         "weapon": "axe"
       },
       "was": [
@@ -699,8 +699,8 @@
       "cost": 34,
       "upgradeXp": 160,
       "look": {
-        "head": "spangen",
-        "body": "fur",
+        "head": "boar_helm",
+        "body": "war_paint",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -724,12 +724,12 @@
       "cost": 31,
       "upgradeXp": 150,
       "look": {
-        "head": "spangen",
+        "head": "boar_helm",
         "body": "raider_hide",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "war_round",
         "weapon": "axe"
       },
       "bulk": 1.35
@@ -746,8 +746,8 @@
       "cost": 62,
       "upgradeXp": 260,
       "look": {
-        "head": "hood",
-        "body": "fur",
+        "head": "war_mane",
+        "body": "war_paint",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -779,7 +779,7 @@
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "war_round",
         "weapon": "sword",
         "cape": true
       },
@@ -798,8 +798,8 @@
       "cost": 99,
       "upgradeXp": 400,
       "look": {
-        "head": "hood",
-        "body": "fur",
+        "head": "antler_helm",
+        "body": "war_paint",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -826,7 +826,7 @@
       "cost": 96,
       "upgradeXp": 400,
       "look": {
-        "head": "spangen_spectacle",
+        "head": "antler_helm",
         "body": "mail_fur",
         "legs": "plate",
         "feet": "boots",
@@ -853,7 +853,7 @@
       "cost": 146,
       "upgradeXp": 560,
       "look": {
-        "head": "spangen",
+        "head": "boar_helm",
         "body": "bear_pelt",
         "legs": "plate",
         "feet": "boots",
@@ -1470,12 +1470,12 @@
       "cost": 83,
       "upgradeXp": 310,
       "look": {
-        "head": "kettle",
+        "head": "boar_helm",
         "body": "mail",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "war_round",
         "weapon": "spear"
       },
       "was": [
@@ -1545,12 +1545,12 @@
       "cost": 122,
       "upgradeXp": 450,
       "look": {
-        "head": "spangen",
+        "head": "antler_helm",
         "body": "mail",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "round",
+        "shield": "war_round",
         "weapon": "boar_spear",
         "cape": true
       },
@@ -4486,7 +4486,7 @@
       "cost": 135,
       "upgradeXp": 410,
       "look": {
-        "head": "spangen_spectacle",
+        "head": "antler_helm",
         "body": "mail_fur",
         "legs": "plate",
         "feet": "boots",
