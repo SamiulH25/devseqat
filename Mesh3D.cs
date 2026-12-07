@@ -464,6 +464,8 @@ sealed partial class MeshKit3D
         bool kob = look.Face == "goblin", kobBare = kob && look.Body is "rags" or "fur";
         if (kobBare) { limbTag = "kob"; (chestKey, shldKey, beltKey, skirtKey) = ("chest_kob", look.Body == "fur" ? shldKey : "", "", ""); }
         if (kob && look.Legs == "hide") legTag = "kob";
+        // The Draugs wear their own swollen flesh, on a Kob's limbs grown to a man's size.
+        if (look.Face == "ghoul") { (chestKey, shldKey, beltKey, skirtKey) = ("chest_draug", "", "", ""); limbTag = legTag = "kob"; }
         bool woman = look.Woman;
         if (look.Gown) (chestKey, shldKey, beltKey, skirtKey, forceTabard) = GownLayers(look.Body, chestKey, shldKey, beltKey);
         // A weapon with a recipe whose parts are all modelled is drawn from them; the rest keep their one old model.
@@ -505,8 +507,8 @@ sealed partial class MeshKit3D
             FullEnclosedHelm = helmKey is "helm_lily_great" or "helm_sun_slit" or "helm_greathelm" or "helm_austere_greathelm" or "helm_greathelm_wings" or "helm_greathelm_sun" or "helm_greathelm_horns" or "helm_dragon" or "helm_armet" or "helm_bascinet" or "helm_lily_armet" or "helm_rose_sallet" or "helm_tarn_cowl" or "helm_hollow_crown" or "helm_sky_mask",
             HoodOrCoif = helmKey is "helm_sack_hood" or "helm_hood" or "helm_coif" or "helm_tarn_cowl",
             IsHumanFace = look.Face == "man",
-            HeadMul = kob ? 1.34f : 1f,
-            HeadShift = kob ? new Vector3(0, -0.06f, 0.07f) : Vector3.Zero, // carried low and forward: a hunch
+            HeadMul = kob ? 1.34f : look.Face is "skull" or "ghoul" ? 1.12f : 1f,
+            HeadShift = kob ? new Vector3(0, -0.06f, 0.07f) : look.Face == "ghoul" ? new Vector3(0, -0.07f, 0.09f) : Vector3.Zero, // carried low and forward: a hunch
             HasCape = look.Cape,
             HasPlume = look.Plume,
             HasShield = look.Shield != "none",
@@ -1035,6 +1037,12 @@ struct UnitMatTable
             cols[1] = Pack(dead ? new Color(86, 92, 84) : new Color(106, 78, 50), 1.1f);
             cols[2] = Pack(dead ? new Color(52, 56, 54) : new Color(66, 50, 36), 1.1f);
             cols[3] = Pack(dead ? new Color(134, 188, 170) : new Color(214, 160, 48), 1.2f);
+            if (dead) // grave iron: pitted, green where the brass was
+            {
+                cols[4] = Pack(new Color(104, 102, 96), 1f);
+                cols[5] = Pack(new Color(70, 68, 66), 1f);
+                cols[6] = Pack(new Color(92, 124, 96), 1f);
+            }
             return;
         }
         if (u.Palette != 3 || Campaign.OutlawHome(u.Type.Id) is not { } land || !OutlawDye.TryGetValue(land, out var dye)) return;
