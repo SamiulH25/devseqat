@@ -306,9 +306,6 @@ export function buildBodies(root) {
       const badge = shadeVerts(new THREE.OctahedronGeometry(0.052, 0), () => 1.0);
       badge.scale(0.85, 1.35, 0.35);
       mesh(badge, mMat, [0, 1.150, 0.198]);
-    } else if (motif === 'tarn') {
-      mesh(box(0.028, 0.340, 0.018, 0.94), M.steel, [0, 1.115, 0.190]);
-      mesh(box(0.180, 0.028, 0.018, 0.94), M.steel, [0, 1.175, 0.190]);
     } else if (motif === 'hollow') {
       for (const y of [1.015, 1.115, 1.215]) mesh(box(0.280, 0.020, 0.016, 0.90), M.brass, [0, y, 0.188]);
     }

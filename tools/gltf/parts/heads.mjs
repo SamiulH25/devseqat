@@ -837,7 +837,6 @@ export function buildHeads(root) {
     ], { segs: 8 });
     mesh(heightShade(can, -0.13, 0.245, 0.78, 0.96), M.mail);
     mesh(shadeVerts(new THREE.BoxGeometry(0.175, 0.030, 0.016), () => 0.06), M.dark, [0, 0.052, 0.174]); // flush eye slit
-    mesh(shadeVerts(new THREE.BoxGeometry(0.032, 0.23, 0.018), () => 0.94), M.steel, [0, 0.035, 0.178]); // flush iron nasal bar
   });
 
   // helm_steppe_plumed: Conical steppe steel helm with brown fur brim, brass socket & tilted horsetail plume

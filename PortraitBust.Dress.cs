@@ -19,6 +19,7 @@ sealed partial class Bust
             Emblem.Cross => MathF.Abs(u) < 0.12f || MathF.Abs(v) < 0.1f,
             Emblem.Pale => MathF.Abs(u) < 0.22f,
             Emblem.Fess => MathF.Abs(v + 0.1f) < 0.16f,
+            Emblem.Star => u * u + v * v < 0.07f || (MathF.Abs(MathF.Sqrt(u * u + v * v) - 0.55f) < 0.14f && MathF.Cos(8 * MathF.Atan2(v, u)) > 0.3f),
             Emblem.Sun => MathF.Abs(MathF.Sqrt(u * u + v * v) - 0.5f) < 0.08f,
             _ => false,
         };

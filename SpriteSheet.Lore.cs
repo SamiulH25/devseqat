@@ -489,8 +489,12 @@ public sealed partial class SpriteSheet
                 var c = new Canvas(20, 27);
                 c.Fill((x, y) => y > 0.5f && y < 26.5f && MathF.Abs(x - 10) < (y < 9 ? 9.2f : 9.2f * (1 - (y - 9) / 18f)), (x, y) => new Vector3((x - 10) / 14, (y - 9) / 20, 1), AshIron);
                 c.Border(CharSteel);
-                c.Line(10, 2, 10, 24, AshCloth, 0.45f, 2);
-                c.Line(3, 9, 17, 9, AshCloth, 0.45f, 2);
+                for (int i = 0; i < 8; i++) // the order's sun
+                {
+                    float a = i * MathF.PI / 4;
+                    c.Line(10 + MathF.Cos(a) * 3.5f, 9 + MathF.Sin(a) * 3.5f, 10 + MathF.Cos(a) * 6, 9 + MathF.Sin(a) * 6, AshCloth, 0.45f, 1);
+                }
+                c.Ellipse(10, 9, 2.6f, 2.6f, AshCloth, 0.45f);
                 return c;
             }
             case "sun_kalkan":

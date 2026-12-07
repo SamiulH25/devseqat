@@ -378,7 +378,7 @@ public sealed partial class SpriteSheet
                 var c = new Canvas(18, 17);
                 c.Rect(2, 1, 16, 16, iron);
                 c.Rect(2, 1, 16, 3, steel, -0.1f);
-                if (v == "f") { c.Rect(4, 7, 14, 9, Mat.Flat(Color.Black)); c.Rect(8, 3, 10, 15, steel, -0.05f); }
+                if (v == "f") { c.Rect(4, 7, 14, 9, Mat.Flat(Color.Black)); }
                 else if (v == "s") { c.Rect(10, 7, 16, 9, Mat.Flat(Color.Black)); }
                 return c;
             }
@@ -1101,6 +1101,7 @@ public sealed partial class SpriteSheet
                 c.Line(cx - s, cy, cx + s, cy, mark, 0.8f, 3);
                 break;
             case Ironfield.Emblem.Sun:
+            case Ironfield.Emblem.Star:
                 c.Area((x, y) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= s * s * 0.36f, mark);
                 for (int i = 0; i < 8; i++)
                 {

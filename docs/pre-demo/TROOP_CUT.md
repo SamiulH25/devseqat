@@ -49,6 +49,10 @@ Naryn wolf-fur helm, silk lamellar with bow case and quiver, horsehair standard;
 pavise; Tarn sun helm, scapular plate with lantern, sun kite.
 
 
+The Tarn wear a sun, never a cross (the user, 2026-12-07): their charge is `Emblem.Star`, drawn as a mostly solid disc
+with no point straight up or across. Thin sun rays on the axes read as a cross at pixel size. Several pieces in
+`units3d.bin` carry crosses that its sources do not; `tools/blender/kit.py` overrides them.
+
 ## Left open
 
 - No new art for outlaws, Qadir or Skar men; only the beast mounts are new on screen. The flat (Low quality) sprites draw

@@ -472,12 +472,16 @@ public sealed partial class SpriteSheet
             for (int y = 0; y < c.H; y++) for (int x = 0; x < c.W; x++) if (c.Has(x, y) && (x / 4 + y / 4) % 2 == 0) c.Set(x, y, trim, 0.45f);
         });
 
-        // White with a great cross in the side's cloth. (The Chapter.)
+        // White with a great sun in the side's cloth. (The Chapter.)
         Full(s, "crossbarding", linen, cloth, false, c =>
         {
             float cx = c.W * 0.5f, cy = c.H * 0.52f, s = MathF.Min(c.W, c.H) * 0.28f;
-            c.Line(cx, cy - s, cx, cy + s, cloth, 0.45f, 3);
-            c.Line(cx - s, cy - s * 0.15f, cx + s, cy - s * 0.15f, cloth, 0.45f, 3);
+            c.Ellipse(cx, cy, s * 0.55f, s * 0.55f, cloth, 0.45f);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * MathF.PI / 4;
+                c.Line(cx + MathF.Cos(a) * s * 0.75f, cy + MathF.Sin(a) * s * 0.75f, cx + MathF.Cos(a) * s * 1.15f, cy + MathF.Sin(a) * s * 1.15f, cloth, 0.45f, 2);
+            }
         });
 
         // A saddle with a breast collar and a fringe of tassels in the side's colours. (The Oasis.)

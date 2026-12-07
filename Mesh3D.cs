@@ -70,6 +70,7 @@ sealed partial class MeshKit3D
     public Vert[] Bolt = Array.Empty<Vert>(), FirePot = Array.Empty<Vert>(), Net = Array.Empty<Vert>(), Harpoon = Array.Empty<Vert>();
     public Vert[] WebSnare = Array.Empty<Vert>(), BannerPole = Array.Empty<Vert>();
     public Vert[][] Emblems = Array.Empty<Vert[]>();
+    public Vert[] StarSun = Array.Empty<Vert>();
     public Vert[] HorseBody = Array.Empty<Vert>(), HorseBodyBarded = Array.Empty<Vert>(), HorseBodyHalf = Array.Empty<Vert>(), HorseBodyScale = Array.Empty<Vert>(), HorseBodyFur = Array.Empty<Vert>();
     public Vert[] HorseNeck = Array.Empty<Vert>(), HorseNeckBarded = Array.Empty<Vert>(), HorseNeckScale = Array.Empty<Vert>();
     public Vert[] HorseHead = Array.Empty<Vert>(), HorseHeadBarded = Array.Empty<Vert>(), HorseHeadScale = Array.Empty<Vert>();
@@ -215,6 +216,7 @@ sealed partial class MeshKit3D
         kit.Emblems[(int)Emblem.Pale] = kit.Get("emblem_pale");
         kit.Emblems[(int)Emblem.Fess] = kit.Get("emblem_fess");
         kit.Emblems[(int)Emblem.Sun] = kit.Get("emblem_sun");
+        kit.StarSun = kit.Get("emblem_star");
         kit.HorseBody = kit.Get("horse_body"); kit.HorseBodyBarded = kit.Get("horse_body_barded");
         kit.HorseBodyHalf = kit.Get("horse_body_half"); if (kit.HorseBodyHalf.Length == 0) kit.HorseBodyHalf = kit.HorseBodyBarded;
         kit.HorseBodyScale = kit.Get("horse_body_scale"); kit.HorseBodyFur = kit.Get("horse_body_fur");
@@ -637,7 +639,8 @@ sealed partial class MeshKit3D
             "bascinet" => "helm_bascinet",
             "armet" or "faceplate" or "frogmouth" => "helm_armet",
             "austere_greathelm" => "helm_austere_greathelm",
-            "greathelm" or "greathelm_sugarloaf" or "greathelm_visor" or "bucket" => "helm_greathelm",
+            "greathelm" or "greathelm_sugarloaf" or "greathelm_visor" => "helm_greathelm",
+            "bucket" => "helm_austere_greathelm", // Tarn's own: the great helm's brasses make a cross
             "sallet_crest" => "helm_sallet_crest",
             "sallet" or "sallet_visored" or "sallet_bevor" => "helm_sallet",
             "barbute" or "barbute_crest" => "helm_barbute",

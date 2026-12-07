@@ -271,11 +271,12 @@ partial class MapScreen
         ui.Rect(new Rectangle(r.X, wallTop, r.Width, wallH), stone);
         Dressed(new Rectangle(r.X, wallTop, r.Width, wallH), stone);
         Edges(r.X, wallTop, r.Width, wallH, stone);
-        var oc = new Vector2(bx, wallTop - gableH / 3); // the oculus: a stone ring, a cross of tracery in it
+        var oc = new Vector2(bx, wallTop - gableH / 3); // the oculus: a stone ring, a sun of tracery in it
         ui.Disc(oc, ui.U(5), Kit.Mul(stone, 0.72f));
         ui.Disc(oc, ui.U(4), l.Day ? new Color(42, 42, 54) : c.Lit * 0.7f);
-        ui.Rect(new Rectangle((int)oc.X - ui.U(4), (int)oc.Y - s1 / 2, ui.U(8), s1), Kit.Mul(stone, 0.72f));
-        ui.Rect(new Rectangle((int)oc.X - s1 / 2, (int)oc.Y - ui.U(4), s1, ui.U(8)), Kit.Mul(stone, 0.72f));
+        for (int i = 0; i < 8; i++)
+            ui.Disc(oc + new Vector2(MathF.Cos(i * MathF.PI / 4), MathF.Sin(i * MathF.PI / 4)) * ui.U(3), s1, Kit.Mul(stone, 0.72f));
+        ui.Disc(oc, ui.U(1.5f), Kit.Mul(stone, 0.72f));
         // The door of three orders, the sun over it.
         int dw = ui.U(16), dx = bx - dw / 2;
         RoundArch(dx - ui.U(4), ground, dw + ui.U(8), ui.U(28), Kit.Mul(stone, 0.92f));

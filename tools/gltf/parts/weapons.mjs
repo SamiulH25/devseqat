@@ -899,15 +899,11 @@ export function buildWeapons(root) {
     mesh(lantern, M.trim, [0, 0.10, 0.095]);
   });
 
-  // shield_tarn_kite (Order of the Tarn dark iron-rimmed kite shield with vertical cross ridge)
+  // shield_tarn_kite (Order of the Tarn dark iron-rimmed kite shield; its sun is added in tools/blender/kit.py)
   addPart(root, 'shield_tarn_kite', (mesh) => {
     buildCurvedShield(mesh, [
       [-0.46, 0.01], [-0.26, 0.115], [-0.04, 0.20], [0.18, 0.23], [0.34, 0.21], [0.40, 0.11],
     ], 0.048, 0.022, M.clothDark, M.mail, M.dark);
-    const vBar = shadeVerts(new THREE.BoxGeometry(0.032, 0.72, 0.018), () => 0.95);
-    mesh(vBar, M.steel, [0, -0.02, 0.078]);
-    const hBar = shadeVerts(new THREE.BoxGeometry(0.38, 0.032, 0.018), () => 0.95);
-    mesh(hBar, M.steel, [0, 0.15, 0.072]);
   });
 
   // shield_sun_kalkan (Sunward radiant domed kalkan with brass sun rays)

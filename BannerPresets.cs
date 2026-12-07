@@ -71,8 +71,8 @@ public static class BannerPresets
             D(Cloth, "flame", "tamga", L("sun_wavy", Dark, x: 0.4f, w: 0.98f), L("horse_head", Trim, Cream, x: 0.4f, y: 0.46f, w: 0.68f)).With(d => d.Tails = "two_tails"),
             // Brinemere
             D(Cloth, "great", "wheel", L("base_wavy", Dark), L("base_wavy", Trim, y: 0.64f), L("cog", Trim, Dark, y: 0.46f, w: 0.84f)).With(d => d.Hem = "plain"),
-            // Tarn (the wheel sun in its own white roundel, so the cross does not swallow it)
-            D(Cloth, "gonfalon", "cross_flared", L("cross", Trim), L("circle", Trim, y: 0.45f, w: 0.88f), L("circle", Cloth, y: 0.45f, w: 0.76f), L("ashen_sun", Trim, Cloth, y: 0.45f, w: 0.74f)).With(d => d.Hem = "plain"),
+            // Tarn (the wheel sun in its own white roundel)
+            D(Cloth, "gonfalon", "sun", L("circle", Trim, y: 0.45f, w: 0.88f), L("circle", Cloth, y: 0.45f, w: 0.76f), L("ashen_sun", Trim, Cloth, y: 0.45f, w: 0.74f)).With(d => d.Hem = "plain"),
         };
         return realms[Math.Clamp(p, 0, realms.Length - 1)];
     }

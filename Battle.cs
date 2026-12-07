@@ -40,7 +40,7 @@ public sealed partial class Battle
             "buckler" => 70f,
             "round" or "targe" or "pelta" => 115f,
             "heater" or "kite" or "teardrop" => 155f,
-            "pavise" or "tower" or "scutum" => 220f,
+            "pavise" or "ship_pavise" or "tower" or "scutum" => 220f,
             _ => 130f,
         };
         float tierScale = 1f + 0.14f * Math.Max(0, t.Tier - 1);

@@ -1042,19 +1042,81 @@ def shield_ship_pavise():
     return p
 
 
+def no_bars(p, keep):
+    """The pack's Tarn pieces were made with crosses of steel bars: drop every steel face `keep` refuses."""
+    p.t = [t for t in p.t if t[1] != STEEL or keep(t[0])]
+    return p
+
+
+def sun(p, c, r, rays=8):
+    for i in range(rays):
+        a = i * math.tau / rays
+        w = V(-math.sin(a), math.cos(a), 0) * r * 0.2
+        base = c + V(math.cos(a), math.sin(a), 0) * r * 0.5
+        p.poly([base - w, c + V(math.cos(a), math.sin(a), 0) * r, base + w], 0, GOLD, V(0, 0, 1))
+    disc(p, c + V(0, 0, 0.004), r * 0.42, 0, GOLD, V(0, 0, 1), 0.012, 10)
+
+
+def tarn_kite():
+    return no_bars(Part("shield_tarn_kite"), lambda v: False)
+
+
+def shield_tarn_kite():
+    p = tarn_kite()
+    z = max(v.z for t in p.t for v in t[0]) + 0.006
+    sun(p, V(0, 0.07, z), 0.15)
+    return p
+
+
+def chest_plate_tarn():
+    p = no_bars(Part("chest_plate_tarn"), lambda v: not all(q.z > 0.178 and abs(q.x) < 0.095 for q in v))
+    sun(p, p.on(0, 1.17, True, 0.016), 0.10)
+    return p
+
+
+def helm_austere_greathelm():
+    return no_bars(Part("helm_austere_greathelm"), lambda v: False)
+
+
+def chest_tarn_habit():
+    """The habit's trim cross taken off, a small sun on the breast."""
+    p = Part("chest_tarn_habit")
+    p.t = [t for t in p.t if t[1] != TRIM]
+    c = p.on(0, 1.15, True, 0.018)
+    for i in range(8):
+        a = (i + 0.5) * math.tau / 8
+        side = V(-math.sin(a), math.cos(a), 0) * 0.024
+        base = c + V(math.cos(a) * 0.045, math.sin(a) * 0.045, 0)
+        p.poly([base - side, c + V(math.cos(a) * 0.085, math.sin(a) * 0.085, 0), base + side], TRIM, 1.0, V(0, 0, 1))
+    disc(p, c + V(0, 0, 0.004), 0.058, TRIM, 1.0, V(0, 0, 1), 0.01, 12)
+    return p
+
+
 def helm_sun_slit():
-    """A closed helm whose eye slit is the heart of a gilt sun."""
+    """A closed helm with a gilt sun on the brow, clear of the eye slit (a sun round the slit read as a cross)."""
     p = Part("helm_greathelm")
-    z = max(v.z for t in p.t for v in t[0] if abs(v.x) < 0.05 and abs(v.y) < 0.08) + 0.006
+    p = no_bars(p, lambda v: True)
+    p.t = [t for t in p.t if not (t[1] == BRASS and all(q.z > 0.195 for q in t[0]))]   # the great helm's own brass cross
+    z = max(v.z for t in p.t for v in t[0] if abs(v.x) < 0.05 and abs(v.y) < 0.08) + 0.012
+    c = V(0, 0.145, z)
     for i in range(12):
-        a = i * math.tau / 12
-        long = 0.16 if i % 3 == 0 else 0.12
-        side = a + math.pi / 2
-        base = V(math.cos(a) * 0.055, 0.02 + math.sin(a) * 0.055, z)
-        w = V(math.cos(side), math.sin(side), 0) * 0.018
-        p.poly([base - w, V(math.cos(a) * long, 0.02 + math.sin(a) * long, z), base + w], 0, GOLD, V(0, 0, 1))
-    disc(p, V(0, 0.02, z), 0.062, 0, GOLD, V(0, 0, 1), 0.012, 12)
-    p.poly([V(-0.085, 0.005, z + 0.02), V(0.085, 0.005, z + 0.02), V(0.085, 0.034, z + 0.02), V(-0.085, 0.034, z + 0.02)], DARK, 0.25, V(0, 0, 1))
+        a = (i + 0.5) * math.tau / 12
+        side = V(-math.sin(a), math.cos(a), 0) * 0.018
+        base = c + V(math.cos(a) * 0.05, math.sin(a) * 0.05, 0)
+        p.poly([base - side, c + V(math.cos(a) * 0.095, math.sin(a) * 0.095, 0), base + side], 0, GOLD, V(0, 0, 1))
+    disc(p, c, 0.058, 0, GOLD, V(0, 0, 1), 0.012, 12)
+    return p
+
+
+def emblem_star():
+    """The Tarn sun as worn on a breast: mostly disc, no point straight up or across."""
+    p = Part()
+    for i in range(8):
+        a = (i + 0.5) * math.tau / 8
+        side = V(-math.sin(a), math.cos(a), 0) * 0.05
+        base = V(math.cos(a) * 0.10, math.sin(a) * 0.10, 0)
+        p.poly([base - side, V(math.cos(a) * 0.19, math.sin(a) * 0.19, 0), base + side], TRIM, 1.0, V(0, 0, 1))
+    disc(p, V(0, 0, 0.006), 0.125, TRIM, 1.0, V(0, 0, 1), 0.01, 12)
     return p
 
 
@@ -1083,7 +1145,7 @@ def chest_scapular():
 
 def shield_sun_kite():
     """The order's kite with a great gilt sun for a boss."""
-    p = Part("shield_tarn_kite")
+    p = tarn_kite()
     z = max(v.z for t in p.t for v in t[0]) + 0.006
     for i in range(16):
         a = i * math.tau / 16
@@ -1097,7 +1159,7 @@ def shield_sun_kite():
 
 PEOPLES = [chest_quartered_surcoat, helm_lily_great, shield_notched, chest_half_plate, helm_burgonet, helm_feather_cap, shield_engraved,
            helm_wolf_fur, chest_silk_lamellar, chest_tug_lamellar, helm_veil_pot, chest_boarding_jack, shield_ship_pavise,
-           helm_sun_slit, chest_scapular, shield_sun_kite]
+           helm_sun_slit, chest_scapular, shield_sun_kite, shield_tarn_kite, chest_plate_tarn, helm_austere_greathelm, emblem_star, chest_tarn_habit]
 
 
 PARTS = [*PEOPLES, skirt_scholar, uarm_scholar, farm_scholar, chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_turban, helm_glass_visor, shield_mirror, shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,

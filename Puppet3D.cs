@@ -921,9 +921,9 @@ sealed partial class Puppet3D
         {
             if (Detail == 0 && kit.Quiver.Length > 0)
                 EmitLocal(kit.Quiver, TorsoPoint(new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
-            if (u.HasShield && lm.HasShield && Detail == 0 && look.Shield != "pavise")
+            if (u.HasShield && lm.HasShield && Detail == 0 && look.Shield is not ("pavise" or "ship_pavise"))
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
-            else if (u.HasShield && lm.HasShield && look.Shield == "pavise" && Detail == 0)
+            else if (u.HasShield && lm.HasShield && look.Shield is "pavise" or "ship_pavise" && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.03f, 1.10f, -0.20f)), 180f + twist, u.StuckArrows, true);
 
             if (p.Haul >= 0)
@@ -1210,6 +1210,7 @@ sealed partial class Puppet3D
         Emblem e = chargeOverride >= 0 && chargeOverride < Style.EmblemCount
             ? (Emblem)chargeOverride
             : Style.Sides[Math.Clamp(palIdx, 0, Style.Sides.Length - 1)].Charge;
+        if (e == Emblem.Star && kit.StarSun.Length > 0) return kit.StarSun;
         int idx = (int)e;
         if (idx >= kit.Emblems.Length) idx = e switch
         {

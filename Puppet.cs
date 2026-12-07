@@ -358,7 +358,7 @@ sealed partial class Puppet
     void Crossbow(Unit u, Pose p)
     {
         if (Detail == 0) BillRect(new(-0.1f, 1.15f, -0.2f), curPal.Quiver, false);
-        if (u.Type.HasShield && Detail == 0 && look.Shield != "pavise") PlaneRect(new(0.05f, 1.0f, -0.24f), -Vector3.UnitZ, curLook.Shield);
+        if (u.Type.HasShield && Detail == 0 && look.Shield is not ("pavise" or "ship_pavise")) PlaneRect(new(0.05f, 1.0f, -0.24f), -Vector3.UnitZ, curLook.Shield);
         if (p.Haul >= 0)
         {
             var down = Vector3.Normalize(new Vector3(0, -1, 0.08f)); // the prod and its stirrup at his feet, the butt at his belly

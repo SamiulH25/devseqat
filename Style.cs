@@ -50,7 +50,7 @@ public static class Style
         new("Qadir", new(0, 140, 110), new(0, 80, 64), new(240, 228, 66), Emblem.Sun, new(0, 158, 115)),
         new("Naryn", new(70, 70, 76), new(36, 36, 40), new(230, 159, 0), Emblem.Fess, new(150, 150, 160)),
         new("Brinemere", new(110, 190, 230), new(56, 110, 140), new(30, 30, 40), Emblem.Pale, new(140, 210, 245)),
-        new("Tarn", new(232, 232, 226), new(150, 150, 146), new(20, 20, 24), Emblem.Cross, new(245, 245, 240)),
+        new("Tarn", new(232, 232, 226), new(150, 150, 146), new(20, 20, 24), Emblem.Star, new(245, 245, 240)),
     };
 
     internal static Heraldry[] Standard() => new Heraldry[]
@@ -63,7 +63,7 @@ public static class Style
         new("Qadir", new(206, 128, 40), new(124, 70, 20), new(246, 232, 190), Emblem.Sun, new(244, 160, 70)),
         new("Naryn", new(40, 130, 140), new(20, 74, 80), new(236, 214, 120), Emblem.Fess, new(80, 196, 206)),
         new("Brinemere", new(110, 64, 150), new(62, 34, 90), new(216, 220, 228), Emblem.Pale, new(170, 120, 220)),
-        new("Tarn", new(230, 228, 220), new(150, 146, 140), new(150, 30, 28), Emblem.Cross, new(240, 238, 230)),
+        new("Tarn", new(230, 228, 220), new(150, 146, 140), new(150, 30, 28), Emblem.Star, new(240, 238, 230)),
     };
 
     /// The palette a campaign faction paints with (the Northmarch clans are palette 4; -1 and -2 are free captains and brigands).

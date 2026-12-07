@@ -14,7 +14,7 @@ public partial class Battle
         var w = Weapons.Of(t.Look.Weapon);
         if (t.Mount != null) return w.MountedPassives ?? new[] { "swift", "fearsome" };
         if (w.Passives is { } own && !(w.PassivesUnshielded && t.HasShield))
-            return w.Has("takes_pavise") && t.Look.Shield == "pavise" ? new[] { "pavise", "steady_aim" } : own;
+            return w.Has("takes_pavise") && t.Look.Shield is "pavise" or "ship_pavise" ? new[] { "pavise", "steady_aim" } : own;
         return t.HasShield ? new[] { "locked_shields", "unshakeable" } : new[] { "tireless", "sure_footed" };
     }
 
