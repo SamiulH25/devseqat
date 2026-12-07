@@ -27,15 +27,21 @@ partial class MapScreen
         if (campChar != null) { CompanionPage(); return; }
         var r = Modal(1000, 600, "LORDS AND COMPANIONS");
         int realms = C.S.Factions.Count;
-        // One tab per realm and the household, all inside the panel: a long name shows its last word ("EMIRATES").
-        int tw = Math.Min(ui.U(200), (r.Width - ui.U(40) - realms * ui.U(4)) / (realms + 1)), tx = r.X + (r.Width - (realms + 1) * (tw + ui.U(4)) + ui.U(4)) / 2;
+        // One tab per realm and the household: its shield and whole name, over two lines when it is long.
+        int tw = (r.Width - ui.U(40) - realms * ui.U(4)) / (realms + 1), tx = r.X + ui.U(20);
         for (int i = 0; i <= realms; i++)
         {
+            var tab = new Rectangle(tx + i * (tw + ui.U(4)), r.Y + ui.U(34), tw, ui.U(34));
+            if (ui.Button(tab, "", true, "", charTab == i)) { charTab = i; note = ""; lordPick = null; }
             string label = i < realms ? C.FactionNames[i].ToUpperInvariant() : "YOUR HOUSEHOLD";
-            if (ui.TW(label, 1) > tw - ui.U(8)) label = ui.Fit(label.Split(' ').Last(), tw - ui.U(8));
-            if (ui.Button(new Rectangle(tx + i * (tw + ui.U(4)), r.Y + ui.U(46), tw, ui.U(24)), label, true, "", charTab == i)) { charTab = i; note = ""; }
+            int ix = tab.X + ui.U(5);
+            if (i < realms) { ui.Shield(new Rectangle(ix, tab.Y + ui.U(8), ui.U(15), ui.U(18)), Style.Sides[Style.PaletteOf(i)]); ix += ui.U(19); }
+            var words = ui.Wrap(label, tab.Right - ix - ui.U(4)).Take(2).ToList();
+            for (int k = 0; k < words.Count; k++) ui.TextFit(words[k], ix, tab.Y + (words.Count == 1 ? ui.U(13) : ui.U(7) + k * ui.U(13)), tab.Right - ix - ui.U(4), charTab == i ? Color.White : Style.Text, 1);
         }
-        int x = r.X + ui.U(24), y = r.Y + ui.U(100), colW = (r.Width - ui.U(60)) / 2, rowH = ui.U(64);
+        // A realm's lords leave room on the right for the one picked.
+        int side = charTab < realms ? ui.U(330) : 0;
+        int x = r.X + ui.U(24), y = r.Y + ui.U(100), colW = (r.Width - side - ui.U(60)) / 2, rowH = ui.U(52);
         // Sort the realm's lords by what you came to find: who likes you, or whose host is strongest (docs/archive/PLAYTEST.md PT2e).
         if (charTab < realms && ui.WordTabs(x + ui.U(4), r.Y + ui.U(76), new[] { "FRIENDLIEST FIRST", "STRONGEST FIRST" }, lordSort) is int ls and >= 0) lordSort = ls;
         var lords = C.S.Characters.Where(ch => ch.Kind == "lord" && !ch.Dead && ch.Faction == charTab);
@@ -57,53 +63,87 @@ partial class MapScreen
             Note(r);
             return;
         }
+        if (lordPick == null || !list.Contains(lordPick)) lordPick = list.FirstOrDefault();
         int i2 = 0;
         foreach (var ch in list)
         {
-            int col = i2 % 2, row = i2 / 2;
-            var box = new Rectangle(x + col * (colW + ui.U(12)), y + row * (rowH + ui.U(4)), colW, rowH);
-            if (box.Bottom > r.Bottom - ui.U(60)) break;
-            ui.Rect(box, Color.White * 0.04f);
-            float op = C.OpinionOfYou(ch);
-            var party = ch.PartyId >= 0 ? C.PartyById(ch.PartyId) : null;
-            // His face at the left of the row (docs/archive/LORDS.md LD1); the rest of the row moves over.
-            ui.Face(PortraitPainter.Of(C, ch), new Rectangle(box.X + ui.U(2), box.Y + ui.U(2), ui.U(48), rowH - ui.U(4)));
-            box = new Rectangle(box.X + ui.U(52), box.Y, box.Width - ui.U(52), box.Height);
-            string state = ch.Kind == "lord" && party is { Captive: false, Down: false } ? $"{C.StyleOf(ch).ToUpperInvariant()}, {party.Men} MEN" : ch.Kind == "companion" ? $"{ch.Calling.ToUpperInvariant()} LV {ch.Level}, {ch.Role.ToUpperInvariant()}"
-                : party == null ? "" : party.Captive ? "YOUR PRISONER" : party.Down ? "SCATTERED" : $"{party.Men} MEN, {party.Task.ToUpperInvariant()}";
-            ui.TextFit(ch.Name.ToUpperInvariant(), box.X + ui.U(6), box.Y + ui.U(10), box.Width - ui.U(12), Style.Text, 2);
-            ui.TextR(state, box.Right - ui.U(6), box.Y + ui.U(39), ch.Kind == "companion" && C.S.Hours < ch.WoundedUntil ? Style.Warn : Style.Dim, 1);
-            // The second line: what he thinks of you in a word, and his first trait; house, the rest of his traits and his age
-            // are on hover (the note line), with his memories of you.
-            string rose = C.RoseFrom(ch);
-            // Indifference, the usual state, has no chip: only lords who feel something about you stand out.
-            int cx = box.X + ui.U(6) + (op > -20 && op < 20 ? 0 : ui.Chip(box.X + ui.U(6), box.Y + ui.U(36), Regard(op), OpinionColor(op), "heart") + ui.U(6));
-            string first = rose != "" ? rose : ch.Traits.Count > 0 ? ch.Traits[0].ToUpperInvariant() : "";
-            ui.TextFit(first, cx, box.Y + ui.U(39), box.Right - ui.U(8) - ui.TW(state, 1) - ui.U(8) - cx, rose != "" ? Kit.Gilt : Style.Dim, 1);
-            if (ch.Kind == "lord" && ui.Clicked(box))
-            {
-                if (C.CannotTalk(ch) is string cant) note = cant;
-                else { OpenTalk(ch, PanelKind.Characters); return; }
-            }
-            // A click on a companion opens his page (talk, the company he leads, errands).
-            if (ch.Kind == "companion" && ui.Clicked(box)) { OpenCompanion(ch); return; }
-            if (ui.Hover(box))
-            {
-                var why = C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0}, DAY {m.Day})").ToList();
-                string house = C.HouseOf(ch) is House hs ? hs.Name.ToUpperInvariant() + ", " : "";
-                note = house + (ch.Traits.Count > 0 ? string.Join(", ", ch.Traits).ToUpperInvariant() + ", " : "") + $"AGE {ch.Age}. THINKS {OpinionWord(op)} OF YOU ({op:+0;-0;0})" + (why.Count > 0 ? ": " + string.Join("; ", why) : "");
-                if (ch.Kind == "companion")
-                {
-                    string leads = C.Player.Companies.FirstOrDefault(co => co.Id == ch.CompanyId) is CompanyRecord led ? $"LEADS {led.Name.ToUpperInvariant()}" : "LEADS NO COMPANY";
-                    note = leads + " (CLICK TO TALK OR GIVE WORK). " + CompanionNote(ch) + ". " + note;
-                }
-                else if (C.FamilyLine(ch) is var fam && fam != "") note = fam.ToUpperInvariant() + ". " + note;
-                if (ch.Kind == "lord" && C.CannotTalk(ch) == null) note = "CLICK TO TALK. " + note;
-            }
+            var box = new Rectangle(x + i2 % 2 * (colW + ui.U(12)), y + i2 / 2 * (rowH + ui.U(4)), colW, rowH);
+            if (box.Bottom > r.Bottom - ui.U(20)) break;
+            LordRow(ch, box);
             i2++;
         }
-        if (charTab == realms) Vassals(r, r.Y + ui.U(100) + ((list.Count + 1) / 2) * (rowH + ui.U(4)) + ui.U(12));
+        if (lordPick != null && LordDetail(new Rectangle(r.Right - side - ui.U(12), y, side - ui.U(8), r.Bottom - y - ui.U(20)), lordPick)) return;
         Note(r);
+    }
+
+    Character? lordPick;
+
+    string LordState(Character ch) => C.PartyById(ch.PartyId) is not Party party || ch.PartyId < 0 ? ""
+        : party.Captive ? "YOUR PRISONER" : party.Down ? "SCATTERED" : $"{C.StyleOf(ch).ToUpperInvariant()}, {party.Men} MEN";
+
+    /// His opinion of you as a bar from the middle, with the number.
+    void OpinionBar(Rectangle r, float op)
+    {
+        ui.Rect(r, Color.Black * 0.6f);
+        int mid = r.Center.X, len = (int)(r.Width / 2 * Math.Clamp(Math.Abs(op) / 100f, 0, 1));
+        ui.Rect(new Rectangle(op >= 0 ? mid : mid - len, r.Y, len, r.Height), OpinionColor(op));
+        ui.Rect(new Rectangle(mid, r.Y - ui.U(1), ui.U(1), r.Height + ui.U(2)), Style.Dim);
+        ui.Text($"{op:+0;-0;0}", r.Right + ui.U(5), r.Y - ui.U(2), OpinionColor(op), 1);
+    }
+
+    void LordRow(Character ch, Rectangle box)
+    {
+        bool picked = lordPick == ch, hover = ui.Hover(box);
+        ui.Rect(box, picked ? Kit.Gilt * 0.12f : Color.White * (hover ? 0.08f : 0.04f));
+        if (picked) ui.Frame(box, Kit.Gilt, ui.U(1));
+        ui.Face(PortraitPainter.Of(C, ch), new Rectangle(box.X + ui.U(2), box.Y + ui.U(2), ui.U(40), box.Height - ui.U(4)));
+        int tx = box.X + ui.U(48);
+        var (word, col) = Stance(ch.Faction);
+        int cw = ui.TW(word, 1) + ui.U(14);
+        ui.Chip(box.Right - cw - ui.U(4), box.Y + ui.U(5), word, col);
+        ui.TextFit(ch.Name.ToUpperInvariant(), tx, box.Y + ui.U(8), box.Right - cw - tx - ui.U(10), picked ? Kit.Gilt : Style.Text, 1);
+        ui.TextFit(LordState(ch), tx, box.Y + ui.U(22), box.Right - tx - ui.U(6), Style.Dim, 1);
+        OpinionBar(new Rectangle(tx, box.Y + ui.U(39), box.Width - ui.U(96), ui.U(5)), C.OpinionOfYou(ch));
+        if (ui.Clicked(box)) { lordPick = ch; note = ""; }
+    }
+
+    /// The lord picked: face, house, family, traits, why he thinks so of you, and where he was last. True when the screen changed.
+    bool LordDetail(Rectangle b, Character ch)
+    {
+        ui.Rect(b, Color.Black * 0.22f);
+        ui.Frame(b, Color.White * 0.08f, ui.U(1));
+        int x = b.X + ui.U(10), w = b.Width - ui.U(20), y = b.Y + ui.U(10);
+        ui.Face(PortraitPainter.Of(C, ch), new Rectangle(b.Center.X - ui.U(48), y, ui.U(96), ui.U(120)));
+        y += ui.U(128);
+        foreach (var l in ui.Wrap(ch.Name.ToUpperInvariant(), w).Take(2)) { ui.Text(l, x, y, Kit.Gilt, 1); y += ui.U(13); }
+        float op = C.OpinionOfYou(ch);
+        ui.TextFit($"{LordState(ch)}  ·  AGE {ch.Age}", x, y, w, Style.Text, 1); y += ui.U(16);
+        ui.Text($"{Regard(op)}", x, y, OpinionColor(op), 1); y += ui.U(13);
+        OpinionBar(new Rectangle(x, y + ui.U(3), w - ui.U(40), ui.U(5)), op); y += ui.U(18);
+        void Block(string head, string text, int max)
+        {
+            if (text == "" || y > b.Bottom - ui.U(76)) return;
+            ui.Text(head, x, y, Kit.Gilt, 1); y += ui.U(13);
+            foreach (var l in ui.Wrap(Casing.Sentence(text), w).Take(max)) { if (y > b.Bottom - ui.U(62)) break; ui.Text(l, x, y, Style.Text, 1); y += ui.U(13); }
+            y += ui.U(5);
+        }
+        Block("HOUSE", C.HouseOf(ch) is House hs ? hs.Name.ToUpperInvariant() + "." : "", 1);
+        Block("FAMILY", C.FamilyLine(ch) is var fam && fam != "" ? fam.ToUpperInvariant() + "." : "", 3);
+        Block("TRAITS", ch.Traits.Count > 0 ? string.Join(", ", ch.Traits).ToUpperInvariant() + "." : "", 2);
+        Block("REMEMBERS", string.Join("; ", C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0})")), 5);
+        var party = ch.PartyId >= 0 ? C.PartyById(ch.PartyId) : null;
+        int by = b.Bottom - ui.U(54);
+        if (ui.Button(new Rectangle(x, by, w, ui.U(22)), "TALK"))
+        {
+            if (C.CannotTalk(ch) is string cant) note = cant;
+            else { OpenTalk(ch, PanelKind.Characters); return true; }
+        }
+        if (ui.Button(new Rectangle(x, by + ui.U(26), w, ui.U(22)), "SHOW ON MAP", party is { Down: false, Captive: false }))
+        {
+            focus = party!.Pos; follow = false; spotMark = party.Pos; questMark = null; panel = PanelKind.None;
+            return true;
+        }
+        return false;
     }
 
     /// A companion of your household as a card (docs/archive/COMPANY.md C8): his face, calling and level, the company he leads,
