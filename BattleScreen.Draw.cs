@@ -69,7 +69,7 @@ partial class BattleScreen
                 BeatCaption(tipUi);
                 DrawFirstFight(tipUi);
                 BattleTutorialRibbon(tipUi);
-                Tips.Draw(tipUi, tipUi.U(224)); // above the order panel and its key hints at the bottom right
+                Tips.Draw(tipUi, hud.TipBottom); // above the dock, or the fight view's vitals
                 tipUi.End();
             }
         }

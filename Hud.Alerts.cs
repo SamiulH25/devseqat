@@ -51,7 +51,7 @@ partial class Hud
             y += pillH + gap;
             drawn++;
         }
-        int barkY = (Command || FieldCommand) ? (cards.Count > 0 ? cards[^1].R.Bottom + U(14) : U(14)) : U(14);
+        int barkY = FieldCommand ? (cards.Count > 0 ? cards[^1].R.Bottom + U(14) : U(14)) : U(14);
         int barkRoom = Math.Min(U(260), (W - U(520)) / 2);
         if (barkY < H - U(140)) SpokenLines(barkY, barkRoom);
     }

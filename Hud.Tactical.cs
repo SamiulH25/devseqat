@@ -36,6 +36,20 @@ sealed partial class Hud
     public (Squad? MergeTarget, int InsertIndex) RosterDropAt(Point p, Squad dragged)
     {
         if (cards.Count == 0) return (null, -1);
+        if (dockCards)
+        {
+            if (!Rectangle.Union(cards[0].R, dock).Contains(p)) return (null, -1);
+            for (int ci = 0; ci < cards.Count; ci++)
+            {
+                var (r, s) = cards[ci];
+                if (!r.Contains(p)) continue;
+                if (s == dragged) return (null, -1);
+                float relX = (p.X - r.X) / (float)Math.Max(1, r.Width);
+                if (dragged.PrimaryTroopId.Length > 0 && dragged.PrimaryTroopId == s.PrimaryTroopId && (!Deploying || relX is >= 0.22f and <= 0.78f)) return (s, -1);
+                return Deploying ? (null, relX < 0.5f ? ci : ci + 1) : (null, -1);
+            }
+            return (null, Deploying ? cards.Count : -1);
+        }
         var bounds = new Rectangle(cards[0].R.X - U(12), cards[0].R.Y - U(10), cards[0].R.Width + U(24), cards[^1].R.Bottom - cards[0].R.Y + U(20));
         if (!bounds.Contains(p)) return (null, -1);
         for (int ci = 0; ci < cards.Count; ci++)
@@ -108,9 +122,40 @@ sealed partial class Hud
         _ => "f_line",
     };
 
+    /// The cards lie in the bottom dock (command view); else they stand down the left edge (on horseback).
+    bool dockCards;
+    Rectangle dock;
+
+    /// How far up from the screen's foot a tip must sit to clear what is drawn there.
+    public int TipBottom => !Command ? U(118) : H - Math.Min(dock.IsEmpty ? H : dock.Y, deck.IsEmpty ? H : deck.Y) + U(Deploying ? 44 : 22);
+
+    /// The command view's cards: rows along the bottom between the captain's plate and the order deck.
+    void LayoutRosterDock(int left, int right, int bottom)
+    {
+        bindBadges.Clear();
+        dockCards = true;
+        var mine = Mine;
+        int ch = U(58), gap = U(4), room = Math.Max(U(120), right - left);
+        int per = Math.Max(1, (room + gap) / (U(104) + gap));
+        if (mine.Count <= per) per = Math.Max(1, mine.Count);
+        int rows = Math.Min(3, (mine.Count + per - 1) / per);
+        int cw = Math.Min(U(132), (room - gap * (per - 1)) / Math.Max(1, Math.Min(per, (room + gap) / (U(104) + gap))));
+        int x0 = left + (room - per * (cw + gap) + gap) / 2, y0 = bottom - rows * (ch + gap) + gap;
+        int shown = Math.Min(mine.Count, rows * per);
+        for (int i = 0; i < shown; i++)
+        {
+            var r = new Rectangle(x0 + i % per * (cw + gap), y0 + i / per * (ch + gap), cw, ch);
+            cards.Add((r, mine[i]));
+            bindBadges.Add((new Rectangle(r.X + U(5), r.Y + U(7), U(18), U(15)), mine[i]));
+        }
+        dock = shown == 0 ? Rectangle.Empty : new Rectangle(x0, y0, per * (cw + gap) - gap, bottom - y0);
+        hiddenCards = mine.Count - shown;
+    }
+
     void LayoutRosterLeft(int maxBottom)
     {
         bindBadges.Clear();
+        dockCards = false;
         var mine = Mine;
         float now = Ironfield.Ui.Now;
         float dt = lastRosterTime < 0 ? 1f / 60f : Math.Clamp(now - lastRosterTime, 0.001f, 0.05f);
@@ -214,6 +259,27 @@ sealed partial class Hud
             buttons.Add((new Rectangle(x0 + i * (bs + gap), y0, bs, bh), list[i]));
     }
 
+    /// One card of the dock: its key, arm and head count, its name, what it is doing, strength and morale.
+    void DockCard(int ci, Rectangle r, Squad s, int active, int morale, bool sel, bool lifted, (string Word, Color Col) state)
+    {
+        var coHd = CompanyArms(s);
+        var nb = bindBadges[ci].R;
+        Rect(nb, sel ? new Color(132, 98, 34) : new Color(22, 24, 30));
+        Frame(nb, sel || RebindingSquad == s ? Gold : Kit.GiltDark * 0.7f, U(1));
+        TextC(kit.Fit(RebindingSquad == s ? "?" : BindLabelOf(s, ci), nb.Width - U(2)), nb.Center.X, nb.Y + U(3), sel ? Color.White : Kit.Parchment, 1);
+        kit.Icon(RoleIconOf(s), nb.Right + U(5), r.Y + U(8), active == 0 ? Dim : coHd.Ui, 2);
+        TextR(Deploying ? $"{active}/{Battle.MaxDivisionSize(s)}" : $"{active}", r.Right - U(7), r.Y + U(10), active == 0 ? Dim : Color.White, 1);
+        Text(kit.Fit(shortNameOf(s), r.Width - U(12)), r.X + U(6), r.Y + U(26), sel ? Kit.Parchment : Style.Text, 1);
+        Text(kit.Fit(state.Word, r.Width - U(12)), r.X + U(6), r.Y + U(39), state.Col, 1);
+        int gw = (r.Width - U(16)) / 2, by = r.Bottom - U(6);
+        float men = Math.Clamp(active / (float)Math.Max(1, Deploying ? Battle.MaxDivisionSize(s) : s.StartCount), 0f, 1f);
+        Rect(new Rectangle(r.X + U(6), by, gw, U(3)), Color.Black * 0.72f);
+        Rect(new Rectangle(r.X + U(6), by, (int)(gw * men), U(3)), coHd.Ui);
+        Rect(new Rectangle(r.X + U(10) + gw, by, gw, U(3)), Color.Black * 0.72f);
+        Rect(new Rectangle(r.X + U(10) + gw, by, (int)(gw * (morale / 100f)), U(3)), MoraleColor(morale));
+        if (lifted) Rect(r, Color.Black * 0.55f);
+    }
+
     void DrawRosterLeft()
     {
         if (cards.Count == 0) return;
@@ -249,11 +315,17 @@ sealed partial class Hud
             float ex = cardExpand.GetValueOrDefault(s);
 
             // Recessed placeholder look while this card is lifted and being dragged.
-            if (isDragged)
+            if (isDragged && !dockCards)
             {
                 Rect(r, Color.Black * 0.45f);
                 Frame(r, Gold * 0.45f, U(1));
                 TextC($"MOVING {shortNameOf(s)}...", r.Center.X, r.Y + (r.Height - U(7)) / 2, Dim * 0.85f, 1);
+                continue;
+            }
+
+            if (dockCards)
+            {
+                DockCard(ci, r, s, active, morale, sel, isDragged, isMergeTarget ? (mergeGain > 0 ? ($"MERGE +{mergeGain}", Ok) : ("FULL", Warn)) : (state, sc));
                 continue;
             }
 
@@ -325,7 +397,12 @@ sealed partial class Hud
             Rect(new Rectangle(barX + gw + U(4), barY, (int)(gw * (morale / 100f)), U(3)), MoraleColor(morale));
         }
         // Deployment reorder insertion line between cards.
-        if (Deploying && Dragging != null && drop.MergeTarget == null && drop.InsertIndex >= 0 && cards.Count > 0)
+        if (Deploying && dockCards && Dragging != null && drop.MergeTarget == null && drop.InsertIndex >= 0)
+        {
+            var at = cards[Math.Min(drop.InsertIndex, cards.Count - 1)].R;
+            Rect(new Rectangle(drop.InsertIndex < cards.Count ? at.X - U(3) : at.Right + U(1), at.Y, U(2), at.Height), Gold);
+        }
+        else if (Deploying && Dragging != null && drop.MergeTarget == null && drop.InsertIndex >= 0 && cards.Count > 0)
         {
             int iy = drop.InsertIndex < cards.Count ? cards[drop.InsertIndex].R.Y - U(2) : cards[^1].R.Bottom + U(1);
             int ix = cards[0].R.X, iw = cards[0].R.Width;
@@ -337,7 +414,7 @@ sealed partial class Hud
         {
             var last = cards[^1].R;
             string hint = $"PRESS KEY FOR {RebindingSquad.Name.ToUpperInvariant()} (BKSP RESET, ESC CANCEL)";
-            var hr = new Rectangle(last.X, last.Bottom + U(4), TW(hint, 1) + U(12), U(16));
+            var hr = dockCards ? new Rectangle(dock.X, dock.Y - U(20), TW(hint, 1) + U(12), U(16)) : new Rectangle(last.X, last.Bottom + U(4), TW(hint, 1) + U(12), U(16));
             Panel(hr, Gold);
             Text(hint, hr.X + U(6), hr.Y + U(4), Gold, 1);
         }

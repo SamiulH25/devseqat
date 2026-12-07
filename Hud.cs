@@ -6,7 +6,7 @@ namespace Ironfield;
 /// Orders the player can give, from hotkeys, the order wheel or the command-view buttons.
 public enum Cmd
 {
-    Charge, Engage, AttackMove, Advance, FormHere, Spacing, FallBack, FireAtWill, Hold, Follow, Formation, Merge, Relieve, Split, Rule,
+    Charge, Engage, AttackMove, Advance, FormHere, Spacing, FallBack, FireAtWill, Hold, Follow, Formation, Merge, Relieve, Split, Rule, Shapes,
     // the order deck only (command view): stakes, a cast, and a formation picked outright
     Stakes, Cast, ShapeLine, ShapeWall, ShapeSquare, ShapeWedge, ShapeLoose,
 }
@@ -111,7 +111,7 @@ sealed partial class Hud
         H = vp.Height;
         float baseUi = Settings.UiFor(W, H);
         float maxFit = MathF.Max(0.75f, MathF.Min(W / 1280f, H / 720f) * 0.95f);
-        Ui = Math.Clamp(MathF.Floor(MathF.Min(baseUi * 0.75f, maxFit) * 8f + 0.5f) / 8f, 0.75f, 2.25f);
+        Ui = Math.Clamp(MathF.Floor(MathF.Min(baseUi * 0.875f, maxFit) * 8f + 0.5f) / 8f, 0.75f, 2.25f);
         cards.Clear(); buttons.Clear(); menu.Clear(); speedBtns.Clear(); armChips.Clear();
         pauseBtn = modeBtn = captainBtn = topBar = deck = selectedCard = compactBar = Rectangle.Empty;
         cardBtns.Clear();

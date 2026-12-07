@@ -28,6 +28,7 @@ sealed partial class Hud
         [Cmd.ShapeSquare] = new("SQUARE", "SQUARE", "f_square", null, "NO FLANK TO TURN: STANDS AGAINST HORSE"),
         [Cmd.ShapeWedge] = new("WEDGE", "WEDGE", "f_wedge", null, "A POINT TO BREAK INTO A LINE"),
         [Cmd.ShapeLoose] = new("OPEN ORDER", "OPEN", "f_loose", null, "SPREAD OUT: FEWER ARROWS FIND A MAN"),
+        [Cmd.Shapes] = new("FORMATION", "SHAPE", "f_line", Act.Formation, "CLICK FOR THE SHAPES THEY CAN TAKE"),
         [Cmd.Formation] = new("NEXT FORMATION", "SHAPE", "f_line", Act.Formation, "CYCLE THE FORMATION"),
         [Cmd.FireAtWill] = new("FIRE AT WILL", "FIRE", "arrow", Act.FireAtWill, "LIT: SHOOT FREELY. DARK: HOLD FIRE"),
         [Cmd.Spacing] = new("SPACING", "SPACING", "spread", Act.Spacing, "WIDE OR CLOSE FILES"),
@@ -88,17 +89,12 @@ sealed partial class Hud
         captainBtn = new Rectangle(player.X + U(6), player.Y + U(6), U(54), ph - U(12));
         if (B.Player.Active && !Deploying) modeBtn = new Rectangle(captainBtn.Right + U(8), player.Bottom - U(28), player.Right - captainBtn.Right - U(14), U(22));
 
-        // Left-edge vertical company roster (shared with FieldCommand) above the reserve tray/captain plate.
-        int reserveRows = Math.Max(1, (Math.Min(8, B.ReservesOf(0).Count + B.CallUpsOf(0).Count()) + 1) / 2);
-        int trayH = U(30) + reserveRows * U(18);
-        LayoutRosterLeft(player.Y - trayH - U(12));
-
-        // Bottom-left selected company card beside captain plate when a company is selected.
-        if (Selected.Count > 0) LayoutSelectedCard(player.Right + U(8), H - U(10));
-        else { selectedCard = Rectangle.Empty; cardBtns.Clear(); }
-
         // Bottom right: the order deck, or the chosen sergeant's goals (Hud.Divisions.cs).
         if (Div == null) LayoutOrders();
+        selectedCard = Rectangle.Empty; cardBtns.Clear();
+
+        // Bottom middle: the company cards, between the captain and the orders.
+        LayoutRosterDock(player.Right + U(10), (deck.IsEmpty ? W - U(240) : deck.X) - U(10), H - U(10));
 
         // Top centre: one plate with pause/speeds (in battle) or phase tag (in deployment), heraldic shields + balance tug bar, and clock.
         int leftWing = Deploying ? U(74) : U(96), rightWing = U(74);
@@ -114,7 +110,10 @@ sealed partial class Hud
         }
     }
 
-    readonly List<Cmd> layoutShapes = new(8), layoutMore = new(12);
+    /// The formations are fanned out above the deck (the SHAPE button).
+    public bool ShapesOpen;
+
+    readonly List<Cmd> layoutShapes = new(8), layoutMore = new(12), layoutMove = new(8);
 
     /// The deck's buttons for the companies that listen: orders, the formations any of them can take, and what else fits
     /// (bows get FIRE, longbows STAKES, mages CAST; SPLIT, FOLD IN and RELIEVE come with one, two and exactly two chosen).
@@ -132,6 +131,10 @@ sealed partial class Hud
                 if (s.Units.Count > 0 && Array.IndexOf(s.Shapes(s.Units[0].Type.HasShield), shape) >= 0) { layoutShapes.Add(c); break; }
             }
         }
+        // Only what they can do now is on the deck.
+        layoutShapes.RemoveAll(c => Unlearned(c, who) != null);
+        layoutMove.Clear();
+        foreach (var c in MoveRow) if (Unlearned(c, who) == null) layoutMove.Add(c);
         layoutMore.Clear();
         bool anyShoots = false, anyStakes = false, anySpells = false;
         for (int wi = 0; wi < who.Count; wi++)
@@ -141,6 +144,7 @@ sealed partial class Hud
             if (!anyStakes && s.Units.Count > 0 && s.Units[0].Type.Has("stakes")) anyStakes = true;
             if (!anySpells && s.Spells.Length > 0) anySpells = true;
         }
+        if (layoutShapes.Count > 0) layoutMore.Add(Cmd.Shapes);
         if (anyShoots) layoutMore.Add(Cmd.FireAtWill);
         layoutMore.Add(Cmd.Spacing);
         if (!Deploying) layoutMore.Add(Cmd.Rule);
@@ -152,20 +156,21 @@ sealed partial class Hud
         if (Selected.Count == 2) layoutMore.Add(Cmd.Relieve);
 
         int cols = MoveRow.Length;
-        int rowCount = 1 + (layoutShapes.Count > 0 ? 1 : 0) + (layoutMore.Count + cols - 1) / cols;
+        bool fan = ShapesOpen && layoutShapes.Count > 0;
+        int rowCount = 1 + (fan ? 1 : 0) + (layoutMore.Count + cols - 1) / cols;
         int bs = U(62), bh = U(44), gap = U(4), gw = cols * bs + (cols - 1) * gap;
         int x0 = W - gw - U(18), y0 = H - U(18) - rowCount * (bh + gap) + gap;
         deck = new Rectangle(x0 - U(8), y0 - U(24), gw + U(16), H - U(10) - (y0 - U(24)));
         int r = 0;
-        for (int i = 0; i < MoveRow.Length; i++)
-            buttons.Add((new Rectangle(x0 + i * (bs + gap), y0 + r * (bh + gap), bs, bh), MoveRow[i]));
-        r++;
-        if (layoutShapes.Count > 0)
+        if (fan) // the fan opens above the orders, so those keep their places
         {
             for (int i = 0; i < layoutShapes.Count; i++)
-                buttons.Add((new Rectangle(x0 + i * (bs + gap), y0 + r * (bh + gap), bs, bh), layoutShapes[i]));
+                buttons.Add((new Rectangle(x0 + i * (bs + gap), y0, bs, bh), layoutShapes[i]));
             r++;
         }
+        for (int i = 0; i < layoutMove.Count; i++)
+            buttons.Add((new Rectangle(x0 + i * (bs + gap), y0 + r * (bh + gap), bs, bh), layoutMove[i]));
+        r++;
         for (int i = 0; i < layoutMore.Count; i++)
             buttons.Add((new Rectangle(x0 + (i % cols) * (bs + gap), y0 + (r + i / cols) * (bh + gap), bs, bh), layoutMore[i]));
     }
@@ -372,7 +377,7 @@ sealed partial class Hud
         foreach (var (r, c) in buttons)
         {
             if (!deck.Contains(r.Center)) continue;
-            bool lit = Lit(c, who), hover = r.Contains(Mouse), locked = Unlearned(c, who) != null;
+            bool lit = c == Cmd.Shapes ? ShapesOpen : Lit(c, who), hover = r.Contains(Mouse), locked = Unlearned(c, who) != null;
             if (hover) over = c;
             var info = Info[c];
             var fill = locked ? new Color(24, 24, 28) : lit ? new Color(118, 88, 34) : hover ? new Color(76, 64, 42) : new Color(36, 36, 42);

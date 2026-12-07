@@ -378,10 +378,13 @@ sealed partial class Hud
         if (p.Couched) Pill("spear", "COUCHED", Gold);
     }
 
+    /// Key hints show at the start of a fight and then get out of the way (F1 lists them all).
+    const float HintsFor = 20;
+
     /// Subtle mid-left control hint tag in default combat (hideable in Settings).
     void ControlHints()
     {
-        if (FieldCommand || Deploying || Settings.Current.HideControlHints) return;
+        if (FieldCommand || Deploying || Settings.Current.HideControlHints || B.Time > HintsFor) return;
         int x = U(12), y = H / 2 - U(18);
         void Tag(string key, string label, int ty)
         {
@@ -573,6 +576,7 @@ sealed partial class Hud
 
     void FightHints()
     {
+        if (B.Time > HintsFor) return;
         string s = $"{Ctl.Name(Act.CommandView)} COMMAND   {Ctl.Name(Act.OrderWheel)} ORDERS   {Ctl.Name(Act.Help)} KEYS";
         Rect(new Rectangle(W - U(16) - TW(s, 1), U(5), TW(s, 1) + U(12), U(16)), Color.Black * 0.5f); // a plate: the sky is pale
         Text(s, W - U(10) - TW(s, 1), U(10), Color.White, 1);

@@ -165,6 +165,7 @@ partial class BattleScreen
             case Cmd.Merge: MergeSelected(); break;
             case Cmd.Relieve: RelieveSelected(); break;
             case Cmd.Split: SplitSelected(); break;
+            case Cmd.Shapes: hud.ShapesOpen = !hud.ShapesOpen; break;
             case Cmd.Formation:
             {
                 var list = Targets();

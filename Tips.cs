@@ -38,21 +38,25 @@ static class Tips
         queue.RemoveAt(i);
     }
 
-    /// Draw the current tip docked at the right edge, its bottom `bottom` above the screen's: a narrow card out of the middle of
-    /// the view (docs/archive/PLAYTEST.md PT2a), so it never covers the men or the map you are reading.
+    /// The current tip as a wide, low strip in the middle, its bottom `bottom` above the screen's (above the battle dock or
+    /// the map's company cards), so it covers neither the sides of the view nor its buttons.
     public static void Draw(Ui ui, int bottom)
     {
         if (!Active) return;
-        int w = ui.U(300);
-        var lines = Lines(ui, w - ui.U(24));
-        int h = Height(ui, lines);
-        Card(ui, new Rectangle(ui.W - w - ui.U(10), ui.H - bottom - h, w, h), lines);
+        int w = Math.Min(ui.U(640), ui.W - ui.U(32));
+        var lines = Lines(ui, w - ui.U(150));
+        int h = Math.Max(ui.U(46), lines.Count * ui.U(13) + ui.U(16));
+        var r = new Rectangle((ui.W - w) / 2, ui.H - bottom - h, w, h);
+        ui.Rect(r, Kit.IronDark); // solid: nothing on the field shows through the words
+        ui.Panel(r, Style.Accent);
+        for (int i = 0; i < lines.Count; i++) ui.Text(lines[i], r.X + ui.U(12), r.Y + ui.U(9) + i * ui.U(13), Style.Text, 1);
+        if (ui.Button(new Rectangle(r.Right - ui.U(124), r.Center.Y - ui.U(11), ui.U(112), ui.U(22)), "GOT IT", true, "ENTER")) Dismiss();
     }
 
     /// The tip's text re-wrapped to the card: the line breaks in the text were written for a wide box, so they become spaces.
     static List<string> Lines(Ui ui, int w) => ui.Wrap(queue[Current].Text.ToUpperInvariant().Replace('\n', ' '), w);
 
-    static int Height(Ui ui, List<string> lines) => lines.Count * ui.U(11) + ui.U(46);
+    static int Height(Ui ui, List<string> lines) => lines.Count * ui.U(13) + ui.U(46);
 
     /// Draw the current tip with its top at `top` (over an open panel: at the top of the screen, clear of its buttons).
     public static void DrawAt(Ui ui, int top)
@@ -68,7 +72,7 @@ static class Tips
         ui.Rect(r, Kit.IronDark); // solid: nothing on the field shows through the words
         ui.Panel(r, Style.Accent);
         ui.Text("TIP", r.X + ui.U(12), r.Y + ui.U(8), Style.Accent, 1);
-        for (int i = 0; i < lines.Count; i++) ui.Text(lines[i], r.X + ui.U(12), r.Y + ui.U(21) + i * ui.U(11), Style.Text, 1);
+        for (int i = 0; i < lines.Count; i++) ui.Text(lines[i], r.X + ui.U(12), r.Y + ui.U(23) + i * ui.U(13), Style.Text, 1);
         if (ui.Button(new Rectangle(r.Right - ui.U(110), r.Bottom - ui.U(22), ui.U(100), ui.U(16)), "GOT IT", true, "ENTER")) Dismiss();
     }
 }

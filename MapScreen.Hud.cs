@@ -125,7 +125,7 @@ partial class MapScreen
             if (panel != lastPanel) { lastPanel = panel; panelSince = Ui.Now; }
             // Tips draw last so nothing covers them; over an open panel they sit at the top, clear of its buttons. A tip that was
             // already waiting when the panel opened keeps waiting for the map (only tips about the panel itself show over it).
-            if (panel == PanelKind.None) Tips.Draw(ui, ui.U(228)); // above the book button and minimap
+            if (panel == PanelKind.None) Tips.Draw(ui, ui.U(138)); // above the company strip
             else { TutorialStrip(); if (Tips.Since >= panelSince) Tips.DrawAt(ui, ui.U(6)); }
         }
         finally { ui.End(); }

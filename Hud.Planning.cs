@@ -62,7 +62,7 @@ sealed partial class Hud
         int Width((string Key, string What) k) => TW(k.Key, 1) + TW(k.What, 1) + U(16);
         while (keys.Count > 1 && keys.Sum(Width) + gap * (keys.Count - 1) > room) keys.RemoveAt(keys.Count - 1);
         int total = keys.Sum(Width) + gap * (keys.Count - 1);
-        int x = (left + right - total) / 2, y = H - U(22);
+        int x = (left + right - total) / 2, y = (dock.IsEmpty ? H : dock.Y) - U(20); // above the cards
         foreach (var k in keys)
         {
             int w = Width(k), kw = TW(k.Key, 1) + U(6);

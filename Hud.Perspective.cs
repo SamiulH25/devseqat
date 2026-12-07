@@ -22,6 +22,7 @@ sealed partial class Hud
         if (Deploying || !B.Player.Active || WheelOpen || CapWheelOpen) { return; }
         if (!perspectiveShown) { perspectiveShown = true; perspectiveAt = Ironfield.Ui.Now; perspectiveWhy = ""; }
         float age = Ironfield.Ui.Now - perspectiveAt, glow = Math.Clamp((4.5f - age) / 0.8f, 0, 1);
+        if (age > 5 && B.Time > HintsFor) return; // said once; it comes back when you change the view
         string key = Ctl.First(Act.CameraView);
         const string third = "3RD PERSON", first = "1ST PERSON";
         int h = U(22), kw = Math.Max(U(24), TW(key, 2) + U(12)), seg = TW(third, 1) + U(34), w = kw + seg * 2 + U(8);
@@ -46,7 +47,7 @@ sealed partial class Hud
         if (glow <= 0) return;
         string s = perspectiveWhy != "" ? perspectiveWhy
             : FirstPersonPicked ? $"PRESS {key} OR SCROLL OUT FOR THIRD PERSON" : $"PRESS {key} OR SCROLL ALL THE WAY IN FOR FIRST PERSON";
-        int size = TW(s, 2) < W - U(560) ? 2 : 1, pw = TW(s, size) + U(20), ph = U(10 + 8 * size);
+        int size = 1, pw = TW(s, size) + U(20), ph = U(10 + 8 * size);
         var plate = new Rectangle((W - pw) / 2, y - ph - U(9), pw, ph);
         Rect(plate, new Color(12, 14, 18) * (0.82f * glow));
         Rect(new Rectangle(plate.X, plate.Bottom - U(2), plate.Width, U(2)), Gold * glow);
