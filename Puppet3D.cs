@@ -1844,7 +1844,7 @@ sealed partial class Puppet3D
         ReadOnlySpan<float> gallopP = stackalloc float[] { 0.42f, 0.52f, 0f, 0.1f };
         var stride = Gait.Horse(speed); // as far as the ground it covers, so a planted hoof stays put (Motion.cs)
         float sweep = speed < 0.1f ? 0 : stride.Half * Math.Clamp(speed / 1.2f, 0, 1);
-        const float FrontUpper = 0.40f, FrontLower = 0.41f, HindUpper = 0.43f, HindLower = 0.42f, Sole = 0.02f;
+        const float FrontUpper = 0.36f, FrontLower = 0.35f, HindUpper = 0.41f, HindLower = 0.40f, Sole = 0.02f; // above the fetlock
 
         for (int i = 0; i < 4; i++)
         {
@@ -1872,15 +1872,22 @@ sealed partial class Puppet3D
                 planted = raised <= 0 || sweep <= 0;
                 float lift = sweep <= 0 ? 0 : raised * (front ? 0.11f + 0.18f * gallopK + 0.07f * trotK : 0.08f + 0.10f * gallopK + 0.05f * trotK);
                 hoof = new Vector3(hip.X, Sole + lift, hip.Z + stand + along * sweep / stride.Half);
+                hoof.Y += Footing(hoof);
             }
+            // Three bones, solved from where the hoof is: the pastern rises from it to the fetlock (curling under when the
+            // hoof is off the ground), and the knee or hock is found between the fetlock and the hip.
+            var pastern = new Vector3(0, 0.15f, (front ? -0.035f : -0.075f) - MathF.Max(0, hoof.Y - Sole) * 0.8f);
+            var fetlock = hoof + pastern;
+            var span = fetlock - hip;
+            if (span.Length() > (upper + lower) * 0.995f) { fetlock = hip + Vector3.Normalize(span) * (upper + lower) * 0.995f; hoof = fetlock - pastern; }
             // Standing/planted forelegs lock nearly straight under weight; swinging forelegs fold cleanly at the knee.
-            var knee = Joint(hip, hoof, upper, lower, front);
+            var knee = Joint(hip, fetlock, upper, lower, front);
             if (front && planted && sweep < 0.05f)
-                knee = Vector3.Lerp(hip, hoof, upper / (upper + lower)) + new Vector3(0, 0, 0.015f);
+                knee = Vector3.Lerp(hip, fetlock, upper / (upper + lower)) + new Vector3(0, 0, 0.015f);
             if (Detail == 0)
             {
-                var into = Vector3.Normalize(knee - hoof) * 0.05f; // the cannon starts inside the forearm/gaskin: no gap at the joint
-                EmitBone(kit.HorseLegLow, knee + into, hoof, Vector3.UnitZ);
+                EmitBone(kit.HorseShank, knee, fetlock, Vector3.UnitZ);
+                EmitBone(kit.HorseFoot, fetlock, hoof, Vector3.UnitZ);
                 EmitBone(front ? kit.HorseLegUp : kit.HorseLegHindUp, hip, knee, Vector3.UnitZ, front ? 1.05f : 1.0f);
             }
             else

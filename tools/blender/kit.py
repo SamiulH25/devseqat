@@ -1429,7 +1429,37 @@ def howdah():
     return p
 
 
-BEASTS = [great_body, great_head, great_thigh, great_shin, great_foot, howdah, boar_body, boar_head, boar_thigh, boar_leg, boar_foot, bear_body, bear_head, bear_thigh, bear_shin, bear_foot]
+# ---------- three-part legs for horses, wargs and the rest (the pack's own two-part ones read as stilts) ----------
+
+def horse_shank():
+    p = Part()
+    limb(p, [(-0.08, 0.075, 0.085, 0.0), (0.10, 0.052, 0.062, 0.0), (0.75, 0.044, 0.052, 0.0), (0.96, 0.066, 0.072, 0.0), (1.08, 0.040, 0.044, 0.0)], COAT, 8, 0.80)
+    return p
+
+
+def horse_foot():
+    p = Part()
+    limb(p, [(-0.08, 0.050, 0.055, 0.0), (0.48, 0.043, 0.050, 0.0)], COAT, 8, 0.76)
+    limb(p, [(0.42, 0.058, 0.064, 0.005), (0.66, 0.068, 0.078, 0.015), (1.04, 0.090, 0.104, 0.030)], DARK, 8, 0.9)       # the hoof
+    return p
+
+
+def quad_shank():
+    p = Part()
+    limb(p, [(-0.08, 0.062, 0.072, 0.0), (0.18, 0.044, 0.052, 0.0), (0.80, 0.038, 0.044, 0.0), (0.96, 0.052, 0.056, 0.0), (1.08, 0.032, 0.036, 0.0)], COAT)
+    return p
+
+
+def quad_foot():
+    p = Part()
+    limb(p, [(-0.08, 0.044, 0.048, 0.0), (0.52, 0.040, 0.046, 0.01)], COAT)
+    limb(p, [(0.46, 0.054, 0.062, 0.02), (0.80, 0.068, 0.105, 0.045), (1.04, 0.068, 0.110, 0.050)], MANE)                # the paw
+    for x in (-0.04, 0.0, 0.04):
+        horn(p, [V(x, 0.86, 0.145), V(x * 1.1, 1.04, 0.19)], [0.016, 0.002], DARK, 0.7, 4)
+    return p
+
+
+BEASTS = [horse_shank, horse_foot, quad_shank, quad_foot, great_body, great_head, great_thigh, great_shin, great_foot, howdah, boar_body, boar_head, boar_thigh, boar_leg, boar_foot, bear_body, bear_head, bear_thigh, bear_shin, bear_foot]
 
 
 # ---------- tack for the ridden boar and bear (drawn over the beast's own body and head, in their space) ----------

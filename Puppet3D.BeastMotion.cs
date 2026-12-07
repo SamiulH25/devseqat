@@ -76,6 +76,7 @@ sealed partial class Puppet3D
     {
         var (along, up) = Step(phase, lift);
         var foot = stand + new Vector3(0, up, along);
+        foot.Y += Footing(foot);
         if (k > 0) foot = Vector3.Lerp(foot, reach, k);
         if (bDead > 0) foot = Vector3.Lerp(foot, hip + new Vector3(MathF.Sign(hip.X) * 0.04f, -len * 0.72f, kneeFwd ? -0.1f : 0.14f), bDead);
         var d = foot - hip;
@@ -88,20 +89,29 @@ sealed partial class Puppet3D
     /// A heavy beast's leg in three bones, so it reads as jointed: haunch, shank, foot. A hind leg's knee points forward
     /// and its hock back; a foreleg's elbow points back. `len` is the two upper bones together, longer than they reach.
     void BeastLeg3(MeshKit3D.Vert[] thigh, MeshKit3D.Vert[] shin, MeshKit3D.Vert[] foot, Vector3 hip, Vector3 stand, float phase, float lift, float len, bool hind,
-        byte pat = 0, Vector3 reach = default, float k = 0)
+        byte pat = 0, Vector3 reach = default, float k = 0, float ankleSize = 1)
     {
         var (along, up) = Step(phase, lift);
         var paw = stand + new Vector3(0, up, along);
+        paw.Y += Footing(paw);
         if (k > 0) paw = Vector3.Lerp(paw, reach, k);
         if (bDead > 0) paw = Vector3.Lerp(paw, hip + new Vector3(MathF.Sign(hip.X) * 0.04f, -len * 0.8f, hind ? -0.1f : 0.14f), bDead);
         // The ankle rides above and behind the paw, further back when the foot is off the ground (it curls under).
-        var ankle = paw + new Vector3(0, hind ? 0.22f : 0.17f, (hind ? -0.14f : -0.04f) - up * 0.7f);
+        var ankle = paw + new Vector3(0, (hind ? 0.22f : 0.17f) * ankleSize, (hind ? -0.14f : -0.04f) * ankleSize - up * 0.7f);
         var d = ankle - hip;
-        if (d.Length() > len * 0.99f) { ankle = hip + Vector3.Normalize(d) * len * 0.99f; paw = ankle + new Vector3(0, hind ? -0.22f : -0.17f, hind ? 0.14f : 0.04f); }
+        if (d.Length() > len * 0.99f) { ankle = hip + Vector3.Normalize(d) * len * 0.99f; paw = ankle + new Vector3(0, hind ? -0.22f : -0.17f, hind ? 0.14f : 0.04f) * ankleSize; }
         var knee = Joint(hip, ankle, len * 0.52f, len * 0.5f, hind) + new Vector3(MathF.Sign(hip.X) * 0.02f, 0, 0);
         EmitBone(thigh, hip, knee, Vector3.UnitZ, 1f, pat);
         EmitBone(shin, knee, ankle, Vector3.UnitZ, 1f, pat);
         EmitBone(foot, ankle, paw, Vector3.UnitZ, 1f, pat);
+    }
+
+    /// How much higher (in the frame's own units) the ground is under a foot than under the body, so each is planted on it.
+    float Footing(Vector3 local)
+    {
+        if (Land == null) return 0;
+        var at = W(local);
+        return Math.Clamp((Land.Height(new Vector2(at.X, at.Z)) - Land.Height(new Vector2(origin.X, origin.Z))) / scale, -0.3f, 0.3f);
     }
 
     /// The bob and the rock of a running body, both 0 at rest: up as it gathers, nose up as the hinds drive.

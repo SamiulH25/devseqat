@@ -62,7 +62,7 @@ sealed partial class Puppet3D
             var stand = new Vector3(sd * 0.15f, 0.03f, front ? 0.37f : -0.43f);
             // Coiled, the paws stay where they are; in the spring the fores reach for the foe and the hinds trail.
             var reach = front ? hip + new Vector3(sd * 0.02f, -0.3f, 0.46f) : hip + new Vector3(0, -0.5f, -0.22f);
-            BeastLeg(kit.QuadThigh, kit.QuadShin, hip, stand, QuadPhase(i), 0.13f + 0.1f * bGait.Run, 0.61f, false, MeshKit3D.PatFur, reach, MathF.Min(1, bHit));
+            BeastLeg3(kit.QuadThigh, kit.QuadShank, kit.QuadFoot, hip, stand, QuadPhase(i), 0.13f + 0.1f * bGait.Run, 0.52f, !front, MeshKit3D.PatFur, reach, MathF.Min(1, bHit), 0.75f);
         }
         EmitLocal(kit.WolfBody, On(0, 0, 0), Vector3.UnitX, bU, bF, 1f, 1f, 1f, MeshKit3D.PatFur);
         float head = pitch * 0.4f - bWind * 14f + bHit * 24f + rock * 4f + bDead * 18f;
@@ -206,6 +206,7 @@ sealed partial class Puppet3D
             var (swing, lift) = Step(set ? 0 : 0.5f, 0.2f);
             var hip = new Vector3(sd * 0.14f, y, z + lunge * 0.5f);
             var foot = new Vector3(sd * (0.98f - MathF.Abs(1.5f - pair) * 0.08f), lift, z + (1.5f - pair) * 0.42f + swing);
+            foot.Y += Footing(foot);
             // The fore pair goes up to strike and stabs down into the foe.
             if (pair == 0) foot = Vector3.Lerp(Vector3.Lerp(foot, new Vector3(sd * 0.56f, y + 0.62f, z + 0.5f), bWind), new Vector3(sd * 0.2f, 0.16f, z + 1.02f), MathF.Min(1, bHit));
             else if (pair == 1) foot = Vector3.Lerp(foot, new Vector3(sd * 0.86f, y + 0.22f, z + 0.34f), bWind * 0.65f);
@@ -258,9 +259,11 @@ sealed partial class Puppet3D
 
             var hip = new Vector3(sd * 0.18f, y - 0.06f, -0.22f);
             var (stepAt, stepUp) = Step(sd > 0 ? 0 : 0.5f, 0.14f);
-            var foot = Vector3.Lerp(new Vector3(sd * 0.26f, stepUp, -0.12f + stepAt), new Vector3(sd * 0.22f, y - 0.38f - flapLag * 0.08f, -0.58f), air);
+            var tread = new Vector3(sd * 0.26f, stepUp, -0.12f + stepAt);
+            tread.Y += Footing(tread);
+            var foot = Vector3.Lerp(tread, new Vector3(sd * 0.22f, y - 0.38f - flapLag * 0.08f, -0.58f), air);
             foot = Vector3.Lerp(foot, new Vector3(sd * 0.26f, y - 0.62f, 0.5f), MathF.Min(1, bHit + bWind * 0.5f) * air); // talons first
-            var hock = Vector3.Lerp(hip, foot, 0.50f) + new Vector3(sd * 0.04f, 0.04f, -0.16f);
+            var hock = Joint(hip, foot, 0.47f, 0.47f, false) + new Vector3(sd * 0.04f, 0, 0);
             EmitBone(kit.QuadThigh, hip, hock, Vector3.UnitZ);
             EmitBone(kit.WyvernLeg, hock, foot, Vector3.UnitZ);
         }
@@ -337,10 +340,12 @@ sealed partial class Puppet3D
             EmitLocal(kit.HarpyWing, new(sd * 0.18f, y + 0.18f, 0.02f + z), new Vector3(sd * cr, sr, sweep), new Vector3(-sd * sr, cr, 0), Vector3.UnitZ, MathHelper.Lerp(1.32f, 1.50f, spread), 1f, 1.08f);
             var hip = new Vector3(sd * 0.12f, y - 0.24f, -0.02f + z);
             var (stepAt, stepUp) = Step(sd > 0 ? 0 : 0.5f, 0.14f);
-            var foot = Vector3.Lerp(new Vector3(sd * 0.14f, stepUp, 0.04f + stepAt), new Vector3(sd * 0.15f, y - 0.6f, -0.2f - lag * 0.05f), air);
+            var tread = new Vector3(sd * 0.14f, stepUp, 0.04f + stepAt);
+            tread.Y += Footing(tread);
+            var foot = Vector3.Lerp(tread, new Vector3(sd * 0.15f, y - 0.6f, -0.2f - lag * 0.05f), air);
             foot = Vector3.Lerp(foot, hip + new Vector3(sd * 0.08f, -0.1f, 0.14f), bWind);        // talons drawn up
             foot = Vector3.Lerp(foot, hip + new Vector3(sd * 0.03f, -0.2f, 0.56f), MathF.Min(1, bHit)); // and raked forward
-            var hock = Vector3.Lerp(hip, foot, 0.50f) + new Vector3(sd * 0.02f, 0.02f, -0.12f);
+            var hock = Joint(hip, foot, 0.31f, 0.31f, false) + new Vector3(sd * 0.02f, 0, 0);
             EmitBone(kit.QuadThigh, hip, hock, Vector3.UnitZ);
             EmitBone(kit.WyvernLeg, hock, foot, Vector3.UnitZ);
         }
@@ -376,8 +381,8 @@ sealed partial class Puppet3D
             // In the air the fores are tucked under and the hinds trail; in the blow the talons go out ahead.
             var foreAir = Vector3.Lerp(fore + new Vector3(0, -0.42f, -0.1f), fore + new Vector3(sd * 0.06f, 0.05f, 0.5f), bWind);
             foreAir = Vector3.Lerp(foreAir, fore + new Vector3(0, -0.36f, 0.52f), MathF.Min(1, bHit));
-            BeastLeg(kit.QuadThigh, kit.WyvernLeg, fore, new Vector3(sd * 0.21f, 0.03f, 0.42f), QuadPhase(leg), 0.16f, 0.68f, false, 0, foreAir, MathF.Max(air, MathF.Min(1, bWind + bHit)));
-            BeastLeg(kit.QuadThigh, kit.QuadShin, hind, new Vector3(sd * 0.20f, 0.03f, -0.42f), QuadPhase(leg + 2), 0.14f, 0.68f, false, 0, hind + new Vector3(0, -0.44f, -0.34f), air * (1 - MathF.Min(1, bWind + bHit) * 0.7f));
+            BeastLeg3(kit.QuadThigh, kit.QuadShank, kit.WyvernLeg, fore, new Vector3(sd * 0.21f, 0.03f, 0.42f), QuadPhase(leg), 0.16f, 0.60f, false, 0, foreAir, MathF.Max(air, MathF.Min(1, bWind + bHit)));
+            BeastLeg3(kit.QuadThigh, kit.QuadShank, kit.QuadFoot, hind, new Vector3(sd * 0.20f, 0.03f, -0.42f), QuadPhase(leg + 2), 0.14f, 0.58f, true, 0, hind + new Vector3(0, -0.44f, -0.34f), air * (1 - MathF.Min(1, bWind + bHit) * 0.7f));
         }
         EmitLocal(kit.GriffonBody, On(0, 0, 0), Vector3.UnitX, bU, bF);
         float nod = bHit * 34f - bWind * 6f + pitch * 0.3f, look = Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.35f, -20, 20);
@@ -403,6 +408,7 @@ sealed partial class Puppet3D
             var (along, up) = Step(pair * 0.33f + (sd > 0 ? 0.5f : 0), 0.12f);
             var hip = new Vector3(sd * 0.24f + Sway(pair) * 0.4f, y, at + z);
             var foot = new Vector3(sd * 0.58f, up, at + along);
+            foot.Y += Footing(foot);
             var knee = new Vector3(sd * 0.50f, y + 0.08f + up * 0.6f, at + z * 0.5f + along * 0.5f);
             EmitBone(kit.QuadThigh, hip, knee, Vector3.UnitY);
             EmitBone(kit.WyvernLeg, knee, foot, Vector3.UnitZ);
@@ -453,7 +459,7 @@ sealed partial class Puppet3D
         for (int sd = -1; sd <= 1; sd += 2)
         {
             var stand = new Vector3(sd * 0.20f, 0.02f, 0.04f + (sd == bSide ? -0.12f : 0.12f) * MathF.Min(1, bWind + bHit) + (sd == bSide ? 0 : bHit * 0.2f));
-            BeastLeg(kit.QuadThigh, kit.QuadShin, new Vector3(sd * 0.17f, hipY, -0.04f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.80f, true);
+            BeastLeg3(kit.QuadThigh, kit.QuadShank, kit.QuadFoot, new Vector3(sd * 0.17f, hipY, -0.04f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.68f, true);
         }
         float hunch = 18f + 14f * bGait.Run * bStride + 26f * bHit - 16f * bWind, yaw = (both ? 0 : bSide * (26f * bWind - 30f * bHit)) + step * 7f;
         Vector3 bR = RotY(Vector3.UnitX, yaw), bU = RotY(RotX(Vector3.UnitY, hunch), yaw), bF = RotY(RotX(Vector3.UnitZ, hunch), yaw);
