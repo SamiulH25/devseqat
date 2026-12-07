@@ -148,7 +148,8 @@ A Sonnet reviewer rated the first build 6.5 / 10 from the shots and listed 16 ch
 
 ## Third pass (2026-12-07): the rest of that list
 
-- Battle small text is a fifth larger (HUD font 11.6 -> 13.6). Officer cards, order buttons and spoken lines make room.
+- Battle small text is a fifth larger (HUD font 11.6 -> 13.6). Officer cards, order buttons and spoken lines make room. This is still
+  short of the reviewer's 10 px glyph height at 720p, which would not fit the layouts.
 - In the fight the reserve is a tab at the end of the card dock (count led, reserve, horn); its list opens on hover.
 - The order deck is three groups: fighting (left), marching (top right), the company's business (under it).
 - A battle tip's step is also done by doing what it asks (`Tips.Did`); the deployment tip goes when the battle starts.
@@ -159,4 +160,7 @@ A Sonnet reviewer rated the first build 6.5 / 10 from the shots and listed 16 ch
 - At night a pool of light lies under each place and your company (`NightMarks`; screen-drawn, so it can lie over a tree).
 - Realm names differing between shot sets is not a fault: the UI clip's save predates the 2026-11-22 rename, and a save keeps
   its realm names.
+
+Checked by scripted input: picking a lord, a quest and a career rung; tip steps by ENTER, right click and pause. Not checked by
+real input: hovering the reserve tab (its list was rendered forced open), card drag, SHAPE, 1440p and 4K.
 
