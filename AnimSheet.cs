@@ -9,7 +9,8 @@ namespace Ironfield;
 /// Drawing only: the units here are never in a battle.
 sealed class AnimSheet
 {
-    const int Cols = 12, PixelScale = 2, HalfW = 84, HalfH = 104, CellW = HalfW * PixelScale, CellH = HalfH * PixelScale;
+    static readonly int Cols = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_ANIM_COLS"), out int n) ? n : 12;
+    const int PixelScale = 2, HalfW = 84, HalfH = 104, CellW = HalfW * PixelScale, CellH = HalfH * PixelScale;
 
     readonly GraphicsDevice gd;
     readonly Shading? sh;
@@ -78,8 +79,32 @@ sealed class AnimSheet
         }
     }
 
+    /// Carrying with no foe near, down onto guard as one closes, and back.
+    static Clip Stance(string name, string troop) => new("stance " + name, troop, (u, k) =>
+        u.EnemyDist = 18 - 8 * Ease.InOut(Math.Clamp((k - 0.25f) / 0.15f, 0, 1)) + 8 * Ease.InOut(Math.Clamp((k - 0.72f) / 0.15f, 0, 1)), Span: 4);
+
+    /// Arrows coming in from ahead: the shield goes up, holds, and comes down when they stop.
+    static Clip Under(string name, string troop, float walk = 0) => new("under fire " + name, troop, (u, k) =>
+    {
+        u.EnemyDist = 30; u.Vel = u.Dir * walk;
+        u.Squad ??= new Squad("shot at", 0) { FireSince = 10 + 0.6f, FireUntil = 10 + 3.2f };
+        u.Squad.FireFrom = u.Pos + u.Dir * 40;
+    }, Span: 4);
+
     static readonly Clip[] Clips =
     {
+        Under("sword", "men_at_arms"),
+        Under("axe", "clansmen"),
+        Under("spear", "sun_guard"),
+        Under("marching", "men_at_arms", 1.4f),
+        Stance("sword", "men_at_arms"),
+        Stance("axe", "clansmen"),
+        Stance("spear", "shire_billmen"),
+        Stance("spear and shield", "mounted_yeomen"),
+        Stance("greatsword", "greatswords"),
+        Stance("dane axe", "axemen"),
+        Stance("halberd", "royal_halberdiers"),
+        Stance("pike", "pikemen"),
         new("walk", "men_at_arms", (u, k) => u.Vel = u.Dir * 1.6f),
         new("run", "men_at_arms", (u, k) => u.Vel = u.Dir * 4.6f),
         new("idle", "men_at_arms", (u, k) => { }, Span: 6),

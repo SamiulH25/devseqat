@@ -32,6 +32,10 @@ sealed partial class Puppet
         public float OffReach { get; init; } = 0.88f;
         /// The shoulders turned (degrees, + toward his right); NaN: follow the weapon arm (Puppet.TwistOf).
         public float Twist { get; init; } = float.NaN;
+        /// How far he is set to fight (0..1): shield foot forward, body turned behind it.
+        public float Guard { get; init; }
+        /// How far the shield is raised against arrows coming in (0..1).
+        public float Cover { get; init; }
         /// How much the knee folds as the foot comes through behind (more at a run).
         public float Knees { get; init; } = 0.7f;
     }
@@ -71,11 +75,12 @@ sealed partial class Puppet
         }
         if (grip is Grip.Pole)
         {
+            var level = new Key(30, 18, 14, 0.62f); // underarm beside the shield, the point at the other man
             if (shield)
                 return swing == AttackDir.Overhead
-                    ? (new(20, 80, 0, 0.8f), new(150, -10, 15, 0.55f), new(110, -12, 0, 1)) // overarm over the shield rim, point down
-                    : (new(20, 80, 0, 0.8f), new(15, 5, 20, 0.45f), new(70, -5, 0, 1)); // underarm, drawn back then driven
-            var upright = new Key(30, 80, -20, 0.75f); // both hands on the shaft, point up
+                    ? (level, new(150, -10, 15, 0.55f), new(110, -12, 0, 1)) // overarm over the shield rim, point down
+                    : (level, new(15, 5, 20, 0.45f), new(70, -5, 0, 1)); // underarm, drawn back then driven
+            var upright = new Key(30, 17, -14, 0.62f); // on guard: both hands on the shaft at the hip, the point at his man's chest
             return swing == AttackDir.Overhead
                 ? (upright, new(150, 130, -10, 0.6f), new(75, -8, -10, 1)) // the chop: a halberd or glaive comes down on a helm
                 : swing == AttackDir.Thrust
@@ -91,7 +96,7 @@ sealed partial class Puppet
         }
         if (grip is Grip.Two)
         {
-            var guard = new Key(45, 60, -20, 0.7f); // hands at the belly, the blade up and forward across the body
+            var guard = new Key(42, 44, -18, 0.62f); // hands at the belly, the blade up and forward across the body
             return swing switch
             {
                 AttackDir.Right => (guard, new(115, 115, 85, 0.55f), new(80, -10, -65, 1)), // cocked over the right shoulder, swept across
@@ -100,7 +105,7 @@ sealed partial class Puppet
                 _ => (guard, new(165, 160, -10, 0.55f), new(65, -50, -10, 1)), // raised over the head, brought straight down
             };
         }
-        var idle = new Key(36, 36, 52, 0.80f); // athletic ready carry: elbow slightly bent, blade angled outward & up for crisp silhouette
+        var idle = new Key(46, 46, 50, 0.76f); // on guard: the hand by the hip, the point up and forward, clear of the shield
         return swing switch
         {
             AttackDir.Right => (idle, new(115, 125, 80, 0.55f), new(80, -5, -50, 1)), // the blade cocked by the right ear, then swept across
@@ -108,6 +113,28 @@ sealed partial class Puppet
             AttackDir.Thrust => (idle, new(35, 5, 20, 0.35f), new(92, 0, 0, 1)),      // the hand drawn back to the hip, then driven out
             _ => (idle, new(160, 140, 10, 0.6f), new(72, -38, 0, 1)),                 // raised over the head, brought down
         };
+    }
+
+    /// How a man on foot carries his weapon with no foe near, and whether both hands stay on it. The keys' idle is his guard.
+    internal static (Key Key, bool TwoHand) CarryOf(Grip grip, bool shield) => grip switch
+    {
+        Grip.Pole => (new(22, 87, 6, 0.80f), false),   // stood upright at his side, in one hand
+        Grip.Two => (new(58, 128, 8, 0.46f), false),   // laid back over the right shoulder
+        _ => (new(10, -48, 16, 0.94f), false),         // hanging by the thigh, point down and forward
+    };
+
+    /// 0 at guard (a foe within 12 m), 1 carrying (none within 16 m).
+    static float Carrying(Unit u) => u.Mounted || u.IsPlayer || u.Charging ? 0 : Ease.InOut(Math.Clamp((u.EnemyDist - 12) / 4, 0, 1));
+
+    /// A shield man on foot whose company is being shot at from ahead raises his shield, each in his own moment, and keeps
+    /// it up while the arrows keep coming. Not at blows, and not while he swings.
+    static float CoverOf(Unit u, float now, float phase)
+    {
+        if (u.Squad is not { } s || now >= s.FireUntil || !u.HasShield || u.Mounted || u.IsPlayer || u.Type.Ammo > 0 || u.EnemyDist < 4
+            || u.Action is not (UnitAction.None or UnitAction.Block)) return 0;
+        var to = s.FireFrom - u.Pos;
+        if (Vector2.Dot(to, new Vector2(MathF.Cos(u.ViewFacing), MathF.Sin(u.ViewFacing))) <= 0) return 0;
+        return Ease.InOut(Math.Clamp((now - s.FireSince - phase * 0.5f) / 0.35f, 0, 1)) * Ease.InOut(Math.Clamp((s.FireUntil - now) / 0.6f, 0, 1));
     }
 
     /// Where the weapon points in a pose, and where its cutting edge faces at rest: down and forward, in the plane of the arm.
@@ -240,7 +267,10 @@ sealed partial class Puppet
         bool knife = Weapons.Of(t.Look.Weapon).Has("knife");
         if (knife && !u.Mounted) { idle = new Key(40, 16, 24, 0.62f); leanZ += 9; } // low and forward, the point at the other man
         idle = idle with { Alpha = idle.Alpha + (phase - 0.5f) * 14 + MathF.Sin(now * 0.4f + phase * 11) * 3 }; // each man rests his weapon his own way
-        var arm = idle;
+        float slack = 0; // how far he has let the weapon down from guard into the carry
+        if (u.Action == UnitAction.None && !knife && grip is Grip.One or Grip.Two or Grip.Pole) slack = Carrying(u);
+        var (hold, holdTwo) = CarryOf(grip, t.HasShield);
+        var arm = Lerp(idle, hold, slack);
         bool shield = false;
         float lean = two ? 1.6f : 1; // a two-handed blow throws the whole body into it
         float side = u.Swing switch { AttackDir.Right => 1, AttackDir.Left => -1, _ => 0 };
@@ -395,8 +425,15 @@ sealed partial class Puppet
             }
         }
         if (u.Action == UnitAction.Recover && two) crouch = MathF.Max(crouch, 0.25f); // the weight goes down into a big blow
+        // Set to fight: down at the knees and forward over the front foot. Not on the march, not with a foe far off.
+        float set01 = u.Mounted || t.Size >= 1.5f || u.Action == UnitAction.Stagger ? 0
+            : Ease.InOut(Math.Clamp((16 - u.EnemyDist) / 4, 0, 1)) * Math.Clamp(1 - speed / 1.2f, 0, 1);
+        float cover = CoverOf(u, now, phase);
+        if (cover > 0) { crouch = MathF.Max(crouch, 0.2f * cover); leanZ += 7 * cover; }
+        crouch = MathF.Max(crouch, 0.2f * set01);
+        leanZ += 6 * set01;
         return Life(u, new Pose(leg, arm.Alpha, arm.Pitch, arm.Yaw, shield ? 85 : 15 + leg * 0.4f - swing * 0.6f, shield, false, leanX, leanZ, bob)
-        { TwoHand = two && u.Action != UnitAction.Stagger, Crouch = crouch, Reach = arm.Reach, Knees = knees }, now, phase, moving);
+        { TwoHand = two && u.Action != UnitAction.Stagger && (holdTwo || slack < 0.5f), Crouch = crouch, Reach = arm.Reach, Knees = knees, Guard = set01, Cover = cover }, now, phase, moving);
     }
 
     /// The way of a blow from the top of the windup to its mark: a curve, not a straight line between them. A cut swings out wide

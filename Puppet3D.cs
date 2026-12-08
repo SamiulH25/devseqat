@@ -707,11 +707,11 @@ sealed partial class Puppet3D
                         : isStriking || settle > 0
                             ? MathHelper.Lerp(side < 0 ? 0.06f : -0.10f, side < 0 ? 0.24f : -0.19f, isStriking ? activeProg : settle)
                             : u.Action == UnitAction.Windup
-                                ? (side < 0 ? 0.06f : -0.10f)
+                                ? (side < 0 ? 0.18f : -0.18f)
                                 : u.Action == UnitAction.Block || p.ShieldUp
                                     ? (side < 0 ? 0.12f : -0.10f)
-                                    : (side < 0 ? 0.075f : -0.065f);
-                    float stanceX = side * (HipHalfX + (bracedSpear ? 0.055f : isStriking || u.Action == UnitAction.Block ? 0.034f : 0.016f));
+                                    : MathHelper.Lerp(side < 0 ? 0.075f : -0.065f, side < 0 ? 0.23f : -0.20f, p.Guard);
+                    float stanceX = side * (HipHalfX + (bracedSpear ? 0.055f : isStriking || u.Action == UnitAction.Block ? 0.034f : 0.016f + 0.045f * p.Guard));
                     foot = new Vector3(stanceX, groundY, lungeZ);
                     var kneePole = RotY(new Vector3(side * 0.28f, 0.06f, 1f), pelvisYaw * 0.65f);
                     knee = LegIK(hip, ref foot, kneePole);
@@ -768,6 +768,7 @@ sealed partial class Puppet3D
         float combatTwist = isCrossbow ? 0f : (ranged && p.Aim) ? (24f + 20f * p.Draw) : (ranged || !p.Armed) ? 0f : Puppet.TwistOf(p);
         if (p.TwoHand && u.Action != UnitAction.None) combatTwist = Math.Clamp(combatTwist * 1.28f, -44f, 44f);
         if (p.ShieldUp && u.Action == UnitAction.Block) combatTwist -= 14f;
+        combatTwist += p.Guard * (p.TwoHand ? 16f : 22f); // the left side leads
         twist = combatTwist + ((u.Action == UnitAction.None && !(ranged && p.Aim)) ? gaitTwist : gaitTwist * 0.2f) + seatTwist;
 
         float mountOffsetY = u.Mounted ? -0.14f : -stanceDrop;
@@ -883,7 +884,7 @@ sealed partial class Puppet3D
 
         // 3. Head + Helm + Plume (with turn look-ahead, counter-stabilized pitch, hit recoil snap, and plume whip lag)
         float headYaw = p.Look + Math.Clamp(MathHelper.ToDegrees(turnDelta) * 0.45f, -22f, 22f) + (ranged && p.Aim ? seatTwist : (twist - seatTwist) * 0.4f + seatTwist);
-        float headPitch = -hitRecoil * 18f - stagger * 10f + (p.ShieldUp ? 6f : 0f) - gallopCrouch * 0.45f - spinePitch * 0.25f;
+        float headPitch = -hitRecoil * 18f - stagger * 10f + (p.ShieldUp ? 6f : 0f) + 14f * p.Cover - gallopCrouch * 0.45f - spinePitch * 0.25f;
         headYaw = Moved(MHead, headYaw); headPitch = Moved(MHead + 1, headPitch);
         if (body != null)
         {
@@ -1107,7 +1108,8 @@ sealed partial class Puppet3D
             : shieldArm
                 ? (p.ShieldUp
                     ? TorsoPoint(new Vector3(-0.06f, 1.26f + hitRecoil * 0.06f, 0.35f - hitRecoil * 0.07f))
-                    : TorsoPoint(new Vector3(-0.24f - stagger * 0.10f, 1.07f + p.OffA * 0.002f + MathF.Abs(shieldStrideBob) * 0.35f, 0.19f - shieldStrideBob - hitRecoil * 0.08f)))
+                    : TorsoPoint(Vector3.Lerp(new Vector3(-0.24f - stagger * 0.10f, 1.07f + p.OffA * 0.002f + MathF.Abs(shieldStrideBob) * 0.35f, 0.19f - shieldStrideBob - hitRecoil * 0.08f),
+                        new Vector3(-0.12f, 1.17f, 0.33f - hitRecoil * 0.08f), p.Guard)))
                 : ArmEnd(-1, p.OffA + stagger * 22f, -twist - stagger * 18f, p.OffReach);
         Vector3? offPole = p.TwoHand && p.Armed
             ? RotY(new Vector3(-0.68f, -0.42f, -0.45f), twist * 0.65f)
@@ -1115,6 +1117,7 @@ sealed partial class Puppet3D
                 ? new Vector3(-0.75f, -0.55f, -0.35f)
                 : null;
         if (p.TwoHand && p.Armed) offHand = wHand + wDir * lm.OffHandOffset * (poleForwardGrip ? 1 : -1); // both hands stay on the shaft
+        if (shieldArm && p.Cover > 0) offHand = Vector3.Lerp(offHand, TorsoPoint(new Vector3(-0.07f, 1.47f - hitRecoil * 0.05f, 0.34f)), p.Cover);
         offHand = Moved(MOff, offHand);
         // The shield arm answers a blow of his own: swung out and back as the shoulder drives through (TP3).
         if (shieldArm && !p.ShieldUp && u.Action == UnitAction.Active)
@@ -1229,9 +1232,12 @@ sealed partial class Puppet3D
         {
             Vector3 shPos = p.ShieldUp ? offHand + new Vector3(0.04f, 0.02f, 0.11f) : offHand + new Vector3(-0.03f, 0.00f, 0.06f);
             float idleJitter = !ExactLook && u.Action == UnitAction.None ? (unitIdHash - 0.5f) : 0f;
-            float shYaw = p.ShieldUp ? (14f - hitRecoil * 16f) : (-62f + twist * 0.35f - stagger * 22f + idleJitter * 16f);
+            float shYaw = p.ShieldUp ? (14f - hitRecoil * 16f) : (MathHelper.Lerp(-62f + twist * 0.35f, -16f, p.Guard) - stagger * 22f + idleJitter * 16f);
             float shPitch = p.ShieldUp ? (-12f + hitRecoil * 22f) : (-6f + runFactor * 12f + stagger * 18f + idleJitter * 10f);
             float shRoll = p.ShieldUp ? (8f - hitRecoil * 14f) : (6f - legNorm * 6f * walkFactor - stagger * 16f + idleJitter * 8f);
+            shYaw = MathHelper.Lerp(shYaw, 0f, p.Cover);
+            shPitch = MathHelper.Lerp(shPitch, -34f, p.Cover); // tipped back, to take what comes down
+            shRoll = MathHelper.Lerp(shRoll, 4f, p.Cover);
             shPos = Moved(MShield, shPos); shYaw = Moved(MShield + 3, shYaw); shPitch = Moved(MShield + 4, shPitch); shRoll = Moved(MShield + 5, shRoll);
             EmitShield(lm, palIdx, shPos, shYaw, u.StuckArrows, false, shPitch, shRoll);
         }

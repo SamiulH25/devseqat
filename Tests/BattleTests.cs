@@ -1588,6 +1588,17 @@ public static partial class SelfTest
         Check(heldBack, "the AI keeps an infantry reserve back");
     }
 
+    static void ShieldsLead()
+    {
+        Company C(string id) => new(id, 40, "infantry");
+        var army = new ArmySpec("mix", 1, new List<Company> { C("greatswords"), C("men_at_arms"), C("greatswords"), C("men_at_arms") });
+        var b = new Battle(3, army, army, new BattleOptions());
+        float Ahead(bool shield) => b.SquadsOf(1).Where(s => s.Company != null && s.Units[0].Type.HasShield == shield).Average(s => -s.Center.Y);
+        Check(Ahead(true) > Ahead(false) + 3, "the general draws up his shields in front");
+        for (int i = 0; i < 60 * 12; i++) b.Update(1 / 60f);
+        Check(Ahead(true) > Ahead(false) + 3, $"and they stay in front on the march ({Ahead(true):0} vs {Ahead(false):0})");
+    }
+
     static void HorseDown()
     {
         var b = Battle.Empty(5);

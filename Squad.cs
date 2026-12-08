@@ -153,6 +153,9 @@ public sealed class Squad
     public float Restless;
     /// When one of its men last loosed an arrow (the AI sends bows that have not shot for a while forward).
     public float LoosedAt;
+    /// Arrows or bolts coming in: since when, until when, and from where (shields go up; drawing only).
+    public float FireSince, FireUntil;
+    public Vector2 FireFrom;
     public Grade Grade => Battle.GradeOf(Drill);
     public float Discipline => Drill * Formed;
     /// The enemy company it is closing with or fighting (BattleRanks.cs; the ordered Target, else the nearest).

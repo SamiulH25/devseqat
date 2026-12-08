@@ -122,6 +122,10 @@ public partial class Battle
         // If no foot remain in front, bows become the front row.
         if (front.Count == 0 && bows.Count > 0) { front.AddRange(bows); bows.Clear(); }
 
+        // The general's shield foot makes the first row; foot without shields stands behind it, out of the arrows' way.
+        var behind = new List<Squad>();
+        if (GeneralLed(team) && front.Any(Shielded)) { behind = front.Where(s => !Shielded(s)).ToList(); front.RemoveAll(s => !Shielded(s)); }
+
         // 1. Front row: packed left-to-right with guaranteed LineGap clearance.
         front.Sort((a, b) => LatOf(a).CompareTo(LatOf(b)));
         float totalFront = front.Sum(SquadWidth) + LineGap * Math.Max(0, front.Count - 1);
@@ -137,6 +141,19 @@ public partial class Battle
         plan.LeftEnd = front.Count > 0 ? -totalFront * 0.5f : -10f;
         plan.RightEnd = front.Count > 0 ? totalFront * 0.5f : 10f;
         plan.FootDepth = MathF.Max(4f, maxDepth);
+        if (behind.Count > 0)
+        {
+            behind.Sort((a, b) => LatOf(a).CompareTo(LatOf(b)));
+            float at = -(behind.Sum(SquadWidth) + LineGap * (behind.Count - 1)) * 0.5f, deep = 0f, back = plan.FootDepth + 4f;
+            foreach (var s in behind)
+            {
+                float w = SquadWidth(s);
+                plan.Slots[s] = new Vector2(at + w * 0.5f, -back);
+                at += w + LineGap;
+                deep = MathF.Max(deep, SquadDepth(s));
+            }
+            plan.FootDepth = back + deep;
+        }
 
         // 2. Left wing (spears / left division): strictly past LeftEnd, expanding outward to the left.
         leftWing.Sort((a, b) => LatOf(b).CompareTo(LatOf(a))); // inner-most first

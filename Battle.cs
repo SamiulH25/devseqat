@@ -210,6 +210,13 @@ public sealed partial class Battle
         // Lay out every role's lines first: how wide the centre ends up decides how far out the flanks stand.
         var layout = onField.GroupBy(Ironfield.Armies.RoleOf)
             .ToDictionary(g => g.Key, g => Rows(g.ToList(), g.Key == "infantry" ? MaxLine : MaxLine / 2));
+        // The general draws up his shield foot in front and the rest of his foot behind it.
+        if (GeneralLed(team) && layout.ContainsKey("infantry"))
+        {
+            var foot = onField.Where(c => Ironfield.Armies.RoleOf(c) == "infantry").ToList();
+            var screen = foot.Where(c => Troops.Get(c.Troop).HasShield).ToList();
+            if (screen.Count > 0 && screen.Count < foot.Count) layout["infantry"] = Rows(screen, MaxLine).Concat(Rows(foot.Except(screen).ToList(), MaxLine)).ToList();
+        }
         float Half(string role) => layout.TryGetValue(role, out var rows) ? rows.Max(r => r.Sum(x => x.w) + 4 * (r.Count - 1)) / 2 : 0;
         float Depth(string role) => layout.TryGetValue(role, out var rows) ? rows.Sum(r => r.Max(x => (x.c.Count + x.cols - 1) / x.cols * (x.t.Mount != null ? 3f : 1.3f)) + 5) - 5 : 0;
         float centre = MathF.Max(Half("infantry"), Half("archers")), infDepth = MathF.Max(0, Depth("infantry") - 2.6f);

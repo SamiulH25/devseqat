@@ -395,7 +395,7 @@ public partial class Battle
         int foe = 1 - team;
         var inf = Led(team, "infantry").Where(s => s.Alive > 0).ToList();
         // Keep the smallest of three or more infantry companies back as a reserve, until the line needs it.
-        if (inf.Count >= 3 && reserveSquad[team] == null && !charged[team]) reserveSquad[team] = inf.OrderBy(s => s.Alive).First();
+        if (inf.Count >= 3 && reserveSquad[team] == null && !charged[team]) reserveSquad[team] = inf.OrderBy(s => GeneralLed(team) && Shielded(s)).ThenBy(s => s.Alive).First();
         var reserve = reserveSquad[team];
         if (reserve != null)
         {
@@ -427,6 +427,7 @@ public partial class Battle
         foreach (var s in inf.Concat(spears))
         {
             if (s.Order == Order.Charge || s.Alive == 0) continue;
+            if (!late && inf.Contains(s) && WaitsBehindShields(s, foe)) continue;
             var opp = Opposite(s, foe, dir, side);
             float trigger = (spears.Contains(s) ? 10 : 16) + (s.Company?.Has("Hothead") == true ? 6 : 0) + NatureOf(team).Closes;
             float gap = opp == null ? float.MaxValue : Vector2.Distance(s.Center, opp.Center) - s.Radius - opp.Radius;
@@ -494,6 +495,13 @@ public partial class Battle
             HuntGeneral(); // he hunts you (BattleHunt.cs)
         }
     }
+    bool GeneralLed(int team) => team == 1 || Options.AutoPlayer;
+    static bool Shielded(Squad s) => s.Units.Count > 0 && s.Units[0].Type.HasShield;
+
+    /// Foot without shields stays behind the shield companies until they are at blows, unless the foe is on it first.
+    bool WaitsBehindShields(Squad s, int foe) => GeneralLed(s.Team) && !Shielded(s) && GapTo(s, foe) >= 8
+        && Squads.Where(o => OnLine(o, s.Team) && Shielded(o)).ToList() is { Count: > 0 } screen && !screen.Any(o => o.InContact);
+
     /// How far ahead of their own foot the general lets his bows walk.
     const float BowsAhead = 20;
 
