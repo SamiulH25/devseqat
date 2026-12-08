@@ -10,7 +10,7 @@ namespace Ironfield;
 sealed class AnimSheet
 {
     static readonly int Cols = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_ANIM_COLS"), out int n) ? n : 12;
-    const int PixelScale = 2, HalfW = 84, HalfH = 104, CellW = HalfW * PixelScale, CellH = HalfH * PixelScale;
+    const int PixelScale = 2, HalfW = 230, HalfH = 120, CellW = HalfW * PixelScale, CellH = HalfH * PixelScale;
 
     readonly GraphicsDevice gd;
     readonly Shading? sh;
@@ -123,7 +123,9 @@ sealed class AnimSheet
         Swing("halberd overhead", "royal_halberdiers", AttackDir.Overhead),
         Swing("halberd thrust", "royal_halberdiers", AttackDir.Thrust),
         Swing("pike thrust", "pikemen", AttackDir.Thrust),
-        Swing("spear+shield", "shire_billmen", AttackDir.Thrust),
+        Swing("two-hand spear thrust", "shire_billmen", AttackDir.Thrust),
+        Swing("spear+shield thrust", "sun_guard", AttackDir.Thrust),
+        Swing("spear+shield overarm", "sun_guard", AttackDir.Overhead),
         new("block", "men_at_arms", (u, k) => { u.Action = k < 0.5f ? UnitAction.Block : UnitAction.Stagger; u.HitFlash = k >= 0.5f ? 0.15f * (1 - (k - 0.5f) * 2) : 0; }),
         new("bow", "commons_bowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20; if (k > 0.75f) { u.Action = UnitAction.Recover; u.ActionTimer = 0.25f * (1 - (k - 0.75f) * 4); } else u.Cooldown = 1.1f * (1 - k / 0.75f); }),
         new("crossbow", "crossbowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20;

@@ -102,14 +102,14 @@ sealed partial class Puppet
                 AttackDir.Right => (guard, new(115, 115, 85, 0.55f), new(80, -10, -65, 1)), // cocked over the right shoulder, swept across
                 AttackDir.Left => (guard, new(120, 115, -75, 0.55f), new(80, -10, 60, 1)),
                 AttackDir.Thrust => (guard, new(40, 5, 15, 0.4f), new(90, -3, -5, 1)),
-                _ => (guard, new(165, 160, -10, 0.55f), new(65, -50, -10, 1)), // raised over the head, brought straight down
+                _ => (guard, new(165, 160, -10, 0.55f), new(68, -28, -10, 1)), // raised over the head, brought straight down
             };
         }
         var idle = new Key(46, 46, 50, 0.76f); // on guard: the hand by the hip, the point up and forward, clear of the shield
         return swing switch
         {
-            AttackDir.Right => (idle, new(115, 125, 80, 0.55f), new(80, -5, -50, 1)), // the blade cocked by the right ear, then swept across
-            AttackDir.Left => (idle, new(115, 120, -70, 0.5f), new(85, 0, 50, 1)),    // drawn back over the left shoulder, a backhand
+            AttackDir.Right => (idle, new(115, 125, 80, 0.55f), new(74, -22, -50, 1)), // the blade cocked by the right ear, then swept across
+            AttackDir.Left => (idle, new(115, 120, -70, 0.5f), new(78, -18, 50, 1)),   // drawn back over the left shoulder, a backhand
             AttackDir.Thrust => (idle, new(35, 5, 20, 0.35f), new(92, 0, 0, 1)),      // the hand drawn back to the hip, then driven out
             _ => (idle, new(160, 140, 10, 0.6f), new(72, -38, 0, 1)),                 // raised over the head, brought down
         };
@@ -280,6 +280,7 @@ sealed partial class Puppet
             arm = Arc(Told(raise, u.Swing), strike, u.Swing, f, u.IsPlayer);
             leanZ += MathHelper.Lerp(WindLean(u.Swing) * 1.12f, 16f, f) * lean;
             leanX += MathHelper.Lerp(two ? 12.3f : 7.3f, two ? -10f : -5.5f, f) * side;
+            if (u.Swing == AttackDir.Overhead) arm = arm with { Pitch = MathF.Max(arm.Pitch, strike.Pitch - 6) }; // not into the ground
         }
         switch (u.Action)
         {
@@ -319,7 +320,8 @@ sealed partial class Puppet
                     if (k < carry) Swung(MathHelper.Lerp(replay ? 0 : met, 1.14f, Ease.Out(k / carry)));
                     else
                     {
-                        float back = Ease.InOut((k - carry) / (1 - carry));
+                        float t01 = (k - carry) / (1 - carry);
+                        float back = 0.5f * t01 + 0.5f * Ease.InOut(t01); // under way at once: no frozen finish
                         float zx = leanX, zz = leanZ;
                         Swung(1.14f);
                         arm = Lerp(arm, idle, back);
@@ -442,7 +444,7 @@ sealed partial class Puppet
     static Key Arc(Key from, Key to, AttackDir swing, float f, bool captain)
     {
         var k = Lerp(from, to, f);
-        float bow = captain ? 4 * Math.Clamp(f, 0, 1) * (1 - Math.Clamp(f, 0, 1)) : 0; // 0 at both ends, 1 half way
+        float bow = (captain ? 4 : 0) * Math.Clamp(f, 0, 1) * (1 - Math.Clamp(f, 0, 1)); // 0 at both ends, 1 half way
         return swing switch
         {
             AttackDir.Thrust => k with { Alpha = k.Alpha - 6 * bow },

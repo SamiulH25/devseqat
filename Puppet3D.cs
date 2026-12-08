@@ -655,6 +655,12 @@ sealed partial class Puppet3D
         float pelvisYaw = !u.Mounted ? travelPelvis + combatPelvis - legNorm * (5.5f + 5.0f * runFactor) * (1f - 0.35f * MathF.Abs(travelX) * dirBlend) : 0f;
         float idleWeightShift = body != null ? weight * 0.062f * still : idleBreathOn ? MathF.Sin(Now * 0.55f + phase * MathF.Tau) * 0.014f + 0.012f : 0f;
         float hipShiftX = !u.Mounted ? legNorm * (0.016f + 0.014f * runFactor) + idleWeightShift : 0f;
+        // A thrust is driven with the whole body: drawn back over the rear foot, then thrown forward over the front one.
+        float lunge = u.Mounted || u.Swing != AttackDir.Thrust || ranged ? 0f
+            : isStriking ? MathHelper.Lerp(-0.6f, 1f, activeProg)
+            : u.Action == UnitAction.Windup ? -0.6f * Ease.InOut(Motion.WoundUp(u))
+            : settle;
+        float hipShiftZ = lunge * 0.15f;
         float stanceDrop = !u.Mounted && !p.Kneel ? (isStriking ? MathHelper.Lerp(0.034f, 0.075f, activeProg) : settle > 0 ? MathHelper.Lerp(0.024f, 0.075f, settle) : u.Action == UnitAction.Block ? 0.046f : u.Action == UnitAction.Windup ? MathHelper.Lerp(0.024f, 0.034f, Motion.WoundUp(u)) : 0.024f * (1f - dirBlend)) : 0f;
         if (!u.Mounted)
         {
@@ -672,7 +678,7 @@ sealed partial class Puppet3D
             for (int side = -1; side <= 1; side += 2)
             {
                 float legSign = legNorm * side;
-                var hip = RotY(new Vector3(side * HipHalfX, HipY - stanceDrop + legSign * 0.014f * walkFactor, 0), pelvisYaw) + new Vector3(hipShiftX, 0, 0);
+                var hip = RotY(new Vector3(side * HipHalfX, HipY - stanceDrop + legSign * 0.014f * walkFactor, 0), pelvisYaw) + new Vector3(hipShiftX, 0, hipShiftZ);
                 Vector3 knee, foot, toeFwd;
                 if (useProcedural)
                 {
@@ -702,17 +708,23 @@ sealed partial class Puppet3D
                 else if (!p.Kneel && u.Action != UnitAction.Stagger && p.Crouch < 0.35f)
                 {
                     // Grounded athletic stance (contrapposto idle, combat lunge, or shield brace) solved via LegIK so feet stay flat!
+                    // The blow is a step: the front foot draws in as he winds up, drives out past his guard, and comes home.
+                    float restZ = MathHelper.Lerp(side < 0 ? 0.075f : -0.065f, side < 0 ? 0.23f : -0.20f, p.Guard);
+                    float coilZ = side < 0 ? 0.11f : -0.20f, stepZ = side < 0 ? 0.43f : -0.22f;
                     float lungeZ = bracedSpear
                         ? (side < 0 ? 0.26f : -0.24f)
-                        : isStriking || settle > 0
-                            ? MathHelper.Lerp(side < 0 ? 0.06f : -0.10f, side < 0 ? 0.24f : -0.19f, isStriking ? activeProg : settle)
-                            : u.Action == UnitAction.Windup
-                                ? (side < 0 ? 0.18f : -0.18f)
-                                : u.Action == UnitAction.Block || p.ShieldUp
-                                    ? (side < 0 ? 0.12f : -0.10f)
-                                    : MathHelper.Lerp(side < 0 ? 0.075f : -0.065f, side < 0 ? 0.23f : -0.20f, p.Guard);
+                        : isStriking
+                            ? MathHelper.Lerp(coilZ, stepZ, activeProg)
+                            : settle > 0
+                                ? MathHelper.Lerp(restZ, stepZ, settle)
+                                : u.Action == UnitAction.Windup
+                                    ? MathHelper.Lerp(restZ, coilZ, Ease.InOut(Motion.WoundUp(u)))
+                                    : u.Action == UnitAction.Block || p.ShieldUp
+                                        ? (side < 0 ? 0.12f : -0.10f)
+                                        : restZ;
                     float stanceX = side * (HipHalfX + (bracedSpear ? 0.055f : isStriking || u.Action == UnitAction.Block ? 0.034f : 0.016f + 0.045f * p.Guard));
-                    foot = new Vector3(stanceX, groundY, lungeZ);
+                    float step = side < 0 && isStriking ? MathF.Sin(activeProg * MathF.PI) * 0.09f : 0f; // lifted as it goes
+                    foot = new Vector3(stanceX, groundY + step, lungeZ);
                     var kneePole = RotY(new Vector3(side * 0.28f, 0.06f, 1f), pelvisYaw * 0.65f);
                     knee = LegIK(hip, ref foot, kneePole);
                     toeFwd = RotY(new Vector3(side * (side < 0 ? 0.16f : 0.34f), 0f, 1f), pelvisYaw * 0.45f);
@@ -784,13 +796,13 @@ sealed partial class Puppet3D
         float hipBlendYaw = MathHelper.Lerp(Moved(MPelvis, pelvisYaw), twist, 0.40f);
         Basis(hipBlendYaw, spinePitch * 0.35f, spineRoll * 0.35f, out var pelR, out var pelU, out var pelF);
 
-        Vector3 waistPivot = new(hipShiftX * 0.75f, WaistY + mountOffsetY + breath * 0.008f, u.Mounted ? -0.14f : 0f);
+        Vector3 waistPivot = new(hipShiftX * 0.75f, WaistY + mountOffsetY + breath * 0.008f, u.Mounted ? -0.14f : hipShiftZ);
         waistPivot = Moved(MWaist, waistPivot);
         float waistInMesh = (WaistY - TorsoLiftY) / TorsoScaleY;
         Vector3 torsoOrigin = waistPivot - tU * (waistInMesh * TorsoScaleY);
         Vector3 pelvisOrigin = waistPivot - pelU * (waistInMesh * TorsoScaleY);
         Vector3 TorsoPoint(Vector3 local) => waistPivot + tR * local.X + tU * (local.Y - WaistY) + tF * local.Z;
-        Vector3 torsoPos = new(hipShiftX * 0.75f, mountOffsetY + breath * 0.008f, u.Mounted ? -0.14f : 0f);
+        Vector3 torsoPos = new(hipShiftX * 0.75f, mountOffsetY + breath * 0.008f, u.Mounted ? -0.14f : hipShiftZ);
         float syB = TorsoScaleY * (1f + breath * 0.012f), szB = TorsoScaleZ * (1f + breath * 0.018f);
         var chestMesh = lm.Chest;
         var skirtMesh = lm.Skirt;
@@ -1181,7 +1193,7 @@ sealed partial class Puppet3D
             // The edge faces the way the blow travels (Puppet.EdgeOf), so a cut never lands with the flat.
             Vector3 edgeHint = MovedDir(MEdge, Puppet.EdgeOf(u, p, phase, lm.BladeReach));
             Bloodied(body?.BladeGore ?? 0);
-            EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
+            EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : grip == Grip.Pole ? wHand + wDir * (lunge * 0.3f) : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
             // Each people's mages carry their own sign on the staff.
             if (u.Type.Class == UnitClass.Caster && kit.Deep.TryGetValue("focus_" + u.Type.Culture, out var focus))
                 EmitWeapon(focus, wHand, wDir, edgeHint, lm.WeaponEdgeZ);

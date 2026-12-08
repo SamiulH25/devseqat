@@ -16,8 +16,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **AnimBank** (class, L8): AnimBank:12, TryGet:16, TryLoad:19, Load:33, ReadStr:73
 - **AnimClip** (class, L80): AnimClip:93, BoneOf:101, SampleNormalized:104
 
-## AnimSheet.cs (541 lines)
-- **AnimSheet** (class, L10): AnimSheet:25, Clip:42, Swing:45, Dies:61, Goes:67, Beasts:69, Stance:83, Under:87, ShowcaseItem:142, WriteArmorShowcase:237, WriteFaceShowcase:260, RenderGrid:291, Write:354, Render:365, MakeUnit:428, Skinned:456, Draw3D:458, Cell3D:467, Cell2D:501, Ground:522
+## AnimSheet.cs (543 lines)
+- **AnimSheet** (class, L10): AnimSheet:25, Clip:42, Swing:45, Dies:61, Goes:67, Beasts:69, Stance:83, Under:87, ShowcaseItem:144, WriteArmorShowcase:239, WriteFaceShowcase:262, RenderGrid:293, Write:356, Render:367, MakeUnit:430, Skinned:458, Draw3D:460, Cell3D:469, Cell2D:503, Ground:524
 
 ## Architecture.cs (128 lines)
 - **HouseKind** (enum, L6): windows:9, roof:10, roof:12, roof:13, eaves:14, street:15, posts:16, tent:17, tent:18
@@ -1487,8 +1487,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Puppet3D.Beasts.cs (709 lines)
 - **Puppet3D** (class, L7): DrawBeast3D:9, DrawWolfUnit3D:32, DrawWolfRig:50, BeastSize:90, BeastHalf:91, DrawBeastMount3D:94, GreatRig:125, DrawBear3D:145, BearRig:157, DrawSpider3D:196, Alive:240, DrawWyvern3D:242, DrawBoar3D:305, BoarRig:316, DrawHarpy3D:340, DrawGriffon3D:372, DrawBasilisk3D:409, DrawSandWurm3D:443, DrawWerewolf3D:465, DrawBrute3D:509, DrawGrubber3D:630, DrawRigged3D:641, DrawRigCorpse:679, EmitRig:700
 
-## Puppet3D.cs (2212 lines)
-- **Puppet3D** (class, L12): BuildOf:31, HeadLift:63, HeadSize:64, Moved:73, Moved:74, MovedDir:75, At:81, Bloodied:87, Unbloodied:97, PoseKind:106, BuildPatAlpha:113, Puppet3D:132, BeginCamera:138, Rad:145, Frame:147, WorldFrame:156, Lean:165, W:174, WDir:185, EmitLocal:200, EmitBone:283, NoteLimb:300, EmitDir:323, EmitWeapon:335, RotX:360, RotZ:366, RotY:372, Elbow:378, LegIK:393, Sink:415, TryDraw:424, DrawMan:440, EmblemOf:1248, EmitSlashArc:1270, EmitShield:1343, DrawFallen3D:1408, DrawRagdoll3D:1572, EmitPauldron:1723, DrawMissile:1749, HorseScale:1773, Joint:1786, DrawHorse3D:1800, DrawLooseHorse:1951, LookMeshesOf:1965, DrawProp:1968, DrawDeadHorse:1981, Bench:2025, DrawModelProto:2090, BuildModelProtoMesh:2099
+## Puppet3D.cs (2224 lines)
+- **Puppet3D** (class, L12): BuildOf:31, HeadLift:63, HeadSize:64, Moved:73, Moved:74, MovedDir:75, At:81, Bloodied:87, Unbloodied:97, PoseKind:106, BuildPatAlpha:113, Puppet3D:132, BeginCamera:138, Rad:145, Frame:147, WorldFrame:156, Lean:165, W:174, WDir:185, EmitLocal:200, EmitBone:283, NoteLimb:300, EmitDir:323, EmitWeapon:335, RotX:360, RotZ:366, RotY:372, Elbow:378, LegIK:393, Sink:415, TryDraw:424, DrawMan:440, EmblemOf:1260, EmitSlashArc:1282, EmitShield:1355, DrawFallen3D:1420, DrawRagdoll3D:1584, EmitPauldron:1735, DrawMissile:1761, HorseScale:1785, Joint:1798, DrawHorse3D:1812, DrawLooseHorse:1963, LookMeshesOf:1977, DrawProp:1980, DrawDeadHorse:1993, Bench:2037, DrawModelProto:2102, BuildModelProtoMesh:2111
 
 ## Puppet3D.FirstPerson.cs (274 lines)
 - **Puppet3D** (class, L6): DrawFirstPerson:27, EmitBentBow:121, BowSpan:165, Unstrung:171, Buckler:185, BladeTrail:211, Quad:234, Cord:244, Reins:256
@@ -1499,8 +1499,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## PuppetBeasts.cs (176 lines)
 - **Puppet** (class, L8): OtherBeast:11, Rearing:23, SpiderBody:27, BearBody:58, WyvernBody:86, WebOn:123, SheetRect:133, OtherBeastCorpse:136
 
-## PuppetPoses.cs (573 lines)
-- **Puppet** (class, L7): Pose:11, Key:44, Lerp:46, TwistOf:50, TwoHanded:53, static:58, static:119, Carrying:127, CoverOf:131, WeaponDirOf:141, RestEdge:142, ArmPlane:144, SwingEdge:152, EdgeOf:166, PoseOf:190, Arc:442, Told:455, WindLean:463, Idle:466, static:471, Life:482, FrontOfShooters:496, CrossbowPose:501, ThrowPose:523, CastPose:549
+## PuppetPoses.cs (575 lines)
+- **Puppet** (class, L7): Pose:11, Key:44, Lerp:46, TwistOf:50, TwoHanded:53, static:58, static:119, Carrying:127, CoverOf:131, WeaponDirOf:141, RestEdge:142, ArmPlane:144, SwingEdge:152, EdgeOf:166, PoseOf:190, Arc:444, Told:457, WindLean:465, Idle:468, static:473, Life:484, FrontOfShooters:498, CrossbowPose:503, ThrowPose:525, CastPose:551
 
 ## QuickBattleConfig.cs (558 lines)
 - **QuickBattleMode** (enum, L6)
