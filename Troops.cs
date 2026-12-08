@@ -134,7 +134,7 @@ public static class Troops
     }
 
     /// The Skar are born big (`bulk` on their troops in troops.json, and a captain born among them).
-    public const float SkarBulk = 1.35f;
+    public const float SkarBulk = 1.5f;
 
     public static void Grow(UnitType t, float bulk)
     {

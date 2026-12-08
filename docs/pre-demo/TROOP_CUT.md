@@ -17,7 +17,8 @@ Status: built. Monster roster, mages and aura knights are a separate plan, still
   (hillborn), Northern taiga (woodwise), Southern dune (sandborn), League fen (fenborn), Steppe salt (ironclad), Order
   warden (holdfast). The others recruit their parent culture's troops; the map keeps their names and places.
 - Skar: no horses. Six cavalry troops ride war boars (III and below) and war bears (IV and up). Every Skar man but the
-  mages has `bulk` 1.35: more life and damage, a bigger body, 1.35 places in a company, 1.3 times the cost.
+  mages has `bulk` 1.5 (1.35 until 2026-12-08): more life and damage, a bigger body, 1.5 places in a company, about
+  1.45 times the cost.
   A captain born in the Skarlands (the homeland chosen) gets the same life, damage and size (`Troops.Grow`).
 - Qadir: the Collegium of Qadir, scholar-engineers. Fire, glass, camels and a paid household guard; no religion. Ids
   keep their old words (`ghazis`, `mamluk_foot`) so saves and tests hold; only the shown names changed.
