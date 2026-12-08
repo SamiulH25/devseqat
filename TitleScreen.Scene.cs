@@ -242,6 +242,7 @@ sealed partial class TitleScreen
     /// `pan` slides the eye to the right by that many pixels on the near ridge (the loading screen drifts along the march).
     void Scene(float pan = 0)
     {
+        if (Vista()) return; // the painted dusk below serves only a machine without the 3D picture
         u = Math.Max(1, U(1));
         lean = Ui.Instant ? 0 : (ms.X / (float)Math.Max(1, ui.W) - 0.5f) * Q(18) + pan;
         ResolveSceneState(Saves.Latest()?.Meta);

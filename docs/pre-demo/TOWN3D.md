@@ -124,3 +124,7 @@ Frame cost not measured on real hardware.
 pack by its first two bytes. Each commit stores it again. Load time and memory in the game are not measured. A build takes
 about two minutes headless, mostly shadow baking (over the limit of a live Blender MCP call). If it grows too much: index
 the vertices, or one pack a people, loaded when first seen.
+
+## Sky
+
+Town and camp share `MapScreen.PaintedSky` over `SkyPainter` (textures rebuilt only when the brief changes: hour, haze, size, place). The bottom row of the backdrop must stay `Sky.Horizon`, which the 3D haze fades into. The old `Clouds`/`Orb` code now serves only the painted-street fallback.

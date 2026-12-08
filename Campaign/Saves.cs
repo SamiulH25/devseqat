@@ -18,6 +18,8 @@ public sealed class SaveMeta
     public float Hour = 19.2f, Rain;
     public string Biome = "Plains", Place = "";
     public bool Winter, Mounted = true;
+    /// The peoples the title paints: whose kingdom the company stands in, and whose men follow you.
+    public string LandPeople = "azure", MenPeople = "azure";
     public int Infantry, Archers, Cavalry, Mages;
     /// When it was written (UTC). Wall-clock time is fine here: it never reaches the campaign's dice.
     public DateTime Saved;
@@ -46,6 +48,8 @@ public sealed class SaveMeta
                     }
                 }
         string biome = "Plains", place = "";
+        string? Of(int faction) => faction >= 0 && faction < Factions.All.Count && (faction >= s.Factions.Count || !s.Factions[faction].Founded) ? Factions.All[faction].Culture : null;
+        string? landPeople = null;
         if (player != null)
         {
             if (s.Settlements.Count > 0)
@@ -54,6 +58,7 @@ public sealed class SaveMeta
                 if (near != null)
                 {
                     place = near.Name.ToUpperInvariant();
+                    landPeople = Of(near.Faction) ?? (near.Culture != "" ? near.Culture : null);
                     biome = near.Culture switch
                     {
                         "northern" or "northern_fjord" or "northern_taiga" => "Highlands",
@@ -100,6 +105,8 @@ public sealed class SaveMeta
             Place = place,
             Winter = season == 3 || biome is "Snow" or "Tundra",
             Mounted = s.Captain.Kit.Horse != "",
+            LandPeople = landPeople ?? "azure",
+            MenPeople = Of(f) ?? Of(s.Captain.Homeland) ?? landPeople ?? "azure",
             Infantry = inf,
             Archers = arch,
             Cavalry = cav,

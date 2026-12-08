@@ -20,7 +20,7 @@ partial class MapScreen
     /// Sheep and hens about their home spot; each is a model with an upright and a head-down pose.
     readonly List<(string Part, Vector2 Home, float Range, int Seed)> townBeasts = new();
 
-    bool Has3D(Settlement s) => shading != null && campKit != null && KitOf(LookOf(s, 12)) != null;
+    bool Has3D(Settlement s) => shading != null && campKit != null && TownKit.Of(LookOf(s, 12).Build, LookOf(s, 12).Culture) != null;
 
     void PrepareTown3D()
     {
@@ -48,13 +48,8 @@ partial class MapScreen
         if (townStage?.Texture == null) { ui.Rect(new Rectangle(0, 0, ui.W, ui.H), Kit.IronDark); return; }
         float t = townClock, hour = (float)(C.S.Hours % 24);
         var l = LookOf(s, hour);
-        var c = ColoursOf(l);
         int horizon = (int)townStage.Project(new Vector3(0, 5.6f, -400)).Y;
-        var sky = new Rectangle(0, 0, ui.W, horizon);
-        ui.VGrad(sky, Sky.Zenith, Sky.Horizon, 2);
-        ui.Rect(new Rectangle(0, horizon, ui.W, ui.H - horizon), Sky.Horizon);
-        if (l.Night) { ui.Stars(new Rectangle(0, 0, ui.W, horizon * 2 / 3), t, 70); Orb(new Rectangle(0, horizon / 5, ui.W, horizon * 4 / 5), l, 0.62f); }
-        else Clouds(sky, l, c, t, s.Id);
+        PaintedSky(l, horizon, Math.Max(2, gd.Viewport.Height / 300), t, s.Id);
         ui.Sb.Draw(townStage.Texture, new Rectangle(0, 0, ui.W, ui.H), Color.White);
         TownSmoke(l, t);
         foreach (var (place, p, half, tall) in townSigns)
@@ -151,13 +146,14 @@ partial class MapScreen
 
     void TownSmoke(TownLook l, float t)
     {
-        var grey = l.Night ? new Color(116, 108, 128) : new Color(214, 210, 212);
+        var grey = l.Night ? new Color(116, 108, 138) : new Color(226, 220, 222);
+        int px = Math.Max(2, gd.Viewport.Height / 300);
         foreach (var from in townChimneys)
             for (int i = 0; i < 12; i++)
             {
                 float k = (t * 0.08f + i / 12f + from.X * 0.13f + 5) % 1;
                 var p = townStage!.Project(from + new Vector3(MathF.Sin(k * 5 + i) * 0.25f + k * k * 2.2f, k * 4.5f, 0));
-                ui.Disc(p, townStage.PerMetre(from.Z) * (0.14f + k * 0.55f), grey * (0.28f * (1 - k) * Math.Min(1, k * 6)));
+                SmokePuff(p, townStage.PerMetre(from.Z) * (0.14f + k * 0.55f), i, px, grey * (0.5f * (1 - k) * Math.Min(1, k * 6)));
             }
     }
 }

@@ -51,7 +51,7 @@ sealed partial class TitleScreen
         BeginPicture();
         float t = time - loadAt;
         Scene(Q(6) * MathF.Min(t, 20));
-        int x = U(64), ty = (int)(ui.H * 0.115f), k = Math.Max(U(9), ui.H / 60), sy = ty + 7 * k + U(14);
+        int x = U(64), ty = (int)(ui.H * 0.115f), k = Math.Max(U(9), ui.H / 60), sy = ty + 7 * k + U(22);
         Logo(x, ty, k);
         Sword(x, sy, 53 * k, loadBar);
         Spaced(loadTitle, x + U(40), sy + U(20), Kit.Parchment, 2, U(5));

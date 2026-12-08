@@ -75,6 +75,7 @@ sealed partial class TitleScreen
     void BeginPicture()
     {
         var gd = host.GraphicsDevice;
+        PrepareVista(); // the 3D picture goes to its texture before the frame's sprites
         gd.Clear(Kit.Night);
         ui.Begin(gd.Viewport, ms.Position, click);
         click = false;
@@ -107,10 +108,10 @@ sealed partial class TitleScreen
 
         int x = U(64), ty = (int)(ui.H * 0.115f), k = Math.Max(U(9), ui.H / 60);
         var kick = IntroShake();
-        if (!Entering || introT >= SwordAt) Sword(x + kick.X - SwordOff(x + 60 * k), ty + 7 * k + U(14) + kick.Y, 53 * k);
+        if (!Entering || introT >= SwordAt) Sword(x + kick.X - SwordOff(x + 60 * k), ty + 7 * k + U(22) + kick.Y, 53 * k);
         Logo(x + kick.X, ty + kick.Y, k);
         IntroSparks(x + kick.X, ty + 7 * k + kick.Y, k);
-        Spaced("A CAPTAIN'S WAR", x + U(40), ty + 7 * k + U(34), Kit.Parchment, 2, U(5), Entering ? (int)((introT - WordsAt) / 0.03f) : 99);
+        Spaced("A CAPTAIN'S WAR", x + U(40), ty + 7 * k + U(42), Kit.Parchment, 2, U(5), Entering ? (int)((introT - WordsAt) / 0.03f) : 99);
         if (saves.Open) nav = 0;
         int menuY = (int)(ui.H * 0.39f);
         Menu(x, menuY, save);
@@ -203,7 +204,7 @@ sealed partial class TitleScreen
         foreach (char ch in s) { if (shown-- <= 0) return; ui.Text(ch.ToString(), x, y, c, scale); x += ui.TW("A", scale) + gap; }
     }
 
-    /// The menu down the left: plain rows on a gilt spine; the chosen row lights and slides out.
+    /// The menu down the left, lettered straight onto the picture; a pennant in your colours unfurls behind the chosen row.
     void Menu(int x, int y, SaveMeta? save)
     {
         bool hasSaves = Saves.Campaigns().Count > 0;
@@ -213,11 +214,6 @@ sealed partial class TitleScreen
         for (; nav != 0; nav -= Math.Sign(nav))
             do sel = (sel + Math.Sign(nav) + Items.Length) % Items.Length; while (!can[sel]);
         int w = U(270), h = U(30), gap = U(5), totalH = Items.Length * (h + gap) - gap;
-        float fade = Furniture;
-        ui.HGrad(new Rectangle(x - U(22), y - U(10), w + U(96), totalH + U(20)), Color.Black * (0.64f * fade), Color.Black * 0f, 4);
-        ui.HGrad(new Rectangle(x - U(10), y - U(10), w + U(40), Math.Max(1, U(1))), Kit.Gilt * (0.48f * fade), Kit.Gilt * 0f, 4);
-        ui.HGrad(new Rectangle(x - U(10), y + totalH + U(9), w + U(40), Math.Max(1, U(1))), Kit.Gilt * (0.36f * fade), Kit.Gilt * 0f, 4);
-        ui.Rect(new Rectangle(x - U(10), y - U(10), Math.Max(1, U(2)), (int)((totalH + U(20)) * fade)), Kit.Gilt * 0.50f);
         int hit = -1;
         for (int i = 0; i < Items.Length; i++)
         {
@@ -226,17 +222,11 @@ sealed partial class TitleScreen
             bool hot = sel == i;
             float a = Ui.Anim(0x7171 + i, hot ? 1 : 0, 16);
             Overflow.Box(r);
-            if (a > 0.01f)
-            {
-                ui.HGrad(r, Kit.Gilt * (0.42f * a), Kit.Gilt * 0f, 4);
-                ui.HGrad(new Rectangle(r.X, r.Y, r.Width, Math.Max(1, U(1))), Kit.Gilt * a, Kit.Gilt * 0f, 4);
-                ui.HGrad(new Rectangle(r.X, r.Bottom - Math.Max(1, U(1)), r.Width, Math.Max(1, U(1))), Kit.Gilt * (0.6f * a), Kit.Gilt * 0f, 4);
-                ui.Rect(new Rectangle(r.X, r.Y, U(3), r.Height), Color.Lerp(Kit.Gilt, new Color(255, 238, 172), 0.5f) * a);
-                for (int j = 0; j < 4; j++) // the pointer: a small gilt arrowhead
-                    ui.Rect(new Rectangle(r.X + U(10 + j), r.Center.Y - U(4 - j), U(2), U(8 - 2 * j)), new Color(255, 238, 172) * a);
-            }
-            var c = !can[i] ? Style.Dim * 0.72f : Color.Lerp(Kit.Parchment, new Color(255, 250, 230), a);
-            ui.Text(Items[i], r.X + U(26) + U(3) * a, r.Y + (h - U(14)) / 2f, c, 2);
+            if (a > 0.01f) Pennant(r, a);
+            var c = !can[i] ? new Color(150, 140, 150) * 0.75f : Color.Lerp(Kit.Parchment, new Color(255, 250, 230), a);
+            var at = new Vector2(r.X + U(30) + U(6) * a, r.Y + (h - U(14)) / 2f);
+            ui.Text(Items[i], at.X + U(2), at.Y + U(2), Color.Black * 0.7f, 2);
+            ui.Text(Items[i], at.X, at.Y, c, 2);
             string note = i == 1 ? (save != null ? $"DAY {save.Day}" : can[1] ? "" : "NO SAVE")
                 : i == 3 ? (legCount > 0 ? $"{legCount} SEALED" : "NONE YET") : "";
             if (note != "") ui.TextR(note, r.Right - U(12), r.Y + (h - U(7)) / 2f, i == 3 && can[i] ? Kit.Gilt : Style.Dim * (can[i] ? 1 : 0.78f), 1);
@@ -258,6 +248,26 @@ sealed partial class TitleScreen
             case 5: host.OpenSettings(); break;
             default: host.Exit(); break;
         }
+    }
+
+    /// A swallow-tailed pennant on a gilt-headed staff, rippling, drawn out to `a` of its length behind a menu row.
+    void Pennant(Rectangle r, float a)
+    {
+        var arms = Colours;
+        int len = (int)((r.Width + U(10)) * a), step = Math.Max(2, U(3));
+        for (int dx = 0; dx < len; dx += step)
+        {
+            float k = dx / (float)len;
+            int wave = (int)(MathF.Sin(time * 5 - dx / (float)U(24)) * U(2.5f) * k), top = r.Y + wave + (int)(U(3) * k), high = r.Height - (int)(U(6) * k);
+            float fold = 0.82f + 0.2f * MathF.Cos(time * 5 - dx / (float)U(24));
+            int notch = (int)(Math.Max(0, k - 0.84f) / 0.16f * high * 0.8f), half = (high - notch) / 2;
+            foreach (int y in new[] { top, top + high - half })
+                ui.Rect(new Rectangle(r.X + dx, y, step, half), Kit.Mul(arms.Cloth, fold * 0.85f));
+            ui.Rect(new Rectangle(r.X + dx, top, step, U(2)), Kit.Mul(Kit.Gilt, fold));
+            ui.Rect(new Rectangle(r.X + dx, top + high - U(2), step, U(2)), Kit.Mul(Kit.Gilt, fold * 0.8f));
+        }
+        ui.Rect(new Rectangle(r.X - U(4), r.Y - U(5), U(4), r.Height + U(10)), new Color(84, 52, 36));
+        ui.Rect(new Rectangle(r.X - U(5), r.Y - U(8), U(6), U(4)), Kit.Gilt);
     }
 
     /// The last save as the company's card: its arms, the captain, whom he serves, the day, the purse and the men.

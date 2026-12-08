@@ -121,13 +121,12 @@ partial class MapScreen
         ui.Block(new Rectangle(0, 0, ui.W, ui.H));
         if (campStage == null) { ui.Rect(new Rectangle(0, 0, ui.W, ui.H), Kit.IronDark); return; } // the first frame: the men are drawn from the next
         var l = CampLook();
-        var c = ColoursOf(l);
         var mood = C.MoodOfCamp();
         float t = Ui.Instant ? 3.2f : Environment.TickCount64 / 1000f;
         var bar = new Rectangle(0, ui.H - ui.U(48), ui.W, ui.U(48));
         float s0 = ui.S;
         ui.S = CampPixel;
-        try { CampSky(l, c, t); }
+        try { CampSky(l, t); }
         finally { ui.S = s0; }
         if (campStage.Texture != null) ui.Sb.Draw(campStage.Texture, new Rectangle(0, 0, ui.W, ui.H), Color.White);
         ui.S = CampPixel;
@@ -156,14 +155,10 @@ partial class MapScreen
     // ---------- the scene ----------
 
     /// Only the sky is painted: everything under it is 3D (`CampStage.RenderCamp`), and its haze fades into this horizon.
-    void CampSky(TownLook l, TownColours c, float t)
+    void CampSky(TownLook l, float t)
     {
         int horizon = (int)campStage!.Project(new Vector3(0, 3.9f, -400)).Y; // eye height, far off: the true horizon
-        var sky = new Rectangle(0, 0, ui.W, horizon);
-        ui.VGrad(sky, Sky.Zenith, Sky.Horizon, 2);
-        ui.Rect(new Rectangle(0, horizon, ui.W, ui.H - horizon), Sky.Horizon);
-        if (l.Night) { ui.Stars(new Rectangle(0, 0, ui.W, horizon * 2 / 3), t, 70); Orb(new Rectangle(0, horizon / 5, ui.W, horizon * 4 / 5), l, 0.62f); } // the moon, whence its light falls
-        else Clouds(sky, l, c, t, C.Map.ProvinceAt(C.Player.Pos).Id);
+        PaintedSky(l, horizon, Math.Max(2, gd.Viewport.Height / 300), t, C.Map.ProvinceAt(C.Player.Pos).Id);
     }
 
     /// Thin smoke off each fire, rising and spreading until it is gone.
@@ -178,7 +173,7 @@ partial class MapScreen
                 float k = (t * 0.11f + i / 9f + f.Pos.X * 0.13f + 5) % 1;
                 var at = f.Pos + new Vector3(MathF.Sin(k * 6 + i) * 0.18f + k * k * 1.1f, 1.7f + k * 3.2f, 0);
                 var p = campStage!.Project(at);
-                ui.Disc(p, campStage.PerMetre(f.Pos.Z) * (0.07f + k * 0.28f), grey * (0.2f * (1 - k) * Math.Min(1, k * 5)));
+                SmokePuff(p, campStage.PerMetre(f.Pos.Z) * (0.07f + k * 0.28f), i, Math.Max(2, gd.Viewport.Height / 300), grey * (0.36f * (1 - k) * Math.Min(1, k * 5)));
             }
         }
     }

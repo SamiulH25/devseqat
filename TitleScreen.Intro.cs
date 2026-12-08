@@ -101,9 +101,9 @@ sealed partial class TitleScreen
             }
         }
         float hit = introT - SwordAt - SwordFor;
-        if (hit is >= 0 and < 0.7f) Throw(x + 53 * k, baseY + U(12), hit, 77, 26, 4 * k);
+        if (hit is >= 0 and < 0.7f) Throw(x + 53 * k, baseY + U(20), hit, 77, 26, 4 * k);
         float ride = (introT - SwordAt) / SwordFor;
-        if (ride is > 0 and < 1) ui.HGrad(new Rectangle(0, baseY + U(10), Math.Max(1, x + 53 * k - SwordOff(x + 60 * k)), U(5)), new Color(255, 244, 220) * 0, new Color(255, 244, 220) * 0.8f, 8);
+        if (ride is > 0 and < 1) ui.HGrad(new Rectangle(0, baseY + U(18), Math.Max(1, x + 53 * k - SwordOff(x + 60 * k)), U(5)), new Color(255, 244, 220) * 0, new Color(255, 244, 220) * 0.8f, 8);
     }
 
     void Throw(float cx, float cy, float t, int seed, int n, float force)
