@@ -15,6 +15,7 @@ partial class BattleScreen
         if (Environment.GetEnvironmentVariable("IRONFIELD_MODEL_PROTO") == "1") { ModelProtoScript(); return; } // MODEL_PROTO (throwaway)
         var b = battle;
         var cav = b.SquadsOf(1).FirstOrDefault(s => s.Cavalry) ?? b.SquadsOf(1).First();
+        if (shotIndex >= 400) { SpellShots(); return; }
         switch (shotIndex)
         {
             case 0 when b.Time > 0.5f:
@@ -1100,6 +1101,66 @@ partial class BattleScreen
         var a = Abilities.Get(id);
         float warn = MathF.Max(0.5f, a.Warn);
         battle.Casts.Add(new Cast { A = a, By = by, At = at, Started = battle.Time - warn * g, FireAt = battle.Time + warn * (1 - g), Power = 1 });
+    }
+
+    // IRONFIELD_SHOTS_FROM=spells: every spell, three moments each (spell-<id>-1..3.png). IRONFIELD_SPELL=fire,gale narrows it.
+    string[]? spellList;
+    float spellRan;
+
+    void SpellShots()
+    {
+        spellList ??= Environment.GetEnvironmentVariable("IRONFIELD_SPELL") is { Length: > 0 } only ? only.Split(',') : SpellIds;
+        if (Environment.GetEnvironmentVariable("IRONFIELD_SPELL_FILM") == "1") { SpellFilm(); return; }
+        int n = shotIndex - 400, spell = n / 4, step = n % 4;
+        if (pendingShot != null || (step == 0 && shotFrames < 20)) return;
+        if (spell >= spellList.Length) { Exit(); return; }
+        string id = spellList[spell];
+        if (step == 0) { SpellScene(id); shotFrames = 0; shotIndex++; return; }
+        if (shotFrames < 4) return;
+        // Each moment is timed from when the spell lands: just after, in its stride, and late.
+        float lands = SpellGather + (id switch { "sunburst" or "lightning" => 0.7f, "unweave" => 0.55f, "heave" => 0.5f, "hail" => 0.7f, _ => 0f });
+        float want = lands + (step switch { 1 => id is "lightning" ? 0.06f : 0.2f, 2 => 0.9f, _ => 2.4f });
+        for (; spellRan < want; spellRan += 1 / 60f) { Effects(1 / 60f); SpectacleFrame(1 / 60f); }
+        pendingShot = $"spell-{id}-{step}"; shotFrames = 0; shotIndex++;
+    }
+
+    /// IRONFIELD_SPELL_FILM=1: each spell as a run of frames, 20 a second of its own time (film-<n>.png), for a video.
+    void SpellFilm()
+    {
+        const int Frames = 84;
+        int n = shotIndex - 400, spell = n / Frames, frame = n % Frames;
+        if (pendingShot != null || (n == 0 && shotFrames < 20)) return;
+        if (spell >= spellList!.Length) { Exit(); return; }
+        if (frame == 0 && spellRan >= 0) { SpellScene(spellList[spell]); spellRan = -1; return; }
+        for (int i = 0; i < 3; i++) { Effects(1 / 60f); SpectacleFrame(1 / 60f); }
+        pendingShot = $"film-{n:0000}"; shotIndex++; spellRan = 0;
+    }
+
+    void SpellScene(string id)
+    {
+        battle = Battle.Empty(14, new BattleOptions { Weather = Weather.Clear });
+        SetWorld();
+        var b = battle;
+        var circle = b.AddSquad(0, Troops.Get("saints_militant"), 3, new Vector2(-9, -9), 3, Vector2.UnitY);
+        var mine = b.AddSquad(0, Troops.Get("men_at_arms"), 20, new Vector2(8, -9), 10, Vector2.UnitY);
+        var foes = b.AddSquad(1, Troops.Get("brevon_fyrd"), 36, new Vector2(0, 11), 12, -Vector2.UnitY);
+        circle.Order = mine.Order = foes.Order = Order.Hold;
+        foreach (var s in b.Squads) s.Will = 0;
+        b.Player.Pos = new Vector2(30, -20);
+        for (int i = 0; i < 30; i++) b.Update(1 / 60f);
+        foreach (var u in b.Units) { u.ViewFacing = u.Facing; u.ViewHeading = u.Heading; }
+        bool own = id is "mend" or "ward" or "rouse";
+        var at = own ? mine.Centroid() : foes.Centroid();
+        ResetMagicFx();
+        PlaySpell(id, at, circle.Centroid(), id is "heave" or "unweave" ? 6 : 7.5f);
+        spellRan = 0;
+        paused = hudHidden = true;
+        SetCommand(true);
+        blend = 1;
+        camFocus = Vector2.Lerp(circle.Centroid(), at, id == "leech" ? 0.55f : 0.78f);
+        camYaw = MathHelper.PiOver2 + 0.5f;
+        camPitch = 0.3f;
+        zoom = id == "leech" ? 30 : 22;
     }
 
     /// Debug lineup of every troop, left to right along each upgrade line, facing the camera.

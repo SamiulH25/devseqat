@@ -201,11 +201,12 @@ partial class BattleScreen
         sh.Setup(sh.Sprite, view * proj, eye, realTime, shadows, 0.45f);
         DrawSpritesShaded(sh.Sprite, "Sprite");
         DrawSoft(sh.Sprite);
+        vfx.Draw(gd, sh.Vfx, view, proj, eye, realTime, sh.PixelScale);
         sh.Torch = Vector4.Zero; Array.Clear(sh.Lamps); Array.Clear(sh.Flies); sh.FogFrom = 0;
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
-        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, 0, awe, moment, warpNow, MotionSmear());
+        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, 0, awe, moment, warpNow, MotionSmear(), ShockOnScreen());
         FrameProf.End("spritesAndPost");
     }
 

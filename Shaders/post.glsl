@@ -5,6 +5,7 @@
 // Awe (docs/archive/SPECTACLE.md S1): colour drains outside a circle: xy = its centre (uv), z = radius (in screen heights), w = amount.
 // Smear: motion blur, the screen distance (uv) to average along. Bright: the player's brightness.
 // Time: seconds, for the shimmer. Awe.z < 0 drains inside the circle (a dread). Warp: the Black Flame at the screen's edge.
+// Shock: bent air running out from a blow: xy = centre (uv), z = radius (in screen heights), w = strength.
 // Moment: x = letterbox bars (fraction of the height each), y = heat shimmer strength, z = white flash, w = shimmer top (uv y).
 varying vec2 vUV;
 
@@ -76,6 +77,12 @@ void main()
     {
         float rise = smoothstep(Moment.w - 0.25, Moment.w + 0.2, uv.y);
         uv.x += sin(uv.y * 90.0 + uv.x * 13.0 - Time * 7.0) * 0.0025 * Moment.y * rise;
+    }
+    if (Shock.w > 0.0)
+    {
+        vec2 d = vec2((uv.x - Shock.x) * (Texel.y / Texel.x), uv.y - Shock.y);
+        float l = length(d), band = 1.0 - smoothstep(0.0, 0.07, abs(l - Shock.z));
+        uv -= vec2(d.x * (Texel.x / Texel.y), d.y) / max(l, 0.001) * band * Shock.w * 0.035;
     }
     vec3 col = Grade.w > 0.5 && !NearMen(uv) ? Fxaa(uv) : texture2D(Scene, uv).rgb;
     if (dot(Smear, Smear) > 0.0) // the head turns: average along the way the picture moved

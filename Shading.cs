@@ -20,7 +20,7 @@ sealed class Shading : IDisposable
     public static readonly Vector2 SpriteLight = new(1.05f, 0.62f); // sprite brightness: sky part, sun part (lit ~1.0, shade ~0.5)
     public static readonly Vector4 Wind = new(0.8f, 0.6f, 0.12f, 0.25f); // direction xz, strength, steady lean
 
-    public readonly Effect World, Sprite, Sky, Post, Bloom, Unit3D, InstancedUnit3D, SkinnedUnit3D, PixelPost;
+    public readonly Effect Vfx, World, Sprite, Sky, Post, Bloom, Unit3D, InstancedUnit3D, SkinnedUnit3D, PixelPost;
     public readonly Texture2D WhiteTex, HumanTex;
     /// The monsters' painted textures (docs/BLOCKBENCH_REMAKE_PLAN.md), a multiply over the palette: mid grey = unchanged.
     public readonly Texture2D PaintedTex;
@@ -102,8 +102,15 @@ sealed class Shading : IDisposable
             Array.Empty<TextureSlot>(), new[] { new Attribute("aPos", VertexElementUsage.Position) },
             new GlslEffect.Technique("Sky"));
 
+        Vfx = GlslEffect.Create(gd, "vfx", Source("vfx.glsl"), // spell effects (Vfx.cs)
+            new[] { Uniform.Mat4("ViewProj"), Uniform.Float("Time"), Uniform.Float("Pixel") },
+            Array.Empty<TextureSlot>(),
+            new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aColor", VertexElementUsage.Color),
+                    new Attribute("aUV", VertexElementUsage.TextureCoordinate), new Attribute("aData", VertexElementUsage.TextureCoordinate, 1) },
+            new GlslEffect.Technique("Vfx"));
+
         Post = GlslEffect.Create(gd, "post", Source("post.glsl"),
-            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel"), Uniform.Vec2("Smear"), Uniform.Float("Bright"), Uniform.Vec4("Glare"), Uniform.Vec3("SunColor") },
+            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel"), Uniform.Vec2("Smear"), Uniform.Vec4("Shock"), Uniform.Float("Bright"), Uniform.Vec4("Glare"), Uniform.Vec3("SunColor") },
             new[] { new TextureSlot("Scene", 0, SamplerState.LinearClamp), new TextureSlot("Men", 1, SamplerState.PointClamp),
                     new TextureSlot("BloomTex", 2, SamplerState.LinearClamp), new TextureSlot("ShaftTex", 3, SamplerState.LinearClamp) },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
@@ -375,7 +382,7 @@ sealed class Shading : IDisposable
     /// (Sky.Grade; One = none), `bloom` lets bright highlights glow (0 = off). `awe` drains colour
     /// outside a circle (xy its centre in screen uv, z its radius, w how much); `moment`: x = letterbox bars (fraction of the
     /// height each), y = heat shimmer, z = a white flash, w = the shimmer's height on screen (docs/archive/SPECTACLE.md S1).
-    public void PostToScreen(bool fxaa, Vector3? tint = null, float bloom = 0, Vector4 awe = default, Vector4 moment = default, float warp = 0, Vector2 smear = default)
+    public void PostToScreen(bool fxaa, Vector3? tint = null, float bloom = 0, Vector4 awe = default, Vector4 moment = default, float warp = 0, Vector2 smear = default, Vector4 shock = default)
     {
         var s = Scene();
         bool glowOn = Settings.Current.Bloom;
@@ -402,6 +409,7 @@ sealed class Shading : IDisposable
         Post.Parameters["Grade"].SetValue(new Vector4(g.X * (1 - 0.25f * Ironfield.Sky.NightHue), g.Y, Settings.Current.Vignette ? g.Z : 0, fxaa ? 1 : 0)); // saturation (drained at night), contrast, vignette, FXAA (Looks)
         Post.Parameters["Tint"].SetValue(new Vector4(tint ?? Vector3.One, 0));
         Post.Parameters["Smear"]?.SetValue(smear);
+        Post.Parameters["Shock"]?.SetValue(shock);
         Post.Parameters["Bright"]?.SetValue(Math.Clamp(Settings.Current.Brightness, 0.6f, 1.6f));
         Post.Parameters["Awe"].SetValue(awe);
         Post.Parameters["Moment"].SetValue(moment);

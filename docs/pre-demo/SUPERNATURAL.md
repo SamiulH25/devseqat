@@ -155,6 +155,9 @@ Casting drains the land. Black magic drains it twice as fast, and white realms t
 player may use black magic and pays the same price. Each people casts with its own colour and gesture. Knight orders
 use aura, not these spells. Companion abilities of the "arms" tradition are not part of this.
 
+**As built (2026-12-08), looks only:** the effects engine (`Vfx.cs`, `Shaders/vfx.glsl`) and all eighteen spells' looks
+(`BattleScreen.SpellFx.cs`). Nothing casts them in a battle yet: the sim still uses the old spells.
+
 ## Proposed, not yet agreed
 
 - Villagers' nicknames for each of the Underlain differ by realm.

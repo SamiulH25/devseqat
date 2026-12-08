@@ -51,7 +51,7 @@ partial class BattleScreen
     static Color Fade => Color.Lerp(Sky.Horizon, Color.Black, 0.15f);
 
     /// A new battle: nothing of the last one's magic stays on screen.
-    void ResetMagicFx() { ripples.Clear(); beams.Clear(); bladeTrail.Clear(); motes.Clear(); presencePulse = 0; breakAt = -10; ResetWorkings(); ResetLadder(); ResetCombatFx(); ResetSiegeFx(); }
+    void ResetMagicFx() { ripples.Clear(); beams.Clear(); bladeTrail.Clear(); motes.Clear(); presencePulse = 0; breakAt = -10; ResetWorkings(); ResetLadder(); ResetCombatFx(); ResetSiegeFx(); ResetSpellFx(); }
 
     void AddRipple(Vector2 at, float r0, float r1, float life, Color col, float y = 0.12f) =>
         ripples.Add(new Ripple { At = at, R0 = r0, R1 = r1, Born = battle.Time, Life = life, Col = col, Y = y });
@@ -72,6 +72,7 @@ partial class BattleScreen
         foreach (var f in battle.Flashes) FlashFx(f.What, f.At, f.Dir, f.Radius, f.Team, f.Tag);
         battle.Flashes.Clear();
         GatherFx(dt);
+        vfx.Step(dt);
         WorkingsFx(dt);
         SiegeFx(dt); // BattleScreen.Siege.cs
         LadderFx(dt);
