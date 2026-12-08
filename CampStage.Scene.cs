@@ -111,7 +111,7 @@ partial class CampStage
         MathF.Sin(x * 0.11f + seed) * MathF.Cos(z * 0.083f + seed * 0.7f) + 0.5f * MathF.Sin(x * 0.047f - z * 0.061f + seed * 1.9f);
 
     /// The ground's height: flat where the camp stands, rising into the country behind.
-    static float Height(float x, float z, CampWorld w)
+    internal static float Height(float x, float z, CampWorld w)
     {
         float back = Math.Clamp((-z - w.Flat) / 38f, 0, 1), side = Math.Clamp((MathF.Abs(x) - 24) / 30f, 0, 1);
         float up = Math.Max(back * back, side * side * 0.6f);
