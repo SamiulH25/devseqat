@@ -8,11 +8,14 @@ into a deterministic ~2.5-3.8 MB binary read by AudioBank.cs (zero runtime NuGet
 import argparse
 import gzip
 import io
+import json
 import math
 import os
+import re
 import struct
 import subprocess
 import tempfile
+import urllib.parse
 import wave
 import mido
 import numpy as np
@@ -263,6 +266,111 @@ def make_loop(x: np.ndarray, sr: int, root_midi: int) -> tuple[np.ndarray, int, 
     return out, s0, best_e
 
 
+# ---------- speech voices: real recordings (docs/VOICE.md) ----------
+# Versilian VSCO 2 CE and VCSL, both CC0 1.0, pinned so the bank rebuilds the same. Fetched once into the cache.
+REC_CACHE = os.path.expanduser("~/.cache/ironfield-audio/voice")
+REC_LIBS = {"VSCO-2-CE": "440300901dfe9275fd84e0b7763af1f8443ae62e", "VCSL": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e"}
+REC_RATE = 22050
+REC_TARGETS = [41, 48, 55, 62]
+# id: (category, calm, angry); a side is (library, folder, filename pattern, looped). The angry one is bank voice "<id>_hot".
+V, C = "VSCO-2-CE", "VCSL"
+RECORDED = {
+    "say_horn":     (3, (V, "F Horn/sus", r"_v1_", True), (V, "F Horn/sus", r"_v3_", True)),
+    "say_cellos":   (1, (V, "Cello Section/susvib", r"_v1_", True), (V, "Cello Section/trem", r"_v2_", True)),
+    "say_trombone": (3, (V, "OldTrombone/Sustain", r"_v2_", True), (V, "OldTrombone/Buzz", r"_v2_", False)),
+    "say_violas":   (1, (V, "Viola Section/susvib", r"_v1_", True), (V, "Viola Section/trem", r"_v2_", True)),
+    "say_violin":   (1, (V, "Solo Violin/Arco", r"_p\.", True), (V, "Solo Violin/Trem", r"_v2_", True)),
+    "say_oboe":     (2, (V, "Oboe/Sus", r"_v1_", True), (V, "Oboe/Sus", r"_v3_", True)),
+    "say_clarinet": (2, (V, "Clarinet/susLong", r"_v1_", True), (V, "Clarinet/susLong", r"_v3_", True)),
+    "say_trumpet":  (3, (V, "Trumpet/straightM", r"_v1_", True), (V, "Trumpet/sus", r"_sus_.*_v3_", True)),
+    "say_recorder": (2, (C, "Bass Recorder/Sustain", r".", True), (C, "Bass Recorder/Staccato", r".", False)),
+    "say_organ":    (2, (C, "Renaissance Organ/8", r".", True), (C, "Renaissance Organ/Full", r".", True)),
+    "say_tuba":     (3, (V, "Tuba/sus", r"_v1_", True), (V, "Tuba/sus", r"_v3_", True)),
+    "say_bass":     (1, (V, "Contrabass/SusVib", r"_v1_", True), (V, "Contrabass/Trem", r"_v2_", True)),
+    "say_bassoon":  (2, (V, "Bassoon/sus", r"_v1_", True), (V, "Bassoon/sus", r"_v2_", True)),
+}
+
+
+def rec_fetch(url: str, path: str) -> str:
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        subprocess.run(["curl", "-sfL", "-o", path + ".part", url], check=True)
+        os.replace(path + ".part", path)
+    return path
+
+
+def rec_files(lib: str) -> list[str]:
+    sha = REC_LIBS[lib]
+    tree = rec_fetch(f"https://api.github.com/repos/sgossner/{lib}/git/trees/{sha}?recursive=1", f"{REC_CACHE}/{lib}-{sha[:8]}.json")
+    with open(tree) as f:
+        return sorted(e["path"] for e in json.load(f)["tree"] if e["path"].lower().endswith(".wav"))
+
+
+def rec_load(lib: str, path: str) -> np.ndarray:
+    url = f"https://raw.githubusercontent.com/sgossner/{lib}/{REC_LIBS[lib]}/{urllib.parse.quote(path)}"
+    local = rec_fetch(url, f"{REC_CACHE}/{lib}/{path}")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", local, "-ac", "1", "-ar", str(REC_RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(np.float64)
+    start = int(np.argmax(np.abs(x) > np.abs(x).max() * 0.05))
+    return x[max(0, start - 60):][: int(1.4 * REC_RATE)]
+
+
+def rec_pitch(x: np.ndarray) -> int:
+    seg = x[int(0.15 * REC_RATE):][:4096]
+    if len(seg) < 2048:
+        seg = x[:4096]
+    seg = seg - seg.mean()
+    ac = np.fft.irfft(np.abs(np.fft.rfft(seg, 1 << 14)) ** 2)[: REC_RATE // 28]
+    lo = REC_RATE // 900
+    peaks = [i for i in range(lo + 1, len(ac) - 1) if ac[i] >= ac[i - 1] and ac[i] >= ac[i + 1] and ac[i] > 0.85 * ac[lo:].max()]
+    lag = peaks[0] if peaks else lo + int(np.argmax(ac[lo:]))
+    return int(round(69 + 12 * math.log2(REC_RATE / lag / 440)))
+
+
+def rec_named(path: str) -> int | None:
+    m = re.search(r"_([A-G])(#?)(\d)(?=[_.])", os.path.basename(path))
+    return None if not m else 12 * (int(m[3]) + 1) + "C D EF G A B".index(m[1]) + (1 if m[2] else 0)
+
+
+def rec_zones(lib: str, folder: str, pattern: str, looped: bool) -> list[tuple]:
+    named: dict[int, str] = {}
+    for p in rec_files(lib):
+        if folder in os.path.dirname(p) and re.search(pattern, os.path.basename(p)) and (n := rec_named(p)) is not None:
+            named.setdefault(n, p)
+    notes = sorted(named)
+    # Libraries disagree on which octave is which: hear a few, and shift every name by the same whole octaves.
+    probe = notes[:: max(1, len(notes) // 5)]
+    shift = 12 * int(round(float(np.median([(rec_pitch(rec_load(lib, named[n])) - n) / 12 for n in probe]))))
+    chosen = sorted({min(notes, key=lambda n: abs(n + shift - t)) for t in REC_TARGETS})
+    zones = []
+    for i, n in enumerate(chosen):
+        root = n + shift
+        x = rec_load(lib, named[n])
+        x = x - x.mean()
+        start = end = 0
+        if looped and len(x) > 0.6 * REC_RATE:
+            x, start, end = make_loop(x, REC_RATE, root)
+        else:
+            fade = min(len(x) // 3, 800)
+            x[-fade:] *= np.linspace(1.0, 0.0, fade)
+        x[:44] *= np.linspace(0.0, 1.0, 44)
+        x = x * (0.88 / (np.abs(x).max() + 1e-9))
+        q16 = (np.clip(np.round(x * 8191.0), -8191, 8191).astype(np.int16) * 4).astype(np.int16)
+        low = 0 if i == 0 else (chosen[i - 1] + shift + root) // 2 + 1
+        high = 127 if i == len(chosen) - 1 else (root + chosen[i + 1] + shift) // 2
+        zones.append((root, low, high, REC_RATE, start, end, q16))
+    print(f"  {folder}: " + " ".join(str(z[0]) for z in zones))
+    return zones
+
+
+def recorded_voices() -> list[tuple]:
+    out = []
+    for vid, (cat, calm, angry) in RECORDED.items():
+        for suffix, side in (("", calm), ("_hot", angry)):
+            out.append((vid + suffix, cat, 0.02, 0.16, 0.0, 0.0, rec_zones(*side)))
+    return out
+
+
 def build(sf2_path: str, out_path: str) -> None:
     slots: list[tuple[int, int]] = []
     for vi, v in enumerate(VOICES):
@@ -390,14 +498,13 @@ def build(sf2_path: str, out_path: str) -> None:
         high_midi = 127 if ri == len(roots) - 1 else (root + roots[ri + 1]) // 2
         by_voice[vi].append((root, low_midi, high_midi, dst_sr, loop_start, loop_end, q16))
 
+    voices = [(v[0], v[1], v[5], v[6], v[7], v[8], by_voice[vi]) for vi, v in enumerate(VOICES)] + recorded_voices()
     buf = io.BytesIO()
     buf.write(b"IFBK")
-    buf.write(struct.pack("<HH", 1, len(VOICES)))
+    buf.write(struct.pack("<HH", 1, len(voices)))
     total_samples = 0
-    for vi, v in enumerate(VOICES):
-        vid, cat, looped, _, _, atk, rel, vib_d, vib_r, _, _, _ = v
+    for vid, cat, atk, rel, vib_d, vib_r, zones in voices:
         id_bytes = vid.encode("ascii")
-        zones = by_voice[vi]
         buf.write(struct.pack("<B", len(id_bytes)))
         buf.write(id_bytes)
         buf.write(struct.pack("<BffffB", cat, atk, rel, vib_d, vib_r, len(zones)))
@@ -417,7 +524,7 @@ def build(sf2_path: str, out_path: str) -> None:
     compressed = gzip.compress(raw_bytes, compresslevel=9, mtime=0)
     with open(out_path, "wb") as f:
         f.write(compressed)
-    print(f"Built {out_path}: {len(VOICES)} voices, {len(slots)} zones, "
+    print(f"Built {out_path}: {len(voices)} voices, {sum(len(v[6]) for v in voices)} zones, "
           f"{total_samples * 2 / 1048576:.2f} MB raw -> {len(compressed) / 1048576:.2f} MB gzip")
 
 

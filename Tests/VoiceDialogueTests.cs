@@ -52,6 +52,7 @@ public static partial class SelfTest
         var ids = casts.SelectMany(c => new[] { c.Value.Noble.Id, c.Value.Man.Id, c.Value.Woman.Id }.Distinct()).ToList();
         Check(ids.All(bank.HasVoice), "every cast instrument is in the bank");
         Check(ids.Distinct().Count() == ids.Count, "no two peoples share an instrument");
+        Check(ids.Append(VoiceProfile.AldenInstrument).Where(i => i.StartsWith("say_")).All(i => bank.HasVoice(i + "_hot")), "every recorded voice can be played angry");
         Check(!ids.Contains(VoiceProfile.AldenInstrument) && bank.HasVoice(VoiceProfile.AldenInstrument), "Alden's instrument is his alone");
 
         // A man of the ranks, made sergeant, then companion, is the same man, and promotion to another people's troop does not change him.

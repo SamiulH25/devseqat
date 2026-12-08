@@ -1129,6 +1129,7 @@ def write_credits() -> None:
 
 All external audio assets used in Ironfield's SFX, ambient beds, and offline orchestral sample rendering are **CC0 1.0 Universal (Public Domain)**:
 
+- **VSCO 2 Community Edition** and **Versilian Community Sample Library (VCSL)** — Versilian Studios, CC0. Single-note recordings packed into `instruments.bank` as the speech voices (`say_*`) by `tools/build_bank.py`.
 - **VSCO 2 Community Edition (SFZ)** — Versilian Studios (`sgossner/VSCO-2-CE`), CC0. Used offline by `tools/sfz_engine.py` to render orchestral & folk music, war horns, rite drums, omen drones, and aura swells.
 - **Medieval Sound Effects - Weapon Impacts** — OpenGameArt, CC0. 192 kHz real steel-on-steel, mace-on-blade, and blade-on-haft impacts.
 - **80 CC0 RPG SFX / 100 CC0 Metal & Wood SFX / 75 CC0 Breaking-Falling-Hit SFX / 40 CC0 Water-Splash-Slime SFX / 80 CC0 Creature SFX / 100 CC0 SFX #2** — rubberduck (OpenGameArt), CC0. Metal/wood hits, breaking timber/stone/glass, hammers, chains, water/slime, creatures, fire/spells, thunder.

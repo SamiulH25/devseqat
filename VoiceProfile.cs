@@ -14,18 +14,18 @@ public readonly record struct VoiceProfile(string Culture, string Instrument, in
 
     public static readonly Dictionary<string, Cast> Casts = new()
     {
-        ["azure"]    = new(("cello_solo", 45),  ("lute", 47),           ("harp", 57)),
-        ["northern"] = new(("nyckelharpa", 47), ("trombone_muted", 43), ("low_whistle", 57)),
-        ["crimson"]  = new(("viols", 46),       ("harpsichord", 47),    ("fiddle", 57)),
-        ["southern"] = new(("english_horn", 49), ("oud", 46),           ("qanun", 57)),
-        ["steppe"]   = new(("morin_khuur", 44), ("steppe_reed", 50),    ("ney", 57)),
-        ["league"]   = new(("clarinet", 48),    ("cittern", 48),        ("recorder", 60)),
-        ["order"]    = new(("french_horn", 44), ("voice_ooh", 47),      ("choir_aah", 57)),
+        ["azure"]    = new(("say_horn", 45),      ("say_cellos", 47),     ("say_cellos", 57)),
+        ["northern"] = new(("nyckelharpa", 47),   ("say_trombone", 43),   ("say_trombone", 57)),
+        ["crimson"]  = new(("say_violin", 53),    ("say_violas", 48),     ("say_violas", 57)),
+        ["southern"] = new(("say_oboe", 52),      ("say_clarinet", 50),   ("say_clarinet", 57)),
+        ["steppe"]   = new(("morin_khuur", 44),   ("say_bass", 45),       ("say_bass", 57)),
+        ["league"]   = new(("say_trumpet", 52),   ("say_recorder", 50),   ("say_recorder", 60)),
+        ["order"]    = new(("say_organ", 46),     ("say_tuba", 43),       ("say_tuba", 55)),
         ["bandit"]   = new(("shawm", 50),       ("shawm", 50),          ("shawm", 57)),
     };
 
     /// Alden alone speaks on this (a test keeps it out of the casts).
-    public const string AldenInstrument = "bassoon";
+    public const string AldenInstrument = "say_bassoon";
 
     /// The peoples who have a homeland (no outlaws): who a person of no stated people may belong to.
     static readonly string[] Homelands = { "azure", "northern", "crimson", "southern", "steppe", "league", "order" };

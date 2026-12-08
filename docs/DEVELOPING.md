@@ -634,7 +634,7 @@ in the F1 help (`Hud.Help`). Some map keys (P, K, L, R) are hard-coded in `MapSc
 
 ## 7. Rendering and sound
 
-There are no bought art, texture or pre-rendered WAV/OGG files. The images are the baked unit sprite PNGs, and battle units also use the generated modular mesh pack `Data/meshes/units3d.bin` (below); terrain meshes are built at startup, SFX and ambient beds are synthesised in code, and music renders live from compact JSON scores through a 28-voice micro-sample bank (`Data/audio/instruments.bank`).
+There are no bought art, texture or pre-rendered WAV/OGG files. The images are the baked unit sprite PNGs, and battle units also use the generated modular mesh pack `Data/meshes/units3d.bin` (below); terrain meshes are built at startup, SFX and ambient beds are synthesised in code, and music renders live from compact JSON scores through a 61-voice micro-sample bank (`Data/audio/instruments.bank`).
 
 - **Sprites:** `SpriteSheet.cs` paints every body part, for every look, view (front/side/back) and side colour, using
   `Painter.cs` materials (`SpriteSheet.Paint`), and the sheet packs them into a 1024x1024 atlas. Keys look like `helm.kettle.f/0`.
@@ -689,7 +689,7 @@ There are no bought art, texture or pre-rendered WAV/OGG files. The images are t
   omen drone). Music is 68 hand-authored scores in `Data/music/*.json` (`MusicScore.cs` / `MusicLibrary`): front-end themes,
   7 cultural map suites (day, night, peace, host) plus winter and omen pieces, settlement interiors and sacred sites, 13
   four-stem adaptive battle suites (`Deploy`, `Skirmish`, `Melee`, `Crisis`), and 12 battle/campaign stingers. Scores render
-  through `AudioBank.cs`, which loads the 28-voice multi-zone instrument bank (`Data/audio/instruments.bank`, built by
+  through `AudioBank.cs`, which loads the 61-voice multi-zone instrument bank (`Data/audio/instruments.bank`, built by
   `tools/build_bank.py`, with procedural oscillator fallback), and stream in 44.1 kHz stereo chunks through one
   `DynamicSoundEffectInstance` and shared `StereoHall` reverb (`AudioStreamer.cs`). `Audio.cs` (`AudioEngine`) synthesises
   cues and beds on background workers, sorts `Battle.Sounds` (cap 256, player cues protected) by listener distance with

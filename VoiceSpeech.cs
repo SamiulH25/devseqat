@@ -87,7 +87,10 @@ public static class VoiceSpeech
     {
         var bank = AudioBank.Shared;
         var voice = bank.Get(who.Instrument) ?? bank.Get("lute")!;
-        var throat = ThroatOf(voice, who.Root);
+        // Angry, he plays the same instrument harder (buzz, tremolo, full blow), where it has such a recording.
+        var hot = bank.Get(who.Instrument + "_hot") ?? voice;
+        if (Math.Abs(ZoneFor(hot, who.Root).RootMidi - (who.Root + 4)) > 10) hot = voice; // out of its range it squeaks (a high voice on the buzzing trombone)
+        var throats = new List<Throat>();
         var said = Sentences(text).Where(s => s.Split(' ').Any(w => Syllables(w) > 0)).ToList();
         if (said.Count == 0) return Array.Empty<float>();
         var notes = new List<(Note N, Delivery D)>();
@@ -96,10 +99,12 @@ public static class VoiceSpeech
         {
             var d = Of(i == 0 ? first : then);
             t = Plan(who, said[i], d, i, t, notes);
+            var throat = ThroatOf((i == 0 ? first : then) is VoiceMood.Rage or VoiceMood.Hostile or VoiceMood.Grudge ? hot : voice, who.Root);
+            while (throats.Count < notes.Count) throats.Add(throat);
             if (i < said.Count - 1) t += d.Breath / who.Tempo;
         }
         var pcm = new float[(int)((t + 0.35) * rate)];
-        foreach (var (n, d) in notes) Sound(pcm, rate, throat, n, d);
+        for (int i = 0; i < notes.Count; i++) Sound(pcm, rate, throats[i], notes[i].N, notes[i].D);
         float peak = pcm.Max(MathF.Abs);
         if (peak > 0.95f) for (int i = 0; i < pcm.Length; i++) pcm[i] *= 0.95f / peak;
         return pcm;
