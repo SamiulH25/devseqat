@@ -988,6 +988,7 @@ sealed partial class MapScreen
         var nests = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "spider").Select(p => (p.Id, p.Pos)).ToList();
         var cairns = C.S.Cairns.Select(c => (c.Id, c.Pos, cloth)).ToList();
         var stones = C.S.Bindings.Select(b => (b.Kind, b.Pos, b.Stage)).ToList();
+        var walkers = C.S.Parties.Where(p => p.Kind == PartyKind.Monster && !p.Lair && !p.Down && Vector2.Distance(p.Pos, C.Player.Pos) < C.PlayerSight * 1.6f).Select(p => (p.Id, p.Pos)).ToList();
         var (step, at, zm, hour, quality, shaded) = (lifeDt, focus, zoom, (float)(C.S.Hours % 24), lifeQuality, shading != null && lifeQuality != Quality.Low);
         var mapLife = life;
         lifeDt = 0;
@@ -999,6 +1000,7 @@ sealed partial class MapScreen
             mapLife.SetNests(nests);
             mapLife.SetCairns(cairns);
             mapLife.SetBindings(stones);
+            mapLife.SetWalkers(walkers);
             mapLife.Ship = ship;
             mapLife.Update(step, at, zm, spots, carrion, hour, quality);
             if (shaded) { var built = mapLife.Build(); lock (lifeLock) { lifeMesh = built; lifeFresh = true; } }

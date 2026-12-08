@@ -512,14 +512,25 @@ sealed partial class Puppet
     static Pose? CastPose(Unit u, float now, float leg, float leanX, float leanZ, float bob)
     {
         if (u.CastFire < 0 || now < u.CastStart || now > u.CastFire + 0.4f || u.Action != UnitAction.None) return null;
+        // Each people gathers its own way: staff arm, its elbow, the free arm, and the lean.
+        var (high, bend, reach, lean) = u.Type.Culture switch
+        {
+            "northern" => (185f, 95f, 140f, -12f), // both arms to the sky, bent far back
+            "steppe" => (150f, 60f, 150f, 0f), // a wide sweep out, as if calling the wind
+            "southern" => (155f, 150f, 60f, -3f), // the staff held close, drawn up before the face
+            "crimson" => (150f, 150f, 40f, 11f), // hunched, the free hand clawing low
+            "league" => (148f, 25f, 92f, 3f), // levelled at the mark, like a tool
+            "azure" or "order" => (176f, 170f, 158f, -4f), // upright, both arms raised in prayer
+            _ => (160f, 105f, 100f, -7f),
+        };
         if (now < u.CastFire)
         {
             float k = Ease.Out(Math.Clamp((now - u.CastStart) / MathF.Max(0.1f, u.CastFire - u.CastStart), 0, 1));
             float tremble = MathF.Sin(now * 31) * 2 * k;
-            return new Pose(leg, MathHelper.Lerp(22, 160, MathF.Min(1, k * 2.5f)) + tremble, MathHelper.Lerp(90, 105, k), 0, MathHelper.Lerp(15, 100, k), false, false,
-                leanX, leanZ - 7 * k, bob + 0.02f * k) { Cast = k };
+            return new Pose(leg, MathHelper.Lerp(22, high, MathF.Min(1, k * 2.5f)) + tremble, MathHelper.Lerp(90, bend, k), 0, MathHelper.Lerp(15, reach, k), false, false,
+                leanX, leanZ + lean * k, bob + 0.02f * k) { Cast = k };
         }
         float f = Ease.OutBack((now - u.CastFire) / 0.4f);
-        return new Pose(leg, MathHelper.Lerp(160, 105, f), MathHelper.Lerp(105, 15, f), 0, MathHelper.Lerp(100, 40, f), false, false, leanX, leanZ + 9 * f, bob) { Cast = 1 + f };
+        return new Pose(leg, MathHelper.Lerp(high, 105, f), MathHelper.Lerp(bend, 15, f), 0, MathHelper.Lerp(reach, 40, f), false, false, leanX, leanZ + 9 * f, bob) { Cast = 1 + f };
     }
 }

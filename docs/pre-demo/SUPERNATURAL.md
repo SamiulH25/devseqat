@@ -1,7 +1,7 @@
 # Monsters, magic and aura: making them part of the game
 
-Status: **being decided with the owner (from 2026-12-07). Building started: flyers are out; monsters near you and left alive (step 2);
-lords raised from garrisons, and your own garrisons under your hand (step 3).** Only what is under "Decided" is agreed.
+Status: **built (2026-12-08).** The owner asked for everything in the plan to be finished; what was only proposed was
+decided while building and is listed under "As built". The targets in "Targets" have not been measured.
 
 ## The problem
 
@@ -197,25 +197,41 @@ replaced the order colours the same day (orders keep their motif marks); the Bla
 
 Enemy champions have Defy and Stand. The Black Flame stays as it is. Knight orders use Valour, not spells.
 
-## Proposed, not yet agreed
+## The Underlain, as built (2026-12-08)
 
-- Villagers' nicknames for each of the Underlain differ by realm.
-- Assets: the three Underlain; Whinners and Grubbers; golem, minotaur, gargoyle; binding stones in four states, drained
-  ground, ruined farm, tracks, lair marks; mage dress and tools per people; a visible aura look. Leap, waking and
-  withering effects.
-- Build order: ~~flyers out, monsters near the start~~, ~~lords raised from garrisons, garrison management~~, then models.
-- Roles by country; a leap for the werewolf and a large spider; a wingless drake from the wyvern model.
-- Aura best against mages and these things; troops swarm mages and aura fighters; magic breaks massed troops.
+Rules in `Campaign/Underlain.cs` (stones, drain, waking, bounties) and `BattleUnderlain.cs` (leap, lurk, weaknesses);
+test `TheUnderlain`.
+- Three binding stones, one troubled from the start. Casting near one drains it (black magic twice); it also creeps by
+  itself. Quiet, stirring, failing, woken; only one walks at a time. A failing province gives no Tide and starves.
+- Riding up to a stone reads its weakness. Beaten, the thing goes back under and the land heals.
+- Nobody summons or bargains with them and no realm fields creatures (decided for the owner).
+- Waking raises an event (`Data/events/underlain.json`); taverns talk of the stones, with each people's byword.
+- Map: `MapLife.Bindings.cs` (carved stone that leans and splits; dead earth, trees, bones and a dry spring).
+- Hallow burns the Underlain as it burns the dead.
+- All six have their own skin, skeleton and clips (`SkinnedRig.cs`, `tools/blender/skinned.py`) and ragdoll when
+  killed (`SkinnedRig.Ragdoll.cs`), then sink away. Men's bodies still stay on the field.
+- Auto-resolve does not weigh their weaknesses.
 
-- Targets: all three seen by day 10; 1 battle in 3 with magic or aura; 1 lord army in 3 with a mage or aura fighter;
-  first aura tier by day 15; a mage offered by day 20; one hunt a week for a player who looks.
-- A starter ring near every start; regional monsters; a smaller goblin share; raids, road ambushes and night attacks;
-  tracks, ruined farms, lair marks and tavern talk.
-- First-days set encounters for each of the three; map marks; aura and magic shown on screens from the start.
+## Common and easy to find, as built (2026-12-08)
 
-## Open
+- About one lord in three keeps a circle (`KeepsCircle`), small below tier V; he raises one from day 10.
+- The town nearest your start offers a circle; chapel and well towns one week in three.
+- Valour: first wall at 8 (was 15), woken by 4 wins (was 6).
+- Three first-days events (`Data/events/firstdays.json`): tracks, a circle on the road, an old swordsman.
+- Monsters leave tracks on the map (`MapLife.Tracks.cs`) and come farther for prey by night (`Prowl`).
+- Fewer goblin holds (0.45 a wild province, was 0.7). Werewolves and spiders leap. Drakes: the wyvern's wingless kin.
+- The party screen says where mages are hired when you have none.
 
-- Monster types (in discussion).
-- Can anyone summon or bind these things, or only fight them? Do any of them speak and bargain (the Black Flame pact)?
-- Do realms field creatures in war?
-- The second way the owner had in mind for full lord armies.
+Spell gaps closed: Fire creeps downwind (`Battle.WindDir`, from the seed), Gale carries arrows aside for 6 s, Heave
+stops charges (no real trench: the terrain is not cut), and each people casts with its own gesture (`PuppetPoses.CastPose`).
+
+## Targets (not measured)
+
+All three seen by day 10; 1 battle in 3 with magic or Valour; 1 lord army in 3 with a mage or Valour fighter; first
+Valour tier by day 15; a mage offered by day 20; one hunt a week for a player who looks.
+
+## Left
+
+- Boar, bear, spiders, basilisk and sand wurm keep their old models; only the rigged six ragdoll among monsters.
+- Mage dress and tools per people.
+- The second way the owner had in mind for full lord armies (never said).

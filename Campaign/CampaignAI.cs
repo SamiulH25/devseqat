@@ -54,12 +54,12 @@ public partial class Campaign
                 string actualNobleRole = Rules.TroopRole(noble);
                 lord.Companies.Add(NewCompany(noble, actualNobleRole, Math.Max(Scaled(3), (int)(Rules.CapOf(noble, actualNobleRole) * 0.45f)), 0, home));
             }
-            // Mages are super units: only a great lord brings a circle of his realm's mages, as many in four as his realm's arcana
-            // (docs/archive/ARCANA.md AR5; E1); no dice, so the campaign's draws stay as they were.
-            if (tier >= 5 && KeepsCircle(lord))
+            // About one lord in three rides with a circle (docs/pre-demo/SUPERNATURAL.md), as his realm's arcana says; only a
+            // great lord's is a full one. No dice, so the campaign's draws stay as they were.
+            if (KeepsCircle(lord))
             {
-                string mage = Armies.MageTroop(Factions.CultureOf(faction), tier - 1);
-                lord.Companies.Add(NewCompany(mage, "casters", (int)(Rules.CapOf(mage, "casters") * 0.8f), 0, home));
+                string mage = tier >= 3 ? Armies.MageTroop(Factions.CultureOf(faction), tier - 1) : Factions.MageRoot(Factions.CultureOf(faction));
+                lord.Companies.Add(NewCompany(mage, "casters", Math.Max(2, (int)(Rules.CapOf(mage, "casters") * (tier >= 5 ? 0.8f : 0.35f))), 0, home));
                 NameCourtMage(lord, lord.Companies[^1]); // a named court mage leads it (CourtMages.cs)
             }
         }
@@ -105,6 +105,14 @@ public partial class Campaign
         return out_.Count > 0 ? out_.MinBy(v => Vector2.Distance(v.Pos, Player.Pos))! : rng.Pick(villages);
     }
 
+    void OfferCircle(Settlement t)
+    {
+        string mage = Day >= 60 ? Armies.MageTroop(t.Culture, TideAt(t.Pos).Strength >= 3 && Day >= 120 ? 5 : 4) : Factions.MageRoot(t.Culture);
+        var m = NewCompany(mage, "casters", (int)(Rules.CapOf(mage, "casters") * 0.8f), 0);
+        m.Name = Day >= 60 ? $"The {t.Name} {Troops.Get(mage).Name}" : $"{Troops.Get(mage).Name} of {t.Name}";
+        t.Mercenaries.Add(m);
+    }
+
     internal void RefreshMercenaries(Settlement t)
     {
         t.Mercenaries.Clear();
@@ -123,17 +131,11 @@ public partial class Campaign
             m.Name = Rules.CompanyName(rng, role);
             t.Mercenaries.Add(m);
         }
-        // Mages are rare: a town with a chapel, or a shrine or hermit near it, has a circle to hire one week in six (its own
+        // Mages are rare: a town with a chapel, or a shrine or hermit near it, has a circle to hire one week in three (its own
         // week, no dice); Acolytes at first, from day 60 its culture's mages (E1).
         // Where a well reaches (docs/archive/ARCANA.md AR2), or at a chapel; a strong tide brings a seasoned circle later on.
         int tide = TideAt(t.Pos).Strength;
-        if ((Level(t, "chapel") > 0 || tide > 0) && (t.Id + Day / 7) % 6 == 0)
-        {
-            string mage = Day >= 60 ? Armies.MageTroop(t.Culture, tide >= 3 && Day >= 120 ? 5 : 4) : Factions.MageRoot(t.Culture);
-            var m = NewCompany(mage, "casters", (int)(Rules.CapOf(mage, "casters") * 0.8f), 0);
-            m.Name = Day >= 60 ? $"The {t.Name} {Troops.Get(mage).Name}" : $"{Troops.Get(mage).Name} of {t.Name}";
-            t.Mercenaries.Add(m);
-        }
+        if ((Level(t, "chapel") > 0 || tide > 0) && (t.Id + Day / 7) % 3 == 0) OfferCircle(t);
         // Now and then a few ogres sell their clubs (docs/archive/CREATURES.md phase 4): costly, and the only big beasts for hire.
         if (rng.Chance(B.OgreOfferChance))
         {
@@ -301,13 +303,13 @@ public partial class Campaign
         RaiseCircle(p, home, fs);
     }
 
-    /// Does this lord keep a circle (docs/archive/ARCANA.md AR5)? Of four, as many as his realm's arcana, one more where a steady well
+    /// Does this lord keep a circle (docs/archive/ARCANA.md AR5)? Of six, as many as his realm's arcana, one more where a steady well
     /// or better reaches his home; by his id, not the dice.
     bool KeepsCircle(Party p)
     {
         int share = Factions.Get(Math.Max(0, p.Faction)).Arcana;
         if (p.HomeId >= 0 && p.HomeId < S.Settlements.Count && TideAt(S.Settlements[p.HomeId].Pos).Strength >= 2) share++;
-        return p.Id % 4 < share;
+        return p.Id % 6 < share;
     }
 
     /// A great lord's circle (docs/archive/COMPANIONS_MAGIC.md E1): a lord who keeps one (`KeepsCircle`) and whose men stand at
@@ -315,10 +317,10 @@ public partial class Campaign
     /// war chest. A lord only got one when first raised before, and lords are raised at low tiers, so no army ever fielded mages.
     void RaiseCircle(Party p, Settlement home, FactionState fs)
     {
-        if (p.Kind != PartyKind.Lord || p.KnightOrder != "" || p.Tier < 4 || Day < 60 || !KeepsCircle(p)) return;
+        if (p.Kind != PartyKind.Lord || p.KnightOrder != "" || p.Tier < 2 || Day < 10 || !KeepsCircle(p)) return;
         if (p.Companies.Any(c => Rules.RoleOf(c) == "casters") || p.Companies.Count >= 6) return;
         string mage = Armies.MageTroop(Factions.CultureOf(p.Faction), p.Tier);
-        int men = (int)(Rules.CapOf(mage, "casters") * 0.8f);
+        int men = Math.Max(2, (int)(Rules.CapOf(mage, "casters") * (p.Tier >= 5 ? 0.8f : 0.35f)));
         int price = (int)MathF.Ceiling(men * Rules.PerMan(Troops.Get(mage).Cost));
         if (fs.Treasury < price + 600) return; // the realm can still raise a lord after paying
         fs.Treasury -= price;

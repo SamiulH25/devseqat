@@ -1073,6 +1073,7 @@ public partial class Battle
                 continue;
             }
             p.Vel.Y -= Gravity * dt;
+            if (gusts.Count > 0) Blown(p, dt);
             float prevY = p.Pos.Y;
             var from = new Vector2(p.Pos.X, p.Pos.Z);
             p.Pos += p.Vel * dt;

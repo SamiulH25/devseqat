@@ -128,7 +128,7 @@ public static partial class SelfTest
         Check(high.SettlementWelcome(high.S.Settlements.First(s => s.Faction == 0)).Contains("HOMELAND FAVOUR"), "homeland settlement welcomes its own");
         Check(new BattleOptions().WithCaptain(high.Captain).CaptainRoad == "lance", "Road carries into BattleOptions");
         var poach = Campaign.New(95, 0, new CaptainMaking { Realm = 0, Birth = "marcher", Past = "poacher", Road = "bow" });
-        var foe = poach.S.Parties.First(p => p.Kind == PartyKind.Bandit && p.Men > 0);
+        var foe = poach.S.Parties.First(p => p.Kind == PartyKind.Bandit && p.Men > 0 && p.Companies.All(k => k.Type.Mount == null)); // a band without scouts of its own
         foe.ChaseId = -1;
         Check(poach.GroundChooser(foe) == 0, "poacher/marcher wildcraft wins ground choice even when attacking");
         var comp = new Character { Id = 9999, Kind = "companion", Name = "Bram", Faction = -1 };

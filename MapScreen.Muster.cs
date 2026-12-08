@@ -250,6 +250,8 @@ partial class MapScreen
         y += (int)(2 * rr) + ui.U(20);
         ui.Text($"{C.Player.Companies.Count} OF {Rules.CompanySlots(cap)} COMPANIES, {limit} MEN AT MOST", x, y, Style.Dim, 1);
         y += ui.U(10);
+        if (!C.Player.Companies.Any(k => Rules.RoleOf(k) == "casters"))
+            foreach (var l in ui.Wrap("NO MAGES. TOWNS BY A CHAPEL OR WELL HIRE CIRCLES.", w)) { ui.Text(l, x, y, Style.Dim * 0.8f, 1); y += ui.U(10); }
         ui.Divider(x, y + ui.U(2), w, Kit.Gilt * 0.5f);
         y += ui.U(10);
         // The skills themselves are on the captain sheet (K); here only the way there, gold when a perk waits.

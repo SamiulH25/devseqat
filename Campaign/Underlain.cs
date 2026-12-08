@@ -31,6 +31,18 @@ public partial class Campaign
         ("Gorm", "gorm", "grubber", 8, new[] { "Highlands", "Hills" }, "EDGES AND ARROWS SKATE OFF GORM. BRING HAMMERS AND BREAK ITS JOINTS."),
     };
 
+    /// What each people calls them when it will not say the name (Sallow, Harrock, Gorm).
+    public static string UnderlainByword(int kind, string culture) => (culture switch
+    {
+        "northern" => new[] { "Bogwife", "Highcrown", "Ironback" },
+        "southern" => new[] { "Drinker", "Whistler", "Anvil" },
+        "steppe" => new[] { "Mudbelly", "Manyknees", "Grinder" },
+        "league" => new[] { "Silt", "Rattler", "Slag" },
+        "crimson" => new[] { "Mother", "Huntsman", "Mason" },
+        "order" => new[] { "Unbaptised", "Horned", "Unmoved" },
+        _ => new[] { "Wallower", "Antlerman", "Oldstone" },
+    })[kind];
+
     public static int UnderlainKind(string breed) => breed switch { "sallow" => 0, "harrock" => 1, "gorm" => 2, _ => -1 };
 
     /// Lay the three stones, once: the same places for a seed, from their own dice so nothing else moves.

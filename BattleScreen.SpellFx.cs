@@ -362,8 +362,10 @@ partial class BattleScreen
         dir = dir.LengthSquared() > 0.1f ? Vector2.Normalize(dir) : Vector2.UnitY;
         var side = new Vector2(-dir.Y, dir.X);
         float scorched = -1;
+        var start = at;
         vfx.Play(lasts, (t, k, dt) =>
         {
+            at = start + battle.WindDir * Battle.FireCreep * t; // as the fire itself creeps
             float f = Hold(t, lasts, 0.1f, 2f), run = Ease.Out(MathF.Min(1, t / (lasts * 0.65f)));
             float front = -radius + 2 * radius * run;
             float Width(float along) => MathF.Sqrt(MathF.Max(0, radius * radius - along * along)) + radius * 0.25f;

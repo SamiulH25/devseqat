@@ -207,6 +207,9 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   task, shown as odds (NEAR SURE to DESPERATE); the roll is the odds you were shown. The next page tells what came of it and what
   changed. Some answers have a sequel days later. A big brigand band can crown a **brigand king** who burns villages, and a bad
   revolt can raise a **pretender** who will take the town if you do not beat him. Events are data in `Data/events/*.json`.
+- **The Underlain:** three old things lie bound under stones: Sallow in the marsh, Harrock in the forest, Gorm in the high
+  country. Magic worked near a stone drains the land until it breaks. Ride to a stone to read its weakness. Taverns talk of them,
+  and monsters leave tracks you can follow.
 - **Between the towns:** ruins, shrines, standing stones, old battlefields, mines, hermits, watchtowers, springs and mills dot
   the map; ride to one to search, pray, rest or ask. Merchant caravans and pilgrims travel the roads: buy from them, ask their
   news, or rob them (their realm will not forget). Village elders ask for small jobs anyone may take (wolves, goblins, a

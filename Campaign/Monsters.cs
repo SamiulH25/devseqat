@@ -51,11 +51,14 @@ public partial class Campaign
     }
 
     /// Wolves keep to their forest. By day they lie up; by night they hunt anything up to a little stronger than the pack.
+    /// By night what lives wild comes farther for its prey: a camp on the road is not safe from it.
+    float Prowl => S.Hours % 24 is >= 21 or < 5 ? 1.5f : 1;
+
     void WolfThink(Party p)
     {
         float me = Rules.Might(p);
         p.TaskUntil = (float)S.Hours + 2;
-        var near = Visible(p, 22).Where(q => Hostile(p, q) && !q.Lair).ToList();
+        var near = Visible(p, 22 * Prowl).Where(q => Hostile(p, q) && !q.Lair).ToList();
         if (near.FirstOrDefault(q => Rules.Might(q) > me * 1.8f && Vector2.Distance(q.Pos, p.Pos) < 12) is Party threat)
         {
             var away = p.Pos - threat.Pos;
@@ -111,7 +114,7 @@ public partial class Campaign
         float me = Rules.Might(p);
         p.TaskUntil = (float)S.Hours + 2;
         if (!Night) { p.Task = "rest"; p.ChaseId = -1; p.RaidOn = -1; p.Moving = false; p.TaskUntil = (float)S.Hours + 3; return; }
-        var near = Visible(p, 20).Where(q => Hostile(p, q) && !q.Lair).ToList();
+        var near = Visible(p, 20 * Prowl).Where(q => Hostile(p, q) && !q.Lair).ToList();
         if (near.FirstOrDefault(q => Rules.Might(q) > me * 2.5f && Vector2.Distance(q.Pos, p.Pos) < 10) is Party threat)
         {
             var away = p.Pos - threat.Pos;
@@ -163,7 +166,7 @@ public partial class Campaign
     internal void KeepWildNear(bool atStart)
     {
         bool Has(Func<Party, bool> kind, float days) => S.Parties.Any(p => !p.Down && kind(p) && Vector2.Distance(p.Pos, Player.Pos) < days * MarchDay);
-        bool Lay(Func<Vector2?, bool> spawn, float from, float to)
+        bool Lay(Func<Vector2?, bool> spawn, float from, float to, bool woods = false)
         {
             if (!atStart) { float seen = PlayerSight * 1.1f / MarchDay; to = MathF.Max(to, seen + 0.5f); from = MathF.Max(from, seen); }
             for (int attempt = 0; attempt < 40; attempt++)
@@ -172,11 +175,17 @@ public partial class Campaign
                 var at = Player.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * d;
                 if (MathF.Abs(at.X) >= Map.ExtentUsed || MathF.Abs(at.Y) >= Map.ExtentUsed || Map.InSea(at)) continue;
                 if (S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < 8 * Map.Spread)) continue;
+                if (woods && Map.ProvinceAt(at).Kind is not ("Forest" or "Taiga")) continue; // wolves live in woods
                 return spawn(at);
             }
             return false;
         }
-        if (!Has(p => p.Breed == "wolf", 1.8f) && Lay(SpawnWolfPack, 0.5f, 1f) && !atStart) return;
+        if (!Has(p => p.Breed == "wolf", 1.8f) && Lay(SpawnWolfPack, 0.5f, atStart ? 1.8f : 1f, true))
+        {
+            // A new map already has its packs: the farthest one goes, so one comes near without adding to them.
+            if (atStart && WolfPacks.Count() > WolfPacksWanted) S.Parties.Remove(WolfPacks.OrderByDescending(p => Vector2.Distance(p.Pos, Player.Pos)).First());
+            if (!atStart) return;
+        }
         if (!Has(p => p.Lair && p.Breed == "goblin", 1.8f) && Lay(SpawnHoldout, 0.7f, 1.2f) && !atStart) return;
         if (!Has(p => p.Breed is "bear" or "troll", 3.2f)) Lay(SpawnBears, 1.8f, 3f);
     }
@@ -292,7 +301,7 @@ public partial class Campaign
         if (p.Breed == "werewolf") { WolfThink(p); return; }
         if (p.Breed == "spider" && !Night) { p.ChaseId = -1; p.Moving = false; p.TaskUntil = (float)S.Hours + 2; return; } // a brood lies still by day
         float me = Rules.Might(p);
-        var near = Visible(p, 25).Where(q => Hostile(p, q) && !q.Lair).ToList();
+        var near = Visible(p, 25 * Prowl).Where(q => Hostile(p, q) && !q.Lair).ToList();
         p.TaskUntil = (float)S.Hours + 2;
         if (near.FirstOrDefault(q => Rules.Might(q) > me * 1.8f) is Party threat)
         {

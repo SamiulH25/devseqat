@@ -241,6 +241,7 @@ public sealed partial class Campaign
         foreach (var b in S.Bindings.Where(b => b.Stage >= Failing || Vector2.Distance(b.Pos, t.Pos) < far * 2))
         {
             var (name, _, _, _, _, _) = Underlain[b.Kind];
+            if (b.Stage != Quiet) name = $"{name}, the {UnderlainByword(b.Kind, Factions.PeopleOf(t.Culture))}";
             var at = b.Stage == Woken && PartyById(b.PartyId) is Party walking ? walking.Pos : b.Pos;
             all.Add(new Rumour(b.Stage switch
             {

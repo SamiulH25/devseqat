@@ -323,11 +323,11 @@ public static partial class SelfTest
         r.CrackCore();
         var town = r.S.Settlements.First(t => t.Kind == SettlementKind.Town && t.Faction == 0); // one of your realm's: an enemy lord rides up to rest in his
         r.Player.Pos = town.Pos;
-        // Clear the ground first: a party passing the town only cuts each night's rest short (more of them roam a big map).
+        // Keep the ground clear: a party that reaches the town only cuts the night's rest short, which is not what is tested.
         float clear = 30 * r.Map.Spread;
-        foreach (var p in r.S.Parties.Where(p => p != r.Player && Vector2.Distance(p.Pos, town.Pos) < clear)) { p.Pos += Vector2.Normalize(p.Pos - town.Pos + new Vector2(0.01f, 0)) * clear; p.Moving = false; }
+        void Clear() { foreach (var p in r.S.Parties.Where(p => p != r.Player && Vector2.Distance(p.Pos, town.Pos) < clear)) { p.Pos += Vector2.Normalize(p.Pos - town.Pos + new Vector2(0.01f, 0)) * clear; p.Moving = false; p.ChaseId = -1; } }
         int cut = 0;
-        for (int d = 0; d < 11 && r.Captain.Wounds.Contains("core"); d++) { double was = r.S.Hours; r.Rest(24); if (r.S.Hours - was < 23.9) cut++; r.Encounter = null; r.Arrived = null; }
+        for (int d = 0; d < 11 && r.Captain.Wounds.Contains("core"); d++) { Clear(); double was = r.S.Hours; r.Rest(24); if (r.S.Hours - was < 23.9) cut++; r.Encounter = null; r.Arrived = null; r.S.Event = null; }
         Console.WriteLine($"core: rested in {town.Name}, {cut} of the days cut short");
         Check(!r.Captain.Wounds.Contains("core"), "resting in a town mends it in a third of the time");
         // Grief, in anger: through at once, with a mark of the Black Flame.

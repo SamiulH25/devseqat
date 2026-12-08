@@ -1,0 +1,32 @@
+{
+  "events": [
+    {
+      "id": "first_tracks", "moments": ["road"], "when": ["day>=2", "day<=30"], "once": true, "weight": 40, "scene": "forest",
+      "title": "Tracks by the Road",
+      "text": "The prints are wider than a hand and sunk deep. A drover says wolves are only the half of it out here: goblin holds in the hills, bears, and worse the farther you go. Villages pay to be rid of them, and their elders will say what and where.",
+      "choices": [
+        { "label": "Have him show you the way they went", "outcome": { "text": "He draws it in the dirt with a stick. Your sergeant copies it onto the back of a bill.", "do": ["renown:2"] } },
+        { "label": "Keep the column closed up", "outcome": { "text": "Nothing comes. The men still look over their shoulders until dark.", "do": ["cohesion:1"] } }
+      ]
+    },
+    {
+      "id": "first_circle", "moments": ["road"], "when": ["day>=4", "day<=30"], "once": true, "weight": 40, "scene": "road",
+      "title": "Three in Grey",
+      "text": "Three travellers share your fire. One lights it without a flint. Circles like theirs hire out, they say, in towns near a chapel or an old well, and great lords keep their own. They also say not to work too much near the old stones.",
+      "choices": [
+        { "label": "Ask what lies under the stones", "outcome": { "text": "Sallow, says the eldest, and Harrock, and Gorm. The other two tell the eldest to stop.", "do": [] } },
+        { "label": "Ask what they cost", "outcome": { "text": "More than spearmen, and worth it until somebody reaches them.", "do": [] } },
+        { "label": "Let them sleep", "outcome": { "text": "They are gone before the watch changes.", "do": ["cohesion:1"] } }
+      ]
+    },
+    {
+      "id": "first_valour", "moments": ["road"], "when": ["day>=6", "day<=30"], "once": true, "weight": 40, "scene": "camp",
+      "title": "The Old Swordsman",
+      "text": "A grey swordsman watches your practice and spits. Some men, he says, have a thing in them that no spell moves. He calls it valour. It wakes in the press, by cutting, parrying and not running, and then it wants a trial.",
+      "choices": [
+        { "label": "Ask to cross blades with him", "outcome": { "text": "He puts you on your back twice, and the third time he looks surprised.", "do": ["renown:3"] } },
+        { "label": "Give him a bowl and hear the rest", "outcome": { "text": "He eats two. The sheet where a captain weighs himself, he says, will tell you the trials.", "do": ["food:-1", "cohesion:1"] } }
+      ]
+    }
+  ]
+}

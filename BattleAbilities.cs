@@ -32,6 +32,19 @@ public partial class Battle
 {
     public readonly List<Cast> Casts = new();
     public readonly List<Field> Fields = new();
+    /// Where Heave split the ground, and where Gale still blows (it carries arrows with it).
+    readonly List<(Vector2 At, float Radius, int Team)> broken = new();
+    readonly List<(Vector2 At, float Radius, Vector2 Dir, float Until)> gusts = new();
+    public const float GustTime = 6, GustForce = 30, FireCreep = 0.5f;
+    /// The day's wind, from the seed, taking nothing from the battle's dice.
+    public Vector2 WindDir { get; private set; }
+
+    void Blown(Projectile p, float dt)
+    {
+        foreach (var g in gusts)
+            if (Time < g.Until && Vector2.DistanceSquared(new Vector2(p.Pos.X, p.Pos.Z), g.At) < g.Radius * g.Radius)
+                p.Vel += new Vector3(g.Dir.X, 0, g.Dir.Y) * (GustForce * dt);
+    }
     /// Some company on the field can cast (set in AddSquad): without one, nothing here runs.
     bool anyCaster;
     /// Omen the player's side raised with craft this battle (handed to the campaign, C2).
@@ -443,6 +456,8 @@ public partial class Battle
                 break;
         }
         Buffet(a, c.At, by.Pos, team, c.Power);
+        if (a.Id == "heave") broken.Add((c.At, a.Radius, team)); // a split in the earth stays: no horse charges over it
+        if (a.Id == "gale") gusts.Add((c.At, a.Radius * 2, Vector2.Normalize(c.At - by.Pos + new Vector2(0, 0.001f)), Time + GustTime));
         if (a.Id == "rot") Crumble(a, c.At, team);
     }
 
@@ -485,10 +500,14 @@ public partial class Battle
     /// Fields end, and burn the men in them (a tagged field burns only its tag: a ward, the dead).
     void UpdateFields(float dt)
     {
+        foreach (var (at, r, team) in broken)
+            foreach (var u in Near(at, r + 0.5f, nearKill))
+                if (u.Team != team && Vector2.DistanceSquared(u.Pos, at) < r * r) u.Charging = false;
         for (int i = Fields.Count - 1; i >= 0; i--)
         {
             var f = Fields[i];
             if (Time >= f.Until) { Fields.RemoveAt(i); continue; }
+            if (f.A.Id == "fire") f.Pos += WindDir * FireCreep * dt; // the front runs before the wind
             if (f.Effect?.Id == "mire")
                 foreach (var u in Near(f.Pos, f.Radius + 0.5f, nearKill))
                     if (u.Team != f.Team && Vector2.DistanceSquared(u.Pos, f.Pos) < f.Radius * f.Radius) u.Charging = false; // a charge founders

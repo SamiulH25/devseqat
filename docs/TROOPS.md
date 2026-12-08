@@ -337,7 +337,7 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
     - Alchemists `alchemists` 5
       - Guild Alchemists `guild_alchemists` 6
 
-## Wild (42)
+## Wild (49)
 
 - Kobs `goblin` 1 [craven]
 - Kob Archers `goblin_archer` 1 [craven]
@@ -358,11 +358,12 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
 - Hob Chieftain `goblin_chief` 4 [boss, fear]
 - Alpha Grim-Wolf `alpha_wolf` 5 [pack, boss, fear]
 - Elder Stoneback `troll_elder` 6 [sweep, knockback, fear, regen, daylight, fearless]
-- Weavers `spider` 3 [pack, poison, web]
+- Weavers `spider` 3 [leap, pack, poison, web]
 - Spinners `spiderling` 1 [pack, poison]
 - Brood-Widow `brood_mother` 6 [poison, web, brood, boss, fear, fearless]
 - Crag-Bears `bear` 4 [knockback, rage]
 - Crag-Wyrms `wyvern` 6 [flying, sweep, poison, knockback, fear, fearless]
+- Drakes `drake` 6 [sweep, poison, knockback, fear, fearless]
 - Wild Boars `boar` 2 [trample]
 - Tuskers `tusker` 3 [trample, rage]
 - Great Boar `great_boar` 5 [trample, knockback, rage, fear, boss]
@@ -376,8 +377,14 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
 - Crag-Griffons `griffon` 5 [flying, seize, knockback, fear]
 - Basilisks `basilisk` 4 [gaze, poison, fear]
 - Sand Wurm `sand_wurm` 6 [burrow, sweep, knockback, fear, fearless]
+- Sallow `sallow` 6 [sallow, sweep, knockback, fear, fearless]
+- Harrock `harrock` 6 [harrock, leap, sweep, knockback, fear, fearless]
+- Gorm `gorm` 6 [gorm, bones, sweep, knockback, fear, fearless]
+- Sodlings `sodling` 3 [raised, fearless, damp]
+- Whinners `whinner` 3 [leap, fearless]
+- Grubbers `grubber` 4 [lurk, fearless]
 - Drowned Dead `drowned_dead` 3 [raised, fearless, damp]
-- Werewolves `werewolf` 4 [regen, rage, silver_weak, fear]
+- Werewolves `werewolf` 4 [leap, regen, rage, silver_weak, fear]
 - Wraiths `wraith` 4 [spectral, fear, fearless, raised]
 - Barrow King `barrow_king` 6 [raise, fear, fearless, boss, raised]
 - Bear-King `bear_king` 6 [knockback, sweep, rage, fear, boss]

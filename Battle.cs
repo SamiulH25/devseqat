@@ -308,6 +308,8 @@ public sealed partial class Battle
     Battle(int seed, bool scripted, BattleOptions? options = null, float scale = 1)
     {
         rng = new Random(seed);
+        float wind = (uint)Rng.Mix(seed, 0x317D) % 360 * MathF.PI / 180;
+        WindDir = new Vector2(MathF.Cos(wind), MathF.Sin(wind));
         this.scripted = scripted;
         Options = options ?? new BattleOptions();
         Terrain = scripted ? Terrain.Flat() : new Terrain(seed, (Options.Ground ?? TerrainParams.Meadow) with { Scale = scale },

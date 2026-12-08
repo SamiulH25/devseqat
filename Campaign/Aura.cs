@@ -8,7 +8,7 @@ public sealed partial class Campaign
 {
     public const int AuraTop = 5;
     /// Aura XP that fills each tier (index = the tier you stand at): to Kindled, Aura Knight, Expert, Master, Transcendent.
-    public static readonly float[] AuraNeeds = { 15, 60, 150, 360, 900 };
+    public static readonly float[] AuraNeeds = { 8, 60, 150, 360, 900 };
     public static readonly string[] AuraNames = { "Unawakened", "Kindled", "Valour Knight", "Valour Expert", "Valour Master", "Transcendent" };
     public static string AuraName(int tier) => AuraNames[Math.Clamp(tier, 0, AuraTop)];
     /// What each tier gives in battle, one line (the captain sheet, the breakthrough news).
@@ -72,7 +72,7 @@ public sealed partial class Campaign
 
     /// Won battles that wake the aura at its first wall (AR1), a fought one counting two: every captain who keeps fighting
     /// and winning wakes in time, even one who never seeks a trial.
-    public const int SeasonWins = 6;
+    public const int SeasonWins = 4;
 
     /// A won battle while the first wall stands.
     void Seasoned(int n)

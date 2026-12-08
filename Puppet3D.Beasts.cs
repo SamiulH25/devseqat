@@ -15,14 +15,14 @@ sealed partial class Puppet3D
             case "griffon": DrawGriffon3D(u, ground + u.Altitude * Scale, tint); return true;
             case "basilisk": DrawBasilisk3D(u, ground, tint); return true;
             case "wurm": DrawSandWurm3D(u, ground, tint); return true;
-            case "werewolf" or "gargoyle": DrawWerewolf3D(u, ground, tint); return true;
+            case "werewolf" or "gargoyle": DrawWerewolf3D(u, ground + u.Altitude * Scale, tint); return true;
             case "harrock" or "sodling" or "whinner" or "sallow" or "gorm": DrawRigged3D(u, ground + u.Altitude * Scale, tint); return true;
             case "troll" or "ogre" or "giant" or "golem" or "minotaur": DrawBrute3D(u, ground, tint); return true;
             case "grubber": DrawGrubber3D(u, ground, tint); return true;
         }
         switch (look.Face)
         {
-            case "spider": DrawSpider3D(u, ground, tint); return true;
+            case "spider": DrawSpider3D(u, ground + u.Altitude * Scale, tint); return true;
             case "bear": DrawBear3D(u, ground, tint); return true;
             case "wyvern": DrawWyvern3D(u, ground + u.Altitude * Scale, tint); return true;
             default: DrawWolfUnit3D(u, ground, tint); return true;
@@ -242,7 +242,8 @@ sealed partial class Puppet3D
     void DrawWyvern3D(Unit u, float ground, Color tint)
     {
         // Deep emerald/bronze-scaled wyvern hide, leathery warm wing membranes, pale bone horns & sting
-        UnitMatTable.FillBeast(new Color(62, 102, 74), new Color(142, 114, 82), new Color(218, 206, 178), tint, palCols); palDirty = true;
+        bool drake = u.Type.Breed == "drake"; // the wingless kin: rust-brown, and it never leaves the ground
+        UnitMatTable.FillBeast(drake ? new Color(142, 82, 52) : new Color(62, 102, 74), new Color(142, 114, 82), new Color(218, 206, 178), tint, palCols); palDirty = true;
 
         // Aloft it beats hard to climb and hardly at all in the stoop; it flares over its prey and drives the wings down on the blow.
         float air = Ease.InOut((u.Altitude - 0.15f) / 1.2f), work = Moved(4, u.Climbing || u.Routing ? 1.15f : 0.85f);
@@ -269,7 +270,7 @@ sealed partial class Puppet3D
             Vector3 wOut = Vector3.Normalize(new Vector3(sd * cr * cy, sr, sy * cr));
             Vector3 wUp = Vector3.Normalize(new Vector3(-sd * sr * cy, cr, -sy * sr));
             Vector3 wFwd = Vector3.Normalize(new Vector3(-sd * sy, 0, cy));
-            EmitLocal(kit.WyvernWing, root, wOut, wUp, wFwd, span, 1.0f, MathHelper.Lerp(1.08f, 1.28f, spread));
+            if (!drake) EmitLocal(kit.WyvernWing, root, wOut, wUp, wFwd, span, 1.0f, MathHelper.Lerp(1.08f, 1.28f, spread));
 
             var hip = new Vector3(sd * 0.18f, y - 0.06f, -0.22f);
             var (stepAt, stepUp) = Step(sd > 0 ? 0 : 0.5f, 0.14f);

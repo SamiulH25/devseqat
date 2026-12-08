@@ -1146,7 +1146,7 @@ public sealed class Balance
     /// under that, how far from any settlement, and (in base men, times ArmyScale) their size when raised, their cap,
     /// daily growth and when a boss appears. Raids leave every HoldoutRaidDays once the holdout has HoldoutRaidMen,
     /// with HoldoutRaidBand men, at a village within HoldoutRaidRange. Gold: hoard to start, per day and per raid.
-    public float HoldoutsPerWildProvince = 0.7f, HoldoutSpawnChance = 0.45f, HoldoutClearance = 12;
+    public float HoldoutsPerWildProvince = 0.45f, HoldoutSpawnChance = 0.45f, HoldoutClearance = 12;
     public float HoldoutStartMen = 10, HoldoutMaxMen = 45, HoldoutGrowPerDay = 0.7f, HoldoutBossMen = 25;
     public float HoldoutRaidDays = 4, HoldoutRaidMen = 18, HoldoutRaidBand = 10, HoldoutRaidRange = 45;
     /// The events' director (docs/pre-demo/EVENTS.md EV1): days of quiet after an event (EventHeavyQuiet more after a weighty

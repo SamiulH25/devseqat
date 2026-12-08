@@ -143,6 +143,9 @@ public sealed partial class Campaign
         }
         for (int f = 0; f < factions; f++)
             for (int i = 0; i < c.LordsWantedOf(f); i++) c.SpawnLord(f);
+        // The nearest town to your start has a circle for hire, so magic is met in the first week.
+        if (s.Settlements.Where(v => v.Kind == SettlementKind.Town && !c.Refuses(v)).OrderBy(v => Vector2.Distance(v.Pos, c.Player.Pos)).FirstOrDefault() is Settlement near
+            && !near.Mercenaries.Any(m => Rules.RoleOf(m) == "casters")) c.OfferCircle(near);
         // Open with outlaw camps tucked into the provinces plus a light scatter of roaming bands.
         for (int i = 0; i < c.BanditCampsWanted; i++) c.SpawnBanditCamp();
         for (int i = 0; i < Math.Max(3, c.BanditsWanted / 5); i++) c.SpawnBandits();
