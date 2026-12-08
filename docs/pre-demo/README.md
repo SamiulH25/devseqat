@@ -5,7 +5,7 @@ ships, its "As built" note goes at its end and it moves to `docs/archive/`. Idea
 
 | Plan | What it covers |
 |---|---|
-| [`TOWN3D.md`](TOWN3D.md) | Town, castle and village screens in 3D, one people at a time, and how to add the next (Skarlands, Brevon and Vespra done) |
+| [`TOWN3D.md`](TOWN3D.md) | Town, castle and village screens in 3D, one people at a time, and how to add the next (Skarlands, Brevon, Vespra and Qadir done) |
 | [`SUPERNATURAL.md`](SUPERNATURAL.md) | Monsters, magic and aura made common and discoverable; lords raised from garrisons; being decided with the owner |
 | [`THIRD_PERSON.md`](THIRD_PERSON.md) | Third-person animation as immersive as first person: captures, contact, weight, blow paths, camera, saddle, then the soldiers (TP0-TP6; built, awaiting the owner's call) |
 | [`PATHS.md`](PATHS.md) | Aura and magic as paths of progression (Blade and Banner, forms removed; built 2026-12-02) |

@@ -836,7 +836,7 @@ MODELS = {
 
 
 # The other peoples' models, each a file run in this one's namespace and adding to MODELS.
-for _f in ("town_azure.py", "town_vespra.py"):
+for _f in ("town_azure.py", "town_vespra.py", "town_qadir.py"):
     exec(compile(open(os.path.join(HERE, _f), encoding="utf-8").read(), _f, "exec"))
 
 

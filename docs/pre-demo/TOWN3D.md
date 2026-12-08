@@ -10,8 +10,8 @@ scene drawn by the camp's renderer. This file is enough to continue the work wit
 | The Skarlands (2, `northern`) | log | done |
 | Brevon (0, `azure`) | timber | done |
 | Vespra (1, `crimson`) | timber | done |
-| Qadir (3, `southern`) | white | next |
-| The steppe (4, `steppe`) | tent | open |
+| Qadir (3, `southern`) | white | done |
+| The steppe (4, `steppe`) | tent | next |
 | The league (5, `league`) | timber | open |
 | The order (6, `order`) | timber | open |
 
@@ -21,14 +21,14 @@ A people without a kit keeps its painted street (`MapScreen.Street*.cs`). Read t
 ## Where it is
 
 - Models: `tools/blender/town_models.py` (Skar parts, shared helpers, the pack writer) runs one file per further people
-  (`town_azure.py`, `town_vespra.py`), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
+  (`town_azure.py`, `town_vespra.py`, `town_qadir.py`), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
   `camp_models.py`.
 - Scene: `MapScreen.Town3D.cs` (`Has3D`, draw, walkers, sparring, beasts, smoke) and `MapScreen.Town3D.Layout.cs`
   (`TownKit`, `KitOf`, `LayStreet`, `LayCastle`, `LayVillage`). Renderer: `CampStage.Scene.cs`.
 
 ## Adding a people
 
-1. Write `tools/blender/town_<name>.py`: parts with a prefix (`az_` is Brevon, `vp_` Vespra), ending in `MODELS.update({...})`. Add the file
+1. Write `tools/blender/town_<name>.py`: parts with a prefix (`az_` is Brevon, `vp_` Vespra, `qd_` Qadir), ending in `MODELS.update({...})`. Add the file
    name to the loop near the end of `town_models.py`. It runs in that namespace, so every earlier helper is there.
 2. Parts needed, with these footprints (x right, y up, z toward the camera, door on +z, standing on y = 0):
 
@@ -52,6 +52,8 @@ A people without a kit keeps its painted street (`MapScreen.Street*.cs`). Read t
 3. Add a `TownKit` in `MapScreen.Town3D.Layout.cs` (parts, troop ids for levy/foot/guard/bow/hunter, townsfolk body and boots,
    plaster, roof and leaf colours) and a case in `KitOf`. The layouts need no change unless a people lacks something they place.
 4. Build, shoot, look, click through, commit.
+
+A `TownKit` may also set `Shade` (the village trees) and `Land` (ground colours for dry country; snow still wins).
 
 ## Materials
 
@@ -111,3 +113,7 @@ Signs: town BARRACKS, MARKET, TAVERN, KEEP; castle YARD, KEEP; village GREEN, EL
 
 No river or harbour in the 3D scenes (river and port towns look inland). Bows loose no arrows. Winter village not looked at.
 Frame cost not measured on real hardware.
+
+`Data/meshes/town.bin` was 43 MB with four peoples (about 400k triangles), and each commit stores it again. Load time is not
+measured. A build takes a few minutes, mostly shadow baking (over the 2 minute limit of a live Blender MCP call, which then
+finishes in the background). If it grows too much: index the vertices, or one pack a people, loaded when first seen.

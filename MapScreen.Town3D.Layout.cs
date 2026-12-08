@@ -9,7 +9,11 @@ partial class MapScreen
     sealed record TownKit(
         string House, string Tavern, string Barracks, string Keep, string Wall, string Tower, string Gate, string Well, string Monument, string Paving,
         string Landmark, string Cottage, string Hall, string Barn, string Field, string Rack, string Tree, string Tree2,
-        string Levy, string Foot, string Guard, string Bow, string Hunter, string Body, string Boots, Color Canvas, Color Roof, Color Leaf);
+        string Levy, string Foot, string Guard, string Bow, string Hunter, string Body, string Boots, Color Canvas, Color Roof, Color Leaf)
+    {
+        public string Shade { get; init; } = "oak";                          // the village's own trees
+        public (Color Grass, Color Earth, Color Hill)? Land { get; init; }   // dry country; null: green
+    }
 
     static readonly TownKit Skar = new(
         "house", "longhall", "barracks", "greathall", "palisade", "watchtower", "gate", "well", "runestone", "planks",
@@ -26,8 +30,16 @@ partial class MapScreen
         "vp_campanile", "vp_cottage", "vp_loggia", "vp_barn", "crops", "az_vines", "oak", "vp_cypress",
         "civic_militia", "ward_swordsmen", "halberdiers", "longbowmen", "commons_bowmen", "linen_doublet", "ridingboots", new(232, 188, 122), new(184, 92, 58), new(82, 112, 50));
 
+    static readonly TownKit Qadir = new(
+        "qd_house", "qd_caravanserai", "qd_ribat", "qd_kasbah", "qd_wall", "qd_tower", "qd_gate", "qd_pool", "qd_astrolabe", "qd_paving",
+        "qd_observatory", "qd_mudhouse", "qd_council", "qd_store", "crops", "qd_dyes", "qd_palm", "vp_cypress",
+        "oasis_levy", "qadir_foot", "faris_foot", "oasis_bows", "sand_archers", "jubbah", "boots", new(240, 230, 206), new(52, 146, 152), new(96, 132, 52))
+    {
+        Shade = "qd_palm", Land = (new(190, 162, 108), new(164, 128, 84), new(176, 138, 100)),
+    };
+
     /// The 3D kit for a place's way of building; null where the painted street still serves.
-    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, "timber" when l.Culture == "crimson" => Vespra, _ => null };
+    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, "timber" when l.Culture == "crimson" => Vespra, "white" => Qadir, _ => null };
 
     TownKit townKit = Skar;
     const float toYou = MathHelper.PiOver2, away = -MathHelper.PiOver2, toRight = 0, toLeft = MathHelper.Pi;
@@ -50,6 +62,7 @@ partial class MapScreen
             Earth = snow ? new Color(150, 138, 130) : new Color(118, 92, 66),
             Hill = snow ? new Color(188, 200, 220) : new Color(60, 88, 58),
         };
+        if (!snow && KitOf(l)?.Land is { } land) (townWorld.Grass, townWorld.Earth, townWorld.Hill) = land;
         townMen.Clear(); townSigns.Clear(); townChimneys.Clear(); townWalkers.Clear(); townDrill.Clear(); townBeasts.Clear();
         townSite = s; townIndex = 0; townDark = CampStage.DarkAt(hour) > 0.5f;
         townRng = new Random(s.Id * 41 + 3);
@@ -212,7 +225,7 @@ partial class MapScreen
             Put(townKit.Field, -16, -14, 0.5f); Put(townKit.Field, -17.2f, -11.8f, 0.5f);
         }
         foreach (var (x, z, k) in new[] { (-9.8f, -6.5f, 1.05f), (-18f, -18f, 1.2f), (15f, -18f, 1.1f), (0.5f, -23f, 0.9f), (21f, -9f, 1f) })
-            Put("oak", x, z, rng.NextSingle() * 6, k);
+            Put(townKit.Shade, x, z, rng.NextSingle() * 6, k);
         // The green: the old stone, the well, a bench, the posts the lads hit.
         Put(townKit.Monument, -9, -3.2f, 0.4f); Put(townKit.Well, -3.6f, -5.4f, 0.4f);
         Put("logseat", -7.2f, -4.6f, 0.2f); Put("dummy", -9.4f, 1.2f, 0.5f); Put("butt", -11.4f, 3.2f, 0.9f);
