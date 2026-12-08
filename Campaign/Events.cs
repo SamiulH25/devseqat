@@ -133,6 +133,7 @@ public sealed partial class Campaign
     {
         "start_road", "aura_vigil", "aura_grief", "flame_bargain", "flame_end", "flame_rival", "rival_meet", "bury_named", "bury_dead",
         "peace_offer", "brigand_king", "pretender", "free_crown", "cairn_visit", "men_day_fell",
+        "wake_sallow", "wake_harrock", "wake_gorm",
     };
     static readonly string[] Roles = { "lord", "companion", "man", "other", "settlement", "site", "band", "company" };
     /// Words in the text that are not roles: filled from the captain, the man, the place and the moment.

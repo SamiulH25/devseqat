@@ -103,6 +103,7 @@ public partial class Campaign
         b.PartyId = p.Id;
         if (b.Read) TrackQuarry(p.Id);
         LogAll($"The stone in {prov.Title} is broken. {name} has risen.");
+        Force($"wake_{troop}", new PendingEvent { Field = prov.Title }, 8);
         return p;
     }
 
@@ -147,11 +148,18 @@ public partial class Campaign
     {
         foreach (var b in S.Bindings)
         {
-            if (b.Read || Vector2.Distance(b.Pos, Player.Pos) > 6 * Map.Spread) continue;
-            b.Read = true;
-            if (b.PartyId >= 0) TrackQuarry(b.PartyId);
-            LogYours($"You read the old stone. {Underlain[b.Kind].Weakness}");
+            if (Vector2.Distance(b.Pos, Player.Pos) > 6 * Map.Spread) continue;
+            ReadStone(b);
         }
+    }
+
+    /// Its weakness is yours to know, and while it walks you know where.
+    void ReadStone(Binding b)
+    {
+        if (b.Read) return;
+        b.Read = true;
+        if (b.PartyId >= 0) TrackQuarry(b.PartyId);
+        LogYours($"You read the old stone. {Underlain[b.Kind].Weakness}");
     }
 
     /// You put one down: the land remembers it.

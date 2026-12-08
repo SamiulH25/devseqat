@@ -238,6 +238,18 @@ public sealed partial class Campaign
             string extra = g.Kind == GatheringKind.Tournament ? $"Purse: {g.Purse}c" : g.Kind == GatheringKind.Fair ? "LIVE AUCTION · +35% EXOTIC GOODS" : $"{g.AttendingLords.Count} LORDS";
             all.Add(new Rumour($"{g.Title} at {gs.Name} {when} ({Where(gs.Pos)}).", gs.Pos, -1, "gathering", extra));
         }
+        foreach (var b in S.Bindings.Where(b => b.Stage >= Failing || Vector2.Distance(b.Pos, t.Pos) < far * 2))
+        {
+            var (name, _, _, _, _, _) = Underlain[b.Kind];
+            var at = b.Stage == Woken && PartyById(b.PartyId) is Party walking ? walking.Pos : b.Pos;
+            all.Add(new Rumour(b.Stage switch
+            {
+                Quiet => $"There is an old stone to the {Where(at)}. Granfer says {name} lies under it, and not to work magic near.",
+                Stirring => $"The old stone to the {Where(at)} leans, and the wells there taste of iron. Something called {name} is turning over.",
+                Failing => $"Nothing grows to the {Where(at)}. If the stone goes, {name} gets up.",
+                _ => $"{name} walks to the {Where(at)}. Whole farms are empty.",
+            }, at, -1, "threat", "THE UNDERLAIN", b.Stage == Woken ? b.PartyId : -1));
+        }
         foreach (var h in Lairs.Where(h => Vector2.Distance(h.Pos, t.Pos) < far))
         {
             string msg = h.Breed == "spider"
@@ -278,7 +290,7 @@ public sealed partial class Campaign
         // The day's talk: a stable choice for today, nearest things more likely. A warmed room reveals one extra rumour.
         int day = (int)(S.Hours / 24);
         int take = IsTavernWarm(t) ? 4 : 3;
-        var talk = all.OrderBy(x => (x.Kind == "gathering" ? 0.15f : 1f) * Vector2.Distance(x.At, t.Pos) * (0.5f + (Rng.Mix(day, t.Id, x.Text.Length) & 255) / 255f)).ToList();
+        var talk = all.OrderBy(x => (x.Kind == "gathering" ? 0.15f : x.Impact == "THE UNDERLAIN" ? 0.3f : 1f) * Vector2.Distance(x.At, t.Pos) * (0.5f + (Rng.Mix(day, t.Id, x.Text.Length) & 255) / 255f)).ToList();
         var told = talk.Take(take).ToList();
         // Word of a gathering always gets round: near troubles must not crowd it out.
         if (told.All(x => x.Kind != "gathering") && talk.Find(x => x.Kind == "gathering") is { } news) told[^1] = news;

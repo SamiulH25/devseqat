@@ -56,6 +56,7 @@ public sealed partial class Campaign
         ["prisoners_free"] = new("", "chain", "PRISONERS FREED"),
         ["prisoners_recruit"] = new("", "chain", "PRISONERS TAKE SERVICE"),
         ["bury"] = new("", "heart", "THE DEAD BURIED"),
+        ["lore"] = new("n", "eye", "ITS WEAKNESS", Hidden: true),
         ["road_sword"] = new("", "sword", "SWORD AND SHIELD"),
         ["road_lance"] = new("", "horse", "LANCE AND SADDLE"),
         ["road_bow"] = new("", "arrow", "THE BOW"),
@@ -171,6 +172,7 @@ public sealed partial class Campaign
             case "exhaustion":
                 foreach (var w in S.Wars.Where(w => w.Active && (w.A == Captain.Contract || w.B == Captain.Contract))) AddExhaustion(w, Captain.Contract, n);
                 break;
+            case "lore": foreach (var b in S.Bindings.Where(b => b.Kind == (int)n)) ReadStone(b); break;
             case "calm": S.Omen = MathF.Max(0, S.Omen - n); break;
             case "dread": S.Omen += n; break;
             case "corrupt": Corrupt(n); break;

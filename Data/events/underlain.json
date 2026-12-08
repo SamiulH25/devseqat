@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "id": "wake_sallow", "scene": "ford", "heavy": true,
+      "title": "What Rose from the Water",
+      "text": "A man comes into camp wet to the chest and cannot stop talking. In {field} the marsh heaved up like bread, he says, and the drowned stood up round it. The old people had a name for it: Sallow.",
+      "choices": [
+        { "label": "Pay an old wife for the lore of it", "cost": ["gold:80"], "outcome": { "text": "She will not take the coin in her hand; you set it on the step. Then she tells you what her own grandmother told her.", "do": ["lore:0"] } },
+        { "label": "Swear before the men to put it down", "outcome": { "text": "You say it loud enough for the back rank. Someone starts to cheer, thinks of the marsh, and settles for nodding.", "do": ["cohesion:3", "dread:2"] } },
+        { "label": "Let it be someone else's trouble", "outcome": { "text": "You say nothing, and the company marches. The ones from that country do not sing.", "do": ["cohesion:-2"] } }
+      ]
+    },
+    {
+      "id": "wake_harrock", "scene": "forest", "heavy": true,
+      "title": "Antlers over the Trees",
+      "text": "Every bird left {field} in one hour. Then the whinnying began, and something walked out of the wood that was taller than it. The charcoal burners call it Harrock and will say it only once.",
+      "choices": [
+        { "label": "Pay an old wife for the lore of it", "cost": ["gold:80"], "outcome": { "text": "She will not take the coin in her hand; you set it on the step. Then she tells you what her own grandmother told her.", "do": ["lore:1"] } },
+        { "label": "Swear before the men to put it down", "outcome": { "text": "They bang spear on shield. It sounds smaller than you hoped, out here under the trees.", "do": ["cohesion:3", "dread:2"] } },
+        { "label": "Let it be someone else's trouble", "outcome": { "text": "You say nothing, and the company marches. The ones from that country do not sing.", "do": ["cohesion:-2"] } }
+      ]
+    },
+    {
+      "id": "wake_gorm", "scene": "hills", "heavy": true,
+      "title": "The Hill Stands Up",
+      "text": "The shepherds of {field} felt it in their teeth before they saw it: a shoulder of rock, shot through with iron, pushing itself out of the ground. Gorm, the old songs call it.",
+      "choices": [
+        { "label": "Pay an old wife for the lore of it", "cost": ["gold:80"], "outcome": { "text": "She will not take the coin in her hand; you set it on the step. Then she tells you what her own grandmother told her.", "do": ["lore:2"] } },
+        { "label": "Swear before the men to put it down", "outcome": { "text": "A mason in the ranks says anything made of stone can be broken. The others choose to believe him.", "do": ["cohesion:3", "dread:2"] } },
+        { "label": "Let it be someone else's trouble", "outcome": { "text": "You say nothing, and the company marches. The ones from that country do not sing.", "do": ["cohesion:-2"] } }
+      ]
+    }
+  ]
+}
