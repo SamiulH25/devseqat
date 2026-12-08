@@ -11,15 +11,15 @@ public static class Gifts
     public const int Top = 5;
     public static readonly Gift[] All =
     {
-        new("second_wind", Blade, 1, "Second Wind", "Your aura comes back half again as fast."),
+        new("second_wind", Blade, 1, "Second Wind", "Your valour comes back half again as fast."),
         new("hard_edge", Blade, 1, "Hard Edge", "Your blows strike a tenth harder."),
-        new("long_burn", Blade, 2, "Long Burn", "The aura blade drinks a third less."),
-        new("keen_aura", Blade, 2, "Keen Aura", "The aura blade cuts harder still."),
-        new("thick_aura", Blade, 3, "Thick Aura", "Aura armour takes more of every blow."),
-        new("arrow_ward", Blade, 3, "Arrow Ward", "Aura armour turns far more of an arrow."),
-        new("reaver", Blade, 4, "Reaver", "Each foe you fell gives aura back."),
+        new("long_burn", Blade, 2, "Long Burn", "The valour blade drinks a third less."),
+        new("keen_aura", Blade, 2, "Keen Valour", "The valour blade cuts harder still."),
+        new("thick_aura", Blade, 3, "Thick Valour", "Valour armour takes more of every blow."),
+        new("arrow_ward", Blade, 3, "Arrow Ward", "Valour armour turns far more of an arrow."),
+        new("reaver", Blade, 4, "Reaver", "Each foe you fell gives valour back."),
         new("unbroken_core", Blade, 4, "Unbroken", "Spent, you neither weaken nor lose your breath."),
-        new("storm_blade", Blade, 5, "Storm Steel", "A blow of the aura blade carries into a second man."),
+        new("storm_blade", Blade, 5, "Storm Steel", "A blow of the valour blade carries into a second man."),
         new("last_breath", Blade, 5, "Last Breath", "Once a battle a mortal blow leaves you standing."),
         new("marching_drum", Banner, 1, "Drum Beat", "Companies near you move faster."),
         new("steady_voice", Banner, 1, "Calm Voice", "Companies near you win back their nerve."),

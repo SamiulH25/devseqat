@@ -455,7 +455,7 @@ public partial class Battle
     void Blast(Unit by, Unit t, AbilityDef a, float power)
     {
         float dmg = a.Damage * power * (a.Tag != "" && t.Type.Breed == a.Tag ? a.VsTag : 1);
-        Damage(by, t, dmg, a.Shock);
+        Damage(by, t, Defied(t, dmg), a.Shock);
     }
 
     /// A timed effect on a company, refreshed if it already carries it; its totals change at once.
@@ -492,7 +492,7 @@ public partial class Battle
                 if (!u.Active || Vector2.DistanceSquared(u.Pos, f.Pos) > f.Radius * f.Radius) continue;
                 if (f.A.Tag != "" ? u.Type.Breed != f.A.Tag || u.Team == f.Team : f.A.On == "foes" && u.Team == f.Team) continue;
                 if (f.A.Push > 0) Shove(u, f.Pos, f.A.Push); // men run from the flames
-                u.Hp -= f.Dps * f.Power * dt;
+                u.Hp -= Defied(u, f.Dps * f.Power * dt);
                 u.HurtAt = Time;
                 u.Morale -= f.Dps * 0.2f * dt;
                 if (u.Hp <= 0) Kill(u, f.By);

@@ -734,7 +734,7 @@ public partial class Battle
         float pierce = MathF.Min(0.9f, a.Type.Pierce + crushPierce + (a.IsPlayer && AuraBlade && !ranged || foeBlade ? BladePierce : 0));
         float real = Damage(a, t, dmg * mult * poleMult, side == Side.Rear ? 4 : side == Side.Flank ? 1.5f : 0, pierce, ranged, BlowOf(a, ranged, lance)); // maces, axes, bolts and the aura blade bite through armour
         if (a.IsPlayer && !ranged && AuraBlade) BladeMarks(t); // breaks a working, leaves craft marks (MA5)
-        if (a.IsPlayer && !ranged) BladeLanded();
+        if (a.IsPlayer && !ranged) BladeLanded(t);
         if (foeBlade) FoeAura = MathF.Max(0, FoeAura - BladeHitCost);
         if (!ranged && a.Type.Has("knockback")) Knock(a, t);
         if (!ranged && a.Type.Has("trample")) Knock(a, t, 1.8f, 1.3f, 2f); // WI5: charging boars bowl shield lines over

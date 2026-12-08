@@ -15,16 +15,16 @@ partial class BattleScreen
     readonly List<Ripple> ripples = new();
     readonly List<Beam> beams = new();
     /// The aura blade's tip over the last moments, for its trail.
-    readonly List<(Vector3 Tip, Vector3 Base, float At)> bladeTrail = new();
-    float presencePulse;
 
-    /// Your aura's colour: your order's if you are sworn to one, else the plain aura blue.
+    static readonly Color ValourBlue = new(40, 130, 255); // deeper than the UI's blue: light on grass washes to white
+
+    /// Your Valour's colour: your order's if you are sworn to one, else the plain blue.
     Color AuraColour
     {
         get
         {
             var o = AuraOrder;
-            return o != "" ? OrderColour(o) : Style.Aura;
+            return o != "" ? OrderColour(o) : ValourBlue;
         }
     }
 
@@ -51,7 +51,7 @@ partial class BattleScreen
     static Color Fade => Color.Lerp(Sky.Horizon, Color.Black, 0.15f);
 
     /// A new battle: nothing of the last one's magic stays on screen.
-    void ResetMagicFx() { ripples.Clear(); beams.Clear(); bladeTrail.Clear(); motes.Clear(); presencePulse = 0; breakAt = -10; ResetLadder(); ResetCombatFx(); ResetSiegeFx(); ResetSpellFx(); }
+    void ResetMagicFx() { ripples.Clear(); beams.Clear(); motes.Clear(); ResetValourFx(); breakAt = -10; ResetLadder(); ResetCombatFx(); ResetSiegeFx(); ResetSpellFx(); }
 
     void AddRipple(Vector2 at, float r0, float r1, float life, Color col, float y = 0.12f) =>
         ripples.Add(new Ripple { At = at, R0 = r0, R1 = r1, Born = battle.Time, Life = life, Col = col, Y = y });
@@ -75,10 +75,10 @@ partial class BattleScreen
         vfx.Step(dt);
         SiegeFx(dt); // BattleScreen.Siege.cs
         LadderFx(dt);
+        ValourFx(dt); // BattleScreen.ValourFx.cs
         if (motes.Count > 1200) return; // a crowded sky: the steady effects wait
         FieldFx(dt);
         BuffFx(dt);
-        AuraFx(dt);
     }
 
     void FlashFx(string what, Vector2 at, Vector2 dir, float radius, int team, string tag)
@@ -90,6 +90,10 @@ partial class BattleScreen
             PlaySpell(a.Id, at, at + dir, radius, a.Kind is "field" or "frenzy" || a.Id == "heave" ? a.Duration : 0);
             return;
         }
+        var valour = team == 0 ? AuraColour : FoeValour;
+        if (what == "cleave") { CleaveFx(at, at - dir, valour, radius); return; } // Valour's deeds (BattleValour.cs)
+        if (what == "roar") { RoarFx(at, valour, radius); Kick(0.2f); return; }
+        if (what == "defy") { DefyFx(at, valour, team == 0 ? mineFx : foeFx); return; }
         if (what == "fizzle") { vfx.Drop(CastKey(at)); return; }
         if (what == "revive") { int i = int.Parse(tag); ragdolls.Remove(i); fallenSeen.Remove(i); return; }
         var col = FlashColour(what, tag, team);
@@ -107,25 +111,23 @@ partial class BattleScreen
                 if (near < 70) Kick(0.18f);
                 break;
             case "breakthrough": // the wall breaks in the field (MA7): a white shock, a rising column, a moment held
-                AddRipple(at, 0.5f, radius, 1.4f, Color.White, 0.4f);
-                AddRipple(at, 0.5f, radius * 0.6f, 1.0f, col);
-                Rise(at, 2.5f, 80, col, 0.12f, 1.6f);
+                BreakthroughFx(at, AuraColour, radius);
                 Kick(0.6f);
                 AddScar(at, 4.5f, ScarKind.Crack);
                 AddAwe(at, radius * 1.5f, 1.6f);
                 PlayCue(Cue.Shout, at, 160); // the men roar
-                if (Beat(BeatKind.Breakthrough, at, "YOUR AURA BREAKS THROUGH", 3.2f)) breakAt = realTime; // colour drains from all but him, then floods back
+                if (Beat(BeatKind.Breakthrough, at, "YOUR VALOUR BREAKS THROUGH", 3.2f)) breakAt = realTime; // colour drains from all but him, then floods back
                 else if (Settings.Current.HitPause && quality != Quality.Low) hitPause = 0.3f;
                 break;
             case "clash":
-                if (tag != "") { AddSparkFlash(at, radius, 0.25f, new Color(255, 245, 195)); break; }
-                AddRipple(at, radius, radius, 8f, col, 0.08f); AddRipple(at, 0.3f, radius * 1.6f, 0.6f, Color.White, 0.5f); Kick(0.3f); Beat(BeatKind.Clash, at, "THE CHAMPIONS CLASH"); break; // the ring the men give (MA7)
+                if (tag != "") { ClashSparkFx(at); break; }
+                ClashRingFx(Battle.ClashTime); ClashSparkFx(at); Blow(at, radius, AuraColour, Dust); Kick(0.3f); Beat(BeatKind.Clash, at, "THE CHAMPIONS CLASH"); break; // the ring the men give (MA7)
             case "shield_break":
                 Spray(at, 1.15f, 18, new Color(138, 96, 54), 3.6f, 0.7f, 0.08f, false);
                 Spray(at, 1.15f, 6, new Color(175, 182, 192), 3.2f, 0.5f, 0.05f, false);
                 if (near < 18f) Kick(0.14f);
                 break;
-            case "broken": Spray(at, 1.2f, 24, col, 5f, 0.5f, 0.06f, false); AddRipple(at, radius, 0.3f, 0.35f, Color.White); break; // a working shattered (MA5)
+            case "broken": Burst(at, 1.2f, AuraColour, 40, 9); Blow(at, radius, AuraColour, Dust, 0.7f); break; // a working shattered (MA5)
             case "spell:attack":
                 if (tag == "faith") { beams.Add(new Beam { At = at, Born = battle.Time, Life = 0.7f, Radius = MathF.Max(1, radius), Col = col }); Spray(at, 0.4f, 24, new Color(255, 244, 200), 3f, 0.7f, 0.08f, true); AddScar(at, MathF.Max(2, radius * 0.9f), ScarKind.Glass); }
                 else { Spray(at, 0.3f, 26, new Color(255, 140, 40), 3.2f, 0.9f, 0.1f, true); Spray(at, 0.6f, 10, new Color(60, 52, 46), 0.8f, 2.2f, 0.4f, false, 0.9f); AddScar(at, MathF.Max(2, radius), ScarKind.Scorch); }
@@ -149,8 +151,8 @@ partial class BattleScreen
                 AddRipple(at, radius, 1, 0.9f, new Color(150, 70, 190));
                 break;
             case "spell:field": case "spell:officer": AddRipple(at, 0.5f, MathF.Max(2, radius), 0.8f, col); break;
-            case "soak": Spray(at, 1.2f, 7, col, 2.6f, 0.3f, 0.06f, true); AddRipple(at, 0.6f, 1.4f, 0.25f, col, 1.0f); break;
-            case "blade": Spray(at, 1.1f, 6, Color.Lerp(col, Color.White, 0.4f), 3f, 0.3f, 0.06f, true); if (team == 0) Motif(AuraOrder, at, false); break;
+            case "soak": SoakFx(at, col); break;
+            case "blade": Burst(at, 1.15f, col, 12, 6); if (team == 0) Motif(AuraOrder, at, false); break;
         }
     }
 
@@ -188,52 +190,7 @@ partial class BattleScreen
         }
     }
 
-    /// Your aura: sparks off the lit blade and its trail, a stir of dust round a Master's presence.
-    void AuraFx(float dt)
-    {
-        var p = battle.Player;
-        var col = AuraColour;
-        float lift = p.Mounted ? 1.2f : 0;
-        if (battle.AuraBlade && p.Active)
-        {
-            var tip = G(p.Pos + p.Dir * (p.Type.Reach + 0.3f), 1.0f + lift);
-            var root = G(p.Pos + p.Dir * 0.35f, 1.25f + lift);
-            bladeTrail.Add((tip, root, battle.Time));
-            AddGlow(p.Pos + p.Dir * 0.8f, 1.2f + lift, col, 0.85f, 5.2f);
-            for (int i = 0; i < 3; i++) // a haze of sparks along the edge, thicker at a higher tier
-                if (fx.NextSingle() < dt * (10 + 7 * battle.AuraTier))
-                {
-                    var drift = AuraOrder switch
-                    {
-                        "hollow" => new Vector3((fx.NextSingle() - 0.5f) * 0.4f, 0.9f, (fx.NextSingle() - 0.5f) * 0.4f),
-                        "wolfsworn" => new Vector3(-p.Dir.X * 1.1f, 0.45f, -p.Dir.Y * 1.1f),
-                        _ => new Vector3((fx.NextSingle() - 0.5f) * 0.25f, 0.75f, (fx.NextSingle() - 0.5f) * 0.25f),
-                    };
-                    motes.Add(new Mote { Pos = Vector3.Lerp(root, tip, fx.NextSingle()) + new Vector3(fx.NextSingle() - 0.5f, fx.NextSingle() - 0.5f, fx.NextSingle() - 0.5f) * 0.12f, Vel = drift, Life = 0.52f, Max = 0.52f, Size = 0.068f, Col = Color.Lerp(col, Color.White, fx.NextSingle() * 0.55f) });
-                }
-        }
-        bladeTrail.RemoveAll(b => battle.Time - b.At > TrailLife || battle.Time < b.At);
-        if (battle.AuraTier >= 4 && !battle.Spent && p.Active)
-        {
-            for (int i = 0; i < 2; i++)
-            {
-                if (fx.NextSingle() > dt * 12) continue;
-                float a = fx.NextSingle() * MathF.Tau, r = 2 + fx.NextSingle() * (Battle.PresenceRadius - 2);
-                var d = new Vector2(MathF.Cos(a), MathF.Sin(a));
-                motes.Add(new Mote { Pos = G(p.Pos + d * r, 0.1f), Vel = new Vector3(d.X, 0.2f, d.Y) * 1.6f, Life = 1f, Max = 1f, Size = 0.07f, Grow = 0.05f, Col = new Color(196, 184, 150) });
-            }
-            presencePulse += dt;
-            if (presencePulse > 2)
-            {
-                presencePulse = 0;
-                AddRipple(p.Pos, 1, Battle.PresenceRadius, 1.4f, col * 0.75f);
-                for (int i = 0; i < 16; i++) { float a = i * MathF.Tau / 16; Stamp(p.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * 3.2f, 40); } // the grass pressed flat round him (S4)
-                AddAwe(p.Pos, 8, 1.1f, 1 - p.Team); // the foe near him flinch
-            }
-        }
-    }
-
-    /// Lines and soft ribbons for the magic: ripples, beams, the blade and its trail.
+    /// Lines and soft ribbons for the magic: ripples and beams.
     void MagicLines()
     {
         float now = battle.Time;
@@ -270,8 +227,6 @@ partial class BattleScreen
                     DrawSigil(u.Pos, 1.45f, now * 1.4f + u.Index, cc * 0.85f, 0.14f, 6);
                 }
             }
-            if (battle.AuraTier >= 4 && !battle.Spent && battle.Player.Active)
-                DrawSigil(battle.Player.Pos, 2.3f, -now * 0.55f, AuraColour * 0.55f, 0.12f, 6);
         }
 
         foreach (var r in ripples)
@@ -347,26 +302,7 @@ partial class BattleScreen
                 BeamQuad(G(b.At, 0.08f), G(b.At, h * 1.25f), 0.24f, 0.07f, coreCol, Color.Transparent);
             }
         }
-        // The lit blade: a bright edge and a fading ribbon of where its tip has been.
-        var col = AuraColour;
-        if (IsFirstPerson) bladeTrail.Clear(); // the blade before the eye is lit itself (Puppet3D.FirstPerson.cs)
-        if (battle.AuraBlade && battle.Player.Active && bladeTrail.Count > 0)
-        {
-            var (tip, root, _) = bladeTrail[^1];
-            float pulse = 0.85f + 0.15f * MathF.Sin(now * 9);
-            var edge = Color.Lerp(col, Color.White, 0.35f * pulse);
-            BeamQuad(root, tip, 0.14f, 0.07f, edge * 0.85f, Color.White * 0.9f);
-        }
-        for (int i = 1; i < bladeTrail.Count; i++)
-        {
-            float k = (now - bladeTrail[i].At) / TrailLife;
-            float fadeT = Math.Clamp(1 - k, 0, 1);
-            var c = col * (0.55f * fadeT);
-            BeamQuad(bladeTrail[i - 1].Tip, bladeTrail[i].Tip, 0.15f * fadeT, 0.15f * fadeT, c, c);
-            BeamQuad(Vector3.Lerp(bladeTrail[i - 1].Base, bladeTrail[i - 1].Tip, 0.6f), Vector3.Lerp(bladeTrail[i].Base, bladeTrail[i].Tip, 0.6f), 0.1f * fadeT, 0.1f * fadeT, c * 0.6f, c * 0.6f);
-        }
         DrawCombatFx();
         DrawArrowRibbons();
-        LadderLines();
     }
 }

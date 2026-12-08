@@ -50,7 +50,7 @@ partial class MapScreen
         BoutCard("YARD PIT BRAWL (1v3)", $"BLUNTED STEEL  ·  WIN {pitPurse}C, +3 RENOWN & ARMS XP", "brawl", "sword", true, Kit.Gilt);
         BoutCard(yard.Bout, $"{yard.Rules}  ·  WIN 35C & {yard.Skill.ToUpperInvariant()} XP", "signature", yard.Mounted ? "horse" : "shield", true, Style.Friendly);
         BoutCard("ARCHERY BOUT", "BLUNTED ARROWS  ·  WIN BOWCRAFT XP", "archery", "arrow", true, Style.Ok);
-        BoutCard("SPAR THE YARD MASTER", "FREE 1v1 PRACTICE  ·  TEST KIT, AURA & ARMS XP", "spar", "shield", false, Kit.Parchment);
+        BoutCard("SPAR THE YARD MASTER", "FREE 1v1 PRACTICE  ·  TEST KIT, VALOUR & ARMS XP", "spar", "shield", false, Kit.Parchment);
 
         // Right column: Captain's Yard Form + Spar Your Household
         int ry = Heading(right.X, right.Y, right.Width, "YOUR FORM IN THE YARD", Campaign.AuraName(C.Captain.AuraTier).ToUpperInvariant());

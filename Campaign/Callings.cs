@@ -34,7 +34,7 @@ public static class Callings
     {
         foreach (var c in All)
         {
-            if (c.Aura != "" && !Effects.Has(c.Aura)) yield return $"{c.Id}: unknown aura {c.Aura}";
+            if (c.Aura != "" && !Effects.Has(c.Aura)) yield return $"{c.Id}: unknown valour {c.Aura}";
             if (!Abilities.Has(c.Ability) || !Abilities.Has(c.Second)) yield return $"{c.Id}: unknown ability";
             if (c.Talents.Length != Campaign.MaxCompanionLevel) yield return $"{c.Id}: needs {Campaign.MaxCompanionLevel} talents";
             foreach (var t in c.Talents) if (!Effects.Has(t)) yield return $"{c.Id}: unknown talent {t}";

@@ -1246,43 +1246,7 @@ partial class BattleScreen
     {
         float t = battle.Time;
         foreach (var c in battle.Casts) if (c.A.School == "") Sigil(c); // the gathering (docs/archive/SPECTACLE.md S2)
-        AuraGlow();
         MagicLines();
-    }
-
-    /// The captain's aura (docs/archive/KNIGHT_ORDERS.md K1): the lit blade as a streak along the facing, aura armour as a shimmer.
-    void AuraGlow()
-    {
-        var p = battle.Player;
-        float t = battle.Time, pulse = 0.85f + 0.15f * MathF.Sin(t * 9);
-        ChampionGlow(pulse);
-        if (battle.AuraTier > 0 && p.Active) PlayerGlow(p, t, pulse);
-    }
-
-    /// An enemy champion's aura (K6): his lit blade in a cold colour, his aura armour as a ring.
-    void ChampionGlow(float pulse)
-    {
-        var c = battle.EnemyCaptain;
-        if (battle.FoeTier <= 0 || !c.Active) return;
-        var col = Color.Lerp(Style.Foe, Color.White, 0.35f * pulse);
-        if (battle.FoeTier >= 2 && battle.FoeAura >= Battle.AuraLow && c.EnemyDist < 4)
-        {
-            float lift = c.Mounted ? 1.2f : 0;
-            BeamQuad(G(c.Pos + c.Dir * 0.35f, 1.25f + lift), G(c.Pos + c.Dir * (c.Type.Reach + 0.3f), 1.0f + lift), 0.12f, 0.06f, col * 0.85f, Color.White * 0.9f);
-        }
-        if (battle.FoeTier >= 3 && battle.FoeAura >= Battle.AuraLow) Ring(c.Pos, 0.9f * pulse, Style.Foe * 0.55f, 12, 0.8f);
-    }
-
-    void PlayerGlow(Unit p, float t, float pulse)
-    {
-        // The lit blade and its trail are drawn with the rest of the magic (BattleScreen.Magic.cs).
-        var aura = AuraColour;
-        if (battle.AuraTier >= 3 && !battle.Spent)
-        {
-            Ring(p.Pos, 0.9f * pulse, aura * 0.55f, 12, 0.75f);
-            Ring(p.Pos, 0.7f * pulse, aura * 0.35f, 10, 0.65f); // a shimmer, two rings breathing out of step
-        }
-        if (battle.AuraTier >= 4 && !battle.Spent) DashedRing(p.Pos, Battle.PresenceRadius * (0.96f + 0.04f * MathF.Sin(t * 2)), aura * 0.35f, 24, 0.7f);
     }
 
     static readonly Color RouteGilt = new(244, 214, 120);

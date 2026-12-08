@@ -27,7 +27,7 @@ public partial class Battle
     /// (a shield bash, a lance, a close bolt: BattleStyles.cs) throw him less far and shake less.
     void Knock(Unit a, Unit t, float distance = 1.3f, float stagger = 1.0f, float shake = 1.5f)
     {
-        if (!t.Active || t.Type.Huge || t.Mounted || Wall != null) return; // no throwing men through a siege wall
+        if (!t.Active || t.Type.Huge || t.Mounted || Wall != null || Valiant(t)) return; // Stand: nothing throws a man of Valour // no throwing men through a siege wall
         var away = t.Pos - a.Pos;
         if (away.LengthSquared() < 1e-4f) away = a.Dir;
         t.Pos += Vector2.Normalize(away) * distance;

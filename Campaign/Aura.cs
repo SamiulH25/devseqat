@@ -9,16 +9,16 @@ public sealed partial class Campaign
     public const int AuraTop = 5;
     /// Aura XP that fills each tier (index = the tier you stand at): to Kindled, Aura Knight, Expert, Master, Transcendent.
     public static readonly float[] AuraNeeds = { 15, 60, 150, 360, 900 };
-    public static readonly string[] AuraNames = { "Unawakened", "Kindled", "Aura Knight", "Aura Expert", "Aura Master", "Transcendent" };
+    public static readonly string[] AuraNames = { "Unawakened", "Kindled", "Valour Knight", "Valour Expert", "Valour Master", "Transcendent" };
     public static string AuraName(int tier) => AuraNames[Math.Clamp(tier, 0, AuraTop)];
     /// What each tier gives in battle, one line (the captain sheet, the breakthrough news).
     public static readonly string[] AuraGifts =
     {
-        "No aura yet. Fight well and it will stir.",
+        "No valour yet. Fight well and it will stir.",
         "Breath comes back faster. Choose a gift of the Blade.",
-        "Hold the aura key to sheathe your blade in aura: it cuts through armour and guards.",
-        "Aura armour takes part of every blow.",
-        "Your presence shakes nearby foes and steadies your men. Aura comes back as you fight.",
+        "Hold the valour key to sheathe your blade in valour: it cuts through armour and guards.",
+        "Valour armour takes part of every blow.",
+        "Your presence shakes nearby foes and steadies your men. Valour comes back as you fight.",
         "Your presence reaches the whole of the fight about you. There is no one above you.",
     };
 
@@ -37,8 +37,8 @@ public sealed partial class Campaign
         Captain.AuraXp = MathF.Min(AuraNeed, Captain.AuraXp + xp);
         if (Captain.AuraXp < AuraNeed) return;
         Captain.AuraWall = true;
-        LogYours(Captain.AuraTier == 0 ? "Something stirs in you in the press of battle, and will not wake. A trial will wake it (K)." : "Your aura has reached a wall. A trial will break it (K).");
-        if (auraNews == "") auraNews = "YOUR AURA HAS REACHED A WALL";
+        LogYours(Captain.AuraTier == 0 ? "Something stirs in you in the press of battle, and will not wake. A trial will wake it (K)." : "Your valour has reached a wall. A trial will break it (K).");
+        if (auraNews == "") auraNews = "YOUR VALOUR HAS REACHED A WALL";
     }
 
     /// A trial passed: the wall breaks and you rise a tier. False if there was no wall to break.
@@ -50,7 +50,7 @@ public sealed partial class Campaign
         Captain.AuraWall = false;
         Captain.WallWins = 0;
         string name = AuraName(Captain.AuraTier);
-        Deed(Captain.AuraTier == 1 ? $"{how} Your aura wakes: you are Kindled." : $"{how} Your aura breaks through: you are an {name}.", "aura");
+        Deed(Captain.AuraTier == 1 ? $"{how} Your valour wakes: you are Kindled." : $"{how} Your valour breaks through: you are an {name}.", "aura");
         auraNews = $"BREAKTHROUGH: {name.ToUpperInvariant()}. {AuraGifts[Captain.AuraTier].ToUpperInvariant()}";
         Captain.Renown += 5 * Captain.AuraTier;
         return true;
@@ -114,7 +114,7 @@ public sealed partial class Campaign
                 : "DUEL: CHALLENGE A LORD YOU MEET IN THE FIELD (NOT A CAUTIOUS ONE).");
             lines.Add("THE LISTS: WIN A TOURNAMENT WHEN A TOWN HOLDS ONE.");
         }
-        else if (tier < AuraTop) lines.Add("DUEL: BEAT A CHAMPION ABOVE YOU (AN ORDER KNIGHT, OR A LORD FAR ABOVE YOUR AURA).");
+        else if (tier < AuraTop) lines.Add("DUEL: BEAT A CHAMPION ABOVE YOU (AN ORDER KNIGHT, OR A LORD FAR ABOVE YOUR VALOUR).");
         if (tier < OddsBreakBelow) lines.Add("ODDS: WIN A BATTLE YOU FIGHT AT TWO TO ONE, WITH THREE KILLS OF YOUR OWN.");
         if (tier < VigilBreaksBelow && Sites.Where(x => VigilSites.Contains(x.Kind) && SiteReady(x)).OrderBy(x => Vector2.Distance(x.Pos, at)).FirstOrDefault() is Site site)
             lines.Add($"VIGIL: THE {site.Name.ToUpperInvariant()}, {Where(site.Pos)}. IF IT FAILS, YOUR CORE CRACKS.");
@@ -146,7 +146,7 @@ public sealed partial class Campaign
     {
         if (!Captain.Wounds.Contains("core")) Captain.Wounds.Add("core");
         Captain.CoreUntil = (float)S.Hours + CoreDays * 24;
-        LogYours("Your core is cracked: your aura fights a tier lower until it mends (a month, rest in a town, a priest, a spring).");
+        LogYours("Your core is cracked: your valour fights a tier lower until it mends (a month, rest in a town, a priest, a spring).");
         TemptFlame(); // a cracked core is where the Hollow Crown finds you (K7)
     }
 

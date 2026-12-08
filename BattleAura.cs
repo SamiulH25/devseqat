@@ -50,11 +50,12 @@ public partial class Battle
         if (hold && AuraTier >= 2 && !AuraBlade && Aura >= AuraLow && p.Active && Time >= QuenchedUntil)
         {
             AuraBlade = true;
-            PlayerHit = ("AURA BLADE", Time);
+            PlayerHit = ("VALOUR BLADE", Time);
             Sound(Cue.AuraIgnite, p.Pos, priority: true);
         }
         if (AuraBlade && (!hold || Aura <= 0 || !p.Active)) AuraBlade = false;
         if (AuraBlade) Aura = MathF.Max(0, Aura - BladeBurn * dt);
+        Deeds(p, dt);
         Presence(p, dt);
     }
 
@@ -93,14 +94,15 @@ public partial class Battle
         }
     }
 
-    /// Your blow lands with the blade lit: its cost.
-    void BladeLanded()
+    /// Your blow lands with the blade lit: its cost, and what it does to the men it meets.
+    void BladeLanded(Unit struck)
     {
         if (!AuraBlade) return;
         Aura = MathF.Max(0, Aura - BladeHitCost);
         Flash("blade", Player.Pos + Player.Dir * Player.Type.Reach, 1, 0);
         if (Options.BlackFlame) CorruptionRaised += 0.15f;
         StormBlade(Player);
+        Cleave(Player, struck);
     }
 
     /// Aura armour (tier 3+): the share of a blow on you that aura takes instead of flesh, paid from the pool.

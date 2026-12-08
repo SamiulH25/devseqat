@@ -114,7 +114,7 @@ public partial class Campaign
             LogYours($"{lead.Name} carry a new banner honour: {honour}.");
         }
         if (Captain.AuraWall)
-            BreakThrough($"Slaying the legendary {p.Name} shattered the wall holding back your aura.");
+            BreakThrough($"Slaying the legendary {p.Name} shattered the wall holding back your valour.");
     }
 
     // ---------- WI8: the world crisis (endgame) ----------

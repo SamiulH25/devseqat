@@ -632,6 +632,35 @@ public static partial class SelfTest
         Check(!Inspires(0, 0), "a plain captain inspires nobody");
     }
 
+    /// Valour's deeds: the lit blade throws the men beside the one it strikes and breaks shields; a spell reaches you weaker.
+    static void ValourDeeds()
+    {
+        var b = AuraField(91, 3);
+        var p = b.Player;
+        p.Horse = null;
+        var men = b.AddSquad(1, Troops.Get("manor_foot"), 3, p.Pos + new Vector2(0, 1.6f), 3, -Vector2.UnitY);
+        men.Order = Order.Hold;
+        b.Input = new PlayerInput { Facing = MathHelper.PiOver2, Aura = true };
+        b.Update(1 / 60f);
+        foreach (var (u, i) in men.Units.Select((u, i) => (u, i))) { u.Pos = p.Pos + new Vector2(i - 1, 1.5f); u.Action = UnitAction.Stagger; u.ActionTimer = 1; }
+        float others = men.Units[0].Hp + men.Units[2].Hp;
+        b.Hit(p, men.Units[1], 30, false);
+        Check(men.Units[0].Hp + men.Units[2].Hp < others && men.Units.All(u => !u.HasShield), "the lit blade cleaves the men beside and breaks their shields");
+
+        float Struck(int tier)
+        {
+            var q = AuraField(92, tier);
+            var mages = q.AddSquad(1, Troops.Get("skalds"), 3, new(0, 80), 3, -Vector2.UnitY);
+            mages.HoldSpells = true;
+            float hp = q.Player.Hp;
+            CastNow(q, mages, "lightning", q.Player.Pos);
+            q.Update(1 / 60f);
+            return hp - q.Player.Hp;
+        }
+        float plain = Struck(0), valiant = Struck(3);
+        Check(plain > 0 && valiant < plain * 0.6f, $"Valour defies a spell ({valiant:0} taken, {plain:0} without)");
+    }
+
     /// A captain with aura at this tier, the foe's captain sent far off.
     static Battle AuraField(int seed, int tier, params string[] standing)
     {

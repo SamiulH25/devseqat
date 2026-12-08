@@ -57,7 +57,7 @@ public sealed partial class Campaign
     /// Why this man cannot be knighted now (null = he can).
     public string? CannotKnight(Soldier? m) =>
         S.OwnOrder == null ? "FOUND YOUR ORDER FIRST" : m == null ? "NO NAMED MAN TO KNIGHT" : S.OwnOrder.Knights.Contains(m.Id) ? "HE IS A KNIGHT ALREADY"
-        : m.Battles < KnightBattles ? $"{m.Name.ToUpperInvariant()} NEEDS {KnightBattles} BATTLES" : KnightsAlive >= KnightsMax ? $"YOUR ORDER HOLDS {KnightsMax} KNIGHTS AT YOUR AURA" : null;
+        : m.Battles < KnightBattles ? $"{m.Name.ToUpperInvariant()} NEEDS {KnightBattles} BATTLES" : KnightsAlive >= KnightsMax ? $"YOUR ORDER HOLDS {KnightsMax} KNIGHTS AT YOUR VALOUR" : null;
 
     /// Knight a named man into your order.
     public string? Knight(Soldier? m)

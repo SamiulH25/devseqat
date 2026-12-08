@@ -68,7 +68,7 @@ public sealed partial class Campaign
         new("from_ranks",     "company", "FROM THE RANKS",      "the Captain",      "helm",   2, "SEE A NAMED SOLDIER RISE TO COMPANION"),
         new("remembered",     "company", "REMEMBERED DEAD",     "the Mourner",      "heart",  2, "HONOUR A TEN-BATTLE VETERAN WHO FELL UNDER YOU"),
         // Arcana & Orders
-        new("awakened",       "arcana",  "THE AWAKENED",        "the Kindled",      "star",   2, "KINDLE YOUR AURA OR ENTER A KNIGHT ORDER"),
+        new("awakened",       "arcana",  "THE AWAKENED",        "the Kindled",      "star",   2, "KINDLE YOUR VALOUR OR ENTER A KNIGHT ORDER"),
         new("order_founder",  "arcana",  "FOUNDER OF THE ORDER","the Grand Master", "sun",    4, "FOUND YOUR OWN KNIGHT ORDER"),
     };
 
@@ -154,7 +154,7 @@ public sealed partial class Campaign
         if (fallen != null)
             RecordVerse("remembered", here, Player.Pos, $"{fallen.Name} fell after {fallen.Battles} battles and was remembered.", fallen.Name, fallen.Id);
         if (Captain.AuraTier >= 1 || Captain.Order != "")
-            RecordVerse("awakened", here, Player.Pos, Captain.Order != "" ? "Took the vows of a knightly order." : "Kindled the aura within.");
+            RecordVerse("awakened", here, Player.Pos, Captain.Order != "" ? "Took the vows of a knightly order." : "Kindled the valour within.");
         if (S.OwnOrder != null)
             RecordVerse("order_founder", here, Player.Pos, S.OwnOrder != null ? $"Founded the {S.OwnOrder.Name}." : "Founded an order.");
     }

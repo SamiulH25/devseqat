@@ -1097,7 +1097,7 @@ partial class BattleScreen
         if (step == 0) { SpellScene(id); shotFrames = 0; shotIndex++; return; }
         if (shotFrames < 4) return;
         // Each moment is timed from when the spell lands: just after, in its stride, and late.
-        float lands = SpellGather + (id switch { "sunburst" or "lightning" => 0.7f, "unweave" => 0.55f, "heave" => 0.5f, "hail" => 0.7f, _ => 0f });
+        float lands = id.StartsWith("v_") ? -0.1f : SpellGather + (id switch { "sunburst" or "lightning" => 0.7f, "unweave" => 0.55f, "heave" => 0.5f, "hail" => 0.7f, _ => 0f });
         float want = lands + (step switch { 1 => id is "lightning" ? 0.06f : 0.2f, 2 => 0.9f, _ => 2.4f });
         for (; spellRan < want; spellRan += 1 / 60f) { Effects(1 / 60f); SpectacleFrame(1 / 60f); }
         pendingShot = $"spell-{id}-{step}"; shotFrames = 0; shotIndex++;
@@ -1115,8 +1115,45 @@ partial class BattleScreen
         pendingShot = $"film-{n:0000}"; shotIndex++; spellRan = 0;
     }
 
+    // IRONFIELD_SPELL=v_stand,v_swing,v_cleave,v_roar,v_defy,v_break: Valour instead of a spell.
+    void ValourScene(string id)
+    {
+        battle = Battle.Empty(14, new BattleOptions { Weather = new Weather(id == "stand" ? 20.5f : 17), AuraTier = id is "swing" or "cleave" or "roar" ? 3 : 5, EnemyAura = id == "stand" ? 3 : 0 });
+        SetWorld();
+        var b = battle;
+        var p = b.Player;
+        var foes = b.AddSquad(1, Troops.Get("brevon_fyrd"), 24, new Vector2(0, 4.5f), 8, -Vector2.UnitY);
+        foes.Order = Order.Hold;
+        p.Horse = null;
+        p.Pos = Vector2.Zero;
+        b.EnemyCaptain.Pos = id == "stand" ? new Vector2(5, 1.5f) : new Vector2(0, 60);
+        p.Facing = p.Heading = MathHelper.PiOver2;
+        b.Input = new PlayerInput { Aura = true, Facing = MathHelper.PiOver2 };
+        b.Update(1 / 60f);
+        foreach (var u in b.Units) { u.ViewFacing = u.Facing; u.ViewHeading = u.Heading; }
+        ResetMagicFx();
+        b.Flashes.Clear();
+        Effects(1 / 60f);
+        for (int i = 0; i < 60; i++) { Effects(1 / 60f); SpectacleFrame(1 / 60f); }
+        var ahead = new Vector2(0, 2);
+        if (id == "swing") { p.Action = UnitAction.Active; p.Swing = AttackDir.Right; p.ActiveDuration = 0.25f; }
+        if (id == "cleave") FlashFx("cleave", ahead, Vector2.UnitY * 2, 2, 0, "");
+        if (id == "roar") FlashFx("roar", p.Pos, Vector2.UnitY, Battle.RoarReach, 0, "");
+        if (id == "defy") { PlaySpell("lightning", p.Pos, new Vector2(-9, 9), 5); for (int i = 0; i < (SpellGather + 0.7f) * 60; i++) { Effects(1 / 60f); SpectacleFrame(1 / 60f); } FlashFx("defy", p.Pos, Vector2.UnitY, 1, 0, ""); }
+        if (id == "break") BreakthroughFx(p.Pos, AuraColour, Battle.BreakRally / 2);
+        spellRan = 0;
+        paused = hudHidden = true;
+        SetCommand(true);
+        blend = 1;
+        camFocus = new Vector2(0, 1.5f);
+        camYaw = MathHelper.PiOver2 + 0.8f;
+        camPitch = 0.3f;
+        zoom = id == "break" ? 20 : 11;
+    }
+
     void SpellScene(string id)
     {
+        if (id.StartsWith("v_")) { ValourScene(id[2..]); return; }
         battle = Battle.Empty(14, new BattleOptions { Weather = Weather.Clear });
         SetWorld();
         var b = battle;

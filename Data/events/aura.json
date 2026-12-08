@@ -4,7 +4,7 @@
     {
       "id": "aura_vigil", "scene": "shrine", "cast": { "site": {} },
       "title": "A Vigil at {site}",
-      "text": "Your aura has stopped growing. It has been the same for a long time now. The old knights say a night alone in a holy place can break that wall, or break you.",
+      "text": "Your valour has stopped growing. It has been the same for a long time now. The old knights say a night alone in a holy place can break that wall, or break you.",
       "choices": [
         { "label": "Keep the vigil until dawn", "outcome": { "text": "You kneel on the cold stone and wait. The night is very long.", "do": ["vigil", "spent:20"] } },
         { "label": "Not tonight", "outcome": { "text": "You sleep with the company. The wall will still be there tomorrow.", "do": [] } }

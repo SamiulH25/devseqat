@@ -71,7 +71,7 @@ public sealed partial class Campaign
         "steppe" => "Horse bows, close steel, and steppe riding. Prize: pedigreed warhorse.",
         "southern" => "Highest purses and wager caps in Roven under the great water clock.",
         "league" => "Your best company fights beside you. Win for +15% contract pay (30 days).",
-        "order" => "Outnumbered foot trials with no Craft. Direct Aura Wall breakthrough.",
+        "order" => "Outnumbered foot trials with no Craft. Direct Valour Wall breakthrough.",
         _ => "Three rounds of blunted steel for the purse, prize and champion's laurel.",
     };
 

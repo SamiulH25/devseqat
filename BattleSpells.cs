@@ -12,7 +12,7 @@ public partial class Battle
     /// Drive a man off for a while, away from `from`: he goes whatever his orders say.
     void Shove(Unit u, Vector2 from, float seconds)
     {
-        if (u.IsPlayer || u.Type.Huge || u.Type.Has("fearless")) return;
+        if (u.IsPlayer || u.Type.Huge || u.Type.Has("fearless") || Valiant(u)) return;
         var away = u.Pos - from;
         u.Shove = away.LengthSquared() > 1e-4f ? Vector2.Normalize(away) : -u.Dir;
         u.ShoveUntil = Time + seconds;
@@ -24,7 +24,7 @@ public partial class Battle
         if (a.Stagger <= 0 && a.Throw <= 0 && a.Push <= 0 && (a.Shock <= 0 || a.Damage > 0)) return;
         foreach (var t in Near(at, a.Radius + 0.5f, nearKill).ToList())
         {
-            if (!t.Active || t.Team == team || Vector2.DistanceSquared(t.Pos, at) > a.Radius * a.Radius) continue;
+            if (!t.Active || t.Team == team || Vector2.DistanceSquared(t.Pos, at) > a.Radius * a.Radius || Valiant(t)) continue;
             if (a.Damage <= 0) t.Morale -= a.Shock * power;
             if (a.Throw > 0 && !t.Type.Huge && !t.Mounted && Wall == null) // no throwing men through a siege wall
             {

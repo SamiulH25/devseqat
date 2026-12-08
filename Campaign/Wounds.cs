@@ -19,7 +19,7 @@ partial class Campaign
     };
 
     /// A trial failed (K5): the aura held a tier down until it mends (Campaign/Aura.cs); not drawn from a fall.
-    public static readonly WoundDef CoreWound = new("core", "Cracked Core", "YOUR AURA FIGHTS A TIER LOWER UNTIL IT MENDS");
+    public static readonly WoundDef CoreWound = new("core", "Cracked Core", "YOUR VALOUR FIGHTS A TIER LOWER UNTIL IT MENDS");
 
     public static WoundDef? WoundOf(string id) => id == "core" ? CoreWound : LastingWounds.FirstOrDefault(w => w.Id == id);
 

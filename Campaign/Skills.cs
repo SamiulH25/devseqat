@@ -23,9 +23,9 @@ public static class Skills
 
     static readonly SkillDef[] Defaults =
     {
-        new() { Id = "Leadership", Name = "Leadership", Rises = "BATTLES COMMANDED, MEN LED", Governs = "MEN LIMIT +1 PER 3 PTS, WIDER BANNER AURA, STRONGER RALLY", Perks =
+        new() { Id = "Leadership", Name = "Leadership", Rises = "BATTLES COMMANDED, MEN LED", Governs = "MEN LIMIT +1 PER 3 PTS, WIDER BANNER PRESENCE, STRONGER RALLY", Perks =
         {
-            new() { Id = "Bannerman", Name = "Bannerman", Text = "AURA RADIUS +4 M" },
+            new() { Id = "Bannerman", Name = "Bannerman", Text = "VALOUR RADIUS +4 M" },
             new() { Id = "IronWill", Name = "Iron Will", Text = "COMPANIES NEAR YOU HOLD UNTIL 30% STRENGTH" },
             new() { Id = "BornCaptain", Name = "Born Captain", Text = "+10 MEN LIMIT" },
             new() { Id = "Rallying", Name = "Rallying Cry", Text = "EVERY COMPANY STARTS A BATTLE WITH +5 MORALE" },
@@ -151,7 +151,7 @@ public static class Skills
         float v = Level(c, id);
         return id switch
         {
-            "Leadership" => $"NOW: +{(int)(v / 3)} MEN CAP, +{v * 0.08f:0.0}M AURA, +{v * 0.25f:0} RALLY",
+            "Leadership" => $"NOW: +{(int)(v / 3)} MEN CAP, +{v * 0.08f:0.0}M VALOUR, +{v * 0.25f:0} RALLY",
             "Tactics" => $"NOW: +{v * 0.3f:0}% VISION, +{v * 0.2f:0}% FLANK DMG, +{v * 0.2f:0}% AUTO-RES",
             "Logistics" => $"NOW: +{v * 0.2f:0}% SPEED, +{v * 0.5f:0}% BAGGAGE, -{v * 0.25f:0}% FOOD",
             "Training" => $"NOW: +{v:0}% DRILL XP, -{v * 0.2f:0}% PROMOTE COST",

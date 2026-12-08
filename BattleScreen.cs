@@ -69,13 +69,13 @@ sealed partial class BattleScreen
         var b = battle;
         if (!b.Player.Active) return;
         if (b.Fevered || b.Quenched)
-            Tips.Show("cursed", "An enemy curse is on you: an Evil eye quenches your blade, Fever slows your breath.\nAura armour (Aura Expert) halves a curse. Their mages are worth hunting: your lit blade breaks a working.");
+            Tips.Show("cursed", "An enemy curse is on you: an Evil eye quenches your blade, Fever slows your breath.\nAura armour (Valour Expert) halves a curse. Their mages are worth hunting: your lit blade breaks a working.");
         else if (b.Spent)
-            Tips.Show("spent", "Your aura is spent (under 20): your blows land lighter and your breath comes back slowly.\nIt returns twice as fast standing still with no foe within 30 m.");
+            Tips.Show("spent", "Your valour is spent (under 20): your blows land lighter and your breath comes back slowly.\nIt returns twice as fast standing still with no foe within 30 m.");
         else if (b.AuraTier >= 2)
-            Tips.Show("blade", $"Hold {ctl.First(Act.AuraBlade)} to light the aura blade: harder blows through armour, paid from your aura.");
+            Tips.Show("blade", $"Hold {ctl.First(Act.AuraBlade)} to light the valour blade: harder blows through armour, paid from your valour.");
         if (b.HasRelic && !b.RelicRaised)
-            Tips.Show("relic", $"You carry the relic. Press {ctl.First(Act.Relic)} once this battle to raise it: a Blessing on the companies\naround you and aura for you. It costs a charge.");
+            Tips.Show("relic", $"You carry the relic. Press {ctl.First(Act.Relic)} once this battle to raise it: a Blessing on the companies\naround you and valour for you. It costs a charge.");
         if (!Settings.Current.TipsSeen.Contains("circle") && b.Squads.Any(s => s.Team == 0 && s.Spells.Length > 0 && s.Units.Any(u => u.Active && u.Type.Spells.Length > 0)))
             Tips.Show("circle", $"Your circle casts on its own when a spell fits. In command view select it and press {ctl.First(Act.Cast)}\nto pick a spell, then click the ground to cast it there.");
     }

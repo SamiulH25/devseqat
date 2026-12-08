@@ -205,9 +205,5 @@ partial class BattleScreen
             }
         var p = battle.Player;
         if (p.Active && battle.Mad) AddGlow(p.Pos, 1.4f, new Color(150, 90, 200), -0.9f, 6); // the Black Flame takes the light round you
-        var e = battle.EnemyCaptain;
-        if (e.Active && battle.FoeTier >= 3) AddGlow(e.Pos, 1.8f, Color.Lerp(Style.Foe, Color.White, 0.3f), 0.35f * (battle.FoeTier - 2), 4 + battle.FoeTier); // a champion seen from afar
-        if (p.Active && battle.AuraTier >= 5 && !battle.Spent) AddGlow(p.Pos, 2.2f, AuraColour, 0.8f, 6);
-        else if (p.Active && battle.AuraBlade && battle.AuraTier >= 3) AddGlow(p.Pos + p.Dir, 1.2f, AuraColour, 0.5f * (battle.AuraTier - 2), 3);
     }
 }

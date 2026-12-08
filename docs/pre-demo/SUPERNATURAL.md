@@ -176,6 +176,26 @@ who stay under it. The answer to a mage is to move off the gathering, or reach h
 Not as the table says yet: Fire does not spread with the wind; Gale does not blow arrows aside; Heave leaves slowing
 broken ground, not a ditch; Hallow burns the dead only (there are no demons yet); each people has no gesture of its own.
 
+## Valour (decided 2026-12-08; the owner chose the name and delegated the rest)
+
+"Aura" is called **Valour** on screen (code names stay `Aura`). It answers magic: one man as dangerous as a mage, but only
+in reach. Six deeds, **no new buttons** (the forms stayed out, docs/pre-demo/PATHS.md): they come from the Blade tiers and
+the lit blade (hold ALT). Built in `BattleValour.cs`.
+
+| Deed | When | What happens |
+|---|---|---|
+| Defy | tier I, not spent | spells take 40% (I) to 80% (V) less; your lit blade breaks a gathering cast |
+| Stand | tier I, not spent | nothing throws or drives you; with the blade lit and you still (tier II), companies near you hold |
+| Cleave | lit blade (II) | the struck man and up to three beside him are thrown back |
+| Sunder | lit blade (II) | shields you meet break |
+| Roar | a man felled by the lit blade | foes near reel, your running men turn back (every 12 s, costs 8) |
+| Breakthrough | tier III, running, lit | men in your way fly aside (3 Valour each) |
+
+All of it is drawn on the spell effects engine (`BattleScreen.ValourFx.cs`, remade 2026-12-08 at the owner's ask), in a deeper blue
+than before or the order's colour.
+
+Enemy champions have Defy and Stand. The Black Flame stays as it is. Knight orders use Valour, not spells.
+
 ## Proposed, not yet agreed
 
 - Villagers' nicknames for each of the Underlain differ by realm.
@@ -198,4 +218,3 @@ broken ground, not a ditch; Hallow burns the dead only (there are no demons yet)
 - Can anyone summon or bind these things, or only fight them? Do any of them speak and bargain (the Black Flame pact)?
 - Do realms field creatures in war?
 - The second way the owner had in mind for full lord armies.
-- Aura.

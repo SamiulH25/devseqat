@@ -183,7 +183,7 @@ public partial class Campaign
         if (p.Lair) RecordVerse("lair_burner", prov.Title, p.Pos, $"Burned out {p.Name} in {prov.Title}.");
         else if (p.Breed == "undead" && p.Lair) Deed($"Grave-Warden: laid {p.Name} to rest.", "wild");
         if (Captain.AuraWall && p.Breed is "troll" or "wyvern")
-            BreakThrough($"Slaying {p.Name} broke the wall holding back your aura.");
+            BreakThrough($"Slaying {p.Name} broke the wall holding back your valour.");
     }
 
     /// Daily (WI2): lairs left alone grow up through stages; trolls can claim river crossings; barrows raise undead raiders.
@@ -373,8 +373,8 @@ public partial class Campaign
         "giant" => "SPREAD OUT AND RUSH IT — ITS BOULDERS SHATTER MASSES.",
         "basilisk" => "FLANK IT — ITS GAZE FREEZES MEN WHO FACE IT HEAD-ON.",
         "wurm" => "KEEP SPREAD OUT — IT BURSTS UP UNDER BUNCHED RANKS.",
-        "werewolf" => "BRING HOLY BLESSING, AURA OR CRAFT MARKS TO STOP ITS HEALING.",
-        "undead" => p.Companies.Any(c => c.Troop == "wraith") ? "WRAITHS SHRUG OFF STEEL — BRING MAGIC, AURA OR FAITH BLESSING."
+        "werewolf" => "BRING HOLY BLESSING, VALOUR OR CRAFT MARKS TO STOP ITS HEALING.",
+        "undead" => p.Companies.Any(c => c.Troop == "wraith") ? "WRAITHS SHRUG OFF STEEL — BRING MAGIC, VALOUR OR FAITH BLESSING."
             : "FIGHT IN OPEN DAYLIGHT AND KILL THE NECROMANCER OR BARROW KING.",
         _ => "KNOW THE GROUND AND STRIKE ON YOUR TERMS.",
     };

@@ -19,7 +19,7 @@ public static class TesterSaves
         new("05-sandbox", "TEST 05: RICH SANDBOX", "A full company of tiers IV-VI, an engine train, 20,000 crowns.", Sandbox, 105, 0, 10),
         new("06-big-battle", "TEST 06: BIG BATTLE AHEAD", "A strong company beside the biggest enemy host: unpause and it comes.", BigBattle, 106, 0, 40),
         new("07-siege", "TEST 07: AT THE WALLS", "Beside an enemy castle with engines in the train: besiege it.", Siege, 107, 1, 60),
-        new("08-circle-aura", "TEST 08: CIRCLE AND AURA", "A circle of mages and a waking aura: learn spells, choose a path.", CircleAndAura, 108, 2, 45),
+        new("08-circle-aura", "TEST 08: CIRCLE AND VALOUR", "A circle of mages and a waking valour: learn spells, choose a path.", CircleAndAura, 108, 2, 45),
         new("09-knight-order", "TEST 09: AT THE CHAPTER HOUSE", "An order knows you well enough to set its trial.", KnightOrder, 109, 0, 45),
         new("10-monsters", "TEST 10: MONSTER COUNTRY", "A strong company near a wyvern, troll or monster band.", Monsters, 110, 4, 45),
         new("11-port", "TEST 11: AT A PORT", "In a friendly port with gold for a passage.", Port, 111, 3, 20),
@@ -47,7 +47,7 @@ public static class TesterSaves
                 + (bc.Player.Train.Count > 0 ? $"; train: {string.Join(", ", bc.Player.Train)}" : "")
                 + (bc.S.Orders.FirstOrDefault(o => o.Standing >= Campaign.TrialStanding) is OrderState os ? $"; {os.Id} order standing {os.Standing:0}, trial: {bc.CannotSeekTrial(os.Id) ?? "open"}" : "")
                 + (bc.Circle is CompanyRecord circle ? $"; circle {circle.Troop} x{circle.Men}" : "")
-                + (bc.Captain.AuraTier > 0 ? $"; aura tier {bc.Captain.AuraTier}" : ""));
+                + (bc.Captain.AuraTier > 0 ? $"; valour tier {bc.Captain.AuraTier}" : ""));
         }
         Saves.Changed();
         Console.WriteLine($"saved in {Saves.Root}");

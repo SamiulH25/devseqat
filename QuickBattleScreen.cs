@@ -207,7 +207,7 @@ sealed class QuickBattleScreen
             ri = Stepper(x, by, w, "CAPTAIN KIT", C.Road.ToUpperInvariant(), ri, QuickBattleConfig.Roads.Length, block);
             C.Road = QuickBattleConfig.Roads[ri];
             by += U(22);
-            C.AuraTier = NumStepper(x, by, w, "AURA TIER", C.AuraTier, 0, 5, 1, block);
+            C.AuraTier = NumStepper(x, by, w, "VALOUR TIER", C.AuraTier, 0, 5, 1, block);
         }
         else
         {
@@ -268,7 +268,7 @@ sealed class QuickBattleScreen
             ri = Stepper(x, by, w, "CAPTAIN KIT", C.Road.ToUpperInvariant(), ri, QuickBattleConfig.Roads.Length, block);
             C.Road = QuickBattleConfig.Roads[ri];
             by += U(22);
-            C.AuraTier = NumStepper(x, by, w, "AURA TIER", C.AuraTier, 0, 5, 1, block);
+            C.AuraTier = NumStepper(x, by, w, "VALOUR TIER", C.AuraTier, 0, 5, 1, block);
         }
         else
         {

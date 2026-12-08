@@ -180,7 +180,7 @@ sealed partial class Hud
         bool lanceReady = Battle.CanCouch(p) && !p.Couched && p.Speed >= 5.0f && p.Cooldown <= 0;
         bool lanceRecover = Battle.CanCouch(p) && !p.Couched && p.Cooldown > 0.05f;
         string stateTag = p.Couched ? "COUCHED"
-            : B.AuraBlade ? "AURA BLADE"
+            : B.AuraBlade ? "VALOUR BLADE"
             : hurt ? "UNDER BLOWS"
             : p.Mounted ? (lanceReady ? "GALLOP" : "MOUNTED")
             : "ON FOOT";
@@ -373,7 +373,7 @@ sealed partial class Hud
         if (p.Poison > 0.1f) Pill("skull", $"POISON {p.Poison:0}", new Color(130, 215, 90), debuff: true);
         if (B.Time < p.WebbedUntil) Pill("chain", "WEBBED", Warn, debuff: true);
         if (B.Fevered) Pill("fire", "FEVER", Bad, debuff: true);
-        if (B.AuraBlade) Pill("star", "AURA BLADE", Style.Aura);
+        if (B.AuraBlade) Pill("star", "VALOUR BLADE", Style.Aura);
         if (B.Riposting) Pill("sword", "RIPOSTE", Gold);
         if (p.Couched) Pill("spear", "COUCHED", Gold);
     }

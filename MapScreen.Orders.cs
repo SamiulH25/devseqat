@@ -104,7 +104,7 @@ partial class MapScreen
         if (ui.Button(new Rectangle(x + w - bw, y, bw, ui.U(28)), "TAKE A CONTRACT"))
             note = C.TakeOrderContract(s) ?? "THE ORDER NAMES YOUR FOE (CONTRACTS)";
         y += ui.U(36);
-        ui.Text("REST HERE (REST TAB) AND YOUR AURA GROWS IN THE YARD.", x, y + ui.U(8), Style.Dim, 1);
+        ui.Text("REST HERE (REST TAB) AND YOUR VALOUR GROWS IN THE YARD.", x, y + ui.U(8), Style.Dim, 1);
         if (ui.Button(new Rectangle(x + w - bw, y, bw, ui.U(28)), "LEAVE THE ORDER"))
             note = C.LeaveOrder() ?? "YOU LEAVE THE ORDER";
     }

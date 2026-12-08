@@ -89,7 +89,7 @@ public static class BannerParts
         new("sun_face", "FACE OF THE SUN", "order", "A RANK IN A KNIGHT ORDER"),
         new("laurel", "LAUREL", "honours5", "FIVE BATTLE HONOURS ON ONE BANNER"),
         new("eye_rays", "ALL-SEEING EYE", "circle", "A CIRCLE OF MAGES IN YOUR PAY"),
-        new("heart_burning", "BURNING HEART", "aura3", "THE THIRD TIER OF AURA"),
+        new("heart_burning", "BURNING HEART", "aura3", "THE THIRD TIER OF VALOUR"),
         new("longship", "SHIP", "sail", "SAIL BETWEEN TWO PORTS"),
         new("skulls_three", "THREE SKULLS", "undead", "BREAK A HOST OF THE DEAD"),
     };

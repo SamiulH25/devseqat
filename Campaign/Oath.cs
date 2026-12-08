@@ -128,7 +128,7 @@ public sealed partial class Campaign
         int next = Captain.OrderRank + 1;
         if (next >= OrderRanks.Length - 1) return "THE GRAND MASTER IS CHOSEN, NOT MADE"; // K6
         if (Captain.Penance) return "ATONE FOR YOUR BROKEN VOW FIRST";
-        if (Captain.AuraTier < RankAura[next]) return $"NEEDS AURA: {AuraName(RankAura[next]).ToUpperInvariant()}";
+        if (Captain.AuraTier < RankAura[next]) return $"NEEDS VALOUR: {AuraName(RankAura[next]).ToUpperInvariant()}";
         if (o.Standing < RankStanding[next]) return $"NEEDS STANDING {RankStanding[next]} (YOU HAVE {o.Standing:0})";
         if (Captain.OrderDeeds < RankDeeds[next]) return $"NEEDS {RankDeeds[next]} ORDER DEEDS (YOU HAVE {Captain.OrderDeeds})";
         return null;

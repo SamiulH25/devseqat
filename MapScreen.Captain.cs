@@ -202,7 +202,7 @@ partial class MapScreen
     {
         var cap = C.Captain;
         ui.Divider(c.X, y, c.Width, Kit.Gilt * 0.6f); y += ui.U(12);
-        ui.Text("AURA", c.X, y, Style.Dim, 1);
+        ui.Text("VALOUR", c.X, y, Style.Dim, 1);
         ui.TextR(Campaign.AuraName(cap.AuraTier).ToUpperInvariant(), c.Right, y, cap.AuraTier > 0 ? Style.Aura : Style.Dim, 1); y += ui.U(11);
         float need = C.AuraNeed;
         ui.Pips(new Rectangle(c.X, y, c.Width, ui.U(7)), need <= 0 ? 1 : cap.AuraXp / need, cap.AuraWall ? Style.Warn : Style.Aura, 10); y += ui.U(12);
@@ -280,7 +280,7 @@ partial class MapScreen
         string? purge = C.CannotPurge();
         var pr = new Rectangle(c.Right - w, y, w, h);
         if (ui.Button(pr, "PURGE IT", purge == null)) note = C.Purge() ?? "";
-        if (ui.Hover(pr)) ui.Tooltip(pr.Center.X, pr.Y - ui.U(2), "PURGE THE FLAME", ui.Wrap($"ONCE ONLY. THE PACT GOES, CORRUPTION FALLS BY {Campaign.PurgeOff:0}, AND YOUR AURA DROPS A TIER. {purge ?? "YOU CAN DO IT NOW"}.", ui.U(180)).ToArray());
+        if (ui.Hover(pr)) ui.Tooltip(pr.Center.X, pr.Y - ui.U(2), "PURGE THE FLAME", ui.Wrap($"ONCE ONLY. THE PACT GOES, CORRUPTION FALLS BY {Campaign.PurgeOff:0}, AND YOUR VALOUR DROPS A TIER. {purge ?? "YOU CAN DO IT NOW"}.", ui.U(180)).ToArray());
         return y + h + ui.U(6);
     }
 

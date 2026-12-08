@@ -38,12 +38,12 @@ public partial class Battle
         if (!Player.Active || team == Player.Team || a.Effect is not ("dazzled" or "rotted")) return;
         if (Vector2.Distance(Player.Pos, at) > a.Radius + 1) return;
         float k = CurseShare;
-        if (k <= 0) { PlayerHit = ("YOUR AURA TURNS THE CURSE", Time); Flash("soak", Player.Pos, 2, Player.Team); return; }
+        if (k <= 0) { PlayerHit = ("YOUR VALOUR TURNS THE CURSE", Time); Flash("soak", Player.Pos, 2, Player.Team); return; }
         if (a.Effect == "dazzled")
         {
             QuenchedUntil = MathF.Max(QuenchedUntil, Time + QuenchTime * k);
             AuraBlade = false;
-            PlayerHit = (k < 1 ? "SUNBURST: YOUR AURA HOLDS HALF OF IT" : "SUNBURST: YOUR BLADE IS QUENCHED", Time);
+            PlayerHit = (k < 1 ? "SUNBURST: YOUR VALOUR HOLDS HALF OF IT" : "SUNBURST: YOUR BLADE IS QUENCHED", Time);
         }
         else
         {

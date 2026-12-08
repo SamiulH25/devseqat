@@ -9,10 +9,10 @@ public sealed partial class Campaign
     {
         ("bless", "BLESS THE COMPANY", "faith", 50, 0, "THREE DAYS STEADIER, IN BATTLE TOO"),
         ("poultices", "POULTICES", "faith", 40, 0, "THE WOUNDED HEAL HALF AGAIN AS FAST FOR A WEEK"),
-        ("mend_core", "MEND THE CORE", "faith", 80, 0, "A CRACKED CORE MENDS: YOUR AURA IS WHOLE AGAIN"),
+        ("mend_core", "MEND THE CORE", "faith", 80, 0, "A CRACKED CORE MENDS: YOUR VALOUR IS WHOLE AGAIN"),
         ("bones", "READ THE BONES", "craft", 0, 3, "SEE TWICE AS FAR FOR A DAY"),
         ("rain", "CALL RAIN", "craft", 0, 4, "SOAKS THIS PROVINCE: HEAVY GOING FOR HORSE"),
-        ("marks", "CRAFT MARKS", "craft", 0, 3, "NEXT BATTLE YOUR AURA BLADE LEAVES FEVER"),
+        ("marks", "CRAFT MARKS", "craft", 0, 3, "NEXT BATTLE YOUR VALOUR BLADE LEAVES FEVER"),
         ("cleanse", "CLEANSE", "faith", 100, 0, "IN A TOWN: THE OMEN FALLS BY 10"),
         ("consecrate", "CONSECRATE THE WELL", "faith", 120, 0, "AT A WELL OF YOUR REALM: IT TURNS TO THE FAITH AND GROWS"),
         ("bind", "BIND THE WELL", "craft", 0, 5, "AT A WELL OF YOUR REALM: IT TURNS TO THE CRAFT AND GROWS"),

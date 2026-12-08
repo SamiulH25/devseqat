@@ -153,7 +153,7 @@ public sealed partial class PlaySession
         sb.AppendLine($"{Clock} | {C.Stage} | gold {C.S.Gold:0} | food {Me.Food:0.0} days | renown {cap.Renown:0} | serving {(cap.Contract >= 0 ? Realm(cap.Contract) : "nobody")}{(cap.Fealty ? " (sworn)" : "")}");
         sb.AppendLine($"COMPANY {Me.Men} men ({Me.Wounded} wounded) in {Me.Companies.Count} companies, strength {Rules.Strength(Me):0}, limit {Rules.MenLimit(cap)} men"
             + (cap.WoundedUntil > C.S.Hours ? $" | CAPTAIN WOUNDED for {cap.WoundedUntil - C.S.Hours:0}h" : "")
-            + (cap.AuraTier > 0 ? $" | aura tier {cap.AuraTier}" : ""));
+            + (cap.AuraTier > 0 ? $" | valour tier {cap.AuraTier}" : ""));
         string where = C.SettlementAt(Me.Pos) is Settlement here ? $"at #{here.Id} {here.Name} ({Kind(here)}, {Realm(here.Faction)})" : $"in the field";
         string going = !Me.Moving ? (Me.Resting ? "resting" : "standing")
             : Me.ChaseId >= 0 && C.PartyById(Me.ChaseId) is Party q ? $"chasing #{q.Id} {q.Name}, {Dist(q.Pos):0} away"

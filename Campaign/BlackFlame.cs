@@ -42,7 +42,7 @@ public sealed partial class Campaign
 
     /// Why the flame cannot burn through your wall now (null = it can).
     public string? CannotBurnWall() =>
-        !Captain.Pact ? "YOU HAVE NO PACT WITH THE FLAME" : !Captain.AuraWall ? "YOUR AURA IS AT NO WALL" : S.GameOver ? "IT IS OVER" : null;
+        !Captain.Pact ? "YOU HAVE NO PACT WITH THE FLAME" : !Captain.AuraWall ? "YOUR VALOUR IS AT NO WALL" : S.GameOver ? "IT IS OVER" : null;
 
     /// Burn through the wall: no trial, a tier, and the flame's price.
     public string? BurnWall()

@@ -121,7 +121,7 @@ partial class MapScreen
         {
             ui.TextFit("KEEP THE NIGHT VIGIL", x, y, w, Kit.Gilt, 2);
             y += ui.U(24);
-            foreach (var ln in ui.Wrap("Darkness gathers around the stones. Hold the shrine through 3 waves of Risen and Draugs until the Grey Light of dawn scatters them. Standing the watch alone can break an Aura Wall.", w).Take(3))
+            foreach (var ln in ui.Wrap("Darkness gathers around the stones. Hold the shrine through 3 waves of Risen and Draugs until the Grey Light of dawn scatters them. Standing the watch alone can break an Valour Wall.", w).Take(3))
             { ui.Text(ln, x, y, Style.Text, 1); y += ui.U(14); }
             y += ui.U(16);
 
@@ -133,7 +133,7 @@ partial class MapScreen
                 OnBattle?.Invoke(C.PrepareNightVigil(site, solo: false));
                 return;
             }
-            if (ui.Button(new Rectangle(x + half + ui.U(10), y, w - half - ui.U(10), ui.U(34)), cant ?? "SOLO VIGIL (AURA TRIAL)", cant == null, "SOLO"))
+            if (ui.Button(new Rectangle(x + half + ui.U(10), y, w - half - ui.U(10), ui.U(34)), cant ?? "SOLO VIGIL (VALOUR TRIAL)", cant == null, "SOLO"))
             {
                 C.ActiveSiteActivity = null; panel = PanelKind.None; speed = 0;
                 OnBattle?.Invoke(C.PrepareNightVigil(site, solo: true));
@@ -159,7 +159,7 @@ partial class MapScreen
             string kind = C.DelveKindFor(site);
             string foeDesc = kind switch
             {
-                "hollow" => "Black-armoured Hollow Crown knights lurk inside the fallen masonry. High risk — masterwork steel and Aura Wall breakthrough.",
+                "hollow" => "Black-armoured Hollow Crown knights lurk inside the fallen masonry. High risk — masterwork steel and Valour Wall breakthrough.",
                 "draugs" => "Risen bone-men and Barrow Draugs stir beneath the vault. Rich grave-dust and Older-World heirlooms.",
                 _ => "Kobs and iron-toothed Hobs have turned the ruin into a warren. Clear them with a picked band for their hoard.",
             };
