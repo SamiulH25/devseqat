@@ -50,8 +50,20 @@ partial class BattleScreen
     }
 
     /// Cast `id` from the caster at `from` onto `at`.
+    static float Hash(int seed, int i, int salt) => (uint)HashCode.Combine(seed, i, salt) / (float)uint.MaxValue; // drawing only
+
+    Vector2 Jitter(float r)
+    {
+        float a = fx.NextSingle() * MathF.Tau, d = MathF.Sqrt(fx.NextSingle()) * r;
+        return new Vector2(MathF.Cos(a), MathF.Sin(a)) * d;
+    }
+
+    /// One number for a cast, from where it is aimed: what "fizzle" takes back.
+    static int CastKey(Vector2 at) => Rng.Mix((int)(at.X * 100), (int)(at.Y * 100), 77) | 1;
+
     void PlaySpell(string id, Vector2 at, Vector2 from, float radius, float lasts = 0)
     {
+        vfx.Group = CastKey(at);
         var col = SpellKind(id);
         Gathering(from, col);
         switch (id)
@@ -75,6 +87,7 @@ partial class BattleScreen
             case "leech": LeechFx(at, from, radius, lasts > 0 ? lasts : 5); break;
             case "raise": RaiseFx(at, radius); break;
         }
+        vfx.Group = 0;
     }
 
     // ---------- pieces many spells share ----------

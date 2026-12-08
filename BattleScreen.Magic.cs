@@ -51,7 +51,7 @@ partial class BattleScreen
     static Color Fade => Color.Lerp(Sky.Horizon, Color.Black, 0.15f);
 
     /// A new battle: nothing of the last one's magic stays on screen.
-    void ResetMagicFx() { ripples.Clear(); beams.Clear(); bladeTrail.Clear(); motes.Clear(); presencePulse = 0; breakAt = -10; ResetWorkings(); ResetLadder(); ResetCombatFx(); ResetSiegeFx(); ResetSpellFx(); }
+    void ResetMagicFx() { ripples.Clear(); beams.Clear(); bladeTrail.Clear(); motes.Clear(); presencePulse = 0; breakAt = -10; ResetLadder(); ResetCombatFx(); ResetSiegeFx(); ResetSpellFx(); }
 
     void AddRipple(Vector2 at, float r0, float r1, float life, Color col, float y = 0.12f) =>
         ripples.Add(new Ripple { At = at, R0 = r0, R1 = r1, Born = battle.Time, Life = life, Col = col, Y = y });
@@ -73,7 +73,6 @@ partial class BattleScreen
         battle.Flashes.Clear();
         GatherFx(dt);
         vfx.Step(dt);
-        WorkingsFx(dt);
         SiegeFx(dt); // BattleScreen.Siege.cs
         LadderFx(dt);
         if (motes.Count > 1200) return; // a crowded sky: the steady effects wait
@@ -85,6 +84,14 @@ partial class BattleScreen
     void FlashFx(string what, Vector2 at, Vector2 dir, float radius, int team, string tag)
     {
         if (SiegeFlash(what, at, dir, radius, team, tag)) return;
+        if (what.StartsWith("begin:")) // a spell gathers: its whole picture is set going (BattleScreen.SpellFx.cs)
+        {
+            var a = Abilities.Get(what[6..]);
+            PlaySpell(a.Id, at, at + dir, radius, a.Kind is "field" or "frenzy" || a.Id == "heave" ? a.Duration : 0);
+            return;
+        }
+        if (what == "fizzle") { vfx.Drop(CastKey(at)); return; }
+        if (what == "revive") { int i = int.Parse(tag); ragdolls.Remove(i); fallenSeen.Remove(i); return; }
         var col = FlashColour(what, tag, team);
         float near = Vector2.Distance(at, new Vector2(eye.X, eye.Z));
         switch (what)
@@ -144,11 +151,10 @@ partial class BattleScreen
             case "spell:field": case "spell:officer": AddRipple(at, 0.5f, MathF.Max(2, radius), 0.8f, col); break;
             case "soak": Spray(at, 1.2f, 7, col, 2.6f, 0.3f, 0.06f, true); AddRipple(at, 0.6f, 1.4f, 0.25f, col, 1.0f); break;
             case "blade": Spray(at, 1.1f, 6, Color.Lerp(col, Color.White, 0.4f), 3f, 0.3f, 0.06f, true); if (team == 0) Motif(AuraOrder, at, false); break;
-            default: if (what.StartsWith("work:")) WorkFx(what[5..], at, at + dir, radius, team); break;
         }
     }
 
-    /// Fields burn, drift or shine: fire and smoke over burning ground, grey banks of mist and smoke, light at a ward's edge.
+    /// Casters drawing motes in as they wind up (a spell field draws itself: BattleScreen.SpellFx.cs).
     void FieldFx(float dt)
     {
         // Channeling casters pull arcane motes inward while winding up a working
@@ -165,44 +171,6 @@ partial class BattleScreen
                     motes.Add(new Mote { Pos = G(u.Pos + off, 0.25f + fx.NextSingle() * 0.8f), Vel = new Vector3(-off.X, 0.9f, -off.Y) * 1.15f, Life = 0.65f, Max = 0.65f, Size = 0.075f, Col = col });
                 }
             }
-
-        foreach (var f in battle.Fields)
-        {
-            string id = f.Effect?.Id ?? "";
-            // Motes a square metre a second: fire is thick, mist and smoke are few but large and long-lived.
-            float rate = id switch { "burning" => 1.2f, "mist" or "smoke" => 0.12f, "warded" => 0.5f, "storm" => 0.6f, "mirage" => 1.2f, _ => 0.15f };
-            if (id == "burning" && f.Dps <= 0) rate = 0;
-            float want = MathF.Min(600, MathF.PI * f.Radius * f.Radius) * rate * dt;
-            int n = (int)want + (fx.NextSingle() < want % 1 ? 1 : 0);
-            for (int i = 0; i < n; i++)
-            {
-                float a = fx.NextSingle() * MathF.Tau, r = MathF.Sqrt(fx.NextSingle()) * f.Radius;
-                var p = f.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
-                switch (id)
-                {
-                    case "burning":
-                        bool black = f.A.Tradition == "necromancy";
-                        Spray(p, 0.1f, 1, black ? new Color(110, 40, 150) : fx.Next(3) == 0 ? new Color(255, 220, 110) : new Color(255, 120, 30), 0.4f, 0.9f, 0.3f, false, -0.2f, -1.8f);
-                        if (fx.Next(5) == 0) Spray(p, 1.4f, 1, new Color(84, 78, 72), 0.3f, 2f, 0.18f, false, 0.2f, -0.9f);
-                        break;
-                    case "mist" or "smoke":
-                        Spray(p, 0.35f + fx.NextSingle() * 1.1f, 1, id == "mist" ? new Color(196, 206, 204) : new Color(118, 116, 112), 0.08f, 4.8f, 2.5f + fx.NextSingle() * 0.8f, false, 0.55f);
-                        break;
-                    case "warded":
-                        if (r > f.Radius * 0.8f) Spray(p, 0.2f, 1, new Color(255, 246, 210), 0.2f, 1.5f, 0.07f, false, 0, -1.2f);
-                        break;
-                    case "mirage": // the faint shapes of men that are not there (MA8): a shimmer at head height, never a sprite
-                        Spray(p, 0.9f + fx.NextSingle() * 0.8f, 1, new Color(200, 190, 255), 0.05f, 0.7f, 0.06f, false, 0, -0.2f);
-                        break;
-                    case "storm":
-                        Spray(p, 6f, 1, new Color(170, 190, 210), 0.1f, 0.6f, 0.05f, false, 0, 9f);
-                        break;
-                    default:
-                        if (f.Effect?.Harmful == true) Spray(p, 0.3f, 1, new Color(90, 40, 110), 0.2f, 1.2f, 0.09f, false, 0, -0.8f);
-                        break;
-                }
-            }
-        }
     }
 
     /// A company under a blessing glitters now and then; under a curse, dark motes hang over it.
@@ -292,21 +260,6 @@ partial class BattleScreen
         // Rotating ground rune sigils under active magical fields & channeling casters
         if (quality != Quality.Low)
         {
-            foreach (var f in battle.Fields)
-            {
-                string id = f.Effect?.Id ?? "";
-                if (id is "mist" or "smoke") continue;
-                Color sc = id switch
-                {
-                    "warded" => new Color(255, 240, 182),
-                    "burning" => f.A.Tradition == "necromancy" ? new Color(160, 72, 220) : new Color(255, 138, 48),
-                    "storm" => new Color(140, 200, 255),
-                    "mirage" => new Color(205, 185, 255),
-                    _ => f.Effect?.Harmful == true ? new Color(168, 76, 210) : new Color(150, 220, 255),
-                };
-                float pulse = 0.72f + 0.28f * MathF.Sin(now * 3.4f + f.Pos.X);
-                DrawSigil(f.Pos, MathF.Min(f.Radius, 10f), now * 0.35f, sc * pulse, 0.14f, 6);
-            }
             foreach (var s in battle.Squads)
             {
                 if (s.Alive == 0 || s.Units.Count == 0 || s.Units[0].Type.Class != UnitClass.Caster) continue;
@@ -414,7 +367,6 @@ partial class BattleScreen
         }
         DrawCombatFx();
         DrawArrowRibbons();
-        WorkingLines();
         LadderLines();
     }
 }

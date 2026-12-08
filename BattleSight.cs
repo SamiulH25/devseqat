@@ -100,23 +100,6 @@ public partial class Battle
         Sound(Cue.Shout, s.Center);
     }
 
-    // ---- the spells left out (docs/archive/MAGIC_AURA.md 3.5, MA8) ----
-
-    /// A mirage stands this far to the side of the company it shields, across the line to the enemy.
-    public const float MirageOffset = 15;
-
-    /// Where a mirage shimmers: beside the spot, square to the way the enemy lies.
-    Vector2 MirageSpot(Vector2 at, int team)
-    {
-        var toFoe = centroid[1 - team] - at;
-        var side = toFoe.LengthSquared() > 0.01f ? new Vector2(-toFoe.Y, toFoe.X) / toFoe.Length() : Vector2.UnitX;
-        return at + side * MirageOffset;
-    }
-
-    /// The enemy mirage a bowman of this side would loose at instead: the nearest within his reach, if any.
-    Field? MirageFor(Unit u) => Fields.Where(f => f.Effect?.Id == "mirage" && f.Team != u.Team && Vector2.Distance(f.Pos, u.Pos) < u.Type.Range)
-        .OrderBy(f => Vector2.DistanceSquared(f.Pos, u.Pos)).FirstOrDefault();
-
     /// A working cast on this spot by `team` breaks on an enemy Ward over it (faith answers craft; the Will is spent).
     bool Warded(Vector2 at, int team) => Fields.Any(f => f.Effect?.Id == "warded" && f.Team != team && Vector2.DistanceSquared(f.Pos, at) < f.Radius * f.Radius);
 }

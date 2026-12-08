@@ -1001,7 +1001,6 @@ public partial class Battle
         if (u.Squad != null) u.Squad.LoosedAt = Time;
         u.Cooldown = (u.Type.Windup + u.Type.Recover + 0.8f + (Look.GripOf(u.Type.Look.Weapon) is Grip.Bow or Grip.Crossbow ? NockTime : 0) + rng.NextSingle() * 0.8f) * u.Type.Reload * StyleReload(u) * (1 + u.Mods.Reload); // a crossbow takes long to span
         float spread = (u.Squad?.Company?.Has("Sharpshooter") == true ? 0.65f : 1) * MathF.Max(0.2f, 1 + u.Mods.Spread); // steady aim
-        if (MirageFor(u) is { } m) { Loose(u, m.Pos, null, u.Type.Damage, spread); return; } // a mirage draws their arrows (MA8)
         Loose(u, t.Pos, t, u.Type.Damage, spread);
     }
 

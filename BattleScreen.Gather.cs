@@ -25,6 +25,7 @@ partial class BattleScreen
         bool great = false;
         foreach (var c in battle.Casts)
         {
+            if (c.A.School != "") continue; // spells gather in their own picture
             float g = Gathered(c);
             var by = CasterOf(c);
             var col = SpellColor(c.A.Tradition);
@@ -93,7 +94,6 @@ partial class BattleScreen
             }
         }
         if (c.A.Kind is "attack" or "bolt") Ring(c.At, r * (0.8f - 0.5f * g), col * 0.75f, 12);
-        PotArcs(c, g);
         // The glowing spire over the caster: taller for a great working, so the whole field sees it gather.
         var by = CasterOf(c);
         float tall = (c.A.Great ? 28 : c.A.Warn >= 1 ? 6 : 2.5f) * Ease.Out(g);
@@ -120,6 +120,7 @@ partial class BattleScreen
     {
         foreach (var c in battle.Casts)
         {
+            if (c.A.School != "") continue;
             float g = Gathered(c);
             if (c.A.Warn < 1 && !c.A.Great) continue;
             AddGlow(CasterOf(c), 1.6f, SpellColor(c.A.Tradition), (c.A.Great ? 1.2f : 0.5f) * g, c.A.Great ? 7 : 3.5f);

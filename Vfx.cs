@@ -17,6 +17,8 @@ struct FxPart
     public FxShape Shape;
     public Vector3 Pos, Vel;
     public float Age, Life, Size, Grow, Gravity, Drag, Spin, Rot, Bright, Stretch, Seed;
+    /// The cast it belongs to, so a broken one can be taken back (0 = none).
+    public int Group;
     /// Turns round this axis as it flies (radians a second), for whirls.
     public Vector2 Pivot;
     public float Swirl;
@@ -47,7 +49,7 @@ sealed class Vfx
     int count;
     readonly List<Prim> prims = new();
     readonly List<(Vector2 At, float Radius, float Rise, Color Col, float Alpha, float Bright, float Seed)> domes = new();
-    readonly List<(float Born, float Life, Action<float, float, float> Frame)> plays = new();
+    readonly List<(float Born, float Life, Action<float, float, float> Frame, int Group)> plays = new();
     FxVertex[] verts = new FxVertex[4096];
     int n;
     float clock;
@@ -66,7 +68,17 @@ sealed class Vfx
     public void Clear() { count = 0; plays.Clear(); prims.Clear(); domes.Clear(); Lights.Clear(); Shock = default; clock = 0; }
 
     /// Run `frame(t, k, dt)` every step for `life` seconds: t = seconds in, k = 0..1 of the way through.
-    public void Play(float life, Action<float, float, float> frame, float delay = 0) => plays.Add((clock + delay, life, frame));
+    public void Play(float life, Action<float, float, float> frame, float delay = 0) => plays.Add((clock + delay, life, frame, Group));
+
+    /// What is played and thrown now belongs to this cast.
+    public int Group;
+
+    /// A cast came to nothing: take back what it had not yet shown.
+    public void Drop(int group)
+    {
+        plays.RemoveAll(p => p.Group == group);
+        for (int i = 0; i < count; i++) if (parts[i].Group == group) parts[i--] = parts[--count];
+    }
 
     public void Step(float dt)
     {
@@ -76,12 +88,14 @@ sealed class Vfx
         if (Shock.K >= 1) Shock = default;
         for (int i = plays.Count - 1; i >= 0; i--)
         {
-            var (born, life, frame) = plays[i];
+            var (born, life, frame, group) = plays[i];
             float t = clock - born;
             if (t < 0) continue;
             if (t >= life) { plays.RemoveAt(i); continue; }
+            Group = group; // what a frame throws stays with its cast
             frame(t, t / life, dt);
         }
+        Group = 0;
         for (int i = 0; i < count; i++)
         {
             ref var p = ref parts[i];
@@ -110,7 +124,9 @@ sealed class Vfx
 
     public void Add(in FxPart p)
     {
-        if (count < MaxParts) parts[count++] = p;
+        if (count >= MaxParts) return;
+        parts[count] = p;
+        parts[count++].Group = Group;
     }
 
     /// How many to throw for `perSecond` over this step (fractions kept by chance).

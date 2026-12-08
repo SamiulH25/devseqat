@@ -1241,18 +1241,11 @@ partial class BattleScreen
         "faith" => new Color(250, 222, 130), "craft" => new Color(190, 130, 255), "necromancy" => new Color(140, 230, 120), _ => new Color(220, 228, 240),
     };
 
-    /// Casts on their way (a circle of marks drawing itself round the spot, your warning to move) and spell fields (a slow ring at their edge).
+    /// Casts on their way (a circle of marks drawing itself round the spot, your warning to move) and spell fields (a spell draws its own: BattleScreen.SpellFx.cs).
     void Spells()
     {
         float t = battle.Time;
-        foreach (var c in battle.Casts) Sigil(c); // the gathering (docs/archive/SPECTACLE.md S2)
-        foreach (var f in battle.Fields)
-        {
-            if (f.Effect?.Id is "mist" or "smoke") continue; // mist and smoke banks read through their haze, not a drawn hoop
-            var col = f.Effect?.Harmful == true ? new Color(235, 115, 75) : SpellColor(f.A.Tradition);
-            float pulse = 0.96f + 0.04f * MathF.Sin((t - f.Started) * 2);
-            DashedRing(f.Pos, f.Radius * pulse, col * 0.48f, 16, 0.72f);
-        }
+        foreach (var c in battle.Casts) if (c.A.School == "") Sigil(c); // the gathering (docs/archive/SPECTACLE.md S2)
         AuraGlow();
         MagicLines();
     }

@@ -36,6 +36,8 @@ public partial class Battle
     bool anyCaster;
     /// Omen the player's side raised with craft this battle (handed to the campaign, C2).
     public float OmenRaised;
+    /// Black spells the player's side cast this battle: the land pays, and holy realms hear of it.
+    public int BlackCasts;
 
     /// The company's spells: its casters' (the best tier's list), or its hero's abilities.
     void LearnSpells(Squad s, Company? company)
@@ -46,7 +48,6 @@ public partial class Battle
         if (best != null && book != null) ids.AddRange(book.OrderByDescending(id => Abilities.Get(id).Great).Select(id => (id, false))); // a great working when it is time, before the rest
         s.CasterStart = s.Units.Count(u => u.Type.Spells.Length > 0);
         s.MasterRank = company?.MasterRank ?? 0;
-        s.Doctrine = company?.Doctrine ?? "";
         s.Will = s.CasterStart == 0 ? WillCap(s) : WillCap(s) * CircleShare(s, s.CasterStart, 0.6f, 0);
         if (company?.Leaderless == true) s.GreatDone = true; // no great working without a master
         if (company is { HeroGifts.Length: > 0 } && s.Units.Any(u => u.Hero)) ids.AddRange(company.HeroGifts.Where(Abilities.Has).Select(id => (id, true)));
@@ -63,9 +64,7 @@ public partial class Battle
     /// A circle's full Will: 100, and 10 more for each rank of its master (MA4).
     float WillCap(Squad s) => (100 + 10 * s.MasterRank) * (s.Team == 0 && Has("deep_circle") ? 1.25f : 1);
     /// What a spell costs this company: a master of rank 3 works the great working for 15 less.
-    static float WillCost(Squad s, AbilityDef a) => a.Will - (a.Great && s.MasterRank >= 3 ? 15 : 0) - (s.Doctrine != "" && a.Doctrine == s.Doctrine ? DoctrineThrift : 0);
-    /// What a circle saves on the spells of its own doctrine (docs/archive/ARCANA.md AR4).
-    public const float DoctrineThrift = 5;
+    static float WillCost(Squad s, AbilityDef a) => a.Will - (a.Great && s.MasterRank >= 3 ? 15 : 0);
     public static bool CasterCompany(Squad s) => s.Units.Count > 0 && s.Units[0].Type.Class == UnitClass.Caster;
 
     /// What a circle is worth by its mages still standing: one `alone`, each more adding up to the full three. Creatures that
@@ -138,12 +137,21 @@ public partial class Battle
             s.SpellReady[i] = Time + a.Cooldown;
             if (a.Great) s.GreatDone = true;
             MarkCast(AddCast(new Cast { A = a, By = s, Hero = hero, At = at, On = on, Started = Time, FireAt = Time + a.Warn, Power = power }));
-            Flash("cast", Speaker(s, hero)?.Pos ?? s.Center, 1, s.Team, a.Tradition);
-            if (s.Team == 0 && a.Tradition == "craft") OmenRaised += a.Omen;
+            Begun(s, a, at, Speaker(s, hero)?.Pos ?? s.Center);
             if (a.Great) Log(s.Team == 0 ? $"Your {s.Name} call down {a.Name}!" : $"The enemy's casters call down {a.Name}!");
             Sound(hero ? Cue.Shout : Cue.Spell, Speaker(s, hero)?.Pos ?? s.Center);
             return;
         }
+    }
+
+    /// A cast has started: the screen's picture of the spell begins with it, and the land and the Omen are charged.
+    void Begun(Squad s, AbilityDef a, Vector2 at, Vector2 from)
+    {
+        if (a.School == "") Flash("cast", from, 1, s.Team, a.Tradition);
+        else Flash("begin:" + a.Id, at, a.Radius, s.Team, a.Tradition, from - at);
+        if (s.Team != 0) return;
+        if (a.Tradition == "craft") OmenRaised += a.Omen;
+        if (a.School == "black") BlackCasts++;
     }
 
     // ---- casts you order (docs/archive/MAGIC_AURA.md 3.1) ----
@@ -204,8 +212,7 @@ public partial class Battle
         if (a.Great) s.GreatDone = true;
         s.CastSpell = -1;
         MarkCast(AddCast(new Cast { A = a, By = s, Hero = hero, At = at, On = on, Started = Time, FireAt = Time + a.Warn, Power = power }));
-        Flash("cast", me.Pos, 1, s.Team, a.Tradition);
-        if (s.Team == 0 && a.Tradition == "craft") OmenRaised += a.Omen;
+        Begun(s, a, at, me.Pos);
         if (s.Team == 0) Log($"{s.Name}: {a.Name}!");
         Sound(hero ? Cue.Shout : Cue.Spell, me.Pos);
         return true;
@@ -243,7 +250,7 @@ public partial class Battle
                 pick = Own(s, from, range, o => !Carries(o, a) && AvgMorale(o) < 45);
                 break;
             case "hurt":
-                pick = Own(s, from, range, o => o.Units.Count(u => u.Active && u.Hp < u.Type.MaxHp * 0.6f) >= 3);
+                pick = Own(s, from, range, o => o.Units.Count(u => u.Active && u.Hp < u.Type.MaxHp * 0.6f) >= 3 || (a.Kind == "mend" && o.Units.Count(u => Mendable(u, s.Team)) >= 3));
                 break;
             case "archers":
                 if (a.Kind == "buff") pick = Own(s, from, range, o => !Carries(o, a) && o.Units[0].Type.Ammo > 0 && o.Units.Any(u => u.Active && u.Ammo > 0) && FoeGap(o) < o.Units[0].Type.Range);
@@ -256,7 +263,7 @@ public partial class Battle
                     pick = Own(s, from, range, o => !Covered(o, a) && Squads.Any(e => e.Team != s.Team && e.Alive > 0 && e.Units[0].Type.Breed == "undead" && Vector2.Distance(e.Center, o.Center) < 25));
                 break;
             case "massed":
-                pick = Foe(s, from, range, e => e.Alive >= 5 && !Carries(e, a) && !OwnNear(s.Team, e.Center, a.Radius + 3) && Ready(e, a));
+                pick = Foe(s, from, range, e => e.Alive >= 5 && !Carries(e, a) && (a.On != "all" || a.Kind == "attack" || !OwnNear(s.Team, e.Center, a.Radius + 3)) && Ready(e, a));
                 break;
             case "foes":
                 pick = Foe(s, from, range, e => !Carries(e, a));
@@ -277,6 +284,11 @@ public partial class Battle
                 if (!Units.Any(u => u.Active && u.Routing && u.Team == s.Team && u.Routs <= 1 && Vector2.DistanceSquared(u.Pos, from) < a.Radius * a.Radius)) return false;
                 at = from;
                 return true;
+            case "corpses":
+                foreach (var c in Units)
+                    if (Corpse(c) && Vector2.DistanceSquared(c.Pos, from) < range * range && Units.Count(o => Corpse(o) && Vector2.DistanceSquared(o.Pos, c.Pos) < a.Radius * a.Radius) >= 3)
+                    { at = c.Pos; return true; }
+                return false;
             case "casting": // the counterspell (AR4): an enemy working being gathered within range
                 if (Casts.Where(c => c.By.Team != s.Team && c.FireAt > Time + a.Warn && !c.Hero && Vector2.Distance(c.By.Center, from) < range)
                         .OrderBy(c => c.FireAt).FirstOrDefault() is not Cast foeCast) return false;
@@ -346,7 +358,7 @@ public partial class Battle
         return mine < theirs * 0.85f || wavering >= 2;
     }
 
-    /// Ground and weather allow it here: wildfire needs dry burnable ground and no rain, lightning rain or a storm laid on it.
+    /// Ground and weather allow it here: fire needs dry burnable ground and no rain.
     bool Ready(Squad e, AbilityDef a) => a.Needs switch
     {
         "dry" => Dry(e.Center),
@@ -354,9 +366,8 @@ public partial class Battle
         _ => true,
     };
 
-    internal bool Dry(Vector2 p) => Weather.Rain < 0.3f && Terrain.GroundAt(p) is GroundKind.Grass or GroundKind.Crops or GroundKind.Scrub or GroundKind.Wood or GroundKind.DenseWood or GroundKind.Stony
-        && !Fields.Any(f => f.Effect?.Id == "storm" && Vector2.Distance(f.Pos, p) < f.Radius);
-    bool Raining(Vector2 p) => Weather.Rain >= 0.3f || Fields.Any(f => f.Effect?.Id == "storm" && Vector2.Distance(f.Pos, p) < f.Radius);
+    internal bool Dry(Vector2 p) => Weather.Rain < 0.3f && Terrain.GroundAt(p) is GroundKind.Grass or GroundKind.Crops or GroundKind.Scrub or GroundKind.Wood or GroundKind.DenseWood or GroundKind.Stony;
+    bool Raining(Vector2 p) => Weather.Rain >= 0.3f;
 
     // ---- what a cast does when it lands ----
 
@@ -364,19 +375,17 @@ public partial class Battle
     {
         var a = c.A;
         var by = Speaker(c.By, c.Hero);
-        if (by == null) return; // the caster fell: the working dies with him
-        if (a.Needs != "" && !(a.Needs == "dry" ? Dry(c.At) : Raining(c.At))) return;
+        if (by == null) { Flash("fizzle", c.At, a.Radius, c.By.Team); return; } // the caster fell: the working dies with him
+        if (a.Needs != "" && !(a.Needs == "dry" ? Dry(c.At) : Raining(c.At))) { Flash("fizzle", c.At, a.Radius, c.By.Team); return; }
         int team = c.By.Team;
-        if (Warded(c.At, team)) { Flash("broken", c.At, a.Radius, team, a.Tradition); Sound(Cue.WardShatter, c.At); return; } // a ward breaks the working (MA8)
-        Flash("spell:" + a.Kind, c.At, a.Radius, team, a.Tradition);
-        Flash("work:" + a.Id, c.At, a.Radius, team, a.Tradition, by.Pos - c.At); // which working, and where from: the screen's spectacle reads it
+        if (a.Kind is "attack" or "bolt" or "debuff" or "frenzy" or "leech" && Warded(c.At, team)) { Flash("fizzle", c.At, a.Radius, team); Flash("broken", c.At, a.Radius, team, a.Tradition); Sound(Cue.WardShatter, c.At); return; } // a ward breaks the working (MA8)
+        if (a.School == "") Flash("spell:" + a.Kind, c.At, a.Radius, team, a.Tradition);
         if (a.Great) Wonder(team == 0 ? a.Name + " was worked for us." : "The foe worked " + a.Name + ".");
-        if (a.Tradition == "faith" && (a.Kind is "attack" or "rally" || a.Great)) Sound(Cue.Holy, c.At);
-        else if (a.Tradition == "necromancy") Sound(Cue.CastNecro, c.At);
-        else if (a.Id == "crows") Sound(Cue.CrowSwarm, c.At);
-        else if (a.Id is "evil_eye" or "fever" or "dread_drums") Sound(Cue.CastHex, c.At);
-        else if (a.Id is "storm" or "fair_wind" or "mist" or "tempest" or "war_song" or "foresight" or "mirage") Sound(Cue.CastGaldr, c.At);
-        if (a.Effect == "burning" || a.Burn > 0) Sound(Cue.Flame, c.At);
+        if (a.School == "white") Sound(Cue.Holy, c.At);
+        else if (a.School == "black") Sound(a.Id == "raise" ? Cue.CastNecro : Cue.CastHex, c.At);
+        else if (a.Id == "lightning") Sound(Cue.Thunder, c.At);
+        else if (a.School == "wild") Sound(Cue.CastGaldr, c.At);
+        if (a.Effect == "burning") Sound(Cue.Flame, c.At);
         switch (a.Kind)
         {
             case "unweave": Unweave(c, team); break;
@@ -390,14 +399,15 @@ public partial class Battle
                 CurseCaptain(a, c.At, team);
                 break;
             case "field":
-                AddField(a, a.Effect, team, by, a.Effect == "mirage" ? MirageSpot(c.At, team) : c.At, a.Radius, a.Duration, c.Power, a.Dps);
+                AddField(a, a.Effect, team, by, c.At, a.Radius, a.Duration, c.Power, a.Dps);
                 break;
             case "attack":
                 foreach (var t in Near(c.At, a.Radius + 0.5f, nearKill).Where(t => t.Active && t.Team != team && Vector2.DistanceSquared(t.Pos, c.At) < a.Radius * a.Radius)
                              .OrderBy(t => Vector2.DistanceSquared(t.Pos, c.At)).ThenBy(t => t.Index).Take(a.MaxHit).ToList())
                     Blast(by, t, a, c.Power);
                 if (a.Burn > 0) AddField(a, "burning", team, by, c.At, a.Radius, a.Burn, c.Power, a.Dps);
-                Sound(a.Id == "fire_pots" ? Cue.FirePotShatter : Cue.Impact, c.At);
+                else if (a.Effect != "") AddField(a, a.Effect, team, by, c.At, a.Radius, a.Duration, c.Power, 0);
+                Sound(Cue.Impact, c.At);
                 break;
             case "bolt":
                 // Lightning finds the tallest: a rider, then an officer, then the man nearest the glow.
@@ -416,8 +426,13 @@ public partial class Battle
                     if (u.Active && u.Team == team && u.Routing && (a.Great || u.Routs <= 1) && Vector2.DistanceSquared(u.Pos, c.At) < a.Radius * a.Radius)
                     { u.Routing = false; u.Morale = MathF.Max(u.Morale, RallyAt + 12); }
                 if (a.Effect != "") foreach (var o in Squads) if (o.Team == team && o.Units.Count > 0 && Vector2.Distance(o.Center, c.At) < a.Radius + o.Radius) AddTimed(o, a, c.Power);
+                FeedOnBuff(a, c.At, team);
                 if (team == 0 && c.Hero) Log($"{c.By.Name}: \"Rally to me!\"");
                 break;
+            case "mend": MendMen(a, c.At, team, c.Power); break;
+            case "frenzy": Madden(a, c.At, team, c.Power); break;
+            case "leech": Drink(a, by, c.At, team, c.Power); break;
+            case "raise": RaiseAt(a, by, c.At, c.Power); break;
             case "officer":
                 if (c.On is not { Active: true } foe || Vector2.Distance(foe.Pos, by.Pos) > a.Range + 5) return;
                 Damage(by, foe, a.Damage * c.Power, a.Shock);
@@ -425,6 +440,8 @@ public partial class Battle
                 if (team == 0 && foe.Dead) Log($"{c.By.Name}'s champion cuts down an enemy officer!");
                 break;
         }
+        Buffet(a, c.At, by.Pos, team, c.Power);
+        if (a.Id == "rot") Crumble(a, c.At, team);
     }
 
     /// An attack spell's blow on one man: through his armour as a blade would, harder on its tag (the dead, for Smite).
@@ -459,11 +476,15 @@ public partial class Battle
         {
             var f = Fields[i];
             if (Time >= f.Until) { Fields.RemoveAt(i); continue; }
+            if (f.Effect?.Id == "mire")
+                foreach (var u in Near(f.Pos, f.Radius + 0.5f, nearKill))
+                    if (u.Team != f.Team && Vector2.DistanceSquared(u.Pos, f.Pos) < f.Radius * f.Radius) u.Charging = false; // a charge founders
             if (f.Dps <= 0) continue;
             foreach (var u in Near(f.Pos, f.Radius + 0.5f, nearKill).ToList())
             {
                 if (!u.Active || Vector2.DistanceSquared(u.Pos, f.Pos) > f.Radius * f.Radius) continue;
                 if (f.A.Tag != "" ? u.Type.Breed != f.A.Tag || u.Team == f.Team : f.A.On == "foes" && u.Team == f.Team) continue;
+                if (f.A.Push > 0) Shove(u, f.Pos, f.A.Push); // men run from the flames
                 u.Hp -= f.Dps * f.Power * dt;
                 u.HurtAt = Time;
                 u.Morale -= f.Dps * 0.2f * dt;
@@ -497,7 +518,9 @@ public partial class Battle
     /// Their Will is spent all the same.
     void Unweave(Cast c, int team)
     {
-        int n = Casts.RemoveAll(o => o.By.Team != team && o.FireAt > Time && !o.Hero && Vector2.Distance(o.By.Center, c.At) < c.A.Radius + o.By.Radius);
+        bool Caught(Cast o) => o.By.Team != team && o.FireAt > Time && !o.Hero && Vector2.Distance(o.By.Center, c.At) < c.A.Radius + o.By.Radius;
+        foreach (var o in Casts) if (Caught(o)) Flash("fizzle", o.At, o.A.Radius, o.By.Team);
+        int n = Casts.RemoveAll(Caught);
         if (n == 0) return;
         Flash("broken", c.At, c.A.Radius, 1 - team, c.A.Tradition);
         Sound(Cue.WardShatter, c.At);

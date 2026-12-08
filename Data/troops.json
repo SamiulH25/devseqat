@@ -1772,7 +1772,7 @@
       "upgradeXp": 1400,
       "spells": [
         "mend",
-        "blessing"
+        "rouse"
       ],
       "look": {
         "head": "hood",
@@ -1799,8 +1799,8 @@
       "upgradeXp": 2000,
       "spells": [
         "mend",
-        "blessing",
-        "smite"
+        "rouse",
+        "ward"
       ],
       "look": {
         "head": "hood",
@@ -1825,10 +1825,9 @@
       "upgradeXp": 0,
       "spells": [
         "mend",
-        "blessing",
-        "smite",
+        "rouse",
         "ward",
-        "miracle"
+        "hallow"
       ],
       "look": {
         "head": "hood",
@@ -1854,8 +1853,8 @@
       "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
-        "mend",
-        "ward"
+        "ward",
+        "rouse"
       ],
       "look": {
         "head": "coif",
@@ -1881,9 +1880,9 @@
       "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
-        "mend",
         "ward",
-        "foresight"
+        "rouse",
+        "unweave"
       ],
       "look": {
         "head": "coif",
@@ -1907,11 +1906,10 @@
       "cost": 4050,
       "upgradeXp": 0,
       "spells": [
-        "mend",
         "ward",
-        "foresight",
-        "smite",
-        "miracle"
+        "rouse",
+        "unweave",
+        "sunburst"
       ],
       "look": {
         "head": "coif",
@@ -1937,8 +1935,8 @@
       "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
-        "mend",
-        "war_song"
+        "lightning",
+        "gale"
       ],
       "look": {
         "head": "none",
@@ -1964,9 +1962,9 @@
       "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
-        "mend",
-        "war_song",
-        "storm"
+        "lightning",
+        "gale",
+        "heave"
       ],
       "look": {
         "head": "none",
@@ -1990,11 +1988,10 @@
       "cost": 4050,
       "upgradeXp": 0,
       "spells": [
-        "mend",
-        "war_song",
-        "storm",
         "lightning",
-        "tempest"
+        "gale",
+        "heave",
+        "hail"
       ],
       "look": {
         "head": "none",
@@ -2020,8 +2017,8 @@
       "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
-        "mend",
-        "fair_wind"
+        "gale",
+        "dread"
       ],
       "look": {
         "head": "steppe",
@@ -2047,9 +2044,9 @@
       "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
-        "mend",
-        "fair_wind",
-        "dread_drums"
+        "gale",
+        "dread",
+        "hail"
       ],
       "look": {
         "head": "steppe",
@@ -2073,11 +2070,10 @@
       "cost": 4050,
       "upgradeXp": 0,
       "spells": [
-        "mend",
-        "fair_wind",
-        "dread_drums",
-        "storm",
-        "tempest"
+        "gale",
+        "dread",
+        "hail",
+        "fire"
       ],
       "look": {
         "head": "steppe",
@@ -2103,8 +2099,8 @@
       "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
-        "mend",
-        "foresight"
+        "fog",
+        "lightning"
       ],
       "look": {
         "head": "glass_visor",
@@ -2130,9 +2126,9 @@
       "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
-        "mend",
-        "foresight",
-        "fair_wind"
+        "fog",
+        "lightning",
+        "sunburst"
       ],
       "look": {
         "head": "glass_visor",
@@ -2156,11 +2152,10 @@
       "cost": 4050,
       "upgradeXp": 0,
       "spells": [
-        "mend",
-        "foresight",
-        "fair_wind",
-        "mist",
-        "tempest"
+        "fog",
+        "lightning",
+        "sunburst",
+        "unweave"
       ],
       "look": {
         "head": "lens_helm",
@@ -2186,8 +2181,8 @@
       "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
-        "mend",
-        "evil_eye"
+        "mire",
+        "rot"
       ],
       "look": {
         "head": "hood",
@@ -2213,9 +2208,9 @@
       "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
-        "mend",
-        "evil_eye",
-        "fever"
+        "mire",
+        "rot",
+        "leech"
       ],
       "look": {
         "head": "hood",
@@ -2239,11 +2234,10 @@
       "cost": 4050,
       "upgradeXp": 0,
       "spells": [
-        "mend",
-        "evil_eye",
-        "fever",
-        "wildfire",
-        "crows"
+        "mire",
+        "rot",
+        "leech",
+        "frenzy"
       ],
       "look": {
         "head": "hood",
@@ -2269,8 +2263,8 @@
       "cost": 2250,
       "upgradeXp": 1400,
       "spells": [
-        "mend",
-        "fire_pots"
+        "fog",
+        "heave"
       ],
       "look": {
         "head": "cap",
@@ -2296,9 +2290,9 @@
       "cost": 3000,
       "upgradeXp": 2000,
       "spells": [
-        "mend",
-        "fire_pots",
-        "smoke"
+        "fog",
+        "heave",
+        "fire"
       ],
       "look": {
         "head": "cap",
@@ -2322,11 +2316,10 @@
       "cost": 4050,
       "upgradeXp": 0,
       "spells": [
-        "mend",
-        "fire_pots",
-        "smoke",
-        "wildfire",
-        "greek_fire"
+        "fog",
+        "heave",
+        "fire",
+        "gale"
       ],
       "look": {
         "head": "cap",
@@ -2780,7 +2773,9 @@
       "id": "necromancer",
       "name": "Bone-caller",
       "spells": [
-        "dread"
+        "raise",
+        "dread",
+        "rot"
       ],
       "class": "Infantry",
       "culture": "wild",
@@ -6350,8 +6345,8 @@
         "craven"
       ],
       "spells": [
-        "dread_drums",
-        "war_song"
+        "mire",
+        "dread"
       ],
       "look": {
         "head": "hood",
@@ -8120,7 +8115,7 @@
       "cost": 1200,
       "upgradeXp": 160,
       "spells": [
-        "mend"
+        "ward"
       ],
       "look": {
         "head": "hood",
@@ -8468,7 +8463,7 @@
       "cost": 1200,
       "upgradeXp": 160,
       "spells": [
-        "mend"
+        "mire"
       ],
       "look": {
         "head": "hood",
@@ -8737,7 +8732,7 @@
       "cost": 1200,
       "upgradeXp": 160,
       "spells": [
-        "mend"
+        "gale"
       ],
       "look": {
         "head": "hood",
@@ -8915,7 +8910,7 @@
       "cost": 1200,
       "upgradeXp": 160,
       "spells": [
-        "mend"
+        "fog"
       ],
       "look": {
         "head": "turban",
@@ -9158,7 +9153,7 @@
       "cost": 1200,
       "upgradeXp": 160,
       "spells": [
-        "mend"
+        "gale"
       ],
       "look": {
         "head": "furcap",
@@ -9354,7 +9349,7 @@
       "cost": 1200,
       "upgradeXp": 160,
       "spells": [
-        "mend"
+        "fog"
       ],
       "look": {
         "head": "cap",

@@ -26,7 +26,7 @@ public partial class Battle
     /// A buff of your side lands: a Blessing or War song over you feeds your aura.
     void FeedOnBuff(AbilityDef a, Vector2 at, int team)
     {
-        if (AuraTier <= 0 || !Player.Active || team != Player.Team || a.Effect is not ("blessed" or "war_song")) return;
+        if (AuraTier <= 0 || !Player.Active || team != Player.Team || a.Effect is not ("roused" or "warded" or "hallowed")) return;
         if (Vector2.Distance(Player.Pos, at) > a.Radius + 2) return;
         Aura = MathF.Min(AuraMax, Aura + FeedAura);
         Flash("soak", Player.Pos, 1.5f, Player.Team, a.Tradition);
@@ -35,20 +35,20 @@ public partial class Battle
     /// An enemy curse lands: if you stand in it, an Evil eye quenches your blade and Fever takes your breath.
     void CurseCaptain(AbilityDef a, Vector2 at, int team)
     {
-        if (!Player.Active || team == Player.Team || a.Effect is not ("evil_eye" or "fever")) return;
+        if (!Player.Active || team == Player.Team || a.Effect is not ("dazzled" or "rotted")) return;
         if (Vector2.Distance(Player.Pos, at) > a.Radius + 1) return;
         float k = CurseShare;
         if (k <= 0) { PlayerHit = ("YOUR AURA TURNS THE CURSE", Time); Flash("soak", Player.Pos, 2, Player.Team); return; }
-        if (a.Effect == "evil_eye")
+        if (a.Effect == "dazzled")
         {
             QuenchedUntil = MathF.Max(QuenchedUntil, Time + QuenchTime * k);
             AuraBlade = false;
-            PlayerHit = (k < 1 ? "EVIL EYE: YOUR AURA HOLDS HALF OF IT" : "EVIL EYE: YOUR BLADE IS QUENCHED", Time);
+            PlayerHit = (k < 1 ? "SUNBURST: YOUR AURA HOLDS HALF OF IT" : "SUNBURST: YOUR BLADE IS QUENCHED", Time);
         }
         else
         {
             FeverUntil = MathF.Max(FeverUntil, Time + a.Duration * k);
-            PlayerHit = ("FEVER: YOUR BREATH FAILS", Time);
+            PlayerHit = ("ROT: YOUR BREATH FAILS", Time);
         }
     }
 
@@ -56,7 +56,9 @@ public partial class Battle
     void BreakCast(Unit t)
     {
         if (t.Squad == null || t.Team == Player.Team) return;
-        int n = Casts.RemoveAll(c => c.By == t.Squad && c.FireAt > Time && (c.Hero ? t.Hero : IsCaster(t)));
+        bool Struck(Cast c) => c.By == t.Squad && c.FireAt > Time && (c.Hero ? t.Hero : IsCaster(t));
+        foreach (var c in Casts) if (Struck(c)) Flash("fizzle", c.At, c.A.Radius, c.By.Team);
+        int n = Casts.RemoveAll(Struck);
         if (n == 0) return;
         Flash("broken", t.Pos, 2.5f, t.Team);
         PlayerHit = ("WORKING BROKEN", Time);
@@ -67,19 +69,19 @@ public partial class Battle
     void BladeMarks(Unit t)
     {
         BreakCast(t);
-        if (Marks && t.Squad != null && t.Active && Abilities.Has("fever")) AddTimed(t.Squad, Abilities.Get("fever"), 0.6f);
+        if (Marks && t.Squad != null && t.Active && Abilities.Has("rot")) AddTimed(t.Squad, Abilities.Get("rot"), 0.6f);
     }
 
-    /// Raise the relic (once a battle): a Blessing round you, and aura.
+    /// Raise the relic (once a battle): a Rouse round you, and aura.
     internal string? CannotRaise(Unit p) => !HasRelic ? "YOU CARRY NO RELIC" : RelicRaised ? "THE RELIC IS RAISED ALREADY" : !p.Active ? "" : null;
 
     void RaiseRelic(Unit p)
     {
         if (CannotRaise(p) is string why) { if (why != "") PlayerHit = (why, Time); return; }
         RelicRaised = true;
-        if (Abilities.Has("blessing"))
+        if (Abilities.Has("rouse"))
             foreach (var s in Squads)
-                if (s.Team == p.Team && s.Alive > 0 && Vector2.Distance(s.Center, p.Pos) < RelicRadius + s.Radius) AddTimed(s, Abilities.Get("blessing"), 1);
+                if (s.Team == p.Team && s.Alive > 0 && Vector2.Distance(s.Center, p.Pos) < RelicRadius + s.Radius) AddTimed(s, Abilities.Get("rouse"), 1);
         if (AuraTier > 0) Aura = MathF.Min(AuraMax, Aura + RelicAura);
         Flash("spell:buff", p.Pos, RelicRadius, p.Team, "faith");
         Sound(Cue.Holy, p.Pos);

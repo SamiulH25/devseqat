@@ -81,7 +81,7 @@ partial class BattleScreen
     readonly HashSet<object> magicSeen = new();
 
     readonly List<(Vector2 At, string Id, float When, float R)> landing = new();
-    static readonly string[] Showy = { "storm", "lightning", "tempest", "wildfire", "greek_fire", "fire_pots", "smite", "miracle", "crows", "smoke", "mist", "fever", "dread" };
+    static readonly string[] Showy = { "sunburst", "hallow", "fire", "lightning", "gale", "heave", "fog", "hail", "dread", "mire", "frenzy", "raise" };
 
     /// A strong spell just landed: a shot of it, close and wide in turn, one every few seconds.
     PressShot? MagicShot()

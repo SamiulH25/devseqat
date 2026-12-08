@@ -164,10 +164,10 @@ partial class BattleScreen
                 SpectacleScene((shotIndex - 61) / 2); shotFrames = 0; shotIndex++; break;
             case 62 or 64 or 66 when shotFrames > 12:
                 pendingShot = shotIndex switch { 62 => "spectacle-night", 64 => "spectacle-breakthrough", _ => "gather-great" }; shotIndex++; break;
-            case >= 67 and < 83 when shotIndex % 2 == 1 && pendingShot == null:
+            case >= 67 and < 73 when shotIndex % 2 == 1 && pendingShot == null:
                 WorkScene((shotIndex - 67) / 2); shotFrames = 0; shotIndex++; break;
-            case >= 67 and < 83 when shotIndex % 2 == 0 && shotFrames > 12:
-                pendingShot = WorkShots[(shotIndex - 68) / 2]; shotIndex++; break;
+            case >= 67 and < 73 when shotIndex % 2 == 0 && shotFrames > 12:
+                pendingShot = WorkShots[(shotIndex - 68) / 2]; shotIndex = shotIndex == 72 ? 83 : shotIndex + 1; break;
             case 83 or 85 or 87 when pendingShot == null && (shotIndex > 83 || shotFrames > 30): // the first waits for the window to settle
                 PoseSheet(3 + (shotIndex - 83) / 2); shotFrames = 0; shotIndex++; break;
             case 84 or 86 or 88 when shotFrames > 20:
@@ -957,19 +957,17 @@ partial class BattleScreen
         var by = circle.Units[0];
         if (spells)
         {
-            b.AddField(Abilities.Get("wildfire"), "burning", 0, by, new Vector2(-18, 16), 6, 60, 1, 10);
-            b.AddField(Abilities.Get("mist"), "mist", 0, by, new Vector2(18, 14), 9, 60, 1, 0);
+            b.AddField(Abilities.Get("fire"), "burning", 0, by, new Vector2(-18, 16), 6, 60, 1, 10);
+            b.AddField(Abilities.Get("fog"), "mist", 0, by, new Vector2(18, 14), 9, 60, 1, 0);
             b.AddField(Abilities.Get("ward"), "warded", 0, by, new Vector2(6, -10), 8, 60, 1, 6);
-            b.AddField(Abilities.Get("mirage"), "mirage", 0, by, new Vector2(20, -6), 5, 60, 1, 0);
-            b.AddTimed(mine, Abilities.Get("blessing"), 1);
+            b.AddTimed(mine, Abilities.Get("rouse"), 1);
         }
         for (int i = 0; i < 110; i++) Effects(1 / 60f); // the steady effects (fire, mist, presence) build up first
         if (spells)
         {
-            b.Flash("spell:attack", new Vector2(0, 12), 3, 0, "faith");
-            b.Flash("bolt", new Vector2(8, 13), 1, 0, "craft");
-            b.Flash("cast", by.Pos, 1, 0, "faith");
-            b.Flash("spell:buff", mine.Center, 10, 0, "faith");
+            PlaySpell("lightning", new Vector2(0, 12), by.Pos, 5.5f);
+            PlaySpell("ward", new Vector2(6, -10), by.Pos, 8, 60);
+            PlaySpell("fire", new Vector2(-18, 16), by.Pos, 6, 60);
         }
         else
         {
@@ -1008,16 +1006,17 @@ partial class BattleScreen
         var by = circle.Units[0];
         if (night)
         {
-            b.AddField(Abilities.Get("wildfire"), "burning", 0, by, new Vector2(-14, 14), 5, 60, 1, 10);
+            b.AddField(Abilities.Get("fire"), "burning", 0, by, new Vector2(-14, 14), 5, 60, 1, 10);
+            PlaySpell("fire", new Vector2(-14, 14), by.Pos, 5, 60);
             AddScar(new Vector2(14, 6), 3, ScarKind.Glass); // an earlier smite
             AddScar(new Vector2(-4, 18), 2, ScarKind.Scorch);
         }
         for (int i = 0; i < 90; i++) { Effects(1 / 60f); SpectacleFrame(1 / 60f); }
-        if (night) b.Flash("spell:attack", new Vector2(6, 13), 3, 0, "faith");
+        if (night) PlaySpell("sunburst", new Vector2(6, 13), by.Pos, 7);
         else if (which == 2)
         {
-            StageCast("tempest", circle, new Vector2(0, 14), 0.7f);
-            StageCast("smite", circle, new Vector2(14, 8), 0.5f);
+            StageCast("heave", circle, new Vector2(0, 14), 0.7f);
+            StageCast("lightning", circle, new Vector2(14, 8), 0.5f);
             for (int i = 0; i < 120; i++) { Effects(1 / 60f); SpectacleFrame(1 / 60f); } // the sky darkens, the pull builds
         }
         else
@@ -1037,49 +1036,29 @@ partial class BattleScreen
         zoom = 34;
     }
 
-    static readonly string[] WorkShots = { "smite-strike", "miracle", "tempest", "wildfire", "crows", "aura-ladder", "clash-beat", "black-flame" };
+    static readonly string[] WorkShots = { "aura-ladder", "clash-beat", "black-flame" };
 
-    /// The strong workings and the aura's moments, each caught a moment after it lands (docs/archive/SPECTACLE.md S3-S5).
+    /// The aura's moments, each caught a moment after it lands (docs/archive/SPECTACLE.md S4-S5).
     void WorkScene(int which)
     {
         string shot = WorkShots[which];
-        bool aura = shot is "aura-ladder" or "clash-beat" or "black-flame";
         var opt = new BattleOptions
         {
-            AuraTier = aura ? (shot == "aura-ladder" ? 5 : 4) : 2, EnemyAura = shot == "clash-beat" ? 4 : 0,
-            Motif = shot == "aura-ladder" ? "lily" : "rose",
-            Weather = shot == "wildfire" ? new Weather(20.5f) : shot == "tempest" ? new Weather(15, 0.5f) : Weather.Clear,
+            AuraTier = shot == "aura-ladder" ? 5 : 4, EnemyAura = shot == "clash-beat" ? 4 : 0,
+            Motif = shot == "aura-ladder" ? "lily" : "rose", Weather = Weather.Clear,
         };
         battle = Battle.Empty(12 + which, opt);
         SetWorld();
         var b = battle;
-        var circle = b.AddSquad(0, Troops.Get(shot is "miracle" or "smite-strike" ? "saints_militant" : "sky_callers"), 3, new Vector2(-10, -16), 3, Vector2.UnitY);
         var mine = b.AddSquad(0, Troops.Get("men_at_arms"), 20, new Vector2(4, -6), 10, Vector2.UnitY);
         var foes = b.AddSquad(1, Troops.Get("brevon_fyrd"), 30, new Vector2(0, 12), 10, -Vector2.UnitY);
-        circle.Order = mine.Order = foes.Order = Order.Hold;
-        foreach (var s in b.Squads) s.Will = 0; // no casts of their own in the shot
+        mine.Order = foes.Order = Order.Hold;
         b.Player.Pos = shot == "aura-ladder" ? new Vector2(-6, 2) : Vector2.Zero;
         b.Player.Facing = b.Player.Heading = MathHelper.PiOver2;
         b.Input = new PlayerInput { Aura = true, Dir = AttackDir.Right, Facing = MathHelper.PiOver2 };
-        var by = circle.Units[0];
-        var at = new Vector2(0, 13);
-        float run = 0.3f;
-        void Work(string id, string kind, float r)
-        {
-            b.Flash("spell:" + kind, at, r, 0, Abilities.Get(id).Tradition);
-            b.Flash("work:" + id, at, r, 0, Abilities.Get(id).Tradition, by.Pos - at);
-        }
-        switch (shot)
-        {
-            case "smite-strike": Work("smite", "attack", 3); run = 0.1f; break;
-            case "miracle": Work("miracle", "rally", 16); run = 1.4f; break;
-            case "tempest": Work("tempest", "field", 14); b.AddField(Abilities.Get("tempest"), "storm", 0, by, at, 14, 30, 1, 0); run = 2.5f; break;
-            case "wildfire": Work("wildfire", "field", 7); b.AddField(Abilities.Get("wildfire"), "burning", 0, by, at, 7, 30, 1, 10); run = 1.2f; break;
-            case "crows": Work("crows", "debuff", 9); run = 3.2f; break;
-            case "aura-ladder": run = 1.5f; break;
-            case "clash-beat": b.StageClash(); beats.Ask(BeatKind.Clash, b.ClashAt, realTime - 1f, 30); run = 1f; break;
-            case "black-flame": b.MadUntil = 30; run = 1f; break;
-        }
+        float run = shot == "aura-ladder" ? 1.5f : 1;
+        if (shot == "clash-beat") { b.StageClash(); beats.Ask(BeatKind.Clash, b.ClashAt, realTime - 1f, 30); }
+        if (shot == "black-flame") b.MadUntil = 30;
         for (int i = 0; i < (int)(run * 60); i++)
         {
             if (shot == "aura-ladder") b.Player.Pos += new Vector2(0.06f, 0.03f); // walking, so he leaves his footprints
@@ -1089,10 +1068,10 @@ partial class BattleScreen
         paused = hudHidden = true;
         SetCommand(true);
         blend = 1;
-        camFocus = shot is "tempest" or "crows" or "smite-strike" ? new Vector2(0, 9) : new Vector2(0, 4);
+        camFocus = new Vector2(0, 4);
         camYaw = MathHelper.PiOver2 + 0.4f;
-        camPitch = shot is "tempest" or "crows" or "smite-strike" or "miracle" ? 0.16f : 0.42f;
-        zoom = shot is "tempest" or "crows" ? 40 : shot == "aura-ladder" ? 36 : 30;
+        camPitch = 0.42f;
+        zoom = shot == "aura-ladder" ? 36 : 30;
     }
 
     /// A cast frozen part-way through its gathering, for a shot (S1.7): `g` of its warning gone, so the frozen frame shows it.

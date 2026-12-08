@@ -13,8 +13,7 @@ public static partial class SelfTest
         Check(Troops.All.Where(t => t.Class == UnitClass.Caster).All(t => t.Spells.All(Abilities.Has)), "every caster's spells are in the data");
     }
 
-    /// E1, D0: every mage line climbs: each tier knows all its parent's spells and more, the top tier a great working, and
-    /// its spells land harder; every culture has a line, reached from Acolytes.
+    /// E1, D0: every mage line climbs: each tier knows all its parent's spells and more; every culture has a line, reached from Acolytes.
     static void MagesByTier()
     {
         var mages = Troops.All.Where(t => t.Class == UnitClass.Caster).ToList();
@@ -24,8 +23,6 @@ public static partial class SelfTest
                 Check(t.Spells.All(n.Spells.Contains) && n.Spells.Length > t.Spells.Length, $"{n.Name} know every spell {t.Name} do, and more");
                 Check(n.MaxHp > t.MaxHp && Troops.Toughness(n) > Troops.Toughness(t), $"{n.Name} are tougher than {t.Name}");
             }
-        Check(mages.Where(t => t.Tier == 6).All(t => t.Spells.Any(id => Abilities.Get(id).Great)), "every tier VI mage knows a great working");
-        Check(mages.Where(t => t.Tier < 6).All(t => !t.Spells.Any(id => Abilities.Get(id).Great)), "and none below");
         foreach (var c in Factions.All.Select(f => f.Culture).Distinct())
             Check(Troops.Get(Factions.MageRoot(c)).UpgradesTo.Any(id => Troops.Get(id).Culture == c), $"{Factions.MageRoot(c)} can rise into the {c} mage line");
         Check(!Troops.Get("brevon_fyrd").UpgradesTo.Contains("vigil_novices"), "levies cannot become Acolytes: mages are hired, rare");
@@ -42,15 +39,24 @@ public static partial class SelfTest
         return (b, m, f);
     }
 
+    /// A company knows only these spells, so a test sees the one it means.
+    static void Only(Squad s, params string[] ids)
+    {
+        s.Spells = ids.Select(Abilities.Get).ToArray();
+        s.SpellReady = new float[ids.Length];
+        s.ByHero = new bool[ids.Length];
+    }
+
     /// E3, E4: an attack spell glows first; a company that steps off the glow takes nothing, one that stays is struck.
     static void SpellWarns()
     {
         float Hurt(bool step)
         {
-            var (b, m, f) = MageScene("battle_priests");
-            for (int i = 0; i < 20 * 60 && !b.Casts.Any(c => c.A.Id == "smite"); i++) b.Update(1 / 60f);
-            var cast = b.Casts.FirstOrDefault(c => c.A.Id == "smite");
-            Check(cast != null && cast.FireAt > b.Time + 0.5f, "a smite shows its glow before it falls");
+            var (b, m, f) = MageScene("galdr_masters");
+            Only(m, "lightning");
+            for (int i = 0; i < 20 * 60 && !b.Casts.Any(c => c.A.Id == "lightning"); i++) b.Update(1 / 60f);
+            var cast = b.Casts.FirstOrDefault(c => c.A.Id == "lightning");
+            Check(cast != null && cast.FireAt > b.Time + 0.5f, "a lightning strike shows its glow before it falls");
             if (cast == null) return 0;
             if (step) { f.Anchor += new Vector2(25, 0); foreach (var u in f.Units) u.Pos += new Vector2(25, 0); } // they see the light gathering and move off
             float hp = f.Units.Sum(u => u.Hp);
@@ -58,27 +64,32 @@ public static partial class SelfTest
             return hp - f.Units.Sum(u => u.Hp);
         }
         float stayed = Hurt(false), moved = Hurt(true);
-        Console.WriteLine($"magic: a smite takes {stayed:0} hp from a company that stays under it, {moved:0} from one that steps off");
-        Check(stayed > 20 && moved < 1, "a smite strikes those under the glow, not those who moved off it");
+        Console.WriteLine($"magic: a lightning strike takes {stayed:0} hp from a company that stays under it, {moved:0} from one that steps off");
+        Check(stayed > 20 && moved < 1, "a lightning strike strikes those under the glow, not those who moved off it");
     }
 
     /// E2: casting spends Will; it comes back; a company under 20 Will casts nothing; a mage with a blade at him does not cast.
     static void MageWill()
     {
-        var (b, m, f) = MageScene("battle_priests");
-        Run(b, 12);
-        Check(m.Will < 100, $"casting spends Will ({m.Will:0} left)");
+        var (b, m, f) = MageScene("galdr_masters");
+        Only(m, "lightning");
+        float low = m.Will;
+        for (int i = 0; i < 12 * 60; i++) { b.Update(1 / 60f); low = MathF.Min(low, m.Will); }
+        Check(low < 90, $"casting spends Will ({low:0} left)");
+        m.Will = low;
         float after = m.Will;
         foreach (var u in f.Units) u.Pos += new Vector2(400, 0); // nothing left to cast at
         Run(b, 6);
         Check(m.Will > after, "Will comes back while they rest");
 
-        (b, m, f) = MageScene("battle_priests");
+        (b, m, f) = MageScene("galdr_masters");
+        Only(m, "lightning");
         m.Will = 0;
         Run(b, 3);
         Check(b.Casts.Count == 0 && m.Will < 20, "a drained company cannot cast");
 
-        (b, m, f) = MageScene("battle_priests");
+        (b, m, f) = MageScene("galdr_masters");
+        Only(m, "lightning");
         var guard = b.AddSquad(1, Troops.Get("sun_templars"), m.Units.Count, new(0, 1.2f), m.Units.Count, -Vector2.UnitY); // mages kill levies now: tier VII at every throat
         guard.Order = Order.Hold;
         foreach (var (u, i) in m.Units.Select((u, i) => (u, i))) guard.Units[i].Pos = u.Pos + new Vector2(0, 1.2f);
@@ -86,8 +97,8 @@ public static partial class SelfTest
         Check(!b.Casts.Any(c => c.By == m) && m.Will >= 100 - 1e-3f, "a mage in melee does not cast");
     }
 
-    /// E3: a Blessing reaches your companies near the caster as they close, and ends after its time.
-    static void BlessingBuffs()
+    /// Rouse reaches your wavering companies near the caster, not far ones or the enemy, and ends after its time.
+    static void RouseBuffs()
     {
         var b = Battle.Empty(72);
         var m = b.AddSquad(0, Troops.Get("chaplains"), 8, new(0, -6), 4, Vector2.UnitY);
@@ -95,17 +106,16 @@ public static partial class SelfTest
         var far = b.AddSquad(0, Troops.Get("manor_foot"), 12, new(90, 4), 6, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("manor_foot"), 12, new(0, 26), 6, -Vector2.UnitY);
         foreach (var s in b.Squads) s.Order = Order.Hold;
-        for (int i = 0; i < 20 * 60 && !inf.Timed.Any(t => t.Effect.Id == "blessed"); i++) b.Update(1 / 60f);
-        Check(inf.Timed.Any(t => t.Effect.Id == "blessed") && inf.Units.All(u => u.Mods.Shock < 0), "a Blessing falls on the company near the chaplains as the foe comes close");
-        Check(!far.Timed.Any() && far.Units.All(u => u.Mods.Shock == 0), "but not on one far off");
-        Check(foe.Units.All(u => u.Mods.Shock == 0), "nor on the enemy");
-        Run(b, 21);
-        foreach (var u in m.Units) b.Kill(u, foe.Units[0]); // no second blessing
+        Only(m, "rouse");
+        for (int i = 0; i < 20 * 60 && !inf.Timed.Any(t => t.Effect.Id == "roused"); i++) { foreach (var u in inf.Units) u.Morale = MathF.Min(u.Morale, 25); b.Update(1 / 60f); }
+        Check(inf.Timed.Any(t => t.Effect.Id == "roused") && inf.Units.All(u => u.Mods.Shock < 0), "Rouse falls on the wavering company near the chaplains");
+        Check(!far.Timed.Any() && foe.Units.All(u => u.Mods.Shock == 0), "not on one far off, nor on the enemy");
+        foreach (var u in m.Units) b.Kill(u, foe.Units[0]); // no second one
         Run(b, 22);
-        Check(!inf.Timed.Any(t => t.Effect.Id == "blessed") && inf.Units.All(u => u.Mods.Shock == 0), "and it fades after its time");
+        Check(!inf.Timed.Any(t => t.Effect.Id == "roused"), "and it fades after its time");
     }
 
-    /// C3/E3 fields: arrows into mist lose their men; a ward burns the dead inside it but not men.
+    /// C3/E3 fields: arrows into mist lose their men; holy ground burns the dead on it but not men.
     static void MistCoversArrows()
     {
         int Landed(bool mist)
@@ -113,7 +123,7 @@ public static partial class SelfTest
             var (b, a, _) = StyleScene("commons_bowmen");
             var t = b.AddSquad(1, Troops.Get("manor_foot"), 1, new(0, 20), 1, Vector2.UnitY).Units[0];
             b.Update(0);
-            if (mist) b.AddField(Abilities.Get("mist"), "mist", 1, t, t.Pos, 15, 60, 1, 0);
+            if (mist) b.AddField(Abilities.Get("fog"), "mist", 1, t, t.Pos, 15, 60, 1, 0);
             b.Update(0.5f / 60); // its totals
             for (int k = 0; k < 30; k++) b.Update(1 / 60f);
             int got = 0;
@@ -128,37 +138,27 @@ public static partial class SelfTest
         var men = w.AddSquad(0, Troops.Get("manor_foot"), 6, new(-3, 0), 3, Vector2.UnitY);
         var dead = w.AddSquad(1, Troops.Get("skeleton"), 6, new(3, 0), 3, Vector2.UnitY);
         foreach (var s in w.Squads) s.Order = Order.Hold;
-        w.AddField(Abilities.Get("ward"), "warded", 0, priests.Units[0], Vector2.Zero, 12, 30, 1, 6);
+        w.AddField(Abilities.Get("hallow"), "hallowed", 0, priests.Units[0], Vector2.Zero, 12, 30, 1, 14);
         float menHp = men.Units.Sum(u => u.Hp), deadHp = dead.Units.Sum(u => u.Hp);
         for (int i = 0; i < 3 * 60; i++) { w.Update(1 / 60f); foreach (var (u, k) in men.Units.Concat(dead.Units).Select((u, k) => (u, k))) { u.Pos = new(-6 + (k % 6) * 2, k < 6 ? -4 : 4); u.Vel = Vector2.Zero; } }
-        Check(dead.Units.Sum(u => u.Hp) < deadHp - 10 && Math.Abs(men.Units.Sum(u => u.Hp) - menHp) < 0.01f, "a ward burns the dead inside it, not your men");
+        Check(dead.Units.Sum(u => u.Hp) < deadHp - 10 && Math.Abs(men.Units.Sum(u => u.Hp) - menHp) < 0.01f, "holy ground burns the dead on it, not your men");
     }
 
-    /// E4: wildfire needs dry ground and no rain; lightning needs rain or a storm called over the spot.
-    static void WildfireNeedsDry()
+    /// Fire needs dry ground and no rain.
+    static void FireNeedsDry()
     {
-        var (dry, _, _) = MageScene("hedge_witches");
-        var (wet, _, _) = MageScene("hedge_witches", options: new BattleOptions { Weather = new Weather(Rain: 0.8f) });
-        Check(dry.Dry(new(0, 25)) && !wet.Dry(new(0, 25)), "dry meadow burns, not in rain");
-        // Crones know wildfire: in rain they never light it; in the dry they do.
         bool Lit(BattleOptions? o)
         {
-            var (b, _, _) = MageScene("crimson_crones", options: o);
-            for (int i = 0; i < 40 * 60; i++) { b.Update(1 / 60f); if (b.Fields.Any(f => f.A.Id == "wildfire")) return true; }
+            var (b, m, _) = MageScene("sky_callers", options: o);
+            Only(m, "fire");
+            for (int i = 0; i < 30 * 60; i++) { b.Update(1 / 60f); if (b.Fields.Any(f => f.A.Id == "fire")) return true; }
             return false;
         }
-        Check(Lit(null), "crones set dry grass alight under the enemy");
+        Check(Lit(null), "the sky-callers set dry grass alight under the enemy");
         Check(!Lit(new BattleOptions { Weather = new Weather(Rain: 0.8f) }), "but not in rain");
-        bool Struck(BattleOptions? o)
-        {
-            var (b, _, _) = MageScene("galdr_masters", options: o);
-            for (int i = 0; i < 30 * 60; i++) { b.Update(1 / 60f); if (b.Casts.Any(c => c.A.Id == "lightning")) return true; }
-            return false;
-        }
-        Check(Struck(new BattleOptions { Weather = new Weather(Rain: 0.8f) }), "galdr-masters call lightning in rain");
     }
 
-    /// E4: horse that reach mages win, so horse hunt them first; casters' craft adds Omen; the great working comes once.
+    /// E4: horse that reach mages win, so horse hunt them first; casters' craft adds Omen.
     static void HorseHuntsMages()
     {
         var b = Battle.Empty(74);
@@ -172,14 +172,6 @@ public static partial class SelfTest
         var (c, m, f) = MageScene("crimson_crones");
         Run(c, 30);
         Check(c.OmenRaised > 0, $"craft raises Omen ({c.OmenRaised:0.0})");
-        foreach (var u in f.Units) u.Morale = 30; // a losing day: the great working
-        var g = Battle.Empty(75);
-        var gm = g.AddSquad(0, Troops.Get("saints_militant"), 8, new(0, 0), 4, Vector2.UnitY);
-        var gs = g.AddSquad(0, Troops.Get("manor_foot"), 6, new(0, 10), 3, Vector2.UnitY);
-        g.AddSquad(1, Troops.Get("manor_foot"), 30, new(0, 30), 10, -Vector2.UnitY);
-        foreach (var u in gs.Units) u.Morale = 25;
-        Run(g, 10);
-        Check(gm.GreatDone && gs.Timed.Any(t => t.Effect.Id == "miracle"), "Saints Militant call a Miracle when the day goes against them");
     }
 
     /// D0 for mages: a company of foot fights better with mages behind it than with as many levies standing there.
@@ -297,30 +289,32 @@ public static partial class SelfTest
     /// still warns first, and costs more Will; out of range the circle closes in; a spell that needs rain is given up in the dry.
     static void CastOnOrder()
     {
-        var (b, m, f) = MageScene("battle_priests");
+        var (b, m, f) = MageScene("galdr_masters");
+        Only(m, "lightning");
         m.HoldSpells = true;
         Run(b, 10);
         Check(b.Casts.Count == 0 && m.Will >= 99, "a circle that holds its spells casts nothing on its own");
-        int smite = Array.FindIndex(m.Spells, a => a.Id == "smite");
+        int bolt = Array.FindIndex(m.Spells, a => a.Id == "lightning");
         var spot = f.Center + new Vector2(2, 0);
-        m.CastSpell = smite; m.CastAt = spot; m.CastSince = b.Time;
+        m.CastSpell = bolt; m.CastAt = spot; m.CastSince = b.Time;
         float will = m.Will;
         for (int i = 0; i < 3 * 60 && b.Casts.Count == 0; i++) b.Update(1 / 60f);
         var c = b.Casts.FirstOrDefault();
-        Check(c != null && c.A.Id == "smite" && Vector2.Distance(c.At, spot) < 0.01f, "the ordered spell is cast on your spot");
+        Check(c != null && c.A.Id == "lightning" && Vector2.Distance(c.At, spot) < 0.01f, "the ordered spell is cast on your spot");
         Check(c != null && c.FireAt > b.Time + 0.5f, "an ordered attack still glows before it falls");
-        Check(will - m.Will >= m.Spells[smite].Will + Battle.OrderedWill - 1, $"an ordered spell costs more Will ({will - m.Will:0} spent)");
+        Check(will - m.Will >= m.Spells[bolt].Will + Battle.OrderedWill - 1, $"an ordered spell costs more Will ({will - m.Will:0} spent)");
         Check(m.CastSpell == -1, "the order is done once cast");
         float hp = f.Units.Sum(u => u.Hp);
         Run(b, 3);
-        Check(f.Units.Sum(u => u.Hp) < hp - 10, "the ordered smite strikes the men under it");
+        Check(f.Units.Sum(u => u.Hp) < hp - 10, "the ordered lightning strikes the men under it");
 
-        (b, m, f) = MageScene("battle_priests");
+        (b, m, f) = MageScene("galdr_masters");
+        Only(m, "lightning");
         m.HoldSpells = true;
         Run(b, 8);
-        smite = Array.FindIndex(m.Spells, a => a.Id == "smite");
+        bolt = Array.FindIndex(m.Spells, a => a.Id == "lightning");
         var far = new Vector2(0, 120);
-        m.CastSpell = smite; m.CastAt = far; m.CastSince = b.Time;
+        m.CastSpell = bolt; m.CastAt = far; m.CastSince = b.Time;
         float before = Vector2.Distance(m.Anchor, far);
         Run(b, 1);
         Check(Vector2.Distance(m.Anchor, far) < before - 20 && b.Casts.Count == 0, "out of range, the circle closes in before it casts");
@@ -332,7 +326,7 @@ public static partial class SelfTest
         m2.CastSpell = 99; m2.CastSince = b2.Time;
         Run(b2, 1);
         Check(m2.CastSpell == -1 && b2.Casts.Count == 0, "an order for a spell the circle does not know is given up");
-        m2.CastSpell = Array.FindIndex(m2.Spells, a => a.Id == "storm"); m2.CastAt = f2.Center; m2.CastSince = b2.Time - Battle.OrderLasts - 1;
+        m2.CastSpell = Array.FindIndex(m2.Spells, a => a.Id == "gale"); m2.CastAt = f2.Center; m2.CastSince = b2.Time - Battle.OrderLasts - 1;
         Run(b2, 1);
         Check(m2.CastSpell == -1, "an order that could not be done in time lapses");
     }
@@ -352,18 +346,18 @@ public static partial class SelfTest
     static void SpellbookCarries()
     {
         var (c, circle) = CircleCampaign(91);
-        var why = c.LearnSpell("smite");
-        Check(why == null && Campaign.Known(circle).Contains("smite"), $"the circle learns smite from a priest ({why})");
-        Check(c.Prepare("blessing", false) == null && c.Prepare("smite", true) == null, "and prepares it in place of the blessing");
+        var why = c.LearnSpell("sunburst");
+        Check(why == null && Campaign.Known(circle).Contains("sunburst"), $"the circle learns sunburst from a priest ({why})");
+        Check(c.Prepare("rouse", false) == null && c.Prepare("sunburst", true) == null, "and prepares it in place of Rouse");
         var bandit = c.S.Parties.First(p => p.Kind == PartyKind.Bandit);
         bandit.Pos = c.Player.Pos; c.Encounter = bandit;
         var setup = c.PrepareBattle(bandit);
         var co = setup.Player.Companies.First(x => x.Id == circle.Id);
-        Check(co.Spells != null && co.Spells.Contains("smite") && !co.Spells.Contains("blessing"), "the prepared spells go with the company");
+        Check(co.Spells != null && co.Spells.Contains("sunburst") && !co.Spells.Contains("rouse"), "the prepared spells go with the company");
         var b = new Battle(setup.Seed, setup.Player, setup.Enemy, setup.Options);
         var s = b.Squads.First(q => q.Company?.Id == circle.Id);
-        Check(s.Spells.Any(a => a.Id == "smite") && !s.Spells.Any(a => a.Id == "blessing"), "and the circle casts them in battle, not what it set aside");
-        Check(c.SpellNote(true).Contains("Smite"), "the encounter panel names the prepared spells");
+        Check(s.Spells.Any(a => a.Id == "sunburst") && !s.Spells.Any(a => a.Id == "rouse"), "and the circle casts them in battle, not what it set aside");
+        Check(c.SpellNote(true).Contains("Sunburst"), "the encounter panel names the prepared spells");
     }
 
     /// MA4: never more prepared than the tier's slots; learning needs a teacher and crowns, costs more each time, stops at two.
@@ -374,17 +368,17 @@ public static partial class SelfTest
         Check(slots == Troops.Get("chaplains").Spells.Length, $"chaplains prepare as many as their tier knows ({slots})");
         foreach (var k in c.Companions.ToList()) k.Calling = "Sword";
         c.Player.Pos = c.S.Settlements[0].Pos;
-        if (c.SiteAt(c.Player.Pos) == null) Check(c.CannotLearn("smite") != null, "no teacher, no new spell");
+        if (c.SiteAt(c.Player.Pos) == null) Check(c.CannotLearn("sunburst") != null, "no teacher, no new spell");
         foreach (var k in c.Companions.ToList()) k.Calling = "Priest";
-        Check(c.CannotLearn("storm") != null, "a faith circle cannot learn the craft");
+        Check(c.CannotLearn("fire") != null, "a faith circle cannot learn the craft");
         c.S.Gold = 100;
-        Check(c.CannotLearn("smite") == $"NEEDS {Campaign.LearnCost} CROWNS", "a spell costs crowns");
+        Check(c.CannotLearn("sunburst") == $"NEEDS {Campaign.LearnCost} CROWNS", "a spell costs crowns");
         c.S.Gold = 10000;
-        Check(c.LearnSpell("smite") == null && c.S.Gold == 10000 - Campaign.LearnCost, "the first costs its price");
+        Check(c.LearnSpell("sunburst") == null && c.S.Gold == 10000 - Campaign.LearnCost, "the first costs its price");
         Check(c.LearnSpell("ward") == null && c.S.Gold == 10000 - 3 * Campaign.LearnCost, "the second costs twice as much");
         Check(Campaign.Learnable(circle).Any() ? c.LearnSpell(Campaign.Learnable(circle).First().Id) != null : true, "no more than two beyond the line");
-        Check(c.Prepare("smite", true) != null && Campaign.Prepared(circle).Length == slots, "a full spellbook must set one aside first");
-        Check(c.Prepare("mend", false) == null && c.Prepare("smite", true) == null && Campaign.Prepared(circle).Length == slots, "then the new one takes its place");
+        Check(c.Prepare("sunburst", true) != null && Campaign.Prepared(circle).Length == slots, "a full spellbook must set one aside first");
+        Check(c.Prepare("mend", false) == null && c.Prepare("sunburst", true) == null && Campaign.Prepared(circle).Length == slots, "then the new one takes its place");
         Check(Campaign.Learnable(circle).All(a => !a.Great), "great workings are never learned");
     }
 
@@ -423,7 +417,7 @@ public static partial class SelfTest
         var eyes = b.AddSquad(0, UnitType.Shieldman, 12, new(0, -40), 6, Vector2.UnitY);
         Run(b, 1.2f);
         Check(b.Visible(hid, 0), "in the open they are seen from afar");
-        b.AddField(Abilities.Get("mist"), "mist", 1, hid.Units[0], hid.Center, 15, 60, 1, 0);
+        b.AddField(Abilities.Get("fog"), "mist", 1, hid.Units[0], hid.Center, 15, 60, 1, 0);
         Run(b, 5);
         Check(!b.Visible(hid, 0), "in the mist they are not");
         foreach (var u in eyes.Units) u.Pos += new Vector2(0, 42);
@@ -432,40 +426,21 @@ public static partial class SelfTest
         Check(b.Visible(hid, 0), $"close up ({Battle.MistSight:0} m) the mist hides nothing");
     }
 
-    /// MA8: a mirage draws the enemy's arrows from the company it shields.
-    static void MirageDrawsArrows()
-    {
-        int Hurt(bool mirage)
-        {
-            var b = Battle.Empty(16);
-            var bows = b.AddSquad(1, UnitType.Bowman, 12, new(0, 28), 6, -Vector2.UnitY);
-            var mark = b.AddSquad(0, UnitType.Shieldman, 12, new(0, 0), 6, Vector2.UnitY);
-            bows.Target = mark;
-            foreach (var u in mark.Units) u.Hp = 100000;
-            if (mirage) b.AddField(Abilities.Get("mirage"), "mirage", 0, mark.Units[0], new Vector2(Battle.MirageOffset, 0), 5, 60, 1, 0);
-            Run(b, 15);
-            return mark.Units.Sum(u => (int)(100000 - u.Hp));
-        }
-        int plain = Hurt(false), drawn = Hurt(true);
-        Check(drawn < plain * 0.4f, $"a mirage draws the arrows ({drawn} hurt against {plain})");
-        Check(Abilities.Get("mirage").Tradition == "craft" && !Abilities.Get("mirage").Great, "a circle of the craft can learn it");
-    }
-
     /// MA8: a Ward breaks an enemy working cast on a spot inside it.
     static void WardBreaksCast()
     {
-        bool Fevered(bool ward)
+        bool Rotted(bool ward)
         {
             var b = Battle.Empty(17);
             var men = b.AddSquad(0, Troops.Get("brevon_fyrd"), 8, new(0, 0), 4, Vector2.UnitY);
             var witches = b.AddSquad(1, Troops.Get("war_witches"), 3, new(0, 80), 3, -Vector2.UnitY);
             witches.HoldSpells = true;
             if (ward) b.AddField(Abilities.Get("ward"), "warded", 0, men.Units[0], men.Center, 12, 60, 1, 0);
-            b.Casts.Add(new Cast { A = Abilities.Get("fever"), By = witches, At = men.Center, Started = b.Time, FireAt = b.Time, Power = 1 });
+            b.Casts.Add(new Cast { A = Abilities.Get("rot"), By = witches, At = men.Center, Started = b.Time, FireAt = b.Time, Power = 1 });
             b.Update(1 / 60f);
-            return men.Timed.Any(x => x.Effect.Id == "fever");
+            return men.Timed.Any(x => x.Effect.Id == "rotted");
         }
-        Check(Fevered(false) && !Fevered(true), "a Ward breaks the curse cast on the men inside it");
+        Check(Rotted(false) && !Rotted(true), "a Ward breaks the curse cast on the men inside it");
     }
 
     /// MA8 (3.6): a high Omen stirs the dead sooner and raises more of them, and a third of the villages bar their gates;
@@ -518,25 +493,6 @@ public static partial class SelfTest
         Check(!b.Ask(BeatKind.Breakthrough, Vector2.Zero, 20), "only one beat a battle");
         b.Reset();
         Check(b.Ask(BeatKind.Charge, Vector2.Zero, 0), "a new battle has its beat again");
-    }
-
-    /// S7 (docs/archive/SPECTACLE.md): a great working the men saw is told in the battle's result (and so the report), once; a
-    /// plain spell is not, and each tells which side worked it.
-    static void WondersReported()
-    {
-        var b = Battle.Empty(23);
-        var saints = b.AddSquad(0, Troops.Get("saints_militant"), 3, new(0, -10), 3, Vector2.UnitY);
-        saints.HoldSpells = true;
-        b.Casts.Add(new Cast { A = Abilities.Get("blessing"), By = saints, At = saints.Center, Started = b.Time, FireAt = b.Time, Power = 1 });
-        b.Update(1 / 60f);
-        Check(b.Result().Wonders.Count == 0, "a plain blessing is no wonder");
-        for (int i = 0; i < 2; i++)
-        {
-            b.Casts.Add(new Cast { A = Abilities.Get("miracle"), By = saints, At = saints.Center, Started = b.Time, FireAt = b.Time, Power = 1 });
-            b.Update(1 / 60f);
-        }
-        var w = b.Result().Wonders;
-        Check(w.Count == 1 && w[0].Contains("Miracle") && w[0].Contains("us"), $"a great working is told once, as ours ({string.Join(" / ", w)})");
     }
 
     /// Mages reach the campaign: towns near a shrine or hermit can offer a circle on the big map, and great lords raise
@@ -655,7 +611,8 @@ public static partial class SelfTest
     /// tradition); with it low the circles wait, but a great working or your order overreaches at twice the Will.
     static void TideShared()
     {
-        var (b, m, f) = MageScene("battle_priests");
+        var (b, m, f) = MageScene("galdr_masters");
+        Only(m, "lightning");
         Check(b.TideCap == Battle.TideBase * 2 && b.Tide == b.TideCap, "a quick battle's field holds a middling Tide");
         var foe = b.AddSquad(1, Troops.Get("skalds"), 3, new(20, 30), 3, -Vector2.UnitY);
         foe.Order = Order.Hold;
@@ -663,13 +620,16 @@ public static partial class SelfTest
         Run(b, 12);
         Check(b.Casts.Count + b.Fields.Count > 0 || b.Tide < tide, "casting draws the Tide down");
         // A dry field: nobody casts but a great working.
-        var (d, dm, df) = MageScene("battle_priests");
+        var (d, dm, df) = MageScene("galdr_masters");
+        Only(dm, "lightning");
         d.Tide = 0;
         float will = dm.Will;
         for (int i = 0; i < 12 * 60; i++) { d.Tide = 0; d.Update(1 / 60f); }
         Check(d.Casts.Count == 0 && dm.Will >= will - 1, "with the Tide dry the circle waits and keeps its Will");
         // The well's own tradition draws half.
-        var a = Abilities.Get("smite");
+        var a = Abilities.Get("sunburst");
+        Check(holy_(Abilities.Get("rot")) == 2 * holy_(Abilities.Get("lightning")), "black magic drains the land twice as fast");
+        static float holy_(AbilityDef x) => Battle.Empty(3).TideDraw(x, 20);
         var holy = Battle.Empty(3, new BattleOptions { Tide = 2, TideTradition = "faith" });
         var dark = Battle.Empty(3, new BattleOptions { Tide = 2, TideTradition = "craft" });
         Check(holy.TideCap == Battle.TideBase * 3 && holy.TideDraw(a, 20) == 10 && dark.TideDraw(a, 20) == 20, "a steady well holds three times the base; its own tradition draws half");
@@ -681,19 +641,20 @@ public static partial class SelfTest
         int lashed = 0, cast = 0;
         for (int seed = 0; seed < 12; seed++)
         {
-            var (b, m, f) = MageScene("battle_priests", 80 + seed);
+            var (b, m, f) = MageScene("galdr_masters", 80 + seed);
+            Only(m, "lightning");
             m.HoldSpells = true;
             Run(b, 10);
-            int smite = Array.FindIndex(m.Spells, a => a.Id == "smite");
+            int bolt = Array.FindIndex(m.Spells, a => a.Id == "lightning");
             b.Tide = 0;
-            Check(b.WouldOverreach(m, smite) && b.CannotCast(m, smite) == null, $"with Will to spare the spell fan offers an overreach ({b.CannotCast(m, smite)}, will {m.Will:0})");
-            m.CastSpell = smite; m.CastAt = f.Center; m.CastSince = b.Time;
+            Check(b.WouldOverreach(m, bolt) && b.CannotCast(m, bolt) == null, $"with Will to spare the spell fan offers an overreach ({b.CannotCast(m, bolt)}, will {m.Will:0})");
+            m.CastSpell = bolt; m.CastAt = f.Center; m.CastSince = b.Time;
             float will = m.Will;
             float hp = m.Units.Sum(u => u.Hp);
             for (int i = 0; i < 3 * 60 && b.Casts.Count == 0; i++) { b.Tide = 0; b.Update(1 / 60f); }
             if (b.Casts.Count == 0) continue;
             cast++;
-            float cost = m.Spells[smite].Will + Battle.OrderedWill;
+            float cost = m.Spells[bolt].Will + Battle.OrderedWill;
             Check(will - m.Will >= cost * 2 - 1, $"an overreach costs twice the Will ({will - m.Will:0} of {cost * 2:0})");
             Check(b.Overreaches[0] == 1, "it is counted");
             if (b.Backlashes[0] > 0) { lashed++; Check(m.Units.Sum(u => u.Hp) < hp && m.Units.All(u => !u.Dead), "a backlash strikes a caster down, but does not kill him"); }
@@ -739,37 +700,70 @@ public static partial class SelfTest
         Check(small.Companies.Count == 0, "not the rabble");
     }
 
-    /// Doctrines (docs/archive/ARCANA.md AR4): a circle takes one of its tradition's, once; its spells cost it less Will; it may learn
-    /// one more spell and its doctrine's own (Unweave for Vigil). Unweave breaks an enemy working still gathering in its glow.
-    static void DoctrinesAndUnweave()
+    /// Unweave breaks an enemy working still gathering in its glow.
+    static void UnweaveBreaks()
     {
-        Check(!Abilities.Validate().Any(), "abilities.json is valid: " + string.Join("; ", Abilities.Validate()));
-        var c = Campaign.New(63);
-        var co = c.Player.Companies.First(x => x.Men > 0);
-        var circle = c.NewCompany("lectors", "casters", 4, 0);
-        c.Player.Companies.Add(circle);
-        Check(c.CannotChooseDoctrine("storm") != null, "a circle of the faith cannot take a doctrine of the craft");
-        Check(!Campaign.Learnable(circle).Any(a => a.Id == "unweave"), "without the doctrine, no Unweave");
-        Check(c.ChooseDoctrine("vigil") == null && circle.Doctrine == "vigil" && c.ChooseDoctrine("mercy") != null, "Vigil, once");
-        Check(Campaign.Learnable(circle).Any(a => a.Id == "unweave") && Campaign.LearnRoom(circle) == Campaign.MaxLearned + 1, "then Unweave can be learned, and one spell more");
-        Check(!Campaign.Learnable(circle).Any(a => a.Id == "wither"), "but not another doctrine's own");
-
-        // In battle: a Vigil circle unweaves an enemy working before it lands, and pays less for its own doctrine.
         var b = Battle.Empty(64);
-        var mine = b.AddSquad(0, Troops.Get("lectors"), 3, new(0, 0), 3, Vector2.UnitY, new Company("lectors", 3, "casters", Spells: new[] { "unweave", "ward" }, Doctrine: "vigil"));
+        var mine = b.AddSquad(0, Troops.Get("magisters"), 3, new(0, 0), 3, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("skalds"), 3, new(0, 30), 3, -Vector2.UnitY);
         mine.Order = foe.Order = Order.Hold; foe.HoldSpells = true;
+        Only(mine, "unweave");
         Run(b, 8);
         b.Casts.Add(new Cast { A = Abilities.Get("lightning"), By = foe, At = mine.Center, Started = b.Time, FireAt = b.Time + 4, Power = 1 });
-        float hp = mine.Units.Sum(u => u.Hp), spent = -1;
-        for (int i = 0; i < 5 * 60; i++)
-        {
-            float w0 = mine.Will;
-            b.Update(1 / 60f);
-            if (spent < 0 && b.Casts.Any(x => x.By == mine)) spent = w0 - mine.Will;
-        }
+        float hp = mine.Units.Sum(u => u.Hp);
+        Run(b, 5);
         Check(!b.Casts.Any(x => x.By == foe) && mine.Units.Sum(u => u.Hp) >= hp - 0.01f, "the enemy's lightning is unwoven before it falls");
-        Check(MathF.Abs(spent - (Abilities.Get("unweave").Will - Battle.DoctrineThrift)) < 0.5f, $"Unweave cost the Vigil circle {spent:0.0} Will (its doctrine's discount)");
+    }
+
+    /// The spells change where men stand and what their bodies do (docs/pre-demo/SUPERNATURAL.md).
+    static void SpellsBite()
+    {
+        var b = Battle.Empty(77);
+        var mine = b.AddSquad(0, Troops.Get("manor_foot"), 12, new(-30, 0), 6, Vector2.UnitY);
+        var foes = b.AddSquad(1, Troops.Get("manor_foot"), 12, new(30, 0), 6, -Vector2.UnitY);
+        var circle = b.AddSquad(0, Troops.Get("saints_militant"), 3, new(0, -20), 3, Vector2.UnitY);
+        foreach (var s in b.Squads) { s.Order = Order.Hold; s.HoldSpells = true; }
+        Run(b, 0.2f);
+        void Land(string id, Vector2 at)
+        {
+            b.Casts.Add(new Cast { A = Abilities.Get(id), By = circle, At = at, Started = b.Time, FireAt = b.Time, Power = 1 });
+            b.Update(1 / 60f);
+        }
+        var fallen = mine.Units[0];
+        b.Kill(fallen, foes.Units[0]);
+        fallen.DiedSever = Sever.None;
+        Land("mend", mine.Center);
+        Check(!fallen.Dead && fallen.Hp > 0, "Mend gets a fallen man back up");
+
+        var thrown = foes.Units.Select(u => u.Pos).ToArray();
+        Land("gale", foes.Center);
+        Check(foes.Units.Where((u, i) => Vector2.Distance(u.Pos, thrown[i]) > 2).Any() && foes.Units.Any(u => u.Action == UnitAction.Stagger), "Gale throws men down");
+
+        Land("rot", foes.Center);
+        Check(foes.Units.Any(u => u.ShieldBroken) && foes.Timed.Any(t => t.Effect.Id == "rotted"), "Rot breaks shields and iron");
+
+        Land("heave", foes.Center);
+        Check(b.Fields.Any(f => f.Effect?.Id == "broken_ground"), "Heave leaves broken ground");
+
+        var hurt = mine.Units[1];
+        hurt.Hp = 5;
+        circle.Units[0].Pos = mine.Center;
+        Land("leech", foes.Center);
+        Check(hurt.Hp > 5, "Leech pours their life into your wounded");
+
+        var mad = b.AddSquad(1, Troops.Get("manor_foot"), 12, new(60, 0), 6, -Vector2.UnitY);
+        mad.Order = Order.Hold;
+        Run(b, 0.2f);
+        float hp = mad.Units.Sum(u => u.Hp);
+        Land("frenzy", mad.Center);
+        Run(b, 5);
+        Check(mad.Units.Sum(u => u.Hp) < hp, "Frenzy turns them on their own");
+
+        foreach (var u in foes.Units.Take(4)) { u.Pos = new(30, 0); if (!u.Dead) b.Kill(u, mine.Units[1]); }
+        Run(b, 1.5f);
+        int squads = b.Squads.Count;
+        Land("raise", new(30, 0));
+        Check(b.Squads.Count > squads && b.Squads[^1].Team == 0, "Raise stands the fallen up for you");
     }
 
     /// Workings on the map (docs/archive/ARCANA.md AR7): a blight fails an enemy province's harvest, only one at war with you; calming

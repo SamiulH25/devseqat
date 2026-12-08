@@ -166,7 +166,8 @@ partial class BattleScreen
     void Strike(float x, float z)
     {
         var by = battle.Squads.First(s => s.Team == 0 && s.Units[0].Type.Spells.Length > 0);
-        battle.Casts.Add(new Cast { A = Abilities.Get("lightning"), By = by, At = new Vector2(x, z), Started = battle.Time, FireAt = battle.Time, Power = 1.6f });
+        battle.Casts.Add(new Cast { A = Abilities.Get("lightning"), By = by, At = new Vector2(x, z), Started = battle.Time, FireAt = battle.Time + 1.7f, Power = 1.6f });
+        PlaySpell("lightning", new Vector2(x, z), by.Center, 5.5f);
         Flash(0.5f); Jolt(0.5f); Cry(Cue.Thunder);
     }
 
@@ -174,7 +175,8 @@ partial class BattleScreen
     void Blaze(float x, float z)
     {
         var by = battle.Squads.First(s => s.Team == 0 && s.Units[0].Type.Spells.Length > 0);
-        battle.Casts.Add(new Cast { A = Abilities.Get("greek_fire"), By = by, At = new Vector2(x, z), Started = battle.Time, FireAt = battle.Time, Power = 1.5f });
+        battle.Casts.Add(new Cast { A = Abilities.Get("fire"), By = by, At = new Vector2(x, z), Started = battle.Time, FireAt = battle.Time + 1, Power = 1.5f });
+        PlaySpell("fire", new Vector2(x, z), by.Center, 7.5f, 14);
         Jolt(0.7f);
     }
 

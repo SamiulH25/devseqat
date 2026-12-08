@@ -204,6 +204,10 @@ public sealed class Unit
     public float HurtAt = -99;
     /// A corpse a necromancer has raised: it walks again as a new man, so it is no longer drawn on the ground.
     public bool Raised;
+    /// Spells on him (BattleSpells.cs): brought back once, driven off, maddened.
+    public bool Mended;
+    public Vector2 Shove;
+    public float ShoveUntil, FrenzyUntil;
     public int Ammo;
     public UnitAction Action;
     public AttackDir Swing;

@@ -9,13 +9,13 @@
       "talents": ["shieldwall", "unshakeable", "iron_skin", "locked_shields", "tireless", "shieldwall", "sure_footed", "set_spears", "unshakeable", "locked_shields"] },
     { "id": "Banner", "line": "He carries a standard of his own: men steady round it.", "aura": "standard", "ability": "rally_to_me", "second": "hold_the_line",
       "talents": ["standard", "tireless", "unshakeable", "sure_footed", "standard", "set_spears", "faithful", "iron_skin", "shieldwall", "standard"] },
-    { "id": "Bow", "line": "A marksman: he calls the range and marks the foe.", "aura": "marksman", "ability": "mark", "second": "fair_wind",
+    { "id": "Bow", "line": "A marksman: he calls the range and marks the foe.", "aura": "marksman", "ability": "mark", "second": "gale",
       "talents": ["marksman", "sure_footed", "steady_aim", "tireless", "pavise", "swift", "marksman", "iron_skin", "unshakeable", "steady_aim"] },
     { "id": "Lance", "line": "He leads horse: they re-form and charge again.", "aura": "horse_lord", "ability": "wheel", "second": "rally_to_me",
       "talents": ["horse_lord", "sure_footed", "heavy_charge", "swift", "fearsome", "tireless", "horse_lord", "iron_skin", "unshakeable", "heavy_charge"] },
-    { "id": "Priest", "line": "A man of faith: he blesses the company and wards it.", "aura": "faithful", "ability": "blessing", "second": "ward",
+    { "id": "Priest", "line": "A man of faith: he blesses the company and wards it.", "aura": "faithful", "ability": "rouse", "second": "ward",
       "talents": ["faithful", "tireless", "unshakeable", "standard", "sure_footed", "faithful", "iron_skin", "shieldwall", "steady_aim", "unshakeable"] },
-    { "id": "Cunning", "line": "A cunning one: hedge-craft, mist and fever. The pious keep away.", "aura": "", "ability": "mist", "second": "fever",
+    { "id": "Cunning", "line": "A cunning one: hedge-craft, mist and fever. The pious keep away.", "aura": "", "ability": "fog", "second": "rot",
       "talents": ["sure_footed", "tireless", "steady_aim", "swift", "fearsome", "sure_footed", "pavise", "iron_skin", "unshakeable", "fearsome"] }
   ]
 }

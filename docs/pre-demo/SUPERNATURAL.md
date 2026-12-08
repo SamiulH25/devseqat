@@ -111,7 +111,7 @@ hill giants, werewolf, troll, Ettin. Still the old models: boars, bear, spiders,
 Gotcha: speckle surface patterns and one-tone hides turn a monster to mud at game size; give the face its own lighter tone
 and big eyes and tusks.
 
-## Magic redone (agreed 2026-12-08, not built)
+## Magic redone (agreed 2026-12-08, built the same day)
 
 Today's spells are rejected: too many are numbers the player cannot see, several overlap, and on screen they are mostly
 ground rings, tints and thin beams that men barely react to. Eighteen spells replace them. Each must change where men
@@ -155,8 +155,22 @@ Casting drains the land. Black magic drains it twice as fast, and white realms t
 player may use black magic and pays the same price. Each people casts with its own colour and gesture. Knight orders
 use aura, not these spells. Companion abilities of the "arms" tradition are not part of this.
 
-**As built (2026-12-08), looks only:** the effects engine (`Vfx.cs`, `Shaders/vfx.glsl`) and all eighteen spells' looks
-(`BattleScreen.SpellFx.cs`). Nothing casts them in a battle yet: the sim still uses the old spells.
+**As built (2026-12-08):** looks in `Vfx.cs`, `Shaders/vfx.glsl`, `BattleScreen.SpellFx.cs`; rules in
+`Data/abilities.json`, `BattleAbilities.cs`, `BattleSpells.cs`. A cast raises `begin:<id>` (the picture starts), a broken
+one `fizzle` (it is taken back).
+
+Decided while building (the owner delegated these):
+- `tradition` stays for wells, rites and circles: white is `faith`, wild and black are `craft`. A new `school` field says
+  which of the three a spell is. Tide, wells, spellbook and the circle's master stay.
+- Doctrines are removed. Great workings are removed from the data (the engine still supports them; nothing is marked).
+- Each mage line knows 1, 2, 3, 4 of its realm's spells by tier; the first it knows is in `troops.json` order.
+- Black magic draws double Tide, raises more Omen, and each black cast costs 2 opinion with every lord of Tarn, Brevon and
+  Qadir (at most 10 a battle). A craft circle may learn black spells.
+- Spells that harm only foes (and Heave) may fall into a melee; Fire, Hail and Fog wait for ground clear of your men.
+- Companions: Rouse (Priest), Fog (Cunning), Gale and Rot as second gifts. The relic casts Rouse.
+
+Not as the table says yet: Fire does not spread with the wind; Gale does not blow arrows aside; Heave leaves slowing
+broken ground, not a ditch; Hallow burns the dead only (there are no demons yet); each people has no gesture of its own.
 
 ## Proposed, not yet agreed
 
@@ -178,7 +192,6 @@ use aura, not these spells. Companion abilities of the "arms" tradition are not 
 
 - Monster types (in discussion).
 - Can anyone summon or bind these things, or only fight them? Do any of them speak and bargain (the Black Flame pact)?
-- What happens to today's Tide, wells, doctrines, spellbook and great workings.
 - Do realms field creatures in war?
 - The second way the owner had in mind for full lord armies.
 - Aura.

@@ -248,7 +248,7 @@ public sealed record NamedSpec(int Id, string Troop, string Name, int Wounds = 0
 public sealed record Company(string Troop, int Count, string Role = "", int Id = 0, string Name = "", float Morale = 70, string[]? Traits = null, bool Allied = false,
     StackSpec[]? Mix = null, float RoutBonus = 0, float VsMounted = 1, int Banner = -1, string Hero = "", int Division = -1, NamedSpec[]? Named = null,
     int Streamers = 0, bool Fringe = false, float Cohesion = 0, string HeroCalling = "", string[]? HeroGifts = null, int HeroLevel = 0, string[]? Standing = null,
-    string[]? Spells = null, int MasterRank = 0, bool Leaderless = false, string Doctrine = "", bool HasSergeant = false, Heraldry? Arms = null)
+    string[]? Spells = null, int MasterRank = 0, bool Leaderless = false, bool HasSergeant = false, Heraldry? Arms = null)
 {
     /// The voice its companion has on the map (VoiceProfile.cs). Sound only, so replays do not keep it.
     [System.Text.Json.Serialization.JsonIgnore] public VoiceProfile? HeroVoice { get; init; }

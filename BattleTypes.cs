@@ -207,6 +207,8 @@ public sealed record BattleResult(int Winner, float Duration, IReadOnlyList<Comp
     public bool StandardLost { get; init; }
     /// Omen your side's craft raised (docs/archive/COMPANIONS_MAGIC.md C2).
     public float Omen { get; init; }
+    /// Black spells your side cast: holy realms hear of it.
+    public int BlackCasts { get; init; }
     public float Corruption { get; init; }
     /// How often the Black Flame took you this battle (K7).
     public int MadSpells { get; init; }

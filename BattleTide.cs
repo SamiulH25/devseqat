@@ -30,7 +30,7 @@ public sealed partial class Battle
     /// What a cast of `will` Will draws from the Tide: half for a spell of the well's own tradition.
     /// A Hearth captain's circle near him draws half again less (BattlePaths.cs).
     public float TideDraw(AbilityDef a, float will, Squad? s = null) =>
-        will * (Options.TideTradition != "" && a.Tradition == Options.TideTradition ? 0.5f : 1) * (Hearthside(s) ? HearthDraw : 1);
+        will * (a.School == "black" ? 2 : 1) * (Options.TideTradition != "" && a.Tradition == Options.TideTradition ? 0.5f : 1) * (Hearthside(s) ? HearthDraw : 1);
 
     /// The Tide holds enough for this company's cast.
     public bool TideHolds(AbilityDef a, float will, Squad? s = null) => Tide >= TideDraw(a, will, s);

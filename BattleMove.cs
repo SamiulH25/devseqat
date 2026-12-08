@@ -16,7 +16,7 @@ public partial class Battle
         foreach (var u in Units)
         {
             if (!u.Active) continue;
-            var wish = u.Wish;
+            var wish = Time < u.ShoveUntil && u.Action != UnitAction.Stagger ? u.Shove * u.Type.Speed : u.Wish;
             // Only apply local obstacle avoidance when not already following a squad flow-field route, and never mutate u.Wish
             // (u.Wish persists across staggered ThinkNow ticks; mutating it here caused 60 Hz left/right oscillation in villages).
             if (!u.IsPlayer && !Airborne(u) && u.Squad?.Path == null && wish.LengthSquared() > 0.1f)

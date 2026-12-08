@@ -106,6 +106,7 @@ public partial class Campaign
             if (siegeBattle) TastesReact("siege");
             CompanionsHaveWords(won);
             if (r.Omen > 0) { S.Omen += r.Omen; CompanionsReact("craft"); } // craft draws Omen (C2)
+            if (r.BlackCasts > 0) BlackWorked(r.BlackCasts);
             if (won)
             {
                 string foeName = (playerTeam == 0 ? side1 : side0).FirstOrDefault()?.Name ?? "the enemy";

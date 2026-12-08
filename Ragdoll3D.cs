@@ -59,6 +59,14 @@ sealed class RagdollPool
         nextSlot = 0;
     }
 
+    /// He got up again (Mend): no body to draw.
+    public void Remove(int unitIndex)
+    {
+        if (!byUnit.Remove(unitIndex, out var r)) return;
+        r.Active = false;
+        r.UnitIndex = -1;
+    }
+
     /// Thread-safe read-only lookup during Parallel.For Puppet3D drawing.
     public bool TryGet(int unitIndex, out Ragdoll rag) => byUnit.TryGetValue(unitIndex, out rag!);
 

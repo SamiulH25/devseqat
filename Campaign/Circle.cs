@@ -18,9 +18,18 @@ public sealed partial class Campaign
     public static UnitType? CircleTroop(CompanyRecord c) =>
         c.Stacks.Where(s => s.Men > 0 && s.Type.Spells.Length > 0).Select(s => s.Type).OrderByDescending(t => t.Tier).FirstOrDefault();
 
-    /// Its tradition: faith or craft, from its line's own spells (every line knows Mend, which is faith).
+    /// Its tradition: faith (white) or craft (wild and black), from its line's own spells.
     public static string CircleTradition(CompanyRecord c) =>
-        CircleTroop(c)?.Spells.Where(id => id != "mend" && Abilities.Has(id)).Select(id => Abilities.Get(id).Tradition).LastOrDefault() ?? "faith";
+        CircleTroop(c)?.Spells.Where(Abilities.Has).Select(id => Abilities.Get(id).Tradition).FirstOrDefault() ?? "faith";
+
+    /// The peoples of the white spells think worse of a captain who is seen to use black ones.
+    public void BlackWorked(int casts)
+    {
+        int n = Math.Min(casts * 2, 10);
+        foreach (var l in S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction >= 0 && Factions.CultureOf(x.Faction) is "order" or "azure" or "southern"))
+            l.Opinion[S.CaptainChar] = Math.Clamp(l.Opinion.GetValueOrDefault(S.CaptainChar) - n, -100, 100);
+        LogYours("Word of your black magic reaches Tarn, Brevon and Qadir.");
+    }
 
     /// Every spell the circle knows: its line's and those it learned.
     public static List<string> Known(CompanyRecord c) => (CircleTroop(c)?.Spells ?? Array.Empty<string>()).Concat(c.Spells).Distinct().ToList();
@@ -36,42 +45,17 @@ public sealed partial class Campaign
         return mine.Length > 0 ? mine : CircleTroop(c)?.Spells ?? Array.Empty<string>();
     }
 
-    /// Spells the circle could learn now: of its tradition (and Mend), not great workings, not known yet.
+    /// Spells the circle could learn now: of its tradition, not known yet. A craft circle may take up black magic; the
+    /// land and the holy realms charge for it (Campaign/Drain.cs).
     public static IEnumerable<AbilityDef> Learnable(CompanyRecord c)
     {
         var known = Known(c);
         string trad = CircleTradition(c);
-        return Abilities.All.Where(a => (a.Tradition == trad || a.Id == "mend") && !a.Great && !known.Contains(a.Id) && a.Tradition is "faith" or "craft"
-                && (InSomeLine(a.Id) || a.Doctrine == c.Doctrine)) // a doctrine's own spells only to its circles (AR4)
-            .OrderBy(a => a.Name);
+        return Abilities.All.Where(a => a.School != "" && a.Tradition == trad && !a.Great && !known.Contains(a.Id)).OrderBy(a => a.Name);
     }
 
-    /// A spell some troop line knows (the rest are doctrines' own).
-    static bool InSomeLine(string id) => Troops.All.Any(t => t.Spells.Contains(id));
-
-    /// Spells a circle may learn beyond its line: one more with a doctrine.
-    public static int LearnRoom(CompanyRecord c) => MaxLearned + (c.Doctrine != "" ? 1 : 0);
-
-    /// Why the circle cannot take this doctrine, or null (docs/archive/ARCANA.md AR4).
-    public string? CannotChooseDoctrine(string id)
-    {
-        if (Circle is not CompanyRecord c) return "YOU HAVE NO CIRCLE";
-        if (c.Doctrine != "") return "THEY HAVE CHOSEN THEIR DOCTRINE";
-        var d = Abilities.Doctrines.FirstOrDefault(x => x.Id == id);
-        if (d.Id == null) return "NO SUCH DOCTRINE";
-        if (d.Tradition != CircleTradition(c)) return $"NOT A DOCTRINE OF THE {CircleTradition(c).ToUpperInvariant()}";
-        return null;
-    }
-
-    /// The circle takes a doctrine, once.
-    public string? ChooseDoctrine(string id)
-    {
-        if (CannotChooseDoctrine(id) is string why) return why;
-        var c = Circle!;
-        c.Doctrine = id;
-        LogYours($"{c.Name} take the doctrine of {Abilities.Doctrines.First(x => x.Id == id).Name}.");
-        return null;
-    }
+    /// Spells a circle may learn beyond its line.
+    public static int LearnRoom(CompanyRecord c) => MaxLearned;
 
     /// Why the circle cannot learn this spell now, or null.
     public string? CannotLearn(string id)
@@ -173,7 +157,7 @@ public sealed partial class Campaign
     {
         if (Circle is not CompanyRecord c) return army;
         var list = army.Companies.Select(co => co.Id != c.Id ? co
-            : co with { Spells = Prepared(c), MasterRank = MasterRank(MasterOf(c)), Leaderless = Leaderless(c), Doctrine = c.Doctrine }).ToList();
+            : co with { Spells = Prepared(c), MasterRank = MasterRank(MasterOf(c)), Leaderless = Leaderless(c) }).ToList();
         return army with { Companies = list };
     }
 

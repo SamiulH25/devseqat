@@ -46,7 +46,7 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 - **Playtest fixes** (`archive/PLAYTEST.md` "Closed", 2026-11-21): PT5 (re-look at `pose-grips`, `pose-stances` and the clash gallery after the sprite overhaul) and PT6d (CK systems, waiting on the playtester).
 - **Settlement models** (`archive/SETTLEMENTS.md` "Closed", 2026-11-21): SM7 (check and polish).
 - **Magic and aura** (`archive/ARCANA.md` "As built"): a second shallow path and breakthroughs as choices (AR6); orders
-  bound to paths; eight more doctrine spells (AR4); talking to court mages, rival circles with grudges (AR5); Omen per
+  bound to paths; talking to court mages, rival circles with grudges (AR5); Omen per
   province, bless the walls (AR7); titles from workings and a master's staff as a relic (AR8). Pacing short of target:
   magic in 1 battle in 6 by day 120, Kindled by ~30 for a seeker, Aura Knight by ~90.
 - **Siegecraft** (`archive/SIEGECRAFT.md`): engines never looked at on a real screen (tune sizes and colours); burning oil

@@ -396,7 +396,7 @@ The core tension: **you are strongest as a leader when you are in the fight, but
   Aura Knight. At a wall the captain sheet (K) lists each trial that would break it and where to find one now (the nearest
   vigil site, a lord who would meet you). Hold ALT for the aura blade (tier II); aura armour from
   tier III; under 20 aura you are **spent** (blows 10% lighter, breath slower). Your lit blade breaks a working an enemy
-  caster has begun. Carry the relic and raise it once a battle (BACKSPACE): a Blessing round you and aura for you.
+  caster has begun. Carry the relic and raise it once a battle (BACKSPACE): a Rouse round you and aura for you.
 - **Two paths:** the **Blade** is your aura. The **Banner** is your command: it grows from battles won with your men kept
   alive (higher tiers want cleaner or harder wins) and needs no aura. With any banner, the companies near you while you
   fight take heart. At each tier I-V of either path you take **one of two gifts** on the K sheet, for good (Second Wind or
@@ -492,24 +492,27 @@ the player rides a courser.
   cannot be split. No recruit is ever drilled into a mage: a town with a chapel, or a shrine or hermit near it, has a circle to
   hire about one week in six. Only great lords (army level 5 up, one in five) bring a circle.
   Acolytes (tier II) become one of seven culture mage lines at tier IV (chaplains, lectors, rune
-  singers, drummers, star readers, hedge witches, apothecaries), rising to tier VI. Each tier knows one more spell, and tier VI
-  a great working once a battle. Mages cast on their own when a spell fits (bless a company about to clash, mend the hurt, call
-  lightning in rain, wildfire in dry weather, mist over men under arrows, fire pots on a packed crowd). Each cast glows on the
-  ground first, so you can move away. A mage company has **Will**: it refills over time, faster when they stand still, and
+  singers, drummers, star readers, hedge witches, apothecaries), rising to tier VI. Each tier knows one more of its people's spells. There are eighteen, in three kinds. **White:** Mend (the lately fallen get
+  up), Ward (a dome arrows strike), Unweave (breaks a spell being gathered), Rouse (fleeing men turn back), Sunburst (blinds
+  and staggers), Hallow (ground that steadies your men and burns the dead). **Wild:** Fire (dry ground only), Lightning (men
+  flung down), Gale (ranks knocked over), Heave (the ground splits and stays broken), Fog (hides a company), Hail (men
+  crouch and crawl). **Black:** Dread (men back away), Mire (feet sink, a charge founders), Frenzy (they strike their own),
+  Rot (shields and iron crumble), Leech (their life into yours), Raise (the fallen fight for you). Mages cast on their own
+  when a spell fits. Each cast gathers for a second or more first, so you can move away. A mage company has **Will**: it refills over time, faster when they stand still, and
   dead casters lower it. Enemy veteran horse and elite bows hunt mages first.
   **You can direct them:** in command view select the circle (or a company a companion leads) and press P to pick a spell,
   then click the ground to cast it there. The order rides out like any other, and costs 5 more Will. X makes casters
   hold their spells for your word (and press X again to let them cast at will). Craft (not faith) raises the **Omen**; from 12, dark omens follow;
   from 20 the dead rise sooner and in greater numbers; from 30 a third of the villages bar their gates to you. A priest or
-  a faith circle can **Cleanse** in a town (100 crowns): the Omen falls by 10. Called mist hides a company (it is seen only
-  within 25 m), a **Mirage** (a craft spell a circle can learn) draws the enemy's arrows to a false company, and a Ward
-  breaks any enemy working cast inside it.
+  a faith circle can **Cleanse** in a town (100 crowns): the Omen falls by 10. Fog hides a company (it is seen only
+  within 25 m), and a Ward breaks any enemy attack or curse cast inside it. **Black magic** draws twice as much from the
+  Tide, and lords of Tarn, Brevon and Qadir think worse of you for each black spell your side casts.
   **The spellbook:** on the circle's roll (P, then its roll) choose which spells it prepares for the next battle (as many as
   its tier knows), and teach it up to two more of its tradition: a priest (faith) or cunning one (craft) among your
   companions, a shrine, standing stones or a hermit can teach, for 150 crowns, then 300. The encounter panel names the
   prepared spells and any the weather makes useless. The circle has a **master**, a named man (Father of the Circle or
-  Stormcaller) who rises with battles: more Will, and at rank 3 a cheaper great working. If he falls the circle is
-  leaderless for ten days, with no great working, until another rises.
+  Stormcaller) who rises with battles: more Will, a cheaper cast at rank 3. If he falls the circle is
+  leaderless for ten days, until another rises.
 - **Companions' callings:** each companion is a Sword, Shield, Banner, Bow, Lance, Priest or Cunning one. He gains levels
   (to 10) in battles his company fights, a talent each level and a second ability at 5, and he uses his abilities on his own,
   like mages. Companions like or dislike what you do, quarrel, swear brotherhood, have a story to settle, take a student, and
@@ -526,11 +529,8 @@ the player rides a courser.
 - **The Tide:** every battle holds a pool of power set by the well that reaches its field (none, faint, steady or strong),
   shown as a thin violet bar under the balance bar while anyone can cast. Both sides' mages draw on it as they spend Will
   (a spell of the well's own tradition draws half), and it fills back over two minutes. With it run dry the enemy's mages
-  wait, except for their great working; yours, at your order, **overreach**: twice the Will, and a one-in-three chance the
+  wait; yours, at your order, **overreach**: twice the Will, and a one-in-three chance the
   working lashes back and strikes a caster down (the spell fan warns you). Casting first can leave the enemy nothing.
-- **Doctrines:** your circle takes one doctrine of its tradition, once, in its spellbook (faith: Mercy, Wrath, Vigil; craft:
-  Storm, Stars, Curse, Fire). Its doctrine's spells cost it 5 less Will, it can learn one more spell, and the doctrine's own:
-  Vigil's **Unweave** breaks an enemy working while it gathers, Curse's **Wither** drags at a company's limbs.
 - **The tree:** 362 troops (and the captain, plus 24 creatures outside the trees) across 6 tiers (I–VI) with multiple branching and cross-linking lines for Crown/Compact/Emirates/League/Order (`levies`) and Northmarch/Khaganate (`clansmen`) across heavy shield infantry, greatswords/executioners, sergeants, northern huscarls/berserkers/hearthguard, pikes/halberdiers/glaives, longbows/rangers/crossbows/arbalests, and shock knights/cataphracts/reaver cavalry/horse archers/dragoons; javelin men and slingers throw (few shots, short range, hard hits).
 - **Armies:** a battle takes two `ArmySpec`s, which are lists of `Company(troop, count, role)`. This is what the campaign map
   will hand over. Companies deploy by role (infantry front, archers behind, spears left, horse right; several companies of a

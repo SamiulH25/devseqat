@@ -655,11 +655,11 @@ public static partial class SelfTest
         var mages = b.AddSquad(0, Troops.Get("chaplains"), 3, b.Player.Pos + new Vector2(4, 0), 3, Vector2.UnitY);
         mages.HoldSpells = true;
         b.Aura = 50;
-        CastNow(b, mages, "blessing", b.Player.Pos);
+        CastNow(b, mages, "rouse", b.Player.Pos);
         b.Update(1 / 60f);
         Check(b.Aura >= 50 + Battle.FeedAura - 0.5f, $"a blessing over you feeds your aura ({b.Aura:0})");
         b.Aura = 50;
-        CastNow(b, mages, "war_song", b.Player.Pos + new Vector2(80, 0));
+        CastNow(b, mages, "rouse", b.Player.Pos + new Vector2(80, 0));
         b.Update(1 / 60f);
         Check(b.Aura < 52, "one far off does not");
     }
@@ -672,7 +672,7 @@ public static partial class SelfTest
             var b = AuraField(82, tier);
             var witches = b.AddSquad(1, Troops.Get("hedge_witches"), 3, new Vector2(0, 80), 3, -Vector2.UnitY);
             witches.HoldSpells = true;
-            CastNow(b, witches, "evil_eye", b.Player.Pos);
+            CastNow(b, witches, "sunburst", b.Player.Pos);
             b.Update(1 / 60f);
             b.Input = new PlayerInput { Aura = true };
             float t0 = b.Time;
@@ -687,7 +687,7 @@ public static partial class SelfTest
         var f = AuraField(83, 2);
         var crones = f.AddSquad(1, Troops.Get("war_witches"), 3, new Vector2(0, 80), 3, -Vector2.UnitY);
         crones.HoldSpells = true;
-        CastNow(f, crones, "fever", f.Player.Pos);
+        CastNow(f, crones, "rot", f.Player.Pos);
         f.Update(1 / 60f);
         Check(f.FeverUntil > f.Time + 2, "Fever on you takes your breath for a while");
     }
@@ -701,7 +701,7 @@ public static partial class SelfTest
             var priests = b.AddSquad(1, Troops.Get("battle_priests"), 1, b.Player.Pos + new Vector2(0, 1.8f), 1, -Vector2.UnitY);
             priests.HoldSpells = true;
             priests.Order = Order.Hold;
-            var cast = CastNow(b, priests, "smite", new Vector2(0, -60), after: 6);
+            var cast = CastNow(b, priests, "lightning", new Vector2(0, -60), after: 6);
             var t = priests.Units[0];
             for (int i = 0; i < 5 * 60 && b.Casts.Contains(cast); i++)
             {
@@ -711,7 +711,7 @@ public static partial class SelfTest
                 b.Input = new PlayerInput { Aura = lit, Attack = i % 40 < 20, Facing = MathF.Atan2(d.Y, d.X), Move = d.Length() > 1.6f ? Vector2.Normalize(d) : Vector2.Zero };
                 b.Update(1 / 60f);
             }
-            if (lit) Check(priests.Timed.Any(x => x.Effect.Id == "fever"), "craft marks leave fever on the company the blade strikes");
+            if (lit) Check(priests.Timed.Any(x => x.Effect.Id == "rotted"), "craft marks leave fever on the company the blade strikes");
             return !b.Casts.Contains(cast) && b.Time < cast.FireAt;
         }
         Check(Breaks(true), "the lit blade breaks the caster's working");
@@ -727,7 +727,7 @@ public static partial class SelfTest
         b.Input = new PlayerInput { Relic = true };
         b.Update(1 / 60f);
         Check(b.RelicRaised && b.Aura >= Battle.AuraMax - 0.1f, "the relic gives aura");
-        Check(men.Timed.Any(x => x.Effect.Id == "blessed"), "and blesses the company beside you");
+        Check(men.Timed.Any(x => x.Effect.Id == "roused"), "and rouses the company beside you");
         Check(b.CannotRaise(b.Player) != null, "once a battle");
         Check(b.Result().RelicRaised, "the campaign hears of it");
         Check(AuraField(86, 3).CannotRaise(b.Player) == "YOU CARRY NO RELIC", "no relic, nothing to raise");
@@ -790,9 +790,9 @@ public static partial class SelfTest
             var men = b.AddSquad(0, Troops.Get("brevon_fyrd"), 8, b.Player.Pos + new Vector2(5, 0), 4, Vector2.UnitY);
             var witches = b.AddSquad(1, Troops.Get("war_witches"), 3, new Vector2(0, 80), 3, -Vector2.UnitY);
             witches.HoldSpells = true;
-            CastNow(b, witches, "fever", men.Center);
+            CastNow(b, witches, "rot", men.Center);
             b.Update(1 / 60f);
-            return men.Timed.Any(x => x.Effect.Id == "fever");
+            return men.Timed.Any(x => x.Effect.Id == "rotted");
         }
         Check(Cursed(4) && !Cursed(5), "a Transcendent's light turns a curse from the company beside him");
 

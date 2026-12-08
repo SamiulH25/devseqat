@@ -1,64 +1,49 @@
 {
-  // Spells and abilities (docs/archive/COMPANIONS_MAGIC.md B3, C3, E3; doctrines docs/archive/ARCANA.md AR4: each faith or craft spell's "doctrine"; loaded by Abilities.cs, cast by BattleAbilities.cs).
-  // A caster uses each on its own when its rule ("when") finds a target: nobody presses a button. Will is spent from
-  // a mage company's pool; a companion's ("arms", and a priest's or cunning one's) costs none, only the cooldown.
-  // Attacks warn first (warn, seconds): a company that moves off the glow takes nothing.
+  // Spells and abilities (docs/pre-demo/SUPERNATURAL.md "Magic redone"; loaded by Abilities.cs, cast by BattleAbilities.cs,
+  // drawn by BattleScreen.SpellFx.cs). Eighteen spells in three schools: white (tradition faith), wild and black (craft).
+  // A caster uses each on its own when its rule ("when") finds a target. "warn" is the gathering: the screen's picture of a
+  // spell lands at the same moment (1 s, longer for those that build). stagger = seconds knocked reeling, throw = metres
+  // flung, push = seconds driven back, maxHit = men a blow reaches (or dead brought back).
   "abilities": [
-    // Faith
-    { "id": "mend", "name": "Mend", "icon": "heart", "tradition": "faith", "doctrine": "mercy", "kind": "heal", "when": "hurt",
-      "line": "Wounded men nearby stop bleeding and regain some strength.", "range": 30, "radius": 12, "heal": 25, "cooldown": 25, "will": 15, "warn": 0.5 },
-    { "id": "blessing", "name": "Blessing", "icon": "sun", "tradition": "faith", "doctrine": "mercy", "kind": "buff", "effect": "blessed", "when": "closing",
-      "line": "Your companies near the caster take heart and raise their shields.", "range": 40, "radius": 20, "duration": 20, "cooldown": 45, "will": 25 },
-    { "id": "ward", "name": "Ward", "icon": "shield", "tradition": "faith", "doctrine": "vigil", "kind": "field", "effect": "warded", "on": "own", "when": "shot",
-      "line": "A circle of protection: arrows turn aside, and it burns the dead who enter.", "range": 40, "radius": 12, "duration": 30, "dps": 6, "tag": "undead", "cooldown": 50, "will": 25 },
-    { "id": "smite", "name": "Smite", "icon": "sun", "tradition": "faith", "doctrine": "wrath", "kind": "attack", "when": "massed",
-      "line": "A pillar of light on one spot: heavy against the dead and beasts, and men there are shaken.", "range": 45, "radius": 3, "damage": 30, "tag": "undead", "vsTag": 3, "maxHit": 6, "shock": 8, "cooldown": 20, "will": 20, "warn": 2 },
-    { "id": "miracle", "name": "Miracle", "icon": "crown", "tradition": "faith", "doctrine": "mercy", "kind": "rally", "effect": "miracle", "when": "losing", "great": true,
-      "line": "Once a battle: every company of yours rallies and takes heart.", "range": 300, "radius": 300, "duration": 15, "cooldown": 300, "will": 60, "warn": 1.5 },
-    // Craft: runes and spirits
-    { "id": "war_song", "name": "War song", "icon": "flag", "tradition": "craft", "doctrine": "storm", "kind": "buff", "effect": "war_song", "when": "closing",
-      "line": "Your companies nearby strike harder and tire slower.", "range": 40, "radius": 25, "duration": 30, "cooldown": 50, "will": 25, "omen": 0.5 },
-    { "id": "storm", "name": "Call the storm", "icon": "rain", "tradition": "craft", "doctrine": "storm", "kind": "field", "effect": "storm", "when": "archers",
-      "line": "Rain and wind over the enemy: bows weak, feet slow, and lightning can strike there.", "range": 70, "radius": 20, "duration": 60, "cooldown": 70, "will": 30, "warn": 2, "omen": 1 },
-    { "id": "lightning", "name": "Lightning", "icon": "fire", "tradition": "craft", "doctrine": "storm", "kind": "bolt", "when": "massed", "needs": "rain",
-      "line": "In rain, lightning strikes the tallest man near the glow.", "range": 60, "radius": 8, "damage": 70, "shock": 12, "cooldown": 12, "will": 15, "warn": 1.5, "omen": 0.5 },
-    { "id": "fair_wind", "name": "Fair wind", "icon": "arrow", "tradition": "craft", "doctrine": "storm", "kind": "buff", "effect": "fair_wind", "when": "archers",
-      "line": "Your bows nearby shoot straighter and faster.", "range": 40, "radius": 25, "duration": 30, "cooldown": 45, "will": 20, "warn": 0.5, "omen": 0.5 },
-    { "id": "dread_drums", "name": "Dread drums", "icon": "skull", "tradition": "craft", "doctrine": "curse", "kind": "debuff", "effect": "dread", "when": "foes",
-      "line": "Enemy companies near the drums lose heart.", "range": 45, "radius": 25, "duration": 20, "cooldown": 40, "will": 25, "omen": 0.5 },
-    { "id": "tempest", "name": "Tempest", "icon": "rain", "tradition": "craft", "doctrine": "storm", "kind": "field", "effect": "storm", "when": "losing", "great": true,
-      "line": "Once a battle: a storm over the enemy's whole army for two minutes.", "range": 300, "radius": 80, "duration": 120, "cooldown": 300, "will": 60, "warn": 2, "omen": 4 },
-    // Craft: stars
-    { "id": "foresight", "name": "Foresight", "icon": "star", "tradition": "craft", "doctrine": "stars", "kind": "buff", "effect": "foresight", "when": "fighting",
-      "line": "One of your companies in a fight sees the blows coming.", "range": 40, "radius": 6, "duration": 20, "cooldown": 35, "will": 20, "warn": 0.5, "omen": 0.5 },
-    { "id": "mist", "name": "Call the mist", "icon": "rain", "tradition": "craft", "doctrine": "stars", "kind": "field", "effect": "mist", "on": "all", "when": "shot",
-      "line": "A bank of mist over a company under arrows: shots into it and out of it go wide.", "range": 40, "radius": 15, "duration": 40, "cooldown": 50, "will": 20, "omen": 1 },
-    { "id": "mirage", "name": "Mirage", "icon": "star", "tradition": "craft", "doctrine": "stars", "kind": "field", "effect": "mirage", "on": "foes", "when": "shot",
-      "line": "A false company shimmers beside the one under arrows: the enemy's bows loose at it for a while.", "range": 40, "radius": 5, "duration": 30, "cooldown": 60, "will": 25, "omen": 1 },
-    // Craft: curses
-    { "id": "evil_eye", "name": "Evil eye", "icon": "skull", "tradition": "craft", "doctrine": "curse", "kind": "debuff", "effect": "evil_eye", "when": "officer",
-      "line": "The company of an enemy officer in sight falters.", "range": 40, "radius": 4, "duration": 20, "cooldown": 40, "will": 20, "omen": 1 },
-    { "id": "fever", "name": "Fever", "icon": "heart", "tradition": "craft", "doctrine": "curse", "kind": "debuff", "effect": "fever", "when": "massed",
-      "line": "One enemy company tires fast and slows.", "range": 45, "radius": 5, "duration": 30, "cooldown": 40, "will": 20, "warn": 1.5, "omen": 1 },
-    { "id": "wildfire", "name": "Wildfire", "icon": "fire", "tradition": "craft", "doctrine": "fire", "kind": "field", "effect": "burning", "on": "all", "when": "massed", "needs": "dry",
-      "line": "Sets dry grass, scrub or wood alight under the enemy: men in it burn. Useless in rain or on wet ground.", "range": 45, "radius": 6, "duration": 20, "dps": 10, "cooldown": 45, "will": 30, "warn": 2.5, "omen": 2 },
-    { "id": "crows", "name": "Plague of crows", "icon": "skull", "tradition": "craft", "doctrine": "curse", "kind": "debuff", "effect": "crows", "when": "losing", "great": true,
-      "line": "Once a battle: crows fall on every enemy company: no order and no heart.", "range": 300, "radius": 300, "duration": 30, "cooldown": 300, "will": 60, "warn": 1.5, "omen": 4 },
-    // Craft: alchemy
-    { "id": "fire_pots", "name": "Fire pots", "icon": "fire", "tradition": "craft", "doctrine": "fire", "kind": "attack", "when": "massed",
-      "line": "Pots of burning oil thrown into a company: a burst, then burning ground.", "range": 30, "radius": 3, "damage": 18, "maxHit": 5, "burn": 10, "dps": 8, "shock": 5, "cooldown": 18, "will": 15, "warn": 1.5, "omen": 0.5 },
-    { "id": "smoke", "name": "Smoke", "icon": "rain", "tradition": "craft", "doctrine": "fire", "kind": "field", "effect": "smoke", "on": "all", "when": "shot",
-      "line": "A bank of smoke over a company under arrows: no aimed shots through it.", "range": 40, "radius": 12, "duration": 30, "cooldown": 50, "will": 20, "omen": 0.5 },
-    { "id": "greek_fire", "name": "Brine-oil", "icon": "fire", "tradition": "craft", "doctrine": "fire", "kind": "attack", "when": "losing", "great": true,
-      "line": "Once a battle: a great burst of fire that burns on where it falls.", "range": 45, "radius": 7, "damage": 40, "maxHit": 14, "burn": 15, "dps": 10, "shock": 15, "cooldown": 300, "will": 60, "warn": 2.5, "omen": 3 },
-    // Doctrines' own spells (docs/archive/ARCANA.md AR4): in no troop's line, learned only by a circle of that doctrine.
-    { "id": "unweave", "name": "Unweave", "icon": "shield", "tradition": "faith", "doctrine": "vigil", "kind": "unweave", "when": "casting",
-      "line": "The counterspell: the enemy's working being gathered near the glow comes apart before it lands.", "range": 45, "radius": 8, "cooldown": 25, "will": 20, "warn": 0.3 },
-    { "id": "wither", "name": "Wither", "icon": "skull", "tradition": "craft", "doctrine": "curse", "kind": "debuff", "effect": "withered", "when": "foes",
-      "line": "A company under the curse tires fast and drags its feet.", "range": 40, "radius": 8, "duration": 20, "cooldown": 35, "will": 20, "warn": 0.5, "omen": 1 },
-    // Necromancy (the enemy's only)
-    { "id": "dread", "name": "Dread", "icon": "skull", "tradition": "necromancy", "kind": "debuff", "effect": "dread", "when": "foes",
-      "line": "Living men near the necromancer lose heart.", "range": 30, "radius": 20, "duration": 20, "cooldown": 30, "will": 20 },
+    // White
+    { "id": "mend", "name": "Mend", "icon": "heart", "tradition": "faith", "school": "white", "kind": "mend", "when": "hurt",
+      "line": "Wounds close, and men lately fallen get back up.", "range": 35, "radius": 9, "heal": 35, "maxHit": 5, "cooldown": 30, "will": 25 },
+    { "id": "ward", "name": "Ward", "icon": "shield", "tradition": "faith", "school": "white", "kind": "field", "effect": "warded", "on": "own", "when": "shot",
+      "line": "A dome of light that arrows strike and shatter on.", "range": 40, "radius": 9, "duration": 25, "cooldown": 45, "will": 25 },
+    { "id": "unweave", "name": "Unweave", "icon": "shield", "tradition": "faith", "school": "white", "kind": "unweave", "when": "casting",
+      "line": "The enemy's spell being gathered near the glow breaks apart.", "range": 50, "radius": 8, "cooldown": 20, "will": 15, "warn": 1.55 },
+    { "id": "rouse", "name": "Rouse", "icon": "flag", "tradition": "faith", "school": "white", "kind": "rally", "effect": "roused", "when": "wavering",
+      "line": "Fleeing men stop and turn back; hearts take fire.", "range": 45, "radius": 18, "duration": 20, "cooldown": 45, "will": 30 },
+    { "id": "sunburst", "name": "Sunburst", "icon": "sun", "tradition": "faith", "school": "white", "kind": "debuff", "effect": "dazzled", "when": "massed",
+      "line": "A second sun bursts over them: men reel and cannot see.", "range": 45, "radius": 7.5, "duration": 10, "stagger": 3, "shock": 10, "cooldown": 30, "will": 30, "warn": 1.7 },
+    { "id": "hallow", "name": "Hallow", "icon": "star", "tradition": "faith", "school": "white", "kind": "field", "effect": "hallowed", "on": "own", "when": "closing",
+      "line": "Holy ground: your men stand steady on it, and the dead burn.", "range": 40, "radius": 9, "duration": 30, "dps": 14, "tag": "undead", "cooldown": 50, "will": 25 },
+    // Wild
+    { "id": "fire", "name": "Fire", "icon": "fire", "tradition": "craft", "school": "wild", "kind": "field", "effect": "burning", "on": "all", "when": "massed", "needs": "dry",
+      "line": "A front of flame runs through them and the ground stays burning. Useless in rain or on wet ground.", "range": 45, "radius": 7.5, "duration": 14, "dps": 9, "push": 1.5, "cooldown": 40, "will": 30, "omen": 0.5 },
+    { "id": "lightning", "name": "Lightning", "icon": "fire", "tradition": "craft", "school": "wild", "kind": "attack", "when": "massed",
+      "line": "The sky strikes: men are flung down around each bolt.", "range": 55, "radius": 5.5, "damage": 45, "maxHit": 10, "throw": 2.5, "stagger": 2, "shock": 14, "cooldown": 22, "will": 25, "warn": 1.7, "omen": 0.5 },
+    { "id": "gale", "name": "Gale", "icon": "arrow", "tradition": "craft", "school": "wild", "kind": "attack", "when": "massed",
+      "line": "A whirlwind tears through their ranks, throwing men over.", "range": 45, "radius": 8, "damage": 16, "maxHit": 40, "throw": 4, "stagger": 2, "shock": 6, "cooldown": 28, "will": 25, "warn": 1, "omen": 0.5 },
+    { "id": "heave", "name": "Heave", "icon": "shield", "tradition": "craft", "school": "wild", "kind": "attack", "effect": "broken_ground", "on": "all", "when": "massed",
+      "line": "The ground splits and hurls them; the broken earth slows all who cross it.", "range": 45, "radius": 6, "damage": 28, "maxHit": 16, "throw": 2.5, "stagger": 2.5, "shock": 10, "duration": 600, "cooldown": 40, "will": 35, "warn": 1.5, "omen": 0.5 },
+    { "id": "fog", "name": "Fog", "icon": "rain", "tradition": "craft", "school": "wild", "kind": "field", "effect": "mist", "on": "all", "when": "shot",
+      "line": "A thick bank that hides a company from arrows and eyes.", "range": 40, "radius": 11, "duration": 40, "cooldown": 45, "will": 20, "omen": 0.5 },
+    { "id": "hail", "name": "Hail", "icon": "rain", "tradition": "craft", "school": "wild", "kind": "field", "effect": "hail", "on": "all", "when": "massed",
+      "line": "Stones of ice: men crouch under their shields and crawl.", "range": 50, "radius": 8, "duration": 14, "dps": 3, "cooldown": 35, "will": 25, "warn": 1.7, "omen": 0.5 },
+    // Black
+    { "id": "dread", "name": "Dread", "icon": "skull", "tradition": "craft", "school": "black", "kind": "debuff", "effect": "dread", "when": "foes",
+      "line": "Shadows rise among them: men flinch and back away.", "range": 40, "radius": 8, "duration": 20, "push": 2.5, "shock": 12, "cooldown": 32, "will": 25, "omen": 1 },
+    { "id": "mire", "name": "Mire", "icon": "skull", "tradition": "craft", "school": "black", "kind": "field", "effect": "mire", "on": "foes", "when": "foes",
+      "line": "The ground swallows their feet; a charge founders in it.", "range": 45, "radius": 8, "duration": 25, "cooldown": 40, "will": 25, "omen": 1 },
+    { "id": "frenzy", "name": "Frenzy", "icon": "sword", "tradition": "craft", "school": "black", "kind": "frenzy", "when": "massed",
+      "line": "A red madness: they break ranks and strike their own.", "range": 40, "radius": 6, "duration": 8, "maxHit": 14, "cooldown": 45, "will": 35, "omen": 1 },
+    { "id": "rot", "name": "Rot", "icon": "skull", "tradition": "craft", "school": "black", "kind": "debuff", "effect": "rotted", "when": "massed",
+      "line": "Iron flakes and shields crumble off their arms.", "range": 45, "radius": 7, "duration": 30, "maxHit": 20, "cooldown": 40, "will": 25, "omen": 1 },
+    { "id": "leech", "name": "Leech", "icon": "heart", "tradition": "craft", "school": "black", "kind": "leech", "when": "massed",
+      "line": "Life is dragged out of them and poured into yours.", "range": 40, "radius": 7, "damage": 20, "maxHit": 12, "cooldown": 30, "will": 30, "omen": 1 },
+    { "id": "raise", "name": "Raise", "icon": "skull", "tradition": "craft", "school": "black", "kind": "raise", "when": "corpses",
+      "line": "The fallen stand up and fight for the one who called them.", "range": 35, "radius": 9, "maxHit": 10, "cooldown": 40, "will": 35, "omen": 2 },
     // A companion's (his calling, Data/companions.json): no Will, only the cooldown.
     { "id": "challenge", "name": "Challenge", "icon": "sword", "tradition": "arms", "kind": "officer", "when": "officer",
       "line": "He calls out the nearest enemy officer and strikes at him; if the man falls, his company is shaken.", "range": 15, "radius": 15, "damage": 60, "shock": 15, "cooldown": 60, "warn": 0.5 },
