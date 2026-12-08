@@ -111,6 +111,28 @@ hill giants, werewolf, troll, Ettin. Still the old models: boars, bear, spiders,
 Gotcha: speckle surface patterns and one-tone hides turn a monster to mud at game size; give the face its own lighter tone
 and big eyes and tusks.
 
+## Magic redone (agreed 2026-12-08, not built)
+
+Today's spells are rejected: too many are numbers the player cannot see, several overlap, and on screen they are mostly
+ground rings, tints and thin beams that men barely react to. About ten spells replace them. Each must change where men
+can stand or what their bodies do.
+
+| Spell | What the player sees |
+|---|---|
+| Fire | a burning front that spreads with the wind; men run from it |
+| Lightning | a strike that throws men down and scorches the ground |
+| Gale | arrows blown aside, ranks knocked over |
+| Heave | ground splits, men thrown, a ditch stays for the battle |
+| Mire | ground turns to mud and a charge founders |
+| Fog | a thick bank that hides whole companies |
+| Mend | fallen men get back up |
+| Ward | a solid dome that arrows strike |
+| Dread | men flinch and back away |
+| Unweave | breaks the enemy's gathering spell |
+
+Each people has three or four of them, with its own colour and casting gesture. Casting drains the land. Companion
+abilities of the "arms" tradition are not part of this.
+
 ## Proposed, not yet agreed
 
 - Villagers' nicknames for each of the Underlain differ by realm.
@@ -131,7 +153,7 @@ and big eyes and tusks.
 
 - Monster types (in discussion).
 - Can anyone summon or bind these things, or only fight them? Do any of them speak and bargain (the Black Flame pact)?
-- What a mage actually does in battle, and what happens to today's Tide, wells and doctrines.
+- What happens to today's Tide, wells, doctrines, spellbook and great workings.
 - Do realms field creatures in war?
 - The second way the owner had in mind for full lord armies.
-- Magic: what exists and what it should be. Then aura.
+- Magic: which people has which spells. Then aura.
