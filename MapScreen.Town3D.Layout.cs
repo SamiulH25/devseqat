@@ -8,21 +8,26 @@ partial class MapScreen
     /// A people's models and men: one layout serves all, each building the same footprint (tools/blender/town_models.py).
     sealed record TownKit(
         string House, string Tavern, string Barracks, string Keep, string Wall, string Tower, string Gate, string Well, string Monument, string Paving,
-        string Landmark, string Cottage, string Hall, string Barn, string Field, string Rack, string Tree,
+        string Landmark, string Cottage, string Hall, string Barn, string Field, string Rack, string Tree, string Tree2,
         string Levy, string Foot, string Guard, string Bow, string Hunter, string Body, string Boots, Color Canvas, Color Roof, Color Leaf);
 
     static readonly TownKit Skar = new(
         "house", "longhall", "barracks", "greathall", "palisade", "watchtower", "gate", "well", "runestone", "planks",
-        "", "turfhouse", "turfhall", "barn", "crops", "dryrack", "pine",
+        "", "turfhouse", "turfhall", "barn", "crops", "dryrack", "pine", "pine",
         "clansmen", "raiders", "jarl_guard", "rangers", "hunters", "gambeson_fur", "furboots", new(206, 190, 160), new(96, 66, 46), new(60, 94, 52));
 
     static readonly TownKit Brevon = new(
         "az_house", "az_tavern", "az_barracks", "az_keep", "az_wall", "az_tower", "az_gate", "az_well", "az_cross", "az_paving",
-        "az_church", "az_cottage", "az_moot", "az_barn", "crops", "az_vines", "oak",
+        "az_church", "az_cottage", "az_moot", "az_barn", "crops", "az_vines", "oak", "pine",
         "brevon_fyrd", "manor_foot", "aegis_wardens", "crossbowmen", "town_crossbows", "linen_doublet", "ridingboots", new(226, 214, 190), new(72, 108, 170), new(78, 118, 52));
 
+    static readonly TownKit Vespra = new(
+        "vp_house", "vp_tavern", "vp_barracks", "vp_keep", "vp_wall", "vp_tower", "vp_gate", "vp_fountain", "vp_column", "vp_paving",
+        "vp_campanile", "vp_cottage", "vp_loggia", "vp_barn", "crops", "az_vines", "oak", "vp_cypress",
+        "civic_militia", "ward_swordsmen", "halberdiers", "longbowmen", "commons_bowmen", "linen_doublet", "ridingboots", new(232, 188, 122), new(184, 92, 58), new(82, 112, 50));
+
     /// The 3D kit for a place's way of building; null where the painted street still serves.
-    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, _ => null };
+    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, "timber" when l.Culture == "crimson" => Vespra, _ => null };
 
     TownKit townKit = Skar;
     const float toYou = MathHelper.PiOver2, away = -MathHelper.PiOver2, toRight = 0, toLeft = MathHelper.Pi;
@@ -67,7 +72,7 @@ partial class MapScreen
         {
             float x = rng.NextSingle() * 116 - 58, z = -36 - rng.NextSingle() * 22;
             if (MathF.Abs(x) < 8 && z > -42) continue;
-            Put(i % 3 == 0 ? "pine" : townKit.Tree, x, z, rng.NextSingle() * 6, 1.1f + rng.NextSingle() * 0.7f);
+            Put(i % 3 == 0 ? townKit.Tree2 : townKit.Tree, x, z, rng.NextSingle() * 6, 1.1f + rng.NextSingle() * 0.7f);
         }
         for (int i = 0; i < 110; i++)
         {

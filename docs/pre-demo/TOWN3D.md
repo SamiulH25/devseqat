@@ -9,8 +9,8 @@ scene drawn by the camp's renderer. This file is enough to continue the work wit
 |---|---|---|
 | The Skarlands (2, `northern`) | log | done |
 | Brevon (0, `azure`) | timber | done |
-| Vespra (1, `crimson`) | timber | next |
-| Qadir (3, `southern`) | white | open |
+| Vespra (1, `crimson`) | timber | done |
+| Qadir (3, `southern`) | white | next |
 | The steppe (4, `steppe`) | tent | open |
 | The league (5, `league`) | timber | open |
 | The order (6, `order`) | timber | open |
@@ -21,14 +21,14 @@ A people without a kit keeps its painted street (`MapScreen.Street*.cs`). Read t
 ## Where it is
 
 - Models: `tools/blender/town_models.py` (Skar parts, shared helpers, the pack writer) runs one file per further people
-  (`town_azure.py`), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
+  (`town_azure.py`, `town_vespra.py`), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
   `camp_models.py`.
 - Scene: `MapScreen.Town3D.cs` (`Has3D`, draw, walkers, sparring, beasts, smoke) and `MapScreen.Town3D.Layout.cs`
   (`TownKit`, `KitOf`, `LayStreet`, `LayCastle`, `LayVillage`). Renderer: `CampStage.Scene.cs`.
 
 ## Adding a people
 
-1. Write `tools/blender/town_<name>.py`: parts with a prefix (`az_` is Brevon), ending in `MODELS.update({...})`. Add the file
+1. Write `tools/blender/town_<name>.py`: parts with a prefix (`az_` is Brevon, `vp_` Vespra), ending in `MODELS.update({...})`. Add the file
    name to the loop near the end of `town_models.py`. It runs in that namespace, so every earlier helper is there.
 2. Parts needed, with these footprints (x right, y up, z toward the camera, door on +z, standing on y = 0):
 
@@ -58,7 +58,8 @@ A people without a kit keeps its painted street (`MapScreen.Street*.cs`). Read t
 A face carries a slot, not a colour (`SlotLook` in `CampStage.Scene.cs`). Per-piece: `CANVAS` 0 (the kit's plaster), `CLOTH` 10
 (faction colour), `LEAF` 11, `ROOF` 16 (the kit's roof). Fixed: wood, iron, steel, stone, leather, sack and the rest, listed at
 the top of `camp_models.py`. A new slot needs: `SlotLook`, `cm.SLOT_PREVIEW`, and the clamp in `Mesh3D.cs` (it silently turned
-16 into 15: red roofs).
+16 into 15: red roofs). The Blender contact sheet shows slot 16 slate blue for every people. Vespra's brick is the `WOOD` slot, to
+read apart from its terracotta roofs.
 
 ## Commands
 
