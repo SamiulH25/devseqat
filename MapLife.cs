@@ -298,6 +298,7 @@ sealed partial class MapLife
         BuildPeople();
         BuildHoldouts();
         BuildCairns();
+        BuildBindings();
         flip ^= 1;
         var buf = bufs[flip];
         if (buf.Length < mesh.V.Count) buf = bufs[flip] = new VertexPNCT[Math.Max(mesh.V.Count, buf.Length * 2)];

@@ -755,9 +755,256 @@ def wolf_tack():
     return p
 
 
+# ---------- the Underlain (docs/pre-demo/SUPERNATURAL.md) and their lesser creatures ----------
+
+def sallow_body():
+    """Vast and bloated, half water: a sagging belly, folds, weed hanging, sores that glow."""
+    p = Part()
+    blobs = [cap((0, -0.02, 0.04), (0, 0.18, 0.12), 0.33, 0.40, SKINB),                              # the belly
+             cap((0, 0.30, 0.02), (0, 0.52, -0.02), 0.34, 0.28, SKINB),
+             cap((-0.24, 0.66, -0.06), (0.24, 0.66, -0.06), 0.20, 0.20, SKINB),
+             cap((0, 0.62, -0.18), (0, 0.82, -0.04), 0.26, 0.17, SKINB, 0.8),                        # the hump
+             cap((0, 0.12, 0.30), (0, 0.00, 0.26), 0.24, 0.20, 9, 0.9),                              # pale underside
+             cap((-0.26, 0.10, 0.08), (0.26, 0.10, 0.08), 0.20, 0.20, SKINB, 0.85),
+             cap((-0.30, 0.34, 0.02), (0.30, 0.34, 0.02), 0.16, 0.16, SKINB, 0.9)]
+    for x, y, z, r in ((0.30, 0.52, 0.10, 0.09), (-0.34, 0.20, 0.14, 0.10), (0.10, 0.74, -0.30, 0.10), (-0.16, 0.50, -0.26, 0.08), (0.36, 0.08, -0.10, 0.09)):
+        blobs.append(ball(x, y, z, r, SKINB, 0.7))                                                   # growths
+    sculpt(p, blobs, 1500, voxel=0.028, shade=0.95, mottle=0.14, flat=False)
+    for x, y, z in ((0.22, 0.30, 0.36), (-0.28, 0.46, 0.24), (0.05, 0.14, 0.52), (-0.12, 0.62, 0.20)):
+        eye(p, x, y, z, 0.034, 0.024)                                                                # sores that look back
+    spikes(p, [(V(x, y, z), V(x * 2, -1, z)) for x in (-0.34, -0.2, -0.06, 0.1, 0.24, 0.34) for y, z in ((0.74, -0.14), (0.62, 0.12))], 0.52, 0.11, PELT, V(0, -2.2, 0))
+    return p
+
+
+def sallow_head():
+    p = Part()
+    blobs = [ball(0, 0.02, -0.02, 0.15, SKINB),
+             cap((-0.12, -0.04, 0.06), (0.12, -0.04, 0.06), 0.085, 0.085, SKINB),                    # a mouth as wide as the head
+             cap((-0.10, -0.12, 0.08), (0.10, -0.12, 0.08), 0.050, 0.050, 9, 0.9),
+             cap((0, 0.08, 0.02), (0, 0.13, -0.08), 0.09, 0.06, SKINB, 0.75)]
+    sculpt(p, blobs, 560, voxel=0.012, shade=0.95, mottle=0.10, flat=False)
+    p.poly([V(-0.14, -0.065, 0.150), V(0, -0.085, 0.178), V(0.14, -0.065, 0.150), V(0, -0.115, 0.165)], DARK, 0.2, V(0, 0, 1))
+    for x in (-0.10, -0.05, 0.0, 0.05, 0.10):
+        horn(p, [V(x, -0.070, 0.170), V(x * 1.1, -0.115, 0.180)], [0.012, 0.001], 0, 0.85, 4)
+    for x, y, r in ((-0.075, 0.045, 0.028), (0.075, 0.045, 0.028), (0.0, 0.095, 0.018)):
+        eye(p, x, y, 0.130, r, r * 0.7)
+    spikes(p, [(V(x, 0.12, -0.04), V(x * 3, 0.2, -0.4)) for x in (-0.09, -0.03, 0.03, 0.09)], 0.34, 0.07, PELT, V(0, -2.0, -0.2))
+    return p
+
+
+def sallow_arm():
+    return limb_part([cap((0, 0.0, 0), (0, 0.5, 0), 0.11, 0.085, SKINB), cap((0, 0.5, 0), (0, 1.0, 0), 0.085, 0.10, SKINB, 0.85)], 0.55, 300, thick=1.1)
+
+
+def sallow_fist():
+    return limb_part([cap((0, 0.0, 0), (0, 0.62, 0), 0.085, 0.13, SKINB, 0.9), cap((0, 0.7, 0), (0.07, 1.12, 0.03), 0.055, 0.022, 9, 0.9),
+                      cap((0, 0.7, 0), (-0.07, 1.10, 0.03), 0.055, 0.022, 9, 0.9), cap((0, 0.7, 0), (0, 1.20, 0.08), 0.055, 0.022, 9, 0.9)], 0.55, 380, thick=1.1)
+
+
+def sallow_leg():
+    return limb_part([cap((0, 0.0, 0), (0, 0.55, 0.02), 0.17, 0.13, SKINB, 0.6), cap((0, 0.55, 0.02), (0, 0.95, 0.06), 0.13, 0.16, PELT, 0.9)], 0.5, 260, thick=1.0)
+
+
+def harrock_body():
+    """Tall and starved: a cage of ribs, a spine that stands out, bark and moss on the shoulders."""
+    p = Part()
+    blobs = [cap((-0.06, 0.03, 0), (0.06, 0.03, 0), 0.10, 0.10, SKINB, 0.8),
+             cap((0, 0.08, 0.0), (0, 0.34, 0.0), 0.07, 0.08, SKINB, 0.7),                            # a waist of nothing
+             cap((0, 0.44, 0.02), (0, 0.66, 0.02), 0.17, 0.21, SKINB),
+             cap((-0.27, 0.72, -0.02), (0.27, 0.72, -0.02), 0.10, 0.10, SKINB),
+             cap((0, 0.70, -0.08), (0, 0.94, 0.08), 0.13, 0.08, PELT)]
+    for sx in (-1, 1):
+        for y in (0.42, 0.50, 0.58):
+            blobs.append(cap((sx * 0.02, y - 0.02, 0.19), (sx * 0.20, y + 0.04, 0.02), 0.028, 0.026, 9, 0.85))   # ribs
+        blobs.append(ball(sx * 0.31, 0.77, -0.04, 0.12, PELT, 0.9))                                  # moss on the shoulders
+    for y in (0.14, 0.26, 0.40, 0.56):
+        blobs.append(ball(0, y, -0.11 - y * 0.14, 0.04, 9, 0.8))
+    sculpt(p, blobs, 1300, voxel=0.018, shade=0.95, mottle=0.10)
+    spikes(p, [(V(sx * 0.30, y, -0.08), V(sx, 0.5, -0.5)) for sx in (-1, 1) for y in (0.70, 0.80)], 0.26, 0.05, PELT, V(0, -1.0, -0.4))
+    for y in (0.30, 0.46, 0.62, 0.78):
+        horn(p, [V(0, y, -0.14 - y * 0.12), V(0, y + 0.09, -0.30 - y * 0.10)], [0.030, 0.002], 0, 0.8, 5)
+    return p
+
+
+def harrock_head():
+    """A stag's skull on it, antlers wider than its shoulders, two small lights."""
+    p = Part()
+    blobs = [ball(0, 0.04, -0.01, 0.095, 9),
+             cap((0, 0.02, 0.05), (0, -0.14, 0.24), 0.062, 0.028, 9),
+             cap((-0.05, -0.08, 0.06), (0, -0.19, 0.19), 0.030, 0.018, 9, 0.7),
+             cap((0.05, -0.08, 0.06), (0, -0.19, 0.19), 0.030, 0.018, 9, 0.7),
+             cap((0, 0.02, -0.04), (0, -0.14, -0.08), 0.085, 0.06, PELT)]
+    sculpt(p, blobs, 560, voxel=0.0095, shade=0.98, mottle=0.08)
+    for sx in (-1, 1):
+        eye(p, sx * 0.052, 0.030, 0.092, 0.022, 0.016)
+        beam = [V(sx * 0.05, 0.10, -0.01), V(sx * 0.22, 0.24, -0.06), V(sx * 0.42, 0.34, -0.04), V(sx * 0.55, 0.52, 0.02), V(sx * 0.56, 0.72, 0.08)]
+        horn(p, beam, [0.036, 0.030, 0.024, 0.016, 0.002], 0, 0.9, 6)
+        for k, tip in ((1, V(sx * 0.20, 0.46, 0.04)), (2, V(sx * 0.38, 0.58, -0.02)), (3, V(sx * 0.74, 0.58, 0.0))):
+            horn(p, [beam[k], (beam[k] + tip) / 2 + V(0, -0.02, 0.03), tip], [0.020, 0.013, 0.001], 0, 0.9, 5)
+        horn(p, [V(sx * 0.07, 0.06, 0.07), V(sx * 0.16, 0.08, 0.22)], [0.018, 0.001], 0, 0.9, 5)
+    return p
+
+
+def harrock_limb():
+    """Thin, knotted, one knot too many."""
+    return limb_part([cap((0, 0.0, 0), (0, 0.34, -0.03), 0.050, 0.030, SKINB), cap((0, 0.34, -0.03), (0, 0.38, -0.03), 0.055, 0.055, 9, 0.8),
+                      cap((0, 0.38, -0.03), (0, 0.68, 0.04), 0.032, 0.028, SKINB), cap((0, 0.68, 0.04), (0, 0.72, 0.04), 0.050, 0.050, 9, 0.8),
+                      cap((0, 0.72, 0.04), (0, 1.0, 0.0), 0.030, 0.022, PELT)], 0.65, 380, thick=1.15)
+
+
+def harrock_claw():
+    p = harrock_limb()
+    for x in (-0.05, 0.0, 0.05):
+        horn(p, [V(x * 0.4, 0.94, 0.01), V(x, 1.18, 0.05), V(x * 1.3, 1.36, 0.10)], [0.020, 0.013, 0.001], 0, 0.9, 4)
+    return p
+
+
+def gorm_body():
+    """A slow heap of the hill itself: slabs, seams of iron, ore that glows in the cracks."""
+    p = Part()
+    blobs = [cap((-0.14, 0.04, 0), (0.14, 0.04, 0), 0.17, 0.17, SKINB, 0.8),
+             cap((0, 0.18, 0.02), (0, 0.40, 0.02), 0.19, 0.28, SKINB, 0.9),
+             cap((-0.30, 0.66, -0.04), (0.30, 0.66, -0.04), 0.25, 0.25, SKINB),
+             cap((0, 0.62, -0.22), (0, 0.98, -0.10), 0.30, 0.20, SKINB, 0.85),
+             ball(-0.46, 0.80, -0.04, 0.22, PELT), ball(0.48, 0.72, -0.08, 0.19, PELT, 0.9),
+             ball(0.12, 0.98, -0.24, 0.16, PELT, 0.85), ball(-0.18, 0.42, 0.16, 0.12, SKINB, 0.7), ball(0.20, 0.54, 0.18, 0.13, 9, 0.85)]
+    sculpt(p, blobs, 520, voxel=0.045, shade=0.92, mottle=0.16)
+    for a, b in ((V(-0.20, 0.58, 0.25), V(-0.04, 0.34, 0.30)), (V(-0.04, 0.34, 0.30), V(0.10, 0.40, 0.29)), (V(0.02, 0.66, 0.27), V(0.18, 0.74, 0.23))):
+        side = V(0.018, 0.012, 0)
+        p.poly([a - side, b - side, b + side, a + side], TRIM, 1.0, V(0, 0, 1))                      # ore in the seams
+    for x, y, z, d in ((-0.50, 0.96, -0.06, V(-0.4, 1, 0)), (0.52, 0.86, -0.10, V(0.5, 1, 0)), (0.10, 1.10, -0.28, V(0, 1, -0.5)), (-0.20, 0.92, -0.32, V(-0.2, 0.7, -1))):
+        at = V(x, y, z)
+        horn(p, [at - d.normalized() * 0.06, at + d.normalized() * 0.28], [0.075, 0.004], 4, 0.55, 4)   # iron standing out
+    return p
+
+
+def gorm_head():
+    p = Part()
+    blobs = [cap((-0.06, 0.0, 0), (0.06, 0.0, 0), 0.12, 0.12, SKINB), cap((-0.13, 0.08, 0.05), (0.13, 0.08, 0.05), 0.065, 0.065, PELT),
+             cap((-0.08, -0.10, 0.05), (0.08, -0.10, 0.05), 0.075, 0.075, SKINB, 0.8)]
+    sculpt(p, blobs, 220, voxel=0.028, shade=0.95, mottle=0.14)
+    eye(p, -0.065, 0.015, 0.128, 0.034, 0.014)
+    eye(p, 0.065, 0.015, 0.128, 0.034, 0.014)
+    for sx in (-1, 1):
+        horn(p, [V(sx * 0.12, 0.10, 0.0), V(sx * 0.24, 0.20, -0.02)], [0.055, 0.003], 4, 0.55, 4)
+    return p
+
+
+def gorm_arm():
+    return limb_part([cap((0, 0.0, 0), (0, 0.32, 0), 0.13, 0.09, SKINB), cap((0, 0.50, 0), (0, 1.0, 0), 0.10, 0.13, SKINB, 0.85), cap((0, 0.42, 0), (0, 0.44, 0), 0.05, 0.05, TRIM, 0.9)], 0.5, 200, thick=1.15)
+
+
+def gorm_fist():
+    p = limb_part([cap((0, 0.0, 0), (0, 0.45, 0), 0.09, 0.10, SKINB), cap((0, 0.62, 0), (0, 0.98, 0), 0.19, 0.21, PELT, 0.9)], 0.5, 240, thick=1.1)
+    for x, z in ((-0.12, 0.14), (0.12, 0.14), (0.0, 0.20)):
+        horn(p, [V(x, 0.90, z * 0.7), V(x * 1.3, 1.14, z * 1.2)], [0.05, 0.003], 4, 0.6, 4)
+    return p
+
+
+def gorm_shin():
+    return limb_part([cap((0, 0.0, 0), (0, 0.4, 0), 0.14, 0.11, SKINB), cap((0, 0.5, 0), (0, 1.0, 0.04), 0.12, 0.17, PELT, 0.75)], 0.5, 220, thick=1.05)
+
+
+def sodling_body():
+    p = Part()
+    blobs = [cap((-0.05, 0.03, 0), (0.05, 0.03, 0), 0.09, 0.09, SKINB, 0.75),
+             cap((0, 0.12, 0.02), (0, 0.38, 0.04), 0.09, 0.14, SKINB),
+             cap((-0.17, 0.60, 0), (0.17, 0.58, 0), 0.09, 0.08, SKINB),
+             cap((0, 0.40, 0.04), (0, 0.62, 0.0), 0.14, 0.12, 9, 0.8),
+             ball(0.06, 0.24, 0.12, 0.09, 9, 0.9),
+             cap((0, 0.58, 0.02), (0, 0.88, 0.18), 0.075, 0.055, SKINB)]
+    sculpt(p, blobs, 620, voxel=0.017, shade=0.95, mottle=0.16, flat=False)
+    spikes(p, [(V(x, y, 0.06), V(x * 2, -1, 0.3)) for x in (-0.18, -0.08, 0.04, 0.16) for y in (0.62, 0.20)], 0.34, 0.075, PELT, V(0, -2.0, 0))
+    return p
+
+
+def sodling_head():
+    p = Part()
+    blobs = [ball(0, 0.02, 0, 0.10, 9), cap((0, -0.04, 0.03), (0, -0.14, 0.05), 0.07, 0.045, SKINB, 0.8)]
+    sculpt(p, blobs, 300, voxel=0.01, shade=0.95, mottle=0.12, flat=False)
+    for sx in (-1, 1):
+        eye(p, sx * 0.04, 0.015, 0.096, 0.022, 0.018)
+    p.poly([V(-0.04, -0.06, 0.096), V(0, -0.14, 0.095), V(0.04, -0.06, 0.096), V(0, -0.05, 0.10)], DARK, 0.15, V(0, 0, 1))
+    spikes(p, [(V(x, 0.09, -0.02), V(x * 4, 0.1, -0.2)) for x in (-0.06, -0.02, 0.03, 0.06)], 0.26, 0.028, PELT, V(0, -2.4, 0))
+    return p
+
+
+def whinner_body():
+    """A hound with no flesh on it: deep chest, tucked belly, a ridge of quills."""
+    p = Part()
+    blobs = [cap((0, 0.0, 0.26), (0, 0.03, 0.34), 0.17, 0.14, SKINB),
+             cap((0, 0.05, 0.10), (0, 0.03, -0.22), 0.11, 0.055, SKINB, 0.85),
+             cap((0, 0.03, -0.28), (0, 0.04, -0.40), 0.09, 0.075, SKINB),
+             cap((0, 0.06, 0.34), (0, 0.18, 0.46), 0.09, 0.065, PELT)]
+    for sx in (-1, 1):
+        for z in (0.10, 0.18, 0.26):
+            blobs.append(cap((sx * 0.14, -0.05, z), (sx * 0.06, 0.12, z - 0.03), 0.022, 0.022, 9, 0.8))
+    sculpt(p, blobs, 800, voxel=0.015, shade=0.95, mottle=0.08)
+    for z, h in ((0.36, 0.24), (0.26, 0.30), (0.14, 0.26), (0.02, 0.18), (-0.12, 0.14), (-0.30, 0.12)):
+        horn(p, [V(0, 0.10, z), V(0, 0.10 + h, z - h * 0.8)], [0.026, 0.001], 0, 0.8, 4)
+    return p
+
+
+def whinner_head():
+    p = Part()
+    blobs = [ball(0, 0.03, 0.0, 0.085, SKINB), cap((0, 0.02, 0.05), (0, -0.02, 0.26), 0.050, 0.022, 9),
+             cap((0, -0.05, 0.02), (0, -0.11, 0.22), 0.040, 0.016, SKINB, 0.7)]
+    sculpt(p, blobs, 360, voxel=0.0085, shade=0.98, mottle=0.08)
+    p.poly([V(-0.045, -0.035, 0.12), V(0, -0.055, 0.25), V(0.045, -0.035, 0.12), V(0, -0.07, 0.15)], DARK, 0.2, V(0, 0, 1))
+    for sx in (-1, 1):
+        eye(p, sx * 0.045, 0.045, 0.074, 0.022, 0.012)
+        horn(p, [V(sx * 0.05, 0.09, -0.01), V(sx * 0.14, 0.22, -0.06), V(sx * 0.13, 0.32, -0.02)], [0.022, 0.013, 0.001], 0, 0.9, 5)
+        for z in (0.14, 0.20):
+            horn(p, [V(sx * 0.026, -0.025, z), V(sx * 0.030, -0.085, z + 0.01)], [0.008, 0.001], 0, 0.95, 4)
+    return p
+
+
+def grubber_body():
+    """Low, plated and broad: a digger's back."""
+    p = Part()
+    blobs = [cap((0, 0.0, -0.18), (0, 0.04, 0.14), 0.19, 0.23, SKINB), cap((0, -0.06, 0.20), (0, -0.04, 0.30), 0.14, 0.12, 9, 0.85)]
+    for z, r in ((0.12, 0.19), (-0.04, 0.20), (-0.20, 0.17), (-0.34, 0.12)):
+        blobs.append(cap((-0.07, 0.13 + r * 0.2, z), (0.07, 0.13 + r * 0.2, z), r * 0.66, r * 0.66, PELT, 0.9))
+    sculpt(p, blobs, 820, voxel=0.02, shade=0.95, mottle=0.12)
+    for z in (0.10, -0.06, -0.22):
+        horn(p, [V(0, 0.26, z), V(0, 0.40, z - 0.12)], [0.045, 0.002], 0, 0.7, 4)
+    return p
+
+
+def grubber_head():
+    p = Part()
+    blobs = [ball(0, 0, 0, 0.11, SKINB), cap((0, -0.02, 0.05), (0, -0.05, 0.17), 0.075, 0.04, 9), cap((-0.08, 0.06, 0.02), (0.08, 0.06, 0.02), 0.055, 0.055, PELT)]
+    sculpt(p, blobs, 320, voxel=0.012, shade=0.95, mottle=0.1)
+    for sx in (-1, 1):
+        eye(p, sx * 0.055, 0.025, 0.105, 0.014, 0.010)
+        horn(p, [V(sx * 0.07, -0.06, 0.09), V(sx * 0.14, -0.10, 0.20), V(sx * 0.03, -0.11, 0.28)], [0.030, 0.020, 0.001], 0, 0.9, 5)
+    return p
+
+
+def grubber_claw():
+    p = limb_part([cap((0, 0.0, 0), (0, 0.55, 0), 0.075, 0.06, SKINB), cap((0, 0.55, 0), (0, 0.86, 0), 0.06, 0.095, PELT, 0.9)], 0.4, 220, thick=1.0)
+    for x in (-0.07, 0.0, 0.07):
+        horn(p, [V(x * 0.5, 0.82, 0.02), V(x, 1.14, 0.06), V(x * 1.2, 1.28, 0.14)], [0.030, 0.018, 0.001], 0, 0.85, 4)
+    return p
+
+
+def grubber_mound():
+    """The earth it heaves up as it goes: all that shows of it."""
+    p = Part()
+    blobs = [ball(0, -0.04, 0, 0.22, PELT, 0.8)]
+    for x, y, z, r in ((0.2, 0.0, 0.1, 0.11), (-0.18, 0.02, -0.12, 0.13), (0.02, 0.08, -0.22, 0.09), (-0.1, 0.1, 0.18, 0.08), (0.14, 0.12, -0.04, 0.07)):
+        blobs.append(ball(x, y, z, r, PELT, 0.9))
+    return sculpt(p, blobs, 300, voxel=0.03, shade=0.9, mottle=0.2)
+
+
+UNDERLAIN = [sallow_body, sallow_head, sallow_arm, sallow_fist, sallow_leg, harrock_body, harrock_head, harrock_limb, harrock_claw,
+             gorm_body, gorm_head, gorm_arm, gorm_fist, gorm_shin, sodling_body, sodling_head, whinner_body, whinner_head,
+             grubber_body, grubber_head, grubber_claw, grubber_mound]
+
+
 def build():
     wolf_skin()
-    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_thigh, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack]
+    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_thigh, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack] + UNDERLAIN
     built = {}
     for fn in parts:
         built[fn.__name__] = fn()

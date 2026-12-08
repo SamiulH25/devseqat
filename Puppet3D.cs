@@ -459,7 +459,7 @@ sealed partial class Puppet3D
         bool near = Lod >= 0.36f || u.IsPlayer;
         joints = near ? motion : null;
         if (!near && !ShadowOnly) motion?.Forget();
-        if (look.Beast || u.Type.Breed is "troll" or "ogre" or "giant" or "golem" or "minotaur" or "gargoyle") return DrawBeast3D(u, ground, tint, look);
+        if (look.Beast || u.Type.Breed is "troll" or "ogre" or "giant" or "golem" or "minotaur" or "gargoyle" or "sallow" or "harrock" or "gorm" or "sodling" or "whinner" or "grubber") return DrawBeast3D(u, ground, tint, look);
 
         bool camel = u.Mounted && u.Horse?.Barding == "camel";
         if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, camel, tint, palCols, look.Face); UnitMatTable.Dress(u, tint, palCols); palDirty = true; }

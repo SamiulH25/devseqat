@@ -763,7 +763,7 @@ sealed partial class ScreenHost : Game
     /// The camp's shots (IRONFIELD_CAMP_ONLY): named men in four companies, then each hour and mood, then a man's page.
     void CampShots(Campaign c)
     {
-        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("end", 11, null, false) };
+        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("binding-0", 11, null, false), ("binding-1", 11, null, false), ("binding-2", 11, null, false), ("binding-3", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("end", 11, null, false) };
         if (Environment.GetEnvironmentVariable("IRONFIELD_BANNER_ONLY") == "1") // the workshop, a drawer each (docs/pre-demo/BANNERS.md)
             steps = new[] { "layers", "shapes", "paint", "cloth", "hem", "finial", "presets", "company", "taken" }.Select(n => ("banner-" + n, 11, (bool?)null, false)).Append(("party", 11, null, false)).ToArray();
         if (campShot >= steps.Length) { Exit(); return; }
@@ -777,7 +777,7 @@ sealed partial class ScreenHost : Game
         if (name == "camp-event" && c.RaiseEvent("men_side_by_side") != null) map.Stage("event"); // a camp event with its two men's faces
         else if (name is "companions" or "companion" or "memorial") map.Stage(name);
         else if (name.StartsWith("companion") || name == "memorial-words") map.Stage(name switch { "companions-night" => "camp", "companion-word" => "companionword", "companion-work" => "companionwork", _ => "memorial2" });
-        else if (name is "book" or "cairn" or "party" || name.StartsWith("banner-")) map.Stage(name);
+        else if (name is "book" or "cairn" or "party" || name.StartsWith("banner-") || name.StartsWith("binding-")) map.Stage(name);
         else if (name == "legend") // C8: honours as pennants, one taken
         {
             var k0 = c.Player.Companies[0];

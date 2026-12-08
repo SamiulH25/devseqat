@@ -987,6 +987,7 @@ sealed partial class MapScreen
         var cloth = Style.Sides[Style.PaletteOf(C.SideOf(C.Player))].Cloth;
         var nests = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "spider").Select(p => (p.Id, p.Pos)).ToList();
         var cairns = C.S.Cairns.Select(c => (c.Id, c.Pos, cloth)).ToList();
+        var stones = C.S.Bindings.Select(b => (b.Kind, b.Pos, b.Stage)).ToList();
         var (step, at, zm, hour, quality, shaded) = (lifeDt, focus, zoom, (float)(C.S.Hours % 24), lifeQuality, shading != null && lifeQuality != Quality.Low);
         var mapLife = life;
         lifeDt = 0;
@@ -997,6 +998,7 @@ sealed partial class MapScreen
             mapLife.SetBanditCamps(banditCamps);
             mapLife.SetNests(nests);
             mapLife.SetCairns(cairns);
+            mapLife.SetBindings(stones);
             mapLife.Ship = ship;
             mapLife.Update(step, at, zm, spots, carrion, hour, quality);
             if (shaded) { var built = mapLife.Build(); lock (lifeLock) { lifeMesh = built; lifeFresh = true; } }
@@ -1483,6 +1485,9 @@ sealed partial class MapScreen
             case "gameover": panel = PanelKind.GameOver; break;
             case "book": OpenBook(PanelKind.None); break;
             case "cairn": panel = PanelKind.None; zoom = 26; pitch = 0.6f; follow = false; if (C.S.Cairns.Count > 0) focus = C.S.Cairns[^1].Pos; break;
+            case var w when w.StartsWith("binding-"): // a binding stone in each of its four states (Underlain.cs)
+                panel = PanelKind.None; zoom = 26; pitch = 0.6f; follow = false;
+                C.S.Bindings[0].Stage = w[^1] - '0'; focus = C.S.Bindings[0].Pos; break;
             case "event": panel = PanelKind.Event; note = ""; break;
             case var w when w.StartsWith("tab:"): // any tab of a given place (the town screen's shots)
                 at = s!; C.Player.Pos = at.Pos; C.Player.Moving = false; tab = w[4..]; panel = PanelKind.Settlement; note = ""; break;
