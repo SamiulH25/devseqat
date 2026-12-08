@@ -54,7 +54,7 @@ public sealed partial class Battle
     static readonly (string Gift, AbilityDef Def)[] BannerAuras =
     {
         ("marching_drum", Presence_("drum")), ("steady_voice", Presence_("steady_voice")), ("shield_line", Presence_("shield_line")),
-        ("spear_line", Presence_("spear_line")), ("tireless", Presence_("tireless")), ("iron_banner", Presence_("iron_banner")),
+        ("spear_line", Presence_("spear_line")), ("tireless", Presence_("banner_tireless")), ("iron_banner", Presence_("iron_banner")),
     };
 
     /// What a leader's presence lays on one of their companies, by the gifts they hold.

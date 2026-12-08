@@ -30,6 +30,8 @@ public sealed class Replay
         public List<GoalOrder>? Goals;
         /// Companies (by index) that planted stakes this tick.
         public List<int>? Stakes;
+        /// Companies told to feign flight this tick.
+        public List<int>? Flights;
         /// Companies folded into others this tick (from, into; Battle.Merge).
         public List<int[]>? Merges;
         /// Reliefs (tired, fresh) and splits (company) started this tick (BattleRelief.cs).
@@ -127,6 +129,7 @@ public sealed class Replay
             if (f.CallUps != null) foreach (var c in f.CallUps) b.CallUp(c[0], c[1], c[2] >= 0 ? b.Divisions[c[2]] : null);
             if (f.Horn) b.SoundHorn(0);
             if (f.Stakes != null) foreach (int i in f.Stakes) b.PlantStakes(b.Squads[i]);
+            if (f.Flights != null) foreach (int i in f.Flights) b.FeignFlight(b.Squads[i]);
             b.Input = f.Input;
             b.Commanding = f.Commanding;
             if (f.Withdraw) b.Withdraw();
@@ -173,7 +176,7 @@ public sealed partial class Battle
             r.Start = Units.Select(u => u.Pos).ToList();
             r.StartFacing = Units.Select(u => u.Facing).ToList();
         }
-        var f = new Replay.Frame { Dt = dt, Input = Input, Commanding = Commanding, Withdraw = withdrawRequested, Goals = goalRecords, Stakes = stakeRecords, Merges = mergeRecords?.Select(m => m.Count > 0 ? new[] { m.From, m.Into, m.Count } : new[] { m.From, m.Into }).ToList() };
+        var f = new Replay.Frame { Dt = dt, Input = Input, Commanding = Commanding, Withdraw = withdrawRequested, Goals = goalRecords, Stakes = stakeRecords, Flights = flightRecords, Merges = mergeRecords?.Select(m => m.Count > 0 ? new[] { m.From, m.Into, m.Count } : new[] { m.From, m.Into }).ToList() };
         mergeRecords = null;
         f.Reliefs = reliefRecords?.Select(m => new[] { m.Tired, m.Fresh }).ToList();
         f.Splits = splitRecords;
@@ -185,6 +188,7 @@ public sealed partial class Battle
         splitRecords = null;
         goalRecords = null;
         stakeRecords = null;
+        flightRecords = null;
         withdrawRequested = false;
         for (int i = 0; i < Squads.Count; i++)
         {

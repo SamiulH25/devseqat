@@ -98,7 +98,8 @@ public static class Troops
             t.Flying = t.Has("flying");
             t.StyleRank = t.Wild || t.Leader ? 0 : Math.Clamp(t.Tier - 3, 0, 3);
             t.Style = t.StyleRank == 0 ? AttackStyle.None : d.Attack != null ? Enum.Parse<AttackStyle>(d.Attack, true) : Battle.StyleFor(t);
-            t.Passives = t.StyleRank == 0 ? Array.Empty<string>() : d.Passives ?? Battle.PassivesWithSignature(t);
+            t.Doctrine = Battle.DoctrineFor(t);
+            t.Passives = t.StyleRank == 0 || t.Doctrine != Doctrine.None ? Array.Empty<string>() : d.Passives ?? Battle.PassivesWithSignature(t);
         }
         var problems = Validate().ToList();
         if (problems.Count > 0) throw new InvalidDataException("troops.json: " + string.Join("; ", problems));

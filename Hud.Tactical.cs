@@ -297,6 +297,7 @@ sealed partial class Hud
             foreach (var u in s.Units) if (u.Active) { active++; if (u.Routing) routing++; moraleSum += u.Morale; }
             int morale = active == 0 ? 0 : (int)(moraleSum / active);
             var (state, sc) = RosterState(s, active, routing, morale);
+            if (active > 0 && routing < active && B.DoctrineOn(s)) (state, sc) = (Battle.DoctrineText(s.Units[0].Type.Doctrine).Tag, Gold); // its doctrine at work
             bool sel = Selected.Contains(s);
             bool hover = r.Contains(Mouse);
             bool isDragged = Dragging == s;

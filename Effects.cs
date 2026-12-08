@@ -93,7 +93,8 @@ public static class Effects
         };
         var file = JsonSerializer.Deserialize<FileDto>(File.ReadAllText(path), opts)!;
         effects = new Dictionary<string, EffectDef>();
-        foreach (var e in file.Effects) effects[e.Id] = e;
+        foreach (var e in file.Effects)
+            if (!effects.TryAdd(e.Id, e)) throw new InvalidDataException("effects.json: two effects called " + e.Id);
         var problems = Validate().ToList();
         if (problems.Count > 0) throw new InvalidDataException("effects.json: " + string.Join("; ", problems));
     }

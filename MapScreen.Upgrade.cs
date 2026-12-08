@@ -231,6 +231,19 @@ partial class MapScreen
         if (t.Mount != null) fy = Outcome(tx, fy, colW, "horse", $"RIDES A {t.Mount.Name.ToUpperInvariant()}");
         if (style != "") fy = Outcome(tx, fy, colW, "sword", $"{style.ToUpperInvariant()}: {styleLine.ToUpperInvariant()}", 1);
         if (t.Spells.Length > 0) fy = Outcome(tx, fy, colW, "star", "SPELLS: " + string.Join(", ", t.Spells.Select(id => Abilities.Get(id).Name.ToUpperInvariant())), 1);
+        if (t.Doctrine != Doctrine.None)
+        {
+            var (name, _, line) = Battle.DoctrineText(t.Doctrine);
+            fy = Outcome(tx, fy, colW, "flag", name.ToUpperInvariant(), 1);
+            string told = line;
+            for (int r = 2; r <= t.StyleRank; r++) told += " " + Battle.DoctrineGrowth(t.Doctrine, r);
+            foreach (var l in ui.Wrap(told.ToUpperInvariant(), colW))
+            {
+                if (fy + ui.U(10) > d.Bottom) break;
+                ui.Text(l, tx, fy - ui.U(2), Style.Text, 1);
+                fy += ui.U(10);
+            }
+        }
         var traits = Battle.HomeTraits.Where(h => t.Has(h.Trait)).Select(h => h.Name)
             .Concat(t.Passives.Select((p, i) => (e: Effects.Get(p), k: Battle.PassiveWeight(t.Tier, i))).Where(x => x.k > 0).Select(x => x.e.Name.ToUpperInvariant())).ToList();
         if (traits.Count > 0 && fy + ui.U(14) <= d.Bottom) fy = Outcome(tx, fy, colW, "shield", string.Join(", ", traits), 1);

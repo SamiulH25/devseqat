@@ -130,6 +130,8 @@ sealed partial class Puppet
     /// it up while the arrows keep coming. Not at blows, and not while he swings.
     static float CoverOf(Unit u, float now, float phase)
     {
+        if (u.Type.Doctrine == Doctrine.OathGround && u.Squad is { } oath && now < oath.DoctrineUntil && u.HasShield && !u.Routing && u.EnemyDist is > 4 and < 20
+            && u.Action is UnitAction.None or UnitAction.Block) return 1; // shields set before the blow comes
         if (u.Squad is not { } s || now >= s.FireUntil || !u.HasShield || u.Mounted || u.IsPlayer || u.Type.Ammo > 0 || u.EnemyDist < 4
             || u.Action is not (UnitAction.None or UnitAction.Block)) return 0;
         var to = s.FireFrom - u.Pos;

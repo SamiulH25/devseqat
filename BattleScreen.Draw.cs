@@ -1294,6 +1294,29 @@ partial class BattleScreen
         Dashes(s.FrontPos, Vector2.Lerp(s.FrontPos, at, 0.5f) - face * 4, at + face * 1.5f);
     }
 
+    /// What a doctrine at work looks like on the ground: the oath's line at their toes, a red ring for blood.
+    void DoctrineMarks()
+    {
+        foreach (var s in battle.Squads)
+        {
+            if (!battle.DoctrineOn(s) || s.Alive == 0) continue;
+            var d = s.Units[0].Type.Doctrine;
+            if (d == Doctrine.OathGround)
+            {
+                var side = new Vector2(-s.Front.Y, s.Front.X) * (Math.Min(s.Columns, s.Alive) * s.Spacing / 2 + 0.5f);
+                var mid = s.Anchor + s.Front * 0.9f;
+                var gold = new Color(222, 188, 92);
+                for (float k = -1; k < 1; k += 0.125f) Band(G(mid + side * k, 0.14f), G(mid + side * (k + 0.125f), 0.14f), gold, 4);
+            }
+            else if (d == Doctrine.BloodDebt)
+                for (int i = 0; i < 32; i++)
+                {
+                    Vector2 At(int j) => s.Center + new Vector2(MathF.Cos(j * MathF.Tau / 32), MathF.Sin(j * MathF.Tau / 32)) * (s.Radius + 1);
+                    Band(G(At(i), 0.15f), G(At(i + 1), 0.15f), new Color(205, 44, 34), 3);
+                }
+        }
+    }
+
     void DrawLines()
     {
         lines.N = 0;
@@ -1301,6 +1324,7 @@ partial class BattleScreen
         Precipitation();
         MissileLines(); // arrows, bolts, javelins and stones (BattleScreen.Arrows.cs)
         Stakes();
+        DoctrineMarks();
         EngineLines(); // engines of war and their shots (BattleScreen.Engines.cs)
         Spells();
         if (!hudHidden)

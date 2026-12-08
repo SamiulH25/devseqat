@@ -137,6 +137,7 @@ partial class BattleScreen
                 else Charge(null, full: c == Cmd.Charge);
                 break;
             case Cmd.Stakes: PlantStakes(); break;
+            case Cmd.Flight: FeignFlight(); break;
             case Cmd.Cast: NextSpell(); break;
             case Cmd.ShapeLine or Cmd.ShapeWall or Cmd.ShapeSquare or Cmd.ShapeWedge or Cmd.ShapeLoose: SetShape(Hud.ShapeOf(c)!.Value); break;
             case Cmd.AttackMove:
@@ -376,7 +377,10 @@ partial class BattleScreen
         if (ctl.Pressed(Act.NextDivision)) NextDivision();
         if (ctl.Pressed(Act.Horn)) SoundHorn();
         if (ctl.Pressed(Act.GroundView)) groundView = !(groundView ?? deploying);
-        if (ctl.Pressed(Act.Stakes)) PlantStakes();
+        if (ctl.Pressed(Act.Stakes))
+        {
+            if (Targets().Any(s => s.Units[0].Type.Doctrine == Doctrine.FalseFlight)) FeignFlight(); else PlantStakes();
+        }
         if (ctl.Pressed(Act.Cast)) NextSpell();
         foreach (var (cmd, (_, act)) in Hud.Orders)
             if (act is Act k && ctl.Pressed(k) && !(fight && (cmd == Cmd.Hold
@@ -427,6 +431,16 @@ partial class BattleScreen
         foreach (var s in bows) { var no = battle.PlantStakes(s); if (no == null) planted++; else why ??= no; }
         if (planted == 0 && why != null) battle.Log($"No stakes: {why.ToLowerInvariant()}.");
         else Tips.Show("stakes", "Stakes stop horse: riders cannot cross them from the front, but your men on foot slip between.\nYour own riders coming from behind trample them flat.\nEach company of longbowmen plants them once, while it holds and no enemy is within 30 m.");
+    }
+
+    /// Your selected Naryn riders (or all of them) ride away shooting, then turn.
+    void FeignFlight()
+    {
+        string? why = null;
+        int off = 0;
+        foreach (var s in Targets().Where(s => s.Units[0].Type.Doctrine == Doctrine.FalseFlight))
+            if (battle.FeignFlight(s) is string no) why ??= no; else off++;
+        if (off == 0 && why != null) battle.Log($"No flight: {why.ToLowerInvariant()}.");
     }
 
     /// The goal you pick next is the chosen sergeant's horn plan (docs/archive/SERGEANTS.md SG2).

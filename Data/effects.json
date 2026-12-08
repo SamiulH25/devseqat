@@ -218,12 +218,17 @@
     // WI4: knowing your quarry before the hunt gives a tactical edge in battle
     { "id": "quarry_known", "name": "Quarry tracked", "icon": "arrow", "line": "You know the beast and its ground: steadier and deadlier in the hunt.",
       "damage": 0.1, "shock": -0.15 },
+    // Doctrines (BattleDoctrine.cs, docs/pre-demo/DOCTRINES.md).
+    { "id": "oath_ground", "name": "Oath-ground", "icon": "shield", "line": "Their feet are planted.", "shock": -0.4 },
+    { "id": "blood_debt", "name": "Blood-debt", "icon": "fire", "line": "They go at the killers.", "damage": 0.25, "speed": 0.12 },
+    { "id": "blood_unbroken", "name": "Blood-debt", "icon": "skull", "line": "Nothing frightens them.", "shock": -1, "fury": 0.01, "moralePerSec": 3 },
+    { "id": "false_flight", "name": "False flight", "icon": "horse", "line": "Away, shooting over the crupper.", "gallop": 1, "speed": 0.08 },
     // The Banner path's gifts, laid on companies near their leader (Gifts.cs).
     { "id": "drum", "name": "Marching drum", "icon": "boot", "line": "The drum beside the banner quickens the step.", "tags": ["aura"], "speed": 0.08 },
     { "id": "steady_voice", "name": "Steady voice", "icon": "flag", "line": "A voice they know steadies them.", "tags": ["aura"], "moralePerSec": 0.8 },
     { "id": "shield_line", "name": "Shield of the line", "icon": "shield", "line": "They close up round the banner.", "tags": ["aura"], "armour": 2 },
     { "id": "spear_line", "name": "Spear of the line", "icon": "sword", "line": "Under the banner they strike with a will.", "tags": ["aura"], "damage": 0.08 },
-    { "id": "tireless", "name": "Tireless", "icon": "boot", "line": "No one flags while the banner is up.", "tags": ["aura"], "tire": -0.25 },
+    { "id": "banner_tireless", "name": "Tireless", "icon": "boot", "line": "No one flags while the banner is up.", "tags": ["aura"], "tire": -0.25 },
     { "id": "iron_banner", "name": "Iron banner", "icon": "flag", "line": "They will not be the first to give ground.", "tags": ["aura"], "shock": -0.4, "moralePerSec": 0.4 }
   ]
 }

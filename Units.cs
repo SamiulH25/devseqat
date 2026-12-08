@@ -149,6 +149,8 @@ public sealed class UnitType
     public string[] Passives = Array.Empty<string>();
     public Mods Mods;
     public bool HasAura;
+    /// What its people's elite visibly do (BattleDoctrine.cs); it replaces the passives.
+    public Doctrine Doctrine;
     /// A caster's spells (ability ids from Data/abilities.json, BattleAbilities.cs): tier IV knows one, V two, VI all three
     /// and its tradition's great working.
     public string[] Spells = Array.Empty<string>();

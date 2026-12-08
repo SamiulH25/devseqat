@@ -156,8 +156,12 @@ public partial class Battle
         float real = Damage(r, f, closing * 2.6f * (r.Squad?.Formation == Formation.Wedge ? 1.3f : 1) * Terrain.GroundDefAt(f.Pos).Charge, 5); // no charge over bad ground
         if (f.Active)
         {
+            if (Oathbound(f)) Stagger(f, 0.4f); // rocked, not moved
+            else
+            {
             Stagger(f, 1.1f); // knocked flat
             f.Pos += n * Math.Clamp(closing * 0.08f, 0.45f, 0.9f);
+            }
         }
         if (r.IsPlayer) PlayerHit = ($"TRAMPLE {real:0}", Time);
         foreach (var u in Near(f.Pos, 5, nearBrace))

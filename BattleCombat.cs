@@ -924,6 +924,7 @@ public partial class Battle
         bool wasMounted = t.Mounted;
         t.Dead = true;
         FellFromRanks(t);
+        BloodSpilt(t, killer); // before his squad forgets him
         t.DiedAt = Time;
         t.DiedFrom = killer.Pos;
         t.DiedFall = t.Mounted ? Fall.Saddle : killer.Type.Huge || killer.Type.Size > 1.5f ? Fall.Flung

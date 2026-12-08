@@ -110,6 +110,12 @@ public sealed class Squad
     public readonly List<string> StandingIds = new();
     public float Radius;
 
+    /// Doctrine (BattleDoctrine.cs): at work until, ready again, comrades lately fallen, the company fled from, and
+    /// held fast by a neighbour's oath.
+    public float DoctrineUntil, DoctrineAgain, Debt, DebtAt;
+    public Squad? FlightFrom;
+    public bool OathHeld;
+
     public Squad(string name, int team) { Name = name; Team = team; }
 
     /// The formation as it marches (BattleMarch.cs): where its front-rank centre and its front are now on the way to

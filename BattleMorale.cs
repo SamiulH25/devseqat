@@ -121,6 +121,7 @@ public partial class Battle
             if (u.Mods.Holdfast > 0 && !u.Routing && teamLost < 0.5f) u.Morale = MathF.Max(u.Morale, 16); // paid in full: they stand while the day is not lost
             if (u.Team == 0 && inspired && Player.Active && Perk("Warlord")) u.Morale = MathF.Max(u.Morale, 16); // Warlord: none break while you stand
             if (u.Squad.Heartened && !u.Routing) u.Morale = MathF.Max(u.Morale, 12); // they brought the captain down (C12)
+            if (u.Squad.OathHeld && !u.Routing) u.Morale = MathF.Max(u.Morale, 16); // an oath beside them
             float routAt = (u.Squad.Company?.Has("Stubborn") == true || (Wall != null && u.Team == 1 && !Wall.AnyGateOpen) ? RoutAt - 4 : RoutAt) - (u.Squad.Company?.RoutBonus ?? 0) // officer trait; walls; honours
                 + (craven ? CravenRout : 0);
             if (!u.Routing && u.Morale < routAt) { u.Routing = true; anyRouting = true; u.Routs++; u.Action = UnitAction.None; u.Couched = false; }
@@ -142,7 +143,7 @@ public partial class Battle
             var s = Squads[si];
             if (s.Alive == 0 || s.StartCount < 6 || s.CompanyBroke || s == eGuard || s == Player.Squad) continue;
             if (s.Units.Count == 0 || s.Units[0].Type.Has("fearless")) continue;
-            if (s.Heartened || s.Company?.Has("Stubborn") == true) continue;
+            if (s.Heartened || s.OathHeld || s.Company?.Has("Stubborn") == true) continue;
             if (Wall != null && s.Team == 1 && !Wall.AnyGateOpen) continue; // defenders behind unbroken walls hold
 
             int active = 0, routing = 0;

@@ -474,6 +474,7 @@ public sealed partial class Battle
         Resupply(dt);
         UpdateReliefs();
         foreach (var s in Squads) UpdateSquad(s, dt);
+        UpdateDoctrines();
         Mark(3);
         foreach (var u in Units)
         {

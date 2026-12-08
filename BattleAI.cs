@@ -168,6 +168,7 @@ public partial class Battle
         {
             if (DrawAndShoot(u, enemy)) u.Cooldown *= 1.3f; // slower from horseback
         }
+        if (Feigning(u, s)) return; // false flight (BattleDoctrine.cs)
         if (u.Ammo > 0 && s.Order == Order.Charge && enemy != null)
         {
             // Skirmish: ride in to bow range, wheel away when they come close, circle the enemy's flank.

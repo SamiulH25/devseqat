@@ -224,6 +224,10 @@ partial class BattleScreen
             case 900 or 902 or 904 or 906 when pendingShot == null: BannerScene((shotIndex - 900) / 2); shotFrames = 0; shotIndex++; break;
             case 901 or 903 or 905 or 907 when shotFrames > 20: pendingShot = $"banners-{(shotIndex - 900) / 2 + 1}"; shotIndex++; break;
             case 908 when pendingShot == null: Exit(); break;
+            // Doctrines (docs/pre-demo/DOCTRINES.md; IRONFIELD_SHOTS_FROM=doctrines): each pilot at work, from above.
+            case 150 or 152 or 154 when pendingShot == null: DoctrineScene((shotIndex - 150) / 2); shotFrames = 0; shotIndex++; break;
+            case 151 or 153 or 155 when shotFrames > 20: pendingShot = shotIndex switch { 151 => "doctrine-oath", 153 => "doctrine-blood", _ => "doctrine-flight" }; shotIndex++; break;
+            case 156 when pendingShot == null: Exit(); break;
             // Sergeants (docs/archive/SERGEANTS.md; IRONFIELD_SHOTS_FROM=sergeants starts deploying): the tray and ADD in deployment,
             // a horn plan in the goal panel, a question and the division rings in battle, the question in field view.
             case 117 when shotFrames > 10:
@@ -807,6 +811,34 @@ partial class BattleScreen
         blend = 0;
         yaw = MathHelper.PiOver2;
         pitch = 0.18f;
+    }
+
+    /// One pilot doctrine at work: the oath before a charge, blood called in, riders feigning.
+    void DoctrineScene(int which)
+    {
+        battle = Battle.Empty(21 + which);
+        SetWorld();
+        var b = battle;
+        b.Player.Pos = new(-30, -10);
+        var mine = b.AddSquad(0, Troops.Get(which switch { 0 => "iron_legionaries", 1 => "valhalla_reavers", _ => "kheshig" }), which == 2 ? 10 : 18, Vector2.Zero, which == 2 ? 5 : 9, Vector2.UnitY);
+        var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 18, new(0, which == 1 ? 4 : 14), 9, -Vector2.UnitY);
+        b.Update(1 / 60f);
+        if (which == 1) { b.AppointSergeants(); foe.Units[0].Pos = mine.Sgt!.Pos + Vector2.UnitY; b.Kill(mine.Sgt!, foe.Units[0]); }
+        if (which == 2) b.FeignFlight(mine);
+        for (int i = 0; i < (which == 2 ? 120 : 45); i++) b.Update(1 / 60f);
+        foreach (var u in b.Units) { u.ViewFacing = u.Facing; u.ViewHeading = u.Heading; }
+        paused = true;
+        hudHidden = false;
+        SetCommand(true);
+        blend = 1;
+        selected.Clear();
+        selected.Add(mine);
+        camFocus = mine.Center + new Vector2(0, 3);
+        camYaw = MathHelper.PiOver2 + 0.4f;
+        camPitch = 0.7f;
+        zoom = which == 2 ? 36 : 24;
+        shotNoMouse = true;
+        groundView = false;
     }
 
     /// Six companies side by side facing the camera, each under a preset, for the banners' shots.

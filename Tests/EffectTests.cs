@@ -15,6 +15,15 @@ public static partial class SelfTest
         return t;
     }
 
+    /// A troop given these passives: the pilots' elites have doctrines instead, so the old traits are tried on them by hand.
+    static UnitType With(string troop, params string[] passives)
+    {
+        var t = NoPassives(troop);
+        t.Passives = passives;
+        t.Mods = Battle.TroopMods(t);
+        return t;
+    }
+
     /// Every effect in the data is sound, its icon can be drawn, and every troop's passives exist.
     static void EffectsValidate()
     {
@@ -30,16 +39,17 @@ public static partial class SelfTest
         foreach (var t in Troops.All.Where(t => !t.Wild && !t.Leader))
         {
             if (t.Tier < 4) Check(t.Passives.Length == 0, $"{t.Name} (tier {t.Tier}) has no passives");
+            else if (t.Doctrine != Doctrine.None) Check(t.Passives.Length == 0, $"{t.Name} has a doctrine in place of passives");
             else Check(t.Passives.Length >= 2, $"{t.Name} (tier {t.Tier}) has its passives");
-            foreach (var n in t.UpgradesTo.Select(Troops.Get).Where(n => t.Passives.Length > 0 && n.Order == "" && n.Look.Weapon == t.Look.Weapon && n.HasShield == t.HasShield && n.Mount == null == (t.Mount == null)))
+            foreach (var n in t.UpgradesTo.Select(Troops.Get).Where(n => t.Passives.Length > 0 && n.Doctrine == Doctrine.None && n.Order == "" && n.Look.Weapon == t.Look.Weapon && n.HasShield == t.HasShield && n.Mount == null == (t.Mount == null)))
                 Check(t.Passives.Take(2).SequenceEqual(n.Passives.Take(2)), $"{n.Name} keeps {t.Name}'s passives");
         }
         for (int tier = 4; tier < Troops.MaxTier; tier++)
             for (int i = 0; i < 3; i++)
                 Check(Battle.PassiveWeight(tier + 1, i) >= Battle.PassiveWeight(tier, i), $"passive {i} is no weaker at tier {tier + 1} than at {tier}");
         Check(Troops.All.Where(t => t.Culture == "order" && t.Tier == 6).All(t => t.Passives.Contains("zeal")), "the Order's tier VI troops carry Zeal");
-        foreach (var (troop, sig) in new[] { ("valhalla_reavers", "battle_fury"), ("iron_legionaries", "testudo"), ("grand_blademasters", "headsmen"), ("emir_guard", "whirlwind"),
-                     ("kheshig", "ghost_riders"), ("doge_arbalesters", "paid_in_full") })
+        foreach (var (troop, sig) in new[] { ("grand_blademasters", "headsmen"), ("emir_guard", "whirlwind"),
+                     ("doge_arbalesters", "paid_in_full") })
             Check(Troops.Get(troop).Passives.Contains(sig), $"{Troops.Get(troop).Name} carry their culture's signature, {Effects.Get(sig).Name}");
         Check(!Troops.Get("paladin_knights").Passives.Contains("testudo") && !Troops.Get("taiga_rangers").Passives.Contains("battle_fury"), "a signature only goes where it fits (no testudo on horseback, no fury for archers)");
         Console.WriteLine($"effects: {Troops.All.Count(t => t.Passives.Length > 0)} troops with passive traits");
@@ -58,9 +68,9 @@ public static partial class SelfTest
             b.Hit(a, t, 40, ranged);
             return hp - t.Hp;
         }
-        float with = Lost(Troops.Get("valhalla_reavers"), true), without = Lost(NoPassives("valhalla_reavers"), true); // tier VI: iron skin is his second trait
+        float with = Lost(With("valhalla_reavers", "fearsome", "iron_skin"), true), without = Lost(NoPassives("valhalla_reavers"), true); // tier VI: iron skin is his second trait
         Check(with < without, $"iron skin turns part of an arrow ({with:0.0} against {without:0.0})");
-        Check(MathF.Abs(Lost(Troops.Get("valhalla_reavers"), false) - Lost(NoPassives("valhalla_reavers"), false)) < 0.01f, "but not a blade");
+        Check(MathF.Abs(Lost(With("valhalla_reavers", "fearsome", "iron_skin"), false) - Lost(NoPassives("valhalla_reavers"), false)) < 0.01f, "but not a blade");
 
         float Shaken(UnitType striker)
         {
@@ -69,7 +79,7 @@ public static partial class SelfTest
             b.Hit(a, foes[0], 1, false);
             return m - foes[0].Morale;
         }
-        Check(Shaken(Troops.Get("valhalla_reavers")) > Shaken(NoPassives("valhalla_reavers")), "a fearsome man's blow shakes the man he strikes more");
+        Check(Shaken(With("valhalla_reavers", "fearsome")) > Shaken(NoPassives("valhalla_reavers")), "a fearsome man's blow shakes the man he strikes more");
     }
 
     /// D4: each culture signature does what it says.
@@ -90,7 +100,7 @@ public static partial class SelfTest
             }
             return got;
         }
-        int testudo = Landed(Troops.Get("iron_legionaries")), open = Landed(NoPassives("iron_legionaries"));
+        int testudo = Landed(With("iron_legionaries", "locked_shields", "unshakeable", "testudo")), open = Landed(NoPassives("iron_legionaries"));
         Check(testudo < open * 0.7f, $"a testudo stops arrows from behind ({testudo} of 200 land, {open} without)");
 
         // Headsmen: a blow on a sergeant falls harder than on a common man.
@@ -108,7 +118,7 @@ public static partial class SelfTest
         // Battle fury: the same blow is harder once half the company has fallen.
         float Fury(int alive)
         {
-            var (b, a, foes) = StyleScene("valhalla_reavers", new Vector2(0, 1.3f));
+            var (b, a, foes) = StyleScene(With("valhalla_reavers", "fearsome", "iron_skin", "battle_fury"), new Vector2(0, 1.3f));
             a.Squad!.StartCount = 20;
             a.Squad.Alive = alive;
             float hp = foes[0].Hp = 999;
@@ -123,8 +133,7 @@ public static partial class SelfTest
         wb.Hit(wa, wfoes[0], 20, false);
         Check(wfoes[1].Hp < beside, "a whirlwind's blow carries into the man beside");
 
-        // Ghost riders shoot from the saddle as from the ground; paid in full stand while the day is not lost.
-        Check(Troops.Get("kheshig").Mods.Gallop > 0, "ghost riders shoot steadily from the gallop");
+        // Paid in full stand while the day is not lost.
         var pb = Battle.Empty(81);
         var paid = pb.AddSquad(0, Troops.Get("doge_arbalesters"), 6, new(0, 0), 3, Vector2.UnitY);
         pb.AddSquad(1, Troops.Get("brevon_fyrd"), 6, new(0, 60), 3, -Vector2.UnitY);
@@ -155,7 +164,7 @@ public static partial class SelfTest
     /// (20 against 30 close foes, three seeds; score as StylesOnlyAdd).
     static void PassivesOnlyAdd()
     {
-        foreach (var (troop, foe) in new[] { ("iron_thanes", "iron_legionaries"), ("valhalla_reavers", "iron_legionaries"), ("grand_phalanx", "grand_phalanx"),
+        foreach (var (troop, foe) in new[] { ("grand_blademasters", "iron_legionaries"), ("grand_phalanx", "grand_phalanx"),
                      ("paladin_knights", "paladin_knights"), ("dragon_glaives", "iron_legionaries") })
         {
             float Score(UnitType t)

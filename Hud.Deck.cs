@@ -34,6 +34,7 @@ sealed partial class Hud
         [Cmd.Spacing] = new("SPACING", "SPACING", "spread", Act.Spacing, "WIDE OR CLOSE FILES"),
         [Cmd.Rule] = new("STANDING ORDER", "RULE", "scroll", Act.StandingOrder, "A RULE THE COMPANY KEEPS BY ITSELF"),
         [Cmd.Stakes] = new("PLANT STAKES", "STAKES", "stakes", Act.Stakes, "LONGBOWMEN STAKE THEIR FRONT AGAINST HORSE"),
+        [Cmd.Flight] = new("FALSE FLIGHT", "FLIGHT", "horse", Act.Stakes, "NARYN RIDERS BREAK AWAY SHOOTING, THEN TURN"),
         [Cmd.Cast] = new("CAST", "CAST", "star", Act.Cast, "PICK A SPELL, THEN CLICK THE GROUND"),
         [Cmd.Split] = new("SPLIT", "SPLIT", "split", Act.SplitCompany, "THE COMPANY STANDS AS TWO HALVES"),
         [Cmd.Merge] = new("MERGE", "MERGE", "merge", Act.Merge, "THE WORN FALL IN WITH THE FULLEST"),
@@ -138,12 +139,13 @@ sealed partial class Hud
         foreach (var c in FightRow) if (Unlearned(c, who) == null) layoutFight.Add(c);
         foreach (var c in MoveRow) if (Unlearned(c, who) == null) layoutMove.Add(c);
         layoutMore.Clear();
-        bool anyShoots = false, anyStakes = false, anySpells = false;
+        bool anyShoots = false, anyFlight = false, anyStakes = false, anySpells = false;
         for (int wi = 0; wi < who.Count; wi++)
         {
             var s = who[wi];
             if (!anyShoots && Shoots(s)) anyShoots = true;
             if (!anyStakes && s.Units.Count > 0 && s.Units[0].Type.Has("stakes")) anyStakes = true;
+            if (!anyFlight && s.Units.Count > 0 && s.Units[0].Type.Doctrine == Doctrine.FalseFlight) anyFlight = true;
             if (!anySpells && s.Spells.Length > 0) anySpells = true;
         }
         if (layoutShapes.Count > 0) layoutMore.Add(Cmd.Shapes);
@@ -152,6 +154,7 @@ sealed partial class Hud
         if (!Deploying) layoutMore.Add(Cmd.Rule);
         if (B.Player.Active && !Deploying) layoutMove.Add(Cmd.FormHere);
         if (anyStakes) layoutFight.Add(Cmd.Stakes);
+        if (!Deploying && anyFlight) layoutFight.Add(Cmd.Flight);
         if (!Deploying && anySpells) layoutFight.Add(Cmd.Cast);
         if (Selected.Count >= 1) layoutMore.Add(Cmd.Split);
         if (Selected.Count >= 2) layoutMore.Add(Cmd.Merge);
@@ -464,7 +467,8 @@ sealed partial class Hud
             Text($"{idx}", r.X + U(5), r.Y + U(6), sel ? Kit.IronDark : Color.White, 1);
             // A plate across the portrait's foot: the men's itch to go in (RST, BattleUrge.cs), else what its sergeant is doing (OF5).
             if (s.Restless > 0.15f) Rect(new Rectangle(r.X + U(3), r.Y + U(46), (int)((r.Width - U(6)) * Math.Min(1, s.Restless / 0.75f)), U(3)), s.Restless > 0.5f ? Bad : Orange);
-            var (plate, pc) = s.Restless > 0.3f ? ("RESTLESS", Orange) // never red: red is NO SERGEANT
+            var (plate, pc) = B.DoctrineOn(s) && active > 0 ? (Battle.DoctrineText(s.Units[0].Type.Doctrine).Tag, Gold) // its doctrine at work
+                : s.Restless > 0.3f ? ("RESTLESS", Orange) // never red: red is NO SERGEANT
                 : s.SgtDoing != SgtTask.None && active > 0 ? (Battle.SergeantTag(s.SgtDoing), s.SgtDoing == SgtTask.Down ? new Color(255, 106, 85) : s.SgtDoing == SgtTask.Rallying ? Warn : s.SgtDoing == SgtTask.Reforming ? Orange : Style.Text)
                 : ("", Color.White);
             if (plate != "")
