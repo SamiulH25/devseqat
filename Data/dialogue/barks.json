@@ -3,1627 +3,1627 @@
     {
       "topic": "order_hold",
       "nature": "",
-      "text": "Shields tight! Hold the line!"
+      "text": "Hold! Hold here!"
     },
     {
       "topic": "order_hold",
       "nature": "Steady",
-      "text": "Plant your boots. Let them break on us."
+      "text": "Boots planted. Stay."
     },
     {
       "topic": "order_hold",
       "nature": "Grim",
-      "text": "Stand fast. No step back."
+      "text": "Nobody steps back."
     },
     {
       "topic": "order_hold",
       "nature": "Bold",
-      "text": "Hold here. Let them come to our steel."
+      "text": "Here. Let them come."
     },
     {
       "topic": "order_hold",
       "nature": "Proud",
-      "text": "Show them how our line holds!"
+      "text": "Show them a real line!"
     },
     {
       "topic": "order_hold",
       "nature": "Pious",
-      "text": "Stand firm. Heaven watches."
+      "text": "Hold, and pray quick."
     },
     {
       "topic": "order_charge",
       "nature": "",
-      "text": "Forward! Break their line!"
+      "text": "Forward! Go!"
     },
     {
       "topic": "order_charge",
       "nature": "Bold",
-      "text": "With me! Drive them into the mud!"
+      "text": "With me! Run!"
     },
     {
       "topic": "order_charge",
       "nature": "Grim",
-      "text": "Advance. Finish it."
+      "text": "Up. Get it done."
     },
     {
       "topic": "order_charge",
       "nature": "Merry",
-      "text": "Come on, lads, first to their banner!"
+      "text": "First to their banner!"
     },
     {
       "topic": "order_charge",
       "nature": "Proud",
-      "text": "Sweep them from the field!"
+      "text": "Sweep them off!"
     },
     {
       "topic": "order_reckless",
       "nature": "",
-      "text": "All out! Cut them down!"
+      "text": "All of us! Now!"
     },
     {
       "topic": "order_reckless",
       "nature": "Bold",
-      "text": "No quarter! Break them now!"
+      "text": "No quarter! Go!"
     },
     {
       "topic": "order_reckless",
       "nature": "Grim",
-      "text": "Drop ranks. Leave none standing."
+      "text": "Forget ranks. Kill."
     },
     {
       "topic": "order_follow",
       "nature": "",
-      "text": "On the captain! Keep pace!"
+      "text": "On the captain!"
     },
     {
       "topic": "order_follow",
       "nature": "Steady",
-      "text": "Close on the banner. Move."
+      "text": "Stay close. Walk."
     },
     {
       "topic": "order_follow",
       "nature": "Bold",
-      "text": "With the captain! Double time!"
+      "text": "Run, he won't wait!"
     },
     {
       "topic": "order_advance",
       "nature": "",
-      "text": "Step forward! Keep your dressing!"
+      "text": "Step up! Together!"
     },
     {
       "topic": "order_advance",
       "nature": "Steady",
-      "text": "Push up the line. Steady."
+      "text": "Slow and tight."
     },
     {
       "topic": "order_advance",
       "nature": "Bold",
-      "text": "Forward, take the ground!"
+      "text": "Forward! Take it!"
     },
     {
       "topic": "order_fallback",
       "nature": "",
-      "text": "Give ground! Keep your shields up!"
+      "text": "Back! Face front!"
     },
     {
       "topic": "order_fallback",
       "nature": "Steady",
-      "text": "Step back in order. Don't turn."
+      "text": "Walk it. Don't turn."
     },
     {
       "topic": "order_fallback",
       "nature": "Grim",
-      "text": "Fall back. Hold the ranks."
+      "text": "Back, and no running."
     },
     {
       "topic": "order_move",
       "nature": "",
-      "text": "You heard the captain. Dress there."
+      "text": "You heard. Move!"
     },
     {
       "topic": "order_move",
       "nature": "Steady",
-      "text": "Move to the mark. Keep ranks."
+      "text": "To the mark."
     },
     {
       "topic": "order_move",
       "nature": "Bold",
-      "text": "Shift the line. Quick step."
+      "text": "Quick, shift!"
     },
     {
       "topic": "order_form_here",
       "nature": "",
-      "text": "Form on the captain! Close up!"
+      "text": "On the captain! Form!"
     },
     {
       "topic": "order_form_here",
       "nature": "Steady",
-      "text": "Dress on the banner. Shoulder to shoulder."
+      "text": "Here. Close up."
     },
     {
       "topic": "order_skirmish",
       "nature": "",
-      "text": "Loose order. Harass their ranks."
+      "text": "Loose order. Pester them."
     },
     {
       "topic": "order_skirmish",
       "nature": "Sly",
-      "text": "Bleed them from afar. Stay out of reach."
+      "text": "Sting and run."
     },
     {
       "topic": "order_skirmish",
       "nature": "Steady",
-      "text": "Pick your marks and keep moving."
+      "text": "Pick one. Move after."
     },
     {
       "topic": "order_flank",
       "nature": "",
-      "text": "Wheel out! Take their flank!"
+      "text": "Round their side!"
     },
     {
       "topic": "order_flank",
       "nature": "Sly",
-      "text": "Hit them where their shields aren't."
+      "text": "Hit the bare side."
     },
     {
       "topic": "order_flank",
       "nature": "Bold",
-      "text": "Turn their wing! Strike hard!"
+      "text": "Turn their end!"
     },
     {
       "topic": "order_reserve",
       "nature": "",
-      "text": "Pull back and catch your breath."
+      "text": "Back. Get your breath."
     },
     {
       "topic": "order_reserve",
       "nature": "Steady",
-      "text": "Dress the ranks. Wait for the call."
+      "text": "Sit tight. Wait."
     },
     {
       "topic": "order_fire",
       "nature": "",
-      "text": "Bows up! Fire at will!"
+      "text": "Shoot!"
     },
     {
       "topic": "order_fire",
       "nature": "Steady",
-      "text": "Nock and loose. Pick your marks."
+      "text": "Nock. Loose."
     },
     {
       "topic": "order_fire",
       "nature": "Bold",
-      "text": "Let them fly! Keep it steady!"
+      "text": "Pour it in!"
     },
     {
       "topic": "order_hold_fire",
       "nature": "",
-      "text": "Hold your shafts. Save the quiver."
+      "text": "Stop shooting!"
     },
     {
       "topic": "order_hold_fire",
       "nature": "Steady",
-      "text": "Ease bows. Wait for the word."
+      "text": "Save your arrows."
     },
     {
       "topic": "order_cast_hold",
       "nature": "",
-      "text": "Hold your working. Wait for the word."
+      "text": "Hold the working."
     },
     {
       "topic": "order_cast_free",
       "nature": "",
-      "text": "Unleash it! Cast at will!"
+      "text": "Cast! Cast now!"
     },
     {
       "topic": "order_relieve",
       "nature": "",
-      "text": "Fresh ranks forward! Pull the worn out!"
+      "text": "Fresh men up!"
     },
     {
       "topic": "order_relieve",
       "nature": "Steady",
-      "text": "Step through. Take their place."
+      "text": "My turn. Step back."
     },
     {
       "topic": "order_merge",
       "nature": "",
-      "text": "Close up! Fold into the line!"
+      "text": "Join up!"
     },
     {
       "topic": "order_merge",
       "nature": "Steady",
-      "text": "Fill the gaps. One company now."
+      "text": "Fill in. We're one now."
     },
     {
       "topic": "order_split",
       "nature": "",
-      "text": "Split the ranks! Two wings!"
+      "text": "Split! Two halves!"
     },
     {
       "topic": "order_split",
       "nature": "Steady",
-      "text": "Halve the line. Move."
+      "text": "Half with me."
     },
     {
       "topic": "order_rebound_echo",
       "nature": "",
-      "text": "Heard it. Pass it down."
+      "text": "Heard. Pass it."
     },
     {
       "topic": "order_rebound_echo",
       "nature": "",
-      "text": "Down the line. Move."
+      "text": "You heard. Move."
     },
     {
       "topic": "order_rebound_echo",
       "nature": "",
-      "text": "Aye, you heard the banner."
+      "text": "Aye!"
     },
     {
       "topic": "order_rebound_echo",
       "nature": "",
-      "text": "Pass the word. Moving now."
+      "text": "Passing it on!"
     },
     {
       "topic": "form_wall",
       "nature": "",
-      "text": "Lock shields! Make a wall!"
+      "text": "Lock shields!"
     },
     {
       "topic": "form_wall",
       "nature": "Steady",
-      "text": "Rim to rim. Nothing gets through."
+      "text": "Rim over rim."
     },
     {
       "topic": "form_wall",
       "nature": "Grim",
-      "text": "Shield wall. Lean into it."
+      "text": "Lean in. Lean!"
     },
     {
       "topic": "form_square",
       "nature": "",
-      "text": "Form square! Faces out!"
+      "text": "Square! Faces out!"
     },
     {
       "topic": "form_square",
       "nature": "Steady",
-      "text": "Close the box. Watch all sides."
+      "text": "Close it. All sides."
     },
     {
       "topic": "form_square",
       "nature": "Grim",
-      "text": "Square up. Keep the horse out."
+      "text": "Backs together!"
     },
     {
       "topic": "form_wedge",
       "nature": "",
-      "text": "Form the wedge! Drive straight through!"
+      "text": "Wedge!"
     },
     {
       "topic": "form_wedge",
       "nature": "Bold",
-      "text": "Point forward! Split their line!"
+      "text": "Narrow up! In!"
     },
     {
       "topic": "form_wedge",
       "nature": "Proud",
-      "text": "Boar's head! Punch a hole!"
+      "text": "Point them through!"
     },
     {
       "topic": "form_loose",
       "nature": "",
-      "text": "Open ranks. Give the arrows room."
+      "text": "Spread out!"
     },
     {
       "topic": "form_loose",
       "nature": "Steady",
-      "text": "Spread out. Don't bunch up."
+      "text": "Arm's length. More."
     },
     {
       "topic": "form_line",
       "nature": "",
-      "text": "Dress the line. Even front."
+      "text": "Line!"
     },
     {
       "topic": "form_line",
       "nature": "Steady",
-      "text": "Back to line. Shoulders squared."
+      "text": "Even it up."
     },
     {
       "topic": "brace_call",
       "nature": "",
-      "text": "Horse! Spears up, brace!"
+      "text": "Horse! Brace!"
     },
     {
       "topic": "brace_call",
       "nature": "",
-      "text": "Cavalry incoming! Set your pikes!"
+      "text": "Riders! Spears!"
     },
     {
       "topic": "brace_call",
       "nature": "",
-      "text": "Brace! Plant the butt, hold steady!"
+      "text": "Butts down! Now!"
     },
     {
       "topic": "brace_call",
       "nature": "Steady",
-      "text": "Steady, lads. Take them on the points."
+      "text": "Wait for them, lads."
     },
     {
       "topic": "brace_call",
       "nature": "Bold",
-      "text": "Let them ride onto our iron! Brace!"
+      "text": "Come on then, ride!"
     },
     {
       "topic": "brace_call",
       "nature": "Grim",
-      "text": "Dig in. Stop the horse cold."
+      "text": "Dig in!"
     },
     {
       "topic": "brace_hit",
       "nature": "",
-      "text": "Stopped them cold! Hold the points!"
+      "text": "Stopped them!"
     },
     {
       "topic": "brace_hit",
       "nature": "",
-      "text": "Horse down! Keep the spears low!"
+      "text": "Horse down!"
     },
     {
       "topic": "brace_hit",
       "nature": "Bold",
-      "text": "Broke their charge! Press them!"
+      "text": "Now! Finish them!"
     },
     {
       "topic": "rally_answer",
       "nature": "",
-      "text": "With the captain! Stand fast!"
+      "text": "Captain's here! Stand!"
     },
     {
       "topic": "rally_answer",
       "nature": "Bold",
-      "text": "Turn back! For the captain!"
+      "text": "Turn round! Back!"
     },
     {
       "topic": "rally_answer",
       "nature": "Steady",
-      "text": "Hold. The banner still flies."
+      "text": "Banner's up. Stay."
     },
     {
       "topic": "rally_answer",
       "nature": "Grim",
-      "text": "We hold. No step back."
+      "text": "Fine. We stay."
     },
     {
       "topic": "flank_warn",
       "nature": "",
-      "text": "Flank! Wheel the line!"
+      "text": "Our side! Turn!"
     },
     {
       "topic": "flank_warn",
       "nature": "",
-      "text": "They're on our flank! Turn shields!"
+      "text": "They're round us!"
     },
     {
       "topic": "flank_warn",
       "nature": "Steady",
-      "text": "Watch the wing! Close the gap!"
+      "text": "Watch that end!"
     },
     {
       "topic": "waver_hold",
       "nature": "",
-      "text": "Hold your nerve! Don't run!"
+      "text": "Don't run!"
     },
     {
       "topic": "waver_hold",
       "nature": "Grim",
-      "text": "Stand. Running gets you cut down."
+      "text": "Run and you're dead."
     },
     {
       "topic": "waver_hold",
       "nature": "Steady",
-      "text": "Close the line. Stay together."
+      "text": "Look at me. Stay."
     },
     {
       "topic": "arrows_out",
       "nature": "",
-      "text": "Quivers dry! Draw steel!"
+      "text": "Out of arrows!"
     },
     {
       "topic": "arrows_out",
       "nature": "Grim",
-      "text": "Last shaft gone. Blades out."
+      "text": "That's the last. Knives."
     },
     {
       "topic": "volley_call",
       "nature": "",
-      "text": "Draw. Loose!"
+      "text": "Loose!"
     },
     {
       "topic": "volley_call",
       "nature": "",
-      "text": "Volley! Rain on them!"
+      "text": "Volley!"
     },
     {
       "topic": "volley_call",
       "nature": "Steady",
-      "text": "High arc. Let fly."
+      "text": "Up high. Now!"
     },
     {
       "topic": "clash_cry",
       "nature": "",
-      "text": "Here they come! Shields up!"
+      "text": "Here they come!"
     },
     {
       "topic": "clash_cry",
       "nature": "Bold",
-      "text": "Into them! Give no ground!"
+      "text": "Get into them!"
     },
     {
       "topic": "clash_cry",
       "nature": "Grim",
-      "text": "Steel meets steel. Hold!"
+      "text": "Here it is."
     },
     {
       "topic": "victory_cheer",
       "nature": "",
-      "text": "They break! Ride them down!"
+      "text": "They're running!"
     },
     {
       "topic": "victory_cheer",
       "nature": "Bold",
-      "text": "The field is ours! Huzzah!"
+      "text": "It's ours! Ours!"
     },
     {
       "topic": "victory_cheer",
       "nature": "Merry",
-      "text": "They're running! Run them off!"
+      "text": "Look at them go!"
     },
     {
       "topic": "foe_brace",
       "nature": "",
-      "text": "Horse! Set spears!"
+      "text": "Horse!"
     },
     {
       "topic": "foe_brace",
       "nature": "",
-      "text": "Brace the front! Take them!"
+      "text": "Riders, front!"
     },
     {
       "topic": "foe_charge",
       "nature": "",
-      "text": "Onward! Smash their line!"
+      "text": "At them!"
     },
     {
       "topic": "foe_charge",
       "nature": "",
-      "text": "Charge! Take their banner!"
+      "text": "Take their banner!"
     },
     {
       "topic": "foe_taunt",
       "nature": "",
-      "text": "Show me that steel, captain!"
+      "text": "Come here, captain!"
     },
     {
       "topic": "foe_taunt",
       "nature": "Proud",
-      "text": "Step forward! Let both hosts watch!"
+      "text": "Both hosts are watching!"
     },
     {
       "topic": "foe_taunt",
       "nature": "Grim",
-      "text": "Your banner falls today."
+      "text": "I want that banner."
     },
     {
       "topic": "foe_taunt",
       "nature": "Bold",
-      "text": "Come then. Let's see what you're made of."
+      "text": "Is that all of you?"
     },
     {
       "topic": "foe_grudge_taunt",
       "nature": "",
-      "text": "No quarter today. Only iron."
+      "text": "Not today you don't walk away."
     },
     {
       "topic": "foe_grudge_taunt",
       "nature": "",
-      "text": "I have waited for this field, captain!"
+      "text": "I have waited for you, captain!"
     },
     {
       "topic": "foe_grudge_taunt",
       "nature": "",
-      "text": "We settle our debt in steel!"
+      "text": "You know what you owe."
     },
     {
       "topic": "man_rally",
       "nature": "",
-      "text": "The captain is with us! Hold!"
+      "text": "Captain's with us!"
     },
     {
       "topic": "man_rally",
       "nature": "Bold",
-      "text": "Captain's here! Push them back!"
+      "text": "Captain! Now push!"
     },
     {
       "topic": "man_rally",
       "nature": "Steady",
-      "text": "Close on the banner. We're fine."
+      "text": "We're all right now."
     },
     {
       "topic": "man_rally",
       "nature": "Merry",
-      "text": "Good timing, captain!"
+      "text": "Took your time, captain!"
     },
     {
       "topic": "man_brother_reply",
       "nature": "",
-      "text": "Right beside you, {other}!"
+      "text": "Right here, {other}!"
     },
     {
       "topic": "man_brother_reply",
       "nature": "Bold",
-      "text": "Save one for me, {other}!"
+      "text": "Leave me one, {other}!"
     },
     {
       "topic": "man_brother_reply",
       "nature": "Grim",
-      "text": "Keep your guard up, {other}."
+      "text": "Guard up, {other}."
     },
     {
       "topic": "man_brother_reply",
       "nature": "Merry",
-      "text": "Always showing off, {other}!"
+      "text": "Show-off, {other}!"
     },
     {
       "topic": "order_hold",
       "culture": "azure",
-      "text": "For the Crown! Hold the line!"
+      "text": "Stand, lads! This is ours!"
     },
     {
       "topic": "order_hold",
       "culture": "azure",
-      "text": "Shields locked, yeomen! Stand fast!"
+      "text": "Think of home. Stand."
     },
     {
       "topic": "order_charge",
       "culture": "azure",
-      "text": "For Brevon! Break their line!"
+      "text": "For the Crown!"
     },
     {
       "topic": "order_charge",
       "culture": "azure",
-      "text": "Iron forward! Drive them back!"
+      "text": "Off our field! Go!"
     },
     {
       "topic": "order_reckless",
       "culture": "azure",
-      "text": "No quarter! Ride over them!"
+      "text": "Finish it, lads!"
     },
     {
       "topic": "order_follow",
       "culture": "azure",
-      "text": "Close on the banner, lads!"
+      "text": "Stick with the captain, lads."
     },
     {
       "topic": "order_advance",
       "culture": "azure",
-      "text": "Steady, yeomen. Step forward."
+      "text": "Forward, all together now."
     },
     {
       "topic": "order_fallback",
       "culture": "azure",
-      "text": "Give ground in order! Shields front!"
+      "text": "Back steady. No heroes."
     },
     {
       "topic": "order_move",
       "culture": "azure",
-      "text": "Dress on the mark, lads."
+      "text": "Over there, lads."
     },
     {
       "topic": "order_form_here",
       "culture": "azure",
-      "text": "Form on the captain! Iron front!"
+      "text": "Fall in on the captain!"
     },
     {
       "topic": "order_fire",
       "culture": "azure",
-      "text": "Span and loose! Fire at will!"
+      "text": "Bows! Give it them!"
     },
     {
       "topic": "order_hold_fire",
       "culture": "azure",
-      "text": "Hold your bolts. Wait the word."
+      "text": "Stop! Those cost money."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "azure",
-      "text": "Aye. Pass it down the line."
+      "text": "Right you are."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "azure",
-      "text": "Heard the horn. Move, lads."
+      "text": "Aye, moving."
     },
     {
       "topic": "form_wall",
       "culture": "azure",
-      "text": "Iron wall! Lock shields tight!"
+      "text": "Shields, same as drill!"
     },
     {
       "topic": "form_square",
       "culture": "azure",
-      "text": "Form square! Bills to every side!"
+      "text": "Square, like drill!"
     },
     {
       "topic": "form_wedge",
       "culture": "azure",
-      "text": "Crown wedge! Drive through them!"
+      "text": "Behind me, in a point!"
     },
     {
       "topic": "form_loose",
       "culture": "azure",
-      "text": "Open ranks. Mind the bolts."
+      "text": "Don't crowd each other."
     },
     {
       "topic": "form_line",
       "culture": "azure",
-      "text": "Dress the line. Two deep."
+      "text": "Two deep. You know it."
     },
     {
       "topic": "brace_call",
       "culture": "azure",
-      "text": "Horse! Bills and pikes, brace!"
+      "text": "Horse! Bills up!"
     },
     {
       "topic": "brace_call",
       "culture": "azure",
-      "text": "Cavalry! Plant butts and hold!"
+      "text": "They're only horses! Stand!"
     },
     {
       "topic": "brace_hit",
       "culture": "azure",
-      "text": "Stopped their horse! Keep the points low!"
+      "text": "Told you! Only horses!"
     },
     {
       "topic": "rally_answer",
       "culture": "azure",
-      "text": "For the Crown! We hold!"
+      "text": "Right. Back we go."
     },
     {
       "topic": "flank_warn",
       "culture": "azure",
-      "text": "Flank! Wheel the bills!"
+      "text": "Mind the end, lads!"
     },
     {
       "topic": "waver_hold",
       "culture": "azure",
-      "text": "Stand, yeomen! Don't shame the banner!"
+      "text": "Your village will hear! Stay!"
     },
     {
       "topic": "volley_call",
       "culture": "azure",
-      "text": "Aim steady. Loose!"
+      "text": "Together... loose!"
     },
     {
       "topic": "clash_cry",
       "culture": "azure",
-      "text": "Here they come! Brevon stands!"
+      "text": "Here's our wages!"
     },
     {
       "topic": "victory_cheer",
       "culture": "azure",
-      "text": "They break! Ride them down for Brevon!"
+      "text": "That's done it! Home soon!"
     },
     {
       "topic": "foe_brace",
       "culture": "azure",
-      "text": "Horse! Bills up, hold fast!"
+      "text": "Bills up, horse coming!"
     },
     {
       "topic": "foe_charge",
       "culture": "azure",
-      "text": "For the Crown! Forward!"
+      "text": "For the Crown!"
     },
     {
       "topic": "order_hold",
       "culture": "northern",
-      "text": "Shield-wall, karls! Root like oak!"
+      "text": "Your father held. Hold!"
     },
     {
       "topic": "order_hold",
       "culture": "northern",
-      "text": "By iron and frost, we stand!"
+      "text": "Die here or drink after."
     },
     {
       "topic": "order_charge",
       "culture": "northern",
-      "text": "Axes high! Break their shield-wall!"
+      "text": "Earn your name!"
     },
     {
       "topic": "order_charge",
       "culture": "northern",
-      "text": "For the hearth! Cut them down!"
+      "text": "First blood buys the ale!"
     },
     {
       "topic": "order_reckless",
       "culture": "northern",
-      "text": "To the ice with them! Charge!"
+      "text": "Let them sing about this!"
     },
     {
       "topic": "order_follow",
       "culture": "northern",
-      "text": "With the jarl! Keep stride!"
+      "text": "After the jarl!"
     },
     {
       "topic": "order_advance",
       "culture": "northern",
-      "text": "Step in, brothers! Push them back!"
+      "text": "Push, cousins!"
     },
     {
       "topic": "order_fallback",
       "culture": "northern",
-      "text": "Back slow, karls. Face the steel."
+      "text": "Back. This is not running."
     },
     {
       "topic": "order_move",
       "culture": "northern",
-      "text": "Shift the wall. Move, karls."
+      "text": "Up. Over there."
     },
     {
       "topic": "order_form_here",
       "culture": "northern",
-      "text": "Hearth-guard! Form on the banner!"
+      "text": "To me, kin!"
     },
     {
       "topic": "order_fire",
       "culture": "northern",
-      "text": "Hunt them down! Loose at will!"
+      "text": "Shoot! Count your own!"
     },
     {
       "topic": "order_hold_fire",
       "culture": "northern",
-      "text": "Hold your shafts. Save the iron."
+      "text": "Enough. Leave some for me."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "northern",
-      "text": "Heard it, brothers. Move."
+      "text": "Aye, heard you."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "northern",
-      "text": "Pass the word down! Move!"
+      "text": "Moving, moving."
     },
     {
       "topic": "form_wall",
       "culture": "northern",
-      "text": "Rim to rim! Make the shield-wall!"
+      "text": "Shield-wall! Shoulder your brother!"
     },
     {
       "topic": "form_square",
       "culture": "northern",
-      "text": "Ring of oak! Watch every side!"
+      "text": "Backs to your kin!"
     },
     {
       "topic": "form_wedge",
       "culture": "northern",
-      "text": "Boar-snout! Split their line!"
+      "text": "Boar-snout! Biggest in front!"
     },
     {
       "topic": "form_loose",
       "culture": "northern",
-      "text": "Open out, hunters. Don't bunch."
+      "text": "Give a man swinging room."
     },
     {
       "topic": "form_line",
       "culture": "northern",
-      "text": "Dress the line, karls."
+      "text": "Straighten up, you lot."
     },
     {
       "topic": "brace_call",
       "culture": "northern",
-      "text": "Horse! Ash-shafts down, brace!"
+      "text": "Horse! Stand or be sung ugly!"
     },
     {
       "topic": "brace_call",
       "culture": "northern",
-      "text": "Riders coming! Set your glaives!"
+      "text": "Riders! Spears, cousin!"
     },
     {
       "topic": "brace_hit",
       "culture": "northern",
-      "text": "Gutted their charge! Hold the wood!"
+      "text": "Horse meat tonight!"
     },
     {
       "topic": "rally_answer",
       "culture": "northern",
-      "text": "For hearth and iron! Stand!"
+      "text": "Back! Before anyone saw!"
     },
     {
       "topic": "flank_warn",
       "culture": "northern",
-      "text": "Wolves on our flank! Turn shields!"
+      "text": "Behind your brother! Turn!"
     },
     {
       "topic": "waver_hold",
       "culture": "northern",
-      "text": "No coward dies warm! Stand fast!"
+      "text": "Run, and who takes you in?"
     },
     {
       "topic": "volley_call",
       "culture": "northern",
-      "text": "Draw deep. Let fly!"
+      "text": "Loose! Make it hurt!"
     },
     {
       "topic": "clash_cry",
       "culture": "northern",
-      "text": "Iron meets iron! Skar stands!"
+      "text": "Now we see who's who!"
     },
     {
       "topic": "victory_cheer",
       "culture": "northern",
-      "text": "They flee! Send them to the ice!"
+      "text": "Look at their backs!"
     },
     {
       "topic": "foe_brace",
       "culture": "northern",
-      "text": "Horse! Set spears, karls!"
+      "text": "Spears, here's horse!"
     },
     {
       "topic": "foe_charge",
       "culture": "northern",
-      "text": "Axes out! Tear them down!"
+      "text": "Take their heads!"
     },
     {
       "topic": "order_hold",
       "culture": "crimson",
-      "text": "For the Compact! Dress the pikes!"
+      "text": "Hold, and look proud doing it!"
     },
     {
       "topic": "order_hold",
       "culture": "crimson",
-      "text": "Stand proud! Let them test our steel!"
+      "text": "Let them see who we are!"
     },
     {
       "topic": "order_charge",
       "culture": "crimson",
-      "text": "Red banners forward! Carve them!"
+      "text": "Show them Vespra!"
     },
     {
       "topic": "order_charge",
       "culture": "crimson",
-      "text": "Show them Vespra's edge! Charge!"
+      "text": "Make it worth painting!"
     },
     {
       "topic": "order_reckless",
       "culture": "crimson",
-      "text": "Two hands on the hilt. Cut through!"
+      "text": "No prisoners, no manners!"
     },
     {
       "topic": "order_follow",
       "culture": "crimson",
-      "text": "With the banner! Keep clean order!"
+      "text": "With the captain. Smartly."
     },
     {
       "topic": "order_advance",
       "culture": "crimson",
-      "text": "Forward! Keep the halberds level!"
+      "text": "Forward, in good order!"
     },
     {
       "topic": "order_fallback",
       "culture": "crimson",
-      "text": "Yield a pace! Keep your guard!"
+      "text": "Back, with some dignity!"
     },
     {
       "topic": "order_move",
       "culture": "crimson",
-      "text": "Wheel to the mark. Dress clean."
+      "text": "Over there. Neatly."
     },
     {
       "topic": "order_form_here",
       "culture": "crimson",
-      "text": "Rally on the crimson! Form up!"
+      "text": "On the captain! Dress well!"
     },
     {
       "topic": "order_fire",
       "culture": "crimson",
-      "text": "Longbows up! Darken the sky!"
+      "text": "Shoot! Show your skill!"
     },
     {
       "topic": "order_hold_fire",
       "culture": "crimson",
-      "text": "Hold the string. Wait the signal."
+      "text": "Stop. We're not wasteful."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "crimson",
-      "text": "Word passed. Move with pride."
+      "text": "Naturally."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "crimson",
-      "text": "For the Compact. Moving."
+      "text": "At once."
     },
     {
       "topic": "form_wall",
       "culture": "crimson",
-      "text": "Lock the front! Steel and shield!"
+      "text": "Close it! No gaps in ours!"
     },
     {
       "topic": "form_square",
       "culture": "crimson",
-      "text": "Civic square! Halberds all around!"
+      "text": "Square! A proper one!"
     },
     {
       "topic": "form_wedge",
       "culture": "crimson",
-      "text": "Point of steel! Drive straight in!"
+      "text": "Point! The best men first!"
     },
     {
       "topic": "form_loose",
       "culture": "crimson",
-      "text": "Open the files. Room to swing."
+      "text": "Room, please. Mind my sleeve."
     },
     {
       "topic": "form_line",
       "culture": "crimson",
-      "text": "Dress the ranks. Clean front."
+      "text": "Straight! People are looking."
     },
     {
       "topic": "brace_call",
       "culture": "crimson",
-      "text": "Horse! Halberds low, brace!"
+      "text": "Horse! Halberds down!"
     },
     {
       "topic": "brace_call",
       "culture": "crimson",
-      "text": "Cavalry! Set the pikes, take them!"
+      "text": "Let their fine horses find out!"
     },
     {
       "topic": "brace_hit",
       "culture": "crimson",
-      "text": "Unhorsed! Keep the halberds steady!"
+      "text": "So much for their breeding!"
     },
     {
       "topic": "rally_answer",
       "culture": "crimson",
-      "text": "Vespra never yields! Hold!"
+      "text": "We'd never hear the end of it!"
     },
     {
       "topic": "flank_warn",
       "culture": "crimson",
-      "text": "Flank exposed! Wheel the halberds!"
+      "text": "Rude! They're round the side!"
     },
     {
       "topic": "waver_hold",
       "culture": "crimson",
-      "text": "Hold your pride! Stand your ground!"
+      "text": "Vespra men don't run! Not in public!"
     },
     {
       "topic": "volley_call",
       "culture": "crimson",
-      "text": "Draw. Loose for Vespra!"
+      "text": "Loose, and do it well!"
     },
     {
       "topic": "clash_cry",
       "culture": "crimson",
-      "text": "Blades up! Let them taste steel!"
+      "text": "Let's teach them!"
     },
     {
       "topic": "victory_cheer",
       "culture": "crimson",
-      "text": "They break! The field belongs to Vespra!"
+      "text": "As anyone could have told them!"
     },
     {
       "topic": "foe_brace",
       "culture": "crimson",
-      "text": "Horse! Halberds down, brace!"
+      "text": "Halberds! Horse!"
     },
     {
       "topic": "foe_charge",
       "culture": "crimson",
-      "text": "Red banners! Forward!"
+      "text": "Forward, Vespra!"
     },
     {
       "topic": "order_hold",
       "culture": "southern",
-      "text": "By the Sun, hold this ground."
+      "text": "Patience. Hold here."
     },
     {
       "topic": "order_hold",
       "culture": "southern",
-      "text": "Stand like rock! Hold the ground!"
+      "text": "Let them tire. Stand."
     },
     {
       "topic": "order_charge",
       "culture": "southern",
-      "text": "Like the desert wind! Charge!"
+      "text": "Now! We've waited enough!"
     },
     {
       "topic": "order_charge",
       "culture": "southern",
-      "text": "Under the noon sun, strike!"
+      "text": "Go, and God with you!"
     },
     {
       "topic": "order_reckless",
       "culture": "southern",
-      "text": "Mercy is spent! Cut them down!"
+      "text": "No more courtesy!"
     },
     {
       "topic": "order_follow",
       "culture": "southern",
-      "text": "Follow the banner! Swift as wind!"
+      "text": "With the captain, friends."
     },
     {
       "topic": "order_advance",
       "culture": "southern",
-      "text": "Press forward! Take that ground!"
+      "text": "Forward, without hurry."
     },
     {
       "topic": "order_fallback",
       "culture": "southern",
-      "text": "Draw back like the tide! Shields up!"
+      "text": "Back. We choose the ground."
     },
     {
       "topic": "order_move",
       "culture": "southern",
-      "text": "Shift the line. Quick feet."
+      "text": "Move, if you would."
     },
     {
       "topic": "order_form_here",
       "culture": "southern",
-      "text": "Gather on the captain! Close ranks!"
+      "text": "Gather here, friends!"
     },
     {
       "topic": "order_fire",
       "culture": "southern",
-      "text": "Loose like hail! Pick your marks!"
+      "text": "Shoot. Take your time."
     },
     {
       "topic": "order_hold_fire",
       "culture": "southern",
-      "text": "Hold your javelins. Wait the call."
+      "text": "Enough. Waste is shameful."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "southern",
-      "text": "By the Sun. Pass the word."
+      "text": "As you say."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "southern",
-      "text": "Heard it. Moving swift."
+      "text": "It is heard."
     },
     {
       "topic": "form_wall",
       "culture": "southern",
-      "text": "Shields tight! A wall of bronze!"
+      "text": "Close, brother to brother!"
     },
     {
       "topic": "form_square",
       "culture": "southern",
-      "text": "Close the square! Spears to every wind!"
+      "text": "Square. Leave no door."
     },
     {
       "topic": "form_wedge",
       "culture": "southern",
-      "text": "Spearhead! Pierce their center!"
+      "text": "One point! Follow it!"
     },
     {
       "topic": "form_loose",
       "culture": "southern",
-      "text": "Open the ranks! Give each other room!"
+      "text": "Give each other room!"
     },
     {
       "topic": "form_line",
       "culture": "southern",
-      "text": "Even line. Face the foe."
+      "text": "A straight line, friends."
     },
     {
       "topic": "brace_call",
       "culture": "southern",
-      "text": "Riders! Plant spears in the sand, brace!"
+      "text": "Horse! Wait... wait... brace!"
     },
     {
       "topic": "brace_call",
       "culture": "southern",
-      "text": "Horse incoming! Lower spears, hold!"
+      "text": "Let them come to the spears!"
     },
     {
       "topic": "brace_hit",
       "culture": "southern",
-      "text": "Their charge breaks on our spears!"
+      "text": "They were in too great a hurry!"
     },
     {
       "topic": "rally_answer",
       "culture": "southern",
-      "text": "Under the Sun, we do not break!"
+      "text": "We turn! We turn!"
     },
     {
       "topic": "flank_warn",
       "culture": "southern",
-      "text": "They turn our flank! Wheel spears!"
+      "text": "Guard your side, friends!"
     },
     {
       "topic": "waver_hold",
       "culture": "southern",
-      "text": "Steady! Honour lives in the stand!"
+      "text": "Breathe. Stay. It will pass."
     },
     {
       "topic": "volley_call",
       "culture": "southern",
-      "text": "High arc. Rain upon them!"
+      "text": "Draw... and loose."
     },
     {
       "topic": "clash_cry",
       "culture": "southern",
-      "text": "Steel shines at noon! Meet them!"
+      "text": "Receive them!"
     },
     {
       "topic": "victory_cheer",
       "culture": "southern",
-      "text": "They scatter like dust! Run them down!"
+      "text": "It is given! The field is given!"
     },
     {
       "topic": "foe_brace",
       "culture": "southern",
-      "text": "Horse! Plant spears, brace!"
+      "text": "Spears! Horse comes!"
     },
     {
       "topic": "foe_charge",
       "culture": "southern",
-      "text": "For Qadir! Sweep them away!"
+      "text": "Now, for Qadir!"
     },
     {
       "topic": "order_hold",
       "culture": "steppe",
-      "text": "Hold the grass! Let them come!"
+      "text": "Stop! Yes, stop!"
     },
     {
       "topic": "order_hold",
       "culture": "steppe",
-      "text": "Under the open sky, stand."
+      "text": "Hate it, but stand."
     },
     {
       "topic": "order_charge",
       "culture": "steppe",
-      "text": "Drums beat! Ride them down!"
+      "text": "At last! Ride!"
     },
     {
       "topic": "order_charge",
       "culture": "steppe",
-      "text": "Like wolves on the herd! Charge!"
+      "text": "Run them like calves!"
     },
     {
       "topic": "order_reckless",
       "culture": "steppe",
-      "text": "Loose reins! Trample them all!"
+      "text": "Reins loose! All of it!"
     },
     {
       "topic": "order_follow",
       "culture": "steppe",
-      "text": "Ride on the banner! Keep close!"
+      "text": "On the captain's tail!"
     },
     {
       "topic": "order_advance",
       "culture": "steppe",
-      "text": "Push up! Claim the ridge!"
+      "text": "Up, before I fall asleep!"
     },
     {
       "topic": "order_fallback",
       "culture": "steppe",
-      "text": "Wheel back! Draw them out!"
+      "text": "Away! Make them chase!"
     },
     {
       "topic": "order_move",
       "culture": "steppe",
-      "text": "Shift like wind. To the mark."
+      "text": "Hup. Over there."
     },
     {
       "topic": "order_form_here",
       "culture": "steppe",
-      "text": "Gather to the banner! Close up!"
+      "text": "To me! Bunch up!"
     },
     {
       "topic": "order_fire",
       "culture": "steppe",
-      "text": "Draw and loose! Circle them like hawks!"
+      "text": "Shoot and don't stop moving!"
     },
     {
       "topic": "order_hold_fire",
       "culture": "steppe",
-      "text": "Save your arrows. Wait the drum."
+      "text": "Save them. Far to ride."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "steppe",
-      "text": "The drum speaks. Pass it on."
+      "text": "Yes, yes. Going."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "steppe",
-      "text": "Heard it, brothers. Riding."
+      "text": "Heard it. Hup!"
     },
     {
       "topic": "form_wall",
       "culture": "steppe",
-      "text": "Close shields! Hold the line!"
+      "text": "Shields in, knees touching!"
     },
     {
       "topic": "form_square",
       "culture": "steppe",
-      "text": "Circle tight! Watch all four winds!"
+      "text": "Ring! Rumps to the middle!"
     },
     {
       "topic": "form_wedge",
       "culture": "steppe",
-      "text": "Hawk's beak! Tear through them!"
+      "text": "Arrowhead! Fastest up front!"
     },
     {
       "topic": "form_loose",
       "culture": "steppe",
-      "text": "Spread wide like the steppe."
+      "text": "Spread! Wider! Good."
     },
     {
       "topic": "form_line",
       "culture": "steppe",
-      "text": "Dress the banner. Even front."
+      "text": "Noses level!"
     },
     {
       "topic": "brace_call",
       "culture": "steppe",
-      "text": "Horse! Set spears, brothers, brace!"
+      "text": "Horse! Their horses, brace!"
     },
     {
       "topic": "brace_call",
       "culture": "steppe",
-      "text": "Riders coming! Dig heels and brace!"
+      "text": "Riders! Show them the spears!"
     },
     {
       "topic": "brace_hit",
       "culture": "steppe",
-      "text": "Took their riders down! Hold!"
+      "text": "They ride like farmers!"
     },
     {
       "topic": "rally_answer",
       "culture": "steppe",
-      "text": "The banner rides! Turn back!"
+      "text": "Wheel round! Not done!"
     },
     {
       "topic": "flank_warn",
       "culture": "steppe",
-      "text": "Watch the wing! Wheel to meet them!"
+      "text": "Beside you! Look!"
     },
     {
       "topic": "waver_hold",
       "culture": "steppe",
-      "text": "Stay in the saddle. Stand, brothers."
+      "text": "Run later! Stay now!"
     },
     {
       "topic": "volley_call",
       "culture": "steppe",
-      "text": "Sting them. Loose!"
+      "text": "Loose!"
     },
     {
       "topic": "clash_cry",
       "culture": "steppe",
-      "text": "Under the open sky! Into them!"
+      "text": "Hup! Into them!"
     },
     {
       "topic": "victory_cheer",
       "culture": "steppe",
-      "text": "They run like sheep! Hunt them down!"
+      "text": "Chase them to their mothers!"
     },
     {
       "topic": "foe_brace",
       "culture": "steppe",
-      "text": "Riders! Spears out, brace!"
+      "text": "Riders! Spears!"
     },
     {
       "topic": "foe_charge",
       "culture": "steppe",
-      "text": "Drums beat! Sweep their line!"
+      "text": "Ride over them!"
     },
     {
       "topic": "order_hold",
       "culture": "league",
-      "text": "Earn your silver! Hold the line!"
+      "text": "Paid to stand. Stand!"
     },
     {
       "topic": "order_hold",
       "culture": "league",
-      "text": "Contract holds. No step back."
+      "text": "No holding, no silver."
     },
     {
       "topic": "order_charge",
       "culture": "league",
-      "text": "Pikes forward! Break them!"
+      "text": "Go! Quick work, early supper!"
     },
     {
       "topic": "order_charge",
       "culture": "league",
-      "text": "Push them off! Double pay for victory!"
+      "text": "There's a bonus in it!"
     },
     {
       "topic": "order_reckless",
       "culture": "league",
-      "text": "All in! Finish the job now!"
+      "text": "Hang the expense!"
     },
     {
       "topic": "order_follow",
       "culture": "league",
-      "text": "Stay on the captain! Keep formation!"
+      "text": "Follow whoever's paying!"
     },
     {
       "topic": "order_advance",
       "culture": "league",
-      "text": "March up! Keep the pikes dressed!"
+      "text": "Forward. Earn it."
     },
     {
       "topic": "order_fallback",
       "culture": "league",
-      "text": "Orderly pull-back! Keep your pavises up!"
+      "text": "Back! Dead men draw nothing!"
     },
     {
       "topic": "order_move",
       "culture": "league",
-      "text": "Shift to the mark. Smartly now."
+      "text": "Shift. Same pay either end."
     },
     {
       "topic": "order_form_here",
       "culture": "league",
-      "text": "Dress on the captain! Close ranks!"
+      "text": "On the paymaster! Form!"
     },
     {
       "topic": "order_fire",
       "culture": "league",
-      "text": "Wind crossbows. Loose at will."
+      "text": "Shoot! It's on the account!"
     },
     {
       "topic": "order_hold_fire",
       "culture": "league",
-      "text": "Hold your bolts. Bolts cost coin."
+      "text": "Stop! Bolts cost coin!"
     },
     {
       "topic": "order_rebound_echo",
       "culture": "league",
-      "text": "Copy the banner. Pass it down."
+      "text": "Noted."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "league",
-      "text": "Paid to move. Shift it, lads."
+      "text": "Moving, it's your money."
     },
     {
       "topic": "form_wall",
       "culture": "league",
-      "text": "Pavises up! Lock the front!"
+      "text": "Pavises up! Don't scratch them!"
     },
     {
       "topic": "form_square",
       "culture": "league",
-      "text": "Pike square! Points to every side!"
+      "text": "Square! Guard the pay chest!"
     },
     {
       "topic": "form_wedge",
       "culture": "league",
-      "text": "Form the wedge! Punch their line!"
+      "text": "Wedge! In and out!"
     },
     {
       "topic": "form_loose",
       "culture": "league",
-      "text": "Open files. Don't give them a target."
+      "text": "Spread. Wounds aren't covered."
     },
     {
       "topic": "form_line",
       "culture": "league",
-      "text": "Dress the pikes. Straight line."
+      "text": "Straight, like the ledger."
     },
     {
       "topic": "brace_call",
       "culture": "league",
-      "text": "Horse! Charter pikes down, brace!"
+      "text": "Horse! Pikes down!"
     },
     {
       "topic": "brace_call",
       "culture": "league",
-      "text": "Cavalry! Plant the butt, earn your coin!"
+      "text": "Good horses! Try not to kill them!"
     },
     {
       "topic": "brace_hit",
       "culture": "league",
-      "text": "Stopped them dead! Keep the hedge up!"
+      "text": "Someone claim that saddle!"
     },
     {
       "topic": "rally_answer",
       "culture": "league",
-      "text": "Stand! We don't get paid if we run!"
+      "text": "Back, or forfeit your share!"
     },
     {
       "topic": "flank_warn",
       "culture": "league",
-      "text": "Flank! Wheel the pikes!"
+      "text": "Side! This wasn't agreed!"
     },
     {
       "topic": "waver_hold",
       "culture": "league",
-      "text": "Keep your nerve! Hold the charter!"
+      "text": "Run and you're docked!"
     },
     {
       "topic": "volley_call",
       "culture": "league",
-      "text": "Level bows. Loose!"
+      "text": "Loose. Make each one pay."
     },
     {
       "topic": "clash_cry",
       "culture": "league",
-      "text": "Here they come! Work the pikes!"
+      "text": "To work!"
     },
     {
       "topic": "victory_cheer",
       "culture": "league",
-      "text": "Contract paid in full! Run them off!"
+      "text": "Paid in full!"
     },
     {
       "topic": "foe_brace",
       "culture": "league",
-      "text": "Horse! Pikes down, brace!"
+      "text": "Pikes! Horse!"
     },
     {
       "topic": "foe_charge",
       "culture": "league",
-      "text": "Advance the pikes! Break them!"
+      "text": "Break them, collect after!"
     },
     {
       "topic": "order_hold",
       "culture": "order",
-      "text": "By our vow, stand fast."
+      "text": "We stand. We swore it."
     },
     {
       "topic": "order_hold",
       "culture": "order",
-      "text": "Hold the gate! Light endures!"
+      "text": "Hold. Nobody relieves us."
     },
     {
       "topic": "order_charge",
       "culture": "order",
-      "text": "For the Chapter! Smite them!"
+      "text": "Up, brothers. Finish this."
     },
     {
       "topic": "order_charge",
       "culture": "order",
-      "text": "In light and ash, forward!"
+      "text": "Forward. God judges."
     },
     {
       "topic": "order_reckless",
       "culture": "order",
-      "text": "Purge the field! No quarter!"
+      "text": "Spare nothing. Not yourselves."
     },
     {
       "topic": "order_follow",
       "culture": "order",
-      "text": "Follow the banner, brothers!"
+      "text": "Follow, brother."
     },
     {
       "topic": "order_advance",
       "culture": "order",
-      "text": "Step forward in faith! Steady!"
+      "text": "Forward, one step."
     },
     {
       "topic": "order_fallback",
       "culture": "order",
-      "text": "Yield ground in order! Keep the vow!"
+      "text": "Back. The vow comes too."
     },
     {
       "topic": "order_move",
       "culture": "order",
-      "text": "Dress to the mark, sworn brothers."
+      "text": "There, brothers."
     },
     {
       "topic": "order_form_here",
       "culture": "order",
-      "text": "Form on the captain! Keep the watch!"
+      "text": "To the captain. Close."
     },
     {
       "topic": "order_fire",
       "culture": "order",
-      "text": "Judgement from afar. Loose!"
+      "text": "Shoot. God forgive us."
     },
     {
       "topic": "order_hold_fire",
       "culture": "order",
-      "text": "Stay your bolts. Wait the word."
+      "text": "Stop. Enough."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "order",
-      "text": "By the vow. Pass the word."
+      "text": "So be it."
     },
     {
       "topic": "order_rebound_echo",
       "culture": "order",
-      "text": "Heard it, sworn brothers. Move."
+      "text": "Done, brother."
     },
     {
       "topic": "form_wall",
       "culture": "order",
-      "text": "Sworn brothers, lock shields."
+      "text": "Shields. Cover your neighbour first."
     },
     {
       "topic": "form_square",
       "culture": "order",
-      "text": "Form the chapter square! Stand all sides!"
+      "text": "Square. Wounded in the middle."
     },
     {
       "topic": "form_wedge",
       "culture": "order",
-      "text": "Spear of Tarn! Cleave their host!"
+      "text": "Seniors to the point."
     },
     {
       "topic": "form_loose",
       "culture": "order",
-      "text": "Open ranks, brothers. Mind the shafts."
+      "text": "Apart, brothers."
     },
     {
       "topic": "form_line",
       "culture": "order",
-      "text": "Dress the line. Unbroken."
+      "text": "Dress the line."
     },
     {
       "topic": "brace_call",
       "culture": "order",
-      "text": "Horse! Set spears in faith, brace!"
+      "text": "Horse. Kneel and brace!"
     },
     {
       "topic": "brace_call",
       "culture": "order",
-      "text": "Hold the pass! Lower points, brace!"
+      "text": "Take the shock, brothers!"
     },
     {
       "topic": "brace_hit",
       "culture": "order",
-      "text": "Their pride breaks on our steel!"
+      "text": "It held. Thank God."
     },
     {
       "topic": "rally_answer",
       "culture": "order",
-      "text": "The Chapter never breaks! Stand!"
+      "text": "We are still sworn!"
     },
     {
       "topic": "flank_warn",
       "culture": "order",
-      "text": "Flank threatened! Turn the wall, brothers!"
+      "text": "Beside us, brothers!"
     },
     {
       "topic": "waver_hold",
       "culture": "order",
-      "text": "Remember your vow! Do not flee!"
+      "text": "You swore! Stay!"
     },
     {
       "topic": "volley_call",
       "culture": "order",
-      "text": "Loose in unison!"
+      "text": "Loose."
     },
     {
       "topic": "clash_cry",
       "culture": "order",
-      "text": "Light endures! Meet their steel!"
+      "text": "Here is the work!"
     },
     {
       "topic": "victory_cheer",
       "culture": "order",
-      "text": "They break before the Chapter! Ride them down!"
+      "text": "It is over. Run them out."
     },
     {
       "topic": "foe_brace",
       "culture": "order",
-      "text": "Horse! Sworn spears, brace!"
+      "text": "Horse. Brace, brothers."
     },
     {
       "topic": "foe_charge",
       "culture": "order",
-      "text": "For Tarn! Break them!"
+      "text": "Forward. No mercy asked."
     },
     {
       "topic": "order_hold",

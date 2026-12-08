@@ -114,7 +114,7 @@ public sealed partial class Campaign
         if (Sites.Where(x => Vector2.Distance(x.Pos, s.Pos) < 90 * Map.Spread).OrderBy(x => Vector2.Distance(x.Pos, s.Pos)).Take(4).ToList() is { Count: > 0 } sites)
         {
             var site = rng.Pick(sites);
-            jobs.Add(() => Told(make("visitsite", site.Id, 90 + Far(site.Pos), $"Survey the {site.Name} and report back."), "survey"));
+            jobs.Add(() => Told(make("visitsite", site.Id, 90 + Far(site.Pos), $"Survey {(site.Name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? "" : "the ")}{site.Name} and report back."), "survey"));
         }
         if (WolfPacks.Where(w => Vector2.Distance(w.Pos, s.Pos) < 90 * Map.Spread).OrderBy(w => Vector2.Distance(w.Pos, s.Pos)).FirstOrDefault() is Party pack)
             jobs.Add(() => Told(make("clear", pack.Id, 100 + Rules.PerMan(Rules.Strength(pack) / 3), $"Hunt down the {pack.Name}."), "wolves"));
