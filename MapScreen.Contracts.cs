@@ -87,8 +87,8 @@ sealed partial class MapScreen
         var first = ready[0];
         WaxBlob(r.X + ui.U(18), r.Center.Y, ui.U(11), SealRed);
         C.WriteJob(first, s);
-        ui.TextFit($"{first.Patron.ToUpperInvariant()} IS WAITING: \"{first.Title.ToUpperInvariant()}\"" + (ready.Count > 1 ? $"  (+{ready.Count - 1} MORE)" : ""), r.X + ui.U(36), r.Center.Y - ui.U(4), r.Width - ui.U(240), Style.Text, 1);
-        if (ui.Gilded(new Rectangle(r.Right - ui.U(184), r.Y + ui.U(5), ui.U(178), r.Height - ui.U(10)), "CLAIM REWARD", $"{MathF.Max(0, first.Reward - first.AdvancePaid):0}"))
+        ui.TextFit($"{first.Patron.ToUpperInvariant()} IS WAITING: \"{first.Title.ToUpperInvariant()}\"" + (ready.Count > 1 ? $"  (+{ready.Count - 1} MORE)" : ""), r.X + ui.U(36), r.Center.Y - ui.U(4), r.Width - ui.U(276), Style.Text, 1);
+        if (ui.Gilded(new Rectangle(r.Right - ui.U(220), r.Y + ui.U(5), ui.U(214), r.Height - ui.U(10)), "CLAIM REWARD", $"{MathF.Max(0, first.Reward - first.AdvancePaid):0}"))
         {
             turningIn = first;
             lastTurnIn = null;
