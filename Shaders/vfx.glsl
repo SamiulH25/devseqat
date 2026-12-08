@@ -38,6 +38,8 @@ void main()
     vec2 uv = (floor(vUV / texel) + 0.5) * texel;
     float age = vData.x, seed = vData.y * 61.0, bright = vData.z;
     int kind = int(vData.w + 0.5);
+    float white = 1.0; // how much of its white a shape keeps
+    if (kind >= 32) { kind -= 32; white = 0.15; if (bright > 1.0) bright = 1.0 + (bright - 1.0) * 0.3; }
     float r = length(uv), ang = atan(uv.y, uv.x);
     vec3 col = vColor.rgb;
     float a = 0.0, cover = 0.0; // a = how much of the shape is here, cover = how much it hides what is behind
@@ -46,12 +48,12 @@ void main()
     {
         float h = max(0.0, 1.0 - r);
         a = h * h * 0.7 + smoothstep(0.35, 0.0, r) * 0.8;
-        col = mix(col, vec3(1.0), smoothstep(0.3, 0.0, r) * 0.75);
+        col = mix(col, vec3(1.0), (smoothstep(0.3, 0.0, r) * 0.75) * white);
     }
     else if (kind == 1) // spark: a streak along u with a bright head
     {
         a = max(0.0, 1.0 - abs(uv.y)) * smoothstep(-1.0, 0.4, uv.x) * smoothstep(1.0, 0.75, uv.x);
-        col = mix(col, vec3(1.0), smoothstep(0.2, 0.9, uv.x) * 0.8);
+        col = mix(col, vec3(1.0), (smoothstep(0.2, 0.9, uv.x) * 0.8) * white);
     }
     else if (kind == 2) // flame: a torn tongue that burns from white through its colour to deep red
     {
@@ -62,7 +64,7 @@ void main()
         float heat = shape + (n - 0.5) * 1.5 - age * 0.8;
         a = smoothstep(0.02, 0.18, heat);
         col = mix(col * vec3(0.55, 0.16, 0.06), col, smoothstep(0.1, 0.4, heat));
-        col = mix(col, vec3(1.0, 0.95, 0.65), smoothstep(0.45, 0.8, heat));
+        col = mix(col, vec3(1.0, 0.95, 0.65), (smoothstep(0.45, 0.8, heat)) * white);
         cover = a * 0.35;
     }
     else if (kind == 3) // smoke: a lumpy cloud, lit from above, eaten away as it ages
@@ -79,7 +81,7 @@ void main()
         float n = Fbm(vec2(ang * 5.0 + seed, Time * 2.0));
         float front = 0.9 + (n - 0.5) * 0.12;
         a = Band(r - front, 0.09) + smoothstep(0.35, front, r) * step(r, front) * 0.35 * n;
-        col = mix(col, vec3(1.0), Band(r - front, 0.04) * 0.6);
+        col = mix(col, vec3(1.0), (Band(r - front, 0.04) * 0.6) * white);
     }
     else if (kind == 5) // rune circle: rings, a star and a band of marks, drawn round as it is born
     {
@@ -96,20 +98,20 @@ void main()
         lines += Band(sin(ang * sides * 2.0 - Time * 0.5), 0.07) * step(0.55, r) * step(r, 0.82) * 0.7;
         float drawn = step(fract((ang + 3.14159) / 6.28318), clamp(age * 6.0, 0.0, 1.0));
         a = (min(lines, 1.0) + smoothstep(1.0, 0.0, r) * 0.1) * drawn * step(r, 1.0);
-        col = mix(col, vec3(1.0), min(lines, 1.0) * 0.25);
+        col = mix(col, vec3(1.0), (min(lines, 1.0) * 0.25) * white);
     }
     else if (kind == 6) // shaft of light: u across, v up, streaks running down it
     {
         float side = max(0.0, 1.0 - abs(uv.x));
         float streak = Fbm(vec2(uv.x * 5.0 + seed, uv.y * 1.2 + Time * 3.0));
         a = (side * side * (0.35 + streak * 0.8) + smoothstep(0.3, 0.0, abs(uv.x)) * 0.5) * smoothstep(1.0, 0.45, uv.y);
-        col = mix(col, vec3(1.0), smoothstep(0.35, 0.0, abs(uv.x)) * 0.7);
+        col = mix(col, vec3(1.0), (smoothstep(0.35, 0.0, abs(uv.x)) * 0.7) * white);
     }
     else if (kind == 7) // bolt: a white core in a coloured sheath, v across
     {
         float d = abs(uv.y);
         a = smoothstep(1.0, 0.1, d) * 0.5 + smoothstep(0.34, 0.14, d);
-        col = mix(col, vec3(1.0), smoothstep(0.34, 0.1, d) * clamp(bright - 1.0, 0.0, 1.0)); // dim strips are solid things, not light
+        col = mix(col, vec3(1.0), (smoothstep(0.34, 0.1, d) * clamp(bright - 1.0, 0.0, 1.0)) * white); // dim strips are solid things, not light
         if (bright <= 1.0) { col *= 1.25 - d * 0.7; cover = a; a = step(0.05, a); cover = a; }
     }
     else if (kind == 8) // shard: a hard chip of stone or ice, one face lit
@@ -125,7 +127,7 @@ void main()
         float d = abs(uv.y - wave);
         float taper = smoothstep(-1.0, 0.7, uv.x);
         a = smoothstep(taper * 0.75, 0.0, d) * smoothstep(1.0, 0.8, uv.x) * (0.55 + Fbm(vec2(uv.x * 3.0 - Time * 4.0, uv.y * 3.0 + seed)));
-        col = mix(col, vec3(1.0), smoothstep(0.18, 0.0, d) * taper * 0.35);
+        col = mix(col, vec3(1.0), (smoothstep(0.18, 0.0, d) * taper * 0.35) * white);
     }
     else if (kind == 10) // dome: u round (-1..1), v from rim to crown; a lattice that shines at the rim
     {
@@ -158,7 +160,7 @@ void main()
     {
         float d = abs(uv.x) + abs(uv.y);
         a = step(d, 0.55) + max(0.0, 1.0 - d) * 0.35;
-        col = mix(col, vec3(1.0), step(d, 0.25) * 0.7);
+        col = mix(col, vec3(1.0), (step(d, 0.25) * 0.7) * white);
     }
     else if (kind == 13) // a pool: mud or shadow lying on the ground, bubbling
     {
@@ -186,7 +188,7 @@ void main()
     {
         float out_ = uv.x * 0.5 + 0.5;
         a = smoothstep(out_ * 0.9 + 0.1, 0.0, abs(uv.y)) * (1.0 - out_) * (0.6 + Noise(vec2(out_ * 6.0 - Time * 4.0, seed)));
-        col = mix(col, vec3(1.0), (1.0 - out_) * 0.5);
+        col = mix(col, vec3(1.0), ((1.0 - out_) * 0.5) * white);
     }
 
     // Light on bright grass would only wash to white: the flat shapes also cover a little, so their colour holds.

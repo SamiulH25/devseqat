@@ -28,6 +28,8 @@ public sealed class BattleOptions
     public HashSet<string> Perks = new();
     /// The captain's aura tier (docs/archive/KNIGHT_ORDERS.md 5.1): 0 unawakened, 1 kindled, 2 aura blade, 3 aura armour, 4 master, 5 transcendent.
     public int AuraTier;
+    /// The hidden colour of each leader's Valour, a number the screen turns into a hue (-1: drawn by chance).
+    public int Hue = -1, FoeHue = -1;
     /// Your renown: how worth noticing you are to the enemy (docs/archive/COMPANY.md C12; full at 500).
     public float Renown;
     /// A lord with a grudge leads the enemy (docs/archive/COMPANY.md C13): the line he swore, empty for none. He comes for you himself.

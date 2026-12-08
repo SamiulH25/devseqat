@@ -4,27 +4,35 @@ namespace Ironfield;
 
 /// BattleScreen: what Valour looks like (docs/pre-demo/SUPERNATURAL.md), all of it on the spell effects engine (Vfx.cs):
 /// the bearer's standing fire by tier, the lit blade and the crescent of each swing, the deeds, and the moments.
-/// The captain and an enemy champion share it; only the colour differs. Drawing only.
+/// The captain and an enemy champion share it; only the colour differs, each leader's own hidden one. Drawing only.
 partial class BattleScreen
 {
     sealed class Bearer { public bool Lit, Holds; public UnitAction Was; public Vector2 Step; public float Pulse, Spark, Defy; public bool Left; }
     Bearer mineFx = new(), foeFx = new();
     float valourClock;
 
-    Color FoeValour => Color.Lerp(Style.Foe, new Color(255, 190, 90), 0.25f);
-    static Color Pale(Color c, float k = 0.6f) => Color.Lerp(c, Color.White, k);
+    Color FoeValour => Valours[foeHue];
+    static Color Pale(Color c, float k = 0.25f) => Color.Lerp(c, Color.White, k);
     Vector3 Along(Vector2 from, Vector2 dir, float ahead, float height) => vfx.At(from, height) + new Vector3(dir.X, 0, dir.Y) * ahead;
 
-    void ResetValourFx() { mineFx = new(); foeFx = new(); valourClock = 0; }
+    void ResetValourFx()
+    {
+        mineFx = new(); foeFx = new(); valourClock = 0;
+        int Pick(int hue) => (hue < 0 ? fx.Next(Valours.Length) : hue) % Valours.Length;
+        mineHue = Pick(battle.Options.Hue);
+        foeHue = Pick(battle.Options.FoeHue);
+    }
 
     void ValourFx(float dt)
     {
         valourClock += dt;
+        vfx.Deep = true;
         var p = battle.Player;
         var e = battle.EnemyCaptain;
         if (battle.AuraTier > 0 && p.Active) Burns(p, mineFx, battle.AuraTier, !battle.Spent, battle.AuraBlade, AuraColour, dt);
         if (battle.FoeTier > 0 && e.Active)
             Burns(e, foeFx, battle.FoeTier, battle.FoeAura >= Battle.AuraLow, battle.FoeTier >= 2 && battle.FoeAura >= Battle.AuraLow && e.EnemyDist < 4, FoeValour, dt);
+        vfx.Deep = false;
     }
 
     /// One bearer, this frame.
@@ -125,7 +133,7 @@ partial class BattleScreen
         var tip = Along(u.Pos, u.Dir, u.Type.Reach + 0.35f, 1.05f + lift);
         float flick = 0.85f + 0.15f * MathF.Sin(valourClock * 23) * MathF.Sin(valourClock * 7);
         vfx.Strip(FxKind.Bolt, root, tip, 0.2f + 0.02f * tier, col * (0.8f * flick), 1.15f);
-        vfx.Strip(FxKind.Bolt, root, tip, 0.07f, Pale(col, 0.85f), 2.6f * flick);
+        vfx.Strip(FxKind.Bolt, root, tip, 0.07f, Pale(col, 0.35f), 2.6f * flick);
         vfx.Sprite(FxKind.Glow, tip, 0.35f * flick, Pale(col), 2.4f);
         for (int i = vfx.Rate(18 + 6 * tier, dt); i > 0; i--)
             vfx.Add(new FxPart { Kind = FxKind.Flame, Pos = Vector3.Lerp(root, tip, vfx.R()), Vel = new Vector3(0, vfx.R(0.3f, 1.1f), 0), Life = vfx.R(0.18f, 0.4f), Size = vfx.R(0.07f, 0.15f), Grow = -0.1f, From = col, To = col, Bright = 2.2f, Seed = vfx.R() });
@@ -165,7 +173,7 @@ partial class BattleScreen
                 float s0 = head * i / n, s1 = head * (i + 1) / n, thick = MathF.Sin((i + 0.5f) / n * 2.6f) * fade;
                 float swell = 1 + 0.12f * k;
                 vfx.Strip(FxKind.Bolt, Point(s0, reach * swell), Point(s1, reach * swell), 0.75f * thick, col * (0.9f * fade), 1.2f);
-                vfx.Strip(FxKind.Bolt, Point(s0, reach * swell * 1.04f), Point(s1, reach * swell * 1.04f), 0.17f * thick, Pale(col, 0.85f) * fade, 2.8f);
+                vfx.Strip(FxKind.Bolt, Point(s0, reach * swell * 1.04f), Point(s1, reach * swell * 1.04f), 0.17f * thick, Pale(col, 0.35f) * fade, 2.8f);
                 if (swing != AttackDir.Thrust) // the wash behind the edge: spokes fill the arc into a sheet of light, brightest at the head
                     for (int w = 0; w < 2; w++)
                     {
@@ -356,10 +364,10 @@ partial class BattleScreen
         int seed = (int)(vfx.R() * 100000);
         vfx.Play(0.18f, (_, k, _) =>
         {
-            vfx.Sprite(FxKind.Glow, vfx.At(at, 1.35f), 0.9f * (1 - k) + 0.2f, Color.White * (1 - k), 3f);
+            vfx.Sprite(FxKind.Glow, vfx.At(at, 1.35f), 0.9f * (1 - k) + 0.2f, Pale(AuraColour) * (1 - k), 3f);
             vfx.Bolt(vfx.At(at, 1.35f), vfx.At(at + new Vector2(0.9f, 0.6f), 0.3f), 0.04f, Pale(AuraColour), 3f, seed, 1);
             vfx.Bolt(vfx.At(at, 1.35f), vfx.At(at - new Vector2(0.8f, 0.7f), 0.4f), 0.04f, Pale(FoeValour), 3f, seed + 1, 1);
-            vfx.Light(at, 1.5f, Color.White, 1.5f * (1 - k), 6);
+            vfx.Light(at, 1.5f, AuraColour, 1.5f * (1 - k), 6);
         });
         Burst(at, 1.35f, new Color(255, 225, 160), 20, 8);
     }

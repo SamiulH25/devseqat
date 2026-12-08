@@ -640,6 +640,8 @@ public sealed class CaptainState
     /// from before origins, or a campaign started without the creator), and the face chosen (a Variety visage, -1 = the plain head).
     public string Birth = "", Origin = "", Road = "";
     public int Visage = -1;
+    /// The colour of the captain's Valour: a hidden number, given once (-1 until then).
+    public int Hue = -1;
     /// The painted face chosen in the creator (null: derived from the captain's id) and the arms on your first banners (-1: none chosen).
     public CaptainLook? Likeness;
     public int Arms = -1, BannerField = -1, BannerTrim = -1;

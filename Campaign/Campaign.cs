@@ -49,6 +49,10 @@ public sealed partial class Campaign
 
     public Campaign(CampaignState state) : this(state, null) { }
 
+    /// A person's hidden Valour colour: the same for them all campaign, nothing to save for lords.
+    int HueOf(int id) => Rng.Mix(S.Seed, 0x7A10, id) & int.MaxValue;
+    int FoeHueOf(Party p) => CharacterOf(p) is Character c ? HueOf(c.Id) : -1;
+
     internal Campaign(CampaignState state, WorldMap? map)
     {
         S = state;
@@ -56,6 +60,7 @@ public sealed partial class Campaign
         rng = new Rng(state);
         Factions.Bind(S.Factions);
         MigrateGear();
+        if (Captain.Hue < 0) Captain.Hue = HueOf(0);
         foreach (var d in S.Divisions) d.Goal = Ironfield.Goal.FromName(d.Goal).Name; // old goal names to posts (OF6)
         BindVillages(); // HD3: each village's holder, once (old saves too)
         FillNatures();

@@ -45,7 +45,7 @@ public sealed partial class Campaign
             Duel = true, Cap = 10, Scouted = true,
             EnemyVoice = VoiceProfile.ForCharacter(lord),
             EnemyLeader = LordChampion(e), EnemyDamage = Settings.Current.EnemyDamage,
-            EnemyAura = ChampionAura(e), Madness = MadnessInBattle, // an order knight's aura (K6)
+            EnemyAura = ChampionAura(e), FoeHue = FoeHueOf(e), Madness = MadnessInBattle, // an order knight's aura (K6)
             Ground = TerrainParams.Lists, Weather = Weather.For((float)(S.Hours % 24), SeasonIndex, Rng.Mix(S.Seed, (int)S.Hours, e.Id)),
             Palette = new[] { mine, his == mine ? 3 : his },
         }.WithCaptain(Captain);

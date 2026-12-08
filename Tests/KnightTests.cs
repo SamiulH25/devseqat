@@ -95,6 +95,7 @@ public static partial class SelfTest
     {
         var c = Campaign.New(88);
         var cap = c.Captain;
+        Check(cap.Hue >= 0 && cap.Hue == Campaign.New(88).Captain.Hue && new BattleOptions().WithCaptain(cap).Hue == cap.Hue, "a captain is given a Valour colour at the start, and fights in it");
         c.GainAura(1000);
         Check(cap.AuraWall && cap.AuraXp == Campaign.AuraNeeds[0] && cap.AuraTier == 0, "XP stops at the wall");
         var duel = new BattleResult(0, 30, new List<CompanyResult>(), LeaderFate.Unhurt, LeaderFate.Wounded, 0);

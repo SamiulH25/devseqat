@@ -1118,7 +1118,7 @@ partial class BattleScreen
     // IRONFIELD_SPELL=v_stand,v_swing,v_cleave,v_roar,v_defy,v_break: Valour instead of a spell.
     void ValourScene(string id)
     {
-        battle = Battle.Empty(14, new BattleOptions { Weather = new Weather(id == "stand" ? 20.5f : 17), AuraTier = id is "swing" or "cleave" or "roar" ? 3 : 5, EnemyAura = id == "stand" ? 3 : 0 });
+        battle = Battle.Empty(14, new BattleOptions { Weather = new Weather(id == "stand" ? 20.5f : 17), Hue = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_VALOUR_HUE"), out var hue) ? hue : 0, FoeHue = 6, AuraTier = id is "swing" or "cleave" or "roar" ? 3 : 5, EnemyAura = id == "stand" ? 3 : 0 });
         SetWorld();
         var b = battle;
         var p = b.Player;
@@ -1140,7 +1140,7 @@ partial class BattleScreen
         if (id == "cleave") FlashFx("cleave", ahead, Vector2.UnitY * 2, 2, 0, "");
         if (id == "roar") FlashFx("roar", p.Pos, Vector2.UnitY, Battle.RoarReach, 0, "");
         if (id == "defy") { PlaySpell("lightning", p.Pos, new Vector2(-9, 9), 5); for (int i = 0; i < (SpellGather + 0.7f) * 60; i++) { Effects(1 / 60f); SpectacleFrame(1 / 60f); } FlashFx("defy", p.Pos, Vector2.UnitY, 1, 0, ""); }
-        if (id == "break") BreakthroughFx(p.Pos, AuraColour, Battle.BreakRally / 2);
+        if (id == "break") { vfx.Deep = true; BreakthroughFx(p.Pos, AuraColour, Battle.BreakRally / 2); vfx.Deep = false; }
         spellRan = 0;
         paused = hudHidden = true;
         SetCommand(true);

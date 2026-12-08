@@ -191,8 +191,9 @@ the lit blade (hold ALT). Built in `BattleValour.cs`.
 | Roar | a man felled by the lit blade | foes near reel, your running men turn back (every 12 s, costs 8) |
 | Breakthrough | tier III, running, lit | men in your way fly aside (3 Valour each) |
 
-All of it is drawn on the spell effects engine (`BattleScreen.ValourFx.cs`, remade 2026-12-08 at the owner's ask), in a deeper blue
-than before or the order's colour.
+All of it is drawn on the spell effects engine (`BattleScreen.ValourFx.cs`, remade 2026-12-08 at the owner's ask), with each
+leader's own colour: one of eight deep ones (no white), a hidden attribute given at the start and never shown in a menu. It
+replaced the order colours the same day (orders keep their motif marks); the Black Flame still burns its own purple.
 
 Enemy champions have Defy and Stand. The Black Flame stays as it is. Knight orders use Valour, not spells.
 

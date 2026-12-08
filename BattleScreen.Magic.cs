@@ -14,38 +14,12 @@ partial class BattleScreen
 
     readonly List<Ripple> ripples = new();
     readonly List<Beam> beams = new();
-    /// The aura blade's tip over the last moments, for its trail.
+    /// The colours a person's Valour may be: deep ones only, since light on grass washes pale.
+    static readonly Color[] Valours = { new(230, 35, 45), new(255, 90, 20), new(255, 165, 10), new(30, 200, 80), new(0, 185, 190), new(40, 120, 255), new(135, 60, 255), new(230, 35, 165) };
+    int mineHue, foeHue;
 
-    static readonly Color ValourBlue = new(40, 130, 255); // deeper than the UI's blue: light on grass washes to white
-
-    /// Your Valour's colour: your order's if you are sworn to one, else the plain blue.
-    Color AuraColour
-    {
-        get
-        {
-            var o = AuraOrder;
-            return o != "" ? OrderColour(o) : ValourBlue;
-        }
-    }
-
-    static Color OrderColour(string order) => order switch
-    {
-        "lily" => new Color(232, 236, 250), "rose" => new Color(240, 80, 90), "wolf" => new Color(170, 215, 255),
-        "falcon" => new Color(255, 176, 64), "sky" => new Color(150, 232, 255), "lantern" => new Color(255, 214, 120),
-        "ashen" => new Color(255, 150, 70), "hollow" => new Color(130, 50, 170), "own" => new Color(245, 210, 110),
-        _ => Style.Aura,
-    };
-
-    /// The colour of a moment: a tradition's for spells, an order's (or yours) for aura; the foe's own runs cold.
-    Color FlashColour(string what, string tag, int team)
-    {
-        if (what is "blade" or "soak")
-        {
-            var c = tag != "" ? OrderColour(tag) : team == 0 ? AuraColour : Style.Aura;
-            return team == 0 ? c : Color.Lerp(c, Style.Foe, 0.5f);
-        }
-        return SpellColor(tag);
-    }
+    /// Your Valour's colour is your own; the Black Flame burns its own over it.
+    Color AuraColour => AuraOrder == "hollow" || battle.Options.BlackFlame ? new Color(130, 50, 170) : Valours[mineHue];
 
     /// What fading light turns into: the sky's own colour, so a dying beam does not leave dark poles in daylight.
     static Color Fade => Color.Lerp(Sky.Horizon, Color.Black, 0.15f);
@@ -69,7 +43,7 @@ partial class BattleScreen
     /// Each frame: take the sim's moments, then the steady effects (fields, buffs, the blade, presence).
     void MagicFx(float dt)
     {
-        foreach (var f in battle.Flashes) FlashFx(f.What, f.At, f.Dir, f.Radius, f.Team, f.Tag);
+        foreach (var f in battle.Flashes) { FlashFx(f.What, f.At, f.Dir, f.Radius, f.Team, f.Tag); vfx.Deep = false; }
         battle.Flashes.Clear();
         GatherFx(dt);
         vfx.Step(dt);
@@ -91,12 +65,13 @@ partial class BattleScreen
             return;
         }
         var valour = team == 0 ? AuraColour : FoeValour;
+        vfx.Deep = what is "cleave" or "roar" or "defy" or "breakthrough" or "clash" or "broken" or "soak" or "blade"; // Valour keeps its colour
         if (what == "cleave") { CleaveFx(at, at - dir, valour, radius); return; } // Valour's deeds (BattleValour.cs)
         if (what == "roar") { RoarFx(at, valour, radius); Kick(0.2f); return; }
         if (what == "defy") { DefyFx(at, valour, team == 0 ? mineFx : foeFx); return; }
         if (what == "fizzle") { vfx.Drop(CastKey(at)); return; }
         if (what == "revive") { int i = int.Parse(tag); ragdolls.Remove(i); fallenSeen.Remove(i); return; }
-        var col = FlashColour(what, tag, team);
+        var col = what is "blade" or "soak" ? valour : SpellColor(tag);
         float near = Vector2.Distance(at, new Vector2(eye.X, eye.Z));
         switch (what)
         {

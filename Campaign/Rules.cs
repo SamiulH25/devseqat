@@ -337,6 +337,7 @@ public static class Rules
         o.Renown = c.Renown;
         o.Wounds = c.Wounds.ToHashSet();
         o.AuraTier = Math.Max(0, c.AuraTier - (c.Wounds.Contains("core") ? 1 : 0)); // a cracked core holds you a tier down (K5)
+        o.Hue = c.Hue;
         o.BannerTier = c.BannerTier;
         o.Gifts = c.Gifts.ToHashSet();
         o.BlackFlame = c.Pact;

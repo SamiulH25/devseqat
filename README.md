@@ -397,6 +397,8 @@ The core tension: **you are strongest as a leader when you are in the fight, but
   vigil site, a lord who would meet you). Hold ALT for the valour blade (tier II); valour armour from
   tier III; under 20 valour you are **spent** (blows 10% lighter, breath slower). Your lit blade breaks a working an enemy
   caster has begun. Carry the relic and raise it once a battle (BACKSPACE): a Rouse round you and valour for you.
+- **The colour of Valour:** each person's burns in a colour of their own, theirs from the start; you learn it the first time
+  you see it. The Black Flame burns its own over it.
 - **Deeds of Valour:** no buttons of their own. While your Valour holds, spells take far less from you and nothing throws
   you. With the blade lit, each blow throws the men beside your mark and breaks shields; felling one makes you roar (they
   reel, your runners turn); running (tier III) you go through their ranks; standing, your companies near you hold.

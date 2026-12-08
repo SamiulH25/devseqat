@@ -367,7 +367,7 @@ public partial class Campaign
             Leaderless = setup.Side1.All(RegularBand), Band = RegularBand(enemy) ? "bandit_" + enemy.Breed : "", // a regular band has no captain, and its own mouth (BanditMuster.cs)
             EnemyVoice = enemy.Kind == PartyKind.Lord && CharacterOf(enemy) is Character speaks ? VoiceProfile.ForCharacter(speaks) : null,
             EnemyLeader = LeaderOf(enemy), // a monster host is led by one of its own, not a man (Beasts.cs)
-            EnemyAura = ChampionAura(enemy), EnemyBanner = BannerOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
+            EnemyAura = ChampionAura(enemy), FoeHue = FoeHueOf(enemy), EnemyBanner = BannerOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
             Weather = WeatherFor(enemy),
             Palette = new[] { PlayerPalette, Style.PaletteOf(SideOf(enemy)) },
             PlayerArms = PlayerBanner(), EnemyArms = ArmsOf(enemy), Standards = StandardOf(enemy),

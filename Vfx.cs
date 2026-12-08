@@ -23,6 +23,8 @@ struct FxPart
     public Vector2 Pivot;
     public float Swirl;
     public Color From, To;
+    /// Set by the engine from `Vfx.Deep`.
+    public bool Deep;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
@@ -42,14 +44,15 @@ struct FxVertex : IVertexType
 sealed class Vfx
 {
     const int MaxParts = 7000;
+    const float DeepKind = 32; // vfx.glsl reads kinds from here up as deep
 
-    struct Prim { public FxKind Kind; public FxShape Shape; public Vector3 A, B; public float Size, Rot, Age, Bright, Seed; public Color Col; }
+    struct Prim { public FxKind Kind; public FxShape Shape; public Vector3 A, B; public float Size, Rot, Age, Bright, Seed; public Color Col; public bool Deep; }
 
     readonly FxPart[] parts = new FxPart[MaxParts];
     int count;
     readonly List<Prim> prims = new();
-    readonly List<(Vector2 At, float Radius, float Rise, Color Col, float Alpha, float Bright, float Seed)> domes = new();
-    readonly List<(float Born, float Life, Action<float, float, float> Frame, int Group)> plays = new();
+    readonly List<(Vector2 At, float Radius, float Rise, Color Col, float Alpha, float Bright, float Seed, bool Deep)> domes = new();
+    readonly List<(float Born, float Life, Action<float, float, float> Frame, int Group, bool Deep)> plays = new();
     FxVertex[] verts = new FxVertex[4096];
     int n;
     float clock;
@@ -68,10 +71,12 @@ sealed class Vfx
     public void Clear() { count = 0; plays.Clear(); prims.Clear(); domes.Clear(); Lights.Clear(); Shock = default; clock = 0; }
 
     /// Run `frame(t, k, dt)` every step for `life` seconds: t = seconds in, k = 0..1 of the way through.
-    public void Play(float life, Action<float, float, float> frame, float delay = 0) => plays.Add((clock + delay, life, frame, Group));
+    public void Play(float life, Action<float, float, float> frame, float delay = 0) => plays.Add((clock + delay, life, frame, Group, Deep));
 
     /// What is played and thrown now belongs to this cast.
     public int Group;
+    /// What is played and thrown now keeps its colour: little white in its core and no overdriving (Valour).
+    public bool Deep;
 
     /// A cast came to nothing: take back what it had not yet shown.
     public void Drop(int group)
@@ -88,14 +93,16 @@ sealed class Vfx
         if (Shock.K >= 1) Shock = default;
         for (int i = plays.Count - 1; i >= 0; i--)
         {
-            var (born, life, frame, group) = plays[i];
+            var (born, life, frame, group, deep) = plays[i];
             float t = clock - born;
             if (t < 0) continue;
             if (t >= life) { plays.RemoveAt(i); continue; }
             Group = group; // what a frame throws stays with its cast
+            Deep = deep;
             frame(t, t / life, dt);
         }
         Group = 0;
+        Deep = false;
         for (int i = 0; i < count; i++)
         {
             ref var p = ref parts[i];
@@ -126,6 +133,7 @@ sealed class Vfx
     {
         if (count >= MaxParts) return;
         parts[count] = p;
+        parts[count].Deep = Deep;
         parts[count++].Group = Group;
     }
 
@@ -149,7 +157,7 @@ sealed class Vfx
     // ---------- shapes drawn for this frame only ----------
 
     void Put(FxKind kind, FxShape shape, Vector3 a, Vector3 b, float size, float rot, float age, Color col, float bright, float seed) =>
-        prims.Add(new Prim { Kind = kind, Shape = shape, A = a, B = b, Size = size, Rot = rot, Age = age, Col = col, Bright = bright, Seed = seed });
+        prims.Add(new Prim { Kind = kind, Shape = shape, A = a, B = b, Size = size, Rot = rot, Age = age, Col = col, Bright = bright, Seed = seed, Deep = Deep });
 
     public void Sprite(FxKind kind, Vector3 at, float size, Color col, float bright = 1, float age = 0, float rot = 0, float seed = 0.5f) =>
         Put(kind, FxShape.Face, at, at, size, rot, age, col, bright, seed);
@@ -167,7 +175,7 @@ sealed class Vfx
         Put(FxKind.Shaft, FxShape.Streak, At(at, height), At(at), width, 0, 0, col, bright, seed);
 
     public void Dome(Vector2 at, float radius, float rise, Color col, float alpha, float bright, float seed = 0.3f) =>
-        domes.Add((at, radius, rise, col, alpha, bright, seed));
+        domes.Add((at, radius, rise, col, alpha, bright, seed, Deep));
 
     /// A jagged bolt from a to b with forks, shaped by `seed` (change it and the bolt jumps).
     public void Bolt(Vector3 a, Vector3 b, float width, Color col, float bright, int seed, int forks = 3)
@@ -212,7 +220,7 @@ sealed class Vfx
 
     void Build(in Prim p, Vector3 eye, Vector3 right, Vector3 up)
     {
-        var data = new Vector4(p.Age, p.Seed, p.Bright, (float)p.Kind);
+        var data = new Vector4(p.Age, p.Seed, p.Bright, (float)p.Kind + (p.Deep ? DeepKind : 0));
         switch (p.Shape)
         {
             case FxShape.Face:
@@ -255,7 +263,7 @@ sealed class Vfx
         }
     }
 
-    void BuildDome((Vector2 At, float Radius, float Rise, Color Col, float Alpha, float Bright, float Seed) d, Vector3 eye)
+    void BuildDome((Vector2 At, float Radius, float Rise, Color Col, float Alpha, float Bright, float Seed, bool Deep) d, Vector3 eye)
     {
         const int round = 36, high = 9;
         var centre = At(d.At);
@@ -270,7 +278,7 @@ sealed class Vfx
         void V(float a, float t, float u)
         {
             var (p, f) = Point(a, t);
-            Vert(p, col, u, t * 2 - 1, new Vector4(f, d.Seed, d.Bright, (float)FxKind.Dome));
+            Vert(p, col, u, t * 2 - 1, new Vector4(f, d.Seed, d.Bright, (float)FxKind.Dome + (d.Deep ? DeepKind : 0)));
         }
         for (int i = 0; i < round; i++)
             for (int j = 0; j < high; j++)
@@ -305,7 +313,7 @@ sealed class Vfx
                 float speed = vel.Length();
                 b = p.Pos - (speed > 0.01f ? vel / speed : Vector3.Up) * MathF.Max(size, speed * p.Stretch);
             }
-            Build(new Prim { Kind = p.Kind, Shape = p.Shape, A = p.Shape == FxShape.Streak ? b : p.Pos, B = p.Pos, Size = size, Rot = p.Rot, Age = k, Col = col, Bright = p.Bright, Seed = p.Seed }, eye, right, up);
+            Build(new Prim { Kind = p.Kind, Shape = p.Shape, A = p.Shape == FxShape.Streak ? b : p.Pos, B = p.Pos, Size = size, Rot = p.Rot, Age = k, Col = col, Bright = p.Bright, Seed = p.Seed, Deep = p.Deep }, eye, right, up);
         }
         foreach (var p in prims) if (p.Shape != FxShape.Ground) Build(p, eye, right, up);
         foreach (var d in domes) BuildDome(d, eye);

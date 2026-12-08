@@ -83,6 +83,7 @@ public sealed partial class Campaign
         var own = S.OwnOrder;
         Captain.AuraTier = Math.Max(heir.Aura, Math.Max(0, Captain.AuraTier - (own != null ? 1 : 2)));
         Captain.AuraXp = 0;
+        Captain.Hue = HueOf(heir.Id);
         Captain.AuraWall = false;
         Captain.Corruption = 0;
         Captain.Pact = Captain.Purged = false;
