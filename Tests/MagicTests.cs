@@ -748,7 +748,11 @@ public static partial class SelfTest
         var hurt = mine.Units[1];
         hurt.Hp = 5;
         circle.Units[0].Pos = mine.Center;
-        Land("leech", foes.Center);
+        var fed = b.AddSquad(1, Troops.Get("manor_foot"), 12, new(-60, 0), 6, -Vector2.UnitY); // the others are mostly dead by now
+        fed.Order = Order.Hold;
+        Run(b, 0.2f);
+        hurt.Hp = 5;
+        Land("leech", fed.Center);
         Check(hurt.Hp > 5, "Leech pours their life into your wounded");
 
         var mad = b.AddSquad(1, Troops.Get("manor_foot"), 12, new(60, 0), 6, -Vector2.UnitY);

@@ -169,6 +169,10 @@ Decided while building (the owner delegated these):
 - Spells that harm only foes (and Heave) may fall into a melee; Fire, Hail and Fog wait for ground clear of your men.
 - Companions: Rouse (Priest), Fog (Cunning), Gale and Rot as second gifts. The relic casts Rouse.
 
+Mages are an extreme threat, not one more unit (the owner, 2026-12-08). One full-power cast on 24 men standing packed
+kills: Fire all of them (levies or men-at-arms), Lightning 20, Heave 16, Gale 10 levies, Leech 16 levies, Hail all levies
+who stay under it. The answer to a mage is to move off the gathering, or reach him first.
+
 Not as the table says yet: Fire does not spread with the wind; Gale does not blow arrows aside; Heave leaves slowing
 broken ground, not a ditch; Hallow burns the dead only (there are no demons yet); each people has no gesture of its own.
 

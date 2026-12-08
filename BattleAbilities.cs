@@ -400,11 +400,10 @@ public partial class Battle
                 break;
             case "field":
                 AddField(a, a.Effect, team, by, c.At, a.Radius, a.Duration, c.Power, a.Dps);
+                if (a.Damage > 0) Strike(by, a, c.At, team, c.Power); // a wall of fire hits as it arrives
                 break;
             case "attack":
-                foreach (var t in Near(c.At, a.Radius + 0.5f, nearKill).Where(t => t.Active && t.Team != team && Vector2.DistanceSquared(t.Pos, c.At) < a.Radius * a.Radius)
-                             .OrderBy(t => Vector2.DistanceSquared(t.Pos, c.At)).ThenBy(t => t.Index).Take(a.MaxHit).ToList())
-                    Blast(by, t, a, c.Power);
+                Strike(by, a, c.At, team, c.Power);
                 if (a.Burn > 0) AddField(a, "burning", team, by, c.At, a.Radius, a.Burn, c.Power, a.Dps);
                 else if (a.Effect != "") AddField(a, a.Effect, team, by, c.At, a.Radius, a.Duration, c.Power, 0);
                 Sound(Cue.Impact, c.At);
@@ -445,6 +444,14 @@ public partial class Battle
     }
 
     /// An attack spell's blow on one man: through his armour as a blade would, harder on its tag (the dead, for Smite).
+    /// A spell's blow on the nearest `MaxHit` foes under it.
+    void Strike(Unit by, AbilityDef a, Vector2 at, int team, float power)
+    {
+        foreach (var t in Near(at, a.Radius + 0.5f, nearKill).Where(t => t.Active && t.Team != team && Vector2.DistanceSquared(t.Pos, at) < a.Radius * a.Radius)
+                     .OrderBy(t => Vector2.DistanceSquared(t.Pos, at)).ThenBy(t => t.Index).Take(a.MaxHit).ToList())
+            Blast(by, t, a, power);
+    }
+
     void Blast(Unit by, Unit t, AbilityDef a, float power)
     {
         float dmg = a.Damage * power * (a.Tag != "" && t.Type.Breed == a.Tag ? a.VsTag : 1);
