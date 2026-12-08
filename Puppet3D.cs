@@ -27,6 +27,8 @@ sealed partial class Puppet3D
         set => Lod = value <= 0 ? 1f : value == 1 ? 0.44f : 0.08f;
     }
     public float Scale = 1f;
+    /// How much bigger or smaller than a plain man this one is drawn; the first-person eye is set by the same.
+    public static float BuildOf(UnitType t, bool woman) => t.Size * (woman ? 0.955f : 1f) * (t.Bulk > 1 ? 1.1f : 1f); // a big man is drawn big
     /// Bypass per-soldier Variety randomization (used by showcase sheets to inspect exact Look meshes).
     public bool ExactLook;
     public bool FirstPerson;
@@ -465,8 +467,7 @@ sealed partial class Puppet3D
         if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, camel, tint, palCols, look.Face); UnitMatTable.Dress(u, tint, palCols); palDirty = true; }
 
         woman = look.Woman;
-        float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * Scale * Variety.Stature(u) * (woman ? 0.955f : 1f)
-            * (u.Type.Bulk > 1 ? 1.1f : 1f); // a big man is drawn big
+        float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * Scale * Variety.Stature(u) * BuildOf(u.Type, woman);
 
         // Shadow-map silhouette proxy (ShadowOnly && Lod < 0.14): ~68 tris keeps sun shadow passes fast while visible units always show their real gear.
         if (ShadowOnly && Lod < 0.14f && !u.Dead)

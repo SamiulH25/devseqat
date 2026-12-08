@@ -85,7 +85,7 @@ sealed class CreatorStage
         Feet = new Vector2(feet.X, feet.Y);
         ShadowW = MathF.Max(8, MathF.Abs(side.X - feet.X) * 2);
 
-        bool do3D = shading != null && puppet3D != null && Settings.Current.EffectivePixelArt && (qualityOf?.Invoke() ?? Quality.High) != Quality.Low;
+        bool do3D = shading != null && puppet3D != null && (qualityOf?.Invoke() ?? Quality.High) != Quality.Low;
         var keep = gd.GetRenderTargets();
         if (do3D)
         {

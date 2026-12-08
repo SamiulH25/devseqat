@@ -17,7 +17,7 @@ partial class BattleScreen
     Battle? rigFor;
     Vector3 fpRight = Vector3.UnitX, fpUp = Vector3.UnitY, fpAhead = Vector3.UnitZ;
 
-    bool FirstPersonAble => use3DPixel && puppet3D != null && quality != Quality.Low && shading != null;
+    bool FirstPersonAble => puppet3D != null && quality != Quality.Low && shading != null;
     bool FirstPersonWanted => firstPerson && FirstPersonAble && battle.Player.Active && !battle.Player.Dead && battle.Manned == null && !fieldCommand
         && (ending < 0 || pursuing || shotDir != null);
     bool IsFirstPerson => FirstPersonWanted && fpK > 0.62f && blend < 0.35f;
@@ -25,7 +25,7 @@ partial class BattleScreen
     /// Change the view and remember it. The HUD says what it is now and how to go back.
     void SetPerspective(bool first)
     {
-        if (first && !FirstPersonAble) { hud.PerspectiveNote("FIRST PERSON NEEDS MEDIUM QUALITY AND PIXEL ART (F10)"); return; }
+        if (first && !FirstPersonAble) { hud.PerspectiveNote("FIRST PERSON NEEDS THE FULL RENDERER"); return; }
         if (first == firstPerson) return;
         firstPerson = first;
         Settings.Current.FirstPerson = first;

@@ -298,7 +298,7 @@ Keys are MonoGame `Keys` names (`W`, `LeftShift`, `F1`...) or `LMB`/`RMB`/`MMB`/
 **Field view** (you fight; third-person camera, mouse wheel zooms it). You start **on horseback**.
 - **First or third person:** V (or F4) changes the view; so does the mouse wheel rolled in past its nearest, or out again. The
   chip at the bottom centre always shows the key and which view you are in, and the game remembers it. First person needs
-  quality Medium or better and pixel art. Field of view, head bob and blood on the lens are in settings, CONTROLS.
+  quality Medium or better. Field of view, head bob and blood on the lens are in settings, CONTROLS.
   In the command views V is still SPACING.
 - Mounted: W/S rein (speed up / slow, back up), A/D turn the horse (the view turns with it), Shift gallop, Q couch the lance (needs speed), E dismount (when nearly still).
   You turn in the saddle to look and strike about 75° either side; look further round and the horse is brought round with you

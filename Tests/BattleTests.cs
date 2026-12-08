@@ -2353,6 +2353,10 @@ public static partial class SelfTest
         Check(Of(b, 1).Units.All(u => Vector2.Distance(u.Pos, Of(b, 1).Slot(u.Place, Of(b, 1).Alive)) < 0.01f)
             && Of(b, 3).Units.All(u => Vector2.Distance(u.Pos, Of(b, 3).Slot(u.Place, Of(b, 3).Alive)) < 0.01f), "applied deployment snaps the men onto their slots");
         Check(Of(b, 4).Anchor == fresh, "a new company keeps its usual place");
+        b.PlaceCaptain(new(25, -40));
+        Check(b.Player.Pos == new Vector2(25, -40), "the captain starts where you put them");
+        b.PlaceCaptain(new(0, 60));
+        Check(b.Player.Pos.Y <= Battle.DeployFront, "but behind the deployment line");
         // An enemy-side spot is kept out of the enemy's part of the field.
         var c = new Battle(93, Mine(1), theirs, new BattleOptions());
         c.ApplyDeployment(new[] { new DeploySpot { Company = 1, X = 0, Y = 50, FX = 0, FY = 1, Columns = 6 } });

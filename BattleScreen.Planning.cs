@@ -17,6 +17,9 @@ partial class BattleScreen
     Point moveFrom;
     bool moveMoved;
 
+    /// The captain is what is being dragged.
+    bool moveCaptain;
+
     static readonly Color DeployBlue = new(110, 184, 255);
 
     /// A line's ends brought behind the deployment line; a glow on the line if either had to give way.
@@ -83,9 +86,33 @@ partial class BattleScreen
         return true;
     }
 
+    /// The mouse is on the captain (anywhere from hooves to helm), who can be moved in deployment.
+    bool OnCaptain()
+    {
+        var c = battle.Player;
+        if (!deploying || battle.Options.Duel || battle.Options.Tournament || !c.Active) return false;
+        float ground = battle.Terrain.Height(c.Pos);
+        Vector2 At(float up)
+        {
+            var v = GraphicsDevice.Viewport.Project(new Vector3(c.Pos.X, ground + up, c.Pos.Y), proj, view, Matrix.Identity);
+            return new Vector2(v.X, v.Y);
+        }
+        Vector2 feet = At(0), body = At(c.Mounted ? 2.8f : 1.9f) - feet, m = ms.Position.ToVector2() - feet;
+        float along = Math.Clamp(Vector2.Dot(m, body) / MathF.Max(1, body.LengthSquared()), 0, 1);
+        return (m - body * along).LengthSquared() < 28 * 28;
+    }
+
     /// Left button down on a chosen company in deployment: take hold of the chosen companies to drag them.
     bool GrabDeployed()
     {
+        moveCaptain = !hud.Over(ms.Position) && OnCaptain();
+        if (moveCaptain)
+        {
+            moveDrag = mouseGround;
+            moveFrom = ms.Position;
+            moveMoved = false;
+            return true;
+        }
         if (!deploying || selected.Count == 0 || hud.Over(ms.Position)) return false;
         if (PickSquad(mouseGround, 0) is not Squad s || !selected.Contains(s)) return false;
         moveDrag = mouseGround;
@@ -105,6 +132,12 @@ partial class BattleScreen
             if (Math.Abs(ms.X - moveFrom.X) + Math.Abs(ms.Y - moveFrom.Y) < 6) return;
             moveMoved = true;
             boxStart = null; // a drag, not a click or a box
+        }
+        if (moveCaptain)
+        {
+            if (battle.ClampDeployPos(mouseGround) != mouseGround) deployPushed = Ui.Now;
+            battle.PlaceCaptain(mouseGround);
+            return;
         }
         var want = mouseGround - held;
         if (want.LengthSquared() < 0.0025f) return;

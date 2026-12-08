@@ -34,6 +34,15 @@ public sealed partial class Battle
     /// Whether `p` lies where your companies may be drawn up.
     public bool InDeployZone(Vector2 p) => ClampDeployPos(p) == p;
 
+    /// Stand the captain elsewhere behind the line before the fight (the replay keeps every man's start).
+    public void PlaceCaptain(Vector2 p)
+    {
+        if (Options.Duel || Options.Tournament || !Player.Active) return;
+        Player.Pos = ClampDeployPos(p);
+        Player.Vel = Player.Wish = Vector2.Zero;
+        UpdateCentroids();
+    }
+
     /// Your companies' lines now, by campaign company (allies', split halves' and one-off squads' left out).
     public List<DeploySpot> DeploymentOf() => Squads
         .Where(s => s.Team == 0 && !s.AiControlled && s.SplitFrom == null && s.FoldedInto == null && s.Company is { Id: > 0 })

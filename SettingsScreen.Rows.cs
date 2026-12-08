@@ -86,9 +86,9 @@ sealed partial class SettingsScreen
             row.Reset = () => set(-1);
             return row;
         }
-        var graphics = Pick("GRAPHICS PRESET", "SETS THE ADVANCED ROWS BELOW. LOW IS THE BASIC RENDERER (ALSO THE FALLBACK) AND TURNS THEM OFF.",
+        var graphics = Pick("GRAPHICS PRESET", "SETS THE ADVANCED ROWS BELOW.",
             _ => (float)host.Quality, v => host.SetPreset((Quality)(int)v),
-            ((float)Quality.High, "HIGH"), ((float)Quality.Medium, "MEDIUM"), ((float)Quality.Low, "LOW"));
+            ((float)Quality.High, "HIGH"), ((float)Quality.Medium, "MEDIUM"));
         graphics.Reset = () => host.SetPreset(Quality.High);
         return new List<Row>
         {
@@ -109,14 +109,13 @@ sealed partial class SettingsScreen
             graphics,
             Pick("BATTLE SIZE", "THE MOST MEN ON THE FIELD AT ONCE; THE REST WAIT AS REINFORCEMENTS. LOWER IT FIRST ON A SLOW COMPUTER.", s => s.BattleSize, v => S.BattleSize = (int)v,
                 Settings.BattleSizes.Select(n => ((float)n, $"{n} MEN")).ToArray()),
-            Needs(() => Can3D() && S.PixelArt, Slide("MODEL DETAIL", "HOW MUCH SHAPE THE MEN KEEP.", s => s.ModelDetail, v => S.ModelDetail = v, 0.2f, 1, 0.05f, Percent)),
-            Needs(() => Can3D() && S.PixelArt, On("DYNAMIC DETAIL", "LOWER THE DETAIL OF FAR MEN WHEN THE FRAME RATE FALLS.", s => s.DynamicLod, v => S.DynamicLod = v)),
+            Needs(Can3D, Slide("MODEL DETAIL", "HOW MUCH SHAPE THE MEN KEEP.", s => s.ModelDetail, v => S.ModelDetail = v, 0.2f, 1, 0.05f, Percent)),
+            Needs(Can3D, On("DYNAMIC DETAIL", "LOWER THE DETAIL OF FAR MEN WHEN THE FRAME RATE FALLS.", s => s.DynamicLod, v => S.DynamicLod = v)),
             Head("ADVANCED GRAPHICS"),
             Tier("SHADOWS", "SUN SHADOWS AND HOW SHARP THEY ARE. COSTLY IN BIG BATTLES.", s => s.ShadowLevel(host.Quality), v => S.Shadows = v, "OFF", "LOW", "HIGH", "ULTRA"),
             Tier("EFFECTS", "IN BATTLE: DUST, SPELL SPARKS AND MOVING LIGHTS.", s => s.EffectsLevel(host.Quality), v => S.EffectsDetail = v, "LOW", "MEDIUM", "HIGH"),
             Tier("BATTLE REMAINS", "HOW MANY DEAD AND MARKS STAY ON THE FIELD. LOW: NO BLOOD OR MARKS.", s => s.RemainsLevel(host.Quality), v => S.Remains = v, "LOW", "MEDIUM", "HIGH"),
             On("GRASS", "TUFTS AND FLOWERS ON THE BATTLEFIELD.", s => s.Grass, v => S.Grass = v),
-            Needs(Can3D, On("3D PIXEL ART", "MEN DRAWN AS 3D PIXEL ART. OFF: THE FLAT SPRITES.", s => s.PixelArt, v => S.PixelArt = v)),
             Needs(Shaded, Pick("SUPERSAMPLING", "DRAW THE LAND LARGER AND SHRINK IT: SMOOTHER EDGES, MUCH MORE WORK FOR THE GRAPHICS CARD.",
                 s => s.RenderScale, v => S.RenderScale = v, (1, "OFF"), (1.5f, "1.5X"), (2, "2X"))),
             Needs(Shaded, On("EDGE SMOOTHING (FXAA)", "A CHEAP SOFTENING OF JAGGED EDGES.", s => s.Fxaa, v => S.Fxaa = v)),

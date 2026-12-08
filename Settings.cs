@@ -23,8 +23,6 @@ public sealed class Settings
     public int RemainsLevel(Quality q) => Level(Remains, q);
     // High is 2, Medium 1, Low 0; the basic renderer takes no override.
     static int Level(int chosen, Quality q) => q == Ironfield.Quality.Low ? 0 : chosen >= 0 ? Math.Min(chosen, 2) : 2 - (int)q;
-    /// Real-time 3D pixel-art renderer (false = classic 2D sprite puppets; Low quality always falls back to 2D).
-    public bool PixelArt = true;
     /// The pixel-art grid is a fixed number of lines tall on any screen: each art pixel is the whole number of screen
     /// pixels nearest to screen height / PixelLines (720p 2x, 1080p 3x, 1440p 4x, 4K 6x), so the art looks the same everywhere.
     public const int PixelLines = 360;
@@ -32,10 +30,8 @@ public sealed class Settings
     public float ModelDetail = 1f;
     public bool DynamicLod = true;
 
-    static readonly bool? EnvPixelArt = Environment.GetEnvironmentVariable("IRONFIELD_3D_UNITS") is { Length: > 0 } e3d ? e3d != "0" : null;
     static readonly int? EnvPixelScale = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_PIXEL_SCALE"), out var eps) && eps is >= 1 and <= 4 ? eps : null;
 
-    public bool EffectivePixelArt => EnvPixelArt ?? PixelArt;
     /// Screen pixels per art pixel for a screen this tall (`IRONFIELD_PIXEL_SCALE` pins it).
     public static int PixelScaleFor(int screenHeight) => EnvPixelScale ?? Math.Max(1, (int)MathF.Round(screenHeight / (float)PixelLines));
     public float MasterVolume = 0.8f, SfxVolume = 1, AmbienceVolume = 0.85f, MusicVolume = 0.6f, VoiceVolume = 0.9f;

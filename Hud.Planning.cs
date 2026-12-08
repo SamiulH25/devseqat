@@ -52,6 +52,7 @@ sealed partial class Hud
             ("DRAG CARD", "REORDER / MERGE"),
             ("CLICK [1-9]", "REBIND"),
             ("RMB", "PLACE & FACE"),
+            ("DRAG CAPTAIN", "YOUR START"),
             ($"{Ctl.First(Act.RotateLeft)}/{Ctl.First(Act.RotateRight)}", "ROTATE"),
             ("ENTER", "START"),
             ("WHEEL", "ZOOM"),

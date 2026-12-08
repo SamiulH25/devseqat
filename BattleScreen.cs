@@ -44,7 +44,6 @@ sealed partial class BattleScreen
     Puppet puppet = null!;
     Puppet3D? puppet3D;
     readonly Verts<VertexPNCT> units3D = new();
-    bool use3DPixel => Settings.Current.EffectivePixelArt;
     int pixelScale => shading?.PixelScale ?? 1;
     Hud hud = null!;
     World world = null!;
@@ -508,7 +507,6 @@ sealed partial class BattleScreen
         }
         bool enterTaken = !TipsHeld && Pressed(Keys.Enter) && Tips.Active; // Enter answers a tip before it starts the battle
         if (enterTaken) Tips.Dismiss();
-        if (Pressed(Keys.F10)) { Settings.Current.PixelArt = !Settings.Current.PixelArt; Settings.Current.Save(); battle.Log(use3DPixel ? $"3D Pixel Art ON ({pixelScale}x)" : "Classic 2D Sprites"); }
         if (SpectatorDevKeys()) return;
         else if (!TipsHeld && LmbPressed && Tips.Active && command && tipUi.Blocks(ms.Position)) Tips.Dismiss();
         if (!Settings.Current.TipsSeen.Contains("rescue"))
@@ -518,7 +516,7 @@ sealed partial class BattleScreen
                     Tips.Show("rescue", "One of your named men is down (the gold mark). Stand over him while the fight goes on\nand you carry him out alive, if you are quick.");
                     break;
                 }
-        if (deploying && !battle.Options.Duel) Tips.Show("deploy", $"Deployment. Select a company (click its card or press 1-9), then hold RMB and drag to draw its line.\nDrag chosen companies to move them, {ctl.First(Act.RotateLeft)}/{ctl.First(Act.RotateRight)} to turn them. They stand behind the blue line. Press ENTER (or START BATTLE) to begin.");
+        if (deploying && !battle.Options.Duel) Tips.Show("deploy", $"Deployment. Select a company (click its card or press 1-9), then hold RMB and drag to draw its line.\nDrag your captain to choose where you start. Drag chosen companies to move them, {ctl.First(Act.RotateLeft)}/{ctl.First(Act.RotateRight)} to turn them. They stand behind the blue line. Press ENTER (or START BATTLE) to begin.");
         else if (!deploying) Tips.Drop("deploy");
         if (!deploying && !command && battle.Player.Active)
         {

@@ -15,7 +15,8 @@ sealed partial class ScreenHost : Game
     public MeshKit3D? MeshKit;
     public readonly Controls Ctl = Controls.Load();
     GpuReport? gpuReport;
-    public Quality Quality = Enum.TryParse<Quality>(Settings.Current.Quality, out var q0) ? q0 : Quality.High;
+    // LOW (flat sprites) is only the fallback for a card that cannot run the shaders, never a saved choice.
+    public Quality Quality = Enum.TryParse<Quality>(Settings.Current.Quality, out var q0) ? q0 == Quality.Low ? Quality.Medium : q0 : Quality.High;
     public AudioEngine? Audio;
     public SettingsScreen SettingsPanel = null!;
     readonly GraphicsDeviceManager gdm;
@@ -166,7 +167,7 @@ sealed partial class ScreenHost : Game
         try { Shading = new Shading(GraphicsDevice); }
         catch (Exception e) { Console.WriteLine("shaders unavailable: " + e.Message); Quality = Quality.Low; shaderError = e.Message; }
         MeshKit = MeshKit3D.TryLoad();
-        if (Shading != null && MeshKit != null) Portrait3D.Now = new(GraphicsDevice, Shading, MeshKit, () => Quality != Quality.Low && Settings.Current.EffectivePixelArt);
+        if (Shading != null && MeshKit != null) Portrait3D.Now = new(GraphicsDevice, Shading, MeshKit, () => Quality != Quality.Low);
         if (Environment.GetEnvironmentVariable("IRONFIELD_TROOPS") is { Length: > 0 } troopDir)
         {
             TroopSheet.Write(GraphicsDevice, Art, Shading, MeshKit, troopDir); // debug: every troop as a transparent PNG
@@ -352,7 +353,7 @@ sealed partial class ScreenHost : Game
         map.ShowResults();
     }
 
-    public void CycleQuality() => SetPreset((Quality)(((int)Quality + 1) % 3));
+    public void CycleQuality() => SetPreset(Quality == Quality.High ? Quality.Medium : Quality.High);
 
     /// Choosing a preset puts the advanced rows back to following it.
     public void SetPreset(Quality q)

@@ -82,7 +82,7 @@ partial class BattleScreen
     {
         var gd = GraphicsDevice;
         bool shadows = Settings.Current.ShadowLevel(quality) > 0;
-        bool do3D = use3DPixel && puppet3D != null;
+        bool do3D = puppet3D != null;
         sh.FogFrom = MathF.Max(0, Vector3.Distance(eye, focusPoint) - 12); // fog measured from just short of the ground in view
         sh.CutEye = new Vector4(eye, Vector2.Distance(new(eye.X, eye.Z), new(focusPoint.X, focusPoint.Z)) * MathHelper.SmoothStep(0, 1, blend)); // set before the sun's pass: thinned trees cast no shadow
         if (shadows)
@@ -538,7 +538,7 @@ partial class BattleScreen
     {
         var t = battle.Terrain;
         sprites.N = 0;
-        bool do3D = use3DPixel && puppet3D != null && quality != Quality.Low && shading != null;
+        bool do3D = puppet3D != null && quality != Quality.Low && shading != null;
         units3D.N = 0;
         puppet.Begin(viewer);
         puppet.Now = battle.Time;
@@ -646,7 +646,7 @@ partial class BattleScreen
         DrawFallingBanners(do3D);
         if (!forSun)
         {
-            if (!(use3DPixel && puppet3D != null && host.Quality != Quality.Low)) { DrawMarks(); DrawScars(); }
+            if (!(puppet3D != null && host.Quality != Quality.Low)) { DrawMarks(); DrawScars(); }
             soft.N = 0;
             fireflies.Draw(puppet, eye);
             TorchFlames();
@@ -1157,7 +1157,7 @@ partial class BattleScreen
 
     /// Planted stakes (they come mid-battle, after the field's meshes are built): sharpened poles leaning toward the enemy;
     /// a run ridden down from behind lies flat, pointing every way.
-    bool stakes3D => use3DPixel && puppet3D != null && quality != Quality.Low && shading != null;
+    bool stakes3D => puppet3D != null && quality != Quality.Low && shading != null;
 
     /// The stakes as timber, drawn and outlined with the men (Low quality draws them as lines, `Stakes`).
     void StakePoles()

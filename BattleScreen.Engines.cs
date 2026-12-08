@@ -29,7 +29,7 @@ sealed partial class BattleScreen
     void EngineLines()
     {
         if (battle.Engines.Count == 0 && battle.EngineShots.Count == 0) return;
-        bool do3D = shading != null && puppet3D != null && Settings.Current.EffectivePixelArt && host.Quality != Quality.Low;
+        bool do3D = shading != null && puppet3D != null && host.Quality != Quality.Low;
         if (!do3D)
         {
             var eye2 = new Vector2(eye.X, eye.Z);
