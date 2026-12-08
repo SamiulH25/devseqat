@@ -17,7 +17,7 @@
     { "id": "sunburst", "name": "Sunburst", "icon": "sun", "tradition": "faith", "school": "white", "kind": "debuff", "effect": "dazzled", "when": "massed",
       "line": "A second sun bursts over them: men reel and cannot see.", "range": 45, "radius": 7.5, "duration": 10, "stagger": 3, "shock": 10, "cooldown": 30, "will": 30, "warn": 1.7 },
     { "id": "hallow", "name": "Hallow", "icon": "star", "tradition": "faith", "school": "white", "kind": "field", "effect": "hallowed", "on": "own", "when": "closing",
-      "line": "Holy ground: your men stand steady on it, and the dead burn.", "range": 40, "radius": 9, "duration": 30, "dps": 14, "tag": "undead", "cooldown": 50, "will": 25 },
+      "line": "Holy ground: your men stand steady on it, and the dead and the Underlain burn.", "range": 40, "radius": 9, "duration": 30, "dps": 14, "tag": "undead", "cooldown": 50, "will": 25 },
     // Wild
     { "id": "fire", "name": "Fire", "icon": "fire", "tradition": "craft", "school": "wild", "kind": "field", "effect": "burning", "on": "all", "when": "massed", "needs": "dry",
       "line": "A front of flame runs through them and the ground stays burning. Useless in rain or on wet ground.", "range": 45, "radius": 8, "duration": 14, "dps": 20, "push": 1.5, "cooldown": 40, "will": 30, "omen": 0.5, "damage": 110, "maxHit": 40 },

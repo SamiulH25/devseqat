@@ -263,7 +263,7 @@ public partial class Battle
                 pick = Own(s, from, range, o => !Covered(o, a) && Squads.Any(e => e.Team != s.Team && e.Alive > 0 && e.Units[0].Type.Ammo > 0
                     && Time - e.LooseAt < 3 && Vector2.Distance(e.Center, o.Center) < e.Units[0].Type.Range + o.Radius));
                 if (a.Kind == "field" && a.Tag == "undead" && pick == null)
-                    pick = Own(s, from, range, o => !Covered(o, a) && Squads.Any(e => e.Team != s.Team && e.Alive > 0 && e.Units[0].Type.Breed == "undead" && Vector2.Distance(e.Center, o.Center) < 25));
+                    pick = Own(s, from, range, o => !Covered(o, a) && Squads.Any(e => e.Team != s.Team && e.Alive > 0 && Hates("undead", e.Units[0].Type) && Vector2.Distance(e.Center, o.Center) < 25));
                 break;
             case "massed":
                 pick = Foe(s, from, range, e => e.Alive >= 5 && !Carries(e, a) && (a.On != "all" || a.Kind == "attack" || !OwnNear(s.Team, e.Center, a.Radius + 3)) && Ready(e, a));
@@ -275,7 +275,7 @@ public partial class Battle
                 pick = Foe(s, from, range, e => e.Cavalry && e.Units.Any(u => u.Active && u.Speed > 4));
                 break;
             case "undead":
-                pick = Foe(s, from, range, e => e.Units[0].Type.Breed == "undead");
+                pick = Foe(s, from, range, e => Hates("undead", e.Units[0].Type));
                 break;
             case "officer":
                 on = Units.Where(u => u.Active && u.Team != s.Team && (u.Sergeant || u.Hero || u.IsLeader) && Vector2.DistanceSquared(u.Pos, from) < range * range)
@@ -447,6 +447,9 @@ public partial class Battle
     }
 
     /// An attack spell's blow on one man: through his armour as a blade would, harder on its tag (the dead, for Smite).
+    /// What a tagged working bites: its breed, and for holy fire on the dead also the Underlain and theirs.
+    static bool Hates(string tag, UnitType t) => t.Breed == tag || tag == "undead" && t.Breed is "sallow" or "sodling" or "harrock" or "whinner" or "gorm" or "grubber";
+
     /// A spell's blow on the nearest `MaxHit` foes under it.
     void Strike(Unit by, AbilityDef a, Vector2 at, int team, float power)
     {
@@ -457,7 +460,7 @@ public partial class Battle
 
     void Blast(Unit by, Unit t, AbilityDef a, float power)
     {
-        float dmg = a.Damage * power * (a.Tag != "" && t.Type.Breed == a.Tag ? a.VsTag : 1);
+        float dmg = a.Damage * power * (a.Tag != "" && Hates(a.Tag, t.Type) ? a.VsTag : 1);
         Damage(by, t, Defied(t, dmg), a.Shock);
     }
 
@@ -493,7 +496,7 @@ public partial class Battle
             foreach (var u in Near(f.Pos, f.Radius + 0.5f, nearKill).ToList())
             {
                 if (!u.Active || Vector2.DistanceSquared(u.Pos, f.Pos) > f.Radius * f.Radius) continue;
-                if (f.A.Tag != "" ? u.Type.Breed != f.A.Tag || u.Team == f.Team : f.A.On == "foes" && u.Team == f.Team) continue;
+                if (f.A.Tag != "" ? !Hates(f.A.Tag, u.Type) || u.Team == f.Team : f.A.On == "foes" && u.Team == f.Team) continue;
                 if (f.A.Push > 0) Shove(u, f.Pos, f.A.Push); // men run from the flames
                 u.Hp -= Defied(u, f.A.Id == "fire" ? FireOn(u, f.Dps * f.Power * dt) : f.Dps * f.Power * dt);
                 if (f.A.Id == "fire") Burned(u);
