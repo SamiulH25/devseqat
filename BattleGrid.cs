@@ -225,7 +225,7 @@ public sealed partial class Battle
             if (!a.Active || Airborne(a)) continue; // a wyvern aloft passes over them
             float ra = BodyRadius(a), ma = BodyMass(a);
             var ap = a.Pos;
-            float look = anyCrew ? 4.1f : 2.1f; // two great beasts touch from further off
+            float look = anyCrew ? 4.1f : a.Type.Huge ? 6f : 2.1f; // two great beasts touch from further off
             int x0 = CellOf(ap.X - look), x1 = CellOf(ap.X + look), z0 = CellOf(ap.Y - look), z1 = CellOf(ap.Y + look);
             for (int z = z0; z <= z1; z++)
             {
@@ -239,6 +239,8 @@ public sealed partial class Battle
                         var b = cell[i];
                         if (b.Index <= a.Index || !b.Active || Airborne(b)) continue;
                         float rb = BodyRadius(b), r = ra + rb;
+                        // Great bodies are far wider than the core men fight at: among themselves they keep their whole width apart.
+                        if (a.Type.Huge && b.Type.Huge && !a.Mounted && !b.Mounted) r *= HugeGirth;
                         var d = b.Pos - a.Pos;
                         float l2 = d.LengthSquared();
                         if (l2 >= r * r) continue;

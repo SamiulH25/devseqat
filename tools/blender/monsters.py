@@ -805,60 +805,6 @@ def sallow_leg():
     return limb_part([cap((0, 0.0, 0), (0, 0.55, 0.02), 0.17, 0.13, SKINB, 0.6), cap((0, 0.55, 0.02), (0, 0.95, 0.06), 0.13, 0.16, PELT, 0.9)], 0.5, 260, thick=1.0)
 
 
-def harrock_body():
-    """Tall and starved: a cage of ribs, a spine that stands out, bark and moss on the shoulders."""
-    p = Part()
-    blobs = [cap((-0.06, 0.03, 0), (0.06, 0.03, 0), 0.10, 0.10, SKINB, 0.8),
-             cap((0, 0.08, 0.0), (0, 0.34, 0.0), 0.07, 0.08, SKINB, 0.7),                            # a waist of nothing
-             cap((0, 0.44, 0.02), (0, 0.66, 0.02), 0.17, 0.21, SKINB),
-             cap((-0.27, 0.72, -0.02), (0.27, 0.72, -0.02), 0.10, 0.10, SKINB),
-             cap((0, 0.70, -0.08), (0, 0.94, 0.08), 0.13, 0.08, PELT)]
-    for sx in (-1, 1):
-        for y in (0.42, 0.50, 0.58):
-            blobs.append(cap((sx * 0.02, y - 0.02, 0.19), (sx * 0.20, y + 0.04, 0.02), 0.028, 0.026, 9, 0.85))   # ribs
-        blobs.append(ball(sx * 0.31, 0.77, -0.04, 0.12, PELT, 0.9))                                  # moss on the shoulders
-    for y in (0.14, 0.26, 0.40, 0.56):
-        blobs.append(ball(0, y, -0.11 - y * 0.14, 0.04, 9, 0.8))
-    sculpt(p, blobs, 1300, voxel=0.018, shade=0.95, mottle=0.10)
-    spikes(p, [(V(sx * 0.30, y, -0.08), V(sx, 0.5, -0.5)) for sx in (-1, 1) for y in (0.70, 0.80)], 0.26, 0.05, PELT, V(0, -1.0, -0.4))
-    for y in (0.30, 0.46, 0.62, 0.78):
-        horn(p, [V(0, y, -0.14 - y * 0.12), V(0, y + 0.09, -0.30 - y * 0.10)], [0.030, 0.002], 0, 0.8, 5)
-    return p
-
-
-def harrock_head():
-    """A stag's skull on it, antlers wider than its shoulders, two small lights."""
-    p = Part()
-    blobs = [ball(0, 0.04, -0.01, 0.095, 9),
-             cap((0, 0.02, 0.05), (0, -0.14, 0.24), 0.062, 0.028, 9),
-             cap((-0.05, -0.08, 0.06), (0, -0.19, 0.19), 0.030, 0.018, 9, 0.7),
-             cap((0.05, -0.08, 0.06), (0, -0.19, 0.19), 0.030, 0.018, 9, 0.7),
-             cap((0, 0.02, -0.04), (0, -0.14, -0.08), 0.085, 0.06, PELT)]
-    sculpt(p, blobs, 560, voxel=0.0095, shade=0.98, mottle=0.08)
-    for sx in (-1, 1):
-        eye(p, sx * 0.052, 0.030, 0.092, 0.022, 0.016)
-        beam = [V(sx * 0.05, 0.10, -0.01), V(sx * 0.22, 0.24, -0.06), V(sx * 0.42, 0.34, -0.04), V(sx * 0.55, 0.52, 0.02), V(sx * 0.56, 0.72, 0.08)]
-        horn(p, beam, [0.036, 0.030, 0.024, 0.016, 0.002], 0, 0.9, 6)
-        for k, tip in ((1, V(sx * 0.20, 0.46, 0.04)), (2, V(sx * 0.38, 0.58, -0.02)), (3, V(sx * 0.74, 0.58, 0.0))):
-            horn(p, [beam[k], (beam[k] + tip) / 2 + V(0, -0.02, 0.03), tip], [0.020, 0.013, 0.001], 0, 0.9, 5)
-        horn(p, [V(sx * 0.07, 0.06, 0.07), V(sx * 0.16, 0.08, 0.22)], [0.018, 0.001], 0, 0.9, 5)
-    return p
-
-
-def harrock_limb():
-    """Thin, knotted, one knot too many."""
-    return limb_part([cap((0, 0.0, 0), (0, 0.34, -0.03), 0.050, 0.030, SKINB), cap((0, 0.34, -0.03), (0, 0.38, -0.03), 0.055, 0.055, 9, 0.8),
-                      cap((0, 0.38, -0.03), (0, 0.68, 0.04), 0.032, 0.028, SKINB), cap((0, 0.68, 0.04), (0, 0.72, 0.04), 0.050, 0.050, 9, 0.8),
-                      cap((0, 0.72, 0.04), (0, 1.0, 0.0), 0.030, 0.022, PELT)], 0.65, 380, thick=1.15)
-
-
-def harrock_claw():
-    p = harrock_limb()
-    for x in (-0.05, 0.0, 0.05):
-        horn(p, [V(x * 0.4, 0.94, 0.01), V(x, 1.18, 0.05), V(x * 1.3, 1.36, 0.10)], [0.020, 0.013, 0.001], 0, 0.9, 4)
-    return p
-
-
 def gorm_body():
     """A slow heap of the hill itself: slabs, seams of iron, ore that glows in the cracks."""
     p = Part()
@@ -997,8 +943,7 @@ def grubber_mound():
     return sculpt(p, blobs, 300, voxel=0.03, shade=0.9, mottle=0.2)
 
 
-UNDERLAIN = [sallow_body, sallow_head, sallow_arm, sallow_fist, sallow_leg, harrock_body, harrock_head, harrock_limb, harrock_claw,
-             gorm_body, gorm_head, gorm_arm, gorm_fist, gorm_shin, sodling_body, sodling_head, whinner_body, whinner_head,
+UNDERLAIN = [sallow_body, sallow_head, sallow_arm, sallow_fist, sallow_leg, gorm_body, gorm_head, gorm_arm, gorm_fist, gorm_shin, sodling_body, sodling_head, whinner_body, whinner_head,
              grubber_body, grubber_head, grubber_claw, grubber_mound]
 
 

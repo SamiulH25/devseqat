@@ -262,6 +262,13 @@ public static partial class SelfTest
         c.UnderlainDaily();
         Check(st.Stage == Campaign.Quiet && st.Drain == 0, "put down, it goes back under its stone");
 
+        var yard = Battle.Empty(6);
+        yard.AddSquad(1, Troops.Get("sallow"), 1, Vector2.Zero, 1, -Vector2.UnitY);
+        yard.AddSquad(1, Troops.Get("gorm"), 1, new Vector2(0.2f, 0), 1, -Vector2.UnitY);
+        for (int i = 0; i < 60; i++) yard.Update(1 / 60f);
+        float apart = Vector2.Distance(yard.Units.First(u => u.Type.Id == "sallow").Pos, yard.Units.First(u => u.Type.Id == "gorm").Pos);
+        Check(apart > 3f, $"two great bodies do not stand inside each other ({apart:0.0} m)");
+
         Battle Field(string beast, float at, out Unit it, out Squad men)
         {
             var b = Battle.Empty(5);

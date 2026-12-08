@@ -16,7 +16,7 @@ sealed partial class Puppet3D
             case "basilisk": DrawBasilisk3D(u, ground, tint); return true;
             case "wurm": DrawSandWurm3D(u, ground, tint); return true;
             case "werewolf" or "gargoyle" or "sodling": DrawWerewolf3D(u, ground, tint); return true;
-            case "harrock": DrawWerewolf3D(u, ground + u.Altitude * Scale, tint); return true;
+            case "harrock": DrawRigged3D(u, ground + u.Altitude * Scale, tint); return true;
             case "troll" or "ogre" or "giant" or "golem" or "minotaur" or "sallow" or "gorm": DrawBrute3D(u, ground, tint); return true;
             case "whinner": DrawWhinner3D(u, ground + u.Altitude * Scale, tint); return true;
             case "grubber": DrawGrubber3D(u, ground, tint); return true;
@@ -467,9 +467,8 @@ sealed partial class Puppet3D
         BeastFrame(u, ground, Math.Clamp(MathHelper.WrapAngle(u.Facing - u.ViewFacing) * 14f, -10f, 10f), 0, true);
         // Ash-charcoal pelage, dark iron mane, amber glowing eyes & ivory claws/fangs
         bool gargoyle = u.Type.Breed == "gargoyle";
-        bool harrock = u.Type.Breed == "harrock", sodling = u.Type.Breed == "sodling";
-        if (harrock) UnitMatTable.FillBeast(new Color(104, 80, 58), new Color(78, 104, 48), new Color(34, 24, 18), tint, palCols);
-        else if (sodling) UnitMatTable.FillBeast(new Color(104, 124, 112), new Color(58, 84, 44), new Color(24, 36, 34), tint, palCols);
+        bool sodling = u.Type.Breed == "sodling";
+        if (sodling) UnitMatTable.FillBeast(new Color(104, 124, 112), new Color(58, 84, 44), new Color(24, 36, 34), tint, palCols);
         else if (gargoyle) UnitMatTable.FillBeast(new Color(124, 130, 140), new Color(72, 76, 90), new Color(238, 178, 52), tint, palCols);
         else UnitMatTable.FillBeast(new Color(122, 104, 92), new Color(52, 42, 40), new Color(30, 26, 26), tint, palCols);
         palDirty = true;
@@ -480,13 +479,13 @@ sealed partial class Puppet3D
         for (int sd = -1; sd <= 1; sd += 2)
         {
             var stand = new Vector3(sd * 0.20f, 0.02f, 0.04f + (sd == bSide ? -0.12f : 0.12f) * MathF.Min(1, bWind + bHit) + (sd == bSide ? 0 : bHit * 0.2f));
-            BeastLeg3(harrock ? kit.Deep["harrock_limb"] : gargoyle ? kit.GargoyleThigh : kit.WereThigh, harrock ? kit.Deep["harrock_limb"] : kit.WereShank, kit.WereFoot, new Vector3(sd * 0.19f, hipY, -0.08f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.68f, true);
+            BeastLeg3(gargoyle ? kit.GargoyleThigh : kit.WereThigh, kit.WereShank, kit.WereFoot, new Vector3(sd * 0.19f, hipY, -0.08f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.68f, true);
         }
         float hunch = 32f + 12f * bGait.Run * bStride + 26f * bHit - 16f * bWind, yaw = (both ? 0 : bSide * (26f * bWind - 30f * bHit)) + step * 7f;
         Vector3 bR = RotY(Vector3.UnitX, yaw), bU = RotY(RotX(Vector3.UnitY, hunch), yaw), bF = RotY(RotX(Vector3.UnitZ, hunch), yaw);
         var hips = new Vector3(0, hipY - 0.04f, z);
         Vector3 On(float x, float up, float ahead) => hips + bR * x + bU * up + bF * ahead;
-        EmitLocal(harrock ? kit.Deep["harrock_body"] : sodling ? kit.Deep["sodling_body"] : gargoyle ? kit.GargoyleBody : kit.WerewolfBody, hips, bR, bU, bF);
+        EmitLocal(sodling ? kit.Deep["sodling_body"] : gargoyle ? kit.GargoyleBody : kit.WerewolfBody, hips, bR, bU, bF);
         for (int sd = -1; sd <= 1; sd += 2)
         {
             bool strikes = both || sd == bSide;
@@ -500,14 +499,13 @@ sealed partial class Puppet3D
             }
             else hand += new Vector3(sd * 0.1f, 0.1f, -0.16f) * bHit;
             var elbow = Vector3.Lerp(sh, hand, 0.48f) + new Vector3(sd * 0.12f, -0.06f, -0.12f * (1 - bHit * 0.6f));
-            if (harrock) hand += (hand - sh) * 0.35f; // arms too long for it
-            EmitBone(harrock ? kit.Deep["harrock_limb"] : kit.WereThigh, sh, elbow, Vector3.UnitZ);
-            EmitBone(harrock ? kit.Deep["harrock_claw"] : kit.WerewolfArm, elbow, hand, Vector3.UnitZ);
+            EmitBone(kit.WereThigh, sh, elbow, Vector3.UnitZ);
+            EmitBone(kit.WerewolfArm, elbow, hand, Vector3.UnitZ);
         }
         float nod = 8f + bHit * 14f - bWind * 14f, look = yaw * 0.35f + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.4f, -24, 24);
-        EmitLocal(harrock ? kit.Deep["harrock_head"] : sodling ? kit.Deep["sodling_head"] : gargoyle ? kit.GargoyleHead : kit.WerewolfHead, On(0, harrock ? 1.0f : 0.90f, 0.20f), RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look));
+        EmitLocal(sodling ? kit.Deep["sodling_head"] : gargoyle ? kit.GargoyleHead : kit.WerewolfHead, On(0, 0.90f, 0.20f), RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look));
         float wag = MathF.Sin(bClock * 4f + u.Index) * 0.10f - step * 0.1f;
-        if (!harrock && !sodling) EmitBone(gargoyle ? kit.GargoyleTail : kit.WolfTail, hips + new Vector3(0, 0.06f, -0.14f), hips + new Vector3(wag, -0.24f + bGait.Run * bStride * 0.24f, -0.66f), Vector3.UnitZ);
+        if (!sodling) EmitBone(gargoyle ? kit.GargoyleTail : kit.WolfTail, hips + new Vector3(0, 0.06f, -0.14f), hips + new Vector3(wag, -0.24f + bGait.Run * bStride * 0.24f, -0.66f), Vector3.UnitZ);
     }
 
     void DrawBrute3D(Unit u, float ground, Color tint)
@@ -679,6 +677,41 @@ sealed partial class Puppet3D
         var fwd = RotX(Vector3.UnitZ, -18f * bWind + 12f * bHit + bDead * 10f);
         EmitLocal(kit.Deep["grubber_body"], new Vector3(0, y, 0), Vector3.UnitX, up, fwd);
         EmitLocal(kit.Deep["grubber_head"], new Vector3(0, y - 0.02f, 0.42f + bHit * 0.12f), Vector3.UnitX, up, fwd);
+    }
+
+
+    /// A big monster on its own skin and skeleton (SkinnedRig.cs): standing, walking, running, striking, leaping, dying,
+    /// each a keyed clip, laid one over another by how far into it the body is.
+    void DrawRigged3D(Unit u, float ground, Color tint)
+    {
+        if (SkinnedRig.Get(u.Type.Breed) is not { } rig) return;
+        UnitMatTable.FillBeast(new Color(104, 80, 58), new Color(78, 104, 48), new Color(34, 24, 18), tint, palCols); palDirty = true;
+        BeastFrame(u, ground, 0, 0, true);
+
+        rig.Blend("idle", Now * 0.22f + u.Index * 0.37f, 1);
+        rig.Blend("walk", bCycle, bStride);
+        rig.Blend("run", bCycle, bStride * bGait.Run);
+        if (!u.Dead)
+        {
+            // The clip is timed to the sim: rearing through the windup, down by the middle of the strike.
+            var (t, k) = u.Action switch
+            {
+                UnitAction.Windup => (0.45f * Motion.WoundUp(u), Math.Min(1, Motion.WoundUp(u) * 5)),
+                UnitAction.Active => (0.45f + 0.23f * u.SwingProgress, 1f),
+                UnitAction.Recover => (0.68f + 0.32f * Motion.Recovered(u), 1f),
+                _ => (0f, 0f),
+            };
+            rig.Blend("attack", t, Moved(4, k));
+            float air = (Now - u.LeapAt) / Battle.LeapTime;
+            if (u.LeapAt >= 0 && air is >= 0 and < 1.25f) rig.Blend("leap", Math.Min(1, air), Math.Min(1, air * 8) * Math.Clamp((1.25f - air) * 4, 0, 1));
+        }
+        rig.Blend("die", bDead, Math.Min(1, bDead * 4));
+        rig.Skin();
+
+        float lod = Lod;
+        Lod = 1; // the scratch mesh has no ladder of coarser copies
+        EmitLocal(rig.Mesh, Vector3.Zero, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
+        Lod = lod;
     }
 
 }
