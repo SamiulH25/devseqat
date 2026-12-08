@@ -18,6 +18,10 @@ scene drawn by the camp's renderer. This file is enough to continue the work wit
 A people without a kit keeps its painted street (`MapScreen.Street*.cs`). Read that people's street file, or its case in
 `MapScreen.Townscape.cs`, and its text in `Data/factions.json` before designing: the 3D place should keep its character.
 
+**Match the lore, not the troop names.** Qadir was first built with onion domes, a minaret and horseshoe arches; the owner
+rejected it as a mosque town. The Collegium is a science and technology people with no temples: observatories, water clocks,
+glass, gears, colleges. Read the world lore (grep `docs/` for the people's name) before designing the next.
+
 ## Where it is
 
 - Models: `tools/blender/town_models.py` (Skar parts, shared helpers, the pack writer) runs one file per further people

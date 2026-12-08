@@ -31,9 +31,9 @@ partial class MapScreen
         "civic_militia", "ward_swordsmen", "halberdiers", "longbowmen", "commons_bowmen", "linen_doublet", "ridingboots", new(232, 188, 122), new(184, 92, 58), new(82, 112, 50));
 
     static readonly TownKit Qadir = new(
-        "qd_house", "qd_caravanserai", "qd_ribat", "qd_kasbah", "qd_wall", "qd_tower", "qd_gate", "qd_pool", "qd_astrolabe", "qd_paving",
-        "qd_observatory", "qd_mudhouse", "qd_council", "qd_store", "crops", "qd_dyes", "qd_palm", "vp_cypress",
-        "oasis_levy", "qadir_foot", "faris_foot", "oasis_bows", "sand_archers", "jubbah", "boots", new(240, 230, 206), new(52, 146, 152), new(96, 132, 52))
+        "qd_house", "qd_inn", "qd_arsenal", "qd_collegium", "qd_wall", "qd_tower", "qd_gate", "qd_noria", "qd_astrolabe", "qd_paving",
+        "qd_observatory", "qd_cottage", "qd_lyceum", "qd_store", "crops", "qd_dyes", "qd_palm", "vp_cypress",
+        "oasis_levy", "qadir_foot", "faris_foot", "oasis_bows", "sand_archers", "jubbah", "boots", new(248, 228, 188), new(70, 130, 168), new(96, 132, 52))
     {
         Shade = "qd_palm", Land = (new(190, 162, 108), new(164, 128, 84), new(176, 138, 100)),
     };
