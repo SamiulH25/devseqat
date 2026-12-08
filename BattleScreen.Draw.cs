@@ -164,8 +164,7 @@ partial class BattleScreen
         if (mainN > 0)
         {
             FrameProf.Begin("u3dDraw");
-            float unitRes = ModelProtoMode > 0 ? 1f : 0.8f; // MODEL_PROTO (throwaway)
-            var (pCol, pNd) = sh.PixelTargets(unitRes);
+            var (pCol, pNd) = sh.PixelTargets(1); // the men at the screen's own size: anything less is stretched unevenly and crawls as they move
             FrameProf.Begin("u3dClear");
             gd.SetRenderTarget(pNd);
             gd.Clear(Color.Transparent);
