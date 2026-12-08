@@ -174,7 +174,7 @@ sealed partial class MeshKit3D
                 byte r = br.ReadByte(), g = br.ReadByte(), b = br.ReadByte();
                 _ = br.ReadByte();
                 var (pu, pv) = PaintedUv(painted);
-                verts[i] = new Vert(new Vector3(px, py, pz), new Vector3(nx, ny, nz), pu, pv, r, g, b, (byte)Math.Clamp((int)MathF.Round(mat), 0, 15));
+                verts[i] = new Vert(new Vector3(px, py, pz), new Vector3(nx, ny, nz), pu, pv, r, g, b, (byte)Math.Clamp((int)MathF.Round(mat), 0, 16)); // 16: a town's roof (CampStage)
             }
             // Compute seamless per-triangle box-projected object-local (U, V) in meters so procedural armor patterns never swim or stretch.
             for (int i = 0; i + 2 < verts.Length; i += 3)

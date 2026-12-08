@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// MapScreen: a settlement as a 3D scene on the camp's renderer, models from tools/blender/town_models.py. So far the places of
-/// the log-building peoples (the Skarlands); what stands where is MapScreen.Town3D.Layout.cs; every other people keeps its painted street (MapScreen.Street.cs).
+/// the Skarlands and Brevon (`KitOf`); what stands where is MapScreen.Town3D.Layout.cs; every other people keeps its painted street (MapScreen.Street.cs).
 partial class MapScreen
 {
     CampStage? townStage;
@@ -20,7 +20,7 @@ partial class MapScreen
     /// Sheep and hens about their home spot; each is a model with an upright and a head-down pose.
     readonly List<(string Part, Vector2 Home, float Range, int Seed)> townBeasts = new();
 
-    bool Has3D(Settlement s) => shading != null && campKit != null && LookOf(s, 12).Build == "log";
+    bool Has3D(Settlement s) => shading != null && campKit != null && KitOf(LookOf(s, 12)) != null;
 
     void PrepareTown3D()
     {
@@ -85,7 +85,7 @@ partial class MapScreen
             float bob = going ? MathF.Abs(MathF.Sin(townClock * (hen ? 14 : 7) + seed)) * (hen ? 0.04f : 0.03f) : 0;
             var way = to - from;
             townWorld.Moving.Add(new CampPiece(down ? hen ? "hen_peck" : "sheep_graze" : part, new Vector3(p.X, CampStage.Height(p.X, p.Y, townWorld) + bob, p.Y),
-                MathF.Atan2(-way.Y, way.X), hen ? 1.15f : 1.1f, townCanvas, townCloth, townLeaf));
+                MathF.Atan2(-way.Y, way.X), hen ? 1.15f : 1.1f, townKit.Canvas, townCloth, townLeaf, townKit.Roof));
         }
     }
 

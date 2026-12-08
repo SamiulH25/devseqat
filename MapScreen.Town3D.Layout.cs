@@ -5,12 +5,32 @@ namespace Ironfield;
 /// MapScreen: what stands where in the 3D settlement scenes (MapScreen.Town3D.cs): the town, the castle, the village.
 partial class MapScreen
 {
+    /// A people's models and men: one layout serves all, each building the same footprint (tools/blender/town_models.py).
+    sealed record TownKit(
+        string House, string Tavern, string Barracks, string Keep, string Wall, string Tower, string Gate, string Well, string Monument, string Paving,
+        string Landmark, string Cottage, string Hall, string Barn, string Field, string Rack, string Tree,
+        string Levy, string Foot, string Guard, string Bow, string Hunter, string Body, string Boots, Color Canvas, Color Roof, Color Leaf);
+
+    static readonly TownKit Skar = new(
+        "house", "longhall", "barracks", "greathall", "palisade", "watchtower", "gate", "well", "runestone", "planks",
+        "", "turfhouse", "turfhall", "barn", "crops", "dryrack", "pine",
+        "clansmen", "raiders", "jarl_guard", "rangers", "hunters", "gambeson_fur", "furboots", new(206, 190, 160), new(96, 66, 46), new(60, 94, 52));
+
+    static readonly TownKit Brevon = new(
+        "az_house", "az_tavern", "az_barracks", "az_keep", "az_wall", "az_tower", "az_gate", "az_well", "az_cross", "az_paving",
+        "az_church", "az_cottage", "az_moot", "az_barn", "crops", "az_vines", "oak",
+        "brevon_fyrd", "manor_foot", "aegis_wardens", "crossbowmen", "town_crossbows", "linen_doublet", "ridingboots", new(226, 214, 190), new(72, 108, 170), new(78, 118, 52));
+
+    /// The 3D kit for a place's way of building; null where the painted street still serves.
+    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, _ => null };
+
+    TownKit townKit = Skar;
     const float toYou = MathHelper.PiOver2, away = -MathHelper.PiOver2, toRight = 0, toLeft = MathHelper.Pi;
 
     // What the helpers below build with, set by `LayTown3D`.
     Settlement townSite = null!;
     Random townRng = new(1);
-    Color townCanvas, townCloth, townLeaf;
+    Color townCloth, townLeaf;
     int townPal, townIndex;
     bool townDark;
 
@@ -30,8 +50,8 @@ partial class MapScreen
         townRng = new Random(s.Id * 41 + 3);
         townPal = Style.PaletteOf(s.Faction);
         townCloth = Style.Sides[townPal].Cloth;
-        townCanvas = new Color(206, 190, 160);
-        townLeaf = snow ? new Color(120, 148, 140) : new Color(60, 94, 52);
+        townKit = KitOf(l) ?? Skar;
+        townLeaf = snow ? new Color(120, 148, 140) : townKit.Leaf;
         LayCountry(castle ? 8 : 3.5f);
         if (village) LayVillage(snow);
         else if (castle) LayCastle();
@@ -47,7 +67,7 @@ partial class MapScreen
         {
             float x = rng.NextSingle() * 116 - 58, z = -36 - rng.NextSingle() * 22;
             if (MathF.Abs(x) < 8 && z > -42) continue;
-            Put("pine", x, z, rng.NextSingle() * 6, 1.1f + rng.NextSingle() * 0.7f);
+            Put(i % 3 == 0 ? "pine" : townKit.Tree, x, z, rng.NextSingle() * 6, 1.1f + rng.NextSingle() * 0.7f);
         }
         for (int i = 0; i < 110; i++)
         {
@@ -80,36 +100,36 @@ partial class MapScreen
     void LayCastle()
     {
         // The yard seen from inside the gate: the jarl's hall on its knoll, the palisade round, towers in the corners.
-        House("greathall", 0, -17, 0, 1.0f, 3.6f);
+        House(townKit.Keep, 0, -17, 0, 1.0f, 3.6f);
         townChimneys.Add(new Vector3(-1.8f, 8.2f, -17));
-        for (float x = -14; x <= 14.1f; x += 4) Put("palisade", x, -26);
-        for (float z = -24; z <= 10; z += 4) { Put("palisade", -16, z, MathHelper.PiOver2); if (z is < -6 or > -1) Put("palisade", 16, z, -MathHelper.PiOver2); }
-        Put("gate", 16, -3.5f, -MathHelper.PiOver2);
-        Put("watchtower", -14.5f, -22, 0.4f); Put("watchtower", 14.5f, -22, -0.4f);
-        House("barracks", -11, -8, 0.85f, 1, 2.6f);
-        House("house", 11.5f, -11, -0.8f, 1, 2.5f);
+        for (float x = -14; x <= 14.1f; x += 4) Put(townKit.Wall, x, -26);
+        for (float z = -24; z <= 10; z += 4) { Put(townKit.Wall, -16, z, MathHelper.PiOver2); if (z is < -6 or > -1) Put(townKit.Wall, 16, z, -MathHelper.PiOver2); }
+        Put(townKit.Gate, 16, -3.5f, -MathHelper.PiOver2);
+        Put(townKit.Tower, -14.5f, -22, 0.4f); Put(townKit.Tower, 14.5f, -22, -0.4f);
+        House(townKit.Barracks, -11, -8, 0.85f, 1, 2.6f);
+        House(townKit.House, 11.5f, -11, -0.8f, 1, 2.5f);
         Put("rack", -7.6f, -4.5f, 0.7f); Put("rack", -9.4f, -1, 1.1f);
         Put("anvil", 8.6f, -7.5f, -0.4f); Brazier(9.6f, -8.2f, 0.55f);
         Put("stores", 10.5f, -0.5f, -0.9f); Put("woodpile", -11, 2, 1.2f); Put("wagon", 11, 3.5f, -1.1f);
         Put("dummy", -6.2f, 0.5f, 0.3f); Put("dummy", -7.2f, 3.2f, 0.5f);
         Put("butt", 6.8f, -2.5f, -0.9f); Put("butt", 8.2f, 0.2f, -1.0f);
-        Put("runestone", -4.6f, -9.5f, 0.3f);
+        Put(townKit.Monument, -4.6f, -9.5f, 0.3f);
         Brazier(-2.9f, -11.2f); Brazier(2.9f, -11.2f); Brazier(6.5f, 5, 0.5f);
         Trod(0, 0, 9); Trod(0, -9, 5); Trod(8, -6, 4); Trod(-8, -4, 4); Trod(11, -3.5f, 4); Trod(0, 9, 7);
         // Drill: two files facing each other, a master over them; archers at the butts; guards and sentries.
         for (int i = 0; i < 4; i++)
         {
-            Spar(Man(i % 2 == 0 ? "clansmen" : "raiders", -2.6f, -4.2f + i * 1.7f, toRight),
-                Man(i % 2 == 0 ? "raiders" : "clansmen", -1.0f, -4.2f + i * 1.7f, toLeft), i * 0.9f);
+            Spar(Man(i % 2 == 0 ? townKit.Levy : townKit.Foot, -2.6f, -4.2f + i * 1.7f, toRight),
+                Man(i % 2 == 0 ? townKit.Foot : townKit.Levy, -1.0f, -4.2f + i * 1.7f, toLeft), i * 0.9f);
         }
-        Man("jarl_guard", 0.9f, -1.6f, toLeft);
-        Practise(Man("hearthguard", -5.1f, 0.6f, toLeft), 0.3f); Practise(Man("hearthguard", -6.2f, 3.1f, toLeft), 1.5f);
-        Practise(Man("hunters", 3.6f, -2.2f, toRight - 0.05f), 0); Practise(Man("rangers", 4.3f, 0.4f, toRight), 1.3f);
-        Practise(Man("axemen", 7.6f, -7.2f, toRight, bare: true), 0.7f); // at the anvil
+        Man(townKit.Guard, 0.9f, -1.6f, toLeft);
+        Practise(Man(townKit.Guard, -5.1f, 0.6f, toLeft), 0.3f); Practise(Man(townKit.Guard, -6.2f, 3.1f, toLeft), 1.5f);
+        Practise(Man(townKit.Hunter, 3.6f, -2.2f, toRight - 0.05f), 0); Practise(Man(townKit.Bow, 4.3f, 0.4f, toRight), 1.3f);
+        Practise(Man(townKit.Levy, 7.6f, -7.2f, toRight, bare: true), 0.7f); // at the anvil
         Walk(-6, -12, 6, -12.5f, 0); Walk(12, 1.5f, 6, 7, 4);
-        Man("jarl_guard", -1.9f, -11.6f, toYou); Man("jarl_guard", 1.9f, -11.6f, toYou);
-        Man("hearthguard", 14.2f, -1.4f, toLeft); Man("hearthguard", 14.2f, -5.6f, toLeft);
-        Man("rangers", -14.5f, -22, toYou, up: 5.1f); Man("rangers", 14.5f, -22, toYou, up: 5.1f);
+        Man(townKit.Guard, -1.9f, -11.6f, toYou); Man(townKit.Guard, 1.9f, -11.6f, toYou);
+        Man(townKit.Guard, 14.2f, -1.4f, toLeft); Man(townKit.Guard, 14.2f, -5.6f, toLeft);
+        Man(townKit.Bow, -14.5f, -22, toYou, up: 5.1f); Man(townKit.Bow, 14.5f, -22, toYou, up: 5.1f);
         townSigns.Add(("YARD", new Vector3(-11, 0, -7), 3, 3.4f));
         townSigns.Add(("KEEP", new Vector3(0, 1.6f, -14.4f), 4.5f, 7.6f));
         Standard(-4.2f, -12.5f); Standard(4.2f, -12.5f);
@@ -120,22 +140,22 @@ partial class MapScreen
     {
         var rng = townRng;
         // A street of boards running up to the hall: the barracks to the toLeft, the mead hall to the toRight, the market between.
-        for (float z = 18; z > -19; z -= 4) Put("planks", 0, z);
-        House("barracks", -11, -4.5f, 0.7f, 1.05f);
-        House("longhall", 10.2f, -4.8f, -0.62f, 1.0f, 3);
+        for (float z = 18; z > -19; z -= 4) Put(townKit.Paving, 0, z);
+        House(townKit.Barracks, -11, -4.5f, 0.7f, 1.05f);
+        House(townKit.Tavern, 10.2f, -4.8f, -0.62f, 1.0f, 3);
         townChimneys.Add(new Vector3(9, 4.8f, -5.6f));
-        House("greathall", 0, -27, 0, 1.05f, 3.8f);
+        House(townKit.Keep, 0, -27, 0, 1.05f, 3.8f);
         townChimneys.Add(new Vector3(-1.8f, 9.6f, -27));
         foreach (var (x, z, yaw, k) in new[] { (-7.2f, -14f, 0.45f, 1f), (-13.5f, -12f, 0.6f, 0.92f), (7f, -15f, -0.45f, 0.95f), (13.8f, -13.5f, -0.6f, 1f), (-5.4f, -20f, 0.3f, 0.9f), (5.8f, -21f, -0.3f, 0.92f), (-12f, -21f, 0.35f, 1f), (12.4f, -22f, -0.35f, 0.95f) })
         {
-            House("house", x, z, yaw, k, 2.4f);
+            House(townKit.House, x, z, yaw, k, 2.4f);
             if (rng.Next(2) == 0) townChimneys.Add(new Vector3(x, 3.6f * k, z));
         }
-        for (float x = -26; x <= 26.1f; x += 4) if (MathF.Abs(x) > 8) Put("palisade", x, -29, 0, 1.15f);
-        Put("watchtower", -17.5f, -18, 0.4f); Put("watchtower", 18, -19, -0.4f);
+        for (float x = -26; x <= 26.1f; x += 4) if (MathF.Abs(x) > 8) Put(townKit.Wall, x, -29, 0, 1.15f);
+        Put(townKit.Tower, -17.5f, -18, 0.4f); Put(townKit.Tower, 18, -19, -0.4f);
         Put("stall_fish", -3.9f, -2.6f, 0.42f); Put("stall_furs", -3.4f, -9.2f, 0.28f); Put("stall_iron", 3.8f, -7.4f, -0.36f);
-        Put("well", 3.4f, -0.2f, 0.5f);
-        Put("runestone", -9.2f, 3.8f, 0.5f, 0.85f);
+        Put(townKit.Well, 3.4f, -0.2f, 0.5f);
+        Put(townKit.Monument, -9.2f, 3.8f, 0.5f, 0.85f);
         Put("rack", -7.4f, -0.6f, 0.9f); Put("dummy", -8.6f, 2.4f, 0.6f); Put("anvil", 5.6f, -9.8f, -0.4f);
         Put("table", 7.4f, 1.0f, -0.6f); Put("logseat", 7.0f, 2.3f, -0.6f); Put("stores", 12.4f, 1.2f, -0.8f);
         Put("woodpile", -12.8f, 1.2f, 1.1f); Put("wagon", -11.5f, 5.5f, 0.9f); Put("sacks", 4.9f, -5.6f, 0.4f);
@@ -145,21 +165,22 @@ partial class MapScreen
         // The market: sellers behind their boards, buyers before them.
         Folk(-4.2f, -3.3f, toYou - 0.4f); Folk(-3.0f, -0.9f, away - 0.3f); Folk(-4.6f, -0.7f, away + 0.2f);
         Folk(-3.6f, -9.9f, toYou - 0.3f); Folk(-2.2f, -7.7f, away - 0.5f);
-        Folk(4.1f, -8.1f, toYou + 0.4f); Folk(3.0f, -5.7f, away + 0.4f); Practise(Man("axemen", 5.6f, -9f, toYou, bare: true), 0.7f);
+        Folk(4.1f, -8.1f, toYou + 0.4f); Folk(3.0f, -5.7f, away + 0.4f); Practise(Man(townKit.Levy, 5.6f, -9f, toYou, bare: true), 0.7f);
         // At the well, on the street, outside the mead hall.
         Folk(2.4f, 0.7f, toRight - 0.4f); Folk(4.3f, 0.9f, toLeft + 0.6f);
         // Coming and going on the boards, and across between the houses.
         Walk(-0.5f, 7, -0.5f, -11, 0); Walk(0.6f, -17, 0.6f, 3, 6); Walk(-4, -13, 4.5f, -12.5f, 3);
         Walk(1.8f, 4.2f, 8.5f, 5, 9); Walk(-1.6f, -5.8f, 1.9f, -4.6f, 1);
-        Folk(8.0f, 1.9f, toLeft + 0.3f); Man("clansmen", 6.3f, 0.8f, toRight + 0.4f, bare: true); Man("raiders", 6.9f, -0.4f, toYou, bare: true);
+        Folk(8.0f, 1.9f, toLeft + 0.3f); Man(townKit.Levy, 6.3f, 0.8f, toRight + 0.4f, bare: true); Man(townKit.Foot, 6.9f, -0.4f, toYou, bare: true);
         // The barracks and the watch.
-        Man("hearthguard", -8.2f, -1.6f, toYou - 0.5f); Practise(Man("clansmen", -7.7f, 2.6f, toLeft), 0.4f); Man("jarl_guard", -2.0f, -20.5f, toYou); Man("jarl_guard", 2.0f, -20.5f, toYou);
-        Man("rangers", -17.5f, -18, toYou, up: 5.1f); Man("rangers", 18, -19, toYou, up: 5.1f);
+        Man(townKit.Guard, -8.2f, -1.6f, toYou - 0.5f); Practise(Man(townKit.Levy, -7.7f, 2.6f, toLeft), 0.4f); Man(townKit.Guard, -2.0f, -20.5f, toYou); Man(townKit.Guard, 2.0f, -20.5f, toYou);
+        Man(townKit.Bow, -17.5f, -18, toYou, up: 5.1f); Man(townKit.Bow, 18, -19, toYou, up: 5.1f);
 
         townSigns.Add(("BARRACKS", new Vector3(-11, 0, -2.8f), 2.8f, 4.5f));
         townSigns.Add(("MARKET", new Vector3(-3.9f, 0, -2.6f), 1.8f, 2.8f));
         townSigns.Add(("TAVERN", new Vector3(9.4f, 0, -2.6f), 4, 4.8f));
         townSigns.Add(("KEEP", new Vector3(0, 2.8f, -24), 3.5f, 7.5f));
+        if (townKit.Landmark != "") Put(townKit.Landmark, -15.5f, -34, 0.25f, 1.15f);
         Standard(-3.2f, -18); Standard(3.2f, -18);
         HallLamps(-22.4f);
     }
@@ -168,26 +189,27 @@ partial class MapScreen
     void LayVillage(bool snow)
     {
         var rng = townRng;
-        House("turfhall", 4.6f, -9.5f, -0.28f, 1.05f, 3.4f);
+        House(townKit.Hall, 4.6f, -9.5f, -0.28f, 1.05f, 3.4f);
+        if (townKit.Landmark != "") Put(townKit.Landmark, -22, -40, 0.35f, 0.8f); // a church spire over the fields
         townChimneys.Add(new Vector3(3.4f, 4.2f, -9.3f));
         foreach (var (x, z, yaw, k) in new[] { (-11.8f, -11f, 0.5f, 1f), (-3.6f, -17f, 0.12f, 0.95f), (13f, -12.5f, -0.55f, 0.95f), (7.6f, -21f, -0.22f, 1f), (-13.5f, -22f, 0.3f, 0.95f), (17f, -23f, -0.4f, 1f) })
         {
-            House("turfhouse", x, z, yaw, k, 2.4f);
+            House(townKit.Cottage, x, z, yaw, k, 2.4f);
             if (rng.Next(3) > 0) townChimneys.Add(new Vector3(x - 0.8f, 3.2f * k, z));
         }
-        House("barn", 11.4f, -3.4f, -0.72f, 1, 2);
+        House(townKit.Barn, 11.4f, -3.4f, -0.72f, 1, 2);
         Put("haystack", 13.4f, 1.2f); Put("haystack", 14.8f, -0.8f, 1, 0.85f); Put("haystack", 11.2f, -17.5f, 2, 0.9f);
         // Barley beyond the houses and a strip by the green; stubble under snow.
         if (!snow)
         {
             for (float x = -26; x <= 26; x += 4.4f)
                 for (float z = -26; z >= -31; z -= 2.4f) Put("crops", x, z);
-            Put("crops", -16, -14, 0.5f); Put("crops", -17.2f, -11.8f, 0.5f);
+            Put(townKit.Field, -16, -14, 0.5f); Put(townKit.Field, -17.2f, -11.8f, 0.5f);
         }
         foreach (var (x, z, k) in new[] { (-9.8f, -6.5f, 1.05f), (-18f, -18f, 1.2f), (15f, -18f, 1.1f), (0.5f, -23f, 0.9f), (21f, -9f, 1f) })
             Put("oak", x, z, rng.NextSingle() * 6, k);
         // The green: the old stone, the well, a bench, the posts the lads hit.
-        Put("runestone", -9, -3.2f, 0.4f); Put("well", -3.6f, -5.4f, 0.4f);
+        Put(townKit.Monument, -9, -3.2f, 0.4f); Put(townKit.Well, -3.6f, -5.4f, 0.4f);
         Put("logseat", -7.2f, -4.6f, 0.2f); Put("dummy", -9.4f, 1.2f, 0.5f); Put("butt", -11.4f, 3.2f, 0.9f);
         Put("rack", -11.6f, -1.8f, 0.9f);
         Standard(-6.2f, -4.4f);
@@ -200,7 +222,7 @@ partial class MapScreen
         Put("campfire", 1.6f, -2.4f); Put("cauldron", 1.6f, -2.4f);
         townWorld.Fires.Add(new CampBlaze(new Vector3(1.6f, 0, -2.4f), 0.55f, true));
         Brazier(2.2f, -6.2f); Brazier(6.4f, -6.9f);
-        Put("dryrack", -12.8f, 5, 0.8f); Put("dryrack", -7.4f, -11.5f, 0.3f);
+        Put(townKit.Rack, -12.8f, 5, 0.8f); Put(townKit.Rack, -7.4f, -11.5f, 0.3f);
         Put("woodpile", 8.8f, -8, -0.6f); Put("wagon", -13.5f, 1.2f, 0.8f); Put("sacks", 8.4f, -2.2f, -0.5f);
         Put("table", -2.6f, -10, 0.2f);
         Trod(0, 8, 3); Trod(0.5f, 3, 3); Trod(1.6f, -2.5f, 3.5f); Trod(3.6f, -6, 3.5f); Trod(8.5f, 4, 3.5f); Trod(-7, -1, 4.5f); Trod(10, -2, 3);
@@ -209,24 +231,24 @@ partial class MapScreen
         Folk(-3.4f, -4.2f, away + 0.3f); Folk(-7.6f, -10.4f, away);           // at the well and the rack
         Folk(3.6f, -6.4f, toYou + 0.2f); Folk(5.2f, -6.5f, toYou - 0.4f);     // the elders before their door
         Folk(5, 4, toRight);                                                  // minding the pen
-        Practise(Man("axemen", 8, -6.6f, away - 0.4f, bare: true), 0.2f);     // splitting wood
-        Spar(Man("clansmen", -6.8f, 0.2f, toRight, bare: true), Man("clansmen", -5.2f, 0.2f, toLeft, bare: true), 0.4f);
-        Practise(Man("clansmen", -8.4f, 1.3f, toLeft, bare: true), 1.1f);
-        Practise(Man("hunters", -7.6f, 3.4f, toLeft + 0.05f), 0.6f);
-        Man("hearthguard", -4.6f, -1.8f, toLeft + 0.9f);                       // who drills them
+        Practise(Man(townKit.Levy, 8, -6.6f, away - 0.4f, bare: true), 0.2f);     // splitting wood
+        Spar(Man(townKit.Levy, -6.8f, 0.2f, toRight, bare: true), Man(townKit.Levy, -5.2f, 0.2f, toLeft, bare: true), 0.4f);
+        Practise(Man(townKit.Levy, -8.4f, 1.3f, toLeft, bare: true), 1.1f);
+        Practise(Man(townKit.Hunter, -7.6f, 3.4f, toLeft + 0.05f), 0.6f);
+        Man(townKit.Guard, -4.6f, -1.8f, toLeft + 0.9f);                       // who drills them
         Walk(-0.4f, 9, 1, -0.8f, 0); Walk(-12, -8, -1, -12, 4); Walk(1, -13.5f, 11, -9.8f, 7); Walk(-2.2f, 2, 3.6f, 1, 2);
         townSigns.Add(("GREEN", new Vector3(-6.4f, 0, -2), 3.5f, 3.2f));
         townSigns.Add(("ELDERS", new Vector3(4.6f, 0, -7), 3.8f, 4.4f));
     }
 
     void Put(string part, float x, float z, float yaw = 0, float scale = 1) =>
-        townWorld.Pieces.Add(new CampPiece(part, new Vector3(x, 0, z), yaw, scale, townCanvas, townCloth, townLeaf));
+        townWorld.Pieces.Add(new CampPiece(part, new Vector3(x, 0, z), yaw, scale, townKit.Canvas, townCloth, townLeaf, townKit.Roof));
 
     /// A building, with its lit windows after dark and the lamp light they throw out `front` metres before it.
     void House(string part, float x, float z, float yaw, float scale = 1, float front = 2.6f)
     {
         Put(part, x, z, yaw, scale);
-        if (!townDark || part == "barn") return;
+        if (!townDark || part == townKit.Barn) return;
         Put(part + "_lit", x, z, yaw, scale);
         townWorld.Lanterns.Add(new Vector3(x + MathF.Sin(yaw) * front * scale, 1.4f, z + MathF.Cos(yaw) * front * scale));
     }
@@ -252,11 +274,11 @@ partial class MapScreen
     Unit Folk(float x, float z, float face)
     {
         bool woman = townRng.Next(2) == 0;
-        var type = Troops.Get("clansmen").Clone();
+        var type = Troops.Get(townKit.Levy).Clone();
         type.Mount = null;
         int seed = townSite.Id * 53 + townIndex * 11, visage = Variety.Visage(townSite.Culture, seed);
         var feat = Variety.DeriveFeatures(seed, Variety.Parts(visage).Item3, woman, 20 + townRng.Next(30));
-        type.Look = new Look("none", townRng.Next(3) == 0 ? "gambeson_fur" : "tunic", "cloth", "furboots", "skin", "none", "none", false, false, false,
+        type.Look = new Look("none", townRng.Next(3) == 0 ? townKit.Body : "tunic", "cloth", townKit.Boots, "skin", "none", "none", false, false, false,
             Visage: visage, Features: Variety.PackFeatures(woman ? 1 + townRng.Next(2) : feat.Cut, woman ? 0 : feat.Beard, feat.Eye, feat.Brow, feat.Nose, feat.Jaw, 0, woman), Gown: woman);
         var u = Standing(type, townRng.Next(3) == 0 ? townPal : 3, new Vector2(x, z), face, townIndex++, seed);
         u.BareHanded = true; u.SoldierId = townSite.Id * 89 + townIndex; u.RenderLook = type.Look; u.RenderLookFor = type;

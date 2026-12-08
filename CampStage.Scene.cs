@@ -5,7 +5,7 @@ namespace Ironfield;
 
 /// One of the camp's models (tools/blender/camp_models.py) standing in the scene: `Canvas` colours the tent cloth, `Cloth`
 /// the banner-coloured parts, `Leaf` the trees and grass.
-sealed record CampPiece(string Part, Vector3 Pos, float Yaw, float Scale, Color Canvas, Color Cloth, Color Leaf);
+sealed record CampPiece(string Part, Vector3 Pos, float Yaw, float Scale, Color Canvas, Color Cloth, Color Leaf, Color Roof = default);
 
 /// A fire: its place on the ground, how big (1 = a company's), whether it burns or is only embers.
 sealed record CampBlaze(Vector3 Pos, float Size, bool Lit);
@@ -73,6 +73,7 @@ partial class CampStage
         12 => (new Color(92, 68, 48), MeshKit3D.PatBrushed, 0),
         13 => (new Color(46, 38, 36), 0, 0),
         14 => (new Color(255, 168, 56), 0, 0),
+        16 => (p.Roof, MeshKit3D.PatBrushed, 0), // a town's slate or tile
         _ => (new Color(176, 42, 34), 0, 0),
     };
 
