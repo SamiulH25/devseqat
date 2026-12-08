@@ -16,6 +16,8 @@ sealed class CampWorld
 {
     public string Key = "";
     public readonly List<CampPiece> Pieces = new();
+    /// Pieces moved by the caller from frame to frame (a village's beasts): laid at their own height, drawn each time.
+    public readonly List<CampPiece> Moving = new();
     public readonly List<CampBlaze> Fires = new();
     public readonly List<(Vector3 Foot, Heraldry Arms, float Wave)> Banners = new();
     public readonly List<Vector3> Candles = new();
@@ -268,6 +270,7 @@ partial class CampStage
         puppet3D.BeginCamera(view);
         foreach (var u in men) { puppet3D.Arms = ArmsOf?.Invoke(u) is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, u.Altitude); } // Altitude: a sentry up on a tower
         foreach (var (foot, arms, wave) in w.Banners) puppet3D.Banner(new Vector2(foot.X, foot.Z), foot.Y, arms, clock * 1.3f + wave, scale: 0.62f);
+        foreach (var p in w.Moving) Piece(p);
         Blazes(w);
 
         var keep = gd.GetRenderTargets();

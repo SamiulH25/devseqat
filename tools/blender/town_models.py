@@ -603,7 +603,229 @@ def planks():
     return m
 
 
+# ---------------------------------------------------------------- the village
+
+def turf_roof(m, x0, x1, eave, ridge, half, seed=0):
+    """A ridge along x under turf: two lumpy sods of slope, a ragged fringe over the eaves, grass along the top."""
+    span = x1 - x0
+
+    def P(u, v, s):
+        x = x0 + span * u
+        lump = 0.07 * math.sin(u * 23 + seed + v * 7) * math.sin(v * 17 + u * 5)
+        sag = 0.12 * (1 - (2 * u - 1) ** 2)
+        return V(x, eave + (ridge - sag - eave) * v ** 0.9 + 0.16 + lump, s * half * (1 - v))
+
+    for s in (-1, 1):
+        nu, nv = max(8, int(span / 0.35)), 7
+        for i in range(nu):
+            for j in range(nv):
+                q = [P(i / nu, j / nv, s), P((i + 1) / nu, j / nv, s), P((i + 1) / nu, (j + 1) / nv, s), P(i / nu, (j + 1) / nv, s)]
+                m.face(q[::s], LEAF, tone(0.2) * (0.85 + 0.25 * j / nv))
+        m.grid(lambda u, v, s=s: V(x0 + span * u, eave + (ridge - 0.12 * (1 - (2 * u - 1) ** 2) - eave) * v - 0.02, s * half * (1 - v)),
+               6, 3, DARKWOOD, 0.5, False)
+        m.tube(V(x0, eave + 0.06, s * (half + 0.02)), V(x1, eave + 0.06, s * (half + 0.02)), 0.1, 0.1, BARK, segs=7, cap_slot=ENDGRAIN)
+        x = x0
+        while x < x1:                                                            # the fringe
+            m.face([V(x, eave + 0.2, s * (half + 0.03)), V(x + 0.13, eave + 0.19, s * (half + 0.03)),
+                    V(x + 0.07, eave - 0.02 - rng.random() * 0.14, s * (half + 0.13))], LEAF, tone(0.25) * 0.9)
+            x += 0.11
+    x = x0 + 0.15
+    while x < x1 - 0.1:                                                          # grass on the ridge
+        u = (x - x0) / span
+        top = P(u, 1, 1)
+        for k in range(3):
+            lean = (rng.random() - 0.5) * 0.3
+            m.face([top + V(-0.03, -0.04, 0), top + V(0.03, -0.04, 0), top + V(lean, 0.14 + rng.random() * 0.2, lean)], LEAF, tone(0.3) * 1.15)
+        x += 0.14
+
+
+def turf_house_body(m, hw, hd, wall, ridge):
+    """A low house with its long side to you, stone footing, log walls, turf roof."""
+    gaps = [(0.5 - 0.55 / (2 * hw), 0.5 + 0.55 / (2 * hw), 0, 1.55), (0.78 - 0.25 / (2 * hw), 0.78 + 0.25 / (2 * hw), 0.8, 1.2)]
+    logs(m, (-hw, 0, hd), (hw, 0, hd), wall, r=0.14, gap=gaps)
+    logs(m, (-hw, 0, -hd), (hw, 0, -hd), wall, r=0.14)
+    for s in (-1, 1):
+        logs(m, (s * hw, 0, -hd), (s * hw, 0, hd), wall, r=0.14)
+        gable(m, s * (hw + 0.18), wall, ridge, hd + 0.22, s, heads=False)
+    k = int(hw * 2 / 0.42)
+    for i in range(k + 1):
+        x = -hw + i * 2 * hw / k
+        if abs(x) > 0.75:
+            m.rock((x, 0.1, hd + 0.16), 0.24, STONE, tone(0.15), 0.7, seed=i + 3)
+    turf_roof(m, -hw - 0.3, hw + 0.3, wall - 0.08, ridge, hd + 0.42, seed=int(hw * 10))
+    door(m, hd, 1.1, 1.55)
+    window(m, (0.78 - 0.5) * 2 * hw, 1.0, hd, 0.5, 0.4)
+
+
+def turfhouse():
+    m = Model()
+    turf_house_body(m, 2.2, 1.5, 1.6, 3.0)
+    cm.barrel(m, (-1.6, 0, 1.85), 0.7, 0.22)
+    for k in range(9):
+        m.log(V(2.45, 0.12 + 0.2 * (k // 3), -0.3 + 0.26 * (k % 3)), V(3.0, 0.12 + 0.2 * (k // 3), -0.3 + 0.26 * (k % 3)), 0.11, tone(0.15))
+    return m
+
+
+def turfhouse_lit():
+    m = Model()
+    glow_quad(m, 0.28, 0.8, 1.46, 0.5, 1.5)
+    glow_quad(m, 1.232, 1.0, 1.46, 0.46, 0.36)
+    return m
+
+
+def turfhall():
+    """The elders' house: longer and taller, a carved porch, shields, a bench for the old ones."""
+    m = Model()
+    turf_house_body(m, 3.6, 1.8, 2.0, 3.9)
+    sub = Model()
+    turf_roof(sub, -0.8, 0.8, 2.1, 3.1, 0.95, seed=5)
+    gable(sub, 0.82, 2.1, 3.15, 0.95, 1, size=0.85)
+    merge(m, sub, Matrix.Translation((0, 0, 2.25)) @ Matrix.Rotation(-math.pi / 2, 4, 'Y'))
+    for s in (-1, 1):
+        carved_post(m, (s * 0.85, 0, 3.0), 2.05, 0.11)
+        dragon(m, (s * 3.8, 3.85, 0), (s, 0, 0), 0.75)
+        shield(m, (s * 1.45, 1.3, 2.0), 0.34, (0, 0, 1), RED if s < 0 else CLOTH)
+    m.box((-2.5, 0.42, 2.45), (0.8, 0.05, 0.2), WOOD)
+    for dx in (-0.65, 0.65):
+        m.box((-2.5 + dx, 0.2, 2.45), (0.05, 0.2, 0.17), DARKWOOD)
+    return m
+
+
+def turfhall_lit():
+    m = Model()
+    glow_quad(m, 0.28, 0.8, 1.76, 0.5, 1.5)
+    glow_quad(m, 2.016, 1.0, 1.76, 0.46, 0.36)
+    return m
+
+
+def straw(m, c, r, n, h, lean=0.3, t=1.0):
+    c = Vector(c)
+    for i in range(n):
+        a, d = rng.random() * math.tau, math.sqrt(rng.random()) * r
+        p = c + V(math.cos(a) * d, 0, math.sin(a) * d)
+        side = V(math.cos(a + 1.6), 0, math.sin(a + 1.6)) * 0.016
+        tip = p + V((rng.random() - 0.5) * lean, h * (0.7 + 0.5 * rng.random()), (rng.random() - 0.5) * lean)
+        m.face([p - side, p + side, tip], ENDGRAIN, tone(0.2) * t)
+        m.face([tip + side * 1.8, tip - side * 1.8, tip + V(0, 0.09, 0)], SACK, tone(0.15) * t)
+
+
+def haystack():
+    m = Model()
+    m.lathe(V(0, 0, 0), [(0.95, 0), (1.08, 0.35), (0.98, 0.95), (0.68, 1.45), (0.28, 1.82), (0.0, 1.95)], ENDGRAIN, 0.95, segs=16, wob=0.12)
+    for i in range(260):                                                         # loose ends lying down its sides
+        a, y = rng.random() * math.tau, rng.random() * 1.7
+        r = 1.1 * (1 - (y / 2.0) ** 2) + 0.03
+        p = V(math.cos(a) * r, y + 0.15, math.sin(a) * r)
+        side = V(-math.sin(a), 0, math.cos(a)) * 0.025
+        m.face([p - side, p + side, p + V(math.cos(a) * 0.12, -0.22 - rng.random() * 0.15, math.sin(a) * 0.12)], SACK if i % 3 == 0 else ENDGRAIN, tone(0.25))
+    m.tube(V(0, 1.8, 0), V(0.05, 2.4, 0), 0.04, 0.03, DARKWOOD, segs=5)
+    return m
+
+
+def barn():
+    """An open-fronted barn: posts, plank back and sides, a turf roof, hay and sacks inside."""
+    m = Model()
+    for x in (-2.4, 0, 2.4):
+        carved_post(m, (x, 0, 1.3), 2.0, 0.12)
+    for i in range(18):
+        x = -2.4 + i * 0.282
+        m.box((x + 0.14, 1.05, -1.3), (0.13, 1.05, 0.05), WOOD, tone(0.22))
+    for s in (-1, 1):
+        for i in range(9):
+            m.box((s * 2.4, 1.05, -1.2 + i * 0.29), (0.05, 1.05, 0.135), WOOD, tone(0.22))
+        gable(m, s * 2.55, 2.05, 3.2, 1.7, s, heads=False)
+    m.box((0, 2.1, 1.3), (2.6, 0.1, 0.1), DARKWOOD)
+    turf_roof(m, -2.75, 2.75, 1.98, 3.2, 1.85, seed=2)
+    for x, y, z in ((-1.7, 0.28, -0.5), (-0.9, 0.28, -0.7), (-1.35, 0.8, -0.65), (1.6, 0.28, -0.6)):
+        m.box((x, y, z), (0.4, 0.27, 0.42), ENDGRAIN, tone(0.15), bevel=0.09)
+    straw(m, (-0.4, 0, 0.1), 0.7, 90, 0.2, 0.5)
+    cm.sack(m, (1.0, 0, -0.1), 0.6, 0.26)
+    cm.barrel(m, (2.0, 0, 0.5), 0.75, 0.24)
+    m.tube(V(0.3, 0, 0.9), V(0.55, 1.7, 0.4), 0.025, 0.025, ENDGRAIN, segs=5)    # a pitchfork
+    for k in (-0.09, 0, 0.09):
+        m.tube(V(0.55 + k, 1.7, 0.4), V(0.6 + k * 1.6, 2.05, 0.3), 0.012, 0.006, IRON, segs=4)
+    return m
+
+
+def wattle():
+    """Three metres of woven hurdle along x."""
+    m = Model()
+    posts = [-1.5 + i * 0.5 for i in range(7)]
+    for x in posts:
+        m.tube(V(x, 0, 0), V(x, 0.95 + rng.random() * 0.1, 0), 0.04, 0.032, WOOD, tone(), segs=6, cap_slot=ENDGRAIN)
+    for k in range(7):
+        y = 0.14 + k * 0.11
+        for i in range(6):
+            z0 = 0.05 * (1 if (i + k) % 2 else -1)
+            m.tube(V(posts[i], y + rng.random() * 0.02, z0), V(posts[i + 1], y + rng.random() * 0.02, -z0), 0.026, 0.026,
+                   BARK if k % 3 else ENDGRAIN, tone(0.2), segs=4, caps=False)
+    return m
+
+
+def dryrack():
+    """Split fish hung to dry."""
+    m = Model()
+    for x in (-1.3, 1.3):
+        for z in (-0.45, 0.45):
+            m.tube(V(x, 0, z), V(x, 1.75, 0), 0.05, 0.04, WOOD, segs=6)
+    for y, z in ((1.7, 0), (1.15, 0.17), (1.15, -0.17)):
+        m.log(V(-1.45, y, z), V(1.45, y, z), 0.035, segs=6)
+        x = -1.15
+        while x < 1.2:
+            for s in (-1, 1):
+                m.face([V(x, y, z), V(x + s * 0.07, y - 0.34, z + 0.01), V(x + s * 0.015, y - 0.44, z), V(x, y - 0.08, z)], STEEL if rng.random() < 0.5 else SACK, tone(0.2) * 0.8)
+            x += 0.17
+    return m
+
+
+def sheep(graze):
+    m = Model()
+    for i, (x, y, z, r) in enumerate(((-0.2, 0.52, 0, 0.26), (0.05, 0.55, 0, 0.29), (0.25, 0.52, 0, 0.24), (-0.38, 0.5, 0, 0.18),
+                                       (0.0, 0.62, 0.1, 0.2), (0.0, 0.62, -0.1, 0.2))):
+        m.rock((x, y, z), r, SACK, 1.15 + 0.05 * (i % 2), 0.95, seed=i + 11)
+    head = V(0.52, 0.28, 0) if graze else V(0.5, 0.74, 0)
+    m.tube(V(0.3, 0.55, 0), head, 0.11, 0.09, SACK, 1.05, segs=7)
+    nose = head + (V(0.12, -0.16, 0) if graze else V(0.22, -0.07, 0))
+    m.tube(head + V(-0.02, 0.01, 0), nose, 0.095, 0.05, CHAR, 1.5, segs=7)
+    for s in (-1, 1):
+        m.tube(head + V(0, 0.05, s * 0.07), head + V(-0.05, 0.02, s * 0.18), 0.035, 0.012, CHAR, 1.5, segs=4)
+        for x in (-0.28, 0.2):
+            m.tube(V(x, 0.34, s * 0.13), V(x, 0.0, s * 0.14), 0.042, 0.03, CHAR, 1.4, segs=5)
+    m.rock((-0.52, 0.56, 0), 0.08, SACK, 1.1, 1.0, seed=2)
+    return m
+
+
+def hen(peck):
+    m = Model()
+    m.rock((0, 0.2, 0), 0.13, LEATHER, 1.25, 0.9, seed=4)
+    m.face([V(-0.08, 0.24, 0), V(-0.24, 0.38, 0), V(-0.13, 0.17, 0)], LEATHER, 0.8)
+    head = V(0.17, 0.12, 0) if peck else V(0.12, 0.36, 0)
+    m.tube(V(0.07, 0.23, 0), head, 0.055, 0.04, LEATHER, 1.35, segs=6)
+    m.rock(head, 0.05, LEATHER, 1.4, 1.0, seed=5)
+    m.face([head + V(0.03, 0, 0.02), head + V(0.03, 0, -0.02), head + V(0.1, -0.03, 0)], ENDGRAIN, 1.3)
+    m.face([head + V(-0.02, 0.04, 0), head + V(0.04, 0.045, 0), head + V(0.01, 0.095, 0)], RED, 1.2)
+    for s in (-1, 1):
+        m.tube(V(0, 0.12, s * 0.05), V(0.01, 0, s * 0.055), 0.012, 0.012, ENDGRAIN, segs=4)
+    return m
+
+
+def crops():
+    """A strip of barley, four metres by two, in drilled rows."""
+    m = Model()
+    for r in range(5):
+        z = -0.8 + r * 0.4
+        m.box((0, 0.02, z), (2.0, 0.025, 0.11), BARK, 0.7)
+        x = -1.95
+        while x < 1.95:
+            straw(m, (x, 0.02, z + (rng.random() - 0.5) * 0.08), 0.07, 4, 0.5, 0.16)
+            x += 0.2
+    return m
+
+
 MODELS = {
+    "turfhouse": (turfhouse, True), "turfhouse_lit": (turfhouse_lit, False), "turfhall": (turfhall, True), "turfhall_lit": (turfhall_lit, False),
+    "haystack": (haystack, True), "barn": (barn, True), "wattle": (wattle, True), "dryrack": (dryrack, True), "crops": (crops, False),
+    "sheep": (lambda: sheep(False), True), "sheep_graze": (lambda: sheep(True), True), "hen": (lambda: hen(False), True), "hen_peck": (lambda: hen(True), True),
     "longhall": (longhall, True), "longhall_lit": (longhall_lit, False), "house": (house, True), "house_lit": (house_lit, False),
     "barracks": (barracks, True), "barracks_lit": (barracks_lit, False), "greathall": (greathall, True), "greathall_lit": (greathall_lit, False),
     "palisade": (palisade, True), "watchtower": (watchtower, True), "gate": (gate, True),
