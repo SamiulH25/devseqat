@@ -23,7 +23,7 @@ sealed partial class TitleScreen
     {
         if (ShotsDir != null) return;
         introT = whole && Settings.Current.Cinematics ? 0 : MenuAt;
-        idle = 0;
+        EndVigil();
         kb = pkb = Inp.Keys(); ms = pms = Inp.Mouse(); // the key that brought us here is not a key to skip it
         click = false;
     }
@@ -151,19 +151,6 @@ sealed partial class TitleScreen
             float px = w * s / 40f + (Ease.Hash(s * 19) + 0.2f) * U(90) * t, py = LineY(w * s / 40f) + (Ease.Hash(s * 41) - 0.6f) * U(110) * t + U(260) * t * t;
             ui.Rect(new Rectangle((int)px, (int)py, U(2), U(2)), Color.Lerp(Color.White, Kit.Ember, t / life) * (1 - t / life));
         }
-    }
-
-    // ---------- left alone ----------
-
-    float idle;
-    const float IdleFilm = 75;
-
-    /// Nobody has touched anything for a while: the opening film plays again.
-    void IdleStep(float dt)
-    {
-        bool quiet = ms == pms && kb.GetPressedKeyCount() == 0 && !creator.Open && !quickBattle.Open && !saves.Open && !legends.Open;
-        idle = quiet ? idle + dt : 0;
-        if (ScreenHost.OpeningFilmEnabled && idle > IdleFilm && ShotsDir == null && Settings.Current.Cinematics && host.IsActive) { idle = 0; host.PlayFilm(); }
     }
 
     /// Moments of the entrance as PNGs (title shots).

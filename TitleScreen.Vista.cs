@@ -57,6 +57,7 @@ sealed partial class TitleScreen
         vistaLast = time;
         vistaClock = titleShots != null ? 3 : vistaClock + dt;
         March(dt);
+        VigilScene(dt);
         var arms = Colours;
         vista.ArmsOf = _ => arms;
         var gd = host.GraphicsDevice;
@@ -68,7 +69,7 @@ sealed partial class TitleScreen
         if (!VistaOn || vista?.Texture == null) return false;
         float hour = vistaWorld.Hour;
         var mood = hour is >= 20 or < 5 ? SkyMood.Night : hour >= 17 ? SkyMood.Dusk : hour < 8 ? SkyMood.Dawn : SkyMood.Day;
-        int px = VistaPixel, horizon = (int)vista.Project(new Vector3(0, 5.2f, -400)).Y;
+        int px = VistaPixel, horizon = (int)vista.Project(new Vector3(0, vista.EyeAt.Y, -400)).Y;
         var haze = Sky.Horizon;
         var brief = new SkyBrief((ui.W + px - 1) / px, Math.Max(8, (horizon + px - 1) / px), mood, sceneWinter, vistaHot,
             mood == SkyMood.Night && vistaCold, 11, new Color(haze.R & 0xfc, haze.G & 0xfc, haze.B & 0xfc), mood == SkyMood.Day ? 0.8f : 0.6f);
@@ -93,7 +94,7 @@ sealed partial class TitleScreen
         bool snow = sceneWinter, dark = CampStage.DarkAt(hour) > 0.5f;
         var w = vistaWorld;
         w.Pieces.Clear(); w.Fires.Clear(); w.Lanterns.Clear(); w.Banners.Clear(); w.Trodden.Clear(); w.Candles.Clear();
-        vistaMen.Clear(); column.Clear(); vistaSmoke.Clear();
+        vistaMen.Clear(); column.Clear(); vistaSmoke.Clear(); EndVigil();
         w.Key = "title|" + key; w.Seed = 5; w.Hour = hour; w.Flat = 42; w.Roll = 1.1f; w.Shade = 62; w.Reach = 2.6f; w.Moon = 1.5f;
         w.Mound = new Vector4(13, -42, 11, 4.2f);
         // The land and its castle are the kingdom's you stand in; the column is your own people's.

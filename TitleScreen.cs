@@ -56,7 +56,7 @@ sealed partial class TitleScreen
         lastDt = dt;
         if (MakerStep(dt)) { nav = 0; go = false; return; }
         if (IntroStep(dt)) { time += dt; nav = 0; go = false; return; }
-        IdleStep(dt);
+        if (VigilStep(dt)) { nav = 0; go = false; click = false; time += dt; return; }
         bool Hit(Keys k) => kb.IsKeyDown(k) && !pkb.IsKeyDown(k);
         if (saves.Open) { if (Hit(Keys.Escape)) saves.Close(); }
         else if (legends.Open) { if (Hit(Keys.Escape)) legends.Close(); }
@@ -106,7 +106,7 @@ sealed partial class TitleScreen
             return;
         }
 
-        int x = U(64), ty = (int)(ui.H * 0.115f), k = Math.Max(U(9), ui.H / 60);
+        int x = U(64) - VigilAway, ty = (int)(ui.H * 0.115f), k = Math.Max(U(9), ui.H / 60);
         var kick = IntroShake();
         if (!Entering || introT >= SwordAt) Sword(x + kick.X - SwordOff(x + 60 * k), ty + 7 * k + U(22) + kick.Y, 53 * k);
         Logo(x + kick.X, ty + kick.Y, k);
@@ -120,7 +120,8 @@ sealed partial class TitleScreen
         if (saves.Open) saves.Draw(ui, ms.ScrollWheelValue - pms.ScrollWheelValue, kb, pkb);
         else if (legends.Open) legends.Draw(ui, ms.ScrollWheelValue - pms.ScrollWheelValue, kb, pkb);
         IntroCut();
-        if (Furniture < 1) { ui.End(); if (titleShots != null) TitleShot(); return; }
+        DrawVigil();
+        if (Furniture < 1 || veil > 0) { ui.End(); if (titleShots != null) TitleShot(); return; }
         string hints = "W/S CHOOSE   ENTER SELECT   F2 GRAPHICS";
         int hw = ui.TW(hints, 1) + U(16);
         var hPill = new Rectangle(ui.W - U(18) - hw, ui.H - U(24), hw, U(15));
@@ -299,7 +300,15 @@ sealed partial class TitleScreen
         if (shotFrames > 36 && PendingShot == null) // the entrance, moment by moment
         {
             int i = (shotFrames - 37) / 2;
-            if (i >= IntroShots.Length + MakerShots.Length) { host.Exit(); return; }
+            if (i >= IntroShots.Length + MakerShots.Length)
+            {
+                int v = i - IntroShots.Length - MakerShots.Length;
+                if (v >= VigilShots.Length) { host.Exit(); return; }
+                introT = IntroEnd; makerT = float.MaxValue;
+                StageVigil(VigilShots[v]);
+                if ((shotFrames - 37) % 2 == 1) PendingShot = $"title-vigil-{v + 1}";
+                return;
+            }
             if (i >= IntroShots.Length)
             {
                 makerT = MakerShots[i - IntroShots.Length];

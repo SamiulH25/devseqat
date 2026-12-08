@@ -5,7 +5,7 @@ Built 2026-11-29. What a new player sees, in order, and where each piece lives. 
 
 | Piece | When | Files |
 |---|---|---|
-| Opening film (~87 s, 28 shots in 18 lines): Alden's rules of soldiering, cut fast, with his scrawled notes on the beasts | every launch (skipped by holding any key or mouse button for a second, `SkipHeld`; a tap does nothing; the same for the first fight's film), the title left alone 75 s, WATCH OPENING in the settings | `BattleScreen.Film.cs` (`FilmShot`, `BeginOpeningFilm`, `FilmUpdate`, `DrawFilm`), `ScreenHost.Opening.cs` (`Boot`, `PlayFilm`) |
+| Opening film (~87 s, 28 shots in 18 lines): Alden's rules of soldiering, cut fast, with his scrawled notes on the beasts | every launch (skipped by holding any key or mouse button for a second, `SkipHeld`; a tap does nothing; the same for the first fight's film), WATCH OPENING in the settings | `BattleScreen.Film.cs` (`FilmShot`, `BeginOpeningFilm`, `FilmUpdate`, `DrawFilm`), `ScreenHost.Opening.cs` (`Boot`, `PlayFilm`) |
 | Maker's mark (4 s): a hammer strikes BY BOB2142 into an iron plate, letter by letter | every boot, before the film and the entrance; off with Cinematics; any key skips it | `TitleScreen.Maker.cs` (shots `title-maker-*.png`) |
 | Title entrance (5 s): a blade cuts the black, the sword drives in, IRONFIELD drops letter by letter, the menu slides out | every boot and after the film; only the menu slides when coming back to the title | `TitleScreen.Intro.cs` (the time constants are at the top) |
 | First fight: eight lessons, each done by doing it | a new campaign while `Settings.TutorialDone` is off | `BattleFirstFight.cs` (headless, `FirstFight.Step`), `BattleScreen.FirstFight.cs`, `Campaign/FirstFightSetup.cs`, `Coach.cs` (Alden's card) |

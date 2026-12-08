@@ -356,8 +356,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.FilmBattles.cs (238 lines)
 - **BattleScreen** (class, L8): StageFilm:16, Bake:52, StagedField:54, Empty:60, Row:68, Send:82, One:84, Roll:90, Mean:97, Lifted:104, TheStoneback:107, TheHosts:117, TheCharge:129, TheSiege:139, TheKobs:155, TheWyrms:166, TheBrood:178, TheDead:189, TheMagic:202, TheKnight:214, TheGiant:229
 
-## BattleScreen.FilmNotes.cs (118 lines)
-- **BattleScreen** (class, L7): HandWidth:27, Waver:30, Brush:33, Write:53, DrawNote:74
+## BattleScreen.FilmNotes.cs (58 lines)
+- **BattleScreen** (class, L9): DrawNote:14
 
 ## BattleScreen.FilmScenes.cs (301 lines)
 - **BattleScreen** (class, L8): BeginOpeningFilm:29, Cam:127, FromSeat:135, At:143, Cry:158, Jolt:159, Thud:160, Step:161, Stamp:162, Swing:163, Strike:166, Blaze:175, Loose:184, Fell:192, PosedField:201, Put:216, Turn:222, PoseCamp:231, Lurk:245, Prop:252, CampDressing:258, FilmDressing:274, FilmLights:283, FilmFlames:294
@@ -875,12 +875,13 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **BattleSetup** (class, L41)
 - **Rules** (class, L65): RoleOf:69, TroopRole:72, Fits:76, TierWeight:84, Weight:90, Cap:93, PerMan:97, Places:100, Room:103, CapOf:107, Strength:109, Strength:119, Might:122, MightAt:124, Might:126, Strength:127, Monstrous:131, BeastWeight:137, DrillFactor:140, FootFighter:158, MightAgainst:166, HasBeasts:184, Outweighs:188, static:195, WageCost:203, Wage:205, Upkeep:206, UpgradeReady:209, PromoteCost:217, NeedsHorse:226, AddMen:229, CanMerge:235, Merge:238, CompanyName:259, CaptainType:269, CaptainMount:304, WithCaptain:320, CompanySlots:354, MenLimit:356, static:360, AutoResolve:371, Army:437
 
-## Campaign/Saves.cs (381 lines)
+## Campaign/Saves.cs (405 lines)
 - **SaveKind** (enum, L7)
-- **SaveMeta** (class, L10): Banner:15, Of:28
-- **SaveEntry** (class, L120)
-- **CampaignEntry** (class, L133)
-- **Saves** (class, L144): DirOf:154, EnsureId:157, Slug:167, CannotSave:178, PathFor:186, Save:194, WriteMeta:209, Prune:216, KindOf:221, List:228, ReadMeta:242, Campaigns:262, Changed:271, Scan:273, Latest:286, Load:290, Delete:298, DeleteCampaign:309, EndCampaign:318, WriteThumb:326, Migrate:347, Forget:380
+- **VigilName** (class, L11)
+- **SaveMeta** (class, L18): VigilOf:24, Banner:38, Of:51
+- **SaveEntry** (class, L144)
+- **CampaignEntry** (class, L157)
+- **Saves** (class, L168): DirOf:178, EnsureId:181, Slug:191, CannotSave:202, PathFor:210, Save:218, WriteMeta:233, Prune:240, KindOf:245, List:252, ReadMeta:266, Campaigns:286, Changed:295, Scan:297, Latest:310, Load:314, Delete:322, DeleteCampaign:333, EndCampaign:342, WriteThumb:350, Migrate:371, Forget:404
 
 ## Campaign/Ships.cs (68 lines)
 - **Campaign** (class, L8): IsPort:13, Fare:20, SailHours:22, CannotSail:25, Sail:34, Sail:51
@@ -997,8 +998,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **WoundDef** (record, L4)
 - **Campaign** (class, L7): WoundOf:24, MaybeLastingWound:30, MendWound:43
 
-## CampStage.cs (170 lines)
-- **CampStage** (class, L10): CampStage:34, Frame:49, Project:57, GroundAt:64, PerMetre:87, HalfWidth:90, Render:94
+## CampStage.cs (172 lines)
+- **CampStage** (class, L10): Aim:30, CampStage:36, Frame:51, Project:59, GroundAt:66, PerMetre:89, HalfWidth:92, Render:96
 
 ## CampStage.Props.cs (311 lines)
 - **CampProp3D** (record, L7)
@@ -1134,6 +1135,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## HallPainter.cs (288 lines)
 - **HallPainter** (class, L9): Box:12, Post:13, HallPainter:29, B:41, Furnish:43, HitBox:108, HitPost:124, Dark:133, InWindow:140, N:146, Course:154, Surface:161, Paint:209, Trace:218
+
+## HandScript.cs (72 lines)
+- **HandScript** (class, L6): HandWidth:29, Waver:32, Brush:35, Write:55
 
 ## Hud.Alerts.cs (83 lines)
 - **Hud** (class, L7): AlertAt:11, AlertStrip:14, SpokenLines:60
@@ -1751,11 +1755,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tips.cs (113 lines)
 - **Tips** (class, L6): Show:18, PageOf:30, Did:41, Drop:47, Dismiss:56, Draw:68, Lines:82, Height:84, DrawStep:87, DrawAt:97, Card:105
 
-## TitleScreen.cs (342 lines)
-- **TitleScreen** (class, L8): OpenQuickBattle:26, TitleScreen:32, Update:49, U:72, BeginPicture:75, Draw:84, Logo:135, Sword:167, Spaced:202, Menu:208, Pennant:254, Company:274, TitleShot:291, QbShots:314, Shots:330
+## TitleScreen.cs (351 lines)
+- **TitleScreen** (class, L8): OpenQuickBattle:26, TitleScreen:32, Update:49, U:72, BeginPicture:75, Draw:84, Logo:136, Sword:168, Spaced:203, Menu:209, Pennant:255, Company:275, TitleShot:292, QbShots:323, Shots:339
 
-## TitleScreen.Intro.cs (171 lines)
-- **TitleScreen** (class, L10): Landed:19, BeginIntro:22, IntroStep:32, IntroShake:51, Hang:67, SwordOff:78, RowOff:81, IntroSparks:85, Throw:109, IntroCut:123, IdleStep:162
+## TitleScreen.Intro.cs (158 lines)
+- **TitleScreen** (class, L10): Landed:19, BeginIntro:22, IntroStep:32, IntroShake:51, Hang:67, SwordOff:78, RowOff:81, IntroSparks:85, Throw:109, IntroCut:123
 
 ## TitleScreen.Loading.cs (90 lines)
 - **TitleScreen** (class, L9): BeginLoading:30, Loading:41, DrawLoading:49, Flare:77
@@ -1766,8 +1770,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## TitleScreen.Scene.cs (850 lines)
 - **TitleScreen** (class, L8): readonly:11, readonly:16, readonly:21, readonly:26, TimeLabel:64, ResolveSceneState:72, EnsureMarch:154, Q:238, Tri:239, R:240, Scene:243, SampleStops:285, SkyAt:292, PaintSky:310, CelestialBody:318, Streak:361, Clouds:372, ShootingStar:402, Flock:414, FarY:431, CragY:446, MidY:455, NearY:462, FrontY:468, SeaExpanse:475, Foreground:498, Layer:514, Haze:525, Castle:532, OnFlagCharge:578, Flag:580, BiomeFlora:600, Hamlet:628, Column:656, Man:677, Horse:749, Rider:769, Wagon:797, Grass:806, Embers:817, Snowfall:828, Rainfall:839
 
-## TitleScreen.Vista.cs (239 lines)
-- **TitleScreen** (class, L8): KitFor:22, PrepareVista:47, Vista:66, LayVista:91, March:212
+## TitleScreen.Vigil.cs (140 lines)
+- **TitleScreen** (class, L8): VigilStep:33, EndVigil:48, Dismiss:56, VigilNames:64, VigilScene:73, DrawVigil:110, StageVigil:132
+
+## TitleScreen.Vista.cs (240 lines)
+- **TitleScreen** (class, L8): KitFor:22, PrepareVista:47, Vista:67, LayVista:92, March:213
 
 ## TownKit.cs (66 lines)
 - **TownKit** (record, L6): Of:65

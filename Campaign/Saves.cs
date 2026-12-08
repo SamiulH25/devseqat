@@ -7,8 +7,31 @@ namespace Ironfield;
 public enum SaveKind { Auto, Quick, Named }
 
 /// A save's card, written beside it as `<save>.meta` so the save screens can list campaigns without reading whole saves.
+/// A name the title's vigil writes: someone of the company, living or fallen, and a few words of them.
+public sealed class VigilName
+{
+    public string Name = "", Line = "", Troop = "";
+    public int Id;
+    public bool Fell;
+}
+
 public sealed class SaveMeta
 {
+    /// The names for the title's vigil (null on a card written before it).
+    public List<VigilName>? Vigil;
+
+    /// The longest-serving of the living, then of the fallen.
+    static List<VigilName> VigilOf(CampaignState s)
+    {
+        var living = (s.Parties.Count > 0 ? s.Parties[0].Companies.SelectMany(c => c.Roll) : Enumerable.Empty<Soldier>())
+            .OrderByDescending(m => m.Battles).ThenByDescending(m => m.Kills).ThenBy(m => m.Id).Take(4);
+        var dead = s.Fallen.Where(m => m.Fate is "fell" or "missing").OrderByDescending(m => m.Battles).ThenByDescending(m => m.DiedDay).Take(4);
+        string Of(Soldier m) => m.Kills > 0 ? $"{Count(m.Battles, "battle")}, {Count(m.Kills, "foe")}" : m.Home != "" ? $"of {m.Home}" : Count(m.Battles, "battle");
+        string End(Soldier m) => (m.Fate == "missing" ? "lost" : "fell") + (m.Field != "" ? $" at {m.Field}" : "") + $", day {m.DiedDay}";
+        string Count(int n, string what) => $"{n} {what}{(n == 1 ? "" : "s")}";
+        return living.Select(m => new VigilName { Name = m.Name, Line = Of(m), Troop = m.Troop, Id = m.Id })
+            .Concat(dead.Select(m => new VigilName { Name = m.Name, Line = End(m), Troop = m.Troop, Id = m.Id, Fell = true })).ToList();
+    }
     public string Captain = "", Company = "", Service = "", Label = "";
     public int Day, Gold, Men, Palette = 2, Arms = -1, BannerField = -1, BannerTrim = -1, Version;
     public BannerDesign? Design;
@@ -111,6 +134,7 @@ public sealed class SaveMeta
             Archers = arch,
             Cavalry = cav,
             Mages = mage,
+            Vigil = VigilOf(s),
             Saved = DateTime.UtcNow,
         };
     }

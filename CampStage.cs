@@ -24,8 +24,10 @@ sealed partial class CampStage
 
     /// The camera: by default (the camp's) it stands on the near side of the field, a little over a man's height up, and looks
     /// across at the fires. The encounter's stage stands higher and farther back (`MapScreen.Encounter.cs`).
-    readonly Vector3 Eye = new(0, 2.4f, 21f), Target = new(0, 1.85f, 0);
-    readonly float Fov = 0.52f;
+    Vector3 Eye = new(0, 2.4f, 21f), Target = new(0, 1.85f, 0);
+    float Fov = 0.52f;
+    /// Move the camera (the title's vigil glides it).
+    public void Aim(Vector3 eye, Vector3 target, float fov) => (Eye, Target, Fov) = (eye, target, fov);
 
     public Texture2D? Texture => rt;
     /// Whose arms a man bears on his shield (null: his side's mark).
