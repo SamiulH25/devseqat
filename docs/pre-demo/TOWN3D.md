@@ -1,7 +1,7 @@
 # Settlement screens in 3D (town, castle, village)
 
-A playtester asked for more detail in towns and castles. The painted street is being replaced, one people at a time, by a 3D
-scene drawn by the camp's renderer. This file is enough to continue the work with no earlier context.
+A playtester asked for more detail in towns and castles. The painted street was replaced, one people at a time, by a 3D
+scene drawn by the camp's renderer; all seven realm peoples are done (2026-12-08). This file is enough to continue the work with no earlier context.
 
 ## Status
 
@@ -12,8 +12,8 @@ scene drawn by the camp's renderer. This file is enough to continue the work wit
 | Vespra (1, `crimson`) | timber | done |
 | Qadir (3, `southern`) | white | done |
 | Naryn, the steppe (4, `steppe`) | tent | done |
-| The league (5, `league`) | timber | next |
-| The order (6, `order`) | timber | open |
+| The league (5, `league`) | timber | done |
+| The order (6, `order`) | timber | done |
 
 A people without a kit keeps its painted street (`MapScreen.Street*.cs`). Read that people's street file, or its case in
 `MapScreen.Townscape.cs`, and its text in `Data/factions.json` before designing: the 3D place should keep its character.
@@ -25,14 +25,14 @@ glass, gears, colleges. Read the world lore (grep `docs/` for the people's name)
 ## Where it is
 
 - Models: `tools/blender/town_models.py` (Skar parts, shared helpers, the pack writer) runs one file per further people
-  (`town_azure.py`, `town_vespra.py`, `town_qadir.py`, `town_naryn.py`), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
+  (`town_azure.py`, `town_vespra.py`, `town_qadir.py`, `town_naryn.py`, `town_brinemere.py`, `town_tarn.py`), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
   `camp_models.py`.
 - Scene: `MapScreen.Town3D.cs` (`Has3D`, draw, walkers, sparring, beasts, smoke) and `MapScreen.Town3D.Layout.cs`
   (`TownKit`, `KitOf`, `LayStreet`, `LayCastle`, `LayVillage`). Renderer: `CampStage.Scene.cs`.
 
 ## Adding a people
 
-1. Write `tools/blender/town_<name>.py`: parts with a prefix (`az_` is Brevon, `vp_` Vespra, `qd_` Qadir, `nm_` Naryn), ending in `MODELS.update({...})`. Add the file
+1. Write `tools/blender/town_<name>.py`: parts with a prefix (`az_` is Brevon, `vp_` Vespra, `qd_` Qadir, `nm_` Naryn, `br_` Brinemere, `tn_` Tarn), ending in `MODELS.update({...})`. Add the file
    name to the loop near the end of `town_models.py`. It runs in that namespace, so every earlier helper is there.
 2. Parts needed, with these footprints (x right, y up, z toward the camera, door on +z, standing on y = 0):
 
@@ -66,7 +66,8 @@ A face carries a slot, not a colour (`SlotLook` in `CampStage.Scene.cs`). Per-pi
 (faction colour), `LEAF` 11, `ROOF` 16 (the kit's roof). Fixed: wood, iron, steel, stone, leather, sack and the rest, listed at
 the top of `camp_models.py`. A new slot needs: `SlotLook`, `cm.SLOT_PREVIEW`, and the clamp in `Mesh3D.cs` (it silently turned
 16 into 15: red roofs). The Blender contact sheet shows slot 16 slate blue for every people. Vespra's brick is the `WOOD` slot, to
-read apart from its terracotta roofs.
+read apart from its terracotta roofs. Brinemere's brick is
+`LEATHER` and `RED` mixed; its roofs and canal water are slot 16 (copper green). Tarn uses no gold (their lore).
 
 ## Commands
 
@@ -119,6 +120,7 @@ Signs: town BARRACKS, MARKET, TAVERN, KEEP; castle YARD, KEEP; village GREEN, EL
 No river or harbour in the 3D scenes (river and port towns look inland). Bows loose no arrows. Winter village not looked at.
 Frame cost not measured on real hardware.
 
-`Data/meshes/town.bin` was 52 MB with five peoples (about 480k triangles), and each commit stores it again. Load time is not
-measured. A build takes a few minutes, mostly shadow baking (over the 2 minute limit of a live Blender MCP call, which then
-finishes in the background). If it grows too much: index the vertices, or one pack a people, loaded when first seen.
+`Data/meshes/town.bin` is gzipped (about 12 MB; 82 MB unpacked, about 757k triangles); `Mesh3D.ReadParts` tells a gzipped
+pack by its first two bytes. Each commit stores it again. Load time and memory in the game are not measured. A build takes
+about two minutes headless, mostly shadow baking (over the limit of a live Blender MCP call). If it grows too much: index
+the vertices, or one pack a people, loaded when first seen.

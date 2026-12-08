@@ -7,6 +7,7 @@ Run inside a live Blender (exec) it builds the pack and leaves the open scenes a
 camp_models.py: x right, y up, z toward the camera, metres, standing on y = 0. A building's door faces +z.
 Parts named `<name>_lit` are its lit windows and doorway, placed only at night.
 """
+import gzip
 import math, os, sys, importlib
 
 try:
@@ -836,7 +837,7 @@ MODELS = {
 
 
 # The other peoples' models, each a file run in this one's namespace and adding to MODELS.
-for _f in ("town_azure.py", "town_vespra.py", "town_qadir.py", "town_naryn.py"):
+for _f in ("town_azure.py", "town_vespra.py", "town_qadir.py", "town_naryn.py", "town_brinemere.py", "town_tarn.py"):
     exec(compile(open(os.path.join(HERE, _f), encoding="utf-8").read(), _f, "exec"))
 
 
@@ -852,7 +853,10 @@ def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     root = os.path.dirname(os.path.dirname(HERE))
     parts = build()
-    cm.write_pack(os.path.join(root, "Data", "meshes", "town.bin"), parts)
+    pack = os.path.join(root, "Data", "meshes", "town.bin")
+    cm.write_pack(pack, parts)
+    raw = open(pack, "rb").read()
+    open(pack, "wb").write(gzip.compress(raw, 9, mtime=0))  # 82 MB of floats packs to a seventh; Mesh3D.ReadParts unzips it
     for name, tris in parts.items():
         print(f"town part {name}: {len(tris) // 3} tris")
     print("town total", sum(len(t) for t in parts.values()) // 3)

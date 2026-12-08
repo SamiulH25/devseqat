@@ -49,8 +49,24 @@ partial class MapScreen
         Shade = "nm_picket", Land = (new(150, 136, 78), new(128, 100, 68), new(142, 134, 90)), Woods = 30, Crops = false, Riders = "steppe_bows",
     };
 
+    static readonly TownKit Brinemere = new(
+        "br_house", "br_brewhouse", "br_arsenal", "br_burg", "br_wall", "br_tower", "br_watergate", "br_cistern", "br_column", "br_quay",
+        "br_harbour", "br_stilthouse", "br_reevehall", "br_boatshed", "crops", "br_nets", "oak", "br_mast",
+        "charter_watch", "canal_foot", "patrician_guard", "league_crossbows", "militia_crossbows", "linen_doublet", "boots", new(222, 208, 184), new(78, 146, 128), new(84, 112, 66))
+    {
+        Land = (new(92, 106, 68), new(112, 98, 76), new(88, 108, 86)), Woods = 75,
+    };
+
+    static readonly TownKit Tarn = new(
+        "tn_house", "tn_hospice", "tn_chapterhall", "tn_commandery", "tn_wall", "tn_tower", "tn_passgate", "tn_well", "tn_sunpillar", "tn_flags",
+        "tn_chapterhouse", "tn_croft", "tn_priory", "tn_stonebarn", "crops", "tn_hives", "pine", "pine",
+        "lay_brothers", "chapter_foot", "knight_brothers", "order_crossbows", "turcopoles", "gambeson", "boots", new(214, 212, 204), new(70, 78, 94), new(66, 90, 68))
+    {
+        Shade = "pine", Land = (new(100, 106, 80), new(112, 100, 86), new(108, 112, 116)),
+    };
+
     /// The 3D kit for a place's way of building; null where the painted street still serves.
-    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, "timber" when l.Culture == "crimson" => Vespra, "white" => Qadir, "tent" => Naryn, _ => null };
+    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, "timber" when l.Culture == "crimson" => Vespra, "timber" when l.Culture == "league" => Brinemere, "timber" when l.Culture == "order" => Tarn, "white" => Qadir, "tent" => Naryn, _ => null };
 
     TownKit townKit = Skar;
     const float toYou = MathHelper.PiOver2, away = -MathHelper.PiOver2, toRight = 0, toLeft = MathHelper.Pi;

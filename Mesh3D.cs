@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.IO.Compression;
 using System.Text;
 using Microsoft.Xna.Framework;
 
@@ -153,7 +154,10 @@ sealed partial class MeshKit3D
     void ReadParts(string path)
     {
         using var fs = File.OpenRead(path);
-        using var br = new BinaryReader(fs, Encoding.UTF8);
+        // A big pack may be gzipped whole (town.bin): told by its first two bytes.
+        bool zipped = fs.ReadByte() == 0x1f && fs.ReadByte() == 0x8b;
+        fs.Position = 0;
+        using var br = new BinaryReader(zipped ? new BufferedStream(new GZipStream(fs, CompressionMode.Decompress), 1 << 16) : fs, Encoding.UTF8);
         var magic = Encoding.ASCII.GetString(br.ReadBytes(4));
         if (magic != "IMSH") throw new InvalidDataException($"bad mesh pack magic: {magic}");
         uint ver = br.ReadUInt32();
