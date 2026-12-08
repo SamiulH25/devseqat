@@ -1178,6 +1178,9 @@ sealed partial class Puppet3D
             Vector3 edgeHint = MovedDir(MEdge, Puppet.EdgeOf(u, p, phase, lm.BladeReach));
             Bloodied(body?.BladeGore ?? 0);
             EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
+            // Each people's mages carry their own sign on the staff.
+            if (u.Type.Class == UnitClass.Caster && kit.Deep.TryGetValue("focus_" + u.Type.Culture, out var focus))
+                EmitWeapon(focus, wHand, wDir, edgeHint, lm.WeaponEdgeZ);
             if (Weapons.Of(u.Type.Look.Weapon).Has("paired"))
             {
                 // The second knife, point forward in the left hand. shortcut: it guards and never strikes, give it its own keys if that reads as idle.

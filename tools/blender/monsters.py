@@ -859,6 +859,94 @@ def wurm_head():
     return p
 
 
+# ---------- what tops each people's mage staff (the staff runs to y = 1.6) ----------
+
+def loop(p, r, y, slot, thick=0.022, n=12):
+    pts = [V(math.cos(i * math.tau / n) * r, y + math.sin(i * math.tau / n) * r, 0) for i in range(n + 1)]
+    horn(p, pts, [thick] * len(pts), slot, 0.95, 4)
+
+
+def focus_azure():
+    p = Part()                                                   # a gilt ringed cross
+    loop(p, 0.15, 1.74, kit.BRASS)
+    horn(p, [V(0, 1.56, 0), V(0, 1.98, 0)], [0.030, 0.020], kit.BRASS, 1.0, 4)
+    horn(p, [V(-0.23, 1.74, 0), V(0.23, 1.74, 0)], [0.022, 0.022], kit.BRASS, 1.0, 4)
+    return p
+
+
+def focus_northern():
+    p = Part()                                                   # a fork of antler with rune tags
+    for s in (-1, 1):
+        horn(p, [V(0, 1.56, 0), V(s * 0.16, 1.72, 0), V(s * 0.20, 1.96, 0)], [0.036, 0.027, 0.004], 0, 0.95, 5)
+        horn(p, [V(s * 0.15, 1.72, 0), V(s * 0.30, 1.78, 0)], [0.022, 0.003], 0, 0.9, 4)
+        horn(p, [V(s * 0.12, 1.68, 0), V(s * 0.13, 1.46, 0)], [0.026, 0.018], kit.CLOTH, 0.95, 4)
+    return p
+
+
+def focus_steppe():
+    p = Part()                                                   # a hand drum and horse tails
+    loop(p, 0.17, 1.76, kit.WOOD, 0.036)
+    p.sheet([V(math.cos(i * math.tau / 10) * 0.16, 1.76 + math.sin(i * math.tau / 10) * 0.16, 0) for i in range(10)], kit.CLOTH, 0.95)
+    for x in (-0.10, 0.0, 0.10):
+        horn(p, [V(x, 1.60, 0), V(x * 1.4, 1.40, 0), V(x * 1.6, 1.18, 0)], [0.028, 0.034, 0.004], kit.HAIR, 0.9, 4)
+    return p
+
+
+def focus_southern():
+    p = Part()                                                   # the rings of an astrolabe round a star stone
+    loop(p, 0.18, 1.78, kit.BRASS, 0.018)
+    flat = [V(math.cos(i * math.tau / 12) * 0.13, 1.78, math.sin(i * math.tau / 12) * 0.13) for i in range(13)]
+    horn(p, flat, [0.016] * 13, kit.BRASS, 1.0, 4)
+    horn(p, [V(0, 1.70, 0), V(0, 1.78, 0), V(0, 1.88, 0)], [0.004, 0.065, 0.004], kit.TRIM, 1.0, 6)
+    return p
+
+
+def focus_crimson():
+    p = Part()                                                   # a skull and dangling hooks
+    horn(p, [V(0, 1.58, 0.02), V(0, 1.70, 0.02), V(0, 1.84, 0.0)], [0.045, 0.115, 0.030], 0, 0.9, 7)
+    for s in (-1, 1):
+        eye(p, s * 0.045, 1.71, 0.135, 0.030, 0.026, lit=False)
+        horn(p, [V(s * 0.08, 1.78, 0), V(s * 0.24, 1.90, 0), V(s * 0.20, 2.04, 0)], [0.030, 0.020, 0.002], kit.DARK, 0.8, 4)
+        horn(p, [V(s * 0.09, 1.64, 0), V(s * 0.16, 1.46, 0), V(s * 0.11, 1.42, 0)], [0.012, 0.012, 0.002], kit.STEEL, 0.8, 4)
+    return p
+
+
+def focus_league():
+    p = Part()                                                   # a stoppered flask in an iron claw
+    horn(p, [V(0, 1.62, 0), V(0, 1.72, 0), V(0, 1.84, 0), V(0, 1.92, 0), V(0, 1.99, 0)], [0.050, 0.125, 0.085, 0.034, 0.034], kit.TRIM, 1.0, 8)
+    horn(p, [V(0, 1.98, 0), V(0, 2.05, 0)], [0.045, 0.040], kit.LEATHER, 0.9, 6)
+    for s in (-1, 1):
+        horn(p, [V(0, 1.56, 0), V(s * 0.14, 1.68, 0), V(s * 0.12, 1.80, 0)], [0.024, 0.018, 0.004], kit.STEEL, 0.85, 4)
+    return p
+
+
+def focus_order():
+    p = Part()                                                   # a sun with its rays
+    loop(p, 0.09, 1.76, kit.BRASS, 0.030)
+    for i in range(8):
+        a = i * math.tau / 8
+        d = V(math.cos(a), math.sin(a), 0)
+        horn(p, [V(0, 1.76, 0) + d * 0.10, V(0, 1.76, 0) + d * (0.27 if i % 2 == 0 else 0.19)], [0.026, 0.002], kit.BRASS, 1.0, 4)
+    return p
+
+
+
+
+def seated(fn):
+    """Down onto the staff's head, a third larger, and crossed with itself so no side shows it edge-on."""
+    def make():
+        p = fn()
+        tris = [[[V(v.x * 1.3, (v.y - 1.6) * 1.3 + 1.36, v.z * 1.3) for v in tri[0]], tri[1], tri[2], tri[3]] for tri in p.t]
+        turned = [[[V(v.z, v.y, -v.x) for v in tri[0]], tri[1], tri[2], [V(n.z, n.y, -n.x) for n in tri[3]]] for tri in tris]
+        p.t = tris + turned
+        return p
+    make.__name__ = fn.__name__
+    return make
+
+
+FOCI = [seated(f) for f in (focus_azure, focus_northern, focus_steppe, focus_southern, focus_crimson, focus_league, focus_order)]
+
+
 def grubber_mound():
     """The earth it heaves up as it goes: all that shows of it."""
     p = Part()
@@ -874,7 +962,7 @@ BEASTS = [spider_abdomen, spider_head, spider_leg, basilisk_body, basilisk_head,
 
 def build():
     wolf_skin()
-    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_thigh, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack] + UNDERLAIN + BEASTS
+    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_thigh, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack] + UNDERLAIN + BEASTS + FOCI
     built = {}
     for fn in parts:
         built[fn.__name__] = fn()

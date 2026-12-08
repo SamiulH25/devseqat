@@ -107,7 +107,7 @@ with its own axe (rage, sweep, knockback, fear; hills, badlands, forest), the ga
 never flying (arrows do little; highlands, badlands). Gotcha: the beast palette paints no leather slot (7), it draws black.
 
 Old monsters reworked (2026-12-07, `tools/blender/monsters.py`): Kobs, the dead, wolves, warg riders,
-hill giants, werewolf, troll, Ettin. Still the old models: boars, bear, spiders, basilisk, sand wurm (flyers are out).
+hill giants, werewolf, troll, Ettin. Boars and bears have parts in `kit.py`; spiders, basilisk and sand wurm were redone on 2026-12-08 (flyers are out).
 Gotcha: speckle surface patterns and one-tone hides turn a monster to mud at game size; give the face its own lighter tone
 and big eyes and tusks.
 
@@ -225,6 +225,8 @@ test `TheUnderlain`.
 Spell gaps closed: Fire creeps downwind (`Battle.WindDir`, from the seed), Gale carries arrows aside for 6 s, Heave
 stops charges (no real trench: the terrain is not cut), and each people casts with its own gesture (`PuppetPoses.CastPose`).
 
+Each people's mages carry their own sign on the staff (`focus_<culture>` parts in `tools/blender/monsters.py`).
+
 ## Targets (not measured)
 
 All three seen by day 10; 1 battle in 3 with magic or Valour; 1 lord army in 3 with a mage or Valour fighter; first
@@ -232,6 +234,5 @@ Valour tier by day 15; a mage offered by day 20; one hunt a week for a player wh
 
 ## Left
 
-- Boar, bear, spiders, basilisk and sand wurm keep their old models; only the rigged six ragdoll among monsters.
-- Mage dress and tools per people.
+- Only the rigged six ragdoll among monsters.
 - The second way the owner had in mind for full lord armies (never said).
