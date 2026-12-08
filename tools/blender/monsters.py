@@ -757,6 +757,108 @@ def wolf_tack():
 
 # ---------- the Underlain (docs/pre-demo/SUPERNATURAL.md) and their lesser creatures ----------
 
+# ---------- spiders, basilisk, wurm ----------
+
+def spider_abdomen():
+    p = Part()
+    blobs = [ball(0, 0.20, -0.30, 0.37, SKINB), cap((0, 0.14, -0.12), (0, 0.06, 0.14), 0.27, 0.13, SKINB), cap((0, 0.14, -0.56), (0, 0.06, -0.68), 0.14, 0.05, 13, 0.8),
+             cap((0, 0.54, -0.18), (0, 0.50, -0.46), 0.07, 0.10, PELT, 1.0)]                          # the mark on its back
+    for sx in (-1, 1):
+        blobs += [ball(sx * 0.27, 0.20, -0.36, 0.17, SKINB, 0.9), cap((sx * 0.17, 0.48, -0.24), (sx * 0.30, 0.38, -0.40), 0.05, 0.04, PELT)]
+    sculpt(p, blobs, 900, voxel=0.022, shade=0.95, mottle=0.18)
+    spikes(p, [(V(x, 0.48 - abs(x) * 0.5, z), V(x * 3, 1, 0)) for x in (-0.22, -0.08, 0.08, 0.22) for z in (-0.14, -0.34, -0.52)], 0.13, 0.016, 13, V(0, -0.1, -0.8))
+    return p
+
+
+def spider_head():
+    p = Part()
+    blobs = [ball(0, 0.02, -0.02, 0.19, SKINB), ball(0, 0.08, 0.10, 0.14, SKINB, 1.05), cap((0, -0.04, -0.20), (0, 0.0, -0.05), 0.12, 0.17, SKINB, 0.9)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.08, -0.02, 0.18), (sx * 0.11, -0.12, 0.28), 0.085, 0.065, 13, 0.9),     # jaws
+                  cap((sx * 0.14, 0.0, 0.14), (sx * 0.23, -0.10, 0.34), 0.040, 0.025, 13)]            # feelers
+    sculpt(p, blobs, 600, voxel=0.014, shade=0.95, mottle=0.12)
+    for sx in (-1, 1):
+        horn(p, [V(sx * 0.11, -0.14, 0.29), V(sx * 0.10, -0.26, 0.34), V(sx * 0.04, -0.34, 0.30)], [0.040, 0.026, 0.002], 0, 1.0, 5)
+        eye(p, sx * 0.052, 0.105, 0.238, 0.032, 0.026)                                               # eight, the front pair great
+        eye(p, sx * 0.118, 0.100, 0.200, 0.017, 0.015)
+        eye(p, sx * 0.040, 0.178, 0.195, 0.015, 0.012)
+        eye(p, sx * 0.100, 0.165, 0.170, 0.012, 0.010)
+    return p
+
+
+def spider_leg():
+    p = limb_part([ball(0, 0.0, 0, 0.075, PELT), cap((0, 0.04, 0), (0, 0.42, 0), 0.060, 0.048, SKINB), ball(0, 0.46, 0, 0.068, PELT),
+                   cap((0, 0.52, 0), (0, 0.84, 0), 0.044, 0.032, SKINB), ball(0, 0.86, 0, 0.040, PELT), cap((0, 0.88, 0), (0, 1.01, 0), 0.030, 0.008, 13)], 0.5, 260, thick=1.0)
+    spikes(p, [(V(0.045 * s, y, 0), V(s, 0.4, 0)) for y in (0.16, 0.30, 0.62, 0.74) for s in (-1, 1)], 0.09, 0.012, 13, V(0, 0.9, 0))
+    return p
+
+
+def basilisk_body():
+    p = Part()
+    blobs = [cap((0, 0.08, -0.52), (0, 0.12, -0.10), 0.21, 0.31, SKINB), cap((0, 0.12, -0.10), (0, 0.10, 0.32), 0.31, 0.28, SKINB),
+             cap((0, 0.10, 0.32), (0, 0.12, 0.60), 0.26, 0.17, SKINB), cap((0, -0.04, -0.34), (0, -0.04, 0.40), 0.19, 0.19, 9, 1.0)]  # pale belly
+    for z in (-0.28, 0.18):
+        blobs += [cap((-0.30, 0.10, z), (0.30, 0.10, z), 0.14, 0.14, SKINB, 0.92)]                    # haunches
+    sculpt(p, blobs, 1100, voxel=0.024, shade=0.95, mottle=0.16)
+    for i in range(9):                                                                               # a saw of plates down the spine
+        z = -0.54 + i * 0.135
+        h = 0.16 + 0.12 * math.sin((i + 1) / 10 * math.pi)
+        top = 0.35 + 0.09 * math.sin((i + 1) / 10 * math.pi)
+        horn(p, [V(0, top - 0.06, z), V(0, top + h * 0.45, z - 0.04), V(0, top + h * 0.75, z - 0.12)], [0.055, 0.030, 0.002], PELT if i % 2 else 9, 0.95, 4)
+    spikes(p, [(V(sx * 0.28, 0.20, z), V(sx, 0.6, 0)) for sx in (-1, 1) for z in (-0.40, -0.20, 0.02, 0.24)], 0.13, 0.035, PELT)
+    return p
+
+
+def basilisk_head():
+    p = Part()
+    blobs = [ball(0, 0.08, 0.04, 0.19, SKINB), cap((0, 0.06, 0.14), (0, 0.0, 0.46), 0.15, 0.095, SKINB), cap((0, -0.08, 0.08), (0, -0.11, 0.42), 0.11, 0.070, 9, 0.95),
+             cap((0, 0.04, -0.14), (0, 0.07, 0.0), 0.15, 0.19, SKINB, 0.9)]
+    for sx in (-1, 1):
+        blobs += [cap((sx * 0.14, 0.19, 0.10), (sx * 0.16, 0.17, 0.20), 0.065, 0.045, PELT)]          # heavy lids
+    sculpt(p, blobs, 700, voxel=0.014, shade=0.95, mottle=0.14)
+    for sx in (-1, 1):
+        eye(p, sx * 0.145, 0.165, 0.252, 0.062, 0.044, socket=PELT)                                  # the gaze: far too big
+        horn(p, [V(sx * 0.14, 0.22, 0.02), V(sx * 0.27, 0.34, -0.08), V(sx * 0.34, 0.43, -0.22)], [0.055, 0.030, 0.002], 0, 0.9, 5)
+        for i in range(4):
+            horn(p, [V(sx * (0.105 - i * 0.012), -0.035, 0.24 + i * 0.07), V(sx * (0.112 - i * 0.012), -0.10, 0.25 + i * 0.07)], [0.018, 0.002], 0, 0.95, 4)
+    for i, x in enumerate((-0.10, -0.05, 0.0, 0.05, 0.10)):                                          # a cockscomb
+        p.sheet([V(x * 0.6, 0.22, 0.12), V(x * 0.6, 0.24, -0.08), V(x * 1.8, 0.43 - abs(x), -0.06)], PELT, 0.85 + 0.15 * (i % 2), V(1, 0, 0))
+    return p
+
+
+def wurm_seg():
+    p = limb_part([cap((0, 0.0, 0), (0, 1.0, 0), 0.40, 0.40, SKINB)], 0.5, 500, thick=1.0)
+    for y, r in ((0.06, 0.45), (0.40, 0.47), (0.74, 0.45)):                                          # overlapping rings of horn
+        for i in range(12):
+            a0, a1 = i * math.tau / 12, (i + 1) * math.tau / 12
+            low = [V(math.cos(a) * r, y, math.sin(a) * r) for a in (a0, a1)]
+            top = [V(math.cos(a) * r * 0.86, y + 0.24, math.sin(a) * r * 0.86) for a in (a0, a1)]
+            p.poly([low[0], low[1], top[1], top[0]], PELT, 0.75 + 0.25 * (i % 2), V(math.cos(a0), 0, math.sin(a0)))
+    spikes(p, [(V(math.cos(a) * 0.45, y, math.sin(a) * 0.45), V(math.cos(a), 0.2, math.sin(a))) for y in (0.14, 0.82) for a in (0.5, 1.57, 2.64, 4.71)], 0.20, 0.05, PELT, V(0, -0.5, 0))
+    return p
+
+
+def wurm_head():
+    p = Part()
+    blobs = [cap((0, 0, -0.30), (0, 0, -0.12), 0.40, 0.43, SKINB, 1.05)]  # it stops short: the mouth is built below
+    sculpt(p, blobs, 800, voxel=0.035, shade=0.95, mottle=0.14)
+    ring = lambda r, z, n: [V(math.cos(i * math.tau / n) * r, math.sin(i * math.tau / n) * r, z) for i in range(n)]
+    lip, gum, throat = ring(0.42, 0.50, 16), ring(0.30, 0.46, 16), ring(0.10, 0.30, 16)
+    base = ring(0.40, 0.30, 16)
+    for i in range(16):
+        j = (i + 1) % 16
+        p.poly([base[i], base[j], lip[j], lip[i]], PELT, 0.9, base[i] - V(0, 0, 0.3))                 # the lip stands out
+        p.poly([lip[i], lip[j], gum[j], gum[i]], PELT, 0.6, V(0, 0, 1))
+        p.poly([gum[i], gum[j], throat[j], throat[i]], 13, 0.45, V(0, 0, 1))                          # down the gullet
+    p.poly(throat, 13, 0.2, V(0, 0, 1))
+    for n, r, z, long in ((10, 0.34, 0.50, 0.13), (6, 0.19, 0.42, 0.08)):                             # rows of teeth, all pointing in
+        for v in ring(r, z, n):
+            horn(p, [v, V(v.x * 0.82, v.y * 0.82, z + long * 0.7), V(v.x * 0.64, v.y * 0.64, z + long)], [0.030, 0.017, 0.002], 0, 1.0, 4)
+    for sx in (-1, 1):
+        horn(p, [V(sx * 0.40, -0.06, 0.28), V(sx * 0.56, -0.10, 0.52), V(sx * 0.36, -0.14, 0.68)], [0.080, 0.050, 0.004], 0, 0.85, 5)
+    return p
+
+
 def grubber_mound():
     """The earth it heaves up as it goes: all that shows of it."""
     p = Part()
@@ -767,11 +869,12 @@ def grubber_mound():
 
 
 UNDERLAIN = [grubber_mound]
+BEASTS = [spider_abdomen, spider_head, spider_leg, basilisk_body, basilisk_head, wurm_seg, wurm_head]
 
 
 def build():
     wolf_skin()
-    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_thigh, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack] + UNDERLAIN
+    parts = PARTS + [brute_body, brute_head, brute_arm, brute_leg, werewolf_body, werewolf_head, werewolf_arm, werewolf_thigh, werewolf_shank, werewolf_foot, troll_body, troll_head, troll_forearm, ogre_body, ogre_head, ogre_forearm, minotaur_body, minotaur_head, minotaur_shin, minotaur_axe, gargoyle_body, gargoyle_head, gargoyle_thigh, gargoyle_tail, wolf_body, wolf_head, wolf_tail, wolf_tack] + UNDERLAIN + BEASTS
     built = {}
     for fn in parts:
         built[fn.__name__] = fn()
