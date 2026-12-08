@@ -248,4 +248,51 @@ public static partial class SelfTest
         }
         foreach (var l in c.S.Log.Where(l => l.Text.Contains("ravage") || l.Text.Contains("wyvern") || l.Text.Contains("pider") || l.Text.Contains("slain near")).Take(20)) Console.WriteLine(l.Text);
     }
+
+    /// The Underlain: magic drains the stone until the thing wakes; leapers leap, lurkers burst up, each great one has its weakness.
+    static void TheUnderlain()
+    {
+        var c = Campaign.New(88);
+        Check(c.S.Bindings.Count == 3 && c.S.Bindings.Any(x => x.Stage == Campaign.Stirring), "three stones are laid, one already troubled");
+        var st = c.S.Bindings.OrderByDescending(x => x.Drain).First();
+        c.DrainBindings(st.Pos, 200);
+        var walker = c.PartyById(st.PartyId);
+        Check(st.Stage == Campaign.Woken && walker != null && walker.Companies.Count == 2, "enough magic near a stone wakes what it holds");
+        walker!.Down = true;
+        c.UnderlainDaily();
+        Check(st.Stage == Campaign.Quiet && st.Drain == 0, "put down, it goes back under its stone");
+
+        Battle Field(string beast, float at, out Unit it, out Squad men)
+        {
+            var b = Battle.Empty(5);
+            b.Player.Pos = new Vector2(80, -80);
+            b.EnemyCaptain.Pos = new Vector2(-80, 80);
+            men = b.AddSquad(0, Troops.Get("brevon_fyrd"), 24, new Vector2(0, 0), 6, Vector2.UnitY);
+            men.Order = Order.Hold;
+            var s = b.AddSquad(1, Troops.Get(beast), 1, new Vector2(0, at), 1, -Vector2.UnitY);
+            s.Order = Order.Charge;
+            it = s.Units[0];
+            return b;
+        }
+        var leap = Field("whinner", 11, out var hound, out _);
+        float high = 0;
+        for (int i = 0; i < 180; i++) { leap.Update(1 / 60f); high = MathF.Max(high, hound.Altitude); }
+        Check(high > Battle.Aloft, "a Whinner leaps at the men");
+
+        var dig = Field("grubber", 14, out var grub, out var diggers);
+        grub.Buried = true;
+        dig.Update(1 / 60f);
+        Check(grub.Buried, "a Grubber travels under the ground");
+        for (int i = 0; i < 600 && grub.Buried; i++) dig.Update(1 / 60f);
+        Check(!grub.Buried && diggers.Units.Any(u => u.Hp < u.Type.MaxHp), "it bursts up among the men");
+
+        var stone = Field("gorm", 30, out var gorm, out var crowd);
+        var man = crowd.Units[0];
+        float sword = stone.UnderlainMult(man, gorm, false);
+        var bog = Field("sallow", 30, out var sallow, out var others);
+        float dry = bog.UnderlainMult(others.Units[0], sallow, false);
+        bog.Terrain.Paint(sallow.Pos, 5, GroundKind.Mud);
+        Check(sword < 1 && dry > 1 && bog.UnderlainMult(others.Units[0], sallow, false) < 1, "edges skate off Gorm; Sallow is soft only on dry ground");
+    }
+
 }

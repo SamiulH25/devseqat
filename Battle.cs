@@ -130,6 +130,8 @@ public sealed partial class Battle
         MapRadius = 95 * FieldScale(player, enemy, Options) + (Back - 15); // the deeper stand needs room behind the lines
         Deploy(0, player, (int)(player.Companies.Sum(c => c.Count) * share));
         Deploy(1, enemy, (int)(enemy.Companies.Sum(c => c.Count) * share));
+        SetupUnderlain(enemy);
+        foreach (var u in Units) u.Buried = u.Type.Has("lurk");
         UpdateCentroids();
         BuildDivisions(0, player);
         BuildDivisions(1, enemy);
@@ -471,7 +473,7 @@ public sealed partial class Battle
             u.Cooldown -= dt;
             u.ImpactCd -= dt;
             u.BraceCd -= dt;
-            if (u.IsPlayer) UpdatePlayer(u, dt); else if (Time < u.FrenzyUntil) Frenzied(u); else if (ThinkNow(u)) Think(u, dt);
+            if (u.IsPlayer) UpdatePlayer(u, dt); else if (u.LeapAt >= 0) { } else if (Time < u.FrenzyUntil) Frenzied(u); else if (ThinkNow(u)) Think(u, dt);
             float couchTarget = u.Couched ? 1f : 0f;
             if (u.CouchBlend != couchTarget) u.CouchBlend = Approach(u.CouchBlend, couchTarget, (u.Couched ? 1f / 0.28f : 1f / 0.32f) * dt);
             TickAction(u, dt);
@@ -682,7 +684,7 @@ public sealed partial class Battle
         int horses = LooseHorses.Count(h => h.Team == 1);
         return new BattleResult(Winner, Time, list, captain, foeLeader, Winner == 0 ? horses : 0, PlayerKills, SaddleKills, ArrowKills, LanceHits, ArrowHits, Parries, Ripostes)
         {
-            Goals = Goals.Select(g => g.Id).ToList(), GoalsMet = GoalsMet(), GoalTexts = Goals.Select(GoalText).ToList(), Omen = OmenRaised, BlackCasts = BlackCasts, Corruption = CorruptionRaised, MadSpells = MadSpells, RelicRaised = RelicRaised, BrokeThrough = BrokeThrough, StandardTaken = Winner == 0 && FoeStandard.Taken, StandardLost = BannerTaken, Wonders = Wonders.ToList(),
+            Goals = Goals.Select(g => g.Id).ToList(), GoalsMet = GoalsMet(), GoalTexts = Goals.Select(GoalText).ToList(), Omen = OmenRaised, BlackCasts = BlackCasts, Workings = Workings, Corruption = CorruptionRaised, MadSpells = MadSpells, RelicRaised = RelicRaised, BrokeThrough = BrokeThrough, StandardTaken = Winner == 0 && FoeStandard.Taken, StandardLost = BannerTaken, Wonders = Wonders.ToList(),
         };
     }
 

@@ -61,6 +61,7 @@ public sealed partial class Campaign
         Factions.Bind(S.Factions);
         MigrateGear();
         if (Captain.Hue < 0) Captain.Hue = HueOf(0);
+        EnsureBindings();
         foreach (var d in S.Divisions) d.Goal = Ironfield.Goal.FromName(d.Goal).Name; // old goal names to posts (OF6)
         BindVillages(); // HD3: each village's holder, once (old saves too)
         FillNatures();
@@ -542,6 +543,7 @@ public sealed partial class Campaign
             if (p.Kind == PartyKind.Lord) LordThink(p); else if (p.Kind == PartyKind.Monster) MonsterThink(p); else if (p.Kind == PartyKind.Caravan) CaravanThink(p); else BanditThink(p);
         }
         CheckContracts();
+        ReadStones();
         SiegeHourly();
         SummonsHourly();
         GatheringsHourly();

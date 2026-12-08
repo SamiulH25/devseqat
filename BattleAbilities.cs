@@ -38,6 +38,8 @@ public partial class Battle
     public float OmenRaised;
     /// Black spells the player's side cast this battle: the land pays, and holy realms hear of it.
     public int BlackCasts;
+    /// Workings cast by either side, black ones twice: what the land pays (Campaign.DrainBindings).
+    public int Workings;
 
     /// The company's spells: its casters' (the best tier's list), or its hero's abilities.
     void LearnSpells(Squad s, Company? company)
@@ -149,6 +151,7 @@ public partial class Battle
     {
         if (a.School == "") Flash("cast", from, 1, s.Team, a.Tradition);
         else Flash("begin:" + a.Id, at, a.Radius, s.Team, a.Tradition, from - at);
+        if (a.School != "") Workings += a.School == "black" ? 2 : 1; // either side drinks the same land
         if (s.Team != 0) return;
         if (a.Tradition == "craft") OmenRaised += a.Omen;
         if (a.School == "black") BlackCasts++;
@@ -492,7 +495,8 @@ public partial class Battle
                 if (!u.Active || Vector2.DistanceSquared(u.Pos, f.Pos) > f.Radius * f.Radius) continue;
                 if (f.A.Tag != "" ? u.Type.Breed != f.A.Tag || u.Team == f.Team : f.A.On == "foes" && u.Team == f.Team) continue;
                 if (f.A.Push > 0) Shove(u, f.Pos, f.A.Push); // men run from the flames
-                u.Hp -= Defied(u, f.Dps * f.Power * dt);
+                u.Hp -= Defied(u, f.A.Id == "fire" ? FireOn(u, f.Dps * f.Power * dt) : f.Dps * f.Power * dt);
+                if (f.A.Id == "fire") Burned(u);
                 u.HurtAt = Time;
                 u.Morale -= f.Dps * 0.2f * dt;
                 if (u.Hp <= 0) Kill(u, f.By);

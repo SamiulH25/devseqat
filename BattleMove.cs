@@ -52,7 +52,7 @@ public partial class Battle
             u.Slope = climbing ? 0 : Slope(Terrain, u.Pos, u.Vel);
             float pace = u.Type.Flying ? 1 : climbing ? 0.72f : (u.Type.Has("hillborn") ? MathF.Max(1, SlopeFactor(u.Slope, u.Mounted)) : SlopeFactor(u.Slope, u.Mounted)) * GroundSpeed(u); // steady climb up ladders/ramps without vertical slope stall
             if (pace < 1) pace += (1 - pace) * u.Mods.Footing;              // sure-footed men shrug off part of it
-            u.GroundPace = pace * (1 + u.Mods.Speed) * (Webbed(u) ? WebSlow : u.Poison > 0 ? 0.85f : 1); // a web holds him; poison slows
+            u.GroundPace = pace * (1 + u.Mods.Speed) * (Webbed(u) ? WebSlow : u.Poison > 0 ? 0.85f : 1) * Lame(u); // a web holds him; poison slows
             if (u.Mounted) Stumble(u, dt);
             u.Vel *= u.GroundPace;
             u.Pos += u.Vel * dt;

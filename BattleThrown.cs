@@ -58,6 +58,7 @@ public sealed partial class Battle
                 if (!u.Active || u.Team == f.By.Team || u.Altitude > 1 || Vector2.Distance(u.Pos, f.Pos) > BlazeRadius) continue;
                 if (Time - u.BurntAt < BlazeTick) continue;
                 u.BurntAt = Time;
+                Burned(u);
                 u.Morale -= BlazeFear;
                 Damage(f.By, u, f.By.Type.Damage * BlazeHurt, 0, ranged: true);
             }

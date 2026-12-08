@@ -775,6 +775,8 @@ public sealed class CampaignState
     public List<MapSkirmish> Skirmishes = new();
     /// Monster parties you have tracked via contracts or rumours (docs/pre-demo/THE_WILD.md WI4: quarry edge in battle).
     public HashSet<int> TrackedQuarries = new();
+    /// The Underlain and their stones (Underlain.cs).
+    public List<Binding> Bindings = new();
     public List<LogEntry> Log = new();
     public List<Contract> Contracts = new();   // the contracts you have accepted
     /// The quests screen (docs/archive/PLAYTEST.md PT3): finished and failed quests, oldest first; and the one pinned to the HUD (-1: none).
@@ -1089,6 +1091,8 @@ public sealed class Balance
     public float TraitWeight = 0.1f;
     /// What an aura tier adds to the side its holder leads in auto-resolve (you, or an order knight leading his army): x(1 +
     /// this x tier). Worth a company, never an army (docs/archive/KNIGHT_ORDERS.md 5.7, K6).
+    /// The Underlain: drain a day from the world, and per working cast near a stone.
+    public float BindingCreep = 0.35f, CastDrain = 1.5f;
     public float AuraWeight = 0.03f;
     /// How much the Tide (docs/archive/ARCANA.md AR3) moves a side's circles in auto-resolve: x(1 + mage share x this x (tide - 1)).
     public float TideWeight = 0.75f;

@@ -125,7 +125,7 @@ public sealed class UnitType
     public string[] Traits = Array.Empty<string>();
     public static readonly string[] KnownTraits = { "craven", "boss", "pack", "sweep", "knockback", "fear", "regen", "daylight", "fearless", "bones", "raised", "raise", "feed", "stakes",
         "poison", "web", "brood", "rage", "flying",
-        "trample", "boulder", "prey_bows", "seize", "gaze", "burrow", "damp", "silver_weak", "spectral",
+        "trample", "boulder", "prey_bows", "seize", "gaze", "burrow", "damp", "silver_weak", "spectral", "leap", "lurk", "sallow", "harrock", "gorm",
         "outrider", "hillborn", "woodwise", "sandborn", "fenborn", "ironclad", "holdfast" };
     /// A body big enough to take more room, shove men aside and stand up to a horse (a troll).
     public bool Huge => Size >= 1.6f;
@@ -328,6 +328,11 @@ public sealed class Unit
     public float WebbedUntil = -99, Spit;
     /// A flyer's height above the ground (metres); Climbing: it has struck and is pulling away until ClimbUntil.
     public float Altitude, ClimbUntil;
+    /// The Underlain (BattleUnderlain.cs): a leap under way (-1: none), under the ground, last burnt, hammer blows taken.
+    public float LeapAt = -1, BurnedAt = -99;
+    public Vector2 LeapFrom, LeapTo;
+    public bool Buried;
+    public int HammerBlows;
     public bool Climbing;
 
     public bool Active => !Dead && !Fled;

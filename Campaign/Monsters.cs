@@ -212,6 +212,7 @@ public partial class Campaign
         SpawnLegendariesDaily();
         WildnessDaily();
         CrisisDaily();
+        UnderlainDaily();
     }
 
     /// A holdout breeds goblins up to its cap. Archers join from a quarter of it, hobgoblins from three eighths, warg riders
@@ -284,6 +285,7 @@ public partial class Campaign
         if (p.Breed == "wolf") { WolfThink(p); return; }
         if (p.Breed == "troll") { TrollThink(p); return; }
         if (p.Breed == "undead") { UndeadThink(p); return; }
+        if (UnderlainKind(p.Breed) >= 0) { UnderlainThink(p); return; }
         if (p.Breed == "bear") { BearThink(p); return; }
         if (p.Breed is "wyvern" or "harpy" or "griffon") { WyvernThink(p); return; }
         if (p.Breed is "boar" or "giant" or "basilisk" or "wurm") { BearThink(p); return; }
@@ -338,8 +340,9 @@ public partial class Campaign
         // The realm answers: its lords ride out after the lair that sent the band (or the beast itself), for a while.
         var hunted = PartyById(band.LairId) is { Lair: true } lair ? lair : band;
         if (hunted.HuntedBy != v.Faction || S.Hours >= hunted.HuntedUntil) hunted.HuntedFrom = (float)S.Hours + B.HuntMusterDays * 24; // more harm does not push the answer back
+        if (UnderlainKind(hunted.Breed) < 0) PostBounty(v, hunted);
         hunted.HuntedBy = v.Faction; hunted.HuntedUntil = MathF.Max((float)S.Hours, hunted.HuntedFrom) + B.HoldoutHuntDays * 24;
-        bool great = band.Breed is "troll" or "wyvern"; // a great beast's ravages are news across the land
+        bool great = band.Breed is "troll" or "wyvern" || UnderlainKind(band.Breed) >= 0; // a great beast's ravages are news across the land
         if (great || v.Owner == Player.Id || v.Faction == Captain.Contract) Log(PlunderNews(band.Breed, v.Name));
     }
 

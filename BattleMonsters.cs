@@ -41,6 +41,7 @@ public partial class Battle
         if (u.Type.Has("boulder")) HurlBoulder(u, dt);
         if (u.Type.Has("gaze")) BasiliskGaze(u, dt);
         if (u.Type.Flying) Fly(u, dt);
+        UpdateUnderlain(u, dt);
     }
 
     /// A hill giant hurls a boulder into a distant crowd (WI5: spread out and rush it).
@@ -87,7 +88,7 @@ public partial class Battle
     /// drowned dead weather/daylight, griffon seizing isolated men, sand wurm bursting under crowds, boar trample.
     float WildCombatMult(Unit a, Unit t, bool ranged)
     {
-        float m = 1f;
+        float m = UnderlainMult(a, t, ranged);
         if (t.Type.Has("spectral") && !ArcaneOrHoly(a, ranged)) m *= 0.25f; // WI6: wraiths shrug off mundane steel
         if (t.Type.Has("silver_weak") && ArcaneOrHoly(a, ranged)) { m *= 1.5f; t.HurtAt = Time + 5f; } // WI6: holy/aura/fire stops werewolf regen
         if (a.Type.Has("damp")) m *= Options.Weather.Night || Options.Weather.Rain > 0.2f ? 1.25f : Sunlit ? 0.7f : 1f; // WI6: drowned dead
@@ -229,7 +230,7 @@ public partial class Battle
     static float BeastBlow(Unit a) => Raging(a) ? RageBlow : 1;
 
     /// A blow at something aloft: only a flyer reaches another flyer; arrows are not blows and go through Hit regardless.
-    static bool OutOfReach(Unit a, Unit t, bool ranged) => !ranged && Airborne(t) && !a.Type.Flying;
+    static bool OutOfReach(Unit a, Unit t, bool ranged) => t.Buried || !ranged && Airborne(t) && !a.Type.Flying;
 
     /// An arrow high in the air may still take a flyer: near it across the ground and at its height.
     Unit? FlyerHit(Vector2 flat, float above, int team)

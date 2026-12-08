@@ -122,6 +122,9 @@ public partial class Campaign
             CircleDaily(); // a fallen master leaves the circle leaderless (Circle.cs)
         }
 
+        // What the land pays for the magic: counted casts, or a guess from the circles of a fight settled off the field.
+        DrainBindings(side0.Concat(side1).First().Pos, r.Duration > 0 ? r.Workings : 2 * side0.Concat(side1).Sum(p => p.Companies.Count(c => Rules.RoleOf(c) == "casters")));
+
         // Aftermath for each party.
         var winners = r.Winner == 0 ? side0 : side1;
         var losers = r.Winner == 0 ? side1 : side0;

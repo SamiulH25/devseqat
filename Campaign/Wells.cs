@@ -48,7 +48,7 @@ public sealed partial class Campaign
         foreach (var s in Sites)
         {
             var (t, n) = Well(s);
-            if (n == 0) continue;
+            if (n == 0 || LandFailing(s.Province)) continue; // a failing land's springs are dry (Underlain.cs)
             float d = Vector2.Distance(s.Pos, p);
             if (d > reach * 2) continue;
             int at = d <= reach ? n : n - 1;

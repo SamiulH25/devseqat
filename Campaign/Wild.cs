@@ -148,6 +148,7 @@ public partial class Campaign
         if (p.Id == S.Crisis.SeatId) OnCrisisSeatFallen(p, playerWon);
         else if (p.Legendary) OnLegendarySlain(p, prov, playerWon);
         if (!playerWon) return;
+        if (UnderlainKind(p.Breed) >= 0) UnderlainBeaten(p, prov);
 
         // People and lords remember who cleared their lands (WI3).
         bool major = p.Lair || p.Breed is "troll" or "wyvern" or "undead";
@@ -356,6 +357,7 @@ public partial class Campaign
         "golem" => $"{p.Name} has walked out onto the quarry roads near {near.Name}. Break it.",
         "minotaur" => $"{p.Name} kills whatever crosses its ground near {near.Name}. Hunt it down.",
         "gargoyle" => $"{p.Name} come down from the old stones near {near.Name}. Break them.",
+        "sallow" or "harrock" or "gorm" => $"{p.Name} is out from under its stone and {near.Name} will not live the month. Put it down.",
         "boar" => $"{p.Name} tramples the fields around {near.Name}. Set spears and break the herd.",
         _ => $"{p.Name} plagues the country around {near.Name}. Clear it out.",
     };
@@ -363,6 +365,7 @@ public partial class Campaign
     /// Tactical hint for a tracked quarry (WI4): knowing your quarry tells you how and when to fight it.
     public static string QuarryHint(Party p) => p.Breed switch
     {
+        "sallow" or "harrock" or "gorm" => Underlain[UnderlainKind(p.Breed)].Weakness,
         "troll" => "FIGHT BY DAYLIGHT — THE SUN STOPS ITS HEALING.",
         "wyvern" => "CATCH IT ON ITS ROOST AT NIGHT, OR BRING BOWS.",
         "harpy" => "COVER YOUR ARCHERS — HARPIES PICK OFF BOWS AND THE WOUNDED.",

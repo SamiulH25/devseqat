@@ -27,6 +27,9 @@ public partial class Campaign
         "basilisk" => "basilisk",
         "wurm" => "sand_wurm",
         "werewolf" => "werewolf",
+        "sallow" => "sodling",
+        "harrock" => "whinner",
+        "gorm" => "grubber",
         _ => "",
     };
 
@@ -218,6 +221,9 @@ public partial class Campaign
         "spider" => $"Spiders carry off the folk of {village} in the night.",
         "troll" => $"A troll ravages {village}.",
         "wyvern" => $"A wyvern falls on the herds of {village}.",
+        "sallow" => $"Sallow drags the folk of {village} into the water.",
+        "harrock" => $"Harrock walks through {village} in the night.",
+        "gorm" => $"Gorm grinds {village} into the hillside.",
         "bear" => $"Bears maul the herders of {village}.",
         _ => $"Goblins plunder {village}.",
     };
