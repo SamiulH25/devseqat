@@ -12,7 +12,8 @@ public enum Quality { High, Medium, Low }
 sealed class Shading : IDisposable
 {
     /// One cascade's side in texels. The shadow map holds `Cascades` of them in a row: near, middle, far.
-    public const int ShadowSize = 2048, Cascades = 3;
+    public const int Cascades = 3;
+    public int ShadowSize { get; private set; } = 2048;
     static readonly float[] CascadeScale = { 0.4f, 1f, 2.8f }; // each cascade's width as a share of the size asked of AimSun
     public static Vector3 SunColor => Ironfield.Sky.SunColor;
     public static Vector3 SkyColor => Ironfield.Sky.SkyColor;
@@ -26,7 +27,7 @@ sealed class Shading : IDisposable
     public readonly Texture2D PaintedTex;
     /// The banners' pictures (BannerAtlas.cs).
     public readonly BannerAtlas Cloths;
-    public readonly RenderTarget2D ShadowMap;
+    public RenderTarget2D ShadowMap { get; private set; } = null!;
     public Matrix LightView, LightViewProj;
     public Vector3 LightEye;
     RenderTarget2D? scene, pixelScene, pixelNormDepth;
@@ -174,7 +175,20 @@ sealed class Shading : IDisposable
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("PixelPost"));
 
-        ShadowMap = new RenderTarget2D(gd, ShadowSize * Cascades, ShadowSize, false, SurfaceFormat.Single, DepthFormat.Depth24);
+        ShadowMap = NewShadowMap();
+    }
+
+    RenderTarget2D NewShadowMap() => new(gd, ShadowSize * Cascades, ShadowSize, false, SurfaceFormat.Single, DepthFormat.Depth24);
+
+    /// Remake the shadow map when the SHADOWS setting asks for another size. Every caster pass starts at AimSun.
+    void SizeShadows()
+    {
+        int size = Settings.Current.Shadows switch { 1 => 1024, 3 => 3072, _ => 2048 };
+        if (size == ShadowSize) return;
+        ShadowSize = size;
+        gd.Textures[1] = null;
+        ShadowMap.Dispose();
+        ShadowMap = NewShadowMap();
     }
 
     /// Aim the sun's orthographic shadow cameras at `focus`: the middle cascade covers `size` metres, the others
@@ -182,6 +196,7 @@ sealed class Shading : IDisposable
     /// Leaves LightView, LightViewProj and LightEye on the far (widest) cascade, which callers cull casters against.
     public void AimSun(Vector3 focus, float size, Vector3? from = null)
     {
+        SizeShadows();
         var dir = from ?? Ironfield.World.SunDir; // the way the light travels
         var up = MathF.Abs(dir.Y) > 0.99f ? Vector3.UnitZ : Vector3.Up;
         var view = Matrix.CreateLookAt(Vector3.Zero, dir, up);

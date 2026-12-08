@@ -122,7 +122,7 @@ partial class BattleScreen
     /// further it is from the eye, so the ones you can see win.
     void SetGlows(Shading sh)
     {
-        int n = quality == Quality.High ? 4 : quality == Quality.Medium ? 2 : 0;
+        int n = Settings.Current.EffectsLevel(quality) * 2;
         Array.Clear(sh.Glow); Array.Clear(sh.GlowCol);
         LightsFx();
         FilmLights();

@@ -9,11 +9,20 @@ public sealed class Settings
 {
     public int Width = 1280, Height = 720;
     public float UiScale; // 0 = automatic (0.25x steps fitted to window width & height)
+    // Width and Height 0 = the desktop's own size.
     public static readonly float[] UiScales = { 0f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f };
     public bool Fullscreen, Fxaa = true, VSync = true, Ironman, ColorBlind;
     /// New campaigns: a captain who falls on a lost field may die, and a companion takes command (docs/archive/COMPANY.md C7).
     public bool CaptainDeath;
     public string Quality = "High";
+    /// Advanced graphics: -1 follows the GRAPHICS preset. Shadows 0 off, 1 low, 2 high, 3 ultra; the others 0..2.
+    public int Shadows = -1, EffectsDetail = -1, Remains = -1;
+    public bool Grass = true;
+    public int ShadowLevel(Quality q) => q == Ironfield.Quality.Low ? 0 : Shadows >= 0 ? Shadows : q == Ironfield.Quality.High ? 2 : 0;
+    public int EffectsLevel(Quality q) => Level(EffectsDetail, q);
+    public int RemainsLevel(Quality q) => Level(Remains, q);
+    // High is 2, Medium 1, Low 0; the basic renderer takes no override.
+    static int Level(int chosen, Quality q) => q == Ironfield.Quality.Low ? 0 : chosen >= 0 ? Math.Min(chosen, 2) : 2 - (int)q;
     /// Real-time 3D pixel-art renderer (false = classic 2D sprite puppets; Low quality always falls back to 2D).
     public bool PixelArt = true;
     /// The pixel-art grid is a fixed number of lines tall on any screen: each art pixel is the whole number of screen
@@ -57,7 +66,7 @@ public sealed class Settings
     public bool DamageNumbers = true, KillBanners = true, Crosshair = true, ShowFps;
     public bool MuteUnfocused;
     /// Fullscreen as a borderless window over the desktop, rather than taking the display over.
-    public bool Borderless;
+    public bool Borderless = true;
     /// Most frames drawn a second (0 = no limit).
     public int FrameLimit;
     /// The 3D land is drawn this many times the window's size and shrunk onto it (1 = off).

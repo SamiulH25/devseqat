@@ -752,7 +752,7 @@ sealed partial class World : IDisposable
             runStart = start; runTris = tris;
         }
         foreach (var (start, tris, box) in tiles) if (view.Intersects(box)) Range(start, tris);
-        if (!shadow) foreach (var (start, tris, box) in grassTiles) if (view.Intersects(box)) Range(start, tris);
+        if (!shadow && Settings.Current.Grass) foreach (var (start, tris, box) in grassTiles) if (view.Intersects(box)) Range(start, tris);
         if (alwaysTris > 0) Range(alwaysStart, alwaysTris);
         if (runStart >= 0) Flush();
         var plants = DrawPlants(view, shadow);

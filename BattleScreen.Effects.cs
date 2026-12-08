@@ -227,7 +227,7 @@ partial class BattleScreen
     readonly Mark[] marks = new Mark[700];
     int markNext, markCount;
 
-    int MarkCap => quality switch { Quality.High => marks.Length, Quality.Medium => 250, _ => 0 };
+    int MarkCap => Settings.Current.RemainsLevel(quality) switch { 0 => 0, 1 => 250, _ => marks.Length };
 
     void AddMark(Vector2 at, float size, Color col, bool blood)
     {
@@ -325,7 +325,7 @@ partial class BattleScreen
     {
         var t = battle.Terrain;
         var eye2 = new Vector2(eye.X, eye.Z);
-        float range = quality == Quality.High ? 140 : 80;
+        float range = Settings.Current.RemainsLevel(quality) == 2 ? 140 : 80;
         for (int i = 0; i < markCount; i++)
         {
             ref var m = ref marks[i];
@@ -340,7 +340,7 @@ partial class BattleScreen
         if (markCount == 0) return;
         var t = battle.Terrain;
         var eye2 = new Vector2(eye.X, eye.Z);
-        float range = quality == Quality.High ? 120 : 70;
+        float range = Settings.Current.RemainsLevel(quality) == 2 ? 120 : 70;
         float rangeSq = range * range;
         bloodVerts.N = 0;
         for (int i = 0; i < markCount; i++)

@@ -34,7 +34,7 @@ partial class BattleScreen
     {
         vfx.Clear();
         vfx.Ground = p => battle.Terrain.Height(p);
-        vfx.Density = quality == Quality.High ? 1 : quality == Quality.Medium ? 0.55f : 0.25f;
+        vfx.Density = Settings.Current.EffectsLevel(quality) switch { 0 => 0.25f, 1 => 0.55f, _ => 1 };
     }
 
     /// The engine's bent air, placed on screen for the post pass.

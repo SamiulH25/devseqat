@@ -97,7 +97,7 @@ sealed partial class ScreenHost : Game
     public ScreenHost()
     {
         var s = Settings.Current;
-        int winW = s.Width, winH = s.Height;
+        var (winW, winH) = WindowSize(s);
         if (Environment.GetEnvironmentVariable("IRONFIELD_RES") is { Length: > 0 } resEnv)
         {
             var rp = resEnv.ToLowerInvariant().Split('x');
@@ -122,12 +122,19 @@ sealed partial class ScreenHost : Game
         Window.TextInput += (_, e) => { if (Ui.Typed.Count < 32) Ui.Typed.Enqueue(e.Character); };
     }
 
+    /// The back buffer asked for: the chosen size, or the desktop's own (always so when borderless).
+    static (int, int) WindowSize(Settings s)
+    {
+        if (s.Width > 0 && !(s.Fullscreen && s.Borderless)) return (s.Width, s.Height);
+        var d = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+        return (d.Width, d.Height);
+    }
+
     /// Apply resolution, fullscreen and vsync from the settings.
     public void ApplyVideo()
     {
         var s = Settings.Current;
-        gdm.PreferredBackBufferWidth = s.Width;
-        gdm.PreferredBackBufferHeight = s.Height;
+        (gdm.PreferredBackBufferWidth, gdm.PreferredBackBufferHeight) = WindowSize(s);
         gdm.HardwareModeSwitch = !s.Borderless;
         gdm.IsFullScreen = s.Fullscreen;
         gdm.SynchronizeWithVerticalRetrace = s.VSync;
@@ -345,7 +352,16 @@ sealed partial class ScreenHost : Game
         map.ShowResults();
     }
 
-    public void CycleQuality() => Quality = Shading == null ? Quality.Low : (Quality)(((int)Quality + 1) % 3);
+    public void CycleQuality() => SetPreset((Quality)(((int)Quality + 1) % 3));
+
+    /// Choosing a preset puts the advanced rows back to following it.
+    public void SetPreset(Quality q)
+    {
+        Quality = Shading == null ? Quality.Low : q;
+        var s = Settings.Current;
+        s.Quality = Quality.ToString();
+        s.Shadows = s.EffectsDetail = s.Remains = -1;
+    }
 
     // ---------- the loop ----------
 

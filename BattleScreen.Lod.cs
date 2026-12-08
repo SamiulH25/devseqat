@@ -27,7 +27,7 @@ sealed partial class BattleScreen
         lodLast = now;
         if (PinnedLod is { } pin) lod.Pin(pin);
         else if (HasShots) lod.Pin(1f);
-        else lod.Frame(sec);
+        else lod.Frame(sec, Settings.Current.FrameLimit);
     }
 
     const float AlwaysFull = LodGovernor.AlwaysFull;
@@ -70,18 +70,21 @@ public sealed class LodGovernor
     public void Pin(float level) => Level = Ceiling = Math.Clamp(level, 0f, 1f);
     public void Reset() { Level = Ceiling = 1f; Fps = 60f; calm = 0; }
 
-    /// One drawn frame that took `sec` seconds.
-    public void Frame(float sec)
+    /// One drawn frame that took `sec` seconds. A frame limit under 60 (`cap`; 0 = none) lowers the marks with it,
+    /// so a held-back frame is not read as a slow machine.
+    public void Frame(float sec, float cap = 0)
     {
+        float held = cap > 0 ? MathF.Min(1f, cap / 60f) : 1f;
+        float slow = SlowFps * held, smooth = SmoothFps * held;
         if (sec <= 0 || sec > 0.25f) return; // the first frame, a load or a window drag: not a measure of drawing
         Fps += (1f / sec - Fps) * MathF.Min(1f, sec * 4f);
-        if (Fps < SlowFps)
+        if (Fps < slow)
         {
             calm = 0;
-            Level = MathF.Max(0f, Level - DropRate * sec * (1f + (SlowFps - Fps) / SlowFps * 2f));
+            Level = MathF.Max(0f, Level - DropRate * sec * (1f + (slow - Fps) / slow * 2f));
             Ceiling = MathF.Min(Ceiling, Level + 0.08f);
         }
-        else if (Fps >= SmoothFps)
+        else if (Fps >= smooth)
         {
             calm += sec;
             if (calm >= CalmFor)

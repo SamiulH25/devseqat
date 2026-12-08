@@ -94,7 +94,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   middle-drag), and the overview (top right) jumps the camera. Hover anything for details.
 - **Big armies.** Campaign armies are three times the old size (`ArmyScale` in `Data/campaign.json`): you start with about 120 men
   and can lead several hundred late on; lords field 100-200, and companies hold up to 72 men. Prices per man are a third of
-  the troop price, so the economy works out as before. **Battle size** (Settings, GAME tab: 400 / 800 / 1,500 / 3,000) is how many
+  the troop price, so the economy works out as before. **Battle size** (Settings, VIDEO tab: 400 / 800 / 1,500 / 3,000) is how many
   men stand on the field at once; the rest wait as reinforcements. The field grows with the armies.
 - **Divisions (V, or DIVISIONS on the party screen):** put companies under a companion or a company's sergeant. A division fights
   by a **goal** (hold, attack, flank left or right, reserve, screen, harass, guard) rather than your orders, in the leader's temper

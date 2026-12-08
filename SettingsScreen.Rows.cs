@@ -31,7 +31,7 @@ sealed partial class SettingsScreen
         public Act? Act;
     }
 
-    static readonly (int W, int H)[] Resolutions = { (1280, 720), (1600, 900), (1920, 1080), (2560, 1440) };
+    static readonly (int W, int H)[] Resolutions = { (1280, 720), (1600, 900), (1920, 1080), (2560, 1440), (0, 0) };
 
     static Settings S => Settings.Current;
     static Row Head(string label) => new() { Kind = Kind.Heading, Label = label };
@@ -74,40 +74,57 @@ sealed partial class SettingsScreen
 
     List<Row> VideoRows()
     {
-        bool can3D = host.Shading != null && host.MeshKit != null && host.Quality != Quality.Low;
+        bool Shaded() => host.Quality != Quality.Low;
+        bool Can3D() => host.Shading != null && host.MeshKit != null && Shaded();
         float Resolution(Settings s) => Array.FindIndex(Resolutions, r => r.W == s.Width && r.H == s.Height);
         void Video(Action change) { change(); host.ApplyVideo(); }
-        var rows = new List<Row>
+        Row Needs(Func<bool> when, Row row) { row.Enabled = when; return row; }
+        // An advanced row shows what the preset gives until it is changed; its default is to follow the preset again.
+        Row Tier(string label, string help, Func<Settings, float> get, Action<int> set, params string[] names)
+        {
+            var row = Needs(Shaded, Pick(label, help, get, v => set((int)v), names.Select((n, i) => ((float)i, n)).ToArray()));
+            row.Reset = () => set(-1);
+            return row;
+        }
+        var graphics = Pick("GRAPHICS PRESET", "SETS THE ADVANCED ROWS BELOW. LOW IS THE BASIC RENDERER (ALSO THE FALLBACK) AND TURNS THEM OFF.",
+            _ => (float)host.Quality, v => host.SetPreset((Quality)(int)v),
+            ((float)Quality.High, "HIGH"), ((float)Quality.Medium, "MEDIUM"), ((float)Quality.Low, "LOW"));
+        graphics.Reset = () => host.SetPreset(Quality.High);
+        return new List<Row>
         {
             Head("DISPLAY"),
             Pick("WINDOW", "BORDERLESS FILLS THE SCREEN AND LETS YOU SWITCH AWAY QUICKLY. FULLSCREEN TAKES THE DISPLAY OVER.",
                 s => !s.Fullscreen ? 0 : s.Borderless ? 1 : 2,
-                v => Video(() => { S.Fullscreen = v > 0; S.Borderless = v == 1; }), (0, "WINDOWED"), (1, "BORDERLESS"), (2, "FULLSCREEN")),
-            Pick("RESOLUTION", "THE SIZE OF THE WINDOW, OR OF THE FULL SCREEN.", Resolution,
+                v => Video(() => { S.Fullscreen = v > 0; S.Borderless = v != 2; }), (0, "WINDOWED"), (1, "BORDERLESS"), (2, "FULLSCREEN")),
+            Needs(() => !(S.Fullscreen && S.Borderless), Pick("RESOLUTION", "THE SIZE OF THE WINDOW OR FULL SCREEN. BORDERLESS ALWAYS USES THE DESKTOP'S OWN.", Resolution,
                 v => { if (v >= 0) Video(() => (S.Width, S.Height) = Resolutions[(int)v]); },
-                Resolutions.Select((r, i) => ((float)i, $"{r.W}X{r.H}")).ToArray()),
+                Resolutions.Select((r, i) => ((float)i, r.H == 0 ? "NATIVE" : $"{r.H}P")).ToArray())),
             On("VSYNC", "WAIT FOR THE SCREEN, SO THE PICTURE NEVER TEARS.", s => s.VSync, v => Video(() => S.VSync = v)),
             Pick("FRAME RATE LIMIT", "THE MOST FRAMES DRAWN A SECOND. SAVES HEAT AND BATTERY.", s => s.FrameLimit, v => S.FrameLimit = (int)v,
                 (0, "NONE"), (30, "30"), (60, "60"), (120, "120"), (144, "144"), (240, "240")),
+            On("FRAME RATE COUNTER", "FRAMES A SECOND, IN THE BOTTOM LEFT.", s => s.ShowFps, v => S.ShowFps = v),
             Pick("INTERFACE SCALE", "THE SIZE OF PANELS AND WRITING. AUTO FITS THE WINDOW; NO CHOICE GOES BIGGER THAN THAT.", s => s.UiScale, v => S.UiScale = v,
                 Settings.UiScales.Select(u => (u, u == 0 ? "AUTO" : $"{u:0.##}X")).ToArray()),
-            Head("QUALITY"),
-            Pick("GRAPHICS", "HIGH: SHADERS, SUN SHADOWS, POST. MEDIUM: NO SHADOWS. LOW: BASIC (ALSO THE FALLBACK).",
-                _ => (float)host.Quality, v => { if (host.Shading != null || v == (float)Quality.Low) host.Quality = (Quality)(int)v; },
-                ((float)Quality.High, "HIGH"), ((float)Quality.Medium, "MEDIUM"), ((float)Quality.Low, "LOW")),
-            On("3D PIXEL ART", "MEN DRAWN AS 3D PIXEL ART. OFF: THE FLAT SPRITES.", s => s.PixelArt, v => S.PixelArt = v),
-            Slide("MODEL DETAIL", "HOW MUCH SHAPE THE MEN KEEP.", s => s.ModelDetail, v => S.ModelDetail = v, 0.2f, 1, 0.05f, Percent),
-            On("DYNAMIC DETAIL", "LOWER THE DETAIL OF FAR MEN WHEN THE FRAME RATE FALLS.", s => s.DynamicLod, v => S.DynamicLod = v),
-            Pick("SUPERSAMPLING", "DRAW THE LAND LARGER AND SHRINK IT: SMOOTHER EDGES, MUCH MORE WORK FOR THE GRAPHICS CARD.",
-                s => s.RenderScale, v => S.RenderScale = v, (1, "OFF"), (1.5f, "1.5X"), (2, "2X")),
-            On("EDGE SMOOTHING (FXAA)", "A CHEAP SOFTENING OF JAGGED EDGES.", s => s.Fxaa, v => S.Fxaa = v),
+            Head("PERFORMANCE"),
+            graphics,
+            Pick("BATTLE SIZE", "THE MOST MEN ON THE FIELD AT ONCE; THE REST WAIT AS REINFORCEMENTS. LOWER IT FIRST ON A SLOW COMPUTER.", s => s.BattleSize, v => S.BattleSize = (int)v,
+                Settings.BattleSizes.Select(n => ((float)n, $"{n} MEN")).ToArray()),
+            Needs(() => Can3D() && S.PixelArt, Slide("MODEL DETAIL", "HOW MUCH SHAPE THE MEN KEEP.", s => s.ModelDetail, v => S.ModelDetail = v, 0.2f, 1, 0.05f, Percent)),
+            Needs(() => Can3D() && S.PixelArt, On("DYNAMIC DETAIL", "LOWER THE DETAIL OF FAR MEN WHEN THE FRAME RATE FALLS.", s => s.DynamicLod, v => S.DynamicLod = v)),
+            Head("ADVANCED GRAPHICS"),
+            Tier("SHADOWS", "SUN SHADOWS AND HOW SHARP THEY ARE. COSTLY IN BIG BATTLES.", s => s.ShadowLevel(host.Quality), v => S.Shadows = v, "OFF", "LOW", "HIGH", "ULTRA"),
+            Tier("EFFECTS", "IN BATTLE: DUST, SPELL SPARKS AND MOVING LIGHTS.", s => s.EffectsLevel(host.Quality), v => S.EffectsDetail = v, "LOW", "MEDIUM", "HIGH"),
+            Tier("BATTLE REMAINS", "HOW MANY DEAD AND MARKS STAY ON THE FIELD. LOW: NO BLOOD OR MARKS.", s => s.RemainsLevel(host.Quality), v => S.Remains = v, "LOW", "MEDIUM", "HIGH"),
+            On("GRASS", "TUFTS AND FLOWERS ON THE BATTLEFIELD.", s => s.Grass, v => S.Grass = v),
+            Needs(Can3D, On("3D PIXEL ART", "MEN DRAWN AS 3D PIXEL ART. OFF: THE FLAT SPRITES.", s => s.PixelArt, v => S.PixelArt = v)),
+            Needs(Shaded, Pick("SUPERSAMPLING", "DRAW THE LAND LARGER AND SHRINK IT: SMOOTHER EDGES, MUCH MORE WORK FOR THE GRAPHICS CARD.",
+                s => s.RenderScale, v => S.RenderScale = v, (1, "OFF"), (1.5f, "1.5X"), (2, "2X"))),
+            Needs(Shaded, On("EDGE SMOOTHING (FXAA)", "A CHEAP SOFTENING OF JAGGED EDGES.", s => s.Fxaa, v => S.Fxaa = v)),
             Head("PICTURE"),
-            Slide("BRIGHTNESS", "LIFTS OR DEEPENS THE SHADOWS.", s => s.Brightness, v => S.Brightness = v, 0.6f, 1.6f, 0.05f, Percent),
-            On("GLOW (BLOOM)", "BRIGHT THINGS GLOW, AND THE SUN THROWS SHAFTS.", s => s.Bloom, v => S.Bloom = v),
-            On("DARK CORNERS", "SHADE THE EDGES OF THE PICTURE.", s => s.Vignette, v => S.Vignette = v),
+            Needs(Shaded, Slide("BRIGHTNESS", "LIFTS OR DEEPENS THE SHADOWS.", s => s.Brightness, v => S.Brightness = v, 0.6f, 1.6f, 0.05f, Percent)),
+            Needs(Shaded, On("GLOW (BLOOM)", "BRIGHT THINGS GLOW, AND THE SUN THROWS SHAFTS.", s => s.Bloom, v => S.Bloom = v)),
+            Needs(Shaded, On("DARK CORNERS", "SHADE THE EDGES OF THE PICTURE.", s => s.Vignette, v => S.Vignette = v)),
         };
-        rows.First(r => r.Label == "3D PIXEL ART").Enabled = () => can3D;
-        return rows;
     }
 
     List<Row> CameraRows() => new()
@@ -140,7 +157,6 @@ sealed partial class SettingsScreen
         Head("EVERYWHERE"),
         Pick("CAMPAIGN NEWS", "HOW MUCH THE MAP'S FEED TELLS YOU.", s => (float)s.LogLevel, v => S.LogLevel = (LogLevel)(int)v,
             ((float)LogLevel.Yours, "YOURS"), ((float)LogLevel.Notable, "NOTABLE"), ((float)LogLevel.Everything, "EVERYTHING")),
-        On("FRAME RATE COUNTER", "FRAMES A SECOND, IN THE BOTTOM LEFT.", s => s.ShowFps, v => S.ShowFps = v),
     };
 
     List<Row> AudioRows()
@@ -193,8 +209,6 @@ sealed partial class SettingsScreen
         Head("THE WAR"),
         Pick("DIFFICULTY", "EASY: ENEMIES HIT 20% SOFTER, CONTRACTS PAY 15% MORE. HARD: THE OPPOSITE.", s => (float)s.Difficulty, v => S.Difficulty = (Difficulty)(int)v,
             ((float)Difficulty.Easy, "EASY"), ((float)Difficulty.Normal, "NORMAL"), ((float)Difficulty.Hard, "HARD")),
-        Pick("BATTLE SIZE", "THE MOST MEN ON THE FIELD AT ONCE; THE REST WAIT AS REINFORCEMENTS. LOWER IT ON A SLOW COMPUTER.", s => s.BattleSize, v => S.BattleSize = (int)v,
-            Settings.BattleSizes.Select(n => ((float)n, $"{n} MEN")).ToArray()),
         Head("NEW CAMPAIGNS"),
         On("IRONMAN", "ONE AUTOSAVE, NO QUICK LOAD, AND A CAPTURED CAPTAIN IS EXECUTED: THE CAMPAIGN ENDS.", s => s.Ironman, v => S.Ironman = v),
         On("MORTAL CAPTAIN", "A CAPTAIN WHO FALLS ON A LOST FIELD MAY DIE (1 IN 6). A COMPANION TAKES COMMAND, IF YOU HAVE ONE.", s => s.CaptainDeath, v => S.CaptainDeath = v),

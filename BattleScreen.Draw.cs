@@ -81,7 +81,7 @@ partial class BattleScreen
     void DrawShaded(Shading sh)
     {
         var gd = GraphicsDevice;
-        bool shadows = quality == Quality.High;
+        bool shadows = Settings.Current.ShadowLevel(quality) > 0;
         bool do3D = use3DPixel && puppet3D != null;
         sh.FogFrom = MathF.Max(0, Vector3.Distance(eye, focusPoint) - 12); // fog measured from just short of the ground in view
         sh.CutEye = new Vector4(eye, Vector2.Distance(new(eye.X, eye.Z), new(focusPoint.X, focusPoint.Z)) * MathHelper.SmoothStep(0, 1, blend)); // set before the sun's pass: thinned trees cast no shadow
@@ -446,7 +446,7 @@ partial class BattleScreen
         float range2 = range * range;
         Span<int> heard = stackalloc int[6]; // splash, squelch, rustle, hollow, snow, gravel
         Span<Vector2> where = stackalloc Vector2[6];
-        int dustBudget = quality == Quality.Low ? 24 : quality == Quality.Medium ? 64 : 128;
+        int dustBudget = Settings.Current.EffectsLevel(quality) switch { 0 => 24, 1 => 64, _ => 128 };
         var eye2 = new Vector2(eye.X, eye.Z);
         var units = battle.Units;
         for (int ui = 0; ui < units.Count; ui++)
@@ -672,7 +672,7 @@ partial class BattleScreen
         // Continuous per-unit 0..1 LOD slider (distance + camera zoom + dynamic FPS governor + player ModelDetail slider).
         // units3D already initialized above for 3D banners
         var allUnits = battle.Units;
-        int corpseCap = quality switch { Quality.High => 220, Quality.Medium => 120, _ => 60 };
+        int corpseCap = Settings.Current.RemainsLevel(quality) switch { 0 => 60, 1 => 120, _ => 220 };
         int settledDrawn = 0;
         for (int ui = 0; ui < allUnits.Count; ui++)
         {

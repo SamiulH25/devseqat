@@ -2621,6 +2621,12 @@ public static partial class SelfTest
         p.Pin(0.25f);
         Check(MathF.Abs(p.Distances().Near - (LodGovernor.NearMin + (LodGovernor.NearMax - LodGovernor.NearMin) * 0.25f)) < 1e-3f, "a pinned level sets the distances");
 
+        var capped = new LodGovernor();
+        for (int i = 0; i < 30 * 10; i++) capped.Frame(1 / 30f, 30);
+        Check(capped.Level == 1f, $"a 30 fps limit that is met keeps full detail (level {capped.Level:0.00})");
+        for (int i = 0; i < 15 * 10; i++) capped.Frame(1 / 15f, 30);
+        Check(capped.Level == 0f, "a machine that misses the limit still drops");
+
         // After dropping to the floor, returning to smooth frames (even 56 fps) recovers all the way back to full distance promptly.
         var rec = new LodGovernor();
         for (int i = 0; i < 30 * 5; i++) rec.Frame(1 / 30f);
