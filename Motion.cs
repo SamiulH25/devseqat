@@ -211,6 +211,8 @@ readonly record struct Gait(float Half, float Duty, float Run, float Length)
             "boar" => Make(0.16f, 0.28f, 0.58f, 0.34f, 1.5f, 7, speed, size),
             "bear" => Make(0.22f, 0.36f, 0.64f, 0.42f, 1.2f, 6, speed, size),
             "troll" or "ogre" or "giant" or "minotaur" => Make(0.26f, 0.4f, 0.64f, 0.42f, 1, 5, speed, size),
+            "whinner" => Make(0.2f, 0.34f, 0.6f, 0.32f, 1.5f, 6, speed, size), // as tools/blender/skinned.py keys them
+            "grubber" => Make(0.16f, 0.26f, 0.64f, 0.54f, 1, 3.6f, speed, size),
             "spider" => Make(0.16f, 0.30f, 0.56f, 0.42f, 1, 6, speed, size),
             "basilisk" => Make(0.16f, 0.26f, 0.64f, 0.54f, 1, 5, speed, size),
             "wyvern" or "harpy" => Make(0.18f, 0.28f, 0.62f, 0.5f, 1, 6, speed, size),

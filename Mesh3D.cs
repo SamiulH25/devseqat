@@ -266,7 +266,7 @@ sealed partial class MeshKit3D
         (kit.GargoyleBody, kit.GargoyleHead, kit.GargoyleTail, kit.GargoyleThigh) = (kit.Get("gargoyle_body"), kit.Get("gargoyle_head"), kit.Get("gargoyle_tail"), kit.Get("gargoyle_thigh"));
         kit.WerewolfBody = kit.Get("werewolf_body"); kit.WerewolfArm = kit.Get("werewolf_arm");
         (kit.GolemBody, kit.GolemHead, kit.GolemArm, kit.GolemFist, kit.GolemShin) = (kit.Get("golem_body"), kit.Get("golem_head"), kit.Get("golem_arm"), kit.Get("golem_fist"), kit.Get("golem_shin"));
-        foreach (var n in "sallow_body sallow_head sallow_arm sallow_fist sallow_leg gorm_body gorm_head gorm_arm gorm_fist gorm_shin sodling_body sodling_head whinner_body whinner_head grubber_body grubber_head grubber_claw grubber_mound".Split(' '))
+        foreach (var n in "sallow_body sallow_head sallow_arm sallow_fist sallow_leg gorm_body gorm_head gorm_arm gorm_fist gorm_shin grubber_mound".Split(' '))
             kit.Deep[n] = kit.Get(n);
         kit.BruteBody = kit.Get("brute_body"); kit.BruteHead = kit.Get("brute_head"); kit.BruteArm = kit.Get("brute_arm"); kit.BruteLeg = kit.Get("brute_leg"); kit.BruteClub = kit.Get("brute_club");
         kit.WerewolfHead = kit.Get("werewolf_head"); if (kit.WerewolfHead.Length == 0) kit.WerewolfHead = kit.WolfHead;
