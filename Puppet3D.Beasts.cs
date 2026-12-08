@@ -16,8 +16,8 @@ sealed partial class Puppet3D
             case "basilisk": DrawBasilisk3D(u, ground, tint); return true;
             case "wurm": DrawSandWurm3D(u, ground, tint); return true;
             case "werewolf" or "gargoyle": DrawWerewolf3D(u, ground, tint); return true;
-            case "harrock" or "sodling" or "whinner": DrawRigged3D(u, ground + u.Altitude * Scale, tint); return true;
-            case "troll" or "ogre" or "giant" or "golem" or "minotaur" or "sallow" or "gorm": DrawBrute3D(u, ground, tint); return true;
+            case "harrock" or "sodling" or "whinner" or "sallow" or "gorm": DrawRigged3D(u, ground + u.Altitude * Scale, tint); return true;
+            case "troll" or "ogre" or "giant" or "golem" or "minotaur": DrawBrute3D(u, ground, tint); return true;
             case "grubber": DrawGrubber3D(u, ground, tint); return true;
         }
         switch (look.Face)
@@ -527,16 +527,6 @@ sealed partial class Puppet3D
                 pelt = new Color(62, 40, 30);     // black-brown shag
                 trim = new Color(236, 188, 70);   // eyes and nose ring
                 break;
-            case "sallow":
-                skin = new Color(112, 132, 96);   // drowned flesh
-                pelt = new Color(52, 78, 36);     // weed
-                trim = new Color(196, 232, 90);   // sores and eyes
-                break;
-            case "gorm":
-                skin = new Color(112, 104, 98);   // hill rock
-                pelt = new Color(72, 62, 60);     // darker slabs
-                trim = new Color(255, 120, 30);   // ore in the seams
-                break;
             case "ogre":
                 skin = new Color(156, 132, 108);  // sallow weathered hide, apart from the troll's stone
                 pelt = new Color(76, 52, 36);     // heavy rawhide war-kilt & harness straps
@@ -568,9 +558,7 @@ sealed partial class Puppet3D
             return;
         }
 
-        bool sallow = u.Type.Breed == "sallow", gorm = u.Type.Breed == "gorm";
-        bool golem = u.Type.Breed == "golem" || sallow || gorm, bull = u.Type.Breed == "minotaur"; // the first three fight bare-handed
-        MeshKit3D.Vert[] Part(string name, MeshKit3D.Vert[] own) => sallow ? kit.Deep["sallow_" + name] : gorm ? kit.Deep["gorm_" + name] : own;
+        bool golem = u.Type.Breed == "golem", bull = u.Type.Breed == "minotaur"; // the golem fights bare-handed
         // Each footfall drops his weight and rolls the shoulders over it.
         float step = MathF.Sin(bCycle * MathF.Tau) * bStride, bob = MathF.Cos(bCycle * MathF.Tau * 2) * 0.035f * bStride;
         float hipY = 0.78f + bob - bGait.Half * 0.14f * bStride - windup * 0.03f - smash * 0.12f, z = smash * 0.18f - windup * 0.1f;
@@ -580,7 +568,7 @@ sealed partial class Puppet3D
         {
             float lead = sd > 0 ? -1 : 1;
             var stand = new Vector3(sd * 0.28f, 0.03f, 0.04f + lead * 0.1f * windup + lead * 0.22f * smash);
-            BeastLeg(Part("arm", golem ? kit.GolemArm : kit.BruteArm), sallow ? kit.Deep["sallow_leg"] : gorm ? kit.Deep["gorm_shin"] : golem ? kit.GolemShin : bull ? kit.MinotaurShin : kit.BruteLeg, new Vector3(sd * 0.24f, hipY, -0.02f + z * 0.6f), stand, sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, golem || bull || u.Type.Breed == "ogre" ? MeshKit3D.PatSmooth : MeshKit3D.PatScale);
+            BeastLeg(golem ? kit.GolemArm : kit.BruteArm, golem ? kit.GolemShin : bull ? kit.MinotaurShin : kit.BruteLeg, new Vector3(sd * 0.24f, hipY, -0.02f + z * 0.6f), stand, sd > 0 ? 0 : 0.5f, 0.14f, 0.82f, true, golem || bull || u.Type.Breed == "ogre" ? MeshKit3D.PatSmooth : MeshKit3D.PatScale);
         }
 
         bool ogre = u.Type.Breed == "ogre" && kit.OgreBody.Length > 0;
@@ -591,9 +579,9 @@ sealed partial class Puppet3D
         Vector3 bR = Turn(Vector3.UnitX), bU = Turn(Vector3.UnitY), bF = Turn(Vector3.UnitZ);
         var hips = new Vector3(0, hipY - 0.04f, z);
         Vector3 On(float x, float up, float ahead) => hips + bR * x + bU * up + bF * ahead;
-        EmitLocal(Part("body", bull ? kit.MinotaurBody : golem ? kit.GolemBody : ogre ? kit.OgreBody : kit.BruteBody), hips, bR, bU, bF, 1f, 1f, 1f, brutePat);
+        EmitLocal(bull ? kit.MinotaurBody : golem ? kit.GolemBody : ogre ? kit.OgreBody : kit.BruteBody, hips, bR, bU, bF, 1f, 1f, 1f, brutePat);
         var headPos = On(0, golem ? 0.90f : ogre || bull ? 0.98f : 0.93f, golem ? 0.10f : bull ? 0.12f : ogre ? 0.0f : -0.08f);
-        EmitLocal(Part("head", bull ? kit.MinotaurHead : golem ? kit.GolemHead : ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead), headPos, RotY(Vector3.UnitX, yaw * 0.4f), RotY(RotX(Vector3.UnitY, smash * 14f - windup * 10f), yaw * 0.4f), RotY(RotX(Vector3.UnitZ, smash * 14f - windup * 10f), yaw * 0.4f), 1f, 1f, 1f, brutePat);
+        EmitLocal(bull ? kit.MinotaurHead : golem ? kit.GolemHead : ogre && kit.OgreHead.Length > 0 ? kit.OgreHead : kit.BruteHead, headPos, RotY(Vector3.UnitX, yaw * 0.4f), RotY(RotX(Vector3.UnitY, smash * 14f - windup * 10f), yaw * 0.4f), RotY(RotX(Vector3.UnitZ, smash * 14f - windup * 10f), yaw * 0.4f), 1f, 1f, 1f, brutePat);
         if (u.Type.Id == "giant_chief")
         {
             var crown = kit.Get("helm_spangen_horns");
@@ -615,8 +603,8 @@ sealed partial class Puppet3D
             }
             else hand = Vector3.Lerp(Vector3.Lerp(hand, sh + new Vector3(-0.2f, 0.02f, 0.42f), windup), sh + new Vector3(-0.22f, -0.42f, -0.26f), MathF.Min(1, smash)); // the off arm balances it
             var elbow = Vector3.Lerp(sh, hand, 0.50f) + new Vector3(sd * 0.14f, -0.04f, -0.14f);
-            EmitBone(Part("arm", golem ? kit.GolemArm : kit.BruteArm), sh, elbow, Vector3.UnitZ, 1f, brutePat);
-            EmitBone(Part("fist", golem ? kit.GolemFist : ogre ? kit.OgreForearm : kit.BruteArm), elbow, hand, Vector3.UnitZ, 1f, brutePat);
+            EmitBone(golem ? kit.GolemArm : kit.BruteArm, sh, elbow, Vector3.UnitZ, 1f, brutePat);
+            EmitBone(golem ? kit.GolemFist : ogre ? kit.OgreForearm : kit.BruteArm, elbow, hand, Vector3.UnitZ, 1f, brutePat);
 
             if (right && !golem) // a golem fights with its fists
             {
@@ -654,12 +642,16 @@ sealed partial class Puppet3D
         if (SkinnedRig.Get(u.Type.Breed) is not { } rig) return;
         var (hide, growth, dark) = u.Type.Breed switch
         {
+            "sallow" => (new Color(128, 148, 110), new Color(56, 86, 38), new Color(24, 36, 20)),
+            "gorm" => (new Color(152, 140, 128), new Color(104, 88, 82), new Color(50, 40, 40)),
             "sodling" => (new Color(104, 124, 112), new Color(58, 84, 44), new Color(24, 36, 34)),
             "whinner" => (new Color(140, 120, 104), new Color(70, 50, 44), new Color(26, 18, 16)),
             "grubber" => (new Color(150, 118, 96), new Color(96, 70, 48), new Color(40, 28, 20)),
             _ => (new Color(104, 80, 58), new Color(78, 104, 48), new Color(34, 24, 18)),
         };
         UnitMatTable.FillBeast(hide, growth, dark, tint, palCols); palDirty = true;
+        if (u.Type.Breed == "sallow") palCols[3] = new Color(196, 232, 90).ToVector3() * tint.ToVector3();
+        if (u.Type.Breed == "gorm") palCols[3] = new Color(255, 120, 30).ToVector3() * tint.ToVector3();
         if (u.Dead && Now > 0) { DrawRigCorpse(rig, u, ground); return; }
         BeastFrame(u, ground, 0, 0, u.Type.Breed is not ("whinner" or "grubber"));
 

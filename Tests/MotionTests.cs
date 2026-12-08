@@ -203,7 +203,7 @@ public static partial class SelfTest
     /// A rigged creature, let go, ends up on the ground and in one piece.
     static void RigRagdolls()
     {
-        foreach (var id in new[] { "harrock", "sodling", "whinner", "grubber" })
+        foreach (var id in new[] { "harrock", "sallow", "gorm", "sodling", "whinner", "grubber" })
         {
             var rig = SkinnedRig.Get(id)!;
             rig.Blend("idle", 0, 1);

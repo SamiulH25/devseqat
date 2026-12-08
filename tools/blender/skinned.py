@@ -59,6 +59,9 @@ HARROCK = biped((0.92, -0.05), (1.08, -0.03), (1.28, 0.0), (1.52, 0.08), (1.68, 
 SODLING = biped((0.74, -0.04), (0.90, 0.0), (1.08, 0.04), (1.28, 0.14), (1.38, 0.24),
                 (0.21, 1.20, 0.06), (0.31, 0.88, 0.04), (0.33, 0.56, 0.12),
                 (0.11, 0.72, -0.04), (0.15, 0.42, 0.10), (0.14, 0.14, -0.05), (0.15, 0.035, 0.05))
+BRUTE = biped((0.74, -0.04), (0.92, -0.02), (1.18, 0.0), (1.46, 0.06), (1.60, 0.14),
+              (0.40, 1.40, 0.0), (0.56, 1.02, -0.02), (0.60, 0.64, 0.08),
+              (0.21, 0.72, -0.03), (0.25, 0.42, 0.10), (0.25, 0.14, -0.04), (0.26, 0.04, 0.10))
 WHINNER = quadruped((("hips", None, (0, 0.66, -0.34)), ("spine", "hips", (0, 0.68, -0.10)), ("chest", "spine", (0, 0.68, 0.18)),
                      ("neck", "chest", (0, 0.72, 0.36)), ("head", "neck", (0, 0.86, 0.50)), ("jaw", "head", (0, 0.81, 0.54)),
                      ("tail", "hips", (0, 0.70, -0.42)), ("tip", "tail", (0, 0.60, -0.64))),
@@ -288,6 +291,106 @@ def grubber():
     return tris
 
 
+# ---------- the heavy ones: one frame, each its own flesh ----------
+
+def limbs(add, sk, arm, fore, hand, thigh, shin, foot, skin, low, hand_slot, foot_slot):
+    """Thick limbs along a biped's bones: radii for arm, forearm, fist, thigh, shin, foot."""
+    B = sk.bind
+    for n, s in SIDES:
+        a, e, w, hip, knee, ankle, toe = B["arm" + n], B["fore" + n], B["hand" + n], B["thigh" + n], B["shin" + n], B["foot" + n], sk.legs[0 if s < 0 else 1][3]
+        add("arm" + n, ball(*a, arm * 1.25, skin), cap(a, e, arm, arm * 0.78, skin))
+        add("fore" + n, cap(e, w, fore * 0.8, fore, low, 0.9))
+        add("hand" + n, ball(*w.lerp(w + V(0, -0.12, 0.03), 0.6), hand, hand_slot, 0.9))
+        add("thigh" + n, cap(hip, knee, thigh, thigh * 0.74, skin, 0.9))
+        add("shin" + n, cap(knee, ankle, shin, shin * 0.85, low, 0.8))
+        add("foot" + n, cap(ankle, toe, foot, foot * 0.95, foot_slot, 0.8), cap(toe, toe + V(0, -0.005, 0.07), foot * 1.05, foot * 0.65, foot_slot, 0.75))
+
+
+def sallow():
+    sk = BRUTE
+    B = sk.bind
+    flesh = []
+
+    def add(bone, *blobs):
+        flesh.extend((bone, b) for b in blobs)
+
+    add("hips", cap((-0.22, 0.80, 0.05), (0.22, 0.80, 0.05), 0.21, 0.21, SKINB, 0.85))
+    add("spine", cap((0, 0.76, 0.08), (0, 0.96, 0.13), 0.33, 0.39, SKINB), cap((0, 0.86, 0.30), (0, 0.74, 0.26), 0.23, 0.19, 9, 0.9),
+        cap((-0.28, 1.06, 0.02), (0.28, 1.06, 0.02), 0.17, 0.17, SKINB, 0.9))
+    add("chest", cap((0, 1.06, 0.02), (0, 1.28, -0.02), 0.33, 0.27, SKINB), cap((-0.26, 1.40, -0.05), (0.26, 1.40, -0.05), 0.19, 0.19, SKINB),
+        cap((0, 1.36, -0.17), (0, 1.56, -0.04), 0.25, 0.16, SKINB, 0.8))
+    for x, y, z, r, bone in ((0.30, 1.28, 0.10, 0.09, "chest"), (-0.33, 0.94, 0.14, 0.10, "spine"), (0.10, 1.48, -0.28, 0.10, "chest"), (0.35, 0.82, -0.10, 0.09, "hips")):
+        add(bone, ball(x, y, z, r, SKINB, 0.7))
+    add("neck", cap((0, 1.42, 0.04), (0, 1.58, 0.12), 0.13, 0.12, SKINB, 0.85))
+    add("head", ball(0, 1.66, 0.14, 0.15, SKINB), cap((-0.12, 1.60, 0.22), (0.12, 1.60, 0.22), 0.085, 0.085, SKINB), cap((-0.10, 1.52, 0.24), (0.10, 1.52, 0.24), 0.050, 0.050, 9, 0.9))
+    limbs(add, sk, 0.125, 0.12, 0.13, 0.18, 0.15, 0.13, SKINB, SKINB, 9, PELT)
+    tris = skinned(sk, flesh, 4200, 0.028, 0.14)
+
+    head = Part()
+    head.poly([V(-0.14, 1.575, 0.31), V(0, 1.555, 0.338), V(0.14, 1.575, 0.31), V(0, 1.52, 0.325)], 13, 0.2, V(0, 0, 1))
+    for x in (-0.10, -0.05, 0.0, 0.05, 0.10):
+        horn(head, [V(x, 1.57, 0.33), V(x * 1.1, 1.52, 0.34)], [0.014, 0.001], 0, 0.85, 4)
+    for x, y, r in ((-0.075, 1.685, 0.030), (0.075, 1.685, 0.030), (0.0, 1.735, 0.019)):
+        eye(head, x, y, 0.285, r, r * 0.7)
+    spikes(head, [(V(x, 1.76, 0.10), V(x * 3, 0.2, -0.4)) for x in (-0.09, -0.03, 0.03, 0.09)], 0.36, 0.07, PELT, V(0, -2.0, -0.2))
+    rigid(sk, tris, "head", head)
+    chest, belly = Part(), Part()
+    for x, y, z in ((0.22, 1.04, 0.37), (-0.28, 1.20, 0.25)):
+        eye(chest, x, y, z, 0.034, 0.024)
+    eye(belly, 0.05, 0.88, 0.51, 0.034, 0.024)
+    spikes(chest, [(V(x, y, z), V(x * 2, -1, z)) for x in (-0.34, -0.2, 0.2, 0.34) for y, z in ((1.48, -0.14), (1.36, 0.12))], 0.52, 0.11, PELT, V(0, -2.2, 0))
+    rigid(sk, tris, "chest", chest)
+    rigid(sk, tris, "spine", belly)
+    for n, s in SIDES:
+        c = Part()
+        w = B["hand" + n]
+        for x in (-0.07, 0.0, 0.07):
+            horn(c, [w + V(x, -0.15, 0.05), w + V(x * 1.4, -0.30, 0.10)], [0.045, 0.012], 9, 0.9, 5)
+        rigid(sk, tris, "hand" + n, c)
+    return tris
+
+
+def gorm():
+    sk = BRUTE
+    B = sk.bind
+    flesh = []
+
+    def add(bone, *blobs):
+        flesh.extend((bone, b) for b in blobs)
+
+    add("hips", cap((-0.16, 0.76, 0), (0.16, 0.76, 0), 0.19, 0.19, SKINB, 0.8))
+    add("spine", cap((0, 0.88, 0.02), (0, 1.08, 0.02), 0.19, 0.28, SKINB, 0.9), ball(-0.18, 1.12, 0.14, 0.13, SKINB, 0.7))
+    add("chest", cap((-0.28, 1.32, -0.04), (0.28, 1.32, -0.04), 0.27, 0.27, SKINB), cap((0, 1.28, -0.20), (0, 1.66, -0.10), 0.30, 0.20, SKINB, 0.85),
+        ball(-0.46, 1.50, -0.04, 0.23, PELT), ball(0.48, 1.42, -0.08, 0.20, PELT, 0.9), ball(0.12, 1.66, -0.22, 0.17, PELT, 0.85), ball(0.20, 1.22, 0.18, 0.13, 9, 0.85))
+    add("neck", cap((0, 1.42, 0.04), (0, 1.56, 0.12), 0.13, 0.12, SKINB, 0.8))
+    add("head", cap((-0.06, 1.60, 0.16), (0.06, 1.60, 0.16), 0.13, 0.13, SKINB), cap((-0.13, 1.68, 0.21), (0.13, 1.68, 0.21), 0.07, 0.07, PELT),
+        cap((-0.08, 1.50, 0.21), (0.08, 1.50, 0.21), 0.08, 0.08, SKINB, 0.8))
+    limbs(add, sk, 0.14, 0.15, 0.21, 0.17, 0.15, 0.15, SKINB, SKINB, PELT, PELT)
+    tris = skinned(sk, flesh, 1900, 0.045, 0.16)  # few faces: it is slabs, not skin
+
+    seams = Part()
+    for a, b in ((V(-0.20, 1.34, 0.26), V(-0.04, 1.08, 0.31)), (V(-0.04, 1.08, 0.31), V(0.10, 1.14, 0.30)), (V(0.02, 1.40, 0.27), V(0.18, 1.48, 0.23))):
+        side = V(0.020, 0.013, 0)
+        seams.poly([a - side, b - side, b + side, a + side], 3, 1.0, V(0, 0, 1))
+    for x, y, z, d in ((-0.50, 1.66, -0.06, V(-0.4, 1, 0)), (0.52, 1.56, -0.10, V(0.5, 1, 0)), (0.10, 1.80, -0.26, V(0, 1, -0.5)), (-0.20, 1.62, -0.32, V(-0.2, 0.7, -1))):
+        at = V(x, y, z)
+        horn(seams, [at - d.normalized() * 0.07, at + d.normalized() * 0.30], [0.08, 0.004], 4, 0.55, 4)
+    rigid(sk, tris, "chest", seams)
+    head = Part()
+    eye(head, -0.065, 1.615, 0.292, 0.036, 0.015)
+    eye(head, 0.065, 1.615, 0.292, 0.036, 0.015)
+    for s in (-1, 1):
+        horn(head, [V(s * 0.12, 1.70, 0.16), V(s * 0.25, 1.81, 0.14)], [0.06, 0.003], 4, 0.55, 4)
+    rigid(sk, tris, "head", head)
+    for n, s in SIDES:
+        c = Part()
+        w = B["hand" + n]
+        for x, z in ((-0.12, 0.14), (0.12, 0.14), (0.0, 0.22)):
+            horn(c, [w + V(x, -0.10, z * 0.6), w + V(x * 1.3, -0.30, z * 1.1)], [0.055, 0.003], 4, 0.6, 4)
+        rigid(sk, tris, "hand" + n, c)
+    return tris
+
+
 # ---------- posing ----------
 
 def rot(x=0, y=0, z=0):
@@ -498,6 +601,69 @@ def sod_die(t):
     return pose(V(0.06 * k, -0.46 * k, -0.04 * k), turn, {0: (0.06 * k, 0), 1: (-0.16 * k, 0)})
 
 
+# ---------- heavy clips: everything arrives late and lands hard ----------
+
+def hv_idle(t):
+    a = t * math.tau
+    breath = math.sin(a)
+    turn = {"spine": rot(4 + breath * 2), "chest": rot(6 - breath * 3.5, math.sin(a - 1) * 4), "neck": rot(-4),
+            "head": rot(3 + math.sin(a * 2) * 3, math.sin(a - 1.2) * 20)}
+    turn.update(both(arm=(-3 + breath * 3, 6 + breath * 3), fore=-12 - breath * 4, hand=-4))
+    return pose(V(math.sin(a) * 0.02, -0.02 + breath * 0.014, 0), turn)
+
+
+def hv_gait(t, half, duty, bob, lean, lift, swing):
+    """Gait.Foot's path; the weight drops onto each foot and the shoulders roll over it."""
+    feet = {}
+    for i, offset in ((0, 0.0), (1, 0.5)):
+        c = (t + offset) % 1
+        if c < duty:
+            feet[i] = (half * (1 - 2 * c / duty), 0)
+        else:
+            k = (c - duty) / (1 - duty)
+            feet[i] = (half * (2 * smooth(k) - 1), math.sin(k * math.pi) * lift)
+    a = t * math.tau
+    drop = -abs(math.sin(a)) ** 0.5 * bob
+    turn = {"hips": rot(lean * 0.3, math.sin(a) * 8, math.sin(a) * 7), "spine": rot(lean * 0.4 + math.cos(a * 2) * 3, -math.sin(a) * 6, -math.sin(a) * 4),
+            "chest": rot(lean * 0.3 + math.cos(a * 2 - 0.9) * 4, -math.sin(a) * 10, math.sin(a - 0.8) * 6), "neck": rot(-lean * 0.4), "head": rot(-lean * 0.4 + math.cos(a * 2 - 1.8) * 5)}
+    for side, s in SIDES:
+        sway = math.cos(a - 0.5) * s
+        turn["arm" + side] = rot(2 + sway * swing, 0, s * 8)
+        turn["fore" + side] = rot(-14 + min(0, math.cos(a - 1.1) * s) * swing * 0.5)
+        turn["hand" + side] = rot(-4)
+    return pose(V(math.sin(a) * 0.05, -0.03 + drop, 0), turn, feet)
+
+
+def hv_walk(t):
+    return hv_gait(t, 0.32, 0.62, 0.055, 12, 0.16, 26)
+
+
+def hv_run(t):
+    return hv_gait(t, 0.42, 0.34, 0.10, 28, 0.28, 48)
+
+
+def hv_attack(t):
+    """Both fists over its head, a long hang, and the ground gets them."""
+    y, z, spine, chest, arm, out, fore, hand, step = keys(
+        t,
+        (0.00, -0.02, 0.00, 4, 6, -3, 8, -12, -4, 0.00),
+        (0.30, 0.02, -0.08, -10, -14, -140, 34, -35, -20, 0.05),
+        (0.45, 0.04, -0.12, -16, -20, -170, 30, -48, -30, 0.10),
+        (0.56, -0.16, 0.20, 28, 26, -85, 6, -12, 10, 0.26),
+        (0.74, -0.26, 0.22, 40, 30, -40, 8, -6, 20, 0.26),
+        (1.00, -0.02, 0.00, 4, 6, -3, 8, -12, -4, 0.00))
+    turn = {"spine": rot(spine), "chest": rot(chest), "neck": rot(-chest * 0.3), "head": rot(-chest * 0.6)}
+    turn.update(both(arm=(arm, out), fore=fore, hand=hand))
+    return pose(V(0, y, z), turn, {0: (step, math.sin(min(1, t / 0.52) * math.pi) * 0.14), 1: (-step * 0.4, 0)})
+
+
+def hv_die(t):
+    k, late = smooth(t / 0.7), smooth((t - 0.3) / 0.7)
+    turn = {"spine": rot(18 * k, 0, 8 * k), "chest": rot(24 * k, 10 * k), "neck": rot(20 * late), "head": rot(26 * late, 0, 18 * late)}
+    turn.update(both(arm=(-16 * k, 16 * k), fore=-22 * k + 14 * late, hand=20 * late))
+    return pose(V(0, -0.36 * k, -0.06 * k), turn, {0: (0.08 * k, 0), 1: (-0.12 * k, 0)})
+
+
 # ---------- four feet ----------
 
 LEG_TAGS = ("fupL", "fupR", "hupL", "hupR")
@@ -624,6 +790,8 @@ def clips(idle, walk, run, attack, die, leap=None):
 
 
 CREATURES = (("harrock", HARROCK, harrock, clips(idle, walk, run, attack, die, leap)),
+             ("sallow", BRUTE, sallow, clips(hv_idle, hv_walk, hv_run, hv_attack, hv_die)),
+             ("gorm", BRUTE, gorm, clips(hv_idle, hv_walk, hv_run, hv_attack, hv_die)),
              ("sodling", SODLING, sodling, clips(sod_idle, sod_walk, sod_run, sod_attack, sod_die)),
              ("whinner", WHINNER, whinner, clips(wh_idle, wh_walk, wh_run, wh_attack, wh_die, wh_leap)),
              ("grubber", GRUBBER, grubber, clips(gr_idle, gr_walk, gr_run, gr_attack, gr_die)))
