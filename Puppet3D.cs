@@ -1042,6 +1042,7 @@ sealed partial class Puppet3D
         var wDir = RotY(new Vector3(0, MathF.Sin(Rad(p.WeapB)), MathF.Cos(Rad(p.WeapB))), p.Yaw);
         if (wDir.LengthSquared() < 1e-4f) wDir = Vector3.UnitY;
         wDir.Normalize();
+        if ((grip == Grip.Pole || u.Swing == AttackDir.Thrust && u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover) && u.HasShield && !u.Mounted) wHand += RotY(new Vector3(0.13f, 0f, 0f) * p.Guard, twist); // shaft or point runs outside the shield
         // Pillar 4 P4.3: braced anti-cavalry spear stance — right hand forward past shield rim, long spear angled ~30 deg straight forward at horse chest height.
         if (bracedSpear)
         {
@@ -1131,9 +1132,19 @@ sealed partial class Puppet3D
         if (p.TwoHand && p.Armed) offHand = wHand + wDir * lm.OffHandOffset * (poleForwardGrip ? 1 : -1); // both hands stay on the shaft
         if (shieldArm && p.Cover > 0) offHand = Vector3.Lerp(offHand, TorsoPoint(new Vector3(-0.07f, 1.47f - hitRecoil * 0.05f, 0.34f)), p.Cover);
         offHand = Moved(MOff, offHand);
-        // The shield arm answers a blow of his own: swung out and back as the shoulder drives through (TP3).
-        if (shieldArm && !p.ShieldUp && u.Action == UnitAction.Active)
-            offHand += RotY(new Vector3(-0.09f, 0.05f, -0.14f) * MathF.Sin(Motion.Strike(u) * MathF.PI), twist);
+        // The shield makes way for his own blow, out to his left and back, and a spearman's stays wide of the shaft.
+        if (shieldArm && !p.ShieldUp)
+        {
+            float aside = u.Action switch
+            {
+                UnitAction.Windup => Ease.InOut(Motion.WoundUp(u)),
+                UnitAction.Active => 1f,
+                UnitAction.Recover => 1f - Ease.InOut(Motion.Recovered(u)),
+                _ => 0f,
+            };
+            offHand += RotY(new Vector3(-0.17f, 0.02f, -0.1f) * aside, twist);
+            if (grip == Grip.Pole) offHand += RotY(new Vector3(-0.14f, -0.03f, 0f) * p.Guard, twist);
+        }
         offHand += p.TwoHand && p.Armed ? carried : offCarried;
         if (p.Armed && !u.Mounted && Weapons.Of(u.Type.Look.Weapon).Has("paired")) offHand = TorsoPoint(new Vector3(-0.24f, 1.06f, 0.32f));
         DrawArm(-1, offHand, offPole);
