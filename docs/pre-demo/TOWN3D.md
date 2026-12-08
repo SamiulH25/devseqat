@@ -1,0 +1,112 @@
+# Settlement screens in 3D (town, castle, village)
+
+A playtester asked for more detail in towns and castles. The painted street is being replaced, one people at a time, by a 3D
+scene drawn by the camp's renderer. This file is enough to continue the work with no earlier context.
+
+## Status
+
+| People (faction, culture) | Build in `LookOf` | State |
+|---|---|---|
+| The Skarlands (2, `northern`) | log | done |
+| Brevon (0, `azure`) | timber | done |
+| Vespra (1, `crimson`) | timber | next |
+| Qadir (3, `southern`) | white | open |
+| The steppe (4, `steppe`) | tent | open |
+| The league (5, `league`) | timber | open |
+| The order (6, `order`) | timber | open |
+
+A people without a kit keeps its painted street (`MapScreen.Street*.cs`). Read that people's street file, or its case in
+`MapScreen.Townscape.cs`, and its text in `Data/factions.json` before designing: the 3D place should keep its character.
+
+## Where it is
+
+- Models: `tools/blender/town_models.py` (Skar parts, shared helpers, the pack writer) runs one file per further people
+  (`town_azure.py`), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
+  `camp_models.py`.
+- Scene: `MapScreen.Town3D.cs` (`Has3D`, draw, walkers, sparring, beasts, smoke) and `MapScreen.Town3D.Layout.cs`
+  (`TownKit`, `KitOf`, `LayStreet`, `LayCastle`, `LayVillage`). Renderer: `CampStage.Scene.cs`.
+
+## Adding a people
+
+1. Write `tools/blender/town_<name>.py`: parts with a prefix (`az_` is Brevon), ending in `MODELS.update({...})`. Add the file
+   name to the loop near the end of `town_models.py`. It runs in that namespace, so every earlier helper is there.
+2. Parts needed, with these footprints (x right, y up, z toward the camera, door on +z, standing on y = 0):
+
+   | Role (`TownKit` field) | About | Notes |
+   |---|---|---|
+   | House | 3.4 x 3.8 | |
+   | Tavern | 9 x 4.2 | front at z = +2.1 |
+   | Barracks | 5 x 4 | |
+   | Keep | 8.4 x 5.2 | raised, with steps |
+   | Wall | 4 long | |
+   | Tower | | a man stands on a platform at y = 5 |
+   | Gate | 5.6 wide | |
+   | Well, Monument, Paving (4 long), Rack | | |
+   | Landmark | | stands far behind the roofs; `""` for none |
+   | Cottage | 4.4 x 3 | |
+   | Hall (village elders) | 7.2 x 3.6 | |
+   | Barn | 5 x 2.8 | no night windows |
+
+   House, Tavern, Barracks, Keep, Cottage and Hall each need a `<name>_lit` part: the glowing quads of its windows at night.
+   Register `_lit` parts with `False` (no baked shadow).
+3. Add a `TownKit` in `MapScreen.Town3D.Layout.cs` (parts, troop ids for levy/foot/guard/bow/hunter, townsfolk body and boots,
+   plaster, roof and leaf colours) and a case in `KitOf`. The layouts need no change unless a people lacks something they place.
+4. Build, shoot, look, click through, commit.
+
+## Materials
+
+A face carries a slot, not a colour (`SlotLook` in `CampStage.Scene.cs`). Per-piece: `CANVAS` 0 (the kit's plaster), `CLOTH` 10
+(faction colour), `LEAF` 11, `ROOF` 16 (the kit's roof). Fixed: wood, iron, steel, stone, leather, sack and the rest, listed at
+the top of `camp_models.py`. A new slot needs: `SlotLook`, `cm.SLOT_PREVIEW`, and the clamp in `Mesh3D.cs` (it silently turned
+16 into 15: red roofs).
+
+## Commands
+
+```bash
+blender -b -P tools/blender/town_models.py                      # write Data/meshes/town.bin (--sheet out.png to look)
+dotnet build -c Release -nologo -v q
+# stills: town, castle, village by day, dusk, night, and the town in winter
+env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy IRONFIELD_SAVES=/tmp/t3/saves \
+  IRONFIELD_CAMPAIGN_SHOTS=/tmp/t3/shots IRONFIELD_STREET_ONLY=1 IRONFIELD_TOWN_CULTURE=azure \
+  xvfb-run -a -s "-screen 0 1280x720x24" dotnet bin/Release/net10.0/Ironfield.dll
+dotnet run -c Release --no-build -- --selftest CampModels
+```
+
+Motion and clicks: `--tester-saves` into a scratch `IRONFIELD_SAVES`, then run with `IRONFIELD_CLIP=x.clip
+IRONFIELD_CLIP_OUT=dir SDL_VIDEODRIVER=offscreen IRONFIELD_RES=1280x720` (docs/MEDIA_HARNESS.md):
+
+```
+load test-05-sandbox
+until Map
+wait 1
+do dress The Raven Company
+do clear
+do hour 11
+do enter town:azure
+move 0.5 0.75
+wait 1
+rec town
+wait 6
+cut
+click TAVERN
+wait 1
+snap tavern
+quit
+```
+
+Signs: town BARRACKS, MARKET, TAVERN, KEEP; castle YARD, KEEP; village GREEN, ELDERS. Make a GIF of the mp4 with ffmpeg
+(palettegen/paletteuse, `flags=neighbor`).
+
+## Gotchas
+
+- `camp_models.py`'s `box()` winds half its faces inward. `town_models.py` overrides it (`Model`); the camp is left as it is.
+- Anything placed on the knoll must be lifted by `CampStage.Height`, or it sinks inside (dark halls, missing guards).
+- The renderer lights only the first 4 `Fires` and 8 `Lanterns`.
+- Rolling terrain (`Roll`) left a dark blob on the left hills (cause unknown): towns use `Roll = 0` and a wider forest.
+- Townsfolk need weapon `"none"` in their `Look`, or they walk with drawn swords.
+- Use `ashlar` (six faces) for stonework; bevelled boxes tripled the triangles.
+
+## Open
+
+No river or harbour in the 3D scenes (river and port towns look inland). Bows loose no arrows. Winter village not looked at.
+Frame cost not measured on real hardware.
