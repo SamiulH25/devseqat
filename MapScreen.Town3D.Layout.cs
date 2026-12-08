@@ -13,6 +13,9 @@ partial class MapScreen
     {
         public string Shade { get; init; } = "oak";                          // the village's own trees
         public (Color Grass, Color Earth, Color Hill)? Land { get; init; }   // dry country; null: green
+        public int Woods { get; init; } = 110;                                // trees (or far tents) to the skyline
+        public bool Crops { get; init; } = true;                              // a farming village
+        public string Riders { get; init; } = "";                             // a mounted troop about the place
     }
 
     static readonly TownKit Skar = new(
@@ -38,8 +41,16 @@ partial class MapScreen
         Shade = "qd_palm", Land = (new(190, 162, 108), new(164, 128, 84), new(176, 138, 100)),
     };
 
+    static readonly TownKit Naryn = new(
+        "nm_ger", "nm_feast", "nm_warcamp", "nm_ordu", "nm_laager", "nm_tower", "nm_gate", "nm_wellsweep", "nm_wolfstone", "nm_path",
+        "nm_ovoo", "nm_smallger", "nm_elders", "nm_shelter", "nm_grass", "nm_meatrack", "nm_farger", "nm_farger",
+        "steppe_herdsmen", "yurt_foot", "torguud", "steppe_bows", "herd_boys", "deel", "furboots", new(236, 224, 196), new(182, 72, 46), new(112, 122, 62))
+    {
+        Shade = "nm_picket", Land = (new(150, 136, 78), new(128, 100, 68), new(142, 134, 90)), Woods = 30, Crops = false, Riders = "steppe_bows",
+    };
+
     /// The 3D kit for a place's way of building; null where the painted street still serves.
-    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, "timber" when l.Culture == "crimson" => Vespra, "white" => Qadir, _ => null };
+    static TownKit? KitOf(TownLook l) => l.Build switch { "log" => Skar, "timber" when l.Culture == "azure" => Brevon, "timber" when l.Culture == "crimson" => Vespra, "white" => Qadir, "tent" => Naryn, _ => null };
 
     TownKit townKit = Skar;
     const float toYou = MathHelper.PiOver2, away = -MathHelper.PiOver2, toRight = 0, toLeft = MathHelper.Pi;
@@ -81,7 +92,7 @@ partial class MapScreen
     void LayCountry(float clear)
     {
         var rng = townRng;
-        for (int i = 0; i < 110; i++)
+        for (int i = 0; i < townKit.Woods; i++)
         {
             float x = rng.NextSingle() * 116 - 58, z = -36 - rng.NextSingle() * 22;
             if (MathF.Abs(x) < 8 && z > -42) continue;
@@ -151,6 +162,7 @@ partial class MapScreen
         townSigns.Add(("YARD", new Vector3(-11, 0, -7), 3, 3.4f));
         townSigns.Add(("KEEP", new Vector3(0, 1.6f, -14.4f), 4.5f, 7.6f));
         Standard(-4.2f, -12.5f); Standard(4.2f, -12.5f);
+        Rider(-4.6f, 5.5f, toRight + 0.2f); Rider(7.5f, 4.5f, toLeft - 0.3f);
         HallLamps(-12.8f);
     }
 
@@ -200,6 +212,7 @@ partial class MapScreen
         townSigns.Add(("KEEP", new Vector3(0, 2.8f, -24), 3.5f, 7.5f));
         if (townKit.Landmark != "") Put(townKit.Landmark, -15.5f, -34, 0.25f, 1.15f);
         Standard(-3.2f, -18); Standard(3.2f, -18);
+        Rider(-5.8f, 6.5f, toYou - 0.9f); Rider(6.8f, -11, toLeft + 0.4f);
         HallLamps(-22.4f);
     }
 
@@ -218,7 +231,7 @@ partial class MapScreen
         House(townKit.Barn, 11.4f, -3.4f, -0.72f, 1, 2);
         Put("haystack", 13.4f, 1.2f); Put("haystack", 14.8f, -0.8f, 1, 0.85f); Put("haystack", 11.2f, -17.5f, 2, 0.9f);
         // Barley beyond the houses and a strip by the green; stubble under snow.
-        if (!snow)
+        if (!snow && townKit.Crops)
         {
             for (float x = -26; x <= 26; x += 4.4f)
                 for (float z = -26; z >= -31; z -= 2.4f) Put("crops", x, z);
@@ -255,6 +268,7 @@ partial class MapScreen
         Practise(Man(townKit.Hunter, -7.6f, 3.4f, toLeft + 0.05f), 0.6f);
         Man(townKit.Guard, -4.6f, -1.8f, toLeft + 0.9f);                       // who drills them
         Walk(-0.4f, 9, 1, -0.8f, 0); Walk(-12, -8, -1, -12, 4); Walk(1, -13.5f, 11, -9.8f, 7); Walk(-2.2f, 2, 3.6f, 1, 2);
+        Rider(-2.6f, -13, toLeft + 0.6f); Rider(12.5f, 8, toLeft);
         townSigns.Add(("GREEN", new Vector3(-6.4f, 0, -2), 3.5f, 3.2f));
         townSigns.Add(("ELDERS", new Vector3(4.6f, 0, -7), 3.8f, 4.4f));
     }
@@ -279,13 +293,20 @@ partial class MapScreen
 
     void Trod(float x, float z, float r) => townWorld.Trodden.Add((new Vector2(x, z), r));
 
-    Unit Man(string troop, float x, float z, float face, bool bare = false, float up = 0)
+    /// A horseman sitting his horse, for a people that lives in the saddle.
+    void Rider(float x, float z, float face)
+    {
+        if (townKit.Riders != "") Man(townKit.Riders, x, z, face, mounted: true);
+    }
+
+    Unit Man(string troop, float x, float z, float face, bool bare = false, float up = 0, bool mounted = false)
     {
         var type = Troops.Get(troop).Clone();
-        type.Mount = null;
+        if (!mounted) type.Mount = null;
         if (bare) type.Look = type.Look with { Head = "none", Shield = "none" };
         var u = Standing(type, townPal, new Vector2(x, z), face, townIndex++, townSite.Id * 31 + townIndex * 7);
         u.BareHanded = bare; u.Altitude = up; u.SoldierId = townSite.Id * 97 + townIndex;
+        if (mounted) { u.Horse = type.Mount; u.HorseHp = type.Mount?.Hp ?? 0; u.EnemyDist = float.MaxValue; }
         townMen.Add(u);
         return u;
     }

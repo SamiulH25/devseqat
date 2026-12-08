@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// MapScreen: a settlement as a 3D scene on the camp's renderer, models from tools/blender/town_models.py. So far the places of
-/// the Skarlands, Brevon, Vespra and Qadir (`KitOf`); what stands where is MapScreen.Town3D.Layout.cs; every other people keeps its painted street (MapScreen.Street.cs).
+/// the Skarlands, Brevon, Vespra, Qadir and Naryn (`KitOf`); what stands where is MapScreen.Town3D.Layout.cs; every other people keeps its painted street (MapScreen.Street.cs).
 partial class MapScreen
 {
     CampStage? townStage;
