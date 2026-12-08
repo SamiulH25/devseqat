@@ -660,13 +660,12 @@ sealed partial class Puppet3D
             _ => (new Color(104, 80, 58), new Color(78, 104, 48), new Color(34, 24, 18)),
         };
         UnitMatTable.FillBeast(hide, growth, dark, tint, palCols); palDirty = true;
-        bool four = u.Type.Breed is "whinner" or "grubber"; // four-footed ones roll onto a side to die
-        BeastFrame(u, ground, 0, 0, !four);
+        if (u.Dead && Now > 0) { DrawRigCorpse(rig, u, ground); return; }
+        BeastFrame(u, ground, 0, 0, u.Type.Breed is not ("whinner" or "grubber"));
 
         rig.Blend("idle", Now * 0.22f + u.Index * 0.37f, 1);
         rig.Blend("walk", bCycle, bStride);
         rig.Blend("run", bCycle, bStride * bGait.Run);
-        if (!u.Dead)
         {
             // The clip is timed to the sim: rearing through the windup, down by the middle of the strike.
             var (t, k) = u.Action switch
@@ -680,9 +679,34 @@ sealed partial class Puppet3D
             float air = (Now - u.LeapAt) / Battle.LeapTime;
             if (u.LeapAt >= 0 && air is >= 0 and < 1.25f) rig.Blend("leap", Math.Min(1, air), Math.Min(1, air * 8) * Math.Clamp((1.25f - air) * 4, 0, 1));
         }
-        rig.Blend("die", bDead, Math.Min(1, bDead * 4));
-        rig.Skin();
+        EmitRig(rig);
+    }
 
+    /// Its knees go by the keyed clip, then it is loose: a ragdoll, which lies a while and sinks away.
+    void DrawRigCorpse(SkinnedRig rig, Unit u, float ground)
+    {
+        const float Buckle = 0.3f, Lies = 6f, Gone = 8f;
+        float age = Now - u.DiedAt;
+        if (age >= Gone) return;
+        float size = u.Type.Size * Scale;
+        ground -= u.Altitude * Scale; // killed in mid-leap, it comes down
+        Frame(At(u), u.ViewFacing, ground - Ease.In((age - Lies) / (Gone - Lies)) * 0.55f * size, size);
+
+        rig.Blend("idle", u.DiedAt * 0.22f + u.Index * 0.37f, 1);
+        rig.Blend("die", Math.Min(age, Buckle) * 1.5f, Math.Min(1, age / Buckle * 2));
+        if (age > Buckle)
+        {
+            Vector2 f = new(MathF.Cos(u.ViewFacing), MathF.Sin(u.ViewFacing)), from = u.Pos - u.DiedFrom;
+            from = u.DiedFrom != Vector2.Zero && from.LengthSquared() > 1e-4f ? Vector2.Normalize(from) : -f;
+            var push = new Vector3(Vector2.Dot(from, new Vector2(-f.Y, f.X)), 0, Vector2.Dot(from, f));
+            rig.Ragdoll(u, push * 6f / MathF.Sqrt(size), u.Altitude / u.Type.Size, age - Buckle, 13.5f / size);
+        }
+        EmitRig(rig);
+    }
+
+    void EmitRig(SkinnedRig rig)
+    {
+        rig.Skin();
         float lod = Lod;
         Lod = 1; // the scratch mesh has no ladder of coarser copies
         EmitLocal(rig.Mesh, Vector3.Zero, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);

@@ -199,4 +199,23 @@ public static partial class SelfTest
                     Check(FpRig.Path(AttackDir.Left, 0, false).Hand.X < 0 && FpRig.Path(AttackDir.Left, 1, false).Hand.X > 0 && FpRig.Path(AttackDir.Right, 0, false).Hand.X > 0, "a cut goes from its own side to the other");
             }
     }
+
+    /// A rigged creature, let go, ends up on the ground and in one piece.
+    static void RigRagdolls()
+    {
+        foreach (var id in new[] { "harrock", "sodling", "whinner", "grubber" })
+        {
+            var rig = SkinnedRig.Get(id)!;
+            rig.Blend("idle", 0, 1);
+            rig.Skin();
+            float stood = rig.Mesh.Max(v => v.Pos.Y);
+            var b = Battle.Empty(3);
+            b.AddSquad(1, Troops.Get(id), 1, Vector2.Zero, 1, -Vector2.UnitY);
+            rig.Ragdoll(b.Units.First(u => u.Type.Id == id), new Vector3(0, 0, -2), 0, 4, 6);
+            rig.Skin();
+            float lies = rig.Mesh.Max(v => v.Pos.Y), wide = rig.Mesh.Max(v => v.Pos.Length());
+            Check(lies < stood * 0.8f && wide < 4 && rig.Mesh.All(v => float.IsFinite(v.Pos.X + v.Pos.Y + v.Pos.Z)), $"{id} falls loose and holds together ({stood:0.00} -> {lies:0.00}, reach {wide:0.00})");
+        }
+    }
+
 }

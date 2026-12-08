@@ -6,7 +6,7 @@ namespace Ironfield;
 /// A big monster as one skin on a skeleton with keyed clips (tools/blender/skinned.py, Data/meshes/*.rig). Skinned on the
 /// processor into one scratch mesh that goes through the same unit pass as everything else: there are only a handful of them.
 /// Drawing only.
-sealed class SkinnedRig
+sealed partial class SkinnedRig
 {
     readonly struct V { public readonly Vector3 Pos, Norm; public readonly byte Slot, Grey, A, B; public readonly float W; public V(Vector3 p, Vector3 n, byte slot, byte grey, byte a, byte b, float w) { Pos = p; Norm = n; Slot = slot; Grey = grey; A = a; B = b; W = w; } }
     /// Rows of a bone's matrix: p' = (X.p, Y.p, Z.p) with p.w = 1.
@@ -22,11 +22,12 @@ sealed class SkinnedRig
     /// The last pose skinned. Good until the next call.
     public readonly MeshKit3D.Vert[] Mesh;
 
-    static readonly Dictionary<string, SkinnedRig?> loaded = new();
+    /// One copy a thread: bodies are drawn on several at once, and the pose and mesh are scratch.
+    [ThreadStatic] static Dictionary<string, SkinnedRig?>? loaded;
 
     public static SkinnedRig? Get(string name)
     {
-        if (!loaded.TryGetValue(name, out var rig))
+        if (!(loaded ??= new()).TryGetValue(name, out var rig))
         {
             var path = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", name + ".rig");
             loaded[name] = rig = File.Exists(path) ? new SkinnedRig(path) : null;
@@ -37,11 +38,14 @@ sealed class SkinnedRig
     SkinnedRig(string path)
     {
         using var r = new BinaryReader(File.OpenRead(path), Encoding.UTF8);
-        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "RIG1") throw new InvalidDataException($"bad rig: {path}");
+        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "RIG2") throw new InvalidDataException($"bad rig: {path}");
         bones = r.ReadInt32();
         verts = new V[r.ReadInt32()];
         Vector3 Read3() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
         Vector4 Read4() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+        parent = new int[bones];
+        bind = new Vector3[bones];
+        for (int i = 0; i < bones; i++) { parent[i] = r.ReadInt32(); bind[i] = Read3(); }
         for (int i = 0; i < verts.Length; i++)
             verts[i] = new V(Read3(), Read3(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadSingle());
         for (int c = r.ReadInt32(); c > 0; c--)
@@ -65,6 +69,7 @@ sealed class SkinnedRig
             }
         }
         pose = new Bone[bones];
+        Skeleton();
         Mesh = new MeshKit3D.Vert[verts.Length];
     }
 

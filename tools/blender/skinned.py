@@ -633,7 +633,9 @@ LOOPS = ("idle", "walk", "run")
 def write(name, tris, keyed):
     path = os.path.join(ROOT, "Data", "meshes", name + ".rig")
     with open(path, "wb") as f:
-        f.write(b"RIG1" + struct.pack("<II", len(SK.names), len(tris) * 3))
+        f.write(b"RIG2" + struct.pack("<II", len(SK.names), len(tris) * 3))
+        for n in SK.names:  # the skeleton, for the ragdoll
+            f.write(struct.pack("<i3f", SK.names.index(SK.parent[n]) if SK.parent[n] else -1, *SK.bind[n]))
         for pts, slot, greys, normals, ws in tris:
             for v, grey, n, (a, b, w) in zip(pts, greys, normals, ws):
                 g = grey[0] if isinstance(grey, tuple) else grey
