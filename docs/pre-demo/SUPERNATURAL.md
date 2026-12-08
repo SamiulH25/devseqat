@@ -114,24 +114,46 @@ and big eyes and tusks.
 ## Magic redone (agreed 2026-12-08, not built)
 
 Today's spells are rejected: too many are numbers the player cannot see, several overlap, and on screen they are mostly
-ground rings, tints and thin beams that men barely react to. About ten spells replace them. Each must change where men
+ground rings, tints and thin beams that men barely react to. Eighteen spells replace them. Each must change where men
 can stand or what their bodies do.
 
-| Spell | What the player sees |
-|---|---|
-| Fire | a burning front that spreads with the wind; men run from it |
-| Lightning | a strike that throws men down and scorches the ground |
-| Gale | arrows blown aside, ranks knocked over |
-| Heave | ground splits, men thrown, a ditch stays for the battle |
-| Mire | ground turns to mud and a charge founders |
-| Fog | a thick bank that hides whole companies |
-| Mend | fallen men get back up |
-| Ward | a solid dome that arrows strike |
-| Dread | men flinch and back away |
-| Unweave | breaks the enemy's gathering spell |
+Three kinds, six spells each.
 
-Each people has three or four of them, with its own colour and casting gesture. Casting drains the land. Companion
-abilities of the "arms" tradition are not part of this.
+| Kind | Spell | What the player sees |
+|---|---|---|
+| White (holy) | Mend | fallen men get back up |
+| White | Ward | a dome that arrows strike |
+| White | Unweave | the enemy's spell breaks apart |
+| White | Rouse | fleeing men stop and turn back |
+| White | Sunburst | a blinding flash; men stagger and shield their eyes |
+| White | Hallow | glowing ground that burns the dead and demons |
+| Wild (elements) | Fire | a burning front that spreads with the wind |
+| Wild | Lightning | a strike that throws men down and scorches the ground |
+| Wild | Gale | ranks knocked over, arrows blown aside |
+| Wild | Heave | ground splits, men thrown, a ditch stays for the battle |
+| Wild | Fog | a thick bank that hides companies |
+| Wild | Hail | men crouch under shields and slow to a crawl |
+| Black | Dread | men flinch and back away |
+| Black | Mire | the ground swallows a charge |
+| Black | Frenzy | men break ranks and attack their own side |
+| Black | Rot | shields and armour crumble off men |
+| Black | Leech | life drawn out of the enemy into the caster's men |
+| Black | Raise | the fallen stand up and fight for the caster |
+
+| Realm | Spells |
+|---|---|
+| Chapter of Tarn | Mend, Ward, Rouse, Hallow |
+| Kingdom of Brevon | Ward, Unweave, Sunburst |
+| Collegium of Qadir | Sunburst, Unweave, Lightning, Fog |
+| The Skarlands | Gale, Lightning, Heave, Hail |
+| Naryn Khaganate | Gale, Hail, Fire, Dread |
+| League of Brinemere | Fire, Heave, Fog |
+| Vespra Compact | Mire, Frenzy, Rot, Leech |
+| Necromancers (outlaws) | Raise, Rot, Dread |
+
+Casting drains the land. Black magic drains it twice as fast, and white realms think worse of whoever uses it. The
+player may use black magic and pays the same price. Each people casts with its own colour and gesture. Knight orders
+use aura, not these spells. Companion abilities of the "arms" tradition are not part of this.
 
 ## Proposed, not yet agreed
 
@@ -156,4 +178,4 @@ abilities of the "arms" tradition are not part of this.
 - What happens to today's Tide, wells, doctrines, spellbook and great workings.
 - Do realms field creatures in war?
 - The second way the owner had in mind for full lord armies.
-- Magic: which people has which spells. Then aura.
+- Aura.
