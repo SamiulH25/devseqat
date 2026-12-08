@@ -204,7 +204,7 @@ sealed partial class MeshKit3D
     }
 
     /// Packs made in Blender and laid over the unit pack: missiles and thrown gear (war_assets.py), armour (kit.py).
-    void ReadExtra(string packPath, string file)
+    internal void ReadExtra(string packPath, string file)
     {
         string path = Path.Combine(Path.GetDirectoryName(packPath)!, file);
         if (!File.Exists(path)) path = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", file);

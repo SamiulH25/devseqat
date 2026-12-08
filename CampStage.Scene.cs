@@ -24,6 +24,11 @@ sealed class CampWorld
     public readonly List<(Vector2 At, float R)> Trodden = new();
     public Color Grass, Earth, Hill;
     public float Hour = 13, Roll = 1;
+    /// How far back the ground stays flat, and a knoll on it: centre (X, Z), radius, height.
+    public float Flat = 17;
+    public Vector4 Mound;
+    /// Radius the sun's shadows cover; how far a fire's light reaches, times a camp fire's; the night's moon and sky, times the camp's.
+    public float Shade = 34, Reach = 1, Moon = 1;
     public int Seed;
 }
 
@@ -34,7 +39,10 @@ partial class CampStage
         foreach (var dir in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
         {
             var path = Path.Combine(dir, "Data", "meshes", "camp.bin");
-            if (File.Exists(path)) return MeshKit3D.Load(path);
+            if (!File.Exists(path)) continue;
+            var kit = MeshKit3D.Load(path);
+            kit.ReadExtra(path, "town.bin"); // the settlement scenes' models (tools/blender/town_models.py)
+            return kit;
         }
         return null;
     });
@@ -105,9 +113,12 @@ partial class CampStage
     /// The ground's height: flat where the camp stands, rising into the country behind.
     static float Height(float x, float z, CampWorld w)
     {
-        float back = Math.Clamp((-z - 17) / 38f, 0, 1), side = Math.Clamp((MathF.Abs(x) - 24) / 30f, 0, 1);
+        float back = Math.Clamp((-z - w.Flat) / 38f, 0, 1), side = Math.Clamp((MathF.Abs(x) - 24) / 30f, 0, 1);
         float up = Math.Max(back * back, side * side * 0.6f);
-        return up * w.Roll * (6.5f + 3.2f * Wave(x, z, w.Seed));
+        float h = up * w.Roll * (6.5f + 3.2f * Wave(x, z, w.Seed));
+        if (w.Mound.W <= 0) return h;
+        float k = Math.Clamp((w.Mound.Z * 1.6f - Vector2.Distance(new Vector2(x, z), new Vector2(w.Mound.X, w.Mound.Y))) / (w.Mound.Z * 0.6f), 0, 1);
+        return h + w.Mound.W * k * k * (3 - 2 * k);
     }
 
     static float Noise(int x, int z, int seed) => Ease.Hash(x * 73856 + z * 19349 + seed * 83492);
@@ -129,7 +140,7 @@ partial class CampStage
         Color Paint(Vector3 c, int i, int j)
         {
             float patch = Wave(c.X * 5.3f, c.Z * 6.1f, w.Seed + 3) * 0.075f + (Noise(i, j, w.Seed + 4) - 0.5f) * 0.09f;
-            var col = Color.Lerp(w.Grass, w.Hill, Math.Clamp((-c.Z - 18) / 22f, 0, 1));
+            var col = Color.Lerp(w.Grass, w.Hill, Math.Clamp((-c.Z - w.Flat - 1) / 22f, 0, 1));
             float worn = 0;
             foreach (var (at, r) in w.Trodden)
             {
@@ -216,7 +227,7 @@ partial class CampStage
             float flick = 0.9f + 0.1f * MathF.Sin(clock * 11 + i * 3) * MathF.Sin(clock * 6.3f + i);
             var at = f.Pos + new Vector3(0, 0.85f, 0);
             sh.Glow[i] = new Vector4(at, night * flick * (f.Lit ? 1 : 0.2f));
-            sh.GlowCol[i] = new Vector4(1.15f, 0.55f, 0.18f, 2.8f * f.Size);
+            sh.GlowCol[i] = new Vector4(1.15f, 0.55f, 0.18f, 2.8f * f.Size * w.Reach);
         }
         if (dark > 0.05f)
             for (int i = 0; i < Math.Min(sh.Lamps.Length, w.Lanterns.Count); i++)
@@ -255,7 +266,7 @@ partial class CampStage
         puppet3D.Winner = cheer ? 0 : -1;
         puppet3D.Detail = 0;
         puppet3D.BeginCamera(view);
-        foreach (var u in men) { puppet3D.Arms = ArmsOf?.Invoke(u) is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, 0); }
+        foreach (var u in men) { puppet3D.Arms = ArmsOf?.Invoke(u) is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, u.Altitude); } // Altitude: a sentry up on a tower
         foreach (var (foot, arms, wave) in w.Banners) puppet3D.Banner(new Vector2(foot.X, foot.Z), foot.Y, arms, clock * 1.3f + wave, scale: 0.62f);
         Blazes(w);
 
@@ -269,7 +280,7 @@ partial class CampStage
         gd.RasterizerState = RasterizerState.CullNone;
         if (shadows)
         {
-            sh.AimSun(new Vector3(0, 0, -2), 34, light);
+            sh.AimSun(new Vector3(0, 0, -2), w.Shade, light);
             gd.Textures[1] = null;
             gd.SetRenderTarget(sh.ShadowMap);
             gd.Clear(Color.White);
@@ -297,8 +308,8 @@ partial class CampStage
         sh.Setup(sh.Unit3D, view * proj, Eye, clock, shadows, 0.12f);
         sh.Unit3D.Parameters["SunDir"].SetValue(light);
         // The night is held darker than the field's, so the fires are what you see by.
-        sh.Unit3D.Parameters["SunColor"].SetValue(Sky.SunColor * MathHelper.Lerp(1, 0.5f, dark));
-        sh.Unit3D.Parameters["SkyColor"].SetValue(Sky.SkyColor * MathHelper.Lerp(1, 0.68f, dark));
+        sh.Unit3D.Parameters["SunColor"].SetValue(Sky.SunColor * MathHelper.Lerp(1, 0.5f * w.Moon, dark));
+        sh.Unit3D.Parameters["SkyColor"].SetValue(Sky.SkyColor * MathHelper.Lerp(1, 0.68f * w.Moon, dark));
         sh.Unit3D.Parameters["View"].SetValue(view);
         sh.Unit3D.CurrentTechnique = sh.Unit3D.Techniques["Unit3D"];
         sh.Unit3D.CurrentTechnique.Passes[0].Apply();

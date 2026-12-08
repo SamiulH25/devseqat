@@ -840,6 +840,7 @@ sealed partial class MapScreen
         }
         if (thumbFor != null) GrabThumb(); // the map is drawn and the interface not yet
         PrepareCamp(); // the camp's men, into their texture before the interface's sprites begin
+        PrepareTown3D(); // the settlement as a 3D scene (prototype)
         PrepareAudience(); // a hall and who is in it
         PrepareEncounter(); // the encounter's two sides, likewise
         PrepareYard(); // the men in the recruiting yard

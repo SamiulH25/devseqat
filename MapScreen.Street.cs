@@ -63,7 +63,7 @@ partial class MapScreen
         spots.Clear();
         float s0 = ui.S;
         ui.S = Math.Max(2, ui.H / 240); // the street is painted big, by the screen's height (about 430 of its pixels across at 16:9): the town fills the screen
-        try { Street(s, ground, hover, openPlace); }
+        try { if (Has3D(s)) Street3D(s); else Street(s, ground, hover, openPlace); }
         finally { ui.S = s0; }
         Signs(s, tabs, openPlace, hover, open ? well.X : 0);
         PlacePlate(s, new Rectangle(ui.U(10), ui.U(10), open ? well.X - ui.U(20) : Math.Min(ui.U(420), ui.W / 2), ui.U(112)), !open);
