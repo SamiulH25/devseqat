@@ -1,6 +1,6 @@
 # NOBLE HOUSES: landless titles, ancestral seats, lords who are people, intrigue (plan)
 
-Phase prefix: **NH**. Status: **NH0-NH4 and NH8 built (2026-12-09); NH5-NH7 planned** (audit 2026-12-09). Follows `docs/PEERAGE.md` (titles, built),
+Phase prefix: **NH**. Status: **NH0-NH5 and NH8 built (2026-12-09); NH6-NH7 planned** (audit 2026-12-09). Follows `docs/PEERAGE.md` (titles, built),
 `docs/archive/LORDS.md` (houses, bonds, wants, talk, built), `docs/pre-demo/AUDIENCE.md` (favours, built) and
 `docs/pre-demo/NOBILITY.md` (noble troops, built). Owner's brief, 2026-12-09: landless nobility such as baronets; landed nobles with
 ancestral seats held for years; every lord looks and is equipped differently and feels unique; deep political intrigue; close the
@@ -103,6 +103,9 @@ Per realm, named offices held by lords (Steward, Marshal (exists), Chancellor, S
 
 ### NH5 - factions and secrets
 Named **parties at court**, a few a realm by temper (`factions.json`'s `arcana`, `aggression`...): each lord belongs to one by want, trait and house; their opinion of you shifts with your party's standing. Each lord has 0-2 **secrets** (debt, a bastard, a heresy, a murder, a treason, a lost fief, a loveless marriage), learned by a spy, a tavern rumour, a companion's errand or an event; **leverage**: spend it to blackmail (a vote, a favour, an office), expose (opinion hit and a feud) or trade. Spy errands extend `Campaign/Errands.cs`.
+
+### As built: NH5 (2026-12-09)
+`Campaign/Intrigue.cs`. Three named court parties per people (`PeopleParties`, `CourtPartiesOf`); every lord's party is derived (`CourtPartyOf`) from ruler/office, traits, want and house; aligning (`JoinCourtParty`) shifts regard (`+8` same party, `-6` rival; standing apart gives `0`). Lords hold 0-2 secrets (`Secret`, `SecretKind`: Debt, Bastard, Heresy, Murder, Treason, Embezzled, Loveless) seeded on isolated `CampaignState.IntrigueRng` (`EnsureSecrets`). Uncovered via `Spymaster` office weekly (`IntrigueWeekly`), the `"spy"` companion errand (`LISTEN AT COURT`, `Campaign/Errands.cs`), or tavern court whispers (`BuyWhisper`, `MapScreen.Tavern.cs`). Leverage: `BlackmailFavour` (+1 favour, -14 regard), `BlackmailVote` (council pledge, -12 regard), `TradeSecret` (crowns + rival regard), `ExposeSecret` (realm scandal, strips severe offenders of office, sparks blood feud). UI: overhauled Peerage, Court (2x3 chamber + `PARTIES & SECRETS` ledger), Lords detail (arms/heirloom strip, seat, office, party, secret leverage), Encounter lord plate, and Talk blackmail reply. Test `SecretsAndLeverage`.
 
 ### NH6 - plots, succession, claims
 **Plots**: AI lords form plots against a ruler or rival (stages: grievance, allies, funds, strike), run weekly and visible only as hints until they break; the player can join, expose, or be the target. Outcomes: a coup, an assassination, a forced abdication, a pretender, a civil war that splits the realm's lords by faction. **Succession** by each people's law: primogeniture (Brevon), partible (Skar), election by colleges (Qadir), the Counting (Brinemere), tanist or khuriltai (Naryn), the chapter council (Tarn); when a ruler dies a dispute opens if there is no clear heir. **Claims**: each house holds claims (by blood, marriage, conquest); a claim is a casus belli, can be forged, bought or fabricated. **Marriage alliances**, **wards and hostages** (a lord's heir in your camp) and **fostering** make kin the tool. New events in `Data/events/intrigue.json`.

@@ -71,6 +71,7 @@ public sealed partial class Campaign
         MigrateSkills();
         EnsureHouses();
         if (S.Houses.Count > 0 && S.Houses.All(h => !h.Seated && h.Seat < 0)) EnsureSeats(); // an old save: houses before seats
+        if (S.Secrets.Count == 0) EnsureSecrets(); // an old save: lords before secrets (NH5)
         if (S.Hours < 1) FirstWants();
         EnsurePeers();
         if (S.Event is PendingEvent waiting && EventOf(waiting.Id) == null) S.Event = null; // an old save's event the new set lacks (EVENTS.md)
@@ -166,6 +167,7 @@ public sealed partial class Campaign
         c.EnsureRulers();
         c.EnsurePeers();
         c.EnsureSeats(); // each house its old seat (Seats.cs)
+        c.EnsureSecrets(); // each lord his secrets (Intrigue.cs)
         c.SyncOrders();
         if (making != null) c.ApplyMaking(making, capital);
         c.MusterBands(evenInSight: true); // now that your company is what it is
@@ -678,6 +680,7 @@ public sealed partial class Campaign
         EnsureMyHouse(); // your own house (YourHouse.cs)
         StationsWeekly(); // a landless honour's pension (Stations.cs)
         OfficesWeekly(); // an office's stipend (Offices.cs)
+        IntrigueWeekly(); // secrets and spymaster agents (Intrigue.cs)
         SeatsWeekly(); // houses driven from their old seats, and restored (Seats.cs)
         BuildWeekly(); // before wages: lords' pay takes a share of the chest down to its floor
         foreach (var p in S.Parties.Where(p => !Outlaw(p) && !p.Down))

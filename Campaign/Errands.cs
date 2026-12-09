@@ -18,6 +18,7 @@ public sealed partial class Campaign
         new("ledger", "CALL IN DEBTS", "Steward", 4, 0, 0, "Coin owed you: more if you hold land."),
         new("recruit", "SPEAK FOR YOU IN A VILLAGE", "", 5, 50, 1, "Men from the nearest friendly village, if your companies have room."),
         new("word", "CARRY WORD TO A LORD", "", 5, 0, 2, "The nearest lord who does not love you thinks better of you."),
+        new("spy", "LISTEN AT COURT", "", 4, 40, 0, "Uncovers a secret kept by a lord of the realm for leverage."),
         new("leave", "GO HOME A WHILE", "", 6, 0, 0, "A few days among their own people, and back in better heart."),
     };
 
@@ -95,6 +96,12 @@ public sealed partial class Campaign
             case "word":
                 if (ErrandLord() is Character l) { Remember(l, Me, $"{k.Name} spoke well of you", 8 * w); did = $"{l.Name} heard him out, and thinks better of you."; }
                 else did = "He found no lord who needed winning.";
+                break;
+            case "spy":
+                int f = Captain.Contract >= 0 ? Captain.Contract : (S.Settlements.OrderBy(s => Vector2.Distance(s.Pos, Player.Pos)).FirstOrDefault()?.Faction ?? -1);
+                if (UncoverSecret(f) is Secret sec && CharacterById(sec.Lord) is Character target)
+                    did = $"Uncovered a secret on {target.Name} ({SecretKindWord(sec.Kind).ToLowerInvariant()}).";
+                else did = "The halls were tight-lipped; nothing new turned up.";
                 break;
             case "leave": k.Spirits = Math.Max(k.Spirits, 0); Stir(k, 7); Closer(k, 3); Remember(k, Me, "you let me go home a while", 4); did = "Rested, and glad of it."; break;
         }

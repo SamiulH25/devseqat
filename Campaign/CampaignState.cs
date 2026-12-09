@@ -589,6 +589,8 @@ public sealed class CaptainState
     public int Station;
     /// The office (an int of `Office`) you have asked the ruler for, weighed at the next council; -1 none (Campaign/Offices.cs).
     public int SeekOffice = -1;
+    /// Your chosen party at court (NH5, Campaign/Intrigue.cs): -1 independent, 0..2 a party of the realm you serve.
+    public int CourtParty = -1;
     /// Your named heir and the minor (ward) in whose name a regent holds command, character ids (-1 none; Campaign/YourHouse.cs).
     public int Heir = -1, Ward = -1;
     public float LevyAt, CourtAt, BannersAt;
@@ -749,6 +751,12 @@ public sealed class CampaignState
     public ulong EventRng;
     /// The living-world stream (Rng.World): gatherings, tournaments, dice, auctions, hunts, vigils.
     public ulong WorldRng;
+    /// The intrigue stream (Rng.Intrigue; NH5-NH6): secrets, rumours, plots, so intrigue never moves other dice.
+    public ulong IntrigueRng;
+    /// Lords' secrets (NH5, Campaign/Intrigue.cs).
+    public List<Secret> Secrets = new();
+    /// Last day a tavern whisper was bought (cooldown per realm, NH5).
+    public int LastWhisperDay = -100;
     /// The noble houses (Campaign/Houses.cs).
     public List<House> Houses = new();
     /// The knight orders (docs/archive/KNIGHT_ORDERS.md 4), made on load for saves from before them.
@@ -1002,7 +1010,7 @@ public sealed class Rng
     }
 
     readonly CampaignState s;
-    readonly bool roll, orders, kin, events, world;
+    readonly bool roll, orders, kin, events, world, intrigue;
     public Rng(CampaignState state) { s = state; if (s.Rng == 0) s.Rng = 0x9E3779B97F4A7C15UL ^ (ulong)(uint)s.Seed; }
     /// The roll's own stream (CampaignState.RollRng), seeded apart from the main one.
     public Rng(CampaignState state, bool roll) : this(state) { this.roll = roll; if (roll && s.RollRng == 0) s.RollRng = 0xD1B54A32D192ED03UL ^ (ulong)(uint)s.Seed; }
@@ -1038,12 +1046,20 @@ public sealed class Rng
         return r;
     }
     bool worldStream { init => world = value; }
+    /// The intrigue stream (CampaignState.IntrigueRng; NH5-NH6).
+    public static Rng Intrigue(CampaignState state)
+    {
+        var r = new Rng(state, false, false) { intrigueStream = true };
+        if (state.IntrigueRng == 0) state.IntrigueRng = 0x517CC1B727220A95UL ^ (ulong)(uint)state.Seed;
+        return r;
+    }
+    bool intrigueStream { init => intrigue = value; }
 
     public ulong NextU()
     {
-        ulong x = world ? s.WorldRng : events ? s.EventRng : kin ? s.KinRng : orders ? s.OrderRng : roll ? s.RollRng : s.Rng;
+        ulong x = intrigue ? s.IntrigueRng : world ? s.WorldRng : events ? s.EventRng : kin ? s.KinRng : orders ? s.OrderRng : roll ? s.RollRng : s.Rng;
         x ^= x >> 12; x ^= x << 25; x ^= x >> 27;
-        if (world) s.WorldRng = x; else if (events) s.EventRng = x; else if (kin) s.KinRng = x; else if (orders) s.OrderRng = x; else if (roll) s.RollRng = x; else s.Rng = x;
+        if (intrigue) s.IntrigueRng = x; else if (world) s.WorldRng = x; else if (events) s.EventRng = x; else if (kin) s.KinRng = x; else if (orders) s.OrderRng = x; else if (roll) s.RollRng = x; else s.Rng = x;
         return x * 0x2545F4914F6CDD1DUL;
     }
 

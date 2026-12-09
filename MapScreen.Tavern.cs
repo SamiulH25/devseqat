@@ -165,6 +165,20 @@ sealed partial class MapScreen
         int y = Heading(col.X, col.Y, col.Width, "WHISPERS & LEADS", $"{leads.Count} LEADS . {talks.Count} RUMOURS");
         int bw = ui.U(116), bh = ui.U(24), gap = ui.U(6);
 
+        // Court whispers (NH5): pay for a secret about a lord of this realm.
+        if (s.Kind == SettlementKind.Town && y + ui.U(32) <= col.Bottom)
+        {
+            var wrow = new Rectangle(col.X, y, col.Width, ui.U(30));
+            TavernCard(wrow, Color.White * 0.25f);
+            ui.Icon("eye", wrow.X + ui.U(8), wrow.Y + ui.U(8), Kit.Gilt, 2);
+            string? whyW = C.CannotBuyWhisper(s);
+            ui.TextFit("COURT WHISPERS", wrow.X + ui.U(28), wrow.Y + ui.U(4), wrow.Width - bw - ui.U(40), Kit.Parchment, 1);
+            ui.TextFit(whyW ?? "BUY A LORD'S SECRET FOR LEVERAGE.", wrow.X + ui.U(28), wrow.Y + ui.U(16), wrow.Width - bw - ui.U(40), whyW == null ? Style.Dim : Style.Warn, 1);
+            if (ui.Button(new Rectangle(wrow.Right - bw - ui.U(6), wrow.Y + ui.U(3), bw, bh), "WHISPER", whyW == null, $"{Campaign.WhisperCost}C"))
+                note = C.BuyWhisper(s) ?? "A SECRET WAS ADDED TO YOUR LEDGER (COURT)";
+            y = wrow.Bottom + gap;
+        }
+
         // Bard / Legend callout
         if (C.TavernLegendLine(s) is { Length: > 0 } bard && y + ui.U(30) <= col.Bottom)
         {

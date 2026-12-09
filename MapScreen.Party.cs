@@ -77,9 +77,10 @@ partial class MapScreen
     }
 
     Character? lordPick;
+    (Rectangle Box, string Title, string[] Lines)? hoverLordGear;
 
     string LordState(Character ch) => C.PartyById(ch.PartyId) is not Party party || ch.PartyId < 0 ? ""
-        : party.Captive ? "YOUR PRISONER" : party.Down ? "SCATTERED" : $"{C.StyleOf(ch).ToUpperInvariant()}, {party.Men} MEN";
+        : party.Captive ? "YOUR PRISONER" : party.Down ? "SCATTERED" : $"{C.TitleOf(ch).ToUpperInvariant()}, {party.Men} MEN";
 
     /// His opinion of you as a bar from the middle, with the number.
     void OpinionBar(Rectangle r, float op)
@@ -98,7 +99,8 @@ partial class MapScreen
         if (picked) ui.Frame(box, Kit.Gilt, ui.U(1));
         ui.Face(PortraitPainter.Of(C, ch), new Rectangle(box.X + ui.U(2), box.Y + ui.U(2), ui.U(40), box.Height - ui.U(4)));
         int tx = box.X + ui.U(48);
-        var (word, col) = Stance(ch.Faction);
+        var off = C.OfficeOf(ch);
+        var (word, col) = off is Office o ? (C.OfficeWord(ch.Faction, o).ToUpperInvariant(), Kit.Gilt) : Stance(ch.Faction);
         int cw = ui.TW(word, 1) + ui.U(14);
         ui.Chip(box.Right - cw - ui.U(4), box.Y + ui.U(5), word, col);
         ui.TextFit(ch.Name.ToUpperInvariant(), tx, box.Y + ui.U(8), box.Right - cw - tx - ui.U(10), picked ? Kit.Gilt : Style.Text, 1);
@@ -107,30 +109,100 @@ partial class MapScreen
         if (ui.Clicked(box)) { lordPick = ch; note = ""; }
     }
 
-    /// The lord picked: face, house, family, traits, why he thinks so of you, and where he was last. True when the screen changed.
+    /// The lord picked: face, arms, seat, office, kit & heirloom (NH0-NH4), family, traits, memories. True when the screen changed.
     bool LordDetail(Rectangle b, Character ch)
     {
-        ui.Rect(b, Color.Black * 0.22f);
-        ui.Frame(b, Color.White * 0.08f, ui.U(1));
+        hoverLordGear = null;
+        ui.Rect(b, Color.Black * 0.24f);
+        ui.Frame(b, Color.White * 0.09f, ui.U(1));
         int x = b.X + ui.U(10), w = b.Width - ui.U(20), y = b.Y + ui.U(10);
-        ui.Face(PortraitPainter.Of(C, ch), new Rectangle(b.Center.X - ui.U(48), y, ui.U(96), ui.U(120)));
-        y += ui.U(128);
-        foreach (var l in ui.Wrap(ch.Name.ToUpperInvariant(), w).Take(2)) { ui.Text(l, x, y, Kit.Gilt, 1); y += ui.U(13); }
+
+        // ---- Identity header: portrait + house shield + name/title/office ----
+        var face = new Rectangle(x, y, ui.U(68), ui.U(84));
+        ui.Face(PortraitPainter.Of(C, ch), face);
+        ui.Frame(face, Color.White * 0.18f, ui.U(1));
+        int ix = face.Right + ui.U(10), iw = b.Right - ix - ui.U(10);
+        int headW = iw - ui.U(28);
+        ui.Shield(new Rectangle(b.Right - ui.U(34), y, ui.U(24), ui.U(28)), C.ArmsOf(ch));
+        foreach (var l in ui.Wrap(ch.Name.ToUpperInvariant(), headW).Take(2)) { ui.Text(l, ix, y, Kit.Gilt, 1); y += ui.U(12); }
+        ui.TextFit($"{C.TitleOf(ch).ToUpperInvariant()} · AGE {ch.Age}", ix, y + ui.U(2), headW, Style.Text, 1); y += ui.U(15);
+        if (C.HouseOf(ch) is House hs) { ui.TextFit(hs.Name.ToUpperInvariant(), ix, y, iw, Style.Dim, 1); y += ui.U(13); }
+        int chipX = ix;
+        if (C.OfficeOf(ch) is Office off) chipX += ui.Chip(chipX, y + ui.U(2), C.OfficeWord(ch.Faction, off).ToUpperInvariant(), Kit.Gilt) + ui.U(4);
+        else if (C.StationOf(ch) is var st && st != Landless.None) chipX += ui.Chip(chipX, y + ui.U(2), C.StationWord(ch.Faction, st, ch.Female).ToUpperInvariant(), Style.Warn) + ui.U(4);
+        if (C.CourtPartyDefOf(ch) is CourtPartyDef cp && chipX + ui.TW(cp.Name.ToUpperInvariant(), 1) + ui.U(12) <= b.Right - ui.U(10))
+            ui.Chip(chipX, y + ui.U(2), cp.Name.ToUpperInvariant(), Style.Dim);
+
+        y = face.Bottom + ui.U(8);
+        // ---- Ancestral seat status (NH2) ----
+        if (C.SeatLine(ch) is var seatLine && seatLine != "")
+        {
+            bool rooted = C.Rooted(ch), held = C.HouseOf(ch) is House sh && C.HoldsSeat(sh);
+            ui.TextFit(seatLine + (rooted ? " · ROOTED" : ""), x, y, w, held ? Kit.Gilt * 0.9f : Style.Bad, 1);
+            y += ui.U(14);
+        }
+
+        // ---- Opinion bar ----
         float op = C.OpinionOfYou(ch);
-        ui.TextFit($"{LordState(ch)}  ·  AGE {ch.Age}", x, y, w, Style.Text, 1); y += ui.U(16);
-        ui.Text($"{Regard(op)}", x, y, OpinionColor(op), 1); y += ui.U(13);
-        OpinionBar(new Rectangle(x, y + ui.U(3), w - ui.U(40), ui.U(5)), op); y += ui.U(18);
+        ui.Text(Regard(op), x, y, OpinionColor(op), 1);
+        OpinionBar(new Rectangle(x + ui.U(74), y + ui.U(2), w - ui.U(110), ui.U(5)), op);
+        y += ui.U(16);
+
+        // ---- Arms & Kit strip (NH0 / NH1) ----
+        var sheet = C.SheetOf(ch);
+        ui.Divider(x, y, w, Kit.Gilt * 0.35f); y += ui.U(6);
+        ui.Text("ARMS & RETINUE", x, y, Kit.Gilt, 1);
+        if (Troops.Has(sheet.Household)) ui.TextR(ui.Fit($"{sheet.HouseholdMen} {Troops.Get(sheet.Household).Name.ToUpperInvariant()}", w - ui.U(100)), b.Right - ui.U(10), y, Style.Dim, 1);
+        y += ui.U(13);
+        int gs = ui.U(32), gx = x;
+        var slots = new[] { (sheet.Weapon, sheet.HoldsHeirloom, sheet.Heirloom), (sheet.Shield, false, ""), (sheet.Body, false, ""), (sheet.Helm, false, "") };
+        int pal = Style.PaletteOf(ch.Faction);
+        foreach (var (gid, isHeirloom, hname) in slots)
+        {
+            if (Gear.Find(gid) is not GearDef gd || gd.Free) continue;
+            var sq = new Rectangle(gx, y, gs, gs);
+            ui.Rect(sq, Color.Black * 0.45f);
+            ui.Frame(sq, isHeirloom ? Kit.Gilt : Color.White * 0.16f, ui.U(1));
+            ui.GearSprite(gd, Kit.Inset(sq, ui.U(2)), pal);
+            if (ui.Hover(sq))
+            {
+                string title = isHeirloom ? $"{hname.ToUpperInvariant()} (HEIRLOOM)" : gd.Name.ToUpperInvariant();
+                hoverLordGear = (sq, title, new[] { isHeirloom ? $"{gd.Name.ToUpperInvariant()} · NAMED" : gd.Slot.ToUpperInvariant(), GearStats(gd) });
+            }
+            gx += gs + ui.U(6);
+        }
+        if (sheet.HoldsHeirloom && gx + ui.U(40) < b.Right - ui.U(10))
+        {
+            ui.TextFit("HEIRLOOM", gx + ui.U(2), y + ui.U(4), b.Right - gx - ui.U(14), Style.Dim, 1);
+            ui.TextFit(sheet.Heirloom.ToUpperInvariant(), gx + ui.U(2), y + ui.U(16), b.Right - gx - ui.U(14), Kit.Gilt, 1);
+        }
+        y += gs + ui.U(8);
+        ui.Divider(x, y, w, Color.White * 0.08f); y += ui.U(6);
+
         void Block(string head, string text, int max)
         {
-            if (text == "" || y > b.Bottom - ui.U(76)) return;
-            ui.Text(head, x, y, Kit.Gilt, 1); y += ui.U(13);
-            foreach (var l in ui.Wrap(Casing.Sentence(text), w).Take(max)) { if (y > b.Bottom - ui.U(62)) break; ui.Text(l, x, y, Style.Text, 1); y += ui.U(13); }
-            y += ui.U(5);
+            if (text == "" || y > b.Bottom - ui.U(74)) return;
+            ui.Text(head, x, y, Kit.Gilt, 1); y += ui.U(12);
+            foreach (var l in ui.Wrap(Casing.Sentence(text), w).Take(max)) { if (y > b.Bottom - ui.U(62)) break; ui.Text(l, x, y, Style.Text, 1); y += ui.U(12); }
+            y += ui.U(4);
         }
-        Block("HOUSE", C.HouseOf(ch) is House hs ? hs.Name.ToUpperInvariant() + "." : "", 1);
-        Block("FAMILY", C.FamilyLine(ch) is var fam && fam != "" ? fam.ToUpperInvariant() + "." : "", 3);
-        Block("TRAITS", ch.Traits.Count > 0 ? string.Join(", ", ch.Traits).ToUpperInvariant() + "." : "", 2);
-        Block("REMEMBERS", string.Join("; ", C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0})")), 5);
+        Block("FAMILY", C.FamilyLine(ch) is var fam && fam != "" ? fam.ToUpperInvariant() + "." : "", 2);
+        Block("TRAITS", ch.Traits.Count > 0 ? string.Join(", ", ch.Traits).ToUpperInvariant() + "." : "", 1);
+        if (ch.WantKnown && ch.Want != "") Block("WANTS", C.WantText(ch).ToUpperInvariant(), 2);
+        if (C.KnownSecretsOf(ch).FirstOrDefault() is Secret sec && y + ui.U(36) <= b.Bottom - ui.U(58))
+        {
+            ui.Text("SECRET", x, y, Style.Bad, 1); y += ui.U(12);
+            ui.TextFit(sec.Text, x, y, w, Style.Text, 1); y += ui.U(14);
+            if (!sec.Spent)
+            {
+                int hw = (w - ui.U(6)) / 2;
+                if (ui.Button(new Rectangle(x, y, hw, ui.U(18)), "BLACKMAIL")) note = C.BlackmailFavour(sec) ?? "";
+                if (ui.Button(new Rectangle(x + hw + ui.U(6), y, hw, ui.U(18)), "EXPOSE")) note = C.ExposeSecret(sec) ?? "";
+                y += ui.U(22);
+            }
+            else { ui.Text("LEVERAGE SPENT.", x, y, Style.Dim, 1); y += ui.U(14); }
+        }
+        Block("REMEMBERS", string.Join("; ", C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0})")), 3);
         var party = ch.PartyId >= 0 ? C.PartyById(ch.PartyId) : null;
         int by = b.Bottom - ui.U(54);
         if (ui.Button(new Rectangle(x, by, w, ui.U(22)), "TALK"))
@@ -143,6 +215,7 @@ partial class MapScreen
             focus = party!.Pos; follow = false; spotMark = party.Pos; questMark = null; panel = PanelKind.None;
             return true;
         }
+        if (hoverLordGear is var (hb, ht, hl)) ui.Tooltip(hb.Center.X, hb.Y - ui.U(4), ht, hl);
         return false;
     }
 

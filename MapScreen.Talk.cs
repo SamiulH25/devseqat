@@ -122,6 +122,17 @@ sealed partial class MapScreen
             var col = r.Why != "" ? Style.Dim : r.Topic is "insult" or "demand" ? Style.Foe : r.Id is "favour" || Campaign.FavourTopics.Contains(r.Topic) || r.Topic is "deal" or "free" ? Kit.Gilt : new Color(150, 176, 196);
             list.Add(new(r.Words, r.Tag, col, r.Brings.ToUpperInvariant(), r.Why, r.Odds, () => Reply(ch, r)));
         }
+        if (talkMenu == "" && ch.Kind == "lord" && C.KnownSecretsOf(ch).FirstOrDefault(s => !s.Spent) is Secret sec)
+        {
+            list.Add(new($"I know of your {Campaign.SecretKindWord(sec.Kind).ToLowerInvariant()}. Keep it quiet by owing me a favour.", "BLACKMAIL", Style.Bad,
+                "SPEND SECRET: +1 FAVOUR OWED TO YOU, -14 REGARD.", "", -1, () =>
+                {
+                    talkYou = $"I know of your {Campaign.SecretKindWord(sec.Kind).ToLowerInvariant()}. You owe me a favour.";
+                    string? err = C.BlackmailFavour(sec);
+                    talkAnswer = new(err == null, err ?? "HE OWES YOU A FAVOUR", "LEVERAGE", new() { ("REGARD -14", -14) });
+                    SayLine(err ?? "Keep your voice down. You have your favour — now let it lie.", "cold");
+                }));
+        }
         if (talkMenu == "" && hallAt != null && C.OpenGatheringAt(hallAt, GatheringKind.Feast) is WorldGathering fg && ch.Kind == "lord")
         {
             string? cantDuel = C.CannotChallengeFeastDuel(fg, ch);

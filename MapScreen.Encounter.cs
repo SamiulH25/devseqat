@@ -202,7 +202,7 @@ partial class MapScreen
         var all = (side < 0 ? C.Player.Companies : e.Companies).Where(k => k.Men > 0).ToList();
         bool lord = side > 0 && e.Kind == PartyKind.Lord;
         bool aloneOpt = side < 0 && allyCount > 0;
-        int rowH = ui.U(26), head = ui.U(lord ? 87 : 78), extra = all.Count > blocks.Count ? ui.U(14) : 0, buttons = (lord || aloneOpt) ? ui.U(38) : 0;
+        int rowH = ui.U(26), head = ui.U(lord ? 94 : 78), extra = all.Count > blocks.Count ? ui.U(14) : 0, buttons = (lord || aloneOpt) ? ui.U(38) : 0;
         string flavour = side > 0 ? FoeLine(e) : "";
         int flavourH = flavour != "" ? ui.U(14) : 0;
         r = new Rectangle(r.X, r.Y, r.Width, head + flavourH + blocks.Count * rowH + extra + buttons + ui.U(8));
@@ -217,13 +217,16 @@ partial class MapScreen
         string name = side < 0 ? "YOUR COMPANY" : e.Name.ToUpperInvariant();
         int ns = ui.FitScale(name, tw);
         ui.TextFit(name, tx, r.Y + ui.U(ns == 2 ? 10 : 14), tw, side < 0 ? Style.Friendly : PartyColor(e), ns);
-        ui.TextFit(side < 0 ? $"{C.Player.Men} MEN" + (C.Player.Wounded > 0 ? $", {C.Player.Wounded} HURT" : "") : (lord && who != null ? $"{C.TitleOf(who).ToUpperInvariant()}, " : "") + Allegiance(e), tx, r.Y + ui.U(30), tw, Style.Dim, 1);
+        string lordPrefix = lord && who != null ? (C.OfficeOf(who) is Office lo ? $"{C.OfficeWord(who.Faction, lo).ToUpperInvariant()} · " : "") + $"{C.TitleOf(who).ToUpperInvariant()}, " : "";
+        ui.TextFit(side < 0 ? $"{C.Player.Men} MEN" + (C.Player.Wounded > 0 ? $", {C.Player.Wounded} HURT" : "") : lordPrefix + Allegiance(e), tx, r.Y + ui.U(30), tw, Style.Dim, 1);
         if (side > 0 && who != null && who.Kind == "lord")
         {
             float op = C.OpinionOfYou(who);
             ui.TextFit($"THINKS {OpinionWord(op)} OF YOU", tx, r.Y + ui.U(44), tw, OpinionColor(op), 1);
-            if (who.Traits.Count > 0) ui.TextFit(string.Join(", ", who.Traits).ToUpperInvariant(), tx, r.Y + ui.U(56), tw, Style.Dim, 1);
-            ui.TextFit(C.KitLine(who), tx, r.Y + ui.U(67), tw, Kit.Gilt * 0.8f, 1); // his kit and heirloom (LordSheets.cs)
+            if (who.Traits.Count > 0) ui.TextFit(string.Join(", ", who.Traits).ToUpperInvariant(), tx, r.Y + ui.U(57), tw, Style.Dim, 1);
+            bool heirloom = C.SheetOf(who).HoldsHeirloom;
+            if (heirloom) ui.Icon("sword", tx, r.Y + ui.U(71), Kit.Gilt, 1);
+            ui.TextFit(C.KitLine(who), tx + (heirloom ? ui.U(11) : 0), r.Y + ui.U(70), tw - (heirloom ? ui.U(11) : 0), heirloom ? Kit.Gilt : Style.Text * 0.85f, 1); // his kit and heirloom (LordSheets.cs)
         }
         else if (side < 0) ui.TextFit($"{C.S.Gold:0} CROWNS", tx, r.Y + ui.U(44), tw, Kit.Gilt, 1);
         int y = r.Y + head;

@@ -254,4 +254,65 @@ public static partial class SelfTest
         var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
         Check(back.Me.Children.Count == c.Me.Children.Count && back.MyHouse?.Name == c.MyHouse.Name, "the house is saved");
     }
+
+    /// Court parties, secrets and leverage (NH5): three parties per people shift regard when you align; lords hold 0-2 secrets
+    /// uncovered by Spymaster, spy errand or tavern whisper; leverage buys a favour, a vote, coin or scandal and feud.
+    static void SecretsAndLeverage()
+    {
+        var c = Campaign.New(7308);
+        c.Captain.Contract = 0; c.Captain.Fealty = true; c.Captain.Peerage = (int)Peer.Count; c.S.Gold = 1000;
+        var parties = c.CourtPartiesOf(0);
+        Check(parties.Length == 3 && c.CourtPartiesOf(1)[0].Name != parties[0].Name, "each people has three named court parties");
+        var lords = c.S.Characters.Where(l => l.Kind == "lord" && !l.Dead && l.Faction == 0).ToList();
+        Check(lords.All(l => c.CourtPartyOf(l) is >= 0 and <= 2), "every lord belongs to a court party");
+        var same = lords.First(l => c.CourtPartyOf(l) == 0);
+        var rival = lords.First(l => c.CourtPartyOf(l) != 0);
+        float s0 = c.OpinionOfYou(same), r0 = c.OpinionOfYou(rival);
+        Check(c.JoinCourtParty(0) == null && c.Captain.CourtParty == 0, "you can align with a court party");
+        Check(c.OpinionOfYou(same) > s0 && c.OpinionOfYou(rival) < r0, "party alignment shifts regard (+same, -rival)");
+        Check(c.JoinCourtParty(-1) == null && c.Captain.CourtParty == -1, "you can step back to stand apart");
+
+        // Secrets seeded on isolated IntrigueRng and uncovered by Spymaster / tavern whisper / spy errand.
+        Check(c.S.Secrets.Count > 0 && lords.All(l => c.SecretsOf(l).Count() <= 2), "lords hold 0-2 secrets");
+        var town = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && s.Faction == 0);
+        int g0 = (int)c.S.Gold;
+        Check(c.BuyWhisper(town) == null && c.S.Gold == g0 - Campaign.WhisperCost && c.KnownSecrets(0).Count() == 1, "tavern whisper buys a secret");
+        Check(c.CannotBuyWhisper(town) != null, "whisper has a weekly cooldown");
+
+        // Blackmail for favour & council vote.
+        var s1 = c.UncoverSecret(0)!;
+        var l1 = c.CharacterById(s1.Lord)!;
+        int f0 = l1.Favour; float op1 = c.OpinionOfYou(l1);
+        Check(c.BlackmailFavour(s1) == null && l1.Favour == f0 + 1 && c.OpinionOfYou(l1) < op1 && s1.Spent, "blackmail wins a favour and costs regard");
+        Check(c.BlackmailFavour(s1) == "LEVERAGE ALREADY SPENT", "a secret cannot be spent twice");
+
+        var s2 = c.UncoverSecret(0)!;
+        var l2 = c.CharacterById(s2.Lord)!;
+        l2.Pledge = -1;
+        Check(c.BlackmailVote(s2) == null && l2.Pledge == c.S.CaptainChar && s2.Spent, "blackmail forces a council vote");
+
+        // Trade to rival.
+        var s3 = c.UncoverSecret(0)!;
+        int gBefore = (int)c.S.Gold;
+        Check(c.TradeSecret(s3) == null && c.S.Gold > gBefore && s3.Spent, "trading a secret pays crowns and goodwill");
+
+        // Expose severe secret strips office and sparks feud.
+        c.EnsureMyHouse();
+        var s4 = c.S.Secrets.First(x => !x.Spent && !x.Exposed && Campaign.SevereSecret(x.Kind) && c.CharacterById(x.Lord) is { Dead: false, Faction: 0 });
+        s4.Known = true;
+        var l4 = c.CharacterById(s4.Lord)!;
+        c.S.Factions[0].Offices[nameof(Office.Steward)] = l4.Id;
+        Check(c.ExposeSecret(s4) == null && s4.Exposed && c.HolderOf(0, Office.Steward) != l4, "exposing a severe secret strips court office");
+        Check(c.Feud(l4, c.Me), "exposing a secret sparks a blood feud");
+
+        // Spymaster uncovers secrets weekly.
+        int knownBefore = c.KnownSecrets(0).Count();
+        c.S.Factions[0].Offices[nameof(Office.Spymaster)] = c.S.CaptainChar;
+        c.IntrigueWeeklyForTest();
+        Check(c.KnownSecrets(0).Count() >= knownBefore, "spymaster weekly check runs cleanly");
+
+        // Saved round-trip.
+        var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
+        Check(back.S.Secrets.Count == c.S.Secrets.Count && back.S.Secrets.Any(x => x.Exposed), "secrets persist in saves");
+    }
 }
