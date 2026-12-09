@@ -96,7 +96,7 @@ public static partial class SelfTest
             Check(c.OutlawAllegiance(b).Length > 0, $"archetype allegiance present for {b.Name}");
     }
 
-    /// A band near you is worth Balance.BanditWorth times your party by what its men cost, a tier behind your men, outnumbers you, and stops at the cap.
+    /// Roaming bands scale independently of the player (from world day, province and breed) and stay bounded by BandCap.
     static void BandsMuster()
     {
         var c = Campaign.New(seed: 19);
@@ -104,36 +104,25 @@ public static partial class SelfTest
         var band = c.S.Parties.First(p => Campaign.RegularBand(p) && p.PatrolProvince >= 0);
         foreach (var q in c.S.Parties) if (q != band && q != c.Player) q.Pos += new Vector2(5000, 5000); // nobody rides to your help
         foreach (var breed in new[] { "highwaymen", "poachers", "reivers", "corsairs", "deserters", "robbers" })
-            foreach (var (troop, men) in new[] { ("brevon_fyrd", 20), ("brevon_fyrd", 60), ("manor_foot", 40), ("men_at_arms", 40), ("men_at_arms", 90), ("bandit_chieftains", 60), ("men_at_arms", 600) })
-            {
-                c.Player.Companies.Clear();
-                c.Player.Companies.Add(c.NewCompany(troop, Rules.TroopRole(troop), men, 0));
-                band.Breed = breed;
-                c.MusterBand(band, c.BandBudget);
-                var f = c.AutoForecast(band);
-                float ratio = Campaign.Worth(band) / Campaign.Worth(c.Player);
-                Console.WriteLine($"{breed}: {men} {troop} ({Campaign.Worth(c.Player):0}) meet {string.Join(" + ", band.Companies.Select(k => $"{k.Men} {k.Troop}"))} = {band.Men} (x{ratio:0.00}, might x{Rules.Might(band) / Rules.Might(c.Player):0.00}), you win {f.Win:0.00} alone");
-                Check(band.Men <= c.BandCap, $"{breed}: {band.Men} men pass the cap");
-                if (men >= c.BandCap) { Check(band.Men == c.BandCap, $"{breed}: a host meets a full band, no more ({band.Men})"); continue; }
-                Check(band.Men > men, $"{breed}: {band.Men} outnumber your {men} {troop}");
-                if (band.Men < c.BandCap) Check(ratio > b.BanditWorth * 0.85f && ratio < b.BanditWorth * 1.2f, $"{breed}: worth x{ratio:0.00} of {men} {troop}");
-            }
-        c.Player.Companies.Clear();
-        c.MusterBand(band, c.BandBudget);
-        Check(band.Men <= c.Scaled(b.BanditMenMin) && band.Men > 0, $"a captain alone meets the smallest band ({band.Men})");
-        // One in sight never changes; one over the hill does, and only when you have.
-        c.Player.Companies.Add(c.NewCompany("men_at_arms", "infantry", 40, 0));
+        {
+            band.Breed = breed;
+            c.MusterBand(band);
+            Check(band.Men >= c.Scaled(b.BanditMenMin) && band.Men <= c.BandCap, $"{breed}: {band.Men} men within [{c.Scaled(b.BanditMenMin)}, {c.BandCap}]");
+        }
+        // Growing the player's party to a huge elite army does not inflate nearby bands.
         band.Breed = "highwaymen";
-        band.Pos = c.Player.Pos + new Vector2(c.PlayerSight * 0.5f, 0);
-        int was = band.Men;
-        c.MusterBands();
-        Check(band.Men == was, "a band you can see does not change");
         band.Pos = c.Player.Pos + new Vector2(c.PlayerSight * 1.2f, 0);
-        c.MusterBands();
-        Check(band.Men > 40, $"one out of sight grows to your measure ({band.Men})");
+        c.MusterBand(band);
+        int menBefore = band.Men;
         var first = band.Companies[0];
+        c.Player.Companies.Clear();
+        c.Player.Companies.Add(c.NewCompany("men_at_arms", "infantry", 300, 0));
         c.MusterBands();
-        Check(band.Companies[0] == first, "and is left alone while you stay as you are");
+        Check(band.Men == menBefore && band.Companies[0] == first, $"band does not re-scale to player ({band.Men} vs {menBefore})");
+        // An oversized band from an old save is trimmed down to BandCap when out of sight.
+        band.Companies[0].Stacks[0].Men = c.BandCap + 50;
+        c.MusterBands();
+        Check(band.Men <= c.BandCap, $"oversized band trimmed to cap ({band.Men} <= {c.BandCap})");
     }
 
     /// A regular band has no captain on the field, ends as any battle does, and shouts its own lines; camps and lords are led.
@@ -144,7 +133,7 @@ public static partial class SelfTest
         foreach (var q in c.S.Parties) if (q != band && q != c.Player) q.Pos += new Vector2(5000, 5000);
         band.Pos = c.Player.Pos + new Vector2(2, 0);
         band.Breed = "reivers";
-        c.MusterBand(band, c.BandBudget);
+        c.MusterBand(band);
         var setup = c.PrepareBattle(band);
         Check(setup.Options.Leaderless && setup.Options.Band == "bandit_reivers", "a regular band has no captain");
         setup.Options.AutoPlayer = true;

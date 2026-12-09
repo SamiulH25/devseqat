@@ -131,8 +131,8 @@ public sealed partial class Campaign
         else if (s.Captain.Contract >= 0) s.Captain.Contract = realm;
         if (making == null)
         {
-            player.Companies.Add(c.NewCompany(Factions.Root(Factions.CultureOf(realm)), "infantry", c.Scaled(24), 0, capital));
-            player.Companies.Add(c.NewCompany(Factions.Root(Factions.CultureOf(realm)), "spears", c.Scaled(15), 0, capital));
+            player.Companies.Add(c.NewCompany(Factions.Root(Factions.CultureOf(realm)), "infantry", c.Scaled(10), 0, capital));
+            player.Companies.Add(c.NewCompany(Factions.Root(Factions.CultureOf(realm)), "spears", c.Scaled(6), 0, capital));
         }
         c.MakeCaptainCharacter(capital.Culture);
         c.SeedBuildings();
@@ -530,7 +530,7 @@ public sealed partial class Campaign
     void Hourly()
     {
         CairnsHourly(); // riding by a cairn of yours (C7)
-        MusterBands(); // brigands near you, out of sight, keep to your measure (BanditMuster.cs)
+        MusterBands(); // keep roaming bands within the world cap (BanditMuster.cs)
         EventsHourly(); // the events' director: the queue, the moments, perhaps a draw (EventDirector.cs)
         foreach (var p in S.Parties.ToList())
         {

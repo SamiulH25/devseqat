@@ -2,86 +2,82 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// Campaign: how big a roaming brigand band is. Near you it is mustered against your party: its men cost `BanditWorth` times
-/// what yours cost, so what troops you lead sets its size and its tier more than how many. No band passes `BanditMenMax`.
+/// Campaign: how big a roaming brigand band is. Bands scale independently of the player from the world day,
+/// province state (war-torn or wild frontier) and outlaw archetype, and never exceed `BanditMenMax` so they
+/// remain a regional nuisance rather than curbstomping AI lords.
 /// Also what brigands shout as they come on (Data/dialogue/barks.json, cultures "bandit" and "bandit_<breed>").
 public sealed partial class Campaign
 {
-    /// The most men any regular band brings, whatever you lead.
+    /// The most men any regular band brings.
     public int BandCap => Scaled(B.BanditMenMax);
 
     /// A regular band: roaming brigands with no captain over them. A camp has its chief; kings, pretenders and rebels their own leader.
     public static bool RegularBand(Party p) => p.Kind == PartyKind.Bandit && !p.Lair && p.CharId < 0 && p.HomeId < 0;
 
-    /// What a party's fit men cost to hire: how a band is measured against yours.
+    /// What a party's fit men cost to hire.
     public static float Worth(Party p) => p.Companies.Sum(c => c.Stacks.Sum(s => s.Men * s.Type.Cost));
-
-    /// What a band near you should be worth.
-    internal float BandBudget => Worth(Player) * B.BanditWorth;
 
     /// Bands the world raised (not the first fight's, the tutorial's or a test's: those have no province).
     bool Musters(Party p) => RegularBand(p) && !p.Down && p.BattleId < 0 && p.PatrolProvince >= 0 && p.PatrolProvince < S.Provinces.Count
         && p.Breed != "" && p.Id != S.TutorialBanditId;
 
-    /// Hourly: bands in your country but out of your sight grow or thin out to your measure. One you can see never changes.
+    /// Outlaw tier for a roaming band, driven solely by world time, province danger and breed (never the player).
+    internal int WorldBandTier(Province prov, string breed)
+    {
+        int baseTier = 1 + Day / (int)MathF.Max(1, B.BanditTierPerDays);
+        bool wild = prov.Kind is "Highlands" or "Badlands" or "Taiga" or "Marsh";
+        bool war = prov.Faction >= 0 && IsAtWar(prov.Faction);
+        int bump = (war || wild) && Day >= 20 ? 1 : 0;
+        return breed switch
+        {
+            "robbers" => Math.Clamp(baseTier + 1, 3, BandTierMax),
+            "deserters" or "corsairs" => Math.Clamp(baseTier + bump, 2, 3),
+            _ => Math.Clamp(baseTier + (bump > 0 && baseTier == 1 ? 1 : 0), 1, 3),
+        };
+    }
+
+    /// Outlaw headcount for a roaming band, driven solely by world time, province state and breed (never the player).
+    internal int WorldBandMen(Province prov, string breed)
+    {
+        int span = Math.Max(1, B.BanditBandMax - B.BanditBandMin);
+        int dayGrow = Math.Min(8, Day / (int)MathF.Max(1, B.BanditGrowPerDays));
+        int warBump = prov.Faction >= 0 && IsAtWar(prov.Faction) ? 2 : 0;
+        int raw = B.BanditBandMin + rng.Next(span) + dayGrow + warBump;
+        float mult = breed switch { "robbers" => 0.7f, "deserters" or "reivers" or "corsairs" => 1.15f, _ => 1f };
+        return Math.Clamp(Scaled((int)MathF.Round(raw * mult)), Scaled(B.BanditMenMin), BandCap);
+    }
+
+    /// Hourly: keep any existing roaming bands (including from older saves) within the world cap, without re-scaling to the player.
     internal void MusterBands(bool evenInSight = false)
     {
-        float budget = BandBudget;
         foreach (var p in S.Parties)
         {
             if (!Musters(p)) continue;
-            float d = Vector2.Distance(p.Pos, Player.Pos);
-            if (d > BanditReach || !evenInSight && d < PlayerSight) continue;
-            // As it was when last mustered: leave it be, or a band at the cap would be raised again every hour.
-            if (p.MusteredFor > 0 && MathF.Abs(budget - p.MusteredFor) < p.MusteredFor * 0.1f && p.Men >= p.MusteredMen * 0.9f) continue;
-            MusterBand(p, budget);
+            if (!evenInSight && Vector2.Distance(p.Pos, Player.Pos) < PlayerSight) continue;
+            if (p.Men > BandCap) HoldToCap(p);
         }
     }
 
-    /// Fill a band to what `budget` buys. It starts at the tier of your own men and climbs while the cap would leave money
-    /// over; cheap cutthroats make up the numbers when its trade is too dear to outnumber you.
-    internal void MusterBand(Party p, float budget)
+    /// Populate a regular roaming band according to its province, breed and world day (independent of the player).
+    internal void MusterBand(Party p)
     {
         var prov = S.Provinces[p.PatrolProvince];
-        int mine = Player.Men, cap = BandCap;
-        float tiers = Player.Companies.Sum(c => c.Stacks.Sum(s => s.Men * (float)s.Type.Tier));
-        int tier = Math.Clamp(mine > 0 ? (int)MathF.Round(tiers / mine) - 1 : 1, 1, BandTierMax); // outlaws are a tier behind your regulars
-        p.MusteredFor = MathF.Max(1, budget);
+        int tier = WorldBandTier(prov, p.Breed);
+        int men = WorldBandMen(prov, p.Breed);
+        p.Tier = tier;
         p.Companies.Clear();
         CunningFolk(p);
-        budget -= Worth(p);
-        cap -= p.Men;
-        float rabble = Troops.Get(Cutthroats).Cost;
-        budget = MathF.Max(budget, Scaled(B.BanditMenMin) * rabble);
-        List<(string Troop, int Men)> mix;
-        float each;
-        while (true)
-        {
-            mix = BandMix(p, tier, prov);
-            each = mix.Sum(m => m.Men * (float)Troops.Get(m.Troop).Cost) / mix.Sum(m => m.Men);
-            if (tier >= BandTierMax || budget / each <= cap) break;
-            tier++;
-        }
-        // `Party.Tier` stays the world's: it sets a band's pace, and auto-resolve would count the men's tier twice.
-        // Men of the trade, and the cutthroats beside them.
-        int want = Math.Clamp(Math.Max(mine + Math.Max(1, mine * (10 + p.Id % 15) / 100), Scaled(B.BanditMenMin)), 1, cap);
-        float core = budget / each, extra = 0;
-        if (core < want && each > rabble + 0.1f)
-        {
-            core = MathF.Max(0, (budget - rabble * want) / (each - rabble));
-            extra = MathF.Min(want - core, (budget - core * each) / rabble);
-        }
-        float trim = MathF.Min(1, cap / MathF.Max(1, core + extra));
-        int all = Math.Clamp((int)MathF.Round((core + extra) * trim), 1, cap), men = Math.Min(all, (int)MathF.Ceiling(core * trim - 0.01f));
+        int room = Math.Max(1, Math.Min(men, BandCap) - p.Men);
+        var mix = BandMix(p, tier, prov);
         int parts = mix.Sum(m => m.Men), dealt = 0, seen = 0;
-        foreach (var (troop, n) in mix) // dealt by running totals, so the shares add up to the whole
+        foreach (var (troop, n) in mix)
         {
             seen += n;
-            int upTo = (int)((long)men * seen / parts);
+            int upTo = (int)((long)room * seen / parts);
             Raise(p, troop, upTo - dealt);
             dealt = upTo;
         }
-        Raise(p, Cutthroats, all - men);
+        p.MusteredFor = 0;
         p.MusteredMen = p.Men;
     }
 
@@ -106,7 +102,7 @@ public sealed partial class Campaign
         for (; men > 0; men -= full) p.Companies.Add(NewCompany(troop, role, Math.Min(men, full), 0));
     }
 
-    /// A band far from you keeps the world's own measure, held to the cap.
+    /// A band keeps the world's own measure, held to the cap.
     void HoldToCap(Party p)
     {
         int men = p.Men, cap = BandCap;
@@ -119,14 +115,14 @@ public sealed partial class Campaign
     public string BandQuip(Party p) => !RegularBand(p) ? ""
         : BattleBarks.Pick(Rules.Might(p) >= Rules.Might(Player) * 0.8f ? "band_hail" : "band_wary", "", p.Id, "bandit_" + p.Breed);
 
-    /// A roaming band of a breed mustered against you, for the shots.
+    /// A roaming band of a breed for the shots.
     internal Party? ShotBand(string breed)
     {
         var p = S.Parties.FirstOrDefault(Musters);
         if (p == null) return null;
         p.Breed = breed;
         p.Name = OutlawBandName(breed, p.Pos, S.Provinces[p.PatrolProvince]);
-        MusterBand(p, BandBudget);
+        MusterBand(p);
         return p;
     }
 }

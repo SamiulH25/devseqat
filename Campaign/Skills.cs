@@ -143,7 +143,7 @@ public static class Skills
     public const int MaxFocus = 3;
     public static int FocusOf(CaptainState c, string skill) => Math.Clamp(c.Focus.GetValueOrDefault(skill), 0, MaxFocus);
     public static float FocusMult(CaptainState c, string skill) => 1f + 0.5f * FocusOf(c, skill);
-    public static float XpForLevel(int level) => 100f + (level - 1) * 75f + (level - 1) * (level - 1) * 15f;
+    public static float XpForLevel(int level) => 150f + (level - 1) * 120f + (level - 1) * (level - 1) * 35f;
 
     /// Live numeric readout of what this skill currently grants the captain (shown on the K sheet).
     public static string CurrentBonus(CaptainState c, string id)
@@ -169,7 +169,7 @@ public static class Skills
     {
         if (amount <= 0) return Level(c, skill);
         float now = Level(c, skill);
-        float gain = amount * MathF.Max(0.25f, 1 - now / 125f);
+        float gain = amount * MathF.Max(0.08f, MathF.Pow(1f - now / 115f, 1.5f));
         return c.Skills[skill] = MathF.Min(Max, now + gain);
     }
 }
@@ -308,17 +308,17 @@ public sealed partial class Campaign
         var mine = r.Companies.Where(x => x.Team == team).ToList();
         int start = mine.Sum(x => x.Start), fell = mine.Sum(x => x.Fallen);
         if (won && start > 0 && fell < start * CheapWin) Practise("Tactics", 1.2f);
-        GainXp((won ? 35f : 15f) + r.PlayerKills * 8f + (r.Parries + r.Ripostes) * 3f);
+        GainXp((won ? 20f : 8f) + MathF.Min(25, r.PlayerKills) * 3f + MathF.Min(20, r.Parries + r.Ripostes) * 1.2f);
         if (r.Duration > 0)
         {
             int meleeKills = Math.Max(0, r.PlayerKills - r.ArrowKills);
-            Practise("Arms", meleeKills * 0.55f + (r.Parries + r.Ripostes) * 0.22f);
-            Practise("Riding", r.SaddleKills * 0.55f + r.LanceHits * 0.4f);
-            Practise("Bowcraft", r.ArrowKills * 0.5f + r.ArrowHits * 0.22f);
+            Practise("Arms", meleeKills * 0.28f + (r.Parries + r.Ripostes) * 0.10f);
+            Practise("Riding", r.SaddleKills * 0.28f + r.LanceHits * 0.20f);
+            Practise("Bowcraft", r.ArrowKills * 0.25f + r.ArrowHits * 0.10f);
             return;
         }
         int kills = won ? rng.Next(1, 5) : rng.Next(0, 2);
-        Practise(Gear.Get(Captain.Kit.Weapon).Ranged ? "Bowcraft" : "Arms", kills * 0.5f);
-        if (Captain.Kit.Horse != "on_foot") Practise("Riding", 0.4f);
+        Practise(Gear.Get(Captain.Kit.Weapon).Ranged ? "Bowcraft" : "Arms", kills * 0.28f);
+        if (Captain.Kit.Horse != "on_foot") Practise("Riding", 0.25f);
     }
 }

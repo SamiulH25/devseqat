@@ -526,7 +526,7 @@ public sealed partial class Battle
         float mult = Options.SkillMult.GetValueOrDefault(skill, 1f);
         float now = liveSkills.GetValueOrDefault(skill);
         int before = (int)now;
-        float gain = rawAmount * mult * MathF.Max(0.25f, 1f - now / 125f);
+        float gain = rawAmount * mult * Balance.Get().SkillPractice * MathF.Max(0.08f, MathF.Pow(1f - now / 115f, 1.5f));
         float after = MathF.Min(100f, now + gain);
         liveSkills[skill] = after;
         int next = (int)after;
