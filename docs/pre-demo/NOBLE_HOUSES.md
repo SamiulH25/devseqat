@@ -29,7 +29,7 @@ other gaps such as the noble troop tiers.
 ## Decisions to take with the owner (before NH1)
 
 - **Peoples differ: decided 2026-12-09** (owner). One engine, a row a people in `Data/nobility.json`; see "How each people's nobility works" below. Open: the table's details.
-- **Heirs.** Does the player get an heir who plays on (see `Legacy.TakeCommand`, `HandOver`)? The seat, baronetcy and house politics are far richer if yes.
+- **Heirs: decided 2026-12-09** (owner): the player gets a house and heirs who play on; see "Your house" below and phase NH8.
 - **Scope of intrigue.** Plots can be the player's main loop or a layer of the existing loop. Proposal: a layer; the player can ignore it and be hurt by it, or play it.
 
 ## How each people's nobility works (decided in principle 2026-12-09, after docs/LORE.md "Houses, Dukedoms & How Each Realm Is Ruled")
@@ -52,6 +52,19 @@ Rules this makes (each a test):
 - Succession law is data (`primogeniture`, `partible`, `elected: colleges|counting|ting|chapter`, `blood-tanist`); NH6 reads it, and so does the way an heir is found (`HouseHeir`).
 - A seat is a `SeatKind` (`castle`, `hall`, `ordu`, `lease`, `well`, `gate`) and decides what "held for years" and "dispossessed" mean (a steppe house is dispossessed of its herd-ground, a League house when its lease is called in).
 - The player's path to a title differs by realm: land and patent (Brevon, Vespra), standing at the Ting (Skar), the colleges' favour (Qadir), a Tumen and the Khagan's regard (Naryn), a charter or an office bought and kept (Brinemere), the cloak and the oath (Tarn).
+
+## Your house (decided 2026-12-09)
+
+Today the player has no family: `Legacy.HandOver` and `MaybeCaptainDies` (opt-in) make a *companion* the captain (`TakeCommand`: name, age, traits, half the renown, `S.Generation++`). Nobody is born to you, married to you or inherits your seat; `Character` has `Spouse`, `Children`, `House` for lords and kin but not for the captain's own record (`Me`).
+
+Design:
+- **A founded house.** The captain's `Me` joins `S.Houses` (a house of their own at the start: their birth and origin, `Visage`, arms from `CaptainState.Arms`; a highborn start joins an existing house, a disinherited one is its exile). Family name, arms and a seat when one is held (NH2), a chronicle of the house.
+- **Spouse and children** by the same yearly round as every house (`Marriages`, `Births`; `Houses.cs`), with the player's say: court and marry (exists as `court`/`hand`), a match arranged by a lord's want, a hostage or a ward, a spouse who has views (kin of a rival, a companion). Children grow up in the camp (a nursery on the camp screen, tutors, fostering at a lord's hall for an alliance), with a nature and a leaning (blade, banner, books, coin) shaped by what they see and who raises them, shown on their page.
+- **Naming an heir.** The captain names one (default: eldest by the realm's law: primogeniture, partible, or none in Tarn and the steppe's tanist rule, see the people table). A child under 16 means a **regent** (a companion or the spouse) and a period in which others press claims. No heir at all falls to a named companion as today, with a dispute if the realm's law has a closer claimant.
+- **What passes:** the title (a baronet's by blood; a landed title by the realm's law and the ruler's confirmation, which a ruler may withhold), the seat and its ancestral standing, the heirloom, the banner design and the company with its roll. Renown halves as now; the heir keeps a share of the **bonds and grudges**: lords' opinions carry over at a third, favours owed and feuds in full.
+- **Peoples differ:** Brevon and Vespra pass blood; Skar splits fiefs and the fleet among sons and a hall sets the sons at odds; Qadir and Brinemere pass the *office or lease* only if the colleges or the Counting renew it; Naryn picks the worthiest of the blood at a gathering; a Tarn captain has no heir, he names a brother and the Chapter confirms, so the sword passes by oath and not by birth. A people without an heir law is a different game, not a missing feature.
+- **The opt-in `CaptainDeath` rule** becomes the way the line plays out: death by the sword, sickness, age (the captain ages from `Me.Age`), an assassin (NH6). Without it the captain retires on a chosen day (`HandOver`). Either way `S.Generation` advances and the win rule must still be reachable by the heir.
+- **Danger and hooks:** the heir is a target (a plot's victim, a hostage, a rival's bride), a lever for alliances (betrothals) and a source of events (the wayward son, the heir who wants the sword now). Children are not playable in battle before 16.
 
 ## Phases
 
@@ -79,6 +92,9 @@ Named **parties at court**, a few a realm by temper (`factions.json`'s `arcana`,
 ### NH7 - the noble troop gaps and noble behaviour
 Close the gap list above: noble missile (T4-T5 foot-and-bow or crossbow branches, per people), northern noble horse at T4-T5, league T4-T5 variety, a landless retinue troop (`banner_men` per people); decide the scripted grants. Nobles in your company behave as nobles: a noble company expects a captain of rank (a morale line when you are a commoner free captain), demands ransom not death, asks for a hearing when slighted, and leaves if you shame its house. Tests `NobleBirth`, `NobleRecruits`, `TroopTree` guard the trees; run `--tiers` and `--agree` after.
 
+### NH8 - your house and heirs
+`Me` gets `House`, `Spouse`, `Children` and a `Heir` pointer; the house round already runs for lords and kin and now covers the player's. Court, marriage, birth, ward and foster events in `Data/events/house.json`; the camp's nursery and the page of a child (`MapScreen.Camp.cs`, `MapScreen.Companions.cs` shape); regency; heir named on the peerage screen; `TakeCommand` takes the named heir (child, then kin, then companion) with the transfers listed above; `Legacy.HandOver` and `MaybeCaptainDies` call it. Test `HeirTakesCommand`: title, seat, heirloom, banner, roll, and a third of the lords' regard carry; a minor heir under a regent; a people without an heir law picks as its row says. Needs NH2 (seat) and NH3 (a baronetcy to inherit); the people table's `succession` row.
+
 ## Build order and checks
 
-NH0 -> NH1 (visible win early) -> NH2 -> NH3 -> NH4 -> NH5 -> NH6; NH7 can run beside NH3. After each: `tools/check.sh`, a targeted test per phase (`LordSheets`, `AncestralSeats`, `LandlessTitles`, `CourtOffices`, `SecretsAndLeverage`, `PlotsAndSuccession`), the `--realms 8` snowball guard (plots and seats must not make one realm swallow the rest) and `--events 4` for the new events. Saves: new fields with defaults, no version bump. Draw the sheets for NH1 and the hall of ancestors for NH2 and look at them yourself.
+NH0 -> NH1 (visible win early) -> NH2 -> NH3 -> NH8 (needs seat and baronetcy) -> NH4 -> NH5 -> NH6; NH7 can run beside NH3. After each: `tools/check.sh`, a targeted test per phase (`LordSheets`, `AncestralSeats`, `LandlessTitles`, `CourtOffices`, `SecretsAndLeverage`, `PlotsAndSuccession`), the `--realms 8` snowball guard (plots and seats must not make one realm swallow the rest) and `--events 4` for the new events. Saves: new fields with defaults, no version bump. Draw the sheets for NH1 and the hall of ancestors for NH2 and look at them yourself.
