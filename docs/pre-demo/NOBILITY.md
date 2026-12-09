@@ -29,6 +29,8 @@ Edges in `upgradesTo` are **kept**, not cut. `Factions.Validate` needs each real
 - **Mounted bowmen are common.** N1's marking caught mounted archers at T6-T7 (khan_guard, royal_dragoons, golden_horde_masters, sovereign_dragoons, kheshig, khagans_own, the turcopoles); N2 unmarked them, as decided. `crown_squires` is common too: it is the cheap horse root (levies to crown_squires to lancers); the gate now bites at lancers to knights.
 - **Scripted grants still give nobles, left alone on purpose (list for the user):** the household guard (`Campaign/Household.cs` `GuardTroop` picks any troop of the tier, e.g. foot_knights at Lord rank), order brothers (`Campaign/Oath.cs`, behind the order rank), and origin or event `men:troop` grants (all common troops today).
 
+> Stale below (2026-12-09): T7 no longer exists (`Troops.MaxTier` 6) and faction trees (FT0-FT8) gave every people noble T3-T6 lines. Current gaps and the next work: `NOBLE_HOUSES.md`.
+
 ## Noble troops (stock "noble")
 - **azure**: foot_knights T4, paladins T5, citadel_sentinels T6, iron_legionaries T6, royal_crusaders T6, immortals T7, bastion_lords T7, sovereign_champions T7, marshal_guard T6, imperial_marshals T7, demi_lancers T4, banner_knights T5, paladin_knights T6, grail_knights T7, lily_squires T4, lily_knights T5, lily_wardens T6, crown_squires T2
 - **crimson**: sword_brethren T5, grand_blademasters T6, dread_cleavers T6, sword_saints T7, archons T7, knights T4, cataphracts T5, iron_cataphracts T6, imperial_cataphracts T7, rose_blades T4, rose_swordmasters T5, thorn_knights T6
