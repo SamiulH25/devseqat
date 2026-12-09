@@ -324,6 +324,8 @@ public static partial class SelfTest
         // Defection at the council: a lord who hates his liege and admires another ruler changes sides.
         var realm1 = c.S.Factions[1];
         var turn = c.S.Characters.First(ch => ch.Kind == "lord" && !ch.Dead && ch.Faction == 1 && ch.Id != realm1.Ruler && !ch.Traits.Contains("Loyal"));
+        Check(!c.Rooted(turn) || c.HouseOf(turn) != null, "a lord at his old seat is rooted (NH2)");
+        if (c.HouseOf(turn) is House rootedHouse) rootedHouse.Seat = -1; // an uprooted lord: one bound to his old seat will not leave it
         turn.Opinion[realm1.Ruler] = -80;
         turn.Opinion[c.S.Factions[2].Ruler] = 80;
         realm1.NextCouncil = 0;

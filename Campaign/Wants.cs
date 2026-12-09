@@ -21,6 +21,7 @@ public sealed partial class Campaign
         "match" => $"I want a good match for {CharacterById(ch.WantOn)?.Name ?? "my daughter"}.",
         "glory" => "I want a name in the songs: a great battle won.",
         "monster" => $"I want {PartyById(ch.WantOn)?.Name ?? "the beasts"} gone from our land.",
+        "seat" => $"My fathers sat at {(ch.WantOn >= 0 && ch.WantOn < S.Settlements.Count ? S.Settlements[ch.WantOn].Name : "my hall")} for {(HouseOf(ch) is House sh ? SeatYears(sh) : 0)} years. I want it back.",
         _ => "I want for nothing.",
     };
 
@@ -33,6 +34,7 @@ public sealed partial class Campaign
         "marshal" => MarshalOf(ch.Faction) == ch,
         "match" => CharacterById(ch.WantOn) is not { Dead: false, Spouse: < 0 },
         "monster" => PartyById(ch.WantOn) is not { Down: false },
+        "seat" => HouseOf(ch) is not House sh || sh.Extinct || HoldsSeat(sh),
         _ => false,
     };
 
@@ -69,6 +71,7 @@ public sealed partial class Campaign
     public (string Task, Vector2? Place) WantTask(Character ch) => ch.Want switch
     {
         "fief" => ($"Take a seat while you serve the {RealmWord(ch.Faction)}, or carry {ch.Name}'s claim in council", null),
+        "seat" => ($"Take {(ch.WantOn >= 0 && ch.WantOn < S.Settlements.Count ? S.Settlements[ch.WantOn].Name : "the old seat")} back for {HouseOf(ch)?.Name ?? "his house"}, or carry the claim in council", ch.WantOn >= 0 && ch.WantOn < S.Settlements.Count ? S.Settlements[ch.WantOn].Pos : null),
         "marshal" => ($"Win the council's votes for {ch.Name} as marshal", null),
         "revenge" => ($"Beat {HouseById(ch.WantOn)?.Name ?? "the enemy house"} in the field", PlaceOfHouse(ch.WantOn)),
         "peace" => ($"Win the {RealmWord(ch.Faction)} their peace", null),
@@ -87,6 +90,7 @@ public sealed partial class Campaign
         bool Is(string t) => ch.Traits.Contains(t);
         var options = new List<(string Want, int On, float Weight)>();
         if (HouseOf(ch) is House h && h.Feuds.Count > 0) options.Add(("revenge", h.Feuds[0], 3));
+        if (HouseOf(ch) is House dh && dh.Lost > 0 && dh.Seat >= 0 && !HoldsSeat(dh)) options.Add(("seat", dh.Seat, 6)); // driven from the old hall: it comes before anything else (Seats.cs)
         bool atWar = Enumerable.Range(0, S.Factions.Count).Any(g => FactionsAtWar(ch.Faction, g));
         if (atWar && (Is("Cautious") || Exhaustion(ch.Faction) > 40)) options.Add(("peace", -1, Is("Cautious") ? 2 : 1));
         if (SeatsOf(ch) == 0) options.Add(("fief", -1, Is("Ambitious") || Is("Greedy") ? 2 : 0.6f));

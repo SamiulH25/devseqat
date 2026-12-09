@@ -342,6 +342,7 @@ public sealed partial class Campaign
                 var cands = S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c.Faction == f && PartyById(c.PartyId) is { Captive: false })
                     .OrderBy(SeatsOf).ThenBy(c => c.Id).Take(2).ToList();
                 if (captor != null && !cands.Contains(captor) && (captor != Me || Captain.Fealty)) cands.Add(captor);
+                if (OldHouseOf(seat, f) is Character oldLord && !cands.Contains(oldLord)) cands.Add(oldLord); // the house that sat there is heard (Seats.cs)
                 if (mine && Captain.Fealty && !cands.Contains(Me)) cands.Add(Me);
                 // A lord you promised land: you stand aside, and what you took is claimed in his name.
                 if (mine && Backed(f, "fief") is Character claim && PartyById(claim.PartyId) is { Captive: false })
@@ -349,7 +350,7 @@ public sealed partial class Campaign
                     if (!cands.Contains(claim)) cands.Add(claim);
                     if (cands.Remove(Me)) { Me.Pledge = claim.Id; if (captor == Me) captor = claim; }
                 }
-                winner = Vote(f, cands, (v, c) => Liking(v, c) + (c == captor ? 20 : 0) - 10 * SeatsOf(c) + (c.Want == "fief" && v == c ? 15 : 0), out _);
+                winner = Vote(f, cands, (v, c) => Liking(v, c) + (c == captor ? 20 : 0) - 10 * SeatsOf(c) + (c.Want == "fief" && v == c ? 15 : 0) + (HouseOf(c) is House ch && ch.Seat == seat.Id ? 30 : 0), out _);
                 if (winner != null && ruler != null)
                     foreach (var lost in cands.Where(c => c != winner && c != Me)) Remember(lost, ruler, "the council passed me over", -4);
             }

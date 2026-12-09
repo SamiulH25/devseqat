@@ -50,7 +50,8 @@ public sealed partial class Campaign
     {
         if (oldOwner < 0 || oldOwner == newOwner || PartyById(oldOwner) is not Party op || CharacterOf(op) is not Character lost) return;
         var taker = newOwner >= 0 && PartyById(newOwner) is Party np ? CharacterOf(np) : null;
-        if (taker != null && taker != lost) Remember(lost, taker, $"took {s.Name} from me", -25);
+        bool ancestral = HouseOf(lost) is House lh && lh.Seat == s.Id && SeatYears(lh) >= RootedYears; // an old seat is never forgiven (Seats.cs)
+        if (taker != null && taker != lost) Remember(lost, taker, $"took {s.Name} from me", ancestral ? -45 : -25);
     }
 
     /// Weekly: feuding lords of one realm who meet come to blows; a long friendship may end in a quarrel over nothing.

@@ -217,7 +217,7 @@ partial class MapScreen
         string name = side < 0 ? "YOUR COMPANY" : e.Name.ToUpperInvariant();
         int ns = ui.FitScale(name, tw);
         ui.TextFit(name, tx, r.Y + ui.U(ns == 2 ? 10 : 14), tw, side < 0 ? Style.Friendly : PartyColor(e), ns);
-        ui.TextFit(side < 0 ? $"{C.Player.Men} MEN" + (C.Player.Wounded > 0 ? $", {C.Player.Wounded} HURT" : "") : Allegiance(e), tx, r.Y + ui.U(30), tw, Style.Dim, 1);
+        ui.TextFit(side < 0 ? $"{C.Player.Men} MEN" + (C.Player.Wounded > 0 ? $", {C.Player.Wounded} HURT" : "") : (lord && who != null ? $"{C.TitleOf(who).ToUpperInvariant()}, " : "") + Allegiance(e), tx, r.Y + ui.U(30), tw, Style.Dim, 1);
         if (side > 0 && who != null && who.Kind == "lord")
         {
             float op = C.OpinionOfYou(who);

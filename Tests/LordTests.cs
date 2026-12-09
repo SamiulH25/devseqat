@@ -68,4 +68,36 @@ public static partial class SelfTest
         Check(kid != "" && kmake == ItemQuality.Fine && kname == "", "a knight leaves his best piece, fine, with no name");
         Check(c.KitLine(lord).Contains(sheet.Heirloom.ToUpperInvariant()), "the plate names the heirloom");
     }
+
+    /// A house has an old seat (NH2): most lords' houses have one, each its own; a lord who holds it will not defect; a house driven from it
+    /// is noted, wants it back, is heard when the council grants it, and is restored when it holds it again.
+    static void AncestralSeats()
+    {
+        var c = Campaign.New(7304);
+        var seated = c.S.Houses.Where(h => !h.Extinct && h.Seat >= 0).ToList();
+        var houses = c.S.Houses.Where(h => !h.Extinct).ToList();
+        Check(seated.Count >= houses.Count / 2, $"most houses have a seat ({seated.Count} of {houses.Count})");
+        Check(seated.Select(h => h.Seat).Distinct().Count() == seated.Count, "no two houses share a seat");
+        Check(seated.All(h => c.SeatYears(h) >= 25 && c.SeatPlace(h)!.Kind != SettlementKind.Village), "a world's seats are old, and towns or castles");
+        var house = seated.First(h => c.Members(h).Any(m => m.Kind == "lord" && c.PartyById(m.PartyId) != null) && c.HoldsSeat(h));
+        var lord = c.Members(house).First(m => m.Kind == "lord" && c.PartyById(m.PartyId) != null);
+        Check(c.Rooted(lord) && c.SeatLine(lord).StartsWith("SEAT "), "a lord at his old seat is rooted");
+        Check(c.TitleOf(lord).StartsWith(c.StyleOf(lord)) && (c.PeerOf(lord) < Peer.Baron || c.TitleOf(lord).EndsWith(" of " + c.SeatPlace(house)!.Name)), "his title may carry the seat's name");
+        // A foreign realm takes the seat: the house is driven out, and says so.
+        var seat = c.SeatPlace(house)!;
+        int realm = seat.Faction;
+        seat.Faction = (realm + 1) % c.S.Factions.Count;
+        Check(!c.HoldsSeat(house) && !c.Rooted(lord) && c.SeatLine(lord).StartsWith("DRIVEN FROM"), "a lost seat is lost");
+        
+        c.SeatsWeeklyForTest();
+        Check(house.Lost > 0, "the house is marked as driven out");
+        Check(c.OldHouseOf(seat, house.Faction) is Character old && old.House == house.Id || c.Members(house).All(m => m.Kind != "lord"), "the old house is heard in council");
+        // The wanted line names the seat.
+        lord.Want = "seat"; lord.WantOn = house.Seat;
+        Check(c.WantText(lord).Contains(seat.Name) && c.WantTask(lord).Task.Contains(seat.Name), "he wants it back, in words");
+        // Taken back, the house is restored.
+        seat.Faction = realm;
+        c.SeatsWeeklyForTest();
+        Check(house.Lost == 0 && c.HoldsSeat(house), "the house is restored when it holds its seat again");
+    }
 }

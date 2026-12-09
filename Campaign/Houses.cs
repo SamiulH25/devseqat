@@ -9,6 +9,10 @@ public sealed class House
     public string Name = "", Epithet = "", Culture = "";
     public float Prestige;
     public bool Extinct;
+    /// The ancestral seat (NH2; Campaign/Seats.cs): a settlement id (-1: none, a landless house), the day it became theirs (negative:
+    /// before the world began), the day they were driven from it (0: they hold it), and whether a seat has been looked for.
+    public int Seat = -1, SeatSince, Lost;
+    public bool Seated;
     /// Houses this one is at feud with (LD2): kin slain; heirs inherit it, as the house does not die with a lord.
     public List<int> Feuds = new();
 }

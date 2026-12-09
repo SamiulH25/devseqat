@@ -537,8 +537,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Camp.cs (49 lines)
 - **Campaign** (class, L4): MoodOfCamp:10, CampFires:18, static:23, StageCamp:28
 
-## Campaign/Campaign.cs (739 lines)
-- **Campaign** (class, L7): LordsWantedOf:41, Campaign:50, HueOf:53, FoeHueOf:54, Campaign:56, New:98, Log:186, Classify:193, LogYours:197, LogAll:199, PartyById:204, SettlementById:217, SideOf:221, Outlaw:225, Hostile:227, WarBetween:237, FactionsAtWar:238, AtWarWithAnyone:239, Score:242, Refuses:253, InSight:258, SettGrid:264, SettlementAt:278, InTown:298, Tick:303, Speed:333, PaceOf:337, BaseSpeed:341, Move:365, SeaRoute:422, Encounters:444, Clash:486, Edge:523, EdgeOfKind:524, Hourly:526, Daily:555, Weekly:665, Desert:729
+## Campaign/Campaign.cs (742 lines)
+- **Campaign** (class, L7): LordsWantedOf:41, Campaign:50, HueOf:53, FoeHueOf:54, Campaign:56, New:99, Log:188, Classify:195, LogYours:199, LogAll:201, PartyById:206, SettlementById:219, SideOf:223, Outlaw:227, Hostile:229, WarBetween:239, FactionsAtWar:240, AtWarWithAnyone:241, Score:244, Refuses:255, InSight:260, SettGrid:266, SettlementAt:280, InTown:300, Tick:305, Speed:335, PaceOf:339, BaseSpeed:343, Move:367, SeaRoute:424, Encounters:446, Clash:488, Edge:525, EdgeOfKind:526, Hourly:528, Daily:557, Weekly:667, Desert:732
 
 ## Campaign/CampaignActions.cs (203 lines)
 - **Campaign** (class, L6): MoveTo:11, Chase:12, GoTo:13, RecruitLevies:18, RecruitLevies:21, LevyPrice:67, MercenaryPrice:69, Hire:75, BuyHorses:93, RaiseHounds:108, Merge:132, Split:135, Disband:160, MoveUp:162, MoveDown:168, SignContract:176, Rest:196
@@ -609,9 +609,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/CampTalk.cs (108 lines)
 - **Campaign** (class, L7): readonly:10, CampState:28, TalkWhen:39, HomeOf:49, ManLine:66, FillMan:81, ValidateMenTalk:92
 
-## Campaign/Career.cs (672 lines)
+## Campaign/Career.cs (673 lines)
 - **Rank** (enum, L6)
-- **Campaign** (class, L9): RankName:38, readonly:45, RulerOf:75, MarshalOf:76, Pct:133, ProvinceShare:136, CanSwearFealty:140, SwearFealty:154, LeaveRealm:168, GrantOnCapture:185, EnsureRulers:211, CareerDaily:238, SeatsOf:264, Vote:272, Liking:287, Council:291, CouncilFiefs:329, CouncilMarshal:369, CouncilWarMotion:399, RealmStrength:430, ObjectiveOf:434, PickObjective:442, ObjectiveChoices:453, SetObjective:458, ProposeWar:469, CanDeclareIndependence:483, DeclareIndependence:494, CannotClaimCrown:506, ClaimCrown:514, FoundRealm:525, TakeOver:573, Defect:582, DeclareWarBetween:599, DeclareWar:611, CheckRank:633, CheckEnd:644, RecruitPriceFactor:670
+- **Campaign** (class, L9): RankName:38, readonly:45, RulerOf:75, MarshalOf:76, Pct:133, ProvinceShare:136, CanSwearFealty:140, SwearFealty:154, LeaveRealm:168, GrantOnCapture:185, EnsureRulers:211, CareerDaily:238, SeatsOf:264, Vote:272, Liking:287, Council:291, CouncilFiefs:329, CouncilMarshal:370, CouncilWarMotion:400, RealmStrength:431, ObjectiveOf:435, PickObjective:443, ObjectiveChoices:454, SetObjective:459, ProposeWar:470, CanDeclareIndependence:484, DeclareIndependence:495, CannotClaimCrown:507, ClaimCrown:515, FoundRealm:526, TakeOver:574, Defect:583, DeclareWarBetween:600, DeclareWar:612, CheckRank:634, CheckEnd:645, RecruitPriceFactor:671
 
 ## Campaign/Characters.cs (422 lines)
 - **Character** (class, L6)
@@ -735,9 +735,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/Household.cs (75 lines)
 - **Campaign** (class, L6): static:13, GuardTroop:34, GuardWeekly:46
 
-## Campaign/Houses.cs (265 lines)
+## Campaign/Houses.cs (269 lines)
 - **House** (class, L5)
-- **Campaign** (class, L19): HouseById:27, HouseOf:28, Members:30, SeatOf:32, His:34, KinWord:37, FamilyLine:47, FoundHouse:59, FirstOf:77, EpithetOf:78, Retitle:86, KinName:94, NewKin:106, Wed:121, Parent:124, SeedFamily:135, EnsureHouses:160, SpareKin:171, HouseHeir:177, Raise:189, HousesYearly:201, DiesOld:221, Births:228, Marriages:243
+- **Campaign** (class, L23): HouseById:31, HouseOf:32, Members:34, SeatOf:36, His:38, KinWord:41, FamilyLine:51, FoundHouse:63, FirstOf:81, EpithetOf:82, Retitle:90, KinName:98, NewKin:110, Wed:125, Parent:128, SeedFamily:139, EnsureHouses:164, SpareKin:175, HouseHeir:181, Raise:193, HousesYearly:205, DiesOld:225, Births:232, Marriages:247
 
 ## Campaign/Hunts.cs (227 lines)
 - **Campaign** (class, L7): PickHuntQuarry:12, CannotJoinHunt:21, ChooseHuntApproach:32, PrepareHuntBattle:40, AutoResolveHunt:109, FinishHuntBattle:116, HostHunt:182, ResolveHuntGathering:197
@@ -770,8 +770,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/LordArmies.cs (205 lines)
 - **Campaign** (class, L9): ArmyOf:15, Rabble:18, OnDuty:21, Comrades:25, SideStrength:35, FormArmy:39, Disband:72, LeaveArmy:84, ArmiesDaily:93, RealmArmies:110, ArmyThink:130, ArmyPace:198
 
-## Campaign/LordBonds.cs (81 lines)
-- **Campaign** (class, L9): BondOf:12, Kin:22, Feud:26, BondRegard:29, StartFeud:32, FoughtTogether:40, SeatTaken:49, BondsWeekly:57, BondsLine:72
+## Campaign/LordBonds.cs (82 lines)
+- **Campaign** (class, L9): BondOf:12, Kin:22, Feud:26, BondRegard:29, StartFeud:32, FoughtTogether:40, SeatTaken:49, BondsWeekly:58, BondsLine:73
 
 ## Campaign/LordSheets.cs (186 lines)
 - **LordSheet** (record, L7)
@@ -961,8 +961,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/VillagePlans.cs (109 lines)
 - **WorldMap** (class, L5): VillageKind:9, LayVillage:17
 
-## Campaign/Wants.cs (128 lines)
-- **Campaign** (class, L9): WantText:14, WantDone:28, WantsDaily:40, BrokenWord:56, FirstWants:66, PlaceOfHouse:81, RealmWord:83, ChooseWant:85, WantMet:110, PeaceWanted:118, Revenge:121, HelpedWant:124
+## Campaign/Wants.cs (132 lines)
+- **Campaign** (class, L9): WantText:14, WantDone:29, WantsDaily:42, BrokenWord:58, FirstWants:68, PlaceOfHouse:84, RealmWord:86, ChooseWant:88, WantMet:114, PeaceWanted:122, Revenge:125, HelpedWant:128
 
 ## Campaign/Wells.cs (113 lines)
 - **Campaign** (class, L10): WellTradition:13, WellBase:22, TideWord:62, CannotMarkWell:68, MarkWell:80, TideNote:89, TideEdge:97
@@ -1681,8 +1681,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/CaptainTests.cs (179 lines)
 - **SelfTest** (class, L6): CaptainKeepsGuard:10, EnemySeesCaptain:36, EnemyHuntsCaptain:111
 
-## Tests/CareerTests.cs (493 lines)
-- **SelfTest** (class, L6): PilotTrace:9, Career:24, PeerageLadder:123, PilotCareer:185, FreeCrown:203, FiefLife:234, WarAndPeace:343, EventsAndQuests:426
+## Tests/CareerTests.cs (495 lines)
+- **SelfTest** (class, L6): PilotTrace:9, Career:24, PeerageLadder:123, PilotCareer:185, FreeCrown:203, FiefLife:234, WarAndPeace:345, EventsAndQuests:428
 
 ## Tests/CompanionTests.cs (292 lines)
 - **SelfTest** (class, L6): CompanionGrows:21, HoldTheLine:41, EnemyChampions:61, CompanionLeaves:85, CompanionsTalk:114, CompanionsHaveReasons:177, CompanionsServe:212, CampMemorial:255, SergeantKeepsPlace:275
@@ -1723,8 +1723,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/LivingWorldTests.cs (220 lines)
 - **SelfTest** (class, L6): LivingWorldGatherings:8, LivingWorldTournaments:39, LivingWorldArenaAndDice:86, LivingWorldHuntsFeastsFairsVigils:155
 
-## Tests/LordTests.cs (71 lines)
-- **SelfTest** (class, L6): LordSheets:10, LordsTakeTheField:50
+## Tests/LordTests.cs (103 lines)
+- **SelfTest** (class, L6): LordSheets:10, LordsTakeTheField:50, AncestralSeats:74
 
 ## Tests/MagicTests.cs (819 lines)
 - **SelfTest** (class, L6): AbilitiesValidate:9, MagesByTier:17, Only:43, SpellWarns:51, MageWill:72, RouseBuffs:101, MistCoversArrows:119, FireNeedsDry:148, HorseHuntsMages:162, MagesHelp:178

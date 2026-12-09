@@ -329,7 +329,7 @@ public sealed partial class Campaign
         var said = new List<string>();
         var ruler = RulerOf(f);
         if (ruler == null) return said;
-        foreach (var lord in S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c.Faction == f && c != ruler && !c.Traits.Contains("Loyal") && c.Liege != S.CaptainChar).ToList())
+        foreach (var lord in S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c.Faction == f && c != ruler && !c.Traits.Contains("Loyal") && c.Liege != S.CaptainChar && !Rooted(c)).ToList())
         {
             if (OpinionOf(lord, ruler) >= -30) continue;
             var to = Enumerable.Range(0, S.Factions.Count).Where(g => g != f && Alive(g) && RulerOf(g) is Character r && OpinionOf(lord, r) > 30)
