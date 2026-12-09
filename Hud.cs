@@ -6,7 +6,7 @@ namespace Ironfield;
 /// Orders the player can give, from hotkeys, the order wheel or the command-view buttons.
 public enum Cmd
 {
-    Charge, Engage, AttackMove, Advance, FormHere, Spacing, FallBack, FireAtWill, Hold, Follow, Formation, Merge, Relieve, Split, Rule, Shapes,
+    Charge, Engage, AttackMove, Advance, FormHere, Spacing, FallBack, FireAtWill, Hold, Follow, Formation, Merge, Relieve, Split, Rule, Skirmish, Shapes,
     // the order deck only (command view): stakes, a cast, and a formation picked outright
     Stakes, Flight, Cast, ShapeLine, ShapeWall, ShapeSquare, ShapeWedge, ShapeLoose,
 }
@@ -30,7 +30,7 @@ sealed partial class Hud
         [Cmd.FormHere] = ("FORM ON ME", Act.FormHere), [Cmd.Spacing] = ("SPACING", Act.Spacing), [Cmd.FallBack] = ("FALL BACK", Act.FallBack),
         [Cmd.FireAtWill] = ("FIRE / HOLD", Act.FireAtWill), [Cmd.Hold] = ("HOLD", Act.HoldPosition), [Cmd.Follow] = ("FOLLOW ME", Act.Follow),
         [Cmd.Formation] = ("FORMATION", Act.Formation), [Cmd.Merge] = ("FOLD IN", Act.Merge), [Cmd.Relieve] = ("RELIEVE", Act.Relieve),
-        [Cmd.Split] = ("SPLIT", Act.SplitCompany), [Cmd.Rule] = ("STANDING", Act.StandingOrder),
+        [Cmd.Split] = ("SPLIT", Act.SplitCompany), [Cmd.Rule] = ("STANDING", Act.StandingOrder), [Cmd.Skirmish] = ("SKIRMISH", Act.Skirmish),
     };
 
     readonly SpriteBatch sb;

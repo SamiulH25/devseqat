@@ -588,6 +588,7 @@ public sealed partial class Battle
         foreach (var u in s.Units) if (u.Active && !u.Routing) n++;
         s.Alive = n;
         UpdateOrders(s); // queued steps and the standing rule (BattleQueue.cs)
+        Skirmish(s);    // archers set to skirmish give ground to a closing foe (BattleSkirmish.cs)
         if (!s.RoutSounded && n > 0 && s.Units.Count(u => u.Active && u.Routing) > n) { s.RoutSounded = true; Sound(Cue.Rout, s.Centroid()); if (s.Team == 1) { Sound(Cue.Cheer, s.Centroid()); AwardBattleSkill("Tactics", 0.5f); } }
         Tactics(s);     // its own wits: refuse a flank, wrap, re-form (BattleTactics.cs)
         March(s, dt);   // the formation marches to its orders as a block (BattleMarch.cs)
@@ -630,6 +631,7 @@ public sealed partial class Battle
         u.ActionTimer = u.Type.Windup * (Raging(u) ? RageWindup : 1); // a wounded bear lashes out quicker
         u.WindupDuration = u.ActionTimer;
         u.Target = target;
+        if (u.Type.SidearmDamage > 0 && !u.IsPlayer) u.SidearmUntil = Time + u.ActionTimer + 1.5f; // the knife comes out (drawn by the puppets)
         u.Swing = u.Type.ThrustOnly || IsLance(u) ? AttackDir.Thrust : forcedDir ?? (u.Type.Tier >= 3 && !u.Type.Look.Beast && !u.Type.Huge ? SmartSwingDir(u, target) : StyleSwing(u) ?? RandomSwing(u));
         u.ClearHits();
         u.Morphed = false;

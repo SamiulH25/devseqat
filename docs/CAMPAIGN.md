@@ -455,9 +455,10 @@ build differs:
   sight and within `BanditNearRange` sights of him, and his country is topped up to `BanditNearMin` (5) bands, on day 1 and every day after, even past the cap
   (`Campaign.BanditVillage`, `BanditsNearPlayer`), so there is always a fight within reach. Both counts scale with `WorldMap.ProvinceScale`: the numbers in `Data/campaign.json` are quoted
   against the original 26-province map, so on the 60-province map the world holds around 190 bands (`Campaign.BanditsWanted`).
-  A roaming band within `BanditReach` of you is mustered against your party (`Campaign/BanditMuster.cs`): its men cost 1.5 times what
-  yours do (`BanditWorth`), so your troops' kind and cost set its size and tier; it outnumbers you up to 150 men (`BanditMenMax` x
-  ArmyScale), cutthroats filling out dear trades. It changes only out of your sight. Several bands join one fight only within the cap,
+  A roaming band within `BanditReach` of you is mustered against your party (`Campaign/BanditMuster.cs`): its men cost 1.15 times what
+  yours do (`BanditWorth`; 1.5 until 2026-12-09, when players found bands ridiculously strong), so your troops' kind and cost set its size; its
+  tier is one behind your men's average and never above IV (`BandTierMax`: tier V chieftains lead camps, not roadside bands); it outnumbers
+  you up to 120 men (`BanditMenMax` 40 x ArmyScale), cutthroats filling out dear trades. It changes only out of your sight. Several bands join one fight only within the cap,
   bands in your reach crown no brigand king, and orders call no crusade on a regular band. `Party.Tier` stays the day's (pace,
   auto-resolve's tier gap). Regular bands have no captain; camps, kings, pretenders and rebels do.
   A band far from you scales with the campaign day (`BanditBandMin/Max`, `BanditGrowPerDays`, `BanditTierPerDays`), so brigandry

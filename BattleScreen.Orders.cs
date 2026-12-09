@@ -196,6 +196,15 @@ partial class BattleScreen
                 battle.Log(fire ? "Archers: fire at will!" : "Archers: hold your arrows!");
                 break;
             }
+            case Cmd.Skirmish:
+            {
+                var archers = Targets().Where(s => s.Units.Any(u => u.Type.Ammo > 0 && u.Type.Class == UnitClass.Archer)).ToList();
+                if (archers.Count == 0) { battle.Log("No archers selected."); break; }
+                bool kite = !archers[0].Skirmish;
+                foreach (var s in archers) Send(s, q => q.Skirmish = kite);
+                battle.Log(kite ? "Archers: skirmish, give ground and loose!" : "Archers: stand and shoot!");
+                break;
+            }
             case Cmd.FormHere:
             {
                 var p = battle.Player;

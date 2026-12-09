@@ -176,7 +176,8 @@ sealed partial class BattleScreen
         };
         shadowFx = new BasicEffect(GraphicsDevice) { TextureEnabled = true, Texture = art.Shadow };
         lineFx = new BasicEffect(GraphicsDevice) { VertexColorEnabled = true };
-        NewBattle();
+        // Every real entry builds its own battle; one made here costs seconds of boot and only scripted runs use it.
+        if (HasShots || Clip.On || GpuReport.Requested) NewBattle();
     }
 
     // ---------- campaign hand-off ----------

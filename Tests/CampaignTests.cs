@@ -96,7 +96,7 @@ public static partial class SelfTest
             Check(c.OutlawAllegiance(b).Length > 0, $"archetype allegiance present for {b.Name}");
     }
 
-    /// A band near you is worth half as much again as your party by what its men cost, outnumbers you, and stops at the cap.
+    /// A band near you is worth Balance.BanditWorth times your party by what its men cost, a tier behind your men, outnumbers you, and stops at the cap.
     static void BandsMuster()
     {
         var c = Campaign.New(seed: 19);
@@ -1802,10 +1802,10 @@ public static partial class SelfTest
         var prog = Campaign.New(92);
         Check(prog.Captain.Level == 1 && prog.Captain.SkillPoints == 3 && prog.Captain.FocusPoints == 1, "new captain starts at level 1 with starter Skill and Focus points");
         float arms0 = prog.Skill("Arms");
-        Check(prog.InvestSkill("Arms") == null && prog.Skill("Arms") == arms0 + 5 && prog.Captain.SkillPoints == 2, "investing a Skill Point raises the skill by +5");
+        Check(prog.InvestSkill("Arms") == null && prog.Skill("Arms") == arms0 + Balance.Get().SkillPerPoint && prog.Captain.SkillPoints == 2, "investing a Skill Point raises the skill by Balance.SkillPerPoint");
         Check(prog.InvestFocus("Arms") == null && Skills.FocusOf(prog.Captain, "Arms") == 1 && prog.Captain.FocusPoints == 0, "investing a Focus Point adds a learning-rate pip");
         prog.GainXp(Skills.XpForLevel(1) + 5);
-        Check(prog.Captain.Level == 2 && prog.Captain.SkillPoints == 5 && prog.Captain.FocusPoints == 1, "levelling up grants +3 Skill Points and +1 Focus Point on even levels");
+        Check(prog.Captain.Level == 2 && prog.Captain.SkillPoints == 2 + Balance.Get().SkillPointsPerLevel && prog.Captain.FocusPoints == 1, "levelling up grants Balance.SkillPointsPerLevel Skill Points and +1 Focus Point on even levels");
         var merc = town.Mercenaries.FirstOrDefault() ?? b.Player.Companies[0];
         int before = b.MercenaryPrice(merc);
         b.Captain.Perks.Add("Haggler");

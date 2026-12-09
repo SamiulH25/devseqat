@@ -991,6 +991,7 @@ public partial class Battle
             u.Pull = MathF.Min(1, (Time - u.PullSince) / need);
             if (u.Pull < 1) return false;
             u.Pull = 0;
+        u.SidearmUntil = 0; // he looses: the bow is back in his hand
             u.PullHeld = -1;
         }
         Shoot(u, t);

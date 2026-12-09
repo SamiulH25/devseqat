@@ -192,7 +192,7 @@ public sealed partial class Campaign
         c.Skills["Tactics"] = 3;
     }
 
-    /// Award Captain XP; each level-up grants +3 Skill Points and +1 Focus Point every 2 levels.
+    /// Award Captain XP; each level-up grants Balance.SkillPointsPerLevel Skill Points and +1 Focus Point every 2 levels.
     internal void GainXp(float amount)
     {
         if (amount <= 0 || S.GameOver) return;
@@ -201,21 +201,21 @@ public sealed partial class Campaign
         {
             Captain.Xp -= Skills.XpForLevel(Captain.Level);
             Captain.Level++;
-            Captain.SkillPoints += 3;
+            Captain.SkillPoints += Balance.Get().SkillPointsPerLevel;
             bool gotFocus = Captain.Level % 2 == 0;
             if (gotFocus) Captain.FocusPoints++;
-            LogYours($"You reach level {Captain.Level}: +3 skill points{(gotFocus ? ", +1 focus" : "")} (K).");
+            LogYours($"You reach level {Captain.Level}: +{Balance.Get().SkillPointsPerLevel} skill points{(gotFocus ? ", +1 focus" : "")} (K).");
         }
     }
 
-    /// Spend 1 Skill Point to directly raise a skill by +5 (up to 100), opening perks on 25-point marks.
+    /// Spend 1 Skill Point to directly raise a skill by Balance.SkillPerPoint (up to 100), opening perks on 25-point marks.
     public string? InvestSkill(string skill)
     {
         if (Captain.SkillPoints <= 0) return "NO SKILL POINTS";
         float before = Skill(skill);
         if (before >= Skills.Max) return "ALREADY MASTERED";
         Captain.SkillPoints--;
-        float after = Captain.Skills[skill] = MathF.Min(Skills.Max, before + 5f);
+        float after = Captain.Skills[skill] = MathF.Min(Skills.Max, before + Balance.Get().SkillPerPoint);
         if ((int)(after / Skills.Step) > (int)(before / Skills.Step))
             LogYours($"Your {skill.ToLowerInvariant()} reaches {(int)after}: a perk may be chosen (K).");
         return null;
@@ -289,10 +289,10 @@ public sealed partial class Campaign
     internal void Practise(string skill, float amount)
     {
         if (amount <= 0 || S.GameOver) return;
-        amount *= AgeEdge(skill) * Skills.FocusMult(Captain, skill);
+        amount *= AgeEdge(skill) * Skills.FocusMult(Captain, skill) * Balance.Get().SkillPractice;
         float before = Skill(skill), after = Skills.Raise(Captain, skill, amount);
         float gained = after - before;
-        if (gained > 0) GainXp(gained * 16f);
+        if (gained > 0) GainXp(gained * Balance.Get().SkillXpPerPoint);
         if ((int)(after / Skills.Step) > (int)(before / Skills.Step))
             LogYours($"Your {skill.ToLowerInvariant()} reaches {(int)after}: a perk may be chosen (K).");
     }

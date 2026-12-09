@@ -22,6 +22,7 @@ public sealed class Squad
     public Vector2 Anchor, Front = Vector2.UnitY; // Anchor = centre of the front rank
     public int Columns = 8, StartCount, Alive;    // Alive = active and not routing, refreshed each tick
     public bool Cavalry, FireAtWill = true;        // FireAtWill off: archers hold their arrows
+    public bool Skirmish;                          // archers kite: shoot, give ground to a closing foe (BattleSkirmish.cs)
     public Formation Formation;
     public bool Loose
     {

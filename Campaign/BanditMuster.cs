@@ -45,7 +45,7 @@ public sealed partial class Campaign
         var prov = S.Provinces[p.PatrolProvince];
         int mine = Player.Men, cap = BandCap;
         float tiers = Player.Companies.Sum(c => c.Stacks.Sum(s => s.Men * (float)s.Type.Tier));
-        int tier = Math.Clamp(mine > 0 ? (int)MathF.Round(tiers / mine) : 1, 1, 5);
+        int tier = Math.Clamp(mine > 0 ? (int)MathF.Round(tiers / mine) - 1 : 1, 1, BandTierMax); // outlaws are a tier behind your regulars
         p.MusteredFor = MathF.Max(1, budget);
         p.Companies.Clear();
         CunningFolk(p);
@@ -59,7 +59,7 @@ public sealed partial class Campaign
         {
             mix = BandMix(p, tier, prov);
             each = mix.Sum(m => m.Men * (float)Troops.Get(m.Troop).Cost) / mix.Sum(m => m.Men);
-            if (tier >= 5 || budget / each <= cap) break;
+            if (tier >= BandTierMax || budget / each <= cap) break;
             tier++;
         }
         // `Party.Tier` stays the world's: it sets a band's pace, and auto-resolve would count the men's tier twice.
@@ -86,6 +86,9 @@ public sealed partial class Campaign
     }
 
     const string Cutthroats = "cutthroats";
+
+    /// The best tier a roaming band ever fields (the chieftains and captains of tier V lead camps and kings, not bands on the road).
+    const int BandTierMax = 4;
 
     /// The proportions a band of this breed and tier comes in, troop by troop.
     List<(string Troop, int Men)> BandMix(Party p, int tier, Province prov)

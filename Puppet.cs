@@ -221,6 +221,13 @@ sealed partial class Puppet
     public void Draw(Unit u, float ground)
     {
         if (u.Fled || u.Raised) return; // a raised corpse walks again as a new man
+        if (u.Type.SidearmDamage > 0 && u.SidearmUntil > Now && Now > 0 && !u.Dead && !u.IsPlayer)
+        {
+            var bowman = u.Type; // hand to hand: the knife is out (see Puppet3D.DrawMan)
+            u.Type = bowman.Sidearmed;
+            try { Draw(u, ground); } finally { u.Type = bowman; }
+            return;
+        }
         tilt = 0;
         look = Variety.Of(u);
         SetPal(PalOf(u.Palette));

@@ -55,6 +55,7 @@ public partial class Battle
 
         var s = u.Squad!;
         var (enemy, d) = Nearest(u);
+        var (elbowFoe, elbowD) = (enemy, d); // whoever is nearest, whatever the company was told to shoot
         if (s.Chasing && Pursuit(u, enemy, d)) return; // run them down (BattlePursuit.cs)
         if (s.Pursue && s.Order == Order.Charge && NearestRouter(u, d) is (Unit r, float rd)) (enemy, d) = (r, rd); // run down the broken
         else (enemy, d) = Notice(u, enemy, d); // the captain draws the eye (BattleNotice.cs)
@@ -79,14 +80,18 @@ public partial class Battle
         bool charge = s.Order == Order.Charge || free;
         if (charge && s.Target != null && d > 3 && !free) (enemy, d) = Nearest(u, s.Target); // go for the ordered target
 
+        // A shooter with a foe at his elbow puts the bow away and fights with his sidearm (SidearmDamage), whatever he was
+        // told to shoot: a company's far target no longer keeps him loosing into a man who is hitting him.
+        bool pressed = u.Ammo > 0 && elbowFoe != null && elbowD <= PressedRange;
+        if (pressed) (enemy, d) = (elbowFoe, elbowD);
         // Archers shoot once settled in formation (or anywhere when charging).
-        if (s.Target != null && !charge && u.Ammo > 0)
+        if (s.Target != null && !charge && u.Ammo > 0 && !pressed)
         {
             var (tu, td) = Nearest(u, s.Target);
             if (tu != null && td < u.Type.Range) (enemy, d) = (tu, td);
         }
         float range = MathF.Min(Weather.Vision, u.Type.Range * (enemy != null ? HeightRange(Terrain.Height(u.Pos) - Terrain.Height(enemy.Pos)) : 1)); // fog and night hide targets
-        if (enemy != null && u.Ammo > 0 && s.FireAtWill && d > 4 && d < range && (charge || toSlot < 2.5f) && Visible(enemy, u.Team) && !HoldsFire(s, enemy)) // only at what your side can see
+        if (enemy != null && u.Ammo > 0 && !pressed && s.FireAtWill && d > 4 && d < range && (charge || toSlot < 2.5f) && Visible(enemy, u.Team) && !HoldsFire(s, enemy)) // only at what your side can see
         {
             u.Face(enemy.Pos - u.Pos);
             if (u.Cooldown <= 0) DrawAndShoot(u, enemy);
@@ -146,6 +151,8 @@ public partial class Battle
 
     /// How far a charging rider may be from his company's middle before he rejoins it (CS5: tight cohesive squadrons).
     const float HorseLeash = 28;
+    /// A shooter with a foe this close (m) fights with his sidearm instead of loosing.
+    const float PressedRange = 4;
 
     /// Cavalry AI. Wish is the desired velocity; Steer() turns it into heading and speed with momentum.
     void ThinkCav(Unit u, Squad s, Unit? enemy, float d, float dt)

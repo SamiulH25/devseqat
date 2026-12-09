@@ -635,6 +635,10 @@ partial class BattleScreen
             var a = Add("longbowmen"); a.Ammo = 10; a.EnemyDist = 20; a.Cooldown = 1.0f; // nocking
             a = Add("longbowmen"); a.Ammo = 10; a.EnemyDist = 20; a.Cooldown = 0.05f; // full draw
             a = Add("longbowmen"); a.Action = UnitAction.Recover; a.Ammo = 10; // the release
+            foreach (var k in new[] { 0.5f, 0.9f }) // hand to hand: the knife is out
+            {
+                a = Add("longbowmen"); a.Ammo = 10; a.Action = UnitAction.Windup; a.Swing = AttackDir.Right; a.ActionTimer = a.Type.Windup * k; a.SidearmUntil = b.Time + 5;
+            }
             foreach (var k in new[] { 0.35f, 0.7f })
             {
                 var d = Add(foot); d.Dead = true; d.DiedAt = b.Time - k * 0.6f; d.DiedFrom = d.Pos + d.Dir * 2; // falling back

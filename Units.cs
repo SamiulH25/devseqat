@@ -160,6 +160,18 @@ public sealed class UnitType
     public bool HasShield => Look.Shield != "none";
     public bool Wild => Culture == "wild";
     public UnitType Clone() => (UnitType)MemberwiseClone();
+
+    UnitType? sidearmed;
+    /// This shooter as he is drawn with his knife out (drawing only): the weapon his sidearm blows are made with.
+    public UnitType Sidearmed => sidearmed ??= MakeSidearmed();
+    UnitType MakeSidearmed()
+    {
+        var t = Clone();
+        t.Look = Look with { Weapon = "knife" };
+        t.SidearmDamage = 0; // the drawn copy is not a shooter: nothing draws it a second time
+        t.sidearmed = null;
+        return t;
+    }
     public override string ToString() => Name;
 
     // The troops the prototype battles and tests refer to by name.
@@ -216,6 +228,8 @@ public sealed class Unit
     public float ActionTimer, Cooldown, Charge, Power = 1, HitFlash, Anim;
     /// An archer's string: how far back (0-1), and when this pull began and was last held.
     public float Pull, PullSince, PullHeld = -1;
+    /// A shooter's knife is out until this time: set when he swings hand to hand, cleared when he looses (drawing only).
+    public float SidearmUntil;
     /// When fire last bit him: overlapping fires burn a man no faster than one.
     public float BurntAt = -9;
     // CR2-CR3: 3-phase swing (Windup -> Active -> Recover), explicit directional guard, dodge & lunge footwork.

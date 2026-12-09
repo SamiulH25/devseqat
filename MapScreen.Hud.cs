@@ -739,6 +739,11 @@ partial class MapScreen
             linesOut.Add(($"{p.Men} {(p.Kind == PartyKind.Monster ? "STRONG" : "MEN")} IN {p.Companies.Count} {(p.Companies.Count == 1 ? "COMPANY" : "COMPANIES")}", Style.Text));
             if (p != C.Player)
             {
+                // A glimpse of who they are: the biggest kinds of troop in the party (you can see them, so you can count).
+                var kinds = p.Companies.SelectMany(c => c.Stacks).Where(st => st.Men > 0).GroupBy(st => st.Troop)
+                    .Select(g => (Name: Troops.Get(g.Key).Name, Tier: Troops.Get(g.Key).Tier, Men: g.Sum(st => st.Men))).OrderByDescending(k => k.Men).ToList();
+                foreach (var k in kinds.Take(4)) linesOut.Add(($"  {k.Men} {k.Name.ToUpperInvariant()} (TIER {Style.Numerals[Math.Clamp(k.Tier, 0, Style.Numerals.Length - 1)]})", Style.Dim));
+                if (kinds.Count > 4) linesOut.Add(($"  AND {kinds.Count - 4} OTHER KINDS", Style.Dim));
                 float ratio = Rules.Strength(p) / MathF.Max(1, Rules.Strength(C.Player));
                 linesOut.Add((ratio > 1.25f ? "STRONGER THAN YOU" : ratio < 0.8f ? "WEAKER THAN YOU" : "A FAIR MATCH", ratio > 1.25f ? Style.Bad : ratio < 0.8f ? Style.Ok : Style.Warn));
                 linesOut.Add((C.Hostile(p, C.Player) ? "HOSTILE" : "NOT HOSTILE", C.Hostile(p, C.Player) ? Style.Foe : Style.Dim));

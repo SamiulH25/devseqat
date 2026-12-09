@@ -136,8 +136,8 @@ partial class MapScreen
         int btnW = ui.U(110), btnH = ui.U(20);
         var trainBtn = new Rectangle(c.Right - btnW * 2 - ui.U(6), y, btnW, btnH);
         var focusBtn = new Rectangle(c.Right - btnW, y, btnW, btnH);
-        if (ui.Button(trainBtn, "+5 TRAIN (1 SP)", cap.SkillPoints > 0 && plv < Skills.Max))
-            note = C.InvestSkill(pick.Id) ?? $"{pick.Name.ToUpperInvariant()} +5";
+        if (ui.Button(trainBtn, $"+{Balance.Get().SkillPerPoint:0.#} TRAIN (1 SP)", cap.SkillPoints > 0 && plv < Skills.Max))
+            note = C.InvestSkill(pick.Id) ?? $"{pick.Name.ToUpperInvariant()} +{Balance.Get().SkillPerPoint:0.#}";
         if (ui.Button(focusBtn, $"FOCUS {pfoc}/{Skills.MaxFocus}", cap.FocusPoints > 0 && pfoc < Skills.MaxFocus))
             note = C.InvestFocus(pick.Id) ?? $"{pick.Name.ToUpperInvariant()} FOCUS x{Skills.FocusMult(cap, pick.Id):0.#}";
         y += ui.U(22);

@@ -996,6 +996,36 @@ public static partial class SelfTest
         Check(ha.Units.All(u => u.Mounted), "and keep their distance (no horse lost)");
     }
 
+    /// Archers with a foe at their elbow fight with the sidearm instead of loosing, and a company set to skirmish gives ground.
+    static void ArchersSkirmish()
+    {
+        // A far target is ordered, a man is hitting the archers: they must not keep loosing at the far one.
+        var b = Battle.Empty(31);
+        var bows = b.AddSquad(0, Troops.Get("commons_bowmen"), 6, new(0, 0), 6, Vector2.UnitY);
+        var far = b.AddSquad(1, UnitType.Shieldman, 6, new(0, 30), 6, -Vector2.UnitY);
+        var near = b.AddSquad(1, UnitType.Shieldman, 1, new(0, 2.5f), 1, -Vector2.UnitY);
+        bows.Target = far; bows.FireAtWill = true;
+        foreach (var u in bows.Units) u.Slot = u.Pos;
+        int shot0 = bows.Units.Sum(u => u.Type.Ammo - u.Ammo);
+        Run(b, 4);
+        int shots = bows.Units.Sum(u => u.Type.Ammo - u.Ammo) - shot0;
+        Check(shots <= 2, $"archers with a foe at their elbow do not keep loosing at a far target ({shots} shots)");
+
+        // Set to skirmish, a company backs away from a closing foot company.
+        var c = Battle.Empty(32);
+        var kite = c.AddSquad(0, Troops.Get("commons_bowmen"), 8, new(0, 0), 8, Vector2.UnitY);
+        c.AddSquad(1, UnitType.Shieldman, 12, new(0, 14), 6, -Vector2.UnitY);
+        kite.Skirmish = true;
+        float y0 = kite.Center.Y;
+        Run(c, 6);
+        Check(kite.Center.Y < y0 - 3 || kite.Anchor.Y < -3, $"a skirmishing company gives ground ({y0:0.0} -> {kite.Center.Y:0.0}, anchor {kite.Anchor.Y:0.0})");
+        var d = Battle.Empty(33);
+        var stand = d.AddSquad(0, Troops.Get("commons_bowmen"), 8, new(0, 0), 8, Vector2.UnitY);
+        d.AddSquad(1, UnitType.Shieldman, 12, new(0, 14), 6, -Vector2.UnitY);
+        Run(d, 6);
+        Check(stand.Anchor.Y > -3, "and one not set to skirmish stands");
+    }
+
     static void FatigueAndSupply()
     {
         var b = Battle.Empty(13);

@@ -26,7 +26,7 @@ public enum Act
     // magic for the player (docs/archive/MAGIC_AURA.md)
     Cast, Relic,
     // battle quality of life (docs/archive/COMBAT_QOL.md)
-    Merge, Slower, Faster, Relieve, SplitCompany, StandingOrder,
+    Merge, Slower, Faster, Relieve, SplitCompany, StandingOrder, Skirmish,
     // campaign map panels (later additions)
     LordsScreen, SkillsScreen, RealmScreen, DivisionsScreen, AtlasScreen, SiegeScreen, InventoryScreen, QuestsScreen, CampScreen, LegendScreen,
     // sergeants (docs/archive/SERGEANTS.md)
@@ -136,7 +136,7 @@ public sealed class Controls
         [Act.NextDivision] = new[] { "Y" }, [Act.GroundView] = new[] { "M" }, [Act.Stakes] = new[] { "K" },
         [Act.AuraBlade] = new[] { "ALT" }, [Act.Relic] = new[] { "BACKSPACE" },
         [Act.Cast] = new[] { "P" }, [Act.Merge] = new[] { "," }, [Act.Slower] = new[] { "[" }, [Act.Faster] = new[] { "]" },
-        [Act.Relieve] = new[] { "." }, [Act.SplitCompany] = new[] { "/" }, [Act.StandingOrder] = new[] { "=" },
+        [Act.Relieve] = new[] { "." }, [Act.SplitCompany] = new[] { "/" }, [Act.StandingOrder] = new[] { "=" }, [Act.Skirmish] = new[] { "N" },
         [Act.Horn] = new[] { "TILDE" }, [Act.CaptainWheel] = new[] { "Z" },
         [Act.Dodge] = new[] { "Space" }, [Act.CameraView] = new[] { "V", "F4" },
         [Act.FieldCommand] = new[] { "CTRL" }, [Act.InfoMode] = new[] { "ALT" },
@@ -161,7 +161,7 @@ public sealed class Controls
         [Act.NextDivision] = "CYCLE OFFICER", [Act.GroundView] = "GROUND MAP", [Act.Stakes] = "PLANT STAKES (LONGBOWMEN)",
         [Act.AuraBlade] = "VALOUR BLADE (HOLD)", [Act.Relic] = "RAISE THE RELIC (ONCE A BATTLE)",
         [Act.Cast] = "CAST (CASTERS, COMMAND VIEW)", [Act.Merge] = "FOLD SELECTED INTO THE FULLEST",
-        [Act.Slower] = "BATTLE SLOWER", [Act.Faster] = "BATTLE FASTER", [Act.Relieve] = "RELIEVE (FRESH TAKES THE TIRED'S PLACE)", [Act.SplitCompany] = "SPLIT A COMPANY IN TWO", [Act.StandingOrder] = "STANDING ORDER (CYCLE)",
+        [Act.Slower] = "BATTLE SLOWER", [Act.Faster] = "BATTLE FASTER", [Act.Relieve] = "RELIEVE (FRESH TAKES THE TIRED'S PLACE)", [Act.Skirmish] = "ARCHERS SKIRMISH (GIVE GROUND, SHOOT)", [Act.SplitCompany] = "SPLIT A COMPANY IN TWO", [Act.StandingOrder] = "STANDING ORDER (CYCLE)",
         [Act.Horn] = "SOUND THE HORN (OFFICERS' PLANS)", [Act.CaptainWheel] = "CAPTAIN'S RING (HOLD)",
         [Act.Dodge] = "SIDESTEP / DODGE (ON FOOT)", [Act.CameraView] = "FIRST / THIRD PERSON (FIELD)",
         [Act.FieldCommand] = "COMMAND MODE (FIELD)", [Act.InfoMode] = "INFO MODE (HOLD)",

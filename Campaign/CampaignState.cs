@@ -603,7 +603,7 @@ public sealed class CaptainState
     /// Skills 0-100 (step F4) by id, and the perks taken from their branches (Skills.cs).
     public Dictionary<string, float> Skills = new();
     public List<string> Perks = new();
-    /// Core captain progression: level, XP, allocatable Skill Points (+5 to any skill), Focus Points (+50% learning rate, 0-3 pips per skill).
+    /// Core captain progression: level, XP, allocatable Skill Points (+Balance.SkillPerPoint to any skill), Focus Points (+50% learning rate, 0-3 pips per skill).
     public int Level = 1;
     public float Xp;
     public int SkillPoints = 3;
@@ -1148,8 +1148,12 @@ public sealed class Balance
     public int BanditBandMin = 10, BanditBandMax = 20;
     public float BanditGrowPerDays = 9;
     /// A roaming band near you is worth this many times what your men cost, and fields between these many men (times ArmyScale).
-    public float BanditWorth = 1.5f;
-    public int BanditMenMin = 4, BanditMenMax = 50;
+    public float BanditWorth = 1.15f;
+    /// The captain's skills (Skills.cs): points a spent Skill Point adds, Skill Points a level grants, the share of the use-based
+    /// practice that sticks (1 = as it was), and the captain XP each point of skill raised by use is worth.
+    public float SkillPerPoint = 3, SkillPractice = 0.6f, SkillXpPerPoint = 10;
+    public int SkillPointsPerLevel = 2;
+    public int BanditMenMin = 4, BanditMenMax = 40;
     public float BanditTierPerDays = 45;
     /// Daily chance (0-1) that a lord who sees no enemy province to raid marches to a neighbouring faction's front instead:
     /// how often the AI picks a fight on its own.

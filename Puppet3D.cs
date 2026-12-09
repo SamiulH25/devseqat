@@ -440,6 +440,14 @@ sealed partial class Puppet3D
     bool DrawMan(Unit u, float ground, Look? preLook)
     {
         if (u.Fled || u.Raised) return true;
+        if (u.Type.SidearmDamage > 0 && u.SidearmUntil > Now && Now > 0 && !u.Dead && !u.IsPlayer)
+        {
+            // A shooter hand to hand: the bow is put away and the knife is out, as the sim fights him.
+            var bowman = u.Type;
+            var drawn = (preLook ?? (ExactLook ? bowman.Look : Variety.Of(u))) with { Weapon = "knife" };
+            u.Type = bowman.Sidearmed;
+            try { return DrawMan(u, ground, drawn); } finally { u.Type = bowman; }
+        }
         if (BattleScreen.ModelProtoMode > 0 && !ShadowOnly && !u.IsPlayer) { DrawModelProto(u, ground, BattleScreen.ModelProtoMode); return true; } // MODEL_PROTO (throwaway)
         var look = preLook ?? (ExactLook ? u.Type.Look : Variety.Of(u));
         float phase = Ease.Hash(u.Index);

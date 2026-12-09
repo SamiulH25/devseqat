@@ -32,6 +32,7 @@ sealed partial class Hud
         [Cmd.Formation] = new("NEXT FORMATION", "SHAPE", "f_line", Act.Formation, "CYCLE THE FORMATION"),
         [Cmd.FireAtWill] = new("FIRE AT WILL", "FIRE", "arrow", Act.FireAtWill, "LIT: SHOOT FREELY. DARK: HOLD FIRE"),
         [Cmd.Spacing] = new("SPACING", "SPACING", "spread", Act.Spacing, "WIDE OR CLOSE FILES"),
+        [Cmd.Skirmish] = new("SKIRMISH", "KITE", "arrow", Act.Skirmish, "LIT: ARCHERS GIVE GROUND TO A CLOSING FOE AND SHOOT AGAIN"),
         [Cmd.Rule] = new("STANDING ORDER", "RULE", "scroll", Act.StandingOrder, "A RULE THE COMPANY KEEPS BY ITSELF"),
         [Cmd.Stakes] = new("PLANT STAKES", "STAKES", "stakes", Act.Stakes, "LONGBOWMEN STAKE THEIR FRONT AGAINST HORSE"),
         [Cmd.Flight] = new("FALSE FLIGHT", "FLIGHT", "horse", Act.Stakes, "NARYN RIDERS BREAK AWAY SHOOTING, THEN TURN"),
@@ -149,7 +150,7 @@ sealed partial class Hud
             if (!anySpells && s.Spells.Length > 0) anySpells = true;
         }
         if (layoutShapes.Count > 0) layoutMore.Add(Cmd.Shapes);
-        if (anyShoots) layoutFight.Add(Cmd.FireAtWill);
+        if (anyShoots) { layoutFight.Add(Cmd.FireAtWill); layoutMore.Add(Cmd.Skirmish); }
         layoutMore.Add(Cmd.Spacing);
         if (!Deploying) layoutMore.Add(Cmd.Rule);
         if (B.Player.Active && !Deploying) layoutMove.Add(Cmd.FormHere);
@@ -315,6 +316,7 @@ sealed partial class Hud
         Cmd.Follow => who.All(s => s.Order == Order.Follow),
         Cmd.AttackMove => AttackMoveMode,
         Cmd.FireAtWill => who.Where(Shoots).All(s => s.FireAtWill && !s.HoldSpells),
+        Cmd.Skirmish => who.Where(Shoots).All(s => s.Skirmish),
         Cmd.Spacing => who.All(s => s.Loose),
         Cmd.Rule => who.Any(s => s.Rule != StandingRule.None),
         Cmd.Cast => CastBy != null,
