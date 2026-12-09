@@ -13,6 +13,8 @@ public sealed record BattleReport(bool Won, string Enemy, IReadOnlyList<CompanyR
     /// The spoil's make and smith's mark (docs/archive/COMPANY.md C11).
     public ItemQuality SpoilMake { get; init; } = ItemQuality.Plain;
     public string SpoilMark { get; init; } = "";
+    /// The name of a house's heirloom taken from a fallen lord ("" for plain spoil; NH1).
+    public string SpoilName { get; init; } = "";
     /// The captain's skills that rose in this battle, one line each (P3).
     public IReadOnlyList<string> Rises { get; init; } = Array.Empty<string>();
     /// Lots of goods taken from the field (kind, count), to sell in a town's market.

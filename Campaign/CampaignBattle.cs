@@ -264,10 +264,11 @@ public partial class Campaign
             if (Player.Men == 0 && Player.Wounded == 0) Player.Companies.Add(NewCompany(RecruitTroop(Math.Max(0, Captain.Contract)), "infantry", 10, 0, refuge));
             Log($"You are taken, and ransomed. Your men regroup at {refuge.Name}.");
         }
-        var (spoil, spoilMake, spoilMark) = won ? BattleSpoil(losers, r) : ("", ItemQuality.Plain, "");
+        string spoilName = "";
+        var (spoil, spoilMake, spoilMark) = won ? BattleSpoil(losers, r, out spoilName) : ("", ItemQuality.Plain, "");
         if (won && beatenHumanTroops.Count > 0) lootGear = BattleGearLoot(losers, beatenHumanTroops, enemyName, spoil);
         if (r.Captain != LeaderFate.Unhurt) BatterOne();
-        Report = report with { Loot = loot, Ransom = ransom, Bounty = bounty, Renown = renown, Horses = horses, Food = foodLoot, LootGear = lootGear, Spoil = spoil, SpoilMake = spoilMake, SpoilMark = spoilMark, Goods = goods, Rises = Skills.Rises(Captain, skillsBefore), LastingWound = lasting, Aura = TakeAuraNews(),
+        Report = report with { Loot = loot, Ransom = ransom, Bounty = bounty, Renown = renown, Horses = horses, Food = foodLoot, LootGear = lootGear, Spoil = spoil, SpoilName = spoilName, SpoilMake = spoilMake, SpoilMark = spoilMark, Goods = goods, Rises = Skills.Rises(Captain, skillsBefore), LastingWound = lasting, Aura = TakeAuraNews(),
             Goals = r.Goals.Select((id, i) => (i < r.GoalTexts.Count ? r.GoalTexts[i] : Battle.Goal(id).Text, r.GoalsMet.Contains(id))).ToList(),
             Roll = RollNewsOrdered().Where(n => n.Item1 is not ("HONOUR" or "LOST")).ToList(),
             Honours = RollNewsOrdered().Where(n => n.Item1 is "HONOUR" or "LOST").ToList(), Field = field, Wonders = r.Wonders };
@@ -369,7 +370,7 @@ public partial class Campaign
             LeaderTraits = enemy.Kind == PartyKind.Lord && CharacterOf(enemy) is Character lord ? lord.Traits.ToArray() : Array.Empty<string>(), // he fights as he is (BattleNature.cs)
             Leaderless = setup.Side1.All(RegularBand), Band = RegularBand(enemy) ? "bandit_" + enemy.Breed : "", // a regular band has no captain, and its own mouth (BanditMuster.cs)
             EnemyVoice = enemy.Kind == PartyKind.Lord && CharacterOf(enemy) is Character speaks ? VoiceProfile.ForCharacter(speaks) : null,
-            EnemyLeader = LeaderOf(enemy), // a monster host is led by one of its own, not a man (Beasts.cs)
+            EnemyLeader = LeaderOf(enemy) ?? LordFighter(enemy), // a lord takes the field as himself (LordSheets.cs); a monster host is led by one of its own, not a man (Beasts.cs)
             EnemyAura = ChampionAura(enemy), FoeHue = FoeHueOf(enemy), EnemyBanner = BannerOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
             Weather = WeatherFor(enemy),
             Palette = new[] { PlayerPalette, Style.PaletteOf(SideOf(enemy)) },

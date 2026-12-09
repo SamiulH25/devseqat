@@ -498,8 +498,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/ArenaDefs.cs (23 lines)
 - **ArenaDef** (record, L4): Of:12
 
-## Campaign/Armoury.cs (340 lines)
-- **Campaign** (class, L4): MigrateGear:10, ChooseRoad:33, TakeRoad:36, OfferRoad:79, Own:81, Own:88, Unequip:104, Owns:116, Wears:117, CannotUse:120, CannotBuy:123, ArmourerStock:146, BuyGear:156, Equip:167, ClearSide:211, SellGear:214, SellPrice:226, BattleGearLoot:255, SpoilMake:308, MarkFor:317, SpoilFrom:324, TakeSpoil:331
+## Campaign/Armoury.cs (351 lines)
+- **Campaign** (class, L4): MigrateGear:10, ChooseRoad:33, TakeRoad:36, OfferRoad:79, Own:81, Own:88, Unequip:104, Owns:116, Wears:117, CannotUse:120, CannotBuy:123, ArmourerStock:146, BuyGear:156, Equip:167, ClearSide:211, SellGear:214, SellPrice:226, BattleGearLoot:265, SpoilMake:318, MarkFor:327, SpoilFrom:334, TakeSpoil:341
 
 ## Campaign/Audience.cs (154 lines)
 - **Reply** (record, L5)
@@ -543,11 +543,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/CampaignActions.cs (203 lines)
 - **Campaign** (class, L6): MoveTo:11, Chase:12, GoTo:13, RecruitLevies:18, RecruitLevies:21, LevyPrice:67, MercenaryPrice:69, Hire:75, BuyHorses:93, RaiseHounds:108, Merge:132, Split:135, Disband:160, MoveUp:162, MoveDown:168, SignContract:176, Rest:196
 
-## Campaign/CampaignAI.cs (380 lines)
-- **Campaign** (class, L6): SpareMen:13, SpawnLord:17, MarchOut:71, BandName:85, BanditVillage:98, OfferCircle:108, RefreshMercenaries:116, Visible:148, MonsterHunter:152, LordThink:154, EnemyProvinceNear:246, Refit:262, KeepsCircle:308, RaiseCircle:318, Dread:333, Alive:336, RealmBroken:339, FactionAI:348
+## Campaign/CampaignAI.cs (381 lines)
+- **Campaign** (class, L6): SpareMen:13, SpawnLord:17, MarchOut:72, BandName:86, BanditVillage:99, OfferCircle:109, RefreshMercenaries:117, Visible:149, MonsterHunter:153, LordThink:155, EnemyProvinceNear:247, Refit:263, KeepsCircle:309, RaiseCircle:319, Dread:334, Alive:337, RealmBroken:340, FactionAI:349
 
-## Campaign/CampaignBattle.cs (487 lines)
-- **Campaign** (class, L6): Apply:11, PrepareBattle:338, FinishBattle:384, AutoResolveEncounter:406, AutoEdge:416, CanRetreat:442, Retreat:453, ParleyPrice:474, Parley:476
+## Campaign/CampaignBattle.cs (488 lines)
+- **Campaign** (class, L6): Apply:11, PrepareBattle:339, FinishBattle:385, AutoResolveEncounter:407, AutoEdge:417, CanRetreat:443, Retreat:454, ParleyPrice:475, Parley:477
 
 ## Campaign/CampaignProgression.cs (64 lines)
 - **Campaign** (class, L7): PromotableAnywhere:54, Rand:63
@@ -773,6 +773,10 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/LordBonds.cs (81 lines)
 - **Campaign** (class, L9): BondOf:12, Kin:22, Feud:26, BondRegard:29, StartFeud:32, FoughtTogether:40, SeatTaken:49, BondsWeekly:57, BondsLine:72
 
+## Campaign/LordSheets.cs (186 lines)
+- **LordSheet** (record, L7)
+- **Campaign** (class, L18): LordTaste:22, Dice:73, Pick:77, Standing:86, SheetOf:89, PeopleOfLord:98, BuildSheet:101, BuildFighter:139, LordFighter:164, KitLine:178, LordMount:185
+
 ## Campaign/Making.cs (63 lines)
 - **Campaign** (class, L4): ApplyMaking:8, FollowedYou:48
 
@@ -873,11 +877,11 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/RollChoices.cs (200 lines)
 - **Campaign** (class, L6): NatureTrait:17, Armed:23, OfBanner:26, SergeantChoice:31, SergeantMen:40, OpenSergeantPick:44, CannotChooseSergeant:53, ChooseSergeant:62, CannotMention:85, Mention:92, Givable:108, CannotArm:111, Arm:121, CannotPension:146, Pension:154, CannotMoveMan:175, MoveMan:186
 
-## Campaign/Rules.cs (454 lines)
+## Campaign/Rules.cs (456 lines)
 - **CompanyReport** (record, L6)
 - **BattleReport** (record, L10)
-- **BattleSetup** (class, L41)
-- **Rules** (class, L65): RoleOf:69, TroopRole:72, Fits:76, TierWeight:84, Weight:90, Cap:93, PerMan:97, Places:100, Room:103, CapOf:107, Strength:109, Strength:119, Might:122, MightAt:124, Might:126, Strength:127, Monstrous:131, BeastWeight:137, DrillFactor:140, FootFighter:158, MightAgainst:166, HasBeasts:184, Outweighs:188, static:195, WageCost:203, Wage:205, Upkeep:206, UpgradeReady:209, PromoteCost:217, NeedsHorse:226, AddMen:229, CanMerge:235, Merge:238, CompanyName:259, CaptainType:269, CaptainMount:304, WithCaptain:320, CompanySlots:354, MenLimit:356, static:360, AutoResolve:371, Army:437
+- **BattleSetup** (class, L43)
+- **Rules** (class, L67): RoleOf:71, TroopRole:74, Fits:78, TierWeight:86, Weight:92, Cap:95, PerMan:99, Places:102, Room:105, CapOf:109, Strength:111, Strength:121, Might:124, MightAt:126, Might:128, Strength:129, Monstrous:133, BeastWeight:139, DrillFactor:142, FootFighter:160, MightAgainst:168, HasBeasts:186, Outweighs:190, static:197, WageCost:205, Wage:207, Upkeep:208, UpgradeReady:211, PromoteCost:219, NeedsHorse:228, AddMen:231, CanMerge:237, Merge:240, CompanyName:261, CaptainType:271, CaptainMount:306, WithCaptain:322, CompanySlots:356, MenLimit:358, static:362, AutoResolve:373, Army:439
 
 ## Campaign/Saves.cs (405 lines)
 - **SaveKind** (enum, L7)
@@ -1279,8 +1283,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Dialogs.cs (250 lines)
 - **MapScreen** (class, L8): MeetingPanel:11, OfRealm:46, SiegeWorksRows:52, SiegePanel:84, BeatPanel:150, GameOverPanel:177, StoryFaceRow:196, MenuPanel:222, SavesPanel:238
 
-## MapScreen.Encounter.cs (392 lines)
-- **MapScreen** (class, L12): EncBlock:27, EncSlot:37, EncounterLayout:40, PrepareEncounter:122, EncounterPanel:151, EP:193, SidePlate:199, FoeLine:260, LordButtons:269, JoinNames:285, StrengthStrip:289, TextOnDark:326, BlockCard:333, ChoiceBar:355
+## MapScreen.Encounter.cs (393 lines)
+- **MapScreen** (class, L12): EncBlock:27, EncSlot:37, EncounterLayout:40, PrepareEncounter:122, EncounterPanel:151, EP:193, SidePlate:199, FoeLine:261, LordButtons:270, JoinNames:286, StrengthStrip:290, TextOnDark:327, BlockCard:334, ChoiceBar:356
 
 ## MapScreen.Encounter.Field.cs (390 lines)
 - **MapScreen** (class, L12): Tone:20, Hash:27, Noise:34, Fbm:43, Lit:46, GrassOf:52, DirtOf:59, EnsureBackdrop:64, FieldScene:232, GroundRing:257, Banners:269, FieldProps:289, Hut:350, FieldWeather:369
@@ -1718,6 +1722,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## Tests/LivingWorldTests.cs (220 lines)
 - **SelfTest** (class, L6): LivingWorldGatherings:8, LivingWorldTournaments:39, LivingWorldArenaAndDice:86, LivingWorldHuntsFeastsFairsVigils:155
+
+## Tests/LordTests.cs (71 lines)
+- **SelfTest** (class, L6): LordSheets:10, LordsTakeTheField:50
 
 ## Tests/MagicTests.cs (819 lines)
 - **SelfTest** (class, L6): AbilitiesValidate:9, MagesByTier:17, Only:43, SpellWarns:51, MageWill:72, RouseBuffs:101, MistCoversArrows:119, FireNeedsDry:148, HorseHuntsMages:162, MagesHelp:178

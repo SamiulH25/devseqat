@@ -196,7 +196,7 @@ partial class MapScreen
         var sbox = new Rectangle(sr.X + ui.U(3), sr.Y + ui.U(1), sr.Height - ui.U(2), sr.Height - ui.U(2));
         ui.Rect(sbox, Color.Black * 0.45f);
         ui.GearSprite(g, Kit.Inset(sbox, ui.U(1)), C.PlayerPalette);
-        string sname = Campaign.ItemName(new GearItem { Def = g.Id, Quality = rep.SpoilMake }, g).ToUpperInvariant()
+        string sname = Campaign.ItemName(new GearItem { Def = g.Id, Quality = rep.SpoilMake, Name = rep.SpoilName }, g).ToUpperInvariant()
             + (rep.SpoilMark != "" && Effects.Has(rep.SpoilMark) ? " . " + Effects.Get(rep.SpoilMark).Name.ToUpperInvariant() : "");
         ui.TextFit(sname, sbox.Right + ui.U(6), sr.Y + (sr.Height - ui.U(7)) / 2, sr.Right - ui.U(64) - sbox.Right, rep.SpoilMake == ItemQuality.Plain ? Kit.Gilt : MakeColour(rep.SpoilMake), 1);
         if (ui.Button(new Rectangle(sr.Right - ui.U(58), sr.Y + ui.U(1), ui.U(54), sr.Height - ui.U(2)), "TAKE")) note = C.TakeSpoil() ?? $"THE {sname} IS YOURS";

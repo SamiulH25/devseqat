@@ -49,6 +49,7 @@ public partial class Campaign
             if (tier >= 4)
             {
                 string nRole = rng.Next(2) == 0 ? "horse" : "infantry";
+                if (CharacterOf(lord) is Character house) nRole = Gear.Get(SheetOf(house).Horse).Mount != "" && Troops.Get(SheetOf(house).Household).Class == UnitClass.Cavalry ? "horse" : "infantry"; // his own taste (the dice above stay thrown)
                 string noble = Armies.LineTroop(nRole, tier, faction);
                 if (!Troops.Get(noble).Noble) noble = NobleTroop(Factions.CultureOf(faction), nRole == "horse");
                 string actualNobleRole = Rules.TroopRole(noble);

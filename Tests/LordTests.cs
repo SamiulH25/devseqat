@@ -44,4 +44,28 @@ public static partial class SelfTest
         var rash = lords.FirstOrDefault(l => l.Traits.Contains("Reckless"));
         if (rash != null) Check(Gear.Get(c.SheetOf(rash).Weapon).TwoHanded, "a reckless lord takes a two-hander");
     }
+
+    /// A lord takes the field as himself: his sheet's man leads his side, a duel is fought against him, and the lord you cut down leaves
+    /// what he wore, the heirloom if he held it.
+    static void LordsTakeTheField()
+    {
+        var c = Campaign.New(7303);
+        var party = c.S.Parties.First(p => p.Kind == PartyKind.Lord && c.CharacterOf(p) is { Dead: false } l && c.PeerOf(l) >= Peer.Baron && l.Faction != c.Captain.Contract);
+        var lord = c.CharacterOf(party)!;
+        var sheet = c.SheetOf(lord);
+        var man = c.LordFighter(party)!;
+        Check(man.Name == lord.Name && man.Look.Weapon == Gear.Get(sheet.Weapon).Look && man.Look.Body == Gear.Get(sheet.Body).Look, "a lord's man is his sheet's");
+        var plain = c.S.Parties.First(p => p.Kind != PartyKind.Lord);
+        Check(c.LordFighter(plain) == null, "only lords have a sheet's man");
+        // The battle puts him on the field.
+        var b = new Battle(5, new ArmySpec("You", 1, new List<Company> { new Company("brevon_fyrd", 10) }), new ArmySpec("Him", 1, new List<Company> { new Company("brevon_fyrd", 10) }), new BattleOptions { EnemyLeader = man });
+        Check(b.EnemyCaptain.Type.Look.Weapon == man.Look.Weapon && b.EnemyCaptain.Type.Name == lord.Name, "he leads his side in battle");
+        // The spoil: the heirloom, named.
+        var (id, make, name) = c.LordSpoil(party);
+        Check(id == sheet.Weapon && make == ItemQuality.Named && name == sheet.Heirloom, "a baron's heirloom is his spoil");
+        var knight = c.S.Parties.First(p => p.Kind == PartyKind.Lord && c.CharacterOf(p) is { Dead: false } l && c.PeerOf(l) == Peer.Knight);
+        var (kid, kmake, kname) = c.LordSpoil(knight);
+        Check(kid != "" && kmake == ItemQuality.Fine && kname == "", "a knight leaves his best piece, fine, with no name");
+        Check(c.KitLine(lord).Contains(sheet.Heirloom.ToUpperInvariant()), "the plate names the heirloom");
+    }
 }

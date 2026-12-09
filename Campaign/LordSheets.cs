@@ -160,6 +160,27 @@ public sealed partial class Campaign
         return t;
     }
 
+    /// The man a lord is on the field, if the party is a lord's (null for anyone else).
+    public UnitType? LordFighter(Party p) => p.Kind == PartyKind.Lord && CharacterOf(p) is { Dead: false } c ? SheetOf(c).Fighter : null;
+
+    /// The piece his house hands you when you cut him down: the heirloom (his weapon, Named, with its name) if he held it, else his
+    /// dearest piece. ("" when he has nothing to leave.)
+    internal (string Id, ItemQuality Make, string Name) LordSpoil(Party p)
+    {
+        if (p.Kind != PartyKind.Lord || CharacterOf(p) is not { Dead: false } c) return ("", ItemQuality.Plain, "");
+        var s = SheetOf(c);
+        if (s.HoldsHeirloom) return (s.Weapon, ItemQuality.Named, s.Heirloom);
+        var best = new[] { s.Body, s.Helm, s.Weapon, s.Shield }.Select(Gear.Find).OfType<GearDef>().Where(g => !g.Free).OrderByDescending(g => g.Cost).FirstOrDefault();
+        return best == null ? ("", ItemQuality.Plain, "") : (best.Id, ItemQuality.Fine, "");
+    }
+
+    /// What he is known by on the plate: his weapon (or the heirloom's name) and his armour.
+    public string KitLine(Character c)
+    {
+        var s = SheetOf(c);
+        return $"{(s.HoldsHeirloom ? s.Heirloom : Gear.Get(s.Weapon).Name)}, {Gear.Get(s.Body).Name}".ToUpperInvariant();
+    }
+
     /// The horse he rides to the field, if his people keep one for lords: from his sheet's horse piece.
     public Mount? LordMount(Character c) => Gear.Get(SheetOf(c).Horse) is { Mount: not "" } g ? Troops.Mount(g.Mount) : null;
 }

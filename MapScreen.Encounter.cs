@@ -202,7 +202,7 @@ partial class MapScreen
         var all = (side < 0 ? C.Player.Companies : e.Companies).Where(k => k.Men > 0).ToList();
         bool lord = side > 0 && e.Kind == PartyKind.Lord;
         bool aloneOpt = side < 0 && allyCount > 0;
-        int rowH = ui.U(26), head = ui.U(78), extra = all.Count > blocks.Count ? ui.U(14) : 0, buttons = (lord || aloneOpt) ? ui.U(38) : 0;
+        int rowH = ui.U(26), head = ui.U(lord ? 87 : 78), extra = all.Count > blocks.Count ? ui.U(14) : 0, buttons = (lord || aloneOpt) ? ui.U(38) : 0;
         string flavour = side > 0 ? FoeLine(e) : "";
         int flavourH = flavour != "" ? ui.U(14) : 0;
         r = new Rectangle(r.X, r.Y, r.Width, head + flavourH + blocks.Count * rowH + extra + buttons + ui.U(8));
@@ -223,6 +223,7 @@ partial class MapScreen
             float op = C.OpinionOfYou(who);
             ui.TextFit($"THINKS {OpinionWord(op)} OF YOU", tx, r.Y + ui.U(44), tw, OpinionColor(op), 1);
             if (who.Traits.Count > 0) ui.TextFit(string.Join(", ", who.Traits).ToUpperInvariant(), tx, r.Y + ui.U(56), tw, Style.Dim, 1);
+            ui.TextFit(C.KitLine(who), tx, r.Y + ui.U(67), tw, Kit.Gilt * 0.8f, 1); // his kit and heirloom (LordSheets.cs)
         }
         else if (side < 0) ui.TextFit($"{C.S.Gold:0} CROWNS", tx, r.Y + ui.U(44), tw, Kit.Gilt, 1);
         int y = r.Y + head;

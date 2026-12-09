@@ -235,8 +235,11 @@ public sealed partial class Campaign
     /// Brigands carry cheap kit (SpoilBrigand); lords better (SpoilLord); a champion or brigand king the best (SpoilGreat).
     /// Monsters and caravans carry nothing you would wear. Its make goes by who wore it (C11): a brigand's is often worn, a
     /// lord's may be fine, an order knight's or a brigand king's is fine or better with a mark.
-    (string Id, ItemQuality Make, string Mark) BattleSpoil(IReadOnlyList<Party> losers, BattleResult r)
+    (string Id, ItemQuality Make, string Mark) BattleSpoil(IReadOnlyList<Party> losers, BattleResult r) => BattleSpoil(losers, r, out _);
+
+    (string Id, ItemQuality Make, string Mark) BattleSpoil(IReadOnlyList<Party> losers, BattleResult r, out string name)
     {
+        name = "";
         bool lord = losers.Any(p => p.Kind == PartyKind.Lord), brigand = losers.Any(p => p.Kind == PartyKind.Bandit);
         if (!lord && !brigand) return ("", ItemQuality.Plain, "");
         bool downed = r.EnemyLeader != LeaderFate.Unhurt;
@@ -246,6 +249,13 @@ public sealed partial class Campaign
         string id = SpoilFrom(great ? SpoilGreat : lord ? SpoilLord : SpoilBrigand);
         if (id == "") return ("", ItemQuality.Plain, "");
         var make = SpoilMake(lord, great, downed);
+        // A lord who is slain or taken leaves what he wore (NH1): his house's heirloom if he held it, else his dearest piece. The dice above
+        // were thrown as ever.
+        if (lord && !great && r.EnemyLeader is LeaderFate.Slain or LeaderFate.Captured && losers.FirstOrDefault(p => p.Kind == PartyKind.Lord) is Party own && LordSpoil(own) is { Id: not "" } mine)
+        {
+            name = mine.Name;
+            return (mine.Id, mine.Make, mine.Make >= ItemQuality.Fine ? MarkFor(Gear.Get(mine.Id).Slot) : "");
+        }
         return (id, make, make >= ItemQuality.Fine ? MarkFor(Gear.Get(id).Slot) : "");
     }
 
@@ -331,7 +341,8 @@ public sealed partial class Campaign
     public string? TakeSpoil()
     {
         if (Report is not { Spoil.Length: > 0 } rep || Gear.Find(rep.Spoil) is not GearDef g) return "NOTHING TO TAKE";
-        Own(g.Id, rep.SpoilMake, rep.SpoilMark, $"taken from {rep.Enemy}, day {Day}");
+        var taken = Own(g.Id, rep.SpoilMake, rep.SpoilMark, $"taken from {rep.Enemy}, day {Day}");
+        if (taken != null && rep.SpoilName != "") taken.Name = rep.SpoilName; // a house's heirloom keeps its name
         Report = rep with { Spoil = "" };
         LogYours($"You take the {g.Name.ToLowerInvariant()}. Wear it from the armourer in any market.");
         Count("spoils");
