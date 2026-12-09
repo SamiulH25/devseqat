@@ -256,7 +256,7 @@ public sealed partial class Campaign
             if (c.Id == S.Factions[f].Ruler) w *= 3; // the liege's voice counts three times
             list.Add((c, w + TitleVotes(c)));
         }
-        if (Captain.Contract == f && Captain.Fealty && Rank != Rank.King) list.Add((Me, 1 + FiefSeats + TitleVotes(Me)));
+        if (Captain.Contract == f && Captain.Fealty && Rank != Rank.King) list.Add((Me, (1 + FiefSeats + TitleVotes(Me)) * (MyOffice == Office.Chancellor ? 2 : 1)));
         return list;
     }
 
@@ -301,6 +301,7 @@ public sealed partial class Campaign
         // 1. Fiefs, 2. the marshal, 4. a motion of war: each step returns true if it concerned you.
         if (CouncilFiefs(f, fs, ruler, mine, said)) touched = true;
         if (CouncilMarshal(f, fs, mine, said)) touched = true;
+        if (CouncilOffices(f, fs, mine, said)) touched = true; // the court's other chairs (Offices.cs)
 
         // 3. The objective: the marshal names a seat to march on (you choose your own as marshal or king).
         if (ObjectiveOf(f) == null) fs.Objective = -1;

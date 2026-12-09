@@ -59,6 +59,7 @@ partial class MapScreen
         else if (realmTab == 2) Legend(body);
         else if (realmTab == 3) OrdersTab(body);
         else if (realmTab == 4) PeerageTab(body);
+        else if (realmTab == 5) CourtTab(body);
         else
         {
             var rank = C.Rank;

@@ -353,7 +353,7 @@ public partial class Campaign
             var fs = S.Factions[f];
             if (!Alive(f)) { RealmBroken(f); continue; }
             float income = S.Settlements.Where(t => t.Faction == f && t.Owner != Player.Id).Sum(Income);
-            fs.Treasury += income / 7;
+            fs.Treasury += income / 7 * StewardShare(f);
             var lords = S.Parties.Where(p => p.Kind == PartyKind.Lord && p.Faction == f).ToList();
             int orderArmies = lords.Count(p => p.KnightOrder != ""); // the knight orders' armies ride with the realm but are not its lords
             // A realm raises lords with the ground it holds: more provinces, more armies, but never more than the seats (and

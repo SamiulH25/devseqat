@@ -782,7 +782,7 @@ sealed partial class ScreenHost : Game
     /// The camp's shots (IRONFIELD_CAMP_ONLY): named men in four companies, then each hour and mood, then a man's page.
     void CampShots(Campaign c)
     {
-        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("peerage-landless", 11, null, false), ("peerage-house", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("binding-0", 11, null, false), ("binding-1", 11, null, false), ("binding-2", 11, null, false), ("binding-3", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("end", 11, null, false) };
+        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("peerage-landless", 11, null, false), ("peerage-house", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("binding-0", 11, null, false), ("binding-1", 11, null, false), ("binding-2", 11, null, false), ("binding-3", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("court", 11, null, false), ("court-ask", 11, null, false), ("end", 11, null, false) };
         if (Environment.GetEnvironmentVariable("IRONFIELD_BANNER_ONLY") == "1") // the workshop, a drawer each (docs/pre-demo/BANNERS.md)
             steps = new[] { "layers", "shapes", "paint", "cloth", "hem", "finial", "presets", "company", "taken" }.Select(n => ("banner-" + n, 11, (bool?)null, false)).Append(("party", 11, null, false)).ToArray();
         if (campShot >= steps.Length) { Exit(); return; }
@@ -832,6 +832,17 @@ sealed partial class ScreenHost : Game
             foreach (var h in c.S.Houses.Where(h => !h.Extinct && h.Seat >= 0 && h.Faction == c.Captain.Contract).Take(2)) if (c.SeatPlace(h) is Settlement s0) { s0.Faction = (h.Faction + 1) % c.S.Factions.Count; s0.Owner = -1; }
             c.SeatsWeeklyForTest();
             map.Stage("peerage");
+        }
+        else if (name is "court" or "court-ask") // the court (NH4): a count at the council, the chairs filled, one of them yours (or one asked for)
+        {
+            if (c.Captain.Contract < 0) c.Captain.Contract = 0;
+            c.Captain.Fealty = true; c.Captain.Peerage = (int)Peer.Count; c.Captain.Renown = 600; c.S.Gold = 4000;
+            if (c.RulerOf(c.Captain.Contract) is Character ruler) ruler.Opinion[c.Me.Id] = 80;
+            c.Captain.SeekOffice = name == "court" ? (int)Office.Spymaster : -1;
+            c.S.Factions[c.Captain.Contract].Offices.Clear();
+            c.CouncilOfficesForTest(c.Captain.Contract);
+            if (name == "court-ask") { c.S.Factions[c.Captain.Contract].Offices.Remove(nameof(Office.Warden)); c.SeekOffice(Office.Chancellor); }
+            map.Stage("court");
         }
         else if (name is "career" or "peerage") // the titles (docs/PEERAGE.md): a baron with the land and the name to be a count
         {

@@ -190,7 +190,7 @@ public sealed partial class Campaign
     string Want3(Character ch) => ch.Want switch
     {
         "fief" => "Land would turn that head.", "revenge" => $"It is {HouseById(ch.WantOn)?.Name ?? "an old enemy"} that rankles.",
-        "peace" => "Too many sons buried.", "marshal" => "Passed over for the staff.", "wealth" => "The debts there are no secret.",
+        "peace" => "Too many sons buried.", "marshal" => "Passed over for the staff.", "office" => "He covets a chair at court.", "wealth" => "The debts there are no secret.",
         "match" => "There is a daughter to marry.", "glory" => "A song would do it.", "monster" => "Nobody has cleared the beasts from that land.", _ => "",
     };
 }

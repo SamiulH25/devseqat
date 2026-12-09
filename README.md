@@ -274,7 +274,10 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   **Marshal** (name the realm's objective) → King (declare
   independence from a town you hold: your fiefs become a new realm at war with your old liege, and lords who like you more than him follow).
   Every realm's **council** sits each fortnight to grant captured seats, elect a marshal and vote on war. A king declares war and offers
-  peace himself. **You win** when your realm holds 60% of the provinces while you are its king or marshal (play on after); a king whose
+  peace himself. The council also fills the **court**: steward, chancellor, spymaster, master of horse and warden (each people has its own words), each
+  a perk for the realm while held, granted by the ruler for four councils; a count or better may ask for one (a stipend and a perk of your own), a
+  king grants them, and lords who wanted a chair and were passed over remember it (the COURT tab of the realm screen).
+  **You win** when your realm holds 60% of the provinces while you are its king or marshal (play on after); a king whose
   realm loses its last seat has lost. R opens the realm screen: every realm, their relations and the chronicle, with your career and your acts on its second tab. M opens the realm map: every province in its
   realm's colour, the borders between realms, the towns and you, with the realms listed by the land they hold; click it to look there.
 - **Progression is spelled out.** The captain panel shows your **rank** and one clear **next step**

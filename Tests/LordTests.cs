@@ -156,6 +156,55 @@ public static partial class SelfTest
         Check(back.MyStation == Landless.Baronet, "a landless honour is saved");
     }
 
+    /// The court (NH4): the council fills the realm's offices; the one granted thanks the ruler, a lord who wanted it and was passed
+    /// over remembers; a count may ask for one and holds it while sworn; perks reach the realm's chest and your purse; a king grants.
+    static void CourtOffices()
+    {
+        var c = Campaign.New(7307);
+        int f = c.Captain.Contract = 0;
+        var fs = c.S.Factions[f];
+        var ruler = c.RulerOf(f)!;
+        fs.Offices.Clear();
+        Check(c.CannotSeekOffice(Office.Steward) == "SWEAR FEALTY FIRST", "an unsworn captain holds no office");
+        c.Captain.Fealty = true; c.Captain.Peerage = (int)Peer.Baron;
+        Check(c.CannotSeekOffice(Office.Steward) is string low && low.Contains("OR HIGHER"), "a baron is too low for the court");
+        // A lord who wants a place at court and is passed over.
+        var lords = c.S.Characters.Where(l => l.Kind == "lord" && !l.Dead && l.Faction == f && l.Id != fs.Ruler && l.Id != fs.Marshal && c.PartyById(l.PartyId) is { Captive: false }).ToList();
+        Check(lords.Count >= 3, "the realm has lords for its chairs");
+        var seeker = lords[0];
+        seeker.Want = "office"; seeker.WantOn = -1;
+        foreach (var l in lords) ruler.Opinion[l.Id] = l == seeker ? -90 : 10; // the ruler will not have him anywhere
+        float before = c.OpinionOf(seeker, ruler);
+        c.CouncilOfficesForTest(f);
+        Check(Enum.GetValues<Office>().All(o => c.HolderOf(f, o) is Character h && h != seeker && h.Faction == f), "every empty chair is filled at once");
+        Check(c.OpinionOf(seeker, ruler) < before, "a lord passed over remembers it");
+        var steward = c.HolderOf(f, Office.Steward)!;
+        Check(c.OfficeOf(steward) == Office.Steward && Enum.GetValues<Office>().Count(o => c.HolderOf(f, o) == steward) == 1, "one man, one chair");
+        Check(c.OfficeWord(f, Office.Steward) != "" && c.OfficeWord(f, Office.Warden) != c.OfficeWord(f, Office.Steward), "offices have the people's words");
+        // You ask and are granted at the council when the term comes round.
+        c.Captain.Peerage = (int)Peer.Count;
+        Check(c.SeekOffice(Office.Spymaster) == null && c.Captain.SeekOffice == (int)Office.Spymaster, "a count may ask for an office");
+        ruler.Opinion[c.Me.Id] = 100; c.Captain.Renown = 900;
+        for (int i = 0; i < Campaign.OfficeTerm && c.MyOffice == null; i++) { fs.Councils++; c.CouncilOfficesForTest(f); }
+        Check(c.MyOffice == Office.Spymaster && c.Captain.SeekOffice == -1, "the ruler grants you the chair you asked for");
+        float gold = c.S.Gold;
+        foreach (var l in lords) l.WantKnown = false;
+        c.OfficesWeeklyForTest();
+        Check(c.S.Gold == gold + Campaign.Offices[(int)Office.Spymaster].Stipend && lords.All(l => l.WantKnown), "a spymaster draws a stipend and knows every want");
+        Check(c.CannotSeekOffice(Office.Steward) == "YOU HOLD AN OFFICE ALREADY", "one office at a time");
+        var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
+        Check(back.MyOffice == Office.Spymaster && back.HolderOf(f, Office.Steward)?.Id == steward.Id, "the court is saved");
+        c.Captain.Fealty = false;
+        Check(c.MyOffice == null && c.HolderOf(f, Office.Spymaster) == null, "you lose the chair when you leave the realm");
+        Check(c.ResignOffice() == "YOU HOLD NO OFFICE", "nothing to lay down");
+        // A king grants offices himself; the lord thanks him.
+        c.Captain.Fealty = true; fs.Ruler = c.Me.Id;
+        var pick = lords.First(l => c.OfficeOf(l) == null);
+        float thanks = c.OpinionOfYou(pick);
+        Check(c.GrantOffice(Office.Warden, pick) == null && c.HolderOf(f, Office.Warden) == pick && c.OpinionOfYou(pick) > thanks, "a king grants and is thanked");
+        Check(c.GrantOffice(Office.Steward, pick) == "HE HOLDS ANOTHER OFFICE", "a lord holds one chair");
+    }
+
     /// Your house (NH8): founded when you wed, bear children or hold a title; an heir (named, else the eldest son) takes command as the
     /// captain with the family, the title, the kit and a third of the lords' regard; a minor is a ward under a regent until of age.
     static void HeirTakesCommand()

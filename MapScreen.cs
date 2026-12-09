@@ -1458,6 +1458,7 @@ sealed partial class MapScreen
             case "realm": realmTab = 0; panel = PanelKind.Realm; note = ""; break;
             case "atlas": panel = PanelKind.Atlas; note = ""; break;
             case "peerage": realmTab = 4; panel = PanelKind.Realm; note = ""; break;
+            case "court": realmTab = 5; panel = PanelKind.Realm; note = ""; break;
             case "career": realmTab = 1; panel = PanelKind.Realm; note = ""; break;
             case "orders": realmTab = 3; panel = PanelKind.Realm; note = ""; break;
             case "legend": realmTab = 2; panel = PanelKind.Realm; note = ""; break;

@@ -331,10 +331,11 @@ public sealed partial class Campaign
         if (ruler == null) return said;
         foreach (var lord in S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c.Faction == f && c != ruler && !c.Traits.Contains("Loyal") && c.Liege != S.CaptainChar && !Rooted(c)).ToList())
         {
-            if (OpinionOf(lord, ruler) >= -30) continue;
+            if (OpinionOf(lord, ruler) >= TurnCoatAt(f)) continue; // a chancellor keeps them longer (Offices.cs)
             var to = Enumerable.Range(0, S.Factions.Count).Where(g => g != f && Alive(g) && RulerOf(g) is Character r && OpinionOf(lord, r) > 30)
                 .OrderByDescending(g => OpinionOf(lord, RulerOf(g)!)).Cast<int?>().FirstOrDefault();
             if (to is not int g) continue;
+            if (FoundOut(f, lord)) { said.Add($"{lord.Name} is caught writing to the {FactionNames[g]} and stays, watched."); Remember(lord, ruler, "set spies on me", -5); continue; } // the spymaster (Offices.cs)
             Defect(lord, g);
             said.Add($"{lord.Name} renounces the {FactionNames[f]} and goes over to the {FactionNames[g]}.");
         }

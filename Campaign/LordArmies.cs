@@ -200,6 +200,6 @@ public partial class Campaign
         if (ArmyOf(p) is not LordArmy a || a.Leader != p.Id) return s;
         foreach (int id in a.Members)
             if (id != p.Id && PartyById(id) is Party m && !m.Down && Vector2.Distance(m.Pos, p.Pos) < ArmyGather * Map.Spread) s = MathF.Min(s, BaseSpeed(m));
-        return s;
+        return s * HorseMasterPace(p.Faction); // the Master of Horse (Offices.cs)
     }
 }

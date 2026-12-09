@@ -87,7 +87,7 @@ public partial class Campaign
         return null;
     }
 
-    public int HorsePrice => (int)(Rules.PerMan(Troops.Mount("courser").Hp * B.HorseCostRate) * MathF.Max(0.75f, 1 - Skill("Charm") * 0.0015f) * (Has("Horsemaster") ? 0.7f : 1) * (Has("Haggler") ? 0.85f : 1) * (Has("Kingmaker") ? 0.8f : 1)
+    public int HorsePrice => (int)(Rules.PerMan(Troops.Mount("courser").Hp * B.HorseCostRate) * MathF.Max(0.75f, 1 - Skill("Charm") * 0.0015f) * (Has("Horsemaster") ? 0.7f : 1) * (Has("Haggler") ? 0.85f : 1) * (Has("Kingmaker") ? 0.8f : 1) * (MyOffice == Office.MasterOfHorse ? 0.8f : 1)
         * (SettlementAt(Player.Pos) is Settlement st && Level(st, "stables") > 0 ? 0.7f : 1));
 
     public string? BuyHorses(Settlement s, int n)

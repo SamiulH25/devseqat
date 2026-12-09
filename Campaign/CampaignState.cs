@@ -508,6 +508,8 @@ public sealed class FactionState
     public float Treasury, WarScore;
     /// The realm's ruler and marshal (F5): character ids, -1 until the council fills them. The marshal leads its hosts.
     public int Ruler = -1, Marshal = -1;
+    /// The court's other offices (NH4, Campaign/Offices.cs): an `Office` name to the character id who holds it.
+    public Dictionary<string, int> Offices = new();
     /// A tributary realm pays its overlord a quarter of its income and joins its wars until a time (F7); -1 = free.
     public int TributaryOf = -1;
     public float TributeUntil;
@@ -585,6 +587,8 @@ public sealed class CaptainState
     public int Peerage;
     /// Your landless honour (a `Station`: 0 none, 1 banneret, 2 baronet), kept while sworn (Campaign/Stations.cs).
     public int Station;
+    /// The office (an int of `Office`) you have asked the ruler for, weighed at the next council; -1 none (Campaign/Offices.cs).
+    public int SeekOffice = -1;
     /// Your named heir and the minor (ward) in whose name a regent holds command, character ids (-1 none; Campaign/YourHouse.cs).
     public int Heir = -1, Ward = -1;
     public float LevyAt, CourtAt, BannersAt;

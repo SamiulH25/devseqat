@@ -74,7 +74,7 @@ public sealed class Character
     public string DiedAt = "", DiedFoe = "", Lost = "", Epitaph = "";
     /// Talk (LD3): the day you last raised each topic with him (asking again too soon annoys).
     public SortedDictionary<string, int> Asked = new();
-    /// What he wants (LD4; Campaign/Wants.cs): "fief", "revenge", "peace", "marshal", "wealth", "match", "glory", "monster" or "";
+    /// What he wants (LD4; Campaign/Wants.cs): "fief", "revenge", "peace", "marshal", "office", "wealth", "match", "glory", "monster" or "";
     /// and who or what it is about (a house, character or settlement id; -1: none). Known to you once he told you.
     public string Want = "";
     public int WantOn = -1;

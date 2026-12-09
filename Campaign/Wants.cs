@@ -17,6 +17,7 @@ public sealed partial class Campaign
         "revenge" => $"I want {HouseById(ch.WantOn)?.Name ?? "my enemies"} to pay for my kin.",
         "peace" => "I want this war to end.",
         "marshal" => "I want the marshal's staff.",
+        "office" => "I want a place at court. I would serve the crown better than the fools who sit there now.",
         "wealth" => "I want gold. A lord cannot live on honour.",
         "match" => $"I want a good match for {CharacterById(ch.WantOn)?.Name ?? "my daughter"}.",
         "glory" => "I want a name in the songs: a great battle won.",
@@ -32,6 +33,7 @@ public sealed partial class Campaign
         "revenge" => HouseById(ch.WantOn) is not House h || h.Extinct || !(HouseOf(ch)?.Feuds.Contains(h.Id) ?? false),
         "peace" => !Enumerable.Range(0, S.Factions.Count).Any(g => FactionsAtWar(ch.Faction, g)),
         "marshal" => MarshalOf(ch.Faction) == ch,
+        "office" => OfficeOf(ch) != null,
         "match" => CharacterById(ch.WantOn) is not { Dead: false, Spouse: < 0 },
         "monster" => PartyById(ch.WantOn) is not { Down: false },
         "seat" => HouseOf(ch) is not House sh || sh.Extinct || HoldsSeat(sh),
@@ -73,6 +75,7 @@ public sealed partial class Campaign
         "fief" => ($"Take a seat while you serve the {RealmWord(ch.Faction)}, or carry {ch.Name}'s claim in council", null),
         "seat" => ($"Take {(ch.WantOn >= 0 && ch.WantOn < S.Settlements.Count ? S.Settlements[ch.WantOn].Name : "the old seat")} back for {HouseOf(ch)?.Name ?? "his house"}, or carry the claim in council", ch.WantOn >= 0 && ch.WantOn < S.Settlements.Count ? S.Settlements[ch.WantOn].Pos : null),
         "marshal" => ($"Win the council's votes for {ch.Name} as marshal", null),
+        "office" => ($"Speak for {ch.Name} when the ruler next grants an office", null),
         "revenge" => ($"Beat {HouseById(ch.WantOn)?.Name ?? "the enemy house"} in the field", PlaceOfHouse(ch.WantOn)),
         "peace" => ($"Win the {RealmWord(ch.Faction)} their peace", null),
         "wealth" => ($"Fill {ch.Name}'s coffers ({CofferCrowns} crowns)", PartyOfChar(ch)?.Pos),
@@ -96,6 +99,7 @@ public sealed partial class Campaign
         if (SeatsOf(ch) == 0) options.Add(("fief", -1, Is("Ambitious") || Is("Greedy") ? 2 : 0.6f));
         if (Is("Ambitious") && MarshalOf(ch.Faction) != ch) options.Add(("marshal", -1, 1));
         if (Is("Greedy")) options.Add(("wealth", -1, 1.5f));
+        if ((Is("Ambitious") || Is("Greedy")) && OfficeOf(ch) == null && RulerOf(ch.Faction) != ch) options.Add(("office", -1, 0.8f)); // a chair at court (Offices.cs)
         if (ch.Children.Select(CharacterById).FirstOrDefault(k => k is { Dead: false, Female: true, Spouse: < 0 } && k.Age >= 16) is Character d) options.Add(("match", d.Id, 1.2f));
         if (atWar && (Is("Reckless") || Is("Ambitious"))) options.Add(("glory", -1, 1));
         if (Holdouts.FirstOrDefault(m => !m.Down && Map.ProvinceAt(m.Pos) is Province pr && S.Provinces[pr.Id].Faction == ch.Faction) is Party lair) options.Add(("monster", lair.Id, 1));

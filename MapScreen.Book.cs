@@ -69,9 +69,9 @@ partial class MapScreen
     /// The captain's own pages, as a row under the book's tabs.
     void CaptainPages(Rectangle r)
     {
-        var pages = new[] { "THE SHEET", "CAREER", "THE LEGEND", "ORDERS", "PEERAGE" };
+        var pages = new[] { "THE SHEET", "CAREER", "THE LEGEND", "ORDERS", "PEERAGE", "COURT" };
         int now = panel == PanelKind.Skills ? 0 : realmTab;
-        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), r.Y + ui.U(8), ui.U(650), ui.U(22)), pages, now);
+        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), r.Y + ui.U(8), ui.U(760), ui.U(22)), pages, now);
         if (pick < 0 || pick == now) return;
         if (pick == 0) panel = PanelKind.Skills; else { realmTab = pick; panel = PanelKind.Realm; }
         note = "";
