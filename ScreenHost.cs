@@ -13,6 +13,8 @@ sealed partial class ScreenHost : Game
     public PixelFont Font = null!;
     public Shading? Shading;
     public MeshKit3D? MeshKit;
+    // Read on a worker while the window opens (no GPU calls in it).
+    readonly Task<MeshKit3D?> meshes = Task.Run(MeshKit3D.TryLoad);
     public readonly Controls Ctl = Controls.Load();
     GpuReport? gpuReport;
     // LOW (flat sprites) is only the fallback for a card that cannot run the shaders, never a saved choice.
@@ -166,7 +168,7 @@ sealed partial class ScreenHost : Game
         string? shaderError = null;
         try { Shading = new Shading(GraphicsDevice); }
         catch (Exception e) { Console.WriteLine("shaders unavailable: " + e.Message); Quality = Quality.Low; shaderError = e.Message; }
-        MeshKit = MeshKit3D.TryLoad();
+        MeshKit = meshes.GetAwaiter().GetResult();
         if (Shading != null && MeshKit != null) Portrait3D.Now = new(GraphicsDevice, Shading, MeshKit, () => Quality != Quality.Low);
         if (Environment.GetEnvironmentVariable("IRONFIELD_TROOPS") is { Length: > 0 } troopDir)
         {
@@ -780,7 +782,7 @@ sealed partial class ScreenHost : Game
     /// The camp's shots (IRONFIELD_CAMP_ONLY): named men in four companies, then each hour and mood, then a man's page.
     void CampShots(Campaign c)
     {
-        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("binding-0", 11, null, false), ("binding-1", 11, null, false), ("binding-2", 11, null, false), ("binding-3", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("end", 11, null, false) };
+        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("peerage-landless", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("binding-0", 11, null, false), ("binding-1", 11, null, false), ("binding-2", 11, null, false), ("binding-3", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("end", 11, null, false) };
         if (Environment.GetEnvironmentVariable("IRONFIELD_BANNER_ONLY") == "1") // the workshop, a drawer each (docs/pre-demo/BANNERS.md)
             steps = new[] { "layers", "shapes", "paint", "cloth", "hem", "finial", "presets", "company", "taken" }.Select(n => ("banner-" + n, 11, (bool?)null, false)).Append(("party", 11, null, false)).ToArray();
         if (campShot >= steps.Length) { Exit(); return; }
@@ -810,6 +812,15 @@ sealed partial class ScreenHost : Game
             map.Stage("household");
         }
         else if (name == "cairn-event") { c.S.Event = new PendingEvent { Id = "cairn_visit", Company = c.S.Cairns[^1].Company, Cairn = c.S.Cairns[^1].Id }; map.Stage("event"); }
+        else if (name == "peerage-landless") // a sworn knight with no land: the road to banneret and baronet, and a house driven out
+        {
+            if (c.Captain.Contract < 0) c.Captain.Contract = 0;
+            c.Captain.Fealty = true; c.Captain.Peerage = (int)Peer.Knight; c.Captain.Renown = 300; c.S.Gold = 4000;
+            if (c.RulerOf(c.Captain.Contract) is Character ruler) ruler.Opinion[c.Me.Id] = 40;
+            foreach (var h in c.S.Houses.Where(h => !h.Extinct && h.Seat >= 0 && h.Faction == c.Captain.Contract).Take(2)) if (c.SeatPlace(h) is Settlement s0) { s0.Faction = (h.Faction + 1) % c.S.Factions.Count; s0.Owner = -1; }
+            c.SeatsWeeklyForTest();
+            map.Stage("peerage");
+        }
         else if (name is "career" or "peerage") // the titles (docs/PEERAGE.md): a baron with the land and the name to be a count
         {
             if (c.Captain.Contract < 0) c.Captain.Contract = 0;

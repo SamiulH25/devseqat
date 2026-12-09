@@ -675,6 +675,7 @@ public sealed partial class Campaign
         TraitsWeekly();
         GuardWeekly();
         PeersWeekly();
+        StationsWeekly(); // a landless honour's pension (Stations.cs)
         SeatsWeekly(); // houses driven from their old seats, and restored (Seats.cs)
         BuildWeekly(); // before wages: lords' pay takes a share of the chest down to its floor
         foreach (var p in S.Parties.Where(p => !Outlaw(p) && !p.Down))

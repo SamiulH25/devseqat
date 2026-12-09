@@ -103,4 +103,56 @@ public static partial class SelfTest
         c.SeatsWeeklyForTest();
         Check(house.Lost == 0 && c.HoldsSeat(house), "the house is restored when it holds its seat again");
     }
+
+    /// Landless honours (NH3): a sworn knight may be made banneret, then baronet, for renown, regard and crowns and no land; each brings men and
+    /// a pension, a baronet may knight companions; the words are each people's, the order grants none; a landed title outranks them; lords with
+    /// no seat are styled by them, a house driven from its seat as baronets.
+    static void LandlessHonours()
+    {
+        var c = Campaign.New(7305);
+        int mine = c.Captain.Contract = 0;
+        Check(c.CannotSeekStation() == "SWEAR FEALTY FIRST" && c.MyStation == Landless.None, "an unsworn captain has none");
+        c.Captain.Fealty = true;
+        c.Captain.Peerage = (int)Peer.Knight;
+        var ruler = c.RulerOf(mine)!;
+        ruler.Opinion[c.Me.Id] = 90;
+        c.Captain.Renown = 100;
+        c.S.Gold = 10000;
+        Check(c.CannotSeekStation() is string poor && poor.Contains("RENOWN"), "banneret asks renown");
+        c.Captain.Renown = 400;
+        int menBefore = Campaign.TitleMen(c.Captain), gold = (int)c.S.Gold;
+        Check(c.SeekStation() == null && c.MyStation == Landless.Banneret && c.S.Gold == gold - Campaign.Stations[0].Fee, "made banneret");
+        Check(c.MyStyle == c.StationWord(mine, Landless.Banneret) && c.MyStyle != "", "styled as a banneret");
+        Check(Campaign.TitleMen(c.Captain) == menBefore + Campaign.Stations[0].Men, "a banneret leads more men");
+        float purse = c.S.Gold;
+        c.SeatsWeeklyForTest(); c.StationsWeeklyForTest();
+        Check(c.S.Gold == purse + Campaign.Stations[0].Pension, "a banneret draws a pension");
+        var k = new Character { Id = c.S.NextId++, Kind = "companion", Name = "Aldith Marsh", Female = true, Culture = "common", PartyId = c.Player.Id, Bond = 40, Ambition = "wealth" };
+        c.S.Characters.Add(k);
+        Check(c.CannotDub(k) != null, "a banneret may not knight companions");
+        Check(c.SeekStation() == null && c.MyStation == Landless.Baronet, "then baronet");
+        Check(c.CannotDub(k) is not string noDub || !noDub.Contains("FOR A"), "a baronet may knight companions: " + c.CannotDub(k));
+        Check(c.CannotSeekStation() == "NO HIGHER LANDLESS HONOUR" && c.NextStation == null, "baronet is the top of the landless road");
+        Check(c.KnightPrice == Campaign.KnightCost / 2, "a baronet arms new knights at half price");
+        Check(Campaign.TitleMen(c.Captain) == menBefore + Campaign.Stations[1].Men, "a baronet leads more still");
+        // A landed baron outranks it.
+        c.Captain.Peerage = (int)Peer.Baron;
+        Check(c.CannotSeekStation() == "A LANDED TITLE OUTRANKS IT" && c.MyStyle == c.PeerWord(mine, Peer.Baron), "a baron is a baron");
+        // The order grants none.
+        int order = Enumerable.Range(0, c.S.DataRealms).FirstOrDefault(f => Factions.PeopleOf(Factions.CultureOf(f)) == "order", -1);
+        if (order >= 0) Check(!c.GrantsStations(order), "Tarn grants no landless honours");
+        // Lords without land: a driven-out house is baronets.
+        var house = c.S.Houses.First(h => !h.Extinct && h.Seat >= 0 && c.Members(h).Any(m => m.Kind == "lord" && c.PartyById(m.PartyId) != null && c.GrantsStations(m.Faction)));
+        var lord = c.Members(house).First(m => m.Kind == "lord" && c.PartyById(m.PartyId) != null && c.GrantsStations(m.Faction));
+        foreach (var t in c.S.Settlements.Where(t => t.Owner == lord.PartyId)) t.Owner = -1;
+        lord.Peerage = (int)Peer.Knight;
+        var seat = c.SeatPlace(house)!;
+        int realm = seat.Faction;
+        seat.Faction = (realm + 1) % c.S.Factions.Count;
+        Check(c.StationOf(lord) == Landless.Baronet && c.StyleOf(lord) == c.StationWord(lord.Faction, Landless.Baronet, lord.Female), "a house driven from its seat is baronets");
+        // The honour is saved.
+        c.Captain.Peerage = (int)Peer.Knight;
+        var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
+        Check(back.MyStation == Landless.Baronet, "a landless honour is saved");
+    }
 }

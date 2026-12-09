@@ -77,7 +77,7 @@ public partial class Campaign
 
     public const int KnightingBattles = 6, KnightCost = 350;
     /// A baron or higher arms new knights from his own halls: half the cost.
-    public int KnightPrice => MyPeer >= Peer.Baron ? KnightCost / 2 : KnightCost;
+    public int KnightPrice => MyPeer >= Peer.Baron || MyStation >= Landless.Baronet ? KnightCost / 2 : KnightCost;
     public const float KnightRenown = 120;
 
     /// The noble upgrade a named commoner can be knighted into (ignores the common->noble stock gate, keeps culture/barracks/order gates).

@@ -583,6 +583,8 @@ public sealed class CaptainState
     public bool Fealty;
     /// Your noble title while sworn (an int of `Peer`), and when its powers may be used again (campaign hours; Peerage.cs).
     public int Peerage;
+    /// Your landless honour (a `Station`: 0 none, 1 banneret, 2 baronet), kept while sworn (Campaign/Stations.cs).
+    public int Station;
     public float LevyAt, CourtAt, BannersAt;
     public float ContractSince;
     public int BestRank;

@@ -45,12 +45,12 @@ public sealed partial class Campaign
 
     /// Your title now: the crown if you rule, what your ruler granted while you are sworn, else none.
     public Peer MyPeer => Rank == Rank.King ? Peer.Crown : Captain.Fealty ? (Peer)Math.Max((int)Peer.Knight, Captain.Peerage) : Peer.None;
-    public string MyStyle => PeerWord(Captain.Contract, MyPeer, Captain.Female);
+    public string MyStyle => MyPeer == Peer.Knight && MyStation != Landless.None ? StationWord(Captain.Contract, MyStation, Captain.Female) : PeerWord(Captain.Contract, MyPeer, Captain.Female);
 
     /// A lord's title: the crown for a ruler, else what he has been raised to (a knight at least).
     public Peer PeerOf(Character c) => c == Me ? MyPeer : c.Kind is not "lord" ? Peer.None
         : c.Faction >= 0 && c.Faction < S.Factions.Count && S.Factions[c.Faction].Ruler == c.Id ? Peer.Crown : (Peer)Math.Clamp(c.Peerage, (int)Peer.Knight, (int)Peer.Duke);
-    public string StyleOf(Character c) => PeerWord(c == Me ? Captain.Contract : c.Faction, PeerOf(c), c == Me ? Captain.Female : c.Female);
+    public string StyleOf(Character c) => c != Me && PeerOf(c) == Peer.Knight && StationOf(c) is var st && st != Landless.None ? StationWord(c.Faction, st, c.Female) : PeerWord(c == Me ? Captain.Contract : c.Faction, PeerOf(c), c == Me ? Captain.Female : c.Female);
 
     /// A rank's name as your realm says it: a vassal and a lord read as their titles.
     public string RankTitle(Rank r) => r switch
@@ -70,7 +70,7 @@ public sealed partial class Campaign
     float TitleTax => MyPeer switch { Peer.Baron => 1.1f, Peer.Count => 1.2f, Peer.Duke or Peer.Crown => 1.3f, _ => 1 };
 
     /// Men (before the army scale) a title adds to the limit.
-    public static int TitleMen(CaptainState c) => c.BestRank >= (int)Rank.King ? 20 : !c.Fealty ? 0 : (Peer)c.Peerage switch { Peer.Baron => 5, Peer.Count => 10, Peer.Duke => 20, _ => 0 };
+    public static int TitleMen(CaptainState c) => c.BestRank >= (int)Rank.King ? 20 : !c.Fealty ? 0 : (Peer)c.Peerage switch { Peer.Baron => 5, Peer.Count => 10, Peer.Duke => 20, _ => StationMen(c) };
 
     /// Once on load and on a new world: lords take the title their seats are worth, and a sworn captain from before titles
     /// keeps the powers he had.
@@ -158,7 +158,7 @@ public sealed partial class Campaign
 
     /// Why this companion cannot be knighted now (baron and up); null if you can.
     public string? CannotDub(Character k) => k.Kind != "companion" || k.Dead ? "NOT A COMPANION" : k.Knighted ? "A KNIGHT ALREADY"
-        : MyPeer < Peer.Baron ? Needs(Peer.Baron) : !Fit(k) ? "NOT FIT FOR IT NOW"
+        : MyPeer < Peer.Baron && MyStation < Landless.Baronet ? Needs(Peer.Baron) : !Fit(k) ? "NOT FIT FOR IT NOW"
         : k.Bond < DubBond && !(k.Ambition == "knighthood" && k.AmbitionTold == 1) ? "YOU HARDLY KNOW EACH OTHER YET"
         : S.Gold < DubCost ? $"THE ARMS COST {DubCost} CROWNS" : null;
 

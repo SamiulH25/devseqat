@@ -28,6 +28,8 @@ partial class MapScreen
             ui.Rect(box, mine ? Style.Accent * 0.18f : Color.White * 0.04f);
             var here = folk.Where(c => C.PeerOf(c) == p).OrderBy(c => c == C.Me ? 0 : 1).ThenBy(c => c.Id).ToList();
             ui.Text(C.PeerWord(f, p, p == Peer.Crown && here.Count > 0 && (here[0] == C.Me ? C.Captain.Female : here[0].Female)).ToUpperInvariant(), box.X + ui.U(10), box.Y + ui.U(8), mine ? Style.Accent : Style.Text, 2);
+            if (p == Peer.Knight && C.GrantsStations(f)) // the landless honours that wait below a seat (Stations.cs)
+                ui.Text($"WITHOUT LAND: {C.StationWord(f, Landless.Banneret).ToUpperInvariant()}, {C.StationWord(f, Landless.Baronet).ToUpperInvariant()}", box.X + ui.U(10), box.Y + ui.U(22), Style.Dim, 1);
             int fs = ui.U(48), x = box.X + ui.U(10), y = box.Bottom - fs - ui.U(8);
             int room = (box.Width - ui.U(20)) / (fs + ui.U(6));
             ui.TextR(here.Count == 0 ? "NONE" : $"{here.Count}", box.Right - ui.U(10), box.Y + ui.U(10), Style.Dim, 1);
@@ -64,6 +66,17 @@ partial class MapScreen
             if (no != null) foreach (var l in ui.Wrap(no, a.Width, 1)) { ui.Text(l, a.X, y, Style.Warn, 1); y += ui.U(12); }
         }
         else if (C.MyPeer != Peer.None) { ui.Text(C.CannotSeekTitle() ?? "", a.X, y, Style.Dim, 1); y += ui.U(14); }
+        // A landless honour on the way: banneret, then baronet (Stations.cs); a baron with a seat has outgrown them.
+        if (C.NextStation is StationDef st)
+        {
+            y += ui.U(4);
+            string word = C.StationWord(C.Captain.Contract, st.Rank, C.Captain.Female).ToUpperInvariant();
+            string? noLand = C.CannotSeekStation();
+            foreach (var l in ui.Wrap($"WITHOUT LAND, {word}: {st.Opens}", a.Width, 1)) { ui.Text(l, a.X, y, Style.Dim, 1); y += ui.U(12); }
+            if (ui.Button(new Rectangle(a.X, y + ui.U(2), a.Width, ui.U(28)), $"ASK TO BE MADE {word}", noLand == null, $"{st.Fee} CROWNS")) note = C.SeekStation() ?? "";
+            y += ui.U(34);
+            if (noLand != null) foreach (var l in ui.Wrap(noLand, a.Width, 1)) { ui.Text(l, a.X, y, Style.Warn, 1); y += ui.U(12); }
+        }
         y += ui.U(8);
         ui.Text("YOUR POWERS", a.X, y, Kit.Gilt, 1);
         y += ui.U(14);
