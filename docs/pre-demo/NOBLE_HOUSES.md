@@ -26,11 +26,11 @@ other gaps such as the noble troop tiers.
 6. **Lords' retinues are one shape**: `CampaignAI` adds a noble company at 45% of a cap for every high-tier lord, whatever his house, people, title or want.
 7. **Nobles have no social weight**: they serve any captain, never refuse, never demand precedence, ransom or a hearing. "Noble birth" gates promotion but never changes how nobles behave in your company.
 
-## Decisions to take with the owner (before NH1)
+## Decisions taken with the owner (2026-12-09)
 
 - **Peoples differ: decided 2026-12-09** (owner). One engine, a row a people in `Data/nobility.json`; see "How each people's nobility works" below. Open: the table's details.
 - **Heirs: decided 2026-12-09** (owner): the player gets a house and heirs who play on; see "Your house" below and phase NH8.
-- **Scope of intrigue.** Plots can be the player's main loop or a layer of the existing loop. Proposal: a layer; the player can ignore it and be hurt by it, or play it.
+- **Scope of intrigue: decided 2026-12-09** (owner): a layer, not the main loop. The player can ignore it and still be hurt by it, or play it for gain. Consequences: plots, secrets and claims run on their own dice (own `Rng` stream, like `Rng.Kin`); every plot against the player shows hints and a way to stop it before it breaks; nothing in the career, win rule or realm council *requires* intrigue; the realm screen shows the court as rumours and a spymaster's report, not a mandatory menu. Open questions above are all settled; the plan is ready to build from NH0.
 
 ## How each people's nobility works (decided in principle 2026-12-09, after docs/LORE.md "Houses, Dukedoms & How Each Realm Is Ruled")
 
