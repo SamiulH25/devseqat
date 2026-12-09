@@ -24,13 +24,15 @@ public sealed class CaptainMaking
     /// The painted face (CaptainLook numbers) and the charge on your banner (an `Emblem`).
     public int Cut, Beard = 1, Eye, Brow = 1, Nose = 1, Jaw = 1, Scar, Arms = (int)Emblem.Chevron, BannerField = -1, BannerTrim = -1;
     public int BannerDivision, BannerField2 = -1, BannerBorder, BannerCut;
+    /// The body's sliders (0..1, 0.5 = your people's average): height, frame and weight (`Physique.FromSliders`).
+    public float Height = 0.5f, Breadth = 0.5f, Heft = 0.5f;
     /// The banner designed in the workshop (null: the realm's own).
     public BannerDesign? Design;
     /// The battle head's style from the cut and beard: 0 clean, 1 full beard, 2 moustache, 3 bald and bearded.
     public int Style => Beard == 0 ? 0 : Cut == 4 ? 3 : Beard == 2 ? 2 : 1;
     /// The face as Variety numbers it (skin x hair x style), painted once in the atlas.
     public int Visage => Skin + Variety.Skins.Length * (Hair + Variety.Hairs.Length * Style);
-    public CaptainLook Look => new() { Cut = Cut, Beard = Beard, Eye = Eye, Brow = Brow, Nose = Nose, Jaw = Jaw, Scar = Scar };
+    public CaptainLook Look => new() { Cut = Cut, Beard = Beard, Eye = Eye, Brow = Brow, Nose = Nose, Jaw = Jaw, Scar = Scar, Height = Height, Breadth = Breadth, Heft = Heft };
 }
 
 /// The captain's origins: data, checks and the parts of a making that shape the captain alone (headless).

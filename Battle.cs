@@ -387,7 +387,9 @@ public sealed partial class Battle
         // A companion fights at the head of his company as a hero (CAMPAIGN_OVERHAUL.md 3.3): the captain's kit, the AI's hands.
         if (company is { Hero.Length: > 0 })
         {
-            var h = Spawn(Troops.Get("captain"), team, s, s.Slot(0, n));
+            var ht = Troops.Get("captain").Clone();
+            ht.Look = ht.Look with { Build = Physique.Born(Physique.PeopleOf(type), Rng.Mix(Squads.Count, company.Id, 29)).Pack() };
+            var h = Spawn(ht, team, s, s.Slot(0, n));
             h.Hero = true;
             h.Morale = company.Morale + 10;
             h.Face(front);
@@ -632,7 +634,7 @@ public sealed partial class Battle
         u.WindupDuration = u.ActionTimer;
         u.Target = target;
         if (u.Type.SidearmDamage > 0 && !u.IsPlayer) u.SidearmUntil = Time + u.ActionTimer + 1.5f; // the knife comes out (drawn by the puppets)
-        u.Swing = u.Type.ThrustOnly || IsLance(u) ? AttackDir.Thrust : forcedDir ?? (u.Type.Tier >= 3 && !u.Type.Look.Beast && !u.Type.Huge ? SmartSwingDir(u, target) : StyleSwing(u) ?? RandomSwing(u));
+        u.Swing = u.Type.ThrustOnly || IsLance(u) ? AttackDir.Thrust : forcedDir ?? (FightTier(u) >= 3 && !u.Type.Look.Beast && !u.Type.Huge ? SmartSwingDir(u, target) : StyleSwing(u) ?? RandomSwing(u));
         u.ClearHits();
         u.Morphed = false;
         u.Bounced = false;

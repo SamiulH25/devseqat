@@ -303,7 +303,7 @@ sealed partial class Hud
     {
         if (!B.Player.Active || Opponent() is not Unit u) return;
         var vp = new Viewport(0, 0, W, H);
-        float headY = (FirstPerson ? (u.Mounted ? 2.55f : 1.75f) : (u.Mounted ? 2.85f : 2.02f)) * u.Type.Size;
+        float headY = (FirstPerson ? (u.Mounted ? 2.55f : 1.75f) : (u.Mounted ? 2.85f : 2.02f)) * Physique.DrawnSize(u, Variety.Of(u));
         var v = vp.Project(new Vector3(u.Pos.X, B.Terrain.Height(u.Pos) + headY, u.Pos.Y), Proj, View, Matrix.Identity);
         if (v.Z is <= 0 or >= 1) return;
         bool elite = u.IsLeader || u.Hero;

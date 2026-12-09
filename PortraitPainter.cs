@@ -42,7 +42,7 @@ public static class PortraitPainter
         if (charge == Emblem.None) charge = Emblem.Fess;
         int mood = ch.Kind == "captain" ? 0 : MoodOf(c.OpinionOfYou(ch));
         if (ch.Kind == "captain" && c.Captain.Likeness is { } l) // the face chosen in the creator, and your arms behind it
-            return Captain(seed, skin, hair, l, c.Captain.Arms >= 0 ? (Emblem)c.Captain.Arms : charge, ch.Age, palette) with { Scar = Math.Max(l.Scar, scar) };
+            return Captain(seed, skin, hair, l, c.Captain.Arms >= 0 ? (Emblem)c.Captain.Arms : charge, ch.Age, palette, female) with { Scar = Math.Max(l.Scar, scar) };
         return new Face(seed, skin, hair, cut, beard, (int)(H(6) * EyeColours.Length) % EyeColours.Length, (int)(H(7) * 3) % 3, (int)(H(8) * 3) % 3,
             (int)(H(10) * 3) % 3, female, ch.Age, scar, dress, ruler, mood, palette, charge, house?.Field ?? 0);
     }
@@ -75,8 +75,8 @@ public static class PortraitPainter
     public static int CohesionMood(float cohesion) => cohesion >= 18 ? 0 : cohesion >= 7 ? 1 : 2;
 
     /// The captain as chosen in the creator: the face on the realm's colours (or gold for a free company) with your charge.
-    public static Face Captain(int seed, int skin, int hair, CaptainLook l, Emblem arms, int age, int palette = 2) =>
-        new(seed, skin, hair, l.Cut, l.Beard, l.Eye, l.Brow, l.Nose, l.Jaw, false, age, l.Scar, 2, false, 0, palette, arms == Emblem.None ? Emblem.Fess : arms, 0);
+    public static Face Captain(int seed, int skin, int hair, CaptainLook l, Emblem arms, int age, int palette = 2, bool female = false) =>
+        new(seed, skin, hair, l.Cut, l.Beard, l.Eye, l.Brow, l.Nose, l.Jaw, female, age, l.Scar, 2, false, 0, palette, arms == Emblem.None ? Emblem.Fess : arms, 0);
 
     /// The creator's preview of a making.
     public static Face Of(CaptainMaking m) => Captain(7932, m.Skin, m.Hair, m.Look, (Emblem)m.Arms, Origins.Age(m),

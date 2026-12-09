@@ -28,11 +28,15 @@ public partial class Battle
     internal static bool IsSwordAndShield(Unit a) => a.Type.HasShield
         && Weapons.Of(a.Type.Look.Weapon).Has("shieldsword");
 
+    /// The tier a man fights at: his troop's, or for a leader (the captain troop, tier 0: you, an enemy captain, a lord) one read
+    /// from his Arms, so a lord with Arms 50 guards, parries and feints as a tier IV man (Arms 5 -> I, 35 -> III, 80 -> VI).
+    internal static int FightTier(Unit u) => u.Type.Tier > 0 ? u.Type.Tier : Math.Clamp(1 + (int)(u.Type.Skills.Arms / 15), 1, Troops.MaxTier);
+
     /// CR3: Skill factor (0..1) from troop tier and squad drill governing guard-switch speed, parry window and stamina recovery.
-    internal static float GuardSkill(Unit u) => Math.Clamp((u.Type.Tier - 1) / 5f * 0.65f + (u.Squad?.Drill ?? 0.45f) * 0.35f, 0f, 1f);
+    internal static float GuardSkill(Unit u) => Math.Clamp((FightTier(u) - 1) / 5f * 0.65f + (u.Squad?.Drill ?? 0.45f) * 0.35f, 0f, 1f);
 
     /// CR3: Update an AI fighter's explicit GuardDir toward an incoming threat at tier/drill-scaled reaction speed.
-    internal void UpdateGuardDir(Unit u, Unit? threat, float dt)
+    internal void UpdateGuardDir(Unit u, Unit? threat, float dt, bool raise = true)
     {
         if (u.GuardSwitchCd > 0) u.GuardSwitchCd = MathF.Max(0, u.GuardSwitchCd - dt);
         if (threat == null || !threat.Active || u.Type.Look.Beast || u.Type.Huge || u.Type.BlockChance <= 0) return;
@@ -50,8 +54,8 @@ public partial class Battle
             u.GuardSwitchCd = MathHelper.Lerp(0.82f, 0.16f, skill);
         }
         // Trained troops raise active guard against an incoming windup when not swinging.
-        if (u.Action == UnitAction.None && u.Stamina > 18f && threat.Action == UnitAction.Windup
-            && (u.Type.Tier >= 3 || (u.Type.HasShield && u.Type.Tier >= 2))
+        if (raise && u.Action == UnitAction.None && u.Stamina > 18f && threat.Action == UnitAction.Windup
+            && (FightTier(u) >= 3 || (u.Type.HasShield && FightTier(u) >= 2))
             && u.GuardDir == want && u.GuardSwitchCd <= MathHelper.Lerp(0.55f, 0.16f, skill))
         {
             u.Action = UnitAction.Block;
@@ -122,12 +126,14 @@ public partial class Battle
     /// The pause a man takes between blows, set by his Arms: a levy (Arms 14) about 1.9 s, a tier IV man (55) about 1.5 s, a
     /// tier VI veteran (85) about 1.2 s; each man a little quicker or slower than his fellows (his grit), a named veteran quicker.
     /// The random part keeps a line from swinging as one. Creatures, riders, heroes and men fighting a creature keep the old short beat.
-    public const float PauseBase = 1.8f, PausePerArms = 0.01f, PauseMin = 0.8f, PauseSpread = 0.4f;
+    public const float DuelPause = 0.5f, PauseBase = 1.8f, PausePerArms = 0.01f, PauseMin = 0.8f, PauseSpread = 0.4f;
     internal float SwingPause(Unit u)
     {
         if (u.Type.Wild || u.Mounted || u.Hero || u.Target is { Type.Wild: true }) return rng.NextSingle() * 0.45f; // no man holds back against a beast
         float arms = u.Type.Skills.Arms * (0.85f + 0.3f * GritOf(u.Index)) * (1 + u.VeteranBonus * 2);
-        return Math.Clamp(PauseBase - arms * PausePerArms, PauseMin, PauseBase) + rng.NextSingle() * PauseSpread;
+        float pause = Math.Clamp(PauseBase - arms * PausePerArms, PauseMin, PauseBase) + rng.NextSingle() * PauseSpread;
+        // Man to man (a duel, or alone at one foe): the breath meant to pace a line would leave him idle most of the fight.
+        return Options.Duel || u.Ring is { Men.Count: 1 } r && r.Foe == u.Target && (r.Foe.IsLeader || r.Foe.Hero) ? pause * DuelPause : pause;
     }
 
     void TickActive(Unit a, float prevProg, float curProg)
@@ -573,7 +579,7 @@ public partial class Battle
                     // Timed Parry: matching GuardDir freshly raised triggers a free parry + riposte opening!
                     float aiParryWin = 0.16f + 0.18f * skill;
                     if (matched && t.Action == UnitAction.Block && !lance && !a.Type.Huge && !auraCut
-                        && Time - t.BlockStart <= aiParryWin && t.Type.Tier >= 3)
+                        && Time - t.BlockStart <= aiParryWin && FightTier(t) >= 3)
                     {
                         t.Stamina = MathF.Max(0, t.Stamina - 2f);
                         t.RiposteReady = true;

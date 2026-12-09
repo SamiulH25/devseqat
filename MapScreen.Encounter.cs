@@ -96,7 +96,7 @@ partial class MapScreen
             var ct = Rules.CaptainType(C.Captain);
             var cap = new Unit
             {
-                Index = index++, Type = ct, Palette = C.PlayerPalette, Hp = ct.MaxHp, Pos = new Vector2(-1.7f, 12.5f), EnemyDist = float.MaxValue,
+                Index = index++, IsPlayer = true, Type = ct, Palette = C.PlayerPalette, Hp = ct.MaxHp, Pos = new Vector2(-1.7f, 12.5f), EnemyDist = float.MaxValue,
                 Facing = 0.6f, ViewFacing = 0.6f, Heading = 0.6f, ViewHeading = 0.6f,
             };
             if (ct.Mount != null) { cap.Horse = ct.Mount; cap.HorseHp = ct.Mount.Hp; }
@@ -108,7 +108,7 @@ partial class MapScreen
             float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue;
             foreach (var u in b.Men)
             {
-                float top = u.Mounted ? 2.7f : 2f;
+                float top = u.Mounted ? 2.7f : 2f * Physique.DrawnSize(u, u.Type.Look);
                 var st = ActiveEncStage!;
                 var f = st.Project(new Vector3(u.Pos.X, 0, u.Pos.Y)); var hd = st.Project(new Vector3(u.Pos.X, top, u.Pos.Y));
                 float hw = st.PerMetre(u.Pos.Y) * (u.Mounted ? 1.2f : 0.45f);

@@ -362,7 +362,7 @@ partial class MapScreen
             if (mm == m)
             {
                 var feet = campStage!.Project(new Vector3(u.Pos.X, 0, u.Pos.Y));
-                var head = campStage.Project(new Vector3(u.Pos.X, 2.0f * Variety.Stature(u), u.Pos.Y));
+                var head = campStage.Project(new Vector3(u.Pos.X, 2.0f * Physique.DrawnSize(u, u.Type.Look), u.Pos.Y));
                 int w = (int)(campStage.PerMetre(u.Pos.Y) * 0.7f);
                 return new Rectangle((int)feet.X - w / 2, (int)head.Y - ui.U(20), w, (int)(feet.Y - head.Y) + ui.U(20));
             }

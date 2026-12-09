@@ -27,7 +27,8 @@ partial class MapScreen
     {
         var t = Troops.Get(Factions.NobleFoot(ch.Culture)).Clone();
         t.Mount = null;
-        t.Look = HallLook(PortraitPainter.Of(C, ch), Factions.PeopleOf(ch.Culture), ch.Kind == "kin");
+        var painted = PortraitPainter.Of(C, ch);
+        t.Look = HallLook(painted, Factions.PeopleOf(ch.Culture), ch.Kind == "kin") with { Build = Physique.Born(ch.Culture, ch.Id * 7919 + 29, painted.Female).Pack() };
         var u = Standing(t, Style.PaletteOf(ch.Faction), pos, face, index, ch.Id);
         u.Hero = true; u.BareHanded = bare;
         u.RenderLook = t.Look; u.RenderLookFor = t; // exactly so: no man-to-man variety

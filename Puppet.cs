@@ -237,7 +237,7 @@ sealed partial class Puppet
         float lift = ground;
         if (u.Mounted && !u.Dead && u.Horse!.Beast) lift = ground + Warg(u, ground);
         else if (u.Mounted && !u.Dead) lift = ground + Horse(u.Pos, ground, u.ViewHeading, u.Anim, u.Speed, u.Coat, u.Horse!.Barding, true, Ease.Hash(u.Index));
-        float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1) * u.Type.Size * Scale * Variety.Stature(u);
+        float size = Scale * Physique.DrawnSize(u, look);
         float phase = Ease.Hash(u.Index);
         if (u.Dead) { Fallen(u, lift, size, phase); return; }
         if (Now > 0 && Now < u.WebbedUntil) WebOn(u, lift, size);                    // caught in a spider's web
@@ -255,6 +255,7 @@ sealed partial class Puppet
             lift += (MathF.Sin(a) * 0.7f - Saddle * (1 - MathF.Cos(a))) * Scale;
             leanBack = RearDeg * Rear * 0.8f;
         }
+        if (u.Mounted) lift += 0.68f * (Scale - size);
         Frame(at, u.ViewFacing, lift + (p.Bob - (u.Mounted ? 0 : Sink(p))) * size, size);
         Lean(p.LeanX, p.LeanZ - leanBack);
 

@@ -27,8 +27,6 @@ sealed partial class Puppet3D
         set => Lod = value <= 0 ? 1f : value == 1 ? 0.44f : 0.08f;
     }
     public float Scale = 1f;
-    /// How much bigger or smaller than a plain man this one is drawn; the first-person eye is set by the same.
-    public static float BuildOf(UnitType t, bool woman) => t.Size * (woman ? 0.955f : 1f) * (t.Bulk > 1 ? 1.1f : 1f); // a big man is drawn big
     /// Bypass per-soldier Variety randomization (used by showcase sheets to inspect exact Look meshes).
     public bool ExactLook;
     public bool FirstPerson;
@@ -51,14 +49,19 @@ sealed partial class Puppet3D
 
     const float RearDeg = 38f, Saddle = 0.62f, Shank = 0.41f, UpperArm = 0.305f, Forearm = 0.295f;
     // Heroic athletic humanoid proportions (slimmer tapered torso, longer legs, tighter shoulders, proportional head).
-    const float HipY = 0.82f, HipHalfX = 0.115f, WaistY = 0.90f;
-    const float TorsoScaleX = 0.84f, TorsoScaleY = 0.96f, TorsoScaleZ = 0.88f, TorsoLiftY = 0.16f;
+    const float HipY = 0.82f, WaistY = 0.90f;
+    const float TorsoScaleY = 0.96f, TorsoLiftY = 0.16f;
     const float HeadScale = 0.88f, HeadY = 1.595f, ShoulderY = 1.355f;
     /// Whether the body being drawn is a woman's: narrower shoulders, slighter limbs (her torso is its own mesh, Mesh3D.Women.cs).
     bool woman;
-    float ShoulderX => woman ? 0.184f : 0.208f;
-    float LegRadial => woman ? 0.78f : 0.86f;
-    float ArmRadial => woman ? 0.70f : 0.85f;
+    /// The body being drawn (`Physique`): breadth widens the shoulders, chest and hips; heft thickens the trunk and limbs.
+    Physique phys = Physique.Plain;
+    float ShoulderX => (woman ? 0.184f : 0.208f) * phys.Breadth;
+    float HipHalfX => 0.115f * MathF.Sqrt(phys.Breadth * phys.Heft);
+    float TorsoScaleX => 0.84f * phys.Breadth * (0.6f + 0.4f * phys.Heft);
+    float TorsoScaleZ => 0.88f * phys.Heft;
+    float LegRadial => (woman ? 0.78f : 0.86f) * (1 + (phys.Heft - 1) * 0.8f);
+    float ArmRadial => (woman ? 0.70f : 0.85f) * (1 + (phys.Heft - 1) * 0.8f);
     /// A bare head stands clear of the collar on its neck; a helm sits where its aventail and gorget expect it.
     static float HeadLift(MeshKit3D.LookMeshes lm) => lm.IsHumanFace && lm.Helm.Length == 0 ? lm.Woman ? 0.060f : 0.052f : 0f;
     static float HeadSize(MeshKit3D.LookMeshes lm) => HeadScale * (lm.IsHumanFace && lm.Helm.Length == 0 ? 1.07f : 1f);
@@ -475,7 +478,8 @@ sealed partial class Puppet3D
         if (!ShadowOnly) { UnitMatTable.Fill(palIdx, look.Visage, u.Coat, camel, tint, palCols, look.Face); UnitMatTable.Dress(u, tint, palCols); palDirty = true; }
 
         woman = look.Woman;
-        float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * Scale * Variety.Stature(u) * BuildOf(u.Type, woman);
+        phys = Physique.Of(u, look);
+        float size = Scale * Physique.DrawnSize(u, look);
 
         // Shadow-map silhouette proxy (ShadowOnly && Lod < 0.14): ~68 tris keeps sun shadow passes fast while visible units always show their real gear.
         if (ShadowOnly && Lod < 0.14f && !u.Dead)
@@ -1603,6 +1607,8 @@ sealed partial class Puppet3D
     void DrawRagdoll3D(Unit u, RagdollPool.Ragdoll rag, Look look, MeshKit3D.LookMeshes lm)
     {
         float s = rag.Size;
+        woman = look.Woman;
+        phys = Physique.Of(u, look);
         WorldFrame(Vector3.Zero, 1f);
 
         var j = rag.J;
@@ -2008,6 +2014,7 @@ sealed partial class Puppet3D
         WorldFrame(pos);
         EmitLocal(parts, Vector3.Zero, r, u, f);
     }
+
 
     public void DrawDeadHorse(DeadHorse h, float ground)
     {

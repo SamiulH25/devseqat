@@ -212,7 +212,7 @@ partial class MapScreen
         {
             var f = st.Project(new Vector3(u.Pos.X + 0.25f, 0, u.Pos.Y - 0.1f));
             float pm = st.PerMetre(u.Pos.Y) / px;
-            float rx = pm * (u.Mounted ? 1.25f : u.Type.Look.Beast ? 0.9f * u.Type.Size : 0.5f * MathF.Max(1, u.Type.Size)), ry = MathF.Max(1, rx * 0.32f);
+            float rx = pm * (u.Mounted ? 1.25f : u.Type.Look.Beast ? 0.9f * u.Type.Size : 0.5f * MathF.Max(0.85f, Physique.DrawnSize(u, u.Type.Look))), ry = MathF.Max(1, rx * 0.32f);
             int cx = (int)(f.X / px), cy = (int)(f.Y / px);
             for (int y = (int)(cy - ry); y <= cy + ry; y++)
                 for (int x = (int)(cx - rx); x <= cx + rx; x++)

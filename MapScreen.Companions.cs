@@ -31,7 +31,8 @@ partial class MapScreen
             var t = Troops.Get(id).Clone();
             t.Mount = null;
             var painted = PortraitPainter.Of(C, ch); // the face on their page
-            t.Look = t.Look with { Head = "none", Plume = false, Visage = painted.Skin + Variety.Skins.Length * painted.Hair, Features = Variety.PackFeatures(painted) };
+            t.Look = t.Look with { Head = "none", Plume = false, Visage = painted.Skin + Variety.Skins.Length * painted.Hair, Features = Variety.PackFeatures(painted),
+                Build = Physique.Born(ch.Culture != "" ? ch.Culture : t.Culture, ch.Id * 7919 + 29, painted.Female).Pack() };
             var pos = new Vector2((i - (here.Count - 1) / 2f) * 1.6f, 7.8f + (i % 2) * 0.4f);
             float face = MathHelper.PiOver2 + (i - (here.Count - 1) / 2f) * 0.12f; // toward you, turned in a little to each other
             campFolk.Add((new Unit
@@ -48,7 +49,7 @@ partial class MapScreen
         Character? over = null;
         foreach (var (u, ch) in campFolk)
         {
-            var head = campStage!.Project(new Vector3(u.Pos.X, 2.05f, u.Pos.Y));
+            var head = campStage!.Project(new Vector3(u.Pos.X, 2.05f * Physique.DrawnSize(u, u.Type.Look), u.Pos.Y));
             int fs = ui.U(26);
             var fb = new Rectangle((int)head.X - fs / 2, (int)head.Y - fs - ui.U(26), fs, fs);
             var box = FolkBox(ch);
@@ -68,7 +69,7 @@ partial class MapScreen
         if (over != null)
         {
             var (u, ch) = campFolk.First(f => f.Ch == over);
-            var head = campStage!.Project(new Vector3(u.Pos.X, 2.05f, u.Pos.Y));
+            var head = campStage!.Project(new Vector3(u.Pos.X, 2.05f * Physique.DrawnSize(u, u.Type.Look), u.Pos.Y));
             string name = ch.Name.ToUpperInvariant();
             string sub = ch.Word != ""
                 ? "WANTS A WORD WITH YOU"
@@ -127,7 +128,7 @@ partial class MapScreen
     {
         var u = campFolk.First(f => f.Ch == ch).U;
         var feet = campStage!.Project(new Vector3(u.Pos.X, 0, u.Pos.Y));
-        var head = campStage.Project(new Vector3(u.Pos.X, 2.05f, u.Pos.Y));
+        var head = campStage.Project(new Vector3(u.Pos.X, 2.05f * Physique.DrawnSize(u, u.Type.Look), u.Pos.Y));
         int w = (int)(campStage.PerMetre(u.Pos.Y) * 0.8f), top = (int)head.Y - ui.U(54);
         return new Rectangle((int)feet.X - w / 2, top, w, (int)feet.Y - top);
     }

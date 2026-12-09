@@ -592,7 +592,7 @@ partial class BattleScreen
 
         // Critically damped focus height (CR1/P3.1): eliminates terrain-ripple jitter while keeping 1:1 mouse-look responsiveness.
         // The eyes sit where this body's head is. Mounted, only the rider above the saddle (about 1.1 m) is bigger or smaller.
-        float build = Puppet3D.BuildOf(battle.Player.Type, battle.Player.Type.Look.Woman);
+        float build = Physique.DrawnSize(battle.Player, battle.Player.Type.Look);
         float inHead = mounted ? 2.52f + 1.1f * (build - 1) : 1.66f * build;
         float targetY = t.Height(p) + MathHelper.Lerp(mounted ? 2.42f : 1.65f, inHead, fpK);
         float targetShoulder = MathHelper.Lerp(0.48f, 0.68f, Math.Clamp(fieldDist - 2.4f, 0, 1)); // close in it is a duel camera

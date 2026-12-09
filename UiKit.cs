@@ -494,11 +494,11 @@ static partial class Kit
         if (ui.Clicked(r)) { on = !on; Ui.OnClick?.Invoke(); }
     }
 
-    /// A slider with a diamond knob; dragging is a click per frame while the button is held.
-    public static void Slider(this Ui ui, Rectangle r, string label, ref float v, bool held)
+    /// A slider with a diamond knob; dragging is a click per frame while the button is held. `value` reads it out (else a percentage).
+    public static void Slider(this Ui ui, Rectangle r, string label, ref float v, bool held, string? value = null)
     {
         ui.Text(label, r.X, r.Y, Style.Text, 1);
-        ui.TextR($"{(int)(v * 100)}%", r.Right, r.Y, Gilt, 1);
+        ui.TextR(value ?? $"{(int)(v * 100)}%", r.Right, r.Y, Gilt, 1);
         var track = new Rectangle(r.X, r.Y + ui.U(14), r.Width, ui.U(4));
         ui.Rect(track, Color.Black * 0.6f);
         ui.HGrad(new Rectangle(track.X, track.Y, (int)(track.Width * v), track.Height), GiltDark, Gilt);

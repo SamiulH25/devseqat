@@ -138,4 +138,40 @@ public static partial class SelfTest
         var plain = Campaign.New(77);
         Check(plain.Captain.Origin == "" && plain.Captain.Visage == -1 && plain.Me.Name == "You" && Rules.CaptainType(plain.Captain).Look.Visage == -1, "a campaign without the creator is the plain captain");
     }
+
+    /// Every man's body is his own, rolled from his people and his seed (the Skar a good head over the rest), and the same
+    /// man keeps it; the captain's sliders move his body about his people's average; a lord carries his; all survive packing.
+    static void Physiques()
+    {
+        string[] peoples = { "azure", "crimson", "northern", "southern", "steppe", "league", "order", "common" };
+        var mean = peoples.ToDictionary(p => p, p => Enumerable.Range(0, 400).Average(s => Physique.Born(p, s).Height));
+        float others = peoples.Where(p => p != "northern").Max(p => mean[p]);
+        Check(mean["northern"] > others * 1.12f, $"the Skar stand a good chunk over every other people ({mean["northern"]:0.000} vs {others:0.000})");
+        var azure = Enumerable.Range(0, 400).Select(s => Physique.Born("azure", s)).ToList();
+        Check(azure.Max(p => p.Height) - azure.Min(p => p.Height) > 0.12f && azure.Select(p => p.Heft).Distinct().Count() > 300 && azure.Select(p => p.Breadth).Distinct().Count() > 300,
+            "men of one people differ in height, frame and weight");
+        Check(Physique.Born("azure", 7) == Physique.Born("azure", 7) && Physique.Born("azure", 7, woman: true).Height < Physique.Born("azure", 7).Height, "a man keeps his body; a woman stands shorter");
+        var any = Physique.Born("northern", 3);
+        var back = Physique.Unpack(any.Pack());
+        Check(MathF.Abs(back.Height - any.Height) < 0.002f && MathF.Abs(back.Breadth - any.Breadth) < 0.002f && MathF.Abs(back.Heft - any.Heft) < 0.002f && Physique.Unpack(-1) == Physique.Plain, "a body survives packing");
+
+        int skar = Enumerable.Range(0, Factions.All.Count).First(f => Factions.CultureOf(f) == "northern");
+        int brevon = Enumerable.Range(0, Factions.All.Count).First(f => Factions.CultureOf(f) == "azure");
+        Physique Captain(int realm, float h = 0.5f, float b = 0.5f, float k = 0.5f) =>
+            Physique.Of(Rules.CaptainType(Origins.Preview(new CaptainMaking { Realm = realm, Height = h, Breadth = b, Heft = k })).Look);
+        Check(Captain(skar).Height > Captain(brevon).Height * 1.12f, "a Skar captain of average make stands well over a Brevon one");
+        Check(Captain(brevon, h: 0).Height < Captain(brevon).Height && Captain(brevon, h: 1).Height > Captain(brevon).Height, "the height slider moves the captain about his people's average");
+        Check(Captain(skar, h: 0).Height > Captain(brevon).Height, "even a short Skar is taller than an average Brevon");
+        Check(Captain(brevon, b: 1).Breadth > Captain(brevon).Breadth && Captain(brevon, k: 0).Heft < Captain(brevon).Heft, "the frame and weight sliders shape the body");
+        var c = Campaign.New(91, brevon, new CaptainMaking { Realm = brevon, Height = 0.9f, Heft = 0.2f });
+        var saved = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
+        Check(Physique.Of(Rules.CaptainType(saved.Captain).Look) == Physique.Of(Rules.CaptainType(c.Captain).Look) && saved.Captain.Likeness!.Height == 0.9f, "the captain's body survives a save");
+
+        var b = new Battle(5);
+        var men = b.Units.Where(u => u.Type.Look.Face == "man" && !u.IsPlayer).Take(60).ToList();
+        var bodies = men.Select(u => Physique.Of(u, Variety.Of(u))).ToList();
+        Check(bodies.Distinct().Count() > 40, "the men of a battle each have their own body");
+        Check(men.Select(u => Physique.Of(u, Variety.Of(u))).SequenceEqual(bodies), "a man's body holds from frame to frame");
+        Check(b.Units.Where(u => u.Type.Look.Face != "man").All(u => Physique.Of(u, u.Type.Look) == Physique.Plain), "creatures keep their own shape");
+    }
 }

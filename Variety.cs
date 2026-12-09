@@ -96,8 +96,6 @@ public static class Variety
         return byCode[code] = v;
     }
 
-    /// Drawn height, 0.95 to 1.05 of the troop's.
-    public static float Stature(Unit u) => u.IsPlayer ? 1 : (u.RenderStature >= 0 ? u.RenderStature : (u.RenderStature = 0.95f + 0.1f * Ease.Hash(Seed(u) * 31 + 5)));
 
     static string[] Kin(string[][] families, string item) => families.FirstOrDefault(f => f.Contains(item)) ?? Array.Empty<string>();
 
@@ -155,7 +153,7 @@ public static class Variety
     /// A painted face's features: what its figure in 3D is made from.
     public static int PackFeatures(Face f) => PackFeatures(f.Cut, f.Beard, f.Eye, f.Brow, f.Nose, f.Jaw, f.Scar, f.Female, f.Age, f.Crown, f.Mood);
 
-    public static int PackFeatures(CaptainLook l) => PackFeatures(l.Cut, l.Beard, l.Eye, l.Brow, l.Nose, l.Jaw, l.Scar);
+    public static int PackFeatures(CaptainLook l, bool female = false) => PackFeatures(l.Cut, l.Beard, l.Eye, l.Brow, l.Nose, l.Jaw, l.Scar, female);
 
     public static FaceFeatures UnpackFeatures(int code, int age = 26) => new(
         Cut: Math.Clamp(code & 7, 0, 4),

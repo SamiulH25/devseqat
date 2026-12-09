@@ -260,6 +260,42 @@ public static partial class SelfTest
     }
 
     /// M1: two companies side by side charge the two opposite them: nearly every blow lands on the company each was sent at.
+    /// The duel lock (BattleDuelLock.cs): front-rank men lock onto a foe and keep him, no more than `LockCap` on one man, the
+    /// ranks behind stay unlocked, and pulling the company out lets them go.
+    static void FrontRankDuels()
+    {
+        var b = Battle.Empty(45);
+        var a = b.AddSquad(0, Troops.Get("men_at_arms"), 24, new(0, -8), 8, Vector2.UnitY);
+        var e = b.AddSquad(1, Troops.Get("men_at_arms"), 24, new(0, 8), 8, -Vector2.UnitY);
+        a.Order = e.Order = Order.Charge;
+        (a.Target, e.Target) = (e, a);
+        var last = new Dictionary<Unit, Unit?>();
+        int locked = 0, switches = 0, over = 0, deep = 0, peak = 0;
+        for (int i = 0; i < 60 * 20; i++)
+        {
+            b.Update(1 / 60f);
+            int now = 0;
+            foreach (var u in a.Units.Concat(e.Units))
+            {
+                if (!u.Active) continue;
+                if (u.Duel != null) { now++; if (u.Rank > 1 && !u.Squad!.Broken) deep++; }
+                if (last.TryGetValue(u, out var was) && was != null && u.Duel != null && was != u.Duel) switches++;
+                last[u] = u.Duel;
+            }
+            foreach (var f in a.Units.Concat(e.Units)) if (f.Active && a.Units.Concat(e.Units).Count(o => o.Active && o.Duel == f) > Battle.LockCap) over++;
+            locked += now;
+            peak = Math.Max(peak, now);
+        }
+        Console.WriteLine($"duel lock: up to {peak} men locked, {switches} turns to another foe in 20 s, {over} ticks over the cap, {deep} deep-rank ticks");
+        Check(peak >= 8, $"the front ranks lock into duels ({peak})");
+        Check(over == 0, "no man has more than LockCap locked on him");
+        Check(deep == 0, "the ranks behind do not lock");
+        Check(switches < peak * 3, $"locks hold rather than flick between foes ({switches} turns)");
+        a.BreakOffUntil = b.Time + 5;
+        for (int i = 0; i < 60; i++) b.Update(1 / 60f); // a man mid-blow finishes it first
+        Check(a.Units.All(u => !u.Active || u.Duel == null), "a company pulled out lets its duels go");
+    }
+
     static void FightsItsTarget()
     {
         var b = Battle.Empty(44);

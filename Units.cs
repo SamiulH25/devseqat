@@ -47,7 +47,7 @@ public sealed record Mount(string Id, string Name, float Hp, float Trot, float G
 /// Face is whose head it is ("man", or a creature's: "goblin" = "head.goblin.f/s/b").
 /// Visage is one man's own face (skin, hair, beard; see Variety), -1 for the troop's plain head. Drawing only.
 public sealed record Look(string Head, string Body, string Legs, string Feet, string Hands, string Shield, string Weapon,
-    bool Tabard, bool Plume, bool Cape, string Face = "man", int Visage = -1, int Features = -1, bool Gown = false)
+    bool Tabard, bool Plume, bool Cape, string Face = "man", int Visage = -1, int Features = -1, bool Gown = false, int Build = -1)
 {
     /// Whether the body is a woman's (packed with the face). `Gown`: she wears a gown to the ground. Drawing only.
     public bool Woman => Features >= 0 && Variety.UnpackFeatures(Features).Female;
@@ -278,6 +278,11 @@ public sealed class Unit
     public Ring? Ring;
     public int RingTier, RingPlace, RingBlows, RingSeen;
     public float RingRest;
+    /// The foe he is locked onto in a duel (BattleDuelLock.cs), since when, and when they were parted (-1: not parted).
+    public Unit? Duel;
+    public float DuelSince, DuelApart = -1;
+    /// The ring of men round him, if any (BattleRing.cs).
+    public Ring? AsFoe;
     /// His place in the ring round his own captain (docs/archive/COMPANY.md C13; -1: none).
     public int GuardSlot = -1;
     /// Sent for a standard lying on the ground (BattleStandard.cs).
@@ -297,7 +302,8 @@ public sealed class Unit
     public int Index;        // place in Battle.Units (the spatial grid orders pairs by it)
     internal UnitType? RenderLookFor;
     internal Look? RenderLook;
-    internal float RenderStature = -1;
+    /// Drawing only: his body rolled once (`Physique.Of`, packed; -1 not yet).
+    internal int RenderBuild = -1;
     internal float RearPeak, RearAt = -99;
     /// Drawing only: how his body moves from frame to frame (Motion.cs).
     internal Motion? Motion;

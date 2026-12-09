@@ -33,6 +33,7 @@ public partial class Battle
             away.Normalize();
             away = RoutWay(u, away); // out by the ways in, not into the stones (BattleAssault.cs)
             u.Couched = false;
+            if (u.Duel != null) Unlock(u);
             u.Wish = away * (u.Mounted ? u.Horse!.Gallop : u.Type.Speed * 1.15f);
             if (!u.Mounted) u.Face(away);
             u.EnemyDist = float.MaxValue;
@@ -48,7 +49,7 @@ public partial class Battle
         if (u.Action == UnitAction.Windup)
         {
             if (!u.Mounted && u.Squad is not { Chasing: true }) u.Wish = Vector2.Zero;
-            if (!u.Mounted && u.Target is { Active: true } wt && UseDuelAI(u, wt, Vector2.Distance(u.Pos, wt.Pos)))
+            if (!u.Mounted && u.Target is { Active: true } wt && (u.Duel == wt || UseDuelAI(u, wt, Vector2.Distance(u.Pos, wt.Pos))))
                 TryFeint(u, wt, dt);
             return;
         }
@@ -61,6 +62,15 @@ public partial class Battle
         else (enemy, d) = Notice(u, enemy, d); // the captain draws the eye (BattleNotice.cs)
         u.EnemyDist = d;
         u.NearBeast = enemy != null && (enemy.Type.Huge || enemy.Type.Flying || enemy.Type.Look.Beast);
+        // Locked in a duel: the duelling brain alone until the lock breaks (BattleDuelLock.cs).
+        if (u.Duel == null && MayLock(u, s, enemy, d)) Lock(u, enemy!);
+        if (u.Duel != null && KeepLock(u, s, enemy, d) is { } held)
+        {
+            float hd = Vector2.Distance(u.Pos, held.Pos);
+            u.EnemyDist = MathF.Min(d, hd);
+            DuelThink(u, held, hd, dt);
+            return;
+        }
         if (!u.Mounted && GivesGround(u)) return; // rabble who just saw him kill give ground
         if (HuntThink(u, s, ref enemy, ref d)) return; // sent for you, guarding their captain (BattleHunt.cs)
         u.EnemyDist = d;

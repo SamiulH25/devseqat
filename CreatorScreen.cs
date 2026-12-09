@@ -134,6 +134,8 @@ sealed class CreatorScreen
         M.Beard = dice.Next(BeardNames.Length);
         (M.Brow, M.Nose, M.Jaw) = (dice.Next(3), dice.Next(3), dice.Next(3));
         M.Scar = dice.Next(3) == 0 ? 1 + dice.Next(2) : 0;
+        float Near() => Math.Clamp(0.5f + ((float)dice.NextDouble() + (float)dice.NextDouble() - 1f) * 0.6f, 0, 1); // most near their people's average
+        (M.Height, M.Breadth, M.Heft) = (Near(), Near(), Near());
     }
 
     public void Go(int step)
@@ -159,7 +161,7 @@ sealed class CreatorScreen
                 AudioEngine.Current?.Play(Step == 3 ? Cue.EquipBlade : Cue.Page, 0.50f);
             choiceKey = choices;
         }
-        string key = $"{choices}|{helm}";
+        string key = $"{choices}|{helm}|{M.Height:0.000}|{M.Breadth:0.000}|{M.Heft:0.000}"; // the body moves the preview without a page turn
         if (key == previewKey) return;
         previewKey = key;
         preview = Origins.Preview(M);
@@ -776,6 +778,7 @@ sealed class CreatorScreen
         M.Nose = Stepper(x, ly, lw, "NOSE", NoseNames, M.Nose); ly += stp;
         M.Jaw = Stepper(x, ly, lw, "CHIN", JawNames, M.Jaw); ly += stp;
         M.Scar = Stepper(x, ly, lw, "SCAR", ScarNames, M.Scar); ly += stp + U(4);
+        ly = Body(x, ly, lw, tight);
         int bw = (lw - U(8)) / 2;
         if (ui.Button(new Rectangle(x, ly, bw, U(22)), ui.Fit(helm ? "TAKE OFF THE HELM" : "PUT ON THE HELM", bw - U(6)))) helm = !helm;
         if (ui.Button(new Rectangle(x + bw + U(8), ly, bw, U(22)), "ANOTHER FACE")) RandomFace();
@@ -816,6 +819,25 @@ sealed class CreatorScreen
     /// The banner as it stands: the workshop's design, else the realm's own.
     Heraldry Arms => M.Design != null ? Style.Sides[Palette] with { Design = M.Design } : Style.Sides[Palette];
     BannerDesign Made(BannerDesign d) { var o = BannerParts.PlainOnly(d); if (!ReferenceEquals(o, d)) workshop.Design = o; return o; }
+
+    static readonly string[] FrameNames = { "NARROW", "SLIGHT", "AVERAGE", "BROAD", "MASSIVE" };
+    static readonly string[] HeftNames = { "GAUNT", "LEAN", "AVERAGE", "STOUT", "HEAVY" };
+    static string Band(string[] names, float v) => names[Math.Clamp((int)(v * names.Length), 0, names.Length - 1)];
+
+    /// The body: height, frame and weight, each a slider about the average of the people you were born among (the Skar
+    /// stand a head over the rest whatever you choose). Returns the row beneath.
+    int Body(int x, int y, int w, bool tight)
+    {
+        int row = U(tight ? 22 : 26);
+        bool held = Inp.Mouse().LeftButton == ButtonState.Pressed;
+        var p = Physique.FromSliders(Culture, M.Height, M.Breadth, M.Heft);
+        float h = M.Height, b = M.Breadth, k = M.Heft;
+        ui.Slider(new Rectangle(x, y, w, row), "HEIGHT", ref h, held, $"{p.Height * Physique.Metres:0.00} M"); y += row;
+        ui.Slider(new Rectangle(x, y, w, row), "FRAME", ref b, held, Band(FrameNames, b)); y += row;
+        ui.Slider(new Rectangle(x, y, w, row), "WEIGHT", ref k, held, Band(HeftNames, k)); y += row + U(4);
+        (M.Height, M.Breadth, M.Heft) = (h, b, k);
+        return y;
+    }
 
     /// A feature to step through: its name, then the choice between two arrows (click the name to go round).
     int Stepper(int x, int y, int w, string label, string[] names, int v)

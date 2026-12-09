@@ -1776,9 +1776,10 @@ public static partial class SelfTest
         Check(looks.Select(l => l.Head).Distinct().Count() > 1 && looks.Select(l => l.Weapon).Distinct().Count() > 1, "some wear another helm or carry another weapon");
         Check(looks.Count(l => l.Head == men[0].Type.Look.Head) > 15, "most keep the troop's own helm");
         Check(men.All(u => ReferenceEquals(Variety.Of(u), Variety.Of(u))), "a man's look is the same every frame");
-        Check(men.Select(Variety.Stature).All(s => s >= 0.95f && s <= 1.05f), "heights stay within five in a hundred");
+        var heights = men.Select(u => Physique.Of(u, Variety.Of(u)).Height).ToList();
+        Check(heights.Distinct().Count() > 30 && heights.Max() - heights.Min() > 0.15f && heights.All(h => h > 0.78f && h < 1.22f), "heights differ a good deal, about their people's norm");
         var player = b.Units.First(u => u.IsPlayer);
-        Check(Variety.Of(player) == player.Type.Look && Variety.Stature(player) == 1, "the player is drawn exactly as his kit");
+        Check(Variety.Of(player) == player.Type.Look && Physique.Of(player, player.Type.Look) == Physique.Of(player.Type.Look), "the player is drawn exactly as his kit, in his own body");
         var wolf = Troops.All.First(t => t.Look.Beast);
         Check(Variety.Of(wolf, 5) == wolf.Look, "a creature is drawn as its troop");
         var named = men[0];

@@ -459,7 +459,7 @@ sealed partial class MapScreen
         var st = hallWide!;
         foreach (var (u, ch) in hallWho.OrderBy(w => w.U.Pos.Y))
         {
-            var head = st.Project(new Vector3(u.Pos.X, 2.0f, u.Pos.Y)); var feet = st.Project(new Vector3(u.Pos.X, 0, u.Pos.Y));
+            var head = st.Project(new Vector3(u.Pos.X, 2.0f * Physique.DrawnSize(u, u.Type.Look), u.Pos.Y)); var feet = st.Project(new Vector3(u.Pos.X, 0, u.Pos.Y));
             int bw = (int)(st.PerMetre(u.Pos.Y) * 0.9f);
             var box = new Rectangle((int)head.X - bw / 2, (int)head.Y, bw, (int)(feet.Y - head.Y));
             bool able = C.CannotTalk(ch) == null;

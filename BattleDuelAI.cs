@@ -40,7 +40,7 @@ public partial class Battle
     AttackDir SmartSwingDir(Unit u, Unit target)
     {
         if (u.Type.ThrustOnly || IsLance(u)) return AttackDir.Thrust;
-        int tier = u.Type.Tier;
+        int tier = FightTier(u);
         // Against plate or scale a trained swordsman goes for the point (Armour.cs: a thrust bites where an edge skids), unless
         // the foe guards against just that.
         if (tier >= 3 && u.Type.Hits == BlowKind.Cut && !IsCrushWeapon(u) && target.Type.Coat >= CoatKind.Scale
@@ -66,14 +66,14 @@ public partial class Battle
     /// Mid-windup feint for T3+ fighters when the defender mirrors their swing early (called from Think during Windup).
     void TryFeint(Unit u, Unit enemy, float dt)
     {
-        if (u.Action != UnitAction.Windup || u.WindupDuration <= 0.05f || u.Type.Tier < 3 || u.Stamina <= 25f || u.Morphed) return;
+        if (u.Action != UnitAction.Windup || u.WindupDuration <= 0.05f || FightTier(u) < 3 || u.Stamina <= 25f || u.Morphed) return;
         float prog = 1f - u.ActionTimer / u.WindupDuration;
         if (prog is <= 0.22f or >= 0.58f) return;
         if (enemy.Action != UnitAction.Block || enemy.GuardDir != Dirs.Mirror(u.Swing)) return;
-        float feintChance = u.Type.Tier >= 5 ? 0.36f : 0.18f;
+        float feintChance = FightTier(u) >= 5 ? 0.36f : 0.18f;
         if (rng.NextSingle() >= feintChance * dt * 10f) return;
         u.Morphed = true;
-        u.Swing = u.Type.Tier >= 5 ? AttackDir.Thrust : Dirs.Mirror(u.Swing);
+        u.Swing = FightTier(u) >= 5 ? AttackDir.Thrust : Dirs.Mirror(u.Swing);
         if (u.Swing == Dirs.Mirror(enemy.GuardDir)) u.Swing = AttackDir.Overhead;
         u.ActionTimer = u.Type.Windup * 0.55f;
         u.WindupDuration = u.ActionTimer;
@@ -95,10 +95,10 @@ public partial class Battle
 
         // Veteran chamber attempt: T4+ fighters sometimes counter-swing into an incoming windup from the mirrored direction.
         float reach = ReachOf(u) + (enemy.Mounted ? 0.9f : 0f);
-        if (u.Action == UnitAction.None && u.Type.Tier >= 4 && u.Stamina > 28f && u.Cooldown <= 0
+        if (u.Action == UnitAction.None && FightTier(u) >= 4 && u.Stamina > 28f && u.Cooldown <= 0
             && enemy.Action == UnitAction.Windup && enemy.Target == u && d <= reach + 0.25f && MaySwing(ring))
         {
-            float chamberChance = u.Type.Tier >= 6 ? 0.22f : u.Type.Tier == 5 ? 0.16f : 0.10f;
+            float chamberChance = FightTier(u) >= 6 ? 0.22f : FightTier(u) == 5 ? 0.16f : 0.10f;
             if (rng.NextSingle() < chamberChance)
             {
                 u.RingBlows++;
@@ -108,7 +108,11 @@ public partial class Battle
         }
 
         // Update explicit directional guard toward incoming swings.
-        UpdateGuardDir(u, enemy, dt);
+        // A locked duel with a common foe (not a captain, hero or leader) keeps the melee's pace: he guards as his drill lets him
+        // (BattleRanks.Guard) and holds his distance rather than stepping out to get his breath; else the press stalls.
+        bool line = u.Duel != null && !enemy.IsLeader && !enemy.Hero && !Options.Duel && u.Squad != null;
+        UpdateGuardDir(u, Threat(u) ?? enemy, dt, raise: !line); // the blow that lands first, whoever swings it
+        if (line && Guard(u, u.Squad!)) return;
 
         if (u.Action == UnitAction.Block)
         {
@@ -128,7 +132,7 @@ public partial class Battle
         if (u.RingTier > 0) { WaitInRing(u, enemy, d, reach); return; } // his turn has not come (BattleRing.cs)
 
         // An attacker out of reach goes round to his own side of the foe.
-        float off = u.RingPlace < 0 || alone ? 0 : MathHelper.WrapAngle(RingAngle(u) - AngleFrom(enemy, u));
+        float off = u.RingPlace < 0 || alone || line ? 0 : MathHelper.WrapAngle(RingAngle(u) - AngleFrom(enemy, u)); // a line man keeps to his front
         if (d > reach + 0.4f && MathF.Abs(off) > 0.3f)
         {
             var round = Via(u, RingStep(u, enemy, MathF.Max(pref, d - 1))) - u.Pos;
@@ -139,6 +143,8 @@ public partial class Battle
         // Spacing & footwork for primary attacker (or 1v1):
         float strafeDir = ((int)((Time + u.Index * 0.7f) / 2.2f) & 1) == 0 ? 1f : -1f;
         if (MathF.Abs(off) > 0.35f) strafeDir = MathF.Sign(off); // back toward his place in the ring
+        var crowd = Crowd(u, enemy);
+        if (crowd != Vector2.Zero) strafeDir = Vector2.Dot(crowd, side) >= 0 ? 1 : -1; // round, so the others stay in front of him
         bool lowStam = u.Stamina < 24f;
         bool recovering = u.Cooldown > 0.35f;
 
@@ -151,7 +157,7 @@ public partial class Battle
         }
 
         // T3+ kick / bash against a turtling shielded foe.
-        if (u.Type.Tier >= 3 && d <= 1.95f && u.Cooldown <= 0 && enemy.Action == UnitAction.Block && enemy.Type.HasShield && u.Stamina > 32f && rng.NextSingle() < 0.22f)
+        if (FightTier(u) >= 3 && d <= 1.95f && u.Cooldown <= 0 && enemy.Action == UnitAction.Block && enemy.Type.HasShield && u.Stamina > 32f && rng.NextSingle() < 0.22f)
         {
             u.Stamina -= 15f;
             u.Action = UnitAction.Recover;
@@ -159,14 +165,14 @@ public partial class Battle
             u.BashedAt = Time;
             Stagger(enemy, 0.85f, guardBreak: true);
             enemy.Stamina = MathF.Max(0, enemy.Stamina - 26f);
-            enemy.Pos += dirTo * 1.05f;
+            if (!line) enemy.Pos += dirTo * 1.05f; // in the press there is nowhere to throw him: the kick staggers only
             Sound(Cue.BashThud, enemy.Pos, priority: enemy.IsPlayer);
             if (enemy.IsPlayer) PlayerHit = ("GUARD BROKEN!", Time);
             return;
         }
 
         // Strike when at preferred reach and ready.
-        if (!lowStam && d <= reach + 0.1f && u.Cooldown <= 0 && MaySwing(ring))
+        if ((!lowStam || line) && d <= reach + 0.1f && u.Cooldown <= 0 && MaySwing(ring))
         {
             u.RingBlows++;
             StartSwing(u, enemy, SmartSwingDir(u, enemy));
@@ -180,8 +186,13 @@ public partial class Battle
             u.Wish = dirTo * u.Type.Speed;
             return;
         }
-        if (lowStam && d > reach + 0.8f) return; // clear of him: stand, guard up, and get his breath
-        if (lowStam || recovering && d <= reach + 0.8f)
+        if (line)
+        {
+            if (d > reach + 1.5f) { var to = Via(u, enemy.Pos) - u.Pos; u.Wish = to / MathF.Max(0.01f, to.Length()) * u.Type.Speed * 0.6f; }
+            else KeepDistance(u, enemy, d, true); // in or back to his fighting distance, as the ranks do (BattleSpacing.cs)
+        }
+        else if (lowStam && d > reach + 0.8f) return; // clear of him: stand, guard up, and get his breath
+        else if (lowStam || recovering && d <= reach + 0.8f)
         {
             var retreat = (-dirTo * 0.75f + side * (strafeDir * 0.65f));
             u.Wish = Vector2.Normalize(retreat) * (u.Type.Speed * 0.72f);
@@ -197,7 +208,8 @@ public partial class Battle
             var back = (-dirTo * (IsPoleWeapon(u) ? 0.82f : 0.6f) + side * (strafeDir * 0.75f));
             u.Wish = Vector2.Normalize(back) * (u.Type.Speed * (IsPoleWeapon(u) ? 0.82f : 0.68f));
         }
-        else if (d > MathF.Min(pref * 1.15f, reach))
+        // Getting his breath, or the foe mid-windup: circle, do not step back in (else he steps in and out every tick at the edge).
+        else if (!recovering && enemy.Action != UnitAction.Windup && d > MathF.Min(pref * 1.15f, reach))
         {
             var close = Via(u, enemy.Pos) - u.Pos;
             var cDir = close.LengthSquared() > 1e-4f ? Vector2.Normalize(close) : dirTo;
@@ -208,5 +220,10 @@ public partial class Battle
         {
             u.Wish = side * (strafeDir * u.Type.Speed * 0.62f);
         }
+        // More than one foe at his elbow: give ground away from the others while he fights the one.
+        if (crowd != Vector2.Zero) u.Wish += Vector2.Normalize(crowd) * u.Type.Speed * 0.4f;
+        // A man of a standing line circles little: he would wander along it into his neighbours.
+        if (u.Duel != null && u.Squad is { } ls && Ranked(ls) && !ls.Broken) u.Wish -= side * Vector2.Dot(u.Wish, side) * 0.6f;
+        if (u.Wish.LengthSquared() > u.Type.Speed * u.Type.Speed) u.Wish = Vector2.Normalize(u.Wish) * u.Type.Speed;
     }
 }

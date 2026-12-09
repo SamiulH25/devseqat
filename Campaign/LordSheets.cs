@@ -148,6 +148,7 @@ public sealed partial class Campaign
         {
             Weapon = w.Look, Shield = sh.Look, Body = bd.Look, Legs = bd.Legs, Feet = bd.Feet, Head = hm.Look,
             Visage = Variety.Visage(c.Culture, c.Id * 7919 + 13), Features = Variety.PackFeatures(face),
+            Build = Physique.Born(c.Culture, c.Id * 7919 + 29, face.Female).Pack(), // his own body, by his people
             Tabard = peer >= Peer.Knight && bd.Kind is "mail" or "plate" or "scale", Cape = peer >= Peer.Count,
             Plume = c.Traits.Contains("Ambitious") || c.Traits.Contains("Reckless"),
         };

@@ -47,9 +47,8 @@ public sealed partial class Battle
         u.RingSeen = tick;
         if (u.Ring?.Foe == foe) return;
         LeaveRing(u);
-        Ring? ring = null;
-        foreach (var r in rings) if (r.Foe == foe) ring = r;
-        if (ring == null) rings.Add(ring = new Ring { Foe = foe });
+        var ring = foe.AsFoe;
+        if (ring == null) { rings.Add(ring = new Ring { Foe = foe }); foe.AsFoe = ring; }
         u.Ring = ring;
         u.RingTier = 1;
         u.RingPlace = -1;
@@ -76,7 +75,7 @@ public sealed partial class Battle
                 bool gone = u.Action is UnitAction.None or UnitAction.Block && tick - u.RingSeen > 12; // mid-swing he does not think
                 if (!u.Active || u.Routing || gone || !r.Foe.Active || r.Foe.Routing) { u.Ring = null; r.Men.RemoveAt(k); }
             }
-            if (r.Men.Count == 0) { rings.RemoveAt(i); continue; }
+            if (r.Men.Count == 0) { rings.RemoveAt(i); r.Foe.AsFoe = null; continue; }
             r.Men.Sort((a, b) =>
             {
                 int c = Vector2.DistanceSquared(a.Pos, r.Foe.Pos).CompareTo(Vector2.DistanceSquared(b.Pos, r.Foe.Pos));

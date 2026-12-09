@@ -56,6 +56,7 @@ public partial class Battle
             s.Anchor -= s.Front * 6;
             s.Bend = 0;
             SetPlan(s, Plan.Reform);
+            UnlockAll(s); // it steps back to re-form: its duels end (BattleDuelLock.cs)
             return;
         }
         if (s.Plan == Plan.Reform)
@@ -79,7 +80,7 @@ public partial class Battle
         {
             s.Fought = null;
             if (g == Grade.Elite && NextVictim(s, sight) is { } next) { s.Target = next; SetPlan(s, Plan.RollUp); }
-            else if (EnemySquadNear(s.Center, 15, 1 - s.Team) == null) { s.HoldInPlace(); s.Anchor = DryAnchor(s.Anchor); s.Bend = 0; SetPlan(s, Plan.Regroup); return; } // not in the river
+            else if (EnemySquadNear(s.Center, 15, 1 - s.Team) == null) { s.HoldInPlace(); s.Anchor = DryAnchor(s.Anchor); s.Bend = 0; SetPlan(s, Plan.Regroup); UnlockAll(s); return; } // not in the river
         }
         if (g == Grade.Elite && s.Target == null && Choose(s, sight) is { } pick) s.Target = pick; // the decisive target
         var foe = s.Target is { Alive: > 0 } t ? t : s.Foe;
@@ -174,10 +175,12 @@ public partial class Battle
         if (s.Bend == 0) SetPlan(s, Plan.Flank, wrap: true);
         s.Bend = bend;
         s.BendFrom = from;
+        foreach (var u in s.Units) // the outer files go round the foe's ends: their duels end, the rest fight on
+            if (u.Duel != null && OuterFile(u, s)) Unlock(u);
     }
 
     /// A tired front-rank man (stamina under 30) swaps places with the fresh man behind him.
-    static void Rotate(Squad s)
+    void Rotate(Squad s)
     {
         int cols = s.LayoutCols;
         if (cols < 1 || s.Formation is Formation.Square or Formation.Wedge) return;
@@ -189,6 +192,7 @@ public partial class Battle
                 {
                     (u.Place, b.Place) = (b.Place, u.Place);
                     (u.Rank, b.Rank) = (b.Rank, u.Rank);
+                    if (u.Duel != null) Unlock(u); // the tired man steps back; the fresh one takes up the fight
                     break;
                 }
         }

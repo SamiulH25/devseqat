@@ -19,6 +19,7 @@ public static partial class SelfTest
         a.Face(Vector2.UnitY);
         foreach (var (u, p) in list.Zip(foes)) { u.Pos = p; u.Face(Vector2.UnitY); u.Vel = Vector2.Zero; }
         b.Update(0); // rebuild the grid at the set places
+        foreach (var u in list) u.Face(Vector2.UnitY); // a locked man turns at once to his foe (BattleDuelLock.cs): the scene wants their backs
         return (b, a, list);
     }
 

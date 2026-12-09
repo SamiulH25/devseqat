@@ -669,6 +669,9 @@ public sealed class CaptainState
 public sealed class CaptainLook
 {
     public int Cut, Beard = 1, Eye, Brow = 1, Nose = 1, Jaw = 1, Scar;
+    /// The body (0..1 each, 0.5 = the average of the people you were born among; `Physique.FromSliders`): height, breadth of
+    /// shoulder and weight.
+    public float Height = 0.5f, Breadth = 0.5f, Heft = 0.5f;
 }
 
 /// The captain's kit: gear ids from Data/gear.json worn in each slot, the second weapon ("" = none), and the gear bought

@@ -88,14 +88,14 @@ partial class BattleScreen
             var ax = Vector3.Normalize(new Vector3(fx.NextSingle() - 0.5f, fx.NextSingle() - 0.5f, fx.NextSingle() - 0.5f + 0.01f));
             debris[debrisNext] = new DebrisProp
             {
-                Pos = new Vector3(u.Pos.X, ground + yOff * u.Type.Size, u.Pos.Y),
+                Pos = new Vector3(u.Pos.X, ground + yOff * Physique.DrawnSize(u, look), u.Pos.Y),
                 Vel = new Vector3(dir2.X * spd, (heavy ? 3.8f : 2.5f) + fx.NextSingle() * 1.6f, dir2.Y * spd),
                 Axis = ax,
                 Angle = fx.NextSingle() * MathHelper.TwoPi,
                 Spin = (heavy ? 11f : 7f) * (fx.NextSingle() < 0.5f ? -1f : 1f) * (0.7f + fx.NextSingle() * 0.6f),
                 Age = 0f,
                 MaxAge = 45f,
-                Scale = scale * u.Type.Size,
+                Scale = scale * Physique.DrawnSize(u, look),
                 Parts = parts,
                 PalIdx = palIdx,
                 Settled = false,
@@ -108,7 +108,7 @@ partial class BattleScreen
         bool useRagdoll = !u.Type.Huge && u.Type.Look.Body != "bones" && (isPlayerKill || distSq <= 28f * 28f);
         if (useRagdoll)
         {
-            float size = (u.Type.Class == UnitClass.Captain ? 1.12f : 1f) * u.Type.Size * puppet3D.Scale * Variety.Stature(u) * (look.Woman ? 0.955f : 1f);
+            float size = puppet3D.Scale * Physique.DrawnSize(u, look);
             ragdolls.Spawn(u, battle.Terrain, from, size, MathF.Max(0.65f, lm.BladeReach), lm.Weapon.Length > 0, u.HasShield && lm.Shield.Length > 0, heavy);
             // If only the helm was knocked loose (not decapitated), toss the helm as debris.
             if (!decap && (u.DiedSever & Sever.HelmLost) != 0 && lm.Helm.Length > 0)
