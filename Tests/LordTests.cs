@@ -78,6 +78,9 @@ public static partial class SelfTest
         var houses = c.S.Houses.Where(h => !h.Extinct).ToList();
         Check(seated.Count >= houses.Count / 2, $"most houses have a seat ({seated.Count} of {houses.Count})");
         Check(seated.Select(h => h.Seat).Distinct().Count() == seated.Count, "no two houses share a seat");
+        var unnamed = seated.Where(h => h.Name != "House " + c.SeatPlace(h)!.Name).ToList();
+        Check(unnamed.Count == 0, "a house is named for its seat: " + unnamed.Count + " are not, e.g. " + (unnamed.Count > 0 ? unnamed[0].Name + " at " + c.SeatPlace(unnamed[0])!.Name + ", founded " + unnamed[0].Founded + ", day " + c.Day : ""));
+        Check(houses.Select(h => h.Name).Distinct().Count() == houses.Count, "no two living houses share a name");
         Check(seated.All(h => c.SeatYears(h) >= 25 && c.SeatPlace(h)!.Kind != SettlementKind.Village), "a world's seats are old, and towns or castles");
         var house = seated.First(h => c.Members(h).Any(m => m.Kind == "lord" && c.PartyById(m.PartyId) != null) && c.HoldsSeat(h));
         var lord = c.Members(house).First(m => m.Kind == "lord" && c.PartyById(m.PartyId) != null);

@@ -47,8 +47,19 @@ public sealed partial class Campaign
             // A world's houses are old, the richer the older; one founded later begins now.
             int years = Day <= 1 ? 25 + (int)(h.Prestige * 3.5f) + (int)(Ease.Hash(Rng.Mix(h.Id, 0x5ea7)) * 120) : 0;
             h.SeatSince = Day - years * DaysPerYear;
+            // A house is named for its seat (House Sandnes): a world's houses and houses made in play take the name; an old save's keep theirs.
+            string named = "House " + seat.Name;
+            if (Day <= 1 || h.Founded >= Day - 7)
+            {
+                var clash = S.Houses.FirstOrDefault(o => o != h && !o.Extinct && o.Name == named);
+                if (clash == null || clash.Seat < 0 && FreeHouseName(clash.Culture) is string other && (clash.Name = other) != "") h.Name = named; // the other house, unseated, gives the name up
+            }
         }
     }
+
+    /// A house name from the culture's places that no living house bears and no town or castle is called, for a house that gave its name to a seat.
+    string? FreeHouseName(string culture) => Names.Get().PlacesOf(culture).Select(p => "House " + p)
+        .FirstOrDefault(n => !S.Houses.Any(x => !x.Extinct && x.Name == n) && !S.Settlements.Any(t => t.Kind != SettlementKind.Village && "House " + t.Name == n));
 
     /// Weekly: a house driven from its seat is noted and wants it back; one that wins it home again is restored.
     void SeatsWeekly()

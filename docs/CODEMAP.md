@@ -891,6 +891,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **CampaignEntry** (class, L157)
 - **Saves** (class, L168): DirOf:178, EnsureId:181, Slug:191, CannotSave:202, PathFor:210, Save:218, WriteMeta:233, Prune:240, KindOf:245, List:252, ReadMeta:266, Campaigns:286, Changed:295, Scan:297, Latest:310, Load:314, Delete:322, DeleteCampaign:333, EndCampaign:342, WriteThumb:350, Migrate:371, Forget:404
 
+## Campaign/Seats.cs (89 lines)
+- **Campaign** (class, L6): HoldsSeat:12, SeatPlace:15, SeatYears:18, Rooted:21, TitleOf:24, SeatLine:27, EnsureSeats:32, FreeHouseName:61, SeatsWeekly:65, SeatsWeeklyForTest:84, OldHouseOf:87
+
 ## Campaign/Ships.cs (68 lines)
 - **Campaign** (class, L8): IsPort:13, Fare:20, SailHours:22, CannotSail:25, Sail:34, Sail:51
 
@@ -1723,7 +1726,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/LivingWorldTests.cs (220 lines)
 - **SelfTest** (class, L6): LivingWorldGatherings:8, LivingWorldTournaments:39, LivingWorldArenaAndDice:86, LivingWorldHuntsFeastsFairsVigils:155
 
-## Tests/LordTests.cs (103 lines)
+## Tests/LordTests.cs (106 lines)
 - **SelfTest** (class, L6): LordSheets:10, LordsTakeTheField:50, AncestralSeats:74
 
 ## Tests/MagicTests.cs (819 lines)
