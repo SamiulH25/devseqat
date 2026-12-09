@@ -782,7 +782,7 @@ sealed partial class ScreenHost : Game
     /// The camp's shots (IRONFIELD_CAMP_ONLY): named men in four companies, then each hour and mood, then a man's page.
     void CampShots(Campaign c)
     {
-        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("peerage-landless", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("binding-0", 11, null, false), ("binding-1", 11, null, false), ("binding-2", 11, null, false), ("binding-3", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("end", 11, null, false) };
+        var steps = new (string Name, int Hour, bool? Won, bool Man)[] { ("camp-day", 11, true, false), ("camp-night", 22, null, false), ("camp-lost", 18, false, false), ("man", 11, null, true), ("camp-event", 11, null, false), ("household", 11, null, false), ("companions", 11, null, false), ("companions-night", 22, null, false), ("companion", 11, null, false), ("companion-word", 11, null, false), ("companion-work", 11, null, false), ("memorial", 11, null, false), ("memorial-words", 11, null, false), ("book", 11, null, false), ("party", 11, null, false), ("legend", 11, null, false), ("peerage-landless", 11, null, false), ("peerage-house", 11, null, false), ("cairn", 11, null, false), ("cairn-event", 11, null, false), ("binding-0", 11, null, false), ("binding-1", 11, null, false), ("binding-2", 11, null, false), ("binding-3", 11, null, false), ("career", 11, null, false), ("peerage", 11, null, false), ("end", 11, null, false) };
         if (Environment.GetEnvironmentVariable("IRONFIELD_BANNER_ONLY") == "1") // the workshop, a drawer each (docs/pre-demo/BANNERS.md)
             steps = new[] { "layers", "shapes", "paint", "cloth", "hem", "finial", "presets", "company", "taken" }.Select(n => ("banner-" + n, 11, (bool?)null, false)).Append(("party", 11, null, false)).ToArray();
         if (campShot >= steps.Length) { Exit(); return; }
@@ -812,6 +812,18 @@ sealed partial class ScreenHost : Game
             map.Stage("household");
         }
         else if (name == "cairn-event") { c.S.Event = new PendingEvent { Id = "cairn_visit", Company = c.S.Cairns[^1].Company, Cairn = c.S.Cairns[^1].Id }; map.Stage("event"); }
+        else if (name == "peerage-house") // a baron with a wife and three children, the eldest son his heir
+        {
+            if (c.Captain.Contract < 0) c.Captain.Contract = 0;
+            c.Captain.Fealty = true; c.Captain.Peerage = (int)Peer.Baron; c.Captain.Renown = 300; c.S.Gold = 4000;
+            foreach (var t in c.S.Settlements.Where(t => t.Faction == c.Captain.Contract && t.Kind != SettlementKind.Village).Take(1)) t.Owner = c.Player.Id;
+            Character Kin(string first, bool female, int age, int father = -1, int mother = -1) { var k = new Character { Id = c.S.NextId++, Kind = "kin", Name = first, First = first, Female = female, Age = age, Faction = c.Captain.Contract, Culture = c.Me.Culture, Father = father, Mother = mother }; c.S.Characters.Add(k); return k; }
+            var wife = Kin("Mira", true, 36); c.Me.Spouse = wife.Id; wife.Spouse = c.Me.Id;
+            foreach (var (n, f, a) in new[] { ("Aldous", false, 17), ("Edda", true, 13), ("Tam", false, 6) }) { var k = Kin(n, f, a, c.Me.Id, wife.Id); c.Me.Children.Add(k.Id); wife.Children.Add(k.Id); }
+            c.EnsureMyHouse();
+            foreach (var k in c.S.Characters.Where(k => k.House == c.Me.House && k.Kind == "kin")) { var h = c.MyHouse!; k.Name = (k.Age >= Campaign.ComeOfAge ? (k.Female ? "Lady " : "Lord ") : "") + k.First; }
+            map.Stage("peerage");
+        }
         else if (name == "peerage-landless") // a sworn knight with no land: the road to banneret and baronet, and a house driven out
         {
             if (c.Captain.Contract < 0) c.Captain.Contract = 0;

@@ -155,4 +155,54 @@ public static partial class SelfTest
         var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
         Check(back.MyStation == Landless.Baronet, "a landless honour is saved");
     }
+
+    /// Your house (NH8): founded when you wed, bear children or hold a title; an heir (named, else the eldest son) takes command as the
+    /// captain with the family, the title, the kit and a third of the lords' regard; a minor is a ward under a regent until of age.
+    static void HeirTakesCommand()
+    {
+        var c = Campaign.New(7306);
+        c.Captain.Contract = 0; c.Captain.Fealty = true; c.Captain.Peerage = (int)Peer.Baron;
+        Character Kin(string name, bool female, int age, int father = -1, int mother = -1) { var k = new Character { Id = c.S.NextId++, Kind = "kin", Name = name, First = name, Female = female, Age = age, Faction = 0, Culture = c.Me.Culture, Father = father, Mother = mother }; c.S.Characters.Add(k); return k; }
+        var wife = Kin("Mira", true, 38);
+        c.Me.Spouse = wife.Id; wife.Spouse = c.Me.Id;
+        var son = Kin("Aldous", false, 20, c.Me.Id, wife.Id);
+        var girl = Kin("Edda", true, 22, c.Me.Id, wife.Id);
+        var boy = Kin("Tam", false, 8, c.Me.Id, wife.Id);
+        foreach (var k in new[] { son, girl, boy }) { c.Me.Children.Add(k.Id); wife.Children.Add(k.Id); }
+        var grandson = Kin("Wat", false, 1, son.Id);
+        son.Children.Add(grandson.Id);
+        Check(c.EnsureMyHouse() && c.MyHouse != null && wife.House == c.Me.House && son.House == c.Me.House, "a wed baron founds a house and his family joins it");
+        Check(c.MyHouse!.Name.StartsWith("House ") && c.MyHouse.Seat >= 0 == c.S.Settlements.Any(t => t.Owner == c.Player.Id && t.Kind != SettlementKind.Village), "named for his seat when he has one");
+        Check(c.HeirApparent() == son, "the eldest son is heir by default");
+        Check(c.NameHeir(girl) == null && c.HeirApparent() == girl, "you may name a daughter");
+        var lord = c.S.Characters.First(l => l.Kind == "lord" && !l.Dead && l.Faction == 0);
+        lord.Opinion[c.Me.Id] = 60;
+        string myName = c.Me.Name;
+        int peerage = c.Captain.Peerage;
+        Check(c.Successor == girl, "a grown named heir takes command");
+        c.TakeCommandForTest(girl);
+        Check(c.Me.Name == girl.Name && c.Captain.Female && c.Captain.Peerage == peerage, "the heir is the captain, the title stays");
+        Check(c.Me.Children.SequenceEqual(girl.Children) && girl.Dead, "her line is the family now");
+        Check(lord.Opinion[c.Me.Id] == 20f, "a third of the lords' regard carries");
+        Check(c.S.Characters.Any(o => o.Dead && o.Name == myName && o.Children.Contains(son.Id)) && son.Father != c.Me.Id, "the old captain is remembered as father");
+        Check(c.Me.House == c.MyHouse!.Id && c.Me.Mother == wife.Id, "still the same house, and her mother is the widow");
+        // A minor heir under a regent.
+        var c2 = Campaign.New(7307);
+        c2.Captain.Contract = 0;
+        Character Kin2(string name, bool female, int age, int father) { var k = new Character { Id = c2.S.NextId++, Kind = "kin", Name = name, First = name, Female = female, Age = age, Faction = 0, Culture = c2.Me.Culture, Father = father }; c2.S.Characters.Add(k); return k; }
+        var w2 = Kin2("Hild", true, 30, -1); c2.Me.Spouse = w2.Id; w2.Spouse = c2.Me.Id;
+        var child = Kin2("Osric", false, 15, c2.Me.Id); child.Mother = w2.Id; c2.Me.Children.Add(child.Id); w2.Children.Add(child.Id);
+        c2.EnsureMyHouse();
+        Check(c2.Successor == w2, "a minor heir: the widow holds command");
+        c2.TakeCommandForTest(w2);
+        Check(c2.Captain.Ward == child.Id && c2.Me.Name == w2.Name, "she is the captain, he is her ward");
+        c2.WardsYearlyForTest();
+        Check(c2.Captain.Ward == child.Id, "not yet of age");
+        child.Age = 16;
+        c2.WardsYearlyForTest();
+        Check(c2.Captain.Ward == -1 && c2.Me.Name == child.Name, "the ward comes of age and takes command");
+        // Saved.
+        var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
+        Check(back.Me.Children.Count == c.Me.Children.Count && back.MyHouse?.Name == c.MyHouse.Name, "the house is saved");
+    }
 }

@@ -95,6 +95,29 @@ partial class MapScreen
             else ui.TextR(ui.Fit(no, ui.U(174)), a.Right, y + ui.U(7), Style.Dim, 1);
             y += ui.U(25);
         }
+        HouseBlock(a, ref y);
+    }
+
+    /// Your house: wife or husband, children, and who is heir (NH8, YourHouse.cs); a button names the heir.
+    void HouseBlock(Rectangle a, ref int y)
+    {
+        var kids = C.Me.Children.Select(C.CharacterById).OfType<Character>().Where(k => !k.Dead).ToList();
+        var mate = C.CharacterById(C.Me.Spouse);
+        if (C.MyHouse == null && mate == null && kids.Count == 0) return;
+        y += ui.U(6);
+        ui.TextFit((C.MyHouse?.Name ?? "YOUR HOUSE").ToUpperInvariant() + (mate is { Dead: false } ? $", WED TO {mate.Name.ToUpperInvariant()}" : ""), a.X, y, a.Width, Kit.Gilt, 1);
+        y += ui.U(14);
+        var heir = C.HeirApparent();
+        if (kids.Count == 0) { ui.Text("NO CHILDREN YET.", a.X, y, Style.Dim, 1); y += ui.U(14); return; }
+        foreach (var k in kids.OrderByDescending(k => k.Age))
+        {
+            if (y + ui.U(22) > a.Bottom) break;
+            bool isHeir = heir == k;
+            ui.TextFit($"{k.Name.ToUpperInvariant()}, {k.Age}{(k.Age < Campaign.ComeOfAge ? ", A CHILD" : "")}", a.X, y + ui.U(6), ui.U(230), isHeir ? Kit.Gilt : Style.Text, 1);
+            if (isHeir) ui.TextR("HEIR", a.Right, y + ui.U(6), Kit.Gilt, 1);
+            else if (ui.Button(new Rectangle(a.Right - ui.U(110), y, ui.U(110), ui.U(20)), "NAME HEIR")) note = C.NameHeir(k) ?? "";
+            y += ui.U(23);
+        }
     }
 
     /// One power as a pictured line: its name, what it does, and why not now.

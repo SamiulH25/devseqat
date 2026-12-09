@@ -585,6 +585,8 @@ public sealed class CaptainState
     public int Peerage;
     /// Your landless honour (a `Station`: 0 none, 1 banneret, 2 baronet), kept while sworn (Campaign/Stations.cs).
     public int Station;
+    /// Your named heir and the minor (ward) in whose name a regent holds command, character ids (-1 none; Campaign/YourHouse.cs).
+    public int Heir = -1, Ward = -1;
     public float LevyAt, CourtAt, BannersAt;
     public float ContractSince;
     public int BestRank;

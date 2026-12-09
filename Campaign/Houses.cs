@@ -214,6 +214,7 @@ public sealed partial class Campaign
             if (KRng.Chance((c.Age - OldDeath) * 0.03f)) DiesOld(c);
         Births();
         Marriages();
+        WardsYearly();
         foreach (var h in S.Houses.Where(h => !h.Extinct))
             if (!S.Characters.Any(c => c.House == h.Id && !c.Dead))
             {

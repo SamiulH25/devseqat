@@ -90,7 +90,10 @@ public sealed partial class Campaign
         : LegendCompany == null ? $"A COMPANY NEEDS {RetireHonours} BATTLE HONOURS AND {RetireBattles} BATTLES" : null;
 
     /// The man who would take command if you handed over: a companion who rose from the ranks first, then any companion.
-    public Character? Successor => Companions.Where(k => Fit(k)).OrderByDescending(k => k.Ranks != null).ThenByDescending(k => k.Ranks?.Battles ?? 0).FirstOrDefault();
+    public Character? Successor => Succession(out _);
+
+    /// A companion who rose from the ranks first, then any companion.
+    Character? CompanionSuccessor => Companions.Where(k => Fit(k)).OrderByDescending(k => k.Ranks != null).ThenByDescending(k => k.Ranks?.Battles ?? 0).FirstOrDefault();
 
     /// Retire on the company's legend: the campaign is won, and its story is the end summary.
     public string? Retire()
@@ -124,16 +127,22 @@ public sealed partial class Campaign
     }
 
     /// A companion becomes the captain (handing over, or the captain dead, C7): his name, age and traits; half the renown.
-    void TakeCommand(Character heir)
+    void TakeCommand(Character heir, bool keepRenown = false)
     {
+        Succession(out var ward);
+        bool kin = heir.Kind == "kin";
+        if (kin) InheritFamily(heir);
+        Captain.Ward = ward != null && ward != heir ? ward.Id : -1;
+        Captain.Heir = -1;
         Me.Name = heir.Name;
         Me.Age = heir.Age;
         Me.Traits = heir.Traits.ToList();
         HandOnAura(heir); // K8: another man's aura; your order's form goes to him
         heir.Dead = true; // he is the captain now, not a companion
         heir.Kind = "retired";
+        heir.PartyId = -1;
         foreach (var co in Player.Companies.Where(co => co.Id == heir.CompanyId)) co.Hero = "";
-        Captain.Renown *= 0.5f;
+        if (!keepRenown) Captain.Renown *= 0.5f;
         Captain.WoundedUntil = 0;
         S.Generation++;
         RefreshHeroes();
