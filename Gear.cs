@@ -17,6 +17,8 @@ public sealed class GearDef
     public float Parry = 1;
     /// A soldier's piece: no armourer sells it to the captain.
     public bool Troop;
+    /// The realm cultures whose armourers stock it (empty: the peoples whose troops wear it, `Campaign.PeoplesOf`).
+    public string[] People = Array.Empty<string>();
     /// Two hands on the weapon (no shield); a spear that only thrusts.
     public bool TwoHanded, Thrust;
     public bool Ranged => Ammo > 0;

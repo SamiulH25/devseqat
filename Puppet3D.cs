@@ -2015,6 +2015,15 @@ sealed partial class Puppet3D
         EmitLocal(parts, Vector3.Zero, r, u, f);
     }
 
+    /// Emit one part alone at the world origin, turned by `turn` (a menu's picture of a piece, `Portrait3D.Item`).
+    public void DrawItem(MeshKit3D.Vert[] part, Matrix turn, int palIdx)
+    {
+        if (part.Length == 0) return;
+        UnitMatTable.Fill(palIdx, -1, 0, false, Color.White, palCols);
+        palDirty = true;
+        WorldFrame(Vector3.Zero);
+        EmitLocal(part, Vector3.Zero, turn.Right, turn.Up, turn.Backward);
+    }
 
     public void DrawDeadHorse(DeadHorse h, float ground)
     {

@@ -142,14 +142,41 @@ public sealed partial class Campaign
     }
 
     /// What the armourer of this place has this week: most of the list in a town, less in a castle, little in a village.
+    /// Only the place's own people's kit and kit every people wears; a town now and then has a foreign piece brought in.
     /// The same all week (seeded by place and week), so looking again does not reroll it.
     public List<GearDef> ArmourerStock(Settlement s)
     {
         int week = (int)(S.Hours / (24 * 7));
         int chance = s.Kind switch { SettlementKind.Town => 70, SettlementKind.Castle => 45, _ => 20 };
         int maxCost = s.Kind switch { SettlementKind.Village => 300, SettlementKind.Castle => 900, _ => int.MaxValue };
+        string people = Factions.PeopleOf(s.Culture);
+        int Chance(GearDef g) => PeoplesOf(g) is var ps && (ps.Length == 0 || ps.Contains(people)) ? chance : s.Kind == SettlementKind.Town ? chance / 10 : 0;
         return Gear.All.Where(g => !g.Free && g.Cost <= maxCost
-            && (uint)Rng.Mix(S.Seed, s.Id, week, Rng.Of(g.Id)) % 100 < chance).ToList();
+            && (uint)Rng.Mix(S.Seed, s.Id, week, Rng.Of(g.Id)) % 100 < Chance(g)).ToList();
+    }
+
+    static Dictionary<string, string[]>? gearPeoples;
+    /// The realm cultures a piece belongs to: its `people` in gear.json, else every people whose troops wear its look (a
+    /// weapon make, its makers). Empty for kit no people owns (worn by every people, or only by outlaws and beasts).
+    public static string[] PeoplesOf(GearDef g)
+    {
+        lock (Gear.All) gearPeoples ??= Gear.All.ToDictionary(p => p.Id, p => p.People.Length > 0 ? p.People : Wearers(p));
+        return gearPeoples.GetValueOrDefault(g.Id) ?? g.People;
+    }
+
+    static string[] Wearers(GearDef g)
+    {
+        if (g.Slot == "weapon" && Weapons.Of(g.Look).People is { Length: > 0 } makers) return makers.Select(Factions.PeopleOf).Distinct().ToArray();
+        string? Worn(UnitType t) => g.Slot switch
+        {
+            "weapon" => Weapons.Of(t.Look.Weapon).Art, "shield" => t.Look.Shield, "body" => t.Look.Body, "helm" => t.Look.Head, "horse" => t.Mount?.Id, _ => null,
+        };
+        // A troop's weapon is its people's make; the piece is matched by the make's base (`Art`).
+        var key = g.Slot == "horse" ? g.Mount : g.Slot == "weapon" ? Weapons.Of(g.Look).Art : g.Look;
+        var ps = Troops.All.Where(t => Worn(t) == key && t.Culture is not ("common" or "bandit" or "wild"))
+            .Select(t => Factions.PeopleOf(t.Culture)).Distinct().ToArray();
+        // Worn by most peoples: common kit, every armourer has it.
+        return ps.Length >= 4 ? Array.Empty<string>() : ps;
     }
 
     /// Buy a piece (of a make, with a mark) and wear it at once (a weapon goes in the main hand).

@@ -347,4 +347,28 @@ public static partial class SelfTest
         var rTown = reloaded.S.Settlements.First(s => s.Id == town.Id);
         Check(rTown.MarketWeek == town.MarketWeek && rTown.MarketGoods.Count == town.MarketGoods.Count && rTown.MarketGear.Count == town.MarketGear.Count, "market stock survives save round-trip");
     }
+
+    /// Armourers stock their own people's kit and what every people wears; another people's pieces only now and then in a town.
+    static void RegionalArmourers()
+    {
+        var c = Campaign.New(17);
+        Check(Campaign.PeoplesOf(Gear.Get("scimitar")).SequenceEqual(new[] { "southern" }), "the scimitar is Qadir kit: " + string.Join(",", Campaign.PeoplesOf(Gear.Get("scimitar"))));
+        Check(Campaign.PeoplesOf(Gear.Get("arming_sword")).Length == 0, "the arming sword is every people's");
+        Check(Campaign.PeoplesOf(Gear.Get("war_boar")).SequenceEqual(new[] { "northern" }) && Gear.Get("war_bear").Mount == "war_bear", "boar and bear are Skar mounts");
+        var skar = c.S.Settlements.Where(s => Factions.PeopleOf(s.Culture) == "northern").ToList();
+        Check(skar.Count > 0, "the map has Skar places");
+        int native = 0, foreign = 0; bool boar = false, bear = false;
+        for (int w = 0; w < 8; w++, c.S.Hours += 24 * 7)
+            foreach (var s in skar)
+                foreach (var g in c.ArmourerStock(s))
+                {
+                    var ps = Campaign.PeoplesOf(g);
+                    if (ps.Length > 0 && !ps.Contains("northern")) { foreign++; Check(s.Kind == SettlementKind.Town, $"{g.Id} is foreign kit, only a town brings it in"); }
+                    else native++;
+                    boar |= g.Id == "war_boar"; bear |= g.Id == "war_bear";
+                }
+        Console.WriteLine($"  skar armourers over 8 weeks: {native} own or common pieces, {foreign} brought in");
+        Check(foreign * 6 < native, "foreign kit is a small part of a Skar armourer's stock");
+        Check(boar && bear, "Skar armourers sell war boars and war bears");
+    }
 }

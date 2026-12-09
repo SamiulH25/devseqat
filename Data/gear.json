@@ -1,5 +1,5 @@
 {
-  "_comment": "The captain's gear (docs/archive/PROGRESSION.md P1). slot: weapon, shield, body, helm, horse. A weapon sets damage, reach, windup and recover; armour adds to the captain troop's armour and speed; a shield sets the block chance; a horse names a mount in troops.json. needs = the level of `skill` (Arms unless named) to use it, rank = the career rank to buy it (0 free company, 1 sworn sword, 2 vassal, 3 lord). look = the sprite part (weapon, shield, body or head). Troop kit (docs/pre-demo/KIT.md KT1): every part a soldier wears is a piece here, looked up by slot and look; troop = no armourer sells it to the captain. Slots legs, feet and hands are troop slots: the captain's legs, feet and hands come with his body piece (its armour is the rest of the suit).",
+  "_comment": "The captain's gear (docs/archive/PROGRESSION.md P1). slot: weapon, shield, body, helm, horse. A weapon sets damage, reach, windup and recover; armour adds to the captain troop's armour and speed; a shield sets the block chance; a horse names a mount in troops.json. needs = the level of `skill` (Arms unless named) to use it, rank = the career rank to buy it (0 free company, 1 sworn sword, 2 vassal, 3 lord). look = the sprite part (weapon, shield, body or head). people = the realm cultures whose armourers stock it; left out, it is the peoples whose troops wear its look (Campaign.PeoplesOf), and none means every armourer. Troop kit (docs/pre-demo/KIT.md KT1): every part a soldier wears is a piece here, looked up by slot and look; troop = no armourer sells it to the captain. Slots legs, feet and hands are troop slots: the captain's legs, feet and hands come with his body piece (its armour is the rest of the suit).",
   "_bases": "Fighter bases (KIT.md KT2-KT3): a man's numbers before kit and skill, and what each point of Arms, Riding and Bowcraft adds (Fighter.Build). A soldier is 'man' (a caster 'mage'); the captain is a hero: his skills act through his perks and the battle (BattleCaptain), so his base scales only health and horse.",
   "bases": [
     {
@@ -144,6 +144,7 @@
     },
     {
       "id": "knightly_sword",
+      "people": ["azure", "crimson", "order"],
       "slot": "weapon",
       "hits": "cut",
       "name": "Knightly Sword",
@@ -158,6 +159,7 @@
     },
     {
       "id": "estoc",
+      "people": ["azure", "crimson", "league"],
       "slot": "weapon",
       "hits": "pierce",
       "name": "Estoc",
@@ -173,6 +175,7 @@
     },
     {
       "id": "claymore",
+      "people": ["crimson"],
       "slot": "weapon",
       "hits": "cut",
       "name": "Claymore",
@@ -232,6 +235,7 @@
     },
     {
       "id": "norse_axe",
+      "people": ["northern"],
       "slot": "weapon",
       "hits": "cut",
       "name": "Norse Skeggox",
@@ -390,6 +394,7 @@
     },
     {
       "id": "horn_bow",
+      "people": ["steppe", "southern"],
       "slot": "weapon",
       "hits": "pierce",
       "name": "Composite Horn Bow",
@@ -409,6 +414,7 @@
     },
     {
       "id": "heavy_crossbow",
+      "people": ["league", "azure"],
       "slot": "weapon",
       "hits": "pierce",
       "name": "Cranequin Crossbow",
@@ -643,6 +649,7 @@
     },
     {
       "id": "spectacle_helm",
+      "people": ["northern"],
       "slot": "helm",
       "name": "Spectacle Helm",
       "cost": 240,
@@ -663,6 +670,7 @@
     },
     {
       "id": "sugarloaf_helm",
+      "people": ["azure", "order"],
       "slot": "helm",
       "name": "Sugarloaf Helm",
       "cost": 400,
@@ -673,6 +681,7 @@
     },
     {
       "id": "heraldic_great_helm",
+      "people": ["azure", "crimson", "order"],
       "slot": "helm",
       "name": "Heraldic Great Helm",
       "cost": 460,
@@ -735,6 +744,28 @@
       "rank": 2,
       "mount": "cataphract_horse",
       "text": "A destrier in steel and cloth, for a vassal."
+    },
+    {
+      "id": "war_boar",
+      "slot": "horse",
+      "name": "War Boar",
+      "cost": 520,
+      "needs": 20,
+      "skill": "Riding",
+      "mount": "war_boar",
+      "people": ["northern"],
+      "text": "A tusked boar of the Skar, broken to the saddle. Quick off the mark, and it does not shy."
+    },
+    {
+      "id": "war_bear",
+      "slot": "horse",
+      "name": "War Bear",
+      "cost": 1400,
+      "needs": 35,
+      "skill": "Riding",
+      "mount": "war_bear",
+      "people": ["northern"],
+      "text": "A war bear of the Skar. Slow to turn, near impossible to bring down."
     },
     {
       "id": "lance",
@@ -1142,6 +1173,7 @@
     },
     {
       "id": "kaftan",
+      "people": ["steppe", "southern"],
       "slot": "body",
       "kind": "padded",
       "name": "Quilted Kaftan",
@@ -1424,6 +1456,7 @@
     },
     {
       "id": "morion",
+      "people": ["league", "crimson"],
       "slot": "helm",
       "name": "Morion",
       "cost": 100,
@@ -1800,6 +1833,7 @@
     },
     {
       "id": "tarn_harness",
+      "people": ["order"],
       "slot": "body",
       "kind": "plate",
       "name": "Ash-Iron Penitent Plate",
@@ -2093,6 +2127,7 @@
     },
     {
       "id": "boarding_axe",
+      "people": ["league", "northern"],
       "slot": "weapon",
       "hits": "cut",
       "name": "Boarding Axe",
@@ -2119,6 +2154,7 @@
     },
     {
       "id": "oilskin_coat",
+      "people": ["league", "northern"],
       "slot": "body",
       "kind": "leather",
       "name": "Waxed Oilskin Coat",
@@ -2166,6 +2202,7 @@
     },
     {
       "id": "rotella",
+      "people": ["crimson", "league"],
       "slot": "shield",
       "name": "Vespran Rotella",
       "cost": 320,
@@ -2177,6 +2214,7 @@
     },
     {
       "id": "slashed_doublet",
+      "people": ["crimson", "league"],
       "slot": "body",
       "kind": "mail",
       "name": "Slashed Doublet",
@@ -2205,6 +2243,7 @@
     },
     {
       "id": "throwing_axe",
+      "people": ["northern", "azure"],
       "slot": "weapon",
       "hits": "cut",
       "name": "Francisca Throwing Axes",
@@ -2399,6 +2438,7 @@
     },
     {
       "id": "corsair_vest",
+      "people": ["southern"],
       "slot": "body",
       "kind": "padded",
       "name": "Marenite Corsair Vest",
@@ -2657,6 +2697,7 @@
     },
     {
       "id": "sailor_vest",
+      "people": ["league", "azure"],
       "slot": "body",
       "kind": "cloth",
       "name": "Sailor Vest",
@@ -2722,6 +2763,7 @@
     },
     {
       "id": "mariner_jerkin",
+      "people": ["league", "azure"],
       "slot": "body",
       "kind": "leather",
       "name": "Mariner Jerkin",
@@ -2735,6 +2777,7 @@
     },
     {
       "id": "wolf_hide",
+      "people": ["northern"],
       "slot": "body",
       "kind": "leather",
       "name": "Wolfskin Coat",
@@ -2804,6 +2847,7 @@
     },
     {
       "id": "sea_cap",
+      "people": ["league", "azure"],
       "slot": "helm",
       "name": "Waxed Sea-Cap",
       "cost": 20,

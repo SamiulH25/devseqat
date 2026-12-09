@@ -122,7 +122,29 @@ sealed class Ui
         Sb.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
     }
 
-    public void End() { Sb.End(); (last, blockers) = (blockers, last); }
+    public void End()
+    {
+        if (preview is var (pg, pp)) GearPreview(pg, pp);
+        preview = null;
+        Sb.End(); (last, blockers) = (blockers, last);
+    }
+
+    (GearDef, int)? preview;
+
+    /// The hovered piece's 3D model in three-quarter view, in a framed box beside the mouse (made by `Portrait3D.Item`).
+    void GearPreview(GearDef g, int palette)
+    {
+        if (Portrait3D.Now?.Item(g, palette) is not Texture2D tex) return;
+        int side = U(84), pad = U(4);
+        var r = new Rectangle(Mouse.X + U(14), Mouse.Y + U(10), side + 2 * pad, side + 2 * pad);
+        if (r.Right > W) r.X = Mouse.X - U(14) - r.Width;
+        if (r.Bottom > H) r.Y = H - r.Height;
+        this.PlateBody(r, Style.Brass);
+        float k = Math.Min(side / (float)tex.Width, side / (float)tex.Height);
+        k = k >= 1 ? MathF.Floor(k) : k;
+        var c = r.Center.ToVector2();
+        Sb.Draw(tex, c, null, Color.White, 0, new Vector2(tex.Width / 2f, tex.Height / 2f), k, SpriteEffects.None, 0);
+    }
 
     /// Was the interface (as drawn last frame) under p?
     public bool Blocks(Point p) => last.Any(r => r.Contains(p));
@@ -316,48 +338,51 @@ sealed class Ui
         Sb.Draw(art.Atlas, c, src, tint ?? Color.White, slant ? MathF.PI / 4 : lay ? MathF.PI / 2 : 0, new Vector2(src.Width / 2f, src.Height / 2f), scale, SpriteEffects.None, 0);
     }
 
-    /// The baked sprite for any gear piece (weapon, shield, body armour, helm, or mount) fitted inside `box`.
+    /// The generic icon for any gear piece (weapon, shield, body armour, helm, mount or troop kit) fitted inside `box`;
+    /// hovering it shows the piece's own 3D model (`PreviewGear`, drawn by `End`).
     public void GearSprite(GearDef g, Rectangle box, int palette = 2)
     {
-        if (g.Look == "none" && g.Slot != "horse") return;
+        if (IconKind(g) is not string kind) return;
+        SpriteFit($"icon.{kind}/n", box, layTall: false);
+        if (Hover(box) && Portrait3D.Now is { On: true }) preview = (g, palette);
+    }
+
+    /// Which generic icon stands for a piece (`icon.<kind>/n`, SpriteSheet.Icons.cs); null for nothing (on foot, no helm).
+    public static string? IconKind(GearDef g)
+    {
+        // shortcut: helm and shield kinds are read from the look's name; give gear.json an icon field if these misfile.
+        bool Any(params string[] words) => words.Any(g.Look.Contains);
         switch (g.Slot)
         {
             case "weapon":
-                SpriteFit($"{g.Look}/0", box);
-                break;
-            case "shield":
-                SpriteFit($"shield.{g.Look}/{palette}", box, layTall: false);
-                break;
-            case "body":
-                SpriteFit($"torso.{g.Look}.f/{palette}", box, layTall: false);
-                break;
-            case "helm":
-                SpriteFit($"helm.{g.Look}.f/{palette}", box, layTall: false);
-                break;
-            case "horse":
-                var coat = g.Mount switch
+                var w = Weapons.Of(g.Look);
+                return w.Grip switch
                 {
-                    "destrier" => new Color(210, 206, 198),
-                    "warhorse" => new Color(116, 84, 60),
-                    "charger" => new Color(166, 118, 76),
-                    "steppe_pony" => new Color(192, 162, 112),
-                    _ => new Color(Style.Coats[0]),
+                    Grip.Bow => "bow",
+                    Grip.Crossbow => "crossbow",
+                    Grip.Thrown or Grip.Sling => "javelin",
+                    Grip.Lance => "lance",
+                    Grip.Staff => "staff",
+                    Grip.Pole => g.Thrust ? "spear" : "polearm",
+                    Grip.Two => g.Hits == "blunt" ? "maul" : Any("axe") || w.Has("cleaves") && !w.Has("longblade") ? "greataxe" : "greatsword",
+                    _ => w.Has("knife") ? "dagger" : g.Hits == "blunt" ? "mace" : Any("axe", "tabarzin") ? "axe" : "sword",
                 };
-                if (g.Mount is "destrier" or "warhorse" && art.Has($"hbody.caparison/{palette}"))
-                    SpriteFit($"hbody.caparison/{palette}", box, layTall: false);
-                else
-                    SpriteFit("hhead/n", box, coat, layTall: false);
-                break;
-            case "legs":
-                SpriteFit($"leg.{g.Look}/{palette}", box, layTall: false);
-                break;
-            case "feet":
-                SpriteFit($"boot.{g.Look}.f/{palette}", box, layTall: false);
-                break;
-            case "hands":
-                SpriteFit($"hand.{g.Look}/{palette}", box, layTall: false);
-                break;
+            case "shield":
+                return g.Look == "none" ? null : Any("round", "kalkan", "dhal", "rotella", "targe", "buckler") ? "shield_round"
+                    : Any("kite") ? "shield_kite" : Any("pavise", "tower", "plank") ? "shield_pavise" : "shield_heater";
+            case "body":
+                return g.Kind switch { "plate" => "body_plate", "mail" or "scale" => "body_mail", "leather" => "body_leather", _ => "body_cloth" };
+            case "helm":
+                return g.Look == "none" ? null
+                    : Any("great", "bucket", "armet", "bascinet", "barbute", "frogmouth", "faceplate", "mask", "visor", "lens", "slit", "lily") ? "helm_great"
+                    : Any("coif", "hood", "cap", "bonnet", "cowl", "litham", "turban", "kulah", "hat", "veil", "fur") ? "helm_cap" : "helm_open";
+            case "horse":
+                return g.Mount == "" ? null : Troops.Mount(g.Mount).Barding switch { "boar" => "boar", "bear" => "bear", _ => "horse" };
+            case "legs": return "legs";
+            case "feet": return "boot";
+            case "hands": return g.Look == "skin" ? null : "gauntlet";
         }
+        return null;
     }
 
     /// The baked sprite for a looted goods kind (`arms`, `armour`, `harness`, `silver`, `trinkets`, `furs`).

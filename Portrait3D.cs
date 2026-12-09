@@ -21,7 +21,18 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
 
     public bool On => on();
     /// Pictures asked for and not yet made: a screenshot waits a frame for them.
-    public bool Pending => asked.Count > 0;
+    public bool Pending => asked.Count > 0 || askedItems.Count > 0;
+
+    readonly Dictionary<(string, int), Texture2D> items = new();
+    readonly HashSet<(string, int)> askedItems = new();
+
+    /// A gear piece's own 3D model in three-quarter view (the hover preview of its icon), or null the first frame it is wanted.
+    public Texture2D? Item(GearDef g, int palette)
+    {
+        if (items.TryGetValue((g.Id, palette), out var tex)) return tex;
+        askedItems.Add((g.Id, palette));
+        return null;
+    }
 
     /// The picture, or null the first frame it is wanted.
     public Texture2D? Get(UnitType t, int palette)
@@ -35,11 +46,13 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
     /// Make the pictures asked for since the last frame. Call with no sprite batch open: it changes render targets.
     public void Flush()
     {
-        if (asked.Count == 0) return;
+        if (!Pending) return;
         var keep = gd.GetRenderTargets();
         Sky.Set(new Weather(13, 0, 0));
         foreach (var (key, (type, palette)) in asked) done[key] = Render(type, palette);
         asked.Clear();
+        foreach (var (id, palette) in askedItems) items[(id, palette)] = RenderItem(Gear.Get(id), palette);
+        askedItems.Clear();
         gd.SetRenderTargets(keep);
     }
 
@@ -55,14 +68,20 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
         var view = Matrix.CreateLookAt(dir * 8, Vector3.Zero, Vector3.Up);
         var proj = Matrix.CreateOrthographicOffCenter(-w * Art.Px / 2, w * Art.Px / 2, Top - h * Art.Px, Top, 0.1f, 20);
 
-        using var col = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
-        using var nd = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
-        var rt = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
         verts.N = 0;
         puppet.Now = 1;
         puppet.Detail = 0;
         puppet.BeginCamera(view);
         puppet.TryDraw(u, 0);
+        return Shoot(w, h, view, proj, dir);
+    }
+
+    /// Light and draw what the puppet laid into `verts`, then the pixel pass (outline) into a new texture.
+    Texture2D Shoot(int w, int h, Matrix view, Matrix proj, Vector3 dir)
+    {
+        using var col = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
+        using var nd = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+        var rt = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
         gd.SetRenderTarget(nd); gd.Clear(Color.Transparent);
         gd.SetRenderTarget(col); gd.Clear(Color.Transparent);
         if (verts.N > 0)
@@ -81,5 +100,52 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
         }
         sh.PixelPostTo(rt, col, nd, 1, Vector3.One, outlineCfg: new Vector4(0.95f, 0.85f, 0.90f, 1f));
         return rt;
+    }
+
+    /// Texels across an item picture: fitted to the piece, so a dagger is drawn as large as a pike.
+    const int ItemPx = 64;
+
+    /// A piece alone (weapon, shield, helm) or on a bare man (body armour, a mount under its rider), lit from the upper
+    /// left and seen from the right and a little above.
+    Texture2D RenderItem(GearDef g, int palette)
+    {
+        puppet ??= new Puppet3D(kit, verts) { ExactLook = true };
+        var bare = new Look("none", "tunic", "cloth", "boots", "skin", "none", "none", false, false, false);
+        var dir = Vector3.Normalize(new Vector3(0.55f, 0.35f, 1f));
+        var view = Matrix.CreateLookAt(dir * 8, Vector3.Zero, Vector3.Up);
+        verts.N = 0;
+        puppet.Now = 1;
+        puppet.Detail = 0;
+        puppet.BeginCamera(view);
+        switch (g.Slot)
+        {
+            case "weapon":
+                var lw = kit.Resolve(bare with { Weapon = g.Look });
+                // Laid corner to corner, point up and right, the flat of the blade (the axe's face, the bow's curve) to the eye.
+                var turn = (lw.WeaponEdgeZ || Look.Ranged(g.Look) ? Matrix.CreateRotationY(MathHelper.PiOver2) : Matrix.Identity) * Matrix.CreateRotationZ(-MathHelper.PiOver4);
+                puppet.DrawItem(lw.Weapon, turn, palette);
+                break;
+            case "shield":
+                puppet.DrawItem(kit.Resolve(bare with { Shield = g.Look }).Shield, Matrix.Identity, palette);
+                break;
+            case "helm":
+                puppet.DrawItem(kit.Resolve(bare with { Head = g.Look }).Helm, Matrix.Identity, palette);
+                break;
+            default:
+                var t = Troops.All.First(x => x.Mount == null && x.Culture != "wild").Clone();
+                t.Look = g.Slot == "body" ? bare with { Body = g.Look, Legs = g.Legs, Feet = g.Feet } : bare;
+                const float Facing = MathHelper.PiOver2;
+                var u = new Unit { Index = 3, Palette = palette, Coat = 1, Type = t, Facing = Facing, ViewFacing = Facing, Heading = Facing, ViewHeading = Facing, EnemyDist = 20 };
+                if (g.Slot == "horse" && g.Mount != "") u.Horse = Troops.Mount(g.Mount);
+                puppet.TryDraw(u, 0);
+                break;
+        }
+        // Fit the picture to what was drawn, seen down the view: a square with a little room.
+        var lo = new Vector3(float.MaxValue); var hi = new Vector3(float.MinValue);
+        for (int i = 0; i < verts.N; i++) { var p = Vector3.Transform(verts.A[i].Position, view); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+        var mid = (lo + hi) / 2;
+        float half = MathF.Max(hi.X - lo.X, hi.Y - lo.Y) * 0.55f + 0.01f;
+        var proj = Matrix.CreateOrthographicOffCenter(mid.X - half, mid.X + half, mid.Y - half, mid.Y + half, -hi.Z - 1, -lo.Z + 1);
+        return Shoot(ItemPx, ItemPx, view, proj, dir);
     }
 }

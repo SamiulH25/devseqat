@@ -175,6 +175,17 @@ sealed partial class ScreenHost : Game
             TroopSheet.Write(GraphicsDevice, Art, Shading, MeshKit, troopDir); // debug: every troop as a transparent PNG
             Environment.Exit(0);
         }
+        if (Environment.GetEnvironmentVariable("IRONFIELD_ITEMS") is { Length: > 0 } itemDir && Portrait3D.Now is { } pics)
+        {
+            // debug: the hover pictures of the captain's gear (`Portrait3D.Item`), one PNG a piece; IRONFIELD_ITEMS_ONLY=a,b narrows them
+            Directory.CreateDirectory(itemDir);
+            var only = Environment.GetEnvironmentVariable("IRONFIELD_ITEMS_ONLY")?.Split(',');
+            var pieces = Gear.All.Where(g => !g.Free && (only == null || only.Contains(g.Id))).ToList();
+            foreach (var g in pieces) pics.Item(g, 0);
+            pics.Flush();
+            foreach (var g in pieces) { using var f = File.Create(Path.Combine(itemDir, g.Id + ".png")); var t = pics.Item(g, 0)!; t.SaveAsPng(f, t.Width, t.Height); }
+            Environment.Exit(0);
+        }
         if (Environment.GetEnvironmentVariable("IRONFIELD_FACES") is { Length: > 0 } facesDir)
         {
             TroopSheet.Faces(GraphicsDevice, Art, Shading, MeshKit, facesDir); // debug: portraits beside the figures made from them

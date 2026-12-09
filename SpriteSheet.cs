@@ -52,6 +52,7 @@ public sealed partial class SpriteSheet
         s.Wyvern();
         s.Visages();
         s.ItemSprites();
+        s.IconSprites();
         return s.pending;
     }
 
