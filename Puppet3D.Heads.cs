@@ -8,13 +8,13 @@ sealed partial class Puppet3D
 {
     static Vector3 Rgb(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f);
 
-    /// The fur a painted person wears: brown, a ruler's ermine.
-    static Vector3 FurOf(Look look) => Variety.UnpackFeatures(look.Features).Crown ? Rgb(236, 230, 214) : Rgb(132, 96, 62);
+    /// The fur anyone wears: brown, a ruler's ermine. Never the wearer's hair colour, or beard and pelt are one mass.
+    static Vector3 FurOf(Look look) => look.Features >= 0 && Variety.UnpackFeatures(look.Features).Crown ? Rgb(236, 230, 214) : Rgb(132, 96, 62);
 
     void EmitHumanHead(Look look, MeshKit3D.LookMeshes lm, int seed, Vector3 pos, Vector3 rx, Vector3 uy, Vector3 fz, float hs = 1f, int lid = 0)
     {
         int style = look.Visage >= 0 ? Variety.Parts(look.Visage).Style : 0;
-        var feat = look.Features >= 0 ? Variety.UnpackFeatures(look.Features) : Variety.DeriveFeatures(seed, style);
+        var feat = look.Features >= 0 ? Variety.UnpackFeatures(look.Features) : Variety.DeriveFeatures(seed, style, way: look.Head == "war_mane" ? Variety.Hairway.Wild : look.Northern ? Variety.Hairway.North : Variety.Hairway.Common);
         var set = feat.Female ? kit.Women : kit.Men;
 
         // The mount's slots serve for the face meanwhile: 11 the iris, 12 the lips (then scars); hair greys with age, as painted.
@@ -48,12 +48,12 @@ sealed partial class Puppet3D
 
         if (lm.Helm.Length == 0)
         {
-            int cut = Math.Clamp(feat.Cut, 0, 4);
+            int cut = Math.Clamp(feat.Cut, 0, Variety.Cuts - 1);
             // Young men with a shaved head show no fringe, as their portraits do.
-            if (cut != 4 || feat.Age >= 30 || Ease.Hash(seed * 31 + 42 * 977) >= 0.6f) Put(set.Hair[cut]);
+            if (cut != Variety.CutBald || feat.Age >= 30 || Ease.Hash(seed * 31 + 42 * 977) >= 0.6f) Put(set.Hair[cut]);
             if (feat.Crown) Put(set.Crown);
         }
-        else if (feat.Cut == 1 && !lm.HoodOrCoif) Put(set.LongUnder); // long hair runs out from under an open helm
+        else if (!lm.HoodOrCoif) Put(set.Under[Math.Clamp(feat.Cut, 0, Variety.Cuts - 1)]); // long hair runs out from under an open helm
 
         palCols[0] = white; palCols[10] = saved10; palCols[11] = saved11; palCols[12] = saved12; palCols[13] = saved13; palDirty = true;
     }

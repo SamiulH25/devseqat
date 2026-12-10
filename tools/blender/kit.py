@@ -490,11 +490,14 @@ def shld_bear_mantle():
 
 
 def tufts(p, at, away, n, length, width, slot, grey=0.9, jitter=0.05):
-    """A ragged mass of locks starting round a point and flung one way."""
-    for i in range(n):
-        o = at + V(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)) * jitter
-        d = (away + V(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)) * 0.45).normalized() * length * rng.uniform(0.6, 1.2)
-        horn(p, [o, o + d * 0.55 + V(0, -length * 0.1, 0), o + d + V(0, -length * 0.35, 0)], [width, width * 0.7, 0.002], slot, grey * rng.uniform(0.8, 1.1), 3)
+    """Fur as a few thick blunt clumps lying one way: a mass with a ragged edge, never a spray of needles."""
+    for i in range(max(1, (n + 1) // 2)):
+        o = at + V(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)) * jitter * 0.6
+        d = (away + V(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)) * 0.2).normalized() * length * rng.uniform(0.75, 1.0)
+        horn(p, [o, o + d * 0.55 + V(0, -length * 0.1, 0), o + d + V(0, -length * 0.3, 0)], [width * 1.35, width * 1.2, width * 0.4], slot, shade(grey, rng.uniform(0.9, 1.05)), 5)
+
+
+WOLF, WOLF_DARK = (0.50, 0.47, 0.42), (0.33, 0.30, 0.27)   # its own grey: slots 11 and 12 are a horse's coat
 
 
 def shld_pelt():
@@ -503,33 +506,9 @@ def shld_pelt():
     for i in range(5):
         a = i / 4
         c = V(0.30 - 0.10 * a, 1.37 + 0.03 * math.sin(a * 3), 0.10 - 0.22 * a)
-        tufts(p, c, V(0.8, 0.3, 0), 6, 0.13, 0.045, 12 if i % 2 else 11, 1.0, 0.045)
-        tufts(p, V(0.14 - 0.30 * a, 1.35, -0.17), V(0, -0.7, -0.6), 5, 0.20, 0.05, 11 if i % 2 else 12, 0.95, 0.05)
-    p.slab([V(0.20, 1.39, -0.17), V(-0.19, 1.34, -0.17), V(-0.14, 1.03, -0.18), V(0.02, 0.96, -0.19), V(0.17, 1.05, -0.18)], 0.025, 12, 0.85, V(0, 0, -1))
-    return p
-
-
-def beard(p, braids=True):
-    tufts(p, V(0, -0.095, 0.12), V(0, -1, 0.35), 14, 0.13, 0.034, HAIR, 1.0, 0.035)
-    for sx in (-1, 1):
-        tufts(p, V(sx * 0.09, -0.06, 0.07), V(sx * 0.3, -1, 0.2), 5, 0.10, 0.03, HAIR, 0.9, 0.02)
-        horn(p, [V(sx * 0.01, -0.052, 0.162), V(sx * 0.07, -0.07, 0.165), V(sx * 0.095, -0.15, 0.15)], [0.022, 0.018, 0.003], HAIR, 1.05, 4)
-        if braids:
-            horn(p, [V(sx * 0.035, -0.15, 0.15), V(sx * 0.05, -0.25, 0.17), V(sx * 0.052, -0.33, 0.18)], [0.028, 0.019, 0.004], HAIR, 0.95, 5)
-            horn(p, [V(sx * 0.048, -0.235, 0.169), V(sx * 0.05, -0.26, 0.172)], [0.027, 0.027], BRASS, 0.8, 5)
-
-
-def helm_mane():
-    """No helm at all: a wild mane flung back, and a braided beard."""
-    p = Part()
-    for i in range(16):
-        a = -2.4 + 4.8 * i / 15                                        # round the back from ear to ear
-        c = V(math.sin(a) * 0.13, 0.12 - 0.02 * abs(a), -math.cos(a) * 0.11)
-        tufts(p, c, V(math.sin(a), 0.1, -math.cos(a) - 0.2), 3, 0.19, 0.042, HAIR, 1.0, 0.025)
-    for i in range(14):                                                # a crest of it swept up and back
-        z = 0.12 - 0.017 * i
-        tufts(p, V(0, 0.17 - 0.02 * ease(0.0, 0.12, abs(z)), z), V(0, 0.8, -0.6), 2, 0.14, 0.038, HAIR, 1.05, 0.03)
-    beard(p)
+        tufts(p, c, V(0.8, 0.3, 0), 6, 0.13, 0.045, 0, WOLF if i % 2 else WOLF_DARK, 0.045)
+        tufts(p, V(0.14 - 0.30 * a, 1.35, -0.17), V(0, -0.7, -0.6), 5, 0.20, 0.05, 0, WOLF_DARK if i % 2 else WOLF, 0.05)
+    p.slab([V(0.20, 1.39, -0.17), V(-0.19, 1.34, -0.17), V(-0.14, 1.03, -0.18), V(0.02, 0.96, -0.19), V(0.17, 1.05, -0.18)], 0.025, 0, WOLF_DARK, V(0, 0, -1))
     return p
 
 
@@ -560,7 +539,6 @@ def helm_boar():
         z = 0.16 - 0.034 * i
         y = 0.232 * math.sqrt(max(0.05, 1 - (z / 0.2) ** 2))
         horn(p, [V(0, y - 0.02, z), V(0, y + 0.08, z - 0.035), V(0, y + 0.13, z - 0.09)], [0.026, 0.017, 0.002], 12, 0.9, 4)
-    beard(p, braids=False)
     return p
 
 
@@ -574,7 +552,6 @@ def helm_antler():
         horn(p, [beam[1], V(sx * 0.42, 0.33, 0.08), V(sx * 0.46, 0.47, 0.12)], [0.032, 0.021, 0.003], 0, 0.9)
         horn(p, [beam[2], V(sx * 0.49, 0.50, -0.04), V(sx * 0.52, 0.62, -0.02)], [0.026, 0.017, 0.003], 0, 0.9)
         horn(p, [V(sx * 0.15, 0.17, 0.05), V(sx * 0.20, 0.24, 0.21)], [0.028, 0.003], 0, 0.9)
-    beard(p)
     return p
 
 def shield_war_round():
@@ -1633,7 +1610,7 @@ PEOPLES = [chest_quartered_surcoat, helm_lily_great, shield_notched, chest_half_
            helm_sun_slit, chest_scapular, shield_sun_kite, shield_tarn_kite, chest_plate_tarn, helm_austere_greathelm, emblem_star, chest_tarn_habit]
 
 
-PARTS = [*BEASTS, *TACK, *PEOPLES, skirt_scholar, uarm_scholar, farm_scholar, chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_turban, helm_glass_visor, shield_mirror, shld_pelt, helm_mane, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
+PARTS = [*BEASTS, *TACK, *PEOPLES, skirt_scholar, uarm_scholar, farm_scholar, chest_glass_lamellar, shld_glass, skirt_glass, chest_fire_coat, chest_siphon_coat, helm_lens, helm_turban, helm_glass_visor, shield_mirror, shld_pelt, skirt_pelt, chest_war_paint, uarm_bare, farm_bare, belt_trophy, shld_bear_mantle, helm_boar, helm_antler, shield_war_round,
          skirt_rags, skirt_rags_mail, chest_patched_gambeson, chest_patched_leather, chest_rusty_mail, chest_torn_tabard, chest_odd_plate, shld_rag_cloak,
          helm_sack_hood, helm_dented_pot, helm_half_visor, shield_plank, shield_cracked_kite]
 
@@ -1693,6 +1670,9 @@ if __name__ == "__main__":
     built = {}
     for fn in PARTS:
         built[fn.__name__] = fn()
+        # Helms are headgear only. Hair and beards are fitted to the face in tools/gltf/parts/people.mjs.
+        if fn.__name__.startswith("helm_") and any(t[1] == HAIR for t in built[fn.__name__].t):
+            sys.exit(f"{fn.__name__}: a helm must not carry hair (slot {HAIR})")
         print(f"kit part {fn.__name__}: {len(built[fn.__name__].t)} tris")
     write(os.path.join(ROOT, "Data", "meshes", "kit.bin"), built)
     if "--sheet" in sys.argv:

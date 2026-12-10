@@ -36,6 +36,7 @@ sealed partial class TroopSheet
         using var skinnedBear = sh != null ? SkinnedMesh3D.TryLoad(gd, "bear_skinned.skin", "bear_tex.png") : null;
         using var skinnedWolf = sh != null ? SkinnedMesh3D.TryLoad(gd, "wolf_skinned.skin", "wolf_tex.png") : null;
         var sheet = new TroopSheet(gd, art, sh, kit, skinnedBear, skinnedWolf);
+        if (Environment.GetEnvironmentVariable("IRONFIELD_HAIR") == "1") { sheet.Hair(dir); return; }
         var viewsOnly = Environment.GetEnvironmentVariable("IRONFIELD_TROOP_VIEWS");
         if (!string.IsNullOrEmpty(viewsOnly))
         {
@@ -56,6 +57,24 @@ sealed partial class TroopSheet
             try { sheet.One(t, Path.Combine(dir, t.Id + ".png")); n++; }
             catch (Exception e) { Console.WriteLine($"skipped {t.Id}: {e.Message}"); }
         Console.WriteLine($"{n} troops -> {dir} ({(sheet.puppet3D != null ? "3D 2x" : "2D")})");
+    }
+
+    /// `IRONFIELD_HAIR=1`: every cut (rows) with every beard (columns) on one man, bare and under each kind of headgear,
+    /// close up. The review sheet for the one hair system: look at it after any change to hair, beards or helms.
+    void Hair(string dir)
+    {
+        var raider = Troops.Get("raiders");
+        var was = raider.Look;
+        Environment.SetEnvironmentVariable("IRONFIELD_TROOP_HEAD", "1");
+        foreach (var head in new[] { "none", "nasal", "hood", "greathelm", "boar_helm" })
+            for (int cut = 0; cut < Variety.Cuts; cut++)
+                for (int beard = 0; beard < Variety.Beards; beard++)
+                {
+                    raider.Look = was with { Head = head, Body = "tunic", Shield = "none", Weapon = "none", Plume = false, Visage = 1 + 2 * Variety.Skins.Length,
+                        Features = Variety.PackFeatures(cut, beard, 1, 1, 1, 1, 0, age: 30) };
+                    One(raider, Path.Combine(dir, $"{head}_{cut}_{beard}.png"));
+                }
+        raider.Look = was;
     }
 
     void One(UnitType t, string path, float angleOffset = 0.6f)

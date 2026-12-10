@@ -47,7 +47,7 @@ public sealed record Mount(string Id, string Name, float Hp, float Trot, float G
 /// Face is whose head it is ("man", or a creature's: "goblin" = "head.goblin.f/s/b").
 /// Visage is one man's own face (skin, hair, beard; see Variety), -1 for the troop's plain head. Drawing only.
 public sealed record Look(string Head, string Body, string Legs, string Feet, string Hands, string Shield, string Weapon,
-    bool Tabard, bool Plume, bool Cape, string Face = "man", int Visage = -1, int Features = -1, bool Gown = false, int Build = -1)
+    bool Tabard, bool Plume, bool Cape, string Face = "man", int Visage = -1, int Features = -1, bool Gown = false, int Build = -1, bool Northern = false)
 {
     /// Whether the body is a woman's (packed with the face). `Gown`: she wears a gown to the ground. Drawing only.
     public bool Woman => Features >= 0 && Variety.UnpackFeatures(Features).Female;

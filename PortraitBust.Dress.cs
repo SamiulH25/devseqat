@@ -180,8 +180,10 @@ sealed partial class Bust
 
     // ---------- hair ----------
 
-    float HairVol => (f.Cut == 3 ? 1.4f : f.Cut == 2 ? 2f : f.Cut == 4 ? 0.6f : 3.2f) + (male ? 0 : 0.8f);
+    float HairVol => (f.Cut == 3 ? 1.4f : f.Cut == 2 ? 2f : f.Cut == 4 ? 0.6f : f.Cut == Variety.CutMane ? 5.4f : 3.2f) + (male ? 0 : 0.8f);
     int LongEnd => male ? 90 : 106;
+    bool Parted => f.Cut is Variety.CutLong or Variety.CutBraids;
+    bool FlowsDown => Parted || f.Cut == Variety.CutMane;
 
     /// Half the width of the hair's mass at a row: the skull grown by `vol` all round.
     float HairHalf(float y, float vol)
@@ -199,6 +201,8 @@ sealed partial class Bust
         float a = MathF.Abs(dx), hl;
         switch (f.Cut)
         {
+            case Variety.CutMane: hl = topY + 7 + a * a * 0.016f; break; // swept back off the brow
+            case Variety.CutBraids:
             case 1: hl = topY + 8.5f + a * 0.4f; break; // parted in the middle
             case 2: hl = topY + 7.5f + a * a * 0.012f; break; // drawn back
             case 3: hl = topY + 9 - MathF.Max(0, 2 - a); break; // cropped, a small peak
@@ -213,7 +217,7 @@ sealed partial class Bust
 
     void BackHair()
     {
-        if (f.Cut != 1) return;
+        if (!FlowsDown) return;
         float vol = HairVol;
         for (int y = topY + 3; y < LongEnd - 2; y++)
             for (int x = 0; x < W; x++)
@@ -236,7 +240,7 @@ sealed partial class Bust
                 float fx = x + 0.5f, fy = y + 0.5f, dx = fx - Cx, a = MathF.Abs(dx);
                 float cy = topY + 4, ang = MathF.Atan2(fy - cy, dx - partX), r = MathF.Sqrt((dx - partX) * (dx - partX) + (fy - cy) * (fy - cy));
                 float n = Ease.Hash(((int)MathF.Floor(ang * 7 + 100) + f.Seed % 1000) * 131 + 7);
-                float v2 = vol + (f.Cut is 0 or 1 ? (n - 0.5f) * 1.5f : 0);
+                float v2 = vol + (f.Cut == Variety.CutMane ? (n - 0.5f) * 3f : f.Cut == 0 || Parted ? (n - 0.5f) * 1.5f : 0);
                 if (a > HairHalf(fy, v2)) continue;
                 if (fy >= topY && a <= HeadHalf(fy) && fy >= Hairline(dx)) continue;
                 float t = 0.60f - dx / wd * 0.2f - MathF.Max(0, fy - topY - 9) / 40f * 0.12f + (n - 0.5f) * (f.Cut == 3 ? 0.14f : 0.3f);
@@ -244,8 +248,9 @@ sealed partial class Bust
                 if (f.Cut == 3 && (x * 7 + y * 13) % 5 == 0) t -= 0.1f;
                 Put(x, y, Tone(hair, Math.Min(4, Q(t, x, y, 0.02f))), HairM);
             }
-        if (f.Cut == 1) Curtains(vol);
+        if (FlowsDown) Curtains(vol);
         if (f.Cut == 2) { Bun(); if (!male) Braid(); }
+        if (f.Cut == Variety.CutBraids) { Braid(); Braid(mirror: true); }
     }
 
     /// Long hair falling past the face to the shoulders, over the ears and the dress.
@@ -281,12 +286,12 @@ sealed partial class Bust
         if (male) for (int y = topY - 2; y < topY; y++) for (int x = Cx - 3; x < Cx + 3; x++) Put(x, y, Tone(side.Trim, y == topY - 2 ? 3 : 2), HairM);
     }
 
-    /// A braid over her shoulder.
-    void Braid()
+    /// A braid over the shoulder: the right one, or its twin.
+    void Braid(bool mirror = false)
     {
         for (int y = eyeY + 8; y < 105; y++)
         {
-            float xc = Cx - wd - 1.5f - (y - eyeY - 8) * 0.07f;
+            float xc = Cx + (mirror ? 1 : -1) * (wd + 1.5f + (y - eyeY - 8) * 0.07f);
             int seg = (y - eyeY - 8) / 5, s = (y - eyeY - 8) % 5;
             float half = 3 - MathF.Abs(s - 2) * 0.6f;
             for (int x = (int)xc - 4; x <= (int)xc + 4; x++)
@@ -313,11 +318,12 @@ sealed partial class Bust
             }
     }
 
-    /// Beard: 1 full, 2 a moustache, 3 a moustache and a forked chin beard.
+    /// Beard: 1 full, 2 a moustache, 3 a moustache and a forked chin beard, 4 full with two plaits off the chin.
     void Beard()
     {
         if (f.Beard == 0) return;
-        int ext = f.Beard == 1 ? 4 + (f.Age > 45 ? 3 : 0) + (int)(Hs(31) * 3) : f.Beard == 3 ? 8 : 0;
+        bool full = f.Beard is Variety.BeardFull or Variety.BeardBraided;
+        int ext = full ? 4 + (f.Age > 45 ? 3 : 0) + (int)(Hs(31) * 3) : f.Beard == 3 ? 8 : 0;
         float jawHalf = HeadHalf(chinY - 3) + 0.8f;
         for (int y = Math.Min(eyeY + 8, tipY + 3); y <= chinY + ext; y++)
             for (int x = Cx - 26; x < Cx + 26; x++)
@@ -326,7 +332,7 @@ sealed partial class Bust
                 bool on = false;
                 if (y >= tipY + 3 && y < mouthY && a <= mouthW + 2.5f && !(y == tipY + 3 && a < 1)) on = true; // the moustache
                 if (y >= mouthY && y <= mouthY + 3 && a >= mouthW && a <= mouthW + 2.8f) on = true; // and its ends
-                if (f.Beard == 1 && y >= eyeY + 8)
+                if (full && y >= eyeY + 8)
                 {
                     float bw = fy <= chinY - 3 ? head + 0.8f : MathHelper.Lerp(jawHalf, 2.5f, MathF.Pow((fy - (chinY - 3)) / (ext + 3), 1.6f));
                     if (a <= bw && (a > bw - (2.5f + (fy - (eyeY + 8)) * 0.6f) || y >= mouthY + 4)) on = true;
@@ -341,6 +347,21 @@ sealed partial class Bust
                 float n = Ease.Hash(col * 131 + (int)((y + Ease.Hash(col * 71) * 5) / 5) * 1777 + 13);
                 float t = 0.56f - dx / wd * 0.2f + (n - 0.5f) * 0.3f - (fy > chinY ? 0.08f : 0);
                 Put(x, y, Tone(hair, Math.Min(4, Q(t, x, y, 0.02f))), BeardM);
+            }
+        if (f.Beard == Variety.BeardBraided) Plaits(chinY + ext - 3);
+    }
+
+    /// Two plaits hanging off a braided beard, each tied in brass.
+    void Plaits(int from)
+    {
+        for (int k = -1; k <= 1; k += 2)
+            for (int y = from; y < from + 16; y++)
+            {
+                int step = (y - from) % 4;
+                float xc = Cx + k * (4.5f + (y - from) * 0.12f), half = 2.6f - MathF.Abs(step - 1.5f) * 0.5f;
+                for (int x = (int)xc - 3; x <= (int)xc + 3; x++)
+                    if (MathF.Abs(x + 0.5f - xc) <= half)
+                        Put(x, y, y >= from + 13 ? Tone(Gold, 2) : Tone(hair, step == 0 ? 1 : x + 0.5f < xc ? 3 : 2), BeardM);
             }
     }
 

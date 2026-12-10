@@ -133,22 +133,57 @@ public static class Variety
         return w.Length - 1;
     }
 
+    /// How a people wears its hair; `Wild` is the war mane (clansmen, berserkers).
+    public enum Hairway { Common, North, Wild }
+    public static Hairway HairwayOf(string culture, string head) => head == "war_mane" ? Hairway.Wild : culture.StartsWith("northern") ? Hairway.North : Hairway.Common;
+
+    // Hair cuts and beards: the meshes (tools/gltf/parts/people.mjs) and the portraits (PortraitBust.Dress.cs) draw these.
+    public const int CutShort = 0, CutLong = 1, CutTied = 2, CutCropped = 3, CutBald = 4, CutMane = 5, CutBraids = 6, Cuts = 7;
+    public const int BeardNone = 0, BeardFull = 1, BeardMoustache = 2, BeardForked = 3, BeardBraided = 4, Beards = 5;
+
+    /// A man's or woman's cut and beard by their people. `style` is the visage's (0 clean ... 3 bald and bearded).
+    public static (int Cut, int Beard) HairOf(Hairway way, int style, bool female, int age, float h, float h2)
+    {
+        if (female)
+        {
+            int c = way == Hairway.Common ? (h < 0.7f ? CutLong : CutTied) : h < 0.55f ? CutBraids : h < 0.8f ? CutLong : way == Hairway.Wild ? CutMane : CutTied;
+            return (c, BeardNone);
+        }
+        int cut, beard;
+        switch (way)
+        {
+            case Hairway.Wild:
+                cut = h < 0.6f ? CutMane : h < 0.9f ? CutBraids : CutBald;
+                beard = h2 < 0.55f ? BeardBraided : h2 < 0.85f ? BeardFull : BeardForked;
+                break;
+            case Hairway.North:
+                cut = style == 3 && h < 0.5f ? CutBald : h < 0.35f ? CutLong : h < 0.6f ? CutBraids : h < 0.72f ? CutMane : h < 0.88f ? CutTied : CutShort;
+                beard = h2 < 0.4f ? BeardFull : h2 < 0.68f ? BeardBraided : h2 < 0.82f ? BeardForked : h2 < 0.9f ? BeardMoustache : BeardNone;
+                break;
+            default:
+                cut = style == 3 ? CutBald : h < 0.45f ? CutShort : h < 0.8f ? CutCropped : h < 0.92f ? CutTied : CutLong;
+                beard = style switch { 0 => BeardNone, 1 => BeardFull, 2 => BeardMoustache, _ => h2 < 0.5f ? BeardFull : BeardForked };
+                break;
+        }
+        return (cut, age < 18 ? BeardNone : beard);
+    }
+
     /// Modular facial features shared between 2D portraits (PortraitPainter) and 3D heads (Puppet3D).
     public readonly record struct FaceFeatures(int Cut, int Beard, int Eye, int Brow, int Nose, int Jaw, int Scar, bool Female = false, int Age = 26, bool Crown = false, int Mood = 1);
 
     /// Pack facial features into a non-negative int for `Look.Features` (zero heap allocation, value equality).
     public static int PackFeatures(int cut, int beard, int eye, int brow, int nose, int jaw, int scar, bool female = false, int age = 0, bool crown = false, int mood = 1) =>
-        (Math.Clamp(cut, 0, 4) & 7)
-        | ((Math.Clamp(beard, 0, 3) & 3) << 3)
-        | ((Math.Clamp(eye, 0, 3) & 3) << 5)
-        | ((Math.Clamp(brow, 0, 2) & 3) << 7)
-        | ((Math.Clamp(nose, 0, 2) & 3) << 9)
-        | ((Math.Clamp(jaw, 0, 2) & 3) << 11)
-        | ((Math.Clamp(scar, 0, 2) & 3) << 13)
-        | ((female ? 1 : 0) << 15)
-        | (Math.Clamp(age, 0, 127) << 16)
-        | ((crown ? 1 : 0) << 23)
-        | ((Math.Clamp(mood, 0, 3) & 3) << 24);
+        Math.Clamp(cut, 0, Cuts - 1)
+        | (Math.Clamp(beard, 0, Beards - 1) << 3)
+        | (Math.Clamp(eye, 0, 3) << 6)
+        | (Math.Clamp(brow, 0, 2) << 8)
+        | (Math.Clamp(nose, 0, 2) << 10)
+        | (Math.Clamp(jaw, 0, 2) << 12)
+        | (Math.Clamp(scar, 0, 2) << 14)
+        | ((female ? 1 : 0) << 16)
+        | (Math.Clamp(age, 0, 127) << 17)
+        | ((crown ? 1 : 0) << 24)
+        | (Math.Clamp(mood, 0, 3) << 25);
 
     /// A painted face's features: what its figure in 3D is made from.
     public static int PackFeatures(Face f) => PackFeatures(f.Cut, f.Beard, f.Eye, f.Brow, f.Nose, f.Jaw, f.Scar, f.Female, f.Age, f.Crown, f.Mood);
@@ -156,24 +191,23 @@ public static class Variety
     public static int PackFeatures(CaptainLook l, bool female = false) => PackFeatures(l.Cut, l.Beard, l.Eye, l.Brow, l.Nose, l.Jaw, l.Scar, female);
 
     public static FaceFeatures UnpackFeatures(int code, int age = 26) => new(
-        Cut: Math.Clamp(code & 7, 0, 4),
-        Beard: Math.Clamp((code >> 3) & 3, 0, 3),
-        Eye: Math.Clamp((code >> 5) & 3, 0, 3),
-        Brow: Math.Clamp((code >> 7) & 3, 0, 2),
-        Nose: Math.Clamp((code >> 9) & 3, 0, 2),
-        Jaw: Math.Clamp((code >> 11) & 3, 0, 2),
-        Scar: Math.Clamp((code >> 13) & 3, 0, 2),
-        Female: ((code >> 15) & 1) != 0,
-        Age: ((code >> 16) & 127) is > 0 and int a ? a : age,
-        Crown: ((code >> 23) & 1) != 0,
-        Mood: (code >> 24) & 3);
+        Cut: Math.Clamp(code & 7, 0, Cuts - 1),
+        Beard: Math.Clamp((code >> 3) & 7, 0, Beards - 1),
+        Eye: Math.Clamp((code >> 6) & 3, 0, 3),
+        Brow: Math.Clamp((code >> 8) & 3, 0, 2),
+        Nose: Math.Clamp((code >> 10) & 3, 0, 2),
+        Jaw: Math.Clamp((code >> 12) & 3, 0, 2),
+        Scar: Math.Clamp((code >> 14) & 3, 0, 2),
+        Female: ((code >> 16) & 1) != 0,
+        Age: ((code >> 17) & 127) is > 0 and int a ? a : age,
+        Crown: ((code >> 24) & 1) != 0,
+        Mood: (code >> 25) & 3);
 
     /// Derive portrait-identical facial features from a man's seed and visage style (single source of truth for PortraitPainter & Puppet3D).
-    public static FaceFeatures DeriveFeatures(int seed, int style, bool female = false, int age = 26)
+    public static FaceFeatures DeriveFeatures(int seed, int style, bool female = false, int age = 26, Hairway way = Hairway.Common)
     {
         float H(int salt) => Ease.Hash(seed * 31 + salt * 977);
-        int cut = female ? (H(1) < 0.7f ? 1 : 2) : style == 3 ? 4 : H(1) < 0.45f ? 0 : H(1) < 0.8f ? 3 : H(1) < 0.92f ? 2 : 1;
-        int beard = female || age < 18 ? 0 : style switch { 0 => 0, 1 => 1, 2 => 2, _ => 1 + (H(9) < 0.5f ? 0 : 2) };
+        var (cut, beard) = HairOf(way, style, female, age, H(1), H(9));
         int eye = (int)(H(6) * 4) % 4;
         int brow = (int)(H(7) * 3) % 3;
         int nose = (int)(H(8) * 3) % 3;

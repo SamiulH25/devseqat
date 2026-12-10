@@ -6,10 +6,10 @@ namespace Ironfield;
 /// figure when first worn (narrower shoulders, waist, bust, hips), and gowns, which are parts of their own.
 sealed partial class MeshKit3D
 {
-    /// One sex's face parts: heads by jaw, noses, brows, eyelids (half down, shut), hair by cut, the long hair under a helm, a ruler's circlet.
-    public sealed record FaceSet(Vert[][] Head, Vert[][] Nose, Vert[][] Brow, Vert[][] Lid, Vert[][] Hair, Vert[] LongUnder, Vert[] Crown);
+    /// One sex's face parts: heads by jaw, noses, brows, eyelids (half down, shut), hair by cut, what of each cut shows under a helm, a ruler's circlet.
+    public sealed record FaceSet(Vert[][] Head, Vert[][] Nose, Vert[][] Brow, Vert[][] Lid, Vert[][] Hair, Vert[][] Under, Vert[] Crown);
 
-    static readonly FaceSet NoFaces = new(new Vert[3][], new Vert[3][], new Vert[3][], new[] { Array.Empty<Vert>(), Array.Empty<Vert>() }, new Vert[5][], Array.Empty<Vert>(), Array.Empty<Vert>());
+    static readonly FaceSet NoFaces = new(new Vert[3][], new Vert[3][], new Vert[3][], new[] { Array.Empty<Vert>(), Array.Empty<Vert>() }, new Vert[Variety.Cuts][], new Vert[Variety.Cuts][], Array.Empty<Vert>());
     public FaceSet Men = NoFaces, Women = NoFaces;
     public Vert[][] BeardStyle = Array.Empty<Vert[]>(), ScarStyle = Array.Empty<Vert[]>();
     /// Whether the pack has the modular heads (else each man draws his plain whole one).
@@ -17,16 +17,18 @@ sealed partial class MeshKit3D
 
     void LoadPeople()
     {
+        var None = Array.Empty<Vert>();
         FaceSet Set(string s)
         {
             Vert[] P(string kind, string name) => Get($"{kind}_{s}{name}") is { Length: > 0 } v ? v : Get($"{kind}_{name}");
             return new FaceSet(new[] { P("head", "broad"), P("head", "plain"), P("head", "narrow") }, new[] { P("nose", "short"), P("nose", "plain"), P("nose", "long") },
                 new[] { P("brow", "fine"), P("brow", "plain"), P("brow", "heavy") }, new[] { P("lid", "half"), P("lid", "shut") },
-                new[] { P("hair", "short"), P("hair", "long"), P("hair", "tied"), P("hair", "cropped"), P("hair", "bald_fringe") }, P("hair", "long_under"), s == "" ? Get("crown") : Get("crown_f"));
+                new[] { P("hair", "short"), P("hair", "long"), P("hair", "tied"), P("hair", "cropped"), P("hair", "bald_fringe"), P("hair", "mane"), P("hair", "braids") },
+                new[] { None, P("hair", "long_under"), None, None, None, P("hair", "mane_under"), P("hair", "braids_under") }, s == "" ? Get("crown") : Get("crown_f"));
         }
         Men = Set("");
         Women = Set("f_");
-        BeardStyle = new[] { Array.Empty<Vert>(), Get("beard_full"), Get("beard_moustache"), Get("beard_forked") };
+        BeardStyle = new[] { Array.Empty<Vert>(), Get("beard_full"), Get("beard_moustache"), Get("beard_forked"), Get("beard_braided") };
         ScarStyle = new[] { Array.Empty<Vert>(), Get("scar_brow"), Get("scar_cheek") };
         // Cut now, so they are in the GPU atlas with the rest.
         foreach (var name in Parts.Keys.Where(k => k.StartsWith("chest_") || k.StartsWith("shld_") || k.StartsWith("belt_") || k.StartsWith("skirt_")).ToList())

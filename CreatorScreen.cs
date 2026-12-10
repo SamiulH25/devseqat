@@ -25,8 +25,8 @@ sealed class CreatorScreen
     CaptainState preview = new();
     UnitType look = UnitType.Captain;
 
-    static readonly string[] CutNames = { "SHORT", "LONG", "TIED", "CROPPED", "BALD" };
-    static readonly string[] BeardNames = { "NONE", "FULL", "MOUSTACHE", "FORKED" };
+    static readonly string[] CutNames = { "SHORT", "LONG", "TIED", "CROPPED", "BALD", "WAR MANE", "BRAIDS" };
+    static readonly string[] BeardNames = { "NONE", "FULL", "MOUSTACHE", "FORKED", "BRAIDED" };
     static readonly string[] BrowNames = { "FINE", "PLAIN", "HEAVY" };
     static readonly string[] NoseNames = { "SHORT", "PLAIN", "LONG" };
     static readonly string[] JawNames = { "BROAD", "PLAIN", "NARROW" };
@@ -130,7 +130,7 @@ sealed class CreatorScreen
     void RandomFace()
     {
         (M.Skin, M.Hair, M.Eye) = (dice.Next(Variety.Skins.Length), dice.Next(Variety.Hairs.Length), dice.Next(EyeNames.Length));
-        M.Cut = dice.Next(10) switch { < 3 => 0, < 5 => 3, < 7 => 1, < 8 => 2, _ => 4 };
+        M.Cut = dice.Next(12) switch { < 3 => 0, < 5 => 3, < 7 => 1, < 8 => 2, < 9 => 4, < 11 => Variety.CutMane, _ => Variety.CutBraids };
         M.Beard = dice.Next(BeardNames.Length);
         (M.Brow, M.Nose, M.Jaw) = (dice.Next(3), dice.Next(3), dice.Next(3));
         M.Scar = dice.Next(3) == 0 ? 1 + dice.Next(2) : 0;

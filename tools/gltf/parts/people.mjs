@@ -225,7 +225,7 @@ function brows(put, m, kind) {
 /// Where hair stops on the brow, in portrait rows, `dx` pixels from the middle (PortraitBust.Hairline).
 function hairline(cut, male, dx, wd) {
   const a = Math.abs(dx);
-  let hl = cut === 'long' ? TOP + 8.5 + a * 0.45 : cut === 'tied' ? TOP + 7.5 + a * a * 0.012 : cut === 'cropped' ? TOP + 9 - Math.max(0, 2 - a) : TOP + 11.5 - (dx + 8) * 0.16;
+  let hl = cut === 'long' ? TOP + 8.5 + a * 0.45 : cut === 'tied' ? TOP + 7.5 + a * a * 0.012 : cut === 'cropped' ? TOP + 9 - Math.max(0, 2 - a) : cut === 'mane' ? TOP + 7 + a * a * 0.016 : TOP + 11.5 - (dx + 8) * 0.16;
   if (a > wd - 6.5) hl += (a - (wd - 6.5)) * 3.6;
   return hl;
 }
@@ -269,6 +269,50 @@ function longHair(put, m, endY, topY = 0.06) {
     g.grid([col(j), col(j + 1)], { away: [0, -0.1, 0] });
   }
   put(g, M.hair);
+}
+
+/// The war mane: thick locks swept back off the temples and crown, down past the shoulders (`under` a helm: the ends only).
+function mane(put, m, under) {
+  const g = new Geo(), N = 7, male = m.male;
+  for (let j = 0; j < N; j++) {
+    const t = Math.PI - 0.15 + j / (N - 1) * (Math.PI + 0.3), c = Math.cos(t), s = Math.sin(t);
+    const [x, y, z] = at(m, under ? EYE - 4 : 26, t, 0.012), end = (male ? -0.235 : -0.30) - 0.05 * hash(j * 3.7 + 2), rr = 0.044 + 0.012 * hash(j * 1.9);
+    lock(g, [[x, y, z, rr * 0.6, rr * 0.6],
+      [x + c * 0.080, y - (under ? 0.05 : 0.025), z + s * 0.05 - 0.02, rr, rr],
+      [x * 1.15 + c * 0.095, lerp(y, end, 0.55), z + s * 0.045 - 0.05, rr, rr],
+      [x * 1.3 + c * 0.11, end, z + s * 0.03 - 0.07, rr * 0.3, rr * 0.3]], { shade: 0.82 + 0.18 * hash(j * 5.3) });
+  }
+  put(g, M.hair);
+}
+
+/// A braid along a path: plaited beads narrowing to a tie of brass and a short tuft.
+function braid(g, ring, from, to, r, n = 6) {
+  for (let i = 0; i < n; i++) {
+    const f = i / (n - 1), step = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) / (n - 1), rr = r * (1 - f * 0.3);
+    ball(g, [lerp(from[0], to[0], f) + (i % 2 ? 0.004 : -0.004), lerp(from[1], to[1], f), lerp(from[2], to[2], Math.sqrt(f))], [rr, step * 0.75, rr], 6, 3, i % 2 ? 0.80 : 1);
+  }
+  ball(ring, [to[0], to[1] - r * 0.9, to[2]], [r * 0.85, r * 0.5, r * 0.85], 6, 2, 1);
+  lock(g, [[to[0], to[1] - r * 1.2, to[2], r * 0.55, r * 0.55], [to[0], to[1] - r * 3, to[2], r * 0.75, r * 0.6]], { shade: 0.9 });
+}
+
+/// Long hair with a plait before each shoulder.
+function braids(put, m, topY, under) {
+  const male = m.male, end = male ? -0.17 : -0.24, g = new Geo(), t = new Geo(), w = m.wd * SX, N = 8;
+  for (let j = 0; j < N; j++) {
+    const col = q => { const a = Math.PI + q / N * Math.PI, c = Math.cos(a), s = Math.sin(a);
+      return [[topY + 0.03, 1.0, 0.148], [topY - 0.09, 1.08, 0.168], [end - 0.015 * hash(q * 3 + 1), 0.92, 0.160]].map(([y, kx, d], i) => [[c * (w + 0.016) * kx, y, Z0 - 0.01 + s * d], (0.82 + 0.16 * hash(j * 5.1)) * (1 - i * 0.05)]); };
+    g.grid([col(j), col(j + 1)], { away: [0, -0.1, 0] });
+  }
+  for (const k of [-1, 1]) braid(g, t, [k * (w + 0.014), under ? -0.03 : 0.035, 0.035], [k * (male ? 0.115 : 0.10), male ? -0.30 : -0.34, male ? 0.175 : 0.165], 0.027, 7);
+  put(g, M.hair); put(t, M.brass);
+}
+
+/// The braided beard: the full beard with two plaits off the chin.
+function braidedBeard(put) {
+  beard(put, 1);
+  const m = measures(true, 0), g = new Geo(), t = new Geo(), ch = onFace(m, 0, 74, 0);
+  for (const k of [-1, 1]) braid(g, t, [k * 0.032, ch[1] - 0.035, ch[2] + 0.004], [k * 0.052, ch[1] - 0.125, ch[2] + 0.065], 0.034, 4);
+  put(g, M.hair); put(t, M.brass);
 }
 
 function ball(g, c, r, n, rows, shade) {
@@ -416,12 +460,17 @@ export function buildPeople(root) {
     part(root, `hair_${s}long`, p => { cap(p, m, 'long', male ? 0.020 : 0.023, EYE + 2, 64, 3); longHair(p, m, male ? -0.235 : -0.335, 0.075); });
     part(root, `hair_${s}long_under`, p => longHair(p, m, male ? -0.235 : -0.335, 0.045));
     part(root, `hair_${s}tied`, p => tied(p, m));
+    part(root, `hair_${s}mane`, p => { cap(p, m, 'mane', male ? 0.040 : 0.042, EYE + 1, 64, 11); mane(p, m, false); });
+    part(root, `hair_${s}mane_under`, p => mane(p, m, true));
+    part(root, `hair_${s}braids`, p => { cap(p, m, 'long', male ? 0.022 : 0.024, EYE + 2, 64, 13); braids(p, m, 0.075, false); });
+    part(root, `hair_${s}braids_under`, p => braids(p, m, 0.045, true));
     part(root, `hair_${s}short`, p => cap(p, m, 'short', 0.026, EYE + 1, 62, 2));
     part(root, `hair_${s}cropped`, p => cap(p, m, 'cropped', 0.009, EYE - 2, 62, 7));
   }
   const m = measures(true, 1);
   part(root, 'hair_bald_fringe', p => fringe(p, m));
   ['full', 'moustache', 'forked'].forEach((n, j) => part(root, `beard_${n}`, p => beard(p, j + 1)));
+  part(root, 'beard_braided', braidedBeard);
   part(root, 'scar_brow', p => scar(p, 1)); part(root, 'scar_cheek', p => scar(p, 2));
   part(root, 'crown', p => crown(p, m)); part(root, 'crown_f', p => crown(p, measures(false, 1)));
   part(root, 'chest_gown', gownChest); part(root, 'skirt_gown', gownSkirt); part(root, 'belt_girdle', girdle);

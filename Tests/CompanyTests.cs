@@ -9,6 +9,12 @@ public static partial class SelfTest
     /// the roll is the face the battle draws.
     static void MenHaveFaces()
     {
+        for (int cut = 0; cut < Variety.Cuts; cut++)
+            for (int beard = 0; beard < Variety.Beards; beard++)
+            {
+                var f = Variety.UnpackFeatures(Variety.PackFeatures(cut, beard, 3, 2, 2, 2, 2, female: true, age: 61, crown: true, mood: 3));
+                Check(f == new Variety.FaceFeatures(cut, beard, 3, 2, 2, 2, 2, true, 61, true, 3), $"face features survive packing (cut {cut}, beard {beard}: {f})");
+            }
         var c = Campaign.New(28);
         var co = c.Player.Companies.First(k => k.Men >= 4);
         var a = c.NameMan(co, "stood firm")!;

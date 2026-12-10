@@ -870,6 +870,11 @@ sealed partial class Puppet3D
         byte skirtPat = varyTex ? VaryPat(lm.SkirtPat, texSeed, 2) : lm.SkirtPat;
         byte shldPat = varyTex ? VaryPat(lm.ShldPat, texSeed, 3) : lm.ShldPat;
         byte tabardPat = varyTex ? VaryPat(MeshKit3D.PatQuilt, texSeed, 4) : MeshKit3D.PatQuilt;
+        // Pelts and trophies are their own colours: not the wearer's hair (beard and fur would be one mass), and not the
+        // horse's coat (slots 11 and 12 on a man's armour are wolf and bear fur). Put back before the head and after the helm.
+        var own = (Hair: palCols[10], Pale: palCols[11], Dark: palCols[12]);
+        var fur = lm.IsHumanFace && !ShadowOnly ? (Hair: FurOf(look) * palCols[0], Pale: Rgb(150, 142, 130) * palCols[0], Dark: Rgb(96, 78, 62) * palCols[0]) : own;
+        (palCols[10], palCols[11], palCols[12]) = fur; palDirty = true;
         Bloodied((body?.Gore ?? 0) * 0.6f);
         EmitLocal(chestMesh, torsoOrigin, tR, tU, tF, TorsoScaleX, syB, szB, chestPat);
         Unbloodied();
@@ -877,10 +882,7 @@ sealed partial class Puppet3D
             EmitLocal(skirtMesh, pelvisOrigin, pelR, pelU, pelF, TorsoScaleX * 1.02f, TorsoScaleY, TorsoScaleZ, skirtPat);
         if (shldMesh.Length > 0 && Lod >= 0.48f && !fpPlayer)
         {
-            var hairCol = palCols[10];
-            if (look.Features >= 0 && !ShadowOnly) { palCols[10] = FurOf(look) * palCols[0]; palDirty = true; } // a painted person's fur is the portrait's, not their hair's
             EmitLocal(shldMesh, torsoOrigin, tR, tU, tF, TorsoScaleX, syB, szB, shldPat);
-            if (palCols[10] != hairCol) { palCols[10] = hairCol; palDirty = true; }
         }
         if (lm.TabardPanel.Length > 0 && Lod >= 0.36f) EmitLocal(lm.TabardPanel, pelvisOrigin, pelR, pelU, pelF, TorsoScaleX, TorsoScaleY, TorsoScaleZ, tabardPat);
         if (beltMesh.Length > 0 && Lod >= 0.60f) EmitLocal(beltMesh, pelvisOrigin, pelR, pelU, pelF, TorsoScaleX, TorsoScaleY, szB);
@@ -892,6 +894,7 @@ sealed partial class Puppet3D
             if (emb.Length > 0)
                 EmitLocal(emb, TorsoPoint(new Vector3(0, 1.03f * TorsoScaleY + TorsoLiftY, 0.186f * TorsoScaleZ)), tR, tU, tF, 0.48f, 0.48f, 0.65f);
         }
+        (palCols[10], palCols[11], palCols[12]) = own; palDirty = true;
         if (fpPlayer) return true; // the head is the eye's own, and the arms (Puppet3D.FirstPerson.cs)
         if (lm.HasCape && Lod >= 0.60f)
         {
@@ -930,7 +933,11 @@ sealed partial class Puppet3D
                 EmitLocal(lm.Head, headPos, hR, hU, hF, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul);
         }
         if (lm.Helm.Length > 0)
+        {
+            (palCols[10], palCols[11], palCols[12]) = fur; palDirty = true;
             EmitLocal(lm.Helm, headPos, hR, hU, hF, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul, HeadScale * lm.HeadMul);
+            (palCols[10], palCols[11], palCols[12]) = own; palDirty = true;
+        }
         if (lm.HasPlume && Lod >= 0.72f)
         {
             float pSpeed = Math.Clamp(speed, 0f, 10f);

@@ -164,5 +164,11 @@ carry some skin colour (`Puppet3D.Heads.cs`): a bright white all round an iris s
 Blinks: `lid_[f_]half|shut` are laid over the open eyes by `Motion.Blink` (drawing only; the dead keep theirs shut). Face pieces are lit with normals turned toward an egg (`round`), or the mouth and cheeks break into patches. The portrait's chin is a
 little shorter and its neck thicker than the 3D head's (2026-12-01). `merge_pack` previews need `units3d_tex.png` copied beside the
 merged pack as `<pack>_tex.png`, or every painted texture is missing from the preview.
+**One hair system.** All hair and beards are here, fitted to the face; a helm, hood or pelt never carries any
+(`tools/blender/kit.py` refuses a helm with slot 10). A new style is a part here (plus `_under` if it shows below a helm),
+a `Variety.Cut*`/`Beard*` value, its case in `PortraitBust.Dress.cs` and, if a people wears it, `Variety.HairOf`
+(Common, North, Wild = the `war_mane` head, which draws no helm). On a man's body and helm slots 10-12 are pelt
+colours set in `Puppet3D.cs`, not his hair or a horse's coat. Review every cut x beard x headgear with
+`IRONFIELD_TROOPS=/dir IRONFIELD_HAIR=1`.
 Compare with the portraits: `IRONFIELD_FACES=/dir`. The audit's envelope complains of `crown`, `crown_f` (a circlet sits at the brow)
 and `skirt_gown` (it hangs to the ground, below the body frame's y = 0): expected.

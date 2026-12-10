@@ -25,9 +25,7 @@ public static class PortraitPainter
         var (skin, hair, style) = Variety.Parts(visage);
         float H(int salt) => Ease.Hash(seed * 31 + salt * 977);
         bool female = ch.Female;
-        int cut = female ? (H(1) < 0.7f ? 1 : 2) : style == 3 ? 4 : H(1) < 0.45f ? 0 : H(1) < 0.8f ? 3 : H(1) < 0.92f ? 2 : 1;
-        int beard = female ? 0 : style switch { 0 => 0, 1 => 1, 2 => 2, _ => 1 + (H(9) < 0.5f ? 0 : 2) };
-        if (!female && ch.Age < ComeOfAgeBeard) beard = 0;
+        var (cut, beard) = Variety.HairOf(Variety.HairwayOf(ch.Culture, ""), style, female, ch.Age, H(1), H(9));
         int scar = 0;
         if (!female || H(2) < 0.3f)
         {
@@ -46,8 +44,6 @@ public static class PortraitPainter
         return new Face(seed, skin, hair, cut, beard, (int)(H(6) * EyeColours.Length) % EyeColours.Length, (int)(H(7) * 3) % 3, (int)(H(8) * 3) % 3,
             (int)(H(10) * 3) % 3, female, ch.Age, scar, dress, ruler, mood, palette, charge, house?.Field ?? 0);
     }
-    const int ComeOfAgeBeard = 18;
-
     /// The seed of a named man's face: the very seed his battle look comes from (`Variety.Seed`), so the man on the roll is
     /// the man on the field.
     public static int SoldierSeed(int soldierId) => soldierId * 7919 + 1;
@@ -63,7 +59,7 @@ public static class PortraitPainter
     {
         int seed = SoldierSeed(soldierId);
         var (skin, hair, style) = Variety.Parts(Variety.Visage(t.Culture, seed));
-        var feat = Variety.DeriveFeatures(seed, style, false, age);
+        var feat = Variety.DeriveFeatures(seed, style, false, age, Variety.HairwayOf(t.Culture, t.Look.Head));
         int dress = knight || t.Tier >= 6 ? 3 : t.Tier >= 4 ? 2 : t.Tier >= 3 ? 4 : 0;
         var charge = (Emblem)(banner % Style.EmblemCount);
         if (charge == Emblem.None) charge = Style.Sides[2].Charge == Emblem.None ? Emblem.Fess : Style.Sides[2].Charge;

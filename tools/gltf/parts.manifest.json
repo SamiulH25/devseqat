@@ -1304,6 +1304,51 @@
       "pivot": "headJoint",
       "maxTris": 4
     },
+    "hair_mane": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 700
+    },
+    "hair_mane_under": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 260
+    },
+    "hair_braids": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 1100
+    },
+    "hair_braids_under": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 800
+    },
+    "hair_f_mane": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 700
+    },
+    "hair_f_mane_under": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 260
+    },
+    "hair_f_braids": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 1100
+    },
+    "hair_f_braids_under": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 800
+    },
+    "beard_braided": {
+      "module": "people",
+      "pivot": "headJoint",
+      "maxTris": 800
+    },
     "hair_short": {
       "module": "people",
       "pivot": "headJoint",

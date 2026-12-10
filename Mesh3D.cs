@@ -461,6 +461,7 @@ sealed partial class MeshKit3D
             "troll" => "head_troll",
             "skull" => "head_skull",
             "ghoul" => "head_ghoul",
+            _ when look.Head == "war_mane" => "head_1", // the far head: haired and bearded
             _ => $"head_{(look.Visage >= 0 ? Variety.Parts(look.Visage).Style : 0)}",
         };
         var (chestKey, shldKey, beltKey, skirtKey, forceTabard, beltVar, shldVar) = MapArmorLayers(look.Body);
@@ -698,7 +699,7 @@ sealed partial class MeshKit3D
             "sun_slit" => "helm_sun_slit",
             "lens_helm" => "helm_lens",
             "glass_visor" => "helm_glass_visor",
-            "war_mane" => "helm_mane",
+            "war_mane" => "", // no helm: the man's own wild hair (Variety.Hairway)
             "antler_helm" => "helm_antler",
             "dented_pot" => "helm_dented_pot",
             "half_visor" => "helm_half_visor",
