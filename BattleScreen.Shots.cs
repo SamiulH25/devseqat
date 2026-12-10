@@ -362,6 +362,8 @@ partial class BattleScreen
             // Third-person strips (IRONFIELD_SHOTS_FROM=thirdperson): BattleScreen.ThirdPerson.cs.
             case 370 when b.Time > 0.3f: tpShots = ThirdPersonShots(b); shotIndex++; break;
             case 371: if (!StepThirdPersonShots()) Exit(); break;
+            case 380 when b.Time > 0.3f: contactShots = ContactShots(b); shotIndex++; break;
+            case 381: if (!StepContactShots()) Exit(); break;
             // Pillar 4 (taller waving standards + flank pennons, cavalry dust plumes, braced spears, ride-down victory): IRONFIELD_SHOTS_FROM=pillar4
             case 320 when b.Time > 0.8f:
             {

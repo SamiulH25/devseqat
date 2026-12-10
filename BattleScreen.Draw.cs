@@ -1327,6 +1327,7 @@ partial class BattleScreen
         DoctrineMarks();
         EngineLines(); // engines of war and their shots (BattleScreen.Engines.cs)
         Spells();
+        HitShapes(); // BattleScreen.Contact.cs
         if (!hudHidden)
         {
             LessonMarks(); // a first fight's ring (BattleScreen.FirstFight.cs)

@@ -159,6 +159,12 @@ if (args.Contains("--bench"))
     Ironfield.Bench.Run(n > 0 ? n : 750);
     return;
 }
+if (args.Contains("--bench-contact"))
+{
+    int n = args.SkipWhile(a => a != "--bench-contact").Skip(1).Select(a => int.TryParse(a, out var v) ? v : 0).FirstOrDefault();
+    Ironfield.Bench.Contact(n > 0 ? n : 1500);
+    return;
+}
 if (args.Contains("--trace"))
 {
     var a = args.SkipWhile(x => x != "--trace").Skip(1).ToArray();

@@ -1,0 +1,143 @@
+using Microsoft.Xna.Framework;
+
+namespace Ironfield;
+
+/// Battle: men as shapes and weapons as lines in the world (docs/pre-demo/CONTACT_COMBAT.md; the geometry is Contact.cs).
+/// Read only: what a blow does with a touch is in the damage path.
+public partial class Battle
+{
+    /// The most capsules one man is made of.
+    public const int ShapesAMan = 12;
+
+    /// How tall a man stands beside the common sort: his troop's size and his people's norm (never one man's own build,
+    /// which is drawing only).
+    internal static float ManScale(UnitType t) => t.Size / (1 + (t.Bulk - 1) * 0.35f) * (t.Look.Face == "man" ? Physique.NormOf(Physique.PeopleOf(t)).Height : 1);
+
+    /// His frame on the ground (stairs, walkways and flight included).
+    internal ManFrame FrameOf(Unit u) => new(new Vector3(u.Pos.X, Terrain.Height(u.Pos) + u.Lift + u.Altitude, u.Pos.Y), u.Facing, ManScale(u.Type));
+
+    /// The weapon in his hand now (a shooter at blows has his knife out).
+    internal static string WeaponLook(Unit u) => u.Type.SidearmDamage > 0 && !u.IsPlayer ? "knife" : u.Type.Look.Weapon;
+
+    static StrikeSet StrikesOf(Unit u) => Strikes.For(Look.GripOf(WeaponLook(u)), u.Mounted);
+
+    /// How far he steps into a blow: what his troop's reach asks of him beyond his arm and weapon.
+    static float StepOf(Unit u, WeaponGeo geo) => Math.Clamp(u.Type.Reach - geo.Tip - 0.9f, 0, 0.7f);
+
+    /// His present swing, ready to sweep.
+    internal Swung SwingOf(Unit u)
+    {
+        var geo = WeaponGeo.Of(WeaponLook(u));
+        return new(FrameOf(u), StrikesOf(u).Swings[(int)u.Swing], geo, StepOf(u, geo));
+    }
+
+    /// Where his weapon hand is and how the weapon lies, by what he is doing, with how far he is stepped in.
+    internal static (WeaponPose Pose, float Step) HeldPose(Unit u)
+    {
+        var set = StrikesOf(u);
+        var path = set.Swings[(int)u.Swing];
+        float step = StepOf(u, WeaponGeo.Of(WeaponLook(u)));
+        switch (u.Action)
+        {
+            case UnitAction.Windup:
+                float w = u.WindupDuration > 0 ? 1 - Math.Clamp(u.ActionTimer / u.WindupDuration, 0, 1) : 1;
+                return (WeaponPose.Lerp(set.Rest, path.Raise, Ease.InOut(w)), 0);
+            case UnitAction.Active:
+                return (path.At(u.SwingProgress), step * u.SwingProgress);
+            case UnitAction.Recover:
+                float r = Math.Clamp(u.ActionTimer / MathF.Max(0.05f, u.Type.Recover), 0, 1); // 1 just struck, 0 ready
+                return (WeaponPose.Lerp(set.Rest, path.End, r), step * r);
+            case UnitAction.Block:
+                return (set.Guards[(int)u.GuardDir], 0);
+            default:
+                return (set.Rest, 0);
+        }
+    }
+
+    /// The face of a shield, half its width and height in metres.
+    internal static (float W, float H) ShieldSize(string look) => look switch
+    {
+        "buckler" or "rotella" => (0.18f, 0.18f),
+        "kite" or "tarn_kite" or "cracked_kite" or "sun_kite" => (0.27f, 0.48f),
+        "pavise" or "tower" or "ship_pavise" or "lantern_pavise" => (0.32f, 0.58f),
+        _ when look.StartsWith("heater") => (0.27f, 0.34f),
+        _ => (0.3f, 0.3f),
+    };
+
+    /// Where the shield is held: ready before the left breast, or raised towards the side he guards.
+    static Vector3 ShieldAt(Unit u) => u.Action != UnitAction.Block ? new(-0.20f, 1.15f, 0.30f)
+        : u.GuardDir switch
+        {
+            AttackDir.Overhead => new(-0.08f, 1.72f, 0.34f),
+            AttackDir.Right => new(0.16f, 1.30f, 0.40f),
+            AttackDir.Left => new(-0.34f, 1.30f, 0.34f),
+            _ => new(-0.08f, 1.05f, 0.44f),
+        };
+
+    /// His body, shield and weapon as capsules in the world. Returns how many were written (at most ShapesAMan).
+    internal int ShapesOf(Unit u, Span<Capsule> into, bool weapon = true)
+    {
+        var f = FrameOf(u);
+        float s = f.Scale, girth = s * (1 + (u.Type.Bulk - 1) * 0.4f);
+        var (held, step) = HeldPose(u);
+        float lean = u.Action == UnitAction.Stagger ? -0.18f : 0;
+        var fwd = new Vector3(0, 0, step * 0.7f);
+        Vector3 W(float x, float y, float z) => f.World(new Vector3(x, y, z) + fwd);
+        int n = 0;
+
+        var head = W(0, 1.66f, 0.03f + lean);
+        into[n++] = new(head, head, 0.13f * s, HitRegion.Head);
+        into[n++] = new(W(0, 0.98f, 0), W(0, 1.42f, lean), 0.19f * girth, HitRegion.Torso);
+        bool shield = u.HasShield;
+        var hand = held.Hand + new Vector3(0, 0, step * 0.3f); // the arm reaches on past the body's step
+        var off = shield ? ShieldAt(u) : hand + held.Dir * -0.14f; // no shield: the second hand is by the first
+        into[n++] = new(W(0.22f, 1.40f, lean), f.World(hand + fwd), 0.06f * girth, HitRegion.Arm);
+        into[n++] = new(W(-0.22f, 1.40f, lean), W(off.X, off.Y, off.Z - 0.06f), 0.06f * girth, HitRegion.Arm);
+        into[n++] = new(f.World(new Vector3(0.11f, 0.94f, step * 0.5f)), W(0.14f, 0.08f, 0.14f), 0.095f * girth, HitRegion.Leg);
+        into[n++] = new(f.World(new Vector3(-0.11f, 0.94f, 0)), f.World(new Vector3(-0.15f, 0.08f, -0.08f)), 0.095f * girth, HitRegion.Leg);
+        if (shield)
+        {
+            // The face as rows of capsules, narrowing top and bottom.
+            var (w, h) = ShieldSize(u.Type.Look.Shield);
+            int rows = Math.Clamp((int)MathF.Ceiling(h / 0.17f) * 2 - 1, 1, 5);
+            for (int i = 0; i < rows; i++)
+            {
+                float y = rows == 1 ? 0 : MathHelper.Lerp(-h + 0.08f, h - 0.08f, i / (rows - 1f));
+                float half = MathF.Max(0, w * MathF.Sqrt(MathF.Max(0, 1 - y / h * (y / h) * 0.6f)) - 0.08f);
+                into[n++] = new(f.World(off + new Vector3(-half, y, 0) + fwd), f.World(off + new Vector3(half, y, 0) + fwd), 0.09f * s, HitRegion.Shield);
+            }
+        }
+        if (weapon && n < ShapesAMan)
+        {
+            var geo = WeaponGeo.Of(WeaponLook(u));
+            var grip = f.World(held.Hand + new Vector3(0, 0, step));
+            into[n++] = new(grip, grip + f.Dir(held.Dir) * (geo.Tip * s), geo.Radius * s, HitRegion.Weapon);
+        }
+        return n;
+    }
+
+    /// Cost probe (`--bench-contact`): sweeps every swing under way against the foes round it, changing nothing.
+    internal (int Swings, int Touches) ProbeContact(float dt)
+    {
+        Span<Capsule> shapes = stackalloc Capsule[ShapesAMan * 12];
+        Span<int> owners = stackalloc int[ShapesAMan * 12];
+        int swings = 0, touches = 0;
+        foreach (var a in Units)
+        {
+            if (!a.Active || a.Action != UnitAction.Active || a.Mounted || a.Type.Wild) continue;
+            swings++;
+            int n = 0, men = 0;
+            foreach (var t in Near(a.Pos, a.Type.Reach + 1.2f, nearBrace))
+            {
+                if (t.Team == a.Team || !t.Active || t.Mounted || t.Type.Wild) continue;
+                int k = ShapesOf(t, shapes[n..]);
+                owners.Slice(n, k).Fill(t.Index);
+                n += k;
+                if (++men == 12) break;
+            }
+            float s1 = a.SwingProgress, s0 = MathF.Max(0, s1 - dt / MathF.Max(0.01f, a.ActiveDuration));
+            if (Contact.Sweep(SwingOf(a), s0, s1, dt, shapes[..n], owners[..n], out _)) touches++;
+        }
+        return (swings, touches);
+    }
+}

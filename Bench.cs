@@ -38,6 +38,47 @@ public static class Bench
         Console.WriteLine("  stages: " + string.Join(", ", Battle.Stages.Select((s, i) => $"{s} {profile[i] / ticks.Count:0.00}")));
     }
 
+    /// `--bench-contact [men per side]`: duel and battle lengths, and what contact sweeps would cost at scale
+    /// (docs/pre-demo/CONTACT_COMBAT.md CC0).
+    public static void Contact(int men)
+    {
+        foreach (var troop in new[] { "manor_foot", "iron_legionaries" })
+        {
+            float sum = 0;
+            int done = 0;
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var d = Battle.Empty(seed, new BattleOptions { Duel = true, AutoPlayer = true });
+                d.Player.Dead = true;
+                var a = d.AddSquad(0, Troops.Get(troop), 1, new(0, -4), 1, new(0, 1));
+                var b = d.AddSquad(1, Troops.Get(troop), 1, new(0, 4), 1, new(0, -1));
+                (a.Order, a.Target, b.Order, b.Target) = (Order.Charge, b, Order.Charge, a);
+                float t = 0;
+                while (t < 120 && a.Units[0].Active && b.Units[0].Active && !a.Units[0].Routing && !b.Units[0].Routing) { d.Update(1 / 60f); t += 1 / 60f; }
+                if (t < 120) { sum += t; done++; }
+            }
+            Console.WriteLine($"contact bench: {troop} duel {(done > 0 ? sum / done : 0):0.0} s mean, {done}/20 finished");
+        }
+        var rng = new Random(7);
+        var battle = new Battle(7, Armies.Divide(Armies.Large(rng, 2, 0, men)), Armies.Divide(Armies.Large(rng, 2, 1, men)), new BattleOptions { AutoPlayer = true, Cap = men * 2 + 20 });
+        var clock = new Stopwatch();
+        double update = 0, probe = 0;
+        long swings = 0, touches = 0;
+        int ticks = 0;
+        while (ticks < 60 * 90 && battle.Winner < 0)
+        {
+            clock.Restart();
+            battle.Update(1 / 60f);
+            update += clock.Elapsed.TotalMilliseconds;
+            clock.Restart();
+            var (s, h) = battle.ProbeContact(1 / 60f);
+            probe += clock.Elapsed.TotalMilliseconds;
+            swings += s; touches += h; ticks++;
+        }
+        Console.WriteLine($"contact bench: {men * 2} men, {ticks} ticks: sim {update / ticks:0.00} ms, sweeps {probe / ticks:0.000} ms a tick ({swings / (double)ticks:0.0} swings under way, {(swings > 0 ? probe * 1000 / swings : 0):0.0} us a sweep), {touches} touches");
+        Console.WriteLine($"contact bench: {battle.Units.Count(u => u.Dead)} dead after {battle.Time:0} s, winner {battle.Winner}");
+    }
+
     /// `dotnet run -c Release -- --campaign-bench [days]`: a headless campaign for some days (the player idles, encounters
     /// are waved through), printing ms per day for each tick stage. The check for every change that grows the world (docs/archive/WORLD.md W0).
     public static void Campaign(int days)

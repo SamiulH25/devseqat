@@ -125,6 +125,20 @@ geometry and roll a region weighted by swing direction into the same armour and 
 
 Ragdoll physics on living men, a rigid-body engine, free-hand weapon control, and lasting limb wounds.
 
+## As built
+
+Branch `contact-combat` (from `playtest`). The owner asked on 2026-12-09 for all phases in a row, so the CC4 playtest gate
+does not hold work back; judge the feel in the duel arena whenever it suits.
+
+### CC0 (2026-12-09)
+- `Contact.cs` (capsules, weapon line, swept test), `Strikes.cs` + `Data/strikes.json` (paths), `BattleContact.cs` (a man as
+  shapes). `IRONFIELD_HITSHAPES=1` draws them; `IRONFIELD_SHOTS_FROM=contact` stages two men at blows; `--bench-contact`.
+- Baseline: `--bench 1500` mean 3.32 ms, p95 4.18. `--agree` (drill weight 5): higher tier wins 70/81/92/100/75% by gap.
+  AI duel, same troop: `manor_foot` 65.7 s (6/20 done in 120 s), `iron_legionaries` 31.4 s (14/20).
+  `CombatReworkCR2` already failed before this work (combo cancel check).
+- **One fidelity for every man.** A sweep costs about 33 us and few men are mid-swing on any tick: 0.04 ms a tick at
+  3,000 men with today's swing times. No far-man shortcut.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in
