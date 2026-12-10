@@ -224,6 +224,13 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
   Alchemists tie Alchemists, 1 of 3).
 - The CC4 owner's gate was passed over: judge it in a quick-battle duel.
 
+### Drawing put back (2026-12-09)
+- CC4's drawing (the model posed from the sim's path) is removed: once CC9 turned it on everywhere, the swings and guards
+  looked wrong in battle, first person and the character creator, which has no sim behind it. `Puppet3D.cs` and `FpRig.cs`
+  are as before CC0; their strips (`IRONFIELD_ANIM`) are pixel-identical.
+- So the drawn blade no longer shows exactly where the sim's weapon touched or stopped. Any return to that must blend into
+  the hand-made animations, not replace them.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in

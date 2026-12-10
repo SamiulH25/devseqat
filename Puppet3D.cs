@@ -667,15 +667,12 @@ sealed partial class Puppet3D
         float pelvisYaw = !u.Mounted ? travelPelvis + combatPelvis - legNorm * (5.5f + 5.0f * runFactor) * (1f - 0.35f * MathF.Abs(travelX) * dirBlend) : 0f;
         float idleWeightShift = body != null ? weight * 0.062f * still : idleBreathOn ? MathF.Sin(Now * 0.55f + phase * MathF.Tau) * 0.014f + 0.012f : 0f;
         float hipShiftX = !u.Mounted ? legNorm * (0.016f + 0.014f * runFactor) + idleWeightShift : 0f;
-        // A man whose blows land by contact holds his weapon where the sim says it is (BattleContact.cs), and steps with it.
-        bool byPath = u.SwingsPaths && p.Armed && !ranged && u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover or UnitAction.Block;
-        var (held, strikeStep) = byPath ? Battle.HeldPose(u) : default;
         // A thrust is driven with the whole body: drawn back over the rear foot, then thrown forward over the front one.
         float lunge = u.Mounted || u.Swing != AttackDir.Thrust || ranged ? 0f
             : isStriking ? MathHelper.Lerp(-0.6f, 1f, activeProg)
             : u.Action == UnitAction.Windup ? -0.6f * Ease.InOut(Motion.WoundUp(u))
             : settle;
-        float hipShiftZ = byPath && !u.Mounted ? strikeStep * 0.45f : lunge * 0.15f;
+        float hipShiftZ = lunge * 0.15f;
         float stanceDrop = !u.Mounted && !p.Kneel ? (isStriking ? MathHelper.Lerp(0.034f, 0.075f, activeProg) : settle > 0 ? MathHelper.Lerp(0.024f, 0.075f, settle) : u.Action == UnitAction.Block ? 0.046f : u.Action == UnitAction.Windup ? MathHelper.Lerp(0.024f, 0.034f, Motion.WoundUp(u)) : 0.024f * (1f - dirBlend)) : 0f;
         if (!u.Mounted)
         {
@@ -1065,12 +1062,6 @@ sealed partial class Puppet3D
             wDir = Vector3.Normalize(new Vector3(0.14f, 0.48f, 0.865f));
         }
 
-        if (byPath)
-        {
-            wHand = held.Hand + new Vector3(0, u.Mounted ? mountOffsetY : 0, strikeStep * (u.Mounted ? 0.5f : 0.65f)); // the arm only so far
-            wDir = held.Dir;
-        }
-
         // Tighter two-handed grip alignment: pull overly wide windup hands slightly toward torso center so both arms stay solidly on the hilt/shaft.
         bool poleForwardGrip = p.TwoHand && p.Armed && lm.OffHandForward && p.WeapB <= 85f;
         Vector3 offHandTarget = p.TwoHand && p.Armed
@@ -1092,7 +1083,7 @@ sealed partial class Puppet3D
 
         // Authentic lance rig: upright stirrup/thigh carry at rest, tucked firmly under the right arm when couched,
         // and straight-axis thrusting (never sword-slashing) when attacking.
-        bool lanceRig = !byPath && p.Armed && (grip == Grip.Lance || (u.Mounted && couchK > 0.01f));
+        bool lanceRig = p.Armed && (grip == Grip.Lance || (u.Mounted && couchK > 0.01f));
         float lanceThrust = 0f;
         if (lanceRig && couchK <= 0.01f && u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover)
         {
@@ -1105,7 +1096,6 @@ sealed partial class Puppet3D
             };
         }
         bool lanceAttacking = lanceRig && couchK <= 0.01f && u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover;
-        var exact = (wHand, wDir);
         wDir = MovedDir(MWeapon, wDir);
         if (!lanceRig) wHand = Moved(MHand, wHand);
         Vector3 carried = Vector3.Zero, offCarried = Vector3.Zero;
@@ -1119,7 +1109,6 @@ sealed partial class Puppet3D
             if (!lanceRig) wHand += carried;
             wDir = Vector3.Normalize(wDir + knock * 1.4f);
         }
-        if (byPath && u.Action == UnitAction.Active) (wHand, wDir) = exact; // the blow is drawn exactly where it is struck
         if (lanceRig)
         {
             var uprightHand = TorsoPoint(new Vector3(0.28f, u.Mounted ? 1.06f : 1.02f, 0.22f));
@@ -1227,7 +1216,7 @@ sealed partial class Puppet3D
             // The edge faces the way the blow travels (Puppet.EdgeOf), so a cut never lands with the flat.
             Vector3 edgeHint = MovedDir(MEdge, Puppet.EdgeOf(u, p, phase, lm.BladeReach));
             Bloodied(body?.BladeGore ?? 0);
-            EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : grip == Grip.Pole && !byPath ? wHand + wDir * (lunge * 0.3f) : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
+            EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : grip == Grip.Pole ? wHand + wDir * (lunge * 0.3f) : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
             // Each people's mages carry their own sign on the staff.
             if (u.Type.Class == UnitClass.Caster && kit.Deep.TryGetValue("focus_" + u.Type.Culture, out var focus))
                 EmitWeapon(focus, wHand, wDir, edgeHint, lm.WeaponEdgeZ);
@@ -1240,8 +1229,7 @@ sealed partial class Puppet3D
             Unbloodied();
 
             // Crisp 3D steel slash-arc ribbons (CR6: driven directly by UnitAction.Active SwingProgress 0..1).
-            if (byPath && u.Action == UnitAction.Active && Detail == 0 && !ShadowOnly) EmitPathTrail(u, lm.BladeReach, strikeStep);
-            else if (!byPath && Detail == 0 && grip is Grip.One or Grip.Two or Grip.Pole)
+            if (Detail == 0 && grip is Grip.One or Grip.Two or Grip.Pole)
             {
                 float strikeK = u.Action == UnitAction.Active ? Math.Clamp(u.SwingProgress, 0f, 1f) : -1f;
                 if (strikeK < 0f && replay)
@@ -1384,39 +1372,6 @@ sealed partial class Puppet3D
             prevIn = pIn; prevOut = pOut; prevC = col;
         }
         verts.N = an;
-    }
-
-    /// The streak behind a blade swung along its path: where its outer part has just been.
-    void EmitPathTrail(Unit u, float reach, float step)
-    {
-        float s = u.SwingProgress, from = MathF.Max(0, s - 0.3f);
-        if (s - from < 0.05f) return;
-        var path = Strikes.For(Look.GripOf(Battle.WeaponLook(u)), u.Mounted).Swings[(int)u.Swing];
-        var normal = Vector3.Normalize(-World.SunDir + Vector3.UnitY * 0.35f);
-        byte alpha = (byte)((MeshKit3D.PatSmooth << 4) | 15);
-        const int segs = 4;
-        verts.Reserve(segs * 6);
-        var dst = verts.A; int n = verts.N;
-        Vector3 lastIn = default, lastOut = default;
-        for (int i = 0; i <= segs; i++)
-        {
-            float k = i / (float)segs; // 0 the oldest, 1 the blade now
-            var pose = path.At(MathHelper.Lerp(from, s, k));
-            var hand = pose.Hand + new Vector3(0, u.Mounted ? -0.14f : 0, step * (u.Mounted ? 0.5f : 0.65f));
-            Vector3 pIn = W(hand + pose.Dir * reach * MathHelper.Lerp(0.98f, 0.68f, k)), pOut = W(hand + pose.Dir * reach);
-            var col = new Color((byte)MathHelper.Lerp(198, 255, k), (byte)MathHelper.Lerp(218, 255, k), (byte)MathHelper.Lerp(245, 255, k), alpha);
-            if (i > 0)
-            {
-                dst[n++] = new VertexPNCT(lastOut, normal, col, Vector2.Zero);
-                dst[n++] = new VertexPNCT(lastIn, normal, col, Vector2.Zero);
-                dst[n++] = new VertexPNCT(pOut, normal, col, Vector2.Zero);
-                dst[n++] = new VertexPNCT(pOut, normal, col, Vector2.Zero);
-                dst[n++] = new VertexPNCT(lastIn, normal, col, Vector2.Zero);
-                dst[n++] = new VertexPNCT(pIn, normal, col, Vector2.Zero);
-            }
-            (lastIn, lastOut) = (pIn, pOut);
-        }
-        verts.N = n;
     }
 
     /// Emit a shield mesh with the side's exact 3D relief heraldic emblem and any arrows stuck into its face.
