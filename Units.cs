@@ -95,6 +95,13 @@ public sealed class UnitType
     public int Tier, Cost, UpgradeXp;
     public string[] UpgradesTo = Array.Empty<string>();
     public float MaxHp, Damage, Armor, Reach, Windup, Recover, Speed, BlockChance, Range, VsMounted = 1, Pierce, Reload = 1;
+    /// What covers each part of a man (`Armour.Dress`); creatures are not Regional and have flat Armor all over.
+    public Cover Head, Torso, Arm, Leg;
+    public bool Regional;
+    /// What he wears where, in two lines: "HEAD PLATE  BODY MAIL" and "ARMS MAIL  LEGS CLOTH".
+    public string CoverText => $"HEAD {Wears(Head)}  BODY {Wears(Torso)}\nARMS {Wears(Arm)}  LEGS {Wears(Leg)}";
+    static string Wears(Cover c) => c.Coat == CoatKind.None ? "BARE" : c.Coat.ToString().ToUpperInvariant();
+    public Cover CoverOf(HitRegion r) => !Regional ? new(Coat, Armor) : r switch { HitRegion.Head => Head, HitRegion.Arm => Arm, HitRegion.Leg => Leg, _ => Torso };
     /// A shooter's blow hand to hand, with his sidearm (`Fighter.Build`); 0 = his weapon's `Damage` (men who do not shoot,
     /// creatures). Once a shooter's knife hit as hard as his arrows: a longbowman as hard as a man-at-arms with a sword.
     public float SidearmDamage;
@@ -218,6 +225,9 @@ public sealed class Unit
     public float HurtAt = -99;
     /// His last wound drew blood: false when his coat held and only the shock came through (`Armour.Bleeds`).
     public bool Bled = true;
+    /// The coat his last wound met, and where it was (null: this battle does not tell parts apart).
+    public CoatKind Met;
+    public HitRegion? StruckAt;
     /// A corpse a necromancer has raised: it walks again as a new man, so it is no longer drawn on the ground.
     public bool Raised;
     /// Spells on him (BattleSpells.cs): brought back once, driven off, maddened.

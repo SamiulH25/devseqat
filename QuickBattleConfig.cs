@@ -543,6 +543,7 @@ public sealed class QuickBattleConfig
             WallEngines = Math.Clamp(WallEngines, 0, 4),
             Engines = engines,
             Duel = duel,
+            Contact = duel,
             DuelMounted = duel && DuelMounted,
             EnemyLeader = duel ? duelEnemyLeader : null,
             AutoPlayer = AutoPlayer,

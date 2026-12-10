@@ -6,11 +6,32 @@ public enum BlowKind { Cut, Pierce, Blunt }
 /// What a man's body armour is made of (gear.json body `kind`); creatures and men without kit wear None (flat armour only).
 public enum CoatKind { None, Cloth, Leather, Padded, Mail, Scale, Plate } // lightest to heaviest (Troops.WorseUpgrade reads the order)
 
+/// What covers one part of a man.
+public readonly record struct Cover(CoatKind Coat, float Armor);
+
 /// Armour by kind against blows by kind: the share of a blow a coat stops before its flat armour counts (Battle.Damage).
 /// Plate turns edges and most points but rings under a mace; mail stops a cut, less a thrust, little of a blow; a padded
 /// coat softens a blunt blow best of all.
 public static class Armour
 {
+    /// What each part of a man wears, from his pieces (docs/pre-demo/CONTACT_COMBAT.md CC2). A region's flat armour is his
+    /// whole kit's, leaned towards where the pieces are, so the average blow meets about what it did before.
+    public static void Dress(UnitType t, FighterKit k, Func<GearDef, float> quality, float share)
+    {
+        CoatKind Coat(GearDef g) => TryCoat(g.Kind, out var c) ? c : CoatKind.None;
+        float A(GearDef g) => g.Armor * quality(g) * share;
+        float head = A(k.Helm), torso = A(k.Body), arm = A(k.Body) * 0.6f + A(k.Hands), leg = A(k.Legs) + A(k.Feet) + A(k.Body) * 0.3f;
+        float mean = head * Share(HitRegion.Head) + torso * Share(HitRegion.Torso) + arm * Share(HitRegion.Arm) + leg * Share(HitRegion.Leg);
+        Cover At(CoatKind c, float raw) => c == CoatKind.None ? new(c, 0) : new(c, mean <= 0 ? t.Armor : t.Armor * (0.4f + 0.6f * MathF.Min(2.5f, raw / mean)));
+        t.Head = At(Coat(k.Helm), head);
+        t.Torso = At(t.Coat, torso);
+        t.Arm = At(t.Coat, arm); // the body's sleeves
+        var skirt = t.Coat < CoatKind.Mail ? t.Coat : CoatKind.Mail; // a long coat hangs over the thighs
+        var legs = Coat(k.Legs);
+        t.Leg = At(legs > skirt ? legs : skirt, leg);
+        t.Regional = true;
+    }
+
     /// Share stopped, by coat (rows, CoatKind order) and blow (columns: cut, pierce, blunt).
     static readonly float[,] Stops =
     {
@@ -24,6 +45,10 @@ public static class Armour
     };
 
     public static float Stop(CoatKind coat, BlowKind blow) => Stops[(int)coat, (int)blow];
+
+    /// How much of a man each region is (head, torso, arms, legs), and what a wound there is worth beside one to the body.
+    public static float Share(HitRegion r) => r switch { HitRegion.Head => 0.2f, HitRegion.Arm => 0.2f, HitRegion.Leg => 0.15f, _ => 0.45f };
+    public static float Wound(HitRegion r) => r switch { HitRegion.Head => 1.3f, HitRegion.Arm => 0.75f, HitRegion.Leg => 0.8f, _ => 1 };
 
     /// Mean share stopped over the three kinds of blow (troop comparisons: `Troops.Toughness`).
     public static float MeanStop(CoatKind coat) => (Stops[(int)coat, 0] + Stops[(int)coat, 1] + Stops[(int)coat, 2]) / 3;

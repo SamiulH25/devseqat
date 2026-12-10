@@ -144,6 +144,15 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
   scale), chinks (`Cue.MailHit`) or thuds (`Cue.PadHit`), throws no blood, leaves your blade clean and sparks on a kill.
   Applies to every battle; no number changed. Test `BlowsSoundTrue`.
 
+### CC2 (2026-12-09)
+- `kind` on every helm, legs, feet and hands piece in gear.json (bare ones have none). `Armour.Dress` gives each man four
+  `Cover`s (head, torso, arm, leg): coat from the piece there, flat armour = his old total leaned towards where the
+  pieces are; a bare head has none.
+- `BattleOptions.Contact` (set only by quick-battle duels for now): a blow picks a part by swing direction (overheads go
+  high, thrusts at the body) and meets its cover; a head wound is worth 1.3, a leg 0.8. Averaged over troops and blow kinds,
+  a wound is 0.98 of the old one (test `ArmourByRegion`).
+- Numbers over men say HEAD or STOPPED BY MAIL; the troop upgrade and armourer screens say what covers what.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in

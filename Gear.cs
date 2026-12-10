@@ -107,6 +107,8 @@ public static class Gear
             if (g.Armor < 0 || g.VsMounted <= 0) yield return $"{g.Id}: armour or vs horse out of range";
             if (g.Cost < 0 || g.Needs is < 0 or > 100 || g.Rank is < 0 or > 5) yield return $"{g.Id}: cost, needs or rank out of range";
             if (!Skills.All.Any(s => s.Id == g.Skill)) yield return $"{g.Id}: unknown skill {g.Skill}";
+            if (g.Slot is "helm" or "legs" or "feet" or "hands" && g.Kind != "" && !Armour.TryCoat(g.Kind, out _))
+                yield return $"{g.Id}: kind must be cloth, padded, leather, mail, scale or plate (none for a bare part)";
             switch (g.Slot)
             {
                 case "weapon":

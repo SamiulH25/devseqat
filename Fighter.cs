@@ -68,6 +68,7 @@ public static class Fighter
         t.Armor = k.Armour.Sum(g => g.Armor * Q(g)) * b.ArmourShare;
         t.Hits = Armour.TryBlow(w.Hits, out var hits) ? hits : BlowKind.Cut;
         t.Coat = Armour.TryCoat(k.Body.Kind, out var coat) ? coat : CoatKind.Cloth;
+        Armour.Dress(t, k, Q, b.ArmourShare);
         t.Speed = b.Speed + k.Body.Speed + k.Helm.Speed + k.Shield.Speed;
         if (t.Mount != null)
         {

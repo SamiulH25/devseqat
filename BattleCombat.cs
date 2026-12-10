@@ -469,7 +469,20 @@ public partial class Battle
         return true;
     }
 
-    internal bool Hit(Unit a, Unit t, float dmg, bool ranged, bool lance = false, bool plunge = false, bool directRider = false)
+    /// Where a blow lands when no weapon path says (arrows and riders until CC8): by the swing, a high cut mostly high.
+    HitRegion RollRegion(AttackDir swing, bool ranged)
+    {
+        var (head, torso, arm) = ranged ? (0.12f, 0.55f, 0.18f) : swing switch
+        {
+            AttackDir.Overhead => (0.55f, 0.25f, 0.2f),
+            AttackDir.Thrust => (0.1f, 0.65f, 0.1f),
+            _ => (0.15f, 0.45f, 0.25f),
+        };
+        float r = rng.NextSingle();
+        return r < head ? HitRegion.Head : r < head + torso ? HitRegion.Torso : r < head + torso + arm ? HitRegion.Arm : HitRegion.Leg;
+    }
+
+    internal bool Hit(Unit a, Unit t, float dmg, bool ranged, bool lance = false, bool plunge = false, bool directRider = false, HitRegion? region = null)
     {
         if (!ranged && Apart(a, t)) return false; // one on the wall, the other under it
         if (a.Team == 1) dmg *= Options.EnemyDamage;
@@ -738,7 +751,7 @@ public partial class Battle
         float crushPierce = !ranged && IsCrushWeapon(a) ? 0.15f : 0f;
         bool foeBlade = FoeBlade(a, ranged);
         float pierce = MathF.Min(0.9f, a.Type.Pierce + crushPierce + (a.IsPlayer && AuraBlade && !ranged || foeBlade ? BladePierce : 0));
-        float real = Damage(a, t, dmg * mult * poleMult, side == Side.Rear ? 4 : side == Side.Flank ? 1.5f : 0, pierce, ranged, BlowOf(a, ranged, lance)); // maces, axes, bolts and the aura blade bite through armour
+        float real = Damage(a, t, dmg * mult * poleMult, side == Side.Rear ? 4 : side == Side.Flank ? 1.5f : 0, pierce, ranged, BlowOf(a, ranged, lance), region ?? (Options.Contact ? RollRegion(a.Swing, ranged) : null)); // maces, axes, bolts and the aura blade bite through armour
         if (a.IsPlayer && !ranged && AuraBlade) BladeMarks(t); // breaks a working, leaves craft marks (MA5)
         if (a.IsPlayer && !ranged) BladeLanded(t);
         if (foeBlade) FoeAura = MathF.Max(0, FoeAura - BladeHitCost);
@@ -754,12 +767,13 @@ public partial class Battle
             if (lance) text = "COUCHED LANCE " + text;
             if (speed >= 0.1f) text += $"  +{speed * 100:0}% SPEED";
             if (side != Side.Front) text += side == Side.Rear ? "  REAR" : "  FLANK";
+            if (t.StruckAt is { } at) text += "  " + at.ToString().ToUpperInvariant();
             if (high >= 0.05f) text += "  HIGH GROUND";
             if (poleSweet) text += "  SWEET SPOT";
             if (t.Dead) text += (t.DiedSever & Sever.Head) != 0 ? "  BEHEADED!" : (t.DiedSever & (Sever.RightArm | Sever.LeftArm)) != 0 ? "  SEVERED!" : "  KILL!";
             PlayerHit = (text, Time);
             if (Blows.Count > 0 && Blows[^1].Target == t && !Blows[^1].OnPlayer) // the number over him says why it bit
-                Blows[^1] = Blows[^1] with { Tag = lance ? "LANCE" : poleSweet ? "SWEET SPOT" : side == Side.Rear ? "REAR" : side == Side.Flank ? "FLANK" : speed >= 0.1f ? "SPEED" : high >= 0.05f ? "HIGH GROUND" : "" };
+                Blows[^1] = Blows[^1] with { Tag = lance ? "LANCE" : poleSweet ? "SWEET SPOT" : side == Side.Rear ? "REAR" : side == Side.Flank ? "FLANK" : speed >= 0.1f ? "SPEED" : high >= 0.05f ? "HIGH GROUND" : Blows[^1].Tag };
         }
         return false;
     }
@@ -791,20 +805,25 @@ public partial class Battle
     void NoteBlow(Unit t, float real, bool onPlayer)
     {
         Blows.RemoveAll(b => b.At < Time - 2);
-        Blows.Add(new Blow(t, real, t.Dead, onPlayer, Time));
+        string tag = t.StruckAt is null ? "" : !t.Bled ? "STOPPED BY " + t.Met.ToString().ToUpperInvariant() : t.StruckAt == HitRegion.Head ? "HEAD" : "";
+        Blows.Add(new Blow(t, real, t.Dead, onPlayer, Time, tag));
     }
 
     /// Armour, then hp, morale shock and interrupts. Returns the damage dealt.
-    float Damage(Unit a, Unit t, float dmg, float extraShock, float pierce = 0, bool ranged = false, BlowKind? blow = null)
+    float Damage(Unit a, Unit t, float dmg, float extraShock, float pierce = 0, bool ranged = false, BlowKind? blow = null, HitRegion? region = null)
     {
-        float armour = t.Type.Armor + t.Mods.Armour + (t.Armed ? 4 : 0) + (ranged ? t.Mods.ArrowArmour : 0); // iron skin, armed veteran, a pavise (BattleEffects.cs)
-        float real = blow is { } kind && t.Type.Coat != CoatKind.None
-            ? CoatSoak(t.Type.Coat, kind, dmg, armour, pierce)
+        if (!t.Type.Regional) region = null;
+        var cover = region is { } part ? t.Type.CoverOf(part) : new Cover(t.Type.Coat, t.Type.Armor);
+        if (region is { } where) dmg *= Armour.Wound(where);
+        float armour = cover.Armor + t.Mods.Armour + (t.Armed ? 4 : 0) + (ranged ? t.Mods.ArrowArmour : 0); // iron skin, armed veteran, a pavise (BattleEffects.cs)
+        float real = blow is { } kind && (cover.Coat != CoatKind.None || region != null)
+            ? CoatSoak(cover.Coat, kind, dmg, armour, pierce)
             : MathF.Max(dmg * 0.25f, dmg - armour * (1 - pierce)); // bolts punch through part of the armour
+        (t.Met, t.StruckAt) = (cover.Coat, region);
         real *= WildCombatMult(a, t, ranged); // WI5-WI6: spectral, silver_weak, damp, seize, burrow, trample
         if (a.IsPlayer || t.IsPlayer) real = AuraSoak(a, t, real, ranged); // aura armour (K1)
         if (FoeTier > 0 && (a == EnemyCaptain || t == EnemyCaptain)) real = FoeSoak(a, t, real, ranged); // a champion's (K6)
-        t.Bled = blow is not { } met || Armour.Bleeds(t.Type.Coat, met, real / MathF.Max(0.01f, dmg));
+        t.Bled = blow is not { } met || Armour.Bleeds(cover.Coat, met, real / MathF.Max(0.01f, dmg));
         t.Hp -= real;
         t.HitFlash = 0.15f;
         t.HitFrom = a.Pos;
@@ -1288,7 +1307,7 @@ public partial class Battle
         if (t.Type.Has("bones")) return Cue.BoneHit;
         var w = Weapons.Of(a.Type.Look.Weapon);
         if (!t.Bled)
-            return t.Type.Coat switch
+            return t.Met switch
             {
                 CoatKind.Padded => Cue.PadHit,
                 CoatKind.Mail => Cue.MailHit,

@@ -70,12 +70,12 @@
     {"id": "tug_lamellar", "slot": "body", "kind": "scale", "name": "Standard Lamellar", "troop": true, "cost": 350, "look": "tug_lamellar", "armor": 7.5, "speed": -0.05},
     {"id": "boarding_jack", "slot": "body", "kind": "leather", "name": "Boarding Jack", "cost": 190, "look": "boarding_jack", "legs": "cloth", "feet": "boots", "armor": 5.5, "speed": 0.06, "troop": true},
     {"id": "scapular_plate", "slot": "body", "kind": "plate", "name": "Scapular Plate", "cost": 1050, "look": "scapular_plate", "legs": "plate", "feet": "sabatons", "armor": 11.5, "speed": -0.12, "troop": true},
-    {"id": "lily_great", "slot": "helm", "name": "Lily Great Helm", "cost": 320, "look": "lily_great", "armor": 4, "troop": true},
-    {"id": "burgonet", "slot": "helm", "name": "Burgonet", "cost": 200, "look": "burgonet", "armor": 3, "troop": true},
-    {"id": "feather_cap", "slot": "helm", "name": "Plumed Cap", "cost": 280, "look": "feather_cap", "armor": 4, "troop": true},
-    {"id": "wolf_fur", "slot": "helm", "name": "Wolf Fur Helm", "cost": 70, "look": "wolf_fur", "armor": 2, "troop": true},
-    {"id": "veil_pot", "slot": "helm", "name": "Veiled Pot", "cost": 85, "look": "veil_pot", "armor": 1, "troop": true},
-    {"id": "sun_slit", "slot": "helm", "name": "Sun Helm", "cost": 320, "look": "sun_slit", "armor": 4, "troop": true},
+    {"id": "lily_great", "slot": "helm", "kind": "plate", "name": "Lily Great Helm", "cost": 320, "look": "lily_great", "armor": 4, "troop": true},
+    {"id": "burgonet", "slot": "helm", "kind": "plate", "name": "Burgonet", "cost": 200, "look": "burgonet", "armor": 3, "troop": true},
+    {"id": "feather_cap", "slot": "helm", "kind": "plate", "name": "Plumed Cap", "cost": 280, "look": "feather_cap", "armor": 4, "troop": true},
+    {"id": "wolf_fur", "slot": "helm", "kind": "leather", "name": "Wolf Fur Helm", "cost": 70, "look": "wolf_fur", "armor": 2, "troop": true},
+    {"id": "veil_pot", "slot": "helm", "kind": "plate", "name": "Veiled Pot", "cost": 85, "look": "veil_pot", "armor": 1, "troop": true},
+    {"id": "sun_slit", "slot": "helm", "kind": "plate", "name": "Sun Helm", "cost": 320, "look": "sun_slit", "armor": 4, "troop": true},
     {"id": "notched_heater", "slot": "shield", "name": "Lance Shield", "cost": 360, "look": "notched_heater", "block": 0.66, "troop": true},
     {"id": "engraved_rotella", "slot": "shield", "name": "Engraved Rotella", "cost": 320, "look": "engraved_rotella", "block": 0.24, "speed": -0.05, "troop": true},
     {"id": "ship_pavise", "slot": "shield", "name": "Ship Pavise", "cost": 380, "look": "ship_pavise", "block": 0.72, "speed": -0.25, "troop": true},
@@ -83,22 +83,22 @@
     {"id": "glass_lamellar", "slot": "body", "kind": "scale", "name": "Glass Lamellar", "troop": true, "cost": 300, "look": "glass_lamellar", "armor": 7, "speed": -0.05},
     {"id": "fire_coat", "slot": "body", "kind": "padded", "name": "Fire Coat", "cost": 100, "look": "fire_coat", "legs": "cloth", "feet": "boots", "armor": 4, "speed": 0.15, "troop": true},
     {"id": "siphon_coat", "slot": "body", "kind": "scale", "name": "Siphon Coat", "troop": true, "cost": 300, "look": "siphon_coat", "armor": 7, "speed": -0.05},
-    {"id": "lens_helm", "slot": "helm", "name": "Lens Helm", "troop": true, "cost": 100, "look": "lens_helm", "armor": 2.5},
+    {"id": "lens_helm", "slot": "helm", "kind": "plate", "name": "Lens Helm", "troop": true, "cost": 100, "look": "lens_helm", "armor": 2.5},
     {"id": "glass_visor", "slot": "helm", "name": "Glass Visor", "troop": true, "cost": 10, "look": "glass_visor", "armor": 0.5},
     {"id": "mirror_shield", "slot": "shield", "name": "Mirror Shield", "cost": 180, "look": "mirror_shield", "block": 0.55, "troop": true},
-    {"id": "war_mane", "slot": "helm", "name": "War Mane", "troop": true, "cost": 10, "look": "war_mane", "armor": 0.3},
+    {"id": "war_mane", "slot": "helm", "kind": "leather", "name": "War Mane", "troop": true, "cost": 10, "look": "war_mane", "armor": 0.3},
     {"id": "war_paint", "slot": "body", "kind": "leather", "name": "War Paint", "troop": true, "cost": 20, "look": "war_paint", "armor": 1.5, "speed": 0.1},
-    {"id": "boar_helm", "slot": "helm", "name": "Boar Helm", "cost": 150, "look": "boar_helm", "armor": 2.5, "troop": true},
-    {"id": "antler_helm", "slot": "helm", "name": "Antler Helm", "cost": 150, "look": "antler_helm", "armor": 2.5, "troop": true},
+    {"id": "boar_helm", "slot": "helm", "kind": "plate", "name": "Boar Helm", "cost": 150, "look": "boar_helm", "armor": 2.5, "troop": true},
+    {"id": "antler_helm", "slot": "helm", "kind": "plate", "name": "Antler Helm", "cost": 150, "look": "antler_helm", "armor": 2.5, "troop": true},
     {"id": "war_round", "slot": "shield", "name": "Great Round Shield", "cost": 65, "look": "war_round", "block": 0.54, "troop": true},
     {"id": "patched_gambeson", "slot": "body", "kind": "padded", "name": "Patched Gambeson", "cost": 100, "look": "patched_gambeson", "legs": "cloth", "feet": "boots", "armor": 4, "speed": 0.15, "troop": true},
     {"id": "patched_leather", "slot": "body", "kind": "leather", "name": "Patched Jerkin", "troop": true, "cost": 50, "look": "patched_leather", "armor": 2.5, "speed": 0.15},
     {"id": "rusty_mail", "slot": "body", "kind": "mail", "name": "Rusted Mail", "cost": 180, "look": "rusty_mail", "legs": "mail", "feet": "boots", "armor": 6.5, "speed": 0, "troop": true},
     {"id": "torn_tabard", "slot": "body", "kind": "scale", "name": "Torn Tabard", "cost": 230, "look": "torn_tabard", "legs": "cloth", "feet": "boots", "armor": 6, "troop": true},
     {"id": "odd_plate", "slot": "body", "kind": "scale", "name": "Odd Breastplate", "troop": true, "cost": 440, "look": "odd_plate", "armor": 8.5, "speed": -0.1},
-    {"id": "sack_hood", "slot": "helm", "name": "Sack Hood", "troop": true, "cost": 10, "look": "sack_hood", "armor": 0.3},
-    {"id": "dented_pot", "slot": "helm", "name": "Dented Pot", "cost": 85, "look": "dented_pot", "armor": 1, "troop": true},
-    {"id": "half_visor", "slot": "helm", "name": "Half Visor", "cost": 150, "look": "half_visor", "armor": 2.5, "troop": true},
+    {"id": "sack_hood", "slot": "helm", "kind": "cloth", "name": "Sack Hood", "troop": true, "cost": 10, "look": "sack_hood", "armor": 0.3},
+    {"id": "dented_pot", "slot": "helm", "kind": "plate", "name": "Dented Pot", "cost": 85, "look": "dented_pot", "armor": 1, "troop": true},
+    {"id": "half_visor", "slot": "helm", "kind": "plate", "name": "Half Visor", "cost": 150, "look": "half_visor", "armor": 2.5, "troop": true},
     {"id": "plank", "slot": "shield", "name": "Plank Shield", "cost": 65, "look": "plank", "block": 0.54, "troop": true},
     {"id": "cracked_kite", "slot": "shield", "name": "Cracked Shield", "cost": 220, "look": "cracked_kite", "block": 0.62, "troop": true},
     {
@@ -599,7 +599,7 @@
     },
     {
       "id": "kettle_hat",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Kettle Hat",
       "cost": 85,
       "look": "kettle",
@@ -609,7 +609,7 @@
     },
     {
       "id": "sallet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Sallet",
       "cost": 200,
       "look": "sallet",
@@ -619,7 +619,7 @@
     },
     {
       "id": "spangenhelm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Spangenhelm",
       "cost": 150,
       "look": "spangen",
@@ -629,7 +629,7 @@
     },
     {
       "id": "chapel_kettle",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Chapel-de-Fer",
       "cost": 90,
       "look": "kettle_brimmed",
@@ -639,7 +639,7 @@
     },
     {
       "id": "visored_sallet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Visored Sallet",
       "cost": 280,
       "needs": 12,
@@ -660,7 +660,7 @@
     },
     {
       "id": "great_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Great Helm",
       "cost": 320,
       "needs": 15,
@@ -1353,7 +1353,7 @@
     },
     {
       "id": "hood",
-      "slot": "helm",
+      "slot": "helm", "kind": "cloth",
       "name": "Hood",
       "troop": true,
       "cost": 10,
@@ -1362,7 +1362,7 @@
     },
     {
       "id": "turban",
-      "slot": "helm",
+      "slot": "helm", "kind": "cloth",
       "name": "Turban",
       "troop": true,
       "cost": 10,
@@ -1371,7 +1371,7 @@
     },
     {
       "id": "fur_cap",
-      "slot": "helm",
+      "slot": "helm", "kind": "leather",
       "name": "Fur Cap",
       "troop": true,
       "cost": 10,
@@ -1380,7 +1380,7 @@
     },
     {
       "id": "cap",
-      "slot": "helm",
+      "slot": "helm", "kind": "cloth",
       "name": "Padded Cap",
       "troop": true,
       "cost": 20,
@@ -1389,7 +1389,7 @@
     },
     {
       "id": "coif",
-      "slot": "helm",
+      "slot": "helm", "kind": "mail",
       "name": "Mail Coif",
       "troop": true,
       "cost": 20,
@@ -1398,7 +1398,7 @@
     },
     {
       "id": "brigand_hat",
-      "slot": "helm",
+      "slot": "helm", "kind": "leather",
       "name": "Brigand Hat",
       "troop": true,
       "cost": 40,
@@ -1407,7 +1407,7 @@
     },
     {
       "id": "bearhead",
-      "slot": "helm",
+      "slot": "helm", "kind": "leather",
       "name": "Bear Head",
       "troop": true,
       "cost": 40,
@@ -1416,7 +1416,7 @@
     },
     {
       "id": "nasal",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Nasal Helm",
       "troop": true,
       "cost": 70,
@@ -1425,7 +1425,7 @@
     },
     {
       "id": "steppe_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Steppe Helm",
       "cost": 70,
       "needs": 0,
@@ -1436,7 +1436,7 @@
     },
     {
       "id": "litham",
-      "slot": "helm",
+      "slot": "helm", "kind": "mail",
       "name": "Litham and Cap",
       "cost": 70,
       "needs": 0,
@@ -1447,7 +1447,7 @@
     },
     {
       "id": "chapel",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Chapel de Fer",
       "troop": true,
       "cost": 70,
@@ -1468,7 +1468,7 @@
     },
     {
       "id": "spike_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Spiked Helm",
       "troop": true,
       "cost": 100,
@@ -1477,7 +1477,7 @@
     },
     {
       "id": "steppe_horns",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Horned Steppe Helm",
       "troop": true,
       "cost": 100,
@@ -1486,7 +1486,7 @@
     },
     {
       "id": "corsair",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Corsair Helm",
       "troop": true,
       "cost": 100,
@@ -1495,7 +1495,7 @@
     },
     {
       "id": "bucket",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Bucket Helm",
       "cost": 150,
       "needs": 0,
@@ -1506,7 +1506,7 @@
     },
     {
       "id": "kulah",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Kulah Khud",
       "troop": true,
       "cost": 150,
@@ -1515,7 +1515,7 @@
     },
     {
       "id": "wolf_spangen",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Wolf Spangenhelm",
       "troop": true,
       "cost": 150,
@@ -1524,7 +1524,7 @@
     },
     {
       "id": "horned_spangen",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Horned Spangenhelm",
       "troop": true,
       "cost": 150,
@@ -1533,7 +1533,7 @@
     },
     {
       "id": "steppe_mask",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Masked Steppe Helm",
       "troop": true,
       "cost": 150,
@@ -1542,7 +1542,7 @@
     },
     {
       "id": "spike_turban",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Turban Helm",
       "troop": true,
       "cost": 150,
@@ -1551,7 +1551,7 @@
     },
     {
       "id": "galea",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Galea",
       "troop": true,
       "cost": 150,
@@ -1560,7 +1560,7 @@
     },
     {
       "id": "tug_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Tug Helm",
       "troop": true,
       "cost": 150,
@@ -1569,7 +1569,7 @@
     },
     {
       "id": "bascinet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Bascinet",
       "troop": true,
       "cost": 200,
@@ -1578,7 +1578,7 @@
     },
     {
       "id": "gjermundbu",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Gjermundbu",
       "troop": true,
       "cost": 200,
@@ -1587,7 +1587,7 @@
     },
     {
       "id": "barbute",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Barbute",
       "troop": true,
       "cost": 200,
@@ -1596,7 +1596,7 @@
     },
     {
       "id": "bevor_sallet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Sallet and Bevor",
       "troop": true,
       "cost": 200,
@@ -1605,7 +1605,7 @@
     },
     {
       "id": "crested_sallet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Crested Sallet",
       "troop": true,
       "cost": 200,
@@ -1614,7 +1614,7 @@
     },
     {
       "id": "faceplate",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Faceplate Helm",
       "troop": true,
       "cost": 200,
@@ -1623,7 +1623,7 @@
     },
     {
       "id": "crested_barbute",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Crested Barbute",
       "troop": true,
       "cost": 260,
@@ -1632,7 +1632,7 @@
     },
     {
       "id": "winged_sallet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Winged Sallet",
       "troop": true,
       "cost": 260,
@@ -1641,7 +1641,7 @@
     },
     {
       "id": "ibex_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Ibex Helm",
       "troop": true,
       "cost": 260,
@@ -1650,7 +1650,7 @@
     },
     {
       "id": "dragon_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Dragon Helm",
       "troop": true,
       "cost": 260,
@@ -1659,7 +1659,7 @@
     },
     {
       "id": "armet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Armet",
       "troop": true,
       "cost": 330,
@@ -1668,7 +1668,7 @@
     },
     {
       "id": "winged_great_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Winged Great Helm",
       "troop": true,
       "cost": 330,
@@ -1677,7 +1677,7 @@
     },
     {
       "id": "sun_great_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Sun Great Helm",
       "troop": true,
       "cost": 330,
@@ -1686,7 +1686,7 @@
     },
     {
       "id": "lion_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Lion Helm",
       "troop": true,
       "cost": 330,
@@ -1695,7 +1695,7 @@
     },
     {
       "id": "frogmouth",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Frog-Mouth Helm",
       "troop": true,
       "cost": 400,
@@ -1704,7 +1704,7 @@
     },
     {
       "id": "cloth_hose",
-      "slot": "legs",
+      "slot": "legs", "kind": "cloth",
       "name": "Hose",
       "troop": true,
       "cost": 0,
@@ -1713,7 +1713,7 @@
     },
     {
       "id": "fur_leggings",
-      "slot": "legs",
+      "slot": "legs", "kind": "leather",
       "name": "Fur Leggings",
       "troop": true,
       "cost": 40,
@@ -1722,7 +1722,7 @@
     },
     {
       "id": "mail_chausses",
-      "slot": "legs",
+      "slot": "legs", "kind": "mail",
       "name": "Mail Chausses",
       "troop": true,
       "cost": 120,
@@ -1731,7 +1731,7 @@
     },
     {
       "id": "splinted_legs",
-      "slot": "legs",
+      "slot": "legs", "kind": "scale",
       "name": "Splinted Greaves",
       "troop": true,
       "cost": 160,
@@ -1740,7 +1740,7 @@
     },
     {
       "id": "plate_legs",
-      "slot": "legs",
+      "slot": "legs", "kind": "plate",
       "name": "Plate Legs",
       "troop": true,
       "cost": 200,
@@ -1749,7 +1749,7 @@
     },
     {
       "id": "boots",
-      "slot": "feet",
+      "slot": "feet", "kind": "leather",
       "name": "Boots",
       "troop": true,
       "cost": 0,
@@ -1758,7 +1758,7 @@
     },
     {
       "id": "riding_boots",
-      "slot": "feet",
+      "slot": "feet", "kind": "leather",
       "name": "Riding Boots",
       "troop": true,
       "cost": 20,
@@ -1767,7 +1767,7 @@
     },
     {
       "id": "fur_boots",
-      "slot": "feet",
+      "slot": "feet", "kind": "leather",
       "name": "Fur Boots",
       "troop": true,
       "cost": 20,
@@ -1776,7 +1776,7 @@
     },
     {
       "id": "sabatons",
-      "slot": "feet",
+      "slot": "feet", "kind": "plate",
       "name": "Sabatons",
       "troop": true,
       "cost": 80,
@@ -1794,7 +1794,7 @@
     },
     {
       "id": "gauntlets",
-      "slot": "hands",
+      "slot": "hands", "kind": "plate",
       "name": "Gauntlets",
       "troop": true,
       "cost": 80,
@@ -1969,7 +1969,7 @@
     },
     {
       "id": "lily_armet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Silver Lily Armet",
       "cost": 540,
       "needs": 26,
@@ -1980,7 +1980,7 @@
     },
     {
       "id": "rose_sallet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Red Rose Sallet",
       "cost": 520,
       "needs": 24,
@@ -1991,7 +1991,7 @@
     },
     {
       "id": "tarn_cowl",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Grey Light Mask & Cowl",
       "cost": 440,
       "needs": 20,
@@ -2002,7 +2002,7 @@
     },
     {
       "id": "hollow_crown",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Hollow Crown Helm",
       "cost": 680,
       "needs": 30,
@@ -2013,7 +2013,7 @@
     },
     {
       "id": "wolfsworn_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Wolfsworn Spectacle Helm",
       "cost": 460,
       "needs": 22,
@@ -2024,7 +2024,7 @@
     },
     {
       "id": "falcon_kulah",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Burning Falcon Kulah",
       "cost": 480,
       "needs": 22,
@@ -2035,7 +2035,7 @@
     },
     {
       "id": "sky_mask",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Eternal Sky War-Mask",
       "cost": 500,
       "needs": 24,
@@ -2046,7 +2046,7 @@
     },
     {
       "id": "lantern_burgonet",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Lantern Arsenal Burgonet",
       "cost": 490,
       "needs": 22,
@@ -2143,7 +2143,7 @@
     },
     {
       "id": "kettle_bevor",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Kettle Hat & Bevor",
       "cost": 360,
       "needs": 14,
@@ -2279,7 +2279,7 @@
     },
     {
       "id": "vendel_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Vendel Crested Helm",
       "cost": 440,
       "needs": 16,
@@ -2500,7 +2500,7 @@
     },
     {
       "id": "steppe_plumed_helm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Plumed Steppe Helm",
       "cost": 420,
       "needs": 14,
@@ -2600,7 +2600,7 @@
     },
     {
       "id": "cabasset",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Cabasset",
       "cost": 310,
       "needs": 10,
@@ -2659,7 +2659,7 @@
     },
     {
       "id": "austere_greathelm",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Chapter Iron Greathelm",
       "cost": 520,
       "needs": 18,
@@ -2817,7 +2817,7 @@
     },
     {
       "id": "arsenal_pot",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Arsenal Pot",
       "cost": 55,
       "look": "arsenal_pot",
@@ -2827,7 +2827,7 @@
     },
     {
       "id": "wool_coif",
-      "slot": "helm",
+      "slot": "helm", "kind": "padded",
       "name": "Wool Coif",
       "cost": 15,
       "look": "wool_coif",
@@ -2837,7 +2837,7 @@
     },
     {
       "id": "felt_bonnet",
-      "slot": "helm",
+      "slot": "helm", "kind": "cloth",
       "name": "Felt Bonnet",
       "cost": 20,
       "look": "felt_bonnet",
@@ -2858,7 +2858,7 @@
     },
     {
       "id": "cervelliere",
-      "slot": "helm",
+      "slot": "helm", "kind": "plate",
       "name": "Cervelliere",
       "cost": 55,
       "look": "cervelliere",

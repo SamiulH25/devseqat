@@ -58,6 +58,43 @@ public static partial class SelfTest
         }
     }
 
+    /// Each part of a man wears its own piece, and the average over the parts stays near his old armour (CC2).
+    static void ArmourByRegion()
+    {
+        foreach (var t in Troops.All.Where(t => !t.Wild))
+        {
+            Check(t.Regional, $"{t.Id}: dressed by region");
+            float mean = Enum.GetValues<HitRegion>().Where(r => r <= HitRegion.Leg).Sum(r => t.CoverOf(r).Armor * Armour.Share(r));
+            Check(mean >= t.Armor * 0.7f && mean <= t.Armor * 1.15f, $"{t.Id}: mean region armour {mean:0.0} against {t.Armor:0.0}");
+        }
+        // A man's average wound over all his parts stays near what the body-only rule dealt him.
+        var ratios = new List<float>();
+        foreach (var t in Troops.All.Where(t => !t.Wild))
+            foreach (var k in Enum.GetValues<BlowKind>())
+            {
+                float parts = Enum.GetValues<HitRegion>().Where(r => r <= HitRegion.Leg).Sum(r => Armour.Share(r) * Battle.CoatSoak(t.CoverOf(r).Coat, k, 34 * Armour.Wound(r), t.CoverOf(r).Armor, 0));
+                ratios.Add(parts / Battle.CoatSoak(t.Coat, k, 34, t.Armor, 0));
+            }
+        Console.WriteLine($"  regions: wounds by part against the old rule: mean {ratios.Average():0.00}, {ratios.Min():0.00} to {ratios.Max():0.00}");
+        Check(ratios.Average() is > 0.9f and < 1.2f, $"average wound moved {ratios.Average():0.00}");
+        var bare = Troops.All.First(t => !t.Wild && t.Look.Head == "none" && t.Mount == null);
+        Check(bare.Head.Coat == CoatKind.None && bare.Head.Armor < bare.Torso.Armor, $"{bare.Id}: a bare head is the weak place");
+        var b = Battle.Empty(48, new BattleOptions { Contact = true });
+        var sword = b.AddSquad(0, Troops.Get("manor_foot"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
+        float Wound(HitRegion r)
+        {
+            var man = b.AddSquad(1, bare, 1, new(0, 1.5f), 1, -Vector2.UnitY).Units[0];
+            man.Facing = MathHelper.PiOver2; // back turned
+            float hp = man.Hp;
+            b.Hit(sword, man, 40, false, region: r);
+            man.Dead = true;
+            return hp - man.Hp;
+        }
+        float head = Wound(HitRegion.Head), body = Wound(HitRegion.Torso);
+        Console.WriteLine($"  regions: {bare.Id} takes {head:0.0} to the bare head, {body:0.0} to the body");
+        Check(head > body * 1.2f, "a bare head takes far more than a covered body");
+    }
+
     /// Two companies at blows near the captain keep their fighting distance: nobody is shoved into his foe (BattleSpacing.cs).
     static void KeepsDistance()
     {

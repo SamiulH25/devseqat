@@ -313,6 +313,13 @@ partial class MapScreen
             sy += step;
         }
         int px() => Math.Max(1, ui.U(1)) / 2;
+        if (t.Regional)
+            foreach (var line in t.CoverText.Split('\n'))
+            {
+                if (sy + ui.U(10) > d.Bottom) break;
+                ui.TextFit(line, sx, sy + ui.U(2), sw, Style.Dim, 1);
+                sy += ui.U(11);
+            }
 
         // The promotion.
         var act = new Rectangle(d.Right - actW, d.Y, actW, d.Height);
