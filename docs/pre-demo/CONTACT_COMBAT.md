@@ -1,0 +1,134 @@
+# Contact combat: what you see is what hits (CC0-CC9)
+
+Plan, 2026-12-09. **Nothing here is built.** Owner's brief: an overhaul of how combat works and feels. There is no physics,
+nothing registers whether a hit lands on armour or cloth, and attacks go straight through. Follows
+`docs/urgent/COMBAT_REWORK.md` (CR, built), which gave swings timing and an angle sweep but no contact.
+
+## Where things stand
+
+| Part | Today |
+|---|---|
+| Hit test | 2D: the enemy's centre within reach and inside an angle (`SweepActive`, `Strike`). Men are circles of 0.375 m |
+| Far from you (over 18 m) | One check, 45% through the swing (`HighFidelity`) |
+| Blocking | 4-way guard and stamina, plus a dice roll that lets an idle man catch up to 88%. A shield covers the whole front |
+| Armour | Coat kind against blow kind (`Armour.cs`) plus flat armour; one coat for the whole man |
+| Hit location | Arrows only (head, body, horse, by height) |
+| Drawing | Posed animation (`PuppetPoses.cs`) that never asks where anything is; follows through bodies and shields |
+| Feedback | Hit sound by armour number; any damaging hit of yours bloodies the blade |
+
+What we can build on: weapons already have length, mass and inertia from their parts (`Weapons.Shape`); every troop already
+wears a body, helm, legs, feet and hands piece (`FighterKit`); `Windup -> Active -> Recover` is already the clock.
+
+## The target
+
+1. A weapon travels a real path through space. A man is a few simple shapes (head, torso, arms, legs), with a shield and a
+   weapon of their own.
+2. The first thing the weapon touches decides the blow. No hit without contact, no block unless something was in the way.
+3. What it touched matters: where on the body, what covers that place, how fast the striking part was moving, at what angle.
+4. The result is one of: **glance** (turned aside, carries on weakened), **stopped** (armour holds, only the shock gets
+   through), **bite** (cuts or breaks in, the weapon stops), **through** (carries on into the next man).
+5. The drawn weapon follows the sim's path and stops where the sim says it stopped. Sparks, blood and sound come from the
+   same contact.
+
+## Rules for every phase
+
+- Headless and exact: no physics library, no MonoGame in the sim, seeded `rng` only, `ReplayExact` green.
+- The sim owns the weapon path and the shapes. The renderer reads them; the sim never reads a drawn pose.
+- The new rules sit behind `BattleOptions.Contact` until CC9, so every battle outside the test arenas plays as before.
+- Budget: `--bench 1500` no more than 1.5 ms a tick above the CC0 baseline.
+- Player controls stay (mouse flick, four directions, block, feint, dodge, bash).
+- Each phase: its tests, look at captures yourself, commit.
+
+## Design
+
+**Shapes** (`Contact.cs`, headless): capsules and a sphere in the man's own frame, scaled by his size, moved by a handful
+of states (standing, guard direction, crouched, staggered, mounted). Shields are a flat round or kite face with a size;
+a weapon is a line from the hand, in two stretches (haft or grip, and the striking part).
+
+**Paths** (`Data/strikes.json`): for each grip and direction, on foot and mounted, keys of hand position and weapon
+direction over the swing. Start from the keys in `PuppetPoses.Keys`, then adjust. A guard is a path's resting pose.
+
+**Contact:** each tick of `Active`, sweep the weapon from its last place to its next in a few sub-steps (the tip moves about
+half a metre a tick), against the shapes of the men `Near` already finds. The earliest touch wins.
+
+**Armour by region:** head = helm; torso = body; arms = hands and the body's sleeves; legs = legs, feet and a long coat's
+skirt. Each region has a coat kind and flat armour.
+
+**Weight of a blow:** from the weapon's mass and inertia, the speed of the point that touched (so the tip of a long weapon
+bites and the haft does not), both bodies' movement and the angle against the surface. This replaces the pole and
+greatsword sweet spots, `SpeedBonus` and `CleaveCap` with one calculation.
+
+**The record:** each touch leaves a `Contact` (who, whom, point, region, material, outcome), as `Blows` does now.
+The renderer, sound, effects and HUD read it.
+
+**Far men:** the aim is one path for everyone. Rough count for 3,000 men with a tenth mid-swing: tens of thousands of
+line-against-capsule tests a tick, which should fit the budget. CC0 measures it. If it does not fit, far men skip the
+geometry and roll a region weighted by swing direction into the same armour and outcome rules.
+
+## Phases
+
+### CC0: measure and see
+- Record `--bench 1500`, `--tiers 3`, `--agree 4 5`, and duel and battle lengths.
+- Prototype the capsule test and time it at 1,500 a side. Decide one fidelity or two.
+- A debug view drawing the shapes and weapon paths over the men (`IRONFIELD_HITSHAPES=1`).
+
+### CC1: feedback tells the truth (today's rules)
+- Sound, sparks and blood from coat kind against blow kind: no blood off plate that held, a ring from plate, a thud from
+  padding. No change to damage or balance.
+
+### CC2: armour by body region
+- A `kind` on helm, legs, feet and hands in `Data/gear.json` (about 90 pieces); `UnitType` keeps coat and armour per region.
+- Until CC3, the region is rolled, weighted by swing direction. Tune so the average blow does about what it does now.
+- Show it: the troop and kit screens, the numbers over a man hit ("HELM", "STOPPED BY MAIL").
+
+### CC3: contact in the duel arena
+- `Contact.cs`, `Data/strikes.json`, one-handed swords, axes, spears and two-handers on foot.
+- The weapon's first touch picks the man and the region. Swings last by weapon inertia (about 0.25-0.45 s instead of
+  0.12-0.20 s) so they can be seen and answered.
+- Tests: a high cut over a crouched man misses; a thrust past the shoulder misses; the same seed gives the same contacts.
+
+### CC4: the drawing follows
+- The weapon arm reaches the sim's hand place (third person, first person, soldiers). The weapon stops, skates or sticks
+  where the contact says, and never replays through a man.
+- **Owner's gate:** play 1v1 and 1v3 in the arena and judge the feel before anything else is built.
+
+### CC5: shields and blades that are really there
+- A shield blocks what hits its face. A parry or clash is two weapons meeting. A bash moves the shield aside.
+- The idle-catch dice go: a man blocks by getting his guard or shield there in time, by tier and drill.
+
+### CC6: the weight of a blow
+- Glance, stopped, bite, through, from the calculation above. Knockback and stagger from momentum, not chance.
+- A table test: every blow kind against every coat gives the outcome the table says (a sword does not cut plate; a mace
+  hurts through it; a point finds mail's weakness).
+
+### CC7: fighters who use it
+- `BattleDuelAI.cs` and `BattleDuelLock.cs`: guard against the path coming in, strike where the foe is open or thinly
+  covered, keep the distance their weapon wants. Skill by tier.
+
+### CC8: everything else that touches a body
+- Arrows, bolts and thrown gear against the same shapes; couched lances and braced spears; horses with their own shapes
+  (replacing the 18% roll); shapes for the creatures.
+
+### CC9: every battle, then balance
+- Contact on everywhere; delete the old hit, block and cleave paths.
+- Retune tiers, weapon numbers, `Troops.Toughness`, auto-resolve weights and lords' judgement until `--tiers`, `--agree`
+  and `--pacing` are back in their targets. Expect this to be one of the largest phases.
+
+## Risks
+
+- **Crowds:** in a packed line a swept weapon meets friends and shields constantly. Friends are passed through, as now;
+  if lines then stall, shorten the paths of close order (thrusts and overheads) rather than adding hidden hits.
+- **Balance:** almost every number built on today's hit rate moves.
+- **Feel:** longer swings slow the fight. CC4 is the point to change course cheaply.
+
+## Left out
+
+Ragdoll physics on living men, a rigid-body engine, free-hand weapon control, and lasting limb wounds.
+
+## Open questions (defaults used until the owner says)
+
+1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in
+   Kingdom Come.
+2. Are slower, readable swings wanted (CC3)? Default: yes.
+3. Keep the four swing directions? Default: yes.
+4. Should wounds to a limb do anything (a slowed leg, a dropped shield)? Default: not in this plan.
