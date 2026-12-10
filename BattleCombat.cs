@@ -454,6 +454,84 @@ public partial class Battle
     /// Returns true if the blow was blocked, parried, or stopped cleanly.
     /// Deal combat-only durability damage to an intact shield. Axes, crushing weapons, lances, and monsters split shields fastest.
     /// Returns true if the shield shattered on this blow.
+    /// A man's blow met his foe's shield or blade: parried, held at the cost of stamina and shield, or broken through
+    /// (false, with what gets past in `dmg`).
+    bool Caught(Unit a, Unit t, ref float dmg, bool lance, HitRegion met)
+    {
+        bool matched = t.GuardDir == Dirs.Mirror(a.Swing);
+        bool auraCut = (a.IsPlayer && AuraBlade) || FoeBlade(a, false);
+        float crushMult = (IsCrushWeapon(a) ? 1.6f : 1f) * (lance ? 1.6f : 1f) * (auraCut ? 1.5f : 1f);
+        if (matched && t.Action == UnitAction.Block && !lance && !auraCut && TryParry(a, t, GuardSkill(t))) return true;
+        bool wallLock = t.Squad?.Formation == Formation.ShieldWall && t.HasShield && InOrder(t);
+        if (met == HitRegion.Shield) return ShieldTakes(a, t, ref dmg, lance, matched, crushMult, wallLock);
+        return !auraCut && WeaponTakes(a, t, ref dmg, crushMult);
+    }
+
+    /// A guard raised the right way just as the blow comes (a man of tier III up): free, and it throws the attacker off.
+    bool TryParry(Unit a, Unit t, float skill)
+    {
+        if (a.Type.Huge || Time - t.BlockStart > 0.16f + 0.18f * skill || FightTier(t) < 3) return false;
+        t.Stamina = MathF.Max(0, t.Stamina - 2f);
+        t.RiposteReady = true;
+        t.Cooldown = 0;
+        if (a.IsPlayer) { a.Bounced = true; a.Action = UnitAction.Recover; a.ActionTimer = 0.55f; }
+        else Stagger(a, 0.55f);
+        Sound(Cue.ParrySteel, t.Pos, priority: a.IsPlayer);
+        Flash("parry", (a.Pos + t.Pos) * 0.5f, 1.1f, t.Team, "parry");
+        if (a.IsPlayer) PlayerHit = ("PARRIED!", Time);
+        return true;
+    }
+
+    bool ShieldTakes(Unit a, Unit t, ref float dmg, bool lance, bool matched, float crushMult, bool wallLock)
+    {
+        if (DamageShield(t, dmg, a, ranged: false, lance))
+        {
+            dmg *= 0.35f; // splintering shield lets a partial blow through
+            return false;
+        }
+        t.Stamina -= dmg * 0.78f * crushMult * (matched ? 0.65f : 1f) * (wallLock ? 0.65f : 1f) / MathF.Max(0.75f, RankGuard(t));
+        if (t.Stamina <= 0)
+        {
+            t.Stamina = 0;
+            Stagger(t, 0.9f, guardBreak: true);
+            Sound(Cue.ShieldSplinter, t.Pos, priority: a.IsPlayer);
+            if (a.IsPlayer) PlayerHit = ("GUARD BREAK!", Time);
+            dmg *= 0.45f; // shattered guard lets partial blow through
+            return false;
+        }
+        Held(a, t);
+        Sound(ShieldCue(t), t.Pos, priority: a.IsPlayer);
+        return true;
+    }
+
+    bool WeaponTakes(Unit a, Unit t, ref float dmg, float crushMult)
+    {
+        t.Stamina -= dmg * 0.85f * crushMult * (a.Mounted && !t.Mounted ? 1.25f : 1f);
+        if (t.Stamina <= 0)
+        {
+            t.Stamina = 0;
+            Stagger(t, 0.9f, guardBreak: true);
+            Sound(Cue.ShieldSplinter, t.Pos, priority: a.IsPlayer);
+            if (a.IsPlayer) PlayerHit = ("GUARD BREAK!", Time);
+            dmg *= 0.5f;
+            return false;
+        }
+        Held(a, t);
+        Sound(Cue.ParrySteel, t.Pos, priority: a.IsPlayer);
+        return true;
+    }
+
+    /// The blow held: he stays on his guard and the attacker's weapon comes off it.
+    void Held(Unit a, Unit t)
+    {
+        if (t.Guard) t.Cooldown = 0;
+        StyleBlocked(t);
+        t.Action = UnitAction.Block;
+        t.ActionTimer = 0.25f;
+        RecoilBlock(a, t);
+        if (a.IsPlayer) PlayerHit = ("BLOCKED", Time);
+    }
+
     bool DamageShield(Unit t, float rawDmg, Unit a, bool ranged, bool lance)
     {
         if (!t.HasShield || t.ShieldMaxHp <= 0f) return false;
@@ -523,6 +601,18 @@ public partial class Battle
         var side = t.Squad?.Formation == Formation.Square && !t.Routing ? Side.Front : SideOf(a, t); // a square has no flank
         bool facing = side == Side.Front;
         if (ranged && t.Squad?.Formation == Formation.Loose && rng.NextSingle() < 0.3f) return true; // open ranks: the arrow finds a gap
+        // A weapon swung along its path is stopped only by what is in the way (CC5): no roll for the man behind it.
+        if (!ranged && a.SwingsPaths && region is { } met)
+        {
+            if (met is not (HitRegion.Shield or HitRegion.Weapon)) goto Struck;
+            if (a.IsPlayer && !lance && riposteSwing && (t.Type.Tier <= 3 || Perk("Champion"))) { region = HitRegion.Torso; goto Struck; } // a riposte beats the guard
+            if (!(t.IsPlayer && facing && t.Action == UnitAction.Block)) // your own raised guard keeps its parry, below
+            {
+                if (Caught(a, t, ref dmg, lance, met)) return true;
+                region = RollRegion(a.Swing, false); // broke through: what is behind the guard takes it, by the swing
+                goto Struck;
+            }
+        }
         if (t.IsPlayer)
         {
             if (facing && t.Action == UnitAction.Block)
@@ -602,20 +692,7 @@ public partial class Battle
                     bool wallLock = t.Squad?.Formation == Formation.ShieldWall && t.HasShield && InOrder(t);
 
                     // Timed Parry: matching GuardDir freshly raised triggers a free parry + riposte opening!
-                    float aiParryWin = 0.16f + 0.18f * skill;
-                    if (matched && t.Action == UnitAction.Block && !lance && !a.Type.Huge && !auraCut
-                        && Time - t.BlockStart <= aiParryWin && FightTier(t) >= 3)
-                    {
-                        t.Stamina = MathF.Max(0, t.Stamina - 2f);
-                        t.RiposteReady = true;
-                        t.Cooldown = 0;
-                        if (a.IsPlayer) { a.Bounced = true; a.Action = UnitAction.Recover; a.ActionTimer = 0.55f; }
-                        else Stagger(a, 0.55f);
-                        Sound(Cue.ParrySteel, t.Pos, priority: a.IsPlayer);
-                        Flash("parry", (a.Pos + t.Pos) * 0.5f, 1.1f, t.Team, "parry");
-                        if (a.IsPlayer) PlayerHit = ("PARRIED!", Time);
-                        return true;
-                    }
+                    if (matched && !lance && !auraCut && TryParry(a, t, skill)) return true;
 
                     // Active Block always engages stamina/guard-break; idle (UnitAction.None) defenders only catch blows on
                     // a skill/shield reflex roll (so low-tier shields & unguarded flanks don't turtle-stalemate).
@@ -629,30 +706,8 @@ public partial class Battle
                     // Shielded defender: active guard covers front cone at stamina & shield durability cost; idle defenders rely on reflex roll.
                     if (t.HasShield && (t.Action == UnitAction.Block || passiveCatch))
                     {
-                        if (DamageShield(t, dmg, a, ranged: false, lance))
-                        {
-                            dmg *= 0.35f; // splintering shield lets a partial blow through
-                            goto Struck;
-                        }
-                        float cost = dmg * 0.78f * crushMult * (matched ? 0.65f : 1f) * (wallLock ? 0.65f : 1f) / MathF.Max(0.75f, RankGuard(t));
-                        t.Stamina -= cost;
-                        if (t.Stamina <= 0)
-                        {
-                            t.Stamina = 0;
-                            Stagger(t, 0.9f, guardBreak: true);
-                            Sound(Cue.ShieldSplinter, t.Pos, priority: a.IsPlayer);
-                            if (a.IsPlayer) PlayerHit = ("GUARD BREAK!", Time);
-                            dmg *= 0.45f; // shattered guard lets partial blow through
-                            goto Struck;
-                        }
-                        if (t.Guard) t.Cooldown = 0;
-                        StyleBlocked(t);
-                        t.Action = UnitAction.Block;
-                        t.ActionTimer = 0.25f;
-                        RecoilBlock(a, t);
-                        if (a.IsPlayer) PlayerHit = ("BLOCKED", Time);
-                        Sound(ShieldCue(t), t.Pos, priority: a.IsPlayer);
-                        return true;
+                        if (ShieldTakes(a, t, ref dmg, lance, matched, crushMult, wallLock)) return true;
+                        goto Struck;
                     }
 
                     // Unshielded / broken-shield / 2H defender: MUST match GuardDir to block cleanly; wrong-side guard takes heavy bleed-through.
@@ -660,25 +715,8 @@ public partial class Battle
                     {
                         if (matched && !auraCut && (t.Action == UnitAction.Block || (passiveCatch && t.Stamina > 15f)))
                         {
-                            float cost = dmg * 0.85f * crushMult * (a.Mounted && !t.Mounted ? 1.25f : 1f);
-                            t.Stamina -= cost;
-                            if (t.Stamina <= 0)
-                            {
-                                t.Stamina = 0;
-                                Stagger(t, 0.9f, guardBreak: true);
-                                Sound(Cue.ShieldSplinter, t.Pos, priority: a.IsPlayer);
-                                if (a.IsPlayer) PlayerHit = ("GUARD BREAK!", Time);
-                                dmg *= 0.5f;
-                                goto Struck;
-                            }
-                            if (t.Guard) t.Cooldown = 0;
-                            StyleBlocked(t);
-                            t.Action = UnitAction.Block;
-                            t.ActionTimer = 0.25f;
-                            RecoilBlock(a, t);
-                            if (a.IsPlayer) PlayerHit = ("BLOCKED", Time);
-                            Sound(Cue.ParrySteel, t.Pos, priority: a.IsPlayer);
-                            return true;
+                            if (WeaponTakes(a, t, ref dmg, crushMult)) return true;
+                            goto Struck;
                         }
                         if (t.Action == UnitAction.Block && !matched)
                         {

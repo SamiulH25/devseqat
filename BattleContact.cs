@@ -57,7 +57,7 @@ public partial class Battle
                 float home = Ease.InOut(Math.Clamp((since - 0.25f) / 0.75f, 0, 1));
                 return (WeaponPose.Lerp(path.At(at), set.Rest, home), step * u.SwingProgress * (1 - home));
             case UnitAction.Block:
-                return (set.Guards[(int)u.GuardDir], 0);
+                return (u.HasShield ? set.Rest : set.Guards[(int)u.GuardDir], 0); // a shield does the guarding: the weapon stays ready
             default:
                 return (set.Rest, 0);
         }
@@ -73,8 +73,9 @@ public partial class Battle
         _ => (0.3f, 0.3f),
     };
 
-    /// Where the shield is held: ready before the left breast, or raised towards the side he guards.
-    static Vector3 ShieldAt(Unit u) => u.Action != UnitAction.Block ? new(-0.20f, 1.15f, 0.30f)
+    /// Where the shield is held: ready before the left breast, raised towards the side he guards, or knocked aside (a bash,
+    /// a broken guard).
+    static Vector3 ShieldAt(Unit u) => u.Action == UnitAction.Stagger ? new(-0.50f, 1.0f, 0.10f) : u.Action != UnitAction.Block ? new(-0.20f, 1.15f, 0.30f)
         : u.GuardDir switch
         {
             AttackDir.Overhead => new(-0.08f, 1.72f, 0.34f),
@@ -82,6 +83,9 @@ public partial class Battle
             AttackDir.Left => new(-0.34f, 1.30f, 0.34f),
             _ => new(-0.08f, 1.05f, 0.44f),
         };
+
+    /// How far a blade held on guard reaches to either side of itself.
+    const float ParryReach = 0.13f;
 
     /// His body, shield and weapon as capsules in the world. Returns how many were written (at most ShapesAMan).
     internal int ShapesOf(Unit u, Span<Capsule> into, bool weapon = true, bool guards = true)
@@ -104,10 +108,11 @@ public partial class Battle
         into[n++] = new(W(-0.22f, 1.40f, lean), W(off.X, off.Y, off.Z - 0.06f), 0.06f * girth, HitRegion.Arm);
         into[n++] = new(f.World(new Vector3(0.11f, 0.94f, step * 0.5f)), W(0.14f, 0.08f, 0.14f), 0.095f * girth, HitRegion.Leg);
         into[n++] = new(f.World(new Vector3(-0.11f, 0.94f, 0)), f.World(new Vector3(-0.15f, 0.08f, -0.08f)), 0.095f * girth, HitRegion.Leg);
-        if (shield && guards) // what a shield or blade stops is still the block rules' business (CC5)
+        if (shield && guards)
         {
             // The face as rows of capsules, narrowing top and bottom.
             var (w, h) = ShieldSize(u.Type.Look.Shield);
+            if (u.Squad?.Formation == Formation.ShieldWall && InOrder(u)) (w, h) = (w * 1.15f, h * 1.15f); // locked rims
             int rows = Math.Clamp((int)MathF.Ceiling(h / 0.17f) * 2 - 1, 1, 5);
             for (int i = 0; i < rows; i++)
             {
@@ -116,11 +121,14 @@ public partial class Battle
                 into[n++] = new(f.World(off + new Vector3(-half, y, 0) + fwd), f.World(off + new Vector3(half, y, 0) + fwd), 0.09f * s, HitRegion.Shield);
             }
         }
-        if (weapon && guards && n < ShapesAMan)
+        if (weapon && guards && n < ShapesAMan && !(shield && u.Action == UnitAction.Block)) // behind a raised shield, his blade is out of it
         {
             var geo = WeaponGeo.Of(WeaponLook(u));
             var grip = f.World(held.Hand + new Vector3(0, 0, step));
-            into[n++] = new(grip, grip + f.Dir(held.Dir) * (geo.Tip * s), geo.Radius * s, HitRegion.Weapon);
+            // A guard is not a still line: the blade moves to meet the blow, hilt and all.
+            bool parrying = u.Action == UnitAction.Block && !shield;
+            var foot = parrying ? grip - f.Dir(held.Dir) * (0.14f * s) : grip;
+            into[n++] = new(foot, grip + f.Dir(held.Dir) * (geo.Tip * s), (geo.Radius + (parrying ? ParryReach : 0)) * s, HitRegion.Weapon);
         }
         return n;
     }
@@ -156,14 +164,15 @@ public partial class Battle
             {
                 if (t == a || !t.Active || (t.Team == a.Team && !(a.IsPlayer && Mad)) || a.AlreadyHit(t.Index)) continue;
                 if (Vector2.DistanceSquared(t.Pos, a.Pos) > reach * reach || men == ContactReachMen) continue;
-                int k = Plain(t) ? CrudeShape(t, shapes[n..]) : ShapesOf(t, shapes[n..], guards: false);
+                // His blade is in the way only when he holds it as a guard, or swings it to meet yours.
+                int k = Plain(t) ? CrudeShape(t, shapes[n..]) : ShapesOf(t, shapes[n..], weapon: t.Action == UnitAction.Block || Clashes(a, t));
                 owners.Slice(n, k).Fill(men);
                 contactMen[men++] = t;
                 n += k;
             }
             if (!Contact.Sweep(SwingOf(a), s0, s1, seconds, shapes[..n], owners[..n], out var touch)) return;
             var met = contactMen[touch.Owner];
-            if (Clashes(a, met)) { TriggerClash(a, met); return; }
+            if (touch.Region == HitRegion.Weapon && met.Action != UnitAction.Block && Clashes(a, met)) { TriggerClash(a, met); return; }
             float taper = a.HitCount switch { 0 => 1f, 1 => 0.72f, _ => 0.50f };
             a.RecordHit(met.Index);
             bool stopped = Hit(a, met, dmg * taper, false, region: Plain(met) ? null : touch.Region);

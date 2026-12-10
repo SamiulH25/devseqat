@@ -172,6 +172,14 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
   so the drawn blow never carries through a man or replays. It does not skate along a surface.
 - **The owner's gate was passed over** (all phases asked for at once): judge 1v1 and 1v3 in the duel arena when it suits.
 
+### CC5 (2026-12-09)
+- By contact, a blow is blocked only when the sweep meets a shield or a held blade first; the idle-catch roll is not made.
+  Parry, shield wear, stamina and guard break work as before (`BattleCombat.Caught`).
+- A shield guards by its face (locked shields in a wall 15% bigger; knocked aside when staggered); a man behind a raised
+  shield keeps his blade out of it. A blade on guard reaches 13 cm to either side and covers its own hilt (`ParryReach`);
+  the side guards sit lower so a body-high cut meets them. Test `ContactBlocks` is the table of which guard catches what.
+- A guard broken or a shield splintered lets the reduced blow through to what the swing would find.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in

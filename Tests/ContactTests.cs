@@ -44,6 +44,35 @@ static partial class SelfTest
         Check(met.GetValueOrDefault("Torso") > 0 && met.GetValueOrDefault("Head") > 0, "blows land on the head and the body");
     }
 
+    /// Shields and blades stop what meets them and nothing else: which guards catch which blows (CC5).
+    static void ContactBlocks()
+    {
+        var shielded = Troops.Get("men_at_arms");
+        var open = Troops.Get("greatswords");
+        var met = new Dictionary<string, HitRegion?>();
+        foreach (var dir in Enum.GetValues<AttackDir>())
+            foreach (var (name, type, guard) in new[] { ("shield up", shielded, (AttackDir?)Dirs.Mirror(dir)), ("shield ready", shielded, null), ("blade up", open, Dirs.Mirror(dir)), ("open", open, null) })
+            {
+                var b = Battle.Empty(53, new BattleOptions { Contact = true });
+                var a = b.AddSquad(0, Troops.Get("men_at_arms"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
+                var t = b.AddSquad(1, type, 1, new(0, 1.5f), 1, -Vector2.UnitY).Units[0];
+                (a.Pos, t.Pos, a.Facing, t.Facing) = (new(0, 0), new(0, 1.5f), MathHelper.PiOver2, -MathHelper.PiOver2);
+                (a.Swing, a.Action, a.Target) = (dir, UnitAction.Active, t);
+                if (guard is { } g) (t.Action, t.GuardDir) = (UnitAction.Block, g);
+                Span<Capsule> shapes = stackalloc Capsule[Battle.ShapesAMan];
+                int n = b.ShapesOf(t, shapes, weapon: guard != null);
+                met[$"{dir} {name}"] = Contact.Sweep(b.SwingOf(a), 0, 1, 0.3f, shapes[..n], stackalloc int[n], out var touch) ? touch.Region : null;
+            }
+        foreach (var dir in Enum.GetValues<AttackDir>())
+            Console.WriteLine($"  {dir}: " + string.Join(", ", new[] { "shield up", "shield ready", "blade up", "open" }.Select(k => $"{k} -> {met[$"{dir} {k}"]?.ToString() ?? "miss"}")));
+        foreach (var dir in Enum.GetValues<AttackDir>())
+        {
+            Check(met[$"{dir} shield up"] == HitRegion.Shield, $"a shield raised the right way catches a {dir} blow");
+            Check(met[$"{dir} blade up"] == HitRegion.Weapon, $"a blade held the right way meets a {dir} blow");
+            Check(met[$"{dir} open"] is not (null or HitRegion.Shield or HitRegion.Weapon), $"an unguarded man takes a {dir} blow");
+        }
+    }
+
     /// How far each way of holding a weapon reaches with its swings, against the reach its troop is rated for.
     static void ContactReach()
     {
