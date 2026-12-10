@@ -1088,7 +1088,7 @@ public sealed class Balance
     public float AiClashRadius = 5.5f;
     /// Ships (docs/archive/WORLDMAP.md WM7): map units an hour under sail, the master's fee, and the fare a man for each hundred units.
     public float ShipSpeed = 21, ShipFare = 10, ShipFareMan = 0.3f;
-    public float StartGold = 300, StartRenown = 50;
+    public float StartGold = 300, StartRenown = 15;
     /// Wages by tier (docs/post-demo/TIERS.md TI0, TI4): a man's wage is figured from his `cost` bent toward `WageAnchor` by
     /// `WageCurve` (1 = his cost as it is; under 1 the dear troops cost less to keep and the cheap ones more). Hire prices keep `cost`.
     public float WageCurve = 0.45f, WageAnchor = 19;
@@ -1099,7 +1099,7 @@ public sealed class Balance
     public float UpkeepRate = 0.1f, FreeContractPay = 0.35f, ContractPay = 0.85f, VassalContractPay = 0.45f, LordContractPay = 0.25f, LootRate = 0.45f, LootCoinShare = 0.3f, RansomRate = 1, MercMarkup = 1.5f;
     public float WoundBase = 0.3f, WoundArmor = 40, WoundMin = 0.25f, WoundMax = 0.7f, CaptureChance = 0.5f, FledReturnOnDefeat = 0.7f;
     public float XpParticipation = 10, XpVictory = 1.5f, XpPerKillTier = 6;
-    public float RenownPerVictory = 5, RenownStrengthDivisor = 50;
+    public float RenownPerVictory = 3, RenownStrengthDivisor = 75;
     /// What the captain's baggage carries (docs/archive/COMPANY.md C9): a base, and more for each spare horse (to six).
     public float BaggageBase = 20, BaggagePerHorse = 5, BaggagePerWagon = 25;
     public int WagonPrice = 350, MaxWagons = 4;
@@ -1107,7 +1107,7 @@ public sealed class Balance
     public int MentionPurse = 20, PensionCost = 40;
     /// What a company's senior named man's nature adds to its might in auto-resolve (docs/archive/COMPANY.md C2).
     public float NatureWeight = 0.05f;
-    public float CompanySlotsBase = 10, MenBase = 40, MenRenownDivisor = 5;
+    public float CompanySlotsBase = 10, MenBase = 20, MenRenownDivisor = 15;
     /// Men per company, party, band and garrison are this many times the base numbers below; per-man prices are divided by it.
     public float ArmyScale = 3;
     /// How much drill adds to a company's strength in auto-resolve (Rules.Might): x(1 + this x drill). Fought battles
@@ -1148,16 +1148,16 @@ public sealed class Balance
     /// Lords per faction and bandit bands are quoted per the original 26-province map and multiply by how much world there
     /// is (Campaign.LordsWanted, Campaign.BanditsWanted), so a realm has as many parties as its ground needs.
     /// Bandit bands are rolled 1-3 strong, and gain a man for every this many days of campaign (they grow as you do).
-    public int BanditBandMin = 10, BanditBandMax = 20;
-    public float BanditGrowPerDays = 9;
-    /// A roaming band near you is worth this many times what your men cost, and fields between these many men (times ArmyScale).
+    public int BanditBandMin = 5, BanditBandMax = 12;
+    public float BanditGrowPerDays = 30;
+    /// Legacy field kept for save/JSON compatibility; roaming bands scale from world/regional state, not the player.
     public float BanditWorth = 1.15f;
     /// The captain's skills (Skills.cs): points a spent Skill Point adds, Skill Points a level grants, the share of the use-based
     /// practice that sticks (1 = as it was), and the captain XP each point of skill raised by use is worth.
-    public float SkillPerPoint = 3, SkillPractice = 0.6f, SkillXpPerPoint = 10;
-    public int SkillPointsPerLevel = 2;
-    public int BanditMenMin = 4, BanditMenMax = 40;
-    public float BanditTierPerDays = 45;
+    public float SkillPerPoint = 2, SkillPractice = 0.25f, SkillXpPerPoint = 5;
+    public int SkillPointsPerLevel = 1;
+    public int BanditMenMin = 4, BanditMenMax = 22;
+    public float BanditTierPerDays = 75;
     /// Daily chance (0-1) that a lord who sees no enemy province to raid marches to a neighbouring faction's front instead:
     /// how often the AI picks a fight on its own.
     public float LordAggression = 0.35f;

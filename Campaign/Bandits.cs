@@ -195,9 +195,9 @@ public sealed partial class Campaign
             if (Map.ProvinceAt(at).Id != prov.Id) continue;
             if (S.Settlements.Any(s => Vector2.Distance(s.Pos, at) < 9 * Map.Spread)) continue;
             if (BanditCamps.Any(c => Vector2.Distance(c.Pos, at) < 26 * Map.Spread)) continue;
-            int tier = Math.Clamp(2 + Day / (int)MathF.Max(1, B.BanditTierPerDays), 2, 5);
+            int tier = Math.Clamp(2 + Day / (int)MathF.Max(1, B.BanditTierPerDays), 2, 4);
             string breed = PickOutlawBreed(prov, tier, forCamp: true);
-            int men = Scaled(B.BanditBandMin + 4 + rng.Next(6) + Day / (int)MathF.Max(1, B.BanditGrowPerDays * 1.4f));
+            int men = Scaled(B.BanditBandMin + 4 + rng.Next(6) + Math.Min(8, Day / (int)MathF.Max(1, B.BanditGrowPerDays * 1.4f)));
             var camp = new Party
             {
                 Id = S.NextId++, Kind = PartyKind.Bandit, Breed = breed, Lair = true,
@@ -213,23 +213,19 @@ public sealed partial class Campaign
         return false;
     }
 
-    /// Dispatch a roaming outlaw band from an active camp.
+    /// Dispatch a roaming outlaw band from an active camp (sized from the world/province, never the player).
     Party? SpawnFromBanditCamp(Party camp)
     {
         var prov = camp.PatrolProvince >= 0 && camp.PatrolProvince < S.Provinces.Count
             ? S.Provinces[camp.PatrolProvince] : Map.ProvinceAt(camp.Pos);
-        int tier = Math.Clamp(camp.Tier, 1, 5);
-        int men = Scaled(B.BanditBandMin + rng.Next(Math.Max(1, B.BanditBandMax - B.BanditBandMin)) + Day / (int)MathF.Max(1, B.BanditGrowPerDays));
         var pos = camp.Pos + new Vector2(rng.Range(-4, 4), rng.Range(-4, 4)) * Map.Spread;
         var band = new Party
         {
             Id = S.NextId++, Kind = PartyKind.Bandit, Breed = camp.Breed, LairId = camp.Id,
             Name = OutlawBandName(camp.Breed, pos, prov),
-            Pos = pos, Goal = pos, PatrolProvince = prov.Id, Tier = tier,
+            Pos = pos, Goal = pos, PatrolProvince = prov.Id,
         };
-        FillOutlawCompanies(band, camp.Breed, tier, men, prov);
-        if (Musters(band) && Vector2.Distance(pos, Player.Pos) <= BanditReach) MusterBand(band, BandBudget); // yours to meet: measured against you
-        else HoldToCap(band);
+        MusterBand(band);
         S.Parties.Add(band);
         camp.NextRaid = (float)S.Hours + (3.5f + rng.Range(0f, 2.5f)) * 24;
         return band;
@@ -244,7 +240,7 @@ public sealed partial class Campaign
         foreach (var camp in BanditCamps.ToList())
         {
             camp.Gold += B.HoldoutHoardPerDay * 0.75f;
-            int cap = Scaled(B.BanditBandMax + 14 + Day / (int)MathF.Max(1, B.BanditGrowPerDays));
+            int cap = Scaled(B.BanditBandMax + 8 + Math.Min(8, Day / (int)MathF.Max(1, B.BanditGrowPerDays)));
             if (camp.Men < cap && camp.Companies.Count > 0)
             {
                 var c0 = camp.Companies[0];
@@ -278,24 +274,21 @@ public sealed partial class Campaign
         for (int n = BanditsNearPlayer; n < B.BanditNearMin; n++) SpawnBandits(near: true);
     }
 
-    /// Spawn a single roaming outlaw band of an archetype suited to its location.
+    /// Spawn a single roaming outlaw band of an archetype suited to its location (scaled independently of the player).
     void SpawnBandits(bool near = false)
     {
         var at = BanditVillage(near);
         var pos = at.Pos + new Vector2(rng.Range(-14, 14), rng.Range(-14, 14)) * Map.Spread;
         var prov = Map.ProvinceAt(pos);
-        int tier = Math.Clamp(1 + Day / (int)MathF.Max(1, B.BanditTierPerDays), 1, 5);
-        int men = Scaled(B.BanditBandMin + rng.Next(Math.Max(1, B.BanditBandMax - B.BanditBandMin)) + Day / (int)MathF.Max(1, B.BanditGrowPerDays));
+        int tier = Math.Clamp(1 + Day / (int)MathF.Max(1, B.BanditTierPerDays), 1, 4);
         string breed = PickOutlawBreed(prov, tier, forCamp: false);
         var band = new Party
         {
             Id = S.NextId++, Kind = PartyKind.Bandit, Breed = breed,
             Name = OutlawBandName(breed, pos, prov),
-            Pos = pos, Goal = pos, PatrolProvince = prov.Id, Tier = tier,
+            Pos = pos, Goal = pos, PatrolProvince = prov.Id,
         };
-        FillOutlawCompanies(band, breed, tier, men, prov);
-        if (Musters(band) && Vector2.Distance(pos, Player.Pos) <= BanditReach) MusterBand(band, BandBudget); // yours to meet: measured against you
-        else HoldToCap(band);
+        MusterBand(band);
         S.Parties.Add(band);
     }
 
@@ -326,7 +319,7 @@ public sealed partial class Campaign
         float fleeRatio = p.Breed switch { "robbers" => 1.25f, "deserters" or "corsairs" => 1.15f, _ => 1.05f };
         float chaseRatio = p.Breed switch { "robbers" => 1.05f, "deserters" or "corsairs" => 0.96f, _ => 0.90f };
 
-        if (near.FirstOrDefault(q => !q.Lair && Rules.Strength(q) * Dread(q) > me * fleeRatio) is Party threat)
+        if (near.FirstOrDefault(q => !q.Lair && Rules.Strength(q) * Dread(q) > me * fleeRatio * (q.Kind == PartyKind.Lord ? 0.9f : 1f)) is Party threat)
         {
             var away = p.Pos - threat.Pos;
             p.Goal = p.Pos + (away.LengthSquared() > 0.01f ? Vector2.Normalize(away) : Vector2.UnitX) * 20 * Map.Spread;
@@ -346,9 +339,10 @@ public sealed partial class Campaign
             }
         }
 
-        // Bands near you are always the bigger (BanditMuster.cs), so without this every one of them would come for you at once.
+        // At most BandHunters bands chase the player at once; bandits are wary of armed lords and only jump severely weakened ones.
         bool crowded = S.Parties.Count(q => q != p && q.Kind == PartyKind.Bandit && !q.Down && q.ChaseId == Player.Id) >= BandHunters;
-        if (near.Where(q => !q.Lair && q.Kind != PartyKind.Monster && !(crowded && q == Player) && Rules.Strength(q) * Dread(q) < me * chaseRatio)
+        if (near.Where(q => !q.Lair && q.Kind != PartyKind.Monster && !(crowded && q == Player)
+                && Rules.Strength(q) * Dread(q) < me * chaseRatio * (q.Kind == PartyKind.Lord ? 0.75f : 1f))
             .OrderBy(q => Vector2.Distance(q.Pos, p.Pos)).FirstOrDefault() is Party prey)
         {
             p.ChaseId = prey.Id; p.Moving = true; p.Task = "hunt"; p.TaskUntil = (float)S.Hours + 4;

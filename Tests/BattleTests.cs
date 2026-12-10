@@ -3203,7 +3203,7 @@ public static partial class SelfTest
         // 2. Deterministic live SkillToasts when TrackSkills is enabled (and via WithCaptain).
         static List<SkillToast> RunSkillFight(int seed)
         {
-            var opts = new BattleOptions { TrackSkills = true, Arms = 5.6f, Riding = 5.6f, Leadership = 5.7f };
+            var opts = new BattleOptions { TrackSkills = true, Arms = 5.95f, Riding = 5.95f, Leadership = 5.92f };
             var f = Battle.Empty(seed, opts);
             f.Player.Horse = Troops.Mount("warhorse");
             f.Player.HorseHp = f.Player.Horse.Hp;
