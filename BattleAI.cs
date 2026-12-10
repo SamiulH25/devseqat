@@ -40,6 +40,7 @@ public partial class Battle
             if (u.Pos.Length() > MapRadius) u.Fled = true;
             return;
         }
+        if (u.Duel != null && u.Squad!.BreakOffUntil > Time) Unlock(u); // pulled out: the duel is over, even mid-blow
         if (u.Type.Flying) { ThinkFlyer(u, dt); return; } // a wyvern dives and climbs (BattleMonsters.cs)
         if (u.Action is UnitAction.Active or UnitAction.Recover or UnitAction.Stagger)
         {

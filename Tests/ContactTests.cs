@@ -105,6 +105,8 @@ static partial class SelfTest
         foreach (var dir in Enum.GetValues<AttackDir>())
         {
             Check(met[$"{dir} shield up"] == HitRegion.Shield, $"a shield raised the right way catches a {dir} blow");
+            if (dir is AttackDir.Overhead or AttackDir.Left)
+                Check(met[$"{dir} shield ready"] != HitRegion.Shield, $"a shield not yet raised leaves a way in for a {dir} blow");
             Check(met[$"{dir} blade up"] == HitRegion.Weapon, $"a blade held the right way meets a {dir} blow");
             Check(met[$"{dir} open"] is not (null or HitRegion.Shield or HitRegion.Weapon), $"an unguarded man takes a {dir} blow");
         }

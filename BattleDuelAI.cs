@@ -45,6 +45,8 @@ public partial class Battle
         // the foe guards against just that.
         if (tier >= 3 && u.Type.Hits == BlowKind.Cut && !IsCrushWeapon(u) && target.Type.Coat >= CoatKind.Scale
             && Dirs.Mirror(target.GuardDir) != AttackDir.Thrust && rng.NextSingle() < (tier >= 5 ? 0.7f : 0.4f)) return AttackDir.Thrust;
+        // By contact a trained man also looks for the thin place: the way in that does most to what it would land on.
+        if (u.SwingsPaths && tier >= 3 && rng.NextSingle() < (tier >= 5 ? 0.75f : 0.45f)) return ThinnestWay(u, target);
         // T3+ actively read the opponent's GuardDir and swing around it; T5+ almost always attack the open side.
         float readChance = tier >= 5 ? 0.85f : tier >= 3 ? 0.60f : 0.15f;
         if (rng.NextSingle() < readChance)
@@ -61,6 +63,39 @@ public partial class Battle
             }
         }
         return StyleSwing(u) ?? RandomSwing(u);
+    }
+
+    /// A swing not into his guard, the likelier the harder it would bite where it lands (an overhead at the head, a thrust
+    /// at the body, a cut at the arm or body), and less likely into a shield held ready.
+    AttackDir ThinnestWay(Unit u, Unit target)
+    {
+        var blocked = target.Action == UnitAction.Block ? Dirs.Mirror(target.GuardDir) : (AttackDir?)null;
+        var held = u.Swing;
+        Span<float> worth = stackalloc float[4];
+        float all = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            var dir = (AttackDir)i;
+            if (dir == blocked) continue;
+            u.Swing = dir;
+            var kind = BlowOf(u, false, false);
+            float At(HitRegion r)
+            {
+                var c = target.Type.Regional ? target.Type.CoverOf(r) : new Cover(target.Type.Coat, target.Type.Armor);
+                return (kind is { } k ? CoatSoak(c.Coat, k, u.Type.MeleeDamage, c.Armor, 0) : MathF.Max(u.Type.MeleeDamage * 0.25f, u.Type.MeleeDamage - c.Armor)) * Armour.Wound(r);
+            }
+            float value = dir switch
+            {
+                AttackDir.Overhead => (At(HitRegion.Head) + At(HitRegion.Torso)) / 2,
+                AttackDir.Thrust => At(HitRegion.Torso) * (target.HasShield ? 0.5f : 1), // where a shield at rest is
+                _ => (At(HitRegion.Arm) + At(HitRegion.Torso)) / 2,
+            };
+            all += worth[i] = value * value;
+        }
+        u.Swing = held;
+        float pick = rng.NextSingle() * all;
+        for (int i = 0; i < 4; i++) if ((pick -= worth[i]) <= 0 && worth[i] > 0) return (AttackDir)i;
+        return AttackDir.Overhead;
     }
 
     /// Mid-windup feint for T3+ fighters when the defender mirrors their swing early (called from Think during Windup).
@@ -145,7 +180,7 @@ public partial class Battle
         if (MathF.Abs(off) > 0.35f) strafeDir = MathF.Sign(off); // back toward his place in the ring
         var crowd = Crowd(u, enemy);
         if (crowd != Vector2.Zero) strafeDir = Vector2.Dot(crowd, side) >= 0 ? 1 : -1; // round, so the others stay in front of him
-        bool lowStam = u.Stamina < 24f;
+        bool lowStam = u.Stamina < 24f && u.Cooldown > -3; // spent, but three seconds without a blow is breath enough: he goes in again
         bool recovering = u.Cooldown > 0.35f;
 
         // Riposte immediately after parrying!

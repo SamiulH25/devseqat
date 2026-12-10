@@ -24,8 +24,12 @@ public sealed partial class Battle
         bool front = u.Rank == 0 || u.Rank == 1 && ReachOf(u) > LongReach;
         if (Ranked(s) && !s.Broken && !front) return false; // the ranks behind wait their turn (BattleRanks.cs)
         if (OuterFile(u, s)) return false; // going round the foe's end with his file (BattleTactics.Wrap)
+        if (TooFarFromPlace(u, s)) return false; // or KeepLock lets go at once, and lock and release take turns every tick
         return MayTake(foe);
     }
+
+    /// A man of a standing line drawn too far from his place to keep a duel.
+    bool TooFarFromPlace(Unit u, Squad s) => Ranked(s) && !s.Broken && !s.Chasing && Vector2.Distance(u.Pos, u.Slot) > LockLeash;
 
     /// How many may be locked onto him: the ring's cap round a captain, hero or leader, else `LockCap`.
     int LockLimit(Unit foe) => foe.IsPlayer || foe.IsLeader || foe.Hero ? RingCap(foe) : LockCap;
@@ -44,7 +48,7 @@ public sealed partial class Battle
         var f = u.Duel!;
         float d = Vector2.Distance(u.Pos, f.Pos);
         bool gone = !f.Active || f.Routing || f.Fled || f.Mounted && MathF.Abs(f.Speed) > 3;
-        bool pulled = s.BreakOffUntil > Time || Ranked(s) && !s.Broken && !s.Chasing && Vector2.Distance(u.Pos, u.Slot) > LockLeash;
+        bool pulled = s.BreakOffUntil > Time || TooFarFromPlace(u, s);
         float reach = ReachOf(u);
         if (d > reach + 0.5f) { if (u.DuelApart < 0) u.DuelApart = Time; } else u.DuelApart = -1; // out of his reach since
         float apart = u.DuelApart < 0 ? 0 : Time - u.DuelApart;

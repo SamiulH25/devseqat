@@ -75,7 +75,7 @@ public partial class Battle
 
     /// Where the shield is held: ready before the left breast, raised towards the side he guards, or knocked aside (a bash,
     /// a broken guard).
-    static Vector3 ShieldAt(Unit u) => u.Action == UnitAction.Stagger ? new(-0.50f, 1.0f, 0.10f) : u.Action != UnitAction.Block ? new(-0.20f, 1.15f, 0.30f)
+    static Vector3 ShieldAt(Unit u) => u.Action == UnitAction.Stagger ? new(-0.50f, 1.0f, 0.10f) : u.Action != UnitAction.Block ? new(-0.28f, 1.02f, 0.30f)
         : u.GuardDir switch
         {
             AttackDir.Overhead => new(-0.08f, 1.72f, 0.34f),

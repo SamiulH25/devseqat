@@ -189,6 +189,17 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
 - Stagger and shove come from the jolt (weapon mass x speed, blunt x1.6, over the man's bulk), with no roll.
 - Not done: the weapon sliding along a surface, and shield wear by momentum (it follows damage, which carries the weight).
 
+### CC7 (2026-12-09)
+- Trained fighters (tier 3+) often pick the swing that would bite hardest where it lands, weighted at random, not into a
+  raised guard and less into a shield held ready (`ThinnestWay`).
+- A shield at rest sits lower and further left: it catches thrusts and cuts from one side; overheads and the other cut get in
+  until it is raised.
+- Fixed two stalls that were there before this work: a man over 8 m from his place was locked and released on alternate
+  ticks (`TooFarFromPlace`), and a spent duellist never went in again (three seconds without a blow is now enough).
+- Weapon distance is the spacing rules there already were. No low strikes were added, so legs are still seldom hit.
+- Duels (20 seeds, 120 s limit, `--bench-contact`): militia 9/20 done old, 1/20 contact; legionaries 20/20 and 8/20. Left to
+  CC9's retune.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in
