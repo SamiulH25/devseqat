@@ -75,7 +75,7 @@ public sealed partial class Campaign
         // The lord of the lists gives a fine piece, a great town's lists sometimes a masterwork (C11).
         var make = prize == "" ? ItemQuality.Plain : t.Prosperity >= 70 && rng.Chance(0.3f) ? ItemQuality.Masterwork : ItemQuality.Fine;
         Report = new BattleReport(won, $"Champions of {t.Name}", rows, won ? TournamentPurse : 0, 0, 0, renown, 0, fate, prize)
-            { Rises = Skills.Rises(Captain, skillsBefore), SpoilMake = make, SpoilMark = prize == "" ? "" : MarkFor(Gear.Get(prize).Slot) };
+            { Rises = Skills.Rises(Captain, skillsBefore), SpoilMake = make, SpoilTier = 3, SpoilMark = prize == "" ? "" : MarkFor(Gear.Get(prize).Slot) };
         return Report;
     }
 
@@ -217,7 +217,7 @@ public sealed partial class Campaign
                 if (rng.Chance(0.35f))
                 {
                     string item = SpoilFrom(500);
-                    if (item != "") { Own(item, ItemQuality.Fine, "", $"found in {lead.Title}, day {Day}"); gearNote = $" and a fine {Gear.Get(item).Name}"; }
+                    if (item != "") { Own(item, ItemQuality.Fine, "", $"found in {lead.Title}, day {Day}", 3); gearNote = $" and a fine {Gear.Get(item).Name}"; }
                 }
                 Deed($"Found {lead.Title}: +{lead.Reward:0} crowns, 3 days supplies{gearNote}.", "sites");
                 AudioEngine.Current?.Play(Cue.Coin);

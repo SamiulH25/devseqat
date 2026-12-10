@@ -64,12 +64,12 @@
     }
   ],
   "gear": [
-    {"id": "quartered_surcoat", "slot": "body", "kind": "mail", "name": "Quartered Surcoat", "cost": 380, "look": "quartered_surcoat", "legs": "mail", "feet": "boots", "armor": 8.5, "speed": -0.05, "troop": true},
-    {"id": "half_plate", "slot": "body", "kind": "scale", "name": "Half Plate", "cost": 230, "look": "half_plate", "legs": "cloth", "feet": "boots", "armor": 6, "troop": true},
-    {"id": "silk_lamellar", "slot": "body", "kind": "scale", "name": "Silk Lamellar", "troop": true, "cost": 300, "look": "silk_lamellar", "armor": 7, "speed": -0.05},
-    {"id": "tug_lamellar", "slot": "body", "kind": "scale", "name": "Standard Lamellar", "troop": true, "cost": 350, "look": "tug_lamellar", "armor": 7.5, "speed": -0.05},
-    {"id": "boarding_jack", "slot": "body", "kind": "leather", "name": "Boarding Jack", "cost": 190, "look": "boarding_jack", "legs": "cloth", "feet": "boots", "armor": 5.5, "speed": 0.06, "troop": true},
-    {"id": "scapular_plate", "slot": "body", "kind": "plate", "name": "Scapular Plate", "cost": 1050, "look": "scapular_plate", "legs": "plate", "feet": "sabatons", "armor": 11.5, "speed": -0.12, "troop": true},
+    {"id": "quartered_surcoat", "slot": "body", "kind": "mail", "name": "Quartered Surcoat", "cost": 380, "look": "quartered_surcoat", "legs": "mail", "feet": "boots", "armor": 9.5, "speed": -0.05, "troop": true},
+    {"id": "half_plate", "slot": "body", "kind": "scale", "name": "Half Plate", "cost": 230, "look": "half_plate", "legs": "cloth", "feet": "boots", "armor": 7.5, "troop": true},
+    {"id": "silk_lamellar", "slot": "body", "kind": "scale", "name": "Silk Lamellar", "troop": true, "cost": 300, "look": "silk_lamellar", "armor": 8, "speed": -0.05},
+    {"id": "tug_lamellar", "slot": "body", "kind": "scale", "name": "Standard Lamellar", "troop": true, "cost": 350, "look": "tug_lamellar", "armor": 8.5, "speed": -0.05},
+    {"id": "boarding_jack", "slot": "body", "kind": "leather", "name": "Boarding Jack", "cost": 190, "look": "boarding_jack", "legs": "cloth", "feet": "boots", "armor": 3.5, "speed": 0.06, "troop": true},
+    {"id": "scapular_plate", "slot": "body", "kind": "plate", "name": "Scapular Plate", "cost": 1050, "look": "scapular_plate", "legs": "plate", "feet": "sabatons", "armor": 13, "speed": -0.12, "troop": true},
     {"id": "lily_great", "slot": "helm", "kind": "plate", "name": "Lily Great Helm", "cost": 320, "look": "lily_great", "armor": 4, "troop": true},
     {"id": "burgonet", "slot": "helm", "kind": "plate", "name": "Burgonet", "cost": 200, "look": "burgonet", "armor": 3, "troop": true},
     {"id": "feather_cap", "slot": "helm", "kind": "plate", "name": "Plumed Cap", "cost": 280, "look": "feather_cap", "armor": 4, "troop": true},
@@ -80,22 +80,22 @@
     {"id": "engraved_rotella", "slot": "shield", "name": "Engraved Rotella", "cost": 320, "look": "engraved_rotella", "block": 0.24, "speed": -0.05, "troop": true},
     {"id": "ship_pavise", "slot": "shield", "name": "Ship Pavise", "cost": 380, "look": "ship_pavise", "block": 0.72, "speed": -0.25, "troop": true},
     {"id": "sun_kite", "slot": "shield", "name": "Sun Kite", "cost": 380, "look": "sun_kite", "block": 0.72, "speed": -0.08, "troop": true},
-    {"id": "glass_lamellar", "slot": "body", "kind": "scale", "name": "Glass Lamellar", "troop": true, "cost": 300, "look": "glass_lamellar", "armor": 7, "speed": -0.05},
-    {"id": "fire_coat", "slot": "body", "kind": "padded", "name": "Fire Coat", "cost": 100, "look": "fire_coat", "legs": "cloth", "feet": "boots", "armor": 4, "speed": 0.15, "troop": true},
-    {"id": "siphon_coat", "slot": "body", "kind": "scale", "name": "Siphon Coat", "troop": true, "cost": 300, "look": "siphon_coat", "armor": 7, "speed": -0.05},
+    {"id": "glass_lamellar", "slot": "body", "kind": "scale", "name": "Glass Lamellar", "troop": true, "cost": 300, "look": "glass_lamellar", "armor": 8, "speed": -0.05},
+    {"id": "fire_coat", "slot": "body", "kind": "padded", "name": "Fire Coat", "cost": 100, "look": "fire_coat", "legs": "cloth", "feet": "boots", "armor": 5.5, "speed": 0.15, "troop": true},
+    {"id": "siphon_coat", "slot": "body", "kind": "scale", "name": "Siphon Coat", "troop": true, "cost": 300, "look": "siphon_coat", "armor": 8, "speed": -0.05},
     {"id": "lens_helm", "slot": "helm", "kind": "plate", "name": "Lens Helm", "troop": true, "cost": 100, "look": "lens_helm", "armor": 2.5},
     {"id": "glass_visor", "slot": "helm", "name": "Glass Visor", "troop": true, "cost": 10, "look": "glass_visor", "armor": 0.5},
     {"id": "mirror_shield", "slot": "shield", "name": "Mirror Shield", "cost": 180, "look": "mirror_shield", "block": 0.55, "troop": true},
     {"id": "war_mane", "slot": "helm", "kind": "leather", "name": "War Mane", "troop": true, "cost": 10, "look": "war_mane", "armor": 0.3},
-    {"id": "war_paint", "slot": "body", "kind": "leather", "name": "War Paint", "troop": true, "cost": 20, "look": "war_paint", "armor": 1.5, "speed": 0.1},
+    {"id": "war_paint", "slot": "body", "kind": "leather", "name": "War Paint", "troop": true, "cost": 20, "look": "war_paint", "armor": 1.2, "speed": 0.1},
     {"id": "boar_helm", "slot": "helm", "kind": "plate", "name": "Boar Helm", "cost": 150, "look": "boar_helm", "armor": 2.5, "troop": true},
     {"id": "antler_helm", "slot": "helm", "kind": "plate", "name": "Antler Helm", "cost": 150, "look": "antler_helm", "armor": 2.5, "troop": true},
     {"id": "war_round", "slot": "shield", "name": "Great Round Shield", "cost": 65, "look": "war_round", "block": 0.54, "troop": true},
-    {"id": "patched_gambeson", "slot": "body", "kind": "padded", "name": "Patched Gambeson", "cost": 100, "look": "patched_gambeson", "legs": "cloth", "feet": "boots", "armor": 4, "speed": 0.15, "troop": true},
+    {"id": "patched_gambeson", "slot": "body", "kind": "padded", "name": "Patched Gambeson", "cost": 100, "look": "patched_gambeson", "legs": "cloth", "feet": "boots", "armor": 5.5, "speed": 0.15, "troop": true},
     {"id": "patched_leather", "slot": "body", "kind": "leather", "name": "Patched Jerkin", "troop": true, "cost": 50, "look": "patched_leather", "armor": 2.5, "speed": 0.15},
-    {"id": "rusty_mail", "slot": "body", "kind": "mail", "name": "Rusted Mail", "cost": 180, "look": "rusty_mail", "legs": "mail", "feet": "boots", "armor": 6.5, "speed": 0, "troop": true},
-    {"id": "torn_tabard", "slot": "body", "kind": "scale", "name": "Torn Tabard", "cost": 230, "look": "torn_tabard", "legs": "cloth", "feet": "boots", "armor": 6, "troop": true},
-    {"id": "odd_plate", "slot": "body", "kind": "scale", "name": "Odd Breastplate", "troop": true, "cost": 440, "look": "odd_plate", "armor": 8.5, "speed": -0.1},
+    {"id": "rusty_mail", "slot": "body", "kind": "mail", "name": "Rusted Mail", "cost": 180, "look": "rusty_mail", "legs": "mail", "feet": "boots", "armor": 7.5, "speed": 0, "troop": true},
+    {"id": "torn_tabard", "slot": "body", "kind": "scale", "name": "Torn Tabard", "cost": 230, "look": "torn_tabard", "legs": "cloth", "feet": "boots", "armor": 7.5, "troop": true},
+    {"id": "odd_plate", "slot": "body", "kind": "scale", "name": "Odd Breastplate", "troop": true, "cost": 440, "look": "odd_plate", "armor": 9.5, "speed": -0.1},
     {"id": "sack_hood", "slot": "helm", "kind": "cloth", "name": "Sack Hood", "troop": true, "cost": 10, "look": "sack_hood", "armor": 0.3},
     {"id": "dented_pot", "slot": "helm", "kind": "plate", "name": "Dented Pot", "cost": 85, "look": "dented_pot", "armor": 1, "troop": true},
     {"id": "half_visor", "slot": "helm", "kind": "plate", "name": "Half Visor", "cost": 150, "look": "half_visor", "armor": 2.5, "troop": true},
@@ -521,7 +521,7 @@
       "look": "gambeson",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 4,
+      "armor": 5.5,
       "speed": 0.15,
       "text": "Quilted cloth. Light and quick.",
       "needs": 0
@@ -537,7 +537,7 @@
       "feet": "boots",
       "text": "Rings from neck to knee.",
       "needs": 0,
-      "armor": 6.5,
+      "armor": 7.5,
       "speed": 0
     },
     {
@@ -550,7 +550,7 @@
       "look": "plate",
       "legs": "plate",
       "feet": "sabatons",
-      "armor": 9.5,
+      "armor": 11,
       "speed": -0.15,
       "text": "Steel from head to toe."
     },
@@ -564,7 +564,7 @@
       "look": "mail_hauberk",
       "legs": "mail",
       "feet": "boots",
-      "armor": 8.5,
+      "armor": 9.5,
       "speed": -0.05,
       "text": "Heavy mail braced with a leather war-baldric."
     },
@@ -578,7 +578,7 @@
       "look": "plate_surcoat",
       "legs": "plate",
       "feet": "sabatons",
-      "armor": 10.5,
+      "armor": 12,
       "speed": -0.12,
       "text": "Steel harness worn beneath a belted heraldic jupon."
     },
@@ -593,7 +593,7 @@
       "look": "plate_fluted",
       "legs": "plate",
       "feet": "sabatons",
-      "armor": 13.5,
+      "armor": 15.5,
       "speed": -0.08,
       "text": "Fluted Maximilian plate for a lord. Better and lighter."
     },
@@ -1109,7 +1109,7 @@
       "troop": true,
       "cost": 20,
       "look": "fur",
-      "armor": 1.5,
+      "armor": 1.2,
       "speed": 0.1
     },
     {
@@ -1142,7 +1142,7 @@
       "troop": true,
       "cost": 50,
       "look": "leather",
-      "armor": 2.5,
+      "armor": 2,
       "speed": 0.15
     },
     {
@@ -1153,7 +1153,7 @@
       "troop": true,
       "cost": 50,
       "look": "deel_fur",
-      "armor": 2.5,
+      "armor": 2,
       "speed": 0.1
     },
     {
@@ -1167,7 +1167,7 @@
       "look": "gambeson_fur",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 4.5,
+      "armor": 6,
       "speed": 0.1,
       "text": "Heavy quilted Skarland coat lined with wolf-pelt against the frost."
     },
@@ -1183,7 +1183,7 @@
       "look": "kaftan",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 4.5,
+      "armor": 6,
       "speed": 0.1,
       "text": "Layered steppe riding coat stitched thick enough to turn a glancing cut."
     },
@@ -1198,7 +1198,7 @@
       "look": "brigandine",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 6,
+      "armor": 8.5,
       "text": "Steel plates riveted beneath Vespran wool; flexible and hard-wearing."
     },
     {
@@ -1209,7 +1209,7 @@
       "troop": true,
       "cost": 300,
       "look": "mail_fur",
-      "armor": 7
+      "armor": 8
     },
     {
       "id": "lamellar",
@@ -1219,7 +1219,7 @@
       "troop": true,
       "cost": 300,
       "look": "lamellar",
-      "armor": 7,
+      "armor": 9,
       "speed": -0.05
     },
     {
@@ -1230,7 +1230,7 @@
       "troop": true,
       "cost": 300,
       "look": "brigandine_gilded",
-      "armor": 7
+      "armor": 8
     },
     {
       "id": "dark_lamellar",
@@ -1240,7 +1240,7 @@
       "troop": true,
       "cost": 350,
       "look": "lamellar_dark",
-      "armor": 7.5,
+      "armor": 8.5,
       "speed": -0.05
     },
     {
@@ -1251,7 +1251,7 @@
       "troop": true,
       "cost": 350,
       "look": "scale",
-      "armor": 7.5,
+      "armor": 8.5,
       "speed": -0.1
     },
     {
@@ -1262,7 +1262,7 @@
       "troop": true,
       "cost": 350,
       "look": "lamellar_gilded",
-      "armor": 7.5,
+      "armor": 8.5,
       "speed": -0.05
     },
     {
@@ -1273,7 +1273,7 @@
       "troop": true,
       "cost": 390,
       "look": "scale_iron",
-      "armor": 8,
+      "armor": 9,
       "speed": -0.1
     },
     {
@@ -1284,7 +1284,7 @@
       "troop": true,
       "cost": 390,
       "look": "breastplate",
-      "armor": 8,
+      "armor": 9.5,
       "speed": -0.1
     },
     {
@@ -1295,7 +1295,7 @@
       "troop": true,
       "cost": 440,
       "look": "coatofplates",
-      "armor": 8.5,
+      "armor": 9.5,
       "speed": -0.1
     },
     {
@@ -1306,7 +1306,7 @@
       "troop": true,
       "cost": 440,
       "look": "mirror",
-      "armor": 8.5,
+      "armor": 9.5,
       "speed": -0.08
     },
     {
@@ -1317,7 +1317,7 @@
       "troop": true,
       "cost": 610,
       "look": "plate_fur",
-      "armor": 10,
+      "armor": 11.5,
       "speed": -0.15
     },
     {
@@ -1328,7 +1328,7 @@
       "troop": true,
       "cost": 670,
       "look": "jupon",
-      "armor": 10.5,
+      "armor": 12,
       "speed": -0.12
     },
     {
@@ -1339,7 +1339,7 @@
       "troop": true,
       "cost": 740,
       "look": "plate_gilded",
-      "armor": 11,
+      "armor": 12.5,
       "speed": -0.12
     },
     {
@@ -1812,7 +1812,7 @@
       "look": "plate_lily",
       "legs": "plate",
       "feet": "sabatons",
-      "armor": 11.5,
+      "armor": 13,
       "speed": -0.1,
       "text": "Silvered Brevon tourney plate under a quartered lily surcoat."
     },
@@ -1827,7 +1827,7 @@
       "look": "plate_vespran",
       "legs": "plate",
       "feet": "sabatons",
-      "armor": 11,
+      "armor": 12.5,
       "speed": -0.06,
       "text": "Darkened patrician steel with slashed silk sleeves and brass rivets."
     },
@@ -1843,7 +1843,7 @@
       "look": "plate_tarn",
       "legs": "plate",
       "feet": "sabatons",
-      "armor": 11.5,
+      "armor": 13,
       "speed": -0.12,
       "text": "Unadorned grey highland iron wrapped in a Tarn monastic scapular."
     },
@@ -1858,7 +1858,7 @@
       "look": "plate_hollow",
       "legs": "plate",
       "feet": "sabatons",
-      "armor": 12.5,
+      "armor": 14,
       "speed": -0.08,
       "text": "Soot-blackened steel seared by the Black Flame."
     },
@@ -1873,7 +1873,7 @@
       "look": "jarl_scale",
       "legs": "mail",
       "feet": "furboots",
-      "armor": 10.5,
+      "armor": 11.5,
       "speed": -0.06,
       "text": "Heavy Skar iron scale draped in a thick wolf-pelt mantle with hacksilver brooches."
     },
@@ -1888,7 +1888,7 @@
       "look": "mirror_qadir",
       "legs": "mail",
       "feet": "ridingboots",
-      "armor": 10,
+      "armor": 11,
       "speed": -0.02,
       "text": "Polished Qadiri bronze-and-steel mirror discs laced over dyed silk and mail."
     },
@@ -1903,7 +1903,7 @@
       "look": "lamellar_khan",
       "legs": "splint",
       "feet": "ridingboots",
-      "armor": 10.5,
+      "armor": 11.5,
       "speed": -0.04,
       "text": "Lacquered Naryn iron lamellar with a silver sky-disc and fur-trimmed coat."
     },
@@ -1918,7 +1918,7 @@
       "look": "plate_lantern",
       "legs": "splint",
       "feet": "boots",
-      "armor": 11,
+      "armor": 12.5,
       "speed": -0.08,
       "text": "Burnished Brinemere three-quarter cuirass over an oiled buff coat."
     },
@@ -1933,7 +1933,7 @@
       "look": "jubbah",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 4.5,
+      "armor": 6,
       "speed": 0.12,
       "text": "Lightweight desert quilted coat with a linen waist sash."
     },
@@ -1948,7 +1948,7 @@
       "look": "tarn_habit",
       "legs": "mail",
       "feet": "boots",
-      "armor": 7,
+      "armor": 8,
       "speed": -0.02,
       "text": "Highland mail worn beneath an austere ash-grey Tarn tabard."
     },
@@ -1963,7 +1963,7 @@
       "look": "buffcoat",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 5.5,
+      "armor": 3.5,
       "speed": 0.06,
       "text": "Thick oiled Brinemere leather coat with a steel gorget and brass buttons."
     },
@@ -2161,7 +2161,7 @@
       "cost": 310,
       "needs": 8,
       "look": "oilskin_coat",
-      "armor": 6.5,
+      "armor": 4,
       "speed": -0.15,
       "legs": "cloth",
       "feet": "boots",
@@ -2221,7 +2221,7 @@
       "cost": 220,
       "needs": 4,
       "look": "slashed_doublet",
-      "armor": 5.5,
+      "armor": 6.5,
       "speed": -0.05,
       "legs": "cloth",
       "feet": "boots",
@@ -2235,7 +2235,7 @@
       "cost": 280,
       "needs": 6,
       "look": "crag_plaid",
-      "armor": 7,
+      "armor": 4.5,
       "speed": -0.1,
       "legs": "furlegs",
       "feet": "furboots",
@@ -2296,7 +2296,7 @@
       "cost": 260,
       "needs": 6,
       "look": "bear_pelt",
-      "armor": 6,
+      "armor": 3.5,
       "speed": 0,
       "legs": "furlegs",
       "feet": "furboots",
@@ -2445,7 +2445,7 @@
       "cost": 190,
       "needs": 4,
       "look": "corsair_vest",
-      "armor": 5.5,
+      "armor": 7,
       "speed": 0,
       "legs": "cloth",
       "feet": "boots",
@@ -2517,7 +2517,7 @@
       "cost": 680,
       "needs": 18,
       "look": "lacquered_lamellar",
-      "armor": 10,
+      "armor": 11,
       "speed": -0.2,
       "legs": "mail",
       "feet": "ridingboots",
@@ -2616,7 +2616,7 @@
       "name": "Fen Reed Smock",
       "cost": 140,
       "look": "reed_cloak",
-      "armor": 5,
+      "armor": 6.5,
       "speed": 0,
       "legs": "cloth",
       "feet": "boots",
@@ -2676,7 +2676,7 @@
       "cost": 940,
       "needs": 24,
       "look": "grey_plate_surcoat",
-      "armor": 13,
+      "armor": 15,
       "speed": -0.24,
       "legs": "plate",
       "feet": "sabatons",
@@ -2744,7 +2744,7 @@
       "look": "padded_habit",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 3.5,
+      "armor": 4,
       "speed": 0.1,
       "text": "Thickly quilted monastic coat beneath a grey Tarn scapular."
     },
@@ -2757,7 +2757,7 @@
       "look": "crag_tunic",
       "legs": "furlegs",
       "feet": "furboots",
-      "armor": 3,
+      "armor": 2.5,
       "speed": 0.12,
       "text": "Mountain wool plaid belted over a light leather jerkin."
     },
@@ -2771,7 +2771,7 @@
       "look": "mariner_jerkin",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 3.2,
+      "armor": 2.5,
       "speed": 0.12,
       "text": "Tarred coastal leather jerkin built to shed spray and knives."
     },
@@ -2785,7 +2785,7 @@
       "look": "wolf_hide",
       "legs": "furlegs",
       "feet": "furboots",
-      "armor": 3,
+      "armor": 2.5,
       "speed": 0.12,
       "text": "Stitched taiga wolf-pelt strapped over rough hide."
     },
@@ -2811,7 +2811,7 @@
       "look": "raider_hide",
       "legs": "cloth",
       "feet": "boots",
-      "armor": 2.5,
+      "armor": 2,
       "speed": 0.1,
       "text": "Cured northern hide coat with furred shoulders."
     },

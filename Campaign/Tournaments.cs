@@ -491,7 +491,7 @@ public sealed partial class Campaign
                 {
                     make = host.Prosperity >= 65 || beastWin ? ItemQuality.Masterwork : ItemQuality.Fine;
                     mark = MarkFor(Gear.Get(prize).Slot);
-                    Own(prize, make, mark, $"won at {g.Title}, day {Day}");
+                    Own(prize, make, mark, $"won at {g.Title}, day {Day}", 3);
                 }
                 Deed($"Won {g.Title} at {host.Name}, taking {purse:0} crowns and the champion's laurel.", "tournaments");
                 RecordVerse("tourney", host.Name, host.Pos, $"Claim the laurel at {g.Title} in {host.Name}.", foe?.Name ?? host.Name);
@@ -517,7 +517,7 @@ public sealed partial class Campaign
         {
             Rises = Skills.Rises(Captain, skillsBefore),
             Aura = TakeAuraNews(),
-            SpoilMake = make,
+            SpoilMake = make, SpoilTier = 3,
             SpoilMark = mark,
         };
         return Report;

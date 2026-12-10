@@ -78,27 +78,31 @@ public sealed partial class Campaign
     /// Offer the starting road as the first event of a new campaign (the title screen calls it).
     public void OfferRoad() => Force("start_road", new PendingEvent());
 
-    GearItem? Own(string id, ItemQuality q = ItemQuality.Plain, string mark = "", string from = "")
+    GearItem? Own(string id, ItemQuality q = ItemQuality.Plain, string mark = "", string from = "", int tier = 2)
     {
-        var i = Own(Captain, id, q, mark, from);
+        var i = Own(Captain, id, q, mark, from, tier);
         if (i != null && i.Id <= 0) i.Id = S.NextItemId++;
         return i;
     }
     /// Take a piece into the baggage (one of each kind; a better make of one you hold replaces it). Free plain pieces need no item.
-    internal static GearItem? Own(CaptainState c, string id, ItemQuality q = ItemQuality.Plain, string mark = "", string from = "")
+    internal static GearItem? Own(CaptainState c, string id, ItemQuality q = ItemQuality.Plain, string mark = "", string from = "", int tier = 2)
     {
         var g = Gear.Get(id);
         if (g.Free && q == ItemQuality.Plain && mark == "") return null;
+        if (g.Slot != "weapon") tier = 2;
         if (ItemOf(c, id) is GearItem had)
         {
-            if (had.Quality >= q || had.Name != "") return had;
+            if (!Better(tier, q, had)) return had;
             c.Baggage.Remove(had);
         }
-        var i = new GearItem { Def = id, Quality = q, From = from };
+        var i = new GearItem { Def = id, Quality = q, From = from, Tier = tier };
         if (mark != "") i.Marks.Add(mark);
         c.Baggage.Add(i);
         return i;
     }
+
+    /// Whether a piece of this grade and make would be worth having over the one held; a named piece is never replaced.
+    static bool Better(int tier, ItemQuality q, GearItem had) => had.Name == "" && (tier > had.Tier || tier == had.Tier && q > had.Quality);
 
     /// A worn piece the data no longer has goes back to the free piece of its slot.
     void Unequip(string id)
@@ -117,15 +121,20 @@ public sealed partial class Campaign
     public bool Wears(string id) => Captain.Kit.Worn.Contains(id);
 
     /// Why the captain may not use this piece (the skill it needs), or null.
-    public string? CannotUse(GearDef g) => Skill(g.Skill) < g.Needs ? $"NEEDS {g.Skill.ToUpperInvariant()} {g.Needs}" : null;
+    public string? CannotUse(GearDef g, int tier = 2)
+    {
+        int needs = Math.Max(g.Needs, g.Slot == "weapon" ? TierNeeds(tier) : 0);
+        return Skill(g.Skill) < needs ? $"NEEDS {g.Skill.ToUpperInvariant()} {needs}" : null;
+    }
 
     /// Why the captain may not buy it: owned (as well made), rank, skill or gold.
-    public string? CannotBuy(GearDef g, ItemQuality q = ItemQuality.Plain, string mark = "")
+    public string? CannotBuy(GearDef g, ItemQuality q = ItemQuality.Plain, string mark = "", int tier = 2)
     {
-        if (Owns(g.Id) && (ItemOf(Captain, g.Id) is not GearItem had || had.Quality >= q || had.Name != "")) return "OWNED";
-        if ((int)Rank < g.Rank) return $"FOR A {RankTitle((Rank)g.Rank)}";
-        int cost = PriceOf(g, q, mark == "" ? 0 : 1);
-        return CannotUse(g) ?? (S.Gold < cost ? $"NEEDS {cost} CROWNS" : null);
+        if (Owns(g.Id) && (ItemOf(Captain, g.Id) is not GearItem had || !Better(tier, q, had))) return "OWNED";
+        int rank = Math.Max(g.Rank, g.Slot == "weapon" ? TierRank(tier) : 0);
+        if ((int)Rank < rank) return $"FOR A {RankTitle((Rank)rank)}";
+        int cost = PriceOf(g, q, mark == "" ? 0 : 1, tier);
+        return CannotUse(g, tier) ?? (S.Gold < cost ? $"NEEDS {cost} CROWNS" : null);
     }
 
     /// The make and mark the armourer of this place offers a piece at this week: mostly plain, some fine (and in a town a few
@@ -180,11 +189,11 @@ public sealed partial class Campaign
     }
 
     /// Buy a piece (of a make, with a mark) and wear it at once (a weapon goes in the main hand).
-    public string? BuyGear(GearDef g, ItemQuality q = ItemQuality.Plain, string mark = "")
+    public string? BuyGear(GearDef g, ItemQuality q = ItemQuality.Plain, string mark = "", int tier = 2)
     {
-        if (CannotBuy(g, q, mark) is string why) return why;
-        S.Gold -= PriceOf(g, q, mark == "" ? 0 : 1);
-        var i = Own(g.Id, q, mark, $"bought in {SettlementAt(Player.Pos)?.Name ?? "a market"}, day {Day}");
+        if (CannotBuy(g, q, mark, tier) is string why) return why;
+        S.Gold -= PriceOf(g, q, mark == "" ? 0 : 1, tier);
+        var i = Own(g.Id, q, mark, $"bought in {SettlementAt(Player.Pos)?.Name ?? "a market"}, day {Day}", tier);
         LogYours($"You buy a {ItemName(i, g).ToLowerInvariant()}.");
         AudioEngine.Current?.Play(Cue.AnvilRing, 0.7f);
         return Equip(g.Id);
@@ -195,9 +204,10 @@ public sealed partial class Campaign
     {
         if (Gear.Find(id) is not GearDef g) return "NO SUCH GEAR";
         if (!Owns(id)) return "NOT YOURS";
-        if (CannotUse(g) is string why) return why;
         var k = Captain.Kit;
-        var item = Captain.Baggage.Where(i => i.Def == id).OrderByDescending(i => i.Quality).ThenByDescending(i => i.Marks.Count).FirstOrDefault();
+        var item = Captain.Baggage.Where(i => i.Def == id).OrderByDescending(i => CannotUse(g, TierOf(g, i)) == null)
+            .ThenByDescending(i => i.Tier).ThenByDescending(i => i.Quality).ThenByDescending(i => i.Marks.Count).FirstOrDefault();
+        if (CannotUse(g, TierOf(g, item)) is string why) return why;
         switch (g.Slot)
         {
             case "weapon":
@@ -250,7 +260,7 @@ public sealed partial class Campaign
     }
 
     /// What the armourer pays for it: part of its price for its make and marks.
-    public static int SellPrice(GearDef g, GearItem? i = null) => (int)(PriceOf(g, i?.Quality ?? ItemQuality.Plain, i?.Marks.Count ?? 0) * SellBack);
+    public static int SellPrice(GearDef g, GearItem? i = null) => (int)(Worth(g, i?.Quality ?? ItemQuality.Plain, i?.Marks.Count ?? 0, TierOf(g, i)) * SellBack);
 
     // ---------- spoils ----------
 
@@ -335,7 +345,10 @@ public sealed partial class Campaign
                     ? (qRoll < 0.03f ? ItemQuality.Masterwork : qRoll < 0.22f ? ItemQuality.Fine : qRoll < 0.80f ? ItemQuality.Plain : ItemQuality.Worn)
                     : (qRoll < 0.10f ? ItemQuality.Fine : qRoll < 0.52f ? ItemQuality.Plain : ItemQuality.Worn);
             string mark = q >= ItemQuality.Fine && rng.Chance(0.6f) ? MarkFor(def.Slot) : "";
-            looted.Add(AddItem(def.Id, q, mark, $"looted from {enemyName}, day {Day}"));
+            float roll2 = rng.Float();
+            int tier = lord || picked.Tier >= 5 ? (roll2 < 0.08f ? 4 : roll2 < 0.6f ? 3 : 2)
+                : picked.Tier == 4 ? (roll2 < 0.4f ? 3 : 2) : picked.Tier == 3 ? (roll2 < 0.15f ? 3 : 2) : roll2 < 0.4f ? 1 : 2;
+            looted.Add(AddItem(def.Id, q, mark, $"looted from {enemyName}, day {Day}", def.Slot == "weapon" ? tier : 2));
         }
         return looted;
     }
@@ -348,6 +361,19 @@ public sealed partial class Campaign
         if (great) return roll < (downed ? 0.5f : 0.25f) ? ItemQuality.Masterwork : ItemQuality.Fine;
         if (lord) return roll < 0.08f ? ItemQuality.Masterwork : roll < 0.4f ? ItemQuality.Fine : ItemQuality.Plain;
         return roll < 0.45f ? ItemQuality.Worn : roll < 0.9f ? ItemQuality.Plain : ItemQuality.Fine;
+    }
+
+    /// The grade of a leader's weapon: a brigand's is poor, a lord's tempered or better, a champion's a knight's at the least,
+    /// and a great house's heirloom as high as its title. Drawn from its own hash, so the campaign's dice are left alone.
+    internal int SpoilTier(IReadOnlyList<Party> losers, BattleResult r, string id, string name)
+    {
+        if (Gear.Find(id) is not { Slot: "weapon" }) return 2;
+        var lord = losers.FirstOrDefault(p => p.Kind == PartyKind.Lord);
+        if (name != "" && lord != null && CharacterOf(lord) is Character c) return PeerOf(c) >= Peer.Duke ? 5 : 4;
+        float roll = Ease.Hash(Rng.Mix(S.Seed, Day, Rng.Of(id), 5150));
+        bool downed = r.EnemyLeader != LeaderFate.Unhurt;
+        bool great = losers.Any(p => ChampionAura(p) > 0 || p.Kind == PartyKind.Bandit && CharacterById(p.CharId) is { Kind: "brigand" });
+        return great ? (downed && roll < 0.25f ? 5 : 4) : lord != null ? (roll < 0.15f ? 4 : 3) : roll < 0.5f ? 1 : 2;
     }
 
     /// A mark that fits a slot, on the campaign's dice ("" when none fits).
@@ -368,7 +394,7 @@ public sealed partial class Campaign
     public string? TakeSpoil()
     {
         if (Report is not { Spoil.Length: > 0 } rep || Gear.Find(rep.Spoil) is not GearDef g) return "NOTHING TO TAKE";
-        var taken = Own(g.Id, rep.SpoilMake, rep.SpoilMark, $"taken from {rep.Enemy}, day {Day}");
+        var taken = Own(g.Id, rep.SpoilMake, rep.SpoilMark, $"taken from {rep.Enemy}, day {Day}", rep.SpoilTier);
         if (taken != null && rep.SpoilName != "") taken.Name = rep.SpoilName; // a house's heirloom keeps its name
         Report = rep with { Spoil = "" };
         LogYours($"You take the {g.Name.ToLowerInvariant()}. Wear it from the armourer in any market.");

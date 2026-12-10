@@ -167,7 +167,7 @@ partial class MapScreen
             if (ui.Hover(sq))
             {
                 string title = isHeirloom ? $"{hname.ToUpperInvariant()} (HEIRLOOM)" : gd.Name.ToUpperInvariant();
-                hoverLordGear = (sq, title, new[] { isHeirloom ? $"{gd.Name.ToUpperInvariant()} · NAMED" : gd.Slot.ToUpperInvariant(), GearStats(gd) });
+                hoverLordGear = (sq, title, new[] { isHeirloom ? $"{gd.Name.ToUpperInvariant()} · NAMED" : gd.Slot.ToUpperInvariant(), GearStats(gd, isHeirloom ? 4 : 2) });
             }
             gx += gs + ui.U(6);
         }

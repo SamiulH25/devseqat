@@ -25,6 +25,14 @@ public sealed partial class Campaign
                 var item = new GearItem { Id = 0, Def = g.Id, Quality = q, From = $"stocked in {s.Name}" };
                 if (mark != "") item.Marks.Add(mark);
                 s.MarketGear.Add(item);
+
+                // Beside the soldier's weapon he sometimes has a better one: tempered in castles and towns, a knight's in towns,
+                // a master's only where a great smith works.
+                if (g.Slot != "weapon") continue;
+                int roll = (int)((uint)Rng.Mix(S.Seed, s.Id, week, Rng.Of(g.Id), 91) % 100);
+                bool town = s.Kind == SettlementKind.Town;
+                int tier = town && GreatSmith(s) && roll < 5 ? 5 : town && roll < 17 ? 4 : roll < (town ? 55 : 40) ? 3 : 0;
+                if (tier > 0) s.MarketGear.Add(new GearItem { Id = 0, Def = g.Id, Tier = tier, From = item.From });
             }
         }
 
@@ -78,8 +86,9 @@ public sealed partial class Campaign
         EnsureMarketStock(s);
         if (!s.MarketGear.Contains(stockItem)) return "NO LONGER IN STOCK";
         if (Gear.Find(stockItem.Def) is not GearDef g) return "NO SUCH GEAR";
-        if ((int)Rank < g.Rank) return $"FOR A {RankTitle((Rank)g.Rank)}";
-        int cost = PriceOf(g, stockItem.Quality, stockItem.Marks.Count);
+        int rank = Math.Max(g.Rank, g.Slot == "weapon" ? TierRank(stockItem.Tier) : 0);
+        if ((int)Rank < rank) return $"FOR A {RankTitle((Rank)rank)}";
+        int cost = PriceOf(g, stockItem.Quality, stockItem.Marks.Count, stockItem.Tier);
         return S.Gold < cost ? $"NEEDS {cost} CROWNS" : null;
     }
 
@@ -88,7 +97,7 @@ public sealed partial class Campaign
     {
         if (CannotBuyMarketGear(s, stockItem) is string why) return why;
         var g = Gear.Get(stockItem.Def);
-        int cost = PriceOf(g, stockItem.Quality, stockItem.Marks.Count);
+        int cost = PriceOf(g, stockItem.Quality, stockItem.Marks.Count, stockItem.Tier);
         S.Gold -= cost;
         s.MarketGear.Remove(stockItem);
         stockItem.Id = S.NextItemId++;
@@ -96,7 +105,7 @@ public sealed partial class Campaign
         Captain.Baggage.Add(stockItem);
         LogYours($"You buy a {ItemName(stockItem, g).ToLowerInvariant()} in {s.Name} for {cost} crowns.");
         AudioEngine.Current?.Play(Cue.AnvilRing, 0.7f);
-        if (equipNow && CannotUse(g) == null) EquipItem(stockItem);
+        if (equipNow && CannotUse(g, TierOf(g, stockItem)) == null) EquipItem(stockItem);
         return null;
     }
 

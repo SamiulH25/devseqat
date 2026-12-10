@@ -107,7 +107,7 @@ partial class MapScreen
     /// A troop's fighting numbers as icons: damage, armour, speed.
     void TroopStats(UnitType t, int x, int y)
     {
-        foreach (var (icon, v) in new[] { ("sword", $"{t.Damage:0}"), ("shield", $"{t.Armor:0}"), ("boot", $"{t.Speed:0.0}") })
+        foreach (var (icon, v) in new[] { ("sword", $"{t.Damage:0}"), ("shield", $"{Armour.Shown(t.Armor):0}"), ("boot", $"{t.Speed:0.0}") })
         { ui.Icon(icon, x, y, Style.Dim, 1); ui.Text(v, x + ui.U(11), y, Style.Text, 1); x += ui.U(40); }
     }
 
@@ -141,7 +141,7 @@ partial class MapScreen
                 var gains = new List<string>();
                 if (nt.MaxHp > st.Type.MaxHp) gains.Add($"+{nt.MaxHp - st.Type.MaxHp:0} HP");
                 if (nt.Damage > st.Type.Damage) gains.Add($"+{nt.Damage - st.Type.Damage:0} DMG");
-                if (nt.Armor > st.Type.Armor) gains.Add($"+{nt.Armor - st.Type.Armor:0} ARM");
+                if (nt.Armor > st.Type.Armor) gains.Add($"+{Armour.Shown(nt.Armor - st.Type.Armor):0} ARM");
                 if (nt.Mount != null && st.Type.Mount == null) gains.Add("MOUNTED");
                 if (nt.Look.Shield is not ("" or "none") && st.Type.Look.Shield is "" or "none") gains.Add("SHIELD");
                 sub = $"{sub}  >  {nt.Name.ToUpperInvariant()} {Style.Numerals[nt.Tier]}" + (gains.Count > 0 ? $" ({string.Join(", ", gains.Take(3))})" : "");

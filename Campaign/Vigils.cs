@@ -288,7 +288,7 @@ public sealed partial class Campaign
             {
                 make = kind == "hollow" ? ItemQuality.Masterwork : ItemQuality.Fine;
                 mark = MarkFor(Gear.Get(prize).Slot);
-                Own(prize, make, mark, $"recovered from {site.Name}, day {Day}");
+                Own(prize, make, mark, $"recovered from {site.Name}, day {Day}", kind == "hollow" ? 4 : 3);
             }
             if (kind == "draugs") S.Goods["grave_dust"] = S.Goods.GetValueOrDefault("grave_dust") + 3;
             else if (kind == "hollow" && Captain.AuraWall) BreakThrough($"You felled a Hollow Crown knight in the ruins of {site.Name}.");
@@ -306,7 +306,7 @@ public sealed partial class Campaign
         {
             Rises = Skills.Rises(Captain, skillsBefore),
             Aura = TakeAuraNews(),
-            SpoilMake = make,
+            SpoilMake = make, SpoilTier = kind == "hollow" ? 4 : 3,
             SpoilMark = mark,
         };
         return Report;

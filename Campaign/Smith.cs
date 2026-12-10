@@ -16,33 +16,33 @@ public sealed partial class Campaign
     public bool GreatSmith(Settlement s) => s.Kind == SettlementKind.Town && (s.Prosperity >= MasterworkProsperity || Level(s, "market") > 0);
 
     /// Mending a battered piece: a tenth of its price (free for a forge-born captain, PF2).
-    public static int MendCost(GearDef g) => Math.Max(5, g.Cost / 10);
-    public int MendPrice(GearDef g) => Captain.Birth == "forge" ? 0 : MendCost(g);
-    public (int Crowns, string Goods, int Lots) ImprovePrice(GearDef g, ItemQuality from)
+    public static int MendCost(GearDef g, int tier = 2) => Math.Max(5, PriceOf(g, ItemQuality.Plain, 0, tier) / 10);
+    public int MendPrice(GearDef g, int tier = 2) => Captain.Birth == "forge" ? 0 : MendCost(g, tier);
+    public (int Crowns, string Goods, int Lots) ImprovePrice(GearDef g, ItemQuality from, int tier = 2)
     {
-        var (crowns, goods, lots) = ImproveCost(g, from);
+        var (crowns, goods, lots) = ImproveCost(g, from, tier);
         if (Captain.Birth == "forge") crowns = Math.Max(10, (int)MathF.Round(crowns * 0.75f));
         return (crowns, goods, lots);
     }
-    public int RemarkPrice(GearDef g) => Captain.Birth == "forge" ? Math.Max(10, (int)MathF.Round(RemarkCost(g) * 0.75f)) : RemarkCost(g);
+    public int RemarkPrice(GearDef g, int tier = 2) => Captain.Birth == "forge" ? Math.Max(10, (int)MathF.Round(RemarkCost(g, tier) * 0.75f)) : RemarkCost(g, tier);
 
     /// Raising a piece one make: the price difference between the two makes, and lots of arms or armour.
-    public static (int Crowns, string Goods, int Lots) ImproveCost(GearDef g, ItemQuality from)
+    public static (int Crowns, string Goods, int Lots) ImproveCost(GearDef g, ItemQuality from, int tier = 2)
     {
-        int crowns = Math.Max(20, PriceOf(g, from + 1) - PriceOf(g, from));
+        int crowns = Math.Max(20, PriceOf(g, from + 1, 0, tier) - PriceOf(g, from, 0, tier));
         string goods = g.Slot is "body" or "helm" or "shield" ? "armour" : g.Slot == "horse" ? "" : "arms";
         return (crowns, goods, goods == "" ? 0 : from >= ItemQuality.Fine ? 4 : 2);
     }
 
     /// Striking a new mark: a quarter of the piece's price.
-    public static int RemarkCost(GearDef g) => Math.Max(15, g.Cost / 4);
+    public static int RemarkCost(GearDef g, int tier = 2) => Math.Max(15, PriceOf(g, ItemQuality.Plain, 0, tier) / 4);
 
     /// Why the smith will not mend this piece, or null.
     public string? CannotMend(GearItem i)
     {
         if (Smithy() == null) return "NO SMITH HERE";
         if (!i.Battered) return "IT IS WHOLE";
-        int cost = MendPrice(Gear.Get(i.Def));
+        int cost = MendPrice(Gear.Get(i.Def), i.Tier);
         return S.Gold < cost ? $"NEEDS {cost} CROWNS" : null;
     }
 
@@ -50,7 +50,7 @@ public sealed partial class Campaign
     {
         if (CannotMend(i) is string why) return why;
         var g = Gear.Get(i.Def);
-        S.Gold -= MendPrice(g);
+        S.Gold -= MendPrice(g, i.Tier);
         i.Battered = false;
         LogYours($"The smith mends your {ItemName(i, g).ToLowerInvariant()}.");
         AudioEngine.Current?.Play(Cue.AnvilRing, 0.6f);
@@ -66,7 +66,7 @@ public sealed partial class Campaign
         if (i.Quality >= ItemQuality.Masterwork) return "NO SMITH CAN BETTER IT";
         if (i.Battered) return "MEND IT FIRST";
         if (i.Quality == ItemQuality.Fine && !GreatSmith(s)) return "MASTERWORK NEEDS A GREAT TOWN'S SMITH";
-        var (crowns, goods, lots) = ImprovePrice(g, i.Quality);
+        var (crowns, goods, lots) = ImprovePrice(g, i.Quality, TierOf(g, i));
         if (S.Gold < crowns) return $"NEEDS {crowns} CROWNS";
         if (lots > 0 && S.Goods.GetValueOrDefault(goods) < lots) return $"NEEDS {lots} LOTS OF {goods.ToUpperInvariant()}";
         return null;
@@ -77,7 +77,7 @@ public sealed partial class Campaign
     {
         if (CannotImprove(i) is string why) return why;
         var g = Gear.Get(i.Def);
-        var (crowns, goods, lots) = ImprovePrice(g, i.Quality);
+        var (crowns, goods, lots) = ImprovePrice(g, i.Quality, TierOf(g, i));
         S.Gold -= crowns;
         if (lots > 0) { S.Goods[goods] -= lots; if (S.Goods[goods] <= 0) S.Goods.Remove(goods); }
         i.Quality++;
@@ -107,7 +107,7 @@ public sealed partial class Campaign
         if (i.Marks.Contains(mark)) return "IT BEARS THAT MARK";
         if (MarkSpoil(mark) is (string spoil, int lots) && S.Goods.GetValueOrDefault(spoil) < lots)
             return $"NEEDS {lots} {GoodsOf(spoil).Name.ToUpperInvariant()}";
-        int cost = RemarkPrice(g);
+        int cost = RemarkPrice(g, TierOf(g, i));
         return S.Gold < cost ? $"NEEDS {cost} CROWNS" : null;
     }
 
@@ -116,7 +116,7 @@ public sealed partial class Campaign
     {
         if (CannotRemark(i, mark) is string why) return why;
         var g = Gear.Get(i.Def);
-        S.Gold -= RemarkPrice(g);
+        S.Gold -= RemarkPrice(g, TierOf(g, i));
         if (MarkSpoil(mark) is (string spoil, int lots))
         {
             S.Goods[spoil] -= lots;

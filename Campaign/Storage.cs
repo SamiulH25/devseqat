@@ -25,10 +25,10 @@ public sealed partial class Campaign
     }
 
     /// Add a new distinct piece to the baggage (allows holding duplicates of the same gear kind).
-    public GearItem AddItem(string def, ItemQuality q = ItemQuality.Plain, string mark = "", string from = "")
+    public GearItem AddItem(string def, ItemQuality q = ItemQuality.Plain, string mark = "", string from = "", int tier = 2)
     {
         Gear.Get(def);
-        var i = new GearItem { Id = S.NextItemId++, Def = def, Quality = q, From = from };
+        var i = new GearItem { Id = S.NextItemId++, Def = def, Quality = q, From = from, Tier = tier };
         if (mark != "") i.Marks.Add(mark);
         Captain.Baggage.Add(i);
         return i;
@@ -39,7 +39,7 @@ public sealed partial class Campaign
     {
         if (!Captain.Baggage.Contains(item)) return "NOT IN YOUR BAGGAGE";
         if (Gear.Find(item.Def) is not GearDef g) return "NO SUCH GEAR";
-        if (CannotUse(g) is string why) return why;
+        if (CannotUse(g, TierOf(g, item)) is string why) return why;
         EnsureItemIds();
         var k = Captain.Kit;
         switch (g.Slot)

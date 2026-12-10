@@ -12,6 +12,9 @@ public sealed class GearItem
     public int Id;
     public string Def = "", Name = "", From = "";
     public ItemQuality Quality = ItemQuality.Plain;
+    /// A weapon's grade, 1 to 5 (crude, soldier's, tempered, knight's, master's): its kind says how it fights, its grade how hard.
+    /// Other pieces stay at 2.
+    public int Tier = 2;
     public List<string> Marks = new();
     public int Kills, Battles;
     /// Battered when you fell wearing it (C11): it counts one make lower until a smith mends it.
@@ -45,8 +48,34 @@ public sealed partial class Campaign
         ItemQuality.Worn => "worn", ItemQuality.Fine => "fine", ItemQuality.Masterwork => "masterwork", ItemQuality.Named => "named", _ => "",
     };
 
+    // ---------- weapon tiers ----------
+
+    /// A weapon's grade: the free starting blade is crude, one without an item of its own a soldier's.
+    public static int TierOf(GearDef g, GearItem? i) => g.Slot != "weapon" ? 2 : g.Free ? 1 : i?.Tier ?? 2;
+
+    /// What the grade does to the damage dealt (the free blade's own numbers are already crude).
+    public static float TierDamage(GearDef g, int tier) => g.Slot != "weapon" || g.Free ? 1
+        : tier switch { 1 => 0.8f, 3 => 1.25f, 4 => 1.55f, 5 => 1.9f, _ => 1 };
+
+    public static string TierName(int tier) => tier switch { 1 => "crude", 3 => "tempered", 4 => "knight's", 5 => "master's", _ => "soldier's" };
+
+    /// The rank an armourer asks before he sells a weapon of this grade, and the skill it takes to wield one.
+    public static int TierRank(int tier) => tier switch { >= 5 => 3, 4 => 1, _ => 0 };
+    public static int TierNeeds(int tier) => tier switch { >= 5 => 60, 4 => 35, _ => 0 };
+
+    // ---------- prices ----------
+
+    /// What an armourer asks for the plain piece. Weapons climb steeply by grade; other gear by the square of its worth
+    /// (gear.json `cost`), so the best of it is a fortune.
+    static float Asked(GearDef g, int tier) => g.Slot != "weapon" ? (g.Cost <= 100 ? g.Cost : g.Cost * (float)g.Cost / 100)
+        : g.Free ? 0 : tier switch { 1 => g.Cost * 0.4f, 3 => (g.Cost + 200) * 5, 4 => (g.Cost + 200) * 22, 5 => (g.Cost + 200) * 90, _ => g.Cost };
+
     /// The price of a piece of this make with these marks: each mark adds a fifth of the plain price.
-    public static int PriceOf(GearDef g, ItemQuality q, int marks = 0) => (int)(g.Cost * (QualityPrice(q) + 0.2f * marks));
+    public static int PriceOf(GearDef g, ItemQuality q, int marks = 0, int tier = 2) => (int)(Asked(g, tier) * (QualityPrice(q) + 0.2f * marks));
+
+    /// What a trader reckons a used piece worth: far less than the asking price, so spoils never pay for the best.
+    public static float Worth(GearDef g, ItemQuality q, int marks, int tier) =>
+        g.Cost * (g.Slot != "weapon" ? 1 : tier switch { 1 => 0.4f, 3 => 2, 4 => 4, 5 => 8, _ => 1 }) * (QualityPrice(q) + 0.2f * marks);
 
     /// The marks a piece of this slot may carry.
     public static IEnumerable<EffectDef> MarksFor(string slot) => Effects.All.Where(e => e.Tags.Contains("mark") && e.Tags.Contains(slot));
@@ -81,6 +110,7 @@ public sealed partial class Campaign
         if (i == null) return g.Name;
         if (i.Name != "") return i.Name;
         string q = QualityName(i.Quality);
+        if (g.Slot == "weapon" && !g.Free && i.Tier != 2) q = q == "" ? TierName(i.Tier) : $"{q} {TierName(i.Tier)}";
         return q == "" ? g.Name : $"{char.ToUpperInvariant(q[0])}{q[1..]} {g.Name.ToLowerInvariant()}";
     }
 

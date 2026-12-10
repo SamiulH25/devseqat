@@ -1366,7 +1366,7 @@ public static partial class SelfTest
         Check(c.BuyGear(Gear.Get("boar_spear"))!.Contains("CROWNS"), "gear costs gold");
         c.S.Gold = 5000;
         c.Captain.Skills["Arms"] = 40;
-        Check(c.BuyGear(Gear.Get("plate")) == null && c.Captain.Kit.Body == "plate" && c.S.Gold == 5000 - 600, "bought plate is worn at once");
+        Check(c.BuyGear(Gear.Get("plate")) == null && c.Captain.Kit.Body == "plate" && c.S.Gold == 5000 - Campaign.PriceOf(Gear.Get("plate"), ItemQuality.Plain), "bought plate is worn at once");
         var plated = Rules.CaptainType(c.Captain);
         Check(plated.Armor > plain.Armor && plated.Speed < plain.Speed && plated.Look.Body == "plate", "plate: more armour, a little slower");
         Check(c.BuyGear(Gear.Get("boar_spear")) == null && Rules.CaptainType(c.Captain) is var sp && sp.ThrustOnly && sp.Reach >= 3, "the spear reaches far and only thrusts");

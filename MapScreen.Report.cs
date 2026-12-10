@@ -178,7 +178,7 @@ partial class MapScreen
                 ui.GearSprite(lg, Kit.Inset(box2, ui.U(1)), C.PlayerPalette);
                 if (ui.Hover(box2))
                 {
-                    var lines = new List<string> { GearStats(lg), $"ADDED TO BAGGAGE . SELLS FOR {Campaign.SellPrice(lg, item)}C." };
+                    var lines = new List<string> { GearStats(lg, Campaign.TierOf(lg, item)), $"ADDED TO BAGGAGE . SELLS FOR {Campaign.SellPrice(lg, item)}C." };
                     foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get))
                         lines.AddRange(ui.Wrap($"{m.Name.ToUpperInvariant()}: {m.Line.ToUpperInvariant()}", ui.U(200)));
                     ui.Tooltip(box2.Center.X, box2.Y - ui.U(2), Campaign.ItemName(item, lg).ToUpperInvariant(), lines.ToArray());
@@ -196,7 +196,7 @@ partial class MapScreen
         var sbox = new Rectangle(sr.X + ui.U(3), sr.Y + ui.U(1), sr.Height - ui.U(2), sr.Height - ui.U(2));
         ui.Rect(sbox, Color.Black * 0.45f);
         ui.GearSprite(g, Kit.Inset(sbox, ui.U(1)), C.PlayerPalette);
-        string sname = Campaign.ItemName(new GearItem { Def = g.Id, Quality = rep.SpoilMake, Name = rep.SpoilName }, g).ToUpperInvariant()
+        string sname = Campaign.ItemName(new GearItem { Def = g.Id, Quality = rep.SpoilMake, Tier = rep.SpoilTier, Name = rep.SpoilName }, g).ToUpperInvariant()
             + (rep.SpoilMark != "" && Effects.Has(rep.SpoilMark) ? " . " + Effects.Get(rep.SpoilMark).Name.ToUpperInvariant() : "");
         ui.TextFit(sname, sbox.Right + ui.U(6), sr.Y + (sr.Height - ui.U(7)) / 2, sr.Right - ui.U(64) - sbox.Right, rep.SpoilMake == ItemQuality.Plain ? Kit.Gilt : MakeColour(rep.SpoilMake), 1);
         if (ui.Button(new Rectangle(sr.Right - ui.U(58), sr.Y + ui.U(1), ui.U(54), sr.Height - ui.U(2)), "TAKE")) note = C.TakeSpoil() ?? $"THE {sname} IS YOURS";

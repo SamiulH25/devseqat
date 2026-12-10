@@ -156,7 +156,7 @@ partial class MapScreen
             string title = Campaign.ItemName(item, g).ToUpperInvariant();
             if (item.Marks.Count > 0 && Effects.Has(item.Marks[0])) title += " *";
             ui.TextFit(title, tx, r.Y + ui.U(5), tw, qcol, 1);
-            string sub = $"{e.Price}C . {GearStats(g)}";
+            string sub = $"{e.Price}C . {GearStats(g, Campaign.TierOf(g, item))}";
             ui.TextFit(sub, tx, r.Y + ui.U(18), tw, Style.Dim, 1);
             string? why = C.CannotBuyMarketGear(s, item);
             var btn = new Rectangle(bx, r.Center.Y - ui.U(10), bw, ui.U(20));
@@ -164,13 +164,13 @@ partial class MapScreen
                 note = C.BuyMarketGear(s, item, equipNow: false) ?? $"BOUGHT {Campaign.ItemName(item, g).ToUpperInvariant()}";
             if (ui.Hover(r))
             {
-                var lines = new List<string> { GearStats(g), $"PRICE: {e.Price} CROWNS." };
-                var cmp = Compare(g);
+                var lines = new List<string> { GearStats(g, Campaign.TierOf(g, item)), $"PRICE: {e.Price} CROWNS." };
+                var cmp = Compare(g, Campaign.TierOf(g, item));
                 if (cmp.Count > 0) lines.Add(string.Join("  ", cmp.Select(x => x.Text)) + " VS WORN");
                 foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get))
                     lines.AddRange(ui.Wrap($"{m.Name.ToUpperInvariant()}: {m.Line.ToUpperInvariant()}", ui.U(210)));
                 if (why != null) lines.Add(why);
-                else if (C.CannotUse(g) is string need) lines.Add($"NOTE: {need} TO WEAR");
+                else if (C.CannotUse(g, Campaign.TierOf(g, item)) is string need) lines.Add($"NOTE: {need} TO WEAR");
                 ui.Tooltip(r.Center.X, r.Y - ui.U(2), Campaign.ItemName(item, g).ToUpperInvariant(), lines.ToArray());
             }
             return;
@@ -303,7 +303,8 @@ partial class MapScreen
             int bsx = r.Right - ui.U(3) - bwS, bwx = bsx - bwW - ui.U(3), tw = bwx - tx - ui.U(6);
             string title = Campaign.ItemName(item, g).ToUpperInvariant() + (e.Worn ? (slot == "weapon" ? " . HAND" : slot == "side" ? " . 2ND" : " . WORN") : "");
             ui.TextFit(title, tx, r.Y + ui.U(5), tw, qcol, 1);
-            string sub = e.Worn ? GearStats(g) : $"{e.Price}C . {GearStats(g)}";
+            int tier = Campaign.TierOf(g, item);
+            string sub = e.Worn ? GearStats(g, tier) : $"{e.Price}C . {GearStats(g, tier)}";
             ui.TextFit(sub, tx, r.Y + ui.U(18), tw, Style.Dim, 1);
             if (e.Worn)
             {
@@ -314,7 +315,7 @@ partial class MapScreen
             }
             else
             {
-                string? cant = C.CannotUse(g);
+                string? cant = C.CannotUse(g, tier);
                 if (ui.Button(new Rectangle(bwx, by, bwW, bh), "WEAR", cant == null))
                     note = C.EquipItem(item) ?? $"WEARING {Campaign.ItemName(item, g).ToUpperInvariant()}";
                 if (ui.Button(new Rectangle(bsx, by, bwS, bh), $"SELL {e.Price}"))
@@ -322,7 +323,7 @@ partial class MapScreen
             }
             if (ui.Hover(new Rectangle(r.X, r.Y, bwx - r.X, r.Height)))
             {
-                var lines = new List<string> { GearStats(g), $"SELLS FOR {e.Price} CROWNS." };
+                var lines = new List<string> { GearStats(g, tier), $"SELLS FOR {e.Price} CROWNS." };
                 if (item.From != "") lines.AddRange(ui.Wrap(item.From.ToUpperInvariant() + ".", ui.U(210)));
                 foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get))
                     lines.AddRange(ui.Wrap($"{m.Name.ToUpperInvariant()}: {m.Line.ToUpperInvariant()}", ui.U(210)));

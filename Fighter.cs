@@ -84,7 +84,7 @@ public static class Fighter
         "weapon" when g.Ranged => $"DMG {g.Damage:0}  RNG {g.Range:0}" + (g.Pierce > 0 ? $"  PRC {g.Pierce:P0}" : ""),
         "weapon" => $"DMG {g.Damage:0}  RCH {g.Reach:0.0}" + (g.Pierce > 0 ? $"  PRC {g.Pierce:P0}" : g.VsMounted > 1.05f ? $"  VS HORSE x{g.VsMounted:0.0}" : ""),
         "shield" => g.Look == "none" ? "" : $"BLK {g.Block:P0}" + (g.Speed < -0.01f ? $"  SPD {g.Speed:+0.#;-0.#}" : ""),
-        _ => $"ARM {g.Armor:0.#}" + (MathF.Abs(g.Speed) > 0.01f ? $"  SPD {g.Speed:+0.##;-0.##}" : ""),
+        _ => $"ARM {Armour.ShownPiece(g):0}" + (MathF.Abs(g.Speed) > 0.01f ? $"  SPD {g.Speed:+0.##;-0.##}" : ""),
     };
 
     /// The pieces a soldier wears (weapon, shield if carried, body, helm if worn, plus armoured legs/feet/hands) with what each gives.
@@ -136,9 +136,9 @@ public static class Fighter
         foreach (var (pa, pb) in new[] { (a.Body, b.Body), (a.Helm, b.Helm), (a.Legs, b.Legs), (a.Feet, b.Feet), (a.Hands, b.Hands) })
         {
             if (pa.Id == pb.Id) continue;
-            float da = pb.Armor - pa.Armor;
-            if (pb.Look == "none") list.Add(($"- {pa.Name.ToUpperInvariant()}: ARM {da:0.#}", -1));
-            else if (MathF.Abs(da) >= 0.05f) list.Add(($"+ {pb.Name.ToUpperInvariant()}: ARM {da:+0.#;-0.#}", da > 0 ? 1 : -1));
+            float da = Armour.ShownPiece(pb) - Armour.ShownPiece(pa);
+            if (pb.Look == "none") list.Add(($"- {pa.Name.ToUpperInvariant()}: ARM {da:0}", -1));
+            else if (MathF.Abs(da) >= 0.5f) list.Add(($"+ {pb.Name.ToUpperInvariant()}: ARM {da:+0;-0}", da > 0 ? 1 : -1));
             else list.Add(($"+ {pb.Name.ToUpperInvariant()}", 0));
         }
         if (from.Mount?.Name != to.Mount?.Name)

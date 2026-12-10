@@ -29,6 +29,43 @@ public static partial class SelfTest
         Check(unbuilt.Count == 0, "every recipe is modelled: " + string.Join(", ", unbuilt));
     }
 
+    /// A weapon's grade: what it hits for, what it costs and sells for, who may buy and wield it; armour reads far apart.
+    static void WeaponTiers()
+    {
+        var c = Campaign.New(23);
+        var cap = c.Captain;
+        var sword = Gear.Get("arming_sword");
+        cap.Kit.Weapon = sword.Id; cap.Kit.Body = "mail"; cap.Kit.Helm = "kettle_hat";
+        var hits = new float[6];
+        for (int tier = 1; tier <= 5; tier++)
+        {
+            cap.Baggage.RemoveAll(i => i.Def == sword.Id);
+            cap.Baggage.Add(new GearItem { Def = sword.Id, Tier = tier });
+            hits[tier] = Rules.CaptainType(cap).Damage;
+        }
+        Check(Enumerable.Range(2, 4).All(t => hits[t] > hits[t - 1] * 1.18f), $"each grade hits much harder ({string.Join(" ", hits.Skip(1).Select(h => h.ToString("0")))})");
+        var asked = Enumerable.Range(1, 5).Select(t => Campaign.PriceOf(sword, ItemQuality.Plain, 0, t)).ToList();
+        Check(asked[1] == sword.Cost && asked[3] > 5000 && asked[4] > 25000, $"prices climb steeply ({string.Join(" ", asked)})");
+        Check(Campaign.SellPrice(sword, new GearItem { Def = sword.Id, Tier = 5 }) < asked[4] / 40, "a spoil fetches little beside the asking price");
+        c.S.Gold = 1_000_000;
+        cap.Baggage.Clear();
+        Check(c.CannotBuy(sword, tier: 4) != null && c.CannotUse(sword, 5)!.Contains("ARMS"), "the best asks rank and skill");
+        Check(Campaign.ItemName(new GearItem { Def = sword.Id, Tier = 4 }, sword) == "Knight's arming sword", "the grade is in the name");
+
+        // What it takes to cut down a mailed man in a kettle hat, grade by grade, and by what he wears.
+        cap.Kit.Body = "mail";
+        float Hits(float damage, string body, BlowKind kind)
+        {
+            cap.Kit.Body = body;
+            var t = Rules.CaptainType(cap);
+            return MathF.Ceiling(t.MaxHp / Battle.CoatSoak(t.Torso.Coat, kind, damage, t.Torso.Armor, 0));
+        }
+        Console.WriteLine("  hits to fell a mailed man by grade: " + string.Join(" ", hits.Skip(1).Select(h => Hits(h, "mail", BlowKind.Cut))));
+        foreach (var body in new[] { "tunic", "bear_pelt", "gambeson", "mail", "brigandine", "plate", "lords_harness" })
+            Console.WriteLine($"  {body}: shown {Armour.ShownPiece(Gear.Get(body)):0}, soldier's sword cut/pierce/blunt {Hits(hits[2], body, BlowKind.Cut)}/{Hits(hits[2], body, BlowKind.Pierce)}/{Hits(hits[2], body, BlowKind.Blunt)}");
+        Check(Hits(hits[2], "mail", BlowKind.Cut) >= Hits(hits[2], "bear_pelt", BlowKind.Cut) * 1.7f, "mail takes far more cutting than a pelt");
+    }
+
     static void GearItems()
     {
         // Migration: Owned ids (before C9) become plain items, the list is emptied, unknown ids are dropped.

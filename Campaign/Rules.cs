@@ -12,6 +12,7 @@ public sealed record BattleReport(bool Won, string Enemy, IReadOnlyList<CompanyR
 {
     /// The spoil's make and smith's mark (docs/archive/COMPANY.md C11).
     public ItemQuality SpoilMake { get; init; } = ItemQuality.Plain;
+    public int SpoilTier { get; init; } = 2;
     public string SpoilMark { get; init; } = "";
     /// The name of a house's heirloom taken from a fallen lord ("" for plain spoil; NH1).
     public string SpoilName { get; init; } = "";
@@ -289,6 +290,7 @@ public static class Rules
         var cb = Gear.Base("captain");
         t.Skills = new(Skills.Level(c, "Arms"), Skills.Level(c, "Riding"), Skills.Level(c, "Bowcraft"));
         Fighter.Build(t, cb, t.Skills, kit, Q);
+        t.Damage *= Campaign.TierDamage(w, Campaign.TierOf(w, Campaign.ItemInSlot(c, wepSlot)));
         if (c.Homeland >= 0 && Factions.CultureOf(c.Homeland) == "northern") Troops.Grow(t, Troops.SkarBulk);
         t.ThrustOnly = w.Thrust;
         t.Mods = t.Mods + Campaign.MarkMods(c, side); // the smith's marks ride on the man's Mods
