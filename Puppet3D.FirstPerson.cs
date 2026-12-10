@@ -43,10 +43,11 @@ sealed partial class Puppet3D
         bool bow = grip == Grip.Bow, two = grip is Grip.Two || grip is Grip.Pole or Grip.Lance && !u.HasShield;
         bool shield = FpHold(u).Shield;
 
-        void Arm(int side, Vector3 hand, Vector3 wrist)
+        void Arm(int side, Vector3 hand, Vector3 wrist) => ArmFrom(side, hand, wrist, null);
+        void ArmFrom(int side, Vector3 hand, Vector3 wrist, Vector3? from)
         {
             // The shoulder goes a little with the hand, so a long reach never pulls the hand off the hilt.
-            var sh = new Vector3(side * 0.25f, -0.40f, -0.08f);
+            var sh = from ?? new Vector3(side * 0.25f, -0.40f, -0.08f);
             var need = hand - sh;
             float most = (UpperArm + Forearm) * 0.985f;
             if (need.Length() > most) sh = hand - Vector3.Normalize(need) * most;
@@ -57,8 +58,9 @@ sealed partial class Puppet3D
 
         // ---- the weapon hand ----
         bool thrownAway = grip == Grip.Thrown && !rig.Loaded;
-        // With a drawn bow the draw hand sits back at the cheek beside the eye (off-screen, like KCD2) so it never blocks the sightline.
-        if (!bow || rig.Draw < 0.18f) Arm(1, rig.Hand, rig.Edge);
+        // A bow's string hand comes from the lower right; drawn past half it is at the jaw, under the eye and out of sight.
+        if (!bow) Arm(1, rig.Hand, rig.Edge);
+        else if (rig.Draw < 0.55f) ArmFrom(1, rig.Hand, Vector3.UnitY, new Vector3(0.24f, -0.46f, -0.10f));
         Vector3 hilt = Pt(rig.Hand), line = Way(rig.Dir), edge = Way(rig.Edge);
         if (lm.Weapon.Length > 0 && !bow && !thrownAway)
         {
@@ -82,35 +84,22 @@ sealed partial class Puppet3D
         // ---- the other hand ----
         if (bow)
         {
-            Arm(-1, rig.Off, Vector3.UnitY);
+            ArmFrom(-1, rig.Off, Vector3.UnitY, new Vector3(-0.30f, -0.52f, 0.04f)); // from the lower left corner, clear of the sight line
             Vector3 at = Pt(rig.Off);
             float draw = rig.Loaded ? Math.Clamp(rig.Draw, 0f, 1f) : 0f;
-            // KCD2-style slim, nearly vertical warbow stave: gentle 12-deg cant at idle straightening to ~3 deg at full draw.
-            float cant = MathHelper.Lerp(0.20f, 0.04f, Math.Clamp(draw * 1.8f, 0f, 1f));
-            Vector3 up = Way(new Vector3(cant, 1f, 0f)), rt = Way(new Vector3(1f, -cant, 0f));
+            Vector3 up = Way(new Vector3(rig.Cant, 1f, 0f)), rt = Way(new Vector3(1f, -rig.Cant, 0f));
             var mesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow;
             EmitBentBow(Unstrung(mesh), at, rt, up, ahead, 0.52f, 0.82f, 0.54f, draw);
 
-            // Arrow shelf sits cleanly on the right side of the bow grip; nock pulls smoothly back toward the lower-right cheek
-            // so at full draw you sight straight down the wooden arrow shaft directly at the center reticle!
+            // The arrow lies on the right of the grip; its nock is in the string hand's fingers, so hand, string and arrow move as one.
             Vector3 shelf = at + up * 0.024f + rt * 0.022f;
-            Vector3 nockLocal = Vector3.Lerp(rig.Off + new Vector3(0.055f, -0.02f, -0.14f), new Vector3(0.052f, -0.138f, 0.17f), Ease.Out(draw));
-            Vector3 nock = Pt(nockLocal);
-
-            // Bowstring connects the flexed upper/lower tips cleanly to the nock (at idle/release, taut behind the stave).
-            float tipY = 0.56f * BowSpan(mesh) * (1f - 0.07f * draw);
-            float tipBack = 0.10f + 0.09f * draw;
-            Vector3 strMid = draw > 0.02f ? nock : at - ahead * 0.10f;
-            if (draw < 0.75f) // near full draw the string is back beside the eye, out of the center lens
-                foreach (float end in new[] { -tipY, tipY })
-                    Cord(at + up * end - ahead * tipBack, strMid, 0.0016f, new Vector3(0.84f, 0.80f, 0.68f));
-
+            Vector3 nock = Pt(rig.Hand + new Vector3(-0.01f, 0.015f, 0.03f));
+            float tipY = 0.56f * BowSpan(mesh) * (1f - 0.07f * draw), tipBack = 0.10f + 0.09f * draw;
+            Vector3 strMid = rig.Loaded ? nock : at - ahead * tipBack;
+            foreach (float end in new[] { -tipY, tipY })
+                Cord(at + up * end - ahead * tipBack, strMid, 0.0016f, new Vector3(0.84f, 0.80f, 0.68f));
             if (rig.Loaded && kit.Arrow.Length > 0)
-            {
-                Vector3 to = Vector3.Normalize(shelf - nock);
-                // Place the arrow so its shaft runs straight from the lower-right draw point right across the bow shelf toward the reticle!
-                EmitWeapon(kit.Arrow, nock, to, up, false, 0.72f, 0.92f, 0.72f);
-            }
+                EmitWeapon(kit.Arrow, nock, Vector3.Normalize(shelf - nock), up, false, 0.42f, 1.2f, 0.42f); // slimmer than the world's: the fletching is a hand from the eye
         }
         else if (two || grip == Grip.Crossbow) Arm(-1, rig.Off, rig.Dir);
         else if (shield) Buckler(u, lm, rig, Arm, Pt, Way);

@@ -486,6 +486,8 @@ partial class BattleScreen
     // ---------- shots ----------
 
     List<(string Name, Action<float> Stage)>? fpShots;
+    /// Staged shots: the attack key held, so a bow stays drawn through the frames the input is read afresh.
+    bool shotHoldsAttack;
     Action<float>? fpStage;
     int fpShot;
 
@@ -510,6 +512,7 @@ partial class BattleScreen
             list.Add((name, t =>
             {
                 p.Type = type ??= weapon == null ? own : Armed(weapon);
+                shotHoldsAttack = false;
                 p.Action = UnitAction.None; p.Charging = false; p.Charge = p.Cooldown = p.CouchBlend = 0; p.Ammo = 20; p.HitFlash = 0; p.BashedAt = -9;
                 p.Hp = p.Type.MaxHp;
                 p.Horse = mounted ? Troops.Mount("warhorse") : null; p.HorseHp = p.Horse?.Hp ?? 0; p.Speed = 0;
@@ -540,15 +543,35 @@ partial class BattleScreen
         {
             bool ranged = Look.GripOf(w) is Grip.Bow or Grip.Crossbow or Grip.Thrown;
             Shot($"fp-{w}-idle", w, _ => { });
-            Shot($"fp-{w}-act", w, t => { if (ranged) { b.Input.Attack = true; p.Charging = true; p.Charge = MathF.Min(0.88f, t * 0.92f); } else Swing(w == "spear" ? AttackDir.Thrust : AttackDir.Right, t, 0.55f); });
+            Shot($"fp-{w}-act", w, t => { if (ranged) { shotHoldsAttack = b.Input.Attack = true; p.Charging = true; p.Charge = MathF.Min(0.88f, t * 0.92f); } else Swing(w == "spear" ? AttackDir.Thrust : AttackDir.Right, t, 0.55f); });
             if (ranged) Shot($"fp-{w}-reload", w, _ => p.Cooldown = 0.8f);
         }
         Shot("fp-mounted", null, _ => { }, 0.12f, true);
         Shot("fp-mounted-swing", null, t => Swing(AttackDir.Right, t, 0.5f), 0.2f, true);
         Shot("fp-lance-couch", "lance", _ => p.CouchBlend = 1, 0.08f, true);
         Shot("fp-mounted-lookdown", null, _ => { }, 0.65f, true);
-        Shot("fp-bow-third", "bow", t => { firstPerson = false; b.Input.Attack = true; p.Charging = true; p.Charge = MathF.Min(0.88f, t * 0.92f); });
+        Shot("fp-bow-third", "bow", t => { firstPerson = false; shotHoldsAttack = b.Input.Attack = true; p.Charging = true; p.Charge = MathF.Min(0.88f, t * 0.92f); });
         Shot("fp-third", null, _ => firstPerson = false);
+        // Archery (fp-archery-*): the foes 30 m off, one draw and loose a frame a step, in each view, on foot and mounted.
+        foreach (bool fp in new[] { true, false })
+            foreach (bool horse in new[] { false, true })
+            {
+                string at = $"fp-archery-{(fp ? "first" : "third")}-{(horse ? "mounted" : "foot")}";
+                void Far() { foreach (var u in b.Units) if (u.Team == 1 && u.Squad != null) { u.Pos = new(u.Pos.X, p.Pos.Y + 30); u.Vel = Vector2.Zero; } }
+                void Pull(float to, float t) { firstPerson = fp; Far(); shotHoldsAttack = b.Input.Attack = true; p.Charging = true; p.Charge = to * MathF.Min(1, t * 1.4f); }
+                Shot($"{at}-1-ready", "bow", _ => { firstPerson = fp; Far(); }, 0.02f, horse);
+                Shot($"{at}-2-draw", "bow", t => Pull(0.35f, t), 0.02f, horse);
+                Shot($"{at}-3-half", "bow", t => Pull(0.65f, t), 0.02f, horse);
+                Shot($"{at}-4-full", "bow", t => Pull(0.9f, t), 0.02f, horse);
+                Shot($"{at}-5-loose", "bow", t =>
+                {
+                    if (t < 0.7f) { Pull(0.9f, t); return; }
+                    firstPerson = fp; Far(); shotHoldsAttack = b.Input.Attack = false; p.Charging = false; p.Charge = 0;
+                    p.Action = UnitAction.Recover; p.ActionTimer = MathF.Max(0.02f, 0.25f - (t - 0.7f) * 0.8f); p.Cooldown = 1.0f - (t - 0.7f) * 0.8f;
+                }, 0.02f, horse);
+                Shot($"{at}-6-nock", "bow", _ => { firstPerson = fp; Far(); p.Cooldown = 0.6f; }, 0.02f, horse);
+            }
+        if (Environment.GetEnvironmentVariable("IRONFIELD_FP_ONLY") is { Length: > 0 } only) list.RemoveAll(s => !s.Item1.Contains(only));
         return list;
     }
 }

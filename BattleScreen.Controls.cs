@@ -66,7 +66,7 @@ partial class BattleScreen
         if (capWheel && !wasCap) wheelVec = Vector2.Zero;
         if (wasCapDown && !capDown && !wasCap && ctl.First(Act.CaptainWheel) == ctl.First(Act.Couch)) couchTap = true;
 
-        bool attackDown = IsActive && !wheelOpen && !capWheel && ctl.Down(Act.Attack);
+        bool attackDown = IsActive && !wheelOpen && !capWheel && ctl.Down(Act.Attack) || shotHoldsAttack; // shots hold a bow drawn
         bool blockDown = IsActive && !wheelOpen && !capWheel && ctl.Down(Act.Block);
         // Lock-on-press for attacks only: holding RMB still lets you flick to switch guard direction live.
         bool dirLocked = !Settings.Current.MoveDirControl && attackDown;

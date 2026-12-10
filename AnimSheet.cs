@@ -9,6 +9,8 @@ namespace Ironfield;
 /// Drawing only: the units here are never in a battle.
 sealed class AnimSheet
 {
+    /// `IRONFIELD_ANIM_ZOOM=2`: the camera that much closer, for looking at a pose.
+    static readonly float Zoom = float.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_ANIM_ZOOM"), System.Globalization.CultureInfo.InvariantCulture, out float z) && z > 0 ? z : 1;
     static readonly int Cols = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_ANIM_COLS"), out int n) ? n : 12;
     const int PixelScale = 2, HalfW = 230, HalfH = 120, CellW = HalfW * PixelScale, CellH = HalfH * PixelScale;
 
@@ -127,7 +129,7 @@ sealed class AnimSheet
         Swing("spear+shield thrust", "sun_guard", AttackDir.Thrust),
         Swing("spear+shield overarm", "sun_guard", AttackDir.Overhead),
         new("block", "men_at_arms", (u, k) => { u.Action = k < 0.5f ? UnitAction.Block : UnitAction.Stagger; u.HitFlash = k >= 0.5f ? 0.15f * (1 - (k - 0.5f) * 2) : 0; }),
-        new("bow", "commons_bowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20; if (k > 0.75f) { u.Action = UnitAction.Recover; u.ActionTimer = 0.25f * (1 - (k - 0.75f) * 4); } else u.Cooldown = 1.1f * (1 - k / 0.75f); }),
+        new("bow", "commons_bowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20; u.Pull = Math.Clamp((k - 0.15f) / 0.45f, 0, 1); if (k > 0.75f) { u.Pull = 0; u.Action = UnitAction.Recover; u.ActionTimer = 0.25f * (1 - (k - 0.75f) * 4); } else u.Cooldown = k < 0.15f ? 0.4f * (1 - k / 0.15f) : 0; }),
         new("crossbow", "crossbowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20;
             if (k < 0.5f) u.Cooldown = 2.0f - k * 1.5f;
             else if (k < 0.75f) u.Cooldown = 1.0f - (k - 0.5f) / 0.25f;
@@ -446,8 +448,8 @@ sealed class AnimSheet
         bool beast = u.Type.Look.Beast;
         brute |= u.Type.Flying && u.Type.Size >= 1.4f;
         bool rider = u.Mounted;
-        float dist = wyvern || brute ? 14f : rider ? 7.6f : beast ? 6.4f : 4.7f;
-        float y = wyvern ? 2.15f : brute ? 1.55f : rider ? 1.50f : beast ? 0.90f : 1.02f;
+        float dist = (wyvern || brute ? 14f : rider ? 7.6f : beast ? 6.4f : 4.7f) / Zoom;
+        float y = wyvern ? 2.15f : brute ? 1.55f : rider ? 1.50f : beast ? 0.90f : Zoom > 1.5f ? 1.25f : 1.02f;
         float eyeLift = wyvern ? 1.3f : 0.9f;
         float a = Facing + camYaw;
         var target = new Vector3(u.Pos.X, y, u.Pos.Y);

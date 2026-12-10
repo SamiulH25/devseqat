@@ -84,6 +84,7 @@ sealed partial class BattleScreen
         foreach (var a in battle.Arrows)
         {
             if (a.Kind == Grip.Sling || a.Stuck >= 0 || Vector2.DistanceSquared(new Vector2(a.Pos.X, a.Pos.Z), eye2) > near2) continue;
+            if (IsFirstPerson && a.Shooter.IsPlayer && Vector3.Distance(a.Pos, eye) < 4) continue; // your own shaft leaving the bow: a blur past the eye, not a beam
             var dir = a.Vel.LengthSquared() > 1e-4f ? Vector3.Normalize(a.Vel) : Vector3.Down;
             var (part, len, thick) = MissileLook(a.Kind);
             if (do3D && puppet3D != null) puppet3D.DrawMissile(a.Pos, a.Pos - dir * len, a.Kind, a.Shooter.Palette, a.Shooter.Type.Look.Weapon, battle.Time * 9);

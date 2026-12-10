@@ -1038,7 +1038,7 @@ sealed partial class Puppet3D
             var drawHand = loosed ? cheek + new Vector3(0.11f, 0.03f, -0.14f) : Vector3.Lerp(nockStart, cheek, draw);
             drawHand = Moved(MHand, drawHand) + (body == null ? Vector3.Zero : Vector3.Clamp(body.Hand, new(-0.15f), new(0.15f)));
             if (!loosed && draw > 0.9f) drawHand += new Vector3(MathF.Sin(Now * 37f + phase * 9f), MathF.Sin(Now * 29f), 0) * (0.004f + 0.012f * tired); // the tremble at full draw
-            DrawArm(1, drawHand, new Vector3(0.85f, 0.35f + 0.55f * draw, -0.75f));
+            DrawArm(1, drawHand, RotY(new Vector3(0.55f, -0.65f, -0.55f), twist * 0.5f)); // the elbow out and back behind the arrow, level with it
 
             if (Detail == 0)
             {
