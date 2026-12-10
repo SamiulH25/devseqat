@@ -227,10 +227,10 @@ public sealed class Unit
     public bool Bled = true;
     /// The last blow only grazed him.
     public bool Grazed;
-    /// He fights in a battle where blows land by contact (BattleOptions.Contact).
-    public bool ContactRules;
-    /// His weapon follows a path the sim owns, and is drawn there: a man under contact rules (creatures keep their own blows).
-    public bool SwingsPaths => ContactRules && !Type.Wild && !Type.Flying && !Type.Huge && !Type.Look.Beast;
+    /// The foe you were facing when you began your swing: your blow is brought down to him (Battle.DipOf).
+    public Unit? StoopTo;
+    /// His weapon follows a path the sim owns, and is drawn there (creatures keep their own blows).
+    public bool SwingsPaths => !Type.Wild && !Type.Flying && !Type.Huge && !Type.Look.Beast;
     /// The coat his last wound met, and where it was (null: this battle does not tell parts apart).
     public CoatKind Met;
     public HitRegion? StruckAt;

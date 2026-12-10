@@ -35,14 +35,31 @@ public partial class Battle
     {
         var geo = WeaponGeo.Of(WeaponLook(u));
         var frame = FrameOf(u);
-        if (u.Mounted)
-        {
-            // Raised by the horse, and twisted in the saddle toward the man he strikes at.
-            float facing = !u.IsPlayer && u.Target is { Active: true } t ? MathF.Atan2(t.Pos.Y - u.Pos.Y, t.Pos.X - u.Pos.X) : u.Facing;
-            frame = new(frame.Origin + Vector3.Up * RiderLift(u), facing, frame.Scale);
-        }
+        // A rider is raised by his horse and twisted in the saddle toward the man he strikes at.
+        float facing = u.Mounted && !u.IsPlayer && u.Target is { Active: true } t ? MathF.Atan2(t.Pos.Y - u.Pos.Y, t.Pos.X - u.Pos.X) : u.Facing;
+        frame = new(frame.Origin + Vector3.Up * (RiderLift(u) - DipOf(u) * frame.Scale), facing, frame.Scale);
         return new(frame, StrikesOf(u).Swings[(int)u.Swing], geo, StepOf(u, geo));
     }
+
+    /// How far he leans out of the saddle or stoops to bring his blow down to a foe below him. It lowers the sim's path
+    /// and the drawn hand alike.
+    internal static float DipOf(Unit u)
+    {
+        if ((u.IsPlayer ? u.StoopTo : u.Target) is not { Active: true } t) return u.Mounted ? 0.55f : 0;
+        if (u.Mounted) return t.Mounted ? 0 : 0.65f;
+        return t.Type.Look.Beast && !t.Type.Huge && !t.Mounted ? 0.45f : 0;
+    }
+
+    /// You pick no target: the nearest foe ahead of you is the one you stoop to.
+    internal void PickStoop(Unit u)
+    {
+        var ahead = new Vector2(MathF.Cos(u.Facing), MathF.Sin(u.Facing));
+        float best = 4.5f * 4.5f;
+        u.StoopTo = null;
+        foreach (var o in Near(u.Pos, 4.5f, nearStoop))
+            if (o.Team != u.Team && o.Active && Vector2.DistanceSquared(o.Pos, u.Pos) is var d && d < best && Vector2.Dot(o.Pos - u.Pos, ahead) > 0) (best, u.StoopTo) = (d, o);
+    }
+    readonly List<Unit> nearStoop = new();
 
     /// How far above the ground a rider's own man stands (the saddle, less how he sits in it).
     static float RiderLift(Unit u) => !u.Mounted ? 0 : u.Horse!.Deck > 0 ? u.Horse.Deck - 1.2f : 0.6f;
@@ -55,20 +72,22 @@ public partial class Battle
         var set = StrikesOf(u);
         var path = set.Swings[(int)u.Swing];
         float step = StepOf(u, WeaponGeo.Of(WeaponLook(u)));
+        float dip = DipOf(u);
+        WeaponPose Low(WeaponPose p, float share) => p with { Hand = p.Hand - Vector3.Up * (dip * share) };
         switch (u.Action)
         {
             case UnitAction.Windup:
                 float w = u.WindupDuration > 0 ? 1 - Math.Clamp(u.ActionTimer / u.WindupDuration, 0, 1) : 1;
-                return (WeaponPose.Lerp(set.Rest, path.Raise, Ease.InOut(w)), 0);
+                return (Low(WeaponPose.Lerp(set.Rest, path.Raise, Ease.InOut(w)), w), 0);
             case UnitAction.Active:
-                return (path.At(u.SwingProgress), step * u.SwingProgress);
+                return (Low(path.At(u.SwingProgress), 1), step * u.SwingProgress);
             case UnitAction.Recover:
                 // From where the swing stopped (SwingProgress): it sits there a moment, springing back off what turned it,
                 // and then comes home. Never on through the man.
                 float since = 1 - Math.Clamp(u.ActionTimer / MathF.Max(0.05f, u.Type.Recover), 0, 1);
                 float at = u.SwingProgress - (u.Bounced ? 0.25f * Ease.Out(MathF.Min(1, since / 0.25f)) : 0);
                 float home = Ease.InOut(Math.Clamp((since - 0.25f) / 0.75f, 0, 1));
-                return (WeaponPose.Lerp(path.At(at), set.Rest, home), step * u.SwingProgress * (1 - home));
+                return (Low(WeaponPose.Lerp(path.At(at), set.Rest, home), 1 - home), step * u.SwingProgress * (1 - home));
             case UnitAction.Block:
                 return (u.HasShield ? set.Rest : set.Guards[(int)u.GuardDir], 0); // a shield does the guarding: the weapon stays ready
             default:
@@ -232,6 +251,19 @@ public partial class Battle
     const int ContactReachMen = 16;
     readonly Unit[] contactMen = new Unit[ContactReachMen];
 
+    /// A blow that meets him by contact counts this much of the weapon's damage: blows now spend themselves on shields,
+    /// arms and the weight behind them (CC9: set so equal companies lose about the men they used to).
+    public const float ContactForce = 1.7f;
+    /// Each point of Arms between two men moves a blow's force by this much, up to the cap (tiers stay worth their men).
+    const float SkillEdge = 0.004f, SkillEdgeCap = 0.3f;
+
+    /// Creatures carry no shields to spend a blow on, so it counts for less against them than against a man; the huge
+    /// ones can be reached by many men at once. A mount is far the biggest thing to hit, so each blow on it counts for little.
+    static float ForceOn(Unit a, Unit t, HitRegion part) =>
+        (a.Mounted && !t.Mounted ? 1.4f : 1) * // struck down from the saddle, with the horse's weight behind it
+        (1 + Math.Clamp((a.Type.Skills.Arms - t.Type.Skills.Arms) * SkillEdge, -SkillEdgeCap, SkillEdgeCap)) * // the better man gives with a blow and finds the opening
+        (t.Type.Huge ? 0.85f : Creature(t.Type) ? 1.45f : part == HitRegion.Horse ? 0.5f : ContactForce);
+
     /// One tick of a swing: whatever the weapon touches first takes the blow, where it was touched. A blow that is not
     /// stopped may carry on into the next man, up to the swing's cap.
     void SweepContact(Unit a, float s0, float s1, float seconds)
@@ -262,7 +294,7 @@ public partial class Battle
             float carried = MathF.Pow(0.6f, a.HitCount); // each man it has gone through takes some of it
             a.RecordHit(met.Index);
             met.Bled = false;
-            bool blocked = Hit(a, met, dmg * carried * blow.Weight, false, region: touch.Region, impact: blow);
+            bool blocked = Hit(a, met, dmg * ForceOn(a, met, touch.Region) * carried * blow.Weight, false, region: touch.Region, impact: blow);
             var outcome = blocked ? BlowOutcome.Stopped : OutcomeOf(blow, met.Bled, !met.Active, HeavyCleaver(a));
             // A glance slides on past him; a blow that went through carries on; anything else stays where it met.
             if (a.Action == UnitAction.Active && (a.HitCount >= cap || outcome is BlowOutcome.Stopped or BlowOutcome.Bite)) EndSwing(a);

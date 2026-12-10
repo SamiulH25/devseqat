@@ -19,7 +19,7 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 
 | Plan | Open | Size | Notes |
 |---|---|---|---|
-| [`pre-demo/CONTACT_COMBAT.md`](pre-demo/CONTACT_COMBAT.md) | CC0-CC9: contact-based melee, armour by body region, drawing that follows the sim | huge | Owner, 2026-12-09. Nothing built. Four open questions at the end |
+| [`pre-demo/CONTACT_COMBAT.md`](pre-demo/CONTACT_COMBAT.md) | CC0-CC9: contact-based melee, armour by body region, drawing that follows the sim | small | Built 2026-12-09 (CC0-CC9). Left: rerun `--pacing`, the `CrushBeatsShields` and `HigherTierWins` margins, the owner's feel check, four open questions in the plan |
 | [`pre-demo/DOCTRINES.md`](pre-demo/DOCTRINES.md) | Doctrines for elite troops: the other peoples, orders, outlaws; balance; delete old passives | large | Owner chose doctrines 2026-12-08; three pilots built |
 | [`pre-demo/SUPERNATURAL.md`](pre-demo/SUPERNATURAL.md) | Being decided: monsters, magic, aura, lords and garrisons | huge | Owner, 2026-12-07. Nothing built |
 | [`pre-demo/BATTLEFIELDS.md`](pre-demo/BATTLEFIELDS.md) | BF6 (feature mixes per country, season on the ground) and the rest of BF8 (AI use of walls and lanes, auto-resolve edge) | medium | BF0-BF5, BF7 built 2026-12-05 on branch `battlefields`. Two questions answered by default in the plan |

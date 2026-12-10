@@ -837,7 +837,7 @@ public static partial class SelfTest
                 a.Player.Hp = a.Player.Type.MaxHp;
                 a.Input = new PlayerInput { Aura = lit, Facing = MathF.PI / 2 }; // facing the shots
                 var p = a.Player.Pos;
-                a.Arrows.Add(new Projectile { Pos = new Vector3(p.X, a.Terrain.Height(p) + 1.2f, p.Y + 3), Vel = new Vector3(0, 0, -25), Shooter = bows.Units[0], Damage = 1 });
+                a.Arrows.Add(new Projectile { Pos = new Vector3(p.X, a.Terrain.Height(p) + 1.66f, p.Y + 3) /* over his shield */, Vel = new Vector3(0, 0, -25), Shooter = bows.Units[0], Damage = 1 });
                 float hp = a.Player.Hp;
                 for (int k = 0; k < 15; k++) a.Update(1 / 60f);
                 if (a.Player.Hp < hp) hits++;

@@ -753,7 +753,7 @@ public static partial class SelfTest
         b.Update(1 / 60f);
         Check(p.Charging && p.Swing == AttackDir.Thrust, "the boar spear only thrusts");
         b.Input = new PlayerInput { Facing = up };
-        Run(b, 1);
+        Run(b, 1.4f); // the swing is as long as its path takes (contact combat)
         b.Input = new PlayerInput { Facing = up, Swap = true };
         b.Update(1 / 60f);
         b.Input = new PlayerInput { Facing = up };
@@ -3212,7 +3212,7 @@ public static partial class SelfTest
             var ally = f.AddSquad(0, Troops.Get("brevon_fyrd"), 3, new(-2f, 2f), 3, Vector2.UnitX);
             ally.Units[0].Morale = 30f;
             var foeSq = f.AddSquad(1, Troops.Get("commons_bowmen"), 2, new(1.6f, 0f), 1, -Vector2.UnitX);
-            foreach (var u in foeSq.Units) { u.Hp = 1f; u.Pos = new(1.6f, 0f); }
+            foreach (var u in foeSq.Units) { u.Hp = 1f; u.Pos = new(1.6f, 0f); u.Cooldown = 9; } // they stand and take it: a mirrored swing would meet yours
             // Rally triggers Leadership toast (5.7 + 0.45 * ~0.95 -> 6.13 -> 6)
             f.Input = new PlayerInput { Facing = 0f, Rally = true };
             f.Update(1 / 60f);

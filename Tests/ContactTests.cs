@@ -21,7 +21,7 @@ static partial class SelfTest
 
         string Fight()
         {
-            var b = Battle.Empty(51, new BattleOptions { Contact = true });
+            var b = Battle.Empty(51);
             var a = b.AddSquad(0, Troops.Get("manor_foot"), 6, new(0, -3), 6, Vector2.UnitY);
             var d = b.AddSquad(1, Troops.Get("manor_foot"), 6, new(0, 3), 6, -Vector2.UnitY);
             (a.Order, a.Target, d.Order, d.Target) = (Order.Charge, d, Order.Charge, a);
@@ -47,7 +47,7 @@ static partial class SelfTest
     /// Arrows, lances, riders and beasts against their own shapes (CC8).
     static void ContactShapes()
     {
-        var b = Battle.Empty(57, new BattleOptions { Contact = true });
+        var b = Battle.Empty(57);
         var foot = b.AddSquad(1, Troops.Get("manor_foot"), 1, new(0, 10), 1, -Vector2.UnitY).Units[0];
         var horse = b.AddSquad(1, Troops.All.First(t => t.Mount is { Deck: 0 } && !t.Wild), 1, new(10, 10), 1, -Vector2.UnitY).Units[0];
         (foot.Pos, horse.Pos, foot.Facing, horse.Facing, horse.Heading) = (new(0, 10), new(10, 10), -MathHelper.PiOver2, -MathHelper.PiOver2, -MathHelper.PiOver2);
@@ -111,7 +111,7 @@ static partial class SelfTest
         foreach (var dir in Enum.GetValues<AttackDir>())
             foreach (var (name, type, guard) in new[] { ("shield up", shielded, (AttackDir?)Dirs.Mirror(dir)), ("shield ready", shielded, null), ("blade up", open, Dirs.Mirror(dir)), ("open", open, null) })
             {
-                var b = Battle.Empty(53, new BattleOptions { Contact = true });
+                var b = Battle.Empty(53);
                 var a = b.AddSquad(0, Troops.Get("men_at_arms"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
                 var t = b.AddSquad(1, type, 1, new(0, 1.5f), 1, -Vector2.UnitY).Units[0];
                 (a.Pos, t.Pos, a.Facing, t.Facing) = (new(0, 0), new(0, 1.5f), MathHelper.PiOver2, -MathHelper.PiOver2);
@@ -149,7 +149,7 @@ static partial class SelfTest
                 float near = 99, far = 0;
                 for (float dist = 0.8f; dist <= 4.5f; dist += 0.05f)
                 {
-                    var b = Battle.Empty(52, new BattleOptions { Contact = true });
+                    var b = Battle.Empty(52);
                     var a = b.AddSquad(0, type, 1, new(0, 0), 1, Vector2.UnitY).Units[0];
                     var t = b.AddSquad(1, Troops.Get("manor_foot"), 1, new(0, dist), 1, -Vector2.UnitY).Units[0];
                     (a.Pos, t.Pos) = (new(0, 0), new(0, dist));

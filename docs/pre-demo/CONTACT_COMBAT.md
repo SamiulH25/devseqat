@@ -210,6 +210,20 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
 - Creatures' own attacks (sweeps, bites, trampling) are as before. In the drawing a rider's blade can sit a little under
   the sim's line where his arm will not reach.
 
+### CC9 (2026-12-09)
+- Contact is on in every battle; `BattleOptions.Contact` is gone. Creatures keep their own sweeps and bites, so the old
+  angle sweep and the guard roll remain for blows *from* them only.
+- Retune, all in `BattleContact.ForceOn` and the constants beside it: man on man ×1.7, from the saddle ×1.4 more, on a mount
+  ×0.5, on creatures ×1.45 (huge ×0.85), and 0.4% per point of Arms between the two (cap 30%). Arrows ×1.35 with 9 cm slack;
+  couched lances take a man within 0.42 m and only a raised guard stops one.
+- A striker stoops or leans down to a low foe (`DipOf`); the saddle paths cross the front of the horse.
+- `--agree` higher tier wins by gap 1-5: 70/88/83/100/100% (before: 70/81/92/100/75). `--tiers` within a few points of before;
+  mamluk pages still lose every fight to the IV riders above them (as before).
+- **Not done:** `--pacing` was not rerun; lords' judgement and auto-resolve weights are untouched.
+- New test failures left: `CrushBeatsShields` (Doomcleavers 42 kills, 44 without the crush) and `HigherTierWins` (Guild
+  Alchemists tie Alchemists, 1 of 3).
+- The CC4 owner's gate was passed over: judge it in a quick-battle duel.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in
