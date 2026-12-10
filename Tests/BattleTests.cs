@@ -204,6 +204,46 @@ public static partial class SelfTest
         Check(shots is >= 1 and <= 4, $"no faster than an arrow in three seconds ({shots} in 12 s)");
     }
 
+    /// A shaft has to clear the ground between: a bow lobs it over a crest, a crossbow holds its bolt.
+    static void NoShotThroughHills()
+    {
+        var g = TerrainParams.Hills with { Layouts = new[] { FieldLayout.Ridge }, HillsMin = 0, HillsMax = 0 };
+        var none = new ArmySpec("a", 1, new List<Company>());
+        (int shots, int shortOf) Volley(string shooters)
+        {
+            var b = new Battle(13, none, none, new BattleOptions { Ground = g });
+            float side = b.Terrain.RidgeSide == 0 ? -1 : 1, z = b.Terrain.RidgeZ;
+            var bows = b.AddSquad(0, Troops.Get(shooters), 6, new Vector2(0, z - side * 24), 6, Vector2.UnitY * side);
+            var foes = b.AddSquad(1, Troops.Get("brigands"), 6, new Vector2(0, z + side * 16), 6, -Vector2.UnitY * side);
+            bows.Order = foes.Order = Order.Hold;
+            b.EnemyCaptain.Pos = new Vector2(8, z + side * 16); // their captain with them, not standing on the crest
+            var men = foes.Units.Append(b.EnemyCaptain).Distinct().ToArray();
+            var stand = men.Select(u => u.Pos).ToArray(); // they stay behind the crest, whatever their general says
+            int shots = 0, shortOf = 0;
+            var seen = new HashSet<Projectile>();
+            var done = new HashSet<Projectile>();
+            for (int i = 0; i < 60 * 10; i++)
+            {
+                for (int k = 0; k < stand.Length; k++) men[k].Pos = stand[k];
+                b.Player.Pos = new Vector2(-8, z + side * 8); // your own eyes on the crest: the company knows they are there
+                b.Update(1 / 60f);
+                foreach (var p in b.Arrows)
+                {
+                    if (p.Shooter.Team != 0 || p.Vel.Z * side < 0) continue; // only what flies over the ridge, not at a leader behind them
+                    if (seen.Add(p)) shots++;
+                    if (p.Stuck >= 0 && done.Add(p) && side * (stand[0].Y - p.Pos.Z) > 8) shortOf++;
+                }
+            }
+            var crest = Enumerable.Range(0, 40).Max(i => b.Terrain.Height(new Vector2(0, z + side * (i - 24))));
+            Console.WriteLine($"  {shooters}: ground {b.Terrain.Height(new Vector2(0, z - side * 24)):0.0} to {b.Terrain.Height(new Vector2(0, z + side * 16)):0.0}, crest {crest:0.0}, {shots} shafts, {shortOf} short");
+            return (shots, shortOf);
+        }
+        var bow = Volley("poachers");
+        var crossbow = Volley("crossbowmen");
+        Check(bow.shots > 0 && bow.shortOf <= bow.shots / 6, "bows lob over a crest instead of shooting into it");
+        Check(crossbow.shots == 0, "a flat-shooting weapon holds its bolt when the hill is in the way");
+    }
+
     /// Thrown gear does more than wound: pots leave fire, nets hold, harpoons drag.
     static void ThrownGear()
     {

@@ -24,7 +24,7 @@ public partial class Battle
             float score = 0;
             foreach (var e in Squads)
                 if (e.Team != u.Team && e.Alive > 0) (best, score) = BestMark(u, s, e, score) is { unit: { } found } b ? (found, b.score) : (best, score);
-            if (Player.Team != u.Team && CanMark(u, s, Player) && MarkWorth(u, Player) > score) best = Player;
+            if (Player.Team != u.Team && CanMark(u, s, Player) && MarkWorth(u, Player) > score && Loft(u, Player) > 0) best = Player;
         }
         if (best == null) u.LookAt = Time + LookAgain;
         return u.ShotAt = best;
@@ -42,7 +42,7 @@ public partial class Battle
             if (!CanMark(u, s, t)) continue;
             // A little chance in it, so a company's shafts are spread over the weak places and not all at one man.
             float worth = MarkWorth(u, t) * (0.6f + 0.8f * rng.NextSingle());
-            if (worth > above) (best, above) = (t, worth);
+            if (worth > above && Loft(u, t) > 0) (best, above) = (t, worth);
         }
         return (best, above);
     }
@@ -54,6 +54,34 @@ public partial class Battle
         if (d <= PressedRange * PressedRange) return false;
         float range = MathF.Min(Weather.Vision, u.Type.Range * HeightRange(Terrain.Height(u.Pos) - Terrain.Height(t.Pos)));
         return d < range * range && !HoldsFire(s, t) && Visible(t, u.Team); // only at what your side can see
+    }
+
+    /// A bow may be raised to drop its shaft over a crest or a wall: these times the flat flight. Anything else shoots flat.
+    static readonly float[] Lofts = { 1, 1.5f, 2.2f }, Flat = { 1 };
+    /// A shaft must pass this far over the ground between, sampled every so many metres.
+    const float ArcClearance = 0.3f, ArcStep = 2f;
+
+    /// How much longer than flat u's shaft must fly to reach t over the ground between; 0 if no arc of his weapon does.
+    float Loft(Unit u, Unit t)
+    {
+        var kind = Look.GripOf(u.Type.Look.Weapon);
+        float time = Vector2.Distance(u.Pos, t.Pos) / ProjectileSpeed(kind, u.Type.Look.Weapon);
+        float from = Terrain.Height(u.Pos) + (u.Mounted ? 2.2f : 1.5f) + u.Deck, land = Terrain.Height(t.Pos) + (t.Mounted ? 1.5f : 1.0f) + t.Altitude;
+        foreach (float loft in kind == Grip.Bow ? Lofts : Flat)
+            if (ArcClear(u.Pos, from, t.Pos, land, time * loft)) return loft;
+        return 0;
+    }
+
+    /// Does a shaft thrown from `a` at height `from`, landing at `b` at height `land` after `time`, miss the ground on its way?
+    bool ArcClear(Vector2 a, float from, Vector2 b, float land, float time)
+    {
+        float d = Vector2.Distance(a, b);
+        for (float x = ArcStep; x < d - ArcStep / 2; x += ArcStep)
+        {
+            float k = x / d;
+            if (MathHelper.Lerp(from, land, k) + 0.5f * Gravity * time * time * k * (1 - k) < Terrain.Height(Vector2.Lerp(a, b, k)) + ArcClearance) return false;
+        }
+        return true;
     }
 
     /// What a shaft at him is worth: how near, how open, how much of him it would take.

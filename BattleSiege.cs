@@ -272,7 +272,7 @@ public sealed partial class Battle
             {
                 if (!u.Active || u.Team == tw.Owner) continue;
                 float d2 = Vector2.DistanceSquared(u.Pos, tw.Pos);
-                if (d2 < best) { best = d2; target = u; }
+                if (d2 < best && ArcClear(tw.Pos, Terrain.BaseHeight(tw.Pos) + TowerTop(w), u.Pos, Terrain.Height(u.Pos) + 1.2f, MathF.Sqrt(d2) / 28f)) { best = d2; target = u; }
             }
             if (target == null) continue;
             var shooter = tw.Owner == 1 ? EnemyCaptain : Player;

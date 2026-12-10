@@ -1108,11 +1108,13 @@ public partial class Battle
         u.SidearmUntil = 0; // he looses: the bow is back in his hand
             u.PullHeld = -1;
         }
-        Shoot(u, t);
+        float loft = Loft(u, t); // he moved, or his mark did, while the string came back
+        if (loft == 0) { u.ShotAt = null; return false; }
+        Shoot(u, t, loft);
         return true;
     }
 
-    void Shoot(Unit u, Unit t)
+    void Shoot(Unit u, Unit t, float loft)
     {
         if (u.Squad != null) u.Squad.LoosedAt = Time;
         if (!warnedHorseBows && u.Mounted && u.Team == 1 && t.Squad is { Cavalry: false }) { warnedHorseBows = true; Log("Horse bows! Foot will never catch them: form a shield wall, or send your horse."); }
@@ -1124,7 +1126,7 @@ public partial class Battle
             under.FireFrom = u.Pos;
         }
         float spread = (u.Squad?.Company?.Has("Sharpshooter") == true ? 0.65f : 1) * MathF.Max(0.2f, 1 + u.Mods.Spread); // steady aim
-        Loose(u, t.Pos, t, u.Type.Damage, spread);
+        Loose(u, t.Pos, t, u.Type.Damage, spread, loft);
     }
 
     /// Manual 3D aimed shot (player): launches directly along camera yaw and elevation angle with real ballistic drop.
@@ -1151,7 +1153,7 @@ public partial class Battle
     }
 
     /// An arrow from u at a point (leading the target t if there is one), scattered by distance, tier skill and `spread`.
-    void Loose(Unit u, Vector2 at, Unit? t, float damage, float spread)
+    void Loose(Unit u, Vector2 at, Unit? t, float damage, float spread, float loft = 1)
     {
         u.Ammo--;
         if (u.Squad != null && Time - u.Squad.LooseAt > 2.5f) Sound(Cue.Volley, Vector2.Lerp(u.Pos, at, 0.5f)); // a volley whistles overhead
@@ -1160,7 +1162,7 @@ public partial class Battle
         Sound(LooseCue(u.Type.Look.Weapon, kind), u.Pos, priority: u.IsPlayer);
         u.Action = UnitAction.Recover; // shows the release pose
         u.ActionTimer = 0.25f;
-        float spd = ProjectileSpeed(kind, u.Type.Look.Weapon);
+        float spd = ProjectileSpeed(kind, u.Type.Look.Weapon) / loft; // over the ground, a lofted shaft is slower
         float tierSpread = u.Type.Tier switch { <= 1 => 1.65f, 2 => 1.35f, 3 => 1.10f, 4 => 0.90f, _ => 0.72f };
         float d = Vector2.Distance(u.Pos, at);
         var aim = at + (t?.Vel ?? Vector2.Zero) * (d / spd); // lead the target
