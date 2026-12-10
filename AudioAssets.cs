@@ -335,16 +335,27 @@ public sealed class OggMusicStream : IDisposable
     {
         finished = false;
         int activeReaders = 0, endedReaders = 0;
+        float makeup = Asset.MultiStem ? StemMakeup(stemGains) : 1f;
         for (int s = 0; s < 4; s++)
         {
             var vr = readers[s];
             if (vr == null) continue;
             activeReaders++;
-            float gain = Asset.Gain * (Asset.MultiStem ? (s < stemGains.Length ? stemGains[s] : 0f) : 1f);
+            float gain = Asset.Gain * makeup * (Asset.MultiStem ? (s < stemGains.Length ? stemGains[s] : 0f) : 1f);
             bool eof = ReadStem(vr, dstStereo, frames, outRate, gain, loop);
             if (eof) endedReaders++;
         }
         if (!loop && activeReaders > 0 && endedReaders == activeReaders) finished = true;
+    }
+
+    /// The suites are mastered with all four stems playing (about -17 dB); with only the calm stems up they fell 7-9 dB
+    /// under the map's music and were lost under the field. Lift the stems that play toward the full mix's level (at most
+    /// 2x; the streamer's soft limiter catches the peaks).
+    public static float StemMakeup(ReadOnlySpan<float> stems)
+    {
+        float power = 0;
+        for (int s = 0; s < 4 && s < stems.Length; s++) power += stems[s] * stems[s];
+        return Math.Clamp(MathF.Sqrt(4f / MathF.Max(power, 0.25f)), 1f, 2f);
     }
 
     bool ReadStem(VorbisReader vr, float[] dstStereo, int frames, int outRate, float gain, bool loop)

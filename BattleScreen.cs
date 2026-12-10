@@ -736,6 +736,17 @@ sealed partial class BattleScreen
     float pulseTimer;
     bool wasSpanning;
 
+    /// Water within earshot of the camera's ground point (a few points round it), for the river bed.
+    bool NearWater(Vector2 ear)
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            float a = i * MathF.Tau / 6;
+            if (battle.Terrain.WaterDepth(ear + new Vector2(MathF.Cos(a), MathF.Sin(a)) * 25f) > 0.01f) return true;
+        }
+        return false;
+    }
+
     /// Ambient beds and music: galloping and melee din by how much is near the camera; 4-stem adaptive battle suites and outcome scores.
     void Soundscape()
     {
@@ -764,7 +775,7 @@ sealed partial class BattleScreen
         }
         var ear = new Vector2(focusPoint.X, focusPoint.Z);
         float range = 25 + 30 * blend;
-        int horses = 0, fighting = 0, field = 0, marching = 0, men = 0;
+        int horses = 0, fighting = 0, field = 0, marching = 0, men = 0, nearMen = 0;
         float closestEnemyDist = float.MaxValue;
         bool foeUndead = false, foeWild = false;
         foreach (var u in battle.Units)
@@ -778,18 +789,35 @@ sealed partial class BattleScreen
             men++;
             closestEnemyDist = MathF.Min(closestEnemyDist, u.EnemyDist);
             if (u.EnemyDist < 4) field++; // men in contact anywhere: the roar of the whole battle
-            if (Vector2.DistanceSquared(u.Pos, ear) > range * range) continue;
+            float d2 = Vector2.DistanceSquared(u.Pos, ear);
+            if (d2 < 70 * 70) nearMen++;
+            if (d2 > range * range) continue;
             if (u.Mounted && MathF.Abs(u.Speed) > 5) horses++;
             else if (!u.Mounted && MathF.Abs(u.Speed) > 0.8f && u.EnemyDist > 4) marching++;
             if (u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover && u.Type.Ammo == 0) fighting++;
         }
-        bool quiet = paused || menuOpen || deploying;
+        bool hushed = paused || menuOpen; // a pause holds the field's air but stills the fight
         float hush = 1 - 0.6f * MathF.Max(BeatAmount, Sky.OmenDark); // a beat or a gathering working quiets the field
-        audio.Beds(0.7f * (1 - Sky.OmenDark * 0.8f), quiet ? 0 : MathF.Min(1, horses / 5f) * hush, quiet ? 0 : MathF.Min(1, fighting / 14f) * hush,
-            quiet ? 0 : MathF.Min(1, MathF.Sqrt(field / 600f)) * hush, quiet ? 0 : MathF.Min(1, marching / 30f) * hush, battle.Weather.Snow ? 0 : battle.Weather.Rain);
-        if (battle.Weather.Snow) audio.SetBed(Bed.Blizzard, 0.65f);
-        if (battle.Terrain.WaterDepth(ear) > 0.01f) audio.SetBed(Bed.River, 0.55f);
-        if (battle.Terrain.GroundAt(ear) is GroundKind.Wood or GroundKind.DenseWood) audio.SetBed(Bed.Forest, 0.5f);
+        float fight = hushed ? 0 : MathF.Min(1, fighting / 10f) * hush;
+        float roar = hushed ? 0 : MathF.Min(1, MathF.Sqrt(field / 300f)) * hush;
+        bool snow = battle.Weather.Snow;
+        // The field's own air, there from the first moment of deployment: wind, and by day birds, by night crickets,
+        // both driven off as the fighting grows.
+        float calm = 1 - MathF.Min(1, MathF.Max(fight, MathF.Max(roar * 1.5f, audio.DistantBattle)));
+        audio.Beds(0.55f + 0.35f * (1 - Sky.OmenDark * 0.8f) * (1 - fight * 0.5f),
+            hushed ? 0 : MathF.Min(1, horses / 4f) * hush, fight,
+            roar, hushed ? 0 : MathF.Min(1, marching / 20f) * hush, snow ? 0 : battle.Weather.Rain);
+        if (!snow && battle.Weather.Rain < 0.4f)
+        {
+            audio.SetBed(Bed.Birds, (1 - Sky.Night) * calm * 0.7f);
+            audio.SetBed(Bed.Crickets, Sky.Night * calm * 0.8f);
+        }
+        // The army: men standing to, harness, horses, a cough and a word, by how many stand near.
+        audio.SetBed(Bed.Host, MathF.Min(1, MathF.Sqrt(nearMen / 160f)) * (1 - fight * 0.6f));
+        audio.SetBed(Bed.FarBattle, hushed ? 0 : MathF.Max(audio.DistantBattle, roar * 0.5f) * hush);
+        if (snow) audio.SetBed(Bed.Blizzard, 0.65f);
+        if (battle.Terrain.WaterDepth(ear) > 0.01f || NearWater(ear)) audio.SetBed(Bed.River, 0.55f);
+        if (battle.Terrain.GroundAt(ear) is GroundKind.Wood or GroundKind.DenseWood) audio.SetBed(Bed.Forest, 0.7f);
         if (Sky.OmenDark > 0.05f) audio.SetBed(Bed.OmenDrone, Sky.OmenDark);
 
         string suiteId = battle.Options.Duel ? "battle_duel"
@@ -805,9 +833,10 @@ sealed partial class BattleScreen
         {
             int totalUnits = battle.Units.Count;
             float casualtyRatio = totalUnits == 0 ? 0f : (totalUnits - men) / (float)totalUnits;
-            s0 = 0.9f;
-            s1 = Math.Clamp(battle.Arrows.Count > 0 || closestEnemyDist < 65f ? 0.35f + 0.65f * MathF.Min(1f, field / 40f + battle.Arrows.Count / 12f) : 0f, 0f, 1f);
-            s2 = men == 0 ? 0f : Math.Clamp(3f * field / men, 0f, 1f);
+            s0 = 1f;
+            // The pulse is in from the advance; the melee stem comes in with the first blows, not at a third of the field.
+            s1 = Math.Clamp(battle.Arrows.Count > 0 || closestEnemyDist < 90f ? 0.5f + 0.5f * MathF.Min(1f, field / 30f + battle.Arrows.Count / 10f) : 0.3f, 0f, 1f);
+            s2 = men == 0 || field < 6 ? 0f : Math.Clamp(0.45f + 4f * field / men, 0f, 1f);
             s3 = battle.ClashOn || battle.BrokeThrough || Sky.OmenDark > 0.2f || battle.Wall is { AnyGateOpen: true }
                 ? 1f
                 : Math.Clamp((casualtyRatio - 0.32f) * 2.5f, 0f, 1f);
