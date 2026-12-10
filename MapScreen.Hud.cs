@@ -245,7 +245,7 @@ partial class MapScreen
         for (int si = 0; si < settlements.Count; si++)
         {
             var v = settlements[si];
-            if (v.ThreatUntil <= C.S.Hours || Vector2.DistanceSquared(v.Pos, focus) > cullR2) continue;
+            if (v.ThreatUntil <= C.S.Hours && v.Raider < 0 || Vector2.DistanceSquared(v.Pos, focus) > cullR2) continue;
             for (int i = 0; i < 6; i++)
             {
                 float ph = (time * 0.25f + i / 6f) % 1;
@@ -369,6 +369,16 @@ partial class MapScreen
         {
             if (v.Raider < 0) continue;
             bool mine = C.Concerns(v);
+            // Flames among the roofs and a black pall over them.
+            for (int i = 0; i < 16; i++)
+            {
+                float ph = (time * (i < 9 ? 1.7f : 0.3f) + i * 0.37f) % 1;
+                var off = new Vector2(MathF.Sin(i * 2.4f), MathF.Cos(i * 1.7f)) * (1.5f + i % 3);
+                if (Screen(G(v.Pos + off + new Vector2(ph * (i < 9 ? 0.3f : 3), 0), 1 + ph * (i < 9 ? 3 : 22))) is not Vector2 f) continue;
+                int d = Math.Max(2, ui.U((i < 9 ? 7 * (1 - ph) : 6 + ph * 14) * 110 / MathF.Max(40, zoom)));
+                var col = i < 9 ? Color.Lerp(new Color(255, 214, 90), new Color(200, 54, 20), ph) * (1 - ph * 0.4f) : new Color(44, 38, 36) * (0.8f * (1 - ph));
+                ui.Disc(new Vector2(f.X, f.Y), d / 2 + 1, col);
+            }
             if (Screen(G(v.Pos, 16)) is not Vector2 sp) continue;
             var view = gd.Viewport;
             string label = $"{v.Name.ToUpperInvariant()} BURNING {C.HoursToBurn(v)}H";

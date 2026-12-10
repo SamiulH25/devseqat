@@ -1379,6 +1379,16 @@ sealed partial class MapScreen
                 panel = PanelKind.None; follow = false; zoom = 22; pitch = 0.7f;
                 focus = C.Map.Sites.Where(x => x.Kind == "inn").OrderBy(x => Vector2.Distance(x.Pos, C.Player.Pos)).First().Pos;
                 break;
+            case "raid": // a village being sacked, its cry over it (Raids.cs)
+            {
+                var town = C.S.Settlements.Where(s => s.Kind == SettlementKind.Village).OrderBy(s => Vector2.Distance(s.Pos, C.Player.Pos)).First();
+                var band = C.S.Parties.First(p => Campaign.RegularBand(p));
+                C.S.Hours = Math.Floor(C.S.Hours / 24) * 24 + 12;
+                band.Pos = town.Pos + new Vector2(3, 2);
+                (town.Raider, town.RaidSince, town.RaidedAt) = (band.Id, (float)C.S.Hours - 5, (float)C.S.Hours - 5);
+                panel = PanelKind.None; follow = false; zoom = 110; pitch = 0.95f; focus = town.Pos;
+                break;
+            }
             case "near": // the camera as close as it comes, on your company (docs/pre-demo/WORLD_SCALE.md WS5)
                 panel = PanelKind.None; follow = false; zoom = C.Map.CloseZoom; pitch = 0.7f; focus = C.Player.Pos;
                 break;
