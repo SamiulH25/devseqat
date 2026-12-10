@@ -438,6 +438,9 @@ public partial class Battle
     /// longbow arrows killed a warhorse, and its rider was shot on foot).
     internal const float HorseArrow = 0.5f;
 
+    /// What of a shaft reaches the horse: less through barding, which a piercing point half ignores.
+    static float HorseShaft(Unit rider, Unit shooter) => HorseArrow * (1 - Armour.BardingStop(rider.Horse!.Barding) * (1 - shooter.Type.Pierce * 0.5f));
+
     enum Side { Front, Flank, Rear }
     /// A blow from a man of a broken company (a crowd, not a line) does this much.
     const float BrokenBlow = 0.8f;
@@ -539,7 +542,12 @@ public partial class Battle
         if (!t.HasShield || t.ShieldMaxHp <= 0f) return false;
         float mult = 1f;
         if (ranged)
-            mult = Look.GripOf(a.Type.Look.Weapon) == Grip.Crossbow ? 1.15f : 0.55f;
+            mult = Look.GripOf(a.Type.Look.Weapon) switch
+            {
+                Grip.Crossbow => 1.15f,
+                Grip.Thrown when !Throws(a, "burns") && !Throws(a, "snares") => 1.3f, // a javelin drags a shield down
+                _ => 0.55f,
+            };
         else
         {
             if (IsCrushWeapon(a)) mult *= 1.85f;
@@ -586,7 +594,7 @@ public partial class Battle
         if (t.Mounted && (region == HitRegion.Horse || region == null && !directRider && (!ranged && t.Horse!.Deck > 0 // nobody on foot reaches a driver that high: the beast takes the blow
             || rng.NextSingle() < (ranged ? 0.55f : a.Type.Class == UnitClass.Skirmisher ? 0.55f : 0.18f))))
         {
-            HitHorse(t, dmg * a.Type.VsMounted * (a.Squad?.Company?.VsMounted ?? 1) * (ranged ? HorseArrow : 1), a); // a horse carries many arrows before it falls
+            HitHorse(t, dmg * a.Type.VsMounted * (a.Squad?.Company?.VsMounted ?? 1) * (ranged ? HorseShaft(t, a) : 1), a); // a horse carries many arrows before it falls
             return false;
         }
 
@@ -1226,7 +1234,7 @@ public partial class Battle
         float dmg = p.Damage * (Creature(t.Type) ? 1 : ArrowForce);
         if (part == HitRegion.Horse)
         {
-            HitHorse(t, dmg * p.Shooter.Type.VsMounted * (p.Shooter.Squad?.Company?.VsMounted ?? 1f) * HorseArrow, p.Shooter);
+            HitHorse(t, dmg * p.Shooter.Type.VsMounted * (p.Shooter.Squad?.Company?.VsMounted ?? 1f) * HorseShaft(t, p.Shooter), p.Shooter);
             return;
         }
         bool plunge = Vector2.DistanceSquared(p.Shooter.Pos, at) > Plunging * Plunging * p.Shooter.Type.Range * p.Shooter.Type.Range;

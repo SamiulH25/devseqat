@@ -36,6 +36,31 @@ public static partial class SelfTest
         }
         Check(down >= 15, $"40 longbows drop men of an advancing company before contact ({down} over three fields of 60)");
 
+        // Barding turns part of a shaft, and a javelin tears at a shield far more than an arrow does.
+        b = Battle.Empty(7);
+        var archer = ArcheryCompany(b, 0, "longbowmen", 1, 0, 0, 1).Units[0];
+        var barded = Troops.All.First(t => t.Mount is { } m && Armour.BardingStop(m.Barding) >= 0.5f);
+        var bare = Troops.All.First(t => t.Mount is { } m && !m.Beast && Armour.BardingStop(m.Barding) == 0);
+        float Shaft(UnitType rider)
+        {
+            var r = ArcheryCompany(b, 1, rider.Id, 1, 0, 20, 1).Units[0];
+            float had = r.HorseHp;
+            b.Hit(archer, r, archer.Type.Damage, true, region: HitRegion.Horse);
+            return had - r.HorseHp;
+        }
+        float onBarding = Shaft(barded), onHide = Shaft(bare);
+        Check(onBarding < onHide * 0.7f, $"barding turns part of an arrow ({onBarding:0} on {barded.Id}, {onHide:0} on {bare.Id})");
+
+        float Dent(string thrower)
+        {
+            var from = ArcheryCompany(b, 0, thrower, 1, 4, 0, 1).Units[0];
+            var man = ArcheryCompany(b, 1, "manor_foot", 1, 4, 20, 1).Units[0];
+            float had = man.ShieldHp;
+            b.Hit(from, man, 30, true, region: HitRegion.Shield);
+            return had - man.ShieldHp;
+        }
+        Check(Dent("sun_javelins") > Dent("longbowmen") * 1.8f, "a javelin wrecks a shield faster than an arrow");
+
         // With the lines locked, trained bows go on shooting the men behind those fighting.
         b = Battle.Empty(5);
         var line = ArcheryCompany(b, 0, "manor_foot", 40, 0, -2, 10);

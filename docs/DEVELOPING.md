@@ -271,7 +271,8 @@ Otherwise:
 `Hit(attacker, target, dmg, ranged, lance)`. `Hit`, in order:
 
 1. Enemy blows are scaled by `Options.EnemyDamage`. Archers shooting up at a wall lose 40%.
-2. A mounted target: arrows and skirmishers hit the horse 55% of the time, others 18% -> `HitHorse`.
+2. A mounted target: arrows and skirmishers hit the horse 55% of the time, others 18% -> `HitHorse`. A shaft on the horse does
+   `HorseArrow` of its damage, less what the barding stops (`Armour.BardingStop`, half ignored by a full-pierce point).
 3. Side of the hit: `SideOf` gives Front, Flank or Rear (a man fighting someone else sees a second foe as front only within
    about 40 degrees; not for beasts). A square has no flank. Loose ranks let 30% of arrows through.
 4. **You, blocking:** a block in the mirrored direction within `ParryWindow` (0.35 s) is a parry (attacker staggers). Without a

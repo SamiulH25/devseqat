@@ -63,7 +63,7 @@ public partial class Battle
         float worth = 1 / (1 + d / 25); // a near mark is seldom missed
         bool open = !t.HasShield || SideOf(u, t) != Side.Front;
         worth *= open ? 1.8f : t.Squad?.Formation == Formation.ShieldWall ? 0.4f : 1;
-        float bite = CoatSoak(t.Type.Torso.Coat, BlowKind.Pierce, u.Type.Damage, t.Type.Torso.Armor, u.Type.Pierce);
+        float bite = CoatSoak(t.Type.Torso.Coat, u.Type.Hits, u.Type.Damage * ArrowForce, t.Type.Torso.Armor + (t.Mods.Armour + t.Mods.ArrowArmour), u.Type.Pierce);
         worth *= 0.4f + MathF.Min(1, 2 * bite / MathF.Max(1, t.Hp)); // thin armour, or already hurt
         if (t.Routing) worth *= 0.25f;
         else if (t.Squad is { Order: Order.Charge } && d < 30) worth *= 1.3f; // coming at us

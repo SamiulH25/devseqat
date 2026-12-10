@@ -52,6 +52,16 @@ public static class Armour
 
     public static float Stop(CoatKind coat, BlowKind blow) => Stops[(int)coat, (int)blow];
 
+    /// Share of a shaft's force a horse's barding stops (Data/troops.json mount `barding`): cloth drags at it, mail and
+    /// lames turn much of it, scale half. Beasts' hides and bare saddles stop nothing.
+    public static float BardingStop(string barding) => barding switch
+    {
+        "scalebarding" or "gildedcaparison" => 0.5f,
+        "mailbarding" or "lamellarbarding" => 0.35f,
+        "caparison" or "halfbarding" or "furbarding" or "partibarding" or "crossbarding" or "chequybarding" => 0.2f,
+        _ => 0,
+    };
+
     /// How much of a man each region is (head, torso, arms, legs), and what a wound there is worth beside one to the body.
     public static float Share(HitRegion r) => r switch { HitRegion.Head => 0.2f, HitRegion.Arm => 0.2f, HitRegion.Leg => 0.15f, _ => 0.45f };
     public static float Wound(HitRegion r) => r switch { HitRegion.Head => 1.3f, HitRegion.Arm => 0.75f, HitRegion.Leg => 0.8f, _ => 1 };

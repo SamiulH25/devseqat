@@ -940,6 +940,7 @@
       "windup": 0.45,
       "recover": 0.8,
       "vsMounted": 1.8,
+      "pierce": 0.25,
       "range": 26,
       "ammo": 6,
       "parry": 0.8
@@ -2416,7 +2417,7 @@
       "reach": 1.7,
       "windup": 0.4,
       "recover": 0.48,
-      "pierce": 0.15,
+      "pierce": 0.2,
       "range": 22,
       "reload": 0.95,
       "ammo": 8,
