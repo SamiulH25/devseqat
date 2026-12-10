@@ -26,6 +26,8 @@ public sealed class SealedLegend
     public int Palette = 2, Arms, Days, Battles, Kills;
     public Vector2 AnchorPos;
     public BannerDesign? Design;
+    /// The banner's own colours as the captain bore them (`Style.BannerOf`); -1 in legends sealed before they were kept.
+    public int BannerPalette = -1, BannerField = -1, BannerTrim = -1;
     public Face? Portrait;
     public LegendGear? Relic;
     public List<LegendVerse> Verses = new();
@@ -33,6 +35,11 @@ public sealed class SealedLegend
     public DateTime SealedAt;
 
     public string FullName => Epithet != "" ? $"{CaptainName} {Epithet}" : CaptainName;
+
+    /// The banner as it was sealed: the design on the captain's own colours (older legends: on the realm's).
+    public Heraldry Banner() => BannerPalette >= 0
+        ? Style.BannerOf(BannerPalette, Arms, BannerField, BannerTrim) with { Design = Design }
+        : Style.Sides[Math.Clamp(Palette, 0, Style.Sides.Length - 1)] with { Charge = Arms >= 0 ? (Emblem)Math.Clamp(Arms, 0, Style.EmblemCount - 1) : Style.Sides[Math.Clamp(Palette, 0, Style.Sides.Length - 1)].Charge, Design = Design };
 }
 
 /// Definition of a Legend Verse and its shadowed "unwritten" prompt.
@@ -214,7 +221,8 @@ public sealed partial class Campaign
             Rank = LegendRank,
             Palette = pal,
             Arms = Captain.Arms,
-            Design = PlayerBanner().Design,
+            Design = BannerDesign.From(PlayerBanner()),
+            BannerPalette = PlayerPalette, BannerField = Captain.BannerField, BannerTrim = Captain.BannerTrim,
             Days = Day,
             Battles = S.Tally.GetValueOrDefault("battles", Player.Companies.Sum(c => c.Battles)),
             Kills = Player.Companies.Sum(c => c.Kills),

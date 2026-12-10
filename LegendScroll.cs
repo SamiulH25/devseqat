@@ -18,8 +18,7 @@ static class LegendScroll
         int Days,
         int Battles,
         int Kills,
-        int Palette,
-        int Arms,
+        Heraldry Banner,
         Face? Portrait,
         IReadOnlyList<LegendVerse> Verses,
         IReadOnlyList<VerseDef>? Unwritten,
@@ -64,7 +63,7 @@ static class LegendScroll
                 ui.Rect(new Rectangle(pBox.X - ui.U(2), pBox.Y - ui.U(2), pBox.Width + ui.U(4), pBox.Height + ui.U(4)), Kit.GiltDark);
                 ui.FaceHead(d.Portrait, pBox);
             }
-            var colours = Style.Sides[Math.Clamp(d.Palette, 0, Style.Sides.Length - 1)] with { Charge = (Emblem)Math.Clamp(d.Arms, 0, 8) };
+            var colours = d.Banner;
             int midY = y + ps / 2;
             var shBox = new Rectangle(x + cw - ui.U(40), midY - ui.U(22), ui.U(36), ui.U(44));
             ui.Shield(shBox, colours);

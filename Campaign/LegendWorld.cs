@@ -29,7 +29,7 @@ public sealed partial class Campaign
             Id = l.Id, CaptainName = l.CaptainName, Epithet = l.Epithet, CompanyName = l.CompanyName,
             Homeland = l.Homeland, Fate = l.Fate, Rank = l.Rank, Palette = l.Palette, Arms = l.Arms,
             Days = l.Days, Battles = l.Battles, Kills = l.Kills, AnchorPlace = l.AnchorPlace, AnchorPos = l.AnchorPos,
-            Portrait = l.Portrait,
+            Portrait = l.Portrait, Design = l.Design, BannerPalette = l.BannerPalette, BannerField = l.BannerField, BannerTrim = l.BannerTrim,
             Relic = l.Relic == null ? null : new LegendGear { Def = l.Relic.Def, Name = l.Relic.Name, From = l.Relic.From, Quality = l.Relic.Quality, Marks = new(l.Relic.Marks) },
             Verses = l.Verses.Select(v => new LegendVerse
             {

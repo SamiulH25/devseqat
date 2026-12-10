@@ -40,9 +40,15 @@ public static class LegendArchive
         File.Move(tmp, FilePath, overwrite: true);
     }
 
+    /// True while the game itself runs (set by `ScreenHost`). Headless runs (self-test, --balance, --pacing...) play bot captains
+    /// to the end: they write here only into a saves folder of their own (`IRONFIELD_SAVES`), never the player's archive.
+    public static bool Live;
+    static bool Writable => Live || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("IRONFIELD_SAVES"));
+
     /// Seal a Legend into the archive (replacing any prior entry with the same Id).
     public static void Add(SealedLegend legend)
     {
+        if (!Writable) return;
         var list = Load();
         list.RemoveAll(l => l.Id == legend.Id);
         list.Insert(0, legend);

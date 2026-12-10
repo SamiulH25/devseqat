@@ -99,6 +99,7 @@ sealed partial class ScreenHost : Game
 
     public ScreenHost()
     {
+        LegendArchive.Live = true;
         var s = Settings.Current;
         var (winW, winH) = WindowSize(s);
         if (Environment.GetEnvironmentVariable("IRONFIELD_RES") is { Length: > 0 } resEnv)
@@ -755,6 +756,7 @@ sealed partial class ScreenHost : Game
         switch (legendShot++)
         {
             case 0:
+                c.Captain.Design = BannerPresets.Draw(4242, true);
                 c.RecordVerse("first_blood", "Ashby Ford", c.Player.Pos, "Won a notable victory at Ashby Ford against the Red Lances.");
                 c.RecordVerse("apex_slayer", "The Highlands", c.Player.Pos + new Vector2(10, 4), "Slew the legendary Ash-Wing in the Highlands.");
                 c.RecordVerse("wall_breaker", "Lowmoor", c.Player.Pos + new Vector2(-8, 6), "Stormed the walls of Lowmoor and broke the garrison.");

@@ -57,8 +57,7 @@ sealed class LegendScreen
             bool on = i == selected, hover = ui.Hover(row);
             ui.Rect(row, on ? Kit.Mul(Kit.Gilt, 0.25f) : hover ? Color.White * 0.06f : Color.Black * 0.3f);
             ui.Frame(row, on ? Kit.Gilt : Style.PanelEdge, ui.U(on ? 2 : 1));
-            var colours = Style.Sides[Math.Clamp(leg.Palette, 0, Style.Sides.Length - 1)] with { Charge = (Emblem)Math.Clamp(leg.Arms, 0, 8) };
-            ui.Shield(new Rectangle(row.X + ui.U(6), row.Y + ui.U(6), ui.U(30), ui.U(38)), colours);
+            ui.Shield(new Rectangle(row.X + ui.U(6), row.Y + ui.U(6), ui.U(30), ui.U(38)), leg.Banner());
             int tx = row.X + ui.U(44), tw = row.Right - tx - ui.U(8);
             ui.TextFit(leg.FullName.ToUpperInvariant(), tx, row.Y + ui.U(6), tw, on ? Kit.Gilt : Style.Text, 1);
             ui.TextFit($"{LegendScroll.FateBadge(leg.Fate)}  ·  {leg.Verses.Count}V", tx, row.Y + ui.U(19), tw, Style.Dim, 1);
@@ -71,7 +70,7 @@ sealed class LegendScreen
         float open = Ui.Instant ? 1 : Ease.Out(Math.Clamp((Ui.Now - openedAt) / 0.45f, 0, 1));
         var data = new LegendScroll.Data(
             cur.FullName, cur.Rank, cur.CompanyName, cur.Homeland, cur.Fate,
-            cur.Days, cur.Battles, cur.Kills, cur.Palette, cur.Arms, cur.Portrait,
+            cur.Days, cur.Battles, cur.Kills, cur.Banner(), cur.Portrait,
             cur.Verses, null, cur.Relic
         );
         LegendScroll.Draw(ui, right, data, open, ref scrollOffset, wheel);

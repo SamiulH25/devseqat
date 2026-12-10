@@ -29,8 +29,7 @@ partial class MapScreen
             Days: C.Day,
             Battles: C.S.Tally.GetValueOrDefault("battles", C.Player.Companies.Sum(c => c.Battles)),
             Kills: C.Player.Companies.Sum(c => c.Kills),
-            Palette: C.PlayerPalette,
-            Arms: C.Captain.Arms,
+            Banner: C.PlayerBanner(),
             Portrait: PortraitPainter.Of(C, C.Me),
             Verses: C.S.Verses,
             Unwritten: C.UnwrittenVerses(3),
@@ -93,8 +92,7 @@ partial class MapScreen
                 ui.Rect(new Rectangle(fb.X - ui.U(2), fb.Y - ui.U(2), fb.Width + ui.U(4), fb.Height + ui.U(4)), Kit.GiltDark);
                 ui.FaceHead(leg.Portrait, fb);
             }
-            var colours = Style.Sides[Math.Clamp(leg.Palette, 0, Style.Sides.Length - 1)] with { Charge = (Emblem)Math.Clamp(leg.Arms, 0, 8), Design = leg.Design };
-            ui.Shield(new Rectangle(pic.Right - ui.U(46), pic.Center.Y - ui.U(22), ui.U(36), ui.U(44)), colours);
+            ui.Shield(new Rectangle(pic.Right - ui.U(46), pic.Center.Y - ui.U(22), ui.U(36), ui.U(44)), leg.Banner());
         }
         y = pic.Bottom + ui.U(10);
         string title = site.Name.ToUpperInvariant();
