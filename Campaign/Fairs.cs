@@ -208,7 +208,7 @@ public sealed partial class Campaign
             + Skill("Scouting") / 200f
             + (HasCompanion("Scout") ? 0.15f : 0f)
             + (Night ? 0.15f : 0f)
-            + (Captain.Origin is "outlaw" or "poacher" or "deserter" ? 0.12f : 0f)
+            + Gift("stealth")
             + (Factions.PeopleOf(s.Culture) is "league" ? 0.08f : 0f);
 
         if (Captain.Contract >= 0 && FactionsAtWar(Captain.Contract, s.Faction))

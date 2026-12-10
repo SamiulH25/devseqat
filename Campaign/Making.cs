@@ -30,8 +30,7 @@ public sealed partial class Campaign
                             l.Opinion[S.CaptainChar] = Math.Clamp(l.Opinion.GetValueOrDefault(S.CaptainChar) + n, -100, 100);
                         break;
                     case "men":
-                        var (troop, cnt) = Origins.ResolveFollowers(a[0], (int)n, homeland, m.FreeStart);
-                        FollowedYou(troop, cnt, home);
+                        FollowedYou(a[0], (int)n, home);
                         break;
                     case "buff": // a boon of your old life, laid on the map (0 days: the whole campaign)
                         AddBuff(a[0], n <= 0 ? LastingDays : n);
@@ -44,10 +43,13 @@ public sealed partial class Campaign
         }
     }
 
+    /// What your birth and past give you for the whole campaign (Data/origins.json `gifts`; 0 = nothing).
+    public float Gift(string key) => Origins.Gift(Captain, key);
+
     /// Men from the captain's past: into a company of theirs already in the party, else a company of their own.
     void FollowedYou(string troop, int men, Settlement home)
     {
-        if (men <= 0 || troop == "brevon_fyrd") return;
+        if (men <= 0) return;
         var same = Player.Companies.FirstOrDefault(c => c.Stacks.Any(s => s.Troop == troop));
         if (same != null) { Rules.AddMen(same, troop, men); return; }
         Player.Companies.Add(NewCompany(troop, Rules.TroopRole(troop), men, 0, home));

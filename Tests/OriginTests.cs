@@ -12,23 +12,23 @@ public static partial class SelfTest
         Check(Origins.Births.Concat(Origins.Pasts).Concat(Origins.Roads).All(o => icons.Contains(o.Icon)), "every origin has a known icon");
         Check(Origins.Pasts.All(p => Campaign.Events.Any(e => e.When.Contains("origin:" + p.Id))), "every past has its own story event");
 
-        var m = new CaptainMaking { Name = "TESTA OF THE FORD", Company = "THE TEST BAND", Realm = 2, Birth = "guild", Past = "hedge_knight", Road = "lance", Skin = 3, Hair = 5, Beard = 2, Nose = 2, Scar = 1, Arms = (int)Emblem.Sun };
+        var m = new CaptainMaking { Name = "TESTA OF THE FORD", Company = "THE TEST BAND", Realm = 0, Birth = "highborn", Past = "hedge_knight", Road = "lance", Skin = 3, Hair = 5, Beard = 2, Nose = 2, Scar = 1, Arms = (int)Emblem.Sun };
         var c = Campaign.New(77, m.Realm, m);
         var preview = Origins.Preview(m);
-        Check(c.Me.Name == m.Name && c.Player.Name == m.Company && c.Me.Age == Origins.Age(m) && c.Me.Age == Origins.BaseAge + 5 + 9, "the name, the company's name and the age are the creator's");
+        Check(c.Me.Name == m.Name && c.Player.Name == m.Company && c.Me.Age == Origins.Age(m) && c.Me.Age == Origins.BaseAge + 6 + 9, "the name, the company's name and the age are the creator's");
         Check(Skills.All.All(s => Skills.Level(c.Captain, s.Id) == Skills.Level(preview, s.Id)), "the campaign's skills are the preview's");
-        Check(c.Skill("Riding") == 25 && c.Skill("Stewardship") == 12, "the lance road (Riding 10) and the past (+15) add up");
+        Check(c.Skill("Riding") == 25, "the lance road (Riding 10) and the past (+15) add up");
         Check(c.Has("MountedLord") && c.Captain.BonusPerks.Contains("MountedLord") && Skills.Picks(c.Captain, "Riding") == 1, "the past's perk is free of the branch's marks");
         Check(c.Captain.Kit.Horse == "courser" && c.Owns("courser") && c.Captain.Kit.Weapon == "lance" && c.Owns("lance") && c.Captain.Kit.Side == "arming_sword", "the kit is the road's and the past's");
-        Check(c.S.Gold == Balance.Get().StartGold + 550 && c.Captain.Renown == Balance.Get().StartRenown + 25, "gold and renown are the creator's sums");
-        Check(c.Captain.Homeland == 2 && c.Captain.Contract == -1 && c.Captain.Birth == "guild" && c.Captain.Origin == "hedge_knight", "born in your homeland as an independent free company, and the origin is saved");
+        Check(c.S.Gold == Balance.Get().StartGold + 300 && c.Captain.Renown == Balance.Get().StartRenown + 45, "gold and renown are the creator's sums");
+        Check(c.Captain.Homeland == 0 && c.Captain.Contract == -1 && c.Captain.Birth == "highborn" && c.Captain.Origin == "hedge_knight", "born in your homeland as an independent free company, and the origin is saved");
         int skar = Enumerable.Range(0, Factions.All.Count).First(f => Factions.CultureOf(f) == "northern");
         UnitType Born(int realm) => Rules.CaptainType(Origins.Preview(new CaptainMaking { Realm = realm }));
         Check(Born(skar).Bulk == Troops.SkarBulk && Born(skar).Size > 1 && Born(0).Bulk == 1, "a captain born in the Skarlands is as big as their men");
-        float homeOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction == 2).Average(c.OpinionOfYou);
-        float foreignOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction != 2).Average(c.OpinionOfYou);
+        float homeOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction == 0).Average(c.OpinionOfYou);
+        float foreignOp = c.S.Characters.Where(x => x.Kind == "lord" && !x.Dead && x.Faction != 0).Average(c.OpinionOfYou);
         Check(homeOp > foreignOp + 10, $"homeland lords favour you over foreign lords ({homeOp:0.0} vs {foreignOp:0.0})");
-        var homeVillage = c.S.Settlements.First(s => s.Kind == SettlementKind.Village && s.Faction == 2);
+        var homeVillage = c.S.Settlements.First(s => s.Kind == SettlementKind.Village && s.Faction == 0);
         Check(c.RecruitPriceFactor(homeVillage) < 1f, "homeland villages give a favour discount on recruits");
         var look = Rules.CaptainType(c.Captain).Look;
         Check(look.Visage == m.Visage && Variety.Parts(look.Visage) == (3, 5, 2) && look.NeutralHead, "the face you chose is the face you fight with");
@@ -39,7 +39,7 @@ public static partial class SelfTest
         var manStyle = Variety.Parts(Variety.Visage(Troops.Get("brevon_fyrd").Culture, PortraitPainter.SoldierSeed(42))).Style;
         var manFeat = Variety.DeriveFeatures(PortraitPainter.SoldierSeed(42), manStyle, false, 26);
         Check(manFeat.Cut == manFace.Cut && manFeat.Beard == manFace.Beard && manFeat.Eye == manFace.Eye && manFeat.Brow == manFace.Brow && manFeat.Nose == manFace.Nose && manFeat.Jaw == manFace.Jaw, "3D soldier head features match PortraitPainter.OfMan");
-        Check(c.S.Event == null && c.OriginNote == "Born in the Market, once a Hedge Knight", "no road event after the creator, and the K sheet names the origin");
+        Check(c.S.Event == null && c.OriginNote == "Born in a Lesser House, once a Hedge Knight", "no road event after the creator, and the K sheet names the origin");
         var back = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
         Check(back.Captain.Origin == "hedge_knight" && back.Captain.Visage == m.Visage, "origin and face survive a save");
         var face = PortraitPainter.Of(back, back.Me);
@@ -47,52 +47,67 @@ public static partial class SelfTest
         Check(c.Player.Men == 0 && c.Player.Companies.Count == 0, "creator start without special-unit origins spawns with 0 men and no levies");
         Check(c.Player.Companies.All(co => co.Banner == (int)Emblem.Sun), "your first companies fly your arms");
         // Boons: the birth's and the past's map buffs, for their days; a lasting one never runs out and a renewal never shortens it.
-        Check(c.HasBuff("well_bought") && c.HasBuff("heralds_cry") && MathF.Abs(c.BuffDays("well_bought") - 60) < 0.1f && c.Lasting("heralds_cry"), "the origin's boons are laid for their days");
-        Check(Origins.Boons(m).Count() == 2 && Origins.Describe(Origins.Find("guild")!, 3).Any(l => l.StartsWith("BOON: WELL-BOUGHT HARNESS (60 DAYS)")), "the creator names the boons it lays");
-        Check(back.HasBuff("well_bought"), "boons survive a save");
+        Check(c.HasBuff("house_name") && c.HasBuff("heralds_cry") && c.Lasting("heralds_cry"), "the origin's boons are laid for their days");
+        Check(Origins.Boons(m).Count() == 2 && Origins.Describe(Origins.Find("guild")!).Any(l => l.StartsWith("BOON: WELL-BOUGHT HARNESS (60 DAYS)")), "the creator names the boons it lays");
+        Check(back.HasBuff("house_name"), "boons survive a save");
         Check(new CaptainMaking { Cut = 4, Beard = 1 }.Style == 3 && new CaptainMaking { Cut = 4, Beard = 0 }.Style == 0, "a bald, bearded face is the bald battle head");
         foreach (var road in Origins.Roads)
         {
-            var rc = Campaign.New(79, 0, new CaptainMaking { Road = road.Id });
-            Check(Origins.RoadGives(road.Id).Count >= 2 && rc.CannotUse(Gear.Get(rc.Captain.Kit.Weapon)) == null, $"the {road.Id} road gives skills and kit you can use");
+            int home = Enumerable.Range(0, Factions.All.Count).First(f => Factions.CultureOf(f) == road.People);
+            var rc = Campaign.New(79, home, new CaptainMaking { Realm = home, Road = road.Id });
+            var held = Gear.Get(rc.Captain.Kit.Weapon);
+            Check(Origins.RoadGives(road.Id).Count >= 2 && held.Id == road.Weapon && rc.CannotUse(held) == null, $"the {road.Id} road gives skills and kit you can use");
+            foreach (var id in rc.Captain.Kit.Worn) Check(rc.CannotUse(Gear.Get(id)) == null, $"the {road.Id} road: the captain can use {id}");
         }
+        var pavise = Origins.Preview(new CaptainMaking { Road = "pavise" });
+        Check(Rules.CaptainType(pavise).Look.Shield == Gear.Get("pavise").Look, "a pavise stays up behind the crossbow");
         // Origin events: only yours, and only after the first fortnight.
         Check(Campaign.EventOf("origin_hedge_knight")!.When.Contains("day>=14") && !c.Holds("day>=14"), "the past waits a fortnight");
         c.S.Hours = 15 * 24;
-        Check(c.Holds("day>=14") && c.Holds("origin:hedge_knight") && c.Holds("origin:guild") && !c.Holds("origin:poacher"), "an origin's events come only to its captain");
+        Check(c.Holds("day>=14") && c.Holds("origin:hedge_knight") && c.Holds("origin:highborn") && !c.Holds("origin:poacher"), "an origin's events come only to its captain");
 
-        // A deserter flies their own banner, with spearmen at their back and their homeland's lords cold.
-        var d = new CaptainMaking { Name = "RUNAWAY", Realm = 1, Birth = "camp", Past = "deserter", Road = "sword" };
+        // A deserter flies their own banner, with riders at their back and their homeland's lords cold.
+        var d = new CaptainMaking { Name = "RUNAWAY", Realm = 4, Birth = "felt", Past = "deserter", Road = "sabre" };
         var dc = Campaign.New(78, d.Realm, d);
         Check(dc.Captain.Contract == -1 && dc.Me.Faction == -1, "a deserter starts as a free company");
-        Check(dc.Player.Companies.Count == 1 && dc.Player.Companies[0].Stacks.Any(s => s.Troop == "guild_billmen" && s.Men == 8), "deserter spawns with 8 homeland T2 skirmishers and no levies");
-        var noLevy = Campaign.New(78, 0, new CaptainMaking { Birth = "yeoman", Past = "surgeon", Road = "sword" });
-        Check(noLevy.Player.Men == 0 && !noLevy.Player.Companies.Any(co => co.Stacks.Any(s => s.Troop == "brevon_fyrd")), "creator start never spawns levies");
+        Check(dc.Player.Companies.Count == 1 && dc.Player.Companies[0].Stacks.Any(s => s.Troop == "herd_riders" && s.Men == 4), "a deserter of the tumen brings four riders and no levies");
+        var noLevy = Campaign.New(78, 0, new CaptainMaking { Birth = "highborn", Past = "steward", Road = "sword" });
+        Check(noLevy.Player.Men == 0 && noLevy.Player.Companies.Count == 0, "creator start never spawns levies");
         noLevy.Tick(26);
         Check(noLevy.Player.Men == 0, "lone-captain start does not auto-spawn 30 levies on day 1 midnight");
-
-        // Sellsword spawns 8 Tier 2 homeland infantry for infantry realms and 4 Tier 2 cavalry for cavalry realms (Naryn/steppe).
-        var swBrevon = Campaign.New(80, 0, new CaptainMaking { Realm = 0, Birth = "camp", Past = "sellsword", Road = "sword" });
-        Check(swBrevon.Player.Men == 8 && swBrevon.Player.Companies[0].Stacks.Any(s => s.Troop == "manor_foot" && s.Men == 8), "Brevon sellsword starts with 8 Manor Foot");
-        var swVespra = Campaign.New(81, 1, new CaptainMaking { Realm = 1, Birth = "camp", Past = "sellsword", Road = "sword" });
-        Check(swVespra.Player.Men == 8 && swVespra.Player.Companies[0].Stacks.Any(s => s.Troop == "ward_swordsmen" && s.Men == 8), "Vespra sellsword starts with 8 Ward Swordsmen");
-        var swSkar = Campaign.New(82, 2, new CaptainMaking { Realm = 2, Birth = "camp", Past = "sellsword", Road = "sword" });
-        Check(swSkar.Player.Men == 8 && swSkar.Player.Companies[0].Stacks.Any(s => s.Troop == "axemen" && s.Men == 8), "Skar sellsword starts with 8 Axemen");
-        var swNaryn = Campaign.New(84, 4, new CaptainMaking { Realm = 4, Birth = "camp", Past = "sellsword", Road = "sword" });
-        Check(swNaryn.Player.Men == 4 && swNaryn.Player.Companies[0].Stacks.Any(s => s.Troop == "herd_riders" && s.Men == 4), "Naryn (cavalry origin) sellsword starts with 4 Herd Riders");
-        Check(dc.S.Characters.Where(l => l.Kind == "lord" && !l.Dead && l.Faction == 1).All(l => l.Opinion.GetValueOrDefault(dc.S.CaptainChar) <= -10), "your homeland's lords remember");
+        var homeLords = dc.S.Characters.Where(l => l.Kind == "lord" && !l.Dead && l.Faction == 4).ToList();
+        Check(dc.RecruitPriceFactor(dc.S.Settlements.First(s => s.Faction == 4)) >= 1 && homeLords.Count > 0, "a deserter gets no homeland favour");
         Check(dc.S.Log.Any(e => e.Text.Contains("own banner")), "the log says you fly your own banner");
-        Check(dc.Lasting("camp_born") && dc.Lasting("run_before"), "lasting boons last the whole campaign");
-        dc.AddBuff("camp_born", 2);
+        Check(dc.Lasting("saddle_born") && dc.Lasting("run_before"), "lasting boons last the whole campaign");
+        dc.AddBuff("saddle_born", 2);
         dc.S.Hours += 2000 * 24;
-        Check(dc.HasBuff("camp_born") && dc.ActiveBuffs.Contains("run_before"), "a renewal never shortens a lasting boon, and it is still on years later");
-        Check(Origins.Births.Concat(Origins.Pasts).Count(o => Origins.Boons(o).Any()) >= 15, "most origins lay a boon");
+        Check(dc.HasBuff("saddle_born") && dc.ActiveBuffs.Contains("run_before"), "a renewal never shortens a lasting boon, and it is still on years later");
+        Check(Origins.Births.Concat(Origins.Pasts).All(o => Origins.Boons(o).Any()), "every birth and past lays a boon");
+
+        // Every people's choices are its own, and every one of them starts a campaign.
+        var gifts = new HashSet<string>();
+        for (int r = 0; r < Factions.All.Count; r++)
+        {
+            string people = Factions.CultureOf(r);
+            var births = Origins.BirthsOf(people); var pasts = Origins.PastsOf(people); var roads = Origins.RoadsOf(people);
+            for (int i = 0; i < pasts.Count; i++)
+            {
+                var m1 = new CaptainMaking { Realm = r, Birth = births[i % births.Count].Id, Past = pasts[i].Id, Road = roads[i % roads.Count].Id };
+                var c1 = Campaign.New(100 + r * 10 + i, r, m1);
+                Check(c1.Player.Men == Origins.Men(m1).Sum(x => x.Men), $"{m1.Birth}/{m1.Past}: the men promised follow ({c1.Player.Men})");
+                foreach (var (verb, a) in births[i % births.Count].Effects.Concat(pasts[i].Effects).Select(Origins.Parse))
+                    if (verb is "gear" or "wear") Check(c1.CannotUse(Gear.Get(a[0])) == null, $"{m1.Birth}/{m1.Past}: the captain can use {a[0]}");
+            }
+            gifts.Add(string.Join("|", births.Concat(pasts).SelectMany(o => o.Gifts.Keys).Distinct().OrderBy(k => k)));
+        }
+        Check(gifts.Count == Factions.All.Count, "no two peoples offer the same set of rules");
 
         // Each homeland dresses the captain in its own starting kit, owned and usable, matching the preview.
         var realmKits = new HashSet<string>();
         for (int r = 0; r < Factions.All.Count; r++)
         {
-            var rm = new CaptainMaking { Realm = r, Birth = "camp", Past = "sellsword", Road = "sword" };
+            string folk = Factions.CultureOf(r);
+            var rm = new CaptainMaking { Realm = r, Birth = Origins.BirthsOf(folk)[0].Id, Past = Origins.PastsOf(folk)[0].Id, Road = Origins.RoadsOf(folk)[0].Id };
             var rc = Campaign.New(80 + r, r, rm);
             var rp = Origins.Preview(rm);
             var k = rc.Captain.Kit;
@@ -102,7 +117,7 @@ public static partial class SelfTest
             realmKits.Add($"{k.Body}|{k.Helm}|{k.Shield}|{k.Weapon}|{k.Horse}");
         }
         Check(realmKits.Count == Factions.All.Count, "every realm gives its own distinct starting kit");
-        Check(dc.PlayerPalette == Factions.All[1].Palette && PortraitPainter.Of(d).Palette == Factions.All[1].Palette, "a deserter still wears their homeland's colours");
+        Check(dc.PlayerPalette == Factions.All[4].Palette && PortraitPainter.Of(d).Palette == Factions.All[4].Palette, "a deserter still wears their homeland's colours");
         // The start is a poor man's: no realm's kit is worth more than a few hundred crowns, and none gives a horse.
         for (int r = 0; r < Factions.All.Count; r++)
         {
@@ -111,28 +126,28 @@ public static partial class SelfTest
             Check(horse == "" && worth <= 250, $"realm {r}'s starting kit is plain ({worth} crowns, horse '{horse}')");
         }
 
-        // PF2: Birth, Past and Road act as day-to-day system on-ramps.
-        var cloister = Campaign.New(91, 0, new CaptainMaking { Realm = 0, Birth = "cloister", Past = "pilgrim", Road = "pole" });
-        Check(cloister.Player.Companies.Where(c => Rules.RoleOf(c) == "casters").Sum(c => c.Men) == 1, "a returned pilgrim brings one mage");
-        Check(cloister.CanWork("faith") && cloister.Captain.Road == "pole", "cloister/pilgrim can work Faith camp rites from day 1, and Road is saved");
-        var forge = Campaign.New(92, 0, new CaptainMaking { Realm = 0, Birth = "forge", Past = "sellsword", Road = "sword" });
+        // Birth and past act in day-to-day systems through their gifts.
+        var cloister = Campaign.New(91, 6, new CaptainMaking { Realm = 6, Birth = "cloister", Past = "pilgrim", Road = "staff" });
+        Check(cloister.Player.Companies.Where(c => Rules.RoleOf(c) == "casters").Sum(c => c.Men) == 2, "a returned pilgrim brings two novices");
+        Check(cloister.CanWork("faith") && cloister.Captain.Road == "staff", "cloister/pilgrim can work Faith camp rites from day 1, and Road is saved");
+        var forge = Campaign.New(92, 1, new CaptainMaking { Realm = 1, Birth = "forge", Past = "sellsword", Road = "great" });
         var swDef = Gear.Get("arming_sword");
         Check(forge.MendPrice(swDef) == 0 && forge.RemarkPrice(swDef) < Campaign.RemarkCost(swDef), "forge-born captains mend for free and pay less at the smith");
-        var guild = Campaign.New(93, 0, new CaptainMaking { Realm = 0, Birth = "guild", Past = "steward", Road = "bow" });
-        var plainTown = guild.S.Settlements.First(t => t.Kind == SettlementKind.Town && t.Faction == 0);
-        var plainCmp = Campaign.New(93, 0);
+        var guild = Campaign.New(93, 5, new CaptainMaking { Realm = 5, Birth = "guild", Past = "factor", Road = "pike" });
+        var plainTown = guild.S.Settlements.First(t => t.Kind == SettlementKind.Town && t.Faction == 5);
+        var plainCmp = Campaign.New(93, 5);
         Check(guild.GoodsPrice(Campaign.GoodsOf("armour"), plainTown) > plainCmp.GoodsPrice(Campaign.GoodsOf("armour"), plainCmp.SettlementById(plainTown.Id)), "guild-born captains earn higher goods prices");
         var high = Campaign.New(94, 0, new CaptainMaking { Realm = 0, Birth = "highborn", Past = "tourney", Road = "lance" });
         var lord0 = high.S.Characters.First(x => x.Kind == "lord" && !x.Dead && x.Faction == 0);
-        Check(high.Greeting(lord0).Contains("house's name"), "lords acknowledge highborn origin in greetings");
+        Check(high.Greeting(lord0).Contains("lost money on you"), "lords greet a captain by his past");
         Check(high.SettlementWelcome(high.S.Settlements.First(s => s.Faction == 0)).Contains("HOMELAND FAVOUR"), "homeland settlement welcomes its own");
         Check(new BattleOptions().WithCaptain(high.Captain).CaptainRoad == "lance", "Road carries into BattleOptions");
-        var poach = Campaign.New(95, 0, new CaptainMaking { Realm = 0, Birth = "marcher", Past = "poacher", Road = "bow" });
-        var foe = poach.S.Parties.First(p => p.Kind == PartyKind.Bandit && p.Men > 0 && p.Companies.All(k => k.Type.Mount == null)); // a band without scouts of its own
+        var march = Campaign.New(95, 0, new CaptainMaking { Realm = 0, Birth = "marcher", Past = "tourney", Road = "mace" });
+        var foe = march.S.Parties.First(p => p.Kind == PartyKind.Bandit && p.Men > 0 && p.Companies.All(k => k.Type.Mount == null)); // a band without scouts of its own
         foe.ChaseId = -1;
-        Check(poach.GroundChooser(foe) == 0, "poacher/marcher wildcraft wins ground choice even when attacking");
+        Check(march.GroundChooser(foe) == 0, "marcher wildcraft wins ground choice even when attacking");
         var comp = new Character { Id = 9999, Kind = "companion", Name = "Bram", Faction = -1 };
-        Check(poach.Greeting(comp).Contains("Steady eye on the bow"), "companions acknowledge the captain's road");
+        Check(march.Greeting(comp).Contains("been through a helm"), "companions acknowledge the captain's road");
 
         // Without the creator nothing changes.
         var plain = Campaign.New(77);

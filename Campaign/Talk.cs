@@ -191,27 +191,15 @@ public sealed partial class Campaign
     /// A short reaction to the captain's homeland, birth, past or road (PF2), empty when nothing special applies.
     string OriginReaction(Character ch)
     {
-        if (ch.Kind == "companion")
-        {
-            if (Captain.Origin is "drillmaster" or "sellsword") return "Good to march under a captain who knows the ranks.";
-            if (Captain.Origin == "surgeon") return "The men say you sew up your own. I can respect that.";
-            if (Captain.Origin == "sapper") return "You know walls better than most engineers.";
-            if (Captain.Road == "lance") return "I have seen you ride. Keep the horse ahead of us.";
-            if (Captain.Road == "bow") return "Steady eye on the bow, captain.";
-            if (Captain.Road == "great") return "That greatsword leaves little room to argue.";
-            if (Captain.Road == "pole") return "A captain who fights in the pike line earns his men's trust.";
-            return "";
-        }
+        var (past, birth, road) = (Origins.Find(Captain.Origin), Origins.Find(Captain.Birth), Origins.Find(Captain.Road));
+        if (ch.Kind == "companion") return new[] { past?.Mate, birth?.Mate, road?.Mate }.FirstOrDefault(l => !string.IsNullOrEmpty(l)) ?? "";
         if (ch.Kind != "lord") return "";
-        if (Captain.Origin == "deserter" && ch.Faction == Captain.Homeland) return "Your old banner has not forgotten you.";
-        if (Captain.Origin == "outlaw") return "I know what roads you used to work.";
-        if (Captain.Birth == "highborn" || Captain.Origin == "disinherited") return "Your house's name still carries weight in the hall.";
-        if (Captain.Origin is "tourney" or "hedge_knight") return "I have heard of your lance in the lists.";
-        if (Captain.Birth == "cloister" || Captain.Origin == "pilgrim") return "A captain who keeps the faith is welcome at my fire.";
-        if (Captain.Origin == "steward" || Captain.Birth == "guild") return "A captain who can read a ledger is rare enough.";
+        bool kin = Captain.Homeland >= 0 && ch.Faction == Captain.Homeland;
+        // An outlaw or deserter is known only to the lords they fled.
+        if (new[] { past?.Lord, birth?.Lord }.FirstOrDefault(l => !string.IsNullOrEmpty(l)) is { } line && (kin || Gift("homeless") == 0)) return line;
         if (Captain.Road == "lance") return "You sit a warhorse like a man of rank.";
         if (Captain.Road == "great") return "Few captains swing a two-hander in the press.";
-        if (Captain.Homeland >= 0 && ch.Faction == Captain.Homeland && Captain.Contract != ch.Faction) return "You were born to our hills. You should be flying our colours.";
+        if (kin && Captain.Contract != ch.Faction) return "You were born to our hills. You should be flying our colours.";
         return "";
     }
 
@@ -219,8 +207,7 @@ public sealed partial class Campaign
     public string SettlementWelcome(Settlement s)
     {
         if (Captain.Homeland < 0 || s.Faction != Captain.Homeland) return "";
-        if (Captain.Origin == "deserter") return "THE STEWARD EYES YOU COLDLY: YOUR OLD BANNER REMEMBERS.";
-        if (Captain.Origin == "outlaw") return "THE WATCH STILL KNOWS YOUR OLD NAME ON THESE ROADS.";
+        if (Gift("homeless") > 0) return "THE STEWARD EYES YOU COLDLY: YOUR NAME IS KNOWN HERE.";
         return Captain.Contract == s.Faction ? "YOUR HOMELAND'S STEWARD WELCOMES ONE OF THEIR OWN." : "HOMELAND FAVOUR: WARM STANDING AND 15% OFF VILLAGE RECRUITS.";
     }
 

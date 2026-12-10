@@ -273,7 +273,7 @@ public static class Rules
     {
         var k = c.Kit;
         var w = Gear.Get(side && k.Side != "" ? k.Side : k.Weapon);
-        var shield = Gear.Get(w.TwoHanded ? "no_shield" : k.Shield);
+        var shield = Gear.Get(w.Slings(k.Shield) ? k.Shield : w.TwoHanded ? "no_shield" : k.Shield);
         GearDef body = Gear.Get(k.Body), helm = Gear.Get(k.Helm);
         var t = Troops.Get("captain").Clone();
         t.Look = t.Look with { Weapon = w.Look, Shield = shield.Look, Body = body.Look, Legs = body.Legs, Feet = body.Feet, Head = helm.Look, Visage = c.Visage, Features = c.Likeness != null ? Variety.PackFeatures(c.Likeness, c.Female) : -1, // the face from the creator
@@ -359,7 +359,7 @@ public static class Rules
     public static int CompanySlots(CaptainState c) => Math.Clamp((int)B.CompanySlotsBase, 1, 10) + (Campaign.GuardFor(c.BestRank).Men > 0 ? 1 : 0); // the guard's own (P5)
     /// Men you may lead: a base, renown, Leadership (+1 per 5 points) and the Born Captain perk.
     public static int MenLimit(CaptainState c) => (int)MathF.Floor(B.ArmyScale * (B.MenBase + (int)(c.Renown / B.MenRenownDivisor) + Skills.Level(c, "Leadership") / 3
-        + (c.Perks.Contains("BornCaptain") ? 10 : 0) + Campaign.GuardFor(c.BestRank).Men + Campaign.TitleMen(c)) + 1e-4f); // the household guard does not crowd your ranks (P5)
+        + (c.Perks.Contains("BornCaptain") ? 10 : 0) + Origins.Gift(c, "men_limit") + Campaign.GuardFor(c.BestRank).Men + Campaign.TitleMen(c)) + 1e-4f); // the household guard does not crowd your ranks (P5)
 
     /// The next rung of the renown ladder, for the panel: renown now raises only the men cap (perks come from skills, F4).
     public static (string What, float At) NextRenownUnlock(CaptainState c)

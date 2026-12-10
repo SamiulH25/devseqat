@@ -21,6 +21,8 @@ public sealed class GearDef
     public string[] People = Array.Empty<string>();
     /// Two hands on the weapon (no shield); a spear that only thrusts.
     public bool TwoHanded, Thrust;
+    /// A pavise stands up behind a crossbow though it takes both hands.
+    public bool Slings(string shield) => Ranged && shield == "pavise" && Look.Contains("crossbow");
     public bool Ranged => Ammo > 0;
     /// Gear that costs nothing is the captain's from the start.
     public bool Free => Cost == 0;

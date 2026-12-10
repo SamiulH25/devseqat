@@ -1,411 +1,92 @@
 {
-  "_comment": "The captain's origins (character creator, Origins.cs). Roads also carry 'pros' and 'cons': how the style plays, shown on the ARMS step. A birth (how you were raised) and a past (what you did before the company) each carry effects applied once when a campaign starts, an age added to 20, an optional free perk, and the line the log shows. Effects: gold:N, renown:N, food:N, horses:N, opinion_realm:N (lords of your homeland), skill:Id:N, gear:id (owned), wear:id (owned and worn), men:troop:N (base men, scaled by ArmyScale), free (no contract: a free company), buff:effect:days (a boon laid on the map when the campaign begins: an effect from effects.json carried into every battle; 0 days = the whole campaign). Events with trigger origin:<id> come only to captains of that birth or past.",
+  "_comment": "The captain's origins (character creator, Origins.cs). Everything after the homeland is that people's own: `people` is a culture id of factions.json. A birth and a past each carry effects applied once when a campaign starts, `gifts` that last the whole campaign (read by Campaign.Gift; keys in Origins.GiftText), an age added to 20, an optional free perk, `lord`/`mate` lines and the line the log shows. A road is the kit and drill (skills are floors) you take the field with. Effects: gold:N, renown:N, food:N, horses:N, opinion_realm:N, skill:Id:N, gear:id (owned), wear:id (owned and worn), men:troop:N, buff:effect:days (0 days = the whole campaign). Events with trigger origin:<id> come only to captains of that birth or past.",
+  "peoples": [
+    {"id": "azure", "birth": "WHICH HOUSE OR HEARTH WAS YOURS?", "past": "WHAT DID YOU SERVE BEFORE YOUR OWN BANNER?", "road": "HOW DO YOU TAKE THE FIELD?", "oath": "I SWEAR IT BEFORE THE ABBEY BELLS AND THE ROLL OF ARMS", "skins": [0, 0, 1], "hairs": [1, 2, 3, 5], "cuts": [0, 0, 1, 3, 2], "beards": [0, 0, 1, 2], "companies": ["THE LILY LANCE", "THE BRIDGE COMPANY", "THE GREY HERON", "THE QUIET BELL", "THE ROAD WARDENS"]},
+    {"id": "crimson", "birth": "WHOSE STREET RAISED YOU?", "past": "WHO PAID YOU BEFORE YOU PAID OTHERS?", "road": "WHICH SCHOOL OF ARMS IS YOURS?", "oath": "SIGNED, WITNESSED AND SEALED AT THE NOTARY'S TABLE", "skins": [1, 1, 0, 2], "hairs": [0, 1, 2], "cuts": [0, 1, 2, 3], "beards": [0, 2, 3], "companies": ["THE RED CONDOTTA", "THE MARKET ROSE", "THE CRIMSON COMPANY", "THE SIGNOR'S OWN", "THE PAID BLADES"]},
+    {"id": "northern", "birth": "WHOSE HALL KEPT YOU WARM?", "past": "WHAT NAME DID YOU EARN?", "road": "WHAT DOES YOUR HAND KNOW?", "oath": "I SPEAK IT OVER THE ALE-HORN, AND THE HALL HEARS ME", "skins": [0], "hairs": [3, 4, 1, 5], "cuts": [6, 1, 5, 2], "beards": [1, 3, 4], "companies": ["THE WOLF SHIELDS", "THE KEEL BROTHERS", "THE SALT AXES", "THE BEAR'S HEARTH", "THE WINTER HOST"]},
+    {"id": "southern", "birth": "WHERE DID YOU FIRST SEE THE STARS?", "past": "WHAT DID THE COLLEGIUM OR THE ROAD TEACH YOU?", "road": "WHICH ART OF WAR DID YOU STUDY?", "oath": "WRITTEN IN THE COLLEGIUM'S BOOK AT THE HOUR THE WATER CLOCK STRIKES", "skins": [2, 2, 3, 1], "hairs": [0, 1], "cuts": [0, 3, 4, 1], "beards": [1, 2, 3], "companies": ["THE GLASS LANTERNS", "THE EVENING STAR", "THE SAND FALCONS", "THE WATER CLOCK", "THE SPICE GUARD"]},
+    {"id": "steppe", "birth": "UNDER WHICH SKY WERE YOU BORN?", "past": "WHAT WERE YOU IN THE KHAN'S TIME?", "road": "HOW DO YOU FIGHT FROM THE SADDLE?", "oath": "THE ETERNAL BLUE SKY HEARS ME, AND SO DO MY HORSES", "skins": [1, 2], "hairs": [0, 0, 1], "cuts": [6, 2, 4, 1], "beards": [0, 2, 3], "companies": ["THE GREY WOLF TUG", "THE NINE HORSETAILS", "THE SALT RIDERS", "THE FELT BANNER", "THE LONG GRASS"]},
+    {"id": "league", "birth": "WHICH QUARTER OF THE LEAGUE BORE YOU?", "past": "WHOSE LEDGER CARRIED YOUR NAME?", "road": "WHAT DID THE GUILD DRILL YOU IN?", "oath": "ENTERED IN THE COMPANY BOOK, ARTICLES AGREED AND SHARES DECLARED", "skins": [0, 1], "hairs": [1, 2, 3, 0], "cuts": [0, 3, 2, 1], "beards": [0, 1, 2], "companies": ["THE LANTERN GUILD", "THE CANAL COMPANY", "THE CRANE AND COIN", "THE FEN PIKES", "THE TIDE BROTHERS"]},
+    {"id": "order", "birth": "WHICH GATE TOOK YOU IN?", "past": "WHAT BROUGHT YOU TO THE GREY ROAD?", "road": "WHICH WEAPON DID THE CHAPTER BLESS?", "oath": "I VOW IT AT THE CHAPTER BELL AND I WILL NOT UNSAY IT", "skins": [0, 1], "hairs": [1, 5, 0, 2], "cuts": [3, 4, 0], "beards": [0, 1], "companies": ["THE ASH CLOAKS", "THE PASS BELL", "THE GREY VOW", "THE LAST CANDLE", "THE SUN'S REMNANT"]}
+  ],
   "births": [
-    {
-      "id": "highborn",
-      "name": "Born in the Hall",
-      "icon": "crown",
-      "age": 6,
-      "text": "A younger child of a minor house. You learned your letters, your manners and which lords hate which.",
-      "effects": [
-        "renown:20",
-        "gold:150",
-        "skill:Charm:10",
-        "skill:Leadership:5",
-        "opinion_realm:6",
-        "buff:house_name:0"
-      ],
-      "line": "Your father's name still opens a door or two."
-    },
-    {
-      "id": "yeoman",
-      "name": "Born to the Plough",
-      "icon": "bread",
-      "age": 4,
-      "text": "Free farmers on good land. You walked behind oxen, shot at the butts every Sunday and know what men eat.",
-      "effects": [
-        "skill:Bowcraft:10",
-        "skill:Logistics:10",
-        "gold:150",
-        "food:35",
-        "buff:parish_lads:0"
-      ],
-      "line": "Lads from your old parish walked out after you."
-    },
-    {
-      "id": "guild",
-      "name": "Born in the Market",
-      "icon": "coin",
-      "age": 5,
-      "text": "Your family kept a counting house. You can read a ledger, smell a bad coin and talk a price down.",
-      "effects": [
-        "gold:400",
-        "skill:Charm:5",
-        "skill:Stewardship:10",
-        "buff:well_bought:60"
-      ],
-      "line": "Your mother's last letter came with a purse in it."
-    },
-    {
-      "id": "camp",
-      "name": "Born in the Baggage Train",
-      "icon": "fire",
-      "age": 3,
-      "text": "A camp follower's child. You grew up between wagons, sutlers and surgeons, and saw your first battle at eight.",
-      "effects": [
-        "skill:Arms:5",
-        "skill:Tactics:10",
-        "skill:Medicine:5",
-        "gold:100",
-        "horses:4",
-        "buff:camp_born:0"
-      ],
-      "line": "You have never slept anywhere but a camp."
-    },
-    {
-      "id": "cloister",
-      "name": "Raised in the Cloister",
-      "icon": "scroll",
-      "age": 5,
-      "text": "Left at a chapter house's gate. The brothers taught you herbs, Old Cant and patience before you ran off.",
-      "effects": [
-        "skill:Medicine:15",
-        "skill:Stewardship:5",
-        "gold:120",
-        "renown:10",
-        "opinion_realm:5",
-        "buff:cloister_prayers:0"
-      ],
-      "line": "You still know the old prayers for the dying."
-    },
-    {
-      "id": "marcher",
-      "name": "Born on the Marches",
-      "icon": "tower",
-      "age": 5,
-      "text": "A border keep where the raiders came every harvest. You learned to ride before you could read, and to sleep with your boots on.",
-      "effects": [
-        "skill:Riding:10",
-        "skill:Tactics:5",
-        "horses:3",
-        "men:realm_cav:3",
-        "buff:march_watch:0"
-      ],
-      "line": "Three riders from the old keep followed the smoke of your fires."
-    },
-    {
-      "id": "forge",
-      "name": "Born at the Forge",
-      "icon": "chain",
-      "age": 4,
-      "text": "Your father beat iron for the whole valley. You pumped his bellows, ground his edges and know good steel by its ring.",
-      "effects": [
-        "skill:Arms:10",
-        "skill:Training:5",
-        "wear:mail",
-        "buff:forge_steel:0"
-      ],
-      "line": "The mail on your back is your father's work. He made you swear to keep it oiled."
-    },
-    {
-      "id": "shore",
-      "name": "Born by the Sea",
-      "icon": "rain",
-      "age": 4,
-      "text": "Fisher folk on a cold shore. You hauled nets in the surf, salted the catch and learned that the weather always wins.",
-      "effects": [
-        "skill:Logistics:10",
-        "skill:Arms:5",
-        "skill:Tactics:5",
-        "gold:180",
-        "food:35",
-        "buff:sea_legs:0"
-      ],
-      "line": "Barrels of salt fish ride in your wagons. The men curse them and eat them."
-    }
+    {"id": "highborn", "people": "azure", "name": "Born in a Lesser House", "icon": "crown", "age": 6, "text": "A younger child of a minor house. You learned your letters, your manners and which lords hate which.", "gifts": {"regard": 6, "noble": 40}, "effects": ["renown:20", "gold:150", "skill:Charm:10", "skill:Leadership:5", "opinion_realm:6", "buff:house_name:0"], "line": "Your father's name still opens a door or two.", "lord": "Your house's name still carries weight in the hall."},
+    {"id": "yeoman", "people": "azure", "name": "Born on a Crownland Farm", "icon": "bread", "age": 4, "text": "Free farmers by the river. You walked behind oxen, shot at the butts every Sunday and know what men eat.", "gifts": {"forage_farms": 0.5, "recruits": 0.15}, "effects": ["skill:Bowcraft:10", "skill:Logistics:10", "gold:150", "food:35", "men:town_crossbows:4", "buff:parish_lads:0"], "line": "Lads from your old parish walked out after you."},
+    {"id": "marcher", "people": "azure", "name": "Born on the Eastern March", "icon": "tower", "age": 5, "text": "A border keep where raiders came every harvest. You rode before you could read, and slept with your boots on.", "gifts": {"speed": 0.08, "wildcraft": 1, "scout": 1, "forage_uplands": 0.5}, "effects": ["skill:Riding:10", "skill:Tactics:5", "horses:3", "men:march_scouts:3", "buff:march_watch:0"], "line": "Three scouts from the old keep followed the smoke of your fires."},
+    {"id": "signorial", "people": "crimson", "name": "Born to a Signoria Family", "icon": "crown", "age": 6, "text": "Your family held a seat on the council until the vote went the other way. You still know whose purse is thin.", "gifts": {"ransom": 0.35, "pay": 0.1, "wage": -0.05}, "effects": ["renown:10", "gold:350", "skill:Charm:10", "skill:Leadership:5", "buff:crimson_colours:0"], "line": "Half the Compact owes your mother money.", "lord": "I knew your mother. She bought my father's vote twice."},
+    {"id": "camp", "people": "crimson", "name": "Born in the Condotta Train", "icon": "fire", "age": 3, "text": "A camp follower's child. You grew up between wagons, sutlers and surgeons, and saw your first battle at eight.", "gifts": {"drill": 0.25, "veterans": 1, "merc_price": 0.1}, "effects": ["skill:Arms:5", "skill:Tactics:10", "skill:Medicine:5", "gold:100", "horses:4", "buff:camp_born:0"], "line": "You have never slept anywhere but a camp."},
+    {"id": "forge", "people": "crimson", "name": "Born in the Armourers' Row", "icon": "chain", "age": 4, "text": "Your father beat iron for half the city's companies. You pumped his bellows and know good steel by its ring.", "gifts": {"free_mend": 1, "smith": 0.25}, "effects": ["skill:Arms:10", "skill:Training:5", "wear:mail", "buff:forge_steel:0"], "line": "The mail on your back is your father's work. He made you swear to keep it oiled."},
+    {"id": "shore", "people": "northern", "name": "Born in a Fjord Longhouse", "icon": "rain", "age": 4, "text": "Fisher folk under black cliffs. You rowed before you could walk far, and learned that the weather always wins.", "gifts": {"fare": 0.5, "forage_wet": 0.6, "winter": 1}, "effects": ["skill:Logistics:10", "skill:Arms:5", "skill:Tactics:5", "gold:180", "food:40", "buff:sea_legs:0"], "line": "Barrels of dried cod ride in your wagons. The men curse them and eat them."},
+    {"id": "holt", "people": "northern", "name": "Born in the Snow Holts", "icon": "arrow", "age": 4, "text": "Trappers in pine halls where the winter lasts seven months. You can follow a hare across fresh snow and sleep in a drift.", "gifts": {"winter": 1, "forage_woods": 0.7, "stealth": 0.12}, "effects": ["skill:Bowcraft:10", "skill:Logistics:5", "food:30", "gold:80", "men:taiga_trappers:4", "buff:frost_born:0"], "line": "Four trappers shouldered their bows and came with you."},
+    {"id": "fostered", "people": "northern", "name": "Fostered in a Jarl's Hall", "icon": "crown", "age": 5, "text": "Your father sent you to the jarl's bench at six. You carried his horn, learned his law and fought his sons for the last of the meat.", "gifts": {"kin_regard": 8, "men_limit": 6}, "effects": ["skill:Arms:5", "skill:Leadership:10", "renown:15", "gold:100", "men:hearth_youths:3", "buff:hearth_oath:45"], "line": "The jarl's own lads would not let you go alone.", "lord": "You sat on a jarl's bench. Sit on mine."},
+    {"id": "glass", "people": "southern", "name": "Born in the Glassworks", "icon": "sun", "age": 5, "text": "The furnaces never went out. You blew your first flask at nine and learned what each colour fetches in three ports.", "gifts": {"sale": 0.15, "spread": 0.06}, "effects": ["skill:Stewardship:10", "skill:Charm:5", "gold:400", "buff:glass_edges:0"], "line": "A crate of your mother's best lenses rides wrapped in your bedroll."},
+    {"id": "dune", "people": "southern", "name": "Born in the Black Tents", "icon": "fire", "age": 4, "text": "The Rimal keep camels and no calendar. You can find water under a dry bed and cross the sand by night.", "gifts": {"forage_desert": 0.8, "speed": 0.07, "eat": 0.1}, "effects": ["skill:Riding:10", "skill:Logistics:5", "men:camel_scouts:3", "food:20", "buff:dune_stride:0"], "line": "Three riders from your mother's tents are already saddled."},
+    {"id": "marenite", "people": "southern", "name": "Born Under Lateen Sails", "icon": "rain", "age": 4, "text": "A Marenite galley was your nursery. You haggled in five harbours before you could write your name in one script.", "gifts": {"fare": 0.4, "food_price": 0.2}, "effects": ["skill:Charm:5", "skill:Bowcraft:10", "gold:200", "food:30", "men:slingers:6", "buff:sea_legs:0"], "line": "Your old captain's crew send their sons ashore to you."},
+    {"id": "felt", "people": "steppe", "name": "Born in a Felt Tent", "icon": "horse", "age": 3, "text": "Mare's milk, dung fires and the herd. You were tied to a saddle before you could stand.", "gifts": {"eat": 0.2, "horse_price": 0.2, "forage_steppe": 0.7}, "effects": ["skill:Riding:10", "skill:Bowcraft:5", "horses:5", "food:20", "gold:80", "buff:saddle_born:0"], "line": "Your clan sent five remounts and no advice."},
+    {"id": "salt", "people": "steppe", "name": "Born on the Salt Sea", "icon": "coin", "age": 4, "text": "The Saltmen sell to everyone and trust the horde least of all. You grew up weighing salt and counting riders.", "gifts": {"sale": 0.1, "food_price": 0.25, "forage_wet": 0.4}, "effects": ["skill:Charm:5", "skill:Logistics:10", "gold:300", "men:salt_scouts:3", "buff:brine_leather:0"], "line": "Three salt scouts want to see something other than brine."},
+    {"id": "hostage", "people": "steppe", "name": "Raised as the Khan's Hostage", "icon": "tower", "age": 6, "text": "Your father rebelled once. You ate at the Khan's own table for eleven years as the price of it, and learned how every chief thinks.", "gifts": {"regard": 4, "kin_regard": 6, "ransom": 0.3}, "effects": ["renown:20", "gold:100", "skill:Leadership:10", "skill:Charm:10", "buff:hall_manners:0"], "line": "The chiefs you served tea to remember your face.", "lord": "You poured my tea once. You have grown."},
+    {"id": "guild", "people": "league", "name": "Born in a Counting House", "icon": "coin", "age": 5, "text": "Your family kept ledgers by the Great Canal. You can read one upside down, smell a bad coin and talk a price down.", "gifts": {"sale": 0.15, "spread": 0.05, "merc_price": 0.15}, "effects": ["gold:400", "skill:Charm:5", "skill:Stewardship:10", "buff:well_bought:60"], "line": "Your mother's last letter came with a purse in it.", "lord": "A captain who can read a ledger is rare enough."},
+    {"id": "fen", "people": "league", "name": "Born in a Fen Village", "icon": "spear", "age": 4, "text": "Stilt houses, eel traps and mist. You can walk a mile of marsh without wetting your knees.", "gifts": {"forage_wet": 0.8, "stealth": 0.12, "wildcraft": 1}, "effects": ["skill:Logistics:10", "skill:Tactics:5", "food:30", "men:fen_spears:8", "buff:fen_footing:0"], "line": "Eight fen men picked up their spears when you left."},
+    {"id": "arsenal", "people": "league", "name": "Born in the Arsenal Yards", "icon": "tower", "age": 4, "text": "The League builds a galley a day, and you grew up under the cranes. You know pitch, rope, windlass and the foreman's temper.", "gifts": {"sap": 0.3, "smith": 0.25}, "effects": ["skill:Training:10", "skill:Stewardship:5", "wear:brigandine", "gold:150", "buff:arsenal_plate:0"], "line": "You took a brigandine on your way out. It was nearly your size."},
+    {"id": "cloister", "people": "order", "name": "Left at the Chapter Gate", "icon": "scroll", "age": 5, "text": "A basket on the step. The brothers taught you herbs, Old Cant and patience before you walked out.", "gifts": {"faith": 1, "standing": 0.25}, "effects": ["skill:Medicine:15", "skill:Stewardship:5", "gold:80", "renown:10", "opinion_realm:5", "buff:cloister_prayers:0"], "line": "You still know the old prayers for the dying.", "lord": "A captain who keeps the faith is welcome at my fire."},
+    {"id": "warden", "people": "order", "name": "Born Under the Pass Gate", "icon": "shield", "age": 4, "text": "Your mother cooked for the gate watch. You learned to hold a doorway against a crowd before you learned to shave.", "gifts": {"drill": 0.2, "wildcraft": 1}, "effects": ["skill:Arms:5", "skill:Training:5", "skill:Tactics:5", "gold:100", "men:gate_militia:10", "buff:gate_stand:0"], "line": "The night watch took its leave all at once and came with you."},
+    {"id": "goatherd", "people": "order", "name": "Born in the High Canyons", "icon": "boot", "age": 3, "text": "Goats, ledges and thin air. You have walked paths the map-makers call cliffs.", "gifts": {"speed": 0.08, "eat": 0.15, "forage_uplands": 0.7}, "effects": ["skill:Logistics:10", "skill:Bowcraft:10", "food:30", "gold:80", "buff:goat_paths:0"], "line": "You still whistle when you want the column to close up."}
   ],
   "pasts": [
-    {
-      "id": "sellsword",
-      "name": "Sellsword",
-      "icon": "coin",
-      "age": 12,
-      "perk": "Quartermaster",
-      "text": "Twelve years in other men's companies. You know what a soldier costs and how to make him cost less.",
-      "effects": [
-        "skill:Arms:10",
-        "skill:Tactics:5",
-        "skill:Logistics:5",
-        "gold:150",
-        "men:realm_sellsword:8"
-      ],
-      "line": "Six of your old file signed on the day you raised your banner."
-    },
-    {
-      "id": "hedge_knight",
-      "name": "Hedge Knight",
-      "icon": "horse",
-      "age": 9,
-      "perk": "MountedLord",
-      "text": "A knight with no land, only a horse, a name and a long road between tourneys.",
-      "effects": [
-        "skill:Riding:15",
-        "skill:Arms:5",
-        "renown:25",
-        "gold:150",
-        "wear:courser",
-        "wear:nasal",
-        "buff:heralds_cry:0"
-      ],
-      "line": "Heralds still know your arms from the lists."
-    },
-    {
-      "id": "disinherited",
-      "name": "Disinherited Heir",
-      "icon": "crown",
-      "age": 6,
-      "perk": "Bannerman",
-      "text": "The land was yours until your uncle bought the judge. Now you have a name, a grudge and men who remember your father.",
-      "effects": [
-        "skill:Leadership:10",
-        "skill:Charm:5",
-        "renown:15",
-        "gold:100",
-        "men:realm_cav:3",
-        "buff:fathers_riders:0"
-      ],
-      "line": "Three of your father's riders came with you. They want the land back."
-    },
-    {
-      "id": "deserter",
-      "name": "Deserter",
-      "icon": "flag",
-      "age": 8,
-      "perk": "Ambusher",
-      "text": "You walked away from a lord's war when it turned to murder. Nobody pays a deserter, so you are your own master now.",
-      "effects": [
-        "skill:Tactics:10",
-        "skill:Arms:5",
-        "gold:180",
-        "men:realm_skirm:8",
-        "opinion_realm:-10",
-        "buff:run_before:0"
-      ],
-      "line": "You fly no realm's colours. Some lords have not forgotten whose you once wore."
-    },
-    {
-      "id": "poacher",
-      "name": "Poacher",
-      "icon": "arrow",
-      "age": 7,
-      "perk": "Pathfinder",
-      "text": "The king's deer fed your village for six winters. You know every deer path, ford and hollow tree in the forest.",
-      "effects": [
-        "skill:Bowcraft:15",
-        "skill:Logistics:5",
-        "gold:100",
-        "gear:hunting_bow",
-        "food:30",
-        "men:realm_bow:6",
-        "buff:woodcraft:0"
-      ],
-      "line": "The woods are as good as a road to you."
-    },
-    {
-      "id": "outlaw",
-      "name": "Reformed Outlaw",
-      "icon": "skull",
-      "age": 10,
-      "perk": "Pursuit",
-      "text": "You held up the north road for years and bought a pardon with the takings. Old habits: you never let a beaten man get away.",
-      "effects": [
-        "skill:Arms:10",
-        "skill:Tactics:10",
-        "gold:450",
-        "renown:-10",
-        "opinion_realm:-5",
-        "men:brigands:6",
-        "buff:old_habits:0"
-      ],
-      "line": "Your pardon is sealed, but the roads still whisper your old name."
-    },
-    {
-      "id": "surgeon",
-      "name": "Barber-Surgeon",
-      "icon": "heart",
-      "age": 11,
-      "perk": "Surgeon",
-      "text": "You sewed up other captains' men for a decade, then decided you could lead them better than the fools who got them cut.",
-      "effects": [
-        "skill:Medicine:20",
-        "skill:Charm:5",
-        "gold:250",
-        "food:25",
-        "buff:poultices:60"
-      ],
-      "line": "Your saws and needles ride in the first wagon."
-    },
-    {
-      "id": "drillmaster",
-      "name": "Drill Sergeant",
-      "icon": "shield",
-      "age": 16,
-      "perk": "Drillmaster",
-      "text": "Twenty years shouting at recruits on a lord's parade ground. You can make a soldier out of almost anything.",
-      "effects": [
-        "skill:Training:20",
-        "skill:Leadership:5",
-        "skill:Arms:5",
-        "gold:150",
-        "men:realm_sellsword:6",
-        "buff:square_bashed:0"
-      ],
-      "line": "You have turned worse rabble than this into a line."
-    },
-    {
-      "id": "pilgrim",
-      "name": "Returned Pilgrim",
-      "icon": "sun",
-      "age": 8,
-      "perk": "Rallying",
-      "text": "You walked to the far shrine to wash off a sin, and came back with sunburnt feet and a stillness men follow.",
-      "effects": [
-        "skill:Charm:5",
-        "skill:Medicine:5",
-        "skill:Leadership:5",
-        "renown:15",
-        "opinion_realm:5",
-        "men:realm_caster:1",
-        "buff:pilgrim_blessing:0"
-      ],
-      "line": "Pilgrims you met on the road took up spears when you raised your banner."
-    },
-    {
-      "id": "sapper",
-      "name": "Siege Sapper",
-      "icon": "tower",
-      "age": 10,
-      "perk": "Siegecraft",
-      "text": "Ten years under other men's walls: digging saps, building mantlets, counting the stones on the parapet.",
-      "effects": [
-        "skill:Tactics:10",
-        "skill:Stewardship:10",
-        "gold:150",
-        "men:realm_skirm:6",
-        "buff:dug_in:0"
-      ],
-      "line": "Your old diggers came with you. They still carry their shovels."
-    },
-    {
-      "id": "tourney",
-      "name": "Tourney Champion",
-      "icon": "star",
-      "age": 6,
-      "perk": "Duellist",
-      "text": "You won a gold circlet at the great lists and spent it in a month. Crowds know your face. Captains know your price.",
-      "effects": [
-        "skill:Arms:15",
-        "skill:Riding:5",
-        "renown:35",
-        "gold:200",
-        "wear:nasal",
-        "buff:crowd_favour:0"
-      ],
-      "line": "Your helm still has the dent from the final tilt."
-    },
-    {
-      "id": "steward",
-      "name": "Lord's Steward",
-      "icon": "scroll",
-      "age": 14,
-      "perk": "TaxRoll",
-      "text": "You kept a lord's rolls, stores and stables until he died and his heir sold everything. You know what an army eats.",
-      "effects": [
-        "skill:Stewardship:15",
-        "skill:Logistics:10",
-        "gold:350",
-        "food:35",
-        "opinion_realm:5",
-        "buff:full_wagons:60"
-      ],
-      "line": "You left with the keys to a granary nobody else remembered."
-    }
+    {"id": "hedge_knight", "people": "azure", "name": "Hedge Knight", "icon": "horse", "age": 9, "perk": "MountedLord", "act": "ride", "text": "A knight with no land, only a horse, a name and a long road between tourneys.", "gifts": {"duel_fame": 1, "horse_price": 0.15}, "effects": ["skill:Riding:15", "skill:Arms:5", "renown:25", "gold:150", "wear:courser", "wear:nasal", "buff:heralds_cry:0"], "line": "Heralds still know your arms from the lists.", "lord": "I have heard of your lance in the lists."},
+    {"id": "tourney", "people": "azure", "name": "Tourney Champion", "icon": "star", "age": 6, "perk": "Duellist", "act": "ride", "text": "You won a gold circlet at the great lists and spent it in a month. Crowds know your face. Captains know your price.", "gifts": {"duel_fame": 1, "renown_win": 0.25, "wage": -0.1}, "effects": ["skill:Arms:15", "skill:Riding:5", "renown:35", "gold:200", "wear:nasal", "buff:crowd_favour:0"], "line": "Your helm still has the dent from the final tilt.", "lord": "I lost money on you once. I have forgiven it."},
+    {"id": "disinherited", "people": "azure", "name": "Disinherited Heir", "icon": "crown", "age": 6, "perk": "Bannerman", "text": "The land was yours until your uncle bought the judge. Now you have a name, a grudge and men who remember your father.", "gifts": {"kin_regard": 10, "noble": 40}, "effects": ["skill:Leadership:10", "skill:Charm:5", "renown:15", "gold:100", "men:crown_squires:3", "buff:fathers_riders:0"], "line": "Three of your father's riders came with you. They want the land back.", "lord": "Your father held that land well. Your uncle does not."},
+    {"id": "steward", "people": "azure", "name": "Lord's Steward", "icon": "scroll", "age": 14, "perk": "TaxRoll", "text": "You kept a lord's rolls, stores and stables until he died and his heir sold everything. You know what an army eats.", "gifts": {"fief": 0.15, "build": 0.2, "wage": 0.1, "food_price": 0.15}, "effects": ["skill:Stewardship:15", "skill:Logistics:10", "gold:350", "food:35", "opinion_realm:5", "buff:full_wagons:60"], "line": "You left with the keys to a granary nobody else remembered.", "lord": "A captain who can read a ledger is rare enough.", "mate": "The accounts add up. I have never marched with a captain who could say that."},
+    {"id": "sellsword", "people": "crimson", "name": "Sellsword", "icon": "coin", "age": 12, "perk": "Quartermaster", "act": "drill", "text": "Twelve years in other men's condottas. You know what a soldier costs and how to make him cost less.", "gifts": {"bounty": 0.2, "veterans": 1, "pay": 0.15}, "effects": ["skill:Arms:10", "skill:Tactics:5", "skill:Logistics:5", "gold:150", "men:ward_swordsmen:8", "buff:old_file:0"], "line": "Eight of your old file signed on the day you raised your banner.", "mate": "Good to march under a captain who knows the ranks."},
+    {"id": "drillmaster", "people": "crimson", "name": "Militia Drill Master", "icon": "shield", "age": 16, "perk": "Drillmaster", "act": "guard", "text": "Twenty years teaching bakers and tanners to hold a line on the ward green. You can make a soldier of almost anything.", "gifts": {"drill": 0.35, "veterans": 1, "recruits": 0.2}, "effects": ["skill:Training:20", "skill:Leadership:5", "skill:Arms:5", "gold:150", "men:civic_militia:12", "buff:square_bashed:0"], "line": "You have turned worse rabble than this into a line.", "mate": "Good to march under a captain who knows the ranks."},
+    {"id": "duellist", "people": "crimson", "name": "Hired Blade", "icon": "sword", "age": 8, "perk": "Champion", "text": "The great families settle their quarrels at dawn and rarely in person. You stood in for them thirty times and walked home from all of them.", "gifts": {"duel_fame": 1, "renown_win": 0.2, "regard": -4}, "effects": ["skill:Arms:20", "skill:Charm:5", "gold:300", "renown:20", "buff:fencing_school:0"], "line": "Two families would pay to see you dead. A third pays you not to talk.", "lord": "I know whose second you were. Stand where I can see you."},
+    {"id": "hedgewitch", "people": "crimson", "name": "Witch's Runner", "icon": "scroll", "age": 7, "perk": "Rallying", "text": "You fetched grave-moss and kept watch for a hedge witch in the dyers' quarter. Her pupils still answer when you knock.", "gifts": {"aura": 0.15, "heal": 0.15, "regard": -3}, "effects": ["skill:Medicine:10", "skill:Charm:10", "gold:200", "men:hedge_apprentices:3", "buff:witch_smoke:0"], "line": "Three apprentices came with their satchels. Do not ask what is in them.", "lord": "They say you keep company with witches. Keep it far from my hall."},
+    {"id": "outlaw", "people": "northern", "name": "Wolfshead", "icon": "skull", "age": 10, "perk": "Pursuit", "act": "leave", "text": "The Thing declared you outside the law, and any man could kill you for nothing. Several tried.", "gifts": {"homeless": 1, "spoils": 0.25, "stealth": 0.12}, "effects": ["skill:Arms:10", "skill:Tactics:10", "gold:400", "renown:-10", "men:wolfsheads:5", "buff:old_habits:0"], "line": "The law still calls you wolf. So do your men.", "lord": "I was at the Thing when they named you."},
+    {"id": "reaver", "people": "northern", "name": "Sea-Reaver", "icon": "flag", "age": 8, "perk": "Hardened", "act": "drill", "text": "Six summers at the oar and ashore with an axe. You took what the coast towns had and never learned to take prisoners.", "gifts": {"spoils": 0.35, "prisoners": -0.5, "fare": 0.3}, "effects": ["skill:Arms:15", "skill:Logistics:5", "gold:250", "food:20", "men:raiders:5", "buff:blood_up:0"], "line": "Your old oar-mates smelled plunder and came running.", "lord": "The coast still counts what you took."},
+    {"id": "skald", "people": "northern", "name": "Skald", "icon": "star", "age": 9, "perk": "Rallying", "text": "You sang the deeds of better fighters for your supper, then noticed the songs were the part people remembered.", "gifts": {"renown_win": 0.4, "recruits": 0.25}, "effects": ["skill:Charm:15", "skill:Leadership:10", "renown:30", "gold:80", "buff:saga_sung:0"], "line": "You have already composed the first verse about this company.", "lord": "Sing it tonight. Leave out what happened to my cousin."},
+    {"id": "trophy", "people": "northern", "name": "Beast Hunter", "icon": "skull", "age": 9, "perk": "Pathfinder", "text": "Farmers paid you in cheese and silver to go into the dark after what was eating their sheep. You came back more often than not.", "gifts": {"monster_bounty": 0.5, "scout": 1}, "effects": ["skill:Arms:10", "skill:Bowcraft:10", "gold:150", "renown:10", "men:beast_hunters:2", "gear:boar_spear", "buff:unflinching:0"], "line": "The tooth round your neck is longer than your thumb.", "lord": "They say you have killed things I only hear about."},
+    {"id": "surgeon", "people": "southern", "name": "Collegium Physician", "icon": "heart", "age": 11, "perk": "Surgeon", "act": "stand", "text": "Ten years in the Collegium's hospice with a lancet and a library. You left when you tired of mending men that fools had broken.", "gifts": {"heal": 0.25, "survive": 0.1}, "effects": ["skill:Medicine:20", "skill:Charm:5", "gold:250", "food:25", "buff:poultices:60"], "line": "Your saws, needles and three forbidden books ride in the first wagon.", "mate": "The men say you sew up your own. I can respect that."},
+    {"id": "sapper", "people": "southern", "name": "Collegium Engineer", "icon": "tower", "age": 10, "perk": "Siegecraft", "act": "guard", "text": "You cast shot, measured walls and once brought down a gatehouse with a sum written on your sleeve.", "gifts": {"sap": 0.35, "scout": 1}, "effects": ["skill:Tactics:10", "skill:Stewardship:10", "gold:200", "men:qadir_spears:6", "buff:dug_in:0"], "line": "Your old diggers came with you. They still carry their shovels.", "lord": "You know walls. I have some I would like you to forget.", "mate": "You know walls better than most engineers."},
+    {"id": "starreader", "people": "southern", "name": "Star-Tower Student", "icon": "sun", "age": 8, "perk": "Academy", "text": "Seven years copying tables by lamplight and timing the water clock. You failed the last examination on purpose, or so you say.", "gifts": {"aura": 0.2, "sight": 0.2}, "effects": ["skill:Tactics:15", "skill:Charm:5", "gold:200", "men:star_students:3", "buff:water_clock:0"], "line": "Two students followed you down the tower stairs.", "lord": "A scholar with a sword. Tell me what my stars say."},
+    {"id": "caravan", "people": "southern", "name": "Caravan Guard", "icon": "boot", "age": 10, "perk": "Forager", "act": "guard", "text": "Spice roads, salt roads, the long road to the pass. You learned to count water before you counted men.", "gifts": {"eat": 0.15, "speed": 0.05, "spread": 0.05}, "effects": ["skill:Arms:10", "skill:Logistics:15", "gold:250", "horses:4", "men:qadir_foot:5", "buff:long_road:0"], "line": "The merchants you saved still send word where the bandits are.", "mate": "You walk the column like a man who has lost a caravan once."},
+    {"id": "deserter", "people": "steppe", "name": "Deserter of the Tumen", "icon": "flag", "age": 8, "perk": "Ambusher", "act": "leave", "text": "You rode out of the Khan's ten thousand the night they were ordered to kill the herds of a beaten clan.", "gifts": {"homeless": 1, "wildcraft": 1, "speed": 0.08}, "effects": ["skill:Tactics:10", "skill:Riding:10", "gold:150", "men:herd_riders:4", "buff:run_before:0"], "line": "You fly no tug of the Khaganate. Some chiefs have not forgotten whose you carried.", "lord": "Your old tug has not forgotten you."},
+    {"id": "horsethief", "people": "steppe", "name": "Horse Thief", "icon": "horse", "age": 7, "perk": "Horsemaster", "act": "ride", "text": "Moonless nights, a rope and another man's herd. The best horse you ever had belonged to a chief who is still looking.", "gifts": {"horse_price": 0.4, "stealth": 0.18}, "effects": ["skill:Riding:15", "skill:Tactics:5", "gold:200", "horses:10", "opinion_realm:-6", "men:rustlers:3", "buff:night_riders:0"], "line": "The remounts in your string carry three different brands.", "lord": "Count my horses before this one leaves."},
+    {"id": "nightguard", "people": "steppe", "name": "Kheshig Night Guard", "icon": "shield", "age": 13, "perk": "Sergeants", "act": "guard", "text": "You stood at the door of the Khan's tent for nine winters. Nobody got past, including two of his brothers.", "gifts": {"drill": 0.3, "kin_regard": 8}, "effects": ["skill:Arms:15", "skill:Tactics:5", "renown:15", "gold:150", "men:kheshig_youths:2", "buff:night_watch:0"], "line": "Two young guardsmen asked leave to follow you. The Khan gave it.", "lord": "You stood at the Khan's door. You may sit at mine."},
+    {"id": "drover", "people": "steppe", "name": "Drover", "icon": "bread", "age": 12, "perk": "Forager", "text": "You walked four thousand head to market and back every year, and never lost more than the wolves were owed.", "gifts": {"eat": 0.3, "wage": 0.1, "forage_steppe": 0.5}, "effects": ["skill:Logistics:15", "skill:Stewardship:10", "gold:200", "food:70", "horses:6", "men:herd_boys:8", "buff:mares_milk:0"], "line": "The herders came, and so did a good part of the herd.", "mate": "Nobody goes hungry in your column. I noticed."},
+    {"id": "poacher", "people": "league", "name": "Fen Poacher", "icon": "arrow", "age": 7, "perk": "Pathfinder", "act": "shoot", "text": "The Doge's wildfowl fed your village for six winters. You know every eel cut, ford and hollow willow.", "gifts": {"forage_woods": 0.6, "scout": 1, "wildcraft": 1, "stealth": 0.12}, "effects": ["skill:Bowcraft:15", "skill:Logistics:5", "gold:100", "gear:hunting_bow", "food:30", "men:militia_crossbows:6", "buff:woodcraft:0"], "line": "The marsh is as good as a road to you."},
+    {"id": "marine", "people": "league", "name": "Galley Marine", "icon": "chain", "age": 9, "perk": "IronGrip", "act": "drill", "text": "You fought on decks the width of a cart, where there is nowhere to fall back to except the sea.", "gifts": {"fare": 0.5, "spoils": 0.15, "prisoners": 0.25}, "effects": ["skill:Arms:15", "skill:Tactics:5", "gold:250", "men:canal_foot:6", "buff:boarders:0"], "line": "Your messmates were paid off at the same quay and had no better plans.", "mate": "You fight like there is water behind you."},
+    {"id": "factor", "people": "league", "name": "Guild Factor", "icon": "coin", "age": 11, "perk": "Haggler", "text": "You hired companies for the League and watched them cheat you. Now you know all the ways.", "gifts": {"merc_price": 0.2, "wage": 0.15, "ransom": 0.25}, "effects": ["skill:Charm:15", "skill:Stewardship:10", "gold:600", "buff:paid_on_time:0"], "line": "Your old masters have offered you credit. Read it twice.", "lord": "The League's own bargainer. Hide the silver."},
+    {"id": "watchman", "people": "league", "name": "Canal Watch Captain", "icon": "shield", "age": 12, "perk": "Recruiter", "act": "guard", "text": "Night after night on the bridges with a pavise and a lantern, breaking up what the dockers started.", "gifts": {"recruits": 0.3, "drill": 0.2, "men_limit": 8}, "effects": ["skill:Training:10", "skill:Leadership:10", "skill:Arms:5", "gold:150", "men:charter_watch:14", "buff:pavise_line:0"], "line": "Your watch came in a body. The Council has noticed."},
+    {"id": "pilgrim", "people": "order", "name": "Returned Pilgrim", "icon": "sun", "age": 8, "perk": "Rallying", "text": "You walked to the far shrine to wash off a sin, and came back with sunburnt feet and a stillness men follow.", "gifts": {"faith": 1, "standing": 0.25}, "effects": ["skill:Charm:5", "skill:Medicine:5", "skill:Leadership:5", "renown:15", "gold:100", "opinion_realm:5", "men:choir_novices:2", "buff:pilgrim_blessing:0"], "line": "Novices you met on the road took up the grey when you raised your banner.", "lord": "A captain who keeps the faith is welcome at my fire."},
+    {"id": "penitent", "people": "order", "name": "Sworn Penitent", "icon": "chain", "age": 9, "perk": "IronWill", "act": "guard", "text": "You did a thing in war you will not name. The Chapter gave you a grey coat, a vow of poverty and no end date.", "gifts": {"aura": 0.3, "wage": 0.2, "spoils": -0.3, "standing": 0.25}, "effects": ["skill:Arms:20", "renown:-5", "men:vow_postulants:4", "buff:penance:0"], "line": "Others under the same vow walk beside you. None of you speaks of why.", "lord": "I do not ask what you did. See you do not do it here."},
+    {"id": "gravewarden", "people": "order", "name": "Grave-Warden", "icon": "skull", "age": 10, "perk": "Bonesetter", "act": "guard", "text": "You kept the Chapter's burial grounds, with a spade for the dead and a hammer for those that would not stay so.", "gifts": {"monster_bounty": 0.5, "standing": 0.2, "survive": 0.05}, "effects": ["skill:Medicine:10", "skill:Tactics:10", "skill:Arms:5", "gold:150", "men:pass_spears:6", "buff:grave_salt:0"], "line": "Your pockets are always full of grave salt.", "lord": "If you have come about my family's crypt, you are welcome."},
+    {"id": "novice", "people": "order", "name": "Lapsed Novice", "icon": "flag", "age": 5, "perk": "SilverTongue", "act": "leave", "text": "You took the first vows and broke the second. You left by the kitchen door with the alms box.", "gifts": {"homeless": 1, "stealth": 0.15, "spread": 0.05}, "effects": ["skill:Charm:10", "skill:Stewardship:5", "gold:450", "renown:-8", "opinion_realm:-6", "men:lapsed_novices:5", "buff:run_before:0"], "line": "The Chapter would like the box back.", "lord": "The Chapter has a long memory, and it writes to me."}
   ],
   "roads": [
-    {
-      "id": "sword",
-      "name": "Sword and Shield",
-      "icon": "shield",
-      "text": "On foot behind a round shield, as most good soldiers fight. Slow to fall.",
-      "pros": [
-        "Stands up to arrows behind the shield",
-        "Blocks well: hard to bring down in a press",
-        "Good with any company on foot"
-      ],
-      "cons": [
-        "Slower blows than a two-hander",
-        "No reach against spears and horse"
-      ]
-    },
-    {
-      "id": "lance",
-      "name": "Lance and Saddle",
-      "icon": "horse",
-      "text": "A lance in hand and a courser under you. Few on foot will stand your charge.",
-      "pros": [
-        "The couched charge breaks men on foot",
-        "Fast across the field: be where you are needed",
-        "Rides down archers and routers"
-      ],
-      "cons": [
-        "A stopped horse is a dead horse",
-        "Spears braced in a line are death"
-      ]
-    },
-    {
-      "id": "bow",
-      "name": "The Bow",
-      "icon": "arrow",
-      "text": "A hunting bow in hand, the sword at your side. You hit what you aim at.",
-      "pros": [
-        "Kills from out of reach",
-        "Picks off captains and sergeants",
-        "Hunts other archers"
-      ],
-      "cons": [
-        "Light armour: keep out of the press",
-        "Little to do once the lines meet"
-      ]
-    },
-    {
-      "id": "great",
-      "name": "The Greatsword",
-      "icon": "sword",
-      "text": "Both hands on a long blade and no shield. You strike first and hardest, and you take the blows that come back.",
-      "pros": [
-        "The hardest blows a man can strike",
-        "Cuts through shields and mail",
-        "Breaks a wavering line"
-      ],
-      "cons": [
-        "No shield: arrows find you",
-        "Every miss leaves you open"
-      ]
-    },
-    {
-      "id": "pole",
-      "name": "Halberd and Line",
-      "icon": "spear",
-      "text": "You learned your trade in the pike line: chop, hook and thrust from out of reach, and know where the next blow will fall.",
-      "pros": [
-        "Reach: strike before the sword arrives",
-        "Hooks riders from the saddle",
-        "Stands firm with the pike line"
-      ],
-      "cons": [
-        "Clumsy when they get inside the haft",
-        "Slow to recover from a parry"
-      ]
-    }
+    {"id": "lance", "people": "azure", "name": "Lance and Saddle", "icon": "horse", "act": "charge", "text": "A lance in hand and a courser under you. Few on foot will stand your charge.", "mate": "I have seen you ride. Keep the horse ahead of us.", "weapon": "lance", "horse": "courser", "effects": ["skill:Riding:10"], "pros": ["The couched charge breaks men on foot", "Fast across the field: be where you are needed", "Rides down archers and routers"], "cons": ["A stopped horse is a dead horse", "Spears braced in a line are death"]},
+    {"id": "sword", "people": "azure", "name": "Sword and Heater", "icon": "shield", "act": "drill", "text": "The man-at-arms' trade: a straight sword, a painted heater and the nerve to stand in front.", "mate": "A shield at the front. The lads like that.", "weapon": "arming_sword", "shield": "heater_shield", "helm": "nasal", "effects": ["skill:Arms:10", "skill:Tactics:6"], "pros": ["Stands up to arrows behind the shield", "Blocks well: hard to bring down in a press", "Good with any company on foot"], "cons": ["Slower blows than a two-hander", "No reach against spears and horse"]},
+    {"id": "mace", "people": "azure", "name": "Mace and Mail", "icon": "chain", "act": "drill", "text": "Brevon fights knights, so Brevon carries things that dent them. No edge to turn, no plate to slide off.", "mate": "That mace has been through a helm or two.", "weapon": "mace", "shield": "heater_shield", "body": "mail", "effects": ["skill:Arms:12"], "pros": ["Armour does little against it", "Starts in a mail hauberk"], "cons": ["Short, with no reach", "Slower to kill the unarmoured"]},
+    {"id": "great", "people": "crimson", "name": "The Greatsword", "icon": "sword", "act": "drill", "text": "Both hands on a long blade and no shield, as the Compact's guild masters teach it.", "mate": "That greatsword leaves little room to argue.", "weapon": "greatsword", "shield": "no_shield", "effects": ["skill:Arms:14"], "pros": ["The hardest blows a man can strike", "Cuts through shields and mail", "Breaks a wavering line"], "cons": ["No shield: arrows find you", "Every miss leaves you open"]},
+    {"id": "pole", "people": "crimson", "name": "Guild Halberd", "icon": "spear", "act": "guard", "text": "Chop, hook and thrust from out of reach, in the front rank of the ward militia.", "mate": "A captain who fights in the line earns his men's trust.", "weapon": "billhook", "shield": "no_shield", "effects": ["skill:Arms:8", "skill:Tactics:8"], "pros": ["Reach: strike before the sword arrives", "Hooks riders from the saddle", "Stands firm with the pike line"], "cons": ["Clumsy when they get inside the haft", "Slow to recover from a parry"]},
+    {"id": "bow", "people": "crimson", "name": "The Long Bow", "icon": "arrow", "act": "shoot", "text": "Sunday after Sunday at the butts outside the walls. You hit what you aim at.", "mate": "Steady eye on the bow, captain.", "weapon": "hunting_bow", "effects": ["skill:Bowcraft:15"], "pros": ["Kills from out of reach", "Picks off captains and sergeants", "Hunts other archers"], "cons": ["Light armour: keep out of the press", "Little to do once the lines meet"]},
+    {"id": "fence", "people": "crimson", "name": "Duelling Sword", "icon": "star", "act": "drill", "text": "A thin quick blade and a little steel buckler, taught in an upstairs room for a high fee.", "mate": "Pretty footwork. Does it work in mud?", "weapon": "schiavona", "shield": "buckler", "effects": ["skill:Arms:14", "skill:Charm:5"], "pros": ["Quick blows and quick recovery", "At its best against one man"], "cons": ["The buckler stops few arrows", "Light against heavy armour"]},
+    {"id": "axe", "people": "northern", "name": "Axe and Round Shield", "icon": "shield", "act": "drill", "text": "A bearded axe that hooks a shield down, and a broad round board of your own.", "mate": "That axe has your grandfather's grip on it.", "weapon": "norse_axe", "shield": "war_round", "effects": ["skill:Arms:12"], "pros": ["Tears at enemy shields", "A broad shield against arrows"], "cons": ["Short reach", "Nothing against a charging horse"]},
+    {"id": "atgeir", "people": "northern", "name": "The Atgeir", "icon": "spear", "act": "guard", "text": "A heavy cutting spear, two hands, the weapon of men the sagas bother to name.", "mate": "Hearthguard's weapon. Mind the men beside you.", "weapon": "atgeir", "shield": "no_shield", "effects": ["skill:Arms:16"], "pros": ["Long and heavy: strikes first and hard", "Stops a horse"], "cons": ["No shield", "Clumsy in a crush"]},
+    {"id": "throw", "people": "northern", "name": "Throwing Axes", "icon": "arrow", "act": "drill", "text": "A fistful of francisca to open the fight, then in behind them while heads are still down.", "mate": "I count your axes out and never count them back.", "weapon": "throwing_axe", "shield": "round_shield", "effects": ["skill:Arms:10", "skill:Bowcraft:8"], "pros": ["Hits hard at short range", "Keeps a shield while throwing"], "cons": ["Few axes, short throw", "Must close soon after"]},
+    {"id": "boar", "people": "northern", "name": "Boar and Spear", "icon": "horse", "act": "charge", "text": "You raised her from a striped piglet. She has opinions, tusks and most of your blanket.", "mate": "That pig of yours bit me.", "weapon": "boar_spear", "horse": "war_boar", "effects": ["skill:Riding:20"], "pros": ["A war boar smashes into a line", "Frightens men and horses alike", "No other people rides them"], "cons": ["Slower than a horse", "A very large target"]},
+    {"id": "javelin", "people": "southern", "name": "Javelins and Dhal", "icon": "spear", "act": "drill", "text": "Darts first, then the sword, as the oasis guard drills it every dawn.", "mate": "Good arm. Save one for the officer.", "weapon": "javelins", "shield": "dhal", "effects": ["skill:Arms:10", "skill:Bowcraft:10"], "pros": ["Javelins pierce shields", "Keeps a shield while throwing"], "cons": ["A handful of darts and no more", "Outranged by bows"]},
+    {"id": "scimitar", "people": "southern", "name": "Scimitar and Dhal", "icon": "sword", "act": "drill", "text": "A curved blade that cuts on the draw and a small round shield of hide and brass.", "mate": "Quick wrist, captain.", "weapon": "scimitar", "shield": "dhal", "effects": ["skill:Arms:14"], "pros": ["Cuts the lightly armoured to pieces", "Quick, with a shield"], "cons": ["Poor against mail and plate", "Short reach"]},
+    {"id": "hornbow", "people": "southern", "name": "The Horn Bow", "icon": "arrow", "act": "shoot", "text": "Horn, sinew and glue, a year in the making. It bends further than a man would think and so does your back.", "mate": "I have not seen you miss. I have been watching.", "weapon": "horn_bow", "effects": ["skill:Bowcraft:18"], "pros": ["A short bow with a long reach", "Pierces better than a hunting bow"], "cons": ["Light armour: keep out of the press", "Little to do once the lines meet"]},
+    {"id": "firepot", "people": "southern", "name": "Fire Pots", "icon": "sun", "act": "drill", "text": "Clay, naphtha and a short fuse from the Collegium's yard. You still have your eyebrows, mostly.", "mate": "Stand upwind of the captain. That is my advice.", "weapon": "firepot", "shield": "dhal", "effects": ["skill:Bowcraft:10"], "pros": ["Burns a packed company", "Terrifies whoever it lands among"], "cons": ["Very short throw", "Few pots"]},
+    {"id": "horsebow", "people": "steppe", "name": "Bow from the Saddle", "icon": "arrow", "act": "ride", "text": "Ride in, loose at the gallop, ride out. The enemy spends the day arriving where you were.", "mate": "You shoot backwards better than I shoot forwards.", "weapon": "recurve", "side": "steppe_sabre", "horse": "steppe_horse", "effects": ["skill:Riding:10", "skill:Bowcraft:12", "skill:Arms:10"], "pros": ["Shoots on the move", "Never has to stand and be struck"], "cons": ["Quivers empty", "Caught and held, you are in trouble"]},
+    {"id": "sabre", "people": "steppe", "name": "Sabre and Kalkan", "icon": "sword", "act": "charge", "text": "In among them while they are still looking at the archers.", "mate": "I will follow that sabre. Not too closely.", "weapon": "steppe_sabre", "shield": "kalkan", "horse": "steppe_horse", "effects": ["skill:Riding:10", "skill:Arms:12"], "pros": ["Cuts down archers and routers", "A shield in the saddle"], "cons": ["Poor against armour", "Spears braced in a line are death"]},
+    {"id": "hooklance", "people": "steppe", "name": "The Hooked Lance", "icon": "spear", "act": "charge", "text": "A hook below the point, to drag a rider out of his saddle and leave him for the others.", "mate": "You pulled that knight off like a turnip.", "weapon": "hooked_lance", "horse": "steppe_horse", "effects": ["skill:Riding:12", "skill:Arms:16"], "pros": ["Drags riders from the saddle", "A charge with reach"], "cons": ["No shield", "Weak once the charge stalls"]},
+    {"id": "pike", "people": "league", "name": "The Guild Pike", "icon": "spear", "act": "guard", "text": "Eighteen feet of ash. On your own it is a nuisance. In a line it is a wall.", "mate": "You keep the points level. Rare in a captain.", "weapon": "pike", "shield": "no_shield", "effects": ["skill:Arms:8", "skill:Training:10"], "pros": ["Longest reach on the field", "Death to a charge"], "cons": ["Helpless once they are past the point", "No shield"]},
+    {"id": "pavise", "people": "league", "name": "Crossbow and Pavise", "icon": "arrow", "act": "shoot", "text": "Wind it behind a shield as tall as a child, rise, loose, and duck again.", "mate": "Slow, careful, dead on. Like the League.", "weapon": "crossbow", "shield": "pavise", "effects": ["skill:Bowcraft:10"], "pros": ["Bolts punch through armour", "Takes no strength to hold aimed"], "cons": ["Very slow to wind", "Poor in a melee"]},
+    {"id": "boarding", "people": "league", "name": "Boarding Axe and Buckler", "icon": "shield", "act": "drill", "text": "Short, hooked and quick, made for a crowded deck where long things get stuck.", "mate": "Nasty close-quarters habit. I approve.", "weapon": "boarding_axe", "shield": "buckler", "effects": ["skill:Arms:12"], "pros": ["Deadly in a press", "Tears at shields"], "cons": ["No reach", "The buckler stops few arrows"]},
+    {"id": "harpoon", "people": "league", "name": "Barbed Harpoons", "icon": "chain", "act": "drill", "text": "Fen men hunt the great pike with these. A man on a horse is not so different.", "mate": "You throw that at people? Good.", "weapon": "harpoon", "effects": ["skill:Arms:10", "skill:Bowcraft:8"], "pros": ["Hooks a man and hauls him out of his line", "Heavy enough to stop a rider"], "cons": ["Very few throws", "Short range"]},
+    {"id": "maul", "people": "order", "name": "The Chapter Maul", "icon": "chain", "act": "drill", "text": "The Chapter's answer to things that keep moving after being cut.", "mate": "When you swing that, I look the other way.", "weapon": "great_maul", "shield": "no_shield", "effects": ["skill:Arms:20"], "pros": ["Crushes any armour", "Fells the great beasts' attention and the knight alike"], "cons": ["Very slow", "No shield"]},
+    {"id": "kite", "people": "order", "name": "Ash-Iron Kite", "icon": "shield", "act": "guard", "text": "The sworn brother's long shield, blacked with ash, and a plain sword behind it.", "mate": "Behind that shield is where I would stand.", "weapon": "arming_sword", "shield": "tarn_kite", "helm": "coif", "effects": ["skill:Arms:16"], "pros": ["The best shield any captain starts with", "Holds a gap almost alone"], "cons": ["Slow to kill", "No reach"]},
+    {"id": "staff", "people": "order", "name": "Pilgrim's Staff", "icon": "boot", "act": "guard", "text": "Iron-shod ash. The brothers may walk armed with it anywhere in the five roads.", "mate": "I laughed at the stick. Then I saw it used.", "weapon": "staff", "shield": "no_shield", "effects": ["skill:Arms:10", "skill:Medicine:10"], "pros": ["Long, quick and blunt", "Knocks men down more than it kills"], "cons": ["Weak against shields", "No shield of your own"]}
   ]
 }

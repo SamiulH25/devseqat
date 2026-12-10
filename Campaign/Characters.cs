@@ -191,12 +191,11 @@ public sealed partial class Campaign
     float AuraRegard(Character a) => Captain.Contract < 0 || a.Faction != Captain.Contract ? 0 : Captain.AuraTier >= 4 ? 10 : Captain.AuraTier >= 3 ? 5 : 0;
 
     /// Born of the same people (PF1): lords of your homeland start warm towards you unless you are a deserter or outlaw.
-    float HomelandRegard(Character a) => Captain.Homeland >= 0 && a.Faction == Captain.Homeland && Captain.Origin is not ("deserter" or "outlaw") ? 12 : 0;
+    float HomelandRegard(Character a) => Captain.Homeland >= 0 && a.Faction == Captain.Homeland && Gift("homeless") == 0 ? 12 : 0;
 
-    /// House memory (PF2): highborn captains carry standing in every hall; disinherited heirs are remembered in their homeland.
+    /// What your birth and past are worth in a hall (`regard` with any lord, `kin_regard` with your homeland's).
     float OriginRegard(Character a) => a.Kind != "lord" ? 0
-        : Captain.Birth == "highborn" ? 6
-        : Captain.Origin == "disinherited" && Captain.Homeland >= 0 && a.Faction == Captain.Homeland ? 6 : 0;
+        : Gift("regard") + (Captain.Homeland >= 0 && a.Faction == Captain.Homeland ? Gift("kin_regard") : 0);
 
     /// What a character thinks of you.
     public float OpinionOfYou(Character a) => OpinionOf(a, Me);
@@ -405,7 +404,7 @@ public sealed partial class Campaign
     public float RecruitShare(Settlement s)
     {
         if (s.Owner == Player.Id) return 1;
-        float recruiter = Has("Recruiter") ? 0.2f : 0;
+        float recruiter = (Has("Recruiter") ? 0.2f : 0) + Gift("recruits");
         float op = HolderOf(s) is Character h ? OpinionOfYou(h)
             : S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c.Faction == s.Faction).Select(OpinionOfYou).DefaultIfEmpty(0).Average();
         return Math.Clamp(0.5f + op / 100f + recruiter, 0, 1);

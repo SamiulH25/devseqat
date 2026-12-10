@@ -33,7 +33,7 @@ public sealed partial class Campaign
     internal void GainAura(float xp)
     {
         if (xp <= 0 || Captain.AuraTier >= AuraTop || Captain.AuraWall || S.GameOver) return;
-        xp *= 1 + Skill("Arms") / 200f; // a better swordsman's aura grows faster
+        xp *= (1 + Skill("Arms") / 200f) * (1 + Gift("aura")); // a better swordsman's aura grows faster
         Captain.AuraXp = MathF.Min(AuraNeed, Captain.AuraXp + xp);
         if (Captain.AuraXp < AuraNeed) return;
         Captain.AuraWall = true;

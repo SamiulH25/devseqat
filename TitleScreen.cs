@@ -340,7 +340,7 @@ sealed partial class TitleScreen
     {
         if (PendingShot != null) return;
         shotFrames++;
-        if (shotStep < 0) { creator.M.Name = "ALDRIC THE GREY"; creator.M.Company = "THE LANTERN COMPANY"; creator.M.Past = "hedge_knight"; creator.M.Birth = "highborn"; creator.M.Realm = 1; shotStep = 0; shotFrames = 0; }
+        if (shotStep < 0) { creator.M.Name = "ALDRIC THE GREY"; creator.M.Company = "THE LANTERN COMPANY"; creator.M.Realm = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_CREATOR_REALM"), out int realm) ? realm : 1; creator.TakeHomeland(); shotStep = 0; shotFrames = 0; }
         if (shotStep >= CreatorScreen.Steps.Length) { host.Exit(); return; }
         if (shotFrames == 1) creator.Go(shotStep);  // show the step, let it settle, then take it
         if (shotFrames < 12) return;

@@ -178,7 +178,7 @@ public sealed partial class Campaign
         first.Companies.Add(c.NewCompany("brevon_fyrd", "infantry", wolfMen, 0));
         s.Parties.Add(first);
         if (s.Captain.Contract >= 0) c.Log($"You sign on with the {c.FactionNames[realm]} as a free captain. Prove yourself in their service to earn Sworn Sword pay.");
-        else if (making != null && making.Past is not ("deserter" or "outlaw")) c.Log($"You were born in the {c.FactionNames[realm]}. Its lords and villages favour you, though you march under your own banner.");
+        else if (making != null && c.Gift("homeless") == 0) c.Log($"You were born in the {c.FactionNames[realm]}. Its lords and villages favour you, though you march under your own banner.");
         else c.Log("You fly your own banner. No steward pays your upkeep: take contracts, loot and ransoms.");
         if (making == null) c.Log("Levies earn promotion in a few battles: men rise to tier II in camp, higher at a castle or town's training yard.");
         c.SeedWorldLegends();
@@ -258,7 +258,7 @@ public sealed partial class Campaign
 
     /// How far you can make out who a party is (S7): a Scout sees a quarter further, a watchtower's view doubles it for a while.
     /// Your fiefs watch the country around them too.
-    public float PlayerSight => B.Vision * 1.6f * Map.Spread * (HasCompanion("Scout") ? 1.25f : 1) * (S.Hours < S.FarSightUntil ? 2 : 1);
+    public float PlayerSight => B.Vision * 1.6f * Map.Spread * (HasCompanion("Scout") ? 1.25f : 1) * (S.Hours < S.FarSightUntil ? 2 : 1) * (1 + Gift("sight"));
     public bool InSight(Vector2 p) => Vector2.Distance(p, Player.Pos) < PlayerSight || Fiefs.Any(f => f.Kind != SettlementKind.Village && Vector2.Distance(f.Pos, p) < 30 * Map.Spread);
 
     Dictionary<long, List<Settlement>>? settGrid;
@@ -355,7 +355,7 @@ public sealed partial class Campaign
         if (p.Breed != "spider" && p.Breed != "wyvern" && AnyProvinceWebbed() && IsProvinceWebbed(Map.ProvinceAt(p.Pos).Id)) s *= 0.7f; // webbed woods slow travel (WI2)
         if (p.Kind == PartyKind.Player) s *= (1 - MathF.Min(0.25f, p.Prisoners.Sum(g => g.Count) / 400f)) * BaggageDrag() * (1 - TrainDrag * p.Train.Count); // an overloaded baggage (C9), engines (SiegeWorks.cs)
         if (p.Kind == PartyKind.Player)
-            s *= (1 + Skill("Logistics") / 500f) * (Has("Horsemaster") ? 1.05f : 1) * (Has("Pathfinder") ? 1.05f : 1) * (Has("ForcedMarch") ? 1.15f : 1) * (Captain.Birth == "marcher" ? 1.08f : 1);
+            s *= (1 + Skill("Logistics") / 500f) * (Has("Horsemaster") ? 1.05f : 1) * (Has("Pathfinder") ? 1.05f : 1) * (Has("ForcedMarch") ? 1.15f : 1) * (1 + Gift("speed"));
         int men = p.Men, wounded = p.Wounded;
         if (men + wounded > 0) s *= 1 - MathF.Min(0.2f, wounded / (float)(men + wounded) * 0.5f);
         return s;
@@ -582,8 +582,8 @@ public sealed partial class Campaign
                 {
                     if (st.Wounded > 0)
                     {
-                        float surgeon = p == Player ? (1 + Skill("Medicine") / 200f) * (HasCompanion("Surgeon") ? 1.3f : 1) * (Captain.Origin == "surgeon" ? 1.25f : 1) * (!town && Has("FieldHospital") ? 1.5f : 1) * (HasBuff("poultices") ? 1.5f : 1) : 1;
-                        int heal = Math.Min(st.Wounded, Math.Max(1, (int)MathF.Round(st.Wounded * (town ? B.HealTown : B.HealField) * (Winter ? 0.5f : 1) * surgeon)));
+                        float surgeon = p == Player ? (1 + Skill("Medicine") / 200f) * (HasCompanion("Surgeon") ? 1.3f : 1) * (1 + Gift("heal")) * (!town && Has("FieldHospital") ? 1.5f : 1) * (HasBuff("poultices") ? 1.5f : 1) : 1;
+                        int heal = Math.Min(st.Wounded, Math.Max(1, (int)MathF.Round(st.Wounded * (town ? B.HealTown : B.HealField) * (Winter && !(p == Player && Gift("winter") > 0) ? 0.5f : 1) * surgeon)));
                         if (p == Player) Practise("Medicine", Rules.PerMan(heal * 0.1f));
                         st.Wounded -= heal;
                         st.Men += heal;
@@ -591,10 +591,10 @@ public sealed partial class Campaign
                     // Daily drill: per fit man, into each pool (Old Hands drill harder).
                     if (!Outlaw(p) && st.Men > 0)
                         st.AddXp(st.Men * ((town ? B.DrillTown : B.DrillCamp) + (c.Traits.Contains("Drillmaster") ? 1 : 0)) * Honours.Of(c).DrillMul
-                            * (p == Player ? (HasCompanion("Drillmaster") ? 1.25f : 1) * (Captain.Origin == "drillmaster" || Captain.Birth == "camp" ? 1.25f : 1) * (1 + Skill("Training") / 100f) * (Has("Academy") ? 1.75f : 1) : 1));
+                            * (p == Player ? (HasCompanion("Drillmaster") ? 1.25f : 1) * (1 + Gift("drill")) * (1 + Skill("Training") / 100f) * (Has("Academy") ? 1.75f : 1) : 1));
                     if (p == Player) Practise("Training", 0.08f);
                 }
-                bool campTrained = p == Player && (Captain.Origin is "drillmaster" or "sellsword" || Captain.Birth == "camp");
+                bool campTrained = p == Player && Gift("veterans") > 0;
                 float cohCap = (SeniorNature(c) == "Merry" ? 18 : 12) + (campTrained ? 2 : 0);
                 if (town && c.Cohesion < cohCap) c.Cohesion = MathF.Min(cohCap, c.Cohesion + (SeniorNature(c) == "Merry" ? 2 : 1)); // free town rest caps low; Merry men, feasts and cairns lift it further (PF3)
                 else if (!town && p == Player && Player.Resting && campTrained && c.Cohesion < 10) c.Cohesion = MathF.Min(10, c.Cohesion + 1); // camp/drillmaster/sellsword steadies men in camp (PF2)
@@ -604,9 +604,16 @@ public sealed partial class Campaign
         RollDaily();
         CircleDaily();
         string landKind = Map.ProvinceAt(Player.Pos).Kind;
-        if (Captain.Origin == "poacher" && landKind is "Forest" or "Taiga") Player.Food += 0.6f; // poachers forage meat in the woods (PF2)
-        if (Captain.Birth == "marcher" && landKind is "Hills" or "Highlands") Player.Food += 0.5f; // marchers know the border uplands (PF2)
-        if (Captain.Birth == "yeoman" && landKind is "Plains" or "Farmland") Player.Food += 0.4f; // yeomen know how to provision from farm country (PF2)
+        Player.Food += landKind switch // a gift for living off one kind of country
+        {
+            "Farmland" or "Meadow" => Gift("forage_farms"),
+            "Forest" or "Taiga" => Gift("forage_woods"),
+            "Hills" or "Highlands" => Gift("forage_uplands"),
+            "Marsh" or "Coast" => Gift("forage_wet"),
+            "Steppe" => Gift("forage_steppe"),
+            "Desert" or "Badlands" or "Oasis" => Gift("forage_desert"),
+            _ => 0,
+        };
         EatDaily();
         HouseholdDaily();
         // A company bled out away from battle (rearguards, desertion, hunger) does not leave you with nothing to command:
@@ -692,12 +699,12 @@ public sealed partial class Campaign
                 upkeep *= MathF.Max(0.55f, 1 - Skill("Stewardship") / 400f);
                 if (Has("Quartermaster")) upkeep *= 0.9f;
                 if (HasCompanion("Quartermaster")) upkeep *= 0.95f;
-                if (Captain.Origin == "steward") upkeep *= 0.9f; // steward trims company upkeep drag (PF2)
+                upkeep *= 1 - Gift("wage");
                 Practise("Stewardship", 0.6f + upkeep / 250f);
-                float pay = upkeep * ContractPayRate * Settings.Current.PayFactor;
+                float pay = upkeep * ContractPayRate * Settings.Current.PayFactor * (p == Player ? 1 + Gift("pay") : 1);
                 // A sworn man's liege keeps him in the field (F9): a retainer that lets a beaten company rebuild.
                 pay += Retainer;
-                float fiefs = S.Settlements.Where(t => t.Owner == Player.Id).Sum(Income) * (HasCompanion("Steward") ? 1.15f : 1)
+                float fiefs = S.Settlements.Where(t => t.Owner == Player.Id).Sum(Income) * (HasCompanion("Steward") ? 1.15f : 1) * (1 + Gift("fief"))
                     * (1 + Skill("Stewardship") * 0.003f) * (Has("TaxRoll") ? 1.15f : 1);
                 if (fiefs > 0) Practise("Stewardship", 0.5f + fiefs / 40f);
                 S.LastWeekBalance = pay + fiefs - upkeep;

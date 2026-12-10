@@ -45,7 +45,7 @@ public sealed partial class Campaign
         bool dawn = g.HuntApproach == "dawn";
         bool smoke = g.HuntApproach == "smoke";
         bool ride = g.HuntApproach == "ride";
-        bool skilledScout = HasCompanion("Scout") || Captain.Origin is "poacher" or "marcher";
+        bool skilledScout = HasCompanion("Scout") || Gift("scout") > 0;
 
         var myCompanies = new List<Company>();
         string myTroop = PickBestPlayerTroop(ride) ?? Armies.LineTroop(ride ? "horse" : "archers", Math.Clamp(2 + Captain.Level / 3, 2, 5), Math.Max(0, host.Faction));

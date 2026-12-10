@@ -27,52 +27,28 @@ public sealed partial class Campaign
         EnsureItemIds();
     }
 
-    /// The road the captain came by (P5, the Free Company's reward), chosen once at the start: the sword (Arms 20 and a
-    /// kite shield), the lance (Riding 20, a warhorse, a boar spear as the second weapon) or the bow (Bowcraft 20, a
-    /// hunting bow in hand and the sword at the side). Returns the line the event shows.
+    /// The `start_road` event, for a campaign begun without the creator: sword, lance or bow, as `TakeRoad` arms them.
+    /// Returns the line the event shows.
     public string ChooseRoad(string road) { var s = TakeRoad(Captain, road); EnsureItemIds(); return s; }
 
-    /// The road on any captain: the event above, and the character creator's preview (Origins.Shape).
+    /// The road on any captain: the event above, and the character creator's preview (Origins.Shape). The road is data
+    /// (Data/origins.json): skill floors and the kit; the blade you had stays at your side.
     public static string TakeRoad(CaptainState c, string road)
     {
-        c.Road = road;
+        if (Origins.Find(road) is not OriginDef r || r.Weapon == "") r = Origins.Find("sword")!;
+        c.Road = r.Id;
         var k = c.Kit;
         var curWep = Gear.Get(k.Weapon);
-        string sidearm = !curWep.TwoHanded && !curWep.Ranged && k.Weapon != "worn_blade" ? k.Weapon : "arming_sword";
-        switch (road)
-        {
-            case "lance":
-                c.Skills["Riding"] = MathF.Max(Skills.Level(c, "Riding"), 10);
-                Own(c, "lance"); Own(c, sidearm); Own(c, "courser");
-                (k.Weapon, k.Side) = ("lance", sidearm);
-                if (k.Horse is "" or "on_foot") k.Horse = "courser";
-                return "You ride a courser with a lance in hand and a blade at your side.";
-            case "bow":
-                c.Skills["Bowcraft"] = MathF.Max(Skills.Level(c, "Bowcraft"), 10);
-                Own(c, "hunting_bow"); Own(c, sidearm);
-                (k.Weapon, k.Side) = ("hunting_bow", sidearm);
-                return "You carry a hunting bow and the eye to use it.";
-            case "great":
-                c.Skills["Arms"] = MathF.Max(Skills.Level(c, "Arms"), 10);
-                Own(c, "greatsword"); Own(c, sidearm);
-                (k.Weapon, k.Side) = ("greatsword", sidearm);
-                k.Shield = "no_shield";
-                return "You fight with a greatsword in both hands, and no shield.";
-            case "pole":
-                c.Skills["Arms"] = MathF.Max(Skills.Level(c, "Arms"), 8);
-                c.Skills["Tactics"] = MathF.Max(Skills.Level(c, "Tactics"), 8);
-                Own(c, "billhook"); Own(c, sidearm);
-                (k.Weapon, k.Side) = ("billhook", sidearm);
-                k.Shield = "no_shield";
-                return "You carry a billhook and learned your trade in the line.";
-            default:
-                c.Skills["Arms"] = MathF.Max(Skills.Level(c, "Arms"), 10);
-                c.Skills["Tactics"] = MathF.Max(Skills.Level(c, "Tactics"), 6);
-                Own(c, "arming_sword"); Own(c, "iron_round"); Own(c, "nasal");
-                k.Weapon = "arming_sword";
-                if (k.Shield is "" or "no_shield" or "round_shield") k.Shield = "iron_round";
-                return "You fight on foot with sword, iron-bound shield and a nasal helm in your pack.";
-        }
+        string sidearm = r.Side != "" ? r.Side : !curWep.TwoHanded && !curWep.Ranged && k.Weapon != "worn_blade" ? k.Weapon : "arming_sword";
+        foreach (var (verb, a) in r.Effects.Select(Origins.Parse))
+            if (verb == "skill") c.Skills[a[0]] = MathF.Max(Skills.Level(c, a[0]), float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture));
+        foreach (var id in new[] { r.Weapon, sidearm, r.Shield, r.Body, r.Helm, r.Horse }.Where(i => i != "" && i != "no_shield")) Own(c, id);
+        (k.Weapon, k.Side) = (r.Weapon, r.Weapon == sidearm ? "" : sidearm);
+        if (r.Shield != "") k.Shield = r.Shield;
+        if (r.Body != "") k.Body = r.Body;
+        if (r.Helm != "") k.Helm = r.Helm;
+        if (r.Horse != "") k.Horse = r.Horse;
+        return r.Text;
     }
 
     /// Offer the starting road as the first event of a new campaign (the title screen calls it).

@@ -2,15 +2,34 @@ using System.Text.Json;
 
 namespace Ironfield;
 
-/// A birth, a past or a fighting road from Data/origins.json (the character creator).
+/// A birth, a past or a fighting road from Data/origins.json (the character creator). Each belongs to one people.
 public sealed class OriginDef
 {
     public string Id = "", Name = "", Icon = "", Text = "", Line = "", Perk = "";
+    /// The culture (factions.json) whose captains may choose it.
+    public string People = "";
+    /// What the creator's living captain does while it is shown (a `CreatorStage.Act`).
+    public string Act = "";
+    /// What a lord, and a companion, say of it ("" = nothing).
+    public string Lord = "", Mate = "";
+    /// A birth's or past's own rules, for the whole campaign (`Campaign.Gift`; keys in `Origins.GiftText`).
+    public Dictionary<string, float> Gifts = new();
+    /// A road's kit ("" = keeps the homeland's); its skills are floors in `Effects`.
+    public string Weapon = "", Side = "", Shield = "", Body = "", Helm = "", Horse = "";
     /// Years this adds to the captain's age (20 + birth + past).
     public int Age;
     public List<string> Effects = new();
     /// A road's strengths and weaknesses in the field (the ARMS step).
     public List<string> Pros = new(), Cons = new();
+}
+
+/// How the creator speaks to one people (Data/origins.json `peoples`): its questions, the oath's words, the faces and
+/// company names rolled for it.
+public sealed class PeopleDef
+{
+    public string Id = "", Birth = "", Past = "", Road = "", Oath = "";
+    public int[] Skins = { 0 }, Hairs = { 0 }, Cuts = { 0 }, Beards = { 0 };
+    public List<string> Companies = new();
 }
 
 /// What the player chose in the character creator: who the captain is, where they come from and how they look.
@@ -44,8 +63,9 @@ public static class Origins
     public static readonly string[] CaptainVerbs = { "skill", "gear", "wear" };
     public static readonly string[] WorldVerbs = { "gold", "renown", "food", "horses", "opinion_realm", "men", "free", "buff" };
 
-    sealed class FileDto { public List<OriginDef> Births = new(), Pasts = new(), Roads = new(); }
+    sealed class FileDto { public List<PeopleDef> Peoples = new(); public List<OriginDef> Births = new(), Pasts = new(), Roads = new(); }
     static FileDto? data;
+    static Dictionary<string, OriginDef>? byId;
 
     static FileDto Data
     {
@@ -62,8 +82,72 @@ public static class Origins
     public static IReadOnlyList<OriginDef> Births => Data.Births;
     public static IReadOnlyList<OriginDef> Pasts => Data.Pasts;
     public static IReadOnlyList<OriginDef> Roads => Data.Roads;
-    public static OriginDef? Find(string id) => Births.Concat(Pasts).Concat(Roads).FirstOrDefault(o => o.Id == id);
+    public static List<OriginDef> BirthsOf(string people) => Births.Where(o => o.People == people).ToList();
+    public static List<OriginDef> PastsOf(string people) => Pasts.Where(o => o.People == people).ToList();
+    public static List<OriginDef> RoadsOf(string people) => Roads.Where(o => o.People == people).ToList();
+    public static PeopleDef People(string culture) => Data.Peoples.FirstOrDefault(p => p.Id == culture) ?? Data.Peoples[0];
+    public static OriginDef? Find(string id)
+    {
+        byId ??= Births.Concat(Pasts).Concat(Roads).GroupBy(o => o.Id).ToDictionary(g => g.Key, g => g.First());
+        return byId.GetValueOrDefault(id);
+    }
     static IEnumerable<OriginDef> Chosen(CaptainMaking m) => new[] { Find(m.Birth), Find(m.Past) }.OfType<OriginDef>();
+
+    /// The captain's birth and past added together for one gift (0 = he has it not).
+    public static float Gift(CaptainState c, string key) =>
+        (Find(c.Birth)?.Gifts.GetValueOrDefault(key) ?? 0) + (Find(c.Origin)?.Gifts.GetValueOrDefault(key) ?? 0);
+
+    static string Pc(float v) => $"{MathF.Abs(v) * 100:0}%";
+    /// Every gift a birth or past may carry, and how the creator says it. A drawback begins with "BUT".
+    public static readonly Dictionary<string, Func<float, string>> GiftText = new()
+    {
+        ["speed"] = v => $"MARCH {Pc(v)} FASTER",
+        ["heal"] = v => $"YOUR WOUNDED HEAL {Pc(v)} FASTER",
+        ["survive"] = v => $"{Pc(v)} MORE OF YOUR FALLEN LIVE",
+        ["drill"] = v => $"MEN DRILL {Pc(v)} FASTER IN CAMP",
+        ["veterans"] = _ => "MEN EARN NAMES AND STRIPES SOONER",
+        ["forage_farms"] = _ => "FORAGE ON FARMLAND AND MEADOW",
+        ["forage_woods"] = _ => "FORAGE IN FOREST AND TAIGA",
+        ["forage_uplands"] = _ => "FORAGE IN HILLS AND HIGHLANDS",
+        ["forage_wet"] = _ => "FORAGE IN FEN AND ON THE SHORE",
+        ["forage_steppe"] = _ => "FORAGE ON THE STEPPE",
+        ["forage_desert"] = _ => "FORAGE IN DESERT AND WASTE",
+        ["wage"] = v => v > 0 ? $"PAY {Pc(v)} LESS IN WAGES" : $"BUT PAY {Pc(v)} MORE IN WAGES",
+        ["spoils"] = v => v > 0 ? $"{Pc(v)} MORE SPOILS" : $"BUT {Pc(v)} FEWER SPOILS",
+        ["bounty"] = v => $"{Pc(v)} MORE HEAD-MONEY",
+        ["monster_bounty"] = v => $"{Pc(v)} MORE BOUNTY ON MONSTERS",
+        ["renown_win"] = v => $"{Pc(v)} MORE RENOWN FROM VICTORIES",
+        ["pay"] = v => $"CONTRACTS PAY {Pc(v)} MORE",
+        ["ransom"] = v => $"RANSOMS PAY {Pc(v)} MORE",
+        ["prisoners"] = v => v > 0 ? $"TAKE {Pc(v)} MORE PRISONERS" : $"BUT TAKE {Pc(v)} FEWER PRISONERS",
+        ["merc_price"] = v => $"MERCENARIES {Pc(v)} CHEAPER",
+        ["horse_price"] = v => $"HORSES {Pc(v)} CHEAPER",
+        ["food_price"] = v => $"FOOD {Pc(v)} CHEAPER",
+        ["eat"] = v => $"THE COMPANY EATS {Pc(v)} LESS",
+        ["sale"] = v => $"TRADE GOODS SELL FOR {Pc(v)} MORE",
+        ["spread"] = _ => "TRADE GOODS COST YOU LESS",
+        ["fare"] = v => $"SHIP PASSAGE {Pc(v)} CHEAPER",
+        ["smith"] = v => $"SMITH'S WORK {Pc(v)} CHEAPER",
+        ["free_mend"] = _ => "MEND BATTERED GEAR FOR NOTHING",
+        ["sap"] = v => $"SIEGE WORKS BUILT {Pc(v)} FASTER",
+        ["build"] = v => $"FIEF BUILDINGS {Pc(v)} CHEAPER",
+        ["fief"] = v => $"YOUR FIEFS PAY {Pc(v)} MORE",
+        ["recruits"] = _ => "MORE VILLAGERS WILL FOLLOW YOU",
+        ["men_limit"] = v => $"LEAD {v:0} MORE MEN",
+        ["noble"] = _ => "ESQUIRES JOIN YOU AT LESS RENOWN",
+        ["regard"] = v => v > 0 ? $"EVERY LORD THINKS BETTER OF YOU (+{v:0})" : $"BUT EVERY LORD TRUSTS YOU LESS ({v:0})",
+        ["kin_regard"] = v => $"HOMELAND LORDS FAVOUR YOU MORE (+{v:0})",
+        ["homeless"] = _ => "BUT NO FAVOUR IN YOUR HOMELAND",
+        ["duel_fame"] = _ => "LORDS ARE QUICKER TO TAKE YOUR CHALLENGE",
+        ["stealth"] = _ => "BETTER AT PASSING UNSEEN",
+        ["wildcraft"] = _ => "OFTEN CHOOSE THE GROUND, EVEN WHEN ATTACKING",
+        ["scout"] = _ => "A SKILLED EYE ON THE HUNT",
+        ["standing"] = v => $"STANDING WITH THE ORDERS RISES {Pc(v)} FASTER",
+        ["faith"] = _ => "LEAD THE RITES OF FAITH YOURSELF",
+        ["aura"] = v => $"VALOUR GROWS {Pc(v)} FASTER",
+        ["winter"] = _ => "WINTER DOES NOT SLOW HEALING OR EAT YOUR STORES",
+        ["sight"] = v => $"SEE {Pc(v)} FURTHER ON THE MAP",
+    };
 
     /// One effect split into its verb and arguments ("skill:Arms:10" -> skill, [Arms, 10]).
     public static (string Verb, string[] Args) Parse(string fx) { var p = fx.Split(':'); return (p[0], p[1..]); }
@@ -74,74 +158,9 @@ public static class Origins
     public static float Sum(CaptainMaking m, string verb) =>
         Chosen(m).SelectMany(o => o.Effects).Select(Parse).Where(e => e.Verb == verb && e.Args.Length == 1).Sum(e => Num(e.Args[0]));
 
-    /// Symbolic troop tokens that resolve to your homeland realm's matching Tier 2 troop.
-    public static readonly string[] RealmTroopTokens = { "realm_sellsword", "realm_skirm", "realm_bow", "realm_cav", "realm_caster" };
-
-    /// Resolve a troop token (or literal troop id) and exact starting count for a homeland realm.
-    /// Cavalry origins (steppe/Naryn) receive half the headcount as Tier 2 cavalry for sellsword/drill companies (8 -> 4, 6 -> 3).
-    public static (string Troop, int Men) ResolveFollowers(string spec, int count, int realm, bool freeStart = false)
-    {
-        string culture = freeStart ? "azure" : Factions.CultureOf(realm);
-        return spec switch
-        {
-            "realm_sellsword" => culture switch
-            {
-                "crimson"  => ("ward_swordsmen", count),
-                "northern" => ("axemen", count),
-                "southern" => ("qadir_foot", count),
-                "steppe"   => ("herd_riders", Math.Max(1, count / 2)),
-                "league"   => ("canal_foot", count),
-                "order"    => ("chapter_foot", count),
-                _          => ("manor_foot", count),
-            },
-            "realm_skirm" => (culture switch
-            {
-                "crimson"  => "guild_billmen",
-                "northern" => "spear_karls",
-                "southern" => "qadir_spears",
-                "steppe"   => "grass_skirmishers",
-                "league"   => "arsenal_spears",
-                "order"    => "pass_spears",
-                _          => "shire_billmen",
-            }, count),
-            "realm_bow" => (culture switch
-            {
-                "crimson"  => "commons_bowmen",
-                "northern" => "hunters",
-                "southern" => "slingers",
-                "steppe"   => "herd_boys",
-                "league"   => "militia_crossbows",
-                "order"    => "pilgrim_bows",
-                _          => "town_crossbows",
-            }, count),
-            "realm_cav" => (culture switch
-            {
-                "crimson"  => "hobilars",
-                "northern" => "fell_riders",
-                "southern" => "camel_scouts",
-                "steppe"   => "herd_riders",
-                "league"   => "light_horse",
-                "order"    => "pilgrim_riders",
-                _          => "crown_squires",
-            }, count),
-            "realm_caster" => (culture switch
-            {
-                "crimson"  => "hedge_apprentices",
-                "northern" => "rune_apprentices",
-                "southern" => "star_students",
-                "steppe"   => "sky_novices",
-                "league"   => "lab_apprentices",
-                "order"    => "choir_novices",
-                _          => "vigil_novices",
-            }, count),
-            _ => (spec, count),
-        };
-    }
-
-    /// Exact starting men the birth and the past bring, resolved for the captain's homeland realm.
+    /// Exact starting men the birth and the past bring.
     public static IEnumerable<(string Troop, int Men)> Men(CaptainMaking m) =>
-        Chosen(m).SelectMany(o => o.Effects).Select(Parse).Where(e => e.Verb == "men")
-            .Select(e => ResolveFollowers(e.Args[0], (int)Num(e.Args[1]), m.Realm, m.FreeStart));
+        Chosen(m).SelectMany(o => o.Effects).Select(Parse).Where(e => e.Verb == "men").Select(e => (e.Args[0], (int)Num(e.Args[1])));
 
     /// The boons an origin lays on the map when the campaign begins: an effect and its days (0 = the whole campaign).
     public static IEnumerable<(EffectDef Effect, float Days)> Boons(OriginDef o) =>
@@ -229,28 +248,18 @@ public static class Origins
         return c;
     }
 
-    /// What an origin gives, one line each for the creator ("ARMS +10", "+18 SHIELDMEN", "PERK: QUARTERMASTER, UPKEEP -10%").
-    /// Exact follower headcount for creator starting troops (no ArmyScale multiplication so starting warbands stay balanced).
-    public static int Followers(string troop, float men, float scale) => Math.Max(0, (int)MathF.Round(men));
-
-    /// Human-readable summary lines for an origin, resolving homeland-specific troops when `realm` is given.
-    public static List<string> Describe(OriginDef o, float scale, int realm = 0, bool freeStart = false)
+    /// What an origin gives, one line each for the creator: its perk, its own rules, then what it starts you with.
+    public static List<string> Describe(OriginDef o)
     {
         string Signed(float n) => (n >= 0 ? "+" : "") + n.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+        if (Roads.Contains(o)) return RoadGives(o.Id);
         var lines = new List<string>();
-        if (Roads.Contains(o)) lines.AddRange(RoadGives(o.Id));
         if (o.Perk != "" && Skills.Perk(o.Perk) is PerkDef p) lines.Add($"PERK: {p.Name.ToUpperInvariant()}, {p.Text}");
+        lines.AddRange(o.Gifts.Where(g => GiftText.ContainsKey(g.Key)).Select(g => GiftText[g.Key](g.Value)));
         foreach (var (verb, a) in o.Effects.Select(Parse))
-        {
-            if (verb == "men" && a[0] == "brevon_fyrd") continue; // creator starts never spawn levies (Making.cs)
-            if (verb == "men")
-            {
-                var (troop, cnt) = ResolveFollowers(a[0], (int)Num(a[1]), realm, freeStart);
-                lines.Add($"+{cnt} {Troops.Get(troop).Name.ToUpperInvariant()} FOLLOW YOU");
-                continue;
-            }
             lines.Add(verb switch
             {
+                "men" => $"+{a[1]} {Troops.Get(a[0]).Name.ToUpperInvariant()} FOLLOW YOU",
                 "skill" => $"{(Skills.All.FirstOrDefault(s => s.Id == a[0])?.Name ?? a[0]).ToUpperInvariant()} {Signed(Num(a[1]))}",
                 "gold" => $"{Signed(Num(a[0]))} CROWNS",
                 "renown" => $"{Signed(Num(a[0]))} RENOWN",
@@ -260,11 +269,9 @@ public static class Origins
                 "gear" or "wear" => $"YOUR OWN {Gear.Get(a[0]).Name.ToUpperInvariant()}",
                 "free" => "NO CONTRACT: A FREE COMPANY, NO UPKEEP PAID",
                 "buff" => $"BOON: {(Effects.Has(a[0]) ? Effects.Get(a[0]).Name : a[0]).ToUpperInvariant()} ({BoonSpan(Num(a[1]))})",
-                _ => fx(verb),
+                _ => verb.ToUpperInvariant(),
             });
-        }
         return lines.Distinct().ToList();
-        static string fx(string v) => v.ToUpperInvariant();
     }
 
     /// What a road gives, read off the captain it makes (roads act in code, `Campaign.TakeRoad`): skills raised and the kit carried.
@@ -278,6 +285,8 @@ public static class Origins
         Kit("SHIELD", a.Kit.Shield, b.Kit.Shield);
         Kit("HORSE", a.Kit.Horse, b.Kit.Horse);
         Kit("AT YOUR SIDE", a.Kit.Side, b.Kit.Side);
+        Kit("ON YOUR BACK", a.Kit.Body, b.Kit.Body);
+        Kit("HEAD", a.Kit.Helm, b.Kit.Helm);
         if (Gear.Get(b.Kit.Weapon) is { TwoHanded: true, Ranged: false }) lines.Add("TWO HANDS: NO SHIELD");
         return lines;
     }
@@ -285,12 +294,20 @@ public static class Origins
     /// Data checks: ids unique, known verbs, skills, perks, gear and troops, and numbers where a verb needs them.
     public static IEnumerable<string> Validate()
     {
-        if (Births.Count < 2 || Pasts.Count < 2 || Roads.Count < 1) yield return "too few births, pasts or roads";
+        var cultures = Enumerable.Range(0, Factions.All.Count).Select(Factions.CultureOf).Distinct().ToList();
+        foreach (var c in cultures)
+        {
+            if (Data.Peoples.All(p => p.Id != c)) yield return $"{c}: no words for this people";
+            if (BirthsOf(c).Count < 2 || PastsOf(c).Count < 2 || RoadsOf(c).Count < 2) yield return $"{c}: too few births, pasts or roads";
+        }
         var all = Births.Concat(Pasts).Concat(Roads).ToList();
         foreach (var o in all)
         {
             if (all.Count(x => x.Id == o.Id) > 1) yield return $"{o.Id}: duplicate id";
             if (o.Name == "" || o.Text == "") yield return $"{o.Id}: needs a name and a text";
+            if (!cultures.Contains(o.People)) yield return $"{o.Id}: unknown people {o.People}";
+            foreach (var key in o.Gifts.Keys.Where(k => !GiftText.ContainsKey(k))) yield return $"{o.Id}: unknown gift {key}";
+            foreach (var id in new[] { o.Weapon, o.Side, o.Shield, o.Body, o.Helm, o.Horse }.Where(i => i != "" && Gear.Find(i) == null)) yield return $"{o.Id}: unknown gear {id}";
             if (o.Perk != "" && Skills.Perk(o.Perk) == null) yield return $"{o.Id}: unknown perk {o.Perk}";
             if (o.Age is < 0 or > 25) yield return $"{o.Id}: age out of range";
             foreach (var fx in o.Effects)
@@ -302,9 +319,7 @@ public static class Origins
                     "skill" => a.Length == 2 && Skills.All.Any(s => s.Id == a[0]) && Num(a[1]) > 0,
                     "gear" or "wear" => a.Length == 1 && Gear.Find(a[0]) != null,
                     "buff" => a.Length == 2 && Effects.Has(a[0]) && Num(a[1]) >= 0 && Num(a[1]) <= 365 && !Effects.Get(a[0]).Harmful,
-                    "men" => a.Length == 2 && Num(a[1]) is > 0 and <= 12 && (RealmTroopTokens.Contains(a[0])
-                        ? Enumerable.Range(0, Factions.All.Count).All(r => { var (t, n) = ResolveFollowers(a[0], (int)Num(a[1]), r); return n > 0 && Troops.Has(t) && !Troops.Get(t).Wild; })
-                        : Troops.Has(a[0]) && !Troops.Get(a[0]).Wild),
+                    "men" => a.Length == 2 && Num(a[1]) is > 0 and <= 14 && Troops.Has(a[0]) && !Troops.Get(a[0]).Wild,
                     "gold" or "renown" or "food" or "horses" or "opinion_realm" => a.Length == 1 && float.TryParse(a[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _),
                     _ => false,
                 };
@@ -312,6 +327,6 @@ public static class Origins
             }
         }
         foreach (var r in Roads)
-            if (r.Id is not ("sword" or "lance" or "bow" or "great" or "pole")) yield return $"{r.Id}: unknown road";
+            if (r.Weapon == "") yield return $"{r.Id}: a road needs a weapon";
     }
 }

@@ -8,7 +8,7 @@ public sealed partial class Campaign
     int duelWith = -1;
     bool duelWon;
     public const float DuelMorale = 20, DuelRenown = 15;
-    bool DuelFamed => Captain.Origin is "tourney" or "hedge_knight";
+    bool DuelFamed => Gift("duel_fame") > 0;
 
     /// Why this enemy will not meet you, or null. Only lords fight duels; a cautious one never does, and one whose army
     /// far outnumbers yours sees no need, unless he is reckless or honourable.

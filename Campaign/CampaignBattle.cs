@@ -43,7 +43,7 @@ public partial class Campaign
             bool teamWon = r.Winner == team;
             int menBefore = c.Men;
             string foe = team == 0 ? side1.FirstOrDefault()?.Name ?? "" : side0.FirstOrDefault()?.Name ?? "";
-            float surgeon = (p == Player ? Skill("Medicine") / 500f + (Has("Surgeon") ? 0.1f : 0) + (Captain.Origin == "surgeon" ? 0.08f : 0) : 0) + (c.Traits.Contains("Surgeon") ? 0.1f : 0);
+            float surgeon = (p == Player ? Skill("Medicine") / 500f + (Has("Surgeon") ? 0.1f : 0) + Gift("survive") : 0) + (c.Traits.Contains("Surgeon") ? 0.1f : 0);
             int killedAll = 0, woundedAll = 0, capturedAll = 0, fledLostAll = 0;
             // Casualties come off each stack by its own armour (2.3); a battle without a breakdown counts as the company's face.
             var parts = cr.Stacks ?? new[] { new StackResult(c.Troop, cr.Start, cr.Standing, cr.Fled, cr.Fallen) };
@@ -69,7 +69,7 @@ public partial class Campaign
                         else beatenHumanTroops.Add((st.Type, lost));
                     }
                     if (!st.Type.Wild || st.Type.Breed == "goblin" && !st.Type.Has("boss")) // of the creatures, only goblins are taken alive (as thralls)
-                        TakePrisoners(st.Troop, Has("Pursuit") ? (int)MathF.Round(captured * 1.25f) : captured); // held, not ransomed at once (B3)
+                        TakePrisoners(st.Troop, (int)MathF.Round(captured * MathF.Max(0, 1 + (Has("Pursuit") ? 0.25f : 0) + Gift("prisoners")))); // held, not ransomed at once (B3)
                 }
             }
             // XP into each stack's pool: participation per surviving man, and the company's kill XP split by men (2.2).
@@ -210,7 +210,7 @@ public partial class Campaign
             if (rich != null)
                 foreach (var k in new[] { "arms", "armour" })
                     if (worth.TryGetValue(k, out float w)) { worth[k] = w * 0.8f; worth[rich] = worth.GetValueOrDefault(rich) + w * 0.2f; }
-            if (Captain.Origin is "outlaw" or "deserter") foreach (var k in worth.Keys.ToList()) worth[k] *= 1.2f;
+            if (Gift("spoils") != 0) foreach (var k in worth.Keys.ToList()) worth[k] *= 1 + Gift("spoils");
             if (ConsumeIntel(losers)) { foreach (var k in worth.Keys.ToList()) worth[k] *= 1.25f; LogYours("Your tavern intel paid off (+25% spoils)."); }
             (float coin, goods) = TakeLoot(worth, guaranteedGoods);
             loot += coin;
@@ -222,12 +222,13 @@ public partial class Campaign
                 Player.Food += foodLoot;
             }
             foreach (var e in losers)
-                bounty += e.Breed == "troll" ? B.BountyTroll : e.Breed == "undead" ? B.BountyUndead : e.Breed == "wyvern" ? B.BountyWyvern : e.Breed == "bear" ? B.BountyBear
+                bounty += (e.Kind == PartyKind.Monster || e.Lair ? 1 + Gift("monster_bounty") : 1) * (e.Breed == "troll" ? B.BountyTroll : e.Breed == "undead" ? B.BountyUndead : e.Breed == "wyvern" ? B.BountyWyvern : e.Breed == "bear" ? B.BountyBear
                     : e.Lair ? B.BountyHoldout + Rules.PerMan(Rules.Strength(e) / 10)
                     : Outlaw(e) ? B.BountyBandits + Rules.PerMan(Rules.Strength(e) / 10)
-                    : Captain.Contract >= 0 ? B.BountyLord + Rules.PerMan((startStrength1 + startStrength0) / 20) : 0;
-            if (Captain.Origin == "sellsword") bounty *= 1.15f; // veteran sellsword negotiates better head-money (PF2)
+                    : Captain.Contract >= 0 ? B.BountyLord + Rules.PerMan((startStrength1 + startStrength0) / 20) : 0);
+            bounty *= 1 + Gift("bounty");
             renown += B.RenownPerVictory + (playerTeam == 0 ? startStrength1 : startStrength0) / (B.RenownStrengthDivisor * B.ArmyScale);
+            renown *= 1 + Gift("renown_win");
             horses = r.HorsesTaken;
             S.Gold += loot + ransom + bounty;
             foreach (var e in losers) { S.LastBattleFoe = e.Id; S.DefeatedFoes.Add(e.Id); }

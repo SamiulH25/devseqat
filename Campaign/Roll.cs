@@ -161,7 +161,7 @@ public sealed partial class Campaign
         }
         string against = foe != "" ? $" against {foe}" : "";
         // In a fought battle the best unnamed man earns his name by his own hand; else by what the company did.
-        bool fastRise = Captain.Origin is "drillmaster" or "sellsword" || Captain.Birth == "camp"; // PF2: faster named-man rising
+        bool fastRise = Gift("veterans") > 0; // PF2: faster named-man rising
         if (cr.Named != null && cr.BestTroop != "" && (cr.BestFelledLeader || cr.BestKills >= (fastRise ? 3 : 4))
             && NameMan(c, cr.BestFelledLeader ? $"Cut down a captain{against}." : $"Killed {cr.BestKills}{against}.", cr.BestTroop) is Soldier hand)
         {

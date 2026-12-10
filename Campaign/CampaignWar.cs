@@ -38,7 +38,7 @@ public sealed partial class Campaign
         return null;
     }
 
-    public int PrisonerValue => (int)(Player.Prisoners.Sum(g => g.Count * Rules.PerMan(Troops.Get(g.Troop).Cost) * B.RansomRate) * (Has("RansomBroker") ? 1.5f : 1));
+    public int PrisonerValue => (int)(Player.Prisoners.Sum(g => g.Count * Rules.PerMan(Troops.Get(g.Troop).Cost) * B.RansomRate) * (Has("RansomBroker") ? 1.5f : 1) * (1 + Gift("ransom")));
 
     public string? SellPrisoners(Settlement s)
     {
@@ -62,7 +62,7 @@ public sealed partial class Campaign
         Player.Prisoners.Clear();
     }
 
-    public int LordRansom(Party lord) => (int)((300 + 200 * lord.Tier) * (Has("RansomBroker") ? 1.5f : 1));
+    public int LordRansom(Party lord) => (int)((300 + 200 * lord.Tier) * (Has("RansomBroker") ? 1.5f : 1) * (1 + Gift("ransom")));
 
     public string? RansomLord(Party lord, Settlement s)
     {
@@ -143,7 +143,7 @@ public sealed partial class Campaign
     public bool Winter => SeasonIndex == 3;
 
     int Mouths => Player.Men + Player.Wounded + PrisonerCount;
-    public int FoodPrice(int days) => (int)MathF.Ceiling(Mouths * days * Rules.PerMan(0.15f) * (Has("Provisioner") ? 0.75f : 1)
+    public int FoodPrice(int days) => (int)MathF.Ceiling(Mouths * days * Rules.PerMan(0.15f) * (Has("Provisioner") ? 0.75f : 1) * (1 - Gift("food_price"))
         * (SettlementAt(Player.Pos) is Settlement here && Level(SeatOf(here), "market") > 0 ? 0.8f : 1));
 
     public string? BuyFood(int days)
@@ -190,7 +190,7 @@ public sealed partial class Campaign
             BuyFood(7);
             Log($"Your quartermaster buys a week of food in {here.Name}.");
         }
-        Player.Food -= (Winter ? 1.5f : 1) * MathF.Max(0.6f, 1 - Skill("Logistics") / 400f) * (HasCompanion("Quartermaster") ? 0.85f : 1) * (Has("Forager") ? 0.8f : 1);
+        Player.Food -= (Winter && Gift("winter") == 0 ? 1.5f : 1) * (1 - Gift("eat")) * MathF.Max(0.6f, 1 - Skill("Logistics") / 400f) * (HasCompanion("Quartermaster") ? 0.85f : 1) * (Has("Forager") ? 0.8f : 1);
         if (Player.Food >= 1) Practise("Logistics", 0.03f); // a fed company is a lesson in supply (P3)
         if (Player.Food >= 0) return;
         Player.Food = 0;

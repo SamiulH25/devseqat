@@ -176,7 +176,7 @@ public sealed partial class Campaign
         int sell = GoodsPrice(k, s);
         if (sell <= 0) return 0;
         float spread = 1.24f;
-        if (Captain.Birth == "guild") spread -= 0.05f;
+        spread -= Gift("spread");
         if (Has("Haggler")) spread -= 0.06f;
         return Math.Max(sell + 2, (int)MathF.Ceiling(sell * spread));
     }

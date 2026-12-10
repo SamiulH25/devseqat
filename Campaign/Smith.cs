@@ -17,14 +17,14 @@ public sealed partial class Campaign
 
     /// Mending a battered piece: a tenth of its price (free for a forge-born captain, PF2).
     public static int MendCost(GearDef g, int tier = 2) => Math.Max(5, PriceOf(g, ItemQuality.Plain, 0, tier) / 10);
-    public int MendPrice(GearDef g, int tier = 2) => Captain.Birth == "forge" ? 0 : MendCost(g, tier);
+    public int MendPrice(GearDef g, int tier = 2) => Gift("free_mend") > 0 ? 0 : MendCost(g, tier);
     public (int Crowns, string Goods, int Lots) ImprovePrice(GearDef g, ItemQuality from, int tier = 2)
     {
         var (crowns, goods, lots) = ImproveCost(g, from, tier);
-        if (Captain.Birth == "forge") crowns = Math.Max(10, (int)MathF.Round(crowns * 0.75f));
+        if (Gift("smith") > 0) crowns = Math.Max(10, (int)MathF.Round(crowns * (1 - Gift("smith"))));
         return (crowns, goods, lots);
     }
-    public int RemarkPrice(GearDef g, int tier = 2) => Captain.Birth == "forge" ? Math.Max(10, (int)MathF.Round(RemarkCost(g, tier) * 0.75f)) : RemarkCost(g, tier);
+    public int RemarkPrice(GearDef g, int tier = 2) => Gift("smith") > 0 ? Math.Max(10, (int)MathF.Round(RemarkCost(g, tier) * (1 - Gift("smith")))) : RemarkCost(g, tier);
 
     /// Raising a piece one make: the price difference between the two makes, and lots of arms or armour.
     public static (int Crowns, string Goods, int Lots) ImproveCost(GearDef g, ItemQuality from, int tier = 2)

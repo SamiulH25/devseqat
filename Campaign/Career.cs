@@ -670,5 +670,5 @@ public sealed partial class Campaign
     public float Retainer => Rank is >= Rank.SwornSword and < Rank.King ? 30 + Captain.Renown * 0.1f : 0;
 
     public float RecruitPriceFactor(Settlement s) => Rank >= Rank.SwornSword && s.Faction == Captain.Contract ? 0.5f
-        : s.Faction == Captain.Homeland && Captain.Origin is not ("deserter" or "outlaw") ? 0.85f : 1;
+        : s.Faction == Captain.Homeland && Gift("homeless") == 0 ? 0.85f : 1;
 }

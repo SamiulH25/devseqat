@@ -36,9 +36,6 @@ sealed class CreatorScreen
     static readonly Emblem[] Charges = Enum.GetValues<Emblem>().Where(e => e != Emblem.None).ToArray();
     static readonly string[] SkinNames = { "FAIR", "OLIVE", "TAWNY", "DARK" };
     static readonly string[] HairNames = { "BLACK", "BROWN", "CHESTNUT", "FLAXEN", "RED", "GREY" };
-    static readonly string[] CompanyFirst = { "GREY", "IRON", "BLACK", "RED", "ASHEN", "WOLF", "SILVER", "LANTERN", "THORN", "RAVEN", "BROKEN SPEAR", "WHITE" };
-    static readonly string[] CompanyLast = { "COMPANY", "LANCES", "BAND", "BROTHERHOOD", "BANNER", "FREE COMPANY", "HOST", "COMPANY" };
-
     // The living captain in the well (null: the still portrait), the well's size last frame, and the choices last seen.
     readonly CreatorStage? stage;
     Rectangle well;
@@ -53,18 +50,13 @@ sealed class CreatorScreen
     /// turns its face to you, stands ready for the oath.
     CreatorStage.Act Act => Step switch
     {
-        0 => CreatorStage.Act.Stand,
         1 => CreatorStage.Act.March,
-        2 => M.Past switch
-        {
-            "hedge_knight" => CreatorStage.Act.Ride, "poacher" => CreatorStage.Act.Shoot, "deserter" => CreatorStage.Act.Leave,
-            "disinherited" or "pilgrim" or "surgeon" or "steward" => CreatorStage.Act.Stand, "drillmaster" or "sapper" => CreatorStage.Act.Guard,
-            "tourney" => CreatorStage.Act.Ride, _ => CreatorStage.Act.Drill,
-        },
-        3 => M.Road switch { "lance" => CreatorStage.Act.Charge, "bow" => CreatorStage.Act.Shoot, "pole" => CreatorStage.Act.Guard, _ => CreatorStage.Act.Drill },
+        2 => ActOf(M.Past),
+        3 => ActOf(M.Road),
         4 => CreatorStage.Act.Turn,
         _ => CreatorStage.Act.Stand,
     };
+    static CreatorStage.Act ActOf(string id) => Enum.TryParse<CreatorStage.Act>(Origins.Find(id)?.Act, true, out var a) ? a : CreatorStage.Act.Stand;
 
     /// Draw the living captain into its texture; called before the frame's sprites begin (a render target cannot change
     /// in the middle of them). Uses the well's size from the last frame.
@@ -83,13 +75,29 @@ sealed class CreatorScreen
         Open = true;
         Step = 0;
         typing = 0;
-        M = new CaptainMaking { Skin = 1, Hair = 2, Beard = 1 };
-        M.Design = BannerPresets.Draw(dice.Next(), dice.Next(2) == 0, Culture);
-        M.Name = RandomName();
-        M.Company = RandomCompany();
+        M = new CaptainMaking();
+        (autoName, autoCompany, autoFace, autoDesign) = ("", "", "", null);
+        TakeHomeland();
         stepAt = time;
         dragging = false;
         stage?.ResetYaw(instant: true);
+    }
+
+    // What the creator rolled itself, so a change of homeland re-rolls only what the player has not made their own.
+    string autoName = "", autoCompany = "", autoFace = "";
+    BannerDesign? autoDesign;
+    string Features => $"{M.Skin}|{M.Hair}|{M.Eye}|{M.Cut}|{M.Beard}|{M.Brow}|{M.Nose}|{M.Jaw}|{M.Scar}|{M.Height:0.00}|{M.Breadth:0.00}|{M.Heft:0.00}";
+
+    /// Born somewhere else: the birth, past and road become that people's, and what was rolled for the last one is rolled again.
+    public void TakeHomeland()
+    {
+        if (Origins.Find(M.Birth)?.People != Culture) M.Birth = Origins.BirthsOf(Culture)[0].Id;
+        if (Origins.Find(M.Past)?.People != Culture) M.Past = Origins.PastsOf(Culture)[0].Id;
+        if (Origins.Find(M.Road)?.People != Culture) M.Road = Origins.RoadsOf(Culture)[0].Id;
+        if (M.Name == autoName) M.Name = autoName = RandomName();
+        if (M.Company == autoCompany || M.Company == "") M.Company = autoCompany = RandomCompany();
+        if (autoFace == "" || Features == autoFace) { RandomFace(); autoFace = Features; }
+        if (M.Design == null || ReferenceEquals(M.Design, autoDesign)) M.Design = autoDesign = BannerPresets.Draw(dice.Next(), dice.Next(2) == 0, Culture);
     }
 
     int U(float v) => ui.U(v);
@@ -104,15 +112,16 @@ sealed class CreatorScreen
         return (dice.Next(3) == 0 || n.Epithets.Count == 0 ? first : first + " " + n.Epithets[dice.Next(n.Epithets.Count)]).ToUpperInvariant();
     }
 
-    string RandomCompany() => $"THE {CompanyFirst[dice.Next(CompanyFirst.Length)]} {CompanyLast[dice.Next(CompanyLast.Length)]}";
+    string RandomCompany() => Origins.People(Culture).Companies is { Count: > 0 } names ? names[dice.Next(names.Count)] : "THE FREE COMPANY";
 
     /// Every choice drawn at random (the dice button); the name and company too.
     void Randomise()
     {
         M.Realm = dice.Next(Factions.All.Count);
-        M.Birth = Origins.Births[dice.Next(Origins.Births.Count)].Id;
-        M.Past = Origins.Pasts[dice.Next(Origins.Pasts.Count)].Id;
-        M.Road = Origins.Roads[dice.Next(Origins.Roads.Count)].Id;
+        var (births, pasts, roads) = (Origins.BirthsOf(Culture), Origins.PastsOf(Culture), Origins.RoadsOf(Culture));
+        M.Birth = births[dice.Next(births.Count)].Id;
+        M.Past = pasts[dice.Next(pasts.Count)].Id;
+        M.Road = roads[dice.Next(roads.Count)].Id;
         RandomFace();
         M.Arms = (int)Charges[dice.Next(Charges.Length)];
         M.BannerField = dice.Next(Style.BannerFields.Length);
@@ -126,12 +135,13 @@ sealed class CreatorScreen
         M.Company = RandomCompany();
     }
 
-    /// A new face at random: colours and every feature (most captains keep their hair).
+    /// A new face at random: your people's colouring, hair and beards, and any features.
     void RandomFace()
     {
-        (M.Skin, M.Hair, M.Eye) = (dice.Next(Variety.Skins.Length), dice.Next(Variety.Hairs.Length), dice.Next(EyeNames.Length));
-        M.Cut = dice.Next(12) switch { < 3 => 0, < 5 => 3, < 7 => 1, < 8 => 2, < 9 => 4, < 11 => Variety.CutMane, _ => Variety.CutBraids };
-        M.Beard = dice.Next(BeardNames.Length);
+        var folk = Origins.People(Culture);
+        int Of(int[] from) => from[dice.Next(from.Length)];
+        (M.Skin, M.Hair, M.Eye) = (Of(folk.Skins), Of(folk.Hairs), dice.Next(EyeNames.Length));
+        (M.Cut, M.Beard) = (Of(folk.Cuts), Of(folk.Beards));
         (M.Brow, M.Nose, M.Jaw) = (dice.Next(3), dice.Next(3), dice.Next(3));
         M.Scar = dice.Next(3) == 0 ? 1 + dice.Next(2) : 0;
         float Near() => Math.Clamp(0.5f + ((float)dice.NextDouble() + (float)dice.NextDouble() - 1f) * 0.6f, 0, 1); // most near their people's average
@@ -246,9 +256,9 @@ sealed class CreatorScreen
         switch (Step)
         {
             case 0: Homeland(inner); break;
-            case 1: Choices(inner, Origins.Births, M.Birth, id => M.Birth = id, "HOW WERE YOU RAISED?"); break;
-            case 2: Choices(inner, Origins.Pasts, M.Past, id => M.Past = id, "WHAT WERE YOU BEFORE THE COMPANY?"); break;
-            case 3: Choices(inner, Origins.Roads, M.Road, id => M.Road = id, "HOW DO YOU FIGHT?"); break;
+            case 1: Choices(inner, Origins.BirthsOf(Culture), M.Birth, id => M.Birth = id, Origins.People(Culture).Birth); break;
+            case 2: Choices(inner, Origins.PastsOf(Culture), M.Past, id => M.Past = id, Origins.People(Culture).Past); break;
+            case 3: Choices(inner, Origins.RoadsOf(Culture), M.Road, id => M.Road = id, Origins.People(Culture).Road); break;
             case 4: Face(inner); break;
             case 5: BannerStep(inner); break;
             default: Oath(inner); break;
@@ -461,7 +471,7 @@ sealed class CreatorScreen
         Section();
         ui.Text("KIT", inner.X, y, Kit.Gilt, 1); y += U(14);
         var kit = preview.Kit;
-        foreach (var (slot, id) in new[] { ("HAND", kit.Weapon), ("SIDE", kit.Side), ("SHIELD", Gear.Get(kit.Weapon).TwoHanded ? "" : kit.Shield), ("BODY", kit.Body), ("HELM", kit.Helm), ("HORSE", kit.Horse) })
+        foreach (var (slot, id) in new[] { ("HAND", kit.Weapon), ("SIDE", kit.Side), ("SHIELD", Gear.Get(kit.Weapon).TwoHanded && !Gear.Get(kit.Weapon).Slings(kit.Shield) ? "" : kit.Shield), ("BODY", kit.Body), ("HELM", kit.Helm), ("HORSE", kit.Horse) })
         {
             if (id == "" || y + U(10) > inner.Bottom) continue;
             ui.Text(slot, inner.X, y, Style.Dim, 1);
@@ -516,7 +526,7 @@ sealed class CreatorScreen
             var def = Factions.All[f];
             var row = new Rectangle(r.X, y, listW, rowH - U(4));
             if (ui.Hover(row)) show = f;
-            if (ui.Button(row, "", active: f == M.Realm && !M.FreeStart)) { M.Realm = f; M.FreeStart = false; }
+            if (ui.Button(row, "", active: f == M.Realm && !M.FreeStart)) { M.Realm = f; M.FreeStart = false; TakeHomeland(); }
             int sh = Math.Min(row.Height - U(8), U(30));
             ui.Shield(new Rectangle(row.X + U(8), row.Center.Y - sh / 2, sh * 5 / 6, sh), Style.Sides[def.Palette]);
             int tx = row.X + U(16) + sh;
@@ -586,16 +596,34 @@ sealed class CreatorScreen
         }
     }
 
+    /// What a row in the list says under the name: a road in its own words; a birth or past its perk and its own rules,
+    /// each whole, as many as `max` lines hold.
+    List<string> RowLines(OriginDef o, int width, int max)
+    {
+        if (Origins.Roads.Contains(o)) return ui.Wrap(o.Text.ToUpperInvariant(), width).Take(max).ToList();
+        var says = new List<string>();
+        if (Skills.Perk(o.Perk) is PerkDef p) says.Add("PERK: " + p.Name.ToUpperInvariant());
+        says.AddRange(o.Gifts.Where(g => Origins.GiftText.ContainsKey(g.Key)).Select(g => Origins.GiftText[g.Key](g.Value)));
+        var lines = new List<string>();
+        foreach (var say in says)
+        {
+            var wrapped = ui.Wrap(say, width);
+            if (lines.Count + wrapped.Count <= max) lines.AddRange(wrapped);
+        }
+        return lines;
+    }
+
     /// A list of origins on the left, the one under the mouse (or chosen) told in full on the right with what it gives.
     void Choices(Rectangle r, IReadOnlyList<OriginDef> list, string chosen, Action<string> pick, string question)
     {
         ui.Text(question, r.X, r.Y, Style.Dim, 1);
         int listW = (int)(r.Width * (r.Height < U(440) ? 0.48f : 0.42f)), y = r.Y + U(14); // a short screen gives the list more width: its names and sub lines run long
+        // Wider again for a people whose names would be cut: a name, its icon and its boon's seal take U(66) besides the letters.
+        listW = Math.Clamp(list.Max(o => ui.TW(o.Name.ToUpperInvariant(), 1)) + U(66), listW, Math.Max(listW, (int)(r.Width * 0.5f)));
         int rowH = Math.Min(U(list.Count <= 6 ? 84 : 58), (r.Height - U(14)) / Math.Max(1, list.Count));
         var show = list.FirstOrDefault(o => o.Id == chosen) ?? list[0];
         // One size for every name in the list: large when they all fit.
-        int nameScale = rowH - U(4) >= U(44) && list.All(o => ui.TW(o.Name.ToUpperInvariant(), 2) <= listW - U(36)) ? 2 : 1;
-        // A short list's sub line is everything it gives; a long one shows its perk or first two gifts.
+        int nameScale = rowH - U(4) >= U(44) && list.All(o => ui.TW(o.Name.ToUpperInvariant(), 2) <= listW - U(66)) ? 2 : 1;
         foreach (var o in list)
         {
             var row = new Rectangle(r.X, y, listW, rowH - U(4));
@@ -613,17 +641,12 @@ sealed class CreatorScreen
                 ui.Icon(boon.Effect.Icon, (int)seal.X - U(7), (int)seal.Y - U(7), boon.Days <= 0 ? Kit.Gilt : new Color(178, 188, 203), 2);
                 right = row.Right - U(34);
             }
-            string sub = list.Count <= 6 ? string.Join(", ", Origins.Describe(o, 1, M.Realm, M.FreeStart)) : Skills.Perk(o.Perk) is PerkDef pk ? "PERK: " + pk.Name.ToUpperInvariant()
-                : string.Join(", ", Origins.Describe(o, 1, M.Realm, M.FreeStart).Take(2)) is { Length: > 0 } gives ? gives : o.Text.ToUpperInvariant();
             bool two = row.Height >= U(26);
             int sc = two ? nameScale : 1;
-            // A tall row (a short list) gives the sub line room to wrap, up to three lines.
-            var subs = row.Height >= U(64) ? ui.Wrap(sub, right - tx).Take(3).ToList() : new List<string> { sub };
+            var subs = RowLines(o, right - tx, row.Height >= U(64) ? 3 : 1);
             int nameY = two ? row.Y + (row.Height - U(7 * sc + 7 + 10 * subs.Count)) / 2 : row.Y + (row.Height - U(7)) / 2;
             ui.TextFit(o.Name.ToUpperInvariant(), tx, nameY, right - tx, on ? new Color(255, 246, 222) : Style.Text, sc);
             if (two) for (int i = 0; i < subs.Count; i++) ui.TextFit(subs[i], tx, nameY + U(7 * sc + 7 + 10 * i), right - tx, on ? Kit.Parchment : Style.Dim, 1);
-            else if (right - tx - ui.TW(o.Name.ToUpperInvariant(), 1) - U(10) > U(48)) // a crowded list: the sub line follows the name on one row
-                ui.TextFit(sub, tx + ui.TW(o.Name.ToUpperInvariant(), 1) + U(10), nameY, right - tx - ui.TW(o.Name.ToUpperInvariant(), 1) - U(10), on ? Kit.Parchment : Style.Dim, 1);
             y += rowH;
         }
         Detail(new Rectangle(r.X + listW + U(12), r.Y + U(14), r.Width - listW - U(12), r.Height - U(14)), show, show.Id == chosen);
@@ -654,10 +677,10 @@ sealed class CreatorScreen
         y = parch.Bottom + U(12);
         if (o.Age > 0) { ui.Text($"+{o.Age} YEARS", x, y, Style.Dim, 1); y += U(14); }
         ui.Text("GIVES", x, y, Kit.Gilt, 1); y += U(12);
-        foreach (var g in Origins.Describe(o, Balance.Get().ArmyScale, M.Realm, M.FreeStart).Where(g => !g.StartsWith("BOON:")))
+        foreach (var g in Origins.Roads.Contains(o) ? new List<string>() : Origins.Describe(o).Where(g => !g.StartsWith("BOON:")))
         {
             if (y + U(10) > pane.Bottom - U(18)) break;
-            bool bad = g.StartsWith("-") || g.Contains(" -") && !g.StartsWith("PERK") || g.StartsWith("NO ");
+            bool bad = g.StartsWith("-") || g.Contains(" -") && !g.StartsWith("PERK") || g.StartsWith("NO ") || g.StartsWith("BUT ");
             ui.Rect(new Rectangle(x, y + U(2), U(3), U(3)), bad ? Style.Warn : Kit.Gilt);
             foreach (var line in ui.Wrap(g, w - U(8))) { ui.Text(line, x + U(8), y, bad ? Style.Warn : g.StartsWith("PERK") ? Kit.Gilt : Style.Text, 1); y += U(10); }
             y += U(2);
@@ -691,7 +714,7 @@ sealed class CreatorScreen
         var c = Origins.Preview(new CaptainMaking { Realm = M.Realm, FreeStart = M.FreeStart, Birth = M.Birth, Past = M.Past, Road = road.Id });
         var weapon = Gear.Get(c.Kit.Weapon);
         var pieces = new List<(string Slot, GearDef G, string Key, Color? Tint)> { ("IN HAND", weapon, weapon.Look + "/0", null) };
-        if (!weapon.TwoHanded && c.Kit.Shield != "" && Gear.Get(c.Kit.Shield).Look is var sl && sl != "none") pieces.Add(("SHIELD", Gear.Get(c.Kit.Shield), $"shield.{sl}/{(Origins.Free(M) ? 2 : Factions.All[M.Realm].Palette)}", null));
+        if ((!weapon.TwoHanded || weapon.Slings(c.Kit.Shield)) && c.Kit.Shield != "" && Gear.Get(c.Kit.Shield).Look is var sl && sl != "none") pieces.Add(("SHIELD", Gear.Get(c.Kit.Shield), $"shield.{sl}/{(Origins.Free(M) ? 2 : Factions.All[M.Realm].Palette)}", null));
         if (c.Kit.Side != "" && c.Kit.Side != c.Kit.Weapon) pieces.Add(("SIDE", Gear.Get(c.Kit.Side), Gear.Get(c.Kit.Side).Look + "/0", null));
         if (c.Kit.Horse != "") pieces.Add(("HORSE", Gear.Get(c.Kit.Horse), "hhead/n", new Color(Style.Coats[0])));
         ui.Text("YOUR KIT", x, y, Kit.Gilt, 1); y += U(12);
@@ -897,7 +920,7 @@ sealed class CreatorScreen
         string service = Origins.Free(M) ? "UNDER NO KING'S COLOURS, ONLY MY OWN" : $"BORN OF THE {def.Name.ToUpperInvariant()}, UNDER MY OWN BANNER";
         string lead = Men > 0 ? $"I LEAD {company}, {Men} MEN, {service}." : $"I RAISE {company}, {service}.";
         string text = $"I, {name}, {birth.Name.ToUpperInvariant()} AND ONCE A {past.Name.ToUpperInvariant()}, TAKE UP THE CAPTAIN'S STAFF AT {Origins.Age(M)} YEARS. " +
-            $"I FIGHT WITH {road.Name.ToUpperInvariant()}. {lead} LET THE ROLL OF THE COMPANY BEGIN WITH ME.";
+            $"I FIGHT WITH {road.Name.ToUpperInvariant()}. {lead} {Origins.People(Culture).Oath}.";
         var parch = new Rectangle(r.X + U(24), r.Y + U(6), r.Width - U(48), r.Height - U(60));
         int shown = ui.Scroll(parch, Unroll(stepAt, 1.1f));
         bool Seen(int y, int h) => y + h <= shown;
