@@ -201,10 +201,21 @@ sealed partial class MeshKit3D
             if (name.StartsWith("head_") || name.StartsWith("lid_") || name.StartsWith("nose_") || name.StartsWith("hair_") || name.StartsWith("beard_") || name == "chest_gown")
                 for (int i = 0; i < verts.Length; i++)
                     if (verts[i].MatId is 9 or 10 && verts[i].U < PaintedFrom) { var v = verts[i]; verts[i] = new Vert(v.Pos, v.Norm, 0.2f, 0.2f, v.R, v.G, v.B, v.MatId); }
+            Liveried(name, verts);
             Parts[name] = verts;
             if (verts.Length >= 72 && !name.StartsWith("lod_", StringComparison.Ordinal))
                 lodLadders[verts] = BuildLodLadder(verts);
         }
+    }
+
+    /// Sleeves and collar take the banner's second colour, so a man is never one colour from head to knee.
+    static void Liveried(string name, Vert[] verts)
+    {
+        int from = name.StartsWith("uarm_cloth") || name.StartsWith("farm_cloth") ? 1
+            : name.StartsWith("shld_collar_cloth") || name.StartsWith("shld_cowl_cloth") ? 2 : 0;
+        if (from == 0) return;
+        for (int i = 0; i < verts.Length; i++)
+            if (verts[i].MatId == from) { var v = verts[i]; verts[i] = new Vert(v.Pos, v.Norm, v.U, v.V, v.R, v.G, v.B, UnitMatTable.SecondSlot); }
     }
 
     /// Packs made in Blender and laid over the unit pack: missiles and thrown gear (war_assets.py), armour (kit.py).
@@ -500,7 +511,8 @@ sealed partial class MeshKit3D
             _ => PatSmooth,
         };
         byte LimbPatOf(string tag) => tag switch { "mail" => PatMail, "plate" => PatBrushed, "cloth" => PatQuilt, _ => PatSmooth };
-        bool showTabardPanel = (forceTabard || look.Tabard) && chestKey != "chest_robe" && chestKey != "chest_bones" && skirtKey != "skirt_kaftan" && skirtKey != "skirt_deel" && chestKey != "chest_surcoat";
+        bool armoured = look.Face == "man" && (limbTag is "plate" or "mail" || look.Body == "breastplate");
+        bool showTabardPanel = (forceTabard || look.Tabard || armoured) && chestKey != "chest_robe" && chestKey != "chest_bones" && skirtKey != "skirt_kaftan" && skirtKey != "skirt_deel" && chestKey != "chest_surcoat";
         var resolved = new LookMeshes
         {
             Woman = woman,
@@ -1018,15 +1030,17 @@ sealed partial class MeshKit3D
 /// Fast pre-resolved 14-slot material table per unit (supports human visages, non-human races, mounts, and beasts).
 struct UnitMatTable
 {
-    public const int Slots = 14;
+    public const int Slots = 15;
+    /// The banner's second colour: sleeves and collar (moved there by `MeshKit3D.Liveried` as the pack is read).
+    public const byte SecondSlot = 14;
     public static readonly float[] Metals =
     {
-        0f, 0f, 0f, 0f, 0.95f, 0.55f, 0.90f, 0f, 0f, 0f, 0f, 0f, 0f, 0f
+        0f, 0f, 0f, 0f, 0.95f, 0.55f, 0.90f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f
     };
     /// Quantized metallic nibbles (0..15) packed into VertexPNCT Color.A low nibble.
     public static readonly byte[] MetalQ =
     {
-        0, 0, 0, 0, 14, 9, 14, 0, 0, 0, 0, 0, 0, 0
+        0, 0, 0, 0, 14, 9, 14, 0, 0, 0, 0, 0, 0, 0, 0
     };
 
     /// Each land's outlaws wear their own faded dye over the brigands' brown (drawing only): cloth, its shadow, trim.
@@ -1053,6 +1067,7 @@ struct UnitMatTable
             cols[1] = Pack(dead ? new Color(86, 92, 84) : new Color(106, 78, 50), 1.1f);
             cols[2] = Pack(dead ? new Color(52, 56, 54) : new Color(66, 50, 36), 1.1f);
             cols[3] = Pack(dead ? new Color(134, 188, 170) : new Color(214, 160, 48), 1.2f);
+            cols[SecondSlot] = cols[1];
             if (dead) // grave iron: pitted, green where the brass was
             {
                 cols[4] = Pack(new Color(104, 102, 96), 1f);
@@ -1065,9 +1080,10 @@ struct UnitMatTable
         cols[1] = Pack(dye.Cloth, 1.16f);
         cols[2] = Pack(dye.Dark, 1.18f);
         cols[3] = Pack(dye.Trim, 1.24f);
+        cols[SecondSlot] = cols[1];
     }
 
-    public static void Fill(int paletteIdx, int visage, int coatIdx, bool camel, Color tint, Span<Vector3> cols, string face = "man")
+    public static void Fill(int paletteIdx, int visage, int coatIdx, bool camel, Color tint, Span<Vector3> cols, string face = "man", Heraldry? arms = null)
     {
         var side = Style.Sides[Math.Clamp(paletteIdx, 0, Style.Sides.Length - 1)];
         var (sk, hr, _) = visage >= 0 ? Variety.Parts(visage) : (-1, -1, 0);
@@ -1089,9 +1105,11 @@ struct UnitMatTable
             MathF.Min(1f, c.B * (boost / 255f)) * tv.Z);
 
         cols[0] = tv;
-        cols[1] = Pack(side.Cloth, 1.16f);
-        cols[2] = Pack(side.ClothDark, 1.18f);
-        cols[3] = Pack(side.Trim, 1.24f);
+        var livery = Livery.Of(arms ?? side);
+        cols[1] = Pack(livery.Main, 1.04f);
+        cols[2] = Pack(Color.Lerp(livery.Main, Color.Black, 0.45f));
+        cols[3] = Pack(livery.Third, 1.12f);
+        cols[SecondSlot] = Pack(livery.Second, 1.04f);
         cols[4] = Pack(new Color(196, 204, 218));
         cols[5] = Pack(new Color(110, 116, 128));
         cols[6] = Pack(Style.Brass);

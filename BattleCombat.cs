@@ -883,7 +883,7 @@ public partial class Battle
     /// Keeps a blow by or on the player for the numbers drawn over the man hit (drawing only).
     void NoteBlow(Unit t, float real, bool onPlayer)
     {
-        Blows.RemoveAll(b => b.At < Time - 2);
+        Blows.RemoveAll(b => b.At < Time - 2.5f);
         string tag = t.Grazed ? "GLANCED" : t.StruckAt is null ? "" : !t.Bled ? "STOPPED BY " + t.Met.ToString().ToUpperInvariant() : t.StruckAt == HitRegion.Head ? "HEAD" : "";
         Blows.Add(new Blow(t, real, t.Dead, onPlayer, Time, tag));
     }

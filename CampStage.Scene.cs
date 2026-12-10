@@ -269,7 +269,7 @@ partial class CampStage
         puppet3D.Winner = cheer ? 0 : -1;
         puppet3D.Detail = 0;
         puppet3D.BeginCamera(view);
-        foreach (var u in men) { puppet3D.Arms = ArmsOf?.Invoke(u) is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, u.Altitude); } // Altitude: a sentry up on a tower
+        foreach (var u in men) { puppet3D.Colours = ArmsOf?.Invoke(u); puppet3D.Arms = puppet3D.Colours is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, u.Altitude); } // Altitude: a sentry up on a tower
         foreach (var (foot, arms, wave) in w.Banners) puppet3D.Banner(new Vector2(foot.X, foot.Z), foot.Y, arms, clock * 1.3f + wave, scale: 0.62f);
         foreach (var p in w.Moving) Piece(p);
         Blazes(w);

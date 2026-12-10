@@ -347,7 +347,7 @@ sealed partial class Hud
             Vitals();
             ArmChips();
             if (Div != null) SergeantFieldBadge();
-            OpponentMark();
+            FoeBars();
             MarkedMarks();
             Crosshair();
             DrawInteractPrompt();

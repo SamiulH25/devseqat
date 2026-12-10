@@ -103,7 +103,8 @@ sealed class CreatorStage
             puppet3D.Winner = -1;
             puppet3D.Detail = 0;
             puppet3D.BeginCamera(view);
-            puppet3D.Arms = Arms != null ? BannerAtlas.Now?.Get(Arms) : null;
+            puppet3D.Colours = Arms;
+        puppet3D.Arms = Arms != null ? BannerAtlas.Now?.Get(Arms) : null;
             puppet3D.TryDraw(u, 0);
 
             gd.SetRenderTarget(rtNd);

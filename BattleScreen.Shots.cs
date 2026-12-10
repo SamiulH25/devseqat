@@ -322,6 +322,10 @@ partial class BattleScreen
                 foes.Units[0].Hp = foes.Units[0].Type.MaxHp * 0.45f;
                 foes.Units[1].Hp = foes.Units[1].Type.MaxHp * 0.72f;
                 foes.Units[2].Hp = foes.Units[2].Type.MaxHp * 0.25f;
+                foreach (var u in foes.Units.Take(3)) { u.Facing = u.Heading = MathHelper.PiOver2; b.Hit(b.Player, u, 22, false); } // their backs to you: the blows land
+                foes.Units[3].Facing = MathHelper.PiOver2;
+                b.Hit(b.Player, foes.Units[3], 500, false);
+                b.Hit(foes.Units[4], b.Player, 20, false);
                 b.SkillToasts.Clear();
                 b.SkillToasts.Add(new SkillToast("Arms", 14, b.Time - 0.5f));
                 b.SkillToasts.Add(new SkillToast("Riding", 11, b.Time - 0.35f));

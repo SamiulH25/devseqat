@@ -301,15 +301,17 @@ sealed partial class Puppet3D
     static readonly Vector2[] RoundFace = Enumerable.Range(0, 10).Select(i => new Vector2(MathF.Sin(i * MathF.Tau / 10), MathF.Cos(i * MathF.Tau / 10)) * 0.23f).ToArray();
     static readonly Vector2[] TowerFace = { new(-0.22f, 0.34f), new(0.22f, 0.34f), new(0.22f, -0.34f), new(-0.22f, -0.34f) };
     /// Where arms lie on a surcoat, in its mesh's own metres: half width, bottom, top.
-    static readonly Vector3 SurcoatArms = new(0.13f, 0.95f, 1.24f);
+    static readonly Vector3 SurcoatArms = new(0.15f, 0.92f, 1.30f);
     const int WornX = 6, WornY = 4;
-    static readonly System.Collections.Concurrent.ConcurrentDictionary<MeshKit3D.Vert[], float[]> wornDepth = new();
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<MeshKit3D.Vert[], float[]> wornDepth = new(), wornBack = new();
 
     /// The arms a company's men bear on shield and tabard (set before its men are drawn; null: their side's mark in relief).
     public BannerAtlas.Cell? Arms;
+    /// The banner his clothes are dyed from (set with `Arms`; null: his side's).
+    public Heraldry? Colours;
 
     /// The front of a garment under a grid laid on it: the foremost cloth at each corner.
-    static float[] Depths(MeshKit3D.Vert[] part)
+    static float[] Depths(MeshKit3D.Vert[] part, float face)
     {
         var spot = SurcoatArms;
         var z = new float[(WornX + 1) * (WornY + 1)];
@@ -317,27 +319,32 @@ sealed partial class Puppet3D
             for (int i = 0; i <= WornX; i++)
             {
                 var p = new Vector2(MathHelper.Lerp(-spot.X, spot.X, i / (float)WornX), MathHelper.Lerp(spot.Y, spot.Z, j / (float)WornY));
-                float best = 0;
+                float best = float.MinValue;
                 for (int k = 0; k + 2 < part.Length; k += 3)
                 {
                     Vector3 a = part[k].Pos, b = part[k + 1].Pos, c = part[k + 2].Pos;
                     float d = (b.Y - c.Y) * (a.X - c.X) + (c.X - b.X) * (a.Y - c.Y);
                     if (MathF.Abs(d) < 1e-9f) continue;
                     float u = ((b.Y - c.Y) * (p.X - c.X) + (c.X - b.X) * (p.Y - c.Y)) / d, v = ((c.Y - a.Y) * (p.X - c.X) + (a.X - c.X) * (p.Y - c.Y)) / d;
-                    if (u >= -1e-4f && v >= -1e-4f && u + v <= 1.0001f) best = MathF.Max(best, u * a.Z + v * b.Z + (1 - u - v) * c.Z);
+                    if (u >= -1e-4f && v >= -1e-4f && u + v <= 1.0001f) best = MathF.Max(best, face * (u * a.Z + v * b.Z + (1 - u - v) * c.Z));
                 }
-                z[j * (WornX + 1) + i] = best;
+                z[j * (WornX + 1) + i] = best == float.MinValue ? 0 : best;
             }
         return z;
     }
 
-    /// Arms worn on a garment: the design laid over its cloth, following its shape.
+    /// Arms worn on a garment: the design laid over its cloth, front and back, following its shape.
     void EmitWorn(BannerAtlas.Cell cell, MeshKit3D.Vert[] part, Vector3 at, Vector3 rx, Vector3 uy, Vector3 fz, float sx, float sy, float sz)
     {
-        var z = wornDepth.GetOrAdd(part, Depths);
+        Tabard(cell, wornDepth.GetOrAdd(part, p => Depths(p, 1)), 1, at, rx, uy, fz, sx, sy, sz);
+        Tabard(cell, wornBack.GetOrAdd(part, p => Depths(p, -1)), -1, at, rx, uy, fz, sx, sy, sz);
+    }
+
+    void Tabard(BannerAtlas.Cell cell, float[] z, float face, Vector3 at, Vector3 rx, Vector3 uy, Vector3 fz, float sx, float sy, float sz)
+    {
         var spot = SurcoatArms;
         Vector3 o = W(at), x = WDir(rx) * (scale * sx), y = WDir(uy) * (scale * sy), f = WDir(fz) * (scale * sz);
-        Vector3 right = WDir(rx), front = WDir(fz);
+        Vector3 right = WDir(rx) * face, front = WDir(fz) * face;
         var white = new Color(255, 255, 255, 0);
         verts.Reserve(WornX * WornY * 6);
         float Z(int i, int j) => z[j * (WornX + 1) + i];
@@ -345,14 +352,15 @@ sealed partial class Puppet3D
         {
             float u = i / (float)WornX, v = j / (float)WornY;
             float slope = (Z(Math.Min(i + 1, WornX), j) - Z(Math.Max(i - 1, 0), j)) / (2 * spot.X / WornX * (i > 0 && i < WornX ? 2 : 1));
-            var p = o + x * MathHelper.Lerp(-spot.X, spot.X, u) + y * MathHelper.Lerp(spot.Y, spot.Z, v) + f * (Z(i, j) + 0.008f);
-            return new(p, Vector3.Normalize(front - right * slope), white, cell.FaceUV(u, 1 - v));
+            var p = o + x * MathHelper.Lerp(-spot.X, spot.X, u) + y * MathHelper.Lerp(spot.Y, spot.Z, v) + f * (face * (Z(i, j) + 0.008f));
+            return new(p, Vector3.Normalize(front - right * (slope * face)), white, cell.FaceUV(face > 0 ? u : 1 - u, 1 - v));
         }
         for (int j = 0; j < WornY; j++)
             for (int i = 0; i < WornX; i++)
             {
                 VertexPNCT a = V(i, j), b = V(i + 1, j), c = V(i, j + 1), d = V(i + 1, j + 1);
-                verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(c); verts.Add(b); verts.Add(d);
+                if (face > 0) { verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(c); verts.Add(b); verts.Add(d); }
+                else { verts.Add(a); verts.Add(c); verts.Add(b); verts.Add(c); verts.Add(d); verts.Add(b); }
             }
     }
 

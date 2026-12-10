@@ -5,6 +5,20 @@ namespace Ironfield;
 /// Banners (docs/pre-demo/BANNERS.md): shapes, designs, painting, whose arms are whose, the standards fought over.
 public static partial class SelfTest
 {
+    /// Whatever the banner, its men wear three colours that stand apart, led by the side's cloth where the banner shows it.
+    static void Liveries()
+    {
+        static float Apart(Color a, Color b) => new Vector3(a.R - b.R, a.G - b.G, a.B - b.B).Length();
+        foreach (var side in Style.Sides)
+            foreach (var (name, design) in BannerPresets.All)
+            {
+                var l = Livery.Of(side with { Design = design });
+                Check(Apart(l.Main, l.Second) > 70 && Apart(l.Main, l.Third) > 70 && Apart(l.Second, l.Third) > 70, $"{side.Name} under {name} wears three colours");
+            }
+        var vespra = Style.Sides[1];
+        Check(Livery.Of(vespra).Main == vespra.Cloth, "a side's own arms dress its men in its cloth");
+    }
+
     static void BannerDesigns()
     {
         Check(BannerShapes.All.Count > 340, $"the shape library is read ({BannerShapes.All.Count})");

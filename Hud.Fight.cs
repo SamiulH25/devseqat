@@ -210,6 +210,12 @@ sealed partial class Hud
         Color heartCol = lowHp ? Color.Lerp(Bad, Color.White, lowPulse * 0.45f) : Bad;
         kit.Icon("heart", vx, y + (hpH - U(12)) / 2, heartCol, 2);
         Bar(hpRect, p.Hp / MathF.Max(1f, p.Type.MaxHp), Bad, 0x101);
+        var hurtBy = Taken(p, true);
+        if (hurtBy.Sum > 0) // the bite just taken, marked on the bar and counted beside the plate
+        {
+            HealthBar(hpRect, p, hurtBy.Sum, B.Time - hurtBy.At, Bad);
+            ShadowL($"-{hurtBy.Sum:0}", player.Right + U(10), hpRect.Y - U(4), Bad, 3);
+        }
         for (int q = 1; q <= 3; q++)
             Rect(new Rectangle(hpRect.X + bw * q / 4, hpRect.Y + U(2), px, hpH - U(4)), Color.Black * 0.36f);
         ShadowR($"{MathF.Max(0, p.Hp):0}/{p.Type.MaxHp:0}", player.Right - pad, y + U(3), lowHp ? Color.Lerp(Kit.Parchment, Bad, lowPulse * 0.6f) : Kit.Parchment, 1);

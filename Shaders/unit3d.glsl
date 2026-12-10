@@ -129,13 +129,13 @@ void main()
 
 #ifdef INSTANCED
     float matId = floor(vColor.a * 255.0 + 0.5);
-    vec4 pal = texture2D(PalTex, vec2((matId + 0.5) / 14.0, vMeta.x));
+    vec4 pal = texture2D(PalTex, vec2((matId + 0.5) / 15.0, vMeta.x));
     vec3 albedo = vColor.rgb * pal.rgb;
     float pPart = floor(vMeta.y * 255.0 + 0.5);
     float patId = 0.0;
     if (abs(pPart - 1.0) < 0.5 && abs(matId - 5.0) < 0.5) patId = 1.0;
     else if (abs(pPart - 2.0) < 0.5 && matId >= 3.5 && matId <= 7.5) patId = 2.0;
-    else if (abs(pPart - 3.0) < 0.5 && matId >= 0.5 && matId <= 2.5) patId = 3.0;
+    else if (abs(pPart - 3.0) < 0.5 && (matId >= 0.5 && matId <= 2.5 || matId > 13.5)) patId = 3.0;
     else if (abs(pPart - 13.0) < 0.5 && matId >= 0.5 && matId <= 2.5) patId = 13.0;
     else if (abs(pPart - 5.0) < 0.5 && matId >= 9.5 && matId <= 13.5) patId = 5.0;
     else if (abs(matId - 4.0) < 0.5 || abs(matId - 8.0) < 0.5) patId = 4.0;

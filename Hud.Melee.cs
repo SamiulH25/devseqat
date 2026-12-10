@@ -3,39 +3,114 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Ironfield;
 
-/// Hud: man against man in the field view. Big numbers pop over the man you hit (and in red over you when you are hit),
-/// and the foe you are fighting gets his health bar and a plain word on what he is doing: winding up (and where to block),
-/// blocking, reeling (strike now) or spent. In single combat both fighters' health stand at the top. Drawing only.
+/// Hud: man against man in the field view. The foe you are fighting and the men you have just hit get health bars that
+/// show the bite taken, with the damage beside them (yours rises in red over your head); the foe also has a plain word on
+/// what he is doing: winding up (and where to block), blocking, reeling (strike now) or spent. In single combat both fighters' health stand at the top. Drawing only.
 sealed partial class Hud
 {
-    /// How long a number stays up, in battle seconds.
-    const float BlowShown = 1.1f;
+    /// How long a hit stays on screen after the last blow, in battle seconds (the battle keeps blows a little longer).
+    const float BlowShown = 1.8f;
+    const int MaxFoeBars = 5;
+    static readonly Color BiteTaken = new(255, 232, 140);
 
-    /// Big numbers over each man your blows found, rising and fading: white, gold for a heavy blow, red-gold FELLED for a kill.
-    /// What made it bite (flank, rear...) sits small under the number. Blows on you rise red over your own head.
-    void BlowNumbers()
+    /// What a man has taken in the blows still on screen: summed, so a flurry reads as one figure that climbs.
+    (float Sum, float At, bool Fatal, string Tag) Taken(Unit t, bool onPlayer)
     {
-        if (!Settings.Current.DamageNumbers) return;
-        var vp = new Viewport(0, 0, W, H);
+        var taken = (Sum: 0f, At: -10f, Fatal: false, Tag: "");
         foreach (var b in B.Blows)
         {
             float age = B.Time - b.At;
-            if (age < 0 || age > BlowShown || b.Amount < 0.5f) continue;
-            var t = b.Target;
-            if (FirstPerson && b.OnPlayer) continue; // felt, not read: the marks round the reticle (Hud.Perspective.cs)
-            float lift = FirstPerson ? (t.Mounted ? 2.3f : 1.5f) + age * 0.45f : (t.Mounted ? 4.1f : 3.2f) + age * 0.9f; // above his name and health bar
-            var v = vp.Project(new Vector3(t.Pos.X, B.Terrain.Height(t.Pos) + lift, t.Pos.Y), Proj, View, Matrix.Identity);
-            if (v.Z is <= 0 or >= 1) continue;
-            float fade = age < BlowShown - 0.35f ? 1 : (BlowShown - age) / 0.35f;
-            bool heavy = b.Amount >= t.Type.MaxHp * 0.4f;
-            int scale = b.Fatal || heavy ? 4 : 3;
-            if (age < 0.08f) scale++; // the pop as it lands
-            var col = b.OnPlayer ? Bad : b.Fatal ? Orange : heavy ? Gold : Color.White;
-            string num = b.OnPlayer ? $"-{b.Amount:0}" : $"{b.Amount:0}";
-            Shadowed(num, v.X, v.Y - scale * U(7), col * fade, scale, fade);
-            string note = b.Fatal ? "FELLED" : b.Tag;
-            if (note != "" && !b.OnPlayer) Shadowed(note, v.X, v.Y + U(2), (b.Fatal ? Orange : Gold) * fade, 1, fade);
+            if (b.Target != t || b.OnPlayer != onPlayer || age < 0 || age > BlowShown || b.Amount < 0.5f) continue;
+            taken = (MathF.Min(taken.Sum + b.Amount, t.Type.MaxHp), b.At, taken.Fatal || b.Fatal, b.Tag);
         }
+        return taken;
+    }
+
+    /// A health bar thick enough to read at a glance: dark edge, what is left in colour, what was just taken in pale gold
+    /// (white for the instant it lands).
+    void HealthBar(Rectangle r, Unit u, float taken, float age, Color fill)
+    {
+        float max = MathF.Max(1f, u.Type.MaxHp);
+        int left = (int)MathF.Ceiling(r.Width * Math.Clamp(u.Hp / max, 0, 1));
+        int lost = Math.Min(r.Width - left, (int)MathF.Ceiling(r.Width * taken / max));
+        int edge = Math.Max(2, U(2));
+        Rect(new Rectangle(r.X - edge, r.Y - edge, r.Width + edge * 2, r.Height + edge * 2), Color.Black * 0.85f);
+        Rect(new Rectangle(r.X, r.Y, r.Width, r.Height), new Color(46, 20, 20));
+        Rect(new Rectangle(r.X, r.Y, left, r.Height), fill);
+        if (lost > 0) Rect(new Rectangle(r.X + left, r.Y, lost, r.Height), age < 0.12f ? Color.White : BiteTaken);
+    }
+
+    /// Over the foe you are fighting and every man your blows have just found: his health bar with the bite taken out of it
+    /// and the damage beside it. The foe you fight also has his name and what he is doing. Your own hurts rise in red.
+    void FoeBars()
+    {
+        var foe = B.Player.Active ? Opponent() : null;
+        var men = new List<Unit>();
+        if (foe != null) men.Add(foe);
+        for (int i = B.Blows.Count - 1; i >= 0 && men.Count < MaxFoeBars; i--)
+        {
+            var b = B.Blows[i];
+            if (!b.OnPlayer && B.Time - b.At <= BlowShown && b.Amount >= 0.5f && !men.Contains(b.Target)) men.Add(b.Target);
+        }
+        var drawn = new List<Rectangle>();
+        foreach (var u in men) FoeBar(u, u == foe, drawn);
+        HurtNumber();
+    }
+
+    bool OverHead(Unit u, float headY, out Point at)
+    {
+        var v = new Viewport(0, 0, W, H).Project(new Vector3(u.Pos.X, B.Terrain.Height(u.Pos) + headY, u.Pos.Y), Proj, View, Matrix.Identity);
+        at = new Point((int)v.X, (int)v.Y);
+        return v.Z is > 0 and < 1 && at.X > U(60) && at.X < W - U(60) && at.Y > U(48) && at.Y < H - U(120);
+    }
+
+    void FoeBar(Unit u, bool opponent, List<Rectangle> drawn)
+    {
+        float headY = (FirstPerson ? (u.Mounted ? 2.55f : 1.75f) : (u.Mounted ? 2.85f : 2.02f)) * Physique.DrawnSize(u, Variety.Of(u));
+        if (!OverHead(u, headY, out var at)) return;
+        bool elite = u.IsLeader || u.Hero;
+        int bw = U(opponent ? (elite ? 100 : 84) : 56), bh = U(opponent ? 10 : 7);
+        var bar = new Rectangle(at.X - bw / 2, at.Y, bw, bh);
+        var room = new Rectangle(bar.X, bar.Y, bar.Width + U(48), bar.Height); // the number stands beside it
+        for (int i = 0; i < drawn.Count; i++) // men stand close: lift a bar clear of the ones already up
+            if (drawn[i].Intersects(room)) { bar.Y = room.Y = drawn[i].Y - bh - U(10); i = -1; }
+        drawn.Add(room);
+
+        var taken = Taken(u, false);
+        float age = B.Time - taken.At;
+        HealthBar(bar, u, taken.Sum, age, Foe);
+        if (elite) Frame(new Rectangle(bar.X - U(2), bar.Y - U(2), bar.Width + U(4), bar.Height + U(4)), Kit.Gilt, U(1));
+
+        if (taken.Sum > 0 && Settings.Current.DamageNumbers)
+        {
+            float fade = age < BlowShown - 0.35f ? 1 : MathF.Max(0, (BlowShown - age) / 0.35f);
+            int scale = taken.Fatal || taken.Sum >= u.Type.MaxHp * 0.4f ? 3 : 2;
+            if (age < 0.1f) scale++; // the pop as it lands
+            string num = $"{taken.Sum:0}";
+            var col = taken.Fatal ? Orange : Color.White;
+            Shadowed(num, bar.Right + U(7) + TW(num, scale) / 2f, bar.Center.Y - scale * U(4), col * fade, scale, fade);
+            string note = taken.Fatal ? "FELLED" : taken.Tag;
+            if (note != "") Shadowed(note, bar.Right + U(7) + TW(note, 1) / 2f, bar.Center.Y + scale * U(4), (taken.Fatal ? Orange : Gold) * fade, 1, fade);
+        }
+
+        if (!opponent) return;
+        string name = (Battle.NameOf(u) is { Length: > 0 } n ? n : u.Type.Name).ToUpperInvariant();
+        Shadowed(name, bar.Center.X, bar.Y - U(14), elite ? Gold : Kit.Parchment, 1, 1);
+        if (!u.Active) return;
+        var (word, wordCol) = Intent(u);
+        if (word != "") Shadowed(word, bar.Center.X, bar.Bottom + U(5), wordCol, 1, 1);
+    }
+
+    /// What you have just taken, rising red over your own head. In first person the marks and the vitals carry it.
+    void HurtNumber()
+    {
+        var p = B.Player;
+        if (FirstPerson || !Settings.Current.DamageNumbers) return;
+        var taken = Taken(p, true);
+        if (taken.Sum <= 0 || !OverHead(p, p.Mounted ? 2.9f : 2.1f, out var at)) return;
+        float age = B.Time - taken.At;
+        float fade = age < BlowShown - 0.35f ? 1 : MathF.Max(0, (BlowShown - age) / 0.35f);
+        Shadowed($"-{taken.Sum:0}", at.X - U(64), at.Y - age * U(14), Bad * fade, age < 0.1f ? 4 : 3, fade);
     }
 
     /// Centred text with a dark edge so it reads over sky, grass and men alike.
@@ -296,27 +371,6 @@ sealed partial class Hud
         if (u.Action == UnitAction.Recover) return ("OPEN", Ok);
         if (u.Stamina < 25) return ("SPENT", Ok);
         return ("", Dim);
-    }
-
-    /// Over the foe you are fighting: his name, his health (with damage lag) and what he is doing.
-    void OpponentMark()
-    {
-        if (!B.Player.Active || Opponent() is not Unit u) return;
-        var vp = new Viewport(0, 0, W, H);
-        float headY = (FirstPerson ? (u.Mounted ? 2.55f : 1.75f) : (u.Mounted ? 2.85f : 2.02f)) * Physique.DrawnSize(u, Variety.Of(u));
-        var v = vp.Project(new Vector3(u.Pos.X, B.Terrain.Height(u.Pos) + headY, u.Pos.Y), Proj, View, Matrix.Identity);
-        if (v.Z is <= 0 or >= 1) return;
-        bool elite = u.IsLeader || u.Hero;
-        int bw = U(elite ? 76 : 64), bh = U(6);
-        int x = (int)v.X, y = (int)v.Y;
-        if (x - bw / 2 < U(16) || x + bw / 2 > W - U(16) || y < U(48) || y > H - U(120)) return;
-        string name = (Battle.NameOf(u) is { Length: > 0 } n ? n : u.Type.Name).ToUpperInvariant();
-        Shadowed(name, x, y - U(12), elite ? Gold : Kit.Parchment, 1, 1);
-        var bar = new Rectangle(x - bw / 2, y, bw, bh);
-        Bar(bar, Math.Clamp(u.Hp / MathF.Max(1f, u.Type.MaxHp), 0, 1), Foe, HashCode.Combine(0x099, u.Index));
-        if (elite) Frame(new Rectangle(bar.X - U(1), bar.Y - U(1), bar.Width + U(2), bar.Height + U(2)), Kit.Gilt * 0.85f, U(1));
-        var (word, col) = Intent(u);
-        if (word != "") Shadowed(word, x, bar.Bottom + U(4), col, 1, 1);
     }
 
     /// Single combat: both fighters' health at the top in a forged-brass plate, yours on the left, his on the right, with names and numbers.

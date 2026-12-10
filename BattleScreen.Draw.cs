@@ -760,6 +760,7 @@ partial class BattleScreen
                         wp.Lod = item.Lod;
                         wp.Rear = item.Rear;
                         wp.Arms = ArmsCell(item.U, item.Lod);
+                        wp.Colours = ColoursOf(item.U);
                         wp.TryDraw(item.U, item.H, item.Look);
                     }
                     wp.Rear = 0;
@@ -787,10 +788,12 @@ partial class BattleScreen
                     puppet3D!.Lod = item.Lod;
                     puppet3D.Rear = item.Rear;
                     puppet3D.Arms = ArmsCell(item.U, item.Lod);
+                        puppet3D.Colours = ColoursOf(item.U);
                     puppet3D.TryDraw(item.U, item.H, item.Look);
                 }
                 puppet3D!.Rear = 0;
                 puppet3D.Arms = null;
+                puppet3D.Colours = null;
             }
         }
         if (do3D) puppet3D!.ShadowOnly = false;
@@ -810,15 +813,21 @@ partial class BattleScreen
 
     readonly Dictionary<Squad, BannerAtlas.Cell> armsCells = new();
     readonly BannerAtlas.Cell?[] sideCells = new BannerAtlas.Cell?[2];
+    readonly Dictionary<Squad, Heraldry> armsColours = new();
+    readonly Heraldry?[] sideColours = new Heraldry?[2];
 
     /// The pictures of the arms in this battle, got on the main thread before the workers draw men with them.
     void GatherArms()
     {
         if (BannerAtlas.Now is not { } atlas) return;
-        for (int i = 0; i < 2; i++) sideCells[i] = atlas.Get(battle.SideArms(i));
-        armsCells.Clear();
-        foreach (var s in battle.Squads) armsCells[s] = atlas.Get(battle.ArmsOf(s));
+        for (int i = 0; i < 2; i++) sideCells[i] = atlas.Get(sideColours[i] = battle.SideArms(i));
+        armsCells.Clear(); armsColours.Clear();
+        foreach (var s in battle.Squads) armsCells[s] = atlas.Get(armsColours[s] = battle.ArmsOf(s));
     }
+
+    /// The banner his clothes are dyed from: the same one his shield and tabard bear, at any distance.
+    Heraldry? ColoursOf(Unit u) =>
+        u.Squad != null && !u.IsLeader && armsColours.TryGetValue(u.Squad, out var h) ? h : u.Team is 0 or 1 ? sideColours[u.Team] : null;
 
     BannerAtlas.Cell? ArmsCell(Unit u, float lod) =>
         lod < 0.14f ? null : u.Squad != null && !u.IsLeader && armsCells.TryGetValue(u.Squad, out var c) ? c : u.Team is 0 or 1 ? sideCells[u.Team] : null;

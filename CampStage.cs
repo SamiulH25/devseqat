@@ -122,7 +122,7 @@ sealed partial class CampStage
             puppet3D.Winner = cheer ? 0 : -1;
             puppet3D.Detail = 0;
             puppet3D.BeginCamera(view);
-            foreach (var u in men) { puppet3D.Arms = ArmsOf?.Invoke(u) is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, 0); }
+            foreach (var u in men) { puppet3D.Colours = ArmsOf?.Invoke(u); puppet3D.Arms = puppet3D.Colours is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, 0); }
             if (props != null) foreach (var pr in props) DrawProp3D(pr);
             gd.SetRenderTarget(rtNd);
             gd.Clear(Color.Transparent);
