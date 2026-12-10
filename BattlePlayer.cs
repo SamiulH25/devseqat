@@ -178,7 +178,8 @@ public partial class Battle
             // Delocked horse steering: only A/D reins turn the horse; free-looking with the mouse never swerves the mount.
             // The rider's upper-body facing still clamps within MountReach of the horse's head.
             float look = MathHelper.WrapAngle(p.Facing - p.Heading);
-            if (MathF.Abs(look) > MountReach) p.Facing = p.Heading + MathF.Sign(look) * MountReach;
+            float reach = p.Type.Ammo > 0 ? MountShotReach : MountReach; // a horse archer turns in the saddle to loose to the side and back
+            if (MathF.Abs(look) > reach) p.Facing = p.Heading + MathF.Sign(look) * reach;
             float target = inp.Throttle > 0 ? (inp.Sprint ? h.Gallop : h.Trot) : inp.Throttle < 0 ? -1.8f : 0;
             if (p.Action == UnitAction.Stagger) target = 0;
             if (Time < p.BoggedUntil) target = Math.Clamp(target, -1.8f, h.Trot * 0.4f); // caught in a company's press
@@ -247,7 +248,7 @@ public partial class Battle
     public static bool CanCouch(Unit u) => u.Mounted && Look.GripOf(u.Type.Look.Weapon) is Grip.Lance or Grip.Pole;
 
     /// How far a rider turns in the saddle before his horse turns with him, and the furthest he can face from its head (radians).
-    public const float MountTwist = 0.85f, MountReach = 1.65f;
+    public const float MountTwist = 0.85f, MountReach = 1.65f, MountShotReach = 2.7f;
 
     /// Heading the player's reins turned the horse since the screen last read it: the battle camera turns with it.
     public float Reined;

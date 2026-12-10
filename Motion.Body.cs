@@ -29,7 +29,7 @@ sealed partial class Motion
     Spring3 lean, head, hand, offArm, hips, turn;
     float lastFlash, lastStop, lastHp, lastDodge, lastClash, lastHop, phaseBreath;
     bool lastBounced, lastBroken, seenBody;
-    Vector2 lastVel;
+    Vector2 lastVel, lastRide;
     UnitAction lastAction;
 
     /// Spine pitch (X) and roll (Z) knocked off the pose, in degrees.
@@ -90,7 +90,7 @@ sealed partial class Motion
     void Remember(Unit u)
     {
         lastFlash = u.HitFlash; lastStop = u.HitStop; lastHp = u.Hp; lastDodge = u.DodgeTimer; lastClash = u.ClashedAt;
-        lastBounced = u.Bounced; lastBroken = u.GuardBroken; lastVel = u.Vel; lastAction = u.Action; lastHop = Hop;
+        lastBounced = u.Bounced; lastBroken = u.GuardBroken; lastVel = u.Vel; lastRide = Vel; lastAction = u.Action; lastHop = Hop;
     }
 
     static float SideOfSwing(AttackDir d) => d switch { AttackDir.Right => 1, AttackDir.Left => -1, _ => 0 };
@@ -168,18 +168,22 @@ sealed partial class Motion
     /// Starts, stops, dodges and landings (TP2): the body lags what the feet do, overshoots and settles.
     void Momentum(Unit u, Vector2 f, Vector2 r)
     {
+        if (u.Mounted)
+        {
+            // The horse goes from under him: felt along the horse, not where he looks (a rider shooting to the side must not
+            // roll with every stride), and from the smoothed pace, not each tick's nudges.
+            var ride = Vel - lastRide;
+            Vector2 hf = new(MathF.Cos(u.ViewHeading), MathF.Sin(u.ViewHeading)), hr = new(-hf.Y, hf.X);
+            if (ride.Length() < 12) lean.Kick(new Vector3(-Vector2.Dot(ride, hf) * 20, 0, -Vector2.Dot(ride, hr) * 14));
+        }
         var dv = u.Vel - lastVel;
-        if (dv.Length() < 12)
+        if (!u.Mounted && dv.Length() < 12)
         {
             float x = Vector2.Dot(dv, r), z = Vector2.Dot(dv, f);
-            if (u.Mounted) lean.Kick(new Vector3(-z * 20, 0, -x * 14)); // the horse goes from under him
-            else
-            {
-                lean.Kick(new Vector3(z * 24, 0, x * 24)); // driving off he leans into it; checking, he rocks back over his heels
-                head.Kick(new Vector3(-z * 16, 0, 0));
-                hand.Kick(new Vector3(-x, 0, -z) * 0.16f);
-                hips.Kick(new Vector3(MathF.Min(0.5f, dv.Length() * 0.09f), 0, 0));
-            }
+            lean.Kick(new Vector3(z * 24, 0, x * 24)); // driving off he leans into it; checking, he rocks back over his heels
+            head.Kick(new Vector3(-z * 16, 0, 0));
+            hand.Kick(new Vector3(-x, 0, -z) * 0.16f);
+            hips.Kick(new Vector3(MathF.Min(0.5f, dv.Length() * 0.09f), 0, 0));
         }
         if (lastDodge > 0 && u.DodgeTimer <= 0) { hips.Kick(new Vector3(1.0f, 0, 0)); lean.Kick(new Vector3(80, 0, 0)); }
         if (lastHop > 0.03f && Hop <= 0) { hips.Kick(new Vector3(1.4f, 0, 0)); lean.Kick(new Vector3(120, 0, 0)); }

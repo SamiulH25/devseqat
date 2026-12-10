@@ -150,11 +150,25 @@ public sealed partial class Battle
             * (!p.Mounted && p.Vel.LengthSquared() > 1f ? 1.35f : 1f)
             * Weather.Spread;
         // Camera pitch is +down / -up; add a subtle +0.032 rad (~1.8 deg) zeroing loft so crosshair hits naturally at mid-range.
-        float elev = Math.Clamp(-inp.Pitch + 0.032f, -0.75f, 0.75f);
-        LooseAimed(p, p.Facing, elev, muzzle, bowDmg, angSpread);
+        float elev = Math.Clamp(-inp.Pitch + 0.032f, -0.75f, 0.75f), yaw = p.Facing;
+        if (inp.AimAt is Vector3 mark && LayShot(p, mark, muzzle) is var (y, e)) (yaw, elev) = (y, e); // the shot goes where the crosshair is
+        LooseAimed(p, yaw, elev, muzzle, bowDmg, angSpread);
         p.Cooldown = isCrossbow
             ? MathF.Max(0.9f, 1.35f * p.Type.Reload * (1f - 0.2f * BowEdge))
             : 0.30f + (p.Type.Reload - 1f) * 1.1f;
+    }
+
+    /// The bearing and the low arc that carry a shot from your bow to `mark` (the camera sits behind and beside you, so its
+    /// line is not the arrow's); null when the mark is out of reach or not before you.
+    (float Yaw, float Elev)? LayShot(Unit p, Vector3 mark, float speed)
+    {
+        var from = new Vector3(p.Pos.X, Terrain.Height(p.Pos) + (p.Mounted ? 2.25f : 1.55f) + p.Deck, p.Pos.Y);
+        var flat = new Vector2(mark.X - from.X, mark.Z - from.Z);
+        float x = flat.Length(), y = mark.Y - from.Y, v2 = speed * speed;
+        if (x < 1.5f || MathHelper.WrapAngle(MathF.Atan2(flat.Y, flat.X) - p.Facing) is var off && MathF.Abs(off) > 0.6f) return null;
+        float disc = v2 * v2 - Gravity * (Gravity * x * x + 2 * y * v2);
+        if (disc < 0) return null;
+        return (MathF.Atan2(flat.Y, flat.X), Math.Clamp(MathF.Atan((v2 - MathF.Sqrt(disc)) / (Gravity * x)), -0.75f, 0.75f));
     }
 
     /// The enemy you are aiming at: in range and within a narrow cone of your facing, the closest to its centre line.

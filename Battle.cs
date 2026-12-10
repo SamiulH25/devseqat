@@ -12,6 +12,7 @@ public struct PlayerInput
     public AttackDir Dir;     // attack / block direction, picked by mouse movement
     public bool Sprint, Attack, Block, Rally, Couch, Mount, Bash, Swap, Dodge, Feint;
     public Vector2? EngineAim; // where the crosshair meets the ground: the mark of an engine you work (docs/archive/SIEGECRAFT.md A5)
+    public Vector3? AimAt;     // with a bow: what the crosshair is on (a foe's chest, else the ground); the shot is laid to land there
     public bool Aura;         // held: the aura blade burns (docs/archive/KNIGHT_ORDERS.md K1)
     public bool Relic;        // pressed: raise the relic (docs/archive/MAGIC_AURA.md 3.4)
 }

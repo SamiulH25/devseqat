@@ -141,6 +141,7 @@ partial class BattleScreen
             Facing = yaw, // the player looks (and strikes) where the camera looks
             Pitch = pitch,
             EngineAim = battle.Manned != null ? GroundUnder(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2) : null, // an engine you work looses where the crosshair is
+            AimAt = battle.Player.Type.Ammo > 0 && battle.Manned == null ? CrosshairMark() : null, // a bow looses at what the crosshair is on
             Sprint = ctl.Down(Act.Sprint),
             Attack = attackDown,
             Block = blockDown,
@@ -518,6 +519,31 @@ partial class BattleScreen
             if (d < bd) { bd = d; best = u; }
         }
         return best?.Squad;
+    }
+
+    /// What the crosshair is on: the chest of the nearest foe its line passes through, else the ground it meets (null: the sky).
+    Vector3? CrosshairMark()
+    {
+        var vp = GraphicsDevice.Viewport;
+        var near = vp.Unproject(new Vector3(vp.Width / 2f, vp.Height / 2f, 0), proj, view, Matrix.Identity);
+        var far = vp.Unproject(new Vector3(vp.Width / 2f, vp.Height / 2f, 1), proj, view, Matrix.Identity);
+        var line = far - near;
+        if (!float.IsFinite(line.X + line.Y + line.Z) || line.LengthSquared() < 1e-8f) return null;
+        var dir = Vector3.Normalize(line);
+        var p = battle.Player;
+        float best = MathF.Min(p.Type.Range * 1.5f, 400);
+        Vector3? mark = null;
+        foreach (var u in battle.Units)
+        {
+            if (u.Team == p.Team || !u.Active) continue;
+            var chest = new Vector3(u.Pos.X, battle.Terrain.Height(u.Pos) + (u.Mounted ? 2.0f : 1.2f) * u.Type.Size, u.Pos.Y);
+            float t = Vector3.Dot(chest - near, dir);
+            if (t < 2 || t > best) continue;
+            float wide = (u.Mounted ? 0.9f : 0.55f) * MathF.Max(1, u.Type.Size);
+            if ((chest - (near + dir * t)).LengthSquared() < wide * wide) (best, mark) = (t, chest);
+        }
+        if (mark != null) return mark;
+        return GroundPick.March(near, far, battle.Terrain, 800, 600) is Vector2 g ? new Vector3(g.X, battle.Terrain.Height(g), g.Y) : null;
     }
 
     /// Ray-march the mouse ray onto the terrain.

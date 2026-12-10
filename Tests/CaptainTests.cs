@@ -176,4 +176,26 @@ public static partial class SelfTest
         float after = guard.Units.Where(u => u.GuardSlot >= 0).Select(u => Vector2.Distance(u.Pos, gd.EnemyCaptain.Pos)).DefaultIfEmpty(99).Average();
         Check(after < 3.5f && after < before, $"his nearest men close round their captain when you come near ({before:0.0} m to {after:0.0} m)");
     }
+
+    /// The captain's bow, on foot and in the saddle, looses at what the crosshair is on (`PlayerInput.AimAt`), not along the
+    /// camera's own line: the arrow passes the marked chest even when the camera looks well below it.
+    static void BowLaysToMark()
+    {
+        foreach (bool mounted in new[] { false, true })
+        {
+            var b = Battle.Empty(31, new BattleOptions { PlayerType = Troops.Get("poachers") });
+            var p = b.Player;
+            if (mounted) { p.Horse = Mount.Courser; p.HorseHp = Mount.Courser.Hp; }
+            p.Pos = Vector2.Zero;
+            p.Facing = p.Heading = MathHelper.PiOver2;
+            var mark = new Vector3(4, b.Terrain.Height(new Vector2(4, 26)) + 1.2f, 26);
+            for (int i = 0; i < 90; i++) { b.Input = new PlayerInput { Facing = MathHelper.PiOver2, Pitch = 0.35f, Attack = i < 80, AimAt = mark }; b.Update(1 / 60f); }
+            var shot = b.Arrows.FirstOrDefault(a => a.Shooter == p);
+            Check(shot != null, $"the captain looses ({(mounted ? "mounted" : "on foot")})");
+            if (shot == null) continue;
+            float closest = float.MaxValue;
+            for (int i = 0; i < 240 && shot.Stuck < 0; i++) { closest = MathF.Min(closest, Vector3.Distance(shot.Pos, mark)); b.Update(1 / 60f); }
+            Check(closest < 1.2f, $"the arrow passes the mark ({(mounted ? "mounted" : "on foot")}: {closest:0.00} m)");
+        }
+    }
 }
