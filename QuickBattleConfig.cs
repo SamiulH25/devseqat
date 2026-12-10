@@ -539,6 +539,8 @@ public sealed class QuickBattleConfig
             WallsLevel = Math.Clamp(WallsLevel, 1, 3),
             Ladders = Math.Clamp(Ladders, 0, 6),
             GateHp = FortressKind switch { FortressKind.WalledVillage or FortressKind.TowerHouse => 1200 + 300 * WallsLevel, FortressKind.GreatCastle => 2800 + 500 * WallsLevel, FortressKind.Castle => 2200 + 500 * WallsLevel, _ => 2000 + 450 * WallsLevel },
+            // As the campaign sets it (CampaignSiege.PrepareAssault): left at 0 the walls came out about three times as tough.
+            WallHp = FortressKind switch { FortressKind.Town or FortressKind.WalledVillage => 900, FortressKind.TowerHouse => 420, FortressKind.GreatCastle => 980, _ => 700 } + 250 * Math.Clamp(WallsLevel, 1, 3),
             Breaches = Math.Clamp(Breaches, 0, 3),
             WallEngines = Math.Clamp(WallEngines, 0, 4),
             Engines = engines,

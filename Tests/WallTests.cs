@@ -227,6 +227,7 @@ public static partial class SelfTest
         var b = new Battle(seed, pArmy, eArmy, opts);
         var w = b.Wall!;
         float firstLadder = -1, towerDock = -1, gateFall = -1;
+        bool openedWithin = false;
         int illegal = 0, defHorseOut = 0, stairUses = 0;
         var prev = new Dictionary<Unit, Vector2>();
         for (int step = 0; step < 60 * 110 && b.Winner < 0; step++)
@@ -234,7 +235,7 @@ public static partial class SelfTest
             b.Update(1 / 60f);
             if (firstLadder < 0 && w.Ladders.Any(l => l.Up)) firstLadder = b.Time;
             if (towerDock < 0 && w.Ramps.Count > 0) towerDock = b.Time;
-            if (gateFall < 0 && w.MainGate.Open) gateFall = b.Time;
+            if (gateFall < 0 && w.MainGate.Open) { gateFall = b.Time; openedWithin = !w.MainGate.Broken; }
             foreach (var u in b.Units)
             {
                 if (!prev.TryGetValue(u, out var p0)) { prev[u] = u.Pos; continue; }
@@ -245,9 +246,10 @@ public static partial class SelfTest
                 if (w.Stairs.Any(st => Vector2.DistanceSquared(u.Pos, st.Top + st.Dir * (st.Run * 0.5f)) < (st.Run * 0.5f) * (st.Run * 0.5f))) stairUses++;
             }
         }
-        Console.WriteLine($"town storm: ladder={firstLadder:0.0}s tower={towerDock:0.0}s gate={gateFall:0.0}s illegal={illegal} horseOut={defHorseOut} stairs={stairUses}");
+        Console.WriteLine($"town storm: ladder={firstLadder:0.0}s tower={towerDock:0.0}s gate={gateFall:0.0}s illegal={illegal} horseOut={defHorseOut} stairs={stairUses}{(openedWithin ? " (gate opened from inside)" : "")}");
         Check(firstLadder > 0 && firstLadder < 45f, $"ladders are carried and raised in time ({firstLadder:0.0}s)");
-        Check(towerDock > 0 && (gateFall < 0 || firstLadder < gateFall - 25f), $"ladders and tower matter before the gate falls (ladder {firstLadder:0.0}s, tower {towerDock:0.0}s, gate {gateFall:0.0}s)");
+        // A gate the climbers opened from inside is the ladders mattering; one battered down must leave them time to.
+        Check(towerDock > 0 && (gateFall < 0 || openedWithin || firstLadder < gateFall - 25f), $"ladders and tower matter before the gate falls (ladder {firstLadder:0.0}s, tower {towerDock:0.0}s, gate {gateFall:0.0}s)");
         Check(stairUses > 0, "units use wall stairs");
         Check(defHorseOut == 0, $"garrison horse stay inside ({defHorseOut})");
         Check(illegal == 0, $"nobody crosses a wall illegally ({illegal})");

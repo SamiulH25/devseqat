@@ -356,7 +356,8 @@ sealed partial class Hud
             Text(ready >= 1 ? "READY TO FIRE" : $"RELOADING {ready * 100:0}%", x, y, ready >= 1 ? Ok : Dim, 1); y += U(10);
             kit.Gauge(new Rectangle(x, y, w, U(4)), ready, ready >= 1 ? Gold : Friendly); y += U(10);
             Text("RIGHT-CLICK WALL, GATE OR FOE TO AIM.", x, y, Style.Text, 1); y += U(11);
-            Text($"IN FIGHT VIEW: WALK UP + [{Ctl.Name(Act.Interact)}] TO MAN.", x, y, Dim, 1);
+            Text($"IN FIGHT VIEW: WALK UP + [{Ctl.Name(Act.Interact)}] TO MAN.", x, y, Dim, 1); y += U(11);
+            Text($"[{Ctl.Name(Act.Charge)}] ENGAGE: THE CREW LEAVE IT.", x, y, Dim, 1);
         }
     }
 

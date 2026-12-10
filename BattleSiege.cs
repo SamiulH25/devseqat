@@ -324,6 +324,20 @@ public sealed partial class Battle
         }
     }
 
+    /// Nobody is left to storm: every attacker still standing works a bolt- or stone-thrower, and nobody more is coming.
+    bool OnlyCrewsLeft()
+    {
+        if (reserves[0].Count > 0) return false;
+        bool crews = false;
+        foreach (var u in Units)
+        {
+            if (u.Team != 0 || !u.Active || u.Routing) continue;
+            if (u.Squad?.Works is not { Wrecked: false, Def.Rolls: false }) return false;
+            crews = true;
+        }
+        return crews;
+    }
+
     /// Siege-specific victory & timeout checks (SE3).
     bool CheckSiegeEnd()
     {
@@ -333,6 +347,12 @@ public sealed partial class Battle
         {
             Winner = 0;
             Log("Victory! The heart of the fortress has fallen!");
+            return true;
+        }
+        if (OnlyCrewsLeft())
+        {
+            Winner = 1;
+            Log("The assault is repulsed — only the engine crews are left to carry it.");
             return true;
         }
         if (Time >= SiegeTimeLimit)
@@ -417,8 +437,12 @@ public sealed partial class Battle
         if (Options.WallEngines <= 0) return;
         var w = Wall!;
         var segs = w.Segments.Where(s => s.Ring == 0 && !s.IsGate && s.Out.Y < -0.2f && Vector2.Distance(s.Mid, w.MainGate.Pos) > 10f)
-            .OrderBy(s => MathF.Abs(s.Mid.X - w.MainGate.Pos.X))
+            .OrderByDescending(s => MathF.Abs(s.Mid.X - w.MainGate.Pos.X)) // the flanks: clear of the ladders and the ram
             .ToList();
+        // One flank, then the other.
+        var left = segs.Where(s => s.Mid.X < w.MainGate.Pos.X).ToList();
+        var right = segs.Where(s => s.Mid.X >= w.MainGate.Pos.X).ToList();
+        segs = Enumerable.Range(0, Math.Max(left.Count, right.Count)).SelectMany(i => left.Skip(i).Take(1).Concat(right.Skip(i).Take(1))).ToList();
         if (segs.Count == 0) segs = w.Segments.Where(s => s.Ring == 0 && !s.IsGate).ToList();
         if (segs.Count == 0) return;
         for (int k = 0; k < Options.WallEngines; k++)

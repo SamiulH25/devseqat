@@ -26,6 +26,12 @@ partial class BattleScreen
         Tips.Show("engines", "An engine's crew shoot at what you click: a company, a spot of ground, or the wall.\nHold position clears the mark. Stand by an engine in field view and press the use key to work it yourself.");
     }
 
+    /// Crews picked out and told to charge leave their engines and go in with the rest.
+    void LeaveEngines()
+    {
+        foreach (var s in SelectedCrews()) Send(s, q => { if (q.Works is { } e) battle.LeaveEngine(e); });
+    }
+
     void Issue(string what, Action<Squad> act, bool move = false, Cue horn = Cue.Order, string? bark = null)
     {
         var list = Targets();
@@ -132,6 +138,7 @@ partial class BattleScreen
         switch (c)
         {
             case Cmd.Charge or Cmd.Engage:
+                LeaveEngines();
                 // In the fight view the attack goes at the company you look at (BattleScreen.Fight.cs); else at the nearest.
                 if (!command && !fieldCommand && LookFoe() is Squad lf) { OrderArrows(lf.Centroid()); Charge(lf, full: c == Cmd.Charge); }
                 else Charge(null, full: c == Cmd.Charge);

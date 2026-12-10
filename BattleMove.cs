@@ -49,8 +49,10 @@ public partial class Battle
             }
             if (u.DodgeCd > 0) u.DodgeCd = MathF.Max(0, u.DodgeCd - dt);
             bool climbing = !u.Mounted && Wall != null && Wall.OnClimb(u.Pos);
+            // A siege tower's bridge is broad and railed: men cross it far faster than they climb a ladder.
+            bool bridge = climbing && Wall!.Ramps.Any(r => Fortress.SegDist(r.Foot, r.Top, u.Pos) < r.HalfWidth);
             u.Slope = climbing ? 0 : Slope(Terrain, u.Pos, u.Vel);
-            float pace = u.Type.Flying ? 1 : climbing ? 0.72f : (u.Type.Has("hillborn") ? MathF.Max(1, SlopeFactor(u.Slope, u.Mounted)) : SlopeFactor(u.Slope, u.Mounted)) * GroundSpeed(u); // steady climb up ladders/ramps without vertical slope stall
+            float pace = u.Type.Flying ? 1 : climbing ? bridge ? 0.95f : 0.72f : (u.Type.Has("hillborn") ? MathF.Max(1, SlopeFactor(u.Slope, u.Mounted)) : SlopeFactor(u.Slope, u.Mounted)) * GroundSpeed(u); // steady climb up ladders/ramps without vertical slope stall
             if (pace < 1) pace += (1 - pace) * u.Mods.Footing;              // sure-footed men shrug off part of it
             u.GroundPace = pace * (1 + u.Mods.Speed) * (Webbed(u) ? WebSlow : u.Poison > 0 ? 0.85f : 1) * Lame(u); // a web holds him; poison slows
             if (u.Mounted) Stumble(u, dt);

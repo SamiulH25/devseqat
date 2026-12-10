@@ -25,6 +25,8 @@ public sealed class Engine
     /// A rolling engine's goal (the gate, or its lane at the wall's face) and whether a tower stands at the face now.
     public Vector2 Goal;
     public bool Docked;
+    /// Its crew were ordered off it (a charge): it stands unworked from then on.
+    public bool Abandoned;
     public bool Wrecked => Hp <= 0;
 }
 
@@ -58,7 +60,7 @@ public sealed partial class Battle
         float bd = ManReach * ManReach;
         foreach (var e in Engines)
         {
-            if (e.Team != p.Team || e.Wrecked || e.Def.Rolls) continue;
+            if (e.Team != p.Team || e.Wrecked || e.Abandoned || e.Def.Rolls) continue;
             float d = Vector2.DistanceSquared(e.Pos, p.Pos);
             if (d < bd) { bd = d; best = e; }
         }
@@ -72,6 +74,18 @@ public sealed partial class Battle
         if (e == null) Log($"You leave the {Manned!.Def.Name.ToLowerInvariant()}.");
         else { e.Mark = null; e.Crew.Target = null; Log($"You take the {e.Def.Name.ToLowerInvariant()}: aim and attack to loose."); }
         Manned = e;
+    }
+
+    /// Order a light or stone engine's crew off it: they are a company again and it stands unworked.
+    public void LeaveEngine(Engine e)
+    {
+        if (e.Wrecked || e.Abandoned || e.Def.Rolls) return;
+        if (Manned == e) Man(null);
+        e.Abandoned = true;
+        e.Mark = null;
+        e.Crew.Works = null;
+        e.Crew.Target = null;
+        Log($"{e.Crew.Name} leave the {e.Def.Name.ToLowerInvariant()}.");
     }
 
     /// Order an engine's crew to shoot at a company, or at a point (a place on the wall face if it is near it); neither clears the order.
@@ -183,7 +197,7 @@ public sealed partial class Battle
         float bestD = 90;
         foreach (var e in Engines)
         {
-            if (e.Team != foe || e.Wrecked || e.Crew.Alive == 0 || !Visible(e.Crew, horse.Team)) continue;
+            if (e.Team != foe || e.Wrecked || e.Abandoned || e.Crew.Alive == 0 || !Visible(e.Crew, horse.Team)) continue;
             float d = Vector2.Distance(horse.Center, e.Pos);
             if (d < bestD) { bestD = d; best = e.Crew; }
         }
@@ -206,7 +220,7 @@ public sealed partial class Battle
         {
             if (e.Wrecked) continue;
             Hack(e, dt);
-            if (e.Wrecked) continue;
+            if (e.Wrecked || e.Abandoned) continue;
             bool mine = e == Manned && Player.Active && Vector2.DistanceSquared(Player.Pos, e.Pos) < (ManReach + 1) * (ManReach + 1);
             if (e == Manned && !mine) Man(null); // walked off, or fell
             int crew = CrewAt(e) + (mine ? 1 : 0);
@@ -326,16 +340,17 @@ public sealed partial class Battle
             // A great engine (or any, once the gate is down) makes a breach in the nearest outer segment; a lesser one hits the gate.
             var mg = w.MainGate;
             var gate = mg.Pos - mg.Out * 0.6f;
-            if (!mg.Open && d.WallDamage < 100 && InReach(gate)) return gate;
+            if (!mg.Open && d.WallDamage < 100 && InReach(gate) && ClearOfOwn(e, gate)) return gate;
             if (mg.Open || d.WallDamage >= 100)
             {
                 WallSegment? best = null;
-                float bd = float.MaxValue;
+                float bd = float.MaxValue, bhp = float.MaxValue;
                 foreach (var seg in w.Segments)
                 {
-                    if (seg.Ring != 0 || seg.IsGate || seg.Breached || !InReach(seg.Mid)) continue;
-                    float dist = Vector2.Distance(e.Pos, seg.Mid);
-                    if (dist < bd) { bd = dist; best = seg; }
+                    if (seg.Ring != 0 || seg.IsGate || seg.Breached || !InReach(seg.Mid) || !ClearOfOwn(e, seg.Mid + seg.Out * 0.5f)) continue;
+                    // The most battered stretch, else the one nearest the gate: every engine picks the same, so one falls soon.
+                    float dist = Vector2.DistanceSquared(mg.Pos, seg.Mid);
+                    if (seg.Hp < bhp || seg.Hp == bhp && dist < bd) { bhp = seg.Hp; bd = dist; best = seg; }
                 }
                 if (best != null) return best.Mid + best.Out * 0.5f;
             }
@@ -347,7 +362,7 @@ public sealed partial class Battle
             float best = float.MaxValue;
             foreach (var s in Squads)
             {
-                if (Fit(s) == null) continue;
+                if (Fit(s) == null || d.Shot == "stone" && !ClearOfOwn(e, s.Center)) continue;
                 float r = Vector2.Distance(e.Pos, s.Center);
                 float score = d.Shot == "stone" ? r - s.Alive * 2 + (s.Cavalry ? 60 : 0) : r; // stones go where men stand thick and still
                 if (score < best) { best = score; pick = s; }
@@ -370,6 +385,15 @@ public sealed partial class Battle
 
     float lastTooNear = -10;
 
+    /// No man of its own side stands where a stone aimed at `at` would come down (a crew choosing for itself holds that shot).
+    bool ClearOfOwn(Engine e, Vector2 at)
+    {
+        float r = e.Def.Splash + 2;
+        foreach (var u in Near(at, r + 0.5f, nearEngine))
+            if (u.Active && u.Team == e.Team && Vector2.DistanceSquared(u.Pos, at) < r * r) return false;
+        return true;
+    }
+
     void Launch(Engine e, Vector2 at, Unit? by = null)
     {
         var d = e.Def;
@@ -384,7 +408,7 @@ public sealed partial class Battle
         dist = MathF.Max(1, Vector2.Distance(e.Pos, at));
         float time = dist / d.Speed;
         bool stone = d.Shot == "stone";
-        float from = Terrain.Height(e.Pos) + (stone ? 4 : 1.4f), land = Terrain.Height(at) + (stone ? 0 : 1.1f);
+        float from = Terrain.Height(e.Pos) + (Wall?.Lift(e.Pos) ?? 0) + (stone ? 4 : 1.4f), land = Terrain.Height(at) + (stone ? 0 : 1.1f);
         var h = (at - e.Pos) / time;
         EngineShots.Add(new EngineShot
         {
@@ -404,11 +428,12 @@ public sealed partial class Battle
         {
             var s = EngineShots[i];
             s.Vel.Y -= Gravity * dt;
+            var was = new Vector2(s.Pos.X, s.Pos.Z);
             s.Pos += s.Vel * dt;
             var flat = new Vector2(s.Pos.X, s.Pos.Z);
             float ground = Terrain.Height(flat);
             bool stone = s.From.Def.Shot == "stone";
-            if (!stone && s.Pos.Y <= ground + 2.4f) Pierce(s, flat, ground);
+            if (!stone) Pierce(s, was, flat);
             if (s.Pos.Y <= ground || s.Done || flat.LengthSquared() > 600 * 600)
             {
                 if (stone && !s.Done && s.Pos.Y <= ground) Land(s, flat);
@@ -418,15 +443,22 @@ public sealed partial class Battle
     }
 
     /// A bolt runs through the foes in its path, losing some force with each.
-    void Pierce(EngineShot s, Vector2 flat, float ground)
+    void Pierce(EngineShot s, Vector2 was, Vector2 flat)
     {
         var d = s.From.Def;
-        foreach (var t in Near(flat, 1.5f, nearEngine))
+        // Everyone the shot passed over since the last tick, nearest first: it travels further in a tick than a man is wide.
+        var step = flat - was;
+        float len2 = MathF.Max(1e-6f, step.LengthSquared());
+        var inPath = Near((was + flat) * 0.5f, MathF.Sqrt(len2) * 0.5f + 1.5f, nearEngine);
+        inPath.Sort((a, b) => Vector2.Dot(a.Pos - was, step).CompareTo(Vector2.Dot(b.Pos - was, step)));
+        foreach (var t in inPath)
         {
             if (s.PierceLeft <= 0) break;
             if (!t.Active || t.Team == s.From.Team || s.Struck.Contains(t)) continue;
             float r = t.Mounted ? 0.9f : 0.45f;
-            if ((!t.Mounted && s.Pos.Y > ground + 2) || Vector2.DistanceSquared(t.Pos, flat) > r * r) continue;
+            float up = s.Pos.Y - Terrain.Height(t.Pos) - (Wall?.Lift(t.Pos) ?? 0); // how high it passes him
+            var closest = was + step * Math.Clamp(Vector2.Dot(t.Pos - was, step) / len2, 0, 1);
+            if (up < -0.5f || up > (t.Mounted ? 2.4f : 2) || Vector2.DistanceSquared(t.Pos, closest) > r * r) continue;
             s.Struck.Add(t);
             s.PierceLeft--;
             Strike(s, t, s.Damage, d.Shock);
