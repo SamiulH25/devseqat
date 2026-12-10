@@ -198,7 +198,7 @@ sealed partial class MapScreen
         lock (lifeLock) { lifeMesh = default; lifeFresh = false; }
         atlasIds = null;
         world.SetFog(260, 700);
-        bearers.Clear(); escorts.Clear();
+        bearers.Clear(); escorts.Clear(); glide.Clear();
         focus = c.Player.Pos;
         follow = true;
         panel = PanelKind.None;
@@ -222,6 +222,7 @@ sealed partial class MapScreen
         pkb = kb; pms = ms;
         kb = Inp.Keys(); ms = Inp.Mouse();
         hover = default;
+        glideDt = dt;
         float run = speed == 0 ? 0 : dt; // paused: wind, water, sky, birds, boats and smoke all hold still (PT1, docs/archive/PLAYTEST.md)
         time += run;
         FrameProf.Begin("mapLife");
@@ -864,6 +865,9 @@ sealed partial class MapScreen
     void UpdateBearers()
     {
         bearerSeen.Clear();
+        float marched = (float)Math.Max(0, C.S.Hours - glideHours); // game hours since the last frame
+        glideHours = C.S.Hours;
+        float settle = 1 - MathF.Exp(-glideDt * 9);
         foreach (var p in C.S.Parties)
         {
             if (p.Lair && (p.Breed == "goblin" || p.Kind == PartyKind.Bandit)) { bearers.Remove(p.Id); continue; }
@@ -892,6 +896,16 @@ sealed partial class MapScreen
             var at = p.Pos;
             bool within = p.Moving && p != C.Player && C.SettlementAt(p.Pos, 8) is { Kind: not SettlementKind.Village };
             if (!p.Moving && C.SettlementAt(p.Pos, p == C.Player ? 3 : 8) is { } s) at = C.Map.Plans.TryGetValue(s.Id, out var plan) ? plan.Doorstep : s.Pos + new Vector2(0, s.Kind == SettlementKind.Village ? -5.5f : -9.5f);
+            // A step no march could make in this frame (into a town's doorstep and out, pulled into a fight, put back ashore)
+            // is glided over rather than jumped; a march itself is drawn where it is.
+            var (last, off) = glide.TryGetValue(p.Id, out var g) ? g : (at, Vector2.Zero);
+            var leap = at - last;
+            float could = C.Speed(p) * 2.5f * marched + 0.1f;
+            if (leap.LengthSquared() > could * could && leap.LengthSquared() < 40 * 40) off -= leap;
+            off *= 1 - settle;
+            if (off.LengthSquared() < 1e-4f) off = Vector2.Zero;
+            glide[p.Id] = (at, off);
+            at += off;
             var moved = at - u.Pos;
             bool moving = moved.LengthSquared() > 1e-6f && moved.LengthSquared() < 4;
             bool needY = moved.LengthSquared() > 1e-6f || !bearerY.ContainsKey(p.Id);
@@ -909,8 +923,12 @@ sealed partial class MapScreen
         }
         bearerDrop.Clear();
         foreach (int id in bearers.Keys) if (!bearerSeen.Contains(id)) bearerDrop.Add(id);
-        foreach (int id in bearerDrop) { bearers.Remove(id); bearerY.Remove(id); escorts.Remove(id); }
+        foreach (int id in bearerDrop) { bearers.Remove(id); bearerY.Remove(id); escorts.Remove(id); glide.Remove(id); }
     }
+    /// Each party's last true spot and how far its figure still trails a jump (UpdateBearers).
+    readonly Dictionary<int, (Vector2 Last, Vector2 Off)> glide = new();
+    double glideHours;
+    float glideDt;
 
     /// Keep a band's followers behind its leader, of the troops it really has.
     void Follow(Party p, Unit lead)
