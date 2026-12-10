@@ -45,8 +45,8 @@ public sealed partial class Campaign
     public static readonly (Rank Rank, string How, string Opens)[] Ladder =
     {
         (Rank.FreeCompany, "THE START", "WORK AND PAY FOR YOUR MEN FROM ANY REALM"),
-        (Rank.SwornSword, $"SERVE ONE REALM {SwornDays:0} DAYS AND {SwornDeeds} DEEDS", "REALM PAY (85%), HALF-PRICE RECRUITS, A PERK"),
-        (Rank.Vassal, $"SWEAR FEALTY: {VassalRenown:0} RENOWN, LIEGE OPINION {VassalOpinion:+0}", "LAND FOR YOUR MEN, A VOTE, A GUARD"),
+        (Rank.SwornSword, $"SERVE ONE REALM {SwornDays:0} DAYS AND {SwornDeeds} DEEDS", "REALM PAY, CHEAP RECRUITS, A PERK, BOUNTIES ON LORDS"),
+        (Rank.Vassal, $"SWEAR FEALTY: {VassalRenown:0} RENOWN, LIEGE OPINION {VassalOpinion:+0}", "LAND, A VOTE, A GUARD, JOBS TAKING CASTLES"),
         (Rank.Lord, $"HOLD {LordFiefs} FIEFS, {LordRenown:0} RENOWN", "A HALL FOR THE COMPANY, WARS, GUARD 25"),
         (Rank.Marshal, $"{MarshalRenown:0} RENOWN, THE COUNCIL'S VOTE", "THE REALM MARCHES WITH YOU, A MOUNTED GUARD"),
         (Rank.King, "FOUND A REALM", "A REALM FOR THE COMPANY, KING'S CHARGE"),

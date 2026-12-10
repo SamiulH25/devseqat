@@ -239,12 +239,13 @@ public sealed partial class Campaign
         if (frontVillage != null) s.Offers.Add(Make("defend", frontVillage.Id, 220, $"Guard {frontVillage.Name} for a day."));
         MoreTownOffers(s, Make);
         FreeCompanyOffers(s, Make);
-        if (S.Parties.Where(p => p.Kind == PartyKind.Lord && !p.Down && FactionsAtWar(f, p.Faction)).OrderBy(p => Vector2.Distance(p.Pos, s.Pos)).FirstOrDefault() is Party lord)
+        // A rank opens a harder kind of work: a lord's head once you are a sworn sword, a walled place once you are a vassal.
+        if (Rank >= Rank.SwornSword && S.Parties.Where(p => p.Kind == PartyKind.Lord && !p.Down && FactionsAtWar(f, p.Faction)).OrderBy(p => Vector2.Distance(p.Pos, s.Pos)).FirstOrDefault() is Party lord)
             s.Offers.Add(Make("hunt", lord.Id, 300 + Rules.Strength(lord), $"Defeat {lord.Name} in the field."));
         var enemyTown = S.Settlements.Where(t => t.Kind == SettlementKind.Town && FactionsAtWar(f, t.Faction)).OrderBy(t => Vector2.Distance(t.Pos, s.Pos)).FirstOrDefault();
         if (enemyTown != null) s.Offers.Add(Make("scout", enemyTown.Id, 160, $"Scout {enemyTown.Name} (ride within sight of it)."));
         var castle = S.Settlements.Where(t => t.Kind != SettlementKind.Village && FactionsAtWar(f, t.Faction)).OrderBy(t => Vector2.Distance(t.Pos, s.Pos)).FirstOrDefault();
-        if (castle != null) s.Offers.Add(Make("take", castle.Id, 1200, $"Take {castle.Name} for {(FactionNames[f].StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? FactionNames[f] : "the " + FactionNames[f])}."));
+        if (castle != null && Rank >= Rank.Vassal) s.Offers.Add(Make("take", castle.Id, 1200, $"Take {castle.Name} for {(FactionNames[f].StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? FactionNames[f] : "the " + FactionNames[f])}."));
         DressBoard(s);
     }
 

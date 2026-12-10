@@ -204,13 +204,12 @@ public partial class Campaign
     bool Ravage(Party p, float range)
     {
         if (p.RaidOn < 0 && rng.Chance(B.MonsterRavageChance)
-            && S.Settlements.Where(v => v.Kind == SettlementKind.Village && v.ThreatUntil <= S.Hours && Vector2.Distance(v.Pos, p.Pos) < range * Map.Spread)
-                .OrderBy(v => Vector2.Distance(v.Pos, p.Pos)).FirstOrDefault() is Settlement pick)
+            && RaidTarget(p, range) is Settlement pick)
             p.RaidOn = pick.Id;
         if (p.RaidOn < 0) return false;
         var v = SettlementById(p.RaidOn);
         p.ChaseId = -1;
-        if (Vector2.Distance(p.Pos, v.Pos) < 2.5f * Map.Spread) { Plunder(p, v); p.RaidOn = -1; return false; }
+        if (Vector2.Distance(p.Pos, v.Pos) < 2.5f * Map.Spread) { p.RaidOn = -1; return BeginRaid(p, v); }
         p.Task = "ravage"; p.Goal = v.Pos; p.Moving = true;
         return true;
     }

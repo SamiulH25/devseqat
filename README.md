@@ -266,6 +266,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   than lords' men, and from tier III a band may be **robber knights**, all on horse and quicker still. Hover a lord to see
   whose army he rides in. Villages get threatened, the war score moves,
   the losing side sues for a 30-day truce, and the war resumes when it ends. Upkeep is weekly, a contract pays 85% of it (a company with no employer still takes in 25%), and unpaid men desert.
+- **Big steps, not a treadmill.** Renown and your men's experience follow the odds: beating a weaker band earns and teaches little, beating a stronger host much more. **Milestones** pay once and are announced on the map: first victory, first lord beaten, first beast, a win against the odds, ten and thirty victories, your first walled seat (`Campaign/Milestones.cs`). Your men learn at 45% of the old rate, so a promotion is rarer. Harder work opens with rank: a town's board offers a bounty on an enemy lord only to a sworn sword, and the taking of a castle only to a vassal.
 - **A career, from hired sword to king.** Your **rank** rises: Free Company → Sworn Sword (a month in one realm's service; its recruits
   cost you half, and your liege pays a weekly retainer) → the noble titles, which your ruler grants when you ask (R, THE PEERAGE): **Knight**
   (swear fealty at 150 renown; hold land, vote in council) → **Baron** (one seat; knight your companions, call the levy) → **Count** (two seats;
@@ -299,6 +300,14 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
 | Naryn | Born in a Felt Tent, Born on the Salt Sea, Raised as the Khan's Hostage | Deserter of the Tumen, Horse Thief, Kheshig Night Guard, Drover | Bow from the Saddle, Sabre and Kalkan, The Hooked Lance |
 | Brinemere | Born in a Counting House, Born in a Fen Village, Born in the Arsenal Yards | Fen Poacher, Galley Marine, Guild Factor, Canal Watch Captain | The Guild Pike, Crossbow and Pavise, Boarding Axe and Buckler, Barbed Harpoons |
 | Tarn | Left at the Chapter Gate, Born Under the Pass Gate, Born in the High Canyons | Returned Pilgrim, Sworn Penitent, Grave-Warden, Lapsed Novice | The Chapter Maul, Ash-Iron Kite, Pilgrim's Staff |
+
+## The land under threat
+
+Villages burn. Brigand bands go looking for one when nothing better is in reach, goblins and beasts fall on them, and an enemy
+lord at war puts them to the torch. A sack takes twelve hours: a red cry shows over the village with the hours left (yours, your
+employer's and your homeland's stay on the screen's edge). Drive the raiders off in time and the village remembers you; fail and
+it is ashes for 25 days, giving no recruits, food or rent, while brigands come away with new hands. Brigands are bold: bands
+near your strength will come for you. A new company, or a beaten one, is let be for four days.
 
 ## Controls
 
@@ -453,6 +462,19 @@ The enemy's general plays the army he has, and your scouts say which kind it is 
 **Against horse bows:** they carry fewer arrows and shoot badly at a gallop. A shield turns at least half the arrows from the
 front, so a shield wall outlasts them; their own side's trained foot does the same. Crossbows beat them, and horse that
 reaches them stays on them.
+
+## Design: position and plans
+
+A battle is meant to be won by where you put your men, not by who has more of them (`BattlePlans.cs`).
+
+- **The enemy has a plan**, told on the deployment screen and in the log. It is chosen for line armies (Line, Wall and Knights hosts) from what he fields.
+  - **The anvil**: his shield foot stands in shield wall within bow range and his bows shoot. Charging the front fails; standing still loses the arrow duel. Walk up behind shields and send the horse wide round to his bows.
+  - **The hammer**: his horse and one wing of foot come together, lapping round that end; the rest hang back. Stand in shield wall, let him break on it, then close in.
+- **A set wall**: a company in shield wall or square that has held its ground for 4 s takes 30% less from blows to its front. It has to be ordered; standing idle gives nothing.
+- **Caught between two**: a company pinned in front by one company and struck in the flank or rear by another loses its order and much of its nerve.
+- **The army breaks**: with under 40% of its men still fighting, and clearly the worse off, an army runs. No fight goes on to the last man.
+
+Measured on even armies (`--selftest PloysBite`, 12 seeds): no orders wins 4, a straight charge 1, the plan's answer 10.
 
 ## Design: cavalry
 

@@ -519,4 +519,15 @@ public static partial class SelfTest
         var rising = r.Rebels(town);
         Check(rising != null && r.CharacterOf(rising) is { Kind: "pretender" } && r.S.Event is { Id: "pretender" }, "a bad revolt in your town raises a pretender");
     }
+
+    /// The big firsts pay once, and a new company's boards offer it no lord to hunt and no castle to take.
+    static void MilestonesAndRankedWork()
+    {
+        var c = Campaign.New(61);
+        float renown = c.Captain.Renown;
+        var none = new List<Party>();
+        Check(c.VictoryMilestones(none, 1.5f) > 0 && c.Captain.Renown > renown, "a first victory against the odds is a milestone");
+        Check(c.VictoryMilestones(none, 1.5f) == 0, "and pays only once");
+        Check(c.S.Settlements.All(s => s.Offers.All(o => o.Kind is not ("hunt" or "take"))), "no bounty on a lord or castle job for a free company");
+    }
 }

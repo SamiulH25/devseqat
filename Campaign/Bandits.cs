@@ -227,7 +227,8 @@ public sealed partial class Campaign
         };
         MusterBand(band);
         S.Parties.Add(band);
-        camp.NextRaid = (float)S.Hours + (3.5f + rng.Range(0f, 2.5f)) * 24;
+        camp.NextRaid = (float)S.Hours + (2f + rng.Range(0f, 2f)) * 24;
+        band.NextRaid = (float)S.Hours + rng.Range(2f, 24f); // sent out to take something
         return band;
     }
 
@@ -251,7 +252,7 @@ public sealed partial class Campaign
             {
                 int active = S.Parties.Count(p => p.Kind == PartyKind.Bandit && !p.Lair && !p.Down && p.LairId == camp.Id);
                 bool nearPlayer = Vector2.Distance(camp.Pos, Player.Pos) < BanditReach;
-                if (active < 2 && (!nearPlayer || BanditsNearPlayer < B.BanditNearMax))
+                if (active < 3 && (!nearPlayer || BanditsNearPlayer < B.BanditNearMax))
                 {
                     SpawnFromBanditCamp(camp);
                     totalBandits++;
@@ -305,7 +306,7 @@ public sealed partial class Campaign
     }
 
     /// How many bands hunt you at once; the rest go about their business.
-    const int BandHunters = 2;
+    const int BandHunters = 4;
 
     /// Archetype-driven outlaw AI: camps hold fast; highwaymen stalk caravans; poachers keep to woods;
     /// reivers and robber knights range wide and strike boldly; deserters hold their nerve better.
@@ -313,11 +314,11 @@ public sealed partial class Campaign
     {
         if (p.Lair) { p.Moving = false; p.ChaseId = -1; p.Task = "hold"; p.TaskUntil = (float)S.Hours + 24; return; }
         float me = Rules.Strength(p);
-        float sight = p.Breed is "reivers" or "robbers" ? B.Vision * 1.05f : B.Vision * 0.85f;
-        var near = Visible(p, sight).Where(q => Hostile(p, q)).ToList();
+        float sight = p.Breed is "reivers" or "robbers" ? B.Vision * 1.3f : B.Vision * 1.15f;
+        var near = Visible(p, sight).Where(q => Hostile(p, q) && !Spared(q)).ToList();
 
-        float fleeRatio = p.Breed switch { "robbers" => 1.25f, "deserters" or "corsairs" => 1.15f, _ => 1.05f };
-        float chaseRatio = p.Breed switch { "robbers" => 1.05f, "deserters" or "corsairs" => 0.96f, _ => 0.90f };
+        float fleeRatio = B.OutlawBoldness * (p.Breed switch { "robbers" => 1.25f, "deserters" or "corsairs" => 1.15f, _ => 1.05f });
+        float chaseRatio = B.OutlawBoldness * (p.Breed switch { "robbers" => 1.05f, "deserters" or "corsairs" => 0.96f, _ => 0.90f });
 
         if (near.FirstOrDefault(q => !q.Lair && Rules.Strength(q) * Dread(q) > me * fleeRatio * (q.Kind == PartyKind.Lord ? 0.9f : 1f)) is Party threat)
         {
@@ -350,6 +351,7 @@ public sealed partial class Campaign
         }
 
         p.ChaseId = -1;
+        if (BandRaid(p)) return;
         p.Task = "roam";
         // Stay roughly tethered to home camp or patrol province so outlaws don't all drift into one clump.
         Vector2 anchor = p.Pos;
@@ -367,6 +369,27 @@ public sealed partial class Campaign
         if (Musters(p) && out_.Length() > PlayerSight && out_.Length() < BanditReach && BanditsNearPlayer > B.BanditNearMax)
             p.Goal = p.Pos + Vector2.Normalize(out_) * 24 * Map.Spread;
         p.Moving = true; p.TaskUntil = (float)S.Hours + 2.5f;
+    }
+
+    /// With nothing to hunt, a band looks for a village to sack: now and then one is picked, marched on and set upon.
+    bool BandRaid(Party p)
+    {
+        if (!RegularBand(p)) return false;
+        if (p.RaidOn < 0)
+        {
+            if (S.Hours < p.NextRaid) return false;
+            // A band new to the land (or an old save's) takes a few days to find its feet, not all on one night.
+            bool fresh = p.NextRaid <= 0;
+            p.NextRaid = (float)S.Hours + B.RaidEveryDays * 24 * rng.Range(0.5f, 1.5f);
+            if (fresh) return false;
+            p.RaidOn = RaidTarget(p, B.RaidRange)?.Id ?? -1;
+            if (p.RaidOn < 0) return false;
+        }
+        var v = SettlementById(p.RaidOn);
+        if (!CanRaid(v)) { p.RaidOn = -1; return false; }
+        if (Vector2.Distance(p.Pos, v.Pos) < 2.5f * Map.Spread) { p.RaidOn = -1; return BeginRaid(p, v); }
+        p.Task = "raid"; p.Goal = v.Pos; p.Moving = true; p.TaskUntil = (float)S.Hours + 2;
+        return true;
     }
 
     /// Short uppercase role label for tooltips and encounter panels.

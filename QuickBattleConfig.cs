@@ -520,6 +520,7 @@ public sealed class QuickBattleConfig
         bool pureAi = AutoPlayer && !duel;
         var opts = new BattleOptions
         {
+            EnemyPlans = !duel,
             EnemyDamage = Settings.Current.EnemyDamage,
             Weather = weather,
             Cap = Math.Max(Settings.Current.BattleSize, totalMen + 40),

@@ -260,6 +260,7 @@ public sealed partial class Campaign
             s.Garrison.Clear();
             Capture(s, Captain.Contract, Player.Id, S.CaptainChar);
             Captain.Renown += s.Kind == SettlementKind.Town ? 25 : 15;
+            Milestone("first_seat", 40, "A seat taken", "You have taken a walled place. Its owner will want it back.");
             PendingStorm = s.Id;
             pendingStormOldFaction = oldFaction;
             if (CannotClaimCrown(s) == null) Force("free_crown", new PendingEvent { Settlement = s.Id }); // keep it for yourself? (P5)

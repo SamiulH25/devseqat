@@ -117,6 +117,7 @@ public sealed partial class Campaign
             if (a < 0 || b < 0 || a >= factions || b >= factions) continue;
             s.Wars.Add(r.War ? new War { A = a, B = b } : new War { A = a, B = b, Active = false, TruceUntil = r.TruceDays * 24 });
         }
+        s.MercyUntil = B.MercyDays * 24;
         var c = new Campaign(s, map);
         realm = Math.Clamp(realm, 0, factions - 1);
         // The Crown's westernmost town (as it always was); another realm's town nearest the middle of its land.
@@ -500,6 +501,7 @@ public sealed partial class Campaign
             return;
         }
         if (!Hostile(a, b)) return;
+        if (playerInvolved && S.Hours < S.MercyUntil && Player.ChaseId != (a == Player ? b : a).Id) return; // you meet only what you ride at
         // A lord with a job rides past rabble that is not after him (LordArmies.cs).
         if (!playerInvolved && a.ChaseId != b.Id && b.ChaseId != a.Id && (OnDuty(a) && Rabble(b) || OnDuty(b) && Rabble(a))) return;
         // Brigands and beasts give each other a wide berth unless one is hunting the other.
@@ -533,6 +535,7 @@ public sealed partial class Campaign
         CairnsHourly(); // riding by a cairn of yours (C7)
         MusterBands(); // keep roaming bands within the world cap (BanditMuster.cs)
         EventsHourly(); // the events' director: the queue, the moments, perhaps a draw (EventDirector.cs)
+        RaidsHourly(); // villages being sacked (Raids.cs)
         foreach (var p in S.Parties.ToList())
         {
             if (p.Kind == PartyKind.Player) continue;
@@ -548,6 +551,7 @@ public sealed partial class Campaign
             }
             if (p.BattleId >= 0) continue;
             if (S.Hours < p.TaskUntil && p.Task != "refit") continue;
+            if (Pillaging(p)) continue;
             if (p.Kind == PartyKind.Lord) LordThink(p); else if (p.Kind == PartyKind.Monster) MonsterThink(p); else if (p.Kind == PartyKind.Caravan) CaravanThink(p); else BanditThink(p);
         }
         CheckContracts();
@@ -591,7 +595,7 @@ public sealed partial class Campaign
                     // Daily drill: per fit man, into each pool (Old Hands drill harder).
                     if (!Outlaw(p) && st.Men > 0)
                         st.AddXp(st.Men * ((town ? B.DrillTown : B.DrillCamp) + (c.Traits.Contains("Drillmaster") ? 1 : 0)) * Honours.Of(c).DrillMul
-                            * (p == Player ? (HasCompanion("Drillmaster") ? 1.25f : 1) * (1 + Gift("drill")) * (1 + Skill("Training") / 100f) * (Has("Academy") ? 1.75f : 1) : 1));
+                            * (p == Player ? (HasCompanion("Drillmaster") ? 1.25f : 1) * (1 + Gift("drill")) * (1 + Skill("Training") / 100f) * (Has("Academy") ? 1.75f : 1) * B.PlayerXpRate : 1));
                     if (p == Player) Practise("Training", 0.08f);
                 }
                 bool campTrained = p == Player && Gift("veterans") > 0;

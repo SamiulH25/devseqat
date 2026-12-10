@@ -71,6 +71,7 @@ public partial class Battle
             float shock = MathF.Max(0, 1 + u.Mods.Shock); // unshakeable men feel it less (BattleEffects.cs)
             m += u.Mods.MoralePerSec;
             m -= MathF.Min(3, u.Squad!.Pressure * 0.6f) * shock; // attacked in the flank or rear
+            if (Time - u.Squad.CaughtAt < 15) m -= 1.5f * shock; // caught between two
             float teamLost = u.Team == 0 ? lost0 : lost1;
             if (teamLost > 0.5f) m -= 0.5f;          // the army is losing
             // Neighbours running away, and horsemen thundering at you, are frightening.
@@ -125,13 +126,13 @@ public partial class Battle
             float routAt = (u.Squad.Company?.Has("Stubborn") == true || (Wall != null && u.Team == 1 && !Wall.AnyGateOpen) ? RoutAt - 4 : RoutAt) - (u.Squad.Company?.RoutBonus ?? 0) // officer trait; walls; honours
                 + (craven ? CravenRout : 0);
             if (!u.Routing && u.Morale < routAt) { u.Routing = true; anyRouting = true; u.Routs++; u.Action = UnitAction.None; u.Couched = false; }
-            else if (u.Routing && u.Morale > RallyAt && !(Winner == 0 && u.Team == 1) && (craven ? !BossDown[u.Team] : u.Routs <= RalliesOf(u.Type) && !(u.Type.Bound && BossDown[u.Team])))
+            else if (u.Routing && u.Morale > RallyAt && !(Winner == 0 && u.Team == 1) && !armyBroke[u.Team] && (craven ? !BossDown[u.Team] : u.Routs <= RalliesOf(u.Type) && !(u.Type.Bound && BossDown[u.Team])))
             {
                 u.Routing = false;
                 u.Morale = MathF.Max(u.Morale, Battle.RallyAt + 2); // they come back shaken but steady
             }
         }
-        if (tick % 60 == 0) CheckCompanyBreaks(lost0, lost1);
+        if (tick % 60 == 0) { CheckCompanyBreaks(lost0, lost1); ArmyBreaks(); }
     }
 
     /// CS6: Companies break as a body based on their drill and cohesion (formed ranks hold; broken/low-drill levies collapse
