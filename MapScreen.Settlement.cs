@@ -273,8 +273,8 @@ partial class MapScreen
         if (train.Count == 0) ui.Text("NO ENGINES YET", top.X, top.Y + ui.U(16), Style.Dim, 1);
         Stat(top.Right - ui.U(120), top.Y, "boot", $"-{train.Count * Campaign.TrainDrag * 100:0}%", "MARCH SPEED", train.Count > 0 ? Style.Warn : Style.Dim);
         int half = (body.Width - ui.U(12)) / 2, y = body.Y + ui.U(60);
-        Outcome(body.X, y, half, "helm", "EACH ENGINE TAKES ITS CREW FROM A FOOT COMPANY");
-        Outcome(body.X + half + ui.U(12), y, half, "skull", "A LOST BATTLE LOSES THE TRAIN", -1);
+        Outcome(body.X, y, half, "helm", "ENGINES FIGHT IN ASSAULTS, NOT IN THE FIELD");
+        Outcome(body.X + half + ui.U(12), y, half, "skull", "A LOST ASSAULT LOSES THE TRAIN", -1);
         y += ui.U(24);
         float far = Math.Max(1, Campaign.TrainDefs.Max(d => d.Range));
         int n = 0;

@@ -150,7 +150,7 @@ public sealed partial class Campaign
         setup.Options.WallEngines = Level(s, "walls"); // springalds on the walkway, one for each level of walls
         setup.Options.WallHp *= 1 - 0.7f * MathF.Min(1, s.Battered); // what the camp's stones have done (SiegeWorks.cs)
         setup.Options.Breaches = BreachesOf(s);
-        setup.Options.Engines = EnginesFor(setup, assault: true);
+        setup.Options.Engines = EnginesFor(setup);
         setup.Options.Palette[1] = Style.PaletteOf(s.Faction);
         // The fortress field built from the place's own plan (docs/pre-demo/SIEGES.md SE1).
         setup.Options.WallsLevel = Level(s, "walls");

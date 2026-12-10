@@ -242,4 +242,5 @@ Tuned & checked (2026-12-01):
 - Quick-battle wall strength matches the campaign's (it was about three times as tough). A siege tower's bridge is crossed
   faster than a ladder is climbed.
 - Gate times vary a lot by seed: ladder parties often take the gatehouse and open it before it is battered down.
-- Open, field engines: crews of 3-4 die to the first horse and the engine stays silent; no one takes it over.
+- Field engines are dropped for now: engines come to assaults only; the train waits out field battles (and is lost
+  only with a lost assault). The battle code can still set them up in the field (tests do) for when they return.

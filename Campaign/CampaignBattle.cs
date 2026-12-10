@@ -378,7 +378,6 @@ public partial class Campaign
             Standing = ActiveBuffs.Concat(RelicReady ? new[] { "relic" } : Array.Empty<string>()).Concat(KnowsQuarry(enemy) ? new[] { "quarry_known" } : Array.Empty<string>()).ToArray(), // a shrine's blessing, a feast, hunger (Buffs.cs); your relic (Rites.cs); tracked quarry (WI4)
         }.WithCaptain(Captain);
         DressArmies(setup);
-        setup.Options.Engines = EnginesFor(setup, assault: false); // the trains (SiegeWorks.cs)
         return setup;
     }
 
@@ -395,7 +394,7 @@ public partial class Campaign
         if (r.Winner == 0) BannerAfterWin(setup); // before the beaten host is struck off
         var beaten = setup.Side1.Select(p => (p, SideOf(p))).FirstOrDefault(x => x.p.Kind == PartyKind.Lord || x.p.Kind == PartyKind.Garrison);
         var report = Apply(r, setup.Side0, setup.Side1, setup.EnemyName, setup.SiegeOf >= 0);
-        if (r.Winner == 1 && setup.Side0.Contains(Player)) TrainLost();
+        if (r.Winner == 1 && setup.SiegeOf >= 0 && setup.Side0.Contains(Player)) TrainLost();
         if (setup.Options.Standards && beaten.p != null) StandardsAfterBattle(r, setup, beaten.p, beaten.Item2);
         if (walls && r.Winner == 0) EarnBanner("wall");
         DivisionsAfterBattle(r);
@@ -416,7 +415,7 @@ public partial class Campaign
     /// Your side's edge in auto-resolve: aura, tactics, buffs, the duel, the ground, the Tide and the engines.
     float AutoEdge(BattleSetup setup, Party enemy) =>
         (1 + B.AuraWeight * (AuraInBattle + 0.5f * Captain.BannerTier)) * TacticsEdge * BuffEdge * DuelEdge(enemy) * HuntEdge(enemy) * GroundEdge(setup.Options.Ground!, setup.Side0, setup.Side1, setup.Seed)
-        * TideEdge(setup.Options.Tide, setup.Side0, setup.Side1) * TrainEdge(setup.Side0, setup.Side1);
+        * TideEdge(setup.Options.Tide, setup.Side0, setup.Side1);
 
     /// What auto-resolve against this party would likely bring, for the encounter screen: the share of tries you win and the
     /// range of your own men who fall (middle 80% of the tries), and each side's strength as auto-resolve weighs it (edges, the

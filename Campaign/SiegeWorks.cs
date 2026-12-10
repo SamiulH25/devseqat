@@ -120,21 +120,14 @@ public sealed partial class Campaign
         : p.Kind == PartyKind.Lord ? (p.Men >= Scaled(70) ? new[] { "scorpion", "springald" } : p.Men >= Scaled(40) ? new[] { "scorpion" } : Array.Empty<string>())
         : Array.Empty<string>();
 
-    /// Engines each side brings to a battle: the trains of every party on it, and in an assault your camp's ready works.
-    public List<EngineSpec> EnginesFor(BattleSetup setup, bool assault)
+    /// Engines the attackers bring to an assault: the trains of every party with them and your camp's ready works. None come to
+    /// a field battle for now (2026-12-09): the train waits for a wall.
+    public List<EngineSpec> EnginesFor(BattleSetup setup)
     {
         var list = new List<EngineSpec>();
         foreach (var p in setup.Side0) foreach (var id in TrainOf(p)) list.Add(new EngineSpec { Team = 0, Id = id, Ally = p != Player });
-        if (assault) foreach (var id in ReadyWorks(Player)) list.Add(new EngineSpec { Team = 0, Id = id });
-        else foreach (var p in setup.Side1) foreach (var id in TrainOf(p)) list.Add(new EngineSpec { Team = 1, Id = id });
+        foreach (var id in ReadyWorks(Player)) list.Add(new EngineSpec { Team = 0, Id = id });
         return list;
-    }
-
-    /// An auto-resolve edge from the engines on each side: a few percent each, at most four.
-    public float TrainEdge(IEnumerable<Party> side0, IEnumerable<Party> side1)
-    {
-        static float E(int n) => 1 + 0.03f * Math.Min(4, n);
-        return E(side0.Sum(p => TrainOf(p).Count())) / E(side1.Sum(p => TrainOf(p).Count()));
     }
 
     public string? CannotBuyEngine(Settlement s, string id)
@@ -163,7 +156,7 @@ public sealed partial class Campaign
         return null;
     }
 
-    /// A lost battle loses the train: the enemy takes the engines it overran.
+    /// A lost assault loses the train: the garrison takes the engines it overran.
     void TrainLost()
     {
         if (Player.Train.Count == 0) return;

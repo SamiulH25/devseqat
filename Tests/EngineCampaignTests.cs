@@ -117,12 +117,19 @@ public static partial class SelfTest
         foe.Pos = c.Player.Pos;
         c.Encounter = foe;
         var setup = c.PrepareBattle(foe);
-        Check(setup.Options.Engines.Count(e => e.Team == 0) >= 2, "the train goes into battle"); // an ally's may join it
-        var b = new Battle(setup.Seed, setup.Player, setup.Enemy, setup.Options);
-        Check(b.Engines.Count(e => e.Team == 0) >= 2, "both engines are set up and crewed");
+        Check(setup.Options.Engines.Count == 0, "no engines in a field battle");
         Check(c.SellEngine("springald") == null && c.Player.Train.Count == 1 && c.S.Gold == 3000 - 400 - 700 + 350, "an engine sells back for half");
         c.FinishBattle(Rules.AutoResolve(setup.Side0, setup.Side1, new Rng(new CampaignState { Seed = 3 })) with { Winner = 1, Captain = LeaderFate.Unhurt }, setup);
-        Check(c.Player.Train.Count == 0, "a lost battle loses the train");
+        Check(c.Player.Train.Count == 1, "a lost field battle leaves the train alone");
+        c.Encounter = null;
+        c.Player.Pos = castle.Pos;
+        c.Besiege(castle);
+        var assault = c.PrepareAssault(castle);
+        Check(assault.Options.Engines.Any(e => e.Id == "scorpion"), "the train comes to an assault");
+        var b = new Battle(assault.Seed, assault.Player, assault.Enemy, assault.Options);
+        Check(b.Engines.Any(e => e.Team == 0 && e.Def.Id == "scorpion"), "and is set up and crewed");
+        c.FinishBattle(Rules.AutoResolve(assault.Side0, assault.Side1, new Rng(new CampaignState { Seed = 3 })) with { Winner = 1, Captain = LeaderFate.Unhurt }, assault);
+        Check(c.Player.Train.Count == 0, "a lost assault loses the train");
         var lord = c.S.Parties.Where(p => p.Kind == PartyKind.Lord && !p.Down).OrderByDescending(p => p.Men).First();
         Console.WriteLine($"train: pace {pace:0.00} -> slower; biggest lord ({lord.Men} men) brings {string.Join(",", c.TrainOf(lord))}");
     }
