@@ -75,6 +75,14 @@ sealed class FpRig
         }
     }
 
+    static (Vector3 Off, Vector3 Turn) GuardShield(AttackDir guard) => guard switch
+    {
+        AttackDir.Overhead => (new Vector3(-0.15f, 0.07f, 0.48f), new Vector3(6, -30, 6)),
+        AttackDir.Thrust => (new Vector3(-0.07f, -0.28f, 0.48f), new Vector3(4, 12, 0)),
+        AttackDir.Left => (new Vector3(-0.25f, -0.17f, 0.44f), new Vector3(-18, -4, 10)),
+        _ => (new Vector3(0.04f, -0.17f, 0.46f), new Vector3(24, -4, -10)),
+    };
+
     /// The edge leads the way the blade travels.
     static Vector3 EdgeOn(AttackDir swing, float t, bool two)
     {
@@ -106,7 +114,30 @@ sealed class FpRig
         bool blow = !ranged && (u.Charging || u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover);
         float bash = s.Time - u.BashedAt;
 
-        if (u.Action == UnitAction.Stagger) { hand += new Vector3(0.06f, -0.10f, -0.06f); dir = Vector3.Normalize(dir + new Vector3(0.5f, -0.1f, -0.1f)); offHand += new Vector3(-0.08f, -0.06f, 0); shield += new Vector3(14, 10, -16); arrive = 0.10f; phase = 1; }
+        bool byPath = u.SwingsPaths && !ranged && u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover or UnitAction.Block;
+
+        if (byPath)
+        {
+            // The sim's own pose, seen from the eye: lifted a little so a blow at chest height shows, and held far enough out
+            // that a drawn-back arm does not fill the view.
+            var held = Battle.HeldPose(u).Pose;
+            hand = held.Hand - new Vector3(0, 1.50f, 0.02f);
+            hand.Y = MathF.Min(hand.Y, 0.02f);
+            hand.Z = MathF.Max(hand.Z, 0.26f);
+            dir = held.Dir;
+            if (u.Action == UnitAction.Block) edge = Vector3.UnitZ;
+            else
+            {
+                var path = Strikes.For(Look.GripOf(Battle.WeaponLook(u)), false).Swings[(int)u.Swing];
+                var travel = path.At(u.SwingProgress + 0.04f).Dir - path.At(u.SwingProgress - 0.04f).Dir;
+                edge = travel.LengthSquared() > 1e-6f ? Vector3.Normalize(travel) : Vector3.UnitY;
+                if (s.Shield && u.Action == UnitAction.Windup) offHand = new Vector3(-0.36f, -0.37f, 0.44f);
+            }
+            if (u.Action == UnitAction.Block && s.Shield) (offHand, shield) = GuardShield(u.GuardDir);
+            arrive = u.Action == UnitAction.Active ? 0.02f : 0.07f;
+            phase = 40 + (int)u.Action * 4 + (int)(u.Action == UnitAction.Block ? u.GuardDir : u.Swing);
+        }
+        else if (u.Action == UnitAction.Stagger) { hand += new Vector3(0.06f, -0.10f, -0.06f); dir = Vector3.Normalize(dir + new Vector3(0.5f, -0.1f, -0.1f)); offHand += new Vector3(-0.08f, -0.06f, 0); shield += new Vector3(14, 10, -16); arrive = 0.10f; phase = 1; }
         else if (bash is >= 0 and < 0.26f)
         {
             float k = Ease.Out(bash / 0.07f) * (1 - Ease.InOut((bash - 0.12f) / 0.14f));
@@ -129,13 +160,7 @@ sealed class FpRig
             arrive = 0.10f;
             if (s.Shield)
             {
-                (offHand, shield) = u.GuardDir switch
-                {
-                    AttackDir.Overhead => (new Vector3(-0.15f, 0.07f, 0.48f), new Vector3(6, -30, 6)),
-                    AttackDir.Thrust => (new Vector3(-0.07f, -0.28f, 0.48f), new Vector3(4, 12, 0)),
-                    AttackDir.Left => (new Vector3(-0.25f, -0.17f, 0.44f), new Vector3(-18, -4, 10)),
-                    _ => (new Vector3(0.04f, -0.17f, 0.46f), new Vector3(24, -4, -10)),
-                };
+                (offHand, shield) = GuardShield(u.GuardDir);
                 hand = new Vector3(0.31f, -0.25f, 0.34f); dir = Angle(14, 62); // cocked back, ready to answer
             }
             else (hand, dir) = u.GuardDir switch

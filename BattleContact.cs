@@ -50,8 +50,12 @@ public partial class Battle
             case UnitAction.Active:
                 return (path.At(u.SwingProgress), step * u.SwingProgress);
             case UnitAction.Recover:
-                float r = Math.Clamp(u.ActionTimer / MathF.Max(0.05f, u.Type.Recover), 0, 1); // 1 just struck, 0 ready
-                return (WeaponPose.Lerp(set.Rest, path.End, r), step * r);
+                // From where the swing stopped (SwingProgress): it sits there a moment, springing back off what turned it,
+                // and then comes home. Never on through the man.
+                float since = 1 - Math.Clamp(u.ActionTimer / MathF.Max(0.05f, u.Type.Recover), 0, 1);
+                float at = u.SwingProgress - (u.Bounced ? 0.25f * Ease.Out(MathF.Min(1, since / 0.25f)) : 0);
+                float home = Ease.InOut(Math.Clamp((since - 0.25f) / 0.75f, 0, 1));
+                return (WeaponPose.Lerp(path.At(at), set.Rest, home), step * u.SwingProgress * (1 - home));
             case UnitAction.Block:
                 return (set.Guards[(int)u.GuardDir], 0);
             default:
@@ -121,10 +125,6 @@ public partial class Battle
         return n;
     }
 
-    /// Whether this man's blows are swung as lines against shapes: men on foot, in a battle with `Options.Contact` (CC3).
-    /// Riders and creatures keep the angle sweep until CC8.
-    internal bool SwingsByContact(Unit a) => Options.Contact && !a.Mounted && !a.Type.Wild && !a.Type.Flying && !a.Type.Huge && !a.Type.Look.Beast;
-
     /// How long the weapon takes along its path, by how hard it is to get moving.
     internal static float ContactTimeOf(Unit u)
     {
@@ -135,7 +135,7 @@ public partial class Battle
     }
 
     /// How long a guard stays up past the foe's wind-up: through his whole swing.
-    float GuardHold(Unit threat, float usual) => SwingsByContact(threat) ? ContactTimeOf(threat) + 0.05f : usual;
+    float GuardHold(Unit threat, float usual) => threat.SwingsPaths ? ContactTimeOf(threat) + 0.05f : usual;
 
     const int ContactReachMen = 16;
     readonly Unit[] contactMen = new Unit[ContactReachMen];

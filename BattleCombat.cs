@@ -8,7 +8,7 @@ public partial class Battle
     /// CR2: Active swing duration by weapon weight (0.12s - 0.20s).
     float ActiveTimeOf(Unit u)
     {
-        if (SwingsByContact(u)) return ContactTimeOf(u); // long enough to be seen and answered (BattleContact.cs)
+        if (u.SwingsPaths) return ContactTimeOf(u); // long enough to be seen and answered (BattleContact.cs)
         var w = Weapons.Of(u.Type.Look.Weapon);
         float t = w.Active > 0 ? w.Active : w.Grip switch { Grip.Two => 0.18f, Grip.Pole => 0.16f, _ => 0.15f };
         return u.Swing == AttackDir.Thrust ? MathF.Max(0.12f, t - 0.02f) : t;
@@ -139,7 +139,7 @@ public partial class Battle
 
     void TickActive(Unit a, float prevProg, float curProg)
     {
-        if (SwingsByContact(a))
+        if (a.SwingsPaths)
         {
             SweepContact(a, prevProg, curProg, (curProg - prevProg) * a.ActiveDuration);
             return;

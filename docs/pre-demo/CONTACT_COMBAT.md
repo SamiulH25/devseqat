@@ -165,6 +165,13 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
   in 120 s): guards have time to match. Also found: a lone AI pair can drift apart and stop striking, with or without
   contact; left to CC7.
 
+### CC4 (2026-12-09)
+- A man who fights by contact (`Unit.SwingsPaths`) is drawn holding his weapon at the sim's pose (`Battle.HeldPose`): third
+  person (`Puppet3D`, with a trail along the path) and first person (`FpRig`, lifted and held a little out to stay in view).
+- A swing stops where the sim stopped it: the weapon sits at the contact, springs back if turned, and comes home from there,
+  so the drawn blow never carries through a man or replays. It does not skate along a surface.
+- **The owner's gate was passed over** (all phases asked for at once): judge 1v1 and 1v3 in the duel arena when it suits.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in

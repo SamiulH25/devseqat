@@ -17,6 +17,7 @@ partial class BattleScreen
         var a = b.AddSquad(0, Troops.Get("manor_foot"), 1, new(40, 0), 1, Vector2.UnitY).Units[0];
         var d = b.AddSquad(1, Troops.Get("iron_legionaries"), 1, new(40, 1.8f), 1, -Vector2.UnitY).Units[0];
         var list = new List<(string, Action)>();
+        (a.ContactRules, d.ContactRules, a.Target, d.Target) = (true, true, d, a);
         void Pose(Unit u, UnitAction act, AttackDir dir, float s, Vector2 at, float facing)
         {
             (u.Pos, u.Vel, u.Facing, u.ViewFacing, u.Cooldown, u.Hp) = (at, Vector2.Zero, facing, facing, 9, u.Type.MaxHp);
