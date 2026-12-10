@@ -35,8 +35,9 @@ public partial class Battle
     {
         var geo = WeaponGeo.Of(WeaponLook(u));
         var frame = FrameOf(u);
-        // A rider is raised by his horse and twisted in the saddle toward the man he strikes at.
-        float facing = u.Mounted && !u.IsPlayer && u.Target is { Active: true } t ? MathF.Atan2(t.Pos.Y - u.Pos.Y, t.Pos.X - u.Pos.X) : u.Facing;
+        // A rider is raised by his horse and twisted in the saddle toward the man he strikes at (you too: a foe on foot is
+        // always beside a horse, never under its nose).
+        float facing = u.Mounted && (u.IsPlayer ? u.StoopTo : u.Target) is { Active: true } t ? MathF.Atan2(t.Pos.Y - u.Pos.Y, t.Pos.X - u.Pos.X) : u.Facing;
         frame = new(frame.Origin + Vector3.Up * (RiderLift(u) - DipOf(u) * frame.Scale), facing, frame.Scale);
         return new(frame, StrikesOf(u).Swings[(int)u.Swing], geo, StepOf(u, geo));
     }
@@ -50,14 +51,14 @@ public partial class Battle
         return t.Type.Look.Beast && !t.Type.Huge && !t.Mounted ? 0.45f : 0;
     }
 
-    /// You pick no target: the nearest foe ahead of you is the one you stoop to.
+    /// You pick no target: the nearest foe ahead of you is the one you stoop to (in the saddle, ahead or beside you: you turn to him).
     internal void PickStoop(Unit u)
     {
         var ahead = new Vector2(MathF.Cos(u.Facing), MathF.Sin(u.Facing));
-        float best = 4.5f * 4.5f;
+        float best = 4.5f * 4.5f, side = u.Mounted ? -0.25f : 0;
         u.StoopTo = null;
         foreach (var o in Near(u.Pos, 4.5f, nearStoop))
-            if (o.Team != u.Team && o.Active && Vector2.DistanceSquared(o.Pos, u.Pos) is var d && d < best && Vector2.Dot(o.Pos - u.Pos, ahead) > 0) (best, u.StoopTo) = (d, o);
+            if (o.Team != u.Team && o.Active && Vector2.DistanceSquared(o.Pos, u.Pos) is var d && d < best && Vector2.Dot(o.Pos - u.Pos, ahead) > side * MathF.Sqrt(d)) (best, u.StoopTo) = (d, o);
     }
     readonly List<Unit> nearStoop = new();
 
