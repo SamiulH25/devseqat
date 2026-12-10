@@ -18,3 +18,23 @@ All external audio assets used in Ironfield's SFX, ambient beds, and offline orc
 - **20 Sword Sound Effects (Attacks and Clashes)** — StarNinjas (OpenGameArt), CC0. Sword slashes and blade cuts.
 - **37 Hits/Punches** — Independent.nu (OpenGameArt), CC0. Low-end impact thud layers.
 - **Rain, Wind, and Horse Trotting Ambience** — OpenGameArt, CC0 (`amb-rain-loop-1`, `mild-wind-background-noise`, `horse-trotting`).
+
+## Battle ambience pass (`tools/build_battle_audio.py`)
+
+Beds `Host`, `FarBattle`, `Din`, `Wind` and the `Clash` cues are built from these CC0 recordings (OpenGameArt):
+
+- **Fantasy Weapons and Apparel SFX Library** — Jan Schupke, CC0. Sword clashes, buckles, quivers, sheaths, boots.
+- **Crowd Shouting/Speaking Ambience** — OpenGameArt, CC0. The army's murmur and the far roar.
+- **Amb Outside 1** — OpenGameArt, CC0. Open-air room tone.
+- **Windy Ambient Noise** — OpenGameArt, CC0. Wind.
+
+## Sonniss GDC 2024 pass (`tools/build_sonniss_audio.py`)
+
+The cues `SlashHeavy`, `SlashLight`, `KillCleave`, `BluntFlesh`, `BluntPlate`, `MailHit`, `BlockMetal`, `ParrySteel`,
+`Squelch`, `BoneHit`, `BashThud` and the beds `Birds`, `Forest`, `Crickets`, `Rain`, `River` are built from the
+**Sonniss GDC 2024 Game Audio Bundle** (royalty-free for use in games, no attribution required; the raw files may
+not be redistributed, so they are not in this repository). Packs used:
+
+- Justsoundeffects: Melee Weapons, Gore Mini Pack, Forest Ambiences, Forests of Norway
+- Pole Position: The Metal Hit Sweeteners Library, Wind In Trees, Winter Forest Stream
+- Systematic Sound: General Ambience Series (Rural Countryside 01, Nightscapes 01)

@@ -36,6 +36,10 @@ public enum Bed
 {
     Wind, Gallop, Din, Roar, March, Rain, Birds, Crickets, Town,
     Surf, River, Forest, Blizzard, Tavern, Forge, OmenDrone,
+    /// The army itself: men standing to, armour, harness, horses, a word here and there (battle).
+    Host,
+    /// A fight too far off to hear blow by blow: a low roar the far cues feed (battle).
+    FarBattle,
 }
 
 /// Sound and music engine (AU0–AU6): 44.1 kHz procedural cues and looping beds (`AudioSynth.cs`), plus 44.1 kHz stereo
@@ -155,6 +159,7 @@ sealed partial class AudioEngine
 
     public void Play(Cue c, float volume = 1, float pan = 0, bool distant = false, bool priority = false)
     {
+        if (LogOn) { asked++; if (volume <= 0.01f) quietDrop++; }
         if (!Enabled || volume <= 0.01f) return;
         playedThisFrame.TryGetValue(c, out int n);
         int cap = priority ? Cap(c) + 2 : Cap(c);
@@ -177,16 +182,51 @@ sealed partial class AudioEngine
         float spread = AudioAssets.CuePitchSpread(c, Synth.InWorld(c) ? 0.12f : 0.04f);
         float pitch = (pick.NextSingle() - 0.5f) * spread;
         if (Clip.On) { Clip.Sound(distant && cueData[c].Far is { } fd ? fd[v] : cueData[c].Near[v], Math.Clamp(volume * Settings.Current.SfxVolume, 0, 1), pitch, pan); return; }
+        if (LogOn) played++;
         set[v].Play(Math.Clamp(volume * Sfx, 0, 1), pitch, Math.Clamp(pan, -1, 1));
+    }
+
+    /// `IRONFIELD_AUDIO_LOG=1`: once a second, what the mix holds (track, piece, stems, beds, cues asked and played).
+    static readonly bool LogOn = Environment.GetEnvironmentVariable("IRONFIELD_AUDIO_LOG") == "1";
+    float logAcc;
+    int asked, played, quietDrop, emitted, outOfRange;
+    void LogState()
+    {
+        var b = string.Join(" ", beds.Where(e => e.Value.I.Volume > 0.001f).Select(e => $"{e.Key}={e.Value.I.Volume:0.00}"));
+        Console.WriteLine($"audio: track={track} piece={streamer?.CurrentId} mus={Mus:0.00} cues {played}/{asked} of {emitted} (far {outOfRange}, quiet {quietDrop}) beds[{b}]");
+        asked = played = quietDrop = emitted = outOfRange = 0;
     }
 
     public void PlayAt(Cue c, Vector3 at, Vector3 listener, Vector3 right, float range = 70, bool priority = false)
     {
         var d = at - listener;
         float dist = d.Length(), x = dist / range;
-        if (x >= 1f) return;
-        float v = MathF.Max(0, 1 - x);
-        Play(c, v * v * 1.2f, dist > 0.1f ? Vector3.Dot(d / dist, right) * 0.8f : 0, x > 0.5f, priority);
+        if (LogOn) { emitted++; if (x >= 1f) outOfRange++; }
+        float pan = dist > 0.1f ? Vector3.Dot(d / dist, right) * 0.8f : 0;
+        if (x >= 1f)
+        {
+            // Too far to hear blow by blow: the fight still feeds the far roar, and now and then one carries.
+            if (Family(c) == 0 || x >= FarReach) return;
+            distantHeat += (FarReach - x) / (FarReach - 1f);
+            if (pick.NextSingle() < 0.2f) Play(c, 0.16f * (FarReach - x) / (FarReach - 1f), pan, true);
+            return;
+        }
+        float v = 1 - x;
+        Play(c, v * (0.35f + 0.65f * v) * 1.2f, pan, x > 0.45f, priority);
+    }
+
+    /// How far past a cue's range (in ranges) a fight is still heard as the far roar.
+    const float FarReach = 3f;
+    float distantHeat, distantLevel;
+
+    /// 0..1: how much fighting is going on out of earshot, from the far cues of the last second or so (eased).
+    public float DistantBattle => distantLevel;
+
+    void StepDistant(float dt)
+    {
+        distantHeat -= distantHeat * MathF.Min(1, dt * 1.2f); // a leaky sum: about the last second's far blows
+        float want = MathF.Min(1, MathF.Sqrt(distantHeat / 25f));
+        distantLevel += (want - distantLevel) * MathF.Min(1, dt * 1.5f);
     }
 
     // ---------- beds ----------
@@ -210,8 +250,9 @@ sealed partial class AudioEngine
 
     static float BedGain(Bed b) => b switch
     {
-        Bed.Wind => 0.35f, Bed.Gallop => 0.8f, Bed.Din => 0.6f, Bed.Roar => 0.5f, Bed.March => 0.45f, Bed.Rain => 0.4f,
-        Bed.Birds => 0.35f, Bed.Crickets => 0.25f, Bed.Surf => 0.38f, Bed.River => 0.36f, Bed.Forest => 0.34f,
+        Bed.Wind => 0.35f, Bed.Gallop => 0.85f, Bed.Din => 0.85f, Bed.Roar => 0.8f, Bed.March => 0.6f, Bed.Rain => 0.55f,
+        Bed.Host => 0.6f, Bed.FarBattle => 0.75f,
+        Bed.Birds => 0.45f, Bed.Crickets => 0.35f, Bed.Surf => 0.45f, Bed.River => 0.45f, Bed.Forest => 0.45f,
         Bed.Blizzard => 0.44f, Bed.Tavern => 0.42f, Bed.Forge => 0.38f, Bed.OmenDrone => 0.36f, _ => 0.4f,
     };
 
@@ -346,6 +387,8 @@ sealed partial class AudioEngine
         float musDuck = 1f - duckAmount * 0.45f;
 
         streamer?.Pump(Mus * 0.78f * musDuck);
+        StepDistant(dt);
+        if (LogOn && (logAcc += dt) >= 1f) { logAcc = 0; LogState(); }
 
         foreach (var b in beds.Keys.ToList())
         {

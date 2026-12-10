@@ -780,6 +780,7 @@ static partial class Synth
         Bed.March => March(), Bed.Rain => Rain(), Bed.Birds => Birds(), Bed.Crickets => Crickets(),
         Bed.Surf => Surf(), Bed.River => River(), Bed.Forest => Forest(), Bed.Blizzard => Blizzard(),
         Bed.Tavern => Tavern(), Bed.Forge => Forge(), Bed.OmenDrone => OmenDrone(),
+        Bed.Host => March(), Bed.FarBattle => Roar(),
         _ => Town(),
     };
 
