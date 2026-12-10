@@ -157,6 +157,7 @@ public sealed partial class Campaign
         var kit = new FighterKit(w, sh, bd, hm, Gear.Piece("legs", bd.Legs), Gear.Piece("feet", bd.Feet), Gear.Piece("hands", t.Look.Hands));
         float Q(GearDef g) => QualityScale(g.Slot == "weapon" && heirloom ? ItemQuality.Named : peer >= Peer.Count ? ItemQuality.Fine : ItemQuality.Plain);
         Fighter.Build(t, Gear.Base("captain"), t.Skills, kit, Q);
+        t.Damage *= TierDamage(w, heirloom ? (peer >= Peer.Duke ? 5 : 4) : peer >= Peer.Duke ? 4 : peer >= Peer.Count ? 3 : 2);
         t.ThrustOnly = w.Thrust;
         return t;
     }

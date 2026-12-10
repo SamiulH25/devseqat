@@ -268,7 +268,7 @@ public partial class Campaign
         var (spoil, spoilMake, spoilMark) = won ? BattleSpoil(losers, r, out spoilName) : ("", ItemQuality.Plain, "");
         if (won && beatenHumanTroops.Count > 0) lootGear = BattleGearLoot(losers, beatenHumanTroops, enemyName, spoil);
         if (r.Captain != LeaderFate.Unhurt) BatterOne();
-        Report = report with { Loot = loot, Ransom = ransom, Bounty = bounty, Renown = renown, Horses = horses, Food = foodLoot, LootGear = lootGear, Spoil = spoil, SpoilName = spoilName, SpoilMake = spoilMake, SpoilMark = spoilMark, Goods = goods, Rises = Skills.Rises(Captain, skillsBefore), LastingWound = lasting, Aura = TakeAuraNews(),
+        Report = report with { Loot = loot, Ransom = ransom, Bounty = bounty, Renown = renown, Horses = horses, Food = foodLoot, LootGear = lootGear, Spoil = spoil, SpoilName = spoilName, SpoilMake = spoilMake, SpoilTier = spoil == "" ? 2 : SpoilTier(losers, r, spoil, spoilName), SpoilMark = spoilMark, Goods = goods, Rises = Skills.Rises(Captain, skillsBefore), LastingWound = lasting, Aura = TakeAuraNews(),
             Goals = r.Goals.Select((id, i) => (i < r.GoalTexts.Count ? r.GoalTexts[i] : Battle.Goal(id).Text, r.GoalsMet.Contains(id))).ToList(),
             Roll = RollNewsOrdered().Where(n => n.Item1 is not ("HONOUR" or "LOST")).ToList(),
             Honours = RollNewsOrdered().Where(n => n.Item1 is "HONOUR" or "LOST").ToList(), Field = field, Wonders = r.Wonders };

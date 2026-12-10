@@ -288,7 +288,7 @@ partial class MapScreen
         var rows = new List<(string Icon, string Label, float V, float Was, float Max, string Fmt)>
         {
             ("heart", "HEALTH", t.MaxHp, now.MaxHp, all.Max(k => k.MaxHp), "0"),
-            ("shield", "ARMOUR", t.Armor, now.Armor, all.Max(k => k.Armor), "0"),
+            ("shield", "ARMOUR", Armour.Shown(t.Armor), Armour.Shown(now.Armor), Armour.Shown(all.Max(k => k.Armor)), "0"),
             ("sword", "DAMAGE", t.Damage, now.Damage, all.Max(k => k.Damage), "0"),
             ("spear", "REACH", t.Reach, now.Reach, all.Max(k => k.Reach), "0.0"),
             ("boot", "SPEED", t.Speed, now.Speed, all.Max(k => k.Speed), "0.0"),

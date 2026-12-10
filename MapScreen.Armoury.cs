@@ -45,7 +45,7 @@ partial class MapScreen
         var stock = C.MarketGearStock(s)
             .Where(i => Gear.Find(i.Def) is GearDef g && (slotFilter == null || g.Slot == slotFilter))
             .OrderBy(i => Array.IndexOf(Gear.Slots, Gear.Get(i.Def).Slot))
-            .ThenBy(i => Gear.Get(i.Def).Cost).ToList();
+            .ThenBy(i => Gear.Get(i.Def).Cost).ThenBy(i => i.Def).ThenBy(i => i.Tier).ToList();
 
         int rh = ui.U(44), barH = ui.U(18);
         int listH = c.Height - barH - ui.U(2);
@@ -80,9 +80,10 @@ partial class MapScreen
         ui.GearSprite(g, Kit.Inset(sbox, ui.U(2)), C.PlayerPalette);
 
         int bw = ui.U(60), bx = r.Right - ui.U(3) - bw, tx = sbox.Right + ui.U(6);
-        int cost = Campaign.PriceOf(g, item.Quality, item.Marks.Count);
+        int tier = Campaign.TierOf(g, item);
+        int cost = Campaign.PriceOf(g, item.Quality, item.Marks.Count, tier);
         string? why = C.CannotBuyMarketGear(s, item);
-        string? cantUse = C.CannotUse(g);
+        string? cantUse = C.CannotUse(g, tier);
         string priceTag = $"{cost}C";
         int pw = ui.TW(priceTag, 1) + ui.U(8);
         int tw = bx - pw - tx - ui.U(4);
@@ -91,11 +92,11 @@ partial class MapScreen
         ui.TextFit(title, tx, r.Y + ui.U(5), tw, qcol, 1);
         ui.TextR(priceTag, bx - ui.U(6), r.Y + ui.U(5), why == null ? Kit.Gilt : Style.Warn, 1);
 
-        string stats = GearStats(g);
-        StatColumns(g, "", tx, r.Y + ui.U(17), bx - tx - ui.U(6));
+        string stats = GearStats(g, tier);
+        StatColumns(g, "", tx, r.Y + ui.U(17), bx - tx - ui.U(6), tier);
         // Against what you wear: better in green, worse in red.
         int dx = tx;
-        foreach (var (text, better) in Compare(g))
+        foreach (var (text, better) in Compare(g, tier))
         {
             if (dx + ui.TW(text, 1) > bx - ui.U(6)) break;
             ui.Text(text, dx, r.Y + ui.U(29), better ? Style.Ok : Style.Bad, 1);
@@ -108,7 +109,7 @@ partial class MapScreen
         if (ui.Hover(r))
         {
             var lines = new List<string> { stats, $"PRICE: {cost} CROWNS." };
-            var cmp = Compare(g);
+            var cmp = Compare(g, tier);
             if (cmp.Count > 0) lines.Add(string.Join("  ", cmp.Select(x => x.Text)) + " AGAINST WORN");
             foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get))
                 lines.AddRange(ui.Wrap($"{m.Name.ToUpperInvariant()}: {m.Line.ToUpperInvariant()}", ui.U(210)));
@@ -187,7 +188,7 @@ partial class MapScreen
             return;
         }
 
-        string? cant = C.CannotUse(g);
+        string? cant = C.CannotUse(g, Campaign.TierOf(g, item));
         int sells = Campaign.SellPrice(g, item);
         if (second && ui.Button(B(ui.U(44)), "OFF")) C.ClearSide();
         if (!main && !second && item != null)
@@ -212,13 +213,13 @@ partial class MapScreen
         string state = main ? (g.Slot == "weapon" ? " . HAND" : " . WORN") : second ? " . 2ND" : "";
         string title = Campaign.ItemName(item, g).ToUpperInvariant() + state + (item is { Battered: true } ? " !" : item is { Marks.Count: > 0 } ? " *" : "");
         ui.TextFit(title, tx, r.Y + ui.U(5), tw, item is { Battered: true } ? Style.Bad : col, 1);
-        StatColumns(g, item is { Kills: > 0 } ? $"{item.Kills}K" : "", tx, r.Y + ui.U(18), tw);
+        StatColumns(g, item is { Kills: > 0 } ? $"{item.Kills}K" : "", tx, r.Y + ui.U(18), tw, Campaign.TierOf(g, item));
 
         var clickZone = new Rectangle(r.X, r.Y, Math.Max(ui.U(40), bx - r.X), r.Height);
         if (ui.Clicked(clickZone)) { armPicked = item; armPickedFree = item == null ? g.Id : ""; }
         if (ui.Hover(clickZone))
         {
-            var lines = new List<string> { GearStats(g) };
+            var lines = new List<string> { GearStats(g, Campaign.TierOf(g, item)) };
             if (item is { Battered: true }) lines.Add("BATTERED: FIGHTS ONE MAKE LOWER UNTIL MENDED.");
             if (item != null)
                 foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get))
@@ -257,31 +258,33 @@ partial class MapScreen
     }
 
     /// How a piece differs from the one worn in its slot (the weapon in hand for weapons): the stats that change.
-    List<(string Text, bool Good)> Compare(GearDef g)
+    List<(string Text, bool Good)> Compare(GearDef g, int tier = 2)
     {
         var k = C.Captain.Kit;
         var worn = Gear.Find(g.Slot switch { "weapon" => k.Weapon, "shield" => k.Shield, "body" => k.Body, "helm" => k.Helm, _ => k.Horse });
         var d = new List<(string, bool)>();
-        if (worn == null || worn.Id == g.Id) return d;
+        if (worn == null) return d;
+        int wornTier = Campaign.TierOf(worn, Campaign.ItemInSlot(C.Captain, g.Slot));
+        if (worn.Id == g.Id && wornTier == Campaign.TierOf(g, new GearItem { Tier = tier })) return d;
         void Add(string what, float delta, string fmt, bool more = true) { if (MathF.Abs(delta) >= 0.05f) d.Add(($"{delta.ToString(fmt)} {what}", delta > 0 == more)); }
         switch (g.Slot)
         {
-            case "weapon": Add("DMG", g.Damage - worn.Damage, "+0;-0"); if (!g.Ranged && !worn.Ranged) Add("REACH", g.Reach - worn.Reach, "+0.0;-0.0"); break;
+            case "weapon": Add("DMG", g.Damage * Campaign.TierDamage(g, tier) - worn.Damage * Campaign.TierDamage(worn, wornTier), "+0;-0"); if (!g.Ranged && !worn.Ranged) Add("REACH", g.Reach - worn.Reach, "+0.0;-0.0"); break;
             case "shield": Add("BLOCK", (g.Block - worn.Block) * 100, "+0;-0"); break;
             case "horse":
                 var a = g.Mount != "" && Troops.HasMount(g.Mount) ? Troops.Mount(g.Mount) : null;
                 var b = worn.Mount != "" && Troops.HasMount(worn.Mount) ? Troops.Mount(worn.Mount) : null;
                 Add("HEALTH", (a?.Hp ?? 0) - (b?.Hp ?? 0), "+0;-0"); Add("GALLOP", (a?.Gallop ?? 0) - (b?.Gallop ?? 0), "+0.0;-0.0");
                 break;
-            default: Add("ARMOUR", g.Armor - worn.Armor, "+0;-0"); Add("SPEED", g.Speed - worn.Speed, "+0.0;-0.0"); break;
+            default: Add("ARMOUR", Armour.ShownPiece(g) - Armour.ShownPiece(worn), "+0;-0"); Add("SPEED", g.Speed - worn.Speed, "+0.0;-0.0"); break;
         }
         return d;
     }
 
     /// A row's stats in fixed columns, so a list reads down as well as across: the main number, the second, then the rest.
-    void StatColumns(GearDef g, string extra, int x, int y, int w)
+    void StatColumns(GearDef g, string extra, int x, int y, int w, int tier = 2)
     {
-        var parts = GearStats(g).Split("  ", StringSplitOptions.RemoveEmptyEntries);
+        var parts = GearStats(g, tier).Split("  ", StringSplitOptions.RemoveEmptyEntries);
         int c1 = ui.U(68), c2 = ui.U(82);
         if (parts.Length > 0) ui.TextFit(parts[0], x, y, g.Slot == "horse" ? c1 + ui.U(20) : c1 - ui.U(4), Style.Dim, 1);
         if (parts.Length > 1) ui.TextFit(parts[1], x + (g.Slot == "horse" ? c1 + ui.U(24) : c1), y, Math.Min(c2 + ui.U(24), w - c1), Style.Dim, 1);
@@ -291,12 +294,12 @@ partial class MapScreen
     }
 
     /// One short line of what a piece does.
-    static string GearStats(GearDef g) => g.Slot switch
+    static string GearStats(GearDef g, int tier = 2) => g.Slot switch
     {
-        "weapon" => g.Ranged ? $"DMG {g.Damage:0}  RANGE {g.Range:0} M  {g.Ammo} SHOTS" + (g.Pierce > 0 ? $"  PIERCE {g.Pierce * 100:0}%" : "")
-            : $"DMG {g.Damage:0}  REACH {g.Reach:0.0}" + (g.Pierce > 0 ? $"  PIERCE {g.Pierce * 100:0}%" : "") + (g.TwoHanded ? "  2 HANDS" : "") + (g.Thrust ? "  THRUSTS" : ""),
+        "weapon" => g.Ranged ? $"DMG {g.Damage * Campaign.TierDamage(g, tier):0}  RANGE {g.Range:0} M  {g.Ammo} SHOTS" + (g.Pierce > 0 ? $"  PIERCE {g.Pierce * 100:0}%" : "")
+            : $"DMG {g.Damage * Campaign.TierDamage(g, tier):0}  REACH {g.Reach:0.0}" + (g.Pierce > 0 ? $"  PIERCE {g.Pierce * 100:0}%" : "") + (g.TwoHanded ? "  2 HANDS" : "") + (g.Thrust ? "  THRUSTS" : ""),
         "shield" => $"BLOCK {g.Block * 100:0}%" + (g.Speed != 0 ? $"  SPEED {g.Speed:+0.0;-0.0}" : ""),
         "horse" => g.Mount != "" && Troops.HasMount(g.Mount) && Troops.Mount(g.Mount) is var m ? $"HEALTH {m.Hp:0}  GALLOP {m.Gallop:0.0} M/S" : "ON FOOT",
-        _ => (g.Kind == "" ? "" : g.Kind.ToUpperInvariant() + "  ") + $"ARMOUR {g.Armor:0.#}" + (g.Speed != 0 ? $"  SPEED {g.Speed:+0.0;-0.0}" : ""),
+        _ => (g.Kind == "" ? "" : g.Kind.ToUpperInvariant() + "  ") + $"ARMOUR {Armour.ShownPiece(g):0}" + (g.Speed != 0 ? $"  SPEED {g.Speed:+0.0;-0.0}" : ""),
     };
 }

@@ -106,7 +106,7 @@ sealed partial class MapScreen
     /// A troop's worth as four bars.
     void TroopBars(UnitType t, int x, int y, int w)
     {
-        var rows = new[] { ("HEALTH", t.MaxHp, 220f), ("ATTACK", t.Damage, 50f), ("ARMOUR", t.Armor, 30f), ("SPEED", t.Speed, t.Mount != null ? 9f : 5f) };
+        var rows = new[] { ("HEALTH", t.MaxHp, 220f), ("ATTACK", t.Damage, 50f), ("ARMOUR", Armour.Shown(t.Armor), 150f), ("SPEED", t.Speed, t.Mount != null ? 9f : 5f) };
         foreach (var (name, v, max) in rows)
         {
             ui.Text(name, x, y, Style.Dim, 1);

@@ -65,7 +65,7 @@ partial class MapScreen
             KitSlot(rightSlots[i], new Rectangle(c.Right - sw, sy + i * step, sw, sh));
         }
         var t = Rules.CaptainType(cap);
-        string line = $"DMG {t.Damage:0} . ARMOUR {t.Armor:0} . BLOCK {t.BlockChance * 100:0}% . SPEED {t.Speed:0.0}";
+        string line = $"DMG {t.Damage:0} . ARMOUR {Armour.Shown(t.Armor):0} . BLOCK {t.BlockChance * 100:0}% . SPEED {t.Speed:0.0}";
         ui.TextFitC(line, c.Center.X, stage.Bottom + ui.U(7), c.Width, Style.Text, 1);
         PieceDetail(new Rectangle(c.X, stage.Bottom + ui.U(24), c.Width, c.Bottom - stage.Bottom - ui.U(24)));
     }
@@ -127,12 +127,14 @@ partial class MapScreen
         int hx = ibox.Right + ui.U(8), hw = r.Right - hx - ui.U(8);
         ui.TextFit(Campaign.ItemName(item, g).ToUpperInvariant(), hx, y, hw, col, 2);
         string make = Campaign.QualityName(q);
-        ui.TextFit((make == "" ? "PLAIN" : make.ToUpperInvariant()) + $" . {g.Slot.ToUpperInvariant()}" + (Campaign.QualityScale(q) != 1 ? $" . {(Campaign.QualityScale(q) - 1) * 100:+0;-0}% MAKE" : ""), hx, y + ui.U(19), hw, col, 1);
-        ui.TextFit(GearStats(g), hx, y + ui.U(32), hw, Style.Text, 1);
+        int tier = Campaign.TierOf(g, item);
+        string grade = g.Slot == "weapon" ? Campaign.TierName(tier).ToUpperInvariant() + " . " : "";
+        ui.TextFit(grade + (make == "" ? "PLAIN" : make.ToUpperInvariant()) + $" . {g.Slot.ToUpperInvariant()}" + (Campaign.QualityScale(q) != 1 ? $" . {(Campaign.QualityScale(q) - 1) * 100:+0;-0}% MAKE" : ""), hx, y + ui.U(19), hw, col, 1);
+        ui.TextFit(GearStats(g, tier), hx, y + ui.U(32), hw, Style.Text, 1);
 
         y = ibox.Bottom + ui.U(6);
         int cx = x;
-        foreach (var (text, good) in Compare(g))
+        foreach (var (text, good) in Compare(g, tier))
         {
             if (cx + ui.TW(text, 1) > r.Right - ui.U(8)) break;
             ui.Text(text, cx, y, good ? Style.Ok : Style.Bad, 1);
@@ -182,8 +184,8 @@ partial class MapScreen
         void Under(Rectangle b, string? why, string price) => ui.TextFit(why ?? price, b.X, r.Y + ui.U(17), b.Width, why == null ? Kit.Gilt : Style.Warn, 1);
         if (i.Battered && ui.Button(b1, "MEND", mend == null)) note = C.Mend(i) ?? "MENDED";
         else if (!i.Battered) ui.Button(b1, "MEND", false);
-        Under(b1, i.Battered ? mend : "NOT DAMAGED", $"{C.MendPrice(g)}C");
-        var (crowns, goods, lots) = i.Quality < ItemQuality.Masterwork ? C.ImprovePrice(g, i.Quality) : (0, "", 0);
+        Under(b1, i.Battered ? mend : "NOT DAMAGED", $"{C.MendPrice(g, i.Tier)}C");
+        var (crowns, goods, lots) = i.Quality < ItemQuality.Masterwork ? C.ImprovePrice(g, i.Quality, Campaign.TierOf(g, i)) : (0, "", 0);
         string upLabel = i.Quality >= ItemQuality.Masterwork || g.Slot == "horse" ? "IMPROVE" : $"MAKE {Campaign.QualityName(i.Quality + 1).ToUpperInvariant()}";
         Under(b2, up, $"{crowns}C" + (lots > 0 ? $" + {lots} {goods.ToUpperInvariant()}" : ""));
         if (ui.Button(b2, ui.Fit(upLabel, bw - ui.U(8)), up == null))
@@ -198,10 +200,10 @@ partial class MapScreen
             var m = marks[smithMark % marks.Count];
             string? why = C.CannotRemark(i, m.Id);
             int nw = ui.U(38);
-            Under(b3, why, $"{C.RemarkPrice(g)}C");
+            Under(b3, why, $"{C.RemarkPrice(g, Campaign.TierOf(g, i))}C");
             if (ui.Button(new Rectangle(b3.X, b3.Y, b3.Width - nw - ui.U(4), bh), ui.Fit(m.Name.ToUpperInvariant(), b3.Width - nw - ui.U(12)), why == null)) note = C.Remark(i, m.Id) ?? $"MARKED {m.Name.ToUpperInvariant()}";
             if (ui.Button(new Rectangle(b3.Right - nw, b3.Y, nw, bh), "NEXT")) smithMark++;
-            if (ui.Hover(b3)) ui.Tooltip(b3.Center.X, b3.Y - ui.U(2), m.Name.ToUpperInvariant(), ui.Wrap(m.Line.ToUpperInvariant() + " " + (why ?? $"{C.RemarkPrice(g)} CROWNS."), ui.U(200)).ToArray());
+            if (ui.Hover(b3)) ui.Tooltip(b3.Center.X, b3.Y - ui.U(2), m.Name.ToUpperInvariant(), ui.Wrap(m.Line.ToUpperInvariant() + " " + (why ?? $"{C.RemarkPrice(g, Campaign.TierOf(g, i))} CROWNS."), ui.U(200)).ToArray());
         }
         if (mend != null && i.Battered && ui.Hover(b1)) ui.Tooltip(b1.Center.X, b1.Y - ui.U(2), "MEND", new[] { mend });
     }
@@ -239,7 +241,7 @@ partial class MapScreen
         else if (sub != "") ui.TextFit(sub, tx, r.Y + ui.U(29), tw, Kit.Gilt, 1);
         if (hover)
         {
-            var lines = new List<string> { GearStats(g) };
+            var lines = new List<string> { GearStats(g, Campaign.TierOf(g, item)) };
             if (item is { From.Length: > 0 }) lines.AddRange(ui.Wrap(item.From.ToUpperInvariant() + ".", ui.U(200)));
             lines.Add(slot == "weapon" ? "CLICK TO INSPECT. WEAR ANOTHER TO SWAP." : "CLICK TO INSPECT; CLICK AGAIN TO TAKE OFF.");
             ui.Tooltip(r.Center.X, r.Y - ui.U(2), Campaign.ItemName(item, g).ToUpperInvariant(), lines.ToArray());
@@ -430,16 +432,16 @@ partial class MapScreen
         string tileName = item is { Name.Length: > 0 } ? item.Name : g.Name;
         ui.TextFitC(tileName.ToUpperInvariant(), r.Center.X, r.Bottom - ui.U(22), r.Width - ui.U(6), qcol, 1);
         string sub = item is { Battered: true } ? "BATTERED"
-            : C.CannotUse(g) is string why ? why
+            : C.CannotUse(g, Campaign.TierOf(g, item)) is string why ? why
             : item is { Marks.Count: > 0 } ? string.Join(" ", item.Marks.Where(Effects.Has).Select(m => Effects.Get(m).Name.ToUpperInvariant()))
             : g.Slot.ToUpperInvariant();
-        var subCol = item is { Battered: true } ? Style.Bad : C.CannotUse(g) != null ? Style.Warn : item is { Marks.Count: > 0 } ? Kit.Gilt : Style.Dim;
+        var subCol = item is { Battered: true } ? Style.Bad : C.CannotUse(g, Campaign.TierOf(g, item)) != null ? Style.Warn : item is { Marks.Count: > 0 } ? Kit.Gilt : Style.Dim;
         ui.TextFitC(sub, r.Center.X, r.Bottom - ui.U(11), r.Width - ui.U(6), subCol, 1);
 
         if (hover)
         {
-            var lines = new List<string> { GearStats(g) };
-            var cmp = Compare(g);
+            var lines = new List<string> { GearStats(g, Campaign.TierOf(g, item)) };
+            var cmp = Compare(g, Campaign.TierOf(g, item));
             if (cmp.Count > 0) lines.Add(string.Join("  ", cmp.Select(x => x.Text)) + " AGAINST WORN");
             if (item != null)
                 foreach (var m in item.Marks.Where(Effects.Has).Select(Effects.Get)) lines.AddRange(ui.Wrap($"{m.Name.ToUpperInvariant()}: {m.Line.ToUpperInvariant()}", ui.U(220)));
@@ -500,8 +502,8 @@ partial class MapScreen
             return;
         }
 
-        string? cant = C.CannotUse(pick);
         var item = invItem;
+        string? cant = C.CannotUse(pick, Campaign.TierOf(pick, item ?? Campaign.ItemOf(C.Captain, pick.Id)));
         string wornSlot = item != null ? Campaign.WornSlotOf(C.Captain, item) : (C.Wears(pick.Id) && Campaign.ItemOf(C.Captain, pick.Id) == null ? (C.Captain.Kit.Weapon == pick.Id ? "weapon" : C.Captain.Kit.Side == pick.Id ? "side" : pick.Slot) : "");
         bool worn = wornSlot != "";
 

@@ -141,7 +141,7 @@ public sealed class Pilot
     void Kit(Settlement s)
     {
         foreach (var g in c.ArmourerStock(s).Where(g => g.Slot is "body" or "helm" or "horse").OrderByDescending(g => g.Cost))
-            if (c.CannotBuy(g) == null && c.S.Gold - g.Cost > Reserve * 3 && Worth(g) > Worth(Gear.Get(Worn(g.Slot)))) c.BuyGear(g);
+            if (c.CannotBuy(g) == null && c.S.Gold - Campaign.PriceOf(g, ItemQuality.Plain) > Reserve * 3 && Worth(g) > Worth(Gear.Get(Worn(g.Slot)))) c.BuyGear(g);
         foreach (var slot in new[] { "body", "helm", "horse" })
             if (Gear.InSlot(slot).Where(g => c.Owns(g.Id) && c.CannotUse(g) == null).MaxBy(Worth) is GearDef best && best.Id != Worn(slot)) c.Equip(best.Id);
         // Sell surplus unworn looted gear in towns/castles so baggage stays light.
