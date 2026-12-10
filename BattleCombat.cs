@@ -1101,6 +1101,7 @@ public partial class Battle
     void Shoot(Unit u, Unit t)
     {
         if (u.Squad != null) u.Squad.LoosedAt = Time;
+        if (!warnedHorseBows && u.Mounted && u.Team == 1 && t.Squad is { Cavalry: false }) { warnedHorseBows = true; Log("Horse bows! Foot will never catch them: form a shield wall, or send your horse."); }
         u.Cooldown = (u.Type.Windup + u.Type.Recover + 0.8f + (Look.GripOf(u.Type.Look.Weapon) is Grip.Bow or Grip.Crossbow ? NockTime : 0) + rng.NextSingle() * 0.8f) * u.Type.Reload * StyleReload(u) * (1 + u.Mods.Reload); // a crossbow takes long to span
         if (t.Squad is { } under && Vector2.DistanceSquared(u.Pos, t.Pos) > 36)
         {

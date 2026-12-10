@@ -415,9 +415,12 @@ public partial class Battle
         if ((team == 1 || Options.AutoPlayer) && SoundRetreat(team)) return;
         if (Wall != null) { if (team == 1) SiegeDefend(); else SiegeAttack(); return; }
         int foe = 1 - team;
+        if (team == 1 && hosts[team] == null) Log(HostLine(HostOf(team)));
+        var host = HostOf(team);
+        bool rushes = HostRushes(team), waits = HostWaits(team);
         var inf = Led(team, "infantry").Where(s => s.Alive > 0).ToList();
         // Keep the smallest of three or more infantry companies back as a reserve, until the line needs it.
-        if (inf.Count >= 3 && reserveSquad[team] == null && !charged[team]) reserveSquad[team] = inf.OrderBy(s => GeneralLed(team) && Shielded(s)).ThenBy(s => s.Alive).First();
+        if (!rushes && inf.Count >= 3 && reserveSquad[team] == null && !charged[team]) reserveSquad[team] = inf.OrderBy(s => GeneralLed(team) && Shielded(s)).ThenBy(s => s.Alive).First();
         var reserve = reserveSquad[team];
         if (reserve != null)
         {
@@ -435,9 +438,9 @@ public partial class Battle
         bool frontIn = posted.Any(s => s.Division!.Stance == Stance.Charge);
         var spears = Led(team, "spears");
         // On better ground than the enemy, the line stays on it and lets him come (BattleGround.cs).
-        var hold = HoldsGround(team, front, foe);
+        var hold = rushes ? null : HoldsGround(team, front, foe);
         // CS2: One shared LinePlan per side — advances at the pace of the slowest, turns only > 35° off foe, non-overlapping slots.
-        var plan = EnsureLinePlan(team, hold, advance: hold == null && !charged[team] && !frontIn);
+        var plan = EnsureLinePlan(team, hold, advance: hold == null && !waits && !charged[team] && !frontIn);
         var dir = plan.Fwd;
         var side = plan.Right;
         if (reserveSquad[team] is Squad { BrokeRanks: false } r && r.Alive > 0) { r.Order = Order.Hold; r.Front = dir; r.Anchor = PlanAnchor(plan, r); }
@@ -445,23 +448,30 @@ public partial class Battle
         // (docs/archive/MELEE.md D4); 20 s after the first charge the rest follow.
         foreach (var s in inf) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = PlanAnchor(plan, s); }
         foreach (var s in spears) if (s.Order != Order.Charge) { s.Front = dir; s.Anchor = PlanAnchor(plan, s); }
-        bool late = charged[team] && Time - chargedAt[team] > 20 * NatureOf(team).ReserveWait;
+        bool late = charged[team] && (rushes || Time - chargedAt[team] > 20 * NatureOf(team).ReserveWait);
+        int band = 0;
         foreach (var s in inf.Concat(spears))
         {
+            band++;
             if (s.Order == Order.Charge || s.Alive == 0) continue;
-            if (!late && inf.Contains(s) && WaitsBehindShields(s, foe)) continue;
+            if (!late && !rushes && inf.Contains(s) && WaitsBehindShields(s, foe)) continue;
             var opp = Opposite(s, foe, dir, side);
-            float trigger = (spears.Contains(s) ? 10 : 16) + (s.Company?.Has("Hothead") == true ? 6 : 0) + NatureOf(team).Closes;
+            float trigger = host switch { Host.Mob or Host.Pack => 60, Host.Warband => 42, Host.Wall when waits => 8, _ => spears.Contains(s) ? 10 : 16 }
+                + (s.Company?.Has("Hothead") == true ? 6 : 0) + NatureOf(team).Closes;
             float gap = opp == null ? float.MaxValue : Vector2.Distance(s.Center, opp.Center) - s.Radius - opp.Radius;
             if (!late && !frontIn && gap >= trigger && GapTo(s, foe) >= trigger) continue;
             s.Order = Order.Charge;
             s.Target = gap < trigger * 1.5f ? opp : null; // its opposite number, or whatever came close
+            // A pack goes round for the bows, and so does every other band of a mob; a war band goes in as wedges.
+            if (host == Host.Pack || host == Host.Mob && band % 2 == 0) s.Target = Role(foe, "archers").Where(t => t.Alive > 0).MinBy(t => Vector2.DistanceSquared(t.Center, s.Center)) ?? s.Target;
+            if (host == Host.Warband && s.CannotForm(Formation.Wedge) == null) s.Formation = Formation.Wedge;
             if (charged[team]) continue;
             charged[team] = true;
             chargedAt[team] = Time;
             Log(team == 1 ? "The enemy line charges!" : "Your line charges!");
             Sound(Cue.Shout, front);
         }
+        if (!rushes) ShieldUp(team, inf.Concat(spears).ToList());
         foreach (var s in Led(team, "casters").Where(s => s.Alive > 0)) { s.Front = dir; s.Anchor = PlanAnchor(plan, s); s.Order = Order.Hold; } // a necromancer works from behind his dead
         // With no one left to hold a line, archers shoot what they carry and then go in: no trips back to the wagon.
         bool bowsAlone = !Units.Any(u => u.Team == team && u.Active && !u.Routing && u.Type.Ammo == 0);
@@ -498,7 +508,15 @@ public partial class Battle
                     : DryAnchor(plan.Mid + side * (hx - w * 0.5f) - dir * 2.5f);
                 hx += (sign >= 0 ? 1 : -1) * (w + LineGap);
             }
-            if (charged[team] || (Time > 35 * NatureOf(team).ReserveWait && hold == null) || horse.Any(s => s.Alive > 0 && GapTo(s, foe) < 20))
+            // Knights go at once. The steppe's bows go at once too, but its lancers wait for you to waver.
+            if (host == Host.Riders) foreach (var s in horse) if (s.Units.Any(u => u.Ammo > 0)) { s.Order = Order.Charge; s.Target ??= SoftTarget(s, foe); }
+            bool go = host switch
+            {
+                Host.Knights => Time > 4,
+                Host.Riders => Time > 75 || SquadsOf(foe).Any(o => o.Alive > 0 && o.StartCount >= 8 && o.Alive < o.StartCount * 0.65f),
+                _ => charged[team] || (Time > 35 * NatureOf(team).ReserveWait && hold == null && !waits),
+            };
+            if (go || horse.Any(s => s.Alive > 0 && GapTo(s, foe) < 20 && !s.Units.Any(u => u.Ammo > 0)))
             {
                 horseCharged[team] = true;
                 foreach (var s in horse) s.Order = Order.Charge;
@@ -508,12 +526,12 @@ public partial class Battle
         else foreach (var s in horse) s.Order = Order.Charge;
         if (horseCharged[team])
             foreach (var s in horse.Where(s => s.Target == null))
-                s.Target = EnginePrey(s, foe) ?? new[] { "archers", "spears", "infantry", "horse" }.SelectMany(r => Role(foe, r)).Where(t => t.Alive > 0).OrderBy(t => Visible(t, team) ? 0 : 1).ThenBy(t => HorseGoing(s, t)).FirstOrDefault(); // ones it can see, on good going; soft targets first
+                s.Target = EnginePrey(s, foe) ?? (host == Host.Knights ? new[] { "infantry", "archers", "spears", "horse" } : new[] { "archers", "spears", "infantry", "horse" }).SelectMany(r => Role(foe, r)).Where(t => t.Alive > 0).OrderBy(t => Visible(t, team) ? 0 : 1).ThenBy(t => HorseGoing(s, t)).FirstOrDefault(); // ones it can see, on good going; soft targets first
         if (team == 1)
         {
             eGuard.Front = dir;
             if (inf.Count > 0) eGuard.Anchor = DryAnchor(front - dir * 4); // captain leads from just behind the line (with no line, front is his own guard: he stays put)
-            if (charged[1] && Time - chargedAt[1] > Nature.CaptainJoins && EnemyCaptain.Active && eGuard.Order != Order.Charge) { eGuard.Order = Order.Charge; Log(EnemyCaptain.Type.Wild ? $"The {EnemyCaptain.Type.Name.ToLowerInvariant()} joins the fight!" : "The enemy captain joins the fight!"); }
+            if (charged[1] && Time - chargedAt[1] > (HostRushes(1) ? 2 : Nature.CaptainJoins) && EnemyCaptain.Active && eGuard.Order != Order.Charge) { eGuard.Order = Order.Charge; Log(EnemyCaptain.Type.Wild ? $"The {EnemyCaptain.Type.Name.ToLowerInvariant()} joins the fight!" : "The enemy captain joins the fight!"); }
             HuntGeneral(); // he hunts you (BattleHunt.cs)
         }
     }

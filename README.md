@@ -427,6 +427,23 @@ The core tension: **you are strongest as a leader when you are in the fight, but
 - **Melee:** windup, strike, recover. Hits interrupt windups. AI units block hits from the front by chance (Shieldmen 55%). A player block staggers the attacker; if stamina runs out, the guard breaks. Player swings cleave up to 3 targets.
 - **Archers** shoot ballistic arrows that lead the target. They fire only when settled in formation, or on Charge. Loose spacing (V) reduces arrow hits, because hits are physical and not rolled.
 
+## Design: how armies fight
+
+The enemy's general plays the army he has, and your scouts say which kind it is as the armies draw up:
+
+- **Mob** (goblins, brigands, ogres): no line, everyone in at once, every other band after your bows.
+- **Pack** (wolves, spiders, bears): all of them round for your bows.
+- **The dead:** one mass that comes on together.
+- **War band** (Skarlanders): no reserve, early charge, wedges.
+- **Knights:** their horse strikes in the first seconds, at your foot.
+- **Wall** (crossbows and longbows): they stand and shoot for up to 100 seconds and make you come.
+- **Riders** (the steppe): horse bows go at once, foot hangs back, lancers wait until a company of yours wavers.
+- **Line:** everyone else: a line, a reserve and horse on a flank.
+
+**Against horse bows:** they carry fewer arrows and shoot badly at a gallop. A shield turns at least half the arrows from the
+front, so a shield wall outlasts them; their own side's trained foot does the same. Crossbows beat them, and horse that
+reaches them stays on them.
+
 ## Design: cavalry
 
 Cavalry comes in three tiers: **Outriders** (coursers), **Lancers** (warhorses) and **Knights** (caparisoned destriers);

@@ -762,6 +762,7 @@ public static partial class SelfTest
         var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 1, p.Pos + new Vector2(0, 25), 1, -Vector2.UnitY).Units[0];
         foe.Type = foe.Type.Clone();
         foe.Type.BlockChance = 0;
+        foe.ShieldBroken = true; // a whole shield stops arrows whatever his skill
         int shots = 0;
         while (shots < 6 && foe.Hp >= foe.Type.MaxHp && !foe.Dead)
         {

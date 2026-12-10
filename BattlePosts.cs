@@ -321,6 +321,11 @@ public partial class Battle
         bool waited = Time - d.GoalSince > wait;
         bool shot = d.Losing * 12 >= Math.Max(12, d.Alive); // losing men to arrows: standing still costs
         bool horse = HorseNear(at, foe, d.Stance == Stance.Screen ? HorseThreat + 15 : HorseThreat); // a margin to let go, so he does not flicker
+        int team = live[0].Team;
+        // How the whole army fights bends what its officers do (BattleHosts.cs).
+        if (HostRushes(team) && d.Stance is Stance.Hold or Stance.Advance && gap < (HostOf(team) == Host.Warband ? 42 : 60)) return Stance.Charge;
+        if (HostOf(team) == Host.Knights && d.Stance == Stance.Guard && Time > 4) return Stance.Swing;
+        if (HostWaits(team) && d.Stance == Stance.Hold && !fighting && gap > 8) return null;
         return d.Stance switch
         {
             // Skirmishers: screen the line from horse riding at it; once the lines are locked, go out and harass.
