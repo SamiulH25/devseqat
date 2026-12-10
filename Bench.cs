@@ -42,13 +42,13 @@ public static class Bench
     /// (docs/pre-demo/CONTACT_COMBAT.md CC0).
     public static void Contact(int men)
     {
-        foreach (var (troop, contact) in new[] { ("manor_foot", false), ("manor_foot", true), ("iron_legionaries", false), ("iron_legionaries", true) })
+        foreach (var troop in new[] { "manor_foot", "iron_legionaries" })
         {
             float sum = 0;
             int done = 0;
             for (int seed = 1; seed <= 20; seed++)
             {
-                var d = Battle.Empty(seed, new BattleOptions { Duel = true, AutoPlayer = true, Contact = contact });
+                var d = Battle.Empty(seed, new BattleOptions { Duel = true, AutoPlayer = true });
                 foreach (var leader in d.Units) leader.Dead = true; // the two men alone, not the empty field's captains
                 var a = d.AddSquad(0, Troops.Get(troop), 1, new(0, -4), 1, new(0, 1));
                 var b = d.AddSquad(1, Troops.Get(troop), 1, new(0, 4), 1, new(0, -1));
@@ -57,10 +57,10 @@ public static class Bench
                 while (t < 120 && a.Units[0].Active && b.Units[0].Active && !a.Units[0].Routing && !b.Units[0].Routing) { d.Update(1 / 60f); t += 1 / 60f; }
                 if (t < 120) { sum += t; done++; }
             }
-            Console.WriteLine($"contact bench: {troop} {(contact ? "contact " : "")}duel {(done > 0 ? sum / done : 0):0.0} s mean, {done}/20 finished");
+            Console.WriteLine($"contact bench: {troop} duel {(done > 0 ? sum / done : 0):0.0} s mean, {done}/20 finished");
         }
         var rng = new Random(7);
-        var battle = new Battle(7, Armies.Divide(Armies.Large(rng, 2, 0, men)), Armies.Divide(Armies.Large(rng, 2, 1, men)), new BattleOptions { AutoPlayer = true, Cap = men * 2 + 20, Contact = true });
+        var battle = new Battle(7, Armies.Divide(Armies.Large(rng, 2, 0, men)), Armies.Divide(Armies.Large(rng, 2, 1, men)), new BattleOptions { AutoPlayer = true, Cap = men * 2 + 20 });
         var clock = new Stopwatch();
         double update = 0, probe = 0;
         long swings = 0, touches = 0;

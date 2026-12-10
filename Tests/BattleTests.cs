@@ -753,7 +753,7 @@ public static partial class SelfTest
         b.Update(1 / 60f);
         Check(p.Charging && p.Swing == AttackDir.Thrust, "the boar spear only thrusts");
         b.Input = new PlayerInput { Facing = up };
-        Run(b, 1);
+        Run(b, 1.4f); // the swing is as long as its path takes (contact combat)
         b.Input = new PlayerInput { Facing = up, Swap = true };
         b.Update(1 / 60f);
         b.Input = new PlayerInput { Facing = up };
@@ -2000,6 +2000,19 @@ public static partial class SelfTest
     }
 
     /// A recorded battle with player orders and input, saved to JSON and played back, ends exactly the same.
+    /// A replay of a battle with your own captain in it (his built unit type rides in the options) saves and plays back.
+    static void ReplayCaptain()
+    {
+        var cap = new CaptainState();
+        var opts = new BattleOptions { PlayerType = Rules.CaptainType(cap), PlayerSide = Rules.CaptainType(cap, side: true), AutoPlayer = true };
+        var b = new Battle(31, Armies.Random(new Random(31), 2, 0), Armies.Random(new Random(32), 2, 1), opts);
+        b.StartRecording(31);
+        for (int i = 0; i < 60 * 20 && b.Winner < 0; i++) b.Update(1 / 60f);
+        var rec = b.FinishRecording()!;
+        var again = Replay.Deserialize(rec.Serialize()).Play();
+        Check(rec.Winner == again.Winner && again.Units.Count(u => u.Dead) == rec.Dead, "a replay with your captain plays back the same");
+    }
+
     static void ReplayExact()
     {
         var rng = new Random(9);
@@ -3213,7 +3226,7 @@ public static partial class SelfTest
             var ally = f.AddSquad(0, Troops.Get("brevon_fyrd"), 3, new(-2f, 2f), 3, Vector2.UnitX);
             ally.Units[0].Morale = 30f;
             var foeSq = f.AddSquad(1, Troops.Get("commons_bowmen"), 2, new(1.6f, 0f), 1, -Vector2.UnitX);
-            foreach (var u in foeSq.Units) { u.Hp = 1f; u.Pos = new(1.6f, 0f); }
+            foreach (var u in foeSq.Units) { u.Hp = 1f; u.Pos = new(1.6f, 0f); u.Cooldown = 9; } // they stand and take it: a mirrored swing would meet yours
             // Rally triggers Leadership toast (5.7 + 0.45 * ~0.95 -> 6.13 -> 6)
             f.Input = new PlayerInput { Facing = 0f, Rally = true };
             f.Update(1 / 60f);

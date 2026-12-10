@@ -414,7 +414,7 @@ public sealed partial class Battle
     public Unit Spawn(UnitType t, int team, Squad? s, Vector2 pos)
     {
         var u = new Unit { Type = t, Index = Units.Count, Team = team, Squad = s, Home = s, Pos = pos, Hp = t.MaxHp, Ammo = t.Ammo, Anim = rng.NextSingle() * 2, Coat = rng.Next(Style.Coats.Length),
-            Palette = Options.Palette[Math.Clamp(team, 0, 1)], Grit = GritOf(Units.Count), Mods = t.Mods, ContactRules = Options.Contact };
+            Palette = Options.Palette[Math.Clamp(team, 0, 1)], Grit = GritOf(Units.Count), Mods = t.Mods };
         if (t.Mount != null) { u.Horse = t.Mount; u.HorseHp = t.Mount.Hp; } // horse stay in sieges (SE2)
         if (t.HasShield) { u.ShieldMaxHp = ShieldMaxHpOf(t); u.ShieldHp = u.ShieldMaxHp; }
         if (u.Horse?.Deck > 0) { SeatCrew(u); anyCrew = true; }

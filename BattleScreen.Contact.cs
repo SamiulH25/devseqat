@@ -17,7 +17,7 @@ partial class BattleScreen
         var a = b.AddSquad(0, Troops.Get("manor_foot"), 1, new(40, 0), 1, Vector2.UnitY).Units[0];
         var d = b.AddSquad(1, Troops.Get("iron_legionaries"), 1, new(40, 1.8f), 1, -Vector2.UnitY).Units[0];
         var list = new List<(string, Action)>();
-        (a.ContactRules, d.ContactRules, a.Target, d.Target) = (true, true, d, a);
+        (a.Target, d.Target) = (d, a);
         void Pose(Unit u, UnitAction act, AttackDir dir, float s, Vector2 at, float facing)
         {
             (u.Pos, u.Vel, u.Facing, u.ViewFacing, u.Cooldown, u.Hp) = (at, Vector2.Zero, facing, facing, 9, u.Type.MaxHp);
@@ -41,7 +41,7 @@ partial class BattleScreen
         // A rider over a man on foot (CC8).
         var r = b.AddSquad(0, Troops.All.First(t => t.Mount is { Deck: 0, Beast: false } && !t.Wild && t.Ammo == 0), 1, new(80, 0), 1, Vector2.UnitY).Units[0];
         var m = b.AddSquad(1, Troops.Get("iron_legionaries"), 1, new(80, 1.9f), 1, -Vector2.UnitY).Units[0];
-        (r.ContactRules, m.ContactRules, r.Target, m.Target) = (true, true, m, r);
+        (r.Target, m.Target) = (m, r);
         foreach (var dir in new[] { AttackDir.Overhead, AttackDir.Right })
             foreach (var (tag, act, s) in new[] { ("1-raised", UnitAction.Windup, 0.95f), ("2-mid", UnitAction.Active, 0.55f), ("3-struck", UnitAction.Active, 0.9f) })
                 list.Add(($"contact-rider-{dir}".ToLowerInvariant() + "-" + tag, () =>

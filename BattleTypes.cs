@@ -69,8 +69,6 @@ public sealed class BattleOptions
     public bool NoCommandCap;
     /// Run full per-tick angular sweeps and DuelThink AI for all melee fighters (deterministic; used in AI Arena skirmishes).
     public bool FullFidelity;
-    /// Blows land by contact: parts of the body, weapon paths (docs/pre-demo/CONTACT_COMBAT.md; the duel arena until CC9).
-    public bool Contact;
     /// Your companies get to see the enemy during deployment (Outriders or the Tactician perk).
     public bool Scouted = true;
     public UnitType? PlayerType;

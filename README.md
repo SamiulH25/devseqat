@@ -424,7 +424,7 @@ The core tension: **you are strongest as a leader when you are in the fight, but
 - **Running them down:** once the field is won every company of yours chases the routing enemy (who no longer rally) until
   you end the pursuit; during the fight a company charging one that breaks stays after it. Pursuers outrun the fleeing.
   (Your horse still rein in mid-battle, below.)
-- **Melee:** windup, strike, recover. Hits interrupt windups. AI units block hits from the front by chance (Shieldmen 55%). A player block staggers the attacker; if stamina runs out, the guard breaks. Player swings cleave up to 3 targets.
+- **Melee:** windup, strike, recover. A blow lands where the weapon or arrow actually touches: shields and blades stop what meets them, armour is by body part, and a blow can glance off. Hits interrupt windups. AI units block hits from the front by chance (Shieldmen 55%). A player block staggers the attacker; if stamina runs out, the guard breaks. Player swings cleave up to 3 targets.
 - **Archers** shoot ballistic arrows that lead the target. They fire only when settled in formation, or on Charge. Loose spacing (V) reduces arrow hits, because hits are physical and not rolled.
 
 ## Design: how armies fight

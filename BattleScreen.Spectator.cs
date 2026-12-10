@@ -123,7 +123,7 @@ partial class BattleScreen
         if (IsActive)
         {
             var c = new Point(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2);
-            var d = (ms.Position - c).ToVector2();
+            var d = Inp.Look(c);
             if (!skipMouse)
             {
                 float k = 0.0035f * ctl.Sensitivity;
@@ -131,7 +131,6 @@ partial class BattleScreen
                 specPitch = Math.Clamp(specPitch + d.Y * k * (ctl.InvertY ? -1 : 1), -1.25f, 1.35f);
             }
             skipMouse = false;
-            Inp.Warp(c.X, c.Y);
         }
         else skipMouse = true;
 

@@ -79,7 +79,7 @@ public static partial class SelfTest
         Check(ratios.Average() is > 0.9f and < 1.2f, $"average wound moved {ratios.Average():0.00}");
         var bare = Troops.All.First(t => !t.Wild && t.Look.Head == "none" && t.Mount == null);
         Check(bare.Head.Coat == CoatKind.None && bare.Head.Armor < bare.Torso.Armor, $"{bare.Id}: a bare head is the weak place");
-        var b = Battle.Empty(48, new BattleOptions { Contact = true });
+        var b = Battle.Empty(48);
         var sword = b.AddSquad(0, Troops.Get("manor_foot"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
         float Wound(HitRegion r)
         {
