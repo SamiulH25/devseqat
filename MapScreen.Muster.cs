@@ -75,10 +75,9 @@ partial class MapScreen
             y += ui.U(11);
         }
         if (Rules.RoleOf(c) == "casters") y = Spellbook(c, x, y, w);
-        y = SergeantPick(c, x, y, w);
         y += ui.U(3);
         ui.Text("THE ROLL", x, y, Kit.Gilt, 2);
-        string count = $"{Campaign.RollCount(c)} OF {Balance.Get().RollSize} NAMED";
+        string count = $"{c.Roll.Count} OF {Balance.Get().RollSize} NAMED";
         ui.TextR(count, x + w, y + ui.U(4), Style.Dim, 1);
         if (Campaign.Senior(c) is not null) // the legend for the star (C2)
         {
@@ -120,8 +119,8 @@ partial class MapScreen
             }
             string stat = $"AGE {Soldier.AgeOf(m)}, {Campaign.N(m.Battles, "BATTLE")}, {Campaign.N(m.Kills, "KILL")}" + (m.Wounds > 0 ? $", {Campaign.N(m.Wounds, "WOUND")}" : "");
             ui.TextR(stat, x + w, y, Style.Dim, 1);
-            ui.Text(Troops.Get(m.Troop).Name.ToUpperInvariant() + (m.Hurt ? " . HURT" : ""), tx, y + ui.U(10), m.Hurt ? Style.Warn : Kit.Gilt, 1);
-            ui.Text(Cut((m.Deeds.Count > 0 ? m.Deeds[^1] : "").ToUpperInvariant(), fit - 30), tx + ui.U(150), y + ui.U(10), Style.Dim, 1);
+            ui.Text(Troops.Get(m.Troop).Name.ToUpperInvariant() + (Campaign.SkillOfMan(m) is { } sk ? " . " + sk.Name.ToUpperInvariant() : "") + (m.Hurt ? " . HURT" : ""), tx, y + ui.U(10), m.Hurt ? Style.Warn : Kit.Gilt, 1);
+            ui.Text(Cut((m.Deeds.Count > 0 ? m.Deeds[^1] : "").ToUpperInvariant(), fit - 30), tx + ui.U(220), y + ui.U(10), Style.Dim, 1);
             string ties = C.TieLine(m); // his ties (C3): brothers, kin, rivals, master and lad
             if (ties != "") ui.Text(Cut(ties, fit), tx, y + ui.U(20), m.Avenging ? Style.Warn : Kit.Mul(Style.Friendly, 0.7f), 1); // dimmer than the troop; amber, not the fallen's red
             if (ui.Hover(row))
@@ -156,32 +155,6 @@ partial class MapScreen
         RollActions(c, r, x, w);
         Note(r);
         if (ui.Button(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(40), ui.U(180), ui.U(30)), "BACK", note: ctl.Name(Act.Menu))) panel = PanelKind.Party;
-    }
-
-    /// A sergeant just rose and others qualify (C4): their faces as buttons; the risen man is first and gilded.
-    int SergeantPick(CompanyRecord c, int x, int y, int w)
-    {
-        var pick = C.SergeantChoice(c);
-        if (pick.Count == 0) return y;
-        y += ui.U(4);
-        ui.Text("CHOOSE THE SERGEANT", x, y, Kit.Gilt, 1);
-        ui.TextR($"UNTIL THE END OF DAY {c.SergeantPickUntil}, OR {pick[0].Name.ToUpperInvariant()} KEEPS IT", x + w, y, Style.Dim, 1);
-        y += ui.U(12);
-        int bw = (w - ui.U(8) * (pick.Count - 1)) / pick.Count;
-        for (int i = 0; i < pick.Count; i++)
-        {
-            var m = pick[i];
-            var b = new Rectangle(x + i * (bw + ui.U(8)), y, bw, ui.U(30));
-            ui.Rect(b, Color.White * (ui.Hover(b) ? 0.1f : 0.05f));
-            ui.Frame(b, i == 0 ? Kit.Gilt * 0.8f : Style.Dim * 0.6f, ui.U(1));
-            var fb = new Rectangle(b.X + ui.U(1), b.Y + ui.U(1), ui.U(28), ui.U(28));
-            ui.FaceHead(PortraitPainter.Of(m, c), fb);
-            string trait = Campaign.NatureTrait(m.Nature) is string t ? $" -> {t.ToUpperInvariant()}" : "";
-            ui.Text(ui.Fit(m.Name.ToUpperInvariant(), bw - ui.U(36)), b.X + ui.U(34), b.Y + ui.U(5), i == 0 ? Kit.Gilt : Style.Text, 1);
-            ui.Text(ui.Fit($"{m.Nature.ToUpperInvariant()}{trait}, {Campaign.N(m.Battles, "BATTLE")}", bw - ui.U(36)), b.X + ui.U(34), b.Y + ui.U(16), Style.Dim, 1);
-            if (ui.Clicked(b)) note = C.ChooseSergeant(c, m) ?? "";
-        }
-        return y + ui.U(36);
     }
 
     /// What you can do with the picked man (C4): mention him, arm him, send him home, move him.
@@ -257,8 +230,12 @@ partial class MapScreen
         // The skills themselves are on the captain sheet (K); here only the way there, gold when a perk waits.
         if (ui.Button(new Rectangle(x, y, w, ui.U(22)), picks > 0 ? $"SKILLS: {picks} PERK{(picks > 1 ? "S" : "")} TO CHOOSE" : "SKILLS AND PERKS", true, ctl.Name(Act.SkillsScreen), picks > 0)) OpenScreen(PanelKind.Skills);
         y += ui.U(25);
-        if (ui.Button(new Rectangle(x, y, w, ui.U(22)), $"DIVISIONS ({C.S.Divisions.Count})", true, ctl.Name(Act.DivisionsScreen))) OpenScreen(PanelKind.Divisions);
-        y += ui.U(30);
+        // What your own presence gives the whole army in battle.
+        ui.Text("IN BATTLE, YOUR WHOLE ARMY:", x, y, Style.Dim, 1);
+        y += ui.U(11);
+        var presence = Effects.Get("captain_presence");
+        foreach (var l in ui.Wrap(presence.Line.ToUpperInvariant(), w)) { ui.Text(l, x, y, Kit.Gilt, 1); y += ui.U(10); }
+        y += ui.U(8);
         // The camp rites are worked at the camp (C5); here only the way there.
         if (Campaign.RiteList.Any(rt => C.CanWork(rt.Tradition)))
         {

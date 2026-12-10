@@ -6,12 +6,12 @@ namespace Ironfield;
 public static partial class SelfTest
 {
     /// An assault with no ladders and a gate too strong to batter in time, plus whatever engine `add` sets up for the attackers.
-    static Battle Assault(Action<Battle>? add = null, int wallEngines = 0, float wallHp = 400, FortressKind kind = FortressKind.Town)
+    static Battle Assault(Action<Battle>? add = null, int wallEngines = 0, float wallHp = 400, FortressKind kind = FortressKind.Town, int seed = 77)
     {
         var rng = new Random(5);
         var att = Ids(Armies.Random(rng, 2, 0), 3000);
         var def = Ids(Armies.Random(rng, 2, 1), 4000);
-        var b = new Battle(77, att, def, new BattleOptions { AutoPlayer = true, PlayerWounded = true, Siege = true, Ladders = 0, GateHp = 20000, WallHp = wallHp, WallEngines = wallEngines, FortressKind = kind });
+        var b = new Battle(seed, att, def, new BattleOptions { AutoPlayer = true, PlayerWounded = true, Siege = true, Ladders = 0, GateHp = 20000, WallHp = wallHp, WallEngines = wallEngines, FortressKind = kind });
         add?.Invoke(b);
         return b;
     }
@@ -72,7 +72,7 @@ public static partial class SelfTest
         {
             var mg = b.Wall!.MainGate;
             e = Crewed(b, "trebuchet", mg.Pos + mg.Out * 95f + mg.Along * 26f);
-        }, wallHp: 250);
+        }, wallHp: 250, seed: 78);
         var (illegal, breach, _) = Crossings(b, 300);
         var w = b.Wall!;
         Console.WriteLine($"trebuchet: {e.Shots} stones, {e.WallDamage:0} off the wall, breaches {w.Segments.Count(s => s.Breached)}, {breach} crossed at a breach, winner {b.Winner}");

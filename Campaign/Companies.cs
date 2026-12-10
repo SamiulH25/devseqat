@@ -81,7 +81,7 @@ public sealed partial class Campaign
         s.Men = men;
         s.Xp = Math.Clamp(xp * men, 0, s.PoolCap);
         if (home != null) { c.Home = home.Name; c.Culture = home.Culture; }
-        return WithOfficer(c);
+        return c;
     }
 
     /// Add recruits from a settlement to a company: men of another culture unsettle it for a while (cohesion falls).
@@ -378,7 +378,6 @@ public sealed partial class Campaign
         nc.Name = c.Name + " II";
         float xp = s.Men > 0 ? s.Xp * n / s.Men : 0;
         MoveNamed(c, nc, s.Troop, s.Men > 0 ? n / (float)s.Men : 0);
-        nc.RollStarted = true; // its named men came with it, or it has none yet
         s.Take(n);
         var t = nc.Stack(s.Troop);
         t.Men = n;

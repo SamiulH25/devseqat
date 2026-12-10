@@ -2481,32 +2481,13 @@ public static partial class SelfTest
         Check(l.Dead || l.Hp < l.Type.MaxHp, "braced spears hurt a charging lancer");
     }
 
-    /// The captain leads at most Armies.CommandCap companies himself: a big army puts the rest under sergeants, and companies
-    /// still over the cap wait off the field and march on when one of his own is spent.
-    static void CommandCap()
-    {
-        var rng = new Random(3);
-        var b = new Battle(3, Armies.Divide(Armies.Large(rng, 2, 0, 1500)), Armies.Divide(Armies.Large(rng, 2, 1, 600)), new BattleOptions { Cap = 4000 });
-        int led = b.Commanded.Count(), under = b.DivisionsOf(0).Sum(d => d.Squads.Count);
-        Console.WriteLine($"command cap: {b.Armies[0]!.Companies.Count} companies, {led} led, {under} under {b.DivisionsOf(0).Count()} sergeants");
-        Check(led <= Armies.CommandCap, $"the captain leads at most {Armies.CommandCap} companies ({led})");
-        Check(under > 0, "the rest serve under sergeants");
-        var plain = new ArmySpec("plain", 2, Enumerable.Range(1, 14).Select(i => new Company("brevon_fyrd", 20, Id: i)).ToList());
-        var p = new Battle(4, plain, Armies.Standard(1), new BattleOptions { Cap = 4000 });
-        Check(p.Commanded.Count() == Armies.CommandCap, $"an army with no sergeants fields only {Armies.CommandCap} companies ({p.Commanded.Count()})");
-        foreach (var u in p.Commanded.First().Units) u.Fled = true;
-        for (int i = 0; i < 150; i++) p.Update(1 / 60f);
-        Check(p.Squads.Count(s => s.Team == 0 && s.Company != null) == Armies.CommandCap + 1, "a held company marches on when one of yours is spent");
-        Check(p.Commanded.Count(s => s.Alive > 0) <= Armies.CommandCap, "and the captain still leads no more than the cap");
-    }
-
     /// Battle scale (docs/archive/COMBAT_OVERHAUL.md 2.7): a 1,200-man battle deploys without companies on top of each other,
     /// stays on a wider field, runs well under a frame per tick, and replays exactly.
     static void ScaleBattle()
     {
         var rng = new Random(12);
         var b = new Battle(12, Armies.Divide(Armies.Large(rng, 2, 0, 600)), Armies.Divide(Armies.Large(rng, 3, 1, 600)), new BattleOptions { Cap = 1500 });
-        Check(b.DivisionsOf(0).Count() >= 2 && b.DivisionsOf(1).Count() >= 2 && b.Divisions.All(d => d.Leader?.Sergeant == true), $"big armies split into divisions under sergeants ({b.Divisions.Count})");
+        Check(b.DivisionsOf(0).Count() >= 2 && b.DivisionsOf(1).Count() >= 2 && b.Divisions.All(d => d.Leader?.Sergeant == true), $"big AI armies split into wings under leaders ({b.Divisions.Count})");
         int men = b.Units.Count(u => u.Active);
         Check(men >= 1200, $"a big battle puts everyone on the field ({men})");
         Check(b.MapRadius > 120, "a big battle is fought on a wider field");
@@ -2784,7 +2765,7 @@ public static partial class SelfTest
             var b = new Battle(seed, pArmy, eArmy, opts);
             for (int i = 0; i < 30; i++) b.Update(1 / 60f);
             Check(b.Units.Count > 0, $"preset {name} spawned units");
-            if (name == "SERGEANTS") Check(b.Divisions.Count >= 2, $"SERGEANTS preset created divisions ({b.Divisions.Count})");
+            if (name == "WINGS") Check(b.Divisions.Count >= 2, $"WINGS preset created divisions ({b.Divisions.Count})");
             if (name.Contains("SIEGE") || name == "GREAT CASTLE") Check(b.Wall != null, $"{name} preset built a fortress");
         }
     }
@@ -2819,7 +2800,7 @@ public static partial class SelfTest
         var (seed, pArmy, eArmy, opts) = arena.Build();
         var b = new Battle(seed, pArmy, eArmy, opts);
         Check(b.Options.AutoPlayer && b.Options.PlayerWounded && b.Options.Leaderless, "AI ARENA sets pure AI options");
-        Check(b.Options.NoRout && b.Options.NoCommandCap, "AI ARENA enables NoRout and NoCommandCap");
+        Check(b.Options.NoRout, "AI ARENA enables NoRout");
         Check(!b.Player.Active && !b.EnemyCaptain.Active, "AI ARENA has no active captains skewing the fight");
         float sep = Vector2.Distance(b.Centroid(0), b.Centroid(1));
         Check(sep < 50f, $"AI ARENA StartDistance=30 places armies close ({sep:0.0}m)");
@@ -2828,7 +2809,7 @@ public static partial class SelfTest
         for (int i = 0; i < 600; i++) b.Update(1 / 60f);
         Check(b.Units.All(u => !u.Routing), "NoRout prevents any unit from routing");
 
-        // 3. Small exact counts (1v1, 5v5) and large uncapped counts (12 custom companies bypass CommandCap).
+        // 3. Small exact counts (1v1, 5v5) and large uncapped counts (12 custom companies all deploy).
         foreach (int n in new[] { 1, 5 })
         {
             var small = QuickBattleConfig.FromPreset("AI ARENA", 123);
@@ -2846,7 +2827,7 @@ public static partial class SelfTest
         var (sm, pam, eam, om) = many.Build();
         var bm = new Battle(sm, pam, eam, om);
         int onField0 = bm.Units.Count(u => u.Team == 0 && u.Active);
-        Check(onField0 == 120, $"NoCommandCap deploys all 12 companies ({onField0} men)");
+        Check(onField0 == 120, $"all 12 companies deploy ({onField0} men)");
 
         // 4. IRONFIELD_ARENA env parser.
         var p1 = QuickBattleConfig.ParseArenaEnv("100v100");

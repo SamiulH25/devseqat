@@ -100,41 +100,6 @@ public sealed partial class Campaign
         Player.Prisoners.RemoveAll(g => g.Count <= 0);
     }
 
-    // ---------- officers (B5) ----------
-
-    public static readonly Dictionary<string, string> TraitText = new()
-    {
-        ["Stubborn"] = "ROUTS ONLY BELOW 10 MORALE", ["Steady"] = "+8 STARTING MORALE", ["Drillmaster"] = "+1 DRILL XP A DAY",
-        ["Hothead"] = "+10% DAMAGE", ["Sharpshooter"] = "ARROWS FLY TRUER", ["Surgeon"] = "+10% OF FALLEN SURVIVE", ["Veteran"] = "+5% DAMAGE",
-    };
-
-    CompanyRecord WithOfficer(CompanyRecord c)
-    {
-        if (c.Officer == "" && rng.Chance(0.6f)) c.Officer = RiseToSergeant(c, SergeantName());
-        return c;
-    }
-
-    internal void OfficerAfterBattle(CompanyRecord c, bool won, float lostFrac, string foe = "")
-    {
-        if (c.Officer == "") { if (rng.Chance(Player.Companies.Contains(c) && Has("Sergeants") ? 0.8f : 0.4f)) { c.Officer = RiseToSergeant(c, SergeantName()); c.OfficerBattles = 0; } return; }
-        if (lostFrac >= 0.5f && rng.Chance(0.25f) && c.OfficerMan == null) // a named sergeant's fate is his own (the roll's)
-        {
-            if (Player.Companies.Contains(c)) LogYours($"{c.Officer} of {c.Name} has fallen.");
-            c.Officer = "";
-            c.Traits.Clear();
-            c.OfficerBattles = 0;
-            return;
-        }
-        c.OfficerBattles++;
-        if (c.OfficerBattles >= CompanionBattles) OfficerToCompanion(c);
-        if (won && c.Traits.Count < 3 && rng.Chance(0.15f))
-        {
-            var t = rng.Pick(TraitText.Keys.Where(k => !c.Traits.Contains(k)).ToList());
-            c.Traits.Add(t);
-            if (Player.Companies.Contains(c)) LogYours($"{c.Officer} of {c.Name} is now {t.ToLowerInvariant()}.");
-        }
-    }
-
     // ---------- seasons and food (B7) ----------
 
     public static readonly string[] Seasons = { "Spring", "Summer", "Autumn", "Winter" };
@@ -316,5 +281,4 @@ public sealed partial class Campaign
     }
 
     /// A sergeant's name: common folk, not the lords' names (S1).
-    string SergeantName() => "Sgt " + rng.Pick(Names.Get().Sergeants.Count > 0 ? Names.Get().Sergeants : Names.Get().Lords);
 }

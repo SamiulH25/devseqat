@@ -100,7 +100,7 @@ public sealed partial class Campaign
     void TakeStudent(Character k)
     {
         var c = Player.Companies.FirstOrDefault(x => x.Id == k.CompanyId);
-        if (c?.Roll.FirstOrDefault(m => !m.Hurt && m.Id != c.Sergeant && !Companions.Any(o => o.Student == m.Id)) is not Soldier m) return;
+        if (c?.Roll.FirstOrDefault(m => !m.Hurt && !Companions.Any(o => o.Student == m.Id)) is not Soldier m) return;
         k.Student = m.Id;
         m.Deed($"Taught by {k.Name}.");
         LogYours($"{k.Name} takes {m.Name} of {c.Name} as his student.");

@@ -75,9 +75,6 @@ sealed partial class Hud
     /// The company under the mouse in command view (for the tooltip).
     public Squad? HoverSquad;
 
-    /// The division you are giving goals to (cards, goal buttons and the goal wheel), or null.
-    public Division? Div;
-
     // Layout, rebuilt every frame.
     readonly List<(Rectangle R, Squad S)> cards = new();
     readonly List<(Rectangle R, Cmd C)> buttons = new();
@@ -131,14 +128,11 @@ sealed partial class Hud
             LayoutFight();
             if (FieldCommand) LayoutFieldCommand();
         }
-        LayoutDivisions();
-        if (Command && Div != null) LayoutGoals();
 
         var items = ShowResult ? (InCampaign ? new[] { MenuItem.Continue } : new[] { MenuItem.NewBattle, MenuItem.BattleSetup, MenuItem.Title })
             : MenuOpen ? (InCampaign ? new[] { MenuItem.Resume, MenuItem.Controls, MenuItem.Settings, MenuItem.Withdraw } : new[] { MenuItem.Resume, MenuItem.Controls, MenuItem.Settings, MenuItem.BattleSetup, MenuItem.NewBattle, MenuItem.Title })
             : Array.Empty<MenuItem>();
         LayoutPlanning(); // the BATTLE PLANNING header (Hud.Planning.cs)
-        LayoutCommand(); // the tray, ADD on the cards, a sergeant's question (Hud.Command.cs)
         int mw = U(220), mh = U(30), top = H / 2 - items.Length * (mh + U(8)) / 2 + U(10);
         if (ShowResult) // side by side along the bottom of the result
             for (int i = 0; i < items.Length; i++) menu.Add((new Rectangle(W / 2 - (items.Length * (mw + U(10)) - U(10)) / 2 + i * (mw + U(10)), ResultBox.Bottom - U(44), mw, mh), items[i]));
@@ -170,7 +164,7 @@ sealed partial class Hud
     /// The mouse is on the interface, not the field.
     public bool Over(Point p) => Command && (topBar.Contains(p) || deck.Contains(p) || player.Contains(p) || minimap.Contains(p) || MapButtonAt(p) != null || selectedCard.Contains(p))
         || FieldCommand && (selectedCard.Contains(p) || compactBar.Contains(p))
-        || AlertAt(p) != null || CardAt(p) != null || ButtonAt(p) != null || DivisionAt(p) != null || GoalAt(p) != null || GoalCloseAt(p) || OverCommand(p)
+        || AlertAt(p) != null || CardAt(p) != null || ButtonAt(p) != null 
         || start.Contains(p) || deployToggle.Contains(p);
 
     // ---------- primitives ----------
@@ -264,14 +258,13 @@ sealed partial class Hud
         SampleStrength();
         SampleFights();
         sb.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
-        SergeantPennants();
         BannerMark();
         if (!Deploying) FightMarks();
         NamedMarks(); // over the fight marks: a named man's tag, on its dark strip, reads over the crossed swords
         VolleyRings(); // a volley marked on you (C13): on the ground, under the panels
         DuelBars();
         if (Command) DrawCommand(); else DrawFight();
-        if (WheelOpen) { if (Div != null) GoalWheel(); else Wheel(); }
+        if (WheelOpen) Wheel();
         else if (CapWheelOpen) CaptainWheel();
         if (B.DownSince >= 0) // the last stand (P6)
         {
@@ -300,7 +293,7 @@ sealed partial class Hud
 
     Rectangle PauseBox => new(W / 2 - U(160), U(46) + Drop + SiegeDrop, U(320), U(B.PendingDirects.Any() ? 50 : 38));
 
-    /// The command view: the field's flags and marks, then the top bar, the minimap and sergeants, and the bottom row
+    /// The command view: the field's flags and marks, then the top bar, the minimap, and the bottom row
     /// (captain, companies, orders). Nothing of the fight view shows here.
     void DrawCommand()
     {
@@ -311,18 +304,13 @@ sealed partial class Hud
         AlertStrip();
         MinimapPanel();
         MapButtons();
-        PostZones();
-        DivisionRings();
-        DivisionMarkers();
         DrawRosterLeft();
         CaptainPlate();
         DrawSelectedCard();
-        Tray();
-        DivisionCards();
-        if (Div != null) GoalPanel(); else OrderDeck();
+        OrderDeck();
         if (GroundView && !ShowResult && !MenuOpen) GroundPanel();
         SpellFan();
-        if (!ShowResult && !MenuOpen) { SquadTooltip(); DivisionTooltip(); GroundHints(); }
+        if (!ShowResult && !MenuOpen) { SquadTooltip(); GroundHints(); }
         DragGhost();
     }
 
@@ -338,7 +326,6 @@ sealed partial class Hud
             DrawRosterLeft();
             DrawSelectedCard();
             DrawCompactOrderBar();
-            if (Div != null) SergeantFieldBadge();
             if (!ShowResult && !MenuOpen) { SquadTooltip(); GroundHints(); }
             DragGhost();
         }
@@ -346,7 +333,6 @@ sealed partial class Hud
         {
             Vitals();
             ArmChips();
-            if (Div != null) SergeantFieldBadge();
             FoeBars();
             MarkedMarks();
             Crosshair();
@@ -607,7 +593,7 @@ sealed partial class Hud
 
     Vector2 WheelPos() => WheelCenter is Point p
         ? new Vector2(Math.Clamp(p.X, U(200), Math.Max(U(200), W - U(200))), Math.Clamp(p.Y, U(170), Math.Max(U(170), H - U(170))))
-        : new Vector2(W / 2f, H / 2f - U(Div == null ? 96 : 0)); // the order ring sits over the captain's head, not on him
+        : new Vector2(W / 2f, H / 2f - U(96)); // the order ring sits over the captain's head, not on him
 
     /// Wheel sectors clockwise from the top.
     public static readonly Cmd[] WheelOrder = { Cmd.Charge, Cmd.Engage, Cmd.Advance, Cmd.FormHere, Cmd.Spacing, Cmd.FallBack, Cmd.FireAtWill, Cmd.Hold, Cmd.Follow };
@@ -687,7 +673,7 @@ sealed partial class Hud
 
         // Shield/diamond silhouette: chamfered iron-dark body tinted by side/company heraldry + pointed bottom tip.
         Color fill = Color.Lerp(Kit.IronDark, baseCol, routed ? 0.22f : 0.48f) * alpha;
-        Color edge = (sel || hover ? Gold : own && s.Division != null && s.Division == Div ? Gold : routed ? Dim : Color.Lerp(baseCol, Kit.Gilt, 0.35f)) * alpha;
+        Color edge = (sel || hover ? Gold : routed ? Dim : Color.Lerp(baseCol, Kit.Gilt, 0.35f)) * alpha;
         if (sel || hover)
         {
             Rect(new Rectangle(badge.X - U(2), badge.Y - U(2), badge.Width + U(4), badge.Height + U(4)), Gold * 0.32f);
@@ -785,10 +771,7 @@ sealed partial class Hud
         if (Ironfield.Fighter.KitLine(t) is { Length: > 0 } kl) lines.Add(("KIT: " + kl, Dim));
         if (Ironfield.Fighter.SkillsLine(t) is { Length: > 0 } sl) lines.Add((sl, Dim));
         if (fights.TryGetValue(s, out var fight)) lines.Insert(3, (FightLine(s, fight), Standing(s, fight).Col));
-        if (s.Company?.Traits is { Length: > 0 } tr) lines.Add(("OFFICER: " + string.Join(", ", tr).ToUpperInvariant(), Gold));
-        // Its sergeant (OF5): what he is doing, or how long until another man steps up.
-        if (s.SgtDoing == SgtTask.Down) lines.Add(($"SERGEANT DOWN: A GRADE WORSE FOR {MathF.Max(0, s.SgtDownAt + Battle.StepUpTime(s) - B.Time):0} S", Bad));
-        else if (Battle.SergeantUp(s)) lines.Add(("SERGEANT: " + (s.SgtDoing == SgtTask.None ? "KEEPING ORDER" : Battle.SergeantText(s.SgtDoing)), Dim));
+        if (s.Company?.Skill is { Length: > 0 } sk ) lines.Add(("NOTABLE: " + Effects.Get("notable_" + sk).Name.ToUpperInvariant(), Gold));
         int w = lines.Max(l => TW(l.Item1, 1)) + U(16), h = lines.Count * U(13) + U(10);
         int tx = Mouse.X < W / 2 && Mouse.X - w - U(16) >= U(8) ? Mouse.X - w - U(16) : Math.Min(Mouse.X + U(18), W - w - U(8));
         var r = new Rectangle(tx, Math.Min(Mouse.Y + U(18), H - h - U(12)), w, h);

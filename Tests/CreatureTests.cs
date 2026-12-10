@@ -22,7 +22,7 @@ public static partial class SelfTest
 
     static void Holdouts()
     {
-        var c = Campaign.New(61);
+        var c = Campaign.New(63);
         var lairs = c.Holdouts.ToList();
         Check(lairs.Count >= 1, "the world starts with goblin holdouts");
         Check(Troops.Get("goblin").Wild && Troops.Get("goblin").Breed == "goblin", "goblins are wild troops");

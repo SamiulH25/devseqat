@@ -20,16 +20,13 @@ public static partial class SelfTest
         for (int i = 0; i < 90; i++) b.Update(1 / 60f);
         Check(!b.DoctrineOn(oath), "a charging company has left it");
 
-        // Blood-debt: the sergeant's death sends them at the killers.
+        // Blood-debt: comrades cut down close together send them at the killers.
         b = Battle.Empty(6);
         var skar = b.AddSquad(0, Troops.Get("valhalla_reavers"), 12, new(0, 0), 6, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 8, new(0, 3), 4, -Vector2.UnitY);
         b.Update(1 / 60f);
-        b.AppointSergeants();
-        var sgt = skar.Sgt!;
-        foe.Units[0].Pos = sgt.Pos + new Vector2(0, 1);
-        b.Kill(sgt, foe.Units[0]);
-        Check(b.DoctrineOn(skar) && skar.Order == Order.Charge && skar.Target == foe, "the sergeant falls and they surge at the killers");
+        foreach (var u in skar.Units.Take(5).ToList()) { foe.Units[0].Pos = u.Pos + new Vector2(0, 1); b.Kill(u, foe.Units[0]); }
+        Check(b.DoctrineOn(skar) && skar.Order == Order.Charge && skar.Target == foe, "comrades fall and they surge at the killers");
 
         // False flight: riders open the distance from a company ordered away from.
         b = Battle.Empty(7);

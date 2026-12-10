@@ -44,21 +44,11 @@ partial class BattleScreen
         battle.Log((selected.Count == 0 ? "All troops" : string.Join(", ", list.Select(s => s.Name))) + ": " + what);
     }
 
-    /// Give one company an order: at once for your retinue (and anyone before the battle starts, snapping its men onto
-    /// their new slots); a company in a division takes it on the next tick, and then follows it instead of its sergeant.
+    /// Give one company an order, at once (before the battle starts its men snap onto their new slots).
     void Send(Squad s, Action<Squad> act)
     {
-        if (deploying)
-        {
-            var oldAnchor = s.Anchor;
-            var oldFront = s.Front;
-            act(s);
-            if (s.Division is { Post: not Post.Front } && (s.Anchor != oldAnchor || s.Front != oldFront)) s.Override = true;
-            battle.SnapSquad(s);
-            return;
-        }
-        if (s.Division == null) act(s);
-        else battle.Direct(s, act);
+        act(s);
+        if (deploying) battle.SnapSquad(s);
     }
 
     /// Shift held as a movement order is given: it is queued after the company's other orders (docs/archive/COMBAT_QOL.md Q3).
@@ -106,31 +96,8 @@ partial class BattleScreen
         Tips.Show("rules", "A standing order holds until you change it. Charge when they close: hold, then charge whoever comes within 25 m.\nFall back when worn: under half strength or shaken, walk out of the fight. Skirmish: bows keep their distance.");
     }
 
-    /// Companies you can pick: your retinue and the companies of your divisions (orders to a division's company take it from its officer).
+    /// Companies you can pick: all of yours.
     IEnumerable<Squad> Selectable => battle.SquadsOf(0).Where(s => !s.AiControlled);
-
-    /// Give a division a post and stance (it lands at once; with the horn plan on, it is kept until the horn).
-    void GiveGoal(Division d, Goal g)
-    {
-        if (hornMode) { battle.SetHornPlan(d, g); host.Audio?.Play(Cue.Order, 0.65f); return; } // kept until the horn (SG2)
-        battle.IssueGoal(d, g);
-        Cue h = g.Stance switch
-        {
-            Stance.Charge or Stance.Advance or Stance.Swing => Cue.HornCharge,
-            Stance.Hold or Stance.Guard or Stance.Wait or Stance.Follow or Stance.Screen => Cue.HornHold,
-            _ => Cue.Order,
-        };
-        host.Audio?.Play(h, 0.65f);
-    }
-
-    /// The right button with an officer picked: his companies take the order directly (each then follows it, not him,
-    /// until he gets new orders).
-    void OrderDivisionCompanies(Division d)
-    {
-        selected.Clear();
-        foreach (var s in d.Squads) if (s.Alive > 0) selected.Add(s);
-        selectedDivision = null;
-    }
 
     void Command(Cmd c)
     {
@@ -297,14 +264,12 @@ partial class BattleScreen
         lastGroup = digit;
         lastGroupAt = realTime;
         selected.Clear();
-        selectedDivision = null;
         foreach (var s in members) selected.Add(s);
     }
 
     /// Select a single division by slot/keybind (Shift adds/toggles; double-tap in command view focuses camera).
     void SelectDivisionKey(Squad sq, int slotIdx, bool add, bool fight)
     {
-        selectedDivision = null;
         if (add)
         {
             if (!selected.Remove(sq)) selected.Add(sq);
@@ -377,21 +342,17 @@ partial class BattleScreen
             var key = i == 9 ? Keys.D0 : Keys.D1 + i;
             if (customHandled.Contains(key) || !Pressed(key)) continue;
             int digit = (i + 1) % 10;
-            if (selectedDivision is { } sd && digit is >= 1 and <= 3) { GiveGoal(sd, new Goal(sd.Post, Goal.StancesOf(sd.Post)[digit - 1])); continue; } // an officer's stances (OF4)
             if (digit > 0 && (ctrl || (!fight && !fieldCommand && groups.ContainsKey(digit)))) { Group(digit, ctrl); continue; } // control groups (Q6)
             if (digit == 0)
             {
                 selected.Clear();
-                selectedDivision = null;
                 if (fight) { Prompt("ALL DIVISIONS LISTEN"); host.Audio?.Play(Cue.Order, 0.4f); }
                 continue;
             }
             if (i < mine.Count && mine[i].CustomBind == null)
                 SelectDivisionKey(mine[i], digit, queueing, fight);
         }
-        if (ctl.Pressed(Act.SelectAll)) { selected.Clear(); selectedDivision = null; }
-        if (ctl.Pressed(Act.NextDivision)) NextDivision();
-        if (ctl.Pressed(Act.Horn)) SoundHorn();
+        if (ctl.Pressed(Act.SelectAll)) { selected.Clear(); }
         if (ctl.Pressed(Act.GroundView)) groundView = !(groundView ?? deploying);
         if (ctl.Pressed(Act.Stakes))
         {
@@ -457,61 +418,6 @@ partial class BattleScreen
         foreach (var s in Targets().Where(s => s.Units[0].Type.Doctrine == Doctrine.FalseFlight))
             if (battle.FeignFlight(s) is string no) why ??= no; else off++;
         if (off == 0 && why != null) battle.Log($"No flight: {why.ToLowerInvariant()}.");
-    }
-
-    /// The goal you pick next is the chosen sergeant's horn plan (docs/archive/SERGEANTS.md SG2).
-    bool hornMode;
-
-    /// Clicks on the command tray, a card's ADD and the horn; true when one was used.
-    bool CommandClick(Point p)
-    {
-        if (hud.HornToggleAt(p)) { hornMode = !hornMode; return true; }
-        if (hud.HornAt(p)) { SoundHorn(); return true; }
-        if (hud.ReserveAt(p) is int ri)
-        {
-            if (battle.CallUp(0, ri, selectedDivision) is string no) battle.Log(no);
-            else host.Audio?.Play(Cue.Order, 0.6f);
-            return true;
-        }
-        if (hud.AddAt(p) is Division to) { MoveTo(to); return true; }
-        if (hud.ToMeAt(p)) { MoveTo(null); return true; }
-        if (hud.AutoFillAt(p))
-        {
-            int n = battle.AutoFill(0);
-            battle.Log(n > 0 ? $"{n} compan{(n == 1 ? "y goes" : "ies go")} to the posts that suit them." : "No company of yours suits a post with room.");
-            if (n > 0) host.Audio?.Play(Cue.Order, 0.6f);
-            return true;
-        }
-        // Companies picked in deployment, and a click on a post zone (not on a company): they go under that officer.
-        if (deploying && selected.Count > 0 && !hud.Over(p) && PickSquad(mouseGround, 0) == null && hud.ZoneAt(mouseGround) is Division zd) { MoveTo(zd); return true; }
-        return false;
-    }
-
-    /// Before the battle: the selected companies go to a sergeant (or to you, when null) as far as there is room.
-    void MoveTo(Division? to)
-    {
-        int moved = 0;
-        string? why = null;
-        foreach (var s in selected.ToList()) { if (battle.Assign(s, to) is string no) why ??= no; else moved++; }
-        if (moved > 0) { battle.Log($"{moved} compan{(moved == 1 ? "y goes" : "ies go")} to {(to == null ? "you" : to.Name)}."); selected.Clear(); }
-        else if (why != null) battle.Log(why);
-        Tips.Show("tray", $"You lead at most {Armies.CommandCap} companies yourself; each officer up to {Armies.DivisionCap}. Drag a card onto a post, or AUTO-FILL.\nThe rest wait off the field: click one on the tray to call it up, to you or to the officer you have picked.");
-    }
-
-    void SoundHorn()
-    {
-        if (deploying) { battle.Log("The horn sounds once the battle has begun."); return; }
-        if (battle.SoundHorn(0) > 0) host.Audio?.Play(Cue.HornCharge, 0.9f);
-    }
-
-    /// Cycle the division you give goals to: none, then each living one in turn, then none again.
-    void NextDivision()
-    {
-        var list = battle.DivisionsOf(0).Where(d => d.Alive > 0).ToList();
-        if (list.Count == 0) { battle.Log("You have no divisions. Make them on the campaign map (V)."); return; }
-        int i = selectedDivision == null ? -1 : list.IndexOf(selectedDivision);
-        selectedDivision = i + 1 < list.Count ? list[i + 1] : null;
-        if (selectedDivision != null) { selected.Clear(); battle.Log($"{selectedDivision.Name}, {Goal.Label(selectedDivision.Post).ToLowerInvariant()}: {selectedDivision.Goal.Describe}"); }
     }
 
     /// Line of the selected squads' combined width, centred on `center`, facing `toward`.

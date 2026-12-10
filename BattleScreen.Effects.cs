@@ -69,7 +69,7 @@ partial class BattleScreen
                 bool bled = !hasBlow || hitBlow.Target.Bled;
                 if (bled && (p.Type.Ammo <= 0 || !p.Charging)) p.Motion?.Bite(p.Swing, fatal); // the blade checks in the flesh
                 bool heavy = hasBlow && (fatal || hitBlow.Amount >= hitBlow.Target.Type.MaxHp * 0.4f || p.Swing == AttackDir.Overhead || text.Contains("LANCE"));
-                bool boss = fatal && (hitBlow.Target.IsLeader || hitBlow.Target.Hero || hitBlow.Target.Type.Huge || hitBlow.Target.Type.Has("boss") || hitBlow.Target.Sergeant);
+                bool boss = fatal && (hitBlow.Target.IsLeader || hitBlow.Target.Hero || hitBlow.Target.Type.Huge || hitBlow.Target.Type.Has("boss"));
                 if (fatal)
                 {
                     bool decap = (hitBlow.Target.DiedSever & Sever.Head) != 0;
@@ -153,7 +153,6 @@ partial class BattleScreen
         {
             if (victim.IsLeader) { killBannerText = victim.Type.Wild ? $"{victim.Type.Name.ToUpperInvariant()} SLAIN!" : "ENEMY CAPTAIN SLAIN!"; killBannerAt = realTime; return; }
             if (victim.Hero) { killBannerText = "CHAMPION FELLED!"; killBannerAt = realTime; return; }
-            if (victim.Sergeant) { killBannerText = "OFFICER DOWN!"; killBannerAt = realTime; return; }
             if (victim.Type.Huge || victim.Type.Has("boss")) { killBannerText = $"{victim.Type.Name.ToUpperInvariant()} SLAIN!"; killBannerAt = realTime; return; }
             if ((victim.DiedSever & Sever.Head) != 0) { killBannerText = "BEHEADED!"; killBannerAt = realTime; return; }
         }

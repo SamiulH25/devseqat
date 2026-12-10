@@ -156,11 +156,6 @@ public sealed class Squad
     /// A reckless charge (Shift with a charge or attack order): while it charges every man runs at the foe on his own,
     /// no line kept, no re-forming on the way (BattleAI.Think, BattleRanks.Close, BattleTactics.Tactics).
     public bool Reckless;
-    /// Its sergeant (BattleSergeants.cs, OF5): the man who keeps its order; what he is doing; when he fell (-1: he stands)
-    /// and the drill it lost with him.
-    public Unit? Sgt;
-    public SgtTask SgtDoing;
-    public float SgtDownAt = -1, SgtPenalty;
     /// How restless the company is (0-1): the mean itch of its men to go in without orders (BattleUrge.cs); shown on its card.
     public float Restless;
     /// When one of its men last loosed an arrow (the AI sends bows that have not shot for a while forward).

@@ -62,10 +62,9 @@ public sealed partial class Campaign
         MigrateGear();
         if (Captain.Hue < 0) Captain.Hue = HueOf(0);
         EnsureBindings();
-        foreach (var d in S.Divisions) d.Goal = Ironfield.Goal.FromName(d.Goal).Name; // old goal names to posts (OF6)
         BindVillages(); // HD3: each village's holder, once (old saves too)
         FillNatures();
-        SergeantsRejoin();
+        FillSkills();
         EnsurePaths();
         SyncOrders();
         MigrateSkills();
@@ -594,7 +593,7 @@ public sealed partial class Campaign
                     }
                     // Daily drill: per fit man, into each pool (Old Hands drill harder).
                     if (!Outlaw(p) && st.Men > 0)
-                        st.AddXp(st.Men * ((town ? B.DrillTown : B.DrillCamp) + (c.Traits.Contains("Drillmaster") ? 1 : 0)) * Honours.Of(c).DrillMul
+                        st.AddXp(st.Men * ((town ? B.DrillTown : B.DrillCamp)) * Honours.Of(c).DrillMul
                             * (p == Player ? (HasCompanion("Drillmaster") ? 1.25f : 1) * (1 + Gift("drill")) * (1 + Skill("Training") / 100f) * (Has("Academy") ? 1.75f : 1) * B.PlayerXpRate : 1));
                     if (p == Player) Practise("Training", 0.08f);
                 }

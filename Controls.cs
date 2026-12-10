@@ -20,7 +20,7 @@ public enum Act
     // campaign map
     PartyScreen, Speed1, Speed2, Speed3, FollowParty, QuickSave, QuickLoad,
     // battle (later additions)
-    Formation, Bash, SwapWeapon, NextDivision, GroundView, Stakes,
+    Formation, Bash, SwapWeapon, GroundView, Stakes,
     // the captain's aura and forms (docs/archive/KNIGHT_ORDERS.md)
     AuraBlade,
     // magic for the player (docs/archive/MAGIC_AURA.md)
@@ -28,9 +28,7 @@ public enum Act
     // battle quality of life (docs/archive/COMBAT_QOL.md)
     Merge, Slower, Faster, Relieve, SplitCompany, StandingOrder, Skirmish,
     // campaign map panels (later additions)
-    LordsScreen, SkillsScreen, RealmScreen, DivisionsScreen, AtlasScreen, SiegeScreen, InventoryScreen, QuestsScreen, CampScreen, LegendScreen,
-    // sergeants (docs/archive/SERGEANTS.md)
-    Horn,
+    LordsScreen, SkillsScreen, RealmScreen, AtlasScreen, SiegeScreen, InventoryScreen, QuestsScreen, CampScreen, LegendScreen,
     // the captain's own ring (hold; a tap couches the lance when it shares the couch key)
     CaptainWheel,
     // directional combat rework (CR1-CR2): soft lock-on, sidestep dodge, camera view toggle
@@ -112,7 +110,7 @@ public sealed class Controls
     public bool InvertY;
     public readonly List<string> Problems = new();
     /// Actions that once were and are gone (an old controls.json may still bind them): skipped without a complaint.
-    static readonly HashSet<string> Retired = new(StringComparer.OrdinalIgnoreCase) { "AnswerA", "AnswerB" };
+    static readonly HashSet<string> Retired = new(StringComparer.OrdinalIgnoreCase) { "AnswerA", "AnswerB", "NextDivision", "Horn", "DivisionsScreen" };
 
     KeyboardState kb, pkb;
     MouseState ms, pms;
@@ -133,15 +131,15 @@ public sealed class Controls
         [Act.PartyScreen] = new[] { "P" }, [Act.Speed1] = new[] { "1" }, [Act.Speed2] = new[] { "2" }, [Act.Speed3] = new[] { "3" },
         [Act.FollowParty] = new[] { "F" }, [Act.QuickSave] = new[] { "F5" }, [Act.QuickLoad] = new[] { "F9" },
         [Act.Formation] = new[] { "J" }, [Act.Bash] = new[] { "G", "MB4" }, [Act.SwapWeapon] = new[] { "Q" },
-        [Act.NextDivision] = new[] { "Y" }, [Act.GroundView] = new[] { "M" }, [Act.Stakes] = new[] { "K" },
+        [Act.GroundView] = new[] { "M" }, [Act.Stakes] = new[] { "K" },
         [Act.AuraBlade] = new[] { "ALT" }, [Act.Relic] = new[] { "BACKSPACE" },
         [Act.Cast] = new[] { "P" }, [Act.Merge] = new[] { "," }, [Act.Slower] = new[] { "[" }, [Act.Faster] = new[] { "]" },
         [Act.Relieve] = new[] { "." }, [Act.SplitCompany] = new[] { "/" }, [Act.StandingOrder] = new[] { "=" }, [Act.Skirmish] = new[] { "N" },
-        [Act.Horn] = new[] { "TILDE" }, [Act.CaptainWheel] = new[] { "Z" },
+        [Act.CaptainWheel] = new[] { "Z" },
         [Act.Dodge] = new[] { "Space" }, [Act.CameraView] = new[] { "V", "F4" },
         [Act.FieldCommand] = new[] { "CTRL" }, [Act.InfoMode] = new[] { "ALT" },
         [Act.LordsScreen] = new[] { "L" }, [Act.SkillsScreen] = new[] { "K" }, [Act.RealmScreen] = new[] { "R" },
-        [Act.DivisionsScreen] = new[] { "V" }, [Act.AtlasScreen] = new[] { "M" }, [Act.SiegeScreen] = new[] { "B" },
+        [Act.AtlasScreen] = new[] { "M" }, [Act.SiegeScreen] = new[] { "B" },
         [Act.InventoryScreen] = new[] { "I" }, [Act.QuestsScreen] = new[] { "J" }, [Act.CampScreen] = new[] { "C" }, [Act.LegendScreen] = new[] { "G" },
     };
 
@@ -158,15 +156,15 @@ public sealed class Controls
         [Act.PartyScreen] = "PARTY SCREEN (MAP)", [Act.Speed1] = "SPEED X1 (MAP)", [Act.Speed2] = "SPEED X3 (MAP)", [Act.Speed3] = "SPEED X8 (MAP)",
         [Act.FollowParty] = "FOLLOW YOUR PARTY (MAP)", [Act.QuickSave] = "QUICK SAVE", [Act.QuickLoad] = "QUICK LOAD",
         [Act.Formation] = "CYCLE FORMATION", [Act.Bash] = "SHIELD BASH / KICK", [Act.SwapWeapon] = "SWAP WEAPON",
-        [Act.NextDivision] = "CYCLE OFFICER", [Act.GroundView] = "GROUND MAP", [Act.Stakes] = "PLANT STAKES (LONGBOWMEN)",
+        [Act.GroundView] = "GROUND MAP", [Act.Stakes] = "PLANT STAKES (LONGBOWMEN)",
         [Act.AuraBlade] = "VALOUR BLADE (HOLD)", [Act.Relic] = "RAISE THE RELIC (ONCE A BATTLE)",
         [Act.Cast] = "CAST (CASTERS, COMMAND VIEW)", [Act.Merge] = "FOLD SELECTED INTO THE FULLEST",
         [Act.Slower] = "BATTLE SLOWER", [Act.Faster] = "BATTLE FASTER", [Act.Relieve] = "RELIEVE (FRESH TAKES THE TIRED'S PLACE)", [Act.Skirmish] = "ARCHERS SKIRMISH (GIVE GROUND, SHOOT)", [Act.SplitCompany] = "SPLIT A COMPANY IN TWO", [Act.StandingOrder] = "STANDING ORDER (CYCLE)",
-        [Act.Horn] = "SOUND THE HORN (OFFICERS' PLANS)", [Act.CaptainWheel] = "CAPTAIN'S RING (HOLD)",
+        [Act.CaptainWheel] = "CAPTAIN'S RING (HOLD)",
         [Act.Dodge] = "SIDESTEP / DODGE (ON FOOT)", [Act.CameraView] = "FIRST / THIRD PERSON (FIELD)",
         [Act.FieldCommand] = "COMMAND MODE (FIELD)", [Act.InfoMode] = "INFO MODE (HOLD)",
         [Act.LordsScreen] = "LORDS AND COMPANIONS (MAP)", [Act.SkillsScreen] = "THE CAPTAIN (MAP)", [Act.RealmScreen] = "THE REALMS (MAP)",
-        [Act.DivisionsScreen] = "DIVISIONS (MAP)", [Act.AtlasScreen] = "REALM MAP (MAP)", [Act.SiegeScreen] = "YOUR SIEGE (MAP)", [Act.InventoryScreen] = "KIT AND BAGGAGE (MAP)", [Act.QuestsScreen] = "QUESTS (MAP)", [Act.CampScreen] = "THE CAMP (MAP)", [Act.LegendScreen] = "YOUR LEGEND (MAP)",
+        [Act.AtlasScreen] = "REALM MAP (MAP)", [Act.SiegeScreen] = "YOUR SIEGE (MAP)", [Act.InventoryScreen] = "KIT AND BAGGAGE (MAP)", [Act.QuestsScreen] = "QUESTS (MAP)", [Act.CampScreen] = "THE CAMP (MAP)", [Act.LegendScreen] = "YOUR LEGEND (MAP)",
     };
 
     public Controls()
@@ -246,7 +244,7 @@ public sealed class Controls
         var v = new Bind(Keys.V, null);
         if (Binds[Act.CameraView] is not [{ Key: Keys.F4 }]) return;
         foreach (var a in Enum.GetValues<Act>())
-            if (a is not (Act.Spacing or Act.DivisionsScreen) && Binds.TryGetValue(a, out var l) && l.Contains(v)) return;
+            if (a != Act.Spacing && Binds.TryGetValue(a, out var l) && l.Contains(v)) return;
         Binds[Act.CameraView].Insert(0, v);
     }
 

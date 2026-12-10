@@ -271,22 +271,4 @@ public static partial class SelfTest
         Check(c.DrinkTo(a) != null, "once in a while");
     }
 
-    /// A sergeant from the ranks keeps his place: a save from before puts him back, and his post goes with him when he falls.
-    static void SergeantKeepsPlace()
-    {
-        var c = Campaign.New(65);
-        var co = c.Player.Companies[0];
-        var m = new Soldier { Id = 990001, Name = "Hob the Test", Troop = co.Troop, Battles = 5, Nature = "Steady" };
-        int men = co.Men;
-        co.OldSergeant = m; co.Officer = "Sgt Hob the Test";
-        c.SergeantsRejoin();
-        Check(co.OfficerMan == m && co.Roll.Contains(m) && co.Men == men + 1 && co.OldSergeant == null, "an old save's sergeant rejoins his company");
-        var army = Rules.Army("you", new[] { c.Player });
-        var b = new Battle(5, army, new ArmySpec("foe", 1, new List<Company> { new("brevon_fyrd", 12, "infantry") }));
-        b.AppointSergeants();
-        var sq = b.Squads.First(s => s.Team == 0 && s.Sgt?.SoldierId == m.Id);
-        Check(sq.Units.IndexOf(sq.Sgt!) > sq.Units.Count / 2, "and fights as its sergeant from the rear of it");
-        c.Lose(co, m, "fell", "the Test");
-        Check(co.Officer == "" && co.Sergeant == 0 && m.Deeds.Any(d => d.Contains("as sergeant")) && c.OnTheStoneMen.Contains(m), "when he falls the post is empty and his name is on the stone");
-    }
 }

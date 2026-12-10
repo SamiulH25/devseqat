@@ -42,14 +42,12 @@ public partial class Battle
             bool banner = c.Named?.Any(m => m.Banner) == true;
             if (named > 0) d += MathF.Min(0.06f, named * 0.015f);
             if (banner) d += 0.04f;
-            if (c.HasSergeant) d += 0.03f;
-            if (!c.HasSergeant && named == 0 && c.Hero.Length == 0) d -= 0.03f; // raw unled companies are more brittle (PF3)
         }
         return Math.Clamp(d, 0, 1);
     }
 
     /// The drill a campaign company takes into battle, as DrillOf(Squad, Company) will make it: its fit men's (by count),
-    /// cohesion, officer, named veterans and companion (for the muster roll).
+    /// cohesion, named veterans and companion (for the muster roll).
     public static float DrillOf(CompanyRecord c)
     {
         float sum = 0;
@@ -62,11 +60,8 @@ public partial class Battle
         if (c.Hero.Length > 0) d += 0.05f;
         int named = c.Roll.Count(m => !m.Hurt);
         bool banner = c.Roll.Any(m => !m.Hurt && Campaign.OfBanner(m));
-        bool sgt = c.Officer != "";
         if (named > 0) d += MathF.Min(0.06f, named * 0.015f);
         if (banner) d += 0.04f;
-        if (sgt) d += 0.03f;
-        if (!sgt && named == 0 && c.Hero.Length == 0) d -= 0.03f;
         return Math.Clamp(d, 0, 1);
     }
 
@@ -104,7 +99,6 @@ public partial class Battle
         f -= MathF.Min(0.1f, routing * 0.02f) * dt;
         float rate = contact ? GradeOf(s.Drill) >= Grade.Veteran ? s.Drill * 0.05f : 0 : s.Drill * 0.25f;
         if (rate > 0 && Steadied(s)) rate *= 1.5f;
-        if (rate > 0 && SergeantUp(s)) rate *= 1.25f; // its sergeant dresses the ranks
         f += rate * dt;
         float ground = Terrain.GroundDefAt(s.Anchor).Order;
         if (ground < 0.6f && f > ground) f = MathF.Max(ground, f - 0.2f * dt); // woods and water break up any ranks

@@ -197,9 +197,13 @@ sealed class QuickBattleScreen
         // Bottom controls pinned to the bottom of the column.
         int by = inner.Bottom - U(side == 0 ? 96 : 62);
         ui.Divider(x, by, w, Kit.Gilt * 0.45f); by += U(8);
-        s.Divisions = Toggle(x, by, w, "SERGEANT DIVISIONS", s.Divisions, block); by += U(22);
-        if (s.Divisions) { s.OfficerSkill = NumStepper(x, by, w, "OFFICER SKILL", s.OfficerSkill, 1, 9, 1, block); by += U(22); }
-        else by += U(22);
+        if (side == 1 || C.AutoPlayer) // an AI side fights in wings; you lead every company of yours
+        {
+            s.Divisions = Toggle(x, by, w, "AI WINGS", s.Divisions, block); by += U(22);
+            if (s.Divisions) s.OfficerSkill = NumStepper(x, by, w, "WING SKILL", s.OfficerSkill, 1, 9, 1, block);
+            by += U(22);
+        }
+        else by += U(44);
 
         if (side == 0)
         {

@@ -59,7 +59,7 @@ public static partial class SelfTest
         var m = new Soldier { Id = 77, Nature = "Grim", People = "northern_fjord", Troop = "brevon_fyrd" };
         var ranks = VoiceProfile.ForSoldier(77, "northern_fjord", "Grim");
         Check(VoiceProfile.ForCharacter(new Character { Id = 9, Kind = "companion", Culture = "azure", Manner = "Merry", Calling = "Lance", Ranks = m }) == ranks, "a companion keeps the voice he had in the ranks");
-        Company Co(bool sergeant) => new("brevon_fyrd", 12, "infantry", 1, "Test", Named: new[] { new NamedSpec(77, "brevon_fyrd", "Wat", Nature: "Grim", Sergeant: sergeant, People: "northern_fjord") });
+        Company Co(bool sergeant) => new("brevon_fyrd", 12, "infantry", 1, "Test", Named: new[] { new NamedSpec(77, "brevon_fyrd", "Wat", Nature: "Grim", Battles: sergeant ? 20 : 0, People: "northern_fjord") });
         foreach (bool sgt in new[] { false, true })
         {
             var b = new Battle(5, new ArmySpec("mine", 0, new List<Company> { Co(sgt) }), new ArmySpec("theirs", 0, new List<Company> { new("goblin", 8, "infantry", 2) }), new BattleOptions());

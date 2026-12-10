@@ -306,28 +306,6 @@ public static partial class SelfTest
         men[3].Battles = 2; // not a candidate: he stays for the pension
         men[0].Battles = 9;
 
-        // The sergeant: the senior rises, and you may choose another for a day; his nature becomes a trait.
-        co.Officer = ""; co.Traits.Clear();
-        int menBefore = co.Men;
-        co.Officer = c.RiseToSergeant(co, "Sgt Drawn");
-        Check(co.OfficerMan == men[0] && c.SergeantChoice(co).Count >= 2, "the senior man rises and others may be chosen");
-        var other = c.SergeantChoice(co)[1];
-        other.Nature = "Bold";
-        Check(c.CannotChooseSergeant(co, men[3]) == null || c.SergeantChoice(co).Contains(men[3]) == false, "only the candidates may be chosen");
-        Check(c.ChooseSergeant(co, other) == null && co.OfficerMan == other && co.Roll.Contains(men[0]) && co.Roll.Contains(other), "you choose another sergeant; the risen man goes back to the ranks");
-        Check(co.Men == menBefore && co.Officer.Contains(other.Name), "the sergeant keeps his place in the ranks");
-        Check(co.Traits.Contains("Hothead"), "a Bold sergeant makes the company Hothead");
-        Check(c.SergeantChoice(co).Count == 0, "the choice is made once");
-        // Unanswered: after the day the risen man keeps it.
-        var co2 = c.Player.Companies.First(k => k != co && k.Men >= 4);
-        co2.Roll.Clear();
-        var a = c.NameMan(co2, "Held.")!; var b = c.NameMan(co2, "Held.")!;
-        a.Battles = 6; b.Battles = 5; co2.Officer = "";
-        co2.Officer = c.RiseToSergeant(co2, "Sgt Drawn");
-        Check(c.SergeantChoice(co2).Count == 2, "a choice opens for the second company");
-        c.S.Hours += 24 * (Campaign.SergeantPickDays + 1);
-        Check(c.SergeantChoice(co2).Count == 0 && co2.OfficerMan == a, "unanswered, the risen man keeps the post");
-
         // Mention a man: only after a won battle, once a battle; three make him of the banner.
         var hero = co.Roll.First(m => m == men[0]); // back in the ranks
         Check(c.CannotMention(hero) == "ONLY AFTER A WON BATTLE", "no mention without a won battle");
@@ -524,19 +502,10 @@ public static partial class SelfTest
         var plainU = sq.Units.First(u => u.SoldierId == 0 && u.Type.Id == vet.Troop);
         Check(namedU.Armed && namedU.VeteranBonus >= 0.199f, $"named veteran carries Armed and VeteranBonus ({namedU.VeteranBonus:0.00})");
         Check(namedU.Hp > plainU.Hp * 1.25f, $"armed banner veteran spawns with higher HP ({namedU.Hp:0.0} vs {plainU.Hp:0.0})");
-        // Drill: raw unled company is lower than a company with a sergeant & banner veteran, and muster matches battle.
+        // Drill: a company of raw men is lower than one with a banner veteran, and muster matches battle.
         float vetDrill = Battle.DrillOf(co);
         Check(MathF.Abs(vetDrill - sq.Drill) < 0.001f, $"muster drill ({vetDrill:0.00}) matches battle squad drill ({sq.Drill:0.00})");
         var rawCo = new CompanyRecord { Id = 999, Name = "Raw", Stacks = new() { new TroopStack { Troop = co.Troop, Men = co.Men } } };
-        Check(vetDrill > Battle.DrillOf(rawCo) + 0.05f, $"named/banner company has higher drill than raw unled company ({vetDrill:0.00} vs {Battle.DrillOf(rawCo):0.00})");
-        // Distinguished division (banner sergeant or companion) raises wing drill and speeds reaction.
-        co.Officer = "Sgt Hal";
-        co.OfficerMan = vet;
-        Check(c.MakeDivision(-1, co.Id) == null, "banner sergeant can lead a division");
-        var divRec = c.Divisions.First();
-        Check(c.IsDistinguished(divRec) && c.CommandOf(divRec) >= 3, "banner sergeant division is distinguished with higher command");
-        var plainDiv = new Division(0, 0, "Plain", Temper.Steady, 4, new Goal(Post.Front, Stance.Hold)) { Leader = plainU };
-        var distDiv = new Division(0, 1, "Dist", Temper.Steady, 4, new Goal(Post.Front, Stance.Hold)) { Leader = namedU, Distinguished = true };
-        Check(Battle.Reaction(distDiv) < Battle.Reaction(plainDiv), "distinguished division reacts faster");
+        Check(vetDrill > Battle.DrillOf(rawCo) + 0.05f, $"named/banner company has higher drill than raw company ({vetDrill:0.00} vs {Battle.DrillOf(rawCo):0.00})");
     }
 }

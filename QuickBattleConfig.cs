@@ -104,7 +104,7 @@ public sealed class QuickBattleConfig
     public static readonly string[] PresetNames =
     {
         "AI ARENA", "OPEN FIELD", "VILLAGE", "RIVER", "TOWN SIEGE", "CASTLE SIEGE",
-        "GREAT CASTLE", "SERGEANTS", "CAVALRY", "ARCANA", "MONSTERS", "DUEL",
+        "GREAT CASTLE", "WINGS", "CAVALRY", "ARCANA", "MONSTERS", "DUEL",
     };
 
     public static QuickBattleConfig FromPreset(string name, int seed = 777)
@@ -143,7 +143,7 @@ public sealed class QuickBattleConfig
                 c.Player.Faction = 0; c.Enemy.Faction = 6; c.Player.Men = 370; c.Enemy.Men = 230;
                 c.Player.Divisions = true; c.Enemy.Divisions = true;
                 break;
-            case "SERGEANTS":
+            case "WINGS":
                 c.Ground = "Meadow"; c.Layout = FieldLayout.Ridge;
                 c.Player.Faction = 0; c.Enemy.Faction = 1;
                 c.Player.Men = 340; c.Enemy.Men = 340; c.Player.Tier = 3; c.Enemy.Tier = 3;
@@ -402,9 +402,9 @@ public sealed class QuickBattleConfig
             comps.Add(new Company(troop, Math.Clamp(count, 1, 2000), Rules.TroopRole(troop), team * 1000 + id++));
 
         var spec = new ArmySpec(FactionName(side.Faction), side.Tier, comps);
-        if (!side.Divisions) return spec;
+        if (!side.Divisions || team == 0 && !AutoPlayer) return spec;
 
-        // If large enough, use standard Armies.Divide; otherwise force a clean division split so sergeants can be tested at any size.
+        // If large enough, use standard Armies.Divide; otherwise force a clean division split so wings can be tried at any size.
         var divided = Armies.Divide(spec);
         if (divided.Divisions is { Count: > 0 })
         {
@@ -531,7 +531,6 @@ public sealed class QuickBattleConfig
             PlayerMount = pMount,
             PlayerWounded = pureAi,
             Leaderless = pureAi,
-            NoCommandCap = pureAi || Player.Custom || Enemy.Custom,
             FullFidelity = pureAi && totalMen <= 400,
             NoRout = NoRout,
             StartDistance = StartDistance,

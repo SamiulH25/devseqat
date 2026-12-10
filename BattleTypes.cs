@@ -17,6 +17,8 @@ public sealed class BattleOptions
     public float AuraRadius = 12, RallyBonus = 25, RallyCooldown = 12;
     /// Effects on every company of your side for the whole battle (campaign buffs: a shrine's blessing, a feast, hunger; A5).
     public string[] Standing = Array.Empty<string>();
+    /// How strongly the captain's presence tells on his whole army (0: no captain of yours in it).
+    public float Presence;
     /// Your Arms skill (0-100; a new captain has 15): quicker blows, a wider parry window, less stamina a swing (P2).
     public float Arms = 15;
     /// Your Riding and Bowcraft skills (P3; a new captain has 5) and the perks you hold that act in battle.
@@ -65,8 +67,6 @@ public sealed class BattleOptions
     public bool NoRout;
     /// Optional initial front-line separation in metres (0 = default layout; dev/arena testing).
     public float StartDistance;
-    /// Bypass the captain's CommandCap reserve hold-back so every company deploys on-field (dev/arena testing).
-    public bool NoCommandCap;
     /// Run full per-tick angular sweeps and DuelThink AI for all melee fighters (deterministic; used in AI Arena skirmishes).
     public bool FullFidelity;
     /// Your companies get to see the enemy during deployment (Outriders or the Tactician perk).

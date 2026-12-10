@@ -85,19 +85,18 @@ sealed partial class Hud
 
     void LayoutDeck()
     {
-        // Bottom left: the captain's plate (the tray of reserves sits on it, Hud.Command.cs).
+        // Bottom left: the captain's plate.
         int ph = U(100);
         player = new Rectangle(U(10), H - ph - U(10), U(214), ph);
         captainBtn = new Rectangle(player.X + U(6), player.Y + U(6), U(54), ph - U(12));
         if (B.Player.Active && !Deploying) modeBtn = new Rectangle(captainBtn.Right + U(8), player.Bottom - U(28), player.Right - captainBtn.Right - U(14), U(22));
 
-        // Bottom right: the order deck, or the chosen sergeant's goals (Hud.Divisions.cs).
-        if (Div == null) LayoutOrders();
+        // Bottom right: the order deck.
+        LayoutOrders();
         selectedCard = Rectangle.Empty; cardBtns.Clear();
 
         // Bottom middle: the company cards, between the captain and the orders.
-        int tab = !Deploying && (B.ReservesOf(0).Count > 0 || B.CallUpsOf(0).Any() || B.DivisionsOf(0).Any(d => d.Horn != null)) ? U(TabWidth + 4) : 0;
-        LayoutRosterDock(player.Right + U(10), (deck.IsEmpty ? W - U(240) : deck.X) - U(10) - tab, H - U(10));
+        LayoutRosterDock(player.Right + U(10), (deck.IsEmpty ? W - U(240) : deck.X) - U(10), H - U(10));
 
         // Top centre: one plate with pause/speeds (in battle) or phase tag (in deployment), heraldic shields + balance tug bar, and clock.
         int leftWing = Deploying ? U(74) : U(96), rightWing = U(74);
@@ -468,11 +467,10 @@ sealed partial class Hud
             int bw = idx >= 10 ? U(18) : U(13);
             Rect(new Rectangle(r.X + U(3), r.Y + U(3), bw, U(13)), sel ? Gold : Color.Black * 0.75f);
             Text($"{idx}", r.X + U(5), r.Y + U(6), sel ? Kit.IronDark : Color.White, 1);
-            // A plate across the portrait's foot: the men's itch to go in (RST, BattleUrge.cs), else what its sergeant is doing (OF5).
+            // A plate across the portrait's foot: the men's itch to go in (RST, BattleUrge.cs), or its doctrine.
             if (s.Restless > 0.15f) Rect(new Rectangle(r.X + U(3), r.Y + U(46), (int)((r.Width - U(6)) * Math.Min(1, s.Restless / 0.75f)), U(3)), s.Restless > 0.5f ? Bad : Orange);
             var (plate, pc) = B.DoctrineOn(s) && active > 0 ? (Battle.DoctrineText(s.Units[0].Type.Doctrine).Tag, Gold) // its doctrine at work
-                : s.Restless > 0.3f ? ("RESTLESS", Orange) // never red: red is NO SERGEANT
-                : s.SgtDoing != SgtTask.None && active > 0 ? (Battle.SergeantTag(s.SgtDoing), s.SgtDoing == SgtTask.Down ? new Color(255, 106, 85) : s.SgtDoing == SgtTask.Rallying ? Warn : s.SgtDoing == SgtTask.Reforming ? Orange : Style.Text)
+                : s.Restless > 0.3f ? ("RESTLESS", Orange)
                 : ("", Color.White);
             if (plate != "")
             {

@@ -8,7 +8,7 @@ namespace Ironfield;
 /// puppets, and the campaign interface (map HUD plus encounter, settlement, party, upgrade, results and menu panels).
 sealed partial class MapScreen
 {
-    enum PanelKind { None, Encounter, Settlement, Party, Upgrade, Results, Menu, GameOver, Siege, Characters, Skills, Realm, Beat, Event, Divisions, Atlas, Roll, Help, Talk, Inventory, Quests, Saves, Camp, Fallen, Legend, Monument, SiteActivity }
+    enum PanelKind { None, Encounter, Settlement, Party, Upgrade, Results, Menu, GameOver, Siege, Characters, Skills, Realm, Beat, Event, Atlas, Roll, Help, Talk, Inventory, Quests, Saves, Camp, Fallen, Legend, Monument, SiteActivity }
 
     public Campaign C = null!;
     public Action<BattleSetup>? OnBattle;
@@ -271,7 +271,7 @@ sealed partial class MapScreen
             if (C.Encounter != null)
             {
                 panel = PanelKind.Encounter; note = ""; encFightAlone = false;
-                Tips.Show("encounter", "An encounter. ATTACK to fight the battle yourself, AUTO-RESOLVE to let your sergeants do it,\nRETREAT to escape (a rearguard pays), or pay brigands to go away.");
+                Tips.Show("encounter", "An encounter. ATTACK to fight the battle yourself, AUTO-RESOLVE to let your men do it,\nRETREAT to escape (a rearguard pays), or pay brigands to go away.");
             }
             else if (C.Arrived is Settlement s)
             {
@@ -306,7 +306,7 @@ sealed partial class MapScreen
         else if (panel == PanelKind.Camp && campMan != null && ctl.Pressed(Act.Menu)) campMan = null; // from a man's page back to the fires
         else if (panel == PanelKind.Fallen && ctl.Pressed(Act.Menu)) panel = bookFrom; // the book closes where it was opened
         else if (panel == PanelKind.Legend && ctl.Pressed(Act.Menu)) { sealConfirm = false; panel = CameFrom(PanelKind.Legend); }
-        else if (renaming == null && ctl.Pressed(Act.Menu) && panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Upgrade or PanelKind.Siege or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm or PanelKind.Divisions or PanelKind.Atlas or PanelKind.Roll or PanelKind.Quests or PanelKind.Camp)
+        else if (renaming == null && ctl.Pressed(Act.Menu) && panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Upgrade or PanelKind.Siege or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm or PanelKind.Atlas or PanelKind.Roll or PanelKind.Quests or PanelKind.Camp)
             panel = panel is PanelKind.Upgrade or PanelKind.Roll ? PanelKind.Party : panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Siege ? PanelKind.None : CameFrom(panel);
         if (campChar != null && panel is not (PanelKind.Camp or PanelKind.Characters)) CloseCompanion(); // a screen key took you elsewhere
         if (panel != PanelKind.Camp) memorialOpen = false;
@@ -332,7 +332,7 @@ sealed partial class MapScreen
     static readonly (Act Key, PanelKind Panel)[] Screens =
     {
         (Act.PartyScreen, PanelKind.Party), (Act.LordsScreen, PanelKind.Characters), (Act.SkillsScreen, PanelKind.Skills),
-        (Act.RealmScreen, PanelKind.Realm), (Act.DivisionsScreen, PanelKind.Divisions), (Act.AtlasScreen, PanelKind.Atlas), (Act.InventoryScreen, PanelKind.Inventory),
+        (Act.RealmScreen, PanelKind.Realm), (Act.AtlasScreen, PanelKind.Atlas), (Act.InventoryScreen, PanelKind.Inventory),
         (Act.QuestsScreen, PanelKind.Quests), (Act.CampScreen, PanelKind.Camp), (Act.LegendScreen, PanelKind.Legend),
     };
     /// The screen the current one was opened from (the map or the party screen), where BACK and its key return.
@@ -340,9 +340,9 @@ sealed partial class MapScreen
 
     /// Panels you can leave for another screen without losing a choice (no encounter, town, event or report open).
     bool Browsing => panel is PanelKind.None or PanelKind.Party or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm
-        or PanelKind.Divisions or PanelKind.Atlas or PanelKind.Roll or PanelKind.Inventory or PanelKind.Quests or PanelKind.Camp or PanelKind.Legend;
+        or PanelKind.Atlas or PanelKind.Roll or PanelKind.Inventory or PanelKind.Quests or PanelKind.Camp or PanelKind.Legend;
 
-    /// One-time tips for the systems a campaign reaches later: named men, divisions, sites, duels, gear, fiefs, fame, retiring.
+    /// One-time tips for the systems a campaign reaches later: named men, notables, sites, duels, gear, fiefs, fame, retiring.
     void LaterTips()
     {
         string party = ctl.First(Act.PartyScreen);
@@ -350,8 +350,8 @@ sealed partial class MapScreen
             Tips.Show("roll", $"Some of your men have earned names. Each company keeps a roll of them: open your company ({party})\nand click ROLL on a card. Named men are hard to kill, and the company remembers the ones it loses.");
         if (C.S.Fallen.Count > 0)
             Tips.Show("fallen", "A named man has fallen. His company's roll keeps him among THE FALLEN,\nand his loss costs the company a little cohesion. Burying him well steadies the men.");
-        if (C.S.Divisions.Count == 0 && C.Companions.Any())
-            Tips.Show("divisions", $"A companion can lead a division: companies that follow his goal in battle, not your orders.\nOpen DIVISIONS ({ctl.First(Act.DivisionsScreen)}) to make one and give him companies.");
+        if (C.Notables.Any(n => C.PostOf(n) == null))
+            Tips.Show("notables", $"Your named men have skills. Open your company ({party}), pick a company and click a man's face\nunder NOTABLE: that company fights with his skill. One man a company.");
         if (C.S.SitesSeen.Count > 0)
             Tips.Show("site", "A place of note is near (the marks on the map): ruins, shrines, old battlefields, mines, hermits.\nRide to one to see what is there. Some help you, some cost you.");
         if (panel == PanelKind.Encounter && C.Encounter is Party foe && C.CannotChallenge(foe) == null)
@@ -1438,7 +1438,6 @@ sealed partial class MapScreen
             case string shop when shop.StartsWith("banner-"): StageWorkshop(shop[7..]); break;
             case "memorial": panel = PanelKind.Camp; campChar = null; memorialOpen = true; memorialPick = 0; break;
             case "memorial2": memorialPick = 1; break;
-            case "divisions": panel = PanelKind.Divisions; note = ""; break;
             case "quests": C.StageQuests(); panel = PanelKind.Quests; note = ""; break;
             case "questmap": // the pinned quest in the HUD's corner and its marker on the map
                 panel = PanelKind.None; follow = false; zoom = 120; pitch = 0.85f; questMark = null; spotMark = null;

@@ -69,7 +69,7 @@
 - Headless self-test in `Tests/BattleTests.cs`:
   - `DeployBounds` clamps out-of-zone positions consistently and `DeploymentMemory` still passes.
 - Visual verification (`SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null`, High quality):
-  - Capture `IRONFIELD_SHOTS` deployment frame (`IRONFIELD_SHOTS_FROM=sergeants` or deployment stage) and verify:
+  - Capture `IRONFIELD_SHOTS` deployment frame (`IRONFIELD_SHOTS_FROM=planning` or deployment stage) and verify:
     - Glowing terrain-hugging deployment line clearly visible across hills.
     - Clean `BATTLE PLANNING` header + `START BATTLE` button, zero text overflow in `overflow.txt`.
     - Left roster + world badges + formation footprints readable at 1280×720.

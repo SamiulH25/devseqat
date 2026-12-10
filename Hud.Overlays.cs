@@ -200,7 +200,6 @@ sealed partial class Hud
                 ("SELECT SQUAD / BOX", "LMB / DRAG"), ("ADD TO SELECTION", Ctl.Name(Act.AddToSelection)), ("MOVE (KEEP WIDTH)", "RMB"),
                 ("DRAW FORMATION LINE", "RMB DRAG"), ("ATTACK ENEMY SQUAD", "RMB ON ENEMY"), ("RECKLESS CHARGE", $"{Ctl.Name(Act.AddToSelection)} + CHARGE"),
                 ("QUEUE A MOVE AFTER THE LAST", $"{Ctl.Name(Act.AddToSelection)} + RMB"),
-                ("OFFICER / HIS STANCE", "CARD / 1-3"), ("PUT COMPANIES ON A POST", "DRAG CARD TO POST"), ("ORDER HIS COMPANIES", "RMB / BACK"),
                 ("PAN", $"{move} / SCREEN EDGES"), ("ROTATE", "MMB DRAG / TURN BUTTONS"), ("ZOOM", "WHEEL"), ("JUMP CAMERA", "CLICK MINIMAP"),
                 ("FIND / BE THE CAPTAIN", "HIS PICTURE / TWICE"), ("FOCUS SQUAD", "DOUBLE-CLICK CARD"), ("JUMP TO AN ALERT", "CLICK IT"), ("WHAT THE GROUND DOES", "HOVER IT"),
             }),

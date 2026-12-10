@@ -371,7 +371,7 @@ partial class MapScreen
         string fall = many == 0 ? "NONE OF YOURS FALL" : few == many ? $"{many} OF YOURS FALL" : $"{few}-{many} OF YOURS FALL";
         if (ui.Button(auto, "AUTO-RESOLVE", fit)) { C.AutoResolveEncounter(encFightAlone); ShowResults(); return; } // Encounter is cleared now
         ui.TextC($"{winWord}, {fall}", auto.Center.X, auto.Bottom + ui.U(8), win >= 0.7f ? Style.Ok : win >= 0.4f ? Style.Warn : Style.Bad, 1);
-        if (ui.Hover(auto)) note = "YOUR SERGEANTS FIGHT IT WITHOUT YOU. THE FORECAST IS FROM FORTY TRIES ON PAPER.";
+        if (ui.Hover(auto)) note = "YOUR MEN FIGHT IT WITHOUT YOU. THE FORECAST IS FROM FORTY TRIES ON PAPER.";
         x = auto.Right + gap;
         // ATTACK: the big one.
         var atk = new Rectangle(x, by - ui.U(6), aw, ui.U(44));

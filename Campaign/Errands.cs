@@ -161,7 +161,7 @@ public sealed partial class Campaign
     public static string AmbitionText(string a) => a switch
     {
         "land" => "land to hold from you",
-        "command" => "a division to lead, and the name of a captain",
+        "command" => "to lead a company, and the name of a captain",
         "mastery" => "to be the best at the trade, and teach one who will be better",
         "home" => "to go home one day with honour",
         "knighthood" => "to be made a knight",
@@ -173,7 +173,7 @@ public sealed partial class Campaign
     public string? CannotFulfil(Character k) => k.AmbitionTold switch { 0 => "NOT TOLD YOU YET", 2 => "GRANTED", _ => k.Ambition switch
     {
         "land" => CanRaiseVassal(k, out string why) ? null : why,
-        "command" => k.CommandBattles < CommandMet ? $"MUST LEAD A DIVISION IN {CommandMet} BATTLES ({k.CommandBattles} SO FAR)" : null,
+        "command" => k.CommandBattles < CommandMet ? $"MUST LEAD A COMPANY IN {CommandMet} BATTLES ({k.CommandBattles} SO FAR)" : null,
         "mastery" => k.Level < MasteryLevel ? $"LEVEL {MasteryLevel} FIRST" : k.Student == 0 ? "NEEDS A STUDENT" : null,
         "home" => BattlesOf(k) < HomeBattles ? $"{HomeBattles} BATTLES WITH YOU FIRST ({BattlesOf(k)} SO FAR)" : Companions.Count() < 2 ? "YOU HAVE NOBODY ELSE" : null,
         "knighthood" => CannotDub(k),

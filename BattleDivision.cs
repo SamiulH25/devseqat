@@ -222,7 +222,6 @@ public partial class Battle
 
     void UpdateDivisions()
     {
-        UpdateCallUps();
         if (Time >= nextAiCommand && Divisions.Count > 0)
         {
             nextAiCommand = Time + 4;

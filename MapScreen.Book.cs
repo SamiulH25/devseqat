@@ -16,11 +16,11 @@ partial class MapScreen
     };
 
     /// The screens drawn in the book's frame (the camp and the legend scroll are painted scenes of their own).
-    static bool InBook(PanelKind k) => k is PanelKind.Party or PanelKind.Divisions or PanelKind.Skills or PanelKind.Inventory
+    static bool InBook(PanelKind k) => k is PanelKind.Party or PanelKind.Skills or PanelKind.Inventory
         or PanelKind.Quests or PanelKind.Characters or PanelKind.Realm or PanelKind.Atlas;
 
     /// The tab the open screen belongs to: career, legend, orders and peerage are the captain's pages, the sergeants (V) the company's.
-    PanelKind BookTab => panel == PanelKind.Realm && realmTab != 0 ? PanelKind.Skills : panel == PanelKind.Divisions ? PanelKind.Party : panel;
+    PanelKind BookTab => panel == PanelKind.Realm && realmTab != 0 ? PanelKind.Skills : panel;
 
     void OpenTab(PanelKind kind)
     {

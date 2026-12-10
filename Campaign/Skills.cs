@@ -52,7 +52,7 @@ public static class Skills
             new() { Id = "Drillmaster", Name = "Drillmaster", Text = "PROMOTE MEN OF ANY TIER IN CAMP" },
             new() { Id = "VeteranCadre", Name = "Veteran Cadre", Text = "RECRUITS JOIN WITH 20 XP EACH" },
             new() { Id = "CheapSteel", Name = "Cheap Steel", Text = "PROMOTIONS COST 20% LESS" },
-            new() { Id = "Sergeants", Name = "Sergeants' Mess", Text = "COMPANIES FIND SERGEANTS TWICE AS OFTEN" },
+            new() { Id = "Sergeants", Name = "Officers' Mess", Text = "NOTABLES' SKILLS TELL A QUARTER MORE" },
             new() { Id = "Academy", Name = "Academy", Text = "DRILL XP +75%, NEW RECRUITS START WITH +40 XP" },
         } },
         new() { Id = "Medicine", Name = "Medicine", Rises = "BATTLES SURVIVED AND WOUNDED HEALED", Governs = "SURVIVAL +0.2%/PT, HEAL SPEED +0.5%/PT", Perks =
@@ -181,7 +181,7 @@ public sealed partial class Campaign
     public float Skill(string skill) => Skills.Level(Captain, skill);
 
     /// Your edge in an auto-resolved fight: Tactics skill (+0.2% per point) and Tactics perks.
-    public float TacticsEdge => 1 + Skill("Tactics") / 500f + (Has("Tactician") ? 0.1f : 0) + (Has("MasterOfWar") ? 0.15f : 0) + DivisionEdge;
+    public float TacticsEdge => 1 + Skill("Tactics") / 500f + (Has("Tactician") ? 0.1f : 0) + (Has("MasterOfWar") ? 0.15f : 0) + NotableEdge;
 
     /// Starting skills for a new Day-1 captain: green and unproven, built up through play and Skill Points.
     internal static void StartingSkills(CaptainState c)

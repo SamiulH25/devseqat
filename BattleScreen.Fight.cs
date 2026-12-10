@@ -47,7 +47,6 @@ partial class BattleScreen
     /// A number key in the fight view: that arm listens (with the add key, as well as the others; again, it stops). 0: all.
     void ListenArm(int digit, bool add)
     {
-        selectedDivision = null;
         if (digit == 0) { selected.Clear(); Prompt("ALL COMPANIES LISTEN"); host.Audio?.Play(Cue.Order, 0.4f); return; }
         int arm = digit - 1;
         if (arm >= Hud.Groups) return;

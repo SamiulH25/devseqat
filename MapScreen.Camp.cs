@@ -254,7 +254,7 @@ partial class MapScreen
         w.Lanterns.Add(new Vector3(cx, 0.35f, cz + 0.4f));
         w.Fires.Add(new CampBlaze(new Vector3(cx, 0, cz), 0.32f, true));
         Put("memorial", StoneAt.X, StoneAt.Z, -0.2f, 0.85f);
-        int candles = Math.Min(5, C.OnTheStone.Count(d => d.Dead));
+        int candles = Math.Min(5, C.OnTheStone.Count(d => d.Dead) + C.OnTheStoneMen.Count);
         for (int i = 0; i < candles; i++) w.Candles.Add(Vector3.Transform(new Vector3((i - 2) * 0.17f, 0.13f + 0.05f * (i % 2), 0.42f) * 0.85f, Matrix.CreateRotationY(-0.2f)) + StoneAt);
         w.Trodden.Add((new Vector2(0, -8.2f), 2.6f));
         w.Trodden.Add((new Vector2(cx, cz), 1.5f));
@@ -467,7 +467,7 @@ partial class MapScreen
         var m = campMan!;
         var k = campManOf;
         if (k == null || !k.Roll.Contains(m)) { campMan = null; return; } // he left the roll (sent home, moved off)
-        int mh = Math.Clamp(330 + m.Deeds.Count * 22 + (m.Ties.Count > 0 || m.Avenging ? 52 : 0), 360, 500);
+        int mh = Math.Clamp(344 + m.Deeds.Count * 22 + (m.Ties.Count > 0 || m.Avenging ? 52 : 0), 360, 500);
         var r = Modal(740, mh, m.Name.ToUpperInvariant());
         var fb = new Rectangle(r.X + ui.U(24), r.Y + ui.U(34), PortraitPainter.W * 2, PortraitPainter.H * 2);
         if (fb.Height > r.Height - ui.U(150)) fb = new Rectangle(fb.X, fb.Y, PortraitPainter.W, PortraitPainter.H);
@@ -479,7 +479,10 @@ partial class MapScreen
         y += ui.U(20);
         ui.TextFit($"{k.Name.ToUpperInvariant()}. AGE {Soldier.AgeOf(m)}" + (m.Home != "" ? $", FROM {m.Home.ToUpperInvariant()}" : "") + $". ON THE ROLL SINCE DAY {m.Joined}.", x, y, w, Style.Text, 1);
         y += ui.U(13);
-        ui.TextFit($"{Campaign.N(m.Battles, "BATTLE")}, {Campaign.N(m.Kills, "KILL")}, {Campaign.N(m.Wounds, "WOUND")}" + (m.Mentions > 0 ? (Campaign.OfBanner(m) ? ". OF THE BANNER" : $". MENTIONED X{m.Mentions}") : "") + (C.S.OwnOrder?.Knights.Contains(m.Id) == true ? ". A KNIGHT OF YOUR ORDER" : m.Knight ? ". A KNIGHT" : "") + (k.Sergeant == m.Id ? ". SERGEANT" : ""), x, y, w, Style.Dim, 1);
+        ui.TextFit($"{Campaign.N(m.Battles, "BATTLE")}, {Campaign.N(m.Kills, "KILL")}, {Campaign.N(m.Wounds, "WOUND")}" + (m.Mentions > 0 ? (Campaign.OfBanner(m) ? ". OF THE BANNER" : $". MENTIONED X{m.Mentions}") : "") + (C.S.OwnOrder?.Knights.Contains(m.Id) == true ? ". A KNIGHT OF YOUR ORDER" : m.Knight ? ". A KNIGHT" : "") + (C.PostOf(m) is { } post ? $". POSTED TO {post.Name.ToUpperInvariant()}" : ""), x, y, w, Style.Dim, 1);
+        y += ui.U(13);
+        if (Campaign.SkillOfMan(m) is { } skill)
+            ui.TextFit($"{skill.Name.ToUpperInvariant()}: A COMPANY HE IS POSTED TO {skill.Gives}.", x, y, w, Style.Text, 1);
         y += ui.U(18);
         if (m.Nature != "")
         {

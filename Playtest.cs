@@ -201,7 +201,7 @@ public sealed partial class PlaySession
         var sb = new StringBuilder($"{Me.Men} men, {Me.Wounded} wounded, {C.PrisonerCount} prisoners, {Me.Horses} spare horses, slots {Me.Companies.Count}/{Rules.CompanySlots(C.Captain)}\n");
         foreach (var co in Me.Companies)
         {
-            sb.AppendLine($"company #{co.Id} {co.Name} [{co.Role}] {co.Men} men ({co.Wounded} wounded), cohesion {co.Cohesion:0}, battles {co.Battles}{(co.Hero != "" ? ", hero " + co.Hero : "")}{(co.Division >= 0 ? $", division {co.Division}" : "")}");
+            sb.AppendLine($"company #{co.Id} {co.Name} [{co.Role}] {co.Men} men ({co.Wounded} wounded), cohesion {co.Cohesion:0}, battles {co.Battles}{(co.Hero != "" ? ", hero " + co.Hero : "")}{(C.NotableOf(co) is { } nm ? ", notable " + nm.Name : "")}");
             for (int i = 0; i < co.Stacks.Count; i++)
             {
                 var st = co.Stacks[i];

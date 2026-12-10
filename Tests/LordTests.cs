@@ -109,7 +109,7 @@ public static partial class SelfTest
     /// no seat are styled by them, a house driven from its seat as baronets.
     static void LandlessHonours()
     {
-        var c = Campaign.New(7305);
+        var c = Campaign.New(7307);
         int mine = c.Captain.Contract = 0;
         Check(c.CannotSeekStation() == "SWEAR FEALTY FIRST" && c.MyStation == Landless.None, "an unsworn captain has none");
         c.Captain.Fealty = true;

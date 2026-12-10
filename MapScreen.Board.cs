@@ -3,10 +3,9 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Ironfield;
 
-/// MapScreen: the party screen (P) as an order of battle. Each division is a lane under its sergeant (your retinue first)
-/// with its companies as tiles: drag a tile to another lane, or pick it and click the lane's open place, to move it; drop it
-/// on the last lane to make a division under its sergeant. The company picked is told in full down the right, with its
-/// troops, and a count of men to send to another company or split off. Drawing and input only.
+/// MapScreen: the party screen (P). Your companies are tiles on the left; the company picked is told in full down the right,
+/// with the named man posted to it, its troops, and a count of men to send to another company or split off. Drawing and
+/// input only.
 partial class MapScreen
 {
     /// The company picked on the board (click its tile): the panel on the right is about it.
@@ -16,10 +15,6 @@ partial class MapScreen
     int musterSend = 10;
     /// The side panel's tab: 0 the company picked, 1 the captain.
     int musterTab;
-    /// The company being dragged (its id; -1 none), where the drag began, and whether the mouse has moved far enough to be one.
-    int dragCo = -1;
-    Point dragFrom;
-    bool dragging;
     /// Company waiting for a second click to confirm disbanding (prevents accidental deletion).
     CompanyRecord? disbandConfirm;
 
@@ -37,37 +32,15 @@ partial class MapScreen
         int sideW = ui.U(372);
         var board = new Rectangle(r.X + ui.U(18), r.Y + ui.U(28), r.Width - sideW - ui.U(48), r.Height - ui.U(84));
         var side = new Rectangle(board.Right + ui.U(12), board.Y, sideW, board.Height);
-        bool released = dragCo >= 0 && ms.LeftButton == ButtonState.Released;
-        if (dragCo >= 0 && !dragging && Math.Abs(ui.Mouse.X - dragFrom.X) + Math.Abs(ui.Mouse.Y - dragFrom.Y) > ui.U(6)) dragging = true;
-        var moving = dragging ? list.FirstOrDefault(c => c.Id == dragCo) : null;
 
         int y = BoardSummary(new Rectangle(board.X, board.Y, board.Width, ui.U(46)));
-        // The lanes: your retinue, then a lane a division; companies whose division is gone count as your retinue.
-        var divs = C.S.Divisions.ToList();
-        var lanes = new List<(DivisionRecord? D, List<CompanyRecord> Comps)> { (null, list.Where(c => divs.All(v => v.Id != c.Division)).ToList()) };
-        foreach (var d in divs) lanes.Add((d, list.Where(c => c.Division == d.Id).ToList()));
-        int headW = ui.U(112), gap = ui.U(6), perRow = 3; // three wide tiles: company and troop names whole
-        int tileW = (board.Width - headW - ui.U(14) + gap) / perRow - gap;
-        bool newLane = divs.Count < Campaign.MaxDivisions;
-        int avail = board.Bottom - y - (newLane ? ui.U(50) : 0);
-        int LaneH(DivisionRecord? d, int tiles, int th) => Math.Max(ui.U(d == null ? 50 : 72), Math.Max(1, (tiles + perRow - 1) / perRow) * (th + gap) + gap);
-        // A place to put the picked company shows in every lane it is not in (one tile more).
-        int Tiles((DivisionRecord? D, List<CompanyRecord> Comps) l) => l.Comps.Count + (musterPick != null && !l.Comps.Contains(musterPick) ? 1 : 0);
-        int tileH = ui.U(80);
-        if (lanes.Sum(l => LaneH(l.D, Tiles(l), tileH) + gap) > avail) tileH = ui.U(48);
-        for (int i = 0; i < lanes.Count; i++)
-        {
-            var (d, comps) = lanes[i];
-            var lane = new Rectangle(board.X, y, board.Width, LaneH(d, Tiles(lanes[i]), tileH));
-            DrawLane(lane, d, comps, headW, tileW, tileH, perRow, moving, released);
-            y = lane.Bottom + gap;
-        }
-        if (newLane && y + ui.U(40) <= board.Bottom)
-        {
-            // With room to spare the place for a new division grows into a wide drop target.
-            int nh = C.S.LastFight == null ? Math.Clamp(board.Bottom - y, ui.U(42), ui.U(110)) : ui.U(42);
-            NewLane(new Rectangle(board.X, y, board.Width, nh), headW + ui.U(34), moving, released); y += nh + gap;
-        }
+        // Your companies as tiles, in the battle order.
+        int perRow = 3, gap = ui.U(6), tileW = (board.Width + gap) / perRow - gap, tileH = ui.U(80);
+        int rows = (list.Count + perRow - 1) / perRow;
+        if (rows * (tileH + gap) > board.Bottom - y) tileH = ui.U(48);
+        for (int i = 0; i < list.Count; i++)
+            CompanyTile(list[i], new Rectangle(board.X + i % perRow * (tileW + gap), y + i / perRow * (tileH + gap), tileW, tileH));
+        y += rows * (tileH + gap);
         if (C.S.LastFight is LastFight lf && board.Bottom - y >= ui.U(110)) LastFightBlock(new Rectangle(board.X, y + ui.U(8), board.Width, board.Bottom - y - ui.U(8)), lf);
 
         // The side: the company picked, or the captain.
@@ -78,17 +51,6 @@ partial class MapScreen
         var inner = new Rectangle(side.X, side.Y + ui.U(26), side.Width, side.Height - ui.U(26));
         if (musterTab == 1) MusterSide(inner);
         else if (musterPick != null) CompanyDetail(inner, musterPick);
-
-        // The company in the hand.
-        if (moving != null)
-        {
-            var g = new Rectangle(ui.Mouse.X + ui.U(10), ui.Mouse.Y + ui.U(6), ui.TW(moving.Name.ToUpperInvariant(), 1) + ui.U(34), ui.U(22));
-            ui.Rect(g, Kit.IronDark * 0.92f);
-            ui.Frame(g, Kit.Gilt, ui.U(1));
-            ui.Icon("flag", g.X + ui.U(5), g.Y + ui.U(7), Kit.Gilt, 1);
-            ui.Text(moving.Name.ToUpperInvariant(), g.X + ui.U(18), g.Y + ui.U(7), Style.Text, 1);
-        }
-        if (ms.LeftButton == ButtonState.Released) { dragCo = -1; dragging = false; }
 
         if (note != "") ui.TextFitC(note, board.Center.X, r.Bottom - ui.U(46), board.Width, Style.Warn, 1);
     }
@@ -162,108 +124,11 @@ partial class MapScreen
         return box.Bottom + ui.U(8);
     }
 
-    /// One lane: who leads it on the left (a division's temper, command, opening goal and DISBAND), its companies as tiles,
-    /// and a dashed place for the picked company when it stands elsewhere. A company dropped on the lane joins it.
-    void DrawLane(Rectangle lane, DivisionRecord? d, List<CompanyRecord> comps, int headW, int tileW, int tileH, int perRow, CompanyRecord? moving, bool released)
+    /// One company as a tile: its man, name, men (and wounded), how full it is, its cohesion, men ready to promote; a star
+    /// if a named man is posted to it. A press picks it.
+    void CompanyTile(CompanyRecord c, Rectangle r)
     {
-        bool drop = moving != null && !comps.Contains(moving) && ui.Hover(lane);
-        ui.Rect(lane, Color.White * (drop ? 0.1f : 0.035f));
-        ui.Frame(lane, drop ? Kit.Gilt : Color.White * 0.07f, ui.U(drop ? 2 : 1));
-        int hx = lane.X + ui.U(10), hy = lane.Y + ui.U(7), hw = headW - ui.U(16);
-        bool acted = false;
-        if (d == null)
-        {
-            ui.Text("YOUR RETINUE", hx, hy, Kit.Gilt, 1);
-            ui.Text($"{comps.Count} {(comps.Count == 1 ? "COMPANY" : "COMPANIES")}", hx, hy + ui.U(14), Style.Dim, 1);
-            ui.Text($"{comps.Sum(c => c.Men)} MEN", hx, hy + ui.U(27), Style.Dim, 1);
-        }
-        else
-        {
-            ui.TextFit(C.DivisionName(d).ToUpperInvariant(), hx, hy, hw - ui.U(20), Style.Accent, 1);
-            var x = new Rectangle(hx + hw - ui.U(16), hy - ui.U(3), ui.U(16), ui.U(14));
-            if (ui.Button(x, "X")) { C.DisbandDivision(d); acted = true; }
-            if (ui.Hover(x)) note = "DISBAND THIS DIVISION: ITS COMPANIES COME BACK TO YOUR RETINUE.";
-            string temper = C.TemperOf(d).ToUpperInvariant();
-            int cw = ui.Chip(hx, hy + ui.U(14), temper, Style.Text, temper == "BOLD" ? "fire" : temper == "CAUTIOUS" ? "shield" : "flag");
-            if (ui.Hover(new Rectangle(hx, hy + ui.U(14), cw, ui.U(13)))) note = temper switch { "BOLD" => "BOLD: CHARGES EARLY AND CHASES FAR.", "CAUTIOUS" => "CAUTIOUS: KEEPS A SHORT LEASH AND LETS THE ENEMY COME.", _ => "STEADY: KEEPS FORMATION AND WAITS FOR CONTACT." };
-            int cmd = C.CommandOf(d);
-            var pr = new Rectangle(hx + cw + ui.U(8), hy + ui.U(17), ui.U(42), ui.U(7));
-            ui.Pips(pr, cmd / 6f, Kit.Gilt, 6);
-            ui.Text($"{cmd}", pr.Right + ui.U(4), hy + ui.U(17), Style.Text, 1);
-            if (ui.Hover(new Rectangle(pr.X, pr.Y - ui.U(3), pr.Width + ui.U(14), ui.U(13)))) note = $"COMMAND {cmd} OF 6: HE IS QUICKER TO ACT AND TO HEAR YOUR ORDERS.";
-            // His post and his stance when the battle opens (OF6), each a button that steps to the next.
-            if (PostButtons(d, new Rectangle(hx, hy + ui.U(41), hw, ui.U(20)), null, captions: true)) acted = true; // no arrows: room for RIGHT WING
-        }
-        ui.Rect(new Rectangle(lane.X + headW, lane.Y + ui.U(6), ui.U(1), lane.Height - ui.U(12)), Color.White * 0.08f);
-        int gap = ui.U(6), x0 = lane.X + headW + ui.U(8), i = 0;
-        var leader = d == null ? null : C.LeaderCompanyOf(d);
-        foreach (var c in comps)
-        {
-            CompanyTile(c, new Rectangle(x0 + i % perRow * (tileW + gap), lane.Y + gap + i / perRow * (tileH + gap), tileW, tileH), c == leader);
-            i++;
-        }
-        if (comps.Count == 0 && (musterPick == null || moving != null)) ui.Text(d == null ? "EVERY COMPANY HAS A SERGEANT OVER IT." : "NO COMPANIES YET.", x0, lane.Y + ui.U(14), Style.Dim, 1);
-        // The open place: click it to put the picked company here.
-        if (musterPick is CompanyRecord pick && !comps.Contains(pick) && moving == null)
-        {
-            var slot = new Rectangle(x0 + i % perRow * (tileW + gap), lane.Y + gap + i / perRow * (tileH + gap), tileW, tileH);
-            bool h = ui.Hover(slot);
-            Dashed(slot, h ? Kit.Gilt : Color.White * 0.22f);
-            if (h) { ui.Rect(slot, Kit.Gilt * 0.1f); Ui.Hovered(slot); note = $"PUT {pick.Name.ToUpperInvariant()} {(d == null ? "IN YOUR RETINUE" : "UNDER " + C.DivisionName(d).ToUpperInvariant())}."; }
-            ui.TextC("PUT HERE", slot.Center.X, slot.Center.Y - ui.U(9), h ? Kit.Gilt : Style.Dim, 1);
-            ui.TextFitC(pick.Name.ToUpperInvariant(), slot.Center.X, slot.Center.Y + ui.U(2), slot.Width - ui.U(8), h ? Style.Text : Kit.Mul(Style.Dim, 0.8f), 1);
-            if (ui.Clicked(slot)) { note = C.AssignDivision(pick, d?.Id ?? -1) ?? ""; acted = true; }
-        }
-        if (!acted && drop && released) note = C.AssignDivision(moving!, d?.Id ?? -1) ?? "";
-    }
-
-    /// The last lane: where a new division is made. Drop a company on it and its sergeant takes command; or name a free
-    /// companion to lead one.
-    void NewLane(Rectangle lane, int headW, CompanyRecord? moving, bool released)
-    {
-        bool drop = moving != null && ui.Hover(lane);
-        if (drop) ui.Rect(lane, Kit.Gilt * 0.1f);
-        Dashed(lane, drop ? Kit.Gilt : Color.White * 0.2f);
-        int hx = lane.X + ui.U(10);
-        ui.Text("DIVISIONS (OPTIONAL)", hx, lane.Y + ui.U(8), Kit.Gilt, 1);
-        ui.Text($"{C.S.Divisions.Count} OF {Campaign.MaxDivisions} BATTLE WINGS", hx, lane.Y + ui.U(21), Style.Dim, 1);
-        var leaders = C.DivisionLeaders().ToList();
-        int x = lane.X + headW + ui.U(8), bh = ui.U(24), by = lane.Center.Y - bh / 2;
-        // The picked company's own sergeant, then any companion free to lead.
-        if (musterPick is CompanyRecord pick && leaders.Any(l => l.Company == pick.Id))
-        {
-            string sgt = pick.Officer.ToUpperInvariant(); // the officer's name may carry his rank already
-            string label = ui.Fit("UNDER " + (sgt.StartsWith("SGT ") ? sgt : "SGT " + sgt), ui.U(190));
-            var b = new Rectangle(x, by, ui.TW(label, 1) + ui.U(20), bh);
-            if (ui.Button(b, label, true, "", true)) note = C.MakeDivision(-1, pick.Id) ?? "";
-            if (ui.Hover(b)) note = $"{pick.Name.ToUpperInvariant()} BECOMES A DIVISION UNDER ITS OWN SERGEANT. HIS COMMAND GROWS WITH HIS BATTLES (AT MOST 6).";
-            x = b.Right + ui.U(6);
-        }
-        foreach (var (name, chr, _) in leaders.Where(l => l.Char >= 0))
-        {
-            string label = ui.Fit("UNDER " + name.ToUpperInvariant(), ui.U(170));
-            var b = new Rectangle(x, by, ui.TW(label, 1) + ui.U(20), bh);
-            if (b.Right > lane.Right - ui.U(8)) break;
-            if (ui.Button(b, label)) note = C.MakeDivision(chr, -1) ?? "";
-            if (ui.Hover(b)) note = "A COMPANION: HE GROWS BETTER AT COMMAND WITH EVERY TWO BATTLES.";
-            x = b.Right + ui.U(6);
-        }
-        if (x + ui.U(260) < lane.Right) ui.TextFit(leaders.Count == 0 ? "NOBODY IS FREE TO LEAD ONE: COMPANIONS AND COMPANY SERGEANTS CAN." : "OR DRAG ONE HERE: ITS SERGEANT LEADS.", x + ui.U(6), lane.Center.Y - ui.U(3), lane.Right - x - ui.U(14), Style.Dim, 1);
-        if (drop && released) note = leaders.Any(l => l.Company == moving!.Id) ? C.MakeDivision(-1, moving!.Id) ?? "" : moving!.Officer == "" ? "IT HAS NO SERGEANT TO LEAD A DIVISION" : "ITS SERGEANT LEADS A DIVISION ALREADY";
-    }
-
-    /// A dashed outline: an empty place.
-    void Dashed(Rectangle r, Color c)
-    {
-        for (int x = r.X; x < r.Right; x += ui.U(8)) { int w = Math.Min(ui.U(4), r.Right - x); ui.Rect(new Rectangle(x, r.Y, w, ui.U(1)), c); ui.Rect(new Rectangle(x, r.Bottom - ui.U(1), w, ui.U(1)), c); }
-        for (int y = r.Y; y < r.Bottom; y += ui.U(8)) { int h = Math.Min(ui.U(4), r.Bottom - y); ui.Rect(new Rectangle(r.X, y, ui.U(1), h), c); ui.Rect(new Rectangle(r.Right - ui.U(1), y, ui.U(1), h), c); }
-    }
-
-    /// One company as a tile: its man, name, men (and wounded), how full it is, its cohesion, men ready to promote; a crown
-    /// if its sergeant leads the lane. A press picks it and begins a drag.
-    void CompanyTile(CompanyRecord c, Rectangle r, bool leads)
-    {
-        bool picked = musterPick == c, ready = c.Ready > 0, hover = ui.Hover(r), held = dragging && dragCo == c.Id, small = r.Height < ui.U(60);
+        bool picked = musterPick == c, ready = c.Ready > 0, hover = ui.Hover(r), small = r.Height < ui.U(60);
         string role = Rules.RoleOf(c);
         ui.Rect(new Rectangle(r.X + ui.U(1), r.Y + ui.U(2), r.Width, r.Height), Color.Black * 0.35f);
         ui.VGrad(r, picked ? new Color(58, 56, 52) : hover ? new Color(46, 48, 56) : new Color(32, 35, 44), Kit.IronDark, 1);
@@ -282,7 +147,8 @@ partial class MapScreen
         if (c.Wounded > 0) { ui.Text($"+{c.Wounded}", mx, top + ui.U(1), Style.Warn, 1); mx += ui.TW($"+{c.Wounded}", 1) + ui.U(3); }
         ui.Text(Style.Numerals[Math.Clamp(c.Type.Tier, 0, 7)], mx + ui.U(2), top + ui.U(1), Kit.Mul(Kit.Gilt, 0.8f), 1);
         int rx = r.Right - ui.U(5);
-        if (leads) { ui.Icon("crown", rx - ui.U(7), top + ui.U(1), Kit.Gilt, 1); rx -= ui.U(11); }
+        var notable = C.NotableOf(c);
+        if (notable != null) { ui.Icon("star", rx - ui.U(7), top + ui.U(1), notable.Hurt ? Style.Warn : Kit.Gilt, 1); rx -= ui.U(11); }
         if (ready) { ui.TextR($"{c.Ready}", rx, top + ui.U(1), Kit.Gilt, 1); ui.Icon("up", rx - ui.TW($"{c.Ready}", 1) - ui.U(10), top + ui.U(1), Kit.Gilt, 1); }
         float full = Rules.Places(c) / MathF.Max(1, Rules.Cap(role));
         ui.Icon("helm", tx, top + ui.U(11), Style.Dim, 1);
@@ -296,15 +162,48 @@ partial class MapScreen
             ui.TextFit(c.Type.Name.ToUpperInvariant(), tx, top + ui.U(29), tw, Style.Dim, 1);
             if (r.Height >= ui.U(70)) ui.TextR($"{upk}/WK", r.Right - ui.U(5), top + ui.U(41), Kit.Mul(Kit.Gilt, 0.85f), 1);
         }
-        if (held) ui.Rect(r, Kit.IronDark * 0.6f);
         ui.Frame(r, picked ? Kit.Gilt : ready ? Kit.Mul(Kit.Gilt, 0.6f) : Color.White * (hover ? 0.3f : 0.1f), ui.U(picked ? 2 : 1));
-        if (hover && !dragging)
+        if (hover)
         {
             Ui.Hovered(r);
             string kit = Fighter.KitLine(c.Type);
-            note = $"{c.Name.ToUpperInvariant()}: {c.Men} {c.Type.Name.ToUpperInvariant()}{(c.Wounded > 0 ? $", {c.Wounded} WOUNDED" : "")}, {upk} CROWNS/WK, COHESION {c.Cohesion:0}/30.{(kit != "" ? $" KIT: {kit}." : "")}{(leads ? " ITS SERGEANT LEADS THIS DIVISION." : "")}";
+            note = $"{c.Name.ToUpperInvariant()}: {c.Men} {c.Type.Name.ToUpperInvariant()}{(c.Wounded > 0 ? $", {c.Wounded} WOUNDED" : "")}, {upk} CROWNS/WK, COHESION {c.Cohesion:0}/30.{(kit != "" ? $" KIT: {kit}." : "")}{(notable != null ? $" {notable.Name.ToUpperInvariant()} IS POSTED TO IT." : "")}";
         }
-        if (ui.Clicked(r)) { musterPick = c; musterTab = 0; dragCo = c.Id; dragFrom = ui.Mouse; dragging = false; if (renaming != c) renaming = null; if (disbandConfirm != c) disbandConfirm = null; }
+        if (ui.Clicked(r)) { musterPick = c; musterTab = 0; if (renaming != c) renaming = null; if (disbandConfirm != c) disbandConfirm = null; }
+    }
+
+    /// Your named men as faces under the company picked: click one to post him here (again to take him away). The company
+    /// fights with his skill; a man serves one company at a time.
+    int NotablePost(CompanyRecord c, int x, int y, int w)
+    {
+        var men = C.Notables.OrderByDescending(m => m.Id == c.Notable).ThenByDescending(m => m.Battles).ToList();
+        var posted = C.NotableOf(c);
+        ui.TextFit(posted is null ? "NOTABLE: NONE POSTED" : $"NOTABLE: {posted.Name.ToUpperInvariant()}", x, y, w, posted is null ? Style.Dim : Kit.Gilt, 1);
+        y += ui.U(11);
+        if (posted != null)
+        {
+            ui.TextFit(posted.Hurt ? "HURT: NO USE UNTIL HE HEALS." : $"THIS COMPANY {Campaign.SkillOfMan(posted)?.Gives}.", x, y, w, posted.Hurt ? Style.Warn : Style.Text, 1);
+            y += ui.U(11);
+        }
+        if (men.Count == 0) { ui.Text("NO MAN HAS EARNED A NAME YET.", x, y, Style.Dim, 1); return y + ui.U(16); }
+        int gap = ui.U(3), fw = Math.Min(ui.U(28), (w - gap * (men.Count - 1)) / men.Count);
+        for (int i = 0; i < men.Count; i++)
+        {
+            var m = men[i];
+            var from = C.Player.Companies.First(k => k.Roll.Contains(m));
+            var at = C.PostOf(m);
+            var fb = new Rectangle(x + i * (fw + gap), y, fw, fw);
+            ui.FaceHead(PortraitPainter.Of(m, from), fb, at != null && at != c || m.Hurt ? new Color(110, 108, 104) : Color.White);
+            ui.Frame(fb, at == c ? Kit.Gilt : ui.Hover(fb) ? Color.White * 0.6f : Color.Black * 0.6f, ui.U(at == c ? 2 : 1));
+            if (ui.Hover(fb))
+            {
+                var sk = Campaign.SkillOfMan(m);
+                note = $"{m.Name.ToUpperInvariant()}, {sk?.Name.ToUpperInvariant()}: HIS COMPANY {sk?.Gives}."
+                    + (at == c ? " CLICK TO TAKE HIM OFF THIS COMPANY." : at != null ? $" POSTED TO {at.Name.ToUpperInvariant()}: CLICK TO MOVE HIM HERE." : " CLICK TO POST HIM HERE.");
+            }
+            if (ui.Clicked(fb)) note = C.PostNotable(c, at == c ? 0 : m.Id) ?? "";
+        }
+        return y + fw + ui.U(6);
     }
 
     /// The company picked, in full: its man and name (click to rename), men, places and cohesion as bars, its story, the
@@ -351,15 +250,16 @@ partial class MapScreen
         if (ui.Hover(port)) note = CompanyNote(c);
         y = port.Bottom + ui.U(8);
 
-        // Clear leadership row: Sergeant (from the roll) + assigned Companion(s) with one-click assignment.
+        y = NotablePost(c, x, y, w);
+
+        // The companion who leads this company, with one-click assignment.
         var assigned = C.Companions.Where(k => k.CompanyId == c.Id).ToList();
         var cmdBox = new Rectangle(x, y, w, ui.U(24));
         ui.Rect(cmdBox, Color.White * 0.035f);
         ui.Frame(cmdBox, Color.White * 0.07f, ui.U(1));
-        string sgtName = c.Officer != "" ? c.Officer.ToUpperInvariant() : "NO SERGEANT";
         string compLine = assigned.Count > 0 ? string.Join(", ", assigned.Select(k => k.Name.Split(' ')[^1].ToUpperInvariant())) : "NO COMPANION";
         int assignW = C.Companions.Any() ? ui.U(70) : 0;
-        ui.TextFit($"LEAD: {sgtName} . {compLine}", cmdBox.X + ui.U(7), cmdBox.Y + ui.U(7), cmdBox.Width - assignW - ui.U(12), assigned.Count > 0 ? Kit.Gilt : Style.Text, 1);
+        ui.TextFit($"LED BY: {compLine}", cmdBox.X + ui.U(7), cmdBox.Y + ui.U(7), cmdBox.Width - assignW - ui.U(12), assigned.Count > 0 ? Kit.Gilt : Style.Text, 1);
         if (assignW > 0)
         {
             var ab = new Rectangle(cmdBox.Right - assignW - ui.U(3), cmdBox.Y + ui.U(3), assignW, cmdBox.Height - ui.U(6));
@@ -371,7 +271,7 @@ partial class MapScreen
             }
             if (ui.Hover(ab)) note = "ASSIGN A COMPANION TO LEAD THIS COMPANY (THEIR TALENTS & ABILITIES APPLY IN BATTLE).";
         }
-        if (ui.Hover(cmdBox) && assignW == 0) note = "SERGEANTS RISE FROM NAMED MEN; COMPANIONS ADD SPECIAL ABILITIES.";
+        if (ui.Hover(cmdBox) && assignW == 0) note = "COMPANIONS ADD SPECIAL ABILITIES.";
         y += ui.U(28);
 
         // Transparent maintenance gauges with plain tooltips.

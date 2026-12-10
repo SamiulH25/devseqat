@@ -110,9 +110,8 @@ public sealed partial class Battle
     readonly bool[] charged = new bool[2], horseCharged = new bool[2];
     /// A side whose boss has fallen (docs/archive/CREATURES.md): its craven creatures no longer rally.
     public readonly bool[] BossDown = new bool[2];
-    /// Companies waiting off the field. Held: kept back by the command cap (not the field's size); it marches on when one of the
-    /// captain's own companies is spent.
-    readonly List<(Company C, string Role, bool Held)>[] reserves = { new(), new() };
+    /// Companies waiting off the field for room on it.
+    readonly List<(Company C, string Role)>[] reserves = { new(), new() };
     readonly List<(Company C, int Team)> heldBack = new(); // companies that never reached the field
 
     /// The prototype's standard battle (level 2 armies on both sides).
@@ -196,15 +195,13 @@ public sealed partial class Battle
     {
         Armies[team] = army;
         float f = team == 0 ? 1 : -1;
-        // Biggest companies take the field first; the rest wait in reserve. The captain leads at most CommandCap companies
-        // himself: past that, companies not under a sergeant are held back too.
+        // Biggest companies take the field first; the rest wait in reserve.
         var onField = new List<Company>();
-        int used = 0, led = 0;
+        int used = 0;
         foreach (var c in army.Companies.Where(c => c.Count > 0).OrderByDescending(c => c.Count))
         {
-            bool held = Leads(army, c) && led >= Ironfield.Armies.CommandCap;
-            if (!held && (onField.Count == 0 || used + c.Count <= budget)) { onField.Add(c); used += c.Count; if (Leads(army, c)) led++; }
-            else reserves[team].Add((c, Ironfield.Armies.RoleOf(c), held));
+            if (onField.Count == 0 || used + c.Count <= budget) { onField.Add(c); used += c.Count; }
+            else reserves[team].Add((c, Ironfield.Armies.RoleOf(c)));
         }
         if (Options.Siege && team == 1) { DeployDefenders(onField); return; }
         // Lay out every role's lines first: how wide the centre ends up decides how far out the flanks stand.
@@ -259,13 +256,6 @@ public sealed partial class Battle
         }
         rearLine[team] = customDist ? MathF.Max(halfDist + 18, halfDist + 14 + infDepth) : MathF.Max(48, 44 + infDepth) + Back;
     }
-
-    /// Whether the captain leads this company himself (not an ally's, not under a sergeant). Assaults and dev arenas have no cap.
-    bool Leads(ArmySpec army, Company c) => !Options.Siege && !Options.NoCommandCap && !c.Allied && army.Divisions?.Any(d => d.Id == c.Division) != true;
-
-    /// Free places under the captain's own command: CommandCap less his companies still standing (folded, split-off and spent ones do not count).
-    int OpenSlots(int team) => Ironfield.Armies.CommandCap - Squads.Count(s => s.Team == team && s.Company is { Allied: false } && s.Division == null
-        && s.FoldedInto == null && s.SplitFrom == null && s.Alive > 0);
 
     /// How much further back than the old 30 m line each side deploys, so the armies start about 130 m apart.
     public const float Stand = 35;
@@ -378,7 +368,7 @@ public sealed partial class Battle
         }
         // Named men (docs/archive/LEGACY.md L2) are the first men of their troop, so they stand in its front rank.
         foreach (var m in company?.Named ?? Array.Empty<NamedSpec>())
-            if ((m.Sergeant ? s.Units.LastOrDefault(x => x.SoldierId == 0 && x.Type.Id == m.Troop) : s.Units.FirstOrDefault(x => x.SoldierId == 0 && x.Type.Id == m.Troop)) is Unit nu) // the sergeant closes the rear rank
+            if (s.Units.FirstOrDefault(x => x.SoldierId == 0 && x.Type.Id == m.Troop) is Unit nu)
             {
                 nu.SoldierId = m.Id;
                 nu.Avenging = m.Avenging;
@@ -404,6 +394,8 @@ public sealed partial class Battle
         // Standing effects for the battle: the campaign's on your side (A5), and the company's own (its hero's calling, C1).
         if (team == 0) foreach (var id in Options.Standing) StandEffect(s, id);
         foreach (var id in company?.Standing ?? Array.Empty<string>()) StandEffect(s, id);
+        if (company is { Skill.Length: > 0 }) StandEffect(s, "notable_" + company.Skill, company.SkillStrength); // the notable posted to it
+        if (team == 0 && Options.Presence > 0 && company is { Allied: false }) StandEffect(s, "captain_presence", Options.Presence);
         if (s.StandingIds.Count > 0) { anyAura = true; RefreshMods(s); }
         s.Id = Squads.Count;
         s.Alive = s.Units.Count; // standing from the start, so a charge ordered before the first tick keeps its target
@@ -601,7 +593,6 @@ public sealed partial class Battle
         PlaceMen(s, n); // places in the ranks, and slots (BattleRanks.cs)
         Close(s, dt);   // a charging company closes as a body
         UpdateFormed(s, dt); // its order: lost and won back (BattleDrill.cs)
-        if (tick % 60 == 30) UpdateSergeant(s); // its sergeant keeps its order (BattleSergeants.cs)
         if (tick % 60 == 0) TipCompany(s); // a company whose men have lunged one by one goes in as a body (BattleUrge.cs)
     }
 
@@ -656,14 +647,12 @@ public sealed partial class Battle
             int onField = Units.Count(u => u.Team == team && u.Active && !u.Routing && !u.IsLeader);
             int started = Squads.Where(s => s.Team == team && s.Company != null).Sum(s => s.StartCount);
             bool thin = onField <= started * 0.6f || Time >= 600;
-            // A held company fills a spent company's place; one waiting for room on the field comes when the side thins,
-            // and still needs a free place if the captain would lead it.
-            int i = reserves[team].FindIndex(r => r.Held ? FreeSlots(team) > 0 : thin && (!Leads(Armies[team]!, r.C) || FreeSlots(team) > 0));
+            int i = thin ? 0 : -1;
             if (i < 0) continue;
-            var (c, role, _) = reserves[team][i];
+            var (c, role) = reserves[team][i];
             reserves[team].RemoveAt(i);
             var t = Troops.Get(c.Troop);
-            MarchOn(team, c, role, null, auto: true);
+            MarchOn(team, c, role);
             Log(team == 0 ? $"Reinforcements: {t.Name} join the fight!" : $"Enemy reinforcements: {t.Name}!");
         }
     }
@@ -693,7 +682,7 @@ public sealed partial class Battle
                 Named: named, BestKills: best?.Kills ?? 0, BestTroop: best?.Type.Id ?? "", BestFelledLeader: best?.FelledLeader == true));
         }
         for (int team = 0; team < 2; team++)
-            foreach (var (c, _, _) in reserves[team])
+            foreach (var (c, _) in reserves[team])
                 list.Add(new CompanyResult(team, c.Id, c.Count, c.Count, 0, 0, 0, new int[8], Deployed: false,
                     Stacks: c.Stacks.Select(x => new StackResult(x.Troop, x.Count, x.Count, 0, 0)).ToList()));
         bool blunt = Options.Tournament || Options.Duel; // the lists and single combat: a fall is a yield

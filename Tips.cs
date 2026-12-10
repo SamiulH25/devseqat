@@ -24,7 +24,7 @@ static class Tips
 
     /// The battle is in command view: a tip about fighting waits for the field view, and one about commanding for this one.
     public static bool InCommand;
-    static readonly HashSet<string> FieldOnly = new() { "field", "listen" }, CommandOnly = new() { "command", "divisions", "tray" };
+    static readonly HashSet<string> FieldOnly = new() { "field", "listen" }, CommandOnly = new() { "command" };
     /// The step each stepped tip is on: its own, so a tip left half read in one view does not move another's.
     static readonly Dictionary<string, int> pages = new();
     static int PageOf(int i) => pages.GetValueOrDefault(queue[i].Key);

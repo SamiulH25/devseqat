@@ -40,6 +40,14 @@
       "gallop": 1 },
     { "id": "paid_in_full", "name": "Paid in full", "icon": "coin", "line": "They do not run while their side has lost less than half its men.",
       "holdfast": 1 },
+    // A notable's skill on the company he is posted to (Campaign/Notables.cs), and the captain's own presence on the army.
+    { "id": "notable_shield", "name": "Shield-bearer", "icon": "shield", "line": "A notable teaches them to keep their shields up.", "block": 0.12 },
+    { "id": "notable_reaver", "name": "Reaver", "icon": "fire", "line": "A notable leads their blows.", "damage": 0.12 },
+    { "id": "notable_rallier", "name": "Rallier", "icon": "flag", "line": "A notable keeps their hearts up.", "shock": -0.25, "moralePerSec": 0.6 },
+    { "id": "notable_pathfinder", "name": "Pathfinder", "icon": "boot", "line": "A notable finds them the good ground.", "speed": 0.07, "footing": 0.3, "tire": -0.15 },
+    { "id": "notable_marksman", "name": "Marksman", "icon": "arrow", "line": "A notable steadies their aim.", "spread": -0.2, "reload": -0.1 },
+    { "id": "notable_lancer", "name": "Lancer", "icon": "horse", "line": "A notable times their charge.", "charge": 0.25, "shockDealt": 0.2 },
+    { "id": "captain_presence", "name": "The captain", "icon": "crown", "line": "Your men strike a little harder and keep their nerve better.", "damage": 0.03, "shock": -0.08, "moralePerSec": 0.2 },
     // Spells and abilities lay these for a time (Data/abilities.json, BattleAbilities.cs).
     { "id": "roused", "name": "Roused", "icon": "flag", "line": "Their hearts have taken fire.", "tags": ["holy"], "moralePerSec": 4, "shock": -0.6 },
     { "id": "dazzled", "name": "Dazzled", "icon": "sun", "line": "They cannot see to strike or guard.", "block": -0.5, "spread": 1.5, "damage": -0.25 },

@@ -10,8 +10,8 @@ through a war of seven realms on a campaign map: sieges, fiefs, prisoners, contr
 
 **At a glance (November 2026)**
 - **Battles of up to 3,000 men** on the field at once (Battle size setting), more waiting as reinforcements. You fight in the
-  front rank (directional blows, parries, couched lances) and command the whole field from above with a cursor while your captain keeps his guard, or hand wings to officers'
-  **divisions**, each at a post (the front, a wing, the skirmishers, the reserve) keeping the stance you give him.
+  front rank (directional blows, parries, couched lances) and command every company yourself from above with a cursor while your captain keeps his guard. Your **notables** (named
+  men, each with a skill) strengthen the company you post them to.
 - **A war of seven realms** on a drawn continent of 81 provinces ringed by sea, each realm with its own heraldry, temper and four lines of troops:
   287 troops across seven cultures and common, plus 24 creatures (goblins, wolves, trolls, giant spiders, cave bears, wyverns, the dead).
 - **A company that is your legacy:** named men on the roll, the fallen remembered, banner honours won and lost, a career from
@@ -29,7 +29,7 @@ Taken in the game at 1280x720 with `IRONFIELD_SHOTS` and `IRONFIELD_CAMPAIGN_SHO
 | | |
 |---|---|
 | ![Command view of a big battle with stacked company flags](docs/images/landscape.jpg) | ![A pine wood seen from the command camera](docs/images/command-cav-charge.jpg) |
-| **Command view:** about 750 men a side, divisions on the right, an ambush in the feed. | **Woods:** low-poly pines; a wood hides men and halves a horse's pace. |
+| **Command view:** about 750 men a side, an ambush in the feed. | **Woods:** low-poly pines; a wood hides men and halves a horse's pace. |
 | ![A troll and goblins with wolves](docs/images/gallery-troll.jpg) | ![The ground map overlay in command view](docs/images/ground-map.jpg) |
 | **Creatures:** trolls, goblins, wolves, spiders, bears and wyverns fight by their own rules. | **Ground map (M):** every kind of ground in its colour, with height lines. |
 | ![The campaign map](docs/images/campaign-map.jpg) | ![The realm map with seven realms in colour](docs/images/campaign-atlas.jpg) |
@@ -96,28 +96,32 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   and can lead several hundred late on; lords field 100-200, and companies hold up to 72 men. Prices per man are a third of
   the troop price, so the economy works out as before. **Battle size** (Settings, VIDEO tab: 400 / 800 / 1,500 / 3,000) is how many
   men stand on the field at once; the rest wait as reinforcements. The field grows with the armies.
-- **Divisions (V, or DIVISIONS on the party screen):** put companies under a companion or a company's sergeant. A division fights
-  by a **goal** (hold, attack, flank left or right, reserve, screen, harass, guard) rather than your orders, in the leader's temper
-  (bold, steady, cautious) and with his command skill, which grows with the battles he leads. Companies in no division are your
-  retinue and obey you at once. You lead at most **10 companies** yourself: past that, companies in no division wait off the field and march on when one of yours is spent (destroyed or routed). At most 6 divisions; a division whose leader falls or leaves breaks up. Skilled leaders also help
-  a little when you auto-resolve. Big enemy armies and quick battles split into divisions too (a horse wing, two foot battles, and a division of bows when the captain would lead more than 10); each division holds at most 8 companies. Armies start about 130 m apart.
+- **Your companies are yours alone.** There are no officers or wings under you: every company takes your orders, up to your
+  rank's company cap (10 at most). Big enemy armies still fight in wings (a horse wing, two foot battles, bows, a reserve)
+  under leaders of their own. Armies start about 130 m apart.
 - **Companies persist.** A company is a banner of one role (foot, spears, bows or horse) holding **stacks** of troops, each with its own
   XP pool. Men are **promoted one at a time** along `troops.json`: into tier I-III anywhere, even in camp, and into tier IV and up only in a town's
   training yard, your own fief's yard, or anywhere with the Drillmaster perk. Click a stack in the party screen and promote
   1, 5 or every ready man into any branch. A man promoted out of the company's role joins a company of his new role, or founds one.
   A mixed company fights as one squad. Companies keep an origin, a banner, a ledger of their last fights and up to three **honours**
   (Unbroken, Horse-breakers, Old Hands, Stormers, Bloodied) that change how they fight. Saves from before this (version 3 and older) are refused.
-- **The roll:** each of your companies keeps up to six **named men** (ROLL on its card in the party screen). A new company names
-  its first man, and men earn names in battle (first over a wall, a horseman brought down, standing when half the company fell).
-  A named man is one of the men of his stack: he shares its losses (a little less often killed), is promoted before the others, and goes
-  where his men go. In a fought battle he is a real man in the front rank (a gold mark over him near you: red-orange when he is out
-  for vengeance, green for a lad) and earns his own deeds. When one is hard pressed near you an alert says so; they call out when
-  they fell a captain or a rider, when a brother falls, and when you pull one out. A company's banner carries its honours as gold
-  streamers, and a fringe after ten battles.
-  Those lost are kept for ever under THE FALLEN, named first in the battle report, and each costs his company cohesion. When a
-  company needs a sergeant, its senior named man rises to the post and keeps his place in the ranks (if others qualify you have a day to choose one of them on the
-  roll), and a sergeant of 15 battles joins your household. The party screen keeps THE LAST BATTLE under the companies: the field,
-  won or lost, kills and losses, and a card for each named man it touched. The household tab gives each companion a full card.
+- **The roll:** **named men** are rare and earned in battle; nobody starts with one. At most one man earns a name from a
+  battle (a captain felled, 8 kills, or sometimes after a bloody win), at least four days after the last, with no more than
+  twelve named men alive and six to a company (ROLL on its card in the party screen). A named man is one of the men of his
+  stack: he shares its losses (a little less often killed), is promoted before the others, and goes where his men go. In a
+  fought battle he is a real man in the front rank (a gold mark over him near you: red-orange when he is out for vengeance,
+  green for a lad) and earns his own deeds. When one is hard pressed near you an alert says so; they call out when they fell
+  a captain or a rider, when a brother falls, and when you pull one out. A company's banner carries its honours as gold
+  streamers, and a fringe after ten battles. Those lost are kept for ever on the stone in the camp and under THE FALLEN,
+  named first in the battle report, and each costs his company cohesion. The party screen keeps THE LAST BATTLE under the
+  companies: the field, won or lost, kills and losses, and a card for each named man it touched. The household tab gives
+  each companion a full card.
+- **Notables:** every named man has a skill: Shield-bearer (blocks more blows), Reaver (strikes harder), Rallier (holds its
+  nerve), Pathfinder (moves faster, tires slower), Marksman (shoots truer and quicker, bowmen) or Lancer (charges harder,
+  horsemen). Pick a company on the party screen and click a face under **NOTABLE**: that company fights with his skill. One
+  man a company, one company a man, and a hurt man gives nothing. You yourself give every company of yours a smaller boon
+  (a little harder blows and steadier nerve, more with Leadership). The **Officers' Mess** perk makes notables' skills tell a
+  quarter more. A posted notable who has fought 15 battles joins your household, if there is room.
 - **The camp (C):** where the company is between battles. Each company keeps a fire with its banner, and its named men stand
   round it as they look in battle (the face over each is his); the hurt lie by the surgeon's tent. After a won field they cheer;
   after a lost one the fires are low and they stand apart. Click a man for his page: his face, nature, home, record, deeds, the
@@ -149,7 +153,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   the next of his house (eldest grown son, then daughter, then brother or sister, then widow); a house with nobody left dies out
   and a new lord takes the banner. People age each year (120 days), marry within their realm and have children. The L screen
   shows each lord's face, house, and his family on hover. Every lord has a painted portrait on his house's arms: it greys and
-  lines with age, carries his scars, crowns a ruler, and its brows and mouth show what he thinks of you. Sergeants who live through 15 battles, and wanderers found in town taverns, join your household as **companions**
+  lines with age, carries his scars, crowns a ruler, and its brows and mouth show what he thinks of you. Posted notables who live through 15 battles, and wanderers found in town taverns, join your household as **companions**
   (quartermaster, surgeon, scout, drillmaster or steward) and lead a company into battle as a hero. L opens the lords and companions screen.
   Each is a person (docs/COMPANIONS.md): a manner of speech, something they love and loathe, spirits, an ambition, and a bond with you that
   grows as you talk and fight together. In the camp (C) they stand before the fires: click one to talk, ask counsel, or give work (errands,
@@ -229,7 +233,6 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
 - **Town life:** the tavern has a wanderer now and then and rumours of real things nearby (ride there from the list).
   A tournament is a short fight in the lists with your captain and six of your best men: blunt weapons, no deaths, a purse.
 - **Prisoners** follow you (they slow you and eat): sell, recruit or free them. Lords you beat may be captured and ransomed.
-- **Officers:** sergeants with traits (Stubborn, Steady, Drillmaster, Hothead, Sharpshooter, Surgeon, Veteran) that show in battle; they can fall.
 - **Seasons and food:** winter slows the march, slows healing and doubles rations; starving men lose cohesion and desert. Your liege's towns feed you.
 - **Seven realms:** wars and truces are per pair, and realms go to war with their neighbours; two realms fighting the same
   stronger realm tend to ally, and a realm that holds too much (30% of the seats with seven realms) unites its neighbours against
@@ -363,35 +366,10 @@ when blows come at him; FIGHT on it (or Tab) steps back into him, a click on his
 C charge, F follow me, G form a line on me, H hold position, T advance 15 m, B fall back 20 m, V loose/tight spacing,
 **J formation** (line, shield wall, square, wedge, loose), X archers fire at will / hold fire. Allied lords' companies follow their own AI general.
 
-**Officers at posts (docs/archive/OFFICERS.md):** each division is a few companies under an officer at a **post**: the **front**
-line, the **left** or **right wing**, the **skirmishers** or the **reserve**. He keeps the **stance** you give him and nothing else:
-the front can **hold** the line, **advance** in order or **charge**; a wing can **guard** the flank, **swing** round the enemy's
-end or **charge**; the skirmishers **loose** (and give way to foot), **harass** or **screen** the line; the reserve **waits**,
-**plugs** the line where it breaks or **follows** you. Officer cards sit on the right, one line each: post, stance and what is
-happening ("RIGHT WING · GUARD · HORSE 120 M"). Click one (or press **Y**), then a stance (keys **1-3**) or a new post; in field
-view the wheel shows them. Orders land at once (riders and the order delay are off for now). With an officer picked, **RMB**
-orders his companies yourself: they follow your order until he gets a new stance. **His skill decides how well**: a sharp officer
-looks again sooner and sees threats further out, sends his companies in together, keeps his line still, closes gaps and rests a
-spent company; a poor one sends them in one by one and lets the line wander. While you deploy, each post is a marked zone on the
-field: drag a company card onto it (or pick companies and click it) to put them under that officer, or press **AUTO-FILL** in the
-tray to send horse to the wings, bows to the skirmishers and foot to the front. When the fight starts each company keeps the formation and facing you deployed it in; shieldmen lock
-into a shield wall only while horse is near and go back to line after. If an officer falls, the best man left takes
-charge after 10 s.
-
-**Company sergeants:** every company has a sergeant who keeps it in order (he never changes its orders): its ranks re-form a
-quarter quicker, he holds back men straining to break ranks and rallies shaken men near him. The card shows what he is doing
-(DRESSING, RALLYING, RE-FORMING, HOLDING). When he falls (NO SERGEANT) the company fights about a grade worse until another man
-steps up, 8 to 24 s later by its drill.
-
-**Command and sergeants (docs/archive/SERGEANTS.md):** you lead at most 10 companies yourself (**COMMAND n/10** in the tray over your
-panel while you deploy; in the fight, the tab at the end of the company cards, which opens the reserve on hover). The rest serve under sergeants (up to 8 companies each) or wait in the **reserve** off the field. While you deploy, select
-companies and press a card's **ADD** (or **TO ME** in the tray) to move them between you and your sergeants; click a reserve chip to
-bring it on, for you or for the chosen sergeant. During the battle a call-up sends a rider back and the company marches on 8 s
-later. **Horn plans:** with an officer chosen, switch **HORN PLAN** on and pick a stance or post: he holds and waits, and **~** (HORN on
-that tab) sends every plan at once; a plan's dotted route shows on the field. A sergeant's
-skill lifts his companies' wits (skill 3 trained, 5 veteran, 8 elite) and his nature shows on his card: a Hothead charges
-sooner, a Stubborn one never falls back, a Drillmaster drills his men harder, a Veteran thinks a grade up. In command view each
-division has its own colour, and a box of that colour marks each of its companies.
+**The enemy's wings:** a big enemy army (and an AI side in a quick battle, with AI WINGS on) splits into wings under leaders:
+horse on the flanks, two foot battles in front, bows skirmishing, spare foot in reserve. Each leader keeps a stance (hold,
+advance, charge; guard or swing; loose, harass or screen; wait, plug or follow) that the AI general changes by the state of
+the fight, and a leader's skill decides how well he keeps it. Your side has none of this: every company is yours to order.
 
 **Company size:** a company is about 66 places: 60-70 men of the line, fewer of the better troops (a man of tier IV takes 1.3
 places, tier VI 1.6), and horse about 48 places. Quick battles build their companies the same way.
@@ -648,7 +626,7 @@ The world is 3D; only the units (and horses) are 2D sprite puppets.
   longbowmen plant them too when you have horse.
 - **Folding companies:** select two or more companies of the same kind (foot, horse or archers) and press **,** (FOLD IN). The
   fullest takes in the others: their standing men walk over and fill its ranks from behind. The company folding in must have
-  lost men, must not be at blows, and must be within 120 m; companies in different divisions, allies' companies, mage
+  lost men, must not be at blows, and must be within 120 m; allies' companies, mage
   circles and a company a companion leads (it can only take men in) cannot fold. After the battle each man still counts
   for the company he started in.
 - **Relieve and split:** select a tired company in the line and a fresh one near it (within 60 m) and press **.** (RELIEVE):
@@ -669,7 +647,7 @@ The world is 3D; only the units (and horses) are 2D sprite puppets.
 - **Battle speed:** **[** and **]** run the battle at half, normal, double or triple speed. While paused you can give every
   order; they go out when the battle runs on.
 - **Alerts and the enemy glass:** under the event feed, short alerts say what needs you (a company wavering, breaking,
-  hit in the flank, tiring, badly worn, out of arrows; enemy horse at a flank; a division without its sergeant). In the
+  hit in the flank, tiring, badly worn, out of arrows; enemy horse at a flank). In the
   command view click one to look there and pick the company. Settings can pause the battle on the worst of them.
   Hovering an enemy company shows what your side can tell: about how many, how steady, its attack and traits; one not
   seen of late shows "?" men.
@@ -763,7 +741,7 @@ If a driver rejects the GLSL, the game logs it and **falls back to the fixed-fun
 - Command view: squad **banners** with morale bars, the order deck, the captain's plate, box select, formation preview, attack lines.
 - Overlays: order ring and captain's ring (fight view), F1 controls, Esc menu, and a result screen with both armies' losses.
 - In a big battle flags stack and shrink instead of piling up, the chosen flag comes to the front, and wavering and routed
-  companies' flags show it. Division tags keep off the panels.
+  companies' flags show it.
 - The interface moves, a little: bars slide and leave a pale strip for what was just lost, hovers fade, tabs slide their mark,
   tooltips wait a quarter second, modals rise out of the dark, and spoils count up (`Ui.Anim`; rules in `docs/DESIGN.md` section 5).
 
@@ -782,17 +760,16 @@ The visuals pass (`docs/archive/VISUALS.md`) changed nothing in the simulation: 
   labels stay on screen.
 - **Quality** gates the cost: Low turns off ground marks, hit pause, arrow streaks and the shader effects.
 
-## Design: divisions and scale
+## Design: command and scale
 
-- **Why divisions:** at 1,500 men you cannot steer forty companies one by one. Divisions turn the general's job into placing
-  officers on posts, picking their stances and timing them (the order delay is off for now: docs/archive/OFFICERS.md OF0).
-- **Sergeants:** each division has a leader on the field (a gold pennant marks him); his presence steadies nearby men (+1.5 morale a
-  second, +4 to the routing). Killing the enemy's officers is a real aim: their divisions keep their last stance, leaderless, and a company whose sergeant
-  falls fights a grade worse.
-- **The AI general** lays a big army out on the same posts (horse on the wings, foot on the front, bows skirmishing, spare foot
-  in reserve) under officers whose skill follows the army's quality, and picks their stances by the fight: the front goes in
-  when the lines close or it has waited long enough for its temper, the wings swing round once the line is at blows, the
-  reserve plugs the line.
+- **You command companies, not officers:** a company cap of ten is few enough to order one by one, so there is no layer of
+  sergeants or divisions between you and your men (removed December 2026). What your best men give you is a skill for the
+  company you post them to.
+- **The AI general** lays a big army out in wings on fixed posts (horse on the wings, foot on the front, bows skirmishing,
+  spare foot in reserve) under leaders whose skill follows the army's quality, and picks their stances by the fight: the
+  front goes in when the lines close or it has waited long enough for its temper, the wings swing round once the line is at
+  blows, the reserve plugs the line. Killing an enemy wing's leader leaves it keeping its last stance until another man
+  takes over.
 - **Scale:** men near the enemy think every tick, others every 2nd or 4th tick, so 3,000 men cost about 3.6 ms a tick
   (`--bench`). Far men are drawn with fewer parts, and the roar of a big melee rises with the men in contact.
 
@@ -801,8 +778,8 @@ The visuals pass (`docs/archive/VISUALS.md`) changed nothing in the simulation: 
 - **Companies fight from their ranks.** Two companies meet as two lines: the front rank fights, the men behind wait and step into
   a gap when a man falls. A charge closes as a body, and at blows a line holds where it stands.
 - **Drill by tier:** every company has a grade, shown on its card (RAB / TRN / VET / ELT), its tooltip and the muster roll.
-  Tier I troops are Rabble, II-III Trained, IV-V Veteran, VI Elite; cohesion (up to +0.1), a Veteran officer and a companion at its
-  head raise it, a Hothead lowers it.
+  Tier I troops are Rabble, II-III Trained, IV-V Veteran, VI Elite; cohesion (up to +0.1), named men and a companion at its head
+  raise it.
 - **What each tier can do** (docs/post-demo/TIERS.md): levies hold, charge, follow, open their ranks and brace their spears against
   horse, but cannot lock shields; tier II forms the shield wall and rallies once after breaking (levies never come back); tier III
   can relieve the line and be split; tier IV forms square and wedge; tier V shrugs off monsters' fear and rallies twice; a tier VI
@@ -813,8 +790,8 @@ The visuals pass (`docs/archive/VISUALS.md`) changed nothing in the simulation: 
   tiers the full difference. A horse is always paid for.
 - **Order:** a long run, a melee (for rabble), losses, a flank attack and bad ground shake a company's ranks; under 40 % they break
   (card: RANKS BROKEN) and its men fight each for himself, blocking worse and striking at 0.7. Drilled men re-form, even at
-  blows; a sergeant or your banner near makes it half as quick again.
-- **Rabble:** levies near the enemy may break ranks and charge without orders, yours too, unless a sergeant or your banner is
+  blows; your banner near makes it half as quick again.
+- **Rabble:** levies near the enemy may break ranks and charge without orders, yours too, unless your banner is
   near. Rabble chase the broken.
 - **Wits by grade:** Trained companies wheel to face a flank attack and re-form after a win. Veterans also take a foe your other
   company is fighting in the flank, bend their ends round a narrower line, step back to re-form when broken and rotate tired

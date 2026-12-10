@@ -25,7 +25,7 @@ public partial class Campaign
         var reports = new List<CompanyReport>();
         rollNews.Clear();
         rollFell.Clear();
-        namedToday.Clear();
+        claim = null;
         if (playerIn) S.MentionPool.Clear(); // the last battle's men of the day (C4)
         // L5: the battle's name, and whether a win here is worth a battle honour (outnumbered, their captain slain, a wall taken).
         string field = playerIn ? BattleName(Player.Pos, siegeBattle) : "";
@@ -44,7 +44,7 @@ public partial class Campaign
             bool teamWon = r.Winner == team;
             int menBefore = c.Men;
             string foe = team == 0 ? side1.FirstOrDefault()?.Name ?? "" : side0.FirstOrDefault()?.Name ?? "";
-            float surgeon = (p == Player ? Skill("Medicine") / 500f + (Has("Surgeon") ? 0.1f : 0) + Gift("survive") : 0) + (c.Traits.Contains("Surgeon") ? 0.1f : 0);
+            float surgeon = p == Player ? Skill("Medicine") / 500f + (Has("Surgeon") ? 0.1f : 0) + Gift("survive") : 0;
             int killedAll = 0, woundedAll = 0, capturedAll = 0, fledLostAll = 0;
             // Casualties come off each stack by its own armour (2.3); a battle without a breakdown counts as the company's face.
             var parts = cr.Stacks ?? new[] { new StackResult(c.Troop, cr.Start, cr.Standing, cr.Fled, cr.Fallen) };
@@ -89,7 +89,7 @@ public partial class Campaign
             float lostFrac = menBefore > 0 ? (menBefore - c.Men) / (float)menBefore : 0;
             float steady = 1 - MathF.Min(0.4f, c.Roll.Count(m => !m.Hurt && (OfBanner(m) || m.Carries != "")) * 0.1f); // armed & banner veterans steady post-battle cohesion (PF3)
             c.Cohesion = Math.Clamp(c.Cohesion + (teamWon ? 5 : -5) - lostFrac * 10 * steady, 0, 30);
-            if (cr.Deployed) OfficerAfterBattle(c, teamWon, lostFrac, foe);
+            if (cr.Deployed && p == Player) NotableToCompanion(c);
             if (cr.HeroFell && p == Player) HeroFell(c, foe);
             Chronicle(c, cr, teamWon, menBefore - c.Men, foe, siegeBattle, p, field);
             if (p == Player) BannerAfterBattle(c, cr, teamWon, notable, field, foeFaction);
@@ -99,6 +99,7 @@ public partial class Campaign
             if (p == Player) SyncRoll(c, true, foe);
         }
         foreach (var p in side0.Concat(side1)) p.Companies.RemoveAll(c => c.Men + c.Wounded <= 0);
+        if (playerIn) NameFromBattle(won);
         if (playerIn)
         {
             if (r.Duration > 0) RelicSpent(); // a fought battle (an auto-resolve has no length)
@@ -352,7 +353,7 @@ public partial class Campaign
         setup.Side1.AddRange(foes);
         bool unpaid = S.UnpaidWeeks > 0;
         bool hasIntel = setup.Side1.Any(HasIntelOn);
-        setup.Player = WithCircle(WithHeroes(WithDivisions(Rules.Army("Your company", setup.Side0, (unpaid ? -15 : 0) + (Has("Rallying") ? 5 : 0) + (hasIntel ? 6 : 0))))); // callings (Callings.cs), the circle (Circle.cs)
+        setup.Player = WithCircle(WithHeroes(WithNotables(Rules.Army("Your company", setup.Side0, (unpaid ? -15 : 0) + (Has("Rallying") ? 5 : 0) + (hasIntel ? 6 : 0))))); // callings (Callings.cs), the circle (Circle.cs)
         setup.Enemy = WithChampion(Armies.Divide(Rules.Army(enemy.Name, setup.Side1)), enemy);
         setup.Seed = BattleSeed(enemy);
         bool scouts = setup.Side0.SelectMany(p => p.Companies).Any(c => c.Men > 0 && c.Type.Mount != null);
@@ -404,7 +405,6 @@ public partial class Campaign
         if (r.Winner == 1 && setup.SiegeOf >= 0 && setup.Side0.Contains(Player)) TrainLost();
         if (setup.Options.Standards && beaten.p != null) StandardsAfterBattle(r, setup, beaten.p, beaten.Item2);
         if (walls && r.Winner == 0) EarnBanner("wall");
-        DivisionsAfterBattle(r);
         if (setup.SiegeOf >= 0) AfterAssault(S.Settlements[setup.SiegeOf], r.Winner == 0);
         if (r.Winner == 0 && S.TutorialStep == 2) { S.TutorialWins++; UpdateTutorial(); }
         return Report ?? report;
@@ -469,6 +469,7 @@ public partial class Campaign
             int lost = Math.Max(1, (int)(rear.Men * rng.Range(0.1f, 0.25f) * (Has("Ambusher") ? 0.5f : 1)));
             rear.RemoveFit(lost, false);
             rear.Prune();
+            SyncRoll(rear, true, e.Name); // a named man among them fell, he did not walk home
             Log($"You escape. {rear.Name} lose {lost} men covering the retreat.");
         }
         var away = Player.Pos - e.Pos;

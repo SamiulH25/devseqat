@@ -18,14 +18,11 @@ public sealed class CompanyRecord
     public int Id, Battles, Kills;
     public string Name = "", Role = "";
     public float Cohesion = 10;
-    /// The company's sergeant (B5): a name and up to three traits; "" = none yet.
-    public string Officer = "";
-    /// Battles the current sergeant has lived through (15 make him a companion, F3).
-    public int OfficerBattles;
+    /// The named man posted to it (a Soldier id on any of your rolls, 0 = none): the company fights with his skill.
+    public int Notable;
     /// The companion who leads it into battle as a hero unit, while fit ("" = none); kept by Campaign.RefreshHeroes.
     public string Hero = "";
-    /// The division it fights in (a DivisionRecord.Id); -1 = your retinue, which takes your orders at once.
-    public int Division = -1;
+    /// Standing marks of the company ("household": the guard, which never deserts).
     public List<string> Traits = new();
     public List<TroopStack> Stacks = new();
     /// Where the company was raised (2.4): its culture and home settlement.
@@ -42,28 +39,16 @@ public sealed class CompanyRecord
     public const int LedgerSize = 8;
     /// Your companies' named men (docs/archive/LEGACY.md L1): the few who earned a name, each one of the men of his stack.
     public List<Soldier> Roll = new();
-    /// A sergeant just risen (C4): the men you may choose instead (the risen man first), until the end of SergeantPickUntil.
-    public List<int> SergeantPick = new();
-    public int SergeantPickUntil;
     /// A circle of mages (docs/archive/MAGIC_AURA.md 3.2-3.3): spells learned beyond its line's, those you prepared for battle
     /// (empty = its line's), its master (a Soldier id on the roll, 0 = none) and until when it is leaderless (hours).
     public List<string> Spells = new(), Prepared = new();
     /// A circle's doctrine (docs/archive/ARCANA.md AR4; "" = none chosen): its spells cost less Will, it may learn one more spell
     public int Master;
     public double LeaderlessUntil;
-    /// The roll has been started (a new company names its first man once).
-    public bool RollStarted;
     /// Battle honours (L5): the names of notable wins sewn on its banner, kept for ever; and those a realm took when the
     /// company broke before it, until it beats that realm again.
     public List<string> BattleHonours = new();
     public List<LostHonour> LostHonours = new();
-    /// The named man who is its sergeant (L4; a Soldier id on the roll, 0 = a sergeant from elsewhere or none). He keeps his place
-    /// on the roll and in the ranks, so he fights, speaks and falls in battle as himself.
-    public int Sergeant;
-    [JsonIgnore] public Soldier? OfficerMan { get => Sergeant == 0 ? null : Roll.FirstOrDefault(m => m.Id == Sergeant); set => Sergeant = value?.Id ?? 0; }
-    /// Saves from before he kept his place: the man, taken out of the roll and the ranks (put back by Campaign.SergeantsRejoin).
-    [JsonPropertyName("OfficerMan")] public Soldier? OldSergeant;
-
     [JsonIgnore] public int Men { get { int n = 0; for (int i = 0; i < Stacks.Count; i++) n += Stacks[i].Men; return n; } }
     [JsonIgnore] public int Wounded { get { int n = 0; for (int i = 0; i < Stacks.Count; i++) n += Stacks[i].Wounded; return n; } }
     /// The largest stack (ties go to the higher tier): the company's portrait and battle name.
@@ -172,6 +157,8 @@ public sealed class Soldier
     public string Field = "";
     /// His nature, one word (docs/archive/COMPANY.md C2: Campaign.Natures), and the place he comes from.
     public string Nature = "", Home = "";
+    /// His skill as a notable (a Campaign.NotableSkills id): what the company he is posted to gets from him.
+    public string Skill = "";
     /// The people he was born to, fixed when he is named: what he speaks like, whatever troop he becomes (VoiceProfile.cs).
     public string People = "";
     /// Ties to other named men, at most two (docs/archive/COMPANY.md C3), and whether he fights his next battle to avenge one.
@@ -276,15 +263,6 @@ public sealed class HiddenLead
     public Vector2 Pos;
     public float Reward, Until;
     public bool Claimed;
-}
-
-/// One of your divisions: led by a companion (LeaderChar) or by a company's sergeant (LeaderCompany).
-public sealed class DivisionRecord
-{
-    public int Id, LeaderChar = -1, LeaderCompany = -1;
-    /// The post and stance it starts a battle with, as "Post:Stance" (docs/archive/OFFICERS.md OF6; `Goal.FromName`). Old saves hold
-    /// a goal name (Hold, Attack, FlankLeft...): the campaign maps it to the nearest post when it loads.
-    public string Goal = "Front:Hold";
 }
 
 /// A realm's army: lords who ride together under a leader against a seat ("siege") or to relieve one of their own ("relieve").
@@ -870,8 +848,8 @@ public sealed class CampaignState
     public Dictionary<int, double> Calmed = new();
     public List<Character> Characters = new();
     public int CaptainChar = -1;
-    /// Your divisions (docs/archive/COMBAT_OVERHAUL.md 1.5): who leads each and the goal it starts a battle with.
-    public List<DivisionRecord> Divisions = new();
+    /// The day a man last earned a name in battle (names are hard won).
+    public int NamedDay;
     /// World crisis state (docs/pre-demo/THE_WILD.md WI8) and regions that have spawned a legendary apex (WI7).
     public WorldCrisis Crisis = new();
     public HashSet<string> LegendRegions = new();
@@ -1138,6 +1116,8 @@ public sealed class Balance
     public float FeastPerMan = 8;
     /// Named men a company keeps at most (L1), and how much more often a named man lives through what kills his stack (L2).
     public int RollSize = 6;
+    /// Earning a name: kills by one man in one battle, the most named men your army keeps, and days between new names.
+    public int NamedKills = 8, NamedMax = 12, NamedGapDays = 4;
     public float VeteranSurvival = 0.6f;
     /// Cohesion a company loses with each named man killed or lost (L3).
     public float FallenCohesion = 1.5f;

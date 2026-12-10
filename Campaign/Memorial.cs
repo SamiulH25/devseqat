@@ -24,8 +24,8 @@ public sealed partial class Campaign
     public List<Character> OnTheStone => S.Characters.Where(k => k.Kind == "companion" && k.Dead || k.Kind == "home")
         .OrderBy(k => k.Kind == "home").ThenByDescending(k => k.DiedDay).ThenByDescending(k => k.Id).ToList();
 
-    /// Sergeants and men of the banner who fell: their names are cut below the companions'.
-    public List<Soldier> OnTheStoneMen => S.Fallen.Where(m => m.Fate is "fell" or "missing" && (OfBanner(m) || m.Deeds.Any(d => d.Contains("as sergeant")))).OrderByDescending(m => m.DiedDay).ToList();
+    /// Your named men who fell or went missing: their names are on the stone with the companions'.
+    public List<Soldier> OnTheStoneMen => S.Fallen.Where(m => m.Fate is "fell" or "missing").OrderByDescending(m => m.DiedDay).ToList();
 
     /// Who of the living knew him: fought beside him, swore brotherhood, or were taught by him.
     public IEnumerable<Character> WhoKnew(Character dead) => Companions.Where(k => k.Together.ContainsKey(dead.Id) || dead.Together.ContainsKey(k.Id) || dead.Sworn == k.Id || k.Ranks != null && k.Ranks.Id == dead.Student);
@@ -103,5 +103,9 @@ public sealed partial class Campaign
             S.Characters.Add(k);
         }
         S.Characters[^3].Epitaph = "First through every gap.";
+        int fallen = 0;
+        foreach (var c in cos.Take(2))
+            for (int i = 0; i < 2; i++)
+                if (NameMan(c, "Killed 9 against the Red Lances.") is Soldier m) { m.Battles = 4 + fallen; m.Kills = 9 + fallen * 3; Lose(c, m, "fell", "the Red Lances"); m.DiedDay = Day - 3 - fallen * 11; m.Field = "the Battle of Harrow Ford"; fallen++; }
     }
 }

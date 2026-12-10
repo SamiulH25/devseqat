@@ -1,84 +1,22 @@
 namespace Ironfield;
 
-/// Your hand on the roll (docs/archive/COMPANY.md C4): choose a new sergeant from the men who qualify, mention a man after a won
+/// Your hand on the roll (docs/archive/COMPANY.md C4): mention a man after a won
 /// battle, arm a man from your baggage or the looted arms, send an old or thrice-wounded man home with a pension, and move a
 /// man to another company. Each is a `string?` action (null = done, else the reason shown).
 public sealed partial class Campaign
 {
-    /// A day to choose a sergeant before the risen man keeps the post; mentions that make a man "of the banner".
-    public const int SergeantPickDays = 5, BannerMentions = 3;
+    /// Mentions that make a man "of the banner".
+    public const int BannerMentions = 3;
     /// A man you armed dies this much as often when he falls; age or wounds that let a man be pensioned.
     public const float ArmedSurvival = 0.8f;
     public const int PensionAge = 40, PensionWounds = 3;
     /// Pool XP a recruit brings from a village a pensioned man went home to.
     public const float PensionXp = 15;
 
-    /// The officer trait a sergeant's nature becomes, where one fits.
-    public static string? NatureTrait(string nature) => nature switch
-    {
-        "Steady" => "Steady", "Bold" => "Hothead", "Grim" => "Stubborn", "Proud" => "Veteran",
-        "Sly" => "Sharpshooter", "Gentle" => "Surgeon", "Pious" => "Steady", "Merry" => "Drillmaster", _ => null,
-    };
-
     static float Armed(Soldier m) => m.Carries != "" ? ArmedSurvival : 1;
 
     /// Of the banner: mentioned three times. Read first on the roll and in the end summary.
     public static bool OfBanner(Soldier m) => m.Mentions >= BannerMentions;
-
-    // ---------- the sergeant ----------
-
-    /// The men you may choose as sergeant now (the risen sergeant first), or none when there is no choice open.
-    public List<Soldier> SergeantChoice(CompanyRecord c)
-    {
-        if (c.SergeantPick.Count == 0 || Day > c.SergeantPickUntil || c.OfficerMan is not Soldier risen) return new();
-        var list = new List<Soldier> { risen };
-        list.AddRange(c.SergeantPick.Skip(1).Select(id => c.Roll.FirstOrDefault(m => m.Id == id)).OfType<Soldier>().Where(m => !m.Hurt && m != risen));
-        return list.Count > 1 ? list : new();
-    }
-
-    /// The men who may be sergeant: fit, three battles or more.
-    static IEnumerable<Soldier> SergeantMen(CompanyRecord c) =>
-        c.Roll.Where(x => !x.Hurt && x.Battles >= 3 && x.Id != c.Sergeant).OrderByDescending(x => x.Battles).ThenByDescending(x => x.Kills);
-
-    /// A sergeant rose from the ranks: if others qualified too, you have a day to choose another (C4).
-    void OpenSergeantPick(CompanyRecord c, Soldier risen)
-    {
-        var others = SergeantMen(c).Where(o => c.Stacks.Any(s => s.Troop == o.Troop && s.Men > 0)).Take(2).ToList();
-        if (others.Count == 0) { c.SergeantPick.Clear(); return; }
-        c.SergeantPick = new List<int> { risen.Id }.Concat(others.Select(o => o.Id)).ToList();
-        c.SergeantPickUntil = Day + SergeantPickDays;
-        Beat ??= ($"A SERGEANT FOR {c.Name.ToUpperInvariant()}", new[] { $"{risen.Name.ToUpperInvariant()} STEPS UP. {N(others.Count, "OTHER MAN").ToUpperInvariant()} COULD TAKE THE POST.", $"CHOOSE ON THE COMPANY'S ROLL WITHIN {SergeantPickDays} DAYS, OR HE KEEPS IT." });
-    }
-
-    public string? CannotChooseSergeant(CompanyRecord c, Soldier m)
-    {
-        var pick = SergeantChoice(c);
-        if (pick.Count == 0) return "NO SERGEANT TO CHOOSE";
-        if (!pick.Contains(m)) return "HE IS NOT ONE OF THEM";
-        return c.Stacks.Any(s => s.Troop == m.Troop && s.Men > 0) || m == c.OfficerMan ? null : "HE IS NOT IN THE RANKS";
-    }
-
-    /// Make this man sergeant: the risen one stands aside, and the new man's nature becomes a trait where one fits.
-    public string? ChooseSergeant(CompanyRecord c, Soldier m)
-    {
-        if (CannotChooseSergeant(c, m) is string why) return why;
-        c.SergeantPick.Clear();
-        if (m != c.OfficerMan && c.OfficerMan is Soldier old)
-        {
-            if (old.Deeds.Count > 1 && old.Deeds[^1].StartsWith("Made sergeant")) old.Deeds.RemoveAt(old.Deeds.Count - 1);
-            old.Deed($"Stood aside for {m.Name}.");
-            m.Deed($"Made sergeant of {c.Name} on day {Day}.");
-            c.OfficerMan = m;
-            c.Officer = "Sgt " + m.Name;
-        }
-        if (NatureTrait(m.Nature) is string t && !c.Traits.Contains(t))
-        {
-            if (c.Traits.Count >= 3) c.Traits.RemoveAt(0);
-            c.Traits.Add(t);
-        }
-        LogYours($"{m.Name} is sergeant of {c.Name}.");
-        return null;
-    }
 
     // ---------- mention a man ----------
 
@@ -176,9 +114,8 @@ public sealed partial class Campaign
     {
         if (from == to || !Player.Companies.Contains(to) || !from.Roll.Contains(m)) return "NOT THERE";
         if (m.Hurt) return "HE IS HURT";
-        if (m.Id == from.Sergeant) return "HE IS ITS SERGEANT";
         if (Rules.Room(to, m.Troop) < 1) return Rules.Fits(to, m.Troop) ? "NO ROOM IN THAT COMPANY" : "HE DOES NOT FIT THAT COMPANY";
-        if (RollCount(to) >= B.RollSize) return "ITS ROLL IS FULL";
+        if (to.Roll.Count >= B.RollSize) return "ITS ROLL IS FULL";
         return from.Men <= 1 ? "HE IS ALL THAT IS LEFT OF IT" : null;
     }
 

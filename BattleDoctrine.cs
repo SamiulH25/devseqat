@@ -22,7 +22,7 @@ public sealed partial class Battle
     public static (string Name, string Tag, string Line) DoctrineText(Doctrine d) => d switch
     {
         Doctrine.OathGround => ("Oath-ground", "OATH", "Halted in good order, nothing throws or pushes them back."),
-        Doctrine.BloodDebt => ("Blood-debt", "BLOOD", "When their sergeant or many comrades fall, they surge at the killers."),
+        Doctrine.BloodDebt => ("Blood-debt", "BLOOD", "When many comrades fall, they surge at the killers."),
         Doctrine.FalseFlight => ("False flight", "FLIGHT", "Charged, they ride away shooting, then turn."),
         _ => ("", "", ""),
     };
@@ -93,14 +93,14 @@ public sealed partial class Battle
         RefreshMods(s);
     }
 
-    /// Blood-debt: a man of the company fell to a blade. Their sergeant, or enough comrades close together, calls it in.
+    /// Blood-debt: a man of the company fell to a blade. Enough comrades close together call it in.
     void BloodSpilt(Unit t, Unit killer)
     {
         if (t.Squad is not { } s || t.Type.Doctrine != Doctrine.BloodDebt || killer.Team == t.Team || killer.Squad is not { } foe
             || Vector2.DistanceSquared(killer.Pos, t.Pos) > 25) return;
         s.Debt = s.Debt * MathF.Exp(-(Time - s.DebtAt) / 8) + 1;
         s.DebtAt = Time;
-        if (Time < s.DoctrineAgain || s.Alive < 4 || (t != s.Sgt && s.Debt < MathF.Max(4, s.StartCount * 0.1f))) return;
+        if (Time < s.DoctrineAgain || s.Alive < 4 || (s.Debt < MathF.Max(4, s.StartCount * 0.1f))) return;
         int r = t.Type.StyleRank;
         float seconds = 4 + 4 * r;
         s.DoctrineUntil = Time + seconds;

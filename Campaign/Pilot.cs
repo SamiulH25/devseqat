@@ -22,7 +22,7 @@ public sealed class Pilot
     public int MagicBattles, EnemyMagic, Vigils, Rites, LordBattles, LordMagic;
     public readonly int[] AuraDay = { 0, -1, -1, -1, -1, -1 };
     /// Roll telemetry (docs/archive/COMPANY.md C8): sergeants chosen, men mentioned, men pensioned.
-    public int SergeantsChosen, Mentioned, Pensioned;
+    public int Mentioned, Pensioned;
     /// A seeker (AR0) goes after the arcane as a player who wants it would: it rides to a vigil when its aura stands at a
     /// wall and works its circle's rites. Off by default, so the pacing runs and tests play as before.
     public bool Seeker;
@@ -187,17 +187,12 @@ public sealed class Pilot
                 if (c.Captain.FreePerks > 0 && Skills.Locked(c.Captain, sk, pk) == null) c.TakePerk(pk.Id);
     }
 
-    /// The roll (C4) as a careful player keeps it: choose the sergeant whose nature gives his company a trait, mention the
+    /// The roll (C4) as a careful player keeps it: post notables to companies, mention the
     /// day's best man, and send home the old and the thrice-wounded when the purse can spare it.
     void Roll()
     {
-        foreach (var co in Me.Companies.ToList())
-        {
-            var pick = c.SergeantChoice(co);
-            if (pick.Count == 0) continue;
-            var best = pick.FirstOrDefault(m => Campaign.NatureTrait(m.Nature) is string t && !co.Traits.Contains(t)) ?? pick[0];
-            if (c.ChooseSergeant(co, best) == null) SergeantsChosen++;
-        }
+        foreach (var m in c.Notables.Where(m => c.PostOf(m) == null).ToList())
+            if (Me.Companies.FirstOrDefault(k => k.Notable == 0) is CompanyRecord free) c.PostNotable(free, m.Id);
         var men = c.S.MentionPool.Select(c.LivingMan).OfType<Soldier>().OrderByDescending(m => m.Kills).ThenByDescending(m => m.Battles);
         // Only from a full purse: early crowns go to men (a careful player mentions and pensions once the company is paid for).
         if (men.FirstOrDefault() is Soldier hero && c.S.Gold - B.MentionPurse > Reserve * 3 && c.Mention(hero) == null) Mentioned++;

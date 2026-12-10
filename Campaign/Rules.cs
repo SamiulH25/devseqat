@@ -256,7 +256,7 @@ public static class Rules
         into.Assaults = Math.Max(into.Assaults, from.Assaults);
         foreach (var h in from.Honours) if (!into.Honours.Contains(h) && into.Honours.Count < 3) into.Honours.Add(h);
         into.Roll.AddRange(from.Roll); from.Roll.Clear(); // the named men keep their names (L1); the roll may run past RollSize
-        into.RollStarted |= from.RollStarted;
+        if (into.Notable == 0) into.Notable = from.Notable;
     }
 
     public static string CompanyName(Rng rng, string role)
@@ -328,6 +328,7 @@ public static class Rules
         o.Riding = Skills.Level(c, "Riding");
         o.Bowcraft = Skills.Level(c, "Bowcraft");
         o.Leadership = Skills.Level(c, "Leadership");
+        o.Presence = 1 + o.Leadership / 50f; // what you give the whole army by being there (Campaign/Notables.cs)
         o.Tactics = Skills.Level(c, "Tactics");
         o.TrackSkills = true;
         o.SkillMult = new Dictionary<string, float>
@@ -448,12 +449,11 @@ public static class Rules
                 var fitNamed = c.Roll.Count > 0 ? c.Roll.Where(m => !m.Hurt).ToList() : null;
                 float rollMorale = fitNamed == null ? 0 : MathF.Min(9f, fitNamed.Count * 1.5f) + MathF.Min(12f, fitNamed.Count(Campaign.OfBanner) * 4f);
                 return new Company(c.Troop, c.Men, RoleOf(c), c.Id, c.Name,
-                    Math.Clamp(70 + c.Cohesion + moraleBonus + rollMorale + (c.Traits.Contains("Steady") ? 8 : 0) + h.Morale + (siege ? h.SiegeMorale : 0), 20, 100), c.Traits.ToArray(),
+                    Math.Clamp(70 + c.Cohesion + moraleBonus + rollMorale + h.Morale + (siege ? h.SiegeMorale : 0), 20, 100), c.Traits.ToArray(),
                     Allied: parties.First(p => p.Companies.Contains(c)).Kind == PartyKind.Lord, Mix: mix.Length > 1 ? mix : null,
                     RoutBonus: h.RoutBonus, VsMounted: h.VsMounted, Banner: c.Banner, Hero: c.Hero,
                     Streamers: c.BattleHonours.Count, Fringe: c.Battles >= 10, Cohesion: c.Cohesion,
-                    Named: fitNamed is { Count: > 0 } ? fitNamed.Select(m => new NamedSpec(m.Id, m.Troop, m.Name, m.Wounds, Soldier.AgeOf(m), m.Avenging, m.Nature, m.Ties.Where(t => t.Kind is "Brothers" or "Kin").Select(t => t.Other).ToArray(), m.Ties.Any(t => t.Kind == "Lad"), m.Carries != "", Campaign.OfBanner(m), m.Battles, m.Id == c.Sergeant, m.People)).ToArray() : null,
-                    Standing: Campaign.NatureEffect(c) is string n ? new[] { n } : null, // the senior man's nature (C2)
-                    HasSergeant: c.Officer != "");
+                    Named: fitNamed is { Count: > 0 } ? fitNamed.Select(m => new NamedSpec(m.Id, m.Troop, m.Name, m.Wounds, Soldier.AgeOf(m), m.Avenging, m.Nature, m.Ties.Where(t => t.Kind is "Brothers" or "Kin").Select(t => t.Other).ToArray(), m.Ties.Any(t => t.Kind == "Lad"), m.Carries != "", Campaign.OfBanner(m), m.Battles, People: m.People)).ToArray() : null,
+                    Standing: Campaign.NatureEffect(c) is string n ? new[] { n } : null); // the senior man's nature (C2)
             }).ToList());
 }

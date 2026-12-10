@@ -23,7 +23,7 @@ partial class BattleScreen
         var (s, warband) = c.PrepareFirstFight();
         campaignBattle = null; memory = null; battleTutStep = -1; lastQuickConfig = null; filmPlace = Place.None;
         deploying = paused = menuOpen = helpOpen = wheelOpen = fieldCommand = infoMode = false;
-        selected.Clear(); selectedDivision = null;
+        selected.Clear();
         battle = new Battle(s.Seed, s.Player, s.Enemy, s.Options);
         firstFight = new FirstFight(battle, Campaign.FirstFightFoe, warband);
         firstFightDone = done;

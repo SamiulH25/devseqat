@@ -299,33 +299,6 @@ public sealed partial class Campaign
     /// A companion in your service with this role, fit to work (not lying wounded).
     public bool HasCompanion(string role) => Companions.Any(c => c.Role == role && Fit(c));
 
-    /// An officer who has survived enough battles becomes a companion, if there is room (3.3).
-    void OfficerToCompanion(CompanyRecord c)
-    {
-        if (!Player.Companies.Contains(c) || c.Officer == "" || c.OfficerBattles < CompanionBattles) return;
-        if (Companions.Count() >= MaxCompanions || Companions.Any(k => k.CompanyId == c.Id)) return;
-        var ch = NewCharacter("companion", c.Officer.Replace("Sgt ", ""), Captain.Contract, c.Culture == "" ? Me.Culture : c.Culture, 2);
-        ch.Role = rng.Pick(CompanionRoles.Where(r => !Companions.Any(k => k != ch && k.Role == r)).DefaultIfEmpty("Quartermaster").ToList());
-        ch.Temper = rng.Pick(new[] { "Bold", "Steady", "Steady", "Cautious" });
-        ch.Command = 3; // he has led men already, as a sergeant
-        ch.CompanyId = c.Id;
-        ch.PartyId = Player.Id;
-        ch.Ranks = c.OfficerMan; ch.FromCompany = c.OfficerMan != null ? c.Id : -1; // L4: he rose from its ranks
-        if (c.OfficerMan is Soldier man && c.Stacks.FirstOrDefault(s => s.Troop == man.Troop) is TroopStack mst) // he leaves the ranks for your household
-        {
-            if (man.Hurt && mst.Wounded > 0) mst.Wounded--; else mst.Take(1);
-            c.Roll.Remove(man);
-        }
-        c.OfficerMan = null;
-        ch.Opinion[S.CaptainChar] = 40;
-        Remember(ch, Me, "you made me one of your household", 10);
-        LogYours($"{c.Officer} of {c.Name} has fought {c.OfficerBattles} battles at your side and joins your household as {ch.Role.ToLowerInvariant()}.");
-        c.Officer = "";
-        c.Traits.Clear();
-        c.OfficerBattles = 0;
-        RefreshHeroes();
-    }
-
     /// Weekly: one town in four has a wanderer looking for a captain (3.3).
     void WanderersWeekly()
     {
@@ -381,7 +354,6 @@ public sealed partial class Campaign
         // A companion whose company is gone takes the first company without one.
         foreach (var k in Companions.Where(k => k.PostAt < 0 && Player.Companies.All(c => c.Id != k.CompanyId)).ToList())
             if (Player.Companies.FirstOrDefault(c => !Companions.Any(o => o.CompanyId == c.Id)) is CompanyRecord free) { k.CompanyId = free.Id; free.Hero = Fit(k) ? k.Name : ""; }
-        PruneDivisions();
     }
 
     /// A hero who fell in battle is wounded for five days; one time in ten he does not get up.

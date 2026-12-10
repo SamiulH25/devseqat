@@ -1159,11 +1159,11 @@ sealed partial class ScreenHost : Game
             {
                 c.S.Event = null;
                 var co = c.Player.Companies.First(x => x.Men > 0);
-                if (co.Officer == "") co.Officer = "Hal Brook";
-                foreach (var l in c.DivisionLeaders().Take(2).ToList()) c.MakeDivision(l.Char, l.Company);
-                if (c.S.Divisions.Count > 0) foreach (var x in c.Player.Companies.Where(x => x.Division < 0).Take(2)) c.AssignDivision(x, c.S.Divisions[0].Id);
-                map.Stage("divisions");
-                Shot("campaign-divisions");
+                if (c.Notables.Count() < 3) c.NameMan(co, "Stood out in the line."); // a few faces to choose between
+                if (c.Notables.Count() < 3) c.NameMan(c.Player.Companies.Last(x => x.Men > 0), "Held when others ran.");
+                if (c.Notables.FirstOrDefault() is { } nm) c.PostNotable(co, nm.Id);
+                map.Stage("party");
+                Shot("campaign-notables");
                 break;
             }
             case 29:
@@ -1431,10 +1431,10 @@ sealed partial class ScreenHost : Game
                 var (name, tab, where) = TownShots[townShot++];
                 if (tab == "PARTY")
                 {
-                    // The company board with two divisions made: one company split so there is something to move.
+                    // The company board with a second company to look at and a named man posted.
                     c.Split(c.Player.Companies[0]); c.Split(c.Player.Companies[^1]);
-                    foreach (var l in c.DivisionLeaders().Where(l => l.Company >= 0).Take(2).ToList()) c.MakeDivision(l.Char, l.Company);
-                    if (c.S.Divisions.Count > 0 && c.Player.Companies.FirstOrDefault(k => k.Division < 0) is CompanyRecord free) c.AssignDivision(free, c.S.Divisions[0].Id);
+                    if (!c.Notables.Any()) c.NameMan(c.Player.Companies[0], "Stood out in the line.");
+                    if (c.Notables.FirstOrDefault() is { } posted) c.PostNotable(c.Player.Companies[0], posted.Id);
                     map.Stage("party");
                 }
                 else if (tab is "SIGNED" or "HANDIN" or "PAID") { map.Stage("tab:CONTRACT", town); map.StageJob(c, town, tab); }

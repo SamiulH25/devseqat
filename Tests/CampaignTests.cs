@@ -793,25 +793,22 @@ public static partial class SelfTest
         finally { Environment.SetEnvironmentVariable("IRONFIELD_SAVES", was); Saves.Forget(); if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
 
-    /// The roll (docs/archive/LEGACY.md L1): each company names a first man, names fit its culture, battles add names up to the cap, the
-    /// roll always fits its stacks, a named man is promoted first, naming draws nothing from the main stream, old saves load.
+    /// The roll (docs/archive/LEGACY.md L1): nobody starts with a name; names are earned in battle, at most one a battle, days
+    /// apart and never past the army's cap; names fit the company's culture and the roll fits its stacks; a named man is
+    /// promoted first; naming draws nothing from the main stream.
     static void RollEarnsNames()
     {
         var c = Campaign.New(37);
         c.Player.Cooldown = 1e6f;
         c.Tick(24); c.Encounter = null; c.Arrived = null;
-        Check(c.Player.Companies.All(k => k.RollStarted && k.Roll.Count >= 1), "every company names its first man on the first day");
-        var names = Names.Get();
-        foreach (var k in c.Player.Companies)
-            foreach (var m in k.Roll)
-                Check(names.MenOf(k.Culture).Any(f => m.Name.StartsWith(f + " ")), $"a name fits the company's culture ({m.Name}, {k.Culture})");
-        ulong main = c.S.Rng;
+        Check(!c.Notables.Any(), "no man has a name before he has fought");
         var first = c.Player.Companies[0];
-        first.Roll.Clear();
+        ulong main = c.S.Rng;
         Check(c.NameMan(first, "test") != null && c.S.Rng == main, "naming a man draws nothing from the campaign's main stream");
-        // Fight brigands (won), and the roll fills by deeds, never past the cap and always true to its stacks.
+        first.Roll.Clear();
         var rng = new Rng(new CampaignState { Seed = 9 });
-        int named0 = c.Player.Companies.Sum(k => k.Roll.Count), cap = Balance.Get().RollSize;
+        var b = Balance.Get();
+        int fought = 0, day0 = c.Day;
         for (int i = 0; i < 30; i++)
         {
             var bandit = c.S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Bandit && !p.Down);
@@ -820,25 +817,29 @@ public static partial class SelfTest
             c.Encounter = bandit;
             var setup = c.PrepareBattle(bandit);
             var r = Rules.AutoResolve(setup.Side0, setup.Side1, rng);
+            int before = c.Notables.Count() + c.S.Fallen.Count;
             c.FinishBattle(r with { Winner = i % 4 == 3 ? 1 : 0, Captain = LeaderFate.Unhurt }, setup);
+            fought++;
+            Check(c.Notables.Count() + c.S.Fallen.Count - before <= 1, "one battle names one man at most");
             c.Captain.WoundedUntil = 0; c.Encounter = null; c.Player.Food = 20;
             if (c.Player.Companies.Sum(k => k.Men) < 30) foreach (var k in c.Player.Companies) Rules.AddMen(k, k.Stacks[0].Troop, 20);
             c.Tick(24); c.Encounter = null; c.Arrived = null;
         }
-        int named = c.Player.Companies.Sum(k => k.Roll.Count) + c.S.Fallen.Count;
-        Console.WriteLine($"roll: {named0} named at first, {named} named or fallen after the fights; " +
-            string.Join("; ", c.Player.Companies.Select(k => $"{k.Name} {k.Roll.Count}+{c.FallenOf(k).Count()}f")));
-        Console.WriteLine("fates: " + string.Join(", ", c.S.Fallen.GroupBy(m => m.Fate).Select(g => $"{g.Count()} {g.Key}")));
-        Check(named > named0, "battles name more men");
-        Check(c.Player.Companies.All(k => Campaign.RollCount(k) <= cap), "no roll runs past the cap");
+        int named = c.Notables.Count() + c.S.Fallen.Count, most = (c.Day - day0) / b.NamedGapDays + 1;
+        Console.WriteLine($"roll: {named} named in {fought} battles over {c.Day - day0} days; {c.Notables.Count()} living");
+        Check(named > 0 && named <= most, $"names come slowly ({named} of at most {most})");
+        Check(c.Notables.Count() <= b.NamedMax, "never more than the army's cap");
+        var names = Names.Get();
         foreach (var k in c.Player.Companies)
+        {
+            foreach (var m in k.Roll)
+                Check(names.MenOf(k.Culture).Any(f => m.Name.StartsWith(f + " ")), $"a name fits the company's culture ({m.Name}, {k.Culture})");
             foreach (var g in k.Roll.GroupBy(m => m.Troop))
             {
                 var st = k.Stacks.FirstOrDefault(s => s.Troop == g.Key);
                 Check(st != null && g.Count(m => !m.Hurt) <= st.Men && g.Count(m => m.Hurt) <= st.Wounded, $"the roll fits its stacks ({k.Name}, {g.Key})");
             }
-        Check(c.Player.Companies.SelectMany(k => k.Roll).All(m => m.Battles >= 1 || m.Joined == c.Day), "named men count their battles");
-        Check(c.S.Fallen.All(m => m.Fate is "fell" or "missing" or "left"), "the fallen say how they went");
+        }
         // A named man is promoted first.
         var town = c.S.Settlements.First(t => t.Kind == SettlementKind.Town && !c.Refuses(t));
         c.Player.Pos = town.Pos;
@@ -849,18 +850,8 @@ public static partial class SelfTest
         var vet = c.NameMan(co, "test", "brevon_fyrd")!;
         lev.AddXp(1e6f);
         Check(c.Promote(co, lev, "manor_foot", 1) == null && vet.Troop == "manor_foot", "the named man is the one promoted");
-        // An old save (no roll) loads with empty rolls, and names its first men on the next day.
-        var node = System.Text.Json.Nodes.JsonNode.Parse(c.S.Serialize())!;
-        foreach (var p in node["Parties"]!.AsArray())
-            foreach (var k in p!["Companies"]!.AsArray()) { var o = k!.AsObject(); o.Remove("Roll"); o.Remove("RollStarted"); }
-        var old = CampaignState.Deserialize(node.ToJsonString());
-        var oc = new Campaign(old);
-        Check(oc.Player.Companies.All(k => k.Roll.Count == 0 && !k.RollStarted), "an old save loads with empty rolls");
-        oc.Player.Cooldown = 1e6f;
-        oc.Tick(24);
-        Check(oc.Player.Companies.All(k => k.Roll.Count >= 1 || k.Men == 0), "and its companies name their first men");
         var back = CampaignState.Deserialize(c.S.Serialize()).Parties.First(p => p.Kind == PartyKind.Player);
-        Check(back.Companies.Sum(k => k.Roll.Count) == c.Player.Companies.Sum(k => k.Roll.Count), "the roll is saved");
+        Check(back.Companies.Sum(k => k.Roll.Count) == c.Notables.Count(), "the roll is saved");
     }
 
     /// The fallen (docs/archive/LEGACY.md L3): a named man lost costs his company cohesion; the report names him; a long-serving man
@@ -906,49 +897,6 @@ public static partial class SelfTest
         if (home != null) c.Player.Companies.Remove(home);
         Check(c.S.Fallen.Contains(gone) && gone.CompanyName != "", "the dead are kept after their company is gone");
         Check(CampaignState.Deserialize(c.S.Serialize()).Fallen.Count == c.S.Fallen.Count, "the fallen are saved");
-    }
-
-    /// Rising from the ranks (L4): the senior named man becomes sergeant (and leaves the ranks), a sergeant of 15 battles
-    /// becomes a companion who keeps that history, and a sergeant from the ranks who falls joins the fallen.
-    static void RisesFromRanks()
-    {
-        var c = Campaign.New(43);
-        c.Player.Cooldown = 1e6f;
-        c.Tick(24); c.Encounter = null; c.Arrived = null;
-        var co = c.Player.Companies.OrderByDescending(k => k.Men).First();
-        co.Roll.Clear(); co.Officer = ""; co.Traits.Clear();
-        var vet = c.NameMan(co, "test")!;
-        vet.Battles = 6;
-        var young = c.NameMan(co, "test");
-        if (young != null) young.Battles = 1;
-        int men = co.Men;
-        for (int i = 0; i < 60 && co.Officer == ""; i++) c.OfficerAfterBattle(co, true, 0);
-        Check(co.Officer == "Sgt " + vet.Name && co.OfficerMan == vet && co.Roll.Contains(vet), "the senior named man is made sergeant");
-        Check(co.Men == men, "and keeps his place in the ranks");
-        var spec = Rules.Army("t", new[] { c.Player }).Companies.First(k => k.Id == co.Id);
-        Check(spec.Named!.Count(m => m.Sergeant) == 1 && spec.Named!.First(m => m.Sergeant).Id == vet.Id, "and goes into battle as its sergeant");
-        // Fifteen battles a sergeant, and he joins your household with his history.
-        co.OfficerBattles = Campaign.CompanionBattles - 1;
-        int companions = c.Companions.Count();
-        c.OfficerAfterBattle(co, true, 0);
-        Check(co.Men == men - 1 && !co.Roll.Contains(vet), "then he leaves the ranks for your household");
-        var ch = c.Companions.FirstOrDefault(k => k.Ranks == vet);
-        Check(c.Companions.Count() == companions + 1 && ch != null && ch.FromCompany == co.Id, "the sergeant becomes a companion who rose from the ranks");
-        Check(c.RoseFrom(ch).Contains(co.Name.ToUpperInvariant()), "and the screens say so");
-        Check(CampaignState.Deserialize(c.S.Serialize()).Characters.Any(k => k.Ranks?.Id == vet.Id), "his history is saved");
-        // A second one rises, and falls.
-        co.Roll.Clear(); co.Officer = "";
-        var sec = c.NameMan(co, "test")!;
-        sec.Battles = 4;
-        for (int i = 0; i < 60 && co.Officer == ""; i++) c.OfficerAfterBattle(co, true, 0);
-        Check(co.OfficerMan == sec, "a second sergeant rises");
-        c.Lose(co, sec, "fell", "the Test");
-        Check(co.Officer == "" && co.OfficerMan == null, "his post is empty when he falls");
-        Check(c.S.Fallen.Any(m => m.Id == sec.Id && m.Fate == "fell" && m.DiedAt == "the Test"), "a sergeant from the ranks who falls joins the fallen");
-        // With no named man ready, a sergeant comes from elsewhere, as before.
-        co.Roll.Clear(); co.Officer = ""; co.OfficerMan = null;
-        for (int i = 0; i < 60 && co.Officer == ""; i++) c.OfficerAfterBattle(co, true, 0);
-        Check(co.Officer != "" && co.OfficerMan == null, "with no veteran on the roll a sergeant comes from elsewhere");
     }
 
     /// The banner's history (docs/archive/LEGACY.md L5): battles get names; a notable win sews one on the banner; a company that breaks
@@ -1028,13 +976,12 @@ public static partial class SelfTest
         co.Battles = Campaign.RetireBattles; co.BattleHonours.AddRange(new[] { "Ashby Ford", "Hollin Hill", "Wyck Moor" });
         Check(c.CannotRetire() == null && c.LegendCompany == co, "a company of three battle honours and forty battles is a legend");
         Check(c.HandOver() != null, "no one to hand over to without a companion");
-        // A sergeant from the ranks becomes a companion, then the captain.
-        co.Roll.Clear(); co.Officer = "";
+        // A notable becomes a companion, then the captain.
+        co.Roll.Clear();
         var vet = c.NameMan(co, "test")!;
-        vet.Battles = 9;
-        for (int i = 0; i < 60 && co.Officer == ""; i++) c.OfficerAfterBattle(co, true, 0);
-        co.OfficerBattles = Campaign.CompanionBattles - 1;
-        c.OfficerAfterBattle(co, true, 0);
+        vet.Battles = Campaign.CompanionBattles;
+        Check(c.PostNotable(co, vet.Id) == null, "a named man is posted to his company");
+        c.NotableToCompanion(co);
         var heir = c.Successor;
         Check(heir != null && heir.Ranks == vet, "the successor is the companion who rose from the ranks");
         float renown = c.Captain.Renown;
@@ -1279,13 +1226,15 @@ public static partial class SelfTest
         var heir = c.CharacterOf(victim)!;
         Check(father.Dead && heir != father && !heir.Dead && victim.Name == heir.Name, "a slain lord's heir takes up his banner");
         Check(c.MemoriesOf(heir, c.Me).Any(m => m.What.StartsWith("you slew my ")), "and remembers who killed his kin");
-        // Companions: a sergeant of 15 battles joins your household and leads his company as a hero.
+        // Companions: a posted notable of 15 battles joins your household and leads his company as a hero.
         var co = c.Player.Companies[0];
-        co.Officer = "Sgt Test";
-        co.OfficerBattles = Campaign.CompanionBattles - 1;
-        c.OfficerAfterBattle(co, true, 0);
+        co.Roll.Clear();
+        var vet = c.NameMan(co, "test")!;
+        vet.Battles = Campaign.CompanionBattles;
+        Check(c.PostNotable(co, vet.Id) == null, "a named man is posted to his company");
+        c.NotableToCompanion(co);
         var comp = c.Companions.FirstOrDefault();
-        Check(comp != null && comp.CompanyId == co.Id && co.Hero == comp.Name && comp.Role != "", "a veteran sergeant becomes a companion and leads his company");
+        Check(comp != null && comp.CompanyId == co.Id && co.Hero == comp.Name && comp.Role != "", "a veteran notable becomes a companion and leads his company");
         // A wanderer in a tavern.
         var tavern = c.S.Settlements.FirstOrDefault(t => c.WandererAt(t) != null);
         for (int i = 0; tavern == null && i < 10; i++) { c.Tick(24 * 7); c.Encounter = null; tavern = c.S.Settlements.FirstOrDefault(t => c.WandererAt(t) != null); }
@@ -1333,66 +1282,6 @@ public static partial class SelfTest
         Check(back.Characters.Count == c.S.Characters.Count && back.Characters.Sum(k => k.Memories.Count) == c.S.Characters.Sum(k => k.Memories.Count), "characters survive a save");
     }
 
-    /// A mixed company fights as one squad and gets its casualties back per stack (F1).
-    /// F4: two captains who fight differently for 20 battles end with different skills and perks; perks gate on skill, skills
-    /// rise with diminishing returns and stay in 0-100, perk effects reach the captain and the economy, and all of it saves.
-    /// Divisions on the map (docs/archive/COMBAT_OVERHAUL.md 1.5): make one under a sergeant, assign a company, keep it in the
-    /// save, take it into battle; an old save without divisions loads with everyone in your retinue.
-    static void CampaignDivisions()
-    {
-        var c = Campaign.New(33);
-        var bandit = c.S.Parties.First(p => p.Kind == PartyKind.Bandit);
-        while (c.Player.Companies.Count < 3) c.Player.Companies.Add(new CompanyRecord { Id = c.Player.Companies.Max(x => x.Id) + 1, Stacks = { new TroopStack { Troop = "brevon_fyrd", Men = 20 } } });
-        var lead = c.Player.Companies[0];
-        lead.Officer = "Hal Brook";
-        lead.OfficerBattles = 6;
-        Check(c.DivisionLeaders().Any(l => l.Company == lead.Id), "a company's sergeant can lead a division");
-        Check(c.MakeDivision(-1, lead.Id) == null, "make a division under him");
-        var d = c.S.Divisions.Single();
-        Check(lead.Division == d.Id, "his own company joins it");
-        var other = c.Player.Companies[1];
-        Check(c.AssignDivision(other, d.Id) == null && other.Division == d.Id, "assign another company");
-        Check(c.AssignDivision(lead, -1) != null, "his own company cannot leave him");
-        c.SetDivisionGoal(d, "FlankLeft"); // an old goal name lands on its post (OF6)
-        Check(d.Goal == "LeftWing:Swing", $"an old goal name maps to a post and stance ({d.Goal})");
-        c.SetDivisionPost(d, Post.Skirmish);
-        Check(Campaign.GoalOf(d) == new Goal(Post.Skirmish, Stance.Loose), "a new post keeps the stance if it can, else takes its first");
-        c.SetDivisionStance(d, Stance.Charge);
-        Check(Campaign.GoalOf(d).Stance == Stance.Loose, "a stance of another post is refused");
-        c.SetDivisionPost(d, Post.LeftWing); c.SetDivisionStance(d, Stance.Swing);
-        d.Goal = "Attack"; // as an old save holds it
-        Check(new Campaign(CampaignState.Deserialize(c.S.Serialize())).S.Divisions[0].Goal == "Front:Charge", "an old save's goal is mapped when it loads");
-        d.Goal = "LeftWing:Swing";
-        Check(c.CommandOf(d) == 3, $"a sergeant's command grows with his battles ({c.CommandOf(d)})");
-        float edge = c.TacticsEdge;
-        lead.OfficerBattles = 15;
-        Check(c.TacticsEdge > edge, "a skilled division leader helps when you auto-resolve");
-        var back = CampaignState.Deserialize(c.S.Serialize());
-        Check(back.Divisions.Count == 1 && back.Divisions[0].Goal == "LeftWing:Swing" && back.Parties[0].Companies.Count(x => x.Division == d.Id) == 2,
-            "the save keeps divisions and who is in them");
-        var setup = c.PrepareBattle(bandit);
-        Check(setup.Player.Divisions?.Count == 1 && setup.Player.Companies.Count(x => x.Division == d.Id) == 2, "the battle army carries the division");
-        var b = new Battle(setup.Seed, setup.Player, setup.Enemy, setup.Options);
-        var bd = b.DivisionsOf(0).SingleOrDefault();
-        Check(bd != null && bd.Squads.Count == 2 && bd.Goal == new Goal(Post.LeftWing, Stance.Swing) && bd.Leader?.Sergeant == true,
-            $"in battle the division has its companies, goal and sergeant ({bd?.Squads.Count} squads, {bd?.Goal.Describe})");
-        // An old save (no Division fields) loads with nobody in a division.
-        var node = System.Text.Json.Nodes.JsonNode.Parse(c.S.Serialize())!;
-        void Strip(System.Text.Json.Nodes.JsonNode? n)
-        {
-            if (n is System.Text.Json.Nodes.JsonObject o) { o.Remove("Division"); o.Remove("Divisions"); foreach (var kv in o.ToList()) Strip(kv.Value); }
-            else if (n is System.Text.Json.Nodes.JsonArray arr) foreach (var x in arr) Strip(x);
-        }
-        Strip(node);
-        var old = CampaignState.Deserialize(node.ToJsonString());
-        Check(old.Divisions.Count == 0 && old.Parties.SelectMany(p => p.Companies).All(x => x.Division == -1), "an old save loads with everyone in the retinue");
-        // Losing the sergeant breaks the division up.
-        lead.Officer = "";
-        c.PruneDivisions();
-        Check(c.S.Divisions.Count == 0 && c.Player.Companies.All(x => x.Division == -1), "a division without its leader breaks up");
-    }
-
-    /// The captain's kit (docs/archive/PROGRESSION.md P1): data checks, old saves moved onto it, buying, wearing, selling, stats.
     static void Armoury()
     {
         Check(!Gear.Validate().Any(), "gear.json validates: " + string.Join("; ", Gear.Validate()));

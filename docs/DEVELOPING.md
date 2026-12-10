@@ -89,9 +89,9 @@ BattlePlayer.cs         UpdatePlayer (your own unit), ToggleMount, Rally
 BattleCaptain.cs        captain moves (bash, weapon swap, calling a horse), fatigue, supply wagons, AI retreat
 BattleSiege.cs          assaults: defenders on the wall, ladders and gate routing (Via), battering
 BattleGrid.cs           spatial grid for neighbour queries (Near, Separate, NearestFar, NearestRouter)
-BattleDivision.cs       divisions: Post, Stance, Goal (the pair), Temper, IssueGoal, Direct, Form/Engage/Flank/Harass
-BattlePosts.cs          officers at posts: FrontLine, where each post lies (SpotOf), the officer's Brain by stance, AiCommand
-BattleOfficers.cs       how well an officer keeps his stance by skill: Reaction, Notice, Dress (drift, closing gaps), Stagger, RestSpent
+BattleDivision.cs       the AI's wings: Post, Stance, Goal (the pair), Temper, IssueGoal, Direct, Form/Engage/Flank/Harass
+BattlePosts.cs          wing leaders at posts: FrontLine, where each post lies (SpotOf), the leader's Brain by stance, AiCommand
+BattleOfficers.cs       how well a wing leader keeps his stance by skill: Reaction, Notice, Dress (drift, closing gaps), Stagger, RestSpent
 BattleTypes.cs          BattleOptions, Weather, BattleResult, CompanyResult, StackResult
 Squad.cs                a company on the field: Order, Formation, slots
 Units.cs                UnitType (a troop), Unit (one soldier), Mount, Look, enums
@@ -111,7 +111,7 @@ CampaignProgression.cs  "what to do next" hints
 Career.cs               ranks, fealty, the realm council, founding a realm, winning and losing
 Characters.cs           lords, companions, wanderers, opinion and memories
 Companies.cs            troop stacks, promotion, honours, ledgers; Scaled(n) (army scale)
-Divisions.cs            your divisions: make, assign, goals, leader temper and command, WithDivisions (into battle)
+Notables.cs             named men's skills, posting one to a company, naming from battle, notable to companion
 Diplomacy.cs            war exhaustion, peace terms, alliances, tribute, hosts, summons
 Events.cs               events (storylets) from Data/events/*.json; EventConditions, EventVerbs, EventDirector; Threats (brigand kings, pretenders)
 Fiefs.cs                prosperity, unrest, taxes, buildings, revolts, vassals, defection
@@ -125,7 +125,7 @@ TitleScreen.cs, SettingsScreen.cs, Tips.cs
 MapScreen.cs            campaign map: 3D world, parties, camera, input, panel switch
 MapScreen.Hud.cs        always-on map interface, tooltips, Modal(), Note()
 MapScreen.Settlement.cs settlement panel, one method per tab (RecruitTab, MarketTab, ... FiefTab)
-MapScreen.Party.cs      party, characters, skills, upgrade and divisions (V) panels
+MapScreen.Party.cs      party, characters, skills and upgrade panels
 MapScreen.Realm.cs      realm panel (R): RankLadder, RealmColumn, KingDiplomacy; Vassals
 MapScreen.Dialogs.cs    encounter, siege, results, event, beat, game over, menu panels
 BattleScreen.cs         battle screen: setup, per-frame update, sounds, HUD sync
@@ -134,8 +134,8 @@ BattleScreen.Orders.cs  squad orders and drawn lines
 BattleScreen.Draw.cs    render passes, sprites, particles, rain, order lines
 BattleScreen.Shots.cs   staged screenshots (IRONFIELD_SHOTS)
 Hud.cs                  battle 2D interface: layout, drawing and hit-testing
-Hud.Divisions.cs        division cards, stance and post buttons, the officer's wheel, lines to posts, riders, sergeant pennants
-Hud.Posts.cs            post zones on the field (deployment, and the officer you picked), dropping companies on them, the drag ghost
+Hud.Named.cs            marks over named men and banners
+Hud.Drag.cs             dragging a company card (reorder, merge)
 Ui.cs                   immediate-mode panel kit used by the campaign screens
 Controls.cs             rebindable actions (Act enum), defaults, controls.json
 
@@ -226,8 +226,8 @@ separation, terrain and walls. Keep that split when adding behaviour.
    lunges a little (rabble far), the second rank less, the rest hold their places and step up when a man falls; a drilled man
    raises his guard against a blow he sees coming (`Guard`). Broken companies, mobs and beasts close and fight each for himself.
 
-**Drill and order (docs/archive/MELEE.md, BattleDrill.cs).** `Squad.Drill` (0-1, from the troop tier, cohesion, officer, companion,
-sergeant) is fixed for the battle and gives the `Grade` (Rabble < 0.30 < Trained < 0.56 < Veteran < 0.85 < Elite).
+**Drill and order (docs/archive/MELEE.md, BattleDrill.cs).** `Squad.Drill` (0-1, from the troop tier, cohesion, named men, companion;
+an AI wing's leader adds to it) is fixed for the battle and gives the `Grade` (Rabble < 0.30 < Trained < 0.56 < Veteran < 0.85 < Elite).
 `Squad.Formed` (0-1) falls with a long run, losses, flank hits, a melee (rabble only) and bad ground, and comes back out of
 contact (veterans also in it); under 0.4 the company is `Broken` until 0.55. Men read `Discipline = Drill x Formed`.
 In `Hit`, `RankGuard` (ganged: worse; a friend at each shoulder: better) and `RankEdge` (a blow from a man in good order) scale
@@ -281,7 +281,7 @@ Otherwise:
    half) catches a blow on a roll of `BlockChance` x shield wall x guard side x `RankGuard` (friends at his shoulders), capped at
    `PassiveCap`; a caught blow costs stamina and at 0 the guard breaks.
 6. **Chambering:** you striking into the enemy blow from the mirrored side turns it aside.
-7. Multipliers: speed bonus (charges), high ground (+-15%), fatigue, officer traits, square vs arrows (+25%), wedge on charge
+7. Multipliers: speed bonus (charges), high ground (+-15%), fatigue, company traits, square vs arrows (+25%), wedge on charge
    (+15%), rear (x1.5) / flank (x1.2), `VsMounted` against riders. Flank and rear hits add `Squad.Pressure`.
 8. `Damage` applies armour, then hp, morale shock and interrupts; at 0 hp, `Kill`. A weapon's blow on a man in kit goes
    through `CoatSoak`: his coat (`UnitType.Coat`: cloth, padded, leather, mail, scale, plate, from his body piece's `kind`)
@@ -313,41 +313,28 @@ come back as `Deployed: false` with no losses.
 On screen the dead do not stay: a fallen man or horse rises as team-coloured wisps and is no longer drawn about 4 s after
 `DiedAt` (`BattleScreen.Draw.cs`; shadows go sooner). Drawing only: the sim keeps the dead (`Unit.Dead`, `DeadHorses`).
 
-### 4.9 Divisions (`BattleDivision.cs`, `BattlePosts.cs`)
+### 4.9 The AI's wings (`BattleDivision.cs`, `BattlePosts.cs`) and notables
 
-A `Division` groups squads of one team under an officer (`Unit.Sergeant`), with a `Temper` (Bold, Steady, Cautious), a
-`Skill` (1-10) and a `Goal`: a `Post` and a `Stance` (docs/archive/OFFICERS.md OF1). Division squads are left out of
-`Commanded` (your orders) and of the AI general's `Led()`; the officer's `Brain` (BattlePosts.cs) gives their orders instead,
-every 0.5-1 s by skill. He does what the stance says and never changes it himself (the general does: `AiCommand`).
+Only AI sides have divisions (the player's were removed in December 2026: he orders every company, `Commanded`). A `Division`
+groups squads of one team under a leader (`Unit.Sergeant`), with a `Temper` (Bold, Steady, Cautious), a `Skill` (1-10) and a
+`Goal`: a `Post` and a `Stance`. Its squads are left out of the AI general's `Led()`; the leader's `Brain` (BattlePosts.cs)
+gives their orders every 0.5-1 s by skill, and only the general changes the stance (`AiCommand` / `AiStance`).
 
-- **Where a post lies:** `FrontLine(team)` is the middle, facing (toward the enemy's centroid) and the two ends of the side's
-  line: the Front post's companies plus the foot the captain leads himself (not his guard, not bows or horse). Wings stand
-  beside its ends (`WingSpot`), skirmishers `SkirmishAhead` (22 m) ahead (a screen `ScreenAhead`, 12 m), the reserve
-  `ReserveBehind` (30 m) behind. The Front post stands where it was when the stance began (`Division.Spot` and each
-  company's `Offsets`), so Hold and Advance keep the line as you drew it up. `SpotOf(d, goal)` is where a stance would put him.
-- **Stances:** Front: Hold (stand; shields lock against horse; bows shoot), Advance (the spot walks at most 6 m ahead of where
-  the line stands and halts 3 m from the foe), Charge (each company at the enemy nearest it, horse at soft prey). Wing: Guard
-  (beside the line's end; meet a foe within `WingReach` and come back past `WingLeash`), Swing (the old flank: swing wide,
-  come alongside, hit), Charge. Skirmish: Loose (shoot; `Phase` 1 behind the line while foot is within `LooseGiveWay`), Harass,
-  Screen (give way round the nearer end). Reserve: Wait, Plug (`Plugs`: a line company half gone, pressed or running gets the
-  nearest waiting company sent at its foe), Follow (by the captain).
-- **Skill decides how well (OF2, `BattleOfficers.cs`), both sides alike:** `Reaction` (seconds between looks, 2 - 0.16 x skill),
-  `Notice` (15 + 4 x skill m: shields lock against horse that near, a Guard wing meets a foe within 0.7 of it, Loose gives way
-  at 10 + 0.4 of it), `LineSkill` (skill, +3 for a Drillmaster): under 5 his companies drift (`Division.Drift`, a random walk
-  on the battle rng, capped), from 5 he closes his front rank to 3 m gaps (`Dress`) and Advance steps from his rearmost
-  company, not his foremost; `Stagger` (0.08 x (10 - skill)^2 s between companies going in on Charge, nearest first,
-  `Division.Sequence`; half for a Hothead); from skill 6 `RestSpent` pulls a company in contact under 40% of its men or
-  under 35 nerve back `RestBack` m (`Division.Resting`) and swaps a fresh company from behind the line into its place
-  (Stubborn: 30% and 25, and his shaken men gain 0.5 morale a look on Hold). The line faces the way the side deployed
-  (+Z for team 0), so posts do not swing when companies wander.
-- **The command view (OF4):** each officer's card reads `POST · STANCE · Situation(d)` (the middle dot is a glyph in
-  `PixelFont`, char U+00B7; the map is 256 wide). While you deploy, and for the officer you picked, `Hud.PostZones` draws
-  each wing, skirmish and reserve post as a dashed box where `SpotOf` puts it (sized by his companies), named; a front
-  officer gets only the tag over his companies (their division rings already show them), and dropping counts on any of his
-  companies. Drag a company card onto a zone or an officer's card, or pick companies and click a zone (not a company),
-  to `Assign` them. AUTO-FILL (tray, deployment, `Battle.AutoFill`) gives your companies to posts that suit them (horse
-  wings, bows skirmish, foot front then reserve), up to `DivisionFill` each, leaving you three. With an officer picked,
-  keys 1-3 are his post's stances (shown on the buttons).
+- **Where a post lies:** `FrontLine(team)` is the middle, facing and ends of the side's line. Wings stand beside its ends,
+  skirmishers `SkirmishAhead` (22 m) ahead, the reserve `ReserveBehind` (30 m) behind. `SpotOf(d, goal)`.
+- **Stances:** Front: Hold, Advance, Charge. Wing: Guard, Swing, Charge. Skirmish: Loose, Harass, Screen. Reserve: Wait,
+  Plug, Follow.
+- **Skill (`BattleOfficers.cs`):** `Reaction`, `Notice`, `LineSkill` (under 5 companies drift, from 5 gaps close),
+  `Stagger` between companies going in on Charge, from skill 6 `RestSpent` swaps a spent company for a fresh one.
+- **Where they come from:** `ArmySpec.Divisions` plus `Company.Division`, read by `BuildDivisions` (not in sieges).
+  `Armies.Divide` splits a big army (`Armies.Split`: horse wings, two foot battles, bows, a reserve, at most `DivisionCap` 8
+  companies each); skill is `Armies.OfficerSkill`. A dead leader is replaced after 10 s (`LeaderCheck`).
+- **Orders land at once:** `IssueGoal(d, goal)` sets `d.Pending`, swapped in on the next tick.
+- **Notables (`Campaign/Notables.cs`):** `Soldier.Skill` and `CompanyRecord.Notable` (the posted man's id).
+  `WithNotables` puts `Company.Skill`/`SkillStrength` on the battle army; `Battle.AddSquad` stands the effect
+  `notable_<skill>` (Data/effects.json) on the company, and `captain_presence` on every company of yours at
+  `BattleOptions.Presence`. Auto-resolve: `NotableEdge`. Names: `Claim` collects a battle's claims, `NameFromBattle` names at
+  most one (`Balance.NamedKills`, `NamedMax`, `NamedGapDays`). Tests `NotablePosts`, `RollEarnsNames`.
 - **Keeping distance and the ring (`BattleSpacing.cs`, `BattleRing.cs`, 2026-11-28):** men used to be shoved into each other by their own friends and
   by a step forward with every blow, and crowded a lone captain. Now a man in reach of a foe weighs 20 times as much to a friend, the attack step
   stops at his fighting distance, and between blows he steps in or back to it. Round one foe the duel brain's men take places: `RingSwings` + 2 at his side,
@@ -355,47 +342,6 @@ every 0.5-1 s by skill. He does what the stance says and never changes it himsel
   stalls the battle (a 1.2 m sidearm); ranked men must not queue (knocked back, they never got back to their places); an exhausted
   man clear of his foe stands to get his breath, or he paces for ever. Long weapons close to 65% of reach so the second rank's points tell.
   Hold off lengthens only the stagger of a blow just cut off (`HitStagger`), not a broken guard's.
-- **Company sergeants (OF5, `BattleSergeants.cs`):** every company but beasts, the raised dead and swarms has a sergeant
-  (`Squad.Sgt`: a named man first, then its best man by tier, then a man of the rear rank), appointed at its first look. Once a second (`tick % 60 == 30`)
-  `UpdateSergeant` picks his task: RE-FORMING (broken or broke ranks), HOLDING THEM BACK (restless), RALLYING (a tenth of
-  its men under 40 morale: men within 10 m of him under 55 gain 2.5 a second), DRESSING (Formed under 0.9). While he stands
-  the ranks re-form 25 % quicker (`UpdateFormed`) and his men's urge falls faster (`UpdateUrge`, +0.1). When he falls the
-  company loses `SergeantLoss` (0.25) drill, about a grade, kept in `SgtPenalty`, until another man steps up after
-  `StepUpTime` (8 s elite to 24 s rabble) and it is given back. The card shows a plate across the portrait's foot (DRESSING, RALLYING, RE-FORMING,
-  HOLDING, NO SERGEANT; RESTLESS wins over them); the hover card a line. No dice, so replays are untouched.
-- **Saved names:** `DivisionSpec.Goal` and the campaign's `DivisionRecord.Goal` are strings read by `Goal.FromName`: "Post:Stance",
-  or an old goal name mapped to the nearest post (Hold -> Front Hold, FlankLeft -> LeftWing Swing, Reserve -> Reserve Plug...).
-
-- **Orders land at once** (docs/archive/OFFICERS.md OF0): `IssueGoal(d, goal)` sets `d.Pending` and `UpdateDivisions` swaps it in
-  on the next tick; a newer goal replaces a pending one. `Direct(squad, act)` queues a plain order to one company the same
-  way (given in a planning pause, they all go out when the battle runs on); when it lands the squad gets `Override = true` and its sergeant leaves it alone until the next goal.
-- **Leaders:** `LeaderCheck` notices a dead sergeant (morale -8 for his men) and promotes the best man
-  left after 10 s. His aura is in `UpdateMorale`.
-- **Where divisions come from:** `ArmySpec.Divisions` (a list of `DivisionSpec`) plus `Company.Division`, read by
-  `BuildDivisions` in the constructor (not in sieges). The campaign fills them from `CampaignState.Divisions`
-  (`Campaign.WithDivisions`); `Armies.Divide` splits any big army into a horse wing and two foot battles (enemy lords and
-  quick battles), filled to `Armies.DivisionFill` (6) so there is room to move companies in deployment, at most
-  `Armies.DivisionCap` (8) each; each split division gets a nature (`DivisionSpec.Traits`); while the captain would still lead more than
-  `Armies.CommandCap` (10), spare foot joins the battles and the bows get a division of their own. On posts (OF3): the horse
-  rides both wings when there are 2+ companies and 60+ men (Left horse Veteran, Right horse Hothead), else the right; the
-  battles stand on the front line; the bows skirmish (Loose); foot still over the cap waits as "The reserve" (Reserve:Wait).
-  Every officer's skill is `Armies.OfficerSkill(army)` (average tier x 1.1 + level x 0.35, 1-9). The AI's stances come from
-  `AiCommand(team)` / `AiStance`: Hold -> Charge when at blows or within 25 m, Hold -> Advance after its wait (by temper) or
-  under arrows, Advance -> Charge within 20 m, Guard -> Swing once the line is at blows (or twice the wait), Wait -> Plug.
-  Skirmishers: Loose -> Screen while enemy horse is within `HorseThreat` (60 m) and the lines are not locked, Loose -> Harass
-  once the front line is at blows, and back to Loose when neither holds (Screen lets go at 75 m, so it does not flicker).
-- **The command cap:** `Battle.Deploy` fields at most `CommandCap` companies the captain leads himself (`Leads`: not allied,
-  not in a division, not an assault); the rest wait in `reserves` with `Held` set and march on (`Reinforce`) only when
-  `OpenSlots(team)` > 0, i.e. one of his own companies is spent (no man standing unrouted), folded or split. Budget reserves
-  (the field's man `Cap`) keep the old 60%-strength rule, and also need a free slot if the captain would lead them. Applies to
-  both teams. Test `CommandCap`.
-- **Sergeants that matter (docs/archive/SERGEANTS.md, `BattleCommand.cs`):** the tray (`ReservesOf`, `CallUp` (immediate at time 0
-  and recorded in `Replay.Setup`, else a rider of `CallUpDelay` s, `Frame.CallUps`), `Assign` in deployment); horn plans
-  (`SetHornPlan`, `SoundHorn`, `Division.Horn`/`PendingHorn`, `Frame.Horn`, `GoalOrder.Plan`); questions were dropped in
-  docs/archive/OFFICERS.md OF0; `WitsGrade` = the better of a company's grade and its
-  sergeant's (`SergeantGrade`); voice (`InVoice`, `VoiceReach` 25 m; moot while orders land at once); natures (`Division.Traits`, `Has`). UI in
-  `Hud.Command.cs` (tray, division colours and boxes) and `Hud.Divisions.cs` (cards, horn route). Tests in
-  `Tests/SergeantTests.cs`; shots with `IRONFIELD_SHOTS_FROM=sergeants`.
 - **Company size:** campaign companies hold `Rules.Cap` places (22 x ArmyScale = 66, horse 16 x 3 = 48), a man taking
   `TierWeight(tier)` places, so 60-70 men of the line and fewer elites. `Armies.Large` (quick battles, bench, scale tests)
   sizes its companies the same way (`FullCount`); `Armies.Random` keeps its small base counts for the many small test battles.
@@ -860,8 +806,8 @@ Put battle tests in `Tests/BattleTests.cs`, campaign tests in `Tests/CampaignTes
 `Tests/CareerTests.cs`, and add the call to `SelfTest.Run()`. Use fixed seeds so results are repeatable.
 
 Battle-scale tests: `ScaleBattle` (600 a side, divided, deploys without overlaps, under 12 ms a tick, replays exactly),
-`DivisionGoals` (orders land, direct orders, Hold never chases, Advance halts at contact, Guard beside the line, Swing, Loose gives way, Plug, a fallen sergeant, old names, replay), `OfficerSkill` (reaction, notice, together or piecemeal, drift, closing a gap, resting a spent company, natures) and `Couriers`; campaign:
-`CampaignDivisions` (make, assign, post and stance, old goal names mapped, save, into battle, old saves); `PostsInDeployment`, `CompanySergeants`.
+`DivisionGoals` (orders land, direct orders, Hold never chases, Advance halts at contact, Guard beside the line, Swing, Loose gives way, Plug, a fallen wing leader, replay), `OfficerSkill` (reaction, notice, together or piecemeal, drift, closing a gap, resting a spent company, natures) and `Couriers`; campaign:
+`NotablePosts` (posting, effects in battle, a hurt or fallen man, notable to companion) and `RollEarnsNames` (naming limits).
 
 Other tools: `--balance N` writes CSVs of N headless campaigns and battles to `balance/` (gitignored); `--pacing N` runs the
 stand-in captain and reports career stage days against targets (slow: ~10 min for 8).

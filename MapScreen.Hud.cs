@@ -118,7 +118,6 @@ partial class MapScreen
                 case PanelKind.Realm: RealmPanel(); break;
                 case PanelKind.Beat: BeatPanel(); break;
                 case PanelKind.Event: EventPanel(); break;
-                case PanelKind.Divisions: DivisionsPanel(); break;
                 case PanelKind.Quests: QuestsPanel(); break;
                 case PanelKind.Atlas: AtlasPanel(); break;
                 case PanelKind.Inventory: InventoryPanel(); break;
@@ -714,7 +713,7 @@ partial class MapScreen
                 ("ZOOM", "WHEEL"), (Controls.Labels[Act.FollowParty], ctl.Name(Act.FollowParty)), ("PAUSE", ctl.Name(Act.Pause)),
                 ("SPEED X1 / X3 / X8", $"{ctl.First(Act.Speed1)} {ctl.First(Act.Speed2)} {ctl.First(Act.Speed3)}"), ("LOOK THERE", "CLICK THE MINIMAP"),
             }),
-            ("SCREENS", new[] { Act.PartyScreen, Act.SkillsScreen, Act.LordsScreen, Act.RealmScreen, Act.DivisionsScreen, Act.AtlasScreen, Act.InventoryScreen, Act.QuestsScreen, Act.CampScreen, Act.LegendScreen, Act.SiegeScreen }
+            ("SCREENS", new[] { Act.PartyScreen, Act.SkillsScreen, Act.LordsScreen, Act.RealmScreen, Act.AtlasScreen, Act.InventoryScreen, Act.QuestsScreen, Act.CampScreen, Act.LegendScreen, Act.SiegeScreen }
                 .Select(a => (Controls.Labels[a].Replace(" (MAP)", ""), ctl.Name(a))).ToArray()),
             ("THE GAME", new[] { Act.QuickSave, Act.QuickLoad, Act.Menu, Act.Help, Act.Graphics }
                 .Select(a => (Controls.Labels[a], ctl.Name(a))).Append(("DISMISS A TIP", "ENTER")).Append(("NEXT PAGE OF THE BOOK", $"{ctl.First(Act.RotateLeft)} {ctl.First(Act.RotateRight)}")).ToArray()),

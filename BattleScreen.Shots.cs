@@ -228,37 +228,6 @@ partial class BattleScreen
             case 150 or 152 or 154 when pendingShot == null: DoctrineScene((shotIndex - 150) / 2); shotFrames = 0; shotIndex++; break;
             case 151 or 153 or 155 when shotFrames > 20: pendingShot = shotIndex switch { 151 => "doctrine-oath", 153 => "doctrine-blood", _ => "doctrine-flight" }; shotIndex++; break;
             case 156 when pendingShot == null: Exit(); break;
-            // Sergeants (docs/archive/SERGEANTS.md; IRONFIELD_SHOTS_FROM=sergeants starts deploying): the tray and ADD in deployment,
-            // a horn plan in the goal panel, a question and the division rings in battle, the question in field view.
-            case 117 when shotFrames > 10:
-                camFocus = b.Centroid(0) + new Vector2(0, 10); camYaw = MathHelper.PiOver2; camPitch = 0.75f; zoom = 70;
-                groundView = false; shotNoMouse = true; // no ground map or hover card over the tray and the cards
-                foreach (var s in b.Commanded.Take(2)) selected.Add(s);
-                pendingShot = "sergeants-deploy"; shotIndex++; break;
-            case 118 when pendingShot == null:
-                selected.Clear(); deploying = false; zoom = 100; camPitch = 0.95f; camFocus = b.DivisionsOf(0).FirstOrDefault(x => x.Squads.Count > 0) is { } hd ? Vector2.Lerp(hd.Squads[0].Center, b.Centroid(1), 0.12f) : b.Centroid(0); // the horse's wing and the foe in view
-                if (b.DivisionsOf(0).FirstOrDefault(x => x.Squads.Count > 0) is { } d0) { selectedDivision = d0; hornMode = true; GiveGoal(d0, new Goal(d0.Post, Stance.Swing)); }
-                shotFrames = 0; shotIndex++; break;
-            case 119 when shotFrames > 20:
-                pendingShot = "sergeants-horn"; shotIndex++; break;
-            case 120 when pendingShot == null:
-                hornMode = false; selectedDivision = null;
-                if (b.DivisionsOf(0).Skip(1).FirstOrDefault() is { } d1 && b.ReservesOf(0).Count > 0) b.CallUp(0, 0, d1);
-                // Company sergeants at work on the cards (OF5): one down, one dressing loose ranks, one rallying shaken men.
-                b.AppointSergeants();
-                var sc = b.Commanded.Where(s => s.Sgt != null).Take(3).ToList();
-                if (sc.Count > 0) sc[0].Sgt!.Dead = true;
-                if (sc.Count > 1) sc[1].Formed = 0.7f;
-                if (sc.Count > 2) foreach (var u in sc[2].Units) u.Morale = 30;
-                camFocus = b.Centroid(0) + new Vector2(0, 20); camPitch = 0.8f; zoom = 75;
-                shotFrames = 0; shotIndex++; break;
-            case 121 when shotFrames > 70: // a second, so each sergeant has looked
-                pendingShot = "sergeants-callup"; shotIndex++; break;
-            case 122 when pendingShot == null:
-                SetCommand(false); blend = 0; b.Player.Pos = b.Centroid(0) - new Vector2(0, 12); yaw = MathHelper.PiOver2; pitch = 0.2f;
-                shotFrames = 0; shotIndex++; break;
-            case 123 when shotFrames > 20:
-                pendingShot = "sergeants-field"; shotIndex++; break;
             case 124 when pendingShot == null:
                 // Battle planning (Pillar 2): back to deployment, a company pushed against the line, then the drop onto the captain.
                 deploying = true; SetCommand(true); blend = 1; shotNoMouse = true; groundView = false;
@@ -833,7 +802,7 @@ partial class BattleScreen
         var mine = b.AddSquad(0, Troops.Get(which switch { 0 => "iron_legionaries", 1 => "valhalla_reavers", _ => "kheshig" }), which == 2 ? 10 : 18, Vector2.Zero, which == 2 ? 5 : 9, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 18, new(0, which == 1 ? 4 : 14), 9, -Vector2.UnitY);
         b.Update(1 / 60f);
-        if (which == 1) { b.AppointSergeants(); foe.Units[0].Pos = mine.Sgt!.Pos + Vector2.UnitY; b.Kill(mine.Sgt!, foe.Units[0]); }
+        if (which == 1) foreach (var u in mine.Units.Take(6).ToList()) { foe.Units[0].Pos = u.Pos + Vector2.UnitY; b.Kill(u, foe.Units[0]); }
         if (which == 2) b.FeignFlight(mine);
         for (int i = 0; i < (which == 2 ? 120 : 45); i++) b.Update(1 / 60f);
         foreach (var u in b.Units) { u.ViewFacing = u.Facing; u.ViewHeading = u.Heading; }

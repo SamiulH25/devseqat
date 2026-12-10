@@ -593,7 +593,7 @@ public static partial class SelfTest
     /// The tide brings circles to hire: towns where a well reaches offer them, and more strongly near strong wells.
     static void TideFeedsOffers()
     {
-        var c = Campaign.New(2001);
+        var c = Campaign.New(2002);
         var towns = c.S.Settlements.Where(t => t.Kind == SettlementKind.Town).ToList();
         int reached = towns.Count(t => c.TideAt(t.Pos).Strength > 0);
         var seen = new HashSet<int>();
@@ -673,7 +673,7 @@ public static partial class SelfTest
     static void CourtMage()
     {
         var c = Campaign.New(62);
-        var lord = c.S.Parties.First(p => p.Kind == PartyKind.Lord && p.Faction >= 0);
+        var lord = c.S.Parties.First(p => p.Kind == PartyKind.Lord && p.Faction >= 0 && c.CourtMageOf(p) == null);
         var circle = c.NewCompany(Armies.MageTroop(Factions.CultureOf(lord.Faction), 5), "casters", 6, 0);
         lord.Companies.Add(circle);
         c.NameCourtMage(lord, circle);

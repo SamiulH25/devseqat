@@ -85,8 +85,6 @@ sealed partial class BattleScreen
     BasicEffect shadowFx = null!, lineFx = null!;
     Battle battle = null!;
     readonly HashSet<Squad> selected = new();
-    /// The division you are giving goals to (cards on the left, Y cycles), or null for plain orders.
-    Division? selectedDivision;
     readonly Verts<VertexPositionColorTexture> sprites = new();
     readonly Verts<VertexPositionColorTexture> soft = new(); // dust and smoke, blended over the men
     readonly Verts<VertexPositionTexture> shadows = new();
@@ -105,7 +103,7 @@ sealed partial class BattleScreen
     float blend, frameDt, realTime, simAcc, soundscapeAcc, lastCardClick, lastFieldClick;
     bool replaySaved;
     Squad? lastCardSquad, lastFieldSquad;
-    /// A company card being dragged (reorder/merge in deployment, merge same-type in battle, or assign to an officer post).
+    /// A company card being dragged (reorder/merge in deployment, merge same-type in battle).
     Squad? dragCard;
     Point dragStartPos, dragGrabOffset;
     bool dragMoved;
@@ -125,7 +123,7 @@ sealed partial class BattleScreen
     readonly string? shotDir = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS") is { Length: > 0 } sd ? sd : null;
     // IRONFIELD_SHOTS_FROM=clash starts the script at the melee clashes (docs/archive/MELEE.md), =magic at the magic scenes,
     // =spectacle at the spectacle scenes (docs/archive/SPECTACLE.md), skipping the rest.
-    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "contact" => 380, "thirdperson" => 370, "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "doctrines" => 150, "sergeants" => 117, "hud" => 125, "spells" => 400, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
+    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "contact" => 380, "thirdperson" => 370, "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "doctrines" => 150, "planning" => 124, "hud" => 125, "spells" => 400, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
     string? pendingShot;
     bool shotWheel, hudHidden;
     /// The captain's ring (hold its key in the fight view): open, held since, a choice waiting to go into the next input.
@@ -402,9 +400,8 @@ sealed partial class BattleScreen
         SetCommand(false);
         kb = pkb = Inp.Keys();
         ms = pms = Inp.Mouse();
-        // A quick battle opens deployed, like a campaign one: draw up, hand companies to sergeants, set horn plans
-        // (docs/archive/SERGEANTS.md). Shot runs start straight in, except the sergeants' shots.
-        if (shotDir == null || Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") == "sergeants") StartDeployment();
+        // A quick battle opens deployed, like a campaign one. Shot runs start straight in, except the planning shots.
+        if (shotDir == null || Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") == "planning") StartDeployment();
         UpdateCamera();
     }
 
@@ -527,8 +524,6 @@ sealed partial class BattleScreen
         if (command && !deploying)
         {
             Tips.Show("command", $"Command view: you are the general. Select companies, RMB to move them, RMB-drag to draw a line, RMB on an enemy to attack it.\nThe deck at the bottom right shows what they can do. {ctl.First(Act.Pause)} pauses; the bars at the top left set the speed.\nYour captain keeps his guard but does not strike: FIGHT ({ctl.First(Act.CommandView)}) steps back into him, and he inspires the men near him.");
-            if (battle.DivisionsOf(0).Any(d => d.Alive > 0))
-                Tips.Show("divisions", $"Officers hold posts: the front, a wing, the skirmishers or the reserve. Each keeps the stance you give him.\nClick an officer's card on the right (or press {ctl.First(Act.NextDivision)}), then pick a stance (1-3) or a new post. His skill decides how well he does it.\nRMB with an officer picked orders his companies yourself. Each company's sergeant keeps its ranks; if he falls they fight a grade worse.");
         }
         if (deploying) GroundTips();
         else MagicTips();
@@ -859,15 +854,10 @@ sealed partial class BattleScreen
         hud.InCampaign = campaignBattle != null;
         hud.Deploying = deploying;
         hud.DeployLast = memory is { LastDeploy.Count: > 0 } && !battle.Options.Siege && !battle.Options.Tournament ? memory.DeployAsLast : null;
-        if (selectedDivision != null && selectedDivision.Alive == 0) selectedDivision = null;
-        hud.Div = selectedDivision;
         if (!deploying) rebindingSquad = null;
         hud.RebindingSquad = rebindingSquad;
-        hud.MouseGround = mouseGround;
         hud.Dragging = dragCard is { } dc && dragMoved ? dc : null;
         hud.DragGrabOffset = dragGrabOffset;
-        if (selectedDivision == null) hornMode = false;
-        hud.HornMode = hornMode;
         hud.WheelOpen = wheelOpen; hud.CapWheelOpen = capWheel; hud.WheelSector = WheelSector() ?? -1; hud.WheelCenter = command && wheelOpen ? wheelOrigin : null;
         hud.Aim = aimDir; hud.View = view; hud.Proj = proj; hud.Mouse = shotMouse ?? (shotNoMouse ? new Point(-999, -999) : ms.Position);
         hud.Box = boxStart is Point b && command ? BoxOf(b, ms.Position) : null;

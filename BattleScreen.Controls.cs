@@ -110,11 +110,7 @@ partial class BattleScreen
         else skipMouse = true;
 
         if (wasCap && !capWheel && CapSector(wheelVec) is int cs) capPending = Hud.CaptainRing[cs];
-        if (wasWheel && !wheelOpen && Sector(wheelVec, selectedDivision != null ? Hud.WheelGoals(selectedDivision).Length : Hud.WheelOrder.Length) is int sector)
-        {
-            if (selectedDivision is { } dv) GiveGoal(dv, Hud.WheelGoals(dv)[sector]);
-            else Command(Hud.WheelOrder[sector]);
-        }
+        if (wasWheel && !wheelOpen && Sector(wheelVec, Hud.WheelOrder.Length) is int sector) Command(Hud.WheelOrder[sector]);
 
         int wheelDelta = ms.ScrollWheelValue - pms.ScrollWheelValue;
         if (wheelDelta != 0 && !WheelPerspective(wheelDelta))
@@ -170,14 +166,12 @@ partial class BattleScreen
         if (castBy != null && (castBy.Alive == 0 || !selected.Contains(castBy) && selected.Count > 0)) { castBy = null; castPick = -1; }
         if (castBy != null && ms.RightButton == ButtonState.Pressed && pms.RightButton == ButtonState.Released) { castBy = null; castPick = -1; return; }
         if (castBy != null && LmbPressed && !hud.Over(ms.Position)) { CastAt(mouseGround); return; }
-        if (LmbPressed && CommandClick(ms.Position)) return;
         if (attackMoveMode)
         {
             if (ms.RightButton == ButtonState.Pressed && pms.RightButton == ButtonState.Released) { attackMoveMode = false; return; }
             if (LmbPressed && !hud.Over(ms.Position))
             {
                 attackMoveMode = false;
-                if (selectedDivision is { } dv) OrderDivisionCompanies(dv);
                 if (PickSquad(mouseGround, 1) is Squad foe) { OrderArrows(foe.Centroid()); Charge(foe, Cue.Order); }
                 else
                 {
@@ -192,26 +186,17 @@ partial class BattleScreen
 
         if (LmbPressed)
         {
-            if (hud.DeckTitleAt(ms.Position)) { selected.Clear(); selectedDivision = null; return; }
-            if (hud.GoalCloseAt(ms.Position)) { selectedDivision = null; return; }
-            if (selectedDivision != null && hud.GoalAt(ms.Position) is Goal gg) { GiveGoal(selectedDivision, gg); return; }
-            if (hud.DivisionAt(ms.Position) is Division dc)
-            {
-                selectedDivision = selectedDivision == dc ? null : dc;
-                if (selectedDivision != null) selected.Clear();
-                return;
-            }
+            if (hud.DeckTitleAt(ms.Position)) { selected.Clear(); return; }
             if (hud.ButtonAt(ms.Position) is Cmd cmd) { Command(cmd); return; }
             if (hud.AlertAt(ms.Position) is Alert al)
             {
-                if (al.Squad is { } q && Selectable.Contains(q)) { selected.Clear(); selected.Add(q); selectedDivision = null; }
+                if (al.Squad is { } q && Selectable.Contains(q)) { selected.Clear(); selected.Add(q); }
                 return;
             }
             if (hud.CardAt(ms.Position) is Squad card)
             {
                 dragCard = card; dragStartPos = ms.Position; dragMoved = false;
                 dragGrabOffset = hud.CardRectOf(card) is Rectangle cr ? new Point(ms.X - cr.X, ms.Y - cr.Y) : new Point(24, 14);
-                selectedDivision = null;
                 if (add) { if (!selected.Remove(card)) selected.Add(card); }
                 else { selected.Clear(); selected.Add(card); }
                 return;
@@ -221,7 +206,6 @@ partial class BattleScreen
                 var badge = hud.BannerAt(ms.Position);
                 var sq = (badge is { Team: 0, AiControlled: false } ? badge : null) ?? PickSquad(mouseGround, 0);
                 if (sq?.AiControlled == true) sq = null;
-                if (sq != null) selectedDivision = null;
                 if (sq == null) { if (!add) selected.Clear(); }
                 else if (add) { if (!selected.Remove(sq)) selected.Add(sq); }
                 else if (sq == lastFieldSquad && realTime - lastFieldClick < DoubleClick)
@@ -244,7 +228,6 @@ partial class BattleScreen
             dragStart = null;
             var enemy = battle.Centroid(1);
             bool click = Vector2.Distance(a, mouseGround) < 2;
-            if (selectedDivision is { } dv) OrderDivisionCompanies(dv);
             if (SelectedCrews().Count > 0)
             {
                 EngineOrder(mouseGround, click);
@@ -263,7 +246,7 @@ partial class BattleScreen
         }
     }
 
-    int? WheelSector() => wheelOpen ? Sector(wheelVec, selectedDivision != null ? Hud.WheelGoals(selectedDivision).Length : Hud.WheelOrder.Length) : capWheel ? CapSector(wheelVec) : null;
+    int? WheelSector() => wheelOpen ? Sector(wheelVec, Hud.WheelOrder.Length) : capWheel ? CapSector(wheelVec) : null;
     static int? CapSector(Vector2 v) => Sector(v, Hud.CaptainRing.Length);
     static int? Sector(Vector2 v, int n)
     {
@@ -311,7 +294,6 @@ partial class BattleScreen
         if (castBy != null && (castBy.Alive == 0 || !selected.Contains(castBy) && selected.Count > 0)) { castBy = null; castPick = -1; }
         if (castBy != null && ms.RightButton == ButtonState.Pressed && pms.RightButton == ButtonState.Released) { castBy = null; castPick = -1; return; }
         if (castBy != null && LmbPressed && !hud.Over(ms.Position)) { CastAt(mouseGround); return; }
-        if (LmbPressed && CommandClick(ms.Position)) return; // tray, ADD, answers, the horn (BattleScreen.Orders.cs)
         if (attackMoveMode && IsActive)
         {
             if (ms.RightButton == ButtonState.Pressed && pms.RightButton == ButtonState.Released) { attackMoveMode = false; return; }
@@ -321,7 +303,6 @@ partial class BattleScreen
                 if (at is Vector2 pt)
                 {
                     attackMoveMode = false;
-                    if (selectedDivision is { } dv && !deploying) OrderDivisionCompanies(dv);
                     if (PickSquad(pt, 1) is Squad foe) { OrderArrows(foe.Centroid()); Charge(foe, Cue.Order); }
                     else
                     {
@@ -337,7 +318,6 @@ partial class BattleScreen
         }
         if (ms.RightButton == ButtonState.Pressed && pms.RightButton == ButtonState.Released && hud.MinimapAt(ms.Position) is Vector2 rmw)
         {
-            if (selectedDivision is { } dv && !deploying) OrderDivisionCompanies(dv);
             OrderArrows(rmw); GroupAt(rmw, battle.Centroid(1));
             return;
         }
@@ -350,7 +330,7 @@ partial class BattleScreen
         if (LmbPressed)
         {
             if (hud.MapButtonAt(ms.Position) == 1) { groundView = !(groundView ?? deploying); return; }
-            if (hud.DeckTitleAt(ms.Position)) { selected.Clear(); selectedDivision = null; return; }
+            if (hud.DeckTitleAt(ms.Position)) { selected.Clear(); return; }
             if (hud.PauseAt(ms.Position)) { paused = !paused; return; }
             if (hud.SpeedAt(ms.Position) is int si) { speed = si; paused = false; return; }
             if (hud.ModeAt(ms.Position) && battle.Player.Active && !deploying) { SetCommand(false); return; }
@@ -362,19 +342,7 @@ partial class BattleScreen
                 camFocus = battle.Player.Pos;
                 return;
             }
-            if (hud.GoalCloseAt(ms.Position)) selectedDivision = null;
-            else if (selectedDivision != null && hud.GoalAt(ms.Position) is Goal gg) GiveGoal(selectedDivision, gg);
-            else if (hud.DivisionAt(ms.Position) is Division dc)
-            {
-                selectedDivision = selectedDivision == dc ? null : dc;
-                if (selectedDivision != null)
-                {
-                    selected.Clear();
-                    if (realTime - lastCardClick < DoubleClick && dc.Squads.Any(s => s.Alive > 0)) camFocus = dc.Squads.First(s => s.Alive > 0).Centroid();
-                }
-                lastCardClick = realTime;
-            }
-            else if (hud.DeployToggleAt(ms.Position) && memory != null)
+            if (hud.DeployToggleAt(ms.Position) && memory != null)
             {
                 memory.DeployAsLast = !memory.DeployAsLast;
                 battle.ApplyDeployment(memory.DeployAsLast ? memory.LastDeploy : defaultDeploy);
@@ -385,12 +353,11 @@ partial class BattleScreen
             {
                 // An alert: look there, and pick the company if it is yours to command.
                 camFocus = al.Squad is { Alive: > 0 } aq ? aq.Centroid() : al.At;
-                if (al.Squad is { } q && Selectable.Contains(q)) { selected.Clear(); selected.Add(q); selectedDivision = null; }
+                if (al.Squad is { } q && Selectable.Contains(q)) { selected.Clear(); selected.Add(q); }
             }
             else if (deploying && hud.BindBadgeAt(ms.Position) is Squad bindSq)
             {
                 rebindingSquad = rebindingSquad == bindSq ? null : bindSq;
-                selectedDivision = null;
                 selected.Clear(); selected.Add(bindSq);
             }
             else if (hud.CardAt(ms.Position) is Squad card)
@@ -401,7 +368,6 @@ partial class BattleScreen
                 if (card == lastCardSquad && realTime - lastCardClick < DoubleClick) camFocus = card.Centroid(); // double-click: look at it
                 lastCardSquad = card;
                 lastCardClick = realTime;
-                selectedDivision = null;
                 if (add) { if (!selected.Remove(card)) selected.Add(card); }
                 else { selected.Clear(); selected.Add(card); }
             }
@@ -418,7 +384,6 @@ partial class BattleScreen
             {
                 var sq = PickSquad(mouseGround, 0);
                 if (sq?.AiControlled == true) sq = null;
-                if (sq != null) selectedDivision = null;
                 if (sq == null) { if (!add) selected.Clear(); }
                 else if (add) { if (!selected.Remove(sq)) selected.Add(sq); }
                 else if (sq == lastFieldSquad && realTime - lastFieldClick < DoubleClick)
@@ -446,7 +411,6 @@ partial class BattleScreen
             dragStart = null;
             var enemy = battle.Centroid(1);
             bool click = Vector2.Distance(a, mouseGround) < 2;
-            if (selectedDivision is { } dv && !deploying) OrderDivisionCompanies(dv); // an officer takes posts and stances; RMB orders his companies
             if (!deploying && SelectedCrews().Count > 0)
             {
                 EngineOrder(mouseGround, click);
@@ -465,7 +429,7 @@ partial class BattleScreen
         }
     }
 
-    /// Handle dragging a division card to reorder (deployment), merge same-type up to max (deployment & battle), or assign to an officer post (deployment).
+    /// Handle dragging a division card to reorder (deployment), or merge same-type up to max (deployment & battle).
     bool UpdateCardDrag()
     {
         if (dragCard == null) return false;
@@ -511,12 +475,6 @@ partial class BattleScreen
             host.Audio?.Play(Cue.Order, 0.4f);
             return true;
         }
-        if (deploying && (hud.DivisionAt(ms.Position) ?? (hud.Over(ms.Position) ? null : hud.ZoneAt(mouseGround))) is Division to)
-        {
-            if (!selected.Contains(dragged)) { selected.Clear(); selected.Add(dragged); }
-            MoveTo(to);
-            return true;
-        }
         return false;
     }
 
@@ -529,12 +487,12 @@ partial class BattleScreen
         if (ms.MiddleButton == ButtonState.Pressed) return CursorKind.Turn;
         if (boxStart is Point bs && (Math.Abs(p.X - bs.X) > 6 || Math.Abs(p.Y - bs.Y) > 6)) return CursorKind.Box;
         if (hud.Over(p))
-            return hud.CardAt(p) != null || hud.ButtonAt(p) != null || hud.PauseAt(p) || hud.SpeedAt(p) != null || hud.ModeAt(p) || hud.CaptainAt(p) || hud.AlertAt(p) != null || hud.DivisionAt(p) != null || hud.GoalAt(p) != null || hud.MinimapAt(p) != null
+            return hud.CardAt(p) != null || hud.ButtonAt(p) != null || hud.PauseAt(p) || hud.SpeedAt(p) != null || hud.ModeAt(p) || hud.CaptainAt(p) || hud.AlertAt(p) != null || hud.MinimapAt(p) != null
                 ? CursorKind.Hand : CursorKind.Pointer;
         if (castBy != null) return CursorKind.Cast;
         if (attackMoveMode) return CursorKind.Attack;
         if (!deploying && SelectedCrews().Count > 0) return CursorKind.Aim;
-        bool canOrder = selectedDivision != null || Targets().Count > 0;
+        bool canOrder = Targets().Count > 0;
         if (canOrder && !deploying && PickSquad(mouseGround, 1) != null) return CursorKind.Attack;
         if (OnCaptain() || PickSquad(mouseGround, 0) is { AiControlled: false }) return CursorKind.Select;
         return canOrder ? CursorKind.Move : CursorKind.Pointer;

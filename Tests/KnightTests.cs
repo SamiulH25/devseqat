@@ -319,7 +319,7 @@ public static partial class SelfTest
         Check(m.Captain.Wounds.Contains("core"), "half a month: still cracked");
         Days(m, 16);
         Check(!m.Captain.Wounds.Contains("core") && m.AuraInBattle == 2, "a month: the core mends");
-        var r = Campaign.New(111);
+        var r = Campaign.New(112);
         r.CrackCore();
         var town = r.S.Settlements.First(t => t.Kind == SettlementKind.Town && t.Faction == 0); // one of your realm's: an enemy lord rides up to rest in his
         r.Player.Pos = town.Pos;
