@@ -58,17 +58,30 @@ public sealed partial class Campaign
         }
     }
 
-    /// Populate a regular roaming band according to its province, breed and world day (independent of the player).
+    /// How much of a band's headcount follows your company rather than the world (the rest: province, breed and day).
+    const float PlayerShare = 0.2f;
+
+    /// The headcount that would answer your company: the mean of your men and what your men are worth in this band's troops
+    /// (`BanditWorth` times your company's cost, over the band's cost a man).
+    float PlayerBandMen(List<(string Troop, int Men)> mix)
+    {
+        int parts = Math.Max(1, mix.Sum(m => m.Men));
+        float perMan = MathF.Max(1, mix.Sum(m => m.Men * (float)Troops.Get(m.Troop).Cost) / parts);
+        return (Player.Men + Worth(Player) * B.BanditWorth / perMan) / 2;
+    }
+
+    /// Populate a regular roaming band: 80% by its province, breed and world day, 20% by your company's numbers and worth.
     internal void MusterBand(Party p)
     {
         var prov = S.Provinces[p.PatrolProvince];
         int tier = WorldBandTier(prov, p.Breed);
-        int men = WorldBandMen(prov, p.Breed);
+        var mix = BandMix(p, tier, prov);
+        int men = (int)MathF.Round((1 - PlayerShare) * WorldBandMen(prov, p.Breed) + PlayerShare * PlayerBandMen(mix));
+        men = Math.Clamp(men, Scaled(B.BanditMenMin), BandCap);
         p.Tier = tier;
         p.Companies.Clear();
         CunningFolk(p);
         int room = Math.Max(1, Math.Min(men, BandCap) - p.Men);
-        var mix = BandMix(p, tier, prov);
         int parts = mix.Sum(m => m.Men), dealt = 0, seen = 0;
         foreach (var (troop, n) in mix)
         {
