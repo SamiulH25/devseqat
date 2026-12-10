@@ -634,7 +634,7 @@ partial class MapScreen
                 ui.Bar(new Rectangle(r.X + ui.U(5), r.Y + ui.U(49), r.Width - ui.U(10), ui.U(4)), c.Cohesion / 30f, c.Cohesion >= 15 ? Style.Ok : c.Cohesion >= 8 ? Style.Warn : Style.Bad);
             }
             ui.Block(r);
-            if (panel == PanelKind.None && ui.Clicked(r)) panel = PanelKind.Party;
+            if (panel == PanelKind.None && ui.Clicked(r)) OpenScreen(PanelKind.Party);
         }
     }
 

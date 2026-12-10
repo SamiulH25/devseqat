@@ -307,7 +307,7 @@ sealed partial class MapScreen
         else if (panel == PanelKind.Fallen && ctl.Pressed(Act.Menu)) panel = bookFrom; // the book closes where it was opened
         else if (panel == PanelKind.Legend && ctl.Pressed(Act.Menu)) { sealConfirm = false; panel = CameFrom(PanelKind.Legend); }
         else if (renaming == null && ctl.Pressed(Act.Menu) && panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Upgrade or PanelKind.Siege or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm or PanelKind.Atlas or PanelKind.Roll or PanelKind.Quests or PanelKind.Camp)
-            panel = panel is PanelKind.Upgrade or PanelKind.Roll ? PanelKind.Party : panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Siege ? PanelKind.None : CameFrom(panel);
+            panel = panel is PanelKind.Upgrade or PanelKind.Roll ? PanelKind.Party : panel is PanelKind.Menu or PanelKind.Settlement or PanelKind.Siege ? PanelKind.None : CameFrom(panel);
         if (campChar != null && panel is not (PanelKind.Camp or PanelKind.Characters)) CloseCompanion(); // a screen key took you elsewhere
         if (panel != PanelKind.Camp) memorialOpen = false;
         if (renaming != null) Rename();
@@ -335,11 +335,14 @@ sealed partial class MapScreen
         (Act.RealmScreen, PanelKind.Realm), (Act.AtlasScreen, PanelKind.Atlas), (Act.InventoryScreen, PanelKind.Inventory),
         (Act.QuestsScreen, PanelKind.Quests), (Act.CampScreen, PanelKind.Camp), (Act.LegendScreen, PanelKind.Legend),
     };
-    /// The screen the current one was opened from (the map or the party screen), where BACK and its key return.
+    /// Where the screens were opened from: the map (None) or the place you stood in (Settlement); the last one closed returns there.
     PanelKind from;
+    /// The party screen, when a screen was opened from it: closing that one goes back to it first.
+    PanelKind via;
 
-    /// Panels you can leave for another screen without losing a choice (no encounter, town, event or report open).
-    bool Browsing => panel is PanelKind.None or PanelKind.Party or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm
+    /// Panels you can leave for another screen without losing a choice (no encounter, event or report open; a place is
+    /// come back to).
+    bool Browsing => panel is PanelKind.None or PanelKind.Settlement or PanelKind.Party or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm
         or PanelKind.Atlas or PanelKind.Roll or PanelKind.Inventory or PanelKind.Quests or PanelKind.Camp or PanelKind.Legend;
 
     /// One-time tips for the systems a campaign reaches later: named men, notables, sites, duels, gear, fiefs, fame, retiring.
@@ -376,10 +379,12 @@ sealed partial class MapScreen
             if (ctl.Pressed(key)) { if (panel == kind && BookTab == kind) panel = CameFrom(kind); else { if (kind == PanelKind.Realm) realmTab = 0; OpenScreen(kind); } return; }
     }
 
-    /// Open a screen, remembering where from (the party screen is remembered; other screens go back to the map).
+    /// Open a screen, remembering where from: the map or the place you stood in (kept while you go from screen to screen),
+    /// and the party screen if it was opened from there.
     void OpenScreen(PanelKind kind)
     {
-        from = panel is PanelKind.Party or PanelKind.Settlement ? panel : PanelKind.None; // the way back: the party screen, or the place (its REST tab opens the camp)
+        if (panel is PanelKind.None or PanelKind.Settlement) { from = panel == PanelKind.Settlement && at != null ? PanelKind.Settlement : PanelKind.None; via = PanelKind.None; }
+        else via = panel == PanelKind.Party && kind != PanelKind.Party ? PanelKind.Party : PanelKind.None;
         panel = kind; note = "";
     }
 
@@ -481,8 +486,12 @@ sealed partial class MapScreen
     }
     PanelKind heardPanel;
 
-    /// Where closing `kind` goes: back to the party screen if it was opened from there.
-    PanelKind CameFrom(PanelKind kind) => from != PanelKind.None && kind != from ? from : PanelKind.None;
+    /// Where closing `kind` goes: back to the party screen if it was opened from there, else to the place or the map it was opened from.
+    PanelKind CameFrom(PanelKind kind)
+    {
+        if (via != PanelKind.None && kind != via) { var back = via; via = PanelKind.None; return back; }
+        return from == PanelKind.Settlement && at != null && kind != PanelKind.Settlement ? PanelKind.Settlement : PanelKind.None;
+    }
 
     void Camera(float dt, bool active)
     {

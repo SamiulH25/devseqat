@@ -26,7 +26,7 @@ partial class MapScreen
     {
         if (kind == PanelKind.Realm) realmTab = 0;
         if (campChar != null) CloseCompanion();
-        if (from == PanelKind.Party) from = PanelKind.None; // Esc closes the book; only a place is gone back to
+        via = PanelKind.None; // Esc closes the book; only a place (or the map) is gone back to
         panel = kind; note = "";
     }
 
