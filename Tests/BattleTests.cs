@@ -985,8 +985,9 @@ public static partial class SelfTest
         var knight = b.AddSquad(1, Troops.Get("ironguard"), 1, new(0, 20), 1, -Vector2.UnitY).Units[0];
         knight.Type = knight.Type.Clone();
         knight.Type.BlockChance = 0;
-        float h0 = knight.Hp; b.Hit(xb, knight, xb.Type.Damage, true); float bolt = h0 - knight.Hp;
-        h0 = knight.Hp; b.Hit(bow, knight, bow.Type.Damage, true); float arrow = h0 - knight.Hp;
+        // On the body, past the shield: this is about the armour.
+        float h0 = knight.Hp; b.Hit(xb, knight, xb.Type.Damage, true, region: HitRegion.Torso); float bolt = h0 - knight.Hp;
+        h0 = knight.Hp; b.Hit(bow, knight, bow.Type.Damage, true, region: HitRegion.Torso); float arrow = h0 - knight.Hp;
         Check(bolt > arrow * 2, $"a bolt punches through armour an arrow cannot ({bolt:0} vs {arrow:0})");
         var c = Battle.Empty(12);
         var ha = c.AddSquad(0, Troops.Get("steppe_bows"), 6, new(0, -10), 6, Vector2.UnitY);

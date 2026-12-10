@@ -436,7 +436,7 @@ public partial class Battle
     internal const float LeadError = 0.32f;
     /// An arrow or bolt in a horse does this share of its damage: a big beast takes many before it falls (at full damage six
     /// longbow arrows killed a warhorse, and its rider was shot on foot).
-    internal const float HorseArrow = 0.6f;
+    internal const float HorseArrow = 0.5f;
 
     enum Side { Front, Flank, Rear }
     /// A blow from a man of a broken company (a crowd, not a line) does this much.
@@ -880,6 +880,9 @@ public partial class Battle
         Blows.Add(new Blow(t, real, t.Dead, onPlayer, Time, tag));
     }
 
+    /// Morale lost per point of damage from a shaft: more than a blow's (0.16), for nothing can be done about it.
+    const float ArrowShock = 0.22f;
+
     /// Armour, then hp, morale shock and interrupts. Returns the damage dealt.
     float Damage(Unit a, Unit t, float dmg, float extraShock, float pierce = 0, bool ranged = false, BlowKind? blow = null, HitRegion? region = null, BlowImpact? impact = null)
     {
@@ -899,7 +902,7 @@ public partial class Battle
         t.HitFlash = 0.15f;
         t.HitFrom = a.Pos;
         t.HurtAt = Time;
-        t.Morale -= (real * 0.16f + extraShock * 0.7f) * (1 + a.Mods.ShockDealt); // a fearsome man's blows shake more
+        t.Morale -= (real * (ranged ? ArrowShock : 0.16f) + extraShock * 0.7f) * (1 + a.Mods.ShockDealt); // a fearsome man's blows shake more
         // Hits interrupt swings, but not a rhythm he has read: past your second chained blow he swings through it (P2).
         // A rider's swing is not broken by a footman's blow: he strikes down from the saddle, and three men round his horse
         // otherwise kept every swing from landing.
@@ -1081,7 +1084,7 @@ public partial class Battle
     internal static float DrawTime(Unit u) => Look.GripOf(u.Type.Look.Weapon) != Grip.Bow ? 0
         : (Weapons.Of(u.Type.Look.Weapon).Tags.Contains("longbow") ? 1.5f : 1.2f) * u.Type.Reload * StyleReload(u);
     /// Extra seconds between a bow or crossbow's shots, to nock or span.
-    const float NockTime = 1.4f;
+    const float NockTime = 0.9f;
 
     /// A man ready to shoot: he pulls the string while he keeps his mark, and looses at full draw. True once loosed.
     bool DrawAndShoot(Unit u, Unit t)
@@ -1214,8 +1217,8 @@ public partial class Battle
     }
 
     /// How near a part of him a shaft must pass to catch him, and what it does beside its bow's damage: a man's shapes are
-    /// thinner than the old ring round him, and set so volleys cost about the men they used to (CC9).
-    const float ArrowSlack = 0.09f, ArrowForce = 1.35f;
+    /// thinner than the old ring round him, and set so a few volleys into an advancing company are felt (a shaft is about a third of a footman's life).
+    const float ArrowSlack = 0.09f, ArrowForce = 1.7f;
 
     /// An arrow in the part of him it touched.
     void ArrowMeets(Projectile p, Unit t, HitRegion part, Vector2 at)

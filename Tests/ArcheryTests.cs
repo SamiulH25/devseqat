@@ -1,0 +1,50 @@
+using Microsoft.Xna.Framework;
+
+namespace Ironfield;
+
+/// Self-tests of shooting: whom a shooter marks and what his shafts are worth (BattleShooting.cs).
+public static partial class SelfTest
+{
+    static Squad ArcheryCompany(Battle b, int team, string id, int n, float x, float z, int cols)
+    {
+        var s = b.AddSquad(team, Troops.Get(id), n, new Vector2(x, z), cols, team == 0 ? Vector2.UnitY : -Vector2.UnitY);
+        s.Override = true;
+        return s;
+    }
+
+    static void ShootersMatter()
+    {
+        // They pass over a shield front for men with none, though the shields stand nearer.
+        var b = Battle.Empty(3);
+        ArcheryCompany(b, 0, "longbowmen", 30, 0, -15, 10);
+        var shields = ArcheryCompany(b, 1, "manor_foot", 40, -12, 15, 8);
+        var open = ArcheryCompany(b, 1, "pikemen", 40, 12, 22, 8);
+        shields.Order = open.Order = Order.Hold;
+        Run(b, 25);
+        Check(open.HitsTaken > shields.HitsTaken * 2, $"bows pick the company without shields: {open.HitsTaken} hits on pikes, {shields.HitsTaken} on shields");
+
+        // Volleys into an advance are felt before it arrives.
+        int down = 0;
+        for (int seed = 1; seed <= 3; seed++)
+        {
+            b = Battle.Empty(seed);
+            var bows = ArcheryCompany(b, 0, "longbowmen", 40, 0, -40, 10);
+            var foe = ArcheryCompany(b, 1, "pikemen", 60, 0, 50, 12);
+            foe.Order = Order.Charge; foe.Target = bows;
+            for (int i = 0; i < 40 * 60 && !foe.Units.Any(u => u.Active && bows.Units.Any(m => Vector2.DistanceSquared(u.Pos, m.Pos) < 16)); i++) b.Update(1 / 60f);
+            down += b.Units.Count(u => u.Team == 1 && u.Hp <= 0 && !u.IsLeader);
+        }
+        Check(down >= 15, $"40 longbows drop men of an advancing company before contact ({down} over three fields of 60)");
+
+        // With the lines locked, trained bows go on shooting the men behind those fighting.
+        b = Battle.Empty(5);
+        var line = ArcheryCompany(b, 0, "manor_foot", 40, 0, -2, 10);
+        var back = ArcheryCompany(b, 0, "longbowmen", 20, 0, -18, 10);
+        var mass = ArcheryCompany(b, 1, "manor_foot", 80, 0, 6, 10);
+        line.Order = Order.Hold; mass.Order = Order.Charge; mass.Target = line;
+        Run(b, 15);
+        int before = back.Units.Sum(u => u.Ammo);
+        Run(b, 15);
+        Check(before - back.Units.Sum(u => u.Ammo) >= 20, $"bows behind a locked line still find marks ({before - back.Units.Sum(u => u.Ammo)} shafts in 15 s)");
+    }
+}

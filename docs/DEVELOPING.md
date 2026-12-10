@@ -220,7 +220,8 @@ separation, terrain and walls. Keep that split when adding behaviour.
 1. A routing man runs away from the enemy centroid; past `MapRadius` he has fled.
 2. A man mid-swing stands still (a rider keeps riding).
 3. Find the nearest enemy (`Nearest`). Riders go to `ThinkCav`.
-4. Foot: archers shoot from formation at the squad's target (veterans hold their shot at a man fighting their own side);
+4. Foot: archers shoot from formation at their mark (`Mark`, BattleShooting.cs: the squad's target first, else the best man
+   of any company in range; trained bows hold their shot at a man fighting their own side);
    a man of a ranked company that is not broken fights from the ranks (`FightFromRanks`, BattleRanks.cs): the front rank
    lunges a little (rabble far), the second rank less, the rest hold their places and step up when a man falls; a drilled man
    raises his guard against a blow he sees coming (`Guard`). Broken companies, mobs and beasts close and fight each for himself.

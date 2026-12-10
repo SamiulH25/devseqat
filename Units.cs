@@ -247,6 +247,9 @@ public sealed class Unit
     public float ActionTimer, Cooldown, Charge, Power = 1, HitFlash, Anim;
     /// An archer's string: how far back (0-1), and when this pull began and was last held.
     public float Pull, PullSince, PullHeld = -1;
+    /// The man a shooter is marking, and when he may look again if he found none (BattleShooting.cs).
+    public Unit? ShotAt;
+    public float LookAt;
     /// A shooter's knife is out until this time: set when he swings hand to hand, cleared when he looses (drawing only).
     public float SidearmUntil;
     /// When fire last bit him: overlapping fires burn a man no faster than one.

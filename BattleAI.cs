@@ -101,11 +101,10 @@ public partial class Battle
             var (tu, td) = Nearest(u, s.Target);
             if (tu != null && td < u.Type.Range) (enemy, d) = (tu, td);
         }
-        float range = MathF.Min(Weather.Vision, u.Type.Range * (enemy != null ? HeightRange(Terrain.Height(u.Pos) - Terrain.Height(enemy.Pos)) : 1)); // fog and night hide targets
-        if (enemy != null && u.Ammo > 0 && !pressed && s.FireAtWill && d > 4 && d < range && (charge || toSlot < 2.5f) && Visible(enemy, u.Team) && !HoldsFire(s, enemy)) // only at what your side can see
+        if (u.Ammo > 0 && !pressed && s.FireAtWill && (charge || toSlot < 2.5f) && Mark(u, s) is { } mark) // BattleShooting.cs
         {
-            u.Face(enemy.Pos - u.Pos);
-            if (u.Cooldown <= 0) DrawAndShoot(u, enemy);
+            u.Face(mark.Pos - u.Pos);
+            if (u.Cooldown <= 0 && DrawAndShoot(u, mark)) u.ShotAt = null; // a new mark for the next shaft
             return;
         }
 
@@ -182,9 +181,9 @@ public partial class Battle
             StartSwing(u, enemy);
 
         // Horse archers loose from the saddle at anything in range, whatever their order.
-        if (u.Crew == null && u.Ammo > 0 && enemy != null && s.FireAtWill && d > 5 && d < u.Type.Range && u.Cooldown <= 0 && u.Action == UnitAction.None)
+        if (u.Crew == null && u.Ammo > 0 && s.FireAtWill && u.Cooldown <= 0 && u.Action == UnitAction.None && Mark(u, s) is { } mark)
         {
-            if (DrawAndShoot(u, enemy)) u.Cooldown *= 1.3f; // slower from horseback
+            if (DrawAndShoot(u, mark)) { u.Cooldown *= 1.3f; u.ShotAt = null; } // slower from horseback
         }
         if (Feigning(u, s)) return; // false flight (BattleDoctrine.cs)
         if (u.Ammo > 0 && s.Order == Order.Charge && enemy != null)
