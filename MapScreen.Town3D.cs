@@ -33,10 +33,10 @@ partial class MapScreen
         int w = gd.Viewport.Width, h = gd.Viewport.Height;
         float hour = (float)(C.S.Hours % 24);
         var look = LookOf(at, hour);
-        string key = $"town{at.Id}|{at.Kind}|{(int)(hour * 4)}|{look.Snow}|{at.Faction}";
+        var arms = C.ArmsOver(at);
+        string key = $"town{at.Id}|{at.Kind}|{(int)(hour * 4)}|{look.Snow}|{at.Faction}|{BannerDesign.From(arms).Number}"; // the arms too: a new banner re-dresses your fief's standards
         if (townWorld.Key != key) LayTown3D(at, look, hour, key);
         StepTown(dt);
-        var arms = C.ArmsOver(at);
         townStage.ArmsOf = _ => arms;
         townStage.RenderCamp(w, h, townWorld, townMen, Math.Max(2, h / 300), false, dt, lifeQuality != Quality.Low);
         shadowValid = false;

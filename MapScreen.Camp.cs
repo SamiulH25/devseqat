@@ -553,11 +553,20 @@ partial class MapScreen
                 var d = C.WithEarned(workshop.Design);
                 if (d.Key != workshop.Design.Key) workshop.Design = d;
                 if (target == null) C.Captain.Design = workshop.Design; else target.Design = workshop.Design;
+                RedressCampBanners();
             }
-            if (target?.Design != null && ui.Button(new Rectangle(r.Right - pad - ui.U(150), r.Bottom - ui.U(40), ui.U(150), ui.U(24)), "FOLLOW MINE")) { target.Design = null; workshopOf = null; }
+            if (target?.Design != null && ui.Button(new Rectangle(r.Right - pad - ui.U(150), r.Bottom - ui.U(40), ui.U(150), ui.U(24)), "FOLLOW MINE")) { target.Design = null; workshopOf = null; RedressCampBanners(); }
         }
         if (ui.Gilded(new Rectangle(r.X + r.Width / 2 - ui.U(90), r.Bottom - ui.U(42), ui.U(180), ui.U(30)), "DONE", ctl.Name(Act.Menu)))
             campBannerOpen = false;
+    }
+
+    /// The standards by the fires were laid with the arms of the day the camp opened: give them the ones just designed.
+    void RedressCampBanners()
+    {
+        var b = campWorld.Banners;
+        for (int i = 0; i < b.Count; i++)
+            if (C.Player.Companies.FirstOrDefault(k => k.Id == (int)b[i].Wave) is { } k) b[i] = (b[i].Foot, C.CompanyBannerOf(k), b[i].Wave);
     }
 
     readonly BannerWorkshop workshop = new();
