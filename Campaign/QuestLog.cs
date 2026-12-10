@@ -44,7 +44,7 @@ public sealed partial class Campaign
     {
         var (place, where) = PlaceOf(c);
         if (state == "AVAILABLE" && board != null && place == null) (place, where) = (board.Pos, board.Name);
-        return new QuestView(c.Id, c.Text, GiverOf(c, board), place, where, c.Reward, c.Deadline, state, c.Then != null, c.Ready, c.AdvancePaid);
+        return new QuestView(c.Id, c.Text, GiverOf(c, board), place, where, c.Reward, Untimed(c) ? float.PositiveInfinity : c.Deadline, state, c.Then != null, c.Ready, c.AdvancePaid);
     }
 
     /// Who asked for the work, in a few words.

@@ -291,7 +291,7 @@ public sealed partial class PlaySession
     }
 
     string Contracts() => C.S.Contracts.Count == 0 ? "no contracts" : string.Join("\n", C.S.Contracts.Select(k =>
-        $"[{k.Kind}] {k.Text} | reward {k.Reward:0}, due in {(k.Deadline - C.S.Hours) / 24:0.0} days, progress {k.Progress:0.##}"
+        $"[{k.Kind}] {k.Text} | reward {k.Reward:0}, {(C.Untimed(k) ? "no time limit" : $"due in {(k.Deadline - C.S.Hours) / 24:0.0} days")}, progress {k.Progress:0.##}"
         + (C.PartyById(k.Target) is Party t && k.Kind is "clear" or "hunt" or "escort" ? $" | target #{t.Id} at {P(t.Pos)}, {Dist(t.Pos):0} away" : "")));
 
     static string TroopView(string id) => Dump(Troops.Get(id), 1);

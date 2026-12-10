@@ -6,7 +6,8 @@ namespace Ironfield;
 /// brigand kings and pretenders. Their events come through the events' queue (Campaign/EventDirector.cs).
 public sealed partial class Campaign
 {
-    public const int BrigandKingMen = 40;
+    /// A band this big (scaled) can be crowned: under the roaming cap (`Balance.BanditMenMax`), or there would be no king.
+    public const int BrigandKingMen = 18;
 
     // ---------- lord quests (8) ----------
 
@@ -49,18 +50,23 @@ public sealed partial class Campaign
 
     // ---------- named threats (8) ----------
 
+    /// A job on a living brigand king's head never runs out: he rides where he likes, often far off.
+    public bool Untimed(Contract c) => c.Kind is "hunt" or "clear" && PartyById(c.Target) is { Down: false } p && CharacterOf(p) is { Kind: "brigand" };
+
     /// Daily: the largest band, grown past a size, crowns its chief a brigand king; a king grows, and burns villages near him.
     void BrigandKingsDaily()
     {
         var king = S.Parties.FirstOrDefault(p => p.Kind == PartyKind.Bandit && !p.Down && p.CharId >= 0 && CharacterById(p.CharId) is { Kind: "brigand" });
-        if (king == null && Day >= 30)
+        if (king != null) S.KingSeenDay = Day;
+        if (king == null && Day >= B.BrigandKingDay && (S.KingSeenDay == 0 || Day - S.KingSeenDay >= B.BrigandKingGap))
         {
             var big = S.Parties.Where(p => p.Kind == PartyKind.Bandit && !p.Lair && !p.Down && p.HomeId < 0 && p.CharId < 0 && p.Men >= Scaled(BrigandKingMen) && Vector2.Distance(p.Pos, Player.Pos) > BanditReach).OrderByDescending(p => p.Men).FirstOrDefault();
             if (big != null) Crown(big);
         }
         else if (king != null)
         {
-            if (king.Men < Scaled(150) && king.Companies.Count > 0) { var st = king.Companies[0].Stacks[0]; if (Rules.Room(king.Companies[0], st.Troop) > 0) st.Men += Math.Min(Rules.Room(king.Companies[0], st.Troop), Scaled(1)); else if (king.Companies.Count < 5) king.Companies.Add(NewCompany(st.Troop, Rules.TroopRole(st.Troop), Scaled(6), 0)); }
+            if (S.KingCrownedDay == 0) S.KingCrownedDay = Day; // an older save's king starts his rise now
+            GrowHost(king);
             foreach (var v in S.Settlements.Where(v => v.Kind == SettlementKind.Village && v.ThreatUntil < S.Hours && Vector2.Distance(v.Pos, king.Pos) < 15 * Map.Spread))
             {
                 v.ThreatUntil = (float)S.Hours + 7 * 24;
@@ -71,6 +77,33 @@ public sealed partial class Campaign
         }
     }
 
+    /// Each day more outlaws come in to him, better armed the longer he reigns, until his host is as big as it can be.
+    void GrowHost(Party king)
+    {
+        int men = Math.Min(Scaled(B.BrigandKingGrow), Scaled(B.BrigandKingMax) - king.Men);
+        if (men <= 0) return;
+        var line = OutlawLines[OutlawLand(Map.ProvinceAt(king.Pos))];
+        var kind = (Day % 4) switch { 1 => line.Bows, 3 => line.Horse, _ => line.Foot };
+        Enlist(king, OutlawTroop(kind, Math.Clamp(2 + (Day - S.KingCrownedDay) / 20, 2, BandTierMax)), men);
+    }
+
+    /// Men into the companies of their kind that have room, and new companies for the rest.
+    void Enlist(Party p, string troop, int men)
+    {
+        foreach (var c in p.Companies)
+        {
+            if (men <= 0 || c.Stacks.All(s => s.Troop != troop)) continue;
+            int n = Math.Min(men, Rules.Room(c, troop));
+            c.Stack(troop).Men += n;
+            men -= n;
+        }
+        if (men > 0) Raise(p, troop, men);
+    }
+
+    /// For his first two months a brigand king is gathering his host: no AI army can bring him to battle and no crusade is
+    /// called, so only you can end him early.
+    bool KingRising(Party p) => p.CharId >= 0 && CharacterOf(p) is { Kind: "brigand" } && Day - S.KingCrownedDay < B.BrigandKingRiseDays;
+
     /// A band's chief becomes a brigand king: a named character with a growing host.
     internal void Crown(Party band)
     {
@@ -78,6 +111,7 @@ public sealed partial class Campaign
         var ch = NewCharacter("brigand", PersonName(Factions.Common), -1, Factions.Common, 2);
         ch.PartyId = band.Id;
         band.CharId = ch.Id;
+        S.KingSeenDay = S.KingCrownedDay = Day;
         band.Name = $"{ch.Name.Split(' ')[0]}'s Host";
         string troop = band.Companies.FirstOrDefault()?.Troop ?? "brevon_fyrd";
         band.Companies.Add(NewCompany(troop, Rules.TroopRole(troop), Scaled(16), 0));
@@ -91,6 +125,7 @@ public sealed partial class Campaign
         if (CharacterOf(p) is not Character ch) return;
         ch.Dead = true;
         ch.PartyId = -1;
+        if (ch.Kind == "brigand") S.KingSeenDay = Day; // the peace is counted from his fall
         if (ch.Kind == "brigand") Log($"{ch.Name}, the brigand king, is dead{(byYou ? " by your hand" : "")}.");
         if (ch.Kind == "pretender") Log($"{ch.Name} is beaten and the rising is over.");
         if (byYou) Captain.Renown += ch.Kind == "brigand" ? 25 : 15;

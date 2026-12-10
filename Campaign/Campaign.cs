@@ -504,6 +504,7 @@ public sealed partial class Campaign
         if (!playerInvolved && a.ChaseId != b.Id && b.ChaseId != a.Id && (OnDuty(a) && Rabble(b) || OnDuty(b) && Rabble(a))) return;
         // Brigands and beasts give each other a wide berth unless one is hunting the other.
         if (!playerInvolved && a.ChaseId != b.Id && b.ChaseId != a.Id && (a.Kind, b.Kind) is (PartyKind.Monster, PartyKind.Bandit or PartyKind.Lord) or (PartyKind.Bandit or PartyKind.Lord, PartyKind.Monster)) return;
+        if (!playerInvolved && (KingRising(a) || KingRising(b))) return; // gathering his host (Threats.cs)
         // AI parties are a little slower to close than the player is, so the field is not one long chain of fights.
         float radius = playerInvolved ? B.EncounterRadius : B.AiClashRadius;
         if (Vector2.DistanceSquared(a.Pos, b.Pos) > radius * radius) return;

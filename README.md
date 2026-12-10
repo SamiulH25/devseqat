@@ -205,7 +205,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   fight, with the week's letters (a lord's favour or plot, a fief's hunger). The map pauses and a book opens: the scene, the
   people in it, and your choices with what they cost. Some are **checks**: your skill (or a man's battles and nature) against the
   task, shown as odds (NEAR SURE to DESPERATE); the roll is the odds you were shown. The next page tells what came of it and what
-  changed. Some answers have a sequel days later. A big brigand band can crown a **brigand king** who burns villages, and a bad
+  changed. Some answers have a sequel days later. From day 90 a big brigand band can crown a **brigand king** who burns villages (the next not for 120 days after he falls; a bounty on him has no time limit). His host swells every day, up to about 470 better-armed men; for two months no AI army fights him, so he is yours to stop early or to face at full strength. A bad
   revolt can raise a **pretender** who will take the town if you do not beat him. Events are data in `Data/events/*.json`.
 - **The Underlain:** three old things lie bound under stones: Sallow in the marsh, Harrock in the forest, Gorm in the high
   country. Magic worked near a stone drains the land until it breaks. Ride to a stone to read its weakness. Taverns talk of them,

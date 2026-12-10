@@ -302,7 +302,7 @@ public sealed partial class Campaign
                     AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.8f);
                 }
             }
-            else if (S.Hours > c.Deadline || (c.Kind is "hunt" or "clear" && PartyById(c.Target) is null or { Down: true } && !defeated) || QuestLost(c))
+            else if (S.Hours > c.Deadline && !Untimed(c) || (c.Kind is "hunt" or "clear" && PartyById(c.Target) is null or { Down: true } && !defeated) || QuestLost(c))
             {
                 Captain.Renown = MathF.Max(0, Captain.Renown - 5);
                 S.Contracts.Remove(c);

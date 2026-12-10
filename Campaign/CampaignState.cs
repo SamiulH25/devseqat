@@ -801,6 +801,10 @@ public sealed class CampaignState
     /// The quests screen (docs/archive/PLAYTEST.md PT3): finished and failed quests, oldest first; and the one pinned to the HUD (-1: none).
     public List<QuestRecord> QuestHistory = new();
     public int PinnedQuest = -1;
+    /// The last day a brigand king was abroad (0 = never): the next waits `Balance.BrigandKingGap` days after it.
+    public int KingSeenDay;
+    /// The day the brigand king abroad was crowned: his host's quality and his early safety count from it.
+    public int KingCrownedDay;
     /// First-campaign interactive tutorial progress (-1 = inactive/done, 0..4 = active step; Campaign/Tutorial.cs).
     public int TutorialStep = -1, TutorialBanditId = -1, TutorialStartMen, TutorialWins, TutorialUpgrades;
     public float TutorialStartFood;
@@ -1142,6 +1146,10 @@ public sealed class Balance
     /// Brigands near the player: the share of each day's bands raised near him, the min/max bands kept in his
     /// region, and how far "near" reaches in player sights (Campaign.BanditReach).
     public float BanditNearPlayer = 0.15f;
+    /// No brigand king before this day, and this many days of peace between one and the next.
+    public int BrigandKingDay = 90, BrigandKingGap = 120;
+    /// His host: men joining a day and the most it holds (both before ArmyScale), and the days he is still rising.
+    public int BrigandKingGrow = 2, BrigandKingMax = 157, BrigandKingRiseDays = 60;
     public int BanditNearMin = 5;
     public int BanditNearMax = 7;
     public float BanditNearRange = 2.5f;

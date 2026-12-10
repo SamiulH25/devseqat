@@ -464,10 +464,13 @@ public static partial class SelfTest
 
         // A brigand king rises from the largest band, and dies at your hand.
         var b = Campaign.New(8010);
-        b.S.Hours = 31 * 24;
-        var band = b.S.Parties.First(p => p.Kind == PartyKind.Bandit && !p.Down);
+        var bal = new Balance();
+        b.S.Hours = (bal.BrigandKingDay + 1) * 24;
+        var band = b.S.Parties.First(p => p.Kind == PartyKind.Bandit && !p.Down && !p.Lair && p.HomeId < 0 && p.CharId < 0);
+        band.Pos = b.Player.Pos + new Microsoft.Xna.Framework.Vector2(500, -500); // out of your reach, or he is not crowned
         band.Companies.Add(b.NewCompany("brevon_fyrd", "infantry", b.Scaled(24), 0));
         band.Companies.Add(b.NewCompany("brevon_fyrd", "spears", b.Scaled(12), 0));
+        band.Companies.Add(b.NewCompany("brevon_fyrd", "infantry", b.Scaled(24), 0));
         band.Cooldown = 30; // kept out of fights for the day, so a passing lord cannot scatter it first
         Days(b, 1);
         var king = b.CharacterOf(band);
@@ -476,12 +479,36 @@ public static partial class SelfTest
         Check(king is { Kind: "brigand" } && b.S.Event is { Id: "brigand_king" }, $"the largest band crowns a brigand king (event {b.S.Event?.Id})");
         b.Choose(0);
         Check(b.S.Contracts.Any(k => k.Target == band.Id && k.Reward >= 400), "a bounty is posted on the brigand king");
+        var bounty = b.S.Contracts.First(k => k.Target == band.Id);
+        bounty.Deadline = (float)b.S.Hours - 1;
+        b.Tick(1);
+        Check(b.Untimed(bounty) && b.S.Contracts.Contains(bounty), "the bounty on a living brigand king never runs out");
         b.Player.Companies.Clear();
         foreach (var t in new[] { "ironguard", "ironguard", "arbalests", "phalanx_pikemen" }) b.Player.Companies.Add(b.NewCompany(t, Rules.TroopRole(t), Rules.CapOf(t, Rules.TroopRole(t)), 0));
         b.Encounter = band;
         float renown = b.Captain.Renown;
         var rep = b.AutoResolveEncounter();
         Check(!rep.Won || king!.Dead && b.Captain.Renown > renown + 20, "a brigand king beaten in the field is dead, and you are famous");
+
+        // No second king until the land has had its peace.
+        band.Down = true;
+        var next = b.S.Parties.First(p => p.Kind == PartyKind.Bandit && !p.Down && !p.Lair && p.HomeId < 0 && p.CharId < 0);
+        for (int i = 0; i < 3; i++) next.Companies.Add(b.NewCompany("brevon_fyrd", "infantry", b.Scaled(24), 0));
+        next.Pos = b.Player.Pos + new Microsoft.Xna.Framework.Vector2(500, 500);
+        next.Cooldown = 30;
+        Check(next.Men >= b.Scaled(Campaign.BrigandKingMen), $"a second band big enough to be crowned ({next.Men} men)");
+        Days(b, 1);
+        Check(b.CharacterOf(next) is not { Kind: "brigand" }, "no new brigand king straight after the last");
+
+        // Left to itself the world still raises one: the bar is under what a roaming band can grow to.
+        var w = Campaign.New(8010);
+        w.S.Hours = (bal.BrigandKingDay + 1) * 24;
+        Party? host = null;
+        for (int d = 0; d < 40 && host == null; d++) { Days(w, 1); host = w.S.Parties.FirstOrDefault(p => w.CharacterOf(p) is { Kind: "brigand" }); }
+        Check(host != null, "a brigand king rises by himself once the day has come");
+        int crowned = host!.Men;
+        Days(w, 40);
+        Check(!host.Down && host.Men >= crowned + w.Scaled(bal.BrigandKingGrow) * 30, $"left alone, his host swells into a crisis ({crowned} -> {host.Men} men)");
 
         // A bad revolt in your town finds a pretender, and his town would go over sooner.
         var r = Campaign.New(8011);

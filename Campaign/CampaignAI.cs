@@ -207,6 +207,7 @@ public partial class Campaign
                      // Monsters are left to others until they have done a realm real harm (docs/pre-demo/SUPERNATURAL.md).
                      .Where(q => q.Kind != PartyKind.Monster || q.HuntedBy == p.Faction && Hunted(q) || MonsterHunter(p))
                      .Where(q => !Rabble(q) || q.HuntedBy == p.Faction || Vector2.Distance(q.Pos, p.Pos) < 28) // lords clear nearby rabble on patrol rather than chasing bands across the province
+                     .Where(q => !KingRising(q))
                      .Where(q => !q.Lair || (q.HuntedBy == p.Faction && Hunted(q) || MonsterHunter(p)) && Rules.Strength(q) * B.HoldoutDefence * 1.2f < me * preyAt)
                      .Where(q => (Rules.HasBeasts(q) ? Rules.Outweighs(q, p) * 1.5f * me : Rules.Strength(q) * (q.Breed is "troll" or "undead" or "wyvern" ? 2 : 1)) < me * preyAt * (p.PatrolProvince >= 0 && S.Provinces[p.PatrolProvince].Faction != p.Faction ? 1.3f : 1f)) // great beasts only when clearly outweighed as a fight weighs them; the dead with twice their weight
                      .OrderBy(q => Revenge(p, q) ? -1 : MonsterHunter(p) && q.Kind == PartyKind.Monster ? 0 : Rabble(q) ? 2 : 1).ThenBy(q => Vector2.Distance(q.Pos, p.Pos)).FirstOrDefault() is Party prey) // a lord on campaign takes even fights

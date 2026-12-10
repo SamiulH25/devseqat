@@ -62,7 +62,7 @@ sealed partial class MapScreen
     string QuestTime(QuestView q)
     {
         float days = (q.Deadline - (float)C.S.Hours) / 24;
-        return q.State is "DONE" or "FAILED" ? $"DAY {(int)(q.Deadline / 24) + 1}" : q.Ready ? "NO LIMIT" : days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS";
+        return q.State is "DONE" or "FAILED" ? $"DAY {(int)(q.Deadline / 24) + 1}" : q.Ready || float.IsPositiveInfinity(days) ? "NO LIMIT" : days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS";
     }
 
     void QuestRow(QuestView q, Rectangle box)
