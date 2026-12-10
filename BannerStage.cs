@@ -75,7 +75,7 @@ static class Clipboard
             if (System.Runtime.InteropServices.NativeLibrary.TryLoad(n, typeof(Game).Assembly, null, out var p)) return p;
         return IntPtr.Zero;
     }
-    static T? Fn<T>(string name) where T : Delegate => lib != IntPtr.Zero && System.Runtime.InteropServices.NativeLibrary.TryGetExport(lib, name, out var p)
+    internal static T? Fn<T>(string name) where T : Delegate => lib != IntPtr.Zero && System.Runtime.InteropServices.NativeLibrary.TryGetExport(lib, name, out var p)
         ? System.Runtime.InteropServices.Marshal.GetDelegateForFunctionPointer<T>(p) : null;
     delegate int SetText(byte[] utf8);
     delegate IntPtr GetText();

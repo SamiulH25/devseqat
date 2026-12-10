@@ -73,9 +73,8 @@ partial class BattleScreen
 
         if (IsActive)
         {
-            // shortcut: mouse look by warping to the centre; switch to SDL relative mode if a platform refuses warps.
             var c = new Point(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2);
-            var d = (ms.Position - c).ToVector2();
+            var d = Inp.Look(c);
             if (!skipMouse)
             {
                 if (wheelOpen || capWheel)
@@ -107,7 +106,6 @@ partial class BattleScreen
                 }
             }
             skipMouse = false;
-            Inp.Warp(c.X, c.Y);
         }
         else skipMouse = true;
 

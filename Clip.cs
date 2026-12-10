@@ -18,6 +18,7 @@ static class Inp
     static MouseState Device()
     {
         var m = Microsoft.Xna.Framework.Input.Mouse.GetState();
+        if (looking) m = new MouseState(centre.X, centre.Y, m.ScrollWheelValue, m.LeftButton, m.MiddleButton, m.RightButton, m.XButton1, m.XButton2);
         bool held = m.LeftButton == ButtonState.Pressed || m.RightButton == ButtonState.Pressed || m.MiddleButton == ButtonState.Pressed;
         stale = !Focused || stale && held;
         return stale ? new MouseState(m.X, m.Y, m.ScrollWheelValue, default, default, default, default, default) : m;
@@ -25,6 +26,47 @@ static class Inp
     public static MouseState Mouse() => !Clip.On ? Device()
         : new MouseState((int)Clip.Cursor.X, (int)Clip.Cursor.Y, Clip.Wheel, B(Clip.Lmb), B(Clip.Mmb), B(Clip.Rmb), ButtonState.Released, ButtonState.Released);
     public static void Warp(int x, int y) { if (Clip.On) Clip.Cursor = new Vector2(x, y); else Microsoft.Xna.Framework.Input.Mouse.SetPosition(x, y); }
+
+    // Mouse look takes SDL's relative mode. Warping the cursor back to the middle each frame is only emulated on Wayland,
+    // and there the view jumped on a click. The warp stays for clips, and where SDL cannot be reached.
+    delegate int SetRelative(int on);
+    delegate uint RelativeState(out int x, out int y);
+    delegate int SetHint(byte[] name, byte[] value);
+    static SetRelative? relative = Clipboard.Fn<SetRelative>("SDL_SetRelativeMouseMode");
+    static readonly RelativeState? moved = Clipboard.Fn<RelativeState>("SDL_GetRelativeMouseState");
+    static bool looking, lookAsked;
+    static Point centre;
+
+    /// How far the mouse moved since the last look; the cursor is held in the middle while a screen keeps asking.
+    public static Vector2 Look(Point middle)
+    {
+        if (!Clip.On && relative != null && moved != null)
+        {
+            if (!looking)
+            {
+                // The system's pointer speed, as the cursor had it.
+                Clipboard.Fn<SetHint>("SDL_SetHint")?.Invoke("SDL_MOUSE_RELATIVE_SYSTEM_SCALE\0"u8.ToArray(), "1\0"u8.ToArray());
+                if (relative(1) != 0) relative = null;
+                else { looking = true; moved(out _, out _); }
+            }
+            if (looking)
+            {
+                lookAsked = true; centre = middle;
+                moved(out int x, out int y);
+                return new Vector2(x, y);
+            }
+        }
+        var d = (Mouse().Position - middle).ToVector2();
+        Warp(middle.X, middle.Y);
+        return d;
+    }
+
+    /// Once an update: frees the mouse when no screen looked with it in the last one.
+    public static void Settle()
+    {
+        if (looking && !lookAsked) { relative?.Invoke(0); looking = false; }
+        lookAsked = false;
+    }
     static ButtonState B(bool on) => on ? ButtonState.Pressed : ButtonState.Released;
 }
 
