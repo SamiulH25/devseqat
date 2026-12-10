@@ -605,7 +605,7 @@ sealed partial class MapScreen
         float best = 1;
         foreach (var q in C.S.Parties)
         {
-            if (q.Down || !includePlayer && q == C.Player) continue;
+            if (q.Down || !includePlayer && q == C.Player || !Sees(q)) continue;
             var pos = bearers.TryGetValue(q.Id, out var bu) ? bu.Pos : q.Pos;
             if (Vector2.DistanceSquared(pos, focus) > cullR2 || !OnScreenSpan(pos, 7f, out var spBot, out var spTop, out var k)) continue;
             float d = DistToSegment(mv, spBot, spTop) / MathF.Max(22, 3.5f * k);
@@ -624,7 +624,7 @@ sealed partial class MapScreen
         best = 1;
         foreach (var st in C.Map.Sites)
         {
-            if (Vector2.DistanceSquared(st.Pos, focus) > cullR2 || !OnScreen(st.Pos, out var sp, out var k)) continue;
+            if (Vector2.DistanceSquared(st.Pos, focus) > cullR2 || !Knows(st.Pos) || !OnScreen(st.Pos, out var sp, out var k)) continue;
             float d = Vector2.Distance(sp, mv) / MathF.Max(22, 3 * k);
             if (d < best) { best = d; site = st; }
         }
@@ -768,6 +768,7 @@ sealed partial class MapScreen
             }
             gd.Textures[1] = null;
             SetReveal(sh);
+            SetVeil(sh);
             SetFireflies(sh);
             if (do3D)
             {
@@ -830,6 +831,7 @@ sealed partial class MapScreen
             }
             sh.Fog = fog;
             sh.MapFog = prevMapFog;
+            sh.War = default;
             Array.Clear(sh.Flies);
         }
         else
@@ -918,7 +920,7 @@ sealed partial class MapScreen
             u.Vel = moving ? new Vector2(MathF.Cos(p.Facing), MathF.Sin(p.Facing)) * 3 : Vector2.Zero;
             u.Anim += moving ? 0.08f : 0;
             u.Dead = false;
-            u.Fled = within || p.Down || p.Voyage.Count > 0; // at sea the ship is drawn, not the rider (MapLife.Ship)
+            u.Fled = within || p.Down || p.Voyage.Count > 0 || !Sees(p); // at sea the ship is drawn, not the rider (MapLife.Ship)
             if (p.Kind is PartyKind.Bandit or PartyKind.Monster && !p.Lair) Follow(p, u);
         }
         bearerDrop.Clear();
@@ -969,7 +971,7 @@ sealed partial class MapScreen
     {
         int n = 0;
         if (!bare)
-            foreach (var p in C.S.Parties.Where(p => !p.Down).OrderBy(p => p == C.Player ? -1 : Vector2.DistanceSquared(p.Pos, focus)).Take(sh.Reveal.Length))
+            foreach (var p in C.S.Parties.Where(p => !p.Down && Sees(p)).OrderBy(p => p == C.Player ? -1 : Vector2.DistanceSquared(p.Pos, focus)).Take(sh.Reveal.Length))
             {
                 var at = bearers.TryGetValue(p.Id, out var u) ? u.Pos : p.Pos;
                 sh.Reveal[n++] = new Vector4(at.X, terrain.Height(at), at.Y, p.Lair ? 7f : 5.5f);
@@ -1008,15 +1010,15 @@ sealed partial class MapScreen
         var spots = new List<Vector2>(partySpots.Capacity);
         foreach (var p in C.S.Parties) if (!p.Down) spots.Add(p.Pos);
         var carrion = C.S.Graves.Select(g => g.Pos).Concat(C.Map.Sites.Where(s => s.Kind == "battlefield").Select(s => s.Pos)).ToList();
-        var caravans = C.S.Parties.Where(p => p.Kind == PartyKind.Caravan && !p.Down).Select(p => (p.Id, p.Pos, p.Facing, p.Breed == "pilgrims")).ToList();
+        var caravans = C.S.Parties.Where(p => p.Kind == PartyKind.Caravan && !p.Down && Sees(p)).Select(p => (p.Id, p.Pos, p.Facing, p.Breed == "pilgrims")).ToList();
         (Vector2, float, Color)? ship = C.Sailing ? (C.Player.Pos, C.Player.Facing, Style.Sides[Style.PaletteOf(C.SideOf(C.Player))].Cloth) : null;
-        var holdouts = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "goblin").Select(p => (p.Id, p.Pos, p.Men, p.Tier)).ToList();
-        var banditCamps = C.BanditCamps.Select(p => (p.Id, p.Pos, p.Men, p.Tier, OutlawColor(p))).ToList();
+        var holdouts = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "goblin" && Sees(p)).Select(p => (p.Id, p.Pos, p.Men, p.Tier)).ToList();
+        var banditCamps = C.BanditCamps.Where(Sees).Select(p => (p.Id, p.Pos, p.Men, p.Tier, OutlawColor(p))).ToList();
         var cloth = Style.Sides[Style.PaletteOf(C.SideOf(C.Player))].Cloth;
-        var nests = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "spider").Select(p => (p.Id, p.Pos)).ToList();
+        var nests = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "spider" && Sees(p)).Select(p => (p.Id, p.Pos)).ToList();
         var cairns = C.S.Cairns.Select(c => (c.Id, c.Pos, cloth)).ToList();
         var stones = C.S.Bindings.Select(b => (b.Kind, b.Pos, b.Stage)).ToList();
-        var walkers = C.S.Parties.Where(p => p.Kind == PartyKind.Monster && !p.Lair && !p.Down && Vector2.Distance(p.Pos, C.Player.Pos) < C.PlayerSight * 1.6f).Select(p => (p.Id, p.Pos)).ToList();
+        var walkers = C.S.Parties.Where(p => p.Kind == PartyKind.Monster && !p.Lair && !p.Down && Sees(p)).Select(p => (p.Id, p.Pos)).ToList();
         var (step, at, zm, hour, quality, shaded) = (lifeDt, focus, zoom, (float)(C.S.Hours % 24), lifeQuality, shading != null && lifeQuality != Quality.Low);
         var mapLife = life;
         lifeDt = 0;
@@ -1356,6 +1358,7 @@ sealed partial class MapScreen
     public void Stage(string what, Settlement? s = null)
     {
         hover = default; viewReady = false; // the camera jumps: no picking through the old view until Draw makes the new one
+        stagedClear = what is not ("fog" or "map" or "night"); // shots of far places are there to show them
         if (what != "sail" && C.Sailing) { C.Player.Voyage.Clear(); C.Player.Pos = shotHome; C.Player.Moving = false; } // back ashore after the "sail" shot
         switch (what)
         {
@@ -1383,6 +1386,15 @@ sealed partial class MapScreen
                 at = C.S.Settlements.First(t => t.Kind == SettlementKind.Town && t.Faction == C.Captain.Contract);
                 tab = "CONTRACT"; panel = PanelKind.Settlement; break;
             case "map": panel = PanelKind.None; zoom = 330; pitch = 0.95f; break;
+            case "fog": // the edge of what you know: where you stand, the way you came, and cloud beyond
+            {
+                panel = PanelKind.None; follow = false; zoom = 800; pitch = 1.15f; focus = C.Player.Pos;
+                var here = C.Player.Pos;
+                for (int i = 1; i <= 3; i++) { C.Player.Pos = C.Map.InLand(here - new Vector2(C.PlayerSight * i, C.PlayerSight * 0.3f * i)); C.Scout(); }
+                C.Player.Pos = here;
+                veil = null;
+                break;
+            }
             case "saveas": saves.Show(SaveScreen.Use.Save, C.S); panel = PanelKind.Saves; break;
             case "load": saves.Show(SaveScreen.Use.Load, C.S); panel = PanelKind.Saves; break;
             case "close": panel = PanelKind.None; zoom = 60; pitch = 0.7f; break;

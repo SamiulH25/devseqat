@@ -85,6 +85,21 @@ vec3 ValleyMist(vec3 col, vec3 world)
 }
 #endif
 #ifndef SHADOW
+// Campaign fog of war: land never seen lies under cloud, land out of sight is dimmed. War: x = 1 / width of the land,
+// y = on, z = ragged edge in metres. WarMap: r = explored, g = in sight.
+vec3 Veil(vec3 col, vec3 world)
+{
+    if (War.y < 0.5) return col;
+    vec2 wp = world.xz * 0.03 + Wind.xy * Time * 0.02;
+    vec2 ragged = (vec2(Noise2(wp), Noise2(wp + vec2(7.1, 3.3))) - 0.5) * War.z;
+    vec2 k = texture2D(WarMap, (world.xz + ragged) * War.x + 0.5).rg;
+    float g = dot(col, vec3(0.299, 0.587, 0.114));
+    vec3 dim = mix(col, vec3(g) * vec3(0.84, 0.9, 1.02), 0.55) * 0.7;
+    float billow = Noise2(wp * 0.6) * 0.65 + Noise2(wp * 1.7 + vec2(4.0, 9.0)) * 0.35;
+    vec3 cloud = mix(FogColor * 0.46, FogColor * 0.7, billow) + vec3(g * 0.07);
+    return mix(cloud, mix(dim, col, k.g), smoothstep(0.1, 0.9, k.r));
+}
+
 #ifdef FOLIAGE
 float Revealed(vec4 s)
 {
@@ -196,7 +211,7 @@ void main()
         bankFoam = mix(bankFoam, vec3(0.86, 0.88, 0.86) * (wamb + SunColor * max(wl.y, 0.0) * wsh), 0.25);
         wcol = mix(wcol, bankFoam, bankFeather * 0.65);
         wcol = ValleyMist(wcol, vWorld);
-        gl_FragColor = vec4(Fog(wcol, vWorld), 1.0);
+        gl_FragColor = vec4(Veil(Fog(wcol, vWorld), vWorld), 1.0);
         return;
     }
     if (vUV.y < -2.5 && vUV.y > -3.5) // a window (World.Windows): dark glass by day, lamplight in most at night
@@ -205,14 +220,14 @@ void main()
         if (lit > 0.01)
         {
             vec3 lamp = vec3(1.0, 0.7, 0.34) * (1.5 + 0.15 * sin(Time * 2.3 + vWorld.x * 7.0));
-            gl_FragColor = vec4(Fog(mix(vColor.rgb * 0.4, lamp, lit), vWorld), 1.0);
+            gl_FragColor = vec4(Veil(Fog(mix(vColor.rgb * 0.4, lamp, lit), vWorld), vWorld), 1.0);
             return;
         }
     }
     else if (vUV.y < -1.5) // a torch flame: unlit, flickering
     {
         float fl = 0.85 + 0.25 * sin(Time * 17.0 + vWorld.x * 3.0) * sin(Time * 9.0 + vWorld.y * 5.0);
-        gl_FragColor = vec4(Fog(vColor.rgb * fl * 1.25, vWorld), 1.0);
+        gl_FragColor = vec4(Veil(Fog(vColor.rgb * fl * 1.25, vWorld), vWorld), 1.0);
         return;
     }
     if (vUV.y < -0.5 && vUV.y > -1.5) // masonry; the map's places (tag -1.25, docs/archive/SETTLEMENTS.md) lay finer courses
@@ -397,7 +412,7 @@ void main()
     col += albedo * SunColor * pow(max(dot(-toCam, l), 0.0), 4.0) * leaf * 0.6 * shadow;
 #endif
     col = ValleyMist(col, vWorld);
-    gl_FragColor = vec4(Fog(col, vWorld), 1.0);
+    gl_FragColor = vec4(Veil(Fog(col, vWorld), vWorld), 1.0);
 #endif
 }
 #endif

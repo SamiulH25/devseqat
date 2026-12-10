@@ -259,7 +259,17 @@ public sealed partial class Campaign
     /// How far you can make out who a party is (S7): a Scout sees a quarter further, a watchtower's view doubles it for a while.
     /// Your fiefs watch the country around them too.
     public float PlayerSight => B.Vision * 1.6f * Map.Spread * (HasCompanion("Scout") ? 1.25f : 1) * (S.Hours < S.FarSightUntil ? 2 : 1) * (1 + Gift("sight"));
-    public bool InSight(Vector2 p) => Vector2.Distance(p, Player.Pos) < PlayerSight || Fiefs.Any(f => f.Kind != SettlementKind.Village && Vector2.Distance(f.Pos, p) < 30 * Map.Spread);
+    public bool InSight(Vector2 p) => Vector2.Distance(p, Player.Pos) < PlayerSight || FromWalls(p);
+
+    /// Seen from the walls of a town or castle of yours. A plain loop: the map asks this of every party each frame.
+    bool FromWalls(Vector2 p)
+    {
+        int me = Player.Id;
+        float reach = 30 * Map.Spread;
+        foreach (var f in S.Settlements)
+            if (f.Owner == me && f.Kind != SettlementKind.Village && Vector2.DistanceSquared(f.Pos, p) < reach * reach) return true;
+        return false;
+    }
 
     Dictionary<long, List<Settlement>>? settGrid;
     int settGridCount = -1;
@@ -500,6 +510,8 @@ public sealed partial class Campaign
             return;
         }
         if (!Hostile(a, b)) return;
+        // A hold or a den is left alone until you ride at it: marching over it is no attack.
+        if (playerInvolved && (a == Player ? b : a) is { Lair: true } den && Player.ChaseId != den.Id) return;
         if (playerInvolved && S.Hours < S.MercyUntil && Player.ChaseId != (a == Player ? b : a).Id) return; // you meet only what you ride at
         // A lord with a job rides past rabble that is not after him (LordArmies.cs).
         if (!playerInvolved && a.ChaseId != b.Id && b.ChaseId != a.Id && (OnDuty(a) && Rabble(b) || OnDuty(b) && Rabble(a))) return;
@@ -531,6 +543,7 @@ public sealed partial class Campaign
 
     void Hourly()
     {
+        Scout(); // fog of war (FogOfWar.cs)
         CairnsHourly(); // riding by a cairn of yours (C7)
         MusterBands(); // keep roaming bands within the world cap (BanditMuster.cs)
         EventsHourly(); // the events' director: the queue, the moments, perhaps a draw (EventDirector.cs)

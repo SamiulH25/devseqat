@@ -228,7 +228,7 @@ partial class MapScreen
         if (zoom <= 200)
             foreach (var site in C.Sites)
             {
-                if (site.Id != C.S.GoalSite && Vector2.DistanceSquared(site.Pos, focus) > cullR2) continue;
+                if (site.Id != C.S.GoalSite && (Vector2.DistanceSquared(site.Pos, focus) > cullR2 || !Knows(site.Pos))) continue;
                 if (Screen(G(site.Pos, 5)) is not Vector2 sp) continue;
                 if (sp.X < -220 || sp.X > ui.W + 220 || sp.Y < -40 || sp.Y > ui.H + 40) continue;
                 bool ready = C.SiteReady(site);
@@ -244,7 +244,7 @@ partial class MapScreen
         for (int si = 0; si < settlements.Count; si++)
         {
             var v = settlements[si];
-            if (v.ThreatUntil <= C.S.Hours && v.Raider < 0 || Vector2.DistanceSquared(v.Pos, focus) > cullR2) continue;
+            if (v.ThreatUntil <= C.S.Hours && v.Raider < 0 || Vector2.DistanceSquared(v.Pos, focus) > cullR2 || !Watches(v.Pos)) continue;
             for (int i = 0; i < 6; i++)
             {
                 float ph = (time * 0.25f + i / 6f) % 1;
@@ -257,7 +257,7 @@ partial class MapScreen
         if (zoom < 240) Life();
         foreach (var sk in C.S.Skirmishes)
         {
-            if (Screen(G(sk.Pos, 10)) is not Vector2 sp) continue;
+            if (!Watches(sk.Pos) || Screen(G(sk.Pos, 10)) is not Vector2 sp) continue;
             var sideA = sk.SideA.Select(C.PartyById).Where(x => x != null && !x.Down).Cast<Party>().ToList();
             var sideB = sk.SideB.Select(C.PartyById).Where(x => x != null && !x.Down).Cast<Party>().ToList();
             int mA = sideA.Sum(x => x.Men), mB = sideB.Sum(x => x.Men);
@@ -286,23 +286,20 @@ partial class MapScreen
         for (int pi = 0; pi < parties.Count; pi++)
         {
             var p = parties[pi];
-            if (p.Down || p.BattleId >= 0) continue;
+            if (p.Down || p.BattleId >= 0 || !Sees(p)) continue;
             bool mine = p == pl || p.Id == target || p == C.Encounter;
             if (!mine && zoom > 260 && p.Kind == PartyKind.Caravan) continue;
             var pos = bearers.TryGetValue(p.Id, out var bu) ? bu.Pos : p.Pos;
             if (!mine && Vector2.DistanceSquared(pos, focus) > cullR2) continue;
             if (Screen(G(pos, 9)) is not Vector2 sp) continue;
             if (sp.X < -220 || sp.X > ui.W + 220 || sp.Y < -40 || sp.Y > ui.H + 40) continue;
-            // Beyond your sight you see banners on the move, not whose (S7).
-            bool seen = mine || C.InSight(p.Pos);
-            if (!seen && zoom > 200) continue; // far out, unknown banners are only clutter
-            string label = p == pl ? $"YOU  ·  {p.Men}" : seen ? $"{p.Name.ToUpperInvariant()} {p.Men}" : "?";
-            bool beast = seen && p.Kind == PartyKind.Monster, outlaw = beast || seen && p.Kind == PartyKind.Bandit;
+            string label = p == pl ? $"YOU  ·  {p.Men}" : $"{p.Name.ToUpperInvariant()} {p.Men}";
+            bool beast = p.Kind == PartyKind.Monster, outlaw = beast || p.Kind == PartyKind.Bandit;
             int padW = outlaw ? ui.U(20) : ui.U(8);
             int w = ui.TW(label, 1) + padW;
             all.Add(new Label
             {
-                Pri = mine ? 0 : !seen ? 6 : p.Kind is PartyKind.Lord ? 2 : p.Lair ? 3 : 4, Party = true, PartyRef = p, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)),
+                Pri = mine ? 0 : p.Kind is PartyKind.Lord ? 2 : p.Lair ? 3 : 4, Party = true, PartyRef = p, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)),
                 Draw = l =>
                 {
                     string text = l.More > 0 ? $"{label} +{l.More}" : label;
@@ -319,10 +316,9 @@ partial class MapScreen
                     }
                     else
                     {
-                        ui.Rect(r, seen ? PartyColor(p) * 0.85f : Color.Black * 0.5f);
+                        ui.Rect(r, PartyColor(p) * 0.85f);
                         if (p == pl) ui.Frame(new Rectangle(r.X - ui.U(2), r.Y - ui.U(2), r.Width + ui.U(4), r.Height + ui.U(4)), Color.White, ui.U(2)); // yours stands out at night
-                        if (seen) ui.TextPlainC(text, r.Center.X, r.Y + ui.U(3), Color.Black, 1);
-                        else ui.TextC(text, r.Center.X, r.Y + ui.U(3), Style.Dim, 1);
+                        ui.TextPlainC(text, r.Center.X, r.Y + ui.U(3), Color.Black, 1);
                     }
                 },
             });
@@ -360,14 +356,12 @@ partial class MapScreen
     }
 
     /// The land lives: dust kicked up behind parties on the move (docs/archive/VISUALS.md V4; chimney smoke is 3D soft puffs).
-    /// Villages being sacked: a red cry over each, with the hours it has left. Those that concern you stay on the
-    /// screen's edge when out of view, pointing the way.
+    /// Villages being sacked: a red cry over each in view, with the hours it has left.
     void Sacks()
     {
         foreach (var v in C.S.Settlements)
         {
-            if (v.Raider < 0) continue;
-            bool mine = C.Concerns(v);
+            if (v.Raider < 0 || !Watches(v.Pos)) continue;
             // Flames among the roofs and a black pall over them.
             for (int i = 0; i < 16; i++)
             {
@@ -382,7 +376,7 @@ partial class MapScreen
             var view = gd.Viewport;
             string label = $"{v.Name.ToUpperInvariant()} BURNING {C.HoursToBurn(v)}H";
             int w = ui.TW(label, 1) + ui.U(14), h = ui.U(15);
-            if (!mine && (sp.X < 0 || sp.Y < 0 || sp.X > view.Width || sp.Y > view.Height)) continue;
+            if (sp.X < 0 || sp.Y < 0 || sp.X > view.Width || sp.Y > view.Height) continue;
             var at = new Vector2(Math.Clamp(sp.X, w / 2 + ui.U(6), view.Width - w / 2 - ui.U(6)), Math.Clamp(sp.Y, ui.U(60), view.Height - ui.U(90)));
             var r = new Rectangle((int)at.X - w / 2, (int)at.Y - h, w, h);
             float beat = 0.5f + 0.5f * MathF.Sin(time * 6);
@@ -524,6 +518,7 @@ partial class MapScreen
         mapRect = new Rectangle(r.X - ui.U(3), r.Y - ui.U(40), r.Width + ui.U(6), r.Height + ui.U(43));
         ui.Panel(new Rectangle(r.X - ui.U(3), r.Y - ui.U(3), r.Width + ui.U(6), r.Height + ui.U(6)));
         ui.Sb.Draw(world!.Minimap, r, Color.White);
+        if (!Unveiled && miniVeil != null) ui.Sb.Draw(miniVeil, r, Color.White);
         Vector2 M(Vector2 w) { var m = World.WorldToMinimap(w, terrain.MinimapRange); return new Vector2(r.X + m.X * r.Width, r.Y + m.Y * r.Height); }
         var settlements = C.S.Settlements;
         for (int i = 0; i < settlements.Count; i++)
@@ -537,7 +532,7 @@ partial class MapScreen
         for (int i = 0; i < parties.Count; i++)
         {
             var p = parties[i];
-            if (p.Down) continue;
+            if (p.Down || !Sees(p)) continue;
             var q = M(p.Pos);
             int d = ui.U(p.Kind == PartyKind.Player ? 5 : 3);
             ui.Rect(new Rectangle((int)q.X - d / 2, (int)q.Y - d / 2, d, d), PartyColor(p));
@@ -749,11 +744,6 @@ partial class MapScreen
             linesOut.Add((C.S.Provinces[site.Province].Title.ToUpperInvariant(), Style.Dim));
             string wait = C.SiteWait(site);
             linesOut.Add((wait != "" ? wait : C.SiteSeen(site) ? "CLICK TO GO THERE" : "NOT YET VISITED: CLICK TO GO THERE", wait != "" ? Style.Dim : Style.Ok));
-        }
-        else if (p != null && p != C.Player && p != C.Encounter && p.Id != C.Player.ChaseId && !C.InSight(p.Pos))
-        {
-            linesOut.Add(("BANNERS IN THE DISTANCE", Style.Dim));
-            linesOut.Add(("TOO FAR TO MAKE OUT. RIDE CLOSER, OR TAKE A SCOUT.", Style.Dim));
         }
         else if (p != null)
         {

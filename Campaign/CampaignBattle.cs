@@ -487,9 +487,8 @@ public partial class Campaign
         int price = ParleyPrice(e);
         if (price < 0 || S.Gold < price) return false;
         S.Gold -= price;
-        e.Cooldown = Player.Cooldown = 24;
         Log($"You pay {e.Name} {price} crowns to go their way.");
-        Encounter = null;
+        Part();
         return true;
     }
 }

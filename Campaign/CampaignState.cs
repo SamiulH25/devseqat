@@ -721,6 +721,8 @@ public sealed class CampaignState
     public Dictionary<int, string> DivisionBinds = new();
     /// How far the provinces of this save's map reach (WorldMap.Extent for new campaigns; older saves have their own).
     public float MapExtent = WorldMap.PreviousExtent;
+    /// The land you have seen, a bit a cell (FogOfWar.cs); empty until first looked at.
+    public byte[] Explored = Array.Empty<byte>();
     /// How the map lays out its realms (WorldMap.Layout): saves from before docs/archive/WORLD.md W1 have none and keep the old bands.
     public int Layout = WorldMap.LegacyLayout;
     /// How many realms Data/factions.json held when the campaign began (older saves: three). Realms past it are founded in play.

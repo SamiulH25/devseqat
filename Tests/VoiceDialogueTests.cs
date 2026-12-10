@@ -1,3 +1,5 @@
+using Microsoft.Xna.Framework;
+
 namespace Ironfield;
 
 /// Self-tests for the Acoustic Instrument Speech engine, new instruments.bank voices,
@@ -143,5 +145,32 @@ public static partial class SelfTest
         string act = camp.ChooseDialogue(run!, run!.Current!.Choices[0]);
         Check(act == "" && run.NodeId != run.Scene.Entry, "choosing a stance advances to the next node");
         Check(camp.OpinionOfYou(lord) >= beforeOp, "honourable stance improves or holds lord opinion");
+
+        // A band paid off lets you pass; a hold is left alone until you ride at it.
+        camp.S.MercyUntil = 0;
+        var band = camp.S.Parties.First(p => p.Kind == PartyKind.Bandit && !p.Down && !p.Lair);
+        band.Pos = camp.Player.Pos; band.Cooldown = camp.Player.Cooldown = 0;
+        camp.Clash(camp.Player, band);
+        Check(camp.Encounter == band, "a band in your path stops you");
+        camp.Part();
+        camp.Clash(camp.Player, band);
+        Check(camp.Encounter == null, "a band that let you pass does not stop you again");
+        var hold = camp.S.Parties.First(p => p.Lair && !p.Down && camp.Hostile(camp.Player, p));
+        hold.Pos = camp.Player.Pos; hold.Cooldown = 0;
+        camp.Clash(camp.Player, hold);
+        Check(camp.Encounter == null, "marching over a hold starts no fight");
+        camp.Chase(hold);
+        camp.Clash(camp.Player, hold);
+        Check(camp.Encounter == hold, "riding at a hold does");
+
+        // Fog of war: the land round you is known, the far side of the map is not, and strangers out there are not shown.
+        camp.Encounter = null; camp.Player.ChaseId = -1; camp.S.Contracts.Clear();
+        var far = new Vector2(camp.Player.Pos.X > 0 ? -1 : 1, camp.Player.Pos.Y > 0 ? -1 : 1) * camp.Map.ExtentUsed * 0.9f;
+        Check(camp.IsExplored(camp.Player.Pos) && !camp.IsExplored(far), "only the land round you is explored at first");
+        band.Pos = far;
+        Check(!camp.Shown(band), "a band far off is not shown");
+        var home = camp.Player.Pos;
+        camp.Player.Pos = far; camp.Scout(); camp.Player.Pos = home;
+        Check(camp.IsExplored(far) && !camp.Shown(band), "land once seen stays known, but who is there does not");
     }
 }

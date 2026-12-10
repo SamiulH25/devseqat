@@ -167,10 +167,26 @@ public sealed partial class Campaign
         Deed($"You fall on the {e.Name}. The {FactionNames[Math.Max(0, e.Faction)]} will hear of it.", "robbed");
     }
 
-    /// Ride on: the travellers go their way.
+    /// How long a party that let you pass leaves you be.
+    public const int TruceHours = 48;
+
+    /// Ride on: the travellers go their way. An enemy who agreed to let you pass takes a truce with it, or they would be
+    /// on you again before you had moved.
     public void Part()
     {
-        if (Encounter is not Party) return;
+        if (Encounter is not Party e) return;
+        if (Hostile(Player, e))
+        {
+            e.Cooldown = TruceHours;
+            if (!e.Lair)
+            {
+                var away = e.Pos - Player.Pos;
+                away = away.LengthSquared() > 0.01f ? Vector2.Normalize(away) : Vector2.UnitX;
+                e.ChaseId = -1; e.Task = "roam"; e.Goal = Map.InLand(e.Pos + away * 30 * Map.Spread); e.Moving = true;
+                e.TaskUntil = (float)S.Hours + 12;
+            }
+            Log($"{e.Name} let you pass.", LogLevel.Yours);
+        }
         Player.ChaseId = -1;
         Encounter = null;
     }

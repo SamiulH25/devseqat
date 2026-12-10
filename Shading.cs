@@ -73,7 +73,7 @@ sealed class Shading : IDisposable
         var lit = new[]
         {
             Uniform.Mat4("ViewProj"), Uniform.Mat4("LightViewProj"), Uniform.Vec3("CameraPos"), Uniform.Vec3("SunDir"), Uniform.Vec3("SunColor"),
-            Uniform.Vec3("SkyColor"), Uniform.Vec3("Zenith"), Uniform.Vec3("GroundColor"), Uniform.Vec3("FogColor"), Uniform.Vec4("FogParams"), Uniform.Vec4("MapFog"), Uniform.Vec4("ShadowParams"),
+            Uniform.Vec3("SkyColor"), Uniform.Vec3("Zenith"), Uniform.Vec3("GroundColor"), Uniform.Vec3("FogColor"), Uniform.Vec4("FogParams"), Uniform.Vec4("MapFog"), Uniform.Vec4("War"), Uniform.Vec4("ShadowParams"),
             Uniform.Mat4("Cascade0"), Uniform.Mat4("Cascade1"), Uniform.Mat4("Cascade2"), Uniform.Vec4("ShadowBias"),
             Uniform.Float("Time"), Uniform.Vec4("Wind"), Uniform.Vec2("SpriteLight"), Uniform.Vec4("Field"), Uniform.Vec4("Look"), Uniform.Vec4("Torch"), Uniform.Float("Cut"), Uniform.Vec4("CutEye"), Uniform.Vec4("Palette"),
             Uniform.Vec4("Reveal0"), Uniform.Vec4("Reveal1"), Uniform.Vec4("Reveal2"), Uniform.Vec4("Reveal3"),
@@ -86,7 +86,7 @@ sealed class Shading : IDisposable
         var shadowTex = new TextureSlot("ShadowMap", 1, ShadowSampler);
 
         World = GlslEffect.Create(gd, "world", common + Source("world.glsl"), lit,
-            new[] { new TextureSlot("Detail", 0, DetailSampler), shadowTex, new TextureSlot("GroundMap", 2, GroundSampler) },
+            new[] { new TextureSlot("Detail", 0, DetailSampler), shadowTex, new TextureSlot("GroundMap", 2, GroundSampler), new TextureSlot("WarMap", 3, SamplerState.LinearClamp) },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aNormal", VertexElementUsage.Normal),
                     new Attribute("aColor", VertexElementUsage.Color), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("Terrain", "TERRAIN"), new GlslEffect.Technique("Foliage", "FOLIAGE"),
@@ -267,6 +267,10 @@ sealed class Shading : IDisposable
     public Vector2 Fog = new(Ironfield.World.FogStart, Ironfield.World.FogEnd);
     /// Active campaign-map focus mist: xy = focus on ground, z = clear inner radius, w = full-mist outer radius (0 = off).
     public Vector4 MapFog;
+    /// Campaign fog of war: x = 1 / width of the land, y = on, z = how ragged its edges are in metres. Zeros elsewhere.
+    public Vector4 War;
+    /// Red = explored, green = in sight (MapScreen.Fog.cs).
+    public Texture2D? WarMap;
     /// Metres the fog keeps clear in front of the eye before its start (the battle: the camera's distance to what it looks
     /// at, so thick fog at night closes round the field in view instead of greying out the whole screen; 0 elsewhere).
     public float FogFrom;
@@ -286,6 +290,8 @@ sealed class Shading : IDisposable
         p["FogColor"]?.SetValue(Ironfield.World.Horizon.ToVector3());
         p["FogParams"]?.SetValue(new Vector4(FogFrom + Fog.X * Ironfield.Sky.FogScale, FogFrom + Fog.Y * Ironfield.Sky.FogScale, 0.55f, 0));
         p["MapFog"]?.SetValue(MapFog);
+        p["War"]?.SetValue(War);
+        p["WarMap"]?.SetValue(War.Y > 0 && WarMap != null ? WarMap : Blank(gd));
         p["ShadowParams"]?.SetValue(new Vector4(1f / ShadowSize, 0, shadows ? 1 : 0, normalOffset));
         p["Cascade0"]?.SetValue(CascadeMatrix[0]); p["Cascade1"]?.SetValue(CascadeMatrix[1]); p["Cascade2"]?.SetValue(CascadeMatrix[2]);
         p["ShadowBias"]?.SetValue(new Vector4(cascadeBias[0], cascadeBias[1], cascadeBias[2], 0));

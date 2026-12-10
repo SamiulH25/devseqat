@@ -226,8 +226,11 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   bite poisons (it works through armour until it wears off) and its web pins men where they stand; a bear wounded past half its
   life rages, striking harder and faster; a wyvern flies out of reach of every blade, dives to strike with its sting and climbs
   away, so bring bows, and you cannot outrun one. Each kind fights for its leader: kill it and the rest waver.
-- **Sight:** you make out who a party is only within a day's sight of your company or your fiefs; further off you see
-  banners, not names. A Scout companion sees a quarter further; the top of a watchtower doubles it for two days.
+- **Fog of war:** land you have never seen lies under cloud; land you have left is dimmed. Parties show only within sight
+  of your company, your towns and castles, or on a job you took; a hold or den stays on the map once found. A Scout
+  companion sees a quarter further; the top of a watchtower doubles your sight for two days.
+- **Holds** (goblin holds, bandit camps, dens) fight you only when you click them: marching past or over one is safe.
+- **Letting you pass:** an enemy paid or talked into letting you go leaves you be for two days.
 - **Your record:** your deeds stay in the realm tab's chronicle, and when the war ends a summary tells what you did.
   A weary enemy may send an envoy to sue a king for peace.
 - **Town life:** the tavern has a wanderer now and then and rumours of real things nearby (ride there from the list).
