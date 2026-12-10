@@ -44,6 +44,43 @@ static partial class SelfTest
         Check(met.GetValueOrDefault("Torso") > 0 && met.GetValueOrDefault("Head") > 0, "blows land on the head and the body");
     }
 
+    /// The weight of a blow (CC6): what every blow kind does to every coat, and what the point, the haft, a graze and a maul do.
+    static void ContactWeight()
+    {
+        var man = Troops.Get("manor_foot");
+        float armour = 8;
+        var real = new Dictionary<(CoatKind, BlowKind), float>();
+        foreach (var coat in Enum.GetValues<CoatKind>())
+        {
+            var row = new List<string>();
+            foreach (var kind in Enum.GetValues<BlowKind>())
+            {
+                float r = real[(coat, kind)] = Battle.CoatSoak(coat, kind, 30, armour, 0);
+                bool bled = Armour.Bleeds(coat, kind, r / 30);
+                var outcome = Battle.OutcomeOf(new(1, 20, false), bled, false, false);
+                row.Add($"{kind} {r:0.0} {outcome}");
+            }
+            Console.WriteLine($"  {coat}: {string.Join(", ", row)}");
+        }
+        bool Held(CoatKind c, BlowKind k) => !Armour.Bleeds(c, k, real[(c, k)] / 30);
+        Check(Held(CoatKind.Plate, BlowKind.Cut), "a sword does not cut plate");
+        Check(real[(CoatKind.Plate, BlowKind.Blunt)] > real[(CoatKind.Plate, BlowKind.Cut)] * 1.5f, "a mace hurts through plate");
+        Check(real[(CoatKind.Mail, BlowKind.Pierce)] > real[(CoatKind.Mail, BlowKind.Cut)], "a point finds mail's weakness");
+        Check(!Held(CoatKind.Cloth, BlowKind.Cut) && !Held(CoatKind.None, BlowKind.Pierce), "a bare or shirted man is cut");
+
+        var tip = Battle.Weigh(11, 11, 0, 1, 1.4f, BlowKind.Cut);
+        var haft = Battle.Weigh(3, 11, 0, 1, 1.4f, BlowKind.Cut);
+        var graze = Battle.Weigh(11, 11, 0, 0.1f, 1.4f, BlowKind.Cut);
+        var maul = Battle.Weigh(16, 16, 0, 1, 3, BlowKind.Blunt);
+        var knife = Battle.Weigh(7, 7, 0, 1, 0.8f, BlowKind.Pierce);
+        Check(tip.Weight is > 0.95f and < 1.25f && haft.Weight < tip.Weight * 0.75f, "the point bites and the haft does not");
+        Check(graze.Glance && graze.Weight < tip.Weight * 0.5f && Battle.OutcomeOf(graze, true, false, true) == BlowOutcome.Glance, "a graze slides off");
+        Check(Battle.Weigh(11, 11, 4, 1, 1.4f, BlowKind.Cut).Weight > tip.Weight, "two men closing hit harder");
+        Check(Battle.Jolts(maul, man, 10) && !Battle.Jolts(knife, man, 10), "a maul staggers where a knife does not");
+        Check(Battle.ShoveOf(maul, man) > 0.2f && Battle.ShoveOf(tip, man) == 0, "a maul drives a man back and a sword does not");
+        Check(Battle.OutcomeOf(tip, true, true, false) == BlowOutcome.Through && Battle.OutcomeOf(tip, true, false, false) == BlowOutcome.Bite, "only a felling or heavy blow carries on");
+    }
+
     /// Shields and blades stop what meets them and nothing else: which guards catch which blows (CC5).
     static void ContactBlocks()
     {

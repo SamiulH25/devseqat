@@ -225,6 +225,8 @@ public sealed class Unit
     public float HurtAt = -99;
     /// His last wound drew blood: false when his coat held and only the shock came through (`Armour.Bleeds`).
     public bool Bled = true;
+    /// The last blow only grazed him.
+    public bool Grazed;
     /// He fights in a battle where blows land by contact (BattleOptions.Contact).
     public bool ContactRules;
     /// His weapon follows a path the sim owns, and is drawn there: a man on foot under contact rules (riders and creatures: CC8).

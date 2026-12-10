@@ -572,7 +572,7 @@ public partial class Battle
         return r < head ? HitRegion.Head : r < head + torso ? HitRegion.Torso : r < head + torso + arm ? HitRegion.Arm : HitRegion.Leg;
     }
 
-    internal bool Hit(Unit a, Unit t, float dmg, bool ranged, bool lance = false, bool plunge = false, bool directRider = false, HitRegion? region = null)
+    internal bool Hit(Unit a, Unit t, float dmg, bool ranged, bool lance = false, bool plunge = false, bool directRider = false, HitRegion? region = null, BlowImpact? impact = null)
     {
         if (!ranged && Apart(a, t)) return false; // one on the wall, the other under it
         if (a.Team == 1) dmg *= Options.EnemyDamage;
@@ -741,7 +741,8 @@ public partial class Battle
             Flash("clash", (a.Pos + t.Pos) * 0.5f, 1.3f, t.Team, "chamber");
             return true;
         }
-        float speed = ranged || lance ? 0 : SpeedBonus(a, t);
+        bool swept = impact != null; // by contact the weight of the blow has already spoken for speed and the sweet spot
+        float speed = ranged || lance || swept ? 0 : SpeedBonus(a, t);
         float high = ranged ? 0 : HighGround(Terrain.Height(a.Pos) - Terrain.Height(t.Pos), a.Slope, a.Vel.Length());
         float tired = Fatigue(a);
         float officer = tired * (a.Squad?.Company is Company oc ? (oc.Has("Hothead") ? 1.1f : 1) * (oc.Has("Veteran") ? 1.05f : 1) : 1);
@@ -779,7 +780,7 @@ public partial class Battle
         // CR4: Weapon class damage & spacing mechanics (polearm tip sweet-spot, crush armor pen, polearm sweep pushback).
         float poleMult = 1f;
         bool poleSweet = false;
-        if (!ranged && !lance && IsPoleWeapon(a))
+        if (!ranged && !lance && !swept && IsPoleWeapon(a))
         {
             float dist = Vector2.Distance(a.Pos, t.Pos);
             float r = ReachOf(a);
@@ -791,7 +792,7 @@ public partial class Battle
                 if (push.LengthSquared() > 1e-4f) NudgePos(t, Vector2.Normalize(push) * Math.Clamp(FightDist(a) - dist, 0, 0.7f)); // reset spacing, never out of his own reach
             }
         }
-        else if (!ranged && !lance && IsTwoHandSword(a))
+        else if (!ranged && !lance && !swept && IsTwoHandSword(a))
         {
             float dist = Vector2.Distance(a.Pos, t.Pos);
             float r = ReachOf(a);
@@ -801,7 +802,7 @@ public partial class Battle
         float crushPierce = !ranged && IsCrushWeapon(a) ? 0.15f : 0f;
         bool foeBlade = FoeBlade(a, ranged);
         float pierce = MathF.Min(0.9f, a.Type.Pierce + crushPierce + (a.IsPlayer && AuraBlade && !ranged || foeBlade ? BladePierce : 0));
-        float real = Damage(a, t, dmg * mult * poleMult, side == Side.Rear ? 4 : side == Side.Flank ? 1.5f : 0, pierce, ranged, BlowOf(a, ranged, lance), region ?? (Options.Contact ? RollRegion(a.Swing, ranged) : null)); // maces, axes, bolts and the aura blade bite through armour
+        float real = Damage(a, t, dmg * mult * poleMult, side == Side.Rear ? 4 : side == Side.Flank ? 1.5f : 0, pierce, ranged, BlowOf(a, ranged, lance), region ?? (Options.Contact ? RollRegion(a.Swing, ranged) : null), impact); // maces, axes, bolts and the aura blade bite through armour
         if (a.IsPlayer && !ranged && AuraBlade) BladeMarks(t); // breaks a working, leaves craft marks (MA5)
         if (a.IsPlayer && !ranged) BladeLanded(t);
         if (foeBlade) FoeAura = MathF.Max(0, FoeAura - BladeHitCost);
@@ -855,12 +856,12 @@ public partial class Battle
     void NoteBlow(Unit t, float real, bool onPlayer)
     {
         Blows.RemoveAll(b => b.At < Time - 2);
-        string tag = t.StruckAt is null ? "" : !t.Bled ? "STOPPED BY " + t.Met.ToString().ToUpperInvariant() : t.StruckAt == HitRegion.Head ? "HEAD" : "";
+        string tag = t.Grazed ? "GLANCED" : t.StruckAt is null ? "" : !t.Bled ? "STOPPED BY " + t.Met.ToString().ToUpperInvariant() : t.StruckAt == HitRegion.Head ? "HEAD" : "";
         Blows.Add(new Blow(t, real, t.Dead, onPlayer, Time, tag));
     }
 
     /// Armour, then hp, morale shock and interrupts. Returns the damage dealt.
-    float Damage(Unit a, Unit t, float dmg, float extraShock, float pierce = 0, bool ranged = false, BlowKind? blow = null, HitRegion? region = null)
+    float Damage(Unit a, Unit t, float dmg, float extraShock, float pierce = 0, bool ranged = false, BlowKind? blow = null, HitRegion? region = null, BlowImpact? impact = null)
     {
         if (!t.Type.Regional) region = null;
         var cover = region is { } part ? t.Type.CoverOf(part) : new Cover(t.Type.Coat, t.Type.Armor);
@@ -886,9 +887,15 @@ public partial class Battle
         bool poise = IsTwoHandSword(t) && t.Swing == AttackDir.Overhead && (t.Action == UnitAction.Active || (t.Action == UnitAction.Windup && t.ActionTimer < t.WindupDuration * 0.45f));
         if (!poise && (t.Action == UnitAction.Windup || t.Charging) && !(t.Mounted && !a.Mounted && t.Action == UnitAction.Windup))
         {
-            float sc = HitStaggerChance(a, t, real, ranged);
-            if (sc > 0f && rng.NextSingle() < sc) Stagger(t, HitStagger);
+            float sc = impact is { } i ? Jolts(i, t.Type, real) ? 1 : 0 : HitStaggerChance(a, t, real, ranged);
+            if (sc >= 1 || sc > 0f && rng.NextSingle() < sc) Stagger(t, HitStagger);
         }
+        if (impact is { } struck && !t.Mounted && t.Hp > 0 && ShoveOf(struck, t.Type) is > 0 and var shove)
+        {
+            var away = t.Pos - a.Pos;
+            if (away.LengthSquared() > 1e-4f) NudgePos(t, Vector2.Normalize(away) * shove);
+        }
+        t.Grazed = impact is { Glance: true };
         if (t.Hp <= 0) Kill(t, a);
         if (a.IsPlayer || t.IsPlayer) NoteBlow(t, real, !a.IsPlayer);
         return real;

@@ -180,6 +180,15 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
   the side guards sit lower so a body-high cut meets them. Test `ContactBlocks` is the table of which guard catches what.
 - A guard broken or a shield splintered lets the reduced blow through to what the swing would find.
 
+### CC6 (2026-12-09)
+- `BattleWeight.cs`: a contact blow's weight is the speed of the point that touched against the swing's usual tip speed, plus
+  the two men closing (0.55-1.35 on damage); under 0.3 squareness it glances (0.45 of that, slides on).
+- Outcomes (`BlowOutcome`): glance, stopped (blocked or the armour held), bite (the weapon stays), through (a kill, or a heavy
+  blade still moving; each man takes 40% off). This replaces the pole and greatsword sweet spots, `SpeedBonus` and
+  `CleaveCap` for contact blows.
+- Stagger and shove come from the jolt (weapon mass x speed, blunt x1.6, over the man's bulk), with no roll.
+- Not done: the weapon sliding along a surface, and shield wear by momentum (it follows damage, which carries the weight).
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in

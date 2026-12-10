@@ -153,7 +153,7 @@ public partial class Battle
     void SweepContact(Unit a, float s0, float s1, float seconds)
     {
         float dmg = StyleBlow(a, (a.IsPlayer ? a.Type.Damage : a.Type.MeleeDamage) * a.Power);
-        int cap = CleaveCap(a);
+        const int cap = 3; // the weight runs out of a blade before a fourth man
         Span<Capsule> shapes = stackalloc Capsule[ContactReachMen * ShapesAMan];
         Span<int> owners = stackalloc int[ContactReachMen * ShapesAMan];
         while (a.Action == UnitAction.Active && a.HitCount < cap)
@@ -173,10 +173,15 @@ public partial class Battle
             if (!Contact.Sweep(SwingOf(a), s0, s1, seconds, shapes[..n], owners[..n], out var touch)) return;
             var met = contactMen[touch.Owner];
             if (touch.Region == HitRegion.Weapon && met.Action != UnitAction.Block && Clashes(a, met)) { TriggerClash(a, met); return; }
-            float taper = a.HitCount switch { 0 => 1f, 1 => 0.72f, _ => 0.50f };
+            var swing = SwingOf(a);
+            var blow = Weigh(a, met, swing, touch);
+            float carried = MathF.Pow(0.6f, a.HitCount); // each man it has gone through takes some of it
             a.RecordHit(met.Index);
-            bool stopped = Hit(a, met, dmg * taper, false, region: Plain(met) ? null : touch.Region);
-            if (a.Action == UnitAction.Active && (a.HitCount >= cap || !HeavyCleaver(a) && (stopped || !met.Bled))) EndSwing(a);
+            met.Bled = false;
+            bool blocked = Hit(a, met, dmg * carried * blow.Weight, false, region: Plain(met) ? null : touch.Region, impact: blow);
+            var outcome = blocked ? BlowOutcome.Stopped : OutcomeOf(blow, met.Bled, !met.Active, HeavyCleaver(a));
+            // A glance slides on past him; a blow that went through carries on; anything else stays where it met.
+            if (a.Action == UnitAction.Active && (a.HitCount >= cap || outcome is BlowOutcome.Stopped or BlowOutcome.Bite)) EndSwing(a);
         }
     }
 

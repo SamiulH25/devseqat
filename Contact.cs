@@ -67,7 +67,8 @@ public readonly record struct Swung(ManFrame Frame, StrikePath Path, WeaponGeo G
 
 /// The first thing a sweep met: whose shape (the index given with it), where, how far up the weapon (0 hand, 1 point),
 /// how fast that point moved (m/s) and how far into the swing (0..1).
-public readonly record struct Touch(int Owner, HitRegion Region, Vector3 Point, Vector3 Normal, float Along, float Speed, float At);
+/// Dir is the way the weapon's point was travelling.
+public readonly record struct Touch(int Owner, HitRegion Region, Vector3 Point, Vector3 Normal, float Along, float Speed, float At, Vector3 Dir);
 
 /// Weapon lines against body shapes. Headless and exact: no rng, no allocation.
 public static class Contact
@@ -108,7 +109,8 @@ public static class Contact
             {
                 var off = onWeapon - onShape;
                 var normal = off.LengthSquared() > 1e-8f ? Vector3.Normalize(off) : -sw.Frame.Fwd;
-                touch = new(owners[best], shapes[best].Region, onShape + normal * shapes[best].R, normal, along, Vector3.Distance(tip, last) / sub * along, s);
+                touch = new(owners[best], shapes[best].Region, onShape + normal * shapes[best].R, normal, along, Vector3.Distance(tip, last) / sub * along, s,
+                    Vector3.DistanceSquared(tip, last) > 1e-8f ? Vector3.Normalize(tip - last) : sw.Frame.Fwd);
                 return true;
             }
             last = tip;
