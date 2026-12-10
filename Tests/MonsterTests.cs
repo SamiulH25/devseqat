@@ -210,6 +210,9 @@ public static partial class SelfTest
         c.S.Hours = Math.Floor(c.S.Hours / 24) * 24 + 23;
         float prosperity = village.Prosperity;
         c.MonsterThink(troll);
+        Check(village.Raider == troll.Id, "a troll falls on a village");
+        c.S.Hours += Balance.Get().RaidHours;
+        c.RaidsHourly();
         Check(village.ThreatUntil > c.S.Hours && village.Prosperity < prosperity, "a troll ravages a village");
         Check(troll.HuntedBy == village.Faction && troll.HuntedUntil > c.S.Hours, "and the village's realm rides after it");
         Check(troll.HuntedFrom > c.S.Hours, "but not at once: its lords muster first");
@@ -217,6 +220,7 @@ public static partial class SelfTest
 
         // Bears keep their country by day and sleep by night.
         var bear = c.Bears.First();
+        c.S.Hours = Math.Floor(c.S.Hours / 24) * 24 + 23;
         c.MonsterThink(bear);
         Check(bear.Task == "rest" && !bear.Moving, "bears sleep by night");
 

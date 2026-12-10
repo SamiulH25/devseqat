@@ -67,13 +67,8 @@ public sealed partial class Campaign
         {
             if (S.KingCrownedDay == 0) S.KingCrownedDay = Day; // an older save's king starts his rise now
             GrowHost(king);
-            foreach (var v in S.Settlements.Where(v => v.Kind == SettlementKind.Village && v.ThreatUntil < S.Hours && Vector2.Distance(v.Pos, king.Pos) < 15 * Map.Spread))
-            {
-                v.ThreatUntil = (float)S.Hours + 7 * 24;
-                v.Recruits = 0;
-                v.RecruitsTaken = 0;
-                Raided(v);
-            }
+            // His riders need no hours at it: a village a day goes up.
+            if (RaidTarget(king, 25) is Settlement v) BurnVillage(v, king);
         }
     }
 

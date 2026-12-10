@@ -165,7 +165,7 @@ sealed partial class MapScreen
         }
         return new PlaceState(s.Kind == SettlementKind.Village ? -1 : s.Owner >= 0 && s.Owner == c.Player.Id ? 2 : Style.PaletteOf(s.Faction),
             PlaceState.WealthOf(s.Prosperity), works, Math.Clamp(Campaign.Level(s, "walls"), 0, 3),
-            PlaceState.BatteredOf(s.Battered), besieger, engines, s.Kind == SettlementKind.Village && c.S.Hours - s.RaidedAt < RaidSmokeHours,
+            PlaceState.BatteredOf(s.Battered), besieger, engines, s.Kind == SettlementKind.Village && (c.S.Hours - s.RaidedAt < RaidSmokeHours || c.Burnt(s)),
             s.Kind == SettlementKind.Village ? 0 : World.FlyArms(c.ArmsOver(s)));
     }
 

@@ -54,6 +54,9 @@ public static partial class SelfTest
         // Nobody else about: a band near a stronger party runs, and near a weaker one hunts it instead.
         foreach (var q in c.S.Parties.Where(q => q != raiders && Vector2.Distance(q.Pos, village.Pos) < 30 * c.Map.Spread)) q.Pos += new Vector2(60, 60) * c.Map.Spread;
         c.MonsterThink(raiders);
+        Check(village.Raider == raiders.Id && village.ThreatUntil <= c.S.Hours, "raiders set on the village, which has some hours yet");
+        c.S.Hours += Balance.Get().RaidHours;
+        c.RaidsHourly();
         Check(village.ThreatUntil > c.S.Hours && village.Recruits == 0 && village.Prosperity < prosperity, "raiders plunder the village");
         Check(raiders.Task == "home" && raiders.Gold > 0, "and carry the loot home");
 

@@ -254,6 +254,7 @@ partial class MapScreen
                 ui.Rect(new Rectangle((int)sp.X - r / 2, (int)sp.Y - r / 2, r, r), new Color(70, 66, 62) * (0.75f * (1 - ph)));
             }
         }
+        Sacks();
         if (zoom < 240) Life();
         foreach (var sk in C.S.Skirmishes)
         {
@@ -360,6 +361,27 @@ partial class MapScreen
     }
 
     /// The land lives: dust kicked up behind parties on the move (docs/archive/VISUALS.md V4; chimney smoke is 3D soft puffs).
+    /// Villages being sacked: a red cry over each, with the hours it has left. Those that concern you stay on the
+    /// screen's edge when out of view, pointing the way.
+    void Sacks()
+    {
+        foreach (var v in C.S.Settlements)
+        {
+            if (v.Raider < 0) continue;
+            bool mine = C.Concerns(v);
+            if (Screen(G(v.Pos, 16)) is not Vector2 sp) continue;
+            var view = gd.Viewport;
+            string label = $"{v.Name.ToUpperInvariant()} BURNING {C.HoursToBurn(v)}H";
+            int w = ui.TW(label, 1) + ui.U(14), h = ui.U(15);
+            if (!mine && (sp.X < 0 || sp.Y < 0 || sp.X > view.Width || sp.Y > view.Height)) continue;
+            var at = new Vector2(Math.Clamp(sp.X, w / 2 + ui.U(6), view.Width - w / 2 - ui.U(6)), Math.Clamp(sp.Y, ui.U(60), view.Height - ui.U(90)));
+            var r = new Rectangle((int)at.X - w / 2, (int)at.Y - h, w, h);
+            float beat = 0.5f + 0.5f * MathF.Sin(time * 6);
+            ui.Rect(r, Color.Lerp(new Color(110, 24, 18), new Color(190, 66, 28), beat));
+            ui.TextC(label, r.Center.X, r.Y + ui.U(4), new Color(255, 236, 200), 1);
+        }
+    }
+
     void Life()
     {
         float fade = Math.Clamp((240 - zoom) / 80, 0, 1);
@@ -729,6 +751,8 @@ partial class MapScreen
             linesOut.Add((p.Name.ToUpperInvariant(), PartyColor(p)));
             linesOut.Add((Allegiance(p), Style.Dim));
             if (p.Lair) linesOut.Add(($"A HOARD OF ABOUT {MathF.Round(p.Gold / 50) * 50:0} CROWNS", Style.Warn));
+            else if (C.Sacking(p) is Settlement sacked) linesOut.Add(($"SACKING {sacked.Name.ToUpperInvariant()}", Style.Bad));
+            else if (p.Kind == PartyKind.Bandit && p.Task == "raid" && p.RaidOn >= 0) linesOut.Add(($"OUT TO BURN {C.SettlementById(p.RaidOn).Name.ToUpperInvariant()}", Style.Warn));
             else if (p.Breed == "troll") linesOut.Add((p.Task == "rest" ? "ASLEEP UNTIL DUSK" : p.Task == "hunt" ? "ON THE HUNT" : p.Task == "ravage" && p.RaidOn >= 0 ? $"OUT TO RAVAGE {C.SettlementById(p.RaidOn).Name.ToUpperInvariant()}" : "ABROAD IN THE DARK", Style.Warn));
             else if (p.Breed == "undead") linesOut.Add((p.Task == "rest" ? "LIES IN THE EARTH BY DAY" : p.Task == "hunt" ? "HUNTS THE LIVING" : "WALKS IN THE DARK", Style.Warn));
             else if (p.Breed == "wolf") linesOut.Add((p.Task == "rest" ? "LYING UP IN THE WOODS" : p.Task == "hunt" ? "ON THE HUNT" : "ON THE PROWL", Style.Warn));
@@ -769,7 +793,9 @@ partial class MapScreen
             linesOut.Add(($"{C.S.Provinces[s.Province].Title.ToUpperInvariant()}, {s.Culture.ToUpperInvariant()} PEOPLE", Style.Dim));
             float pw = C.WildnessOf(s.Province);
             if (pw >= 25) linesOut.Add(($"WILDNESS: {Campaign.WildnessWord(pw)} ({pw:0}%)", pw >= 50 ? Style.Bad : Style.Warn));
-            if (s.Kind == SettlementKind.Village) linesOut.Add((s.ThreatUntil > C.S.Hours ? "THREATENED: NO RECRUITS" : $"{s.Recruits} RECRUITS", Style.Text));
+            if (s.Raider >= 0 && C.PartyById(s.Raider) is Party looters) linesOut.Add(($"UNDER ATTACK BY {looters.Name.ToUpperInvariant()}", Style.Bad));
+            else if (C.Burnt(s)) linesOut.Add(($"BURNT: NOTHING TO GIVE FOR {MathF.Ceiling((float)(s.BurntUntil - C.S.Hours) / 24):0} DAYS", Style.Bad));
+            else if (s.Kind == SettlementKind.Village) linesOut.Add((s.ThreatUntil > C.S.Hours ? "THREATENED: NO RECRUITS" : $"{s.Recruits} RECRUITS", Style.Text));
             if (s.Kind == SettlementKind.Town) linesOut.Add(($"{s.Mercenaries.Count} MERCENARY COMPANIES, {s.Horses} HORSES", Style.Text));
             if (C.GatheringAt(s) is WorldGathering sg)
             {

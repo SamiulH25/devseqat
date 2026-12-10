@@ -156,7 +156,7 @@ public partial class Campaign
     {
         var home = SettlementById(p.HomeId);
         float me = Rules.Strength(p), side = p.ArmyId >= 0 ? SideStrength(p) : me; // an army's lord stands with the lords beside him
-        var hostiles = Visible(p, B.Vision).Where(q => Hostile(p, q)).ToList();
+        var hostiles = Visible(p, B.Vision).Where(q => Hostile(p, q) && !Spared(q)).ToList();
         // Traits drive the odds a lord takes (3.1): the Reckless stand against worse, the Cautious run sooner and hunt only easy prey.
         var who = CharacterOf(p);
         float runAt = who?.Traits.Contains("Reckless") == true ? 1.7f : who?.Traits.Contains("Cautious") == true ? 1.1f : 1.3f;
@@ -230,17 +230,14 @@ public partial class Campaign
             p.Goal = prov.Center + new Vector2(rng.Range(-20, 20), rng.Range(-20, 20)) * Map.Spread;
             p.Moving = true;
             p.TaskUntil = (float)S.Hours + 10;
-            // A lord in an enemy province threatens its villages (they stop giving recruits for a week).
-            if (FactionsAtWar(p.Faction, prov.Faction))
-                foreach (var v in S.Settlements.Where(v => v.Kind == SettlementKind.Village && v.Province == prov.Id && Vector2.Distance(v.Pos, p.Pos) < 12 * Map.Spread && v.ThreatUntil < S.Hours))
-                {
-                    v.ThreatUntil = (float)S.Hours + 7 * 24;
-                    v.Recruits = 0;
-                    v.RecruitsTaken = 0;
-                    Raided(v);
-                    Score(p.Faction, prov.Faction, 20);
-                    LogAll($"{p.Name} threatens {v.Name}.");
-                }
+            // A lord in an enemy province puts its villages to the torch.
+            if (FactionsAtWar(p.Faction, prov.Faction)
+                && S.Settlements.Where(v => v.Province == prov.Id && CanRaid(v) && Vector2.Distance(v.Pos, p.Pos) < 18 * Map.Spread)
+                    .OrderBy(v => Vector2.DistanceSquared(v.Pos, p.Pos)).FirstOrDefault() is Settlement mark)
+            {
+                if (Vector2.Distance(p.Pos, mark.Pos) < 3 * Map.Spread) BeginRaid(p, mark);
+                else { p.Goal = mark.Pos; p.TaskUntil = (float)S.Hours + 3; }
+            }
         }
     }
 

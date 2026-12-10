@@ -265,6 +265,7 @@ public partial class Campaign
             if (Player.Men == 0 && Player.Wounded == 0) Player.Companies.Add(NewCompany(RecruitTroop(Math.Max(0, Captain.Contract)), "infantry", 10, 0, refuge));
             Log($"You are taken, and ransomed. Your men regroup at {refuge.Name}.");
         }
+        if (!won) S.MercyUntil = S.Hours + B.MercyDays * 24; // beaten, you are let be a while (Raids.cs)
         string spoilName = "";
         var (spoil, spoilMake, spoilMark) = won ? BattleSpoil(losers, r, out spoilName) : ("", ItemQuality.Plain, "");
         if (won && beatenHumanTroops.Count > 0) lootGear = BattleGearLoot(losers, beatenHumanTroops, enemyName, spoil);

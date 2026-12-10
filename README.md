@@ -300,6 +300,14 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
 | Brinemere | Born in a Counting House, Born in a Fen Village, Born in the Arsenal Yards | Fen Poacher, Galley Marine, Guild Factor, Canal Watch Captain | The Guild Pike, Crossbow and Pavise, Boarding Axe and Buckler, Barbed Harpoons |
 | Tarn | Left at the Chapter Gate, Born Under the Pass Gate, Born in the High Canyons | Returned Pilgrim, Sworn Penitent, Grave-Warden, Lapsed Novice | The Chapter Maul, Ash-Iron Kite, Pilgrim's Staff |
 
+## The land under threat
+
+Villages burn. Brigand bands go looking for one when nothing better is in reach, goblins and beasts fall on them, and an enemy
+lord at war puts them to the torch. A sack takes twelve hours: a red cry shows over the village with the hours left (yours, your
+employer's and your homeland's stay on the screen's edge). Drive the raiders off in time and the village remembers you; fail and
+it is ashes for 25 days, giving no recruits, food or rent, while brigands come away with new hands. Brigands are bold: bands
+near your strength will come for you. A new company, or a beaten one, is let be for four days.
+
 ## Controls
 
 Press **F1** in game for the list. It shows only what is not already on the screen: orders, formations, speeds, the

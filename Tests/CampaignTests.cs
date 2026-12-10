@@ -39,6 +39,55 @@ public static partial class SelfTest
     }
 
     /// Brigands come to the player: whatever the cap, his country holds BanditNearMin bands after each day.
+    /// Villages burn (Raids.cs): a sack takes hours, can be driven off, and left alone leaves ashes for weeks; nothing
+    /// hunts a company that has just started.
+    static void VillagesBurn()
+    {
+        var c = Campaign.New(5);
+        var b = Balance.Get();
+        Check(c.S.MercyUntil > c.S.Hours, "a new company is let be for a few days");
+        var band = c.S.Parties.First(p => Campaign.RegularBand(p));
+        var villages = c.S.Settlements.Where(v => v.Kind == SettlementKind.Village).Take(2).ToList();
+        var (a, z) = (villages[0], villages[1]);
+        c.Player.Pos = a.Pos + new Vector2(500, 500);
+        band.Pos = a.Pos;
+        Check(c.BeginRaid(band, a) && a.Raider == band.Id && c.Sacking(band) == a, "a band sets on a village");
+        c.S.Hours += b.RaidHours - 1;
+        c.RaidsHourly();
+        Check(!c.Burnt(a) && a.Raider == band.Id, "a sack takes hours");
+        float renown = c.Captain.Renown;
+        c.Player.Pos = a.Pos;
+        band.Down = true;
+        c.RaidsHourly();
+        Check(a.Raider < 0 && !c.Burnt(a) && c.Captain.Renown > renown, "driving them off saves it, and you are thanked");
+        band.Down = false;
+        band.Pos = z.Pos;
+        c.Player.Pos = z.Pos + new Vector2(500, 500);
+        float prosperity = z.Prosperity;
+        int men = band.Men;
+        Check(c.BeginRaid(band, z), "a second village");
+        c.S.Hours += b.RaidHours;
+        c.RaidsHourly();
+        Check(c.Burnt(z) && z.Recruits == 0 && z.Prosperity < prosperity, "left alone it burns");
+        Check(band.Men >= men && !c.BeginRaid(band, z), "the band comes away no weaker, and ashes are not raided again");
+        string json = c.S.Serialize();
+        Check(CampaignState.Deserialize(json).Serialize() == json, "a save keeps the ashes");
+
+        // The world left to itself: villages go up all the time, and the land is never all ash.
+        var world = Campaign.New(9);
+        int all = world.S.Settlements.Count(v => v.Kind == SettlementKind.Village), peak = 0;
+        var seen = new HashSet<(int, float)>();
+        for (int day = 1; day <= 60; day++)
+        {
+            Days(world, 1);
+            foreach (var v in world.S.Settlements.Where(world.Burnt)) seen.Add((v.Id, v.BurntUntil));
+            peak = Math.Max(peak, world.S.Settlements.Count(v => v.Raider >= 0 || world.Burnt(v)));
+            if (day % 15 == 0) Console.WriteLine($"day {day}: {seen.Count} burnt so far, {world.S.Settlements.Count(world.Burnt)} in ashes of {all}, {world.S.Settlements.Count(v => v.Raider >= 0)} under attack");
+        }
+        Check(seen.Count >= all / 10, "the world burns villages");
+        Check(peak <= all * b.RaidBurntShare + 1, "but never the whole land");
+    }
+
     static void BanditsNearPlayer()
     {
         var c = Campaign.New(41);

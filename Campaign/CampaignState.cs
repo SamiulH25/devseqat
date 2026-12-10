@@ -418,6 +418,9 @@ public sealed class Settlement
     public bool DitchFilled;
     /// When it was last raided (game hours; villages): its model shows burnt houses and smoke for some days (docs/archive/SETTLEMENTS.md SM5).
     public float RaidedAt = -1e6f;
+    /// A village being sacked: the party at it (-1 none) and since when; and burnt out until when (Campaign/Raids.cs).
+    public int Raider = -1;
+    public float RaidSince, BurntUntil;
     /// Fiefs (F6): prosperity scales income and recruits; unrest above 70 raises rebels and at 100 the place defects.
     public float Prosperity = 50, Unrest;
     /// Buildings by id and level (towns and castles), and the one under construction until a time.
@@ -728,6 +731,8 @@ public sealed class CampaignState
     /// You retired on the company's legend (L7), and how many captains have led it since you began (handing over).
     public bool Retired;
     public int Generation;
+    /// Nothing hunts you before this hour: the first days, and after you are beaten (Campaign/Raids.cs).
+    public double MercyUntil;
     /// Your last fought battle's deployment, by company (docs/archive/COMBAT_QOL.md Q6), whether to start the next one from it, and
     /// your control groups in battle (digit -> company ids).
     public List<DeploySpot> LastDeploy = new();
@@ -1187,7 +1192,7 @@ public sealed class Balance
     /// with HoldoutRaidBand men, at a village within HoldoutRaidRange. Gold: hoard to start, per day and per raid.
     public float HoldoutsPerWildProvince = 0.45f, HoldoutSpawnChance = 0.45f, HoldoutClearance = 12;
     public float HoldoutStartMen = 10, HoldoutMaxMen = 45, HoldoutGrowPerDay = 0.7f, HoldoutBossMen = 25;
-    public float HoldoutRaidDays = 4, HoldoutRaidMen = 18, HoldoutRaidBand = 10, HoldoutRaidRange = 45;
+    public float HoldoutRaidDays = 2.5f, HoldoutRaidMen = 18, HoldoutRaidBand = 10, HoldoutRaidRange = 45;
     /// The events' director (docs/pre-demo/EVENTS.md EV1): days of quiet after an event (EventHeavyQuiet more after a weighty
     /// one), at most EventWeekCap drawn in seven days; the chance an hour's moment draws one (road and town are rolled every
     /// hour, the rest once as they happen), raised by EventOverdue for each day past the quiet.
@@ -1229,7 +1234,11 @@ public sealed class Balance
     /// to roost, wyverns in each (base men), and the bounty.
     public float WyvernStart = 1, WyvernEvery = 75, WyvernMax = 4, WyvernSpawnChance = 0.25f, WyvernMen = 1, BountyWyvern = 450;
     /// The hourly chance a troll or wyvern with no prey in sight picks a village to ravage.
-    public float MonsterRavageChance = 0.12f;
+    public float MonsterRavageChance = 0.3f;
+    /// Villages burn (Campaign/Raids.cs): hours a sack takes, days the ashes last, how often a band looks for a village and
+    /// how far, and the most of all villages in ashes at once. Boldness scales what brigands dare; mercy is the days after a
+    /// start or a defeat that nothing hunts you.
+    public float RaidHours = 12, RaidBurnDays = 25, RaidEveryDays = 5, RaidRange = 40, RaidBurntShare = 0.25f, OutlawBoldness = 1.25f, MercyDays = 4;
     public float HorseCostRate = 0.5f;
 
     static Balance? loaded;

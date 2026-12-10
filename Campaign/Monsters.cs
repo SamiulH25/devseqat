@@ -301,16 +301,16 @@ public partial class Campaign
         if (p.Breed == "werewolf") { WolfThink(p); return; }
         if (p.Breed == "spider" && !Night) { p.ChaseId = -1; p.Moving = false; p.TaskUntil = (float)S.Hours + 2; return; } // a brood lies still by day
         float me = Rules.Might(p);
-        var near = Visible(p, 25 * Prowl).Where(q => Hostile(p, q) && !q.Lair).ToList();
+        var near = Visible(p, 30 * Prowl).Where(q => Hostile(p, q) && !q.Lair && !Spared(q)).ToList();
         p.TaskUntil = (float)S.Hours + 2;
-        if (near.FirstOrDefault(q => Rules.Might(q) > me * 1.8f) is Party threat)
+        if (near.FirstOrDefault(q => Rules.Might(q) > me * 2.4f) is Party threat)
         {
             var away = p.Pos - threat.Pos;
             p.Goal = p.Pos + (away.LengthSquared() > 0.01f ? Vector2.Normalize(away) : Vector2.UnitX) * 15 * Map.Spread;
             p.ChaseId = -1; p.Moving = true;
             return;
         }
-        if (near.Where(q => Rules.Might(q) < me * 1.3f).OrderBy(q => Vector2.Distance(q.Pos, p.Pos)).FirstOrDefault() is Party prey)
+        if (near.Where(q => Rules.Might(q) < me * 1.6f).OrderBy(q => Vector2.Distance(q.Pos, p.Pos)).FirstOrDefault() is Party prey)
         {
             p.ChaseId = prey.Id; p.Moving = true;
             return;
@@ -321,7 +321,7 @@ public partial class Campaign
         if (p.Task == "raid" && p.RaidOn >= 0)
         {
             var v = SettlementById(p.RaidOn);
-            if (Vector2.Distance(p.Pos, v.Pos) < 2.5f * Map.Spread) { Plunder(p, v); p.Task = "home"; p.RaidOn = -1; }
+            if (Vector2.Distance(p.Pos, v.Pos) < 2.5f * Map.Spread) { p.RaidOn = -1; if (BeginRaid(p, v)) return; p.Task = "home"; }
             else { p.Goal = v.Pos; p.Moving = true; return; }
         }
         if (p.Task == "home" && home != null)
@@ -332,8 +332,8 @@ public partial class Campaign
         }
         // No holdout to go back to: wander the wilds, and plunder a village found on the way.
         p.Task = "roam";
-        if (S.Settlements.FirstOrDefault(v => v.Kind == SettlementKind.Village && v.ThreatUntil <= S.Hours && Vector2.Distance(v.Pos, p.Pos) < 3 * Map.Spread) is Settlement by)
-            Plunder(p, by);
+        if (S.Settlements.FirstOrDefault(v => CanRaid(v) && Vector2.Distance(v.Pos, p.Pos) < 3 * Map.Spread) is Settlement by && BeginRaid(p, by))
+            return;
         p.Goal = p.Pos + new Vector2(rng.Range(-20, 20), rng.Range(-20, 20)) * Map.Spread;
         p.Moving = true; p.TaskUntil = (float)S.Hours + 6;
     }
