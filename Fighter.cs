@@ -47,7 +47,7 @@ public static class Fighter
     public const float Sidearm = 16;
 
     /// Horse archers against foot bows: the share of a weapon's ammo they carry, and how fast their horses go.
-    public const float SaddleAmmo = 0.67f, SaddleHorsePace = 0.8f;
+    public const float SaddleAmmo = 0.45f, SaddleHorsePace = 0.8f;
 
     /// Set `t`'s battle numbers from base, skills and kit. `quality` scales a piece's own numbers (the captain's well-made gear, C9).
     public static void Build(UnitType t, FighterBase b, FighterSkills s, FighterKit k, Func<GearDef, float>? quality = null)

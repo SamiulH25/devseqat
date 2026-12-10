@@ -669,12 +669,13 @@ public partial class Battle
                 return true;
             }
         }
-        else if (facing && (t.Action is UnitAction.None or UnitAction.Block || t.Action == UnitAction.Recover && !ranged))
+        // A shield also turns arrows coming at its bearer's side, half as often.
+        else if ((facing || ranged && side == Side.Flank && t.HasShield) && (t.Action is UnitAction.None or UnitAction.Block || t.Action == UnitAction.Recover && !ranged))
         {
             if (ranged)
             {
                 // Ranged arrows/bolts: shields and formations still cover the front cone.
-                float rChance = t.Type.BlockChance * (t.HasShield ? 1f : 0.28f);
+                float rChance = t.HasShield ? MathF.Max(0.5f, t.Type.BlockChance) * (facing ? 1f : 0.5f) : t.Type.BlockChance * 0.28f; // a board stops arrows whatever his skill
                 if (Webbed(t)) rChance *= 0.4f;
                 if (t.Squad?.Formation == Formation.ShieldWall && t.HasShield && InOrder(t)) rChance = MathF.Min(0.9f, rChance * 1.8f);
                 rChance *= StyleGuard(a, t, true, plunge);
@@ -1149,7 +1150,8 @@ public partial class Battle
         float d = Vector2.Distance(u.Pos, at);
         var aim = at + (t?.Vel ?? Vector2.Zero) * (d / spd); // lead the target
         if (t != null) aim += new Vector2(Gauss(), Gauss()) * t.Vel.Length() * (d / spd) * LeadError * tierSpread; // fast marks are harder to lead
-        float mountedPen = u.Mounted && !(u.IsPlayer && Perk("HorseArcher")) && u.Mods.Gallop <= 0 ? 1.7f : 1f;
+        // From the saddle: fair at a walk, wild at a gallop. A horseman who stays out of reach does so at the price of his aim.
+        float mountedPen = u.Mounted && !(u.IsPlayer && Perk("HorseArcher")) && u.Mods.Gallop <= 0 ? 1.3f + 1.4f * Math.Clamp(MathF.Abs(u.Speed) / MathF.Max(1, u.Horse!.Gallop), 0, 1) : 1f;
         aim += new Vector2(Gauss(), Gauss()) * d * 0.052f * tierSpread * spread * mountedPen * Weather.Spread;
         float time = MathF.Max(0.1f, Vector2.Distance(u.Pos, aim) / spd * (1f + Gauss() * 0.035f * tierSpread));
         var h = (aim - u.Pos) / time;

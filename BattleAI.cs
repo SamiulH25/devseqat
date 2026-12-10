@@ -236,7 +236,10 @@ public partial class Battle
             && Squads.Any(o => o != s && o.Team == s.Team && o.Alive > 1))
         { u.Couched = false; Ride(u, Via(u, s.Center), h.Gallop, s.Center); return; }
         // CS5: Pull out together as a body once half the squadron is withdrawing (not stuck singly in melee).
-        if (u.Cav != CavState.Withdraw && s.Alive >= 3 && (td > 4.5f || u.Bogged > 0.35f)
+        // Horse that has caught mounted bows stays on them: pulling out to form again is only a second ride under their arrows.
+        bool onShooters = u.Ammo == 0 && t.Mounted && t.Type.Ammo > 0;
+        if (onShooters && u.Cav != CavState.Charge && td < 30) { u.Cav = CavState.Charge; u.Contact = false; u.Bogged = 0; }
+        if (!onShooters && u.Cav != CavState.Withdraw && s.Alive >= 3 && (td > 4.5f || u.Bogged > 0.35f)
             && s.Units.Count(x => x.Active && !x.Routing && x.Cav == CavState.Withdraw) * 2 >= s.Alive)
         { u.Cav = CavState.Withdraw; u.CavTimer = 7f; u.Contact = false; u.Bogged = 0; u.Couched = false; }
         switch (u.Cav)
@@ -275,7 +278,7 @@ public partial class Battle
                 // Brief disengage fallback: never stay bogged in a standing fight on Charge.
                 u.CavTimer -= dt;
                 u.Couched = false;
-                if (u.CavTimer <= 0) { u.Cav = CavState.Withdraw; u.CavTimer = 7f; u.Contact = false; u.Bogged = 0; }
+                if (u.CavTimer <= 0 && !onShooters) { u.Cav = CavState.Withdraw; u.CavTimer = 7f; u.Contact = false; u.Bogged = 0; }
                 else
                 {
                     var aimM = Via(u, t.Pos) - u.Pos;
