@@ -1108,7 +1108,9 @@ public sealed class Balance
     public float UpkeepRate = 0.1f, FreeContractPay = 0.35f, ContractPay = 0.85f, VassalContractPay = 0.45f, LordContractPay = 0.25f, LootRate = 0.45f, LootCoinShare = 0.3f, RansomRate = 1, MercMarkup = 1.5f;
     public float WoundBase = 0.3f, WoundArmor = 40, WoundMin = 0.25f, WoundMax = 0.7f, CaptureChance = 0.5f, FledReturnOnDefeat = 0.7f;
     public float XpParticipation = 10, XpVictory = 1.5f, XpPerKillTier = 6;
-    public float RenownPerVictory = 3, RenownStrengthDivisor = 75;
+    /// Your men learn this share of that (battles and drill): promotions are rarer, and each one is worth marking.
+    public float PlayerXpRate = 0.45f;
+    public float RenownPerVictory = 9, RenownStrengthDivisor = 75;
     /// What the captain's baggage carries (docs/archive/COMPANY.md C9): a base, and more for each spare horse (to six).
     public float BaggageBase = 20, BaggagePerHorse = 5, BaggagePerWagon = 25;
     public int WagonPrice = 350, MaxWagons = 4;

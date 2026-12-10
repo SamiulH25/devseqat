@@ -595,7 +595,7 @@ public sealed partial class Campaign
                     // Daily drill: per fit man, into each pool (Old Hands drill harder).
                     if (!Outlaw(p) && st.Men > 0)
                         st.AddXp(st.Men * ((town ? B.DrillTown : B.DrillCamp) + (c.Traits.Contains("Drillmaster") ? 1 : 0)) * Honours.Of(c).DrillMul
-                            * (p == Player ? (HasCompanion("Drillmaster") ? 1.25f : 1) * (1 + Gift("drill")) * (1 + Skill("Training") / 100f) * (Has("Academy") ? 1.75f : 1) : 1));
+                            * (p == Player ? (HasCompanion("Drillmaster") ? 1.25f : 1) * (1 + Gift("drill")) * (1 + Skill("Training") / 100f) * (Has("Academy") ? 1.75f : 1) * B.PlayerXpRate : 1));
                     if (p == Player) Practise("Training", 0.08f);
                 }
                 bool campTrained = p == Player && Gift("veterans") > 0;

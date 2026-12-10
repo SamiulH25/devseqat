@@ -34,6 +34,7 @@ public partial class Campaign
         if (playerIn) SnapshotRoll(); // what the battle does to each named man, for the party screen (C8)
         float mine = playerTeam == 0 ? startStrength0 : startStrength1, theirs = playerTeam == 0 ? startStrength1 : startStrength0;
         bool notable = playerIn && won && (theirs >= 1.5f * MathF.Max(1, mine) || r.EnemyLeader == LeaderFate.Slain || siegeBattle);
+        float odds = Math.Clamp(theirs / MathF.Max(1, mine), 0.3f, 2f); // beating the weak teaches and earns little
         int foeFaction = (playerTeam == 0 ? side1 : side0).Select(SideOf).FirstOrDefault(f => f >= 0, -1);
 
         foreach (var cr in r.Companies)
@@ -80,7 +81,9 @@ public partial class Campaign
                 for (int t = 0; t < cr.KillsByTier.Length; t++) killXp += cr.KillsByTier[t] * Math.Max(1, t) * B.XpPerKillTier;
                 xpPerMan = B.XpParticipation * (teamWon ? B.XpVictory : 1) + killXp / c.Men;
                 int men = c.Men;
-                foreach (var st in c.Stacks) st.AddXp(st.Men * (B.XpParticipation * (teamWon ? B.XpVictory : 1)) + killXp * st.Men / men);
+                float learn = p == Player ? B.PlayerXpRate * Math.Clamp(odds, 0.6f, 1.5f) : 1;
+                xpPerMan *= learn;
+                foreach (var st in c.Stacks) st.AddXp((st.Men * (B.XpParticipation * (teamWon ? B.XpVictory : 1)) + killXp * st.Men / men) * learn);
             }
             if (cr.Deployed) { c.Battles++; c.Kills += cr.Kills; }
             float lostFrac = menBefore > 0 ? (menBefore - c.Men) / (float)menBefore : 0;
@@ -228,12 +231,13 @@ public partial class Campaign
                     : Captain.Contract >= 0 ? B.BountyLord + Rules.PerMan((startStrength1 + startStrength0) / 20) : 0);
             bounty *= 1 + Gift("bounty");
             renown += B.RenownPerVictory + (playerTeam == 0 ? startStrength1 : startStrength0) / (B.RenownStrengthDivisor * B.ArmyScale);
-            renown *= 1 + Gift("renown_win");
+            renown *= (1 + Gift("renown_win")) * Math.Max(0.7f, odds);
             horses = r.HorsesTaken;
             S.Gold += loot + ransom + bounty;
             foreach (var e in losers) { S.LastBattleFoe = e.Id; S.DefeatedFoes.Add(e.Id); }
             if (Captain.Contract >= 0 && losers.Any(e => FactionsAtWar(Captain.Contract, e.Faction) || (Outlaw(e) && Map.ProvinceAt(e.Pos).Faction == Captain.Contract))) Captain.ServiceDeeds++;
             Captain.Renown += renown - GoalRenown * r.GoalsMet.Count;
+            renown += VictoryMilestones(losers, theirs / MathF.Max(1, mine));
             Player.Horses += horses;
         }
         else if (Player.Men > 0)

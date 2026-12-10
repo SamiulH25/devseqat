@@ -266,6 +266,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   than lords' men, and from tier III a band may be **robber knights**, all on horse and quicker still. Hover a lord to see
   whose army he rides in. Villages get threatened, the war score moves,
   the losing side sues for a 30-day truce, and the war resumes when it ends. Upkeep is weekly, a contract pays 85% of it (a company with no employer still takes in 25%), and unpaid men desert.
+- **Big steps, not a treadmill.** Renown and your men's experience follow the odds: beating a weaker band earns and teaches little, beating a stronger host much more. **Milestones** pay once and are announced on the map: first victory, first lord beaten, first beast, a win against the odds, ten and thirty victories, your first walled seat (`Campaign/Milestones.cs`). Your men learn at 45% of the old rate, so a promotion is rarer. Harder work opens with rank: a town's board offers a bounty on an enemy lord only to a sworn sword, and the taking of a castle only to a vassal.
 - **A career, from hired sword to king.** Your **rank** rises: Free Company → Sworn Sword (a month in one realm's service; its recruits
   cost you half, and your liege pays a weekly retainer) → the noble titles, which your ruler grants when you ask (R, THE PEERAGE): **Knight**
   (swear fealty at 150 renown; hold land, vote in council) → **Baron** (one seat; knight your companions, call the levy) → **Count** (two seats;
