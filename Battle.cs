@@ -312,8 +312,11 @@ public sealed partial class Battle
         return Math.Clamp(MathF.Sqrt(Math.Min(total, (options ?? new BattleOptions()).Cap) / 450f), 1, 230 / 95f);
     }
 
+    readonly int seed;
+
     Battle(int seed, bool scripted, BattleOptions? options = null, float scale = 1)
     {
+        this.seed = seed;
         rng = new Random(seed);
         float wind = (uint)Rng.Mix(seed, 0x317D) % 360 * MathF.PI / 180;
         WindDir = new Vector2(MathF.Cos(wind), MathF.Sin(wind));
@@ -569,6 +572,7 @@ public sealed partial class Battle
     void UpdateSquad(Squad s, float dt)
     {
         s.Pressure *= MathF.Exp(-0.6f * dt);
+        if (Vector2.DistanceSquared(s.Center, s.StillAt) > 6) { s.StillAt = s.Center; s.StillSince = Time; }
         if (s.Order != Order.Charge) s.Reckless = false; // a reckless charge ends with the charge
         s.Loosen = 1 + (1 - Terrain.GroundDefAt(s.Anchor).Order) * 0.5f; // bad ground opens the ranks (docs/archive/TERRAIN.md T2)
         s.Chasing = Chases(s);

@@ -8,13 +8,18 @@ namespace Ironfield;
 sealed partial class Hud
 {
     Rectangle planHeader;
+    string[] planLines = Array.Empty<string>();
 
     /// Where the planning pieces stand; the goals list starts under the header.
     void LayoutPlanning()
     {
         planHeader = start = deployToggle = Rectangle.Empty;
         if (!Deploying) return;
-        planHeader = new Rectangle(W / 2 - U(164), U(2) + Drop, U(328), U(DeployLast != null ? 80 : 62));
+        // His plan, a sentence a line (BattlePlans.cs), under the button.
+        planLines = B.PlanLine.Split(". ", StringSplitOptions.RemoveEmptyEntries).Select(s => s.TrimEnd('.').ToUpperInvariant()).ToArray();
+        int wide = Math.Max(U(328), planLines.Length == 0 ? 0 : planLines.Max(l => TW(l, 1)) + U(20));
+        int under = U(DeployLast != null ? 80 : 62);
+        planHeader = new Rectangle(W / 2 - wide / 2, U(2) + Drop, wide, under + (planLines.Length == 0 ? 0 : U(12) + U(14) * planLines.Length));
         start = new Rectangle(W / 2 - U(132), planHeader.Y + U(25), U(264), U(28));
         if (DeployLast != null) deployToggle = new Rectangle(W / 2 - U(108), start.Bottom + U(6), U(216), U(14));
     }
@@ -40,6 +45,8 @@ sealed partial class Hud
             TextC("LAST LAYOUT", l.Center.X, l.Y + U(4), last ? Color.White : Dim, 1);
             TextC("DEFAULT", r.Center.X, r.Y + U(4), last ? Dim : Color.White, 1);
         }
+        for (int i = 0; i < planLines.Length; i++)
+            TextC(planLines[i], W / 2f, planHeader.Bottom - U(14) * (planLines.Length - i) - U(6), i == 0 ? Gold : Style.Text, 1);
         PlanningKeys();
     }
 

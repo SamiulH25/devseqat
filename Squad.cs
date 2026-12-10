@@ -51,6 +51,11 @@ public sealed class Squad
     public float GroupPace;
     /// CS6: Whether this company has already triggered its whole-company break shock.
     public bool CompanyBroke;
+    /// Position (BattlePlans.cs): since when it has stood where it is; who last struck its front and when; when it was
+    /// last caught between two.
+    public Vector2 StillAt;
+    public float StillSince, FrontAt = -99, CaughtAt = -99;
+    public Squad? FrontFoe;
     public Company? Company;
     public bool RoutSounded;                      // the rout horn has blown for this company
     public bool AiControlled;                     // an allied lord's company: the AI general leads it, not you

@@ -462,6 +462,19 @@ The enemy's general plays the army he has, and your scouts say which kind it is 
 front, so a shield wall outlasts them; their own side's trained foot does the same. Crossbows beat them, and horse that
 reaches them stays on them.
 
+## Design: position and plans
+
+A battle is meant to be won by where you put your men, not by who has more of them (`BattlePlans.cs`).
+
+- **The enemy has a plan**, told on the deployment screen and in the log. It is chosen for line armies (Line, Wall and Knights hosts) from what he fields.
+  - **The anvil**: his shield foot stands in shield wall within bow range and his bows shoot. Charging the front fails; standing still loses the arrow duel. Walk up behind shields and send the horse wide round to his bows.
+  - **The hammer**: his horse and one wing of foot come together, lapping round that end; the rest hang back. Stand in shield wall, let him break on it, then close in.
+- **A set wall**: a company in shield wall or square that has held its ground for 4 s takes 30% less from blows to its front. It has to be ordered; standing idle gives nothing.
+- **Caught between two**: a company pinned in front by one company and struck in the flank or rear by another loses its order and much of its nerve.
+- **The army breaks**: with under 40% of its men still fighting, and clearly the worse off, an army runs. No fight goes on to the last man.
+
+Measured on even armies (`--selftest PloysBite`, 12 seeds): no orders wins 4, a straight charge 1, the plan's answer 10.
+
 ## Design: cavalry
 
 Cavalry comes in three tiers: **Outriders** (coursers), **Lancers** (warhorses) and **Knights** (caparisoned destriers);

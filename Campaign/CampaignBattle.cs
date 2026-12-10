@@ -356,6 +356,7 @@ public partial class Campaign
         setup.Options = new BattleOptions
         {
             Tide = tide.Strength, TideTradition = tide.Tradition,
+            EnemyPlans = true,
             AuraRadius = (Has("Bannerman") ? 16 : 12) + Skill("Leadership") * 0.08f + (Rank >= Rank.Lord ? LordBanner : 0),
             KingsCharge = Rank == Rank.King,
             Goals = true, Banner = true, LastStand = true, // personal goals, your banner, the last stand (P6)

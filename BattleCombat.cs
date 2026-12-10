@@ -805,6 +805,11 @@ public partial class Battle
         if (t.Squad != null) t.Squad.HitsTaken++;
         if (side != Side.Front && a.Squad != null && !ranged) a.Squad.FlankHits++;
         if (side != Side.Front && t.Squad != null) { t.Squad.Pressure += side == Side.Rear ? 1 : 0.5f; Flanked(t.Squad, side == Side.Rear); }
+        if (!ranged && t.Squad is { } hitSquad && a.Squad is { } byHim)
+        {
+            NoteSide(hitSquad, byHim, side == Side.Front);
+            if (side == Side.Front && Set(hitSquad)) mult *= 0.7f; // it has stood and set itself (BattlePlans.cs)
+        }
         // CR4: Weapon class damage & spacing mechanics (polearm tip sweet-spot, crush armor pen, polearm sweep pushback).
         float poleMult = 1f;
         bool poleSweet = false;

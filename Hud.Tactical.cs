@@ -127,7 +127,7 @@ sealed partial class Hud
     Rectangle dock;
 
     /// Where a tip's top goes: under the score bar (and in deployment, under its header).
-    public int TipTop => Deploying ? U(134) : Paused ? PauseBox.Bottom + U(8) : U(80);
+    public int TipTop => Deploying ? Math.Max(U(134), PlanningBottom) : Paused ? PauseBox.Bottom + U(8) : U(80);
     /// The battle tip stays right of this: the ground map, while it is up.
     public int TipLeft => GroundView && Command ? groundRight + U(8) : 0;
     int groundRight;
