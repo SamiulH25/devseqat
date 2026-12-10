@@ -675,7 +675,7 @@ sealed partial class Puppet3D
             : isStriking ? MathHelper.Lerp(-0.6f, 1f, activeProg)
             : u.Action == UnitAction.Windup ? -0.6f * Ease.InOut(Motion.WoundUp(u))
             : settle;
-        float hipShiftZ = byPath ? strikeStep * 0.45f : lunge * 0.15f;
+        float hipShiftZ = byPath && !u.Mounted ? strikeStep * 0.45f : lunge * 0.15f;
         float stanceDrop = !u.Mounted && !p.Kneel ? (isStriking ? MathHelper.Lerp(0.034f, 0.075f, activeProg) : settle > 0 ? MathHelper.Lerp(0.024f, 0.075f, settle) : u.Action == UnitAction.Block ? 0.046f : u.Action == UnitAction.Windup ? MathHelper.Lerp(0.024f, 0.034f, Motion.WoundUp(u)) : 0.024f * (1f - dirBlend)) : 0f;
         if (!u.Mounted)
         {
@@ -1067,7 +1067,7 @@ sealed partial class Puppet3D
 
         if (byPath)
         {
-            wHand = held.Hand + new Vector3(0, 0, strikeStep * 0.65f);
+            wHand = held.Hand + new Vector3(0, u.Mounted ? mountOffsetY : 0, strikeStep * (u.Mounted ? 0.5f : 0.65f)); // the arm only so far
             wDir = held.Dir;
         }
 
@@ -1391,7 +1391,7 @@ sealed partial class Puppet3D
     {
         float s = u.SwingProgress, from = MathF.Max(0, s - 0.3f);
         if (s - from < 0.05f) return;
-        var path = Strikes.For(Look.GripOf(Battle.WeaponLook(u)), false).Swings[(int)u.Swing];
+        var path = Strikes.For(Look.GripOf(Battle.WeaponLook(u)), u.Mounted).Swings[(int)u.Swing];
         var normal = Vector3.Normalize(-World.SunDir + Vector3.UnitY * 0.35f);
         byte alpha = (byte)((MeshKit3D.PatSmooth << 4) | 15);
         const int segs = 4;
@@ -1402,7 +1402,7 @@ sealed partial class Puppet3D
         {
             float k = i / (float)segs; // 0 the oldest, 1 the blade now
             var pose = path.At(MathHelper.Lerp(from, s, k));
-            var hand = pose.Hand + new Vector3(0, 0, step * 0.65f);
+            var hand = pose.Hand + new Vector3(0, u.Mounted ? -0.14f : 0, step * (u.Mounted ? 0.5f : 0.65f));
             Vector3 pIn = W(hand + pose.Dir * reach * MathHelper.Lerp(0.98f, 0.68f, k)), pOut = W(hand + pose.Dir * reach);
             var col = new Color((byte)MathHelper.Lerp(198, 255, k), (byte)MathHelper.Lerp(218, 255, k), (byte)MathHelper.Lerp(245, 255, k), alpha);
             if (i > 0)

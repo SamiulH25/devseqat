@@ -44,6 +44,27 @@ static partial class SelfTest
         Check(met.GetValueOrDefault("Torso") > 0 && met.GetValueOrDefault("Head") > 0, "blows land on the head and the body");
     }
 
+    /// Arrows, lances, riders and beasts against their own shapes (CC8).
+    static void ContactShapes()
+    {
+        var b = Battle.Empty(57, new BattleOptions { Contact = true });
+        var foot = b.AddSquad(1, Troops.Get("manor_foot"), 1, new(0, 10), 1, -Vector2.UnitY).Units[0];
+        var horse = b.AddSquad(1, Troops.All.First(t => t.Mount is { Deck: 0 } && !t.Wild), 1, new(10, 10), 1, -Vector2.UnitY).Units[0];
+        (foot.Pos, horse.Pos, foot.Facing, horse.Facing, horse.Heading) = (new(0, 10), new(10, 10), -MathHelper.PiOver2, -MathHelper.PiOver2, -MathHelper.PiOver2);
+        HitRegion? Shot(Unit t, float x, float h) => b.Touches(t, new(t.Pos.X + x, h, t.Pos.Y - 3), new(t.Pos.X + x, h, t.Pos.Y + 0.5f), 0.03f, out var part, out _) ? part : null;
+        Check(Shot(foot, 0.05f, 1.66f) == HitRegion.Head, "an arrow at head height takes the head");
+        Check(Shot(foot, 0.05f, 2.4f) == null && Shot(foot, 1.2f, 1.2f) == null, "an arrow over his head or past him misses");
+        Check(Shot(foot, -0.28f, 1.02f) == HitRegion.Shield, "an arrow at the shield is caught by it");
+        Check(Shot(foot, 0.12f, 0.4f) == HitRegion.Leg, "a low arrow takes the leg");
+        Check(Shot(horse, 0, 1.05f) == HitRegion.Horse, "a low arrow at a rider takes the horse");
+        Span<Capsule> parts = stackalloc Capsule[Battle.ShapesAMan];
+        float top = 0;
+        foreach (var c in parts[..b.ShapesOf(horse, parts, weapon: false)]) if (c.Region == HitRegion.Head) top = c.A.Y;
+        Check(top > 2 && Shot(horse, 0, top) == HitRegion.Head, "a high one takes the rider's head, up in the saddle");
+        var beast = b.AddSquad(1, Troops.All.First(t => t.Wild && t.Look.Beast && !t.Huge && !t.Flying && t.Mount == null), 1, new(20, 10), 1, -Vector2.UnitY).Units[0];
+        Check(Shot(beast, 0, 0.7f) != null && Shot(beast, 0, 2.6f) == null, "a beast is met at its own height");
+    }
+
     /// The weight of a blow (CC6): what every blow kind does to every coat, and what the point, the haft, a graze and a maul do.
     static void ContactWeight()
     {
@@ -117,6 +138,8 @@ static partial class SelfTest
     {
         var poor = new List<string>();
         var foot = Troops.All.Where(t => !t.Wild && t.Mount == null && t.Ammo == 0 && t.Class != UnitClass.Caster && !t.Leader);
+        Span<Capsule> shapes = stackalloc Capsule[Battle.ShapesAMan];
+        Span<int> owners = stackalloc int[Battle.ShapesAMan];
         foreach (var type in foot.GroupBy(t => t.Look.Weapon).Select(g => g.First()))
         {
             string id = type.Id;
@@ -132,9 +155,8 @@ static partial class SelfTest
                     (a.Pos, t.Pos) = (new(0, 0), new(0, dist));
                     (a.Facing, t.Facing) = (MathHelper.PiOver2, -MathHelper.PiOver2);
                     (a.Swing, a.Action, a.Target) = (dir, UnitAction.Active, t);
-                    Span<Capsule> shapes = stackalloc Capsule[Battle.ShapesAMan];
                     int n = b.ShapesOf(t, shapes, guards: false);
-                    if (!Contact.Sweep(b.SwingOf(a), 0, 1, 0.3f, shapes[..n], stackalloc int[n], out _)) continue;
+                    if (!Contact.Sweep(b.SwingOf(a), 0, 1, 0.3f, shapes[..n], owners[..n], out _)) continue;
                     (near, far) = (MathF.Min(near, dist), MathF.Max(far, dist));
                 }
                 line.Append($"  {dir} {near:0.00}-{far:0.00}");

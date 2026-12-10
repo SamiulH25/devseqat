@@ -580,8 +580,9 @@ public partial class Battle
         if (ranged && Wall != null && Wall.Inside(t.Pos) && !Wall.Inside(a.Pos) && Terrain.Height(t.Pos) > Terrain.Height(a.Pos) + 2) dmg *= 0.6f; // merlons
         if (ranged && Engines.Count > 0 && Sheltered(t)) dmg *= 0.25f; // under a ram's roof, behind a tower (BattleEngines.cs)
         // Melee/unaimed strikes may hit the horse; aimed projectiles already resolved horse vs rider by impact height.
-        if (t.Mounted && !directRider && (!ranged && t.Horse!.Deck > 0 // nobody on foot reaches a driver that high: the beast takes the blow
-            || rng.NextSingle() < (ranged ? 0.55f : a.Type.Class == UnitClass.Skirmisher ? 0.55f : 0.18f)))
+        // By contact the blow or the arrow has met the mount or the man; else it is a matter of odds.
+        if (t.Mounted && (region == HitRegion.Horse || region == null && !directRider && (!ranged && t.Horse!.Deck > 0 // nobody on foot reaches a driver that high: the beast takes the blow
+            || rng.NextSingle() < (ranged ? 0.55f : a.Type.Class == UnitClass.Skirmisher ? 0.55f : 0.18f))))
         {
             HitHorse(t, dmg * a.Type.VsMounted * (a.Squad?.Company?.VsMounted ?? 1) * (ranged ? HorseArrow : 1), a); // a horse carries many arrows before it falls
             return false;
@@ -601,6 +602,21 @@ public partial class Battle
         var side = t.Squad?.Formation == Formation.Square && !t.Routing ? Side.Front : SideOf(a, t); // a square has no flank
         bool facing = side == Side.Front;
         if (ranged && t.Squad?.Formation == Formation.Loose && rng.NextSingle() < 0.3f) return true; // open ranks: the arrow finds a gap
+        // An arrow by contact: a shield it met takes it, anything else it met is hit.
+        if (ranged && Options.Contact && region is { } struck)
+        {
+            if (struck == HitRegion.Shield)
+            {
+                if (!DamageShield(t, dmg, a, ranged: true, lance: false))
+                {
+                    if (t.StuckArrows < 4) t.StuckArrows++;
+                    Sound(Cue.ArrowShield, t.Pos);
+                    return true;
+                }
+                region = HitRegion.Arm;
+            }
+            goto Struck;
+        }
         // A weapon swung along its path is stopped only by what is in the way (CC5): no roll for the man behind it.
         if (!ranged && a.SwingsPaths && region is { } met)
         {
@@ -1165,6 +1181,7 @@ public partial class Battle
             }
             p.Vel.Y -= Gravity * dt;
             if (gusts.Count > 0) Blown(p, dt);
+            var was = p.Pos;
             float prevY = p.Pos.Y;
             var from = new Vector2(p.Pos.X, p.Pos.Z);
             p.Pos += p.Vel * dt;
@@ -1180,6 +1197,16 @@ public partial class Battle
             {
                 if (t.Team == p.Shooter.Team || !t.Active) continue;
                 if (t.Crew != null && CrewHit(p, t, from, flat, prevY)) { Burst(p); Arrows.RemoveAt(i); break; }
+                if (Options.Contact)
+                {
+                    if (!Touches(t, was, p.Pos, 0.03f, out var part, out _)) continue;
+                    if (CutsArrow(t, p.Vel)) { p.Pos.Y = ground; p.Stuck = 0; break; } // a Transcendent's blade cuts it from the air (MA7)
+                    ArrowMeets(p, t, part, flat);
+                    Burst(p);
+                    Snare(p, t);
+                    Arrows.RemoveAt(i);
+                    break;
+                }
                 float r = t.Mounted ? 0.8f : 0.42f;
                 if (DistToSegmentK(t.Pos, from, flat, out float hitK) > r) continue;
                 float hitH = MathHelper.Lerp(prevY, p.Pos.Y, hitK) - Terrain.Height(t.Pos);
@@ -1207,6 +1234,20 @@ public partial class Battle
                 break;
             }
         }
+    }
+
+    /// An arrow in the part of him it touched.
+    void ArrowMeets(Projectile p, Unit t, HitRegion part, Vector2 at)
+    {
+        if (part == HitRegion.Horse)
+        {
+            HitHorse(t, p.Damage * p.Shooter.Type.VsMounted * (p.Shooter.Squad?.Company?.VsMounted ?? 1f) * HorseArrow, p.Shooter);
+            return;
+        }
+        bool plunge = Vector2.DistanceSquared(p.Shooter.Pos, at) > Plunging * Plunging * p.Shooter.Type.Range * p.Shooter.Type.Range;
+        if (part == HitRegion.Head && p.Shooter.IsPlayer) PlayerHit = ("HEADSHOT!", Time);
+        // The head's own wound weight (Armour.Wound) does most of what a headshot did.
+        Hit(p.Shooter, t, part == HitRegion.Head ? p.Damage * 1.2f : p.Damage, true, plunge: plunge, directRider: t.Mounted, region: part);
     }
 
     /// Does a low arrow flying from `a` to `b` this tick strike cover? Woods, crops and houses catch it in proportion to
@@ -1278,7 +1319,13 @@ public partial class Battle
                         if (u.IsPlayer && b.Type.Tier < 4 && Perk("KnightOfTheCharge")) continue; // their points do not stop your charge
                         var to = u.Pos - bp;
                         float d = to.Length();
-                        if (d > reach || d < 0.01f || Vector2.Dot(to / d, b.Dir) < 0.5f) continue;
+                        if (d > reach + (Options.Contact ? 1.2f : 0) || d < 0.01f || Vector2.Dot(to / d, b.Dir) < 0.5f) continue;
+                        if (Options.Contact)
+                        {
+                            // The set point, rising from the hip, has to reach the horse or the man on it.
+                            var point = b.Pos + to / d * reach;
+                            if (!Touches(u, new(b.Pos.X, Terrain.Height(b.Pos) + 1.0f, b.Pos.Y), new(point.X, Terrain.Height(point) + 1.35f, point.Y), 0.08f, out _, out _)) continue;
+                        }
                         float closing = Vector2.Dot(u.Vel - b.Vel, -to / d);
                         if (closing < 5) continue;
                         b.BraceCd = 1.5f;
@@ -1325,11 +1372,19 @@ public partial class Battle
                         var t = cell[i];
                         if (!t.Active || t.Team == u.Team) continue;
                         float r = t.Mounted ? 0.9f : 0.62f;
-                        if (DistToSegment(t.Pos, a, b) > r) continue;
+                        HitRegion? part = null;
+                        if (Options.Contact)
+                        {
+                            // The lance from his hand down to its point, against the shapes: a crouched man is passed over.
+                            float g = Terrain.Height(u.Pos);
+                            if (!Touches(t, new(a.X, g + 1.9f, a.Y), new(b.X, g + 1.25f, b.Y), 0.08f, out var met, out _)) continue;
+                            part = met;
+                        }
+                        else if (DistToSegment(t.Pos, a, b) > r) continue;
                         float closing = Vector2.Dot(u.Vel - t.Vel, hd);
                         if (closing < 3.5f) continue;
                         u.Swing = AttackDir.Thrust;
-                        Hit(u, t, (12 + closing * 4.4f * Terrain.GroundDefAt(t.Pos).Charge) * (u.IsPlayer ? (1 + 0.2f * RidingEdge) * (Perk("Lancer") ? 1.25f : 1) : 1) * (1 + u.Mods.Charge), false, lance: true);
+                        Hit(u, t, (12 + closing * 4.4f * Terrain.GroundDefAt(t.Pos).Charge) * (u.IsPlayer ? (1 + 0.2f * RidingEdge) * (Perk("Lancer") ? 1.25f : 1) : 1) * (1 + u.Mods.Charge), false, lance: true, region: part);
                         if (!t.Mounted && t.Active) t.Vel += hd * Math.Clamp(closing * 0.45f, 2f, 6f);
                         if (u.IsPlayer) PlayerHit = ("COUCHED LANCE!", Time);
                         u.Couched = false;

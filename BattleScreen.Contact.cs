@@ -38,6 +38,20 @@ partial class BattleScreen
             Add(n + "-3-struck", UnitAction.Active, dir, 0.9f);
             Add(n + "-4-guarded", UnitAction.Active, dir, 0.6f, UnitAction.Block);
         }
+        // A rider over a man on foot (CC8).
+        var r = b.AddSquad(0, Troops.All.First(t => t.Mount is { Deck: 0, Beast: false } && !t.Wild && t.Ammo == 0), 1, new(80, 0), 1, Vector2.UnitY).Units[0];
+        var m = b.AddSquad(1, Troops.Get("iron_legionaries"), 1, new(80, 1.9f), 1, -Vector2.UnitY).Units[0];
+        (r.ContactRules, m.ContactRules, r.Target, m.Target) = (true, true, m, r);
+        foreach (var dir in new[] { AttackDir.Overhead, AttackDir.Right })
+            foreach (var (tag, act, s) in new[] { ("1-raised", UnitAction.Windup, 0.95f), ("2-mid", UnitAction.Active, 0.55f), ("3-struck", UnitAction.Active, 0.9f) })
+                list.Add(($"contact-rider-{dir}".ToLowerInvariant() + "-" + tag, () =>
+                {
+                    Pose(r, act, dir, s, new(80, 0), MathHelper.PiOver2);
+                    Pose(m, UnitAction.None, dir, 0, new(80, 1.9f), -MathHelper.PiOver2);
+                    (r.Heading, r.Speed) = (MathHelper.PiOver2, 0);
+                    if (act == UnitAction.Windup) r.ActionTimer = 0.4f * (1 - s);
+                    SetCommand(true); blend = 1; camFocus = new(80, 0.9f); camYaw = 0; camPitch = 0.25f; zoom = 11; shotNoMouse = true; hudHidden = true;
+                }));
         return list;
     }
 

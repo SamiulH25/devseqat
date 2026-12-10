@@ -7,7 +7,7 @@ namespace Ironfield;
 public partial class Battle
 {
     /// The most capsules one man is made of.
-    public const int ShapesAMan = 12;
+    public const int ShapesAMan = 16;
 
     /// How tall a man stands beside the common sort: his troop's size and his people's norm (never one man's own build,
     /// which is drawing only).
@@ -25,16 +25,29 @@ public partial class Battle
     /// he is striking at.
     static float StepOf(Unit u, WeaponGeo geo)
     {
-        float step = Math.Clamp(u.Type.Reach - geo.Tip - 0.2f, 0, 0.75f);
-        return u.Target is { Active: true } t ? MathF.Min(step, MathF.Max(0, Vector2.Distance(u.Pos, t.Pos) - 0.9f)) : step;
+        // A rider leans as far out of the saddle as the man below him needs.
+        float step = u.Mounted ? 0.7f : Math.Clamp(u.Type.Reach - geo.Tip - 0.2f, 0, 0.75f);
+        return u.Target is { Active: true } t ? MathF.Min(step, MathF.Max(0, Vector2.Distance(u.Pos, t.Pos) - 0.9f)) : u.Mounted ? 0.4f : step;
     }
 
     /// His present swing, ready to sweep.
     internal Swung SwingOf(Unit u)
     {
         var geo = WeaponGeo.Of(WeaponLook(u));
-        return new(FrameOf(u), StrikesOf(u).Swings[(int)u.Swing], geo, StepOf(u, geo));
+        var frame = FrameOf(u);
+        if (u.Mounted)
+        {
+            // Raised by the horse, and twisted in the saddle toward the man he strikes at.
+            float facing = !u.IsPlayer && u.Target is { Active: true } t ? MathF.Atan2(t.Pos.Y - u.Pos.Y, t.Pos.X - u.Pos.X) : u.Facing;
+            frame = new(frame.Origin + Vector3.Up * RiderLift(u), facing, frame.Scale);
+        }
+        return new(frame, StrikesOf(u).Swings[(int)u.Swing], geo, StepOf(u, geo));
     }
+
+    /// How far above the ground a rider's own man stands (the saddle, less how he sits in it).
+    static float RiderLift(Unit u) => !u.Mounted ? 0 : u.Horse!.Deck > 0 ? u.Horse.Deck - 1.2f : 0.6f;
+
+    static bool Creature(UnitType t) => t.Wild || t.Huge || t.Flying || t.Look.Beast;
 
     /// Where his weapon hand is and how the weapon lies, by what he is doing, with how far he is stepped in.
     internal static (WeaponPose Pose, float Step) HeldPose(Unit u)
@@ -92,22 +105,36 @@ public partial class Battle
     {
         var f = FrameOf(u);
         float s = f.Scale, girth = s * (1 + (u.Type.Bulk - 1) * 0.4f);
+        if (!u.Mounted && Creature(u.Type)) return CreatureShapes(u, f, into);
+        int n = 0;
+        if (u.Mounted)
+        {
+            n = HorseShapes(u, into);
+            f = new(f.Origin + Vector3.Up * RiderLift(u), u.Facing, s);
+        }
         var (held, step) = HeldPose(u);
         float lean = u.Action == UnitAction.Stagger ? -0.18f : 0;
         var fwd = new Vector3(0, 0, step * 0.7f);
         Vector3 W(float x, float y, float z) => f.World(new Vector3(x, y, z) + fwd);
-        int n = 0;
 
         var head = W(0, 1.66f, 0.03f + lean);
         into[n++] = new(head, head, 0.13f * s, HitRegion.Head);
         into[n++] = new(W(0, 0.98f, 0), W(0, 1.42f, lean), 0.19f * girth, HitRegion.Torso);
         bool shield = u.HasShield;
         var hand = held.Hand + new Vector3(0, 0, step * 0.3f); // the arm reaches on past the body's step
-        var off = shield ? ShieldAt(u) : hand + held.Dir * -0.14f; // no shield: the second hand is by the first
+        var off = shield ? UnderFire(u) ? new(-0.08f, 1.45f, 0.36f) : ShieldAt(u) : hand + held.Dir * -0.14f; // no shield: the second hand is by the first
         into[n++] = new(W(0.22f, 1.40f, lean), f.World(hand + fwd), 0.06f * girth, HitRegion.Arm);
         into[n++] = new(W(-0.22f, 1.40f, lean), W(off.X, off.Y, off.Z - 0.06f), 0.06f * girth, HitRegion.Arm);
-        into[n++] = new(f.World(new Vector3(0.11f, 0.94f, step * 0.5f)), W(0.14f, 0.08f, 0.14f), 0.095f * girth, HitRegion.Leg);
-        into[n++] = new(f.World(new Vector3(-0.11f, 0.94f, 0)), f.World(new Vector3(-0.15f, 0.08f, -0.08f)), 0.095f * girth, HitRegion.Leg);
+        if (u.Mounted) // astride: the legs hang down the horse's sides
+        {
+            into[n++] = new(f.World(new Vector3(0.2f, 0.92f, 0)), f.World(new Vector3(0.42f, 0.3f, 0.2f)), 0.095f * girth, HitRegion.Leg);
+            into[n++] = new(f.World(new Vector3(-0.2f, 0.92f, 0)), f.World(new Vector3(-0.42f, 0.3f, 0.2f)), 0.095f * girth, HitRegion.Leg);
+        }
+        else
+        {
+            into[n++] = new(f.World(new Vector3(0.11f, 0.94f, step * 0.5f)), W(0.14f, 0.08f, 0.14f), 0.095f * girth, HitRegion.Leg);
+            into[n++] = new(f.World(new Vector3(-0.11f, 0.94f, 0)), f.World(new Vector3(-0.15f, 0.08f, -0.08f)), 0.095f * girth, HitRegion.Leg);
+        }
         if (shield && guards)
         {
             // The face as rows of capsules, narrowing top and bottom.
@@ -131,6 +158,63 @@ public partial class Battle
             into[n++] = new(foot, grip + f.Dir(held.Dir) * (geo.Tip * s), (geo.Radius + (parrying ? ParryReach : 0)) * s, HitRegion.Weapon);
         }
         return n;
+    }
+
+    /// Shot at from ahead and not busy: his shield is up over his face and chest (as he is drawn).
+    bool UnderFire(Unit u)
+    {
+        if (u.Action != UnitAction.None || u.Squad is not { } q || Time >= q.FireUntil) return false;
+        var from = q.FireFrom - u.Pos;
+        return from.LengthSquared() > 1e-4f && Vector2.Dot(Vector2.Normalize(from), new(MathF.Cos(u.Facing), MathF.Sin(u.Facing))) > 0.3f;
+    }
+
+    /// A mount along the way it heads: barrel, neck and head, fore and hind legs.
+    int HorseShapes(Unit u, Span<Capsule> into)
+    {
+        float k = u.Horse!.Deck > 0 ? 2.2f : 1;
+        var f = new ManFrame(FrameOf(u).Origin, u.Heading, k);
+        into[0] = new(f.World(new(0, 1.05f, -0.7f)), f.World(new(0, 1.08f, 0.6f)), 0.36f * k, HitRegion.Horse);
+        into[1] = new(f.World(new(0, 1.3f, 0.75f)), f.World(new(0, 1.65f, 1.2f)), 0.18f * k, HitRegion.Horse);
+        into[2] = new(f.World(new(0, 0.1f, 0.6f)), f.World(new(0, 0.8f, 0.6f)), 0.2f * k, HitRegion.Horse);
+        into[3] = new(f.World(new(0, 0.1f, -0.65f)), f.World(new(0, 0.8f, -0.65f)), 0.2f * k, HitRegion.Horse);
+        return 4;
+    }
+
+    /// A creature: a body as thick as it is on the ground (lying along it on four or eight legs, upright on two) and a head.
+    static int CreatureShapes(Unit u, in ManFrame f, Span<Capsule> into)
+    {
+        float k = f.Scale, r = MathF.Max(0.3f, BodyRadius(u));
+        if (u.Type.Look.Beast)
+        {
+            into[0] = new(f.Origin + f.Fwd * (-0.7f * k) + Vector3.Up * 0.7f * k, f.Origin + f.Fwd * (0.4f * k) + Vector3.Up * 0.75f * k, MathF.Max(r, 0.35f * k), HitRegion.Torso);
+            var snout = f.Origin + f.Fwd * (0.9f * k) + Vector3.Up * 0.85f * k;
+            into[1] = new(snout, snout, 0.25f * k, HitRegion.Head);
+        }
+        else
+        {
+            into[0] = new(f.World(new(0, 0.3f, 0)), f.World(new(0, 1.4f, 0)), r, HitRegion.Torso);
+            var head = f.World(new(0, 1.65f, 0.05f));
+            into[1] = new(head, head, 0.18f * k, HitRegion.Head);
+        }
+        return 2;
+    }
+
+    /// The first part of a man a thrown point or a lance touches on its way from `a` to `b`, and how far along it (0..1).
+    internal bool Touches(Unit t, Vector3 a, Vector3 b, float radius, out HitRegion region, out float along)
+    {
+        Span<Capsule> shapes = stackalloc Capsule[ShapesAMan];
+        int n = ShapesOf(t, shapes, weapon: false);
+        (region, along) = (HitRegion.Torso, float.MaxValue);
+        float best = float.MaxValue;
+        for (int i = 0; i < n; i++)
+        {
+            var c = shapes[i];
+            float reach = c.R + radius;
+            if (Contact.Closest(a, b, c.A, c.B, out float s, out _, out _) >= reach * reach) continue;
+            float score = s - (c.Region == HitRegion.Shield ? 0.1f : 0);
+            if (score < best) (best, along, region) = (score, s, c.Region);
+        }
+        return best < float.MaxValue;
     }
 
     /// How long the weapon takes along its path, by how hard it is to get moving.
@@ -165,7 +249,7 @@ public partial class Battle
                 if (t == a || !t.Active || (t.Team == a.Team && !(a.IsPlayer && Mad)) || a.AlreadyHit(t.Index)) continue;
                 if (Vector2.DistanceSquared(t.Pos, a.Pos) > reach * reach || men == ContactReachMen) continue;
                 // His blade is in the way only when he holds it as a guard, or swings it to meet yours.
-                int k = Plain(t) ? CrudeShape(t, shapes[n..]) : ShapesOf(t, shapes[n..], weapon: t.Action == UnitAction.Block || Clashes(a, t));
+                int k = ShapesOf(t, shapes[n..], weapon: t.Action == UnitAction.Block || Clashes(a, t));
                 owners.Slice(n, k).Fill(men);
                 contactMen[men++] = t;
                 n += k;
@@ -178,22 +262,11 @@ public partial class Battle
             float carried = MathF.Pow(0.6f, a.HitCount); // each man it has gone through takes some of it
             a.RecordHit(met.Index);
             met.Bled = false;
-            bool blocked = Hit(a, met, dmg * carried * blow.Weight, false, region: Plain(met) ? null : touch.Region, impact: blow);
+            bool blocked = Hit(a, met, dmg * carried * blow.Weight, false, region: touch.Region, impact: blow);
             var outcome = blocked ? BlowOutcome.Stopped : OutcomeOf(blow, met.Bled, !met.Active, HeavyCleaver(a));
             // A glance slides on past him; a blow that went through carries on; anything else stays where it met.
             if (a.Action == UnitAction.Active && (a.HitCount >= cap || outcome is BlowOutcome.Stopped or BlowOutcome.Bite)) EndSwing(a);
         }
-    }
-
-    /// Riders and creatures have no shapes of their own yet (CC8): one thick upright line each.
-    static bool Plain(Unit t) => t.Mounted || t.Type.Wild || t.Type.Huge || t.Type.Look.Beast;
-
-    int CrudeShape(Unit t, Span<Capsule> into)
-    {
-        var f = FrameOf(t);
-        float r = MathF.Max(0.3f, BodyRadius(t)), top = t.Mounted ? 2.4f : 1.8f * f.Scale;
-        into[0] = new(f.Origin + Vector3.Up * MathF.Min(r, 0.5f), f.Origin + Vector3.Up * MathF.Max(r, top - r), r, HitRegion.Torso);
-        return 1;
     }
 
     /// Cost probe (`--bench-contact`): sweeps every swing under way against the foes round it, changing nothing.

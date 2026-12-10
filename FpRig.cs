@@ -128,7 +128,7 @@ sealed class FpRig
             if (u.Action == UnitAction.Block) edge = Vector3.UnitZ;
             else
             {
-                var path = Strikes.For(Look.GripOf(Battle.WeaponLook(u)), false).Swings[(int)u.Swing];
+                var path = Strikes.For(Look.GripOf(Battle.WeaponLook(u)), u.Mounted).Swings[(int)u.Swing];
                 var travel = path.At(u.SwingProgress + 0.04f).Dir - path.At(u.SwingProgress - 0.04f).Dir;
                 edge = travel.LengthSquared() > 1e-6f ? Vector3.Normalize(travel) : Vector3.UnitY;
                 if (s.Shield && u.Action == UnitAction.Windup) offHand = new Vector3(-0.36f, -0.37f, 0.44f);

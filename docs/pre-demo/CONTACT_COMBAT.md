@@ -200,6 +200,16 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
 - Duels (20 seeds, 120 s limit, `--bench-contact`): militia 9/20 done old, 1/20 contact; legionaries 20/20 and 8/20. Left to
   CC9's retune.
 
+### CC8 (2026-12-09)
+- Riders swing by the saddle (or pole) paths, from saddle height, twisted toward their man and leaning up to 0.7 m.
+- A mount is its own shapes along its heading (barrel, neck, legs: `Horse`), the rider above it with his legs down its sides;
+  a creature is a body and a head. No more odds on whether a blow or arrow takes the horse.
+- Arrows and thrown gear meet the same shapes (`Battle.Touches`): a shield met takes them (raised over chest and face when
+  under fire), the head is worth its wound (and 1.2 on damage).
+- A couched lance is a line from hand to point against the shapes; a braced point has to reach the horse.
+- Creatures' own attacks (sweeps, bites, trampling) are as before. In the drawing a rider's blade can sit a little under
+  the sim's line where his arm will not reach.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in
