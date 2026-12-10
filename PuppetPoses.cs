@@ -245,15 +245,16 @@ sealed partial class Puppet
             return new Pose(0, 140 + c * 30, 60 + c * 40, 0, t.HasShield ? 40 + c * 50 : 20, false, false, 0, -4 * c, c * 0.06f);
         }
         var grip = Look.GripOf(t.Look.Weapon);
-        bool isShooter = t.Class == UnitClass.Archer || (u.IsPlayer && t.Ammo > 0);
+        bool horseBow = u.Mounted && grip is Grip.Bow && t.Ammo > 0; // horse bows are cavalry, not archers
+        bool isShooter = t.Class == UnitClass.Archer || (u.IsPlayer && t.Ammo > 0) || horseBow;
         if (grip is Grip.Crossbow && isShooter && (!u.Mounted || u.IsPlayer)) return CrossbowPose(u, now, phase, moving, leg, swing, leanX, leanZ, bob);
         if (grip is Grip.Thrown or Grip.Sling && !u.Mounted && ThrowPose(u, now, phase, grip, moving, leg, leanX, leanZ, bob) is { } thrown) return thrown;
         if (t.Class == UnitClass.Caster && CastPose(u, now, leg, leanX, leanZ, bob) is { } cast) return cast;
         if (isShooter)
         {
             bool aim = u.IsPlayer
-                ? (u.Charging || u.Action == UnitAction.Recover)
-                : (u.Action == UnitAction.Recover || (u.Ammo > 0 && u.EnemyDist < t.Range && !moving));
+                ? (u.Charging || u.Action == UnitAction.Recover || (horseBow && Nocking(u)))
+                : u.Action == UnitAction.Recover || (u.Ammo > 0 && (horseBow ? u.Pull > 0 || (Nocking(u) && u.EnemyDist < t.Range) : u.EnemyDist < t.Range && !moving));
             if (!aim) return Life(u, new Pose(leg, 15 + swing - leg * 0.3f, 0, 0, 10 - swing + leg * 0.3f, false, false, leanX, leanZ, bob), now, phase, moving);
             if (u.Mounted) leanZ -= 9 * MathF.Max(0, -MathF.Cos(MathHelper.WrapAngle(u.ViewFacing - u.ViewHeading))); // shooting back over the horse's tail, he sits back
             bool kneel = FrontOfShooters(u, moving);
@@ -495,6 +496,11 @@ sealed partial class Puppet
         }
         return p;
     }
+
+    /// Seconds before his next shot that a horse archer reaches to the quiver for it.
+    internal const float NockReach = 1.0f;
+    /// A rider who has loosed and is fetching the next shaft.
+    static bool Nocking(Unit u) => u.Action == UnitAction.None && u.Cooldown > 0 && u.Cooldown < NockReach && u.Ammo > 0 && u.Ammo < u.Type.Ammo;
 
     /// The front rank of a company of bows or crossbows with men behind it goes down on one knee to shoot.
     static bool FrontOfShooters(Unit u, bool moving) => !moving && !u.Mounted && u.Rank == 0 && u.Squad is { } sq && sq.Alive > sq.Columns && sq.Columns > 1;

@@ -44,23 +44,23 @@ sealed partial class Puppet3D
         bool shield = FpHold(u).Shield;
 
         void Arm(int side, Vector3 hand, Vector3 wrist) => ArmFrom(side, hand, wrist, null);
-        void ArmFrom(int side, Vector3 hand, Vector3 wrist, Vector3? from)
+        void ArmFrom(int side, Vector3 hand, Vector3 wrist, Vector3? from, Vector3? pole = null, float girth = 1f)
         {
             // The shoulder goes a little with the hand, so a long reach never pulls the hand off the hilt.
             var sh = from ?? new Vector3(side * 0.25f, -0.40f, -0.08f);
             var need = hand - sh;
             float most = (UpperArm + Forearm) * 0.985f;
             if (need.Length() > most) sh = hand - Vector3.Normalize(need) * most;
-            Vector3 h = Pt(hand), s = Pt(sh), e = Elbow(s, ref h, Pt(new Vector3(side * 0.55f, -0.75f, FpElbowFrom)));
-            EmitBone(lm.UArm, s, e, ahead, ArmRadial, lm.LimbPat);
-            EmitBone(lm.FArm, e, h, Pt(wrist), ArmRadial, lm.LimbPat);
+            Vector3 h = Pt(hand), s = Pt(sh), e = Elbow(s, ref h, Pt(pole ?? new Vector3(side * 0.55f, -0.75f, FpElbowFrom)));
+            EmitBone(lm.UArm, s, e, ahead, ArmRadial * girth, lm.LimbPat);
+            EmitBone(lm.FArm, e, h, Pt(wrist), ArmRadial * girth, lm.LimbPat);
         }
 
         // ---- the weapon hand ----
         bool thrownAway = grip == Grip.Thrown && !rig.Loaded;
-        // A bow's string hand comes from the lower right; drawn past half it is at the jaw, under the eye and out of sight.
+        // A bow's string hand comes in from the right, the elbow held out level, slim so it never walls off the view.
         if (!bow) Arm(1, rig.Hand, rig.Edge);
-        else if (rig.Draw < 0.55f) ArmFrom(1, rig.Hand, Vector3.UnitY, new Vector3(0.24f, -0.46f, -0.10f));
+        else ArmFrom(1, rig.Hand, Vector3.UnitY, new Vector3(0.50f, -0.30f, 0.02f), new Vector3(1f, -0.35f, -0.2f), 0.50f);
         Vector3 hilt = Pt(rig.Hand), line = Way(rig.Dir), edge = Way(rig.Edge);
         if (lm.Weapon.Length > 0 && !bow && !thrownAway)
         {
@@ -84,22 +84,24 @@ sealed partial class Puppet3D
         // ---- the other hand ----
         if (bow)
         {
-            ArmFrom(-1, rig.Off, Vector3.UnitY, new Vector3(-0.30f, -0.52f, 0.04f)); // from the lower left corner, clear of the sight line
+            ArmFrom(-1, rig.Off, Vector3.UnitY, new Vector3(-0.14f, -0.48f, 0.14f), null, 0.62f); // from the lower left, clear of the sight line
             Vector3 at = Pt(rig.Off);
             float draw = rig.Loaded ? Math.Clamp(rig.Draw, 0f, 1f) : 0f;
             Vector3 up = Way(new Vector3(rig.Cant, 1f, 0f)), rt = Way(new Vector3(1f, -rig.Cant, 0f));
             var mesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow;
-            EmitBentBow(Unstrung(mesh), at, rt, up, ahead, 0.52f, 0.82f, 0.54f, draw);
+            // A short bow before the eye: the upper tip stays in sight and the target is never behind the whole stave.
+            const float tall = 0.52f;
+            EmitBentBow(Unstrung(mesh), at, rt, up, ahead, 0.42f, tall, 0.42f, draw);
 
             // The arrow lies on the right of the grip; its nock is in the string hand's fingers, so hand, string and arrow move as one.
             Vector3 shelf = at + up * 0.024f + rt * 0.022f;
             Vector3 nock = Pt(rig.Hand + new Vector3(-0.01f, 0.015f, 0.03f));
-            float tipY = 0.56f * BowSpan(mesh) * (1f - 0.07f * draw), tipBack = 0.10f + 0.09f * draw;
+            float tipY = 0.68f * tall * BowSpan(mesh) * (1f - 0.07f * draw), tipBack = 0.075f + 0.07f * draw;
             Vector3 strMid = rig.Loaded ? nock : at - ahead * tipBack;
             foreach (float end in new[] { -tipY, tipY })
-                Cord(at + up * end - ahead * tipBack, strMid, 0.0016f, new Vector3(0.84f, 0.80f, 0.68f));
+                Cord(at + up * end - ahead * tipBack, strMid, 0.0011f, new Vector3(0.84f, 0.80f, 0.68f));
             if (rig.Loaded && kit.Arrow.Length > 0)
-                EmitWeapon(kit.Arrow, nock, Vector3.Normalize(shelf - nock), up, false, 0.42f, 1.2f, 0.42f); // slimmer than the world's: the fletching is a hand from the eye
+                EmitWeapon(kit.Arrow, nock, Vector3.Normalize(shelf - nock), up, false, 0.24f, 1.18f, 0.24f); // slimmer than the world's: the fletching is a hand from the eye
         }
         else if (two || grip == Grip.Crossbow) Arm(-1, rig.Off, rig.Dir);
         else if (shield) Buckler(u, lm, rig, Arm, Pt, Way);

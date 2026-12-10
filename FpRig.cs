@@ -238,41 +238,41 @@ sealed class FpRig
         float wait = u.Cooldown;
         if (grip == Grip.Bow)
         {
-            // Five keys, in camera space. At rest the bow is low on the left, canted, the arrow on the string and the hand on it.
-            // Drawing, the bow comes up just left of the sight while the hand pulls the string back to the jaw (under the eye,
-            // out of the bottom of the view): you look down the shaft. Loosed, the bow follows through and the hand flies back
-            // past the ear. Nocking, the bow sinks and the hand goes to the quiver at the hip and brings the next arrow up.
-            Vector3 rest = new(-0.20f, -0.22f, 0.48f), aim = new(-0.075f, -0.095f, 0.62f), jaw = new(0.03f, -0.165f, 0.15f);
-            Vector3 onString = new(0.065f, -0.02f, -0.15f); // the nock from the grip, the arrow lying across the bow
+            // Five keys, in camera space. At rest the bow is low on the right, clear of the view, the arrow on the string.
+            // Drawing, it comes up to stand just right of the sight while the string hand comes back under it: the shaft lies
+            // straight along your view, from your fingers to the mark. Loosed, the bow rolls on and the hand flies
+            // back past the ear. Nocking, the bow sinks and the hand goes to the quiver and brings the next arrow up.
+            Vector3 rest = new(0.17f, -0.27f, 0.62f), aim = new(0.096f, -0.106f, 0.68f), anchor = new(0.158f, -0.122f, 0.27f);
+            Vector3 onString = new(0.036f, 0.004f, -0.15f); // the nock from the grip, the arrow lying across the bow
             if (pull > 0)
             {
                 float raise = Ease.InOut(Math.Clamp(pull / 0.35f, 0f, 1f)), back = Ease.Out(Math.Clamp((pull - 0.12f) / 0.88f, 0f, 1f));
                 offHand = Vector3.Lerp(rest, aim, raise) + new Vector3(0, 0.012f * MathF.Sin(raise * MathF.PI), 0); // a small lift as it comes up
-                Cant = MathHelper.Lerp(0.55f, 0.08f, raise);
+                Cant = MathHelper.Lerp(0.40f, 0.12f, raise);
                 float shake = MathF.Max(0, pull - 0.94f) * 0.05f; // the tremble held past the sweet spot
                 offHand += new Vector3(MathF.Sin(clock * 29), MathF.Sin(clock * 35), 0) * shake;
-                hand = Vector3.Lerp(offHand + onString, jaw, back);
+                hand = Vector3.Lerp(offHand + onString, anchor, back);
                 return (50, 0.07f, pull);
             }
             if (u.Action == UnitAction.Recover && wait > 0.10f)
             {
-                offHand = aim + new Vector3(-0.03f, -0.035f, 0.04f); // the bow arm drives on at the mark and drops a little
-                hand = new Vector3(0.26f, -0.12f, -0.06f);           // the string hand opens and flies back past the ear
-                Cant = 0.14f;
+                offHand = aim + new Vector3(-0.02f, -0.06f, 0.04f); // the bow arm drives on at the mark and drops a little
+                hand = new Vector3(0.30f, -0.13f, 0.25f);           // the string hand opens and flies back past the ear
+                Cant = 0.50f;
                 return (51, 0.05f, 0);
             }
             if (wait > 0.05f || u.Ammo <= 0)
             {
-                offHand = rest + new Vector3(0.02f, -0.03f, 0);
-                Cant = 0.6f;
+                offHand = rest + new Vector3(-0.02f, 0.02f, 0);
+                Cant = 0.30f;
                 float fetch = u.Ammo > 0 ? Ease.InOut(Math.Clamp((0.75f - wait) / 0.6f, 0f, 1f)) : 0;
-                var quiver = new Vector3(0.30f, -0.52f, 0.08f);
-                hand = fetch < 0.5f ? Vector3.Lerp(new Vector3(0.24f, -0.30f, 0.20f), quiver, fetch * 2) : Vector3.Lerp(quiver, offHand + onString, (fetch - 0.5f) * 2);
+                var quiver = new Vector3(0.36f, -0.50f, 0.22f);
+                hand = fetch < 0.5f ? Vector3.Lerp(new Vector3(0.28f, -0.26f, 0.30f), quiver, fetch * 2) : Vector3.Lerp(quiver, offHand + onString, (fetch - 0.5f) * 2);
                 return (52 + (fetch < 0.5f ? 0 : 1), 0.10f, 0);
             }
             offHand = rest + new Vector3(0, 0.006f * MathF.Sin(clock * 1.7f), 0); // breathing
             hand = offHand + onString;
-            Cant = 0.55f;
+            Cant = 0.40f;
             return (54, 0.14f, 0);
         }
         if (grip == Grip.Crossbow)

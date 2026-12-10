@@ -60,6 +60,17 @@ sealed class AnimSheet
         }, horse, total);
     }
 
+    /// A horse archer's whole shot, his aim `off` radians from the horse's nose, at `pace` m/s: nock, draw, hold, loose.
+    static Clip HorseBow(string name, float off, float pace) => new(name, "kheshig_riders", (u, k) =>
+    {
+        u.Ammo = 5; u.EnemyDist = 20; u.Vel = u.HeadingDir * pace; u.Anim = k * 3;
+        u.AimYaw = u.Heading + off;
+        u.Pull = k is < 0.7f ? Math.Clamp((k - 0.35f) / 0.25f, 0, 1) : 0;
+        u.Action = k is >= 0.7f and < 0.87f ? UnitAction.Recover : UnitAction.None;
+        u.ActionTimer = u.Action == UnitAction.Recover ? 0.25f * (0.87f - k) / 0.17f : 0;
+        u.Cooldown = k < 0.35f ? 0.99f * (1 - k / 0.35f) : k >= 0.87f ? 1.2f : 0;
+    }, "steppe_horse", 1.6f);
+
     static Clip Dies(string name, string troop, float up = 0) => new(name, troop, (u, k) =>
     {
         if (k < 0.15f) { u.Vel = u.Dir * 3; u.Altitude = up; return; }
@@ -130,6 +141,12 @@ sealed class AnimSheet
         Swing("spear+shield overarm", "sun_guard", AttackDir.Overhead),
         new("block", "men_at_arms", (u, k) => { u.Action = k < 0.5f ? UnitAction.Block : UnitAction.Stagger; u.HitFlash = k >= 0.5f ? 0.15f * (1 - (k - 0.5f) * 2) : 0; }),
         new("bow", "commons_bowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20; u.Pull = Math.Clamp((k - 0.15f) / 0.45f, 0, 1); if (k > 0.75f) { u.Pull = 0; u.Action = UnitAction.Recover; u.ActionTimer = 0.25f * (1 - (k - 0.75f) * 4); } else u.Cooldown = k < 0.15f ? 0.4f * (1 - k / 0.15f) : 0; }),
+        HorseBow("horsebow front", 0, 0),
+        HorseBow("horsebow left", -MathHelper.PiOver2, 0),
+        HorseBow("horsebow right", 1.25f, 0),
+        HorseBow("horsebow back", -1.9f, 0),
+        HorseBow("horsebow gallop left", -MathHelper.PiOver2, 7.5f),
+        HorseBow("horsebow gallop back", -1.9f, 7.5f),
         new("crossbow", "crossbowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20;
             if (k < 0.5f) u.Cooldown = 2.0f - k * 1.5f;
             else if (k < 0.75f) u.Cooldown = 1.0f - (k - 0.5f) / 0.25f;

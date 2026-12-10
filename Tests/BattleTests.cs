@@ -41,6 +41,11 @@ public static partial class SelfTest
         Check(Ease.Kick(0) == 0 && Ease.Kick(1) < 0.01f && Ease.Kick(0.25f) > 0.5f, "a kick rises and falls back");
         Check(Ease.Hash(1) != Ease.Hash(2) && Ease.Hash(7) == Ease.Hash(7), "the per-man phase is stable and varied");
         var b = Battle.Empty(1);
+        var horseBow = b.AddSquad(0, Troops.Get("kheshig_riders"), 1, new Vector2(30, 0), 1, Vector2.UnitY).Units[0];
+        horseBow.Pull = 0.6f; horseBow.Vel = Vector2.UnitY * 7;
+        Check(Puppet.PoseOf(horseBow, 1, 0.5f) is { Aim: true, Draw: > 0.3f }, "a horse archer draws his bow at the gallop");
+        horseBow.Pull = 0; horseBow.Cooldown = 0.5f; horseBow.Ammo--; horseBow.EnemyDist = 10;
+        Check(Puppet.PoseOf(horseBow, 1, 0.5f) is { Aim: true, Draw: 0 }, "and reaches for the next arrow between shots");
         var u = b.AddSquad(0, UnitType.Shieldman, 1, Vector2.Zero, 1, Vector2.UnitY).Units[0];
         var (_, raise, strike) = Puppet.Keys(Look.GripOf(u.Type.Look.Weapon), AttackDir.Right);
         u.Action = UnitAction.Windup; u.Swing = AttackDir.Right; u.ActionTimer = u.Type.Windup * 0.1f;

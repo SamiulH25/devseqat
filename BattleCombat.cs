@@ -1103,6 +1103,7 @@ public partial class Battle
     bool DrawAndShoot(Unit u, Unit t)
     {
         float need = DrawTime(u);
+        u.AimYaw = MathF.Atan2(t.Pos.Y - u.Pos.Y, t.Pos.X - u.Pos.X);
         if (need > 0)
         {
             if (Time - u.PullHeld > 0.2f) u.PullSince = Time; // he had let it down

@@ -247,6 +247,8 @@ public sealed class Unit
     public float ActionTimer, Cooldown, Charge, Power = 1, HitFlash, Anim;
     /// An archer's string: how far back (0-1), and when this pull began and was last held.
     public float Pull, PullSince, PullHeld = -1;
+    /// Which way (world angle) he last drew on a man: a rider turns in the saddle to it (drawing only).
+    public float AimYaw;
     /// The man a shooter is marking, and when he may look again if he found none (BattleShooting.cs).
     public Unit? ShotAt;
     public float LookAt;
