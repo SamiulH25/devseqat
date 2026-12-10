@@ -1999,6 +1999,19 @@ public static partial class SelfTest
     }
 
     /// A recorded battle with player orders and input, saved to JSON and played back, ends exactly the same.
+    /// A replay of a battle with your own captain in it (his built unit type rides in the options) saves and plays back.
+    static void ReplayCaptain()
+    {
+        var cap = new CaptainState();
+        var opts = new BattleOptions { PlayerType = Rules.CaptainType(cap), PlayerSide = Rules.CaptainType(cap, side: true), AutoPlayer = true };
+        var b = new Battle(31, Armies.Random(new Random(31), 2, 0), Armies.Random(new Random(32), 2, 1), opts);
+        b.StartRecording(31);
+        for (int i = 0; i < 60 * 20 && b.Winner < 0; i++) b.Update(1 / 60f);
+        var rec = b.FinishRecording()!;
+        var again = Replay.Deserialize(rec.Serialize()).Play();
+        Check(rec.Winner == again.Winner && again.Units.Count(u => u.Dead) == rec.Dead, "a replay with your captain plays back the same");
+    }
+
     static void ReplayExact()
     {
         var rng = new Random(9);

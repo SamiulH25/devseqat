@@ -170,6 +170,7 @@ public sealed class UnitType
 
     UnitType? sidearmed;
     /// This shooter as he is drawn with his knife out (drawing only): the weapon his sidearm blows are made with.
+    [System.Text.Json.Serialization.JsonIgnore] // each copy would make its own, without end
     public UnitType Sidearmed => sidearmed ??= MakeSidearmed();
     UnitType MakeSidearmed()
     {
