@@ -66,7 +66,8 @@ partial class BattleScreen
                 bool hasBlow = battle.Blows.Count > 0 && battle.Blows[^1] is { OnPlayer: false };
                 var hitBlow = hasBlow ? battle.Blows[^1] : default;
                 bool fatal = hasBlow && hitBlow.Fatal;
-                if (p.Type.Ammo <= 0 || !p.Charging) p.Motion?.Bite(p.Swing, fatal); // the blade checks in the flesh
+                bool bled = !hasBlow || hitBlow.Target.Bled;
+                if (bled && (p.Type.Ammo <= 0 || !p.Charging)) p.Motion?.Bite(p.Swing, fatal); // the blade checks in the flesh
                 bool heavy = hasBlow && (fatal || hitBlow.Amount >= hitBlow.Target.Type.MaxHp * 0.4f || p.Swing == AttackDir.Overhead || text.Contains("LANCE"));
                 bool boss = fatal && (hitBlow.Target.IsLeader || hitBlow.Target.Hero || hitBlow.Target.Type.Huge || hitBlow.Target.Type.Has("boss") || hitBlow.Target.Sergeant);
                 if (fatal)
@@ -86,8 +87,8 @@ partial class BattleScreen
                         AttackDir.Overhead => f * 0.55f - Vector3.UnitY * 0.45f,
                         _ => f,
                     };
-                    SprayCone(hitBlow.Target.Pos, decap ? 1.48f : 1.18f, sprayDir, boss || decap ? 22 : heavy ? 13 : 9, new Color(168, 20, 18), boss || decap ? 5.2f : heavy ? 4.4f : 3.5f, 0.72f, 0.55f, 0.24f);
-                    if (hitBlow.Target.Type.Armor >= 4)
+                    if (bled) SprayCone(hitBlow.Target.Pos, decap ? 1.48f : 1.18f, sprayDir, boss || decap ? 22 : heavy ? 13 : 9, new Color(168, 20, 18), boss || decap ? 5.2f : heavy ? 4.4f : 3.5f, 0.72f, 0.55f, 0.24f);
+                    if (!bled && hitBlow.Target.Type.Coat >= CoatKind.Mail)
                         AddSparkFlash(hitBlow.Target.Pos, 1.25f, boss ? 0.65f : 0.45f, new Color(255, 232, 165));
                     SpawnKillDebris(hitBlow.Target, p.Pos, heavy || boss, isPlayerKill: true);
                     AudioEngine.Current?.Play(boss ? Cue.KillBoss : Cue.KillCleave, boss ? 0.95f : 0.78f);

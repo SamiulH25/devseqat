@@ -28,6 +28,16 @@ public static class Armour
     /// Mean share stopped over the three kinds of blow (troop comparisons: `Troops.Toughness`).
     public static float MeanStop(CoatKind coat) => (Stops[(int)coat, 0] + Stops[(int)coat, 1] + Stops[(int)coat, 2]) / 3;
 
+    /// Whether a blow that took this share of its force past the coat opened the man: through cloth and leather it always
+    /// does, a quilted coat soaks up a bruise, and mail or plate must be mostly beaten for blood to come.
+    public static bool Bleeds(CoatKind coat, BlowKind blow, float share) => coat switch
+    {
+        CoatKind.Padded => blow != BlowKind.Blunt && share >= 0.4f,
+        CoatKind.Mail or CoatKind.Scale => blow != BlowKind.Blunt && share >= 0.6f,
+        CoatKind.Plate => blow == BlowKind.Pierce && share >= 0.6f,
+        _ => true,
+    };
+
     public static bool TryCoat(string s, out CoatKind k) => Enum.TryParse(s, true, out k) && k != CoatKind.None;
     public static bool TryBlow(string s, out BlowKind k) => Enum.TryParse(s, true, out k);
 }

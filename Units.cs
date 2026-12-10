@@ -216,6 +216,8 @@ public sealed class Unit
     public float Hp, Morale = 70, Stamina = 100, EnemyDist = float.MaxValue;
     /// Battle time of the last wound (a troll heals only when left alone).
     public float HurtAt = -99;
+    /// His last wound drew blood: false when his coat held and only the shock came through (`Armour.Bleeds`).
+    public bool Bled = true;
     /// A corpse a necromancer has raised: it walks again as a new man, so it is no longer drawn on the ground.
     public bool Raised;
     /// Spells on him (BattleSpells.cs): brought back once, driven off, maddened.

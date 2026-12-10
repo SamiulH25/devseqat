@@ -208,6 +208,8 @@ static partial class Synth
         Cue.BluntFlesh => BluntFlesh(r),
         Cue.BluntPlate => BluntPlate(r),
         Cue.PierceHit => PierceHit(r),
+        Cue.MailHit => MailHit(r),
+        Cue.PadHit => PadHit(r),
         Cue.LanceImpact => LanceImpact(r),
         Cue.LanceShatter => LanceShatter(r),
         Cue.BlockWood => BlockWood(r),

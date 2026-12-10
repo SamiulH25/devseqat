@@ -331,8 +331,11 @@ partial class BattleScreen
                     Spray(at, 1.3f, 1, new Color(255, 236, 190), 0.3f, 0.14f, 0.32f, false, 2.6f);
                     AddSparkFlash(at, 1.3f, 0.68f, new Color(255, 222, 130));
                     break;
-                case Cue.ArrowPlate:
+                case Cue.ArrowPlate: case Cue.MailHit:
                     Spray(at, 1.3f, 5, new Color(255, 232, 160), 3.2f, 0.24f, 0.06f, true);
+                    break;
+                case Cue.PadHit:
+                    Spray(at, 1.2f, 3, new Color(176, 160, 134), 1.4f, 0.4f, 0.14f, false, 0.9f); // dust and lint off the quilting
                     break;
                 case Cue.Block: case Cue.BlockWood: case Cue.ArrowShield:
                     Spray(at, 1.2f, 5, new Color(205, 172, 124), 2.5f, 0.26f, 0.065f, true); // wood splinters

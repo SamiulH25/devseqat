@@ -113,7 +113,7 @@ sealed partial class Motion
             hand.Kick(new Vector3(x * 1.8f, -0.6f, z * 1.8f) * hard);
             offArm.Kick(new Vector3(x * 1.2f, -0.4f, z * 1.2f) * hard);
             hips.Kick(new Vector3(0.55f * hard, 0, 0));
-            if (lost > 0.005f) Gore = MathF.Min(1, Gore + 0.1f + lost);
+            if (lost > 0.005f && u.Bled) Gore = MathF.Min(1, Gore + 0.1f + lost);
         }
         if (u.Action == UnitAction.Block && u.HitStop > lastStop + 0.01f)
         {

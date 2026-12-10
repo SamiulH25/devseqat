@@ -77,6 +77,29 @@ static partial class Synth
         return b;
     }
 
+    /// A blow stopped by mail: a short thud and the rings chinking after it.
+    static float[] MailHit(Random r)
+    {
+        var b = Thud(R(r, 80, 110), R(r, 0.22f, 0.28f), 0.5f, r);
+        var ring = new Band(R(r, 3600, 4600), 3f);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i);
+            float chink = MathF.Exp(-t * 30) + 0.6f * MathF.Exp(-MathF.Abs(t - 0.045f) * 140) + 0.35f * MathF.Exp(-MathF.Abs(t - 0.085f) * 140);
+            b[i] += ring.Run(N(r)) * chink * 1.1f;
+        }
+        return b;
+    }
+
+    /// A blow into a quilted coat: dull and soft, no ring.
+    static float[] PadHit(Random r)
+    {
+        var b = Thud(R(r, 70, 95), R(r, 0.16f, 0.22f), 0.35f, r);
+        var puff = new Band(R(r, 500, 700), 0.8f);
+        for (int i = 0; i < b.Length; i++) b[i] += puff.Run(N(r)) * MathF.Exp(-T(i) * 40) * 0.7f;
+        return b;
+    }
+
     static float[] PierceHit(Random r)
     {
         var b = Buf(R(r, 0.22f, 0.30f));

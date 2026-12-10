@@ -139,6 +139,11 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
 - **One fidelity for every man.** A sweep costs about 33 us and few men are mid-swing on any tick: 0.04 ms a tick at
   3,000 men with today's swing times. No far-man shortcut.
 
+### CC1 (2026-12-09)
+- `Armour.Bleeds` (coat, blow, share that got past) sets `Unit.Bled` in `Damage`. A blow that did not bleed rings (plate,
+  scale), chinks (`Cue.MailHit`) or thuds (`Cue.PadHit`), throws no blood, leaves your blade clean and sparks on a kill.
+  Applies to every battle; no number changed. Test `BlowsSoundTrue`.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in

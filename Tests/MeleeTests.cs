@@ -38,6 +38,26 @@ public static partial class SelfTest
         Console.WriteLine($"  armour: 34 dmg on 16 armour: plate cut {Soak(CoatKind.Plate, BlowKind.Cut):0.0} pierce {Soak(CoatKind.Plate, BlowKind.Pierce):0.0} blunt {Soak(CoatKind.Plate, BlowKind.Blunt):0.0}; mail cut {Soak(CoatKind.Mail, BlowKind.Cut):0.0}; cloth cut {Soak(CoatKind.Cloth, BlowKind.Cut):0.0} ({mace.Id} hits blunt)");
     }
 
+    /// What a blow meets decides what it sounds like and whether it bleeds (docs/pre-demo/CONTACT_COMBAT.md CC1).
+    static void BlowsSoundTrue()
+    {
+        Check(!Armour.Bleeds(CoatKind.Plate, BlowKind.Cut, 0.9f) && !Armour.Bleeds(CoatKind.Mail, BlowKind.Blunt, 0.9f), "an edge never opens plate, a blow never opens mail");
+        Check(Armour.Bleeds(CoatKind.Cloth, BlowKind.Cut, 0.2f) && Armour.Bleeds(CoatKind.Plate, BlowKind.Pierce, 0.7f), "cloth always bleeds, a point that beats plate does too");
+        var b = Battle.Empty(47);
+        var knight = b.AddSquad(1, Troops.Get("ironguard"), 1, new(0, 1.5f), 1, -Vector2.UnitY).Units[0];
+        var peasant = b.AddSquad(1, Troops.All.First(t => !t.Wild && t.Coat == CoatKind.Cloth && t.Ammo == 0 && t.Mount == null), 1, new(1.5f, 0), 1, -Vector2.UnitX).Units[0];
+        var sword = b.AddSquad(0, Troops.Get("manor_foot"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
+        sword.Swing = AttackDir.Right;
+        foreach (var (t, bleeds) in new[] { (knight, false), (peasant, true) })
+        {
+            t.Facing = MathF.Atan2(t.Pos.X, t.Pos.Y) + MathF.PI; // back turned: no guard catches it
+            b.Sounds.Clear();
+            b.Hit(sword, t, 30, false);
+            var heard = b.Sounds.Select(s => s.Cue).ToList();
+            Check(t.Bled == bleeds && heard.Any(Synth.DrawsBlood) == bleeds, $"{t.Type.Id}: blood {bleeds}, heard {string.Join(" ", heard)}");
+        }
+    }
+
     /// Two companies at blows near the captain keep their fighting distance: nobody is shoved into his foe (BattleSpacing.cs).
     static void KeepsDistance()
     {

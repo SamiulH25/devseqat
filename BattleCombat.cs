@@ -804,6 +804,7 @@ public partial class Battle
         real *= WildCombatMult(a, t, ranged); // WI5-WI6: spectral, silver_weak, damp, seize, burrow, trample
         if (a.IsPlayer || t.IsPlayer) real = AuraSoak(a, t, real, ranged); // aura armour (K1)
         if (FoeTier > 0 && (a == EnemyCaptain || t == EnemyCaptain)) real = FoeSoak(a, t, real, ranged); // a champion's (K6)
+        t.Bled = blow is not { } met || Armour.Bleeds(t.Type.Coat, met, real / MathF.Max(0.01f, dmg));
         t.Hp -= real;
         t.HitFlash = 0.15f;
         t.HitFrom = a.Pos;
@@ -1281,17 +1282,24 @@ public partial class Battle
         : t.Type.Look.Shield is "buckler" or "targe" ? Cue.BlockMetal
         : Cue.BlockWood;
 
+    /// The sound of a blow landing, by what it met: a coat that held rings or thuds, flesh cuts. Call after `Damage`.
     static Cue HitCue(Unit a, Unit t, float rawDmg, bool ranged, bool lance)
     {
         if (t.Type.Has("bones")) return Cue.BoneHit;
-        if (ranged) return t.Type.Armor >= 9 ? Cue.ArrowPlate : Cue.ArrowFlesh;
-        if (lance) return rawDmg >= 42 ? Cue.LanceShatter : Cue.LanceImpact;
         var w = Weapons.Of(a.Type.Look.Weapon);
-        if (w.Has("thuds")) return t.Type.Armor >= 7 ? Cue.BluntPlate : Cue.BluntFlesh;
+        if (!t.Bled)
+            return t.Type.Coat switch
+            {
+                CoatKind.Padded => Cue.PadHit,
+                CoatKind.Mail => Cue.MailHit,
+                _ => ranged ? Cue.ArrowPlate : w.Has("thuds") ? Cue.BluntPlate : Cue.Clash,
+            };
+        if (ranged) return Cue.ArrowFlesh;
+        if (lance) return rawDmg >= 42 ? Cue.LanceShatter : Cue.LanceImpact;
+        if (w.Has("thuds")) return Cue.BluntFlesh;
         var grip = w.Grip;
-        if (grip is Grip.Pole or Grip.Lance && a.Swing == AttackDir.Thrust) return t.Type.Armor >= 11 ? Cue.Clash : Cue.PierceHit;
-        if (grip == Grip.Two || w.Has("heavyslash")) return Cue.SlashHeavy;
-        return t.Type.Armor >= 10 ? Cue.Clash : Cue.SlashLight;
+        if (grip is Grip.Pole or Grip.Lance && a.Swing == AttackDir.Thrust) return Cue.PierceHit;
+        return grip == Grip.Two || w.Has("heavyslash") ? Cue.SlashHeavy : Cue.SlashLight;
     }
 
     static Cue DeathCue(Unit t)
