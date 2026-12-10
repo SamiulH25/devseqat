@@ -231,3 +231,15 @@ Tuned & checked (2026-12-01):
 - Visual check (`IRONFIELD_PLACES=1:field` across all 14 culture styles, towns/castles/villages): fixed corner towers overlapping gate towers in `Fortress.BuildRing` and widened landmark stair clearance so stairs no longer clip into keeps/minarets.
 - Tests: `SiegeBattle`, `RamAtGate`, `EngineBreaksGate`, and new `SiegeLaddersStairsAndHorse` all pass.
 - Still open: siege camp art, `CLAUDE.md` file guide & `README` updates.
+
+## Fixes (2026-12-09)
+
+- An assault ends in a repulse when only bolt- and stone-thrower crews are left standing (it used to idle to the time limit).
+  Picked-out crews told to engage (C) leave their engine (`Battle.LeaveEngine`, kept in replays).
+- Bolts are checked along the whole step they travel, not only where they end it, so they no longer skip men.
+- Stone engines choosing for themselves hold a shot that would land on their own side, and all work at one stretch of wall.
+- Wall springalds stand on the flanks, clear of the ladders and the ram.
+- Quick-battle wall strength matches the campaign's (it was about three times as tough). A siege tower's bridge is crossed
+  faster than a ladder is climbed.
+- Gate times vary a lot by seed: ladder parties often take the gatehouse and open it before it is battered down.
+- Open, field engines: crews of 3-4 die to the first horse and the engine stays silent; no one takes it over.
