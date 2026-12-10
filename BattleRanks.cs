@@ -236,7 +236,7 @@ public partial class Battle
             if (o.Team != u.Team && o.Active && o.Action == UnitAction.Windup && o.Target == u && (threat == null || o.ActionTimer < threat.ActionTimer)) threat = o;
         if (threat == null || threat == u.Target && u.Guard || rng.NextSingle() >= s.Discipline * 0.8f) return false;
         u.Action = UnitAction.Block;
-        u.ActionTimer = threat.ActionTimer + 0.15f;
+        u.ActionTimer = threat.ActionTimer + GuardHold(threat, 0.15f);
         u.GuardDir = Dirs.Mirror(threat.Swing);
         u.BlockStart = Time;
         u.Guard = true;

@@ -1,0 +1,80 @@
+using Microsoft.Xna.Framework;
+
+namespace Ironfield;
+
+/// Contact combat (docs/pre-demo/CONTACT_COMBAT.md): what the weapon touches is what is hit.
+static partial class SelfTest
+{
+    /// A weapon line through men's shapes: a high cut goes over a crouched man, a thrust past a shoulder misses, and the
+    /// same fight gives the same blows.
+    static void ContactLands()
+    {
+        var geo = WeaponGeo.Of("sword");
+        var set = Strikes.One;
+        var frame = new ManFrame(Vector3.Zero, MathHelper.PiOver2, 1); // faces +z
+        bool Hits(AttackDir dir, ReadOnlySpan<Capsule> shapes) => Contact.Sweep(new Swung(frame, set.Swings[(int)dir], geo, 0), 0, 1, 0.3f, shapes, stackalloc int[shapes.Length], out _);
+        Capsule Head(float x, float y, float z) => new(new(x, y, z), new(x, y, z), 0.13f, HitRegion.Head);
+        Check(Hits(AttackDir.Right, new[] { Head(0, 1.45f, 1.2f) }), "a cut meets a head in its path");
+        Check(!Hits(AttackDir.Right, new[] { Head(0, 0.9f, 1.2f) }), "a high cut passes over a crouched man");
+        Check(Hits(AttackDir.Thrust, new[] { Head(-0.05f, 1.33f, 1.4f) }), "a thrust meets what is ahead of it");
+        Check(!Hits(AttackDir.Thrust, new[] { Head(0.6f, 1.33f, 1.4f) }), "a thrust past the shoulder misses");
+
+        string Fight()
+        {
+            var b = Battle.Empty(51, new BattleOptions { Contact = true });
+            var a = b.AddSquad(0, Troops.Get("manor_foot"), 6, new(0, -3), 6, Vector2.UnitY);
+            var d = b.AddSquad(1, Troops.Get("manor_foot"), 6, new(0, 3), 6, -Vector2.UnitY);
+            (a.Order, a.Target, d.Order, d.Target) = (Order.Charge, d, Order.Charge, a);
+            var log = new System.Text.StringBuilder();
+            var hp = b.Units.Select(u => u.Hp).ToArray();
+            for (int i = 0; i < 60 * 40 && b.Winner < 0; i++)
+            {
+                b.Update(1 / 60f);
+                for (int k = 0; k < hp.Length; k++)
+                    if (b.Units[k].Hp < hp[k]) log.Append($"{i} {k} {hp[k] - b.Units[k].Hp:0.0} {b.Units[k].StruckAt};");
+                for (int k = 0; k < hp.Length; k++) hp[k] = b.Units[k].Hp;
+            }
+            return log.ToString();
+        }
+        string one = Fight();
+        Check(one.Length > 0, "men at blows in a contact battle hurt each other");
+        Check(one == Fight(), "the same fight gives the same contacts");
+        var met = one.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Split(' ')[^1]).GroupBy(x => x).ToDictionary(g => g.Key, g => g.Count());
+        Console.WriteLine($"  contact fight: {string.Join(", ", met.Select(m => $"{m.Key} {m.Value}"))}");
+        Check(met.GetValueOrDefault("Torso") > 0 && met.GetValueOrDefault("Head") > 0, "blows land on the head and the body");
+    }
+
+    /// How far each way of holding a weapon reaches with its swings, against the reach its troop is rated for.
+    static void ContactReach()
+    {
+        var poor = new List<string>();
+        var foot = Troops.All.Where(t => !t.Wild && t.Mount == null && t.Ammo == 0 && t.Class != UnitClass.Caster && !t.Leader);
+        foreach (var type in foot.GroupBy(t => t.Look.Weapon).Select(g => g.First()))
+        {
+            string id = type.Id;
+            var line = new System.Text.StringBuilder();
+            foreach (var dir in Enum.GetValues<AttackDir>())
+            {
+                float near = 99, far = 0;
+                for (float dist = 0.8f; dist <= 4.5f; dist += 0.05f)
+                {
+                    var b = Battle.Empty(52, new BattleOptions { Contact = true });
+                    var a = b.AddSquad(0, type, 1, new(0, 0), 1, Vector2.UnitY).Units[0];
+                    var t = b.AddSquad(1, Troops.Get("manor_foot"), 1, new(0, dist), 1, -Vector2.UnitY).Units[0];
+                    (a.Pos, t.Pos) = (new(0, 0), new(0, dist));
+                    (a.Facing, t.Facing) = (MathHelper.PiOver2, -MathHelper.PiOver2);
+                    (a.Swing, a.Action, a.Target) = (dir, UnitAction.Active, t);
+                    Span<Capsule> shapes = stackalloc Capsule[Battle.ShapesAMan];
+                    int n = b.ShapesOf(t, shapes, guards: false);
+                    if (!Contact.Sweep(b.SwingOf(a), 0, 1, 0.3f, shapes[..n], stackalloc int[n], out _)) continue;
+                    (near, far) = (MathF.Min(near, dist), MathF.Max(far, dist));
+                }
+                line.Append($"  {dir} {near:0.00}-{far:0.00}");
+                if (far < type.Reach - 0.2f || near > MathF.Max(1f, type.Reach * 0.65f)) poor.Add($"{id} {dir} {near:0.00}-{far:0.00} of {type.Reach:0.0}");
+            }
+            var w = Weapons.Of(type.Look.Weapon);
+            Console.WriteLine($"  reach {id} {type.Look.Weapon} ({type.Reach:0.0} m, {Battle.ContactTimeOf(new Unit { Type = type }):0.00} s):{line}");
+        }
+        Check(poor.Count == 0, "swings that fall short or pass over: " + string.Join("; ", poor));
+    }
+}

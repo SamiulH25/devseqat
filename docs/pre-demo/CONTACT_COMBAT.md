@@ -153,6 +153,18 @@ does not hold work back; judge the feel in the duel arena whenever it suits.
   a wound is 0.98 of the old one (test `ArmourByRegion`).
 - Numbers over men say HEAD or STOPPED BY MAIL; the troop upgrade and armourer screens say what covers what.
 
+### CC3 (2026-12-09)
+- In an `Options.Contact` battle a man on foot swings a line against shapes (`Battle.SweepContact`): the first body
+  touched takes the blow, where it was touched; `cleaves` weapons carry on. Shields and blades are left out of the sweep, so
+  the old guard rules still decide a block (CC5). Riders and creatures keep the angle sweep (CC8).
+- A swing lasts 0.25-0.45 s by the weapon's inertia (`ContactTimeOf`); a raised guard holds through it.
+- A man steps into a blow by what his troop's reach asks beyond arm and weapon, never through the man he strikes, so every
+  weapon reaches about its rated `Reach` (test `ContactReach`). Test `ContactLands`: a high cut clears a crouched head, a thrust
+  past a shoulder misses, the same fight gives the same blows. Few cuts reach the legs yet.
+- AI man against man now takes longer (`--bench-contact`: militia foot 47 s old, 110 s contact; legionaries rarely finish
+  in 120 s): guards have time to match. Also found: a lone AI pair can drift apart and stop striking, with or without
+  contact; left to CC7.
+
 ## Open questions (defaults used until the owner says)
 
 1. Which game should it feel like? Default: Bannerlord's directional fighting, with armour mattering about as much as in

@@ -21,8 +21,13 @@ public partial class Battle
 
     static StrikeSet StrikesOf(Unit u) => Strikes.For(Look.GripOf(WeaponLook(u)), u.Mounted);
 
-    /// How far he steps into a blow: what his troop's reach asks of him beyond his arm and weapon.
-    static float StepOf(Unit u, WeaponGeo geo) => Math.Clamp(u.Type.Reach - geo.Tip - 0.9f, 0, 0.7f);
+    /// How far he steps into a blow: what his troop's reach asks of him beyond his arm and weapon, and never through the man
+    /// he is striking at.
+    static float StepOf(Unit u, WeaponGeo geo)
+    {
+        float step = Math.Clamp(u.Type.Reach - geo.Tip - 0.2f, 0, 0.75f);
+        return u.Target is { Active: true } t ? MathF.Min(step, MathF.Max(0, Vector2.Distance(u.Pos, t.Pos) - 0.9f)) : step;
+    }
 
     /// His present swing, ready to sweep.
     internal Swung SwingOf(Unit u)
@@ -75,7 +80,7 @@ public partial class Battle
         };
 
     /// His body, shield and weapon as capsules in the world. Returns how many were written (at most ShapesAMan).
-    internal int ShapesOf(Unit u, Span<Capsule> into, bool weapon = true)
+    internal int ShapesOf(Unit u, Span<Capsule> into, bool weapon = true, bool guards = true)
     {
         var f = FrameOf(u);
         float s = f.Scale, girth = s * (1 + (u.Type.Bulk - 1) * 0.4f);
@@ -95,7 +100,7 @@ public partial class Battle
         into[n++] = new(W(-0.22f, 1.40f, lean), W(off.X, off.Y, off.Z - 0.06f), 0.06f * girth, HitRegion.Arm);
         into[n++] = new(f.World(new Vector3(0.11f, 0.94f, step * 0.5f)), W(0.14f, 0.08f, 0.14f), 0.095f * girth, HitRegion.Leg);
         into[n++] = new(f.World(new Vector3(-0.11f, 0.94f, 0)), f.World(new Vector3(-0.15f, 0.08f, -0.08f)), 0.095f * girth, HitRegion.Leg);
-        if (shield)
+        if (shield && guards) // what a shield or blade stops is still the block rules' business (CC5)
         {
             // The face as rows of capsules, narrowing top and bottom.
             var (w, h) = ShieldSize(u.Type.Look.Shield);
@@ -107,13 +112,74 @@ public partial class Battle
                 into[n++] = new(f.World(off + new Vector3(-half, y, 0) + fwd), f.World(off + new Vector3(half, y, 0) + fwd), 0.09f * s, HitRegion.Shield);
             }
         }
-        if (weapon && n < ShapesAMan)
+        if (weapon && guards && n < ShapesAMan)
         {
             var geo = WeaponGeo.Of(WeaponLook(u));
             var grip = f.World(held.Hand + new Vector3(0, 0, step));
             into[n++] = new(grip, grip + f.Dir(held.Dir) * (geo.Tip * s), geo.Radius * s, HitRegion.Weapon);
         }
         return n;
+    }
+
+    /// Whether this man's blows are swung as lines against shapes: men on foot, in a battle with `Options.Contact` (CC3).
+    /// Riders and creatures keep the angle sweep until CC8.
+    internal bool SwingsByContact(Unit a) => Options.Contact && !a.Mounted && !a.Type.Wild && !a.Type.Flying && !a.Type.Huge && !a.Type.Look.Beast;
+
+    /// How long the weapon takes along its path, by how hard it is to get moving.
+    internal static float ContactTimeOf(Unit u)
+    {
+        var w = Weapons.Of(WeaponLook(u));
+        float inertia = Weapons.Shape(w).Inertia;
+        float t = inertia > 0 ? 0.24f + 0.12f * MathF.Sqrt(inertia) : w.Grip switch { Grip.Two or Grip.Staff => 0.4f, Grip.Pole or Grip.Lance => 0.38f, _ => 0.28f };
+        return Math.Clamp(u.Swing == AttackDir.Thrust ? t - 0.03f : t, 0.25f, 0.45f);
+    }
+
+    /// How long a guard stays up past the foe's wind-up: through his whole swing.
+    float GuardHold(Unit threat, float usual) => SwingsByContact(threat) ? ContactTimeOf(threat) + 0.05f : usual;
+
+    const int ContactReachMen = 16;
+    readonly Unit[] contactMen = new Unit[ContactReachMen];
+
+    /// One tick of a swing: whatever the weapon touches first takes the blow, where it was touched. A blow that is not
+    /// stopped may carry on into the next man, up to the swing's cap.
+    void SweepContact(Unit a, float s0, float s1, float seconds)
+    {
+        float dmg = StyleBlow(a, (a.IsPlayer ? a.Type.Damage : a.Type.MeleeDamage) * a.Power);
+        int cap = CleaveCap(a);
+        Span<Capsule> shapes = stackalloc Capsule[ContactReachMen * ShapesAMan];
+        Span<int> owners = stackalloc int[ContactReachMen * ShapesAMan];
+        while (a.Action == UnitAction.Active && a.HitCount < cap)
+        {
+            int n = 0, men = 0;
+            float reach = a.Type.Reach + 1.2f;
+            foreach (var t in Near(a.Pos, reach, nearBrace))
+            {
+                if (t == a || !t.Active || (t.Team == a.Team && !(a.IsPlayer && Mad)) || a.AlreadyHit(t.Index)) continue;
+                if (Vector2.DistanceSquared(t.Pos, a.Pos) > reach * reach || men == ContactReachMen) continue;
+                int k = Plain(t) ? CrudeShape(t, shapes[n..]) : ShapesOf(t, shapes[n..], guards: false);
+                owners.Slice(n, k).Fill(men);
+                contactMen[men++] = t;
+                n += k;
+            }
+            if (!Contact.Sweep(SwingOf(a), s0, s1, seconds, shapes[..n], owners[..n], out var touch)) return;
+            var met = contactMen[touch.Owner];
+            if (Clashes(a, met)) { TriggerClash(a, met); return; }
+            float taper = a.HitCount switch { 0 => 1f, 1 => 0.72f, _ => 0.50f };
+            a.RecordHit(met.Index);
+            bool stopped = Hit(a, met, dmg * taper, false, region: Plain(met) ? null : touch.Region);
+            if (a.Action == UnitAction.Active && (a.HitCount >= cap || !HeavyCleaver(a) && (stopped || !met.Bled))) EndSwing(a);
+        }
+    }
+
+    /// Riders and creatures have no shapes of their own yet (CC8): one thick upright line each.
+    static bool Plain(Unit t) => t.Mounted || t.Type.Wild || t.Type.Huge || t.Type.Look.Beast;
+
+    int CrudeShape(Unit t, Span<Capsule> into)
+    {
+        var f = FrameOf(t);
+        float r = MathF.Max(0.3f, BodyRadius(t)), top = t.Mounted ? 2.4f : 1.8f * f.Scale;
+        into[0] = new(f.Origin + Vector3.Up * MathF.Min(r, 0.5f), f.Origin + Vector3.Up * MathF.Max(r, top - r), r, HitRegion.Torso);
+        return 1;
     }
 
     /// Cost probe (`--bench-contact`): sweeps every swing under way against the foes round it, changing nothing.

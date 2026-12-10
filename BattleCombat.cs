@@ -6,15 +6,16 @@ namespace Ironfield;
 public partial class Battle
 {
     /// CR2: Active swing duration by weapon weight (0.12s - 0.20s).
-    static float ActiveTimeOf(Unit u)
+    float ActiveTimeOf(Unit u)
     {
+        if (SwingsByContact(u)) return ContactTimeOf(u); // long enough to be seen and answered (BattleContact.cs)
         var w = Weapons.Of(u.Type.Look.Weapon);
         float t = w.Active > 0 ? w.Active : w.Grip switch { Grip.Two => 0.18f, Grip.Pole => 0.16f, _ => 0.15f };
         return u.Swing == AttackDir.Thrust ? MathF.Max(0.12f, t - 0.02f) : t;
     }
 
     /// Two fidelity tiers (COMBAT_REWORK.md): full per-tick angular sweep in duels, FullFidelity arenas, for the player, and within 18m of the player.
-    bool HighFidelity(Unit u) => Options.Duel || Options.FullFidelity || u.IsPlayer || (Player.Active && Vector2.DistanceSquared(u.Pos, Player.Pos) <= 18f * 18f);
+    bool HighFidelity(Unit u) => Options.Contact || Options.Duel || Options.FullFidelity || u.IsPlayer || (Player.Active && Vector2.DistanceSquared(u.Pos, Player.Pos) <= 18f * 18f);
 
     /// CR4: Weapon class helpers shared by both player and AI troops.
     internal static bool IsCrushWeapon(Unit a) => a.Type.Style == AttackStyle.Crush
@@ -59,7 +60,7 @@ public partial class Battle
             && u.GuardDir == want && u.GuardSwitchCd <= MathHelper.Lerp(0.55f, 0.16f, skill))
         {
             u.Action = UnitAction.Block;
-            u.ActionTimer = threat.ActionTimer + 0.18f;
+            u.ActionTimer = threat.ActionTimer + GuardHold(threat, 0.18f);
             u.BlockStart = Time;
             u.Guard = true;
             u.Face(threat.Pos - u.Pos);
@@ -138,6 +139,11 @@ public partial class Battle
 
     void TickActive(Unit a, float prevProg, float curProg)
     {
+        if (SwingsByContact(a))
+        {
+            SweepContact(a, prevProg, curProg, (curProg - prevProg) * a.ActiveDuration);
+            return;
+        }
         if (a.Type.Flying)
         {
             if (!a.MassSwung && curProg >= 0.45f) { a.MassSwung = true; Strike(a); }
@@ -224,10 +230,7 @@ public partial class Battle
             if (!t.Active) continue;
 
             // Blade Clash / Chambering (CR2): intersecting swings from mirrored directions clash steel!
-            if (!a.Type.Huge && !t.Type.Huge && !a.Type.Look.Beast && !t.Type.Look.Beast
-                && t.Action is UnitAction.Active or UnitAction.Windup
-                && t.Swing == Dirs.Mirror(a.Swing)
-                && SideOf(a, t) == Side.Front && SideOf(t, a) == Side.Front)
+            if (Clashes(a, t))
             {
                 TriggerClash(a, t);
                 return;
@@ -249,17 +252,26 @@ public partial class Battle
             bool armorStop = !heavy && (stopped || (t.Type.Armor >= 14f && a.Power < 1.35f));
             if (a.Action != UnitAction.Active || a.HitCount >= cap || armorStop)
             {
-                if (a.Action == UnitAction.Active)
-                {
-                    if (a.IsPlayer) riposteSwing = false;
-                    a.LastSwing = a.Swing;
-                    a.Action = UnitAction.Recover;
-                    a.ActionTimer = a.IsPlayer ? 0.42f * a.Type.Recover / 0.5f : a.Mounted ? MathF.Min(a.Type.Recover, SaddleRecover) : a.Type.Recover;
-                }
+                if (a.Action == UnitAction.Active) EndSwing(a);
                 return;
             }
         }
     }
+
+    /// The weapon stops where it is: the swing is over early.
+    void EndSwing(Unit a)
+    {
+        if (a.IsPlayer) riposteSwing = false;
+        a.LastSwing = a.Swing;
+        a.Action = UnitAction.Recover;
+        a.ActionTimer = a.IsPlayer ? 0.42f * a.Type.Recover / 0.5f : a.Mounted ? MathF.Min(a.Type.Recover, SaddleRecover) : a.Type.Recover;
+    }
+
+    /// Whether this blade, arriving, meets the other's swing from the mirrored side and rings off it.
+    static bool Clashes(Unit a, Unit t) => !a.Type.Huge && !t.Type.Huge && !a.Type.Look.Beast && !t.Type.Look.Beast
+        && t.Action is UnitAction.Active or UnitAction.Windup
+        && t.Swing == Dirs.Mirror(a.Swing)
+        && SideOf(a, t) == Side.Front && SideOf(t, a) == Side.Front;
 
     /// CR2: Two mirrored swings collide -> steel ring, spark flash, recoil pushback, and fast counter-windup on chamber.
     /// Shift a unit by melee recoil/knockback without ever pushing them through a fortress wall bar.
