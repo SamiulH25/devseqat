@@ -27,3 +27,14 @@ Beds `Host`, `FarBattle`, `Din`, `Wind` and the `Clash` cues are built from thes
 - **Crowd Shouting/Speaking Ambience** — OpenGameArt, CC0. The army's murmur and the far roar.
 - **Amb Outside 1** — OpenGameArt, CC0. Open-air room tone.
 - **Windy Ambient Noise** — OpenGameArt, CC0. Wind.
+
+## Sonniss GDC 2024 pass (`tools/build_sonniss_audio.py`)
+
+The cues `SlashHeavy`, `SlashLight`, `KillCleave`, `BluntFlesh`, `BluntPlate`, `MailHit`, `BlockMetal`, `ParrySteel`,
+`Squelch`, `BoneHit`, `BashThud` and the beds `Birds`, `Forest`, `Crickets`, `Rain`, `River` are built from the
+**Sonniss GDC 2024 Game Audio Bundle** (royalty-free for use in games, no attribution required; the raw files may
+not be redistributed, so they are not in this repository). Packs used:
+
+- Justsoundeffects: Melee Weapons, Gore Mini Pack, Forest Ambiences, Forests of Norway
+- Pole Position: The Metal Hit Sweeteners Library, Wind In Trees, Winter Forest Stream
+- Systematic Sound: General Ambience Series (Rural Countryside 01, Nightscapes 01)
