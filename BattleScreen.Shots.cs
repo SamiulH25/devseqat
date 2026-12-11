@@ -137,7 +137,7 @@ partial class BattleScreen
                 pendingShot = shotIndex == 45 ? "gallery-variety" : "gallery-variety2"; shotIndex++; break;
             case 48 when pendingShot == null:
                 // Armour: one man in each body armour, close up, front then side.
-                Gallery(new[] { "manor_foot", "men_at_arms", "ironguard", "dune_spears", "league_pikes", "steppe_bows", "clansmen", "foot_knights" });
+                Gallery(new[] { "manor_foot", "men_at_arms", "patrician_guard", "dune_spears", "league_pikes", "steppe_bows", "clansmen", "compact_knights" });
                 zoom = 9.5f; camPitch = 0.06f; camFocus = new Vector2(-5.6f, 0.6f);
                 shotFrames = 0; shotIndex++; break;
             case 49 when shotFrames > 20:
@@ -153,7 +153,7 @@ partial class BattleScreen
                 pendingShot = "gallery-armour-side"; shotIndex++; break;
             case 53 or 55 when pendingShot == null:
                 // Melee (docs/archive/MELEE.md): three companies a side, 14 s after they charged; levies, then elites.
-                Clash(shotIndex == 53 ? "brevon_fyrd" : "iron_legionaries"); shotFrames = 0; shotIndex++; break;
+                Clash(shotIndex == 53 ? "brevon_fyrd" : "doge_guard"); shotFrames = 0; shotIndex++; break;
             case 54 or 56 when shotFrames > 20:
                 pendingShot = shotIndex == 54 ? "clash-levies" : "clash-elites"; shotIndex++; break;
             case 57 or 59 when pendingShot == null:
@@ -370,7 +370,7 @@ partial class BattleScreen
                 float ang = MathF.Atan2(toSpears.Y, toSpears.X);
                 b.Player.Facing = b.Player.Heading = b.Player.ViewFacing = b.Player.ViewHeading = ang;
                 b.Player.Speed = 0f;
-                var spearSq = b.AddSquad(1, Troops.Get("pikemen"), 8, new(60f, -8.5f), 8, -Vector2.UnitY);
+                var spearSq = b.AddSquad(1, Troops.Get("league_pikes"), 8, new(60f, -8.5f), 8, -Vector2.UnitY);
                 spearSq.Order = Order.Hold; spearSq.Formation = Formation.ShieldWall;
                 foreach (var u in spearSq.Units) { u.Facing = u.ViewFacing = -MathHelper.PiOver2; u.Vel = Vector2.Zero; u.Braced = true; }
                 yaw = ang; pitch = 0.15f;
@@ -644,9 +644,9 @@ partial class BattleScreen
         Swing("greatswords", AttackDir.Overhead, UnitAction.Windup, 0.05f);
         Swing("greatswords", AttackDir.Overhead, UnitAction.Recover, 0.85f);
         add("greatswords", 0).Action = UnitAction.Block;
-        add("pikemen", 0);
-        Swing("pikemen", AttackDir.Thrust, UnitAction.Windup, 0.1f);
-        Swing("pikemen", AttackDir.Thrust, UnitAction.Recover, 0.85f);
+        add("league_pikes", 0);
+        Swing("league_pikes", AttackDir.Thrust, UnitAction.Windup, 0.1f);
+        Swing("league_pikes", AttackDir.Thrust, UnitAction.Recover, 0.85f);
         Swing("halberdiers", AttackDir.Overhead, UnitAction.Windup, 0.05f);
         Swing("halberdiers", AttackDir.Overhead, UnitAction.Recover, 0.85f);
         Swing("dune_spears", AttackDir.Overhead, UnitAction.Recover, 0.85f);
@@ -690,8 +690,8 @@ partial class BattleScreen
     void StanceSheet(Func<string, int, Unit> add)
     {
         var w = add("men_at_arms", 0); w.Squad!.Formation = Formation.ShieldWall; // locked behind the shield
-        w = add("pikemen", 0); w.EnemyDist = 7; w.Rank = 0; // points set, front rank
-        w = add("pikemen", 0); w.EnemyDist = 7; w.Rank = 3; // a rear rank holds his pike up
+        w = add("league_pikes", 0); w.EnemyDist = 7; w.Rank = 0; // points set, front rank
+        w = add("league_pikes", 0); w.EnemyDist = 7; w.Rank = 3; // a rear rank holds his pike up
         w = add("halberdiers", 0); w.EnemyDist = 7; w.Rank = 0;
         foreach (var troop in new[] { "longbowmen", "crossbowmen" })
         {
@@ -719,7 +719,7 @@ partial class BattleScreen
                 if (Puppet.IdleOf(i, b.Time) is var (k, w) && k == kind && w > 0.99f) { u.Index = i; break; }
             return u;
         }
-        AtEase("pikemen", 1);
+        AtEase("league_pikes", 1);
         AtEase("greatswords", 1);
         AtEase("men_at_arms", 1);
         AtEase("men_at_arms", 2);
@@ -799,7 +799,7 @@ partial class BattleScreen
         SetWorld();
         var b = battle;
         b.Player.Pos = new(-30, -10);
-        var mine = b.AddSquad(0, Troops.Get(which switch { 0 => "iron_legionaries", 1 => "valhalla_reavers", _ => "kheshig" }), which == 2 ? 10 : 18, Vector2.Zero, which == 2 ? 5 : 9, Vector2.UnitY);
+        var mine = b.AddSquad(0, Troops.Get(which switch { 0 => "doge_guard", 1 => "valhalla_reavers", _ => "kheshig" }), which == 2 ? 10 : 18, Vector2.Zero, which == 2 ? 5 : 9, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 18, new(0, which == 1 ? 4 : 14), 9, -Vector2.UnitY);
         b.Update(1 / 60f);
         if (which == 1) foreach (var u in mine.Units.Take(6).ToList()) { foe.Units[0].Pos = u.Pos + Vector2.UnitY; b.Kill(u, foe.Units[0]); }
@@ -1195,7 +1195,7 @@ partial class BattleScreen
     {
         battle = Battle.Empty(1);
         SetWorld();
-        var order = only ?? new[] { "brevon_fyrd", "manor_foot", "men_at_arms", "ironguard", "shire_billmen", "pikemen", "commons_bowmen", "longbowmen",
+        var order = only ?? new[] { "brevon_fyrd", "manor_foot", "men_at_arms", "patrician_guard", "shire_billmen", "league_pikes", "commons_bowmen", "longbowmen",
             "march_scouts", "brevon_lancers", "knights", "captain" };
         float x = 0;
         foreach (var id in order)

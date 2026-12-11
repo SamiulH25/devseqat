@@ -75,6 +75,8 @@
   // undyed cloth keeps its own colour in every army
   paint('linen', 'm0_linen', '#c4b48e', cloth);
   paint('russet', 'm0_russet', '#765038', cloth);
+  // soot-blackened iron
+  paint('soot', 'm0_soot', '#37312d', px => speckle(px, 300, [0.8, 1.2, 1.45]));
 
   // ---------- meshes ----------
   let mesh, keys, offset = [0, 0, 0];

@@ -114,7 +114,7 @@ public static class Factions
         if (c != null && c.NobleFoot.Length > 0) return c.NobleFoot;
         var p = Culture(PeopleOf(culture));
         if (p != null && p.NobleFoot.Length > 0) return p.NobleFoot;
-        return "brevon_esquires";
+        return "tourney_squires";
     }
 
     /// The castle noble horse root for a culture (or its parent realm culture).

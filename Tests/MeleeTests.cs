@@ -28,9 +28,9 @@ public static partial class SelfTest
         Check(Soak(CoatKind.Padded, BlowKind.Blunt) < Soak(CoatKind.Mail, BlowKind.Blunt), "a padded coat softens a blow better than mail");
         Check(Soak(CoatKind.Plate, BlowKind.Cut) < Soak(CoatKind.Cloth, BlowKind.Cut) * 0.5f, "an edge does less than half on plate than on cloth");
         var b = Battle.Empty(46);
-        var sword = b.AddSquad(0, Troops.Get("ironguard"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
+        var sword = b.AddSquad(0, Troops.Get("patrician_guard"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
         var mace = Troops.All.First(t => !t.Wild && t.Hits == BlowKind.Blunt && t.Ammo == 0);
-        Check(sword.Type.Coat == CoatKind.Plate && sword.Type.Hits == BlowKind.Cut, "ironguard wear plate and cut");
+        Check(sword.Type.Coat == CoatKind.Plate && sword.Type.Hits == BlowKind.Cut, "patrician guard wear plate and cut");
         sword.Swing = AttackDir.Thrust;
         Check(Battle.BlowOf(sword, false, false) == BlowKind.Pierce, "a sword's thrust is a point");
         sword.Swing = AttackDir.Left;
@@ -44,7 +44,7 @@ public static partial class SelfTest
         Check(!Armour.Bleeds(CoatKind.Plate, BlowKind.Cut, 0.9f) && !Armour.Bleeds(CoatKind.Mail, BlowKind.Blunt, 0.9f), "an edge never opens plate, a blow never opens mail");
         Check(Armour.Bleeds(CoatKind.Cloth, BlowKind.Cut, 0.2f) && Armour.Bleeds(CoatKind.Plate, BlowKind.Pierce, 0.7f), "cloth always bleeds, a point that beats plate does too");
         var b = Battle.Empty(47);
-        var knight = b.AddSquad(1, Troops.Get("ironguard"), 1, new(0, 1.5f), 1, -Vector2.UnitY).Units[0];
+        var knight = b.AddSquad(1, Troops.Get("patrician_guard"), 1, new(0, 1.5f), 1, -Vector2.UnitY).Units[0];
         var peasant = b.AddSquad(1, Troops.All.First(t => !t.Wild && t.Coat == CoatKind.Cloth && t.Ammo == 0 && t.Mount == null), 1, new(1.5f, 0), 1, -Vector2.UnitX).Units[0];
         var sword = b.AddSquad(0, Troops.Get("manor_foot"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
         sword.Swing = AttackDir.Right;
@@ -98,7 +98,7 @@ public static partial class SelfTest
     /// Two companies at blows near the captain keep their fighting distance: nobody is shoved into his foe (BattleSpacing.cs).
     static void KeepsDistance()
     {
-        foreach (string troop in new[] { "manor_foot", "men_at_arms", "iron_legionaries" })
+        foreach (string troop in new[] { "manor_foot", "men_at_arms", "doge_guard" })
         {
             var b = Battle.Empty(7);
             b.Player.Pos = new(0, -17); // within 18 m of the lines: full swings and attack steps
@@ -174,7 +174,7 @@ public static partial class SelfTest
     {
         var b = Battle.Empty(47);
         Unit One(string id) => b.AddSquad(0, Troops.Get(id), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
-        var low = One("manor_foot"); var high = One("iron_legionaries");
+        var low = One("manor_foot"); var high = One("doge_guard");
         float Mean(Unit u) => Enumerable.Range(0, 400).Average(_ => b.SwingPause(u));
         float l = Mean(low), h = Mean(high);
         Console.WriteLine($"  pace: pause between blows, {low.Type.Id} (Arms {low.Type.Skills.Arms:0}) {l:0.00} s, {high.Type.Id} (Arms {high.Type.Skills.Arms:0}) {h:0.00} s");
@@ -204,7 +204,7 @@ public static partial class SelfTest
     static void MarchesInFormation()
     {
         var b = Battle.Empty(45);
-        var s = b.AddSquad(0, Troops.Get("ironguard"), 40, new(0, -40), 10, Vector2.UnitY);
+        var s = b.AddSquad(0, Troops.Get("patrician_guard"), 40, new(0, -40), 10, Vector2.UnitY);
         for (int i = 0; i < 60; i++) b.Update(1 / 60f);
         var to = new Vector2(60, -40);
         s.Order = Order.Hold;
@@ -236,7 +236,7 @@ public static partial class SelfTest
     /// M1: two companies meet as two lines and fight front to front, not as one blob.
     static void HoldsRanks()
     {
-        var (b, a, e) = Clash(41, "ironguard", "ironguard");
+        var (b, a, e) = Clash(41, "patrician_guard", "patrician_guard");
         float err = 0, mix = 0;
         int samples = 0;
         for (int i = 0; i < 60 * 25; i++)
@@ -257,7 +257,7 @@ public static partial class SelfTest
     {
         (float contact, float err) Run(bool reckless)
         {
-            var (b, a, e) = Clash(43, "ironguard", "ironguard", gap: 40);
+            var (b, a, e) = Clash(43, "men_at_arms", "men_at_arms", gap: 40);
             e.Order = Order.Hold;
             a.Reckless = reckless;
             float at = -1, err = 0;
@@ -282,7 +282,7 @@ public static partial class SelfTest
     /// M1: in the first seconds of contact the back ranks of a company hold their places: only the front fights.
     static void RearRanksWait()
     {
-        var (b, a, e) = Clash(42, "ironguard", "ironguard");
+        var (b, a, e) = Clash(42, "patrician_guard", "patrician_guard");
         a.Drill = e.Drill = 0.95f; // well drilled on both sides: no stragglers come round to the back ranks
         bool contact = false;
         float since = 0;
@@ -394,9 +394,9 @@ public static partial class SelfTest
     static void LeviesLoseRanks()
     {
         var levies = ClashOrder(45, "brevon_fyrd");
-        var drilled = ClashOrder(45, "ironguard");
-        Console.WriteLine($"melee: levies rank error {levies.err:0.00} m, intermix {levies.mix:P0}; ironguard {drilled.err:0.00} m, {drilled.mix:P0}");
-        Check(Battle.GradeOf(Battle.DrillOf(Troops.Get("brevon_fyrd"))) == Grade.Rabble && Battle.GradeOf(Battle.DrillOf(Troops.Get("iron_legionaries"))) == Grade.Elite, "levies are rabble, tier 6 elite");
+        var drilled = ClashOrder(45, "ashen_brothers");
+        Console.WriteLine($"melee: levies rank error {levies.err:0.00} m, intermix {levies.mix:P0}; drilled {drilled.err:0.00} m, {drilled.mix:P0}");
+        Check(Battle.GradeOf(Battle.DrillOf(Troops.Get("brevon_fyrd"))) == Grade.Rabble && Battle.GradeOf(Battle.DrillOf(Troops.Get("doge_guard"))) == Grade.Elite, "levies are rabble, tier 6 elite");
         Check(levies.err > drilled.err * 1.5f && levies.mix > drilled.mix, "levies end up a crowd, drilled men a line");
         var (b, a, _) = Clash(46, "brevon_fyrd", "brevon_fyrd");
         for (int i = 0; i < 60 * 20 && !a.Broken; i++) b.Update(1 / 60f);
@@ -681,7 +681,7 @@ public static partial class SelfTest
     /// M6: the grade the muster roll shows for a company is the one it fights at.
     static void MusterGrade()
     {
-        var rec = new CompanyRecord { Cohesion = 24, Traits = new() { "Veteran" }, Stacks = new() { new TroopStack { Troop = "men_at_arms", Men = 12 }, new TroopStack { Troop = "ironguard", Men = 6 } } };
+        var rec = new CompanyRecord { Cohesion = 24, Traits = new() { "Veteran" }, Stacks = new() { new TroopStack { Troop = "men_at_arms", Men = 12 }, new TroopStack { Troop = "patrician_guard", Men = 6 } } };
         var b = Battle.Empty(58);
         var co = new Company("men_at_arms", 18, "infantry", Traits: rec.Traits.ToArray(), Cohesion: rec.Cohesion);
         var types = rec.Stacks.SelectMany(k => Enumerable.Repeat(k.Type, k.Men)).ToList();

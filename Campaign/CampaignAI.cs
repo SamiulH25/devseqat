@@ -51,7 +51,12 @@ public partial class Campaign
                 string nRole = rng.Next(2) == 0 ? "horse" : "infantry";
                 if (CharacterOf(lord) is Character house) nRole = Gear.Get(SheetOf(house).Horse).Mount != "" && Troops.Get(SheetOf(house).Household).Class == UnitClass.Cavalry ? "horse" : "infantry"; // his own taste (the dice above stay thrown)
                 string noble = Armies.LineTroop(nRole, tier, faction);
-                if (!Troops.Get(noble).Noble) noble = NobleTroop(Factions.CultureOf(faction), nRole == "horse");
+                if (!Troops.Get(noble).Noble)
+                {
+                    noble = NobleTroop(Factions.CultureOf(faction), nRole == "horse");
+                    // A realm whose own lines hold no knights (Brevon) sends them further up the noble line, a tier under the lord's.
+                    if (!Troops.Get(Armies.LineTroop(nRole, Troops.MaxTier, faction)).Noble) noble = UpNobleLine(noble, tier - 1);
+                }
                 string actualNobleRole = Rules.TroopRole(noble);
                 lord.Companies.Add(NewCompany(noble, actualNobleRole, Math.Max(Scaled(3), (int)(Rules.CapOf(noble, actualNobleRole) * 0.45f)), 0, home));
             }

@@ -290,9 +290,9 @@ public static partial class SelfTest
         var lv = c.NewCompany("brevon_fyrd", "infantry", 10, 1000, town);
         c.Player.Companies.Add(lv);
         Check(c.Promotable(c.Player, lv, lv.Stack("brevon_fyrd"), "manor_foot", 1, 1000, out _, out string why) == 1, "levies rise to tier II in camp: " + why);
-        var ma = c.NewCompany("men_at_arms", "infantry", 10, 5000, town);
+        var ma = c.NewCompany("brevon_lancers", "horse", 10, 5000, town);
         c.Player.Companies.Add(ma);
-        var st = ma.Stack("men_at_arms");
+        var st = ma.Stack("brevon_lancers");
         var up = st.Type.UpgradesTo.First(t => Troops.Get(t).Tier > 3 && c.CanEnterLine(c.Player, ma, st.Troop, t, out _));
         Check(c.Promotable(c.Player, ma, st, up, 1, 5000, out _, out why) == 0 && why.Contains("TOWN"), $"tier III to {up} needs a town: " + why);
         Check(c.NextStep().Text.Contains("PROMOTE THEM"), "the next step says to promote in camp: " + c.NextStep().Text);
@@ -642,7 +642,7 @@ public static partial class SelfTest
         c.Captain.Fealty = true;
         var castle = c.S.Settlements.Where(s => s.Kind == SettlementKind.Castle && s.Faction == 2).OrderBy(s => Vector2.Distance(s.Pos, c.Player.Pos)).First();
         c.Player.Companies.Clear();
-        foreach (var t in new[] { "men_at_arms", "men_at_arms", "longbowmen", "pikemen" }) c.Player.Companies.Add(c.NewCompany(t, Rules.TroopRole(t), Rules.CapOf(t, Rules.TroopRole(t)), 0));
+        foreach (var t in new[] { "men_at_arms", "men_at_arms", "longbowmen", "league_pikes" }) c.Player.Companies.Add(c.NewCompany(t, Rules.TroopRole(t), Rules.CapOf(t, Rules.TroopRole(t)), 0));
         c.Player.Pos = castle.Pos + new Vector2(3, 0);
         // Clear the ground around the castle first: on a big map neighbours and reinforcements stand much further out than
         // the old test's 12, and an encounter would cut the night's rest short before the ladders are built.
@@ -1071,15 +1071,27 @@ public static partial class SelfTest
     static void UpgradeTreeVisibility()
     {
         var c = Campaign.New(19);
-        var town = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && s.Faction == 0); // an Azure town (on the drawn map, of one of its peoples)
+        var town = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && s.Faction == 1); // a Vespran town: Brevon's common lines stop short of elite
         c.Captain.Contract = town.Faction;
-        var ig = c.NewCompany("ironguard", "infantry", 6, 1000, town);
+        var ig = c.NewCompany("zweihanders", "infantry", 6, 1000, town);
         c.Player.Companies.Add(ig);
-        var tree = c.UpgradeGraph(c.Player, ig, "ironguard");
-        Check(tree.ContainsKey("aegis_wardens") && !tree.ContainsKey("paladins"), "upgrade screen hides noble lines from commoners while showing unlocked elite lines");
-        Check(!tree.ContainsKey("lily_squires"), "upgrade screen hides knight order lines when unsworn");
+        var tree = c.UpgradeGraph(c.Player, ig, "zweihanders");
+        Check(tree.ContainsKey("blademasters"), "upgrade screen shows unlocked elite lines");
+        Check(!tree.ContainsKey("sworn_brothers"), "upgrade screen hides knight order lines when unsworn");
         c.Captain.Contract = -1;
-        Check(!c.UpgradeGraph(c.Player, ig, "ironguard").ContainsKey("aegis_wardens"), "upgrade screen hides elite lines without a realm barracks");
+        Check(!c.UpgradeGraph(c.Player, ig, "zweihanders").ContainsKey("blademasters"), "upgrade screen hides elite lines without a realm barracks");
+    }
+
+    /// Brevon's redesigned tree (docs/pre-demo/TROOP_DESIGN.md): common lines stop at III but the sergeants' IV, regional
+    /// lines at III, and only the noble horse reaches V.
+    static void BrevonClimbs(string culture, List<UnitType> open)
+    {
+        int Top(string role) => open.Where(t => !t.Noble).Where(t => Rules.TroopRole(t.Id) == role).Max(t => t.Tier);
+        Check(Top("infantry") == 3 && Top("archers") == 3 && Top("horse") == 4, $"{culture}: foot and bows stop at III, the sergeants at IV");
+        Check(open.Where(t => t.Culture == "azure_march").All(t => t.Tier <= 3), $"{culture}: the Marchers stop at III");
+        var knight = Troops.Get(Factions.NobleHorse(culture));
+        int top = Troops.Get(Campaign.UpNobleLine(knight.Id, Troops.MaxTier)).Tier;
+        Check(knight.Tier == 3 && top == 5, $"{culture}: the noble line runs III to V (got {knight.Tier} to {top})");
     }
 
     static void Cultures()
@@ -1103,6 +1115,7 @@ public static partial class SelfTest
             bool main = Factions.All.Any(f => f.Culture == cul.Id);
             Console.WriteLine($"culture {cul.Id}: {seen.Count} troops open from {cul.Root}, tier VI: {string.Join(", ", topOwn.Select(t => t.Id))}");
             // A subculture's own troops stop at V (they are specialists); Skar fields no tier VI bows (barbarians, not archers).
+            if (Factions.PeopleOf(cul.Id) == "azure") { BrevonClimbs(cul.Id, seen.Select(Troops.Get).ToList()); continue; }
             if (main) Check(topOwn.Count >= 3, $"{cul.Id} men can climb from {cul.Root} to tier VI lines of their own");
             foreach (var role in new[] { "infantry", "archers", "horse" })
                 if (!(role == "archers" && Factions.PeopleOf(cul.Id) == "northern"))
@@ -1139,13 +1152,16 @@ public static partial class SelfTest
         Check(OwnPeople(0, az.Culture) && sh.Ready > 0, $"an azure company of ready shieldmen ({az.Culture})");
         Check(c.Promotable(c.Player, az, sh, "greatswords", 1, 1000, out _, out string why) == 0 && (why.Contains("NOT ON THIS LINE") || why.Contains("CANNOT TRAIN")), "azure men cannot train as crimson greatswords: " + why);
         Check(c.Promotable(c.Player, az, sh, "men_at_arms", 1, 1000, out _, out _) == 1, "but can as azure men-at-arms");
-        // Elite lines: azure ironguard -> paladins (tier V) needs an azure barracks in your realm.
-        var ig = c.NewCompany("ironguard", "infantry", 6, 1000, town);
+        // Elite lines: Vespran zweihanders -> blademasters (tier V) needs a Vespran barracks in your realm.
+        var vespra = c.S.Settlements.First(t => t.Kind == SettlementKind.Town && t.Faction == 1);
+        c.Player.Pos = vespra.Pos;
+        c.Captain.Contract = 1;
+        var ig = c.NewCompany("zweihanders", "infantry", 6, 1000, vespra);
         c.Player.Companies.Add(ig);
-        Check(c.Promotable(c.Player, ig, ig.Stack("ironguard"), "paladins", 1, 5000, out _, out why) == 0 && why.Contains("NOBLE"), "ironguard cannot be drilled into noble paladins: " + why);
-        Check(c.Promotable(c.Player, ig, ig.Stack("ironguard"), "aegis_wardens", 1, 5000, out _, out _) == 1, "a captain sworn to the Crown may train aegis wardens");
+        Check(!c.CanEnterLine(c.Player, ig, "zweihanders", "sword_brethren", out why) && why.Contains("NOBLE"), "greatswords cannot be drilled into noble sword brethren: " + why);
+        Check(c.Promotable(c.Player, ig, ig.Stack("zweihanders"), "blademasters", 1, 5000, out _, out why) == 1, "a captain sworn to Vespra may train blademasters: " + why);
         c.Captain.Contract = -1;
-        Check(c.Promotable(c.Player, ig, ig.Stack("ironguard"), "aegis_wardens", 1, 5000, out _, out why) == 0 && why.Contains("BARRACKS"), "a free captain may not: " + why);
+        Check(c.Promotable(c.Player, ig, ig.Stack("zweihanders"), "blademasters", 1, 5000, out _, out why) == 0 && why.Contains("BARRACKS"), "a free captain may not: " + why);
         // Each realm's lords field their own culture's troops.
         var w = Campaign.New(84);
         w.Player.Cooldown = 1e6f;
@@ -2171,9 +2187,9 @@ public static partial class SelfTest
         var co = c.Player.Companies.First();
         Check(c.CanEnterLine(c.Player, co, "brevon_fyrd", "crown_squires", out _), "levies still become (common) crown squires");
         Check(!c.CanEnterLine(c.Player, co, "brevon_lancers", "knights", out string why) && why.Contains("NOBLE"), "lancers cannot drill into knights");
-        Check(!c.CanEnterLine(c.Player, co, "ironguard", "paladins", out _), "ironguard cannot drill into paladins");
+        Check(!c.CanEnterLine(c.Player, co, "zweihanders", "sword_brethren", out _), "greatswords cannot drill into sword brethren");
         Check(c.CanEnterLine(c.Player, co, "brevon_fyrd", "manor_foot", out _), "levies still become shieldmen");
-        Check(c.CanEnterLine(c.Player, co, "paladins", "crown_maulers", out _) || !Troops.Get("crown_maulers").Noble, "a noble troop trains up the noble line");
+        Check(c.CanEnterLine(c.Player, co, "banner_knights", "paladin_knights", out _), "a noble troop trains up the noble line");
         // Everything XP can reach from the commoner roots without crossing the gate is common.
         var seen = new HashSet<string>(); var todo = new Stack<string>(new[] { "brevon_fyrd", "clansmen" });
         while (todo.Count > 0)
@@ -2221,7 +2237,7 @@ public static partial class SelfTest
             foreach (var t in c.S.Settlements.Where(t => t.Kind == SettlementKind.Town)) c.RefreshMercenaries(t);
             Check(c.S.Settlements.SelectMany(t => t.Mercenaries).SelectMany(m => m.Stacks).All(x => !x.Type.Noble || x.Type.Order != ""), "no sellsword company is noble");
         }
-        var pg = new PrisonerGroup { Troop = "paladins", Count = 4 };
+        var pg = new PrisonerGroup { Troop = "banner_knights", Count = 4 };
         c.Player.Prisoners.Add(pg);
         Check(c.RecruitPrisoners(pg) is string held && held.Contains("NOBLES"), "noble prisoners are ransomed, not recruited");
         // Every noble troop (outside an order's own gate) has a way in: a castle root, or a commoner parent (knighting, N3).
@@ -2237,9 +2253,9 @@ public static partial class SelfTest
 
         // N3: knighting one named veteran bypasses the stock gate for that man alone.
         var kc = Campaign.New(97);
-        var comp = kc.NewCompany("men_at_arms", "infantry", 5, 0, kc.S.Settlements.First(t => t.Faction == 0));
+        var comp = kc.NewCompany("brevon_lancers", "horse", 5, 0, kc.S.Settlements.First(t => t.Faction == 0));
         kc.Player.Companies.Add(comp);
-        var vet = new Soldier { Id = kc.S.NextId++, Name = "Alden", Troop = "men_at_arms", Battles = 2, Company = comp.Id };
+        var vet = new Soldier { Id = kc.S.NextId++, Name = "Alden", Troop = "brevon_lancers", Battles = 2, Company = comp.Id };
         comp.Roll.Add(vet);
         kc.S.Gold = 1000; kc.Captain.Renown = 200;
         Check(kc.CannotKnight(comp, vet)!.Contains("BATTLES"), "knighting requires veteran battles or of the banner");
@@ -2248,7 +2264,7 @@ public static partial class SelfTest
         Check(target != null && Troops.Get(target).Noble, $"knighting finds noble upgrade ({target})");
         int beforeGold = (int)kc.S.Gold;
         Check(kc.KnightMan(comp, vet) == null, "knighting succeeds");
-        Check(vet.Troop == target && vet.Knight && comp.Stacks.Any(s => s.Troop == target && s.Men == 1) && comp.Stacks.First(s => s.Troop == "men_at_arms").Men == 4 && kc.S.Gold < beforeGold,
+        Check(vet.Troop == target && vet.Knight && comp.Stacks.Any(s => s.Troop == target && s.Men == 1) && comp.Stacks.First(s => s.Troop == "brevon_lancers").Men == 4 && kc.S.Gold < beforeGold,
             "knighted veteran moves one man into the noble stack and spends gold");
         Check(kc.CannotKnight(comp, vet)!.Contains("ALREADY OF NOBLE"), "cannot knight an already noble man");
     }

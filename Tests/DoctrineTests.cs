@@ -7,12 +7,12 @@ public static partial class SelfTest
 {
     static void Doctrines()
     {
-        Check(Troops.Get("iron_legionaries").Doctrine == Doctrine.OathGround && Troops.Get("valhalla_reavers").Doctrine == Doctrine.BloodDebt
+        Check(Troops.Get("men_at_arms").Doctrine == Doctrine.OathGround && Troops.Get("phalanx_pikemen").Doctrine == Doctrine.OathGround && Troops.Get("valhalla_reavers").Doctrine == Doctrine.BloodDebt
             && Troops.Get("kheshig").Doctrine == Doctrine.FalseFlight, "the three pilot elites have their doctrines");
 
         // Oath-ground: halted, it is on; marching off, it ends.
         var b = Battle.Empty(5);
-        var oath = b.AddSquad(0, Troops.Get("iron_legionaries"), 12, new(0, -20), 6, Vector2.UnitY);
+        var oath = b.AddSquad(0, Troops.Get("men_at_arms"), 12, new(0, -20), 6, Vector2.UnitY);
         b.AddSquad(1, Troops.Get("brevon_fyrd"), 8, new(0, 60), 4, -Vector2.UnitY);
         for (int i = 0; i < 90; i++) b.Update(1 / 60f);
         Check(b.DoctrineOn(oath), "a halted company keeps its oath-ground");

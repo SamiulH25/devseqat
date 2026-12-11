@@ -10,7 +10,7 @@
   // first; "arcana" (0-3, default 1): how many of four great lords keep a circle of mages (docs/archive/ARCANA.md AR5). Realms not listed in "relations" start at peace. A culture's "kin" are the cultures whose troops its men may also
   // train as (docs/archive/WORLD.md W3); since W4 every realm's four lines are its own culture's troops.
   "cultures": [
-    { "id": "azure", "name": "Brevon", "root": "brevon_fyrd", "nobleFoot": "brevon_esquires", "nobleHorse": "tourney_squires", "mageRoot": "vigil_novices", "text": "heavy foot, crossbows and lances", "flavour": "Blue roofs and quiet bells" },
+    { "id": "azure", "name": "Brevon", "root": "brevon_fyrd", "nobleFoot": "tourney_squires", "nobleHorse": "tourney_squires", "mageRoot": "vigil_novices", "text": "a wall of spears for the heavy horse to charge from behind", "flavour": "Blue roofs and quiet bells" },
     { "id": "crimson", "name": "Vespra", "root": "civic_militia", "nobleFoot": "signorial_cadets", "nobleHorse": "compagnia_squires", "mageRoot": "hedge_apprentices", "text": "greatswords, halberds, longbows and heavy horse", "flavour": "Red banners and loud markets" },
     { "id": "northern", "name": "Skar", "root": "clansmen", "nobleFoot": "hearth_youths", "nobleHorse": "storm_squires", "mageRoot": "rune_apprentices", "text": "few and huge: great axes, shield-breakers and riders of boar and bear", "flavour": "Timber halls and smoke" },
     { "id": "southern", "name": "Qadir", "root": "oasis_levy", "nobleFoot": "ghulam_foot", "nobleHorse": "mamluk_pages", "mageRoot": "star_students", "kin": ["crimson", "northern"], "text": "fire and javelins, camel riders, archers and a paid household guard", "flavour": "Glassworks, star-towers and the water clocks" },
@@ -18,7 +18,7 @@
     { "id": "league", "name": "Brinemere", "root": "charter_watch", "nobleFoot": "guild_ensigns", "nobleHorse": "condottieri_squires", "mageRoot": "lab_apprentices", "kin": ["azure"], "text": "pikes and pavise crossbows, hired steel", "flavour": "Canals, cranes and counting houses" },
     { "id": "order", "name": "Tarn", "root": "lay_brothers", "nobleFoot": "vow_postulants", "nobleHorse": "squire_brothers", "mageRoot": "choir_novices", "kin": ["azure", "crimson"], "text": "sworn brothers on foot and knight-brothers", "flavour": "Bells, grey cloaks and a great stone chapter house" },
     {"id": "azure_heart", "name": "Crownlanders", "root": "brevon_fyrd", "kin": ["azure"], "text": "river-valley billmen, halberdiers and heavy lancers", "flavour": "Stone bridges, tournaments and rich abbey lands"},
-    {"id": "azure_march", "name": "Marchers", "root": "march_watch", "kin": ["azure"], "text": "pass scouts, border crossbows and light horse", "flavour": "Watch-fires on the scarred eastern border"},
+    {"id": "azure_march", "name": "Marchers", "root": "march_watch", "kin": ["azure"], "text": "watch-fire pickets and light horse with javelins", "flavour": "Watch-fires on the scarred eastern border"},
     {"id": "azure_coast", "name": "Bayfolk", "root": "brevon_fyrd", "kin": ["azure"], "text": "harbour crossbows, shipboard marines and sea-wardens", "flavour": "Salt-stained docks and tall-masted cogs"},
     {"id": "crimson_patrician", "name": "Vesprans", "root": "civic_militia", "kin": ["crimson"], "text": "civic pikes, guild halberds and duelist blades", "flavour": "Marble forums, guildhalls and crimson banners"},
     {"id": "crimson_alpine", "name": "Cragfolk", "root": "crag_herdsmen", "kin": ["crimson"], "text": "pass skirmishers, highland axes and crag halberdiers", "flavour": "Switchback trails and slate-roofed keeps"},
@@ -40,10 +40,10 @@
       "name": "Kingdom of Brevon", "palette": 0, "culture": "azure", "home": [-0.75, -0.05],
       "siege": 1.1, "arcana": 1,
       "lines": {
-        "infantry": ["brevon_fyrd", "manor_foot", "men_at_arms", "ironguard", "aegis_wardens", "iron_legionaries"],
-        "archers": ["town_crossbows", "town_crossbows", "crossbowmen", "arbalests", "heavy_arbalests", "heavy_arbalests"],
-        "spears": ["brevon_fyrd", "shire_billmen", "pikemen", "phalanx_pikemen", "silver_pikes", "grand_phalanx"],
-        "horse": ["crown_squires", "crown_squires", "brevon_lancers", "demi_lancers", "banner_knights", "paladin_knights"]
+        "infantry": ["brevon_fyrd", "manor_foot", "men_at_arms", "men_at_arms", "men_at_arms", "men_at_arms"],
+        "archers": ["town_crossbows", "town_crossbows", "crossbowmen", "crossbowmen", "crossbowmen", "crossbowmen"],
+        "spears": ["brevon_fyrd", "shire_billmen", "phalanx_pikemen", "phalanx_pikemen", "phalanx_pikemen", "phalanx_pikemen"],
+        "horse": ["crown_squires", "crown_squires", "brevon_lancers", "demi_lancers", "demi_lancers", "demi_lancers"]
       }
     },
     {

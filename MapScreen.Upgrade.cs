@@ -244,8 +244,8 @@ partial class MapScreen
                 fy += ui.U(10);
             }
         }
-        var traits = Battle.HomeTraits.Where(h => t.Has(h.Trait)).Select(h => h.Name)
-            .Concat(t.Passives.Select((p, i) => (e: Effects.Get(p), k: Battle.PassiveWeight(t.Tier, i))).Where(x => x.k > 0).Select(x => x.e.Name.ToUpperInvariant())).ToList();
+        var traits = Battle.ShownTraits.Where(h => t.Has(h.Trait)).Select(h => h.Name)
+            .Concat(t.Passives.Select((p, i) => (e: Effects.Get(p), k: Battle.PassiveWeight(t, i))).Where(x => x.k > 0).Select(x => x.e.Name.ToUpperInvariant())).ToList();
         if (traits.Count > 0 && fy + ui.U(14) <= d.Bottom) fy = Outcome(tx, fy, colW, "shield", string.Join(", ", traits), 1);
         if (n != root && Rules.TroopRole(n.Id) != Rules.RoleOf(c) && fy + ui.U(14) <= d.Bottom) Outcome(tx, fy, colW, "flag", $"JOINS A {Rules.TroopRole(n.Id).ToUpperInvariant()} COMPANY", -1);
 

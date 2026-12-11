@@ -17,6 +17,7 @@ async (repo, names = null, tree = false) => {
     belfry: 'gen_brevon_bows.js', rampart: 'gen_brevon_bows.js',
     spur: 'gen_brevon_riders.js', ironspur: 'gen_brevon_riders.js', warspur: 'gen_brevon_riders.js',
     squire: 'gen_brevon_riders.js', sunsteel: 'gen_brevon_riders.js', oriflamme: 'gen_brevon_oriflamme.js',
+    beacon: 'gen_brevon_march.js', ember: 'gen_brevon_march.js', wildfire: 'gen_brevon_march.js',
   };
   const model = name => load(KITS[name])(repo, null, lib, name);
   const man = (m, choice, at, tag) => Object.entries(m.SLOTS).map(([slot, variants]) => {
@@ -61,13 +62,13 @@ async (repo, names = null, tree = false) => {
   if (tree) {
     // columns are tiers I to V, rows the lines
     const TREE = [['levy', 1, 2], ['hedge', 2, 0], ['bulwark', 3, 0], ['shire', 2, 1], ['stonewall', 3, 1], ['belfry', 2, 2], ['rampart', 3, 2],
-      ['spur', 2, 3], ['ironspur', 3, 3], ['warspur', 4, 3], ['squire', 3, 4], ['sunsteel', 4, 4], ['oriflamme', 5, 4]];
+      ['spur', 2, 3], ['ironspur', 3, 3], ['warspur', 4, 3], ['squire', 3, 4], ['sunsteel', 4, 4], ['oriflamme', 5, 4], ['beacon', 1, 5], ['ember', 2, 5], ['wildfire', 3, 5]];
     const every = [];
     for (const [name, tier, line] of TREE) {
       const m = await model(name);
-      every.push(...man(m, all(m, 'a'), [(tier - 3) * 28, (4 - line) * 46, 0], name));
+      every.push(...man(m, all(m, 'a'), [(tier - 3) * 28, (5 - line) * 46, 0], name));
     }
-    shot(`${shots}tree.png`, 1500, 2300, [0, 112, 0], [-0.12, 0.04, 1], 480);
+    shot(`${shots}tree.png`, 1500, 2750, [0, 135, 0], [-0.12, 0.04, 1], 575);
     clear(every);
   }
   Canvas.updateAll();

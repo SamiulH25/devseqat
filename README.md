@@ -413,6 +413,10 @@ The core tension: **you are strongest as a leader when you are in the fight, but
   fight take heart. At each tier I-V of either path you take **one of two gifts** on the K sheet, for good (Second Wind or
   Hard Edge ... Tireless or Iron Banner). A knight order's rank lets you take both at one tier for every two ranks.
   You may advance in both paths. Enemy lords carry banners of their own; order knights carry aura.
+- **Knights of Valour:** Brevon's noble horse carry a lesser Valour of their own, which grows as they rise: Gilded Squires
+  (I) turn a little of each blow, Sunsteel Knights (II) fight with lit blades, and Oriflamme Knights (III) burn gold, bite
+  through armour, cannot be thrown, and steady every company near them. It spends as they are struck and returns with a
+  breath out of the fight.
   **Moments:** at your wall, fell an enemy champion of your tier or above and the wall breaks there and then: your tier
   rises for the rest of the fight, your valour fills and the men near you rally. Two lit blades within 3 m start a **clash
   of champions**: the men give you a ring, and blows between you land harder for up to 8 s. A Transcendent's light

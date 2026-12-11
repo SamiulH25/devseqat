@@ -175,10 +175,11 @@ sealed partial class MapScreen
     void NoblesTab(Settlement s, Rectangle body)
     {
         int bw = (body.Width - ui.U(8)) / 2;
-        foreach (bool mounted in new[] { false, true })
-            if (ui.Button(new Rectangle(body.X + (mounted ? bw + ui.U(8) : 0), body.Y, bw, ui.U(24)), $"{(mounted ? "MOUNTED" : "ON FOOT")}: {Troops.Get(Campaign.NobleTroop(s.Culture, mounted)).Name.ToUpperInvariant()}", true, "", nobleMounted == mounted))
+        bool allRide = Campaign.NobleTroop(s.Culture, false) == Campaign.NobleTroop(s.Culture, true); // Brevon: one choice, not two the same
+        foreach (bool mounted in allRide ? new[] { true } : new[] { false, true })
+            if (ui.Button(new Rectangle(body.X + (mounted && !allRide ? bw + ui.U(8) : 0), body.Y, allRide ? body.Width : bw, ui.U(24)), $"{(mounted ? "MOUNTED" : "ON FOOT")}: {Troops.Get(Campaign.NobleTroop(s.Culture, mounted)).Name.ToUpperInvariant()}", true, "", nobleMounted == mounted || allRide))
                 nobleMounted = mounted;
-        bool horse = nobleMounted;
+        bool horse = nobleMounted || allRide;
         TroopOffer(s, new Rectangle(body.X, body.Y + ui.U(30), body.Width, body.Height - ui.U(30)), Troops.Get(Campaign.NobleTroop(s.Culture, horse)), Style.PaletteOf(s.Faction), "NOBLE",
             s.Nobles, n => C.NobleCost(s, horse, n), new[] { "ONLY THE NOBLE LINES: KNIGHTS AND ORDERS", "NO DRILL MAKES COMMON MEN NOBLE" },
             C.CannotRecruitNobles(s), n => C.RecruitNobles(s, horse, n), $"noble{s.Id}{horse}");

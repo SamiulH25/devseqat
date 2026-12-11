@@ -417,6 +417,7 @@ public sealed partial class Battle
         anyAura |= t.HasAura;
         if (t.Flying) { flyers = true; u.Altitude = FlyHigh; } // a wyvern takes the field on the wing
         if (t.Wild && t.Has("web")) u.Spit = 1.5f + Units.Count % 5 * 0.5f; // spiders find their range before they spit
+        KindleKnight(u);
         Units.Add(u);
         return u;
     }
@@ -498,6 +499,7 @@ public sealed partial class Battle
         Lances();
         Mark(6);
         UpdateChampion(dt);
+        UpdateKnights(dt);
         UpdateArrows(dt);
         UpdateBlazes();
         UpdateEngines(dt); // engines of war (BattleEngines.cs)

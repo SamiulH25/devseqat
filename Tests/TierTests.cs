@@ -84,7 +84,7 @@ public static partial class SelfTest
     /// needed T1's Ride down for this: before it, 40 lancers riding round 20 knights was a coin flip).
     static void TierGap()
     {
-        foreach (var (culture, cls) in new[] { ("northern", UnitClass.Infantry), ("azure", UnitClass.Cavalry), ("crimson", UnitClass.Archer), ("azure", UnitClass.Skirmisher) })
+        foreach (var (culture, cls) in new[] { ("northern", UnitClass.Infantry), ("crimson", UnitClass.Archer), ("league", UnitClass.Skirmisher) })
         {
             var top = Troops.All.Where(t => t.Culture == culture && t.Class == cls && t.Tier == 6).OrderBy(t => t.Id).First();
             var low = Troops.All.Where(t => (t.Culture == culture || Factions.Open(culture, t.Culture)) && t.Class == cls && t.Tier == 3 && (t.Ammo > 0) == (top.Ammo > 0)).OrderBy(t => t.Culture == culture ? 0 : 1).ThenBy(t => t.Id).First();
@@ -93,6 +93,10 @@ public static partial class SelfTest
             Console.WriteLine($"tiers: 20 {top.Name} against {many} {low.Name}: {a:P0} against {b:P0} standing");
             Check(a * 20 > b * many, $"20 {top.Name} (VI) beat {many} {low.Name} (III)");
         }
+        // Brevon's peak is tier V: rare and extremely strong.
+        var (knights, sergeants) = TierFight("paladin_knights", "brevon_lancers", 921, 20, 40);
+        Console.WriteLine($"tiers: 20 Oriflamme Knights against 40 Ironspur Sergeants: {knights:P0} against {sergeants:P0} standing");
+        Check(knights * 20 > sergeants * 40, "20 Oriflamme Knights (V) beat 40 Ironspur Sergeants (III)");
     }
 
     /// A survey, not a test: every upgrade link fought against its parent, printed (`--selftest TierSurvey`).

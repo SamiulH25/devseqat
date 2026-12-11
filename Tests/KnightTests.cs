@@ -559,9 +559,9 @@ public static partial class SelfTest
             "the order is founded from your company and teaches your form");
         Check(c.CannotFound() != null && c.CannotSeekTrial(c.S.Orders[0].Id) != null, "one order of your own, and no other oath beside it");
         Check(c.Vowed("no_rob") && !c.Vowed("no_auto"), "your own creed binds you");
-        Check(c.CanEnterLine(c.Player, co, "ironguard", "sworn_brothers", out _), "your order trains its Sworn Brothers from a tier IV line");
+        Check(c.CanEnterLine(c.Player, co, "guild_swords", "sworn_brothers", out _), "your order trains its Sworn Brothers from a tier IV line");
         var other = Campaign.New(151);
-        Check(!other.CanEnterLine(other.Player, other.Player.Companies[0], "ironguard", "sworn_brothers", out _), "no one else trains them");
+        Check(!other.CanEnterLine(other.Player, other.Player.Companies[0], "guild_swords", "sworn_brothers", out _), "no one else trains them");
         // Knighting a named man.
         var m = c.NameMan(co, "test")!;
         m.Battles = 1;

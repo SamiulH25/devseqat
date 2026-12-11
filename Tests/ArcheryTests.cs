@@ -18,7 +18,7 @@ public static partial class SelfTest
         var b = Battle.Empty(3);
         ArcheryCompany(b, 0, "longbowmen", 30, 0, -15, 10);
         var shields = ArcheryCompany(b, 1, "manor_foot", 40, -12, 15, 8);
-        var open = ArcheryCompany(b, 1, "pikemen", 40, 12, 22, 8);
+        var open = ArcheryCompany(b, 1, "league_pikes", 40, 12, 22, 8);
         shields.Order = open.Order = Order.Hold;
         Run(b, 25);
         Check(open.HitsTaken > shields.HitsTaken * 2, $"bows pick the company without shields: {open.HitsTaken} hits on pikes, {shields.HitsTaken} on shields");
@@ -29,7 +29,7 @@ public static partial class SelfTest
         {
             b = Battle.Empty(seed);
             var bows = ArcheryCompany(b, 0, "longbowmen", 40, 0, -40, 10);
-            var foe = ArcheryCompany(b, 1, "pikemen", 60, 0, 50, 12);
+            var foe = ArcheryCompany(b, 1, "league_pikes", 60, 0, 50, 12);
             foe.Order = Order.Charge; foe.Target = bows;
             for (int i = 0; i < 40 * 60 && !foe.Units.Any(u => u.Active && bows.Units.Any(m => Vector2.DistanceSquared(u.Pos, m.Pos) < 16)); i++) b.Update(1 / 60f);
             down += b.Units.Count(u => u.Team == 1 && u.Hp <= 0 && !u.IsLeader);

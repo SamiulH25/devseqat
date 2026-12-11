@@ -36,6 +36,8 @@ public sealed class EffectDef
     public float Veil;
     /// > 0: an aura of this radius (m) round its bearer, on the companies of his side whose centre is inside it.
     public float Radius;
+    /// Works in full whatever its place among a troop's passives and whatever the tier (the Oriflamme, a third at tier V).
+    public bool Whole;
     /// Bad for those who carry it (drawn red): a curse, hunger, a storm over them.
     public bool Harmful => Damage < 0 || MoralePerSec < 0 || Shock > 0 || Tire > 0 || Speed < 0 || ArrowArmour < 0 || Block < 0 || Spread > 0;
 }

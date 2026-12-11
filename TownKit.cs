@@ -22,7 +22,7 @@ sealed record TownKit(
     public static readonly TownKit Brevon = new(
         "az_house", "az_tavern", "az_barracks", "az_keep", "az_wall", "az_tower", "az_gate", "az_well", "az_cross", "az_paving",
         "az_church", "az_cottage", "az_moot", "az_barn", "crops", "az_vines", "oak", "pine",
-        "brevon_fyrd", "manor_foot", "aegis_wardens", "crossbowmen", "town_crossbows", "linen_doublet", "ridingboots", new(226, 214, 190), new(72, 108, 170), new(78, 118, 52));
+        "brevon_fyrd", "manor_foot", "men_at_arms", "crossbowmen", "town_crossbows", "linen_doublet", "ridingboots", new(226, 214, 190), new(72, 108, 170), new(78, 118, 52));
 
     public static readonly TownKit Vespra = new(
         "vp_house", "vp_tavern", "vp_barracks", "vp_keep", "vp_wall", "vp_tower", "vp_gate", "vp_fountain", "vp_column", "vp_paving",

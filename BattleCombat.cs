@@ -799,7 +799,7 @@ public partial class Battle
         float mult = saddle * officer * tacFlank * (a.Avenging ? 1.1f : 1) * (t.Avenging ? 1.1f : 1) * (1 + a.VeteranBonus + (a.Armed ? 0.15f : 0)) * (1 + a.Mods.Damage + fury + headsman) * (1 + speed) * (1 + high) * (side == Side.Rear ? 1.5f : side == Side.Flank ? 1.2f : 1) * (t.Mounted ? a.Type.VsMounted * (a.Squad?.Company?.VsMounted ?? 1) : 1)
             * (t.Type.Wild ? a.Type.VsMonster : 1)  // monster hunters
             * (ranged && t.Type.Has("bones") ? 0.3f : 1) // arrows pass between a skeleton's ribs
-            * (a.IsPlayer && AuraBlade && !ranged || FoeBlade(a, ranged) ? BladeBite(a) : 1) // the aura blade (K1; a champion's, K6)
+            * (a.IsPlayer && AuraBlade && !ranged || FoeBlade(a, ranged) ? BladeBite(a) : !ranged ? KnightBite(a) : 1) // the aura blade (K1; a champion's, K6; a knight's)
             * ClashMult(a, t) // a clash of champions (MA7)
             * (a.Type.Wild ? BeastBlow(a) : 1); // a wounded bear's rage (BattleMonsters.cs)
         if (t.Squad != null) t.Squad.HitsTaken++;
@@ -834,7 +834,7 @@ public partial class Battle
         }
         float crushPierce = !ranged && IsCrushWeapon(a) ? 0.15f : 0f;
         bool foeBlade = FoeBlade(a, ranged);
-        float pierce = MathF.Min(0.9f, a.Type.Pierce + crushPierce + (a.IsPlayer && AuraBlade && !ranged || foeBlade ? BladePierce : 0));
+        float pierce = MathF.Min(0.9f, a.Type.Pierce + crushPierce + (a.IsPlayer && AuraBlade && !ranged || foeBlade ? BladePierce : !ranged ? KnightPierce(a) : 0));
         float real = Damage(a, t, dmg * mult * poleMult, side == Side.Rear ? 4 : side == Side.Flank ? 1.5f : 0, pierce, ranged, BlowOf(a, ranged, lance), region ?? RollRegion(a.Swing, ranged), impact); // maces, axes, bolts and the aura blade bite through armour
         if (a.IsPlayer && !ranged && AuraBlade) BladeMarks(t); // breaks a working, leaves craft marks (MA5)
         if (a.IsPlayer && !ranged) BladeLanded(t);
@@ -910,6 +910,7 @@ public partial class Battle
         real *= WildCombatMult(a, t, ranged); // WI5-WI6: spectral, silver_weak, damp, seize, burrow, trample
         if (a.IsPlayer || t.IsPlayer) real = AuraSoak(a, t, real, ranged); // aura armour (K1)
         if (FoeTier > 0 && (a == EnemyCaptain || t == EnemyCaptain)) real = FoeSoak(a, t, real, ranged); // a champion's (K6)
+        real = KnightSoak(t, real, ranged);
         t.Bled = blow is not { } met || Armour.Bleeds(cover.Coat, met, real / MathF.Max(0.01f, dmg));
         t.Hp -= real;
         t.HitFlash = 0.15f;

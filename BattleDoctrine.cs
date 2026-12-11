@@ -9,7 +9,7 @@ public enum Doctrine { None, OathGround, BloodDebt, FalseFlight }
 public sealed partial class Battle
 {
     /// The doctrine of a troop's people and arm. Knight orders, mages and subcultures have none yet.
-    public static Doctrine DoctrineFor(UnitType t) => t.StyleRank == 0 || t.Order != "" || t.Class == UnitClass.Caster ? Doctrine.None
+    public static Doctrine DoctrineFor(UnitType t) => (t.StyleRank == 0 && !HoldsEarly(t)) || t.Order != "" || t.Class == UnitClass.Caster ? Doctrine.None
         : t.Culture switch
         {
             "azure" when t.Mount == null && t.Ammo == 0 => Doctrine.OathGround,
@@ -17,6 +17,9 @@ public sealed partial class Battle
             "steppe" when t.Mount != null && t.Ammo > 0 => Doctrine.FalseFlight,
             _ => Doctrine.None,
         };
+
+    /// Brevon's front line stops at tier III and still keeps its oath: it holds while the horse rides.
+    static bool HoldsEarly(UnitType t) => t.Culture == "azure" && t.Tier == 3 && t.Mount == null && t.Ammo == 0 && !t.Noble;
 
     /// Name, card tag and the one line every screen shows.
     public static (string Name, string Tag, string Line) DoctrineText(Doctrine d) => d switch
@@ -40,7 +43,7 @@ public sealed partial class Battle
     };
 
     static Doctrine DoctrineOf(Squad s) => s.Units.Count > 0 ? s.Units[0].Type.Doctrine : Doctrine.None;
-    static int DoctrineRank(Squad s) => s.Units.Count > 0 ? s.Units[0].Type.StyleRank : 0;
+    static int DoctrineRank(Squad s) => s.Units.Count > 0 ? Math.Max(1, s.Units[0].Type.StyleRank) : 0;
 
     /// Its doctrine is at work now.
     public bool DoctrineOn(Squad s) => Time < s.DoctrineUntil;

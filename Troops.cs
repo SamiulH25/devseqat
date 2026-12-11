@@ -278,12 +278,15 @@ public static class Armies
     /// The troop a realm's line fields at a tier (1-7), from Data/factions.json.
     public static string LineTroop(string role, int tier, int faction) => Factions.Line(faction, role, tier);
 
+    /// A neutral ladder with a troop on every rung, for quick fights, tests and balance runs (realms field their own lines,
+    /// Data/factions.json). Brevon's foot stop at tier III, so the rungs above are other peoples'. The troops are picked so
+    /// auto-resolve and the fought battle still agree on this ladder (test `Calibration`).
     static readonly (string Role, string[] ByTier, int Base)[] Lines =
     {
-        ("infantry", new[] { "brevon_fyrd", "manor_foot", "men_at_arms", "ironguard", "paladins", "iron_legionaries" }, 24),
+        ("infantry", new[] { "brevon_fyrd", "manor_foot", "men_at_arms", "patrician_guard", "brigandiers", "doge_guard" }, 24),
         ("archers", new[] { "commons_bowmen", "commons_bowmen", "longbowmen", "yeoman_archers", "master_longbowmen", "royal_yeomen" }, 16),
-        ("spears", new[] { "brevon_fyrd", "shire_billmen", "pikemen", "phalanx_pikemen", "silver_pikes", "grand_phalanx" }, 12),
-        ("horse", new[] { "march_scouts", "brevon_lancers", "brevon_lancers", "knights", "banner_knights", "paladin_knights" }, 10),
+        ("spears", new[] { "brevon_fyrd", "shire_billmen", "league_pikes", "guild_pikes", "marsh_wardens", "doge_pikes" }, 12),
+        ("horse", new[] { "hobilars", "brevon_lancers", "brevon_lancers", "knights", "cataphracts", "iron_cataphracts" }, 10),
     };
 
     static int Count(int baseCount, string troop, bool enemy)

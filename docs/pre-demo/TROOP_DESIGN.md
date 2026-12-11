@@ -1,8 +1,9 @@
 # Troop trees, designed by the owner
 
-Status: **gathering principles (2026-12-10); nothing built.** The current trees (`Data/troops.json`, `docs/TROOPS.md`) are
-placeholders, to be replaced by trees the owner designs. Do not invent troops, names or branches without the owner's say.
-Where this disagrees with `FACTION_TREES.md`, `TROOP_CUT.md` or `NOBILITY.md` about the shape of a tree, this wins.
+Status (2026-12-11): **Brevon is built and in game** (trees, names, models, Valour). Every other faction still has its
+placeholder tree, to be replaced by trees the owner designs. Do not invent troops, names or branches without the
+owner's say. Where this disagrees with `FACTION_TREES.md`, `TROOP_CUT.md` or `NOBILITY.md` about the shape of a tree,
+this wins. How the models were made and the rules for the next ones: [`UNIT_MODELS.md`](UNIT_MODELS.md).
 
 ## Core principles
 
@@ -44,6 +45,30 @@ The heavy cavalry faction. Motto: the front line holds them while the cavalry ru
 
 The Bellcall Levy trains into spear, sword, crossbow or sergeant. The Oriflamme Knight is an **aura knight**.
 
+### The Marchers (subculture, agreed 2026-12-11)
+
+Brevon's borderers: light horse with javelins, under the regional rule (I-III). Look: watch-fire (soot-black bell cap,
+long russet hooded cloak with one blue stripe, leather and padding, a lantern or horn).
+
+| I | II | III |
+|---|---|---|
+| Beacon Watch (foot, axe and shield) | Ember Scout (javelins) | Wildfire Outrider (javelins, shield) |
+
+The Beacon Watch also trains into any of Brevon's main lines.
+
+### Valour (the aura knights, 2026-12-11)
+
+The owner: Oriflamme Knights are aura knights, and the tiers before them have lesser Valour so it grows with each
+promotion. Rules in `BattleValourKnights.cs`; each man has his own pool, which refills after 6 s out of the blows.
+
+| Troop | Rank | While it holds | Looks |
+|---|---|---|---|
+| Gilded Squire | I | takes 14% of a blow (7% of a shaft), blunts spells a little | faint ring, a few motes |
+| Sunsteel Knight | II | takes 26% (13%), lit blade: +10% damage, some armour pierce | bright ring, low flames |
+| Oriflamme Knight | III | takes 40% (20%), +20% damage, more pierce, cannot be thrown or cowed | tall fire, two rings, shaft of light |
+
+The Oriflamme alone also has an aura on companies within 20 m (less shaken, morale returns).
+
 ### Brevon's look (agreed 2026-12-10)
 
 Signature shape: the **bell** (flared bell helmets). Deep blue and white; gold only on nobles. Rank reads as
@@ -59,34 +84,37 @@ cloth, mail, plate, gold.
 | Gilded Squire, Sunsteel Knight | full polished plate, gold trim, armoured horse |
 | Oriflamme Knight | gilded closed helm, tall crest, red and gold war banner on the lance, glowing aura |
 
-Mock-up (spearman, sergeant, Oriflamme Knight): `.shots/brevon_mockup.png`, awaiting the owner's verdict. Its parts
-were throwaway overrides, not in the repo; the real ones belong in `tools/blender/kit.py`. No aura glow yet.
-Gotcha: a weapon with a recipe in `Data/weapons.json` is drawn as the composed `made_<weapon>` model, so replacing
-`weapon_<name>` alone changes nothing.
-
 ### In game: the Blockbench kits (since 2026-12-10)
 
-The whole Brevon tree is modelled. Each model is worn by a placeholder troop: names and stats are still the placeholders'.
+| Troop (id) | Kit (`brevon_...`) | Source |
+|---|---|---|
+| Bellcall Levy (`brevon_fyrd`) | levy | `gen_brevon_foot.js` |
+| Hedge Spearmen (`shire_billmen`) | hedge | `gen_brevon_foot.js` |
+| Bulwark Spearmen (`phalanx_pikemen`) | bulwark | `gen_brevon_foot.js` |
+| Shire Blades (`manor_foot`) | shire | `gen_brevon_foot.js` |
+| Stonewall Blades (`men_at_arms`) | stonewall | `gen_brevon_stonewall.js` |
+| Belfry Crossbows (`town_crossbows`) | belfry | `gen_brevon_bows.js` |
+| Rampart Arbalests (`crossbowmen`) | rampart | `gen_brevon_bows.js` |
+| Spur Riders (`crown_squires`) | spur | `gen_brevon_riders.js` |
+| Ironspur Sergeants (`brevon_lancers`) | ironspur | `gen_brevon_riders.js` |
+| Warspur Lancers (`demi_lancers`) | warspur | `gen_brevon_riders.js` |
+| Gilded Squires (`tourney_squires`) | squire | `gen_brevon_riders.js` |
+| Sunsteel Knights (`banner_knights`) | sunsteel | `gen_brevon_riders.js` |
+| Oriflamme Knights (`paladin_knights`) | oriflamme | `gen_brevon_oriflamme.js` |
+| Beacon Watch (`march_watch`) | beacon | `gen_brevon_march.js` |
+| Ember Scouts (`march_scouts`) | ember | `gen_brevon_march.js` |
+| Wildfire Outriders (`border_outriders`) | wildfire | `gen_brevon_march.js` |
 
-| Tree | Kit (`brevon_...`) | Worn by | Source |
-|---|---|---|---|
-| Bellcall Levy | levy | `brevon_fyrd` * | `gen_brevon_foot.js` |
-| Hedge Spearman | hedge | `shire_billmen` * | `gen_brevon_foot.js` |
-| Bulwark Spearman | bulwark | `phalanx_pikemen` * | `gen_brevon_foot.js` |
-| Shire Blade | shire | `manor_foot` | `gen_brevon_foot.js` |
-| Stonewall Blade | stonewall | `men_at_arms` | `gen_brevon_stonewall.js` |
-| Belfry Crossbow | belfry | `town_crossbows` | `gen_brevon_bows.js` |
-| Rampart Arbalest | rampart | `crossbowmen` | `gen_brevon_bows.js` |
-| Spur Rider | spur | `crown_squires` | `gen_brevon_riders.js` |
-| Ironspur Sergeant | ironspur | `brevon_lancers` | `gen_brevon_riders.js` |
-| Warspur Lancer | warspur | `demi_lancers` | `gen_brevon_riders.js` |
-| Gilded Squire | squire | `tourney_squires` | `gen_brevon_riders.js` |
-| Sunsteel Knight | sunsteel | `banner_knights` | `gen_brevon_riders.js` |
-| Oriflamme Knight | oriflamme | `paladin_knights` | `gen_brevon_oriflamme.js` |
+The ids are the old placeholders', so saves keep loading; each cut troop is in a successor's `was` list.
 
-\* These three now fight with spears, as designed: the levy's axe became a spear (shield kept), the billmen's goedendag
-and the pikemen's pike became spear and heater shield. `EnemySeesCaptain` and `Pillar3CombatFeel` use `march_watch`
-(axe and shield) where they need a short weapon.
+Decided while building (change if the owner wants otherwise):
+- Brevon's noble line is all mounted, so a castle offers only Gilded Squires (no foot esquire).
+- Ironspur Sergeants can be knighted into Sunsteel Knights (the one way from common to noble).
+- Stonewall Blades and Bulwark Spearmen keep the Oath-ground doctrine at tier III.
+- The three Knights of the Lily troops are untouched (tier up to VI) until knight subfactions are designed; they are
+  now reached from Gilded Squires. Mages are untouched too.
+- `Troops.MaxTier` is still 6: the other factions have not been redesigned.
+- Armies the tests and balance runs build (`Armies.Lines`) borrow other peoples' troops above tier III.
 
 - Every man gets his own mix of three makes of each part; the captain, leaders and heroes wear set A.
 - All in `tools/gltf/blockbench/`. `preview_brevon.js` renders kits to `.shots/brevon_blockbench/<kit>/` (and `tree.png`);
@@ -99,7 +127,7 @@ and the pikemen's pike became spear and heater shield. `EnemySeesCaptain` and `P
   arms, a blade's edge, the banner's size, and the crossbowmen's shield slung on the back (looks only).
 - Three hand-built detail levels, never auto-decimated: about 1,200-3,000 / 850-1,900 / 580-1,100 triangles a man.
   The full one is drawn only within 9 m of the camera.
-- Not done: the Oriflamme's aura glow, the horses.
+- Not done: the horses.
 
 ### Oriflamme Knight in Blockbench, with variants (2026-12-10)
 

@@ -484,7 +484,7 @@ public static partial class SelfTest
         b.Tick(1);
         Check(b.Untimed(bounty) && b.S.Contracts.Contains(bounty), "the bounty on a living brigand king never runs out");
         b.Player.Companies.Clear();
-        foreach (var t in new[] { "ironguard", "ironguard", "arbalests", "phalanx_pikemen" }) b.Player.Companies.Add(b.NewCompany(t, Rules.TroopRole(t), Rules.CapOf(t, Rules.TroopRole(t)), 0));
+        foreach (var t in new[] { "patrician_guard", "patrician_guard", "yeoman_archers", "phalanx_pikemen" }) b.Player.Companies.Add(b.NewCompany(t, Rules.TroopRole(t), Rules.CapOf(t, Rules.TroopRole(t)), 0));
         b.Encounter = band;
         float renown = b.Captain.Renown;
         var rep = b.AutoResolveEncounter();

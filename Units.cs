@@ -133,7 +133,7 @@ public sealed class UnitType
     public static readonly string[] KnownTraits = { "craven", "boss", "pack", "sweep", "knockback", "fear", "regen", "daylight", "fearless", "bones", "raised", "raise", "feed", "stakes",
         "poison", "web", "brood", "rage", "flying",
         "trample", "boulder", "prey_bows", "seize", "gaze", "burrow", "damp", "silver_weak", "spectral", "leap", "lurk", "sallow", "harrock", "gorm",
-        "outrider", "hillborn", "woodwise", "sandborn", "fenborn", "ironclad", "holdfast" };
+        "outrider", "hillborn", "woodwise", "sandborn", "fenborn", "ironclad", "holdfast", "valour1", "valour2", "valour3" };
     /// A body big enough to take more room, shove men aside and stand up to a horse (a troll).
     public bool Huge => Size >= 1.6f;
     /// Bound to its boss: loses heart when he falls.
@@ -222,6 +222,9 @@ public sealed class Unit
     public Vector2 Pos, Vel, Wish, Slot;
     public float Facing, ViewFacing; // radians on the ground plane; ViewFacing is the eased value the renderer draws
     public float Hp, Morale = 70, Stamina = 100, EnemyDist = float.MaxValue;
+    /// A knight of Valour's rank (0: none, to III) and what is left of it (BattleValourKnights.cs).
+    public int ValourRank;
+    public float Valour;
     /// Battle time of the last wound (a troll heals only when left alone).
     public float HurtAt = -99;
     /// His last wound drew blood: false when his coat held and only the shock came through (`Armour.Bleeds`).

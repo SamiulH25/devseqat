@@ -33,10 +33,19 @@ public sealed partial class MeshKit3D
         ["brevon_squire"] = new(OpenHelms: "a", Breasts: "ac", Lance: 0.7f),
         ["brevon_sunsteel"] = new(Breasts: "c", Lance: 0.9f),
         ["brevon_oriflamme"] = new(Breasts: "ac", Lance: 1f),
+        // the Marchers
+        ["brevon_beacon"] = new(OpenHelms: "abc", EdgeZ: true),
+        ["brevon_ember"] = new(OpenHelms: "abc"),
+        ["brevon_wildfire"] = new(OpenHelms: "abc"),
     };
 
-    /// Colour of a kit's accent slot (13), for what is not the army's to recolour: the Oriflamme's red.
-    public static Color? AccentOf(string kit) => kit == "brevon_oriflamme" ? new Color(186, 38, 32) : null;
+    /// Colour of a kit's accent slot (13), for what is not the army's to recolour: the Oriflamme's red, the Marchers' ember.
+    public static Color? AccentOf(string kit) => kit switch
+    {
+        "brevon_oriflamme" => new Color(186, 38, 32),
+        "brevon_beacon" or "brevon_ember" or "brevon_wildfire" => new Color(232, 116, 30),
+        _ => null,
+    };
 
     /// The kits' pixel textures, which go in the last rows of the painted atlas (Shading.cs); null if not there.
     public static string? KitTexPath() => new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() }

@@ -50,51 +50,26 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
     - Skalds `skalds` 5
       - Galdr-masters `galdr_masters` 6
 
-## Brevon (37)
+## Brevon (20)
 
-- Brevon Fyrd `brevon_fyrd` 1
-  - Manor Foot `manor_foot` 2
-    - Men-at-Arms `men_at_arms` 3
-      - Ironguard `ironguard` 4
-        - Aegis Wardens `aegis_wardens` 5
-          - Iron Legionaries `iron_legionaries` 6
-        - Paladins `paladins` 5
-          - Iron Legionaries `iron_legionaries` 6
-        - Sworn Brothers `sworn_brothers` 5 (common) (see above)
-      - Brevon Maceguard `brevon_maceguard` 4
-        - Brevon Hammerguard `brevon_hammerguard` 5
-          - Crown Maulers `crown_maulers` 6
-      - Foot Knights `foot_knights` 4
-        - Paladins `paladins` 5 (see above)
-        - Sworn Brothers `sworn_brothers` 5 (common) (see above)
-      - Lily Squires `lily_squires` 4
-        - Lily Knights `lily_knights` 5
-          - Wardens of the Lily `lily_wardens` 6
-  - Shire Billmen `shire_billmen` 2
-    - Pikemen `pikemen` 3
-      - Phalanx Pikemen `phalanx_pikemen` 4
-        - Silver Pikes `silver_pikes` 5
-          - Grand Phalanx `grand_phalanx` 6
+- Bellcall Levy `brevon_fyrd` 1
+  - Shire Blades `manor_foot` 2
+    - Stonewall Blades `men_at_arms` 3
+  - Hedge Spearmen `shire_billmen` 2
+    - Bulwark Spearmen `phalanx_pikemen` 3
     - Beast Hunters `beast_hunters` 3 (common)
-  - Town Crossbows `town_crossbows` 2
-    - Crossbowmen `crossbowmen` 3
-      - Arbalests `arbalests` 4
-        - Heavy Arbalests `heavy_arbalests` 5
-      - Pavise Crossbowmen `pavise_crossbowmen` 4
-        - Siege Crossbowmen `siege_crossbowmen` 5
-          - Fortress Bolters `fortress_bolters` 6
-  - Crown Squires `crown_squires` 2
-    - Brevon Lancers `brevon_lancers` 3
-      - Demi-Lancers `demi_lancers` 4
-        - Banner Knights `banner_knights` 5
-          - Paladin Knights `paladin_knights` 6
-- House Esquires `brevon_esquires` 3
-  - Foot Knights `foot_knights` 4 (see above)
-  - Lily Squires `lily_squires` 4 (see above)
-  - Sworn Brothers `sworn_brothers` 5 (common) (see above)
-  - Hollow Squires `hollow_squires` 4 (common) (see above)
-- Tourney Squires `tourney_squires` 3
-  - Demi-Lancers `demi_lancers` 4 (see above)
+  - Belfry Crossbows `town_crossbows` 2
+    - Rampart Arbalests `crossbowmen` 3
+  - Spur Riders `crown_squires` 2
+    - Ironspur Sergeants `brevon_lancers` 3
+      - Warspur Lancers `demi_lancers` 4
+      - Sunsteel Knights `banner_knights` 4 [valour2]
+        - Oriflamme Knights `paladin_knights` 5 [valour3]
+- Gilded Squires `tourney_squires` 3 [valour1]
+  - Sunsteel Knights `banner_knights` 4 [valour2] (see above)
+  - Lily Squires `lily_squires` 4
+    - Lily Knights `lily_knights` 5
+      - Wardens of the Lily `lily_wardens` 6
 - Vigil Novices `vigil_novices` 2
   - Lectors `lectors` 4
     - Magisters `magisters` 5
@@ -480,17 +455,15 @@ Each line is a troop, its tier and traits; indented lines are what it trains int
   - Goat Hunters `goat_hunters` 2 [hillborn]
     - Cliff Crossbows `cliff_crossbows` 3 [hillborn]
 
-## Marchers (5)
+## Marchers (3)
 
-- March Watch `march_watch` 1
-  - March Scouts `march_scouts` 2 [outrider]
-    - Border Outriders `border_outriders` 3 [outrider]
-      - Border Lancers `border_lancers` 4 [outrider]
-        - Pass Reivers `pass_reivers` 5 [outrider]
-  - Manor Foot `manor_foot` 2 (Brevon) (see above)
-  - Shire Billmen `shire_billmen` 2 (Brevon) (see above)
-  - Town Crossbows `town_crossbows` 2 (Brevon) (see above)
-  - Crown Squires `crown_squires` 2 (Brevon) (see above)
+- Beacon Watch `march_watch` 1
+  - Ember Scouts `march_scouts` 2 [outrider]
+    - Wildfire Outriders `border_outriders` 3 [outrider]
+  - Shire Blades `manor_foot` 2 (Brevon) (see above)
+  - Hedge Spearmen `shire_billmen` 2 (Brevon) (see above)
+  - Belfry Crossbows `town_crossbows` 2 (Brevon) (see above)
+  - Spur Riders `crown_squires` 2 (Brevon) (see above)
 
 ## Cragfolk (5)
 

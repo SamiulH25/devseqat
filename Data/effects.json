@@ -40,6 +40,8 @@
       "gallop": 1 },
     { "id": "paid_in_full", "name": "Paid in full", "icon": "coin", "line": "They do not run while their side has lost less than half its men.",
       "holdfast": 1 },
+    { "id": "oriflamme", "name": "Oriflamme", "icon": "star", "line": "Their aura burns: companies of their side within 20 m fear little and take heart.",
+      "radius": 20, "shock": -0.5, "moralePerSec": 0.8, "whole": true },
     // A notable's skill on the company he is posted to (Campaign/Notables.cs), and the captain's own presence on the army.
     { "id": "notable_shield", "name": "Shield-bearer", "icon": "shield", "line": "A notable teaches them to keep their shields up.", "block": 0.12 },
     { "id": "notable_reaver", "name": "Reaver", "icon": "fire", "line": "A notable leads their blows.", "damage": 0.12 },

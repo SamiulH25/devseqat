@@ -26,6 +26,51 @@ public static partial class SelfTest
     /// A troop with its stats but no style: the same man without the drill.
     static UnitType Plain(string troop) { var t = Troops.Get(troop).Clone(); t.Style = AttackStyle.None; t.StyleRank = 0; return t; }
 
+    /// Brevon's noble horse grows into Valour (TROOP_DESIGN.md): Gilded Squires I, Sunsteel Knights II, Oriflamme Knights
+    /// III, each rank taking more of a blow until it is spent. Only the Oriflamme's aura reaches other companies, and the
+    /// common sergeants have none of it.
+    static void AuraKnights()
+    {
+        // The same blows with the same dice, once on a lit knight and once on a spent one: what share gets through.
+        float Through(string troop)
+        {
+            float Taken(float valour)
+            {
+                var (c, knight, enemy) = StyleScene(troop, new Vector2(0, 2));
+                float sum = 0;
+                for (int i = 0; i < 60; i++)
+                {
+                    (knight.Valour, knight.Hp) = (valour, knight.Type.MaxHp);
+                    c.Hit(enemy[0], knight, 40, true);
+                    sum += knight.Type.MaxHp - knight.Hp;
+                }
+                return sum;
+            }
+            return Taken(Battle.AuraMax) / Taken(0);
+        }
+        string[] line = { "tourney_squires", "banner_knights", "paladin_knights" };
+        for (int rank = 1; rank <= 3; rank++)
+        {
+            var (_, man, _) = StyleScene(line[rank - 1], new Vector2(0, 2));
+            Check(man.ValourRank == rank && Battle.KnightLit(man), $"{man.Type.Name} have Valour {rank}");
+            Check(man.Type.HasAura == (rank == 3), $"only the Oriflamme's aura reaches other companies ({man.Type.Name})");
+        }
+        var shares = line.Select(Through).ToList();
+        Console.WriteLine($"valour: share of a shaft that gets through, ranks I-III: {string.Join(", ", shares.Select(x => x.ToString("P0")))}");
+        Check(shares[0] < 1 && shares[1] < shares[0] && shares[2] < shares[1], "each rank of Valour takes more of a blow");
+        var (_, sergeant, _) = StyleScene("demi_lancers", new Vector2(0, 2));
+        Check(sergeant.ValourRank == 0 && !Battle.KnightLit(sergeant), "a Warspur Lancer has no Valour");
+
+        var (b, a, foes) = StyleScene("paladin_knights", new Vector2(0, 2));
+        for (int i = 0; i < 10 && a.Valour >= Battle.AuraMax; i++) b.Hit(foes[0], a, 40, true);
+        Check(a.Valour < Battle.AuraMax, "it is paid from his pool");
+        a.Valour = 0;
+        a.Hp = a.Type.MaxHp;
+        foes[0].Hp = 0;
+        for (int i = 0; i < 60 * 20; i++) b.Update(1 / 60f);
+        Check(Battle.KnightLit(a), $"and out of the blows it comes back ({a.Valour:0})");
+    }
+
     /// D2: every tier V-VII troop has a style, from its weapon or named in the data; tiers I-IV have none; rank follows tier.
     static void StylesByTier()
     {
@@ -72,7 +117,7 @@ public static partial class SelfTest
         Check(foes[0].Pos.Y > 3.5f || foes[0].Dead, "a lance rides a man down");
         Check(foes[1].Hp < behind, "and the horse tramples the man behind");
 
-        (b, a, foes) = StyleScene("fortress_bolters", new Vector2(0, 12));
+        (b, a, foes) = StyleScene("doge_arbalesters", new Vector2(0, 12));
         b.Hit(a, foes[0], 5, true);
         Check(foes[0].Pos.Y > 12.4f, "a close bolt punches a man back");
     }
@@ -80,7 +125,7 @@ public static partial class SelfTest
     /// D2: a pike thrust that lands carries on to the man behind; the plain pike stops at the first.
     static void ThrustThrough()
     {
-        foreach (var (troop, through) in new[] { (Troops.Get("grand_phalanx"), true), (Plain("grand_phalanx"), false) })
+        foreach (var (troop, through) in new[] { (Troops.Get("doge_pikes"), true), (Plain("doge_pikes"), false) })
         {
             var (b, a, foes) = StyleScene(troop, new(0, 2), new(0, 3.2f), new(1.5f, 3.2f));
             float hp1 = foes[1].Hp, hp2 = foes[2].Hp;
@@ -100,7 +145,7 @@ public static partial class SelfTest
             {
                 var b = Battle.Empty(940 + seed);
                 var sa = b.AddSquad(0, axes, 16, new(0, -12), 8, Vector2.UnitY);
-                var sb = b.AddSquad(1, Troops.Get("iron_legionaries"), 16, new(0, 12), 8, -Vector2.UnitY);
+                var sb = b.AddSquad(1, Troops.Get("doge_guard"), 16, new(0, 12), 8, -Vector2.UnitY);
                 sa.Order = sb.Order = Order.Charge;
                 sa.Target = sb; sb.Target = sa;
                 for (int i = 0; i < 25 * 60; i++) b.Update(1 / 60f);
@@ -117,8 +162,8 @@ public static partial class SelfTest
     /// tier IV-VI foes, three seeds (score: own men standing plus foes out of the fight, dead or running; one man's slack for the dice).
     static void StylesOnlyAdd()
     {
-        foreach (var (troop, foe) in new[] { ("iron_thanes", "iron_legionaries"), ("valhalla_reavers", "iron_legionaries"), ("grand_blademasters", "iron_legionaries"),
-                     ("grand_phalanx", "grand_phalanx"), ("paladin_knights", "paladin_knights"), ("dragon_glaives", "iron_legionaries"), ("emir_mamluks", "storm_riders") })
+        foreach (var (troop, foe) in new[] { ("iron_thanes", "doge_guard"), ("valhalla_reavers", "doge_guard"), ("grand_blademasters", "doge_guard"),
+                     ("doge_pikes", "doge_pikes"), ("paladin_knights", "paladin_knights"), ("dragon_glaives", "doge_guard"), ("emir_mamluks", "storm_riders") })
         {
             float Score(UnitType t)
             {

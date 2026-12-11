@@ -50,6 +50,9 @@ public partial class Battle
         _ => 0,
     };
 
+    /// The strength of a troop's i-th passive: by its tier and place, or in full for one marked whole.
+    public static float PassiveWeight(UnitType t, int i) => Effects.Get(t.Passives[i]).Whole ? 1 : PassiveWeight(t.Tier, i);
+
     /// A troop's fixed totals from its passives (auras are left to the company pass).
     public static Mods TroopMods(UnitType t)
     {
@@ -59,7 +62,7 @@ public partial class Battle
         for (int i = 0; i < t.Passives.Length; i++)
         {
             var e = Effects.Get(t.Passives[i]);
-            float k = PassiveWeight(t.Tier, i);
+            float k = PassiveWeight(t, i);
             if (k > 0 && e.Radius <= 0) m.Add(e, k);
         }
         return m;
@@ -106,7 +109,7 @@ public partial class Battle
             for (int i = 0; i < b.Type.Passives.Length; i++)
             {
                 var e = Effects.Get(b.Type.Passives[i]);
-                float k = PassiveWeight(b.Type.Tier, i);
+                float k = PassiveWeight(b.Type, i);
                 if (e.Radius > 0 && k > 0 && Vector2.DistanceSquared(b.Pos, s.Center) < (e.Radius + s.Radius) * (e.Radius + s.Radius)) m.Add(e, k);
             }
         }

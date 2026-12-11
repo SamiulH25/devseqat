@@ -32,7 +32,54 @@ partial class BattleScreen
         if (battle.AuraTier > 0 && p.Active) Burns(p, mineFx, battle.AuraTier, !battle.Spent, battle.AuraBlade, AuraColour, dt);
         if (battle.FoeTier > 0 && e.Active)
             Burns(e, foeFx, battle.FoeTier, battle.FoeAura >= Battle.AuraLow, battle.FoeTier >= 2 && battle.FoeAura >= Battle.AuraLow && e.EnemyDist < 4, FoeValour, dt);
+        KnightsBurn(dt);
         vfx.Deep = false;
+    }
+
+    static readonly Color Oriflamme = new(255, 150, 30);
+
+    /// Knights of Valour (BattleValourKnights.cs), in the oriflamme's own flame-gold, smaller than a leader's fire for
+    /// there may be a whole company of them. It grows with the rank: I a faint ring underfoot and a few motes; II a bright
+    /// ring, a glow on the man, low flames and a lit weapon; III a tall fire, two rings and a shaft of light seen across the field.
+    void KnightsBurn(float dt)
+    {
+        foreach (var u in battle.Units)
+        {
+            if (!u.Active || !Battle.KnightLit(u) || u.IsPlayer) continue;
+            int rank = u.ValourRank;
+            float lift = u.Mounted ? 1.1f : 0, breath = 0.85f + 0.15f * MathF.Sin(valourClock * 3.1f + u.Index);
+            vfx.Decal(FxKind.Glow, u.Pos, 1.1f + 0.35f * rank, Oriflamme * ((0.1f + 0.17f * rank) * breath), 1.3f, 0);
+            vfx.Decal(FxKind.Rune, u.Pos, 0.95f + 0.1f * rank, Oriflamme * (0.38f * rank), 1.4f, 1, valourClock * 0.5f + u.Index, 0.2f);
+            // The light on the man himself, which reads in broad day where the ground ring does not.
+            if (rank >= 2 && !(u.IsPlayer && IsFirstPerson))
+                vfx.Sprite(FxKind.Glow, vfx.At(u.Pos, 1.25f + lift), rank >= 3 ? 1.8f : 1.2f, Oriflamme * ((rank >= 3 ? 0.6f : 0.35f) * breath), rank >= 3 ? 2f : 1.6f);
+            if (rank >= 3)
+            {
+                vfx.Decal(FxKind.Rune, u.Pos, 2.1f, Oriflamme * 0.8f, 1.2f, 1, -valourClock * 0.3f + u.Index, 0.7f);
+                vfx.Shaft(u.Pos, 7.5f, 0.45f * breath, Oriflamme * 0.55f, 1.3f, u.Index * 0.13f % 1);
+                if (u.Index % 3 == 0) vfx.Light(u.Pos, 1.6f + lift, Oriflamme, 0.7f * breath, 5.5f);
+            }
+            if (quality == Quality.Low) continue;
+            for (int i = vfx.Rate(rank == 1 ? 0 : rank == 2 ? 11 : 30, dt); i > 0; i--)
+                vfx.Add(new FxPart
+                {
+                    Kind = FxKind.Flame, Pos = vfx.At(u.Pos + vfx.Disc(rank >= 3 ? 0.65f : 0.45f), vfx.R(0.2f, 1.4f) + lift), Vel = new Vector3(0, vfx.R(0.9f, 2f) * (rank >= 3 ? 1.25f : 0.8f), 0),
+                    Life = vfx.R(0.35f, 0.7f), Size = vfx.R(0.2f, 0.4f) * (rank >= 3 ? 1.3f : 0.75f), Grow = -0.25f, From = Oriflamme, To = Oriflamme, Bright = 1.3f, Seed = vfx.R(),
+                });
+            for (int i = vfx.Rate(rank == 1 ? 5 : rank == 2 ? 8 : 14, dt); i > 0; i--)
+                vfx.Add(new FxPart
+                {
+                    Kind = FxKind.Mote, Pos = vfx.At(u.Pos + vfx.Disc(0.9f), vfx.R(0.2f, 1.6f) + lift), Vel = new Vector3(0, vfx.R(0.5f, 1.6f), 0),
+                    Life = vfx.R(0.8f, 1.5f), Size = vfx.R(0.05f, 0.09f), From = Pale(Oriflamme), To = Oriflamme, Bright = 2.6f, Seed = vfx.R(), Pivot = u.Pos, Swirl = 2f,
+                });
+            if (rank >= 2 && u.EnemyDist < 5 && u.Action != UnitAction.Active)
+            {
+                var root = Along(u.Pos, u.Dir, 0.35f, 1.25f + lift);
+                var tip = Along(u.Pos, u.Dir, u.Type.Reach + 0.35f, 1.05f + lift);
+                vfx.Strip(FxKind.Bolt, root, tip, 0.05f * rank, Oriflamme * (0.7f * breath), 1.15f);
+                vfx.Strip(FxKind.Bolt, root, tip, 0.018f * rank, Pale(Oriflamme, 0.35f), 2.2f * breath);
+            }
+        }
     }
 
     /// One bearer, this frame.

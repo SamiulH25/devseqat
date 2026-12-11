@@ -100,7 +100,7 @@ public static partial class SelfTest
             }
             return got;
         }
-        int testudo = Landed(With("iron_legionaries", "locked_shields", "unshakeable", "testudo")), open = Landed(NoPassives("iron_legionaries"));
+        int testudo = Landed(With("doge_guard", "locked_shields", "unshakeable", "testudo")), open = Landed(NoPassives("doge_guard"));
         Check(testudo < open * 0.7f, $"a testudo stops arrows from behind ({testudo} of 200 land, {open} without)");
 
         // Headsmen: a blow on a sergeant falls harder than on a common man.
@@ -164,8 +164,8 @@ public static partial class SelfTest
     /// (20 against 30 close foes, three seeds; score as StylesOnlyAdd).
     static void PassivesOnlyAdd()
     {
-        foreach (var (troop, foe) in new[] { ("grand_blademasters", "iron_legionaries"), ("grand_phalanx", "grand_phalanx"),
-                     ("paladin_knights", "paladin_knights"), ("dragon_glaives", "iron_legionaries") })
+        foreach (var (troop, foe) in new[] { ("grand_blademasters", "lily_wardens"), ("emir_spears", "emir_spears"),
+                     ("paladin_knights", "paladin_knights"), ("dragon_glaives", "lily_wardens") })
         {
             float Score(UnitType t)
             {

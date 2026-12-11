@@ -78,7 +78,7 @@ public static partial class SelfTest
         var wall = b.AddSquad(0, UnitType.Shieldman, 1, new Vector2(16, 0), 1, Vector2.UnitY).Units[0];
         wall.Squad!.Formation = Formation.ShieldWall;
         Check(Puppet.PoseOf(wall, 1, 0.5f) is { ShieldUp: true, Crouch: > 0 }, "a shield wall crouches behind its shields");
-        var pike = b.AddSquad(0, Troops.Get("pikemen"), 1, new Vector2(18, 0), 1, Vector2.UnitY).Units[0];
+        var pike = b.AddSquad(0, Troops.Get("league_pikes"), 1, new Vector2(18, 0), 1, Vector2.UnitY).Units[0];
         float upright = Puppet.PoseOf(pike, 1, 0.5f).WeapB;
         pike.EnemyDist = 7; pike.Rank = 0;
         Check(Puppet.PoseOf(pike, 1, 0.5f).WeapB < upright - 40, "the front rank sets its pikes at a foe close by");
@@ -831,7 +831,7 @@ public static partial class SelfTest
             var k = Battle.Empty(13);
             var me = k.Player;
             me.Type = Rules.CaptainType(new CaptainState { Kit = { Weapon = weapon } });
-            var knight = k.AddSquad(1, Troops.Get("ironguard"), 1, me.Pos + new Vector2(0, 1.5f), 1, -Vector2.UnitY).Units[0];
+            var knight = k.AddSquad(1, Troops.Get("patrician_guard"), 1, me.Pos + new Vector2(0, 1.5f), 1, -Vector2.UnitY).Units[0];
             knight.Type = knight.Type.Clone();
             knight.Type.BlockChance = 0;
             float hp = knight.Hp;
@@ -1027,7 +1027,7 @@ public static partial class SelfTest
         var b = Battle.Empty(11);
         var xb = b.AddSquad(0, Troops.Get("crossbowmen"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
         var bow = b.AddSquad(0, Troops.Get("commons_bowmen"), 1, new(4, 0), 1, Vector2.UnitY).Units[0];
-        var knight = b.AddSquad(1, Troops.Get("ironguard"), 1, new(0, 20), 1, -Vector2.UnitY).Units[0];
+        var knight = b.AddSquad(1, Troops.Get("patrician_guard"), 1, new(0, 20), 1, -Vector2.UnitY).Units[0];
         knight.Type = knight.Type.Clone();
         knight.Type.BlockChance = 0;
         // On the body, past the shield: this is about the armour.
@@ -1135,7 +1135,7 @@ public static partial class SelfTest
         Console.WriteLine($"ground: 2 s ride grass {horseGrass:0.0} m, wood {horseWood:0.0}; walk grass {footGrass:0.0}, wood {footWood:0.0}, road {footRoad:0.0}");
         Check(horseWood < horseGrass * 0.7f && footWood < footGrass && footWood / footGrass > horseWood / horseGrass, "a wood slows horse more than foot");
         Check(footRoad > footGrass, "the road is quicker");
-        var heavy = Troops.Get("iron_legionaries");
+        var heavy = Troops.Get("doge_guard");
         float Tired(GroundKind k) => Ride(heavy, k, (b, u) => u.Stamina);
         Check(Tired(GroundKind.Mud) < Tired(GroundKind.Grass), "mud tires an armoured man");
         var t = new Terrain(11, TerrainParams.Hills);
@@ -1738,10 +1738,10 @@ public static partial class SelfTest
         var weaker = Troops.All.SelectMany(t => t.UpgradesTo.Select(Troops.Get).Where(n => Power(n) <= Power(t)).Select(n => $"{t.Id} -> {n.Id} ({Power(t):0.0} -> {Power(n):0.0})")).ToList();
         Check(weaker.Count == 0, "every upgrade is a better soldier: " + string.Join("; ", weaker));
         for (int tier = 1; tier <= Troops.MaxTier; tier++)
-        {
-            Check(Troops.Tree("brevon_fyrd").Any(t => t.Tier == tier), $"levies tree reaches tier {Style.Numerals[tier]}");
             Check(Troops.Tree("clansmen").Any(t => t.Tier == tier), $"clansmen tree reaches tier {Style.Numerals[tier]}");
-        }
+        // Brevon peaks at V (docs/pre-demo/TROOP_DESIGN.md): its levies climb to it, the last step by knighting.
+        for (int tier = 1; tier <= 5; tier++) Check(Troops.Tree("brevon_fyrd").Any(t => t.Tier == tier), $"levies tree reaches tier {Style.Numerals[tier]}");
+        Check(Troops.Tree("brevon_fyrd").All(t => t.Tier <= 5), "and stops there");
         Check(Troops.All.Count(t => !t.Leader && !t.Wild) >= 80, $"6-tier troop tree ({Troops.All.Count(t => !t.Leader)} troops)");
         var roots = Factions.Cultures.SelectMany(cul => new[] { cul.Root, Factions.NobleFoot(cul.Id), Factions.NobleHorse(cul.Id) }).Where(id => id != "").Append("cutthroats").Distinct();
         var reachable = roots.SelectMany(Troops.Tree).Select(t => t.Id).ToHashSet(); // all culture/subculture roots, castle noble roots, and cutthroats

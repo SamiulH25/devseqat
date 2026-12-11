@@ -409,7 +409,7 @@ public static partial class SelfTest
         {
             foreach (var co in c.Player.Companies) foreach (var st in co.Stacks) st.Men = 0;
             c.Player.Companies.Clear();
-            c.Player.Companies.Add(c.NewCompany("ironguard", "infantry", c.Scaled(40), 0));
+            c.Player.Companies.Add(c.NewCompany("patrician_guard", "infantry", c.Scaled(40), 0));
             var band = c.S.Parties.First(p => p.Kind == PartyKind.Bandit && !p.Down);
             foreach (var co in band.Companies) foreach (var st in co.Stacks) st.Men = 0;
             band.Companies.Clear();
@@ -463,7 +463,7 @@ public static partial class SelfTest
         c.S.Gold = 5000;
         foreach (var co in c.Player.Companies) foreach (var st in co.Stacks) st.Men = 0;
         c.Player.Companies.Clear();
-        c.Player.Companies.Add(c.NewCompany("ironguard", "infantry", c.Scaled(30), 0));
+        c.Player.Companies.Add(c.NewCompany("patrician_guard", "infantry", c.Scaled(30), 0));
         var lair = c.Holdouts.First();
         foreach (var co in lair.Companies) foreach (var st in co.Stacks) st.Men = 0;
         lair.Companies.Clear();

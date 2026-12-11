@@ -7,11 +7,23 @@ namespace Ironfield;
 /// birth, so they train up the noble lines; commoners never do (CanEnterLine).
 public partial class Campaign
 {
-    public const string EsquireFoot = "brevon_esquires", EsquireHorse = "tourney_squires";
+    /// Brevon's knights all ride: its castles send the same squire whether you ask for foot or horse.
+    public const string EsquireFoot = "tourney_squires", EsquireHorse = "tourney_squires";
 
     /// The troop a castle's house sends: on foot or mounted.
     public static string NobleTroop(bool mounted) => mounted ? EsquireHorse : EsquireFoot;
     public static string NobleTroop(string culture, bool mounted) => mounted ? Factions.NobleHorse(culture) : Factions.NobleFoot(culture);
+
+    /// The highest troop up to `tier` that a noble troop trains into, along the first of its own people's upgrades.
+    public static string UpNobleLine(string troop, int tier)
+    {
+        for (var t = Troops.Get(troop); ; )
+        {
+            var next = t.UpgradesTo.Select(Troops.Get).FirstOrDefault(n => n.Noble && n.Culture == t.Culture && n.Order == "" && n.Tier <= tier);
+            if (next == null) return t.Id;
+            t = next;
+        }
+    }
 
     /// The steppe's noble houses are many: this many times the esquires, waiting and refilled.
     public static int NobleShare(Settlement s) => Factions.PeopleOf(s.Culture) == "steppe" ? 2 : 1;

@@ -10,12 +10,13 @@ public partial class Battle
     public const float CleaveShare = 0.7f, CleaveThrow = 2f, BreakThroughSpeed = 0.8f, BreakThroughCost = 3, RoarCost = 8, RoarEvery = 12, RoarReach = 7;
     float roarReady, standTick;
 
-    /// A man whose Valour holds: the captain, or an enemy champion.
-    bool Valiant(Unit u) => u.IsPlayer ? AuraTier > 0 && !Spent : u == EnemyCaptain && FoeTier > 0 && FoeAura >= AuraLow;
+    /// A man whose Valour holds against being thrown or cowed: the captain, an enemy champion, a knight of Valour III.
+    bool Valiant(Unit u) => u.ValourRank >= 3 && KnightLit(u) || (u.IsPlayer ? AuraTier > 0 && !Spent : u == EnemyCaptain && FoeTier > 0 && FoeAura >= AuraLow);
 
     /// Defy: the share of a spell that reaches a man (60% at tier I down to 20% at tier V); the rest is paid in Valour.
     float Defied(Unit t, float damage)
     {
+        if (KnightLit(t)) return KnightDefy(t, damage);
         if (!Valiant(t)) return damage;
         float soaked = damage * (0.3f + 0.1f * (t.IsPlayer ? AuraTier : FoeTier));
         if (t.IsPlayer) Aura = MathF.Max(0, Aura - soaked * SoakCost * 0.5f);

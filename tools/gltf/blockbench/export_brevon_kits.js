@@ -8,18 +8,21 @@
 async (repo) => {
   const fs = requireNativeModule('fs');
   const dir = repo + '/tools/gltf/blockbench/';
-  const FOOT = 'gen_brevon_foot.js', BOWS = 'gen_brevon_bows.js', RIDERS = 'gen_brevon_riders.js';
+  const FOOT = 'gen_brevon_foot.js', BOWS = 'gen_brevon_bows.js', RIDERS = 'gen_brevon_riders.js', MARCH = 'gen_brevon_march.js';
   // kit brevon_<name>: the file that builds it
   const KITS = {
     levy: FOOT, hedge: FOOT, bulwark: FOOT, shire: FOOT, stonewall: 'gen_brevon_stonewall.js', belfry: BOWS, rampart: BOWS,
     spur: RIDERS, ironspur: RIDERS, warspur: RIDERS, squire: RIDERS, sunsteel: RIDERS, oriflamme: 'gen_brevon_oriflamme.js',
+    beacon: MARCH, ember: MARCH, wildfire: MARCH,
   };
   const LEVELS = ['', '__far', '__tiny'];
-  // texture -> [the slot the game colours, the texture whose base is that slot's plain colour, a fixed colour for slot 0]
+  // texture -> [the slot the game colours, the texture whose base is that slot's plain colour, a fixed colour for slot 0,
+  // another texture whose pixels it borrows (the atlas's two rows are full)]
   const MATERIALS = {
     blue: [1, 'blue'], navy: [2, 'navy'], white: [14, 'white'], steel: [4, 'steel'], steeldk: [4, 'steel'], mail: [5, 'mail'],
     gold: [6, 'gold'], golddk: [6, 'gold'], leather: [7, 'leather'], leatherdk: [7, 'leather'], wood: [8, 'wood'], skin: [9, 'skin'],
     red: [13, 'red'], reddk: [13, 'red'], linen: [0, 'linen', [196, 180, 142]], russet: [0, 'russet', [118, 80, 56]], black: [0, null],
+    soot: [0, null, [56, 50, 46], 'steeldk'],
   };
   const PAINTED = Object.keys(MATERIALS).filter(k => MATERIALS[k][1]);
   const FIRST_CELL = 112; // the atlas's last two rows of eight (Shading.cs)
@@ -64,9 +67,9 @@ async (repo) => {
       const ao = 0.88 + 0.12 * Math.max(0, Math.min(1, unit(out)[1] * 0.5 + 0.5));
       const n = unit(ps.length === 4 ? cross(sub(ps[2], ps[0]), sub(ps[3], ps[1])) : cross(sub(ps[1], ps[0]), sub(ps[2], ps[0])));
       const arms = f.tag.endsWith('arms');
-      const [slot, plain, fixed] = arms ? [3, null] : MATERIALS[f.mat];
+      const [slot, plain, fixed, borrow] = arms ? [3, null] : MATERIALS[f.mat];
       const rgb = (slot === 0 ? fixed ?? [24, 20, 18] : [255, 255, 255]).map(v => Math.round(v * ao));
-      const cell = plain ? FIRST_CELL + PAINTED.indexOf(f.mat) : -1;
+      const cell = plain || borrow ? FIRST_CELL + PAINTED.indexOf(borrow ?? f.mat) : -1;
       const q = x => Math.min(511, Math.max(0, Math.round(x / 64 * 256)));
       const aux = uv => cell < 0 ? 0 : (cell < 64 ? 1 : -1) * (1 + (cell & 63) + q(uv[0]) * 64 + q(uv[1]) * 32768);
       for (let i = 1; i + 1 < ps.length; i++)
