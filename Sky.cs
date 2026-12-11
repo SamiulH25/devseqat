@@ -28,6 +28,14 @@ public static class Sky
     /// The colour of the moment for the final grade: gold at dawn and dusk, cool in rain, blue at night.
     public static Vector3 Grade { get; private set; } = Vector3.One;
 
+    /// Towards the light in image pixels (down is positive). Shorten the contact ray when looking into the light.
+    internal static Vector2 ScreenLight(Matrix view, Vector3 travel)
+    {
+        var light = Vector3.TransformNormal(-travel, view);
+        var ray = new Vector2(light.X, -light.Y);
+        return ray / MathF.Max(0.18f, ray.Length());
+    }
+
     static Sky() => Set(Weather.Clear);
 
     static readonly Vector3 NoonSun = new(1.0f, 0.89f, 0.72f), DuskSun = new(1.38f, 0.66f, 0.26f), MoonSun = new(0.34f, 0.54f, 0.98f);

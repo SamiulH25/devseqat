@@ -402,7 +402,7 @@ sealed class Shading : IDisposable
         gd.DepthStencilState = DepthStencilState.None;
         gd.RasterizerState = RasterizerState.CullNone;
         Pass(glow[0]!, s, "Bright", new Vector4(0, 0, MathHelper.Lerp(1.05f, 0.78f, Ironfield.Sky.Night), 0), BlendState.Opaque);
-        Pass(shafts!, glow[0]!, "Shafts", new Vector4(SunUv, 0, 0), BlendState.Opaque);
+        if (SunGlare > 0) Pass(shafts!, glow[0]!, "Shafts", new Vector4(SunUv, 0, 0), BlendState.Opaque);
         for (int i = 1; i < GlowLevels; i++) Pass(glow[i]!, glow[i - 1]!, "Down", default, BlendState.Opaque);
         for (int i = GlowLevels - 2; i >= 0; i--) Pass(glow[i]!, glow[i + 1]!, "Up", default, BlendState.Additive);
     }
@@ -418,7 +418,7 @@ sealed class Shading : IDisposable
         if (glowOn) BuildGlow(s);
         gd.SetRenderTarget(null);
         Post.Parameters["BloomTex"].SetValue(glowOn ? glow[0]! : (Texture2D)WhiteTex);
-        Post.Parameters["ShaftTex"].SetValue(glowOn ? shafts! : (Texture2D)WhiteTex);
+        Post.Parameters["ShaftTex"].SetValue(glowOn && SunGlare > 0 ? shafts! : (Texture2D)WhiteTex);
         // x = glow strength, y = shaft strength, z = exposure.
         Post.Parameters["Glare"].SetValue(new Vector4(glowOn ? MathHelper.Lerp(0.1f, 0.18f, Ironfield.Sky.Night) : 0, glowOn ? 0.32f * SunGlare : 0,
             MathHelper.Lerp(0.74f, 0.84f, Ironfield.Sky.Night), 0));
@@ -513,9 +513,7 @@ sealed class Shading : IDisposable
         PixelPost.Parameters["Time"].SetValue((float)(Environment.TickCount64 % 100000) / 1000f);
         PixelPost.Parameters["OutlineCfg"].SetValue(cfg);
         PixelPost.Parameters["DepthAB"].SetValue(new Vector2(-proj.M33, proj.M43));
-        var sunScr = new Vector2(-Ironfield.World.SunDir.X, Ironfield.World.SunDir.Y);
-        if (sunScr.LengthSquared() > 1e-4f) sunScr.Normalize(); else sunScr = new Vector2(0.55f, -0.75f);
-        PixelPost.Parameters["SunScreen"]?.SetValue(new Vector2(sunScr.X, -sunScr.Y));
+        PixelPost.Parameters["SunScreen"]?.SetValue(Ironfield.Sky.ScreenLight(Unit3D.Parameters["View"].GetValueMatrix(), Ironfield.World.SunDir));
         PixelPost.CurrentTechnique.Passes[0].Apply();
         gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
     }
@@ -539,9 +537,7 @@ sealed class Shading : IDisposable
         PixelPost.Parameters["Time"].SetValue((float)(Environment.TickCount64 % 100000) / 1000f);
         PixelPost.Parameters["DepthAB"].SetValue(Vector2.Zero);
         PixelPost.Parameters["OutlineCfg"].SetValue(outlineCfg ?? new Vector4(0.95f, 0.85f, 0.90f, 0));
-        var sunScr = new Vector2(-Ironfield.World.SunDir.X, Ironfield.World.SunDir.Y);
-        if (sunScr.LengthSquared() > 1e-4f) sunScr.Normalize(); else sunScr = new Vector2(0.55f, -0.75f);
-        PixelPost.Parameters["SunScreen"]?.SetValue(new Vector2(sunScr.X, -sunScr.Y));
+        PixelPost.Parameters["SunScreen"]?.SetValue(Ironfield.Sky.ScreenLight(Unit3D.Parameters["View"].GetValueMatrix(), Ironfield.World.SunDir));
         PixelPost.CurrentTechnique.Passes[0].Apply();
         gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
     }

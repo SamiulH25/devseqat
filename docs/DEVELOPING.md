@@ -629,6 +629,20 @@ There are no bought art, texture or pre-rendered WAV/OGG files. The images are t
   scene target, post pass with FXAA). Quality High = shadows + post, Medium = no shadows, Low = fixed-function. GLSL rules
   are in the README "Shaders" section: render targets sample upside down on GL, vertex shaders end with `FIXUP_POSITION`,
   no MSAA (breaks Mesa/Xvfb).
+- **Battle visibility and light** (December 2026 shader pass). `BattleScreen.DrawShaded` sets `GroundMap` before shadows
+  and keeps it through unit composition. Its presence sets `Field.y`, so clearing it early switches depth drawing to
+  campaign rules. Colour and unit depth need the same trample, camera and tree cuts. The shadow pass omits near trees
+  without copying the camera dither. Every retained outline takes its source depth. Screen-space contact rays use
+  `Sky.ScreenLight` with the unit view matrix. Set that matrix before compositing. Slots 7 and 8 select leather and wood
+  in both `Puppet3D.BuildPatAlpha` and the instanced shader. Cloth uses two-sided normals and a weaker rim.
+- **Water**. The foliage technique also draws water. UV.y below -9.5 marks water and UV.x stores flow or shelf position,
+  never wind sway. Bank silt uses UV.y -0.48. Only the drawn campaign channel is raised over the sampled bed. Battle
+  levels, the terrain height grid, navigation and saves are unchanged. Coarse shorelines can still show facets at close range.
+- **Verification**. Run `tools/check.sh` or the focused `--selftest RenderMath` after building. For visual checks use the
+  shots in TOOLING.md with `IRONFIELD_PRESS=7 IRONFIELD_PRESS_FILTER=03-array,04-captain` by day and with
+  `IRONFIELD_WEATHER=1,0,0` at night. Check heraldry from behind, then `campaign-river.png` in map-only shots for exposed
+  ground across the channel or strips of bank extending out to sea. If Xvfb fails on swap interval, try
+  `SDL_VIDEO_X11_FORCE_EGL=1`. Hardware performance and driver coverage need separate checks.
 - **Light:** `Sky.cs` sets sun, ambient and fog from the hour and weather.
 - **Sound and music:** Everything runs at 44.1 kHz (`Synth.Rate = 44100`). `AudioSynth.cs` and its partials
   (`AudioSynth.Combat.cs`, `AudioSynth.Creatures.cs`, `AudioSynth.World.cs` — static class `Synth`, pure maths, headless)

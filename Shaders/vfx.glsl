@@ -30,6 +30,12 @@ float Noise(vec2 p)
     return mix(mix(Hash(i), Hash(i + vec2(1.0, 0.0)), f.x), mix(Hash(i + vec2(0.0, 1.0)), Hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 float Fbm(vec2 p) { return Noise(p) * 0.55 + Noise(p * 2.13 + 7.3) * 0.3 + Noise(p * 4.41 + 3.1) * 0.15; }
+// Zero radius occurs on the first frame of expanding spells.
+float Falloff(float inner, float outer, float d)
+{
+    return outer > inner ? 1.0 - smoothstep(inner, outer, d) : 0.0;
+}
+
 float Band(float d, float w) { return 1.0 - smoothstep(0.0, w, abs(d)); }
 
 void main()
@@ -47,12 +53,12 @@ void main()
     if (kind == 0) // glow: a hot core in a wide halo
     {
         float h = max(0.0, 1.0 - r);
-        a = h * h * 0.7 + smoothstep(0.35, 0.0, r) * 0.8;
-        col = mix(col, vec3(1.0), (smoothstep(0.3, 0.0, r) * 0.75) * white);
+        a = h * h * 0.7 + Falloff(0.0, 0.35, r) * 0.8;
+        col = mix(col, vec3(1.0), (Falloff(0.0, 0.3, r) * 0.75) * white);
     }
     else if (kind == 1) // spark: a streak along u with a bright head
     {
-        a = max(0.0, 1.0 - abs(uv.y)) * smoothstep(-1.0, 0.4, uv.x) * smoothstep(1.0, 0.75, uv.x);
+        a = max(0.0, 1.0 - abs(uv.y)) * smoothstep(-1.0, 0.4, uv.x) * Falloff(0.75, 1.0, uv.x);
         col = mix(col, vec3(1.0), (smoothstep(0.2, 0.9, uv.x) * 0.8) * white);
     }
     else if (kind == 2) // flame: a torn tongue that burns from white through its colour to deep red
@@ -97,21 +103,21 @@ void main()
         lines += inCell * step(0.5, Hash(cell + seed)) * 0.9;
         lines += Band(sin(ang * sides * 2.0 - Time * 0.5), 0.07) * step(0.55, r) * step(r, 0.82) * 0.7;
         float drawn = step(fract((ang + 3.14159) / 6.28318), clamp(age * 6.0, 0.0, 1.0));
-        a = (min(lines, 1.0) + smoothstep(1.0, 0.0, r) * 0.1) * drawn * step(r, 1.0);
+        a = (min(lines, 1.0) + Falloff(0.0, 1.0, r) * 0.1) * drawn * step(r, 1.0);
         col = mix(col, vec3(1.0), (min(lines, 1.0) * 0.25) * white);
     }
     else if (kind == 6) // shaft of light: u across, v up, streaks running down it
     {
         float side = max(0.0, 1.0 - abs(uv.x));
         float streak = Fbm(vec2(uv.x * 5.0 + seed, uv.y * 1.2 + Time * 3.0));
-        a = (side * side * (0.35 + streak * 0.8) + smoothstep(0.3, 0.0, abs(uv.x)) * 0.5) * smoothstep(1.0, 0.45, uv.y);
-        col = mix(col, vec3(1.0), (smoothstep(0.35, 0.0, abs(uv.x)) * 0.7) * white);
+        a = (side * side * (0.35 + streak * 0.8) + Falloff(0.0, 0.3, abs(uv.x)) * 0.5) * Falloff(0.45, 1.0, uv.y);
+        col = mix(col, vec3(1.0), (Falloff(0.0, 0.35, abs(uv.x)) * 0.7) * white);
     }
     else if (kind == 7) // bolt: a white core in a coloured sheath, v across
     {
         float d = abs(uv.y);
-        a = smoothstep(1.0, 0.1, d) * 0.5 + smoothstep(0.34, 0.14, d);
-        col = mix(col, vec3(1.0), (smoothstep(0.34, 0.1, d) * clamp(bright - 1.0, 0.0, 1.0)) * white); // dim strips are solid things, not light
+        a = Falloff(0.1, 1.0, d) * 0.5 + Falloff(0.14, 0.34, d);
+        col = mix(col, vec3(1.0), (Falloff(0.1, 0.34, d) * clamp(bright - 1.0, 0.0, 1.0)) * white); // dim strips are solid things, not light
         if (bright <= 1.0) { col *= 1.25 - d * 0.7; cover = a; a = step(0.05, a); cover = a; }
     }
     else if (kind == 8) // shard: a hard chip of stone or ice, one face lit
@@ -126,8 +132,8 @@ void main()
         float wave = sin(uv.x * 6.0 - Time * 7.0 + seed) * 0.28 * (1.0 - uv.x * 0.5 - 0.5);
         float d = abs(uv.y - wave);
         float taper = smoothstep(-1.0, 0.7, uv.x);
-        a = smoothstep(taper * 0.75, 0.0, d) * smoothstep(1.0, 0.8, uv.x) * (0.55 + Fbm(vec2(uv.x * 3.0 - Time * 4.0, uv.y * 3.0 + seed)));
-        col = mix(col, vec3(1.0), (smoothstep(0.18, 0.0, d) * taper * 0.35) * white);
+        a = Falloff(0.0, taper * 0.75, d) * Falloff(0.8, 1.0, uv.x) * (0.55 + Fbm(vec2(uv.x * 3.0 - Time * 4.0, uv.y * 3.0 + seed)));
+        col = mix(col, vec3(1.0), (Falloff(0.0, 0.18, d) * taper * 0.35) * white);
     }
     else if (kind == 10) // dome: u round (-1..1), v from rim to crown; a lattice that shines at the rim
     {
@@ -149,9 +155,9 @@ void main()
         float d = abs(sin((ang + wob) * arms * 0.5)) * r;
         float branch = abs(Fbm(uv * 4.5 + seed * 2.0) - 0.5);
         float reach = clamp(age * 5.0, 0.0, 1.0) * (0.75 + n * 0.35);
-        float crack = max(smoothstep(0.07 * (1.0 - r) + 0.012, 0.0, d), smoothstep(0.028, 0.0, branch) * 0.8) * step(r, reach);
+        float crack = max(Falloff(0.0, 0.07 * (1.0 - r) + 0.012, d), Falloff(0.0, 0.028, branch) * 0.8) * step(r, reach);
         float heat = 1.0 - smoothstep(0.35, 1.0, age);
-        a = crack + smoothstep(reach, 0.0, r) * 0.22 * heat;
+        a = crack + Falloff(0.0, reach, r) * 0.22 * heat;
         cover = crack * (1.0 - heat) * 0.8;
         col = mix(vec3(0.03, 0.02, 0.02), col, heat);
         bright = mix(1.0, bright, heat);
@@ -167,7 +173,7 @@ void main()
         float n = Fbm(uv * 2.6 + seed);
         float grow = clamp(age * 5.0, 0.0, 1.0) * (1.0 - smoothstep(0.85, 1.0, age));
         float d = 1.0 - r + (n - 0.5) * 0.7 - (1.0 - grow);
-        a = smoothstep(0.0, 0.1, d) * smoothstep(1.0, 0.86, r); // never to the quad's corners
+        a = smoothstep(0.0, 0.1, d) * Falloff(0.86, 1.0, r); // never to the quad's corners
         vec2 b = uv * 6.0 + seed;
         vec2 id = floor(b), f = fract(b) - 0.5;
         float life = fract(Time * (0.5 + Hash(id) * 0.7) + Hash(id + 3.0));
@@ -187,7 +193,7 @@ void main()
     else if (kind == 15) // ray: a wedge of light from a centre, u out, v across
     {
         float out_ = uv.x * 0.5 + 0.5;
-        a = smoothstep(out_ * 0.9 + 0.1, 0.0, abs(uv.y)) * (1.0 - out_) * (0.6 + Noise(vec2(out_ * 6.0 - Time * 4.0, seed)));
+        a = Falloff(0.0, out_ * 0.9 + 0.1, abs(uv.y)) * (1.0 - out_) * (0.6 + Noise(vec2(out_ * 6.0 - Time * 4.0, seed)));
         col = mix(col, vec3(1.0), ((1.0 - out_) * 0.5) * white);
     }
 

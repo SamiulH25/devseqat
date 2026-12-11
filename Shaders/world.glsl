@@ -21,7 +21,7 @@ void main()
     float phase = dot(p.xz, vec2(0.13, 0.17));
     float gust = 0.6 + 0.4 * sin(Time * 0.35 + p.x * 0.01);
     float w = (sin(Time * 1.9 + phase) * 0.6 + sin(Time * 3.7 + phase * 2.3) * 0.25) * gust;
-    float sway = aUV.x < 50.0 ? aUV.x : 0.0; // field patches carry 100+ in x (World.Land.cs): they never sway
+    float sway = aUV.y >= -9.5 && aUV.x < 50.0 ? aUV.x : 0.0; // exclude water coordinates and field patches
     p.xz += Wind.xy * (w + Wind.w) * Wind.z * sway;
     p.y -= abs(w) * Wind.z * sway * 0.25;
     // Grass where many men have walked lies flattened (the ground map's red channel; blades only: lit straight up).
@@ -160,7 +160,8 @@ void main()
         vec2 q = mix(vec2(along * 0.45 - Time * 0.9, vUV.x * 1.6), vWorld.xz * 0.45 + vec2(Time * 0.05, Time * 0.04), still);
         float rip = Noise2(q) * 0.6 + Noise2(q * 2.7 + vec2(-Time * 0.3, 3.0)) * 0.4;
         float rad = (vUV.x - 5.0) / 1.12; // still water: 0 at the middle, 1 at the shore
-        float edge = mix(abs(vUV.x), smoothstep(0.55, 1.0, rad), still);
+        float shelf = rad + (rip - 0.5) * 0.09;
+        float edge = mix(abs(vUV.x), smoothstep(0.08, 1.1, shelf), still);
         vec3 wc = vColor.rgb * mix(vec3(1.0), vec3(1.22, 1.18, 1.04), smoothstep(0.5, 1.0, edge)); // paler shallows by the banks
         float drift = Noise2(vWorld.xz * 0.012 + vec2(Time * 0.004, 0.0)) * 0.6 + Noise2(vWorld.xz * 0.045 + 5.0) * 0.4;
         float bands = floor(drift * 4.0) / 3.0 + smoothstep(0.42, 0.5, fract(drift * 4.0)) / 3.0; // painted: a few tones with soft-edged steps
@@ -180,7 +181,7 @@ void main()
         vec2 slope = vec2(Waves(wp + vec2(0.12, 0.0), chop), Waves(wp + vec2(0.0, 0.12), chop)) - h0;
         vec3 rn = normalize(vec3(-slope.x * 1.8 * swell, 1.0, -slope.y * 1.8 * swell));
         // Body of the water: turquoise over the shallows, deep blue-green in the middle, lit by sun and sky.
-        float shallow = smoothstep(0.35, 0.98, edge);
+        float shallow = smoothstep(0.24, 0.98, edge);
         vec3 body = mix(vec3(0.015, 0.095, 0.15), vec3(0.09, 0.34, 0.33), shallow);
         body = mix(body, wc * 0.7, 0.25);
         body *= wamb * 1.1 + SunColor * max(wl.y, 0.0) * wsh * 0.9;
@@ -192,24 +193,24 @@ void main()
         vec3 wcol = mix(body, SkyMirror(mir), clamp(fres * 1.15 + 0.1, 0.0, 0.92));
         // The sun's path across it: a broad sheen and hard sparks, over 1 so the glow takes them.
         float sd = max(dot(mir, wl), 0.0);
-        wcol += SunColor * (pow(sd, 60.0) * mix(0.5, 1.4, Look.z) + pow(sd, 600.0) * mix(7.0, 11.0, Look.z)) * wsh; // a silver road under the moon
+        wcol += (1.0 - 0.65 * shallow) * SunColor * (pow(sd, 60.0) * mix(0.5, 1.4, Look.z) + pow(sd, 600.0) * mix(7.0, 11.0, Look.z)) * wsh; // a silver road under the moon
         float glint = step(0.985, Noise2(wp * 9.0 + vec2(Time * 2.0, -Time))) * pow(sd, 8.0) * chop;
         wcol += SunColor * glint * 5.0 * wsh;
         float streak = (1.0 - smoothstep(0.0, 0.4, abs(vUV.x))) * smoothstep(0.45, 0.75, Noise2(vec2(along * 0.06 - Time * 0.3, vUV.x * 0.7))) * (1.0 - still);
         wcol += (wamb + SunColor * 0.5) * vec3(0.13, 0.15, 0.16) * streak;                                // the bright thread of the current
         float foam = smoothstep(0.8, 1.0, edge) * smoothstep(0.45, 0.75, Noise2(q * 3.0 + 1.0)) * (1.0 - still);
         wcol = mix(wcol, vec3(0.86, 0.88, 0.86) * (wamb + SunColor * 0.6), foam * 0.45);                  // foam at the banks
-        float surf = smoothstep(0.8, 0.93, rad) * (0.6 + 0.4 * sin(rad * 40.0 - Time * 1.5)) * smoothstep(0.25, 0.5, Noise2(vWorld.xz * 0.3 + Time * 0.05)) * still;
-        wcol = mix(wcol, vec3(0.92, 0.94, 0.92) * (wamb + SunColor * 0.6), surf * 0.75);                  // a broken line of surf at the shore
+        float surf = smoothstep(0.66, 1.0, shelf) * (0.55 + 0.35 * sin(shelf * 22.0 - Time * 1.5)) * smoothstep(0.25, 0.5, Noise2(vWorld.xz * 0.3 + Time * 0.05)) * still;
+        wcol = mix(wcol, vec3(0.92, 0.94, 0.92) * (wamb + SunColor * 0.6), surf * 0.52);                  // a broken line of surf at the shore
         wcol += vec3(0.25) * Field.w * smoothstep(0.9, 0.97, Noise2(vWorld.xz * 6.0 + vec2(Time * 3.1, -Time * 2.3))); // rain pocks
         // Ice in winter: a cold blue sheet, cracked, darker toward a rim at the banks so it does not melt into the snow.
         float crack = 1.0 - smoothstep(0.0, 0.02, abs(Noise2(vWorld.xz * 0.3) - 0.5));
         vec3 ice = vec3(0.6, 0.72, 0.84) * (1.0 - 0.25 * crack) * mix(1.0, 0.72, smoothstep(0.6, 1.0, edge));
         wcol = mix(wcol, ice * (wamb + SunColor * max(wl.y, 0.0) * wsh), Look.x * 0.85);
-        float bankFeather = smoothstep(0.85, 1.0, edge);
+        float bankFeather = smoothstep(0.74, 1.04, edge + (rip - 0.5) * 0.11);
         vec3 bankFoam = mix(GroundColor * 1.1, FogColor * 0.85, 0.35);
         bankFoam = mix(bankFoam, vec3(0.86, 0.88, 0.86) * (wamb + SunColor * max(wl.y, 0.0) * wsh), 0.25);
-        wcol = mix(wcol, bankFoam, bankFeather * 0.65);
+        wcol = mix(wcol, bankFoam, bankFeather * mix(0.46, 0.32, still));
         wcol = ValleyMist(wcol, vWorld);
         gl_FragColor = vec4(Veil(Fog(wcol, vWorld), vWorld), 1.0);
         return;
@@ -288,7 +289,13 @@ void main()
         float greenish = smoothstep(-0.02, 0.05, albedo.g - albedo.r);
         float own = greenish * (1.0 - smoothstep(0.55, 0.75, dot(albedo, vec3(0.3, 0.55, 0.15)))); // snow, sand and dry earth keep their own colour (WM3)
         albedo = mix(albedo, mix(albedo * vec3(0.82, 0.96, 0.8), albedo * vec3(1.14, 1.06, 0.7), smoothstep(0.32, 0.72, sw)), level * own);
-        albedo *= 0.88 + 0.22 * smoothstep(0.2, 0.8, lush);
+        albedo *= 0.86 + 0.26 * smoothstep(0.2, 0.8, lush);
+        // Broken stone on steep faces, with a band of loose earth at the foot.
+        float strata = Noise2(vWorld.xz * 0.54 + vWorld.y * vec2(2.2, 0.9));
+        float grade = 1.0 - n.y + 0.13 * (strata - 0.5);
+        vec3 shale = mix(vec3(0.31, 0.30, 0.29), vec3(0.53, 0.48, 0.39), strata);
+        albedo = mix(albedo, albedo * vec3(1.06, 0.87, 0.73), smoothstep(0.08, 0.24, grade) * own);
+        albedo = mix(albedo, shale, smoothstep(0.18, 0.48, grade) * 0.78 * (1.0 - Look.x));
     }
     // Close up, the ground breaks into mottled grass and patches of clover and dry stalks (faded in within ~40 m).
     float eyeDist = length(vWorld - CameraPos);
@@ -304,12 +311,14 @@ void main()
             float fine = Noise2(vWorld.xz * 6.5) * 0.55 + Noise2(vWorld.xz * 19.0 + 5.0) * 0.45;
             albedo *= 1.0 + (fine - 0.5) * 0.34 * feet;
             float dirtN = Noise2(vWorld.xz * 1.4 + 2.0) * 0.65 + Noise2(vWorld.xz * 4.8 + 9.0) * 0.35;
-            float dirtMask = smoothstep(0.58, 0.86, dirtN);
+            float dirtMask = smoothstep(0.55, 0.80, dirtN + (fine - 0.5) * 0.24);
             albedo = mix(albedo, albedo * vec3(0.82, 0.74, 0.62), dirtMask * 0.7 * feet);
             // Blade strokes: short dark and light streaks lying with the wind, so the ground has a grain instead of a blur.
             vec2 sp = vec2(vWorld.x * 0.8 + vWorld.z * 0.6, vWorld.z * 0.8 - vWorld.x * 0.6); // not warped: bent streaks read as swirls
             float stroke = Noise2(sp * vec2(22.0, 8.0)) - Noise2(sp * vec2(19.0, 7.0) + 31.0);
-            albedo *= 1.0 + stroke * 0.22 * feet * smoothstep(-0.02, 0.05, albedo.g - albedo.r);
+            float grassCover = smoothstep(-0.02, 0.05, albedo.g - albedo.r) * (1.0 - dirtMask);
+            float grain = smoothstep(0.54, 0.76, fine) - 0.23;
+            albedo *= 1.0 + mix(grain * 0.18, stroke * 0.38, grassCover) * feet * (1.0 - Look.x);
         }
         float patch = Noise2(vWorld.xz * 0.35 + 3.0);
         albedo = mix(albedo, albedo * vec3(1.1, 1.05, 0.78), smoothstep(0.6, 0.78, patch) * 0.7 * near * smoothstep(-0.02, 0.05, albedo.g - albedo.r));
@@ -367,6 +376,9 @@ void main()
     // clods a metre across, pebbles, and hoof-churned patches.
     float grit = Noise2(vWorld.xz * 1.1) * 0.55 + Noise2(vWorld.xz * 4.3 + 7.0) * 0.3 + Noise2(vWorld.xz * 13.0 + 3.0) * 0.15;
     albedo *= mix(1.0, 0.8 + 0.36 * grit, trodden);
+#ifdef FOLIAGE
+    if (abs(vUV.y + 0.48) < 0.005) albedo *= 0.72 + 0.55 * grit; // silt and gravel on the bank
+#endif
 #ifdef FOLIAGE
     if (fieldTag > 0.5) // furrows and crop rows, fading out with distance before they could shimmer
     {

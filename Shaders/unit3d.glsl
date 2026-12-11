@@ -118,6 +118,12 @@ void main()
     gl_FragColor = vec4(vLight.z / vLight.w, 0.0, 0.0, 1.0);
 #else
     vec3 geomN = normalize(vNormal);
+    // Flat standards are visible from both sides. A reversed normal used to light the entire back as a rim.
+    bool heraldry = false;
+#ifdef CLOTH
+    heraldry = cloth;
+    if (cloth && dot(geomN, CameraPos - vWorld) < 0.0) geomN = -geomN;
+#endif
     vec3 n = geomN;
     vec3 l = normalize(-SunDir);
     vec3 v = normalize(CameraPos - vWorld);
@@ -138,10 +144,12 @@ void main()
     else if (abs(pPart - 3.0) < 0.5 && (matId >= 0.5 && matId <= 2.5 || matId > 13.5)) patId = 3.0;
     else if (abs(pPart - 13.0) < 0.5 && matId >= 0.5 && matId <= 2.5) patId = 13.0;
     else if (abs(pPart - 5.0) < 0.5 && matId >= 9.5 && matId <= 13.5) patId = 5.0;
-    else if (abs(matId - 4.0) < 0.5 || abs(matId - 8.0) < 0.5) patId = 4.0;
+    else if (abs(matId - 4.0) < 0.5) patId = 4.0;
+    else if (abs(matId - 7.0) < 0.5) patId = 15.0;
+    else if (abs(matId - 8.0) < 0.5) patId = 14.0;
     float metal = floor(pal.a * 255.0 + 0.5) / 15.0;
 #else
-    // Unpack surface pattern ID (0..4) and metallic weight (0..1) from constant-per-triangle aColor.a.
+    // Unpack surface pattern ID (0..15) and metallic weight (0..1) from constant-per-triangle aColor.a.
     float aInt = floor(vColor.a * 255.0 + 0.5);
     float patId = floor(aInt / 16.0);
     float metal = mod(aInt, 16.0) / 15.0;
@@ -150,7 +158,7 @@ void main()
     float specBoost = 1.0;
     bool painted = false;
 #ifdef CLOTH
-    if (cloth) { painted = true; albedo *= clothPix.rgb * 1.12; }
+    if (cloth) { painted = true; albedo *= clothPix.rgb; }
 #endif
 #ifndef SKINNED
     // A thing that is its own light (a flame, a candle): UV x in -50..-40, y = how bright.
@@ -167,6 +175,9 @@ void main()
     }
 #endif
 
+    bool fabric = heraldry || (patId == 3.0 || (patId >= 11.0 && patId <= 13.0));
+    bool leather = patId == 15.0;
+    bool wood = patId == 14.0;
     if (HasUnitTex > 0.5 && !painted)
     {
 #ifdef SKINNED
@@ -175,14 +186,13 @@ void main()
         albedo *= texCol * (vec3(1.0) + CoatShift); // one mesh, several breeds
 #else
         vec2 bumpUV = vUV;
-        bool isClothPat = (patId >= 2.5 && patId < 3.5) || patId >= 10.5;
         if (detailFade > 0.01)
         {
             // Sample crisp 32x32 PointClamp pixel-art tile; keep cloth subtle so cel-shaded planes read cleanly.
             vec2 tile = vec2(mod(floor(patId + 0.5), 4.0), floor((patId + 0.5) / 4.0));
             bumpUV = (tile + fract(vUV * 2.4)) * vec2(0.25, 0.25);
             vec3 tex = texture2D(UnitTex, bumpUV).rgb;
-            float texStr = isClothPat ? 0.08 : 0.14;
+            float texStr = fabric ? 0.08 : 0.14;
             albedo *= mix(vec3(1.0), tex, detailFade * texStr);
         }
 #endif
@@ -204,7 +214,7 @@ void main()
             {
                 float bumpStr = 0.09;
 #ifndef SKINNED
-                if (isClothPat) bumpStr = 0.03;
+                if (fabric) bumpStr = 0.03;
 #endif
                 vec2 dh = vec2(hX - hC, hY - hC) * (bumpStr * detailFade);
                 vec3 surfGrad = sign(det) * (dh.x * (r1 * duvdx.x + r2 * duvdy.x) + dh.y * (r1 * duvdx.y + r2 * duvdy.y));
@@ -259,7 +269,7 @@ void main()
         }
         else if (patId < 4.5)
         {
-            // Pattern 4: Clean brushed steel / wood sheen.
+            // Pattern 4: Clean brushed steel.
             float grain = sin(vUV.x * 28.0 + vUV.y * 4.0) * 0.5 + 0.5;
             albedo *= 1.0 + (grain - 0.5) * 0.04 * detailFade;
         }
@@ -276,6 +286,12 @@ void main()
         }
     }
 
+    if (wood && !painted && detailFade > 0.0)
+    {
+        float grain = Noise2(vUV * vec2(32.0, 3.0));
+        albedo *= 1.0 + (grain - 0.5) * 0.20 * detailFade;
+    }
+
     // Sun-coupled biome ground bounce: undersides pick up sunlit ground/snow color instead of static brown.
     float sunUp = clamp(-SunDir.y * 1.4, 0.0, 1.0);
     vec3 groundBounce = GroundColor * (0.48 + 0.28 * sunUp) + SunColor * vec3(0.10, 0.12, 0.06) * sunUp;
@@ -283,22 +299,23 @@ void main()
     float hemi = n.y * 0.5 + 0.5;
     float camFill = max(dot(geomN, v), 0.0) * (1.0 - clamp(dot(geomN, l), 0.0, 1.0)) * 0.25;
     vec3 amb = max(mix(groundBounce, SkyColor * 0.72, hemi) * vec3(0.90, 0.94, 1.06), vec3(0.17, 0.18, 0.19)) + (SkyColor * 0.55 + GroundColor * 0.45) * camFill;
-    vec3 direct = SunColor * (band * 0.78);
+    vec3 direct = SunColor * (band * mix(0.58, 0.82, sh));
 
     vec3 col = albedo * (amb + direct);
 
     // Crisp quantized metallic specular + glinting pixel highlights + chitin/scale armor band sheen.
-    float wet = Look.w;
+    float wet = Look.w * (fabric ? 0.24 : (wood ? 0.45 : 1.0));
     float chitin = step(1.5, patId) * step(patId, 2.5);
-    if (metal > 0.2 || wet > 0.01 || chitin > 0.5)
+    if (metal > 0.2 || wet > 0.01 || chitin > 0.5 || leather)
     {
         vec3 h = normalize(l + v);
         float ndh = max(dot(n, h), 0.0);
-        float specPow = mix(16.0, 22.0, step(0.2, metal));
+        float specPow = mix(14.0, 32.0, metal);
         float spec = pow(ndh, specPow) * sh * specBoost;
         float specBand = smoothstep(0.32, 0.38, spec + bayer * 0.05 * ditherFade);
         float specWeight = max(max(metal * 0.54, wet * 0.34), chitin * 0.24);
         col += mix(SunColor, SkyColor * 1.3, wet * 0.35) * mix(vec3(0.84, 0.90, 1.0), albedo * 1.15, 0.32) * specBand * specWeight;
+        if (leather) col += SunColor * albedo * pow(ndh, 9.0) * sh * 0.24;
         if (metal > 0.25)
         {
             float gNdh = max(dot(geomN, h), 0.0);
@@ -310,18 +327,19 @@ void main()
 
     // Clean geometry-normal Fresnel rim light (no bump-map sparkle aliasing on backs/dusk armor).
     float gNdotl = dot(geomN, l);
-    float fres = pow(1.0 - max(dot(geomN, v), 0.0), 2.4);
+    float fres = pow(1.0 - clamp(dot(geomN, v), 0.0, 1.0), 2.4);
     float sunRim = fres * max(gNdotl * 0.5 + 0.5, 0.0) * sh;
     float backRim = fres * smoothstep(-0.15, 0.85, dot(-v, l)) * (0.45 + 0.55 * sh);
-    col += (SunColor * 0.60 + SkyColor * 0.40) * smoothstep(0.44, 0.56, sunRim) * 0.22;
-    col += (SunColor * 0.85 + SkyColor * 0.15) * smoothstep(0.38, 0.58, backRim) * 0.55;
+    float rim = fabric ? 0.18 : mix(0.48, 0.88, metal);
+    col += rim * (SunColor * 0.60 + SkyColor * 0.40) * smoothstep(0.44, 0.56, sunRim) * 0.22;
+    col += rim * (SunColor * 0.85 + SkyColor * 0.15) * smoothstep(0.38, 0.58, backRim) * 0.55;
 
     // Night torches & moving spell glows.
     if (Hearth > 0.5)
         col += albedo * (LampLight(vWorld) + HearthOne(vWorld, geomN, Glow0, GlowCol0) + HearthOne(vWorld, geomN, Glow1, GlowCol1)
                          + HearthOne(vWorld, geomN, Glow2, GlowCol2) + HearthOne(vWorld, geomN, Glow3, GlowCol3));
     else
-        col += albedo * (TorchLight(vWorld) + GlowLight(vWorld));
+        col += albedo * (TorchLight(vWorld, geomN) + GlowLight(vWorld));
 #ifndef SKINNED
     if (emissive) col = vColor.rgb * vUV.y;
 #endif

@@ -185,7 +185,7 @@ sealed partial class World
         float o = -t.Half;
         var depth = new float[(n + 1) * (n + 1)];
         Parallel.For(0, n + 1, z => { for (int x = 0; x <= n; x++) depth[z * (n + 1) + x] = level - t.Height(o + x * C, o + z * C); });
-        Vector2 Still(float d) => new(5 + 1.12f * (1 - Math.Clamp(d / 4.5f, 0, 1)), -10);
+        Vector2 Still(float d) => new(5 + 1.12f * (1 - Math.Clamp(d / 4.5f, -0.5f, 1)), -10);
         Color Tone(float d) => Color.Lerp(SeaDeep, WaterShallow, 1 - Math.Clamp(d / 5, 0, 1));
         int bxCount = (n + Block - 1) / Block, bzCount = (n + Block - 1) / Block;
         var seaBlocks = new List<VertexPNCT>?[bxCount * bzCount];
@@ -202,12 +202,25 @@ sealed partial class World
                         float d00 = depth[z * (n + 1) + x], d10 = depth[z * (n + 1) + x + 1], d01 = depth[(z + 1) * (n + 1) + x], d11 = depth[(z + 1) * (n + 1) + x + 1];
                         if (MathF.Max(MathF.Max(d00, d10), MathF.Max(d01, d11)) <= -0.2f) continue; // dry land all round
                         list ??= new List<VertexPNCT>(Block * Block * 6);
-                        var v00 = new VertexPNCT(new Vector3(o + x * C, level, o + z * C), Vector3.Up, Tone(d00), Still(d00));
-                        var v10 = new VertexPNCT(new Vector3(o + (x + 1) * C, level, o + z * C), Vector3.Up, Tone(d10), Still(d10));
-                        var v01 = new VertexPNCT(new Vector3(o + x * C, level, o + (z + 1) * C), Vector3.Up, Tone(d01), Still(d01));
-                        var v11 = new VertexPNCT(new Vector3(o + (x + 1) * C, level, o + (z + 1) * C), Vector3.Up, Tone(d11), Still(d11));
-                        list.Add(v00); list.Add(v11); list.Add(v10);
-                        list.Add(v00); list.Add(v01); list.Add(v11);
+                        // Resolve the shelf at the terrain grid spacing. Only shallow cells need the extra triangles.
+                        float shallowest = MathF.Min(MathF.Min(d00, d10), MathF.Min(d01, d11));
+                        int steps = shallowest < 5 ? 2 : 1;
+                        float span = C / steps;
+                        VertexPNCT At(int i, int j)
+                        {
+                            float px = o + x * C + i * span, pz = o + z * C + j * span;
+                            float d = steps == 1 ? depth[(z + j) * (n + 1) + x + i] : level - t.Height(px, pz);
+                            return new VertexPNCT(new Vector3(px, level, pz), Vector3.Up, Tone(d), Still(d));
+                        }
+                        for (int j = 0; j < steps; j++)
+                            for (int i = 0; i < steps; i++)
+                            {
+                                var v00 = At(i, j); var v10 = At(i + 1, j);
+                                var v01 = At(i, j + 1); var v11 = At(i + 1, j + 1);
+                                // Match Terrain.BaseHeight's diagonal so the surf follows the actual cut of the coast.
+                                list.Add(v00); list.Add(v01); list.Add(v10);
+                                list.Add(v10); list.Add(v01); list.Add(v11);
+                            }
                     }
                 seaBlocks[bzi * bxCount + bxi] = list;
             }
@@ -283,6 +296,11 @@ sealed partial class World
         m.Box(P(-0.15f, 4.95f), 0.9f * k, 0.05f * k, 0.3f * k, yaw, sail);        // the pennant
     }
 
+    /// Keep the visible channel above the bed even where one bank drops sharply to the sea.
+    /// Leave a small overlap below sea level so the two surfaces never fight at the mouth.
+    internal static float ChannelLevel(float eased, float bed, float sea)
+        => MathF.Max(MathF.Max(eased, bed + 0.16f), sea - 0.08f);
+
     /// A river: its surface (flow in the UVs), muddy banks rising to the land, reeds in the quiet stretches, and stepping
     /// stones across the fords that have no bridge.
     void RiverWater(Mesh m, River r, Random rng)
@@ -312,6 +330,13 @@ sealed partial class World
             float sum = 0; int k = 0;
             for (int j = Math.Max(0, i - 3); j <= Math.Min(count - 1, i + 3); j++) { sum += surf[j]; k++; }
             eased[i] = MathF.Min(surf[i], sum / k);
+            if (r.Levels == null && t.SeaLevel is float sea && !r.AtBridge(smp[i].P))
+            {
+                var p = smp[i].P;
+                var offset = nrm[i] * (half * 0.55f);
+                float bed = MathF.Max(t.Height(p), MathF.Max(t.Height(p - offset), t.Height(p + offset)));
+                eased[i] = ChannelLevel(eased[i], bed, sea);
+            }
         }
         surf = eased;
         Vector3 V(Vector2 p, float y) => new(p.X, y, p.Y);
@@ -331,9 +356,21 @@ sealed partial class World
                 {
                     float k = cols[c];
                     var q = p + n * side * MathHelper.Lerp(half - 0.3f, bankOut, k);
-                    float y = c == 0 ? lvl + 0.03f : MathF.Max(t.Height(q), lvl + 0.03f) + 0.06f;
+                    float ground = t.Height(q);
+                    float y = c == 0 ? lvl + 0.03f : MathF.Max(ground + 0.06f, lvl + 0.09f);
                     var col = new Color(Vector3.Lerp(Mud, Vector3.Lerp(Shore, GroundColor(q), 0.5f + 0.5f * k * k), MathHelper.SmoothStep(0, 1, k)));
-                    bankVerts[baseIdx + c] = new VertexPNCT(V(q, y), NormalAt(q), col, Vector2.Zero);
+                    // Fade the outer verge back under the terrain rather than ending in a sharp ribbon.
+                    if (r.Levels == null)
+                    {
+                        if (c == stride - 1) y = ground - 0.08f;
+                        if (t.SeaLevel is float sea)
+                        {
+                            float shore = MathHelper.SmoothStep(0, 1, Math.Clamp((ground - sea + 0.6f) / 1.2f, 0, 1));
+                            y = MathHelper.Lerp(ground - 0.12f, y, shore);
+                            if (lvl < sea && ground < sea) y = MathF.Min(y, sea - 0.03f);
+                        }
+                    }
+                    bankVerts[baseIdx + c] = new VertexPNCT(V(q, y), NormalAt(q), col, new Vector2(0, -0.48f));
                 }
             }
         });

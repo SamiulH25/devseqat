@@ -65,12 +65,15 @@ float ShadowAt(vec3 world)
 // Light from a besieged town's torches (Torch: x = the row's z, y = its height, z = strength, w = spacing): the nearest
 // torch on the row, flickering, falling off with distance. The row is fixed, so there is no list of lights.
 // Torches carried in a night battle (BattleScreen.Torches.cs): warm pools in the blue.
-float OneLamp(vec3 w, vec4 l)
+float OneLamp(vec3 w, vec4 l, vec3 normal)
 {
     if (l.w <= 0.0) return 0.0;
     vec3 d = w - l.xyz;
     float d2 = dot(d, d);
-    return l.w / (d2 + 3.0) * (1.0 - smoothstep(90.0, 256.0, d2));
+    // A little wrap keeps faces readable. A zero normal preserves the flat sprite and ground lighting.
+    float facing = dot(normal, -d) * inversesqrt(max(0.01, d2));
+    float weight = mix(1.0, 0.25 + 0.75 * max(facing, 0.0), dot(normal, normal));
+    return weight * l.w / (d2 + 3.0) * (1.0 - smoothstep(90.0, 256.0, d2));
 }
 // Firefly swarms: small yellow-green pools, gone by four times FlyReach.
 float OneFly(vec3 w, vec4 l)
@@ -86,27 +89,30 @@ vec3 FlyLight(vec3 w)
             + OneFly(w, Fly6) + OneFly(w, Fly7) + OneFly(w, Fly8) + OneFly(w, Fly9) + OneFly(w, Fly10) + OneFly(w, Fly11);
     return vec3(0.62, 0.9, 0.2) * min(s, 1.3);
 }
-vec3 LampLight(vec3 w)
+vec3 LampLight(vec3 w, vec3 normal)
 {
-    float s = OneLamp(w, Lamp0) + OneLamp(w, Lamp1) + OneLamp(w, Lamp2) + OneLamp(w, Lamp3)
-            + OneLamp(w, Lamp4) + OneLamp(w, Lamp5) + OneLamp(w, Lamp6) + OneLamp(w, Lamp7);
+    float s = OneLamp(w, Lamp0, normal) + OneLamp(w, Lamp1, normal) + OneLamp(w, Lamp2, normal) + OneLamp(w, Lamp3, normal)
+            + OneLamp(w, Lamp4, normal) + OneLamp(w, Lamp5, normal) + OneLamp(w, Lamp6, normal) + OneLamp(w, Lamp7, normal);
     return vec3(1.05, 0.48, 0.15) * min(s * 9.0, 1.1) + FlyLight(w);
 }
 
-vec3 TorchLight(vec3 w)
+vec3 TorchLight(vec3 w, vec3 normal)
 {
-    if (Torch.z <= 0.0) return LampLight(w);
+    if (Torch.z <= 0.0) return LampLight(w, normal);
     float x = floor(w.x / Torch.w + 0.5) * Torch.w;
-    if (abs(x) > 240.5) return LampLight(w);
+    if (abs(x) > 240.5) return LampLight(w, normal);
     vec3 d = w - vec3(x, Torch.y, Torch.x);
     float d2 = dot(d, d);
     float flick = 0.86 + 0.14 * sin(Time * 13.0 + x * 1.7) * sin(Time * 7.3 + x * 0.6);
-    return LampLight(w) + vec3(1.05, 0.54, 0.22) * Torch.z * flick * 8.5 / (d2 + 2.6) * (1.0 - smoothstep(60.0, 160.0, d2));
+    return LampLight(w, normal) + vec3(1.05, 0.54, 0.22) * Torch.z * flick * 8.5 / (d2 + 2.6) * (1.0 - smoothstep(60.0, 160.0, d2));
 }
 
 // Moving lights (docs/archive/SPECTACLE.md S1): up to four a frame, picked by the battle screen (a smite's pillar, a bolt, fire,
 // a Transcendent captain). Glow: xyz = place, w = strength (negative takes light away: the Black Flame). GlowCol: rgb =
 // colour, w = reach in metres; the light falls off smoothly and is gone by three times the reach.
+vec3 LampLight(vec3 w) { return LampLight(w, vec3(0.0)); }
+vec3 TorchLight(vec3 w) { return TorchLight(w, vec3(0.0)); }
+
 vec3 OneGlow(vec3 w, vec4 g, vec4 c)
 {
     if (g.w == 0.0) return vec3(0.0);
@@ -190,7 +196,7 @@ vec3 Fog(vec3 col, vec3 world)
     float toward = pow(max(dot(v / max(d, 0.001), -SunDir), 0.0), 3.0);
     float air = (1.0 - exp(-max(d - mix(80.0, 25.0, Look.z), 0.0) * mix(0.0014, 0.004, Look.z))) // moon mist lies nearer and thicker
          * (MapFog.w > 0.0 ? 0.0 : 1.0);
-    col = mix(col, mix(SkyColor * vec3(0.8, 0.98, 1.25), SunColor * mix(vec3(0.85, 0.66, 0.46), vec3(0.55, 0.62, 0.72), Look.z), toward), air * 0.3);
+    col = mix(col, mix(SkyColor * vec3(0.8, 0.98, 1.25), SunColor * mix(vec3(0.85, 0.66, 0.46), vec3(0.55, 0.62, 0.72), Look.z), toward), air * mix(0.39, 0.27, Look.z));
     return mix(col, mix(mistCol, mistCol * vec3(0.76, 0.82, 0.84), far), fogAmt);
 }
 

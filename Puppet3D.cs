@@ -126,7 +126,9 @@ sealed partial class Puppet3D
                 else if (p == MeshKit3D.PatQuilt && (m == 1 || m == 2)) pat = MeshKit3D.PatQuilt;
                 else if (p == MeshKit3D.PatClothCheck && (m == 1 || m == 2)) pat = MeshKit3D.PatClothCheck;
                 else if (p == MeshKit3D.PatFur && (m == 10 || m == 11 || m == 12 || m == 13)) pat = MeshKit3D.PatFur;
-                else if (m == 4 || m == 8) pat = MeshKit3D.PatBrushed;
+                else if (m == 4) pat = MeshKit3D.PatBrushed;
+                else if (m == 7) pat = MeshKit3D.PatLeatherTooled;
+                else if (m == 8) pat = MeshKit3D.PatWoodPlank;
                 table[p * UnitMatTable.Slots + m] = (byte)((pat << 4) | metalQ[m]);
             }
         return table;

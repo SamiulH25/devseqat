@@ -56,7 +56,7 @@ void main()
         if (rnd > 0.93)
         {
             float dist = length(f);
-            float star = smoothstep(0.28, 0.05, dist);
+            float star = 1.0 - smoothstep(0.016, mix(0.085, 0.155, step(0.985, rnd)), dist);
             float twink = 0.65 + 0.35 * sin(Time * (1.8 + rnd * 4.0) + rnd * 62.8);
             vec3 starCol = mix(vec3(0.82, 0.90, 1.0), vec3(1.0, 0.94, 0.80), fract(rnd * 31.7));
             col += starCol * star * twink * night * smoothstep(0.02, 0.22, h) * (0.6 + 1.6 * step(0.985, rnd)); // a few burn bright
@@ -66,7 +66,8 @@ void main()
     // The river of stars: a broken pale band across the night.
     if (night > 0.05 && h > 0.0)
     {
-        float band = exp(-pow(dot(d, normalize(vec3(0.62, 0.35, -0.7))) * 4.5, 2.0));
+        float latitude = dot(d, normalize(vec3(0.62, 0.35, -0.7))) * 4.5;
+        float band = exp(-latitude * latitude);
         vec2 mw = vec2(atan(d.z, d.x) * 5.0, d.y * 9.0);
         col += vec3(0.10, 0.12, 0.22) * band * smoothstep(0.3, 0.85, fbm(mw)) * night * smoothstep(0.0, 0.3, h);
     }
@@ -98,8 +99,12 @@ void main()
             uv = mat2(cos(a), -sin(a), sin(a), cos(a)) * uv;
         }
         uv += Time * vec2(0.006, 0.002);
-        cloudMask = smoothstep(0.5 - 0.25 * Swirl.y, 0.82 - 0.2 * Swirl.y, fbm(uv * 1.4)) * smoothstep(0.0, 0.18, h);
-        vec3 cloudDay = mix(vec3(1.0, 0.99, 0.96), Horizon * 0.8, smoothstep(0.5, 0.9, fbm(uv * 1.4 + 0.37)));
+        // Uneven banks with a finer, faster layer shearing across the sunlit edge.
+        vec2 bank = uv * vec2(1.15, 1.55);
+        float wisps = noise(bank * 8.0 + Time * vec2(0.025, 0.0));
+        float density = fbm(bank + 0.22 * noise(bank * 1.7)) + (wisps - 0.5) * 0.085;
+        cloudMask = smoothstep(0.46 - 0.25 * Swirl.y, 0.76 - 0.2 * Swirl.y, density) * smoothstep(0.0, 0.18, h);
+        vec3 cloudDay = mix(vec3(1.0, 0.99, 0.96), Horizon * 0.8, smoothstep(0.48, 0.92, density + 0.10 * noise(bank + 0.37)));
         vec3 cloudNight = mix(Zenith * 1.8 + vec3(0.05, 0.06, 0.10), Horizon * 0.75, 0.5);
         vec3 cloud = mix(cloudDay, cloudNight, night);
         cloud += SunColor * pow(sd, 6.0) * 0.35;
@@ -123,13 +128,13 @@ void main()
             vec3 mtnCol = mix(mtnBase, mtnBase + SunColor * 0.22, sunSide * peak * 0.7);
             // Subtle snow/mist highlight on highest ridges
             mtnCol = mix(mtnCol, Horizon * 1.05, smoothstep(0.75, 1.0, peak) * 0.30);
-            float mtnEdge = smoothstep(mtnH, mtnH - 0.004, h);
+            float mtnEdge = 1.0 - smoothstep(mtnH - 0.004, mtnH, h);
             col = mix(col, mtnCol, mtnEdge * 0.88);
         }
         if (h < hillH)
         {
             vec3 hillCol = mix(Horizon * 0.64, Horizon * 0.72 + SunColor * 0.12, sunSide * 0.5);
-            float hillEdge = smoothstep(hillH, hillH - 0.003, h);
+            float hillEdge = 1.0 - smoothstep(hillH - 0.003, hillH, h);
             col = mix(col, hillCol, hillEdge * 0.92);
         }
     }

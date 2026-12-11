@@ -84,6 +84,10 @@ partial class BattleScreen
         bool shadows = Settings.Current.ShadowLevel(quality) > 0;
         bool do3D = puppet3D != null;
         sh.FogFrom = MathF.Max(0, Vector3.Distance(eye, focusPoint) - 12); // fog measured from just short of the ground in view
+        // The sun, colour and unit depth passes must agree on flattened grass and cut foliage.
+        MenMap(blend);
+        sh.GroundMap = TrampleTexture(); sh.GroundSize = TrampleSize; sh.NearDetail = true;
+        sh.Cut = MathHelper.SmoothStep(0, 1, blend);
         sh.CutEye = new Vector4(eye, Vector2.Distance(new(eye.X, eye.Z), new(focusPoint.X, focusPoint.Z)) * MathHelper.SmoothStep(0, 1, blend)); // set before the sun's pass: thinned trees cast no shadow
         if (shadows)
         {
@@ -133,16 +137,12 @@ partial class BattleScreen
         FrameProf.Begin("worldDraw");
         gd.SetRenderTarget(sh.Scene());
         gd.Clear(World.Horizon);
-        MenMap(blend);
-        sh.GroundMap = TrampleTexture(); sh.GroundSize = TrampleSize; sh.NearDetail = true;
         sh.Torch = TorchRow();
-        sh.Cut = MathHelper.SmoothStep(0, 1, blend);
         SetGlows(sh);
         SetTorches(sh);
         SetFireflies(sh);
         FieldLifeMesh();
         world.DrawShaded(sh, view, proj, eye, realTime, shadows);
-        sh.GroundMap = null; sh.NearDetail = false; sh.Cut = 0; sh.CutEye = Vector4.Zero;
         DrawBlobs(shadows ? 0.4f : 1); // with real shadows the blobs only add contact darkening
         if (do3D)
         {
@@ -201,6 +201,7 @@ partial class BattleScreen
         DrawSpritesShaded(sh.Sprite, "Sprite");
         DrawSoft(sh.Sprite);
         vfx.Draw(gd, sh.Vfx, view, proj, eye, realTime, sh.PixelScale);
+        sh.GroundMap = null; sh.NearDetail = false; sh.Cut = 0; sh.CutEye = Vector4.Zero;
         sh.Torch = Vector4.Zero; Array.Clear(sh.Lamps); Array.Clear(sh.Flies); sh.FogFrom = 0;
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();

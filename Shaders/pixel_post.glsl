@@ -85,7 +85,7 @@ void main()
                 }
                 col = ink;
                 outAlpha = outlineAlpha;
-                if (outlineAlpha > 0.42) ownDepth = bestA;
+                ownDepth = bestA; // even faint ink must not write the fullscreen quad’s near depth
             }
             else
             {
@@ -177,7 +177,7 @@ void main()
                     contactSh = max(contactSh, 1.0 - float(s - 1) * 0.16);
                 }
             }
-            col *= 1.0 - (occ * 0.045 + contactSh * 0.22) * nearWeight;
+            col *= 1.0 - (occ * 0.055 + contactSh * 0.22 * min(length(SunScreen), 1.0)) * nearWeight;
             col += (gi * 0.25) * (0.14 * nearWeight) * (0.35 + 0.65 * col);
         }
     }
