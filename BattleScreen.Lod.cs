@@ -42,8 +42,12 @@ sealed partial class BattleScreen
         if (PinnedLod is { } pin) return pin;
         float zoomScale = MathHelper.Lerp(1f, 0.80f, blend);
         float govLevel = Settings.Current.DynamicLod ? lod.Level : 1f;
-        return LodGovernor.LodFor(dist3D, govLevel, zoomScale, userDetail);
+        float detail = LodGovernor.LodFor(dist3D, govLevel, zoomScale, userDetail);
+        return dist3D > KitFullWithin ? MathF.Min(detail, 0.94f) : detail;
     }
+
+    /// Past this many metres a kit wears its lighter build (Mesh3D.Kits.cs). 0.94 changes nothing on other troops.
+    const float KitFullWithin = 9f;
 }
 
 /// The frame-rate governor behind the battle's detail distances (headless, so `SelfTest.LodFollowsFrameRate` drives it with

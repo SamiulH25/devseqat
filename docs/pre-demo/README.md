@@ -5,6 +5,7 @@ ships, its "As built" note goes at its end and it moves to `docs/archive/`. Idea
 
 | Plan | What it covers |
 |---|---|
+| [`TROOP_DESIGN.md`](TROOP_DESIGN.md) | The troop trees redesigned by the owner, replacing the placeholder trees (principles being gathered; Brevon's models are in game, its trees and stats are not built) |
 | [`TOWN3D.md`](TOWN3D.md) | Town, castle and village screens in 3D, one people at a time, and how to add the next (all seven realm peoples done) |
 | [`SUPERNATURAL.md`](SUPERNATURAL.md) | Monsters, magic and aura made common and discoverable; lords raised from garrisons; being decided with the owner |
 | [`THIRD_PERSON.md`](THIRD_PERSON.md) | Third-person animation as immersive as first person: captures, contact, weight, blow paths, camera, saddle, then the soldiers (TP0-TP6; built, awaiting the owner's call) |

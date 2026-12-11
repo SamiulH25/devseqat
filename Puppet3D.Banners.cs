@@ -270,6 +270,31 @@ sealed partial class Puppet3D
             dst[n++] = a; dst[n++] = V(b.B); dst[n++] = c; dst[n++] = a; dst[n++] = c; dst[n++] = V(b.D);
         }
         var white = new Color(255, 255, 255, 0);
+        verts.N = n;
+        LayCloth(p, cell);
+        verts.Reserve(6);
+        dst = verts.A;
+        n = verts.N;
+        if (d.Finial != "none")
+        {
+            float r = 0.29f * p.Scale;
+            Vector3 c = p.Foot + p.Up * (p.PoleTop + r * 0.86f) + p.Face * 0.05f;
+            Vector3 tl = c - p.Side * r + p.Up * r, tr = c + p.Side * r + p.Up * r, bl = c - p.Side * r - p.Up * r, br = c + p.Side * r - p.Up * r;
+            VertexPNCT F(Vector3 at, float u, float v) => new(at, p.Face, white, cell.FinialUV(u, v));
+            dst[n++] = F(tl, 0, 0); dst[n++] = F(tr, 1, 0); dst[n++] = F(br, 1, 1); dst[n++] = F(tl, 0, 0); dst[n++] = F(br, 1, 1); dst[n++] = F(bl, 0, 1);
+        }
+        verts.N = n;
+        palDirty = true;
+    }
+
+    /// A banner's cloth as the pose holds it, cut to its shape by its picture.
+    void LayCloth(BannerPose p, BannerAtlas.Cell cell)
+    {
+        var (nx, ny) = BannerBits.Patches(cell.Cloth);
+        verts.Reserve(nx * ny * 12);
+        var dst = verts.A;
+        int n = verts.N;
+        var white = new Color(255, 255, 255, 0);
         for (int j = 0; j < ny; j++)
             for (int i = 0; i < nx; i++)
             {
@@ -283,16 +308,7 @@ sealed partial class Puppet3D
                 var fa = new VertexPNCT(Far(a, na), -na, white, va.UV); var fb = new VertexPNCT(Far(b, nb), -nb, white, vb.UV); var fc = new VertexPNCT(Far(c, nc), -nc, white, vc.UV); var fe = new VertexPNCT(Far(e, ne), -ne, white, ve.UV);
                 dst[n++] = fa; dst[n++] = fb; dst[n++] = fc; dst[n++] = fa; dst[n++] = fc; dst[n++] = fe;
             }
-        if (d.Finial != "none")
-        {
-            float r = 0.29f * p.Scale;
-            Vector3 c = p.Foot + p.Up * (p.PoleTop + r * 0.86f) + p.Face * 0.05f;
-            Vector3 tl = c - p.Side * r + p.Up * r, tr = c + p.Side * r + p.Up * r, bl = c - p.Side * r - p.Up * r, br = c + p.Side * r - p.Up * r;
-            VertexPNCT F(Vector3 at, float u, float v) => new(at, p.Face, white, cell.FinialUV(u, v));
-            dst[n++] = F(tl, 0, 0); dst[n++] = F(tr, 1, 0); dst[n++] = F(br, 1, 1); dst[n++] = F(tl, 0, 0); dst[n++] = F(br, 1, 1); dst[n++] = F(bl, 0, 1);
-        }
         verts.N = n;
-        palDirty = true;
     }
 
     /// The shield faces by kind: the outline in the emblem plane (x, y), so the design is cut to the shield by the geometry.

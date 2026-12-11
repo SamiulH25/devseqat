@@ -29,6 +29,35 @@ public static partial class SelfTest
         Check(unbuilt.Count == 0, "every recipe is modelled: " + string.Join(", ", unbuilt));
     }
 
+    /// A troop's kit (Mesh3D.Kits.cs) is in the pack, whole in every mix, and lighter at a distance.
+    static void TroopKits()
+    {
+        var kit = MeshKit3D.TryLoad()!;
+        var wearers = Troops.All.Where(t => t.Look.Kit.Length > 0).ToList();
+        Check(MeshKit3D.Kits.Keys.All(k => wearers.Any(t => t.Look.Kit == k)), "every kit has a troop that wears it");
+        foreach (var t in wearers)
+        {
+            var lm = kit.Resolve(t.Look);
+            Check(lm.Kit == t.Look.Kit, $"{t.Id}: kit {t.Look.Kit} is in the pack");
+            for (int mix = 0; mix < MeshKit3D.KitMixes; mix++)
+            {
+                var m = kit.Mix(lm, mix);
+                var parts = new[] { m.Chest, m.Skirt, m.Belt, m.Shoulders, m.PauldronL, m.PauldronR, m.Helm, m.UArm, m.FArm, m.Thigh, m.Shin, m.Weapon, m.Shield };
+                // Not every kit has shoulder pieces or a shield.
+                Check(parts.Where(p => p != m.PauldronL && p != m.PauldronR && p != m.Shield).All(p => p.Length > 0), $"{t.Id} mix {mix}: every part is there");
+                int near = parts.Sum(p => p.Length) / 3, far = parts.Sum(p => kit.ForLod(p, 0.5f).Length) / 3, tiny = parts.Sum(p => kit.ForLod(p, 0.1f).Length) / 3;
+                Check(near < 4500 && far < 2600 && tiny < 1600 && tiny < far && far < near, $"{t.Id} mix {mix}: cheap enough ({near}, {far}, {tiny} triangles)");
+            }
+            var traits = MeshKit3D.Kits[t.Look.Kit];
+            Check(Enumerable.Range(0, 3).All(i => kit.Mix(lm, i).FullEnclosedHelm != traits.OpenHelms.Contains("abc"[i])), $"{t.Id}: an open helm shows the man's own face");
+            Check((lm.LanceBanner > 0) == t.Look.Weapon.Contains("lance"), $"{t.Id}: a rider's lance flies the company's banner");
+            Check(!t.HasShield || lm.ShieldKind == "shield_kit", $"{t.Id}: a man with a shield carries the kit's");
+            // one step in each slot's digit changes that slot's part
+            var other = kit.Mix(lm, 1 + 3 + 9 + 27 + 81 + 243);
+            Check(other.Helm != lm.Helm && other.Chest != lm.Chest && other.UArm != lm.UArm && other.Thigh != lm.Thigh && other.Weapon != lm.Weapon, $"{t.Id}: the makes differ");
+        }
+    }
+
     /// A weapon's grade: what it hits for, what it costs and sells for, who may buy and wield it; armour reads far apart.
     static void WeaponTiers()
     {

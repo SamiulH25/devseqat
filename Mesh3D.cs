@@ -41,6 +41,14 @@ sealed partial class MeshKit3D
         public required string ShieldKind;
         public required bool WeaponEdgeZ, OffHandForward;
         public required float OffHandOffset, BladeReach;
+        /// The kit worn over the look (Mesh3D.Kits.cs), empty for none.
+        public string Kit = "";
+        /// The kit's bare patches for the company's arms, and its other mixes of parts as they are made.
+        public Vert[] ShieldArms = Array.Empty<Vert>();
+        public float LanceBanner;
+        public bool BackShield;
+        public LookMeshes?[]? Mixes;
+        public LookMeshes Copy() => (LookMeshes)MemberwiseClone();
     }
 
     public readonly Dictionary<string, Vert[]> Parts = new();
@@ -151,7 +159,7 @@ sealed partial class MeshKit3D
     }
 
     /// One IMSH pack's parts, added to the kit.
-    void ReadParts(string path)
+    void ReadParts(string path, bool buildLods = true)
     {
         using var fs = File.OpenRead(path);
         // A big pack may be gzipped whole (town.bin): told by its first two bytes.
@@ -203,7 +211,7 @@ sealed partial class MeshKit3D
                     if (verts[i].MatId is 9 or 10 && verts[i].U < PaintedFrom) { var v = verts[i]; verts[i] = new Vert(v.Pos, v.Norm, 0.2f, 0.2f, v.R, v.G, v.B, v.MatId); }
             Liveried(name, verts);
             Parts[name] = verts;
-            if (verts.Length >= 72 && !name.StartsWith("lod_", StringComparison.Ordinal))
+            if (buildLods && verts.Length >= 72 && !name.StartsWith("lod_", StringComparison.Ordinal))
                 lodLadders[verts] = BuildLodLadder(verts);
         }
     }
@@ -219,11 +227,11 @@ sealed partial class MeshKit3D
     }
 
     /// Packs made in Blender and laid over the unit pack: missiles and thrown gear (war_assets.py), armour (kit.py).
-    internal void ReadExtra(string packPath, string file)
+    internal void ReadExtra(string packPath, string file, bool buildLods = true)
     {
         string path = Path.Combine(Path.GetDirectoryName(packPath)!, file);
         if (!File.Exists(path)) path = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", file);
-        if (File.Exists(path)) ReadParts(path);
+        if (File.Exists(path)) ReadParts(path, buildLods);
     }
 
     public static MeshKit3D Load(string path)
@@ -233,6 +241,8 @@ sealed partial class MeshKit3D
         kit.ReadExtra(path, "war.bin");
         kit.ReadExtra(path, "kit.bin");
         kit.ReadExtra(path, "monsters.bin");
+        kit.ReadExtra(path, "brevon.bin", buildLods: false); // a kit brings its own coarser builds
+        kit.FarKitLevels();
         kit.ComposeWeapons(path);
         kit.Plume = kit.Get("plume"); kit.Cape = kit.Get("cape"); kit.Bow = kit.Get("weapon_bow");
         kit.Quiver = kit.Get("quiver"); kit.Arrow = kit.Get("weapon_arrow"); kit.Javelin = kit.Get("weapon_javelin");
@@ -572,6 +582,7 @@ sealed partial class MeshKit3D
                 _ => 0.84f,
             },
         };
+        if (look.Kit.Length > 0) Wear(resolved, look.Kit);
         lookCache.TryAdd(look, resolved);
         return resolved;
     }

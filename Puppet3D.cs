@@ -507,6 +507,7 @@ sealed partial class Puppet3D
         }
 
         var lm = kit.Resolve(look);
+        if (lm.Mixes != null && !ExactLook && !u.IsPlayer && !u.IsLeader && !u.Hero) lm = kit.Mix(lm, KitMixOf(Variety.Seed(u)));
 
         if (!u.Dead && !ShadowOnly && joints != null && Ragdolls != null)
         {
@@ -521,10 +522,12 @@ sealed partial class Puppet3D
         {
             if (Ragdolls != null && Ragdolls.TryGet(u.Index, out var rag))
             {
+                Accent(look);
                 DrawRagdoll3D(u, rag, look, lm);
                 return true;
             }
             motion?.Pose(-1, Motion.Arrive(u));
+            Accent(look);
             DrawFallen3D(u, ground, size, phase, palIdx, look, lm);
             return true;
         }
@@ -540,6 +543,7 @@ sealed partial class Puppet3D
         else if (u.Mounted)
             lift = ground + DrawHorse3D(At(u), ground, u.ViewHeading, u.DrawCycle, u.Speed, u.Horse!.Barding, Ease.Hash(u.Index), mountTurn);
 
+        Accent(look);
         bool fpPlayer = FirstPerson && u.IsPlayer && !ShadowOnly && !u.Dead;
         if (fpPlayer && u.Mounted) Reins(u);
 
@@ -990,7 +994,7 @@ sealed partial class Puppet3D
         {
             if (Detail == 0 && kit.Quiver.Length > 0)
                 EmitLocal(kit.Quiver, TorsoPoint(new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
-            if (u.HasShield && lm.HasShield && Detail == 0 && look.Shield is not ("pavise" or "ship_pavise"))
+            if ((u.HasShield || lm.BackShield) && lm.HasShield && Detail == 0 && look.Shield is not ("pavise" or "ship_pavise"))
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
             else if (u.HasShield && lm.HasShield && look.Shield is "pavise" or "ship_pavise" && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.03f, 1.10f, -0.20f)), 180f + twist, u.StuckArrows, true);
@@ -1025,7 +1029,7 @@ sealed partial class Puppet3D
         {
             if (Detail == 0 && kit.Quiver.Length > 0)
                 EmitLocal(kit.Quiver, TorsoPoint(u.Mounted ? HipQuiver : new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
-            if (u.HasShield && lm.HasShield && Detail == 0)
+            if ((u.HasShield || lm.BackShield) && lm.HasShield && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
 
             bool loosed = u.Action == UnitAction.Recover;
@@ -1201,6 +1205,8 @@ sealed partial class Puppet3D
             var pennantHint = Vector3.Normalize(Vector3.Lerp(new Vector3(0.12f + flutter, 0.05f, -1f), new Vector3(0.32f + flutter, 0.94f, -0.10f), levelK));
             var lanceMesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Get("weapon_lance");
             EmitWeapon(lanceMesh, wHand - lanceDir * 0.48f, lanceDir, lm.WeaponEdgeZ ? pennantHint : -pennantHint, lm.WeaponEdgeZ);
+            if (lm.LanceBanner > 0 && Arms != null && !ShadowOnly)
+                LanceBanner(Arms, wHand - lanceDir * 0.48f, lanceDir, Math.Clamp(MathF.Abs(u.Speed) / 6f, 0f, 1f), levelK, phase, lm.LanceBanner);
             if (u.HasShield && lm.HasShield)
                 EmitShield(lm, palIdx, offHand + new Vector3(-0.07f, 0.02f, 0.06f), -58f, u.StuckArrows, false);
             return true;
@@ -1211,7 +1217,7 @@ sealed partial class Puppet3D
         {
             if (Detail == 0 && kit.Quiver.Length > 0)
                 EmitLocal(kit.Quiver, TorsoPoint(u.Mounted && grip == Grip.Bow ? HipQuiver : new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
-            if (u.HasShield && lm.HasShield && Detail == 0)
+            if ((u.HasShield || lm.BackShield) && lm.HasShield && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
             EmitLocal(lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow, offHand, Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ);
             return true;
@@ -1413,10 +1419,13 @@ sealed partial class Puppet3D
         };
         EmitLocal(lm.Shield, pos, sR, sU, sF, 1.12f, 1.12f, 1.0f, shieldPat);
 
-        if (Detail <= 1 && lm.ShieldKind is not ("shield_rotella" or "shield_kalkan" or "shield_lantern_pavise" or "shield_tarn_kite"))
+        bool ownPaint = lm.ShieldKind == "shield_kit" && lm.ShieldArms.Length == 0; // Brevon's slate pavise
+        if (Detail <= 1 && !ownPaint && lm.ShieldKind is not ("shield_rotella" or "shield_kalkan" or "shield_lantern_pavise" or "shield_tarn_kite"))
         {
             var emb = EmblemOf(palIdx);
-            if (Arms != null && !ShadowOnly)
+            if (Arms != null && !ShadowOnly && lm.ShieldArms.Length > 0)
+                EmitArms(Arms, lm.ShieldArms, pos, sR, sU, sF, 1.12f, 1.12f);
+            else if (Arms != null && !ShadowOnly)
             {
                 var (face, fy, fz, fw, fh) = lm.ShieldKind switch
                 {

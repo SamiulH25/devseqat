@@ -135,6 +135,14 @@ sealed class Shading : IDisposable
 
         if (MeshKit3D.PaintedTexPath() is { } painted) { using var pfs = File.OpenRead(painted); PaintedTex = FullAtlas(gd, Texture2D.FromStream(gd, pfs)); }
         else { PaintedTex = new Texture2D(gd, 1, 1); PaintedTex.SetData(new[] { new Color(128, 128, 128) }); }
+        if (PaintedTex.Width > 1 && MeshKit3D.KitTexPath() is { } kitTex) // the kits' textures: the atlas's last rows
+        {
+            using var kfs = File.OpenRead(kitTex);
+            using var rows = Texture2D.FromStream(gd, kfs);
+            var texels = new Color[rows.Width * rows.Height];
+            rows.GetData(texels);
+            PaintedTex.SetData(0, new Rectangle(0, PaintedTex.Height - rows.Height, rows.Width, rows.Height), texels, 0, texels.Length);
+        }
         var paintedSlot = new TextureSlot("PaintedTex", 4, SamplerState.PointClamp);
 
         Cloths = new BannerAtlas(gd);

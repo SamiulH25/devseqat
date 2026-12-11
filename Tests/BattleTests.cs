@@ -3250,7 +3250,7 @@ public static partial class SelfTest
             f.Player.HorseHp = f.Player.Horse.Hp;
             f.Player.Pos = Vector2.Zero;
             f.Player.Facing = f.Player.Heading = 0f;
-            var ally = f.AddSquad(0, Troops.Get("brevon_fyrd"), 3, new(-2f, 2f), 3, Vector2.UnitX);
+            var ally = f.AddSquad(0, Troops.Get("march_watch"), 3, new(-2f, 2f), 3, Vector2.UnitX); // short axes: a spear would reach your foe first
             ally.Units[0].Morale = 30f;
             var foeSq = f.AddSquad(1, Troops.Get("commons_bowmen"), 2, new(1.6f, 0f), 1, -Vector2.UnitX);
             foreach (var u in foeSq.Units) { u.Hp = 1f; u.Pos = new(1.6f, 0f); u.Cooldown = 9; } // they stand and take it: a mirrored swing would meet yours

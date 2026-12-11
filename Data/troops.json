@@ -426,6 +426,7 @@
       "cost": 45,
       "upgradeXp": 260,
       "look": {
+        "kit": "brevon_stonewall",
         "head": "bascinet",
         "body": "quartered_surcoat",
         "legs": "mail",
@@ -1003,9 +1004,10 @@
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "none",
-        "weapon": "pike",
-        "tabard": true
+        "shield": "heater",
+        "weapon": "spear",
+        "tabard": true,
+        "kit": "brevon_bulwark"
       },
       "was": [
         "crown_halberdiers"
@@ -1272,7 +1274,8 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "crossbow"
+        "weapon": "crossbow",
+        "kit": "brevon_rampart"
       },
       "was": [
         "deck_arbalests",
@@ -1539,7 +1542,8 @@
         "hands": "gauntlets",
         "shield": "heater",
         "weapon": "lance",
-        "tabard": true
+        "tabard": true,
+        "kit": "brevon_warspur"
       }
     },
     {
@@ -1593,7 +1597,8 @@
         "shield": "heater",
         "weapon": "pennonlance",
         "tabard": true,
-        "plume": true
+        "plume": true,
+        "kit": "brevon_sunsteel"
       }
     },
     {
@@ -1666,6 +1671,7 @@
       "cost": 195,
       "upgradeXp": 800,
       "look": {
+        "kit": "brevon_oriflamme",
         "head": "lily_great",
         "body": "plate",
         "legs": "plate",
@@ -4933,7 +4939,8 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "crossbow"
+        "weapon": "crossbow",
+        "kit": "brevon_belfry"
       },
       "was": [
         "bay_crossbows",
@@ -4960,7 +4967,8 @@
         "hands": "skin",
         "shield": "none",
         "weapon": "lance",
-        "tabard": true
+        "tabard": true,
+        "kit": "brevon_spur"
       }
     },
     {
@@ -8226,7 +8234,8 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "round",
-        "weapon": "axe"
+        "weapon": "spear",
+        "kit": "brevon_levy"
       },
       "was": [
         "abbey_yeomen",
@@ -8251,7 +8260,8 @@
         "feet": "boots",
         "hands": "skin",
         "shield": "kite",
-        "weapon": "sword"
+        "weapon": "sword",
+        "kit": "brevon_shire"
       },
       "was": [
         "harbor_watch"
@@ -8275,8 +8285,9 @@
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "none",
-        "weapon": "goedendag"
+        "shield": "heater",
+        "weapon": "spear",
+        "kit": "brevon_hedge"
       },
       "was": [
         "crown_yeomen"
@@ -8302,7 +8313,8 @@
         "hands": "skin",
         "shield": "heater",
         "weapon": "lance",
-        "tabard": true
+        "tabard": true,
+        "kit": "brevon_ironspur"
       }
     },
     {
@@ -8355,7 +8367,8 @@
         "hands": "gauntlets",
         "shield": "notched_heater",
         "weapon": "lance",
-        "tabard": true
+        "tabard": true,
+        "kit": "brevon_squire"
       }
     },
     {

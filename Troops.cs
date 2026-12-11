@@ -29,7 +29,7 @@ public static class Troops
 
     sealed class LookDto
     {
-        public string Head = "none", Body = "tunic", Legs = "cloth", Feet = "boots", Hands = "skin", Shield = "none", Weapon = "sword", Face = "man";
+        public string Head = "none", Body = "tunic", Legs = "cloth", Feet = "boots", Hands = "skin", Shield = "none", Weapon = "sword", Face = "man", Kit = "";
         public bool Tabard, Plume, Cape;
     }
 
@@ -90,7 +90,7 @@ public static class Troops
                 UpgradesTo = d.UpgradesTo, MaxHp = d.Hp, Damage = d.Damage, Armor = d.Armor, Reach = d.Reach, Windup = d.Windup,
                 Recover = d.Recover, Speed = d.Speed, BlockChance = d.Block, Range = d.Range, Ammo = d.Ammo, VsMounted = d.VsMounted, VsMonster = d.VsMonster, Pierce = d.Pierce, Reload = d.Reload,
                 Leader = d.Leader, Size = d.Size, Drill = d.Drill, Traits = d.Traits, Spells = d.Spells, Mount = d.Mount == null ? null : mounts[d.Mount],
-                Look = new Look(l.Head, l.Body, l.Legs, l.Feet, l.Hands, l.Shield, d.Culture == "wild" ? l.Weapon : Weapons.For(l.Weapon, d.Culture == "bandit" ? Campaign.OutlawHome(d.Id) ?? d.Culture : d.Culture), l.Tabard, l.Plume, l.Cape, l.Face, Northern: d.Culture.StartsWith("northern")),
+                Look = new Look(l.Head, l.Body, l.Legs, l.Feet, l.Hands, l.Shield, d.Culture == "wild" ? l.Weapon : Weapons.For(l.Weapon, d.Culture == "bandit" ? Campaign.OutlawHome(d.Id) ?? d.Culture : d.Culture), l.Tabard, l.Plume, l.Cape, l.Face, Northern: d.Culture.StartsWith("northern"), Kit: l.Kit),
             };
             var t = troops[d.Id];
             if (!t.Wild) BuildMan(t, d);
