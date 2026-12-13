@@ -120,9 +120,10 @@ sealed partial class Puppet
     /// How a man on foot carries his weapon with no foe near, and whether both hands stay on it. The keys' idle is his guard.
     internal static (Key Key, bool TwoHand) CarryOf(Grip grip, bool shield) => grip switch
     {
-        Grip.Pole => (new(22, 87, 6, 0.80f), false),   // stood upright at his side, in one hand
-        Grip.Two => (new(58, 128, 8, 0.46f), false),   // laid back over the right shoulder
-        _ => (new(34, 128, 0, 0.62f), false),           // rested on the right shoulder
+        Grip.Pole when shield => (new(22, 87, 6, 0.80f), false),   // stood upright at his side, in one hand
+        Grip.Pole => (new(34, 76, -8, 0.6f), true),    // upright before him, both hands on the shaft
+        Grip.Two => (new(32, 42, -30, 0.56f), true),   // across the body, both hands on the grip
+        _ => (new(14, 24, 8, 0.93f), false),             // arm down at his side, the weapon carried level by the hip
     };
 
     /// 0 at guard (a foe within 12 m), 1 carrying (none within 16 m).
@@ -264,17 +265,20 @@ sealed partial class Puppet
             float draw = u.IsPlayer ? Ease.Out(u.Charge) : Ease.InOut(u.Pull);
             return new Pose(leg, 62 + 28 * draw, 0, 0, 88, false, true, leanX, leanZ - 3 * draw, bob, draw) { Kneel = kneel };
         }
-        bool two = TwoHanded(grip, t.HasShield, u.Mounted);
+        // With no shield the free hand goes to the grip too: a sword or axe is fought and carried in both (not knives or pairs).
+        var weapon = Weapons.Of(t.Look.Weapon);
+        var hands = grip is Grip.One && !t.HasShield && !u.Mounted && !weapon.Has("knife") && !weapon.Has("paired") ? Grip.Two : grip;
+        bool two = TwoHanded(hands, t.HasShield, u.Mounted);
         bool backhand = u.Swing == AttackDir.Left || (u.Swing != AttackDir.Right && phase > 0.5f);
         var (idle, raise, strike) = grip is Grip.Thrown
             ? Keys(Weapons.Of(t.Look.Weapon).Has("swung") ? Grip.One : Grip.Pole, u.Swing, u.Mounted, true, backhand)
-            : Keys(grip, u.Swing, u.Mounted, t.HasShield, backhand);
+            : Keys(hands, u.Swing, u.Mounted, t.HasShield, backhand);
         bool knife = Weapons.Of(t.Look.Weapon).Has("knife");
         if (knife && !u.Mounted) { idle = new Key(40, 16, 24, 0.62f); leanZ += 9; } // low and forward, the point at the other man
         idle = idle with { Alpha = idle.Alpha + (phase - 0.5f) * 14 + MathF.Sin(now * 0.4f + phase * 11) * 3 }; // each man rests his weapon his own way
         float slack = 0; // how far he has let the weapon down from guard into the carry
         if (u.Action == UnitAction.None && !knife && grip is Grip.One or Grip.Two or Grip.Pole) slack = Carrying(u);
-        var (hold, holdTwo) = CarryOf(grip, t.HasShield);
+        var (hold, holdTwo) = CarryOf(hands, t.HasShield);
         var arm = Lerp(idle, hold, slack);
         bool shield = false;
         float lean = two ? 1.6f : 1; // a two-handed blow throws the whole body into it

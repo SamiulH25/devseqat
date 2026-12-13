@@ -1122,6 +1122,11 @@ sealed partial class Puppet3D
         }
 
         bool poleForwardGrip = p.TwoHand && p.Armed && lm.OffHandForward && p.WeapB <= 85f;
+        // A one-hand weapon in two: a sword's second hand takes the pommel, just under the first; an axe or mace has no haft
+        // below the fist, so it goes up the shaft.
+        bool upHaft = p.TwoHand && p.Armed && grip is Grip.One && !(look.Weapon.Contains("sword") || look.Weapon.Contains("sabre") || look.Weapon.Contains("blade") || look.Weapon.Contains("scimitar"));
+        poleForwardGrip |= upHaft;
+        float offGrip = upHaft ? 0.24f : grip is Grip.One ? 0.11f : lm.OffHandOffset;
 
         // Authentic lance rig: upright stirrup/thigh carry at rest, tucked firmly under the right arm when couched,
         // and straight-axis thrusting (never sword-slashing) when attacking.
@@ -1175,7 +1180,7 @@ sealed partial class Puppet3D
         // Precompute edge orientation so the right gauntlet aligns its knuckles to the weapon's grip & cutting plane.
         Vector3 edgeHint = MovedDir(MEdge, Puppet.EdgeOf(u, p, phase, lm.BladeReach));
         if (p.TwoHand && p.Armed && !lanceRig)
-            FpRig.SolveTwoHand(Shoulder(1), Shoulder(-1), ref wHand, ref wDir, poleForwardGrip ? lm.OffHandOffset : -lm.OffHandOffset, out _);
+            FpRig.SolveTwoHand(Shoulder(1), Shoulder(-1), ref wHand, ref wDir, poleForwardGrip ? offGrip : -offGrip, out _);
 
         if (lanceRig)
         {
@@ -1200,7 +1205,7 @@ sealed partial class Puppet3D
         if (p.TwoHand && p.Armed && !lanceRig)
         {
             // Keep the off-hand locked directly to the post-IK weapon hilt/shaft so it never slips off during swings.
-            offHand = FpRig.ClampReach(Shoulder(-1), wHand + wDir * (poleForwardGrip ? lm.OffHandOffset : -lm.OffHandOffset));
+            offHand = FpRig.ClampReach(Shoulder(-1), wHand + wDir * (poleForwardGrip ? offGrip : -offGrip));
         }
         else
         {
