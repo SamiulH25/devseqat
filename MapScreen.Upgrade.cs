@@ -67,34 +67,17 @@ partial class MapScreen
                 byCol[col][i].Box = new Rectangle(x0 + col * (nw + gapX), area.Center.Y - byCol[col].Count * step / 2 + i * step + (step - nh) / 2, nw, nh);
     }
 
-    void UpgradePanel()
+    TreeNode? treeFocus;
+
+    /// The line these men may climb, the way to the troop under the mouse (or picked) picked out.
+    void UpgradeTree(Dictionary<string, TreeNode> nodes, TreeNode root, Rectangle area, CompanyRecord c, TroopStack st)
     {
-        var c = upgrading!;
-        var st = upStack;
-        if (st == null || !c.Stacks.Contains(st) || !C.Player.Companies.Contains(c)) { panel = PanelKind.Party; upStack = null; return; }
-        var nodes = TroopTree(c, st);
-        var root = nodes[st.Troop];
-        var r = Modal(1240, 680, $"{st.Type.Name.ToUpperInvariant()} OF {c.Name.ToUpperInvariant()}");
-        int mx = r.X + ui.U(20), mw = r.Width - ui.U(40);
-
-        // Your men: how many, their pool of XP, how many are ready.
-        var top = Card(new Rectangle(mx, r.Y + ui.U(28), mw, ui.U(46)), Kit.Gilt);
-        Stat(top.X, top.Y, "helm", $"{st.Men}", "FIT", Style.Text);
-        Stat(top.X + ui.U(90), top.Y, "heart", $"{st.Wounded}", "WOUNDED", st.Wounded > 0 ? Style.Warn : Style.Dim);
-        Stat(top.X + ui.U(200), top.Y, "up", $"{st.Ready}", "READY TO RISE", st.Ready > 0 ? Kit.Gilt : Style.Dim);
-        int gx = top.X + ui.U(340), gw = top.Right - ui.U(170) - gx;
-        ui.Text("THE POOL OF XP", gx, top.Y, Style.Dim, 1);
-        ui.TextR(st.PoolCap > 0 ? $"{st.Xp:0} / {st.PoolCap:0}   {st.Type.UpgradeXp} A MAN" : "AT THE TOP OF THEIR LINE", gx + gw, top.Y, Style.Dim, 1);
-        ui.Gauge(new Rectangle(gx, top.Y + ui.U(13), gw, ui.U(8)), st.PoolCap <= 0 ? 0 : st.Xp / st.PoolCap, st.Ready > 0 ? Kit.Gilt : Style.Friendly);
-        Stat(top.Right - ui.U(130), top.Y, "coin", $"{C.S.Gold:N0}", "CROWNS", Kit.Gilt);
-
-        // The tree.
-        var area = new Rectangle(mx, r.Y + ui.U(98), mw, ui.U(300));
         ui.Rect(new Rectangle(area.X, area.Y - ui.U(18), area.Width, area.Height + ui.U(24)), Color.Black * 0.22f);
         LayTree(nodes, root.Id, area);
         if (!nodes.ContainsKey(upPick) || upPick == root.Id) upPick = root.Kids.FirstOrDefault(k => C.Promotable(C.Player, c, st, k, 1, C.S.Gold, out _, out _) > 0) ?? root.Kids.FirstOrDefault() ?? root.Id;
         var hover = nodes.Values.FirstOrDefault(n => ui.Hover(n.Box));
         var focus = hover ?? nodes[upPick];
+        treeFocus = focus;
         // What leads to the troop in focus, and what it leads on to.
         var before = new HashSet<string> { focus.Id };
         for (bool grew = true; grew;)
@@ -130,7 +113,40 @@ partial class MapScreen
                 }
         foreach (var n in nodes.Values) TreeTile(n, n == root, n == focus, n.Id == upPick, before.Contains(n.Id) || after.Contains(n.Id), c, st);
         if (hover != null && hover != root && ui.Clicked(hover.Box)) upPick = hover.Id;
+    }
 
+    void UpgradePanel()
+    {
+        var c = upgrading!;
+        var st = upStack;
+        if (st == null || !c.Stacks.Contains(st) || !C.Player.Companies.Contains(c)) { panel = PanelKind.Party; upStack = null; return; }
+        var nodes = TroopTree(c, st);
+        var root = nodes[st.Troop];
+        var r = Modal(1240, 680, $"{st.Type.Name.ToUpperInvariant()} OF {c.Name.ToUpperInvariant()}");
+        int mx = r.X + ui.U(20), mw = r.Width - ui.U(40);
+
+        // Your men: how many, their pool of XP, how many are ready.
+        var top = Card(new Rectangle(mx, r.Y + ui.U(28), mw, ui.U(46)), Kit.Gilt);
+        Stat(top.X, top.Y, "helm", $"{st.Men}", "FIT", Style.Text);
+        Stat(top.X + ui.U(90), top.Y, "heart", $"{st.Wounded}", "WOUNDED", st.Wounded > 0 ? Style.Warn : Style.Dim);
+        Stat(top.X + ui.U(200), top.Y, "up", $"{st.Ready}", "READY TO RISE", st.Ready > 0 ? Kit.Gilt : Style.Dim);
+        int gx = top.X + ui.U(340), gw = top.Right - ui.U(170) - gx;
+        ui.Text("THE POOL OF XP", gx, top.Y, Style.Dim, 1);
+        ui.TextR(st.PoolCap > 0 ? $"{st.Xp:0} / {st.PoolCap:0}   {st.Type.UpgradeXp} A MAN" : "AT THE TOP OF THEIR LINE", gx + gw, top.Y, Style.Dim, 1);
+        ui.Gauge(new Rectangle(gx, top.Y + ui.U(13), gw, ui.U(8)), st.PoolCap <= 0 ? 0 : st.Xp / st.PoolCap, st.Ready > 0 ? Kit.Gilt : Style.Friendly);
+        Stat(top.Right - ui.U(130), top.Y, "coin", $"{C.S.Gold:N0}", "CROWNS", Kit.Gilt);
+
+        // The tree; men at the top of their line have nowhere to climb, so they stand in the yard instead.
+        var area = new Rectangle(mx, r.Y + ui.U(98), mw, ui.U(300));
+        treeFocus = null;
+        if (root.Kids.Count == 0)
+        {
+            upPick = root.Id;
+            var stand = Enumerable.Repeat(st.Type, Math.Clamp(st.Men, 1, YardFiles)).ToArray();
+            YardScene(new Rectangle(mx, area.Y - ui.U(18), mw, area.Height + ui.U(24)), C.SettlementAt(C.Player.Pos), stand, C.PlayerPalette, 0, "THE TOP OF THEIR LINE", "");
+        }
+        else UpgradeTree(nodes, root, area, c, st);
+        var focus = treeFocus ?? nodes[upPick];
         // The troop in focus, told in full.
         TroopDetail(new Rectangle(mx, r.Y + ui.U(412), mw, ui.U(194)), focus, nodes, root, c, st);
         if (!c.Stacks.Contains(st)) { upStack = null; panel = PanelKind.Party; return; }
