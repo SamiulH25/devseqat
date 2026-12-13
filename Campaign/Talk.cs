@@ -199,9 +199,9 @@ public sealed partial class Campaign
         bool kin = Captain.Homeland >= 0 && ch.Faction == Captain.Homeland;
         // An outlaw or deserter is known only to the lords they fled.
         if (new[] { past?.Lord, birth?.Lord }.FirstOrDefault(l => !string.IsNullOrEmpty(l)) is { } line && (kin || Gift("homeless") == 0)) return line;
-        if (Captain.Road == "lance") return "You sit a warhorse like a man of rank.";
-        if (Captain.Road == "great") return "Few captains swing a two-hander in the press.";
-        if (kin && Captain.Contract != ch.Faction) return "You were born to our hills. You should be flying our colours.";
+        if (Captain.Road == "lance") return Words.Of("You sit that warhorse like someone of rank, if I may say.", "I observe you sit a warhorse as a person of rank does.", "You sit a horse like a lord.", "You sit your warhorse, Captain, as one born to it.", "Now that's a seat. You were born up there.", "That's an expensive way to sit a horse.", "You sit a warhorse as one of rank.").In(CultureOfCharacter(ch));
+        if (Captain.Road == "great") return Words.Of("Not many captains swing a two-hander in the press.", "Few officers choose a two-handed weapon in close fighting.", "Big blade. Not many captains swing one.", "Few captains carry so great a blade into the crush.", "That's a lot of iron to swing on your own feet.", "Big sword. Few captains risk themselves that close.", "Few captains carry a great sword into the press.").In(CultureOfCharacter(ch));
+        if (kin && Captain.Contract != ch.Faction) return Words.Of("You're one of ours, born and bred. You ought to fly our colours.", "You were born in our realm. You ought to serve its colours.", "Born ours. Fly our colours.", "You were born among us. Your place is under our banner.", "You were born on our grass. Ride under our banner.", "You're a home product. You should fly our colours.", "You were born among us. You ought to stand under our banner.").In(CultureOfCharacter(ch));
         return "";
     }
 
@@ -451,7 +451,10 @@ public sealed partial class Campaign
         var foes = Enumerable.Range(0, S.Factions.Count).Where(g => FactionsAtWar(ch.Faction, g)).Select(RealmWord).ToList();
         var armies = S.Armies.Where(a => a.Faction == ch.Faction).Select(a => (a, t: SettlementById(a.Target))).Where(x => x.t != null)
             .Select(x => (x.a.Aim == "relieve" ? "relieving " : "marching on ") + x.t!.Name).ToList();
-        string war = foes.Count == 0 ? "We are at peace." : "We are at war with the " + string.Join(" and the ", foes) + ".";
+        string who = string.Join(" and the ", foes), people = CultureOfCharacter(ch);
+        string war = foes.Count == 0
+            ? Words.Of("We're at peace, thank the Light.", "The realm is presently at peace.", "No war.", "We are at peace, God be praised.", "No war. Grass is growing.", "Peace. Good for trade.", "We are at peace, by God's grace.").In(people)
+            : string.Format(Words.Of("We're at war with the {0}.", "We are in a state of war with the {0}.", "War. The {0}.", "We are at war with the {0}, I am sorry to say.", "We're riding against the {0}.", "We're at war with the {0}. Costly business.", "We are at war with the {0}, God help us.").In(people), who);
         // The enemy's nearest host, as his scouts last saw it: worth something in a fight.
         var foe = S.Parties.Where(q => q.Kind == PartyKind.Lord && !q.Down && !q.Captive && FactionsAtWar(ch.Faction, SideOf(q)) && SideOf(q) != Captain.Contract)
             .OrderBy(q => Vector2.DistanceSquared(q.Pos, Player.Pos)).FirstOrDefault();
@@ -459,9 +462,9 @@ public sealed partial class Campaign
         {
             AddIntel(foe.Id, false, foe.Name);
             TalkMark = (foe.Pos, foe.Name);
-            war += $" {foe.Name} is in the field with {foe.Men} men.";
+            war += " " + string.Format(Words.Of("{0}'s out in the field with {1} men.", "{0} has taken the field with {1} men.", "{0}'s out. {1} men.", "{0} is abroad with {1} men.", "{0}'s riding with {1} spears.", "{0}'s out with {1} on the payroll.", "{0} is in the field with {1} men.").In(people), foe.Name, foe.Men);
         }
-        return armies.Count == 0 ? war : $"{war} Our armies are {string.Join("; ", armies)}.";
+        return armies.Count == 0 ? war : war + " " + string.Format(Words.Of("Our lads are {0}.", "Our armies are {0}.", "Our hosts: {0}.", "Our armies are {0}, God keep them.", "Our riders are {0}.", "Our armies are {0}.", "Our hosts are {0}.").In(people), string.Join("; ", armies));
     }
 
     /// What he thinks of the other lords: his best friend, his worst rival, his house's feuds.
@@ -472,9 +475,12 @@ public sealed partial class Campaign
         var friend = others.Where(c => BondOf(ch, c) == "friend").OrderByDescending(c => OpinionOf(ch, c)).FirstOrDefault();
         var rival = others.Where(c => BondOf(ch, c) is "rival" or "feud").OrderBy(c => OpinionOf(ch, c)).FirstOrDefault();
         var parts = new List<string>();
-        if (friend != null) parts.Add($"{friend.Name} is a friend.");
-        if (rival != null) parts.Add(BondOf(ch, rival) == "feud" ? $"{HouseOf(rival)?.Name ?? rival.Name} owes my house blood." : $"I have no love for {rival.Name}.");
-        return parts.Count == 0 ? "I keep my own counsel about the others." : string.Join(" ", parts);
+        if (friend != null) parts.Add(string.Format(Words.Of("{0} is a good friend of mine.", "I count {0} as a friend.", "{0}'s a friend.", "{0} is dear to me.", "I'd ride with {0} any day.", "{0} and I do good business.", "{0} is a true friend.").In(CultureOfCharacter(ch)), friend.Name));
+        if (rival != null) parts.Add(string.Format((BondOf(ch, rival) == "feud"
+            ? Words.Of("{0} owes my house blood.", "There is an unsettled blood debt between my house and {0}.", "{0}. Blood between us.", "There is blood between my house and {0}.", "{0} owes my herd blood.", "{0} owes my house, and not in coin.", "{0} owes my house blood, and God knows it.")
+            : Words.Of("I've no love for {0}.", "I hold {0} in low regard.", "Can't stand {0}.", "I confess I have no love for {0}.", "I don't ride with {0}.", "I wouldn't trade with {0}.", "I bear {0} no love.")).In(CultureOfCharacter(ch)), BondOf(ch, rival) == "feud" ? HouseOf(rival)?.Name ?? rival.Name : rival.Name));
+        return parts.Count > 0 ? string.Join(" ", parts)
+            : Words.Of("I'd rather not speak of the others.", "I prefer not to comment on my peers.", "Ask someone else.", "Of the others, I will say nothing.", "I don't talk about other riders.", "I don't discuss the competition.", "Of the others I will not speak.").In(CultureOfCharacter(ch));
     }
 
     // ---------- halls (LD5) ----------

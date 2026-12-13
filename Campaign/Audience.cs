@@ -76,12 +76,14 @@ public sealed partial class Campaign
             case "give": foreach (var t in GiveMenu) Add(t); return list;
         }
         foreach (var t in new[] { "free", "parole", "repay", "repay_loan", "demand", "wants", "deal", "coffers", "canvass" }) Add(t);
-        Sub("favour", ch.Favour > 0 ? "You owe me a favour." : "I would ask a favour.", ch.Favour > 0 ? $"OWED {ch.Favour}" : ch.Favour < 0 ? "IN DEBT" : OpinionOfYou(ch) >= TrustAt ? "ON TRUST" : "FAVOUR", FavourTopics,
+        Sub("favour", (ch.Favour > 0
+            ? Words.Of("You owe me a favour.", "I believe you owe me a favour.", "You owe me.", "There is a favour owed me, my friend.", "You owe me a favour. Time to ride.", "You're in my debt, I think.", "You owe me a favour, as you know.")
+            : Words.Of("I would ask a favour.", "I wish to request a favour.", "I need a favour.", "I would ask a kindness of you.", "I need a hand.", "I've a favour to put to you.", "I would ask a favour of you.")).In(CaptainPeople), ch.Favour > 0 ? $"OWED {ch.Favour}" : ch.Favour < 0 ? "IN DEBT" : OpinionOfYou(ch) >= TrustAt ? "ON TRUST" : "FAVOUR", FavourTopics,
             "Men, a vote, horses, a word with the king.");
-        Sub("ask", "Tell me how things stand.", "ASK", AskMenu, "The war, weak walls, and who trusts whom.");
-        Sub("money", "I came about money.", "WORK", MoneyMenu, "Work for crowns and a favour, or a loan.");
+        Sub("ask", Words.Of("Tell me how things stand.", "Please apprise me of the situation.", "What's happening.", "Tell me, how do matters stand?", "What's on the wind?", "How's the market, so to speak?", "Tell me how matters stand.").In(CaptainPeople), "ASK", AskMenu, "The war, weak walls, and who trusts whom.");
+        Sub("money", Words.Of("I came about money.", "I have a financial matter to raise.", "Money.", "Might we speak of money?", "I came about silver.", "Let's talk money.", "I come on a matter of money.").In(CaptainPeople), "WORK", MoneyMenu, "Work for crowns and a favour, or a loan.");
         foreach (var t in new[] { "peace", "defect", "court", "hand" }) Add(t);
-        Sub("give", "One more thing, before I go.", "GIVE", GiveMenu, "A gift, or an insult.");
+        Sub("give", Words.Of("One more thing, before I go.", "A final matter, before I depart.", "One more thing.", "One thing more, before I take my leave.", "One thing before I mount.", "One last item before I go.", "One thing more, before I go.").In(CaptainPeople), "GIVE", GiveMenu, "A gift, or an insult.");
         return list;
     }
 

@@ -38,10 +38,10 @@ Still shared: your menu openers (`Campaign/Audience.cs`),
 origin and legend remarks on greeting, and the news and want details a lord's line appends.
 
 1. **Parleys and court scenes done** (`Data/dialogue/parley.json`, merged with `tools/talktext.py`): lords, caravans, pilgrims
-   and every reply of yours in seven voices; bandits and monsters speak in one voice each. Still to do: companions
-   (`CompanionTalk.cs`, `Dialogue.cs`, `Data/dialogue/companions.json`) and camp talk (`CampTalk.cs`).
-2. The other event files in `Data/events/` (origins, sites, court, faith, world, fief, aura, traits, wild, underlain,
-   fallen, firstdays, the story sample).
+   and every reply of yours in seven voices; bandits and monsters speak in one voice each. All event files (except the `story.json` sample) and camp talk are written. Companions
+  (`Data/dialogue/companions.json`): their lines keep their temper voice in plain speech; your replies to them have the seven
+  realm voices. The audience menu openers, a lord's remarks on your past and his news are voiced in code (`Words.Of`).
+  Still shared by all: named men's battle barks, wants, origin `lord`/`mate` lines in `Data/origins.json`.
 
 ## What is there now (and why it goes)
 

@@ -17,6 +17,14 @@ public sealed class Words
     public string Plain = "";
     public static implicit operator Words(string plain) => new() { Plain = plain };
 
+    /// Seven versions written in code, in `Realms` order.
+    public static Words Of(params string[] lines)
+    {
+        var w = new Words();
+        for (int i = 0; i < Realms.Length; i++) w.Voices[Realms[i]] = lines[i];
+        return w;
+    }
+
     public bool Empty => Plain == "" && Voices.Count == 0;
     public IEnumerable<string> All => Voices.Count > 0 ? Voices.Values : new[] { Plain };
 
