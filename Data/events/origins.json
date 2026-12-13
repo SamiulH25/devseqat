@@ -1,185 +1,1641 @@
 {
-  // The captain's past catches up (the character creator, Data/origins.json): once each, after the first fortnight.
   "events": [
     {
-      "id": "origin_sellsword", "moments": ["camp", "town"], "when": ["origin:sellsword", "day>=14"], "once": true, "scene": "camp",
+      "id": "origin_sellsword",
+      "moments": [
+        "camp",
+        "town"
+      ],
+      "when": [
+        "origin:sellsword",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "camp",
       "title": "An Old Paymaster",
-      "text": "You recognise the man at the next fire. He was paymaster of the last company you sold your sword to, and he left with its pay chest one night.",
+      "text": "Captain. It has been some time. I left with the chest, I will not deny it. I can explain, if you will permit me.",
       "choices": [
-        { "label": "Shake the money out of him", "outcome": { "text": "He does not have all of it, but what he has, he gives you.", "do": ["gold:180", "renown:-2"] } },
-        { "label": "Take his men instead", "outcome": { "text": "He came with four hired blades. They come over to you without much argument.", "do": ["men:4"] } },
-        { "label": "Forgive the debt in front of everyone", "outcome": { "text": "Your men see a captain who keeps no grudges. He sees a man he owes for the rest of his life.", "do": ["renown:4", "cohesion:3"] } }
-      ]
+        {
+          "label": "Shake the money out of him",
+          "outcome": {
+            "text": "This is all I have left. Please, take it and let us call the matter closed.",
+            "do": [
+              "gold:180",
+              "renown:-2"
+            ]
+          },
+          "say": "No explaining. Turn out your purse."
+        },
+        {
+          "label": "Take his men instead",
+          "outcome": {
+            "text": "The four of them? Very well. I expect they will prefer a paymaster who stays.",
+            "do": [
+              "men:4"
+            ]
+          },
+          "say": "Keep your coin. I'll have your blades."
+        },
+        {
+          "label": "Forgive him before all",
+          "outcome": {
+            "text": "I had not looked for that. I am in your debt for the rest of my days, Captain.",
+            "do": [
+              "renown:4",
+              "cohesion:3"
+            ]
+          },
+          "say": "You all hear this. He owes me nothing."
+        }
+      ],
+      "voice": "local",
+      "who": "Your old paymaster"
     },
     {
-      "id": "origin_hedge_knight", "moments": ["town"], "when": ["origin:hedge_knight", "day>=14", "in:town"], "once": true, "scene": "town",
+      "id": "origin_hedge_knight",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "origin:hedge_knight",
+        "day>=14",
+        "in:town"
+      ],
+      "once": true,
+      "scene": "town",
       "title": "A Herald Remembers",
-      "text": "A herald in a faded tabard stops in front of your horse. He blew the trumpet the day you unhorsed three better-born men in a row, and he has been telling the story ever since.",
+      "text": "Begging your pardon, sir, but I blew the trumpet the day you unhorsed three better-born men running. I've been telling it ever since.",
       "choices": [
-        { "label": "Pay him to keep telling it", "cost": ["gold:80"], "outcome": { "text": "By the end of the week every tavern in town has heard it, and it gets better with every telling.", "do": ["renown:12"] } },
-        { "label": "Ask him which lists are open", "outcome": { "text": "He knows every tourney field from here to the coast, and the shortest road to each.", "do": ["renown:3", "farsight:3"] } }
-      ]
+        {
+          "label": "Pay him to keep telling it",
+          "cost": [
+            "gold:80"
+          ],
+          "outcome": {
+            "text": "Bless you, sir. Every tavern in town will have it by week's end, and better each time.",
+            "do": [
+              "renown:12"
+            ]
+          },
+          "say": "Here. Go on telling it, and tell it well."
+        },
+        {
+          "label": "Ask which lists are open",
+          "outcome": {
+            "text": "Every field from here to the coast, sir, and the short road to each.",
+            "do": [
+              "renown:3",
+              "farsight:3"
+            ]
+          },
+          "say": "Where are they riding this year?"
+        }
+      ],
+      "voice": "local",
+      "who": "A herald"
     },
     {
-      "id": "origin_disinherited", "moments": ["camp", "week"], "when": ["origin:disinherited", "day>=14"], "once": true, "scene": "court",
+      "id": "origin_disinherited",
+      "moments": [
+        "camp",
+        "week"
+      ],
+      "when": [
+        "origin:disinherited",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "court",
       "title": "Your Uncle's Letter",
-      "text": "The man who took your inheritance has written to you. He offers gold if you will sign away your claim to the hall for good. He thought to send the letter by your old nurse.",
+      "text": "I had to bring it, sir. Your uncle will give gold if you sign the hall away for good. I'm sorry it was me he sent.",
       "choices": [
-        { "label": "Take the gold", "outcome": { "text": "You sign. Your men saw her face when you did.", "do": ["gold:300", "cohesion:-4"] } },
-        { "label": "Burn it in front of her", "outcome": { "text": "She laughs and claps her hands. Your uncle's friends at court will hear of it.", "do": ["cohesion:5", "renown:5", "opinion_realm:-2"] } }
-      ]
+        {
+          "label": "Take the gold",
+          "outcome": {
+            "text": "If you must, my lamb. I only thought... your mother's window faces the orchard still.",
+            "do": [
+              "gold:300",
+              "cohesion:-4"
+            ]
+          },
+          "say": "Give me the pen."
+        },
+        {
+          "label": "Burn it in front of her",
+          "outcome": {
+            "text": "Oh, I knew you would! His friends at court will hear of it, and I'm glad.",
+            "do": [
+              "cohesion:5",
+              "renown:5",
+              "opinion_realm:-2"
+            ]
+          },
+          "say": "Watch this, nurse. That's my answer."
+        }
+      ],
+      "voice": "local",
+      "who": "Your old nurse"
     },
     {
-      "id": "origin_deserter", "moments": ["camp"], "when": ["origin:deserter", "day>=14"], "once": true, "scene": "camp",
+      "id": "origin_deserter",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "origin:deserter",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "camp",
       "title": "A Face from the Old War",
-      "text": "One of the new men keeps looking at you. He stood in the same line as you on the morning you put down your spear and walked away.",
+      "text": "I know you. Stood next to you that morning. You put your spear down and walked.",
       "choices": [
-        { "label": "Tell the men the truth yourself", "outcome": { "text": "You tell them what happened and why. Some of them have done the same. Nobody leaves.", "do": ["cohesion:4", "renown:2"] } },
-        { "label": "Pay for his silence", "cost": ["gold:60"], "outcome": { "text": "He takes the money and keeps his mouth shut. For now.", "do": ["flag:deserter_paid"] } },
-        { "label": "Send him away", "outcome": { "text": "He goes, and he talks on his way out. The rumour gets to the realm's halls before you do.", "do": ["cohesion:-2", "opinion_realm:-2"] } }
-      ]
+        {
+          "label": "Tell the men yourself",
+          "outcome": {
+            "text": "...Some of us did the same. Nobody's leaving over it.",
+            "do": [
+              "cohesion:4",
+              "renown:2"
+            ]
+          },
+          "say": "He's right. Sit down, all of you, and I'll tell you why."
+        },
+        {
+          "label": "Pay for his silence",
+          "cost": [
+            "gold:60"
+          ],
+          "outcome": {
+            "text": "Never saw you. For now.",
+            "do": [
+              "flag:deserter_paid"
+            ]
+          },
+          "say": "Here. You never saw me before."
+        },
+        {
+          "label": "Send him away",
+          "outcome": {
+            "text": "Going. Got a long road to talk on.",
+            "do": [
+              "cohesion:-2",
+              "opinion_realm:-2"
+            ]
+          },
+          "say": "Get your kit and go."
+        }
+      ],
+      "voice": "local",
+      "who": "One of the new men"
     },
     {
-      "id": "origin_deserter_again", "moments": ["camp"], "when": ["chose:origin_deserter.2", "day>=40"], "once": true, "scene": "camp",
+      "id": "origin_deserter_again",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "chose:origin_deserter.2",
+        "day>=40"
+      ],
+      "once": true,
+      "scene": "camp",
       "title": "He Wants More",
-      "text": "The man you paid for his silence is back. The first purse is spent, and he has been thinking about what the story is worth to you.",
+      "text": "Purse ran out. Been thinking. That story's worth more than you paid.",
       "choices": [
-        { "label": "Pay him again", "cost": ["gold:120"], "outcome": { "text": "He will come back, and you both know it.", "do": [] } },
-        { "label": "Tell the men yourself, at last", "outcome": { "text": "It costs you something to say it. It costs him the rest of his living.", "do": ["cohesion:2", "unflag:deserter_paid"] } }
-      ]
+        {
+          "label": "Pay him again",
+          "cost": [
+            "gold:120"
+          ],
+          "outcome": {
+            "text": "Done. Till it runs out.",
+            "do": []
+          },
+          "say": "Take it, and be done."
+        },
+        {
+          "label": "Tell the men yourself",
+          "outcome": {
+            "text": "You wouldn't. ...You would. That's my living gone.",
+            "do": [
+              "cohesion:2",
+              "unflag:deserter_paid"
+            ]
+          },
+          "say": "You've nothing left to sell. I'm telling them tonight."
+        }
+      ],
+      "voice": "local",
+      "who": "The same man"
     },
     {
-      "id": "origin_poacher", "moments": ["road", "camp"], "when": ["origin:poacher", "day>=14", "land:Marsh"], "once": true, "scene": "ford",
+      "id": "origin_poacher",
+      "moments": [
+        "road",
+        "camp"
+      ],
+      "when": [
+        "origin:poacher",
+        "day>=14",
+        "land:Marsh"
+      ],
+      "once": true,
+      "scene": "ford",
       "title": "The Doge's Duck",
-      "text": "This is the Doge's fen, and you know every eel cut in it. So do the keepers, but there are only four of them.",
+      "text": "Captain, you know this fen better than the men paid to keep it. Only four keepers, too. Seems a waste.",
       "choices": [
-        { "label": "One last hunt", "outcome": { "text": "The company eats roast fowl for a week. The steward will hear about it eventually.", "do": ["food:12", "opinion_realm:-2"] } },
-        { "label": "Teach the lads the marsh", "outcome": { "text": "Snares, wind, how to walk without being heard. The company moves quieter for it.", "do": ["xp:6"] } }
-      ]
+        {
+          "label": "One last hunt",
+          "outcome": {
+            "text": "Fowl all week! The steward'll send a bill eventually, I expect.",
+            "do": [
+              "food:12",
+              "opinion_realm:-2"
+            ]
+          },
+          "say": "One more, then. Quietly, and nobody counts the ducks."
+        },
+        {
+          "label": "Teach them the marsh",
+          "outcome": {
+            "text": "Snares, wind, soft feet. You could've charged us for that lesson.",
+            "do": [
+              "xp:6"
+            ]
+          },
+          "say": "No ducks. But I'll show you how to walk it."
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "origin_outlaw", "moments": ["road"], "when": ["origin:outlaw", "day>=14"], "once": true, "scene": "forest",
+      "id": "origin_outlaw",
+      "moments": [
+        "road"
+      ],
+      "when": [
+        "origin:outlaw",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "forest",
       "title": "Your Old Band",
-      "text": "Men from your old outlaw band step out of the trees. They kept the silver you buried together, and they want to know whose side you are on now.",
+      "text": "There you are. We've kept the silver. Question is whose side you're on now.",
       "choices": [
-        { "label": "Take them and the hoard", "outcome": { "text": "Seasoned woodsmen and a chest of somebody else's silver.", "do": ["men:1", "gold:150", "renown:-4"] } },
-        { "label": "Take the hoard, and hang them", "outcome": { "text": "The Thing would call it justice. Your men call it something else when they think you cannot hear.", "do": ["gold:150", "renown:4", "cohesion:-3"] } },
-        { "label": "Send them on their way", "outcome": { "text": "They go back into the trees. You do not see them again.", "do": ["renown:1"] } }
-      ]
+        {
+          "label": "Take them and the hoard",
+          "outcome": {
+            "text": "Thought so. It's someone else's silver, but it spends.",
+            "do": [
+              "men:1",
+              "gold:150",
+              "renown:-4"
+            ]
+          },
+          "say": "Mine. Bring the silver and fall in."
+        },
+        {
+          "label": "Take the hoard, hang them",
+          "outcome": {
+            "text": "After all that? You've turned into one of them.",
+            "do": [
+              "gold:150",
+              "renown:4",
+              "cohesion:-3"
+            ]
+          },
+          "say": "The silver stays. You hang."
+        },
+        {
+          "label": "Send them away",
+          "outcome": {
+            "text": "Suit yourself. You won't see us again.",
+            "do": [
+              "renown:1"
+            ]
+          },
+          "say": "Keep your silver. Go."
+        }
+      ],
+      "voice": "local",
+      "who": "A man from your old band"
     },
     {
-      "id": "origin_surgeon", "moments": ["town", "village", "castle", "road"], "when": ["origin:surgeon", "day>=14"], "once": true, "scene": "village",
+      "id": "origin_surgeon",
+      "moments": [
+        "town",
+        "village",
+        "castle",
+        "road"
+      ],
+      "when": [
+        "origin:surgeon",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "village",
       "title": "A Fever in the Village",
-      "text": "The village by the road has a fever and nobody to treat it. Your hands still remember the work.",
+      "text": "Peace to you. They say your hands have healed before. There is fever here, and nobody to treat it.",
       "choices": [
-        { "label": "Treat them", "check": { "skill": "Medicine", "against": 20 }, "hint": "A fever can walk home with the surgeon.",
-          "pass": { "text": "Three days without much sleep. Nobody else dies.", "do": ["renown:6", "skill:Medicine:4"] },
-          "fail": { "text": "You save most of them. A few of your own men come down with it.", "do": ["renown:4", "sick:4"] } },
-        { "label": "March on", "outcome": { "text": "The column passes the village without stopping.", "do": ["cohesion:-1"] } }
-      ]
+        {
+          "label": "Treat them",
+          "check": {
+            "skill": "Medicine",
+            "against": 20
+          },
+          "hint": "It will take days, and fever spreads.",
+          "pass": {
+            "text": "Three nights you have not slept, and nobody else has died. May your road be long and easy.",
+            "do": [
+              "renown:6",
+              "skill:Medicine:4"
+            ]
+          },
+          "fail": {
+            "text": "Most of them live. But some of your own men are burning now, and I am sorry for it.",
+            "do": [
+              "renown:4",
+              "sick:4"
+            ]
+          },
+          "say": "Show me the sickest first. Boil water."
+        },
+        {
+          "label": "March on",
+          "outcome": {
+            "text": "I understand. I had hoped. Go in peace.",
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": "I can't stop. I'm sorry."
+        }
+      ],
+      "voice": "local",
+      "who": "A village woman"
     },
     {
-      "id": "origin_drillmaster", "moments": ["camp"], "when": ["origin:drillmaster", "day>=14"], "once": true, "scene": "camp",
+      "id": "origin_drillmaster",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "origin:drillmaster",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "camp",
       "title": "The Parade Ground Voice",
-      "text": "The new men cannot keep step. Your old voice is still there, somewhere under the captain's manners.",
+      "text": "Captain, the new men cannot keep step. I recall you were once considered rather formidable on a parade ground.",
       "choices": [
-        { "label": "Drill them until they drop", "outcome": { "text": "They hate you by sunset, and they hold a line by sunset too.", "do": ["xp:10", "cohesion:-2"] } },
-        { "label": "Drill them, then buy the ale", "cost": ["gold:40"], "outcome": { "text": "They grumble through the drill and cheer you over the ale.", "do": ["xp:6", "cohesion:3"] } }
-      ]
+        {
+          "label": "Drill them till they drop",
+          "outcome": {
+            "text": "They detest you, Captain. They also hold a very straight line.",
+            "do": [
+              "xp:10",
+              "cohesion:-2"
+            ]
+          },
+          "say": "Form them up. All of them. Now."
+        },
+        {
+          "label": "Drill them, then buy ale",
+          "cost": [
+            "gold:40"
+          ],
+          "outcome": {
+            "text": "They complained throughout and are now drinking your health. Excellently managed.",
+            "do": [
+              "xp:6",
+              "cohesion:3"
+            ]
+          },
+          "say": "Form them up. And have a barrel ready after."
+        }
+      ],
+      "voice": "own",
+      "who": "Your sergeant"
     },
     {
-      "id": "origin_pilgrim", "moments": ["road"], "when": ["origin:pilgrim", "day>=14"], "once": true, "scene": "road",
+      "id": "origin_pilgrim",
+      "moments": [
+        "road"
+      ],
+      "when": [
+        "origin:pilgrim",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "road",
       "title": "A Fellow Walker",
-      "text": "A pilgrim on the road is wearing the same shell badge you brought back from the far shrine. When he sees yours, he takes your hand.",
+      "text": "You carry the shell. You've walked the far road too, then. Grey Light, give me your hand.",
       "choices": [
-        { "label": "Kneel with him, and the men with you", "outcome": { "text": "A short prayer by the road. The men are quiet, and steadier afterwards.", "do": ["cohesion:4", "calm:2"] } },
-        { "label": "Give him alms", "cost": ["gold:30"], "outcome": { "text": "He blesses the company by name, and he will be on the road for months.", "do": ["renown:4"] } }
-      ]
+        {
+          "label": "Kneel with him",
+          "outcome": {
+            "text": "Go steadier, brother. They will, after that.",
+            "do": [
+              "cohesion:4",
+              "calm:2"
+            ]
+          },
+          "say": "Kneel with us, brother. All of you, kneel."
+        },
+        {
+          "label": "Give him alms",
+          "cost": [
+            "gold:30"
+          ],
+          "outcome": {
+            "text": "I'll name your company at every shrine between here and winter.",
+            "do": [
+              "renown:4"
+            ]
+          },
+          "say": "Take this, for the road ahead."
+        }
+      ],
+      "voice": "local",
+      "who": "A pilgrim"
     },
     {
-      "id": "origin_sapper", "moments": ["road"], "when": ["origin:sapper", "day>=14", "land:Hills"], "once": true, "scene": "site_mine",
+      "id": "origin_sapper",
+      "moments": [
+        "road"
+      ],
+      "when": [
+        "origin:sapper",
+        "day>=14",
+        "land:Hills"
+      ],
+      "once": true,
+      "scene": "site_mine",
       "title": "An Old Mine",
-      "text": "There is an abandoned working in the hillside. You can see from the props that they gave up on the vein too soon.",
+      "text": "Captain, there is an old working in this hill. You are looking at those props. I think you see something.",
       "choices": [
-        { "label": "Dig it out carefully", "check": { "skill": "Logistics", "against": 25 }, "hint": "Old props do not like being touched.",
-          "pass": { "text": "Two days of careful work, and silver at the end of it.", "do": ["gold:140", "xp:3"] },
-          "fail": { "text": "A prop gives way. You get the men out, and nothing else.", "do": ["sick:2"] } },
-        { "label": "Leave it to the dead", "outcome": { "text": "Some veins belong to the hill.", "do": ["cohesion:1"] } }
-      ]
+        {
+          "label": "Dig it out",
+          "check": {
+            "skill": "Logistics",
+            "against": 25
+          },
+          "hint": "The props are old.",
+          "pass": {
+            "text": "Silver, Captain, after two careful days. They were an arm's length from it.",
+            "do": [
+              "gold:140",
+              "xp:3"
+            ]
+          },
+          "fail": {
+            "text": "The prop gave way. We are all out, thank God, and there is nothing else.",
+            "do": [
+              "sick:2"
+            ]
+          },
+          "say": "They stopped too soon. We dig, slowly, and I go first."
+        },
+        {
+          "label": "Leave it",
+          "outcome": {
+            "text": "As you say, Captain. Let it keep what it has.",
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": "Some veins belong to the hill. Leave it."
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "origin_tourney", "moments": ["town"], "when": ["origin:tourney", "day>=14", "in:town"], "once": true, "scene": "town",
+      "id": "origin_tourney",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "origin:tourney",
+        "day>=14",
+        "in:town"
+      ],
+      "once": true,
+      "scene": "town",
       "title": "A Challenge at the Gate",
-      "text": "A young knight has been waiting at the gate for you. He has heard you were a champion of the lists, and he wants to see for himself.",
+      "text": "Sir! I've been waiting at this gate since dawn. They say you were champion of the lists. I should very much like to find out.",
       "choices": [
-        { "label": "Tilt with him", "check": { "skill": "Riding", "against": 30 }, "hint": "You are older than you were.",
-          "pass": { "text": "He goes over his horse's tail on the first pass. The crowd loves it.", "do": ["renown:8", "cohesion:2"] },
-          "fail": { "text": "He catches you square. You stay in the saddle, just, and the crowd is kind about it.", "do": ["renown:2"] } },
-        { "label": "Take him into the company", "outcome": { "text": "He came for a fight and goes away with a contract.", "do": ["man", "renown:-1"] } },
-        { "label": "Ride past him", "outcome": { "text": "The story they tell about it is not one you would choose.", "do": ["renown:-3"] } }
-      ]
+        {
+          "label": "Tilt with him",
+          "check": {
+            "skill": "Riding",
+            "against": 30
+          },
+          "hint": "He is young, and keen.",
+          "pass": {
+            "text": "...How did I get down here? Sir, that was splendid.",
+            "do": [
+              "renown:8",
+              "cohesion:2"
+            ]
+          },
+          "fail": {
+            "text": "I've done it! You stayed up, sir, I'll grant you that. Only just.",
+            "do": [
+              "renown:2"
+            ]
+          },
+          "say": "Get your horse, then, and a lance."
+        },
+        {
+          "label": "Take him on",
+          "outcome": {
+            "text": "Ride with you? Sir, I'd have asked, if I'd dared.",
+            "do": [
+              "man",
+              "renown:-1"
+            ]
+          },
+          "say": "Don't fight me. Ride with me."
+        },
+        {
+          "label": "Ride past him",
+          "outcome": {
+            "text": "You won't? Then I'm afraid people will ask why, sir.",
+            "do": [
+              "renown:-3"
+            ]
+          },
+          "say": "Not today, lad."
+        }
+      ],
+      "voice": "local",
+      "who": "A young knight"
     },
     {
-      "id": "origin_steward", "moments": ["town"], "when": ["origin:steward", "day>=14", "in:town"], "once": true, "scene": "town",
+      "id": "origin_steward",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "origin:steward",
+        "day>=14",
+        "in:town"
+      ],
+      "once": true,
+      "scene": "town",
       "title": "The Granary Keys",
-      "text": "The old keys are still on your belt. The new steward of your old lord's hall never changed the locks.",
+      "text": "Those are the old hall's keys on your belt, sir. And begging your pardon, but I don't think they've changed the locks.",
       "choices": [
-        { "label": "Empty the granary", "outcome": { "text": "Your wagons leave the town loaded. Somebody will have to answer for it.", "do": ["food:20", "opinion_realm:-2"] } },
-        { "label": "Sell the grain quietly", "outcome": { "text": "Good money from a merchant who asks no questions.", "do": ["gold:200", "renown:-2"] } },
-        { "label": "Tell the new lord his locks are bad", "outcome": { "text": "He is grateful, and he tells people.", "do": ["opinion_realm:4", "renown:3"] } }
-      ]
+        {
+          "label": "Empty the granary",
+          "outcome": {
+            "text": "Loaded to the boards, sir. Somebody'll have to answer for that.",
+            "do": [
+              "food:20",
+              "opinion_realm:-2"
+            ]
+          },
+          "say": "Bring the wagons round after dark."
+        },
+        {
+          "label": "Sell it quietly",
+          "outcome": {
+            "text": "Found one, sir. Paid well and looked at the sky the whole time.",
+            "do": [
+              "gold:200",
+              "renown:-2"
+            ]
+          },
+          "say": "Find a merchant who doesn't ask questions."
+        },
+        {
+          "label": "Warn the new lord",
+          "outcome": {
+            "text": "He's ever so grateful, sir, and he's telling people.",
+            "do": [
+              "opinion_realm:4",
+              "renown:3"
+            ]
+          },
+          "say": "Go and tell his lordship his locks want changing."
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "origin_highborn", "moments": ["week"], "when": ["origin:highborn", "day>=14"], "once": true, "scene": "court",
+      "id": "origin_highborn",
+      "moments": [
+        "week"
+      ],
+      "when": [
+        "origin:highborn",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "court",
       "title": "A Cousin at Court",
-      "text": "A cousin you have not seen since you were children writes from court. She has the king's ear, and she would like a present.",
+      "text": "Begging your pardon, sir, my lady your cousin writes that she has the king's ear, and that she is very fond of presents.",
       "choices": [
-        { "label": "Send a gift", "cost": ["gold:100"], "outcome": { "text": "She writes back warmly, and she does not forget you.", "do": ["opinion_realm:6"] } },
-        { "label": "Write back warmly instead", "outcome": { "text": "Words cost nothing, and she knows it.", "do": ["opinion_realm:2"] } }
-      ]
+        {
+          "label": "Send a gift",
+          "cost": [
+            "gold:100"
+          ],
+          "outcome": {
+            "text": "She'll be delighted, sir. She doesn't forget who remembers her.",
+            "do": [
+              "opinion_realm:6"
+            ]
+          },
+          "say": "Take her this, with my love."
+        },
+        {
+          "label": "Write back warmly",
+          "outcome": {
+            "text": "I'll take it, sir. She'll know what it cost.",
+            "do": [
+              "opinion_realm:2"
+            ]
+          },
+          "say": "Take her a letter. A long, fond one."
+        }
+      ],
+      "voice": "local",
+      "who": "Your cousin's page"
     },
     {
-      "id": "origin_marcher", "moments": ["road", "province"], "when": ["origin:marcher", "day>=14"], "once": true, "scene": "burning",
+      "id": "origin_marcher",
+      "moments": [
+        "road",
+        "province"
+      ],
+      "when": [
+        "origin:marcher",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "burning",
       "title": "Smoke on the Border",
-      "text": "There is smoke over a steading in the next valley. Raiders, the shepherds say. You grew up in country like this, and you know what happens next.",
+      "text": "Raiders, sir, over in the next valley. That's the Harker steading burning. You're from this sort of country. You know what comes next.",
       "choices": [
-        { "label": "Ride them down", "outcome": { "text": "You catch them at the ford with their loot still on their backs.", "do": ["gold:90", "renown:5", "cohesion:-1"] } },
-        { "label": "Help the farmers rebuild", "outcome": { "text": "Two days of roofing and fencing. The farmers will remember the company.", "do": ["opinion_realm:3", "food:-4"] } }
-      ]
+        {
+          "label": "Ride them down",
+          "outcome": {
+            "text": "Caught them at the ford, sir, with it still on their backs. God bless you.",
+            "do": [
+              "gold:90",
+              "renown:5",
+              "cohesion:-1"
+            ]
+          },
+          "say": "Mount up. They'll be slow with their loot."
+        },
+        {
+          "label": "Help them rebuild",
+          "outcome": {
+            "text": "Two days of thatching, sir. That family won't forget your banner.",
+            "do": [
+              "opinion_realm:3",
+              "food:-4"
+            ]
+          },
+          "say": "Let them run. We've roofs to put back."
+        }
+      ],
+      "voice": "local",
+      "who": "A shepherd"
     },
     {
-      "id": "origin_forge", "moments": ["town"], "when": ["origin:forge", "day>=14", "in:town"], "once": true, "scene": "town",
+      "id": "origin_forge",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "origin:forge",
+        "day>=14",
+        "in:town"
+      ],
+      "once": true,
+      "scene": "town",
       "title": "Your Father's Mark",
-      "text": "A swordsmith in the market is selling blades with your father's mark struck into them. They are bad blades, and your father never made them.",
+      "text": "Good day, sir! Finest blades in the market. See that mark? There's no better name.",
       "choices": [
-        { "label": "Shame him before the crowd", "outcome": { "text": "You snap one over your knee. The crowd laughs, and he pays you to stop.", "do": ["renown:4", "gold:40"] } },
-        { "label": "Buy one, and have it made right", "cost": ["gold:60"], "outcome": { "text": "Reforged at a better forge, it is a blade your father would have struck his mark on.", "do": ["item:arming_sword", "cohesion:2"] } }
-      ]
+        {
+          "label": "Shame him before all",
+          "outcome": {
+            "text": "Stop, stop! Take this and say no more. They're laughing at me.",
+            "do": [
+              "renown:4",
+              "gold:40"
+            ]
+          },
+          "say": "That was my father's name. Watch what his blades don't do."
+        },
+        {
+          "label": "Buy one and reforge it",
+          "cost": [
+            "gold:60"
+          ],
+          "outcome": {
+            "text": "As you like, sir. A better forge could make something of it, I daresay.",
+            "do": [
+              "item:arming_sword",
+              "cohesion:2"
+            ]
+          },
+          "say": "I'll take that one. It deserves better work."
+        }
+      ],
+      "voice": "local",
+      "who": "A swordsmith"
     },
     {
-      "id": "origin_shore", "moments": ["road", "camp"], "when": ["origin:shore", "day>=14", "sea"], "once": true, "scene": "sea",
+      "id": "origin_shore",
+      "moments": [
+        "road",
+        "camp"
+      ],
+      "when": [
+        "origin:shore",
+        "day>=14",
+        "sea"
+      ],
+      "once": true,
+      "scene": "sea",
       "title": "A Storm Coming",
-      "text": "You can smell the weather before anyone else in the column. A bad blow is coming in off the sea, and it will be here before dark.",
+      "text": "You've gone quiet and you're sniffing the wind, Captain. What's coming?",
       "choices": [
-        { "label": "Make camp and dig in", "outcome": { "text": "When the storm comes, you are ready for it.", "do": ["cohesion:3", "food:-2"] } },
-        { "label": "March through it", "outcome": { "text": "Wet, cold, and a day ahead. Some of them catch a chill.", "do": ["xp:4", "sick:2"] } }
-      ]
+        {
+          "label": "Make camp and dig in",
+          "outcome": {
+            "text": "Pegged and lashed, and here it comes. Glad you smelled it.",
+            "do": [
+              "cohesion:3",
+              "food:-2"
+            ]
+          },
+          "say": "A bad blow, before dark. Get everything pegged."
+        },
+        {
+          "label": "March through it",
+          "outcome": {
+            "text": "We gained it, Captain. Some of them are coughing for it.",
+            "do": [
+              "xp:4",
+              "sick:2"
+            ]
+          },
+          "say": "Rain. We'll walk through it and gain a day."
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
-    {"id": "origin_duellist", "moments": ["town"], "when": ["origin:duellist", "day>=14", "in:town"], "once": true, "scene": "town", "title": "An Old Quarrel", "text": "A man in mourning black is waiting at the well. His brother was the other party on one of your dawns, and he has not hired anyone to stand in for him.", "choices": [{"label": "Fight him to first blood", "outcome": {"text": "You open his sleeve and a little of the arm under it. He calls that enough, in front of people who will repeat it.", "do": ["renown:6", "sick:1"]}}, {"label": "Pay the blood price", "outcome": {"text": "He counts it twice and goes home. Your men count it too.", "do": ["cohesion:-2", "opinion_realm:3"]}, "cost": ["gold:120"]}, {"label": "Tell him who paid you", "outcome": {"text": "You give him the name of the family that hired you. He thanks you and rides to find them.", "do": ["renown:-3", "gold:80"]}}]},
-    {"id": "origin_hedgewitch", "moments": ["camp"], "when": ["origin:hedgewitch", "day>=14"], "once": true, "scene": "camp", "title": "Her Satchel", "text": "The old witch is dead, and a carrier has brought you her satchel. The apprentices will not touch it. Something in it is still warm.", "choices": [{"label": "Give it to the apprentices", "outcome": {"text": "They sit up two nights with it and come out knowing more than they will say.", "do": ["xp:8", "cohesion:-2"]}}, {"label": "Sell it in town", "outcome": {"text": "A man in expensive gloves pays well and does not give a name.", "do": ["gold:220", "renown:-2"]}}, {"label": "Burn it", "outcome": {"text": "It burns green. The men who watched it sleep better for having seen you do it.", "do": ["cohesion:4", "calm:3"]}}]},
-    {"id": "origin_reaver", "moments": ["road", "camp"], "when": ["origin:reaver", "day>=14"], "once": true, "scene": "sea", "title": "The Old Crew", "text": "Your old steersman has found you. He has a longship, thirty rowers and a coast town in mind that has grown fat since you last called.", "choices": [{"label": "Go once more", "outcome": {"text": "One night's work. The wagons are full and the town will remember your face.", "do": ["gold:300", "food:20", "renown:-5", "opinion_realm:-5"]}}, {"label": "Sell him your knowledge of it", "outcome": {"text": "You draw the harbour in the ash for a share paid in advance.", "do": ["gold:120", "renown:-2"]}}, {"label": "Send him away", "outcome": {"text": "He looks at your wagons, your pickets and your paid men, and laughs, and goes.", "do": ["cohesion:3", "renown:2"]}}]},
-    {"id": "origin_skald", "moments": ["camp"], "when": ["origin:skald", "day>=14"], "once": true, "scene": "camp", "title": "A Verse Wanted", "text": "The men want the song of the company. Half of them want their own names in it and the other half want certain things left out.", "choices": [{"label": "Sing them all in", "outcome": {"text": "It takes until the fire is ash. Not one man leaves early.", "do": ["cohesion:6"]}}, {"label": "Sing only what was brave", "outcome": {"text": "The verse is short and clean, and it travels.", "do": ["renown:8", "cohesion:-1"]}}, {"label": "Buy ale instead", "outcome": {"text": "A skald knows when a song is not ready.", "do": ["cohesion:3"]}, "cost": ["gold:40"]}]},
-    {"id": "origin_trophy", "moments": ["road", "town", "village", "castle"], "when": ["origin:trophy", "day>=14"], "once": true, "scene": "village", "title": "The Farmer's Ewes", "text": "A farmer knows the tooth round your neck. Something has had nine of his ewes, and he has a sock with silver in it.", "choices": [{"label": "Sit up for it tonight", "outcome": {"text": "It comes before dawn and it is smaller than he said. The silver is not.", "do": ["gold:90", "renown:5", "xp:3"]}}, {"label": "Teach him to trap it", "outcome": {"text": "An evening with wire and pegs. He feeds the company for it.", "do": ["food:10", "opinion_realm:2"]}}, {"label": "March on", "outcome": {"text": "He watches the column until it is out of sight.", "do": ["cohesion:-1"]}}]},
-    {"id": "origin_starreader", "moments": ["camp"], "when": ["origin:starreader", "day>=14"], "once": true, "scene": "camp", "title": "The Failed Examination", "text": "A letter from your old master. The tables you copied held an error, yours, and an eclipse has come a day early and shamed the tower.", "choices": [{"label": "Send the corrected sums", "outcome": {"text": "Three nights of lamp oil. He writes back one word, which from him is a great many.", "do": ["opinion_realm:5", "renown:5"]}}, {"label": "Tell the men an omen is coming", "outcome": {"text": "You name the hour of the next one. When the moon darkens on time they look at you differently.", "do": ["cohesion:5", "calm:2"]}}, {"label": "Use the letter to light the fire", "outcome": {"text": "It was always going to be somebody's fault.", "do": ["cohesion:1"]}}]},
-    {"id": "origin_caravan", "moments": ["road"], "when": ["origin:caravan", "day>=14"], "once": true, "scene": "road", "title": "A Caravan in Trouble", "text": "Camels down on the road ahead and a master you once walked for, short of guards and long on cargo.", "choices": [{"label": "Escort him to the next well", "outcome": {"text": "Two slow days. He pays in coin and in dates.", "do": ["gold:150", "food:15"]}}, {"label": "Lend him water and walk on", "outcome": {"text": "He ties a knot in a cord to remember it.", "do": ["food:-6", "opinion_realm:4", "renown:3"]}}, {"label": "Charge him the full rate", "outcome": {"text": "He pays it. He will not forget that either.", "do": ["gold:260", "renown:-4"]}}]},
-    {"id": "origin_horsethief", "moments": ["road", "camp"], "when": ["origin:horsethief", "day>=14"], "once": true, "scene": "road", "title": "The Chief's Mare", "text": "A rider sits on the skyline with three more behind. He has been following the finest mare in your string for two years.", "choices": [{"label": "Give her back", "outcome": {"text": "He runs his hand down her legs, finds them sound, and nods once.", "do": ["horses:-1", "opinion_realm:6"]}}, {"label": "Pay for her", "outcome": {"text": "He takes the silver and says it was always about the silver. It was not.", "do": ["opinion_realm:2"]}, "cost": ["gold:150"]}, {"label": "Ride out and take his horses too", "outcome": {"text": "Your riders come back with four more and a new enemy.", "do": ["horses:4", "renown:4", "opinion_realm:-5"]}}]},
-    {"id": "origin_nightguard", "moments": ["camp"], "when": ["origin:nightguard", "day>=14"], "once": true, "scene": "camp", "title": "A Sealed Message", "text": "A courier from the Khan's household finds your tent at midnight. The Khan sleeps badly since you left and asks who you would trust at his door.", "choices": [{"label": "Name your best man here", "outcome": {"text": "The man goes east with a good horse. The Khan sends a purse back.", "do": ["gold:200", "cohesion:-2", "opinion_realm:5"]}}, {"label": "Name an honest man at court", "outcome": {"text": "It is the right name, and the other candidates learn who gave it.", "do": ["opinion_realm:3", "renown:3"]}}, {"label": "Say you cannot judge from here", "outcome": {"text": "The courier writes it down and leaves before dawn.", "do": ["cohesion:2"]}}]},
-    {"id": "origin_drover", "moments": ["road"], "when": ["origin:drover", "day>=14"], "once": true, "scene": "field", "title": "A Stampede", "text": "Thunder, and a stranger's herd is running straight across the line of march. Your herders look at you.", "choices": [{"label": "Turn them and hold them", "outcome": {"text": "You lead the old cow and the rest think again. The owner pays in beef.", "do": ["food:25", "renown:3"]}}, {"label": "Keep what you caught", "outcome": {"text": "By the time he arrives your brand is nearly dry.", "do": ["food:30", "horses:2", "opinion_realm:-4"]}}, {"label": "Let them run", "outcome": {"text": "It is not your herd. It does take an hour to pass.", "do": ["cohesion:-1"]}}]},
-    {"id": "origin_marine", "moments": ["road", "camp"], "when": ["origin:marine", "day>=14"], "once": true, "scene": "ford", "title": "Water Rising", "text": "The ford is higher than it should be and a wagon is going over. Half your marines can swim and all of them remember who dies first.", "choices": [{"label": "Go in yourself", "outcome": {"text": "You get the wagon, the driver and a chill.", "do": ["cohesion:5", "sick:1"]}}, {"label": "Cut the wagon loose", "outcome": {"text": "The driver lives. The flour makes for the sea.", "do": ["food:-10"]}}, {"label": "Rope it like a mast", "outcome": {"text": "An old sailor's trick, and the whole column learns a new one.", "do": ["xp:5", "cohesion:2"]}}]},
-    {"id": "origin_factor", "moments": ["town"], "when": ["origin:factor", "day>=14", "in:town"], "once": true, "scene": "town", "title": "A Bill Falls Due", "text": "An old counting-house of yours has gone under, and its last honest clerk offers you its debts for next to nothing.", "choices": [{"label": "Buy the paper and collect", "outcome": {"text": "Most of them cannot pay. The one who can pays all of it.", "do": ["gold:260", "renown:-2"]}, "cost": ["gold:100"]}, {"label": "Hire the clerk's cousins", "outcome": {"text": "Two men who can count and one who can fight.", "do": ["men:3"]}}, {"label": "Walk away", "outcome": {"text": "You have read this ledger before.", "do": ["cohesion:1"]}}]},
-    {"id": "origin_watchman", "moments": ["town"], "when": ["origin:watchman", "day>=14", "in:town"], "once": true, "scene": "town", "title": "The Watch Is Short", "text": "Dockers are tearing up cobbles by the quay and the town watch is six men and a boy.", "choices": [{"label": "Form a line and walk them back", "outcome": {"text": "Shields, no steel. By noon the dockers are drinking and the burghers are grateful.", "do": ["gold:100", "renown:5", "xp:3"]}}, {"label": "Take the dockers' side", "outcome": {"text": "You hear them out and carry it to the council. Some of them march with you.", "do": ["men:5", "opinion_realm:-4"]}}, {"label": "Not your quay", "outcome": {"text": "The windows go on breaking behind you.", "do": ["renown:-2"]}}]},
-    {"id": "origin_penitent", "moments": ["camp", "road"], "when": ["origin:penitent", "day>=14"], "once": true, "scene": "shrine", "title": "Someone Who Knows", "text": "A woman at a wayside shrine says your old name. She is from the place you will not name.", "choices": [{"label": "Kneel to her", "outcome": {"text": "She does not forgive you. She says you may go on, which is more.", "do": ["cohesion:3", "calm:3", "renown:-2"]}}, {"label": "Give her all you carry", "outcome": {"text": "The vow allows no half measures.", "do": ["gold:-150", "renown:6", "calm:3"]}}, {"label": "Walk past with your hood up", "outcome": {"text": "The others under the vow say nothing, all evening.", "do": ["cohesion:-4"]}}]},
-    {"id": "origin_gravewarden", "moments": ["road"], "when": ["origin:gravewarden", "day>=14"], "once": true, "scene": "burning", "title": "A Restless Mound", "text": "The villagers have lit fires around a barrow. Something under it has begun to knock.", "choices": [{"label": "Open it and settle the matter", "outcome": {"text": "One hammer, one sack of salt and a long night.", "do": ["gold:110", "renown:6", "calm:3", "sick:1"]}}, {"label": "Salt the ring and say the words", "outcome": {"text": "The knocking stops. The village feeds you for it.", "do": ["food:12", "calm:2"]}}, {"label": "Leave it knocking", "outcome": {"text": "They will have to send to the Chapter, and the Chapter is slow.", "do": ["cohesion:-2", "dread:2"]}}]},
-    {"id": "origin_novice", "moments": ["town"], "when": ["origin:novice", "day>=14", "in:town"], "once": true, "scene": "town", "title": "Grey at the Door", "text": "A brother from your old chapter house is sitting in your usual tavern with a bill for one alms box, with interest.", "choices": [{"label": "Pay it", "outcome": {"text": "He writes a receipt and, after a drink, a blessing.", "do": ["opinion_realm:8", "renown:3"]}, "cost": ["gold:250"]}, {"label": "Argue the interest", "outcome": {"text": "You still remember the rule better than he does.", "do": ["gold:-90", "opinion_realm:3"]}}, {"label": "Leave by the kitchen door", "outcome": {"text": "It worked the first time.", "do": ["opinion_realm:-4", "cohesion:2"]}}]}
+    {
+      "id": "origin_duellist",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "origin:duellist",
+        "day>=14",
+        "in:town"
+      ],
+      "once": true,
+      "scene": "town",
+      "title": "An Old Quarrel",
+      "text": "Captain. You killed my brother at dawn, for another family's money. I have hired no one. I have come myself.",
+      "choices": [
+        {
+          "label": "Fight to first blood",
+          "outcome": {
+            "text": "It is enough. These people have seen it, and my brother may rest.",
+            "do": [
+              "renown:6",
+              "sick:1"
+            ]
+          },
+          "say": "Draw, then. First blood ends it."
+        },
+        {
+          "label": "Pay the blood price",
+          "outcome": {
+            "text": "The sum is correct. I will go home. I do not thank you.",
+            "do": [
+              "cohesion:-2",
+              "opinion_realm:3"
+            ]
+          },
+          "cost": [
+            "gold:120"
+          ],
+          "say": "I will pay what custom asks."
+        },
+        {
+          "label": "Tell him who paid",
+          "outcome": {
+            "text": "The name. ...Thank you, Captain. I have a journey to make.",
+            "do": [
+              "renown:-3",
+              "gold:80"
+            ]
+          },
+          "say": "I was the sword. I will give you the hand that held it."
+        }
+      ],
+      "voice": "local",
+      "who": "A man in mourning"
+    },
+    {
+      "id": "origin_hedgewitch",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "origin:hedgewitch",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "camp",
+      "title": "Her Satchel",
+      "text": "The old woman's dead, Captain, and she wanted you to have this. Her apprentices would not touch it. Something inside is warm.",
+      "choices": [
+        {
+          "label": "Give it to the apprentices",
+          "outcome": {
+            "text": "I shall. They will sit up with it, I expect, and learn more than they will admit.",
+            "do": [
+              "xp:8",
+              "cohesion:-2"
+            ]
+          },
+          "say": "Take it back to them. Tell them it is theirs now."
+        },
+        {
+          "label": "Sell it",
+          "outcome": {
+            "text": "There is a gentleman in expensive gloves. He pays well and gives no name.",
+            "do": [
+              "gold:220",
+              "renown:-2"
+            ]
+          },
+          "say": "Find me a buyer in town."
+        },
+        {
+          "label": "Burn it",
+          "outcome": {
+            "text": "It burned green, Captain. Your men saw, and I believe they will sleep easier.",
+            "do": [
+              "cohesion:4",
+              "calm:3"
+            ]
+          },
+          "say": "Build the fire up."
+        }
+      ],
+      "voice": "local",
+      "who": "A carrier"
+    },
+    {
+      "id": "origin_reaver",
+      "moments": [
+        "road",
+        "camp"
+      ],
+      "when": [
+        "origin:reaver",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "sea",
+      "title": "The Old Crew",
+      "text": "Found you. Got a ship, thirty rowers, and that town's grown fat since we called.",
+      "choices": [
+        {
+          "label": "Go once more",
+          "outcome": {
+            "text": "One night, you say. Wagons full, anyway. They'll remember your face.",
+            "do": [
+              "gold:300",
+              "food:20",
+              "renown:-5",
+              "opinion_realm:-5"
+            ]
+          },
+          "say": "One night. Then I'm done."
+        },
+        {
+          "label": "Sell him the harbour",
+          "outcome": {
+            "text": "Fair. Draw it in the ash. Here's your share.",
+            "do": [
+              "gold:120",
+              "renown:-2"
+            ]
+          },
+          "say": "I'll draw it for you. You pay first."
+        },
+        {
+          "label": "Send him away",
+          "outcome": {
+            "text": "Wagons. Pickets. Paid men. Ha! All right. Stay fat.",
+            "do": [
+              "cohesion:3",
+              "renown:2"
+            ]
+          },
+          "say": "No. Look around you. This is my crew now."
+        }
+      ],
+      "voice": "local",
+      "who": "Your old steersman"
+    },
+    {
+      "id": "origin_skald",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "origin:skald",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "camp",
+      "title": "A Verse Wanted",
+      "text": "Give us the song of the company. I want my name in it. And leave out the thing with the goat.",
+      "choices": [
+        {
+          "label": "Sing them all in",
+          "outcome": {
+            "text": "Fire's ash and nobody left. Every name. Even mine.",
+            "do": [
+              "cohesion:6"
+            ]
+          },
+          "say": "Every name. Build the fire up, it's a long one."
+        },
+        {
+          "label": "Sing only the brave parts",
+          "outcome": {
+            "text": "Short. Clean. That'll travel.",
+            "do": [
+              "renown:8",
+              "cohesion:-1"
+            ]
+          },
+          "say": "You'll get what was brave and no more."
+        },
+        {
+          "label": "Buy ale instead",
+          "outcome": {
+            "text": "Good enough. A bad song's worse than none.",
+            "do": [
+              "cohesion:3"
+            ]
+          },
+          "cost": [
+            "gold:40"
+          ],
+          "say": "The song's not ready. The ale is."
+        }
+      ],
+      "voice": "own",
+      "who": "Your men"
+    },
+    {
+      "id": "origin_trophy",
+      "moments": [
+        "road",
+        "town",
+        "village",
+        "castle"
+      ],
+      "when": [
+        "origin:trophy",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "village",
+      "title": "The Farmer's Ewes",
+      "text": "That's a beast's tooth round your neck. Something's had nine of my ewes. I've got silver in a sock.",
+      "choices": [
+        {
+          "label": "Sit up for it",
+          "outcome": {
+            "text": "Smaller than I said, weren't it? Silver's not. Here.",
+            "do": [
+              "gold:90",
+              "renown:5",
+              "xp:3"
+            ]
+          },
+          "say": "Show me where it comes in."
+        },
+        {
+          "label": "Teach him to trap it",
+          "outcome": {
+            "text": "I can, too. Your lot'll eat well tonight for that.",
+            "do": [
+              "food:10",
+              "opinion_realm:2"
+            ]
+          },
+          "say": "Get wire and pegs. You can do this yourself."
+        },
+        {
+          "label": "March on",
+          "outcome": {
+            "text": "No. Nor your winter.",
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": "Not my ewes."
+        }
+      ],
+      "voice": "local",
+      "who": "A farmer"
+    },
+    {
+      "id": "origin_starreader",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "origin:starreader",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "camp",
+      "title": "A Failed Table",
+      "text": "Captain, I bring a letter from your old master. The tables you copied held an error, and the eclipse came a day early, before the whole tower.",
+      "choices": [
+        {
+          "label": "Send the right sums",
+          "outcome": {
+            "text": "He has read them, Captain, and written one word. From him, that is a great many.",
+            "do": [
+              "opinion_realm:5",
+              "renown:5"
+            ]
+          },
+          "say": "Give me three nights and lamp oil. I will correct it."
+        },
+        {
+          "label": "Foretell the next one",
+          "outcome": {
+            "text": "The moon went dark as you said. The men look at you differently now.",
+            "do": [
+              "cohesion:5",
+              "calm:2"
+            ]
+          },
+          "say": "Gather the men. I will name the hour of the next dark moon."
+        },
+        {
+          "label": "Burn the letter",
+          "outcome": {
+            "text": "As you wish. It was always going to be somebody's fault.",
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": "The fire wants lighting."
+        }
+      ],
+      "voice": "local",
+      "who": "A messenger"
+    },
+    {
+      "id": "origin_caravan",
+      "moments": [
+        "road"
+      ],
+      "when": [
+        "origin:caravan",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "road",
+      "title": "A Caravan in Trouble",
+      "text": "Peace to you, old friend. You walked for me once. My camels are down, my guards are few, and my load is heavy.",
+      "choices": [
+        {
+          "label": "Escort him to the well",
+          "outcome": {
+            "text": "You have not forgotten the road. Here is coin, and dates, and my thanks.",
+            "do": [
+              "gold:150",
+              "food:15"
+            ]
+          },
+          "say": "We will walk with you to the next water."
+        },
+        {
+          "label": "Lend water and walk on",
+          "outcome": {
+            "text": "I will tie a knot for this, so that I remember it.",
+            "do": [
+              "food:-6",
+              "opinion_realm:4",
+              "renown:3"
+            ]
+          },
+          "say": "Take water. I cannot take the time."
+        },
+        {
+          "label": "Charge the full rate",
+          "outcome": {
+            "text": "It will be paid. That, too, I will remember.",
+            "do": [
+              "gold:260",
+              "renown:-4"
+            ]
+          },
+          "say": "I will guard you, at the full rate."
+        }
+      ],
+      "voice": "local",
+      "who": "A caravan master"
+    },
+    {
+      "id": "origin_horsethief",
+      "moments": [
+        "road",
+        "camp"
+      ],
+      "when": [
+        "origin:horsethief",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "road",
+      "title": "The Chief's Mare",
+      "text": "Two years I've followed that mare. Three riders behind me. What do we do, rider?",
+      "choices": [
+        {
+          "label": "Give her back",
+          "outcome": {
+            "text": "Legs sound. Good. You kept her well.",
+            "do": [
+              "horses:-1",
+              "opinion_realm:6"
+            ]
+          },
+          "say": "She's yours. Look her over."
+        },
+        {
+          "label": "Pay for her",
+          "outcome": {
+            "text": "It was always about the silver.",
+            "do": [
+              "opinion_realm:2"
+            ]
+          },
+          "cost": [
+            "gold:150"
+          ],
+          "say": "I'll pay you for her. Name it."
+        },
+        {
+          "label": "Take their horses too",
+          "outcome": {
+            "text": "Thief! Sky sees you. My clan will see you too.",
+            "do": [
+              "horses:4",
+              "renown:4",
+              "opinion_realm:-5"
+            ]
+          },
+          "say": "Riders, up! Take theirs."
+        }
+      ],
+      "voice": "local",
+      "who": "A rider"
+    },
+    {
+      "id": "origin_nightguard",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "origin:nightguard",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "camp",
+      "title": "A Sealed Message",
+      "text": "The Khan sleeps badly since you left, rider. He asks whom you would trust at his door.",
+      "choices": [
+        {
+          "label": "Name your best man here",
+          "outcome": {
+            "text": "He rides east tonight. The Khan sends a purse for your loss.",
+            "do": [
+              "gold:200",
+              "cohesion:-2",
+              "opinion_realm:5"
+            ]
+          },
+          "say": "This one. Give him a good horse."
+        },
+        {
+          "label": "Name an honest man at court",
+          "outcome": {
+            "text": "A good name. The others will learn who gave it.",
+            "do": [
+              "opinion_realm:3",
+              "renown:3"
+            ]
+          },
+          "say": "There is one at court who never sells a word. I'll write his name."
+        },
+        {
+          "label": "Say you cannot judge",
+          "outcome": {
+            "text": "I'll write that, as you said it. Keep your horses close.",
+            "do": [
+              "cohesion:2"
+            ]
+          },
+          "say": "I've been too long away to say."
+        }
+      ],
+      "voice": "local",
+      "who": "The Khan's courier"
+    },
+    {
+      "id": "origin_drover",
+      "moments": [
+        "road"
+      ],
+      "when": [
+        "origin:drover",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "field",
+      "title": "A Stampede",
+      "text": "Captain, that's a whole herd coming straight across us, and every one of us is looking at you.",
+      "choices": [
+        {
+          "label": "Turn them",
+          "outcome": {
+            "text": "Turned! And the owner's paying us in beef.",
+            "do": [
+              "food:25",
+              "renown:3"
+            ]
+          },
+          "say": "Find the old cow and ride with me."
+        },
+        {
+          "label": "Keep what you catch",
+          "outcome": {
+            "text": "Branded and nearly dry before he got here.",
+            "do": [
+              "food:30",
+              "horses:2",
+              "opinion_realm:-4"
+            ]
+          },
+          "say": "Whatever we rope is ours. Be quick."
+        },
+        {
+          "label": "Let them run",
+          "outcome": {
+            "text": "That's an hour we'll spend watching tails go by.",
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": "Not my herd. Stand clear."
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
+    },
+    {
+      "id": "origin_marine",
+      "moments": [
+        "road",
+        "camp"
+      ],
+      "when": [
+        "origin:marine",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "ford",
+      "title": "Water Rising",
+      "text": "Captain, that wagon's going over and half of us can swim. The other half know who drowns first. What's the order?",
+      "choices": [
+        {
+          "label": "Go in yourself",
+          "outcome": {
+            "text": "Got the wagon and the driver, Captain. You've got a chill you didn't pay for.",
+            "do": [
+              "cohesion:5",
+              "sick:1"
+            ]
+          },
+          "say": "Hold my sword."
+        },
+        {
+          "label": "Cut the wagon loose",
+          "outcome": {
+            "text": "Driver's out. That's our flour off to sea.",
+            "do": [
+              "food:-10"
+            ]
+          },
+          "say": "Cut it. Get the man out."
+        },
+        {
+          "label": "Rope it like a mast",
+          "outcome": {
+            "text": "Well, that's a new one. The whole column's learned it.",
+            "do": [
+              "xp:5",
+              "cohesion:2"
+            ]
+          },
+          "say": "Two lines, fore and aft. Haul her like a mast."
+        }
+      ],
+      "voice": "own",
+      "who": "One of your marines"
+    },
+    {
+      "id": "origin_factor",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "origin:factor",
+        "day>=14",
+        "in:town"
+      ],
+      "once": true,
+      "scene": "town",
+      "title": "A Bill Falls Due",
+      "text": "Captain! You remember the old house? Gone under. I hold its debts, and for you I'd part with them for next to nothing.",
+      "choices": [
+        {
+          "label": "Buy the debts and collect",
+          "outcome": {
+            "text": "Most can't pay, I ought to say now. But the one who can pays the lot.",
+            "do": [
+              "gold:260",
+              "renown:-2"
+            ]
+          },
+          "cost": [
+            "gold:100"
+          ],
+          "say": "I'll take the paper."
+        },
+        {
+          "label": "Hire his cousins",
+          "outcome": {
+            "text": "Have I! Two who can count and one who can fight.",
+            "do": [
+              "men:3"
+            ]
+          },
+          "say": "Keep your paper. Have you any family wanting work?"
+        },
+        {
+          "label": "Walk away",
+          "outcome": {
+            "text": "Ha. You taught me to try it, you know.",
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": "I've read that ledger before."
+        }
+      ],
+      "voice": "local",
+      "who": "An old clerk"
+    },
+    {
+      "id": "origin_watchman",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "origin:watchman",
+        "day>=14",
+        "in:town"
+      ],
+      "once": true,
+      "scene": "town",
+      "title": "The Watch Is Short",
+      "text": "Captain, dockers are tearing up the cobbles by the quay, and there's six of us and a boy. Could you spare a few, going cheap?",
+      "choices": [
+        {
+          "label": "Walk them back",
+          "outcome": {
+            "text": "Dockers drinking by noon, and the burghers buying. Lovely work.",
+            "do": [
+              "gold:100",
+              "renown:5",
+              "xp:3"
+            ]
+          },
+          "say": "Shields, no steel. Line up."
+        },
+        {
+          "label": "Hear the dockers out",
+          "outcome": {
+            "text": "You're taking it to the council? Some of them want to march with you. I'm not buying any of this.",
+            "do": [
+              "men:5",
+              "opinion_realm:-4"
+            ]
+          },
+          "say": "What are they angry about? I'll hear it."
+        },
+        {
+          "label": "Not your quay",
+          "outcome": {
+            "text": "No. And not your windows either, going by the sound.",
+            "do": [
+              "renown:-2"
+            ]
+          },
+          "say": "Not my quay."
+        }
+      ],
+      "voice": "local",
+      "who": "A watchman"
+    },
+    {
+      "id": "origin_penitent",
+      "moments": [
+        "camp",
+        "road"
+      ],
+      "when": [
+        "origin:penitent",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "shrine",
+      "title": "Someone Who Knows",
+      "text": "I know you. I know the name you had. I am from the place you will not speak of.",
+      "choices": [
+        {
+          "label": "Kneel to her",
+          "outcome": {
+            "text": "I do not forgive you. But you may go on. That is more than I came to give.",
+            "do": [
+              "cohesion:3",
+              "calm:3",
+              "renown:-2"
+            ]
+          },
+          "say": "I am sorry. There is nothing I can say that is enough."
+        },
+        {
+          "label": "Give her all you carry",
+          "outcome": {
+            "text": "You keep your vow, at least. I will take it. It buys nothing back.",
+            "do": [
+              "gold:-150",
+              "renown:6",
+              "calm:3"
+            ]
+          },
+          "say": "Take it. All of it."
+        },
+        {
+          "label": "Walk past, hood up",
+          "outcome": {
+            "text": "I do not. God knows I do not.",
+            "do": [
+              "cohesion:-4"
+            ]
+          },
+          "say": "You mistake me."
+        }
+      ],
+      "voice": "local",
+      "who": "A woman"
+    },
+    {
+      "id": "origin_gravewarden",
+      "moments": [
+        "road"
+      ],
+      "when": [
+        "origin:gravewarden",
+        "day>=14"
+      ],
+      "once": true,
+      "scene": "burning",
+      "title": "A Restless Mound",
+      "text": "Grey Light be thanked, a warden. We've had fires round the barrow three nights. Something under it is knocking.",
+      "choices": [
+        {
+          "label": "Open it",
+          "outcome": {
+            "text": "One long night and it's quiet. God keep your arm.",
+            "do": [
+              "gold:110",
+              "renown:6",
+              "calm:3",
+              "sick:1"
+            ]
+          },
+          "say": "Bring me salt and stand well back."
+        },
+        {
+          "label": "Salt the ring",
+          "outcome": {
+            "text": "It's stopped. Sit, eat, there's plenty.",
+            "do": [
+              "food:12",
+              "calm:2"
+            ]
+          },
+          "say": "Salt, all the way round. Then say the words after me."
+        },
+        {
+          "label": "Leave it",
+          "outcome": {
+            "text": "The Chapter's slow, warden. And it's knocking now.",
+            "do": [
+              "cohesion:-2",
+              "dread:2"
+            ]
+          },
+          "say": "Send to the Chapter."
+        }
+      ],
+      "voice": "local",
+      "who": "A villager"
+    },
+    {
+      "id": "origin_novice",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "origin:novice",
+        "day>=14",
+        "in:town"
+      ],
+      "once": true,
+      "scene": "town",
+      "title": "Grey at the Door",
+      "text": "Sit down, brother. There is a matter of one alms box, with interest. I have kept the account.",
+      "choices": [
+        {
+          "label": "Pay it",
+          "outcome": {
+            "text": "Received in full. Now buy me a drink, and I will bless you.",
+            "do": [
+              "opinion_realm:8",
+              "renown:3"
+            ]
+          },
+          "cost": [
+            "gold:250"
+          ],
+          "say": "Here. All of it."
+        },
+        {
+          "label": "Argue the interest",
+          "outcome": {
+            "text": "...You remember it better than I do. Very well. Sit.",
+            "do": [
+              "gold:-90",
+              "opinion_realm:3"
+            ]
+          },
+          "say": "By the rule, a chapter may not charge usury on its own."
+        },
+        {
+          "label": "Leave by the kitchen",
+          "outcome": {
+            "text": "Brother? That is the kitchen. Brother!",
+            "do": [
+              "opinion_realm:-4",
+              "cohesion:2"
+            ]
+          },
+          "say": "Excuse me a moment."
+        }
+      ],
+      "voice": "local",
+      "who": "A brother of the chapter"
+    }
   ]
 }
