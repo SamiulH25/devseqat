@@ -764,7 +764,7 @@ both. Kheshig horse archers beat all but the Albatross. Auto-resolve weights the
   region, about 25-30 troops, tiers I-IV with one special line at IV. Different through looted mismatched kit, dirty
   tactics, named bandit kings (own banner, a trophy) and local colour. The owner names the lines.
 - **Your own order:** you design its look at founding (name, banner, armour from the modelled pieces, one weapon, one power).
-- **Main men:** no default "captain" template. Every lord, captain and leader is his own character: own skills, weapons,
+- **Main men** (built 2026-12-12: lords `SheetOf`, everyone else `Campaign.PersonFighter`; generated, none hand-written yet): no default "captain" template. Every lord, captain and leader is his own character: own skills, weapons,
   armour, body and face.
 - **Bandit styling:** scavengers (peasant clothes under stolen realm armour, more and better loot at higher tiers); the
   shared mark is defaced heraldry (stolen shields and surcoats with the arms slashed or painted over); colours are earth

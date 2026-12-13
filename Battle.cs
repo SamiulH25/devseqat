@@ -385,8 +385,8 @@ public sealed partial class Battle
         // A companion fights at the head of his company as a hero (CAMPAIGN_OVERHAUL.md 3.3): the captain's kit, the AI's hands.
         if (company is { Hero.Length: > 0 })
         {
-            var ht = Troops.Get("captain").Clone();
-            ht.Look = ht.Look with { Build = Physique.Born(Physique.PeopleOf(type), Rng.Mix(Squads.Count, company.Id, 29)).Pack() };
+            var ht = company.HeroType?.Clone() ?? Troops.Get("captain").Clone();
+            if (company.HeroType == null) ht.Look = ht.Look with { Build = Physique.Born(Physique.PeopleOf(type), Rng.Mix(Squads.Count, company.Id, 29)).Pack() };
             var h = Spawn(ht, team, s, s.Slot(0, n));
             h.Hero = true;
             h.Morale = company.Morale + 10;

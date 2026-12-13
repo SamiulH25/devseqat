@@ -22,6 +22,18 @@ public static partial class SelfTest
         Check(taken.Design != null && c.ReturnStandard(taken) == "ITS LORD IS DEAD" && c.BurnStandard(taken) == null, "his banner is a trophy, and only yours to keep or burn");
     }
 
+    /// No template captain: every man at the head of a party is his own, and the same man each time.
+    static void LeadersAreTheirOwn()
+    {
+        var c = Campaign.New(77);
+        var men = Enumerable.Range(1, 12).Select(i => c.PersonFighter(new Character { Id = 5000 + i, Culture = "azure", Kind = "captain", Age = 20 + i * 3 }, Peer.Knight)).ToList();
+        Check(men.Select(m => (m.Look.Weapon, m.Look.Body, m.Look.Head)).Distinct().Count() >= 6, "twelve captains are armed in many ways");
+        Check(men.Select(m => m.Look.Visage + ":" + m.Look.Features + ":" + m.Look.Build).Distinct().Count() >= 10, "with faces and bodies of their own");
+        Check(men.Select(m => m.Skills.Arms).Distinct().Count() >= 8, "and skills of their own");
+        var chief = c.PersonFighter(new Character { Id = 9000, Culture = "azure", Kind = "brigand" }, Peer.Count, rough: true);
+        Check(chief.Look.Kit == "bandit_spoils", "a brigand king wears his band's spoils");
+    }
+
     /// Whatever the banner, its men wear three colours that stand apart, led by the side's cloth where the banner shows it.
     static void Liveries()
     {

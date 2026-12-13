@@ -110,7 +110,7 @@ public sealed partial class Campaign
         champ.Calling = turned?.Calling is { Length: > 0 } tc ? tc : CallingFor(champ);
         champ.Level = Math.Clamp(1 + enemy.Tier + Day / 60, 1, MaxCompanionLevel);
         var list = army.Companies.ToList();
-        list[at] = list[at] with { Hero = champ.Name, HeroVoice = VoiceProfile.ForCharacter(turned ?? champ), HeroCalling = champ.Calling, HeroGifts = GiftsOf(champ), HeroLevel = champ.Level, Standing = TalentsOf(champ).ToArray() };
+        list[at] = list[at] with { Hero = champ.Name, HeroType = PersonFighter(champ, champ.Knighted ? Peer.Knight : Peer.None), HeroVoice = VoiceProfile.ForCharacter(turned ?? champ), HeroCalling = champ.Calling, HeroGifts = GiftsOf(champ), HeroLevel = champ.Level, Standing = TalentsOf(champ).ToArray() };
         return army with { Companies = list };
     }
 

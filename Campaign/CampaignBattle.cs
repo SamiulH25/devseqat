@@ -378,7 +378,7 @@ public partial class Campaign
             LeaderTraits = enemy.Kind == PartyKind.Lord && CharacterOf(enemy) is Character lord ? lord.Traits.ToArray() : Array.Empty<string>(), // he fights as he is (BattleNature.cs)
             Leaderless = setup.Side1.All(RegularBand), Band = RegularBand(enemy) ? "bandit_" + enemy.Breed : "", // a regular band has no captain, and its own mouth (BanditMuster.cs)
             EnemyVoice = enemy.Kind == PartyKind.Lord && CharacterOf(enemy) is Character speaks ? VoiceProfile.ForCharacter(speaks) : null,
-            EnemyLeader = LeaderOf(enemy) ?? LordFighter(enemy), // a lord takes the field as himself (LordSheets.cs); a monster host is led by one of its own, not a man (Beasts.cs)
+            EnemyLeader = LeaderOf(enemy) ?? LordFighter(enemy) ?? CaptainOf(enemy), // a lord takes the field as himself (LordSheets.cs); a monster host is led by one of its own, not a man (Beasts.cs)
             EnemyAura = ChampionAura(enemy), FoeHue = FoeHueOf(enemy), EnemyBanner = BannerOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
             Weather = WeatherFor(enemy),
             Palette = new[] { PlayerPalette, Style.PaletteOf(SideOf(enemy)) },

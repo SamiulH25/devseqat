@@ -60,6 +60,11 @@ public sealed partial class Campaign
             new[] { "warhorse", "destrier", "barded_destrier" }),
     };
 
+    /// What outlaw chiefs and hired captains carry: whatever they have taken.
+    static readonly LordTaste Rough = new(new[] { "falchion", "war_axe", "mace", "arming_sword" }, new[] { "billhook", "glaive", "dane_axe" },
+        new[] { "mace" }, new[] { "round_shield", "heater_shield", "kite_shield" }, new[] { "gambeson", "mail", "brigandine", "reinforced_mail" },
+        new[] { "kettle_hat", "spangenhelm", "sallet" }, new[] { "courser" });
+
     /// The names a house gives the blade (or helm, or shield) it hands down.
     static readonly string[] HeirloomNames =
     {
@@ -153,14 +158,49 @@ public sealed partial class Campaign
             Tabard = peer >= Peer.Knight && bd.Kind is "mail" or "plate" or "scale", Cape = peer >= Peer.Count,
             Plume = c.Traits.Contains("Ambitious") || c.Traits.Contains("Reckless"),
         };
-        float arms = 15 + 8 * (int)peer + Math.Min(15, Math.Max(0, c.Age - 25) / 2f);
-        t.Skills = new FighterSkills(arms, 10 + 8 * (int)peer, 0);
+        float arms = 15 + 8 * (int)peer + Math.Min(15, Math.Max(0, c.Age - 25) / 2f) + (Dice(c.Id, 8) - 0.5f) * 14;
+        t.Skills = new FighterSkills(arms, 10 + 8 * (int)peer + (Dice(c.Id, 9) - 0.5f) * 14, 0); // each man has his own strengths
         var kit = new FighterKit(w, sh, bd, hm, Gear.Piece("legs", bd.Legs), Gear.Piece("feet", bd.Feet), Gear.Piece("hands", t.Look.Hands));
         float Q(GearDef g) => QualityScale(g.Slot == "weapon" && heirloom ? ItemQuality.Named : peer >= Peer.Count ? ItemQuality.Fine : ItemQuality.Plain);
         Fighter.Build(t, Gear.Base("captain"), t.Skills, kit, Q);
         t.Damage *= TierDamage(w, heirloom ? (peer >= Peer.Duke ? 5 : 4) : peer >= Peer.Duke ? 4 : peer >= Peer.Count ? 3 : 2);
         t.ThrustOnly = w.Thrust;
         return t;
+    }
+
+    readonly Dictionary<(int, int), UnitType> persons = new();
+
+    /// Anyone who leads and has no lord's sheet (a companion, a brigand king, a pretender, a captain of a garrison or a band):
+    /// his own weapon, armour, skills, body and face, from who he is. A pure function of the character, as a lord is.
+    internal UnitType PersonFighter(Character c, Peer standing, bool rough = false)
+    {
+        if (persons.TryGetValue((c.Id, (int)standing), out var have)) return have;
+        var taste = rough ? Rough : LordTastes[PeopleOfLord(c)];
+        float reach = Standing(standing);
+        string weapon = Pick(Dice(c.Id, 10) < 0.3f ? taste.TwoHanded : taste.Weapons, reach, Dice(c.Id, 1), 0);
+        string shield = Gear.Get(weapon).TwoHanded ? "no_shield" : Pick(taste.Shields, reach, Dice(c.Id, 2), 0);
+        var t = BuildFighter(c, standing, weapon, shield, Pick(taste.Bodies, reach, Dice(c.Id, 3), 0), Pick(taste.Helms, reach, Dice(c.Id, 4), 0), false);
+        // An outlaw chief wears the band's spoils: the numbers are his pieces', the look a scavenger's.
+        if (rough) t.Look = t.Look with { Kit = "bandit_spoils", BodyPiece = "", HelmPiece = "", ShieldPiece = "", Tabard = false, Cape = false };
+        return persons[(c.Id, (int)standing)] = t;
+    }
+
+    /// Whoever takes the field at the head of a party that is neither a lord's nor a monster's; null where nobody does.
+    UnitType? CaptainOf(Party p)
+    {
+        if (p.Kind == PartyKind.Lord || RegularBand(p) || SideOf(p) == -3) return null;
+        var c = CharacterOf(p);
+        if (c != null) return PersonFighter(c, c.Kind == "brigand" ? Peer.Count : Peer.Knight, c.Kind == "brigand");
+        // Nobody on the rolls: a man of that place, the same one each time you meet the party.
+        var province = Map.ProvinceAt(p.Pos);
+        var stranger = new Character
+        {
+            Id = 1_000_000 + p.Id, Kind = "captain", Name = p.Name, Faction = SideOf(p),
+            Culture = province.Faction >= 0 && province.Faction < S.Factions.Count ? Factions.CultureOf(province.Faction) : Factions.Common,
+            Age = 22 + (int)(Dice(p.Id, 11) * 30),
+        };
+        if (stranger.Id == S.CaptainChar) return null;
+        return PersonFighter(stranger, Peer.Knight, p.Kind == PartyKind.Bandit);
     }
 
     /// The man a lord is on the field, if the party is a lord's (null for anyone else).
