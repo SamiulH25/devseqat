@@ -130,6 +130,8 @@ keep fur, spangenhelms and round shields at every tier.
 
 ## 4. Interface
 
+The rules every screen must meet are in `docs/UI_STYLE.md`.
+
 ### Tokens (`Style.cs`)
 - **Panel:** the "iron plate" (`Kit.PlateBody`, used by `Ui.Panel` and the battle HUD): a dark iron gradient, a black outer
   frame, an inner frame in the edge colour and a 1 px top light. Plates big enough to hold content also get a drop shadow,
