@@ -176,12 +176,16 @@ partial class MapScreen
     {
         ui.Rect(new Rectangle(r.X, r.Y, r.Width, 1), Kit.Mul(Kit.Gilt, 0.35f));
         var i = existing ?? C.SmithItem(g.Id);
-        ui.TextFit($"THE SMITH OF {s.Name.ToUpperInvariant()} . {Campaign.ItemName(i, g).ToUpperInvariant()}" + (C.GreatSmith(s) ? " . WORKS MASTERWORK" : ""), r.X, r.Y + ui.U(4), r.Width, Kit.Gilt, 1);
         int bw = (r.Width - ui.U(12)) / 3, by = r.Y + ui.U(31), bh = ui.U(20);
         var b1 = new Rectangle(r.X, by, bw, bh); var b2 = new Rectangle(b1.Right + ui.U(6), by, bw, bh); var b3 = new Rectangle(b2.Right + ui.U(6), by, bw, bh);
         string? mend = C.CannotMend(i), up = C.CannotImprove(i);
         // Over each button: what it costs, or why it cannot be done.
-        void Under(Rectangle b, string? why, string price) => ui.TextFit(why ?? price, b.X, r.Y + ui.U(17), b.Width, why == null ? Kit.Gilt : Style.Warn, 1);
+        void Under(Rectangle b, string? why, string price)
+        {
+            var lines = ui.Wrap(why ?? price, b.Width);
+            for (int n = 0; n < Math.Min(2, lines.Count); n++)
+                ui.TextFit(lines[n], b.X, r.Y + ui.U(8 + 12 * n + (lines.Count > 1 ? 0 : 12)), b.Width, why == null ? Kit.Gilt : Style.Warn, 1);
+        }
         if (i.Battered && ui.Button(b1, "MEND", mend == null)) note = C.Mend(i) ?? "MENDED";
         else if (!i.Battered) ui.Button(b1, "MEND", false);
         Under(b1, i.Battered ? mend : "NOT DAMAGED", $"{C.MendPrice(g, i.Tier)}C");

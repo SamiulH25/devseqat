@@ -10,6 +10,7 @@ static partial class Kit
 {
     // ---------- colours ----------
 
+    public static readonly Color Stall = new(62, 43, 30), StallDark = new(34, 23, 17), StallPlank = new(116, 80, 50);
     public static readonly Color Iron = new(33, 30, 34), IronDark = new(15, 14, 17), Rivet = new(146, 126, 88),
         Gilt = new(218, 176, 82), GiltDark = new(118, 86, 36), Parchment = new(228, 212, 176), Ink = new(56, 42, 28), InkDeep = new(32, 20, 12),
         Night = new(12, 16, 32), Dusk = new(64, 44, 70), Ember = new(236, 120, 48);

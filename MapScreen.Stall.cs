@@ -1,0 +1,107 @@
+using Microsoft.Xna.Framework;
+
+namespace Ironfield;
+
+/// MapScreen: the trader's stall the MARKET and ARMOURER screens share. The goods stand as pictures on wooden shelves with a
+/// price tag under each; one is picked, and the counter below shows it with the one button that trades it.
+partial class MapScreen
+{
+    /// One thing on a shelf. `Count` is shown when above one, `Price` when above zero; `Badge` is one short word.
+    sealed record Ware(string Key, string Name, int Count, int Price, bool Can, Color Tone, Action<Rectangle> Draw, string[] Tip, string Badge = "");
+
+    int stallScroll;
+    string stallPick = "";
+
+    /// The stall itself. Returns the picked ware (the first when the pick is gone), or null with bare shelves.
+    Ware? Stall(Rectangle r, IReadOnlyList<Ware> wares, int cols, int rows, string bare)
+    {
+        Overflow.Box(r);
+        ui.Rect(r, Kit.Stall);
+        for (int x = r.X + ui.U(48); x < r.Right; x += ui.U(48)) ui.Rect(new Rectangle(x, r.Y, ui.U(4), r.Height), Kit.StallDark * 0.6f);
+        // The awning, striped in the colours of the place.
+        var cloth = Style.Sides[at is Settlement here ? Style.PaletteOf(here.Faction) : C.PlayerPalette].Cloth;
+        int stripe = ui.U(32), drop = ui.U(12);
+        for (int x = r.X, i = 0; x < r.Right; x += stripe, i++)
+        {
+            int w = Math.Min(stripe, r.Right - x);
+            var col = i % 2 == 0 ? cloth : Kit.Parchment;
+            ui.Rect(new Rectangle(x, r.Y, w, drop), col);
+            ui.Rect(new Rectangle(x + ui.U(4), r.Y + drop, Math.Max(0, w - ui.U(8)), ui.U(4)), col);
+        }
+
+        var area = new Rectangle(r.X + ui.U(8), r.Y + ui.U(24), r.Width - ui.U(24), r.Height - ui.U(32));
+        int tileW = area.Width / cols, tileH = area.Height / rows;
+        int maxScroll = Math.Max(0, (wares.Count + cols - 1) / cols - rows);
+        int wheel = ms.ScrollWheelValue - pms.ScrollWheelValue;
+        if (wheel != 0 && ui.Hover(r)) stallScroll -= Math.Sign(wheel);
+        stallScroll = Math.Clamp(stallScroll, 0, maxScroll);
+        var picked = wares.FirstOrDefault(w => w.Key == stallPick) ?? wares.FirstOrDefault();
+        if (picked == null) ui.TextC(bare, r.Center.X, r.Center.Y, Style.Text, 2);
+
+        for (int row = 0; row < rows; row++)
+        {
+            int y = area.Y + row * tileH, plank = y + tileH - ui.U(28);
+            ui.Rect(new Rectangle(r.X, plank, r.Width - ui.U(16), ui.U(8)), Kit.StallPlank);
+            ui.Rect(new Rectangle(r.X, plank + ui.U(8), r.Width - ui.U(16), ui.U(4)), Color.Black * 0.4f);
+            for (int col = 0; col < cols; col++)
+            {
+                int i = (stallScroll + row) * cols + col;
+                if (i >= wares.Count) break;
+                StallTile(wares[i], new Rectangle(area.X + col * tileW, y, tileW, tileH), plank, wares[i] == picked);
+            }
+        }
+        if (maxScroll > 0)
+        {
+            var track = new Rectangle(r.Right - ui.U(12), area.Y, ui.U(8), area.Height);
+            int thumb = Math.Max(ui.U(24), track.Height * rows / (maxScroll + rows));
+            ui.Rect(track, Color.Black * 0.5f);
+            ui.Rect(new Rectangle(track.X, track.Y + (track.Height - thumb) * stallScroll / maxScroll, track.Width, thumb), Kit.Rivet);
+            if (ui.Clicked(track)) stallScroll = Math.Clamp((ui.Mouse.Y - track.Y) * (maxScroll + 1) / track.Height, 0, maxScroll);
+        }
+        ui.Frame(r, Kit.StallDark, ui.U(4));
+        return picked;
+    }
+
+    void StallTile(Ware w, Rectangle t, int plank, bool picked)
+    {
+        bool hover = ui.Hover(t);
+        var box = new Rectangle(t.X + ui.U(8), t.Y + ui.U(4), t.Width - ui.U(16), plank - t.Y - ui.U(4));
+        if (picked || hover) ui.Rect(box, Kit.Gilt * (picked ? 0.22f : 0.1f));
+        if (picked) ui.Frame(box, Kit.Gilt, ui.U(4));
+        // Its name over it (two lines at most), then the piece itself standing on the plank.
+        var name = ui.Wrap(w.Name, box.Width - ui.U(8));
+        for (int i = 0; i < Math.Min(2, name.Count); i++) ui.TextC(name[i], box.Center.X, box.Y + ui.U(8 + 12 * i), w.Tone, 1);
+        int side = Math.Min(box.Width, box.Height - ui.U(32)) - ui.U(4);
+        var pic = new Rectangle(box.Center.X - side / 2, box.Bottom - side, side, side);
+        w.Draw(pic);
+        if (w.Count > 1) ui.TextR($"X{w.Count}", box.Right - ui.U(8), box.Bottom - ui.U(12), Style.Text, 1);
+        if (w.Badge != "") ui.Chip(box.X + ui.U(4), box.Bottom - ui.U(16), w.Badge, Kit.Gilt);
+        if (w.Price > 0) CoinTag(t.Center.X, plank + ui.U(12), w.Price, w.Can);
+        if (ui.Clicked(t)) stallPick = w.Key;
+        if (hover) ui.Tooltip(t.Center.X, t.Y + ui.U(8), w.Name, w.Tip);
+    }
+
+    /// A price on a hanging tag; one you cannot pay is struck through.
+    void CoinTag(int cx, int y, int price, bool can)
+    {
+        string text = price.ToString();
+        int w = ui.TW(text, 1) + ui.U(24);
+        var tag = new Rectangle(cx - w / 2, y, w, ui.U(16));
+        ui.Rect(tag, Kit.IronDark);
+        ui.Icon("coin", tag.X + ui.U(4), tag.Y + ui.U(4), can ? Kit.Gilt : Style.Warn, 1);
+        ui.Text(text, tag.X + ui.U(16), tag.Y + ui.U(4), can ? Kit.Gilt : Style.Warn, 1);
+        if (!can) ui.Rect(new Rectangle(tag.X + ui.U(2), tag.Center.Y, tag.Width - ui.U(4), ui.U(1)), Style.Warn);
+    }
+
+    /// The load of the baggage train against its room.
+    void BaggageGauge(Rectangle r)
+    {
+        int load = C.BaggageLoad(), room = C.BaggageRoom();
+        var col = load > room ? Style.Bad : Style.Text;
+        string text = $"{load}/{room}";
+        ui.Icon("horse", r.X, r.Y, col, 1);
+        ui.TextR(load > room ? $"SLOWED {text}" : text, r.Right, r.Y, col, 1);
+        ui.Gauge(new Rectangle(r.X, r.Y + ui.U(12), r.Width, ui.U(8)), Math.Min(1, load / (float)Math.Max(1, room)), load > room ? Style.Bad : Kit.Rivet);
+        if (ui.Hover(r)) ui.Tooltip(r.Center.X, r.Y, "BAGGAGE", load > room ? new[] { $"THE MARCH IS {(1 - C.BaggageDrag()) * 100:0}% SLOWER." } : new[] { "WAGONS AND HORSES ADD ROOM." });
+    }
+}
