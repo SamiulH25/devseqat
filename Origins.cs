@@ -11,7 +11,8 @@ public sealed class OriginDef
     /// What the creator's living captain does while it is shown (a `CreatorStage.Act`).
     public string Act = "";
     /// What a lord, and a companion, say of it ("" = nothing).
-    public string Lord = "", Mate = "";
+    public Words Lord = "";
+    public string Mate = "";
     /// A birth's or past's own rules, for the whole campaign (`Campaign.Gift`; keys in `Origins.GiftText`).
     public Dictionary<string, float> Gifts = new();
     /// A road's kit ("" = keeps the homeland's); its skills are floors in `Effects`.

@@ -13,17 +13,17 @@ public sealed partial class Campaign
     /// The want in words, as he would tell it.
     public string WantText(Character ch) => ch.Want switch
     {
-        "fief" => "I want land of my own.",
-        "revenge" => $"I want {HouseById(ch.WantOn)?.Name ?? "my enemies"} to pay for my kin.",
-        "peace" => "I want this war to end.",
-        "marshal" => "I want the marshal's staff.",
-        "office" => "I want a place at court. I would serve the crown better than the fools who sit there now.",
-        "wealth" => "I want gold. A lord cannot live on honour.",
-        "match" => $"I want a good match for {CharacterById(ch.WantOn)?.Name ?? "my daughter"}.",
-        "glory" => "I want a name in the songs: a great battle won.",
-        "monster" => $"I want {PartyById(ch.WantOn)?.Name ?? "the beasts"} gone from our land.",
-        "seat" => $"My fathers sat at {(ch.WantOn >= 0 && ch.WantOn < S.Settlements.Count ? S.Settlements[ch.WantOn].Name : "my hall")} for {(HouseOf(ch) is House sh ? SeatYears(sh) : 0)} years. I want it back.",
-        _ => "I want for nothing.",
+        "fief" => Words.Of("I want land of my own.", "I seek an estate of my own.", "I want land.", "What I long for is land of my own.", "I want grazing of my own.", "I want property. Land, in my name.", "I want land of my own, to hold justly.").In(CultureOfCharacter(ch)),
+        "revenge" => string.Format(Words.Of("I want {0} to pay for my kin.", "I require redress from {0} for my family.", "{0} owes me blood.", "I wish {0} to answer for my kin.", "{0} owes my herd blood. I want it.", "{0} owes me for my family. I mean to collect.", "I want {0} to answer for my dead.").In(CultureOfCharacter(ch)), HouseById(ch.WantOn)?.Name ?? "my enemies"),
+        "peace" => Words.Of("I want this war to end.", "I wish to see this war concluded.", "I want this war done.", "I long for this war to end.", "I want the war over and the herds home.", "I want this war over. It's ruinous.", "I pray for this war to end.").In(CultureOfCharacter(ch)),
+        "marshal" => Words.Of("I want the marshal's staff.", "I seek appointment as marshal.", "I want the marshal's staff.", "I would dearly hold the marshal's staff.", "I want to lead the hosts. The staff.", "I want the marshal's staff, and the pay with it.", "I want the marshal's staff, to serve rightly.").In(CultureOfCharacter(ch)),
+        "office" => Words.Of("I want a place at court. I would serve the crown better than the fools who sit there now.", "I seek an office at court. I would discharge it better than the present holders.", "I want a seat at court. The ones there are fools.", "I would have a place at court, and serve better than those who sit there.", "I want a place at the Khan's side. The ones there couldn't herd goats.", "I want an office at court. I'd manage it better than that lot.", "I seek a place at court. I would serve more faithfully than those there now.").In(CultureOfCharacter(ch)),
+        "wealth" => Words.Of("I want gold. A lord cannot live on honour.", "I require funds. Honour does not maintain a household.", "Gold. Honour doesn't feed anyone.", "I have need of gold. One cannot dine on honour.", "I want silver. Honour won't winter a herd.", "Money. Honour doesn't pay the bills.", "I need gold. Honour alone feeds no one.").In(CultureOfCharacter(ch)),
+        "match" => string.Format(Words.Of("I want a good match for {0}.", "I wish to arrange a suitable marriage for {0}.", "I want {0} married well.", "I wish to see {0} well married.", "I want a good rider for {0}.", "I'm looking for a sound match for {0}.", "I wish {0} a good and godly match.").In(CultureOfCharacter(ch)), CharacterById(ch.WantOn)?.Name ?? "my daughter"),
+        "glory" => Words.Of("I want a name in the songs: a great battle won.", "I wish to be remembered for a great victory.", "I want a great battle. A song after.", "I would have my name in the songs, for a great victory.", "I want them singing my name after a big fight.", "I want a famous victory. It raises a man's price.", "I would win a great battle, and be remembered.").In(CultureOfCharacter(ch)),
+        "monster" => string.Format(Words.Of("I want {0} gone from our land.", "I require the removal of {0} from our territory.", "I want {0} dead.", "I wish our land rid of {0}.", "I want {0} off our grass.", "I want {0} gone. They cost me dearly.", "I want our land delivered from {0}.").In(CultureOfCharacter(ch)), PartyById(ch.WantOn)?.Name ?? "the beasts"),
+        "seat" => string.Format(Words.Of("My fathers sat at {0} for {1} years. I want it back.", "My forebears held {0} for {1} years. I intend to recover it.", "My fathers held {0} {1} years. I want it back.", "My fathers sat at {0} for {1} years. I long to have it again.", "My fathers camped at {0} {1} years. I want it back.", "{0} was in the family {1} years. I want it back.", "My fathers held {0} for {1} years. God grant I win it back.").In(CultureOfCharacter(ch)), ch.WantOn >= 0 && ch.WantOn < S.Settlements.Count ? S.Settlements[ch.WantOn].Name : "my hall", HouseOf(ch) is House sh ? SeatYears(sh) : 0),
+        _ => Words.Of("I want for nothing.", "I have no requirements.", "I want nothing.", "I am content, thanks be.", "I've all I need.", "Nothing. Books are balanced.", "I want for nothing, thank God.").In(CultureOfCharacter(ch)),
     };
 
     /// Whether his want has come true (or no longer makes sense).

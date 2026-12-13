@@ -142,13 +142,13 @@ public sealed partial class Campaign
     {
         if (ch.Kind != "lord") return "";
         if (LegendWeight >= 9 && LegendEpithet != "")
-            return $"Your name runs ahead of your banner, {CaptainFullName}.";
+            return string.Format(Words.Of("Your name runs ahead of your banner, {0}.", "Your reputation precedes you, {0}.", "Heard of you before I saw your banner, {0}.", "Your name arrived before you did, {0}.", "Your name outrides your banner, {0}.", "Your name's worth more than your banner now, {0}.", "Your name goes before your banner, {0}.").In(CultureOfCharacter(ch)), CaptainFullName);
         if (S.WorldLegends.Count > 0)
         {
             string facName = ch.Faction >= 0 && ch.Faction < FactionNames.Length ? FactionNames[ch.Faction] : "";
             var leg = S.WorldLegends.FirstOrDefault(l => l.Homeland.Equals(facName, StringComparison.OrdinalIgnoreCase)) ?? S.WorldLegends[0];
             if (Rng.Mix(ch.Id, Day / 14) % 3 == 0)
-                return $"Men in these halls still speak of {leg.FullName}.";
+                return string.Format(Words.Of("Men in these halls still speak of {0}.", "{0} is still discussed in these halls.", "They still talk of {0} here.", "In these halls, {0} is not forgotten.", "{0} still gets told of round our fires.", "{0}'s name still sells a round in here.", "{0} is still remembered in these halls.").In(CultureOfCharacter(ch)), leg.FullName);
         }
         return "";
     }

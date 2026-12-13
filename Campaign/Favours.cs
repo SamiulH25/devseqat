@@ -168,10 +168,10 @@ public sealed partial class Campaign
         int us = Captain.Contract >= 0 && !FactionsAtWar(ch.Faction, Captain.Contract) ? Captain.Contract : ch.Faction;
         var weak = S.Settlements.Where(s => s.Kind != SettlementKind.Village && (FactionsAtWar(ch.Faction, s.Faction) || FactionsAtWar(us, s.Faction)) && s.Faction != ch.Faction)
             .OrderBy(s => GarrisonParty(s).Men + Vector2.Distance(s.Pos, Player.Pos) * 0.15f).FirstOrDefault();
-        if (weak == null) return "Nobody has given us cause to count spears.";
+        if (weak == null) return Words.Of("Nobody has given us cause to count spears.", "No party has given us reason to assess defences.", "Nobody's walls I'm watching.", "No one has given us reason to count spears.", "Nobody we're riding on just now.", "No wars on the books, so I haven't looked.", "None has given us cause to number their spears.").In(CultureOfCharacter(ch));
         AddIntel(weak.Id, true, weak.Name);
         TalkMark = (weak.Pos, weak.Name);
-        return $"{weak.Name} is thin: {GarrisonParty(weak).Men} men on its walls.";
+        return string.Format(Words.Of("{0} is thin: {1} men on its walls.", "{0} is weakly held, with {1} men on the walls.", "{0}'s weak. {1} on the walls.", "{0} is poorly guarded, only {1} upon its walls.", "{0}'s thin. {1} on the walls.", "{0}'s going cheap: {1} men on the walls.", "{0} stands weak, with {1} men on the walls.").In(CultureOfCharacter(ch)), weak.Name, GarrisonParty(weak).Men);
     }
 
     /// The lord likeliest to leave his king: worst opinion of him, not loyal.
@@ -180,10 +180,10 @@ public sealed partial class Campaign
         Character? who = null; float worst = 0;
         foreach (var l in S.Characters.Where(c => c.Kind == "lord" && !c.Dead && c != ch && !c.Traits.Contains("Loyal") && c.Faction >= 0 && PartyById(c.PartyId) is { Captive: false }))
             if (RulerOf(l.Faction) is Character k && k != l && OpinionOf(l, k) is float o && o < worst) { worst = o; who = l; }
-        if (who == null) return "They all love their kings, or say so.";
+        if (who == null) return Words.Of("They all love their kings, or say so.", "All profess loyalty to their sovereigns.", "All love their kings. So they say.", "All love their kings, or so they tell me.", "Every one rides for their king, they say.", "Everyone's loyal, according to everyone.", "All profess love for their kings. God knows the truth.").In(CultureOfCharacter(ch));
         who.WantKnown = true;
         if (PartyOfChar(who) is { Down: false } p) TalkMark = (p.Pos, who.Name);
-        return $"{who.Name} would not weep for {His(who)} king. {Want3(who)}";
+        return string.Format(Words.Of("{0} would not weep for {1} king.", "{0} would not greatly mourn {1} sovereign.", "{0} won't cry for {1} king.", "I think {0} would shed no tear for {1} king.", "{0} wouldn't ride far for {1} king.", "{0} is open to offers, where {1} king's concerned.", "{0} would not weep for {1} king, God forgive.").In(CultureOfCharacter(ch)), who.Name, His(who)) + " " + Want3(who);
     }
 
     /// A lord's want told by another.
