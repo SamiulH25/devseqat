@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace Ironfield;
 
@@ -21,52 +20,6 @@ partial class MapScreen
 
     int missionPick;
     string missionOf = "";
-
-    Texture2D? warMap;
-    Texture2D? warMapOf;
-
-    /// The world inked on parchment for the war table: the minimap smoothed, the sea washed dark, the coast drawn.
-    Texture2D WarMap()
-    {
-        var tex = world!.Minimap;
-        if (warMap != null && warMapOf == tex) return warMap;
-        int w = tex.Width, h = tex.Height;
-        var src = new Color[w * h];
-        tex.GetData(src);
-        var lum = new float[w * h];
-        var sea = new bool[w * h];
-        for (int i = 0; i < src.Length; i++)
-        {
-            var c = src[i];
-            sea[i] = c.B > c.R * 1.3f && c.B > c.G;
-            lum[i] = (c.R * 0.3f + c.G * 0.59f + c.B * 0.11f) / 255f;
-        }
-        var dst = new Color[w * h];
-        const int R = 3;
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                int i = y * w + x, n = 0;
-                float sum = 0;
-                bool coast = false;
-                for (int dy = -R; dy <= R; dy++)
-                    for (int dx = -R; dx <= R; dx++)
-                    {
-                        int j = Math.Clamp(y + dy, 0, h - 1) * w + Math.Clamp(x + dx, 0, w - 1);
-                        if (!sea[j]) { sum += lum[j]; n++; }
-                        if (sea[j] != sea[i] && Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1) coast = true;
-                    }
-                float grain = ((x * 73 + y * 151) & 15) / 15f * 0.05f;
-                dst[i] = sea[i]
-                    ? Color.Lerp(coast ? new Color(126, 116, 92) : new Color(70, 76, 74), Color.Black, grain)
-                    : coast ? new Color(72, 52, 34) : Color.Lerp(new Color(160, 128, 86), new Color(224, 204, 160), Math.Clamp((n > 0 ? sum / n : 0.5f) * 1.3f - grain, 0, 1));
-            }
-        warMap?.Dispose();
-        warMap = new Texture2D(gd, w, h);
-        warMap.SetData(dst);
-        warMapOf = tex;
-        return warMap;
-    }
 
     /// An order's chapter hall, over everything above the errand bar.
     void ChapterHall(Settlement s, Rectangle a)
@@ -97,6 +50,7 @@ partial class MapScreen
             ui.TextC(ui.Fit(gm.Name.Replace("Grand Master ", "").ToUpperInvariant(), side), bx, face.Bottom + ui.U(12), Style.Text, 1);
         }
 
+        Trophy(new Vector2(bx, a.Y + ui.U(548)), arms);
         var right = new Rectangle(a.Right - side - ui.U(16), a.Y + ui.U(96), side, a.Height - ui.U(166));
         var table = new Rectangle(left + side + ui.U(16), a.Y + ui.U(96), right.X - ui.U(52) - left - side, a.Height - ui.U(256));
         RankMedals(o, def, arms, new Rectangle(a.Right - ui.U(490), a.Y + ui.U(10), ui.U(430), ui.U(76)));
@@ -119,11 +73,31 @@ partial class MapScreen
                 ui.Rect(new Rectangle(x, y, bw, ui.U(1)), Color.Black * 0.35f);
                 ui.Rect(new Rectangle(x, y, ui.U(1), Math.Min(bh, floor - y)), Color.Black * 0.35f);
             }
-        ui.VGrad(new Rectangle(a.X, floor, a.Width, a.Bottom - floor), new Color(62, 44, 30), new Color(28, 20, 16), 3);
-        for (int x = a.X; x < a.Right; x += ui.U(90)) ui.Rect(new Rectangle(x, floor, ui.U(1), a.Bottom - floor), Color.Black * 0.4f);
-        ui.Rect(new Rectangle(a.X, floor, a.Width, ui.U(2)), Color.Black * 0.5f);
+        ui.VGrad(new Rectangle(a.X, floor, a.Width, a.Bottom - floor), new Color(70, 62, 58), new Color(30, 26, 26), 3);
+        // Flagstones running back to the wall, and a runner in the order's colour with a gilt hem.
+        for (int i = -9; i <= 9; i++) ui.Line(new Vector2(a.Center.X + ui.U(62) * i, floor), new Vector2(a.Center.X + ui.U(92) * i, a.Bottom), Color.Black * 0.45f, ui.U(2));
+        foreach (int dy in new[] { 0, 16, 42 }) ui.Rect(new Rectangle(a.X, floor + ui.U(dy), a.Width, ui.U(2)), Color.Black * 0.45f);
+        var rug = new Rectangle(a.Center.X - ui.U(330), floor + ui.U(6), ui.U(660), a.Bottom - floor - ui.U(6));
+        ui.VGrad(rug, Kit.Mul(cloth, 0.62f), Kit.Mul(cloth, 0.3f), 3);
+        foreach (int dy in new[] { 4, 9 }) ui.Rect(new Rectangle(rug.X, rug.Y + ui.U(dy), rug.Width, ui.U(2)), Kit.GiltDark);
+        for (int x = rug.X + ui.U(6); x < rug.Right; x += ui.U(14)) ui.Rect(new Rectangle(x, rug.Y - ui.U(3), ui.U(3), ui.U(3)), Kit.GiltDark);
         ui.VGrad(new Rectangle(a.X, a.Y, a.Width, ui.U(110)), Color.Black * 0.55f, Color.Transparent, 4);
-        foreach (int x in new[] { a.X + ui.U(242), a.Right - ui.U(272) }) Torch(x, a.Y + ui.U(200), cloth);
+        // A roof beam on iron straps, and a stone pillar down each side.
+        foreach (int x in new[] { a.X, a.Right - ui.U(14) })
+        {
+            ui.HGrad(new Rectangle(x, a.Y, ui.U(14), floor - a.Y), new Color(96, 88, 84), new Color(40, 36, 40), 2);
+            for (int y = a.Y + ui.U(40); y < floor; y += ui.U(64)) ui.Rect(new Rectangle(x, y, ui.U(14), ui.U(2)), Color.Black * 0.5f);
+            ui.Rect(new Rectangle(x - ui.U(4), floor - ui.U(10), ui.U(22), ui.U(10)), new Color(78, 70, 68));
+        }
+        int beam = a.Y;
+        ui.VGrad(new Rectangle(a.X, beam, a.Width, ui.U(8)), new Color(104, 70, 42), new Color(48, 30, 20), 2);
+        ui.Rect(new Rectangle(a.X, beam + ui.U(8), a.Width, ui.U(4)), Color.Black * 0.4f);
+        for (int x = a.X + ui.U(40); x < a.Right; x += ui.U(150))
+        {
+            ui.Rect(new Rectangle(x, beam, ui.U(10), ui.U(11)), Kit.Iron);
+            ui.Rect(new Rectangle(x + ui.U(3), beam + ui.U(3), ui.U(4), ui.U(4)), Kit.Rivet);
+        }
+        foreach (int x in new[] { a.X + ui.U(240), a.Right - ui.U(274) }) Torch(x, a.Y + ui.U(190), cloth);
         ui.Vignette(0.45f);
     }
 
@@ -131,13 +105,28 @@ partial class MapScreen
     {
         float t = (Ui.Instant ? 0 : Ui.Now * 9) + x;
         float f = 1 + 0.12f * MathF.Sin(t) + 0.08f * MathF.Sin(t * 2.3f);
-        for (int i = 4; i > 0; i--) ui.Disc(new Vector2(x, y), ui.U(24 * i) * f, Color.Lerp(Kit.Ember, cloth, 0.15f) * 0.03f);
-        ui.Rect(new Rectangle(x - ui.U(3), y + ui.U(8), ui.U(6), ui.U(30)), new Color(70, 48, 30));
-        ui.Rect(new Rectangle(x - ui.U(7), y + ui.U(6), ui.U(14), ui.U(6)), Kit.Rivet);
-        int h = (int)(ui.U(22) * f);
-        ui.Rect(new Rectangle(x - ui.U(6), y + ui.U(6) - h / 2, ui.U(12), h / 2), Kit.Ember);
-        ui.Rect(new Rectangle(x - ui.U(4), y + ui.U(6) - h * 4 / 5, ui.U(8), h * 3 / 5), Kit.Gilt);
-        ui.Rect(new Rectangle(x - ui.U(2), y + ui.U(6) - h, ui.U(4), h / 2), new Color(255, 236, 170));
+        for (int i = 5; i > 0; i--) ui.Disc(new Vector2(x, y), ui.U(28 * i) * f, Color.Lerp(Kit.Ember, cloth, 0.15f) * 0.035f);
+        ui.Rect(new Rectangle(x - ui.U(4), y + ui.U(10), ui.U(8), ui.U(52)), new Color(92, 62, 38));
+        ui.Rect(new Rectangle(x - ui.U(8), y + ui.U(44), ui.U(16), ui.U(5)), Kit.Rivet);
+        ui.Rect(new Rectangle(x - ui.U(10), y + ui.U(6), ui.U(20), ui.U(8)), Kit.Rivet);
+        int h = (int)(ui.U(38) * f), top = y + ui.U(6);
+        ui.Rect(new Rectangle(x - ui.U(9), top - h / 2, ui.U(18), h / 2), Kit.Ember);
+        ui.Rect(new Rectangle(x - ui.U(6), top - h * 4 / 5, ui.U(12), h * 3 / 5), Kit.Gilt);
+        ui.Rect(new Rectangle(x - ui.U(3), top - h, ui.U(6), h / 2), new Color(255, 236, 170));
+    }
+
+    /// Two swords crossed behind the order's shield, hung on the wall.
+    void Trophy(Vector2 at, Heraldry arms)
+    {
+        foreach (int s in new[] { -1, 1 })
+        {
+            var tip = at + new Vector2(s * ui.U(52), -ui.U(34));
+            var hilt = at + new Vector2(-s * ui.U(44), ui.U(29));
+            ui.Line(tip, hilt, new Color(172, 176, 188), ui.U(4));
+            var cross = Vector2.Lerp(hilt, tip, 0.14f);
+            ui.Line(cross + new Vector2(s * ui.U(7), ui.U(11)), cross - new Vector2(s * ui.U(7), ui.U(11)), Kit.Gilt, ui.U(4));
+        }
+        ui.Shield(new Rectangle((int)at.X - ui.U(24), (int)at.Y - ui.U(29), ui.U(48), ui.U(58)), arms);
     }
 
     /// The three ranks as shields; the next one fills a pip a mission, then shows what stands in the way.
@@ -183,8 +172,7 @@ partial class MapScreen
         ui.Rect(Kit.Inset(table, -ui.U(2)), Color.Black * 0.5f);
         ui.Rect(table, new Color(92, 62, 38));
         var map = Kit.Inset(table, ui.U(10));
-        ui.Frame(map, Kit.IronDark, ui.U(2));
-        var job = C.JobFor(o.Id);
+                var job = C.JobFor(o.Id);
         var board = job != null ? new List<Contract> { job } : C.OrderBoard(o.Id);
         missionPick = Math.Clamp(missionPick, 0, Math.Max(0, board.Count - 1));
         var places = board.Select(c => C.PlaceOf(c).Place ?? s.Pos).ToList();
@@ -193,24 +181,23 @@ partial class MapScreen
         var uv = places.Append(s.Pos).Select(p => World.WorldToMinimap(p, terrain.MinimapRange)).ToList();
         var lo = new Vector2(uv.Min(p => p.X), uv.Min(p => p.Y));
         var hi = new Vector2(uv.Max(p => p.X), uv.Max(p => p.Y));
-        var tex = WarMap();
         float aspect = map.Width / (float)map.Height;
         float h = MathF.Max(MathF.Max(hi.Y - lo.Y, (hi.X - lo.X) / aspect) * 1.35f, 0.22f);
         h = MathF.Min(h, MathF.Min(1, 1 / aspect));
         float w = h * aspect;
         var mid = (lo + hi) / 2;
         float u0 = Math.Clamp(mid.X - w / 2, 0, 1 - w), v0 = Math.Clamp(mid.Y - h / 2, 0, 1 - h);
-        var src = new Rectangle((int)(u0 * tex.Width), (int)(v0 * tex.Height), (int)(w * tex.Width), (int)(h * tex.Height));
-        ui.Sb.Draw(tex, map, src, Color.White);
+        ui.Sb.Draw(WarMap(map.Width / ui.U(2), map.Height / ui.U(2), u0, v0, w, h), map, Color.White);
         Point At(Vector2 world)
         {
             var m = World.WorldToMinimap(world, terrain.MinimapRange);
             return new Point(map.X + (int)((m.X - u0) / w * map.Width), map.Y + (int)((m.Y - v0) / h * map.Height));
         }
 
+        ui.Frame(map, Kit.IronDark, ui.U(2));
         // Names only where there is room: the nearest towns first, clear of the pins and of each other.
         var taken = places.Append(s.Pos).Select(At).Select(p => new Rectangle(p.X - ui.U(22), p.Y - ui.U(56), ui.U(44), ui.U(64))).ToList();
-        foreach (var town in C.S.Settlements.Where(t => t.Kind != SettlementKind.Village && t != s).OrderBy(t => Vector2.Distance(t.Pos, s.Pos)))
+        foreach (var town in C.S.Settlements.Where(t => !C.Suspended(o) && t.Kind != SettlementKind.Village && t != s).OrderBy(t => Vector2.Distance(t.Pos, s.Pos)))
         {
             var p = At(town.Pos);
             string label = town.Name.ToUpperInvariant();
@@ -219,8 +206,9 @@ partial class MapScreen
             var room = new Rectangle(p.X - lw / 2 - ui.U(6), p.Y - ui.U(6), lw + ui.U(12), ui.U(24));
             if (taken.Any(room.Intersects)) continue;
             taken.Add(room);
-            ui.Rect(new Rectangle(p.X - ui.U(3), p.Y - ui.U(3), ui.U(6), ui.U(6)), Kit.InkDeep);
-            ui.Ink(label, p.X, p.Y + ui.U(6), Kit.InkDeep, 1, true);
+            TownMark(p);
+            ui.Rect(new Rectangle(p.X - lw / 2 - ui.U(3), p.Y + ui.U(5), lw + ui.U(6), ui.U(11)), new Color(226, 206, 160) * 0.82f);
+            ui.Ink(label, p.X, p.Y + ui.U(7), Kit.InkDeep, 1, true);
         }
 
         var home = At(s.Pos);
@@ -229,6 +217,9 @@ partial class MapScreen
         if (C.Suspended(o))
         {
             ui.Rect(map, new Color(90, 16, 16) * 0.55f);
+            var plate = new Rectangle(map.Center.X - ui.U(120), map.Center.Y - ui.U(84), ui.U(240), ui.U(140));
+            ui.Rect(plate, Kit.IronDark * 0.94f);
+            ui.Frame(plate, Style.Bad, ui.U(2));
             ui.Icon("chain", map.Center.X - ui.U(28), map.Center.Y - ui.U(64), Kit.Parchment, 8);
             ui.TextC("AT WAR", map.Center.X, map.Center.Y + ui.U(8), Kit.Parchment, 4);
             return;
@@ -314,7 +305,8 @@ partial class MapScreen
             ui.Rect(cell, Color.Black * (hot ? 0.15f : 0.35f));
             ui.Frame(cell, takes ? Kit.Gilt : Color.White * 0.08f, ui.U(takes ? 2 : 1));
             var stand = new Rectangle(cell.X + ui.U(2), cell.Y + ui.U(2), ui.U(108), cell.Height - ui.U(4));
-            Figure(t, stand, pal, yours ? Color.White : new Color(44, 40, 54));
+            if (!yours) Backlight(new Vector2(stand.Center.X, stand.Center.Y), stand.Height);
+            Figure(t, stand, pal, yours ? Color.White : LockedTint);
             int x = stand.Right + ui.U(6), y = cell.Y + ui.U(12);
             foreach (var line in ui.Wrap(t.Name.ToUpperInvariant(), cell.Right - x - ui.U(4)).Take(2)) { ui.Text(line, x, y, yours ? Style.Text : Style.Dim, 1); y += ui.U(12); }
             y += ui.U(6);
@@ -333,10 +325,18 @@ partial class MapScreen
         }
     }
 
-    /// A troop's full figure standing on the foot of `box`.
-    void Figure(UnitType t, Rectangle box, int pal, Color tint)
+    static readonly Color LockedTint = new(70, 64, 88);
+
+    /// A cold light behind a troop not yet yours, so the shape reads.
+    void Backlight(Vector2 at, int h)
     {
-        int k = Math.Max(1, (int)(box.Height * Art.Px / 2.3f));
+        for (int i = 12; i > 0; i--) ui.Disc(at, h * 0.037f * i, new Color(150, 160, 200) * 0.014f);
+    }
+
+    /// A troop's full figure standing on the foot of `box`.
+    void Figure(UnitType t, Rectangle box, int pal, Color tint, int scale = 0)
+    {
+        int k = scale > 0 ? scale : Math.Max(1, (int)(box.Height * Art.Px / 2.3f));
         if (Portrait3D.Now is not { On: true } pics) { ui.Portrait(t, box, k, 2.3f, pal); return; }
         if (pics.Get(t, pal) is not { } tex) return;
         var dest = new Rectangle(box.Center.X - tex.Width * k / 2, box.Bottom - (int)(Portrait3D.Top / Art.Px * k), tex.Width * k, tex.Height * k);
@@ -397,11 +397,12 @@ partial class MapScreen
             }
             y += ui.U(38);
             if (C.Suspended(o)) ui.TextC("AT WAR", mid, y, Style.Bad, 1);
-            var row = new Rectangle(col.X + ui.U(4), y + ui.U(14), col.Width - ui.U(8), col.Bottom - ui.U(50) - y - ui.U(14));
-            for (int i = 0; i < 3; i++)
+            int foot = col.Bottom - ui.U(48), fw = col.Width / 2, fh = ui.U(150);
+            foreach (var (i, dx, up) in new[] { (2, 0f, 56), (0, -0.25f, 0), (1, 0.25f, 0) })
             {
-                var box = new Rectangle(row.X + i * row.Width / 3, row.Y, row.Width / 3, Math.Min(row.Height, ui.U(190)));
-                Figure(Troops.Get(def.Troops[i]), box, pal, C.Privilege(o) > i ? Color.White : new Color(44, 40, 54));
+                var box = new Rectangle(mid + (int)(dx * col.Width) - fw / 2, foot - ui.U(up) - fh, fw, fh);
+                if (C.Privilege(o) <= i) Backlight(new Vector2(box.Center.X, box.Center.Y + ui.U(20)), box.Height * 2 / 3);
+                Figure(Troops.Get(def.Troops[i]), box, pal, C.Privilege(o) > i ? Color.White : LockedTint, 2 * ui.S >= 2 ? (int)(2 * ui.S) : 1);
             }
             if (C.SettlementById(o.Chapter) is Settlement hall
                 && ui.Button(new Rectangle(col.X + ui.U(10), col.Bottom - ui.U(38), col.Width - ui.U(20), ui.U(28)), hall.Name.ToUpperInvariant()))
