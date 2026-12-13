@@ -531,14 +531,10 @@ sealed class CreatorScreen
             ui.Shield(new Rectangle(row.X + U(8), row.Center.Y - sh / 2, sh * 5 / 6, sh), Style.Sides[def.Palette]);
             int tx = row.X + U(16) + sh;
             bool on = f == M.Realm && !M.FreeStart;
-            if (Factions.Culture(def.Culture) is { } cul && row.Height >= U(30))
-            {
-                var style = ui.Wrap(cul.Text.ToUpperInvariant(), row.Right - tx - U(6)).Take(row.Height >= U(36) ? 2 : 1).ToList();
-                int ny = row.Center.Y - U(7 + 10 * style.Count) / 2 - U(2);
-                ui.TextFit(def.Name.ToUpperInvariant(), tx, ny, row.Right - tx - U(6), on ? new Color(255, 246, 222) : Style.Text, 1);
-                for (int i = 0; i < style.Count; i++) ui.TextFit(style[i], tx, ny + U(12 + 10 * i), row.Right - tx - U(6), on ? Kit.Parchment : Style.Dim, 1);
-            }
-            else ui.TextFit(def.Name.ToUpperInvariant(), tx, row.Y + (row.Height - U(7)) / 2, row.Right - tx - U(6), on ? new Color(255, 246, 222) : Style.Text, 1);
+            // The name alone: what the people are like is told beside the list.
+            string name = def.Name.ToUpperInvariant();
+            int big = ui.TW(name, 2) <= row.Right - tx - U(6) ? 2 : 1;
+            ui.TextFit(name, tx, row.Y + (row.Height - U(7 * big)) / 2, row.Right - tx - U(6), on ? new Color(255, 246, 222) : Style.Text, big);
             y += rowH;
         }
         var d = Factions.All[show];
@@ -560,14 +556,12 @@ sealed class CreatorScreen
             { ui.TextC(line, pane.Center.X, py, Kit.Parchment * 0.8f, 1); py += U(10); }
         }
         py += U(8);
-        foreach (var line in ui.Wrap("YOUR HOMELAND: YOU START AT ITS CAPITAL, SWORN TO NO ONE. ITS LORDS AND VILLAGES FAVOUR YOU.", pane.Width - U(20)))
-        { ui.TextC(line, pane.Center.X, py, Style.Dim, 1); py += U(10); }
         py += U(8);
         // Its soldiers at their prime: foot, bow and horse.
         string[] roles = { "infantry", "archers", "horse" };
         var ties = Factions.Relations.Where(x => x.A == d.Name || x.B == d.Name).OrderByDescending(x => x.War).ToList();
         int ps = Math.Min((pane.Width - U(40)) / 3, U(82));
-        int availH = pane.Bottom - py - U(24) - (ties.Count == 0 ? U(20) : U(26) + ties.Count * U(10));
+        int availH = pane.Bottom - py - U(24) - (ties.Count == 0 ? U(20) : U(36) + ties.Count * U(10));
         if (availH < ps) ps = Math.Max(U(48), availH);
         if (ps < U(30)) return;
         float pk = ps / (float)U(44) * ui.S;
@@ -579,10 +573,11 @@ sealed class CreatorScreen
             ui.VGrad(pr, Kit.Mul(Style.Sides[d.Palette].Cloth, 0.5f), Kit.IronDark, 2);
             ui.Portrait(troop, pr, pk, palette: d.Palette);
             ui.Frame(pr, Color.Black * 0.6f, U(1));
-            ui.TextFitC(troop.Name.ToUpperInvariant(), pr.Center.X, pr.Bottom + U(5), ps + U(4), Style.Dim, 1);
+            var words = ui.Wrap(troop.Name.ToUpperInvariant(), ps + U(8));
+            for (int i = 0; i < Math.Min(2, words.Count); i++) ui.TextFitC(words[i], pr.Center.X, pr.Bottom + U(5 + 10 * i), ps + U(8), Style.Dim, 1);
         }
         // Its wars and truces: what you inherit by starting here.
-        int ty = py + ps + U(20), tx0 = pane.X + U(14), tw0 = pane.Width - U(28);
+        int ty = py + ps + U(30), tx0 = pane.X + U(14), tw0 = pane.Width - U(28);
         ui.Divider(tx0, ty, tw0, Kit.Gilt * 0.45f); ty += U(8);
         if (ties.Count == 0) { ui.TextC("AT PEACE WITH EVERY REALM", pane.Center.X, ty, Style.Dim, 1); return; }
         int rowStep = ties.Count > 4 ? U(10) : U(11);
@@ -594,23 +589,6 @@ sealed class CreatorScreen
             ui.TextFit(other + (t.War ? "" : $", {t.TruceDays:0} DAYS"), tx0 + U(56), ty, tw0 - U(56), t.War ? Style.Text : Style.Dim, 1);
             ty += rowStep;
         }
-    }
-
-    /// What a row in the list says under the name: a road in its own words; a birth or past its perk and its own rules,
-    /// each whole, as many as `max` lines hold.
-    List<string> RowLines(OriginDef o, int width, int max)
-    {
-        if (Origins.Roads.Contains(o)) return ui.Wrap(o.Text.ToUpperInvariant(), width).Take(max).ToList();
-        var says = new List<string>();
-        if (Skills.Perk(o.Perk) is PerkDef p) says.Add("PERK: " + p.Name.ToUpperInvariant());
-        says.AddRange(o.Gifts.Where(g => Origins.GiftText.ContainsKey(g.Key)).Select(g => Origins.GiftText[g.Key](g.Value)));
-        var lines = new List<string>();
-        foreach (var say in says)
-        {
-            var wrapped = ui.Wrap(say, width);
-            if (lines.Count + wrapped.Count <= max) lines.AddRange(wrapped);
-        }
-        return lines;
     }
 
     /// A list of origins on the left, the one under the mouse (or chosen) told in full on the right with what it gives.
@@ -641,12 +619,8 @@ sealed class CreatorScreen
                 ui.Icon(boon.Effect.Icon, (int)seal.X - U(7), (int)seal.Y - U(7), boon.Days <= 0 ? Kit.Gilt : new Color(178, 188, 203), 2);
                 right = row.Right - U(34);
             }
-            bool two = row.Height >= U(26);
-            int sc = two ? nameScale : 1;
-            var subs = RowLines(o, right - tx, row.Height >= U(64) ? 3 : 1);
-            int nameY = two ? row.Y + (row.Height - U(7 * sc + 7 + 10 * subs.Count)) / 2 : row.Y + (row.Height - U(7)) / 2;
-            ui.TextFit(o.Name.ToUpperInvariant(), tx, nameY, right - tx, on ? new Color(255, 246, 222) : Style.Text, sc);
-            if (two) for (int i = 0; i < subs.Count; i++) ui.TextFit(subs[i], tx, nameY + U(7 * sc + 7 + 10 * i), right - tx, on ? Kit.Parchment : Style.Dim, 1);
+            int sc = row.Height >= U(26) ? nameScale : 1;
+            ui.TextFit(o.Name.ToUpperInvariant(), tx, row.Y + (row.Height - U(7 * sc)) / 2, right - tx, on ? new Color(255, 246, 222) : Style.Text, sc);
             y += rowH;
         }
         Detail(new Rectangle(r.X + listW + U(12), r.Y + U(14), r.Width - listW - U(12), r.Height - U(14)), show, show.Id == chosen);
