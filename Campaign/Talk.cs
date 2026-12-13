@@ -163,8 +163,9 @@ public sealed partial class Campaign
         bool war = Captain.Contract >= 0 && FactionsAtWar(ch.Faction, Captain.Contract);
         var fits = TalkLines.All.Where(l => l.Topic == topic && (l.Mood == "" || l.Mood == mood) && (l.Temper == "" || ch.Traits.Contains(l.Temper))
             && (l.Outcome == "" || l.Outcome == outcome) && (!l.War || war)).ToList();
-        // The most fitting lines first: those naming his temper, his mood or the war.
-        int Score(TalkLine l) => (l.Temper != "" ? 2 : 0) + (l.Mood != "" ? 1 : 0) + (l.War ? 2 : 0);
+        // The most fitting lines first: those naming his mood or the war. A line for one of his tempers ranks with the
+        // plain one, so a lord is heard both as his people and as himself, turn and turn about.
+        int Score(TalkLine l) => (l.Mood != "" ? 1 : 0) + (l.War ? 2 : 0);
         if (fits.Count == 0) return "";
         int best = fits.Max(Score);
         var top = fits.Where(l => Score(l) == best).ToList();
