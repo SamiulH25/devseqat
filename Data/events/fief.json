@@ -1,45 +1,435 @@
 {
-  // Your fiefs (F6): letters from your reeves with the week, and what you find when you ride in.
   "events": [
     {
-      "id": "fief_unrest", "moments": ["week", "town", "village", "castle"], "cast": { "settlement": { "where": ["fief", "unrest>=50", "!kind:Village"] } }, "cooldown": 30, "scene": "town",
+      "id": "fief_unrest",
+      "moments": [
+        "week",
+        "town",
+        "village",
+        "castle"
+      ],
+      "cast": {
+        "settlement": {
+          "where": [
+            "fief",
+            "unrest>=50",
+            "!kind:Village"
+          ]
+        }
+      },
+      "cooldown": 30,
+      "scene": "town",
       "title": "Grumbling in {settlement}",
-      "text": "Your reeve writes from {settlement}. The people are muttering about your taxes and your absence. Someone has painted something rude on the church door.",
+      "text": {
+        "brevon": "Begging your pardon, my lord, but folk are muttering about the taxes, and there's something rude painted on the church.",
+        "vespra": "Captain, I must report discontent regarding taxation and your absence. The church door has been defaced.",
+        "skar": "People are angry. Taxes. You're never here. Rude words on the church.",
+        "qadir": "Captain, the people murmur at the taxes and your absence, and the church door has been painted.",
+        "naryn": "Folk are restless, Captain. Taxes, and you never ride by.",
+        "brinemere": "Captain, they're grumbling: taxes high, lord absent, church door ruined.",
+        "tarn": "Captain, the people complain of taxes and of your absence. The church is defaced."
+      },
       "choices": [
-        { "label": "Lower the taxes for a season", "outcome": { "text": "The muttering stops. So does some of your income.", "do": ["unrest:-20", "prosperity:-3"] } },
-        { "label": "Hang the ringleaders", "outcome": { "text": "Fear works, for a while.", "do": ["unrest:-10", "renown:-2", "prosperity:-5"] } },
-        { "label": "Ride in and hear their grievances", "check": { "skill": "Stewardship", "against": 35 }, "hint": "A lord who listens and then does nothing has made things worse.",
-          "pass": { "text": "Most of their complaints are fair, and you fix the ones you can. They cheer you out of the gate.", "do": ["unrest:-30", "renown:2"] },
-          "fail": { "text": "You listen all day and promise too much. They know it.", "do": ["unrest:5"] } }
-      ]
+        {
+          "label": "Lower the taxes",
+          "outcome": {
+            "text": {
+              "brevon": "That'll quiet them, my lord. Your purse will feel it.",
+              "vespra": "The complaints will cease, as will some revenue.",
+              "skar": "They'll shut up. Less coin.",
+              "qadir": "They will bless you. Your income will be smaller.",
+              "naryn": "That'll settle 'em.",
+              "brinemere": "Happy people, thinner purse.",
+              "tarn": "God will bless it, though the chest is lighter."
+            },
+            "do": [
+              "unrest:-20",
+              "prosperity:-3"
+            ]
+          },
+          "say": {
+            "brevon": "Ease the taxes for a season.",
+            "vespra": "Reduce the levy for one season.",
+            "skar": "Lower it. One season.",
+            "qadir": "Let them pay less this season.",
+            "naryn": "Go easy on them a season.",
+            "brinemere": "Cut it. For now.",
+            "tarn": "Lighten their load for a season."
+          }
+        },
+        {
+          "label": "Hang the ringleaders",
+          "outcome": {
+            "text": {
+              "brevon": "It'll be done, my lord. They'll be quiet. For a while.",
+              "vespra": "It shall be done. Order will return, temporarily.",
+              "skar": "Done. Quiet for now.",
+              "qadir": "As you command. The quiet will not last.",
+              "naryn": "They're quiet. Ears back, though.",
+              "brinemere": "Quiet bought on credit.",
+              "tarn": "It is done. May God judge it."
+            },
+            "do": [
+              "unrest:-10",
+              "renown:-2",
+              "prosperity:-5"
+            ]
+          },
+          "say": {
+            "brevon": "Find who started it and hang them.",
+            "vespra": "The instigators are to be hanged.",
+            "skar": "Hang them.",
+            "qadir": "Those who stirred it must answer with their lives.",
+            "naryn": "String up the loudest.",
+            "brinemere": "Hang the loud ones.",
+            "tarn": "Let the ringleaders hang."
+          }
+        },
+        {
+          "label": "Hear their grievances",
+          "check": {
+            "skill": "Stewardship",
+            "against": 35
+          },
+          "hint": "A lord who listens and then does nothing has made things worse.",
+          "pass": {
+            "text": {
+              "brevon": "They cheered you out the gate, my lord.",
+              "vespra": "The people are entirely satisfied, Captain.",
+              "skar": "They're happy.",
+              "qadir": "They bless you, Captain.",
+              "naryn": "Cheered you all the way out.",
+              "brinemere": "Cheers, and it barely cost.",
+              "tarn": "They give thanks to God for you."
+            },
+            "do": [
+              "unrest:-30",
+              "renown:2"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "You promised a deal, my lord, and they know you can't keep it.",
+              "vespra": "I fear more was promised than can be delivered.",
+              "skar": "Too many promises. They know.",
+              "qadir": "They hear sweet words, Captain, and doubt them.",
+              "naryn": "All wind, they say.",
+              "brinemere": "Oversold, Captain. They noticed.",
+              "tarn": "They do not believe you."
+            },
+            "do": [
+              "unrest:5"
+            ]
+          },
+          "say": {
+            "brevon": "I'll ride in and hear them myself.",
+            "vespra": "I shall attend and hear their complaints.",
+            "skar": "I'll listen to them.",
+            "qadir": "I will come and hear them.",
+            "naryn": "I'll ride in and listen.",
+            "brinemere": "Let me hear the customers.",
+            "tarn": "I will hear them justly."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "Your reeve"
     },
     {
-      "id": "famine", "moments": ["week"], "cast": { "settlement": { "where": ["fief", "prosperity<30"] } }, "cooldown": 45, "heavy": true, "scene": "village",
+      "id": "famine",
+      "moments": [
+        "week"
+      ],
+      "cast": {
+        "settlement": {
+          "where": [
+            "fief",
+            "prosperity<30"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "heavy": true,
+      "scene": "village",
       "title": "Hunger in {settlement}",
-      "text": "The harvest failed in {settlement}. The children are thin, and the old are dying in their beds. The reeve begs for grain.",
+      "text": {
+        "brevon": "The harvest's failed, my lord. The little ones are thin. Please, have you any grain?",
+        "vespra": "Captain, the harvest has failed. The people require grain urgently.",
+        "skar": "No harvest. Kids starving. Need grain.",
+        "qadir": "Captain, the harvest is lost. The children are thin and the old are failing. We ask for grain.",
+        "naryn": "No crop, Captain. Young ones are all bone. Grain?",
+        "brinemere": "Captain, I'd not haggle over this. They're starving.",
+        "tarn": "Captain, God has withheld the harvest. We beg bread."
+      },
       "choices": [
-        { "label": "Buy grain for them", "cost": ["gold:200"], "outcome": { "text": "Carts of grain go up the road. Nobody in {settlement} will forget whose carts they were.", "do": ["prosperity:12", "unrest:-15", "renown:3"] } },
-        { "label": "Send food from the company's wagons", "cost": ["food:6"], "outcome": { "text": "The company tightens its belt. The village eats.", "do": ["prosperity:6", "unrest:-10", "cohesion:-1"] } },
-        { "label": "They will manage", "outcome": { "text": "Some of them do.", "do": ["prosperity:-5", "unrest:10"] } }
-      ]
+        {
+          "label": "Buy grain",
+          "cost": [
+            "gold:200"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "God bless you, my lord. They'll never forget whose carts.",
+              "vespra": "Your generosity will be long remembered.",
+              "skar": "They'll remember.",
+              "qadir": "May you be blessed. They will know whose carts came.",
+              "naryn": "Sky bless you. They'll tell it for years.",
+              "brinemere": "Money well spent, and they know it.",
+              "tarn": "God reward you."
+            },
+            "do": [
+              "prosperity:12",
+              "unrest:-15",
+              "renown:3"
+            ]
+          },
+          "say": {
+            "brevon": "Buy what they need. I'll pay.",
+            "vespra": "I will purchase grain for them.",
+            "skar": "Buy grain. Here.",
+            "qadir": "They shall have grain. I will pay.",
+            "naryn": "Here. Fill their bins.",
+            "brinemere": "Buy it. Don't haggle.",
+            "tarn": "Buy them grain, at my cost."
+          }
+        },
+        {
+          "label": "Send food from the wagons",
+          "cost": [
+            "food:6"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "They'll eat, my lord. Your men less.",
+              "vespra": "The village is fed. The company will economise.",
+              "skar": "They eat. We don't.",
+              "qadir": "They will eat, and your people will go a little hungry.",
+              "naryn": "Fed. Your lads are pulling belts.",
+              "brinemere": "Fed. Your men will mention it.",
+              "tarn": "It is shared. God sees it."
+            },
+            "do": [
+              "prosperity:6",
+              "unrest:-10",
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "Take it from our wagons.",
+            "vespra": "Provide it from the company stores.",
+            "skar": "Our food. Take it.",
+            "qadir": "We will share what we carry.",
+            "naryn": "Unload our bags.",
+            "brinemere": "Out of our stores. Lads can tighten belts.",
+            "tarn": "Take from our bread."
+          }
+        },
+        {
+          "label": "They will manage",
+          "outcome": {
+            "text": {
+              "brevon": "Some of us will, my lord.",
+              "vespra": "Some will survive, Captain.",
+              "skar": "Some.",
+              "qadir": "Some, Captain. Not all.",
+              "naryn": "Some will. Some won't.",
+              "brinemere": "The cheap answer, and they'll pay for it.",
+              "tarn": "God help us."
+            },
+            "do": [
+              "prosperity:-5",
+              "unrest:10"
+            ]
+          },
+          "say": {
+            "brevon": "I've nothing to spare.",
+            "vespra": "I am unable to assist.",
+            "skar": "Can't.",
+            "qadir": "I am sorry. I cannot.",
+            "naryn": "Nothing to give.",
+            "brinemere": "I can't afford it.",
+            "tarn": "I have nothing to give."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "Your reeve"
     },
     {
-      "id": "fief_rich", "moments": ["week"], "cast": { "settlement": { "where": ["fief", "prosperity>=80"] } }, "cooldown": 60, "scene": "town",
-      "title": "A Good Year in {settlement}",
-      "text": "The merchants of {settlement} have had their best year in a generation. They want to put up a market cross with your arms carved on it, if you will pay for half.",
+      "id": "fief_rich",
+      "moments": [
+        "week"
+      ],
+      "cast": {
+        "settlement": {
+          "where": [
+            "fief",
+            "prosperity>=80"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "town",
+      "title": "A Good Year",
+      "text": {
+        "brevon": "Best year in a generation, my lord! We'd like a market cross with your arms on it, if you'd pay half.",
+        "vespra": "Captain, trade has been excellent. We propose a market cross bearing your arms, at shared cost.",
+        "skar": "Good year. Want a cross. Your arms. You pay half.",
+        "qadir": "Captain, Providence has been kind. We would raise a cross with your arms, if you will share the cost.",
+        "naryn": "Fat year, Captain. A cross with your brand on it? Half each.",
+        "brinemere": "Captain! Record profits! A market cross, your arms, fifty-fifty?",
+        "tarn": "Grey Light be praised for the year. A cross with your arms, if you bear half."
+      },
       "choices": [
-        { "label": "Pay your half", "cost": ["gold:150"], "outcome": { "text": "Your arms in stone in the middle of the square.", "do": ["renown:5", "unrest:-5", "prosperity:3"] } },
-        { "label": "Tax the good year instead", "outcome": { "text": "Coin in the chest, and a few sour looks.", "do": ["gold:180", "unrest:8"] } }
-      ]
+        {
+          "label": "Pay your half",
+          "cost": [
+            "gold:150"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Right in the middle of the square, my lord!",
+              "vespra": "It shall stand at the centre of the square.",
+              "skar": "Good. Middle of the square.",
+              "qadir": "It will stand in the heart of the town.",
+              "naryn": "Right in the middle. Fine sight.",
+              "brinemere": "Prime position. Excellent exposure.",
+              "tarn": "May it stand long."
+            },
+            "do": [
+              "renown:5",
+              "unrest:-5",
+              "prosperity:3"
+            ]
+          },
+          "say": {
+            "brevon": "Here's my half. Make it a good one.",
+            "vespra": "I will contribute my share.",
+            "skar": "Here.",
+            "qadir": "It would honour me. Here is my half.",
+            "naryn": "Carve it proud.",
+            "brinemere": "Fine. I want my arms big.",
+            "tarn": "Here is my share."
+          }
+        },
+        {
+          "label": "Tax the good year",
+          "outcome": {
+            "text": {
+              "brevon": "...As you say, my lord.",
+              "vespra": "As you wish, Captain. There is some displeasure.",
+              "skar": "Figures.",
+              "qadir": "It is your right, though they will frown.",
+              "naryn": "Sour faces all round.",
+              "brinemere": "Lost a customer's goodwill. Coin's good though.",
+              "tarn": "It is yours to claim."
+            },
+            "do": [
+              "gold:180",
+              "unrest:8"
+            ]
+          },
+          "say": {
+            "brevon": "A good year means a good tax.",
+            "vespra": "I shall levy the surplus instead.",
+            "skar": "No cross. Tax.",
+            "qadir": "The town can spare something for its lord.",
+            "naryn": "I'll take my share in coin.",
+            "brinemere": "I prefer my arms on coins.",
+            "tarn": "Render a share of your increase."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "A merchant of the town"
     },
     {
-      "id": "fief_bandits", "moments": ["week"], "cast": { "settlement": { "where": ["fief"] }, "band": { "where": ["near"] } }, "cooldown": 45, "scene": "burning",
-      "title": "The {band} Near {settlement}",
-      "text": "The {band} have been raiding round {settlement}. Your reeve wants to know what his lord means to do about it.",
+      "id": "fief_bandits",
+      "moments": [
+        "week"
+      ],
+      "cast": {
+        "settlement": {
+          "where": [
+            "fief"
+          ]
+        },
+        "band": {
+          "where": [
+            "near"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "burning",
+      "title": "The {band}",
+      "text": {
+        "brevon": "The {band} are raiding round us, my lord. What will you do about it?",
+        "vespra": "Captain, the {band} are active near the town. What measures do you propose?",
+        "skar": "{band}. Raiding. What are you doing.",
+        "qadir": "Captain, the {band} trouble us. What would you have us do?",
+        "naryn": "{band} are picking at our herds, Captain. What now?",
+        "brinemere": "Captain, the {band} are bad for business. Your plan?",
+        "tarn": "Captain, the {band} prey on us. What will our lord do?"
+      },
       "choices": [
-        { "label": "Post a price on their heads", "outcome": { "text": "The bounty goes up on the church door.", "do": ["bounty", "unrest:-5"] } },
-        { "label": "Tell the reeve to raise the militia", "outcome": { "text": "Farmers with spears. Better than nothing.", "do": ["unrest:5", "prosperity:-2"] } }
-      ]
+        {
+          "label": "Post a bounty",
+          "outcome": {
+            "text": {
+              "brevon": "It's on the church door, my lord.",
+              "vespra": "The notice is posted.",
+              "skar": "Up.",
+              "qadir": "It is posted, Captain.",
+              "naryn": "Nailed up.",
+              "brinemere": "Up. Let's see who bites.",
+              "tarn": "It is posted on the church door."
+            },
+            "do": [
+              "bounty",
+              "unrest:-5"
+            ]
+          },
+          "say": {
+            "brevon": "Put a price on their heads.",
+            "vespra": "Post a reward.",
+            "skar": "Bounty.",
+            "qadir": "Offer a reward for them.",
+            "naryn": "Price on their heads.",
+            "brinemere": "Post a price. Modest one.",
+            "tarn": "Set a bounty."
+          }
+        },
+        {
+          "label": "Raise the militia",
+          "outcome": {
+            "text": {
+              "brevon": "Farmers with spears, my lord. Better than nothing.",
+              "vespra": "They will be mustered, for what that is worth.",
+              "skar": "Fine.",
+              "qadir": "We will try, Captain.",
+              "naryn": "They'll stand, after a fashion.",
+              "brinemere": "You get what you pay for.",
+              "tarn": "God strengthen them."
+            },
+            "do": [
+              "unrest:5",
+              "prosperity:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Raise your own militia.",
+            "vespra": "Muster the militia.",
+            "skar": "Arm your men.",
+            "qadir": "Let your people stand together.",
+            "naryn": "Get your lads on their feet.",
+            "brinemere": "Raise your militia. Cheaper.",
+            "tarn": "Let the townsfolk take up arms."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "Your reeve"
     }
   ]
 }

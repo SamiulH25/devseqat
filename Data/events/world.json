@@ -1,64 +1,557 @@
 {
-  // Events the world raises (docs/pre-demo/EVENTS.md): the code calls them by id (Campaign.CodeRaised) and fills their cast.
-  // Format and the condition and effect words: Campaign/Events.cs, EventConditions.cs, EventVerbs.cs.
   "events": [
     {
-      "id": "start_road", "scene": "camp", "once": true, "title": "The Road You Came By",
-      "text": "The company is new. You are not. Before anyone handed you a captain's staff, you had already made a name for yourself somewhere. How?",
+      "id": "start_road",
+      "scene": "camp",
+      "once": true,
+      "title": "The Road You Came By",
+      "text": {
+        "brevon": "You weren't born holding that staff, sir. The lads are wondering. How did you make your name?",
+        "vespra": "Captain, the men are curious. Before your appointment, in what manner did you distinguish yourself?",
+        "skar": "Before this. What were you.",
+        "qadir": "Captain, you were someone before you led us. How did you earn your name?",
+        "naryn": "How'd you make your name, Captain, before you had a herd?",
+        "brinemere": "Captain, what did you do before this? Something that paid, I hope.",
+        "tarn": "Captain, how did you come to be known, before you led us?"
+      },
       "choices": [
-        { "label": "With sword and shield, in the front rank", "outcome": { "text": "Twenty years of shield walls. Your arm still knows where the next blow will come from.", "do": ["road_sword"] } },
-        { "label": "With the lance, from the saddle", "outcome": { "text": "You learned to ride before you could read, and to charge before you could shave.", "do": ["road_lance"] } },
-        { "label": "With the bow, from behind the stakes", "outcome": { "text": "You held the line at a hundred paces. Plenty of knights who laughed at archers are lying under the grass now.", "do": ["road_bow"] } }
-      ]
+        {
+          "label": "With sword and shield",
+          "outcome": {
+            "text": {
+              "brevon": "Twenty years of shield walls, sir? Your arm still knows.",
+              "vespra": "I might have guessed. It shows in your guard.",
+              "skar": "Good. Shows.",
+              "qadir": "It is in how you stand, Captain.",
+              "naryn": "Ha. Solid as a post.",
+              "brinemere": "That'll explain the shoulders.",
+              "tarn": "May your shield hold still."
+            },
+            "do": [
+              "road_sword"
+            ]
+          },
+          "say": {
+            "brevon": "Front rank. Sword and shield.",
+            "vespra": "I served with sword and shield in the foremost rank.",
+            "skar": "Shield wall.",
+            "qadir": "I stood at the front, with sword and shield.",
+            "naryn": "Sword and shield, up front.",
+            "brinemere": "Front rank. Steady pay.",
+            "tarn": "I stood in the front rank with sword and shield."
+          }
+        },
+        {
+          "label": "With the lance",
+          "outcome": {
+            "text": {
+              "brevon": "Riding before you could read, I'll bet.",
+              "vespra": "That accounts for your seat, Captain.",
+              "skar": "Rider. Huh.",
+              "qadir": "A horseman! May your mounts be swift.",
+              "naryn": "Now that's a captain!",
+              "brinemere": "Lancer. Fancy.",
+              "tarn": "God kept you in the saddle."
+            },
+            "do": [
+              "road_lance"
+            ]
+          },
+          "say": {
+            "brevon": "From the saddle, with a lance.",
+            "vespra": "I rode with the lance.",
+            "skar": "Lance. Horse.",
+            "qadir": "On horseback, with the lance.",
+            "naryn": "Horse and lance. What else?",
+            "brinemere": "Lance. The horse cost more than me.",
+            "tarn": "I rode with the lance."
+          }
+        },
+        {
+          "label": "With the bow",
+          "outcome": {
+            "text": {
+              "brevon": "Plenty of knights who laughed at archers are under the grass now.",
+              "vespra": "A most effective calling, Captain.",
+              "skar": "Good eye, then.",
+              "qadir": "A patient art, Captain.",
+              "naryn": "Sharp eyes. Good.",
+              "brinemere": "Low cost, high return.",
+              "tarn": "God steadied your hand."
+            },
+            "do": [
+              "road_bow"
+            ]
+          },
+          "say": {
+            "brevon": "Behind the stakes, with a bow.",
+            "vespra": "I served as an archer.",
+            "skar": "Bow.",
+            "qadir": "With the bow, behind the stakes.",
+            "naryn": "Bow, behind the stakes.",
+            "brinemere": "Bow. Cheap arrows, dear knights.",
+            "tarn": "With the bow, from behind the stakes."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "brigand_king", "scene": "burning", "heavy": true, "cast": { "band": {}, "lord": {} },
+      "id": "brigand_king",
+      "scene": "burning",
+      "heavy": true,
+      "cast": {
+        "band": {},
+        "lord": {}
+      },
       "title": "A Brigand King",
-      "text": "{lord} has gathered the outlaw bands of the country into one host and calls himself their king. Villages pay him or burn.",
+      "text": {
+        "brevon": "{lord} has all the outlaws under him now, sir, and calls himself king. We pay him or we burn.",
+        "vespra": "Captain, {lord} has united the bandits and styles himself their king. Villages pay or are razed.",
+        "skar": "{lord}. Calls himself bandit king. We pay or burn.",
+        "qadir": "Captain, {lord} has gathered the outlaws and names himself king. We pay, or our roofs burn.",
+        "naryn": "{lord}'s rounded up every raider and calls himself chief. Pay or burn, he says.",
+        "brinemere": "{lord}'s made himself king of the thieves. Terms: pay or burn. No discounts.",
+        "tarn": "Grey Light help us, Captain. {lord} calls himself king of the outlaws. We pay, or burn."
+      },
       "choices": [
-        { "label": "Swear before the company to bring him down", "outcome": { "text": "The men cheer the oath. Every reeve between here and the hills will know your name by the end of the week.", "do": ["bounty", "renown:3"] } },
-        { "label": "Keep out of his way", "outcome": { "text": "There are easier ways to earn a living. The villages will have to look after themselves.", "do": ["renown:-1"] } }
-      ]
+        {
+          "label": "Swear to bring him down",
+          "outcome": {
+            "text": {
+              "brevon": "Bless you, sir! Every reeve from here to the hills will hear it.",
+              "vespra": "Your undertaking will be widely reported, Captain.",
+              "skar": "Good. Word'll spread.",
+              "qadir": "May you be preserved. All the villages will speak your name.",
+              "naryn": "The whole country'll know it by the week's end.",
+              "brinemere": "I'm telling everyone. It's free.",
+              "tarn": "God go with you. All shall hear."
+            },
+            "do": [
+              "bounty",
+              "renown:3"
+            ]
+          },
+          "say": {
+            "brevon": "Hear me, all of you. I'll bring him down.",
+            "vespra": "I swear before my company to end him.",
+            "skar": "I'll kill him. Heard.",
+            "qadir": "Before my people and yours, I swear to end this.",
+            "naryn": "Sky hear me, I'll ride him down.",
+            "brinemere": "His reign's a bad bargain. I'll end it. You have my word.",
+            "tarn": "I swear before God, I will bring him down."
+          }
+        },
+        {
+          "label": "Keep out of his way",
+          "outcome": {
+            "text": {
+              "brevon": "No. Then we'll look after ourselves, sir.",
+              "vespra": "Very well. We shall manage as we can.",
+              "skar": "Right.",
+              "qadir": "I understand. We will manage.",
+              "naryn": "Ride on, then.",
+              "brinemere": "Course not. Who would, for free?",
+              "tarn": "God help us, then."
+            },
+            "do": [
+              "renown:-1"
+            ]
+          },
+          "say": {
+            "brevon": "This isn't my fight. I'm sorry.",
+            "vespra": "I regret that it is not within my commission.",
+            "skar": "Not my fight.",
+            "qadir": "I am sorry. I cannot take this up.",
+            "naryn": "Not my grass to guard.",
+            "brinemere": "No pay in it. Sorry.",
+            "tarn": "I cannot. Forgive me."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "A village reeve"
     },
     {
-      "id": "pretender", "scene": "burning", "heavy": true, "cast": { "settlement": {}, "band": {}, "lord": {} },
+      "id": "pretender",
+      "scene": "burning",
+      "heavy": true,
+      "cast": {
+        "settlement": {},
+        "band": {},
+        "lord": {}
+      },
       "title": "A Pretender in {settlement}",
-      "text": "{lord} says {settlement} was his grandfather's, and the rebels in the hills have given him a banner. Half the town wants to believe him.",
+      "text": {
+        "brevon": "Sir, {lord} says {settlement} was his granddad's, and the hill rebels gave him a banner. Half the town wants to believe it.",
+        "vespra": "Captain, {lord} asserts a hereditary claim to {settlement}. The rebels support him, and the town is divided.",
+        "skar": "{lord} says {settlement}'s his. Rebels back him. Half the town buys it.",
+        "qadir": "Captain, {lord} claims {settlement} as his grandfather's. Many there are ready to believe him.",
+        "naryn": "{lord}'s claiming {settlement}, Captain. Rebels at his back.",
+        "brinemere": "Captain, {lord} says {settlement}'s an heirloom. Half the town's buying.",
+        "tarn": "Captain, {lord} claims {settlement} by blood. The town wavers."
+      },
       "choices": [
-        { "label": "Ride against him at once", "outcome": { "text": "You put a price on his head and turn the column round.", "do": ["bounty"] } },
-        { "label": "Offer him gold to go away", "cost": ["gold:300"], "outcome": { "text": "He weighs the purse and then his chances. The purse is heavier.", "do": ["disband", "unrest:-15"] } },
-        { "label": "Talk to the townsfolk before he can", "check": { "skill": "Charm", "against": 35 }, "hint": "A captain who comes to talk and fails looks weak.",
-          "pass": { "text": "You stand in the market and answer every question they put to you. By evening the pretender's banner hangs alone.", "do": ["unrest:-25", "renown:2"] },
-          "fail": { "text": "They hear you out and then go home to argue about it. More of them argue for him.", "do": ["unrest:10"] } }
-      ]
+        {
+          "label": "Ride against him",
+          "outcome": {
+            "text": {
+              "brevon": "Turning now, sir. There's a price on his head.",
+              "vespra": "The column is turning, and a reward is posted.",
+              "skar": "Done.",
+              "qadir": "It is done, Captain.",
+              "naryn": "Riding.",
+              "brinemere": "Price is up. Cheap, too.",
+              "tarn": "God go with us."
+            },
+            "do": [
+              "bounty"
+            ]
+          },
+          "say": {
+            "brevon": "Turn the column. I want him.",
+            "vespra": "Turn the column about. There is to be a price on him.",
+            "skar": "Turn round. Get him.",
+            "qadir": "We turn back, and we find him.",
+            "naryn": "Turn the herd. We ride him down.",
+            "brinemere": "Put a price on him. Turn round.",
+            "tarn": "We turn back. He must be stopped."
+          }
+        },
+        {
+          "label": "Offer him gold to go",
+          "cost": [
+            "gold:300"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "He weighed it up, sir, and took it.",
+              "vespra": "He has accepted and departed.",
+              "skar": "Took it. Gone.",
+              "qadir": "He weighed gold against war, and chose gold.",
+              "naryn": "He took it and rode.",
+              "brinemere": "Sold! He took it.",
+              "tarn": "He has taken it and gone."
+            },
+            "do": [
+              "disband",
+              "unrest:-15"
+            ]
+          },
+          "say": {
+            "brevon": "Take him this. Tell him to leave.",
+            "vespra": "Offer him this sum to withdraw.",
+            "skar": "Gold. Tell him go.",
+            "qadir": "Carry him this, and ask him to go in peace.",
+            "naryn": "Give him this and point him away.",
+            "brinemere": "Buy him off.",
+            "tarn": "Give him this, and let him depart."
+          }
+        },
+        {
+          "label": "Talk to the townsfolk",
+          "check": {
+            "skill": "Charm",
+            "against": 35
+          },
+          "hint": "A captain who comes to talk and fails looks weak.",
+          "pass": {
+            "text": {
+              "brevon": "His banner's hanging by itself this evening, sir.",
+              "vespra": "The claimant finds himself without support, Captain.",
+              "skar": "They're done with him.",
+              "qadir": "They have heard you, Captain. He stands alone.",
+              "naryn": "They're yours. He's got nobody.",
+              "brinemere": "You outsold him.",
+              "tarn": "They have chosen truly."
+            },
+            "do": [
+              "unrest:-25",
+              "renown:2"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "They've gone home to argue, sir, and more of them are for him.",
+              "vespra": "The effect, I regret, has favoured him.",
+              "skar": "Made it worse.",
+              "qadir": "I am sorry, Captain. More lean to him now.",
+              "naryn": "They're drifting his way.",
+              "brinemere": "Bad pitch. He's up.",
+              "tarn": "More turn to him now. God help us."
+            },
+            "do": [
+              "unrest:10"
+            ]
+          },
+          "say": {
+            "brevon": "I'll speak in the market myself.",
+            "vespra": "I shall address the townspeople.",
+            "skar": "I'll talk to them.",
+            "qadir": "Let me speak with the people, and hear them.",
+            "naryn": "Gather them. I'll say it to their faces.",
+            "brinemere": "Let me make my pitch in the market.",
+            "tarn": "I will speak to them honestly."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your scout"
     },
     {
-      "id": "free_crown", "scene": "court", "heavy": true, "cast": { "settlement": {} },
+      "id": "free_crown",
+      "scene": "court",
+      "heavy": true,
+      "cast": {
+        "settlement": {}
+      },
       "title": "{settlement} Is Yours",
-      "text": "The gates are open and the keys are in your hand. Nobody holds your contract any more. You could give the town to the {realm}, or you could keep it for yourself.",
+      "text": {
+        "brevon": "Gates are open, keys are in your hand, and nobody holds your contract, sir. Who's it for?",
+        "vespra": "Captain, {settlement} is in our possession and we are under no contract. To whom shall it belong?",
+        "skar": "Town's ours. No contract. Whose is it.",
+        "qadir": "Captain, {settlement} is in your hand, and you serve no one. Will you give it, or keep it?",
+        "naryn": "The town's yours, Captain. No chief over you. Give it or hold it?",
+        "brinemere": "Captain, you own a town. No contract. Sell, give or keep?",
+        "tarn": "Captain, the keys are yours, and no oath binds you. What will you do?"
+      },
       "choices": [
-        { "label": "Hand it to the {realm}", "outcome": { "text": "You send the keys to court with a letter. They will remember who took it for them.", "do": ["renown:5", "opinion_realm:4"] } },
-        { "label": "Keep it, and rule in your own name", "outcome": { "text": "The banner over the gate is yours now. The neighbouring lords will have something to say about that.", "do": ["crown"] } }
-      ]
+        {
+          "label": "Hand it to the realm",
+          "outcome": {
+            "text": {
+              "brevon": "They'll remember who took it for them, sir.",
+              "vespra": "The court will not forget your service.",
+              "skar": "They'll remember.",
+              "qadir": "It will be remembered in your favour.",
+              "naryn": "Keys are riding.",
+              "brinemere": "That's a favour banked.",
+              "tarn": "God see it rightly."
+            },
+            "do": [
+              "renown:5",
+              "opinion_realm:4"
+            ]
+          },
+          "say": {
+            "brevon": "Send the keys to court, with a letter.",
+            "vespra": "It shall be surrendered to the {realm}.",
+            "skar": "Give it to them.",
+            "qadir": "Let the {realm} have it, with my letter.",
+            "naryn": "Send the keys to court.",
+            "brinemere": "It's theirs. They'll owe me.",
+            "tarn": "I give it to the {realm}."
+          }
+        },
+        {
+          "label": "Keep it",
+          "outcome": {
+            "text": {
+              "brevon": "Banner's up, sir. The neighbours won't care for it.",
+              "vespra": "Your colours are raised. The neighbouring lords may object.",
+              "skar": "Up. Expect trouble.",
+              "qadir": "It flies, Captain. Others will have words.",
+              "naryn": "It's flying. Sharpen up.",
+              "brinemere": "Lovely banner. Expensive neighbours.",
+              "tarn": "It is raised. May we hold it."
+            },
+            "do": [
+              "crown"
+            ]
+          },
+          "say": {
+            "brevon": "This town is mine. Raise my banner.",
+            "vespra": "I shall hold it in my own name.",
+            "skar": "Mine.",
+            "qadir": "I will keep it, and care for it.",
+            "naryn": "My banner over the gate.",
+            "brinemere": "I'm keeping it. Call me lord.",
+            "tarn": "I will rule it, God willing."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your sergeant"
     },
     {
-      "id": "peace_offer", "scene": "court", "heavy": true, "cast": { "lord": {} },
+      "id": "peace_offer",
+      "scene": "court",
+      "heavy": true,
+      "cast": {
+        "lord": {}
+      },
       "title": "An Envoy from {lord}",
-      "text": "A rider under a white branch waits at the edge of the camp. {lord} is tired of the war, and you are the one he wants to end it with.",
+      "text": {
+        "brevon": "White branch, sir. My lord {lord} is tired of the war, and it's you he wants to end it with.",
+        "vespra": "Captain, I come under truce. His lordship wishes to conclude the war, and with you.",
+        "skar": "Truce. {lord}'s done. Wants peace with you.",
+        "qadir": "Peace to you, Captain. My lord {lord} is weary of war, and would end it with you.",
+        "naryn": "White branch, rider. My lord wants to unsaddle. Peace?",
+        "brinemere": "Captain! {lord}'s had enough. War's costing him. Deal?",
+        "tarn": "Grey Light, Captain. {lord} seeks an end to the war, and seeks it with you."
+      },
       "choices": [
-        { "label": "Make peace", "outcome": { "text": "You put your seal to the terms. The men cheer, and then they start to ask what comes after the war.", "do": ["peace", "renown:2"] } },
-        { "label": "Fight on", "outcome": { "text": "The envoy rides back with your answer. He does not look surprised.", "do": ["renown:1", "opinion:-5"] } }
-      ]
+        {
+          "label": "Make peace",
+          "outcome": {
+            "text": {
+              "brevon": "Hear your men cheer, sir.",
+              "vespra": "Your company is celebrating, Captain.",
+              "skar": "They're cheering.",
+              "qadir": "May it hold. Your people rejoice.",
+              "naryn": "Hear them! Now what'll they do?",
+              "brinemere": "Cheering now. Asking about work tomorrow.",
+              "tarn": "God be thanked."
+            },
+            "do": [
+              "peace",
+              "renown:2"
+            ]
+          },
+          "say": {
+            "brevon": "Bring me the terms. I'll seal them.",
+            "vespra": "I accept, and will affix my seal.",
+            "skar": "Peace. Give it here.",
+            "qadir": "Let there be peace. I will seal it.",
+            "naryn": "Peace. Unsaddle.",
+            "brinemere": "Done. Where do I stamp?",
+            "tarn": "Let it be peace, before God."
+          }
+        },
+        {
+          "label": "Fight on",
+          "outcome": {
+            "text": {
+              "brevon": "I'll take it back, sir. Can't say I'm surprised.",
+              "vespra": "I shall convey your reply. It was not unexpected.",
+              "skar": "Thought so.",
+              "qadir": "I will tell him, with sorrow.",
+              "naryn": "He'll not be shocked.",
+              "brinemere": "He had money on that.",
+              "tarn": "God grant another chance."
+            },
+            "do": [
+              "renown:1",
+              "opinion:-5"
+            ]
+          },
+          "say": {
+            "brevon": "Tell him no.",
+            "vespra": "I must decline.",
+            "skar": "No. Fight.",
+            "qadir": "Tell your lord, with respect, not yet.",
+            "naryn": "Ride back. We're not done.",
+            "brinemere": "No sale.",
+            "tarn": "I cannot. Tell him so."
+          }
+        }
+      ],
+      "voice": "lord",
+      "who": "{lord}'s envoy"
     },
     {
-      "id": "bury_dead", "scene": "field", "heavy": true, "cast": { "settlement": { "optional": true } },
+      "id": "bury_dead",
+      "scene": "field",
+      "heavy": true,
+      "cast": {
+        "settlement": {
+          "optional": true
+        }
+      },
       "title": "The Dead of the Field",
-      "text": "The crows came down before the last of the wounded had been carried off. Too many men are lying in the open, and you know what happens to unburied dead where the Tide runs thick.",
+      "text": {
+        "brevon": "Too many still lying out, sir, and the crows are at them. You know what happens to the unburied round here.",
+        "vespra": "Captain, a great number remain unburied. You are aware of the dangers.",
+        "skar": "Dead still out there. You know what happens.",
+        "qadir": "Captain, many lie in the open, and the unburied do not always lie still.",
+        "naryn": "Dead all over, Captain, and the Tide's thick. We can't just leave 'em.",
+        "brinemere": "Captain, lot of dead out there. Leaving them could cost us later.",
+        "tarn": "Captain, the dead lie unburied where the Tide runs thick. What shall we do?"
+      },
       "choices": [
-        { "label": "Bury them, friend and foe alike", "outcome": { "text": "Two days with spades. The men work quietly, and when they finish, the ground is just ground again.", "do": ["bury", "food:-3", "cohesion:2"] } },
-        { "label": "Burn them", "outcome": { "text": "The smoke hangs over the camp for a day. The dead will not get up, but the men do not forget the smell.", "do": ["bury", "cohesion:-2"] } },
-        { "label": "March on", "outcome": { "text": "You leave the field to the crows and whatever comes after them.", "do": [] } }
-      ]
+        {
+          "label": "Bury them all",
+          "outcome": {
+            "text": {
+              "brevon": "Two days of spades, sir, and now it's just ground again.",
+              "vespra": "The work is complete, Captain. The field is at rest.",
+              "skar": "Done. Just dirt now.",
+              "qadir": "It is done, Captain. The ground is quiet.",
+              "naryn": "Done. Grass'll grow.",
+              "brinemere": "Done. They'll stay put.",
+              "tarn": "It is done. They rest."
+            },
+            "do": [
+              "bury",
+              "food:-3",
+              "cohesion:2"
+            ]
+          },
+          "say": {
+            "brevon": "Get the spades. Friend and foe both.",
+            "vespra": "All of them are to be buried.",
+            "skar": "Dig. All of them.",
+            "qadir": "Let us bury them all, friend and foe.",
+            "naryn": "Spades out. Every one.",
+            "brinemere": "All of them. Two days, no overtime.",
+            "tarn": "Bury every one, and pray."
+          }
+        },
+        {
+          "label": "Burn them",
+          "outcome": {
+            "text": {
+              "brevon": "They'll not get up, sir. But the smell...",
+              "vespra": "They are disposed of. The odour persists.",
+              "skar": "Stinks. But done.",
+              "qadir": "They are ash, Captain. The smoke will stay with us.",
+              "naryn": "That smoke's in my clothes.",
+              "brinemere": "Done. We'll smell it for a week.",
+              "tarn": "They will not rise. God forgive the manner."
+            },
+            "do": [
+              "bury",
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Burn them. It's quicker.",
+            "vespra": "Cremate the remains.",
+            "skar": "Burn them.",
+            "qadir": "Let fire take them, and may they rest.",
+            "naryn": "Pyre.",
+            "brinemere": "Burn them. Cheaper than spades.",
+            "tarn": "Give them to the fire."
+          }
+        },
+        {
+          "label": "March on",
+          "outcome": {
+            "text": {
+              "brevon": "As you say, sir. Leaving them to whatever comes.",
+              "vespra": "As you command, Captain.",
+              "skar": "Fine.",
+              "qadir": "I fear for them, and for us.",
+              "naryn": "Don't look back.",
+              "brinemere": "Your risk, Captain.",
+              "tarn": "God help whoever passes."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "We can't stop. March.",
+            "vespra": "We shall proceed.",
+            "skar": "Move.",
+            "qadir": "Forgive us. We must go.",
+            "naryn": "Ride on.",
+            "brinemere": "They're not paying us to dig. March.",
+            "tarn": "We must go. God keep them."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     }
   ]
 }
