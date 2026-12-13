@@ -183,6 +183,16 @@ sealed partial class Motion
     /// Recover that did not come from a blow (a set spear's thrust): the blow is drawn at its start.
     public static bool Replays(Unit u) => u.Action == UnitAction.Recover && !u.IsPlayer && u.Motion is not { Followed: true };
 
+    internal static float WingRate(Unit u) => u.Type.Breed switch { "harpy" => 2.4f, "griffon" => 1.8f, _ => 1.7f };
+
+    /// Whole strides close to a second, or one beat in flight.
+    internal static float LoopSpan(Unit u)
+    {
+        if (u.Altitude > 0) return 1 / WingRate(u);
+        float stride = Gait.Of(u, u.Speed).Length / u.Speed;
+        return stride * Math.Max(1, MathF.Round(0.9f / stride));
+    }
+
     /// A beast's blow: how coiled it is, and how far struck out, both unbroken from one action to the next. The strike is full
     /// when the sim lands it, 45% through Active.
     public static (float Wind, float Hit) Blow(Unit u)

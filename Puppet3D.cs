@@ -76,6 +76,7 @@ sealed partial class Puppet3D
     float unitIdHash;
     /// The motion of the man being drawn (null: drawn as posed), and the channels its joints are carried over in.
     Motion? motion, joints;
+    internal Action<Vector3, Vector3>? NoteArrow;
     internal const int MLean = 0, MSink = 2, MTwist = 3, MPitch = 4, MRoll = 5, MPelvis = 6, MWaist = 7, MHead = 10, MHand = 12, MOff = 15, MWeapon = 18, MEdge = 21, MShield = 24, MLegs = 30;
     float Moved(int i, float v) => joints?.Show(i, v) ?? v;
     Vector3 Moved(int i, Vector3 v) => joints?.Show(i, v) ?? v;
@@ -1054,7 +1055,10 @@ sealed partial class Puppet3D
             DrawArm(-1, xOff, null, xDir);
             EmitDir(lm.Weapon, xHand - xDir * 0.06f, xDir);
             if (!powder && p.Draw > 0.95f && u.Action != UnitAction.Recover && Detail == 0 && kit.Arrow.Length > 0)
+            {
                 EmitDir(kit.Arrow, xHand + xDir * 0.12f + Vector3.Up * 0.04f, xDir, 1.15f, 0.62f, 1.15f);
+                NoteArrow?.Invoke(W(xHand + xDir * 0.12f + Vector3.Up * 0.04f), WDir(xDir));
+            }
             return true;
         }
 
@@ -1104,6 +1108,7 @@ sealed partial class Puppet3D
                     var arrowVec = (bowHand + bowRt * 0.025f) - drawHand;
                     var arrowDir = arrowVec.LengthSquared() > 1e-4f ? Vector3.Normalize(arrowVec) : Vector3.UnitZ;
                     EmitDir(kit.Arrow, drawHand, arrowDir, 1f, 0.98f, 1f);
+                    NoteArrow?.Invoke(W(drawHand), WDir(arrowDir));
                 }
             }
             return true;
@@ -1608,12 +1613,14 @@ sealed partial class Puppet3D
             return;
         }
 
-        float kneeFold = crumple ? 85f * Ease.Out(k) : 52f * Ease.Out(k);
         float legSpread = 14f * Ease.Out(k);
         for (int side = -1; side <= 1; side += 2)
         {
             var hip = new Vector3(side * HipHalfX, HipY, 0);
-            float thighA = Rad((crumple ? 35f * k : 14f * side * k));
+            // The knees fold while he goes down; once he is laid out they straighten, and the thighs tip down onto the ground
+            // the way the body has fallen, or he ends up kneeling in it.
+            float kneeFold = (crumple ? 85f : 52f) * Ease.Out(k) * (1f - lay) + (side > 0 ? 5f : 2f) * lay;
+            float thighA = Rad((crumple ? 35f * k : 14f * side * k) * (1f - lay) + 8f * MathF.Sign(tiltZ) * lay);
             var knee = hip + new Vector3(side * 0.04f * k, -Shank * MathF.Cos(thighA), Shank * MathF.Sin(thighA));
             float shinA = thighA - Rad(kneeFold);
             var foot = knee + new Vector3(side * 0.03f * k, -Shank * MathF.Cos(shinA), Shank * MathF.Sin(shinA));

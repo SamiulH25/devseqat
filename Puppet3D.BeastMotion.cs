@@ -7,6 +7,9 @@ sealed partial class Puppet3D
 {
     /// How coiled and how far struck out it is (0..1), how far down dead, and toward the side it strikes from (+1 its right).
     float bWind, bHit, bDead, bSide, bClock, bStride, bCycle, bTurn;
+    /// The ground under a felled brute, and whether its limbs should be laid on it (a flyer dropped from the air is not).
+    float bGround;
+    bool bPlant;
     Gait bGait;
 
     /// Stand the beast in its frame, leaning as its gait, its wounds and its death have it.
@@ -34,6 +37,7 @@ sealed partial class Puppet3D
         float lz = Moved(3, leanZ + Vector2.Dot(from, f) * jolt);
 
         bDead = 0;
+        bPlant = false;
         float y = ground;
         if (u.Dead)
         {
@@ -42,12 +46,20 @@ sealed partial class Puppet3D
             bDead = Ease.In(t / time);
             float give = t - time is > 0 and < 0.35f ? MathF.Sin((t - time) / 0.35f * MathF.PI) * 5 : 0;
             bool spider = u.Type.Breed == "spider";
-            float over = (spider ? 178 : u.Type.Flying ? 30 : biped ? 84 : 82) * bDead - give;
+            float over = (spider ? 178 : u.Type.Flying ? 30 : biped ? 90 : 82) * bDead - give;
             float side = Vector2.Dot(from, r) >= 0 ? 1 : -1;
             if (biped) { lx += Vector2.Dot(from, r) * over; lz += Vector2.Dot(from, f) * over; }
             else lx += side * over;
-            y += (spider ? 0.62f : u.Type.Flying ? -0.58f : 0.24f) * size * bDead; // a flyer lies where it dropped, wings out
-            float age = Now - u.DiedAt;
+            float rest = u.Type.Breed switch
+            {
+                "troll" => 0.18f,
+                "werewolf" => 0.20f,
+                _ => 0.24f,
+            };
+            y += (spider ? 0.62f : u.Type.Flying ? -0.58f : rest) * size * bDead; // a flyer lies where it dropped, wings out
+            // The brutes the camera sees close up settle their limbs onto the ground rather than folding them under the body.
+            bGround = ground;
+            bPlant = u.Altitude <= 0 && !u.Type.Flying && (u.Type.Breed is "werewolf" or "gargoyle" or "troll" or "golem" or "giant" or "ogre" or "minotaur");
             if (u.Altitude > 0) y -= u.Altitude * Scale * MathF.Min(1, bDead); // shot out of the air, it comes down
         }
         Frame(At(u), u.ViewFacing, y + (motion?.Hop ?? 0), size);
@@ -78,9 +90,10 @@ sealed partial class Puppet3D
         var foot = stand + new Vector3(0, up, along);
         foot.Y += Footing(foot);
         if (k > 0) foot = Vector3.Lerp(foot, reach, k);
-        if (bDead > 0) foot = Vector3.Lerp(foot, hip + new Vector3(MathF.Sign(hip.X) * 0.04f, -len * 0.72f, kneeFwd ? -0.1f : 0.14f), bDead);
+        if (bDead > 0) foot = Vector3.Lerp(foot, hip + new Vector3(MathF.Sign(hip.X) * 0.04f, -len * (0.76f + 0.12f * MathF.Sign(hip.X)), kneeFwd ? -0.1f : 0.14f), bDead);
         var d = foot - hip;
         if (d.Length() > len * 1.06f) foot = hip + Vector3.Normalize(d) * len * 1.06f;
+        if (bDead > 0) foot = Plant(foot); // laid on the ground, not left dangling under the body
         var mid = Joint(hip, foot, len * 0.52f, len * 0.5f, kneeFwd) + new Vector3(MathF.Sign(hip.X) * 0.015f, 0, 0);
         EmitBone(thigh, hip, mid, Vector3.UnitZ, thick, pat);
         EmitBone(shin, mid, foot, Vector3.UnitZ, thick, pat);
@@ -95,11 +108,12 @@ sealed partial class Puppet3D
         var paw = stand + new Vector3(0, up, along);
         paw.Y += Footing(paw);
         if (k > 0) paw = Vector3.Lerp(paw, reach, k);
-        if (bDead > 0) paw = Vector3.Lerp(paw, hip + new Vector3(MathF.Sign(hip.X) * 0.04f, -len * 0.8f, hind ? -0.1f : 0.14f), bDead);
+        if (bDead > 0) paw = Vector3.Lerp(paw, hip + new Vector3(MathF.Sign(hip.X) * 0.04f, -len * (0.82f + 0.12f * MathF.Sign(hip.X)), hind ? -0.1f : 0.14f), bDead);
         // The ankle rides above and behind the paw, further back when the foot is off the ground (it curls under).
         var ankle = paw + new Vector3(0, (hind ? 0.22f : 0.17f) * ankleSize, (hind ? -0.14f : -0.04f) * ankleSize - up * 0.7f);
         var d = ankle - hip;
         if (d.Length() > len * 0.99f) { ankle = hip + Vector3.Normalize(d) * len * 0.99f; paw = ankle + new Vector3(0, hind ? -0.22f : -0.17f, hind ? 0.14f : 0.04f) * ankleSize; }
+        if (bDead > 0) paw = Plant(paw); // laid on the ground, not left dangling under the body
         var knee = Joint(hip, ankle, len * 0.52f, len * 0.5f, hind) + new Vector3(MathF.Sign(hip.X) * 0.02f, 0, 0);
         EmitBone(thigh, hip, knee, Vector3.UnitZ, 1f, pat);
         EmitBone(shin, knee, ankle, Vector3.UnitZ, 1f, pat);
@@ -112,6 +126,15 @@ sealed partial class Puppet3D
         if (Land == null) return 0;
         var at = W(local);
         return Math.Clamp((Land.Height(new Vector2(at.X, at.Z)) - Land.Height(new Vector2(origin.X, origin.Z))) / scale, -0.3f, 0.3f);
+    }
+
+    /// Lay a dead brute's limb end on the ground it fell on. The frame is leaned about the feet, so the direction that is world
+    /// down in its own space is the tilt direction: push the foot that far along it and the limb rests instead of hanging.
+    Vector3 Plant(Vector3 p)
+    {
+        if (!bPlant || bDead <= 0 || tilt == 0) return p;
+        float drop = ((W(p).Y - bGround) / scale - Footing(p) - 0.06f) * bDead;
+        return p + new Vector3(tiltSin * tiltX, -tiltCos, tiltSin * tiltZ) * drop;
     }
 
     /// The bob and the rock of a running body, both 0 at rest: up as it gathers, nose up as the hinds drive.
@@ -168,6 +191,7 @@ sealed partial class Puppet3D
             var d = hand - sh;
             if (d.Length() > 1.15f) hand = sh + Vector3.Normalize(d) * 1.15f;
             if (bDead <= 0) hand.Y = MathF.Max(hand.Y, 0.07f);
+            if (bDead > 0) hand = Plant(hand);
             var elbow = Vector3.Lerp(sh, hand, 0.48f) + new Vector3(sd * 0.20f, 0.06f, -0.18f);
             EmitBone(kit.BruteArm, sh, elbow, Vector3.UnitZ, 1.16f, MeshKit3D.PatSmooth);
             EmitBone(kit.TrollForearm, elbow, hand, Vector3.UnitZ, 1.24f, MeshKit3D.PatSmooth);

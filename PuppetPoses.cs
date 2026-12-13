@@ -122,7 +122,7 @@ sealed partial class Puppet
     {
         Grip.Pole when shield => (new(22, 87, 6, 0.80f), false),   // stood upright at his side, in one hand
         Grip.Pole => (new(34, 76, -8, 0.6f), true),    // upright before him, both hands on the shaft
-        Grip.Two => (new(32, 42, -30, 0.56f), true),   // across the body, both hands on the grip
+        Grip.Two => (new(28, 68, -30, 0.56f), true),   // high carry, both hands on the grip
         _ => (new(14, 24, 8, 0.93f), false),             // arm down at his side, the weapon carried level by the hip
     };
 

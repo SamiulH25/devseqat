@@ -4,7 +4,7 @@
 // Texel      = 1 / pixelTargetSize (size of one crisp pixel-art pixel in UV space)
 // Grade      = (saturation, contrast, vignette, pixelModeFlag)
 // Tint       = (rgb color grade, bloom strength)
-// OutlineCfg = (outerOutlineStrength, depthSepStrength, convexHighlightStrength, transparentBg)
+// OutlineCfg = (outerOutlineStrength, depthSepStrength, convexHighlightStrength, background: -1 sheet, 0 scene, 1 transparent)
 varying vec2 vUV;
 
 #ifdef VERTEX
@@ -183,7 +183,7 @@ void main()
     }
 
     // Soft HD-2D highlight bloom + subtle tilt-shift diorama depth of field at extreme horizon/foreground
-    if (!transparentBg)
+    if (!transparentBg && OutlineCfg.w >= 0.0)
     {
         float tilt = max(1.0 - smoothstep(0.0, 0.22, vUV.y), smoothstep(0.82, 1.0, vUV.y));
         float blurAmt = clamp(tilt * 0.42, 0.0, 0.45);
@@ -216,7 +216,7 @@ void main()
         col = (col - 0.5) * Grade.y + 0.5;
         col += vec3(0.042, 0.022, -0.022) * smoothstep(0.45, 1.0, l) + vec3(-0.024, 0.0, 0.036) * (1.0 - smoothstep(0.0, 0.45, l));
         vec2 c = (vUV - 0.5) * vec2(1.3, 1.0);
-        col *= 1.0 - Grade.z * smoothstep(0.35, 0.95, length(c));
+        if (OutlineCfg.w >= 0.0) col *= 1.0 - Grade.z * smoothstep(0.35, 0.95, length(c));
         if (Awe.w > 0.0)
         {
             vec2 d = vec2((vUV.x - Awe.x) * (Texel.y / Texel.x), vUV.y - Awe.y);

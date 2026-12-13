@@ -168,17 +168,18 @@ sealed class SkinnedMesh3D : IDisposable
         var (m, g, stride, cyc, wind, hit, dead) = Begin(u);
         float bound = MathF.Sin(cyc * MathF.Tau * 2), waddle = MathF.Sin(cyc * MathF.Tau) * 0.05f * stride;
         float bob = bound * 0.025f * stride;
-        float rearRad = MathHelper.ToRadians(38f * wind + 6f * hit), ahead = hit * 0.2f - wind * 0.06f;
-        bool both = u.Swing is AttackDir.Overhead or AttackDir.Thrust;
+        bool overhead = u.Swing is AttackDir.Overhead or AttackDir.Thrust;
         float side = u.Swing == AttackDir.Left ? 1 : -1; // the mesh's +X is the beast's left
-        float yawSwipe = MathHelper.ToRadians((both ? 0 : side * (wind * 14f - hit * 22f)) + waddle * 60f);
+        float swingYaw = overhead ? 0 : side * (wind * 16f - hit * 26f);
+        float rearRad = MathHelper.ToRadians((overhead ? 38f : 20f) * wind + 6f * hit), ahead = hit * 0.2f - wind * 0.06f;
+        float yawSwipe = MathHelper.ToRadians(swingYaw + waddle * 60f);
 
         // Bind-space pivots: 0 Pelvis (0,0.72,-0.32), 1 Chest (0,0.80,0.26), 2 Head (0,0.87,0.52), 3 Jaw (0,0.78,0.62)
         // 4 FrontL (-0.26,0.66,0.36), 5 FrontR (0.26,0.66,0.36), 6 HindL (-0.26,0.66,-0.42), 7 HindR (0.26,0.66,-0.42)
         // It rears and hangs there, then falls on its foe with its weight behind the paw.
         var rootMat = Matrix.CreateTranslation(waddle * 0.4f, bob - hit * 0.03f, ahead * 0.5f);
         var chestMat = Matrix.CreateRotationY(yawSwipe) * Matrix.CreateRotationX(-rearRad) * Matrix.CreateTranslation(waddle * 0.6f, bob + wind * 0.14f - hit * 0.07f, ahead);
-        var headMat = Matrix.CreateRotationX(MathHelper.ToRadians(18f * wind + 20f * hit)) * chestMat;
+        var headMat = Matrix.CreateRotationY(MathHelper.ToRadians(-swingYaw * 0.5f)) * Matrix.CreateRotationX(MathHelper.ToRadians(18f * wind + 20f * hit)) * chestMat;
         var jawMat = Matrix.CreateRotationX(MathHelper.ToRadians(8f + 26f * MathF.Max(wind, hit))) * headMat;
 
         float Leg(float ph) => MathF.Asin(Math.Clamp(g.Foot(cyc + ph).Along * stride / 0.66f, -0.9f, 0.9f));
@@ -186,15 +187,28 @@ sealed class SkinnedMesh3D : IDisposable
         // Which legs go together: a walk of four beats gathering into a run, hinds then fores.
         float pFL = MathHelper.Lerp(0.25f, 0.44f, g.Run), pFR = MathHelper.Lerp(0.75f, 0.56f, g.Run), pHR = MathHelper.Lerp(0.5f, 0.12f, g.Run);
         // A forward swing is a negative turn about X in this mesh; a paw goes up and back, then out and down across.
-        float fL = -Leg(pFL) + (both || side < 0 ? -wind * 0.7f - hit * 0.75f : -wind * 0.3f), fR = -Leg(pFR) + (both || side > 0 ? -wind * 0.7f - hit * 0.75f : -wind * 0.3f);
+        float strike = overhead ? -wind * 0.7f - hit * 0.75f : -wind * 0.45f - hit * 0.85f;
+        float fL = -Leg(pFL), fR = -Leg(pFR), sL = 0, sR = 0;
+        if (overhead)
+        {
+            fL += strike;
+            fR += strike;
+        }
+        else
+        {
+            // He sweeps the striking paw out on the windup and across on the blow; the other stays planted.
+            float sweep = side * (wind * 0.7f - hit * 1.0f);
+            if (side < 0) { fL += strike; sL = sweep; }
+            else { fR += strike; sR = sweep; }
+        }
         float hL = -Leg(0) , hR = -Leg(pHR);
 
         poseBones[0] = invBind[0] * rootMat * Matrix.CreateTranslation(0, 0.72f, -0.32f);
         poseBones[1] = invBind[1] * chestMat * Matrix.CreateTranslation(0, 0.80f, 0.26f);
         poseBones[2] = invBind[2] * headMat * Matrix.CreateTranslation(0, 0.87f, 0.52f);
         poseBones[3] = invBind[3] * jawMat * Matrix.CreateTranslation(0, 0.78f, 0.62f);
-        poseBones[4] = invBind[4] * Matrix.CreateRotationX(fL) * chestMat * Matrix.CreateTranslation(-0.26f, 0.66f + Up(pFL), 0.36f);
-        poseBones[5] = invBind[5] * Matrix.CreateRotationX(fR) * chestMat * Matrix.CreateTranslation(0.26f, 0.66f + Up(pFR), 0.36f);
+        poseBones[4] = invBind[4] * Matrix.CreateRotationY(sL) * Matrix.CreateRotationX(fL) * chestMat * Matrix.CreateTranslation(-0.26f, 0.66f + Up(pFL), 0.36f);
+        poseBones[5] = invBind[5] * Matrix.CreateRotationY(sR) * Matrix.CreateRotationX(fR) * chestMat * Matrix.CreateTranslation(0.26f, 0.66f + Up(pFR), 0.36f);
         poseBones[6] = invBind[6] * Matrix.CreateRotationX(hL) * rootMat * Matrix.CreateTranslation(-0.26f, 0.66f + Up(0), -0.42f);
         poseBones[7] = invBind[7] * Matrix.CreateRotationX(hR) * rootMat * Matrix.CreateTranslation(0.26f, 0.66f + Up(pHR), -0.42f);
 

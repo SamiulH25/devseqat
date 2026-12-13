@@ -517,6 +517,22 @@ def attack(t):
     return pose(V(0, y, z), turn, {"L": (step, math.sin(min(1, t / 0.5) * math.pi) * 0.12), "R": (-step * 0.4, 0)})
 
 
+def attack_side(t):
+    """One arm drawn wide and swept across the body, where `attack` hauls both hands overhead."""
+    y, z, spine, chest, neck, arm, out, fore, hand, step, twist = keys(
+        t,
+        (0.00, -0.02, 0.00, 4, 4, -4, -6, 4, -14, -8, 0.00, 0),
+        (0.30, 0.04, -0.10, -8, -12, -6, -24, 54, -30, -18, 0.05, -14),
+        (0.45, 0.06, -0.12, -12, -16, -8, -34, 62, -38, -24, 0.08, -18),
+        (0.56, -0.18, 0.20, 26, 22, -16, -86, -14, -14, 16, 0.28, 18),
+        (0.70, -0.24, 0.22, 32, 26, -22, -58, -24, -10, 26, 0.28, 24),
+        (1.00, -0.02, 0.00, 4, 4, -4, -6, 4, -14, -8, 0.00, 0))
+    turn = both(arm=(-6, 4), fore=-14, hand=-8)
+    turn.update({"spine": rot(spine, twist * 0.5), "chest": rot(chest, twist), "neck": rot(neck, -twist * 0.35), "head": rot(neck * 1.4, -twist * 0.5),
+                 "armL": rot(arm, 0, -out), "foreL": rot(fore), "handL": rot(hand)})
+    return pose(V(0, y, z), turn, {"L": (step, math.sin(min(1, t / 0.5) * math.pi) * 0.12), "R": (-step * 0.4, 0)})
+
+
 def leap(t):
     """Gathers, flings itself out long, folds, and takes the landing in its knees. The game carries it along the arc."""
     y, spine, arm, out, fore, up, ahead = keys(
@@ -593,6 +609,21 @@ def sod_attack(t):
     return pose(V(0, y, z), turn, {0: (step, math.sin(min(1, t / 0.55) * math.pi) * 0.10), 1: (-step * 0.3, 0)})
 
 
+def sod_attack_side(t):
+    """One arm drags back through the water and rakes across, the body rolling behind it."""
+    y, z, spine, chest, arm, out, fore, hand, step, twist = keys(
+        t,
+        (0.00, -0.04, 0.00, 8, 8, -4, 6, -10, 0, 0.00, 0),
+        (0.45, 0.02, -0.14, -12, -10, -28, 50, -30, -20, 0.08, -16),
+        (0.58, -0.16, 0.30, 30, 26, -74, -10, -8, 20, 0.30, 18),
+        (0.74, -0.24, 0.32, 42, 32, -46, -18, -4, 28, 0.30, 24),
+        (1.00, -0.04, 0.00, 8, 8, -4, 6, -10, 0, 0.00, 0))
+    turn = both(arm=(-4, 6), fore=-10, hand=0)
+    turn.update({"spine": rot(spine, twist * 0.5), "chest": rot(chest, twist), "neck": rot(-spine * 0.4, -twist * 0.35), "head": rot(-spine * 0.8, -twist * 0.5),
+                 "armL": rot(arm, 0, -out), "foreL": rot(fore), "handL": rot(hand)})
+    return pose(V(0, y, z), turn, {0: (step, math.sin(min(1, t / 0.55) * math.pi) * 0.10), 1: (-step * 0.3, 0)})
+
+
 def sod_die(t):
     """It comes apart at the middle and slumps like a wet sack."""
     k, late = smooth(t / 0.65), smooth((t - 0.25) / 0.75)
@@ -654,6 +685,22 @@ def hv_attack(t):
         (1.00, -0.02, 0.00, 4, 6, -3, 8, -12, -4, 0.00))
     turn = {"spine": rot(spine), "chest": rot(chest), "neck": rot(-chest * 0.3), "head": rot(-chest * 0.6)}
     turn.update(both(arm=(arm, out), fore=fore, hand=hand))
+    return pose(V(0, y, z), turn, {0: (step, math.sin(min(1, t / 0.52) * math.pi) * 0.14), 1: (-step * 0.4, 0)})
+
+
+def hv_attack_side(t):
+    """One fist drawn back and swung across; the other keeps its weight."""
+    y, z, spine, chest, neck, arm, out, fore, hand, step, twist = keys(
+        t,
+        (0.00, -0.02, 0.00, 4, 6, -3, -3, 8, -12, -4, 0.00, 0),
+        (0.30, 0.02, -0.08, -4, -8, -4, -18, 48, -24, -14, 0.05, -12),
+        (0.45, 0.04, -0.12, -8, -12, -6, -30, 56, -30, -18, 0.10, -16),
+        (0.56, -0.16, 0.20, 24, 20, -16, -78, -12, -10, 14, 0.26, 16),
+        (0.74, -0.26, 0.22, 36, 28, -24, -50, -22, -6, 22, 0.26, 22),
+        (1.00, -0.02, 0.00, 4, 6, -3, -3, 8, -12, -4, 0.00, 0))
+    turn = both(arm=(-3, 8), fore=-12, hand=-4)
+    turn.update({"spine": rot(spine, twist * 0.5), "chest": rot(chest, twist), "neck": rot(neck, -twist * 0.35), "head": rot(-chest * 0.6, -twist * 0.5),
+                 "armL": rot(arm, 0, -out), "foreL": rot(fore), "handL": rot(hand)})
     return pose(V(0, y, z), turn, {0: (step, math.sin(min(1, t / 0.52) * math.pi) * 0.14), 1: (-step * 0.4, 0)})
 
 
@@ -784,15 +831,23 @@ def gr_die(t):
     return gr_pose(-0.24 * k, 0, 8 * k, 28 * late, 36 * late, {0: (0.14 * k, 0), 1: (0.06 * k, 0), 2: (-0.08 * k, 0), 3: (-0.16 * k, 0)}, roll=22 * late)
 
 
-def clips(idle, walk, run, attack, die, leap=None):
+def clips(idle, walk, run, attack, die, leap=None, attack_side=None):
     out = [("idle", idle, 48), ("walk", walk, 32), ("run", run, 24), ("attack", attack, 48), ("die", die, 24)]
+    if attack_side:
+        mirror = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))
+        other = str.maketrans("LR", "RL")
+        def right(t):
+            # Reflect the left pose in bind space and swap limbs, leaving the skin's markings in place.
+            left = dict(zip(SK.names, attack_side(t)))
+            return [mirror @ left[name.translate(other)] @ mirror for name in SK.names]
+        out.extend([("attack_left", attack_side, 48), ("attack_right", right, 48)])
     return out + ([("leap", leap, 32)] if leap else [])
 
 
-CREATURES = (("harrock", HARROCK, harrock, clips(idle, walk, run, attack, die, leap)),
-             ("sallow", BRUTE, sallow, clips(hv_idle, hv_walk, hv_run, hv_attack, hv_die)),
-             ("gorm", BRUTE, gorm, clips(hv_idle, hv_walk, hv_run, hv_attack, hv_die)),
-             ("sodling", SODLING, sodling, clips(sod_idle, sod_walk, sod_run, sod_attack, sod_die)),
+CREATURES = (("harrock", HARROCK, harrock, clips(idle, walk, run, attack, die, leap=leap, attack_side=attack_side)),
+             ("sallow", BRUTE, sallow, clips(hv_idle, hv_walk, hv_run, hv_attack, hv_die, attack_side=hv_attack_side)),
+             ("gorm", BRUTE, gorm, clips(hv_idle, hv_walk, hv_run, hv_attack, hv_die, attack_side=hv_attack_side)),
+             ("sodling", SODLING, sodling, clips(sod_idle, sod_walk, sod_run, sod_attack, sod_die, attack_side=sod_attack_side)),
              ("whinner", WHINNER, whinner, clips(wh_idle, wh_walk, wh_run, wh_attack, wh_die, wh_leap)),
              ("grubber", GRUBBER, grubber, clips(gr_idle, gr_walk, gr_run, gr_attack, gr_die)))
 LOOPS = ("idle", "walk", "run")

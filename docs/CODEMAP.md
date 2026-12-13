@@ -16,8 +16,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **AnimBank** (class, L8): AnimBank:12, TryGet:16, TryLoad:19, Load:33, ReadStr:73
 - **AnimClip** (class, L80): AnimClip:93, BoneOf:101, SampleNormalized:104
 
-## AnimSheet.cs (562 lines)
-- **AnimSheet** (class, L10): AnimSheet:27, Clip:44, Swing:47, HorseBow:64, Dies:74, Goes:80, Beasts:82, Stance:96, Under:100, ShowcaseItem:163, WriteArmorShowcase:258, WriteFaceShowcase:281, RenderGrid:312, Write:375, Render:386, MakeUnit:449, Skinned:477, Draw3D:479, Cell3D:488, Cell2D:522, Ground:543
+## AnimSheet.cs (659 lines)
+- **AnimSheet** (class, L10): AnimSheet:27, Clip:48, Swing:51, HorseBow:70, Dies:80, Goes:86, Beasts:89, Stance:103, Under:107, ShowcaseItem:180, WriteArmorShowcase:275, WriteFaceShowcase:298, RenderGrid:329, Write:392, Render:424, Play:483, MakeUnit:530, Skinned:558, Draw3D:562, Cell3D:582, Cell2D:616, Ground:637
 
 ## Architecture.cs (128 lines)
 - **HouseKind** (enum, L6): windows:9, roof:10, roof:12, roof:13, eaves:14, street:15, posts:16, tent:17, tent:18
@@ -102,16 +102,19 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BannerDump.cs (36 lines)
 - **BannerDump** (class, L6): Run:8
 
-## BannerPainter.cs (238 lines)
-- **BannerPainter** (class, L6): Flag:9, Hung:20, Upright:31, Field:44, static:96, Layer:103, Cut:131, Worn:194, Hash:205, Noise:206, Cutout:214
+## BannerPainter.cs (246 lines)
+- **BannerPainter** (class, L6): Flag:10, Hung:22, Upright:34, Field:47, static:104, Layer:111, Cut:139, Worn:202, Hash:213, Noise:214, Cutout:222
 
 ## BannerParts.cs (145 lines)
 - **BannerPart** (record, L5)
 - **BannerCloth** (record, L9)
 - **BannerParts** (class, L11): Fr:13, N:14, Rag:16, Cloth:48, PlainOnly:129, Id:144
 
-## BannerPresets.cs (202 lines)
-- **BannerPresets** (class, L4): L:6, D:14, With:21, static:24, OfOrder:55, OfPalette:75, Draw:107, Variant:160, RealmTrimOr:185, Outlaw:189
+## BannerPresets.cs (223 lines)
+- **BannerPresets** (class, L4): L:6, D:14, With:21, static:24, OfOrder:55, OfPalette:75, readonly:107, Draw:117, ShapeOf:165, Variant:174, RealmTrimOr:196, Band:198, Outlaw:210
+
+## BannerShade.cs (77 lines)
+- **BannerPainter** (class, L8): Lit:13, Relief:21, Drape:50
 
 ## BannerShapes.cs (256 lines)
 - **BannerShapes** (class, L9): Has:112, Get:113, readonly:114, Load:120, Add:151, Ordinaries:154, Bayer:208, Bayer:209, Parse:211, Smooth:239
@@ -431,8 +434,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## BattleScreen.Press.cs (203 lines)
 - **BattleScreen** (class, L8): PressShot:16, PressList:21, PressScript:49, MagicShot:87, Aim:111, Blocked:125, Behind:146, Over:154, Captain:161, Horse:172, Volley:183, Hot:193
 
-## BattleScreen.Shots.cs (1272 lines)
-- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:496, BeastScene:536, readonly:564, readonly:572, PoseSheet:582, GripSheet:660, ShooterSheet:684, StanceSheet:716, LifeSheet:737, HollowScene:772, Clash:798, MarkedScene:825, DoctrineScene:850, BannerScene:878, NamedScene:911, HuntedScene:945, ArrowScene:972, MagicScene:1008, SpectacleScene:1056, WorkScene:1107, StageCast:1143, SpellShots:1154, SpellFilm:1172, ValourScene:1184, SpellScene:1219, Gallery:1248
+## BattleScreen.Shots.cs (1328 lines)
+- **BattleScreen** (class, L8): ShotScript:13, ModelProtoScript:499, BeastScene:539, readonly:567, readonly:575, PoseSheet:585, GripSheet:663, ShooterSheet:687, StanceSheet:719, LifeSheet:740, HollowScene:775, Clash:801, MarkedScene:828, DoctrineScene:853, BannerScene:881, BannerChargeScene:915, StepBannerChargeShots:937, NamedScene:967, HuntedScene:1001, ArrowScene:1028, MagicScene:1064, SpectacleScene:1112, WorkScene:1163, StageCast:1199, SpellShots:1210, SpellFilm:1228, ValourScene:1240, SpellScene:1275, Gallery:1304
 
 ## BattleScreen.Siege.cs (271 lines)
 - **BattleScreen** (class, L8): ResetSiegeFx:20, DustCloud:23, Fling:31, SiegeFlash:52, AddBurn:138, SiegeBeat:146, SiegeFx:153, SiegeLights:212, DrawSiege3D:225, Ladder3D:237
@@ -600,7 +603,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/CampaignSiege.cs (403 lines)
 - **Campaign** (class, L6): RecruitTroop:9, RecruitTroop:11, Income:14, SizeFactor:25, RaiseGarrison:29, GarrisonTemper:44, GarrisonParty:47, GarrisonMen:53, MaxSupplies:56, GarrisonsWeekly:59, Station:83, Withdraw:93, CanBesiege:107, Besiege:117, LiftSiege:127, LaddersIn:136, PrepareAssault:138, AutoResolveAssault:173, TightEncirclement:187, CanOfferTerms:194, OfferTerms:207, StormChoice:218, PrepareSally:245, AfterAssault:253, Capture:281, TryBesiege:319, SiegeHourly:344, SiegesDaily:350
 
-## Campaign/CampaignState.cs (1320 lines)
+## Campaign/CampaignState.cs (1324 lines)
 - **SettlementKind** (enum, L10)
 - **PartyKind** (enum, L12)
 - **CompanyRecord** (class, L16): Stack:83, Prune:90
@@ -626,23 +629,23 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **WellMark** (class, L472)
 - **Province** (class, L478)
 - **OrderState** (class, L494)
-- **FactionState** (class, L520)
-- **Grant** (class, L550)
-- **War** (class, L556)
-- **Pact** (class, L568)
-- **Payment** (class, L575)
-- **Summons** (class, L582)
-- **CaptainState** (class, L588)
-- **CaptainLook** (class, L678)
-- **CaptainKit** (class, L688)
-- **LogLevel** (enum, L699)
-- **LogEntry** (class, L701)
-- **Buff** (class, L710)
-- **CampaignState** (class, L716): Serialize:909, Deserialize:911, DropCutOrders:927, MapLegacyTroop:935, MigrateLegacyTroops:955, SaveFile:982, LoadFile:997
-- **Rng** (class, L1020): Mix:1025, Of:1040, Rng:1049, Rng:1051, Orders:1053, Rng:1059, Kin:1061, Events:1069, World:1077, Intrigue:1085, NextU:1093, Float:1101, Next:1102, Next:1103, Range:1104, Chance:1105, Pick:1106
-- **Balance** (class, L1110): Get:1272
-- **CultureNames** (class, L1288)
-- **Names** (class, L1294): PlacesOf:1301, LordsOf:1302, MenOf:1304, LadiesOf:1306, Get:1309
+- **FactionState** (class, L524)
+- **Grant** (class, L554)
+- **War** (class, L560)
+- **Pact** (class, L572)
+- **Payment** (class, L579)
+- **Summons** (class, L586)
+- **CaptainState** (class, L592)
+- **CaptainLook** (class, L682)
+- **CaptainKit** (class, L692)
+- **LogLevel** (enum, L703)
+- **LogEntry** (class, L705)
+- **Buff** (class, L714)
+- **CampaignState** (class, L720): Serialize:913, Deserialize:915, DropCutOrders:931, MapLegacyTroop:939, MigrateLegacyTroops:959, SaveFile:986, LoadFile:1001
+- **Rng** (class, L1024): Mix:1029, Of:1044, Rng:1053, Rng:1055, Orders:1057, Rng:1063, Kin:1065, Events:1073, World:1081, Intrigue:1089, NextU:1097, Float:1105, Next:1106, Next:1107, Range:1108, Chance:1109, Pick:1110
+- **Balance** (class, L1114): Get:1276
+- **CultureNames** (class, L1292)
+- **Names** (class, L1298): PlacesOf:1305, LordsOf:1306, MenOf:1308, LadiesOf:1310, Get:1313
 
 ## Campaign/CampaignWar.cs (284 lines)
 - **Campaign** (class, L6): TakePrisoners:10, RecruitPrisoners:21, SellPrisoners:43, FreePrisoners:57, LordRansom:65, RansomLord:67, FreeLord:79, Release:88, PrisonersWeekly:96, FoodPrice:111, BuyFood:114, Forage:125, EatDaily:148, Offers:176, OfferValid:184, RefreshOffers:191, Accept:217, CheckContracts:238
@@ -820,8 +823,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Campaign/LegendWorld.cs (155 lines)
 - **Campaign** (class, L8): MonumentName:15, SeedWorldLegends:23, RestoreLegendMonuments:45, ClampMonumentPos:66, ResolveMonumentChoice:78, TavernLegendLine:123, LegendGreeting:141
 
-## Campaign/Licences.cs (263 lines)
-- **Campaign** (class, L9): Suspended:25, Lapsed:26, Privilege:28, Privilege:29, StandingWith:31, RaiseStanding:33, ChapterAt:40, CannotSeekTrial:45, TrialKnight:59, PrepareTrial:62, AutoTrial:82, FinishTrial:89, Grant:109, CannotRise:122, Rise:135, Renew:146, Revoke:156, OrderAfterBattle:166, JobDone:190, Hunted:201, RecruitBrothers:212, BrotherTroop:232, BrothersPrice:233, CannotRequestAid:236, RequestAid:245, SendArmy:255
+## Campaign/Licences.cs (239 lines)
+- **Campaign** (class, L9): Suspended:27, Privilege:29, Privilege:30, StandingWith:32, RaiseStanding:34, ChapterAt:41, CannotSeekTrial:46, TrialKnight:61, PrepareTrial:64, AutoTrial:84, FinishTrial:91, Grant:111, Revoke:123, OrderAfterBattle:135, JobDone:160, Hunted:177, RecruitBrothers:188, BrotherTroop:208, BrothersPrice:209, CannotRequestAid:212, RequestAid:221, SendArmy:231
 
 ## Campaign/LordArmies.cs (205 lines)
 - **Campaign** (class, L9): ArmyOf:15, Rabble:18, OnDuty:21, Comrades:25, SideStrength:35, FormArmy:39, Disband:72, LeaveArmy:84, ArmiesDaily:93, RealmArmies:110, ArmyThink:130, ArmyPace:198
@@ -873,8 +876,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **OfficeDef** (record, L10)
 - **Campaign** (class, L12): OfficeWord:40, HolderOf:43, Filled:51, OfficeOf:57, CannotSeekOffice:60, SeekOffice:74, ResignOffice:83, CannotGrantOffice:92, GrantOffice:103, OfficeCandidates:111, OfficeScore:117, CouncilOffices:129, Appoint:155, CouncilOfficesForTest:179, OfficesWeeklyForTest:181, OfficesWeekly:184, StewardShare:195, TurnCoatAt:197, FoundOut:199, HorseMasterPace:201, WardenFill:203
 
-## Campaign/OrderJobs.cs (134 lines)
-- **Campaign** (class, L8): OrderNear:15, JobFor:20, JobWork:22, JobKind:28, JobTarget:31, CannotTakeJob:51, TakeJob:60, WolfShare:85, CannotHireLanterns:95, HireLanterns:106, CannotBuyWord:114, BuyWord:124, OnTheWind:133
+## Campaign/OrderJobs.cs (228 lines)
+- **Mission** (record, L6)
+- **Campaign** (class, L11): OrderNear:18, Missions:23, GreatWork:32, JobFor:40, GreatDue:43, OrderBoard:46, LayTable:54, MissionTarget:74, Quarry:103, Danger:111, MissionDanger:114, MissionPay:121, MissionText:130, CannotTakeJob:146, TakeJob:156, WolfShare:179, CannotHireLanterns:189, HireLanterns:200, CannotBuyWord:208, BuyWord:218, OnTheWind:227
 
 ## Campaign/OrderPolitics.cs (147 lines)
 - **Campaign** (class, L7): OrderPoliticsDaily:13, DrawRival:30, RivalBout:41, RivalFate:58, Elect:78, Crusade:93, CrusadeWon:111, OrderMarches:124
@@ -1467,8 +1471,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.OrderDesign.cs (91 lines)
 - **MapScreen** (class, L8): OpenOrderDesign:15, OrderBanners:23, OrderDesignUpdate:25, OrderDesignPanel:47
 
-## MapScreen.Orders.cs (106 lines)
-- **MapScreen** (class, L7): OrdersTab:10, LicenceLine:39, VowWord:42, ChapterTab:54
+## MapScreen.Orders.cs (412 lines)
+- **MapScreen** (class, L8): VowWord:10, ChapterHall:25, HallRoom:64, Torch:104, Trophy:119, RankMedals:133, WarTable:170, MissionIcon:258, MissionCard:265, Brothers:296, Backlight:331, Figure:337, HallActions:348, OrdersTab:370
 
 ## MapScreen.Party.cs (294 lines)
 - **MapScreen** (class, L8): Regard:11, OpinionWord:13, OpinionColor:14, RoleTextOf:15, CharactersPanel:25, LordState:82, OpinionBar:86, LordRow:95, LordDetail:113, CompanionCard:224, CompanionNote:267, CompanyNote:282
@@ -1482,14 +1486,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Realm.cs (470 lines)
 - **MapScreen** (class, L8): Vassals:11, RealmPanel:52, Legend:82, OwnOrderBlock:142, Realms:181, RealmCard:210, Relations:265, Chronicle:291, RankLadder:317, RealmColumn:368, KingDiplomacy:438
 
-## MapScreen.Recruit.cs (248 lines)
-- **MapScreen** (class, L8): PrepareYard:34, YardKey:68, YardScene:71, Swear:101, TroopBars:111, TroopOffer:124, RecruitTab:169, NoblesTab:179, BeastTab:196, MercenariesTab:202
+## MapScreen.Recruit.cs (316 lines)
+- **MapScreen** (class, L8): PrepareYard:34, Drill:79, YardKey:115, YardScene:118, Swear:148, TroopBars:158, TroopOffer:171, RecruitTab:217, NoblesTab:227, BeastTab:245, MercenariesTab:251
 
 ## MapScreen.Report.cs (342 lines)
 - **MapScreen** (class, L7): ResultsPanel:9, MentionRow:47, Well:64, Tally:74, Spoils:128, ReportCompanies:206, Progress:266
 
-## MapScreen.Settlement.cs (543 lines)
-- **MapScreen** (class, L9): TabBody:12, TownTabs:47, HarbourTab:70, TownRow:99, PortraitWell:102, TroopStats:110, TrainTab:117, RestTab:169, FoodTab:226, WorkshopTab:268, ForageTab:309, CaptivesTab:327, GarrisonTab:381, GarrisonOrders:425, MarketTab:442, Contracts:445, FiefTab:482
+## MapScreen.Settlement.cs (542 lines)
+- **MapScreen** (class, L9): TabBody:12, TownTabs:46, HarbourTab:69, TownRow:98, PortraitWell:101, TroopStats:109, TrainTab:116, RestTab:168, FoodTab:225, WorkshopTab:267, ForageTab:308, CaptivesTab:326, GarrisonTab:380, GarrisonOrders:424, MarketTab:441, Contracts:444, FiefTab:481
 
 ## MapScreen.Sky.cs (28 lines)
 - **MapScreen** (class, L6): PaintedSky:11, ColoursHot:25, SmokePuff:27
@@ -1500,8 +1504,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Street.Azure.cs (437 lines)
 - **MapScreen** (class, L9): Ashlar:12, Slate:13, Shutter:14, AzureWood:15, Tip:16, Cone:20, SlateRoof:40, Dormer:57, CrossWindow:74, RoundArch:96, Grapes:208, Chateau:235, Chatelet:301, HotelDeVille:359, Cathedral:403
 
-## MapScreen.Street.cs (719 lines)
-- **MapScreen** (class, L9): readonly:12, readonly:20, readonly:26, PlaceOfTab:36, SettlementPanel:44, Available:77, Signs:83, Enter:129, PlacePlate:140, StandingPlate:176, Business:188, ErrandBar:218, Street:238, Glow:273, Footing:281, TownStreet:287, CastleStreet:342, VillageStreet:376, Spot:410, Barracks:416, Yard:476, Market:502, Green:670
+## MapScreen.Street.cs (726 lines)
+- **MapScreen** (class, L9): readonly:12, readonly:20, readonly:26, PlaceOfTab:36, SettlementPanel:44, Available:84, Signs:90, Enter:136, PlacePlate:147, StandingPlate:183, Business:195, ErrandBar:225, Street:245, Glow:280, Footing:288, TownStreet:294, CastleStreet:349, VillageStreet:383, Spot:417, Barracks:423, Yard:483, Market:509, Green:677
 
 ## MapScreen.Street.League.cs (400 lines)
 - **MapScreen** (class, L9): Brick:12, Trim:13, Copper:14, DoorGreen:15, Bricks:18, Stepped:31, Niche:55, LeagueWindow:63, Hoist:77, LeagueHouse:89, CogSign:205, Burg:230, Armoury:287, Rathaus:338, HallChurch:383
@@ -1553,6 +1557,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## MapScreen.Upgrade.cs (375 lines)
 - **MapScreen** (class, L8): TroopTree:28, LayTree:43, UpgradePanel:70, TreeTile:154, TroopDetail:187, Leads:363
 
+## MapScreen.WarMap.cs (128 lines)
+- **MapScreen** (class, L8): WarMap:14, TownMark:120
+
 ## Mesh3D.cs (1212 lines)
 - **MeshKit3D** (class, L11): AllPartArrays:70, ForLod:79, ShoulderRig:132, PaintedTexPath:148, TryLoad:156, ReadParts:170, Liveried:240, ReadExtra:250, LoadPack:258, Load:266, BuildStump:367, Get:407, GetShoulderRig:409, WornSplit:414, BuildPauldronSplits:424, Resolve:525, MapLimb:727, MapHelm:739, MapWeapon:807, MapShield:857, BuildLodLadder:905
 - **UnitMatTable** (struct, L1096): Dress:1124, Fill:1157, FillBeast:1197
@@ -1570,9 +1577,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Spring3** (struct, L6): Kick:10, Step:13
 - **Motion** (class, L27): StepBody:61, Remember:90, SideOfSwing:96, Contact:99, Bite:158, Momentum:169, Rest:193, Gesture:213
 
-## Motion.cs (246 lines)
-- **Motion** (class, L9): Blink:19, Of:55, Step:62, FullTime:117, Forget:120, Pose:128, Show:137, Show:145, Shown:148, Wanted:149, Arrive:156, Through:168, Recovered:171, WoundUp:173, Strike:177, Replays:184, static:188
-- **Gait** (struct, L202): Of:204, Horse:224, Make:230
+## Motion.cs (256 lines)
+- **Motion** (class, L9): Blink:19, Of:55, Step:62, FullTime:117, Forget:120, Pose:128, Show:137, Show:145, Shown:148, Wanted:149, Arrive:156, Through:168, Recovered:171, WoundUp:173, Strike:177, Replays:184, WingRate:186, LoopSpan:189, static:198
+- **Gait** (struct, L212): Of:214, Horse:234, Make:240
 
 ## MusicDirector.cs (129 lines)
 - **MusicDirector** (class, L12): Cue:17, MusicDirector:28, Pool:36, Reset:51, Adopt:59, Update:68, BackToMap:99, Next:109, Start:121
@@ -1647,14 +1654,14 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **Puppet3D** (class, L250): Banner:255, LayCloth:291, Depths:330, EmitWorn:353, Tabard:359, EmitFace:383
 - **Puppet** (class, L398): Banner:403, Swatch:427
 
-## Puppet3D.BeastMotion.cs (176 lines)
-- **Puppet3D** (class, L6): BeastFrame:13, QuadPhase:66, BeastLeg:74, BeastLeg3:91, Footing:110, Beat:126, DrawTrollRig:129
+## Puppet3D.BeastMotion.cs (200 lines)
+- **Puppet3D** (class, L6): BeastFrame:16, QuadPhase:78, BeastLeg:86, BeastLeg3:104, Footing:124, Plant:133, Beat:149, DrawTrollRig:152
 
-## Puppet3D.Beasts.cs (715 lines)
-- **Puppet3D** (class, L7): DrawBeast3D:9, DrawWolfUnit3D:32, DrawWolfRig:50, BeastSize:90, BeastHalf:91, DrawBeastMount3D:94, GreatRig:125, DrawBear3D:151, BearRig:163, DrawSpider3D:202, Alive:246, DrawWyvern3D:248, DrawBoar3D:311, BoarRig:322, DrawHarpy3D:346, DrawGriffon3D:378, DrawBasilisk3D:415, DrawSandWurm3D:449, DrawWerewolf3D:471, DrawBrute3D:515, DrawGrubber3D:636, DrawRigged3D:647, DrawRigCorpse:685, EmitRig:706
+## Puppet3D.Beasts.cs (722 lines)
+- **Puppet3D** (class, L7): DrawBeast3D:9, DrawWolfUnit3D:32, DrawWolfRig:50, BeastSize:90, BeastHalf:91, DrawBeastMount3D:94, GreatRig:125, DrawBear3D:151, BearRig:163, DrawSpider3D:204, Alive:248, DrawWyvern3D:250, DrawBoar3D:313, BoarRig:324, DrawHarpy3D:348, DrawGriffon3D:380, DrawBasilisk3D:417, DrawSandWurm3D:451, DrawWerewolf3D:473, DrawBrute3D:519, DrawGrubber3D:642, DrawRigged3D:653, DrawRigCorpse:692, EmitRig:713
 
-## Puppet3D.cs (2382 lines)
-- **Puppet3D** (class, L12): HeadLift:70, HeadSize:71, Moved:80, Moved:81, MovedDir:82, At:88, Bloodied:94, Unbloodied:104, PoseKind:113, BuildPatAlpha:120, Puppet3D:141, BeginCamera:147, Rad:154, Frame:156, WorldFrame:165, Lean:174, W:183, WDir:194, EmitLocal:209, EmitBone:292, NoteLimb:309, EmitDir:332, EmitWeapon:344, RotX:369, RotZ:375, RotY:381, Elbow:387, LegIK:402, Sink:424, TryDraw:433, DrawMan:449, EmblemOf:1380, EmitSlashArc:1402, EmitShield:1475, DrawFallen3D:1543, DrawRagdoll3D:1707, EmitPauldron:1860, DrawMissile:1886, HorseScale:1910, Joint:1927, QadirTack:1941, DrawHorse3D:1954, DrawLooseHorse:2111, LookMeshesOf:2125, DrawProp:2128, DrawItem:2142, DrawDeadHorse:2151, Bench:2195, DrawModelProto:2260, BuildModelProtoMesh:2269
+## Puppet3D.cs (2398 lines)
+- **Puppet3D** (class, L12): HeadLift:70, HeadSize:71, Moved:81, Moved:82, MovedDir:83, At:89, Bloodied:95, Unbloodied:105, PoseKind:114, BuildPatAlpha:121, Puppet3D:142, BeginCamera:148, Rad:155, Frame:157, WorldFrame:166, Lean:175, W:184, WDir:195, EmitLocal:210, EmitBone:293, NoteLimb:310, EmitDir:333, EmitWeapon:345, RotX:370, RotZ:376, RotY:382, Elbow:388, LegIK:403, Sink:425, TryDraw:434, DrawMan:450, EmblemOf:1394, EmitSlashArc:1416, EmitShield:1489, DrawFallen3D:1557, DrawRagdoll3D:1723, EmitPauldron:1876, DrawMissile:1902, HorseScale:1926, Joint:1943, QadirTack:1957, DrawHorse3D:1970, DrawLooseHorse:2127, LookMeshesOf:2141, DrawProp:2144, DrawItem:2158, DrawDeadHorse:2167, Bench:2211, DrawModelProto:2276, BuildModelProtoMesh:2285
 
 ## Puppet3D.FirstPerson.cs (390 lines)
 - **Puppet3D** (class, L6): DrawFirstPerson:28, EmitBloodyWeapon:165, EmitBentBow:217, BowSpan:261, Unstrung:267, Buckler:281, BladeTrail:327, Quad:350, Cord:360, Reins:372
@@ -1671,8 +1678,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## PuppetBeasts.cs (176 lines)
 - **Puppet** (class, L8): OtherBeast:11, Rearing:23, SpiderBody:27, BearBody:58, WyvernBody:86, WebOn:123, SheetRect:133, OtherBeastCorpse:136
 
-## PuppetPoses.cs (583 lines)
-- **Puppet** (class, L7): Pose:11, Key:44, Lerp:46, TwistOf:50, TwoHanded:53, static:58, static:119, Carrying:127, CoverOf:131, WeaponDirOf:143, RestEdge:144, ArmPlane:146, SwingEdge:154, EdgeOf:168, PoseOf:192, Arc:447, Told:460, WindLean:468, Idle:471, static:476, Life:487, Nocking:503, FrontOfShooters:506, CrossbowPose:511, ThrowPose:533, CastPose:559
+## PuppetPoses.cs (589 lines)
+- **Puppet** (class, L7): Pose:11, Key:46, Lerp:48, TwistOf:52, TwoHanded:55, static:60, static:121, Carrying:130, CoverOf:134, WeaponDirOf:146, RestEdge:147, ArmPlane:149, SwingEdge:157, EdgeOf:171, PoseOf:195, Arc:453, Told:466, WindLean:474, Idle:477, static:482, Life:493, Nocking:509, FrontOfShooters:512, CrossbowPose:517, ThrowPose:539, CastPose:565
 
 ## QuickBattleConfig.cs (560 lines)
 - **QuickBattleMode** (enum, L6)
@@ -1698,7 +1705,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## ScreenHost.Clip.cs (58 lines)
 - **ScreenHost** (class, L6): ClipBoot:10, ClipStage:12
 
-## ScreenHost.cs (1452 lines)
+## ScreenHost.cs (1453 lines)
 - **ScreenHost** (class, L9): readonly:49, readonly:64, ScreenHost:101, ApplyVideo:140, OpenSettings:153, LoadContent:155, StartCampaign:249, Load:279, FinishLoading:295, ContinueCampaign:319, LoadSave:326, QuickBattle:335, QuickBattle:342, OpenQuickBattle:348, StartCampaignBattle:354, FinishCampaignBattle:364, CycleQuality:372, SetPreset:375, Update:385, DrawCursor:452, DrawFps:475, Draw:484, LimitFrames:555, EndDraw:566, Fade:575, CaptureBrollFrame:608, OnExiting:626, CaptureShot:634, readonly:664, RestoreTavernTown:677, StagingRefused:684, PlaceShots:691, LegendShots:756, SaveShots:784, CampShots:799, TalkShots:894, EncounterShots:911, EventShots:942, CampaignShots:976
 
 ## ScreenHost.Opening.cs (121 lines)
@@ -1736,12 +1743,12 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## SimView.Ui.cs (383 lines)
 - **SimView** (class, L8): DrawUi:17, DrawTopBar:29, DrawBottomBar:77, DrawInspector:104, DrawArmiesCard:126, DrawSideCol:142, DrawLegendCard:159, DrawSelectionCard:205, DrawEventLog:275, DrawTooltip:297, Pill:308, PillRight:318, TogglePill:324, Trim:334, CountAlive:341, CountStart:348, TeamStats:355, ComputeTeamStats:357
 
-## SkinnedMesh3D.cs (274 lines)
+## SkinnedMesh3D.cs (288 lines)
 - **VertexPNCTBW** (struct, L10)
-- **SkinnedMesh3D** (class, L31): SkinnedMesh3D:40, TryLoad:46, Load:67, Stand:123, Warg:152, Coat:156, DrawBear:166, DrawWolf:220, Dispose:268
+- **SkinnedMesh3D** (class, L31): SkinnedMesh3D:40, TryLoad:46, Load:67, Stand:123, Warg:152, Coat:156, DrawBear:166, DrawWolf:234, Dispose:282
 
-## SkinnedRig.cs (113 lines)
-- **SkinnedRig** (class, L9): Clip:14, Get:28, SkinnedRig:38, Blend:77, Skin:94
+## SkinnedRig.cs (120 lines)
+- **SkinnedRig** (class, L9): Clip:14, Get:28, SkinnedRig:38, Attack:76, Blend:84, Skin:101
 
 ## SkinnedRig.Ragdoll.cs (156 lines)
 - **SkinnedRig** (class, L8): Skeleton:27, Ragdoll:69, Posed:118, Lay:125
@@ -1913,8 +1920,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/ImmersionTests.cs (206 lines)
 - **SelfTest** (class, L6): ImmersionFeels:8
 
-## Tests/KnightTests.cs (867 lines)
-- **SelfTest** (class, L6): AuraBlade:9, AuraArmour:46, AuraBound:69, AuraGrows:94, OrdersOnMap:136, Bout:186, OrderLicence:190, CoreAndTrials:250, PresenceShakes:311, ChampionsUseAura:335, Done:353, OrderJobs:361, OrderPolitics:377, BlackFlame:402, FlameTakesYou:456, OwnOrderFounded:479, AuraPool:525, ValourDeeds:571, AuraField:600, CastNow:608, BlessingFeedsAura:616, CurseOnCaptain:632, BladeBreaksCast:660, RelicRaised:686, BreakInBattle:702, ClashRing:724, TranscendentLight:749, AwakeningByDeeds:789, PathsGrow:828
+## Tests/KnightTests.cs (875 lines)
+- **SelfTest** (class, L6): AuraBlade:9, AuraArmour:46, AuraBound:69, AuraGrows:94, OrdersOnMap:136, Bout:186, OrderLicence:190, CoreAndTrials:255, PresenceShakes:316, ChampionsUseAura:340, Done:358, OrderJobs:366, OrderPolitics:385, BlackFlame:410, FlameTakesYou:464, OwnOrderFounded:487, AuraPool:533, ValourDeeds:579, AuraField:608, CastNow:616, BlessingFeedsAura:624, CurseOnCaptain:640, BladeBreaksCast:668, RelicRaised:694, BreakInBattle:710, ClashRing:732, TranscendentLight:757, AwakeningByDeeds:797, PathsGrow:836
 
 ## Tests/LabTests.cs (87 lines)
 - **SelfTest** (class, L3): LabMetrics:5
@@ -1941,8 +1948,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Tests/MonsterTests.cs (309 lines)
 - **SelfTest** (class, L7): MonsterLeaders:11, SpiderVenom:43, BearRage:108, WyvernFlight:123, MonstersAbroad:175, BeastTrace:243, TheUnderlain:257
 
-## Tests/MotionTests.cs (221 lines)
-- **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:148, FirstPersonHands:161, RigRagdolls:204
+## Tests/MotionTests.cs (251 lines)
+- **SelfTest** (class, L6): BodyHasWeight:8, MotionFollowsFight:44, MotionFight:162, FirstPersonHands:175, RigRagdolls:218
 
 ## Tests/NotableTests.cs (58 lines)
 - **SelfTest** (class, L5): NotablePosts:9
@@ -2031,8 +2038,8 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## UiChrome.cs (252 lines)
 - **UiChrome** (class, L9): For:14, UiChrome:33, Noise:46, Chamfer:54, Set:61, BakePlateFill:64, BakePlateFrame:88, BakeBtnFill:145, BakeBtnFrame:162, BakeTrough:187, BakeGaugeFill:202, Draw9:216
 
-## UiKit.cs (606 lines)
-- **Kit** (class, L9): Mul:17, N:19, VGrad:24, HGrad:31, Line:38, Disc:45, Vignette:56, Hills:70, HillY:81, Stars:88, Castle:101, Plate:124, PlateBody:135, Fit:150, FitScale:163, TextFit:166, TextFitC:168, Inset:171, Shine:175, Ribbon:188, Divider:207, Shield:218, Banner:226, MiniBanner:244, Icon:308, IconFlat:324, Ring:337, Pips:356, Gauge:370, TugBar:379, Chart:390, WordTabs:413, Chip:430, Gilded:441, Toggle:475, Check:488, Slider:499, Stepper:515, Tabs:529, Toast:551, OrderKey:561, Tooltip:576, Wrap:592
+## UiKit.cs (617 lines)
+- **Kit** (class, L9): Mul:17, N:19, VGrad:24, HGrad:31, Line:38, Disc:45, Vignette:56, Hills:70, HillY:81, Stars:88, Castle:101, Plate:124, PlateBody:135, Fit:150, FitScale:163, TextFit:166, TextFitC:168, Inset:171, Shine:175, Ribbon:188, Divider:207, Shield:218, Banner:226, MiniBanner:255, Icon:319, IconFlat:335, Ring:348, Pips:367, Gauge:381, TugBar:390, Chart:401, WordTabs:424, Chip:441, Gilded:452, Toggle:486, Check:499, Slider:510, Stepper:526, Tabs:540, Toast:562, OrderKey:572, Tooltip:587, Wrap:603
 
 ## UiScroll.cs (199 lines)
 - **Kit** (class, L9): Paper:19, Tile:79, Torn:95, Scroll:104, Sheet:120, Roller:162

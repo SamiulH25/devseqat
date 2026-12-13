@@ -55,8 +55,22 @@ public static partial class SelfTest
                 for (float c = 0; c < 1; c += 0.01f)
                     Check(MathF.Abs(g.Foot(c + 0.01f).Along - g.Foot(c).Along) < 0.1f, $"{id}: the foot never jumps ({c:0.00})");
                 float pace = speed / g.Length;
+                u.Speed = speed;
+                float cycles = Motion.LoopSpan(u) * pace;
+                Check(cycles >= 0.999f && MathF.Abs(cycles - MathF.Round(cycles)) < 0.001f,
+                    $"{id}: animation wraps mid-stride at {cycles:0.00}");
                 Check(pace < 4.5f, $"{id} at {speed:0.0} m/s takes {pace:0.0} strides a second: legs a blur");
             }
+
+        foreach (var id in new[] { "clansmen", "greatswords" })
+        {
+            var u = new Unit { Type = Troops.Get(id), EnemyDist = 20 };
+            var carry = Puppet.PoseOf(u, 10, 0.5f);
+            u.EnemyDist = 10;
+            var guard = Puppet.PoseOf(u, 10, 0.5f);
+            Check(carry.TwoHand && guard.TwoHand && carry.WeapB > guard.WeapB + 15,
+                $"{id}: two hands stay on, the high carry comes down to guard");
+        }
 
         // Men blink every few seconds, each in his own time, never for long; the dead lie with their eyes shut.
         int together = 0;
@@ -206,6 +220,22 @@ public static partial class SelfTest
         foreach (var id in new[] { "harrock", "sallow", "gorm", "sodling", "whinner", "grubber" })
         {
             var rig = SkinnedRig.Get(id)!;
+            if (id is "harrock" or "sallow" or "gorm" or "sodling")
+            {
+                Vector3[] Windup(AttackDir dir)
+                {
+                    rig.Blend(rig.Attack(dir), 0.45f, 1);
+                    rig.Skin();
+                    return rig.Mesh.Select(v => v.Pos).ToArray();
+                }
+                var overhead = Windup(AttackDir.Overhead);
+                var left = Windup(AttackDir.Left);
+                var right = Windup(AttackDir.Right);
+                Check(Enumerable.Range(0, left.Length).Any(i => Vector3.Distance(left[i], right[i]) > 0.25f)
+                    && Enumerable.Range(0, left.Length).Any(i => overhead[i].Y > left[i].Y + 0.4f)
+                    && Enumerable.Range(0, right.Length).Any(i => overhead[i].Y > right[i].Y + 0.4f),
+                    $"{id}: the side swings draw different arms back below the overhead pose");
+            }
             rig.Blend("idle", 0, 1);
             rig.Skin();
             float stood = rig.Mesh.Max(v => v.Pos.Y);

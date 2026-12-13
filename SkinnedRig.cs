@@ -73,6 +73,13 @@ sealed partial class SkinnedRig
         Mesh = new MeshKit3D.Vert[verts.Length];
     }
 
+    internal string Attack(AttackDir dir) => dir switch
+    {
+        AttackDir.Left when clips.ContainsKey("attack_left") => "attack_left",
+        AttackDir.Right when clips.ContainsKey("attack_right") => "attack_right",
+        _ => "attack"
+    };
+
     /// Lays a clip at `t` (0..1; a loop wraps) over the pose with weight `k`. The first call of a frame takes k = 1.
     public void Blend(string name, float t, float k)
     {

@@ -224,6 +224,9 @@ partial class BattleScreen
             case 900 or 902 or 904 or 906 when pendingShot == null: BannerScene((shotIndex - 900) / 2); shotFrames = 0; shotIndex++; break;
             case 901 or 903 or 905 or 907 when shotFrames > 20: pendingShot = $"banners-{(shotIndex - 900) / 2 + 1}"; shotIndex++; break;
             case 908 when pendingShot == null: Exit(); break;
+            // IRONFIELD_SHOTS_FROM=bannercharge: every fourth frame of the charge for a GIF.
+            case 910 when pendingShot == null: BannerChargeScene(); shotIndex++; break;
+            case 911: if (!StepBannerChargeShots()) Exit(); break;
             // IRONFIELD_SHOTS_FROM=gunpowder: a volley's flash and balls, its smoke, the loading (BattleScreen.Gunpowder.cs).
             case 340 when pendingShot == null: GunpowderScene(); shotFrames = 0; shotIndex++; break;
             case 341 or 343 or 345 when pendingShot == null && shotFrames > 3:
@@ -903,6 +906,59 @@ partial class BattleScreen
         blend = 0;
         yaw = MathHelper.PiOver2;
         pitch = -0.02f;
+    }
+
+    int bannerFrame;
+    Squad? bannerSquad;
+
+    /// Stagger the riders and their strides so each pennant is visible against the sky.
+    void BannerChargeScene()
+    {
+        battle = Battle.Empty(16, new BattleOptions());
+        SetWorld();
+        var b = battle;
+        b.Player.Pos = new Vector2(0, -80);
+        bannerSquad = b.AddSquad(0, Troops.Get("brevon_lancers"), 4, new Vector2(0, -10), 4, Vector2.UnitX);
+        bannerSquad.Order = Order.Hold;
+        bannerFrame = 0;
+        paused = true;
+        hudHidden = true;
+        SetCommand(true);
+        blend = 1;
+        selected.Clear();
+        camFocus = new Vector2(0, -9);
+        camYaw = MathHelper.PiOver2 + 0.12f;
+        camPitch = 0.16f;
+        zoom = 17f;
+        shotNoMouse = true;
+    }
+
+    /// One frame of the banner charge: 24 frames, one every fourth, the camera keeping pace with the company.
+    bool StepBannerChargeShots()
+    {
+        if (pendingShot != null) return true;
+        const int Frames = 92, Every = 4;
+        if (bannerFrame > Frames || bannerSquad == null) return false;
+        float t = bannerFrame / 60f;
+        battle.Time = 10 + t;
+        const float Pace = 7.2f;
+        float sum = 0;
+        for (int i = 0; i < bannerSquad.Units.Count; i++)
+        {
+            var u = bannerSquad.Units[i];
+            u.Pos = new Vector2(-5.4f + i * 3.6f + Pace * t, -10.5f + (i % 2) * 0.9f);
+            u.Facing = u.Heading = u.ViewFacing = u.ViewHeading = 0;
+            u.Speed = Pace;
+            u.Vel = new Vector2(Pace, 0f);
+            u.Couched = false;
+            u.CouchBlend = 0.04f + i * 0.055f;
+            u.Anim = i * 0.23f + t * Pace / Gait.Of(u, Pace).Length;
+            sum += u.Pos.X;
+        }
+        camFocus = new Vector2(sum / bannerSquad.Units.Count + 0.5f, -10f);
+        if (bannerFrame % Every == 0) pendingShot = $"banners-charge-{bannerFrame / Every:000}";
+        bannerFrame++;
+        return true;
     }
 
     /// Named men in the fight (docs/archive/COMPANY.md C6), staged for a shot: your company's banner with three honours and the

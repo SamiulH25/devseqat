@@ -4,14 +4,14 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Ironfield;
 
 /// `IRONFIELD_ANIM=/dir`: draws soldier, mount, and beast animations as strips of frames on a plain board and quits:
-/// one row per clip, eight frames a row, rendered through Puppet3D + Unit3D + PixelPost at 2x pixel scale. Written twice,
+/// one row per clip, twelve frames a row, rendered through Puppet3D + Unit3D + PixelPost at 2x pixel scale. Written twice,
 /// from three-quarter front (`anim-front.png`) and from the side (`anim-side.png`), for judging motion without playing.
 /// Drawing only: the units here are never in a battle.
 sealed class AnimSheet
 {
     /// `IRONFIELD_ANIM_ZOOM=2`: the camera that much closer, for looking at a pose.
     static readonly float Zoom = float.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_ANIM_ZOOM"), System.Globalization.CultureInfo.InvariantCulture, out float z) && z > 0 ? z : 1;
-    static readonly int Cols = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_ANIM_COLS"), out int n) ? n : 12;
+    static readonly int Cols = int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_ANIM_COLS"), out int n) ? Math.Clamp(n, 1, 512) : 12;
     const int PixelScale = 2, HalfW = 230, HalfH = 120, CellW = HalfW * PixelScale, CellH = HalfH * PixelScale;
 
     readonly GraphicsDevice gd;
@@ -35,13 +35,17 @@ sealed class AnimSheet
             skinnedBear = SkinnedMesh3D.TryLoad(gd, "bear_skinned.skin", "bear_tex.png");
             skinnedWolf = SkinnedMesh3D.TryLoad(gd, "wolf_skinned.skin", "wolf_tex.png");
         }
-        if (kit != null) puppet3D = new Puppet3D(kit, units3D);
+        if (kit != null)
+        {
+            puppet3D = new Puppet3D(kit, units3D);
+            puppet3D.NoteArrow = (tail, dir) => lastArrow = (tail, dir, puppet3D.Now);
+        }
         fx = new AlphaTestEffect(gd) { Texture = art.Atlas, VertexColorEnabled = true, AlphaFunction = CompareFunction.Greater, ReferenceAlpha = 128 };
         flat = new BasicEffect(gd) { VertexColorEnabled = true };
     }
 
     /// One clip: its name and how to set the unit (and the clock) for frame k of n.
-    record Clip(string Name, string Troop, Action<Unit, float> Set, string? Horse = null, float Span = 0);
+    record Clip(string Name, string Troop, Action<Unit, float> Set, string? Horse = null, float Span = 1, bool Loop = false, bool Fixed = false);
 
     /// A whole blow as the sim runs it: Windup, Active (the sweep, by SwingProgress), Recover.
     static Clip Swing(string name, string troop, AttackDir dir, string? horse = null, float pace = 0)
@@ -53,6 +57,8 @@ sealed class AnimSheet
         {
             float s = k * total;
             u.Swing = dir; u.Vel = u.Dir * pace; u.ActiveDuration = Act;
+            if (t.Flying) u.Altitude = 1.2f * (1 - Ease.InOut(Math.Clamp((s - t.Windup * 0.7f) / (t.Windup * 0.3f + Act), 0, 1))
+                + Ease.InOut(Math.Clamp((s - t.Windup - Act) / t.Recover, 0, 1)));
             if (s < t.Windup) { u.Action = UnitAction.Windup; u.ActionTimer = u.WindupDuration = t.Windup; u.ActionTimer -= s; }
             else if ((s -= t.Windup) < Act) { u.Action = UnitAction.Active; u.ActionTimer = Act - s; u.SwingProgress = s / Act; }
             else if ((s -= Act) < t.Recover) { u.Action = UnitAction.Recover; u.ActionTimer = t.Recover - s; u.SwingProgress = 1; }
@@ -63,12 +69,12 @@ sealed class AnimSheet
     /// A horse archer's whole shot, his aim `off` radians from the horse's nose, at `pace` m/s: nock, draw, hold, loose.
     static Clip HorseBow(string name, float off, float pace) => new(name, "kheshig_riders", (u, k) =>
     {
-        u.Ammo = 5; u.EnemyDist = 20; u.Vel = u.HeadingDir * pace; u.Anim = k * 3;
-        u.AimYaw = u.Heading + off;
+        u.Ammo = u.Type.Ammo - 1; u.EnemyDist = 20; u.Vel = u.HeadingDir * pace;
+        u.ViewFacing = u.Facing = u.AimYaw = u.Heading + off;
         u.Pull = k is < 0.7f ? Math.Clamp((k - 0.35f) / 0.25f, 0, 1) : 0;
         u.Action = k is >= 0.7f and < 0.87f ? UnitAction.Recover : UnitAction.None;
         u.ActionTimer = u.Action == UnitAction.Recover ? 0.25f * (0.87f - k) / 0.17f : 0;
-        u.Cooldown = k < 0.35f ? 0.99f * (1 - k / 0.35f) : k >= 0.87f ? 1.2f : 0;
+        u.Cooldown = k <= 0.35f ? MathF.Max(0.001f, 0.99f * (1 - k / 0.35f)) : k >= 0.87f ? 0.99f : 0;
     }, "steppe_horse", 1.6f);
 
     static Clip Dies(string name, string troop, float up = 0) => new(name, troop, (u, k) =>
@@ -77,7 +83,8 @@ sealed class AnimSheet
         if (!u.Dead) { u.Dead = true; u.DiedAt = 10 + k * 1.6f; u.DiedFrom = u.Pos + u.Dir + new Vector2(-u.Dir.Y, u.Dir.X) * 0.6f; u.Vel = Vector2.Zero; }
     }, Span: 1.6f);
 
-    static Clip Goes(string name, string troop, float speed, float up = 0) => new(name, troop, (u, k) => { u.Vel = u.Dir * speed; u.Altitude = up; }, Span: up > 0 ? 0.7f : 0.8f);
+    static Clip Goes(string name, string troop, float speed, float up = 0) =>
+        new(name, troop, (u, k) => { u.Vel = u.Dir * speed; u.Altitude = up; }, Loop: true);
 
     static IEnumerable<Clip> Beasts()
     {
@@ -107,7 +114,7 @@ sealed class AnimSheet
     static readonly Clip[] Clips =
     {
         Under("sword", "men_at_arms"),
-        Under("axe", "clansmen"),
+        Under("axe", "raiders"),
         Under("spear", "oasis_levy"),
         Under("marching", "men_at_arms", 1.4f),
         Stance("sword", "men_at_arms"),
@@ -118,8 +125,8 @@ sealed class AnimSheet
         Stance("dane axe", "axemen"),
         Stance("halberd", "vespra_billmen"),
         Stance("pike", "league_pikes"),
-        new("walk", "men_at_arms", (u, k) => u.Vel = u.Dir * 1.6f),
-        new("run", "men_at_arms", (u, k) => u.Vel = u.Dir * 4.6f),
+        Goes("walk", "men_at_arms", 1.6f),
+        Goes("run", "men_at_arms", 4.6f),
         new("idle", "men_at_arms", (u, k) => { }, Span: 6),
         Swing("sword right", "men_at_arms", AttackDir.Right),
         Swing("sword overhead", "men_at_arms", AttackDir.Overhead),
@@ -139,24 +146,34 @@ sealed class AnimSheet
         Swing("two-hand spear thrust", "shire_billmen", AttackDir.Thrust),
         Swing("spear+shield thrust", "oasis_levy", AttackDir.Thrust),
         Swing("spear+shield overarm", "oasis_levy", AttackDir.Overhead),
-        new("block", "men_at_arms", (u, k) => { u.Action = k < 0.5f ? UnitAction.Block : UnitAction.Stagger; u.HitFlash = k >= 0.5f ? 0.15f * (1 - (k - 0.5f) * 2) : 0; }),
+        new("block", "men_at_arms", (u, k) =>
+        {
+            u.Action = k is >= 0.12f and < 0.72f ? UnitAction.Block : UnitAction.None;
+            u.HitStop = k >= 0.4f ? MathF.Max(0, 0.5f - k) : 0;
+        }),
         new("bow", "commons_bowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20; u.Pull = Math.Clamp((k - 0.15f) / 0.45f, 0, 1); if (k > 0.75f) { u.Pull = 0; u.Action = UnitAction.Recover; u.ActionTimer = 0.25f * (1 - (k - 0.75f) * 4); } else u.Cooldown = k < 0.15f ? 0.4f * (1 - k / 0.15f) : 0; }),
         HorseBow("horsebow front", 0, 0),
         HorseBow("horsebow left", -MathHelper.PiOver2, 0),
         HorseBow("horsebow right", 1.25f, 0),
-        HorseBow("horsebow back", -1.9f, 0),
+        HorseBow("horsebow back", MathHelper.ToRadians(-150), 0),
         HorseBow("horsebow gallop left", -MathHelper.PiOver2, 7.5f),
-        HorseBow("horsebow gallop back", -1.9f, 7.5f),
+        HorseBow("horsebow gallop back", MathHelper.ToRadians(-150), 7.5f),
         new("crossbow", "crossbowmen", (u, k) => { u.Ammo = 10; u.EnemyDist = 20;
             if (k < 0.5f) u.Cooldown = 2.0f - k * 1.5f;
             else if (k < 0.75f) u.Cooldown = 1.0f - (k - 0.5f) / 0.25f;
             else { u.Action = UnitAction.Recover; u.ActionTimer = 0.25f * (1 - (k - 0.75f) * 4); } }, Span: 2.0f),
         new("fall", "men_at_arms", (u, k) => { if (k < 0.1f) u.Action = UnitAction.Block; else if (!u.Dead) { u.Dead = true; u.DiedAt = 10 + k * 1.2f; u.DiedFall = Fall.Cut; u.DiedFrom = u.Pos + u.Dir; } }, Span: 1.2f),
         new("hit in windup", "men_at_arms", (u, k) => { u.Swing = AttackDir.Right; u.WindupDuration = 0.5f; if (k < 0.5f) { u.Action = UnitAction.Windup; u.ActionTimer = 0.5f - k; } else if (k < 0.75f) { u.Action = UnitAction.Stagger; u.ActionTimer = 0.75f - k; u.HitFlash = MathF.Max(0, 0.65f - k); } else u.Action = UnitAction.None; }, Span: 1.0f),
-        new("thrown", "men_at_arms", (u, k) => { if (k >= 0.3f && u.Action == UnitAction.None && k < 0.4f) { u.Pos -= u.Dir * 1.3f; u.Action = UnitAction.Stagger; u.ActionTimer = 0.6f; } if (k > 0.85f) u.Action = UnitAction.None; }, Span: 1.0f),
-        new("rider gallop", "paladin_knights", (u, k) => { u.Vel = u.Dir * 8.6f; u.Anim = k; u.Couched = true; }, Horse: "warhorse", Span: 1.0f),
-        new("rider trot", "reaver_horsemen", (u, k) => { u.Vel = u.Dir * 4f; u.Anim = k; }, Horse: "warhorse", Span: 1.0f),
-        new("rider look", "reaver_horsemen", (u, k) => { u.Vel = u.Dir * 1.6f; u.Anim = k; u.Facing = u.ViewFacing = u.Heading + (k - 0.5f) * 3.6f; }, Horse: "warhorse", Span: 1.0f), // turning in the saddle, from far left to far right
+        new("thrown", "men_at_arms", (u, k) =>
+        {
+            if (k < 0.2f) return;
+            if (k < 0.8f && u.Action == UnitAction.None) u.Pos -= u.Dir * 1.3f;
+            u.ActionTimer = MathF.Max(0, 0.8f - k);
+            u.Action = u.ActionTimer > 0 ? UnitAction.Stagger : UnitAction.None;
+        }, Fixed: true),
+        new("rider gallop", "paladin_knights", (u, k) => { u.Vel = u.Dir * 8.6f; u.Couched = true; }, Horse: "warhorse", Loop: true),
+        new("rider trot", "reaver_horsemen", (u, k) => u.Vel = u.Dir * 4f, Horse: "warhorse", Loop: true),
+        new("rider look", "reaver_horsemen", (u, k) => { u.Vel = u.Dir * 1.6f; u.Facing = u.ViewFacing = u.Heading - MathF.Cos(k * MathF.Tau) * 1.8f; }, Horse: "warhorse", Loop: true),
         Swing("rider cut", "reaver_horsemen", AttackDir.Right, "warhorse", 6.2f),
     };
 
@@ -377,19 +394,41 @@ sealed class AnimSheet
         Directory.CreateDirectory(dir);
         Sky.Set(new Weather(13, 0, 0));
         var sheet = new AnimSheet(gd, art, sh);
-        var clips = Clips.Concat(Beasts()).Where(c => filter == "" || filter.Split(',').Any(f => c.Name.Contains(f))).ToArray();
-        sheet.Render(clips, 0.6f, Path.Combine(dir, "anim-front.png"));
-        sheet.Render(clips, 1.45f, Path.Combine(dir, "anim-side.png"));
+        var filters = filter.Split(',');
+        var clips = Clips.Concat(Beasts()).Where(c => filters.Any(f => c.Name.Contains(f))).ToArray();
+        if (clips.Length == 0) throw new ArgumentException($"No animations match '{filter}'");
+        for (int i = 0; i < clips.Length; i++)
+            if (clips[i].Loop) clips[i] = clips[i] with { Span = Motion.LoopSpan(MakeUnit(clips[i], 0, out _)) };
+        if (Environment.GetEnvironmentVariable("IRONFIELD_ANIM_VIEW") is { } view)
+        {
+            using var index = File.CreateText(Path.Combine(dir, "clips.tsv"));
+            foreach (var c in clips)
+            {
+                int count = Math.Max(12, (int)MathF.Round(c.Span * 30));
+                string name = c.Name.Replace("+", "and").Replace(' ', '-');
+                sheet.Render([c], view == "side" ? 1.45f : 0.6f, Path.Combine(dir, name + ".png"), count);
+                index.WriteLine($"{name}\t{count}\t{(int)MathF.Round(c.Span * 100)}");
+            }
+            return;
+        }
+        int page = 0;
+        foreach (var rows in clips.Chunk(Math.Min(48, Math.Max(1, 360 / Cols))))
+        {
+            string suffix = page++ == 0 ? "" : $"-{page}";
+            sheet.Render(rows, 0.6f, Path.Combine(dir, $"anim-front{suffix}.png"), Cols);
+            sheet.Render(rows, 1.45f, Path.Combine(dir, $"anim-side{suffix}.png"), Cols);
+        }
         Console.WriteLine($"{clips.Length} clips -> {dir} ({(sheet.puppet3D != null ? "3D 2x" : "2D")}): " + string.Join(", ", clips.Select(c => c.Name)));
     }
 
-    void Render(Clip[] clips, float camYaw, string path)
+    void Render(Clip[] clips, float camYaw, string path, int count)
     {
-        int w = Cols * CellW, h = clips.Length * CellH;
+        int cols = count <= 32 ? count : 16, rows = (count + cols - 1) / cols;
+        int w = cols * CellW, h = clips.Length * rows * CellH;
         Color[] px;
         if (sh != null && puppet3D != null)
         {
-            int hw = Cols * HalfW, hh = clips.Length * HalfH;
+            int hw = w / PixelScale, hh = h / PixelScale;
             using var rtCol = new RenderTarget2D(gd, hw, hh, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
             using var rtNd = new RenderTarget2D(gd, hw, hh, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
             using var rtOut = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None);
@@ -401,25 +440,21 @@ sealed class AnimSheet
 
             for (int row = 0; row < clips.Length; row++)
             {
-                // Played from a little before the clip at the battle's own step, so what is drawn is what carries over (Motion.cs).
-                var c = clips[row];
-                var u = MakeUnit(c, 0, out _);
-                float span = c.Span > 0 ? c.Span : 1;
-                int steps = (int)MathF.Ceiling(span * 60), lead = 30, at = 0;
-                for (int n = -lead; n < steps; n++)
+                var clip = clips[row];
+                var camera = Fit(clip, camYaw, count);
+                Play(clip, count, (u, now, i) =>
                 {
-                    c.Set(u, MathF.Max(0, n) / (float)steps);
-                    if (n < 0 && c.Name.Contains("blow")) u.Action = UnitAction.None;
-                    u.Speed = u.Vel.Length();
-                    if (!u.Dead) u.Pos += u.Vel / 60;
-                    float now = 10 + n / 60f;
-                    u.CouchBlend = u.Couched ? 1 : 0;
-                    if (n >= 0 && at < Cols && n >= at * steps / Cols) Cell3D(rtCol, rtNd, row, at++, u, now, camYaw);
-                    else Draw3D(u, now, Matrix.Identity);
-                }
+                    var anchor = clip.Fixed ? Vector2.Zero : u.Pos;
+                    var target = new Vector3(anchor.X, 0, anchor.Y) + camera.Centre;
+                    var eye = target + camera.Offset;
+                    var view = Matrix.CreateLookAt(eye, target, Vector3.Up);
+                    float travel = u.Speed * clip.Span;
+                    float spacing = clip.Loop ? travel / Math.Max(1, MathF.Round(travel)) : 1;
+                    Cell3D(rtCol, rtNd, row * rows + i / cols, i % cols, u, now, view, eye, anchor, spacing);
+                });
             }
 
-            sh.PixelPostTo(rtOut, rtCol, rtNd, PixelScale, Vector3.One);
+            sh.PixelPostTo(rtOut, rtCol, rtNd, PixelScale, Vector3.One, outlineCfg: new Vector4(0.95f, 0.85f, 0.90f, -1));
             gd.SetRenderTarget(null);
             px = new Color[w * h];
             rtOut.GetData(px);
@@ -430,20 +465,66 @@ sealed class AnimSheet
             gd.SetRenderTarget(rt);
             gd.Clear(new Color(118, 128, 112));
             for (int row = 0; row < clips.Length; row++)
-                for (int col = 0; col < Cols; col++)
+                for (int col = 0; col < count; col++)
                 {
-                    gd.Viewport = new Viewport(col * CellW, row * CellH, CellW, CellH);
+                    gd.Viewport = new Viewport(col % cols * CellW, (row * rows + col / cols) * CellH, CellW, CellH);
                     gd.Clear(ClearOptions.DepthBuffer, Color.Black, 1, 0);
-                    Cell2D(clips[row], col / (float)Cols, camYaw);
+                    Cell2D(clips[row], col / (float)count, camYaw);
                 }
             gd.SetRenderTarget(null);
             px = new Color[w * h];
             rt.GetData(px);
         }
 
-        for (int row = 0; row < clips.Length; row++) // a dark line between the rows, so each strip reads on its own
-            for (int x = 0; x < w; x++) px[row * CellH * w + x] = new Color(64, 70, 60);
         File.WriteAllBytes(path, SpriteDump.Png(px, w, h));
+    }
+
+    // Warm up the motion springs, then sample on exact frame boundaries, with substeps no longer than a battle tick.
+    void Play(Clip c, int count, Action<Unit, float, int> sample)
+    {
+        var u = MakeUnit(c, 0, out _);
+        lastArrow = null;
+        int substeps = (int)MathF.Ceiling(c.Span * 60 / count), steps = substeps * count;
+        float dt = c.Span / steps;
+        for (int n = -(int)MathF.Ceiling(0.5f / dt); n < steps; n++)
+        {
+            c.Set(u, Math.Max(0, n) / (float)steps);
+            if (n < 0 && u.Action == UnitAction.Windup) u.Action = UnitAction.None;
+            u.Speed = u.Vel.Length();
+            if (!u.Dead) u.Pos += u.Vel * dt;
+            float now = 10 + n * dt;
+            u.CouchBlend = u.Couched ? 1 : 0;
+            if (n >= 0 && n % substeps == 0) sample(u, now, n / substeps);
+            else Draw3D(u, now, Matrix.Identity);
+        }
+    }
+
+    // Fit the full swept silhouette once, not each pose: the lens must not pump as the body moves.
+    (Vector3 Centre, Vector3 Offset) Fit(Clip clip, float yaw, int count)
+    {
+        var unit = MakeUnit(clip, 0, out _);
+        float a = MathHelper.PiOver2 + yaw;
+        var back = Vector3.Normalize(new Vector3(MathF.Cos(a), 0.18f, MathF.Sin(a)));
+        if (Skinned(unit))
+            return (Vector3.Up * (unit.Type.Breed == "bear" ? 0.9f : 0.55f), back * ((unit.Type.Breed == "bear" ? 6.5f : 4.2f) / Zoom));
+        var axes = Matrix.CreateLookAt(Vector3.Zero, -back, Vector3.Up);
+        var min = new Vector3(float.MaxValue);
+        var max = new Vector3(float.MinValue);
+        Play(clip, count, (u, now, i) =>
+        {
+            var origin = clip.Fixed ? Vector3.Zero : new Vector3(u.Pos.X, 0, u.Pos.Y);
+            Draw3D(u, now, axes);
+            for (int j = 0; j < units3D.N; j++)
+            {
+                var p = Vector3.Transform(units3D.A[j].Position - origin, axes);
+                min = Vector3.Min(min, p);
+                max = Vector3.Max(max, p);
+            }
+        });
+        var extent = (max - min) * 0.5f;
+        float radius = MathF.Max(extent.Y, extent.X * HalfH / HalfW);
+        float distance = extent.Z + radius * 1.1f / MathF.Tan(0.275f);
+        return (Vector3.Transform((min + max) * 0.5f, Matrix.Transpose(axes)), back * (distance / Zoom));
     }
 
     static Unit MakeUnit(Clip c, float k, out float now)
@@ -453,7 +534,7 @@ sealed class AnimSheet
         if (c.Horse != null) u.Horse = Troops.Mount(c.Horse);
         c.Set(u, k);
         u.Speed = u.Vel.Length();
-        now = c.Span > 0 ? 0.001f + k * c.Span : 1f;
+        now = 10 + k * c.Span;
         return u;
     }
 
@@ -476,24 +557,37 @@ sealed class AnimSheet
 
     bool Skinned(Unit u) => (u.Type.Breed is "wolf" or "hound" ? skinnedWolf : u.Type.Breed == "bear" ? skinnedBear : null) != null;
 
+    (Vector3 Tail, Vector3 Dir, float Time)? lastArrow;
+
     void Draw3D(Unit u, float now, Matrix view)
     {
         units3D.N = 0;
         puppet3D!.Now = now;
         puppet3D.Detail = 0;
         puppet3D.BeginCamera(view);
-        if (!Skinned(u)) puppet3D.TryDraw(u, 0);
+        if (Skinned(u)) Motion.Of(u, now);
+        else
+        {
+            puppet3D.TryDraw(u, 0);
+            // In a battle the missile list takes over from the hand; here show the first few frames of flight.
+            if (u.Action == UnitAction.Recover && lastArrow is { } shot && now - shot.Time < 0.14f)
+            {
+                var grip = Look.GripOf(u.Type.Look.Weapon);
+                var tail = shot.Tail + shot.Dir * ((now - shot.Time) * 16);
+                puppet3D.DrawMissile(tail + shot.Dir * (grip == Grip.Crossbow ? 0.47f : 0.75f), tail, grip, u.Palette);
+            }
+        }
     }
 
-    void Cell3D(RenderTarget2D rtCol, RenderTarget2D rtNd, int row, int col, Unit u, float now, float camYaw)
+    void Cell3D(RenderTarget2D rtCol, RenderTarget2D rtNd, int row, int col, Unit u, float now, Matrix view, Vector3 eye, Vector2 anchor, float spacing)
     {
-        var (view, proj, eye) = CellCamera(u, camYaw, HalfW / (float)HalfH);
+        var proj = Matrix.CreatePerspectiveFieldOfView(0.55f, HalfW / (float)HalfH, 0.1f, 100);
         var vp = new Viewport(col * HalfW, row * HalfH, HalfW, HalfH);
 
         gd.SetRenderTarget(rtCol);
         gd.Viewport = vp;
         gd.Clear(ClearOptions.DepthBuffer, Color.Black, 1, 0);
-        Ground(view, proj, u.Pos);
+        Ground(view, proj, anchor, spacing);
 
         Draw3D(u, now, view);
         if (units3D.N == 0 && !Skinned(u)) return;
@@ -540,9 +634,9 @@ sealed class AnimSheet
     }
 
     /// A flat square of turf under the unit with a cross at the origin, so drift and sliding feet show.
-    void Ground(Matrix view, Matrix proj, Vector2 under = default)
+    void Ground(Matrix view, Matrix proj, Vector2 under = default, float spacing = 1)
     {
-        float ox = MathF.Floor(under.X), oz = MathF.Floor(under.Y);
+        float shift = under.Y % spacing;
         var g = new Color(96, 114, 80);
         var m = new Color(64, 74, 54);
         var v = new List<VertexPositionColor>();
@@ -551,11 +645,14 @@ sealed class AnimSheet
             v.Add(new(new(x0, 0, z0), c)); v.Add(new(new(x1, 0, z0), c)); v.Add(new(new(x0, 0, z1), c));
             v.Add(new(new(x1, 0, z0), c)); v.Add(new(new(x1, 0, z1), c)); v.Add(new(new(x0, 0, z1), c));
         }
-        Q(-3, -3, 3, 3, g);
-        for (int i = -3; i <= 3; i++) { Q(i - 0.015f, -3, i + 0.015f, 3, m); Q(-3, i - 0.015f, 3, i + 0.015f, m); }
+        const float edge = 7;
+        Q(-edge, -edge, edge, edge, g);
+        for (int i = -7; i <= 7; i++) Q(i - 0.015f, -edge, i + 0.015f, edge, m);
+        for (float z = -shift - MathF.Floor(edge / spacing) * spacing; z <= edge; z += spacing)
+            if (z >= -edge) Q(-edge, z - 0.015f, edge, z + 0.015f, m);
         gd.DepthStencilState = DepthStencilState.None;
         gd.RasterizerState = RasterizerState.CullNone;
-        flat.World = Matrix.CreateTranslation(ox, 0, oz); flat.View = view; flat.Projection = proj;
+        flat.World = Matrix.CreateTranslation(under.X, 0, under.Y); flat.View = view; flat.Projection = proj;
         flat.CurrentTechnique.Passes[0].Apply();
         gd.DrawUserPrimitives(PrimitiveType.TriangleList, v.ToArray(), 0, v.Count / 3);
     }

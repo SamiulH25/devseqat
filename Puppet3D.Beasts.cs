@@ -163,10 +163,12 @@ sealed partial class Puppet3D
     float BearRig(Unit u)
     {
         var (bob, rock) = Bound();
+        bool overhead = u.Swing is AttackDir.Overhead or AttackDir.Thrust;
         float waddle = MathF.Sin(bCycle * MathF.Tau) * 0.05f * bStride;
         float y = 0.86f + bob * 0.04f - bHit * 0.06f;
-        // It rears on its hind legs and hangs there, then comes down with its weight behind the paw.
-        float rear = 52f * bWind + 10f * bHit, a = Rad(rear - rock * 5f), c = MathF.Cos(a), sn = MathF.Sin(a);
+        // It rears on its hind legs and hangs there, then comes down with its weight behind the paw; a side blow
+        // rears less and sweeps one paw across.
+        float rear = (overhead ? 52f : 24f) * bWind + (overhead ? 10f : 4f) * bHit, a = Rad(rear - rock * 5f), c = MathF.Cos(a), sn = MathF.Sin(a);
         float z = bHit * 0.2f - bWind * 0.06f;
         var pivot = new Vector3(0, y, -0.4f + z);
         Vector3 P(Vector3 v) { var d = v + new Vector3(0, 0, z) - pivot; return pivot + new Vector3(d.X, d.Y * c + d.Z * sn, -d.Y * 0 + d.Z * c - d.Y * sn); }
@@ -178,16 +180,16 @@ sealed partial class Puppet3D
             var hip = front ? P(rest) : rest + new Vector3(0, 0, z);
             var stand = new Vector3(sd * 0.37f, 0.05f, front ? 0.42f : -0.46f);
             var reach = stand;
-            if (front)
+            bool paw = front && (overhead || sd == bSide);
+            if (paw)
             {
-                bool paw = sd == bSide || u.Swing is AttackDir.Overhead or AttackDir.Thrust;
-                var cocked = hip + new Vector3(sd * (paw ? 0.24f : 0.08f), paw ? 0.06f : -0.3f, paw ? 0.34f : 0.4f);
-                var struck = new Vector3(paw ? -sd * 0.08f : sd * 0.24f, paw ? 0.28f : 0.06f, paw ? 1.0f : 0.6f);
+                var cocked = overhead ? hip + new Vector3(sd * 0.24f, 0.06f, 0.34f) : hip + new Vector3(sd * 0.5f, 0.15f, 0.15f);
+                var struck = overhead ? new Vector3(-sd * 0.08f, 0.28f, 1.0f) : new Vector3(-sd * 0.38f, 0.2f, 0.95f);
                 reach = Vector3.Lerp(cocked, struck, bHit / MathF.Max(0.01f, bWind + bHit));
             }
-            BeastLeg3(kit.BearThigh, kit.BearShin, kit.BearFoot, hip, stand, QuadPhase(i), 0.13f, 0.72f, !front, MeshKit3D.PatFur, reach, front ? Math.Clamp(bWind + bHit, 0, 1) : 0);
+            BeastLeg3(kit.BearThigh, kit.BearShin, kit.BearFoot, hip, stand, QuadPhase(i), 0.13f, 0.72f, !front, MeshKit3D.PatFur, reach, paw ? Math.Clamp(bWind + bHit, 0, 1) : 0);
         }
-        float yaw = bSide * (bWind * 14f - bHit * 18f) + waddle * 70f;
+        float yaw = overhead ? waddle * 70f : bSide * (bWind * 14f - bHit * 18f) + waddle * 70f;
         Vector3 bR = RotY(Vector3.UnitX, yaw), bUp = RotY(new Vector3(0, c, -sn), yaw), bFwd = RotY(new Vector3(0, sn, c), yaw);
         EmitLocal(kit.BearBody, P(new Vector3(waddle * 0.5f, y, 0)), bR, bUp, bFwd, 1f, 1f, 1f, MeshKit3D.PatFur);
         if (bRider > 0) EmitLocal(kit.BearTack, P(new Vector3(waddle * 0.5f, y, 0)), bR, bUp, bFwd);
@@ -253,7 +255,7 @@ sealed partial class Puppet3D
 
         // Aloft it beats hard to climb and hardly at all in the stoop; it flares over its prey and drives the wings down on the blow.
         float air = Ease.InOut((u.Altitude - 0.15f) / 1.2f), work = Moved(4, u.Climbing || u.Routing ? 1.15f : 0.85f);
-        float ph = (Alive(u) * 1.7f + Ease.Hash(u.Index)) * MathF.Tau;
+        float ph = (Alive(u) * Motion.WingRate(u) + Ease.Hash(u.Index)) * MathF.Tau;
         float flap = Beat(ph) * work, flapLag = Beat(ph - 0.7f) * work;
         (float w, float h) = u.Dead ? (0f, 0f) : Motion.Blow(u);
         float turn = MathHelper.WrapAngle(u.Facing - u.ViewFacing);
@@ -297,7 +299,7 @@ sealed partial class Puppet3D
         EmitLocal(kit.WyvernHead, neckB, Vector3.UnitX, RotX(Vector3.UnitY, hPitch), RotX(Vector3.UnitZ, hPitch));
 
         // Scorpion-curling venomous tail
-        float sway = MathF.Sin(bClock * 2.4f + u.Index) * 0.18f - bTurn * 0.2f;
+        float sway = MathHelper.Lerp(MathF.Sin(bClock * 2.4f + u.Index), MathHelper.Lerp(MathF.Sin(bCycle * MathF.Tau), flapLag, air), bStride) * 0.18f - bTurn * 0.2f;
         float trailWave = flapLag * 0.16f * air;
         var t0 = new Vector3(0, y, -0.55f);
         var t1 = Vector3.Lerp(new Vector3(sway, y - 0.04f + trailWave * 0.6f, -1.05f), new Vector3(0, y + 0.48f, -0.94f), rear);
@@ -347,7 +349,7 @@ sealed partial class Puppet3D
     {
         UnitMatTable.FillBeast(new Color(128, 96, 86), new Color(68, 52, 64), new Color(42, 34, 32), tint, palCols); palDirty = true;
         float air = Ease.InOut((u.Altitude - 0.15f) / 0.9f), turn = MathHelper.WrapAngle(u.Facing - u.ViewFacing);
-        float ph = (Alive(u) * 2.4f + Ease.Hash(u.Index)) * MathF.Tau, work = Moved(4, u.Climbing || u.Routing ? 1.15f : 0.85f);
+        float ph = (Alive(u) * Motion.WingRate(u) + Ease.Hash(u.Index)) * MathF.Tau, work = Moved(4, u.Climbing || u.Routing ? 1.15f : 0.85f);
         BeastFrame(u, ground, Math.Clamp(turn * 24f, -22f, 22f) * air);
         float flap = Beat(ph) * work, lag = Beat(ph - 0.7f) * work;
         flap = MathHelper.Lerp(MathHelper.Lerp(flap, 1.15f, bWind), -0.9f, MathF.Min(1, bHit));
@@ -380,7 +382,7 @@ sealed partial class Puppet3D
         // Warm golden-tawny lion body, deep bronze-brown eagle plumage, golden beak & eyes
         UnitMatTable.FillBeast(new Color(176, 134, 78), new Color(92, 62, 40), new Color(44, 34, 26), tint, palCols); palDirty = true;
         float air = Ease.InOut((u.Altitude - 0.15f) / 1.2f), turn = MathHelper.WrapAngle(u.Facing - u.ViewFacing);
-        float ph = (Alive(u) * 1.8f + Ease.Hash(u.Index)) * MathF.Tau, work = Moved(4, u.Climbing || u.Routing ? 1.15f : 0.8f);
+        float ph = (Alive(u) * Motion.WingRate(u) + Ease.Hash(u.Index)) * MathF.Tau, work = Moved(4, u.Climbing || u.Routing ? 1.15f : 0.8f);
         float flap = Beat(ph) * work, lag = Beat(ph - 0.7f) * work;
         BeastFrame(u, ground, Math.Clamp(turn * 24f, -22f, 22f) * air, lag * 5f * air);
         flap = MathHelper.Lerp(MathHelper.Lerp(flap, 1.1f, bWind), -0.85f, MathF.Min(1, bHit));
@@ -486,6 +488,7 @@ sealed partial class Puppet3D
             BeastLeg3(gargoyle ? kit.GargoyleThigh : kit.WereThigh, kit.WereShank, kit.WereFoot, new Vector3(sd * 0.19f, hipY, -0.08f + z * 0.7f), stand, sd > 0 ? 0 : 0.5f, 0.12f + 0.14f * bGait.Run, 0.68f, true);
         }
         float hunch = 32f + 12f * bGait.Run * bStride + 26f * bHit - 16f * bWind, yaw = (both ? 0 : bSide * (26f * bWind - 30f * bHit)) + step * 7f;
+        hunch *= 1 - bDead;
         Vector3 bR = RotY(Vector3.UnitX, yaw), bU = RotY(RotX(Vector3.UnitY, hunch), yaw), bF = RotY(RotX(Vector3.UnitZ, hunch), yaw);
         var hips = new Vector3(0, hipY - 0.04f, z);
         Vector3 On(float x, float up, float ahead) => hips + bR * x + bU * up + bF * ahead;
@@ -502,12 +505,13 @@ sealed partial class Puppet3D
                 hand = Vector3.Lerp(hand, sh + new Vector3(-sd * (both ? 0.1f : 0.36f), -0.36f, 0.62f), MathF.Min(1, bHit));
             }
             else hand += new Vector3(sd * 0.1f, 0.1f, -0.16f) * bHit;
+            if (bDead > 0) hand = Plant(Vector3.Lerp(hand, On(sd * 0.70f, 0.12f, 0), bDead));
             var elbow = Vector3.Lerp(sh, hand, 0.48f) + new Vector3(sd * 0.12f, -0.06f, -0.12f * (1 - bHit * 0.6f));
             EmitBone(kit.WereThigh, sh, elbow, Vector3.UnitZ);
             EmitBone(kit.WerewolfArm, elbow, hand, Vector3.UnitZ);
         }
         float nod = 8f + bHit * 14f - bWind * 14f, look = yaw * 0.35f + Math.Clamp(MathHelper.ToDegrees(bTurn) * 0.4f, -24, 24);
-        EmitLocal(gargoyle ? kit.GargoyleHead : kit.WerewolfHead, On(0, 0.90f, 0.20f), RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look));
+        EmitLocal(gargoyle ? kit.GargoyleHead : kit.WerewolfHead, On(0, 0.90f, 0.20f * (1 - bDead)), RotY(Vector3.UnitX, look), RotY(RotX(Vector3.UnitY, nod), look), RotY(RotX(Vector3.UnitZ, nod), look));
         float wag = MathF.Sin(bClock * 4f + u.Index) * 0.10f - step * 0.1f;
         EmitBone(gargoyle ? kit.GargoyleTail : kit.WolfTail, hips + new Vector3(0, 0.06f, -0.14f), hips + new Vector3(wag, -0.24f + bGait.Run * bStride * 0.24f, -0.66f), Vector3.UnitZ);
     }
@@ -582,6 +586,7 @@ sealed partial class Puppet3D
         byte brutePat = golem || ogre || bull ? MeshKit3D.PatSmooth : MeshKit3D.PatScale;
         // Hulking hunched torso + fierce head
         float hunch = (golem ? 6f : ogre || bull ? 10f : 18f) + smash * 32f - windup * 22f, yaw = side * (30f * windup - 36f * smash) + step * 6f, sway = step * 5f;
+        hunch *= 1 - bDead;
         Vector3 Turn(Vector3 v) => RotY(RotX(RotZ(v, sway), hunch), yaw);
         Vector3 bR = Turn(Vector3.UnitX), bU = Turn(Vector3.UnitY), bF = Turn(Vector3.UnitZ);
         var hips = new Vector3(0, hipY - 0.04f, z);
@@ -609,6 +614,7 @@ sealed partial class Puppet3D
                 hand = Vector3.Lerp(hand, sh + (chop ? new Vector3(-0.22f, -0.5f, 0.52f) : new Vector3(-side * 0.42f, -0.26f, 0.56f)), MathF.Min(1, smash));
             }
             else hand = Vector3.Lerp(Vector3.Lerp(hand, sh + new Vector3(-0.2f, 0.02f, 0.42f), windup), sh + new Vector3(-0.22f, -0.42f, -0.26f), MathF.Min(1, smash)); // the off arm balances it
+            if (bDead > 0) hand = Plant(Vector3.Lerp(hand, On(sd * 0.78f, 0.14f, 0), bDead));
             var elbow = Vector3.Lerp(sh, hand, 0.50f) + new Vector3(sd * 0.14f, -0.04f, -0.14f);
             EmitBone(golem ? kit.GolemArm : kit.BruteArm, sh, elbow, Vector3.UnitZ, 1f, brutePat);
             EmitBone(golem ? kit.GolemFist : ogre ? kit.OgreForearm : kit.BruteArm, elbow, hand, Vector3.UnitZ, 1f, brutePat);
@@ -674,7 +680,8 @@ sealed partial class Puppet3D
                 UnitAction.Recover => (0.68f + 0.32f * Motion.Recovered(u), 1f),
                 _ => (0f, 0f),
             };
-            rig.Blend("attack", t, Moved(4, k));
+            float weight = Moved(4, k);
+            if (weight > 0) rig.Blend(rig.Attack(u.Swing), t, weight);
             float air = (Now - u.LeapAt) / Battle.LeapTime;
             if (u.LeapAt >= 0 && air is >= 0 and < 1.25f) rig.Blend("leap", Math.Min(1, air), Math.Min(1, air * 8) * Math.Clamp((1.25f - air) * 4, 0, 1));
         }
