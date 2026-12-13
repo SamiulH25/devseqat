@@ -64,14 +64,11 @@ partial class MapScreen
             return;
         }
         if (lordPick == null || !list.Contains(lordPick)) lordPick = list.FirstOrDefault();
-        int i2 = 0;
-        foreach (var ch in list)
-        {
-            var box = new Rectangle(x + i2 % 2 * (colW + ui.U(12)), y + i2 / 2 * (rowH + ui.U(4)), colW, rowH);
-            if (box.Bottom > r.Bottom - ui.U(20)) break;
-            LordRow(ch, box);
-            i2++;
-        }
+        // A gallery of faces: as many across as fit, shorter frames when the realm has many.
+        int gap = ui.U(8), across = 5, down = Math.Max(3, (list.Count + across - 1) / across);
+        int cellW = (r.Width - side - ui.U(48) - gap * (across - 1)) / across, cellH = Math.Min(ui.U(152), (r.Bottom - ui.U(20) - y - gap * (down - 1)) / down);
+        for (int k = 0; k < list.Count; k++)
+            LordCard(list[k], new Rectangle(x + k % across * (cellW + gap), y + k / across * (cellH + gap), cellW, cellH));
         if (lordPick != null && LordDetail(new Rectangle(r.Right - side - ui.U(12), y, side - ui.U(8), r.Bottom - y - ui.U(20)), lordPick)) return;
         Note(r);
     }
@@ -92,20 +89,26 @@ partial class MapScreen
         ui.Text($"{op:+0;-0;0}", r.Right + ui.U(5), r.Y - ui.U(2), OpinionColor(op), 1);
     }
 
-    void LordRow(Character ch, Rectangle box)
+    /// One lord as a portrait: his face, his name, and what he thinks of you as a bar. An officer wears a gold star.
+    void LordCard(Character ch, Rectangle box)
     {
         bool picked = lordPick == ch, hover = ui.Hover(box);
-        ui.Rect(box, picked ? Kit.Gilt * 0.12f : Color.White * (hover ? 0.08f : 0.04f));
-        if (picked) ui.Frame(box, Kit.Gilt, ui.U(1));
-        ui.Face(PortraitPainter.Of(C, ch), new Rectangle(box.X + ui.U(2), box.Y + ui.U(2), ui.U(40), box.Height - ui.U(4)));
-        int tx = box.X + ui.U(48);
+        ui.VGrad(box, picked ? Kit.Mul(Kit.Gilt, 0.3f) : Color.White * (hover ? 0.09f : 0.05f), picked ? Kit.Mul(Kit.Gilt, 0.08f) : Color.White * 0.015f, 1);
+        int fh = box.Height - ui.U(48), fw = Math.Min(box.Width - ui.U(8), fh * 4 / 5);
+        var face = new Rectangle(box.Center.X - fw / 2, box.Y + ui.U(4), fw, fh);
+        ui.Face(PortraitPainter.Of(C, ch), face);
+        ui.Frame(face, picked ? Kit.Gilt : Color.Black * 0.6f, ui.U(1));
         var off = C.OfficeOf(ch);
-        var (word, col) = off is Office o ? (C.OfficeWord(ch.Faction, o).ToUpperInvariant(), Kit.Gilt) : Stance(ch.Faction);
-        int cw = ui.TW(word, 1) + ui.U(14);
-        ui.Chip(box.Right - cw - ui.U(4), box.Y + ui.U(5), word, col);
-        ui.TextFit(ch.Name.ToUpperInvariant(), tx, box.Y + ui.U(8), box.Right - cw - tx - ui.U(10), picked ? Kit.Gilt : Style.Text, 1);
-        ui.TextFit(LordState(ch), tx, box.Y + ui.U(22), box.Right - tx - ui.U(6), Style.Dim, 1);
-        OpinionBar(new Rectangle(tx, box.Y + ui.U(39), box.Width - ui.U(96), ui.U(5)), C.OpinionOfYou(ch));
+        if (off != null) ui.Icon("star", box.Right - ui.U(16), box.Y + ui.U(4), Kit.Gilt, 2);
+        var name = ui.Wrap(ch.Name.ToUpperInvariant(), box.Width - ui.U(8));
+        for (int i = 0; i < Math.Min(2, name.Count); i++) ui.TextFitC(name[i], box.Center.X, face.Bottom + ui.U(4 + 12 * i), box.Width - ui.U(4), picked ? Kit.Gilt : Style.Text, 1);
+        float op = C.OpinionOfYou(ch);
+        var bar = new Rectangle(box.X + ui.U(12), box.Bottom - ui.U(12), box.Width - ui.U(24), ui.U(4));
+        ui.Rect(bar, Color.Black * 0.6f);
+        int len = (int)(bar.Width / 2 * Math.Clamp(Math.Abs(op) / 100f, 0, 1));
+        ui.Rect(new Rectangle(op >= 0 ? bar.Center.X : bar.Center.X - len, bar.Y, len, bar.Height), OpinionColor(op));
+        ui.Rect(new Rectangle(bar.Center.X, bar.Y - ui.U(4), ui.U(1), ui.U(12)), Style.Dim);
+        if (hover) ui.Tooltip(box.Center.X, box.Y, ch.Name.ToUpperInvariant(), LordState(ch), $"{Regard(op)} {op:+0;-0;0}" + (off is Office o ? $" . {C.OfficeWord(ch.Faction, o).ToUpperInvariant()}" : ""));
         if (ui.Clicked(box)) { lordPick = ch; note = ""; }
     }
 
