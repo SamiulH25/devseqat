@@ -278,7 +278,7 @@ public sealed partial class PlaySession
     string EventView()
     {
         if (C.S.Event is not PendingEvent pe || Campaign.EventOf(pe.Id) is not EventDef ev) return "no event waiting";
-        var sb = new StringBuilder($"EVENT {ev.Id}: {C.Fill(ev.Title, pe)}\n{C.Fill(ev.Text, pe)}\n");
+        var sb = new StringBuilder($"EVENT {ev.Id}: {C.Fill(ev.Title, pe)}\n{C.SpeakerName(ev, pe)} {C.Opening(ev, pe)}\n");
         foreach (var (i, ch) in C.OfferedChoices(pe))
         {
             string blocked = C.ChoiceBlocked(ch, pe);
@@ -320,7 +320,7 @@ public sealed partial class PlaySession
         string done = Do(() => C.Choose(i), "chosen");
         if (C.EventOutcome is EventResult res)
         {
-            done += $"\n{(res.Odds >= 0 ? $"{res.Result.ToUpperInvariant()} (odds {res.Odds:P0}): " : "")}{res.Text}";
+            done += $"\n{(res.Odds >= 0 ? $"{res.Result.ToUpperInvariant()} (odds {res.Odds:P0}): " : "")}{(res.Say != "" ? $"You: {res.Say} " : "")}{res.Who} {res.Text}";
             foreach (var l in res.Lines) done += $"\n  {(l.Sign > 0 ? "+" : l.Sign < 0 ? "-" : " ")} {l.Text}";
             if (res.More) done += "\n  (this is not the end of it)";
             C.EventOutcome = null;

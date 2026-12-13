@@ -847,8 +847,11 @@ public sealed class CampaignState
     public List<EventMemory> EventHistory = new();
     /// The director's memory of the moments it has seen: the place you were last at, the province, the day of the last camp,
     /// the battle it last answered (Campaign/EventDirector.cs).
-    public int EventPlace = -1, EventProvince = -1, EventCampDay = -1;
-    public float EventBattle = -9999, EventPlaceSince;
+    public int EventPlace = -1, EventProvince = -1;
+    /// Causes not yet answered (cause -> hour) and the figures last seen, to notice a change (Campaign/EventDirector.cs).
+    public Dictionary<string, float> EventCauses = new(), EventWatch = new();
+    public bool LastBattleWon;
+    public float EventBattle = -9999;
     /// Grave fields of big battles whose dead were not buried (docs/archive/CREATURES.md phase 5): one may rise as an undead host.
     public List<Grave> Graves = new();
     public float LastSummons = -1000;
@@ -1231,10 +1234,10 @@ public sealed class Balance
     public float HoldoutStartMen = 10, HoldoutMaxMen = 45, HoldoutGrowPerDay = 0.7f, HoldoutBossMen = 25;
     public float HoldoutRaidDays = 2.5f, HoldoutRaidMen = 18, HoldoutRaidBand = 10, HoldoutRaidRange = 45;
     /// The events' director (docs/pre-demo/EVENTS.md EV1): days of quiet after an event (EventHeavyQuiet more after a weighty
-    /// one), at most EventWeekCap drawn in seven days; the chance an hour's moment draws one (road and town are rolled every
-    /// hour, the rest once as they happen), raised by EventOverdue for each day past the quiet.
-    public float EventQuietMin = 1.5f, EventQuietMax = 3, EventHeavyQuiet = 1.5f, EventWeekCap = 3, EventOverdue = 0.6f;
-    public float EventRoad = 0.06f, EventTown = 0.04f, EventCamp = 0.5f, EventArrive = 0.35f, EventBattle = 0.6f, EventProvince = 0.2f, EventWeek = 0.3f;
+    /// one), at most EventWeekCap drawn in seven days; the chance a grave cause (battle, death, pay, food) or a place draws
+    /// one; after EventAmbientDays of silence the chance an hour of camp or road does.
+    public float EventQuietMin = 1.5f, EventQuietMax = 3, EventHeavyQuiet = 1.5f, EventWeekCap = 3;
+    public float EventCauseChance = 0.85f, EventPlaceChance = 0.4f, EventAmbientChance = 0.2f, EventAmbientDays = 4;
     /// A check (EV2): the odds of a score against a difficulty are 0.5 + (score - against) / EventCheckSpread, kept within
     /// EventCheckFloor and 1 - EventCheckFloor; the best and worst EventCheckEdge of each side are a great or an awful result.
     public float EventCheckSpread = 60, EventCheckFloor = 0.05f, EventCheckEdge = 0.2f;

@@ -2,7 +2,7 @@
   // What the captain has become (earned traits, Campaign/Traits.cs) draws its own events.
   "events": [
     {
-      "id": "trait_lionheart", "moments": ["arrive", "town"], "when": ["trait:Lionheart", "in:town"], "cooldown": 90, "scene": "town",
+      "id": "trait_lionheart", "moments": ["town", "victory"], "when": ["trait:Lionheart", "in:town"], "cooldown": 90, "scene": "town",
       "title": "A Song About You",
       "text": "A minstrel in the tavern is singing about a captain who stood alone in front of a charge. It takes you a verse and a half to realise the song is about you.",
       "choices": [
@@ -11,7 +11,7 @@
       ]
     },
     {
-      "id": "trait_steadfast", "moments": ["arrive"], "when": ["trait:Steadfast"], "cooldown": 90, "scene": "village",
+      "id": "trait_steadfast", "moments": ["village", "victory"], "when": ["trait:Steadfast"], "cooldown": 90, "scene": "village",
       "title": "They Ask for You",
       "text": "A group of farm lads is waiting at the edge of the village. They heard you never break, and they want to stand in a line that holds.",
       "choices": [
@@ -20,7 +20,7 @@
       ]
     },
     {
-      "id": "trait_merciful", "moments": ["arrive", "road"], "when": ["trait:Merciful"], "cooldown": 90, "scene": "village",
+      "id": "trait_merciful", "moments": ["village", "victory", "road"], "when": ["trait:Merciful"], "cooldown": 90, "scene": "village",
       "title": "Bread for the Captain",
       "text": "An old woman brings you a loaf. You spared her son after the last fight, and she has walked from the next valley to say so.",
       "choices": [
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "id": "trait_ruthless", "moments": ["arrive"], "when": ["trait:Ruthless", "!in:town"], "cooldown": 90, "scene": "village",
+      "id": "trait_ruthless", "moments": ["village"], "when": ["trait:Ruthless", "!in:town"], "cooldown": 90, "scene": "village",
       "title": "Barred Doors",
       "text": "The village has barred its doors before you ride in. They have heard what you did the last time.",
       "choices": [
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "id": "trait_coward", "moments": ["camp"], "when": ["trait:Coward"], "cooldown": 60, "scene": "camp",
+      "id": "trait_coward", "moments": ["defeat", "camp"], "when": ["trait:Coward"], "cooldown": 60, "scene": "camp",
       "title": "Talk by the Fires",
       "text": "The men stop talking when you walk past. You do not need to hear what they were saying about the last fight.",
       "choices": [

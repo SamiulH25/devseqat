@@ -17,6 +17,7 @@ public partial class Campaign
         var before = side0.Concat(side1).ToDictionary(p => p, p => p.Men);
         bool playerIn = side0.Contains(Player) || side1.Contains(Player);
         int playerTeam = side0.Contains(Player) ? 0 : 1;
+        if (playerIn) S.LastBattleWon = r.Winner == playerTeam;
         if (playerIn) Signal(r.Winner == playerTeam ? "won" : "lost");
         bool won = r.Winner == playerTeam;
         float loot = 0, ransom = 0;

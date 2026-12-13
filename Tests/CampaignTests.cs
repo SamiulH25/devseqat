@@ -1018,7 +1018,7 @@ public static partial class SelfTest
         var pe = c.S.Event!;
         var man = c.S.Fallen.First(m => m.Id == pe.Soldier);
         var ev = Campaign.Events.First(e => e.Id == "bury_named");
-        Check(c.Fill(ev.Title, pe) == man.Name && c.Fill(ev.Text, pe).Contains(man.Name), "the burial names him");
+        Check(c.Fill(ev.Title, pe) == man.Name && c.Opening(ev, pe).Contains(man.Name), "the burial names him");
     }
 
     /// Troop stacks and promotion by the man (F1): a promotion moves exactly one man and spends exactly his XP; out-of-role

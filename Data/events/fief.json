@@ -2,7 +2,7 @@
   // Your fiefs (F6): letters from your reeves with the week, and what you find when you ride in.
   "events": [
     {
-      "id": "fief_unrest", "moments": ["week", "arrive"], "cast": { "settlement": { "where": ["fief", "unrest>=50", "!kind:Village"] } }, "cooldown": 30, "scene": "town",
+      "id": "fief_unrest", "moments": ["week", "town", "village", "castle"], "cast": { "settlement": { "where": ["fief", "unrest>=50", "!kind:Village"] } }, "cooldown": 30, "scene": "town",
       "title": "Grumbling in {settlement}",
       "text": "Your reeve writes from {settlement}. The people are muttering about your taxes and your absence. Someone has painted something rude on the church door.",
       "choices": [

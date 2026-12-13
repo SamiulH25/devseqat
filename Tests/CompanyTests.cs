@@ -220,7 +220,7 @@ public static partial class SelfTest
 
         // Words: {man}, {other} and {company} come out as the men's names.
         Check(c.RaiseEvent("men_blows") != null && c.S.Event != null, "a camp event comes up");
-        string text = c.Fill(Campaign.EventOf("men_blows")!.Text, c.S.Event!);
+        string text = c.Opening(Campaign.EventOf("men_blows")!, c.S.Event!);
         Check(text.Contains(a.Name) && text.Contains(b.Name) && text.Contains(co.Name), $"the event names the two men and their company: {text}");
         // tie: rivals made brothers.
         c.Choose(0);
@@ -429,7 +429,7 @@ public static partial class SelfTest
         c.CairnsHourly();
         Check(c.S.Event is PendingEvent ev && ev.Id == "cairn_visit" && ev.Cairn == cairn.Id, "riding by raises the cairn's event");
         var e = Campaign.EventOf("cairn_visit")!;
-        Check(c.Fill(e.Title, c.S.Event!).Contains(cairn.Field) && c.Fill(e.Text, c.S.Event!).Contains(c.CairnNames(cairn).First()), "naming the field and the men");
+        Check(c.Fill(e.Title, c.S.Event!).Contains(cairn.Field) && c.Opening(e, c.S.Event!).Contains(c.CairnNames(cairn).First()), "naming the field and the men");
         var co = c.Player.Companies.FirstOrDefault(k => k.Id == cairn.Company);
         float coh = co?.Cohesion ?? 0;
         c.Choose(0);
@@ -452,7 +452,7 @@ public static partial class SelfTest
         c.S.Hours = (2 + Campaign.DaysPerYear - 1) * 24 + 1;
         c.DayFellDaily();
         Check(c.S.Log.Any(l => l.Text.Contains("the Ford of Test")), "a year on, the day is remembered in the log");
-        Check(c.S.Event is PendingEvent day && day.Id == "men_day_fell" && c.Fill(Campaign.EventOf("men_day_fell")!.Text, day).Contains("Test Man 0"), "and at the fire, by name");
+        Check(c.S.Event is PendingEvent day && day.Id == "men_day_fell" && c.Opening(Campaign.EventOf("men_day_fell")!, day).Contains("Test Man 0"), "and at the fire, by name");
     }
 
     /// C7: the captain can die when the new-campaign rule is on: never when it is off; on, a lost field may kill him, a companion

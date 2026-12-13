@@ -2,7 +2,7 @@
   // Towns and villages: what you find when you ride in, and what happens if you stay.
   "events": [
     {
-      "id": "tournament", "moments": ["arrive", "town"], "when": ["!at_war"], "cast": { "settlement": { "where": ["here", "kind:Town"] } }, "cooldown": 30, "scene": "court",
+      "id": "tournament", "moments": ["town", "castle"], "when": ["!at_war"], "cast": { "settlement": { "where": ["here", "kind:Town"] } }, "cooldown": 30, "scene": "court",
       "title": "Lists at {settlement}",
       "text": "The heralds of {settlement} are crying a tournament. There is prize money, and lords in the stands who might be looking for a captain.",
       "choices": [
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "id": "smith_offer", "moments": ["arrive", "town"], "when": ["in:town"], "cooldown": 45, "scene": "town",
+      "id": "smith_offer", "moments": ["town", "castle"], "when": ["in:town"], "cooldown": 45, "scene": "town",
       "title": "The Smith at the Gate",
       "text": "The town smith has seen the state of your men's blades. He will put an edge on every one of them for a fair price, if you have the time.",
       "choices": [
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "id": "recruits_square", "moments": ["arrive", "town"], "when": ["in"], "cooldown": 40, "scene": "village",
+      "id": "recruits_square", "moments": ["town", "village", "defeat"], "when": ["in"], "cooldown": 40, "scene": "village",
       "title": "Lads in the Square",
       "text": "A crowd of young men are hanging around the well, watching your company. They look as if they would follow anyone who offered them a meal and a reason.",
       "choices": [
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "id": "village_culture", "moments": ["arrive"], "cast": { "settlement": { "where": ["here", "kind:Village", "foreign", "open"] } }, "cooldown": 30, "scene": "village",
+      "id": "village_culture", "moments": ["village", "town"], "cast": { "settlement": { "where": ["here", "kind:Village", "foreign", "open"] } }, "cooldown": 30, "scene": "village",
       "title": "Strangers in {settlement}",
       "text": "Your men have never seen people like the folk of {settlement}, with their strange food and strange gods. The villagers do not quite know what to make of your men either.",
       "choices": [

@@ -77,17 +77,19 @@ partial class MapScreen
         if (C.EventOutcome is EventResult res) { OutcomePage(res); return; }
         if (C.S.Event is not PendingEvent pe || Campaign.EventOf(pe.Id) is not EventDef e) { panel = PanelKind.None; return; }
         int w = BookWidth(), cw = w - ui.U(48), lh = ProseH, small = ui.U(13), picH = BookPicH();
-        var prose = Prose(C.Fill(e.Text, pe), cw, 2);
+        var prose = Prose(C.Opening(e, pe), cw, 2);
+        string who = C.SpeakerName(e, pe).ToUpperInvariant();
         var rows = C.OfferedChoices(pe).Select(x => LayChoice(x.Index, x.Choice, pe, cw)).ToList();
         var siteAct = pe.Site >= 0 ? C.SiteById(pe.Site) : null;
         bool hasSitePlay = siteAct != null && C.SiteReady(siteAct) && siteAct.Kind is "shrine" or "stones" or "ruin" or "battlefield";
-        int h = ui.U(28) + picH + ui.U(30) + prose.Count * lh + ui.U(14) + rows.Sum(c => c.Height(lh, small) + ui.U(10)) + ui.U(hasSitePlay ? 62 : 26);
+        int h = ui.U(28) + picH + ui.U(30) + prose.Count * lh + ui.U(14) + (who != "" ? ui.U(14) : 0) + rows.Sum(c => c.Height(lh, small) + ui.U(10)) + ui.U(hasSitePlay ? 62 : 26);
         h = Math.Min(h, ui.H - ui.U(12));
         ui.Dim(0.55f);
         var r = new Rectangle((ui.W - w) / 2, (ui.H - h) / 2, w, h);
         int shown = ui.Scroll(r, BookOpen($"{pe.Id}:{pe.Soldier}:{pe.Lord}:{pe.Settlement}"));
         int x = r.X + ui.U(24), y = r.Y + ui.U(26);
         y = PageHead(r, x, y, cw, picH, shown, e.Id, C.Fill(e.Title, pe), pe);
+        if (who != "") { if (y + ui.U(12) <= shown) ui.Ink(who, x, y, InkRed, 1); y += ui.U(14); }
         foreach (var line in prose) { if (y + lh <= shown) ui.InkProse(line, x, y, Kit.InkDeep, 2); y += lh; }
         y += ui.U(6);
         if (y + ui.U(4) <= shown) ui.Rect(new Rectangle(x, y, cw, ui.U(1)), Kit.Ink * 0.35f);
@@ -188,10 +190,13 @@ partial class MapScreen
         var pe = res.Event;
         int w = BookWidth(), cw = w - ui.U(48), lh = ProseH, picH = BookPicH();
         var prose = Prose(res.Text, cw, 2);
-        var chose = Prose(res.Choice, cw - ui.U(18), 1);
+        var said = res.Say != "" ? Prose($"\"{res.Say}\"", cw, 2) : new List<string>();
+        var chose = res.Say != "" ? new List<string>() : Prose(res.Choice, cw - ui.U(18), 1);
+        string who = res.Who.ToUpperInvariant();
         var lines = res.Lines.Where(l => l.Text != "").ToList();
         int cols = lines.Count > 4 ? 2 : 1, lineRows = (lines.Count + cols - 1) / cols;
         int h = ui.U(28) + picH + ui.U(30) + chose.Count * ui.U(11) + ui.U(6) + (res.Odds >= 0 ? ui.U(20) : 0) + prose.Count * lh + ui.U(12)
+            + (said.Count > 0 ? said.Count * lh + ui.U(22) : 0) + (who != "" ? ui.U(14) : 0)
             + lineRows * ui.U(14) + (res.More ? ui.U(16) : 0) + ui.U(52);
         h = Math.Min(h, ui.H - ui.U(12));
         ui.Dim(0.55f);
@@ -222,6 +227,14 @@ partial class MapScreen
             if (Seen(y, ui.U(14))) { ui.Rect(pill, col * 0.12f); ui.Frame(pill, col * 0.55f, ui.U(1)); ui.Ink(tag, r.Center.X, y + ui.U(1), col, 1, cx: true); }
             y += ui.U(20);
         }
+        if (said.Count > 0)
+        {
+            if (Seen(y, ui.U(12))) ui.Ink("YOU", x, y, Kit.Ink, 1);
+            y += ui.U(14);
+            foreach (var line in said) { if (Seen(y, lh)) ui.InkProse(line, x, y, Kit.InkDeep, 2); y += lh; }
+            y += ui.U(8);
+        }
+        if (who != "") { if (Seen(y, ui.U(12))) ui.Ink(who, x, y, InkRed, 1); y += ui.U(14); }
         foreach (var line in prose) { if (Seen(y, lh)) ui.InkProse(line, x, y, Kit.InkDeep, 2); y += lh; }
         y += ui.U(8);
         if (lines.Count > 0 && Seen(y, ui.U(2))) ui.Rect(new Rectangle(x, y - ui.U(4), cw, ui.U(1)), Kit.Ink * 0.3f);

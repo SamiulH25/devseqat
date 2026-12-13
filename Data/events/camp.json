@@ -3,7 +3,7 @@
   // living man of the roll who fits; "other" is found from his ties. {company} is his company, {home} his village.
   "events": [
     {
-      "id": "men_blows", "moments": ["camp"], "cast": { "man": { "where": ["tie:Rivals"] }, "other": { "where": ["tie:Rivals"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_blows", "moments": ["camp", "victory", "defeat"], "cast": { "man": { "where": ["tie:Rivals"] }, "other": { "where": ["tie:Rivals"] } }, "cooldown": 45, "scene": "camp",
       "title": "Blows at the Fire",
       "text": "{man} and {other} have finally come to blows over who struck first at the last fight. Half of {company} is standing round them, and the other half is taking bets.",
       "choices": [
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "id": "men_wager", "moments": ["camp"], "cast": { "man": { "where": ["tie:Rivals"] }, "other": { "where": ["tie:Rivals"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_wager", "moments": ["camp", "victory", "joined"], "cast": { "man": { "where": ["tie:Rivals"] }, "other": { "where": ["tie:Rivals"] } }, "cooldown": 45, "scene": "camp",
       "title": "A Month's Pay on It",
       "text": "{man} has bet {other} a month's pay that he will take more men down in the next fight than {other} will. The whole company has heard about it.",
       "choices": [
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "id": "men_side_by_side", "moments": ["camp"], "cast": { "man": { "where": ["tie:Brothers"] }, "other": { "where": ["tie:Brothers"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_side_by_side", "moments": ["camp", "victory", "defeat"], "cast": { "man": { "where": ["tie:Brothers"] }, "other": { "where": ["tie:Brothers"] } }, "cooldown": 45, "scene": "camp",
       "title": "Side by Side",
       "text": "{man} and {other} ask to stand together in the front rank of {company} from now on. If one of them goes down, they want the other to be the one who sees it.",
       "choices": [
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "id": "men_old_story", "moments": ["camp"], "cast": { "man": { "where": ["veteran"] } }, "cooldown": 60, "scene": "camp",
+      "id": "men_old_story", "moments": ["joined", "camp"], "cast": { "man": { "where": ["veteran"] } }, "cooldown": 60, "scene": "camp",
       "title": "The Story of the Banner",
       "text": "{man} has the new men round him and is telling them about every field {company} has fought on. Some of it is even true.",
       "choices": [
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "id": "men_going_home", "moments": ["camp"], "cast": { "man": { "where": ["old"] } }, "cooldown": 60, "scene": "camp",
+      "id": "men_going_home", "moments": ["defeat", "camp"], "cast": { "man": { "where": ["old"] } }, "cooldown": 60, "scene": "camp",
       "title": "Time to Go Home",
       "text": "{man} comes to your fire and asks to be let go. His knees are bad, his hands shake in the mornings, and there is a widow in {home} who would have him.",
       "choices": [
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "id": "men_wont_lie_still", "moments": ["camp", "battle"], "cast": { "man": { "where": ["hurt"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_wont_lie_still", "moments": ["wounded", "camp"], "cast": { "man": { "where": ["hurt"] } }, "cooldown": 45, "scene": "camp",
       "title": "{man} Will Not Lie Still",
       "text": "{man} is out of his blanket again with his arm still in its sling. The surgeon has given up shouting at him.",
       "choices": [
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "id": "men_oath", "moments": ["camp", "battle"], "cast": { "man": { "where": ["avenging"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_oath", "moments": ["death", "camp"], "cast": { "man": { "where": ["avenging"] } }, "cooldown": 45, "scene": "camp",
       "title": "An Oath at the Fire",
       "text": "{man} wants to swear before the company that he will take a life for the brother he lost.",
       "choices": [
@@ -100,7 +100,7 @@
       ]
     },
     {
-      "id": "men_bread", "moments": ["camp"], "cast": { "man": { "where": ["nature:Sly"] } }, "cooldown": 60, "scene": "camp",
+      "id": "men_bread", "moments": ["hungry", "camp"], "cast": { "man": { "where": ["nature:Sly"] } }, "cooldown": 60, "scene": "camp",
       "title": "The Missing Bread",
       "text": "Bread has been going missing from the stores, and the quartermaster has found crumbs in {man}'s pack. {man} says he has no idea how they got there.",
       "choices": [
@@ -112,7 +112,7 @@
       ]
     },
     {
-      "id": "men_song", "moments": ["camp"], "cast": { "man": { "where": ["nature:Merry"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_song", "moments": ["victory", "camp"], "cast": { "man": { "where": ["nature:Merry"] } }, "cooldown": 45, "scene": "camp",
       "title": "A Song at the Fire",
       "text": "{man} has made up a song about the company's last fight. The chorus is very rude about the enemy captain.",
       "choices": [
@@ -121,7 +121,7 @@
       ]
     },
     {
-      "id": "men_prayers", "moments": ["camp"], "cast": { "man": { "where": ["nature:Pious"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_prayers", "moments": ["death", "camp"], "cast": { "man": { "where": ["nature:Pious"] } }, "cooldown": 45, "scene": "camp",
       "title": "Prayers for the Dead",
       "text": "{man} wants a proper vigil for the men the company has lost, with candles, and the watch-prayer said all night long.",
       "choices": [
@@ -130,7 +130,7 @@
       ]
     },
     {
-      "id": "men_soft", "moments": ["camp"], "cast": { "man": { "where": ["nature:Grim"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_soft", "moments": ["joined", "camp"], "cast": { "man": { "where": ["nature:Grim"] } }, "cooldown": 45, "scene": "camp",
       "title": "{man} Says They Are Soft",
       "text": "{man} says the new men are soft and will run at the first charge. He wants to drill them himself, his own way.",
       "choices": [
@@ -139,7 +139,7 @@
       ]
     },
     {
-      "id": "men_first_charge", "moments": ["camp"], "cast": { "man": { "where": ["nature:Proud"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_first_charge", "moments": ["victory", "camp"], "cast": { "man": { "where": ["nature:Proud"] } }, "cooldown": 45, "scene": "camp",
       "title": "{man} Wants the Front",
       "text": "{man} says he has earned the place at the point of the next charge, and he wants everyone to hear you agree.",
       "choices": [
@@ -148,7 +148,7 @@
       ]
     },
     {
-      "id": "men_nights_up", "moments": ["camp", "battle"], "cast": { "man": { "where": ["nature:Gentle"] } }, "when": ["wounded>=1"], "cooldown": 45, "scene": "camp",
+      "id": "men_nights_up", "moments": ["wounded", "death", "camp"], "cast": { "man": { "where": ["nature:Gentle"] } }, "when": ["wounded>=1"], "cooldown": 45, "scene": "camp",
       "title": "Three Nights at the Surgeon's",
       "text": "{man} has spent three nights with the wounded, holding their hands and changing their dressings. He has hardly slept.",
       "choices": [
@@ -177,7 +177,7 @@
       ]
     },
     {
-      "id": "men_dice", "moments": ["camp"], "cast": { "man": {} }, "cooldown": 30, "weight": 0.7, "scene": "camp",
+      "id": "men_dice", "moments": ["camp", "town"], "cast": { "man": {} }, "cooldown": 30, "weight": 0.7, "scene": "camp",
       "title": "Dice at the Fire",
       "text": "{man} is running a game of dice by the fire, and the stakes are getting high. He offers you a seat.",
       "choices": [

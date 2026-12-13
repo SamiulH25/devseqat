@@ -2,7 +2,7 @@
   // After a fight, in a long war, and in the company's own troubles: prisoners, wounded, pay.
   "events": [
     {
-      "id": "battle_looting", "moments": ["battle"], "cast": { "company": {} }, "cooldown": 20, "scene": "field",
+      "id": "battle_looting", "moments": ["victory"], "cast": { "company": {} }, "cooldown": 20, "scene": "field",
       "title": "Looting the Field",
       "text": "The fight is over, and {company} have scattered across the field turning over the dead. Some of the dead are still moving.",
       "choices": [
@@ -11,7 +11,7 @@
       ]
     },
     {
-      "id": "battle_wounded_foe", "moments": ["battle"], "cooldown": 30, "scene": "field",
+      "id": "battle_wounded_foe", "moments": ["victory"], "cooldown": 30, "scene": "field",
       "title": "A Knight in the Mud",
       "text": "A knight of the enemy is pinned under his dead horse. His armour alone is worth a year's pay, and he is offering a ransom for his life.",
       "choices": [
@@ -21,7 +21,7 @@
       ]
     },
     {
-      "id": "battle_after_win", "moments": ["battle"], "when": ["named>=3"], "cooldown": 20, "weight": 0.8, "scene": "camp",
+      "id": "battle_after_win", "moments": ["victory"], "when": ["named>=3"], "cooldown": 20, "weight": 0.8, "scene": "camp",
       "title": "The Night After",
       "text": "They are calling it a victory around the fires. The surgeon is calling it something else.",
       "choices": [
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "id": "prisoners_trouble", "moments": ["camp", "battle"], "when": ["prisoners>=20"], "cooldown": 30, "scene": "camp",
+      "id": "prisoners_trouble", "moments": ["victory", "camp"], "when": ["prisoners>=20"], "cooldown": 30, "scene": "camp",
       "title": "Too Many Prisoners",
       "text": "The prisoner lines are long, and the guards are tired. Someone has already tried to slip his rope.",
       "choices": [
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "id": "war_weary", "moments": ["week", "camp"], "when": ["contract", "exhaustion>=40"], "cooldown": 45, "scene": "camp",
+      "id": "war_weary", "moments": ["defeat", "week", "camp"], "when": ["contract", "exhaustion>=40"], "cooldown": 45, "scene": "camp",
       "title": "Tired of the War",
       "text": "The men talk about home a lot now. In the villages the farmers say the war has been going on longer than they can remember, and they are not far wrong.",
       "choices": [
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "id": "unpaid_men", "moments": ["camp", "week"], "when": ["unpaid>=1"], "cooldown": 14, "heavy": true, "scene": "camp",
+      "id": "unpaid_men", "moments": ["unpaid"], "when": ["unpaid>=1"], "cooldown": 14, "heavy": true, "scene": "camp",
       "title": "No Pay",
       "text": "The pay chest is empty and the men know it. A delegation from the ranks is waiting outside your tent.",
       "choices": [
@@ -63,13 +63,17 @@
       ]
     },
     {
-      "id": "veterans_ask", "moments": ["camp", "week"], "cast": { "company": { "where": ["veteran"] } }, "cooldown": 60, "scene": "camp",
+      "id": "veterans_ask", "moments": ["victory", "week"], "cast": { "company": { "where": ["veteran"] } }, "cooldown": 60, "scene": "camp",
       "title": "{company} Asks for Its Own Banner",
       "text": "The old hands of {company} have fought together long enough to want their own colours, sewn with the names of their fields.",
       "choices": [
         { "label": "Have it made", "cost": ["gold:60"], "outcome": { "text": "They carry it into the next fight as if it were a holy relic.", "do": ["cohesion:4", "renown:2"] } },
         { "label": "One banner is enough for one company", "outcome": { "text": "They grumble about it for a month.", "do": ["cohesion:-2"] } }
       ]
-    }
+    },
+    {"id": "pay_dice", "moments": ["unpaid"], "cast": {"man": {"where": []}}, "cooldown": 40, "scene": "camp", "title": "His Boots on a Blanket", "text": "{man} is selling his boots by the fire. \"Well, I've not been paid,\" he says, loud enough for you. \"What would you have me sell?\"", "choices": [{"label": "Buy them back yourself", "cost": ["gold:20"], "outcome": {"text": "You drop them in his lap. Those watching count the coins.", "do": ["cohesion:2"]}}, {"label": "Tell him to march barefoot", "outcome": {"text": "He does, the next morning, where everyone can see his feet.", "do": ["cohesion:-2"]}}]},
+    {"id": "pay_merchant", "moments": ["unpaid"], "cast": {}, "cooldown": 60, "scene": "road", "title": "A Man with a Strongbox", "text": "A wool merchant has heard. \"Short this week, captain? I can lend the lot.\" He pats the box. \"Or buy your spare horses.\"", "choices": [{"label": "Sell him horses", "needs": ["horses>=2"], "why": "NEEDS 2 HORSES", "outcome": {"text": "He looks in both mouths and pays less than they're worth.", "do": ["horses:-2", "gold:60", "cohesion:1"]}}, {"label": "Send him off", "outcome": {"text": "\"Ask your lads how they feel about that,\" he says, and shuts the lid.", "do": ["cohesion:-1"]}}]},
+    {"id": "hungry_hen", "moments": ["hungry"], "cast": {"man": {"where": []}}, "cooldown": 40, "scene": "village", "title": "Feathers", "text": "{man} walks in with his cloak moving. A hen's head comes out of it. Behind him, up the lane, a woman is shouting.", "choices": [{"label": "Pay her for it", "cost": ["gold:10"], "outcome": {"text": "She bites the coin and stops shouting. The hen goes in the pot.", "do": ["food:1"]}}, {"label": "Give it back", "outcome": {"text": "He hands it over slowly. Thirty hungry men watch it go.", "do": ["cohesion:-2"]}}, {"label": "Ask if she has more", "outcome": {"text": "Your men empty the coop. She has stopped shouting and started crying.", "do": ["food:3", "renown:-1"]}}]},
+    {"id": "hungry_horse", "moments": ["hungry"], "cast": {}, "cooldown": 60, "scene": "camp", "title": "Looking at the Horses", "text": "The bread is gone. The cook stands by the horse lines, stropping a long knife. \"That bay's lame anyway,\" he says.", "choices": [{"label": "Let him have the bay", "needs": ["horses>=1"], "why": "NO HORSE TO SPARE", "outcome": {"text": "Stew for two days. Nobody calls it by its name.", "do": ["horses:-1", "food:3"]}}, {"label": "Tighten your belts", "outcome": {"text": "He puts the knife away. Men chew leather straps on the march.", "do": ["cohesion:-2"]}}]}
   ]
 }

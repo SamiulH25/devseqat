@@ -7,7 +7,10 @@ namespace Ironfield;
 /// condition in `When` holds and its cast can be found, or when the code raises it by id; it offers two to four choices.
 public sealed class EventDef
 {
-    public string Id = "", Title = "", Text = "";
+    public string Id = "", Title = "";
+    public Words Text = "";
+    /// Who speaks (Campaign/EventVoices.cs: a cast role, "local", "own" or a story person; "" = nobody) and the label over their words.
+    public string Voice = "", Who = "";
     /// The picture at the head of the page: "camp", "road", "ford", "town", "court", "village", "burning", "shrine", "field",
     /// "sea", "flame", "site_<kind>"... (MapScreen.Event.cs); empty = the camp, or the site's own.
     public string Scene = "";
@@ -42,6 +45,8 @@ public sealed class CastDef
 public sealed class ChoiceDef
 {
     public string Label = "", Hint = "", Why = "";
+    /// What you say when you choose it, in your homeland's voice.
+    public Words Say = "";
     public List<string> Needs = new(), Cost = new();
     public CheckDef? Check;
     public OutcomeDef? Outcome, Pass, Fail, Great, Awful;
@@ -60,7 +65,9 @@ public sealed class CheckDef
 /// What happens: the words on the outcome page, the effects, a deed on the man's record, and a follow-up later.
 public sealed class OutcomeDef
 {
-    public string Text = "", Deed = "";
+    /// The speaker's answer.
+    public Words Text = "";
+    public string Deed = "";
     public List<string> Do = new();
     public FollowDef? Then;
 }
@@ -117,7 +124,7 @@ public readonly record struct EventLine(string Icon, string Text, int Sign);
 /// The outcome page: shown once you choose, until you go on (not saved; the effects are already applied).
 public sealed class EventResult
 {
-    public string Id = "", Title = "", Choice = "", Text = "", Result = "", Scene = "";
+    public string Id = "", Title = "", Choice = "", Say = "", Who = "", Text = "", Result = "", Scene = "";
     public float Odds = -1;
     public bool More;
     public PendingEvent Event = new();
@@ -128,8 +135,8 @@ public sealed class EventResult
 public sealed partial class Campaign
 {
     public const string EventsDir = "Data/events";
-    /// The moments the director draws at (Campaign/EventDirector.cs); "site" is a site reached, raised by Sites.cs.
-    public static readonly string[] Moments = { "road", "camp", "arrive", "town", "battle", "province", "week", "site" };
+    /// The causes and quiet moments the director answers (Campaign/EventDirector.cs); "site" is a site reached, raised by Sites.cs.
+    public static readonly string[] Moments = { "victory", "defeat", "death", "wounded", "joined", "unpaid", "hungry", "village", "town", "castle", "river", "province", "week", "camp", "road", "site" };
     /// Events the code raises by id; each must be in the data.
     public static readonly string[] CodeRaised =
     {
@@ -178,7 +185,7 @@ public sealed partial class Campaign
 
     /// Every text of an event that may hold {holes}.
     static IEnumerable<string> TextsOf(EventDef e) =>
-        new[] { e.Title, e.Text }.Concat(e.Choices.SelectMany(c => new[] { c.Label, c.Hint }.Concat(OutcomesOf(c).Select(o => o.O.Text))));
+        new[] { e.Title, e.Who }.Concat(e.Text.All).Concat(e.Choices.SelectMany(c => new[] { c.Label, c.Hint }.Concat(c.Say.All).Concat(OutcomesOf(c).SelectMany(o => o.O.Text.All))));
 
     /// Data checks: moments, conditions, cast, holes, checks, costs, verbs and follow-ups, as the engine reads them.
     public static IEnumerable<string> ValidateEvents()
@@ -190,7 +197,12 @@ public sealed partial class Campaign
         {
             string at = $"{e.Theme}/{e.Id}";
             if (Events.Count(x => x.Id == e.Id) > 1) yield return $"{at}: duplicate id";
-            if (e.Title == "" || e.Text == "") yield return $"{at}: needs a title and a text";
+            if (e.Title == "" || e.Text.Empty) yield return $"{at}: needs a title and a text";
+            if (e.Voice != "" && !VoiceRoles.Contains(e.Voice) && !Story.People.ContainsKey(e.Voice)) yield return $"{at}: unknown voice {e.Voice}";
+            if (e.Voice != "" && e.Who == "") yield return $"{at}: a speaker needs a label (who)";
+            if (e.Voice is "man" or "other" or "companion" or "lord" && !e.Cast.ContainsKey(e.Voice)) yield return $"{at}: the voice {e.Voice} is not in its cast";
+            foreach (var w in e.Choices.SelectMany(c => OutcomesOf(c).Select(o => o.O.Text).Append(c.Say)).Append(e.Text))
+                if (w.Voices.Count > 0 && !Words.Realms.SequenceEqual(w.Voices.Keys)) yield return $"{at}: a voiced line needs all seven realms in order ({w.Voices.Values.FirstOrDefault()})";
             foreach (var m in e.Moments) if (!Moments.Contains(m)) yield return $"{at}: unknown moment {m}";
             if (e.Moments.Count == 0 && !CodeRaised.Contains(e.Id) && !followed.Contains(e.Id) && Story.Steps.All(s => s.Scene != e.Id)) yield return $"{at}: no moment, and nothing raises it";
             if (e.Choices.Count > 4 || e.Choices.Count < (e.Speaker != "" ? 1 : 2)) yield return $"{at}: needs two to four choices (a story scene may have one)";
@@ -239,7 +251,7 @@ public sealed partial class Campaign
                 foreach (var (key, o) in OutcomesOf(c))
                 {
                     string oi = key == "" ? ci : $"{ci} {key}";
-                    if (o.Text == "") yield return $"{oi}: an outcome needs words";
+                    if (o.Text.Empty) yield return $"{oi}: an outcome needs words";
                     if (o.Do.Contains("man_deed") != (o.Deed != "")) yield return $"{oi}: a deed and man_deed go together";
                     foreach (Match m in Regex.Matches(o.Deed, @"\{(\w+)\}"))
                         if (m.Groups[1].Value is not ("man" or "other" or "company" or "home" or "foe")) yield return $"{oi}: unknown {m.Value} in a deed";
@@ -339,11 +351,12 @@ public sealed partial class Campaign
         var c = e.Choices[i];
         if (ChoiceBlocked(c, pe) is { Length: > 0 } why) return why;
         S.Event = null;
-        var res = new EventResult { Id = e.Id, Title = Fill(e.Title, pe), Choice = Fill(c.Label, pe), Scene = e.Scene, Event = pe };
+        string people = SpeakerPeople(e, pe);
+        var res = new EventResult { Id = e.Id, Title = Fill(e.Title, pe), Choice = Fill(c.Label, pe), Say = Fill(c.Say.In(CaptainPeople), pe), Who = SpeakerName(e, pe), Scene = e.Scene, Event = pe };
         foreach (var fx in c.Cost) { ApplyEffect(Spent(fx), pe); res.Lines.Add(CostLine(fx, pe)); }
         var (key, o) = Outcome(c, pe, out res.Odds);
         res.Result = key;
-        res.Text = Fill(o.Text, pe);
+        res.Text = Quoted(e, Fill(o.Text.In(people), pe));
         choiceDeed = o.Deed;
         foreach (var fx in o.Do)
         {
@@ -358,7 +371,7 @@ public sealed partial class Campaign
         if (S.EventHistory.Count > 300) S.EventHistory.RemoveAt(0);
         // The quiet runs from when you dealt with it: one answered late does not crowd the next.
         if (Drawn(e.Id)) S.NextEvent = MathF.Max(S.NextEvent, (float)S.Hours + B.EventQuietMin * 24);
-        string first = Regex.Match(res.Text, @"^.*?[.!?](\s|$)").Value.Trim();
+        string first = e.Voice != "" ? "" : Regex.Match(res.Text, @"^.*?[.!?](\s|$)").Value.Trim();
         Log($"{res.Title}: {(first != "" ? first : res.Choice.ToLowerInvariant() + ".")}");
         EventOutcome = res;
         return null;

@@ -2,7 +2,7 @@
   // Lords: favours, plots, feuds and gifts. They come when you reach a place, when you linger, or with the week's letters.
   "events": [
     {
-      "id": "lord_calls_favour", "moments": ["arrive", "week", "camp"], "cast": { "lord": { "where": ["you_owe", "free", "!enemy"] } }, "cooldown": 12, "weight": 3, "scene": "court",
+      "id": "lord_calls_favour", "moments": ["castle", "week", "camp"], "cast": { "lord": { "where": ["you_owe", "free", "!enemy"] } }, "cooldown": 12, "weight": 3, "scene": "court",
       "title": "{lord} Remembers",
       "text": "A rider in {lord}'s colours finds you at the evening meal. He will not sit. His lord did you a kindness, he says, and has a use for one in return: two hundred crowns, before the week is out.",
       "choices": [
@@ -21,7 +21,7 @@
       ]
     },
     {
-      "id": "lord_favour", "moments": ["arrive", "week"], "cast": { "lord": { "where": ["friend", "free", "!enemy"] } }, "cooldown": 45, "scene": "court",
+      "id": "lord_favour", "moments": ["castle", "town", "week"], "cast": { "lord": { "where": ["friend", "free", "!enemy"] } }, "cooldown": 45, "scene": "court",
       "title": "{lord} Asks a Favour",
       "text": "{lord} sends a rider to your camp asking your company to take an errand for him, and promises to repay the favour.",
       "choices": [
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "id": "lord_plot", "moments": ["week", "arrive"], "when": ["fealty"], "cast": { "lord": { "where": ["realm", "hates_liege", "free"] } }, "cooldown": 90, "heavy": true, "scene": "court",
+      "id": "lord_plot", "moments": ["castle", "week"], "when": ["fealty"], "cast": { "lord": { "where": ["realm", "hates_liege", "free"] } }, "cooldown": 90, "heavy": true, "scene": "court",
       "title": "A Word in Private",
       "text": "{lord} takes you aside after dinner. He thinks {liege} is a fool who will lose the realm, and he would like to know whose side you would be on, if it came to it.",
       "choices": [
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "id": "lord_gift", "moments": ["arrive"], "when": ["renown>=60"], "cast": { "lord": { "where": ["near", "realm", "opinion>=10", "free"] } }, "cooldown": 60, "scene": "court",
+      "id": "lord_gift", "moments": ["castle", "town", "victory"], "when": ["renown>=60"], "cast": { "lord": { "where": ["near", "realm", "opinion>=10", "free"] } }, "cooldown": 60, "scene": "court",
       "title": "A Gift from {lord}",
       "text": "{lord} has sent a groom with a horse, a good one, and a note in his own hand saying he hopes you will ride beside him in the next campaign.",
       "choices": [
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "id": "lord_insult", "moments": ["arrive"], "cast": { "lord": { "where": ["near", "cold", "free"] } }, "cooldown": 60, "scene": "court",
+      "id": "lord_insult", "moments": ["castle", "town"], "cast": { "lord": { "where": ["near", "cold", "free"] } }, "cooldown": 60, "scene": "court",
       "title": "{lord} Laughs at Your Company",
       "text": "In front of half the hall, {lord} asks loudly which ditch you found your men in.",
       "choices": [

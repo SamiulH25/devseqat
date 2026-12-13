@@ -12,6 +12,25 @@ and what each choice does. Owner's calls on direction:
 - **Content:** rewritten from scratch. The 119 events in `Data/events.json` go; a new, smaller, stronger set is written in the
   Roven voice (`docs/LORE.md`).
 
+## As it works now (2026-12-13; overrides the plan below where they differ)
+
+**Triggers** (`Campaign/EventDirector.cs`): events come from what happens. Each hour notes causes, weightiest first: `death`,
+`defeat`, `unpaid`, `hungry`, `victory`, `wounded`, `joined`, `castle`, `town`, `village`, `river`, `week`, `province`. When the
+quiet is over, the weightiest fresh cause may draw an event whose `moments` name it, and is spent either way. `camp` and
+`road` speak only after `EventAmbientDays` of silence. There is no `arrive`, `battle` or hourly road roll any more.
+
+**Wording:** people talking plainly, no narrator. `voice` says who speaks (`man`, `other`, `companion`, `lord`, `local`,
+`own`, or a story person), `who` is the label over the words, each choice has a short `label` and a `say` (your line), and each
+outcome's `text` is the answer. `text`, `say` and outcome `text` are one string or all seven realm voices (`brevon`, `vespra`,
+`skar`, `qadir`, `naryn`, `brinemere`, `tarn`; `Campaign/Words.cs`). Your lines use your homeland's voice; a named man keeps
+the people he was born to (`Campaign/EventVoices.cs`). Voices: Brevon polite and rank-minded; Vespra formal, rule-loving;
+Skar blunt, no "sir"; Qadir courteous, unhurried; Naryn direct, horses and sky; Brinemere a bargaining merchant; Tarn grave,
+devout. Word choice and manners, never phonetic spelling. Nothing clever, except perhaps lord to lord.
+
+Write text compactly and merge it with `tools/eventtext.py` (format in its header).
+
+**Rewritten:** `road.json`. **Still to do:** every other file in `Data/events/`.
+
 ## What is there now (and why it goes)
 
 | Part | Now | Problem |

@@ -20,7 +20,7 @@
       ]
     },
     {
-      "id": "omen_village", "moments": ["arrive"], "when": ["omen>=12", "!in:town"], "cooldown": 25, "scene": "village",
+      "id": "omen_village", "moments": ["village", "town"], "when": ["omen>=12", "!in:town"], "cooldown": 25, "scene": "village",
       "title": "The Village Shuts Its Doors",
       "text": "Word of your company's craft has got here before you. The village has barred its gate, and the priest is ringing the bell.",
       "choices": [
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "id": "lector_blessing", "moments": ["arrive", "town"], "when": ["in:town"], "cooldown": 60, "weight": 0.7, "scene": "shrine",
+      "id": "lector_blessing", "moments": ["town"], "when": ["in:town"], "cooldown": 60, "weight": 0.7, "scene": "shrine",
       "title": "A Lector's Blessing",
       "text": "A grey-robed Lector of the Vigil offers to bless the company before it marches. He mentions the cathedral roof fund as he does it.",
       "choices": [

@@ -2,66 +2,83 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// The events' director (docs/pre-demo/EVENTS.md EV1): every hour it notes the moments that came (a battle just fought, a
-/// place reached, a stay in town, a new province, the evening's camp, the road, the week's turn), and when the quiet after the
-/// last event has passed it may draw one that fits: odds by weight, freshness and fit. Events the world raises wait in a queue
-/// when another is up, and follow-ups come due there; the queue drains before anything is drawn. Its dice are its own.
+/// The events' director (docs/pre-demo/EVENTS.md EV1): events come out of what happens. Every hour it notes causes (a field
+/// won or lost, a man dead, wages missed, empty wagons, a gate passed); once the quiet after the last event is over, the
+/// weightiest cause still fresh may draw an event that answers it, and is spent either way. The camp and the road speak
+/// only after a long silence. Events the world raises wait in a queue when another is up, and follow-ups come due there; the
+/// queue drains before anything is drawn. Its dice are its own.
 public sealed partial class Campaign
 {
     Rng? eventDice;
     Rng EventDice => eventDice ??= Rng.Events(S);
-    /// The weekly tick sets it; the next hour's moments take it.
+    /// The weekly tick sets it; the next hour's notes take it.
     bool weekDue;
     /// How often each event came up in this session (for the spread test and the --events report).
     public readonly Dictionary<string, int> EventTally = new();
     /// Hours a follow-up waits after another event before it comes up.
     public const float FollowGap = 12;
 
-    /// Hourly: the queue, then the moments, then perhaps a draw.
+    /// The causes, weightiest first, with the hours each stays fresh.
+    static readonly (string Id, float Hours)[] Causes =
+    {
+        ("death", 72), ("defeat", 48), ("unpaid", 96), ("hungry", 48), ("victory", 36), ("wounded", 48), ("joined", 48),
+        ("castle", 8), ("town", 8), ("village", 8), ("river", 6), ("week", 48), ("province", 12),
+    };
+    static bool Grave(string cause) => cause is "death" or "defeat" or "unpaid" or "hungry" or "victory" or "wounded" or "joined";
+
+    /// Hourly: note what happened, then the queue, then perhaps a draw.
     void EventsHourly()
     {
         if (S.GameOver || TutorialActive) return;
-        var moments = NoteMoments();
+        NoteCauses();
         if (S.Event == null) DrainQueue();
-        if (S.Event != null || Sailing || moments.Count == 0) return;
+        if (S.Event != null || Sailing) return;
         if (S.GoalSite >= 0 && SiteById(S.GoalSite) is Site gs && Vector2.Distance(Player.Pos, gs.Pos) < 12 * Map.Spread) return; // don't interrupt arriving at a clicked site
         if (S.Hours < S.NextEvent) return;
         if (S.EventHistory.Count(h => S.Hours - h.At < 7 * 24 && Drawn(h.Id)) >= B.EventWeekCap) return;
-        float overdue = (float)Math.Max(0, (S.Hours - S.NextEvent) / 24);
-        float chance = moments.Max(MomentChance) * (1 + overdue * B.EventOverdue);
-        if (!EventDice.Chance(chance)) return;
-        if (Draw(moments, new PendingEvent()) is (EventDef e, PendingEvent pe)) Raise(pe, e);
+        foreach (var (cause, hours) in Causes)
+        {
+            if (!S.EventCauses.TryGetValue(cause, out float at)) continue;
+            S.EventCauses.Remove(cause);
+            if (S.Hours - at > hours || !EventDice.Chance(Grave(cause) ? B.EventCauseChance : B.EventPlaceChance)) continue;
+            if (Draw(new[] { cause }, new PendingEvent()) is (EventDef e, PendingEvent pe)) { Raise(pe, e); return; }
+        }
+        // Nothing to answer: after a long silence, the camp or the road.
+        if (S.Hours - S.EventsFired.Values.DefaultIfEmpty(0).Max() < B.EventAmbientDays * 24 || SettlementAt(Player.Pos) != null) return;
+        string? ambient = S.Hours % 24 is >= 20 and < 23 ? "camp" : Player.Moving ? "road" : null;
+        if (ambient != null && EventDice.Chance(B.EventAmbientChance) && Draw(new[] { ambient }, new PendingEvent()) is (EventDef ae, PendingEvent ape)) Raise(ape, ae);
     }
 
     /// Is this an event the director draws (not one the world raises, a site's, or a follow-up)? Only these count to the weekly cap.
     public static bool Drawn(string id) => EventOf(id) is EventDef e && e.Moments.Any(m => m != "site");
 
-    float MomentChance(string m) => m switch
-    {
-        "road" => B.EventRoad, "town" => B.EventTown, "camp" => B.EventCamp, "arrive" => B.EventArrive,
-        "battle" => B.EventBattle, "province" => B.EventProvince, "week" => B.EventWeek, _ => 0,
-    };
+    void Note(string cause) => S.EventCauses[cause] = (float)S.Hours;
 
-    /// The moments of this hour, noted once each as they happen (road and town hold while you are on them).
-    List<string> NoteMoments()
+    /// What has changed since the last hour, as causes an event can answer.
+    void NoteCauses()
     {
-        var m = new List<string>();
-        var here = SettlementAt(Player.Pos);
-        int place = here?.Id ?? -1;
-        if (S.LastBattleAt > S.EventBattle && S.Hours - S.LastBattleAt < 12) { S.EventBattle = S.LastBattleAt; m.Add("battle"); }
-        if (place != S.EventPlace)
+        if (S.LastBattleAt > S.EventBattle)
         {
-            if (place >= 0) m.Add("arrive");
-            S.EventPlace = place;
-            S.EventPlaceSince = (float)S.Hours;
+            S.EventBattle = S.LastBattleAt;
+            Note(S.LastBattleWon ? "victory" : "defeat");
         }
-        else if (place >= 0 && S.Hours - S.EventPlaceSince >= 6) m.Add("town");
+        var w = S.EventWatch;
+        bool Rose(string key, float now, float by) { bool had = w.TryGetValue(key, out float was); w[key] = now; return had && now >= was + by; }
+        if (Rose("fallen", S.Fallen.Count, 1)) Note("death");
+        if (Rose("men", Player.Men, Scaled(1))) Note("joined");
+        if (Rose("unpaid", S.UnpaidWeeks, 1)) Note("unpaid");
+        if (Rose("hungry", Player.Food < 2 ? 1 : 0, 1)) Note("hungry");
+        if (Rose("wounded", Player.Wounded * 5 > Player.Men ? 1 : 0, 1)) Note("wounded");
+        var here = SettlementAt(Player.Pos);
+        if ((here?.Id ?? -1) != S.EventPlace)
+        {
+            S.EventPlace = here?.Id ?? -1;
+            if (here != null) Note(here.Kind.ToString().ToLowerInvariant());
+        }
+        if (Rose("river", Map.RiverDist(Player.Pos) < 6 * Map.Spread ? 1 : 0, 1) && here == null) Note("river");
         int prov = Map.ProvinceAt(Player.Pos).Id;
-        if (prov != S.EventProvince) { if (S.EventProvince >= 0 && place < 0) m.Add("province"); S.EventProvince = prov; }
-        if (place < 0 && S.Hours % 24 is >= 20 and < 23 && S.EventCampDay != Day) { S.EventCampDay = Day; m.Add("camp"); }
-        if (place < 0 && Player.Moving) m.Add("road");
-        if (weekDue) { weekDue = false; m.Add("week"); }
-        return m;
+        if (prov != S.EventProvince) { if (S.EventProvince >= 0 && here == null) Note("province"); S.EventProvince = prov; }
+        if (weekDue) { weekDue = false; Note("week"); }
     }
 
     /// The best of what fits these moments, drawn by weight x freshness x fit, with its cast; null when nothing fits.
