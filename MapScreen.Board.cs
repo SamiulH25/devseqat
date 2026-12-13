@@ -41,7 +41,17 @@ partial class MapScreen
         for (int i = 0; i < list.Count; i++)
             CompanyTile(list[i], new Rectangle(board.X + i % perRow * (tileW + gap), y + i / perRow * (tileH + gap), tileW, tileH));
         y += rows * (tileH + gap);
-        if (C.S.LastFight is LastFight lf && board.Bottom - y >= ui.U(110)) LastFightBlock(new Rectangle(board.X, y + ui.U(8), board.Width, board.Bottom - y - ui.U(8)), lf);
+        // The picked company's men, standing in the yard; the last battle and its named men under them.
+        var lf = C.S.LastFight;
+        int under = lf == null ? 0 : ui.U(lf.Men.Count > 0 ? 88 : 36);
+        var yard = new Rectangle(board.X, y + ui.U(8), board.Width, board.Bottom - y - under - ui.U(8));
+        if (musterPick != null && yard.Height >= ui.U(120))
+        {
+            var men = musterPick.Stacks.Where(k => k.Men > 0).OrderByDescending(k => k.Type.Tier)
+                .SelectMany(k => Enumerable.Repeat(k.Type, Math.Max(1, (k.Men + 4) / 8))).Take(YardFiles).ToArray();
+            YardScene(yard, null, men, C.PlayerPalette, 0, "", "");
+        }
+        if (lf != null) LastFightBlock(new Rectangle(board.X, board.Bottom - under + ui.U(12), board.Width, under - ui.U(12)), lf);
 
         // The side: the company picked, or the captain.
         ui.Rect(side, Color.Black * 0.22f);
@@ -66,7 +76,7 @@ partial class MapScreen
         ui.Divider(b.X, b.Y + ui.U(14), b.Width, Kit.Gilt * 0.35f);
         var men = lf.Men.Select(x => (Man: C.ManOfLastFight(x.Id), x.What)).Where(x => x.Man != null).ToList();
         int y = b.Y + ui.U(22);
-        if (men.Count == 0) { ui.Text("NO NAMED MAN OF YOURS DID ANYTHING TO TELL OF.", b.X, y, Style.Dim, 1); return; }
+        if (men.Count == 0) return;
         int cols = 3, gap = ui.U(8), cw = (b.Width - gap * (cols - 1)) / cols, ch = ui.U(58);
         for (int i = 0; i < men.Count; i++)
         {

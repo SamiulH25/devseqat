@@ -16,7 +16,7 @@ sealed partial class MapScreen
     bool yardShown;
     /// What the texture now holds, against what was asked for: shots wait until they agree.
     string yardHas = "", yardAsked = "";
-    public bool YardSettling => panel == PanelKind.Settlement && yardAsked != "" && tab is "RECRUIT" or "BEAST" or "ESQUIRES" or "MUSTER" or "MERCENARIES" or "GARRISON" or "ARENA" && yardHas != yardAsked;
+    public bool YardSettling => yardAsked != "" && yardHas != yardAsked && (panel == PanelKind.Party || panel == PanelKind.Settlement && tab is "RECRUIT" or "BEAST" or "ESQUIRES" or "MUSTER" or "MERCENARIES" or "GARRISON" or "ARENA");
     long yardTick, cheerUntil;
     EventArt? yardArt;
     Texture2D? yardTex;
@@ -115,17 +115,17 @@ sealed partial class MapScreen
     static string YardKey(Rectangle r, UnitType[] men, int palette, int forward) => $"{r}/{palette}/{forward}/{string.Join(',', men.Select(m => m.Id))}";
 
     /// The painted yard with its men, a name on it and how many wait.
-    void YardScene(Rectangle r, Settlement s, UnitType[] men, int palette, int forward, string title, string right)
+    void YardScene(Rectangle r, Settlement? s, UnitType[] men, int palette, int forward, string title, string right)
     {
         Overflow.Box(r);
         yardRect = r;
         yardWant = (men, palette, forward);
         yardShown = true;
         yardAsked = YardKey(r, men, palette, forward);
-        if (yardArt == null || yardFor != $"{s.Id}/{palette}")
+        if (yardArt == null || yardFor != $"{s?.Id ?? -1}/{palette}")
         {
-            yardFor = $"{s.Id}/{palette}";
-            yardArt = new EventArt("yard" + s.Id, "yard", EventSky.Golden, C.Winter, Style.Sides[palette]);
+            yardFor = $"{s?.Id ?? -1}/{palette}";
+            yardArt = new EventArt("yard" + (s?.Id ?? -1), "yard", EventSky.Golden, C.Winter, Style.Sides[palette]);
             yardTex ??= new Texture2D(ui.Sb.GraphicsDevice, EventArt.W, EventArt.H);
             yardTex.SetData(yardArt.Px);
         }
@@ -133,7 +133,7 @@ sealed partial class MapScreen
         int band = Math.Clamp(EventArt.W * r.Height / Math.Max(1, r.Width), 20, EventArt.H);
         ui.Sb.Draw(yardTex!, r, new Rectangle(0, Math.Clamp(66 - band * 55 / 100, 0, EventArt.H - band), EventArt.W, band), Color.White);
         if (yardStage?.Texture is { } tex) ui.Sb.Draw(tex, r, Color.White);
-        ui.VGrad(new Rectangle(r.X, r.Y, r.Width, ui.U(26)), Color.Black * 0.7f, Color.Black * 0f, 2);
+        if (title != "") ui.VGrad(new Rectangle(r.X, r.Y, r.Width, ui.U(26)), Color.Black * 0.7f, Color.Black * 0f, 2);
         ui.TextFit(title, r.X + ui.U(10), r.Y + ui.U(7), r.Width * 2 / 3, Style.Text, 2);
         ui.TextR(right, r.Right - ui.U(10), r.Y + ui.U(10), Kit.Gilt, 1);
         ui.Frame(r, Kit.GiltDark, ui.U(2));
