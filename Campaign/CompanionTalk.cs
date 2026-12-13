@@ -206,7 +206,7 @@ public sealed partial class Campaign
         if (c.SkillCheck != "")
         {
             run.LastCheckOdds = DialogueSkillOdds(c);
-            passed = Ease.Hash(k.Id * 37 + Day * 13 + run.NodeId.Length + c.Label.Plain.Length) < run.LastCheckOdds;
+            passed = Ease.Hash(k.Id * 37 + Day * 13 + run.NodeId.Length + c.Label.All.First().Length) < run.LastCheckOdds;
             if (passed) Practise(c.SkillCheck, 1);
         }
         run.LastCheckSkill = c.SkillCheck; run.LastCheckPassed = passed;
@@ -296,7 +296,7 @@ public sealed partial class Campaign
                 if (n.Choices.All(c => c.GoldCost > 0 || c.Do.Contains("fulfil") || c.Do.Contains("leave"))) yield return $"{s.Id}/{id}: every answer may be barred";
                 foreach (var c in n.Choices)
                 {
-                    if (c.Label.Plain.Length is 0 or > 90) yield return $"{s.Id}/{id}: answer of {c.Label.Plain.Length} letters";
+                    foreach (var label in c.Label.All) if (label.Length is 0 or > 90) yield return $"{s.Id}/{id}: answer of {label.Length} letters";
                     if (c.Next != "" && !s.Nodes.ContainsKey(c.Next) || c.FailNext != "" && !s.Nodes.ContainsKey(c.FailNext)) yield return $"{s.Id}/{id}: leads nowhere";
                     foreach (var d in c.Do) if (!TalkVerbs.Contains(d.Split(':')[0])) yield return $"{s.Id}/{id}: no verb {d}";
                 }
