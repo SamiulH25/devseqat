@@ -31,13 +31,13 @@ public static class BannerPresets
         ("RAVENFEAST", D(Argent, "pennon", "raven", L("splatter", Scarlet, x: 0.3f, w: 0.9f, h: 1), L("raven", Sable, Iron, x: 0.36f, w: 0.85f)).With(d => { d.Hem = "barred"; d.HemColor = Sable; d.Tails = "feathers"; d.TailColor = Sable; })),
         ("WHEEL OF SWORDS", D(Plum, "vexillum", "star_long", L("gyronny12", Royal), L("sword", Silver, Gold, w: 0.26f, h: 0.42f, rep: BannerRepeat.Ring, n: 8), L("eye_rays", Gold, Plum, w: 0.3f)).With(d => { d.Hem = "beaded"; d.HemColor = Gold; })),
         ("THE OLD OAK", D(Forest, "shield_cloth", "oak_leaf", L("per_chevron", Pine), L("tree_roots", Gold, Scarlet, w: 0.9f)).With(d => { d.Hem = "double"; d.HemColor = Gold; d.Tails = "leaves"; d.TailColor = Moss; })),
-        ("WYRMBANE", D(Pine, "windsock", "fish", L("scale_mail", Jade), L("eye", Gold, Scarlet, x: 0.12f, y: 0.5f, w: 0.36f), L("tooth_row", Argent, x: 0.04f, y: 0.9f, w: 0.5f, h: 0.3f), L("fade_across", Scarlet, solid: 3)).With(d => d.Tails = "feathers")),
+        ("WYRMBANE", D(Pine, "windsock", "fish", L("scale_mail", Moss), L("eye", Gold, Scarlet, x: 0.12f, y: 0.5f, w: 0.36f), L("tooth_row", Argent, x: 0.04f, y: 0.9f, w: 0.5f, h: 0.3f), L("fade_across", Scarlet, solid: 3)).With(d => d.Tails = "feathers")),
         ("BLOODY HAND", D(Argent, "square", "fist", L("dripping", Scarlet), L("hand_red", Scarlet, Blood, y: 0.6f, w: 0.78f)).With(d => d.Wear = 1)),
         ("TWIN MOONS", D(Navy, "swallowtail", "crescent_up", L("stars_seven", Ice, x: 0.36f, w: 0.95f), L("crescent", Silver, x: 0.3f, w: 0.62f), L("crescent", Gold, x: 0.52f, w: 0.62f, flip: true)).With(d => { d.Hem = "stitched"; d.HemColor = Silver; })),
         ("PLAGUE SAINT", D(Moss, "tall", "lantern", L("lattice", Pine, solid: 3), L("skull_side", Cream, Scarlet, y: 0.22f, w: 0.8f), L("candle", Cream, Gold, y: 0.5f, w: 0.6f), L("hourglass", Gold, Cream, y: 0.78f, w: 0.6f)).With(d => { d.Cords = "beads"; d.Bells = "bells"; })),
         ("THE CHEQUER", D(Argent, "great", "circle", L("checky", Sable), L("bend", Scarlet), L("horse_head", Gold, Sable, w: 0.6f)).With(d => { d.Finial = "horse_head"; d.Hem = "plain"; d.HemColor = Scarlet; })),
         ("WIDOW'S WEB", D(Sable, "curtain", "star_long", L("web", Iron, w: 1, h: 1), L("spider", Scarlet, Gold, w: 0.6f)).With(d => d.Wear = 1)),
-        ("STORM CROW", D(Slate, "double_tail", "star4", L("storm", Ice, Sky, x: 0.2f, w: 0.8f), L("lightning", Gold, x: 0.62f, y: 0.24f, w: 0.4f, turn: -80), L("lightning", Gold, x: 0.62f, y: 0.76f, w: 0.4f, turn: -80)).With(d => d.Finial = "raven")),
+        ("STORM CROW", D(Slate, "great", "star4", L("storm", Ice, Sky, x: 0.2f, w: 0.8f), L("lightning", Gold, x: 0.62f, y: 0.24f, w: 0.4f, turn: -80), L("lightning", Gold, x: 0.62f, y: 0.76f, w: 0.4f, turn: -80)).With(d => d.Finial = "raven")),
         ("GILDED COG", D(Royal, "great", "wheel", L("waves", Azure, Navy), L("cog", Gold, Cream, y: 0.46f, w: 0.85f)).With(d => { d.Hem = "gilt"; d.HemColor = Gold; d.Cords = "tassels"; })),
         ("BOAR AND FLAME", D(Ochre, "axe_blade", "boar", L("flames_low", Scarlet, Gold), L("boar", Umber, Cream, x: 0.5f, y: 0.48f, w: 0.8f)).With(d => { d.Pole = "bound"; d.Tails = "fur"; })),
         ("QADIR STAR", D(Ochre, "gonfalon_swallow", "sun_wavy", L("tile_star", Cream, Ochre, w: 0.34f, rep: BannerRepeat.Grid, n: 3, solid: 2), L("tile_star", Cream, Teal, y: 0.42f, w: 0.86f), L("key_band", Teal, y: 0.92f, w: 1, h: 0.8f)).With(d => { d.Hem = "plain"; d.HemColor = Teal; d.Cords = "tassels"; d.CordColor = Teal; })),
@@ -59,8 +59,8 @@ public static class BannerPresets
             if (orders.TryGetValue(id, out var had)) return had;
             var d = id switch
             {
-                "lily" => D(Sable, "flame", "sun_wavy", L("flame", Scarlet, Gold, x: 0.4f, y: 0.5f, w: 0.96f)).With(d => { d.Hem = "plain"; d.HemColor = Scarlet; d.Pole = "bound"; }),
-                "wolf" => D(Forest, "swallowtail", "wolf_head", L("chief_stepped", Argent), L("wolf_head", Argent, Sable, y: 0.55f, w: 0.86f)).With(d => { d.Hem = "barred"; d.HemColor = Argent; d.Tails = "fur"; }),
+                "lily" => D(Sable, "gonfalon", "sun_wavy", L("chief_toothed", Blood), L("flame", Scarlet, Gold, y: 0.53f, w: 0.92f)).With(d => { d.Hem = "gilt"; d.HemColor = Scarlet; d.Pole = "bound"; }),
+                "wolf" => D(Forest, "swallowtail", "wolf_head", L("per_bend", Pine), L("wolf_head", Argent, Scarlet, x: 0.44f, w: 0.94f)).With(d => { d.Hem = "barred"; d.HemColor = Argent; d.Tails = "fur"; }),
                 "sky" => D(Teal, "square", "eagle", L("wings", Argent, Gold, y: 0.46f, w: 0.98f), L("star6", Gold, y: 0.83f, w: 0.2f)).With(d => { d.Hem = "gilt"; d.HemColor = Gold; d.Tails = "feathers"; }),
                 "lantern" => D(Argent, "great", "circle", L("base_wavy", Plum), L("pearl_shell", Plum, Cream, y: 0.44f, w: 0.86f)).With(d => { d.Hem = "double"; d.HemColor = Plum; d.Cords = "tassels"; }),
                 _ => null,
@@ -76,22 +76,22 @@ public static class BannerPresets
     {
         realms ??= new[]
         {
-            // Brevon
-            D(Cloth, "great", "lily", L("chief_stepped", Trim), L("lily", Cloth, Dark, y: 0.14f, w: 0.25f, rep: BannerRepeat.Row), L("chevron", Dark, y: 0.66f, w: 1, h: 0.8f), L("sword", Trim, Dark, y: 0.66f, w: 0.64f)).With(d => { d.Hem = "plain"; d.Cords = "tassels"; }),
-            // Vespra
-            D(Cloth, "swallowtail", "eagle", L("saltire", Dark), L("eagle", Trim, Trim, x: 0.45f, w: 0.84f)).With(d => d.Hem = "double"),
-            // Gold (you)
-            D(Cloth, "square", "spear", L("lozenge", Dark, w: 0.9f), L("lozenge", Trim, Cloth, w: 0.6f)).With(d => { d.Hem = "plain"; d.HemColor = Dark; }),
+            // Brevon: the great gold lily
+            D(Cloth, "gonfalon", "lily", L("flaunches", Dark), L("lily", Trim, Gold, y: 0.44f, w: 0.86f), L("star6", Gold, y: 0.11f, w: 0.19f, rep: BannerRepeat.Row)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
+            // Vespra: the eagle displayed
+            D(Cloth, "swallowtail", "eagle", L("per_pale", Dark), L("eagle", Gold, Scarlet, x: 0.45f, w: 0.92f)).With(d => { d.Hem = "double"; d.HemColor = Gold; }),
+            // Gold (you): a black lion rampant
+            D(Cloth, "gonfalon_swallow", "spear", L("chief", Sable), L("star6", Gold, y: 0.13f, w: 0.2f, rep: BannerRepeat.Row), L("lion", Sable, Scarlet, y: 0.52f, w: 0.86f)).With(d => { d.Hem = "gilt"; d.HemColor = Sable; d.Cords = "tassels"; }),
             // Brigands
-            D(Cloth, "ragged", "none", L("slash", Dark, w: 0.9f), L("skull", Trim, Dark, w: 0.6f)).With(d => { d.Wear = 2; d.Pole = "birch"; }),
-            // Skar
-            D(Cloth, "scalloped", "raven", L("bend_sinister", Dark), L("raven_flying", Trim, Dark, x: 0.45f, y: 0.52f, w: 0.84f)).With(d => { d.Hem = "barred"; d.Tails = "fur"; }),
+            D(Cloth, "ragged", "none", L("bones_crossed", Cream, y: 0.5f, w: 0.95f), L("skull", Cream, Scarlet, y: 0.46f, w: 0.66f)).With(d => { d.Wear = 2; d.Pole = "birch"; }),
+            // Skar: the black raven on a pale moon
+            D(Cloth, "scalloped", "raven", L("circle", Cream, x: 0.44f, w: 0.84f), L("raven_flying", Sable, Scarlet, x: 0.44f, y: 0.5f, w: 0.8f)).With(d => { d.Hem = "barred"; d.Tails = "fur"; }),
             // Qadir (a star in each upper corner and one in the point, all whole)
-            D(Cloth, "gonfalon_point", "sun_wavy", L("tile_star", Dark, Cloth, x: 0.2f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, x: 0.8f, y: 0.13f, w: 0.28f), L("tile_star", Dark, Cloth, y: 0.82f, w: 0.28f), L("sun_face", Trim, Dark, y: 0.46f, w: 0.88f)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
-            // Naryn
-            D(Cloth, "flame", "tamga", L("sun_wavy", Dark, x: 0.4f, w: 0.98f), L("horse_head", Trim, Cream, x: 0.4f, y: 0.46f, w: 0.68f)).With(d => d.Tails = "two_tails"),
-            // Brinemere
-            D(Cloth, "great", "wheel", L("base_wavy", Dark), L("base_wavy", Trim, y: 0.64f), L("cog", Trim, Dark, y: 0.46f, w: 0.84f)).With(d => d.Hem = "plain"),
+            D(Cloth, "gonfalon_point", "sun_wavy", L("tile_star", Trim, Dark, x: 0.2f, y: 0.13f, w: 0.26f), L("tile_star", Trim, Dark, x: 0.8f, y: 0.13f, w: 0.26f), L("tile_star", Trim, Dark, y: 0.84f, w: 0.26f), L("sun_face", Trim, Dark, y: 0.47f, w: 0.9f)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
+            // Naryn: the horse in its ring
+            D(Cloth, "flame", "tamga", L("circle", Trim, x: 0.4f, w: 0.88f), L("circle", Dark, x: 0.4f, w: 0.76f), L("horse_head", Cream, Scarlet, x: 0.4f, w: 0.66f)).With(d => d.Tails = "two_tails"),
+            // Brinemere: the gilded cog on the sea
+            D(Cloth, "great", "wheel", L("base_wavy", Dark), L("cog", Gold, Cream, y: 0.44f, w: 0.88f)).With(d => { d.Hem = "gilt"; d.HemColor = Gold; }),
             // Tarn (the wheel sun in its own white roundel)
             D(Cloth, "gonfalon", "sun", L("circle", Trim, y: 0.45f, w: 0.88f), L("circle", Cloth, y: 0.45f, w: 0.76f), L("ashen_sun", Trim, Cloth, y: 0.45f, w: 0.74f)).With(d => d.Hem = "plain"),
         };

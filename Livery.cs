@@ -16,7 +16,7 @@ public readonly record struct Livery(Color Main, Color Second, Color Third)
     {
         var count = new Dictionary<Color, int>();
         int seen = 0;
-        foreach (var c in BannerPainter.Flag(h, out _, out _))
+        foreach (var c in BannerPainter.Flag(h, out _, out _, plain: true))
             if (c.A > 0) { count[c] = count.GetValueOrDefault(c) + 1; seen++; }
         var ranked = count.OrderByDescending(p => p.Value).ThenBy(p => p.Key.PackedValue).ToList();
         // The side's own cloth leads where the banner shows a fair amount of it, so friend and foe still tell apart.

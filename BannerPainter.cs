@@ -3,16 +3,18 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// Paints a design into pixels (docs/pre-demo/BANNERS.md): no antialiasing, the same pixels every time. Headless.
-public static class BannerPainter
+public static partial class BannerPainter
 {
     /// The whole cloth as it flies in the field, in its own size; see-through where there is no cloth.
-    public static Color[] Flag(Heraldry h, out int w, out int hh)
+    /// `plain`: the flat colours alone, for reading a banner's colours.
+    public static Color[] Flag(Heraldry h, out int w, out int hh, bool plain = false)
     {
         var d = BannerDesign.From(h);
         var c = BannerParts.Cloth(d.Cloth);
         w = c.W; hh = c.H;
-        var px = Field(d, h, w, hh);
+        var px = Field(d, h, w, hh, plain);
         Cut(d, h, px, w, hh, c, false);
+        if (!plain) Drape(px, w, hh, c.Bar);
         return px;
     }
 
@@ -23,6 +25,7 @@ public static class BannerPainter
         var c = BannerParts.Cloth(d.Cloth);
         var px = Field(c.Bar ? d : Upright(d), h, w, hh);
         Cut(d, h, px, w, hh, c, !c.Bar);
+        Drape(px, w, hh, true);
         return px;
     }
 
@@ -41,7 +44,7 @@ public static class BannerPainter
     }
 
     /// The design's picture alone, filling `w` x `hh` (a shield's face, a tabard).
-    public static Color[] Field(BannerDesign d, Heraldry h, int w, int hh)
+    public static Color[] Field(BannerDesign d, Heraldry h, int w, int hh, bool plain = false)
     {
         var px = new Color[w * hh];
         var ground = BannerDesign.ColorOf(d.Base, h);
@@ -54,6 +57,11 @@ public static class BannerPainter
             if (l.Hidden || BannerShapes.Get(l.Shape) is not { } s) continue;
             Array.Clear(now);
             Layer(px, below, now, w, hh, l, s, BannerDesign.ColorOf(l.C1, h), BannerDesign.ColorOf(l.C2, h));
+            if (!plain && !s.Field && !l.Clip && l.Solid == 4)
+            {
+                var (fw, fh) = Extent(l, false, w, hh);
+                Relief(px, now, w, hh, MathF.Min(fw * w, fh * hh));
+            }
             if (!l.Clip) (below, now) = (now, below);
         }
         if (d.Pixels() is { } paint)

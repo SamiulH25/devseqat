@@ -25,7 +25,7 @@ public static class BannerParts
         new("long_pennon", "LONG PENNON", false, 112, 36, 2.4f, 0.77f, (u, v) => MathF.Abs(v - 0.5f) <= 0.5f - u * 0.4f),
         new("streamer", "STREAMER", false, 120, 30, 2.6f, 0.65f, (u, v) => MathF.Abs(v - 0.5f + 0.1f * MathF.Sin(u * 12) * u) <= 0.5f - u * 0.38f && (u < 0.7f || MathF.Abs(v - 0.5f) > (u - 0.7f) * 0.3f)),
         new("double_tail", "TWO LONG TAILS", false, 112, 52, 2.3f, 1.07f, (u, v) => u < 0.34f || MathF.Abs(MathF.Abs(v - 0.5f) - 0.3f) < 0.2f - (u - 0.34f) * 0.18f),
-        new("flame", "FLAME EDGED", false, 96, 64, 2f, 1.33f, (u, v) => { float c = 1 - 0.12f * MathF.Abs(v - 0.5f); float k = Fr(v * 4 + (u - 0.5f) * 0.5f); return u < c - 0.46f * MathF.Pow(MathF.Abs(k - 0.5f) * 2, 1.1f); }),
+        new("flame", "FLAME EDGED", false, 96, 64, 2f, 1.33f, (u, v) => { float c = 1 - 0.12f * MathF.Abs(v - 0.5f); float k = Fr(v * 4 + (u - 0.5f) * 0.5f); return u < c - 0.3f * MathF.Pow(MathF.Abs(k - 0.5f) * 2, 1.1f); }),
         new("scalloped", "SCALLOPED", false, 72, 56, 1.5f, 1.17f, (u, v) => { float k = Fr(v * 4) * 2 - 1; return u < 0.84f + 0.15f * MathF.Sqrt(MathF.Max(0, 1 - k * k)); }),
         new("ragged", "TORN RAG", false, 72, 56, 1.5f, 1.17f, (u, v) => u < 0.98f - Rag(v, 0.45f) && v < 1 - Rag(u + 3, 0.16f)),
         new("schwenkel", "ONE LONG TAIL", false, 104, 56, 2.2f, 1.19f, (u, v) => u < 0.56f || v < 0.3f - (u - 0.56f) * 0.28f),

@@ -15,7 +15,7 @@ partial class BattleScreen
         if (Environment.GetEnvironmentVariable("IRONFIELD_MODEL_PROTO") == "1") { ModelProtoScript(); return; } // MODEL_PROTO (throwaway)
         var b = battle;
         var cav = b.SquadsOf(1).FirstOrDefault(s => s.Cavalry) ?? b.SquadsOf(1).First();
-        if (shotIndex >= 400) { SpellShots(); return; }
+        if (shotIndex is >= 400 and < 900) { SpellShots(); return; }
         switch (shotIndex)
         {
             case 0 when b.Time > 0.5f:

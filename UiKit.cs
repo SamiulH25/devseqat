@@ -225,9 +225,19 @@ static partial class Kit
     /// A hanging banner on a crossbar, in a w x h box from (cx - w/2, y): the design's own cloth, folding a little in the wind.
     public static void Banner(this Ui ui, int cx, int y, int w, int h, Heraldry hd, float sway = 0)
     {
-        ui.Rect(new Rectangle(cx - w / 2 - ui.U(4), y, w + ui.U(8), ui.U(3)), Mul(Kit.Rivet, 0.8f));
-        ui.Rect(new Rectangle(cx - w / 2 - ui.U(6), y - ui.U(1), ui.U(3), ui.U(5)), Gilt);
-        ui.Rect(new Rectangle(cx + w / 2 + ui.U(3), y - ui.U(1), ui.U(3), ui.U(5)), Gilt);
+        // A turned wooden pole with gilt knobs, hung by two cords.
+        var cord = Mul(Kit.GiltDark, 1.1f);
+        ui.Line(new Vector2(cx - w / 2, y), new Vector2(cx, y - ui.U(9)), cord, ui.U(1));
+        ui.Line(new Vector2(cx + w / 2, y), new Vector2(cx, y - ui.U(9)), cord, ui.U(1));
+        ui.Rect(new Rectangle(cx - ui.U(2), y - ui.U(11), ui.U(4), ui.U(4)), Gilt);
+        var pole = new Rectangle(cx - w / 2 - ui.U(6), y - ui.U(1), w + ui.U(12), ui.U(5));
+        ui.Rect(new Rectangle(pole.X, pole.Y + ui.U(2), pole.Width, pole.Height), Color.Black * 0.45f);
+        ui.VGrad(pole, new Color(156, 108, 62), new Color(70, 42, 26), 1);
+        foreach (int x in new[] { pole.X - ui.U(4), pole.Right - ui.U(2) })
+        {
+            ui.VGrad(new Rectangle(x, pole.Y - ui.U(1), ui.U(6), ui.U(7)), new Color(255, 224, 140), GiltDark, 1);
+            ui.Rect(new Rectangle(x + ui.U(1), pole.Y, ui.U(1), ui.U(2)), Color.White * 0.8f);
+        }
         int s = Math.Max(1, Math.Min(w, h) / 56), cols = Math.Max(6, w / s), rows = Math.Max(8, h / s);
         var tex = BannerPix.Hung(ui, hd, cols, rows);
         int topY = y + ui.U(3);
@@ -235,7 +245,8 @@ static partial class Kit
         {
             float v = (r + 0.5f) / rows;
             int dx = (int)(MathF.Sin(v * 3.1f + sway) * ui.U(2) * v);
-            float fold = 1 - v * 0.16f - 0.08f * MathF.Sin(v * 6 + sway * 1.6f);
+            float fold = 1 - 0.05f * MathF.Sin(v * 6 + sway * 1.6f); // the painter has draped it; the wind only ripples it
+            ui.Sb.Draw(tex, new Rectangle(cx - cols * s / 2 + dx + ui.U(3), topY + r * s + ui.U(4), cols * s, s), new Rectangle(0, r, cols, 1), Color.Black * 0.3f);
             ui.Sb.Draw(tex, new Rectangle(cx - cols * s / 2 + dx, topY + r * s, cols * s, s), new Rectangle(0, r, cols, 1), Mul(Color.White, MathF.Min(1, fold)));
         }
     }

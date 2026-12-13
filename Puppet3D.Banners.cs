@@ -431,7 +431,7 @@ sealed partial class Puppet
         {
             if (!swatches.TryGetValue(k, out var s))
             {
-                var full = BannerPainter.Flag(h, out int fw, out int fh);
+                var full = BannerPainter.Flag(h, out int fw, out int fh, plain: true);
                 int sw = Math.Max(6, fw / 4), sh = Math.Max(6, fh / 4);
                 var o = new Color[sw * sh];
                 for (int y = 0; y < sh; y++) for (int x = 0; x < sw; x++) o[y * sw + x] = full[(int)((y + 0.5f) * fh / sh) * fw + (int)((x + 0.5f) * fw / sw)];
