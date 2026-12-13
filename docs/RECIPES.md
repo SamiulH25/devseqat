@@ -49,6 +49,8 @@ Moved out of CLAUDE.md (2026-12-10). How to add the common things.
   `other` is found from his ties), holes {man} {other} {company} {home}, verbs `man_deed` (with the outcome's `deed`), `man_hurt`, `man_leaves`, `tie` (needs `other`), `mention`.
 - **Add a man's talk line:** an entry in `Data/talk.json` with topic `man_greet`/`man_men`/`man_home`/`man_tie`, optional `nature` and `when` (`Campaign.TalkWhens`); `SelfTest.CampTalk` validates it.
 - **Add talk lines:** an entry in `Data/talk.json` `lines` (topic id from `Campaign.Topics` or `greet`; optional mood warm/even/cold/hostile, temper = a lord trait, outcome yes/no, `war`). The most fitting lines win; `ValidateTalk` (run by `SelfTest.TalkBondsWants`) refuses unknown keys and needs a greeting per mood and a yes line per topic. A new topic is an entry in `Campaign.Topics` plus cases in `TopicsFor`, `CannotAsk`, `Odds` (if checked) and `Grant`.
+- **Add a set piece (a story fight):** `Data/setpieces/<id>.json` (fields in docs/SETPIECES.md), a test like
+  `SelfTest.SetPieceVillage` that loads it, calls `Validate` and plays it through, and a way in (`--village` is in `Program.cs`).
 - **Add a sound:** add a `Cue` in `Audio.cs`, a case in `Synth.Make` (`AudioSynth.cs` / `AudioSynth.Combat.cs` / `AudioSynth.Creatures.cs` / `AudioSynth.World.cs`) built from its `Random` and a level in `Synth.Peak`; emit from the sim with `Sound(Cue.X, pos)`; listen with `--sounds /tmp/snd [filter]`.
 - **Add a music score:** add a score entry in `Data/music/*.json` using `AudioBank` voices (`Data/audio/instruments.bank`); `MusicLibrary.Validate` (checked in `SelfTest.SoundsMade`) verifies voices, stems, timing, levels and loop seams; listen with `--sounds /tmp/snd <score_id>`.
 

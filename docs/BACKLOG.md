@@ -17,6 +17,9 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 
 ## Owner's notes
 
+- **Story, Act 1** (paused 2026-12-13): `pre-demo/ACT1.md` has the agreed shape, what is built and what is open.
+- **`docs/CODEMAP.md` is stale** (2026-12-13): the dialogue, family and set piece work did not run `tools/codemap.sh`; no full
+  `--selftest` since either.
 - **`SaveMidRun` fails** (2026-12-12): its autopilot (seed 2203) ends day 200 with no named man alive or fallen. Naming is
   very rare under auto-resolve; the test was left unchanged.
 - **Bandit strength** (2026-12-12): higher-tier bands are probably easier since the common lines stop at III; not measured.
@@ -27,6 +30,7 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 
 | Plan | Open | Size | Notes |
 |---|---|---|---|
+| [`pre-demo/ACT1.md`](pre-demo/ACT1.md) | Act 1: chief's judgement, leaving home, money home, two more set pieces, campaign hookup | large | Paused 2026-12-13; village fight and families built |
 | [`pre-demo/CONTACT_COMBAT.md`](pre-demo/CONTACT_COMBAT.md) | CC0-CC9: contact-based melee, armour by body region, drawing that follows the sim | small | Built 2026-12-09 (CC0-CC9). Left: rerun `--pacing`, the `CrushBeatsShields` and `HigherTierWins` margins, the owner's feel check, four open questions in the plan |
 | [`pre-demo/DOCTRINES.md`](pre-demo/DOCTRINES.md) | Doctrines for elite troops: the other peoples, orders, outlaws; balance; delete old passives | large | Owner chose doctrines 2026-12-08; three pilots built |
 | [`pre-demo/SUPERNATURAL.md`](pre-demo/SUPERNATURAL.md) | Being decided: monsters, magic, aura, lords and garrisons | huge | Owner, 2026-12-07. Nothing built |

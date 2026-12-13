@@ -1,5 +1,7 @@
 # The storyline
 
+Content is still a sample. The agreed Act 1 is in `pre-demo/ACT1.md`; its story fights are `SETPIECES.md`.
+
 CAMPAIGN on the title screen plays the storyline; SANDBOX is the same world without it (`CampaignState.Story`; old saves
 are sandbox). On a first game the five-step tutorial runs first, then the story starts.
 

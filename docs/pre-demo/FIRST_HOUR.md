@@ -3,6 +3,8 @@
 Built 2026-11-29. What a new player sees, in order, and where each piece lives. Everything here can be skipped, and the
 **Cinematics** setting turns off the maker's mark, the film at boot, the title's full entrance and the arrival.
 
+> This is what the game plays today. New story direction (2026-12-13, `ACT1.md`) drops Alden, Orrin and the film.
+
 | Piece | When | Files |
 |---|---|---|
 | Opening film (~87 s, 28 shots in 18 lines): Alden's rules of soldiering, cut fast, with his scrawled notes on the beasts | every launch (skipped by holding any key or mouse button for a second, `SkipHeld`; a tap does nothing; the same for the first fight's film), WATCH OPENING in the settings | `BattleScreen.Film.cs` (`FilmShot`, `BeginOpeningFilm`, `FilmUpdate`, `DrawFilm`), `ScreenHost.Opening.cs` (`Boot`, `PlayFilm`) |

@@ -83,6 +83,11 @@ Shaders are plain GLSL in `Shaders/` and need **no shader compiler** (no MGFXC, 
 **The heart of it:** you lead a free company in person. Every man you lose was someone you knew, and every honour on the
 banner is one you earned (`docs/archive/LEGACY.md`).
 
+**Your family:** a new captain has one, set by their birth: parents, an uncle's house and a brother or sister at home, and one
+relative who leaves with you as your first named companion and your heir until you have children. See the tree from the
+LORDS screen (`docs/FAMILY.md`). `dotnet run -c Release -- --village` plays the first story set piece, a raid on your home
+village (`docs/SETPIECES.md`; not yet part of a campaign).
+
 You are a free captain sworn to the Azure Crown in the west. It is at war with the Northmarch clans of the cold north, its long
 border; the Crimson Compact in the middle fights the Eyries of Naryn, falconers of the eastern steppe who all fight on horseback. The Sunward
 Emirates hold the dry south, the Saltmarsh League the fens and canals of the south-west, and the knight-brothers of the Order of the
