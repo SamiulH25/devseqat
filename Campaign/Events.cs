@@ -354,6 +354,8 @@ public sealed partial class Campaign
         if (o.Then is FollowDef t) { FollowUp(t, pe); res.More = true; }
         S.EventHistory.Add(new EventMemory { Id = e.Id, Choice = i, Result = key, At = (float)S.Hours });
         if (S.EventHistory.Count > 300) S.EventHistory.RemoveAt(0);
+        // The quiet runs from when you dealt with it: one answered late does not crowd the next.
+        if (Drawn(e.Id)) S.NextEvent = MathF.Max(S.NextEvent, (float)S.Hours + B.EventQuietMin * 24);
         string first = Regex.Match(res.Text, @"^.*?[.!?](\s|$)").Value.Trim();
         Log($"{res.Title}: {(first != "" ? first : res.Choice.ToLowerInvariant() + ".")}");
         EventOutcome = res;

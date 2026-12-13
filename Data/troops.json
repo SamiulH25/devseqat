@@ -4713,7 +4713,7 @@
       "upgradeXp": 60,
       "look": {
         "kit": "bandit_rags",
-        "arsenal": ["club+none", "knife+none", "spear+plank", "falchion+plank"],
+        "arsenal": ["axe+plank", "axe+plank", "falchion+plank", "spear+plank", "club+plank"],
         "head": "sack_hood",
         "body": "patched_leather",
         "legs": "cloth",

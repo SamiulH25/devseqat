@@ -20,7 +20,7 @@ public sealed partial class Battle
     internal static bool Throws(Unit u, string tag) => Weapons.Of(u.Type.Look.Weapon).Has(tag);
 
     /// How far a gonne's ball is felt, and what it takes from the heart of a man right beside where it strikes.
-    public const float GunshotReach = 5, GunshotShock = 7;
+    public const float GunshotReach = 5, GunshotShock = 5;
     readonly List<Unit> nearShot = new();
 
     /// Where a gonne's ball strikes, the men about it quail: the nearer, the worse.
