@@ -46,7 +46,7 @@ sealed partial class MapScreen
 
     void OrderDesignPanel(Rectangle a)
     {
-        int x = a.X + ui.U(12), y = a.Y + ui.U(14), lw = ui.U(110), vw = ui.U(330), bh = ui.U(22);
+        int x = a.X + ui.U(12), y = a.Y + ui.U(16), lw = ui.U(72), vw = ui.U(304), bh = ui.U(24);
         ui.Text("THE LOOK OF YOUR ORDER", x, y, Kit.Gilt, 2);
         y += ui.U(34);
         ui.Text("NAME", x, y + ui.U(6), Style.Dim, 1);
@@ -77,15 +77,26 @@ sealed partial class MapScreen
         Row("BANNER", at == 0 ? "The company's" : at == 1 && C.Captain.Design != null ? "Your own" : BannerPresets.All[Math.Max(0, at - 2)].Name,
             by => draft.Banner = banners[((at + by) % banners.Length + banners.Length) % banners.Length]);
 
-        int px = x + lw + vw + ui.U(30);
-        if (orderFigure != null) ui.Sb.Draw(orderFigure, new Rectangle(px, a.Y + ui.U(30), ui.U(230), ui.U(230) * orderFigure.Height / orderFigure.Width), Color.White);
-        ui.MiniBanner(new Rectangle(px + ui.U(250), a.Y + ui.U(40), ui.U(60), ui.U(110)), C.PlayerBanner() with { Design = draft.Banner ?? C.PlayerBanner().Design });
+        // The master stands large beside the choices, the order's banner behind him.
+        var stand = new Rectangle(x + lw + vw + ui.U(24), a.Y + ui.U(8), a.Right - x - lw - vw - ui.U(32), a.Height - ui.U(88));
+        ui.VGrad(stand, new Color(48, 52, 70), new Color(22, 20, 24), ui.U(4));
+        ui.Rect(new Rectangle(stand.X, stand.Bottom - ui.U(56), stand.Width, ui.U(56)), Kit.StallDark);
+        ui.MiniBanner(new Rectangle(stand.Right - ui.U(128), stand.Y + ui.U(24), ui.U(96), ui.U(176)), C.PlayerBanner() with { Design = draft.Banner ?? C.PlayerBanner().Design });
+        if (orderFigure != null)
+        {
+            int k = Math.Max(1, (stand.Height - ui.U(16)) / orderFigure.Height);
+            float fit = Math.Min((float)k, (stand.Height - ui.U(16)) / (float)orderFigure.Height);
+            int fw = (int)(orderFigure.Width * fit), fh = (int)(orderFigure.Height * fit);
+            ui.Sb.Draw(orderFigure, new Rectangle(stand.Center.X - fw / 2, stand.Bottom - ui.U(8) - fh, fw, fh), Color.White);
+        }
+        ui.Frame(stand, Kit.GiltDark, ui.U(2));
 
-        if (ui.Button(new Rectangle(x, y + ui.U(10), ui.U(150), ui.U(26)), "SWEAR IT"))
+        var swear = new Rectangle(a.Right - ui.U(240), a.Bottom - ui.U(56), ui.U(232), ui.U(48));
+        if (ui.Gilded(swear, "SWEAR IT"))
         {
             note = C.DesignOrder(draft.Name, draft.Body, draft.Helm, draft.Shield, draft.Weapon, draft.Power, draft.Banner) ?? "";
             if (note == "") designing = typingOrder = false;
         }
-        if (ui.Button(new Rectangle(x + ui.U(164), y + ui.U(10), ui.U(110), ui.U(26)), "CANCEL")) designing = typingOrder = false;
+        if (ui.Button(new Rectangle(swear.X - ui.U(128), swear.Y + ui.U(8), ui.U(112), ui.U(32)), "CANCEL")) designing = typingOrder = false;
     }
 }
