@@ -29,7 +29,15 @@ devout. Word choice and manners, never phonetic spelling. Nothing clever, except
 
 Write text compactly and merge it with `tools/eventtext.py` (format in its header).
 
-**Rewritten:** `road.json`, `camp.json`. **Still to do:** every other file in `Data/events/`.
+**Rewritten:** `road.json`, `camp.json`, `war.json`, `town.json`.
+
+**Plan, in order (2026-12-13):**
+1. General talk in the same voices: lord talk (`Data/talk.json`, `Campaign/Talk.cs`) and parleys, then audiences
+   (`Campaign/Audience.cs`), companions (`CompanionTalk.cs`, `Dialogue.cs`) and camp talk (`CampTalk.cs`). About 700 lines
+   today. Voice the greetings and main answers per realm; rare mood and temper variants stay shared. Needs realm voice on
+   top of the mood/temper line picker. Show a sample before the bulk write.
+2. The other event files in `Data/events/` (origins, sites, court, faith, world, fief, aura, traits, wild, underlain,
+   fallen, firstdays, the story sample).
 
 ## What is there now (and why it goes)
 

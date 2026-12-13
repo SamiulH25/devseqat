@@ -1,55 +1,484 @@
 {
-  // Towns and villages: what you find when you ride in, and what happens if you stay.
   "events": [
     {
-      "id": "tournament", "moments": ["town", "castle"], "when": ["!at_war"], "cast": { "settlement": { "where": ["here", "kind:Town"] } }, "cooldown": 30, "scene": "court",
+      "id": "tournament",
+      "moments": [
+        "town",
+        "castle"
+      ],
+      "when": [
+        "!at_war"
+      ],
+      "cast": {
+        "settlement": {
+          "where": [
+            "here",
+            "kind:Town"
+          ]
+        }
+      },
+      "cooldown": 30,
+      "scene": "court",
       "title": "Lists at {settlement}",
-      "text": "The heralds of {settlement} are crying a tournament. There is prize money, and lords in the stands who might be looking for a captain.",
+      "text": {
+        "brevon": "Hear ye! Lists at {settlement}, sir! Good prize money, and lords in the stands looking for captains. Will you put your name down?",
+        "vespra": "Good day, Captain. A tournament is to be held at {settlement}, with a purse, before several lords. Do you wish to be entered?",
+        "skar": "Tournament at {settlement}. Prize money. Lords watching. You in?",
+        "qadir": "Peace to you, Captain. {settlement} holds lists. There is a prize, and lords will watch. Will you ride?",
+        "naryn": "Ride in the lists at {settlement}, Captain! Silver for the winner, and lords watching every horse.",
+        "brinemere": "Captain! Tournament at {settlement}. Prize money, and lords with deep purses in the stands. Shall I write you down?",
+        "tarn": "Captain, there are lists at {settlement}. Lords will watch. Will you enter?"
+      },
       "choices": [
-        { "label": "Enter the lists", "outcome": { "text": "You put your name down.", "do": ["lists"] } },
-        { "label": "Watch from the stands", "outcome": { "text": "You watch a good afternoon of jousting and drink with the losers afterwards.", "do": ["cohesion:1"] } }
-      ]
+        {
+          "label": "Enter the lists",
+          "outcome": {
+            "text": {
+              "brevon": "Done, sir. Good luck out there.",
+              "vespra": "You are duly entered, Captain.",
+              "skar": "Written. Don't fall off.",
+              "qadir": "You are entered, Captain. Ride well.",
+              "naryn": "You're in! Sit deep.",
+              "brinemere": "Entered. I may put a coin on you.",
+              "tarn": "It is done. God keep you in the saddle."
+            },
+            "do": [
+              "lists"
+            ]
+          },
+          "say": {
+            "brevon": "Put my name down.",
+            "vespra": "You may enter my name.",
+            "skar": "Write me in.",
+            "qadir": "Please add my name. I will ride.",
+            "naryn": "Put me on the list, and find me a lance.",
+            "brinemere": "A purse and an audience? Write me down.",
+            "tarn": "Enter my name."
+          }
+        },
+        {
+          "label": "Watch from the stands",
+          "outcome": {
+            "text": {
+              "brevon": "Good seat by the rail, sir. Enjoy it.",
+              "vespra": "Very good, Captain. You will find the stands agreeable.",
+              "skar": "Suit yourself.",
+              "qadir": "A pleasant afternoon to you, Captain.",
+              "naryn": "Watch and learn, then.",
+              "brinemere": "Cheapest way to enjoy it.",
+              "tarn": "As you like, Captain."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Not today. I'll watch.",
+            "vespra": "I shall attend as a spectator.",
+            "skar": "I'll watch.",
+            "qadir": "I will watch, and drink with whoever loses.",
+            "naryn": "I'll watch their horses, not ride.",
+            "brinemere": "I'll watch. Armour's costly to mend.",
+            "tarn": "I will watch."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "A herald"
     },
     {
-      "id": "tavern_brawl", "moments": ["town"], "cast": { "settlement": { "where": ["here"] } }, "cooldown": 40, "scene": "town",
-      "title": "A Brawl at the Tavern",
-      "text": "Some of your men got into a fight with the town watch. Tables are broken, the landlord wants paying, and two watchmen are in the stocks with your men's handiwork on their faces.",
+      "id": "tavern_brawl",
+      "moments": [
+        "town"
+      ],
+      "cast": {
+        "settlement": {
+          "where": [
+            "here"
+          ]
+        }
+      },
+      "cooldown": 40,
+      "scene": "town",
+      "title": "A Broken Tavern",
+      "text": {
+        "brevon": "Your lads did this, sir. Tables, benches, and two of the watch in the stocks with black eyes. Who's paying?",
+        "vespra": "Captain, your soldiers have damaged my premises and assaulted the watch. I require compensation.",
+        "skar": "Your men. My tables. Watch got hit. Pay.",
+        "qadir": "Captain, I am sorry to trouble you. Your men have broken my tables and struck the watch.",
+        "naryn": "Your riders wrecked my house, Captain, and two of the watch with it. Who pays?",
+        "brinemere": "Captain! Six benches, four tables, two watchmen. I've made a list, with prices.",
+        "tarn": "Captain, your men fought the watch under my roof. The damage must be answered for."
+      },
       "choices": [
-        { "label": "Pay the landlord and the watch", "cost": ["gold:50"], "outcome": { "text": "The town takes your money and forgets about it.", "do": ["cohesion:1"] } },
-        { "label": "Hand the brawlers over", "outcome": { "text": "The town is satisfied. Your men are not.", "do": ["cohesion:-3", "unrest:-3"] } },
-        { "label": "Talk the reeve round", "check": { "skill": "Charm", "against": 35 }, "hint": "Reeves have long memories and short tempers.",
-          "pass": { "text": "By the end of the evening he is laughing about it.", "do": ["cohesion:2"] },
-          "fail": { "text": "He fines you double, and the gates close behind you.", "do": ["gold:-80", "unrest:5"] } }
-      ]
+        {
+          "label": "Pay for the damage",
+          "cost": [
+            "gold:50"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "That'll do nicely, sir. No harm done. Much.",
+              "vespra": "Most satisfactory, Captain. The matter is closed.",
+              "skar": "Fine. Forgotten.",
+              "qadir": "You are fair, Captain. It is forgotten.",
+              "naryn": "Good enough. Your lads can drink here again, quietly.",
+              "brinemere": "Lovely. Do send them again.",
+              "tarn": "It is enough. Peace to you."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Here. That covers your tables and the watch.",
+            "vespra": "I will meet the cost in full.",
+            "skar": "Here. We're done.",
+            "qadir": "Please accept this for your house and for the watchmen.",
+            "naryn": "This pays for it all.",
+            "brinemere": "Here. Don't add to the list.",
+            "tarn": "Take this, and accept our apology."
+          }
+        },
+        {
+          "label": "Hand them over",
+          "outcome": {
+            "text": {
+              "brevon": "That's proper, sir. Your lads don't look pleased.",
+              "vespra": "A very correct decision, Captain, though your men appear aggrieved.",
+              "skar": "Good. Your men hate you now.",
+              "qadir": "It is just, Captain, though your men feel it.",
+              "naryn": "The town's content. Your herd isn't.",
+              "brinemere": "Saves you money. Costs you friends.",
+              "tarn": "Justice is done. Your men will take it hard."
+            },
+            "do": [
+              "cohesion:-3",
+              "unrest:-3"
+            ]
+          },
+          "say": {
+            "brevon": "The men who did it are yours. Take them.",
+            "vespra": "The offenders will be surrendered to your justice.",
+            "skar": "Take them.",
+            "qadir": "They did wrong. Let your law judge them.",
+            "naryn": "They broke it, they answer for it. Take them.",
+            "brinemere": "I'm not paying for their fun. Take them.",
+            "tarn": "Let them answer for it."
+          }
+        },
+        {
+          "label": "Talk the reeve round",
+          "check": {
+            "skill": "Charm",
+            "against": 35
+          },
+          "hint": "The reeve has a short temper.",
+          "pass": {
+            "text": {
+              "brevon": "He's laughing, sir! Never seen that. Says forget it.",
+              "vespra": "The reeve is quite won over, Captain. No charge will be brought.",
+              "skar": "Reeve laughed. It's dropped.",
+              "qadir": "You have a gift, Captain. The reeve is smiling.",
+              "naryn": "Sky's sake, you've made him laugh. Done with.",
+              "brinemere": "You talked him down to nothing! I'm the one paying.",
+              "tarn": "The reeve forgives it. Go in peace."
+            },
+            "do": [
+              "cohesion:2"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "He's fining you double, sir, and shutting the gates after you.",
+              "vespra": "I regret the reeve has doubled the fine, Captain, and the gates will be closed to you.",
+              "skar": "Double fine. Gates shut.",
+              "qadir": "I am sorry, Captain. He has doubled it and bars the gate.",
+              "naryn": "He took it badly. Twice the fine, and ride on.",
+              "brinemere": "That talk was expensive, Captain. Double.",
+              "tarn": "He is angered. The fine is doubled and the gate is barred."
+            },
+            "do": [
+              "gold:-80",
+              "unrest:5"
+            ]
+          },
+          "say": {
+            "brevon": "Let me have a word with your reeve.",
+            "vespra": "I should like to discuss the matter with the reeve.",
+            "skar": "Get the reeve. I'll talk.",
+            "qadir": "May I sit with your reeve a while?",
+            "naryn": "Bring me the reeve. Let's talk it out.",
+            "brinemere": "Fetch the reeve, and two cups.",
+            "tarn": "Let me speak with the reeve."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "The landlord"
     },
     {
-      "id": "smith_offer", "moments": ["town", "castle"], "when": ["in:town"], "cooldown": 45, "scene": "town",
+      "id": "smith_offer",
+      "moments": [
+        "town",
+        "castle"
+      ],
+      "when": [
+        "in:town"
+      ],
+      "cooldown": 45,
+      "scene": "town",
       "title": "The Smith at the Gate",
-      "text": "The town smith has seen the state of your men's blades. He will put an edge on every one of them for a fair price, if you have the time.",
+      "text": {
+        "brevon": "I seen your lads' blades, sir. Shocking. I'll put an edge on every one, if you've the day to spare.",
+        "vespra": "Captain, your men's weapons are in a regrettable state. I can restore them all, for a reasonable fee.",
+        "skar": "Your blades are blunt. I can fix them. Costs.",
+        "qadir": "Captain, forgive me, I could not help seeing your blades. Give me a day and they will be keen.",
+        "naryn": "Your steel's dull, Captain. I'll have it biting by dusk, for a price.",
+        "brinemere": "Captain, blunt swords! I do a company rate, and it's a good one.",
+        "tarn": "Captain, your blades want care. I will see to them, if you wish."
+      },
       "choices": [
-        { "label": "Pay him", "cost": ["gold:70"], "outcome": { "text": "A day of grinding and sparks. Every edge in the company is fit to shave with.", "do": ["buff:whetted:10"] } },
-        { "label": "The men can sharpen their own", "outcome": { "text": "They do, more or less.", "do": [] } }
-      ]
+        {
+          "label": "Pay him",
+          "cost": [
+            "gold:70"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Right. Stand back from the sparks, sir.",
+              "vespra": "Excellent. You shall not be disappointed.",
+              "skar": "Good.",
+              "qadir": "You will be pleased, Captain.",
+              "naryn": "You'll shave with these by night.",
+              "brinemere": "A pleasure. Sharpest money you'll spend.",
+              "tarn": "It will be done well."
+            },
+            "do": [
+              "buff:whetted:10"
+            ]
+          },
+          "say": {
+            "brevon": "Do all of them. Here's your money.",
+            "vespra": "Proceed with the whole company's arms.",
+            "skar": "Sharpen the lot.",
+            "qadir": "Please do, and take your time over it.",
+            "naryn": "Do every blade.",
+            "brinemere": "All of them, and I want them sharp for that.",
+            "tarn": "Do the work. Here is your fee."
+          }
+        },
+        {
+          "label": "The men can do it",
+          "outcome": {
+            "text": {
+              "brevon": "If you call that sharpening, sir.",
+              "vespra": "As you wish, Captain. I wish them success.",
+              "skar": "Badly, you will.",
+              "qadir": "May they do it well, Captain.",
+              "naryn": "Hm. Do a proper job of it.",
+              "brinemere": "You get what you pay for, Captain.",
+              "tarn": "God keep their edges, then."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "My lads can manage their own.",
+            "vespra": "The men will maintain their own arms.",
+            "skar": "We'll do it ourselves.",
+            "qadir": "Thank you, but the men will see to it.",
+            "naryn": "A rider tends his own steel.",
+            "brinemere": "My men have stones. Stones are free.",
+            "tarn": "They will look to their own."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "The town smith"
     },
     {
-      "id": "recruits_square", "moments": ["town", "village", "defeat"], "when": ["in"], "cooldown": 40, "scene": "village",
+      "id": "recruits_square",
+      "moments": [
+        "town",
+        "village",
+        "defeat"
+      ],
+      "when": [
+        "in"
+      ],
+      "cooldown": 40,
+      "scene": "village",
       "title": "Lads in the Square",
-      "text": "A crowd of young men are hanging around the well, watching your company. They look as if they would follow anyone who offered them a meal and a reason.",
+      "text": {
+        "brevon": "Sir, are you taking men? There's a few of us. We'd follow anyone who fed us.",
+        "vespra": "Captain, several of us have been observing your company. Would you consider us?",
+        "skar": "You taking men? We're hungry.",
+        "qadir": "Captain, my friends and I would join you, if there is bread and a place.",
+        "naryn": "Captain, we can ride a bit. Feed us and we're yours.",
+        "brinemere": "Captain, keen lads, low wages, big appetites. Any openings?",
+        "tarn": "Captain, we have little here. Would you take us into your company?"
+      },
       "choices": [
-        { "label": "Offer them both", "outcome": { "text": "Some of them step forward. Their mothers are not pleased.", "do": ["men:2", "food:-2"] } },
-        { "label": "Hold a drill in the square for them to watch", "check": { "skill": "Training", "against": 25 }, "hint": "If the drill goes wrong, the whole village will laugh.",
-          "pass": { "text": "The company moves like one man. Afterwards, the boldest of the lads walk up and ask to join.", "do": ["men:3", "renown:1"] },
-          "fail": { "text": "Somebody trips and the whole line falls about. The village laughs, and so do your men, eventually.", "do": ["cohesion:1"] } }
-      ]
+        {
+          "label": "Feed them and take them",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir! Don't tell my mum.",
+              "vespra": "We are most grateful, Captain. Our mothers less so.",
+              "skar": "Good. Mum'll kill me.",
+              "qadir": "Thank you, Captain. Our mothers weep, but we go.",
+              "naryn": "Yes! My mother's going to throw things.",
+              "brinemere": "Done! I'd better leave before my mother hears.",
+              "tarn": "God bless you, Captain. Pray for our mothers."
+            },
+            "do": [
+              "men:2",
+              "food:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Eat first. Then you're with us.",
+            "vespra": "You may join. You will be fed.",
+            "skar": "Eat. Then fall in.",
+            "qadir": "Come and eat with us, and be welcome.",
+            "naryn": "Fill your bellies. Then walk with us.",
+            "brinemere": "A meal's cheap. You're hired.",
+            "tarn": "Eat, then take your oath."
+          }
+        },
+        {
+          "label": "Drill for them",
+          "check": {
+            "skill": "Training",
+            "against": 25
+          },
+          "hint": "If it goes wrong, the whole square will laugh.",
+          "pass": {
+            "text": {
+              "brevon": "Did you see that? Like one man! Sir, take us, please.",
+              "vespra": "Captain, a most impressive display. We wish to enlist.",
+              "skar": "Good drill. We're in.",
+              "qadir": "It was like a single man moving. Please take us.",
+              "naryn": "They move like a herd at the turn! We're coming.",
+              "brinemere": "That was worth seeing for free. Sign us up.",
+              "tarn": "We have not seen its like. We would serve."
+            },
+            "do": [
+              "men:3",
+              "renown:1"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "Your man fell over, sir! ...Sorry. It was quite funny.",
+              "vespra": "I regret to say one of your men has fallen down, Captain.",
+              "skar": "He fell. Whole line.",
+              "qadir": "Forgive me for laughing, Captain. It happens.",
+              "naryn": "Down like a new foal! Sorry, Captain.",
+              "brinemere": "I'd ask for my money back, only it was free. Very funny.",
+              "tarn": "Your man stumbled, Captain. We did not mean to laugh."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Watch my lads first. Then decide.",
+            "vespra": "Observe my company at drill, and then judge.",
+            "skar": "Watch this.",
+            "qadir": "Watch us first, and see what you would be part of.",
+            "naryn": "Watch how we move, then say.",
+            "brinemere": "Free show. See the goods before you sign.",
+            "tarn": "See how we stand, and then choose."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "A young man"
     },
     {
-      "id": "village_culture", "moments": ["village", "town"], "cast": { "settlement": { "where": ["here", "kind:Village", "foreign", "open"] } }, "cooldown": 30, "scene": "village",
+      "id": "village_culture",
+      "moments": [
+        "village",
+        "town"
+      ],
+      "cast": {
+        "settlement": {
+          "where": [
+            "here",
+            "kind:Village",
+            "foreign",
+            "open"
+          ]
+        }
+      },
+      "cooldown": 30,
+      "scene": "village",
       "title": "Strangers in {settlement}",
-      "text": "Your men have never seen people like the folk of {settlement}, with their strange food and strange gods. The villagers do not quite know what to make of your men either.",
+      "text": {
+        "brevon": "You're a long way from home, sir. We don't see your sort in {settlement}. You'd better sit and eat, if you will.",
+        "vespra": "Good day, Captain. You are unfamiliar to us in {settlement}. Custom requires that we offer you a meal.",
+        "skar": "Strangers. {settlement} don't get many. Food's on. Eat or go.",
+        "qadir": "Peace on your road, Captain. You are strangers to {settlement}, so you must eat with us.",
+        "naryn": "New riders in {settlement}. A guest eats first and says who he is after.",
+        "brinemere": "Welcome, welcome! {settlement} rarely sees your sort. Sit, try our food, no charge, this time.",
+        "tarn": "Grey Light, Captain. {settlement} seldom sees such as you. Will you share our table?"
+      },
       "choices": [
-        { "label": "Eat at their tables, and learn", "outcome": { "text": "Odd food, and good. The men pick up words of the language, and a few of the villagers pick up yours.", "do": ["cohesion:1", "learn:2"] } },
-        { "label": "Keep to the road", "outcome": { "text": "They watch you go.", "do": [] } }
-      ]
+        {
+          "label": "Eat with them",
+          "outcome": {
+            "text": {
+              "brevon": "Get that down you. Your lads are picking up our words already, badly.",
+              "vespra": "Delighted. Your men are learning some of our words, and ours some of yours.",
+              "skar": "Good. They're learning the talk.",
+              "qadir": "Eat, friend. Already our children are teaching your men words.",
+              "naryn": "Good guests. Listen, they're swapping words already.",
+              "brinemere": "See? Eat together and you can haggle in two tongues.",
+              "tarn": "It is good. Your men learn our speech, and we yours."
+            },
+            "do": [
+              "cohesion:1",
+              "learn:2"
+            ]
+          },
+          "say": {
+            "brevon": "We'd be glad to. Show my lads how it's done.",
+            "vespra": "We accept your hospitality with thanks.",
+            "skar": "We'll eat.",
+            "qadir": "You honour us. Teach us your customs, so we give no offence.",
+            "naryn": "Make room. We'll eat as you eat.",
+            "brinemere": "Never refused a free meal. Lead on.",
+            "tarn": "We thank you, and will sit with you."
+          }
+        },
+        {
+          "label": "Keep to the road",
+          "outcome": {
+            "text": {
+              "brevon": "Mind how you go, then.",
+              "vespra": "As you wish, Captain. Safe travels.",
+              "skar": "Go, then.",
+              "qadir": "Go well, Captain. The door was open.",
+              "naryn": "Ride well. We'll not ask twice.",
+              "brinemere": "Pity. The first meal's the free one.",
+              "tarn": "Go with the Light."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Thank you, but we've got to get on.",
+            "vespra": "I must decline. We have our march.",
+            "skar": "No. Moving on.",
+            "qadir": "I am sorry. The road calls us. Peace to your house.",
+            "naryn": "We ride on. Sky keep your village.",
+            "brinemere": "Another time. Time's money.",
+            "tarn": "We must go on. Peace be here."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "A village elder"
     }
   ]
 }

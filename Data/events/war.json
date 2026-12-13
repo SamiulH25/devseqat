@@ -1,79 +1,1044 @@
 {
-  // After a fight, in a long war, and in the company's own troubles: prisoners, wounded, pay.
   "events": [
     {
-      "id": "battle_looting", "moments": ["victory"], "cast": { "company": {} }, "cooldown": 20, "scene": "field",
+      "id": "battle_looting",
+      "moments": [
+        "victory"
+      ],
+      "cast": {
+        "company": {}
+      },
+      "cooldown": 20,
+      "scene": "field",
       "title": "Looting the Field",
-      "text": "The fight is over, and {company} have scattered across the field turning over the dead. Some of the dead are still moving.",
+      "text": {
+        "brevon": "Sir, {company} are all over the field going through pockets. Some of them lying out there are still breathing. Do I call them in?",
+        "vespra": "Captain, {company} are engaged in plundering the fallen, some of whom have not yet expired. Shall I intervene?",
+        "skar": "{company}'re stripping the dead. Some ain't dead. Stop it or not?",
+        "qadir": "Captain, {company} are searching the fallen, and some of the fallen still live. What would you have me do?",
+        "naryn": "{company} are picking the field clean like crows, Captain, and some of those down are still moving.",
+        "brinemere": "Captain, {company} are collecting what's lying about. Trouble is, some of the owners are still alive.",
+        "tarn": "Captain, {company} are stripping the field, and there are living men among the dead."
+      },
       "choices": [
-        { "label": "Let them have their pickings", "outcome": { "text": "Boots, rings, a good belt or two. The men are happy.", "do": ["cohesion:2", "renown:-1"] } },
-        { "label": "Order the wounded seen to first", "outcome": { "text": "Grumbling, but they do it. Some of the enemy's wounded will live because of it.", "do": ["renown:2", "cohesion:-1"] } }
-      ]
+        {
+          "label": "Let them take it",
+          "outcome": {
+            "text": {
+              "brevon": "They'll be pleased, sir. Boots, rings, a few good belts.",
+              "vespra": "As you wish, Captain. I shall not make a list.",
+              "skar": "Good. They're happy.",
+              "qadir": "As you say, Captain. They are cheerful, at least.",
+              "naryn": "Right. They'll ride home jingling.",
+              "brinemere": "Happy men, Captain, at no cost to you.",
+              "tarn": "They are content, Captain."
+            },
+            "do": [
+              "cohesion:2",
+              "renown:-1"
+            ]
+          },
+          "say": {
+            "brevon": "Let them have their pickings. They earned it.",
+            "vespra": "The men may keep what they recover.",
+            "skar": "Let them take it.",
+            "qadir": "Let them have it, but take nothing a man still holds.",
+            "naryn": "The field's theirs. Let them graze.",
+            "brinemere": "Let them. It's pay that doesn't come out of my chest.",
+            "tarn": "Let them take what they need. God judge it."
+          }
+        },
+        {
+          "label": "Wounded first",
+          "outcome": {
+            "text": {
+              "brevon": "Yes, sir. There's some grumbling, but they're at it.",
+              "vespra": "Very good, Captain. Objections have been raised and disregarded.",
+              "skar": "They're moaning. They're doing it.",
+              "qadir": "It is a merciful order. They do it, if slowly.",
+              "naryn": "They're sulking, but they're carrying.",
+              "brinemere": "Grumbling, Captain, but working.",
+              "tarn": "It will be done, Captain. God saw that."
+            },
+            "do": [
+              "renown:2",
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "No. The wounded get seen to first, theirs as well.",
+            "vespra": "The wounded are to be attended before anything else. All of them.",
+            "skar": "Wounded first. Then pockets.",
+            "qadir": "See to every man who breathes, whatever colours he wore.",
+            "naryn": "Wounded first. A downed man's not game.",
+            "brinemere": "Wounded first. Some of them will be worth more alive.",
+            "tarn": "The wounded first, friend or foe."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your sergeant"
     },
     {
-      "id": "battle_wounded_foe", "moments": ["victory"], "cooldown": 30, "scene": "field",
+      "id": "battle_wounded_foe",
+      "moments": [
+        "victory"
+      ],
+      "cooldown": 30,
+      "scene": "field",
       "title": "A Knight in the Mud",
-      "text": "A knight of the enemy is pinned under his dead horse. His armour alone is worth a year's pay, and he is offering a ransom for his life.",
+      "text": {
+        "brevon": "Sir! I yield. My horse has me pinned. My family will pay well for me, I give you my word.",
+        "vespra": "Captain, I yield to you formally. I am trapped. My family will meet a reasonable ransom.",
+        "skar": "I yield. Horse on my leg. My people will pay.",
+        "qadir": "Captain, I yield to you. I cannot move. My family will honour a ransom for me.",
+        "naryn": "I yield, rider! My own horse has me down. My clan will buy me back.",
+        "brinemere": "Captain, I yield! Don't do anything hasty, I'm worth far more breathing.",
+        "tarn": "Captain, I yield to you. My house will pay for my life, if you will take it."
+      },
       "choices": [
-        { "label": "Take his ransom", "outcome": { "text": "He swears it on his sword, and his family pays it.", "do": ["gold:120", "renown:1"] } },
-        { "label": "Take his armour", "outcome": { "text": "He will not be needing it.", "do": ["find:100", "renown:-2"] } },
-        { "label": "Let him go free", "outcome": { "text": "He gives you his name and his thanks. Knights talk.", "do": ["renown:4"] } }
-      ]
+        {
+          "label": "Take his ransom",
+          "outcome": {
+            "text": {
+              "brevon": "I swear it on my sword. You'll have it.",
+              "vespra": "You have my oath, Captain. It will be paid in full.",
+              "skar": "You'll get it.",
+              "qadir": "On my sword and my name, Captain. It will come.",
+              "naryn": "Sword and sky, you'll have it.",
+              "brinemere": "Every coin, and cheap at the price.",
+              "tarn": "By the Grey Light, it will be paid."
+            },
+            "do": [
+              "gold:120",
+              "renown:1"
+            ]
+          },
+          "say": {
+            "brevon": "I'll take your word and your family's coin.",
+            "vespra": "Your surrender and your ransom are accepted.",
+            "skar": "Pay, and you live.",
+            "qadir": "I accept, and I will see you are cared for until it comes.",
+            "naryn": "Swear it on your sword, then, and get up.",
+            "brinemere": "Now that's sense. Name a figure.",
+            "tarn": "I accept your word. Do not break it."
+          }
+        },
+        {
+          "label": "Take his armour",
+          "outcome": {
+            "text": {
+              "brevon": "My father wore that. ...Take it, then.",
+              "vespra": "This is scarcely the conduct of a gentleman, Captain.",
+              "skar": "Thief.",
+              "qadir": "It was my father's. I hope you will remember that.",
+              "naryn": "You strip a man like a carcass. I'll remember your banner.",
+              "brinemere": "You drive no bargain at all, do you?",
+              "tarn": "May it sit heavy on whoever wears it."
+            },
+            "do": [
+              "find:100",
+              "renown:-2"
+            ]
+          },
+          "say": {
+            "brevon": "I don't need your family. I'll have your armour.",
+            "vespra": "Your armour is forfeit.",
+            "skar": "Strip it off.",
+            "qadir": "I am sorry, but your armour comes with us.",
+            "naryn": "Your horse can't use it and neither will you. Off with it.",
+            "brinemere": "Your armour's worth a year's pay. I'll take it now.",
+            "tarn": "Your arms are forfeit. Take them off."
+          }
+        },
+        {
+          "label": "Let him go",
+          "outcome": {
+            "text": {
+              "brevon": "You'd let me go? Sir Hal of Ashby won't forget this.",
+              "vespra": "Captain, that is chivalry of a high order. My name is at your service.",
+              "skar": "...Didn't expect that. I owe you.",
+              "qadir": "May your kindness find you again, Captain. My name is yours to call on.",
+              "naryn": "My clan has heard your name now, Captain.",
+              "brinemere": "Free? I'll tell everyone. They won't believe me.",
+              "tarn": "God reward you, Captain. I will speak of this."
+            },
+            "do": [
+              "renown:4"
+            ]
+          },
+          "say": {
+            "brevon": "Get your leg out and go home. No ransom.",
+            "vespra": "You are released, without condition.",
+            "skar": "Go. Owe me nothing.",
+            "qadir": "Go home to your family, friend. I ask nothing.",
+            "naryn": "Up you get. Ride home.",
+            "brinemere": "Keep your money. Tell people who let you go.",
+            "tarn": "Go in peace. I will take nothing from you."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "A fallen knight"
     },
     {
-      "id": "battle_after_win", "moments": ["victory"], "when": ["named>=3"], "cooldown": 20, "weight": 0.8, "scene": "camp",
+      "id": "battle_after_win",
+      "moments": [
+        "victory"
+      ],
+      "when": [
+        "named>=3"
+      ],
+      "cooldown": 20,
+      "weight": 0.8,
+      "scene": "camp",
       "title": "The Night After",
-      "text": "They are calling it a victory around the fires. The surgeon is calling it something else.",
+      "text": {
+        "brevon": "Sir, they're calling it a victory round the fires. I've a tent full of lads who'd like to hear it from you.",
+        "vespra": "Captain, the men are celebrating a victory. I might mention that my tent presents a different picture.",
+        "skar": "They're cheering out there. In here they're bleeding. Come see.",
+        "qadir": "Captain, the fires are loud with victory. My wounded are very quiet. They would be glad to see you.",
+        "naryn": "They're singing about a win, Captain. I've got riders who'll not sit a horse again.",
+        "brinemere": "Captain, it was a fine win. I've been counting what it cost, and it's in my tent.",
+        "tarn": "Captain, they call it a victory. Come and see those who paid for it."
+      },
       "choices": [
-        { "label": "Break out the wine", "cost": ["gold:40"], "outcome": { "text": "They drink to the living and the dead. In the morning they march with their heads up.", "do": ["cohesion:3", "buff:heartened:4"] } },
-        { "label": "Walk among the wounded", "outcome": { "text": "You stop at every blanket. The men will remember that you came.", "do": ["cohesion:2", "heal:5"] } }
-      ]
+        {
+          "label": "Break out the wine",
+          "cost": [
+            "gold:40"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "That'll do them good, sir. I'll take some to the tent.",
+              "vespra": "An excellent measure, Captain. My patients will require a share.",
+              "skar": "Good. They need it. So do I.",
+              "qadir": "Thank you, Captain. I will carry some to those who cannot walk.",
+              "naryn": "They'll ride with their heads up tomorrow.",
+              "brinemere": "Money well poured, Captain.",
+              "tarn": "God keep them all, Captain. I will share it out."
+            },
+            "do": [
+              "cohesion:3",
+              "buff:heartened:4"
+            ]
+          },
+          "say": {
+            "brevon": "Break out the wine. To the living and the dead.",
+            "vespra": "Open the wine. The company has earned it.",
+            "skar": "Wine. All of it.",
+            "qadir": "Let there be wine, for those who stand and those who fell.",
+            "naryn": "Bring the skins! Drink to them that rode.",
+            "brinemere": "I'll stand the wine. Cheap for what they did.",
+            "tarn": "Bring wine, and let us drink to the fallen."
+          }
+        },
+        {
+          "label": "Walk among the wounded",
+          "outcome": {
+            "text": {
+              "brevon": "They saw you, sir. That's worth more than my poultices.",
+              "vespra": "The effect upon the patients has been remarkable, Captain.",
+              "skar": "Good. They needed that.",
+              "qadir": "They will remember that you knelt beside them, Captain.",
+              "naryn": "You stopped at every blanket. They'll not forget it.",
+              "brinemere": "Didn't cost you a penny, Captain, and they're better for it.",
+              "tarn": "It comforted them, Captain. God saw it."
+            },
+            "do": [
+              "cohesion:2",
+              "heal:5"
+            ]
+          },
+          "say": {
+            "brevon": "I'll come. Take me round them.",
+            "vespra": "I will visit every one of them.",
+            "skar": "Show me.",
+            "qadir": "Take me to them, and tell me their names.",
+            "naryn": "I'll come. No man of mine lies alone.",
+            "brinemere": "Let's go. I want to see what that win cost.",
+            "tarn": "Lead me to them."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "The surgeon"
     },
     {
-      "id": "prisoners_trouble", "moments": ["victory", "camp"], "when": ["prisoners>=20"], "cooldown": 30, "scene": "camp",
+      "id": "prisoners_trouble",
+      "moments": [
+        "victory",
+        "camp"
+      ],
+      "when": [
+        "prisoners>=20"
+      ],
+      "cooldown": 30,
+      "scene": "camp",
       "title": "Too Many Prisoners",
-      "text": "The prisoner lines are long, and the guards are tired. Someone has already tried to slip his rope.",
+      "text": {
+        "brevon": "Sir, there's too many of them and the lads are asleep on their feet. One's already tried slipping his rope.",
+        "vespra": "Captain, the number of prisoners exceeds what my guard can manage. One has attempted to free himself.",
+        "skar": "Too many. My lot are dead tired. One nearly got loose.",
+        "qadir": "Captain, the prisoners are many and my men are weary. One has already tried his rope.",
+        "naryn": "That's a big herd for so few drovers, Captain. One's broke his rope already.",
+        "brinemere": "Captain, we're feeding and watching more men than we can afford. One's already tried to leave.",
+        "tarn": "Captain, the prisoners outnumber our strength to hold them. One has tried to flee."
+      },
       "choices": [
-        { "label": "Offer them service", "outcome": { "text": "Some of them take it. The ones who do will want watching.", "do": ["prisoners_recruit", "cohesion:-1"] } },
-        { "label": "Let them go", "outcome": { "text": "They scatter into the hills. The guards sleep at last.", "do": ["prisoners_free", "renown:2"] } },
-        { "label": "Keep them, and double the guard", "outcome": { "text": "Nobody gets much rest.", "do": ["buff:footsore:2"] } }
-      ]
+        {
+          "label": "Offer them service",
+          "outcome": {
+            "text": {
+              "brevon": "Some have said yes, sir. I'd keep an eye on them.",
+              "vespra": "A number have accepted, Captain. I advise supervision.",
+              "skar": "Some joined. Don't trust them yet.",
+              "qadir": "Several will serve, Captain. Trust will take longer.",
+              "naryn": "Some took the offer. They'll want breaking in.",
+              "brinemere": "We've got recruits. No refunds if they run.",
+              "tarn": "Some have sworn, Captain. I will watch them."
+            },
+            "do": [
+              "prisoners_recruit",
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "See which of them will serve under our banner.",
+            "vespra": "Offer them enlistment.",
+            "skar": "Ask who wants to join.",
+            "qadir": "Offer them a place with us. Some may be glad of it.",
+            "naryn": "Ask who'll ride with us.",
+            "brinemere": "Offer them a wage. Cheaper than guarding them.",
+            "tarn": "Offer them service, on oath."
+          }
+        },
+        {
+          "label": "Let them go",
+          "outcome": {
+            "text": {
+              "brevon": "There they go, sir. The lads are asleep already.",
+              "vespra": "They have departed, Captain. My men are most relieved.",
+              "skar": "Gone. Good. Sleep.",
+              "qadir": "They go blessing you, Captain, and my men are resting.",
+              "naryn": "Scattered to the hills. My lads are down.",
+              "brinemere": "Gone, and our bread stays ours.",
+              "tarn": "It is a mercy, Captain, to them and to us."
+            },
+            "do": [
+              "prisoners_free",
+              "renown:2"
+            ]
+          },
+          "say": {
+            "brevon": "Cut them loose and send them home.",
+            "vespra": "Release them, without ransom.",
+            "skar": "Let them go.",
+            "qadir": "Give them water and let them go home.",
+            "naryn": "Turn them out. Let them run.",
+            "brinemere": "Every one is a mouth. Open the ropes.",
+            "tarn": "Let them go, and bid them fight no more."
+          }
+        },
+        {
+          "label": "Double the guard",
+          "outcome": {
+            "text": {
+              "brevon": "Right, sir. Nobody's getting much rest, mind.",
+              "vespra": "As you command. The men will be fatigued.",
+              "skar": "Fine. No sleep.",
+              "qadir": "As you wish, Captain. We are all very tired.",
+              "naryn": "Right. Tired legs tomorrow.",
+              "brinemere": "I hope they're worth it, Captain.",
+              "tarn": "We will keep them, Captain."
+            },
+            "do": [
+              "buff:footsore:2"
+            ]
+          },
+          "say": {
+            "brevon": "We keep them. Put twice the men on them.",
+            "vespra": "They will remain in custody. Double the guard.",
+            "skar": "Keep them. More guards.",
+            "qadir": "We must keep them. Set more men, and change them often.",
+            "naryn": "Hold them. Two on every watch.",
+            "brinemere": "They're worth ransom. Double the guard.",
+            "tarn": "Hold them. Set a double watch."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your guard"
     },
     {
-      "id": "war_weary", "moments": ["defeat", "week", "camp"], "when": ["contract", "exhaustion>=40"], "cooldown": 45, "scene": "camp",
+      "id": "war_weary",
+      "moments": [
+        "defeat",
+        "week",
+        "camp"
+      ],
+      "when": [
+        "contract",
+        "exhaustion>=40"
+      ],
+      "cooldown": 45,
+      "scene": "camp",
       "title": "Tired of the War",
-      "text": "The men talk about home a lot now. In the villages the farmers say the war has been going on longer than they can remember, and they are not far wrong.",
+      "text": {
+        "brevon": "Sir, the lads keep talking about home. Folk in the villages say they can't remember when this war wasn't on. How long, sir?",
+        "vespra": "Captain, I speak for several of us. This war in the {realm} has become very long. Is an end in view?",
+        "skar": "When's this done? Nobody can remember it starting.",
+        "qadir": "Captain, the men speak of home each night. Do you see an end to this war?",
+        "naryn": "It's been too long in the saddle, Captain. The men want their own pastures. When does it end?",
+        "brinemere": "Captain, even the farmers are fed up with this war, and they sell to both sides. When's it over?",
+        "tarn": "Captain, the men are weary of this war. Is there any end to it?"
+      },
       "choices": [
-        { "label": "Speak for peace in the realm's council", "outcome": { "text": "Your word joins the others. The weariness of the {realm} grows.", "do": ["exhaustion:8", "opinion_liege:-3", "cohesion:1"] } },
-        { "label": "Tell the men the war is nearly won", "check": { "skill": "Leadership", "against": 40 }, "hint": "They have heard that one before.",
-          "pass": { "text": "They believe you. Some of them even cheer.", "do": ["cohesion:3", "buff:heartened:5"] },
-          "fail": { "text": "Nobody believes it, including you.", "do": ["cohesion:-2"] } }
-      ]
+        {
+          "label": "Speak for peace",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. Your liege might not care for it.",
+              "vespra": "We are grateful, Captain, though I doubt your liege will be.",
+              "skar": "Good. Lord won't like it.",
+              "qadir": "Thank you, Captain. It may cost you favour.",
+              "naryn": "Good. Watch your back with your liege.",
+              "brinemere": "Brave. That'll cost you at court.",
+              "tarn": "God give your words weight, Captain."
+            },
+            "do": [
+              "exhaustion:8",
+              "opinion_liege:-3",
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "I'll say as much to the council. It's gone on long enough.",
+            "vespra": "I shall raise the case for peace with the council.",
+            "skar": "I'll tell them to end it.",
+            "qadir": "I will speak for peace before the council, and tell them what you told me.",
+            "naryn": "I'll say it to their faces. Time to stop.",
+            "brinemere": "I'll argue for peace. War's poor business now.",
+            "tarn": "I will tell the council that the people have suffered enough."
+          }
+        },
+        {
+          "label": "Say it's nearly won",
+          "check": {
+            "skill": "Leadership",
+            "against": 40
+          },
+          "hint": "They have heard that one before.",
+          "pass": {
+            "text": {
+              "brevon": "You reckon? ...Good. Hear that, lads? Nearly there!",
+              "vespra": "Splendid news, Captain. The men are much encouraged.",
+              "skar": "Good. Let's finish it.",
+              "qadir": "Then we will endure, Captain. Hear how they cheer.",
+              "naryn": "That's what we needed! Listen to them!",
+              "brinemere": "They're buying it, Captain. Cheering, even.",
+              "tarn": "We believe you, Captain. They are glad."
+            },
+            "do": [
+              "cohesion:3",
+              "buff:heartened:5"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "You said that in spring, sir.",
+              "vespra": "With respect, Captain, we have heard this before.",
+              "skar": "Heard that. Don't believe it.",
+              "qadir": "Forgive me, Captain, but I do not think you believe it either.",
+              "naryn": "Old horse, that one, Captain.",
+              "brinemere": "I've bought that once already.",
+              "tarn": "Do not say what you cannot know, Captain."
+            },
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Hold on a bit longer. We've nearly got them.",
+            "vespra": "I have every reason to believe victory is close.",
+            "skar": "Nearly won. Keep going.",
+            "qadir": "Have patience, my friends. The end is nearer than you think.",
+            "naryn": "One last hard ride and it's ours.",
+            "brinemere": "We're close. Too close to walk off and lose the pay.",
+            "tarn": "Endure a little longer. It is almost done."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "unpaid_men", "moments": ["unpaid"], "when": ["unpaid>=1"], "cooldown": 14, "heavy": true, "scene": "camp",
+      "id": "unpaid_men",
+      "moments": [
+        "unpaid"
+      ],
+      "when": [
+        "unpaid>=1"
+      ],
+      "cooldown": 14,
+      "heavy": true,
+      "scene": "camp",
       "title": "No Pay",
-      "text": "The pay chest is empty and the men know it. A delegation from the ranks is waiting outside your tent.",
+      "text": {
+        "brevon": "Begging your pardon, sir. We've not been paid, and the lads sent me to ask when we will be.",
+        "vespra": "Captain, I have been deputed by the ranks to inquire, respectfully, as to our arrears of pay.",
+        "skar": "No pay. They sent me. When?",
+        "qadir": "Captain, forgive us for coming. We have not been paid, and some of us have families waiting.",
+        "naryn": "We've ridden your road unpaid, Captain. The men want to know when the coin comes.",
+        "brinemere": "Captain, a small matter of wages. Or rather, of no wages. When can we expect them?",
+        "tarn": "Captain, the men have served without pay. They ask when it will be made right."
+      },
       "choices": [
-        { "label": "Promise double pay at the next town", "check": { "skill": "Leadership", "against": 45 }, "hint": "A captain's word only goes so far.",
-          "pass": { "text": "They believe you, this once.", "do": ["cohesion:-1", "flag:promised_pay"] },
-          "fail": { "text": "That night, some of them leave.", "do": ["desert:5", "cohesion:-2"] } },
-        { "label": "Sell the spare horses", "needs": ["horses>=3"], "outcome": { "text": "It is enough to pay them for a week.", "do": ["horses:-3", "gold:90"] } },
-        { "label": "Let the ones who want to go, go", "outcome": { "text": "The ones who stay are the ones you can count on.", "do": ["desert:8", "cohesion:2"] } }
-      ]
+        {
+          "label": "Promise double pay",
+          "check": {
+            "skill": "Leadership",
+            "against": 45
+          },
+          "hint": "Your word only goes so far.",
+          "pass": {
+            "text": {
+              "brevon": "Right, sir. We'll hold you to it, this once.",
+              "vespra": "Very well, Captain. Your word is accepted, on this occasion.",
+              "skar": "All right. Once.",
+              "qadir": "We trust your word, Captain. Please keep it.",
+              "naryn": "Good. But the herd's watching you.",
+              "brinemere": "Deal. I never forget a deal, Captain.",
+              "tarn": "We accept your word, Captain."
+            },
+            "do": [
+              "cohesion:-1",
+              "flag:promised_pay"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "Heard that before, sir. Some of them won't be here in the morning.",
+              "vespra": "I fear the men are not persuaded, Captain. I expect absences.",
+              "skar": "No. Some are leaving tonight.",
+              "qadir": "I am sorry, Captain. Some will be gone by morning.",
+              "naryn": "They're saddling up, Captain. Words don't feed anyone.",
+              "brinemere": "Promises don't spend, Captain. Some are off.",
+              "tarn": "They cannot believe it, Captain. Some will leave."
+            },
+            "do": [
+              "desert:5",
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Double pay at the next town. You have my word.",
+            "vespra": "You will receive double at the next town. I give my word.",
+            "skar": "Double. Next town.",
+            "qadir": "At the next town you will have twice what is owed. I promise it.",
+            "naryn": "Double at the next town. I'll not break it.",
+            "brinemere": "Double at the next town. You can hold me to it.",
+            "tarn": "Before God, double pay at the next town."
+          }
+        },
+        {
+          "label": "Sell the spare horses",
+          "needs": [
+            "horses>=3"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "That'll do, sir. That's a week covered.",
+              "vespra": "A most satisfactory arrangement, Captain.",
+              "skar": "Good.",
+              "qadir": "Thank you, Captain. I know it was not easy.",
+              "naryn": "That's a hard thing to do. The men see it.",
+              "brinemere": "Fair dealing, Captain. That's a week.",
+              "tarn": "Thank you, Captain. It is just."
+            },
+            "do": [
+              "horses:-3",
+              "gold:90"
+            ]
+          },
+          "say": {
+            "brevon": "I'll sell the spare horses. You'll be paid this week.",
+            "vespra": "The spare mounts will be sold and wages met from the proceeds.",
+            "skar": "Selling horses. You get paid.",
+            "qadir": "I will sell the spare horses, so that you may send something home.",
+            "naryn": "I'll sell horses before I short my riders. Though it hurts.",
+            "brinemere": "I'll sell the spare horses. Count it yourself.",
+            "tarn": "The spare horses will be sold. You will be paid."
+          }
+        },
+        {
+          "label": "Let them leave",
+          "outcome": {
+            "text": {
+              "brevon": "Some are packing, sir. Them that stay, you can count on.",
+              "vespra": "A number are leaving, Captain. Those remaining are steadfast.",
+              "skar": "Some going. Rest are solid.",
+              "qadir": "Some will go, Captain. Those who remain are truly yours.",
+              "naryn": "The herd's smaller, but it's sound.",
+              "brinemere": "Fewer to pay, Captain, and better ones.",
+              "tarn": "Those who stay, stay truly."
+            },
+            "do": [
+              "desert:8",
+              "cohesion:2"
+            ]
+          },
+          "say": {
+            "brevon": "Any man who wants to go can go. I won't stop him.",
+            "vespra": "Those who wish to depart may do so.",
+            "skar": "Want to go? Go.",
+            "qadir": "No man should stay unpaid against his will. Go if you must.",
+            "naryn": "Any rider may turn his horse. No shame in it.",
+            "brinemere": "If the wage is wrong, walk. I'll keep those who stay.",
+            "tarn": "Let any man leave who will. God go with him."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "The men's spokesman"
     },
     {
-      "id": "veterans_ask", "moments": ["victory", "week"], "cast": { "company": { "where": ["veteran"] } }, "cooldown": 60, "scene": "camp",
-      "title": "{company} Asks for Its Own Banner",
-      "text": "The old hands of {company} have fought together long enough to want their own colours, sewn with the names of their fields.",
+      "id": "veterans_ask",
+      "moments": [
+        "victory",
+        "week"
+      ],
+      "cast": {
+        "company": {
+          "where": [
+            "veteran"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "camp",
+      "title": "Our Own Banner",
+      "text": {
+        "brevon": "Sir, us old ones in {company} have been through a lot together. We'd like our own colours, with our fields sewn on.",
+        "vespra": "Captain, the senior men of {company} respectfully petition for colours of our own, bearing our engagements.",
+        "skar": "{company}. Old hands. We want a banner. Our fields on it.",
+        "qadir": "Captain, those of us who have long served in {company} would be honoured to carry our own banner.",
+        "naryn": "We've ridden together long enough, Captain. {company} wants its own colours.",
+        "brinemere": "Captain, {company} would like a banner. Good cloth, our fields stitched on. It's not dear.",
+        "tarn": "Captain, we of {company} have buried friends on many fields. We would carry their names."
+      },
       "choices": [
-        { "label": "Have it made", "cost": ["gold:60"], "outcome": { "text": "They carry it into the next fight as if it were a holy relic.", "do": ["cohesion:4", "renown:2"] } },
-        { "label": "One banner is enough for one company", "outcome": { "text": "They grumble about it for a month.", "do": ["cohesion:-2"] } }
-      ]
+        {
+          "label": "Have it made",
+          "cost": [
+            "gold:60"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. They'll fight for that bit of cloth like it's their mum.",
+              "vespra": "We are profoundly obliged, Captain.",
+              "skar": "Good. We'll keep it up.",
+              "qadir": "We will carry it with care, Captain, always.",
+              "naryn": "Sky see it fly! Thank you.",
+              "brinemere": "You'll get your money back in fighting, Captain.",
+              "tarn": "It will not fall while one of us stands."
+            },
+            "do": [
+              "cohesion:4",
+              "renown:2"
+            ]
+          },
+          "say": {
+            "brevon": "You've earned it. I'll have it made.",
+            "vespra": "Your petition is granted. I will commission it.",
+            "skar": "You'll have it.",
+            "qadir": "It would be my honour. Choose the names, and I will pay for the thread.",
+            "naryn": "You've ridden for it. It's yours.",
+            "brinemere": "Good cloth it is. I'm paying.",
+            "tarn": "You shall have it, with every name."
+          }
+        },
+        {
+          "label": "One banner is enough",
+          "outcome": {
+            "text": {
+              "brevon": "Right, sir. We'll not mention it. Much.",
+              "vespra": "As you wish, Captain. I shall convey the disappointment.",
+              "skar": "Stingy.",
+              "qadir": "As you say, Captain. They will be saddened.",
+              "naryn": "They'll chew on that a long while.",
+              "brinemere": "You saved sixty crowns and lost a month of smiles.",
+              "tarn": "As you judge, Captain."
+            },
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "We've one banner. That's enough for one company.",
+            "vespra": "I consider a single standard sufficient.",
+            "skar": "No. One banner.",
+            "qadir": "We march under one banner, my friends. Let it be enough.",
+            "naryn": "One herd, one banner.",
+            "brinemere": "I've paid for one banner. It'll do.",
+            "tarn": "One banner covers all of us."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "A veteran"
     },
-    {"id": "pay_dice", "moments": ["unpaid"], "cast": {"man": {"where": []}}, "cooldown": 40, "scene": "camp", "title": "His Boots on a Blanket", "text": "{man} is selling his boots by the fire. \"Well, I've not been paid,\" he says, loud enough for you. \"What would you have me sell?\"", "choices": [{"label": "Buy them back yourself", "cost": ["gold:20"], "outcome": {"text": "You drop them in his lap. Those watching count the coins.", "do": ["cohesion:2"]}}, {"label": "Tell him to march barefoot", "outcome": {"text": "He does, the next morning, where everyone can see his feet.", "do": ["cohesion:-2"]}}]},
-    {"id": "pay_merchant", "moments": ["unpaid"], "cast": {}, "cooldown": 60, "scene": "road", "title": "A Man with a Strongbox", "text": "A wool merchant has heard. \"Short this week, captain? I can lend the lot.\" He pats the box. \"Or buy your spare horses.\"", "choices": [{"label": "Sell him horses", "needs": ["horses>=2"], "why": "NEEDS 2 HORSES", "outcome": {"text": "He looks in both mouths and pays less than they're worth.", "do": ["horses:-2", "gold:60", "cohesion:1"]}}, {"label": "Send him off", "outcome": {"text": "\"Ask your lads how they feel about that,\" he says, and shuts the lid.", "do": ["cohesion:-1"]}}]},
-    {"id": "hungry_hen", "moments": ["hungry"], "cast": {"man": {"where": []}}, "cooldown": 40, "scene": "village", "title": "Feathers", "text": "{man} walks in with his cloak moving. A hen's head comes out of it. Behind him, up the lane, a woman is shouting.", "choices": [{"label": "Pay her for it", "cost": ["gold:10"], "outcome": {"text": "She bites the coin and stops shouting. The hen goes in the pot.", "do": ["food:1"]}}, {"label": "Give it back", "outcome": {"text": "He hands it over slowly. Thirty hungry men watch it go.", "do": ["cohesion:-2"]}}, {"label": "Ask if she has more", "outcome": {"text": "Your men empty the coop. She has stopped shouting and started crying.", "do": ["food:3", "renown:-1"]}}]},
-    {"id": "hungry_horse", "moments": ["hungry"], "cast": {}, "cooldown": 60, "scene": "camp", "title": "Looking at the Horses", "text": "The bread is gone. The cook stands by the horse lines, stropping a long knife. \"That bay's lame anyway,\" he says.", "choices": [{"label": "Let him have the bay", "needs": ["horses>=1"], "why": "NO HORSE TO SPARE", "outcome": {"text": "Stew for two days. Nobody calls it by its name.", "do": ["horses:-1", "food:3"]}}, {"label": "Tighten your belts", "outcome": {"text": "He puts the knife away. Men chew leather straps on the march.", "do": ["cohesion:-2"]}}]}
+    {
+      "id": "pay_dice",
+      "moments": [
+        "unpaid"
+      ],
+      "cast": {
+        "man": {
+          "where": []
+        }
+      },
+      "cooldown": 40,
+      "scene": "camp",
+      "title": "Boots for Sale",
+      "text": {
+        "brevon": "Good boots, going cheap! Well, I've not been paid, sir. What would you have me sell?",
+        "vespra": "Captain, I find myself obliged to dispose of my boots, my wages being outstanding.",
+        "skar": "Selling my boots. No pay. What else?",
+        "qadir": "Captain, I am sorry you should see this. I have no pay, so I am selling my boots.",
+        "naryn": "Boots for sale, Captain. Can't eat a saddle, and I've not been paid.",
+        "brinemere": "Captain! Fine boots, one owner, unpaid. Interested?",
+        "tarn": "Captain, I have had no pay. I am selling what I have."
+      },
+      "choices": [
+        {
+          "label": "Buy them back",
+          "cost": [
+            "gold:20"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. They're all counting that coin, mind.",
+              "vespra": "You are very kind, Captain. The others have taken note.",
+              "skar": "Thanks. They saw.",
+              "qadir": "Thank you, Captain. The others are watching.",
+              "naryn": "Obliged. The others are doing sums.",
+              "brinemere": "Sold, and returned. Everyone saw the price, Captain.",
+              "tarn": "God reward you. The others saw."
+            },
+            "do": [
+              "cohesion:2"
+            ]
+          },
+          "say": {
+            "brevon": "Put them back on. Here's something for them.",
+            "vespra": "I will purchase them, and return them to you.",
+            "skar": "Here. Keep your boots.",
+            "qadir": "Keep your boots, my friend. Take this until the pay comes.",
+            "naryn": "Boots on. Here's coin.",
+            "brinemere": "I'll buy. And you can have them on loan.",
+            "tarn": "Take this, and keep your boots."
+          }
+        },
+        {
+          "label": "March barefoot, then",
+          "outcome": {
+            "text": {
+              "brevon": "Then you can watch me do it, sir.",
+              "vespra": "Very well, Captain. I trust the sight will not distress you.",
+              "skar": "Fine. Watch me.",
+              "qadir": "Then I will walk, Captain, and you will see my feet.",
+              "naryn": "Then look at my feet every mile.",
+              "brinemere": "Fine. They'll see what you pay.",
+              "tarn": "So be it, Captain."
+            },
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Sell them if you like. You'll march barefoot.",
+            "vespra": "You are free to sell them. You will march regardless.",
+            "skar": "Sell them. Walk barefoot.",
+            "qadir": "I cannot help you today. You must march as you are.",
+            "naryn": "Sell them, and walk beside the horses.",
+            "brinemere": "Your boots, your trade. You still march.",
+            "tarn": "Do as you must. We march at dawn."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
+    },
+    {
+      "id": "pay_merchant",
+      "moments": [
+        "unpaid"
+      ],
+      "cast": {},
+      "cooldown": 60,
+      "scene": "road",
+      "title": "A Man with a Strongbox",
+      "text": {
+        "brevon": "I hear you're short this week, sir. I could take those spare horses off you, for a fair sum.",
+        "vespra": "Good day, Captain. I understand you have a difficulty with your payroll. I might purchase your spare mounts.",
+        "skar": "Heard you're broke. I'll buy your spare horses.",
+        "qadir": "Peace on you, Captain. I have heard of your trouble. Perhaps your spare horses could ease it.",
+        "naryn": "Rider, word is your purse is flat. I'll buy your spare mounts.",
+        "brinemere": "Captain! Short of coin? What a coincidence, I'm short of horses.",
+        "tarn": "Captain, I hear the pay is late. I would buy your spare horses."
+      },
+      "choices": [
+        {
+          "label": "Sell him horses",
+          "needs": [
+            "horses>=2"
+          ],
+          "why": "NEEDS 2 HORSES",
+          "outcome": {
+            "text": {
+              "brevon": "Hm. Teeth are worn. Here's what I can do, sir.",
+              "vespra": "Splendid. After inspection, I must adjust the figure somewhat.",
+              "skar": "Old teeth. Less than I said.",
+              "qadir": "They are not young, Captain. I can give a little less.",
+              "naryn": "I've looked in their mouths. You get less.",
+              "brinemere": "Lovely animals. Worth less than I hoped. Here.",
+              "tarn": "They are older than I thought. This is what I can pay."
+            },
+            "do": [
+              "horses:-2",
+              "gold:60",
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Two horses. Count out your money.",
+            "vespra": "I will sell you two horses.",
+            "skar": "Two horses. Pay.",
+            "qadir": "Two horses, friend. Treat them well.",
+            "naryn": "Two. And I want them looked after.",
+            "brinemere": "Two horses, and don't try me on the price.",
+            "tarn": "Two horses. Deal honestly."
+          }
+        },
+        {
+          "label": "Send him off",
+          "outcome": {
+            "text": {
+              "brevon": "Suit yourself. Ask your lads how they feel about that.",
+              "vespra": "As you wish. I would be curious to know your men's opinion.",
+              "skar": "Your men won't thank you.",
+              "qadir": "Very well. I hope your men are patient.",
+              "naryn": "Your riders might see it different.",
+              "brinemere": "Pride's expensive, Captain. Ask your men who pays.",
+              "tarn": "May your men be as content as you."
+            },
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "We're not selling. Move along.",
+            "vespra": "I have no wish to trade. Good day.",
+            "skar": "Off.",
+            "qadir": "No, thank you. Go well.",
+            "naryn": "My horses aren't for your kind. Ride on.",
+            "brinemere": "Take your box somewhere else.",
+            "tarn": "Not today. Go in peace."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "A wool merchant"
+    },
+    {
+      "id": "hungry_hen",
+      "moments": [
+        "hungry"
+      ],
+      "cast": {
+        "man": {
+          "where": []
+        }
+      },
+      "cooldown": 40,
+      "scene": "village",
+      "title": "A Hen",
+      "text": {
+        "brevon": "Sir, before you say anything, she was on the road. The woman behind me says otherwise.",
+        "vespra": "Captain, I can account for the hen. The lady shouting behind me disputes my account.",
+        "skar": "Got a hen. She says it's hers.",
+        "qadir": "Captain, we are all very hungry. I took a hen. The woman is, I think, right to shout.",
+        "naryn": "Caught a stray, Captain. Her owner's galloping up behind.",
+        "brinemere": "Captain, one hen, going free. The lady says it wasn't.",
+        "tarn": "Captain, I took this hen from that woman's yard. We were hungry."
+      },
+      "choices": [
+        {
+          "label": "Pay her for it",
+          "cost": [
+            "gold:10"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "She's bitten the coin and stopped shouting, sir. Into the pot it goes.",
+              "vespra": "The lady is satisfied, Captain. I shall see to the pot.",
+              "skar": "She's quiet. Hen's in the pot.",
+              "qadir": "She accepts it, Captain. Tonight there is broth.",
+              "naryn": "Sorted. Hen's cooking.",
+              "brinemere": "Sold, to the hungry gentlemen. Supper's on.",
+              "tarn": "She is content. God feed her also."
+            },
+            "do": [
+              "food:1"
+            ]
+          },
+          "say": {
+            "brevon": "Here, mother. That's for your hen.",
+            "vespra": "Madam, please accept this in payment.",
+            "skar": "Here. For the hen.",
+            "qadir": "Forgive us, good lady. Please take this for your bird.",
+            "naryn": "Here's your price for the hen.",
+            "brinemere": "Here you are. A better price than market.",
+            "tarn": "Take this, with our apology."
+          }
+        },
+        {
+          "label": "Give it back",
+          "outcome": {
+            "text": {
+              "brevon": "...There. Thirty hungry men watched that, sir.",
+              "vespra": "It is returned, Captain. The men observed it with regret.",
+              "skar": "There. They're looking at you.",
+              "qadir": "It is done, Captain. The men are very quiet.",
+              "naryn": "Gone. You hear those bellies?",
+              "brinemere": "Honest, and hungry. There she goes.",
+              "tarn": "It is returned. We will bear the hunger."
+            },
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Give the woman her hen.",
+            "vespra": "You will return the bird at once.",
+            "skar": "Give it back.",
+            "qadir": "Give it back to her, my friend. It is hers.",
+            "naryn": "Hand it over.",
+            "brinemere": "Back it goes. I'll not have her calling us thieves.",
+            "tarn": "Return it. We do not rob the poor."
+          }
+        },
+        {
+          "label": "Ask for more",
+          "outcome": {
+            "text": {
+              "brevon": "We've emptied the coop, sir. She's not shouting now. She's crying.",
+              "vespra": "Captain, the coop has been emptied. The lady is in tears.",
+              "skar": "Took them all. She's crying.",
+              "qadir": "The men took every one, Captain. She weeps, and I am ashamed.",
+              "naryn": "Cleaned her out. She's sat on the ground.",
+              "brinemere": "Very good haul. She's crying, Captain.",
+              "tarn": "We have taken all she had. God forgive us."
+            },
+            "do": [
+              "food:3",
+              "renown:-1"
+            ]
+          },
+          "say": {
+            "brevon": "Ask her how many more she's got.",
+            "vespra": "Inquire whether she has further poultry.",
+            "skar": "Any more where that came from?",
+            "qadir": "Ask her gently whether she can spare any others.",
+            "naryn": "Where's the rest of the flock?",
+            "brinemere": "Ask her the price of the whole coop. Or don't.",
+            "tarn": "Ask if she can spare more."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
+    },
+    {
+      "id": "hungry_horse",
+      "moments": [
+        "hungry"
+      ],
+      "cast": {},
+      "cooldown": 60,
+      "scene": "camp",
+      "title": "The Lame Bay",
+      "text": {
+        "brevon": "Bread's gone, sir. That bay's lame anyway. Say the word and there's stew.",
+        "vespra": "Captain, our bread is exhausted. I propose the lame bay, with your authorisation.",
+        "skar": "No bread. Bay's lame. Stew?",
+        "qadir": "Captain, there is no bread left. The bay is lame. I ask before I do it.",
+        "naryn": "No bread, Captain. That bay's going nowhere. It's a hard thing to ask.",
+        "brinemere": "Captain, I've nothing to cook and one lame horse. You can see my thinking.",
+        "tarn": "Captain, the bread is finished. The bay is lame. May I?"
+      },
+      "choices": [
+        {
+          "label": "Do it",
+          "needs": [
+            "horses>=1"
+          ],
+          "why": "NO HORSE TO SPARE",
+          "outcome": {
+            "text": {
+              "brevon": "Two days of stew, sir. Nobody's using its name.",
+              "vespra": "It is done, Captain. Two days' provision.",
+              "skar": "Done. Two days.",
+              "qadir": "It is done, Captain. We will eat for two days.",
+              "naryn": "Done clean. I gave the Sky its due.",
+              "brinemere": "Two days fed. I didn't ask them if they liked it.",
+              "tarn": "It is done. We gave thanks for it."
+            },
+            "do": [
+              "horses:-1",
+              "food:3"
+            ]
+          },
+          "say": {
+            "brevon": "Do it. Men have to eat.",
+            "vespra": "You have my authorisation.",
+            "skar": "Do it.",
+            "qadir": "It grieves me, but do it. The men must eat.",
+            "naryn": "It's a hard thing. Do it clean.",
+            "brinemere": "Do it. A lame horse earns nothing.",
+            "tarn": "Do it, and waste nothing."
+          }
+        },
+        {
+          "label": "Tighten your belts",
+          "outcome": {
+            "text": {
+              "brevon": "If you say so, sir. They'll be chewing belts by noon.",
+              "vespra": "As you wish, Captain. I have nothing else to offer.",
+              "skar": "Fine. They chew leather.",
+              "qadir": "As you say. It will be a hungry road.",
+              "naryn": "Good. Though my belly disagrees.",
+              "brinemere": "Leather for supper, then.",
+              "tarn": "So be it, Captain."
+            },
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Leave the horse. We'll go hungry.",
+            "vespra": "The horse is not to be harmed.",
+            "skar": "No. Leave it.",
+            "qadir": "Let him live. We will endure the hunger together.",
+            "naryn": "We don't eat our own horses. Put it away.",
+            "brinemere": "That horse cost me too much to boil.",
+            "tarn": "Spare it. We will fast."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "The cook"
+    }
   ]
 }
