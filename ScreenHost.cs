@@ -1327,6 +1327,7 @@ sealed partial class ScreenHost : Game
                 c.Grant(o.Id);
                 c.Captain.AuraTier = 2;
                 o.Licence = 2;
+                c.Captain.Contract = o.Patron; // the hall in force, not shut by war
                 map.Stage("chapter", c.SettlementById(o.Chapter));
                 Shot("campaign-chapter");
                 break;

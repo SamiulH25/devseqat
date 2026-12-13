@@ -97,14 +97,15 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   the troop price, so the economy works out as before. **Battle size** (Settings, VIDEO tab: 400 / 800 / 1,500 / 3,000) is how many
   men stand on the field at once; the rest wait as reinforcements. The field grows with the armies.
 - **Knight orders.** Each sits in its realm's capital: the Pyre (Brevon), the Wolfsworn (Skarlands), the Far Wing
-  (Naryn) and the Pearl Company (Brinemere). Each chapter posts a job (the Pyre: raiders and the dead; Wolfsworn: beasts;
-  Pearls: brigands; Far Wing: find an army or beast). Without a licence you can also hire a Pearl army (300 crowns a week)
-  and buy the Far Wing's word of what is about (100 crowns, 3 days); near a Pyre army your wounded mend faster, and near
-  the Wolfsworn a slain beast pays a share. After two jobs win
-  the duel at its chapter house (its own building, marked CHAPTER, in the capital) and pay 400 crowns for a **licence**. No oath: serve whom you like and hold several. Ranks
-  Licensed (2 jobs), Trusted (7) and Honoured (17, one of them against a great beast or host) let you take and train
-  better troops; the Honoured may ask for one of its armies for a week, once a month. 200 crowns a year keeps it; war with
-  its realm suspends it; fighting its men outside a war tears it up.
+  (Naryn) and the Pearl Company (Brinemere). Its **hall** (CHAPTER in the town) fills the screen: its missions pinned on a
+  war table with place, pay, days and danger shown before you accept, one at a time. After 2 missions and at **150 renown**
+  you may fight its trial duel and pay 400 crowns for a **licence**. No oath: serve whom you like and hold several.
+  **Trusted** (5 missions, **350 renown**) and **Honoured** (9 missions, **600 renown**) are each won by one of its great
+  works, which appears on the table once you have both. Each rank lets you take and train the next troop (tiers IV, V, VI);
+  the Honoured may also call one of its armies for a week, once a month. War with its realm shuts the hall; fighting its men
+  outside a war tears the licence up. Without a licence you can still hire a Pearl army (300 crowns a week) or buy the Far
+  Wing's word of what is about (100 crowns, 3 days); near a Pyre army your wounded mend faster, and near the Wolfsworn a
+  slain beast pays a share.
 - **Your companies are yours alone.** There are no officers or wings under you: every company takes your orders, up to your
   rank's company cap (10 at most). Big enemy armies still fight in wings (a horse wing, two foot battles, bows, a reserve)
   under leaders of their own. Armies start about 130 m apart.

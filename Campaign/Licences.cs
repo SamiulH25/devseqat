@@ -2,16 +2,18 @@ using Microsoft.Xna.Framework;
 
 namespace Ironfield;
 
-/// You and the knight orders: a licence, not an oath. Do jobs for an order, win its trial duel and pay the fee; then its
-/// chapter house lets you take and train its troops. Three ranks; the highest may ask for one of its armies. You serve
-/// whoever you like and may hold several. Kept by a yearly fee, suspended while your realm is at war with the order's,
-/// lost only by fighting its men.
+/// You and the knight orders: a licence, not an oath. Do missions for an order, win its trial duel and pay the fee; then its
+/// chapter house lets you take and train its troops. Three ranks; each higher one is won by one of the order's great works
+/// (OrderJobs.cs); the highest may ask for one of its armies. You serve whoever you like and may hold several. Suspended
+/// while your realm is at war with the order's, lost only by fighting its men.
 public sealed partial class Campaign
 {
     public static readonly string[] LicenceRanks = { "Unlicensed", "Licensed", "Trusted", "Honoured" };
-    /// Jobs done for an order that each rank needs (index = rank). Honoured also needs a hard one.
-    public static readonly int[] LicenceJobs = { 0, 2, 7, 17 };
-    public const int LicenceFee = 400, RenewFee = 200, LicenceDays = 120;
+    /// Missions done for an order before it offers each rank (index = rank): the trial, then its two great works.
+    public static readonly int[] LicenceJobs = { 0, 2, 5, 9 };
+    public const int LicenceFee = 400;
+    /// The renown each rank needs (index = rank), so an order's best troops are not had early: tier IV, V and VI.
+    public static readonly int[] LicenceRenown = { 0, 150, 350, 600 };
     /// How long a requested army rides with you, and how often it may be asked (days).
     public const int AidDays = 7, AidEvery = 30;
     /// Brothers the chapter spares you at a time, and how often (days).
@@ -23,9 +25,8 @@ public sealed partial class Campaign
 
     /// Your realm and the order's are at war: its licence does nothing until peace.
     public bool Suspended(OrderState o) => FactionsAtWar(Captain.Contract, o.Patron);
-    public bool Lapsed(OrderState o) => o.Licence > 0 && S.Hours >= o.PaidUntil;
-    /// The rank you can use today (0: none, lapsed or suspended).
-    public int Privilege(OrderState o) => o.Gone || Lapsed(o) || Suspended(o) ? 0 : o.Licence;
+    /// The rank you can use today (0: none or suspended).
+    public int Privilege(OrderState o) => o.Gone || Suspended(o) ? 0 : o.Licence;
     public int Privilege(string order) => OrderById(order) is OrderState o ? Privilege(o) : 0;
     public int BestLicence => S.Orders.Select(Privilege).DefaultIfEmpty(0).Max();
     public float StandingWith(string order) => OrderById(order)?.Standing ?? 0;
@@ -50,6 +51,7 @@ public sealed partial class Campaign
         if (o.Licence > 0) return "YOU HOLD ITS LICENCE ALREADY";
         if (Suspended(o)) return $"YOU SERVE A REALM AT WAR WITH {FactionNames[o.Patron].ToUpperInvariant()}";
         if (o.Jobs < LicenceJobs[1]) return $"DO THEIR WORK FIRST ({o.Jobs} OF {LicenceJobs[1]} JOBS)";
+        if (Captain.Renown < LicenceRenown[1]) return $"NEEDS {LicenceRenown[1]} RENOWN ({Captain.Renown:0})";
         if (S.Gold < LicenceFee) return $"THE LICENCE COSTS {LicenceFee} CROWNS";
         if (S.Hours < Captain.WoundedUntil) return "YOU ARE TOO HURT TO FIGHT";
         return null;
@@ -112,50 +114,17 @@ public sealed partial class Campaign
         var def = KnightOrders.Get(order);
         S.Gold = Math.Max(0, S.Gold - LicenceFee);
         o.Licence = 1;
-        o.PaidUntil = (float)S.Hours + LicenceDays * 24;
         if (Captain.Rival < 0) DrawRival(def);
         Deed($"{def.Name} grants you its licence.", "oaths");
         AudioEngine.Current?.PlayStinger("sting_oath");
     }
 
-    /// Why you may not rise a rank with this order, or null.
-    public string? CannotRise(string order)
-    {
-        if (OrderById(order) is not { Licence: > 0 } o) return "YOU HOLD NO LICENCE";
-        if (Suspended(o)) return "SUSPENDED WHILE YOUR REALMS ARE AT WAR";
-        if (Lapsed(o)) return "RENEW YOUR LICENCE FIRST";
-        if (o.Licence >= LicenceRanks.Length - 1) return "THERE IS NO HIGHER RANK";
-        int next = o.Licence + 1;
-        if (o.Jobs < LicenceJobs[next]) return $"NEEDS {LicenceJobs[next]} JOBS (YOU HAVE {o.Jobs})";
-        if (next == 3 && o.HardJobs < 1) return "NEEDS A HARD JOB: A GREAT BEAST OR A HOST";
-        return null;
-    }
-
-    /// Rise a rank with an order (at its chapter house); returns null or why not.
-    public string? Rise(string order)
-    {
-        if (CannotRise(order) is string why) return why;
-        var o = OrderById(order)!;
-        o.Licence++;
-        Captain.Renown += 5 * o.Licence;
-        Deed($"{KnightOrders.Get(order).Name} names you {LicenceRanks[o.Licence]}.", "oaths");
-        return null;
-    }
-
-    /// Pay another year on a licence.
-    public string? Renew(string order)
-    {
-        if (OrderById(order) is not { Licence: > 0 } o) return "YOU HOLD NO LICENCE";
-        if (S.Gold < RenewFee) return $"NEEDS {RenewFee} CROWNS";
-        S.Gold -= RenewFee;
-        o.PaidUntil = MathF.Max(o.PaidUntil, (float)S.Hours) + LicenceDays * 24;
-        return null;
-    }
-
     /// The licence torn up: its rank and your jobs with it.
     internal void Revoke(OrderState o)
     {
-        o.Licence = o.Jobs = o.HardJobs = 0;
+        o.Licence = o.Jobs = 0;
+        o.Board.Clear();
+        o.BoardAt = 0;
         o.AidParty = -1;
     }
 
@@ -187,14 +156,21 @@ public sealed partial class Campaign
         CrusadeWon(won, foes);
     }
 
-    void JobDone(OrderState o, bool hard)
+    /// A mission done. A great work, done once you have the missions for it, is the next rank.
+    void JobDone(OrderState o, bool great)
     {
         o.Jobs++;
-        if (hard) o.HardJobs++;
+        o.BoardAt = 0;
         int next = o.Licence + 1;
-        if (next < LicenceRanks.Length && o.Jobs == LicenceJobs[next])
-            Log(o.Licence == 0 ? $"{KnightOrders.Get(o.Id).Name} has heard of your work. Seek their trial at their chapter house."
-                : $"You have done enough work for {KnightOrders.Get(o.Id).Short} to rise. Go to their chapter house.");
+        var def = KnightOrders.Get(o.Id);
+        if (great && o.Licence > 0 && next < LicenceRanks.Length && o.Jobs >= LicenceJobs[next] && Captain.Renown >= LicenceRenown[next])
+        {
+            o.Licence = next;
+            Captain.Renown += 5 * next;
+            Deed($"{def.Name} names you {LicenceRanks[next]}.", "oaths");
+            AudioEngine.Current?.PlayStinger("sting_oath");
+        }
+        else if (o.Licence == 0 && o.Jobs == LicenceJobs[1]) Log($"{def.Name} has heard of your work. Seek their trial at their chapter house.");
     }
 
     /// Is this party what the order hunts?

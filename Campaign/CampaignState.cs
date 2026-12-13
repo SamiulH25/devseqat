@@ -504,9 +504,13 @@ public sealed class OrderState
     public Dictionary<string, float> Regard = new();
     /// It died out (its patron fell and nobody took it in, or the Black Flame took it).
     public bool Gone;
-    /// Your licence with it (Licences.cs): rank 0-3, paid until this hour; the jobs done for it, and the hard ones.
-    public int Licence, Jobs, HardJobs;
-    public float PaidUntil;
+    /// Your licence with it (Licences.cs): rank 0-3 and the missions done for it.
+    public int Licence, Jobs;
+    /// The missions on its war table (OrderJobs.cs) and when it next lays out new ones.
+    public List<Contract> Board = new();
+    public float BoardAt;
+    /// Whether the next rank's great work was due when the table was laid.
+    public bool BoardGreat;
     /// The army you asked for: its party, until when, and when you may ask again.
     public int AidParty = -1;
     public float AidUntil, NextAid;

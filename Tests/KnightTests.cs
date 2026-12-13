@@ -186,15 +186,18 @@ public static partial class SelfTest
     static BattleResult Bout(bool won) => new(won ? 0 : 1, 30, new List<CompanyResult>(), LeaderFate.Unhurt, LeaderFate.Unhurt, 0);
 
     /// The licence: two jobs earn the trial; won, you pay and hold it; ranks open its troops and its army; fighting the order's
-    /// men tears it up, war suspends it, and it lapses unpaid.
+    /// men tears it up, war suspends it, and a great work wins each rank past the first.
     static void OrderLicence()
     {
         var c = Campaign.New(93);
         var o = c.OrderById("lantern")!;
         c.S.Gold = 100000;
         Check(c.CannotSeekTrial("lantern") is string w && w.Contains("JOBS"), "an order that has seen none of your work sets no trial");
-        void Job(bool hard = false) => c.TurnIn(Done(c, "lantern", hard), "coin", c.SettlementById(o.Chapter));
+        void Job(bool great = false) => c.TurnIn(Done(c, "lantern", great), "coin", c.SettlementById(o.Chapter));
         Job(); Job();
+        c.Captain.Renown = Campaign.LicenceRenown[1] - 1;
+        Check(c.CannotSeekTrial("lantern") is string low && low.Contains("RENOWN"), "no trial for an unknown captain");
+        c.Captain.Renown = Campaign.LicenceRenown[1];
         Check(o.Jobs == 2 && c.CannotSeekTrial("lantern") == null, "two jobs, and you may seek the trial: " + c.CannotSeekTrial("lantern"));
         c.FinishBattle(Bout(false), c.PrepareTrial("lantern"));
         Check(o.Licence == 0 && c.S.Hours < c.Captain.WoundedUntil, "a lost trial: no licence, and hurt");
@@ -206,14 +209,19 @@ public static partial class SelfTest
         Check(o.Licence == 1 && c.S.Gold == gold - Campaign.LicenceFee, "a won trial: you pay the fee and hold the licence");
         Check(c.CanEnterLine(c.Player, co, from, "lantern_pikes", out _), "licensed: you train its first troop");
         Check(!c.CanEnterLine(c.Player, co, "lantern_pikes", "lantern_guards", out _), "but not its second yet");
-        Check(c.CannotRise("lantern") is string j && j.Contains("7 JOBS"), "rising needs more jobs");
-        for (int i = 0; i < 5; i++) Job();
-        Check(c.Rise("lantern") == null && o.Licence == 2, "Trusted at seven jobs");
-        for (int i = 0; i < 10; i++) Job();
-        Check(c.CannotRise("lantern") is string h && h.Contains("HARD"), "Honoured needs a hard job too");
+        for (int i = 0; i < 2; i++) Job();
+        Check(o.Licence == 1 && !c.GreatDue(o), "four missions: no great work yet");
+        Job();
+        Check(!c.GreatDue(o), "no great work without the renown for the rank");
+        c.Captain.Renown = Campaign.LicenceRenown[2];
+        Check(c.GreatDue(o) && c.OrderBoard("lantern").Any(x => x.Hard), "the fifth mission puts a great work on the table");
+        Job(great: true);
+        Check(o.Licence == 2, "the great work makes you Trusted");
         Check(c.CannotRequestAid("lantern") != null, "no army below the highest rank");
-        Job(hard: true);
-        Check(c.Rise("lantern") == null && o.Licence == 3, "Honoured after a hard job");
+        for (int i = 0; i < 4; i++) Job();
+        c.Captain.Renown = Campaign.LicenceRenown[3];
+        Job(great: true);
+        Check(o.Licence == 3, "and the second, Honoured");
         c.Player.Companies.RemoveAll(x => x != c.Player.Companies[0]);
         var chapter = c.SettlementById(o.Chapter)!;
         Check(c.RecruitBrothers(chapter) == null && c.Player.Companies.Any(x => x.Troop == "lantern_knights"), "the Honoured take the tier VI brothers");
@@ -226,9 +234,6 @@ public static partial class SelfTest
         c.LordThink(army);
         Check(army.Task == "escort" && army.Goal == c.Player.Pos, "and rides to you");
         Check(c.RequestAid("lantern") is string soon && soon.Contains("DAYS"), "not twice in a season");
-        o.PaidUntil = (float)c.S.Hours;
-        Check(c.Privilege("lantern") == 0 && o.Licence == 3, "unpaid, it lapses but keeps its rank");
-        Check(c.Renew("lantern") == null && c.Privilege("lantern") == 3, "paid, it is in force again");
         c.OrderAfterBattle(true, new List<Party> { c.OrderParties("lantern").First() });
         Check(o.Licence == 0 && o.Jobs == 0, "fight the order's men and it is torn up");
         var rival = c.CharacterById(c.Captain.Rival);
@@ -357,16 +362,19 @@ public static partial class SelfTest
         return k;
     }
 
-    /// Each chapter posts its own kind of job; hiring the Lanterns and buying the Sky-Sworn's word need no licence.
+    /// Each chapter lays its own missions on the table; hiring the Pearls and buying the Far Wing's word need no licence.
     static void OrderJobs()
     {
         var c = Campaign.New(93);
         c.S.Gold = 5000;
         c.Captain.Contract = -1; // a free company: no war closes a chapter to it
-        Check(c.TakeJob("lantern") == null && c.JobFor("lantern") is { Kind: "clear" } k && c.PartyById(k.Target)!.Kind == PartyKind.Bandit, "the Lanterns send you after brigands: " + c.CannotTakeJob("lantern"));
-        Check(c.CannotTakeJob("lantern") != null, "one job of theirs at a time");
+        var table = c.OrderBoard("lantern").ToList();
+        Check(table.Count >= 2 && table.All(m => m.Reward > 0 && m.Title != "" && c.PlaceOf(m).Where != null), "a table of missions, each priced: " + table.Count);
+        Check(table[0].Kind == "clear" && c.PartyById(table[0].Target)!.Kind == PartyKind.Bandit, "the Pearls send you after brigands");
+        Check(c.TakeJob("lantern") == null && c.JobFor("lantern")!.Id == table[0].Id, "taken: " + c.CannotTakeJob("lantern"));
+        Check(c.CannotTakeJob("lantern") != null, "one mission of theirs at a time");
         Check(c.TakeJob("wolf") == null && c.PartyById(c.JobFor("wolf")!.Target)!.Kind == PartyKind.Monster, "the Wolfsworn after a beast: " + c.CannotTakeJob("wolf"));
-        Check(c.HireLanterns() == null && c.S.Gold == 5000 - Campaign.HireFee && c.OrderById("lantern")!.AidParty >= 0, "a Lantern army is hired: " + c.CannotHireLanterns());
+        Check(c.HireLanterns() == null && c.S.Gold == 5000 - Campaign.HireFee && c.OrderById("lantern")!.AidParty >= 0, "a Pearl army is hired: " + c.CannotHireLanterns());
         var far = c.OrderParties("sky").First();
         far.Pos = c.Player.Pos + new Vector2(c.PlayerSight * 2, 0);
         Check(!c.Shown(far), "out of sight");
@@ -391,9 +399,9 @@ public static partial class SelfTest
         Check(o.CrusadeOn == host.Id || host.Down, "the Pyre calls a crusade against the dead");
         if (o.CrusadeOn == host.Id)
         {
-            float before = o.Standing; int jobs = o.Jobs, hard = o.HardJobs;
+            float before = o.Standing; int jobs = o.Jobs;
             c.OrderAfterBattle(true, new List<Party> { host });
-            Check(o.Standing >= before + 10 && o.Jobs > jobs && o.HardJobs > hard && o.CrusadeOn == -1, "breaking the crusade's host: standing and a hard job");
+            Check(o.Standing >= before + 10 && o.Jobs > jobs && o.CrusadeOn == -1, "breaking the crusade's host: standing and a mission");
         }
     }
 

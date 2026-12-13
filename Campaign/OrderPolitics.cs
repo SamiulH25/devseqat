@@ -114,7 +114,7 @@ public sealed partial class Campaign
         foreach (var o in S.Orders.Where(o => o.CrusadeOn >= 0 && foes.Any(f => f.Id == o.CrusadeOn)))
         {
             RaiseStanding(o.Id, 10);
-            JobDone(o, hard: true);
+            JobDone(o, great: true);
             if (o.Licence > 0) { Deed($"You break {PartyById(o.CrusadeOn)?.Name ?? "the host"} in {KnightOrders.Get(o.Id).Short}'s crusade.", "oaths"); }
             o.CrusadeOn = -1;
         }

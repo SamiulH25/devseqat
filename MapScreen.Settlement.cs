@@ -32,7 +32,6 @@ partial class MapScreen
             case "FIEF": FiefTab(s, body); break;
             case "CONTRACT": ContractTab(s, body); break;
             case "ELDERS": EldersTab(s, body); break;
-            case "CHAPTER": ChapterTab(s, body); break;
             case "HARBOUR": HarbourTab(s, body); break;
             case "TOURNAMENT": TournamentTab(s, body); break;
             case "ARENA": ArenaTab(s, body); break;
