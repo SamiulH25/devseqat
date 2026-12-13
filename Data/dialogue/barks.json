@@ -743,7 +743,7 @@
     {
       "topic": "order_charge",
       "culture": "northern",
-      "text": "First blood buys the ale!"
+      "text": "First blood! Go and get it!"
     },
     {
       "topic": "order_reckless",
@@ -823,7 +823,7 @@
     {
       "topic": "brace_call",
       "culture": "northern",
-      "text": "Horse! Stand or be sung ugly!"
+      "text": "Horse! Stand or be shamed!"
     },
     {
       "topic": "brace_call",
@@ -833,7 +833,7 @@
     {
       "topic": "brace_hit",
       "culture": "northern",
-      "text": "Horse meat tonight!"
+      "text": "Horse down! Finish him!"
     },
     {
       "topic": "rally_answer",
@@ -893,12 +893,12 @@
     {
       "topic": "order_charge",
       "culture": "crimson",
-      "text": "Make it worth painting!"
+      "text": "Make them remember us!"
     },
     {
       "topic": "order_reckless",
       "culture": "crimson",
-      "text": "No prisoners, no manners!"
+      "text": "No prisoners!"
     },
     {
       "topic": "order_follow",
@@ -913,7 +913,7 @@
     {
       "topic": "order_fallback",
       "culture": "crimson",
-      "text": "Back, with some dignity!"
+      "text": "Back, slowly! Heads up!"
     },
     {
       "topic": "order_move",
@@ -983,7 +983,7 @@
     {
       "topic": "brace_hit",
       "culture": "crimson",
-      "text": "So much for their breeding!"
+      "text": "So much for their horses!"
     },
     {
       "topic": "rally_answer",
@@ -993,12 +993,12 @@
     {
       "topic": "flank_warn",
       "culture": "crimson",
-      "text": "Rude! They're round the side!"
+      "text": "They're round the side!"
     },
     {
       "topic": "waver_hold",
       "culture": "crimson",
-      "text": "Vespra men don't run! Not in public!"
+      "text": "Vespra doesn't run!"
     },
     {
       "topic": "volley_call",
@@ -1013,7 +1013,7 @@
     {
       "topic": "victory_cheer",
       "culture": "crimson",
-      "text": "As anyone could have told them!"
+      "text": "We've beaten them!"
     },
     {
       "topic": "foe_brace",
@@ -1183,7 +1183,7 @@
     {
       "topic": "order_hold",
       "culture": "steppe",
-      "text": "Hate it, but stand."
+      "text": "I know. Stand anyway."
     },
     {
       "topic": "order_charge",
@@ -1208,7 +1208,7 @@
     {
       "topic": "order_advance",
       "culture": "steppe",
-      "text": "Up, before I fall asleep!"
+      "text": "Come on, up!"
     },
     {
       "topic": "order_fallback",
@@ -1218,7 +1218,7 @@
     {
       "topic": "order_move",
       "culture": "steppe",
-      "text": "Hup. Over there."
+      "text": "Over there. Move."
     },
     {
       "topic": "order_form_here",
@@ -1353,7 +1353,7 @@
     {
       "topic": "order_follow",
       "culture": "league",
-      "text": "Follow whoever's paying!"
+      "text": "Follow the captain!"
     },
     {
       "topic": "order_advance",
@@ -1363,7 +1363,7 @@
     {
       "topic": "order_fallback",
       "culture": "league",
-      "text": "Back! Dead men draw nothing!"
+      "text": "Back! Stay alive!"
     },
     {
       "topic": "order_move",
@@ -1378,7 +1378,7 @@
     {
       "topic": "order_fire",
       "culture": "league",
-      "text": "Shoot! It's on the account!"
+      "text": "Shoot! Keep shooting!"
     },
     {
       "topic": "order_hold_fire",
@@ -1428,12 +1428,12 @@
     {
       "topic": "brace_call",
       "culture": "league",
-      "text": "Good horses! Try not to kill them!"
+      "text": "Horse! Stand firm!"
     },
     {
       "topic": "brace_hit",
       "culture": "league",
-      "text": "Someone claim that saddle!"
+      "text": "Rider down! Keep at them!"
     },
     {
       "topic": "rally_answer",
@@ -1443,12 +1443,12 @@
     {
       "topic": "flank_warn",
       "culture": "league",
-      "text": "Side! This wasn't agreed!"
+      "text": "Our side! Turn!"
     },
     {
       "topic": "waver_hold",
       "culture": "league",
-      "text": "Run and you're docked!"
+      "text": "Run and you lose your pay!"
     },
     {
       "topic": "volley_call",
@@ -1708,7 +1708,7 @@
     {
       "topic": "band_hail",
       "culture": "bandit",
-      "text": "That's a lot of boots for so few men."
+      "text": "There's not many of you, is there?"
     },
     {
       "topic": "band_hail",
@@ -1718,7 +1718,7 @@
     {
       "topic": "band_hail",
       "culture": "bandit",
-      "text": "We counted you twice. Took no time."
+      "text": "We've counted you. You're too few."
     },
     {
       "topic": "band_hail",
@@ -1758,7 +1758,7 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit",
-      "text": "Mind the boots, they're mine!"
+      "text": "His boots are mine!"
     },
     {
       "topic": "foe_jeer",
@@ -1768,12 +1768,12 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit",
-      "text": "Don't bleed on the cloak!"
+      "text": "I want that cloak!"
     },
     {
       "topic": "foe_jeer",
       "culture": "bandit",
-      "text": "Stop running, you're sweating in my shirt!"
+      "text": "Stop running!"
     },
     {
       "topic": "foe_waver",
@@ -1843,7 +1843,7 @@
     {
       "topic": "foe_taunt",
       "culture": "bandit_highwaymen",
-      "text": "Never robbed a whole army before!"
+      "text": "Look at all this to take!"
     },
     {
       "topic": "foe_jeer",
@@ -1883,7 +1883,7 @@
     {
       "topic": "band_hail",
       "culture": "bandit_poachers",
-      "text": "Two legs, no antlers. Still in season."
+      "text": "You're ours, traveller."
     },
     {
       "topic": "band_hail",
@@ -1893,7 +1893,7 @@
     {
       "topic": "band_hail",
       "culture": "bandit_poachers",
-      "text": "Deer run better than you lot."
+      "text": "Try running. We'll catch you."
     },
     {
       "topic": "band_hail",
@@ -1903,7 +1903,7 @@
     {
       "topic": "band_wary",
       "culture": "bandit_poachers",
-      "text": "Too many dogs on this hunt."
+      "text": "Too many of them. Careful."
     },
     {
       "topic": "band_wary",
@@ -1923,7 +1923,7 @@
     {
       "topic": "foe_taunt",
       "culture": "bandit_poachers",
-      "text": "Stand still, it spoils the meat!"
+      "text": "Stand still, captain!"
     },
     {
       "topic": "foe_jeer",
@@ -1933,7 +1933,7 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit_poachers",
-      "text": "Deer don't scream like that!"
+      "text": "Got him! Hear him!"
     },
     {
       "topic": "foe_jeer",
@@ -1983,7 +1983,7 @@
     {
       "topic": "band_wary",
       "culture": "bandit_reivers",
-      "text": "There's easier beef over the hill."
+      "text": "Not this lot. Find another."
     },
     {
       "topic": "foe_taunt",
@@ -1993,7 +1993,7 @@
     {
       "topic": "foe_taunt",
       "culture": "bandit_reivers",
-      "text": "That horse is wasted on you!"
+      "text": "I'll have that horse!"
     },
     {
       "topic": "foe_taunt",
@@ -2008,7 +2008,7 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit_reivers",
-      "text": "Cows put up more fight!"
+      "text": "Is that all you've got?"
     },
     {
       "topic": "foe_jeer",
@@ -2028,7 +2028,7 @@
     {
       "topic": "foe_charge",
       "culture": "bandit_reivers",
-      "text": "Ride 'em down! Mind the horses!"
+      "text": "Ride 'em down! Ride hard!"
     },
     {
       "topic": "foe_charge",
@@ -2083,7 +2083,7 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit_corsairs",
-      "text": "You'll row nicely!"
+      "text": "You'll be rowing for us!"
     },
     {
       "topic": "foe_jeer",
@@ -2123,7 +2123,7 @@
     {
       "topic": "band_hail",
       "culture": "bandit_deserters",
-      "text": "I held a line like yours. Once."
+      "text": "I stood in a line like that once."
     },
     {
       "topic": "band_hail",
@@ -2138,7 +2138,7 @@
     {
       "topic": "band_wary",
       "culture": "bandit_deserters",
-      "text": "I ran from better odds than this."
+      "text": "I don't like these odds."
     },
     {
       "topic": "band_wary",
@@ -2148,7 +2148,7 @@
     {
       "topic": "foe_taunt",
       "culture": "bandit_deserters",
-      "text": "They still salute you? Sweet!"
+      "text": "They still salute you? Ha!"
     },
     {
       "topic": "foe_taunt",
@@ -2168,7 +2168,7 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit_deserters",
-      "text": "Go home! I did!"
+      "text": "Go home while you can!"
     },
     {
       "topic": "foe_jeer",
@@ -2198,7 +2198,7 @@
     {
       "topic": "band_hail",
       "culture": "bandit_robbers",
-      "text": "I had a manor once. Yours will do."
+      "text": "Give up your goods, captain."
     },
     {
       "topic": "band_hail",
@@ -2208,17 +2208,17 @@
     {
       "topic": "band_hail",
       "culture": "bandit_robbers",
-      "text": "Spurs I earned. The road I took."
+      "text": "I was a knight once. Now I take."
     },
     {
       "topic": "band_hail",
       "culture": "bandit_robbers",
-      "text": "A knight must eat, captain."
+      "text": "I must eat, captain. Hand it over."
     },
     {
       "topic": "band_wary",
       "culture": "bandit_robbers",
-      "text": "This is beneath us. Another day."
+      "text": "Not today. Another day."
     },
     {
       "topic": "band_wary",
@@ -2243,7 +2243,7 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit_robbers",
-      "text": "My squire hits harder!"
+      "text": "You call that a blow?"
     },
     {
       "topic": "foe_jeer",
@@ -2253,7 +2253,7 @@
     {
       "topic": "foe_jeer",
       "culture": "bandit_robbers",
-      "text": "Scratch the plate and you'll pay!"
+      "text": "Yield, or die here!"
     },
     {
       "topic": "foe_waver",
