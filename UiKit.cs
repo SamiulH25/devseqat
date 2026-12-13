@@ -591,7 +591,12 @@ static partial class Kit
         if (Ui.Since(HashCode.Combine(title, 0x7f)) < 0.25f) return; // a tooltip waits a moment, so a passing mouse does not flash one
         int w = Math.Max(ui.TW(title, 1), lines.Select(l => ui.TW(l, 1)).DefaultIfEmpty(0).Max()) + ui.U(16);
         int h = ui.U(20 + 13 * lines.Length);
-        var r = new Rectangle(x - w / 2, y - h - ui.U(6), w, h);
+        var r = new Rectangle(Math.Clamp(x - w / 2, 0, Math.Max(0, ui.W - w)), Math.Max(0, y - h - ui.U(6)), w, h);
+        ui.Tip = () => DrawTip(ui, r, x, title, lines);
+    }
+
+    static void DrawTip(Ui ui, Rectangle r, int x, string title, string[] lines)
+    {
         ui.Rect(new Rectangle(r.X + ui.U(2), r.Y + ui.U(3), r.Width, r.Height), Color.Black * 0.4f);
         Overflow.Box(r);
         ui.Rect(r, new Color(10, 10, 14) * 0.95f);

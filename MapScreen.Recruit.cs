@@ -16,7 +16,7 @@ sealed partial class MapScreen
     bool yardShown;
     /// What the texture now holds, against what was asked for: shots wait until they agree.
     string yardHas = "", yardAsked = "";
-    public bool YardSettling => panel == PanelKind.Settlement && yardAsked != "" && tab is "RECRUIT" or "BEAST" or "ESQUIRES" or "MUSTER" or "MERCENARIES" or "GARRISON" && yardHas != yardAsked;
+    public bool YardSettling => panel == PanelKind.Settlement && yardAsked != "" && tab is "RECRUIT" or "BEAST" or "ESQUIRES" or "MUSTER" or "MERCENARIES" or "GARRISON" or "ARENA" && yardHas != yardAsked;
     long yardTick, cheerUntil;
     EventArt? yardArt;
     Texture2D? yardTex;

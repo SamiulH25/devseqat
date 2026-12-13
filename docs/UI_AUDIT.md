@@ -7,8 +7,6 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 
 | Where | Problem | Rule |
 |---|---|---|
-| Kit | Tooltip text runs out of its box and covers the gear slots | 2.8 |
-| Arena | Names and descriptions cut: "YARD PIT BRAWL..", "SPAR THE YARD.." | 2.8 |
 | Results, encounter, map | "NORTHGATE BANDIT CAM", "KINGDOM OF..", next-step toast "SEE A..", pinned quest ".." | 2.8 |
 | Battle cards | "ARBALES. I", "ARBALE. II" | 2.8 |
 | Battle result | One history line leaves its box (`overflow.txt`) | 2.8 |
@@ -22,7 +20,6 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 | Lords | 13 near-identical rows and 9 tabs | 5.5, 5.6 |
 | Household, legend, own order | Text on a blank panel; own order shows no figure | 1.1, 1.2, 2.6 |
 | Upgrade (top of line) | One card in an empty half screen | 2.6 |
-| Arena | Rows of words, several FIGHT/AUTO pairs, no picture | 1.1, 2.3 |
 | Siege panel | Five sentences describing engines | 1.1, 1.2 |
 | Tavern | Six boxed options and quoted paragraphs around a small painting | 1.2, 2.1, 2.2 |
 | Creator | Four columns; paragraphs on every step; seven tabs | 1.2, 2.2, 5.5 |
@@ -42,11 +39,11 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 
 ## Already close
 
-Market and armourer (rebuilt 2026-12-13 as a stall), fief and garrison (rebuilt 2026-12-13), title, recruit, muster, for hire, elites, order chapter, orders, atlas, food, encounter, talk, order wheel.
+Market and armourer (rebuilt 2026-12-13 as a stall), fief and garrison, arena (rebuilt 2026-12-13), title, recruit, muster, for hire, elites, order chapter, orders, atlas, food, encounter, talk, order wheel.
 
 ## Suggested order
 
-1. Truncation and tooltip bugs.
-2. Toolkit: grid and a tooltip that sizes to its text.
-3. Company board, lords, arena.
+1. Truncation bugs.
+2. Toolkit: the 4 px grid.
+3. Company board, lords.
 4. Sentences into tooltips, everywhere.

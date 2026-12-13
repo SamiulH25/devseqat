@@ -122,8 +122,13 @@ sealed class Ui
         Sb.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
     }
 
+    /// The frame's tooltip, drawn last so nothing drawn after its owner covers it (`Kit.Tooltip`).
+    public Action? Tip;
+
     public void End()
     {
+        Tip?.Invoke();
+        Tip = null;
         if (preview is var (pg, pp)) GearPreview(pg, pp);
         preview = null;
         Sb.End(); (last, blockers) = (blockers, last);

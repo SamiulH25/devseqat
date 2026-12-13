@@ -5,95 +5,78 @@ namespace Ironfield;
 /// Always-available town life: Practice Yard / Arena tab & Crowns & Bones Tavern Dice (docs/pre-demo/LIVING_WORLD.md LW4).
 partial class MapScreen
 {
+    int arenaPick, sparWith = -1;
+
+    /// The yard: the two who will fight stand in it, the bouts are four pictured choices over them, and your household
+    /// waits below to spar.
     void ArenaTab(Settlement s, Rectangle body)
     {
-        int leftW = (int)(body.Width * 0.54f);
-        var left = new Rectangle(body.X, body.Y, leftW, body.Height);
-        var right = new Rectangle(left.Right + ui.U(12), body.Y, body.Width - leftW - ui.U(12), body.Height);
-
-        bool paidReady = C.ArenaPaidReady(s);
         var yard = ArenaDef.Of(Factions.PeopleOf(s.Culture));
-        int y = Heading(left.X, left.Y, left.Width, yard.Name, paidReady ? "PURSES OPEN TODAY" : "PAID BOUTS TOMORROW");
-        int bw = ui.U(76), bh = ui.U(24), ch = ui.U(66);
-
-        void BoutCard(string title, string desc, string mode, string icon, bool paid, Color edge)
+        int purse = (int)MathF.Round(Campaign.PitBrawlPurseBase + s.Prosperity * 0.75f);
+        var bouts = new (string Name, string Mode, string Icon, bool Paid, int Purse, string Tip)[]
         {
-            if (y + ch > left.Bottom) return;
-            string? cant = C.CannotEnterArena(s, paid);
-            bool ok = cant == null;
-            var r = new Rectangle(left.X, y, left.Width, ch - ui.U(6));
-            Card(r, ok ? edge : Style.Dim * 0.6f, ok);
-            ui.Icon(icon, r.X + ui.U(10), r.Y + ui.U(12), ok ? edge : Style.Dim, 2);
-            int tx = r.X + ui.U(34), tw = r.Width - bw * 2 - ui.U(56);
-            ui.TextFit(title, tx, r.Y + ui.U(8), tw - ui.U(54), ok ? Kit.Parchment : Style.Dim, 2);
-            string tag = !paid ? "FREE" : ok ? "OPEN" : "TOMORROW";
-            ui.Chip(r.X + tx - r.X + tw - ui.U(52), r.Y + ui.U(9), tag, !paid ? Style.Ok : ok ? Kit.Gilt : Style.Dim);
-            ui.TextFit(desc, tx, r.Y + ui.U(32), tw, ok ? Style.Text * 0.85f : Style.Dim * 0.75f, 1);
+            ("PIT BRAWL", "brawl", "sword", true, purse, "ONE AGAINST THREE. BLUNTED STEEL."),
+            (yard.Bout, "signature", yard.Mounted ? "horse" : "shield", true, 35, yard.Rules),
+            ("ARCHERY", "archery", "arrow", true, 0, "BLUNTED ARROWS. TRAINS BOWCRAFT."),
+            ("PRACTICE", "spar", "helm", false, 0, "FREE. ONE AGAINST ONE."),
+        };
+        arenaPick = Math.Clamp(arenaPick, 0, bouts.Length - 1);
+        var pick = bouts[arenaPick];
+        var comps = C.Companions.Where(C.Fit).Take(6).ToList();
+        if (pick.Mode != "spar" || comps.All(c => c.Id != sparWith)) sparWith = -1;
 
-            var fightBtn = new Rectangle(r.Right - bw * 2 - ui.U(12), r.Center.Y - bh / 2, bw, bh);
-            var autoBtn = new Rectangle(r.Right - bw - ui.U(6), r.Center.Y - bh / 2, bw, bh);
-            if (ui.Button(fightBtn, "FIGHT", ok, "", ok))
-            {
-                panel = PanelKind.None; speed = 0;
-                OnBattle?.Invoke(C.PrepareArenaBout(s, mode));
-            }
-            if (ui.Button(autoBtn, "AUTO", ok))
-            {
-                C.AutoResolveArena(s, mode);
-                ShowResults();
-            }
-            if (!ok && (ui.Hover(fightBtn) || ui.Hover(autoBtn))) note = cant!;
-            y += ch;
+        int cw = (body.Width - ui.U(8) * (bouts.Length - 1)) / bouts.Length;
+        for (int i = 0; i < bouts.Length; i++)
+        {
+            var b = bouts[i];
+            var card = new Rectangle(body.X + i * (cw + ui.U(8)), body.Y, cw, ui.U(72));
+            bool sel = i == arenaPick, open = C.CannotEnterArena(s, b.Paid) == null;
+            ui.VGrad(card, sel ? Kit.Mul(Kit.Gilt, 0.3f) : Color.White * (ui.Hover(card) ? 0.09f : 0.04f), sel ? Kit.Mul(Kit.Gilt, 0.08f) : Color.White * 0.015f, 1);
+            ui.Frame(card, sel ? Kit.Gilt : Color.White * 0.08f, ui.U(sel ? 4 : 1));
+            ui.Icon(b.Icon, card.Center.X - ui.U(12), card.Y + ui.U(8), open ? sel ? Kit.Gilt : Style.Text : Style.Dim, 3);
+            ui.TextFitC(b.Name, card.Center.X, card.Y + ui.U(40), cw - ui.U(8), open ? Style.Text : Style.Dim, 1);
+            if (b.Purse > 0) CoinTag(card.Center.X, card.Y + ui.U(56), b.Purse, open);
+            if (ui.Clicked(card)) arenaPick = i;
+            if (ui.Hover(card)) ui.Tooltip(card.Center.X, card.Bottom + ui.U(56), b.Name, b.Tip);
         }
 
-        int pitPurse = (int)MathF.Round(Campaign.PitBrawlPurseBase + s.Prosperity * 0.75f);
-        BoutCard("YARD PIT BRAWL (1v3)", $"BLUNTED STEEL  ·  WIN {pitPurse}C, +3 RENOWN & ARMS XP", "brawl", "sword", true, Kit.Gilt);
-        BoutCard(yard.Bout, $"{yard.Rules}  ·  WIN 35C & {yard.Skill.ToUpperInvariant()} XP", "signature", yard.Mounted ? "horse" : "shield", true, Style.Friendly);
-        BoutCard("ARCHERY BOUT", "BLUNTED ARROWS  ·  WIN BOWCRAFT XP", "archery", "arrow", true, Style.Ok);
-        BoutCard("SPAR THE YARD MASTER", "FREE 1v1 PRACTICE  ·  TEST KIT, VALOUR & ARMS XP", "spar", "shield", false, Kit.Parchment);
-
-        // Right column: Captain's Yard Form + Spar Your Household
-        int ry = Heading(right.X, right.Y, right.Width, "YOUR FORM IN THE YARD", Campaign.AuraName(C.Captain.AuraTier).ToUpperInvariant());
-        var capCard = new Rectangle(right.X, ry, right.Width, ui.U(74));
-        Card(capCard, Kit.GiltDark);
-        var face = new Rectangle(capCard.X + ui.U(8), capCard.Y + ui.U(8), ui.U(48), ui.U(56));
-        ui.Rect(face, Color.Black * 0.4f);
-        ui.Face(PortraitPainter.Of(C, C.Me), face);
-        int cx = face.Right + ui.U(10), cw = capCard.Right - cx - ui.U(8);
-        ui.TextFit($"{C.Me.Name.ToUpperInvariant()}  ·  {C.Stage}", cx, capCard.Y + ui.U(8), cw, Kit.Gilt, 1);
-        ui.TextFit($"ARMS {C.Skill("Arms"):0}  ·  RIDING {C.Skill("Riding"):0}  ·  BOWCRAFT {C.Skill("Bowcraft"):0}", cx, capCard.Y + ui.U(26), cw, Style.Text, 1);
-        ui.TextFit($"RENOWN {C.Captain.Renown:0}  ·  BLUNT WEAPONS: NO DEATHS IN THE YARD", cx, capCard.Y + ui.U(44), cw, Style.Dim, 1);
-        ry = capCard.Bottom + ui.U(12);
-
-        ry = Heading(right.X, ry, right.Width, "SPAR YOUR HOUSEHOLD", "+ARMS & +2 BOND");
-        var comps = C.Companions.Where(C.Fit).ToList();
-        if (comps.Count == 0)
+        var strip = new Rectangle(body.X, body.Bottom - ui.U(64), body.Width, ui.U(64));
+        var scene = new Rectangle(body.X, body.Y + ui.U(88), body.Width, strip.Y - ui.U(16) - body.Y - ui.U(88));
+        var you = UnitType.Captain;
+        var bow = Troops.Get("longbowmen");
+        var foot = Troops.Get(Armies.LineTroop("infantry", Math.Clamp(2 + C.Captain.Level / 3, 2, 4), Math.Max(0, s.Faction)));
+        UnitType[] men = pick.Mode switch
         {
-            var empty = new Rectangle(right.X, ry, right.Width, ui.U(58));
-            Card(empty, Style.Dim * 0.7f);
-            ui.TextFit("NO FIT COMPANIONS IN YOUR HOUSEHOLD YET.", empty.X + ui.U(10), empty.Y + ui.U(12), empty.Width - ui.U(20), Style.Text, 1);
-            ui.TextFit("HIRE WANDERERS IN TOWN TAVERNS TO SPAR & BUILD BOND.", empty.X + ui.U(10), empty.Y + ui.U(32), empty.Width - ui.U(20), Style.Dim, 1);
-            return;
+            "brawl" => new[] { you, foot, foot, foot },
+            "archery" => new[] { bow, bow },
+            _ => new[] { you, foot },
+        };
+        YardScene(scene, s, men, Style.PaletteOf(s.Faction), 0, yard.Name, C.ArenaPaidReady(s) ? "PURSES OPEN" : "PURSES TOMORROW");
+
+        for (int i = 0; i < comps.Count; i++)
+        {
+            var comp = comps[i];
+            var face = new Rectangle(strip.X + i * ui.U(56), strip.Y + ui.U(8), ui.U(48), ui.U(56));
+            ui.Rect(face, Color.Black * 0.4f);
+            ui.Face(PortraitPainter.Of(C, comp), face);
+            if (comp.Id == sparWith) ui.Frame(face, Kit.Gilt, ui.U(4));
+            if (ui.Clicked(face)) { sparWith = sparWith == comp.Id ? -1 : comp.Id; arenaPick = 3; }
+            if (ui.Hover(face)) ui.Tooltip(face.Center.X, face.Y, comp.Name.ToUpperInvariant(), $"SPAR: +ARMS, +2 BOND. BOND {comp.Bond:0}");
         }
-        int rh = ui.U(52);
-        foreach (var comp in comps)
+
+        string? cant = C.CannotEnterArena(s, pick.Paid);
+        var pay = new Rectangle(strip.Right - ui.U(240), strip.Bottom - ui.U(48), ui.U(232), ui.U(48));
+        var auto = new Rectangle(pay.X - ui.U(128), pay.Y + ui.U(8), ui.U(112), ui.U(32));
+        if (cant != null) ui.TextFitC(cant, pay.Center.X, pay.Y - ui.U(12), pay.Width, Style.Warn, 1);
+        if (ui.Button(auto, "AUTO", cant == null && sparWith < 0))
         {
-            if (ry + rh > right.Bottom) break;
-            var r = new Rectangle(right.X, ry, right.Width, rh - ui.U(6));
-            Card(r, Kit.GiltDark, true);
-            var cf = new Rectangle(r.X + ui.U(6), r.Y + ui.U(5), ui.U(32), ui.U(36));
-            ui.Rect(cf, Color.Black * 0.4f);
-            ui.Face(PortraitPainter.Of(C, comp), cf);
-            int tx = cf.Right + ui.U(8);
-            ui.TextFit(comp.Name.ToUpperInvariant(), tx, r.Y + ui.U(7), r.Width - bw - ui.U(52), Kit.Gilt, 1);
-            ui.TextFit($"{comp.Role.ToUpperInvariant()}  ·  LVL {comp.Level}  ·  BOND {comp.Bond:0}", tx, r.Y + ui.U(22), r.Width - bw - ui.U(52), Style.Dim, 1);
-            string? cant = C.CannotEnterArena(s, false);
-            if (ui.Button(new Rectangle(r.Right - bw - ui.U(8), r.Center.Y - bh / 2, bw, bh), "SPAR", cant == null))
-            {
-                panel = PanelKind.None; speed = 0;
-                OnBattle?.Invoke(C.PrepareArenaBout(s, "spar", comp.Id));
-            }
-            ry += rh;
+            C.AutoResolveArena(s, pick.Mode);
+            ShowResults();
+        }
+        if (ui.Gilded(pay, "FIGHT", "", cant == null))
+        {
+            panel = PanelKind.None; speed = 0;
+            OnBattle?.Invoke(sparWith >= 0 ? C.PrepareArenaBout(s, "spar", sparWith) : C.PrepareArenaBout(s, pick.Mode));
         }
     }
 
