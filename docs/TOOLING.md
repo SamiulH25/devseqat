@@ -111,3 +111,5 @@ Other env vars: `IRONFIELD_RES=1920x1080` (the window size, for shots at another
 
 Default save/settings location: `$XDG_CONFIG_HOME|~/.config/Ironfield/` (ApplicationData); saves in `saves/<campaign>/` (docs/SAVES.md). Set `IRONFIELD_SAVES` when running so you do not touch real saves.
 
+
+`--village [birth]` starts the village set piece with a ready-made captain (docs/SETPIECES.md); `IRONFIELD_SETPIECE_SHOTS=/dir` with it saves a frame a beat.

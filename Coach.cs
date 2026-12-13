@@ -17,7 +17,7 @@ static class Coach
     static float shownAt, doneAt = -1;
 
     /// Draw the card with its top middle at (cx, top); returns where it stands. It drops in when the lesson changes.
-    public static Rectangle Draw(Ui ui, int cx, int top, Lesson l)
+    public static Rectangle Draw(Ui ui, int cx, int top, Lesson l, Face? speaker = null, string name = "SERGEANT ALDEN")
     {
         string key = $"{l.Index}/{l.Count}/{l.Line}";
         if (key != shownKey) { shownKey = key; shownAt = Ui.Now; doneAt = -1; }
@@ -35,8 +35,8 @@ static class Coach
         ui.PlateBody(r, edge, 2, 1);
         var fb = new Rectangle(r.X + pad, r.Y + pad, fs, fs);
         ui.Rect(new Rectangle(fb.X - ui.U(2), fb.Y - ui.U(2), fs + ui.U(4), fs + ui.U(4)), Kit.GiltDark);
-        ui.FaceHead(Alden, fb);
-        ui.Text("SERGEANT ALDEN", r.X + tx, r.Y + pad, Kit.Gilt, 1);
+        ui.FaceHead(speaker ?? Alden, fb);
+        ui.Text(name, r.X + tx, r.Y + pad, Kit.Gilt, 1);
         int pw = ui.U(12), gap = ui.U(3), px = r.Right - pad - l.Count * (pw + gap) + gap;
         for (int i = 0; i < l.Count; i++)
             ui.Rect(new Rectangle(px + i * (pw + gap), r.Y + pad + ui.U(2), pw, ui.U(4)), i < l.Index || i == l.Index && l.Done ? Style.Ok : i == l.Index ? Kit.Gilt : Kit.Rivet * 0.4f);

@@ -70,6 +70,7 @@ partial class BattleScreen
                 DrawKillOverlay(tipUi);
                 BeatCaption(tipUi);
                 DrawFirstFight(tipUi);
+                DrawSetPiece(tipUi);
                 BattleTutorialRibbon(tipUi);
                 Tips.InCommand = command;
                 if (!wheelOpen && !capWheel) Tips.DrawStep(tipUi, hud.TipTop, hud.TipLeft);
@@ -1372,6 +1373,7 @@ partial class BattleScreen
         if (!hudHidden)
         {
             LessonMarks(); // a first fight's ring (BattleScreen.FirstFight.cs)
+            SetPieceMarks();
             DeployBoundary(); // the deployment line (BattleScreen.Planning.cs)
             RouteDots();
             foreach (var s in selected) PlanHook(s);

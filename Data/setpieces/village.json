@@ -1,0 +1,53 @@
+// The raid on your home village (docs/SETPIECES.md). Places are [along, across] the village in metres: +along is where the raid comes from.
+{
+  "title": "THE RAID",
+  "won": "THE VILLAGE HOLDS",
+  "hour": 18.2,
+  "seed": 3,
+  "start": [-24, 0],
+  "spots": {
+    "west": [-22, 3], "north": [-10, -8], "south": [-4, 8],
+    "lane": [2, 0], "barn": [14, -11], "raid": [34, 0], "mill": [30, 10], "grain": [-8, -12], "cutoff": [20, 12]
+  },
+  "groups": {
+    "kin":     { "team": 0, "troop": "men_at_arms", "men": 1, "at": "west", "off": [3, 2], "joined": true, "kin": true },
+    "west":    { "team": 0, "troop": "brevon_fyrd", "men": 4, "at": "west", "off": [2, 7] },
+    "north":   { "team": 0, "troop": "brevon_fyrd", "men": 4, "at": "north" },
+    "south":   { "team": 0, "troop": "brevon_fyrd", "men": 4, "at": "south" },
+    "raiders": { "team": 1, "troop": "cutthroats", "men": 9, "at": "raid" },
+    "more":    { "team": 1, "troop": "cutthroats", "men": 7, "at": "raid", "off": [0, -6] },
+    "hunters": { "team": 1, "troop": "cutthroats", "men": 4, "at": "cutoff", "off": [7, 3] },
+    "chief":   { "team": 1, "troop": "brigands", "men": 1, "at": "mill" },
+    "guard":   { "team": 1, "troop": "cutthroats", "men": 6, "at": "mill", "off": [3, 0] }
+  },
+  "beats": [
+    {
+      "task": "BRING THE NEIGHBOURS OUT",
+      "line": "That's the bell. Raiders on the east road. Get the neighbours out of their houses, I'm right behind you.",
+      "do": [ { "spawn": "kin" }, { "spawn": "west" }, { "spawn": "north" }, { "spawn": "south" } ],
+      "until": { "joined": ["west", "north", "south"] }
+    },
+    {
+      "task": "HOLD THE LANE",
+      "line": "They've set the barn alight. Hold the lane so the families can get away.",
+      "mark": "lane",
+      "do": [ { "fire": "barn" }, { "spawn": "raiders" }, { "spawn": "more", "after": 18 } ],
+      "until": { "beaten": ["raiders", "more"] }
+    },
+    {
+      "task": "THE GRAIN, OR YOUR {relation}",
+      "line": "I'm cut off by the mill! They're at the grain too. I can hold here, but not for long.",
+      "do": [ { "move": "kin", "to": "cutoff" }, { "spawn": "hunters" }, { "fire": "cutoff", "after": 25 } ],
+      "choose": [
+        { "mark": "grain", "label": "SAVE THE GRAIN", "flag": "grain", "do": [] },
+        { "mark": "cutoff", "label": "REACH {name}", "flag": "kin", "do": [ { "fire": "grain" } ] }
+      ]
+    },
+    {
+      "task": "CUT DOWN THEIR CHIEF",
+      "line": "There's their chief, by the mill. Finish this and they won't come back.",
+      "do": [ { "spawn": "guard" }, { "spawn": "chief" } ],
+      "until": { "beaten": ["chief", "guard", "hunters"] }
+    }
+  ]
+}

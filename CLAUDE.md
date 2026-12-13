@@ -9,6 +9,7 @@ Read this first. Deeper references, all kept current:
 - `docs/BACKLOG.md`: open work (read first when choosing what to build). Plans: `docs/pre-demo/` (for the demo), `docs/post-demo/` (not before the demo), `docs/archive/` (shipped).
 - `docs/STORY.md`: the storyline system and its data format.
 - `docs/FAMILY.md`: the captain's family, lords' lineage and the family tree.
+- `docs/SETPIECES.md`: story fights as data, and `--village`.
 - `README.md` player-facing rules and gotchas; `docs/CAMPAIGN.md` campaign design; `docs/DESIGN.md` art/UI language and voice.
 - `docs/UI_STYLE.md`: **strict UI rules; read before any UI change and meet every one.**
 

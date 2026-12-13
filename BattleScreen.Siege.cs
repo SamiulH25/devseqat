@@ -152,7 +152,7 @@ sealed partial class BattleScreen
     /// Each frame: stones in the air, fires and their smoke, burning shot; a place stormed catches as the fight goes through it.
     void SiegeFx(float dt)
     {
-        if (battle.Wall is not Fortress w) return;
+        var w = battle.Wall;
         for (int i = chunks.Count - 1; i >= 0; i--)
         {
             var c = chunks[i];
@@ -200,7 +200,7 @@ sealed partial class BattleScreen
             else if (fx.Next(3) == 0) Spray(p, y, 1, PaleDust, 0.3f, 0.8f, 0.16f, false, 0.2f);
         }
         // Fighting in the streets sets roofs alight, one after another.
-        if (fx.NextSingle() < dt * 0.12f && w.Buildings.Count > 0)
+        if (w != null && fx.NextSingle() < dt * 0.12f && w.Buildings.Count > 0)
         {
             var b = w.Buildings[fx.Next(w.Buildings.Count)];
             if (b.Use == LotUse.House && !b.Barricade && battle.Units.Any(u => u.Team == 0 && u.Active && u.Lift < 1 && w.Inside(u.Pos) && Vector2.DistanceSquared(u.Pos, b.Pos) < 400))

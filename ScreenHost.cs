@@ -239,6 +239,7 @@ sealed partial class ScreenHost : Game
             return;
         }
         if (Clip.On) return; // the script says what opens
+        if (SetPieceAsked is var (id, birth)) { SetPieceAsked = null; StartSetPiece(id, birth); return; }
         if (mode == Mode.Title && gpuReport == null && title.ShotsDir == null) Boot();
     }
 
@@ -408,7 +409,7 @@ sealed partial class ScreenHost : Game
         AudioEngine.Focused = IsActive || Clip.On;
         Audio?.Update(dt);
         Tips.InBattle = mode == Mode.Battle;
-        Tips.Taught = mode == Mode.Battle ? battle.InFirstFight || battle.Teaching || battle.Filming : campaign is { TutorialActive: true } || map.Arriving;
+        Tips.Taught = mode == Mode.Battle ? battle.InSetPiece || battle.InFirstFight || battle.Teaching || battle.Filming : campaign is { TutorialActive: true } || map.Arriving;
         switch (mode)
         {
             case Mode.Title:
@@ -436,6 +437,7 @@ sealed partial class ScreenHost : Game
                 break;
             default: battle.Update(dt); break;
         }
+        SetPieceShots();
         if (campaignShots != null) { shotFrames++; if (openingOnly) OpeningShots(); else CampaignShots(); }
         base.Update(gameTime);
         FrameProf.End("update");
@@ -490,7 +492,7 @@ sealed partial class ScreenHost : Game
         if (SoftCursor) IsMouseVisible = false;
         Ui.Now = Clip.On ? Clip.Now : (float)gameTime.TotalGameTime.TotalSeconds;
         if (Clip.On) Clip.DrawBegin();
-        Ui.Instant = campaignShots != null || title.ShotsDir != null || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("IRONFIELD_SHOTS")) || BattleScreen.BrollActive;
+        Ui.Instant = campaignShots != null || setPieceShots != null || title.ShotsDir != null || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("IRONFIELD_SHOTS")) || BattleScreen.BrollActive;
         Overflow.Frame(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
         Tips.InBattle = mode == Mode.Battle;
         BannerStage.Render(GraphicsDevice, Shading, MeshKit);
@@ -637,7 +639,7 @@ sealed partial class ScreenHost : Game
         CaptureBrollFrame();
         if (Portrait3D.Now?.Pending == true) return; // soldier pictures still to be made: shoot next frame
         string? name = pendingShot ?? battle.PendingShot ?? title.PendingShot;
-        string? dir = campaignShots ?? title.ShotsDir ?? Environment.GetEnvironmentVariable("IRONFIELD_SHOTS");
+        string? dir = campaignShots ?? setPieceShots ?? title.ShotsDir ?? Environment.GetEnvironmentVariable("IRONFIELD_SHOTS");
         if (name == null || string.IsNullOrEmpty(dir)) return;
         if (mode == Mode.Map && map.YardSettling) return; // the next frame has the men in it
         var gd = GraphicsDevice;

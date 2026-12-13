@@ -141,7 +141,7 @@ sealed partial class BattleScreen
     /// Tapered alpha-blended volley ribbons & glowing fire-arrow trails (at dusk, night, or during sieges).
     void DrawArrowRibbons()
     {
-        BlazeFlames();
+        BlazeFlames(); HouseFlames();
         if (quality == Quality.Low || battle.Arrows.Count == 0) return;
         bool flaming = battle.Options.Siege || battle.Weather.Hour < 6.5f || battle.Weather.Hour > 18.2f;
         var eye2 = new Vector2(eye.X, eye.Z);
@@ -216,20 +216,26 @@ sealed partial class BattleScreen
                 float r = MathF.Sqrt((i + 0.5f) / 13f) * Battle.BlazeRadius * 0.82f * (1 - burstK * 0.4f);
                 var at = f.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
                 var foot = new Vector3(at.X, battle.Terrain.Height(at) + 0.02f, at.Y);
-                float beat = realTime * (7 + h1 * 5) + h2 * MathF.Tau;
-                float tall = (0.75f + h1 * 0.8f) * (1.25f - r / Battle.BlazeRadius * 0.55f) * (0.78f + 0.22f * MathF.Sin(beat)) * left * (1 + burstK * 1.5f);
-                float wide = (0.34f + h2 * 0.2f) * (0.4f + 0.6f * left) * (1 + burstK);
-                var sway = side * (MathF.Sin(beat * 0.6f) * 0.16f);
-                void Tongue(float h, float w, Color low, Color tip)
-                {
-                    var mid = foot + Vector3.Up * (tall * h * 0.45f) + sway * 0.4f;
-                    BeamQuad(foot, mid, wide * w * 0.55f, wide * w, low, low);
-                    BeamQuad(mid, foot + Vector3.Up * (tall * h) + sway, wide * w, 0.01f, low, tip);
-                }
-                Tongue(1f, 1f, new Color(214, 58, 12) * 0.8f, new Color(150, 30, 8) * 0.35f);
-                Tongue(0.72f, 0.62f, new Color(255, 134, 24) * 0.92f, new Color(255, 100, 14) * 0.55f);
-                Tongue(0.42f, 0.34f, new Color(255, 228, 130), new Color(255, 190, 60) * 0.8f);
+                float tall = (0.75f + h1 * 0.8f) * (1.25f - r / Battle.BlazeRadius * 0.55f) * left * (1 + burstK * 1.5f);
+                FlameTongues(foot, side, tall, (0.34f + h2 * 0.2f) * (0.4f + 0.6f * left) * (1 + burstK), h1, h2);
             }
         }
+    }
+
+    /// One flame: three skins, leaning and leaping on its own beat.
+    void FlameTongues(Vector3 foot, Vector3 side, float tall, float wide, float h1, float h2)
+    {
+        float beat = realTime * (7 + h1 * 5) + h2 * MathF.Tau;
+        tall *= 0.78f + 0.22f * MathF.Sin(beat);
+        var sway = side * (MathF.Sin(beat * 0.6f) * 0.16f);
+        void Tongue(float h, float w, Color low, Color tip)
+        {
+            var mid = foot + Vector3.Up * (tall * h * 0.45f) + sway * 0.4f;
+            BeamQuad(foot, mid, wide * w * 0.55f, wide * w, low, low);
+            BeamQuad(mid, foot + Vector3.Up * (tall * h) + sway, wide * w, 0.01f, low, tip);
+        }
+        Tongue(1f, 1f, new Color(214, 58, 12) * 0.8f, new Color(150, 30, 8) * 0.35f);
+        Tongue(0.72f, 0.62f, new Color(255, 134, 24) * 0.92f, new Color(255, 100, 14) * 0.55f);
+        Tongue(0.42f, 0.34f, new Color(255, 228, 130), new Color(255, 190, 60) * 0.8f);
     }
 }

@@ -50,7 +50,7 @@ public sealed partial class Terrain
     }
 
     /// A point `u` along the village and `v` across it.
-    Vector2 VillagePoint(float u, float v) => VillageAt + villageAxis * u + new Vector2(-villageAxis.Y, villageAxis.X) * v;
+    public Vector2 VillagePoint(float u, float v) => VillageAt + villageAxis * u + new Vector2(-villageAxis.Y, villageAxis.X) * v;
 
     /// A house at p facing `yaw`, if there is room for it and its lanes.
     bool BuildHouse(Vector2 p, float yaw, Random rng, float scale = 1)

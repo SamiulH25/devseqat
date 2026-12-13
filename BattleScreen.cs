@@ -198,7 +198,7 @@ sealed partial class BattleScreen
     public void BeginCampaign(BattleSetup s, CampaignState? keep = null)
     {
         campaignBattle = s;
-        firstFight = null;
+        firstFight = null; setPiece = null;
         memory = keep;
         battleTutStep = keep is { TutorialStep: 2 } && !s.Options.Duel ? 0 : -1;
         battleTutTimer = 0;
@@ -336,7 +336,7 @@ sealed partial class BattleScreen
         lastQuickConfig = cfg;
         campaignBattle = null;
         memory = null;
-        firstFight = null;
+        firstFight = null; setPiece = null;
         battleTutStep = -1;
         deployed = null;
         var (seed, pArmy, eArmy, opts) = cfg.Build();
@@ -486,7 +486,7 @@ sealed partial class BattleScreen
     }
 
     bool Pressed(Keys k) => kb.IsKeyDown(k) && !pkb.IsKeyDown(k);
-    bool Overlay => menuOpen || helpOpen || (battle.Winner >= 0 && !pursuing && firstFight == null);
+    bool Overlay => menuOpen || helpOpen || (battle.Winner >= 0 && !pursuing && firstFight == null && setPiece == null);
     /// Tips wait while the menu, the controls or the result is up, so they never cover its buttons.
     bool TipsHeld => Overlay;
     bool LmbPressed => ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released;
@@ -680,6 +680,7 @@ sealed partial class BattleScreen
         }
         FieldLife(dt * scale);
         FirstFightFrame(dt);
+        SetPieceFrame(dt);
         soundscapeAcc += dt;
         if (soundscapeAcc >= 0.1f || battle.Winner >= 0) { soundscapeAcc = 0; Soundscape(); }
         blend = PlanningFrame(dt) ?? Math.Clamp(blend + (command ? dt : -dt) / BlendTime, 0, 1); // the drop onto the captain runs its own time
@@ -926,6 +927,7 @@ sealed partial class BattleScreen
             case MenuItem.BattleSetup: menuOpen = false; OnQuickSetup?.Invoke(lastQuickConfig); break;
             case MenuItem.Quit: Exit(); break;
             case MenuItem.Withdraw when firstFight != null: LeaveFirstFight(false); break;
+            case MenuItem.Withdraw when setPiece != null: LeaveSetPiece(); break;
             case MenuItem.Withdraw: battle.Withdraw(); menuOpen = false; break;
             case MenuItem.Settings: host.OpenSettings(); break;
             case MenuItem.Continue: FinishCampaignBattle(); break;

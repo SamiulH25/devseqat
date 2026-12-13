@@ -204,6 +204,9 @@ if (args.Contains("--selftest"))
 }
 
 Ironfield.CrashLog.Install();
+// --village [birth]: straight into the raid on your home village with a ready-made captain (docs/SETPIECES.md).
+if (args.Contains("--village"))
+    Ironfield.ScreenHost.SetPieceAsked = ("village", args.SkipWhile(a => a != "--village").Skip(1).FirstOrDefault() ?? "yeoman");
 Ironfield.Clip.SizeWindow();
 using var game = new Ironfield.ScreenHost();
 game.Run();

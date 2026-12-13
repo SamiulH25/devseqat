@@ -640,7 +640,7 @@ public sealed partial class Terrain
     }
 
     /// True if a solid obstacle comes within `within` of p (measured from its edge).
-    bool Blocked(Vector2 p, float within)
+    public bool Blocked(Vector2 p, float within)
     {
         int bx = (int)((p.X + Half) / Cell), bz = (int)((p.Y + Half) / Cell);
         for (int z = bz - 1; z <= bz + 1; z++)
