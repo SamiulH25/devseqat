@@ -17,6 +17,10 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 
 ## Owner's notes
 
+- **`SaveMidRun` fails** (2026-12-12): its autopilot (seed 2203) ends day 200 with no named man alive or fallen. Naming is
+  very rare under auto-resolve; the test was left unchanged.
+- **Bandit strength** (2026-12-12): higher-tier bands are probably easier since the common lines stop at III; not measured.
+
 - **Gunshot morale** (2026-12-12, Qadir otherwise done): a gonne's shot must damage the morale of men near its target. Built 2026-12-12 (`Battle.Thunder`).
 
 ## Plans still open
