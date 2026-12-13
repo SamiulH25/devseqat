@@ -81,8 +81,8 @@ partial class MapScreen
         ui.Shield(new Rectangle(c.Right - sw, c.Y, sw, sh), foeSide);
         ui.Text("YOUR COMPANY", c.X + sw + ui.U(8), c.Y + ui.U(4), Kit.Gilt, 2);
         string en = rep.Enemy.ToUpperInvariant();
-        if (en.Length > 20) en = en[..20];
-        ui.TextR(en, c.Right - sw - ui.U(8), c.Y + ui.U(4), foeSide.Ui, 2);
+        // A long name takes the small size rather than losing its end.
+        ui.TextR(en, c.Right - sw - ui.U(8), c.Y + ui.U(4), foeSide.Ui, ui.TW(en, 2) <= c.Width / 2 - sw - ui.U(12) ? 2 : 1);
         var mine = rep.Companies.Where(x => x.Team == 0).ToList();
         var theirs = rep.Companies.Where(x => x.Team == 1).ToList();
         ui.Text($"{mine.Sum(x => x.MenBefore)} MEN", c.X + sw + ui.U(8), c.Y + ui.U(22), Style.Dim, 1);

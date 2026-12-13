@@ -3,31 +3,21 @@
 From 1280x720 shots of the title, creator, campaign, town and battle screens. Not covered: the settings screen (read from
 code only), save/load, the fair and auction, legends, hover and disabled states. Delete a row when it is fixed.
 
-## Broken (fix first)
+## Left over
 
-| Where | Problem | Rule |
+| Where | Problem | Rules |
 |---|---|---|
-| Results, encounter, map | "NORTHGATE BANDIT CAM", next-step toast "SEE A..", pinned quest ".." | 2.8 |
-| Battle cards | "ARBALES. I", "ARBALE. II" | 2.8 |
-| Battle result | One history line leaves its box (`overflow.txt`) | 2.8 |
-
-## Screens that need a redesign
-
-| Screen | Problem | Rules |
-|---|---|---|
-| Household, legend | Text on a blank panel | 1.1, 1.2, 2.6 |
-| Upgrade (top of line) | One card in an empty half screen | 2.6 |
-| Tavern | Six boxed options and quoted paragraphs around a small painting | 1.2, 2.1, 2.2 |
-| Creator | Four columns; paragraphs on every step; seven tabs | 1.2, 2.2, 5.5 |
-| Controls overlay, settings | Walls of text; a sentence under each settings page | 1.2 (needs an exception or a redesign) |
+| Battle cards | Long troop names are cut to keep the numeral ("ARBALES.. I") | 2.8 |
+| Battle result | One history line is cut at the edge | 2.8 |
+| Creator | Four columns; seven tabs; story and ledger text | 2.2, 5.5 |
 
 ## Across many screens
 
-- **Explanatory sentences** (1.2): household and legend footers (`MapScreen.Realm.cs:134`), inventory (`MapScreen.Inventory.cs:103,115,151`),
-  fair (`MapScreen.Fair.cs:14,21,25`), settings (`SettingsScreen.Rows.cs:11-15`), town street blurb under the name, summons and
+- **Explanatory sentences** (1.2): inventory (`MapScreen.Inventory.cs:103,115,151`),
+  fair (`MapScreen.Fair.cs:14,21,25`), town street blurb under the name, summons and
   rank popups, encounter hints.
 - **Too many tabs** (5.5): book bar 9, lords 9, captain 6, creator 7.
-- **Primary button** (2.3): no `Gilded` bottom right on kit, company board, lords, siege; encounter's ATTACK is centre.
+- **Primary button** (2.3): no `Gilded` bottom right on kit, company board, lords; encounter's ATTACK is centre.
 - **4 px grid** (2.4): widespread. `UiKit.cs` has 158 of 205 `ui.U(n)` values off grid and `MapScreen.Hud.cs` 147 of 244, so fixing the
   toolkit comes before fixing screens. Street painting files are art, not layout: the rule should say so.
 - **Parchment cards** (5.4): contract board and its sheet, event popup, loading "word of counsel", the oath.
@@ -35,10 +25,9 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 
 ## Already close
 
-Market and armourer (rebuilt 2026-12-13 as a stall), fief and garrison, arena, company board, sparse town tabs (painted scenes, 2026-12-13), lords (portraits), own order (rebuilt), siege engines, title, recruit, muster, for hire, elites, order chapter, orders, atlas, food, encounter, talk, order wheel.
+Market and armourer (rebuilt 2026-12-13 as a stall), fief and garrison, arena, company board, sparse town tabs (painted scenes, 2026-12-13), lords (portraits), own order (rebuilt), siege engines, tavern (the common room), household, legend (hung banners), upgrade at the top of a line (yard), creator lists, settings, controls, title, recruit, muster, for hire, elites, order chapter, orders, atlas, food, encounter, talk, order wheel.
 
 ## Suggested order
 
-1. Truncation bugs.
-2. Toolkit: the 4 px grid.
-3. Sentences into tooltips, everywhere.
+1. Toolkit: the 4 px grid.
+2. Sentences into tooltips, everywhere.

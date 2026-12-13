@@ -597,12 +597,12 @@ partial class MapScreen
         var key = (C.S.Hours, C.S.Gold, C.Player.Men, C.Player.Wounded, C.S.Contracts.Count, C.Captain.Renown, C.Captain.Contract);
         if (nextChipText == "" || key != nextChipKey) { nextChipKey = key; nextChipText = "NEXT: " + C.NextStep().Text.ToUpperInvariant(); }
         string t = nextChipText;
-        // One line, sitting on the quest card: the two read as one tracker.
-        var lines = new List<string> { ui.Fit(t, ui.U(246)) };
-        var r = new Rectangle(ui.U(10), questTop - ui.U(22), ui.U(270), ui.U(23));
+        // Sitting on the quest card: the two read as one tracker, and a long step takes a second line.
+        var lines = ui.Wrap(t, ui.U(246)).Take(3).ToList();
+        int high = ui.U(11 + 12 * lines.Count);
+        var r = new Rectangle(ui.U(10), questTop - high + ui.U(1), ui.U(270), high);
         nextRect = r;
         ui.Panel(r);
-        if (ui.Hover(r) && lines[0] != t) note = t;
         ui.Icon("star", r.X + ui.U(6), r.Y + ui.U(7), Kit.Gilt, 1);
         for (int i = 0; i < lines.Count; i++) ui.Text(lines[i], r.X + ui.U(18), r.Y + ui.U(6 + 13 * i), Style.Accent, 1);
     }

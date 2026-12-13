@@ -89,8 +89,7 @@ sealed partial class SettingsScreen
         var main = new Rectangle(side.Right + ui.U(20), r.Y + ui.U(10), r.Right - side.Right - ui.U(32), r.Height - ui.U(20));
         var info = Pages.First(p => p.Page == tab);
         ui.Text(info.Name, main.X, main.Y + ui.U(14), Style.Text, 3);
-        ui.TextFit(info.About, main.X, main.Y + ui.U(42), main.Width, Style.Dim, 1);
-        var list = new Rectangle(main.X, main.Y + ui.U(60), main.Width, main.Height - ui.U(142));
+        var list = new Rectangle(main.X, main.Y + ui.U(48), main.Width, main.Height - ui.U(130));
         DrawRows(list, Rows(tab));
 
         var foot = new Rectangle(main.X, list.Bottom + ui.U(8), main.Width, ui.U(30));
