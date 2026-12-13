@@ -31,6 +31,11 @@ sealed partial class BattleScreen
         if (battle.Arrows.Count == 0 && seenLanding.Count > 0) seenLanding.Clear();
         foreach (var a in battle.Arrows)
         {
+            if (a.Powder) // a ball leaves nothing standing; it kicks up where it lands
+            {
+                if (a.Stuck >= 0 && quality != Quality.Low && seenLanding.Add(a)) Puff(new Vector2(a.Pos.X, a.Pos.Z));
+                continue;
+            }
             if (a.Stuck < 0 || a.Kind == Grip.Sling || !seenLanding.Add(a)) continue;
             if (Battle.Throws(a.Shooter, "burns") || Battle.Throws(a.Shooter, "snares")) continue; // a pot breaks, a net lies flat
             var dir = a.Vel.LengthSquared() > 1e-4f ? Vector3.Normalize(a.Vel) : Vector3.Down;
@@ -45,7 +50,7 @@ sealed partial class BattleScreen
             }
             if (quality != Quality.Low) Puff(new Vector2(a.Pos.X, a.Pos.Z));
         }
-        if (seenLanding.Count > 4000) seenLanding.RemoveWhere(p => p.Stuck < 0 || !battle.Arrows.Contains(p));
+        if (seenLanding.Count > 4000) seenLanding.RemoveWhere(p => !battle.Arrows.Contains(p));
     }
 
     /// An arrow that comes down stands at least 55 degrees from the ground, leaning the way it flew.
@@ -83,7 +88,7 @@ sealed partial class BattleScreen
         float near2 = SpriteNear * SpriteNear;
         foreach (var a in battle.Arrows)
         {
-            if (a.Kind == Grip.Sling || a.Stuck >= 0 || Vector2.DistanceSquared(new Vector2(a.Pos.X, a.Pos.Z), eye2) > near2) continue;
+            if (a.Powder || a.Kind == Grip.Sling || a.Stuck >= 0 || Vector2.DistanceSquared(new Vector2(a.Pos.X, a.Pos.Z), eye2) > near2) continue;
             if (IsFirstPerson && a.Shooter.IsPlayer && Vector3.Distance(a.Pos, eye) < 4) continue; // your own shaft leaving the bow: a blur past the eye, not a beam
             var dir = a.Vel.LengthSquared() > 1e-4f ? Vector3.Normalize(a.Vel) : Vector3.Down;
             var (part, len, thick) = MissileLook(a.Kind);
@@ -109,6 +114,11 @@ sealed partial class BattleScreen
         foreach (var a in battle.Arrows)
         {
             var dir = a.Vel.LengthSquared() > 0 ? Vector3.Normalize(a.Vel) : Vector3.Down;
+            if (a.Powder)
+            {
+                if (a.Stuck < 0) { Line(a.Pos, a.Pos - dir * 0.5f, TracerHead); Line(a.Pos - dir * 0.5f, a.Pos - dir * 2.6f, TracerTail); } // a hot streak
+                continue;
+            }
             if (a.Kind == Grip.Sling)
             {
                 if (a.Stuck < 0) Line(a.Pos, a.Pos - dir * 0.12f, StoneColor); // a stone: a dark speck, gone once it lands

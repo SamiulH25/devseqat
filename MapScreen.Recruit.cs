@@ -8,6 +8,7 @@ namespace Ironfield;
 sealed partial class MapScreen
 {
     CampStage? yardStage;
+    CampStage? menStage, beastStage;
     readonly List<Unit> yardMen = new();
     /// Where the yard was last drawn, and what stands in it: the figures are rendered before the next frame's sprites.
     Rectangle yardRect;
@@ -15,7 +16,7 @@ sealed partial class MapScreen
     bool yardShown;
     /// What the texture now holds, against what was asked for: shots wait until they agree.
     string yardHas = "", yardAsked = "";
-    public bool YardSettling => panel == PanelKind.Settlement && yardAsked != "" && tab is "RECRUIT" or "ESQUIRES" or "MUSTER" or "MERCENARIES" && yardHas != yardAsked;
+    public bool YardSettling => panel == PanelKind.Settlement && yardAsked != "" && tab is "RECRUIT" or "BEAST" or "ESQUIRES" or "MUSTER" or "MERCENARIES" && yardHas != yardAsked;
     long yardTick, cheerUntil;
     EventArt? yardArt;
     Texture2D? yardTex;
@@ -34,7 +35,10 @@ sealed partial class MapScreen
     {
         if (!yardShown || yardRect.Width < 16) return;
         yardShown = false;
-        yardStage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality, new Vector3(0, 1.9f, 9f), new Vector3(0, 1.05f, 0), 0.36f);
+        bool big = yardWant.Men.Any(t => t.Mount is { Deck: > 0 }); // a Great Beast stands further off
+        ref var stage = ref big ? ref beastStage : ref menStage;
+        yardStage = stage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality,
+            big ? new Vector3(0, 3.6f, 19f) : new Vector3(0, 1.9f, 9f), new Vector3(0, big ? 2.6f : 1.05f, 0), 0.36f);
         long now = Environment.TickCount64;
         float dt = yardTick == 0 ? 0 : Math.Min(0.1f, (now - yardTick) / 1000f);
         yardTick = now;
@@ -175,15 +179,24 @@ sealed partial class MapScreen
     void NoblesTab(Settlement s, Rectangle body)
     {
         int bw = (body.Width - ui.U(8)) / 2;
-        bool allRide = Campaign.NobleTroop(s.Culture, false) == Campaign.NobleTroop(s.Culture, true); // Brevon: one choice, not two the same
-        foreach (bool mounted in allRide ? new[] { true } : new[] { false, true })
+        bool allRide = Campaign.NobleTroop(s.Culture, false) == Campaign.NobleTroop(s.Culture, true);
+        bool singleMounted = allRide && Troops.Get(Campaign.NobleTroop(s.Culture, false)).Mount != null;
+        foreach (bool mounted in allRide ? new[] { singleMounted } : new[] { false, true })
             if (ui.Button(new Rectangle(body.X + (mounted && !allRide ? bw + ui.U(8) : 0), body.Y, allRide ? body.Width : bw, ui.U(24)), $"{(mounted ? "MOUNTED" : "ON FOOT")}: {Troops.Get(Campaign.NobleTroop(s.Culture, mounted)).Name.ToUpperInvariant()}", true, "", nobleMounted == mounted || allRide))
                 nobleMounted = mounted;
-        bool horse = nobleMounted || allRide;
-        TroopOffer(s, new Rectangle(body.X, body.Y + ui.U(30), body.Width, body.Height - ui.U(30)), Troops.Get(Campaign.NobleTroop(s.Culture, horse)), Style.PaletteOf(s.Faction), "NOBLE",
-            s.Nobles, n => C.NobleCost(s, horse, n), new[] { "ONLY THE NOBLE LINES: KNIGHTS AND ORDERS", "NO DRILL MAKES COMMON MEN NOBLE" },
+        bool horse = allRide ? singleMounted : nobleMounted;
+        var recruit = Troops.Get(Campaign.NobleTroop(s.Culture, horse));
+        string line = Weapons.Of(recruit.Look.Weapon).Has("powder") ? "POWDER CADET TO PROVOST TO PROOFMASTER" : "ONLY THE NOBLE LINES: KNIGHTS AND ORDERS";
+        TroopOffer(s, new Rectangle(body.X, body.Y + ui.U(30), body.Width, body.Height - ui.U(30)), recruit, Style.PaletteOf(s.Faction), "NOBLE",
+            s.Nobles, n => C.NobleCost(s, horse, n), new[] { line, "NO DRILL MAKES COMMON MEN NOBLE" },
             C.CannotRecruitNobles(s), n => C.RecruitNobles(s, horse, n), $"noble{s.Id}{horse}");
     }
+
+    /// The Great Beast (Campaign/GreatBeast.cs): a Qadir town sells one, crew and all.
+    void BeastTab(Settlement s, Rectangle body) =>
+        TroopOffer(s, body, Troops.Get(Campaign.GreatBeast), Style.PaletteOf(s.Faction), "RARE", C.BeastReady(s) ? 1 : 0, n => n * Campaign.BeastPrice,
+            new[] { "SOLD ONLY IN QADIR'S TOWNS", $"ANOTHER IS BROKEN IN AFTER {Campaign.BeastDays} DAYS" },
+            null, _ => C.BuyGreatBeast(s), $"beast{s.Id}");
 
     /// Companies for hire: pick a banner on the left and look its men over in the yard.
     void MercenariesTab(Settlement s, Rectangle body)

@@ -84,7 +84,7 @@ sealed partial class TitleScreen
     public void Draw()
     {
         if (titleShots != null && shotFrames is >= 24 and <= 36) { DrawLoading("SHAPING THE LAND AND ITS REALMS"); TitleShot(); return; }
-        if (MakerPlaying) { BeginPicture(); DrawMaker(); ui.End(); if (titleShots != null) TitleShot(); return; }
+        if (MakerPlaying) { var gd = host.GraphicsDevice; gd.Clear(Kit.Night); ui.Begin(gd.Viewport, ms.Position, click); click = false; DrawMaker(); ui.End(); if (titleShots != null) TitleShot(); return; }
         creator.Prepare(lastDt); // the living captain, drawn to its texture before the frame's sprites begin
         BeginPicture();
         var save = Saves.Latest()?.Meta;

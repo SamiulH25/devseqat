@@ -199,4 +199,73 @@ public static partial class SelfTest
             Check(closest < 1.2f, $"the arrow passes the mark ({(mounted ? "mounted" : "on foot")}: {closest:0.00} m)");
         }
     }
+
+    /// Mounted archery and spear/lance work keep horse turning (Steer) and mouse aim (Facing) independent,
+    /// and only function within a limited saddle arc so the rider cannot spin 360° on horseback.
+    static void MountedArcheryAndSpearArc()
+    {
+        // 1. Mounted archery: shoots within [-MountBowLeft, +MountBowRight], refuses to draw/loose outside, and mouse look never turns the horse.
+        var bow = Battle.Empty(32, new BattleOptions { PlayerType = Troops.Get("poachers") });
+        var pb = bow.Player;
+        pb.Horse = Mount.Courser; pb.HorseHp = Mount.Courser.Hp;
+        pb.Pos = Vector2.Zero;
+        float h0 = pb.Heading = MathHelper.PiOver2;
+
+        // Aiming straight behind the horse (180° off): horse stays put, torso clamps, cannot draw or loose.
+        float behind = MathHelper.WrapAngle(h0 + MathF.PI);
+        for (int i = 0; i < 65; i++) { bow.Input = new PlayerInput { Facing = behind, Attack = i < 55 }; bow.Update(1 / 60f); }
+        Check(MathF.Abs(MathHelper.WrapAngle(pb.Heading - h0)) < 1e-4f, "mounted bow mouse look never turns the horse");
+        Check(!bow.PlayerInMountedArc, "aiming behind the horse is outside the bow firing arc");
+        Check(bow.Arrows.Count == 0, "mounted archer cannot loose behind the horse");
+        float bowRel = MathHelper.WrapAngle(pb.Facing - pb.Heading);
+        Check(bowRel >= -Battle.MountBowLeft - 1e-3f && bowRel <= Battle.MountBowRight + 1e-3f, $"bow rider facing stays inside saddle arc ({bowRel:0.00} rad)");
+
+        // Aiming left across the bow-arm side (-90°): inside [-110°, +75°], shoots cleanly while horse turns independently with Steer.
+        float leftAim = MathHelper.WrapAngle(h0 - 1.5f);
+        bow.Reined = 0;
+        for (int i = 0; i < 65; i++) { bow.Input = new PlayerInput { Facing = leftAim, Steer = i < 15 ? 0.5f : 0f, Attack = i < 55 }; bow.Update(1 / 60f); }
+        Check(bow.Reined > 0.05f && MathHelper.WrapAngle(pb.Heading - h0) > 0.05f, "horse turns independently under A/D steer while aiming bow");
+        Check(bow.Arrows.Count == 1, "mounted archer looses cleanly inside the left firing arc");
+
+        // Drawing inside the arc then swinging out of arc eases draw down and refuses to loose.
+        int arrowsBefore = bow.Arrows.Count;
+        float hNow = pb.Heading;
+        for (int i = 0; i < 45; i++) { bow.Input = new PlayerInput { Facing = hNow, Attack = true }; bow.Update(1 / 60f); }
+        Check(pb.Charging && pb.Charge > 0.4f, "bow draws normally while inside the arc");
+        float farRight = MathHelper.WrapAngle(hNow + Battle.MountBowRight + 0.5f);
+        for (int i = 0; i < 5; i++) { bow.Input = new PlayerInput { Facing = farRight, Attack = i < 2 }; bow.Update(1 / 60f); }
+        Check(bow.Arrows.Count == arrowsBefore, "releasing outside the bow arc lets down instead of firing sideways/back");
+
+        // 2. Mounted spear/lance: thrusts within [-MountSpearLeft, +MountSpearRight], refuses outside, and horse turns independently.
+        var sp = Battle.Empty(33);
+        var ps = sp.Player;
+        ps.Type = ps.Type.Clone();
+        ps.Type.Look = ps.Type.Look with { Weapon = "lance" };
+        ps.Type.ThrustOnly = true;
+        ps.Horse = Mount.Warhorse; ps.HorseHp = Mount.Warhorse.Hp;
+        ps.Pos = Vector2.Zero;
+        float sh0 = ps.Heading = MathHelper.PiOver2;
+
+        // Aiming behind the horse (180° off): cannot charge or thrust, facing stays clamped to spear arc, horse heading unchanged.
+        float spBehind = MathHelper.WrapAngle(sh0 + MathF.PI);
+        for (int i = 0; i < 30; i++) { sp.Input = new PlayerInput { Facing = spBehind, Attack = i < 20 }; sp.Update(1 / 60f); }
+        Check(MathF.Abs(MathHelper.WrapAngle(ps.Heading - sh0)) < 1e-4f, "mounted spear mouse look never turns the horse");
+        Check(!sp.PlayerInMountedArc, "aiming behind the horse is outside the spear arc");
+        Check(ps.Action == UnitAction.None && !ps.Charging, "mounted spear cannot thrust behind the horse");
+        float spRel = MathHelper.WrapAngle(ps.Facing - ps.Heading);
+        Check(spRel >= -Battle.MountSpearLeft - 1e-3f && spRel <= Battle.MountSpearRight + 1e-3f, $"spear rider facing stays inside spear arc ({spRel:0.00} rad)");
+
+        // Aiming forward-right (+45°): inside [-50°, +75°], thrusts cleanly while A/D steers the horse independently.
+        float spRight = MathHelper.WrapAngle(sh0 + 0.78f);
+        sp.Reined = 0;
+        bool thrusted = false;
+        for (int i = 0; i < 30; i++)
+        {
+            sp.Input = new PlayerInput { Facing = spRight, Steer = i < 10 ? -0.5f : 0f, Attack = i < 12 };
+            sp.Update(1 / 60f);
+            if (ps.Action is UnitAction.Windup or UnitAction.Active) thrusted = true;
+        }
+        Check(sp.Reined < -0.05f && MathHelper.WrapAngle(ps.Heading - sh0) < -0.05f, "horse turns independently under A/D steer during spear work");
+        Check(thrusted, "mounted spear thrusts cleanly inside its forward/right arc");
+    }
 }

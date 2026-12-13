@@ -26,8 +26,8 @@ sealed partial class Hud
 
     public static readonly Dictionary<Cmd, (string Label, Act? Key)> Orders = new()
     {
-        [Cmd.Charge] = ("FULL CHARGE", Act.FullCharge), [Cmd.Engage] = ("ENGAGE", Act.Charge), [Cmd.AttackMove] = ("ATTACK MOVE", null), [Cmd.Advance] = ("ADVANCE", Act.Advance),
-        [Cmd.FormHere] = ("FORM ON ME", Act.FormHere), [Cmd.Spacing] = ("SPACING", Act.Spacing), [Cmd.FallBack] = ("FALL BACK", Act.FallBack),
+        [Cmd.Charge] = ("FULL CHARGE", Act.FullCharge), [Cmd.Engage] = ("ENGAGE", Act.Charge), [Cmd.AttackMove] = ("ATTACK MOVE", null), [Cmd.Advance] = ("ADVANCE 15 M", Act.Advance),
+        [Cmd.FormHere] = ("FORM ON ME", Act.FormHere), [Cmd.Spacing] = ("SPACING", Act.Spacing), [Cmd.FallBack] = ("FALL BACK 20 M", Act.FallBack),
         [Cmd.FireAtWill] = ("FIRE / HOLD", Act.FireAtWill), [Cmd.Hold] = ("HOLD", Act.HoldPosition), [Cmd.Follow] = ("FOLLOW ME", Act.Follow),
         [Cmd.Formation] = ("FORMATION", Act.Formation), [Cmd.Merge] = ("FOLD IN", Act.Merge), [Cmd.Relieve] = ("RELIEVE", Act.Relieve),
         [Cmd.Split] = ("SPLIT", Act.SplitCompany), [Cmd.Rule] = ("STANDING", Act.StandingOrder), [Cmd.Skirmish] = ("SKIRMISH", Act.Skirmish),
@@ -51,6 +51,8 @@ sealed partial class Hud
     public int SpeedIdx = 1;
     public bool CapWheelOpen;
     public bool Command, FieldCommand, InfoMode, Paused, MenuOpen, HelpOpen, WheelOpen, ShowResult, Pursuing, InCampaign, Deploying, AttackMoveMode;
+    /// A tip is up and answers Enter first: nothing else on screen may advertise Enter (BattleScreen.SyncHud).
+    public bool TipOwnsEnter;
     public float VictorySince;
     public string? CombatPrompt;
     public float CombatPromptAt = -99;
@@ -95,6 +97,8 @@ sealed partial class Hud
     const int MiniGrid = 75;
     readonly byte[] miniGrid = new byte[MiniGrid * MiniGrid];
     readonly List<EffectDef> cardEffects = new();
+    /// What each company you lead answers to this frame (`CompanyKeys.Resolve`): the badges read it, never a card's place on screen.
+    readonly Dictionary<Squad, Bind?> keyOf = new();
     List<Squad> Mine
     {
         get { mineCache.Clear(); foreach (var s in B.Commanded) mineCache.Add(s); return mineCache; }
@@ -106,10 +110,13 @@ sealed partial class Hud
     {
         W = vp.Width;
         H = vp.Height;
-        float baseUi = Settings.UiFor(W, H);
-        float maxFit = MathF.Max(0.75f, MathF.Min(W / 1280f, H / 720f) * 0.95f);
-        Ui = Math.Clamp(MathF.Floor(MathF.Min(baseUi * 0.875f, maxFit) * 8f + 0.5f) / 8f, 0.75f, 2.25f);
+        Ui = Settings.HudUi(W, H);
+        TextUi = Settings.HudTextUi(W, H);
         cards.Clear(); buttons.Clear(); menu.Clear(); speedBtns.Clear(); armChips.Clear();
+        var roster = Mine;
+        var rosterKeys = CompanyKeys.Resolve(roster);
+        keyOf.Clear();
+        for (int i = 0; i < roster.Count; i++) keyOf[roster[i]] = rosterKeys[i];
         pauseBtn = modeBtn = captainBtn = topBar = deck = selectedCard = compactBar = Rectangle.Empty;
         cardBtns.Clear();
         hiddenCards = 0;
@@ -198,6 +205,35 @@ sealed partial class Hud
         font.DrawHud(sb, s, new Vector2(x, y), c, scale, Ui);
     }
     int TW(string s, int scale = 2) => font.MeasureHud(Casing.Line(s), scale, Ui);
+
+    /// `s` cut to fit `width` as the HUD draws it (whole words first, then letters, ending ".."). Not `kit.Fit`: that measures in
+    /// the menus' face at the menus' scale, which is neither the face nor the size a HUD label is drawn in.
+    string Fit(string s, int width, int scale = 1)
+    {
+        if (TW(s, scale) <= width) return s;
+        string cut = s;
+        while (cut.Length > 1 && TW(cut + "..", scale) > width)
+        {
+            int sp = cut.LastIndexOf(' ');
+            cut = sp > cut.Length / 2 ? cut[..sp].TrimEnd(',', '.', ':', ' ') : cut[..^1];
+        }
+        return cut.TrimEnd() + "..";
+    }
+
+    /// The writing that has to be read mid-fight (the captain's health, who an order goes to) is drawn at `TextUi` (the size
+    /// you asked for) while the panels keep `Ui`, so a larger setting shows even where the panels cannot grow.
+    public float TextUi = 1;
+    int TWE(string s) => font.MeasureHud(Casing.Line(s), 1, TextUi);
+    void TextE(string s, float x, float y, Color c)
+    {
+        s = Casing.Line(s);
+        Overflow.Text(s, x, y, TWE(s));
+        font.DrawHud(sb, s, new Vector2(x, y), c, 1, TextUi);
+    }
+    void TextER(string s, float rx, float y, Color c) => TextE(s, rx - TWE(s), y, c);
+    /// The top to give essential writing so its capitals sit in the middle of a box (the body face's capitals are about 7 x `TextUi`
+    /// tall and start a little below the pen).
+    float TextMid(float boxY, float boxH) => boxY + boxH / 2f - TextUi * 3.5f;
     void TextC(string s, float cx, float y, Color c, int scale = 2) => Text(s, cx - TW(s, scale) / 2f, y, c, scale);
     void TextR(string s, float rx, float y, Color c, int scale = 2) => Text(s, rx - TW(s, scale), y, c, scale);
 
@@ -363,10 +399,15 @@ sealed partial class Hud
 
     Heraldry CompanyArms(Squad s) => B.ArmsOf(s);
 
+    /// Where your goals start and end (they are drawn in the command view and in deployment): the header, the goals and a tip
+    /// stand one under the other, each by the measured bottom of the one above.
+    int GoalsTop => Deploying ? PlanningBottom : Paused ? PauseBox.Bottom + U(6) : U(60) + SiegeDrop + Drop;
+    int GoalsBottom => (Command || Deploying) && B.Goals.Count > 0 ? GoalsTop + B.Goals.Count * U(11) + U(3) : 0;
+
     /// Your personal goals for this battle (P6), under the balance bar: open in white, met in gold, lost struck grey.
     void GoalLines()
     {
-        int y = Deploying ? PlanningBottom : Paused ? PauseBox.Bottom + U(6) : U(60) + SiegeDrop + Drop;
+        int y = GoalsTop;
         foreach (var g in B.Goals)
         {
             int st = B.GoalState(g);
@@ -451,7 +492,7 @@ sealed partial class Hud
         var holy = new Color(255, 230, 150);
         Rect(r, ready ? Kit.Mul(holy, 0.3f) : Color.Black * 0.5f);
         Frame(r, ready ? holy : Color.White * 0.15f, U(1));
-        Text(kit.Fit(Ctl.Name(Act.Relic) == "BACKSPACE" ? "BKSP" : Ctl.Name(Act.Relic), r.Width - U(32)), r.X + U(4), r.Y + U(3), ready ? Gold : Dim, 1);
+        Text(Fit(Ctl.Name(Act.Relic) == "BACKSPACE" ? "BKSP" : Ctl.Name(Act.Relic), r.Width - U(32)), r.X + U(4), r.Y + U(3), ready ? Gold : Dim, 1);
         Text("RELIC", r.X + U(4), r.Y + U(12), ready ? Color.White : Dim, 1);
         TextR(ready ? "+30" : "SPENT", r.Right - U(4), r.Y + U(3), ready ? holy : Dim, 1);
     }
@@ -465,7 +506,7 @@ sealed partial class Hud
         var r = new Rectangle(x - U(6), y - U(20), bw + U(12), (n + 1) * bh + U(26));
         Rect(r, Color.Black * 0.6f);
         Frame(r, Style.Aura * 0.6f, U(1));
-        Text($"{kit.Fit(s.Name.ToUpperInvariant(), bw - U(118))}: CAST", x, y - U(14), Gold, 1);
+        Text($"{Fit(s.Name.ToUpperInvariant(), bw - U(118))}: CAST", x, y - U(14), Gold, 1);
         TextR($"WILL {s.Will:0}  TIDE {B.Tide:0}", x + bw, y - U(14), new Color(120, 150, 255), 1);
         for (int i = 0; i < n; i++)
         {
@@ -474,7 +515,7 @@ sealed partial class Hud
             bool pick = i == CastPick;
             var row = new Rectangle(x - U(2), y + i * bh, bw + U(4), bh - U(2));
             if (pick) Rect(row, Kit.Mul(Style.Aura, 0.35f));
-            Text(kit.Fit(a.Name.ToUpperInvariant(), bw - U(56)), x, y + i * bh + U(3), why == null ? Color.White : Dim, 1);
+            Text(Fit(a.Name.ToUpperInvariant(), bw - U(56)), x, y + i * bh + U(3), why == null ? Color.White : Dim, 1);
             bool over = why == null && B.WouldOverreach(s, i); // the Tide is short: twice the Will, and a risk (BattleTide.cs)
             string cost = why ?? (s.ByHero[i] ? "READY" : over ? $"{(a.Will + Battle.OrderedWill) * 2:0} OVERREACH" : $"{a.Will + Battle.OrderedWill:0} WILL");
             TextR(cost, x + bw, y + i * bh + U(3), why == null && !over ? Style.Aura : Warn, 1);

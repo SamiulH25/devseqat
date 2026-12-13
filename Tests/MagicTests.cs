@@ -169,7 +169,7 @@ public static partial class SelfTest
         Run(b, 0.5f);
         Check(b.HorsePrey(horse) == mages, "horse go for the enemy's mages first");
 
-        var (c, m, f) = MageScene("crimson_crones");
+        var (c, m, f) = MageScene("war_witches");
         Run(c, 30);
         Check(c.OmenRaised > 0, $"craft raises Omen ({c.OmenRaised:0.0})");
     }
@@ -596,6 +596,8 @@ public static partial class SelfTest
         var c = Campaign.New(2002);
         var towns = c.S.Settlements.Where(t => t.Kind == SettlementKind.Town).ToList();
         int reached = towns.Count(t => c.TideAt(t.Pos).Strength > 0);
+        // A new campaign gives the town nearest your start a circle wherever the wells are, so magic is met early: not judged here.
+        int welcome = towns.Where(t => !c.Refuses(t)).OrderBy(t => Microsoft.Xna.Framework.Vector2.Distance(t.Pos, c.Player.Pos)).First().Id;
         var seen = new HashSet<int>();
         for (int week = 0; week < 7; week++)
         {
@@ -604,7 +606,7 @@ public static partial class SelfTest
         }
         Console.WriteLine($"tide: {reached}/{towns.Count} towns where a well reaches; {seen.Count} offered a circle in 7 weeks");
         Check(reached > towns.Count / 4, "a good share of towns lie where a well reaches");
-        Check(seen.Count > 0 && seen.All(id => c.TideAt(towns.First(t => t.Id == id).Pos).Strength > 0 || towns.First(t => t.Id == id).Buildings.GetValueOrDefault("chapel") > 0), "only those (or a chapel town) offer circles");
+        Check(seen.Count > 0 && seen.Where(id => id != welcome).All(id => c.TideAt(towns.First(t => t.Id == id).Pos).Strength > 0 || towns.First(t => t.Id == id).Buildings.GetValueOrDefault("chapel") > 0), "only those (or a chapel town) offer circles");
     }
 
     /// The Tide (docs/archive/ARCANA.md AR3): one pool both sides draw on. A cast takes its Will from it too (half for the well's own

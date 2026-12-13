@@ -46,7 +46,7 @@ sealed partial class Puppet3D
         }
         if (!feat.Female && feat.Beard > 0 && feat.Beard < kit.BeardStyle.Length) Put(kit.BeardStyle[feat.Beard]);
 
-        if (lm.Helm.Length == 0)
+        if (lm.Helm.Length == 0 || lm.BareHead)
         {
             int cut = Math.Clamp(feat.Cut, 0, Variety.Cuts - 1);
             // Young men with a shaved head show no fringe, as their portraits do.

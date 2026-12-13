@@ -44,7 +44,7 @@ public static partial class SelfTest
     {
         Check(Troops.All.All(t => t.Tier <= Troops.MaxTier && t.Pierce is >= 0 and <= 1), $"all troops are tier <= {Troops.MaxTier} with pierce in 0..1");
         Check(Troops.All.All(t => t.UpgradesTo.Select(Troops.Get).All(n => Troops.WorseUpgrade(t, n) == null)), "no upgrade in troops.json is worse than its parent");
-        var guard = Troops.Get("iron_thanes");
+        var guard = Troops.Get("sworn_masters");
         var weaker = guard.Clone();
         (weaker.Id, weaker.Tier, weaker.Armor, weaker.Damage) = ("x", 7, guard.Armor - 4, guard.Damage + 5);
         Check(Troops.WorseUpgrade(guard, weaker) is string why && why.Contains("toughness"), "an upgrade that loses armour and gains no health is refused");

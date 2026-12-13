@@ -116,7 +116,7 @@ partial class BattleScreen
             case Cmd.ShapeLine or Cmd.ShapeWall or Cmd.ShapeSquare or Cmd.ShapeWedge or Cmd.ShapeLoose: SetShape(Hud.ShapeOf(c)!.Value); break;
             case Cmd.AttackMove:
                 if (command || fieldCommand) attackMoveMode = !attackMoveMode;
-                else Issue("advance!", s => s.Shift(enemy, 15), move: true, Cue.HornCharge, "order_advance");
+                else Issue("advance 15 m!", s => s.Shift(enemy, 15), move: true, Cue.HornCharge, "order_advance");
                 break;
             case Cmd.Follow: Issue("follow me!", s => { s.Order = Order.Follow; s.Target = null; }, move: true, Cue.Order, "order_follow"); break;
             case Cmd.Hold:
@@ -126,10 +126,10 @@ partial class BattleScreen
             {
                 var ts = Targets();
                 float pace = ts.Where(s => !s.Cavalry && s.Alive > 0).Select(s => s.MarchSpeed).DefaultIfEmpty(0).Min();
-                Issue("advance!", s => { s.Shift(enemy, 15); if (!s.Cavalry && ts.Count > 1) s.GroupPace = pace; }, move: true, Cue.HornCharge, "order_advance");
+                Issue("advance 15 m!", s => { s.Shift(enemy, 15); if (!s.Cavalry && ts.Count > 1) s.GroupPace = pace; }, move: true, Cue.HornCharge, "order_advance");
                 break;
             }
-            case Cmd.FallBack: Issue("fall back!", s => s.Shift(enemy, -20), move: true, Cue.HornRetreat, "order_fallback"); break;
+            case Cmd.FallBack: Issue("fall back 20 m!", s => s.Shift(enemy, -20), move: true, Cue.HornRetreat, "order_fallback"); break;
             case Cmd.Rule: NextRule(); break;
             case Cmd.Spacing:
             {
@@ -153,7 +153,7 @@ partial class BattleScreen
             }
             case Cmd.FireAtWill:
             {
-                var archers = Targets().Where(s => s.Units.Any(u => u.Type.Ammo > 0)).ToList();
+                var archers = Targets().Where(s => s.Units.Any(u => u.Type.Ammo > 0 || u.Type.Bowed != null)).ToList();
                 var casters = Targets().Where(Battle.CasterCompany).ToList();
                 if (casters.Count > 0)
                 {
@@ -267,7 +267,7 @@ partial class BattleScreen
         foreach (var s in members) selected.Add(s);
     }
 
-    /// Select a single division by slot/keybind (Shift adds/toggles; double-tap in command view focuses camera).
+    /// Select a single company by its key (Shift adds/toggles; double-tap in command view focuses camera).
     void SelectDivisionKey(Squad sq, int slotIdx, bool add, bool fight)
     {
         if (add)
@@ -286,9 +286,16 @@ partial class BattleScreen
         }
         if (fight)
         {
-            Prompt(selected.Count == 0 ? "ALL DIVISIONS LISTEN" : hud.ListenWord() + ": LISTEN");
+            Prompt(selected.Count == 0 ? "ALL COMPANIES LISTEN" : hud.ListenWord() + ": LISTEN");
             host.Audio?.Play(Cue.Order, 0.4f);
         }
+    }
+
+    /// A company's key was pressed: pick it, unless it has no men left to listen.
+    void PickCompany(Squad sq, int slot, bool add, bool fight)
+    {
+        if (sq.Alive <= 0) { if (fight) Prompt(battle.CompanyLabel(sq).ToUpperInvariant() + ": NO MEN LEFT"); return; }
+        SelectDivisionKey(sq, slot, add, fight);
     }
 
     void OrderKeys()
@@ -299,14 +306,15 @@ partial class BattleScreen
         bool fight = !command && !fieldCommand && !deploying;
         bool ctrl = !fieldCommand && (kb.IsKeyDown(Keys.LeftControl) || kb.IsKeyDown(Keys.RightControl));
 
-        // Deployment division hotkey rebinding capture.
+        // Deployment hotkey capture: a key that is refused (0, or one an order answers to) says why and waits for another; one
+        // another company answers to is traded between them (CompanyKeys).
         if (deploying && rebindingSquad != null)
         {
+            string Name(Squad q) => battle.CompanyLabel(q);
             if (Pressed(Keys.Escape)) { rebindingSquad = null; return; }
             if (Pressed(Keys.Back) || Pressed(Keys.Delete))
             {
-                rebindingSquad.CustomBind = null;
-                battle.Log($"{rebindingSquad.Name}: hotkey reset to slot number.");
+                battle.Log(CompanyKeys.Reset(mine, rebindingSquad, Name));
                 rebindingSquad = null;
                 return;
             }
@@ -314,10 +322,9 @@ partial class BattleScreen
             {
                 if (pkb.IsKeyDown(k)) continue;
                 if (k is Keys.LeftShift or Keys.RightShift or Keys.LeftControl or Keys.RightControl or Keys.LeftAlt or Keys.RightAlt or Keys.Enter or Keys.Tab) continue;
-                var nb = new Bind(k, null);
-                foreach (var other in mine) if (other != rebindingSquad && other.CustomBind == nb) other.CustomBind = null;
-                rebindingSquad.CustomBind = nb;
-                battle.Log($"{rebindingSquad.Name}: hotkey set to {nb}.");
+                var (done, say) = CompanyKeys.Assign(mine, rebindingSquad, k, ctl, Name);
+                battle.Log(say);
+                if (!done) return; // still listening: try another key
                 host.Audio?.Play(Cue.Order, 0.45f);
                 rebindingSquad = null;
                 return;
@@ -325,32 +332,24 @@ partial class BattleScreen
             return;
         }
 
-        // First check custom division hotkeys (e.g. F1, Z, or remapped digits).
-        var customHandled = new HashSet<Keys>();
+        // A company's key picks it: the key you gave it, else its place 1-9 (CompanyKeys); 0 picks all, and Ctrl+1-9 still manages
+        // control groups. The same list draws the badges on the cards, so what a card says is what the key does.
+        var keys = CompanyKeys.Resolve(mine);
         for (int i = 0; i < mine.Count; i++)
-        {
-            var sq = mine[i];
-            if (sq.CustomBind is not { Key: Keys ck }) continue;
-            if (!Pressed(ck)) continue;
-            customHandled.Add(ck);
-            SelectDivisionKey(sq, i + 1, queueing, fight);
-        }
-
-        // Number keys 1-9 select the single division at that slot (0 selects all); Ctrl+1-9 still manages control groups.
+            if (keys[i] is { Key: Keys ck } && (ck < Keys.D0 || ck > Keys.D9) && Pressed(ck)) PickCompany(mine[i], i + 1, queueing, fight);
         for (int i = 0; i < 10; i++)
         {
             var key = i == 9 ? Keys.D0 : Keys.D1 + i;
-            if (customHandled.Contains(key) || !Pressed(key)) continue;
+            if (!Pressed(key)) continue;
             int digit = (i + 1) % 10;
             if (digit > 0 && (ctrl || (!fight && !fieldCommand && groups.ContainsKey(digit)))) { Group(digit, ctrl); continue; } // control groups (Q6)
             if (digit == 0)
             {
                 selected.Clear();
-                if (fight) { Prompt("ALL DIVISIONS LISTEN"); host.Audio?.Play(Cue.Order, 0.4f); }
+                if (fight) { Prompt("ALL COMPANIES LISTEN"); host.Audio?.Play(Cue.Order, 0.4f); }
                 continue;
             }
-            if (i < mine.Count && mine[i].CustomBind == null)
-                SelectDivisionKey(mine[i], digit, queueing, fight);
+            if (CompanyKeys.Holder(keys, key) is int at and >= 0) PickCompany(mine[at], at + 1, queueing, fight);
         }
         if (ctl.Pressed(Act.SelectAll)) { selected.Clear(); }
         if (ctl.Pressed(Act.GroundView)) groundView = !(groundView ?? deploying);

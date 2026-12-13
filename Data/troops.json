@@ -1,5 +1,15 @@
 {
   "mounts": [
+    // the Eyries' horses, each its own model (barding "eyrie_...": Mesh3D.Kits.cs)
+    {"id":"eyrie_young","name":"Eyrie Colt","hp":125,"trot":6.4,"gallop":13,"accel":5.8,"turnRate":2.6,"barding":"eyrie_young"},
+    {"id":"eyrie_hunt","name":"Eyrie Hunter","hp":140,"trot":6.4,"gallop":13.4,"accel":5.8,"turnRate":2.6,"barding":"eyrie_hunt"},
+    {"id":"eyrie_butcher","name":"Butcher Horse","hp":155,"trot":6.2,"gallop":13.2,"accel":5.6,"turnRate":2.5,"barding":"eyrie_butcher"},
+    {"id":"eyrie_grey","name":"Peregrine Grey","hp":150,"trot":6.5,"gallop":13.8,"accel":5.8,"turnRate":2.5,"barding":"eyrie_grey"},
+    {"id":"eyrie_light","name":"Heir's Grey","hp":160,"trot":6.3,"gallop":13.4,"accel":5.6,"turnRate":2.4,"barding":"eyrie_light"},
+    {"id":"order_wing1","name":"Wing Courser","hp":170,"trot":6,"gallop":13,"accel":5.2,"turnRate":2.2,"barding":"order_wing1"},
+    {"id":"order_wing2","name":"Wing Courser, barded","hp":190,"trot":6,"gallop":13,"accel":5.2,"turnRate":2.2,"barding":"order_wing2"},
+    {"id":"order_wing3","name":"Albatross Charger","hp":210,"trot":6,"gallop":13,"accel":5.2,"turnRate":2.2,"barding":"order_wing3"},
+    {"id":"eyrie_full","name":"Stormwing Charger","hp":200,"trot":6,"gallop":13,"accel":5.2,"turnRate":2.2,"barding":"eyrie_full"},
     {
       "id": "courser",
       "name": "Courser",
@@ -384,32 +394,34 @@
   "troops": [
     {
       "id": "clansmen",
-      "name": "Clansmen",
+      "name": "Horncall Kinsman",
       "class": "Infantry",
       "culture": "northern",
       "tier": 1,
       "upgradesTo": [
-        "raiders",
         "axemen",
-        "spear_karls",
-        "hunters",
-        "fell_riders"
+        "raiders",
+        "spear_karls"
       ],
       "cost": 14,
       "upgradeXp": 60,
       "look": {
-        "head": "war_mane",
-        "body": "war_paint",
+        "head": "skar_kinsman_helm",
+        "body": "skar_kinsman_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "war_round",
+        "shield": "none",
         "weapon": "axe"
       },
       "was": [
         "fjord_oarsmen"
       ],
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "onrush"
+      ]
     },
     {
       "id": "men_at_arms",
@@ -421,13 +433,12 @@
       "cost": 45,
       "upgradeXp": 540,
       "look": {
-        "kit": "brevon_stonewall",
-        "head": "bascinet",
-        "body": "quartered_surcoat",
+        "head": "brevon_stonewall_helm",
+        "body": "brevon_stonewall_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "notched_heater",
+        "shield": "brevon_stonewall_shield",
         "weapon": "sword",
         "tabard": true
       },
@@ -449,17 +460,12 @@
       "class": "Infantry",
       "culture": "crimson",
       "tier": 3,
-      "upgradesTo": [
-        "compact_knights",
-        "zweihanders",
-        "vespran_hammers",
-        "rose_blades"
-      ],
+      "upgradesTo": ["rose_blades"],
       "cost": 48,
       "upgradeXp": 260,
       "look": {
-        "head": "feather_cap",
-        "body": "coatofplates",
+        "head": "vespra_greatsword_helm",
+        "body": "vespra_greatsword_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -472,111 +478,8 @@
       ]
     },
     {
-      "id": "zweihanders",
-      "name": "Zweihanders",
-      "class": "Infantry",
-      "culture": "crimson",
-      "tier": 4,
-      "upgradesTo": [
-        "blademasters",
-        "sworn_brothers"
-      ],
-      "cost": 78,
-      "upgradeXp": 400,
-      "look": {
-        "head": "burgonet",
-        "body": "plate",
-        "legs": "splint",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "flamberge",
-        "tabard": true,
-        "plume": true
-      }
-    },
-    {
-      "id": "sword_brethren",
-      "name": "Sword Brethren",
-      "class": "Infantry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 5,
-      "upgradesTo": [
-        "grand_blademasters"
-      ],
-      "cost": 112,
-      "upgradeXp": 560,
-      "look": {
-        "head": "sallet",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "longsword",
-        "tabard": true,
-        "cape": true
-      }
-    },
-    {
-      "id": "blademasters",
-      "name": "Blademasters",
-      "class": "Infantry",
-      "culture": "crimson",
-      "tier": 5,
-      "upgradesTo": [
-        "grand_blademasters"
-      ],
-      "cost": 115,
-      "upgradeXp": 560,
-      "look": {
-        "head": "feather_cap",
-        "body": "brigandine_gilded",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "flamberge",
-        "tabard": true,
-        "plume": true
-      },
-      "was": [
-        "compact_duelists",
-        "executioners"
-      ]
-    },
-    {
-      "id": "grand_blademasters",
-      "name": "Grand Blademasters",
-      "class": "Infantry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 162,
-      "upgradeXp": 750,
-      "look": {
-        "head": "rose_sallet",
-        "body": "plate_vespran",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "flamberge",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      },
-      "was": [
-        "crag_axemen",
-        "dread_cleavers",
-        "forum_blades"
-      ]
-    },
-    {
       "id": "axemen",
-      "name": "Axemen",
+      "name": "Treefellers",
       "class": "Infantry",
       "culture": "northern",
       "tier": 2,
@@ -584,10 +487,10 @@
         "berserkers"
       ],
       "cost": 38,
-      "upgradeXp": 160,
+      "upgradeXp": 180,
       "look": {
-        "head": "boar_helm",
-        "body": "war_paint",
+        "head": "skar_treefeller_helm",
+        "body": "skar_treefeller_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -597,11 +500,15 @@
       "was": [
         "prow_axemen"
       ],
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "onrush"
+      ]
     },
     {
       "id": "raiders",
-      "name": "Raiders",
+      "name": "Sleet Runners",
       "class": "Infantry",
       "culture": "northern",
       "tier": 2,
@@ -609,21 +516,28 @@
         "hearthguard"
       ],
       "cost": 34,
-      "upgradeXp": 150,
+      "upgradeXp": 180,
       "look": {
-        "head": "boar_helm",
-        "body": "raider_hide",
+        "head": "skar_sleet_helm",
+        "body": "skar_sleet_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "war_round",
+        "shield": "skar_sleet_shield",
         "weapon": "axe"
       },
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "onrush"
+      ],
+      "was": [
+        "hunters"
+      ]
     },
     {
       "id": "berserkers",
-      "name": "Berserkers",
+      "name": "Gatesplitters",
       "class": "Infantry",
       "culture": "northern",
       "tier": 3,
@@ -631,10 +545,10 @@
         "ulfhednar"
       ],
       "cost": 69,
-      "upgradeXp": 260,
+      "upgradeXp": 540,
       "look": {
-        "head": "war_mane",
-        "body": "war_paint",
+        "head": "skar_gatesplitter_helm",
+        "body": "skar_gatesplitter_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -646,198 +560,84 @@
         "huscarls",
         "longship_raiders"
       ],
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "onrush"
+      ]
     },
     {
       "id": "hearthguard",
-      "name": "Hearthguard",
+      "name": "Hailbreakers",
       "class": "Infantry",
       "culture": "northern",
       "tier": 3,
-      "upgradesTo": [
-        "northern_hearthguard",
-        "fjord_veterans"
-      ],
-      "cost": 67,
-      "upgradeXp": 260,
+      "upgradesTo": [],
+      "cost": 70,
+      "upgradeXp": 540,
       "look": {
-        "head": "spangen",
-        "body": "mail",
+        "head": "skar_hailbreaker_helm",
+        "body": "skar_hailbreaker_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "war_round",
-        "weapon": "sword",
-        "cape": true
+        "shield": "skar_hailbreaker_shield",
+        "weapon": "axe"
       },
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "onrush"
+      ],
+      "was": [
+        "fjord_veterans",
+        "hammer_thegns",
+        "jarl_guard",
+        "northern_hearthguard",
+        "rangers",
+        "sea_huscarls"
+      ]
     },
     {
       "id": "ulfhednar",
-      "name": "Ulfhednar",
+      "name": "Avalanche Reavers",
       "class": "Infantry",
       "culture": "northern",
       "tier": 4,
-      "upgradesTo": [
-        "doomcleavers",
-        "sworn_brothers"
-      ],
-      "cost": 110,
-      "upgradeXp": 400,
+      "upgradesTo": [],
+      "cost": 115,
+      "upgradeXp": 1620,
       "look": {
-        "head": "antler_helm",
-        "body": "war_paint",
+        "head": "skar_reaver_helm",
+        "body": "skar_reaver_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "daneaxe",
-        "cape": true
+        "weapon": "daneaxe"
       },
       "was": [
-        "shieldbreakers",
-        "varangians"
-      ],
-      "bulk": 1.5
-    },
-    {
-      "id": "fjord_veterans",
-      "name": "Fjord Veterans",
-      "class": "Infantry",
-      "culture": "northern",
-      "tier": 4,
-      "upgradesTo": [
-        "jarl_guard",
-        "sworn_brothers"
-      ],
-      "cost": 107,
-      "upgradeXp": 400,
-      "look": {
-        "head": "antler_helm",
-        "body": "mail_fur",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round_bossed",
-        "weapon": "axe",
-        "cape": true
-      },
-      "was": [
-        "hammer_thegns",
-        "sea_huscarls"
-      ],
-      "bulk": 1.5
-    },
-    {
-      "id": "doomcleavers",
-      "name": "Doomcleavers",
-      "class": "Infantry",
-      "culture": "northern",
-      "tier": 5,
-      "upgradesTo": [
-        "valhalla_reavers"
-      ],
-      "cost": 162,
-      "upgradeXp": 560,
-      "look": {
-        "head": "boar_helm",
-        "body": "bear_pelt",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "daneaxe",
-        "cape": true
-      },
-      "skills": {
-        "arms": 71
-      },
-      "was": [
+        "doomcleavers",
         "einherjar",
         "fjord_jarls",
-        "thunder_thegns"
-      ],
-      "bulk": 1.5
-    },
-    {
-      "id": "jarl_guard",
-      "name": "Jarl Guard",
-      "class": "Infantry",
-      "culture": "northern",
-      "tier": 5,
-      "upgradesTo": [
-        "iron_thanes"
-      ],
-      "cost": 164,
-      "upgradeXp": 560,
-      "look": {
-        "head": "wolfsworn",
-        "body": "jarl_scale",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "round_bossed",
-        "weapon": "sword",
-        "tabard": true,
-        "cape": true
-      },
-      "bulk": 1.5
-    },
-    {
-      "id": "valhalla_reavers",
-      "name": "Frost-Hall Reavers",
-      "class": "Infantry",
-      "culture": "northern",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 257,
-      "upgradeXp": 750,
-      "look": {
-        "head": "wolfsworn",
-        "body": "jarl_scale",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "daneaxe",
-        "plume": true,
-        "cape": true
-      },
-      "skills": {
-        "arms": 104
-      },
-      "was": [
-        "thane_champions"
-      ],
-      "bulk": 1.5
-    },
-    {
-      "id": "iron_thanes",
-      "name": "Iron Thanes",
-      "class": "Infantry",
-      "culture": "northern",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 220,
-      "upgradeXp": 750,
-      "look": {
-        "head": "wolfsworn",
-        "body": "plate_fur",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "round_iron",
-        "weapon": "bardiche",
-        "tabard": true,
-        "cape": true
-      },
-      "was": [
+        "huscarl_thanes",
+        "iron_thanes",
         "longship_huscarls",
-        "storm_wardens"
+        "shieldbreakers",
+        "storm_wardens",
+        "thane_champions",
+        "thunder_thegns",
+        "valhalla_reavers",
+        "varangians"
       ],
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "onrush"
+      ],
+      "skills": {
+        "arms": 68
+      }
     },
     {
       "id": "phalanx_pikemen",
@@ -849,15 +649,14 @@
       "cost": 46,
       "upgradeXp": 540,
       "look": {
-        "head": "kettle_brimmed",
-        "body": "mail_hauberk",
+        "head": "brevon_bulwark_helm",
+        "body": "brevon_bulwark_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "heater",
+        "shield": "brevon_bulwark_shield",
         "weapon": "spear",
-        "tabard": true,
-        "kit": "brevon_bulwark"
+        "tabard": true
       },
       "was": [
         "crown_halberdiers",
@@ -869,156 +668,6 @@
       ]
     },
     {
-      "id": "halberdiers",
-      "name": "Halberdiers",
-      "class": "Skirmisher",
-      "culture": "crimson",
-      "tier": 4,
-      "upgradesTo": [
-        "heavy_halberdiers"
-      ],
-      "cost": 74,
-      "upgradeXp": 390,
-      "look": {
-        "head": "burgonet",
-        "body": "half_plate",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "billhook",
-        "tabard": true
-      },
-      "was": [
-        "crag_halberdiers",
-        "patrician_halberds"
-      ]
-    },
-    {
-      "id": "glaivemen",
-      "name": "Glaivemen",
-      "class": "Skirmisher",
-      "culture": "northern",
-      "tier": 4,
-      "upgradesTo": [
-        "vanguard_glaives"
-      ],
-      "cost": 101,
-      "upgradeXp": 390,
-      "look": {
-        "head": "nasal",
-        "body": "mail",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "glaive",
-        "cape": true
-      },
-      "skills": {
-        "arms": 61
-      },
-      "bulk": 1.5
-    },
-    {
-      "id": "heavy_halberdiers",
-      "name": "Heavy Halberdiers",
-      "class": "Skirmisher",
-      "culture": "crimson",
-      "tier": 5,
-      "upgradesTo": [
-        "royal_halberdiers"
-      ],
-      "cost": 110,
-      "upgradeXp": 550,
-      "look": {
-        "head": "sallet_bevor",
-        "body": "plate_fluted",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "halberd",
-        "tabard": true,
-        "plume": true
-      },
-      "was": [
-        "signoria_halberds",
-        "summit_halberdiers"
-      ]
-    },
-    {
-      "id": "vanguard_glaives",
-      "name": "Vanguard Glaives",
-      "class": "Skirmisher",
-      "culture": "northern",
-      "tier": 5,
-      "upgradesTo": [
-        "dragon_glaives"
-      ],
-      "cost": 153,
-      "upgradeXp": 550,
-      "look": {
-        "head": "nasal",
-        "body": "plate",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "glaive",
-        "tabard": true,
-        "cape": true
-      },
-      "bulk": 1.5
-    },
-    {
-      "id": "royal_halberdiers",
-      "name": "Royal Halberdiers",
-      "class": "Skirmisher",
-      "culture": "crimson",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 156,
-      "upgradeXp": 740,
-      "look": {
-        "head": "rose_sallet",
-        "body": "plate_vespran",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "halberd",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      },
-      "stock": "noble"
-    },
-    {
-      "id": "dragon_glaives",
-      "name": "Dragon Glaives",
-      "class": "Skirmisher",
-      "culture": "northern",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 217,
-      "upgradeXp": 740,
-      "look": {
-        "head": "sallet",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "glaive",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      },
-      "stock": "noble",
-      "bulk": 1.5
-    },
-    {
       "id": "longbowmen",
       "traits": [
         "stakes"
@@ -1027,41 +676,18 @@
       "class": "Archer",
       "culture": "crimson",
       "tier": 3,
-      "upgradesTo": [
-        "yeoman_archers"
-      ],
+      "upgradesTo": [],
       "cost": 48,
-      "upgradeXp": 260,
       "look": {
-        "head": "cap",
-        "body": "gambeson",
+        "head": "vespra_longbow_helm",
+        "body": "vespra_longbow_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
         "weapon": "longbow"
-      }
-    },
-    {
-      "id": "rangers",
-      "name": "Rangers",
-      "class": "Archer",
-      "culture": "northern",
-      "tier": 3,
-      "upgradesTo": [],
-      "cost": 67,
-      "upgradeXp": 260,
-      "look": {
-        "head": "hood",
-        "body": "fur",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow",
-        "cape": true
       },
-      "bulk": 1.5
+      "was": ["yeoman_archers","master_longbowmen","royal_yeomen","ward_archers"]
     },
     {
       "id": "crossbowmen",
@@ -1073,14 +699,13 @@
       "cost": 48,
       "upgradeXp": 540,
       "look": {
-        "head": "kettle_brimmed",
-        "body": "brigandine",
+        "head": "brevon_rampart_helm",
+        "body": "brevon_rampart_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "crossbow",
-        "kit": "brevon_rampart"
+        "weapon": "crossbow"
       },
       "was": [
         "deck_arbalests",
@@ -1095,132 +720,6 @@
       ]
     },
     {
-      "id": "yeoman_archers",
-      "traits": [
-        "stakes"
-      ],
-      "name": "Yeoman Archers",
-      "class": "Archer",
-      "culture": "crimson",
-      "tier": 4,
-      "upgradesTo": [
-        "master_longbowmen"
-      ],
-      "cost": 74,
-      "upgradeXp": 400,
-      "look": {
-        "head": "kettle",
-        "body": "gambeson",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "longbow",
-        "tabard": true
-      }
-    },
-    {
-      "id": "master_longbowmen",
-      "traits": [
-        "stakes"
-      ],
-      "name": "Master Longbowmen",
-      "class": "Archer",
-      "culture": "crimson",
-      "tier": 5,
-      "upgradesTo": [
-        "royal_yeomen"
-      ],
-      "cost": 108,
-      "upgradeXp": 550,
-      "look": {
-        "head": "chapel",
-        "body": "brigandine",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "longbow",
-        "tabard": true
-      },
-      "was": [
-        "ward_archers"
-      ]
-    },
-    {
-      "id": "royal_yeomen",
-      "name": "Royal Yeomen",
-      "class": "Archer",
-      "culture": "crimson",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 152,
-      "upgradeXp": 740,
-      "look": {
-        "head": "sallet",
-        "body": "plate",
-        "legs": "mail",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "longbow",
-        "tabard": true,
-        "plume": true
-      },
-      "stock": "noble"
-    },
-    {
-      "id": "mounted_yeomen",
-      "name": "Tusk Riders",
-      "class": "Cavalry",
-      "culture": "northern",
-      "tier": 3,
-      "upgradesTo": [
-        "reaver_horsemen"
-      ],
-      "mount": "war_boar",
-      "cost": 92,
-      "upgradeXp": 310,
-      "look": {
-        "head": "boar_helm",
-        "body": "mail",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "war_round",
-        "weapon": "spear"
-      },
-      "was": [
-        "horse_archers"
-      ],
-      "bulk": 1.5
-    },
-    {
-      "id": "knights",
-      "name": "Knights",
-      "class": "Cavalry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 4,
-      "upgradesTo": [
-        "cataphracts"
-      ],
-      "mount": "destrier",
-      "cost": 105,
-      "upgradeXp": 460,
-      "look": {
-        "head": "greathelm",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "lance",
-        "tabard": true,
-        "plume": true
-      }
-    },
-    {
       "id": "demi_lancers",
       "name": "Warspur Lancers",
       "class": "Cavalry",
@@ -1231,45 +730,57 @@
       "cost": 96,
       "upgradeXp": 1620,
       "look": {
-        "head": "sallet",
-        "body": "mail",
+        "head": "brevon_warspur_helm",
+        "body": "brevon_warspur_coat",
         "legs": "plate",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "heater",
+        "shield": "brevon_warspur_shield",
         "weapon": "lance",
-        "tabard": true,
-        "kit": "brevon_warspur"
+        "tabard": true
       }
     },
     {
       "id": "reaver_horsemen",
-      "name": "Bear Riders",
+      "name": "Ironbristle Thanes",
       "class": "Cavalry",
       "culture": "northern",
       "tier": 4,
       "upgradesTo": [
         "valkyrie_lancers"
       ],
-      "mount": "war_bear",
-      "cost": 136,
-      "upgradeXp": 450,
+      "cost": 140,
+      "upgradeXp": 1620,
       "look": {
-        "head": "antler_helm",
-        "body": "mail",
+        "head": "skar_ironbristle_helm",
+        "body": "skar_ironbristle_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "war_round",
-        "weapon": "boar_spear",
-        "cape": true
+        "shield": "none",
+        "weapon": "boar_spear"
       },
       "was": [
         "mounted_crossbows",
         "nomad_bows",
         "thane_riders"
       ],
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "fear",
+        "goring"
+      ],
+      "mount": "war_boar",
+      "stock": "noble",
+      "skills": {
+        "arms": 68,
+        "riding": 75
+      },
+      "passives": [
+        "heavy_charge",
+        "iron_skin"
+      ]
     },
     {
       "id": "banner_knights",
@@ -1285,16 +796,15 @@
       "cost": 125,
       "upgradeXp": 1620,
       "look": {
-        "head": "lily_great",
-        "body": "plate",
+        "head": "brevon_sunsteel_helm",
+        "body": "brevon_sunsteel_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "heater",
+        "shield": "brevon_sunsteel_shield",
         "weapon": "pennonlance",
         "tabard": true,
-        "plume": true,
-        "kit": "brevon_sunsteel"
+        "plume": true
       },
       "was": [
         "foot_knights",
@@ -1313,62 +823,48 @@
       ]
     },
     {
-      "id": "cataphracts",
-      "name": "Cataphracts",
-      "class": "Cavalry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 5,
-      "upgradesTo": [
-        "iron_cataphracts"
-      ],
-      "mount": "cataphract_horse",
-      "cost": 150,
-      "upgradeXp": 620,
-      "look": {
-        "head": "spangen",
-        "body": "scale",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "kite",
-        "weapon": "lance",
-        "tabard": true,
-        "cape": true
-      },
-      "skills": {
-        "arms": 57.5
-      }
-    },
-    {
       "id": "valkyrie_lancers",
-      "name": "Bear Wardens",
+      "name": "Winterbear Jarls",
       "class": "Cavalry",
       "culture": "northern",
       "tier": 5,
-      "upgradesTo": [
-        "storm_riders"
-      ],
-      "mount": "war_bear",
-      "cost": 199,
-      "upgradeXp": 600,
+      "upgradesTo": [],
+      "cost": 210,
+      "upgradeXp": 1620,
       "look": {
-        "head": "spangen",
-        "body": "plate",
+        "head": "skar_winterbear_helm",
+        "body": "skar_winterbear_coat",
         "legs": "mail",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "round_bossed",
-        "weapon": "boar_spear",
-        "plume": true,
-        "cape": true
+        "shield": "none",
+        "weapon": "boar_spear"
       },
       "was": [
         "carabiniers",
+        "khan_guard",
+        "royal_dragoons",
         "steppe_marksmen",
-        "storm_lancers"
+        "storm_lancers",
+        "storm_riders"
       ],
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "fear",
+        "goring"
+      ],
+      "mount": "war_bear",
+      "stock": "noble",
+      "skills": {
+        "arms": 82,
+        "riding": 88
+      },
+      "passives": [
+        "heavy_charge",
+        "iron_skin",
+        "fearsome"
+      ]
     },
     {
       "id": "paladin_knights",
@@ -1382,13 +878,12 @@
       "cost": 195,
       "upgradeXp": 1620,
       "look": {
-        "kit": "brevon_oriflamme",
-        "head": "lily_great",
-        "body": "plate",
+        "head": "brevon_oriflamme_helm",
+        "body": "brevon_oriflamme_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "heater_gilded",
+        "shield": "brevon_oriflamme_shield",
         "weapon": "pennonlance",
         "tabard": true,
         "plume": true,
@@ -1409,58 +904,6 @@
       "traits": [
         "valour3"
       ]
-    },
-    {
-      "id": "iron_cataphracts",
-      "name": "Iron Cataphracts",
-      "class": "Cavalry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "mount": "cataphract_horse",
-      "cost": 182,
-      "upgradeXp": 800,
-      "look": {
-        "head": "greathelm",
-        "body": "scale",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "kite",
-        "weapon": "lance",
-        "tabard": true,
-        "cape": true
-      }
-    },
-    {
-      "id": "storm_riders",
-      "name": "Den Lords",
-      "class": "Cavalry",
-      "culture": "northern",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "mount": "war_bear",
-      "cost": 267,
-      "upgradeXp": 780,
-      "look": {
-        "head": "spangen",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "round_iron",
-        "weapon": "boar_spear",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      },
-      "was": [
-        "khan_guard",
-        "royal_dragoons"
-      ],
-      "bulk": 1.5
     },
     {
       "id": "captain",
@@ -1504,20 +947,19 @@
         "rouse"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
+        "head": "tarn_chaplain_helm",
+        "body": "tarn_chaplain_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "staff",
-        "tabard": false,
-        "cape": false
+        "weapon": "tarn_bell",
+        "tabard": true
       }
     },
     {
       "id": "battle_priests",
-      "name": "Battle Priests",
+      "name": "Gravespeakers",
       "class": "Caster",
       "culture": "order",
       "tier": 5,
@@ -1532,15 +974,14 @@
         "ward"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
+        "head": "tarn_gravespeaker_helm",
+        "body": "tarn_gravespeaker_coat",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
         "shield": "none",
-        "weapon": "staff",
-        "tabard": true,
-        "cape": false
+        "weapon": "tarn_lampstaff",
+        "tabard": true
       }
     },
     {
@@ -1559,15 +1000,14 @@
         "hallow"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
+        "head": "tarn_saint_helm",
+        "body": "tarn_saint_coat",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
         "shield": "none",
-        "weapon": "staff",
-        "tabard": true,
-        "cape": true
+        "weapon": "tarn_archstaff",
+        "tabard": true
       }
     },
     {
@@ -1586,8 +1026,8 @@
         "rouse"
       ],
       "look": {
-        "head": "coif",
-        "body": "robe",
+        "head": "mage_azure2_helm",
+        "body": "mage_azure2_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1614,8 +1054,8 @@
         "unweave"
       ],
       "look": {
-        "head": "coif",
-        "body": "robe",
+        "head": "mage_azure3_helm",
+        "body": "mage_azure3_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1641,8 +1081,8 @@
         "sunburst"
       ],
       "look": {
-        "head": "coif",
-        "body": "robe",
+        "head": "mage_azure4_helm",
+        "body": "mage_azure4_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1668,8 +1108,8 @@
         "gale"
       ],
       "look": {
-        "head": "none",
-        "body": "robe",
+        "head": "mage_northern2_helm",
+        "body": "mage_northern2_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1677,7 +1117,10 @@
         "weapon": "staff",
         "tabard": false,
         "cape": false
-      }
+      },
+      "traits": [
+        "thickhide"
+      ]
     },
     {
       "id": "skalds",
@@ -1696,8 +1139,8 @@
         "heave"
       ],
       "look": {
-        "head": "none",
-        "body": "robe",
+        "head": "mage_northern3_helm",
+        "body": "mage_northern3_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1705,7 +1148,10 @@
         "weapon": "staff",
         "tabard": true,
         "cape": false
-      }
+      },
+      "traits": [
+        "thickhide"
+      ]
     },
     {
       "id": "galdr_masters",
@@ -1723,8 +1169,8 @@
         "hail"
       ],
       "look": {
-        "head": "none",
-        "body": "robe",
+        "head": "mage_northern4_helm",
+        "body": "mage_northern4_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1732,7 +1178,10 @@
         "weapon": "staff",
         "tabard": true,
         "cape": true
-      }
+      },
+      "traits": [
+        "thickhide"
+      ]
     },
     {
       "id": "drummers",
@@ -1750,8 +1199,8 @@
         "dread"
       ],
       "look": {
-        "head": "steppe",
-        "body": "robe",
+        "head": "mage_steppe2_helm",
+        "body": "mage_steppe2_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1778,8 +1227,8 @@
         "hail"
       ],
       "look": {
-        "head": "steppe",
-        "body": "robe",
+        "head": "mage_steppe3_helm",
+        "body": "mage_steppe3_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1805,8 +1254,8 @@
         "fire"
       ],
       "look": {
-        "head": "steppe",
-        "body": "robe",
+        "head": "mage_steppe4_helm",
+        "body": "mage_steppe4_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1832,8 +1281,8 @@
         "lightning"
       ],
       "look": {
-        "head": "glass_visor",
-        "body": "robe",
+        "head": "qadir_reader_helm",
+        "body": "qadir_reader_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1849,19 +1298,17 @@
       "class": "Caster",
       "culture": "southern",
       "tier": 5,
-      "upgradesTo": [
-        "sages_of_the_sun"
-      ],
+      "upgradesTo": [],
       "cost": 3000,
-      "upgradeXp": 2000,
       "spells": [
         "fog",
         "lightning",
-        "sunburst"
+        "sunburst",
+      "unweave"
       ],
       "look": {
-        "head": "glass_visor",
-        "body": "robe",
+        "head": "qadir_astrologer_helm",
+        "body": "qadir_astrologer_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1869,34 +1316,8 @@
         "weapon": "staff",
         "tabard": true,
         "cape": false
-      }
-    },
-    {
-      "id": "sages_of_the_sun",
-      "name": "Sages of the Sun",
-      "class": "Caster",
-      "culture": "southern",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 4050,
-      "upgradeXp": 0,
-      "spells": [
-        "fog",
-        "lightning",
-        "sunburst",
-        "unweave"
-      ],
-      "look": {
-        "head": "lens_helm",
-        "body": "robe",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "staff",
-        "tabard": true,
-        "cape": true
-      }
+      },
+      "was": ["sages_of_the_sun"]
     },
     {
       "id": "hedge_witches",
@@ -1914,8 +1335,8 @@
         "rot"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
+        "head": "mage_crimson2_helm",
+        "body": "mage_crimson2_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1931,19 +1352,16 @@
       "class": "Caster",
       "culture": "crimson",
       "tier": 5,
-      "upgradesTo": [
-        "crimson_crones"
-      ],
+      "upgradesTo": [],
       "cost": 3000,
-      "upgradeXp": 2000,
       "spells": [
         "mire",
         "rot",
-        "leech"
+        "leech", "frenzy"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
+        "head": "mage_crimson3_helm",
+        "body": "mage_crimson3_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -1951,34 +1369,8 @@
         "weapon": "staff",
         "tabard": true,
         "cape": false
-      }
-    },
-    {
-      "id": "crimson_crones",
-      "name": "Crimson Crones",
-      "class": "Caster",
-      "culture": "crimson",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 4050,
-      "upgradeXp": 0,
-      "spells": [
-        "mire",
-        "rot",
-        "leech",
-        "frenzy"
-      ],
-      "look": {
-        "head": "hood",
-        "body": "robe",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "staff",
-        "tabard": true,
-        "cape": true
-      }
+      },
+      "was": ["crimson_crones"]
     },
     {
       "id": "apothecaries",
@@ -1996,8 +1388,8 @@
         "heave"
       ],
       "look": {
-        "head": "cap",
-        "body": "robe",
+        "head": "mage_league2_helm",
+        "body": "mage_league2_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -2024,8 +1416,8 @@
         "fire"
       ],
       "look": {
-        "head": "cap",
-        "body": "robe",
+        "head": "mage_league3_helm",
+        "body": "mage_league3_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -2051,8 +1443,8 @@
         "gale"
       ],
       "look": {
-        "head": "cap",
-        "body": "robe",
+        "head": "mage_league4_helm",
+        "body": "mage_league4_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -2544,93 +1936,19 @@
       "class": "Skirmisher",
       "culture": "southern",
       "tier": 3,
-      "upgradesTo": [
-        "dune_spears",
-        "naffatun"
-      ],
+      "upgradesTo": ["naffatun"],
       "cost": 44,
       "upgradeXp": 250,
       "look": {
-        "head": "turban",
-        "body": "jubbah",
+        "head": "qadir_potter_helm",
+        "body": "qadir_potter_coat",
         "legs": "cloth",
         "feet": "boots",
-        "hands": "skin",
-        "shield": "dhal",
-        "weapon": "javelin"
-      },
-      "was": [
-        "palm_spears"
-      ]
-    },
-    {
-      "id": "dune_spears",
-      "name": "Awl Javelins",
-      "class": "Skirmisher",
-      "culture": "southern",
-      "tier": 4,
-      "upgradesTo": [
-        "sun_guard"
-      ],
-      "cost": 72,
-      "upgradeXp": 390,
-      "look": {
-        "head": "turban",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "round",
-        "weapon": "javelin",
-        "tabard": true
-      },
-      "was": [
-        "palm_halberdiers"
-      ]
-    },
-    {
-      "id": "sun_guard",
-      "name": "Gate Spears",
-      "class": "Skirmisher",
-      "culture": "southern",
-      "tier": 5,
-      "upgradesTo": [
-        "emir_spears"
-      ],
-      "cost": 108,
-      "upgradeXp": 550,
-      "look": {
-        "head": "lens_helm",
-        "body": "glass_lamellar",
-        "legs": "mail",
-        "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "mirror_shield",
-        "weapon": "spear",
-        "tabard": true
-      }
-    },
-    {
-      "id": "emir_spears",
-      "name": "Citadel Spears",
-      "class": "Skirmisher",
-      "culture": "southern",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 152,
-      "upgradeXp": 740,
-      "look": {
-        "head": "spike",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "spear",
-        "tabard": true,
-        "plume": true
+        "shield": "none",
+        "weapon": "firepot"
       },
-      "stock": "noble"
+      "was": ["palm_spears","dune_spears","palm_halberdiers"]
     },
     {
       "id": "desert_riders",
@@ -2638,54 +1956,25 @@
       "class": "Cavalry",
       "culture": "southern",
       "tier": 3,
-      "upgradesTo": [
-        "camel_lancers",
-        "falcon_riders"
-      ],
+      "upgradesTo": [],
       "mount": "camel",
       "cost": 68,
-      "upgradeXp": 320,
       "look": {
-        "head": "litham",
-        "body": "jubbah",
+        "head": "qadir_rider_helm",
+        "body": "qadir_rider_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "dhal",
+        "shield": "qadir_rider_shield",
         "weapon": "spear",
         "tabard": true,
         "plume": true
-      }
-    },
-    {
-      "id": "emir_mamluks",
-      "name": "Archon's Riders",
-      "class": "Cavalry",
-      "culture": "southern",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "mount": "destrier",
-      "cost": 200,
-      "upgradeXp": 800,
-      "look": {
-        "head": "kulah",
-        "body": "scale",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "scimitar",
-        "tabard": true,
-        "cape": true
       },
-      "was": [
-        "dune_raiders"
-      ]
+      "was": ["camel_lancers","camel_guard","sun_lancers","sultans_camels","falcon_riders","falcon_knights","sun_hawks"]
     },
     {
       "id": "steppe_bows",
-      "name": "Steppe Bows",
+      "name": "Goshawk Bows",
       "class": "Cavalry",
       "culture": "steppe",
       "tier": 3,
@@ -2693,278 +1982,122 @@
         "kheshig_riders",
         "sky_riders"
       ],
-      "mount": "steppe_pony",
-      "cost": 64,
-      "upgradeXp": 310,
+      "cost": 95,
+      "upgradeXp": 540,
       "look": {
-        "head": "furcap",
-        "body": "deel",
+        "head": "eyrie_goshawk_helm",
+        "body": "eyrie_goshawk_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "bow",
-        "plume": true
+        "weapon": "bow"
       },
+      "mount": "eyrie_hunt",
+      "muster": 2,
+      "blade": "steppe_sabre",
       "was": [
         "banner_spear_riders",
-        "wolf_scouts"
+        "wolf_scouts",
+        "yurt_archers"
       ]
     },
     {
       "id": "kheshig_riders",
-      "name": "Kheshig Riders",
+      "name": "Peregrine Bows",
       "class": "Cavalry",
       "culture": "steppe",
       "tier": 4,
-      "upgradesTo": [
-        "noyan_bows"
-      ],
-      "mount": "steppe_horse",
-      "cost": 92,
-      "upgradeXp": 440,
+      "upgradesTo": [],
+      "cost": 140,
+      "upgradeXp": 1620,
       "look": {
-        "head": "wolf_fur",
-        "body": "deel",
+        "head": "eyrie_peregrine_helm",
+        "body": "eyrie_peregrine_coat",
         "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow",
-        "plume": true
-      },
-      "was": [
-        "wolf_runners"
-      ]
-    },
-    {
-      "id": "noyan_bows",
-      "name": "Noyan Bows",
-      "class": "Cavalry",
-      "culture": "steppe",
-      "tier": 5,
-      "upgradesTo": [
-        "kheshig"
-      ],
-      "mount": "steppe_horse",
-      "cost": 130,
-      "upgradeXp": 590,
-      "look": {
-        "head": "wolf_fur",
-        "body": "silk_lamellar",
-        "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "bow",
-        "plume": true,
-        "cape": true
-      }
+        "weapon": "recurve"
+      },
+      "mount": "eyrie_grey",
+      "muster": 2,
+      "blade": "steppe_sabre",
+      "was": [
+        "wolf_runners",
+        "tengri_bows",
+        "sky_wolf_archers",
+        "noyan_bows"
+      ]
     },
     {
       "id": "kheshig",
-      "name": "Kheshig",
+      "name": "Stormwings",
       "class": "Cavalry",
       "culture": "steppe",
-      "tier": 6,
+      "tier": 5,
       "upgradesTo": [],
-      "mount": "steppe_horse",
-      "cost": 180,
-      "upgradeXp": 780,
+      "cost": 270,
+      "upgradeXp": 1620,
       "look": {
-        "head": "steppe_mask",
-        "body": "tug_lamellar",
+        "head": "eyrie_stormwing_helm",
+        "body": "eyrie_stormwing_coat",
         "legs": "mail",
         "feet": "ridingboots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "recurve",
-        "tabard": true,
-        "plume": true,
-        "cape": true
+        "weapon": "recurve"
       },
-      "stock": "noble"
-    },
-    {
-      "id": "steppe_archers",
-      "name": "Steppe Archers",
-      "class": "Archer",
-      "culture": "steppe",
-      "tier": 3,
-      "upgradesTo": [
-        "yurt_archers"
+      "mount": "eyrie_full",
+      "muster": 2,
+      "blade": "glaive",
+      "traits": [
+        "ridethrough3"
       ],
-      "cost": 46,
-      "upgradeXp": 260,
-      "look": {
-        "head": "furcap",
-        "body": "deel_fur",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow",
-        "cape": true
-      }
-    },
-    {
-      "id": "yurt_archers",
-      "name": "Yurt Archers",
-      "class": "Archer",
-      "culture": "steppe",
-      "tier": 4,
-      "upgradesTo": [
-        "tengri_bows"
-      ],
-      "cost": 72,
-      "upgradeXp": 400,
-      "look": {
-        "head": "furcap",
-        "body": "deel",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow",
-        "cape": true
-      }
-    },
-    {
-      "id": "tengri_bows",
-      "name": "Wide Sky Bows",
-      "class": "Archer",
-      "culture": "steppe",
-      "tier": 5,
-      "upgradesTo": [
-        "sky_wolf_archers"
-      ],
-      "cost": 105,
-      "upgradeXp": 550,
-      "look": {
-        "head": "wolf_fur",
-        "body": "deel",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "bow",
-        "cape": true
-      }
-    },
-    {
-      "id": "sky_wolf_archers",
-      "name": "Sky Wolf Archers",
-      "class": "Archer",
-      "culture": "steppe",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 148,
-      "upgradeXp": 740,
-      "look": {
-        "head": "steppe",
-        "body": "silk_lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "recurve",
-        "tabard": true,
-        "cape": true
-      },
-      "stock": "noble"
+      "stock": "noble",
+      "was": [
+        "noyan_guard",
+        "khans_hammers",
+        "khans_lancers",
+        "banner_lancers",
+        "brine_cataphracts"
+      ]
     },
     {
       "id": "league_pikes",
-      "name": "League Pikes",
+      "name": "Breakwater Pikes",
       "class": "Skirmisher",
       "culture": "league",
       "tier": 3,
       "upgradesTo": [
-        "guild_pikes",
-        "free_companions",
         "lantern_pikes"
       ],
       "cost": 44,
       "upgradeXp": 250,
       "look": {
-        "head": "veil_pot",
-        "body": "boarding_jack",
+        "head": "brine_pikevet_helm",
+        "body": "brine_pikevet_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
         "weapon": "pike"
-      }
-    },
-    {
-      "id": "guild_pikes",
-      "name": "Guild Pikes",
-      "class": "Skirmisher",
-      "culture": "league",
-      "tier": 4,
-      "upgradesTo": [
-        "marsh_wardens"
-      ],
-      "cost": 72,
-      "upgradeXp": 390,
-      "look": {
-        "head": "barbute",
-        "body": "brigandine",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "pike",
-        "tabard": true
-      }
-    },
-    {
-      "id": "marsh_wardens",
-      "name": "Marsh Wardens",
-      "class": "Skirmisher",
-      "culture": "league",
-      "tier": 5,
-      "upgradesTo": [
-        "doge_pikes"
-      ],
-      "cost": 108,
-      "upgradeXp": 550,
-      "look": {
-        "head": "veil_pot",
-        "body": "plate",
-        "legs": "mail",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "pike",
-        "tabard": true
-      }
-    },
-    {
-      "id": "doge_pikes",
-      "name": "Doge's Pikes",
-      "class": "Skirmisher",
-      "culture": "league",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 152,
-      "upgradeXp": 740,
-      "look": {
-        "head": "barbute",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "pike",
-        "tabard": true,
-        "plume": true
       },
-      "stock": "noble"
+      "was": [
+        "guild_pikes",
+        "marsh_wardens",
+        "doge_pikes",
+        "free_companions",
+        "pavise_spears",
+        "condottiere_foot",
+        "wall_spears",
+        "captains_of_fortune",
+        "lagoon_wall"
+      ]
     },
     {
       "id": "league_crossbows",
-      "name": "League Crossbows",
+      "name": "Galley Crossbows",
       "class": "Archer",
       "culture": "league",
       "tier": 3,
@@ -2974,12 +2107,12 @@
       "cost": 48,
       "upgradeXp": 260,
       "look": {
-        "head": "chapel",
-        "body": "boarding_jack",
+        "head": "brine_xbowvet_helm",
+        "body": "brine_xbowvet_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "lantern_pavise",
+        "shield": "brine_xbowvet_shield",
         "weapon": "crossbow"
       },
       "was": [
@@ -2989,99 +2122,48 @@
     },
     {
       "id": "pavisiers",
-      "name": "Pavisiers",
+      "name": "Seawall Arbalests",
       "class": "Archer",
       "culture": "league",
       "tier": 4,
-      "upgradesTo": [
-        "guild_arbalesters"
-      ],
+      "upgradesTo": [],
       "cost": 78,
       "upgradeXp": 400,
       "look": {
-        "head": "veil_pot",
-        "body": "brigandine",
+        "head": "brine_arbalest_helm",
+        "body": "brine_arbalest_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "pavise",
+        "shield": "brine_arbalest_shield",
         "weapon": "crossbow",
         "tabard": true
       },
       "was": [
-        "fen_pavisiers"
-      ]
-    },
-    {
-      "id": "guild_arbalesters",
-      "name": "Guild Arbalesters",
-      "class": "Archer",
-      "culture": "league",
-      "tier": 5,
-      "upgradesTo": [
-        "doge_arbalesters"
-      ],
-      "cost": 112,
-      "upgradeXp": 560,
-      "look": {
-        "head": "barbute",
-        "body": "brigandine",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "ship_pavise",
-        "weapon": "crossbow",
-        "tabard": true
-      },
-      "was": [
-        "reed_stalkers"
-      ]
-    },
-    {
-      "id": "doge_arbalesters",
-      "name": "Doge's Arbalesters",
-      "class": "Archer",
-      "culture": "league",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 156,
-      "upgradeXp": 750,
-      "look": {
-        "head": "barbute",
-        "body": "plate",
-        "legs": "mail",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "ship_pavise",
-        "weapon": "arbalest",
-        "tabard": true,
-        "plume": true
-      },
-      "stock": "noble",
-      "was": [
+        "fen_pavisiers",
+        "guild_arbalesters",
+        "reed_stalkers",
+        "doge_arbalesters",
         "pavise_bowmen"
       ]
     },
     {
       "id": "order_sergeants",
-      "name": "Order Sergeants",
+      "name": "Lamplighters",
       "class": "Infantry",
       "culture": "order",
       "tier": 3,
-      "upgradesTo": [
-        "hammer_brothers",
-        "sun_brothers"
-      ],
+      "upgradesTo": [],
       "cost": 50,
       "upgradeXp": 260,
       "look": {
-        "head": "tarn_cowl",
-        "body": "tarn_habit",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "tarn_kite",
-        "weapon": "mace",
+        "head": "tarn_lamplighter_helm",
+        "body": "tarn_lamplighter_coat",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "tarn_mace",
         "tabard": true
       },
       "was": [
@@ -3164,103 +2246,33 @@
     },
     {
       "id": "order_riders",
-      "name": "Order Riders",
+      "name": "Trackers",
       "class": "Cavalry",
       "culture": "order",
       "tier": 3,
-      "upgradesTo": [
-        "knight_brothers"
-      ],
+      "upgradesTo": [],
       "mount": "warhorse",
       "cost": 75,
       "upgradeXp": 320,
       "look": {
-        "head": "bucket",
-        "body": "tarn_habit",
+        "head": "tarn_tracker_helm",
+        "body": "tarn_tracker_coat",
         "legs": "mail",
         "feet": "boots",
-        "hands": "skin",
-        "shield": "tarn_kite",
-        "weapon": "lance",
-        "tabard": true,
-        "plume": true
-      }
-    },
-    {
-      "id": "knight_brothers",
-      "name": "Knight Brothers",
-      "class": "Cavalry",
-      "culture": "order",
-      "stock": "noble",
-      "tier": 4,
-      "upgradesTo": [
-        "sun_knights"
-      ],
-      "mount": "warhorse",
-      "cost": 106,
-      "upgradeXp": 450,
-      "look": {
-        "head": "austere_greathelm",
-        "body": "mail",
-        "legs": "plate",
-        "feet": "boots",
         "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "lance",
+        "shield": "none",
+        "weapon": "tarn_spear",
         "tabard": true
-      }
-    },
-    {
-      "id": "sun_knights",
-      "name": "Sun Knights",
-      "class": "Cavalry",
-      "culture": "order",
-      "stock": "noble",
-      "tier": 5,
-      "upgradesTo": [
-        "ashen_knights"
-      ],
-      "mount": "chapter_iron_charger",
-      "cost": 160,
-      "upgradeXp": 620,
-      "look": {
-        "head": "sun_slit",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "lance",
-        "tabard": true,
-        "plume": true
       },
       "was": [
-        "chapter_turcopoles"
+        "knight_brothers",
+        "sun_knights",
+        "chapter_turcopoles",
+        "ashen_knights",
+        "squire_brothers",
+        "turcopoles",
+        "veteran_turcopoles"
       ]
-    },
-    {
-      "id": "ashen_knights",
-      "name": "Ashen Knights",
-      "class": "Cavalry",
-      "culture": "order",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "mount": "chapter_iron_charger",
-      "cost": 215,
-      "upgradeXp": 800,
-      "look": {
-        "head": "sun_slit",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "lance",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      }
     },
     {
       "id": "ghazis",
@@ -3268,108 +2280,20 @@
       "class": "Infantry",
       "culture": "southern",
       "tier": 3,
-      "upgradesTo": [
-        "faris_foot",
-        "jandars",
-        "gurz_bearers"
-      ],
+      "upgradesTo": [],
       "cost": 45,
       "upgradeXp": 260,
       "look": {
-        "head": "turban",
-        "body": "jubbah",
+        "head": "qadir_warden_helm",
+        "body": "qadir_warden_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "sun_kalkan",
+        "shield": "qadir_warden_shield",
         "weapon": "scimitar",
         "tabard": true
       },
-      "was": [
-        "river_guards"
-      ]
-    },
-    {
-      "id": "jandars",
-      "name": "Glass Guard",
-      "class": "Infantry",
-      "culture": "southern",
-      "tier": 4,
-      "upgradesTo": [
-        "dervish_blades",
-        "sworn_brothers"
-      ],
-      "cost": 75,
-      "upgradeXp": 400,
-      "look": {
-        "head": "spike",
-        "body": "lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "scimitar",
-        "tabard": true
-      },
-      "was": [
-        "dervishes",
-        "oasis_guards"
-      ]
-    },
-    {
-      "id": "dervish_blades",
-      "name": "Prism Guard",
-      "class": "Infantry",
-      "culture": "southern",
-      "tier": 5,
-      "upgradesTo": [
-        "emir_guard"
-      ],
-      "cost": 115,
-      "upgradeXp": 560,
-      "look": {
-        "head": "spike",
-        "body": "glass_lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "mirror_shield",
-        "weapon": "scimitar",
-        "tabard": true,
-        "plume": true
-      },
-      "was": [
-        "corsair_captains",
-        "oasis_champions",
-        "whirling_dervishes"
-      ]
-    },
-    {
-      "id": "emir_guard",
-      "name": "Archon's Guard",
-      "class": "Infantry",
-      "culture": "southern",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 160,
-      "upgradeXp": 750,
-      "look": {
-        "head": "lens_helm",
-        "body": "glass_lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "mirror_shield",
-        "weapon": "scimitar",
-        "tabard": true,
-        "plume": true
-      },
-      "was": [
-        "canal_guard",
-        "rift_boarders",
-        "sword_dancers"
-      ]
+      "was": ["river_guards","jandars","dervishes","oasis_guards","dervish_blades","corsair_captains","oasis_champions","whirling_dervishes","emir_guard","canal_guard","rift_boarders","sword_dancers","gurz_bearers","iron_gurz","sultans_maces"]
     },
     {
       "id": "sand_archers",
@@ -3377,14 +2301,12 @@
       "class": "Archer",
       "culture": "southern",
       "tier": 3,
-      "upgradesTo": [
-        "oasis_bows"
-      ],
+      "upgradesTo": [],
       "cost": 46,
       "upgradeXp": 260,
       "look": {
-        "head": "litham",
-        "body": "jubbah",
+        "head": "qadir_archer_helm",
+        "body": "qadir_archer_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -3392,587 +2314,127 @@
         "weapon": "bow",
         "cape": true
       },
-      "was": [
-        "desert_slingers",
-        "galley_bowmen"
-      ]
-    },
-    {
-      "id": "oasis_bows",
-      "name": "Horn Bows",
-      "class": "Archer",
-      "culture": "southern",
-      "tier": 4,
-      "upgradesTo": [
-        "emir_archers"
-      ],
-      "cost": 72,
-      "upgradeXp": 400,
-      "look": {
-        "head": "turban",
-        "body": "gambeson",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "longbow",
-        "cape": true
-      },
-      "was": [
-        "storm_slingers"
-      ]
-    },
-    {
-      "id": "emir_archers",
-      "name": "Measured Bows",
-      "class": "Archer",
-      "culture": "southern",
-      "tier": 5,
-      "upgradesTo": [
-        "falcon_eyes"
-      ],
-      "cost": 105,
-      "upgradeXp": 550,
-      "look": {
-        "head": "turban",
-        "body": "glass_lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "longbow",
-        "cape": true
-      }
-    },
-    {
-      "id": "falcon_eyes",
-      "name": "Falcon Eyes",
-      "class": "Archer",
-      "culture": "southern",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 148,
-      "upgradeXp": 740,
-      "look": {
-        "head": "glass_visor",
-        "body": "glass_lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "longbow",
-        "tabard": true,
-        "cape": true
-      },
-      "stock": "noble"
+      "was": ["desert_slingers","galley_bowmen","oasis_bows","storm_slingers","emir_archers","falcon_eyes"]
     },
     {
       "id": "yurt_guards",
-      "name": "Yurt Guards",
-      "class": "Infantry",
+      "name": "Butcherbirds",
+      "class": "Cavalry",
       "culture": "steppe",
       "tier": 3,
-      "upgradesTo": [
-        "noyan_foot",
-        "torguud"
-      ],
-      "cost": 50,
-      "upgradeXp": 270,
+      "upgradesTo": [],
+      "cost": 100,
+      "upgradeXp": 540,
       "look": {
-        "head": "wolf_fur",
-        "body": "silk_lamellar",
+        "head": "eyrie_butcher_helm",
+        "body": "eyrie_butcher_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "kalkan",
-        "weapon": "axe",
-        "tabard": true,
-        "cape": true
-      }
-    },
-    {
-      "id": "torguud",
-      "name": "Torguud",
-      "class": "Infantry",
-      "culture": "steppe",
-      "tier": 4,
-      "upgradesTo": [
-        "wolf_axes",
-        "sworn_brothers"
-      ],
-      "cost": 80,
-      "upgradeXp": 410,
-      "look": {
-        "head": "wolf_fur",
-        "body": "silk_lamellar",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "daneaxe",
-        "tabard": true,
-        "cape": true
-      },
-      "was": [
-        "pernach_guard",
-        "salt_guards"
-      ]
-    },
-    {
-      "id": "wolf_axes",
-      "name": "Wolf Axes",
-      "class": "Infantry",
-      "culture": "steppe",
-      "tier": 5,
-      "upgradesTo": [
-        "noyan_guard"
-      ],
-      "cost": 116,
-      "upgradeXp": 570,
-      "look": {
-        "head": "wolf_fur",
-        "body": "silk_lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
         "shield": "none",
-        "weapon": "daneaxe",
-        "tabard": true,
-        "plume": true,
-        "cape": true
+        "weapon": "steppe_sabre"
       },
+      "mount": "eyrie_butcher",
+      "muster": 2,
+      "traits": [
+        "clings"
+      ],
       "was": [
+        "torguud",
+        "pernach_guard",
+        "salt_guards",
+        "wolf_axes",
         "iron_pernach"
       ]
     },
     {
-      "id": "noyan_guard",
-      "name": "Noyan's Guard",
-      "class": "Infantry",
-      "culture": "steppe",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 164,
-      "upgradeXp": 760,
-      "look": {
-        "head": "steppe",
-        "body": "tug_lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "bardiche",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      },
-      "was": [
-        "khans_hammers"
-      ]
-    },
-    {
-      "id": "grass_spears",
-      "name": "Grass Spears",
-      "class": "Skirmisher",
-      "culture": "steppe",
-      "tier": 3,
-      "upgradesTo": [
-        "horde_spears"
-      ],
-      "cost": 42,
-      "upgradeXp": 250,
-      "look": {
-        "head": "steppe",
-        "body": "deel_fur",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "spear"
-      },
-      "was": [
-        "salt_skirmishers"
-      ]
-    },
-    {
-      "id": "horde_spears",
-      "name": "Horde Spears",
-      "class": "Skirmisher",
-      "culture": "steppe",
-      "tier": 4,
-      "upgradesTo": [
-        "tumen_spears"
-      ],
-      "cost": 70,
-      "upgradeXp": 390,
-      "look": {
-        "head": "furcap",
-        "body": "deel",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "spear",
-        "cape": true
-      },
-      "was": [
-        "tug_bearers"
-      ]
-    },
-    {
-      "id": "tumen_spears",
-      "name": "Tumen Spears",
-      "class": "Skirmisher",
-      "culture": "steppe",
-      "tier": 5,
-      "upgradesTo": [
-        "sky_spears"
-      ],
-      "cost": 106,
-      "upgradeXp": 550,
-      "look": {
-        "head": "steppe",
-        "body": "silk_lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "spear",
-        "tabard": true,
-        "cape": true
-      },
-      "was": [
-        "tug_guard"
-      ]
-    },
-    {
-      "id": "sky_spears",
-      "name": "Sky Spears",
-      "class": "Skirmisher",
-      "culture": "steppe",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 170,
-      "upgradeXp": 740,
-      "look": {
-        "head": "steppe",
-        "body": "lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "spear",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      },
-      "stock": "noble",
-      "was": [
-        "tug_lords"
-      ]
-    },
-    {
       "id": "canal_guards",
-      "name": "Canal Guards",
+      "name": "Shellback Guard",
       "class": "Infantry",
       "culture": "league",
       "tier": 3,
-      "upgradesTo": [
-        "patrician_guard",
-        "guild_swords",
-        "guild_hammers"
-      ],
+      "upgradesTo": [],
       "cost": 45,
-      "upgradeXp": 260,
       "look": {
-        "head": "veil_pot",
-        "body": "boarding_jack",
+        "head": "brine_guardvet_helm",
+        "body": "brine_guardvet_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "heater",
+        "shield": "brine_guardvet_shield",
         "weapon": "falchion",
         "tabard": true
       },
       "was": [
-        "marines"
-      ]
-    },
-    {
-      "id": "guild_swords",
-      "name": "Guild Swords",
-      "class": "Infantry",
-      "culture": "league",
-      "tier": 4,
-      "upgradesTo": [
+        "marines",
+        "guild_swords",
+        "guild_marines",
         "brigandiers",
-        "sworn_brothers"
-      ],
-      "cost": 75,
-      "upgradeXp": 400,
-      "look": {
-        "head": "barbute",
-        "body": "brigandine",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "longsword",
-        "tabard": true
-      },
-      "was": [
-        "guild_marines"
-      ]
-    },
-    {
-      "id": "brigandiers",
-      "name": "Brigandiers",
-      "class": "Infantry",
-      "culture": "league",
-      "tier": 5,
-      "upgradesTo": [
-        "doge_guard"
-      ],
-      "cost": 115,
-      "upgradeXp": 560,
-      "look": {
-        "head": "barbute",
-        "body": "brigandine",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "longsword",
-        "tabard": true,
-        "plume": true
-      },
-      "was": [
         "merchant_captains",
-        "sea_wardens"
-      ]
-    },
-    {
-      "id": "doge_guard",
-      "name": "Doge's Guard",
-      "class": "Infantry",
-      "culture": "league",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 160,
-      "upgradeXp": 750,
-      "look": {
-        "head": "barbute_crest",
-        "body": "plate_gilded",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "tower",
-        "weapon": "longsword",
-        "tabard": true,
-        "plume": true
-      },
-      "was": [
-        "admirals_guard",
-        "arsenal_guard"
+        "sea_wardens",
+        "guild_hammers",
+        "galley_marines",
+        "poleaxe_guild",
+        "doges_mauls"
       ]
     },
     {
       "id": "stradiots",
-      "name": "Stradiots",
+      "name": "Tide Outriders",
       "class": "Cavalry",
       "culture": "league",
-      "tier": 3,
-      "upgradesTo": [
-        "condottieri"
-      ],
+      "tier": 3, "blade": "sword",
+      "upgradesTo": [],
       "mount": "stradiot_courser",
       "cost": 68,
-      "upgradeXp": 320,
       "look": {
-        "head": "veil_pot",
-        "body": "buffcoat",
+        "head": "brine_ridervet_helm",
+        "body": "brine_ridervet_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "targe",
-        "weapon": "stradiot_lance",
+        "shield": "brine_ridervet_shield",
+        "weapon": "javelin",
         "tabard": true,
         "plume": true
-      }
-    },
-    {
-      "id": "condottieri",
-      "name": "Condottieri",
-      "class": "Cavalry",
-      "culture": "league",
-      "tier": 4,
-      "upgradesTo": [
-        "guild_lances"
-      ],
-      "mount": "warhorse",
-      "cost": 96,
-      "upgradeXp": 450,
-      "look": {
-        "head": "barbute",
-        "body": "brigandine",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "kite",
-        "weapon": "lance",
-        "tabard": true
-      }
-    },
-    {
-      "id": "guild_lances",
-      "name": "Guild Lances",
-      "class": "Cavalry",
-      "culture": "league",
-      "tier": 5,
-      "upgradesTo": [
+      },
+      "was": [
+        "condottieri",
+        "guild_lances",
         "doge_lances"
-      ],
-      "mount": "destrier",
-      "cost": 145,
-      "upgradeXp": 620,
-      "look": {
-        "head": "barbute",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "kite",
-        "weapon": "lance",
-        "tabard": true,
-        "plume": true
-      }
-    },
-    {
-      "id": "doge_lances",
-      "name": "Doge's Lances",
-      "class": "Cavalry",
-      "culture": "league",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "mount": "royal_destrier",
-      "cost": 195,
-      "upgradeXp": 800,
-      "look": {
-        "head": "barbute",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "kite",
-        "weapon": "pennonlance",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      }
+      ]
     },
     {
       "id": "order_crossbows",
-      "name": "Order Crossbows",
+      "name": "Harpooners",
       "class": "Archer",
       "culture": "order",
       "tier": 3,
-      "upgradesTo": [
-        "chapter_arbalests"
-      ],
+      "upgradesTo": [],
       "cost": 53,
       "upgradeXp": 260,
       "look": {
-        "head": "kettle_brimmed",
-        "body": "tarn_habit",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "crossbow",
-        "tabard": true
-      },
-      "was": [
-        "warden_crossbows"
-      ]
-    },
-    {
-      "id": "chapter_arbalests",
-      "name": "Chapter Arbalests",
-      "class": "Archer",
-      "culture": "order",
-      "tier": 4,
-      "upgradesTo": [
-        "ashen_arbalests"
-      ],
-      "cost": 84,
-      "upgradeXp": 400,
-      "look": {
-        "head": "kettle",
-        "body": "mail",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "crossbow",
-        "tabard": true
-      },
-      "was": [
-        "canyon_crossbows"
-      ]
-    },
-    {
-      "id": "ashen_arbalests",
-      "name": "Ashen Arbalests",
-      "class": "Archer",
-      "culture": "order",
-      "tier": 5,
-      "upgradesTo": [
-        "sun_arbalests"
-      ],
-      "cost": 123,
-      "upgradeXp": 560,
-      "look": {
-        "head": "sun_slit",
-        "body": "mail",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "crossbow",
-        "tabard": true
-      },
-      "was": [
-        "pass_arbalests"
-      ]
-    },
-    {
-      "id": "sun_arbalests",
-      "name": "Sun Arbalests",
-      "class": "Archer",
-      "culture": "order",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 172,
-      "upgradeXp": 750,
-      "look": {
-        "head": "sun_slit",
-        "body": "plate",
-        "legs": "mail",
+        "head": "tarn_harpooner_helm",
+        "body": "tarn_harpooner_coat",
+        "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "arbalest",
-        "tabard": true,
-        "plume": true
+        "weapon": "crossbow",
+        "tabard": true
       },
-      "stock": "noble"
+      "was": [
+        "warden_crossbows",
+        "chapter_arbalests",
+        "canyon_crossbows",
+        "ashen_arbalests",
+        "pass_arbalests",
+        "sun_arbalests"
+      ]
     },
     {
       "id": "order_spears",
-      "name": "Order Spears",
+      "name": "Pikewardens",
       "class": "Skirmisher",
       "culture": "order",
       "tier": 3,
@@ -3982,105 +2444,61 @@
       "cost": 48,
       "upgradeXp": 250,
       "look": {
-        "head": "kettle_brimmed",
-        "body": "tarn_habit",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
+        "head": "tarn_pikewarden_helm",
+        "body": "tarn_pikewarden_coat",
+        "legs": "plate",
+        "feet": "sabatons",
+        "hands": "gauntlets",
         "shield": "none",
-        "weapon": "pike",
+        "weapon": "tarn_pike",
         "tabard": true
       }
     },
     {
       "id": "chapter_pikes",
-      "name": "Chapter Pikes",
+      "name": "Great Wardens",
       "class": "Skirmisher",
       "culture": "order",
       "tier": 4,
-      "upgradesTo": [
-        "ashen_pikes"
-      ],
+      "upgradesTo": [],
       "cost": 79,
       "upgradeXp": 390,
       "look": {
-        "head": "bucket",
-        "body": "mail",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "pike",
-        "tabard": true
-      }
-    },
-    {
-      "id": "ashen_pikes",
-      "name": "Ashen Pikes",
-      "class": "Skirmisher",
-      "culture": "order",
-      "tier": 5,
-      "upgradesTo": [
-        "pilgrim_guard"
-      ],
-      "cost": 119,
-      "upgradeXp": 550,
-      "look": {
-        "head": "sun_slit",
-        "body": "plate",
-        "legs": "mail",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "pike",
-        "tabard": true
-      }
-    },
-    {
-      "id": "pilgrim_guard",
-      "name": "Pilgrim Guard",
-      "class": "Skirmisher",
-      "culture": "order",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 167,
-      "upgradeXp": 740,
-      "look": {
-        "head": "sun_slit",
-        "body": "plate",
+        "head": "tarn_greatwarden_helm",
+        "body": "tarn_greatwarden_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "pike",
-        "tabard": true,
-        "plume": true
+        "weapon": "tarn_pike",
+        "tabard": true
       },
-      "stock": "noble",
       "was": [
+        "ashen_pikes",
+        "pilgrim_guard",
         "canyon_halberds"
       ]
     },
     {
       "id": "lily_squires",
-      "name": "Lily Squires",
+      "name": "Pyre Squires",
       "class": "Infantry",
       "culture": "azure",
       "stock": "noble",
-      "tier": 4,
+      "tier": 4, "passives": ["burning_blades", "locked_shields"],
       "upgradesTo": [
         "lily_knights"
       ],
       "cost": 86,
       "upgradeXp": 400,
       "look": {
-        "head": "sallet_visored",
-        "body": "plate_surcoat",
+        "head": "order_pyre1_helm",
+        "body": "order_pyre1_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "heater_quartered",
-        "weapon": "longsword",
+        "shield": "order_pyre1_shield",
+        "weapon": "mace",
         "tabard": true,
         "plume": true
       },
@@ -4088,50 +2506,52 @@
     },
     {
       "id": "lily_knights",
-      "name": "Lily Knights",
+      "name": "Pyre Knights",
       "class": "Infantry",
       "culture": "azure",
       "stock": "noble",
-      "tier": 5,
+      "tier": 5, "passives": ["burning_blades", "locked_shields"],
       "upgradesTo": [
         "lily_wardens"
       ],
       "cost": 150,
       "upgradeXp": 560,
       "look": {
-        "head": "lily_armet",
-        "body": "plate_lily",
+        "head": "order_pyre2_helm",
+        "body": "order_pyre2_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "heater_quartered",
-        "weapon": "longsword",
+        "shield": "order_pyre2_shield",
+        "weapon": "pyre_flamesword",
         "tabard": true,
         "plume": true
       },
+      "skills": {"arms": 80},
       "order": "lily"
     },
     {
       "id": "lily_wardens",
-      "name": "Wardens of the Lily",
+      "name": "Pyre Wardens",
       "class": "Infantry",
       "culture": "azure",
       "stock": "noble",
-      "tier": 6,
+      "tier": 6, "passives": ["burning_blades", "fearsome", "pyre_light"],
       "upgradesTo": [],
-      "cost": 208,
+      "cost": 200,
       "look": {
-        "head": "lily_armet",
-        "body": "plate_lily",
+        "head": "order_pyre3_helm",
+        "body": "order_pyre3_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "heater_gilded",
-        "weapon": "longsword",
+        "shield": "none",
+        "weapon": "flamberge",
         "tabard": true,
         "plume": true,
         "cape": true
       },
+      "skills": {"arms": 115},
       "order": "lily"
     },
     {
@@ -4139,16 +2559,12 @@
       "name": "Rose Blades",
       "class": "Infantry",
       "culture": "crimson",
-      "stock": "noble",
       "tier": 4,
-      "upgradesTo": [
-        "rose_swordmasters"
-      ],
+      "upgradesTo": [],
       "cost": 101,
-      "upgradeXp": 400,
       "look": {
-        "head": "burgonet",
-        "body": "plate_vespran",
+        "head": "vespra_roseblade_helm",
+        "body": "vespra_roseblade_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
@@ -4157,82 +2573,37 @@
         "tabard": true,
         "plume": true
       },
-      "order": "rose"
-    },
-    {
-      "id": "rose_swordmasters",
-      "name": "Rose Swordmasters",
-      "class": "Infantry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 5,
-      "upgradesTo": [
-        "thorn_knights"
-      ],
-      "cost": 150,
-      "upgradeXp": 560,
-      "look": {
-        "head": "rose_sallet",
-        "body": "plate_vespran",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "greatsword",
-        "tabard": true,
-        "plume": true
-      },
-      "order": "rose"
-    },
-    {
-      "id": "thorn_knights",
-      "name": "Thorn Knights",
-      "class": "Infantry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 174,
-      "look": {
-        "head": "rose_sallet",
-        "body": "plate_vespran",
-        "legs": "splint",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "greatsword",
-        "tabard": true,
-        "plume": true,
-        "cape": true
-      },
-      "order": "rose"
+      "was": ["compact_knights","zweihanders","vespran_hammers","poleaxe_condotta","sword_brethren","blademasters","grand_blademasters","rose_swordmasters","rose_mauls","thorn_knights","patrician_duelists","compact_duelists","executioners","crag_axemen","dread_cleavers","forum_blades"]
     },
     {
       "id": "wolf_thegns",
-      "name": "Wolf Thegns",
+      "name": "Pelt Thegns",
       "class": "Infantry",
       "culture": "northern",
       "stock": "noble",
-      "tier": 4,
+      "tier": 4, "passives": ["beast_slayers", "tireless"],
       "upgradesTo": [
         "wolfsworn"
       ],
       "cost": 150,
       "upgradeXp": 410,
       "look": {
-        "head": "antler_helm",
-        "body": "mail_fur",
+        "head": "order_wolf1_helm",
+        "body": "order_wolf1_coat",
         "legs": "plate",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "daneaxe",
+        "weapon": "daneaxe_bearded",
         "tabard": true,
         "cape": true,
         "plume": true
       },
       "order": "wolf",
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide"
+      ]
     },
     {
       "id": "wolfsworn",
@@ -4240,26 +2611,29 @@
       "class": "Infantry",
       "culture": "northern",
       "stock": "noble",
-      "tier": 5,
+      "tier": 5, "passives": ["beast_slayers", "tireless"],
       "upgradesTo": [
         "winter_wolves"
       ],
       "cost": 218,
       "upgradeXp": 570,
       "look": {
-        "head": "wolfsworn",
-        "body": "jarl_scale",
+        "head": "order_wolf2_helm",
+        "body": "order_wolf2_coat",
         "legs": "furlegs",
         "feet": "furboots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "daneaxe",
+        "weapon": "skar_daneaxe",
         "tabard": true,
         "plume": true,
         "cape": true
       },
       "order": "wolf",
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide"
+      ]
     },
     {
       "id": "winter_wolves",
@@ -4267,122 +2641,49 @@
       "class": "Infantry",
       "culture": "northern",
       "stock": "noble",
-      "tier": 6,
+      "tier": 6, "passives": ["beast_slayers", "fearsome", "winter_howl"],
       "upgradesTo": [],
-      "cost": 308,
+      "cost": 220,
       "look": {
-        "head": "wolfsworn",
-        "body": "jarl_scale",
+        "head": "order_wolf3_helm",
+        "body": "order_wolf3_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "daneaxe",
+        "weapon": "bardiche",
         "tabard": true,
         "plume": true,
         "cape": true
       },
+      "skills": {"arms": 115},
       "order": "wolf",
-      "bulk": 1.5
-    },
-    {
-      "id": "falcon_riders",
-      "name": "Falcon Riders",
-      "class": "Cavalry",
-      "culture": "southern",
-      "stock": "noble",
-      "tier": 4,
-      "upgradesTo": [
-        "falcon_knights"
-      ],
-      "mount": "steppe_horse",
-      "cost": 136,
-      "upgradeXp": 460,
-      "look": {
-        "head": "falcon_kulah",
-        "body": "lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "sun_kalkan",
-        "weapon": "scimitar",
-        "tabard": true,
-        "plume": true
-      },
-      "order": "falcon"
-    },
-    {
-      "id": "falcon_knights",
-      "name": "Falcon Knights",
-      "class": "Cavalry",
-      "culture": "southern",
-      "stock": "noble",
-      "tier": 5,
-      "upgradesTo": [
-        "sun_hawks"
-      ],
-      "mount": "warhorse",
-      "cost": 156,
-      "upgradeXp": 620,
-      "look": {
-        "head": "falcon_kulah",
-        "body": "mirror_qadir",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "sun_kalkan",
-        "weapon": "scimitar",
-        "tabard": true,
-        "cape": true,
-        "plume": true
-      },
-      "order": "falcon"
-    },
-    {
-      "id": "sun_hawks",
-      "name": "Sun Hawks",
-      "class": "Cavalry",
-      "culture": "southern",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "mount": "destrier",
-      "cost": 212,
-      "look": {
-        "head": "falcon_kulah",
-        "body": "mirror_qadir",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "sun_kalkan",
-        "weapon": "scimitar",
-        "tabard": true,
-        "cape": true,
-        "plume": true
-      },
-      "order": "falcon"
+      "bulk": 1.5,
+      "traits": [
+        "thickhide"
+      ]
     },
     {
       "id": "sky_riders",
-      "name": "Sky Riders",
+      "name": "Watchers",
       "class": "Cavalry",
       "culture": "steppe",
       "stock": "noble",
-      "tier": 4,
+      "tier": 4, "blade": "steppe_sabre", "passives": ["gallop_shot", "swift"],
       "upgradesTo": [
         "sky_archers"
       ],
-      "mount": "steppe_horse",
+      "mount": "order_wing1",
       "cost": 120,
       "upgradeXp": 440,
       "look": {
-        "head": "steppe_horns",
-        "body": "deel_fur",
+        "head": "order_wing1_helm",
+        "body": "order_wing1_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "bow",
+        "weapon": "recurve",
         "plume": true,
         "tabard": true
       },
@@ -4390,25 +2691,25 @@
     },
     {
       "id": "sky_archers",
-      "name": "Sky Archers",
+      "name": "Farsight Bows",
       "class": "Cavalry",
       "culture": "steppe",
       "stock": "noble",
-      "tier": 5,
+      "tier": 5, "blade": "steppe_sabre", "passives": ["gallop_shot", "swift"],
       "upgradesTo": [
         "sky_sworn"
       ],
-      "mount": "steppe_horse",
+      "mount": "order_wing2",
       "cost": 169,
       "upgradeXp": 590,
       "look": {
-        "head": "steppe_mask",
-        "body": "lamellar_khan",
+        "head": "order_wing2_helm",
+        "body": "order_wing2_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "bow",
+        "weapon": "bow_horn",
         "plume": true,
         "cape": true,
         "tabard": true
@@ -4417,47 +2718,48 @@
     },
     {
       "id": "sky_sworn",
-      "name": "Sky-Sworn",
+      "name": "Albatross Riders",
       "class": "Cavalry",
       "culture": "steppe",
       "stock": "noble",
-      "tier": 6,
+      "tier": 6, "blade": "steppe_sabre", "passives": ["gallop_shot", "swift", "marking_arrows"],
       "upgradesTo": [],
-      "mount": "steppe_horse",
-      "cost": 234,
+      "mount": "order_wing3",
+      "cost": 210,
       "look": {
-        "head": "sky_mask",
-        "body": "lamellar_khan",
+        "head": "order_wing3_helm",
+        "body": "order_wing3_coat",
         "legs": "mail",
         "feet": "ridingboots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "bow",
+        "weapon": "naryn_bow",
         "tabard": true,
         "plume": true,
         "cape": true
       },
+      "skills": {"arms": 75, "riding": 105, "bowcraft": 120},
       "order": "sky"
     },
     {
       "id": "lantern_pikes",
-      "name": "Lantern Pikes",
+      "name": "Pearl Pikes",
       "class": "Skirmisher",
       "culture": "league",
-      "tier": 4,
+      "tier": 4, "passives": ["paid_in_full", "set_spears"],
       "upgradesTo": [
         "lantern_guards"
       ],
       "cost": 94,
       "upgradeXp": 390,
       "look": {
-        "head": "lantern_burgonet",
-        "body": "buffcoat",
+        "head": "order_pearl1_helm",
+        "body": "order_pearl1_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "pike",
+        "weapon": "brinemere_pike",
         "tabard": true,
         "plume": true
       },
@@ -4465,23 +2767,23 @@
     },
     {
       "id": "lantern_guards",
-      "name": "Lantern Guards",
+      "name": "Pearl Guard",
       "class": "Skirmisher",
       "culture": "league",
-      "tier": 5,
+      "tier": 5, "passives": ["paid_in_full", "locked_shields"],
       "upgradesTo": [
         "lantern_knights"
       ],
       "cost": 140,
       "upgradeXp": 550,
       "look": {
-        "head": "lantern_burgonet",
-        "body": "plate_lantern",
+        "head": "order_pearl2_helm",
+        "body": "order_pearl2_coat",
         "legs": "mail",
         "feet": "sabatons",
         "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "pike",
+        "shield": "order_pearl2_shield",
+        "weapon": "brinemere_sword",
         "tabard": true,
         "plume": true
       },
@@ -4489,25 +2791,26 @@
     },
     {
       "id": "lantern_knights",
-      "name": "Lantern Knights",
+      "name": "Nacre Knights",
       "class": "Skirmisher",
       "culture": "league",
       "stock": "noble",
-      "tier": 6,
+      "tier": 6, "passives": ["paid_in_full", "unshakeable", "pearl_wall"],
       "upgradesTo": [],
-      "cost": 198,
+      "cost": 185,
       "look": {
-        "head": "lantern_burgonet",
-        "body": "plate_lantern",
+        "head": "order_pearl3_helm",
+        "body": "order_pearl3_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "pike",
+        "weapon": "brinemere_halberd",
         "tabard": true,
         "plume": true,
         "cape": true
       },
+      "skills": {"arms": 150},
       "order": "lantern"
     },
     {
@@ -4522,9 +2825,10 @@
       ],
       "cost": 95,
       "upgradeXp": 400,
+      "traits": ["hollow2"],
       "look": {
-        "head": "greathelm_visor",
-        "body": "plate_hollow",
+        "head": "vespra_squire_helm",
+        "body": "vespra_squire_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
@@ -4541,39 +2845,12 @@
       "culture": "common",
       "stock": "noble",
       "tier": 5,
-      "upgradesTo": [
-        "hollow_lords"
-      ],
-      "cost": 150,
-      "upgradeXp": 560,
-      "look": {
-        "head": "hollow_crown",
-        "body": "plate_hollow",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "greatsword",
-        "cape": true
-      },
-      "passives": [
-        "fearsome",
-        "battle_fury"
-      ],
-      "order": "hollow"
-    },
-    {
-      "id": "hollow_lords",
-      "name": "Lords of the Hollow Crown",
-      "class": "Infantry",
-      "culture": "common",
-      "stock": "noble",
-      "tier": 6,
       "upgradesTo": [],
-      "cost": 172,
+      "cost": 150,
+      "traits": ["hollow3"],
       "look": {
-        "head": "hollow_crown",
-        "body": "plate_hollow",
+        "head": "vespra_knight_helm",
+        "body": "vespra_knight_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
@@ -4585,7 +2862,8 @@
         "fearsome",
         "battle_fury"
       ],
-      "order": "hollow"
+      "order": "hollow",
+      "was": ["hollow_lords"]
     },
     {
       "id": "sworn_brothers",
@@ -4656,14 +2934,13 @@
       "cost": 26,
       "upgradeXp": 180,
       "look": {
-        "head": "kettle",
-        "body": "gambeson",
+        "head": "brevon_belfry_helm",
+        "body": "brevon_belfry_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "crossbow",
-        "kit": "brevon_belfry"
+        "weapon": "crossbow"
       },
       "was": [
         "bay_crossbows",
@@ -4683,15 +2960,14 @@
       "cost": 40,
       "upgradeXp": 180,
       "look": {
-        "head": "nasal",
-        "body": "gambeson",
+        "head": "brevon_spur_helm",
+        "body": "brevon_spur_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
         "weapon": "lance",
-        "tabard": true,
-        "kit": "brevon_spur"
+        "tabard": true
       }
     },
     {
@@ -4709,8 +2985,8 @@
         "stakes"
       ],
       "look": {
-        "head": "cap",
-        "body": "tunic",
+        "head": "vespra_bowman_helm",
+        "body": "vespra_bowman_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -4731,59 +3007,14 @@
       "cost": 40,
       "upgradeXp": 200,
       "look": {
-        "head": "kettle",
-        "body": "gambeson",
+        "head": "vespra_hobilar_helm",
+        "body": "vespra_hobilar_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
         "weapon": "spear"
       }
-    },
-    {
-      "id": "hunters",
-      "name": "Hunters",
-      "class": "Archer",
-      "culture": "northern",
-      "tier": 2,
-      "upgradesTo": [
-        "rangers"
-      ],
-      "cost": 38,
-      "upgradeXp": 160,
-      "look": {
-        "head": "hood",
-        "body": "fur",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow"
-      },
-      "bulk": 1.5
-    },
-    {
-      "id": "fell_riders",
-      "name": "Boar Runners",
-      "class": "Cavalry",
-      "culture": "northern",
-      "tier": 2,
-      "upgradesTo": [
-        "mounted_yeomen"
-      ],
-      "mount": "war_boar",
-      "cost": 58,
-      "upgradeXp": 200,
-      "look": {
-        "head": "hood",
-        "body": "fur",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "spear"
-      },
-      "bulk": 1.5
     },
     {
       "id": "slingers",
@@ -4797,8 +3028,8 @@
       "cost": 21,
       "upgradeXp": 160,
       "look": {
-        "head": "turban",
-        "body": "tunic",
+        "head": "qadir_slinger_helm",
+        "body": "qadir_slinger_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -4823,65 +3054,46 @@
       "cost": 40,
       "upgradeXp": 200,
       "look": {
-        "head": "turban",
-        "body": "gambeson",
+        "head": "qadir_scout_helm",
+        "body": "qadir_scout_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "dhal",
+        "shield": "qadir_scout_shield",
         "weapon": "spear"
       }
     },
     {
-      "id": "herd_boys",
-      "name": "Herd Boys",
-      "class": "Archer",
-      "culture": "steppe",
-      "tier": 2,
-      "upgradesTo": [
-        "steppe_archers"
-      ],
-      "cost": 26,
-      "upgradeXp": 160,
-      "look": {
-        "head": "furcap",
-        "body": "deel",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow"
-      }
-    },
-    {
       "id": "herd_riders",
-      "name": "Herd Riders",
+      "name": "Kestrel Bows",
       "class": "Cavalry",
       "culture": "steppe",
       "tier": 2,
       "upgradesTo": [
-        "steppe_bows",
-        "steppe_lancers"
+        "steppe_bows"
       ],
-      "mount": "steppe_pony",
-      "cost": 40,
-      "upgradeXp": 200,
+      "cost": 60,
+      "upgradeXp": 180,
       "look": {
-        "head": "furcap",
-        "body": "deel",
+        "head": "eyrie_kestrel_helm",
+        "body": "eyrie_kestrel_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
         "weapon": "bow"
       },
+      "mount": "eyrie_hunt",
+      "muster": 2,
+      "blade": "steppe_sabre",
       "was": [
-        "banner_outriders"
+        "banner_outriders",
+        "steppe_archers"
       ]
     },
     {
       "id": "militia_crossbows",
-      "name": "Militia Crossbows",
+      "name": "Wharf Crossbows",
       "class": "Archer",
       "culture": "league",
       "tier": 2,
@@ -4891,12 +3103,12 @@
       "cost": 26,
       "upgradeXp": 160,
       "look": {
-        "head": "kettle",
-        "body": "brigandine",
+        "head": "brine_xbow_helm",
+        "body": "brine_xbow_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "none",
+        "shield": "brine_xbow_shield",
         "weapon": "crossbow"
       },
       "was": [
@@ -4906,10 +3118,10 @@
     },
     {
       "id": "light_horse",
-      "name": "Light Horse",
+      "name": "Strand Riders",
       "class": "Cavalry",
       "culture": "league",
-      "tier": 2,
+      "tier": 2, "blade": "sword",
       "upgradesTo": [
         "stradiots"
       ],
@@ -4917,18 +3129,18 @@
       "cost": 40,
       "upgradeXp": 200,
       "look": {
-        "head": "kettle",
-        "body": "gambeson",
+        "head": "brine_rider_helm",
+        "body": "brine_rider_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "kite",
-        "weapon": "spear"
+        "shield": "none",
+        "weapon": "javelin"
       }
     },
     {
       "id": "pilgrim_bows",
-      "name": "Pilgrim Crossbows",
+      "name": "Bow Brothers",
       "class": "Archer",
       "culture": "order",
       "tier": 2,
@@ -4938,13 +3150,14 @@
       "cost": 26,
       "upgradeXp": 160,
       "look": {
-        "head": "hood",
-        "body": "gambeson",
-        "legs": "cloth",
+        "head": "tarn_bowbrother_helm",
+        "body": "tarn_bowbrother_coat",
+        "legs": "mail",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "crossbow"
+        "weapon": "crossbow",
+        "tabard": true
       },
       "was": [
         "gate_crossbows"
@@ -4952,97 +3165,25 @@
     },
     {
       "id": "pilgrim_riders",
-      "name": "Pilgrim Riders",
+      "name": "Outriders",
       "class": "Cavalry",
       "culture": "order",
       "tier": 2,
       "upgradesTo": [
-        "order_riders",
-        "turcopoles"
+        "order_riders"
       ],
       "mount": "courser",
       "cost": 40,
       "upgradeXp": 200,
       "look": {
-        "head": "bucket",
-        "body": "gambeson",
+        "head": "tarn_outrider_helm",
+        "body": "tarn_outrider_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "spear",
+        "weapon": "tarn_spear",
         "tabard": true
-      }
-    },
-    {
-      "id": "camel_lancers",
-      "name": "Camel Lancers",
-      "class": "Cavalry",
-      "culture": "southern",
-      "tier": 4,
-      "upgradesTo": [
-        "camel_guard"
-      ],
-      "mount": "camel",
-      "cost": 105,
-      "upgradeXp": 450,
-      "look": {
-        "head": "turban",
-        "body": "lamellar",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "dhal",
-        "weapon": "lance",
-        "tabard": true
-      }
-    },
-    {
-      "id": "camel_guard",
-      "name": "Caravan Guard",
-      "class": "Cavalry",
-      "culture": "southern",
-      "tier": 5,
-      "upgradesTo": [
-        "sultans_camels"
-      ],
-      "mount": "camel",
-      "cost": 150,
-      "upgradeXp": 620,
-      "look": {
-        "head": "spike",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "dhal",
-        "weapon": "lance",
-        "tabard": true
-      },
-      "was": [
-        "sun_lancers"
-      ]
-    },
-    {
-      "id": "sultans_camels",
-      "name": "Great Caravan Guard",
-      "class": "Cavalry",
-      "culture": "southern",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "mount": "camel",
-      "cost": 182,
-      "look": {
-        "head": "spike",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "dhal",
-        "weapon": "lance",
-        "tabard": true,
-        "plume": true
       }
     },
     {
@@ -5051,56 +3192,32 @@
       "class": "Skirmisher",
       "culture": "southern",
       "tier": 4,
-      "upgradesTo": [
-        "fire_tower",
-        "flame_bearers"
-      ],
+      "upgradesTo": [],
       "cost": 72,
       "upgradeXp": 390,
       "look": {
-        "head": "glass_visor",
-        "body": "fire_coat",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "firepot"
-      }
-    },
-    {
-      "id": "flame_bearers",
-      "name": "Siphon Crews",
-      "class": "Skirmisher",
-      "culture": "southern",
-      "tier": 5,
-      "upgradesTo": [
-        "sun_fire"
-      ],
-      "cost": 108,
-      "upgradeXp": 550,
-      "look": {
-        "head": "glass_visor",
-        "body": "siphon_coat",
+        "head": "qadir_fire_helm",
+        "body": "qadir_fire_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "firepot",
-        "tabard": true
-      }
+        "weapon": "firepot"
+      },
+      "was": ["sun_guard","emir_spears","flame_bearers","sun_fire"]
     },
     {
       "id": "fire_tower",
       "name": "Fire Towers",
       "class": "Cavalry",
       "culture": "southern",
-      "tier": 5,
+      "tier": 5, "blade": "scimitar",
       "upgradesTo": [],
       "cost": 190,
       "mount": "pack_beast",
       "look": {
-        "head": "turban",
-        "body": "fire_coat",
+        "head": "qadir_crew_helm",
+        "body": "qadir_crew_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -5109,192 +3226,39 @@
       }
     },
     {
-      "id": "sun_fire",
-      "name": "Fire Masters",
-      "class": "Skirmisher",
-      "culture": "southern",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 178,
-      "look": {
-        "head": "lens_helm",
-        "body": "siphon_coat",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "firepot",
-        "tabard": true
-      },
-      "stock": "noble"
-    },
-    {
       "id": "steppe_lancers",
-      "name": "Steppe Lancers",
+      "name": "Talon Lancers",
       "class": "Cavalry",
       "culture": "steppe",
       "tier": 3,
-      "upgradesTo": [
-        "torguud_lancers"
-      ],
-      "mount": "steppe_horse",
-      "cost": 68,
-      "upgradeXp": 320,
+      "upgradesTo": [],
+      "cost": 100,
+      "upgradeXp": 540,
       "look": {
-        "head": "wolf_fur",
-        "body": "silk_lamellar",
+        "head": "eyrie_lancer_helm",
+        "body": "eyrie_lancer_coat",
         "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "round",
+        "feet": "ridingboots",
+        "hands": "gauntlets",
+        "shield": "none",
         "weapon": "lance"
-      }
-    },
-    {
-      "id": "torguud_lancers",
-      "name": "Torguud Lancers",
-      "class": "Cavalry",
-      "culture": "steppe",
-      "tier": 4,
-      "upgradesTo": [
+      },
+      "mount": "eyrie_hunt",
+      "muster": 2,
+      "was": [
+        "horde_spears",
+        "tug_bearers",
+        "tumen_spears",
+        "tug_guard",
+        "sky_spears",
+        "tug_lords",
+        "torguud_lancers",
         "iron_lancers"
-      ],
-      "mount": "steppe_horse",
-      "cost": 105,
-      "upgradeXp": 450,
-      "look": {
-        "head": "wolf_fur",
-        "body": "silk_lamellar",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "round",
-        "weapon": "lance"
-      }
-    },
-    {
-      "id": "iron_lancers",
-      "name": "Iron Lancers",
-      "class": "Cavalry",
-      "culture": "steppe",
-      "tier": 5,
-      "upgradesTo": [
-        "khans_lancers"
-      ],
-      "mount": "cataphract_horse",
-      "cost": 150,
-      "upgradeXp": 620,
-      "look": {
-        "head": "steppe",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "lance"
-      }
-    },
-    {
-      "id": "khans_lancers",
-      "name": "Khan's Lancers",
-      "class": "Cavalry",
-      "culture": "steppe",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "mount": "cataphract_horse",
-      "cost": 182,
-      "upgradeXp": 800,
-      "look": {
-        "head": "steppe",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "lance",
-        "plume": true
-      },
-      "was": [
-        "banner_lancers",
-        "brine_cataphracts"
-      ]
-    },
-    {
-      "id": "free_companions",
-      "name": "Free Companions",
-      "class": "Skirmisher",
-      "culture": "league",
-      "tier": 4,
-      "upgradesTo": [
-        "condottiere_foot"
-      ],
-      "cost": 79,
-      "upgradeXp": 390,
-      "look": {
-        "head": "barbute",
-        "body": "brigandine",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "halberd"
-      },
-      "was": [
-        "pavise_spears"
-      ]
-    },
-    {
-      "id": "condottiere_foot",
-      "name": "Condottiere Foot",
-      "class": "Skirmisher",
-      "culture": "league",
-      "tier": 5,
-      "upgradesTo": [
-        "captains_of_fortune"
-      ],
-      "cost": 119,
-      "upgradeXp": 550,
-      "look": {
-        "head": "barbute",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "halberd"
-      },
-      "was": [
-        "wall_spears"
-      ]
-    },
-    {
-      "id": "captains_of_fortune",
-      "name": "Captains of Fortune",
-      "class": "Skirmisher",
-      "culture": "league",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 167,
-      "upgradeXp": 740,
-      "look": {
-        "head": "barbute",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "halberd",
-        "plume": true
-      },
-      "stock": "noble",
-      "was": [
-        "lagoon_wall"
       ]
     },
     {
       "id": "hammer_brothers",
-      "name": "Hammer Brothers",
+      "name": "Slayers",
       "class": "Infantry",
       "culture": "order",
       "stock": "noble",
@@ -5305,13 +3269,13 @@
       "cost": 78,
       "upgradeXp": 400,
       "look": {
-        "head": "bucket",
-        "body": "mail",
-        "legs": "mail",
-        "feet": "boots",
+        "head": "tarn_slayer4_helm",
+        "body": "tarn_slayer4_coat",
+        "legs": "plate",
+        "feet": "sabatons",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "morningstar",
+        "weapon": "tarn_longsword",
         "tabard": true
       },
       "was": [
@@ -5320,96 +3284,29 @@
     },
     {
       "id": "iron_hammers",
-      "name": "Iron Hammers",
+      "name": "Grand Slayers",
       "class": "Infantry",
       "culture": "order",
       "stock": "noble",
       "tier": 5,
-      "upgradesTo": [
-        "hammers_of_the_sun"
-      ],
+      "upgradesTo": [],
       "cost": 115,
       "upgradeXp": 560,
       "look": {
-        "head": "sun_slit",
-        "body": "plate",
+        "head": "tarn_grandslayer_helm",
+        "body": "tarn_grandslayer_coat",
         "legs": "plate",
         "feet": "sabatons",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "morningstar",
+        "weapon": "tarn_greatblade",
         "tabard": true
       },
       "was": [
-        "sun_paladins"
-      ]
-    },
-    {
-      "id": "hammers_of_the_sun",
-      "name": "Hammers of the Sun",
-      "class": "Infantry",
-      "culture": "order",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 163,
-      "upgradeXp": 750,
-      "look": {
-        "head": "austere_greathelm",
-        "body": "grey_plate_surcoat",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "great_maul",
-        "cape": true
-      },
-      "was": [
+        "sun_paladins",
+        "hammers_of_the_sun",
         "chapter_sergeants"
       ]
-    },
-    {
-      "id": "turcopoles",
-      "name": "Turcopoles",
-      "class": "Cavalry",
-      "culture": "order",
-      "tier": 3,
-      "upgradesTo": [
-        "veteran_turcopoles"
-      ],
-      "mount": "courser",
-      "cost": 64,
-      "upgradeXp": 310,
-      "look": {
-        "head": "kettle",
-        "body": "gambeson",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow"
-      }
-    },
-    {
-      "id": "veteran_turcopoles",
-      "name": "Veteran Turcopoles",
-      "class": "Cavalry",
-      "culture": "order",
-      "tier": 4,
-      "upgradesTo": [],
-      "mount": "courser",
-      "cost": 93,
-      "upgradeXp": 440,
-      "look": {
-        "head": "kettle",
-        "body": "gambeson",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow",
-        "tabard": true
-      }
     },
     {
       "id": "goblin_warlord",
@@ -6669,254 +4566,90 @@
       }
     },
     {
-      "id": "compact_knights",
-      "name": "Compact Knights",
-      "class": "Infantry",
-      "culture": "crimson",
-      "tier": 4,
-      "stock": "noble",
-      "upgradesTo": [
-        "sword_brethren"
-      ],
-      "cost": 82,
-      "upgradeXp": 220,
-      "look": {
-        "head": "burgonet",
-        "body": "coatofplates",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "longsword",
-        "tabard": true
-      }
-    },
-    {
-      "id": "huscarl_thanes",
-      "name": "Huscarl Thanes",
-      "class": "Infantry",
-      "culture": "northern",
-      "tier": 5,
-      "stock": "noble",
-      "upgradesTo": [
-        "iron_thanes"
-      ],
-      "cost": 170,
-      "upgradeXp": 340,
-      "look": {
-        "head": "spangen",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "bardiche",
-        "tabard": true,
-        "cape": true
-      },
-      "bulk": 1.5
-    },
-    {
       "id": "faris_foot",
-      "name": "Household Foot",
-      "class": "Infantry",
+      "name": "Powder Provosts",
+      "class": "Archer",
+      "muster": 4,
+      "blade": "mace",
       "culture": "southern",
       "tier": 4,
       "stock": "noble",
-      "upgradesTo": [
-        "mamluk_foot"
-      ],
-      "cost": 80,
+      "upgradesTo": ["mamluk_foot"],
+      "cost": 240,
       "upgradeXp": 220,
       "look": {
-        "head": "spike",
-        "body": "lamellar",
+        "head": "qadir_provost_helm",
+        "body": "qadir_provost_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "scimitar",
+        "shield": "none",
+        "weapon": "gonne",
         "tabard": true
       },
-      "was": [
-        "rift_marines"
-      ]
+      "was": ["rift_marines","faris_riders","mamluks"]
     },
     {
       "id": "mamluk_foot",
-      "name": "Household Veterans",
-      "class": "Infantry",
+      "name": "Proofmasters",
+      "class": "Archer",
+      "muster": 4,
+      "blade": "mace",
       "culture": "southern",
       "tier": 5,
       "stock": "noble",
-      "upgradesTo": [
-        "emir_guard"
-      ],
-      "cost": 116,
+      "upgradesTo": [],
+      "cost": 370,
       "upgradeXp": 340,
       "look": {
-        "head": "kulah",
-        "body": "glass_lamellar",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "mirror_shield",
-        "weapon": "scimitar",
-        "tabard": true,
-        "cape": true
-      }
-    },
-    {
-      "id": "faris_riders",
-      "name": "Household Riders",
-      "class": "Cavalry",
-      "culture": "southern",
-      "tier": 4,
-      "stock": "noble",
-      "upgradesTo": [
-        "mamluk_knights"
-      ],
-      "cost": 100,
-      "upgradeXp": 220,
-      "look": {
-        "head": "spike",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "scimitar",
-        "tabard": true
-      },
-      "mount": "warhorse",
-      "was": [
-        "mamluks"
-      ]
-    },
-    {
-      "id": "mamluk_knights",
-      "name": "Household Lancers",
-      "class": "Cavalry",
-      "culture": "southern",
-      "tier": 5,
-      "stock": "noble",
-      "upgradesTo": [
-        "emir_mamluks"
-      ],
-      "cost": 148,
-      "upgradeXp": 340,
-      "look": {
-        "head": "kulah",
-        "body": "scale",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "scimitar",
-        "tabard": true,
-        "cape": true
-      },
-      "mount": "destrier"
-    },
-    {
-      "id": "noyan_foot",
-      "name": "Noyan Footmen",
-      "class": "Infantry",
-      "culture": "steppe",
-      "tier": 4,
-      "stock": "noble",
-      "upgradesTo": [
-        "baghatur_foot"
-      ],
-      "cost": 82,
-      "upgradeXp": 220,
-      "look": {
-        "head": "steppe",
-        "body": "silk_lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "daneaxe",
-        "tabard": true
-      }
-    },
-    {
-      "id": "baghatur_foot",
-      "name": "Steppe Champions",
-      "class": "Infantry",
-      "culture": "steppe",
-      "tier": 5,
-      "stock": "noble",
-      "upgradesTo": [
-        "noyan_guard"
-      ],
-      "cost": 118,
-      "upgradeXp": 340,
-      "look": {
-        "head": "steppe",
-        "body": "silk_lamellar",
+        "head": "qadir_proofmaster_helm",
+        "body": "qadir_proofmaster_coat",
         "legs": "plate",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "daneaxe",
+        "weapon": "gonne",
         "tabard": true,
         "cape": true
-      }
+      },
+      "was": ["emir_mamluks","dune_raiders","mamluk_knights"]
     },
     {
       "id": "noyan_squires",
-      "name": "Noyan Riders",
+      "name": "Gyrfalcon Riders",
       "class": "Cavalry",
       "culture": "steppe",
       "tier": 4,
-      "stock": "noble",
       "upgradesTo": [
-        "baghatur"
+        "kheshig"
       ],
-      "cost": 100,
-      "upgradeXp": 220,
+      "cost": 180,
+      "upgradeXp": 1620,
       "look": {
-        "head": "steppe",
-        "body": "lamellar",
+        "head": "eyrie_gyrfalcon_helm",
+        "body": "eyrie_gyrfalcon_coat",
         "legs": "mail",
-        "feet": "boots",
+        "feet": "ridingboots",
         "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "lance",
-        "tabard": true
+        "shield": "none",
+        "weapon": "recurve"
       },
-      "mount": "steppe_horse"
-    },
-    {
-      "id": "baghatur",
-      "name": "Baghatur",
-      "class": "Cavalry",
-      "culture": "steppe",
-      "tier": 5,
-      "stock": "noble",
-      "upgradesTo": [
-        "khans_lancers"
+      "mount": "eyrie_full",
+      "muster": 2,
+      "blade": "glaive",
+      "traits": [
+        "ridethrough2"
       ],
-      "cost": 148,
-      "upgradeXp": 340,
-      "look": {
-        "head": "steppe",
-        "body": "lamellar",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "lance",
-        "tabard": true,
-        "cape": true
-      },
-      "mount": "destrier"
+      "stock": "noble",
+      "was": [
+        "noyan_foot",
+        "baghatur_foot",
+        "baghatur"
+      ]
     },
     {
       "id": "patrician_guard",
-      "name": "Patrician Guard",
+      "name": "House Wardens",
       "class": "Infantry",
       "culture": "league",
       "tier": 4,
@@ -6927,112 +4660,46 @@
       "cost": 82,
       "upgradeXp": 220,
       "look": {
-        "head": "barbute",
-        "body": "plate",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "longsword",
-        "tabard": true
-      }
-    },
-    {
-      "id": "senate_guard",
-      "name": "Senate Guard",
-      "class": "Infantry",
-      "culture": "league",
-      "tier": 5,
-      "stock": "noble",
-      "upgradesTo": [
-        "doge_guard"
-      ],
-      "cost": 118,
-      "upgradeXp": 340,
-      "look": {
-        "head": "barbute_crest",
-        "body": "plate",
-        "legs": "splint",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "longsword",
-        "tabard": true,
-        "cape": true
-      }
-    },
-    {
-      "id": "signoria_lancers",
-      "name": "Signoria Lancers",
-      "class": "Cavalry",
-      "culture": "league",
-      "tier": 4,
-      "stock": "noble",
-      "upgradesTo": [
-        "guild_knights"
-      ],
-      "cost": 98,
-      "upgradeXp": 220,
-      "look": {
-        "head": "barbute",
-        "body": "mail",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "kite",
-        "weapon": "lance",
-        "tabard": true
-      },
-      "mount": "warhorse"
-    },
-    {
-      "id": "guild_knights",
-      "name": "Guild Knights",
-      "class": "Cavalry",
-      "culture": "league",
-      "tier": 5,
-      "stock": "noble",
-      "upgradesTo": [
-        "doge_lances"
-      ],
-      "cost": 145,
-      "upgradeXp": 340,
-      "look": {
-        "head": "barbute",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "kite",
-        "weapon": "lance",
-        "tabard": true,
-        "cape": true
-      },
-      "mount": "destrier"
-    },
-    {
-      "id": "northern_hearthguard",
-      "name": "Thane Hearthguard",
-      "class": "Infantry",
-      "culture": "northern",
-      "tier": 4,
-      "stock": "noble",
-      "upgradesTo": [
-        "huscarl_thanes"
-      ],
-      "cost": 119,
-      "upgradeXp": 220,
-      "look": {
-        "head": "spangen",
-        "body": "mail_fur",
+        "head": "brine_warden_helm",
+        "body": "brine_warden_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "daneaxe",
+        "weapon": "halberd",
         "tabard": true
       },
-      "bulk": 1.5
+      "was": [
+        "signoria_lancers"
+      ]
+    },
+    {
+      "id": "senate_guard",
+      "name": "Harbour Wardens",
+      "class": "Infantry",
+      "culture": "league",
+      "tier": 5,
+      "stock": "noble",
+      "upgradesTo": [],
+      "cost": 118,
+      "upgradeXp": 340,
+      "look": {
+        "head": "brine_harbour_helm",
+        "body": "brine_harbour_coat",
+        "legs": "splint",
+        "feet": "boots",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "halberd",
+        "tabard": true,
+        "cape": true
+      },
+      "was": [
+        "doge_guard",
+        "admirals_guard",
+        "arsenal_guard",
+        "guild_knights"
+      ]
     },
     {
       "id": "cutthroats",
@@ -7440,7 +5107,7 @@
       "name": "Ember Scouts",
       "class": "Cavalry",
       "culture": "azure_march",
-      "tier": 2,
+      "tier": 2, "blade": "sword",
       "stock": "common",
       "upgradesTo": [
         "border_outriders"
@@ -7448,14 +5115,13 @@
       "cost": 38,
       "upgradeXp": 180,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "brevon_ember_helm",
+        "body": "brevon_ember_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "javelin",
-        "kit": "brevon_ember"
+        "weapon": "javelin"
       },
       "mount": "march_hobby",
       "traits": [
@@ -7464,7 +5130,7 @@
     },
     {
       "id": "alpine_axemen",
-      "name": "Alpine Axemen",
+      "name": "Hill Hirelings",
       "class": "Infantry",
       "culture": "crimson_alpine",
       "tier": 2,
@@ -7475,36 +5141,13 @@
       "cost": 26,
       "upgradeXp": 140,
       "look": {
-        "head": "cap",
-        "body": "crag_tunic",
+        "head": "crag_hireling_helm",
+        "body": "crag_hireling_coat",
         "legs": "furlegs",
         "feet": "furboots",
         "hands": "skin",
-        "shield": "round",
-        "weapon": "axe"
-      },
-      "traits": [
-        "hillborn"
-      ]
-    },
-    {
-      "id": "summit_wardens",
-      "name": "Summit Wardens",
-      "class": "Infantry",
-      "culture": "crimson_alpine",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 114,
-      "upgradeXp": 340,
-      "look": {
-        "head": "spangen",
-        "body": "mail_fur",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
         "shield": "none",
-        "weapon": "bardiche"
+        "weapon": "crag_billhook"
       },
       "traits": [
         "hillborn"
@@ -7512,119 +5155,76 @@
     },
     {
       "id": "taiga_trappers",
-      "name": "Taiga Trappers",
-      "class": "Archer",
+      "name": "Snare Setters",
+      "class": "Skirmisher",
       "culture": "northern_taiga",
       "tier": 1,
-      "stock": "common",
       "upgradesTo": [
         "holt_bowmen",
-        "raiders",
         "axemen",
-        "spear_karls",
-        "hunters",
-        "fell_riders"
+        "raiders",
+        "spear_karls"
       ],
-      "cost": 10,
+      "cost": 12,
       "upgradeXp": 60,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "skar_snare_helm",
+        "body": "skar_snare_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "bow"
-      }
+        "weapon": "spear"
+      },
+      "traits": [
+        "thickhide",
+        "woodwise",
+        "netter"
+      ],
+      "stock": "common",
+      "bulk": 1.25
     },
     {
       "id": "frost_hunters",
-      "name": "Frost Hunters",
-      "class": "Archer",
+      "name": "Widowmakers",
+      "class": "Skirmisher",
       "culture": "northern_taiga",
       "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "snow_stalkers"
-      ],
-      "cost": 52,
-      "upgradeXp": 160,
+      "upgradesTo": [],
+      "cost": 60,
+      "upgradeXp": 540,
       "look": {
-        "head": "hood",
-        "body": "leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "longbow"
-      },
-      "traits": [
-        "woodwise"
-      ]
-    },
-    {
-      "id": "snow_stalkers",
-      "name": "Snow Stalkers",
-      "class": "Archer",
-      "culture": "northern_taiga",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [
-        "taiga_rangers"
-      ],
-      "cost": 84,
-      "upgradeXp": 230,
-      "look": {
-        "head": "spangen",
-        "body": "gambeson_fur",
+        "head": "skar_widowmaker_helm",
+        "body": "skar_widowmaker_coat",
         "legs": "furlegs",
         "feet": "furboots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "longbow"
+        "weapon": "boar_spear"
       },
+      "traits": [
+        "thickhide",
+        "woodwise",
+        "netter"
+      ],
       "was": [
         "composite_bowmen",
-        "woodland_stalkers"
-      ],
-      "traits": [
-        "woodwise"
-      ]
-    },
-    {
-      "id": "taiga_rangers",
-      "name": "Taiga Rangers",
-      "class": "Archer",
-      "culture": "northern_taiga",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 124,
-      "upgradeXp": 340,
-      "look": {
-        "head": "spangen_wolf",
-        "body": "gambeson_fur",
-        "legs": "furlegs",
-        "feet": "furboots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "longbow"
-      },
-      "was": [
         "highland_marksmen",
         "shadow_hunters",
-        "snowfield_hunters"
+        "snow_stalkers",
+        "snowfield_hunters",
+        "taiga_rangers",
+        "woodland_stalkers"
       ],
-      "traits": [
-        "woodwise"
-      ]
+      "stock": "common",
+      "bulk": 1.25
     },
     {
       "id": "dune_skirmishers",
       "name": "Dune Skirmishers",
       "class": "Cavalry",
       "culture": "southern_dune",
-      "tier": 2,
+      "tier": 2, "blade": "scimitar",
       "stock": "common",
       "upgradesTo": [
         "sand_raiders"
@@ -7632,8 +5232,8 @@
       "cost": 40,
       "upgradeXp": 100,
       "look": {
-        "head": "turban",
-        "body": "tunic",
+        "head": "qadir_skirmisher_helm",
+        "body": "qadir_skirmisher_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -7652,18 +5252,16 @@
       "culture": "southern_dune",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "dune_lancers"
-      ],
+      "upgradesTo": [],
       "cost": 66,
       "upgradeXp": 160,
       "look": {
-        "head": "turban",
-        "body": "gambeson",
+        "head": "qadir_raider_helm",
+        "body": "qadir_raider_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "kalkan",
+        "shield": "qadir_raider_shield",
         "weapon": "scimitar"
       },
       "mount": "camel",
@@ -7672,64 +5270,12 @@
       },
       "traits": [
         "sandborn"
-      ]
-    },
-    {
-      "id": "dune_lancers",
-      "name": "Dune Lancers",
-      "class": "Cavalry",
-      "culture": "southern_dune",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [
-        "mirage_riders"
       ],
-      "cost": 98,
-      "upgradeXp": 230,
-      "look": {
-        "head": "spike",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "kalkan",
-        "weapon": "spear"
-      },
-      "mount": "camel",
-      "traits": [
-        "sandborn"
-      ]
-    },
-    {
-      "id": "mirage_riders",
-      "name": "Mirage Riders",
-      "class": "Cavalry",
-      "culture": "southern_dune",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 144,
-      "upgradeXp": 340,
-      "look": {
-        "head": "turban",
-        "body": "lamellar",
-        "legs": "cloth",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "cane_lance"
-      },
-      "mount": "war_camel",
-      "skills": {
-        "arms": 53.5
-      },
-      "traits": [
-        "sandborn"
-      ]
+      "was": ["dune_lancers","mirage_riders"]
     },
     {
       "id": "salt_scouts",
-      "name": "Salt Scouts",
+      "name": "Wreck Riders",
       "class": "Cavalry",
       "culture": "steppe_salt",
       "tier": 2,
@@ -7740,174 +5286,167 @@
       "cost": 38,
       "upgradeXp": 100,
       "look": {
-        "head": "cap",
-        "body": "gambeson",
+        "head": "salt_wreck_helm",
+        "body": "salt_wreck_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "none",
-        "weapon": "spear"
+        "shield": "salt_wreck_shield",
+        "weapon": "salt_harpoon"
       },
       "mount": "steppe_pony",
       "was": [
         "horde_lancers"
-      ],
-      "traits": [
-        "ironclad"
       ]
     },
     {
       "id": "salt_lancers",
-      "name": "Salt Lancers",
+      "name": "Tide Reavers",
       "class": "Cavalry",
       "culture": "steppe_salt",
       "tier": 4,
       "stock": "common",
-      "upgradesTo": [
-        "salt_cataphracts"
-      ],
+      "upgradesTo": [],
       "cost": 98,
       "upgradeXp": 230,
       "look": {
-        "head": "kulah",
-        "body": "lamellar",
+        "head": "salt_tide_helm",
+        "body": "salt_tide_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "kalkan",
-        "weapon": "hooked_lance"
+        "shield": "salt_tide_shield",
+        "weapon": "salt_gafflance"
       },
-      "mount": "warhorse",
+      "mount": "steppe_horse",
       "was": [
-        "free_lancers"
-      ],
-      "traits": [
-        "ironclad"
-      ]
-    },
-    {
-      "id": "salt_cataphracts",
-      "name": "Salt Cataphracts",
-      "class": "Cavalry",
-      "culture": "steppe_salt",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 146,
-      "upgradeXp": 340,
-      "look": {
-        "head": "steppe_plumed_helm",
-        "body": "lacquered_lamellar",
-        "legs": "splint",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "kalkan",
-        "weapon": "hooked_lance",
-        "tabard": true
-      },
-      "mount": "salt_cataphract_charger",
-      "was": [
+        "free_lancers",
+        "salt_cataphracts",
         "horde_champions"
-      ],
-      "traits": [
-        "ironclad"
       ]
     },
     {
       "id": "marsh_spears",
-      "name": "Marsh Spears",
-      "class": "Skirmisher",
+      "name": "Eel Wardens",
+      "class": "Archer",
       "culture": "league_fen",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "fen_wardens"
-      ],
+      "upgradesTo": [],
       "cost": 44,
-      "upgradeXp": 160,
       "look": {
-        "head": "kettle",
-        "body": "reed_cloak",
+        "head": "brine_reedwarden_helm",
+        "body": "brine_reedwarden_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "marsh_fork"
+        "weapon": "sling"
       },
       "traits": [
         "fenborn"
+      ],
+      "was": [
+        "fen_wardens"
       ]
     },
     {
       "id": "gate_militia",
-      "name": "Gate Militia",
+      "name": "Gate Watch",
       "class": "Skirmisher",
       "culture": "order_warden",
       "tier": 1,
       "stock": "common",
       "upgradesTo": [
         "pass_spearmen",
-        "chapter_foot",
-        "pass_spears",
-        "pilgrim_bows",
-        "pilgrim_riders"
+        "warden_bows"
       ],
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "wool_coif",
-        "body": "fyrd_smock",
+        "head": "tarn_gatewatch_helm",
+        "body": "tarn_gatewatch_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "none",
-        "weapon": "spear"
+        "shield": "tarn_gatewatch_shield",
+        "weapon": "tarn_spear",
+        "tabard": false
       }
     },
     {
       "id": "pass_halberds",
-      "name": "Pass Halberds",
+      "name": "Gate Halberds",
       "class": "Skirmisher",
       "culture": "order_warden",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "warden_polehammers"
-      ],
+      "upgradesTo": [],
       "cost": 46,
       "upgradeXp": 160,
       "look": {
-        "head": "kettle",
-        "body": "mail",
+        "head": "tarn_halberd_helm",
+        "body": "tarn_halberd_coat",
+        "legs": "mail",
+        "feet": "boots",
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "halberd",
+        "tabard": false
+      },
+      "traits": [
+        "holdfast"
+      ],
+      "was": [
+        "warden_polehammers",
+        "gate_champions"
+      ]
+    },
+    {
+      "id": "warden_bows",
+      "name": "Pass Bows",
+      "class": "Archer",
+      "culture": "order_warden",
+      "tier": 2,
+      "stock": "common",
+      "upgradesTo": [
+        "warden_arbalests"
+      ],
+      "cost": 26,
+      "upgradeXp": 160,
+      "look": {
+        "head": "tarn_passbow_helm",
+        "body": "tarn_passbow_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "halberd"
+        "weapon": "recurve",
+        "tabard": false
       },
       "traits": [
         "holdfast"
       ]
     },
     {
-      "id": "gate_champions",
-      "name": "Gate Champions",
-      "class": "Skirmisher",
+      "id": "warden_arbalests",
+      "name": "Canyon Arbalests",
+      "class": "Archer",
       "culture": "order_warden",
-      "tier": 5,
-      "stock": "noble",
+      "tier": 3,
+      "stock": "common",
       "upgradesTo": [],
-      "cost": 120,
-      "upgradeXp": 340,
+      "cost": 53,
+      "upgradeXp": 260,
       "look": {
-        "head": "austere_greathelm",
-        "body": "coatofplates",
-        "legs": "plate",
+        "head": "tarn_arbalest_helm",
+        "body": "tarn_arbalest_coat",
+        "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "lucerne_hammer",
-        "cape": true
+        "weapon": "arbalest",
+        "tabard": false
       },
       "traits": [
         "holdfast"
@@ -7928,14 +5467,13 @@
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "wool_coif",
-        "body": "fyrd_smock",
+        "head": "brevon_levy_helm",
+        "body": "brevon_levy_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
-        "weapon": "spear",
-        "kit": "brevon_levy"
+        "shield": "brevon_levy_shield",
+        "weapon": "spear"
       },
       "was": [
         "abbey_yeomen",
@@ -7954,14 +5492,13 @@
       "cost": 24,
       "upgradeXp": 180,
       "look": {
-        "head": "cervelliere",
-        "body": "gambeson",
+        "head": "brevon_shire_helm",
+        "body": "brevon_shire_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "kite",
-        "weapon": "sword",
-        "kit": "brevon_shire"
+        "shield": "brevon_shire_shield",
+        "weapon": "sword"
       },
       "was": [
         "harbor_watch"
@@ -7980,14 +5517,13 @@
       "cost": 24,
       "upgradeXp": 180,
       "look": {
-        "head": "kettle",
-        "body": "gambeson",
+        "head": "brevon_hedge_helm",
+        "body": "brevon_hedge_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "heater",
-        "weapon": "spear",
-        "kit": "brevon_hedge"
+        "shield": "brevon_hedge_shield",
+        "weapon": "spear"
       },
       "was": [
         "crown_yeomen"
@@ -8007,15 +5543,14 @@
       "upgradeXp": 540,
       "mount": "warhorse",
       "look": {
-        "head": "bascinet",
-        "body": "mail",
+        "head": "brevon_ironspur_helm",
+        "body": "brevon_ironspur_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "heater",
+        "shield": "brevon_ironspur_shield",
         "weapon": "lance",
-        "tabard": true,
-        "kit": "brevon_ironspur"
+        "tabard": true
       }
     },
     {
@@ -8033,15 +5568,14 @@
       "upgradeXp": 540,
       "mount": "tourney_destrier",
       "look": {
-        "head": "sallet",
-        "body": "mail_hauberk",
+        "head": "brevon_squire_helm",
+        "body": "brevon_squire_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "notched_heater",
+        "shield": "brevon_squire_shield",
         "weapon": "lance",
-        "tabard": true,
-        "kit": "brevon_squire"
+        "tabard": true
       },
       "was": [
         "brevon_esquires",
@@ -8066,8 +5600,8 @@
         "ward"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
+        "head": "mage_azure1_helm",
+        "body": "mage_azure1_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -8091,14 +5625,13 @@
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "hood",
-        "body": "leather",
+        "head": "brevon_beacon_helm",
+        "body": "brevon_beacon_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
-        "weapon": "axe",
-        "kit": "brevon_beacon"
+        "shield": "brevon_beacon_shield",
+        "weapon": "axe"
       }
     },
     {
@@ -8106,20 +5639,19 @@
       "name": "Wildfire Outriders",
       "class": "Cavalry",
       "culture": "azure_march",
-      "tier": 3,
+      "tier": 3, "blade": "sword",
       "upgradesTo": [],
       "cost": 56,
       "upgradeXp": 540,
       "mount": "march_hobby",
       "look": {
-        "head": "kettle",
-        "body": "mail",
+        "head": "brevon_wildfire_helm",
+        "body": "brevon_wildfire_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "round",
-        "weapon": "javelin",
-        "kit": "brevon_wildfire"
+        "shield": "brevon_wildfire_shield",
+        "weapon": "javelin"
       },
       "traits": [
         "outrider"
@@ -8144,12 +5676,12 @@
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "felt_bonnet",
-        "body": "linen_doublet",
+        "head": "vespra_militia_helm",
+        "body": "vespra_militia_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "buckler",
+        "shield": "vespra_militia_shield",
         "weapon": "sword"
       },
       "was": [
@@ -8168,12 +5700,12 @@
       "cost": 24,
       "upgradeXp": 150,
       "look": {
-        "head": "kettle",
-        "body": "half_plate",
+        "head": "vespra_ward_helm",
+        "body": "vespra_ward_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "engraved_rotella",
+        "shield": "vespra_ward_shield",
         "weapon": "sword"
       },
       "was": [
@@ -8192,8 +5724,8 @@
       "cost": 24,
       "upgradeXp": 150,
       "look": {
-        "head": "kettle",
-        "body": "gambeson",
+        "head": "vespra_billman_helm",
+        "body": "vespra_billman_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -8207,51 +5739,46 @@
     },
     {
       "id": "vespra_billmen",
-      "name": "Vespra Partisans",
+      "name": "Guild Partisans",
       "class": "Skirmisher",
       "culture": "crimson",
       "tier": 3,
-      "upgradesTo": [
-        "halberdiers"
-      ],
+      "upgradesTo": [],
       "cost": 46,
-      "upgradeXp": 250,
       "look": {
-        "head": "kettle_brimmed",
-        "body": "mail",
+        "head": "vespra_partisan_helm",
+        "body": "vespra_partisan_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
         "weapon": "partisan"
       },
-      "was": [
+      "was": ["halberdiers","heavy_halberdiers","royal_halberdiers","crag_halberdiers","patrician_halberds","signoria_halberds","summit_halberdiers",
         "civic_pikemen",
         "crag_pikemen"
       ]
     },
     {
       "id": "vespra_lancers",
-      "name": "Vespra Lancers",
+      "name": "Ward Lancers",
       "class": "Cavalry",
       "culture": "crimson",
       "tier": 3,
-      "upgradesTo": [
-        "knights"
-      ],
+      "upgradesTo": [],
       "cost": 58,
-      "upgradeXp": 280,
       "mount": "warhorse",
       "look": {
-        "head": "sallet",
-        "body": "half_plate",
+        "head": "vespra_lancer_helm",
+        "body": "vespra_lancer_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "heater",
+        "shield": "vespra_lancer_shield",
         "weapon": "lance",
         "tabard": true
-      }
+      },
+      "was": ["knights","cataphracts","iron_cataphracts"]
     },
     {
       "id": "signorial_cadets",
@@ -8260,55 +5787,28 @@
       "culture": "crimson",
       "stock": "noble",
       "tier": 3,
-      "upgradesTo": [
-        "compact_knights",
-        "rose_blades",
-        "sworn_brothers",
-        "hollow_squires"
-      ],
+      "upgradesTo": ["hollow_squires"],
       "cost": 54,
       "upgradeXp": 260,
+      "traits": ["hollow1"],
       "look": {
-        "head": "feather_cap",
-        "body": "coatofplates",
+        "head": "vespra_cadet_helm",
+        "body": "vespra_cadet_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
         "shield": "none",
         "weapon": "kriegsmesser",
         "tabard": true
-      }
-    },
-    {
-      "id": "compagnia_squires",
-      "name": "Compagnia Squires",
-      "class": "Cavalry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 3,
-      "upgradesTo": [
-        "knights"
-      ],
-      "cost": 68,
-      "upgradeXp": 280,
-      "mount": "warhorse",
-      "look": {
-        "head": "sallet_visored",
-        "body": "mail_hauberk",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "lance",
-        "tabard": true
-      }
+      },
+      "was": ["compagnia_squires"]
     },
     {
       "id": "hedge_apprentices",
       "name": "Hedge Apprentices",
       "class": "Caster",
       "culture": "crimson",
-      "tier": 2,
+      "tier": 3,
       "upgradesTo": [
         "hedge_witches"
       ],
@@ -8318,84 +5818,13 @@
         "mire"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
+        "head": "mage_crimson1_helm",
+        "body": "mage_crimson1_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
         "weapon": "staff"
-      }
-    },
-    {
-      "id": "vespran_hammers",
-      "name": "Vespran Hammers",
-      "class": "Infantry",
-      "culture": "crimson",
-      "tier": 4,
-      "upgradesTo": [
-        "poleaxe_condotta"
-      ],
-      "cost": 78,
-      "upgradeXp": 400,
-      "look": {
-        "head": "burgonet",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "warhammer",
-        "tabard": true
-      },
-      "was": [
-        "patrician_duelists"
-      ]
-    },
-    {
-      "id": "poleaxe_condotta",
-      "name": "Poleaxe Condotta",
-      "class": "Infantry",
-      "culture": "crimson",
-      "tier": 5,
-      "upgradesTo": [
-        "rose_mauls"
-      ],
-      "cost": 115,
-      "upgradeXp": 560,
-      "look": {
-        "head": "sallet_crest",
-        "body": "coatofplates",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "poleaxe",
-        "tabard": true,
-        "plume": true
-      }
-    },
-    {
-      "id": "rose_mauls",
-      "name": "Rose Mauls",
-      "class": "Infantry",
-      "culture": "crimson",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 163,
-      "upgradeXp": 750,
-      "look": {
-        "head": "rose_sallet",
-        "body": "plate_vespran",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "great_maul",
-        "tabard": true,
-        "plume": true,
-        "cape": true
       }
     },
     {
@@ -8414,18 +5843,18 @@
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "hood",
-        "body": "fur",
+        "head": "crag_herdsman_helm",
+        "body": "crag_herdsman_coat",
         "legs": "furlegs",
         "feet": "furboots",
         "hands": "skin",
-        "shield": "round",
+        "shield": "none",
         "weapon": "axe"
       }
     },
     {
       "id": "crag_cleavers",
-      "name": "Crag Cleavers",
+      "name": "Crag Halberdiers",
       "class": "Infantry",
       "culture": "crimson_alpine",
       "tier": 3,
@@ -8435,13 +5864,13 @@
       "cost": 48,
       "upgradeXp": 250,
       "look": {
-        "head": "spangen",
-        "body": "crag_plaid",
+        "head": "crag_halberdier_helm",
+        "body": "crag_halberdier_coat",
         "legs": "mail",
         "feet": "furboots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "daneaxe"
+        "weapon": "crag_halberd"
       },
       "traits": [
         "hillborn"
@@ -8449,31 +5878,33 @@
     },
     {
       "id": "crag_reavers",
-      "name": "Crag Reavers",
+      "name": "The Old Company",
       "class": "Infantry",
       "culture": "crimson_alpine",
       "tier": 4,
-      "upgradesTo": [
-        "summit_wardens"
-      ],
+      "upgradesTo": [],
       "cost": 78,
       "upgradeXp": 390,
       "look": {
-        "head": "spangen",
-        "body": "mail_fur",
+        "head": "crag_oldcompany_helm",
+        "body": "crag_oldcompany_coat",
         "legs": "mail",
         "feet": "furboots",
         "hands": "gauntlets",
         "shield": "none",
-        "weapon": "daneaxe_bearded"
+        "weapon": "crag_greathalberd"
       },
       "traits": [
         "hillborn"
+      ],
+      "stock": "common",
+      "was": [
+        "summit_wardens"
       ]
     },
     {
       "id": "spear_karls",
-      "name": "Spear-Karls",
+      "name": "Hamstringers",
       "class": "Skirmisher",
       "culture": "northern",
       "tier": 2,
@@ -8481,36 +5912,10 @@
         "skar_atgeir"
       ],
       "cost": 34,
-      "upgradeXp": 150,
+      "upgradeXp": 180,
       "look": {
-        "head": "spangen",
-        "body": "raider_hide",
-        "legs": "furlegs",
-        "feet": "furboots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "boar_spear"
-      },
-      "was": [
-        "bear_cultists",
-        "fjord_raiders"
-      ],
-      "bulk": 1.5
-    },
-    {
-      "id": "skar_atgeir",
-      "name": "Skar Atgeirmen",
-      "class": "Skirmisher",
-      "culture": "northern",
-      "tier": 3,
-      "upgradesTo": [
-        "glaivemen"
-      ],
-      "cost": 67,
-      "upgradeXp": 250,
-      "look": {
-        "head": "spangen",
-        "body": "gambeson_fur",
+        "head": "skar_hamstringer_helm",
+        "body": "skar_hamstringer_coat",
         "legs": "furlegs",
         "feet": "furboots",
         "hands": "skin",
@@ -8518,59 +5923,80 @@
         "weapon": "atgeir"
       },
       "was": [
-        "prow_guards"
+        "bear_cultists",
+        "fjord_raiders"
       ],
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "onrush"
+      ]
     },
     {
-      "id": "hearth_youths",
-      "name": "Hearth-Youths",
-      "class": "Infantry",
+      "id": "skar_atgeir",
+      "name": "Horsereapers",
+      "class": "Skirmisher",
       "culture": "northern",
-      "stock": "noble",
       "tier": 3,
-      "upgradesTo": [
-        "northern_hearthguard",
-        "wolf_thegns",
-        "sworn_brothers",
-        "hollow_squires"
-      ],
-      "cost": 78,
-      "upgradeXp": 260,
+      "upgradesTo": [],
+      "cost": 70,
+      "upgradeXp": 540,
       "look": {
-        "head": "vendel_helm",
-        "body": "gambeson_fur",
-        "legs": "mail",
+        "head": "skar_horsereaper_helm",
+        "body": "skar_horsereaper_coat",
+        "legs": "furlegs",
         "feet": "furboots",
         "hands": "gauntlets",
-        "shield": "round_bossed",
-        "weapon": "sword_viking"
+        "shield": "none",
+        "weapon": "glaive"
       },
-      "bulk": 1.5
+      "was": [
+        "dragon_glaives",
+        "glaivemen",
+        "prow_guards",
+        "vanguard_glaives"
+      ],
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "onrush"
+      ]
     },
     {
       "id": "storm_squires",
-      "name": "Den Wards",
+      "name": "Tusksworn",
       "class": "Cavalry",
       "culture": "northern",
-      "stock": "noble",
       "tier": 3,
       "upgradesTo": [
-        "reaver_horsemen"
+        "reaver_horsemen",
+        "wolf_thegns"
       ],
       "cost": 96,
-      "upgradeXp": 280,
-      "mount": "war_boar",
+      "upgradeXp": 540,
       "look": {
-        "head": "vendel_helm",
-        "body": "gambeson_fur",
+        "head": "skar_tusksworn_helm",
+        "body": "skar_tusksworn_coat",
         "legs": "mail",
         "feet": "furboots",
         "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "spear"
+        "shield": "none",
+        "weapon": "boar_spear"
       },
-      "bulk": 1.5
+      "bulk": 1.5,
+      "traits": [
+        "thickhide",
+        "fear",
+        "goring"
+      ],
+      "was": [
+        "fell_riders",
+        "hearth_youths",
+        "horse_archers",
+        "mounted_yeomen"
+      ],
+      "mount": "war_boar",
+      "stock": "noble"
     },
     {
       "id": "rune_apprentices",
@@ -8587,38 +6013,44 @@
         "gale"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
+        "head": "mage_northern1_helm",
+        "body": "mage_northern1_coat",
         "legs": "furlegs",
         "feet": "furboots",
         "hands": "skin",
         "shield": "none",
         "weapon": "staff"
-      }
+      },
+      "traits": [
+        "thickhide"
+      ]
     },
     {
       "id": "holt_bowmen",
-      "name": "Holt Bowmen",
-      "class": "Archer",
+      "name": "Deadfall Stalkers",
+      "class": "Skirmisher",
       "culture": "northern_taiga",
       "tier": 2,
       "upgradesTo": [
         "frost_hunters"
       ],
-      "cost": 24,
-      "upgradeXp": 140,
+      "cost": 30,
+      "upgradeXp": 180,
       "look": {
-        "head": "furcap",
-        "body": "leather",
+        "head": "skar_deadfall_helm",
+        "body": "skar_deadfall_coat",
         "legs": "furlegs",
         "feet": "furboots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "bow"
+        "weapon": "boar_spear"
       },
       "traits": [
-        "woodwise"
-      ]
+        "thickhide",
+        "woodwise",
+        "netter"
+      ],
+      "bulk": 1.25
     },
     {
       "id": "oasis_levy",
@@ -8635,12 +6067,12 @@
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "turban",
-        "body": "tunic",
+        "head": "qadir_levy_helm",
+        "body": "qadir_levy_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "dhal",
+        "shield": "qadir_levy_shield",
         "weapon": "spear"
       },
       "was": [
@@ -8659,12 +6091,12 @@
       "cost": 24,
       "upgradeXp": 150,
       "look": {
-        "head": "turban",
-        "body": "jubbah",
+        "head": "qadir_gatefoot_helm",
+        "body": "qadir_gatefoot_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "dhal",
+        "shield": "qadir_gatefoot_shield",
         "weapon": "scimitar"
       },
       "was": [
@@ -8687,13 +6119,13 @@
       "cost": 24,
       "upgradeXp": 150,
       "look": {
-        "head": "turban",
-        "body": "jubbah",
+        "head": "qadir_runner_helm",
+        "body": "qadir_runner_coat",
         "legs": "cloth",
         "feet": "boots",
-        "hands": "skin",
-        "shield": "dhal",
-        "weapon": "jarid"
+        "hands": "gauntlets",
+        "shield": "none",
+        "weapon": "firepot"
       },
       "was": [
         "oasis_pikemen"
@@ -8701,61 +6133,33 @@
     },
     {
       "id": "ghulam_foot",
-      "name": "Household Cadets",
-      "class": "Infantry",
+      "name": "Powder Cadets",
+      "class": "Archer",
+      "muster": 4,
+      "blade": "mace",
       "culture": "southern",
       "stock": "noble",
       "tier": 3,
-      "upgradesTo": [
-        "faris_foot",
-        "sworn_brothers",
-        "hollow_squires"
-      ],
-      "cost": 54,
+      "upgradesTo": ["faris_foot"],
+      "cost": 150,
       "upgradeXp": 260,
       "look": {
-        "head": "spike_turban",
-        "body": "kazaghand",
+        "head": "qadir_cadet_helm",
+        "body": "qadir_cadet_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "dhal",
-        "weapon": "tabarzin"
+        "shield": "none",
+        "weapon": "gonne"
       },
-      "was": [
-        "maren_marines"
-      ]
-    },
-    {
-      "id": "mamluk_pages",
-      "name": "Household Pages",
-      "class": "Cavalry",
-      "culture": "southern",
-      "stock": "noble",
-      "tier": 3,
-      "upgradesTo": [
-        "faris_riders",
-        "falcon_riders"
-      ],
-      "cost": 66,
-      "upgradeXp": 280,
-      "mount": "desert_arabian",
-      "look": {
-        "head": "spike_turban",
-        "body": "kazaghand",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "kalkan",
-        "weapon": "cane_lance"
-      }
+      "was": ["maren_marines","mamluk_pages"]
     },
     {
       "id": "star_students",
       "name": "Star Students",
       "class": "Caster",
       "culture": "southern",
-      "tier": 2,
+      "tier": 3,
       "upgradesTo": [
         "star_readers"
       ],
@@ -8765,81 +6169,13 @@
         "fog"
       ],
       "look": {
-        "head": "turban",
-        "body": "robe",
+        "head": "qadir_student_helm",
+        "body": "qadir_student_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
         "weapon": "staff"
-      }
-    },
-    {
-      "id": "gurz_bearers",
-      "name": "Maul Wrights",
-      "class": "Infantry",
-      "culture": "southern",
-      "tier": 4,
-      "upgradesTo": [
-        "iron_gurz"
-      ],
-      "cost": 78,
-      "upgradeXp": 400,
-      "look": {
-        "head": "spike",
-        "body": "lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "mace",
-        "tabard": true
-      }
-    },
-    {
-      "id": "iron_gurz",
-      "name": "Iron Wrights",
-      "class": "Infantry",
-      "culture": "southern",
-      "tier": 5,
-      "upgradesTo": [
-        "sultans_maces"
-      ],
-      "cost": 115,
-      "upgradeXp": 560,
-      "look": {
-        "head": "kulah",
-        "body": "glass_lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "morningstar",
-        "tabard": true,
-        "plume": true
-      }
-    },
-    {
-      "id": "sultans_maces",
-      "name": "Forge Masters",
-      "class": "Infantry",
-      "culture": "southern",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 163,
-      "upgradeXp": 750,
-      "look": {
-        "head": "lens_helm",
-        "body": "glass_lamellar",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "mirror_shield",
-        "weapon": "morningstar",
-        "tabard": true,
-        "plume": true,
-        "cape": true
       }
     },
     {
@@ -8858,12 +6194,12 @@
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "litham",
-        "body": "burnous",
+        "head": "qadir_nomad_helm",
+        "body": "qadir_nomad_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "dhal",
+        "shield": "qadir_nomad_shield",
         "weapon": "jarid"
       },
       "was": [
@@ -8872,125 +6208,117 @@
     },
     {
       "id": "steppe_herdsmen",
-      "name": "Steppe Herdsmen",
-      "class": "Infantry",
+      "name": "Eyas Riders",
+      "class": "Cavalry",
       "culture": "steppe",
       "tier": 1,
       "upgradesTo": [
-        "yurt_foot",
+        "herd_riders",
         "grass_skirmishers",
-        "herd_boys",
-        "herd_riders"
+        "yurt_foot"
       ],
-      "cost": 10,
+      "cost": 35,
       "upgradeXp": 60,
       "look": {
-        "head": "furcap",
-        "body": "deel",
+        "head": "eyrie_eyas_helm",
+        "body": "eyrie_eyas_coat",
         "legs": "cloth",
-        "feet": "furboots",
+        "feet": "boots",
         "hands": "skin",
-        "shield": "kalkan",
-        "weapon": "axe"
+        "shield": "none",
+        "weapon": "spear"
       },
+      "mount": "eyrie_young",
+      "muster": 2,
       "was": [
-        "banner_riders"
+        "banner_riders",
+        "herd_boys"
       ]
     },
     {
       "id": "yurt_foot",
-      "name": "Yurt Foot",
-      "class": "Infantry",
+      "name": "Shrikes",
+      "class": "Cavalry",
       "culture": "steppe",
       "tier": 2,
       "upgradesTo": [
         "yurt_guards"
       ],
-      "cost": 24,
-      "upgradeXp": 150,
+      "cost": 60,
+      "upgradeXp": 180,
       "look": {
-        "head": "furcap",
-        "body": "deel_fur",
+        "head": "eyrie_shrike_helm",
+        "body": "eyrie_shrike_coat",
         "legs": "cloth",
-        "feet": "furboots",
-        "hands": "skin",
-        "shield": "kalkan",
-        "weapon": "steppe_sabre"
-      }
-    },
-    {
-      "id": "grass_skirmishers",
-      "name": "Grass Skirmishers",
-      "class": "Skirmisher",
-      "culture": "steppe",
-      "tier": 2,
-      "upgradesTo": [
-        "grass_spears"
-      ],
-      "cost": 24,
-      "upgradeXp": 150,
-      "look": {
-        "head": "furcap",
-        "body": "deel",
-        "legs": "cloth",
-        "feet": "furboots",
+        "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "spear"
+        "weapon": "steppe_sabre"
       },
-      "was": [
-        "salt_foot"
+      "mount": "eyrie_hunt",
+      "muster": 2,
+      "traits": [
+        "clings"
       ]
     },
     {
-      "id": "noyan_foot_youths",
-      "name": "Noyan Youths",
-      "class": "Infantry",
+      "id": "grass_skirmishers",
+      "name": "Talon Riders",
+      "class": "Cavalry",
       "culture": "steppe",
-      "stock": "noble",
-      "tier": 3,
+      "tier": 2,
       "upgradesTo": [
-        "noyan_foot",
-        "sworn_brothers",
-        "hollow_squires"
+        "steppe_lancers"
       ],
-      "cost": 54,
-      "upgradeXp": 260,
+      "cost": 60,
+      "upgradeXp": 180,
       "look": {
-        "head": "steppe_plumed_helm",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "kalkan",
-        "weapon": "shestoper"
-      }
+        "head": "eyrie_talon_helm",
+        "body": "eyrie_talon_coat",
+        "legs": "cloth",
+        "feet": "boots",
+        "hands": "skin",
+        "shield": "none",
+        "weapon": "lance"
+      },
+      "mount": "eyrie_hunt",
+      "muster": 2,
+      "was": [
+        "salt_foot",
+        "grass_spears",
+        "salt_skirmishers"
+      ]
     },
     {
       "id": "kheshig_youths",
-      "name": "Kheshig Youths",
+      "name": "Hooded Heirs",
       "class": "Cavalry",
       "culture": "steppe",
-      "stock": "noble",
       "tier": 3,
       "upgradesTo": [
-        "noyan_squires",
-        "sky_riders"
+        "noyan_squires"
       ],
-      "cost": 66,
-      "upgradeXp": 280,
-      "mount": "steppe_pony",
+      "cost": 120,
+      "upgradeXp": 540,
       "look": {
-        "head": "steppe",
-        "body": "deel_fur",
+        "head": "eyrie_heir_helm",
+        "body": "eyrie_heir_coat",
         "legs": "cloth",
         "feet": "ridingboots",
         "hands": "skin",
         "shield": "none",
         "weapon": "bow"
       },
+      "mount": "eyrie_light",
+      "muster": 2,
+      "blade": "glaive",
+      "traits": [
+        "ridethrough1"
+      ],
+      "stock": "noble",
       "was": [
-        "steppe_horse_bows"
+        "steppe_horse_bows",
+        "noyan_foot_youths"
       ]
     },
     {
@@ -9008,8 +6336,8 @@
         "gale"
       ],
       "look": {
-        "head": "furcap",
-        "body": "robe",
+        "head": "mage_steppe1_helm",
+        "body": "mage_steppe1_coat",
         "legs": "cloth",
         "feet": "furboots",
         "hands": "skin",
@@ -9025,26 +6353,25 @@
       "tier": 1,
       "upgradesTo": [
         "salt_scouts",
-        "yurt_foot",
+        "herd_riders",
         "grass_skirmishers",
-        "herd_boys",
-        "herd_riders"
+        "yurt_foot"
       ],
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "furcap",
-        "body": "deel",
+        "head": "salt_watch_helm",
+        "body": "salt_watch_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "kalkan",
-        "weapon": "steppe_sabre"
+        "shield": "none",
+        "weapon": "salt_trident"
       }
     },
     {
       "id": "salt_riders",
-      "name": "Salt Riders",
+      "name": "Net Riders",
       "class": "Cavalry",
       "culture": "steppe_salt",
       "tier": 3,
@@ -9055,40 +6382,37 @@
       "upgradeXp": 260,
       "mount": "steppe_horse",
       "look": {
-        "head": "steppe",
-        "body": "lamellar",
+        "head": "salt_net_helm",
+        "body": "salt_net_coat",
         "legs": "mail",
         "feet": "ridingboots",
         "hands": "skin",
-        "shield": "kalkan",
-        "weapon": "lance"
-      },
-      "traits": [
-        "ironclad"
-      ]
+        "shield": "none",
+        "weapon": "salt_gafflance"
+      }
     },
     {
       "id": "charter_watch",
-      "name": "Charter Watch",
+      "name": "Signed Men",
       "class": "Infantry",
       "culture": "league",
       "tier": 1,
       "upgradesTo": [
-        "canal_foot",
         "arsenal_spears",
         "militia_crossbows",
+        "canal_foot",
         "light_horse"
       ],
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "felt_bonnet",
-        "body": "linen_doublet",
+        "head": "brine_recruit_helm",
+        "body": "brine_recruit_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "buckler",
-        "weapon": "sword"
+        "shield": "brine_recruit_shield",
+        "weapon": "spear"
       },
       "was": [
         "lagoon_hands"
@@ -9096,7 +6420,7 @@
     },
     {
       "id": "canal_foot",
-      "name": "Canal Foot",
+      "name": "Toll Guard",
       "class": "Infantry",
       "culture": "league",
       "tier": 2,
@@ -9106,18 +6430,18 @@
       "cost": 24,
       "upgradeXp": 150,
       "look": {
-        "head": "arsenal_pot",
-        "body": "gambeson",
+        "head": "brine_guard_helm",
+        "body": "brine_guard_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "buckler",
-        "weapon": "schiavona"
+        "shield": "brine_guard_shield",
+        "weapon": "falchion"
       }
     },
     {
       "id": "arsenal_spears",
-      "name": "Arsenal Spears",
+      "name": "Quay Pikes",
       "class": "Skirmisher",
       "culture": "league",
       "tier": 2,
@@ -9127,13 +6451,13 @@
       "cost": 24,
       "upgradeXp": 150,
       "look": {
-        "head": "arsenal_pot",
-        "body": "gambeson",
+        "head": "brine_pike_helm",
+        "body": "brine_pike_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "spear"
+        "weapon": "pike"
       },
       "was": [
         "galley_pikemen"
@@ -9141,7 +6465,7 @@
     },
     {
       "id": "guild_ensigns",
-      "name": "Guild Ensigns",
+      "name": "House Heirs",
       "class": "Infantry",
       "culture": "league",
       "stock": "noble",
@@ -9154,40 +6478,18 @@
       "cost": 54,
       "upgradeXp": 260,
       "look": {
-        "head": "cabasset",
-        "body": "brigandine",
+        "head": "brine_heir_helm",
+        "body": "brine_heir_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "buckler",
-        "weapon": "schiavona"
+        "shield": "none",
+        "weapon": "halberd"
       },
       "was": [
-        "arsenal_marines"
+        "arsenal_marines",
+        "condottieri_squires"
       ]
-    },
-    {
-      "id": "condottieri_squires",
-      "name": "Condottieri Squires",
-      "class": "Cavalry",
-      "culture": "league",
-      "stock": "noble",
-      "tier": 3,
-      "upgradesTo": [
-        "signoria_lancers"
-      ],
-      "cost": 66,
-      "upgradeXp": 280,
-      "mount": "courser",
-      "look": {
-        "head": "kettle",
-        "body": "gambeson",
-        "legs": "cloth",
-        "feet": "ridingboots",
-        "hands": "skin",
-        "shield": "heater",
-        "weapon": "spear"
-      }
     },
     {
       "id": "lab_apprentices",
@@ -9204,8 +6506,8 @@
         "fog"
       ],
       "look": {
-        "head": "cap",
-        "body": "robe",
+        "head": "mage_league1_helm",
+        "body": "mage_league1_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -9214,104 +6516,30 @@
       }
     },
     {
-      "id": "guild_hammers",
-      "name": "Guild Hammers",
-      "class": "Infantry",
-      "culture": "league",
-      "tier": 4,
-      "upgradesTo": [
-        "poleaxe_guild"
-      ],
-      "cost": 78,
-      "upgradeXp": 400,
-      "look": {
-        "head": "barbute",
-        "body": "mail_hauberk",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "warhammer",
-        "tabard": true
-      },
-      "was": [
-        "galley_marines"
-      ]
-    },
-    {
-      "id": "poleaxe_guild",
-      "name": "Poleaxe Guild",
-      "class": "Infantry",
-      "culture": "league",
-      "tier": 5,
-      "upgradesTo": [
-        "doges_mauls"
-      ],
-      "cost": 115,
-      "upgradeXp": 560,
-      "look": {
-        "head": "barbute",
-        "body": "mail_hauberk",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "poleaxe",
-        "tabard": true,
-        "plume": true
-      }
-    },
-    {
-      "id": "doges_mauls",
-      "name": "Doge's Mauls",
-      "class": "Infantry",
-      "culture": "league",
-      "stock": "noble",
-      "tier": 6,
-      "upgradesTo": [],
-      "cost": 163,
-      "upgradeXp": 750,
-      "look": {
-        "head": "barbute_crest",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "sabatons",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "great_maul",
-        "tabard": true,
-        "plume": true
-      }
-    },
-    {
       "id": "fen_skirmishers",
-      "name": "Fen Skirmishers",
-      "class": "Skirmisher",
+      "name": "Reed Slingers",
+      "class": "Archer",
       "culture": "league_fen",
       "tier": 1,
       "upgradesTo": [
-        "fen_spears",
-        "canal_foot",
-        "arsenal_spears",
-        "militia_crossbows",
-        "light_horse"
+        "fen_spears"
       ],
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "hood",
-        "body": "marsh_smock",
+        "head": "brine_sling_helm",
+        "body": "brine_sling_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "marsh_fork"
+        "weapon": "sling"
       }
     },
     {
       "id": "fen_spears",
-      "name": "Fen Forkmen",
-      "class": "Skirmisher",
+      "name": "Puntsmen",
+      "class": "Archer",
       "culture": "league_fen",
       "tier": 2,
       "upgradesTo": [
@@ -9320,37 +6548,13 @@
       "cost": 24,
       "upgradeXp": 140,
       "look": {
-        "head": "hood",
-        "body": "reed_cloak",
+        "head": "brine_punt_helm",
+        "body": "brine_punt_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "marsh_fork"
-      },
-      "traits": [
-        "fenborn"
-      ]
-    },
-    {
-      "id": "fen_wardens",
-      "name": "Fen Wardens",
-      "class": "Skirmisher",
-      "culture": "league_fen",
-      "tier": 4,
-      "upgradesTo": [
-        "marsh_wardens"
-      ],
-      "cost": 74,
-      "upgradeXp": 360,
-      "look": {
-        "head": "brigand_hat",
-        "body": "brigandine",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "marsh_fork"
+        "weapon": "sling"
       },
       "traits": [
         "fenborn"
@@ -9358,7 +6562,7 @@
     },
     {
       "id": "lay_brothers",
-      "name": "Lay Brothers",
+      "name": "Novices",
       "class": "Infantry",
       "culture": "order",
       "tier": 1,
@@ -9371,13 +6575,14 @@
       "cost": 10,
       "upgradeXp": 60,
       "look": {
-        "head": "wool_coif",
-        "body": "novice_habit",
+        "head": "tarn_novice_helm",
+        "body": "tarn_novice_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
-        "shield": "tarn_kite",
-        "weapon": "mace"
+        "shield": "none",
+        "weapon": "tarn_spear",
+        "tabard": false
       },
       "was": [
         "chapter_novices"
@@ -9385,7 +6590,7 @@
     },
     {
       "id": "chapter_foot",
-      "name": "Chapter Foot",
+      "name": "Lamp Brothers",
       "class": "Infantry",
       "culture": "order",
       "tier": 2,
@@ -9395,13 +6600,14 @@
       "cost": 24,
       "upgradeXp": 150,
       "look": {
-        "head": "hood",
-        "body": "padded_habit",
-        "legs": "cloth",
+        "head": "tarn_lamp_helm",
+        "body": "tarn_lamp_coat",
+        "legs": "mail",
         "feet": "boots",
         "hands": "skin",
-        "shield": "tarn_kite",
-        "weapon": "mace"
+        "shield": "none",
+        "weapon": "tarn_mace",
+        "tabard": true
       },
       "was": [
         "chapter_acolytes",
@@ -9410,7 +6616,7 @@
     },
     {
       "id": "pass_spears",
-      "name": "Pass Spears",
+      "name": "Pike Brothers",
       "class": "Skirmisher",
       "culture": "order",
       "tier": 2,
@@ -9420,18 +6626,19 @@
       "cost": 24,
       "upgradeXp": 150,
       "look": {
-        "head": "cervelliere",
-        "body": "padded_habit",
-        "legs": "cloth",
+        "head": "tarn_pike_helm",
+        "body": "tarn_pike_coat",
+        "legs": "mail",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "spear"
+        "weapon": "tarn_spear",
+        "tabard": true
       }
     },
     {
       "id": "vow_postulants",
-      "name": "Vow-Postulants",
+      "name": "Sworn Slayers",
       "class": "Infantry",
       "culture": "order",
       "stock": "noble",
@@ -9445,36 +6652,14 @@
       "cost": 54,
       "upgradeXp": 260,
       "look": {
-        "head": "tarn_cowl",
-        "body": "tarn_habit",
+        "head": "tarn_slayer3_helm",
+        "body": "tarn_slayer3_coat",
         "legs": "mail",
         "feet": "boots",
         "hands": "gauntlets",
-        "shield": "tarn_kite",
-        "weapon": "mace"
-      }
-    },
-    {
-      "id": "squire_brothers",
-      "name": "Squire-Brothers",
-      "class": "Cavalry",
-      "culture": "order",
-      "stock": "noble",
-      "tier": 3,
-      "upgradesTo": [
-        "knight_brothers"
-      ],
-      "cost": 66,
-      "upgradeXp": 280,
-      "mount": "warhorse",
-      "look": {
-        "head": "kettle_bevor",
-        "body": "tarn_habit",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "tarn_kite",
-        "weapon": "lance"
+        "shield": "none",
+        "weapon": "daneaxe",
+        "tabard": true
       }
     },
     {
@@ -9492,8 +6677,8 @@
         "mend"
       ],
       "look": {
-        "head": "hood",
-        "body": "robe",
+        "head": "mage_order1_helm",
+        "body": "mage_order1_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
@@ -9503,7 +6688,7 @@
     },
     {
       "id": "pass_spearmen",
-      "name": "Pass Spearmen",
+      "name": "Pass Bills",
       "class": "Skirmisher",
       "culture": "order_warden",
       "tier": 2,
@@ -9513,37 +6698,14 @@
       "cost": 24,
       "upgradeXp": 140,
       "look": {
-        "head": "cervelliere",
-        "body": "gambeson",
+        "head": "tarn_passbill_helm",
+        "body": "tarn_passbill_coat",
         "legs": "cloth",
         "feet": "boots",
         "hands": "skin",
         "shield": "none",
-        "weapon": "spear"
-      },
-      "traits": [
-        "holdfast"
-      ]
-    },
-    {
-      "id": "warden_polehammers",
-      "name": "Warden Polehammers",
-      "class": "Skirmisher",
-      "culture": "order_warden",
-      "tier": 4,
-      "upgradesTo": [
-        "gate_champions"
-      ],
-      "cost": 76,
-      "upgradeXp": 360,
-      "look": {
-        "head": "kettle_bevor",
-        "body": "coatofplates",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "lucerne_hammer"
+        "weapon": "billhook",
+        "tabard": false
       },
       "traits": [
         "holdfast"
@@ -9685,7 +6847,7 @@
       "name": "Reiver Bows",
       "class": "Cavalry",
       "culture": "bandit",
-      "tier": 3,
+      "tier": 3, "blade": "falchion",
       "stock": "common",
       "upgradesTo": [
         "black_arrow_riders"
@@ -10505,7 +7667,7 @@
       "name": "Horse Thieves",
       "class": "Cavalry",
       "culture": "bandit",
-      "tier": 2,
+      "tier": 2, "blade": "falchion",
       "stock": "common",
       "upgradesTo": [
         "reiver_bows"
@@ -10528,7 +7690,7 @@
       "name": "Black Arrow Riders",
       "class": "Cavalry",
       "culture": "bandit",
-      "tier": 4,
+      "tier": 4, "blade": "falchion",
       "stock": "common",
       "upgradesTo": [
         "bannerless_noyans"
@@ -10551,7 +7713,7 @@
       "name": "Bannerless Noyans",
       "class": "Cavalry",
       "culture": "bandit",
-      "tier": 5,
+      "tier": 5, "blade": "falchion",
       "stock": "common",
       "upgradesTo": [],
       "cost": 142,
@@ -10616,7 +7778,7 @@
       "name": "Lasso Men",
       "class": "Cavalry",
       "culture": "bandit",
-      "tier": 2,
+      "tier": 2, "blade": "falchion",
       "stock": "common",
       "upgradesTo": [
         "drag_riders"
@@ -10639,7 +7801,7 @@
       "name": "Drag Riders",
       "class": "Cavalry",
       "culture": "bandit",
-      "tier": 3,
+      "tier": 3, "blade": "falchion",
       "stock": "common",
       "upgradesTo": [],
       "cost": 64,

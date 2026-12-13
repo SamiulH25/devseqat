@@ -133,7 +133,7 @@ public sealed partial class Campaign
         // Realms at rest look for a war: the ruler's temper, their strength and old grudges decide.
         for (int f = 0; f < S.Factions.Count; f++)
         {
-            if (!Alive(f) || RulerOf(f) == Me && Rank == Rank.King || S.Factions[f].TributaryOf >= 0) continue;
+            if (!Alive(f) || Factions.Get(f).Peaceable || RulerOf(f) == Me && Rank == Rank.King || S.Factions[f].TributaryOf >= 0) continue;
             int wars = S.Wars.Count(w => w.Active && (w.A == f || w.B == f));
             if (wars >= 2) continue;
             var ruler = RulerOf(f);

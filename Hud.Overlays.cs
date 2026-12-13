@@ -192,7 +192,7 @@ sealed partial class Hud
                 ("ORDER RING (HOLD)", Ctl.Name(Act.OrderWheel)),
                 ("CAPTAIN'S RING (HOLD)", Ctl.Name(Act.CaptainWheel)), ("COUCH / RAISE LANCE (AUTO GALLOP)", Ctl.Name(Act.Couch)),
                 ("SWAP WEAPON", Ctl.Name(Act.SwapWeapon)),
-                ("SELECT SINGLE DIVISION", "1-9"), ("ALL LISTEN", "0"),
+                ("SELECT ONE COMPANY", CompanyKeys.Say(Mine)), ("ALL COMPANIES LISTEN", "0"),
                 ("HOLD THE GROUND YOU LOOK AT", $"HOLD {Ctl.Name(Act.HoldPosition)}"),
             }),
             ("COMMAND VIEW", new (string, string)[]
@@ -205,9 +205,11 @@ sealed partial class Hud
             }),
             ("EVERYWHERE", new (string, string)[]
             {
-                (Controls.Labels[Act.CommandView], Ctl.Name(Act.CommandView)), (Controls.Labels[Act.Pause], Ctl.Name(Act.Pause)),
+                ("COMMAND VIEW (OVERHEAD, TOGGLE)", Ctl.Name(Act.CommandView)),
+                ($"COMMAND MODE (FIELD, {(Settings.Current.ToggleFieldCommand ? "TOGGLE" : "HOLD")})", Ctl.Name(Act.FieldCommand)),
+                (Controls.Labels[Act.Pause], Ctl.Name(Act.Pause)),
                 (Controls.Labels[Act.Menu], Ctl.Name(Act.Menu)), (Controls.Labels[Act.Help], Ctl.Name(Act.Help)),
-                ("SELECT SINGLE DIVISION", "1-9 (0 ALL)"), ("REORDER / REBIND / MERGE", "DEPLOYMENT ROSTER"),
+                ("REORDER / REBIND / MERGE", "IN DEPLOYMENT"),
                 ("ORDERS, FORMATIONS, CASTS", "ORDER BUTTONS"), ("BATTLE SPEED", "SPEED BARS"), ("ALL COMPANIES", "CLICK THE DECK'S TITLE"),
                 ("THE GROUND MAP", "MAP BUTTON"), ("SWAP, THE RELIC, MOUNT", "CAPTAIN'S RING"),
                 ("EACH BUTTON AND RING SLOT", "SHOWS ITS KEY"),

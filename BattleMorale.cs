@@ -77,7 +77,7 @@ public partial class Battle
             // Neighbours running away, and horsemen thundering at you, are frightening.
             int routing = 0;
             bool charged = false, feared = false, steadied = false;
-            bool canFear = anyFear && u.Type.VsMonster <= 1 && (u.Type.Tier < 5 || u.Type.Wild);
+            bool canFear = anyFear && u.Type.VsMonster <= 1 && u.Mods.Slayer <= 0 && (u.Type.Tier < 5 || u.Type.Wild);
             bool canCharge = anyFastHorse && !u.Mounted && !Braced(u);
             bool canSteady = anyTier6 && u.Type.Tier < 6;
             if (anyRouting || canFear || canCharge || canSteady)
@@ -119,6 +119,7 @@ public partial class Battle
             u.Morale = Math.Clamp(u.Morale + m * step, 0, 100);
             // Iron Will: near you, a company that still has a third of its men will not break.
             if (Options.IronWill && u.Team == 0 && inspired && u.Squad.Alive >= u.Squad.StartCount * 0.3f) u.Morale = MathF.Max(u.Morale, 16);
+            if (u.Mods.Steady > 0 && !u.Routing) u.Morale = MathF.Max(u.Morale, 16); // the Pearl wall
             if (u.Mods.Holdfast > 0 && !u.Routing && teamLost < 0.5f) u.Morale = MathF.Max(u.Morale, 16); // paid in full: they stand while the day is not lost
             if (u.Team == 0 && inspired && Player.Active && Perk("Warlord")) u.Morale = MathF.Max(u.Morale, 16); // Warlord: none break while you stand
             if (u.Squad.Heartened && !u.Routing) u.Morale = MathF.Max(u.Morale, 12); // they brought the captain down (C12)

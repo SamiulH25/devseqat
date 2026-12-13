@@ -77,7 +77,9 @@ public sealed class Settings
     public bool PauseOnAlerts;
     /// On-horseback Command Mode (Left Ctrl): false = hold, true = toggle (Pillar 1).
     public bool ToggleFieldCommand;
-    /// Hide the subtle mid-left [Left Ctrl] Command Mode / [Left Alt] Info Mode hint tag in combat.
+    /// A brighter, heavier-edged aiming mark that reads over sky, grass, dark armour and red cloth alike.
+    public bool HighContrastMark;
+    /// Hide the passive key reminders in combat: the opening strip, the camera keys and the F1 tag (alerts, prompts and the F1 list stay).
     public bool HideControlHints;
     public Difficulty Difficulty = Difficulty.Normal;
     /// Most men on a battlefield at once, both sides together (the rest wait as reinforcements).
@@ -117,6 +119,22 @@ public sealed class Settings
         return Current.UiScale > 0 ? Math.Clamp(Current.UiScale, 0.75f, most) : most;
     }
     public static float UiFor(int height) => UiFor(height * 16 / 9, height);
+
+    /// The scale the battle HUD lays its panels out at: the window's scale less an eighth, so nine company cards, the gauges
+    /// and the deck all fit at 1280x720.
+    public static float HudUi(int width, int height)
+    {
+        float most = MathF.Max(0.75f, MathF.Min(width / 1280f, height / 720f) * 0.95f);
+        return Math.Clamp(MathF.Floor(MathF.Min(UiFor(width, height) * 0.875f, most) * 8f + 0.5f) / 8f, 0.75f, 2.25f);
+    }
+
+    /// The scale of the HUD's essential writing (the captain's health, who an order goes to): the size you asked for, up to a
+    /// third over the panels, so a larger setting is seen even in a window too small to grow the panels.
+    public static float HudTextUi(int width, int height)
+    {
+        float panel = HudUi(width, height), asked = Current.UiScale > 0 ? Current.UiScale : UiFor(width, height);
+        return Math.Clamp(MathF.Floor(MathF.Min(asked, panel * 4f / 3f) * 8f + 0.5f) / 8f, panel, 2.5f);
+    }
 
     /// Difficulty knobs: how hard enemies hit in battle, and how well contracts pay.
     public float EnemyDamage => Difficulty switch { Difficulty.Easy => 0.8f, Difficulty.Hard => 1.2f, _ => 1f };

@@ -12,6 +12,8 @@ public sealed class CultureDef
     public string Flavour = "Thatch and mud lanes";
     /// Cultures whose troops this culture's lines may borrow and its men may train as (docs/archive/WORLD.md W3).
     public string[] Kin = { };
+    /// Foreign troops its realm keeps on pay, so its lines may hold them (Skar has no bows of its own).
+    public string[] Hires = { };
     /// Not in the world yet: a subculture from the world book (Data/world.json) whose troops are kept in the data but no
     /// realm, settlement or band fields until that world is brought into the game. Its trees need not reach tier VII yet.
     public bool Waiting;
@@ -37,6 +39,8 @@ public sealed class FactionDef
     /// The realm's temper (docs/archive/WORLD.md W5), each a multiplier on the shared rule (1 = as before): how readily it goes to war
     /// and marches for the front, how full it keeps its garrisons, how readily its lords lay siege, how soon it takes terms.
     public float Aggression = 1, Garrison = 1, Siege = 1, Tribute = 1;
+    /// Never declares war (Tarn): it hunts monsters and only answers those who attack it.
+    public bool Peaceable;
     /// What its lords hunt first: "" (whatever is hostile in reach) or "monsters" (goblins, beasts and the dead before men).
     public string Hunts = "";
     /// How much it leans on sorcery (docs/archive/ARCANA.md AR5), 0-3: of its great lords, this many in four raise a circle (1 = as
@@ -216,7 +220,7 @@ public static class Factions
                 {
                     if (!Troops.All.Any(t => t.Id == line[i])) { yield return $"{f.Name} {role}: unknown troop {line[i]}"; continue; }
                     var t = Troops.Get(line[i]);
-                    if (!Open(f.Culture, t.Culture)) yield return $"{f.Name} {role}: {t.Id} is {t.Culture}, not {f.Culture} or its kin";
+                    if (!Open(f.Culture, t.Culture) && cultures.FirstOrDefault(c => c.Id == f.Culture)?.Hires.Contains(t.Id) != true) yield return $"{f.Name} {role}: {t.Id} is {t.Culture}, not {f.Culture} or its kin";
                     if (i > 0 && line[i] != line[i - 1] && !Troops.Get(line[i - 1]).UpgradesTo.Contains(line[i])) yield return $"{f.Name} {role}: {line[i - 1]} does not upgrade to {line[i]}";
                 }
             }

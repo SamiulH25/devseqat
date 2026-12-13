@@ -67,3 +67,14 @@ read through `Weapons.Of` (Weapons.cs). Names are still matched only for drawing
 - Optional per-man trim (drawing only).
 - First-person and mounted views were not looked at one by one.
 - Player forging (the plan was troops first).
+
+## Every weapon is built from parts (2026-12-12)
+
+- Unit kits no longer carry weapon meshes. All troops draw `made_<weapon>`; kit weapons and their sidearm (`blade`) slot are gone.
+- All weapons have a recipe, including thrown gear, club, staff and gonne.
+- `looksOnly` recipes are drawing only: they weigh and strike as their base does (with no base, as before they had parts). Use it
+  for a new shape that must not move balance. The ten newest weapons and the Salt, Cragfolk and Tarn special makes use it; those
+  makes have no `people`, so only troops that name them carry them.
+- Weapons no longer vary man to man within a company (kits' three weapon makes are gone).
+- The culture focus (`focus_<culture>`, the mages' sign) is drawn only over the plain `staff`; it is still not a part.
+

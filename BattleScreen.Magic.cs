@@ -50,6 +50,7 @@ partial class BattleScreen
         SiegeFx(dt); // BattleScreen.Siege.cs
         LadderFx(dt);
         ValourFx(dt); // BattleScreen.ValourFx.cs
+        HollowFx(dt); // BattleScreen.HollowFx.cs
         if (motes.Count > 1200) return; // a crowded sky: the steady effects wait
         FieldFx(dt);
         BuffFx(dt);
@@ -58,6 +59,8 @@ partial class BattleScreen
     void FlashFx(string what, Vector2 at, Vector2 dir, float radius, int team, string tag)
     {
         if (SiegeFlash(what, at, dir, radius, team, tag)) return;
+        if (HollowFlash(what, at, radius)) return;
+        if (what == "gunshot") { GunshotFx(at, dir, radius); return; } // BattleScreen.Gunpowder.cs
         if (what.StartsWith("begin:")) // a spell gathers: its whole picture is set going (BattleScreen.SpellFx.cs)
         {
             var a = Abilities.Get(what[6..]);

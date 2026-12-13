@@ -22,6 +22,8 @@ public sealed class WeaponDef
     public string[] People = Array.Empty<string>();
     /// A make that looks its own but keeps the plain damage, speed and reach (its pierce still differs).
     public bool Even;
+    /// The recipe is only how it looks: it weighs and strikes as its base does (with no base, as a thing with no parts).
+    public bool LooksOnly;
     /// The id sprites and the old models know it by.
     public string Art => Base != "" ? Base : Id;
     public bool Has(string tag) => Array.IndexOf(Tags, tag) >= 0;
@@ -51,7 +53,7 @@ public readonly record struct WeaponShape(float Tip, float Mass, float Inertia, 
 /// The weapon table, loaded once.
 public static class Weapons
 {
-    public static readonly string[] KnownTags = { "crushes", "longblade", "shieldsword", "cleaves", "blunt", "severs", "thuds", "heavyslash", "takes_pavise", "longbow", "swung", "burns", "snares", "hooks", "knife", "paired" };
+    public static readonly string[] KnownTags = { "crushes", "longblade", "shieldsword", "cleaves", "blunt", "severs", "thuds", "heavyslash", "takes_pavise", "longbow", "swung", "burns", "snares", "hooks", "knife", "paired", "powder" };
     static readonly WeaponDef none = new();
     sealed class FileDto { public List<WeaponDef> Weapons = new(); public List<WeaponPart> Parts = new(); }
     public static readonly string[] Slots = { "grip", "haft", "stock", "guard", "blade", "head", "limb", "string", "pommel", "butt" };
@@ -89,6 +91,7 @@ public static class Weapons
     /// Length, mass and inertia about the hand, and what the striking part does.
     public static WeaponShape Shape(WeaponDef w)
     {
+        if (w.LooksOnly) return w.Base != "" ? Shape(Of(w.Base)) : new(0, 0, 0, 1, 0, "");
         float tip = 0, mass = 0, inertia = 0, damage = 1, pierce = 0;
         string hits = "";
         foreach (var (p, y, s, down) in Place(w))

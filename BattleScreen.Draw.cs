@@ -11,6 +11,7 @@ partial class BattleScreen
 
     public void Draw()
     {
+        Ensure3D();
         var gd = GraphicsDevice;
         UpdateLod();
         EaseFacings();
@@ -1062,6 +1063,20 @@ partial class BattleScreen
         }
     }
 
+    /// How far the lines of companies you have not picked step back while you inspect others.
+    float UnpickedFade => selected.Count == 0 ? 1f : 0.4f;
+
+    /// A company's order line from `a` to `b` in `c` at strength `alpha`. The ones you have picked read first: a thin dark edge
+    /// under them lifts the route off grass, road and crowds, and a ring marks where it ends. The rest step back while you inspect.
+    void OrderLine(Vector2 a, Vector2 b, Color c, float alpha, float width, bool picked, float y = 0.15f)
+    {
+        if (!picked) { Band(G(a, y), G(b, y), c * (alpha * UnpickedFade), width); return; }
+        Band(G(a, y - 0.02f), G(b, y - 0.02f), Color.Black * 0.5f, width * 2.2f);
+        Band(G(a, y), G(b, y), c * MathF.Max(alpha, 0.9f), width * 1.3f);
+        Ring(b, 0.9f, Color.Black * 0.5f, 12, 1.7f);
+        Ring(b, 0.9f, c * 0.95f, 12, 0.8f);
+    }
+
     void Band(Vector3 a, Vector3 b, Color c, float width = 1)
     {
         var d = new Vector2(b.X - a.X, b.Z - a.Z);
@@ -1374,22 +1389,23 @@ partial class BattleScreen
                     if (s.Alive == 0) continue;
                     // Queued orders (docs/archive/COMBAT_QOL.md Q3): a line from step to step, a tick at each place.
                     var at = s.Order == Order.Hold ? s.Anchor : s.Centroid();
+                    bool picked = selected.Contains(s);
                     foreach (var st in s.Queue)
                     {
                         var to = st.Target >= 0 && st.Target < battle.Squads.Count ? battle.Squads[st.Target].Centroid() : st.Anchor;
-                        var qc = (selected.Contains(s) ? Sel : Friendly) * 0.7f;
-                        Band(G(at, 0.2f), G(to, 0.2f), st.Target >= 0 ? Foe * 0.7f : qc, 0.8f);
-                        Band(G(to, 0.2f), G(to + st.Front * 2, 0.2f), qc, 0.8f);
+                        var qc = picked ? Sel : Friendly;
+                        OrderLine(at, to, st.Target >= 0 ? Foe : qc, 0.7f, 0.8f, picked, 0.2f);
+                        Band(G(to, 0.2f), G(to + st.Front * 2, 0.2f), qc * (0.7f * (picked ? 1f : UnpickedFade)), 0.8f);
                         at = to;
                     }
                     if (s.Order == Order.Charge && s.Target is { Alive: > 0 } tgt)
                     {
-                        Band(G(s.Centroid(), 0.15f), G(tgt.Centroid(), 0.15f), Foe * 0.65f, 0.8f); // attack order
+                        OrderLine(s.Centroid(), tgt.Centroid(), Foe, 0.65f, 0.8f, picked); // attack order
                         continue;
                     }
                     if (s.Order != Order.Hold) continue;
-                    if (selected.Contains(s) && Vector2.DistanceSquared(s.Centroid(), s.Anchor) > 4f)
-                        Band(G(s.Centroid(), 0.15f), G(s.Anchor, 0.15f), Sel * 0.55f, 0.5f);
+                    if (picked && Vector2.DistanceSquared(s.Centroid(), s.Anchor) > 4f)
+                        OrderLine(s.Centroid(), s.Anchor, Sel, 0.55f, 0.6f, true);
                     // Front-rank bracket ticks with a compact center chevron.
                     float halfW = Math.Max(0.8f, (Math.Min(s.Columns, s.Alive) - 1) * s.Spacing / 2);
                     var rt = new Vector2(-s.Front.Y, s.Front.X);

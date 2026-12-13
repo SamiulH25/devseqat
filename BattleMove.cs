@@ -131,6 +131,7 @@ public partial class Battle
         // the man can brace (BraceMass: a formed file facing it leans in behind him). The heavier side wins: a galloping horse
         // rides over a lone man, a flank, or green levies; a deep, drilled line met head-on catches it in the press.
         float closing = Vector2.Dot(r.Vel - f.Vel, n);
+        if (RidesPast(r, f, n)) { Swoop(r, f, n); return; } // the Eyries' nobles (BattleEyries.cs)
         float charge = BodyMass(r) * MathF.Max(closing, 0) * (r.Squad?.Formation == Formation.Wedge ? 1.3f : 1);
         float hold = BraceMass(f, n) * BraceSpeed;
         bool stopped = hold >= charge;
@@ -155,7 +156,7 @@ public partial class Battle
         if (stopped) r.BoggedUntil = Time + 1.5f;
         // A spearman shoved by a horse still gets his point into it.
         if (f.Type.Class == UnitClass.Skirmisher && f.Type.VsMounted > 1) HitHorse(r, closing * 1.6f * f.Type.VsMounted, f);
-        float real = Damage(r, f, closing * 2.6f * (r.Squad?.Formation == Formation.Wedge ? 1.3f : 1) * Terrain.GroundDefAt(f.Pos).Charge, 5); // no charge over bad ground
+        float real = Damage(r, f, closing * 2.6f * Gore(r) * (r.Squad?.Formation == Formation.Wedge ? 1.3f : 1) * Terrain.GroundDefAt(f.Pos).Charge, 5); // no charge over bad ground
         if (f.Active)
         {
             if (Oathbound(f)) Stagger(f, 0.4f); // rocked, not moved

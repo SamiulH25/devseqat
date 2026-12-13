@@ -15,6 +15,7 @@ partial class MapScreen
         {
             case "RECRUIT": RecruitTab(s, body); break;
             case "ESQUIRES": NoblesTab(s, body); break;
+            case "BEAST": BeastTab(s, body); break;
             case "MERCENARIES": MercenariesTab(s, body); break;
             case "TAVERN": TavernTab(s, body); break;
             case "HALL": HallTab(s, body); break;
@@ -53,6 +54,7 @@ partial class MapScreen
             SettlementKind.Castle => new[] { "MUSTER", "TRAIN", "ARMOURER", "ARENA", "HALL", "ESQUIRES", "REST", "CAPTIVES", "CONTRACT" },
             _ => new[] { "TRAIN", "RECRUIT", "MERCENARIES", "ARENA", "TAVERN", "HALL", "MARKET", "ARMOURER", "WORKSHOP", "FOOD", "REST", "CAPTIVES", "CONTRACT" },
         };
+        if (Campaign.SellsBeast(s) && !C.Refuses(s)) tabs = tabs.Append("BEAST").ToArray();
         return tabs.Where(t => t switch { "MERCENARIES" => s.Mercenaries.Count > 0, "CAPTIVES" => C.PrisonerCount > 0, _ => true })
             .Concat(C.OpenGatheringAt(s, GatheringKind.Tournament) != null && !C.Refuses(s) ? new[] { "TOURNAMENT" } : Array.Empty<string>())
             .Concat(C.OpenGatheringAt(s, GatheringKind.Hunt) != null && !C.Refuses(s) ? new[] { "HUNT" } : Array.Empty<string>())

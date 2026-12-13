@@ -82,7 +82,7 @@ public static partial class SelfTest
                 Check(n.Style == t.Style && n.StyleRank > t.StyleRank, $"{n.Name} keeps {t.Name}'s style and raises it");
         }
         int styled = Troops.All.Count(t => t.Style != AttackStyle.None);
-        Check(Troops.All.Where(t => !t.Wild && !t.Leader && t.Tier >= 4 && t.Class != UnitClass.Caster).All(t => t.Style != AttackStyle.None), "every tier IV-VI troop has an attack style");
+        Check(Troops.All.Where(t => !t.Wild && !t.Leader && t.Tier >= 4 && t.Class != UnitClass.Caster).All(t => t.Style != AttackStyle.None), "every tier IV-VI troop has an attack style: " + string.Join(",", Troops.All.Where(t => !t.Wild && !t.Leader && t.Tier >= 4 && t.Class != UnitClass.Caster && t.Style == AttackStyle.None).Select(t => t.Id + "/" + t.Look.Weapon)));
         Check(Enum.GetValues<AttackStyle>().Skip(1).All(s => Battle.StyleText(s).name != ""), "every style has a name for the tooltip");
         Console.WriteLine($"styles: {styled} troops with an attack style");
     }
@@ -90,7 +90,7 @@ public static partial class SelfTest
     /// D2: a greatsword's blow carries into the man beside the target; the same man without the style hits one.
     static void SweepHitsBeside()
     {
-        foreach (var (troop, sweeps) in new[] { (Troops.Get("grand_blademasters"), true), (Plain("grand_blademasters"), false) })
+        foreach (var (troop, sweeps) in new[] { (Troops.Get("rose_blades"), true), (Plain("rose_blades"), false) })
         {
             var (b, a, foes) = StyleScene(troop, new(0, 1.3f), new(0.9f, 1.2f));
             float hp = foes[1].Hp;
@@ -102,11 +102,11 @@ public static partial class SelfTest
     /// D2: a shield bash shoves and staggers a man; a lance and a close bolt throw him back.
     static void KnockThrowsBack()
     {
-        var (b, a, foes) = StyleScene("fjord_veterans", new Vector2(0, 1.3f));
+        var (b, a, foes) = StyleScene("sun_brothers", new Vector2(0, 1.3f));
         a.Blows = 3; // his third blow: a bash
         b.Hit(a, foes[0], 10, false);
         Check(foes[0].Pos.Y > 1.4f && foes[0].Action == UnitAction.Stagger, $"a shield bash shoves a man ({foes[0].Pos.Y - 1.3f:0.00} m) and staggers him");
-        (b, a, foes) = StyleScene("fjord_veterans", new Vector2(0, 1.3f));
+        (b, a, foes) = StyleScene("sun_brothers", new Vector2(0, 1.3f));
         a.Blows = 2;
         b.Hit(a, foes[0], 10, false);
         Check(foes[0].Pos.Y < 1.35f, "the blows between bashes do not");
@@ -117,7 +117,7 @@ public static partial class SelfTest
         Check(foes[0].Pos.Y > 3.5f || foes[0].Dead, "a lance rides a man down");
         Check(foes[1].Hp < behind, "and the horse tramples the man behind");
 
-        (b, a, foes) = StyleScene("doge_arbalesters", new Vector2(0, 12));
+        (b, a, foes) = StyleScene("pavisiers", new Vector2(0, 12));
         b.Hit(a, foes[0], 5, true);
         Check(foes[0].Pos.Y > 12.4f, "a close bolt punches a man back");
     }
@@ -125,7 +125,7 @@ public static partial class SelfTest
     /// D2: a pike thrust that lands carries on to the man behind; the plain pike stops at the first.
     static void ThrustThrough()
     {
-        foreach (var (troop, through) in new[] { (Troops.Get("doge_pikes"), true), (Plain("doge_pikes"), false) })
+        foreach (var (troop, through) in new[] { (Troops.Get("chapter_pikes"), true), (Plain("chapter_pikes"), false) })
         {
             var (b, a, foes) = StyleScene(troop, new(0, 2), new(0, 3.2f), new(1.5f, 3.2f));
             float hp1 = foes[1].Hp, hp2 = foes[2].Hp;
@@ -145,7 +145,7 @@ public static partial class SelfTest
             {
                 var b = Battle.Empty(940 + seed);
                 var sa = b.AddSquad(0, axes, 16, new(0, -12), 8, Vector2.UnitY);
-                var sb = b.AddSquad(1, Troops.Get("doge_guard"), 16, new(0, 12), 8, -Vector2.UnitY);
+                var sb = b.AddSquad(1, Troops.Get("sworn_masters"), 16, new(0, 12), 8, -Vector2.UnitY);
                 sa.Order = sb.Order = Order.Charge;
                 sa.Target = sb; sb.Target = sa;
                 for (int i = 0; i < 25 * 60; i++) b.Update(1 / 60f);
@@ -153,8 +153,11 @@ public static partial class SelfTest
             }
             return dead;
         }
-        int crush = Kills(Troops.Get("valhalla_reavers")), plain = Kills(Plain("valhalla_reavers"));
-        Console.WriteLine($"styles: Doomcleavers kill {crush} shield men in three fights, {plain} without the crush");
+        // Skar's great axes stop below tier VI now: the crush at its full rank is a Wolfsworn axe raised to it.
+        var axes = Troops.Get("wolfsworn").Clone();
+        axes.StyleRank = 3;
+        int crush = Kills(axes), plain = Kills(Plain("wolfsworn"));
+        Console.WriteLine($"styles: Wolfsworn kill {crush} shield men in three fights, {plain} without the crush");
         Check(crush > plain, "a crush gets through shields faster than a plain axe");
     }
 
@@ -162,8 +165,8 @@ public static partial class SelfTest
     /// tier IV-VI foes, three seeds (score: own men standing plus foes out of the fight, dead or running; one man's slack for the dice).
     static void StylesOnlyAdd()
     {
-        foreach (var (troop, foe) in new[] { ("iron_thanes", "doge_guard"), ("valhalla_reavers", "doge_guard"), ("grand_blademasters", "doge_guard"),
-                     ("doge_pikes", "doge_pikes"), ("paladin_knights", "paladin_knights"), ("dragon_glaives", "doge_guard"), ("emir_mamluks", "storm_riders") })
+        foreach (var (troop, foe) in new[] { ("ulfhednar", "sworn_masters"), ("condotta_captains", "sworn_masters"),
+                     ("chapter_pikes", "chapter_pikes"), ("paladin_knights", "paladin_knights"), ("naffatun", "valkyrie_lancers") })
         {
             float Score(UnitType t)
             {
@@ -206,7 +209,9 @@ public static partial class SelfTest
         }
         var shields = Troops.Get("brevon_fyrd");
         Check(shields.HasShield, "levies carry a shield for this test");
-        float far = Through(Troops.Get("royal_yeomen"), true), near = Through(Troops.Get("royal_yeomen"), false), plain = Through(Plain("royal_yeomen"), true);
+        var bow = Troops.Get("master_poachers").Clone();
+        bow.StyleRank = 3; // the style at full rank: no longbow reaches the tier that gives it any more
+        float far = Through(bow, true), near = Through(bow, false), plain = Through(Plain("master_poachers"), true);
         Console.WriteLine($"styles: arrows past a front shield: longbow long shot {far:P0}, short shot {near:P0}, plain bow long shot {plain:P0}");
         Check(far > near + 0.05f, "a long longbow shot gets past a front shield more often than a short one");
         Check(MathF.Abs(plain - near) < 0.06f, "a plain bow's long shot is no better than its short one");

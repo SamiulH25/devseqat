@@ -12,7 +12,7 @@ static class FieldProps3D
         foreach (var dir in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
         {
             var path = Path.Combine(dir, "Data", "meshes", "field_props.bin");
-            if (File.Exists(path)) return MeshKit3D.Load(path);
+            if (File.Exists(path)) return MeshKit3D.LoadPack(path);
         }
         return null;
     });

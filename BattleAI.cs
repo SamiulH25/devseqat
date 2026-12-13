@@ -99,7 +99,7 @@ public partial class Battle
         if (s.Target != null && !charge && u.Ammo > 0 && !pressed)
         {
             var (tu, td) = Nearest(u, s.Target);
-            if (tu != null && td < u.Type.Range) (enemy, d) = (tu, td);
+            if (tu != null && td < RangeOf(u)) (enemy, d) = (tu, td);
         }
         if (u.Ammo > 0 && !pressed && s.FireAtWill && (charge || toSlot < 2.5f) && Mark(u, s) is { } mark) // BattleShooting.cs
         {
@@ -163,6 +163,17 @@ public partial class Battle
     const float HorseLeash = 28;
     /// A shooter with a foe this close (m) fights with his sidearm instead of loosing.
     const float PressedRange = 4;
+    /// Horse archers out of arrows follow a pull-out only while it is fresh (the withdrawer's timer, of 7 s, above this):
+    /// joining an old one put every man whose timer ran out straight back, and the company stood in withdrawal for good.
+    const float JoinWithdraw = 5;
+    /// A mounted company with no man this near its middle (m) is chased man by man, not ridden through.
+    const float Together = 12;
+    static bool AnyNear(Squad s, Vector2 at, float within)
+    {
+        foreach (var x in s.Units) if (x.Active && Vector2.DistanceSquared(x.Pos, at) < within * within) return true;
+        return false;
+    }
+    static float RangeOf(Unit u) => u.Type.Range * (1 + u.Mods.Range);
 
     /// Cavalry AI. Wish is the desired velocity; Steer() turns it into heading and speed with momentum.
     void ThinkCav(Unit u, Squad s, Unit? enemy, float d, float dt)
@@ -186,12 +197,12 @@ public partial class Battle
             if (DrawAndShoot(u, mark)) { u.Cooldown *= 1.3f; u.ShotAt = null; } // slower from horseback
         }
         if (Feigning(u, s)) return; // false flight (BattleDoctrine.cs)
-        if (u.Ammo > 0 && s.Order == Order.Charge && enemy != null)
+        if (u.Ammo > 0 && u.Type.Ammo > 0 && s.Order == Order.Charge && enemy != null) // with the blade out he charges home
         {
             // Skirmish: ride in to bow range, wheel away when they come close, circle the enemy's flank.
             var away = u.Pos - enemy.Pos;
             var side = new Vector2(-away.Y, away.X) / MathF.Max(0.01f, d);
-            var dir = d < u.Type.Range * 0.45f ? away / MathF.Max(0.01f, d) + side * 0.4f : d > u.Type.Range * 0.8f ? -away / MathF.Max(0.01f, d) : side;
+            var dir = d < RangeOf(u) * 0.45f ? away / MathF.Max(0.01f, d) + side * 0.4f : d > RangeOf(u) * 0.8f ? -away / MathF.Max(0.01f, d) : side;
             if (u.Pos.Length() > MapRadius - 20) dir -= Vector2.Normalize(u.Pos);
             u.Wish = Vector2.Normalize(Via(u, u.Pos + dir * 10) - u.Pos + new Vector2(1e-4f, 0)) * (h.Trot + h.Gallop) / 2;
             u.Couched = false;
@@ -237,9 +248,11 @@ public partial class Battle
         // CS5: Pull out together as a body once half the squadron is withdrawing (not stuck singly in melee).
         // Horse that has caught mounted bows stays on them: pulling out to form again is only a second ride under their arrows.
         bool onShooters = u.Ammo == 0 && t.Mounted && t.Type.Ammo > 0;
+        bool clings = u.Type.Has("clings"); // the Eyries' blade riders stay in (BattleEyries.cs)
+        bool spent = u.Ammo == 0 && (u.Type.Ammo > 0 || u.Type.Bowed != null); // his arrows gone, sidearm out or not
         if (onShooters && u.Cav != CavState.Charge && td < 30) { u.Cav = CavState.Charge; u.Contact = false; u.Bogged = 0; }
-        if (!onShooters && u.Cav != CavState.Withdraw && s.Alive >= 3 && (td > 4.5f || u.Bogged > 0.35f)
-            && s.Units.Count(x => x.Active && !x.Routing && x.Cav == CavState.Withdraw) * 2 >= s.Alive)
+        if (!onShooters && !clings && u.Cav != CavState.Withdraw && s.Alive >= 3 && (td > 4.5f || u.Bogged > 0.35f)
+            && s.Units.Count(x => x.Active && !x.Routing && x.Cav == CavState.Withdraw && (!spent || x.CavTimer > JoinWithdraw)) * 2 >= s.Alive)
         { u.Cav = CavState.Withdraw; u.CavTimer = 7f; u.Contact = false; u.Bogged = 0; u.Couched = false; }
         switch (u.Cav)
         {
@@ -277,7 +290,7 @@ public partial class Battle
                 // Brief disengage fallback: never stay bogged in a standing fight on Charge.
                 u.CavTimer -= dt;
                 u.Couched = false;
-                if (u.CavTimer <= 0 && !onShooters) { u.Cav = CavState.Withdraw; u.CavTimer = 7f; u.Contact = false; u.Bogged = 0; }
+                if (u.CavTimer <= 0 && !onShooters && !clings) { u.Cav = CavState.Withdraw; u.CavTimer = 7f; u.Contact = false; u.Bogged = 0; }
                 else
                 {
                     var aimM = Via(u, t.Pos) - u.Pos;
@@ -296,7 +309,7 @@ public partial class Battle
                     return;
                 }
                 Vector2 goal;
-                bool vsHorse = t.Squad is { Cavalry: true };
+                bool vsHorse = t.Squad is { Cavalry: true } ts && AnyNear(ts, targetCenter, Together); // a scattered company has nobody at its middle
                 if (u.Contact && td < 6f)
                 {
                     // Commit to punching straight through along current heading instead of swerving at adjacent men.
@@ -355,7 +368,7 @@ public partial class Battle
                 u.Bogged = u.Speed < 2.5f && (td < 4.5f || d < 3.5f) ? u.Bogged + dt : 0;
                 if (u.Bogged > 1.0f)
                 {
-                    u.Cav = CavState.Withdraw; // stalled in the press: pull out immediately instead of sticking in melee
+                    u.Cav = clings ? CavState.Melee : CavState.Withdraw; // stalled in the press: pull out at once (a clinger fights on)
                     u.CavTimer = 7f;
                     u.Bogged = 0;
                     u.Contact = false;
@@ -407,6 +420,42 @@ public partial class Battle
     List<Squad> Led(int team, string role) => Role(team, role).Where(s => s.Division == null && (team == 1 || Options.AutoPlayer || s.AiControlled)).ToList();
     /// Your companies that take your orders at once: not an ally's, not in a division.
     public IEnumerable<Squad> Commanded => SquadsOf(0).Where(s => !s.AiControlled && s.Division == null && s.FoldedInto == null).OrderBy(s => s.RosterOrder);
+
+    /// Fix each company's place for the number keys as the fight begins (once): a loss, a fold or a later split never moves
+    /// another company's key. In deployment the places follow the roster, so a fold or a reorder closes the gap.
+    public void SettleKeyPlaces()
+    {
+        var mine = Commanded.ToList();
+        if (mine.Any(s => s.KeyPlace >= 0)) return;
+        for (int i = 0; i < mine.Count; i++) mine[i].KeyPlace = i;
+    }
+
+    /// What a company is called on the cards, the roster, the rings and in every word you are told: the last word of its
+    /// troop ("Archers") and, when you lead several that share it, a numeral by the order they were raised ("Archers II").
+    /// It is fixed for the battle: a loss, a fold or a new roster order never changes it.
+    public string CompanyLabel(Squad s)
+    {
+        string word = LastWord(s.Name);
+        if (s.AiControlled || s.Division != null) return word;
+        int same = 0, nth = 0;
+        foreach (var q in Squads)
+        {
+            if (q.Team != s.Team || q.AiControlled || q.Division != null || !LastWord(q.Name).Equals(word, StringComparison.OrdinalIgnoreCase)) continue;
+            same++;
+            if (q == s) nth = same;
+        }
+        return same > 1 && nth > 0 ? $"{word} {CompanyNumeral(nth)}" : word;
+    }
+
+    static string LastWord(string name) => name.Contains(' ') ? name[(name.LastIndexOf(' ') + 1)..] : name;
+
+    static string CompanyNumeral(int n)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var (v, r) in new[] { (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I") })
+            while (n >= v) { sb.Append(r); n -= v; }
+        return sb.ToString();
+    }
 
     void General(int team)
     {
@@ -489,7 +538,7 @@ public partial class Battle
             if (s.Order == Order.Charge || s.Alive == 0) continue;
             if (!bowsAlone && ArcherSupply(s, team)) continue; // out of arrows: to the wagon
             s.Front = dir;
-            float gap = GapTo(s, foe), range = s.Units[0].Type.Range;
+            float gap = GapTo(s, foe), range = RangeOf(s.Units[0]);
             // Bows that have loosed nothing for 20 s while nothing is at blows (back rank out of reach, or the foe behind a crest) close on him.
             if (Time - s.LoosedAt > 20 && (bowsAlone || !SquadsOf(team).Any(o => o.Alive > 0 && o.InContact))) gap = MathF.Max(gap, range);
             // Not far ahead of the foot that cover them: bows that walked out alone shot each other to pieces between the lines.

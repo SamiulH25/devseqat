@@ -90,7 +90,7 @@ public static class Rules
     public const int MaxMages = 3;
 
     /// The places one man takes in a company of this role: a mage is one of the three whatever his tier.
-    public static float Weight(string role, UnitType t) => role == "casters" ? 1 : TierWeight(t.Tier) * t.Bulk;
+    public static float Weight(string role, UnitType t) => role == "casters" ? 1 : TierWeight(t.Tier) * t.Bulk * t.Muster;
 
     /// A company's places, from its role (shared by all its stacks).
     public static float Cap(string role) => role == "casters" ? MaxMages
@@ -129,6 +129,8 @@ public static class Rules
         {
             int valour = Battle.ValourRankOf(t);
             if (valour > 0) cls *= 1 + 0.25f * valour / 3; // Valour eats blows and drives theirs home (BattleValourKnights.cs)
+            int hollow = Battle.HollowRankOf(t);
+            if (hollow > 0) cls *= 1 + 0.15f * hollow / 3; // the Black Flame scorches, devours and calls the foot to hold (BattleHollow.cs)
         }
         if (t.Flying) cls *= 1.3f; // out of reach of blades while it is aloft (BattleMonsters.cs)
         if (t.Wild && t.Traits.Length > 0)
@@ -264,9 +266,6 @@ public static class Rules
     /// Has any stack a man ready for promotion?
     public static bool UpgradeReady(CompanyRecord c) => c.Ready > 0;
 
-    /// The Khaganate's peoples breed their own horses: the share of the horse price their riders pay.
-    public const float SteppeHorseShare = 0.5f;
-
     /// What promoting one man from `from` to `to` costs: the difference in troop price (nothing into tier II, a share into
     /// tier III: his XP has earned it), and a horse when he moves into the saddle (from the party's horses if `hasHorse`,
     /// else bought at the horse price).
@@ -275,7 +274,7 @@ public static class Rules
         var a = Troops.Get(from);
         var b = Troops.Get(to);
         float cost = Math.Max(0, b.Cost - a.Cost) * (b.Tier <= 2 ? B.PromoteRateT2 : b.Tier == 3 ? B.PromoteRateT3 : 1);
-        if (b.Mount != null && a.Mount == null && !hasHorse) cost += b.Mount.Hp * B.HorseCostRate * (Factions.PeopleOf(b.Culture) == "steppe" ? SteppeHorseShare : 1);
+        if (b.Mount != null && a.Mount == null && !hasHorse) cost += b.Mount.Hp * B.HorseCostRate;
         return (int)MathF.Ceiling(PerMan(cost));
     }
 
@@ -329,7 +328,7 @@ public static class Rules
         var shield = Gear.Get(w.Slings(k.Shield) ? k.Shield : w.TwoHanded ? "no_shield" : k.Shield);
         GearDef body = Gear.Get(k.Body), helm = Gear.Get(k.Helm);
         var t = Troops.Get("captain").Clone();
-        t.Look = t.Look with { Weapon = w.Look, Shield = shield.Look, Body = body.Look, Legs = body.Legs, Feet = body.Feet, Head = helm.Look, Visage = c.Visage, Features = c.Likeness != null ? Variety.PackFeatures(c.Likeness, c.Female) : -1, // the face from the creator
+        t.Look = t.Look with { Weapon = w.Look, Shield = shield.Look, Body = body.Look, Legs = body.Legs, Feet = body.Feet, Head = helm.Look, BodyPiece = body.Id, HelmPiece = helm.Id, ShieldPiece = shield.Id, Visage = c.Visage, Features = c.Likeness != null ? Variety.PackFeatures(c.Likeness, c.Female) : -1, // the face from the creator
             Build = Physique.FromSliders(Factions.CultureOf(c.Homeland), c.Likeness ?? new CaptainLook(), c.Female).Pack() }; // and the body, against your people's norm
         // Base + skills + kit, as every soldier (docs/pre-demo/KIT.md). His legs, feet and hands come with his body piece and share
         // how well it is made; how well each piece is made (C9) scales its own numbers.
@@ -400,7 +399,7 @@ public static class Rules
         o.BannerTier = c.BannerTier;
         o.Gifts = c.Gifts.ToHashSet();
         o.BlackFlame = c.Pact;
-        o.Motif = c.Pact ? "hollow" : c.Order;
+        o.Motif = c.Pact ? "hollow" : "";
         o.AtWall = c.AuraWall;
         o.CaptainRoad = c.Road;
         o.PlayerType = CaptainType(c);

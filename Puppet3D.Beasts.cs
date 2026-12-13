@@ -116,13 +116,13 @@ sealed partial class Puppet3D
         bWind = bHit = bDead = 0; bClock = Now; bTurn = turnDelta;
         Lean(Math.Clamp(turnDelta * (8f + 14f * bGait.Run), -14f, 14f), 0);
         bRider = Math.Max(1, u.Type.Tier);
-        float seat = kind == "bear" ? BearRig(u) : kind == "boar" ? BoarRig(u) : kind == "greatbeast" ? GreatRig() : DrawWolfRig();
+        float seat = kind == "bear" ? BearRig(u) : kind == "boar" ? BoarRig(u) : kind == "greatbeast" ? GreatRig(u, tint) : DrawWolfRig();
         bRider = 0;
         return seat - 0.63f * u.Type.Size * Scale;
     }
 
     /// Qadir's pack beast under its driver, who sits ahead of the crewed platform. Slow, so it only walks and nods.
-    float GreatRig()
+    float GreatRig(Unit u, Color tint)
     {
         var (bob, rock) = Bound();
         float y = 0.92f + bob * 0.02f, pitch = -rock * 2.5f;
@@ -136,9 +136,15 @@ sealed partial class Puppet3D
             BeastLeg3(kit.GreatThigh, kit.GreatShin, kit.GreatFoot, On(sd * 0.38f, -0.08f, front ? 0.42f : -0.58f), stand, QuadPhase(i), 0.09f, 0.74f, !front);
         }
         EmitLocal(kit.GreatBody, On(0, 0, 0), Vector3.UnitX, bU, bF);
-        EmitLocal(kit.Howdah, On(0, 0, 0), Vector3.UnitX, bU, bF);
         float nod = pitch + 6f + bob * 3f;
         EmitLocal(kit.GreatHead, On(0, 0.02f, 0.84f), Vector3.UnitX, RotX(Vector3.UnitY, nod), RotX(Vector3.UnitZ, nod));
+        var tower = QadirTack(u, MeshKit3D.KitsOf(u.Type.Look).Body);
+        if (tower != null)
+        {
+            UnitMatTable.Fill(u.Palette, -1, u.Coat, false, tint, palCols, u.Type.Look.Face, Colours);
+            palDirty = true;
+        }
+        EmitLocal(tower ?? kit.Howdah, On(0, 0, 0), Vector3.UnitX, bU, bF);
         return (y + 0.52f) * scale;
     }
 

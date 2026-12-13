@@ -1,0 +1,394 @@
+{
+ "houses": [
+  {
+   "name": "house_timber_0",
+   "kind": "Timber",
+   "w": 1.15,
+   "d": 1.05,
+   "h": 1.3,
+   "rise": 0.952,
+   "tags": []
+  },
+  {
+   "name": "house_timber_1",
+   "kind": "Timber",
+   "w": 1.5,
+   "d": 1.2,
+   "h": 1.45,
+   "rise": 1.072,
+   "tags": []
+  },
+  {
+   "name": "house_timber_2",
+   "kind": "Timber",
+   "w": 1.9,
+   "d": 1.3,
+   "h": 1.65,
+   "rise": 1.152,
+   "tags": []
+  },
+  {
+   "name": "house_timber_3",
+   "kind": "Timber",
+   "w": 2.3,
+   "d": 1.75,
+   "h": 1.25,
+   "rise": 1.512,
+   "tags": []
+  },
+  {
+   "name": "house_timber_4",
+   "kind": "Timber",
+   "w": 2.8,
+   "d": 2.0,
+   "h": 1.4,
+   "rise": 1.712,
+   "tags": []
+  },
+  {
+   "name": "house_stone_0",
+   "kind": "Stone",
+   "w": 1.1,
+   "d": 1.0,
+   "h": 1.15,
+   "rise": 0.55,
+   "tags": []
+  },
+  {
+   "name": "house_stone_1",
+   "kind": "Stone",
+   "w": 1.5,
+   "d": 1.15,
+   "h": 1.25,
+   "rise": 0.6325,
+   "tags": []
+  },
+  {
+   "name": "house_stone_2",
+   "kind": "Stone",
+   "w": 1.9,
+   "d": 1.3,
+   "h": 1.4,
+   "rise": 0.715,
+   "tags": []
+  },
+  {
+   "name": "house_stone_3",
+   "kind": "Stone",
+   "w": 2.4,
+   "d": 1.8,
+   "h": 1.25,
+   "rise": 0.99,
+   "tags": []
+  },
+  {
+   "name": "house_stone_4",
+   "kind": "Stone",
+   "w": 2.8,
+   "d": 2.0,
+   "h": 1.4,
+   "rise": 1.1,
+   "tags": []
+  },
+  {
+   "name": "house_stucco_0",
+   "kind": "Stucco",
+   "w": 1.4,
+   "d": 1.2,
+   "h": 1.4,
+   "rise": 0.456,
+   "tags": []
+  },
+  {
+   "name": "house_stucco_1",
+   "kind": "Stucco",
+   "w": 1.8,
+   "d": 1.35,
+   "h": 1.65,
+   "rise": 0.513,
+   "tags": []
+  },
+  {
+   "name": "house_stucco_2",
+   "kind": "Stucco",
+   "w": 2.2,
+   "d": 1.5,
+   "h": 1.9,
+   "rise": 0.57,
+   "tags": []
+  },
+  {
+   "name": "house_stucco_3",
+   "kind": "Stucco",
+   "w": 2.5,
+   "d": 2.0,
+   "h": 1.4,
+   "rise": 0.76,
+   "tags": []
+  },
+  {
+   "name": "house_stucco_4",
+   "kind": "Stucco",
+   "w": 2.8,
+   "d": 2.2,
+   "h": 1.55,
+   "rise": 0.836,
+   "tags": []
+  },
+  {
+   "name": "house_tall_0",
+   "kind": "Tall",
+   "w": 1.0,
+   "d": 1.1,
+   "h": 2.1,
+   "rise": 0.85,
+   "tags": [
+    "stepped"
+   ]
+  },
+  {
+   "name": "house_tall_1",
+   "kind": "Tall",
+   "w": 1.25,
+   "d": 1.25,
+   "h": 2.4,
+   "rise": 1.0625,
+   "tags": [
+    "stepped"
+   ]
+  },
+  {
+   "name": "house_tall_2",
+   "kind": "Tall",
+   "w": 1.5,
+   "d": 1.35,
+   "h": 2.7,
+   "rise": 1.275,
+   "tags": [
+    "stepped"
+   ]
+  },
+  {
+   "name": "house_tall_3",
+   "kind": "Tall",
+   "w": 1.0,
+   "d": 1.1,
+   "h": 2.1,
+   "rise": 0.85,
+   "tags": [
+    "bell"
+   ]
+  },
+  {
+   "name": "house_tall_4",
+   "kind": "Tall",
+   "w": 1.25,
+   "d": 1.25,
+   "h": 2.4,
+   "rise": 1.0625,
+   "tags": [
+    "bell"
+   ]
+  },
+  {
+   "name": "house_tall_5",
+   "kind": "Tall",
+   "w": 1.5,
+   "d": 1.35,
+   "h": 2.7,
+   "rise": 1.275,
+   "tags": [
+    "bell"
+   ]
+  },
+  {
+   "name": "house_tall_6",
+   "kind": "Tall",
+   "w": 1.1,
+   "d": 1.2,
+   "h": 2.2,
+   "rise": 0.935,
+   "tags": [
+    "plain"
+   ]
+  },
+  {
+   "name": "house_tall_7",
+   "kind": "Tall",
+   "w": 1.4,
+   "d": 1.3,
+   "h": 2.6,
+   "rise": 1.19,
+   "tags": [
+    "plain"
+   ]
+  },
+  {
+   "name": "house_cube_0",
+   "kind": "Cube",
+   "w": 1.2,
+   "d": 1.1,
+   "h": 1.0,
+   "rise": 0.0,
+   "tags": []
+  },
+  {
+   "name": "house_cube_1",
+   "kind": "Cube",
+   "w": 1.5,
+   "d": 1.3,
+   "h": 1.4,
+   "rise": 0.0,
+   "tags": []
+  },
+  {
+   "name": "house_cube_2",
+   "kind": "Cube",
+   "w": 1.9,
+   "d": 1.4,
+   "h": 1.7,
+   "rise": 0.0,
+   "tags": []
+  },
+  {
+   "name": "house_cube_3",
+   "kind": "Cube",
+   "w": 2.1,
+   "d": 1.9,
+   "h": 1.15,
+   "rise": 0.0,
+   "tags": []
+  },
+  {
+   "name": "house_cube_4",
+   "kind": "Cube",
+   "w": 2.3,
+   "d": 2.1,
+   "h": 1.4,
+   "rise": 0.0,
+   "tags": []
+  },
+  {
+   "name": "house_cabin_0",
+   "kind": "Cabin",
+   "w": 1.2,
+   "d": 1.1,
+   "h": 1.05,
+   "rise": 1.045,
+   "tags": []
+  },
+  {
+   "name": "house_cabin_1",
+   "kind": "Cabin",
+   "w": 1.6,
+   "d": 1.3,
+   "h": 1.15,
+   "rise": 1.235,
+   "tags": []
+  },
+  {
+   "name": "house_cabin_2",
+   "kind": "Cabin",
+   "w": 2.4,
+   "d": 1.8,
+   "h": 1.2,
+   "rise": 1.71,
+   "tags": []
+  },
+  {
+   "name": "house_cabin_3",
+   "kind": "Cabin",
+   "w": 2.8,
+   "d": 2.0,
+   "h": 1.35,
+   "rise": 1.9,
+   "tags": []
+  },
+  {
+   "name": "house_hall_0",
+   "kind": "Hall",
+   "w": 1.8,
+   "d": 1.2,
+   "h": 0.95,
+   "rise": 0.864,
+   "tags": []
+  },
+  {
+   "name": "house_hall_1",
+   "kind": "Hall",
+   "w": 2.4,
+   "d": 1.3,
+   "h": 0.95,
+   "rise": 0.936,
+   "tags": []
+  },
+  {
+   "name": "house_hall_2",
+   "kind": "Hall",
+   "w": 3.5,
+   "d": 1.8,
+   "h": 0.95,
+   "rise": 1.296,
+   "tags": []
+  },
+  {
+   "name": "house_hall_3",
+   "kind": "Hall",
+   "w": 4.0,
+   "d": 2.0,
+   "h": 1.0,
+   "rise": 1.44,
+   "tags": []
+  },
+  {
+   "name": "house_chalet_0",
+   "kind": "Chalet",
+   "w": 1.5,
+   "d": 1.25,
+   "h": 1.45,
+   "rise": 0.525,
+   "tags": []
+  },
+  {
+   "name": "house_chalet_1",
+   "kind": "Chalet",
+   "w": 1.9,
+   "d": 1.4,
+   "h": 1.6,
+   "rise": 0.588,
+   "tags": []
+  },
+  {
+   "name": "house_chalet_2",
+   "kind": "Chalet",
+   "w": 2.4,
+   "d": 2.0,
+   "h": 1.5,
+   "rise": 0.84,
+   "tags": []
+  },
+  {
+   "name": "house_chalet_3",
+   "kind": "Chalet",
+   "w": 2.8,
+   "d": 2.2,
+   "h": 1.6,
+   "rise": 0.924,
+   "tags": []
+  }
+ ],
+ "chimneys": [
+  {
+   "name": "chimney_0"
+  },
+  {
+   "name": "chimney_1"
+  },
+  {
+   "name": "chimney_2"
+  }
+ ],
+ "tower": {
+  "height": 5.0
+ }
+}

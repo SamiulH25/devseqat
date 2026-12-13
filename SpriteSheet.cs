@@ -24,7 +24,7 @@ public sealed partial class SpriteSheet
     public static readonly Dictionary<string, float> Grip = new()
     {
         ["sword"] = 0.20f, ["sword_viking"] = 0.20f, ["sword_knightly"] = 0.20f, ["schiavona"] = 0.20f, ["longsword"] = 0.19f, ["longsword_estoc"] = 0.19f, ["longsword_gilded"] = 0.19f, ["axe"] = 0.2f, ["axe_bearded"] = 0.2f, ["spear"] = 0.3f, ["spear_winged"] = 0.3f, ["marsh_fork"] = 0.32f, ["pike"] = 0.3f, ["lance"] = 0.3f, ["pennonlance"] = 0.3f, ["stradiot_lance"] = 0.3f,
-        ["bow"] = 0.5f, ["bow_horn"] = 0.5f, ["longbow"] = 0.5f, ["recurve"] = 0.5f, ["crossbow"] = 0.55f, ["crossbow_heavy"] = 0.55f, ["arbalest"] = 0.55f, ["greatsword"] = 0.22f, ["greatsword_claymore"] = 0.22f, ["flamberge"] = 0.22f, ["kriegsmesser"] = 0.22f,
+        ["bow"] = 0.5f, ["bow_horn"] = 0.5f, ["longbow"] = 0.5f, ["recurve"] = 0.5f, ["gonne"] = 0.55f, ["crossbow"] = 0.55f, ["crossbow_heavy"] = 0.55f, ["arbalest"] = 0.55f, ["greatsword"] = 0.22f, ["greatsword_claymore"] = 0.22f, ["flamberge"] = 0.22f, ["kriegsmesser"] = 0.22f,
         ["daneaxe"] = 0.3f, ["daneaxe_bearded"] = 0.3f, ["bardiche"] = 0.3f, ["club"] = 0.22f, ["staff"] = 0.55f, ["mace"] = 0.2f, ["morningstar"] = 0.2f,
         ["halberd"] = 0.35f, ["billhook"] = 0.35f, ["glaive"] = 0.35f, ["atgeir"] = 0.35f, ["boar_spear"] = 0.32f, ["poleaxe"] = 0.35f, ["lucerne_hammer"] = 0.35f, ["goedendag"] = 0.32f, ["partisan"] = 0.35f, ["boarding_axe"] = 0.2f, ["throwing_axe"] = 0.25f, ["tabarzin"] = 0.2f, ["cane_lance"] = 0.3f, ["hooked_lance"] = 0.3f, ["shestoper"] = 0.2f, ["javelin"] = 0.45f, ["jarid"] = 0.45f, ["firepot"] = 0.3f, ["net"] = 0.2f, ["harpoon"] = 0.45f, ["sling"] = 0.1f, ["scimitar"] = 0.19f, ["knife"] = 0.25f, ["knife_pair"] = 0.25f, ["steppe_sabre"] = 0.19f, ["falchion"] = 0.19f, ["warhammer"] = 0.3f, ["great_maul"] = 0.32f,
     };
@@ -1790,6 +1790,18 @@ public sealed partial class SpriteSheet
                 c.Body(3, 6.5f, y => (0.5f, 25.5f), steel);
                 c.Rect(11, 0.5f, 15, 3, brass, 0.4f); // stirrup
                 for (int x = 1; x < 25; x++) c.Set(x, 10, linen, 0.3f);
+                return c;
+            }
+            case "gonne":
+            {
+                var c = new Canvas(10, 28);
+                c.Rect(3, 11, 7, 28, wood);
+                c.Rect(2, 0, 8, 18, iron);
+                c.Rect(1, 0, 9, 3, brass);
+                c.Rect(1, 12, 9, 14, brass);
+                c.Rect(3, 3, 4, 12, steel);
+                c.Rect(0, 16, 4, 20, brass);
+                c.Rect(1, 17, 3, 19, iron);
                 return c;
             }
             case "crossbow": case "crossbow_heavy":

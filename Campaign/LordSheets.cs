@@ -128,7 +128,8 @@ public sealed partial class Campaign
         bool mounted = people is "steppe" or "southern" || Has("Reckless") || Has("Ambitious") && Dice(c.Id, 7) < 0.6f;
         string household = NobleTroop(Factions.CultureOf(Math.Max(0, c.Faction)), mounted);
         int tier = peer switch { Peer.Baron => 4, Peer.Count => 5, Peer.Duke or Peer.Crown => 6, _ => 3 };
-        if (tier > 3 && Armies.LineTroop(mounted ? "horse" : "infantry", tier, Math.Max(0, c.Faction)) is string line && Troops.Has(line) && Troops.Get(line).Noble) household = line;
+        if (Weapons.Of(Troops.Get(household).Look.Weapon).Has("powder")) household = UpNobleLine(household, tier);
+        else if (tier > 3 && Armies.LineTroop(mounted ? "horse" : "infantry", tier, Math.Max(0, c.Faction)) is string line && Troops.Has(line) && Troops.Get(line).Noble) household = line;
         int men = Scaled(3 * Math.Max(1, (int)peer));
 
         return new LordSheet(c.Id, weapon, shield, body, helm, horse, heirloom, holds, household, men, ArmsOf(c), BuildFighter(c, peer, weapon, shield, body, helm, holds));
@@ -146,7 +147,7 @@ public sealed partial class Campaign
         var face = PortraitPainter.Of(this, c);
         t.Look = t.Look with
         {
-            Weapon = w.Look, Shield = sh.Look, Body = bd.Look, Legs = bd.Legs, Feet = bd.Feet, Head = hm.Look,
+            Weapon = w.Look, Shield = sh.Look, Body = bd.Look, Legs = bd.Legs, Feet = bd.Feet, Head = hm.Look, BodyPiece = bd.Id, HelmPiece = hm.Id, ShieldPiece = sh.Id,
             Visage = Variety.Visage(c.Culture, c.Id * 7919 + 13), Features = Variety.PackFeatures(face),
             Build = Physique.Born(c.Culture, c.Id * 7919 + 29, face.Female).Pack(), // his own body, by his people
             Tabard = peer >= Peer.Knight && bd.Kind is "mail" or "plate" or "scale", Cape = peer >= Peer.Count,

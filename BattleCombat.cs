@@ -598,8 +598,9 @@ public partial class Battle
             return false;
         }
 
+        bool ball = ranged && Weapons.Of(a.Type.Look.Weapon).Has("powder"); // a gonne's ball: no shield or testudo stops it
         // Testudo (D4): a halted company of shield men under arrows raises its shields all round.
-        if (ranged && t.Mods.Testudo > 0 && t.HasShield && !t.IsPlayer && t.Vel.LengthSquared() < 1 && rng.NextSingle() < t.Mods.Testudo)
+        if (ranged && !ball && t.Mods.Testudo > 0 && t.HasShield && !t.IsPlayer && t.Vel.LengthSquared() < 1 && rng.NextSingle() < t.Mods.Testudo)
         {
             if (!DamageShield(t, dmg, a, ranged: true, lance: false))
             {
@@ -615,7 +616,12 @@ public partial class Battle
         // An arrow by contact: a shield it met takes it, anything else it met is hit.
         if (ranged && region is { } struck)
         {
-            if (struck == HitRegion.Shield)
+            if (struck == HitRegion.Shield && ball)
+            {
+                DamageShield(t, dmg, a, ranged: true, lance: false); // holed, and the man behind it hit
+                region = HitRegion.Arm;
+            }
+            else if (struck == HitRegion.Shield)
             {
                 if (!DamageShield(t, dmg, a, ranged: true, lance: false))
                 {
@@ -681,7 +687,7 @@ public partial class Battle
             }
         }
         // A shield also turns arrows coming at its bearer's side, half as often.
-        else if ((facing || ranged && side == Side.Flank && t.HasShield) && (t.Action is UnitAction.None or UnitAction.Block || t.Action == UnitAction.Recover && !ranged))
+        else if (!ball && (facing || ranged && side == Side.Flank && t.HasShield) && (t.Action is UnitAction.None or UnitAction.Block || t.Action == UnitAction.Recover && !ranged))
         {
             if (ranged)
             {
@@ -771,6 +777,7 @@ public partial class Battle
         }
         bool swept = impact != null; // by contact the weight of the blow has already spoken for speed and the sweet spot
         float speed = ranged || lance || swept ? 0 : SpeedBonus(a, t);
+        float rush = !ranged && !lance && a.Type.Has("onrush") ? Onrush(a, t) : 1;
         float high = ranged ? 0 : HighGround(Terrain.Height(a.Pos) - Terrain.Height(t.Pos), a.Slope, a.Vel.Length());
         float tired = Fatigue(a);
         float officer = tired * (a.Squad?.Company is Company oc ? (oc.Has("Hothead") ? 1.1f : 1) * (oc.Has("Veteran") ? 1.05f : 1) : 1);
@@ -796,12 +803,15 @@ public partial class Battle
         }
         float saddle = !ranged && !lance && a.Mounted && !a.IsPlayer && !t.Mounted ? SaddleBlow : 1; // struck down from horseback
         float tacFlank = a.Team == 0 && side != Side.Front ? 1f + Options.Tactics * 0.002f + (Perk("MasterOfWar") ? 0.12f : 0f) : 1f;
-        float mult = saddle * officer * tacFlank * (a.Avenging ? 1.1f : 1) * (t.Avenging ? 1.1f : 1) * (1 + a.VeteranBonus + (a.Armed ? 0.15f : 0)) * (1 + a.Mods.Damage + fury + headsman) * (1 + speed) * (1 + high) * (side == Side.Rear ? 1.5f : side == Side.Flank ? 1.2f : 1) * (t.Mounted ? a.Type.VsMounted * (a.Squad?.Company?.VsMounted ?? 1) : 1)
+        float mult = saddle * rush * officer * tacFlank * (a.Avenging ? 1.1f : 1) * (t.Avenging ? 1.1f : 1) * (1 + a.VeteranBonus + (a.Armed ? 0.15f : 0)) * (1 + a.Mods.Damage + fury + headsman) * (1 + speed) * (1 + high) * (side == Side.Rear ? 1.5f : side == Side.Flank ? 1.2f : 1) * (t.Mounted ? a.Type.VsMounted * (a.Squad?.Company?.VsMounted ?? 1) : 1)
             * (t.Type.Wild ? a.Type.VsMonster : 1)  // monster hunters
             * (ranged && t.Type.Has("bones") ? 0.3f : 1) // arrows pass between a skeleton's ribs
             * (a.IsPlayer && AuraBlade && !ranged || FoeBlade(a, ranged) ? BladeBite(a) : !ranged ? KnightBite(a) : 1) // the aura blade (K1; a champion's, K6; a knight's)
             * ClashMult(a, t) // a clash of champions (MA7)
             * (a.Type.Wild ? BeastBlow(a) : 1); // a wounded bear's rage (BattleMonsters.cs)
+        mult *= (t.Type.Wild ? 1 + a.Mods.Slayer : 1) * (Hates("undead", t.Type) ? 1 + a.Mods.VsDead : 1); // the orders' own quarry
+        if (ranged && a.Mods.Mark > 0 && t.Squad != null) t.Squad.MarkedUntil = Time + MarkSeconds;
+        if (!ranged && a.Mods.Howl > 0) Howl(a, t);
         if (t.Squad != null) t.Squad.HitsTaken++;
         if (side != Side.Front && a.Squad != null && !ranged) a.Squad.FlankHits++;
         if (side != Side.Front && t.Squad != null) { t.Squad.Pressure += side == Side.Rear ? 1 : 0.5f; Flanked(t.Squad, side == Side.Rear); }
@@ -843,6 +853,8 @@ public partial class Battle
         if (!ranged && a.Type.Has("trample")) Knock(a, t, 1.8f, 1.3f, 2f); // WI5: charging boars bowl shield lines over
         if (!ranged && a.Type.Wild && a.Type.Has("poison")) Envenom(a, t, dmg * mult); // a bite or sting keeps working
         StyleLanded(a, t, dmg, ranged, lance);
+        if (a.Mods.Scorch > 0 && !ranged && t.Active) Scorch(t, a, a.Mods.Scorch, HollowScorch); // the Pyre's blades
+        if (a.HollowRank > 0 && !ranged) HollowLanded(a, t, real); // the Black Flame (BattleHollow.cs)
         if (a.IsPlayer) CountDeed(t, ranged, lance);
         Sound(HitCue(a, t, dmg * mult, ranged, lance), t.Pos, priority: a.IsPlayer || t.IsPlayer);
         if (a.IsPlayer)
@@ -893,6 +905,18 @@ public partial class Battle
         Blows.Add(new Blow(t, real, t.Dead, onPlayer, Time, tag));
     }
 
+    const float MarkSeconds = 8, MarkPierce = 5;
+    readonly HashSet<(Squad, Squad)> howled = new();
+
+    /// The first blow a howling company lands on a company shakes every man in it (the Winter Wolves).
+    void Howl(Unit a, Unit t)
+    {
+        if (a.Squad is not { } by || t.Squad is not { } s || !howled.Add((by, s))) return;
+        foreach (var u in s.Units)
+            if (u.Active) u.Morale -= a.Mods.Howl * MathF.Max(0, 1 + u.Mods.Shock);
+        Sound(Cue.Shout, s.Center);
+    }
+
     /// Morale lost per point of damage from a shaft: more than a blow's (0.16), for nothing can be done about it.
     const float ArrowShock = 0.22f;
 
@@ -903,6 +927,7 @@ public partial class Battle
         var cover = region is { } part ? t.Type.CoverOf(part) : new Cover(t.Type.Coat, t.Type.Armor);
         if (region is { } where) dmg *= Armour.Wound(where);
         float armour = cover.Armor + t.Mods.Armour + (t.Armed ? 4 : 0) + (ranged ? t.Mods.ArrowArmour : 0); // iron skin, armed veteran, a pavise (BattleEffects.cs)
+        if (ranged && t.Squad is { } marked && Time < marked.MarkedUntil) armour -= MarkPierce;
         float real = blow is { } kind && (cover.Coat != CoatKind.None || region != null)
             ? CoatSoak(cover.Coat, kind, dmg, armour, pierce)
             : MathF.Max(dmg * 0.25f, dmg - armour * (1 - pierce)); // bolts punch through part of the armour
@@ -911,6 +936,7 @@ public partial class Battle
         if (a.IsPlayer || t.IsPlayer) real = AuraSoak(a, t, real, ranged); // aura armour (K1)
         if (FoeTier > 0 && (a == EnemyCaptain || t == EnemyCaptain)) real = FoeSoak(a, t, real, ranged); // a champion's (K6)
         real = KnightSoak(t, real, ranged);
+        if (ranged && t.Type.Has("thickhide")) real *= HideSoak; // Skar (BattleSkar.cs)
         t.Bled = blow is not { } met || Armour.Bleeds(cover.Coat, met, real / MathF.Max(0.01f, dmg));
         t.Hp -= real;
         t.HitFlash = 0.15f;
@@ -1089,6 +1115,7 @@ public partial class Battle
         }
         if (t.Type.Has("boss") && !BossDown[t.Team]) BossFalls(t);
         if (t.Type.Has("raise") && !Units.Any(u => u.Active && u.Team == t.Team && u.Type.Has("raise"))) MasterFalls(t);
+        if (t.HollowRank >= 3) HollowFalls(t); // a Hollow Knight's fire bursts out of him
         if (killer.Active && killer.Type.Has("feed")) killer.Hp = MathF.Min(killer.Type.MaxHp, killer.Hp + killer.Type.MaxHp * 0.3f); // a ghoul feeds
         if (t.IsPlayer) Log("You have fallen! Your troops waver.");
         else if (t.IsLeader) Log(t.Type.Wild ? $"The {t.Type.Name.ToLowerInvariant()} is slain!" : "The enemy captain is slain!");
@@ -1163,7 +1190,8 @@ public partial class Battle
     void Loose(Unit u, Vector2 at, Unit? t, float damage, float spread, float loft = 1)
     {
         u.Ammo--;
-        if (u.Squad != null && Time - u.Squad.LooseAt > 2.5f) Sound(Cue.Volley, Vector2.Lerp(u.Pos, at, 0.5f)); // a volley whistles overhead
+        bool powder = Weapons.Of(u.Type.Look.Weapon).Has("powder");
+        if (!powder && u.Squad != null && Time - u.Squad.LooseAt > 2.5f) Sound(Cue.Volley, Vector2.Lerp(u.Pos, at, 0.5f)); // a volley whistles overhead
         if (u.Squad != null) u.Squad.LooseAt = Time;
         var kind = Look.GripOf(u.Type.Look.Weapon);
         Sound(LooseCue(u.Type.Look.Weapon, kind), u.Pos, priority: u.IsPlayer);
@@ -1183,11 +1211,13 @@ public partial class Battle
         Arrows.Add(new Projectile
         {
             Pos = new(u.Pos.X, from, u.Pos.Y),
+            Powder = powder,
             Vel = new(h.X, 0.5f * Gravity * time + (land - from) / time, h.Y),
             Shooter = u,
             Damage = damage,
             Kind = kind is Grip.Thrown or Grip.Sling or Grip.Crossbow ? kind : Grip.Bow,
         });
+        if (powder) Flash("gunshot", u.Pos, from - Terrain.Height(u.Pos), u.Team, "", h.LengthSquared() > 0 ? Vector2.Normalize(h) : u.Dir); // radius: the muzzle's height
     }
 
     float Gauss() => MathF.Sqrt(-2 * MathF.Log(1 - rng.NextSingle())) * MathF.Cos(MathF.Tau * rng.NextSingle());
@@ -1319,6 +1349,7 @@ public partial class Battle
                         var u = cell[i];
                         if (!u.Active || !u.Mounted || u.Team == b.Team) continue;
                         if (u.IsPlayer && b.Type.Tier < 4 && Perk("KnightOfTheCharge")) continue; // their points do not stop your charge
+                        if (RideDepth(u) > 0 && u.Speed >= SwoopPace && b.Type.VsMounted <= 1.05f) continue; // only spears stop a ride-through (BattleEyries.cs)
                         var to = u.Pos - bp;
                         float d = to.Length();
                         if (d > reach + 1.2f || d < 0.01f || Vector2.Dot(to / d, b.Dir) < 0.5f) continue;
@@ -1357,7 +1388,7 @@ public partial class Battle
         {
             var u = units[ui];
             if (!u.Active || !u.Couched || !u.Mounted) continue;
-            float aimOff = u.IsPlayer ? Math.Clamp(MathHelper.WrapAngle(u.Facing - u.Heading), -0.38f, 0.38f) : 0f;
+            float aimOff = u.IsPlayer ? Math.Clamp(MathHelper.WrapAngle(u.Facing - u.Heading), -MountCouchReach, MountCouchReach) : 0f;
             float lanceYaw = u.Heading + aimOff;
             var hd = new Vector2(MathF.Cos(lanceYaw), MathF.Sin(lanceYaw));
             Vector2 a = u.Pos + hd * LanceFrom, b = u.Pos + hd * LanceTip;
@@ -1381,7 +1412,7 @@ public partial class Battle
                         float closing = Vector2.Dot(u.Vel - t.Vel, hd);
                         if (closing < 3.5f) continue;
                         u.Swing = AttackDir.Thrust;
-                        Hit(u, t, (12 + closing * 4.4f * Terrain.GroundDefAt(t.Pos).Charge) * (u.IsPlayer ? (1 + 0.2f * RidingEdge) * (Perk("Lancer") ? 1.25f : 1) : 1) * (1 + u.Mods.Charge) * (t.Mounted ? 1 : 1.25f), false, lance: true, region: part);
+                        Hit(u, t, (12 + closing * 4.4f * Terrain.GroundDefAt(t.Pos).Charge) * (u.IsPlayer ? (1 + 0.2f * RidingEdge) * (Perk("Lancer") ? 1.25f : 1) : 1) * (1 + u.Mods.Charge) * Gore(u) * (t.Mounted ? 1 : 1.25f), false, lance: true, region: part);
                         if (!t.Mounted && t.Active) t.Vel += hd * Math.Clamp(closing * 0.45f, 2f, 6f);
                         if (u.IsPlayer) PlayerHit = ("COUCHED LANCE!", Time);
                         u.Couched = false;
@@ -1447,7 +1478,7 @@ public partial class Battle
 
     static Cue LooseCue(string weapon, Grip kind) => kind switch
     {
-        Grip.Crossbow => Cue.CrossbowSnap,
+        Grip.Crossbow => Weapons.Of(weapon).Has("powder") ? Cue.Gonne : Cue.CrossbowSnap,
         Grip.Sling => Cue.SlingCrack,
         Grip.Thrown => Cue.JavelinCast,
         _ => Weapons.Of(weapon).Has("longbow") ? Cue.LongbowLoose : Cue.Bow,

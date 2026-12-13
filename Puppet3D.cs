@@ -449,7 +449,7 @@ sealed partial class Puppet3D
         {
             // A shooter hand to hand: the bow is put away and the knife is out, as the sim fights him.
             var bowman = u.Type;
-            var drawn = (preLook ?? (ExactLook ? bowman.Look : Variety.Of(u))) with { Weapon = "knife" };
+            var drawn = (preLook ?? (ExactLook ? bowman.Look : Variety.Of(u))) with { Weapon = bowman.Sidearmed.Look.Weapon };
             u.Type = bowman.Sidearmed;
             try { return DrawMan(u, ground, drawn); } finally { u.Type = bowman; }
         }
@@ -543,7 +543,7 @@ sealed partial class Puppet3D
             UnitMatTable.Dress(u, tint, palCols);
         }
         else if (u.Mounted)
-            lift = ground + DrawHorse3D(At(u), ground, u.ViewHeading, u.DrawCycle, u.Speed, u.Horse!.Barding, Ease.Hash(u.Index), mountTurn);
+            lift = ground + DrawHorse3D(At(u), ground, u.ViewHeading, u.DrawCycle, u.Speed, u.Horse!.Barding, Ease.Hash(u.Index), mountTurn, QadirTack(u, look.Kit));
 
         Accent(look);
         bool fpPlayer = FirstPerson && u.IsPlayer && !ShadowOnly && !u.Dead;
@@ -602,9 +602,10 @@ sealed partial class Puppet3D
         float extraLeanZ = gallopCrouch + saddleSwingLeanZ + horseRockDeg - hitRecoil * 4f - stagger * 4f + (bracedSpear ? 28f : p.ShieldUp ? 5f : 0f);
         float extraLeanX = bankX + saddleSwingLeanX + stagger * (phase > 0.5f ? 5f : -5f);
         // A rider sits on his horse: hips and legs go where the horse goes, and he turns from the waist toward where he
-        // looks (the sim keeps that within MountTwist of the horse's heading; a couched lance points along the horse).
+        // looks (clamped to his weapon's saddle arc; a couched lance tracks only within MountCouchReach of the horse's nose).
         float frameYaw = u.Mounted ? u.ViewHeading : u.ViewFacing;
-        float seatTwist = saddleBow ? SaddleAim(u) : u.Mounted ? Math.Clamp(MathHelper.ToDegrees(MathHelper.WrapAngle(u.ViewFacing - u.ViewHeading)), -110f, 110f) * (1f - couchK) : 0f;
+        float maxSeatTwist = MathHelper.Lerp(110f, MathHelper.ToDegrees(Battle.MountCouchReach), couchK);
+        float seatTwist = saddleBow ? SaddleAim(u) : u.Mounted ? Math.Clamp(MathHelper.ToDegrees(MathHelper.WrapAngle(u.ViewFacing - u.ViewHeading)), -maxSeatTwist, maxSeatTwist) : 0f;
         float totalLeanX = p.LeanX + extraLeanX;
         float totalLeanZ = p.LeanZ - leanBack + extraLeanZ;
         // Split lean between grounded lower body and articulated spine from the waist!
@@ -994,12 +995,26 @@ sealed partial class Puppet3D
         // Crossbow spanning & aiming
         if (isCrossbow)
         {
-            if (Detail == 0 && kit.Quiver.Length > 0)
+            bool powder = Weapons.Of(look.Weapon).Has("powder");
+            if (!powder && Detail == 0 && kit.Quiver.Length > 0)
                 EmitLocal(kit.Quiver, TorsoPoint(new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
             if ((u.HasShield || lm.BackShield) && lm.HasShield && Detail == 0 && look.Shield is not ("pavise" or "ship_pavise"))
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
             else if (u.HasShield && lm.HasShield && look.Shield is "pavise" or "ship_pavise" && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.03f, 1.10f, -0.20f)), 180f + twist, u.StuckArrows, true);
+
+            if (powder && p.Haul >= 0)
+            {
+                // Loading: the gonne stood on its butt, the right hand steadying it, the left ramming the charge home.
+                var up = Vector3.Normalize(new Vector3(-0.04f, 1f, 0.06f));
+                var butt = TorsoPoint(new Vector3(0.05f, 0.62f, 0.34f));
+                up = MovedDir(MWeapon, up);
+                butt = Moved(MEdge, butt);
+                DrawArm(1, Moved(MHand, butt + up * 0.22f));
+                DrawArm(-1, Moved(MOff, butt + up * (1.22f - 0.26f * p.Haul)));
+                EmitDir(lm.Weapon, butt, up);
+                return true;
+            }
 
             if (p.Haul >= 0)
             {
@@ -1021,7 +1036,7 @@ sealed partial class Puppet3D
             DrawArm(1, Moved(MHand, xAt + xDir * 0.12f));
             DrawArm(-1, Moved(MOff, xAt + xDir * 0.38f));
             EmitDir(lm.Weapon, xAt + xDir * 0.06f, xDir);
-            if (p.Draw > 0.95f && u.Action != UnitAction.Recover && Detail == 0 && kit.Arrow.Length > 0)
+            if (!powder && p.Draw > 0.95f && u.Action != UnitAction.Recover && Detail == 0 && kit.Arrow.Length > 0)
                 EmitDir(kit.Arrow, xAt + xDir * 0.24f + Vector3.Up * 0.04f, xDir, 1.15f, 0.62f, 1.15f);
             return true;
         }
@@ -1029,7 +1044,7 @@ sealed partial class Puppet3D
         // Bow drawing & loose
         if (ranged && p.Aim)
         {
-            if (Detail == 0 && kit.Quiver.Length > 0)
+            if (Detail == 0 && kit.Quiver.Length > 0 && lm.Kit?.StartsWith("eyrie_") != true) // the Eyries wear their own
                 EmitLocal(kit.Quiver, TorsoPoint(u.Mounted ? HipQuiver : new Vector3(-0.09f, 1.24f, -0.17f)), tR, tU, tF);
             if ((u.HasShield || lm.BackShield) && lm.HasShield && Detail == 0)
                 EmitShield(lm, palIdx, TorsoPoint(new Vector3(0.04f, 1.14f, -0.19f)), 180f + twist, 0, true);
@@ -1190,6 +1205,10 @@ sealed partial class Puppet3D
 
         if (!p.Armed) return true; // routed man has thrown away his weapon and shield
 
+        // The Grand Slayer's standard: the pole is part of his back (the kit's mesh), the cloth is his company's banner.
+        if (lm.BackStandard > 0 && Arms != null && !ShadowOnly)
+            LanceBanner(Arms, TorsoPoint(new Vector3(0f, BackStandardFoot, BackStandardZ)), Vector3.Up, Math.Clamp(MathF.Abs(u.Speed) / 6f, 0f, 1f), 0f, phase, lm.BackStandard, BackStandardTop);
+
         // Upright, couched underarm, and straight-thrust lance geometry (butt always extends ~0.48 m behind hand at the vamplate/grip).
         if (lanceRig)
         {
@@ -1208,7 +1227,7 @@ sealed partial class Puppet3D
             var lanceMesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Get("weapon_lance");
             EmitWeapon(lanceMesh, wHand - lanceDir * 0.48f, lanceDir, lm.WeaponEdgeZ ? pennantHint : -pennantHint, lm.WeaponEdgeZ);
             if (lm.LanceBanner > 0 && Arms != null && !ShadowOnly)
-                LanceBanner(Arms, wHand - lanceDir * 0.48f, lanceDir, Math.Clamp(MathF.Abs(u.Speed) / 6f, 0f, 1f), levelK, phase, lm.LanceBanner);
+                LanceBanner(Arms, wHand - lanceDir * 0.48f, lanceDir, Math.Clamp(MathF.Abs(u.Speed) / 6f, 0f, 1f), levelK, phase, lm.LanceBanner, lm.LanceTop);
             if (u.HasShield && lm.HasShield)
                 EmitShield(lm, palIdx, offHand + new Vector3(-0.07f, 0.02f, 0.06f), -58f, u.StuckArrows, false);
             return true;
@@ -1247,7 +1266,7 @@ sealed partial class Puppet3D
             Bloodied(body?.BladeGore ?? 0);
             EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : grip == Grip.Pole ? wHand + wDir * (lunge * 0.3f) : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
             // Each people's mages carry their own sign on the staff.
-            if (u.Type.Class == UnitClass.Caster && kit.Deep.TryGetValue("focus_" + u.Type.Culture, out var focus))
+            if (u.Type.Class == UnitClass.Caster && u.Type.Look.Weapon == "staff" && kit.Deep.TryGetValue("focus_" + u.Type.Culture, out var focus))
                 EmitWeapon(focus, wHand, wDir, edgeHint, lm.WeaponEdgeZ);
             if (Weapons.Of(u.Type.Look.Weapon).Has("paired"))
             {
@@ -1845,6 +1864,10 @@ sealed partial class Puppet3D
         "boar" => 1.35f,
         "greatbeast" => 2.4f,
         "steppetack" or "camel" => 1.08f,
+        "eyrie_young" or "eyrie_hunt" or "eyrie_butcher" or "eyrie_grey" => 1.14f,
+        "eyrie_light" or "eyrie_full" => 1.2f,
+        "order_bell3" or "order_wolf3" => 1.34f,
+        "order_wing1" or "order_wing2" or "order_wing3" => 1.2f,
         "saddle" or "halfbarding" or "furbarding" => 1.18f,
         "scalebarding" or "mailbarding" or "lamellarbarding" or "gildedcaparison" => 1.30f,
         _ => 1.25f,
@@ -1866,10 +1889,24 @@ sealed partial class Puppet3D
         return hip + dir * (upper * cosA) + side * (upper * sinA);
     }
 
-    float DrawHorse3D(Vector2 pos, float ground, float heading, float anim, float speed, string barding, float idle = -1, float turnDelta = 0f)
+    MeshKit3D.Vert[]? QadirTack(Unit u, string name)
+    {
+        // The Saltmen's ponies carry their crew's net and floats (export_folk_kits.js).
+        if (name is "salt_wreck" or "salt_net" or "salt_tide") return kit.Get("kit_salttack_" + name[5..]) is { Length: > 0 } gear ? gear : null;
+        string? part = name switch { "qadir_scout" => "scout", "qadir_rider" => "rider", "qadir_crew" => "tower", _ => null };
+        if (part == null) return null;
+        int pick = ExactLook || u.IsPlayer || u.IsLeader || u.Hero ? 0 : KitMixOf(Variety.Seed(u)) % 3;
+        var mesh = kit.Get($"kit_qadir_tack_{part}_{"abc"[pick]}");
+        return mesh.Length > 0 ? mesh : null;
+    }
+
+    float DrawHorse3D(Vector2 pos, float ground, float heading, float anim, float speed, string barding, float idle = -1, float turnDelta = 0f, MeshKit3D.Vert[]? tack = null)
     {
         float hScale = HorseScale(barding);
         Frame(pos, heading, ground, Scale * hScale);
+        var own = kit.OwnHorse(barding);
+        if (own != null) EyrieCoat(barding);
+        float slim = own != null ? 0.86f : 1f; // the Eyries' horses are light in the leg
 
         float gait = Math.Clamp(speed / 9f, 0, 1);
         float trot = Math.Clamp(speed / 2.2f, 0, 1);
@@ -1908,6 +1945,8 @@ sealed partial class Puppet3D
             : scaleB ? MeshKit3D.PatScale
             : (barded || halfB) ? MeshKit3D.PatQuilt
             : MeshKit3D.PatSmooth;
+
+        if (own is { } mine) { (bodyMesh, neckMesh, headMesh) = mine; bodyPat = MeshKit3D.PatSmooth; }
 
         // Fuller gallop suspension + rocking pitch across the barrel!
         float susp = MathF.Max(0f, MathF.Sin(anim * MathF.Tau - 0.25f)) * 0.055f * gait;
@@ -1971,13 +2010,13 @@ sealed partial class Puppet3D
                 knee = Vector3.Lerp(hip, fetlock, upper / (upper + lower)) + new Vector3(0, 0, 0.015f);
             if (Detail == 0)
             {
-                EmitBone(kit.HorseShank, knee, fetlock, Vector3.UnitZ);
-                EmitBone(kit.HorseFoot, fetlock, hoof, Vector3.UnitZ);
-                EmitBone(front ? kit.HorseLegUp : kit.HorseLegHindUp, hip, knee, Vector3.UnitZ, front ? 1.05f : 1.0f);
+                EmitBone(kit.HorseShank, knee, fetlock, Vector3.UnitZ, slim);
+                EmitBone(kit.HorseFoot, fetlock, hoof, Vector3.UnitZ, slim);
+                EmitBone(front ? kit.HorseLegUp : kit.HorseLegHindUp, hip, knee, Vector3.UnitZ, (front ? 1.05f : 1.0f) * slim);
             }
             else
             {
-                EmitBone(kit.HorseLegLow, hip, hoof, Vector3.UnitZ);
+                EmitBone(kit.HorseLegLow, hip, hoof, Vector3.UnitZ, slim);
             }
         }
 
@@ -1986,6 +2025,7 @@ sealed partial class Puppet3D
         Vector3 bU = RotX(Vector3.UnitY, bodyPitchDeg);
         Vector3 bF = RotX(Vector3.UnitZ, bodyPitchDeg);
         EmitLocal(bodyMesh, new Vector3(shift, y, 0), Vector3.UnitX, bU, bF, 1f, 1f, 1f, bodyPat);
+        if (camel && tack != null) EmitLocal(tack, new Vector3(shift, y, 0), Vector3.UnitX, bU, bF);
 
         float neckPump = MathF.Sin(anim * MathF.Tau - 0.85f) * 0.085f * gait;
         float neckOut = gait * 0.22f + neckPump;

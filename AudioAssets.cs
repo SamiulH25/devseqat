@@ -29,9 +29,28 @@ public static class AudioAssets
         public string Id = "";
         public string?[] StemPaths = new string?[4];
         public bool MultiStem;
-        public double DurationSec;
+        double durationSec = -1;
+        public double DurationSec => durationSec >= 0 ? durationSec : ProbeDuration();
         public bool Loop = true;
         public float Gain = 1f;
+
+        internal void SetDuration(double sec) { if (sec > 0.05) durationSec = sec; }
+
+        double ProbeDuration()
+        {
+            string? probe = StemPaths.FirstOrDefault(p => p != null);
+            if (probe == null) return durationSec = 0;
+            try
+            {
+                using var vr = new VorbisReader(probe);
+                return durationSec = vr.TotalTime.TotalSeconds;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"audio music '{Id}': {e.Message}");
+                return durationSec = 0;
+            }
+        }
     }
 
     sealed class Catalog
@@ -150,20 +169,7 @@ public static class AudioAssets
 
     static MusicAsset? BuildMusicAsset(string id, string?[] paths, bool multiStem, MixConfig mix)
     {
-        string? probe = paths.FirstOrDefault(p => p != null);
-        if (probe == null) return null;
-        double dur;
-        try
-        {
-            using var vr = new VorbisReader(probe);
-            dur = vr.TotalTime.TotalSeconds;
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine($"audio music '{id}': {e.Message}");
-            return null;
-        }
-        if (dur <= 0.05) return null;
+        if (!paths.Any(p => p != null)) return null;
 
         mix.Music.TryGetValue(id, out var cfg);
         bool defaultLoop = MusicLibrary.Get(id) is { } sc
@@ -177,7 +183,6 @@ public static class AudioAssets
             Id = id,
             StemPaths = paths,
             MultiStem = multiStem,
-            DurationSec = dur,
             Loop = cfg?.Loop ?? defaultLoop,
             Gain = cfg?.Gain ?? 1f,
         };
@@ -321,6 +326,7 @@ public sealed class OggMusicStream : IDisposable
         {
             if (asset.StemPaths[s] is not { } path) continue;
             var vr = new VorbisReader(path);
+            asset.SetDuration(vr.TotalTime.TotalSeconds);
             if (startSec > 0.01 && vr.TotalTime.TotalSeconds > 0.1)
             {
                 double clamped = startSec % vr.TotalTime.TotalSeconds;

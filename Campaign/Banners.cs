@@ -213,7 +213,7 @@ public sealed partial class Campaign
         if (MyPeer >= Peer.Baron) EarnBanner("baron");
         if (Rank == Rank.King) EarnBanner("crown");
         if (Captain.Pact) EarnBanner("flame");
-        if (Captain.Order != "" && Captain.OrderRank > 0) EarnBanner("order");
+        if (BestLicence > 1) EarnBanner("order");
         if (Captain.AuraTier >= 3) EarnBanner("aura3");
         if (RelicReady) EarnBanner("relic");
         if (Circle != null) EarnBanner("circle");

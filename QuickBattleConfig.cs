@@ -164,7 +164,7 @@ public sealed class QuickBattleConfig
                 c.Enemy.Companies = BuildFactionCompanies(1, 140, 3, new Random(seed + 1));
                 if (Troops.Has("galdr_masters")) c.Player.Companies.Add(("galdr_masters", 14));
                 else if (Troops.Has("vigil_novices")) c.Player.Companies.Add(("vigil_novices", 16));
-                if (Troops.Has("crimson_crones")) c.Enemy.Companies.Add(("crimson_crones", 14));
+                if (Troops.Has("war_witches")) c.Enemy.Companies.Add(("war_witches", 14));
                 else if (Troops.Has("vigil_novices")) c.Enemy.Companies.Add(("vigil_novices", 16));
                 break;
             case "MONSTERS":

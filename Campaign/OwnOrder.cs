@@ -18,7 +18,6 @@ public sealed partial class Campaign
         if (Captain.AuraTier < FoundAura) return $"YOU MUST BE AN {AuraName(FoundAura).ToUpperInvariant()}";
         if (Rank < Rank.Lord && Fame < FoundFame) return $"NEEDS THE RANK OF LORD OR FAME {FoundFame} ({Fame} NOW)";
         if (FiefSeats == 0) return "NEEDS A SEAT OF YOUR OWN: A TOWN OR CASTLE";
-        if (Captain.Order != "") return "LEAVE YOUR ORDER FIRST";
         if (Captain.Pact || Captain.Corruption >= HuntedAt) return "NO KNIGHT WILL SWEAR TO A MAN WHO BURNS BLACK";
         if (BestCompany == null) return "YOU HAVE NO COMPANY";
         return null;
@@ -88,10 +87,7 @@ public sealed partial class Campaign
         Captain.Corruption = 0;
         Captain.Pact = Captain.Purged = false;
         Captain.FlameSeen = 0;
-        Captain.Order = "";
-        Captain.OrderRank = Captain.OrderDeeds = 0;
-        Captain.Penance = false;
-        Captain.Forsworn.Clear();
+        foreach (var o in S.Orders) Revoke(o); // a licence dies with its holder
         Captain.Rival = -1;
         Captain.Wounds.Remove("core");
         Captain.CoreUntil = 0;
@@ -101,5 +97,13 @@ public sealed partial class Campaign
         if (own == null) return;
         own.Masters++;
         Deed($"{heir.Name} is the {own.Name}'s grand master now.", "");
+    }
+
+    /// Does your own order's creed hold this vow? (The great orders ask none: you hold a licence, not an oath.)
+    public bool Vowed(string vow) => S.OwnOrder?.Vows.Contains(vow) == true;
+
+    internal void BreakVow(string vow, string what)
+    {
+        if (Vowed(vow)) OwnVowBroken(what);
     }
 }

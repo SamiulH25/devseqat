@@ -427,7 +427,6 @@ partial class BattleScreen
             "lily" => (new Color(250, 250, 255), new Color(210, 215, 245), -0.5f, 0.08f),
             "rose" => (new Color(255, 80, 100), new Color(150, 20, 45), -0.5f, 0.08f),
             "wolf" => (new Color(230, 245, 255), new Color(140, 200, 255), -0.2f, 0.07f),
-            "falcon" => (new Color(255, 200, 120), new Color(150, 96, 52), -0.8f, 0.1f),
             "sky" => (new Color(220, 250, 255), new Color(120, 210, 255), 2f, 0.06f),
             "lantern" => (new Color(255, 240, 180), new Color(255, 190, 80), 1.4f, 0.07f),
             "ashen" => (new Color(255, 150, 60), new Color(90, 86, 80), 0.8f, 0.07f),

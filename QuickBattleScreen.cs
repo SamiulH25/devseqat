@@ -10,7 +10,8 @@ sealed class QuickBattleScreen
     readonly Ui ui;
     readonly Action<QuickBattleConfig> launch;
     public bool Open;
-    public QuickBattleConfig C = QuickBattleConfig.FromPreset("OPEN FIELD");
+    QuickBattleConfig? config;
+    public QuickBattleConfig C { get => config ??= QuickBattleConfig.FromPreset("OPEN FIELD"); set => config = value; }
 
     // Troop picker modal state (-1 closed, 0 adding to Player, 1 adding to Enemy).
     int pickerSide = -1;

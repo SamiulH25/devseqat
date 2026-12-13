@@ -135,14 +135,21 @@ sealed class Shading : IDisposable
 
         if (MeshKit3D.PaintedTexPath() is { } painted) { using var pfs = File.OpenRead(painted); PaintedTex = FullAtlas(gd, Texture2D.FromStream(gd, pfs)); }
         else { PaintedTex = new Texture2D(gd, 1, 1); PaintedTex.SetData(new[] { new Color(128, 128, 128) }); }
-        if (PaintedTex.Width > 1 && MeshKit3D.KitTexPath() is { } kitTex) // the kits' textures: the atlas's last rows
-        {
-            using var kfs = File.OpenRead(kitTex);
-            using var rows = Texture2D.FromStream(gd, kfs);
-            var texels = new Color[rows.Width * rows.Height];
-            rows.GetData(texels);
-            PaintedTex.SetData(0, new Rectangle(0, PaintedTex.Height - rows.Height, rows.Width, rows.Height), texels, 0, texels.Length);
-        }
+        if (PaintedTex.Width > 1)
+            foreach (var (kitTex, cells) in MeshKit3D.KitTextures()) // the kits' textures: the atlas's last rows
+            {
+                using var kfs = File.OpenRead(kitTex);
+                using var strip = Texture2D.FromStream(gd, kfs);
+                var texels = new Color[strip.Width * strip.Height];
+                strip.GetData(texels);
+                int size = strip.Width / 8;
+                var tile = new Color[size * size];
+                for (int k = 0; k < cells.Length && (k / 8 + 1) * size <= strip.Height; k++)
+                {
+                    for (int y = 0; y < size; y++) Array.Copy(texels, (k / 8 * size + y) * strip.Width + k % 8 * size, tile, y * size, size);
+                    PaintedTex.SetData(0, new Rectangle(cells[k] % 8 * size, cells[k] / 8 * size, size, size), tile, 0, tile.Length);
+                }
+            }
         var paintedSlot = new TextureSlot("PaintedTex", 4, SamplerState.PointClamp);
 
         Cloths = new BannerAtlas(gd);

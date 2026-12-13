@@ -77,7 +77,7 @@ public static partial class SelfTest
             }
         Console.WriteLine($"  regions: wounds by part against the old rule: mean {ratios.Average():0.00}, {ratios.Min():0.00} to {ratios.Max():0.00}");
         Check(ratios.Average() is > 0.9f and < 1.2f, $"average wound moved {ratios.Average():0.00}");
-        var bare = Troops.All.First(t => !t.Wild && t.Look.Head == "none" && t.Mount == null);
+        var bare = Troops.All.First(t => !t.Wild && t.Head.Coat == CoatKind.None && t.Mount == null);
         Check(bare.Head.Coat == CoatKind.None && bare.Head.Armor < bare.Torso.Armor, $"{bare.Id}: a bare head is the weak place");
         var b = Battle.Empty(48);
         var sword = b.AddSquad(0, Troops.Get("manor_foot"), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
@@ -98,7 +98,7 @@ public static partial class SelfTest
     /// Two companies at blows near the captain keep their fighting distance: nobody is shoved into his foe (BattleSpacing.cs).
     static void KeepsDistance()
     {
-        foreach (string troop in new[] { "manor_foot", "men_at_arms", "doge_guard" })
+        foreach (string troop in new[] { "manor_foot", "men_at_arms", "sworn_masters" })
         {
             var b = Battle.Empty(7);
             b.Player.Pos = new(0, -17); // within 18 m of the lines: full swings and attack steps
@@ -174,7 +174,7 @@ public static partial class SelfTest
     {
         var b = Battle.Empty(47);
         Unit One(string id) => b.AddSquad(0, Troops.Get(id), 1, new(0, 0), 1, Vector2.UnitY).Units[0];
-        var low = One("manor_foot"); var high = One("doge_guard");
+        var low = One("manor_foot"); var high = One("sworn_masters");
         float Mean(Unit u) => Enumerable.Range(0, 400).Average(_ => b.SwingPause(u));
         float l = Mean(low), h = Mean(high);
         Console.WriteLine($"  pace: pause between blows, {low.Type.Id} (Arms {low.Type.Skills.Arms:0}) {l:0.00} s, {high.Type.Id} (Arms {high.Type.Skills.Arms:0}) {h:0.00} s");
@@ -282,7 +282,7 @@ public static partial class SelfTest
     /// M1: in the first seconds of contact the back ranks of a company hold their places: only the front fights.
     static void RearRanksWait()
     {
-        var (b, a, e) = Clash(42, "patrician_guard", "patrician_guard");
+        var (b, a, e) = Clash(42, "canal_guards", "canal_guards");
         a.Drill = e.Drill = 0.95f; // well drilled on both sides: no stragglers come round to the back ranks
         bool contact = false;
         float since = 0;
@@ -396,7 +396,7 @@ public static partial class SelfTest
         var levies = ClashOrder(45, "brevon_fyrd");
         var drilled = ClashOrder(45, "ashen_brothers");
         Console.WriteLine($"melee: levies rank error {levies.err:0.00} m, intermix {levies.mix:P0}; drilled {drilled.err:0.00} m, {drilled.mix:P0}");
-        Check(Battle.GradeOf(Battle.DrillOf(Troops.Get("brevon_fyrd"))) == Grade.Rabble && Battle.GradeOf(Battle.DrillOf(Troops.Get("doge_guard"))) == Grade.Elite, "levies are rabble, tier 6 elite");
+        Check(Battle.GradeOf(Battle.DrillOf(Troops.Get("brevon_fyrd"))) == Grade.Rabble && Battle.GradeOf(Battle.DrillOf(Troops.Get("sworn_masters"))) == Grade.Elite, "levies are rabble, tier 6 elite");
         Check(levies.err > drilled.err * 1.5f && levies.mix > drilled.mix, "levies end up a crowd, drilled men a line");
         var (b, a, _) = Clash(46, "brevon_fyrd", "brevon_fyrd");
         for (int i = 0; i < 60 * 20 && !a.Broken; i++) b.Update(1 / 60f);

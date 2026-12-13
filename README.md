@@ -84,7 +84,7 @@ Shaders are plain GLSL in `Shaders/` and need **no shader compiler** (no MGFXC, 
 banner is one you earned (`docs/archive/LEGACY.md`).
 
 You are a free captain sworn to the Azure Crown in the west. It is at war with the Northmarch clans of the cold north, its long
-border; the Crimson Compact in the middle fights the Khaganate of the Grass, horse archers from the eastern steppe. The Sunward
+border; the Crimson Compact in the middle fights the Eyries of Naryn, falconers of the eastern steppe who all fight on horseback. The Sunward
 Emirates hold the dry south, the Saltmarsh League the fens and canals of the south-west, and the knight-brothers of the Order of the
 Ashen Sun the south-east. Brigands, goblins and worse roam between them all. The land is about 1,200 km across, ringed by a sea you cross by ship from port to port (a port's HARBOUR tab: pay the fare and sail to the next port down the lane; nothing troubles you at sea yet),
 with mountain ridges you cross by road at the passes; the minimap and the realm map (M) show the coast.
@@ -96,6 +96,15 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   and can lead several hundred late on; lords field 100-200, and companies hold up to 72 men. Prices per man are a third of
   the troop price, so the economy works out as before. **Battle size** (Settings, VIDEO tab: 400 / 800 / 1,500 / 3,000) is how many
   men stand on the field at once; the rest wait as reinforcements. The field grows with the armies.
+- **Knight orders.** Each sits in its realm's capital: the Pyre (Brevon), the Wolfsworn (Skarlands), the Far Wing
+  (Naryn) and the Pearl Company (Brinemere). Each chapter posts a job (the Pyre: raiders and the dead; Wolfsworn: beasts;
+  Pearls: brigands; Far Wing: find an army or beast). Without a licence you can also hire a Pearl army (300 crowns a week)
+  and buy the Far Wing's word of what is about (100 crowns, 3 days); near a Pyre army your wounded mend faster, and near
+  the Wolfsworn a slain beast pays a share. After two jobs win
+  the duel at its chapter house and pay 400 crowns for a **licence**. No oath: serve whom you like and hold several. Ranks
+  Licensed (2 jobs), Trusted (7) and Honoured (17, one of them against a great beast or host) let you take and train
+  better troops; the Honoured may ask for one of its armies for a week, once a month. 200 crowns a year keeps it; war with
+  its realm suspends it; fighting its men outside a war tears it up.
 - **Your companies are yours alone.** There are no officers or wings under you: every company takes your orders, up to your
   rank's company cap (10 at most). Big enemy armies still fight in wings (a horse wing, two foot battles, bows, a reserve)
   under leaders of their own. Armies start about 130 m apart.
@@ -239,16 +248,16 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
 - **Seasons and food:** winter slows the march, slows healing and doubles rations; starving men lose cohesion and desert. Your liege's towns feed you.
 - **Seven realms:** wars and truces are per pair, and realms go to war with their neighbours; two realms fighting the same
   stronger realm tend to ally, and a realm that holds too much (30% of the seats with seven realms) unites its neighbours against
-  it. Each realm has a temper: the Khaganate and the Northmarch are quick to war, the Saltmarsh League and the Collegium of Qadir
-  keep full garrisons and take terms readily, the Khaganate dislikes sieges, and the Order of the Ashen Sun hunts goblins, beasts
+  it. Each realm has a temper: the Eyries and the Northmarch are quick to war, the Saltmarsh League and the Collegium of Qadir
+  keep full garrisons and take terms readily, the Eyries dislike sieges, and the Order of the Ashen Sun hunts goblins, beasts
   and the dead before men. A new campaign asks which realm your company starts in. Each realm has its own
   heraldry and its own troops in all four lines, in its own kit: turbans, lamellar and camel riders in the south, fur-brimmed helms and
-  long deel coats on the steppe, brigandines and tall pavises in the Saltmarsh League, white surcoats in the Order. The four younger
+  feather crests and wing-cut capes on the steppe, brigandines and tall pavises in the Saltmarsh League, white surcoats in the Order. The four younger
   realms' men may also train as their kin's troops (a Sunward man may become a Crimson greatsword, never an Azure man-at-arms).
   Every realm starts its bows and horse with its own tier II men (the Crown's town crossbows and squires, Northmarch hunters and
-  fell riders, Sunward slingers and camel scouts, steppe herd boys and riders, League militia crossbows and light horse, Order
+  fell riders, Sunward slingers and camel scouts, the Eyries' Kestrel Bows, League militia crossbows and light horse, Order
   pilgrims). Off the lines each realm has branches to promote into: Sunward slingers, camel lancers, naffatun fire-throwers and
-  dervishes; steppe lancers, wolf scouts and tug bearers; League marines, pavise spears and free companions; the Order's hammer
+  dervishes; the Eyries' Talon lancers and Shrikes; League marines, pavise spears and free companions; the Order's hammer
   brothers and turcopoles. The upgrade panel shows only the branches your men's culture may enter.
 - **Encounters:** attack (the battle opens in a **deployment phase**: arrange your lines in your third of the field, then Space or START), auto-resolve,
   retreat (a rearguard pays), or pay brigands off. Esc in a campaign battle lets you **withdraw**. The encounter shows the field you would
@@ -334,7 +343,9 @@ Keys are MonoGame `Keys` names (`W`, `LeftShift`, `F1`...) or `LMB`/`RMB`/`MMB`/
   The mouse looks around freely: you strike where you look, not where the horse points.
 - On foot: WASD move, Shift sprint, E mount a loose horse within reach (yours, a fallen rider's, or the enemy's). Prompts appear on screen.
 - **Attack direction** comes from the way the mouse last moved: up = overhead, down = thrust, left/right = side cuts.
-  The gold chevron at the crosshair shows it. LMB hold+release attacks (longer hold hits harder).
+  The gold chevron at the crosshair shows it; a blow coming at you from a side is a red chevron with a pale second one beyond it.
+  Every chevron has a dark edge. Settings, SCREEN: AIMING MARK turns the mark off and HIGH CONTRAST MARK draws it brighter with a
+  heavier edge for busy ground. LMB hold+release attacks (longer hold hits harder).
 - RMB block (front only). A shield stops any direction at a stamina cost; blocking **in the direction the blow comes from**
   (red chevron) is a **parry**: free, and it staggers the attacker. RMB while winding up cancels the swing (feint).
 - R rally. **Hold MMB (or Z) for the order ring**: eight pictures round the reticle; lean the mouse toward one, release to give it (time slows while it is open).
@@ -366,7 +377,17 @@ when blows come at him; FIGHT on it (or Tab) steps back into him, a click on his
 - With companies chosen, the order deck's title (`< NAME`) is a button back to all companies (0 or ~).
 
 **Orders (both views):** in command view 1-9 toggle a company and 0 or ~ selects all; in fight view the numbers pick arms (above). With nothing selected, orders go to every company.
-C charge, F follow me, G form a line on me, H hold position, T advance 15 m, B fall back 20 m, V loose/tight spacing,
+A company's number is fixed when the fight begins: one wiped out or folded into another leaves its number unused and no other
+company's key moves (a tenth company has no number: pick its card). Companies of one troop are told apart by a numeral (ARCHERS I,
+ARCHERS II...) on every card, ring and message. In deployment click a card's number to give that company another key: 0 stays
+for all companies, a key an order already answers to is refused and says which, and a key another company holds is swapped.
+Saved keys are checked by the same rules when a battle starts (`CompanyKeys.cs`).
+**Command mode** (hold CTRL in the field view, or press it once when TOGGLE is chosen in the settings) gives you the mouse, the
+company list and a bar of orders without lifting the camera; **TAB** lifts you to the overhead command view. F1 lists both, and
+the tip after the first seconds of a fight says how to get back. The CONTROL HINTS setting turns off the passive key reminders
+in combat (the opening strip, the camera keys, the F1 tag); alerts, prompts and what you have picked stay.
+C charge, F follow me, G form a line on me, H hold position, T advance 15 m, B fall back 20 m (a short step back: the company
+stays in the fight; the bar, deck and ring say BACK 20 M), V loose/tight spacing,
 **J formation** (line, shield wall, square, wedge, loose), X archers fire at will / hold fire. Allied lords' companies follow their own AI general.
 
 **The enemy's wings:** a big enemy army (and an AI side in a quick battle, with AI WINGS on) splits into wings under leaders:
@@ -411,7 +432,7 @@ The core tension: **you are strongest as a leader when you are in the fight, but
 - **Two paths:** the **Blade** is your aura. The **Banner** is your command: it grows from battles won with your men kept
   alive (higher tiers want cleaner or harder wins) and needs no aura. With any banner, the companies near you while you
   fight take heart. At each tier I-V of either path you take **one of two gifts** on the K sheet, for good (Second Wind or
-  Hard Edge ... Tireless or Iron Banner). A knight order's rank lets you take both at one tier for every two ranks.
+  Hard Edge ... Tireless or Iron Banner). A Trusted or Honoured licence from a knight order lets you take both at one tier.
   You may advance in both paths. Enemy lords carry banners of their own; order knights carry aura.
 - **Knights of Valour:** Brevon's noble horse carry a lesser Valour of their own, which grows as they rise: Gilded Squires
   (I) turn a little of each blow, Sunsteel Knights (II) fight with lit blades, and Oriflamme Knights (III) burn gold, bite
@@ -423,6 +444,22 @@ The core tension: **you are strongest as a leader when you are in the fight, but
   reaches 20 m and turns curses from the companies in it, and his lit blade cuts arrows from the air in front of him.
   Lords of your realm think better of a Valour Expert (+5) or Master (+10); brigands dread a Valour Master and run from
   him; a won duel brings half again the renown from a Valour Expert up.
+- **Skar:** no front line and no bows of their own (their towns always have crossbows for hire). Every Skar man has a
+  thick hide (arrows, bolts and thrown spears do nearly a third less). Their foot run far faster than other men, and a
+  blow struck at the run hits harder and throws a man back. Great axes rise to tier IV; axe-and-shield and long-axe men
+  stop at III. Their noble troops ride from castles: Tusksworn and Ironbristle Thanes on boar, Winterbear Jarls on bear.
+  Their charge hits enormously hard, and foes close by lose heart. The Holtmen of the northern woods (to tier III) carry
+  spears and throw nets that hold a rider or a great beast fast for a moment.
+- **The Eyries of Naryn:** every man rides, and a company is small and dear (30 recruits, 16 Stormwings). Every mounted shooter
+  carries a blade and draws it when the last shot is gone, fighting on as light horse; hold fire and order a charge to do
+  it early. Shrikes and Butcherbirds stay in
+  a melee. Their nobles ride through foot with the blade out; braced spears facing them stop it. An army with nobody on
+  foot dismounts to storm or hold a wall.
+- **The Hollow (Vespra's noble foot):** Signorial Cadets, Hollow Squires and Hollow Knights carry the Black Flame in three
+  ranks. Every blow of theirs scorches the foe and the man beside him. Squires also drink a share of each blow back as
+  health and burn the foes at their feet; Knights burst in black fire when they fall and call the foot near them to hold and
+  hit harder. The flame has a price: a company that has not been at blows, or struck, for a few seconds is fed on by its own
+  flame, very slowly and never to the death (down to a quarter of its health). Its first blow brings the fire back.
 - **Morale and routing:** below 12 morale a unit routs and flees off the map (radius 95). It rallies again above 32, and a man who has
   broken twice stays broken. A side loses when it has no active, non-routing units.
 - **Running them down:** once the field is won every company of yours chases the routing enemy (who no longer rally) until
@@ -539,6 +576,11 @@ the player rides a courser.
   from the gallop), League **Paid in full** (no running while the day is not lost), the Order's **Zeal** (heartens every
   company of their side within 20 m). Hover an upgrade card to read them. Auto-resolve counts styles
   and traits too (`TraitWeight` in `Data/campaign.json`).
+- **Knight order troops** have their own traits instead. Each order has one power at tiers IV and V, and another only its
+  tier VI men carry. **Pyre:** wounds keep burning and the undead take double; VI, enemy companies near them lose heart.
+  **Wolfsworn:** hit monsters far harder and never fear them; VI, their first blows on a company make it waver. **Far Wing:**
+  shoot as steadily riding as standing, and further; VI, a company they hit is easier for every archer to wound. **Pearl
+  Company:** do not run until their side has lost half its men; VI, arrows barely hurt them or neighbours, and none break.
 - **Mages are super units:** rare, costly, and few. Mages are individuals: a **circle** is one to three of them, whatever the army
   scale, each with three times a man's health and a high price (apprentices 400 crowns, full mages 750 to 1350). Each mage
   in the circle makes its spells stronger (1: 70%, 2: 85%, 3: 100%) and deepens its Will (60%, 80%, 100%). You can keep **one circle** only, and it
@@ -584,7 +626,7 @@ the player rides a courser.
   (a spell of the well's own tradition draws half), and it fills back over two minutes. With it run dry the enemy's mages
   wait; yours, at your order, **overreach**: twice the Will, and a one-in-three chance the
   working lashes back and strikes a caster down (the spell fan warns you). Casting first can leave the enemy nothing.
-- **The tree:** 362 troops (and the captain, plus 24 creatures outside the trees) across 6 tiers (I–VI) with multiple branching and cross-linking lines for Crown/Compact/Emirates/League/Order (`levies`) and Northmarch/Khaganate (`clansmen`) across heavy shield infantry, greatswords/executioners, sergeants, northern huscarls/berserkers/hearthguard, pikes/halberdiers/glaives, longbows/rangers/crossbows/arbalests, and shock knights/cataphracts/reaver cavalry/horse archers/dragoons; javelin men and slingers throw (few shots, short range, hard hits).
+- **The tree:** 349 troops (and the captain, plus 49 wild kinds outside the trees) across 6 tiers (I–VI) with multiple branching and cross-linking lines for Crown/Compact/Emirates/League/Order (`levies`) and Northmarch/Khaganate (`clansmen`) across heavy shield infantry, greatswords/executioners, sergeants, northern huscarls/berserkers/hearthguard, pikes/halberdiers/glaives, longbows/rangers/crossbows/arbalests, and shock knights/cataphracts/reaver cavalry/horse archers/dragoons; javelin men and slingers throw (few shots, short range, hard hits).
 - **Armies:** a battle takes two `ArmySpec`s, which are lists of `Company(troop, count, role)`. This is what the campaign map
   will hand over. Companies deploy by role (infantry front, archers behind, spears left, horse right; several companies of a
   role stand side by side), and the enemy general commands any mix.

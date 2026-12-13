@@ -42,12 +42,13 @@ partial class CampStage
         {
             var path = Path.Combine(dir, "Data", "meshes", "camp.bin");
             if (!File.Exists(path)) continue;
-            var kit = MeshKit3D.Load(path);
-            kit.ReadExtra(path, "town.bin"); // the settlement scenes' models (tools/blender/town_models.py)
-            return kit;
+            return MeshKit3D.LoadPack(path, "town.bin"); // camp + settlement scenes' models (no unit extras or LOD ladders)
         }
         return null;
     });
+
+    /// Warm up the camp & town mesh pack on a background thread during boot so the title vista opens without stalling.
+    public static void Preload() => _ = Task.Run(() => CampKit.Value);
 
     VertexBuffer? still;
     string stillKey = "";

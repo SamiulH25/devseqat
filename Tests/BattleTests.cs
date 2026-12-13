@@ -57,9 +57,9 @@ public static partial class SelfTest
         Check(!Puppet.PoseOf(u, 1, 0.5f).Armed, "a routed man has thrown his weapon away");
         var two = b.AddSquad(0, Troops.Get("greatswords"), 1, new Vector2(4, 0), 1, Vector2.UnitY).Units[0];
         Check(Puppet.PoseOf(two, 1, 0.5f).TwoHand, "a greatsword is held in both hands");
-        Check(!Puppet.PoseOf(b.AddSquad(0, Troops.Get("dune_spears"), 1, new Vector2(6, 0), 1, Vector2.UnitY).Units[0], 1, 0.5f).TwoHand,
+        Check(!Puppet.PoseOf(b.AddSquad(0, Troops.Get("oasis_levy"), 1, new Vector2(6, 0), 1, Vector2.UnitY).Units[0], 1, 0.5f).TwoHand,
             "a spear with a shield is held in one hand");
-        var rider = b.AddSquad(0, Troops.Get("faris_riders"), 1, new Vector2(8, 0), 1, Vector2.UnitY).Units[0];
+        var rider = b.AddSquad(0, Troops.Get("sand_raiders"), 1, new Vector2(8, 0), 1, Vector2.UnitY).Units[0];
         rider.Action = UnitAction.Recover; rider.Swing = AttackDir.Thrust; rider.ActionTimer = rider.Type.Recover * 0.8f;
         Check(Puppet.PoseOf(rider, 1, 0.2f).WeapB < 0, "a sword in the saddle cuts down, it does not thrust");
         var xbow = b.AddSquad(0, Troops.Get("crossbowmen"), 1, new Vector2(10, 0), 1, Vector2.UnitY).Units[0];
@@ -67,7 +67,7 @@ public static partial class SelfTest
         Check(Puppet.PoseOf(xbow, 1, 0.5f).Haul >= 0, "a crossbowman spans his bow between shots");
         xbow.Cooldown = 0.01f;
         Check(Puppet.PoseOf(xbow, 1, 0.5f) is { Aim: true, Draw: > 0.95f, Haul: < 0 }, "then levels it at the shoulder");
-        var jav = b.AddSquad(0, Troops.Get("sun_javelins"), 1, new Vector2(12, 0), 1, Vector2.UnitY).Units[0];
+        var jav = b.AddSquad(0, Troops.Get("well_poisoners"), 1, new Vector2(12, 0), 1, Vector2.UnitY).Units[0];
         jav.Ammo = 3; jav.EnemyDist = 15; jav.Cooldown = 0.1f;
         Check(Puppet.PoseOf(jav, 1, 0.5f).ArmA > 160, "a javelin is drawn back over the shoulder");
         jav.Action = UnitAction.Recover; jav.ActionTimer = 0.1f;
@@ -105,7 +105,7 @@ public static partial class SelfTest
         Check(Puppet.PoseOf(ease, 30, 0.5f).LeanX != 0, "a blow from the side knocks him sideways");
         ease.HitFlash = 0; ease.ThrownAt = 29.8f;
         Check(Puppet.PoseOf(ease, 30, 0.5f).LeanZ > 40, "a man whose horse fell is pitched forward");
-        var knight = b.AddSquad(1, Troops.Get("knights"), 1, new Vector2(26, 0), 1, -Vector2.UnitY).Units[0];
+        var knight = b.AddSquad(1, Troops.Get("demi_lancers"), 1, new Vector2(26, 0), 1, -Vector2.UnitY).Units[0];
         b.Kill(knight, u);
         Check(knight.DiedFall == Fall.Saddle, "a rider killed in the saddle slides from it");
         var cut = b.AddSquad(1, UnitType.Shieldman, 1, u.Pos + new Vector2(1, 0), 1, -Vector2.UnitY).Units[0];
@@ -304,7 +304,7 @@ public static partial class SelfTest
     static void Javelins()
     {
         var b = Battle.Empty(3);
-        var jav = b.AddSquad(0, Troops.Get("sun_javelins"), 12, new Vector2(0, -12), 6, Vector2.UnitY);
+        var jav = b.AddSquad(0, Troops.Get("well_poisoners"), 12, new Vector2(0, -12), 6, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 12, new Vector2(0, 12), 6, -Vector2.UnitY);
         jav.Order = foe.Order = Order.Charge; jav.Target = foe; foe.Target = jav;
         bool flew = false;
@@ -407,9 +407,9 @@ public static partial class SelfTest
             var b = Battle.Empty(44);
             var foot = b.AddSquad(0, Troops.Get("men_at_arms"), 40, new(0, 0), 20, Vector2.UnitY);
             foot.Formation = f;
-            var bows = b.AddSquad(0, Troops.Get("yeoman_archers"), 30, new(0, -12), 10, Vector2.UnitY);
+            var bows = b.AddSquad(0, Troops.Get("longbowmen"), 30, new(0, -12), 10, Vector2.UnitY);
             bows.FireAtWill = false;
-            var horse = b.AddSquad(1, Troops.Get("knights"), 20, new(0, 40), 10, -Vector2.UnitY);
+            var horse = b.AddSquad(1, Troops.Get("demi_lancers"), 20, new(0, 40), 10, -Vector2.UnitY);
             horse.Order = Order.Charge;
             horse.Target = bows;
             int through = 0;
@@ -462,9 +462,9 @@ public static partial class SelfTest
             float side = rear ? -1 : 1; // the horse comes from +Y (at the line's front) or from -Y (at its back)
             var line = b.AddSquad(0, Troops.Get(foot), 40, new(0, 0), 20, Vector2.UnitY);
             line.Formation = Formation.Line;
-            var bows = b.AddSquad(0, Troops.Get("yeoman_archers"), 30, new(0, -12 * side), 10, Vector2.UnitY);
+            var bows = b.AddSquad(0, Troops.Get("longbowmen"), 30, new(0, -12 * side), 10, Vector2.UnitY);
             bows.FireAtWill = false;
-            var horse = b.AddSquad(1, Troops.Get("knights"), 20, new(0, 40 * side), 10, -Vector2.UnitY * side);
+            var horse = b.AddSquad(1, Troops.Get("demi_lancers"), 20, new(0, 40 * side), 10, -Vector2.UnitY * side);
             horse.Order = Order.Charge;
             horse.Target = bows; // the line is in their way
             var past = new HashSet<Unit>();
@@ -570,7 +570,7 @@ public static partial class SelfTest
             var b = Battle.Empty(40);
             var foot = b.AddSquad(0, UnitType.Shieldman, 12, new(0, 0), 6, Vector2.UnitY);
             foot.Formation = f;
-            var horse = b.AddSquad(1, Troops.Get("knights"), 5, new(0, 24), 5, -Vector2.UnitY);
+            var horse = b.AddSquad(1, Troops.Get("demi_lancers"), 5, new(0, 24), 5, -Vector2.UnitY);
             horse.Order = Order.Charge;
             float before = horse.Units.Sum(u => u.HorseHp);
             Run(b, 20);
@@ -582,12 +582,12 @@ public static partial class SelfTest
 
         // Horse standing to receive foot (no charge of their own) still fight: they rein in and hack down from the saddle.
         var st = Battle.Empty(7);
-        var riders = st.AddSquad(0, Troops.Get("light_horse"), 30, new(0, -1.5f), 10, Vector2.UnitY);
+        var riders = st.AddSquad(0, Troops.Get("hobilars"), 30, new(0, -1.5f), 10, Vector2.UnitY);
         var come = st.AddSquad(1, Troops.Get("manor_foot"), 30, new(0, 1.5f), 10, -Vector2.UnitY);
         riders.Order = Order.Hold; come.Order = Order.Charge;
         Run(st, 25);
         int lost = 30 - come.Alive, rode = 30 - riders.Alive;
-        Console.WriteLine($"light horse holding against shieldmen: {lost} foot down or fled, {rode} riders");
+        Console.WriteLine($"hobilars holding against shieldmen: {lost} foot down or fled, {rode} riders");
         Check(lost >= rode, $"horse holding their ground fight foot of their tier at least evenly ({lost} foot vs {rode} riders)");
 
         // Sent at a company of bowmen, your horse break it and then ride back on Hold, not on into the next enemy.
@@ -1135,7 +1135,7 @@ public static partial class SelfTest
         Console.WriteLine($"ground: 2 s ride grass {horseGrass:0.0} m, wood {horseWood:0.0}; walk grass {footGrass:0.0}, wood {footWood:0.0}, road {footRoad:0.0}");
         Check(horseWood < horseGrass * 0.7f && footWood < footGrass && footWood / footGrass > horseWood / horseGrass, "a wood slows horse more than foot");
         Check(footRoad > footGrass, "the road is quicker");
-        var heavy = Troops.Get("doge_guard");
+        var heavy = Troops.Get("sworn_masters");
         float Tired(GroundKind k) => Ride(heavy, k, (b, u) => u.Stamina);
         Check(Tired(GroundKind.Mud) < Tired(GroundKind.Grass), "mud tires an armoured man");
         var t = new Terrain(11, TerrainParams.Hills);
@@ -1733,19 +1733,20 @@ public static partial class SelfTest
         var levies = Troops.Get("brevon_fyrd");
         var clansmen = Troops.Get("clansmen");
         Check(levies.Tier == 1 && levies.UpgradesTo.Length >= 4, "levies branch into several lines");
-        Check(clansmen.Tier == 1 && clansmen.UpgradesTo.Length >= 4, "clansmen branch into several lines");
+        Check(clansmen.Tier == 1 && clansmen.UpgradesTo.Length >= 3, "clansmen branch into several lines");
         foreach (var t in Troops.All) Check(t.UpgradesTo.Length == 0 || t.UpgradeXp > 0, $"{t.Name} has upgradeXp when it upgrades");
         var weaker = Troops.All.SelectMany(t => t.UpgradesTo.Select(Troops.Get).Where(n => Power(n) <= Power(t)).Select(n => $"{t.Id} -> {n.Id} ({Power(t):0.0} -> {Power(n):0.0})")).ToList();
         Check(weaker.Count == 0, "every upgrade is a better soldier: " + string.Join("; ", weaker));
-        for (int tier = 1; tier <= Troops.MaxTier; tier++)
-            Check(Troops.Tree("clansmen").Any(t => t.Tier == tier), $"clansmen tree reaches tier {Style.Numerals[tier]}");
+        // Skar peaks at V too: its kinsmen climb to IV, its boar and bear riders from III to V.
+        for (int tier = 1; tier <= 4; tier++) Check(Troops.Tree("clansmen").Any(t => t.Tier == tier), $"clansmen tree reaches tier {Style.Numerals[tier]}");
+        Check(Troops.Tree("storm_squires").Any(t => t.Tier == 5 && t.Order == ""), "the riders reach tier V");
         // Brevon peaks at V (docs/pre-demo/TROOP_DESIGN.md): its levies climb to it, the last step by knighting.
         for (int tier = 1; tier <= 5; tier++) Check(Troops.Tree("brevon_fyrd").Any(t => t.Tier == tier), $"levies tree reaches tier {Style.Numerals[tier]}");
         Check(Troops.Tree("brevon_fyrd").All(t => t.Tier <= 5), "and stops there");
         Check(Troops.All.Count(t => !t.Leader && !t.Wild) >= 80, $"6-tier troop tree ({Troops.All.Count(t => !t.Leader)} troops)");
         var roots = Factions.Cultures.SelectMany(cul => new[] { cul.Root, Factions.NobleFoot(cul.Id), Factions.NobleHorse(cul.Id) }).Where(id => id != "").Append("cutthroats").Distinct();
         var reachable = roots.SelectMany(Troops.Tree).Select(t => t.Id).ToHashSet(); // all culture/subculture roots, castle noble roots, and cutthroats
-        var missed = Troops.All.Where(t => !t.Leader && !t.Wild && t.Class != UnitClass.Caster && !reachable.Contains(t.Id)).Select(t => t.Id).ToList();
+        var missed = Troops.All.Where(t => !t.Leader && !t.Wild && t.Class != UnitClass.Caster && t.Id != Campaign.GreatBeast && !reachable.Contains(t.Id)).Select(t => t.Id).ToList(); // the Great Beast is bought, not drilled
         Check(missed.Count == 0, "every troop can be reached by upgrading a culture's recruits: " + string.Join(", ", missed));
         var mageRoots = Factions.Cultures.Select(cul => Factions.MageRoot(cul.Id)).Where(id => id != "").Distinct();
         var magi = mageRoots.SelectMany(Troops.Tree).Select(t => t.Id).ToHashSet(); // mages are super units: hired at each realm's mage root, never drilled from recruits
@@ -3071,7 +3072,7 @@ public static partial class SelfTest
 
         // 3. Polearm thrust tip sweet-spot deals more damage at optimal range than crowded face-to-face.
         var b3 = Battle.Empty(23);
-        var pole = Troops.Get("halberdiers").Clone(); pole.Leader = true;
+        var pole = Troops.Get("vespra_billmen").Clone(); pole.Leader = true;
         b3.Player.Type = pole; b3.Player.Horse = null; b3.Player.Pos = Vector2.Zero; b3.Player.Facing = 0; b3.Player.Swing = AttackDir.Thrust;
         var nearFoe = b3.AddSquad(1, Troops.Get("brevon_fyrd"), 1, new Vector2(0.7f, 0), 1, -Vector2.UnitX).Units[0];
         var tipFoe = b3.AddSquad(1, Troops.Get("brevon_fyrd"), 1, new Vector2(2.2f, 0), 1, -Vector2.UnitX).Units[0];

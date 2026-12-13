@@ -27,7 +27,7 @@ sealed partial class Hud
             }
             else
             {
-                action = "DIVISION FULL";
+                action = "COMPANY FULL";
                 accent = Warn; actionCol = Warn;
             }
         }
@@ -49,18 +49,17 @@ sealed partial class Hud
         chrome.Draw9(sb, cardRect, UiChrome.PlateFill, 10, b, new Color(255, 244, 215) * 0.98f);
         chrome.Draw9(sb, cardRect, UiChrome.PlateFrame, 10, b, accent);
 
-        int slotIdx = Math.Max(0, Mine.IndexOf(Dragging));
         var nb = new Rectangle(cardRect.X + U(8), cardRect.Y + U(7), U(20), U(16));
         Rect(nb, new Color(132, 98, 34));
         Frame(nb, Gold, U(1));
-        TextC(kit.Fit(BindLabelOf(Dragging, slotIdx), nb.Width - U(2)), nb.Center.X, nb.Y + U(4), Color.White, 1);
+        TextC(Fit(BindLabelOf(Dragging), nb.Width - U(2)), nb.Center.X, nb.Y + U(4), Color.White, 1);
 
         var coHd = CompanyArms(Dragging);
         kit.Icon(RoleIconOf(Dragging), nb.Right + U(5), cardRect.Y + U(8), coHd.Ui, 2);
         string cnt = $"{Dragging.Alive}/{Battle.MaxDivisionSize(Dragging)}";
         Text(cnt, nb.Right + U(22), cardRect.Y + U(9), Color.White, 1);
         int nx = nb.Right + U(28) + TW(cnt, 1);
-        Text(kit.Fit(Dragging.Name.ToUpperInvariant(), cardRect.Right - U(10) - nx), nx, cardRect.Y + U(9), Kit.Parchment, 1);
+        Text(CardName(Dragging, cardRect.Right - U(10) - nx), nx, cardRect.Y + U(9), Kit.Parchment, 1);
 
         if (action.Length > 0)
         {

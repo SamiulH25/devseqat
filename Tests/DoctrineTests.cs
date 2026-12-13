@@ -7,7 +7,7 @@ public static partial class SelfTest
 {
     static void Doctrines()
     {
-        Check(Troops.Get("men_at_arms").Doctrine == Doctrine.OathGround && Troops.Get("phalanx_pikemen").Doctrine == Doctrine.OathGround && Troops.Get("valhalla_reavers").Doctrine == Doctrine.BloodDebt
+        Check(Troops.Get("men_at_arms").Doctrine == Doctrine.OathGround && Troops.Get("phalanx_pikemen").Doctrine == Doctrine.OathGround && Troops.Get("ulfhednar").Doctrine == Doctrine.BloodDebt
             && Troops.Get("kheshig").Doctrine == Doctrine.FalseFlight, "the three pilot elites have their doctrines");
 
         // Oath-ground: halted, it is on; marching off, it ends.
@@ -22,7 +22,7 @@ public static partial class SelfTest
 
         // Blood-debt: comrades cut down close together send them at the killers.
         b = Battle.Empty(6);
-        var skar = b.AddSquad(0, Troops.Get("valhalla_reavers"), 12, new(0, 0), 6, Vector2.UnitY);
+        var skar = b.AddSquad(0, Troops.Get("ulfhednar"), 12, new(0, 0), 6, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 8, new(0, 3), 4, -Vector2.UnitY);
         b.Update(1 / 60f);
         foreach (var u in skar.Units.Take(5).ToList()) { foe.Units[0].Pos = u.Pos + new Vector2(0, 1); b.Kill(u, foe.Units[0]); }

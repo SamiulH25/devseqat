@@ -42,7 +42,7 @@ public static class Bench
     /// (docs/pre-demo/CONTACT_COMBAT.md CC0).
     public static void Contact(int men)
     {
-        foreach (var troop in new[] { "manor_foot", "doge_guard" })
+        foreach (var troop in new[] { "manor_foot", "sworn_masters" })
         {
             float sum = 0;
             int done = 0;

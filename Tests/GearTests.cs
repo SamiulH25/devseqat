@@ -10,6 +10,11 @@ public static partial class SelfTest
     /// heavier head reaches further and swings slower.
     static void WeaponRecipes()
     {
+        // Every weapon is put together from parts, and no troop kit brings its own.
+        foreach (var w in Weapons.All) Check(w.Recipe.Length > 0, $"{w.Id}: no recipe");
+        var baked = string.Concat(Directory.GetFiles(Path.Combine("Data", "meshes"), "*.bin").Select(f => System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(f))));
+        Check(!System.Text.RegularExpressions.Regex.IsMatch(baked, "kit_[a-z0-9_]+_(weapon|blade|lance)_[abc]_"), "a kit mesh pack carries its own weapon");
+
         var sword = Weapons.Of("sword");
         var plain = Gear.Piece("weapon", "sword");
         var shape = Weapons.Shape(sword);
@@ -18,43 +23,101 @@ public static partial class SelfTest
         var big = new WeaponDef { Recipe = sword.Recipe.Select(r => r.StartsWith("blade") ? r + "*1.2" : r).ToArray() };
         var long_ = plain.Make("sword", shape, Weapons.Shape(big));
         Check(long_.Reach > plain.Reach && long_.Windup > plain.Windup && long_.Damage >= plain.Damage, $"a longer blade reaches further and swings slower ({long_.Reach} {long_.Windup} {long_.Damage})");
-        foreach (var w in Weapons.All.Where(w => w.Recipe.Length > 0))
+        foreach (var w in Weapons.All.Where(w => !w.LooksOnly))
             Check(Weapons.Shape(w) is { Tip: > 0, Mass: > 0, Inertia: > 0 }, $"{w.Id}: its recipe adds up");
         var own = Troops.All.Where(t => !t.Wild && Weapons.Of(t.Look.Weapon).Base != "").ToList();
         Check(own.Count > 100, $"the peoples' troops carry their own makes ({own.Count})");
         string Of(UnitType t) => t.Culture == "bandit" ? Campaign.OutlawHome(t.Id) ?? t.Culture : t.Culture; // an outlaw carries what their land makes
-        Check(own.All(t => Weapons.Of(t.Look.Weapon) is var m && m.People.Any(p => Of(t) == p || Of(t).StartsWith(p + "_"))), "only their own people's");
+        Check(own.Where(t => Weapons.Of(t.Look.Weapon).People.Length > 0).All(t => Weapons.Of(t.Look.Weapon) is var m && m.People.Any(p => Of(t) == p || Of(t).StartsWith(p + "_"))), "only their own people's");
         var kit = MeshKit3D.TryLoad();
         var unbuilt = Weapons.All.Where(w => w.Recipe.Length > 0 && kit!.Get("made_" + w.Id).Length == 0).Select(w => w.Id).ToList();
         Check(unbuilt.Count == 0, "every recipe is modelled: " + string.Join(", ", unbuilt));
+    }
+
+    static void QadirKits()
+    {
+        var kit = MeshKit3D.TryLoad()!;
+        Check(Troops.All.Count(t => MeshKit3D.KitsOf(t.Look).Body.StartsWith("qadir_")) == 20, "Qadir's company, crew and regional kits");
+        Check(Campaign.NobleTroop("southern", false) == "ghulam_foot" && Campaign.NobleTroop("southern", true) == "ghulam_foot", "one Qadir noble line");
+        Check(Campaign.UpNobleLine("ghulam_foot", 5) == "mamluk_foot" && Rules.TroopRole("ghulam_foot") == "archers", "the powder company promotes to Proofmasters");
+        Check(new[] { "qadir_spears", "sun_javelins", "naffatun" }.Select(id => Troops.Get(id).Ammo).SequenceEqual(new[] { 3, 4, 5 }), "each fire-pot promotion adds a flask");
+        var campaign = Campaign.New(11);
+        var castle = campaign.S.Settlements.First(s => s.Kind == SettlementKind.Castle && Factions.PeopleOf(s.Culture) == "southern");
+        campaign.Captain.Contract = castle.Faction;
+        campaign.Captain.Renown = 200;
+        campaign.S.Gold = 5000;
+        castle.Nobles = 4;
+        Check(campaign.RecruitNobles(castle, false, 2) == null && castle.Nobles == 2 && campaign.S.Gold < 5000
+            && campaign.Player.Companies.Any(c => Rules.RoleOf(c) == "archers" && c.Stacks.Any(x => x.Troop == "ghulam_foot" && x.Men >= 2)), "a Qadir castle recruits powder cadets into a ranged company");
+        Check(Troops.All.All(t => !t.UpgradesTo.Contains(Campaign.GreatBeast)), "no drill makes a Great Beast");
+        var town = campaign.S.Settlements.First(Campaign.SellsBeast);
+        campaign.S.Gold = Campaign.BeastPrice + 10;
+        Check(campaign.BuyGreatBeast(town) == null && campaign.S.Gold == 10 && !campaign.BeastReady(town)
+            && campaign.Player.Companies.Any(c => c.Stacks.Any(x => x.Troop == Campaign.GreatBeast && x.Men == 1)), "a Qadir town sells one Great Beast");
+        int shots = 0;
+        foreach (var id in new[] { "ghulam_foot", "faris_foot", "mamluk_foot" })
+        {
+            var t = Troops.Get(id);
+            shots++;
+            Check(t.Noble && t.Muster == 4 && t.Ammo == shots && t.Blade is { Ammo: 0 } && t.Blade.Bowed == t, $"{id}: charges and mace");
+            var gun = kit.Resolve(t.Look);
+            var mace = kit.Resolve(t.Blade!.Look);
+            Check(gun.Weapon.Length > 0 && mace.Weapon.Length > 0 && gun.Weapon != mace.Weapon, $"{id}: different hand meshes");
+        }
+        var b = Battle.Empty(5);
+        var squad = b.AddSquad(0, Troops.Get("ghulam_foot"), 3, Microsoft.Xna.Framework.Vector2.Zero, 3, Microsoft.Xna.Framework.Vector2.UnitY);
+        b.AddSquad(1, Troops.Get("brigands"), 6, new(0, 24), 6, -Microsoft.Xna.Framework.Vector2.UnitY);
+        bool fired = false;
+        for (int i = 0; i < 360; i++)
+        {
+            b.Update(1 / 60f);
+            fired |= b.Arrows.Any(p => p.Powder);
+        }
+        Check(fired && squad.Units.Any(u => u.Ammo == 0 && u.Type.Bowed != null), "cadets spend a shot and draw the mace");
+
+        // A ball goes through a shield an arrow would stick in.
+        var v = Battle.Empty(5);
+        var gunner = v.AddSquad(0, Troops.Get("ghulam_foot"), 1, Microsoft.Xna.Framework.Vector2.Zero, 1, Microsoft.Xna.Framework.Vector2.UnitY).Units[0];
+        var guard = v.AddSquad(1, Troops.Get("brevon_fyrd"), 1, new(0, 12), 1, -Microsoft.Xna.Framework.Vector2.UnitY).Units[0];
+        float hp = guard.Hp;
+        v.Hit(gunner, guard, gunner.Type.Damage, true, region: HitRegion.Shield);
+        Check(guard.Type.HasShield && guard.Hp < hp && guard.StuckArrows == 0, "a ball goes through a shield");
     }
 
     /// A troop's kit (Mesh3D.Kits.cs) is in the pack, whole in every mix, and lighter at a distance.
     static void TroopKits()
     {
         var kit = MeshKit3D.TryLoad()!;
-        var wearers = Troops.All.Where(t => t.Look.Kit.Length > 0).ToList();
-        Check(MeshKit3D.Kits.Keys.All(k => wearers.Any(t => t.Look.Kit == k)), "every kit has a troop that wears it");
+        // A modelled piece is one thing: the captain who buys it wears its model and its numbers.
+        var worn = Gear.All.Where(g => g.Wears != "").ToList();
+        Check(worn.Count >= 40, $"the armourers sell the modelled pieces ({worn.Count})");
+        var captain = new CaptainState();
+        captain.Kit.Body = "brevon_oriflamme_coat";
+        var dressed = Rules.CaptainType(captain);
+        var drawn = kit.Resolve(dressed.Look);
+        Check(drawn.Kit == "brevon_oriflamme" && drawn.HelmKit == "" && dressed.Armor > Rules.CaptainType(new CaptainState()).Armor, "a bought coat is drawn and protects, his own helm kept");
+        var wearers = Troops.All.Where(t => MeshKit3D.KitsOf(t.Look).Body.Length > 0).ToList();
+        Check(MeshKit3D.Kits.Keys.All(k => wearers.Any(t => MeshKit3D.KitsOf(t.Look).Body == k)), "every kit has a troop that wears it");
         foreach (var t in wearers)
         {
             var lm = kit.Resolve(t.Look);
-            Check(lm.Kit == t.Look.Kit, $"{t.Id}: kit {t.Look.Kit} is in the pack");
+            Check(lm.Kit == MeshKit3D.KitsOf(t.Look).Body, $"{t.Id}: kit {MeshKit3D.KitsOf(t.Look).Body} is in the pack");
             for (int mix = 0; mix < MeshKit3D.KitMixes; mix++)
             {
                 var m = kit.Mix(lm, mix);
                 var parts = new[] { m.Chest, m.Skirt, m.Belt, m.Shoulders, m.PauldronL, m.PauldronR, m.Helm, m.UArm, m.FArm, m.Thigh, m.Shin, m.Weapon, m.Shield };
                 // Not every kit has shoulder pieces or a shield.
-                Check(parts.Where(p => p != m.PauldronL && p != m.PauldronR && p != m.Shield).All(p => p.Length > 0), $"{t.Id} mix {mix}: every part is there");
+                Check(parts.Where(p => p != m.PauldronL && p != m.PauldronR && p != m.Shield).All(p => p.Length > 0), $"{t.Id} mix {mix}: every part is there {string.Join(',', parts.Select(p => p.Length))}");
                 int near = parts.Sum(p => p.Length) / 3, far = parts.Sum(p => kit.ForLod(p, 0.5f).Length) / 3, tiny = parts.Sum(p => kit.ForLod(p, 0.1f).Length) / 3;
                 Check(near < 4500 && far < 2600 && tiny < 1600 && tiny < far && far < near, $"{t.Id} mix {mix}: cheap enough ({near}, {far}, {tiny} triangles)");
             }
-            var traits = MeshKit3D.Kits[t.Look.Kit];
-            Check(Enumerable.Range(0, 3).All(i => kit.Mix(lm, i).FullEnclosedHelm != traits.OpenHelms.Contains("abc"[i])), $"{t.Id}: an open helm shows the man's own face");
+            var traits = MeshKit3D.Kits[lm.Kit];
+            Check(Enumerable.Range(0, 3).All(i => kit.Mix(lm, i).FullEnclosedHelm != (traits.OpenHelms + traits.BareHeads).Contains("abc"[i])), $"{t.Id}: an open helm shows the man's own face");
             Check((lm.LanceBanner > 0) == t.Look.Weapon.Contains("lance"), $"{t.Id}: a rider's lance flies the company's banner");
             Check(!t.HasShield || lm.ShieldKind == "shield_kit", $"{t.Id}: a man with a shield carries the kit's");
             // one step in each slot's digit changes that slot's part
             var other = kit.Mix(lm, 1 + 3 + 9 + 27 + 81 + 243);
-            Check(other.Helm != lm.Helm && other.Chest != lm.Chest && other.UArm != lm.UArm && other.Thigh != lm.Thigh && other.Weapon != lm.Weapon, $"{t.Id}: the makes differ");
+            Check(other.Helm != lm.Helm && other.Chest != lm.Chest && other.UArm != lm.UArm && other.Thigh != lm.Thigh, $"{t.Id}: the makes differ");
         }
     }
 

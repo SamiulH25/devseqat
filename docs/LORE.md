@@ -63,7 +63,7 @@ Magic in Roven is real, dangerous, and rare enough that ordinary soldiers still 
 1. **The Vigil** *(Brevon, Vespra, Brinemere, Tarn)*
    Reveres **the Grey Light** — the first cold light of dawn that pushes back the night and keeps the dead in the earth — and the **Martyrs and Saints**, real men and women of past centuries whose bones, shrines, and vows still hold power.
    - **Brevon** keeps wealthy abbeys and cathedral schools; its **Lectors and Magisters** treat Faith as law and high learning.
-   - **Tarn** is the austere, militant wing: grey cloaks, shaved heads, no gold, no chains, no Craft. They think Brevon's abbots are fat and Vespra's patricians are half-pagan.
+   - **Tarn** makes war on no realm: its Chapter hunts the Unkept in anyone's lands. It is the austere, militant wing: grey cloaks, shaved heads, no gold, no chains, no Craft. They think Brevon's abbots are fat and Vespra's patricians are half-pagan.
    - **Vespra** kneels in chapel on feast days and quietly hires **hedge-witches and Crimson Crones** out of the hill-caves when a war turns ugly.
    - **Brinemere** treats priests like marine insurance: pay for a blessing before the galley sails, then let the **Guild Alchemists** keep mixing fire-oil in the Arsenal.
 
@@ -96,7 +96,7 @@ The **Black Flame** is hated because it is a shortcut: it burns straight through
 | Everyday Name | Formal Title | Subcultures | Mage Circle | Patron Knight Order |
 |---|---|---|---|---|
 | **Brevon** | Kingdom of Brevon | Crownlanders, Marchers, Bayfolk | Lectors / Magisters *(Faith)* | **Order of the Silver Lily** — heavy foot; hunts the Unquiet. *"Never leave a wounded brother on the field."* |
-| **Vespra** | The Vespra Compact | Vesprans, Cragfolk | Hedge-witches / Crimson Crones *(Craft)* | **Brotherhood of the Red Rose** — proud greatsword duellists; hunts outlaws. *"A challenge is never refused."* |
+| **Vespra** | The Vespra Compact | Vesprans, Cragfolk | Hedge-witches / War-witches *(Craft)* | None in game (the Brotherhood of the Red Rose was cut 2026-12-12). |
 | **Skar** | The Skarlands | Fjordmen, Holtmen | Rune-singers / Galdr-masters *(Craft)* | **The Wolfsworn** — axes in the snow; hunts the Unkept. *"The pack eats together."* |
 | **Qadir** | The Collegium of Qadir | Qadiri, Rimal, Marenites | Star-readers / Sages of the Sun *(Craft)* | **Order of the Burning Falcon** — fast riders; hunts outlaws. *"Strike fast, and never at a man's back."* |
 | **Naryn** | The Naryn Khaganate | Free Banners, Saltmen | Drummers / Sky-callers *(Craft)* | **Sworn of the Eternal Sky** — horse archers; hunts the Unkept. *"The oath binds beyond death."* |
@@ -153,7 +153,7 @@ Every realm is a patchwork of local peoples with their own habits, grudges, and 
 | `steppe_horde` | Naryn | **Free Banners** | Free Banners | Pure open-grass horse-archer clans in painted felt yurts who answer only to the Khagan's call. |
 | `steppe_salt` | Naryn | **Saltmen** | Salt-Riders | Settled Salt Sea port-towns born of steppe-and-coast intermarriage; mail lancers and cataphracts. |
 | `league_lagoon` | Brinemere | **Brinemen** | Lagoon-Guilds | Island bankers, canal guilds, arsenals, and disciplined pike-and-crossbow companies. |
-| `league_fen` | Brinemere | **Fenmen** | Fen-Folk | Reed-thatched stilt villages in the outer marshes; smugglers, slingers, and pavise bowmen *(currently 0 provinces on `world.json` — assign marsh/outer lagoon settlements in the map pass)*. |
+| `league_fen` | Brinemere | **Fenmen** | Fen-Folk | Reed-thatched stilt villages in the outer marshes; smugglers, slingers, and pavise bowmen. Their five villages are the westernmost: Malbosc, Lagunetta, Clairvaux, Castelmare and Pellestrina. |
 | `order_chapter` | Tarn | **The Sworn** | Vow-Keepers | Austere grey-cloaked novices, chapter sergeants, and knight-brothers of Tarn. |
 | `order_warden` | Tarn | **Pass-Wardens** | Pass-Wardens | Hereditary highland gate-keepers and canyon militia holding Tarn's toll-roads and stone passes. |
 

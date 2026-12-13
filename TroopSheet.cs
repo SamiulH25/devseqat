@@ -88,6 +88,8 @@ sealed partial class TroopSheet
         bool tall = Look.GripOf(t.Look.Weapon) is Grip.Pole or Grip.Lance;
         float fit = MathF.Max(1f, t.Size * (t.Flying ? 1.25f : 1.05f));
         float dist = (rider ? 9.2f : tall ? 5.8f : 4.6f) * fit, y = (rider ? 1.85f : tall ? 1.22f : 1.0f) * MathF.Max(1f, t.Size * 0.9f), a = Facing + angleOffset;
+        if (MeshKit3D.KitsOf(t.Look).Body is "qadir_levy" or "qadir_nomad") dist *= 1.25f; // leave room for the long sideways pose
+        if (MeshKit3D.KitsOf(t.Look).Body == "qadir_crew") { dist = 14f; y = 2.93f; } // include the observatory awning
         if (Environment.GetEnvironmentVariable("IRONFIELD_TROOP_HEAD") == "1") { dist = 1.9f; y = rider ? 2.35f : 1.62f; } // close on the head: helms
         if (t.Class == UnitClass.Caster) { dist *= 1.35f; y = 1.45f; } // the staff stands well over his head
         var target = new Vector3(0, y, 0);

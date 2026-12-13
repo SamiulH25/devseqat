@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ironfield unit tree</title>
+<style>
+  :root { --bg:#16171b; --panel:#202228; --line:#34373f; --text:#e8e5dc; --dim:#97958d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.4 system-ui,sans-serif; }
+  header { position:sticky; top:0; z-index:5; display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:10px 20px; background:#16171bf2; border-bottom:1px solid var(--line); }
+  header a { color:var(--text); text-decoration:none; padding:4px 10px; border-left:4px solid var(--c); background:var(--panel); }
+  header button { margin-left:auto; }
+  button { font:inherit; background:var(--panel); color:var(--text); border:1px solid var(--line); padding:6px 12px; cursor:pointer; }
+  button:hover { border-color:var(--text); }
+  section { padding:28px 20px 12px; border-bottom:1px solid var(--line); scroll-margin-top:52px; }
+  h2 { margin:0; font-size:26px; color:var(--c); }
+  h2 small { font-size:13px; color:var(--dim); font-weight:400; margin-left:10px; }
+  h3 { margin:26px 0 8px; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+  p { margin:4px 0; color:var(--dim); }
+  textarea { width:100%; max-width:720px; min-height:70px; background:var(--panel); color:var(--text); border:1px solid var(--line); padding:8px; font:inherit; resize:vertical; }
+  textarea:focus { outline:none; border-color:var(--text); }
+  .scroll { overflow-x:auto; }
+  .tree { position:relative; }
+  .tree svg { position:absolute; inset:0; pointer-events:none; }
+  .tier { position:absolute; top:0; width:132px; text-align:center; color:var(--dim); font-size:11px; }
+  .unit { position:absolute; width:132px; height:162px; padding:2px; background:var(--panel); border:1px solid var(--line); border-bottom:3px solid var(--c); text-align:center; cursor:pointer; color:inherit; font:inherit; }
+  .unit:hover, .unit.open { border-color:var(--c); background:#2a2d35; }
+  .unit img { display:block; margin:0 auto; width:92px; height:115px; image-rendering:pixelated; }
+  .unit b { display:block; font-size:12px; line-height:1.15; }
+  .unit span { display:block; font-size:10px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .unit.noted::after { content:"✎"; position:absolute; top:3px; right:6px; color:var(--c); font-size:15px; }
+  .away { position:absolute; font-size:10px; color:var(--dim); width:132px; text-align:center; }
+  .grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .grid .unit { position:relative; }
+  aside { position:fixed; z-index:10; top:0; right:0; bottom:0; width:360px; background:#1b1d22; border-left:1px solid var(--line); padding:16px; overflow-y:auto; box-shadow:-8px 0 24px #0008; }
+  aside[hidden] { display:none; }
+  aside img { display:block; margin:8px auto; width:240px; height:300px; image-rendering:pixelated; }
+  aside h4 { margin:0; font-size:19px; }
+  dl { display:grid; grid-template-columns:70px 1fr; gap:2px 8px; margin:10px 0; }
+  dt { color:var(--dim); } dd { margin:0; }
+  aside .go { margin:2px 4px 2px 0; padding:2px 8px; }
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main id="main"></main>
+<aside id="side" hidden></aside>
+<script>
+const D = __DATA__;
+const W = 132, H = 162, GX = 46, GY = 30, TOP = 20;
+const KEY = "ironfield-unit-notes";
+let notes = {};
+try { notes = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch {} };
+
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+};
+const noteBox = (key, hint) => el("textarea", {
+  value: notes[key] || "", placeholder: hint,
+  oninput: e => { notes[key] = e.target.value; if (!e.target.value) delete notes[key]; save(); mark(); },
+});
+const mark = () => document.querySelectorAll(".unit").forEach(c => c.classList.toggle("noted", !!notes["unit:" + c.dataset.id]));
+
+function card(id, colour) {
+  const u = D.units[id];
+  const sub = [D.tiers[u.tier], u.region || u.cls, u.order && u.order + " order"].filter(Boolean).join(" · ");
+  const c = el("button", { className: "unit", onclick: () => open(id, colour) },
+    el("img", { src: u.pic, alt: "", loading: "lazy" }), el("b", { textContent: u.name }), el("span", { textContent: sub }));
+  c.dataset.id = id;
+  c.style.setProperty("--c", colour);
+  return c;
+}
+
+function drawTree(t, colour) {
+  const tiers = t.nodes.map(([id]) => D.units[id].tier);
+  const lo = Math.min(...tiers), hi = Math.max(...tiers);
+  const at = {};
+  for (const [id, row] of t.nodes) at[id] = { x: (D.units[id].tier - lo) * (W + GX), y: TOP + row * (H + GY) };
+  const width = (hi - lo + 1) * (W + GX), height = TOP + t.rows * (H + GY) + 14;
+  const box = el("div", { className: "tree" });
+  box.style.width = width + "px";
+  box.style.height = height + "px";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", width);
+  svg.setAttribute("height", height);
+  for (const [a, b] of t.links) {
+    const p = document.createElementNS(svg.namespaceURI, "path");
+    const x1 = at[a].x + W, y1 = at[a].y + H / 2, x2 = at[b].x, y2 = at[b].y + H / 2, mid = x2 - GX / 2;
+    p.setAttribute("d", `M${x1} ${y1} H${mid} V${y2} H${x2}`);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", colour);
+    p.setAttribute("stroke-opacity", ".55");
+    p.setAttribute("stroke-width", "2");
+    svg.append(p);
+  }
+  box.append(svg);
+  for (let k = lo; k <= hi; k++) {
+    const h = el("div", { className: "tier", textContent: "TIER " + (D.tiers[k] || "—") });
+    h.style.left = (k - lo) * (W + GX) + "px";
+    box.append(h);
+  }
+  for (const [id] of t.nodes) {
+    const c = card(id, colour);
+    c.style.left = at[id].x + "px";
+    c.style.top = at[id].y + "px";
+    box.append(c);
+    const away = t.away[id];
+    if (away) {
+      const a = el("div", { className: "away", textContent: "also → " + (away.length > 2 ? away.length + " lines elsewhere" : away.map(i => D.units[i].name).join(", ")) });
+      a.title = away.map(i => D.units[i].name).join(", ");
+      a.style.left = at[id].x + "px";
+      a.style.top = at[id].y + H - 1 + "px";
+      box.append(a);
+    }
+  }
+  return el("div", { className: "scroll" }, box);
+}
+
+function open(id, colour) {
+  const u = D.units[id], side = document.getElementById("side");
+  side.hidden = false;
+  side.style.setProperty("--c", colour);
+  const kit = el("dl");
+  const rows = { tier: D.tiers[u.tier] || "—", class: u.cls, region: u.region, order: u.order, ...u.kit };
+  for (const [k, v] of Object.entries(rows)) if (v) kit.append(el("dt", { textContent: k }), el("dd", { textContent: v }));
+  const jump = (label, ids) => ids.length ? el("p", {}, label + " ", ...ids.map(i => el("button", {
+    className: "go", textContent: D.units[i].name, onclick: () => open(i, colour) }))) : "";
+  side.replaceChildren(
+    el("button", { textContent: "Close", onclick: () => { side.hidden = true; document.querySelector(".unit.open")?.classList.remove("open"); } }),
+    el("img", { src: u.pic, alt: u.name }), el("h4", { textContent: u.name }), kit,
+    noteBox("unit:" + id, "How should this unit look?"), jump("From", u.from), jump("Becomes", u.to));
+  document.querySelector(".unit.open")?.classList.remove("open");
+  document.querySelector(`.unit[data-id="${id}"]`)?.classList.add("open");
+}
+
+function markdown() {
+  let md = "# Unit style notes\n";
+  for (const s of D.sections) {
+    const lines = [];
+    if (notes["realm:" + s.key]) lines.push(notes["realm:" + s.key]);
+    for (const [id, u] of Object.entries(D.units))
+      if (u.realm === s.key && notes["unit:" + id]) lines.push(`- ${u.name} (\`${id}\`, tier ${D.tiers[u.tier] || 0}): ${notes["unit:" + id]}`);
+    if (lines.length) md += `\n## ${s.name} (\`${s.key}\`)\n\n${lines.join("\n")}\n`;
+  }
+  return md;
+}
+
+const nav = document.getElementById("nav"), main = document.getElementById("main");
+for (const s of D.sections) {
+  const link = el("a", { href: "#" + s.key, textContent: s.name });
+  link.style.setProperty("--c", s.colour);
+  nav.append(link);
+  const sec = el("section", { id: s.key }, el("h2", {}, s.name, el("small", { textContent: s.count + " units" + (s.regions.length ? " · " + s.regions.join(", ") : "") })));
+  sec.style.setProperty("--c", s.colour);
+  sec.append(el("p", { textContent: [s.blurb, s.arms].filter(Boolean).join(" — ") }), el("h3", { textContent: "Your style for " + s.name }),
+    noteBox("realm:" + s.key, "Colours, silhouettes, armour, weapons, what to keep, what to bin…"));
+  for (const t of s.trees) {
+    if (t.title) sec.append(el("h3", { textContent: t.title }));
+    sec.append(drawTree(t, s.colour));
+  }
+  if (s.grid) sec.append(el("div", { className: "grid" }, ...s.grid.map(id => card(id, s.colour))));
+  main.append(sec);
+}
+const out = el("button", { textContent: "Download my notes", onclick: () => {
+  const a = el("a", { href: URL.createObjectURL(new Blob([markdown()], { type: "text/markdown" })), download: "unit-style-notes.md" });
+  a.click();
+} });
+nav.append(out);
+mark();
+</script>
+</body>
+</html>

@@ -882,7 +882,7 @@ sealed partial class MapScreen
                     PartyKind.Bandit => Troops.Get(p.Companies.OrderByDescending(k => k.Men).FirstOrDefault()?.Troop ?? "brevon_fyrd"),
                     PartyKind.Caravan => Troops.Get(p.Breed == "pilgrims" ? "brevon_fyrd" : "march_scouts"),
                     PartyKind.Monster => Troops.Get(Campaign.MonsterLeader(p) is { Length: > 0 } lead ? lead : "goblin"), // the beast that leads it
-                    _ => Troops.Get(p.Tier >= 3 ? "knights" : "captain"),
+                    _ => Troops.Get(p.Tier >= 3 ? "vespra_lancers" : "captain"),
                 };
                 u = new Unit
                 {

@@ -11,7 +11,7 @@ public static class Troops
     static Dictionary<string, UnitType>? troops;
     static Dictionary<string, string> former = new();
     /// The troop that took over from one that was cut ("was" in troops.json), else the id as given.
-    public static string Resolve(string id) { Load(); return former.GetValueOrDefault(id, id); }
+    public static string Resolve(string id) { Load(); return troops!.ContainsKey(id) ? id : former.GetValueOrDefault(id, id); } // a live id is never an alias
     static Dictionary<string, Mount>? mounts;
 
     public static IReadOnlyCollection<UnitType> All { get { Load(); return troops!.Values; } }
@@ -38,7 +38,9 @@ public static class Troops
         public string Id = "", Name = "", Class = "Infantry", Culture = "common", Breed = "", Order = "", Stock = "common";
         public string? Mount;
         public int Tier, Cost, UpgradeXp, Ammo;
-        public float Bulk = 1;
+        public float Bulk = 1, Muster = 1;
+        /// A second weapon, carried by a man who shoots.
+        public string Blade = "";
         public string[] Was = Array.Empty<string>();
         public string[] UpgradesTo = Array.Empty<string>();
         public float Hp, Damage, Armor, Reach, Windup, Recover, Speed, Block, Range, VsMounted = 1, VsMonster = 1, Pierce, Reload = 1, Size = 1, Drill = -1;
@@ -93,17 +95,50 @@ public static class Troops
                 Look = new Look(l.Head, l.Body, l.Legs, l.Feet, l.Hands, l.Shield, d.Culture == "wild" ? l.Weapon : Weapons.For(l.Weapon, d.Culture == "bandit" ? Campaign.OutlawHome(d.Id) ?? d.Culture : d.Culture), l.Tabard, l.Plume, l.Cape, l.Face, Northern: d.Culture.StartsWith("northern"), Kit: l.Kit),
             };
             var t = troops[d.Id];
+            t.Look = Pieces(t.Look);
             if (!t.Wild) BuildMan(t, d);
+            if (t.Has("onrush")) t.Speed *= Battle.StrideSpeed; // Skar's long legs (BattleSkar.cs)
             if (!t.Wild && t.Class == UnitClass.Caster) t.MaxHp *= MageToughness; // one of a handful, and hard to kill
             t.Flying = t.Has("flying");
             t.StyleRank = t.Wild || t.Leader ? 0 : Math.Clamp(t.Tier - 3, 0, 3);
             t.Style = t.StyleRank == 0 ? AttackStyle.None : d.Attack != null ? Enum.Parse<AttackStyle>(d.Attack, true) : Battle.StyleFor(t);
             t.Doctrine = Battle.DoctrineFor(t);
             t.Passives = t.StyleRank == 0 || t.Doctrine != Doctrine.None ? Array.Empty<string>() : d.Passives ?? Battle.PassivesWithSignature(t);
+            t.Muster = d.Muster;
+            if (d.Blade != "") GiveBlade(t, d);
         }
         var problems = Validate().ToList();
         if (problems.Count > 0) throw new InvalidDataException("troops.json: " + string.Join("; ", problems));
-        foreach (var t in troops.Values) { t.Mods = Battle.TroopMods(t); t.HasAura = t.Passives.Any(p => Effects.Get(p).Radius > 0); }
+        foreach (var t in troops.Values.SelectMany(t => t.Blade is { } b ? new[] { t, b } : new[] { t })) { t.Mods = Battle.TroopMods(t); t.HasAura = t.Passives.Any(p => Effects.Get(p).Radius > 0); }
+    }
+
+    /// A look written with a modelled piece's id (`"body": "brevon_levy_coat"`): the art name it is drawn over, and the piece.
+    static Look Pieces(Look l)
+    {
+        GearDef? Own(string slot, string id) => Gear.Find(id) is { Wears: not "" } g && g.Slot == slot ? g : null;
+        if (Own("body", l.Body) is { } b) l = l with { Body = b.Look, BodyPiece = b.Id };
+        if (Own("helm", l.Head) is { } h) l = l with { Head = h.Look, HelmPiece = h.Id };
+        if (Own("shield", l.Shield) is { } s) l = l with { Shield = s.Look, ShieldPiece = s.Id };
+        return l;
+    }
+
+    /// The same man with his second weapon in hand, built as any man is; hand to hand he fights with it even while he
+    /// still has arrows.
+    static void GiveBlade(UnitType t, TroopDto d)
+    {
+        var blade = t.Clone();
+        blade.Look = t.Look with { Weapon = Weapons.For(d.Blade, d.Culture) };
+        if (t.Wild || FighterKit.Of(blade.Look) is not { } kit) { kitProblems.Add($"{t.Id}: no gear piece for his blade {d.Blade}"); return; }
+        Fighter.Build(blade, Gear.Base("man"), blade.Skills, kit);
+        Grow(blade, d.Bulk);
+        blade.Style = blade.StyleRank == 0 ? AttackStyle.None : Battle.StyleFor(blade);
+        blade.Passives = blade.StyleRank == 0 || blade.Doctrine != Doctrine.None ? Array.Empty<string>() : d.Passives ?? Battle.PassivesWithSignature(blade);
+        // The Collegium's noble foot now peaks at V: its signature belongs to the Proofmaster's melee kit.
+        if (t.Tier == 5 && Weapons.Of(t.Look.Weapon).Has("powder") && Battle.SignatureOf(blade) is string sig)
+            blade.Passives = blade.Passives.Prepend(sig).ToArray();
+        blade.Bowed = t;
+        t.Blade = blade;
+        t.SidearmDamage = blade.Damage;
     }
 
     /// A mage stands alone where a company would: this many times a man's health for his kit.
@@ -168,6 +203,7 @@ public static class Troops
                 else if (WorseUpgrade(t, next) is string why) yield return $"{t.Id} -> {u} is worse: {why}";
             if ((t.Class == UnitClass.Cavalry) != (t.Mount != null)) yield return $"{t.Id}: cavalry needs a mount and only cavalry has one";
             if (t.Culture is not ("common" or "wild") && Factions.Culture(t.Culture) == null) yield return $"{t.Id}: unknown culture {t.Culture}";
+            if (!t.Wild && t.Mount != null && t.Ammo > 0 && t.Blade == null) yield return $"{t.Id}: a mounted shooter needs a blade for when his shot is gone";
             if (t.Wild != (t.Breed != "")) yield return $"{t.Id}: a wild troop needs a breed, and only wild troops have one";
             if (t.Stock is not ("common" or "noble")) yield return $"{t.Id}: stock must be common or noble";
             if (t.Noble && (t.Wild || t.Class is UnitClass.Caster or UnitClass.Captain)) yield return $"{t.Id}: only fighting men of the line are noble";
@@ -199,7 +235,7 @@ public static class Troops
             if (!Look.Weapons.Contains(l.Weapon)) yield return $"{t.Id}: unknown weapon {l.Weapon}";
         }
         foreach (var m in mounts!.Values)
-            if (!m.Beast && m.Barding is not "camel" && !SpriteSheet.Bardings.Contains(m.Barding)) yield return $"{m.Id}: unknown barding {m.Barding}";
+            if (!m.Beast && m.Barding is not "camel" && !m.Barding.StartsWith("eyrie_") && !m.Barding.StartsWith("order_") && !SpriteSheet.Bardings.Contains(m.Barding)) yield return $"{m.Id}: unknown barding {m.Barding}";
     }
 
     /// A higher tier is always better (docs/archive/COMPANIONS_MAGIC.md D0). An upgrade that keeps its class, weapon and shield
@@ -283,10 +319,10 @@ public static class Armies
     /// auto-resolve and the fought battle still agree on this ladder (test `Calibration`).
     static readonly (string Role, string[] ByTier, int Base)[] Lines =
     {
-        ("infantry", new[] { "brevon_fyrd", "manor_foot", "men_at_arms", "patrician_guard", "brigandiers", "doge_guard" }, 24),
-        ("archers", new[] { "commons_bowmen", "commons_bowmen", "longbowmen", "yeoman_archers", "master_longbowmen", "royal_yeomen" }, 16),
-        ("spears", new[] { "brevon_fyrd", "shire_billmen", "league_pikes", "guild_pikes", "marsh_wardens", "doge_pikes" }, 12),
-        ("horse", new[] { "hobilars", "brevon_lancers", "brevon_lancers", "knights", "cataphracts", "iron_cataphracts" }, 10),
+        ("infantry", new[] { "brevon_fyrd", "manor_foot", "men_at_arms", "patrician_guard", "canal_guards", "senate_guard" }, 24),
+        ("archers", new[] { "commons_bowmen", "commons_bowmen", "longbowmen", "pavisiers", "pavisiers", "pavisiers" }, 16),
+        ("spears", new[] { "brevon_fyrd", "shire_billmen", "league_pikes", "league_pikes", "league_pikes", "league_pikes" }, 12),
+        ("horse", new[] { "hobilars", "brevon_lancers", "brevon_lancers", "demi_lancers", "salt_lancers", "stradiots" }, 10),
     };
 
     static int Count(int baseCount, string troop, bool enemy)

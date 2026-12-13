@@ -135,7 +135,7 @@ public sealed partial class Campaign
     string KeepVigil(Site? site)
     {
         if (!Captain.AuraWall) return "The night passes quietly.";
-        float odds = 0.5f + Skill("Arms") / 400f + (Captain.Order != "" ? 0.1f : 0) - (Captain.Wounds.Contains("core") ? 0.2f : 0);
+        float odds = 0.5f + Skill("Arms") / 400f + (BestLicence > 0 ? 0.1f : 0) - (Captain.Wounds.Contains("core") ? 0.2f : 0);
         if (rng.Chance(odds)) { BreakThrough($"You keep the vigil at the {site?.Name ?? "stones"}."); return "At dawn something in you gives way, and the world is sharper."; }
         CrackCore();
         return "Near dawn the strain is too much. Something in you cracks.";

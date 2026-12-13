@@ -10,12 +10,12 @@ public sealed partial class MeshKit3D
     static bool EdgeZ(string key) => key is "weapon_scimitar" or "weapon_steppe_sabre" or "weapon_falchion" or "weapon_kriegsmesser" or "weapon_axe" or "weapon_boarding_axe" or "weapon_throwing_axe" or "weapon_tabarzin" or "weapon_warhammer" or "weapon_great_maul" or "weapon_daneaxe" or "weapon_halberd" or "weapon_glaive" or "weapon_atgeir" or "weapon_billhook" or "weapon_poleaxe" or "weapon_lucerne_hammer" or "weapon_hooked_lance";
 
     /// A "made_<weapon>" model for every recipe whose parts are all there.
-    void ComposeWeapons(string packPath)
+    void ComposeWeapons(string packPath, List<Vert[]>? lodPending = null)
     {
         string path = Path.Combine(Path.GetDirectoryName(packPath)!, "weaponparts.bin");
         if (!File.Exists(path)) path = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", "weaponparts.bin");
         if (!File.Exists(path)) return;
-        ReadParts(path);
+        ReadParts(path, buildLods: false);
         foreach (var w in Weapons.All)
         {
             var placed = Weapons.Place(w);
@@ -34,7 +34,11 @@ public sealed partial class MeshKit3D
                 }
             var verts = made.ToArray();
             Parts["made_" + w.Id] = verts;
-            if (verts.Length >= 72) lodLadders[verts] = BuildLodLadder(verts);
+            if (verts.Length >= 72)
+            {
+                if (lodPending != null) lodPending.Add(verts);
+                else lodLadders[verts] = BuildLodLadder(verts);
+            }
         }
     }
 }

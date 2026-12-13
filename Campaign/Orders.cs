@@ -58,7 +58,8 @@ public static class KnightOrders
                 if (!Ironfield.Troops.All.Any(t => t.Id == o.Troops[i])) { yield return $"{o.Id}: unknown troop {o.Troops[i]}"; continue; }
                 var t = Ironfield.Troops.Get(o.Troops[i]);
                 if (t.Order != o.Id) yield return $"{o.Troops[i]}: must carry order {o.Id}";
-                if (t.Tier != 4 + i) yield return $"{o.Troops[i]}: signature troops are tiers IV, V and VI";
+                // The Hollow Crown stops at V (its lords were cut): its commanders are its knights again.
+                if (t.Tier != 4 + i && !(i == 2 && o.Troops[2] == o.Troops[1])) yield return $"{o.Troops[i]}: signature troops are tiers IV, V and VI";
             }
             foreach (var v in o.Vows) if (!VowKinds.Contains(v)) yield return $"{o.Id}: unknown vow {v}";
         }
@@ -74,6 +75,8 @@ public sealed partial class Campaign
     Rng ORng => orderRng ??= Rng.Orders(S);
     /// Knight-commanders' armies an order keeps in the field.
     public const int OrderArmies = 2;
+    /// The commanders stay at the chapter this long at the start of a campaign, where a new captain will see them.
+    public const int OrderHoldDays = 1;
     /// The share of an order army that is its own brothers (the rest: the patron's line troops).
     public const float SignatureShare = 0.4f;
     /// Days before an order raises a fallen commander's army again.
@@ -115,8 +118,9 @@ public sealed partial class Campaign
         }
     }
 
-    /// The patron's chapter town: its first town, so the choice never moves.
-    int ChapterIn(int patron) =>
+    /// The patron's chapter town: its capital, where a captain of that realm starts, so he cannot miss the order.
+    /// A patron with no town left keeps it in a castle.
+    int ChapterIn(int patron) => CapitalOf(patron)?.Id ??
         S.Settlements.Where(s => s.Faction == patron && s.Kind != SettlementKind.Village).OrderBy(s => s.Id).Select(s => s.Id).DefaultIfEmpty(-1).First();
 
     /// A knight of the order: rank 2 (knight-commander) or 4 (grand master), with an aura to match.
@@ -197,7 +201,7 @@ public sealed partial class Campaign
         if (p == Player && t.Order == "hollow") { reason = Captain.Pact ? "" : "ONLY THE HOLLOW CROWN"; return Captain.Pact; } // K7
         int realm = p == Player ? Captain.Contract : p.Faction;
         if (realm >= 0 && Factions.Get(realm).Lines.Values.Any(l => l.Contains(t.Id))) return true;
-        if (p == Player && SwornTo(t.Order, t.Tier - 3)) return true; // Knight-Brother: tier IV, Captain: V, Commander: VI
+        if (p == Player && Privilege(t.Order) >= t.Tier - 3) return true; // Licensed: tier IV, Trusted: V, Honoured: VI
         reason = $"ONLY {KnightOrders.Find(t.Order)?.Short.ToUpperInvariant() ?? "ITS ORDER"} TRAIN THESE";
         return false;
     }
@@ -206,8 +210,6 @@ public sealed partial class Campaign
     /// commanders' armies are raised again after a while.
     void OrdersDaily()
     {
-        ChapterTraining();
-        OathAndWar();
         OrderPoliticsDaily();
         foreach (var o in S.Orders.Where(o => !o.Gone))
         {

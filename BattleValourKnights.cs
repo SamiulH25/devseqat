@@ -23,7 +23,7 @@ public partial class Battle
         ("valour3", "VALOUR III", "Blades that bite through armour, Valour that eats blows, and nothing throws them."),
     };
     /// Every trait a troop card spells out.
-    public static IEnumerable<(string Trait, string Name, string Line)> ShownTraits => HomeTraits.Concat(ValourTraits);
+    public static IEnumerable<(string Trait, string Name, string Line)> ShownTraits => HomeTraits.Concat(SkarTraits).Concat(EyrieTraits).Concat(ValourTraits).Concat(HollowTraits);
 
     /// A troop's rank of Valour, 0 to 3.
     public static int ValourRankOf(UnitType t) => t.Has("valour3") ? 3 : t.Has("valour2") ? 2 : t.Has("valour1") ? 1 : 0;

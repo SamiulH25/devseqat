@@ -228,6 +228,9 @@ sealed partial class World
     /// A birch: a slim pale trunk and a narrow, light crown (golden in autumn).
     void Birch(Mesh m, Vector3 b, float s, Random r)
     {
+        var autumn = t.MapSeason == 2 ? Color.Lerp(new Color(190, 150, 60), new Color(214, 178, 74), r.NextSingle())
+            : Color.Lerp(new Color(104, 140, 62), new Color(132, 160, 72), r.NextSingle());
+        if (FloraTree(m, "birch", b, s, r, autumn, 0.45f)) return;
         float th = (2.6f + r.NextSingle() * 1.0f) * s;
         m.Tag = Vector2.Zero;
         m.Frustum(b - Vector3.Up * 0.4f, b + Vector3.Up * th, 0.16f * s, 0.08f * s, 5, Jitter(Birchbark, r, 0.05f), r);

@@ -126,14 +126,14 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
                 puppet.DrawItem(lw.Weapon, turn, palette);
                 break;
             case "shield":
-                puppet.DrawItem(kit.Resolve(bare with { Shield = g.Look }).Shield, Matrix.Identity, palette);
+                puppet.DrawItem(kit.Resolve(bare with { Shield = g.Look, ShieldPiece = g.Id }).Shield, Matrix.Identity, palette);
                 break;
             case "helm":
-                puppet.DrawItem(kit.Resolve(bare with { Head = g.Look }).Helm, Matrix.Identity, palette);
+                puppet.DrawItem(kit.Resolve(bare with { Head = g.Look, HelmPiece = g.Id }).Helm, Matrix.Identity, palette);
                 break;
             default:
                 var t = Troops.All.First(x => x.Mount == null && x.Culture != "wild").Clone();
-                t.Look = g.Slot == "body" ? bare with { Body = g.Look, Legs = g.Legs, Feet = g.Feet } : bare;
+                t.Look = g.Slot == "body" ? bare with { Body = g.Look, Legs = g.Legs, Feet = g.Feet, BodyPiece = g.Id } : bare;
                 const float Facing = MathHelper.PiOver2;
                 var u = new Unit { Index = 3, Palette = palette, Coat = 1, Type = t, Facing = Facing, ViewFacing = Facing, Heading = Facing, ViewHeading = Facing, EnemyDist = 20 };
                 if (g.Slot == "horse" && g.Mount != "") u.Horse = Troops.Mount(g.Mount);
@@ -142,7 +142,13 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
         }
         // Fit the picture to what was drawn, seen down the view: a square with a little room.
         var lo = new Vector3(float.MaxValue); var hi = new Vector3(float.MinValue);
-        for (int i = 0; i < verts.N; i++) { var p = Vector3.Transform(verts.A[i].Position, view); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+        // A banner on a coat's back runs off the top, so every man in every coat stands the same size.
+        float top = g.Slot == "body" ? 2f : float.MaxValue;
+        for (int i = 0; i < verts.N; i++)
+        {
+            if (verts.A[i].Position.Y > top) continue;
+            var p = Vector3.Transform(verts.A[i].Position, view); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p);
+        }
         var mid = (lo + hi) / 2;
         float half = MathF.Max(hi.X - lo.X, hi.Y - lo.Y) * 0.55f + 0.01f;
         var proj = Matrix.CreateOrthographicOffCenter(mid.X - half, mid.X + half, mid.Y - half, mid.Y + half, -hi.Z - 1, -lo.Z + 1);

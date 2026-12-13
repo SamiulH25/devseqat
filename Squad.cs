@@ -15,6 +15,8 @@ public sealed class Squad
     public readonly string Name;
     public readonly int Team;
     public readonly List<Unit> Units = new();
+    /// Arrows of an order's archers have marked it until this battle time: every shaft finds it more easily.
+    public float MarkedUntil;
     public Order Order = Order.Hold;
     public Squad? Target;                          // Charge at this squad (null = nearest enemy)
     /// The engine this company crews (BattleEngines.cs): it holds by it and the general leaves it be.
@@ -71,6 +73,8 @@ public sealed class Squad
     public int RosterOrder;
     /// Optional custom hotkey assigned in deployment (null = default slot number 1..9).
     public Bind? CustomBind;
+    /// Its place for the number keys, fixed when the fight begins (-1 until then): a loss or a fold never moves another company's key.
+    public int KeyPlace = -1;
     /// Primary troop id of this company (for same-type drag-merge checks).
     public string PrimaryTroopId => Units.FirstOrDefault(u => u.Active)?.Type.Id ?? Units.FirstOrDefault()?.Type.Id ?? "";
     /// Queued orders (BattleQueue.cs): the next step starts when the current one is done; the company a queued attack

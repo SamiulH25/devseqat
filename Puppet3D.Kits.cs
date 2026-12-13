@@ -13,6 +13,25 @@ sealed partial class Puppet3D
         palDirty = true;
     }
 
+    /// The coat and mane of an Eyrie horse: dun for the common riders, grey for peregrines and nobles (a noble's mane is
+    /// pale). The legs and tail are the game's own, so they take the colour from here.
+    void EyrieCoat(string barding)
+    {
+        if (ShadowOnly) return;
+        if (barding.StartsWith("order_", StringComparison.Ordinal))
+        {
+            bool frost = barding == "order_wolf3"; // the orders' horses are pale
+            palCols[11] = (frost ? new Color(172, 176, 184) : new Color(222, 220, 214)).ToVector3() * palCols[0];
+            palCols[12] = (frost ? new Color(236, 238, 240) : new Color(244, 242, 232)).ToVector3() * palCols[0];
+            palDirty = true;
+            return;
+        }
+        bool noble = barding is "eyrie_light" or "eyrie_full", grey = noble || barding == "eyrie_grey";
+        palCols[11] = (grey ? new Color(195, 196, 200) : new Color(184, 145, 95)).ToVector3() * palCols[0];
+        palCols[12] = (noble ? new Color(232, 225, 207) : new Color(42, 29, 22)).ToVector3() * palCols[0];
+        palDirty = true;
+    }
+
     /// Which mix of his kit a man wears: his own, from his seed.
     static int KitMixOf(int seed)
     {
@@ -23,9 +42,12 @@ sealed partial class Puppet3D
         return (int)((h ^ (h >> 16)) % MeshKit3D.KitMixes);
     }
 
+    /// Where a back standard's pole stands (metres, in the torso's frame) and how far up it the banner's top reaches.
+    const float BackStandardFoot = 1.0f, BackStandardZ = -0.3f, BackStandardTop = 1.66f;
+
     /// The company's own banner on a kit's war lance, hoisted under the point. At a halt it flies with the wind, at the
     /// gallop it streams back and stands out stiff; on a couched lance it stands up off the shaft.
-    void LanceBanner(BannerAtlas.Cell cell, Vector3 butt, Vector3 dir, float stream, float level, float phase, float carry)
+    void LanceBanner(BannerAtlas.Cell cell, Vector3 butt, Vector3 dir, float stream, float level, float phase, float carry, float top)
     {
         var up = Vector3.Normalize(WDir(dir));
         var wind = Vector3.Normalize(new Vector3(Shading.Wind.X, 0, Shading.Wind.Y));
@@ -41,7 +63,7 @@ sealed partial class Puppet3D
             Up = up, Side = side, Face = Vector3.Normalize(Vector3.Cross(side, up)), Stream = stream, Scale = size,
             Wave = (Now * 6f + phase * MathF.Tau) / beat, // the same beat at any pace, so it never jumps as the horse speeds up
         };
-        pose.Foot = W(butt + dir * 2.38f) - up * ((pose.PoleTop - 0.1f * size));
+        pose.Foot = W(butt + dir * top) - up * ((pose.PoleTop - 0.1f * size));
         if (cloth.Bar) // what hangs needs a crossbar
         {
             Vector3 mid = pose.Foot + up * (pose.PoleTop - 0.17f * size), arm = side * ((cloth.Wide / 2 + 0.1f) * size), thick = up * (0.09f * size);

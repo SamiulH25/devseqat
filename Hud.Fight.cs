@@ -49,6 +49,12 @@ sealed partial class Hud
         var mine = Mine.Where(s => s.Alive > 0 && s.Works == null).ToList();
         int shown = Math.Min(9, mine.Count);
         int cw = U(shown >= 9 ? 74 : shown > 4 ? 82 : 92), ch = U(38), x = W - U(12);
+        // A twin company's numeral must show (ARCHERS III), so the cards grow to hold the longest name where there is room for it.
+        if (shown > 0)
+        {
+            int need = mine.Take(shown).Max(s => TW(shortNameOf(s), 1)) + U(19), room = (W - U(12) - (player.Right + U(14))) / shown - U(4);
+            cw = Math.Min(Math.Max(cw, need), Math.Max(cw, room));
+        }
         for (int i = shown - 1; i >= 0; i--)
         {
             x -= cw;
@@ -68,9 +74,9 @@ sealed partial class Hud
     /// Who an order goes to, in a word or two: the arms picked whole, else a count.
     public string ListenWord()
     {
-        if (Selected.Count == 0) return "ALL DIVISIONS";
+        if (Selected.Count == 0) return "ALL COMPANIES";
         int live = Selected.Count(s => s.Alive > 0);
-        return live == 1 ? Selected.First(s => s.Alive > 0).Name.ToUpperInvariant() : $"{live} DIVISIONS";
+        return live == 1 ? shortNameOf(Selected.First(s => s.Alive > 0)) : $"{live} COMPANIES";
     }
 
     /// Top centre: friendly and enemy heraldic shields flanking live headcounts and a forged-brass-framed tug bar (Pillar 1 P1.2).
@@ -181,12 +187,13 @@ sealed partial class Hud
         bool lanceRecover = Battle.CanCouch(p) && !p.Couched && p.Cooldown > 0.05f;
         string stateTag = p.Couched ? "COUCHED"
             : B.AuraBlade ? "VALOUR BLADE"
+            : lowHp ? "LOW HEALTH" // said in words and by the glyph, so it does not rest on red alone
             : hurt ? "UNDER BLOWS"
             : p.Mounted ? (lanceReady ? "GALLOP" : "MOUNTED")
             : "ON FOOT";
         Color stateCol = p.Couched || lanceReady ? Gold
             : B.AuraBlade ? Style.Aura
-            : hurt ? Bad
+            : lowHp || hurt ? Bad
             : Dim;
 
         ShadowL("CAPTAIN", vx, y, Gold, 1);
@@ -200,7 +207,8 @@ sealed partial class Hud
         y += U(13);
 
         // Bar geometry: icon | bar | dedicated right readout column (no overlap with fills).
-        int readW = U(46);
+        string hpText = $"{MathF.Max(0, p.Hp):0}/{p.Type.MaxHp:0}";
+        int readW = Math.Max(U(46), TWE(hpText) + U(4)); // the health is essential writing: it grows with the size you asked for
         int bx = vx + U(18);
         int bw = vw - U(18) - readW - U(4);
 
@@ -208,7 +216,7 @@ sealed partial class Hud
         int hpH = U(13);
         var hpRect = new Rectangle(bx, y, bw, hpH);
         Color heartCol = lowHp ? Color.Lerp(Bad, Color.White, lowPulse * 0.45f) : Bad;
-        kit.Icon("heart", vx, y + (hpH - U(12)) / 2, heartCol, 2);
+        kit.Icon(lowHp ? "warn" : "heart", vx, y + (hpH - U(12)) / 2, heartCol, 2);
         Bar(hpRect, p.Hp / MathF.Max(1f, p.Type.MaxHp), Bad, 0x101);
         var hurtBy = Taken(p, true);
         if (hurtBy.Sum > 0) // the bite just taken, marked on the bar and counted beside the plate
@@ -218,7 +226,10 @@ sealed partial class Hud
         }
         for (int q = 1; q <= 3; q++)
             Rect(new Rectangle(hpRect.X + bw * q / 4, hpRect.Y + U(2), px, hpH - U(4)), Color.Black * 0.36f);
-        ShadowR($"{MathF.Max(0, p.Hp):0}/{p.Type.MaxHp:0}", player.Right - pad, y + U(3), lowHp ? Color.Lerp(Kit.Parchment, Bad, lowPulse * 0.6f) : Kit.Parchment, 1);
+        var hpCol = lowHp ? Color.Lerp(Kit.Parchment, Bad, lowPulse * 0.6f) : Kit.Parchment;
+        int off = Math.Max(1, U(1)), hy = (int)MathF.Round(TextMid(y, hpH)); // the figures, centred on the bar
+        TextER(hpText, player.Right - pad + off, hy + off, Color.Black * 0.8f);
+        TextER(hpText, player.Right - pad, hy, hpCol);
         y += hpH + U(5);
 
         void SubRow(string icon, float frac, Color c, int key, string readout, Color readCol, float? tickAt = null)
@@ -289,7 +300,7 @@ sealed partial class Hud
 
             kit.Icon(icon, r.Right - U(11), r.Y + U(4), active || ready ? accent : Dim * 0.7f, 1);
             string bottomTxt = subOverride ?? label;
-            ShadowL(kit.Fit(bottomTxt, r.Width - U(6)), r.X + U(3), r.Bottom - U(11), active ? Color.White : ready ? Kit.Parchment * 0.94f : Dim, 1);
+            ShadowL(Fit(bottomTxt, r.Width - U(6)), r.X + U(3), r.Bottom - U(11), active ? Color.White : ready ? Kit.Parchment * 0.94f : Dim, 1);
             rx -= U(4);
         }
 
@@ -336,7 +347,7 @@ sealed partial class Hud
             string secAmmo = B.SecondaryAmmo > 0 ? $" {B.SecondaryAmmo}" : "";
             string secTxt = $"[{ShortKey(Ctl.First(Act.SwapWeapon))}] {B.SecondaryWeapon.ToUpperInvariant().Replace(" AND ", " & ")}{secAmmo}";
             int maxSecW = Math.Min(U(116), weapW / 2 + U(4));
-            string secFit = kit.Fit(secTxt, maxSecW);
+            string secFit = Fit(secTxt, maxSecW);
             int secW = TW(secFit, 1) + U(10);
             var sr = new Rectangle(wr.Right - secW - U(3), wr.Y + U(4), secW, wr.Height - U(8));
             Rect(sr, Color.Black * 0.52f);
@@ -344,11 +355,11 @@ sealed partial class Hud
             ShadowR(secFit, sr.Right - U(5), sr.Y + (sr.Height - U(7)) / 2, secBlocked ? Dim * 0.72f : Style.Text * 0.88f, 1);
 
             int primMaxW = sr.X - wtx - U(4);
-            ShadowL(kit.Fit(primName + ammoStr, Math.Max(U(36), primMaxW)), wtx, wr.Y + (wr.Height - U(7)) / 2, highlight ? Gold : Kit.Parchment, 1);
+            ShadowL(Fit(primName + ammoStr, Math.Max(U(36), primMaxW)), wtx, wr.Y + (wr.Height - U(7)) / 2, highlight ? Gold : Kit.Parchment, 1);
         }
         else
         {
-            ShadowL(kit.Fit(primName + ammoStr, Math.Max(U(36), wr.Right - wtx - U(4))), wtx, wr.Y + (wr.Height - U(7)) / 2, highlight ? Gold : Kit.Parchment, 1);
+            ShadowL(Fit(primName + ammoStr, Math.Max(U(36), wr.Right - wtx - U(4))), wtx, wr.Y + (wr.Height - U(7)) / 2, highlight ? Gold : Kit.Parchment, 1);
         }
 
         // 4. Floating Status & Condition Strip directly above the plate (only drawn when active).
@@ -377,14 +388,15 @@ sealed partial class Hud
         if (p.ShieldBroken) Pill("shield", "SHIELD BROKEN", Bad, debuff: true);
         if (p.GuardBroken) Pill("shield", "GUARD BROKEN", Bad, debuff: true);
         if (p.Poison > 0.1f) Pill("skull", $"POISON {p.Poison:0}", new Color(130, 215, 90), debuff: true);
-        if (B.Time < p.WebbedUntil) Pill("chain", "WEBBED", Warn, debuff: true);
+        if (B.Time < p.WebbedUntil) Pill("chain", "SNARED", Warn, debuff: true);
         if (B.Fevered) Pill("fire", "FEVER", Bad, debuff: true);
         if (B.AuraBlade) Pill("star", "VALOUR BLADE", Style.Aura);
         if (B.Riposting) Pill("sword", "RIPOSTE", Gold);
         if (p.Couched) Pill("spear", "COUCHED", Gold);
     }
 
-    /// Key hints show at the start of a fight and then get out of the way (F1 lists them all).
+    /// Key hints show at the start of a fight and then get out of the way (F1 lists them all). The Control Hints setting turns
+    /// the passive ones off (this strip, the camera keys, the F1 tag); alerts, prompts and what you have picked stay.
     const float HintsFor = 20;
 
     /// The swing (P2) under the reticle: a riposte window open, a chain of blows under way, the Black Flame on you.
@@ -404,14 +416,14 @@ sealed partial class Hud
         if (armChips.Count == 0 || Deploying) return;
         bool all = Selected.Count == 0;
         var cloth = SideArms(0).Ui;
-        foreach (var (r, s, slot) in armChips)
+        foreach (var (r, s, _) in armChips)
         {
             bool picked = !all && Selected.Contains(s), on = all || picked;
             var coHd = CompanyArms(s);
-            Rect(r, picked ? Kit.Mul(Gold, 0.3f) * 0.85f : Color.Black * (on ? 0.6f : 0.4f)); // the chosen division glows gold
+            Rect(r, picked ? Kit.Mul(Gold, 0.3f) * 0.85f : Color.Black * (on ? 0.6f : 0.4f)); // the chosen company glows gold
             Frame(r, picked ? Gold : Color.White * (all ? 0.3f : 0.1f), U(picked ? 3 : 1));
             if (picked) Rect(new Rectangle(r.X + U(6), r.Y - U(5), r.Width - U(12), U(3)), Gold);
-            string keyText = BindLabelOf(s, slot);
+            string keyText = BindLabelOf(s);
             int kw = Math.Max(U(12), TW(keyText, 1) + U(5));
             var kb = new Rectangle(r.X + U(3), r.Y + U(3), kw, U(12));
             Rect(kb, picked ? Gold : Color.Black * 0.6f);
@@ -420,16 +432,16 @@ sealed partial class Hud
             TextR($"{s.Alive}", r.Right - U(4), r.Y + U(3), on ? Color.White : Style.Text * 0.75f);
             var (oi, oc) = OrderMark(s);
             kit.Icon(oi, r.X + U(4), r.Y + U(20), on ? oc : Dim, 1);
-            string shortName = s.Name.ToUpperInvariant().Split(' ').Last();
-            Text(kit.Fit(shortName, r.Width - U(19)), r.X + U(15), r.Y + U(21), on ? Style.Text : Style.Text * 0.6f, 1);
+            Text(FitLabel(shortNameOf(s), r.Width - U(19)), r.X + U(15), r.Y + U(21), on ? Style.Text : Style.Text * 0.6f, 1);
             kit.Gauge(new Rectangle(r.X + U(3), r.Bottom - U(7), r.Width - U(6), U(4)), Math.Clamp(s.Alive / (float)Math.Max(1, s.StartCount), 0f, 1f), on ? coHd.Ui : Dim);
         }
         string who = all ? "ORDERS GO TO ALL" : "ORDERS GO TO " + ListenWord() + "  (PRESS 0 FOR ALL)";
-        int ww = TW(who, 1) + U(12), wx = Math.Min(armChips[0].R.Right, W - U(10)) - ww, wy = armChips[0].R.Y - U(19);
-        var wp = new Rectangle(wx, wy, ww, U(13));
+        int wh = Math.Max(U(13), (int)(TextUi * 11f) + U(6)); // essential writing, at the size you asked for
+        int ww = TWE(who) + U(12), wx = Math.Min(armChips[0].R.Right, W - U(10)) - ww, wy = armChips[0].R.Y - wh - U(6);
+        var wp = new Rectangle(wx, wy, ww, wh);
         Rect(wp, new Color(12, 14, 20) * 0.74f);
         Frame(wp, (all ? Color.White * 0.18f : Gold * 0.55f), U(1));
-        TextR(who, wp.Right - U(6), wy + U(3), all ? Style.Text * 0.85f : Gold, 1);
+        TextER(who, wp.Right - U(6), (int)MathF.Round(TextMid(wy, wh)), all ? Style.Text * 0.85f : Gold);
     }
 
     /// The order you just gave, over the arms, fading: you hear the horn and read the word.
@@ -440,7 +452,7 @@ sealed partial class Hud
         if (age is < 0 or > 2.6f) return;
         float a = Math.Clamp((2.6f - age) / 0.6f, 0, 1);
         int y = (armChips.Count > 0 ? armChips[0].R.Y : H - U(20)) - U(44);
-        string s = kit.Fit(CombatPrompt, U(460), 2);
+        string s = Fit(CombatPrompt, U(460), 2);
         int tw = TW(s, 2), o = Math.Max(1, U(1)), x = W - U(14) - tw;
         Rect(new Rectangle(x - U(8), y - U(3), tw + U(16), U(20)), new Color(10, 12, 18) * (0.62f * a));
         Text(s, x + o, y + o, Color.Black * (0.85f * a), 2);
@@ -562,12 +574,22 @@ sealed partial class Hud
         }
     }
 
+    string HintLine() => $"{Ctl.Name(Act.CommandView)} OVERHEAD   {Ctl.Name(Act.FieldCommand)} COMMAND MODE   {Ctl.Name(Act.OrderWheel)} ORDER RING   {Ctl.Name(Act.Help)} KEYS";
+
+    /// The key strip's plate at the top right while the hints show, else empty (the barks keep clear of it).
+    Rectangle HintStrip()
+    {
+        if (Settings.Current.HideControlHints || B.Time > HintsFor) return Rectangle.Empty;
+        int w = TW(HintLine(), 1);
+        return new Rectangle(W - U(16) - w, U(5), w + U(12), U(16));
+    }
+
     void FightHints()
     {
-        if (B.Time > HintsFor) return;
-        string s = $"{Ctl.Name(Act.CommandView)} COMMAND   {Ctl.Name(Act.OrderWheel)} ORDERS   {Ctl.Name(Act.Help)} KEYS";
-        Rect(new Rectangle(W - U(16) - TW(s, 1), U(5), TW(s, 1) + U(12), U(16)), Color.Black * 0.5f); // a plate: the sky is pale
-        Text(s, W - U(10) - TW(s, 1), U(10), Color.White, 1);
+        var strip = HintStrip();
+        if (strip.IsEmpty) return;
+        Rect(strip, Color.Black * 0.5f); // a plate: the sky is pale
+        Text(HintLine(), strip.X + U(6), U(10), Color.White, 1);
     }
 
     /// The order ring (hold its key in the fight view; time slows): eight pictures round the reticle, the one the mouse
@@ -582,9 +604,9 @@ sealed partial class Hud
             float a = -MathHelper.PiOver2 + i * MathHelper.TwoPi / order.Length;
             bool on = i == WheelSector;
             var at = c + new Vector2(MathF.Cos(a) * 1.25f, MathF.Sin(a)) * U(on ? 118 : 110);
-            int tw = U(on ? 66 : 58), ts = U(on ? 50 : 44);
-            var r = new Rectangle((int)at.X - tw / 2, (int)at.Y - ts / 2, tw, ts);
             var info = Info[order[i]];
+            int tw = Math.Max(U(on ? 66 : 58), TW(info.Short, 1) + U(on ? 14 : 10)), ts = U(on ? 50 : 44); // wide enough for its word
+            var r = new Rectangle((int)at.X - tw / 2, (int)at.Y - ts / 2, tw, ts);
             Rect(new Rectangle(r.X + U(2), r.Y + U(3), r.Width, r.Height), Color.Black * 0.45f);
             kit.VGrad(r, on ? new Color(104, 84, 36) : new Color(38, 40, 46), on ? new Color(54, 44, 20) : Kit.IronDark, 1);
             Frame(r, on ? Gold : Color.White * 0.22f, U(on ? 2 : 1));
@@ -646,22 +668,22 @@ sealed partial class Hud
             float a = -MathHelper.PiOver2 + i * MathHelper.TwoPi / ring.Length;
             bool on = i == WheelSector;
             var at = c + new Vector2(MathF.Cos(a) * 1.3f, MathF.Sin(a)) * U(on ? 122 : 114);
-            int tw = U(on ? 82 : 74), ts = U(on ? 58 : 52);
+            int tw = Math.Max(U(on ? 82 : 74), Math.Max(TW(name, 1), TW(sub, 1)) + U(on ? 12 : 10)), ts = U(on ? 58 : 52); // wide enough for both its lines
             var r = new Rectangle((int)at.X - tw / 2, (int)at.Y - ts / 2, tw, ts);
             var lit = ready ? (on ? Gold : Style.Aura) : Dim * 0.55f;
             Rect(new Rectangle(r.X + U(2), r.Y + U(3), r.Width, r.Height), Color.Black * (ready ? 0.45f : 0.25f));
             kit.VGrad(r, on && ready ? new Color(104, 84, 36) : ready ? new Color(40, 42, 48) : new Color(22, 24, 28) * 0.82f, on && ready ? new Color(54, 44, 20) : ready ? Kit.IronDark : new Color(14, 15, 18) * 0.82f, 1);
             Frame(r, on ? (ready ? Gold : Dim * 0.6f) : Color.White * (ready ? 0.26f : 0.1f), U(on ? 2 : 1));
             kit.Icon(icon, r.Center.X - U(10), r.Y + U(5), lit, 3);
-            TextC(kit.Fit(name, r.Width - U(6)), r.Center.X, r.Bottom - U(22), ready ? (on ? Gold : Color.White) : Dim * 0.62f, 1);
-            TextC(kit.Fit(sub, r.Width - U(6)), r.Center.X, r.Bottom - U(12), ready ? Style.Text * 0.8f : Dim * 0.5f, 1);
+            TextC(Fit(name, r.Width - U(6)), r.Center.X, r.Bottom - U(22), ready ? (on ? Gold : Color.White) : Dim * 0.62f, 1);
+            TextC(Fit(sub, r.Width - U(6)), r.Center.X, r.Bottom - U(12), ready ? Style.Text * 0.8f : Dim * 0.5f, 1);
         }
         var mid = new Rectangle((int)c.X - U(74), (int)c.Y - U(30), U(148), U(44));
         Rect(mid, Color.Black * 0.6f);
         if (WheelSector >= 0 && WheelSector < ring.Length)
         {
             var (name, _, sub, ready, key) = CapSlot(ring[WheelSector]);
-            Shadowed(kit.Fit(name, U(144), 2), c.X, c.Y - U(24), ready ? Gold : Dim, 2, 1);
+            Shadowed(Fit(name, U(144), 2), c.X, c.Y - U(24), ready ? Gold : Dim, 2, 1);
             Shadowed(ready ? $"KEY {Ctl.Name(key)}" : sub, c.X, c.Y - U(2), Style.Text, 1, 1);
         }
         else

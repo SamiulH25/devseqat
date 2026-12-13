@@ -21,6 +21,7 @@ sealed partial class Hud
     {
         if (Deploying || !B.Player.Active || WheelOpen || CapWheelOpen) { return; }
         if (!perspectiveShown) { perspectiveShown = true; perspectiveAt = Ironfield.Ui.Now; perspectiveWhy = ""; }
+        if (Settings.Current.HideControlHints && perspectiveWhy == "") return; // only a refusal says anything with the hints off
         float age = Ironfield.Ui.Now - perspectiveAt, glow = Math.Clamp((4.5f - age) / 0.8f, 0, 1);
         if (age > 5) return; // said once; it comes back when you change the view
         string key = Ctl.First(Act.CameraView);

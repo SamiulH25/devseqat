@@ -245,6 +245,7 @@ public sealed partial class Campaign
             bool done = QuestDone(c) ?? c.Kind switch
             {
                 "hunt" or "clear" => defeated,
+                "find" => PartyById(c.Target) is { Down: false } sought && Vector2.Distance(Player.Pos, sought.Pos) < PlayerSight * 0.6f,
                 "defend" => (c.Progress += Vector2.Distance(Player.Pos, S.Settlements[c.Target].Pos) < 8 * Map.Spread ? 1 : 0) >= 24,
                 "scout" => Vector2.Distance(Player.Pos, S.Settlements[c.Target].Pos) < 15 * Map.Spread,
                 "take" => S.Settlements[c.Target].Faction == c.Faction,
@@ -268,14 +269,13 @@ public sealed partial class Campaign
                     AudioEngine.Current?.Play(Cue.ScrollUnroll, 0.8f);
                 }
             }
-            else if (S.Hours > c.Deadline && !Untimed(c) || (c.Kind is "hunt" or "clear" && PartyById(c.Target) is null or { Down: true } && !defeated) || QuestLost(c))
+            else if (S.Hours > c.Deadline && !Untimed(c) || (c.Kind is "hunt" or "clear" or "find" && PartyById(c.Target) is null or { Down: true } && !defeated) || QuestLost(c))
             {
                 Captain.Renown = MathF.Max(0, Captain.Renown - 5);
                 S.Contracts.Remove(c);
                 if (CharacterById(c.Giver) is Character giver) Remember(giver, Me, "you failed me", -8);
                 Log($"Contract failed: {c.Text}");
                 RecordQuest(c, false);
-                OrderContractLost(c);
             }
         }
     }

@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=dist; APPDIR=$OUT/Ironfield.AppDir
 rm -rf "$APPDIR"; mkdir -p "$APPDIR/usr/bin" "$OUT"
-dotnet publish -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=false -o "$APPDIR/usr/bin"
+dotnet publish -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=false -p:PublishReadyToRun=true -o "$APPDIR/usr/bin"
 cat > "$APPDIR/AppRun" <<'R'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -39,5 +39,6 @@ chmod -R a+rX "$APPDIR" # every user can read it, and run what its owner can
 TOOL=${APPIMAGETOOL:-$(command -v appimagetool || true)}
 [ -n "$TOOL" ] || { [ -x "$OUT/appimagetool-x86_64.AppImage" ] && TOOL=$OUT/appimagetool-x86_64.AppImage; }
 if [ -z "${TOOL:-}" ]; then echo "AppDir ready at $APPDIR; appimagetool not found, so no AppImage was packed."; exit 0; fi
-ARCH=x86_64 "$TOOL" --no-appstream "$APPDIR" "$OUT/Ironfield-x86_64.AppImage"
+ARCH=x86_64 "$TOOL" --no-appstream "$APPDIR" "$OUT/Ironfield-x86_64.AppImage.tmp"
+mv -f "$OUT/Ironfield-x86_64.AppImage.tmp" "$OUT/Ironfield-x86_64.AppImage"
 ls -lh "$OUT/Ironfield-x86_64.AppImage"

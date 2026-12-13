@@ -1071,15 +1071,15 @@ public static partial class SelfTest
     static void UpgradeTreeVisibility()
     {
         var c = Campaign.New(19);
-        var town = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && s.Faction == 1); // a Vespran town: Brevon's common lines stop short of elite
+        var town = c.S.Settlements.First(s => s.Kind == SettlementKind.Town && s.Faction == Factions.IndexOf("League of Brinemere")); // a Brinemere town: the redesigned peoples' lines stop short of elite
         c.Captain.Contract = town.Faction;
-        var ig = c.NewCompany("zweihanders", "infantry", 6, 1000, town);
+        var ig = c.NewCompany("patrician_guard", "infantry", 6, 1000, town);
         c.Player.Companies.Add(ig);
-        var tree = c.UpgradeGraph(c.Player, ig, "zweihanders");
-        Check(tree.ContainsKey("blademasters"), "upgrade screen shows unlocked elite lines");
+        var tree = c.UpgradeGraph(c.Player, ig, "patrician_guard");
+        Check(tree.ContainsKey("senate_guard"), "upgrade screen shows unlocked elite lines");
         Check(!tree.ContainsKey("sworn_brothers"), "upgrade screen hides knight order lines when unsworn");
         c.Captain.Contract = -1;
-        Check(!c.UpgradeGraph(c.Player, ig, "zweihanders").ContainsKey("blademasters"), "upgrade screen hides elite lines without a realm barracks");
+        Check(!c.UpgradeGraph(c.Player, ig, "patrician_guard").ContainsKey("senate_guard"), "upgrade screen hides elite lines without a realm barracks");
     }
 
     /// Brevon's redesigned tree (docs/pre-demo/TROOP_DESIGN.md): common lines stop at III but the sergeants' IV, regional
@@ -1092,6 +1092,65 @@ public static partial class SelfTest
         var knight = Troops.Get(Factions.NobleHorse(culture));
         int top = Troops.Get(Campaign.UpNobleLine(knight.Id, Troops.MaxTier)).Tier;
         Check(knight.Tier == 3 && top == 5, $"{culture}: the noble line runs III to V (got {knight.Tier} to {top})");
+    }
+
+    /// Skar (docs/pre-demo/TROOP_DESIGN.md): no bows of its own, great axes to tier IV, the Holtmen stop at III, and the
+    /// boar and bear riders are the noble line, III to V.
+    static void SkarClimbs(string culture, List<UnitType> open)
+    {
+        var common = open.Where(t => !t.Noble && t.Order == "" && t.Class != UnitClass.Caster).ToList();
+        Check(common.All(t => t.Class != UnitClass.Archer), $"{culture}: no archers of their own");
+        Check(common.Max(t => t.Tier) == 4, $"{culture}: the great axes stop at IV");
+        Check(common.Where(t => t.Culture == "northern_taiga").All(t => t.Tier <= 3), $"{culture}: the Holtmen stop at III");
+        var rider = Troops.Get(Factions.NobleHorse(culture));
+        int top = Troops.Get(Campaign.UpNobleLine(rider.Id, Troops.MaxTier)).Tier;
+        Check(rider.Tier == 3 && top == 5, $"{culture}: the noble line runs III to V (got {rider.Tier} to {top})");
+    }
+
+    /// The Eyries (docs/pre-demo/TROOP_DESIGN.md): every troop of their own rides, only the bows reach tier IV, and the
+    /// noble line runs III to V.
+    static void EyriesClimb(string culture, List<UnitType> open)
+    {
+        var common = open.Where(t => t.Culture == "steppe" && !t.Noble && t.Order == "" && t.Class != UnitClass.Caster).ToList();
+        Check(common.All(t => t.Mount != null), $"{culture}: every Eyrie troop rides");
+        Check(common.Max(t => t.Tier) == 4 && common.Where(t => t.Tier == 4).All(t => t.Ammo > 0), $"{culture}: only the bows reach IV");
+        var rider = Troops.Get(Factions.NobleHorse(culture));
+        int top = Troops.Get(Campaign.UpNobleLine(rider.Id, Troops.MaxTier)).Tier;
+        Check(rider.Tier == 3 && top == 5, $"{culture}: the noble line runs III to V (got {rider.Tier} to {top})");
+    }
+
+    /// Vespra (TROOP_DESIGN.md): only the greatsword line reaches IV; the noble Black Flame foot run III to V.
+    static void VespraClimbs(string culture, List<UnitType> open)
+    {
+        var common = open.Where(t => t.Culture == "crimson" && !t.Noble && t.Order == "").ToList();
+        Check(common.Single(t => t.Tier == 4).Id == "rose_blades" && common.All(t => t.Tier <= 4), $"{culture}: only the two-hander line reaches IV");
+        Check(Troops.Tree(Factions.NobleFoot(culture)).Select(t => t.Tier).SequenceEqual(new[] { 3, 4, 5 }), $"{culture}: the Hollow line runs III to V");
+    }
+
+    static void BrinemereClimbs(string culture, List<UnitType> open)
+    {
+        // paid companies stop at III but for the crossbows; the reed wardens are the Fenmen's III
+        var paid = open.Where(t => t.Culture is "league" or "league_fen" && !t.Noble && t.Order == "" && t.Class != UnitClass.Caster).ToList();
+        Check(paid.All(t => t.Tier <= 3 || t.Id == "pavisiers"), $"{culture}: only the pavise crossbows reach IV");
+        Check(Troops.Tree(Factions.NobleFoot(culture)).Where(t => t.Order == "").Select(t => t.Tier).SequenceEqual(new[] { 3, 4, 5 }), $"{culture}: the house line runs III to V");
+    }
+
+    static void TarnClimbs(string culture, List<UnitType> open)
+    {
+        var own = open.Where(t => t.Culture is "order" or "order_warden" && t.Class != UnitClass.Caster && t.Order == "").ToList();
+        Check(own.Where(t => !t.Noble && t.Tier > 3).All(t => t.Id == "chapter_pikes") && own.Where(t => t.Culture == "order_warden").All(t => t.Tier <= 3), $"{culture}: only the Great Wardens reach IV");
+        Check(Troops.Tree(Factions.NobleFoot(culture)).Where(t => t.Culture == "order" && t.Order == "").Select(t => t.Tier).SequenceEqual(new[] { 3, 4, 5 }), $"{culture}: the Slayers run III to V");
+        Check(Factions.Get(6).Peaceable && Factions.Get(6).Hunts == "monsters", "Tarn hunts monsters and declares no war");
+    }
+
+    static void QadirClimbs(string culture, List<UnitType> open)
+    {
+        var common = open.Where(t => t.Culture == "southern" && !t.Noble && t.Order == "").ToList();
+        foreach (string role in new[] { "infantry", "archers", "horse" })
+            Check(common.Where(t => Rules.TroopRole(t.Id) == role && t.Id != "fire_tower").Max(t => t.Tier) == 3, $"{culture}: {role} peak at III");
+        Check(common.Single(t => t.Tier == 4).Id == "naffatun" && common.Where(t => t.Tier > 4).All(t => t.Id == "fire_tower"), $"{culture}: only fire throwers reach IV before the tower");
+        var line = Troops.Tree(Factions.NobleFoot(culture)).ToList();
+        Check(line.Select(t => t.Tier).SequenceEqual(new[] { 3, 4, 5 }) && line.All(t => t.Noble && t.Mount == null && Weapons.Of(t.Look.Weapon).Has("powder") && !open.Contains(t)), $"{culture}: a separate noble powder line, III to V");
     }
 
     static void Cultures()
@@ -1114,12 +1173,17 @@ public static partial class SelfTest
             var topAll = seen.Select(Troops.Get).Where(t => t.Tier == Troops.MaxTier).ToList();
             bool main = Factions.All.Any(f => f.Culture == cul.Id);
             Console.WriteLine($"culture {cul.Id}: {seen.Count} troops open from {cul.Root}, tier VI: {string.Join(", ", topOwn.Select(t => t.Id))}");
-            // A subculture's own troops stop at V (they are specialists); Skar fields no tier VI bows (barbarians, not archers).
+            // A subculture's own troops stop at V (they are specialists). Brevon, Skar and the Eyries have their own shapes.
+            if (Factions.PeopleOf(cul.Id) == "crimson") { VespraClimbs(cul.Id, seen.Select(Troops.Get).ToList()); continue; }
             if (Factions.PeopleOf(cul.Id) == "azure") { BrevonClimbs(cul.Id, seen.Select(Troops.Get).ToList()); continue; }
+            if (Factions.PeopleOf(cul.Id) == "northern") { SkarClimbs(cul.Id, seen.Select(Troops.Get).ToList()); continue; }
+            if (Factions.PeopleOf(cul.Id) == "steppe") { EyriesClimb(cul.Id, seen.Select(Troops.Get).ToList()); continue; }
+            if (Factions.PeopleOf(cul.Id) == "southern") { QadirClimbs(cul.Id, seen.Select(Troops.Get).ToList()); continue; }
+            if (Factions.PeopleOf(cul.Id) == "order") { TarnClimbs(cul.Id, seen.Select(Troops.Get).ToList()); continue; }
+            if (Factions.PeopleOf(cul.Id) == "league") { BrinemereClimbs(cul.Id, seen.Select(Troops.Get).ToList()); continue; }
             if (main) Check(topOwn.Count >= 3, $"{cul.Id} men can climb from {cul.Root} to tier VI lines of their own");
             foreach (var role in new[] { "infantry", "archers", "horse" })
-                if (!(role == "archers" && Factions.PeopleOf(cul.Id) == "northern"))
-                    Check((main ? topOwn : topAll).Any(t => Rules.TroopRole(t.Id) == role), $"{cul.Id} has a tier VI {role} line");
+                Check((main ? topOwn : topAll).Any(t => Rules.TroopRole(t.Id) == role), $"{cul.Id} has a tier VI {role} line");
         }
         // A realm's own people: its culture, or on the drawn map one of its subcultures (whose kin is the realm's; WM5).
         static bool OwnPeople(int f, string culture) => Factions.PeopleOf(culture) == Factions.CultureOf(f);
@@ -1152,16 +1216,16 @@ public static partial class SelfTest
         Check(OwnPeople(0, az.Culture) && sh.Ready > 0, $"an azure company of ready shieldmen ({az.Culture})");
         Check(c.Promotable(c.Player, az, sh, "greatswords", 1, 1000, out _, out string why) == 0 && (why.Contains("NOT ON THIS LINE") || why.Contains("CANNOT TRAIN")), "azure men cannot train as crimson greatswords: " + why);
         Check(c.Promotable(c.Player, az, sh, "men_at_arms", 1, 1000, out _, out _) == 1, "but can as azure men-at-arms");
-        // Elite lines: Vespran zweihanders -> blademasters (tier V) needs a Vespran barracks in your realm.
-        var vespra = c.S.Settlements.First(t => t.Kind == SettlementKind.Town && t.Faction == 1);
-        c.Player.Pos = vespra.Pos;
-        c.Captain.Contract = 1;
-        var ig = c.NewCompany("zweihanders", "infantry", 6, 1000, vespra);
+        // Elite lines: patrician guard -> senate guard (tier V) needs a Brinemere barracks in your realm.
+        int league = Factions.IndexOf("League of Brinemere");
+        var canal = c.S.Settlements.First(t => t.Kind == SettlementKind.Town && t.Faction == league);
+        c.Player.Pos = canal.Pos;
+        c.Captain.Contract = league;
+        var ig = c.NewCompany("patrician_guard", "infantry", 6, 1000, canal);
         c.Player.Companies.Add(ig);
-        Check(!c.CanEnterLine(c.Player, ig, "zweihanders", "sword_brethren", out why) && why.Contains("NOBLE"), "greatswords cannot be drilled into noble sword brethren: " + why);
-        Check(c.Promotable(c.Player, ig, ig.Stack("zweihanders"), "blademasters", 1, 5000, out _, out why) == 1, "a captain sworn to Vespra may train blademasters: " + why);
+        Check(c.Promotable(c.Player, ig, ig.Stack("patrician_guard"), "senate_guard", 1, 5000, out _, out why) == 1, "a captain sworn to Brinemere may train senate guard: " + why);
         c.Captain.Contract = -1;
-        Check(c.Promotable(c.Player, ig, ig.Stack("zweihanders"), "blademasters", 1, 5000, out _, out why) == 0 && why.Contains("BARRACKS"), "a free captain may not: " + why);
+        Check(c.Promotable(c.Player, ig, ig.Stack("patrician_guard"), "senate_guard", 1, 5000, out _, out why) == 0 && why.Contains("BARRACKS"), "a free captain may not: " + why);
         // Each realm's lords field their own culture's troops.
         var w = Campaign.New(84);
         w.Player.Cooldown = 1e6f;
@@ -1171,8 +1235,9 @@ public static partial class SelfTest
             // Lords seated in the realm's own lands: one seated in a conquered town raises that town's people (4.2).
             var homeLords = w.S.Parties.Where(p => p.Kind == PartyKind.Lord && p.Faction == f && p.HomeId >= 0 && w.SettlementById(p.HomeId) is { } h && OwnPeople(f, h.Culture)).ToList();
             var stacks = homeLords.SelectMany(p => p.Companies).SelectMany(k => k.Stacks).Where(st => st.Type.Culture != Factions.Common).ToList();
-            // Its own culture's troops or its kin's (the realms of docs/archive/WORLD.md W3 borrow two of their four lines).
-            int own = stacks.Where(st => Factions.Open(Factions.CultureOf(f), st.Type.Culture) || OwnPeople(f, st.Type.Culture)).Sum(st => st.Men), all = stacks.Sum(st => st.Men);
+            // Its own culture's troops, its kin's, or ones it is allowed to hire (the realms of docs/archive/WORLD.md W3 borrow two of their four lines).
+            var hires = Factions.Culture(Factions.CultureOf(f))?.Hires ?? Array.Empty<string>(); // bought in (Skar's crossbows)
+            int own = stacks.Where(st => Factions.Open(Factions.CultureOf(f), st.Type.Culture) || OwnPeople(f, st.Type.Culture) || hires.Contains(st.Troop)).Sum(st => st.Men), all = stacks.Sum(st => st.Men);
             Console.WriteLine($"realm {f} ({Factions.CultureOf(f)}): {own}/{all} of its lords' cultured men are its own or its kin's");
             Console.WriteLine("  " + string.Join(", ", homeLords.SelectMany(p => p.Companies).SelectMany(k => k.Stacks).GroupBy(st => st.Troop).Select(g => $"{g.Key}:{g.Sum(st => st.Men)}")));
             Check(all > 0 && own >= all * 0.85f, $"realm {f}'s army is recognisably {Factions.CultureOf(f)}");
@@ -2182,12 +2247,12 @@ public static partial class SelfTest
     static void NobleBirth()
     {
         Check(!Troops.Validate().Any(), "troops.json validates with stock");
-        Check(Troops.All.Count(t => t.Noble) >= 60, "the noble troops are marked");
+        Check(Troops.All.Count(t => t.Noble) >= 36, "the noble troops are marked");
         var c = Campaign.New(95);
         var co = c.Player.Companies.First();
         Check(c.CanEnterLine(c.Player, co, "brevon_fyrd", "crown_squires", out _), "levies still become (common) crown squires");
-        Check(!c.CanEnterLine(c.Player, co, "brevon_lancers", "knights", out string why) && why.Contains("NOBLE"), "lancers cannot drill into knights");
-        Check(!c.CanEnterLine(c.Player, co, "zweihanders", "sword_brethren", out _), "greatswords cannot drill into sword brethren");
+        Check(!c.CanEnterLine(c.Player, co, "brevon_lancers", "banner_knights", out string why) && why.Contains("NOBLE"), "sergeants cannot drill into knights");
+        Check(!c.CanEnterLine(c.Player, co, "greatswords", "hollow_squires", out _), "greatswords cannot drill into the Hollow line");
         Check(c.CanEnterLine(c.Player, co, "brevon_fyrd", "manor_foot", out _), "levies still become shieldmen");
         Check(c.CanEnterLine(c.Player, co, "banner_knights", "paladin_knights", out _), "a noble troop trains up the noble line");
         // Everything XP can reach from the commoner roots without crossing the gate is common.
@@ -2217,8 +2282,8 @@ public static partial class SelfTest
         for (int h = 0; h < 40 * 24; h++) { c.Tick(1); c.Encounter = null; c.Arrived = null; c.Report = null; c.Beat = null; if (c.S.Event != null) c.Choose(c.EventOf0()); }
         Check(castle.Nobles > 0 && castle.Nobles <= c.NobleCap(castle), $"the pool refills to its cap ({castle.Nobles})");
         float Saddle(string a, string b) => Rules.PromoteCost(a, b, false) - Rules.PromoteCost(a, b, true);
-        Check(Saddle("steppe_herdsmen", "herd_riders") < Saddle("clansmen", "fell_riders"), "the steppe horses its men cheaper");
-        Check(Troops.Get(Factions.Root("steppe_horde")).Mount == null && Troops.Get(Factions.NobleHorse("steppe_horde")).Ammo > 0, "free banners raise foot; steppe noble youths ride with bows");
+        Check(Saddle("salt_watch", "herd_riders") > 0 && Saddle("steppe_herdsmen", "herd_riders") == 0, "a man on foot pays for his horse; an Eyrie recruit already has one");
+        Check(Troops.Get(Factions.Root("steppe_horde")).Mount != null && Troops.Get(Factions.NobleHorse("steppe_horde")).Ammo > 0, "the free banners ride from their first day; their noble youths carry bows");
         c.Captain.Renown = 10;
         Check(c.CannotRecruitNobles(castle) is string lowRenown && lowRenown.Contains("RENOWN"), "a house wants renown");
         c.Captain.Renown = 160;

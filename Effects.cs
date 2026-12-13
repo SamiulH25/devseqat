@@ -34,6 +34,13 @@ public sealed class EffectDef
     public float Fury, Testudo, Headsman, Whirl, Gallop, Holdfast;
     /// Mist, smoke or a ward over him: the chance an arrow or bolt loses him and misses.
     public float Veil;
+    /// The knight orders' powers. Scorch: a melee wound keeps burning, this many hit points a second. VsDead: harder
+    /// against the undead. Slayer: harder against monsters, and none of their fear. Howl: morale each man of a company
+    /// loses when theirs first strikes it. Range: bows reach this much further. Mark: a company they shoot is marked for
+    /// every archer. Steady: he does not break.
+    public float Scorch, VsDead, Slayer, Howl, Range, Mark, Steady;
+    /// An aura that falls on the other side; and one that counts once on a company however many men bear it.
+    public bool Foes, Once;
     /// > 0: an aura of this radius (m) round its bearer, on the companies of his side whose centre is inside it.
     public float Radius;
     /// Works in full whatever its place among a troop's passives and whatever the tier (the Oriflamme, a third at tier V).
@@ -51,6 +58,7 @@ public struct Mods
 {
     public float Damage, Block, BlockStill, Armour, ArrowArmour, Speed, Footing, Tire, Shock, ShockDealt, MoralePerSec, Spread, Reload, Brace, Charge;
     public float Fury, Testudo, Headsman, Whirl, Gallop, Holdfast, Veil;
+    public float Scorch, VsDead, Slayer, Howl, Range, Mark, Steady;
 
     public void Add(EffectDef e, float k = 1)
     {
@@ -58,6 +66,7 @@ public struct Mods
         Speed += e.Speed * k; Footing += e.Footing * k; Tire += e.Tire * k; Shock += e.Shock * k; ShockDealt += e.ShockDealt * k;
         MoralePerSec += e.MoralePerSec * k; Spread += e.Spread * k; Reload += e.Reload * k; Brace += e.Brace * k; Charge += e.Charge * k;
         Fury += e.Fury * k; Testudo += e.Testudo * k; Headsman += e.Headsman * k; Whirl += e.Whirl * k; Gallop += e.Gallop * k; Holdfast += e.Holdfast * k; Veil += e.Veil * k;
+        Scorch += e.Scorch * k; VsDead += e.VsDead * k; Slayer += e.Slayer * k; Howl += e.Howl * k; Range += e.Range * k; Mark += e.Mark * k; Steady += e.Steady * k;
     }
 
     public static Mods operator +(Mods a, Mods b) => new()
@@ -68,6 +77,8 @@ public struct Mods
         Spread = a.Spread + b.Spread, Reload = a.Reload + b.Reload, Brace = a.Brace + b.Brace, Charge = a.Charge + b.Charge,
         Fury = a.Fury + b.Fury, Testudo = a.Testudo + b.Testudo, Headsman = a.Headsman + b.Headsman, Whirl = a.Whirl + b.Whirl,
         Gallop = a.Gallop + b.Gallop, Holdfast = a.Holdfast + b.Holdfast, Veil = a.Veil + b.Veil,
+        Scorch = a.Scorch + b.Scorch, VsDead = a.VsDead + b.VsDead, Slayer = a.Slayer + b.Slayer, Howl = a.Howl + b.Howl, Range = a.Range + b.Range,
+        Mark = a.Mark + b.Mark, Steady = a.Steady + b.Steady,
     };
 }
 

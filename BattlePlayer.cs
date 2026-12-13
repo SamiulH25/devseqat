@@ -53,6 +53,9 @@ public partial class Battle
         else if (atkPress) { bufAct = BufferedAct.Attack; bufUntil = Time + InputBufferWindow; bufDir = inp.Dir; }
     }
 
+    /// True when the player's current aim lies within their mounted weapon's functional saddle arc (always true on foot).
+    public bool PlayerInMountedArc { get; private set; } = true;
+
     void UpdatePlayer(Unit p, float dt)
     {
         var inp = Madness(p, Input, dt);
@@ -72,6 +75,29 @@ public partial class Battle
         }
         if (Manned != null) { inp.Attack = false; p.Charging = false; p.Charge = 0; } // the attack key looses the engine, not a blow
         if (inp.Swap) SwapWeapon(p);
+
+        // Apply horse steering and mounted saddle-arc limits BEFORE bow/spear attacks run so the rider can never
+        // fire arrows or thrust spears outside their weapon's functional angle (no 360° spinning on horseback).
+        bool inArc = true;
+        bool inSpearArc = true;
+        if (p.Mounted)
+        {
+            float rate = TurnRate(p) * 1.2f * (1 + 0.25f * RidingEdge); // Riding (P3): a surer hand on the reins
+            float turned = inp.Steer * rate * dt;
+            p.Heading = MathHelper.WrapAngle(p.Heading + turned);
+            Reined += turned; // the camera turns with the reins only when coupled (BattleScreen.Controls)
+            // Delocked horse steering: only A/D reins turn the horse; free-looking with the mouse never swerves the mount.
+            if (!Commanding)
+            {
+                var (minArc, maxArc) = MountedArc(p);
+                float look = MathHelper.WrapAngle(p.Facing - p.Heading);
+                inArc = look >= minArc && look <= maxArc;
+                inSpearArc = !IsMountedSpear(p) || (look >= -MountSpearLeft && look <= MountSpearRight);
+                p.Facing = MathHelper.WrapAngle(p.Heading + Math.Clamp(look, minArc, maxArc));
+            }
+        }
+        PlayerInMountedArc = inArc;
+        bool spearBlocked = IsMountedSpear(p) && !p.Couched && !inArc;
 
         bool busy = p.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover or UnitAction.Stagger;
         BufferInput(inp, busy);
@@ -114,7 +140,7 @@ public partial class Battle
         }
 
         // CR2: Opposite-side combo cancel near the end of Recover (smooth chaining without spam-clicking).
-        if (p.Action == UnitAction.Recover && p.Type.Ammo == 0 && !p.Couched && p.ActionTimer <= p.Type.Recover * 0.22f
+        if (p.Action == UnitAction.Recover && p.Type.Ammo == 0 && !p.Couched && !spearBlocked && p.ActionTimer <= p.Type.Recover * 0.22f
             && (inp.Attack || (bufAct == BufferedAct.Attack && Time <= bufUntil)))
         {
             var nextDir = bufAct == BufferedAct.Attack && Time <= bufUntil ? bufDir : inp.Dir;
@@ -136,7 +162,7 @@ public partial class Battle
                 case BufferedAct.Bash: inp.Bash = true; break;
                 case BufferedAct.Dodge: inp.Dodge = true; if (inp.Move == Vector2.Zero) inp.Move = bufMove; break;
                 case BufferedAct.Block: inp.Block = true; inp.Dir = bufDir; break;
-                case BufferedAct.Attack: inp.Attack = true; inp.Dir = bufDir; break;
+                case BufferedAct.Attack: if (!spearBlocked) { inp.Attack = true; inp.Dir = bufDir; } break;
             }
             bufAct = BufferedAct.None;
         }
@@ -146,15 +172,20 @@ public partial class Battle
         busy = p.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover or UnitAction.Stagger;
         if (!busy)
         {
-            if (p.Couched && (inp.Block || inp.Attack)) { p.Couched = false; p.CouchSuppressed = true; } // block or thrust cleanly raises a couched lance
+            if (p.Couched && (inp.Block || (inp.Attack && inSpearArc))) { p.Couched = false; p.CouchSuppressed = true; } // block or in-arc thrust cleanly raises a couched lance
             if (inp.Block && p.Charging) { p.Charging = false; p.Charge = 0; } // feint: cancel the swing into a block
             if (inp.Block && p.Action != UnitAction.Block) p.BlockStart = Time;
             if (inp.Block) { p.Action = UnitAction.Block; p.GuardDir = SelfGuard ? guardDir : inp.Dir; }
             else if (p.Action == UnitAction.Block) p.Action = UnitAction.None;
-            if (p.Action == UnitAction.None && !p.Couched && p.Type.Ammo > 0) PlayerBow(p, inp, dt);
+            if (p.Action == UnitAction.None && !p.Couched && p.Type.Ammo > 0) PlayerBow(p, inp, dt, inArc);
             else if (p.Action == UnitAction.None && !p.Couched)
             {
-                if (inp.Attack)
+                if (spearBlocked)
+                {
+                    // Spear/lance work only functions inside its limited saddle arc: drop any held charge instead of thrusting behind.
+                    if (p.Charging) { p.Charge = MathF.Max(0, p.Charge - dt * 2.5f); if (!inp.Attack || p.Charge <= 0) { p.Charging = false; p.Charge = 0; } }
+                }
+                else if (inp.Attack)
                 {
                     if (!p.Charging) p.Swing = p.Type.ThrustOnly || IsLance(p) ? AttackDir.Thrust : inp.Dir; // direction locks in when the swing starts
                     p.Charging = true;
@@ -172,14 +203,6 @@ public partial class Battle
         if (p.Mounted)
         {
             var h = p.Horse!;
-            float rate = TurnRate(p) * 1.2f * (1 + 0.25f * RidingEdge); // Riding (P3): a surer hand on the reins
-            p.Heading += inp.Steer * rate * dt;
-            Reined += inp.Steer * rate * dt; // the camera turns with the reins (BattleScreen.Controls)
-            // Delocked horse steering: only A/D reins turn the horse; free-looking with the mouse never swerves the mount.
-            // The rider's upper-body facing still clamps within MountReach of the horse's head.
-            float look = MathHelper.WrapAngle(p.Facing - p.Heading);
-            float reach = p.Type.Ammo > 0 ? MountShotReach : MountReach; // a horse archer turns in the saddle to loose to the side and back
-            if (MathF.Abs(look) > reach) p.Facing = p.Heading + MathF.Sign(look) * reach;
             float target = inp.Throttle > 0 ? (inp.Sprint ? h.Gallop : h.Trot) : inp.Throttle < 0 ? -1.8f : 0;
             if (p.Action == UnitAction.Stagger) target = 0;
             if (Time < p.BoggedUntil) target = Math.Clamp(target, -1.8f, h.Trot * 0.4f); // caught in a company's press
@@ -247,8 +270,47 @@ public partial class Battle
     /// Only lances and polearms can be couched from horseback.
     public static bool CanCouch(Unit u) => u.Mounted && Look.GripOf(u.Type.Look.Weapon) is Grip.Lance or Grip.Pole;
 
-    /// How far a rider turns in the saddle before his horse turns with him, and the furthest he can face from its head (radians).
-    public const float MountTwist = 0.85f, MountReach = 1.65f, MountShotReach = 2.7f;
+    /// Mounted archery (bows, crossbows, thrown) and spear/lance work keep horse turning and mouse turning independent
+    /// and only function within a limited saddle arc so the rider cannot spin 360° on horseback.
+    public static bool IsMountedArchery(Unit u) => u.Mounted && u.Type.Ammo > 0;
+    public static bool IsMountedSpear(Unit u) => u.Mounted && (Look.GripOf(u.Type.Look.Weapon) is Grip.Lance or Grip.Pole || u.Type.ThrustOnly);
+    public static bool HasMountedArc(Unit u) => IsMountedArchery(u) || IsMountedSpear(u);
+
+    /// How far a rider turns in the saddle from the horse's nose (radians; left = negative, right = positive).
+    /// Bow: -110° left (bow-arm side) to +75° right; crossbow: ±75°; spear/lance: -50° left to +75° right; couched lance: ±22°.
+    public const float MountTwist = 0.85f, MountReach = 1.65f, MountShotReach = 1.92f;
+    public const float MountBowLeft = 1.92f, MountBowRight = 1.31f, MountCrossbowReach = 1.31f;
+    public const float MountSpearLeft = 0.87f, MountSpearRight = 1.31f, MountCouchReach = 0.38f;
+
+    /// Functional (minLeft, maxRight) yaw offset from `u.Heading` (radians) for the rider's active weapon.
+    public static (float Min, float Max) MountedArc(Unit u)
+    {
+        if (!u.Mounted) return (-MathF.PI, MathF.PI);
+        if (u.Type.Ammo > 0)
+            return Look.GripOf(u.Type.Look.Weapon) == Grip.Crossbow ? (-MountCrossbowReach, MountCrossbowReach) : (-MountBowLeft, MountBowRight);
+        if (u.Couched) return (-MountCouchReach, MountCouchReach);
+        if (IsMountedSpear(u)) return (-MountSpearLeft, MountSpearRight);
+        return (-MountReach, MountReach);
+    }
+
+    /// Physical first-person saddle look limits (radians from `u.Heading`): while couched, the rider can still glance across the spear arc.
+    public static (float Min, float Max) MountedLookArc(Unit u)
+    {
+        if (!u.Mounted) return (-MathF.PI, MathF.PI);
+        if (u.Type.Ammo > 0)
+            return Look.GripOf(u.Type.Look.Weapon) == Grip.Crossbow ? (-MountCrossbowReach, MountCrossbowReach) : (-MountBowLeft, MountBowRight);
+        if (IsMountedSpear(u)) return (-MountSpearLeft, MountSpearRight);
+        return (-MountReach, MountReach);
+    }
+
+    /// True when `aimYaw` lies within the rider's functional saddle arc for their current weapon.
+    public static bool InMountedArc(Unit u, float aimYaw)
+    {
+        if (!u.Mounted) return true;
+        var (min, max) = MountedArc(u);
+        float rel = MathHelper.WrapAngle(aimYaw - u.Heading);
+        return rel >= min && rel <= max;
+    }
 
     /// Heading the player's reins turned the horse since the screen last read it: the battle camera turns with it.
     public float Reined;

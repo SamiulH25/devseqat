@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Text;
@@ -40,12 +41,19 @@ sealed partial class MeshKit3D
         public required byte BeltVarGroup, ShldVarGroup;
         public required string ShieldKind;
         public required bool WeaponEdgeZ, OffHandForward;
+        /// His "helm" leaves his hair showing (a kit's band or mask strap).
+        public bool BareHead;
         public required float OffHandOffset, BladeReach;
         /// The kit worn over the look (Mesh3D.Kits.cs), empty for none.
         public string Kit = "";
+        public string HelmKit = "", ShieldKit = "";
         /// The kit's bare patches for the company's arms, and its other mixes of parts as they are made.
         public Vert[] ShieldArms = Array.Empty<Vert>();
         public float LanceBanner;
+        /// The company's banner on a pole from his back (a kit's standard): its size, 0 for none.
+        public float BackStandard;
+    /// How far up from the butt the lance banner is hoisted: under the point.
+    public float LanceTop;
         public bool BackShield;
         public LookMeshes?[]? Mixes;
         public LookMeshes Copy() => (LookMeshes)MemberwiseClone();
@@ -158,33 +166,42 @@ sealed partial class MeshKit3D
         return null;
     }
 
-    /// One IMSH pack's parts, added to the kit.
-    void ReadParts(string path, bool buildLods = true)
+    /// One IMSH pack's parts, added to the kit. `buildLods`: build progressive QEM LOD ladders (only unit kits use `ForLod`).
+    void ReadParts(string path, bool buildLods = true, List<Vert[]>? lodPending = null)
     {
         using var fs = File.OpenRead(path);
         // A big pack may be gzipped whole (town.bin): told by its first two bytes.
         bool zipped = fs.ReadByte() == 0x1f && fs.ReadByte() == 0x8b;
         fs.Position = 0;
-        using var br = new BinaryReader(zipped ? new BufferedStream(new GZipStream(fs, CompressionMode.Decompress), 1 << 16) : fs, Encoding.UTF8);
+        using Stream stream = zipped ? new BufferedStream(new GZipStream(fs, CompressionMode.Decompress), 1 << 16) : new BufferedStream(fs, 1 << 16);
+        using var br = new BinaryReader(stream, Encoding.UTF8);
         var magic = Encoding.ASCII.GetString(br.ReadBytes(4));
         if (magic != "IMSH") throw new InvalidDataException($"bad mesh pack magic: {magic}");
         uint ver = br.ReadUInt32();
         if (ver != 1) throw new InvalidDataException($"unsupported mesh pack version: {ver}");
         uint partCount = br.ReadUInt32();
+        byte[] vbuf = Array.Empty<byte>();
         for (int p = 0; p < partCount; p++)
         {
             ushort nlen = br.ReadUInt16();
             string name = Encoding.UTF8.GetString(br.ReadBytes(nlen));
             uint vcount = br.ReadUInt32();
+            int byteLen = checked((int)vcount * 36);
+            if (vbuf.Length < byteLen) vbuf = new byte[Math.Max(byteLen, vbuf.Length * 2)];
+            stream.ReadExactly(vbuf, 0, byteLen);
+            var span = vbuf.AsSpan(0, byteLen);
             var verts = new Vert[vcount];
-            for (int i = 0; i < vcount; i++)
+            for (int i = 0, o = 0; i < (int)vcount; i++, o += 36)
             {
-                float px = br.ReadSingle(), py = br.ReadSingle(), pz = br.ReadSingle();
-                float nx = br.ReadSingle(), ny = br.ReadSingle(), nz = br.ReadSingle();
-                float mat = br.ReadSingle();
-                int painted = (int)br.ReadSingle();
-                byte r = br.ReadByte(), g = br.ReadByte(), b = br.ReadByte();
-                _ = br.ReadByte();
+                float px = BinaryPrimitives.ReadSingleLittleEndian(span.Slice(o, 4));
+                float py = BinaryPrimitives.ReadSingleLittleEndian(span.Slice(o + 4, 4));
+                float pz = BinaryPrimitives.ReadSingleLittleEndian(span.Slice(o + 8, 4));
+                float nx = BinaryPrimitives.ReadSingleLittleEndian(span.Slice(o + 12, 4));
+                float ny = BinaryPrimitives.ReadSingleLittleEndian(span.Slice(o + 16, 4));
+                float nz = BinaryPrimitives.ReadSingleLittleEndian(span.Slice(o + 20, 4));
+                float mat = BinaryPrimitives.ReadSingleLittleEndian(span.Slice(o + 24, 4));
+                int painted = (int)BinaryPrimitives.ReadSingleLittleEndian(span.Slice(o + 28, 4));
+                byte r = span[o + 32], g = span[o + 33], b = span[o + 34];
                 var (pu, pv) = PaintedUv(painted);
                 verts[i] = new Vert(new Vector3(px, py, pz), new Vector3(nx, ny, nz), pu, pv, r, g, b, (byte)Math.Clamp((int)MathF.Round(mat), 0, 16)); // 16: a town's roof (CampStage)
             }
@@ -212,7 +229,10 @@ sealed partial class MeshKit3D
             Liveried(name, verts);
             Parts[name] = verts;
             if (buildLods && verts.Length >= 72 && !name.StartsWith("lod_", StringComparison.Ordinal))
-                lodLadders[verts] = BuildLodLadder(verts);
+            {
+                if (lodPending != null) lodPending.Add(verts);
+                else lodLadders[verts] = BuildLodLadder(verts);
+            }
         }
     }
 
@@ -227,23 +247,43 @@ sealed partial class MeshKit3D
     }
 
     /// Packs made in Blender and laid over the unit pack: missiles and thrown gear (war_assets.py), armour (kit.py).
-    internal void ReadExtra(string packPath, string file, bool buildLods = true)
+    internal void ReadExtra(string packPath, string file, bool buildLods = true, List<Vert[]>? lodPending = null)
     {
         string path = Path.Combine(Path.GetDirectoryName(packPath)!, file);
         if (!File.Exists(path)) path = Path.Combine(AppContext.BaseDirectory, "Data", "meshes", file);
-        if (File.Exists(path)) ReadParts(path, buildLods);
+        if (File.Exists(path)) ReadParts(path, buildLods, lodPending);
+    }
+
+    /// Load a standalone prop/scenery pack (camp, town, map props, field props) without unit extras or QEM LOD decimation.
+    public static MeshKit3D LoadPack(string path, params string[] extras)
+    {
+        var kit = new MeshKit3D();
+        kit.ReadParts(path, buildLods: false);
+        foreach (var extra in extras) kit.ReadExtra(path, extra, buildLods: false);
+        return kit;
     }
 
     public static MeshKit3D Load(string path)
     {
         var kit = new MeshKit3D();
-        kit.ReadParts(path);
-        kit.ReadExtra(path, "war.bin");
-        kit.ReadExtra(path, "kit.bin");
-        kit.ReadExtra(path, "monsters.bin");
-        kit.ReadExtra(path, "brevon.bin", buildLods: false); // a kit brings its own coarser builds
+        var lodPending = new List<Vert[]>(512);
+        kit.ReadParts(path, buildLods: true, lodPending);
+        kit.ReadExtra(path, "war.bin", buildLods: true, lodPending);
+        kit.ReadExtra(path, "kit.bin", buildLods: true, lodPending);
+        kit.ReadExtra(path, "monsters.bin", buildLods: true, lodPending);
+        kit.ReadExtra(path, "brevon.bin", buildLods: false);
+        kit.ReadExtra(path, "skar.bin", buildLods: false);
+        kit.ReadExtra(path, "eyrie.bin", buildLods: false);
+        kit.ReadExtra(path, "vespra.bin", buildLods: false);
+        kit.ReadExtra(path, "qadir.bin", buildLods: false);
+        kit.ReadExtra(path, "brine.bin", buildLods: false);
+        kit.ReadExtra(path, "tarn.bin", buildLods: false);
+        kit.ReadExtra(path, "crag.bin", buildLods: false);
+        kit.ReadExtra(path, "salt.bin", buildLods: false);
+        kit.ReadExtra(path, "mage.bin", buildLods: false);
+        kit.ReadExtra(path, "order.bin", buildLods: false);
         kit.FarKitLevels();
-        kit.ComposeWeapons(path);
+        kit.ComposeWeapons(path, lodPending);
         kit.Plume = kit.Get("plume"); kit.Cape = kit.Get("cape"); kit.Bow = kit.Get("weapon_bow");
         kit.Quiver = kit.Get("quiver"); kit.Arrow = kit.Get("weapon_arrow"); kit.Javelin = kit.Get("weapon_javelin");
         kit.Bolt = kit.Get("weapon_bolt"); kit.FirePot = kit.Get("weapon_firepot"); kit.Net = kit.Get("missile_net"); kit.Harpoon = kit.Get("weapon_harpoon");
@@ -301,7 +341,15 @@ sealed partial class MeshKit3D
         kit.OgreForearm = kit.Get("ogre_forearm"); if (kit.OgreForearm.Length == 0) kit.OgreForearm = kit.BruteArm;
         kit.OgreBody = kit.Get("ogre_body"); kit.OgreHead = kit.Get("ogre_head"); kit.OgreCleaver = kit.Get("ogre_cleaver");
         kit.LoadPeople();
-        kit.BuildPauldronSplits();
+        kit.BuildPauldronSplits(lodPending);
+        // Build progressive LOD ladders across cores (only for unique parts still live in kit.Parts).
+        var live = new HashSet<Vert[]>(kit.Parts.Values, ReferenceEqualityComparer.Instance);
+        var unique = new List<Vert[]>(lodPending.Count);
+        var seen = new HashSet<Vert[]>(ReferenceEqualityComparer.Instance);
+        foreach (var v in lodPending) if (live.Contains(v) && seen.Add(v)) unique.Add(v);
+        var built = new Vert[unique.Count][][];
+        Parallel.For(0, unique.Count, i => built[i] = BuildLodLadder(unique[i]));
+        for (int i = 0; i < unique.Count; i++) kit.lodLadders[unique[i]] = built[i];
         kit.LodFoot = kit.Get("lod_foot"); kit.LodHorse = kit.Get("lod_horse");
         kit.Stump = BuildStump(); kit.Parts["stump"] = kit.Stump;
         kit.BeltPoolLight = new[] { kit.Get("belt_leather"), kit.Get("belt_pouch"), kit.Get("belt_baldric") };
@@ -372,7 +420,7 @@ sealed partial class MeshKit3D
     /// Split outer left/right shoulder pads (pauldrons, lamellar/scale/mail guards) off torso-space `shld_*` meshes by
     /// connected triangle islands, baking them into shoulder-joint local space so they sit cleanly on the shoulder and
     /// articulate with each upper arm instead of clipping statically on the torso.
-    void BuildPauldronSplits()
+    void BuildPauldronSplits(List<Vert[]>? lodPending = null)
     {
         const float sx = 0.84f, sy = 0.96f, sz = 0.88f; // matches Puppet3D TorsoScaleX/Y/Z
         foreach (var name in Parts.Keys.Where(k => k.StartsWith("shld_", StringComparison.Ordinal) && !k.Contains("__")).ToList())
@@ -460,7 +508,11 @@ sealed partial class MeshKit3D
             void Register(string suffix, Vert[] arr)
             {
                 Parts[name + suffix] = arr;
-                if (arr.Length >= 72) lodLadders[arr] = BuildLodLadder(arr);
+                if (arr.Length >= 72)
+                {
+                    if (lodPending != null) lodPending.Add(arr);
+                    else lodLadders[arr] = BuildLodLadder(arr);
+                }
             }
 
             Register("__collar", collar.ToArray());
@@ -582,7 +634,7 @@ sealed partial class MeshKit3D
                 _ => 0.84f,
             },
         };
-        if (look.Kit.Length > 0) Wear(resolved, look.Kit);
+        Wear(resolved, look);
         lookCache.TryAdd(look, resolved);
         return resolved;
     }
@@ -785,6 +837,7 @@ sealed partial class MeshKit3D
         "lance" or "pennonlance" => "weapon_lance",
         "pike" => "weapon_pike",
         "jarid" => "weapon_jarid",
+        "gonne" => "kit_qadir_cadet_weapon_a_weapon",
         "firepot" => "weapon_firepot",
         "net" => "weapon_net",
         "harpoon" => "weapon_harpoon",

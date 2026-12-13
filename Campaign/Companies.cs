@@ -76,6 +76,13 @@ public sealed partial class Campaign
 
     public CompanyRecord NewCompany(string troop, string role, int men, float xp, Settlement? home = null)
     {
+        // Horse only stands with horse: riders asked for as some other kind of company (an all-mounted people's "bows" or
+        // "spears" line) make a horse company, of a horse company's size.
+        if (role != "horse" && Rules.TroopRole(troop) == "horse")
+        {
+            role = "horse";
+            men = Math.Min(men, Rules.CapOf(troop, role));
+        }
         var c = new CompanyRecord { Id = S.NextId++, Role = role, Name = Rules.CompanyName(rng, role), Banner = (int)rng.Pick(BannerCharges) };
         var s = c.Stack(troop);
         s.Men = men;

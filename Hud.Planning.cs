@@ -32,7 +32,7 @@ sealed partial class Hud
         if (!Deploying) return;
         Panel(planHeader, Gold);
         TextC("BATTLE PLANNING", W / 2f, planHeader.Y + U(7), Gold);
-        kit.Gilded(start, "START BATTLE", "ENTER", tone: Ok);
+        kit.Gilded(start, "START BATTLE", TipOwnsEnter ? "" : "ENTER", tone: Ok); // while a tip is up Enter answers it, and only it says so
         if (DeployLast is bool last)
         {
             // One pill, two halves: the layout in use lit, the other one click away.
@@ -64,6 +64,7 @@ sealed partial class Hud
             ("ENTER", "START"),
             ("WHEEL", "ZOOM"),
         };
+        if (TipOwnsEnter) keys.RemoveAll(k => k.Key == "ENTER"); // the tip has it
         int left = selectedCard.IsEmpty ? player.Right : Math.Max(player.Right, selectedCard.Right);
         int right = deck.IsEmpty ? W : deck.X;
         int room = right - left - U(16), gap = U(6);

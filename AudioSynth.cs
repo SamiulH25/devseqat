@@ -225,6 +225,7 @@ static partial class Synth
         Cue.LowHpPulse => LowHpPulse(r),
         Cue.LongbowLoose => LongbowLoose(r),
         Cue.CrossbowSnap => CrossbowSnap(r),
+            Cue.Gonne => Gonne(r),
         Cue.CrossbowSpan => CrossbowSpan(r),
         Cue.SlingCrack => SlingCrack(r),
         Cue.JavelinCast => JavelinCast(r),
@@ -688,6 +689,20 @@ static partial class Synth
             float t = T(i), env = MathF.Sin(MathF.PI * t / len), rise = k * (1 + 0.4f * t);
             b[i] = env * (0.18f * MathF.Sin(MathF.Tau * 440 * rise * t) + 0.12f * MathF.Sin(MathF.Tau * 660 * rise * t + 0.3f * MathF.Sin(t * 40))
                 + 0.08f * MathF.Sin(MathF.Tau * 990 * rise * t) + 0.05f * N(r));
+        }
+        return b;
+    }
+
+    static float[] Gonne(Random r)
+    {
+        var b = Buf(0.75f);
+        float low = 0, pitch = R(r, 74, 91);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), noise = N(r);
+            low += 0.1f * (noise - low);
+            b[i] = noise * MathF.Exp(-t * 55) + low * 2.4f * MathF.Exp(-t * 9)
+                + MathF.Sin(MathF.Tau * pitch * t) * MathF.Exp(-t * 19);
         }
         return b;
     }

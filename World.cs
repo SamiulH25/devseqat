@@ -770,6 +770,7 @@ sealed partial class World : IDisposable
 
     static void Broadleaf(Mesh m, Vector3 b, float s, Random r)
     {
+        if (FloraTree(m, "oak", b, s, r, Color.Lerp(new Color(58, 104, 46), new Color(92, 132, 56), r.NextSingle()), 0.35f)) return;
         float th = (2.0f + r.NextSingle() * 1.0f) * s;
         m.Tag = new Vector2(0.3f, 0.06f); // goes with the crown when the command view thins it
         m.Frustum(b - Vector3.Up * 0.4f, b + Vector3.Up * th, 0.27f * s, 0.16f * s, 6, Jitter(new Color(96, 70, 46), r, 0.1f), r);
@@ -787,6 +788,8 @@ sealed partial class World : IDisposable
 
     static void Pine(Mesh m, Vector3 b, float s, Random r)
     {
+        // most conifers are spruces, a third Scots pines
+        if (FloraTree(m, r.Next(100) < 62 ? "spruce" : "pine", b, s, r, Color.Lerp(new Color(34, 78, 50), new Color(52, 98, 58), r.NextSingle()), 0.25f, 0.8f)) return;
         m.Tag = new Vector2(0.3f, 0.06f);
         m.Frustum(b - Vector3.Up * 0.4f, b + Vector3.Up * 1.8f * s, 0.22f * s, 0.12f * s, 6, Jitter(new Color(90, 64, 42), r, 0.1f), r);
         m.Tag = new Vector2(0.25f, 0.7f);
@@ -803,6 +806,7 @@ sealed partial class World : IDisposable
     {
         var leaf = Color.Lerp(new Color(52, 98, 44), new Color(86, 122, 52), r.NextSingle());
         m.Tag = new Vector2(0.2f, 1);
+        if (FloraTree(m, "bush", b, s * 1.1f, r, leaf, 0.2f)) return;
         for (int i = r.Next(2); i >= 0; i--)
         {
             var off = new Vector3(r.NextSingle() - 0.5f, 0, r.NextSingle() - 0.5f) * 1.1f * s * i;
@@ -824,6 +828,7 @@ sealed partial class World : IDisposable
         }
         var stone = Jitter(Color.Lerp(new Color(128, 126, 122), new Color(182, 152, 110), dry), r, 0.12f);
         m.Tag = Vector2.Zero;
+        if (FloraTree(m, "rock", b, s, r, Color.Lerp(new Color(70, 98, 50), stone, Math.Min(1, dry * 2.5f)), 0, 1, stone: stone)) return;
         m.Blob(b + Vector3.Up * 0.12f * s, new Vector3(1.0f, 0.62f, 0.85f) * s, stone, r, 0.28f);
     }
 

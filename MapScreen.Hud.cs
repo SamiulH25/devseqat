@@ -293,13 +293,15 @@ partial class MapScreen
             if (!mine && Vector2.DistanceSquared(pos, focus) > cullR2) continue;
             if (Screen(G(pos, 9)) is not Vector2 sp) continue;
             if (sp.X < -220 || sp.X > ui.W + 220 || sp.Y < -40 || sp.Y > ui.H + 40) continue;
-            string label = p == pl ? $"YOU  ·  {p.Men}" : $"{p.Name.ToUpperInvariant()} {p.Men}";
+            // A knight order's army wears its order's name, so it is never taken for one more lord.
+            var order = C.OrderOf(p);
+            string label = p == pl ? $"YOU  ·  {p.Men}" : order != null ? $"{order.Short.ToUpperInvariant()}  ·  {p.Name.ToUpperInvariant()} {p.Men}" : $"{p.Name.ToUpperInvariant()} {p.Men}";
             bool beast = p.Kind == PartyKind.Monster, outlaw = beast || p.Kind == PartyKind.Bandit;
             int padW = outlaw ? ui.U(20) : ui.U(8);
             int w = ui.TW(label, 1) + padW;
             all.Add(new Label
             {
-                Pri = mine ? 0 : p.Kind is PartyKind.Lord ? 2 : p.Lair ? 3 : 4, Party = true, PartyRef = p, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)),
+                Pri = mine ? 0 : order != null ? 1 : p.Kind is PartyKind.Lord ? 2 : p.Lair ? 3 : 4, Party = true, PartyRef = p, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)),
                 Draw = l =>
                 {
                     string text = l.More > 0 ? $"{label} +{l.More}" : label;
@@ -347,7 +349,19 @@ partial class MapScreen
                 Label? hit = null;
                 if (pri > 0)
                     for (int pi = 0; pi < placed.Count; pi++)
-                        if (placed[pi].R.Intersects(pad)) { hit = placed[pi]; break; }
+                        if (placed[pi].R.Intersects(pad))
+                        {
+                            hit = placed[pi];
+                            // An order's banner is never dropped: it climbs above whatever stands in its place.
+                            if (l.PartyRef?.KnightOrder is not (null or "") && pad.Y > ui.U(60))
+                            {
+                                l.R.Y = hit.R.Y - l.R.Height - ui.U(4);
+                                pad.Y = l.R.Y - ui.U(1);
+                                hit = null; pi = -1;
+                                continue;
+                            }
+                            break;
+                        }
                 if (hit == null) placed.Add(l);
                 else if (l.Party && hit.Party && hit.Pri > 0) hit.More++;
             }

@@ -119,9 +119,9 @@ partial class BattleScreen
         var b = Empty(StagedField(8.2f));
         Row(b, 0, -28, 15, 60, "manor_foot", "men_at_arms", "men_at_arms", "manor_foot");
         Row(b, 0, -44, 15, 30, "crossbowmen", "crossbowmen");
-        Row(b, 1, 28, 15, 60, "greatswords", "halberdiers", "greatswords", "halberdiers", "greatswords");
+        Row(b, 1, 28, 15, 60, "greatswords", "vespra_billmen", "greatswords", "vespra_billmen", "greatswords");
         Row(b, 1, 44, 15, 60, "longbowmen", "greatswords", "greatswords", "longbowmen");
-        Row(b, 1, 64, 12, 36, "hobilars", "knights", "hobilars");
+        Row(b, 1, 64, 12, 36, "hobilars", "vespra_lancers", "hobilars");
         return b;
     }
 
@@ -129,8 +129,8 @@ partial class BattleScreen
     static Battle TheCharge()
     {
         var b = Empty(StagedField(16.8f));
-        var line = Row(b, 1, 4, 16, 48, "greatswords", "halberdiers", "greatswords");
-        Send(Row(b, 0, -38, 12, 36, "knights", "knights"), line[1]);
+        var line = Row(b, 1, 4, 16, 48, "greatswords", "vespra_billmen", "greatswords");
+        Send(Row(b, 0, -38, 12, 36, "vespra_lancers", "vespra_lancers"), line[1]);
         Roll(b, 1.3f);
         return b;
     }
@@ -139,7 +139,7 @@ partial class BattleScreen
     static Battle TheSiege()
     {
         var mine = new ArmySpec("", 0, new[] { new Company("men_at_arms", 60, "infantry", 1), new Company("manor_foot", 60, "infantry", 2), new Company("men_at_arms", 60, "infantry", 3), new Company("crossbowmen", 40, "archers", 4) });
-        var theirs = new ArmySpec("", 1, new[] { new Company("halberdiers", 50, "infantry", 1), new Company("greatswords", 40, "infantry", 2), new Company("longbowmen", 40, "archers", 3) });
+        var theirs = new ArmySpec("", 1, new[] { new Company("vespra_billmen", 50, "infantry", 1), new Company("greatswords", 40, "infantry", 2), new Company("longbowmen", 40, "archers", 3) });
         var b = new Battle(12, mine, theirs, new BattleOptions
         {
             Siege = true, FortressKind = FortressKind.Castle, WallsLevel = 2, Breaches = 1, Ladders = 3, WallHp = 400, AutoPlayer = true, PlayerOnFoot = true, NoRout = true, Cap = 400,
@@ -204,7 +204,7 @@ partial class BattleScreen
         var b = Empty(StagedField(15, FilmGround, 0.15f, 0.8f));
         Row(b, 0, -8, 12, 36, "men_at_arms", "manor_foot", "men_at_arms");
         b.AddSquad(0, Troops.Get("galdr_masters"), 14, new Vector2(0, -14), 7, Vector2.UnitY);
-        var red = Row(b, 1, 30, 14, 56, "greatswords", "halberdiers", "greatswords");
+        var red = Row(b, 1, 30, 14, 56, "greatswords", "vespra_billmen", "greatswords");
         Send(red, b.SquadsOf(0).First());
         Roll(b, 1.6f);
         return b;
@@ -220,7 +220,7 @@ partial class BattleScreen
         b.Input = new PlayerInput { Facing = MathHelper.PiOver2, Dir = AttackDir.Right };
         Row(b, 0, -9, 12, 36, "men_at_arms", "men_at_arms");
         var foes = b.AddSquad(1, Troops.Get("brevon_fyrd"), 5, new Vector2(0, 5.5f), 5, -Vector2.UnitY);
-        Row(b, 1, 15, 12, 48, "greatswords", "halberdiers", "greatswords");
+        Row(b, 1, 15, 12, 48, "greatswords", "vespra_billmen", "greatswords");
         foes.Order = Order.Charge;
         return b;
     }

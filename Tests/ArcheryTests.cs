@@ -59,7 +59,7 @@ public static partial class SelfTest
             b.Hit(from, man, 30, true, region: HitRegion.Shield);
             return had - man.ShieldHp;
         }
-        Check(Dent("sun_javelins") > Dent("longbowmen") * 1.8f, "a javelin wrecks a shield faster than an arrow");
+        Check(Dent("well_poisoners") > Dent("longbowmen") * 1.8f, "a javelin wrecks a shield faster than an arrow");
 
         // With the lines locked, trained bows go on shooting the men behind those fighting.
         b = Battle.Empty(5);

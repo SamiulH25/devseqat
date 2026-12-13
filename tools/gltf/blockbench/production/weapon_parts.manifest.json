@@ -395,6 +395,120 @@
     "wp_prod_great"
    ],
    "mode": "local"
+  },
+  "wp_grip_pot": {
+   "meshes": [
+    "wp_grip_pot"
+   ],
+   "mode": "local"
+  },
+  "wp_grip_sling": {
+   "meshes": [
+    "wp_grip_sling"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_javelin": {
+   "meshes": [
+    "wp_haft_javelin"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_staff": {
+   "meshes": [
+    "wp_haft_staff"
+   ],
+   "mode": "local"
+  },
+  "wp_haft_club": {
+   "meshes": [
+    "wp_haft_club"
+   ],
+   "mode": "local"
+  },
+  "wp_head_club": {
+   "meshes": [
+    "wp_head_club"
+   ],
+   "mode": "local"
+  },
+  "wp_head_staffcap": {
+   "meshes": [
+    "wp_head_staffcap"
+   ],
+   "mode": "local"
+  },
+  "wp_head_pot": {
+   "meshes": [
+    "wp_head_pot"
+   ],
+   "mode": "local"
+  },
+  "wp_butt_net": {
+   "meshes": [
+    "wp_butt_net"
+   ],
+   "mode": "local"
+  },
+  "wp_head_sling": {
+   "meshes": [
+    "wp_head_sling"
+   ],
+   "mode": "local"
+  },
+  "wp_head_harpoon": {
+   "meshes": [
+    "wp_head_harpoon"
+   ],
+   "mode": "local"
+  },
+  "wp_head_harpoon_great": {
+   "meshes": [
+    "wp_head_harpoon_great"
+   ],
+   "mode": "local"
+  },
+  "wp_head_trident": {
+   "meshes": [
+    "wp_head_trident"
+   ],
+   "mode": "local"
+  },
+  "wp_head_halberd_tassel": {
+   "meshes": [
+    "wp_head_halberd_tassel"
+   ],
+   "mode": "local"
+  },
+  "wp_stock_gonne": {
+   "meshes": [
+    "wp_stock_gonne"
+   ],
+   "mode": "local"
+  },
+  "wp_head_barrel": {
+   "meshes": [
+    "wp_head_barrel"
+   ],
+   "mode": "local"
+  },
+  "wp_butt_bell": {
+   "meshes": [
+    "wp_butt_bell"
+   ],
+   "mode": "local"
+  },
+  "wp_head_lamp": {
+   "meshes": [
+    "wp_head_lamp"
+   ],
+   "mode": "local"
+  },
+  "wp_head_arch": {
+   "meshes": [
+    "wp_head_arch"
+   ],
+   "mode": "local"
   }
  }
 }

@@ -144,8 +144,10 @@ public partial class Campaign
             int tier = Math.Clamp(2 + Day / 40 + (rng.Chance(0.35f) ? 1 : 0), 2, 6);
             // Sellswords come from every realm: a foreign company is the other way to field a culture's elite lines (4.2).
             int from = rng.Chance(0.5f) ? t.Faction : rng.Next(S.Factions.Count);
+            if (i == 0 && Factions.Culture(Factions.PeopleOf(t.Culture))?.Hires.Length > 0) (role, from) = ("archers", t.Faction); // no bows of their own: their towns always have some for hire
             string troop = Armies.LineTroop(role, tier, from);
             for (int lower = tier; Troops.Get(troop).Noble && lower > 1;) troop = Armies.LineTroop(role, --lower, from); // sellswords are commoners: nobles serve their own lords (docs/pre-demo/NOBILITY.md N2)
+            if (Troops.Get(troop).Noble) troop = Armies.LineTroop(role = "infantry", tier, from); // a people whose riders are all noble hires out foot instead
             var m = NewCompany(troop, role, (int)(Rules.CapOf(troop, role) * rng.Range(0.6f, 0.9f)), 0);
             m.Culture = Factions.CultureOf(from);
             m.Stacks[0].AddXp(rng.Range(0, Math.Max(1, m.Type.UpgradeXp) * 0.5f) * m.Men);
@@ -255,6 +257,10 @@ public partial class Campaign
         }
         else if (p.ArmyId >= 0 && ArmyThink(p, p.Men < Scaled(30) || p.Companies.Count == 0, hostiles)) { } // only a badly thinned lord leaves for home // riding in an army comes before anything of his own
         else if (!needsRefit && OrderMarches(p)) { } // a crusade, or riding with you as its grand master (K6)
+        else if (p.KnightOrder != "" && S.Hours < OrderHoldDays * 24)
+        {
+            p.Task = "hall"; p.ChaseId = -1; p.Goal = home.Pos; p.Moving = Vector2.Distance(p.Pos, home.Pos) > 4; p.TaskUntil = (float)S.Hours + 8;
+        }
         else if (p.SiegeTarget >= 0)
         {
             p.Task = "siege"; p.ChaseId = -1; p.Moving = false; p.TaskUntil = (float)S.Hours + 4;

@@ -137,7 +137,7 @@ partial class BattleScreen
                 pendingShot = shotIndex == 45 ? "gallery-variety" : "gallery-variety2"; shotIndex++; break;
             case 48 when pendingShot == null:
                 // Armour: one man in each body armour, close up, front then side.
-                Gallery(new[] { "manor_foot", "men_at_arms", "patrician_guard", "dune_spears", "league_pikes", "steppe_bows", "clansmen", "compact_knights" });
+                Gallery(new[] { "manor_foot", "men_at_arms", "patrician_guard", "well_poisoners", "league_pikes", "steppe_bows", "clansmen", "rose_blades" });
                 zoom = 9.5f; camPitch = 0.06f; camFocus = new Vector2(-5.6f, 0.6f);
                 shotFrames = 0; shotIndex++; break;
             case 49 when shotFrames > 20:
@@ -153,7 +153,7 @@ partial class BattleScreen
                 pendingShot = "gallery-armour-side"; shotIndex++; break;
             case 53 or 55 when pendingShot == null:
                 // Melee (docs/archive/MELEE.md): three companies a side, 14 s after they charged; levies, then elites.
-                Clash(shotIndex == 53 ? "brevon_fyrd" : "doge_guard"); shotFrames = 0; shotIndex++; break;
+                Clash(shotIndex == 53 ? "brevon_fyrd" : "senate_guard"); shotFrames = 0; shotIndex++; break;
             case 54 or 56 when shotFrames > 20:
                 pendingShot = shotIndex == 54 ? "clash-levies" : "clash-elites"; shotIndex++; break;
             case 57 or 59 when pendingShot == null:
@@ -224,6 +224,20 @@ partial class BattleScreen
             case 900 or 902 or 904 or 906 when pendingShot == null: BannerScene((shotIndex - 900) / 2); shotFrames = 0; shotIndex++; break;
             case 901 or 903 or 905 or 907 when shotFrames > 20: pendingShot = $"banners-{(shotIndex - 900) / 2 + 1}"; shotIndex++; break;
             case 908 when pendingShot == null: Exit(); break;
+            // IRONFIELD_SHOTS_FROM=gunpowder: a volley's flash and balls, its smoke, the loading (BattleScreen.Gunpowder.cs).
+            case 340 when pendingShot == null: GunpowderScene(); shotFrames = 0; shotIndex++; break;
+            case 341 or 343 or 345 when pendingShot == null && shotFrames > 3:
+                pendingShot = shotIndex switch { 341 => "gunpowder-volley", 343 => "gunpowder-smoke", _ => "gunpowder-loading" }; shotIndex++; break;
+            case 342 when pendingShot == null: GunpowderRun(0.6f); shotFrames = 0; shotIndex++; break;
+            case 344 when pendingShot == null: GunpowderRun(2f); camPitch = 0.12f; zoom = 7; camFocus = new Vector2(0, 0); shotFrames = 0; shotIndex++; break;
+            case 346 when pendingShot == null: Exit(); break;
+            case 330 when pendingShot == null: HollowScene(); shotFrames = 0; shotIndex++; break;
+            case 331 when shotFrames > 40: pendingShot = "hollow-flame"; shotIndex++; break;
+            case 332 when pendingShot == null: camFocus = new Vector2(-6, 2); camYaw = MathHelper.PiOver2 + 0.5f; camPitch = 0.32f; zoom = 9; shotFrames = 0; shotIndex++; break;
+            case 333 when shotFrames > 30: pendingShot = "hollow-flame-close"; shotIndex++; break;
+            case 334 when pendingShot == null: camFocus = new Vector2(-26, -12); camYaw = MathHelper.PiOver2 + 0.5f; camPitch = 0.3f; zoom = 10; shotFrames = 0; shotIndex++; break;
+            case 335 when shotFrames > 30: pendingShot = "hollow-hungry"; shotIndex++; break;
+            case 336 when pendingShot == null: Exit(); break;
             // Doctrines (docs/pre-demo/DOCTRINES.md; IRONFIELD_SHOTS_FROM=doctrines): each pilot at work, from above.
             case 150 or 152 or 154 when pendingShot == null: DoctrineScene((shotIndex - 150) / 2); shotFrames = 0; shotIndex++; break;
             case 151 or 153 or 155 when shotFrames > 20: pendingShot = shotIndex switch { 151 => "doctrine-oath", 153 => "doctrine-blood", _ => "doctrine-flight" }; shotIndex++; break;
@@ -535,20 +549,26 @@ partial class BattleScreen
         zoom = 24;
     }
 
-    static readonly (string Name, int Palette, string[] Troops)[] RosterShots =
+    /// The roster pass's line-ups. IRONFIELD_GALLERY=id,id,... (and IRONFIELD_GALLERY_PALETTE=n) puts one of your own in front as
+    /// `gallery-custom.png`: with IRONFIELD_SHOTS_FROM=roster it is the first picture the run saves.
+    static (string Name, int Palette, string[] Troops)[] RosterShots =>
+        Environment.GetEnvironmentVariable("IRONFIELD_GALLERY") is { Length: > 0 } ids
+            ? RosterShotList.Skip(1).Prepend(("custom", int.TryParse(Environment.GetEnvironmentVariable("IRONFIELD_GALLERY_PALETTE"), out var p) ? p : 0, ids.Split(','))).ToArray()
+            : RosterShotList;
+    static readonly (string Name, int Palette, string[] Troops)[] RosterShotList =
     {
-        ("recruits", 0, new[] { "town_crossbows", "crown_squires", "commons_bowmen", "hobilars", "hunters", "fell_riders", "herd_boys", "herd_riders", "militia_crossbows", "light_horse" }),
-        ("sunward-branches", 5, new[] { "slingers", "oasis_bows", "camel_scouts", "camel_guard", "naffatun", "sun_fire", "jandars", "emir_guard" }),
-        ("steppe-league-branches", 6, new[] { "steppe_lancers", "khans_lancers", "kheshig_riders", "noyan_guard", "canal_guards", "doge_guard", "captains_of_fortune", "captains_of_fortune" }),
-        ("order-wild-branches", 8, new[] { "pilgrim_bows", "pilgrim_riders", "hammer_brothers", "hammers_of_the_sun", "sun_knights", "goblin_warlord", "wight", "death_knight" }),
+        ("recruits", 0, new[] { "town_crossbows", "crown_squires", "commons_bowmen", "hobilars", "taiga_trappers", "storm_squires", "steppe_herdsmen", "herd_riders", "militia_crossbows", "light_horse" }),
+        ("sunward-branches", 5, new[] { "slingers", "sand_archers", "camel_scouts", "desert_riders", "qadir_spears", "sun_javelins", "naffatun", "fire_tower" }),
+        ("steppe-league-branches", 6, new[] { "steppe_lancers", "kheshig", "kheshig_riders", "yurt_guards", "canal_guards", "senate_guard", "league_pikes", "league_pikes" }),
+        ("order-wild-branches", 8, new[] { "pilgrim_bows", "pilgrim_riders", "hammer_brothers", "iron_hammers", "order_riders", "goblin_warlord", "wight", "death_knight" }),
     };
 
     static readonly (string Name, int Palette, string[] Troops)[] NewRealms =
     {
-        ("sunward", 5, new[] { "sun_javelins", "ghazis", "jandars", "emir_guard", "sand_archers", "falcon_eyes", "desert_riders", "faris_riders", "emir_mamluks" }),
-        ("khaganate", 6, new[] { "yurt_guards", "torguud", "noyan_guard", "grass_spears", "sky_spears", "steppe_archers", "steppe_bows", "kheshig", "storm_riders" }),
-        ("saltmarsh", 7, new[] { "canal_guards", "brigandiers", "doge_guard", "league_pikes", "league_crossbows", "pavisiers", "doge_arbalesters", "stradiots", "doge_lances" }),
-        ("order", 8, new[] { "order_sergeants", "ashen_brothers", "sun_templars", "order_spears", "pilgrim_guard", "order_crossbows", "sun_arbalests", "order_riders", "ashen_knights" }),
+        ("sunward", 5, new[] { "oasis_levy", "qadir_foot", "ghazis", "ghulam_foot", "faris_foot", "mamluk_foot", "dune_nomads", "dune_skirmishers", "sand_raiders" }),
+        ("eyries", 6, new[] { "steppe_herdsmen", "herd_riders", "steppe_bows", "kheshig_riders", "grass_skirmishers", "steppe_lancers", "yurt_foot", "yurt_guards", "kheshig_youths", "noyan_squires", "kheshig" }),
+        ("saltmarsh", 7, new[] { "canal_guards", "canal_guards", "senate_guard", "league_pikes", "league_crossbows", "pavisiers", "pavisiers", "stradiots", "stradiots" }),
+        ("order", 8, new[] { "order_sergeants", "hammer_brothers", "iron_hammers", "order_spears", "chapter_pikes", "order_crossbows", "vow_postulants", "order_riders", "saints_militant" }),
     };
 
     /// The pose sheet (docs/archive/VISUALS.md V1): one man frozen at each moment of each action along a row, so every pose can be
@@ -574,11 +594,11 @@ partial class BattleScreen
         {
             foreach (var (speed, anim) in new[] { (0f, 0f), (1.8f, 0.3f), (4f, 0.3f), (7.5f, 0.3f), (11f, 0.3f), (11f, 0.8f) })
             {
-                var u = Add("knights");
+                var u = Add("vespra_lancers");
                 u.Speed = speed; u.Anim = anim; u.Vel = u.HeadingDir * speed;
                 if (speed > 8) u.Couched = anim > 0.5f;
             }
-            frozenRear.Add(Add("knights")); // a horse rearing at the top
+            frozenRear.Add(Add("vespra_lancers")); // a horse rearing at the top
             foreach (var k in new[] { 0.8f, 2f }) // a horse going down, and one lying dead
             {
                 x += 2.4f;
@@ -647,11 +667,11 @@ partial class BattleScreen
         add("league_pikes", 0);
         Swing("league_pikes", AttackDir.Thrust, UnitAction.Windup, 0.1f);
         Swing("league_pikes", AttackDir.Thrust, UnitAction.Recover, 0.85f);
-        Swing("halberdiers", AttackDir.Overhead, UnitAction.Windup, 0.05f);
-        Swing("halberdiers", AttackDir.Overhead, UnitAction.Recover, 0.85f);
-        Swing("dune_spears", AttackDir.Overhead, UnitAction.Recover, 0.85f);
-        Swing("faris_riders", AttackDir.Thrust, UnitAction.Windup, 0.1f);
-        Swing("faris_riders", AttackDir.Thrust, UnitAction.Recover, 0.85f);
+        Swing("vespra_billmen", AttackDir.Overhead, UnitAction.Windup, 0.05f);
+        Swing("vespra_billmen", AttackDir.Overhead, UnitAction.Recover, 0.85f);
+        Swing("well_poisoners", AttackDir.Overhead, UnitAction.Recover, 0.85f);
+        Swing("sand_raiders", AttackDir.Thrust, UnitAction.Windup, 0.1f);
+        Swing("sand_raiders", AttackDir.Thrust, UnitAction.Recover, 0.85f);
     }
 
     /// Sheet 4: crossbows, casters, javelins and slings (A3).
@@ -692,7 +712,7 @@ partial class BattleScreen
         var w = add("men_at_arms", 0); w.Squad!.Formation = Formation.ShieldWall; // locked behind the shield
         w = add("league_pikes", 0); w.EnemyDist = 7; w.Rank = 0; // points set, front rank
         w = add("league_pikes", 0); w.EnemyDist = 7; w.Rank = 3; // a rear rank holds his pike up
-        w = add("halberdiers", 0); w.EnemyDist = 7; w.Rank = 0;
+        w = add("vespra_billmen", 0); w.EnemyDist = 7; w.Rank = 0;
         foreach (var troop in new[] { "longbowmen", "crossbowmen" })
         {
             w = add(troop, 0); w.Ammo = 10; w.EnemyDist = 20; w.Cooldown = troop == "crossbowmen" ? 0.02f : 0.1f;
@@ -727,17 +747,45 @@ partial class BattleScreen
         var w = add("men_at_arms", 0); w.HitFlash = 0.09f; w.HitFrom = w.Pos + new Vector2(MathF.Sin(w.Facing), -MathF.Cos(w.Facing)) * 2; // struck from his left
         w = add("men_at_arms", 0); w.ThrownAt = b.Time - 0.25f; // his horse fell under him
         w = add("steppe_bows", 0); w.Ammo = 10; w.EnemyDist = 20; w.Cooldown = 0.05f; w.Facing = w.ViewFacing = w.Heading + 2.6f; // a shot back over the tail
-        w = add("knights", 0); // a horse pawing the ground
+        w = add("vespra_lancers", 0); // a horse pawing the ground
         for (int i = 1000; i < 100000; i++) if (Puppet.HorseIdle(Ease.Hash(i), b.Time) is (2, > 0.05f and < 0.09f)) { w.Index = i; break; }
         foreach (var (fall, k) in new[] { (Ironfield.Fall.Cut, 0.5f), (Ironfield.Fall.Thrust, 0.6f), (Ironfield.Fall.Flung, 0.5f), (Ironfield.Fall.Saddle, 0.5f) })
         {
-            var d = add(fall == Ironfield.Fall.Saddle ? "knights" : "men_at_arms", 0);
+            var d = add(fall == Ironfield.Fall.Saddle ? "vespra_lancers" : "men_at_arms", 0);
             d.DiedFall = fall;
             d.DiedFrom = fall == Ironfield.Fall.Cut ? d.Pos + new Vector2(-MathF.Sin(d.Facing), MathF.Cos(d.Facing)) * 2 : d.Pos + d.Dir * 2;
             if (fall == Ironfield.Fall.Saddle) { d.Horse = null; d.Pos -= new Vector2(-d.HeadingDir.Y, d.HeadingDir.X); }
             d.Dead = true;
             d.DiedAt = b.Time - k * (fall switch { Ironfield.Fall.Saddle => 0.75f, Ironfield.Fall.Flung => 0.6f, _ => 0.45f + Ease.Hash(d.Index) * 0.3f });
         }
+    }
+
+    /// The Black Flame at work (BattleHollow.cs; IRONFIELD_SHOTS_FROM=hollow): a company of Hollow Knights and one of Squires in the thick of it,
+    /// burning the levies they fight, and a company of Cadets left standing far from any blow until its flame has sunk. The sim runs on
+    /// as the shots are taken, since the fire is drawn only while it does.
+    void HollowScene()
+    {
+        battle = Battle.Empty(31);
+        SetWorld();
+        var b = battle;
+        var fyrd = Troops.Get("brevon_fyrd");
+        var knights = b.AddSquad(0, Troops.Get("hollow_knights"), 8, new Vector2(-6, -3), 4, Vector2.UnitY);
+        var squires = b.AddSquad(0, Troops.Get("hollow_squires"), 12, new Vector2(6, -3), 6, Vector2.UnitY);
+        b.AddSquad(0, Troops.Get("signorial_cadets"), 8, new Vector2(-26, -12), 4, Vector2.UnitY); // far from the fight: it goes hungry
+        var foeA = b.AddSquad(1, fyrd, 30, new Vector2(-6, 7), 6, -Vector2.UnitY);
+        var foeB = b.AddSquad(1, fyrd, 30, new Vector2(6, 7), 6, -Vector2.UnitY);
+        knights.Order = squires.Order = foeA.Order = foeB.Order = Order.Charge;
+        (knights.Target, squires.Target, foeA.Target, foeB.Target) = (foeA, foeB, knights, squires);
+        for (int i = 0; i < 60 * 9; i++) { b.Update(1 / 60f); Effects(1 / 60f); LeaveMarks(); Trample(); }
+        foreach (var u in b.Units) { u.ViewFacing = u.Facing; u.ViewHeading = u.Heading; }
+        paused = false;
+        hudHidden = shotNoMouse = true;
+        SetCommand(true);
+        blend = 1;
+        camFocus = new Vector2(0, 1);
+        camYaw = MathHelper.PiOver2 + 0.5f;
+        camPitch = 0.4f;
+        zoom = 17;
     }
 
     /// Three companies of `troop` a side charge each other; the sim runs 14 s, then the view is held from above one flank.
@@ -799,7 +847,7 @@ partial class BattleScreen
         SetWorld();
         var b = battle;
         b.Player.Pos = new(-30, -10);
-        var mine = b.AddSquad(0, Troops.Get(which switch { 0 => "doge_guard", 1 => "valhalla_reavers", _ => "kheshig" }), which == 2 ? 10 : 18, Vector2.Zero, which == 2 ? 5 : 9, Vector2.UnitY);
+        var mine = b.AddSquad(0, Troops.Get(which switch { 0 => "senate_guard", 1 => "ulfhednar", _ => "kheshig" }), which == 2 ? 10 : 18, Vector2.Zero, which == 2 ? 5 : 9, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 18, new(0, which == 1 ? 4 : 14), 9, -Vector2.UnitY);
         b.Update(1 / 60f);
         if (which == 1) foreach (var u in mine.Units.Take(6).ToList()) { foe.Units[0].Pos = u.Pos + Vector2.UnitY; b.Kill(u, foe.Units[0]); }
@@ -898,7 +946,7 @@ partial class BattleScreen
         b.AddSquad(0, Troops.Get("men_at_arms"), 8, new Vector2(-12, -6), 4, Vector2.UnitY);
         var bows = b.AddSquad(1, Troops.Get("longbowmen"), 12, new Vector2(4, 30), 6, -Vector2.UnitY);
         bows.Drill = 0.95f;
-        b.AddSquad(1, Troops.Get("knights"), 6, new Vector2(-24, 40), 3, -Vector2.UnitY);
+        b.AddSquad(1, Troops.Get("vespra_lancers"), 6, new Vector2(-24, 40), 3, -Vector2.UnitY);
         for (int i = 0; i < 40; i++) b.Update(1 / 60f);
         b.HuntGeneral();
         b.SendHunterNow();
@@ -1196,7 +1244,7 @@ partial class BattleScreen
         battle = Battle.Empty(1);
         SetWorld();
         var order = only ?? new[] { "brevon_fyrd", "manor_foot", "men_at_arms", "patrician_guard", "shire_billmen", "league_pikes", "commons_bowmen", "longbowmen",
-            "march_scouts", "brevon_lancers", "knights", "captain" };
+            "march_scouts", "brevon_lancers", "vespra_lancers", "captain" };
         float x = 0;
         foreach (var id in order)
         {
@@ -1207,7 +1255,7 @@ partial class BattleScreen
             u.Palette = palette;
             x += t.Mount != null ? 2.2f : 1.4f;
         }
-        paused = hudHidden = true;
+        paused = hudHidden = shotNoMouse = true; // a pointer parked at the screen's edge would scroll the view away
         SetCommand(true);
         blend = 1;
         camFocus = new Vector2(-x / 2, 0);

@@ -56,23 +56,43 @@ public static class SpriteBake
         root ??= Find();
         if (root == null) return null;
         var m = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(Path.Combine(root, "manifest.json")), Json)!;
-        var scheme = m.Schemes[SchemeName(colorBlind)];
-        var masters = m.Parts.ToDictionary(k => k, k => Read(Path.Combine(root, "parts", k + ".png")));
-        var parts = new List<SpriteSheet.Part>();
+        string schemeName = SchemeName(colorBlind);
+        var scheme = m.Schemes[schemeName];
+        var masterArr = new (Color[] Px, int W, int H)[m.Parts.Count];
+        Parallel.For(0, m.Parts.Count, i => masterArr[i] = Read(Path.Combine(root, "parts", m.Parts[i] + ".png")));
+        var masters = new Dictionary<string, (Color[] Px, int W, int H)>(m.Parts.Count);
+        for (int i = 0; i < m.Parts.Count; i++) masters[m.Parts[i]] = masterArr[i];
+
+        var neutralArr = new (Color[] Px, int W, int H)[m.Neutral.Count];
+        Parallel.For(0, m.Neutral.Count, i => neutralArr[i] = Read(Path.Combine(root, "neutral", m.Neutral[i] + ".png")));
+
+        // Decode any palette-owned PNGs in parallel, then assemble in deterministic paint order.
+        var ownJobs = new List<(int P, string Key)>();
+        for (int p = 0; p < scheme.Swaps.Count; p++)
+            foreach (var k in scheme.Own[p]) ownJobs.Add((p, k));
+        var ownDecoded = new (Color[] Px, int W, int H)[ownJobs.Count];
+        Parallel.For(0, ownJobs.Count, i =>
+        {
+            var (p, k) = ownJobs[i];
+            ownDecoded[i] = Read(Path.Combine(root, "sides", schemeName, p.ToString(), k + ".png"));
+        });
+        var ownMap = new Dictionary<(int, string), (Color[] Px, int W, int H)>(ownJobs.Count);
+        for (int i = 0; i < ownJobs.Count; i++) ownMap[ownJobs[i]] = ownDecoded[i];
+
+        var parts = new List<SpriteSheet.Part>(m.Parts.Count * scheme.Swaps.Count + m.Neutral.Count);
         for (int p = 0; p < scheme.Swaps.Count; p++)
         {
             var swap = scheme.Swaps[p].ToDictionary(kv => Hex(kv.Key), kv => Hex(kv.Value));
-            var own = scheme.Own[p].ToHashSet();
             foreach (var k in m.Parts)
             {
-                var (px, w, h) = own.Contains(k) ? Read(Path.Combine(root, "sides", SchemeName(colorBlind), p.ToString(), k + ".png")) : Swap(masters[k], swap);
+                var (px, w, h) = ownMap.TryGetValue((p, k), out var owned) ? owned : Swap(masters[k], swap);
                 parts.Add(new($"{k}/{p}", px, w, h));
             }
         }
-        foreach (var k in m.Neutral)
+        for (int i = 0; i < m.Neutral.Count; i++)
         {
-            var (px, w, h) = Read(Path.Combine(root, "neutral", k + ".png"));
-            parts.Add(new($"{k}/n", px, w, h));
+            var (px, w, h) = neutralArr[i];
+            parts.Add(new($"{m.Neutral[i]}/n", px, w, h));
         }
         return parts;
     }

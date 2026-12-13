@@ -17,6 +17,7 @@ sealed partial class World
     {
         var leaf = Parched(Color.Lerp(new Color(60, 100, 44), new Color(96, 126, 56), r.NextSingle()), dry);
         m.Tag = new Vector2(0.2f, 1);
+        if (FloraTree(m, "bush", b, s, r, leaf, 0.2f)) return;
         if (t.Grass) // a battlefield: broken leafage up close (field_props), not the map's far-off lump
         {
             FieldProps3D.Emit(m, "leafclump", b - Vector3.Up * 0.14f * s, r.NextSingle() * 6.28f, new Vector3(0.95f, 0.7f, 0.95f) * s, leaf);
@@ -32,6 +33,7 @@ sealed partial class World
     {
         Color low = Parched(new Color(92, 122, 54), dry), tip = Parched(new Color(168, 184, 96), dry);
         m.Tag = new Vector2(0.15f, 1);
+        if (FloraTree(m, "tuft", b, s, r, low, 0.15f, light: tip, still: 0)) return;
         m.Lump(b + Vector3.Up * 0.05f * s, new Vector3(0.75f, 0.32f, 0.75f) * s, Color.Lerp(low, tip, 0.4f), r, 0.2f);
         Blades(m, b, s, 5 + r.Next(4), 0.6f, 0.14f, 0.7f, low, tip, r);
     }
@@ -66,6 +68,7 @@ sealed partial class World
         var mat = t.MapSeason is 1 or 2 ? Color.Lerp(new Color(132, 84, 128), new Color(162, 106, 144), r.NextSingle())
             : Color.Lerp(new Color(92, 88, 58), new Color(112, 98, 72), r.NextSingle());
         m.Tag = new Vector2(0.1f, 1);
+        if (FloraTree(m, "heather", b, s, r, mat, 0.1f)) return;
         for (int i = 2 + r.Next(2); i > 0; i--)
             m.Lump(b + new Vector3((r.NextSingle() - 0.5f) * 2.2f, 0.05f, (r.NextSingle() - 0.5f) * 2.2f) * s, new Vector3(1, 0.3f, 1) * s * (0.6f + r.NextSingle() * 0.4f), Jitter(mat, r, 0.1f), r, 0.2f);
     }
@@ -73,6 +76,7 @@ sealed partial class World
     /// A dead tree: a bare grey trunk and three boughs.
     static void DeadTree(Mesh m, Vector3 b, float s, Random r)
     {
+        if (FloraTree(m, "dead", b, s, r, DeadWood, 0, 0)) return;
         var wood = Jitter(DeadWood, r, 0.1f);
         var top = b + new Vector3((r.NextSingle() - 0.5f) * 0.6f, 3.4f + r.NextSingle(), (r.NextSingle() - 0.5f) * 0.6f) * s;
         m.Tag = Vector2.Zero;
@@ -88,6 +92,7 @@ sealed partial class World
     /// A palm: a leaning trunk and a crown of drooping fronds.
     static void Palm(Mesh m, Vector3 b, float s, Random r)
     {
+        if (FloraTree(m, "palm", b, s, r, Color.Lerp(new Color(96, 136, 52), new Color(132, 160, 64), r.NextSingle()), 0.4f)) return;
         var bark = Jitter(PalmBark, r, 0.08f);
         float a = r.NextSingle() * MathF.Tau, h = (3.6f + r.NextSingle() * 1.4f) * s;
         var lean = new Vector3(MathF.Cos(a), 0, MathF.Sin(a)) * 0.6f * s;

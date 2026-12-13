@@ -11,7 +11,7 @@ partial class MapScreen
     /// The buildings of each kind of place and the tabs each holds. A tab a place has that no building holds is an errand on the bar.
     static readonly (string Place, string Icon, string[] Tabs)[] TownPlaces =
     {
-        ("BARRACKS", "helm", new[] { "TRAIN", "RECRUIT", "MERCENARIES", "ARENA" }),
+        ("BARRACKS", "helm", new[] { "TRAIN", "RECRUIT", "MERCENARIES", "BEAST", "ARENA" }),
         ("MARKET", "scales", new[] { "MARKET", "ARMOURER", "WORKSHOP", "FAIR" }),
         ("TAVERN", "mug", new[] { "TAVERN", "CONTRACT" }),
         ("KEEP", "crown", new[] { "HALL", "CHAPTER", "FIEF", "GARRISON" }),

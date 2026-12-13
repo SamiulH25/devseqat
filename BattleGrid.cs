@@ -206,7 +206,7 @@ public sealed partial class Battle
                         if (l2 >= r * r) continue;
                         float l = MathF.Sqrt(MathF.Max(l2, 1e-6f));
                         var n = l2 > 1e-6f ? d / l : -h.HeadingDir;
-                        if (BraceMass(m, -n) * BraceSpeed < way) continue; // he cannot hold it
+                        if (BraceMass(m, -n) * BraceSpeed < way || RidesPast(h, m, -n)) continue; // he cannot hold it, or it goes past him
                         h.Pos = m.Pos + n * r;
                     }
                 }
@@ -256,6 +256,8 @@ public sealed partial class Battle
                             else ma = BodyMass(a) * Footing(a);
                             if (a.Mounted && !b.Mounted) mb = BraceMass(b, n) * BraceSpeed / MathF.Max(MathF.Abs(a.Speed), 2);
                             else mb *= Footing(b);
+                            if (a.Mounted && !b.Mounted && RidesPast(a, b, n)) mb *= 0.1f; // a man ridden past gives way
+                            else if (b.Mounted && !a.Mounted && RidesPast(b, a, -n)) ma *= 0.1f;
                         }
                         else
                         {

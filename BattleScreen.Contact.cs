@@ -15,7 +15,7 @@ partial class BattleScreen
     List<(string, Action)> ContactShots(Battle b)
     {
         var a = b.AddSquad(0, Troops.Get("manor_foot"), 1, new(40, 0), 1, Vector2.UnitY).Units[0];
-        var d = b.AddSquad(1, Troops.Get("doge_guard"), 1, new(40, 1.8f), 1, -Vector2.UnitY).Units[0];
+        var d = b.AddSquad(1, Troops.Get("sworn_masters"), 1, new(40, 1.8f), 1, -Vector2.UnitY).Units[0];
         var list = new List<(string, Action)>();
         (a.Target, d.Target) = (d, a);
         void Pose(Unit u, UnitAction act, AttackDir dir, float s, Vector2 at, float facing)
@@ -40,7 +40,7 @@ partial class BattleScreen
         }
         // A rider over a man on foot (CC8).
         var r = b.AddSquad(0, Troops.All.First(t => t.Mount is { Deck: 0, Beast: false } && !t.Wild && t.Ammo == 0), 1, new(80, 0), 1, Vector2.UnitY).Units[0];
-        var m = b.AddSquad(1, Troops.Get("doge_guard"), 1, new(80, 1.9f), 1, -Vector2.UnitY).Units[0];
+        var m = b.AddSquad(1, Troops.Get("sworn_masters"), 1, new(80, 1.9f), 1, -Vector2.UnitY).Units[0];
         (r.Target, m.Target) = (m, r);
         foreach (var dir in new[] { AttackDir.Overhead, AttackDir.Right })
             foreach (var (tag, act, s) in new[] { ("1-raised", UnitAction.Windup, 0.95f), ("2-mid", UnitAction.Active, 0.55f), ("3-struck", UnitAction.Active, 0.9f) })

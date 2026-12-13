@@ -39,7 +39,7 @@ sealed partial class BattleScreen
     readonly Dictionary<int, List<int>> groups = new();
     int lastGroup = -1;
     float lastGroupAt;
-    static readonly Color Gold = Hud.Gold, Sel = new(255, 236, 90), Friendly = Hud.Friendly, Foe = Hud.Foe, ArrowColor = new(70, 50, 30), ArrowStreak = new(150, 146, 132), ArrowHead = new(214, 214, 206), StoneColor = new(60, 58, 54);
+    static readonly Color Gold = Hud.Gold, Sel = new(255, 236, 90), Friendly = Hud.Friendly, Foe = Hud.Foe, ArrowColor = new(70, 50, 30), ArrowStreak = new(150, 146, 132), ArrowHead = new(214, 214, 206), StoneColor = new(60, 58, 54), TracerHead = new(255, 236, 170), TracerTail = new(214, 120, 52);
 
     Puppet puppet = null!;
     Puppet3D? puppet3D;
@@ -57,7 +57,7 @@ sealed partial class BattleScreen
         if (t.Rivers.Count > 0)
             Tips.Show("river", $"A river. Deep water is slow, tiring and breaks your ranks. Companies sent over it go by the ford\nor the bridge if one is near (pale blue on the ground map). Press {ctl.First(Act.GroundView)} for the ground map.");
         else if (battle.Places.Any(p => p.Kind == PlaceKind.WoodEdge))
-            Tips.Show("wood", "A wood. It slows horse, breaks formations and stops arrows, and men inside it are seen only up close.\nHover the ground in command view to see what it does. A division given AMBUSH waits in a wood, unseen.");
+            Tips.Show("wood", "A wood. It slows horse, breaks formations and stops arrows, and men inside it are seen only up close.\nHover the ground in command view to see what it does. A company given AMBUSH waits in a wood, unseen.");
         else if (battle.Places.Any(p => p.Kind is PlaceKind.Crest or PlaceKind.Knoll))
             Tips.Show("height", "High ground. Men fighting downhill hit harder, archers shoot further, and a crest hides what is behind it.\nAn enemy on good ground may wait for you to come to him.");
     }
@@ -123,7 +123,7 @@ sealed partial class BattleScreen
     readonly string? shotDir = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS") is { Length: > 0 } sd ? sd : null;
     // IRONFIELD_SHOTS_FROM=clash starts the script at the melee clashes (docs/archive/MELEE.md), =magic at the magic scenes,
     // =spectacle at the spectacle scenes (docs/archive/SPECTACLE.md), skipping the rest.
-    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "contact" => 380, "thirdperson" => 370, "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "doctrines" => 150, "planning" => 124, "hud" => 125, "spells" => 400, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
+    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "contact" => 380, "thirdperson" => 370, "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "hollow" => 330, "gunpowder" => 340, "doctrines" => 150, "planning" => 124, "hud" => 125, "spells" => 400, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
     string? pendingShot;
     bool shotWheel, hudHidden;
     /// The captain's ring (hold its key in the fight view): open, held since, a choice waiting to go into the next input.
@@ -147,25 +147,28 @@ sealed partial class BattleScreen
 
     Ui tipUi = null!;
 
+    /// Build the GPU mesh atlas and battle puppet workers on first battle entry rather than at boot.
+    void Ensure3D()
+    {
+        if (puppet3D != null || host.MeshKit == null) return;
+        meshAtlas = new MeshAtlas3D(GraphicsDevice, host.MeshKit);
+        int nW = Math.Clamp(Environment.ProcessorCount, 1, 8);
+        allBatches = new InstanceBatch[nW + 1];
+        for (int i = 0; i < allBatches.Length; i++) allBatches[i] = new InstanceBatch();
+        puppet3D = new Puppet3D(host.MeshKit, units3D) { SkinnedWargs = true, FxPuppet = puppet, Atlas = meshAtlas, InstBatch = allBatches[0], Ragdolls = ragdolls };
+        workerVerts = new Verts<VertexPNCT>[nW];
+        workerPuppets = new Puppet3D[nW];
+        for (int i = 0; i < nW; i++)
+        {
+            workerVerts[i] = new Verts<VertexPNCT>();
+            workerPuppets[i] = new Puppet3D(host.MeshKit, workerVerts[i]) { SkinnedWargs = true, FxPuppet = puppet, DeferHaze = true, Atlas = meshAtlas, InstBatch = allBatches[i + 1], Ragdolls = ragdolls };
+        }
+    }
+
     public void Load()
     {
         tipUi = new Ui(sb, art, font);
         puppet = new Puppet(art, sprites) { Soft = soft };
-        if (host.MeshKit != null)
-        {
-            meshAtlas = new MeshAtlas3D(GraphicsDevice, host.MeshKit);
-            int nW = Math.Clamp(Environment.ProcessorCount, 1, 8);
-            allBatches = new InstanceBatch[nW + 1];
-            for (int i = 0; i < allBatches.Length; i++) allBatches[i] = new InstanceBatch();
-            puppet3D = new Puppet3D(host.MeshKit, units3D) { SkinnedWargs = true, FxPuppet = puppet, Atlas = meshAtlas, InstBatch = allBatches[0], Ragdolls = ragdolls };
-            workerVerts = new Verts<VertexPNCT>[nW];
-            workerPuppets = new Puppet3D[nW];
-            for (int i = 0; i < nW; i++)
-            {
-                workerVerts[i] = new Verts<VertexPNCT>();
-                workerPuppets[i] = new Puppet3D(host.MeshKit, workerVerts[i]) { SkinnedWargs = true, FxPuppet = puppet, DeferHaze = true, Atlas = meshAtlas, InstBatch = allBatches[i + 1], Ragdolls = ragdolls };
-            }
-        }
         hud = new Hud(sb, art, font);
         spriteFx = new AlphaTestEffect(GraphicsDevice)
         {
@@ -212,9 +215,8 @@ sealed partial class BattleScreen
                     foreach (var sq in battle.Commanded.Where(s => s.Company?.Id == cid)) sq.RosterOrder = ord++;
                 foreach (var sq in battle.Commanded.Where(s => s.Company == null || !keep.DivisionOrder.Contains(s.Company.Id))) sq.RosterOrder = ord++;
             }
-            foreach (var (cid, keyStr) in keep.DivisionBinds)
-                if (Bind.Parse(keyStr) is Bind b)
-                    foreach (var sq in battle.Commanded.Where(s => s.Company?.Id == cid)) sq.CustomBind = b;
+            // The keys you gave companies last time, held to the rules of a key given now: one refused or doubled is dropped or traded.
+            foreach (var why in CompanyKeys.Restore(battle.Commanded.ToList(), keep.DivisionBinds, ctl, battle.CompanyLabel)) battle.Log(why);
         }
         defaultDeploy = battle.DeploymentOf();
         if (keep is { DeployAsLast: true, LastDeploy.Count: > 0 } && !s.Options.Duel && battle.ApplyDeployment(keep.LastDeploy) > 0)
@@ -417,6 +419,7 @@ sealed partial class BattleScreen
     /// `baked`: this field's meshes, already made off the main thread (a film's cuts cannot wait for them).
     void SetWorld(World? baked = null)
     {
+        Ensure3D();
         Looks.Grounded = false;
         Sky.Set(battle.Weather, nightFloor: film != null && filmPlace is Place.Kobs or Place.Dead ? 0.85f : 0.42f); // moonlight: dark, but you can still see who is who
         ResetMagicFx();
@@ -503,8 +506,12 @@ sealed partial class BattleScreen
             replaySaved = true;
             try { battle.FinishRecording()?.Save("last-battle"); } catch (Exception e) { Console.WriteLine("replay not saved: " + e.Message); }
         }
-        bool enterTaken = !TipsHeld && Pressed(Keys.Enter) && Tips.Active; // Enter answers a tip before it starts the battle
-        if (enterTaken) Tips.Dismiss();
+        // One Enter is one step, by what was showing when this update began (EnterRoute): a tip, the start of the battle, the end
+        // of the pursuit or the tally.
+        var enterTo = Pressed(Keys.Enter)
+            ? EnterRoute.Of(menuOpen || helpOpen, !TipsHeld && Tips.Active, deploying, pursuing, battle.Winner >= 0 && !pursuing && firstFight == null && !Ending)
+            : EnterRoute.To.Nothing;
+        if (enterTo == EnterRoute.To.Tip) Tips.Dismiss();
         if (SpectatorDevKeys()) return;
         else if (!TipsHeld && LmbPressed && Tips.Active && command && tipUi.Blocks(ms.Position)) Tips.Dismiss();
         if (!Settings.Current.TipsSeen.Contains("rescue"))
@@ -518,7 +525,11 @@ sealed partial class BattleScreen
         else if (!deploying) Tips.Drop("deploy");
         if (!deploying && !command && battle.Player.Active)
         {
-            Tips.Show("field", $"Field view: you fight. On horseback {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} rein, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Sprint)} gallops.\nMove the mouse to choose a swing direction, {ctl.First(Act.Attack)} to attack, {ctl.First(Act.Block)} to block (match the red mark to parry).\n{ctl.First(Act.CameraView)}: see through his eyes, or from behind him. {ctl.First(Act.CommandView)}: command the whole field. {ctl.First(Act.Help)}: all the keys.");
+            Tips.Show("field", $"Field view: you fight. On horseback {ctl.First(Act.Forward)}/{ctl.First(Act.Back)} rein, {ctl.First(Act.Left)}/{ctl.First(Act.Right)} turn, {ctl.First(Act.Sprint)} gallops.\nMove the mouse to choose a swing direction, {ctl.First(Act.Attack)} to attack, {ctl.First(Act.Block)} to block (match the red mark to parry).\n{ctl.First(Act.CameraView)}: see through his eyes, or from behind him. {ctl.First(Act.CommandView)}: the overhead command view. {ctl.First(Act.Help)}: all the keys.");
+            if (battle.Time > 12 && !Settings.Current.HideControlHints)
+                Tips.Show("fieldcmd", Settings.Current.ToggleFieldCommand
+                    ? $"Command mode: press {ctl.First(Act.FieldCommand)} in the field view and the mouse is yours. Pick companies from the list at the left, then right-click the ground or use the bar below.\nPress {ctl.First(Act.FieldCommand)} again to fight on. {ctl.First(Act.CommandView)} is different: it lifts you to the overhead view of the whole field, and {ctl.First(Act.CommandView)} again brings you back."
+                    : $"Command mode: hold {ctl.First(Act.FieldCommand)} in the field view and the mouse is yours. Pick companies from the list at the left, then right-click the ground or use the bar below.\nLet go of {ctl.First(Act.FieldCommand)} to fight on. {ctl.First(Act.CommandView)} is different: it lifts you to the overhead view of the whole field, and {ctl.First(Act.CommandView)} again brings you back.");
             if (battle.Time > 6) Tips.Show("listen", $"Your men listen in groups: 1 left, 2 centre, 3 right of the foot, 4 bows, 5 horse, 0 all. {ctl.First(Act.Charge)} sends them at the company you look at.\nHold {ctl.First(Act.HoldPosition)} and let go: they draw up on the ground you look at. Hold {ctl.Name(Act.OrderWheel)}: the order ring.");
         }
         if (command && !deploying)
@@ -540,7 +551,7 @@ sealed partial class BattleScreen
                 if (battle.Units[i].Team == 1 && battle.Units[i].Active && battle.Units[i].Routing) { foesFleeing = true; break; }
             pursuing = foesFleeing;
             if (!foesFleeing) pursuitEnded = true;
-            else if (!menuOpen && !helpOpen && (Pressed(Keys.Enter) || ctl.Pressed(Act.CommandView)))
+            else if (!menuOpen && !helpOpen && (enterTo == EnterRoute.To.Pursuit || ctl.Pressed(Act.CommandView)))
             {
                 pursuing = false;
                 pursuitEnded = true;
@@ -556,7 +567,7 @@ sealed partial class BattleScreen
             battle.Input = new PlayerInput { Dir = aimDir };
             wheelOpen = false;
             fieldCommand = false;
-            if (battle.Winner >= 0 && !Ending && Pressed(Keys.Enter)) { if (campaignBattle != null) FinishCampaignBattle(); else NewBattle(); }
+            if (enterTo == EnterRoute.To.Result) { if (campaignBattle != null) FinishCampaignBattle(); else NewBattle(); }
             else if (!Ending && LmbPressed && hud.MenuAt(ms.Position) is MenuItem m) MenuChoice(m);
         }
         else
@@ -590,7 +601,7 @@ sealed partial class BattleScreen
                         else skipMouse = true;
                     }
                 }
-                if (deploying && (ctl.Pressed(Act.Pause) || (Pressed(Keys.Enter) && !enterTaken) || (LmbPressed && hud.StartAt(ms.Position))))
+                if (deploying && (ctl.Pressed(Act.Pause) || enterTo == EnterRoute.To.Start || (LmbPressed && hud.StartAt(ms.Position))))
                 {
                     BeginFight(); // the horn, and the drop onto the captain (BattleScreen.Planning.cs)
                     if (Spectating) InitSpectator();
@@ -610,6 +621,7 @@ sealed partial class BattleScreen
         }
         IsMouseVisible = command || fieldCommand || Overlay;
         battle.Commanding = command;
+        if (!deploying) battle.SettleKeyPlaces();
 
         // The opening sweep runs until it ends or you press anything.
         if (intro >= 0) { intro += dt; if (intro > IntroTime || LmbPressed || Inp.Keys().GetPressedKeyCount() > 0) intro = -1; }
@@ -882,6 +894,7 @@ sealed partial class BattleScreen
         hud.ShowResult = battle.Winner >= 0 && !pursuing && !helpOpen && !Ending;
         hud.InCampaign = campaignBattle != null;
         hud.Deploying = deploying;
+        hud.TipOwnsEnter = !TipsHeld && Tips.Active;
         hud.DeployLast = memory is { LastDeploy.Count: > 0 } && !battle.Options.Siege && !battle.Options.Tournament ? memory.DeployAsLast : null;
         if (!deploying) rebindingSquad = null;
         hud.RebindingSquad = rebindingSquad;

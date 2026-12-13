@@ -243,6 +243,8 @@ pinned foe in the flank: `Close` walks the front to `FlankPoint`; or wrap: `Squa
 - passing strikes at anything in reach; horse archers shoot from the saddle and skirmish when charging. A mounted shooter carries
   `Fighter.SaddleAmmo` (0.67) of a foot shooter's ammo, rides at `Fighter.SaddleHorsePace` (0.8) of his mount's speed, and scatters
   1.7x wider while mounted (`Battle.Loose`);
+- every mounted shooter needs a `blade` in `troops.json` (`Troops.Validate`); `ChangeWeapons` swaps the company to it when
+  the shot is gone. Spent riders only join a fresh pull-out (`JoinWithdraw`), or they lock each other in `Withdraw`;
 - not charging: hold the slot, but counter-charge anything within 15 m;
 - `Charge`: aim 6 m past the target to ride through, couch the lance at speed; once through, `Withdraw`;
 - `Withdraw`: ride away from the enemy mass for 4 s, then `Charge` again (veteran horse instead ride to the company's rally
@@ -565,6 +567,19 @@ The command view runs at the battle's speed (`Speeds`, x0.25 to x3); the sim kee
 strikes; test `CaptainKeepsGuard`). To add an order to the deck: a `Cmd`, an `Info` entry, a case in `BattleScreen.Command`,
 and a line in `LayoutOrders` saying when it shows.
 
+**HUD text gotchas.** (1) Measure and cut HUD writing with the HUD's own `TW`/`Fit`, never `kit.Fit`/`kit.TW`: `kit` is the menus' `Ui`
+(serif display face at its own scale), the HUD draws in the body face at `Hud.Ui`, so `kit.Fit` cut names too early or not at all
+(this made four ARCHERS cards read the same). (2) Two scales: panels use `Settings.HudUi`; the few lines that must be read mid-fight
+(health, who orders go to) use `Settings.HudTextUi` through `TextE`/`TextER`/`TWE`, centred in a box with `TextMid`. (3) A button
+or ring tile is as wide as its word (`TW(label) + pad`), a tooltip as wide as its text, so no label ends in an ellipsis; a company's
+name is `Battle.CompanyLabel` ("ARCHERS II") everywhere and `Hud.FitLabel` keeps the numeral when a card is narrow. (4) A cue must not
+rest on colour alone: low health is the `warn` glyph plus the words LOW HEALTH, an incoming blow is a second chevron as well as red.
+(5) The Control Hints setting (`Settings.HideControlHints`) turns off only passive reminders (`FightHints`, the camera chip, the F1
+tag); alerts, prompts, refusals and what you have picked always show. **Company keys:** `CompanyKeys.Resolve` is the only list of which
+key picks which company (input, badges, F1 read it); `Squad.KeyPlace` is frozen at the first fight tick (`Battle.SettleKeyPlaces`) so a
+loss never moves a number. **One Enter, one step:** `EnterRoute.Of` is computed once per update from the state at its start, so the
+press that closes a result cannot also leave the pursuit, and the one that dismisses a tip cannot also start the battle.
+
 **First person** (`BattleScreen.FirstPerson.cs`, `FpRig.cs`, `Puppet3D.FirstPerson.cs`, `Hud.Perspective.cs`). `FpRig` is headless and
 only reads the unit: each frame it finds the pose the sim asks for (a cut's path follows `SwingProgress`, so steel meets men when the
 sim says so), carries a change of pose over on a spring, and adds sway, stride and recoil. Hands are in camera space and drawn with
@@ -576,7 +591,9 @@ The wounds and the veil are screen drawing; nothing here may write to the sim (r
 
 `Controls.cs`: the `Act` enum lists every bindable action; `Controls.Defaults` maps them to keys or mouse buttons; players
 can rebind in `controls.json`. Read input with `ctl.Pressed(Act.X)`, `ctl.Down(Act.X)`. New actions should also appear
-in the F1 help (`Hud.Help`). Some map keys (P, K, L, R) are hard-coded in `MapScreen.Update`.
+in the F1 help (`Hud.Help`). Some map keys (P, K, L, R) are hard-coded in `MapScreen.Update`. The number keys that pick a company
+are not an `Act` each: they go through `CompanyKeys` (a custom key per company in `controls.json`/the deployment rebind, which
+refuses 0 and any key already bound to a non-map action, and trades keys when another company holds the one asked for).
 
 ---
 

@@ -100,7 +100,7 @@ public sealed partial class Campaign
                 Beat = ("THE MEN NOTICE", new[] { "THE MEN DO NOT MEET YOUR EYES. THE FIRE BURNS DARKER THAN IT SHOULD.", pious != null ? $"{pious.Name.ToUpperInvariant()} WILL NOT SERVE A MAN WHO BURNS LIKE THAT." : "NO ONE SAYS IT ALOUD. YET." });
                 break;
             case 2:
-                if (Captain.Order != "" && Captain.Order != "hollow") LeaveOrder();
+                foreach (var o in S.Orders) Revoke(o);
                 foreach (var o in S.Orders) o.Standing = MathF.Min(o.Standing, -50);
                 Beat = ("HUNTED", new[] { "EVERY ORDER KNOWS WHAT YOU ARE NOW. THEIR KNIGHTS WILL HUNT YOU.", "VILLAGES BAR THEIR GATES TO YOU." });
                 break;

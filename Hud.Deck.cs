@@ -10,7 +10,8 @@ namespace Ironfield;
 /// top, its arms along the bottom.)
 sealed partial class Hud
 {
-    /// An order as the deck and the ring show it: name, the short word under its picture, picture, key, and a line for the hover card.
+    /// An order as the deck, the bar and the ring show it: name, the short word under its picture, picture, key, and a line for the hover card.
+    /// Every place that lays out buttons measures `Short` as drawn, so a long word gets the room it needs.
     public record OrderInfo(string Name, string Short, string Icon, Act? Key, string Tip);
 
     public static readonly Dictionary<Cmd, OrderInfo> Info = new()
@@ -18,10 +19,10 @@ sealed partial class Hud
         [Cmd.Charge] = new("FULL CHARGE", "CHARGE", "fire", Act.FullCharge, "EVERY MAN RUNS IN: NO LINE KEPT"),
         [Cmd.Engage] = new("ENGAGE", "ENGAGE", "sword", Act.Charge, "ATTACK THE NEAREST ENEMY, KEEPING RANKS IF DRILLED"),
         [Cmd.AttackMove] = new("ATTACK MOVE", "A-MOVE", "up", null, "CLICK: MARCH THERE, CHARGE WHAT COMES NEAR"),
-        [Cmd.Advance] = new("ADVANCE", "ADVANCE", "step", Act.Advance, "STEP 15 M TOWARD THE ENEMY"),
+        [Cmd.Advance] = new("ADVANCE 15 M", "ADVANCE", "step", Act.Advance, "A SHORT STEP TOWARD THE ENEMY"),
         [Cmd.Hold] = new("HOLD", "HOLD", "shield", Act.HoldPosition, "STAND HERE AND KEEP YOUR RANKS"),
         [Cmd.Follow] = new("FOLLOW ME", "FOLLOW", "flag", Act.Follow, "FALL IN BEHIND THE CAPTAIN"),
-        [Cmd.FallBack] = new("FALL BACK", "RETREAT", "back", Act.FallBack, "STEP 20 M AWAY FROM THE ENEMY"),
+        [Cmd.FallBack] = new("FALL BACK 20 M", "BACK 20 M", "back", Act.FallBack, "A SHORT STEP BACK: THE COMPANY STAYS ON THE FIELD"),
         [Cmd.FormHere] = new("FORM ON ME", "ON ME", "crown", Act.FormHere, "DRAW UP IN FRONT OF THE CAPTAIN"),
         [Cmd.ShapeLine] = new("LINE", "LINE", "f_line", null, "THE PLAIN LINE: GOOD AT MOST THINGS"),
         [Cmd.ShapeWall] = new("SHIELD WALL", "WALL", "f_wall", null, "LOCKED SHIELDS: TURNS ARROWS, MOVES SLOWLY"),
@@ -163,23 +164,33 @@ sealed partial class Hud
         const int left = 2, right = 6;
         bool fan = ShapesOpen && layoutShapes.Count > 0;
         int rowCount = Math.Max((layoutFight.Count + left - 1) / left, 1 + (layoutMore.Count + right - 1) / right) + (fan ? 1 : 0);
-        int bs = U(58), bh = U(44), gap = U(4), split = U(10), gw = (left + right) * (bs + gap) - gap + split;
+        // Each column is as wide as the longest label in it (never under 58 units): a long word widens its own column, not the deck.
+        int bh = U(44), gap = U(4), split = U(10);
+        var colW = new int[left + right];
+        Array.Fill(colW, U(58));
+        void Widen(int col, Cmd c) => colW[col] = Math.Max(colW[col], TW(Info[c].Short, 1) + U(10));
+        for (int i = 0; i < layoutShapes.Count; i++) Widen(i, layoutShapes[i]);
+        for (int i = 0; i < layoutFight.Count; i++) Widen(i % left, layoutFight[i]);
+        for (int i = 0; i < layoutMove.Count; i++) Widen(left + i % right, layoutMove[i]);
+        for (int i = 0; i < layoutMore.Count; i++) Widen(left + i % right, layoutMore[i]);
+        var colX = new int[left + right];
+        int gw = 0;
+        for (int i = 0; i < colW.Length; i++) { colX[i] = gw; gw += colW[i] + (i + 1 < colW.Length ? gap : 0) + (i == left - 1 ? split : 0); }
         int x0 = W - gw - U(18), y0 = H - U(18) - rowCount * (bh + gap) + gap;
         deck = new Rectangle(x0 - U(8), y0 - U(24), gw + U(16), H - U(10) - (y0 - U(24)));
         int r = 0;
         if (fan) // the fan opens above the orders, so those keep their places
         {
             for (int i = 0; i < layoutShapes.Count; i++)
-                buttons.Add((new Rectangle(x0 + i * (bs + gap), y0, bs, bh), layoutShapes[i]));
+                buttons.Add((new Rectangle(x0 + colX[i], y0, colW[i], bh), layoutShapes[i]));
             r++;
         }
-        int xr = x0 + left * (bs + gap) + split;
         for (int i = 0; i < layoutFight.Count; i++)
-            buttons.Add((new Rectangle(x0 + i % left * (bs + gap), y0 + (r + i / left) * (bh + gap), bs, bh), layoutFight[i]));
+            buttons.Add((new Rectangle(x0 + colX[i % left], y0 + (r + i / left) * (bh + gap), colW[i % left], bh), layoutFight[i]));
         for (int i = 0; i < layoutMove.Count; i++)
-            buttons.Add((new Rectangle(xr + i * (bs + gap), y0 + r * (bh + gap), bs, bh), layoutMove[i]));
+            buttons.Add((new Rectangle(x0 + colX[left + i % right], y0 + r * (bh + gap), colW[left + i % right], bh), layoutMove[i]));
         for (int i = 0; i < layoutMore.Count; i++)
-            buttons.Add((new Rectangle(xr + i % right * (bs + gap), y0 + (r + 1 + i / right) * (bh + gap), bs, bh), layoutMore[i]));
+            buttons.Add((new Rectangle(x0 + colX[left + i % right], y0 + (r + 1 + i / right) * (bh + gap), colW[left + i % right], bh), layoutMore[i]));
     }
 
     // ---------- the top bar ----------
@@ -234,7 +245,11 @@ sealed partial class Hud
         kit.TugBar(new Rectangle(x, y + U(20), bw, U(8)), f, SideArms(0).Ui, Foe);
         Text($"{mine}", x, y, Kit.Parchment);
         TextR($"{foes}", x + bw, y, Kit.Parchment);
-        TextC(f > 0.6f ? "WINNING" : f < 0.4f ? "LOSING" : "EVEN", x + bw / 2f, y + U(4), f > 0.6f ? Ok : f < 0.4f ? Bad : Dim, 1);
+        // Before the horn the bar forecasts ("OUTMATCHED"); it only says LOSING once blows have been traded.
+        string verdict = Deploying ? (f > 0.6f ? "FAVOURED" : f < 0.4f ? "OUTMATCHED" : "EVEN") : f > 0.6f ? "WINNING" : f < 0.4f ? "LOSING" : "EVEN";
+        TextC(verdict, x + bw / 2f, y + U(4), f > 0.6f ? Ok : f < 0.4f ? Bad : Dim, 1);
+        if (new Rectangle(x, y, bw, U(30)).Contains(Mouse))
+            hint = (Deploying ? "A FORECAST" : "STRENGTH NOW") + " FROM ARMS AND HEALTH, NOT HEADS: A RIDER COUNTS FOR MORE THAN A BOWMAN";
         int t = (int)B.Time, rx = x + bw + U(60);
         kit.Icon("clock", rx, y + U(3), Dim, 1);
         Text($"{t / 60}:{t % 60:00}", rx + U(12), y, Color.White);
@@ -351,7 +366,7 @@ sealed partial class Hud
         {
             float ready = e.Reload <= 0 ? 1 : 1 - Math.Clamp(e.Reload / e.Def.Reload, 0, 1);
             string tgt = e.Mark != null ? "WALL / GROUND MARK" : e.Crew.Target is { Alive: > 0 } t ? t.Name.ToUpperInvariant() : "AUTO-TARGETING";
-            Text($"TARGET: {kit.Fit(tgt, w - U(48))}", x, y, e.Mark != null || e.Crew.Target != null ? Gold : Style.Text, 1); y += U(12);
+            Text($"TARGET: {Fit(tgt, w - U(48))}", x, y, e.Mark != null || e.Crew.Target != null ? Gold : Style.Text, 1); y += U(12);
             Text(ready >= 1 ? "READY TO FIRE" : $"RELOADING {ready * 100:0}%", x, y, ready >= 1 ? Ok : Dim, 1); y += U(10);
             kit.Gauge(new Rectangle(x, y, w, U(4)), ready, ready >= 1 ? Gold : Friendly); y += U(10);
             Text("RIGHT-CLICK WALL, GATE OR FOE TO AIM.", x, y, Style.Text, 1); y += U(11);
@@ -376,8 +391,8 @@ sealed partial class Hud
         string men = $"{who.Sum(s => s.Alive)} MEN";
         bool titleHover = DeckTitleAt(Mouse);
         if (Selected.Count > 0) head = "< " + head; // a click on the title goes back to all companies
-        Text(kit.Fit(head, deck.Width - TW(men, 1) - U(24)), deck.X + U(9), deck.Y + U(7), titleHover ? Color.White : Gold, 1);
-        if (titleHover) Text("ALL DIVISIONS", deck.X + U(9), deck.Y - U(12), Color.White, 1);
+        Text(Fit(head, deck.Width - TW(men, 1) - U(24)), deck.X + U(9), deck.Y + U(7), titleHover ? Color.White : Gold, 1);
+        if (titleHover) Text("ALL COMPANIES", deck.X + U(9), deck.Y - U(12), Color.White, 1);
         TextR(men, deck.Right - U(9), deck.Y + U(7), Style.Text * 0.85f, 1);
         Rect(new Rectangle(deck.X + U(8), deck.Y + U(19), deck.Width - U(16), U(1)), Kit.GiltDark * 0.55f);
         Cmd? over = null;
@@ -394,7 +409,7 @@ sealed partial class Hud
             chrome.Draw9(sb, r, UiChrome.BtnFrame, 8, bb, lit || hover ? Gold : Kit.GiltDark * 0.78f);
             var col = locked ? Kit.Mul(Dim, 0.65f) : lit ? Color.White : hover ? Kit.Parchment : Style.Text;
             kit.Icon(info.Icon, r.X + (r.Width - U(21)) / 2, r.Y + U(6), col, 3);
-            TextC(kit.Fit(info.Short, r.Width - U(4)), r.Center.X, r.Bottom - U(12), col, 1);
+            TextC(Fit(info.Short, r.Width - U(4)), r.Center.X, r.Bottom - U(12), col, 1);
             if (info.Key is Act k && Ctl.First(k) is { Length: > 0 and <= 2 } key)
             {
                 int kw = Math.Max(U(11), TW(key, 1) + U(4));
@@ -405,6 +420,7 @@ sealed partial class Hud
         }
         if (over is not Cmd oc)
         {
+            if (Settings.Current.HideControlHints) return;
             string kh = $"{Ctl.Name(Act.Help)} KEYS";
             int kw = TW(kh, 1) + U(12);
             var kp = new Rectangle(deck.Right - U(2) - kw, deck.Y - U(15), kw, U(13));
@@ -426,7 +442,7 @@ sealed partial class Hud
             Rect(cap, Color.Black * 0.5f); Frame(cap, Kit.Mul(Gold, 0.7f), U(1));
             Text(kn, cap.X + U(4), cap.Y + U(3), Gold, 1);
         }
-        Text(kit.Fit(tip, card.Width - U(16)), card.X + U(8), card.Y + U(20), Dim, 1);
+        Text(Fit(tip, card.Width - U(16)), card.X + U(8), card.Y + U(20), Dim, 1);
     }
 
     // ---------- the company cards ----------
@@ -477,7 +493,7 @@ sealed partial class Hud
                 var band = new Rectangle(r.X + U(3), r.Y + U(35), r.Width - U(6), U(11));
                 Rect(band, Color.Black * 0.8f);
                 Rect(new Rectangle(band.X, band.Y, band.Width, U(1)), pc * 0.8f);
-                TextC(kit.Fit(plate, band.Width - U(4)), band.Center.X, band.Y + U(3), pc, 1);
+                TextC(Fit(plate, band.Width - U(4)), band.Center.X, band.Y + U(3), pc, 1);
             }
             // Its order as one picture in the corner (PT4); a crossed bow when it holds its fire, a dot for orders queued or a
             // standing rule. Formation, drill, tier and the rest are on the hover card.
@@ -494,10 +510,8 @@ sealed partial class Hud
             // A gold flash when a new order reaches it (PT4 6): you see the order land, not only hear it.
             if (OrderFlash(s) is float fl and > 0) { Rect(r, Gold * (0.35f * fl)); Frame(r, Gold, U(2)); }
 
-            // The troop's name by measured width; too long, its last word ("YEOMAN ARCHERS" -> "ARCHERS"), then cut.
-            string nm = s.Name.ToUpperInvariant();
-            if (TW(nm, 1) > r.Width - U(2)) nm = kit.Fit(nm.Split(' ').Last(), r.Width - U(2));
-            TextC(nm, r.X + r.Width / 2f, r.Y + U(52), Dim, 1);
+            // The troop's name where it fits and has no twin; else the company's label ("ARCHERS II"), cut to the card.
+            TextC(CardName(s, r.Width - U(2)), r.X + r.Width / 2f, r.Y + U(52), Dim, 1);
             TextC($"{active}/{s.StartCount}", r.X + r.Width / 2f, r.Y + U(61), Color.White);
             kit.Gauge(new Rectangle(r.X + U(4), r.Y + U(76), r.Width - U(8), U(6)), active / (float)Math.Max(1, s.StartCount), cloth.Ui);
             kit.Gauge(new Rectangle(r.X + U(4), r.Y + U(84), r.Width - U(8), U(6)), morale / 100f, MoraleColor(morale));

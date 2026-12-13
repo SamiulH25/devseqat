@@ -276,6 +276,7 @@ static partial class Kit
         ["fire"] = new[] { "...X...", "..XX...", "..XXX.X", ".XXoXXX", "XXooXXX", "XXoooXX", ".XXXXX." },
         ["scroll"] = new[] { "XXXXXX.", "XoooooX", ".XoooX.", ".XoooX.", ".XoooX.", "XoooooX", ".XXXXXX" },
         ["spear"] = new[] { ".....X.", "....XXX", "...XXoX", "..X.XX.", ".X.....", "X......", "......." },
+        ["warn"] = new[] { "...X...", "..XXX..", "..XoX..", ".XXoXX.", ".XXoXX.", "XXXXXXX", "XXXoXXX" },
         ["boot"] = new[] { "..XXX..", "..XXX..", "..XXX..", "..XXX..", "..XXXX.", "XXXXXXX", "XXXXXXX" },
         ["mug"] = new[] { ".XXXX..", ".XXXXXX", ".XooX.X", ".XooX.X", ".XooXXX", ".XXXX..", "......." },
         ["anvil"] = new[] { ".......", "XXXXXXX", ".XXXXX.", "..XXX..", "..ooo..", ".XXXXX.", "XXXXXXX" },

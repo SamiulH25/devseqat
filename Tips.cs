@@ -13,7 +13,7 @@ static class Tips
 
     /// Alden is teaching (a first fight, the map's first steps): the tips on the same things keep quiet, and are not shown later.
     public static bool Taught;
-    static readonly HashSet<string> Basics = new() { "welcome", "settlement", "encounter", "upgrade", "results", "deploy", "field", "listen", "command", "cinematic", "river", "wood", "height" };
+    static readonly HashSet<string> Basics = new() { "welcome", "settlement", "encounter", "upgrade", "results", "deploy", "field", "listen", "fieldcmd", "command", "cinematic", "river", "wood", "height" };
 
     public static void Show(string key, string text)
     {
@@ -24,7 +24,7 @@ static class Tips
 
     /// The battle is in command view: a tip about fighting waits for the field view, and one about commanding for this one.
     public static bool InCommand;
-    static readonly HashSet<string> FieldOnly = new() { "field", "listen" }, CommandOnly = new() { "command" };
+    static readonly HashSet<string> FieldOnly = new() { "field", "listen", "fieldcmd" }, CommandOnly = new() { "command" };
     /// The step each stepped tip is on: its own, so a tip left half read in one view does not move another's.
     static readonly Dictionary<string, int> pages = new();
     static int PageOf(int i) => pages.GetValueOrDefault(queue[i].Key);

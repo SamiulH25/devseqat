@@ -217,7 +217,7 @@ public static partial class SelfTest
         // W4: the new realms' four lines are their own culture's from tier III up (tiers I-II are the shared or kin recruits);
         // no realm fields a stranger's troops.
         foreach (var f in Factions.All)
-            Check(f.Lines.Values.All(l => l.All(t => Factions.Open(f.Culture, Troops.Get(t).Culture))), $"{f.Name} fields no stranger's troops");
+            Check(f.Lines.Values.All(l => l.All(t => Factions.Open(f.Culture, Troops.Get(t).Culture) || Factions.Culture(f.Culture)!.Hires.Contains(t))), $"{f.Name} fields no stranger's troops but those it hires");
         foreach (var f in Factions.All.Skip(3))
         {
             int ownLines = f.Lines.Values.Count(l => l.Skip(2).All(t => Troops.Get(t).Culture == f.Culture));
@@ -244,7 +244,7 @@ public static partial class SelfTest
         // Garrisons: the Saltmarsh League keeps fuller seats than the Khaganate.
         float Fill(int f) => c.S.Settlements.Where(s => s.Faction == f && s.Kind != SettlementKind.Village).SelectMany(s => s.Garrison)
             .Average(g => g.Men / (float)Rules.CapOf(g.Troop, Rules.RoleOf(g)));
-        int league = Factions.IndexOf("League of Brinemere"), khaganate = Factions.IndexOf("Naryn Khaganate");
+        int league = Factions.IndexOf("League of Brinemere"), khaganate = Factions.IndexOf("The Eyries of Naryn");
         Console.WriteLine($"tempers: garrison fill league {Fill(league):0.00}, khaganate {Fill(khaganate):0.00}");
         Check(Fill(league) > Fill(khaganate), "the League keeps fuller garrisons than the Khaganate");
         // A lord of the Order digs out a holdout he outweighs; an Azure lord leaves it be.

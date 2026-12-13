@@ -203,5 +203,5 @@
       }
   };
 
-  return { sink, dye, into, sub, add, mul, dot, cross, len, norm, mean, mix, part, face, loft, ring, arc, around, limb, tube, box, plate, cloth: cloth2 };
+  return { sink, paint, speckle, dye, into, sub, add, mul, dot, cross, len, norm, mean, mix, part, face, loft, ring, arc, around, limb, tube, box, plate, cloth: cloth2 };
 }

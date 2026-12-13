@@ -365,8 +365,18 @@ sealed partial class Puppet
     /// shoulder coming up level (`Draw`), a bolt laid along it when he is aimed.
     void Crossbow(Unit u, Pose p)
     {
-        if (Detail == 0) BillRect(new(-0.1f, 1.15f, -0.2f), curPal.Quiver, false);
+        bool powder = Weapons.Of(look.Weapon).Has("powder");
+        if (!powder && Detail == 0) BillRect(new(-0.1f, 1.15f, -0.2f), curPal.Quiver, false);
         if (u.Type.HasShield && Detail == 0 && look.Shield is not ("pavise" or "ship_pavise")) PlaneRect(new(0.05f, 1.0f, -0.24f), -Vector3.UnitZ, curLook.Shield);
+        if (powder && p.Haul >= 0)
+        {
+            var up = Vector3.Normalize(new Vector3(-0.04f, 1, 0.06f)); // the gonne on its butt, the left hand ramming
+            var foot = new Vector3(0.06f, 0.55f, 0.4f);
+            ArmTo(1, foot + up * 0.22f);
+            ArmTo(-1, foot + up * (1.2f - 0.26f * p.Haul));
+            SpanRect(foot, up, curLook.Weapon, curLook.WeaponLen, 0);
+            return;
+        }
         if (p.Haul >= 0)
         {
             var down = Vector3.Normalize(new Vector3(0, -1, 0.08f)); // the prod and its stirrup at his feet, the butt at his belly
@@ -382,7 +392,7 @@ sealed partial class Puppet
         ArmTo(1, at + dir * 0.12f);
         ArmTo(-1, at + dir * 0.42f);
         SpanRect(at, dir, curLook.Weapon, curLook.WeaponLen, 0);
-        if (p.Draw > 0.95f && u.Action != UnitAction.Recover) SpanRect(at + dir * 0.3f + Vector3.Up * 0.03f, dir, curPal.Arrow, curPal.ArrowLen, 0);
+        if (!powder && p.Draw > 0.95f && u.Action != UnitAction.Recover) SpanRect(at + dir * 0.3f + Vector3.Up * 0.03f, dir, curPal.Arrow, curPal.ArrowLen, 0);
     }
 
     /// A bowman shooting: the bow arm out straight at the mark, the string hand drawn from the bow back to his cheek, the

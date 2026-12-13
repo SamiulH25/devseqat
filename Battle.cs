@@ -24,6 +24,7 @@ public sealed class Projectile
     public float Damage, Stuck = -1; // Stuck >= 0: seconds spent lying in the ground
     /// What flies: an arrow or bolt, a javelin or a sling stone (drawn and heard differently; the flight is the same).
     public Grip Kind = Grip.Bow;
+    public bool Powder; // a gonne's ball: through any shield, drawn as a tracer
 }
 
 /// Headless battle simulation. No graphics, so the self-test can run it.
@@ -50,7 +51,7 @@ public sealed partial class Battle
 
     public static float ProjectileSpeed(Grip kind, string weapon) => kind switch
     {
-        Grip.Crossbow => 52f,
+        Grip.Crossbow => Weapons.Of(weapon).Has("powder") ? 92f : 52f,
         Grip.Bow => Weapons.Of(weapon).Has("longbow") ? 44f : 38f,
         Grip.Sling => 32f,
         Grip.Thrown => 24f,
@@ -131,6 +132,7 @@ public sealed partial class Battle
         Deploy(0, player, (int)(player.Companies.Sum(c => c.Count) * share));
         Deploy(1, enemy, (int)(enemy.Companies.Sum(c => c.Count) * share));
         SetupUnderlain(enemy);
+        DismountForWalls(); // an army of horse alone goes at a wall on foot (BattleAssault.cs)
         foreach (var u in Units) u.Buried = u.Type.Has("lurk");
         UpdateCentroids();
         BuildDivisions(0, player);
@@ -420,6 +422,7 @@ public sealed partial class Battle
         if (t.Flying) { flyers = true; u.Altitude = FlyHigh; } // a wyvern takes the field on the wing
         if (t.Wild && t.Has("web")) u.Spit = 1.5f + Units.Count % 5 * 0.5f; // spiders find their range before they spit
         KindleKnight(u);
+        KindleHollow(u);
         Units.Add(u);
         return u;
     }
@@ -492,6 +495,8 @@ public sealed partial class Battle
             if (u.Pull > 0 && Time - u.PullHeld > 0.2f) u.Pull = 0; // lost his mark: the string goes slack
             Tire(u, dt);
             if (u.Type.Has("regen")) Regen(u, dt);
+            if (u.Type.Has("onrush")) Rush(u);
+            if (u.Type.Has("netter")) CastNet(u, dt);
             if (u.Poison > 0 || u.Type.Wild) UpdateBeast(u, dt); // poison, webs, flight (BattleMonsters.cs)
         }
         Mark(4);
@@ -502,6 +507,7 @@ public sealed partial class Battle
         Mark(6);
         UpdateChampion(dt);
         UpdateKnights(dt);
+        UpdateHollow(dt); // the Black Flame's foot: its tithe, its fire, its call (BattleHollow.cs)
         UpdateArrows(dt);
         UpdateBlazes();
         UpdateEngines(dt); // engines of war (BattleEngines.cs)
@@ -592,6 +598,7 @@ public sealed partial class Battle
         s.Alive = n;
         UpdateOrders(s); // queued steps and the standing rule (BattleQueue.cs)
         Skirmish(s);    // archers set to skirmish give ground to a closing foe (BattleSkirmish.cs)
+        ChangeWeapons(s); // bows put up for blades (BattleEyries.cs)
         if (!s.RoutSounded && n > 0 && s.Units.Count(u => u.Active && u.Routing) > n) { s.RoutSounded = true; Sound(Cue.Rout, s.Centroid()); if (s.Team == 1) { Sound(Cue.Cheer, s.Centroid()); AwardBattleSkill("Tactics", 0.5f); } }
         Tactics(s);     // its own wits: refuse a flank, wrap, re-form (BattleTactics.cs)
         March(s, dt);   // the formation marches to its orders as a block (BattleMarch.cs)

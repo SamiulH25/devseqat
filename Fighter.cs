@@ -20,8 +20,8 @@ public sealed record FighterKit(GearDef Weapon, GearDef Shield, GearDef Body, Ge
     public IEnumerable<GearDef> Pieces => new[] { Weapon, Shield, Body, Helm, Legs, Feet, Hands };
     /// What a man wearing this look has on; null if a part has no piece.
     public static FighterKit? Of(Look l) =>
-        Gear.PieceOf("weapon", l.Weapon) is { } w && Gear.PieceOf("shield", l.Shield) is { } s && Gear.PieceOf("body", l.Body) is { } b
-        && Gear.PieceOf("helm", l.Head) is { } h && Gear.PieceOf("legs", l.Legs) is { } lg && Gear.PieceOf("feet", l.Feet) is { } f
+        Gear.PieceOf("weapon", l.Weapon) is { } w && (Gear.Find(l.ShieldPiece) ?? Gear.PieceOf("shield", l.Shield)) is { } s && (Gear.Find(l.BodyPiece) ?? Gear.PieceOf("body", l.Body)) is { } b
+        && (Gear.Find(l.HelmPiece) ?? Gear.PieceOf("helm", l.Head)) is { } h && Gear.PieceOf("legs", l.Legs) is { } lg && Gear.PieceOf("feet", l.Feet) is { } f
         && Gear.PieceOf("hands", l.Hands) is { } hd ? new(w, s, b, h, lg, f, hd) : null;
 }
 
@@ -60,7 +60,8 @@ public static class Fighter
         t.Damage = w.Damage * Q(w) * (shoots ? b.Shot + s.Bowcraft * b.ShotPerBowcraft : b.Damage + s.Arms * b.DamagePerArms);
         t.SidearmDamage = shoots ? Sidearm * (b.Damage + s.Arms * b.DamagePerArms) : 0; // a knife or short sword, wielded with his Arms
         (t.Reach, t.Windup, t.Recover, t.Pierce, t.VsMounted) = (shoots ? w.Reach : w.Reach * b.Reach, w.Windup * swing, w.Recover * swing, w.Pierce, w.VsMounted);
-        t.Ammo = w.Ammo;
+        t.Ammo = Weapons.Of(w.Look).Has("powder") ? Math.Clamp(t.Tier - 2, 1, 3)
+            : t.Culture == "southern" && Weapons.Of(w.Look).Has("burns") ? Math.Min(w.Ammo, t.Tier + 1) : w.Ammo;
         t.Range = shoots ? w.Range * (b.Range + s.Bowcraft * b.RangePerBowcraft) : w.Range;
         t.Reload = shoots ? w.Reload * (b.Reload + s.Bowcraft * b.ReloadPerBowcraft) : w.Reload;
         float guard = k.Shield.Look == "none" ? k.Shield.Block * w.Parry : k.Shield.Block * Q(k.Shield); // no shield: the weapon parries

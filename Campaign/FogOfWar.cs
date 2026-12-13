@@ -22,7 +22,7 @@ public partial class Campaign
 
     /// Whether the map shows this party: those in sight, the one you ride at or have met, the quarry or charge of a job
     /// you took, and holds you have found.
-    public bool Shown(Party p) => p == Player || p == Encounter || p.Id == Player.ChaseId || InSight(p.Pos) || p.Lair && IsExplored(p.Pos) || OnAJob(p.Id);
+    public bool Shown(Party p) => p == Player || p == Encounter || p.Id == Player.ChaseId || InSight(p.Pos) || p.Lair && IsExplored(p.Pos) || OnAJob(p.Id) || OnTheWind(p);
 
     bool OnAJob(int party)
     {

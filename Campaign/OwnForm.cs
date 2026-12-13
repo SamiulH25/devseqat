@@ -11,7 +11,7 @@ public sealed partial class Campaign
     public static readonly (string Style, string Kind, string Word, string From, string Line)[] Styles =
     {
         ("answer", "counter", "Answer", "measured_blade", "For a while your parries come easier and each one strikes back hard."),
-        ("charge", "leap", "Charge", "falcon_dive", "Drive at a foe ahead and strike him down; the only leap you can make from the saddle."),
+        ("charge", "leap", "Charge", "wolf_leap", "Drive at a foe ahead and strike him down; the only leap you can make from the saddle."),
         ("mark", "shot", "Mark", "sky_arrow", "An arrow of aura down your line, through the men in its way."),
         ("ruin", "burst", "Ruin", "ashen_smite", "Your weapon's weight thrown round you: the men nearest are struck down."),
         ("wall", "guard", "Wall", "ashen_guard", "For a while every blow from the front stops on your guard."),
@@ -33,7 +33,7 @@ public sealed partial class Campaign
     }
 
     /// Can you make your own form: an Aura Expert, never sworn to an order, without one yet.
-    public bool MayMakeForm => Captain.AuraTier >= 3 && Captain.Order == "" && Captain.Forsworn.Count == 0 && Captain.OwnForm == null;
+    public bool MayMakeForm => Captain.AuraTier >= 3 && Captain.OwnForm == null;
 
     /// Your top two styles, offered once the tally is full.
     void OfferOwnForm()

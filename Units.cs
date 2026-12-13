@@ -47,8 +47,11 @@ public sealed record Mount(string Id, string Name, float Hp, float Trot, float G
 /// Face is whose head it is ("man", or a creature's: "goblin" = "head.goblin.f/s/b").
 /// Visage is one man's own face (skin, hair, beard; see Variety), -1 for the troop's plain head. Drawing only.
 public sealed record Look(string Head, string Body, string Legs, string Feet, string Hands, string Shield, string Weapon,
-    bool Tabard, bool Plume, bool Cape, string Face = "man", int Visage = -1, int Features = -1, bool Gown = false, int Build = -1, bool Northern = false, string Kit = "")
+    bool Tabard, bool Plume, bool Cape, string Face = "man", int Visage = -1, int Features = -1, bool Gown = false, int Build = -1, bool Northern = false, string Kit = "",
+    string BodyPiece = "", string HelmPiece = "", string ShieldPiece = "")
 {
+    // The three *Piece ids (gear.json) name a piece with its own model (`GearDef.Wears`); Body, Head and Shield stay the plain
+    // art names that sprites and the old models know. `Kit` dresses a troop whose armour is not yet split into pieces.
     /// Whether the body is a woman's (packed with the face). `Gown`: she wears a gown to the ground. Drawing only.
     public bool Woman => Features >= 0 && Variety.UnpackFeatures(Features).Female;
 
@@ -128,18 +131,21 @@ public sealed class UnitType
     /// "feed" (a ghoul: a kill heals it). The beasts' (docs/archive/MONSTERS.md): "poison" (a bite or sting that lands keeps
     /// hurting, through armour), "web" (a spider spits webs that pin the men they land on), "brood" (a brood mother lays
     /// spiderlings as she fights), "rage" (a wounded bear hits harder and faster), "flying" (a wyvern: out of reach of
-    /// blades while aloft, it dives to strike and climbs away). Men's: "stakes" (longbowmen carry stakes to plant before their line, docs/archive/TERRAIN.md T6).
+    /// blades while aloft, it dives to strike and climbs away). Men's: "stakes" (longbowmen carry stakes to plant before their line, docs/archive/TERRAIN.md T6);
+    /// "valour1" to "valour3" (Brevon's noble horse, BattleValourKnights.cs); "hollow1" to "hollow3" (Vespra's Black Flame foot, BattleHollow.cs).
     public string[] Traits = Array.Empty<string>();
     public static readonly string[] KnownTraits = { "craven", "boss", "pack", "sweep", "knockback", "fear", "regen", "daylight", "fearless", "bones", "raised", "raise", "feed", "stakes",
         "poison", "web", "brood", "rage", "flying",
         "trample", "boulder", "prey_bows", "seize", "gaze", "burrow", "damp", "silver_weak", "spectral", "leap", "lurk", "sallow", "harrock", "gorm",
-        "outrider", "hillborn", "woodwise", "sandborn", "fenborn", "ironclad", "holdfast", "valour1", "valour2", "valour3" };
+        "thickhide", "onrush", "goring", "netter", "clings", "ridethrough1", "ridethrough2", "ridethrough3", "outrider", "hillborn", "woodwise", "sandborn", "fenborn", "ironclad", "holdfast", "valour1", "valour2", "valour3", "hollow1", "hollow2", "hollow3" };
     /// A body big enough to take more room, shove men aside and stand up to a horse (a troll).
     public bool Huge => Size >= 1.6f;
     /// Bound to its boss: loses heart when he falls.
     public bool Bound => Has("craven") || Has("pack");
     /// How much of a man this is beside the common sort (Skar warriors): more life and weight of blow, fewer to a company.
     public float Bulk = 1;
+    /// How many men's places in a company one of these takes (the Eyries' horse are few: `muster` in troops.json).
+    public float Muster = 1;
     public bool Has(string trait) => Traits.Length > 0 && Array.IndexOf(Traits, trait) >= 0;
     /// Has the "flying" trait (set once on load: the sim asks every tick).
     public bool Flying;
@@ -168,14 +174,19 @@ public sealed class UnitType
     public bool Wild => Culture == "wild";
     public UnitType Clone() => (UnitType)MemberwiseClone();
 
+    /// A shooter who carries a second weapon (`blade` in troops.json): himself with it in his hand, and on that copy the
+    /// way back to the bow. The sim swaps a company over together (BattleEyries.cs).
+    [System.Text.Json.Serialization.JsonIgnore] public UnitType? Blade;
+    [System.Text.Json.Serialization.JsonIgnore] public UnitType? Bowed;
+
     UnitType? sidearmed;
-    /// This shooter as he is drawn with his knife out (drawing only): the weapon his sidearm blows are made with.
+    /// This shooter as he is drawn with his sidearm out (drawing only): the weapon his blows hand to hand are made with.
     [System.Text.Json.Serialization.JsonIgnore] // each copy would make its own, without end
     public UnitType Sidearmed => sidearmed ??= MakeSidearmed();
     UnitType MakeSidearmed()
     {
         var t = Clone();
-        t.Look = Look with { Weapon = "knife" };
+        t.Look = Look with { Weapon = Blade?.Look.Weapon ?? "knife" };
         t.SidearmDamage = 0; // the drawn copy is not a shooter: nothing draws it a second time
         t.sidearmed = null;
         return t;
@@ -225,6 +236,10 @@ public sealed class Unit
     /// A knight of Valour's rank (0: none, to III) and what is left of it (BattleValourKnights.cs).
     public int ValourRank;
     public float Valour;
+    /// A man of the Black Flame's rank (0: none, to III), and the fire laid on him by one: its heat, its end, whose it is (BattleHollow.cs).
+    public int HollowRank;
+    public float ScorchDps, ScorchUntil;
+    public Unit? ScorchBy;
     /// Battle time of the last wound (a troll heals only when left alone).
     public float HurtAt = -99;
     /// His last wound drew blood: false when his coat held and only the shock came through (`Armour.Bleeds`).
@@ -257,6 +272,9 @@ public sealed class Unit
     public float LookAt;
     /// A shooter's knife is out until this time: set when he swings hand to hand, cleared when he looses (drawing only).
     public float SidearmUntil;
+    /// A rider going through a company: the men passed on this run, and when the last one was (BattleEyries.cs).
+    public int Passed;
+    public float PassedAt = -9;
     /// When fire last bit him: overlapping fires burn a man no faster than one.
     public float BurntAt = -9;
     // CR2-CR3: 3-phase swing (Windup -> Active -> Recover), explicit directional guard, dodge & lunge footwork.
@@ -374,7 +392,7 @@ public sealed class Unit
     public float Poison;
     public Unit? PoisonedBy;
     /// Caught in a spider's web until then: barely moves, barely guards. Spit: a spider's time until its next web.
-    public float WebbedUntil = -99, Spit;
+    public float WebbedUntil = -99, Spit, RushedAt = -9;
     /// A flyer's height above the ground (metres); Climbing: it has struck and is pulling away until ClimbUntil.
     public float Altitude, ClimbUntil;
     /// The Underlain (BattleUnderlain.cs): a leap under way (-1: none), under the ground, last burnt, hammer blows taken.

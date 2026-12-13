@@ -137,7 +137,7 @@ public static partial class SelfTest
     {
         Check(KnightOrders.Validate().ToList() is var bad && bad.Count == 0, "orders.json is valid: " + string.Join("; ", KnightOrders.Validate()));
         var c = Campaign.New(91);
-        Check(c.S.Orders.Count >= 6, $"the orders stand on a new map ({c.S.Orders.Count})");
+        Check(c.S.Orders.Count == 4, $"the orders stand on a new map ({c.S.Orders.Count})");
         foreach (var o in c.S.Orders)
         {
             var def = KnightOrders.Get(o.Id);
@@ -154,13 +154,16 @@ public static partial class SelfTest
             }
         }
         Check(c.S.Characters.Where(ch => ch.Kind == "knight").All(k => k.Faction >= 0), "knights serve a realm");
+        Check(c.S.Orders.All(o => c.CapitalOf(o.Patron)?.Id == o.Chapter), "every chapter is in its realm's capital");
+        c.Tick(20);
+        Check(c.S.Orders.SelectMany(o => c.OrderParties(o.Id)).All(p => Microsoft.Xna.Framework.Vector2.Distance(p.Pos, c.SettlementById(p.HomeId)!.Pos) < 30), "the commanders are still by their chapters at the end of the first day");
         // The player may not train an order's brothers; the order's own army may.
         var lily = c.OrderParties("lily").FirstOrDefault();
         if (lily != null)
         {
             var co = lily.Companies.First(x => x.Type.Order == "");
             Check(c.CanEnterLine(lily, co, co.Troop, "lily_squires", out _), "an order trains its own brothers");
-            Check(!c.CanEnterLine(c.Player, co, co.Troop, "lily_squires", out var why) && why.Contains("LILY"), "you may not, unsworn: " + why);
+            Check(!c.CanEnterLine(c.Player, co, co.Troop, "lily_squires", out var why) && why.Contains("PYRE"), "you may not, unsworn: " + why);
         }
         // Old save: no orders yet; loading adds them without touching the main dice.
         var old = Campaign.New(92);
@@ -182,111 +185,63 @@ public static partial class SelfTest
 
     static BattleResult Bout(bool won) => new(won ? 0 : 1, 30, new List<CompanyResult>(), LeaderFate.Unhurt, LeaderFate.Unhurt, 0);
 
-    /// K4: an order sets its trial only once you are known to it; won, you swear and learn its first form; lost, you are hurt
-    /// and a little better thought of. A squire may not take its brothers; a knight-brother takes the tier IV troop.
-    static void OrderOath()
+    /// The licence: two jobs earn the trial; won, you pay and hold it; ranks open its troops and its army; fighting the order's
+    /// men tears it up, war suspends it, and it lapses unpaid.
+    static void OrderLicence()
     {
         var c = Campaign.New(93);
-        var o = c.OrderById("lily")!;
-        Check(c.CannotSeekTrial("lily") is string w && w.Contains("STANDING"), "an order that does not know you sets no trial");
-        c.RaiseStanding("lily", Campaign.TrialStanding + 1);
-        Check(c.CannotSeekTrial("lily") == null, "known to it, you may seek the trial: " + c.CannotSeekTrial("lily"));
-        float before = o.Standing;
-        c.FinishBattle(Bout(false), c.PrepareTrial("lily"));
-        Check(c.Captain.Order == "" && o.Standing > before && c.S.Hours < c.Captain.WoundedUntil, "a lost trial: unsworn, hurt, a little respected");
-        Check(c.CannotSeekTrial("lily") is string hurt && hurt.Contains("HURT"), "no second trial while hurt");
-        c.Captain.WoundedUntil = 0;
-        var report = c.FinishBattle(Bout(true), c.PrepareTrial("lily"));
-        Check(report.Won && c.Captain.Order == "lily" && c.Captain.OrderRank == 0 && c.OrderRankName == "Squire", "a won trial: you swear as a squire");
-        Check(c.CannotSeekTrial("rose") is string sworn && sworn.Contains("SWORN"), "one order at a time");
-        var co = c.Player.Companies.First();
-        string from = Troops.All.First(t => t.UpgradesTo.Contains("lily_squires")).Id;
-        Check(!c.CanEnterLine(c.Player, co, from, "lily_squires", out _), "a squire may not train the order's brothers");
-        c.Captain.OrderRank = 1;
-        Check(c.CanEnterLine(c.Player, co, from, "lily_squires", out _), "a knight-brother trains its tier IV troop");
-        Check(!c.CanEnterLine(c.Player, co, "lily_squires", "lily_knights", out _), "but not its tier V troop yet");
-    }
-
-    /// K4: a broken vow costs standing and a penance; atone by winning in the order's name; break one again before atoning
-    /// and you are cast out. Vows your creed lacks cost nothing. Some orders never take back one who left.
-    static void CreedBroken()
-    {
-        var c = Campaign.New(94);
-        c.Swear("lily"); // never sell prisoners, never rob the road
-        var o = c.OrderById("lily")!;
-        var town = c.S.Settlements.First(t => t.Kind == SettlementKind.Town);
-        float st = o.Standing;
-        c.Player.Prisoners.Add(new PrisonerGroup { Troop = "brevon_fyrd", Count = 5 });
-        c.SellPrisoners(town);
-        Check(c.Captain.Penance && o.Standing <= st - Campaign.VowCost + 0.01f, "selling prisoners breaks the Lily's vow: a penance");
-        Check(c.CannotRise() is string pen && pen.Contains("ATONE"), "no rising with a penance owed");
-        var foe = new Party { Kind = PartyKind.Lord, Faction = Enumerable.Range(0, c.S.Factions.Count).FirstOrDefault(f => c.FactionsAtWar(o.Patron, f), -1) };
-        if (foe.Faction >= 0)
-        {
-            c.OrderAfterBattle(true, new List<Party> { foe });
-            Check(!c.Captain.Penance, "a battle won against the patron's foe atones");
-            c.BreakVow("no_rob", "rob travellers on the road");
-            Check(c.Captain.Penance, "a second vow broken: penance again");
-        }
-        else c.BreakVow("no_rob", "rob travellers on the road");
-        c.BreakVow("no_rob", "rob travellers on the road");
-        Check(c.Captain.Order == "" && c.Captain.Forsworn.Contains("lily"), "broken again before atoning: cast out");
-        c.Swear("rose"); // meet every foe in person, never rob the road: selling prisoners is no sin to the Rose
-        c.Player.Prisoners.Add(new PrisonerGroup { Troop = "brevon_fyrd", Count = 5 });
-        c.SellPrisoners(town);
-        Check(!c.Captain.Penance && c.Captain.Order == "rose", "a vow your creed lacks costs nothing");
-        c.LeaveOrder();
-        c.Swear("wolf");
-        c.LeaveOrder();
-        c.RaiseStanding("wolf", 200);
-        Check(c.CannotSeekTrial("wolf") is string never && never.Contains("NEVER"), "the Wolfsworn never take back one who left");
-        // Winning against what an order hunts makes it know you, sworn or not.
-        float rose = c.StandingWith("rose");
-        c.OrderAfterBattle(true, new List<Party> { new() { Kind = PartyKind.Bandit, Faction = -1 } });
-        Check(c.StandingWith("rose") > rose, "beating brigands raises the Rose's regard");
-        c.OrderAfterBattle(false, new List<Party> { c.OrderParties("falcon").First() });
-        Check(c.StandingWith("falcon") < 0, "fighting an order's army turns it against you");
-    }
-
-    /// K4: each rank needs aura, standing and order deeds; rising teaches the order's second and great forms; the chapter
-    /// spares brothers once a week; the grand master is chosen, not made.
-    static void OrderRankGate()
-    {
-        var c = Campaign.New(95);
-        c.Swear("rose");
-        var cap = c.Captain;
-        Check(c.CannotRise() is string a && a.Contains("AURA"), "Knight-Brother needs a kindled aura");
-        cap.AuraTier = 1;
-        Check(c.CannotRise() is string b && b.Contains("STANDING"), "...and standing 30");
-        c.RaiseStanding("rose", 30);
-        Check(c.RiseInOrder() == null && cap.OrderRank == 1, "you rise to Knight-Brother");
-        cap.AuraTier = 2;
-        c.RaiseStanding("rose", 30);
-        Check(c.CannotRise() is string d && d.Contains("DEEDS"), "Knight-Captain needs an order deed");
-        cap.OrderDeeds = 1;
-        Check(c.RiseInOrder() == null && cap.OrderRank == 2 && c.SecondGifts == 1, "a Knight-Captain may take both gifts of a tier");
-        cap.AuraTier = 3; cap.OrderDeeds = 2;
-        c.RaiseStanding("rose", 30);
-        Check(c.RiseInOrder() == null && c.OrderRankName == "Knight-Commander", "he rises to Knight-Commander");
-        cap.AuraTier = 5; cap.OrderDeeds = 9;
-        Check(c.CannotRise() is string gm && gm.Contains("CHOSEN"), "the grand master is chosen, not made");
-        var chapter = c.SettlementById(c.OrderById("rose")!.Chapter)!;
+        var o = c.OrderById("lantern")!;
         c.S.Gold = 100000;
+        Check(c.CannotSeekTrial("lantern") is string w && w.Contains("JOBS"), "an order that has seen none of your work sets no trial");
+        void Job(bool hard = false) => c.TurnIn(Done(c, "lantern", hard), "coin", c.SettlementById(o.Chapter));
+        Job(); Job();
+        Check(o.Jobs == 2 && c.CannotSeekTrial("lantern") == null, "two jobs, and you may seek the trial: " + c.CannotSeekTrial("lantern"));
+        c.FinishBattle(Bout(false), c.PrepareTrial("lantern"));
+        Check(o.Licence == 0 && c.S.Hours < c.Captain.WoundedUntil, "a lost trial: no licence, and hurt");
+        c.Captain.WoundedUntil = 0;
+        var co = c.Player.Companies.First();
+        string from = Troops.All.First(t => t.UpgradesTo.Contains("lantern_pikes")).Id;
+        float gold = c.S.Gold;
+        c.FinishBattle(Bout(true), c.PrepareTrial("lantern"));
+        Check(o.Licence == 1 && c.S.Gold == gold - Campaign.LicenceFee, "a won trial: you pay the fee and hold the licence");
+        Check(c.CanEnterLine(c.Player, co, from, "lantern_pikes", out _), "licensed: you train its first troop");
+        Check(!c.CanEnterLine(c.Player, co, "lantern_pikes", "lantern_guards", out _), "but not its second yet");
+        Check(c.CannotRise("lantern") is string j && j.Contains("7 JOBS"), "rising needs more jobs");
+        for (int i = 0; i < 5; i++) Job();
+        Check(c.Rise("lantern") == null && o.Licence == 2, "Trusted at seven jobs");
+        for (int i = 0; i < 10; i++) Job();
+        Check(c.CannotRise("lantern") is string h && h.Contains("HARD"), "Honoured needs a hard job too");
+        Check(c.CannotRequestAid("lantern") != null, "no army below the highest rank");
+        Job(hard: true);
+        Check(c.Rise("lantern") == null && o.Licence == 3, "Honoured after a hard job");
         c.Player.Companies.RemoveAll(x => x != c.Player.Companies[0]);
-        Check(c.RecruitBrothers(chapter) == null && c.Player.Companies.Any(x => x.Troop == "thorn_knights"), "a knight-commander takes the tier VI brothers: " + c.RecruitBrothers(chapter));
-        Check(c.RecruitBrothers(chapter) is string spare && spare.Contains("SPARE"), "the chapter spares brothers once a week");
-        Check(c.TakeOrderContract(chapter) == null && c.S.Contracts.Any(k => k.Order == "rose"), "the chapter gives an order contract");
-        var other = c.S.Settlements.First(t => c.ChapterAt(t) is OrderState os && os.Id != "rose");
-        Check(c.RecruitBrothers(other) != null, "only your own order's chapter");
-        // War between your realm and the patron ends the oath.
-        int patron = c.OrderById("rose")!.Patron;
-        if (patron != c.Captain.Contract && c.Captain.Contract >= 0)
-        {
-            c.S.Wars.RemoveAll(x => x.A == patron && x.B == c.Captain.Contract || x.B == patron && x.A == c.Captain.Contract);
-            c.S.Wars.Add(new War { A = patron, B = c.Captain.Contract, Active = true });
-            Days(c, 1);
-            Check(c.Captain.Order == "" && !c.Captain.Forsworn.Contains("rose"), "your realm at war with the patron ends the oath, without blame");
-        }
+        var chapter = c.SettlementById(o.Chapter)!;
+        Check(c.RecruitBrothers(chapter) == null && c.Player.Companies.Any(x => x.Troop == "lantern_knights"), "the Honoured take the tier VI brothers");
+        Check(c.RecruitBrothers(chapter) is string spare && spare.Contains("SPARE"), "once a week");
+        Check(c.RequestAid("lantern") == null, "an army is sent: " + c.CannotRequestAid("lantern"));
+        var army = c.OrderParties("lantern").First(p => p.Id == o.AidParty);
+        army.Pos = c.Player.Pos + new Vector2(30, 0);
+        army.Down = false;
+        foreach (var k in army.Companies) k.Stacks[0].Men += c.Scaled(5); // a fit army, not one that must go home to refit
+        c.LordThink(army);
+        Check(army.Task == "escort" && army.Goal == c.Player.Pos, "and rides to you");
+        Check(c.RequestAid("lantern") is string soon && soon.Contains("DAYS"), "not twice in a season");
+        o.PaidUntil = (float)c.S.Hours;
+        Check(c.Privilege("lantern") == 0 && o.Licence == 3, "unpaid, it lapses but keeps its rank");
+        Check(c.Renew("lantern") == null && c.Privilege("lantern") == 3, "paid, it is in force again");
+        c.OrderAfterBattle(true, new List<Party> { c.OrderParties("lantern").First() });
+        Check(o.Licence == 0 && o.Jobs == 0, "fight the order's men and it is torn up");
+        var rival = c.CharacterById(c.Captain.Rival);
+        Check(rival != null && rival.Order == "lantern" && c.S.Flags.ContainsKey("rival_meet"), "a first licence draws a rival and starts his chain");
+        c.S.Event = new PendingEvent { Id = "rival_meet" };
+        c.Choose(0);
+        Check(c.OpinionOf(rival!, c.Me) > 0 && c.S.EventQueue.Any(q => q.Event.Id == "rival_lists"), "offering your hand warms him; the lists come next");
+        // The orders still choose their grand masters and call crusades.
+        var sky = c.OrderById("sky")!;
+        int old = sky.GrandMaster;
+        c.CharacterById(old)!.Dead = true;
+        Days(c, 1);
+        Check(sky.GrandMaster != old && c.CharacterById(sky.GrandMaster)!.OrderRank == 4, "an order chooses a commander");
     }
 
     /// K5: a vigil at a shrine, stones, old battlefield or hermit is a trial for a wall below Aura Master: it breaks the wall
@@ -394,56 +349,35 @@ public static partial class SelfTest
         Check(theirs.Timed.Any(t => t.Effect.Id == "shield_line"), "a lord's banner lays its gifts on the company beside them");
     }
 
-    /// K6 on the map: order knights bring their aura to duels and battles and weigh in auto-resolve; the rival's
-    /// chain ends in a brother or a black flame; a grand master is chosen (you, if you have earned it), and then the order rides
-    /// with you; crusades march on a great host of what an order hunts.
+    /// A job of the order's, its work done and ready to hand in.
+    static Contract Done(Campaign c, string order, bool hard)
+    {
+        var k = new Contract { Id = c.S.NextId++, Kind = "clear", Order = order, Hard = hard, Ready = true, Reward = 100, From = c.OrderById(order)!.Chapter, Text = "Done." };
+        c.S.Contracts.Add(k);
+        return k;
+    }
+
+    /// Each chapter posts its own kind of job; hiring the Lanterns and buying the Sky-Sworn's word need no licence.
+    static void OrderJobs()
+    {
+        var c = Campaign.New(93);
+        c.S.Gold = 5000;
+        c.Captain.Contract = -1; // a free company: no war closes a chapter to it
+        Check(c.TakeJob("lantern") == null && c.JobFor("lantern") is { Kind: "clear" } k && c.PartyById(k.Target)!.Kind == PartyKind.Bandit, "the Lanterns send you after brigands: " + c.CannotTakeJob("lantern"));
+        Check(c.CannotTakeJob("lantern") != null, "one job of theirs at a time");
+        Check(c.TakeJob("wolf") == null && c.PartyById(c.JobFor("wolf")!.Target)!.Kind == PartyKind.Monster, "the Wolfsworn after a beast: " + c.CannotTakeJob("wolf"));
+        Check(c.HireLanterns() == null && c.S.Gold == 5000 - Campaign.HireFee && c.OrderById("lantern")!.AidParty >= 0, "a Lantern army is hired: " + c.CannotHireLanterns());
+        var far = c.OrderParties("sky").First();
+        far.Pos = c.Player.Pos + new Vector2(c.PlayerSight * 2, 0);
+        Check(!c.Shown(far), "out of sight");
+        Check(c.BuyWord() == null && c.Shown(far), "the Sky-Sworn's word shows it: " + c.CannotBuyWord());
+    }
+
+    /// An order calls a crusade against a great host; breaking it with you in the field is a hard job done for it.
     static void OrderPolitics()
     {
-        var c = Campaign.New(97);
-        var army = c.OrderParties("rose").First();
-        var knight = c.CharacterOf(army)!;
-        knight.Aura = 3;
-        var duel = c.PrepareDuel(army);
-        Check(duel.Options.EnemyAura == 3, "a knight duels with their aura");
-        var lord = c.S.Parties.First(p => p.Kind == PartyKind.Lord && p.KnightOrder == "");
-        Check(c.ChampionAura(lord) == 0 && c.PrepareDuel(lord).Options.EnemyAura == 0, "lords have no aura");
-        Check(MathF.Abs(c.Edge(army) - (1 + Balance.Get().AuraWeight * 3)) < 1e-4f, "a knight's aura weighs in auto-resolve");
-        // The rival.
-        c.Swear("lily");
-        var rival = c.CharacterById(c.Captain.Rival);
-        Check(rival != null && rival.Order == "lily" && c.S.Flags.ContainsKey("rival_meet"), "swearing draws a rival and starts his chain");
-        c.S.Event = new PendingEvent { Id = "rival_meet" };
-        c.Choose(0);
-        Check(c.OpinionOf(rival!, c.Me) > 0 && c.S.EventQueue.Any(q => q.Event.Id == "rival_lists"), "offering your hand warms him; the lists come next");
-        c.S.Event = new PendingEvent { Id = "rival_end" };
-        c.Choose(0);
-        Check(rival!.OrderRank == 1 && rival.Order == "lily", "a friend is knighted beside you");
-        var c2 = Campaign.New(98);
-        c2.Swear("wolf");
-        var foe = c2.CharacterById(c2.Captain.Rival)!;
-        c2.S.Event = new PendingEvent { Id = "rival_meet" };
-        c2.Choose(1);
-        c2.S.Event = new PendingEvent { Id = "rival_end" };
-        c2.Choose(0);
-        Check(foe.Order == "hollow" && c2.S.Flags.ContainsKey("rival_fallen"), "a rival who hates you goes to the Black Flame");
-        // An election you win.
+        var c = Campaign.New(96);
         var o = c.OrderById("lily")!;
-        c.Captain.OrderRank = 3; c.Captain.AuraTier = 4; o.Standing = 85;
-        c.CharacterById(o.GrandMaster)!.Dead = true;
-        Days(c, 1);
-        Check(o.GrandMaster == c.S.CaptainChar && c.Captain.OrderRank == 4 && c.OrderRankName == "Grand Master", "the commanders choose you as Grand Master");
-        var mine = c.OrderParties("lily").First();
-        mine.Pos = c.Player.Pos + new Vector2(30, 0);
-        mine.Down = false;
-        foreach (var k in mine.Companies) k.Stacks[0].Men += c.Scaled(5); // a fit army, not one that must go home to refit
-        c.LordThink(mine);
-        Check(mine.Task == "escort" && mine.Goal == c.Player.Pos, "your order's armies ride with their grand master");
-        // An election you do not stand in.
-        var other = c.OrderById("falcon")!;
-        int old = other.GrandMaster;
-        c.CharacterById(old)!.Dead = true;
-        Days(c, 1);
-        Check(other.GrandMaster != old && other.GrandMaster != c.S.CaptainChar && c.CharacterById(other.GrandMaster)!.OrderRank == 4, "an order chooses a commander when you do not stand");
         // A crusade against a great host of the dead.
         var host = new Party { Id = c.S.NextId++, Kind = PartyKind.Monster, Breed = "undead", Name = "The Test Dead", Faction = -1, Pos = c.Player.Pos + new Vector2(40, 0) };
         host.Goal = host.Pos;
@@ -454,12 +388,12 @@ public static partial class SelfTest
         c.S.Parties.Add(host);
         o.CrusadeOn = -1;
         Days(c, 1);
-        Check(o.CrusadeOn == host.Id || host.Down, "the Lily calls a crusade against the dead");
+        Check(o.CrusadeOn == host.Id || host.Down, "the Pyre calls a crusade against the dead");
         if (o.CrusadeOn == host.Id)
         {
-            float before = o.Standing; int deeds = c.Captain.OrderDeeds;
+            float before = o.Standing; int jobs = o.Jobs, hard = o.HardJobs;
             c.OrderAfterBattle(true, new List<Party> { host });
-            Check(o.Standing >= before + 10 && c.Captain.OrderDeeds > deeds && o.CrusadeOn == -1, "breaking the crusade's host: standing and a deed");
+            Check(o.Standing >= before + 10 && o.Jobs > jobs && o.HardJobs > hard && o.CrusadeOn == -1, "breaking the crusade's host: standing and a hard job");
         }
     }
 
@@ -559,9 +493,9 @@ public static partial class SelfTest
             "the order is founded from your company and teaches your form");
         Check(c.CannotFound() != null && c.CannotSeekTrial(c.S.Orders[0].Id) != null, "one order of your own, and no other oath beside it");
         Check(c.Vowed("no_rob") && !c.Vowed("no_auto"), "your own creed binds you");
-        Check(c.CanEnterLine(c.Player, co, "guild_swords", "sworn_brothers", out _), "your order trains its Sworn Brothers from a tier IV line");
+        Check(c.CanEnterLine(c.Player, co, "canal_guards", "sworn_brothers", out _), "your order trains its Sworn Brothers from a tier IV line");
         var other = Campaign.New(151);
-        Check(!other.CanEnterLine(other.Player, other.Player.Companies[0], "guild_swords", "sworn_brothers", out _), "no one else trains them");
+        Check(!other.CanEnterLine(other.Player, other.Player.Companies[0], "canal_guards", "sworn_brothers", out _), "no one else trains them");
         // Knighting a named man.
         var m = c.NameMan(co, "test")!;
         m.Battles = 1;
@@ -906,7 +840,7 @@ public static partial class SelfTest
         c.CommandAfterBattle(true, 0.1f, 1, true);
         Check(cap.BannerTier == 2, "a clean win does");
         Check(c.ChooseGift("marching_drum") == null && c.CannotChooseGift("steady_voice") == "YOU HAVE CHOSEN AT THIS TIER", "one of the two");
-        cap.Order = "rose"; cap.OrderRank = 2;
+        c.Grant("lantern"); c.OrderById("lantern")!.Licence = 2;
         Check(c.ChooseGift("steady_voice") == null && c.ChooseGift("wide_banner") == null && c.CannotChooseGift("rally_cry") != null, "an order's rank allows both at one tier");
         c.ChooseUsualGifts();
         var o = new BattleOptions().WithCaptain(cap);

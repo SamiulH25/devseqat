@@ -1,8 +1,8 @@
 {
   "version": 2,
   "title": "Roven",
-  "revision": 17,
-  "updated": "2026-11-22",
+  "revision": 18,
+  "updated": "2026-12-12",
   "source": "Roven: the Maren, the Spine, the Tarn Pass & offshore isles",
   "extent": 620,
   "kinds": [
@@ -48,7 +48,7 @@
     },
     {
       "id": 4,
-      "name": "Naryn Khaganate",
+      "name": "The Eyries of Naryn",
       "culture": "steppe",
       "colour": "#28828c"
     },
@@ -1803,7 +1803,7 @@
       "culture": "league",
       "x": -340.3,
       "y": 120.1,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 34,
@@ -2070,7 +2070,7 @@
       "culture": "league",
       "x": -337.8,
       "y": 140.1,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 60,
@@ -2593,7 +2593,7 @@
       "culture": "league",
       "x": -402.8,
       "y": 145.1,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 111,
@@ -5905,7 +5905,7 @@
       "culture": "league",
       "x": -360.4,
       "y": 89.3,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 428,
@@ -6335,7 +6335,7 @@
       "culture": "league",
       "x": -362.7,
       "y": 116,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 471,
@@ -9510,6 +9510,21 @@
           "text": "Moved Ashen Watch, Cinder Gate to stand at least 18 units from any village (the drawn castles stand a median 28 from theirs); same province."
         }
       ]
+    },
+    {
+      "id": 8,
+      "x": -402.8,
+      "y": 145.1,
+      "title": "The Fenmen villages",
+      "by": "model",
+      "done": true,
+      "thread": [
+        {
+          "by": "model",
+          "at": "2026-12-12",
+          "text": "You left the choice to me: Malbosc, Lagunetta, Clairvaux, Castelmare, Pellestrina, the western villages furthest from the lagoon towns, are now Fenmen."
+        }
+      ]
     }
   ],
   "sealanes": [
@@ -10303,14 +10318,14 @@
       "parent": "league",
       "name": "Brinemen",
       "colour": "#9a6ad4",
-      "flavour": "Wealthy lagoon island bankers, pike companies, and sea-captains."
+      "flavour": "Lagoon bankers and sea-captains who hire their fighting done."
     },
     {
       "id": "league_fen",
       "parent": "league",
       "name": "Fenmen",
       "colour": "#6e4096",
-      "flavour": "Marsh-delta smugglers, canal bargemen, and pavise crossbowmen."
+      "flavour": "Reed-cloaked slingers and eel fishers of the western marsh villages."
     },
     {
       "id": "order_chapter",

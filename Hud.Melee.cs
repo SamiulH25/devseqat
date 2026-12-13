@@ -157,7 +157,9 @@ sealed partial class Hud
         bool ripostePulse = B.Riposting || (B.Time - p.ClashedAt < 0.35f);
         float pulse = 0.65f + 0.35f * MathF.Sin(B.Time * 22f);
 
+        bool hiCon = Settings.Current.HighContrastMark;
         // Centre dot (bright gold during riposte/chamber window) + brief hitmarker X on hit/kill/parry.
+        Rect(new Rectangle(cx - U(2), cy - U(2), U(5), U(5)), Color.Black * (hiCon ? 0.85f : 0.55f)); // its dark edge
         Rect(new Rectangle(cx - U(1), cy - U(1), U(3), U(3)), ripostePulse ? Gold : Color.White * 0.9f);
         float hitAge = B.Time - B.PlayerHit.At;
         bool isKill = B.Blows.Count > 0 && B.Blows[^1] is { OnPlayer: false, Fatal: true } fb && B.Time - fb.At < 0.28f;
@@ -201,6 +203,7 @@ sealed partial class Hud
                 incoming[(int)Dirs.Mirror(u.Swing)] = true;
         }
 
+        bool spearOutOfArc = Battle.IsMountedSpear(p) && !p.Couched && !B.PlayerInMountedArc;
         float rad = U(21), len = U(8);
         var activeDir = p.Action == UnitAction.Block ? p.GuardDir : p.Charging || p.Action is UnitAction.Windup or UnitAction.Active ? p.Swing : Aim;
         for (int i = 0; i < 4; i++)
@@ -214,17 +217,27 @@ sealed partial class Hud
             var tip = new Vector2(cx, cy) + dir * (rad + len + extra);
             var col = ripostePulse && isMine ? Color.Lerp(Gold, Color.White, pulse * 0.55f)
                 : isInc ? Color.Lerp(Foe, new Color(255, 110, 90), pulse)
+                : spearOutOfArc && isMine && p.Action != UnitAction.Block ? Bad * 0.6f
                 : isMine ? (p.Action == UnitAction.Block ? Kit.Gilt : Gold)
-                : Color.White * 0.28f;
-            float w = isInc ? U(3.5f) : isMine ? U(3f) : U(1.8f);
-            // Dark outline under active/incoming chevrons so they pop over bright sky or snow.
-            if (isInc || isMine)
-            {
-                Line(tip, tip - dir * len + side * len, Color.Black * 0.65f, w + U(1.6f));
-                Line(tip, tip - dir * len - side * len, Color.Black * 0.65f, w + U(1.6f));
-            }
+                : Color.White * (hiCon ? 0.7f : 0.28f);
+            float w = isInc ? U(3.5f) : isMine ? U(3f) : U(hiCon ? 2.4f : 1.8f);
+            // A dark outline under every chevron so it reads over bright sky and snow and over pale faces alike: heavy under the active
+            // and incoming ones, a subtle one under the idle ones (heavier with the high-contrast mark).
+            float edge = isInc || isMine ? 0.65f : hiCon ? 0.8f : 0.4f;
+            Line(tip, tip - dir * len + side * len, Color.Black * edge, w + U(hiCon ? 2.4f : 1.6f));
+            Line(tip, tip - dir * len - side * len, Color.Black * edge, w + U(hiCon ? 2.4f : 1.6f));
             Line(tip, tip - dir * len + side * len, col, w);
             Line(tip, tip - dir * len - side * len, col, w);
+            if (isInc)
+            {
+                // A second, pale chevron beyond the first: a blow coming is a pair of strokes, the active guard or swing one, so the two
+                // differ in shape as well as colour (and stay apart in greyscale).
+                var tip2 = tip + dir * U(6);
+                Line(tip2, tip2 - dir * len + side * len, Color.Black * 0.65f, U(4f));
+                Line(tip2, tip2 - dir * len - side * len, Color.Black * 0.65f, U(4f));
+                Line(tip2, tip2 - dir * len + side * len, Color.White * (0.55f + 0.4f * pulse), U(2.4f));
+                Line(tip2, tip2 - dir * len - side * len, Color.White * (0.55f + 0.4f * pulse), U(2.4f));
+            }
         }
 
         // Melee swing charge bar + compact Stamina / Posture bar beneath the reticle.
@@ -243,7 +256,9 @@ sealed partial class Hud
             var barCol = frac < 0.25f ? Bad : frac < 0.5f ? Warn : Ok;
             Rect(new Rectangle(bx - U(1), barY - U(1), bw + U(2), bh + U(2)), Color.Black * 0.65f);
             Bar(new Rectangle(bx, barY, bw, bh), frac, barCol);
+            barY += bh + U(6);
         }
+        if (Battle.IsMountedSpear(p)) MountedArcGauge(cx, barY + U(2));
     }
 
     /// Dynamic ranged reticle: 4-tick spread cross that tightens as you draw, glows gold in the bow sweet spot,
@@ -270,27 +285,37 @@ sealed partial class Hud
             : (isCrossbow ? U(14) : U(24));
         float spreadGap = Math.Clamp(baseGap * skillTight * moveBloom, U(4), U(36));
 
+        bool outOfArc = Battle.IsMountedArchery(p) && !B.PlayerInMountedArc;
         Color col = empty ? Bad
+            : outOfArc ? Bad * 0.72f
             : reloading ? Dim
             : sweetBow ? Gold
             : overdrawn ? Color.Lerp(Gold, Warn, 0.55f)
             : p.Charging ? Color.Lerp(Kit.Parchment, Gold, p.Charge * 0.65f)
             : Kit.Parchment * 0.9f;
 
+        bool hiCon = Settings.Current.HighContrastMark;
         void SightLine(Vector2 a, Vector2 b, Color c, float thick)
         {
-            Line(a, b, Color.Black * 0.78f, thick + Math.Max(1.5f, U(1.8f)));
+            if (hiCon) Line(a, b, Color.White * 0.4f, thick + Math.Max(3.4f, U(3.8f))); // a pale halo outside the dark edge: it reads on dark ground too
+            Line(a, b, Color.Black * (hiCon ? 0.9f : 0.78f), thick + Math.Max(1.5f, U(1.8f)));
             Line(a, b, c, thick);
         }
 
-        // 1. Center aiming pip (outlined dot; diamond accent when in sweet spot)
+        // 1. Center aiming pip (outlined dot; X mark when outside the mounted firing arc)
         int dot = Math.Max(2, U(2.5f));
         Rect(new Rectangle(cx - dot / 2 - px, cy - dot / 2 - px, dot + px * 2, dot + px * 2), Color.Black * 0.85f);
         Rect(new Rectangle(cx - dot / 2, cy - dot / 2, dot, dot), col);
+        if (outOfArc)
+        {
+            float xr = Math.Max(3f, U(5f));
+            SightLine(new Vector2(cx - xr, cy - xr), new Vector2(cx + xr, cy + xr), Bad, Math.Max(1.4f, U(1.6f)));
+            SightLine(new Vector2(cx + xr, cy - xr), new Vector2(cx - xr, cy + xr), Bad, Math.Max(1.4f, U(1.6f)));
+        }
 
         // 2. Converging curved-style archery bracket prongs (left, right, top) + subtle wing hooks
         float prongLen = Math.Max(4f, U(isCrossbow ? 8f : 9f));
-        float thick = Math.Max(1.4f, U(sweetBow ? 2.2f : 1.7f));
+        float thick = Math.Max(1.4f, U(sweetBow ? 2.2f : 1.7f) + (hiCon ? U(0.5f) : 0));
         var cPos = new Vector2(cx, cy);
         // Left & right sight prongs with subtle inward archery hooks
         foreach (float s in new[] { -1f, 1f })
@@ -360,6 +385,44 @@ sealed partial class Hud
         {
             Shadowed($"{p.Ammo} LEFT", cx, by - U(1), Warn, 1, 1);
         }
+        if (Battle.IsMountedArchery(p)) MountedArcGauge(cx, by + bh + U(sweetBow || reloading ? 22 : 12));
+    }
+
+    /// Compact horizontal saddle-arc compass beneath the reticle for mounted archery and spear/lance work:
+    /// shows the horse's nose at center, the valid firing/thrusting angle band, and the live mouse-aim pip.
+    void MountedArcGauge(int cx, int y)
+    {
+        var p = B.Player;
+        var (minArc, maxArc) = Battle.MountedArc(p);
+        float rel = MathHelper.WrapAngle(CamYaw - p.Heading);
+        bool inArc = rel >= minArc && rel <= maxArc;
+        int px = Math.Max(1, U(1));
+        int bw = U(76), bh = Math.Max(4, U(5)), bx = cx - bw / 2;
+        int XOf(float rad) => bx + (int)MathF.Round((Math.Clamp(rad, -MathF.PI, MathF.PI) / MathF.PI * 0.5f + 0.5f) * bw);
+
+        // Dark trough
+        Rect(new Rectangle(bx - px, y - px, bw + px * 2, bh + px * 2), Color.Black * 0.80f);
+        Rect(new Rectangle(bx, y, bw, bh), new Color(18, 20, 26) * 0.88f);
+
+        // Valid saddle arc band + crisp boundary ticks
+        int x0 = XOf(minArc), x1 = XOf(maxArc);
+        Color bandCol = p.Couched ? Gold * 0.55f : inArc ? Kit.Gilt * 0.45f : Kit.Gilt * 0.24f;
+        Rect(new Rectangle(x0, y, Math.Max(2, x1 - x0), bh), bandCol);
+        Rect(new Rectangle(x0, y - px, px, bh + px * 2), Kit.Gilt * 0.85f);
+        Rect(new Rectangle(x1 - px, y - px, px, bh + px * 2), Kit.Gilt * 0.85f);
+
+        // Horse nose center tick (0°)
+        Rect(new Rectangle(cx - px / 2, y - px * 2, Math.Max(1, px), bh + px * 4), Color.White * 0.65f);
+
+        // Live mouse aim pip
+        int ax = Math.Clamp(XOf(rel), bx + px, bx + bw - px);
+        int pw = Math.Max(2, U(2.5f));
+        Color pipCol = !inArc ? Bad : p.Couched ? Gold : Kit.Parchment;
+        Rect(new Rectangle(ax - pw / 2 - px, y - px * 2, pw + px * 2, bh + px * 4), Color.Black * 0.85f);
+        Rect(new Rectangle(ax - pw / 2, y - px, pw, bh + px * 2), pipCol);
+
+        if (!inArc && !p.Couched)
+            Shadowed("OUT OF ARC", cx, y + bh + U(5), Bad, 1, 1);
     }
 
     /// What he is doing, in a crisp word you can act on (direction is shown on the 4-chevron reticle; CR6).
@@ -397,8 +460,8 @@ sealed partial class Hud
     void Fighter(Rectangle r, Unit u, bool foe)
     {
         string name = (Battle.NameOf(u) is { Length: > 0 } n ? n : u.Type.Name).ToUpperInvariant();
-        if (foe) TextR(kit.Fit(name, r.Width - U(40)), r.Right, r.Y - U(11), Kit.Parchment, 1);
-        else Text(kit.Fit(name, r.Width - U(40)), r.X, r.Y - U(11), Kit.Parchment, 1);
+        if (foe) TextR(Fit(name, r.Width - U(40)), r.Right, r.Y - U(11), Kit.Parchment, 1);
+        else Text(Fit(name, r.Width - U(40)), r.X, r.Y - U(11), Kit.Parchment, 1);
         float f = Math.Clamp(u.Hp / MathF.Max(1f, u.Type.MaxHp), 0, 1);
         Bar(r, f, foe ? Foe : SideArms(0).Ui, HashCode.Combine(0x0d1, foe ? 1 : 0, u.Index));
         string hp = $"{MathF.Max(0, u.Hp):0}";

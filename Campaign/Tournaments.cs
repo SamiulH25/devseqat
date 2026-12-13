@@ -568,7 +568,7 @@ public sealed partial class Campaign
         if (S.Gold < HostTournamentCost) return $"NEEDS {HostTournamentCost} CROWNS";
         S.Gold -= HostTournamentCost;
         fief.Prosperity = MathF.Min(100, fief.Prosperity + 4);
-        if (fief.Kind == SettlementKind.Castle) fief.Nobles = Math.Min(NobleCap(fief), fief.Nobles + Scaled(2) * NobleShare(fief));
+        if (fief.Kind == SettlementKind.Castle) fief.Nobles = Math.Min(NobleCap(fief), fief.Nobles + Scaled(2));
         SpawnWorldGathering(GatheringKind.Tournament, fief, playerHosted: true);
         AudioEngine.Current?.Play(Cue.Horn, 0.75f);
         return null;

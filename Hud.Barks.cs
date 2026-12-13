@@ -75,13 +75,14 @@ partial class Hud
 
             int padX = U(8), ph = U(18);
             int pw = Math.Min(U(320), TW(label, 1) + padX * 2);
-            label = kit.Fit(label, pw - padX * 2);
+            label = Fit(label, pw - padX * 2);
             int bx = Math.Clamp((int)sp.X - pw / 2, U(14), W - pw - U(14));
             int by = Math.Max(U(14), (int)sp.Y - ph - U(8));
 
             var rect = new Rectangle(bx, by, pw, ph);
             if (!Command && rect.Intersects(safe))
                 rect.Y = Math.Max(U(14), safe.Y - ph - U(10));
+            if (!Command && HintStrip() is { IsEmpty: false } strip && rect.Intersects(strip)) rect.Y = strip.Bottom + U(4); // under the key strip, not on it
 
             Color accent = said.Team == 1 ? Foe : Gold;
             Rect(rect, Color.Black * (0.76f * alpha));

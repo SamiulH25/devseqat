@@ -24,9 +24,32 @@ sealed partial class Hud
         return null;
     }
 
-    /// The hotkey label for a commanded company at 0-based slot `slotIndex`.
-    public static string BindLabelOf(Squad s, int slotIndex) =>
-        s.CustomBind is Bind b ? b.ToString() : slotIndex < 9 ? (slotIndex + 1).ToString() : "-";
+    /// The key a company answers to, as its card says it. The keys, the badges and the help all read one list (`CompanyKeys`), so a
+    /// loss never changes a number and no two cards show one key.
+    public string BindLabelOf(Squad s) => CompanyKeys.Label(keyOf.GetValueOrDefault(s));
+
+    /// A company's name on a card, as its label ("ARCHERS II" when you lead several of them): the same on every card, the roster
+    /// and in every word you are told. A troop with no twin shows its whole name where that fits.
+    string CardName(Squad s, int room)
+    {
+        string label = B.CompanyLabel(s).ToUpperInvariant(), full = s.Name.ToUpperInvariant();
+        return label.Contains(' ') || TW(full, 1) > room ? FitLabel(label, room) : full;
+    }
+
+    /// A label cut to a width without losing its numeral: in a narrow card ARCHERS III reads ARCHE.. III, never ARCHERS.. (which
+    /// is what every one of the four would say).
+    string FitLabel(string label, int room)
+    {
+        if (TW(label, 1) <= room) return label;
+        int sp = label.LastIndexOf(' ');
+        if (sp < 3) return Fit(label, room);
+        for (int n = sp - 1; n >= 3; n--)
+        {
+            string cut = label[..n] + ".." + label[sp..];
+            if (TW(cut, 1) <= room) return cut;
+        }
+        return Fit(label, room);
+    }
 
     /// Hit-test the clickable keybind badge on a roster row (deployment only).
     public Squad? BindBadgeAt(Point p) => Deploying ? bindBadges.FirstOrDefault(b => b.R.Contains(p)).S : null;
@@ -76,7 +99,7 @@ sealed partial class Hud
         return (null, -1);
     }
 
-    static string shortNameOf(Squad s) => s.Name.ToUpperInvariant().Split(' ').Last();
+    string shortNameOf(Squad s) => B.CompanyLabel(s).ToUpperInvariant();
 
     static string RoleIconOf(Squad s)
     {
@@ -126,8 +149,8 @@ sealed partial class Hud
     bool dockCards;
     Rectangle dock;
 
-    /// Where a tip's top goes: under the score bar (and in deployment, under its header).
-    public int TipTop => Deploying ? Math.Max(U(134), PlanningBottom) : Paused ? PauseBox.Bottom + U(8) : U(80);
+    /// Where a tip's top goes: under the score bar (in deployment, under its header), and under your goals, so it never covers one.
+    public int TipTop => Math.Max(Deploying ? Math.Max(U(134), PlanningBottom) : Paused ? PauseBox.Bottom + U(8) : U(80), GoalsBottom > 0 ? GoalsBottom + U(6) : 0);
     /// The battle tip stays right of this: the ground map, while it is up.
     public int TipLeft => GroundView && Command ? groundRight + U(8) : 0;
     int groundRight;
@@ -247,19 +270,24 @@ sealed partial class Hud
         LayoutRosterLeft(H - U(104));
         LayoutSelectedCard(U(10), H - U(10));
 
-        // Bottom-center / right compact 6-button order bar (+ Fire at Will if any listening company shoots).
+        // Bottom-center / right compact order bar (+ Fire at Will if any listening company shoots). Each button is as wide as its
+        // label as drawn plus padding (never under 52 units), so long words get the room and short ones keep the usual size; only
+        // when the bar would not fit beside the selected card does the padding close up.
         var who = Listening();
         var list = new List<Cmd>(CompactOrders);
         if (who.Any(Shoots)) list.Add(Cmd.FireAtWill);
-        int bs = U(52), bh = U(44), gap = U(4);
-        int totalW = list.Count * bs + (list.Count - 1) * gap;
+        int bh = U(44), gap = U(4);
         int minX = selectedCard.IsEmpty ? U(10) : selectedCard.Right + U(12);
+        int[] Widths(int least, int pad) => list.Select(c => Math.Max(least, TW(Info[c].Short, 1) + pad)).ToArray();
+        var widths = Widths(U(52), U(10));
+        if (widths.Sum() + (list.Count - 1) * gap > W - U(12) - minX) { gap = U(2); widths = Widths(U(36), U(4)); }
+        int totalW = widths.Sum() + (list.Count - 1) * gap;
         int x0 = Math.Max(minX, (W - totalW) / 2);
         if (x0 + totalW > W - U(12)) x0 = W - U(12) - totalW;
         int y0 = H - bh - U(12);
         compactBar = new Rectangle(x0 - U(6), y0 - U(6), totalW + U(12), bh + U(12));
-        for (int i = 0; i < list.Count; i++)
-            buttons.Add((new Rectangle(x0 + i * (bs + gap), y0, bs, bh), list[i]));
+        for (int i = 0, x = x0; i < list.Count; x += widths[i] + gap, i++)
+            buttons.Add((new Rectangle(x, y0, widths[i], bh), list[i]));
     }
 
     /// One card of the dock: its key, arm and head count, its name, what it is doing, strength and morale.
@@ -269,11 +297,11 @@ sealed partial class Hud
         var nb = bindBadges[ci].R;
         Rect(nb, sel ? new Color(132, 98, 34) : new Color(22, 24, 30));
         Frame(nb, sel || RebindingSquad == s ? Gold : Kit.GiltDark * 0.7f, U(1));
-        TextC(kit.Fit(RebindingSquad == s ? "?" : BindLabelOf(s, ci), nb.Width - U(2)), nb.Center.X, nb.Y + U(3), sel ? Color.White : Kit.Parchment, 1);
+        TextC(Fit(RebindingSquad == s ? "?" : BindLabelOf(s), nb.Width - U(2)), nb.Center.X, nb.Y + U(3), sel ? Color.White : Kit.Parchment, 1);
         kit.Icon(RoleIconOf(s), nb.Right + U(5), r.Y + U(8), active == 0 ? Dim : coHd.Ui, 2);
         TextR(Deploying ? $"{active}/{Battle.MaxDivisionSize(s)}" : $"{active}", r.Right - U(7), r.Y + U(10), active == 0 ? Dim : Color.White, 1);
-        Text(kit.Fit(shortNameOf(s), r.Width - U(12)), r.X + U(6), r.Y + U(26), sel ? Kit.Parchment : Style.Text, 1);
-        Text(kit.Fit(state.Word, r.Width - U(12)), r.X + U(6), r.Y + U(39), state.Col, 1);
+        Text(CardName(s, r.Width - U(12)), r.X + U(6), r.Y + U(26), sel ? Kit.Parchment : Style.Text, 1);
+        Text(Fit(state.Word, r.Width - U(12)), r.X + U(6), r.Y + U(39), state.Col, 1);
         int gw = (r.Width - U(16)) / 2, by = r.Bottom - U(6);
         float men = Math.Clamp(active / (float)Math.Max(1, Deploying ? Battle.MaxDivisionSize(s) : s.StartCount), 0f, 1f);
         Rect(new Rectangle(r.X + U(6), by, gw, U(3)), Color.Black * 0.72f);
@@ -349,14 +377,14 @@ sealed partial class Hud
             var nb = ci < bindBadges.Count ? bindBadges[ci].R : new Rectangle(r.X + U(8), r.Y + U(6), U(20), U(16));
             bool rebinding = RebindingSquad == s;
             bool badgeHover = Deploying && nb.Contains(Mouse);
-            string bindText = rebinding ? "?" : BindLabelOf(s, ci);
+            string bindText = rebinding ? "?" : BindLabelOf(s);
             Color badgeFill = rebinding ? new Color(160, 118, 36)
                 : sel ? new Color(132, 98, 34)
                 : badgeHover ? new Color(92, 72, 34)
                 : new Color(22, 24, 30);
             Rect(nb, badgeFill);
             Frame(nb, rebinding || badgeHover || sel ? Gold : s.CustomBind != null ? Kit.Gilt : Kit.GiltDark * 0.7f, U(1));
-            TextC(kit.Fit(bindText, nb.Width - U(2)), nb.Center.X, nb.Y + U(4), rebinding || sel || badgeHover ? Color.White : Kit.Parchment, 1);
+            TextC(Fit(bindText, nb.Width - U(2)), nb.Center.X, nb.Y + U(4), rebinding || sel || badgeHover ? Color.White : Kit.Parchment, 1);
 
             // Role icon + alive count (shows cur/max in deployment so merge room is immediately visible!).
             var coHd = CompanyArms(s);
@@ -366,13 +394,13 @@ sealed partial class Hud
             int countX = nb.Right + U(22);
             Text(countStr, countX, r.Y + U(8), active == 0 ? Dim : Color.White, 1);
 
-            string shortName = s.Name.ToUpperInvariant().Split(' ').Last();
+            string shortName = shortNameOf(s);
             int nameX = countX + TW(countStr, 1) + U(6);
             string rightWord = isMergeTarget ? (mergeGain > 0 ? $"MERGE +{mergeGain}" : "FULL") : state;
             Color rightCol = isMergeTarget ? (mergeGain > 0 ? Ok : Warn) : sc;
             int stateW = TW(rightWord, 1);
             int nameRoom = Math.Max(U(24), r.Right - U(10) - stateW - nameX);
-            Text(kit.Fit(shortName, nameRoom), nameX, r.Y + U(8), sel ? Kit.Parchment : Style.Text * 0.9f, 1);
+            Text(Fit(shortName, nameRoom), nameX, r.Y + U(8), sel ? Kit.Parchment : Style.Text * 0.9f, 1);
 
             // Live state word (or merge preview badge) on right.
             TextR(rightWord, r.Right - U(8), r.Y + U(8), rightCol, 1);
@@ -417,7 +445,7 @@ sealed partial class Hud
         if (Deploying && RebindingSquad != null)
         {
             var last = cards[^1].R;
-            string hint = $"PRESS KEY FOR {RebindingSquad.Name.ToUpperInvariant()} (BKSP RESET, ESC CANCEL)";
+            string hint = $"PRESS A KEY FOR {shortNameOf(RebindingSquad)}  (BKSP RESET, ESC CANCEL, 0 IS ALL)";
             var hr = dockCards ? new Rectangle(dock.X, dock.Y - U(20), TW(hint, 1) + U(12), U(16)) : new Rectangle(last.X, last.Bottom + U(4), TW(hint, 1) + U(12), U(16));
             Panel(hr, Gold);
             Text(hint, hr.X + U(6), hr.Y + U(4), Gold, 1);
@@ -456,7 +484,7 @@ sealed partial class Hud
             : who.Count == 1 ? (lead.Company?.Name is { Length: > 0 } cn ? cn : lead.Name).ToUpperInvariant()
             : $"{who.Count} COMPANIES";
         string cnt = $"{who.Sum(s => s.Alive)}/{who.Sum(s => s.StartCount)}";
-        Text(kit.Fit(title, tw - TW(cnt, 1) - U(6)), tx, r.Y + U(6), Gold, 1);
+        Text(Fit(title, tw - TW(cnt, 1) - U(6)), tx, r.Y + U(6), Gold, 1);
         TextR(cnt, r.Right - U(7), r.Y + U(6), Kit.Parchment, 1);
 
         // Morale | Stance | Action strip.
@@ -464,8 +492,9 @@ sealed partial class Hud
         foreach (var s in who) foreach (var u in s.Units) if (u.Active) { active++; if (u.Routing) routing++; mSum += u.Morale; }
         int morale = active == 0 ? 0 : (int)(mSum / active);
         var (actWord, actCol) = RosterState(lead, lead.Alive, lead.Units.Count(u => u.Active && u.Routing), morale);
-        string status = $"{MoraleWord(morale, routing * 2 > Math.Max(1, active))} | {StanceWord(lead)} | {actWord}";
-        Text(kit.Fit(status, tw), tx, r.Y + U(18), actCol == Dim ? Style.Text : actCol, 1);
+        string moraleWord = MoraleWord(morale, routing * 2 > Math.Max(1, active)), status = $"{moraleWord} | {StanceWord(lead)} | {actWord}";
+        if (TW(status, 1) > tw) status = $"{moraleWord} | {actWord}"; // the stance goes first: what they are doing matters more
+        Text(Fit(status, tw), tx, r.Y + U(18), actCol == Dim ? Style.Text : actCol, 1);
 
         // Morale bar + formation label.
         kit.Gauge(new Rectangle(tx, r.Y + U(30), tw, U(5)), morale / 100f, MoraleColor(morale));
@@ -506,17 +535,21 @@ sealed partial class Hud
             chrome.Draw9(sb, r, UiChrome.BtnFrame, 8, bb, lit || hover ? Gold : Kit.GiltDark * 0.85f);
             var col = lit ? Color.White : hover ? Kit.Parchment : Style.Text;
             kit.Icon(info.Icon, r.X + (r.Width - U(21)) / 2, r.Y + U(5), col, 3);
-            TextC(kit.Fit(info.Short, r.Width - U(4)), r.Center.X, r.Bottom - U(12), col, 1);
+            TextC(Fit(info.Short, r.Width - U(4)), r.Center.X, r.Bottom - U(12), col, 1);
             if (info.Key is Act k && Ctl.First(k) is { Length: > 0 and <= 2 } key)
                 TextR(key, r.Right - U(4), r.Y + U(3), lit ? Kit.Parchment : hover ? Gold : Dim, 1);
         }
         if (over is Cmd oc)
         {
+            // The card is sized for the whole line, name and description together; on a window too narrow for one line they take two.
             var oi = Info[oc];
-            int hw = Math.Max(compactBar.Width, TW(oi.Tip, 1) + U(18));
-            var hr = new Rectangle(Math.Clamp(compactBar.Center.X - hw / 2, U(8), W - hw - U(8)), compactBar.Y - U(24), hw, U(18));
+            string line = $"{oi.Name}: {oi.Tip}";
+            bool two = TW(line, 1) + U(18) > W - U(16);
+            int hw = Math.Min(W - U(16), Math.Max(compactBar.Width, (two ? Math.Max(TW(oi.Name, 1), TW(oi.Tip, 1)) : TW(line, 1)) + U(18))), hh = two ? U(30) : U(18);
+            var hr = new Rectangle(Math.Clamp(compactBar.Center.X - hw / 2, U(8), W - hw - U(8)), compactBar.Y - hh - U(6), hw, hh);
             Panel(hr, Gold);
-            TextC($"{oi.Name}: {oi.Tip}", hr.Center.X, hr.Y + U(5), Color.White, 1);
+            if (two) { TextC(oi.Name, hr.Center.X, hr.Y + U(5), Color.White, 1); TextC(Fit(oi.Tip, hw - U(10)), hr.Center.X, hr.Y + U(17), Dim, 1); }
+            else TextC(line, hr.Center.X, hr.Y + U(5), Color.White, 1);
         }
     }
 }

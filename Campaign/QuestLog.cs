@@ -51,7 +51,7 @@ public sealed partial class Campaign
     string GiverOf(Contract c, Settlement? board = null)
     {
         if (c.Employer != "") return c.Employer;
-        if (c.Order != "" && KnightOrders.Get(c.Order) is OrderDef o) return o.Short;
+        if (c.Order != "" && KnightOrders.Find(c.Order) is OrderDef o) return o.Short;
         if (CharacterById(c.Giver) is Character ch) return ch.Name;
         if (c.From >= 0 && c.From < S.Settlements.Count)
         {
@@ -71,7 +71,7 @@ public sealed partial class Campaign
             return TurnInSettlement(c) is Settlement ret ? (ret.Pos, ret.Name) : (null, "any friendly town");
         switch (c.Kind)
         {
-            case "hunt" or "clear" or "rescue" or "escort":
+            case "hunt" or "clear" or "rescue" or "escort" or "find":
                 return PartyById(c.Target) is Party p && !p.Down ? (p.Pos, p.Name) : (null, "");
             case "visitsite":
                 return Sites.FirstOrDefault(x => x.Id == c.Target) is Site site ? (site.Pos, site.Name) : (null, "");

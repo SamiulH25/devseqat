@@ -5,7 +5,11 @@
 // (built coarse, never decimated), and brevon_tex.png: the pixel textures, which the game lays into the last two rows of
 // its painted atlas (Shading.cs). The models carry no colours: every face names a slot the game fills (Mesh3D.cs).
 // `shieldarms` is a bare patch the game covers with the company's arms.
-async (repo) => {
+// Another people's kits go through here too (export_skar_kits.js, export_eyrie_kits.js): `set` names them, their stuffs and
+// their cells of the atlas (`firstCell` on, or `cells` one by one for the names in `own`). A kit given as
+// {file, bow: [file, kit]} or {file, blade: [file, kit]} carries a second weapon, the slot `blade`, taken from another kit.
+// `extra` adds parts that are not a man's (the Eyries' horses). `own: []` is a set with no pixels of its own (Vespra).
+async (repo, set = null) => {
   const fs = requireNativeModule('fs');
   const dir = repo + '/tools/gltf/blockbench/';
   const FOOT = 'gen_brevon_foot.js', BOWS = 'gen_brevon_bows.js', RIDERS = 'gen_brevon_riders.js', MARCH = 'gen_brevon_march.js';
@@ -26,7 +30,11 @@ async (repo) => {
   };
   const PAINTED = Object.keys(MATERIALS).filter(k => MATERIALS[k][1]);
   const FIRST_CELL = 112; // the atlas's last two rows of eight (Shading.cs)
-  const START = { helm: 'helm', torso: 'torso', arms: 'uarm', legs: 'thigh', shield: 'shield', weapon: 'weapon', lance: 'weapon' };
+  const OWN = set?.own ?? Object.keys(set?.materials ?? {}); // the set's own stuffs, each with its own pixels
+  Object.assign(MATERIALS, set?.materials ?? {});
+  const cellOf = key => OWN.includes(key) ? set.cells?.[OWN.indexOf(key)] ?? set.firstCell + OWN.indexOf(key) : FIRST_CELL + PAINTED.indexOf(key);
+  const people = set?.name ?? 'brevon';
+  const START = { helm: 'helm', torso: 'torso', arms: 'uarm', legs: 'thigh', shield: 'shield', weapon: 'weapon', lance: 'weapon', blade: 'weapon' };
 
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -44,8 +52,8 @@ async (repo) => {
   const bone = (a, b, radial) => p => [(p[0] - a[0]) / 16 / radial, (a[1] - p[1]) / (a[1] - b[1]), (p[2] - a[2]) / 16 / radial];
   const pad = at => p => [-(p[0] - at[0]) / 16, (p[1] - at[1]) / 16, p[2] / 16];
   const shield = p => [-p[0] / 16 / 1.12, p[1] / 16 / 1.12, p[2] / 16];
-  const frames = (model, J) => {
-    const hand = [J.wrist[0], J.wrist[1] - 0.72, J.wrist[2]], g = model.grip;
+  const frames = (model, J, slot) => {
+    const hand = [J.wrist[0], J.wrist[1] - 0.72, J.wrist[2]], g = model.grips?.[slot] ?? model.grip;
     const grip = p => { const d = sub(p, g.at); return [dot(d, g.x) / 16, dot(d, g.y) / 16 + g.lift, dot(d, g.z) / 16]; };
     return {
       helm: p => [-p[0] / 16 / 0.88, (p[1] - model.head) / 16 / 0.88, p[2] / 16 / 0.88],
@@ -58,7 +66,7 @@ async (repo) => {
   };
 
   /// One part's faces as IMSH triangles.
-  const pack = (faces, frame) => {
+  const pack = (faces, frame, swap = {}) => {
     const verts = [];
     for (const f of faces) {
       // every frame mirrors the model, so the corners go round the other way
@@ -67,9 +75,9 @@ async (repo) => {
       const ao = 0.88 + 0.12 * Math.max(0, Math.min(1, unit(out)[1] * 0.5 + 0.5));
       const n = unit(ps.length === 4 ? cross(sub(ps[2], ps[0]), sub(ps[3], ps[1])) : cross(sub(ps[1], ps[0]), sub(ps[2], ps[0])));
       const arms = f.tag.endsWith('arms');
-      const [slot, plain, fixed, borrow] = arms ? [3, null] : MATERIALS[f.mat];
+      const [slot, plain, fixed, borrow] = arms ? [3, null] : swap[f.mat] ?? MATERIALS[f.mat];
       const rgb = (slot === 0 ? fixed ?? [24, 20, 18] : [255, 255, 255]).map(v => Math.round(v * ao));
-      const cell = plain || borrow ? FIRST_CELL + PAINTED.indexOf(borrow ?? f.mat) : -1;
+      const cell = plain || borrow ? cellOf(borrow ?? f.mat) : -1;
       const q = x => Math.min(511, Math.max(0, Math.round(x / 64 * 256)));
       const aux = uv => cell < 0 ? 0 : (cell < 64 ? 1 : -1) * (1 + (cell & 63) + q(uv[0]) * 64 + q(uv[1]) * 32768);
       for (let i = 1; i + 1 < ps.length; i++)
@@ -85,21 +93,34 @@ async (repo) => {
   };
 
   const parts = [], tris = {};
-  let canvases;
-  for (const [name, file] of Object.entries(KITS)) {
-    const kit = 'brevon_' + name;
+  const canvases = {};
+  const load = f => eval(fs.readFileSync(dir + f, 'utf8'));
+  for (const [name, spec] of Object.entries(set?.kits ?? KITS)) {
+    const kit = `${people}_${name}`;
+    const file = typeof spec === 'string' ? spec : spec.file;
     for (let level = 0; level < LEVELS.length; level++) {
       const sink = { level, faces: [], canvases: {} };
-      const model = await eval(fs.readFileSync(dir + file, 'utf8'))(repo, sink, null, name);
-      canvases = sink.canvases;
+      let model = await load(file)(repo, sink, null, name);
+      if (spec.bow) {
+        // what the model holds is its blade; the bow comes from another kit
+        const other = await load(spec.bow[0])(repo, sink, model.lib, spec.bow[1]);
+        model = { ...model, SLOTS: { ...model.SLOTS, weapon: other.SLOTS.weapon, blade: model.SLOTS.weapon }, grips: { weapon: other.grip, blade: model.grip } };
+      }
+      if (spec.blade) {
+        const other = await load(spec.blade[0])(repo, sink, model.lib, spec.blade[1]);
+        model = { ...model, SLOTS: { ...model.SLOTS, blade: other.SLOTS.weapon }, grips: { blade: other.grip } };
+      }
+      Object.assign(canvases, sink.canvases); // not every file paints every stuff
       for (const [slot, variants] of Object.entries(model.SLOTS))
+        // Weapons are not a kit's: every one is put together from its parts (Data/weapons.json, gen_weapon_parts.js).
+        if (slot !== 'weapon' && slot !== 'blade' && slot !== 'lance')
         for (const [v, build] of Object.entries(variants)) {
           const byPart = new Map();
           const run = (J, keep) => {
             sink.faces = [];
             model.lib.into(START[slot]);
             build(J);
-            const f = frames(model, J);
+            const f = frames(model, J, slot);
             const grouped = new Map();
             for (const face of sink.faces) {
               let name = face.tag;
@@ -123,6 +144,8 @@ async (repo) => {
     }
   }
 
+  for (const [name, buf] of await set?.extra?.({ pack, canvases, load, LEVELS }) ?? []) parts.push([name, buf]);
+
   const head = Buffer.alloc(12);
   head.write('IMSH'); head.writeUInt32LE(1, 4); head.writeUInt32LE(parts.length, 8);
   const chunks = [head];
@@ -131,21 +154,25 @@ async (repo) => {
     n.writeUInt16LE(name.length, 0); n.write(name, 2); n.writeUInt32LE(buf.length / 36, 2 + name.length);
     chunks.push(n, buf);
   }
-  fs.writeFileSync(repo + '/Data/meshes/brevon.bin', Buffer.concat(chunks));
+  fs.writeFileSync(`${repo}/Data/meshes/${people}.bin`, Buffer.concat(chunks));
 
-  // The textures as the game multiplies them over a slot's colour: texel / plain colour, mid grey = unchanged.
-  const atlas = document.createElement('canvas'); atlas.width = 512; atlas.height = 128;
-  const g = atlas.getContext('2d');
-  g.fillStyle = 'rgb(128,128,128)'; g.fillRect(0, 0, 512, 128);
-  PAINTED.forEach((key, i) => {
-    const base = canvases[MATERIALS[key][1]].base;
-    const plain = [1, 3, 5].map(k => parseInt(base.slice(k, k + 2), 16));
-    const img = canvases[key].canvas.getContext('2d').getImageData(0, 0, 64, 64);
-    for (let o = 0; o < img.data.length; o += 4)
-      for (let k = 0; k < 3; k++) img.data[o + k] = Math.min(255, Math.round(img.data[o + k] / plain[k] * 128));
-    g.putImageData(img, (i % 8) * 64, Math.floor(i / 8) * 64);
-  });
-  fs.writeFileSync(repo + '/Data/meshes/brevon_tex.png', atlas.toDataURL().split(',')[1], 'base64');
+  // The textures as the game multiplies them over a slot's colour: texel / plain colour, mid grey = unchanged. A set with
+  // none of its own (Vespra's, which only borrows pixels) writes no file.
+  const painted = set ? OWN : PAINTED;
+  if (painted.length) {
+    const atlas = document.createElement('canvas'); atlas.width = 512; atlas.height = Math.ceil(painted.length / 8) * 64;
+    const g = atlas.getContext('2d');
+    g.fillStyle = 'rgb(128,128,128)'; g.fillRect(0, 0, 512, atlas.height);
+    painted.forEach((key, i) => {
+      const base = canvases[MATERIALS[key][1] ?? key].base;
+      const plain = [1, 3, 5].map(k => parseInt(base.slice(k, k + 2), 16));
+      const img = canvases[key].canvas.getContext('2d').getImageData(0, 0, 64, 64);
+      for (let o = 0; o < img.data.length; o += 4)
+        for (let k = 0; k < 3; k++) img.data[o + k] = Math.min(255, Math.round(img.data[o + k] / plain[k] * 128));
+      g.putImageData(img, (i % 8) * 64, Math.floor(i / 8) * 64);
+    });
+    fs.writeFileSync(`${repo}/Data/meshes/${people}_tex.png`, atlas.toDataURL().split(',')[1], 'base64');
+  }
 
   return { parts: parts.length, trianglesAMan: Object.fromEntries(Object.entries(tris).map(([k, v]) => [k, Math.round(v)])) };
 }

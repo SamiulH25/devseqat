@@ -43,9 +43,9 @@ partial class Hud
             chrome.Draw9(sb, r, UiChrome.PlateFrame, 10, b, (hover ? Gold : c) * (0.85f * alpha));
             string icon = a.Squad != null ? RoleIconOf(a.Squad) : a.Kind == "leaderless" ? "crown" : "flag";
             kit.Icon(icon, r.X + U(6), r.Y + U(3), c * alpha, 2);
-            string who = a.Squad != null ? a.Squad.Name.ToUpperInvariant() : "DIVISION";
+            string who = a.Squad != null ? shortNameOf(a.Squad) : "COMPANY";
             int ww = TW(word, 1);
-            Text(kit.Fit(who, pillW - ww - U(34)), r.X + U(23), r.Y + U(6), Style.Text * (0.9f * alpha), 1);
+            Text(Fit(who, pillW - ww - U(34)), r.X + U(23), r.Y + U(6), Style.Text * (0.9f * alpha), 1);
             TextR(word, r.Right - U(7), r.Y + U(6), c * alpha, 1);
             alertRows.Add((r, a));
             y += pillH + gap;

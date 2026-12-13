@@ -119,8 +119,11 @@ sealed class FpRig
         else if (u.CouchBlend > 0.02f && grip is Grip.Lance or Grip.Pole && u.Mounted)
         {
             float k = MathHelper.SmoothStep(0, 1, u.CouchBlend);
+            float aimOff = MathHelper.WrapAngle(s.Yaw - u.Heading);
+            float lanceYaw = Math.Clamp(aimOff, -Battle.MountCouchReach, Battle.MountCouchReach);
+            float diffDeg = MathHelper.ToDegrees(lanceYaw - aimOff);
             hand = Vector3.Lerp(hand, new Vector3(0.22f, -0.22f, 0.28f), k);
-            dir = Vector3.Normalize(Vector3.Lerp(dir, Angle(-4, -1), k));
+            dir = Vector3.Normalize(Vector3.Lerp(dir, Angle(-4 + diffDeg, -1), k));
             edge = Vector3.UnitY;
             phase = 3;
         }

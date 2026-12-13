@@ -13,8 +13,9 @@ sealed partial class ScreenHost : Game
     public PixelFont Font = null!;
     public Shading? Shading;
     public MeshKit3D? MeshKit;
-    // Read on a worker while the window opens (no GPU calls in it).
+    // Read on workers while the window opens (no GPU calls in them).
     readonly Task<MeshKit3D?> meshes = Task.Run(MeshKit3D.TryLoad);
+    readonly Task<SpriteSheet> spriteSheet = Task.Run(() => new SpriteSheet());
     public readonly Controls Ctl = Controls.Load();
     GpuReport? gpuReport;
     // LOW (flat sprites) is only the fallback for a card that cannot run the shaders, never a saved choice.
@@ -47,7 +48,7 @@ sealed partial class ScreenHost : Game
     int townShot;
     static readonly (string Name, string Tab, string Where)[] TownShots =
     {
-        ("town-street", "", "town"), ("castle-street", "", "castle"), ("village-street", "", "village"), ("town-train", "TRAIN", "town"), ("town-recruit", "RECRUIT", "town"), ("town-hire", "MERCENARIES", "town"), ("town-tavern", "TAVERN", "town"), ("town-arena", "ARENA", "town"),
+        ("town-street", "", "town"), ("castle-street", "", "castle"), ("village-street", "", "village"), ("town-train", "TRAIN", "town"), ("town-recruit", "RECRUIT", "town"), ("town-beast", "BEAST", "town"), ("town-hire", "MERCENARIES", "town"), ("town-tavern", "TAVERN", "town"), ("town-arena", "ARENA", "town"),
         ("town-market", "MARKET", "town"), ("town-workshop", "WORKSHOP", "town"), ("town-food", "FOOD", "town"), ("town-rest", "REST", "town"),
         ("town-hall", "HALL", "town"), ("town-armourer", "ARMOURER", "town"), ("castle-muster", "MUSTER", "castle"), ("castle-esquires", "ESQUIRES", "castle"), ("town-captives", "CAPTIVES", "town"), ("town-contract", "CONTRACT", "town"), ("castle-rest", "REST", "castle"), ("castle-contract", "CONTRACT", "castle"), ("town-signed", "SIGNED", "town"), ("town-handin", "HANDIN", "town"), ("town-paid", "PAID", "town"),
         ("village-recruit", "RECRUIT", "village"), ("village-forage", "FORAGE", "village"), ("village-elders", "ELDERS", "village"),
@@ -99,6 +100,7 @@ sealed partial class ScreenHost : Game
 
     public ScreenHost()
     {
+        CampStage.Preload();
         LegendArchive.Live = true;
         var s = Settings.Current;
         var (winW, winH) = WindowSize(s);
@@ -154,7 +156,7 @@ sealed partial class ScreenHost : Game
     {
         Sb = new SpriteBatch(GraphicsDevice);
         if (FrameProf.On) GraphicsDevice.Metrics = new GraphicsMetrics();
-        Art = new Art(GraphicsDevice);
+        Art = new Art(GraphicsDevice, spriteSheet.GetAwaiter().GetResult());
         if (Environment.GetEnvironmentVariable("IRONFIELD_DUMP_ATLAS") is { Length: > 0 } atlasPath)
         {
             using var file = File.Create(atlasPath); // debug: inspect the generated sprite sheet
@@ -1310,7 +1312,7 @@ sealed partial class ScreenHost : Game
             {
                 // The upgrade cards of a tier IV company: tier V choices show their attack style (docs/archive/COMPANIONS_MAGIC.md D2).
                 var st = c.Player.Companies[0].Main!;
-                st.Troop = "fjord_veterans";
+                st.Troop = "hearthguard";
                 st.Xp = st.PoolCap;
                 c.S.Gold = 5000;
                 map.Stage("upgrade");
@@ -1319,12 +1321,12 @@ sealed partial class ScreenHost : Game
             }
             case 46:
             {
-                // The knight orders (docs/archive/KNIGHT_ORDERS.md K4): sworn to one, at its chapter house; then THE ORDERS on the realm screen.
+                // The knight orders (docs/archive/KNIGHT_ORDERS.md K4): licensed by one, at its chapter house; then THE ORDERS on the realm screen.
                 var o = c.S.Orders.FirstOrDefault(x => x.Patron == c.Captain.Contract) ?? c.S.Orders[0];
-                c.RaiseStanding(o.Id, 35);
-                c.Swear(o.Id);
+                o.Jobs = 9;
+                c.Grant(o.Id);
                 c.Captain.AuraTier = 2;
-                c.Captain.OrderRank = 1;
+                o.Licence = 2;
                 map.Stage("chapter", c.SettlementById(o.Chapter));
                 Shot("campaign-chapter");
                 break;
@@ -1344,7 +1346,6 @@ sealed partial class ScreenHost : Game
             case 49:
             {
                 // Your own order (docs/archive/KNIGHT_ORDERS.md K8): the legend tab before founding (the vows to choose), then after.
-                c.LeaveOrder();
                 c.Captain.Pact = false; c.Captain.Corruption = 0; c.Captain.AuraTier = 3;
                 var co = c.Player.Companies.OrderByDescending(k => k.Men).First();
                 co.Battles = Math.Max(co.Battles, 60);

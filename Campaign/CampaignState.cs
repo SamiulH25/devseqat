@@ -265,8 +265,9 @@ public sealed class Contract
     public bool AdvanceAsked;
     /// The next step of a quest of more than one step, put on your list when this one is done.
     public Contract? Then;
-    /// A knight order's contract (K4): the order that gave it ("" = none); done, it raises your standing with the order.
+    /// A knight order's job (OrderJobs.cs): the order that gave it ("" = none) and whether it counts as a hard one.
     public string Order = "";
+    public bool Hard;
 }
 
 /// Actionable intel learned from a tavern rumour: gives a battle/loot edge against a target party or settlement.
@@ -396,6 +397,8 @@ public sealed class Settlement
     public float GarrisonTarget;
     /// Esquires a castle's house will send with you (docs/pre-demo/NOBILITY.md N2); only castles raise them.
     public int Nobles;
+    /// The hour a Qadir town has a Great Beast to sell again (Campaign/GreatBeast.cs).
+    public double BeastBack;
     /// War hounds ready at this place's kennel (docs/archive/CREATURES.md phase 4).
     public int Hounds;
     public string Name = "";
@@ -498,6 +501,12 @@ public sealed class OrderState
     public Dictionary<string, float> Regard = new();
     /// It died out (its patron fell and nobody took it in, or the Black Flame took it).
     public bool Gone;
+    /// Your licence with it (Licences.cs): rank 0-3, paid until this hour; the jobs done for it, and the hard ones.
+    public int Licence, Jobs, HardJobs;
+    public float PaidUntil;
+    /// The army you asked for: its party, until when, and when you may ask again.
+    public int AidParty = -1;
+    public float AidUntil, NextAid;
     /// A crusade it has called (docs/archive/KNIGHT_ORDERS.md 4.6): the party it rides against, until when.
     public int CrusadeOn = -1;
     public float CrusadeUntil;
@@ -641,13 +650,6 @@ public sealed class CaptainState
     public bool Pact, Purged;
     public int FlameSeen;
     public string FlameEnd = "";
-    /// Your knight order (docs/archive/KNIGHT_ORDERS.md 4.5, K4): its id ("" = unsworn), your rank in it (Campaign.OrderRanks, granted
-    /// and so stored), the order deeds you have done, a vow broken and not yet atoned for, and the orders you left or were cast
-    /// out of.
-    public string Order = "";
-    public int OrderRank, OrderDeeds;
-    public bool Penance;
-    public List<string> Forsworn = new();
     /// Your rival in the order (a knight character id, -1 = none; docs/archive/KNIGHT_ORDERS.md 6.2).
     public int Rival = -1;
     /// Who the captain was before the company (the character creator, Data/origins.json): birth and past ids ("" = a save
@@ -865,6 +867,8 @@ public sealed class CampaignState
     public List<Loan> Loans = new();
     public SortedDictionary<int, float> Passage = new(), Parole = new();
     public float FarSightUntil;
+    /// The Sky-Sworn's word is good until this hour (OrderJobs.cs).
+    public float WordUntil;
     /// Lords, companions, wanderers and you (F3); CaptainChar is your own record.
     /// Wells consecrated or bound, by site id (docs/archive/ARCANA.md AR2); the rest are as the map made them.
     public Dictionary<int, WellMark> WellMarks = new();
@@ -912,7 +916,17 @@ public sealed class CampaignState
         }
         var state = JsonSerializer.Deserialize<CampaignState>(json, Json) ?? throw new InvalidDataException("empty save");
         MigrateLegacyTroops(state);
+        DropCutOrders(state);
         return state;
+    }
+
+    /// A save that names a knight order no longer in Data/orders.json (the Burning Falcon) forgets it.
+    static void DropCutOrders(CampaignState s)
+    {
+        static string Kept(string id) => id == "" || id != "ashen" && KnightOrders.Find(id) != null ? id : ""; // Tarn is a realm, not an order
+        s.Orders.RemoveAll(o => Kept(o.Id) == "");
+        foreach (var c in s.Characters) c.Order = Kept(c.Order);
+        foreach (var p in s.Parties) p.KnightOrder = Kept(p.KnightOrder);
     }
 
     static string MapLegacyTroop(string id, string culture)
@@ -941,6 +955,9 @@ public sealed class CampaignState
         {
             foreach (var st in co.Stacks) st.Troop = MapLegacyTroop(st.Troop, co.Culture);
             foreach (var r in co.Roll) r.Troop = MapLegacyTroop(r.Troop, co.Culture);
+            // The old Qadir Household companies now train as ranged foot, even when their ids survived.
+            if (co.Stacks.Count > 0 && co.Stacks.All(st => st.Troop is "ghulam_foot" or "faris_foot" or "mamluk_foot"))
+                co.Role = Rules.TroopRole(co.Stacks[0].Troop);
         }
         foreach (var p in s.Parties)
         {

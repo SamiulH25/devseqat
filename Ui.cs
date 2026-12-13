@@ -343,7 +343,13 @@ sealed class Ui
     public void GearSprite(GearDef g, Rectangle box, int palette = 2)
     {
         if (IconKind(g) is not string kind) return;
-        SpriteFit($"icon.{kind}/n", box, layTall: false);
+        // A modelled piece shows its own model; a coat is cut to the head and body, the legs would only shrink it.
+        if (g.Wears != "" && Portrait3D.Now is { On: true } pics && pics.Item(g, palette) is Texture2D tex)
+        {
+            int w = tex.Width, h = tex.Height;
+            Sb.Draw(tex, box, g.Slot == "body" ? new Rectangle(w * 22 / 100, h * 4 / 100, w * 56 / 100, h * 56 / 100) : new Rectangle(0, 0, w, h), Color.White);
+        }
+        else SpriteFit($"icon.{kind}/n", box, layTall: false);
         if (Hover(box) && Portrait3D.Now is { On: true }) preview = (g, palette);
     }
 

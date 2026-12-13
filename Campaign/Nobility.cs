@@ -25,9 +25,7 @@ public partial class Campaign
         }
     }
 
-    /// The steppe's noble houses are many: this many times the esquires, waiting and refilled.
-    public static int NobleShare(Settlement s) => Factions.PeopleOf(s.Culture) == "steppe" ? 2 : 1;
-    public int NobleCap(Settlement s) => Scaled(B.NobleRecruitsMax) * NobleShare(s);
+    public int NobleCap(Settlement s) => Scaled(B.NobleRecruitsMax);
 
     /// Why this castle will not send esquires with you now; null if it will.
     public string? CannotRecruitNobles(Settlement s)
@@ -49,7 +47,7 @@ public partial class Campaign
     public string? RecruitNobles(Settlement s, bool mounted, int n)
     {
         if (CannotRecruitNobles(s) is string why) return why;
-        string troop = NobleTroop(s.Culture, mounted), role = mounted ? "horse" : "infantry";
+        string troop = NobleTroop(s.Culture, mounted), role = Rules.TroopRole(troop);
         n = Math.Min(n, s.Nobles);
         float each = Rules.PerMan(Troops.Get(troop).Cost) * B.NobleMarkup;
         int cost = (int)MathF.Ceiling(n * each);
@@ -81,7 +79,7 @@ public partial class Campaign
         if (took == 0) return $"MAX {Slots} COMPANIES, ALL FULL";
         s.Nobles -= took;
         S.Gold -= MathF.Ceiling(took * each);
-        Log($"{took} {Troops.Get(troop).Name.ToLowerInvariant()} ride out of {s.Name} under your banner.");
+        Log($"{took} {Troops.Get(troop).Name.ToLowerInvariant()} join you at {s.Name} under your banner.");
         return null;
     }
 

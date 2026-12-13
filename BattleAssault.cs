@@ -26,6 +26,23 @@ public sealed partial class Battle
     /// Foot that storm: not bowmen, mages, horse, engine crews or the captain's own.
     static bool Storms(Squad s) => s.Company != null && s.Alive > 0 && s.Works == null && !s.Cavalry && !CasterCompany(s) && !s.Units.Any(u => u.Active && u.Ammo > 0);
 
+    /// A side with no foot at all (the Eyries ride to a man) can neither climb a wall nor stand on one: before an assault its
+    /// riders leave their horses behind the lines and fight on foot.
+    void DismountForWalls()
+    {
+        if (Wall == null) return;
+        for (int team = 0; team < 2; team++)
+        {
+            var companies = Squads.Where(s => s.Team == team && s.Company != null && s.Works == null && !CasterCompany(s)).ToList();
+            if (companies.Count == 0 || companies.Any(s => !s.Cavalry)) continue;
+            foreach (var s in companies)
+            {
+                s.Cavalry = false;
+                foreach (var u in s.Units) if (!u.IsPlayer) u.Horse = null;
+            }
+        }
+    }
+
     /// Hand the ladders out, left to right, to the companies that stand before the places they are meant for.
     void DealLadders()
     {

@@ -47,6 +47,16 @@ public sealed partial class Campaign
     public int BanditsWanted => (int)MathF.Round(B.BanditsMax * ProvinceScale);
     int BanditSpawnsWanted => Math.Max(1, (int)MathF.Round(B.BanditSpawnsPerDay * ProvinceScale));
 
+    /// A realm's chief town, where its captains start and its knight order has its chapter: the Crown's westernmost,
+    /// another realm's nearest the middle of its land. Null if it holds no town.
+    public Settlement? CapitalOf(int realm)
+    {
+        var towns = S.Settlements.Where(t => t.Kind == SettlementKind.Town && t.Faction == realm).ToList();
+        var lands = S.Provinces.Where(p => p.Faction == realm).ToList();
+        var middle = lands.Aggregate(Vector2.Zero, (a, p) => a + p.Center) / Math.Max(1, lands.Count);
+        return (realm == 0 ? towns.OrderBy(t => t.Pos.X) : towns.OrderBy(t => Vector2.Distance(t.Pos, middle))).FirstOrDefault();
+    }
+
     public Campaign(CampaignState state) : this(state, null) { }
 
     /// A person's hidden Valour colour: the same for them all campaign, nothing to save for lords.
@@ -119,10 +129,7 @@ public sealed partial class Campaign
         s.MercyUntil = B.MercyDays * 24;
         var c = new Campaign(s, map);
         realm = Math.Clamp(realm, 0, factions - 1);
-        // The Crown's westernmost town (as it always was); another realm's town nearest the middle of its land.
-        var towns = s.Settlements.Where(t => t.Kind == SettlementKind.Town && t.Faction == realm).ToList();
-        var middle = s.Provinces.Where(p => p.Faction == realm).Aggregate(Vector2.Zero, (a, p) => a + p.Center) / Math.Max(1, s.Provinces.Count(p => p.Faction == realm));
-        var capital = realm == 0 ? towns.OrderBy(t => t.Pos.X).First() : towns.OrderBy(t => Vector2.Distance(t.Pos, middle)).First();
+        var capital = c.CapitalOf(realm)!;
         var player = new Party { Id = s.NextId++, Kind = PartyKind.Player, Name = "Your company", Faction = realm, Pos = capital.Pos + new Vector2(2, 0), Tier = 2 };
         player.Goal = player.Pos;
         s.Parties.Add(player);
@@ -599,7 +606,7 @@ public sealed partial class Campaign
         foreach (var v in S.Settlements.Where(v => v.ThreatUntil <= S.Hours))
         {
             int more = (v.Owner == Player.Id && Has("JustRuler") ? 2 : 1) * (v.Prosperity >= 70 ? 2 : 1);
-            if (v.Kind == SettlementKind.Castle && v.Faction >= 0 && Day % B.NobleRefillDays == 0) v.Nobles = Math.Min(NobleCap(v), v.Nobles + Scaled(1) * NobleShare(v)); // no dice: nobles are bred, not levied (N2)
+            if (v.Kind == SettlementKind.Castle && v.Faction >= 0 && Day % B.NobleRefillDays == 0) v.Nobles = Math.Min(NobleCap(v), v.Nobles + Scaled(1)); // no dice: nobles are bred, not levied (N2)
             if (v.Prosperity < 20 && rng.Chance(0.5f)) continue; // a poor village raises men slowly
             int cap = v.Kind == SettlementKind.Village ? Scaled(B.VillageRecruitsMax) : Scaled(12);
             int add = v.Kind == SettlementKind.Village ? Scaled(more) : Scaled(2 * more);
@@ -616,7 +623,7 @@ public sealed partial class Campaign
                 {
                     if (st.Wounded > 0)
                     {
-                        float surgeon = p == Player ? (1 + Skill("Medicine") / 200f) * (HasCompanion("Surgeon") ? 1.3f : 1) * (1 + Gift("heal")) * (!town && Has("FieldHospital") ? 1.5f : 1) * (HasBuff("poultices") ? 1.5f : 1) : 1;
+                        float surgeon = p == Player ? (1 + Skill("Medicine") / 200f) * (HasCompanion("Surgeon") ? 1.3f : 1) * (1 + Gift("heal")) * (!town && Has("FieldHospital") ? 1.5f : 1) * (HasBuff("poultices") ? 1.5f : 1) * LilyCare : 1;
                         int heal = Math.Min(st.Wounded, Math.Max(1, (int)MathF.Round(st.Wounded * (town ? B.HealTown : B.HealField) * (Winter && !(p == Player && Gift("winter") > 0) ? 0.5f : 1) * surgeon)));
                         if (p == Player) Practise("Medicine", Rules.PerMan(heal * 0.1f));
                         st.Wounded -= heal;

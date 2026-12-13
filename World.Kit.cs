@@ -207,6 +207,7 @@ sealed partial class World
             sink = 0.02f;
         }
         var floor = b - Vector3.Up * sink;
+        if (KitHouse(m, kind, st, b, floor, sink, w, d, h, yaw, r, chimney, wall, roof, wood)) return; // the Blender kit's house, where the pack has one
         switch (kind)
         {
             case HouseKind.Timber:
@@ -431,10 +432,15 @@ sealed partial class World
         float r0 = r * k * 1.05f, r1 = r * k * (1 - st.Taper);
         var foot = At(p, lo - 0.35f);
         float total = hi + h - foot.Y;
+        var top = foot + Vector3.Up * total;
+        if (KitShaft(m, st, foot, total, r, yaw, round, col, coursed)) // the pack's tower, slits and all
+        {
+            CapOn(m, st, cap, top, r1 / k, sides, rot, round, col, coursed, u);
+            return top;
+        }
         m.Tag = coursed ? Courses : Vector2.Zero;
         m.Drum(foot, r0, r1, total, sides, rot, col);
         m.Tag = Vector2.Zero;
-        var top = foot + Vector3.Up * total;
         float rr = r * (1 - st.Taper * 0.6f);
         for (int i = 0; i < 2; i++) // slits on two sides, lamplit at night
         {
@@ -449,6 +455,7 @@ sealed partial class World
     void CapOn(Mesh m, PlaceStyle st, Cap cap, Vector3 top, float r, int sides, float rot, bool round, Color col, bool coursed, float u)
     {
         float k = round ? 1 : MathF.Sqrt(2);
+        if (KitCap(m, st, cap, top, r, rot - (round ? MathF.PI / 8 : MathF.PI / 4), round, col, coursed)) return;
         var cc = st.CapColour;
         m.Tag = Vector2.Zero;
         switch (cap)
@@ -539,6 +546,7 @@ sealed partial class World
             float top = ground + wallH;
             m.Tag = coursed ? Courses : Vector2.Zero;
             m.Box(At(mid, lo), seg + 0.06f, thick, top - lo, yaw, col);
+            if (KitBattlement(m, st, p0, along, seg, outN, top, thick, u, col, coursed)) { m.Tag = Vector2.Zero; continue; }
             float mw = 0.34f * u;
             int n = Math.Max(1, (int)(seg / (mw * 2.2f)));
             for (int k = 0; k < n; k++)
@@ -620,6 +628,8 @@ sealed partial class World
         float gw = 2.1f * u, gd = 1.6f * u, gh = wallH * 1.3f;
         var (lo, hi) = GroundUnder(g, gw, gd, yaw);
         bool coursed = Coursed(st);
+        if (!KitGate(m, st, g, lo, hi, gw, gd, gh, yaw, col, coursed))
+        {
         m.Tag = coursed ? Courses : Vector2.Zero;
         m.Box(At(g, lo - 0.4f), gw, gd, hi + gh - lo + 0.4f, yaw, col);
         m.Tag = Vector2.Zero;
@@ -633,6 +643,7 @@ sealed partial class World
         var gtop = At(g, hi + gh);
         for (int k = 0; k < 4; k++)
             Merlon(m, gtop + o3 * (gd / 2 - 0.11f * u) + a3 * (-gw / 2 + mw / 2 + k * (gw - mw) / 3), mw, 0.22f * u, 0.38f * u, yaw, col, st.Cap == Cap.Swallow);
+        }
         var tops = new Vector3[2];
         for (int i = 0; i < 2; i++)
         {

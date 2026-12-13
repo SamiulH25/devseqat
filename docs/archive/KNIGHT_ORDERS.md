@@ -1,5 +1,8 @@
 # Knight orders and the captain's aura: plan
 
+> **Changed 2026-12-12:** the oath, ranks, vows, penance and order contracts described below are replaced by licences
+> (`Campaign/Licences.cs`; see README "Knight orders"). The Tarn order is hidden: Tarn is a realm, not an order.
+
 Status: **built** (K0-K8; what was built, and simplified, is under "As built" at the end). Read docs/archive/LEGACY.md first: the fantasy is that your company is your legacy. This plan adds
 a second thread that feeds it: **the captain is a knight who awakens an aura, rises through a knight order, and can end
 by founding an order of their own that outlives them.** Numbers marked *(tune)* are starting values.
@@ -85,7 +88,7 @@ and some of them resent it.
 
 | Order | Patron | Signature troops | Creed in a line | Form |
 |---|---|---|---|---|
-| **Order of the Silver Lily** | Azure Crown | Lily squires (IV), Lily knights (V, heavy foot), Knights of the Lily Ward (VI, heavy horse) | Never leave a wounded brother on the field | *Unbroken Wall*: a guard that turns aura into a shield |
+| **Order of the Pyre** | Azure Crown | Lily squires (IV), Lily knights (V, heavy foot), Knights of the Pyre Ward (VI, heavy horse) | Never leave a wounded brother on the field | *Unbroken Wall*: a guard that turns aura into a shield |
 | **Brotherhood of the Red Rose** | Crimson Compact | Rose blades (IV), Rose swordmasters (V), Thorn knights (VI) | A challenge is never refused | *Thorn Edge*: aura blade cuts that bleed through armour |
 | **The Wolfsworn** | Northmarch | Wolf thegns (IV), Wolfsworn (V, axes), Winter knights (VI, light horse) | The pack eats together; no ransom for kin-killers | *Winter Howl*: a roar that shakes nearby foes |
 | **Order of the Burning Falcon** | Sunward Emirates | Falcon riders (IV), Falcon knights (V, mamluk-like), Sun-hawks (VI) | Strike fast, never in the back | *Falcon Dive*: an aura-borne leap that closes distance |
@@ -103,7 +106,7 @@ its realm with a hard knightly core. In battle the order's companies carry its h
 order's own charge on it, a new `Emblem`).
 
 - Order parties are few: one or two per order, three during a crusade (4.6) *(tune)*.
-- They obey their patron's marshal for the realm's objective, but **hunt their creed's enemies first** (the Lily rides to
+- They obey their patron's marshal for the realm's objective, but **hunt their creed's enemies first** (the Pyre rides to
   undead, the Wolfsworn to raiders on Northmarch land), like a realm's `hunts` temper.
 - Signature troops are passive like every troop (Part D): a tier V order knight carries the order's passive trait (an
   effect, e.g. *Lily's ward*: holds ranks while a brother is down near him), and from tier VI a weak aura of their own
@@ -141,7 +144,7 @@ This is the heart of the plan. Joining is optional; staying unsworn is a real pa
 
 - **Order contracts** (on `Contract` and `Quests.cs`): escort a relic, hunt a Black Flame knight, avenge a brother, hold a
   shrine. Done well they raise standing and aura (a deed).
-- **Rivals.** Orders have standing with each other. Rising in the Rose makes the Lily cool; killing a Wolfsworn
+- **Rivals.** Orders have standing with each other. Rising in the Rose makes the Pyre cool; killing a Wolfsworn
   commander makes the Wolfsworn hunt you. A rival knight of your own order is a recurring character (6.2).
 
 ### 4.6 Orders on the map over time
@@ -407,8 +410,8 @@ the two endings of the road and can be built in either order.
   and a creed. Save: `CampaignState.Orders` (`OrderState`: patron, chapter, grand master, commanders, standing, regard,
   gone, crusade, next army), `OrderRng` (their own dice: `OnOrderDice` swaps it in while they raise men, so the rest of the
   campaign draws as before), `Party.KnightOrder`, and on `Character` `Order`, `OrderRank`, `Aura` (Kind `knight`, outside
-  fiefs and councils). `SyncOrders` (new campaign and every load, so old saves gain them): the chapter is the patron's
-  first town; a grand master (aura 3-4) and two knight-commanders (aura 1-2), each leading a `PartyKind.Lord` army of the
+  fiefs and councils). `SyncOrders` (new campaign and every load, so old saves gain them): the chapter is the patron's capital (`CapitalOf`, where the player starts; the commanders hold there for `OrderHoldDays` = 1 at the start)
+  ; a grand master (aura 3-4) and two knight-commanders (aura 1-2), each leading a `PartyKind.Lord` army of the
   patron, about two in five of them the order's brothers and the rest the patron's line. Order armies don't count towards
   the realm's lords (`FactionAI`), refit their brothers' company at the chapter (`RefitOrder`), hunt monsters or the dead
   first when their order does (`MonsterHunter`), and a fallen commander's banner goes to a brother knight (`KnightHeir`).

@@ -17,6 +17,9 @@ public sealed class GearDef
     public float Parry = 1;
     /// A soldier's piece: no armourer sells it to the captain.
     public bool Troop;
+    /// The unit kit (Data/meshes, Mesh3D.Kits.cs) whose model this piece is: a body piece its torso, arms and legs, a helm its
+    /// helm, a shield its shield. Empty: the plain model of its `Look`. A troop or captain wears it by this piece's id.
+    public string Wears = "";
     /// The realm cultures whose armourers stock it (empty: the peoples whose troops wear it, `Campaign.PeoplesOf`).
     public string[] People = Array.Empty<string>();
     /// Two hands on the weapon (no shield); a spear that only thrusts.
@@ -86,7 +89,7 @@ public static class Gear
         var file = JsonSerializer.Deserialize<FileDto>(File.ReadAllText(path), opts)!;
         gear = new Dictionary<string, GearDef>();
         byLook = new();
-        foreach (var g in file.Gear) { gear[g.Id] = g; byLook.TryAdd((g.Slot, g.Look), g); }
+        foreach (var g in file.Gear) { gear[g.Id] = g; if (g.Wears == "") byLook.TryAdd((g.Slot, g.Look), g); }
         // A make of a weapon has no row of its own: it keeps the plain piece's id (spoils and saves see that one).
         foreach (var w in Weapons.All.Where(w => w.Base != ""))
             if (byLook.GetValueOrDefault(("weapon", w.Base)) is { } plain)
@@ -105,7 +108,7 @@ public static class Gear
         {
             if (!Slots.Contains(g.Slot) && !TroopSlots.Contains(g.Slot)) { yield return $"{g.Id}: unknown slot {g.Slot}"; continue; }
             if (TroopSlots.Contains(g.Slot) && !g.Troop) yield return $"{g.Id}: {g.Slot} pieces are soldiers' only (troop)";
-            if (g.Slot != "horse" && byLook![(g.Slot, g.Look)] != g) yield return $"{g.Id}: another {g.Slot} piece already has look {g.Look}";
+            if (g.Slot != "horse" && g.Wears == "" && byLook![(g.Slot, g.Look)] != g) yield return $"{g.Id}: another {g.Slot} piece already has look {g.Look}";
             if (g.Armor < 0 || g.VsMounted <= 0) yield return $"{g.Id}: armour or vs horse out of range";
             if (g.Cost < 0 || g.Needs is < 0 or > 100 || g.Rank is < 0 or > 5) yield return $"{g.Id}: cost, needs or rank out of range";
             if (!Skills.All.Any(s => s.Id == g.Skill)) yield return $"{g.Id}: unknown skill {g.Skill}";

@@ -160,8 +160,8 @@ public sealed partial class Campaign
         var fallen = S.Fallen.FirstOrDefault(m => m.Battles >= 10);
         if (fallen != null)
             RecordVerse("remembered", here, Player.Pos, $"{fallen.Name} fell after {fallen.Battles} battles and was remembered.", fallen.Name, fallen.Id);
-        if (Captain.AuraTier >= 1 || Captain.Order != "")
-            RecordVerse("awakened", here, Player.Pos, Captain.Order != "" ? "Took the vows of a knightly order." : "Kindled the valour within.");
+        if (Captain.AuraTier >= 1 || BestLicence > 0)
+            RecordVerse("awakened", here, Player.Pos, BestLicence > 0 ? "Took the licence of a knightly order." : "Kindled the valour within.");
         if (S.OwnOrder != null)
             RecordVerse("order_founder", here, Player.Pos, S.OwnOrder != null ? $"Founded the {S.OwnOrder.Name}." : "Founded an order.");
     }

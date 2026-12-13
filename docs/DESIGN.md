@@ -174,8 +174,17 @@ All widgets are extension methods on `Ui` in `UiKit.cs` (the UI lab, F3 on the t
   portrait from the troop's own sprites on its side's cloth, its name, men left, a strength gauge (side colour) and a morale
   gauge (state colour). A state chip sits above the card when it is not steady. In battle the command view's cards are small plates (key, arm, men, name, what it
   is doing, strength and morale) in rows along the bottom between the captain and the deck.
-- **Battle HUD:** the balance as a tug bar between the two sides' shields; the feed as toasts with an icon per kind of news;
-  the minimap in a plate with gilt corners; the player panel with gauges and a rally key; order keys with an icon each.
+- **Battle HUD:** the balance as a tug bar between the two sides' shields (in deployment its word is a forecast, FAVOURED /
+  EVEN / OUTMATCHED; once the fight is on it is WINNING / EVEN / LOSING; hover it for what it weighs); the feed as toasts with
+  an icon per kind of news; the minimap in a plate with gilt corners; the player panel with gauges and a rally key; order keys
+  with an icon each. **Two text sizes:** panels and labels draw at `Hud.Ui` (the window's scale less an eighth, so nine cards
+  and the gauges fit at 720p); the writing that must be read mid-fight (the captain's health, who an order goes to) draws at
+  `Hud.TextUi`, the size asked for in the settings (`Settings.HudTextUi`, at most a third over the panels). Low health is
+  said in words (LOW HEALTH) and by a warning glyph in place of the heart, never by red alone. **Names and keys:** one name for
+  a company on every card, ring and message (`Battle.CompanyLabel`: the troop's last word, numbered ARCHERS I, II... when
+  several share it) and one key for it, fixed for the fight (`CompanyKeys`): a card's badge, the key press and F1 read the same
+  list. A button is as wide as its word (`TW`), never cut to an ellipsis; orders that move a company say how far (BACK 20 M,
+  ADVANCE 15 M).
 - **Banners** (command view): a pole and a flag in the side colour with the company number (yours) or initial (theirs),
   and a morale strip beneath.
 - **Order ring** (fight view): eight picture tiles clockwise from the top: Charge, Advance, Form on me, Spacing, Fall back,
@@ -184,10 +193,16 @@ All widgets are extension methods on `Ui` in `UiKit.cs` (the UI lab, F3 on the t
   company's business under it); SHAPE fans the formations out above them. Gold = what the chosen companies are doing now; only what they can do is shown. Text lives on the hover card.
 - **Two HUDs, never mixed:** the command view has the top plate, minimap, cards, captain's plate and deck; the fight view
   has bare vitals, the arm chips and the reticle. A widget belongs to one of them. Key hints in the fight view show for
-  the first 20 s of a battle only. A battle tip is a card under the balance bar, one step at a time, only in the view it
-  is about and never under an order ring; doing what a step asks moves it on. The reserve is a tab at the end of the card
+  the first 20 s of a battle only, and not at all with CONTROL HINTS off (the opening strip, the camera keys and the F1 tag;
+  alerts, prompts and what you have picked stay). A battle tip is a card under the balance bar and under your goals (laid out
+  by their measured bottoms), one step at a time, only in the view it is about and never under an order ring; doing what a
+  step asks moves it on. While a tip is up it owns ENTER and the START BATTLE button drops its ENTER badge (`EnterRoute`). The reserve is a tab at the end of the card
   dock in a fight (a tray over the captain in deployment). At night a pool of lamplight lies under places and your company on the map.
-- **Crosshair:** four chevrons for the attack directions. Gold is your chosen direction, red is an incoming blow.
+- **Crosshair:** four chevrons for the attack directions, each with a dark edge. Gold is your chosen direction; an incoming blow
+  is a heavy red chevron with a second, pale one beyond it, so the two differ in shape as well as colour. The high-contrast mark
+  (settings, SCREEN) draws every chevron brighter with a heavier edge and the ranged sight with a pale halo outside its dark one.
+  In command view the order lines of the companies you have picked read first (a thin dark edge, a ring where they end) and the
+  rest step back while you inspect.
 - **Overlays** (menu, controls, result) dim the battle to 50% and centre one plate with a ribbon title. The result is an
   after-action report: the tally side against side, both sides' strength over the battle, and how it went.
 - **Painted scenes:** the title (a dusk sky, the sun going down behind far peaks, a castle on its crag, a hamlet, and a company on

@@ -69,6 +69,7 @@ public partial class Battle
     }
 
     readonly List<Unit> auraBearers = new();
+    readonly HashSet<string> onceAuras = new();
     /// Some man on the field bears an aura (set at Spawn). Without one, a man's totals are his troop's and nothing is rebuilt.
     bool anyAura;
 
@@ -103,14 +104,15 @@ public partial class Battle
     Mods AurasOn(Squad s)
     {
         var m = new Mods();
+        onceAuras.Clear();
         foreach (var b in auraBearers)
         {
-            if (b.Team != s.Team) continue;
             for (int i = 0; i < b.Type.Passives.Length; i++)
             {
                 var e = Effects.Get(b.Type.Passives[i]);
                 float k = PassiveWeight(b.Type, i);
-                if (e.Radius > 0 && k > 0 && Vector2.DistanceSquared(b.Pos, s.Center) < (e.Radius + s.Radius) * (e.Radius + s.Radius)) m.Add(e, k);
+                if (e.Radius > 0 && k > 0 && (b.Team != s.Team) == e.Foes && Vector2.DistanceSquared(b.Pos, s.Center) < (e.Radius + s.Radius) * (e.Radius + s.Radius)
+                    && (!e.Once || onceAuras.Add(e.Id))) m.Add(e, k);
             }
         }
         return m;

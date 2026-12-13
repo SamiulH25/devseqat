@@ -17,7 +17,7 @@ sealed record TownKit(
     public static readonly TownKit Skar = new(
         "house", "longhall", "barracks", "greathall", "palisade", "watchtower", "gate", "well", "runestone", "planks",
         "", "turfhouse", "turfhall", "barn", "crops", "dryrack", "pine", "pine",
-        "clansmen", "raiders", "jarl_guard", "rangers", "hunters", "gambeson_fur", "furboots", new(206, 190, 160), new(96, 66, 46), new(60, 94, 52));
+        "clansmen", "raiders", "hearthguard", "frost_hunters", "taiga_trappers", "gambeson_fur", "furboots", new(206, 190, 160), new(96, 66, 46), new(60, 94, 52));
 
     public static readonly TownKit Brevon = new(
         "az_house", "az_tavern", "az_barracks", "az_keep", "az_wall", "az_tower", "az_gate", "az_well", "az_cross", "az_paving",
@@ -27,12 +27,12 @@ sealed record TownKit(
     public static readonly TownKit Vespra = new(
         "vp_house", "vp_tavern", "vp_barracks", "vp_keep", "vp_wall", "vp_tower", "vp_gate", "vp_fountain", "vp_column", "vp_paving",
         "vp_campanile", "vp_cottage", "vp_loggia", "vp_barn", "crops", "az_vines", "oak", "vp_cypress",
-        "civic_militia", "ward_swordsmen", "halberdiers", "longbowmen", "commons_bowmen", "linen_doublet", "ridingboots", new(232, 188, 122), new(184, 92, 58), new(82, 112, 50));
+        "civic_militia", "ward_swordsmen", "vespra_billmen", "longbowmen", "commons_bowmen", "linen_doublet", "ridingboots", new(232, 188, 122), new(184, 92, 58), new(82, 112, 50));
 
     public static readonly TownKit Qadir = new(
         "qd_house", "qd_inn", "qd_arsenal", "qd_collegium", "qd_wall", "qd_tower", "qd_gate", "qd_noria", "qd_astrolabe", "qd_paving",
         "qd_observatory", "qd_cottage", "qd_lyceum", "qd_store", "crops", "qd_dyes", "qd_palm", "vp_cypress",
-        "oasis_levy", "qadir_foot", "faris_foot", "oasis_bows", "sand_archers", "jubbah", "boots", new(248, 228, 188), new(70, 130, 168), new(96, 132, 52))
+        "oasis_levy", "qadir_foot", "ghazis", "slingers", "sand_archers", "jubbah", "boots", new(248, 228, 188), new(70, 130, 168), new(96, 132, 52))
     {
         Shade = "qd_palm", Land = (new(190, 162, 108), new(164, 128, 84), new(176, 138, 100)),
     };
@@ -40,7 +40,7 @@ sealed record TownKit(
     public static readonly TownKit Naryn = new(
         "nm_ger", "nm_feast", "nm_warcamp", "nm_ordu", "nm_laager", "nm_tower", "nm_gate", "nm_wellsweep", "nm_wolfstone", "nm_path",
         "nm_ovoo", "nm_smallger", "nm_elders", "nm_shelter", "nm_grass", "nm_meatrack", "nm_farger", "nm_farger",
-        "steppe_herdsmen", "yurt_foot", "torguud", "steppe_bows", "herd_boys", "deel", "furboots", new(236, 224, 196), new(182, 72, 46), new(112, 122, 62))
+        "steppe_herdsmen", "yurt_foot", "yurt_guards", "steppe_bows", "herd_riders", "deel", "furboots", new(236, 224, 196), new(182, 72, 46), new(112, 122, 62))
     {
         Shade = "nm_picket", Land = (new(150, 136, 78), new(128, 100, 68), new(142, 134, 90)), Woods = 30, Crops = false, Riders = "steppe_bows",
     };
@@ -56,7 +56,7 @@ sealed record TownKit(
     public static readonly TownKit Tarn = new(
         "tn_house", "tn_hospice", "tn_chapterhall", "tn_commandery", "tn_wall", "tn_tower", "tn_passgate", "tn_well", "tn_sunpillar", "tn_flags",
         "tn_chapterhouse", "tn_croft", "tn_priory", "tn_stonebarn", "crops", "tn_hives", "pine", "pine",
-        "lay_brothers", "chapter_foot", "knight_brothers", "order_crossbows", "turcopoles", "gambeson", "boots", new(214, 212, 204), new(70, 78, 94), new(66, 90, 68))
+        "lay_brothers", "chapter_foot", "hammer_brothers", "order_crossbows", "order_riders", "gambeson", "boots", new(214, 212, 204), new(70, 78, 94), new(66, 90, 68))
     {
         Shade = "pine", Land = (new(100, 106, 80), new(112, 100, 86), new(108, 112, 116)),
     };

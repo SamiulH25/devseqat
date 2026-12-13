@@ -117,8 +117,17 @@ partial class BattleScreen
             fieldDist = Math.Clamp(fieldDist - wheelDelta * 0.0035f, 2.4f, 10f);
 
         bool mounted = battle.Player.Mounted;
-        if (IsFirstPerson && mounted) yaw += battle.Reined; // in the saddle the view turns with the horse; the mouse still looks freely
-        battle.Reined = 0; // in third person the camera is delocked from the horse's heading
+        bool independentMount = Battle.HasMountedArc(battle.Player);
+        // For mounted archery and spear/lance work, horse turning (A/D) and mouse turning (yaw) stay independent in both views.
+        if (IsFirstPerson && mounted && !independentMount) yaw += battle.Reined;
+        battle.Reined = 0; // in third person (and for mounted archery/spear in first person) the camera is delocked from the horse's heading
+        // In first person, clamp mouse look to the rider's physical saddle arc so you cannot spin 360° behind the horse.
+        if (IsFirstPerson && independentMount)
+        {
+            var (minLook, maxLook) = Battle.MountedLookArc(battle.Player);
+            float rel = MathHelper.WrapAngle(yaw - battle.Player.Heading);
+            if (rel < minLook || rel > maxLook) yaw = MathHelper.WrapAngle(battle.Player.Heading + Math.Clamp(rel, minLook, maxLook));
+        }
         var f = Forward(yaw);
         float fwdAxis = ctl.Axis(Act.Forward, Act.Back), rightAxis = ctl.Axis(Act.Right, Act.Left);
         var move = mounted ? Vector2.Zero : f * fwdAxis + RightOf(f) * rightAxis;
@@ -263,7 +272,7 @@ partial class BattleScreen
         var vp = GraphicsDevice.Viewport;
         var f = Forward(camYaw);
         var pan = f * ctl.Axis(Act.Forward, Act.Back) + RightOf(f) * ctl.Axis(Act.Right, Act.Left);
-        if (IsActive && vp.Bounds.Contains(ms.Position))
+        if (IsActive && !shotNoMouse && vp.Bounds.Contains(ms.Position))
         {
             // Edge scrolling.
             const int edge = 6;

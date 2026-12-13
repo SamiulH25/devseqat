@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// The orders' people and politics (docs/archive/KNIGHT_ORDERS.md 4.6, 6.2, K6): your rival, grand masters who die and are chosen
-/// (you may be), crusades against what an order hunts, and an order that rides with you once you lead it.
+/// (you may be), crusades against what an order hunts, and the army that rides with you when you ask.
 public sealed partial class Campaign
 {
     /// A day's chance an old grand master dies; a host this big is worth a crusade; how long one lasts (days).
@@ -45,7 +45,7 @@ public sealed partial class Campaign
         if (won)
         {
             Captain.Renown += 5;
-            if (Captain.Order != "") RaiseStanding(Captain.Order, 3);
+            RaiseStanding(r.Order, 3);
             Remember(r, Me, "you shamed me at the lists", -10);
             return $"You put {r.Name} on his back before the whole chapter.";
         }
@@ -62,7 +62,7 @@ public sealed partial class Campaign
         {
             r.OrderRank = 1;
             r.Aura = Math.Max(r.Aura, 1);
-            if (Captain.Order != "") RaiseStanding(Captain.Order, 5);
+            RaiseStanding(r.Order, 5);
             return $"{r.Name} is knighted the same day as your name is spoken in the chapter. He calls you brother.";
         }
         r.Order = "hollow";
@@ -74,29 +74,17 @@ public sealed partial class Campaign
 
     // ---- grand masters (4.6) ----
 
-    /// The commanders choose a new grand master: you, if you are a Knight-Commander with the order's trust (standing 80)
-    /// and an aura no commander passes; else the commander with the strongest aura.
+    /// The commanders choose a new grand master, the one with the strongest aura.
     void Elect(OrderState o)
     {
         var def = KnightOrders.Get(o.Id);
         var best = o.Commanders.Select(CharacterById).OfType<Character>().Where(k => !k.Dead).OrderByDescending(k => k.Aura).ThenBy(k => k.Id).FirstOrDefault();
-        if (Captain.Order == o.Id && Captain.OrderRank >= 3 && o.Standing >= 80 && Captain.AuraTier >= (best?.Aura ?? 0))
-        {
-            o.GrandMaster = S.CaptainChar;
-            Captain.OrderRank = 4;
-            Captain.Renown += 30;
-            Deed($"The commanders of {def.Short} choose you as their Grand Master.", "oaths");
-            return;
-        }
         if (best == null) { o.GrandMaster = MakeKnight(def, o.Patron, 4).Id; CharacterById(o.GrandMaster)!.Name = "Grand Master " + CharacterById(o.GrandMaster)!.Name; return; }
         o.GrandMaster = best.Id;
         best.OrderRank = 4;
         best.Aura = Math.Max(best.Aura, 3);
-        if (Captain.Order == o.Id) Log($"{def.Short} choose {best.Name} as Grand Master.");
+        if (o.Licence > 0) Log($"{def.Short} choose {best.Name} as Grand Master.");
     }
-
-    /// You lead your order: its armies ride with you.
-    bool LeadsOrder(Party p) => p.KnightOrder != "" && p.KnightOrder == Captain.Order && Captain.OrderRank >= 4;
 
     // ---- crusades (4.6) ----
 
@@ -116,7 +104,7 @@ public sealed partial class Campaign
         if (host == null) return;
         o.CrusadeOn = host.Id;
         o.CrusadeUntil = (float)S.Hours + CrusadeDays * 24;
-        Log(Captain.Order == o.Id ? $"{def.Name} calls a crusade against {host.Name}, and summons you." : $"{def.Name} calls a crusade against {host.Name}.");
+        Log(o.Licence > 0 ? $"{def.Name} calls a crusade against {host.Name}, and asks for you." : $"{def.Name} calls a crusade against {host.Name}.");
     }
 
     /// The crusade's host broken with you in the field: standing with every order that called it, and a deed in yours.
@@ -126,12 +114,13 @@ public sealed partial class Campaign
         foreach (var o in S.Orders.Where(o => o.CrusadeOn >= 0 && foes.Any(f => f.Id == o.CrusadeOn)))
         {
             RaiseStanding(o.Id, 10);
-            if (o.Id == Captain.Order) { Captain.OrderDeeds++; Deed($"You break {PartyById(o.CrusadeOn)?.Name ?? "the host"} in {KnightOrders.Get(o.Id).Short}'s crusade.", "oaths"); }
+            JobDone(o, hard: true);
+            if (o.Licence > 0) { Deed($"You break {PartyById(o.CrusadeOn)?.Name ?? "the host"} in {KnightOrders.Get(o.Id).Short}'s crusade.", "oaths"); }
             o.CrusadeOn = -1;
         }
     }
 
-    /// An order army's march when its order has one for it: the crusade's host, or you, its grand master. False: think as a lord.
+    /// An order army's march when its order has one for it: the crusade's host, or you, who asked for it. False: think as a lord.
     bool OrderMarches(Party p)
     {
         if (p.KnightOrder == "" || OrderById(p.KnightOrder) is not OrderState o) return false;
@@ -140,9 +129,17 @@ public sealed partial class Campaign
             p.Task = "crusade"; p.ChaseId = host.Id; p.Goal = host.Pos; p.Moving = true; p.TaskUntil = (float)S.Hours + 4;
             return true;
         }
-        if (LeadsOrder(p) && Vector2.Distance(p.Pos, Player.Pos) > 6)
+        if (o.AidParty == p.Id && S.Hours < o.AidUntil && !Suspended(o) && Vector2.Distance(p.Pos, Player.Pos) > 6)
         {
             p.Task = "escort"; p.ChaseId = -1; p.Goal = Player.Pos; p.Moving = true; p.TaskUntil = (float)S.Hours + 2;
+            return true;
+        }
+        // The Lily goes to whoever is burning a village within a few days' ride.
+        if (p.KnightOrder == "lily" && S.Settlements.Where(v => v.Raider >= 0 && Vector2.Distance(v.Pos, p.Pos) < 120 * Map.Spread)
+                .OrderBy(v => Vector2.Distance(v.Pos, p.Pos)).Select(v => PartyById(v.Raider))
+                .FirstOrDefault(r => r is { Down: false } && Hostile(p, r) && Rules.Strength(r) < Rules.Strength(p) * 1.5f) is Party raider)
+        {
+            p.Task = "guard"; p.ChaseId = raider.Id; p.Goal = raider.Pos; p.Moving = true; p.TaskUntil = (float)S.Hours + 4;
             return true;
         }
         return false;

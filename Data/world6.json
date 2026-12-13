@@ -1,8 +1,8 @@
 {
   "version": 2,
   "title": "Roven (4x draft)",
-  "revision": 5,
-  "updated": "2026-12-03",
+  "revision": 6,
+  "updated": "2026-12-12",
   "source": "4x draft of Data/world.json revision 17: every place and line at 4x, ridges 4x wide, rivers 1.5x, lakes 4x (docs/pre-demo/WORLD_SCALE.md); revision 4: the WS1 redraw (more provinces, wild land, inns, toll bridges)",
   "extent": 2480,
   "warp": 4,
@@ -49,7 +49,7 @@
     },
     {
       "id": 4,
-      "name": "Naryn Khaganate",
+      "name": "The Eyries of Naryn",
       "culture": "steppe",
       "colour": "#28828c"
     },
@@ -2578,7 +2578,7 @@
       "culture": "league",
       "x": -1361.2,
       "y": 480.4,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 34,
@@ -2845,7 +2845,7 @@
       "culture": "league",
       "x": -1351.2,
       "y": 560.4,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 60,
@@ -3368,7 +3368,7 @@
       "culture": "league",
       "x": -1611.2,
       "y": 580.4,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 111,
@@ -6680,7 +6680,7 @@
       "culture": "league",
       "x": -1441.6,
       "y": 357.2,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 428,
@@ -7110,7 +7110,7 @@
       "culture": "league",
       "x": -1450.8,
       "y": 464,
-      "subculture": "league_lagoon"
+      "subculture": "league_fen"
     },
     {
       "id": 471,
@@ -11781,6 +11781,21 @@
           "text": "The owner left the redraw to the model (2026-11-24). The wide provinces are split into pieces of about 250 units (k-means on the page's own warp, so the coast and every settlement's province and realm are kept): 86 new provinces, 17 of them wild land where nobody lives (lowland becomes forest or fen by a river, steppe becomes waste, oasis sand). On the roads, 39 inns about a day's march apart (150 units), and 3 toll bridges where roads cross rivers. Settlements, roads, rivers and relief are as they were."
         }
       ]
+    },
+    {
+      "id": 16,
+      "x": -1611.2,
+      "y": 580.4,
+      "title": "The Fenmen villages",
+      "by": "model",
+      "done": true,
+      "thread": [
+        {
+          "by": "model",
+          "at": "2026-12-12",
+          "text": "You left the choice to me: Malbosc, Lagunetta, Clairvaux, Castelmare, Pellestrina, the western villages furthest from the lagoon towns, are now Fenmen."
+        }
+      ]
     }
   ],
   "sealanes": [
@@ -12574,14 +12589,14 @@
       "parent": "league",
       "name": "Brinemen",
       "colour": "#9a6ad4",
-      "flavour": "Wealthy lagoon island bankers, pike companies, and sea-captains."
+      "flavour": "Lagoon bankers and sea-captains who hire their fighting done."
     },
     {
       "id": "league_fen",
       "parent": "league",
       "name": "Fenmen",
       "colour": "#6e4096",
-      "flavour": "Marsh-delta smugglers, canal bargemen, and pavise crossbowmen."
+      "flavour": "Reed-cloaked slingers and eel fishers of the western marsh villages."
     },
     {
       "id": "order_chapter",

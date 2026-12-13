@@ -15,6 +15,10 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 > [!IMPORTANT]
 > **Core design note (owner, 2026-11-23):** Right now there are a lot of systems in the game, **but there is no real reason for the player to ever interact with any of them**. New pre-demo work (`PROGRESSION_FEEL.md`, `CHARACTER_IMPACT.md`, `THE_WILD.md`, `EVENTS.md`, `SIEGES.md`) should actively pull players into those systems instead of adding isolated mechanics.
 
+## Owner's notes
+
+- **Gunshot morale** (2026-12-12, Qadir otherwise done): a gonne's shot must damage the morale of men near its target. Not built.
+
 ## Plans still open
 
 | Plan | Open | Size | Notes |

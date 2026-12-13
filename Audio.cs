@@ -26,7 +26,7 @@ public enum Cue
     // Visceral kill-confirm audio layers
     KillCleave, KillBoss,
     // What a blow that did not bite sounds like (docs/pre-demo/CONTACT_COMBAT.md CC1): rings of mail, a quilted coat.
-    MailHit, PadHit,
+    MailHit, PadHit, Gonne,
 }
 
 public enum MusicTrack { None, Title, Creator, Map, Battle, Victory, Defeat, Deploy, Chronicle }
@@ -139,7 +139,7 @@ sealed partial class AudioEngine
     {
         Cue.Clash or Cue.Block or Cue.Hit or Cue.SlashLight or Cue.SlashHeavy or Cue.BluntFlesh or Cue.BluntPlate
             or Cue.PierceHit or Cue.BlockWood or Cue.BlockMetal or Cue.ParrySteel or Cue.BoneHit or Cue.MailHit or Cue.PadHit => 1,
-        Cue.Bow or Cue.Throw or Cue.ArrowHit or Cue.LongbowLoose or Cue.CrossbowSnap or Cue.SlingCrack
+        Cue.Bow or Cue.Throw or Cue.ArrowHit or Cue.LongbowLoose or Cue.CrossbowSnap or Cue.Gonne or Cue.SlingCrack
             or Cue.JavelinCast or Cue.ArrowShield or Cue.ArrowPlate or Cue.ArrowFlesh or Cue.WebSpit => 2,
         Cue.Shout or Cue.Death or Cue.Cheer or Cue.GoblinShriek or Cue.WolfSnarl or Cue.SpiderChitter => 3,
         _ => 0,

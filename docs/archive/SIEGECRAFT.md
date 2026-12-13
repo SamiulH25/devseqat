@@ -1,7 +1,7 @@
 # Siegecraft: engines of war
 
 Plan for siege and field artillery. Status as of 2026-11-16: **A1-A6 done** (A6 not yet seen on a screen: only built and tested headless).
-Technology goes as far as the counterweight trebuchet; there is no gunpowder.
+Siege engines go as far as the counterweight trebuchet. Qadir's Collegium alone has gunpowder, for its noble foot, not for sieges.
 
 ## A1 Engines in the battle sim (done)
 

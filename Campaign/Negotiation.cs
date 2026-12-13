@@ -114,8 +114,6 @@ public sealed partial class Campaign
     /// Settlement where a completed contract must be turned in (null = any friendly town).
     public Settlement? TurnInSettlement(Contract c)
     {
-        if (c.Order != "" && S.Orders.FirstOrDefault(o => o.Id == c.Order) is OrderState ord && SettlementById(ord.Chapter) is Settlement ch)
-            return ch;
         if (c.From >= 0 && c.From < S.Settlements.Count)
             return S.Settlements[c.From];
         if (c.Giver >= 0 && CharacterById(c.Giver) is Character giver && PartyById(giver.PartyId) is Party gp && gp.HomeId >= 0)
@@ -178,10 +176,11 @@ public sealed partial class Campaign
             v.Prosperity = Math.Clamp(v.Prosperity + (choice == "goodwill" ? 8 : 3), 0, 100);
             if (c.Kind == "militia") { v.ThreatUntil = 0; Practise("Training", 1); }
         }
-        if (c.Order != "")
+
+        if (c.Order != "" && OrderById(c.Order) is OrderState job)
         {
-            RaiseStanding(c.Order, choice == "goodwill" ? 14 : 8);
-            if (c.Order == Captain.Order) Captain.OrderDeeds++;
+            RaiseStanding(c.Order, 5);
+            JobDone(job, c.Hard);
         }
 
         Deed($"Contract done: {c.Text} (+{paid:0} crowns).", "quests");
@@ -205,7 +204,6 @@ public sealed partial class Campaign
         if (CharacterById(c.Giver) is Character giver) Remember(giver, Me, "you walked away from your word", -6);
         Log($"Contract abandoned: {c.Text}");
         RecordQuest(c, false);
-        OrderContractLost(c);
         return null;
     }
 }

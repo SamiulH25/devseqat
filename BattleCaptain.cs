@@ -116,13 +116,24 @@ public sealed partial class Battle
     };
 
     /// Manual 3D ranged aiming: bows draw and loose along your camera yaw/pitch; crossbows are pre-spanned and fire on click/release.
-    void PlayerBow(Unit p, PlayerInput inp, float dt)
+    /// On horseback, archery only draws and looses while aimed inside the saddle firing arc (`inArc`).
+    void PlayerBow(Unit p, PlayerInput inp, float dt, bool inArc = true)
     {
         var kind = Look.GripOf(p.Type.Look.Weapon);
         bool isCrossbow = kind == Grip.Crossbow;
         float draw = isCrossbow
             ? 0.35f * (1f - 0.2f * BowEdge - 0.08f * ArmsEdge)
             : MathF.Max(0.28f, p.Type.Windup * 1.75f / MathF.Max(0.5f, p.Type.Reload)) * (1f - 0.25f * BowEdge - 0.12f * ArmsEdge);
+        if (!inArc)
+        {
+            // Outside the mounted firing arc: cannot start drawing, and an active draw eases down instead of loosing out of arc.
+            if (p.Charging)
+            {
+                p.Charge = MathF.Max(0f, p.Charge - dt * 2.5f);
+                if (!inp.Attack || p.Charge <= 0f) { p.Charging = false; p.Charge = 0f; }
+            }
+            return;
+        }
         if (inp.Attack)
         {
             if (p.Ammo <= 0) { if (!p.Charging) PlayerHit = ("NO ARROWS: SWAP WEAPON OR GO TO THE WAGON", Time); p.Charging = true; return; }
@@ -165,10 +176,11 @@ public sealed partial class Battle
         var from = new Vector3(p.Pos.X, Terrain.Height(p.Pos) + (p.Mounted ? 2.25f : 1.55f) + p.Deck, p.Pos.Y);
         var flat = new Vector2(mark.X - from.X, mark.Z - from.Z);
         float x = flat.Length(), y = mark.Y - from.Y, v2 = speed * speed;
-        if (x < 1.5f || MathHelper.WrapAngle(MathF.Atan2(flat.Y, flat.X) - p.Facing) is var off && MathF.Abs(off) > 0.6f) return null;
+        float shotYaw = MathF.Atan2(flat.Y, flat.X);
+        if (x < 1.5f || MathF.Abs(MathHelper.WrapAngle(shotYaw - p.Facing)) > 0.6f || (p.Mounted && !InMountedArc(p, shotYaw))) return null;
         float disc = v2 * v2 - Gravity * (Gravity * x * x + 2 * y * v2);
         if (disc < 0) return null;
-        return (MathF.Atan2(flat.Y, flat.X), Math.Clamp(MathF.Atan((v2 - MathF.Sqrt(disc)) / (Gravity * x)), -0.75f, 0.75f));
+        return (shotYaw, Math.Clamp(MathF.Atan((v2 - MathF.Sqrt(disc)) / (Gravity * x)), -0.75f, 0.75f));
     }
 
     /// The enemy you are aiming at: in range and within a narrow cone of your facing, the closest to its centre line.

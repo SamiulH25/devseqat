@@ -48,7 +48,7 @@ public sealed partial class Campaign
     }
 
     /// Tiers at which you may hold both gifts: your order teaches one for every two ranks.
-    public int SecondGifts => Captain.Order != "" ? Captain.OrderRank / 2 : 0;
+    public int SecondGifts => BestLicence / 2;
     int DoubledTiers => Captain.Gifts.Select(Gifts.Find).OfType<Gift>().GroupBy(g => (g.Path, g.Tier)).Count(g => g.Count() > 1);
 
     /// Why this gift cannot be taken now, or null.
