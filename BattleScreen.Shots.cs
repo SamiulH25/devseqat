@@ -137,7 +137,7 @@ partial class BattleScreen
                 pendingShot = shotIndex == 45 ? "gallery-variety" : "gallery-variety2"; shotIndex++; break;
             case 48 when pendingShot == null:
                 // Armour: one man in each body armour, close up, front then side.
-                Gallery(new[] { "manor_foot", "men_at_arms", "patrician_guard", "well_poisoners", "league_pikes", "steppe_bows", "clansmen", "rose_blades" });
+                Gallery(new[] { "manor_foot", "men_at_arms", "patrician_guard", "dune_skirmishers", "league_pikes", "steppe_bows", "clansmen", "rose_blades" });
                 zoom = 9.5f; camPitch = 0.06f; camFocus = new Vector2(-5.6f, 0.6f);
                 shotFrames = 0; shotIndex++; break;
             case 49 when shotFrames > 20:
@@ -669,7 +669,7 @@ partial class BattleScreen
         Swing("league_pikes", AttackDir.Thrust, UnitAction.Recover, 0.85f);
         Swing("vespra_billmen", AttackDir.Overhead, UnitAction.Windup, 0.05f);
         Swing("vespra_billmen", AttackDir.Overhead, UnitAction.Recover, 0.85f);
-        Swing("well_poisoners", AttackDir.Overhead, UnitAction.Recover, 0.85f);
+        Swing("dune_skirmishers", AttackDir.Overhead, UnitAction.Recover, 0.85f);
         Swing("sand_raiders", AttackDir.Thrust, UnitAction.Windup, 0.1f);
         Swing("sand_raiders", AttackDir.Thrust, UnitAction.Recover, 0.85f);
     }

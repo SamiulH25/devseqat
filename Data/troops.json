@@ -4708,39 +4708,11 @@
       "culture": "bandit",
       "tier": 1,
       "stock": "common",
-      "upgradesTo": [
-        "brigands",
-        "poachers",
-        "hedge_spears",
-        "highwaymen",
-        "deserters_blade",
-        "camp_pikes",
-        "alley_slingers",
-        "bravos",
-        "outlawed_karls",
-        "snaremen",
-        "winter_hunters",
-        "boar_thieves",
-        "dune_thieves",
-        "road_slingers",
-        "sand_snipers",
-        "tomb_robbers",
-        "horse_thieves",
-        "rustlers",
-        "lasso_men",
-        "camp_followers",
-        "sea_rovers",
-        "wharf_rats",
-        "wreckers",
-        "eel_men",
-        "pass_thieves",
-        "lapsed_novices",
-        "rock_throwers",
-        "goat_hunters"
-      ],
+      "upgradesTo": ["brigands", "poachers", "horse_thieves", "deserters_blade", "outlawed_karls", "lasso_men", "bravos", "dune_thieves", "sea_rovers"],
       "cost": 11,
       "upgradeXp": 60,
       "look": {
+        "arsenal": ["club+none", "knife+none", "spear+plank", "falchion+plank"],
         "head": "sack_hood",
         "body": "patched_leather",
         "legs": "cloth",
@@ -4752,17 +4724,17 @@
     },
     {
       "id": "brigands",
+      "was": ["hedge_spears", "tomb_robbers", "camp_followers", "eel_men", "pass_thieves"],
       "name": "Brigands",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 2,
       "stock": "common",
-      "upgradesTo": [
-        "marauders"
-      ],
+      "upgradesTo": ["marauders"],
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["spear+plank", "club+plank", "falchion+plank", "billhook"],
         "head": "sack_hood",
         "body": "patched_leather",
         "legs": "cloth",
@@ -4774,17 +4746,17 @@
     },
     {
       "id": "marauders",
+      "was": ["reavers", "bandit_chieftains", "hedge_pikes", "well_poisoners", "fire_thieves", "glass_knives", "caravan_breakers", "felt_axes", "reed_spears", "mire_stalkers", "toll_guards", "gate_breakers"],
       "name": "Marauders",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "reavers"
-      ],
+      "upgradesTo": [],
       "cost": 45,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["axe+round", "billhook", "daneaxe", "sword+plank", "mace+cracked_kite"],
         "head": "dented_pot",
         "body": "rusty_mail",
         "legs": "mail",
@@ -4795,61 +4767,18 @@
       }
     },
     {
-      "id": "reavers",
-      "name": "Bandit Reavers",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [
-        "bandit_chieftains"
-      ],
-      "cost": 74,
-      "upgradeXp": 230,
-      "look": {
-        "head": "bascinet",
-        "body": "coatofplates",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "morningstar"
-      }
-    },
-    {
-      "id": "bandit_chieftains",
-      "name": "Bandit Chieftains",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 124,
-      "upgradeXp": 340,
-      "look": {
-        "head": "sallet",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "greatsword",
-        "tabard": true
-      }
-    },
-    {
-      "id": "poachers", "traits": ["woodwise"],
+      "id": "poachers",
+      "was": ["alley_slingers", "winter_hunters", "road_slingers", "sand_snipers", "wreckers", "rock_throwers", "goat_hunters"], "traits": ["woodwise"],
       "name": "Poachers",
       "class": "Archer",
       "culture": "bandit",
       "tier": 2,
       "stock": "common",
-      "upgradesTo": [
-        "forest_stalkers"
-      ],
+      "upgradesTo": ["forest_stalkers"],
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["sling", "longbow", "javelin"],
         "head": "sack_hood",
         "body": "patched_leather",
         "legs": "cloth",
@@ -4860,18 +4789,18 @@
       }
     },
     {
-      "id": "forest_stalkers", "traits": ["woodwise"],
+      "id": "forest_stalkers",
+      "was": ["black_arrows", "master_poachers", "stray_crossbows", "hired_bolts", "frost_stalkers", "night_arrows", "corsair_bows", "harpoon_masters", "crag_ambushers", "cliff_crossbows"], "traits": ["woodwise"],
       "name": "Forest Stalkers",
       "class": "Archer",
       "culture": "bandit",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "black_arrows"
-      ],
+      "upgradesTo": [],
       "cost": 52,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["bow", "crossbow"],
         "head": "sack_hood",
         "body": "patched_leather",
         "legs": "cloth",
@@ -4882,152 +4811,18 @@
       }
     },
     {
-      "id": "black_arrows", "traits": ["woodwise"],
-      "name": "Black Arrows",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [
-        "master_poachers"
-      ],
-      "cost": 84,
-      "upgradeXp": 230,
-      "look": {
-        "head": "brigand_hat",
-        "body": "mail",
-        "legs": "cloth",
-        "feet": "ridingboots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "longbow"
-      }
-    },
-    {
-      "id": "master_poachers", "traits": ["woodwise"],
-      "name": "Master Poachers",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 122,
-      "upgradeXp": 340,
-      "look": {
-        "head": "brigand_hat",
-        "body": "gambeson_fur",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "longbow",
-        "cape": true
-      }
-    },
-    {
-      "id": "highwaymen",
-      "name": "Highwaymen",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "freebooters"
-      ],
-      "cost": 38,
-      "upgradeXp": 100,
-      "look": {
-        "head": "sack_hood",
-        "body": "patched_gambeson",
-        "legs": "cloth",
-        "feet": "ridingboots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "spear"
-      },
-      "mount": "courser"
-    },
-    {
-      "id": "freebooters",
-      "name": "Freebooters",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "black_riders"
-      ],
-      "cost": 64,
-      "upgradeXp": 160,
-      "look": {
-        "head": "nasal",
-        "body": "rusty_mail",
-        "legs": "cloth",
-        "feet": "ridingboots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "spear"
-      },
-      "mount": "courser"
-    },
-    {
-      "id": "black_riders",
-      "name": "Black Riders",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [
-        "outlaw_captains"
-      ],
-      "cost": 106,
-      "upgradeXp": 230,
-      "look": {
-        "head": "bascinet",
-        "body": "coatofplates",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "lance"
-      },
-      "mount": "warhorse"
-    },
-    {
-      "id": "outlaw_captains",
-      "name": "Outlaw Captains",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 142,
-      "upgradeXp": 340,
-      "look": {
-        "head": "armet",
-        "body": "plate",
-        "legs": "plate",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "lance",
-        "cape": true
-      },
-      "mount": "destrier"
-    },
-    {
       "id": "sea_rovers",
+      "was": ["wharf_rats"],
       "name": "Sea Rovers",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 2,
       "stock": "common",
-      "upgradesTo": [
-        "corsairs"
-      ],
+      "upgradesTo": ["corsairs"],
       "cost": 25,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["axe+plank", "knife"],
         "head": "sea_cap",
         "body": "sailor_vest",
         "legs": "cloth",
@@ -5039,17 +4834,17 @@
     },
     {
       "id": "corsairs",
+      "was": ["deck_throwers", "grapnel_men"],
       "name": "Sea Corsairs",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "dread_corsairs"
-      ],
+      "upgradesTo": ["dread_corsairs"],
       "cost": 46,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["boarding_axe+round", "falchion+round"],
         "head": "turban",
         "body": "patched_gambeson",
         "legs": "cloth",
@@ -5061,17 +4856,17 @@
     },
     {
       "id": "dread_corsairs",
+      "was": ["pirate_captains"],
       "name": "Dread Corsairs",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 4,
       "stock": "common",
-      "upgradesTo": [
-        "pirate_captains"
-      ],
+      "upgradesTo": [],
       "cost": 70,
       "upgradeXp": 230,
       "look": {
+        "arsenal": ["boarding_axe+round", "halberd", "falchion+round"],
         "head": "turban",
         "body": "mail",
         "legs": "mail",
@@ -5079,27 +4874,6 @@
         "hands": "skin",
         "shield": "round",
         "weapon": "scimitar"
-      }
-    },
-    {
-      "id": "pirate_captains",
-      "name": "Corsair Captains",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 114,
-      "upgradeXp": 340,
-      "look": {
-        "head": "kettle",
-        "body": "brigandine_gilded",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "heater",
-        "weapon": "scimitar",
-        "cape": true
       }
     },
     {
@@ -6712,149 +6486,18 @@
       ]
     },
     {
-      "id": "hedge_spears",
-      "name": "Hedge Spears",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "hedge_pikes"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "sack_hood",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "boar_spear"
-      }
-    },
-    {
-      "id": "hedge_pikes",
-      "name": "Hedge Pikes",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 44,
-      "upgradeXp": 0,
-      "look": {
-        "head": "dented_pot",
-        "body": "rusty_mail",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "billhook"
-      }
-    },
-    {
-      "id": "road_slingers",
-      "name": "Road Slingers",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "well_poisoners"
-      ],
-      "cost": 21,
-      "upgradeXp": 100,
-      "look": {
-        "head": "sack_hood",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "sling"
-      }
-    },
-    {
-      "id": "snaremen", "traits": ["woodwise"],
-      "name": "Snaremen",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "trappers"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "sack_hood",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "javelin"
-      }
-    },
-    {
-      "id": "trappers", "traits": ["woodwise"],
-      "name": "Man Trappers",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "pelt_lords"
-      ],
-      "cost": 44,
-      "upgradeXp": 160,
-      "look": {
-        "head": "sack_hood",
-        "body": "rusty_mail",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "net"
-      }
-    },
-    {
-      "id": "moss_troopers", "traits": ["outrider"],
-      "name": "Moss Troopers",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "wolf_lancers"
-      ],
-      "cost": 64,
-      "upgradeXp": 160,
-      "look": {
-        "head": "dented_pot",
-        "body": "rusty_mail",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "lance"
-      },
-      "mount": "steppe_horse"
-    },
-    {
       "id": "reiver_bows",
+      "was": ["freebooters", "black_riders", "outlaw_captains", "tusk_raiders", "bear_breakers", "black_arrow_riders"],
       "name": "Reiver Bows",
       "class": "Cavalry",
       "culture": "bandit",
       "tier": 3, "blade": "falchion",
       "stock": "common",
-      "upgradesTo": [
-        "black_arrow_riders"
-      ],
+      "upgradesTo": [],
       "cost": 62,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["javelin"],
         "head": "nasal",
         "body": "rusty_mail",
         "legs": "cloth",
@@ -6866,62 +6509,18 @@
       "mount": "courser"
     },
     {
-      "id": "deck_throwers",
-      "name": "Deck Throwers",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "grapnel_men"
-      ],
-      "cost": 45,
-      "upgradeXp": 160,
-      "look": {
-        "head": "turban",
-        "body": "patched_gambeson",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "throwing_axe"
-      }
-    },
-    {
-      "id": "corsair_bows",
-      "name": "Corsair Crossbows",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "harpoon_masters"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "turban",
-        "body": "patched_gambeson",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "crossbow"
-      }
-    },
-    {
       "id": "black_guard",
+      "was": ["condotta_captains", "black_band", "fallen_brothers", "grey_apostates"],
       "name": "Black Guard",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 4,
       "stock": "common",
-      "upgradesTo": [
-        "condotta_captains"
-      ],
+      "upgradesTo": [],
       "cost": 78,
       "upgradeXp": 230,
       "look": {
+        "arsenal": ["halberd", "poleaxe", "sword+heater"],
         "head": "bascinet",
         "body": "coatofplates",
         "legs": "mail",
@@ -6932,38 +6531,18 @@
       }
     },
     {
-      "id": "hired_bolts",
-      "name": "Hired Crossbows",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 76,
-      "upgradeXp": 0,
-      "look": {
-        "head": "morion",
-        "body": "coatofplates",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "crossbow"
-      }
-    },
-    {
       "id": "deserters_blade",
+      "was": ["camp_pikes", "lapsed_novices"],
       "name": "Deserters",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 2,
       "stock": "common",
-      "upgradesTo": [
-        "free_swords"
-      ],
+      "upgradesTo": ["free_swords"],
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["spear+plank", "pike", "axe+plank"],
         "head": "cap",
         "body": "patched_leather",
         "legs": "cloth",
@@ -6975,17 +6554,17 @@
     },
     {
       "id": "free_swords",
+      "was": ["unpaid_halberds", "forsworn_sergeants"],
       "name": "Free Swords",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "black_guard"
-      ],
+      "upgradesTo": ["black_guard"],
       "cost": 46,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["billhook", "halberd", "sword+rotella"],
         "head": "cabasset",
         "body": "torn_tabard",
         "legs": "cloth",
@@ -6996,146 +6575,17 @@
       }
     },
     {
-      "id": "condotta_captains",
-      "name": "Condotta Captains",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 124,
-      "upgradeXp": 340,
-      "look": {
-        "head": "armet",
-        "body": "plate",
-        "legs": "splint",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "flamberge"
-      }
-    },
-    {
-      "id": "camp_pikes",
-      "name": "Camp Pikes",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "unpaid_halberds"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "cap",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "pike"
-      }
-    },
-    {
-      "id": "unpaid_halberds",
-      "name": "Unpaid Halberds",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "black_band"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "cabasset",
-        "body": "torn_tabard",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "halberd"
-      }
-    },
-    {
-      "id": "black_band",
-      "name": "Black Band",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "morion",
-        "body": "coatofplates",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "partisan"
-      }
-    },
-    {
-      "id": "alley_slingers",
-      "name": "Alley Slingers",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "stray_crossbows"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "cap",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "sling"
-      }
-    },
-    {
-      "id": "stray_crossbows",
-      "name": "Stray Crossbows",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "hired_bolts"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "cabasset",
-        "body": "torn_tabard",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "crossbow"
-      }
-    },
-    {
       "id": "bravos",
       "name": "Bravos",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 2,
       "stock": "common",
-      "upgradesTo": [
-        "knife_duellists"
-      ],
+      "upgradesTo": ["knife_duellists"],
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["sword+buckler", "falchion+buckler", "club+none"],
         "head": "cap",
         "body": "patched_leather",
         "legs": "cloth",
@@ -7152,12 +6602,11 @@
       "culture": "bandit",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "masked_blades"
-      ],
+      "upgradesTo": ["masked_blades"],
       "cost": 46,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["sword+buckler", "falchion+buckler"],
         "head": "cabasset",
         "body": "torn_tabard",
         "legs": "cloth",
@@ -7178,6 +6627,7 @@
       "cost": 78,
       "upgradeXp": 230,
       "look": {
+        "arsenal": ["sword+buckler", "longsword"],
         "head": "morion",
         "body": "coatofplates",
         "legs": "mail",
@@ -7189,17 +6639,17 @@
     },
     {
       "id": "outlawed_karls",
+      "was": ["snaremen"],
       "name": "Outlawed Karls",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 2,
       "stock": "common",
-      "upgradesTo": [
-        "wolfsheads"
-      ],
+      "upgradesTo": ["wolfsheads"],
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["spear+plank", "axe_bearded+plank", "daneaxe"],
         "head": "furcap",
         "body": "fur",
         "legs": "cloth",
@@ -7211,17 +6661,17 @@
     },
     {
       "id": "wolfsheads",
+      "was": ["trappers"],
       "name": "Wolfsheads",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "bare_sarks"
-      ],
+      "upgradesTo": ["bare_sarks"],
       "cost": 46,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["daneaxe", "spear+round", "axe+round"],
         "head": "half_visor",
         "body": "gambeson_fur",
         "legs": "cloth",
@@ -7233,17 +6683,17 @@
     },
     {
       "id": "bare_sarks",
+      "was": ["outlaw_jarls", "pelt_lords"],
       "name": "Bare-Sarks",
       "class": "Infantry",
       "culture": "bandit",
       "tier": 4,
       "stock": "common",
-      "upgradesTo": [
-        "outlaw_jarls"
-      ],
+      "upgradesTo": [],
       "cost": 78,
       "upgradeXp": 230,
       "look": {
+        "arsenal": ["daneaxe_bearded", "axe_bearded+round"],
         "head": "spangen_spectacle",
         "body": "mail_fur",
         "legs": "mail",
@@ -7254,167 +6704,17 @@
       }
     },
     {
-      "id": "outlaw_jarls",
-      "name": "Outlaw Jarls",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 124,
-      "upgradeXp": 340,
-      "look": {
-        "head": "vendel_helm",
-        "body": "jarl_scale",
-        "legs": "splint",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "daneaxe_bearded"
-      }
-    },
-    {
-      "id": "pelt_lords", "traits": ["woodwise"],
-      "name": "Pelt Lords",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "spangen_spectacle",
-        "body": "mail_fur",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round_iron",
-        "weapon": "net"
-      }
-    },
-    {
-      "id": "winter_hunters",
-      "name": "Winter Hunters",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "frost_stalkers"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "furcap",
-        "body": "fur",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow"
-      }
-    },
-    {
-      "id": "frost_stalkers",
-      "name": "Frost Stalkers",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "half_visor",
-        "body": "gambeson_fur",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "longbow"
-      }
-    },
-    {
-      "id": "boar_thieves",
-      "name": "Boar Thieves",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "tusk_raiders"
-      ],
-      "cost": 38,
-      "upgradeXp": 100,
-      "look": {
-        "head": "furcap",
-        "body": "fur",
-        "legs": "cloth",
-        "feet": "ridingboots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "spear"
-      },
-      "mount": "war_boar"
-    },
-    {
-      "id": "tusk_raiders",
-      "name": "Tusk Raiders",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "bear_breakers"
-      ],
-      "cost": 64,
-      "upgradeXp": 160,
-      "look": {
-        "head": "half_visor",
-        "body": "gambeson_fur",
-        "legs": "cloth",
-        "feet": "ridingboots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "boar_spear"
-      },
-      "mount": "war_boar"
-    },
-    {
-      "id": "bear_breakers",
-      "name": "Bear Breakers",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 106,
-      "upgradeXp": 230,
-      "look": {
-        "head": "spangen_spectacle",
-        "body": "mail_fur",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "round_bossed",
-        "weapon": "boar_spear"
-      },
-      "mount": "war_bear"
-    },
-    {
       "id": "dune_thieves",
       "name": "Dune Thieves",
       "class": "Cavalry",
       "culture": "bandit",
       "tier": 2,
       "stock": "common",
-      "upgradesTo": [
-        "camel_raiders"
-      ],
+      "upgradesTo": ["camel_raiders"],
       "cost": 38,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["scimitar", "lance"],
         "head": "litham",
         "body": "burnous",
         "legs": "cloth",
@@ -7432,12 +6732,11 @@
       "culture": "bandit",
       "tier": 3,
       "stock": "common",
-      "upgradesTo": [
-        "saltroad_lancers"
-      ],
+      "upgradesTo": ["saltroad_lancers"],
       "cost": 64,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["scimitar+kalkan", "lance"],
         "head": "turban",
         "body": "jubbah",
         "legs": "cloth",
@@ -7450,17 +6749,17 @@
     },
     {
       "id": "saltroad_lancers",
+      "was": ["raider_provosts"],
       "name": "Salt-Road Lancers",
       "class": "Cavalry",
       "culture": "bandit",
       "tier": 4,
       "stock": "common",
-      "upgradesTo": [
-        "raider_provosts"
-      ],
+      "upgradesTo": [],
       "cost": 106,
       "upgradeXp": 230,
       "look": {
+        "arsenal": ["scimitar+kalkan", "mace+kalkan"],
         "head": "spike_turban",
         "body": "kazaghand",
         "legs": "mail",
@@ -7470,211 +6769,20 @@
         "weapon": "lance"
       },
       "mount": "war_camel"
-    },
-    {
-      "id": "raider_provosts",
-      "name": "Raider Provosts",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 142,
-      "upgradeXp": 340,
-      "look": {
-        "head": "spike",
-        "body": "mirror_qadir",
-        "legs": "splint",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "sun_kalkan",
-        "weapon": "lance"
-      },
-      "mount": "war_camel"
-    },
-    {
-      "id": "well_poisoners",
-      "name": "Well Poisoners",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "fire_thieves"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "turban",
-        "body": "jubbah",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "dhal",
-        "weapon": "javelin"
-      }
-    },
-    {
-      "id": "fire_thieves",
-      "name": "Fire Thieves",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "spike_turban",
-        "body": "kazaghand",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "dhal",
-        "weapon": "firepot"
-      }
-    },
-    {
-      "id": "sand_snipers", "traits": ["sandborn"],
-      "name": "Sand Snipers",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "dune_archers"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "litham",
-        "body": "burnous",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow"
-      }
-    },
-    {
-      "id": "dune_archers", "traits": ["sandborn"],
-      "name": "Dune Archers",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "night_arrows"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "turban",
-        "body": "jubbah",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "bow_horn"
-      }
-    },
-    {
-      "id": "night_arrows", "traits": ["sandborn"],
-      "name": "Night Arrows",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "spike_turban",
-        "body": "kazaghand",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "recurve"
-      }
-    },
-    {
-      "id": "tomb_robbers",
-      "name": "Tomb Robbers",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "glass_knives"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "litham",
-        "body": "burnous",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "falchion"
-      }
-    },
-    {
-      "id": "glass_knives",
-      "name": "Glass Knives",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "caravan_breakers"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "turban",
-        "body": "jubbah",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "knife_pair"
-      }
-    },
-    {
-      "id": "caravan_breakers",
-      "name": "Caravan Breakers",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "spike_turban",
-        "body": "kazaghand",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "kalkan",
-        "weapon": "tabarzin"
-      }
     },
     {
       "id": "horse_thieves",
+      "was": ["highwaymen", "boar_thieves"],
       "name": "Horse Thieves",
       "class": "Cavalry",
       "culture": "bandit",
       "tier": 2, "blade": "falchion",
       "stock": "common",
-      "upgradesTo": [
-        "reiver_bows"
-      ],
+      "upgradesTo": ["reiver_bows"],
       "cost": 38,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["javelin"],
         "head": "furcap",
         "body": "deel",
         "legs": "cloth",
@@ -7686,39 +6794,17 @@
       "mount": "steppe_pony"
     },
     {
-      "id": "black_arrow_riders",
-      "name": "Black Arrow Riders",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 4, "blade": "falchion",
-      "stock": "common",
-      "upgradesTo": [
-        "bannerless_noyans"
-      ],
-      "cost": 106,
-      "upgradeXp": 230,
-      "look": {
-        "head": "steppe_mask",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "recurve"
-      },
-      "mount": "steppe_horse"
-    },
-    {
       "id": "bannerless_noyans",
       "name": "Bannerless Noyans",
       "class": "Cavalry",
       "culture": "bandit",
-      "tier": 5, "blade": "falchion",
+      "tier": 4, "blade": "falchion",
       "stock": "common",
       "upgradesTo": [],
       "cost": 142,
       "upgradeXp": 340,
       "look": {
+        "arsenal": ["javelin"],
         "head": "steppe_plumed_helm",
         "body": "lacquered_lamellar",
         "legs": "splint",
@@ -7730,62 +6816,18 @@
       "mount": "steppe_destrier"
     },
     {
-      "id": "rustlers", "traits": ["outrider"],
-      "name": "Rustlers",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "moss_troopers"
-      ],
-      "cost": 38,
-      "upgradeXp": 100,
-      "look": {
-        "head": "furcap",
-        "body": "deel",
-        "legs": "cloth",
-        "feet": "ridingboots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "spear"
-      },
-      "mount": "steppe_pony"
-    },
-    {
-      "id": "wolf_lancers", "traits": ["outrider"],
-      "name": "Wolf Lancers",
-      "class": "Cavalry",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 106,
-      "upgradeXp": 230,
-      "look": {
-        "head": "steppe_mask",
-        "body": "lamellar",
-        "legs": "mail",
-        "feet": "ridingboots",
-        "hands": "gauntlets",
-        "shield": "kalkan",
-        "weapon": "lance"
-      },
-      "mount": "steppe_destrier"
-    },
-    {
       "id": "lasso_men",
+      "was": ["rustlers"],
       "name": "Lasso Men",
       "class": "Cavalry",
       "culture": "bandit",
       "tier": 2, "blade": "falchion",
       "stock": "common",
-      "upgradesTo": [
-        "drag_riders"
-      ],
+      "upgradesTo": ["drag_riders"],
       "cost": 38,
       "upgradeXp": 100,
       "look": {
+        "arsenal": ["javelin"],
         "head": "furcap",
         "body": "deel",
         "legs": "cloth",
@@ -7798,15 +6840,17 @@
     },
     {
       "id": "drag_riders",
+      "was": ["moss_troopers", "wolf_lancers"],
       "name": "Drag Riders",
       "class": "Cavalry",
       "culture": "bandit",
       "tier": 3, "blade": "falchion",
       "stock": "common",
-      "upgradesTo": [],
+      "upgradesTo": ["bannerless_noyans"],
       "cost": 64,
       "upgradeXp": 160,
       "look": {
+        "arsenal": ["javelin"],
         "head": "steppe",
         "body": "deel_fur",
         "legs": "cloth",
@@ -7816,430 +6860,6 @@
         "weapon": "jarid"
       },
       "mount": "steppe_horse"
-    },
-    {
-      "id": "camp_followers",
-      "name": "Camp Followers",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "felt_axes"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "furcap",
-        "body": "deel",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "spear"
-      }
-    },
-    {
-      "id": "felt_axes",
-      "name": "Felt Axes",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "steppe",
-        "body": "deel_fur",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "axe"
-      }
-    },
-    {
-      "id": "wharf_rats",
-      "name": "Wharf Rats",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "deck_throwers"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "sea_cap",
-        "body": "sailor_vest",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "buckler",
-        "weapon": "javelin"
-      }
-    },
-    {
-      "id": "grapnel_men",
-      "name": "Grapnel Men",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "kettle_brimmed",
-        "body": "brigandine",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round",
-        "weapon": "harpoon"
-      }
-    },
-    {
-      "id": "wreckers",
-      "name": "Wreckers",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "corsair_bows"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "sea_cap",
-        "body": "sailor_vest",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "sling"
-      }
-    },
-    {
-      "id": "harpoon_masters",
-      "name": "Harpoon Masters",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "kettle_brimmed",
-        "body": "brigandine",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "pavise",
-        "weapon": "harpoon"
-      }
-    },
-    {
-      "id": "eel_men", "traits": ["fenborn"],
-      "name": "Eel Men",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "reed_spears"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "sea_cap",
-        "body": "sailor_vest",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "marsh_fork"
-      }
-    },
-    {
-      "id": "reed_spears", "traits": ["fenborn"],
-      "name": "Reed Spears",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "mire_stalkers"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "cervelliere",
-        "body": "buffcoat",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "spear"
-      }
-    },
-    {
-      "id": "mire_stalkers", "traits": ["fenborn"],
-      "name": "Mire Stalkers",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "kettle_brimmed",
-        "body": "brigandine",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "round_iron",
-        "weapon": "goedendag"
-      }
-    },
-    {
-      "id": "pass_thieves",
-      "name": "Pass Thieves",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "toll_guards"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "wool_coif",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "mace"
-      }
-    },
-    {
-      "id": "toll_guards",
-      "name": "Toll Guards",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "gate_breakers"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "coif",
-        "body": "patched_gambeson",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "billhook"
-      }
-    },
-    {
-      "id": "gate_breakers",
-      "name": "Gate Breakers",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "tarn_cowl",
-        "body": "mail_hauberk",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "none",
-        "weapon": "great_maul"
-      }
-    },
-    {
-      "id": "lapsed_novices",
-      "name": "Lapsed Novices",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "forsworn_sergeants"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "wool_coif",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "sword"
-      }
-    },
-    {
-      "id": "forsworn_sergeants",
-      "name": "Forsworn Sergeants",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [
-        "fallen_brothers"
-      ],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "coif",
-        "body": "patched_gambeson",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "cracked_kite",
-        "weapon": "sword_knightly"
-      }
-    },
-    {
-      "id": "fallen_brothers",
-      "name": "Fallen Brothers",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 4,
-      "stock": "common",
-      "upgradesTo": [
-        "grey_apostates"
-      ],
-      "cost": 78,
-      "upgradeXp": 230,
-      "look": {
-        "head": "tarn_cowl",
-        "body": "mail_hauberk",
-        "legs": "mail",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "tarn_kite",
-        "weapon": "longsword"
-      }
-    },
-    {
-      "id": "grey_apostates",
-      "name": "Grey Apostates",
-      "class": "Infantry",
-      "culture": "bandit",
-      "tier": 5,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 124,
-      "upgradeXp": 340,
-      "look": {
-        "head": "austere_greathelm",
-        "body": "grey_plate_surcoat",
-        "legs": "splint",
-        "feet": "boots",
-        "hands": "gauntlets",
-        "shield": "tarn_kite",
-        "weapon": "longsword_gilded"
-      }
-    },
-    {
-      "id": "rock_throwers", "traits": ["hillborn"],
-      "name": "Rock Throwers",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "crag_ambushers"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "wool_coif",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "sling"
-      }
-    },
-    {
-      "id": "crag_ambushers", "traits": ["hillborn"],
-      "name": "Crag Ambushers",
-      "class": "Skirmisher",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "coif",
-        "body": "patched_gambeson",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "plank",
-        "weapon": "javelin"
-      }
-    },
-    {
-      "id": "goat_hunters", "traits": ["hillborn"],
-      "name": "Goat Hunters",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 2,
-      "stock": "common",
-      "upgradesTo": [
-        "cliff_crossbows"
-      ],
-      "cost": 24,
-      "upgradeXp": 100,
-      "look": {
-        "head": "wool_coif",
-        "body": "patched_leather",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "crossbow"
-      }
-    },
-    {
-      "id": "cliff_crossbows", "traits": ["hillborn"],
-      "name": "Cliff Crossbows",
-      "class": "Archer",
-      "culture": "bandit",
-      "tier": 3,
-      "stock": "common",
-      "upgradesTo": [],
-      "cost": 46,
-      "upgradeXp": 160,
-      "look": {
-        "head": "coif",
-        "body": "patched_gambeson",
-        "legs": "cloth",
-        "feet": "boots",
-        "hands": "skin",
-        "shield": "none",
-        "weapon": "crossbow_heavy"
-      }
     }
-  ]
+]
 }

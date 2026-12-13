@@ -7,44 +7,25 @@ namespace Ironfield;
 /// (highwaymen, poachers, deserters, reivers, corsairs, robber knights), and strict local density caps.
 public sealed partial class Campaign
 {
-    /// A realm's outlaws, four lines each, by tier from II. Where a land breeds no riders, Horse is its heavy sort.
-    static readonly Dictionary<string, (string[] Foot, string[] Bows, string[] Horse, string[] Extra)> OutlawLines = new()
+    /// The outlaws everywhere, by tier from II: foot, bows and horse, none past III.
+    static readonly string[] OutlawFoot = { "brigands", "marauders" }, OutlawBows = { "poachers", "forest_stalkers" }, OutlawHorse = { "horse_thieves", "reiver_bows" };
+
+    /// Each realm's own outlaws, II to IV: the only ones there that reach IV. A land without (Tarn) has only the common foot.
+    static readonly Dictionary<string, string[]> OutlawSignature = new()
     {
-        ["azure"] = (new[] { "brigands", "marauders", "reavers", "bandit_chieftains" },
-            new[] { "poachers", "forest_stalkers", "black_arrows", "master_poachers" },
-            new[] { "highwaymen", "freebooters", "black_riders", "outlaw_captains" },
-            new[] { "hedge_spears", "hedge_pikes" }),
-        ["crimson"] = (new[] { "deserters_blade", "free_swords", "black_guard", "condotta_captains" },
-            new[] { "alley_slingers", "stray_crossbows", "hired_bolts" },
-            new[] { "camp_pikes", "unpaid_halberds", "black_band" },
-            new[] { "bravos", "knife_duellists", "masked_blades" }),
-        ["northern"] = (new[] { "outlawed_karls", "wolfsheads", "bare_sarks", "outlaw_jarls" },
-            new[] { "winter_hunters", "frost_stalkers" },
-            new[] { "boar_thieves", "tusk_raiders", "bear_breakers" },
-            new[] { "snaremen", "trappers", "pelt_lords" }),
-        ["southern"] = (new[] { "tomb_robbers", "glass_knives", "caravan_breakers" },
-            new[] { "sand_snipers", "dune_archers", "night_arrows" },
-            new[] { "dune_thieves", "camel_raiders", "saltroad_lancers", "raider_provosts" },
-            new[] { "road_slingers", "well_poisoners", "fire_thieves" }),
-        ["steppe"] = (new[] { "camp_followers", "felt_axes" },
-            new[] { "horse_thieves", "reiver_bows", "black_arrow_riders", "bannerless_noyans" },
-            new[] { "rustlers", "moss_troopers", "wolf_lancers" },
-            new[] { "lasso_men", "drag_riders" }),
-        ["league"] = (new[] { "sea_rovers", "corsairs", "dread_corsairs", "pirate_captains" },
-            new[] { "wreckers", "corsair_bows", "harpoon_masters" },
-            new[] { "eel_men", "reed_spears", "mire_stalkers" },
-            new[] { "wharf_rats", "deck_throwers", "grapnel_men" }),
-        ["order"] = (new[] { "pass_thieves", "toll_guards", "gate_breakers" },
-            new[] { "goat_hunters", "cliff_crossbows" },
-            new[] { "lapsed_novices", "forsworn_sergeants", "fallen_brothers", "grey_apostates" },
-            new[] { "rock_throwers", "crag_ambushers" }),
+        ["azure"] = new[] { "deserters_blade", "free_swords", "black_guard" },
+        ["northern"] = new[] { "outlawed_karls", "wolfsheads", "bare_sarks" },
+        ["steppe"] = new[] { "lasso_men", "drag_riders", "bannerless_noyans" },
+        ["crimson"] = new[] { "bravos", "knife_duellists", "masked_blades" },
+        ["southern"] = new[] { "dune_thieves", "camel_raiders", "saltroad_lancers" },
+        ["league"] = new[] { "sea_rovers", "corsairs", "dread_corsairs" },
     };
 
-    /// The land whose outlaw lines a troop belongs to, or null.
+    /// The land whose outlaws a troop belongs to; null for the common ones and for anyone else.
     internal static string? OutlawHome(string troop)
     {
-        foreach (var (land, l) in OutlawLines)
-            if (l.Foot.Contains(troop) || l.Bows.Contains(troop) || l.Horse.Contains(troop) || l.Extra.Contains(troop)) return land;
+        foreach (var (land, line) in OutlawSignature)
+            if (line.Contains(troop)) return land;
         return null;
     }
 
@@ -62,7 +43,7 @@ public sealed partial class Campaign
     string OutlawLand(Province prov)
     {
         var people = prov.Faction >= 0 && prov.Faction < S.Factions.Count ? Factions.PeopleOf(Factions.Get(prov.Faction).Culture) : "";
-        return OutlawLines.ContainsKey(people) ? people : "azure";
+        return OutlawSignature.ContainsKey(people) ? people : "azure";
     }
 
     /// Choose an outlaw archetype fitting the province's terrain, wars and campaign day.
@@ -126,7 +107,7 @@ public sealed partial class Campaign
         };
     }
 
-    internal static IEnumerable<string> OutlawRoster => OutlawLines.Values.SelectMany(l => l.Foot.Concat(l.Bows).Concat(l.Horse).Concat(l.Extra));
+    internal static IEnumerable<string> OutlawRoster => OutlawFoot.Concat(OutlawBows).Concat(OutlawHorse).Concat(OutlawSignature.Values.SelectMany(l => l));
 
     /// The troops a band of this kind, tier and size turns out (for the self-test).
     internal List<string> OutlawMix(string breed, int tier, int men, int faction)
@@ -156,16 +137,16 @@ public sealed partial class Campaign
         }
         else
         {
-            // Each kind of band: its main men, then those who fill out what the main men cannot do. Who they are is
-            // by whose land they haunt; sea raiders are Brinemere's sort on any coast.
-            var l = OutlawLines[breed == "corsairs" ? "league" : OutlawLand(prov)];
+            // Each kind of band: its main men, then those who fill out what the main men cannot do. The realm's own outlaws
+            // ride with every kind; sea raiders are Brinemere's sort on any coast.
+            var own = OutlawSignature.GetValueOrDefault(breed == "corsairs" ? "league" : OutlawLand(prov), OutlawFoot);
             var kinds = breed switch
             {
-                "poachers" => new[] { (l.Bows, 0.45f), (l.Extra, 0.3f), (l.Foot, 0.25f) },
-                "reivers" => new[] { (l.Horse, 0.45f), (l.Foot, 0.3f), (l.Bows, 0.25f) },
-                "corsairs" => new[] { (l.Foot, 0.45f), (l.Bows, 0.3f), (l.Extra, 0.25f) },
-                "robbers" => new[] { (l.Horse, 0.4f), (l.Foot, 0.35f), (l.Extra, 0.25f) },
-                _ => new[] { (l.Foot, 0.45f), (l.Extra, 0.25f), (l.Bows, 0.15f), (l.Horse, 0.15f) },
+                "poachers" => new[] { (OutlawBows, 0.45f), (own, 0.3f), (OutlawFoot, 0.25f) },
+                "reivers" => new[] { (OutlawHorse, 0.45f), (OutlawFoot, 0.3f), (own, 0.25f) },
+                "corsairs" => new[] { (own, 0.45f), (OutlawFoot, 0.3f), (OutlawBows, 0.25f) },
+                "robbers" => new[] { (own, 0.4f), (OutlawHorse, 0.35f), (OutlawFoot, 0.25f) },
+                _ => new[] { (OutlawFoot, 0.35f), (own, 0.35f), (OutlawBows, 0.15f), (OutlawHorse, 0.15f) },
             };
             int skill = breed == "robbers" ? Math.Max(4, tier) : tier, left = men;
             // A kind too few to stand as a company stays home; the main men make up the number.

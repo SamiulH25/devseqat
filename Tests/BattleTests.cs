@@ -67,7 +67,7 @@ public static partial class SelfTest
         Check(Puppet.PoseOf(xbow, 1, 0.5f).Haul >= 0, "a crossbowman spans his bow between shots");
         xbow.Cooldown = 0.01f;
         Check(Puppet.PoseOf(xbow, 1, 0.5f) is { Aim: true, Draw: > 0.95f, Haul: < 0 }, "then levels it at the shoulder");
-        var jav = b.AddSquad(0, Troops.Get("well_poisoners"), 1, new Vector2(12, 0), 1, Vector2.UnitY).Units[0];
+        var jav = b.AddSquad(0, Troops.Get("dune_skirmishers"), 1, new Vector2(12, 0), 1, Vector2.UnitY).Units[0];
         jav.Ammo = 3; jav.EnemyDist = 15; jav.Cooldown = 0.1f;
         Check(Puppet.PoseOf(jav, 1, 0.5f).ArmA > 160, "a javelin is drawn back over the shoulder");
         jav.Action = UnitAction.Recover; jav.ActionTimer = 0.1f;
@@ -252,10 +252,16 @@ public static partial class SelfTest
     /// Thrown gear does more than wound: pots leave fire, nets hold, harpoons drag.
     static void ThrownGear()
     {
-        foreach (var (id, tag) in new[] { ("naffatun", "burns"), ("fire_tower", "burns"), ("lasso_men", "snares"), ("harpoon_masters", "hooks") })
+        foreach (var (id, tag) in new[] { ("naffatun", "burns"), ("fire_tower", "burns"), ("lasso_men", "snares"), ("dune_skirmishers", "hooks") })
         {
+            var type = Troops.Get(id);
+            if (tag == "hooks") // no troop carries the harpoon since the outlaw tree was cut: a javelin man takes one up
+            {
+                type = type.Clone();
+                type.Look = type.Look with { Weapon = "harpoon" };
+            }
             var b = Battle.Empty(9);
-            var us = b.AddSquad(0, Troops.Get(id), 8, Vector2.Zero, 8, Vector2.UnitY);
+            var us = b.AddSquad(0, type, 8, Vector2.Zero, 8, Vector2.UnitY);
             var them = b.AddSquad(1, Troops.Get("brigands"), 12, new Vector2(0, 11), 6, -Vector2.UnitY);
             Check(Battle.Throws(us.Units[0], tag), $"{id} throws what {tag}");
             bool seen = false;
@@ -304,7 +310,7 @@ public static partial class SelfTest
     static void Javelins()
     {
         var b = Battle.Empty(3);
-        var jav = b.AddSquad(0, Troops.Get("well_poisoners"), 12, new Vector2(0, -12), 6, Vector2.UnitY);
+        var jav = b.AddSquad(0, Troops.Get("dune_nomads"), 12, new Vector2(0, -12), 6, Vector2.UnitY);
         var foe = b.AddSquad(1, Troops.Get("brevon_fyrd"), 12, new Vector2(0, 12), 6, -Vector2.UnitY);
         jav.Order = foe.Order = Order.Charge; jav.Target = foe; foe.Target = jav;
         bool flew = false;

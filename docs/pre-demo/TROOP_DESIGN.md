@@ -770,9 +770,10 @@ both. Kheshig horse archers beat all but the Albatross. Auto-resolve weights the
   shared mark is defaced heraldry (stolen shields and surcoats with the arms slashed or painted over); colours are earth
   (browns, greys, dirty linen) with one rag colour a bandit king, so bands can be told apart.
 
-### The bandit tree (agreed 2026-12-12, not built)
+### The bandit tree (agreed and built 2026-12-12)
 
-25 troops, names as in today's data. The other outlaw troops are to be cut, each with a `was` alias on its nearest survivor.
+25 troops; the cut ones live on as `was` aliases on the nearest survivor (old saves load). Code: `Campaign/Bandits.cs`
+(`OutlawFoot`/`Bows`/`Horse`, `OutlawSignature`). Tarn's land has no line of its own and takes Brevon's.
 
 | Common core | I | II | III |
 |---|---|---|---|
@@ -792,4 +793,5 @@ One signature line a realm, the only line there to reach IV:
 | Brinemere | Sea Rovers | Sea Corsairs | Dread Corsairs |
 
 Every man draws his look from the bandit gear pool and his weapon from his troop's `arsenal` (mockup:
-`tools/gltf/blockbench/preview_bandits.js`; kit and arsenals not built).
+`tools/gltf/blockbench/preview_bandits.js`; arsenals are in `Data/troops.json`, the scavenger kit is not built). Lost with the cut: the harpoon (no troop throws
+it now) and the well-poisoners' javelin line.

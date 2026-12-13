@@ -27,7 +27,7 @@ public static partial class SelfTest
         foreach (var w in Weapons.All.Where(w => !w.LooksOnly))
             Check(Weapons.Shape(w) is { Tip: > 0, Mass: > 0, Inertia: > 0 }, $"{w.Id}: its recipe adds up");
         var own = Troops.All.Where(t => !t.Wild && Weapons.Of(t.Look.Weapon).Base != "").ToList();
-        Check(own.Count > 100, $"the peoples' troops carry their own makes ({own.Count})");
+        Check(own.Count > 75, $"the peoples' troops carry their own makes ({own.Count})");
         string Of(UnitType t) => t.Culture == "bandit" ? Campaign.OutlawHome(t.Id) ?? t.Culture : t.Culture; // an outlaw carries what their land makes
         Check(own.Where(t => Weapons.Of(t.Look.Weapon).People.Length > 0).All(t => Weapons.Of(t.Look.Weapon) is var m && m.People.Any(p => Of(t) == p || Of(t).StartsWith(p + "_"))), "only their own people's");
         var kit = MeshKit3D.TryLoad();

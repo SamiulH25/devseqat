@@ -77,8 +77,8 @@ public sealed partial class Campaign
     {
         int men = Math.Min(Scaled(B.BrigandKingGrow), Scaled(B.BrigandKingMax) - king.Men);
         if (men <= 0) return;
-        var line = OutlawLines[OutlawLand(Map.ProvinceAt(king.Pos))];
-        var kind = (Day % 4) switch { 1 => line.Bows, 3 => line.Horse, _ => line.Foot };
+        var own = OutlawSignature.GetValueOrDefault(OutlawLand(Map.ProvinceAt(king.Pos)), OutlawFoot);
+        var kind = (Day % 4) switch { 1 => OutlawBows, 3 => OutlawHorse, 2 => own, _ => OutlawFoot };
         Enlist(king, OutlawTroop(kind, Math.Clamp(2 + (Day - S.KingCrownedDay) / 20, 2, BandTierMax)), men);
     }
 

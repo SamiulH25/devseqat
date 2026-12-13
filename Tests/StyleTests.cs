@@ -24,7 +24,7 @@ public static partial class SelfTest
     }
 
     /// A troop with its stats but no style: the same man without the drill.
-    static UnitType Plain(string troop) { var t = Troops.Get(troop).Clone(); t.Style = AttackStyle.None; t.StyleRank = 0; return t; }
+    static UnitType Plain(string troop) { var t = Troops.Get(troop).Clone(); t.Style = AttackStyle.None; t.StyleRank = 0; t.Pool = Array.Empty<UnitType>(); return t; }
 
     /// Brevon's noble horse grows into Valour (TROOP_DESIGN.md): Gilded Squires I, Sunsteel Knights II, Oriflamme Knights
     /// III, each rank taking more of a blow until it is spent. Only the Oriflamme's aura reaches other companies, and the
@@ -165,7 +165,7 @@ public static partial class SelfTest
     /// tier IV-VI foes, three seeds (score: own men standing plus foes out of the fight, dead or running; one man's slack for the dice).
     static void StylesOnlyAdd()
     {
-        foreach (var (troop, foe) in new[] { ("ulfhednar", "sworn_masters"), ("condotta_captains", "sworn_masters"),
+        foreach (var (troop, foe) in new[] { ("ulfhednar", "sworn_masters"), ("lily_wardens", "sworn_masters"),
                      ("chapter_pikes", "chapter_pikes"), ("paladin_knights", "paladin_knights"), ("naffatun", "valkyrie_lancers") })
         {
             float Score(UnitType t)
@@ -209,9 +209,10 @@ public static partial class SelfTest
         }
         var shields = Troops.Get("brevon_fyrd");
         Check(shields.HasShield, "levies carry a shield for this test");
-        var bow = Troops.Get("master_poachers").Clone();
-        bow.StyleRank = 3; // the style at full rank: no longbow reaches the tier that gives it any more
-        float far = Through(bow, true), near = Through(bow, false), plain = Through(Plain("master_poachers"), true);
+        var bow = Troops.Get("forest_stalkers").Clone();
+        bow.Pool = Array.Empty<UnitType>(); // the longbow itself, not the band's other arms
+        bow.StyleRank = 3; bow.Style = AttackStyle.Plunge; // the style at full rank: no longbow reaches the tier that gives it any more
+        float far = Through(bow, true), near = Through(bow, false), plain = Through(Plain("forest_stalkers"), true);
         Console.WriteLine($"styles: arrows past a front shield: longbow long shot {far:P0}, short shot {near:P0}, plain bow long shot {plain:P0}");
         Check(far > near + 0.05f, "a long longbow shot gets past a front shield more often than a short one");
         Check(MathF.Abs(plain - near) < 0.06f, "a plain bow's long shot is no better than its short one");

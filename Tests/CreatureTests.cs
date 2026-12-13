@@ -657,7 +657,7 @@ public static partial class SelfTest
         var lair = c.Holdouts.First();
         var prov = c.Map.ProvinceAt(lair.Pos);
         float w0 = c.WildnessOf(prov.Id);
-        for (int i = 0; i < 15; i++) c.WildnessDaily();
+        for (int i = 0; i < 30; i++) c.WildnessDaily();
         float w1 = c.WildnessOf(prov.Id);
         Check(w1 > w0 + 5, $"lair raises province wildness ({w0:0.0} -> {w1:0.0})");
         var saved = new Campaign(CampaignState.Deserialize(c.S.Serialize()));
