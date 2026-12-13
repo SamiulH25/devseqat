@@ -21,13 +21,13 @@ public static class AldenLines
         new(3.93f, "KOBS STEAL YOUR CHICKENS.", Warm, Warm),
         new(4.43f, "CRAG-WYRMS STEAL YOUR COWS.", Warm, Warm),
         new(4.43f, "A BROOD-WIDOW STEALS THE WHOLE VILLAGE.", Warm, Warm),
-        new(5.9f, "THE DEAD DON'T STEAL A THING. THEY ONLY WANT COMPANY.", Dry, Dry),
+        new(5.9f, "THE DEAD DON'T STEAL. THEY COME TO KILL EVERY ONE OF US.", Dry, Dry),
         new(3.93f, "SO WE HIRE SINGERS WHO CALL DOWN THE LIGHTNING!", Warm, Warm),
         new(4.43f, "AND KNIGHTS WHOSE SWORDS CATCH FIRE!", Rage, Rage),
         new(4.92f, "AND IF A THING IS TOO BIG FOR ONE MAN TO HIT...", Dry, Dry),
         new(7.87f, "WE ALL HIT IT AT ONCE!", Rage, Rage),
         new(5.0f, "OLD CAPTAIN ORRIN GOT RICH AND BOUGHT A VINEYARD.", Warm, Warm),
-        new(4.7f, "SO THERE'S A SWORD GOING SPARE, AND SIXTY FOOLS WITH IT.", Warm, Warm),
+        new(4.7f, "SO HE LEFT HIS SWORD, AND SIXTY MEN WHO NEED A CAPTAIN.", Warm, Warm),
         new(4.9f, "IT'S YOURS. NOW, WHAT WAS RULE ONE?", Dry, Warm),
     };
 
@@ -35,6 +35,6 @@ public static class AldenLines
     {
         new(6.3f, "RED-CAP BANDITS BURNED A MILL HERE LAST NIGHT. THE MILLER WAS STILL INSIDE!", Bitter, Rage),
         new(6.5f, "LOOK AT THEM, CAPTAIN. HALF HAVE NEVER SEEN A MAN KILLED.", Bitter, Grief),
-        new(7.6f, "I LOST ONE CAPTAIN TO A VINEYARD. I WON'T LOSE ONE TO BANDITS! STAY BY ME.", Dry, Rage),
+        new(7.6f, "I'M NOT LOSING A NEW CAPTAIN TO BANDITS. SO YOU STAY BY ME!", Dry, Rage),
     };
 }

@@ -41,7 +41,9 @@ origin and legend remarks on greeting, and the news and want details a lord's li
    and every reply of yours in seven voices; bandits and monsters speak in one voice each. All event files (except the `story.json` sample) and camp talk are written. Companions
   (`Data/dialogue/companions.json`): their lines keep their temper voice in plain speech; your replies to them have the seven
   realm voices. The audience menu openers, a lord's remarks on your past and his news are voiced in code (`Words.Of`).
-  Still shared by all: named men's battle barks, wants, origin `lord`/`mate` lines in `Data/origins.json`.
+  Job postings and thanks are `Data/dialogue/jobs.json` (the asking town's voice). Lords' wants, news and `lord` remarks
+  (`Data/origins.json`) are voiced; battle shouts are split by realm in `barks.json`. Still one voice: named men's battle lines
+  and companions' `mate` remarks.
 
 ## What is there now (and why it goes)
 
