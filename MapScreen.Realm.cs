@@ -79,59 +79,53 @@ partial class MapScreen
 
     /// THE LEGEND (docs/archive/LEGACY.md L5-L7): each company's fame and battle honours, the honours realms have taken, the dead
     /// it remembers, and the two ways to end the story once a company is legend enough.
+    /// Your story so far: each company's banner hung large with its honours as streamers, your order below, and the two
+    /// ways to end it.
     void Legend(Rectangle a)
     {
-        int x = a.X + ui.U(4), w = a.Width - ui.U(8), y = a.Y;
-        int fit = Math.Max(20, (int)(w / (6 * ui.S)));
-        string Cut(string s) => s.Length > fit ? s[..fit] : s;
-        ui.Text($"YOUR FAME: {C.Fame} ({Campaign.FameWord(C.Fame)})", x, y, Kit.Gilt, 2);
-        y += ui.U(18);
-        ui.Text(Cut($"CONTRACTS PAY +{(C.FamePay - 1) * 100:0}%. LORDS THINK +{C.FameRegard:0} BETTER OF YOU. MORE MEN FOLLOW YOU, AND YOUR OWN PEOPLE COME KNOWING THE WORK."), x, y, Style.Dim, 1);
-        y += ui.U(18);
-        // A company a row under its banner, its honours as gold pennants and the ones taken from it dimmed (C8).
-        var hd = C.PlayerBanner();
-        foreach (var c in C.Player.Companies.OrderByDescending(Campaign.CompanyFame))
+        ui.TextC($"FAME {C.Fame}: {Campaign.FameWord(C.Fame).ToUpperInvariant()}", a.Center.X, a.Y, Kit.Gilt, 2);
+        if (ui.Hover(new Rectangle(a.Center.X - ui.U(120), a.Y, ui.U(240), ui.U(20))))
+            ui.Tooltip(a.Center.X, a.Y + ui.U(40), "WHAT FAME BRINGS", $"CONTRACTS PAY +{(C.FamePay - 1) * 100:0}%", $"LORDS THINK +{C.FameRegard:0} OF YOU", "MORE MEN FOLLOW YOU");
+        var wall = new Rectangle(a.X, a.Y + ui.U(32), a.Width, a.Height - ui.U(160));
+        ui.VGrad(wall, new Color(52, 42, 40), new Color(24, 20, 20), ui.U(4));
+        ui.Frame(wall, Kit.GiltDark, ui.U(2));
+        var hung = C.Player.Companies.OrderByDescending(Campaign.CompanyFame).Take(6).ToList();
+        var flag = C.PlayerBanner();
+        int slot = wall.Width / Math.Max(1, hung.Count), bh = Math.Min(wall.Height - ui.U(96), ui.U(224)), bw = bh / 2;
+        ui.Rect(new Rectangle(wall.X + ui.U(16), wall.Y + ui.U(14), wall.Width - ui.U(32), ui.U(4)), Kit.GiltDark); // the rail they hang from
+        for (int i = 0; i < hung.Count; i++)
         {
-            if (y > a.Bottom - ui.U(186)) break;
-            var row = new Rectangle(x - ui.U(4), y - ui.U(3), w + ui.U(8), ui.U(38));
-            ui.Rect(row, Color.White * 0.04f);
-            ui.Banner(x + ui.U(12), y, ui.U(18), ui.U(26), hd);
-            for (int j = 0; j < Math.Min(3, c.BattleHonours.Count); j++) ui.Rect(new Rectangle(x + ui.U(33 + j * 4), y + ui.U(2), ui.U(2), ui.U(24 - j * 5)), Kit.Gilt); // a streamer an honour, hung beside the banner
-            int tx = x + ui.U(50), tw = w - ui.U(50);
-            ui.Text(c.Name.ToUpperInvariant(), tx, y + ui.U(1), Style.Text, 1);
-            int fame = Campaign.CompanyFame(c);
-            ui.TextR($"{Campaign.N(c.Battles, "BATTLE")}, FAME {fame} ({Campaign.FameWord(fame)})", x + w, y + ui.U(1), fame > 0 ? Kit.Gilt : Kit.Mul(Style.Dim, 0.75f), 1);
-            int hx = tx, hy = y + ui.U(15);
-            if (c.BattleHonours.Count == 0 && c.LostHonours.Count == 0) ui.TextFit("NO BATTLE HONOURS YET. WIN OUTNUMBERED, SLAY THEIR CAPTAIN OR TAKE A WALL.", hx, hy + ui.U(3), tw, Style.Dim, 1);
-            var chips = c.BattleHonours.Select(h => (h.ToUpperInvariant(), Kit.Gilt, "flag"))
-                .Concat(c.LostHonours.Select(l => ($"{l.Name.ToUpperInvariant()}: LOST TO THE {C.FactionNames[l.Faction].ToUpperInvariant()}", Kit.Mul(Style.Dim, 0.7f), "flag"))).ToList();
-            for (int j = 0; j < chips.Count; j++)
+            var c = hung[i];
+            int cx = wall.X + i * slot + slot / 2, fame = Campaign.CompanyFame(c);
+            var cloth = new Rectangle(cx - bw / 2, wall.Y + ui.U(18), bw, bh);
+            ui.MiniBanner(cloth, flag);
+            for (int j = 0; j < Math.Min(4, c.BattleHonours.Count); j++)
+                ui.Rect(new Rectangle(cloth.Right + ui.U(4 + j * 8), cloth.Y, ui.U(4), bh - ui.U(24 + j * 16)), Kit.Gilt); // a streamer an honour
+            ui.TextFitC(c.Name.ToUpperInvariant(), cx, cloth.Bottom + ui.U(16), slot - ui.U(12), Style.Text, 2);
+            ui.TextFitC($"FAME {fame}", cx, cloth.Bottom + ui.U(40), slot - ui.U(12), fame > 0 ? Kit.Gilt : Style.Dim, 1);
+            if (ui.Hover(new Rectangle(wall.X + i * slot, wall.Y, slot, wall.Height)))
             {
-                var (text, col, icon) = chips[j];
-                if (hx + ui.TW(text, 1) + ui.U(30) > x + w) { ui.Text($"+{chips.Count - j}", hx, hy + ui.U(3), Style.Dim, 1); break; }
-                hx += ui.Chip(hx, hy, text, col, icon) + ui.U(8);
+                var lines = new List<string> { Campaign.N(c.Battles, "BATTLE") };
+                lines.AddRange(c.BattleHonours.Select(h => h.ToUpperInvariant()));
+                lines.AddRange(c.LostHonours.Select(l => $"{l.Name.ToUpperInvariant()}: LOST TO {C.FactionNames[l.Faction].ToUpperInvariant()}"));
+                if (c.BattleHonours.Count == 0) lines.Add("NO HONOURS YET");
+                ui.Tooltip(cx, cloth.Y + ui.U(64), c.Name.ToUpperInvariant(), lines.ToArray());
             }
-            y += ui.U(42);
         }
-        // The order and the fallen follow the rows (C8 review), pinned no lower than the foot of the panel.
-        int orderY = Math.Min(y + ui.U(4), a.Bottom - ui.U(168));
-        OwnOrderBlock(x, orderY, w, Cut);
-        y = orderY + ui.U(C.S.OwnOrder == null && C.CannotFound() != null ? 26 : 46);
-        ui.Divider(x, y, w, Kit.Gilt * 0.5f);
-        y += ui.U(10);
+        int y = wall.Bottom + ui.U(16), half = a.Width / 2;
+        OwnOrderBlock(a.X, y, half - ui.U(24));
+
+        int x = a.X + half + ui.U(8), w = a.Width - half - ui.U(8);
         var dead = C.S.Fallen.Where(m => m.Fate is "fell" or "missing").ToList();
-        int bkw = ui.U(200);
-        if (ui.Button(new Rectangle(x + w - bkw, y - ui.U(4), bkw, ui.U(20)), "THE BOOK OF THE FALLEN")) OpenBook(PanelKind.Realm);
-        ui.TextFit(dead.Count == 0 ? "NO NAMED MAN LOST YET." : $"{dead.Count} NAMED MEN LOST. " + string.Join(", ", dead.OrderByDescending(m => m.Battles).Take(6).Select(m => m.Name.ToUpperInvariant())) + ".", x, y, w - bkw - ui.U(10), Style.Text, 1);
-        y += ui.U(16);
+        if (ui.Button(new Rectangle(x, y, w, ui.U(32)), "BOOK OF THE FALLEN", true, $"{dead.Count}")) OpenBook(PanelKind.Realm);
         string? why = C.CannotRetire();
-        ui.Text(Cut(why == null ? $"{C.LegendCompany!.Name.ToUpperInvariant()} IS A LEGEND. YOU MAY END YOUR STORY." : $"TO END YOUR STORY: {why}."), x, y, why == null ? Kit.Gilt : Style.Dim, 1);
-        y += ui.U(16);
         var heir = C.Successor;
-        if (ui.Button(new Rectangle(x, y, ui.U(220), ui.U(20)), "RETIRE ON THE LEGEND", why == null)) { note = C.Retire() ?? ""; if (C.S.GameOver) panel = PanelKind.GameOver; }
-        if (ui.Button(new Rectangle(x + ui.U(230), y, ui.U(280), ui.U(20)), heir != null ? $"HAND OVER TO {heir.Name.ToUpperInvariant()}" : "HAND OVER (NO COMPANION)", why == null && heir != null)) note = C.HandOver() ?? "";
-        if (ui.Hover(new Rectangle(x, y, ui.U(510), ui.U(26))))
-            note = "RETIRE ENDS THE CAMPAIGN AS A WIN AND TELLS THE COMPANY'S STORY. HANDING OVER GIVES THE COMPANY TO A COMPANION (ONE WHO ROSE FROM ITS RANKS FIRST): YOU PLAY ON AS HIM, WITH HALF YOUR RENOWN.";
+        var retire = new Rectangle(a.Right - ui.U(224), y + ui.U(48), ui.U(224), ui.U(48));
+        var over = new Rectangle(x, y + ui.U(56), retire.X - x - ui.U(16), ui.U(32));
+        if (ui.Button(over, heir != null ? "HAND OVER" : "NO HEIR", why == null && heir != null)) note = C.HandOver() ?? "";
+        if (ui.Gilded(retire, "RETIRE", "", why == null)) { note = C.Retire() ?? ""; if (C.S.GameOver) panel = PanelKind.GameOver; }
+        if (ui.Hover(over)) ui.Tooltip(over.Center.X, over.Y - ui.U(56), "HAND OVER", heir != null ? $"{heir.Name.ToUpperInvariant()} LEADS ON" : "A COMPANION MUST SUCCEED YOU", "YOU KEEP HALF YOUR RENOWN");
+        if (ui.Hover(retire)) ui.Tooltip(retire.Center.X, retire.Y - ui.U(56), "RETIRE ON THE LEGEND", why ?? "ENDS THE CAMPAIGN AS A WIN");
     }
 
     /// The three vows chosen for an order you are about to found (K8).
@@ -139,41 +133,44 @@ partial class MapScreen
 
     /// Your own order (docs/archive/KNIGHT_ORDERS.md 8, K8): founded, its creed and knights, and the button to knight the next
     /// named man; or what founding needs, the vows to choose and the button to found it.
-    void OwnOrderBlock(int x, int y, int w, Func<string, string> cut)
+    void OwnOrderBlock(int x, int y, int w)
     {
-        ui.Divider(x, y, w, Kit.Gilt * 0.5f);
-        y += ui.U(8);
-        int bw = ui.U(170), bh = ui.U(20);
         if (C.S.OwnOrder is FoundedOrder own)
         {
-            ui.Text(cut($"THE {own.Name.ToUpperInvariant()}. FOUNDED DAY {own.Day}. GRAND MASTERS: {own.Masters}."), x, y, Kit.Gilt, 1);
-            y += ui.U(12);
-            ui.Text(cut("CREED: " + string.Join(", ", own.Vows.Select(VowWord)) + "."), x, y, Style.Dim, 1);
-            y += ui.U(12);
+            ui.TextFit(own.Name.ToUpperInvariant(), x, y, w, Kit.Gilt, 2);
             var knights = own.Knights.Select(C.NamedMan).Where(m => m != null).Select(m => "SIR " + m!.Name.ToUpperInvariant()).ToList();
-            ui.Text(cut($"KNIGHTS {knights.Count}/{C.KnightsMax}: " + (knights.Count == 0 ? "NONE YET." : string.Join(", ", knights) + ".")), x, y, Style.Text, 1);
+            ui.Text($"KNIGHTS {knights.Count}/{C.KnightsMax}", x, y + ui.U(28), Style.Text, 1);
+            if (ui.Hover(new Rectangle(x, y, w, ui.U(40))))
+                ui.Tooltip(x + w / 2, y - ui.U(80), own.Name.ToUpperInvariant(), new[] { $"FOUNDED DAY {own.Day}", $"GRAND MASTERS: {own.Masters}", string.Join(", ", own.Vows.Select(VowWord)) }.Concat(knights).ToArray());
             var next = C.NextKnight;
             string? why = C.CannotKnight(next);
-            if (ui.Button(new Rectangle(x + w - bw, y - ui.U(26), bw, bh), next != null ? $"KNIGHT {next.Name.ToUpperInvariant()}" : "KNIGHT A MAN", why == null)) note = C.Knight(next) ?? "";
-            if (ui.Button(new Rectangle(x + w - bw, y - ui.U(4), bw, bh), "DESIGN ITS LOOK")) OpenOrderDesign();
+            if (ui.Button(new Rectangle(x, y + ui.U(56), w / 2 - ui.U(8), ui.U(32)), "KNIGHT A MAN", why == null)) note = C.Knight(next) ?? "";
+            if (ui.Button(new Rectangle(x + w / 2, y + ui.U(56), w / 2, ui.U(32)), "ITS LOOK")) OpenOrderDesign();
             return;
         }
         string? cannot = C.CannotFound();
-        if (cannot == null && ui.Button(new Rectangle(x + w - bw, y - ui.U(4), bw, bh), "FOUND THE ORDER", foundVows.Count == 3))
+        ui.Text("YOUR OWN ORDER", x, y, cannot == null ? Kit.Gilt : Style.Dim, 2);
+        if (cannot != null)
         {
-            note = C.FoundOrder(foundVows) ?? "";
-            if (C.S.OwnOrder != null) OpenOrderDesign();
+            ui.Icon("shield", x, y + ui.U(28), Style.Dim, 2);
+            ui.TextFit($"NEEDS LORD RANK OR FAME 150", x + ui.U(24), y + ui.U(32), w - ui.U(24), Style.Dim, 1);
+            return;
         }
-        ui.Text(cut(cannot == null ? $"YOU MAY FOUND THE {Campaign.OrderNameOf((C.LegendCompany ?? C.BestCompany)!.Name).ToUpperInvariant()}. CHOOSE THREE VOWS FOR ITS CREED." : $"TO FOUND YOUR OWN ORDER: {cannot}."), x, y, cannot == null ? Kit.Gilt : Style.Dim, 1);
-        y += ui.U(13);
-        if (cannot != null) return;
-        int cx = x;
+        ui.Text($"CHOOSE VOWS {foundVows.Count}/3", x, y + ui.U(28), Style.Text, 1);
+        int cx = x, cy = y + ui.U(44);
         foreach (var v in KnightOrders.VowKinds)
         {
             bool on = foundVows.Contains(v);
-            int cw = ui.Chip(cx, y, VowWord(v), on ? Kit.Gilt : Style.Dim);
-            if (ui.Clicked(new Rectangle(cx, y - ui.U(2), cw, ui.U(12)))) { if (on) foundVows.Remove(v); else if (foundVows.Count < 3) foundVows.Add(v); }
+            int cw = ui.TW(VowWord(v), 1) + ui.U(24);
+            if (cx + cw > x + w) { cx = x; cy += ui.U(20); }
+            cw = ui.Chip(cx, cy, VowWord(v), on ? Kit.Gilt : Style.Dim);
+            if (ui.Clicked(new Rectangle(cx, cy - ui.U(2), cw, ui.U(16)))) { if (on) foundVows.Remove(v); else if (foundVows.Count < 3) foundVows.Add(v); }
             cx += cw + ui.U(4);
+        }
+        if (ui.Button(new Rectangle(x, y + ui.U(88), w / 2, ui.U(32)), "FOUND THE ORDER", foundVows.Count == 3))
+        {
+            note = C.FoundOrder(foundVows) ?? "";
+            if (C.S.OwnOrder != null) OpenOrderDesign();
         }
     }
 

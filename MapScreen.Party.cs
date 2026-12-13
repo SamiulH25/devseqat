@@ -49,17 +49,12 @@ partial class MapScreen
             ? (lordSort == 0 ? lords.OrderByDescending(C.OpinionOfYou) : lords.OrderByDescending(ch => ch.PartyId >= 0 && C.PartyById(ch.PartyId) is Party pp ? pp.Men : 0)).ToList()
             : C.Companions.ToList();
         if (list.Count == 0) ui.Text(charTab < realms ? "NO LORDS." : $"NOBODY YET. NOTABLES WHO LIVE THROUGH {Campaign.CompanionBattles} BATTLES JOIN YOU, AND WANDERERS WAIT IN SOME TOWNS' TAVERNS.", x, y, Style.Dim, 1);
-        if (charTab == realms) // the household: a full card a companion (C8)
+        if (charTab == realms) // the household: a tall portrait a companion, his sheet on a click (C8)
         {
-            int cardH = ui.U(list.Count <= 4 ? 150 : 112), shown = 0;
-            foreach (var ch in list)
-            {
-                var card = new Rectangle(x + shown % 2 * (colW + ui.U(12)), y + shown / 2 * (cardH + ui.U(8)), colW, cardH);
-                if (card.Bottom > r.Bottom - ui.U(60)) break;
-                CompanionCard(ch, card);
-                shown++;
-            }
-            Vassals(r, y + (shown + 1) / 2 * (cardH + ui.U(8)) + ui.U(4));
+            int cw = (r.Width - ui.U(48) - ui.U(8) * 5) / 6, ch = ui.U(232);
+            for (int k = 0; k < list.Count && k < 12; k++)
+                CompanionCard(list[k], new Rectangle(x + k % 6 * (cw + ui.U(8)), r.Y + ui.U(80) + k / 6 * (ch + ui.U(8)), cw, ch));
+            Vassals(r, r.Y + ui.U(80) + (list.Count + 5) / 6 * (ch + ui.U(8)) + ui.U(8));
             Note(r);
             return;
         }
@@ -227,42 +222,19 @@ partial class MapScreen
     void CompanionCard(Character ch, Rectangle b)
     {
         bool hurt = C.S.Hours < ch.WoundedUntil;
-        ui.Rect(b, Color.White * 0.04f);
+        ui.VGrad(b, Color.White * (ui.Hover(b) ? 0.1f : 0.05f), Color.White * 0.01f, 1);
         ui.Frame(b, ui.Hover(b) ? Kit.Gilt : Kit.IronDark, ui.U(1));
-        var fb = new Rectangle(b.X + ui.U(6), b.Y + ui.U(6), ui.U(80), Math.Min(b.Height - ui.U(12), ui.U(100))); // a bust is 4:5
+        var fb = new Rectangle(b.X + ui.U(12), b.Y + ui.U(12), b.Width - ui.U(24), b.Height - ui.U(88));
         ui.Rect(new Rectangle(fb.X - 1, fb.Y - 1, fb.Width + 2, fb.Height + 2), Kit.GiltDark);
         ui.Face(PortraitPainter.Of(C, ch), fb);
-        int tx = fb.Right + ui.U(10), tw = b.Right - tx - ui.U(8), y = b.Y + ui.U(8);
-        // Fixed rows (C8 review): name over a rule, then calling, XP, company, where he rose from, abilities, talents; regard at the foot.
-        ui.TextFit(ch.Name.ToUpperInvariant(), tx, y, tw - ui.U(70), Kit.Gilt, 1);
-        if (hurt || !C.InCamp(ch) || ch.Word != "") ui.TextR(hurt ? "WOUNDED" : ch.PostAt >= 0 ? "KEEPER" : !C.InCamp(ch) ? "AWAY" : "A WORD", b.Right - ui.U(8), y, hurt ? Style.Warn : Kit.Gilt, 1);
-        y += ui.U(13);
-        ui.Divider(tx, y, tw, Kit.Gilt * 0.5f);
-        y += ui.U(6);
-        ui.TextFit($"{ch.Calling.ToUpperInvariant()}, LEVEL {ch.Level}. " + (ch.Role != "" ? $"{ch.Role.ToUpperInvariant()}. " : "") + $"AGE {ch.Age}", tx, y, tw, Style.Text, 1);
-        y += ui.U(14);
-        string xp = ch.Level >= Campaign.MaxCompanionLevel ? "TOP LEVEL" : $"{Campaign.XpToNext(ch)} XP TO LEVEL {ch.Level + 1}";
-        ui.TextFit(xp, tx, y, tw, Style.Dim, 1);
-        y += ui.U(14);
-        string leads = C.Player.Companies.FirstOrDefault(co => co.Id == ch.CompanyId) is CompanyRecord led ? $"LEADS {led.Name.ToUpperInvariant()}" : "LEADS NO COMPANY";
-        ui.TextFit(leads, tx, y, tw, Style.Text, 1);
-        y += ui.U(14);
-        if (C.RoseFrom(ch) is var rose and not "") { ui.TextFit(rose, tx, y, tw, Kit.Mul(Kit.Parchment, 0.85f), 1); y += ui.U(14); }
-        int foot = b.Bottom - ui.U(22);
-        var gifts = Campaign.GiftsOf(ch).Select(a => Abilities.Get(a).Name.ToUpperInvariant()).ToList();
-        if (gifts.Count > 0 && y + ui.U(12) <= foot) { ui.TextFit("ABILITIES: " + string.Join(", ", gifts), tx, y, tw, Kit.Mul(Kit.Parchment, 0.85f), 1); y += ui.U(14); }
-        var talents = Campaign.TalentsOf(ch).Select(t => Effects.Get(t).Name.ToUpperInvariant()).Distinct().ToList();
-        if (talents.Count > 0 && y + ui.U(12) <= foot) ui.TextFit("BRINGS " + string.Join(", ", talents), tx, y, tw, Style.Dim, 1);
+        var name = ui.Wrap(ch.Name.ToUpperInvariant(), b.Width - ui.U(16));
+        for (int i = 0; i < Math.Min(2, name.Count); i++) ui.TextFitC(name[i], b.Center.X, fb.Bottom + ui.U(8 + 12 * i), b.Width - ui.U(8), Kit.Gilt, 1);
+        ui.TextFitC($"{ch.Calling.ToUpperInvariant()} {ch.Level}", b.Center.X, fb.Bottom + ui.U(36), b.Width - ui.U(8), Style.Text, 1);
         float op = C.OpinionOfYou(ch);
-        ui.Chip(tx, foot, Regard(op), OpinionColor(op), "heart");
-        if (ch.Warned) ui.TextR("MAY LEAVE YOU", b.Right - ui.U(8), b.Bottom - ui.U(14), Style.Bad, 1);
+        OpinionBar(new Rectangle(b.X + ui.U(16), b.Bottom - ui.U(14), b.Width - ui.U(56), ui.U(4)), op);
+        if (hurt || ch.Warned) ui.TextFitC(ch.Warned ? "MAY LEAVE" : "WOUNDED", b.Center.X, b.Y + ui.U(16), b.Width - ui.U(8), ch.Warned ? Style.Bad : Style.Warn, 1);
         if (ui.Clicked(b)) { OpenCompanion(ch); return; }
-        if (ui.Hover(b))
-        {
-            var why = C.MemoriesOf(ch, C.Me).Take(3).Select(m => $"{m.What.ToUpperInvariant()} ({m.Weight:+0;-0}, DAY {m.Day})").ToList();
-            note = "CLICK TO TALK OR GIVE WORK. " + CompanionNote(ch) + (ch.Traits.Count > 0 ? ". " + string.Join(", ", ch.Traits).ToUpperInvariant() : "")
-                + $". THINKS {OpinionWord(op)} OF YOU ({op:+0;-0;0})" + (why.Count > 0 ? ": " + string.Join("; ", why) : "");
-        }
+        if (ui.Hover(b)) ui.Tooltip(b.Center.X, fb.Bottom, ch.Name.ToUpperInvariant(), ui.Wrap(CompanionNote(ch), ui.U(320)).ToArray());
     }
 
     /// A companion's sheet in one line (docs/archive/COMPANIONS_MAGIC.md B1-B5): calling and what it does, abilities, talents,
