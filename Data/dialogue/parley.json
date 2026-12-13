@@ -1196,15 +1196,31 @@
       "nodes": {
         "open": {
           "mood": "even",
-          "text": "Whoa there, captain. Nice horses you've got. Toll on this stretch of road is {price} crowns, payable before sunset.",
+          "text": "Whoa there, captain. Nice horses. Toll on this road's {price} crowns, paid before sunset.",
           "interject": {
             "who": "Sergeant",
-            "text": "They've got crossbows in the hedgerow, captain, but their front rank is light."
+            "text": {
+              "brevon": "Begging your pardon, they've crossbows in the hedge, but their front men are lightly armed.",
+              "vespra": "Captain, there are crossbows in the hedgerow. Their front rank is poorly equipped.",
+              "skar": "Crossbows in the hedge. Front lot's soft.",
+              "qadir": "Captain, there are crossbows among the bushes, though those in front carry little.",
+              "naryn": "Bows in the hedge. Nothing much in front.",
+              "brinemere": "Crossbows in the hedge, Captain. The front rank's going cheap.",
+              "tarn": "Captain, they have crossbows hidden. Their front is weak."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Half that, {halfprice} crowns, and you tell us which patrols are up ahead.",
+              "label": {
+                "brevon": "Half that, {halfprice}, and you tell us what patrols are ahead.",
+                "vespra": "I offer {halfprice} crowns, together with whatever you know of patrols.",
+                "skar": "{halfprice}. And tell us who's ahead.",
+                "qadir": "{halfprice} crowns, and tell us of any patrols, friend.",
+                "naryn": "{halfprice}, and you tell me who's riding up the road.",
+                "brinemere": "{halfprice}, news of the patrols included.",
+                "tarn": "I will give {halfprice}, if you tell us what lies ahead."
+              },
               "next": "haggle_ok",
               "failNext": "bluff_road",
               "skillCheck": "Charm",
@@ -1213,29 +1229,61 @@
             },
             {
               "stance": "Honourable",
-              "label": "Here is {price} crowns. Take it and let my column pass.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "next": "pay_full",
               "useParleyPrice": true
             },
             {
               "stance": "Bold",
-              "label": "You're standing in my road. Step aside or get ridden down.",
+              "label": {
+                "brevon": "You're standing in my road. Move or get ridden down.",
+                "vespra": "You are obstructing my column. Move, or be ridden down.",
+                "skar": "Move or get trampled.",
+                "qadir": "You are in our way. Please move, or we will ride through.",
+                "naryn": "Out of my way, or under my horse.",
+                "brinemere": "You're blocking traffic. Move or get flattened.",
+                "tarn": "Stand aside, or be ridden down."
+              },
               "next": "bluff_road"
             },
             {
               "stance": "Blunt",
-              "label": "Talk's over. Draw steel.",
+              "label": {
+                "brevon": "No. Draw, and we'll finish it.",
+                "vespra": "I decline. Draw your weapons.",
+                "skar": "No. Fight.",
+                "qadir": "Forgive me, then. It must be steel.",
+                "naryn": "No. Come on, then.",
+                "brinemere": "Not buying. Draw.",
+                "tarn": "No. Arm yourselves."
+              },
               "action": "back_to_encounter"
             }
           ]
         },
         "haggle_ok": {
           "mood": "warm",
-          "text": "Sharp tongue for a soldier. Toss {halfprice} crowns in the ditch and watch the bridge two miles north; armed riders were there at noon.",
+          "text": "Sharp tongue for a soldier. Toss {halfprice} in the ditch, and watch the bridge two miles north. Armed riders were there at noon.",
           "choices": [
             {
               "stance": "Sly",
-              "label": "Pay {halfprice} crowns and ride on.",
+              "label": {
+                "brevon": "There's your {halfprice}. We're going on.",
+                "vespra": "Here are {halfprice} crowns. We proceed.",
+                "skar": "{halfprice}. Done.",
+                "qadir": "Here is {halfprice}, as agreed. Peace.",
+                "naryn": "{halfprice}. We ride.",
+                "brinemere": "{halfprice}, counted. Don't check it here.",
+                "tarn": "{halfprice} crowns, and we go."
+              },
               "action": "resolve_peace",
               "halfParleyPrice": true
             }
@@ -1243,11 +1291,19 @@
         },
         "pay_full": {
           "mood": "warm",
-          "text": "Pleasure doing business with a captain who values a quiet road. Clear out, lads.",
+          "text": "Pleasure doing business with a captain who likes a quiet road. Clear out, lads.",
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Pay {price} crowns and pass.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1255,11 +1311,19 @@
         },
         "bluff_road": {
           "mood": "hostile",
-          "text": "Big talk from a captain with dusty boots. Let's see how fast those horses bleed!",
+          "text": "Big talk from a captain with dusty boots. Let's see how fast them horses bleed!",
           "choices": [
             {
               "stance": "Bold",
-              "label": "Back to the line.",
+              "label": {
+                "brevon": "Then we've no more to say. Back to my men.",
+                "vespra": "This discussion is concluded. I return to my company.",
+                "skar": "Done talking.",
+                "qadir": "Then I will go back to my people.",
+                "naryn": "Enough. I'm riding back.",
+                "brinemere": "No deal. Back I go.",
+                "tarn": "I return to my men."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1275,38 +1339,78 @@
       "nodes": {
         "open": {
           "mood": "weary",
-          "text": "Easy with the horses, captain. We were only tracking deer till your column walked into our bows. Drop {price} crowns for our trouble and we vanish.",
+          "text": "Easy with them horses, captain. We was only after deer till your lot walked into our bows. {price} crowns for our trouble and we're gone.",
           "interject": {
             "who": "Sergeant",
-            "text": "They're woodsmen, captain. They don't want a shield wall, they just want a quick purse."
+            "text": {
+              "brevon": "Begging your pardon, they're woodsmen. They don't want a fight, just a quick purse.",
+              "vespra": "Captain, these are foresters. They seek payment, not combat.",
+              "skar": "Woodsmen. Want money, not a fight.",
+              "qadir": "Captain, they are hunters. They would rather have coin than trouble.",
+              "naryn": "Hunters. They'll take a purse and bolt.",
+              "brinemere": "Deer men, Captain. After a quick sale.",
+              "tarn": "Captain, they are poor woodsmen. They do not want blood."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Take {halfprice} crowns and keep your arrows pointed at the trees.",
+              "label": {
+                "brevon": "Take {halfprice}, and keep your arrows pointed at the trees.",
+                "vespra": "Accept {halfprice} crowns, and aim your bows elsewhere.",
+                "skar": "{halfprice}. Point them at trees.",
+                "qadir": "Take {halfprice} crowns, and let your arrows find deer, not men.",
+                "naryn": "{halfprice}. Aim at the woods, not my riders.",
+                "brinemere": "{halfprice}, and go shoot something that pays.",
+                "tarn": "Take {halfprice}, and do no man harm."
+              },
               "next": "poach_half",
               "halfParleyPrice": true
             },
             {
               "stance": "Honourable",
-              "label": "Here's {price} crowns. Go back to your snares.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "next": "poach_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Blunt",
-              "label": "Put the bows down or we'll hang you from those oaks.",
+              "label": {
+                "brevon": "Put the bows down, or we'll hang you from those oaks.",
+                "vespra": "Lower your weapons, or you will be hanged.",
+                "skar": "Bows down or you hang.",
+                "qadir": "Put down your bows, or it will go very badly for you.",
+                "naryn": "Drop the bows or swing from those trees.",
+                "brinemere": "Bows down. Rope's cheap.",
+                "tarn": "Lay down your bows, or hang."
+              },
               "action": "back_to_encounter"
             }
           ]
         },
         "poach_half": {
           "mood": "even",
-          "text": "Fair enough. Leave the coin by the stump and don't look back into the brush.",
+          "text": "Fair enough. Leave it by the stump, and don't go looking back in the brush.",
           "choices": [
             {
               "stance": "Sly",
-              "label": "Drop {halfprice} crowns and march.",
+              "label": {
+                "brevon": "There's your {halfprice}. We're going on.",
+                "vespra": "Here are {halfprice} crowns. We proceed.",
+                "skar": "{halfprice}. Done.",
+                "qadir": "Here is {halfprice}, as agreed. Peace.",
+                "naryn": "{halfprice}. We ride.",
+                "brinemere": "{halfprice}, counted. Don't check it here.",
+                "tarn": "{halfprice} crowns, and we go."
+              },
               "action": "resolve_peace",
               "halfParleyPrice": true
             }
@@ -1318,7 +1422,15 @@
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Pay {price} crowns and pass.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1335,21 +1447,45 @@
       "nodes": {
         "open": {
           "mood": "hostile",
-          "text": "That's a fat baggage train for so few spears, southern captain. {price} crowns buys you the moor, or we take the mules too.",
+          "text": "That's a fat baggage train for so few spears, captain. {price} crowns buys you the moor, or we take the mules and all.",
           "interject": {
             "who": "Sergeant",
-            "text": "Border reivers, captain. They'll push if we look soft, or take silver if it's heavy enough."
+            "text": {
+              "brevon": "Begging your pardon, they're border reivers. They'll push if we look soft, or take silver if it's heavy.",
+              "vespra": "Captain, these are border raiders. They will exploit weakness, or accept a large enough sum.",
+              "skar": "Reivers. Look soft, they push. Pay big, they go.",
+              "qadir": "Captain, these are raiders of the border. Weakness invites them. Enough silver sends them off.",
+              "naryn": "Raiders, Captain. They'll bite if we flinch.",
+              "brinemere": "Reivers, Captain. They can be bought, at a price.",
+              "tarn": "Captain, they are raiders. They respect strength, or silver."
+            }
           },
           "choices": [
             {
               "stance": "Bold",
-              "label": "Step out from your ponies and try taking one mule yourself.",
+              "label": {
+                "brevon": "Come off your pony and try taking a mule yourself.",
+                "vespra": "I invite you to attempt the seizure personally.",
+                "skar": "Come take one. You yourself.",
+                "qadir": "Come yourself, friend, and try to lead one away.",
+                "naryn": "Get off that pony and try me.",
+                "brinemere": "Come take one. I'll charge you for it.",
+                "tarn": "Come and try to take one, if you dare."
+              },
               "next": "reiver_dare",
               "requiresDuel": true
             },
             {
               "stance": "Blunt",
-              "label": "Look at my front rank's steel. Ride off while you still have horses.",
+              "label": {
+                "brevon": "Look at my front rank's steel, and ride off while you've horses.",
+                "vespra": "Observe the quality of my front rank, and withdraw.",
+                "skar": "See that steel? Go.",
+                "qadir": "Look well at my men's arms, and leave while you can.",
+                "naryn": "See my spears? Ride while you can.",
+                "brinemere": "That's good steel, and it's not for sale. Go.",
+                "tarn": "Look upon our arms, and go."
+              },
               "next": "reiver_fold",
               "failNext": "reiver_charge",
               "skillCheck": "Arms",
@@ -1357,13 +1493,29 @@
             },
             {
               "stance": "Sly",
-              "label": "Take {price} crowns and go raid someone slower.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "next": "reiver_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Bold",
-              "label": "I've broken better raiders than you. Clear the moor.",
+              "label": {
+                "brevon": "I've broken better raiders than you. Clear the moor.",
+                "vespra": "I have dealt with more formidable bandits. Depart.",
+                "skar": "Beaten better. Shift.",
+                "qadir": "I have met harder men than you, and I am still here. Go.",
+                "naryn": "I've run down better. Off the moor.",
+                "brinemere": "I've had better threats for less. Clear off.",
+                "tarn": "I have broken worse than you. Begone."
+              },
               "next": "reiver_fold",
               "requiresTrait": "Lionheart"
             }
@@ -1371,27 +1523,51 @@
         },
         "reiver_dare": {
           "mood": "command",
-          "text": "Ha! Finally a southron with teeth. Step out here, captain — winner keeps the road!",
+          "text": "Ha! A southron with teeth. Step out here, captain. Winner keeps the road!",
           "choices": [
             {
               "stance": "Bold",
-              "label": "Meet the reiver chief.",
+              "label": {
+                "brevon": "Then come on.",
+                "vespra": "I accept. Come forward.",
+                "skar": "Come on.",
+                "qadir": "I will meet you.",
+                "naryn": "Out you come.",
+                "brinemere": "Fine. No side bets.",
+                "tarn": "Come, then."
+              },
               "action": "start_duel"
             },
             {
               "stance": "Blunt",
-              "label": "Back to the lines.",
+              "label": {
+                "brevon": "Then we've no more to say. Back to my men.",
+                "vespra": "This discussion is concluded. I return to my company.",
+                "skar": "Done talking.",
+                "qadir": "Then I will go back to my people.",
+                "naryn": "Enough. I'm riding back.",
+                "brinemere": "No deal. Back I go.",
+                "tarn": "I return to my men."
+              },
               "action": "back_to_encounter"
             }
           ]
         },
         "reiver_pay": {
           "mood": "even",
-          "text": "Smart man. Toss the silver and keep riding before my lads change their minds.",
+          "text": "Smart man. Toss the silver and keep riding, before my lads change their minds.",
           "choices": [
             {
               "stance": "Sly",
-              "label": "Pay {price} crowns and ride on.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1399,22 +1575,38 @@
         },
         "reiver_fold": {
           "mood": "weary",
-          "text": "Easy, captain. Plenty of softer targets down the valley. We're riding.",
+          "text": "Easy, captain. Plenty of softer pickings down the valley. We're riding.",
           "choices": [
             {
               "stance": "Bold",
-              "label": "Let them ride.",
+              "label": {
+                "brevon": "Go on, then. Ride.",
+                "vespra": "You may withdraw.",
+                "skar": "Go.",
+                "qadir": "Go your way, then.",
+                "naryn": "Ride, before I change my mind.",
+                "brinemere": "Off you go. No charge.",
+                "tarn": "Go, and rob no more."
+              },
               "action": "resolve_peace"
             }
           ]
         },
         "reiver_charge": {
           "mood": "hostile",
-          "text": "Bright iron don't scare border men! Form up, lads!",
+          "text": "Shiny iron don't scare border men! Form up, lads!",
           "choices": [
             {
               "stance": "Blunt",
-              "label": "Draw steel.",
+              "label": {
+                "brevon": "No. Draw, and we'll finish it.",
+                "vespra": "I decline. Draw your weapons.",
+                "skar": "No. Fight.",
+                "qadir": "Forgive me, then. It must be steel.",
+                "naryn": "No. Come on, then.",
+                "brinemere": "Not buying. Draw.",
+                "tarn": "No. Arm yourselves."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1430,38 +1622,78 @@
       "nodes": {
         "open": {
           "mood": "even",
-          "text": "Far from the salt water, ain't we, captain? Tide's out, and our holds are empty. {price} crowns fills our casks and keeps your throats whole.",
+          "text": "Long way from the salt water, ain't we, captain? Holds are empty. {price} crowns fills our casks and keeps your throats whole.",
           "interject": {
             "who": "Sergeant",
-            "text": "Sea-raiders on land, captain. Heavy axes, light on discipline."
+            "text": {
+              "brevon": "Begging your pardon, sea raiders on land. Heavy axes, not much order.",
+              "vespra": "Captain, these are sea raiders, well armed and poorly drilled.",
+              "skar": "Sea lot. Big axes. No order.",
+              "qadir": "Captain, they are raiders from the sea, strong of arm and weak in order.",
+              "naryn": "Boat people. Heavy axes, no line.",
+              "brinemere": "Pirates ashore, Captain. Big axes, no bookkeeping.",
+              "tarn": "Captain, they are sea raiders. Fierce, but without discipline."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Take {halfprice} crowns and buy your own ale at the next port.",
+              "label": {
+                "brevon": "Half that, {halfprice} crowns. That's what you'll get.",
+                "vespra": "I am prepared to offer half, namely {halfprice} crowns.",
+                "skar": "Half. {halfprice}. That's it.",
+                "qadir": "Might we say {halfprice} crowns, friend?",
+                "naryn": "{halfprice}. Half. Take it or don't.",
+                "brinemere": "I'll do {halfprice}. That's generous, for the quality of threat.",
+                "tarn": "I will give {halfprice} crowns, and no more."
+              },
               "next": "corsair_half",
               "halfParleyPrice": true
             },
             {
               "stance": "Honourable",
-              "label": "Here is {price} crowns. Take your crew back to the coast.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "next": "corsair_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Blunt",
-              "label": "You're out of your depth on dry land. Draw steel.",
+              "label": {
+                "brevon": "You're out of your depth on dry land. Draw.",
+                "vespra": "You are ill suited to fighting ashore. Draw.",
+                "skar": "No boats here. Draw.",
+                "qadir": "The land is not your friend. Draw, if you must.",
+                "naryn": "You're off your ship. Draw.",
+                "brinemere": "You're a long way from your boat. Draw.",
+                "tarn": "You have no sea to flee to. Draw."
+              },
               "action": "back_to_encounter"
             }
           ]
         },
         "corsair_half": {
           "mood": "even",
-          "text": "Half a cargo beats none when the wind's dead. Toss it over and clear the track.",
+          "text": "Half a cargo beats none when the wind's dead. Toss it over and clear off.",
           "choices": [
             {
               "stance": "Sly",
-              "label": "Pay {halfprice} crowns and pass.",
+              "label": {
+                "brevon": "There's your {halfprice}. We're going on.",
+                "vespra": "Here are {halfprice} crowns. We proceed.",
+                "skar": "{halfprice}. Done.",
+                "qadir": "Here is {halfprice}, as agreed. Peace.",
+                "naryn": "{halfprice}. We ride.",
+                "brinemere": "{halfprice}, counted. Don't check it here.",
+                "tarn": "{halfprice} crowns, and we go."
+              },
               "action": "resolve_peace",
               "halfParleyPrice": true
             }
@@ -1469,11 +1701,19 @@
         },
         "corsair_pay": {
           "mood": "warm",
-          "text": "Fair winds to you, captain. Weigh anchor, lads!",
+          "text": "Fair winds to you, captain. Up anchor, lads!",
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Pay {price} crowns and move on.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1490,15 +1730,31 @@
       "nodes": {
         "open": {
           "mood": "cold",
-          "text": "Another captain with shiny spurs and unpaid boys behind him. Our old lord owed us six months' coin. You're paying {price} crowns of it.",
+          "text": "Another captain with shiny spurs and unpaid boys behind. Our old lord owed us six months. You're paying {price} of it.",
           "interject": {
             "who": "Sergeant",
-            "text": "Old regulars, captain. They know how to lock shields, but they're sick of dying for nothing."
+            "text": {
+              "brevon": "Begging your pardon, old soldiers. They can lock shields, but they're sick of dying for nothing.",
+              "vespra": "Captain, these are trained men, weary of unrewarded service.",
+              "skar": "Old soldiers. Can fight. Don't want to.",
+              "qadir": "Captain, they are veterans who have been badly used. They know the line, and hate it.",
+              "naryn": "Trained men. Tired of dying free.",
+              "brinemere": "Old hands, Captain. Badly paid once, and never again.",
+              "tarn": "Captain, they were soldiers once. They are weary, and bitter."
+            }
           },
           "choices": [
             {
               "stance": "Honourable",
-              "label": "You know a disciplined line when you see one. Take {halfprice} crowns and go.",
+              "label": {
+                "brevon": "You know a good line when you see one. Take {halfprice} and go.",
+                "vespra": "You can judge a disciplined company. Accept {halfprice} and depart.",
+                "skar": "You see my line. {halfprice}. Go.",
+                "qadir": "You were soldiers, and can see what stands here. Take {halfprice}.",
+                "naryn": "You know what a good line does. {halfprice}, and go.",
+                "brinemere": "You know what you're looking at. {halfprice}, final offer.",
+                "tarn": "You know a steady line. Take {halfprice}, and live."
+              },
               "next": "deserter_half",
               "failNext": "deserter_angry",
               "skillCheck": "Leadership",
@@ -1507,24 +1763,48 @@
             },
             {
               "stance": "Sly",
-              "label": "Here's {price} crowns. Drink to the captains who don't pay.",
+              "label": {
+                "brevon": "Here's {price}. Drink to the captains that don't pay.",
+                "vespra": "Please accept {price}, in some part for your arrears.",
+                "skar": "{price}. Drink on the other lot.",
+                "qadir": "Take {price}, friends. You were owed it by someone.",
+                "naryn": "{price}. Drink to the ones who cheated you.",
+                "brinemere": "{price}. Consider it someone else's debt.",
+                "tarn": "Take {price}. May your next master be honest."
+              },
               "next": "deserter_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Blunt",
-              "label": "I don't pay deserters. Form ranks!",
+              "label": {
+                "brevon": "I don't pay deserters. Form up!",
+                "vespra": "I do not reward desertion. Form ranks.",
+                "skar": "No coin for runners. Form up.",
+                "qadir": "I cannot pay men who left their oath. Make ready.",
+                "naryn": "No pay for runaways. Line up!",
+                "brinemere": "I don't settle other men's accounts. Form up.",
+                "tarn": "I will not pay oathbreakers. Form ranks."
+              },
               "action": "back_to_encounter"
             }
           ]
         },
         "deserter_half": {
           "mood": "even",
-          "text": "Least you don't talk down to us like the lords do. Toss the purse and keep your lads fed.",
+          "text": "Least you don't talk down to us like the lords do. Toss it here, and keep your lads fed.",
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Pay {halfprice} crowns and march.",
+              "label": {
+                "brevon": "There's your {halfprice}. We're going on.",
+                "vespra": "Here are {halfprice} crowns. We proceed.",
+                "skar": "{halfprice}. Done.",
+                "qadir": "Here is {halfprice}, as agreed. Peace.",
+                "naryn": "{halfprice}. We ride.",
+                "brinemere": "{halfprice}, counted. Don't check it here.",
+                "tarn": "{halfprice} crowns, and we go."
+              },
               "action": "resolve_peace",
               "halfParleyPrice": true
             }
@@ -1532,11 +1812,19 @@
         },
         "deserter_pay": {
           "mood": "even",
-          "text": "Coin's coin. Move your column along before we remember how much we hate officers.",
+          "text": "Coin's coin. Get your column moving before we remember how much we hate officers.",
           "choices": [
             {
               "stance": "Sly",
-              "label": "Pay {price} crowns and pass.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1544,11 +1832,19 @@
         },
         "deserter_angry": {
           "mood": "hostile",
-          "text": "Don't talk discipline to men who bled for nothing! Full toll or steel!",
+          "text": "Don't talk discipline to men that bled for nothing! Full toll or steel!",
           "choices": [
             {
               "stance": "Blunt",
-              "label": "Back to the lines.",
+              "label": {
+                "brevon": "Then we've no more to say. Back to my men.",
+                "vespra": "This discussion is concluded. I return to my company.",
+                "skar": "Done talking.",
+                "qadir": "Then I will go back to my people.",
+                "naryn": "Enough. I'm riding back.",
+                "brinemere": "No deal. Back I go.",
+                "tarn": "I return to my men."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1567,24 +1863,56 @@
           "text": "Halt! Purses on the grass, swords after. {price} crowns and nobody gets poked today.",
           "interject": {
             "who": "Sergeant",
-            "text": "Half of them are carrying clubs and rusted bills, captain. They're loud, not brave."
+            "text": {
+              "brevon": "Begging your pardon, half of them have clubs and rusty hooks. Loud, not brave.",
+              "vespra": "Captain, they are poorly armed, and more vocal than courageous.",
+              "skar": "Clubs and rust. All noise.",
+              "qadir": "Captain, they carry little better than sticks. There is more noise than courage.",
+              "naryn": "Sticks and rust. They'll scatter.",
+              "brinemere": "Cheap weapons and big mouths, Captain.",
+              "tarn": "Captain, they are poorly armed, and frightened beneath the shouting."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Take {halfprice} crowns and get out of our sight.",
+              "label": {
+                "brevon": "Take {halfprice} and get out of my sight.",
+                "vespra": "Accept {halfprice} and remove yourselves.",
+                "skar": "{halfprice}. Then vanish.",
+                "qadir": "Take {halfprice} crowns, and go, please.",
+                "naryn": "{halfprice}, and don't let me see you.",
+                "brinemere": "{halfprice}. Spend it somewhere else.",
+                "tarn": "Take {halfprice}, and mend your ways."
+              },
               "next": "robber_half",
               "halfParleyPrice": true
             },
             {
               "stance": "Honourable",
-              "label": "Here's {price} crowns. Buy yourselves boots.",
+              "label": {
+                "brevon": "Here's {price}. Buy yourselves some boots.",
+                "vespra": "Here are {price} crowns. I recommend footwear.",
+                "skar": "{price}. Get boots.",
+                "qadir": "Take {price}, friends, and buy shoes for your feet.",
+                "naryn": "{price}. Get yourselves proper boots.",
+                "brinemere": "{price}, and I know a cobbler.",
+                "tarn": "Take {price}, and clothe yourselves."
+              },
               "next": "robber_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Blunt",
-              "label": "Come try taking our purses.",
+              "label": {
+                "brevon": "Come and try taking our purses, then.",
+                "vespra": "You are welcome to attempt it.",
+                "skar": "Come and get them.",
+                "qadir": "If you want it, you must come for it.",
+                "naryn": "Come take it off my saddle.",
+                "brinemere": "Try it. See what it costs.",
+                "tarn": "Come and try, and God help you."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1595,7 +1923,15 @@
           "choices": [
             {
               "stance": "Sly",
-              "label": "Pay {halfprice} crowns and pass.",
+              "label": {
+                "brevon": "There's your {halfprice}. We're going on.",
+                "vespra": "Here are {halfprice} crowns. We proceed.",
+                "skar": "{halfprice}. Done.",
+                "qadir": "Here is {halfprice}, as agreed. Peace.",
+                "naryn": "{halfprice}. We ride.",
+                "brinemere": "{halfprice}, counted. Don't check it here.",
+                "tarn": "{halfprice} crowns, and we go."
+              },
               "action": "resolve_peace",
               "halfParleyPrice": true
             }
@@ -1607,7 +1943,15 @@
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Pay {price} crowns and ride on.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1623,15 +1967,31 @@
       "nodes": {
         "open": {
           "mood": "even",
-          "text": "We counted your men twice, captain. Road toll is {price} crowns if you want to keep your wagons intact.",
+          "text": "We counted your men twice, captain. Road toll's {price} crowns, if you want your wagons whole.",
           "interject": {
             "who": "Sergeant",
-            "text": "Rough lot, captain. Coin buys them off, or steel clears them out."
+            "text": {
+              "brevon": "Begging your pardon, rough lot. Coin buys them off, or steel clears them out.",
+              "vespra": "Captain, a disreputable band. Payment or force will answer.",
+              "skar": "Rough. Pay them or fight them.",
+              "qadir": "Captain, they are hard men. Silver or the sword will move them.",
+              "naryn": "Rough crowd. Coin or steel.",
+              "brinemere": "Cheap villains, Captain. Buy them or break them.",
+              "tarn": "Captain, rough men. Pay, or drive them off."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Half, {halfprice} crowns, and you let us by.",
+              "label": {
+                "brevon": "Half that, {halfprice} crowns. That's what you'll get.",
+                "vespra": "I am prepared to offer half, namely {halfprice} crowns.",
+                "skar": "Half. {halfprice}. That's it.",
+                "qadir": "Might we say {halfprice} crowns, friend?",
+                "naryn": "{halfprice}. Half. Take it or don't.",
+                "brinemere": "I'll do {halfprice}. That's generous, for the quality of threat.",
+                "tarn": "I will give {halfprice} crowns, and no more."
+              },
               "next": "bandit_half",
               "failNext": "bandit_refuse",
               "skillCheck": "Charm",
@@ -1640,13 +2000,29 @@
             },
             {
               "stance": "Honourable",
-              "label": "Take {price} crowns and clear the road.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "next": "bandit_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Blunt",
-              "label": "Not a copper. Draw steel.",
+              "label": {
+                "brevon": "No. Draw, and we'll finish it.",
+                "vespra": "I decline. Draw your weapons.",
+                "skar": "No. Fight.",
+                "qadir": "Forgive me, then. It must be steel.",
+                "naryn": "No. Come on, then.",
+                "brinemere": "Not buying. Draw.",
+                "tarn": "No. Arm yourselves."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1657,7 +2033,15 @@
           "choices": [
             {
               "stance": "Sly",
-              "label": "Pay {halfprice} crowns and pass.",
+              "label": {
+                "brevon": "There's your {halfprice}. We're going on.",
+                "vespra": "Here are {halfprice} crowns. We proceed.",
+                "skar": "{halfprice}. Done.",
+                "qadir": "Here is {halfprice}, as agreed. Peace.",
+                "naryn": "{halfprice}. We ride.",
+                "brinemere": "{halfprice}, counted. Don't check it here.",
+                "tarn": "{halfprice} crowns, and we go."
+              },
               "action": "resolve_peace",
               "halfParleyPrice": true
             }
@@ -1669,7 +2053,15 @@
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Pay {price} crowns and pass.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1681,13 +2073,29 @@
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Pay {price} crowns and pass.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             },
             {
               "stance": "Blunt",
-              "label": "Draw steel.",
+              "label": {
+                "brevon": "No. Draw, and we'll finish it.",
+                "vespra": "I decline. Draw your weapons.",
+                "skar": "No. Fight.",
+                "qadir": "Forgive me, then. It must be steel.",
+                "naryn": "No. Come on, then.",
+                "brinemere": "Not buying. Draw.",
+                "tarn": "No. Arm yourselves."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1702,47 +2110,119 @@
       "nodes": {
         "open": {
           "mood": "even",
-          "text": "Hold, captain! We're honest merchants out of {realm}. Our guards are paid to die for these crates, though we'd sooner talk.",
+          "text": {
+            "brevon": "Hold, Captain! We're honest merchants, sir. Our guards are paid to die for these crates, though we'd much sooner talk.",
+            "vespra": "Good day, Captain. We are licensed traders. Our guards are contracted to defend these goods, but I prefer discussion.",
+            "skar": "We're traders. Guards will fight. Rather talk.",
+            "qadir": "Peace, Captain. We are merchants. Our guards will die for the goods, but let us speak first.",
+            "naryn": "Hold, rider! We're traders. My guards will fight, but words are cheaper.",
+            "brinemere": "Captain! A fellow man of business. My guards cost a lot to lose, so let's talk.",
+            "tarn": "Hold, Captain. We are honest traders. Our guards are sworn to us, but we would have no blood."
+          },
           "interject": {
             "who": "Sergeant",
-            "text": "Wagons are heavy with grain and salt, captain. If we're fighting them, it's for loot."
+            "text": {
+              "brevon": "Begging your pardon, the wagons are heavy with grain and salt. If we fight them, it's for loot.",
+              "vespra": "Captain, the wagons carry grain and salt. An attack would be for plunder only.",
+              "skar": "Grain and salt. Fight them, it's robbery.",
+              "qadir": "Captain, they carry grain and salt. To attack them would be for gain alone.",
+              "naryn": "Grain and salt in there. Take it and it's theft.",
+              "brinemere": "Full wagons, Captain. Grain and salt. Worth plenty, if you've no shame.",
+              "tarn": "Captain, grain and salt. Taking it would be robbery, plain."
+            }
           },
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Keep your wagons moving. We've no quarrel with merchants.",
+              "label": {
+                "brevon": "Keep your wagons moving. I've no quarrel with merchants.",
+                "vespra": "You may proceed. I have no dispute with traders.",
+                "skar": "Keep going. No quarrel.",
+                "qadir": "Go on in peace. I have no quarrel with you.",
+                "naryn": "Roll on. I don't rob carts.",
+                "brinemere": "Carry on. You're no use to me dead.",
+                "tarn": "Pass in peace. I wish you no harm."
+              },
               "next": "caravan_peace"
             },
             {
               "stance": "Sly",
-              "label": "Give us fifty crowns for escorting you past the ridge and we'll let you be.",
+              "label": {
+                "brevon": "Fifty crowns for seeing you past the ridge, and we'll let you be.",
+                "vespra": "For fifty crowns, we will see you safely past the ridge.",
+                "skar": "Fifty. We leave you alone.",
+                "qadir": "For fifty crowns, we will watch over you past the ridge.",
+                "naryn": "Fifty, and my riders see you over the ridge.",
+                "brinemere": "Fifty for protection. Mostly from us.",
+                "tarn": "Fifty crowns, and we guard you past the ridge."
+              },
               "next": "caravan_toll"
             },
             {
               "stance": "Blunt",
-              "label": "Unhitch the mules. Those crates are ours.",
+              "label": {
+                "brevon": "Unhitch the mules. Those crates are mine.",
+                "vespra": "Unharness your animals. The goods are forfeit.",
+                "skar": "Mules off. Crates are mine.",
+                "qadir": "Forgive me, but your goods are mine now.",
+                "naryn": "Cut the mules loose. It's all mine.",
+                "brinemere": "Change of ownership. Unhitch them.",
+                "tarn": "Leave the goods. They are forfeit."
+              },
               "action": "back_to_encounter"
             }
           ]
         },
         "caravan_peace": {
           "mood": "warm",
-          "text": "May the saints keep your roads clear, captain. Safe march!",
+          "text": {
+            "brevon": "Bless you, Captain. Safe march to you!",
+            "vespra": "May your road be clear, Captain. Good day.",
+            "skar": "Good. Go safe.",
+            "qadir": "May your journey be blessed, Captain.",
+            "naryn": "Sky keep your horses, Captain!",
+            "brinemere": "Pleasure not doing business! Safe road.",
+            "tarn": "Grey Light go with you, Captain."
+          },
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Ride on.",
+              "label": {
+                "brevon": "We'll ride on.",
+                "vespra": "We shall continue.",
+                "skar": "Riding.",
+                "qadir": "We go on. Peace.",
+                "naryn": "We're off.",
+                "brinemere": "Onward.",
+                "tarn": "God keep you."
+              },
               "action": "resolve_peace"
             }
           ]
         },
         "caravan_toll": {
           "mood": "cold",
-          "text": "Fifty crowns? Steep, captain, though cheaper than broken axles. Keep your lads back.",
+          "text": {
+            "brevon": "Fifty crowns? Steep, sir, though cheaper than a broken axle. Keep your lads back.",
+            "vespra": "Fifty crowns is considerable. It is, however, preferable to damage. Keep your men at a distance.",
+            "skar": "Fifty. Fine. Stay back.",
+            "qadir": "It is a heavy price, but better than harm. Keep your men apart, please.",
+            "naryn": "Fifty? Ouch. Keep your riders off.",
+            "brinemere": "Fifty! Robbery. Still, cheaper than axles. Stand back.",
+            "tarn": "It is a hard price. Keep your men away, and you shall have it."
+          },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Let them pass.",
+              "label": {
+                "brevon": "Let them roll through.",
+                "vespra": "Permit them to pass.",
+                "skar": "Let them pass.",
+                "qadir": "Let them go by in peace.",
+                "naryn": "Open the road.",
+                "brinemere": "Paid. Wave them on.",
+                "tarn": "Let them pass unharmed."
+              },
               "action": "resolve_peace",
               "goldGain": 50
             }
@@ -1759,42 +2239,106 @@
       "nodes": {
         "open": {
           "mood": "warm",
-          "text": "Peace on your banner, captain. We walk to the shrine with sore feet and little silver.",
+          "text": {
+            "brevon": "Grey Light keep you, Captain, sir. We're walking to the shrine with sore feet and little silver.",
+            "vespra": "Good day, Captain. We are bound for the shrine, and carry very little.",
+            "skar": "Walking to the shrine. Got nothing.",
+            "qadir": "Peace upon you, Captain. We go to the shrine, poor in coin and weary in foot.",
+            "naryn": "Peace, rider. We walk to the shrine. No horses, no silver.",
+            "brinemere": "Captain, we're off to the shrine with blisters and about three coins.",
+            "tarn": "Grey Light be on you, Captain. We walk to the shrine, and have little but prayers."
+          },
           "interject": {
             "who": "Sergeant",
-            "text": "Nothing worth taking here, captain. Just staffs and hymn books."
+            "text": {
+              "brevon": "Begging your pardon, nothing worth taking here. Staffs and hymn books.",
+              "vespra": "Captain, they possess only staves and devotional books.",
+              "skar": "Nothing. Sticks and prayer books.",
+              "qadir": "Captain, they carry only staffs and holy books.",
+              "naryn": "Sticks and songs, Captain.",
+              "brinemere": "Not a thing worth selling, Captain.",
+              "tarn": "Captain, they have nothing but staffs and hymns."
+            }
           },
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Walk in peace. Watch the woods ahead.",
+              "label": {
+                "brevon": "Walk in peace, and watch the woods ahead.",
+                "vespra": "Proceed safely, and be cautious in the woods.",
+                "skar": "Go. Watch the woods.",
+                "qadir": "Go in peace, and take care among the trees.",
+                "naryn": "Walk safe. Watch the treeline.",
+                "brinemere": "Off you go. Mind the woods, no charge.",
+                "tarn": "Go with God, and beware the woods."
+              },
               "next": "pilgrim_bless"
             },
             {
               "stance": "Blunt",
-              "label": "Step off the track so my horses can pass.",
+              "label": {
+                "brevon": "Step off the track so my horses can pass.",
+                "vespra": "Kindly vacate the road for my horses.",
+                "skar": "Off the road.",
+                "qadir": "Would you step aside, so my horses may pass?",
+                "naryn": "Clear the track for the horses.",
+                "brinemere": "Horses coming through. Budge up.",
+                "tarn": "Stand aside, please, for the horses."
+              },
               "next": "pilgrim_step"
             }
           ]
         },
         "pilgrim_bless": {
           "mood": "warm",
-          "text": "The saints guard your company, captain. Go with our prayers.",
+          "text": {
+            "brevon": "Bless you and your company, Captain. You go with our prayers.",
+            "vespra": "May your company be protected. We shall pray for you.",
+            "skar": "We'll pray for you.",
+            "qadir": "May every blessing walk beside you, Captain.",
+            "naryn": "We'll sing your name to the Sky.",
+            "brinemere": "We'll pray for you, and that's worth more than we could pay.",
+            "tarn": "The Grey Light guard you all."
+          },
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Part ways.",
+              "label": {
+                "brevon": "Farewell, then.",
+                "vespra": "Good day to you.",
+                "skar": "Bye.",
+                "qadir": "Go well.",
+                "naryn": "Ride on.",
+                "brinemere": "Cheers.",
+                "tarn": "God keep you."
+              },
               "action": "resolve_peace"
             }
           ]
         },
         "pilgrim_step": {
           "mood": "even",
-          "text": "We'll take the verge, captain. May your road be dry.",
+          "text": {
+            "brevon": "We'll take to the verge, Captain. May your road be dry.",
+            "vespra": "We will step aside. I wish you a pleasant march.",
+            "skar": "Moving. Fine.",
+            "qadir": "We will stand aside, Captain. May your road be gentle.",
+            "naryn": "We'll step off. Ride well.",
+            "brinemere": "We'll take the ditch. It's free.",
+            "tarn": "We stand aside. God guide you."
+          },
           "choices": [
             {
               "stance": "Blunt",
-              "label": "Move on.",
+              "label": {
+                "brevon": "On we go.",
+                "vespra": "We proceed.",
+                "skar": "Going.",
+                "qadir": "We go on.",
+                "naryn": "Riding.",
+                "brinemere": "Onward.",
+                "tarn": "We pass."
+              },
               "action": "resolve_peace"
             }
           ]
@@ -1810,15 +2354,31 @@
       "nodes": {
         "open": {
           "mood": "hostile",
-          "text": "Tall-folk! Shiny boots! Drop {price} bright coins in the mud and we let your mules keep their ears!",
+          "text": "Tall-folk! Shiny boots! Drop {price} bright coins in mud, or mules lose ears!",
           "interject": {
             "who": "Sergeant",
-            "text": "Goblins, captain. They're noisy when they outnumber you, and cowardly when they smell iron or silver."
+            "text": {
+              "brevon": "Begging your pardon, goblins. Brave when they outnumber you, not when they smell iron or silver.",
+              "vespra": "Captain, goblins. Bold in numbers, and timid before steel or coin.",
+              "skar": "Goblins. Brave in a crowd. Run from iron.",
+              "qadir": "Captain, goblins are bold when many, and fearful of iron and silver alike.",
+              "naryn": "Goblins. Loud in a pack, gone at the sight of steel.",
+              "brinemere": "Goblins, Captain. Cowards with a price.",
+              "tarn": "Captain, goblins. They fear iron, and love silver."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Throw {halfprice} crowns into the ditch to make them scramble.",
+              "label": {
+                "brevon": "Throw {halfprice} in the ditch and watch them scramble.",
+                "vespra": "Cast {halfprice} crowns into the ditch, to disperse them.",
+                "skar": "{halfprice} in the ditch. Watch them fight.",
+                "qadir": "Scatter {halfprice} crowns in the ditch, and let them quarrel.",
+                "naryn": "Throw {halfprice} in the ditch. They'll chase it.",
+                "brinemere": "{halfprice} in the ditch. Cheap entertainment.",
+                "tarn": "Throw {halfprice} in the ditch, and go while they squabble."
+              },
               "next": "goblin_scramble",
               "failNext": "goblin_greedy",
               "skillCheck": "Arms",
@@ -1827,13 +2387,29 @@
             },
             {
               "stance": "Honourable",
-              "label": "Toss {price} crowns and march past while they count it.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "next": "goblin_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Blunt",
-              "label": "Clear the brush with steel.",
+              "label": {
+                "brevon": "That's enough. Clear them out, lads.",
+                "vespra": "This has gone far enough. Remove them.",
+                "skar": "Clear them out.",
+                "qadir": "It must end. Clear the way.",
+                "naryn": "Ride them off.",
+                "brinemere": "That's enough haggling. Clear them out.",
+                "tarn": "Enough. Clear them away."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1844,7 +2420,15 @@
           "choices": [
             {
               "stance": "Sly",
-              "label": "Throw {halfprice} crowns and ride past.",
+              "label": {
+                "brevon": "There's your {halfprice}. We're going on.",
+                "vespra": "Here are {halfprice} crowns. We proceed.",
+                "skar": "{halfprice}. Done.",
+                "qadir": "Here is {halfprice}, as agreed. Peace.",
+                "naryn": "{halfprice}. We ride.",
+                "brinemere": "{halfprice}, counted. Don't check it here.",
+                "tarn": "{halfprice} crowns, and we go."
+              },
               "action": "resolve_peace",
               "halfParleyPrice": true
             }
@@ -1856,7 +2440,15 @@
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Toss {price} crowns and march.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1864,11 +2456,19 @@
         },
         "goblin_greedy": {
           "mood": "hostile",
-          "text": "Not enough shiny! More coins or we poke the horses!",
+          "text": "Not enough shiny! More, or we poke the horses!",
           "choices": [
             {
               "stance": "Blunt",
-              "label": "Clear them out.",
+              "label": {
+                "brevon": "That's enough. Clear them out, lads.",
+                "vespra": "This has gone far enough. Remove them.",
+                "skar": "Clear them out.",
+                "qadir": "It must end. Clear the way.",
+                "naryn": "Ride them off.",
+                "brinemere": "That's enough haggling. Clear them out.",
+                "tarn": "Enough. Clear them away."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1884,32 +2484,64 @@
       "nodes": {
         "open": {
           "mood": "grudge",
-          "text": "Little tin men make crunching noise. Give {price} shiny things or leave a horse, else I smash.",
+          "text": "Little tin men make crunchy noise. Give {price} shiny, or leave horse. Else smash.",
           "interject": {
             "who": "Sergeant",
-            "text": "A troll, captain. Slow-witted, but its hide turns arrows. Silver or fire, your call."
+            "text": {
+              "brevon": "Begging your pardon, a troll. Slow in the head, but arrows won't go through it. Silver or fire.",
+              "vespra": "Captain, a troll. Dull of wit, but proof against arrows.",
+              "skar": "Troll. Stupid. Arrows bounce. Pay or burn.",
+              "qadir": "Captain, a troll. It thinks slowly, but its skin is like stone.",
+              "naryn": "Troll. Thick in every way. Silver or fire.",
+              "brinemere": "Troll, Captain. Cheap to fool, dear to fight.",
+              "tarn": "Captain, a troll. Arrows will not serve. Silver or fire."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Roll {price} crowns across the dirt so it chases the gleam.",
+              "label": {
+                "brevon": "Roll {price} across the dirt and let it chase the shine.",
+                "vespra": "Distribute {price} crowns along the ground, to divert it.",
+                "skar": "Roll {price}. It chases.",
+                "qadir": "Roll {price} crowns in the dust, and let it follow.",
+                "naryn": "Toss {price} where it'll chase.",
+                "brinemere": "{price} on the ground. Fetch, big lad.",
+                "tarn": "Cast {price} on the ground, and slip past."
+              },
               "next": "troll_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Bold",
-              "label": "Come try your club against a pike line.",
+              "label": {
+                "brevon": "Come try your club against a pike line.",
+                "vespra": "Your weapon is welcome to test our pikes.",
+                "skar": "Try the pikes.",
+                "qadir": "Come, then, and meet our pikes.",
+                "naryn": "Swing that at our spears.",
+                "brinemere": "Try our pikes. Free of charge.",
+                "tarn": "Come against our pikes, if you will."
+              },
               "action": "back_to_encounter"
             }
           ]
         },
         "troll_pay": {
           "mood": "even",
-          "text": "Ooooh. Shiny. Go away, tin men.",
+          "text": "Ooooh. Shiny. Go 'way, tin men.",
           "choices": [
             {
               "stance": "Sly",
-              "label": "Leave {price} crowns and slip past.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1926,21 +2558,45 @@
       "nodes": {
         "open": {
           "mood": "hostile",
-          "text": "Bellies are empty and your pack-mules smell sweet, captain. {price} crowns buys beef, or we eat yours.",
+          "text": "Bellies empty. Your mules smell sweet, captain. {price} crowns buys beef, or we eats yours.",
           "interject": {
             "who": "Sergeant",
-            "text": "Ogres hit like battering rams, captain, though they'll take coin if it buys a tavern's larder."
+            "text": {
+              "brevon": "Begging your pardon, ogres hit like rams, but they'll take coin if it buys a full larder.",
+              "vespra": "Captain, ogres are formidable, but may accept the price of provisions.",
+              "skar": "Ogres. Hit hard. Take coin for food.",
+              "qadir": "Captain, ogres strike like falling walls, yet coin for food may content them.",
+              "naryn": "Ogres. Kick like ten horses. Feed them or fight.",
+              "brinemere": "Ogres, Captain. They'll take cash in lieu of mule.",
+              "tarn": "Captain, ogres are terrible in a fight. Food money may turn them."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Take {price} crowns and go raid someone's cattle.",
+              "label": {
+                "brevon": "Take {price}, and go raid somebody's cattle.",
+                "vespra": "Accept {price} crowns, and seek your meat elsewhere.",
+                "skar": "{price}. Eat someone else's.",
+                "qadir": "Take {price} crowns, and find your supper elsewhere, please.",
+                "naryn": "{price}. Go find a herd that isn't mine.",
+                "brinemere": "{price}. Buy a cow. Buy two.",
+                "tarn": "Take {price}, and trouble us no more."
+              },
               "next": "ogre_pay",
               "useParleyPrice": true
             },
             {
               "stance": "Blunt",
-              "label": "You'll eat cold iron. Form up!",
+              "label": {
+                "brevon": "You'll eat cold iron. Form up!",
+                "vespra": "You will be answered with steel. Form ranks.",
+                "skar": "Eat this. Form up.",
+                "qadir": "Then it must be iron. Make ready.",
+                "naryn": "Eat spears! Form up!",
+                "brinemere": "The only thing on offer is iron. Line up.",
+                "tarn": "Iron is all you'll have. Form ranks."
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1951,7 +2607,15 @@
           "choices": [
             {
               "stance": "Sly",
-              "label": "Pay {price} crowns and march.",
+              "label": {
+                "brevon": "Here's your {price} crowns. Let us by.",
+                "vespra": "Please accept {price} crowns, and permit us to pass.",
+                "skar": "{price}. Move.",
+                "qadir": "Here are {price} crowns. Let us go in peace.",
+                "naryn": "{price}. Now clear my path.",
+                "brinemere": "{price}, and I want a clear road for it.",
+                "tarn": "Take the {price} crowns and let us pass."
+              },
               "action": "resolve_peace",
               "useParleyPrice": true
             }
@@ -1968,26 +2632,58 @@
       "nodes": {
         "open": {
           "mood": "cold",
-          "text": "Living tread on old stones. Turn your banners back from the barrow-road, or join the watch.",
+          "text": "Living tread on old stones. Turn your banners back from the barrow road, or join the watch.",
           "interject": {
             "who": "Sergeant",
-            "text": "The dead don't tire and they don't take silver, captain. Only turning back or steel."
+            "text": {
+              "brevon": "Begging your pardon, the dead don't tire and don't take silver. It's turn back or steel.",
+              "vespra": "Captain, the dead neither weary nor accept payment. We must withdraw or fight.",
+              "skar": "Dead. Don't tire. Don't take coin.",
+              "qadir": "Captain, the dead do not rest, and silver means nothing to them.",
+              "naryn": "No paying these ones. Turn or fight.",
+              "brinemere": "No price on these, Captain. Turn round or fight.",
+              "tarn": "Captain, the dead take no coin. We turn back, or we fight them."
+            }
           },
           "choices": [
             {
               "stance": "Honourable",
-              "label": "We disturb no graves today. We'll take another road.",
+              "label": {
+                "brevon": "We disturb no graves today. We'll take another road.",
+                "vespra": "We intend no disturbance, and will take another route.",
+                "skar": "No graves. We go round.",
+                "qadir": "We would not trouble your rest. We will go another way.",
+                "naryn": "We'll leave your ground be. Another road.",
+                "brinemere": "No profit in graves. We'll go round.",
+                "tarn": "We will not disturb your rest. We go another way."
+              },
               "next": "undead_turn"
             },
             {
               "stance": "Honourable",
-              "label": "We stood outnumbered before and never broke. Let us pass in silence.",
+              "label": {
+                "brevon": "We've stood outnumbered and never broke. Let us pass in silence.",
+                "vespra": "My company has held against superior numbers. Permit us to pass quietly.",
+                "skar": "We don't break. Let us by.",
+                "qadir": "We have stood against many and held. Let us pass without a word.",
+                "naryn": "My herd's never bolted. Let us by, quietly.",
+                "brinemere": "We've faced worse odds. Let us through, softly.",
+                "tarn": "We have held when outnumbered. By the Grey Light, let us pass."
+              },
               "next": "undead_turn",
               "requiresTrait": "Steadfast"
             },
             {
               "stance": "Bold",
-              "label": "We march where we please. Draw steel!",
+              "label": {
+                "brevon": "We march where we please. Draw!",
+                "vespra": "We shall proceed as we intend. Draw.",
+                "skar": "We go where we want.",
+                "qadir": "Forgive us, but we must pass. Draw.",
+                "naryn": "We ride where we like!",
+                "brinemere": "Right of way's ours. Draw.",
+                "tarn": "We march under God. Draw!"
+              },
               "action": "back_to_encounter"
             }
           ]
@@ -1998,7 +2694,15 @@
           "choices": [
             {
               "stance": "Honourable",
-              "label": "Pull the column back.",
+              "label": {
+                "brevon": "Pull the column back.",
+                "vespra": "Withdraw the column.",
+                "skar": "Pull back.",
+                "qadir": "We will turn back.",
+                "naryn": "Turn the horses.",
+                "brinemere": "Back we go.",
+                "tarn": "We withdraw. Rest in peace."
+              },
               "action": "resolve_peace"
             }
           ]
@@ -2013,31 +2717,63 @@
       "nodes": {
         "open": {
           "mood": "hostile",
-          "text": "The wild host blocks the track ahead, watching your banners with hungry eyes.",
+          "text": "The wild things are across the track ahead, sir, watching our banners with hungry eyes.",
           "interject": {
             "who": "Sergeant",
-            "text": "No bargaining with beasts, captain. We can toss bait and slip around them, or form up and fight."
+            "text": {
+              "brevon": "Begging your pardon, no bargaining with beasts. We toss bait and go round, or form up and fight.",
+              "vespra": "Captain, negotiation is impossible. We may bait them and pass, or engage.",
+              "skar": "No talking to beasts. Bait or fight.",
+              "qadir": "Captain, beasts hear no words. Bait, or battle.",
+              "naryn": "Can't talk to them. Feed them or fight them.",
+              "brinemere": "Can't haggle with that, Captain. Bait or blades.",
+              "tarn": "Captain, there is no speaking with beasts. Bait, or fight."
+            }
           },
           "choices": [
             {
               "stance": "Sly",
-              "label": "Drop bait and lead the column wide around them.",
+              "label": {
+                "brevon": "Drop bait and lead the column wide round them.",
+                "vespra": "Deploy bait, and take the column around.",
+                "skar": "Bait, and go wide.",
+                "qadir": "Set out meat, and lead our people round.",
+                "naryn": "Drop meat. Ride wide.",
+                "brinemere": "Bait them. It's cheaper.",
+                "tarn": "Leave them meat, and go round."
+              },
               "next": "beast_slip"
             },
             {
               "stance": "Bold",
-              "label": "Stand fast and drive them off with steel.",
+              "label": {
+                "brevon": "Stand fast and drive them off with steel.",
+                "vespra": "Hold the line, and repel them.",
+                "skar": "Stand. Kill them.",
+                "qadir": "Stand together, and drive them away.",
+                "naryn": "Hold, and ride them down.",
+                "brinemere": "Stand and drive them off.",
+                "tarn": "Stand firm, and drive them out."
+              },
               "action": "back_to_encounter"
             }
           ]
         },
         "beast_slip": {
           "mood": "even",
-          "text": "They turn toward the scent in the brush, leaving the main track clear for now.",
+          "text": "They've gone after the scent in the brush, sir. Road's clear for now.",
           "choices": [
             {
               "stance": "Sly",
-              "label": "Slip past quietly.",
+              "label": {
+                "brevon": "Slip past, quietly.",
+                "vespra": "Proceed, quietly.",
+                "skar": "Quiet. Move.",
+                "qadir": "Softly, everyone. Now.",
+                "naryn": "Walk the horses past.",
+                "brinemere": "Tiptoe, lads.",
+                "tarn": "Pass quietly."
+              },
               "action": "resolve_peace"
             }
           ]
