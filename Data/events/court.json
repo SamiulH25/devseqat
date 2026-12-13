@@ -1,76 +1,757 @@
 {
-  // Lords: favours, plots, feuds and gifts. They come when you reach a place, when you linger, or with the week's letters.
   "events": [
     {
-      "id": "lord_calls_favour", "moments": ["castle", "week", "camp"], "cast": { "lord": { "where": ["you_owe", "free", "!enemy"] } }, "cooldown": 12, "weight": 3, "scene": "court",
+      "id": "lord_calls_favour",
+      "moments": [
+        "castle",
+        "week",
+        "camp"
+      ],
+      "cast": {
+        "lord": {
+          "where": [
+            "you_owe",
+            "free",
+            "!enemy"
+          ]
+        }
+      },
+      "cooldown": 12,
+      "weight": 3,
+      "scene": "court",
       "title": "{lord} Remembers",
-      "text": "A rider in {lord}'s colours finds you at the evening meal. He will not sit. His lord did you a kindness, he says, and has a use for one in return: two hundred crowns, before the week is out.",
+      "text": {
+        "brevon": "Begging your pardon, sir, I'll not sit. My lord did you a kindness, and would have two hundred crowns in return, before the week's out.",
+        "vespra": "Captain, I shall remain standing. His lordship rendered you a service and now requires two hundred crowns within the week.",
+        "skar": "Won't sit. My lord helped you. Two hundred. This week.",
+        "qadir": "Peace, Captain. I cannot sit. My lord once helped you, and now asks two hundred crowns before the week ends.",
+        "naryn": "Stayed in the saddle, more or less. My lord did you a turn. Two hundred, this week.",
+        "brinemere": "Captain! My lord's calling in his favour. Two hundred crowns, payable this week.",
+        "tarn": "Grey Light, Captain. My lord did you a kindness, and asks two hundred crowns within the week."
+      },
       "choices": [
-        { "label": "Pay him and be done with it", "cost": ["gold:200"], "outcome": { "text": "The rider counts it, bows, and takes a heel of your bread for the road.", "do": ["favour:1", "opinion:2"] } },
-        { "label": "Offer to run an errand instead", "outcome": { "text": "The rider nods and hands you a sealed errand.", "do": ["quest"] } },
-        { "label": "Send him home with nothing", "outcome": { "text": "He writes that down as well.", "do": ["opinion:-10"] } }
-      ]
+        {
+          "label": "Pay him",
+          "cost": [
+            "gold:200"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. I'll take a bit of bread for the road, if I may.",
+              "vespra": "Received, Captain. Might I trouble you for bread?",
+              "skar": "Good. Taking some bread.",
+              "qadir": "My thanks. A little bread for the way, if you please.",
+              "naryn": "Done. I'll grab a loaf and go.",
+              "brinemere": "All here. And I'll help myself to the bread, gratis.",
+              "tarn": "It is well. Some bread, for the road?"
+            },
+            "do": [
+              "favour:1",
+              "opinion:2"
+            ]
+          },
+          "say": {
+            "brevon": "Here's his two hundred. We're square.",
+            "vespra": "Here is the sum. I consider the matter closed.",
+            "skar": "Two hundred. Done.",
+            "qadir": "Here it is, with thanks to your lord.",
+            "naryn": "Two hundred. Tell him we're even.",
+            "brinemere": "Two hundred, counted. Get me a receipt.",
+            "tarn": "Here is what he asks. It is settled."
+          }
+        },
+        {
+          "label": "Run an errand instead",
+          "outcome": {
+            "text": {
+              "brevon": "He thought you might, sir. It's sealed.",
+              "vespra": "Very well. You will find the particulars herein.",
+              "skar": "Here.",
+              "qadir": "He will accept it. The errand is sealed within.",
+              "naryn": "Here's the errand. Ride well.",
+              "brinemere": "He packed one just in case.",
+              "tarn": "So be it. Here is the sealed task."
+            },
+            "do": [
+              "quest"
+            ]
+          },
+          "say": {
+            "brevon": "I can't pay. Give me something to do for him.",
+            "vespra": "I propose to discharge the debt by service.",
+            "skar": "No coin. Give me a job.",
+            "qadir": "I would repay him with a service instead, if he permits.",
+            "naryn": "No silver. I'll ride for him.",
+            "brinemere": "I'll pay in labour. What's he need?",
+            "tarn": "Let me serve him instead of paying."
+          }
+        },
+        {
+          "label": "Send him away",
+          "outcome": {
+            "text": {
+              "brevon": "I'll write that down with the rest, sir.",
+              "vespra": "It shall be recorded, Captain.",
+              "skar": "He'll remember.",
+              "qadir": "I will tell him. He will not forget it.",
+              "naryn": "He'll hear it by nightfall.",
+              "brinemere": "Noted. With interest.",
+              "tarn": "I will tell him truly."
+            },
+            "do": [
+              "opinion:-10"
+            ]
+          },
+          "say": {
+            "brevon": "Tell him he gets nothing.",
+            "vespra": "I shall not be paying. Convey that.",
+            "skar": "Nothing. Tell him.",
+            "qadir": "I am sorry. I have nothing for him.",
+            "naryn": "He gets dust. Ride back.",
+            "brinemere": "No. Tell him the debt's gone bad.",
+            "tarn": "I cannot. Tell him so."
+          }
+        }
+      ],
+      "voice": "lord",
+      "who": "{lord}'s rider"
     },
     {
-      "id": "lord_pays_favour", "moments": ["camp", "week"], "cast": { "lord": { "where": ["owes_you", "free", "!enemy"] } }, "cooldown": 40, "scene": "camp",
+      "id": "lord_pays_favour",
+      "moments": [
+        "camp",
+        "week"
+      ],
+      "cast": {
+        "lord": {
+          "where": [
+            "owes_you",
+            "free",
+            "!enemy"
+          ]
+        }
+      },
+      "cooldown": 40,
+      "scene": "camp",
       "title": "A Cart from {lord}",
-      "text": "Two carts come up the track under {lord}'s banner. The carter says his lord dislikes being in anyone's debt and would like to know if this makes it even.",
+      "text": {
+        "brevon": "Two carts from my lord, sir. He don't care to owe anybody. Does this make you even?",
+        "vespra": "Captain, his lordship dislikes being indebted. Will these two wagons settle the account?",
+        "skar": "Two carts. He hates owing. We even?",
+        "qadir": "Peace, Captain. My lord sends these, for he would not be in debt. Is it settled between you?",
+        "naryn": "Two wagons, Captain. My lord can't stand owing. Square?",
+        "brinemere": "Captain! Two carts, paid in full. My lord wants his receipt. Even?",
+        "tarn": "Grey Light, Captain. My lord would owe no one. Does this settle it?"
+      },
       "choices": [
-        { "label": "Take the carts and call it even", "outcome": { "text": "Flour, salt pork and a purse tucked into the oats.", "do": ["favour:-1", "food:8", "gold:120"] } },
-        { "label": "Send them back; you would rather be owed", "outcome": { "text": "The carter laughs. His lord bet you would say that.", "do": ["opinion:4"] } }
-      ]
+        {
+          "label": "Take them",
+          "outcome": {
+            "text": {
+              "brevon": "Flour, salt pork, and look in the oats, sir.",
+              "vespra": "Provisions, and a purse among the oats.",
+              "skar": "Food. Purse in the oats.",
+              "qadir": "Flour and meat, Captain, and a purse hidden in the oats.",
+              "naryn": "Grub, and coin in the oats.",
+              "brinemere": "Flour, pork, and a little surprise in the oats.",
+              "tarn": "Flour and pork, and a purse among the oats."
+            },
+            "do": [
+              "favour:-1",
+              "food:8",
+              "gold:120"
+            ]
+          },
+          "say": {
+            "brevon": "We're even. Unload them.",
+            "vespra": "I accept, and consider the matter settled.",
+            "skar": "Even. Unload.",
+            "qadir": "We are even, and I thank him.",
+            "naryn": "Even. Get it off.",
+            "brinemere": "Done deal. Let's see what's in the oats.",
+            "tarn": "It is settled. Give him my thanks."
+          }
+        },
+        {
+          "label": "Send them back",
+          "outcome": {
+            "text": {
+              "brevon": "Ha! He bet me you'd say that.",
+              "vespra": "His lordship predicted precisely that answer.",
+              "skar": "He said you would.",
+              "qadir": "He knows you well, Captain. He said as much.",
+              "naryn": "Ha! He had a wager on it.",
+              "brinemere": "He bet on it. There goes my copper.",
+              "tarn": "He foresaw it."
+            },
+            "do": [
+              "opinion:4"
+            ]
+          },
+          "say": {
+            "brevon": "Take them home. I'd rather he owed me.",
+            "vespra": "I prefer that the obligation remain.",
+            "skar": "No. He still owes.",
+            "qadir": "Take them back, friend. Let the debt stand a while.",
+            "naryn": "Turn round. I'll keep the favour.",
+            "brinemere": "Keep your carts. A lord in debt is worth more.",
+            "tarn": "Return them. The debt may stand."
+          }
+        }
+      ],
+      "voice": "lord",
+      "who": "{lord}'s carter"
     },
     {
-      "id": "lord_favour", "moments": ["castle", "town", "week"], "cast": { "lord": { "where": ["friend", "free", "!enemy"] } }, "cooldown": 45, "scene": "court",
+      "id": "lord_favour",
+      "moments": [
+        "castle",
+        "town",
+        "week"
+      ],
+      "cast": {
+        "lord": {
+          "where": [
+            "friend",
+            "free",
+            "!enemy"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "court",
       "title": "{lord} Asks a Favour",
-      "text": "{lord} sends a rider to your camp asking your company to take an errand for him, and promises to repay the favour.",
+      "text": {
+        "brevon": "My lord asks would your company take an errand for him, sir. He'll repay it.",
+        "vespra": "Captain, his lordship requests your company's assistance, and undertakes to reciprocate.",
+        "skar": "My lord has a job. He'll owe you.",
+        "qadir": "Peace, Captain. My lord asks a service of you, and will remember it.",
+        "naryn": "My lord needs riders, Captain. He'll owe you one.",
+        "brinemere": "Captain, my lord has work, paid in favours. Interested?",
+        "tarn": "Captain, my lord asks your help, and will repay it."
+      },
       "choices": [
-        { "label": "Accept the errand", "outcome": { "text": "The rider hands you the details.", "do": ["quest"] } },
-        { "label": "Send your regrets", "outcome": { "text": "He has his answer.", "do": ["opinion:-6"] } }
-      ]
+        {
+          "label": "Accept",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. Here's the whole of it.",
+              "vespra": "Most obliged. These are the details.",
+              "skar": "Listen.",
+              "qadir": "He will be grateful. This is what he asks.",
+              "naryn": "Good. Here it is.",
+              "brinemere": "Lovely. Here's the small print.",
+              "tarn": "God reward you. Hear it."
+            },
+            "do": [
+              "quest"
+            ]
+          },
+          "say": {
+            "brevon": "Tell him yes. What's the errand?",
+            "vespra": "I accept. Pray give me the particulars.",
+            "skar": "Yes. What is it.",
+            "qadir": "I will gladly help. Tell me what he needs.",
+            "naryn": "We'll ride it. Speak.",
+            "brinemere": "Sure. A favour from a lord is worth something. What's the job?",
+            "tarn": "I will do it. Tell me the task."
+          }
+        },
+        {
+          "label": "Decline",
+          "outcome": {
+            "text": {
+              "brevon": "He has his answer, then, sir.",
+              "vespra": "I shall convey it.",
+              "skar": "Right.",
+              "qadir": "I will tell him gently.",
+              "naryn": "I'll tell him.",
+              "brinemere": "Pity. He pays well, in favours.",
+              "tarn": "As you say."
+            },
+            "do": [
+              "opinion:-6"
+            ]
+          },
+          "say": {
+            "brevon": "Give him my regrets.",
+            "vespra": "Please convey my regrets.",
+            "skar": "No.",
+            "qadir": "Forgive me. Tell him I cannot.",
+            "naryn": "Not this time. Ride back and say so.",
+            "brinemere": "Regrets. Nothing in it for me.",
+            "tarn": "I cannot. Give him my respects."
+          }
+        }
+      ],
+      "voice": "lord",
+      "who": "{lord}'s rider"
     },
     {
-      "id": "lord_plot", "moments": ["castle", "week"], "when": ["fealty"], "cast": { "lord": { "where": ["realm", "hates_liege", "free"] } }, "cooldown": 90, "heavy": true, "scene": "court",
+      "id": "lord_plot",
+      "moments": [
+        "castle",
+        "week"
+      ],
+      "when": [
+        "fealty"
+      ],
+      "cast": {
+        "lord": {
+          "where": [
+            "realm",
+            "hates_liege",
+            "free"
+          ]
+        }
+      },
+      "cooldown": 90,
+      "heavy": true,
+      "scene": "court",
       "title": "A Word in Private",
-      "text": "{lord} takes you aside after dinner. He thinks {liege} is a fool who will lose the realm, and he would like to know whose side you would be on, if it came to it.",
+      "text": {
+        "brevon": "A word, Captain, if you please. {liege} is a fool who will lose us the realm. If it came to it, whose side would you be on?",
+        "vespra": "Captain, a private word. I consider {liege} unfit to govern. Should matters come to a head, where would you stand?",
+        "skar": "Come here. {liege}'s a fool. Losing us everything. If it comes to it, whose side are you?",
+        "qadir": "Walk a little with me, Captain. I fear {liege} will lose us the realm. If the day comes, where will you stand?",
+        "naryn": "A quiet word. {liege} will ride this realm off a cliff. When it happens, who do you ride with?",
+        "brinemere": "Captain, between us. {liege} is bad for business. If it comes to it, whose side pays you?",
+        "tarn": "Captain, {liege} will be the ruin of us. If it comes to that, whom will you follow?"
+      },
       "choices": [
-        { "label": "Warn {liege}", "outcome": { "text": "Your liege thanks you. {lord} will find out who told.", "do": ["opinion_liege:12", "opinion:-20"] } },
-        { "label": "Say you heard nothing", "outcome": { "text": "{lord} smiles. You have done him a favour, and he knows it.", "do": ["opinion:8"] } },
-        { "label": "Draw him out further", "check": { "skill": "Charm", "against": 45 }, "hint": "He is not as drunk as he is pretending to be.",
-          "pass": { "text": "He names names. You know now which lords are with him, and so will {liege}.", "do": ["opinion_liege:18", "opinion_realm:-2", "opinion:-20"] },
-          "fail": { "text": "He catches himself, and goes cold. You have made an enemy, and you have learned nothing.", "do": ["opinion:-15"] } }
-      ]
+        {
+          "label": "Warn {liege}",
+          "outcome": {
+            "text": {
+              "brevon": "Then you are a fool too, Captain, and I will know who told.",
+              "vespra": "That is most regrettable, Captain. I shall remember it.",
+              "skar": "You'll pay for that.",
+              "qadir": "You have chosen. I will not forget it.",
+              "naryn": "I'll remember your banner.",
+              "brinemere": "Expensive choice, Captain.",
+              "tarn": "God judge between us, then."
+            },
+            "do": [
+              "opinion_liege:12",
+              "opinion:-20"
+            ]
+          },
+          "say": {
+            "brevon": "I'll not hear it. My liege will.",
+            "vespra": "I am bound to report this conversation.",
+            "skar": "I'm telling the king.",
+            "qadir": "I am sorry. I cannot keep this from my liege.",
+            "naryn": "I ride for my liege. I'll tell it.",
+            "brinemere": "I'm selling this one upstairs.",
+            "tarn": "I swore an oath. I must tell my liege."
+          }
+        },
+        {
+          "label": "Say you heard nothing",
+          "outcome": {
+            "text": {
+              "brevon": "You are a good friend, Captain. I'll remember it.",
+              "vespra": "I am obliged to you. It will not be forgotten.",
+              "skar": "Good. I owe you.",
+              "qadir": "You are wise. I am in your debt.",
+              "naryn": "Good man. I'll owe you one.",
+              "brinemere": "Clever. That's a favour in the bank.",
+              "tarn": "I thank you for your silence."
+            },
+            "do": [
+              "opinion:8"
+            ]
+          },
+          "say": {
+            "brevon": "I didn't hear a word.",
+            "vespra": "I have heard nothing.",
+            "skar": "Heard nothing.",
+            "qadir": "My ears are full of wine, my lord. I heard nothing.",
+            "naryn": "Wind took it. Heard nothing.",
+            "brinemere": "Heard what? I don't listen for free.",
+            "tarn": "I heard nothing, and will say nothing."
+          }
+        },
+        {
+          "label": "Draw him out",
+          "check": {
+            "skill": "Charm",
+            "against": 45
+          },
+          "hint": "He is not as drunk as he pretends.",
+          "pass": {
+            "text": {
+              "brevon": "More than you'd think. Let me give you the names, and you'll see.",
+              "vespra": "Several. I shall name them for you.",
+              "skar": "Plenty. Listen.",
+              "qadir": "More than you suppose. I will tell you.",
+              "naryn": "Half the herd. Listen.",
+              "brinemere": "Oh, a fine list. Here.",
+              "tarn": "Many. I will name them."
+            },
+            "do": [
+              "opinion_liege:18",
+              "opinion_realm:-2",
+              "opinion:-20"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "...You're asking a lot of questions, Captain. I think we are done.",
+              "vespra": "You are remarkably curious. I see your purpose.",
+              "skar": "You're fishing. Get away from me.",
+              "qadir": "Ah. You seek to snare me. Go.",
+              "naryn": "You're sniffing. We're done.",
+              "brinemere": "You're collecting, aren't you? Get out.",
+              "tarn": "You mean to betray me. Go."
+            },
+            "do": [
+              "opinion:-15"
+            ]
+          },
+          "say": {
+            "brevon": "A fool, is he? Who else thinks so?",
+            "vespra": "You are not alone, surely. Who shares your view?",
+            "skar": "Who else is with you.",
+            "qadir": "Tell me, my lord, who else has said as much?",
+            "naryn": "Who else is riding with you?",
+            "brinemere": "And who else is buying this?",
+            "tarn": "Who else is of your mind?"
+          }
+        }
+      ],
+      "voice": "lord",
+      "who": "{lord}"
     },
     {
-      "id": "lord_gift", "moments": ["castle", "town", "victory"], "when": ["renown>=60"], "cast": { "lord": { "where": ["near", "realm", "opinion>=10", "free"] } }, "cooldown": 60, "scene": "court",
+      "id": "lord_gift",
+      "moments": [
+        "castle",
+        "town",
+        "victory"
+      ],
+      "when": [
+        "renown>=60"
+      ],
+      "cast": {
+        "lord": {
+          "where": [
+            "near",
+            "realm",
+            "opinion>=10",
+            "free"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "court",
       "title": "A Gift from {lord}",
-      "text": "{lord} has sent a groom with a horse, a good one, and a note in his own hand saying he hopes you will ride beside him in the next campaign.",
+      "text": {
+        "brevon": "My lord sends you this horse, sir, and hopes you'll ride beside him next campaign.",
+        "vespra": "Captain, his lordship presents this mount, with the hope of your company in the next campaign.",
+        "skar": "Horse. From my lord. Wants you next war.",
+        "qadir": "Peace, Captain. My lord sends a good horse, and hopes you will ride at his side.",
+        "naryn": "A fine horse, Captain. My lord wants you riding with him.",
+        "brinemere": "Captain! A free horse from my lord. Well, free-ish.",
+        "tarn": "Grey Light, Captain. My lord gives you this horse, and hopes to have you beside him."
+      },
       "choices": [
-        { "label": "Accept it", "outcome": { "text": "A fine animal. Now you owe him.", "do": ["horses:1", "opinion:5"] } },
-        { "label": "Send it back with thanks", "outcome": { "text": "Your hands stay free, and he understands why.", "do": ["renown:1"] } }
-      ]
+        {
+          "label": "Accept it",
+          "outcome": {
+            "text": {
+              "brevon": "He'll be glad, sir. He'll expect you, mind.",
+              "vespra": "He will be pleased, and will anticipate your service.",
+              "skar": "He'll want you.",
+              "qadir": "He will rejoice, and look for you.",
+              "naryn": "He'll save you a place.",
+              "brinemere": "He'll send the bill in due course.",
+              "tarn": "He will look for you."
+            },
+            "do": [
+              "horses:1",
+              "opinion:5"
+            ]
+          },
+          "say": {
+            "brevon": "It's a fine animal. Thank him.",
+            "vespra": "Please convey my gratitude.",
+            "skar": "Good horse. I'll take it.",
+            "qadir": "She is beautiful. Tell him I thank him.",
+            "naryn": "Fine legs. Tell him yes.",
+            "brinemere": "Nice. I know what it'll cost me.",
+            "tarn": "Thank him. I will not forget."
+          }
+        },
+        {
+          "label": "Send it back",
+          "outcome": {
+            "text": {
+              "brevon": "He'll understand why, sir.",
+              "vespra": "His lordship will comprehend your meaning.",
+              "skar": "He'll get it.",
+              "qadir": "He will understand, I think.",
+              "naryn": "He'll understand. Proud rider.",
+              "brinemere": "He'll know. Can't blame you.",
+              "tarn": "He will understand."
+            },
+            "do": [
+              "renown:1"
+            ]
+          },
+          "say": {
+            "brevon": "Take it back, with my thanks. I ride free.",
+            "vespra": "I must return it, with gratitude.",
+            "skar": "Take it back.",
+            "qadir": "Thank him kindly, but I cannot accept.",
+            "naryn": "My own horses will do. Take it back.",
+            "brinemere": "I don't take gifts with strings.",
+            "tarn": "I must return it. I am not bought."
+          }
+        }
+      ],
+      "voice": "lord",
+      "who": "{lord}'s groom"
     },
     {
-      "id": "lord_insult", "moments": ["castle", "town"], "cast": { "lord": { "where": ["near", "cold", "free"] } }, "cooldown": 60, "scene": "court",
-      "title": "{lord} Laughs at Your Company",
-      "text": "In front of half the hall, {lord} asks loudly which ditch you found your men in.",
+      "id": "lord_insult",
+      "moments": [
+        "castle",
+        "town"
+      ],
+      "cast": {
+        "lord": {
+          "where": [
+            "near",
+            "cold",
+            "free"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "court",
+      "title": "{lord} Laughs at You",
+      "text": {
+        "brevon": "Tell me, Captain, which ditch did you find your men in?",
+        "vespra": "Do enlighten the hall, Captain: from which ditch were your soldiers recovered?",
+        "skar": "Oi. What ditch did you pull that lot out of?",
+        "qadir": "I am curious, Captain. In which ditch did you come across these men?",
+        "naryn": "Which muck heap did you round that herd up from?",
+        "brinemere": "Captain! Your men. Which ditch, and what did you pay?",
+        "tarn": "Tell us, Captain, from what ditch did your men crawl?"
+      },
       "choices": [
-        { "label": "Laugh it off", "outcome": { "text": "The hall laughs with you. {lord} laughs a little less.", "do": ["renown:1"] } },
-        { "label": "Answer him in kind", "check": { "skill": "Charm", "against": 40 }, "hint": "Wit is a blade too, and a duller one than you think.",
-          "pass": { "text": "Your answer gets a bigger laugh than his question did. He leaves early.", "do": ["renown:4", "opinion:-5"] },
-          "fail": { "text": "It comes out wrong. He laughs at that as well.", "do": ["renown:-2"] } },
-        { "label": "Challenge him", "outcome": { "text": "He refuses to fight a sellsword. The hall decides you won.", "do": ["renown:3", "opinion:-12"] } }
-      ]
+        {
+          "label": "Laugh it off",
+          "outcome": {
+            "text": {
+              "brevon": "Ha. Well. Yes.",
+              "vespra": "I am glad you enjoyed it.",
+              "skar": "Hm.",
+              "qadir": "You take it well, Captain.",
+              "naryn": "Huh. Thought you'd bite.",
+              "brinemere": "You're no fun.",
+              "tarn": "You bear it well."
+            },
+            "do": [
+              "renown:1"
+            ]
+          },
+          "say": {
+            "brevon": "A good one, my lord. Deep ditch, too.",
+            "vespra": "Very droll, my lord.",
+            "skar": "Good one.",
+            "qadir": "You have a lively wit, my lord.",
+            "naryn": "Deep ditch. Good grass in it.",
+            "brinemere": "Cheap ditch. Great value.",
+            "tarn": "Ha. A fine jest."
+          }
+        },
+        {
+          "label": "Answer him in kind",
+          "check": {
+            "skill": "Charm",
+            "against": 40
+          },
+          "hint": "Wit is a blade too.",
+          "pass": {
+            "text": {
+              "brevon": "...I find I have business elsewhere.",
+              "vespra": "If you will excuse me.",
+              "skar": "Tch.",
+              "qadir": "You have a sharp tongue. Good night.",
+              "naryn": "Hah. Damn you. I'm going.",
+              "brinemere": "Well. That cost me. Excuse me.",
+              "tarn": "I will take my leave."
+            },
+            "do": [
+              "renown:4",
+              "opinion:-5"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "What? Is that the whole of it? Oh, dear.",
+              "vespra": "I beg your pardon? How very peculiar.",
+              "skar": "That's it? Ha!",
+              "qadir": "I did not quite follow you, Captain.",
+              "naryn": "That didn't get out of the gate.",
+              "brinemere": "Ha! You paid for that one?",
+              "tarn": "Was that meant to wound?"
+            },
+            "do": [
+              "renown:-2"
+            ]
+          },
+          "say": {
+            "brevon": "The one next to where your courage is buried, my lord.",
+            "vespra": "The very one in which your lordship's manners were lost.",
+            "skar": "Same one you left your guts in.",
+            "qadir": "The ditch beside which your generosity lies, my lord.",
+            "naryn": "The one you fell off your horse into.",
+            "brinemere": "The one where you dropped your last campaign.",
+            "tarn": "The one your honour sleeps in."
+          }
+        },
+        {
+          "label": "Challenge him",
+          "outcome": {
+            "text": {
+              "brevon": "Fight a sellsword? Certainly not.",
+              "vespra": "I do not duel with hired men.",
+              "skar": "I don't fight hirelings.",
+              "qadir": "It would not be fitting.",
+              "naryn": "I don't cross blades with drifters.",
+              "brinemere": "Fight for free? Don't be absurd.",
+              "tarn": "I will not. It is beneath me."
+            },
+            "do": [
+              "renown:3",
+              "opinion:-12"
+            ]
+          },
+          "say": {
+            "brevon": "Say it again with a sword in your hand.",
+            "vespra": "I require satisfaction.",
+            "skar": "Fight me.",
+            "qadir": "My lord, I must ask you to answer for that.",
+            "naryn": "Draw, then. Or ride off.",
+            "brinemere": "Let's settle it outside.",
+            "tarn": "Meet me, and answer for it."
+          }
+        }
+      ],
+      "voice": "lord",
+      "who": "{lord}"
     },
     {
-      "id": "liege_summons_feast", "moments": ["week"], "when": ["fealty", "!at_war"], "cooldown": 90, "scene": "court",
+      "id": "liege_summons_feast",
+      "moments": [
+        "week"
+      ],
+      "when": [
+        "fealty",
+        "!at_war"
+      ],
+      "cooldown": 90,
+      "scene": "court",
       "title": "A Feast at Court",
-      "text": "{liege} is holding a feast for the lords of the {realm}. Your name is on the list, a long way down, but it is there.",
+      "text": {
+        "brevon": "There's a feast at court, sir. Your name's on the list. Right down the bottom, but it's there.",
+        "vespra": "Captain, you are invited to court. Your name appears on the list, albeit near the end.",
+        "skar": "Feast at court. You're on the list. Bottom.",
+        "qadir": "Captain, {liege} holds a feast. Your name is there, though low.",
+        "naryn": "Feast at the {realm}'s court, Captain. You're listed, tail end.",
+        "brinemere": "Captain, free dinner at court. You're last on the list, but free.",
+        "tarn": "Captain, {liege} holds a feast, and you are named, if far down."
+      },
       "choices": [
-        { "label": "Go, and bring a gift", "cost": ["gold:120"], "outcome": { "text": "Your gift is the talk of the second table. That is good enough.", "do": ["opinion_liege:8", "opinion_realm:3"] } },
-        { "label": "Go empty-handed", "outcome": { "text": "You are fed, and then forgotten.", "do": ["opinion_realm:1"] } },
-        { "label": "Stay with the company", "outcome": { "text": "Your absence is noticed.", "do": ["opinion_liege:-3", "cohesion:1"] } }
-      ]
+        {
+          "label": "Go with a gift",
+          "cost": [
+            "gold:120"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "They're talking of it at the second table, sir. That'll do.",
+              "vespra": "Your gift was much discussed at the second table.",
+              "skar": "Second table liked it.",
+              "qadir": "It was praised, Captain, if not at the high table.",
+              "naryn": "Second table's buzzing.",
+              "brinemere": "Second table loved it. Returns pending.",
+              "tarn": "It was well received, at the lower tables."
+            },
+            "do": [
+              "opinion_liege:8",
+              "opinion_realm:3"
+            ]
+          },
+          "say": {
+            "brevon": "Get my good cloak. And something to give him.",
+            "vespra": "I shall attend, with a suitable gift.",
+            "skar": "I'll go. With a present.",
+            "qadir": "I will go, and not with empty hands.",
+            "naryn": "Saddle up. Pack a gift.",
+            "brinemere": "I'll go. A gift's an investment.",
+            "tarn": "I will go, and bring an offering."
+          }
+        },
+        {
+          "label": "Go empty-handed",
+          "outcome": {
+            "text": {
+              "brevon": "Fed you, at least, sir.",
+              "vespra": "You were fed, Captain.",
+              "skar": "They forgot you.",
+              "qadir": "You ate well, Captain, and were not noticed.",
+              "naryn": "Full belly. No one saw you.",
+              "brinemere": "Fed and forgotten. Still ahead.",
+              "tarn": "You were fed, and forgotten."
+            },
+            "do": [
+              "opinion_realm:1"
+            ]
+          },
+          "say": {
+            "brevon": "I'll go. They can have my company.",
+            "vespra": "My presence will suffice.",
+            "skar": "I'll go. No present.",
+            "qadir": "I will go as I am.",
+            "naryn": "I'll go. Saddle's empty.",
+            "brinemere": "Free dinner, free guest.",
+            "tarn": "I will go, and bring only myself."
+          }
+        },
+        {
+          "label": "Stay with the company",
+          "outcome": {
+            "text": {
+              "brevon": "They'll notice, sir.",
+              "vespra": "Your absence will be remarked.",
+              "skar": "They'll notice.",
+              "qadir": "It will be noted, I think.",
+              "naryn": "Someone'll count the empty saddle.",
+              "brinemere": "That goes on the account.",
+              "tarn": "It will be marked."
+            },
+            "do": [
+              "opinion_liege:-3",
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Send my regrets. I'm needed here.",
+            "vespra": "Convey my apologies.",
+            "skar": "Not going.",
+            "qadir": "I will remain with my people.",
+            "naryn": "I'm not leaving the herd.",
+            "brinemere": "Can't afford the time.",
+            "tarn": "My place is with my men."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your sergeant"
     }
   ]
 }

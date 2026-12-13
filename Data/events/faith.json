@@ -1,61 +1,509 @@
 {
-  // Faith, Craft and Omen (docs/LORE.md 3): what the men see when the old craft is worked in your camp, and who comes to pray.
   "events": [
     {
-      "id": "omen_crows", "moments": ["camp", "road"], "when": ["omen>=12"], "cooldown": 14, "scene": "camp",
+      "id": "omen_crows",
+      "moments": [
+        "camp",
+        "road"
+      ],
+      "when": [
+        "omen>=12"
+      ],
+      "cooldown": 14,
+      "scene": "camp",
       "title": "Crows over the Camp",
-      "text": "Ever since the craft was worked in this camp, the crows have not left it. The men make the sign of the Grey Light and mutter.",
+      "text": {
+        "brevon": "Sir, ever since that craft was worked here, the crows won't leave. The lads are making the sign.",
+        "vespra": "Captain, the crows have not departed since the working. The men are unsettled.",
+        "skar": "Crows. Since the witching. Men don't like it.",
+        "qadir": "Captain, the crows stay since the craft was done, and the men whisper.",
+        "naryn": "Crows everywhere since that business, Captain. Men are spooked.",
+        "brinemere": "Captain, crows. Ever since the witchery. Men want something done, preferably cheap.",
+        "tarn": "Captain, since the craft was worked, the crows remain. The men are afraid."
+      },
       "choices": [
-        { "label": "Pay a priest to keep the watch-prayer", "cost": ["gold:60"], "outcome": { "text": "He prays through the night. In the morning the crows are gone.", "do": ["calm:6", "cohesion:1"] } },
-        { "label": "Tell them crows are crows", "outcome": { "text": "They do not believe you, but they say nothing.", "do": ["cohesion:-2", "calm:2"] } }
-      ]
+        {
+          "label": "Pay for a watch-prayer",
+          "cost": [
+            "gold:60"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Crows are gone this morning, sir.",
+              "vespra": "The birds have departed, Captain.",
+              "skar": "Gone.",
+              "qadir": "By morning they were gone, God be praised.",
+              "naryn": "Sky's clear.",
+              "brinemere": "Gone. Money well spent.",
+              "tarn": "The Grey Light answered."
+            },
+            "do": [
+              "calm:6",
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Find a priest. I'll pay him to pray all night.",
+            "vespra": "Engage a priest. The company will bear the cost.",
+            "skar": "Get a priest.",
+            "qadir": "Let a holy man watch through the night.",
+            "naryn": "Fetch a priest.",
+            "brinemere": "Hire a priest. Negotiate the rate.",
+            "tarn": "Bring a priest, and we will keep vigil."
+          }
+        },
+        {
+          "label": "Tell them they're crows",
+          "outcome": {
+            "text": {
+              "brevon": "If you say so, sir.",
+              "vespra": "Very good, Captain.",
+              "skar": "Sure.",
+              "qadir": "They do not believe you, Captain, but they are silent.",
+              "naryn": "Hmph.",
+              "brinemere": "Nobody's buying it.",
+              "tarn": "As you say."
+            },
+            "do": [
+              "cohesion:-2",
+              "calm:2"
+            ]
+          },
+          "say": {
+            "brevon": "They're birds. Crows go where there's food.",
+            "vespra": "They are merely birds.",
+            "skar": "They're crows.",
+            "qadir": "My friends, they are only birds.",
+            "naryn": "Crows eat. That's all.",
+            "brinemere": "They're free. So's their opinion.",
+            "tarn": "They are God's birds, no more."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "omen_fever", "moments": ["camp"], "when": ["omen>=12"], "cooldown": 20, "scene": "camp",
-      "title": "A Sickness in the Ranks",
-      "text": "Men are waking with fever and they blame the witchery. A few of them talk about leaving before the curse takes them all.",
+      "id": "omen_fever",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "omen>=12"
+      ],
+      "cooldown": 20,
+      "scene": "camp",
+      "title": "Sickness in the Ranks",
+      "text": {
+        "brevon": "Fever, sir, and they're blaming the witching. Some talk of leaving before it takes them all.",
+        "vespra": "Captain, several men have a fever which they attribute to sorcery. Desertion has been discussed.",
+        "skar": "Fever. They say curse. Some want to run.",
+        "qadir": "Captain, there is fever, and the men name it a curse. Some would flee.",
+        "naryn": "Fever, Captain. They say it's cursed. Some are eyeing the horses.",
+        "brinemere": "Captain, fever. They blame the spells and want out of their contracts.",
+        "tarn": "Captain, a fever, and they call it a curse. Some would leave."
+      },
       "choices": [
-        { "label": "Burn the charms and herbs in front of them", "outcome": { "text": "The smoke is foul and the men cheer it.", "do": ["calm:8", "renown:-2"] } },
-        { "label": "Let it run its course", "outcome": { "text": "It does.", "do": ["sick:5", "calm:3"] } }
-      ]
+        {
+          "label": "Burn the charms",
+          "outcome": {
+            "text": {
+              "brevon": "Stinks to heaven, sir, and they're cheering.",
+              "vespra": "The smoke is offensive and the men are delighted.",
+              "skar": "They're cheering.",
+              "qadir": "The smoke is bitter, and they rejoice.",
+              "naryn": "Hear them whoop.",
+              "brinemere": "Terrible smell. Great morale.",
+              "tarn": "God be thanked. They cheer."
+            },
+            "do": [
+              "calm:8",
+              "renown:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Pile up every charm and burn it where they can see.",
+            "vespra": "Burn the charms publicly.",
+            "skar": "Burn it all.",
+            "qadir": "Let them see the charms burn.",
+            "naryn": "Burn the lot. Let them watch.",
+            "brinemere": "A bonfire. Cheapest cure going.",
+            "tarn": "Burn them before all, and pray."
+          }
+        },
+        {
+          "label": "Let it run",
+          "outcome": {
+            "text": {
+              "brevon": "It does, sir. Slowly.",
+              "vespra": "In due course, it did.",
+              "skar": "It did.",
+              "qadir": "It passes, Captain, in its own time.",
+              "naryn": "It runs itself out.",
+              "brinemere": "It did. No refunds on the lost days.",
+              "tarn": "It passes."
+            },
+            "do": [
+              "sick:5",
+              "calm:3"
+            ]
+          },
+          "say": {
+            "brevon": "It's a fever. It'll pass.",
+            "vespra": "It will run its course.",
+            "skar": "Leave it.",
+            "qadir": "We will be patient, and tend them.",
+            "naryn": "Let it run.",
+            "brinemere": "Fever's free to leave.",
+            "tarn": "Let it pass, as God wills."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "The surgeon"
     },
     {
-      "id": "omen_village", "moments": ["village", "town"], "when": ["omen>=12", "!in:town"], "cooldown": 25, "scene": "village",
+      "id": "omen_village",
+      "moments": [
+        "village",
+        "town"
+      ],
+      "when": [
+        "omen>=12",
+        "!in:town"
+      ],
+      "cooldown": 25,
+      "scene": "village",
       "title": "The Village Shuts Its Doors",
-      "text": "Word of your company's craft has got here before you. The village has barred its gate, and the priest is ringing the bell.",
+      "text": {
+        "brevon": "No further, sir! Word's got here of what your company does. The gate stays barred.",
+        "vespra": "Halt, Captain. Reports of your practices have preceded you. The gate is closed.",
+        "skar": "Stop. Heard about your witching. Gate's shut.",
+        "qadir": "Come no closer, Captain. We have heard of your craft. Our gate is closed to you.",
+        "naryn": "Hold there, rider! We've heard of your sorcery.",
+        "brinemere": "Ah, no. Heard about your tricks. Closed. Very closed.",
+        "tarn": "In the name of the Grey Light, stay back. We know your craft."
+      },
       "choices": [
-        { "label": "Give alms to the church", "cost": ["gold:100"], "outcome": { "text": "The gate opens a crack, then the rest of the way.", "do": ["calm:10", "renown:1"] } },
-        { "label": "Ride on", "outcome": { "text": "Doors stay shut behind you all the way down the valley.", "do": ["calm:2", "renown:-1", "buff:shaken:3"] } }
-      ]
+        {
+          "label": "Give alms",
+          "cost": [
+            "gold:100"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "...Well. Open it a crack, lads. Then the rest.",
+              "vespra": "In view of your generosity, the gate may be opened.",
+              "skar": "Open it.",
+              "qadir": "God sees a generous hand. Enter, slowly.",
+              "naryn": "All right. Open up.",
+              "brinemere": "Such generosity! Wide, boys, wide.",
+              "tarn": "God receives it. Open."
+            },
+            "do": [
+              "calm:10",
+              "renown:1"
+            ]
+          },
+          "say": {
+            "brevon": "Here, for your church.",
+            "vespra": "Please accept this for the parish.",
+            "skar": "For the church.",
+            "qadir": "Let this be for your shrine and your poor.",
+            "naryn": "For your roof.",
+            "brinemere": "A donation. A large one. Open up.",
+            "tarn": "Take this for God's house."
+          }
+        },
+        {
+          "label": "Ride on",
+          "outcome": {
+            "text": {
+              "brevon": "And don't come back!",
+              "vespra": "We are obliged.",
+              "skar": "Go.",
+              "qadir": "Go, and may you mend.",
+              "naryn": "Keep riding.",
+              "brinemere": "Good! Take your curses with you.",
+              "tarn": "May God turn you."
+            },
+            "do": [
+              "calm:2",
+              "renown:-1",
+              "buff:shaken:3"
+            ]
+          },
+          "say": {
+            "brevon": "Keep your village. We're going.",
+            "vespra": "Very well. We shall proceed.",
+            "skar": "Fine.",
+            "qadir": "As you wish. Peace on your house.",
+            "naryn": "Ride on.",
+            "brinemere": "Your loss. We were buying.",
+            "tarn": "We will go."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "The village priest"
     },
     {
-      "id": "bone_caller_sign", "moments": ["road", "camp"], "when": ["omen>=20"], "cooldown": 40, "heavy": true, "scene": "field",
-      "title": "Something Walks the Barrows",
-      "text": "Your scouts found a barrow with its stones pulled aside from the inside. There are tracks going away from it that do not look like a living man's.",
+      "id": "bone_caller_sign",
+      "moments": [
+        "road",
+        "camp"
+      ],
+      "when": [
+        "omen>=20"
+      ],
+      "cooldown": 40,
+      "heavy": true,
+      "scene": "field",
+      "title": "Something Walks",
+      "text": {
+        "brevon": "Found a barrow, sir. Stones pushed out from inside. Tracks going off that no living man made.",
+        "vespra": "Captain, a barrow has been opened from within. The tracks are not those of a living person.",
+        "skar": "Barrow. Opened from inside. Tracks. Not a man's.",
+        "qadir": "Captain, a tomb has been opened from within, and something has walked away.",
+        "naryn": "Barrow broke from the inside, Captain. Them tracks ain't living.",
+        "brinemere": "Captain, something let itself out of a barrow. I didn't stop to ask.",
+        "tarn": "Captain, a grave opened from within, and the dead have walked."
+      },
       "choices": [
-        { "label": "Seal it with prayer and salt", "check": { "skill": "Leadership", "against": 40 }, "hint": "Fear spreads faster than salt.",
-          "pass": { "text": "The men work steadily, and when the last stone is set, the air feels lighter.", "do": ["calm:10", "renown:2"] },
-          "fail": { "text": "Halfway through, someone screams, and they all run. The barrow stays open.", "do": ["dread:5", "buff:shaken:5"] } },
-        { "label": "March on, fast", "outcome": { "text": "You put a lot of road between you and it.", "do": ["buff:footsore:2"] } }
-      ]
+        {
+          "label": "Seal it",
+          "check": {
+            "skill": "Leadership",
+            "against": 40
+          },
+          "hint": "Fear spreads faster than salt.",
+          "pass": {
+            "text": {
+              "brevon": "Last stone's set, sir. You can feel the air come lighter.",
+              "vespra": "It is sealed, Captain. The oppression has lifted.",
+              "skar": "Sealed. Better now.",
+              "qadir": "It is closed, Captain, and the air is clean.",
+              "naryn": "Shut. Feel that? Wind's changed.",
+              "brinemere": "Sealed. Worth every grain.",
+              "tarn": "The Light holds it. It is done."
+            },
+            "do": [
+              "calm:10",
+              "renown:2"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "Somebody screamed, sir, and they all ran. It's still open.",
+              "vespra": "The men have fled, Captain. The barrow remains open.",
+              "skar": "They ran. Still open.",
+              "qadir": "A man cried out, and all fled. It is not closed.",
+              "naryn": "Whole herd bolted. It's still open.",
+              "brinemere": "One scream and they're gone. Job unfinished.",
+              "tarn": "They fled. God help us, it stands open."
+            },
+            "do": [
+              "dread:5",
+              "buff:shaken:5"
+            ]
+          },
+          "say": {
+            "brevon": "We're sealing it. Bring salt and every man.",
+            "vespra": "We shall seal the barrow with salt and prayer.",
+            "skar": "Salt. Stones. Now.",
+            "qadir": "We will close it with salt and holy words.",
+            "naryn": "Salt it shut.",
+            "brinemere": "Salt's cheap. Seal it.",
+            "tarn": "We seal it, with salt and prayer."
+          }
+        },
+        {
+          "label": "March on, fast",
+          "outcome": {
+            "text": {
+              "brevon": "Gladly, sir.",
+              "vespra": "At once, Captain.",
+              "skar": "Gone.",
+              "qadir": "At once.",
+              "naryn": "Already riding.",
+              "brinemere": "Running, Captain.",
+              "tarn": "God go with us."
+            },
+            "do": [
+              "buff:footsore:2"
+            ]
+          },
+          "say": {
+            "brevon": "March. Don't look back.",
+            "vespra": "We depart immediately.",
+            "skar": "Move. Fast.",
+            "qadir": "We go now, without pause.",
+            "naryn": "Ride!",
+            "brinemere": "We're leaving. Free advice.",
+            "tarn": "Go, quickly, and pray."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your scout"
     },
     {
-      "id": "lector_blessing", "moments": ["town"], "when": ["in:town"], "cooldown": 60, "weight": 0.7, "scene": "shrine",
+      "id": "lector_blessing",
+      "moments": [
+        "town"
+      ],
+      "when": [
+        "in:town"
+      ],
+      "cooldown": 60,
+      "weight": 0.7,
+      "scene": "shrine",
       "title": "A Lector's Blessing",
-      "text": "A grey-robed Lector of the Vigil offers to bless the company before it marches. He mentions the cathedral roof fund as he does it.",
+      "text": {
+        "brevon": "Grey Light keep you, sir. A blessing for the company? The cathedral roof is in a sad way, too.",
+        "vespra": "Good day, Captain. I should be glad to bless your company. The cathedral roof fund would welcome support.",
+        "skar": "Blessing? Roof leaks too.",
+        "qadir": "Peace, Captain. May I bless your people? Our roof, alas, also needs help.",
+        "naryn": "A blessing before you ride, Captain? Our roof wants one as well.",
+        "brinemere": "Captain! Blessing, free. Roof fund, not free. Just mentioning.",
+        "tarn": "The Light be on you, Captain. Shall I bless your men? The roof, too, is in need."
+      },
       "choices": [
-        { "label": "Give to the roof", "cost": ["gold:50"], "outcome": { "text": "He blesses every man by name, which takes a while.", "do": ["buff:heartened:5", "calm:3"] } },
-        { "label": "A short blessing, then", "outcome": { "text": "Short, and to the point.", "do": ["cohesion:1"] } }
-      ]
+        {
+          "label": "Give to the roof",
+          "cost": [
+            "gold:50"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Bless you! Now, name by name. This may take a while.",
+              "vespra": "You are most generous. I shall bless each man individually.",
+              "skar": "Good. Names. All of them.",
+              "qadir": "May God repay you. Tell me each name.",
+              "naryn": "Good. Line 'em up, one by one.",
+              "brinemere": "Lovely! Full service. Every name.",
+              "tarn": "God reward you. I will name each."
+            },
+            "do": [
+              "buff:heartened:5",
+              "calm:3"
+            ]
+          },
+          "say": {
+            "brevon": "Here's for your roof.",
+            "vespra": "Please accept a contribution.",
+            "skar": "For the roof.",
+            "qadir": "Let this mend what rain has broken.",
+            "naryn": "For your roof.",
+            "brinemere": "Put it on the roof. Not in your pocket.",
+            "tarn": "Take this for the house of God."
+          }
+        },
+        {
+          "label": "A short blessing",
+          "outcome": {
+            "text": {
+              "brevon": "Short it is, sir. Go in the Light.",
+              "vespra": "Very well. Go with God.",
+              "skar": "Go.",
+              "qadir": "Go in peace.",
+              "naryn": "Ride blessed.",
+              "brinemere": "Bless you, cheaply.",
+              "tarn": "Go in the Light."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Just the short one, father.",
+            "vespra": "A brief blessing will suffice.",
+            "skar": "Short one.",
+            "qadir": "A brief word, if you please.",
+            "naryn": "Quick one.",
+            "brinemere": "The free one.",
+            "tarn": "A short blessing, please."
+          }
+        }
+      ],
+      "voice": "local",
+      "who": "A Lector"
     },
     {
-      "id": "relic_prayer", "moments": ["camp"], "when": ["relic"], "cooldown": 60, "scene": "camp",
+      "id": "relic_prayer",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "relic"
+      ],
+      "cooldown": 60,
+      "scene": "camp",
       "title": "The Relic at Night",
-      "text": "Some of the men have started sitting up with the relic you carry. They whisper to it about the fights to come.",
+      "text": {
+        "brevon": "Some of the lads sit up with the relic, sir. Whispering to it about the fights to come.",
+        "vespra": "Captain, certain men have taken to holding vigil with the relic.",
+        "skar": "Some sit with the relic. Talking to it.",
+        "qadir": "Captain, some sit by the relic at night and tell it their fears.",
+        "naryn": "Lads are up whispering to that relic, Captain.",
+        "brinemere": "Captain, the lads are confiding in the relic. It doesn't charge.",
+        "tarn": "Captain, some keep watch with the relic, and speak to it of what is coming."
+      },
       "choices": [
-        { "label": "Sit with them", "outcome": { "text": "You stay with them until the fire is out. Nobody says much.", "do": ["cohesion:2", "calm:2"] } },
-        { "label": "Send them to bed", "outcome": { "text": "They go, but they look back at it.", "do": [] } }
-      ]
+        {
+          "label": "Sit with them",
+          "outcome": {
+            "text": {
+              "brevon": "Fire's out, sir. Not much got said. It helped.",
+              "vespra": "It was a quiet vigil, Captain, and a good one.",
+              "skar": "Good. Quiet.",
+              "qadir": "We said little, Captain. It was enough.",
+              "naryn": "Sat till the embers. Good.",
+              "brinemere": "Didn't say much. Worth it.",
+              "tarn": "God was near. That was enough."
+            },
+            "do": [
+              "cohesion:2",
+              "calm:2"
+            ]
+          },
+          "say": {
+            "brevon": "Make room. I'll sit a while.",
+            "vespra": "I shall join them.",
+            "skar": "Move over.",
+            "qadir": "Let me sit with you.",
+            "naryn": "Room for one more.",
+            "brinemere": "Budge up. I've a few words for it myself.",
+            "tarn": "I will keep watch with you."
+          }
+        },
+        {
+          "label": "Send them to bed",
+          "outcome": {
+            "text": {
+              "brevon": "Going, sir. They keep looking back at it.",
+              "vespra": "As you command, though reluctantly.",
+              "skar": "Fine.",
+              "qadir": "We go, though our eyes linger.",
+              "naryn": "All right. One last look.",
+              "brinemere": "Going. Still looking.",
+              "tarn": "As you say."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "To your blankets. We march early.",
+            "vespra": "Retire, all of you.",
+            "skar": "Bed.",
+            "qadir": "Rest, my friends.",
+            "naryn": "Bed down.",
+            "brinemere": "It'll still be there in the morning.",
+            "tarn": "Sleep now. God keeps watch."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     }
   ]
 }
