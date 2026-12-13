@@ -1632,7 +1632,7 @@ Members are methods, constructors and local helpers declared at class level; fie
 - **PortraitPainter** (class, L13): MoodOf:17, Of:21, SoldierSeed:49, Of:54, OfMan:58, CohesionMood:71, Captain:74, Of:78, Paint:82, Resample:89
 - **Portraits** (class, L115): Of:120, Sized:123
 
-## Program.cs (202 lines)
+## Program.cs (209 lines)
 
 ## Puppet.cs (1074 lines)
 - **Puppet** (class, L13): PlainArt:16, PalOf:35, SetPal:117, GetLook:123, Puppet:129, Begin:131, Rad:140, W:141, Awed:167, Lean:184, Frame:191, View:201, Draw:221, Crossbow:366, Bow:400, HorseScale:428, Horse:436, sp_breathe:541, static:543, Beast:551, WolfBody:563, Warg:594, BeastCorpse:612, DrawLooseHorse:627, DrawDeadHorse:637, RotY:668, Shoulder:679, Arm:683, ArmTo:690, Elbow:702, Sink:729, Leg:738, SpanRect:750, Fallen:759, SpiritAscent:827, Corpse:868, Haze:908, Glow:920, Particle:930, Decal:944, Quad:957, PlumeY:971, HelmTop:974, HeadBill:990, BillRect:993, Missile:1004, AxialSrc:1024, LongRect:1035, PlaneRect:1047, FlatRect:1057, FlatRot:1066
@@ -1724,6 +1724,17 @@ Members are methods, constructors and local helpers declared at class level; fie
 ## Shading.cs (558 lines)
 - **Quality** (enum, L8)
 - **Shading** (class, L12): Source:47, FullAtlas:58, Shading:69, NewShadowMap:196, SizeShadows:199, AimSun:212, ForEachCascade:238, Setup:294, Blank:339, Scene:346, AimGlare:368, Pass:383, BuildGlow:396, PostToScreen:421, PixelPostToScreen:495, PixelCompositeTo:504, PixelPostTo:530, Dispose:553
+
+## SimView.cs (614 lines)
+- **SimColorMode** (enum, L8)
+- **SimConfig** (class, L11): Parse:32, ParseMen:63, ParseFaction:77, ParseMode:88, ToQuickConfig:97, CyclePreset:121, CycleLayout:133, CycleFaction:140
+- **SimView** (class, L152): SimView:217, EnvInt:250, EnvFloat:253, LoadContent:257, UnloadContent:272, RebuildBattle:286, ViewportRect:303, FitCamera:311, WorldToScreen:344, ScreenToWorld:352, Update:360, UpdateShotMode:391, StepBattleSeconds:409, CenterOnAction:415, HandleInput:434, PickAt:557, Draw:581, SaveShotFrame:608
+
+## SimView.Draw.cs (653 lines)
+- **SimView** (class, L7): BuildShapeTextures:14, MakeShape:49, BuildTerrainTexture:65, GroundColor:126, ScaleRgb:150, DrawWorld:156, DrawGridLines:184, DrawTerrainFeatures:205, DrawFortress:227, DrawEngines:288, DrawCasualties:301, DrawFormationSlots:314, DrawPathsAndRally:329, DrawOrdersAndTargets:356, DrawDuelsAndRings:409, DrawUnits:430, UnitColor:488, TeamStateColor:502, BehaviorColor:518, HeatColor:535, DrawProjectiles:541, DrawSquadLabels:562, SquadShortTag:592, DrawSelectionHighlight:601, DrawLine:616, DrawArrow:625, DrawBox:638, AvgMorale:647
+
+## SimView.Ui.cs (383 lines)
+- **SimView** (class, L8): DrawUi:17, DrawTopBar:29, DrawBottomBar:77, DrawInspector:104, DrawArmiesCard:126, DrawSideCol:142, DrawLegendCard:159, DrawSelectionCard:205, DrawEventLog:275, DrawTooltip:297, Pill:308, PillRight:318, TogglePill:324, Trim:334, CountAlive:341, CountStart:348, TeamStats:355, ComputeTeamStats:357
 
 ## SkinnedMesh3D.cs (274 lines)
 - **VertexPNCTBW** (struct, L10)
@@ -1947,6 +1958,9 @@ Members are methods, constructors and local helpers declared at class level; fie
 
 ## Tests/RenderTests.cs (20 lines)
 - **SelfTest** (class, L5): RenderMath:8
+
+## Tests/SimViewTests.cs (47 lines)
+- **SelfTest** (class, L4): SimViewConfigWorks:6
 
 ## Tests/SkarTests.cs (48 lines)
 - **SelfTest** (class, L6): SkarWays:10

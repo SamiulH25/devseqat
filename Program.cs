@@ -177,6 +177,13 @@ if (args.Contains("--trace"))
     Ironfield.BattleTrace.Run(a.Length > 0 ? a[0] : "trace", Num(1, 21), Num(2, 260), Num(3, 120), a.Length > 4 && Enum.TryParse<Ironfield.FieldLayout>(a[4], out var f) ? f : Ironfield.FieldLayout.Open);
     return;
 }
+if (args.Contains("--sim"))
+{
+    Ironfield.CrashLog.Install();
+    using var sim = new Ironfield.SimView(args.SkipWhile(x => x != "--sim").Skip(1).ToArray());
+    sim.Run();
+    return;
+}
 if (args.Contains("--replay"))
 {
     Ironfield.Replay.Run(args.SkipWhile(a => a != "--replay").Skip(1).FirstOrDefault() ?? Path.Combine(Ironfield.Replay.Folder, "last-battle.json"));

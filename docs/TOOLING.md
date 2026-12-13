@@ -61,6 +61,7 @@ dotnet run -- --balance 4                                # N headless campaigns+
 dotnet run -c Release -- --pacing 8                      # stand-in captain only: career stage days vs targets (~10 min)
 dotnet run -- --replay [file]                            # replay replays/last-battle.json, check same outcome
 dotnet run -c Release --no-build -- --trace out 21 260 120             # headless: an AI battle seen from above, an SVG every 10 s and out.txt, a line a company: how a fight falls apart
+dotnet run -c Release --no-build -- --sim [preset|spec] [--seed N] [--layout Name] [--men N] [--f0 Name] [--f1 Name] [--mode team|behavior|morale|stamina] [--norout]  # interactive 2D top-down dot battle simulator (AI inspector, 4 color modes, 7 overlays; set IRONFIELD_SIM_SHOTS=/dir + IRONFIELD_SIM_FRAMES/STEP/WARMUP/ZOOM/FOLLOW for headless PNG/GIF capture)
 dotnet run -- --write-controls                           # write default controls.json
 dotnet run -c Release --no-build -- --sprites out.png torso.plate helm   # headless: chosen sprite parts 6x on one PNG (pixel-art check)
 dotnet run -c Release --no-build -- --bake-sprites                      # paint parts the code has but Data/sprites lacks; keeps existing (maybe hand-edited) PNGs
