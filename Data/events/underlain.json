@@ -1,34 +1,139 @@
 {
   "events": [
     {
-      "id": "wake_sallow", "scene": "ford", "heavy": true,
+      "id": "wake_sallow",
+      "scene": "ford",
+      "heavy": true,
       "title": "What Rose from the Water",
-      "text": "A man comes into camp wet to the chest and cannot stop talking. In {field} the marsh heaved up like bread, he says, and the drowned stood up round it. The old people had a name for it: Sallow.",
+      "text": "The marsh in {field} heaved up like bread, Captain, and the drowned stood up round it. The old folk had a name for it. Sallow.",
       "choices": [
-        { "label": "Pay an old wife for the lore of it", "cost": ["gold:80"], "outcome": { "text": "She will not take the coin in her hand; you set it on the step. Then she tells you what her own grandmother told her.", "do": ["lore:0"] } },
-        { "label": "Swear before the men to put it down", "outcome": { "text": "You say it loud enough for the back rank. Someone starts to cheer, thinks of the marsh, and settles for nodding.", "do": ["cohesion:3", "dread:2"] } },
-        { "label": "Let it be someone else's trouble", "outcome": { "text": "You say nothing, and the company marches. The ones from that country do not sing.", "do": ["cohesion:-2"] } }
-      ]
+        {
+          "label": "Pay for the lore",
+          "cost": [
+            "gold:80"
+          ],
+          "outcome": {
+            "text": "Not in my hand. Put it on the step. ...There. Now, this is what my own grandmother told me.",
+            "do": [
+              "lore:0"
+            ]
+          },
+          "say": "I'll pay. Tell me what you know."
+        },
+        {
+          "label": "Swear to put it down",
+          "outcome": {
+            "text": "Somebody started to cheer, then thought of that marsh. We're nodding, Captain. We're with you.",
+            "do": [
+              "cohesion:3",
+              "dread:2"
+            ]
+          },
+          "say": "Hear me, back rank and all. We're going to put it down."
+        },
+        {
+          "label": "Leave it to others",
+          "outcome": {
+            "text": "Is it? ...My people are from there, Captain. Don't ask us to sing.",
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": "That's someone else's trouble. We march."
+        }
+      ],
+      "voice": "local",
+      "who": "A man, wet to the chest"
     },
     {
-      "id": "wake_harrock", "scene": "forest", "heavy": true,
+      "id": "wake_harrock",
+      "scene": "forest",
+      "heavy": true,
       "title": "Antlers over the Trees",
-      "text": "Every bird left {field} in one hour. Then the whinnying began, and something walked out of the wood that was taller than it. The charcoal burners call it Harrock and will say it only once.",
+      "text": "Every bird left {field} in one hour. Then came the whinnying, and it walked out of the wood taller than the trees' shoulders. Harrock. I'll say it once.",
       "choices": [
-        { "label": "Pay an old wife for the lore of it", "cost": ["gold:80"], "outcome": { "text": "She will not take the coin in her hand; you set it on the step. Then she tells you what her own grandmother told her.", "do": ["lore:1"] } },
-        { "label": "Swear before the men to put it down", "outcome": { "text": "They bang spear on shield. It sounds smaller than you hoped, out here under the trees.", "do": ["cohesion:3", "dread:2"] } },
-        { "label": "Let it be someone else's trouble", "outcome": { "text": "You say nothing, and the company marches. The ones from that country do not sing.", "do": ["cohesion:-2"] } }
-      ]
+        {
+          "label": "Pay for the lore",
+          "cost": [
+            "gold:80"
+          ],
+          "outcome": {
+            "text": "Not in my hand. Put it on the step. ...There. Now, this is what my own grandmother told me.",
+            "do": [
+              "lore:1"
+            ]
+          },
+          "say": "I'll pay. Tell me what you know."
+        },
+        {
+          "label": "Swear to put it down",
+          "outcome": {
+            "text": "Spears on shields, Captain. Sounds smaller than you'd like, out here under the trees.",
+            "do": [
+              "cohesion:3",
+              "dread:2"
+            ]
+          },
+          "say": "Hear me, back rank and all. We're going to put it down."
+        },
+        {
+          "label": "Leave it to others",
+          "outcome": {
+            "text": "Is it? ...My people are from there, Captain. Don't ask us to sing.",
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": "That's someone else's trouble. We march."
+        }
+      ],
+      "voice": "local",
+      "who": "A charcoal burner"
     },
     {
-      "id": "wake_gorm", "scene": "hills", "heavy": true,
+      "id": "wake_gorm",
+      "scene": "hills",
+      "heavy": true,
       "title": "The Hill Stands Up",
-      "text": "The shepherds of {field} felt it in their teeth before they saw it: a shoulder of rock, shot through with iron, pushing itself out of the ground. Gorm, the old songs call it.",
+      "text": "We felt it in our teeth first. Then a shoulder of rock, full of iron, pushed up out of the ground. Gorm, the old songs call it.",
       "choices": [
-        { "label": "Pay an old wife for the lore of it", "cost": ["gold:80"], "outcome": { "text": "She will not take the coin in her hand; you set it on the step. Then she tells you what her own grandmother told her.", "do": ["lore:2"] } },
-        { "label": "Swear before the men to put it down", "outcome": { "text": "A mason in the ranks says anything made of stone can be broken. The others choose to believe him.", "do": ["cohesion:3", "dread:2"] } },
-        { "label": "Let it be someone else's trouble", "outcome": { "text": "You say nothing, and the company marches. The ones from that country do not sing.", "do": ["cohesion:-2"] } }
-      ]
+        {
+          "label": "Pay for the lore",
+          "cost": [
+            "gold:80"
+          ],
+          "outcome": {
+            "text": "Not in my hand. Put it on the step. ...There. Now, this is what my own grandmother told me.",
+            "do": [
+              "lore:2"
+            ]
+          },
+          "say": "I'll pay. Tell me what you know."
+        },
+        {
+          "label": "Swear to put it down",
+          "outcome": {
+            "text": "Mason in the ranks says anything made of stone can be broke. We've chosen to believe him.",
+            "do": [
+              "cohesion:3",
+              "dread:2"
+            ]
+          },
+          "say": "Hear me, back rank and all. We're going to put it down."
+        },
+        {
+          "label": "Leave it to others",
+          "outcome": {
+            "text": "Is it? ...My people are from there, Captain. Don't ask us to sing.",
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": "That's someone else's trouble. We march."
+        }
+      ],
+      "voice": "local",
+      "who": "A shepherd of {field}"
     }
   ]
 }

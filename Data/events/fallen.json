@@ -1,33 +1,256 @@
 {
-  // The company's dead (docs/archive/COMPANY.md C7): a named man's burial, a cairn you ride past, the year's day of a costly field.
   "events": [
     {
-      "id": "bury_named", "scene": "camp", "cast": { "company": { "optional": true } },
+      "id": "bury_named",
+      "scene": "camp",
+      "cast": {
+        "company": {
+          "optional": true
+        }
+      },
       "title": "{fallen}",
-      "text": "{fallen} fell in the fight. The men have wrapped him in his cloak and are waiting to hear what you want done with him.",
+      "text": {
+        "brevon": "We've wrapped {fallen} in his own cloak, Captain. Tell us what you want done.",
+        "vespra": "Captain, {fallen} has been laid in his cloak. We await your instructions.",
+        "skar": "{fallen}'s wrapped in his cloak. What do we do.",
+        "qadir": "Captain, {fallen} lies wrapped in his cloak. What would you have for him?",
+        "naryn": "{fallen}'s in his cloak, Captain. How do we send him to Sky?",
+        "brinemere": "Captain, {fallen}'s ready. We've wrapped him. Your call.",
+        "tarn": "Captain, {fallen} is with God. We have wrapped him. What shall we do?"
+      },
       "choices": [
-        { "label": "Bury him with honour, and say his name", "outcome": { "text": "They dig deep and set his shield over him. Every man in the company files past, and some of them say a word.", "do": ["food:-1", "cohesion:2"] } },
-        { "label": "Say the words and march", "outcome": { "text": "A short grave and a shorter prayer. The column moves off before noon.", "do": ["cohesion:1"] } },
-        { "label": "There is no time", "outcome": { "text": "You leave him under a few stones by the road. Nobody says anything, but some of them look back.", "do": ["cohesion:-1"] } }
-      ]
+        {
+          "label": "Bury him with honour",
+          "outcome": {
+            "text": {
+              "brevon": "Every man's filed past him, sir. Some had a word.",
+              "vespra": "The entire company has paid its respects, Captain.",
+              "skar": "All of them went past. Some spoke.",
+              "qadir": "Each has passed him, Captain, and some have spoken.",
+              "naryn": "Whole herd walked by. Some talked to him.",
+              "brinemere": "Everyone came. Nobody charged for the time.",
+              "tarn": "All have passed him. May he rest."
+            },
+            "do": [
+              "food:-1",
+              "cohesion:2"
+            ]
+          },
+          "say": {
+            "brevon": "Dig deep. His shield goes over him, and I'll say his name.",
+            "vespra": "He will be buried with full honours, and I shall speak his name.",
+            "skar": "Dig deep. Shield on top. {fallen}.",
+            "qadir": "Dig him a deep bed, lay his shield on it, and let us all speak.",
+            "naryn": "Deep grave, shield up. I'll call his name.",
+            "brinemere": "No cutting corners. Deep grave, shield, his name.",
+            "tarn": "A deep grave, his shield over him, and his name before God."
+          }
+        },
+        {
+          "label": "Say the words and march",
+          "outcome": {
+            "text": {
+              "brevon": "Done before noon, sir. It was a short grave.",
+              "vespra": "The column is moving, Captain.",
+              "skar": "Done. Moving.",
+              "qadir": "It is done. We go on.",
+              "naryn": "Done. Mounted up.",
+              "brinemere": "Done. Short and honest.",
+              "tarn": "God receive him. We march."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "A short prayer, then we march.",
+            "vespra": "A brief service. We depart before noon.",
+            "skar": "Words. Then march.",
+            "qadir": "A few words, with love, and we go on.",
+            "naryn": "Short words. Then ride.",
+            "brinemere": "Keep it short. He'd not want us losing pay.",
+            "tarn": "A short prayer, and we march."
+          }
+        },
+        {
+          "label": "There is no time",
+          "outcome": {
+            "text": {
+              "brevon": "...Stones, then, sir. Some of us looked back.",
+              "vespra": "Very well, Captain. A few stones must serve.",
+              "skar": "Stones over him. That's it.",
+              "qadir": "As you say. Some of us looked back.",
+              "naryn": "Few rocks. Some keep turning round.",
+              "brinemere": "Right. Some are still looking back.",
+              "tarn": "God keep him, under what stones we could."
+            },
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "There's no time. Leave him.",
+            "vespra": "We cannot stop.",
+            "skar": "No time.",
+            "qadir": "Forgive me. We must go now.",
+            "naryn": "No time. Ride.",
+            "brinemere": "We can't afford it. Move.",
+            "tarn": "There is no time. God forgive us."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "cairn_visit", "scene": "site_cairn", "cast": { "company": { "optional": true } },
+      "id": "cairn_visit",
+      "scene": "site_cairn",
+      "cast": {
+        "company": {
+          "optional": true
+        }
+      },
       "title": "The Cairn at {field}",
-      "text": "You ride past the stones over {dead}. Grass has grown up round them. The men of {company} have gone quiet.",
+      "text": {
+        "brevon": "That's the stones over {dead}, Captain. Grass has come up. {company} have gone quiet.",
+        "vespra": "Captain, we are passing the cairn of {dead}. {company} is silent.",
+        "skar": "{dead}'s stones. {company}'s gone quiet.",
+        "qadir": "Captain, there lies {dead}, under the grass now. {company} say nothing.",
+        "naryn": "Cairn over {dead}, Captain. {company} have stopped talking.",
+        "brinemere": "Captain, {dead}'s cairn. {company} aren't saying a word.",
+        "tarn": "Captain, here rest {dead}. {company} are quiet."
+      },
       "choices": [
-        { "label": "Stand a while with them", "outcome": { "text": "Somebody adds a stone. Somebody else tells a story about one of the dead that nobody has heard before, and the men laugh.", "do": ["cohesion:3"] } },
-        { "label": "Ride on", "outcome": { "text": "You do not stop. The stones are still there behind you when you look back.", "do": [] } }
-      ]
+        {
+          "label": "Stand a while",
+          "outcome": {
+            "text": {
+              "brevon": "Somebody added a stone, sir. Then a story nobody'd heard, and they laughed.",
+              "vespra": "A stone was added. A story was told, and there was laughter.",
+              "skar": "Stone added. Story. Laughing.",
+              "qadir": "One has laid a stone, and another tells a tale, and they laugh.",
+              "naryn": "Stone on the pile. Then a tale. Good laugh.",
+              "brinemere": "New stone, old story, proper laugh.",
+              "tarn": "A stone is laid, and they laugh, remembering."
+            },
+            "do": [
+              "cohesion:3"
+            ]
+          },
+          "say": {
+            "brevon": "Halt. We'll stand with them a while.",
+            "vespra": "We shall pause here.",
+            "skar": "Stop. Stand with them.",
+            "qadir": "Let us stand with them a little.",
+            "naryn": "Rein in. We stand a while.",
+            "brinemere": "Stop. This one's free.",
+            "tarn": "We will stop, and remember before God."
+          }
+        },
+        {
+          "label": "Ride on",
+          "outcome": {
+            "text": {
+              "brevon": "Aye, sir. The stones are still there behind us.",
+              "vespra": "As you say, Captain. Some are looking back.",
+              "skar": "Fine.",
+              "qadir": "As you wish.",
+              "naryn": "Right.",
+              "brinemere": "If you say so.",
+              "tarn": "May they rest."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Keep moving.",
+            "vespra": "We will not stop.",
+            "skar": "Ride.",
+            "qadir": "Let them rest. We go on.",
+            "naryn": "On.",
+            "brinemere": "We can't stop at every one.",
+            "tarn": "We go on. God keep them."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "men_day_fell", "scene": "camp", "cast": { "man": {} },
+      "id": "men_day_fell",
+      "scene": "camp",
+      "cast": {
+        "man": {}
+      },
       "title": "The Day of {field}",
-      "text": "{man} has not forgotten what day it is. A year ago {dead} fell at {field}, and he has kept their cups.",
+      "text": {
+        "brevon": "It's a year since {field}, Captain. {man} hasn't forgot. {man} has saved cups for {dead}.",
+        "vespra": "Captain, today marks one year since {field}. {man} has retained the cups of {dead}.",
+        "skar": "Year today. {field}. {man}'s kept cups for {dead}.",
+        "qadir": "Captain, a year ago {dead} fell at {field}. {man} still keeps their cups.",
+        "naryn": "One year since {field}, Captain. {man}'s got the cups of {dead} out.",
+        "brinemere": "Captain, a year since {field}. {man} kept the cups of {dead}. Never sold one.",
+        "tarn": "Captain, it is a year since {field}. {man} has kept the cups for {dead}."
+      },
       "choices": [
-        { "label": "Pour the wine for them", "cost": ["gold:15"], "outcome": { "text": "Wine for every man at the fire, and a cup set out for each of the dead. Nobody drinks from those.", "do": ["cohesion:3", "mention"] } },
-        { "label": "A word for them, then to bed", "outcome": { "text": "You say their names. {man} nods, and goes back to his blanket.", "do": ["cohesion:1"] } }
-      ]
+        {
+          "label": "Pour the wine",
+          "cost": [
+            "gold:15"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Cups are out, Captain. Nobody'll touch those.",
+              "vespra": "It is done. The cups of the fallen stand untouched.",
+              "skar": "Poured. Nobody drinks theirs.",
+              "qadir": "The cups are set, and none will drink from them.",
+              "naryn": "Poured. Theirs stay full.",
+              "brinemere": "Done. Full cups, and not a soul eyeing them.",
+              "tarn": "It is done. Their cups remain."
+            },
+            "do": [
+              "cohesion:3",
+              "mention"
+            ]
+          },
+          "say": {
+            "brevon": "Wine for all, and fill a cup for each of them.",
+            "vespra": "Pour for the company, and for each of the fallen.",
+            "skar": "Wine. Fill theirs too.",
+            "qadir": "Let every one drink, and let a cup be set for each we lost.",
+            "naryn": "Wine all round. Cups for the gone.",
+            "brinemere": "I'm buying. Fill theirs first.",
+            "tarn": "Pour for all, and set out a cup for each of the dead."
+          }
+        },
+        {
+          "label": "Say their names",
+          "outcome": {
+            "text": {
+              "brevon": "...Thank you, Captain. Night.",
+              "vespra": "Thank you, Captain. Good night.",
+              "skar": "Right. Night.",
+              "qadir": "You remembered them. Sleep well.",
+              "naryn": "Good. Night, Captain.",
+              "brinemere": "That'll do nicely. Night.",
+              "tarn": "God bless you. Good night."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "I'll say their names. Then get some sleep.",
+            "vespra": "I shall read their names, and then we retire.",
+            "skar": "Names. Then bed.",
+            "qadir": "Let me speak their names, and then rest.",
+            "naryn": "I'll call their names. Then down.",
+            "brinemere": "Names first, then blankets.",
+            "tarn": "I will name them before God. Then rest."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     }
   ]
 }
