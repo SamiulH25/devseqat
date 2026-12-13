@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Xna.Framework;
 
 namespace Ironfield;
@@ -8,68 +9,27 @@ public sealed partial class Campaign
 {
     static readonly string[] PatronNames = { "Aldo", "Berta", "Corm", "Dagny", "Edric", "Fenna", "Gorlan", "Hilde", "Ivo", "Jutta", "Kerrin", "Lothar", "Mabyn", "Osric", "Perrin", "Ragna", "Sibyl", "Tavish", "Ulla", "Warin" };
 
-    /// {0} the quarry or place the job is about, {1} the place asking.
-    static readonly Dictionary<string, (string Title, string Pitch)[]> Pitches = new()
+    /// Data/dialogue/jobs.json: pitches by job kind ({0} the quarry or place, {1} the place asking), thanks, and the haste line.
+    sealed class JobWords { public Dictionary<string, List<JobPitch>> Pitches = new(); public Dictionary<string, List<Words>> Thanks = new(); public Words Rush = ""; }
+    sealed class JobPitch { public string Title = ""; public Words Pitch = ""; }
+    static JobWords? jobWords;
+    static JobWords Jobs => jobWords ??= LoadJobs();
+
+    static JobWords LoadJobs()
     {
-        ["clear"] = new[] {
-            ("Blood on the road", "Three carts went out past {0} this month. One came back, and the driver will not speak of it. End them."),
-            ("The price of a quiet night", "They light fires within sight of our walls now, and laugh. {1} has pooled its coin. Take it, and bring us quiet."),
-            ("Vermin to be burned out", "I have buried two shepherds and I am not burying a third. Find {0} and do not leave enough of them to come back."),
-            ("No tolls but ours", "Somebody is taxing my roads and it is not me. You will find {0} out there. Correct them, with steel.") },
-        ["rescue"] = new[] {
-            ("Taken in the night", "They came over the byre wall and carried off one of ours. We have no sword worth the name. You do."),
-            ("Before they sell her", "There is a slaver due at the month's end. If {0} still hold the girl then, we will never see her again.") },
-        ["defend"] = new[] {
-            ("Hold the line at home", "Riders have been counting our roofs from the ridge. Stand your company among them for a day and let them count that."),
-            ("A day under your banner", "The harvest at {0} must come in. The reapers will not go out unless there are spears at the field's edge.") },
-        ["escort"] = new[] {
-            ("The long wagons", "Everything {1} made this season is on those carts. Ride with them, sleep beside them, and see them sold."),
-            ("A merchant's nerves", "My last guard ran at the first arrow. I want men who have heard one before. Walk my caravan in.") },
-        ["deliver"] = new[] {
-            ("A heavy purse", "This chest buys a man his life at {0}. It is counted, sealed, and I will know if it arrives light."),
-            ("Ransom by hand", "No letter of credit, they say. Coin, carried by someone hard to rob. They are holding him at {0}.") },
-        ["hunt"] = new[] {
-            ("A lord to be humbled", "Beat that banner in the open field, where every croft can hear of it. The realm pays well for the lesson."),
-            ("Break their captain", "While that lord rides, our villages burn. I do not care how you do it, so long as it is a field they cannot deny.") },
-        ["scout"] = new[] {
-            ("Eyes on their walls", "I need to know what stands behind the gates of {0}. Ride close, look long, and come back breathing."),
-            ("Count their fires", "Our maps of {0} are ten years stale. Go and look, and do not let them look back too well.") },
-        ["take"] = new[] {
-            ("The keys of {0}", "No raid, no burning. I want {0} with our banner over it and its gate in working order. Name your terms."),
-            ("Storm and hold", "Whoever hands the realm {0} will be remembered for it. Bring ladders.") },
-        ["militia"] = new[] {
-            ("Make farmers of spearmen", "We have hay forks and a great deal of fear. Give us half a day of drill and we may keep the one and lose the other.") },
-        ["visit"] = new[] {
-            ("Empty granary", "The mice have given up on us. There is grain to be had at {0}, if someone will go and speak for {1}.") },
-        ["bring"] = new[] {
-            ("Bread for the winter", "The children ask when the wagon comes. Bring the grain home to {1}.") },
-        ["patrol"] = new[] {
-            ("Walk the bounds", "Show your spears at both ends of our country. Thieves count patrols, and lately they have counted none."),
-            ("The long round", "Two villages say they have seen lights. I cannot spare a man. Go and be seen in both.") },
-        ["relief"] = new[] {
-            ("Hungry mouths", "{0} lost its barley to the damp. Take them grain out of your own wagons and I will make it worth your while."),
-            ("Before the frost", "There are children at {0} living on nettles. {1} has coin, but no one to carry the food.") },
-        ["drill"] = new[] {
-            ("Spears for the shire", "{0} has a militia on paper. Go and make it one in the flesh.") },
-        ["letter"] = new[] {
-            ("A sealed letter", "Put this in the reeve's own hand at {0}. Do not read it. I will know."),
-            ("Overdue accounts", "{0} owes a quarter's dues. Take them my letter, and stand close while they read it.") },
-        ["survey"] = new[] {
-            ("What lies out there", "Travellers talk of {0}. I like my maps true. Go, look, and tell me what you find."),
-            ("A scholar's fee", "I have read of {0} all my life and my knees will never take me. Be my eyes.") },
-        ["wolves"] = new[] {
-            ("Eyes in the dark", "The flocks come in short every morning. Find {0} before they learn the taste of herdsmen.") },
-        ["visitsite"] = new[] {
-            ("An old trail", "There is something out at {0} that was lost long ago. Go and see what is left of it.") },
-    };
+        string path = new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() }.Select(d => Path.Combine(d, "Data", "dialogue", "jobs.json")).FirstOrDefault(File.Exists)
+            ?? throw new FileNotFoundException("job words not found");
+        var opts = new JsonSerializerOptions { IncludeFields = true, PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+        return JsonSerializer.Deserialize<JobWords>(File.ReadAllText(path), opts)!;
+    }
 
     /// Give a job its title and its words, if it has none yet.
     public void WriteJob(Contract c, Settlement from, ICollection<string>? taken = null)
     {
         if (c.Title != "") return;
         int h = Rng.Of($"{c.Id}/{c.Kind}/{from.Id}") & int.MaxValue;
-        var set = Pitches.GetValueOrDefault(c.Story != "" ? c.Story : c.Kind) ?? new[] { ("Work for a captain", "There is work, and there is coin for it.") };
-        int pick = h % set.Length;
+        var set = Jobs.Pitches.GetValueOrDefault(c.Story != "" ? c.Story : c.Kind) ?? Jobs.Pitches["work"];
+        int pick = h % set.Count;
         string about = c.Kind switch
         {
             "clear" or "rescue" or "hunt" => PartyById(c.Target) is Party p ? "the " + p.Name : "them",
@@ -80,12 +40,12 @@ public sealed partial class Campaign
         if (about.StartsWith("the The ")) about = about[4..];
         string Fill(string t) => string.Format(t, about, from.Name);
         // No two notices on one board under the same name, while there are names to spare.
-        for (int i = 0; i < set.Length - 1 && taken != null && taken.Contains(Fill(set[pick].Title)); i++) pick = (pick + 1) % set.Length;
+        for (int i = 0; i < set.Count - 1 && taken != null && taken.Contains(Fill(set[pick].Title)); i++) pick = (pick + 1) % set.Count;
         c.Title = Fill(set[pick].Title);
-        c.Pitch = Fill(set[pick].Pitch);
+        c.Pitch = Fill(set[pick].Pitch.In(from.Culture));
         string role = from.Kind == SettlementKind.Village ? "Elder" : c.Kind is "escort" or "deliver" ? "Merchant" : "Steward";
         c.Patron = $"{role} {PatronNames[h / 7 % PatronNames.Length]} of {from.Name}";
-        if (c.Rush) c.Pitch += " And it cannot wait.";
+        if (c.Rush) c.Pitch += " " + Jobs.Rush.In(from.Culture);
     }
 
     /// Work any company may take, free or sworn: three of these on each town's board.
@@ -144,15 +104,13 @@ public sealed partial class Campaign
     /// What the patron says when the work is brought home.
     public string Thanks(Contract c)
     {
-        string[] lines = c.Kind switch
+        string group = c.Kind switch
         {
-            "clear" or "hunt" => new[] { "So it is done. I heard it from three mouths before yours, and each told it bloodier.", "I did not think I would sleep through a night again. Here is what was promised." },
-            "rescue" => new[] { "She is home. There is not coin enough for that, but here is what coin there is." },
-            "escort" or "deliver" => new[] { "Arrived, counted and nothing missing. You may be the only honest sword on this road." },
-            "defend" or "militia" => new[] { "They stood a little straighter after you came. So did I." },
-            "visit" or "bring" => new[] { "The pots will be full tonight. We will not forget who filled them." },
-            _ => new[] { "Well done, captain. The ledger is open and your name is in it." },
+            "clear" or "hunt" => "clear", "rescue" => "rescue", "escort" or "deliver" => "carry",
+            "defend" or "militia" => "guard", "visit" or "bring" => "food", _ => "other",
         };
-        return lines[(Rng.Of($"{c.Id}/thanks") & int.MaxValue) % lines.Length];
+        var lines = Jobs.Thanks[group];
+        var at = SettlementById(c.From);
+        return lines[(Rng.Of($"{c.Id}/thanks") & int.MaxValue) % lines.Count].In(at?.Culture ?? CaptainPeople);
     }
 }
