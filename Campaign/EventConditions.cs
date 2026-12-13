@@ -89,6 +89,8 @@ public sealed partial class Campaign
         ["days_since"] = new(true, (c, _, a) => c.S.EventsFired.TryGetValue(a, out float at) ? (float)((c.S.Hours - at) / 24) : 9999),
         ["chose"] = new(true, (c, _, a) => a.LastIndexOf('.') is int dot and > 0 && int.TryParse(a[(dot + 1)..], out int n)
             && c.S.EventHistory.Any(h => h.Id == a[..dot] && h.Choice == n - 1) ? 1 : 0),
+        ["answered"] = new(true, (c, _, a) => B01(c.S.EventHistory.Any(h => h.Id == a))),
+        ["did"] = new(true, (c, _, a) => c.S.StoryCounts.GetValueOrDefault(a)),
         ["cast"] = new(true, (c, pe, a) => B01(c.RoleBound(a, pe))),
         ["at_site"] = new(true, (c, pe, a) => B01(c.SiteById(pe.Site)?.Kind == a)),
     };
@@ -122,6 +124,8 @@ public sealed partial class Campaign
         if (!GlobalConds.TryGetValue(c.Key, out var g)) return $"unknown condition {c.Key}";
         if (g.Arg && c.Arg == "") return $"{c.Key} needs an argument";
         if (!g.Arg && c.Arg != "" && c.Key != "in") return $"{c.Key} takes no argument";
+        if (c.Key == "did" && !Signals.Contains(c.Arg)) return $"unknown signal {c.Arg}";
+        if (c.Key == "answered" && EventOf(c.Arg) == null) return $"no event {c.Arg}";
         if (c.Key == "trait" && !EarnedTraits.Contains(c.Arg)) return $"unknown trait {c.Arg}";
         if (c.Key == "skill" && Skills.All.All(s => s.Id != c.Arg)) return $"unknown skill {c.Arg}";
         if (c.Key == "origin" && Origins.Births.Concat(Origins.Pasts).All(o => o.Id != c.Arg)) return $"unknown origin {c.Arg}";

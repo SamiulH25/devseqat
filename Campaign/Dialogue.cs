@@ -104,7 +104,7 @@ partial class Campaign
         int best = fits.Max(Score);
         var top = fits.Where(s => Score(s) == best).ToList();
         int seed = ch.Id != 0 ? ch.Id : encounter?.Id ?? 1;
-        var scene = top[(int)(Rng.Mix(seed, Day / 3) % (uint)top.Count)];
+        var scene = top[(int)((uint)Rng.Mix(seed, Day / 3) % (uint)top.Count)];
         return new DialogueRun { Scene = scene, NodeId = scene.Entry, Speaker = ch, Encounter = encounter };
     }
 

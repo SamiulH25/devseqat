@@ -13,6 +13,8 @@ sealed partial class TitleScreen
     KeyboardState kb, pkb;
     bool click;
     readonly CreatorScreen creator;
+    /// CAMPAIGN (the storyline) or SANDBOX was picked.
+    bool storyMode = true;
     readonly QuickBattleScreen quickBattle;
     // Debug: IRONFIELD_CREATOR_SHOTS=/dir saves a PNG of each creator step, IRONFIELD_TITLE_SHOTS=/dir one of the title; then quits.
     static readonly string? creatorShots = Environment.GetEnvironmentVariable("IRONFIELD_CREATOR_SHOTS") is { Length: > 0 } d ? d : null;
@@ -34,7 +36,7 @@ sealed partial class TitleScreen
         this.host = host;
         ui = new Ui(host.Sb, host.Art, host.Font);
         saves.OnLoad = p => { if (host.LoadSave(p) is string why) host.TitleNote = why; };
-        creator = new CreatorScreen(ui, m => host.StartCampaign(Environment.TickCount & 0xFFFF, m.Realm, m), new CreatorStage(host.GraphicsDevice, host.Art, host.Shading, host.MeshKit, () => host.Quality));
+        creator = new CreatorScreen(ui, m => host.StartCampaign(Environment.TickCount & 0xFFFF, m.Realm, m, storyMode), new CreatorStage(host.GraphicsDevice, host.Art, host.Shading, host.MeshKit, () => host.Quality));
         quickBattle = new QuickBattleScreen(ui, host.QuickBattle);
         if (creatorShots != null || Environment.GetEnvironmentVariable("IRONFIELD_TITLE_PICK") != null) creator.Show();
         if (qbShots != null) quickBattle.Show();
@@ -42,7 +44,7 @@ sealed partial class TitleScreen
 
     float lastDt = 1 / 60f;
     // The menu: the chosen row follows the mouse when it moves and the arrow keys otherwise.
-    static readonly string[] Items = { "NEW CAMPAIGN", "CONTINUE", "LOAD", "LEGENDS", "QUICK BATTLE", "SETTINGS", "QUIT" };
+    static readonly string[] Items = { "CAMPAIGN", "SANDBOX", "CONTINUE", "LOAD", "LEGENDS", "QUICK BATTLE", "SETTINGS", "QUIT" };
     int sel = -1, nav;
     bool go, mouseMoved;
 
@@ -210,8 +212,8 @@ sealed partial class TitleScreen
     {
         bool hasSaves = Saves.Campaigns().Count > 0;
         int legCount = LegendArchive.Load().Count;
-        bool[] can = { true, host.CanContinue, hasSaves, legCount > 0, true, true, true };
-        if (sel < 0 || !can[sel]) sel = can[1] ? 1 : 0;
+        bool[] can = { true, true, host.CanContinue, hasSaves, legCount > 0, true, true, true };
+        if (sel < 0 || !can[sel]) sel = can[2] ? 2 : 0;
         for (; nav != 0; nav -= Math.Sign(nav))
             do sel = (sel + Math.Sign(nav) + Items.Length) % Items.Length; while (!can[sel]);
         int w = U(270), h = U(30), gap = U(5), totalH = Items.Length * (h + gap) - gap;
@@ -228,9 +230,9 @@ sealed partial class TitleScreen
             var at = new Vector2(r.X + U(30) + U(6) * a, r.Y + (h - U(14)) / 2f);
             ui.Text(Items[i], at.X + U(2), at.Y + U(2), Color.Black * 0.7f, 2);
             ui.Text(Items[i], at.X, at.Y, c, 2);
-            string note = i == 1 ? (save != null ? $"DAY {save.Day}" : can[1] ? "" : "NO SAVE")
-                : i == 3 ? (legCount > 0 ? $"{legCount} SEALED" : "NONE YET") : "";
-            if (note != "") ui.TextR(note, r.Right - U(12), r.Y + (h - U(7)) / 2f, i == 3 && can[i] ? Kit.Gilt : Style.Dim * (can[i] ? 1 : 0.78f), 1);
+            string note = i == 2 ? (save != null ? $"DAY {save.Day}" : can[2] ? "" : "NO SAVE")
+                : i == 4 ? (legCount > 0 ? $"{legCount} SEALED" : "NONE YET") : "";
+            if (note != "") ui.TextR(note, r.Right - U(12), r.Y + (h - U(7)) / 2f, i == 4 && can[i] ? Kit.Gilt : Style.Dim * (can[i] ? 1 : 0.78f), 1);
             ui.Block(r);
             if (can[i] && !saves.Open && !legends.Open && ui.Clicked(r)) hit = i;
         }
@@ -241,12 +243,13 @@ sealed partial class TitleScreen
         Ui.OnClick?.Invoke();
         switch (hit)
         {
-            case 0: creator.Show(); break;
-            case 1: host.ContinueCampaign(); break;
-            case 2: saves.Show(SaveScreen.Use.Load, null); break;
-            case 3: legends.Show(); break;
-            case 4: quickBattle.Show(); break;
-            case 5: host.OpenSettings(); break;
+            case 0: storyMode = true; creator.Show(); break;
+            case 1: storyMode = false; creator.Show(); break;
+            case 2: host.ContinueCampaign(); break;
+            case 3: saves.Show(SaveScreen.Use.Load, null); break;
+            case 4: legends.Show(); break;
+            case 5: quickBattle.Show(); break;
+            case 6: host.OpenSettings(); break;
             default: host.Exit(); break;
         }
     }

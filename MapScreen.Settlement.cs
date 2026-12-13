@@ -418,7 +418,7 @@ partial class MapScreen
     void Contracts()
     {
         questTop = ui.H - ui.U(10);
-        if (C.S.Contracts.Count == 0) return;
+        if (C.S.Contracts.Count == 0) { questTop = StoryCard(questTop); return; }
         // One quest only (docs/archive/PLAYTEST.md PT3): the pinned one, else any ready to turn in, else soonest due.
         var show = C.S.Contracts.FirstOrDefault(c => c.Id == C.S.PinnedQuest) ?? C.S.Contracts.OrderByDescending(c => c.Ready).ThenBy(c => c.Deadline).First();
         int more = C.S.Contracts.Count - 1;
@@ -448,5 +448,6 @@ partial class MapScreen
             ui.Text((open ? "NO LIMIT" : days < 2 ? $"{days:0.0} DAYS" : $"{days:0} DAYS") + extra, qx + ui.U(11), y + ui.U(11), c.Ready ? Style.Ok : days < 2 ? Style.Warn : Style.Text, 1);
             y += ui.U(26);
         }
+        questTop = StoryCard(questTop - ui.U(6));
     }
 }

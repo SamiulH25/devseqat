@@ -59,6 +59,7 @@ public partial class Campaign
         s.Recruits -= took;
         s.RecruitsTaken = s.Recruits > 0 ? s.RecruitsTaken + took : 0;
         S.Gold -= MathF.Ceiling(took * each);
+        Signal("recruited", took);
         AudioEngine.Current?.Play(Cue.RecruitCheer, 0.7f);
         return null;
     }
@@ -80,6 +81,7 @@ public partial class Campaign
         if (m.Men > RoomForMen) return "PARTY IS FULL";
         if (Rules.RoleOf(m) == "casters" && HasCircle) return OneCircle;
         S.Gold -= price;
+        Signal("recruited", m.Men);
         s.Mercenaries.Remove(m);
         Player.Companies.Add(m);
         Log($"{m.Name} ({m.Men} {m.Type.Name}) take your coin.");

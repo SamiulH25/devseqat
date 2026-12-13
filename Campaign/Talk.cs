@@ -330,6 +330,7 @@ public sealed partial class Campaign
     {
         if (CannotAsk(ch, topic) is string why) return (false, why);
         TalkMark = null;
+        Signal("talked");
         args ??= Array.Empty<string>();
         ch.Asked[topic] = Day;
         if (Checked(topic))

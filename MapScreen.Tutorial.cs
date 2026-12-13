@@ -13,6 +13,7 @@ partial class MapScreen
     /// Move the steps on; the one just finished is kept a moment to show its tick.
     bool TutorialFrame()
     {
+        C.StoryTick();
         if (!C.TutorialActive) return false;
         int was = C.S.TutorialStep;
         var lesson = TutorialLesson();

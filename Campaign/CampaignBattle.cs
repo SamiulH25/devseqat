@@ -17,6 +17,7 @@ public partial class Campaign
         var before = side0.Concat(side1).ToDictionary(p => p, p => p.Men);
         bool playerIn = side0.Contains(Player) || side1.Contains(Player);
         int playerTeam = side0.Contains(Player) ? 0 : 1;
+        if (playerIn) Signal(r.Winner == playerTeam ? "won" : "lost");
         bool won = r.Winner == playerTeam;
         float loot = 0, ransom = 0;
         var worth = new Dictionary<string, float>(); // the loot by kind of goods, before it is split into crowns and goods

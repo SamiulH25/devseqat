@@ -88,7 +88,7 @@ public sealed partial class Campaign
         int Score(CompanionLine l) => (l.When != "" ? 2 : 0) + (l.Manner != "" ? 1 : 0);
         int best = fits.Max(Score);
         var top = fits.Where(l => Score(l) == best).ToList();
-        return CompanionFill(top[(int)(Rng.Mix(k.Id, Day) % (uint)top.Count)].Text, k);
+        return CompanionFill(top[(int)((uint)Rng.Mix(k.Id, Day) % (uint)top.Count)].Text, k);
     }
 
     /// Counsel by his role: what is true, and what he would do about it.

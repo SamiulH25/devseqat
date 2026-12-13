@@ -115,6 +115,9 @@ public sealed partial class Campaign
     /// A follow-up: due some days on, about the same cast, if its conditions hold by then.
     void FollowUp(FollowDef t, PendingEvent pe)
     {
+        // No days at all: the conversation goes on, on the next page.
+        if (t.Days[1] <= 0 && S.Event == null && EventOf(t.Id) is EventDef next && pe.Copy(t.Id) is var now && HoldsAll(t.When, now) && BindCast(next, now))
+        { S.Event = now; S.EventsFired[t.Id] = (float)S.Hours; return; }
         float at = (float)S.Hours + EventDice.Range(t.Days[0], t.Days[1]) * 24;
         S.EventQueue.Add(new QueuedEvent { Event = pe.Copy(t.Id), Priority = 1, At = at, Until = at + 10 * 24, When = t.When.ToList() });
     }

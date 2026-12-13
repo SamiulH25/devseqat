@@ -362,6 +362,7 @@ public sealed partial class Campaign
         }
         // After the march, not before: the screen takes `Arrived` as soon as this returns.
         if (TutorialActive) UpdateTutorial();
+        StoryTick();
     }
 
     /// Set by the campaign bench (`--campaign-bench`): called at the end of each tick stage (index into <see cref="Stages"/>;

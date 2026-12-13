@@ -1,0 +1,15 @@
+// The storyline (docs/STORY.md). This is a SAMPLE that shows each part of the system once; the real story replaces it.
+{
+  "start": "find_town",
+  "acts": [ { "id": "one", "title": "THE FREE COMPANY" }, { "id": "two", "title": "WHOSE BANNER" } ],
+  "people": { "agent": { "name": "Wenna Harl", "culture": "", "female": true, "age": 46 } },
+  "steps": [
+    { "id": "find_town", "act": "one", "title": "A Roof and a Meal", "task": "Ride to the nearest town.", "at": "town",
+      "done": [ "in:town" ], "do": [ "renown:5" ], "next": [ { "to": "offer" } ] },
+    { "id": "offer", "act": "one", "title": "The Offer", "task": "Hear Wenna Harl out.", "scene": "story_offer",
+      "done": [ "answered:story_offer_terms" ],
+      "next": [ { "to": "fight", "when": [ "flag:story_fight" ] }, { "to": "trade", "when": [ "flag:story_drill" ] } ] },
+    { "id": "fight", "act": "two", "title": "Blood First", "task": "Win a fight.", "done": [ "did:won>=1" ], "do": [ "gold:200" ] },
+    { "id": "trade", "act": "two", "title": "Better Men", "task": "Promote a man.", "done": [ "did:promoted>=1" ], "do": [ "gold:100" ] }
+  ]
+}

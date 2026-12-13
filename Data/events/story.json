@@ -1,0 +1,14 @@
+// Story scenes (docs/STORY.md): raised by Data/quests/story.json, never drawn by the director. SAMPLE text.
+{ "events": [
+  { "id": "story_offer", "speaker": "agent", "scene": "town", "title": "The Offer",
+    "text": "A woman in a travel-stained cloak sits down across from you without asking. \"You have men and no master. I have work and no men.\"",
+    "choices": [
+      { "label": "\"I'm listening.\"", "outcome": { "text": "She pushes a cup toward you.", "do": [], "then": { "id": "story_offer_terms", "days": [0, 0] } } }
+    ] },
+  { "id": "story_offer_terms", "speaker": "agent", "scene": "town", "title": "Her Terms",
+    "text": "\"There are two kinds of captain I pay. One proves his company can fight. The other proves he can make it better. Which are you?\"",
+    "choices": [
+      { "label": "\"Put us in front of someone.\"", "outcome": { "text": "\"Then win me a fight, any fight, and come away from it.\"", "do": ["flag:story_fight"] } },
+      { "label": "\"Give us a week of drill.\"", "outcome": { "text": "\"Then show me one man who is more than he was.\"", "do": ["flag:story_drill"] } }
+    ] }
+] }

@@ -11,6 +11,8 @@ public sealed class EventDef
     /// The picture at the head of the page: "camp", "road", "ford", "town", "court", "village", "burning", "shrine", "field",
     /// "sea", "flame", "site_<kind>"... (MapScreen.Event.cs); empty = the camp, or the site's own.
     public string Scene = "";
+    /// A story person (Data/quests/story.json) who speaks: their face and name head the page.
+    public string Speaker = "";
     /// When it may be drawn (Campaign.Moments); none = only ever raised by the code or followed from another event.
     public List<string> Moments = new();
     /// Conditions that must all hold (Campaign/EventConditions.cs).
@@ -190,8 +192,8 @@ public sealed partial class Campaign
             if (Events.Count(x => x.Id == e.Id) > 1) yield return $"{at}: duplicate id";
             if (e.Title == "" || e.Text == "") yield return $"{at}: needs a title and a text";
             foreach (var m in e.Moments) if (!Moments.Contains(m)) yield return $"{at}: unknown moment {m}";
-            if (e.Moments.Count == 0 && !CodeRaised.Contains(e.Id) && !followed.Contains(e.Id)) yield return $"{at}: no moment, and nothing raises it";
-            if (e.Choices.Count is < 2 or > 4) yield return $"{at}: needs two to four choices";
+            if (e.Moments.Count == 0 && !CodeRaised.Contains(e.Id) && !followed.Contains(e.Id) && Story.Steps.All(s => s.Scene != e.Id)) yield return $"{at}: no moment, and nothing raises it";
+            if (e.Choices.Count > 4 || e.Choices.Count < (e.Speaker != "" ? 1 : 2)) yield return $"{at}: needs two to four choices (a story scene may have one)";
             if (e.Weight <= 0) yield return $"{at}: weight must be above 0";
             foreach (var w in e.When) if (CondProblem(w, null) is string p) yield return $"{at}: {p}";
             foreach (var (role, cast) in e.Cast)

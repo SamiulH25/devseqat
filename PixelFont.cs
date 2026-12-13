@@ -43,7 +43,7 @@ public sealed class PixelFont
     static readonly byte[] GlyphAdv = new byte[Glyphs.Length];
     static readonly sbyte[] CharIdx = BuildCharIdx();
 
-    readonly FontSystem? displaySys, bodySys, boldSys;
+    readonly FontSystem? displaySys, bodySys, boldSys, proseSys;
     public bool HasSerif => displaySys != null && bodySys != null;
 
     static sbyte[] BuildCharIdx()
@@ -136,6 +136,7 @@ public sealed class PixelFont
         bodySys = TryLoadFont("PixeloidSans.ttf");
         boldSys = TryLoadFont("PixeloidSans-Bold.ttf") ?? bodySys;
         displaySys = boldSys;
+        proseSys = TryLoadFont("Alegreya.ttf") ?? bodySys; // speech and story (InkProse)
     }
 
     /// The texture holding the glyphs and a white texel: boxes drawn from it batch with text.
@@ -175,8 +176,9 @@ public sealed class PixelFont
     {
         if (prose)
         {
-            int px = Math.Clamp((int)MathF.Round(scale * 12.4f * uiScale), 10, 64);
-            return (bodySys!.GetFont(px), -MathF.Floor(px * 0.20f));
+            // Alegreya is small for its size: the small prose is lifted so it still reads.
+            int px = Math.Clamp((int)MathF.Round((scale == 1 ? 15.6f : scale * 12.4f) * uiScale), 10, 64);
+            return (proseSys!.GetFont(px), -MathF.Floor(px * 0.20f));
         }
         if (scale >= 2)
         {

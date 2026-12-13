@@ -83,6 +83,7 @@ public sealed partial class Campaign
     /// A quest finished or failed goes into the history (the last steps of chains only; a step done is not the end).
     void RecordQuest(Contract c, bool done)
     {
+        if (done) Signal("quest");
         S.QuestHistory.Add(new QuestRecord { Text = c.Text, Giver = GiverOf(c), At = (float)S.Hours, Reward = c.Reward, Done = done });
         if (S.QuestHistory.Count > QuestHistoryKept) S.QuestHistory.RemoveAt(0);
         if (S.PinnedQuest == c.Id) S.PinnedQuest = c.Then is Contract next && done ? next.Id : -1; // the pin follows the chain

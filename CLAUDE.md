@@ -7,6 +7,7 @@ Read this first. Deeper references, all kept current:
 - `docs/TOOLING.md`: every CLI switch, shot mode (`IRONFIELD_*_SHOTS`, `*_ONLY`) and env var.
 - `docs/RECIPES.md`: how to add a test, troop, sprite, model, gear, balance value, save field, key, panel, shader param, event, origin, banner, talk line, sound, score.
 - `docs/BACKLOG.md`: open work (read first when choosing what to build). Plans: `docs/pre-demo/` (for the demo), `docs/post-demo/` (not before the demo), `docs/archive/` (shipped).
+- `docs/STORY.md`: the storyline system and its data format.
 - `README.md` player-facing rules and gotchas; `docs/CAMPAIGN.md` campaign design; `docs/DESIGN.md` art/UI language and voice.
 - `docs/UI_STYLE.md`: **strict UI rules; read before any UI change and meet every one.**
 

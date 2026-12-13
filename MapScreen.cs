@@ -1550,6 +1550,8 @@ sealed partial class MapScreen
                 panel = PanelKind.None; zoom = 26; pitch = 0.6f; follow = false;
                 C.S.Bindings[0].Stage = w[^1] - '0'; focus = C.S.Bindings[0].Pos; break;
             case "event": panel = PanelKind.Event; note = ""; break;
+            case "story": panel = PanelKind.Quests; questTab = 3; note = ""; break;
+            case "": panel = PanelKind.None; follow = true; note = ""; break;
             case var w when w.StartsWith("tab:"): // any tab of a given place (the town screen's shots)
                 at = s!; C.Player.Pos = at.Pos; C.Player.Moving = false; tab = w[4..]; panel = PanelKind.Settlement; note = ""; break;
             case "settlement":

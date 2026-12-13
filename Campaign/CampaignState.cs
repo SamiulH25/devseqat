@@ -825,6 +825,12 @@ public sealed class CampaignState
     /// First-campaign interactive tutorial progress (-1 = inactive/done, 0..4 = active step; Campaign/Tutorial.cs).
     public int TutorialStep = -1, TutorialBanditId = -1, TutorialStartMen, TutorialWins, TutorialUpgrades;
     public float TutorialStartFood;
+    /// The storyline (Campaign/Story.cs): false in the sandbox. The step you are on, the steps done, whether the step's
+    /// scene has been raised, and what has been counted since the step began.
+    public bool Story, StorySceneShown;
+    public string StoryStep = "";
+    public List<string> StoryDone = new();
+    public Dictionary<string, int> StoryCounts = new();
     /// Diplomacy (F7): alliances, gold owed under terms, the record of treaties (newest last), and the marshal's summons to you.
     public List<Pact> Pacts = new();
     public List<Payment> Payments = new();

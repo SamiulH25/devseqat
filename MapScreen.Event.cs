@@ -31,6 +31,8 @@ partial class MapScreen
         int fs = Math.Min(pic.Height - ui.U(16), ui.U(84));
         Soldier? sa = C.LivingMan(pe.Soldier), sb = C.LivingMan(pe.Other);
         Character? cl = C.CharacterById(pe.Lord), ck = C.CharacterById(pe.Companion);
+        var voice = C.Speaker(Campaign.EventOf(pe.Id)?.Speaker ?? "");
+        if (voice != null) cl = voice;
         Face? left = sa != null ? PortraitPainter.Of(sa, C.Player.Companies.FirstOrDefault(z => z.Roll.Contains(sa))) : cl != null ? PortraitPainter.Of(C, cl) : null;
         Face? right = sb != null ? PortraitPainter.Of(sb, C.Player.Companies.FirstOrDefault(z => z.Roll.Contains(sb))) : ck != null ? PortraitPainter.Of(C, ck) : null;
         string leftName = sa != null ? sa.Name : cl != null ? cl.Name : "";
@@ -42,7 +44,7 @@ partial class MapScreen
             var fb = new Rectangle(atLeft ? pic.X + ui.U(8) : pic.Right - ui.U(8) - fs, pic.Y + ui.U(8), fs, fs);
             ui.Rect(new Rectangle(fb.X - ui.U(2), fb.Y - ui.U(2), fb.Width + ui.U(4), fb.Height + ui.U(4)), Kit.GiltDark);
             ui.FaceHead(face, fb);
-            if (both && name != "")
+            if ((both || voice != null) && name != "")
             {
                 string shortName = name.Split(' ')[0].ToUpperInvariant();
                 var tag = new Rectangle(fb.X, fb.Bottom - ui.U(11), fb.Width, ui.U(11));
@@ -74,7 +76,7 @@ partial class MapScreen
     {
         if (C.EventOutcome is EventResult res) { OutcomePage(res); return; }
         if (C.S.Event is not PendingEvent pe || Campaign.EventOf(pe.Id) is not EventDef e) { panel = PanelKind.None; return; }
-        int w = BookWidth(), cw = w - ui.U(48), lh = ProseH, small = ui.U(10), picH = BookPicH();
+        int w = BookWidth(), cw = w - ui.U(48), lh = ProseH, small = ui.U(13), picH = BookPicH();
         var prose = Prose(C.Fill(e.Text, pe), cw, 2);
         var rows = C.OfferedChoices(pe).Select(x => LayChoice(x.Index, x.Choice, pe, cw)).ToList();
         var siteAct = pe.Site >= 0 ? C.SiteById(pe.Site) : null;

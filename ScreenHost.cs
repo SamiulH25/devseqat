@@ -246,12 +246,13 @@ sealed partial class ScreenHost : Game
 
     /// A new campaign; `making` is the captain from the character creator (it also chose the road, so no road event).
     /// The world is made on a worker thread behind the loading screen (it takes several seconds); shots runs make it at once.
-    public void StartCampaign(int seed, int realm = 0, CaptainMaking? making = null)
+    public void StartCampaign(int seed, int realm = 0, CaptainMaking? making = null, bool story = false)
     {
         Campaign Make()
         {
             loadStage = "SHAPING THE LAND AND ITS REALMS";
             var c = Campaign.New(seed, realm, making);
+            c.S.Story = story;
             if (campaignShots == null && making == null) c.OfferRoad(); // the first choice: how the captain fights (P5)
             if (campaignShots == null || openingOnly) c.S.Hours = MorningStart; // the first thing seen of the land is by daylight
             if (campaignShots == null && !Settings.Current.TutorialDone) c.BeginTutorial(); // first-campaign interactive tutorial
@@ -264,7 +265,7 @@ sealed partial class ScreenHost : Game
             map.Open(campaign); mode = Mode.Map; return;
         }
         newCampaign = true;
-        Load("A NEW CAMPAIGN", Make);
+        Load(story ? "A NEW CAMPAIGN" : "A NEW SANDBOX", Make);
     }
 
     // ---------- loading ----------
@@ -962,6 +963,9 @@ sealed partial class ScreenHost : Game
             ("field", () => c.S.Event = new PendingEvent { Id = "battle_wounded_foe" }),
             ("shrine", () => c.S.Event = new PendingEvent { Id = "lector_blessing" }),
             ("town", () => c.S.Event = new PendingEvent { Id = "smith_offer" }),
+            ("story", () => c.S.Event = new PendingEvent { Id = "story_offer_terms" }),
+            ("story-card", () => { c.S.Story = true; c.S.StoryStep = "fight"; c.S.StorySceneShown = true; c.S.StoryDone = new() { "find_town", "offer" }; }),
+            ("story-journal", () => { }),
         };
         if (eventShot >= steps.Length) { Exit(); return; }
         if (eventShot == 0) map.Stage("campmen");
@@ -969,7 +973,7 @@ sealed partial class ScreenHost : Game
         c.S.Hours = Math.Floor(c.S.Hours / 24) * 24 + 11;
         c.Encounter = null; c.S.Event = null; c.EventOutcome = null; c.Beat = null;
         raise();
-        map.Stage("event");
+        map.Stage(name == "story-card" ? "" : name == "story-journal" ? "story" : "event");
         pendingShot = "campaign-event-" + name; shotFrames = 0;
     }
 

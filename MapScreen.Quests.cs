@@ -34,9 +34,12 @@ sealed partial class MapScreen
         var r = Modal(1240, 680, "QUESTS");
         // The list on the left, the quest picked told in full on the right.
         int lw = ui.U(500), top = r.Y + ui.U(24);
-        var tabs = new[] { $"YOURS ({groups[0].Count})", $"ON OFFER ({groups[1].Count})", "ENDED" };
-        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), top, lw, ui.U(22)), tabs, questTab);
+        var tabs = new List<string> { $"YOURS ({groups[0].Count})", $"ON OFFER ({groups[1].Count})", "ENDED" };
+        if (C.S.Story) tabs.Add("STORY");
+        else questTab = Math.Min(questTab, 2);
+        int pick = ui.Tabs(new Rectangle(r.X + ui.U(20), top, lw, ui.U(22)), tabs.ToArray(), questTab);
         if (pick >= 0) { questTab = pick; note = ""; questPick = null; }
+        if (questTab == 3) { StoryPage(new Rectangle(r.X + ui.U(20), top + ui.U(36), r.Width - ui.U(40), r.Height - ui.U(84))); Note(r); return; }
         var list = groups[questTab];
         int x = r.X + ui.U(20), y = top + ui.U(34), rh = ui.U(46);
         if (questPick == null || !list.Contains(questPick)) questPick = list.FirstOrDefault();
@@ -167,6 +170,7 @@ sealed partial class MapScreen
         string tag = "QUEST";
         bool tutBeacon = false;
         if (C.S.Contracts.FirstOrDefault(c => c.Id == C.S.PinnedQuest) is Contract pin && C.PlaceOf(pin).Place is Vector2 p) at ??= p;
+        if (at == null && !C.TutorialActive && C.StoryPlace() is { } sp0) { at = sp0.Pos; tag = "STORY"; }
         if (at == null && C.TutorialActive)
         {
             var tp = C.TutorialPrompt();
