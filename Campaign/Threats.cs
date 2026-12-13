@@ -115,9 +115,15 @@ public sealed partial class Campaign
     }
 
     /// A brigand king or a pretender beaten in the field is gone for good.
-    void ThreatFalls(Party p, bool byYou)
+    internal void ThreatFalls(Party p, bool byYou)
     {
         if (CharacterOf(p) is not Character ch) return;
+        if (byYou && ch.Kind == "brigand")
+        {
+            // The trophy: his banner is yours, to burn or to lay before your liege.
+            Captain.Standards.Add(new TakenStandard { From = ch.Name, Field = Map.ProvinceAt(p.Pos).Name, Lord = ch.Id, Palette = 3, Day = Day, Design = KingArms(ch).Design });
+            LogYours($"You carry off the banner of {ch.Name}.");
+        }
         ch.Dead = true;
         ch.PartyId = -1;
         if (ch.Kind == "brigand") S.KingSeenDay = Day; // the peace is counted from his fall

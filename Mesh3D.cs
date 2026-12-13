@@ -1141,11 +1141,17 @@ struct UnitMatTable
             }
             return;
         }
-        if (u.Palette != 3 || Campaign.OutlawHome(u.Type.Id) is not { } land || !OutlawDye.TryGetValue(land, out var dye)) return;
+        if (u.Palette != 3) return;
+        if (Campaign.OutlawHome(u.Type.Id) is not { } land || !OutlawDye.TryGetValue(land, out var dye))
+        {
+            if (u.Rag is { } plain) cols[1] = cols[SecondSlot] = Pack(plain, 1.16f);
+            return;
+        }
         cols[1] = Pack(dye.Cloth, 1.16f);
         cols[2] = Pack(dye.Dark, 1.18f);
         cols[3] = Pack(dye.Trim, 1.24f);
         cols[SecondSlot] = cols[1];
+        if (u.Rag is { } rag) cols[1] = cols[SecondSlot] = Pack(rag, 1.16f);
     }
 
     public static void Fill(int paletteIdx, int visage, int coatIdx, bool camel, Color tint, Span<Vector3> cols, string face = "man", Heraldry? arms = null)

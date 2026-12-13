@@ -1,3 +1,5 @@
+using Microsoft.Xna.Framework;
+
 namespace Ironfield;
 
 /// One engine a side brings to a battle (BattleOptions.Engines).
@@ -32,6 +34,8 @@ public sealed class BattleOptions
     public int AuraTier;
     /// The hidden colour of each leader's Valour, a number the screen turns into a hue (-1: drawn by chance).
     public int Hue = -1, FoeHue = -1;
+    /// The colour of the rag a brigand king's host wears (drawing only); null for anyone else.
+    public Color? Rag;
     /// Your renown: how worth noticing you are to the enemy (docs/archive/COMPANY.md C12; full at 500).
     public float Renown;
     /// A lord with a grudge leads the enemy (docs/archive/COMPANY.md C13): the line he swore, empty for none. He comes for you himself.

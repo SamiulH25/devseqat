@@ -770,6 +770,10 @@ both. Kheshig horse archers beat all but the Albatross. Auto-resolve weights the
   shared mark is defaced heraldry (stolen shields and surcoats with the arms slashed or painted over); colours are earth
   (browns, greys, dirty linen) with one rag colour a bandit king, so bands can be told apart.
 
+**Built 2026-12-12:** a brigand king has his own banner and rag colour (`Campaign.KingArms`/`RagOf`, `Unit.Rag`), and
+beating him yourself yields his banner as a taken standard. Outlaws fight dirty (`Battle.Dirty`): +20% from the side or
+behind, +25% on a reeling man. Local colour is the land's dye and its signature line.
+
 ### The bandit tree (agreed and built 2026-12-12)
 
 25 troops; the cut ones live on as `was` aliases on the nearest survivor (old saves load). Code: `Campaign/Bandits.cs`

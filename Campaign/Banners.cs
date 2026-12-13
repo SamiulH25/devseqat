@@ -1,3 +1,5 @@
+using Microsoft.Xna.Framework;
+
 namespace Ironfield;
 
 /// Whose banner is whose on the campaign (docs/pre-demo/BANNERS.md): yours, your companies', a lord's house's, a band's; the parts
@@ -27,8 +29,24 @@ public sealed partial class Campaign
         if (p.Kind == PartyKind.Monster)
             return side with { Design = BannerPresets.Outlaw(p.Companies.Any(c => c.Type.Culture == "wild" && (c.Type.Breed ?? "").Contains("goblin") || c.Troop.Contains("goblin")) ? "goblin" : "undead") };
         if (p.KnightOrder != "" && S.Orders.FirstOrDefault(o => o.Id == p.KnightOrder) is OrderState order) return ArmsOf(order);
+        if (BrigandKing(p) is Character king) return KingArms(king);
         if (SideOf(p) < 0) return side with { Design = BannerPresets.Outlaw("band" + p.Breed) };
         return p.Kind == PartyKind.Lord && CharacterOf(p) is Character lord ? ArmsOf(lord) : side;
+    }
+
+    /// The rags a brigand king can knot on his men: each king his own.
+    static readonly Color[] Rags = { new(172, 40, 34), new(206, 162, 40), new(56, 122, 62), new(62, 92, 168), new(128, 62, 146), new(214, 208, 190), new(214, 108, 34), new(40, 132, 140) };
+
+    Character? BrigandKing(Party p) => p.Kind == PartyKind.Bandit && CharacterOf(p) is { Kind: "brigand" } ch ? ch : null;
+
+    /// The colour a brigand king's host wears (drawing only).
+    public static Color RagOf(Character king) => Rags[(uint)Rng.Mix(king.Id, 0x4a6) % Rags.Length];
+
+    /// His own banner: a design of his own on a cloth of his rag's colour.
+    public Heraldry KingArms(Character king)
+    {
+        var rag = RagOf(king);
+        return Style.Sides[3] with { Name = king.Name, Cloth = rag, ClothDark = Color.Lerp(rag, Color.Black, 0.45f), Ui = rag, Design = BannerPresets.Outlaw("king" + king.Id) };
     }
 
     /// A lord's arms: his house's in his realm's colours; a ruler bears the realm's.
@@ -105,7 +123,7 @@ public sealed partial class Campaign
     public string? ReturnStandard(TakenStandard t)
     {
         if (!Captain.Standards.Contains(t)) return "NOT YOURS TO SEND";
-        if (S.Characters.FirstOrDefault(c => c.Id == t.Lord) is not Character lord) return "ITS LORD IS DEAD";
+        if (S.Characters.FirstOrDefault(c => c.Id == t.Lord) is not { Dead: false } lord) return "ITS LORD IS DEAD";
         Captain.Standards.Remove(t);
         Regard(lord, 15);
         LogYours($"You send {lord.Name} the standard you took at {t.Field}.");
@@ -119,7 +137,7 @@ public sealed partial class Campaign
     public string? RansomStandard(TakenStandard t)
     {
         if (!Captain.Standards.Contains(t)) return "NOT YOURS TO SELL";
-        if (S.Characters.FirstOrDefault(c => c.Id == t.Lord) is not Character lord) return "ITS LORD IS DEAD";
+        if (S.Characters.FirstOrDefault(c => c.Id == t.Lord) is not { Dead: false } lord) return "ITS LORD IS DEAD";
         Captain.Standards.Remove(t);
         S.Gold += StandardPrice;
         LogYours($"{lord.Name} buys back the standard you took at {t.Field} for {StandardPrice} crowns.");

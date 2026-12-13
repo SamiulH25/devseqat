@@ -382,6 +382,7 @@ public partial class Campaign
             EnemyAura = ChampionAura(enemy), FoeHue = FoeHueOf(enemy), EnemyBanner = BannerOf(enemy), Madness = MadnessInBattle, // an order knight leads with his aura (K6)
             Weather = WeatherFor(enemy),
             Palette = new[] { PlayerPalette, Style.PaletteOf(SideOf(enemy)) },
+            Rag = BrigandKing(enemy) is Character king ? RagOf(king) : null,
             PlayerArms = PlayerBanner(), EnemyArms = ArmsOf(enemy), Standards = StandardOf(enemy),
             Standing = ActiveBuffs.Concat(RelicReady ? new[] { "relic" } : Array.Empty<string>()).Concat(KnowsQuarry(enemy) ? new[] { "quarry_known" } : Array.Empty<string>()).ToArray(), // a shrine's blessing, a feast, hunger (Buffs.cs); your relic (Rites.cs); tracked quarry (WI4)
         }.WithCaptain(Captain);

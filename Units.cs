@@ -366,6 +366,7 @@ public sealed class Unit
     public float Deck, CrewLook;
     public int Coat;                       // horse coat colour (index into Style.Coats)
     public int Palette;                    // heraldry to paint (Style.Sides index); the battle sets it per team
+    public Color? Rag;                     // a brigand king's colour on his outlaws (drawing only)
     public float HorseHp, Heading, ViewHeading, Speed;
     /// Till when a horse is caught in a formed company's press (Battle.Impact): it cannot get back above a walk.
     public float BoggedUntil;

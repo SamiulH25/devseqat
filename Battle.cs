@@ -416,7 +416,8 @@ public sealed partial class Battle
         // Each man takes the field with one of his troop's arms, all alike often; from the seed, so a replay arms him the same.
         if (t.Pool.Length > 0 && (uint)Rng.Mix(seed, Units.Count) % (t.Pool.Length + 1) is var at && at > 0) t = t.Pool[at - 1];
         var u = new Unit { Type = t, Index = Units.Count, Team = team, Squad = s, Home = s, Pos = pos, Hp = t.MaxHp, Ammo = t.Ammo, Anim = rng.NextSingle() * 2, Coat = rng.Next(Style.Coats.Length),
-            Palette = Options.Palette[Math.Clamp(team, 0, 1)], Grit = GritOf(Units.Count), Mods = t.Mods };
+            Palette = Options.Palette[Math.Clamp(team, 0, 1)], Grit = GritOf(Units.Count), Mods = t.Mods,
+            Rag = team == 1 ? Options.Rag : null };
         if (t.Mount != null) { u.Horse = t.Mount; u.HorseHp = t.Mount.Hp; } // horse stay in sieges (SE2)
         if (t.HasShield) { u.ShieldMaxHp = ShieldMaxHpOf(t); u.ShieldHp = u.ShieldMaxHp; }
         if (u.Horse?.Deck > 0) { SeatCrew(u); anyCrew = true; }

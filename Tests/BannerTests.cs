@@ -5,6 +5,23 @@ namespace Ironfield;
 /// Banners (docs/pre-demo/BANNERS.md): shapes, designs, painting, whose arms are whose, the standards fought over.
 public static partial class SelfTest
 {
+    /// A brigand king: his own colour and banner, his host wears the rag, and beating him yields the banner.
+    static void BanditKings()
+    {
+        var c = Campaign.New(77);
+        var band = c.S.Parties.First(p => p.Kind == PartyKind.Bandit && !p.Lair && !p.Down);
+        c.Crown(band);
+        var king = c.CharacterOf(band)!;
+        var arms = c.ArmsOf(band);
+        Check(arms.Cloth == Campaign.RagOf(king) && arms.Design != null, "a king flies his own banner on his own colour");
+        c.S.Event = null;
+        var setup = c.PrepareBattle(band);
+        Check(setup.Options.Rag == Campaign.RagOf(king), "his host is told to wear it");
+        c.ThreatFalls(band, true);
+        var taken = c.Captain.Standards.Single(t => t.Lord == king.Id);
+        Check(taken.Design != null && c.ReturnStandard(taken) == "ITS LORD IS DEAD" && c.BurnStandard(taken) == null, "his banner is a trophy, and only yours to keep or burn");
+    }
+
     /// Whatever the banner, its men wear three colours that stand apart, led by the side's cloth where the banner shows it.
     static void Liveries()
     {
