@@ -28,14 +28,14 @@
               "qadir": "Captain, the sworn men are angry, but those behind them are looking for a way out.",
               "naryn": "The house riders are keen. The rest are eyeing their horses.",
               "brinemere": "Captain, the paid men are keen. The unpaid ones are looking at the exit.",
-              "tarn": "Captain, his household is set on it. The levies have no heart for it."
+              "tarn": "Captain, {his} household is set on it. The levies have no heart for it."
             }
           },
           "choices": [
             {
               "stance": "Bold",
               "label": {
-                "brevon": "Leave the men out of it, sir. Step out and settle it with me.",
+                "brevon": "Leave the men out of it, {sir}. Step out and settle it with me.",
                 "vespra": "I propose we settle the matter personally, and spare our companies.",
                 "skar": "Leave them out of it. You and me.",
                 "qadir": "Let our people rest. Settle it with me alone.",
@@ -49,10 +49,10 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Half your line is looking for the road, sir. Call it off before they break.",
+                "brevon": "Half your line is looking for the road, {sir}. Call it off before they break.",
                 "vespra": "I observe your levies are unsteady. I advise withdrawing before they give way.",
                 "skar": "Your line's about to run. Call it off.",
-                "qadir": "Look behind you, my lord. Your men wish to go home. Let them.",
+                "qadir": "Look behind you, {lord}. Your men wish to go home. Let them.",
                 "naryn": "Your herd's ready to bolt. Turn them while you can.",
                 "brinemere": "Half your men are leaving. Cut your losses.",
                 "tarn": "Your men have no heart for this. Spare them."
@@ -81,7 +81,7 @@
             {
               "stance": "Sly",
               "label": {
-                "brevon": "Two hundred and fifty crowns for your dead's families, sir. Take it and let us by.",
+                "brevon": "Two hundred and fifty crowns for your dead's families, {sir}. Take it and let us by.",
                 "vespra": "I offer two hundred and fifty crowns in compensation to the bereaved, against our passage.",
                 "skar": "Two fifty for your widows. Let us by.",
                 "qadir": "Two hundred and fifty crowns for the families of your fallen. Please take it, and let us go.",
@@ -108,20 +108,20 @@
           "interject": {
             "who": "Sergeant",
             "text": {
-              "brevon": "Begging your pardon, he's guarding his right side. Keep him turning left.",
+              "brevon": "Begging your pardon, {he}'s guarding {his} right side. Keep {him} turning left.",
               "vespra": "Captain, I note an injury to the right ribs. I suggest you force the left.",
-              "skar": "Bad ribs, right side. Turn him left.",
-              "qadir": "Captain, he favours his right side. Make him turn to his left.",
-              "naryn": "Right side's sore. Wheel him left.",
-              "brinemere": "Weak on the right, Captain. Make him pay for it on the left.",
-              "tarn": "Captain, he protects his right side. Turn him to the left."
+              "skar": "Bad ribs, right side. Turn {him} left.",
+              "qadir": "Captain, {he} favours {his} right side. Make {him} turn to {his} left.",
+              "naryn": "Right side's sore. Wheel {him} left.",
+              "brinemere": "Weak on the right, Captain. Make {him} pay for it on the left.",
+              "tarn": "Captain, {he} protects {his} right side. Turn {him} to the left."
             }
           },
           "choices": [
             {
               "stance": "Bold",
               "label": {
-                "brevon": "Then let's be at it, sir.",
+                "brevon": "Then let's be at it, {sir}.",
                 "vespra": "I am ready. Let us proceed.",
                 "skar": "Come on, then.",
                 "qadir": "I am ready. God be with us both.",
@@ -162,7 +162,7 @@
             {
               "stance": "Bold",
               "label": {
-                "brevon": "Then we've no more to say, sir. Back to my men.",
+                "brevon": "Then we've no more to say, {sir}. Back to my men.",
                 "vespra": "Then our discussion is concluded. I shall return to my company.",
                 "skar": "Done talking. Back to my men.",
                 "qadir": "Then I will return to my men. Go carefully.",
@@ -189,7 +189,7 @@
             {
               "stance": "Honourable",
               "label": {
-                "brevon": "We'll be on our way, sir.",
+                "brevon": "We'll be on our way, {sir}.",
                 "vespra": "We shall proceed.",
                 "skar": "We're going.",
                 "qadir": "We will go on our way. Peace.",
@@ -245,7 +245,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "We'll be on our way, sir.",
+                "brevon": "We'll be on our way, {sir}.",
                 "vespra": "We shall proceed.",
                 "skar": "We're going.",
                 "qadir": "We will go on our way. Peace.",
@@ -280,20 +280,20 @@
           "interject": {
             "who": "Sergeant",
             "text": {
-              "brevon": "Begging your pardon, he keeps looking at our pack mules. He'd rather take coin than losses.",
-              "vespra": "Captain, his attention returns repeatedly to our baggage. I believe he would accept payment.",
-              "skar": "He's eyeing our mules. Wants coin, not a fight.",
-              "qadir": "Captain, his eyes go to our mules. I think he would sooner have silver than graves.",
-              "naryn": "He's staring at the baggage. He'd take silver.",
-              "brinemere": "He's pricing our mules, Captain. He can be bought.",
-              "tarn": "Captain, he looks to our baggage. He may prefer coin to blood."
+              "brevon": "Begging your pardon, {he} keeps looking at our pack mules. {He}'d rather take coin than losses.",
+              "vespra": "Captain, {his} attention returns repeatedly to our baggage. I believe {he} would accept payment.",
+              "skar": "{He}'s eyeing our mules. Wants coin, not a fight.",
+              "qadir": "Captain, {his} eyes go to our mules. I think {he} would sooner have silver than graves.",
+              "naryn": "{He}'s staring at the baggage. {He}'d take silver.",
+              "brinemere": "{He}'s pricing our mules, Captain. {He} can be bought.",
+              "tarn": "Captain, {he} looks to our baggage. {He} may prefer coin to blood."
             }
           },
           "choices": [
             {
               "stance": "Bold",
               "label": {
-                "brevon": "No need to spend two companies, sir. Fight me yourself.",
+                "brevon": "No need to spend two companies, {sir}. Fight me yourself.",
                 "vespra": "I suggest we spare our companies and settle it personally.",
                 "skar": "Just you and me.",
                 "qadir": "Why should they die? Meet me alone.",
@@ -338,7 +338,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Remember my name on the road, sir. Stand aside or bleed.",
+                "brevon": "Remember my name on the road, {sir}. Stand aside or bleed.",
                 "vespra": "You will be aware of my reputation. Withdraw, or suffer the consequences.",
                 "skar": "You know what I've done. Move or bleed.",
                 "qadir": "You have heard of me, I think. Please stand aside.",
@@ -462,7 +462,7 @@
             {
               "stance": "Honourable",
               "label": {
-                "brevon": "We'll be on our way, sir.",
+                "brevon": "We'll be on our way, {sir}.",
                 "vespra": "We shall proceed.",
                 "skar": "We're going.",
                 "qadir": "We will go on our way. Peace.",
@@ -490,7 +490,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "We'll be on our way, sir.",
+                "brevon": "We'll be on our way, {sir}.",
                 "vespra": "We shall proceed.",
                 "skar": "We're going.",
                 "qadir": "We will go on our way. Peace.",
@@ -526,13 +526,13 @@
           "interject": {
             "who": "Sergeant",
             "text": {
-              "brevon": "Begging your pardon, he's counting our wagons. Silver will buy this road.",
-              "vespra": "Captain, he is inventorying our wagons. Payment will likely succeed.",
-              "skar": "Counting our wagons. Pay him.",
-              "qadir": "Captain, he counts our wagons as we speak. Silver would open the way.",
-              "naryn": "He's counting wagons. Silver works.",
-              "brinemere": "He's doing sums on our wagons, Captain. He's for sale.",
-              "tarn": "Captain, he numbers our wagons. Coin would satisfy him."
+              "brevon": "Begging your pardon, {he}'s counting our wagons. Silver will buy this road.",
+              "vespra": "Captain, {he} is inventorying our wagons. Payment will likely succeed.",
+              "skar": "Counting our wagons. Pay {him}.",
+              "qadir": "Captain, {he} counts our wagons as we speak. Silver would open the way.",
+              "naryn": "{He}'s counting wagons. Silver works.",
+              "brinemere": "{He}'s doing sums on our wagons, Captain. {He}'s for sale.",
+              "tarn": "Captain, {he} numbers our wagons. Coin would satisfy {him}."
             }
           },
           "choices": [
@@ -570,7 +570,7 @@
                 "brevon": "Your baggage is short of oats. Take eighty crowns instead of a fight.",
                 "vespra": "I observe your supply is deficient. Eighty crowns would remedy it, without engagement.",
                 "skar": "Your horses are hungry. Eighty. No fight.",
-                "qadir": "Your horses look thin, my lord. Eighty crowns would feed them.",
+                "qadir": "Your horses look thin, {lord}. Eighty crowns would feed them.",
                 "naryn": "Your mounts need oats. Eighty, and we ride.",
                 "brinemere": "You're short of feed. Eighty buys plenty.",
                 "tarn": "Your train is hungry. Take eighty, and spare the blood."
@@ -642,7 +642,7 @@
                 "brevon": "Step out and draw.",
                 "vespra": "Come forward and draw.",
                 "skar": "Draw.",
-                "qadir": "Come, my lord. Draw.",
+                "qadir": "Come, {lord}. Draw.",
                 "naryn": "Draw, then!",
                 "brinemere": "Let's see what you're worth.",
                 "tarn": "Draw, and God judge."
@@ -652,7 +652,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Then we've no more to say, sir. Back to my men.",
+                "brevon": "Then we've no more to say, {sir}. Back to my men.",
                 "vespra": "Then our discussion is concluded. I shall return to my company.",
                 "skar": "Done talking. Back to my men.",
                 "qadir": "Then I will return to my men. Go carefully.",
@@ -680,7 +680,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Then we've no more to say, sir. Back to my men.",
+                "brevon": "Then we've no more to say, {sir}. Back to my men.",
                 "vespra": "Then our discussion is concluded. I shall return to my company.",
                 "skar": "Done talking. Back to my men.",
                 "qadir": "Then I will return to my men. Go carefully.",
@@ -744,13 +744,13 @@
           "interject": {
             "who": "Sergeant",
             "text": {
-              "brevon": "Begging your pardon, he's spoiling for it. Only steel or a dare will do.",
-              "vespra": "Captain, he is eager to engage. A challenge may answer better than argument.",
-              "skar": "He wants a fight. Dare him or fight him.",
-              "qadir": "Captain, his blood is up. Words will not cool him.",
-              "naryn": "He's pawing the ground. Dare him.",
-              "brinemere": "He's itching, Captain. No use offering money.",
-              "tarn": "Captain, he is set on fighting. A challenge may turn him."
+              "brevon": "Begging your pardon, {he}'s spoiling for it. Only steel or a dare will do.",
+              "vespra": "Captain, {he} is eager to engage. A challenge may answer better than argument.",
+              "skar": "{He} wants a fight. Dare {him} or fight {him}.",
+              "qadir": "Captain, {his} blood is up. Words will not cool {him}.",
+              "naryn": "{He}'s pawing the ground. Dare {him}.",
+              "brinemere": "{He}'s itching, Captain. No use offering money.",
+              "tarn": "Captain, {he} is set on fighting. A challenge may turn {him}."
             }
           },
           "choices": [
@@ -787,7 +787,7 @@
                 "brevon": "Your men marched hard. Give them a clean road instead of a ditch.",
                 "vespra": "Your company is fatigued. Permit them a quiet day.",
                 "skar": "Your men are spent. Don't kill them in a ditch.",
-                "qadir": "Your people are weary, my lord. Do not spend them.",
+                "qadir": "Your people are weary, {lord}. Do not spend them.",
                 "naryn": "Your horses are blown. Don't ride them into it.",
                 "brinemere": "Tired men die cheap. Don't waste them.",
                 "tarn": "Your men are weary. Have mercy on them."
@@ -853,7 +853,7 @@
             {
               "stance": "Bold",
               "label": {
-                "brevon": "Then we've no more to say, sir. Back to my men.",
+                "brevon": "Then we've no more to say, {sir}. Back to my men.",
                 "vespra": "Then our discussion is concluded. I shall return to my company.",
                 "skar": "Done talking. Back to my men.",
                 "qadir": "Then I will return to my men. Go carefully.",
@@ -889,13 +889,13 @@
           "interject": {
             "who": "Sergeant",
             "text": {
-              "brevon": "Begging your pardon, he's holding back his reserve. He'd take a cheaper way out.",
-              "vespra": "Captain, the reserve has not been committed. He appears to seek an alternative.",
-              "skar": "He's holding men back. Doesn't want it.",
-              "qadir": "Captain, he keeps men in reserve. I think he hopes not to fight.",
-              "naryn": "Half his herd's held back. He doesn't want this.",
-              "brinemere": "He's not spending his reserve. He's after a bargain.",
-              "tarn": "Captain, he holds men back. He would avoid battle if he could."
+              "brevon": "Begging your pardon, {he}'s holding back {his} reserve. {He}'d take a cheaper way out.",
+              "vespra": "Captain, the reserve has not been committed. {He} appears to seek an alternative.",
+              "skar": "{He}'s holding men back. Doesn't want it.",
+              "qadir": "Captain, {he} keeps men in reserve. I think {he} hopes not to fight.",
+              "naryn": "Half {his} herd's held back. {He} doesn't want this.",
+              "brinemere": "{He}'s not spending {his} reserve. {He}'s after a bargain.",
+              "tarn": "Captain, {he} holds men back. {He} would avoid battle if {he} could."
             }
           },
           "choices": [
@@ -933,7 +933,7 @@
                 "brevon": "Come down off that ridge and settle it blade to blade.",
                 "vespra": "I invite you to descend and settle it personally.",
                 "skar": "Get down here. Blades.",
-                "qadir": "Come down, my lord, and meet me.",
+                "qadir": "Come down, {lord}, and meet me.",
                 "naryn": "Come off your hill and fight me.",
                 "brinemere": "Come down. I'm not climbing for free.",
                 "tarn": "Come down and face me."
@@ -1027,7 +1027,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Then we've no more to say, sir. Back to my men.",
+                "brevon": "Then we've no more to say, {sir}. Back to my men.",
                 "vespra": "Then our discussion is concluded. I shall return to my company.",
                 "skar": "Done talking. Back to my men.",
                 "qadir": "Then I will return to my men. Go carefully.",
@@ -1063,13 +1063,13 @@
           "interject": {
             "who": "Sergeant",
             "text": {
-              "brevon": "Begging your pardon, he'll keep his word if we strike a clean bargain. No tricks.",
-              "vespra": "Captain, he may be relied upon to honour terms. I advise against deception.",
-              "skar": "He keeps his word. No tricks.",
-              "qadir": "Captain, I believe he is a true man. Deal openly with him.",
-              "naryn": "He rides straight. So should we.",
-              "brinemere": "He's honest, Captain. Don't try to short him.",
-              "tarn": "Captain, he is a man of his oath. Deal truly."
+              "brevon": "Begging your pardon, {he}'ll keep {his} word if we strike a clean bargain. No tricks.",
+              "vespra": "Captain, {he} may be relied upon to honour terms. I advise against deception.",
+              "skar": "{He} keeps {his} word. No tricks.",
+              "qadir": "Captain, I believe {he} is a true man. Deal openly with {him}.",
+              "naryn": "{He} rides straight. So should we.",
+              "brinemere": "{He}'s honest, Captain. Don't try to short {him}.",
+              "tarn": "Captain, {he} is a man of {his} oath. Deal truly."
             }
           },
           "choices": [
@@ -2800,7 +2800,7 @@
             {
               "stance": "Honourable",
               "label": {
-                "brevon": "My respects to your house, sir, and any word you have from the roads.",
+                "brevon": "My respects to your house, {sir}, and any word you have from the roads.",
                 "vespra": "I present my compliments, and would welcome any intelligence you have.",
                 "skar": "Respects. What's the news?",
                 "qadir": "Peace on your house. I would gladly hear what you have heard.",
@@ -2817,7 +2817,7 @@
                 "brevon": "I've wages due at the week's end. Where's the real work?",
                 "vespra": "My payroll falls due shortly. Is there substantial employment?",
                 "skar": "I need pay. Got work?",
-                "qadir": "My men must be paid soon, my lord. Is there work?",
+                "qadir": "My men must be paid soon, {lord}. Is there work?",
                 "naryn": "My riders need feeding. Where's the work?",
                 "brinemere": "Wages Friday. Who pays best?",
                 "tarn": "I must pay my men. Is there honest work?"
@@ -2886,7 +2886,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Get on with your business, sir.",
+                "brevon": "Get on with your business, {sir}.",
                 "vespra": "Please state your terms.",
                 "skar": "Get to it.",
                 "qadir": "Tell me, then.",
@@ -2940,7 +2940,7 @@
             {
               "stance": "Sly",
               "label": {
-                "brevon": "Council matters, then, sir.",
+                "brevon": "Council matters, then, {sir}.",
                 "vespra": "To council matters, then.",
                 "skar": "Council, then.",
                 "qadir": "As you wish. The council.",
@@ -2975,7 +2975,7 @@
             {
               "stance": "Honourable",
               "label": {
-                "brevon": "Your hospitality does your house credit, sir. How fares the realm?",
+                "brevon": "Your hospitality does your house credit, {sir}. How fares the realm?",
                 "vespra": "You honour me. How do matters stand in the realm?",
                 "skar": "Good of you. How's the realm?",
                 "qadir": "You are most kind. How does the realm fare?",
@@ -3088,7 +3088,7 @@
                 "brevon": "I'm listening.",
                 "vespra": "Pray continue.",
                 "skar": "Go on.",
-                "qadir": "I am listening, my lord.",
+                "qadir": "I am listening, {lord}.",
                 "naryn": "Tell me.",
                 "brinemere": "I'm all ears.",
                 "tarn": "I hear you."
@@ -3137,7 +3137,7 @@
                 "brevon": "I didn't ride here for a warm fire. We have business.",
                 "vespra": "I have not come for hospitality. There is business.",
                 "skar": "Not here for your fire. Business.",
-                "qadir": "I did not come seeking comfort, my lord. There is business.",
+                "qadir": "I did not come seeking comfort, {lord}. There is business.",
                 "naryn": "I didn't ride all day for your hearth.",
                 "brinemere": "I'm not here for the free wine you're not offering.",
                 "tarn": "I did not come for comfort."
@@ -3203,7 +3203,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Get on with your business, sir.",
+                "brevon": "Get on with your business, {sir}.",
                 "vespra": "Please state your terms.",
                 "skar": "Get to it.",
                 "qadir": "Tell me, then.",
@@ -3265,7 +3265,7 @@
             {
               "stance": "Honourable",
               "label": {
-                "brevon": "A realm that counts its silver keeps its garrisons fed, sir.",
+                "brevon": "A realm that counts its silver keeps its garrisons fed, {sir}.",
                 "vespra": "A well-audited realm maintains its garrisons.",
                 "skar": "Good counting. Fed men.",
                 "qadir": "Careful accounts mean full bellies on the walls. It is wise.",
@@ -3299,7 +3299,7 @@
                 "qadir": "Forgive me, I came for work and not for accounts.",
                 "naryn": "I came for work, not counting.",
                 "brinemere": "I didn't come for arithmetic. I came to be paid.",
-                "tarn": "I came seeking work, my lord."
+                "tarn": "I came seeking work, {lord}."
               },
               "next": "greedy_dry",
               "opinionDelta": 1
@@ -3424,10 +3424,10 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Prayers don't hold a ford, my lord. Spears do.",
+                "brevon": "Prayers don't hold a ford, {lord}. Spears do.",
                 "vespra": "With respect, fords are held by arms rather than devotion.",
                 "skar": "Prayers don't hold fords.",
-                "qadir": "Forgive me, my lord, but a river is not held by prayer alone.",
+                "qadir": "Forgive me, {lord}, but a river is not held by prayer alone.",
                 "naryn": "The Sky helps the one with the lance.",
                 "brinemere": "Prayer's free. Spears aren't, and you need them.",
                 "tarn": "God helps those who stand at the ford."
@@ -3493,7 +3493,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Get on with your business, sir.",
+                "brevon": "Get on with your business, {sir}.",
                 "vespra": "Please state your terms.",
                 "skar": "Get to it.",
                 "qadir": "Tell me, then.",
@@ -3572,7 +3572,7 @@
                 "brevon": "You want seats moved. Tell me where my banner fits.",
                 "vespra": "You seek a change in the council. Where may my company serve?",
                 "skar": "You're climbing. Where do I go?",
-                "qadir": "You wish to rise, my lord. Where do I stand in it?",
+                "qadir": "You wish to rise, {lord}. Where do I stand in it?",
                 "naryn": "You want the high ground. Where do I ride?",
                 "brinemere": "You're investing in yourself. What's my share?",
                 "tarn": "You mean to rise. Where is my place?"
@@ -3614,7 +3614,7 @@
                 "brevon": "Tell me your plans.",
                 "vespra": "I should be interested to hear your intentions.",
                 "skar": "Plans. Go.",
-                "qadir": "I would hear your plans, my lord.",
+                "qadir": "I would hear your plans, {lord}.",
                 "naryn": "Where are we riding?",
                 "brinemere": "What's the scheme?",
                 "tarn": "What is your intent?"
@@ -3641,7 +3641,7 @@
                 "brevon": "Show me.",
                 "vespra": "Please show me.",
                 "skar": "Show me.",
-                "qadir": "Show me, my lord.",
+                "qadir": "Show me, {lord}.",
                 "naryn": "Let's see.",
                 "brinemere": "Let's see the goods.",
                 "tarn": "Show me."
@@ -3665,7 +3665,7 @@
             {
               "stance": "Blunt",
               "label": {
-                "brevon": "Get on with your business, sir.",
+                "brevon": "Get on with your business, {sir}.",
                 "vespra": "Please state your terms.",
                 "skar": "Get to it.",
                 "qadir": "Tell me, then.",

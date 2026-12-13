@@ -144,6 +144,10 @@ partial class Campaign
             .Replace("{his}", ch.Female ? "her" : "his")
             .Replace("{His}", ch.Female ? "Her" : "His")
             .Replace("{him}", ch.Female ? "her" : "him")
+            .Replace("{Him}", ch.Female ? "Her" : "Him")
+            .Replace("{sir}", ch.Female ? "my lady" : "sir")
+            .Replace("{lord}", ch.Female ? "my lady" : "my lord")
+            .Replace("{Lord}", ch.Female ? "My lady" : "My lord")
             .Replace("{party}", encounter?.Name ?? ch.Name)
             .Replace("{price}", price.ToString())
             .Replace("{halfprice}", Math.Max(15, price / 2).ToString());

@@ -18,7 +18,8 @@ public sealed partial class Campaign
     {
         var fits = TalkLines.All.Where(l => l.Topic == "you_" + topic).ToList();
         return fits[Math.Abs(Rng.Mix(ch.Id, Day, 5)) % fits.Count].Text.In(CaptainPeople)
-            .Replace("{lord}", ch.Kind == "kin" ? ch.First != "" ? ch.First : ch.Name : ch.Female ? "my lady" : "my lord");
+            .Replace("{lord}", ch.Kind == "kin" ? ch.First != "" ? ch.First : ch.Name : ch.Female ? "my lady" : "my lord")
+            .Replace("{Lord}", ch.Female ? "My lady" : "My lord").Replace("{sir}", ch.Female ? "my lady" : "sir");
     }
 
     /// How a topic's help text reads for this person.
