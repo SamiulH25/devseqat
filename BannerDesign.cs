@@ -224,7 +224,7 @@ public sealed class BannerDesign
                 }
             }
             if (h.Division != BannerDivision.Plain) d.Layers.Add(new BannerLayer { Shape = "div." + h.Division, W = 1, H = 1, C1 = f2 });
-            if (h.Charge != Emblem.None) d.Layers.Add(new BannerLayer { Shape = "em." + h.Charge, W = 0.92f, H = 0.92f });
+            if (h.Charge != Emblem.None) d.Layers.Add(new BannerLayer { Shape = BannerPresets.ShapeOf(h.Charge) ?? "em." + h.Charge, W = 0.86f, H = 0.86f });
             return old[k] = d;
         }
     }

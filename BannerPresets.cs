@@ -31,7 +31,7 @@ public static class BannerPresets
         ("RAVENFEAST", D(Argent, "pennon", "raven", L("splatter", Scarlet, x: 0.3f, w: 0.9f, h: 1), L("raven", Sable, Iron, x: 0.36f, w: 0.85f)).With(d => { d.Hem = "barred"; d.HemColor = Sable; d.Tails = "feathers"; d.TailColor = Sable; })),
         ("WHEEL OF SWORDS", D(Plum, "vexillum", "star_long", L("gyronny12", Royal), L("sword", Silver, Gold, w: 0.26f, h: 0.42f, rep: BannerRepeat.Ring, n: 8), L("eye_rays", Gold, Plum, w: 0.3f)).With(d => { d.Hem = "beaded"; d.HemColor = Gold; })),
         ("THE OLD OAK", D(Forest, "shield_cloth", "oak_leaf", L("per_chevron", Pine), L("tree_roots", Gold, Scarlet, w: 0.9f)).With(d => { d.Hem = "double"; d.HemColor = Gold; d.Tails = "leaves"; d.TailColor = Moss; })),
-        ("WYRMBANE", D(Pine, "windsock", "fish", L("scale_mail", Moss), L("eye", Gold, Scarlet, x: 0.12f, y: 0.5f, w: 0.36f), L("tooth_row", Argent, x: 0.04f, y: 0.9f, w: 0.5f, h: 0.3f), L("fade_across", Scarlet, solid: 3)).With(d => d.Tails = "feathers")),
+        ("WYRMBANE", D(Pine, "great", "fish", L("per_bend", Forest), L("circle", Gold, w: 0.92f), L("circle", Pine, w: 0.8f), L("wyvern", Gold, Scarlet, w: 0.68f)).With(d => { d.Hem = "toothed"; d.HemColor = Gold; d.Tails = "feathers"; })),
         ("BLOODY HAND", D(Argent, "square", "fist", L("dripping", Scarlet), L("hand_red", Scarlet, Blood, y: 0.6f, w: 0.78f)).With(d => d.Wear = 1)),
         ("TWIN MOONS", D(Navy, "swallowtail", "crescent_up", L("stars_seven", Ice, x: 0.36f, w: 0.95f), L("crescent", Silver, x: 0.3f, w: 0.62f), L("crescent", Gold, x: 0.52f, w: 0.62f, flip: true)).With(d => { d.Hem = "stitched"; d.HemColor = Silver; })),
         ("PLAGUE SAINT", D(Moss, "tall", "lantern", L("lattice", Pine, solid: 3), L("skull_side", Cream, Scarlet, y: 0.22f, w: 0.8f), L("candle", Cream, Gold, y: 0.5f, w: 0.6f), L("hourglass", Gold, Cream, y: 0.78f, w: 0.6f)).With(d => { d.Cords = "beads"; d.Bells = "bells"; })),
@@ -98,61 +98,75 @@ public static class BannerPresets
         return realms[Math.Clamp(p, 0, realms.Length - 1)];
     }
 
-    static readonly string[] Beasts = { "lion", "lion_passant", "wolf", "wolf_head", "fox", "boar", "bear", "bear_head", "stag", "stag_head", "horse_head", "hound", "ram_head", "bull_head", "eagle", "eagle_double", "raven", "owl", "rooster", "swan", "serpent", "wyvern", "griffin", "fish", "pike", "bee", "hare" };
-    static readonly string[] Things = { "sword", "axe_double", "swords_crossed", "tower", "castle", "crown", "chalice", "key", "keys_crossed", "bell", "helm", "wheel", "anchor", "sun", "crescent", "star8", "comet", "rose", "lily", "oak", "pine", "thistle", "sheaf", "hand", "heart", "wings", "gauntlet", "longship", "flame", "horn" };
-    static readonly string[] Grounds = { "per_pale_x", "per_fess", "per_bend", "per_chevron", "quartered", "gyronny", "saltire", "cross", "pall", "chevron", "bend", "pile", "chief_toothed", "chief_wavy", "fess_wavy", "fess_stepped", "pale", "base_stepped", "flaunches", "bordure_toothed", "checky", "paly", "barry_wavy", "lozengy", "fur", "scale_mail", "rays", "orle", "tressure", "fret", "half_down_wavy" };
+    /// The charges drawn well enough to stand alone on a house's cloth.
+    static readonly string[] Beasts = { "lion", "lion_passant", "wolf", "wolf_head", "fox", "boar", "bear", "bear_head", "stag", "stag_head", "horse_head", "hound", "ram_head", "bull_head", "eagle", "eagle_double", "raven", "owl", "rooster", "swan", "serpent", "wyvern", "griffin", "fish", "bee", "hare" };
+    static readonly string[] Things = { "sword", "axe_double", "swords_crossed", "tower", "castle", "crown", "chalice", "key", "keys_crossed", "bell", "helm", "wheel", "anchor", "sun", "crescent", "star8", "comet", "rose", "lily", "oak", "pine", "thistle", "sheaf", "gauntlet", "heart", "wings", "longship", "flame", "horn" };
+    /// Grounds calm enough to leave the charge clear.
+    static readonly string[] Grounds = { "", "", "per_pale", "per_bend", "per_chevron", "flaunches", "chief_toothed", "chief_wavy", "base_wavy", "base_stepped", "pale", "per_saltire", "bordure_toothed", "pile" };
+    /// Colours chosen to sit together: the cloth, its shade, the metal of the charge and the colour that picks it out.
+    static readonly (int Field, int Shade, int Metal, int Accent)[] Schemes =
+    {
+        (Crimson, Burgundy, Gold, Sable), (Azure, Navy, Argent, Gold), (Forest, Pine, Argent, Scarlet), (Sable, Slate, Gold, Scarlet),
+        (Navy, Royal, Gold, Cream), (Burgundy, Blood, Cream, Gold), (Teal, Sea, Cream, Gold), (Plum, Royal, Argent, Gold),
+        (Blood, Sable, Argent, Gold), (Gold, Ochre, Sable, Scarlet), (Argent, Silver, Crimson, Sable), (Cream, Straw, Navy, Crimson),
+        (Rust, Umber, Cream, Sable), (Sable, Blood, Argent, Scarlet), (Slate, Navy, Ice, Gold), (Ochre, Rust, Cream, Sable),
+    };
 
-    /// Arms drawn by lot from a number (a house, a lord, RANDOMISE): a ground in two colours, a beast or thing over it that
-    /// stands out from both. `cloth` and `trim` keep it in a side's colours.
+    /// Arms drawn by lot from a number (a house, a lord, RANDOMISE): colours that sit together, a calm ground, and one bold
+    /// charge in a set composition. `realmColours` keeps it in a side's colours.
     public static BannerDesign Draw(int seed, bool realmColours, string culture = "")
     {
         int at = 0;
         int R(int n) => (int)((uint)Rng.Mix(seed, ++at, 0x6a2e) % (uint)n);
-        int Pick(params int[] of) => of[R(of.Length)];
-        var d = new BannerDesign();
-        int ground, second, charge, charge2;
-        if (realmColours) { ground = Cloth; second = Dark; charge = Trim; charge2 = Dark; if (R(3) == 0) charge2 = Pick(Gold, Scarlet, Cream); }
-        else
-        {
-            bool dark = R(2) == 0;
-            int[] deep = { Azure, Crimson, Sable, Forest, Royal, Teal, Burgundy, Slate, Navy, Sea, Plum, Pine, Umber, Blood, Rust }, light = { Gold, Argent, Cream, Ice, Straw, Silver, Sky, Tan, Copper, Lilac, Jade };
-            ground = dark ? Pick(deep) : Pick(light);
-            do second = dark ? Pick(deep) : Pick(light); while (second == ground);
-            charge = dark ? Pick(light) : Pick(deep);
-            charge2 = dark ? Pick(Scarlet, Gold, Cream, Sable) : Pick(Gold, Scarlet, Cream, Sable);
-            if (charge2 == charge) charge2 = second;
-        }
-        d.Base = ground;
-        string g = Grounds[R(Grounds.Length)];
-        if (BannerShapes.Has(g)) d.Layers.Add(L(g, second));
-        string thing = R(5) < 3 ? Beasts[R(Beasts.Length)] : Things[R(Things.Length)];
+        var (field, shade, metal, accent) = Schemes[R(Schemes.Length)];
+        if (realmColours) (field, shade, metal, accent) = (Cloth, Dark, Trim, Dark);
+        var d = new BannerDesign { Base = field };
         string[] flown = culture switch
         {
-            "steppe" => new[] { "flame", "long_pennon", "triangle", "windsock", "streamer" },
-            "southern" => new[] { "gonfalon_point", "vexillum", "tall", "schwenkel" },
-            "northern" => new[] { "pennon", "ragged", "axe_blade", "wing", "triangle" },
+            "steppe" => new[] { "flame", "swallowtail", "fork" },
+            "southern" => new[] { "gonfalon_point", "vexillum", "gonfalon" },
+            "northern" => new[] { "ragged", "swallowtail", "scalloped" },
             "order" => new[] { "gonfalon", "gonfalon_swallow", "shield_cloth", "vexillum" },
-            _ => new[] { "square", "great", "swallowtail", "fork", "scalloped", "gonfalon", "shield_cloth", "schwenkel" },
+            _ => new[] { "square", "great", "swallowtail", "scalloped", "gonfalon", "gonfalon_point", "gonfalon_swallow", "shield_cloth" },
         };
         d.Cloth = flown[R(flown.Length)];
         var c = BannerParts.Cloth(d.Cloth);
-        float x = c.Bar ? 0.5f : d.Cloth is "square" or "great" or "scalloped" ? 0.5f : 0.4f, y = c.Bar ? 0.44f : d.Cloth == "triangle" ? 0.36f : 0.5f;
-        switch (R(6))
+        float x = c.Bar || d.Cloth is "square" or "great" or "scalloped" ? 0.5f : 0.43f, y = c.Bar ? 0.46f : 0.5f;
+        string g = Grounds[R(Grounds.Length)];
+        string thing = R(5) < 3 ? Beasts[R(Beasts.Length)] : Things[R(Things.Length)];
+        int form = R(6);
+        // A roundel or three stars need a plain field round them.
+        if (form <= 1 && g is "chief_toothed" or "chief_wavy" or "base_wavy" or "base_stepped" or "pile") g = "";
+        if (g != "" && BannerShapes.Has(g)) d.Layers.Add(L(g, shade));
+        switch (form)
         {
-            case 0: d.Layers.Add(L(thing, charge, charge2, x, y, 0.4f, rep: c.Bar ? BannerRepeat.Column : BannerRepeat.Row, n: 2)); break;
-            case 1: d.Layers.Add(L("circle", charge, x: x, y: y, w: 0.82f)); d.Layers.Add(L(thing, ground == charge ? second : ground, charge2, x, y, 0.62f)); break;
-            case 2: d.Layers.Add(L(thing, charge, charge2, x, y, 0.8f)); d.Layers.Add(L("star6", charge2, x: x, y: 0.17f, w: 0.16f, rep: BannerRepeat.Row)); break;
-            default: d.Layers.Add(L(thing, charge, charge2, x, y, 0.84f)); break;
+            case 0: // in a roundel
+                d.Layers.Add(L("circle", metal, x: x, y: y, w: 0.9f));
+                d.Layers.Add(L("circle", field, x: x, y: y, w: 0.78f));
+                d.Layers.Add(L(thing, metal, accent, x, y, 0.64f));
+                break;
+            case 1: // three stars over it
+                d.Layers.Add(L(thing, metal, accent, x, y + 0.05f, 0.8f));
+                d.Layers.Add(L("star6", metal, x: x, y: c.Bar ? 0.11f : 0.14f, w: 0.19f, rep: BannerRepeat.Row));
+                break;
+            default: d.Layers.Add(L(thing, metal, accent, x, y, 0.9f)); break;
         }
-        d.Hem = new[] { "none", "plain", "double", "stitched", "toothed", "barred", "gilt" }[R(7)];
-        d.HemColor = charge;
+        d.Hem = new[] { "plain", "double", "gilt", "stitched", "barred" }[R(5)];
+        d.HemColor = metal;
         var free = BannerParts.Finials.Where(p => p.Earn == "" && p.Id != "none").ToArray();
         d.Finial = free[R(free.Length)].Id;
         d.Cords = new[] { "none", "none", "cord", "tassels", "ribbons" }[R(5)];
         d.Tails = culture == "steppe" ? new[] { "horse_tail", "two_tails" }[R(2)] : culture == "northern" ? new[] { "none", "fur", "feathers" }[R(3)] : "none";
-        d.CordColor = charge;
+        d.CordColor = metal;
         return d;
     }
+
+    /// The drawn shape that stands for a plain heraldry's charge; null where there is none.
+    public static string? ShapeOf(Emblem e) => e switch
+    {
+        Emblem.Chevron => "piece_chevron", Emblem.Saltire => "axes_crossed", Emblem.Lozenge => "lozenge", Emblem.Cross => "cross_greek", Emblem.Sun => "sun", Emblem.Star => "star5",
+        Emblem.Sword => "sword", Emblem.Axe => "axe_double", Emblem.Tower => "tower", Emblem.Crescent => "crescent", Emblem.Crown => "crown", Emblem.Rose => "rose", Emblem.Chalice => "chalice", _ => null,
+    };
 
     static readonly string[] Marks = { "star6", "crescent", "lozenge", "cross_greek", "sword", "tower", "rose", "axe_double", "crown", "sun", "heart", "ring" };
     static readonly Dictionary<(int, int, string, int), BannerDesign> variants = new();
@@ -170,19 +184,26 @@ public static class BannerPresets
             d.Cloth = role switch { "cavalry" or "horse" => bar ? "gonfalon_swallow" : "pennon", "archers" or "skirmishers" => bar ? "gonfalon" : "fork", _ => main.Cloth };
             while (d.Layers.Count > BannerDesign.MaxLayers - 2) d.Layers.RemoveAt(0);
             int back = main.Base == RealmTrimOr(main) ? Sable : RealmTrimOr(main);
-            string mark = charge >= 0 && charge < Style.EmblemCount && (Emblem)charge != Emblem.None
-                ? (Emblem)charge switch { Emblem.Chevron => "piece_chevron", Emblem.Saltire => "axes_crossed", Emblem.Lozenge => "lozenge", Emblem.Cross => "cross_greek", Emblem.Sun => "sun", Emblem.Star => "star5", Emblem.Sword => "sword",
-                    Emblem.Axe => "axe_double", Emblem.Tower => "tower", Emblem.Crescent => "crescent", Emblem.Crown => "crown", Emblem.Rose => "rose", Emblem.Chalice => "chalice", _ => Marks[(int)(n % (uint)Marks.Length)] }
-                : Marks[(int)(n % (uint)Marks.Length)];
+            string mark = (charge >= 0 && charge < Style.EmblemCount ? ShapeOf((Emblem)charge) : null) ?? Marks[(int)(n % (uint)Marks.Length)];
             bool low = (n >> 8 & 1) != 0 && !bar && role is not "cavalry" and not "horse";
-            float y = low ? 0.88f : 0.12f;
-            d.Layers.Add(L("bar", back, x: 0.5f, y: y, w: 4, h: 1.2f));
-            d.Layers.Add(L(mark, main.Base, Dark, x: bar ? 0.5f : 0.16f, y: y, w: 0.24f, rep: (n >> 10) % 3 == 0 && bar ? BannerRepeat.Row : BannerRepeat.None, n: 3));
+            float y = low ? 0.92f : 0.09f;
+            d.Layers.Add(L("bar", back, x: 0.5f, y: y, w: 4, h: 0.8f));
+            d.Layers.Add(L(mark, main.Base, Dark, x: bar ? 0.5f : 0.16f, y: y, w: 0.18f, rep: (n >> 10) % 3 == 0 && bar ? BannerRepeat.Row : BannerRepeat.None, n: 3));
             return variants[k] = d;
         }
     }
     /// The colour a company's bar is laid in: the colour of the design's last plain layer, else the realm's trim.
     static int RealmTrimOr(BannerDesign d) => d.Layers.LastOrDefault(l => !l.Hidden && l.C1 != d.Base)?.C1 ?? Trim;
+
+    static BannerDesign Band(string kind)
+    {
+        uint n = (uint)Rng.Of(kind);
+        // A rebel king's rag keeps his own colour; a band's is whatever it stole.
+        int rag = kind.StartsWith("king") ? Cloth : new[] { Cloth, Blood, Sable, Umber, Pine, Slate, Burgundy }[n % 7];
+        string device = new[] { "skull", "hand_red", "axes_crossed", "wolf_head", "shackles", "skull_bones", "raven", "boar", "swords_crossed" }[(n >> 8) % 9];
+        string ground = new[] { "per_bend", "chief_toothed", "base_stepped", "per_pale" }[(n >> 16) % 4];
+        return D(rag, "ragged", "none", L(ground, Sable), L(device, Cream, Scarlet, y: 0.52f, w: 0.86f)).With(d => { d.Wear = 1; d.Pole = "birch"; });
+    }
 
     static readonly Dictionary<string, BannerDesign> outlaws = new();
     /// The rags of bands and beasts by their kind.
@@ -195,7 +216,7 @@ public static class BannerPresets
             {
                 "goblin" => D(Moss, "ragged", "horns", L("jaw", Argent, Blood, y: 0.55f, w: 0.85f), L("eye", Gold, Scarlet, y: 0.2f, w: 0.3f, h: 0.2f, rep: BannerRepeat.Row, n: 2)).With(d => { d.Wear = 2; d.Pole = "bone"; d.Bells = "bones"; }),
                 "undead" => D(Sable, "curtain", "skull_side", L("ribcage", Iron, solid: 3, w: 1.1f), L("skull", Argent, Jade, y: 0.34f, w: 0.7f)).With(d => { d.Finial = "sword"; d.Wear = 3; d.Pole = "bone"; d.Cords = "chains"; }),
-                _ => D(Cloth, "ragged", "none", L("slash", Dark, w: 0.95f), L(new[] { "skull", "hand_red", "axes_crossed", "wolf_head", "shackles", "skull_bones" }[(int)((uint)Rng.Of(kind) % 6)], Trim, Dark, w: 0.66f)).With(d => { d.Wear = 2; d.Pole = "birch"; }),
+                _ => Band(kind),
             };
         }
     }

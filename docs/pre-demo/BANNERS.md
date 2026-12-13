@@ -25,6 +25,7 @@ enemies and realms; special parts are earned and both sides field a real standar
   - Paint: a 64x96 grid of palette indices, run-length coded in the save (0 = see-through).
 - **`BannerPainter`** (headless) rasterises a design to 64x96 pixels, without antialiasing. Everything shows this one picture.
 - **Shading** (`BannerShade.cs`): charges are raised (ink line, shadow, lit and shaded edge; only solid, unclipped, non-field layers) and the cloth is draped (folds, weave, turned edge, a sleeve when hung). `Flag(..., plain: true)` gives the flat colours for code that reads them (`Livery`, the minimap swatch).
+- **Generated arms** (`BannerPresets.Draw`): a hand-picked colour scheme, a calm ground, one large charge (bare, in a roundel or under three stars) on a cloth that keeps it whole. Add a charge to `Beasts`/`Things` only if it reads as a bold shape at menu size.
 - **`BannerAtlas`** (drawing) holds the pictures of the designs in use, found by a content hash, repainted only when one changes.
 - Colours: 32 tinctures for picking, plus the realm's own ("REALM" follows whom you serve). Colour-blind mode marks sides
   by a hem band in the side's colour, so a free design can never hide whose flag it is.
