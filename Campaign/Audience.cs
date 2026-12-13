@@ -8,52 +8,18 @@ public sealed record Reply(string Id, string Words, string Tag, string Brings = 
 /// what came of it. The screen is MapScreen.Talk.cs; the rules are Talk.cs and Favours.cs.
 public sealed partial class Campaign
 {
-    static readonly Dictionary<string, string[]> Spoken = new()
-    {
-        ["news"] = new[] { "How goes the war?" , "What have your riders seen?" },
-        ["walls"] = new[] { "Whose walls are thin?" },
-        ["hearts"] = new[] { "Who is tired of their king?" },
-        ["lords"] = new[] { "Whom do you trust, and whom do you not?" },
-        ["wants"] = new[] { "What is it you want, {lord}?" },
-        ["deal"] = new[] { "I can help with that. You have my word." },
-        ["coffers"] = new[] { "Here. Three hundred, and no interest." },
-        ["canvass"] = new[] { "I need your vote for a friend of mine." },
-        ["repay"] = new[] { "I owe you. Will silver settle it?" },
-        ["repay_loan"] = new[] { "I have your money." },
-        ["work"] = new[] { "Is there work for my company?" },
-        ["loan"] = new[] { "I need four hundred crowns for a month." },
-        ["ride"] = new[] { "Ride with me. You and all your men." },
-        ["men"] = new[] { "Lend me a company for a fortnight." },
-        ["council"] = new[] { "When the council hears my name, stand for me." },
-        ["passage"] = new[] { "I need your seal, to cross your country unharmed." },
-        ["word"] = new[] { "Speak of me to your king." },
-        ["esquires"] = new[] { "Your young kinsmen want a war. Send them to my banner." },
-        ["remounts"] = new[] { "My horses are spent. Let me have some of yours." },
-        ["peace"] = new[] { "This war has cost enough. End it." },
-        ["defect"] = new[] { "Your king does not deserve you. Swear to mine." },
-        ["demand"] = new[] { "Pay me, or fight me." },
-        ["gift"] = new[] { "A hundred crowns, with my compliments." },
-        ["gift_horse"] = new[] { "I brought you a horse. Mind the left side." },
-        ["insult"] = new[] { "I have met swineherds with better manners." },
-        ["court"] = new[] { "Walk with me a while." },
-        ["hand"] = new[] { "I would speak to your house of marriage." },
-        ["free"] = new[] { "Take your sword and horse, {lord}, and go home." },
-        ["parole"] = new[] { "Half the ransom, and your word not to fight me." },
-    };
-    static readonly Dictionary<string, (string Words, string Tag)> Pleas = new()
-    {
-        [""] = ("I ask this plainly, without bribes or threats.", "PLAIN"),
-        ["honour"] = ("You know what is right here. So do I.", "HONOUR"),
-        ["glory"] = ("They will sing about this.", "GLORY"),
-        ["faith"] = ("The saints see what we do with our chances.", "FAITH"),
-        ["fear"] = ("Think twice before you make an enemy of my company.", "FEAR"),
-        ["gold"] = ("There is a purse of a hundred in it, whatever you answer.", "100 CROWNS"),
-        ["promise"] = ("Do this, and I will help you get what you want.", "A PROMISE"),
-    };
+    /// How each way of putting a request is tagged; your words for it are in Data/talk.json ("you_case_<arg>").
+    static readonly Dictionary<string, string> Pleas = new()
+    { [""] = "PLAIN", ["honour"] = "HONOUR", ["glory"] = "GLORY", ["faith"] = "FAITH", ["fear"] = "FEAR", ["gold"] = "100 CROWNS", ["promise"] = "A PROMISE" };
     static readonly string[] AskMenu = { "news", "walls", "hearts", "lords" }, GiveMenu = { "gift", "gift_horse", "insult" }, MoneyMenu = { "work", "loan" };
 
-    string SayWords(Character ch, string topic) => Spoken[topic][Math.Abs(Rng.Mix(ch.Id, Day, 5)) % Spoken[topic].Length].Replace("{lord}", ch.Kind == "kin" ? ch.First != "" ? ch.First : ch.Name : ch.Female ? "my lady" : "my lord")
-        .Replace("{him}", ch.Female ? "her" : "him").Replace("{his}", ch.Female ? "her" : "his");
+    /// Your words for a topic (Data/talk.json "you_<topic>"), as your homeland says them.
+    string SayWords(Character ch, string topic)
+    {
+        var fits = TalkLines.All.Where(l => l.Topic == "you_" + topic).ToList();
+        return fits[Math.Abs(Rng.Mix(ch.Id, Day, 5)) % fits.Count].Text.In(CaptainPeople)
+            .Replace("{lord}", ch.Kind == "kin" ? ch.First != "" ? ch.First : ch.Name : ch.Female ? "my lady" : "my lord");
+    }
 
     /// How a topic's help text reads for this person.
     public string TopicText(Character ch, string topic)
@@ -92,11 +58,11 @@ public sealed partial class Campaign
         if (menu.StartsWith("case:"))
         {
             string topic = menu[5..];
-            foreach (var (arg, plea) in Pleas)
+            foreach (var (arg, tag) in Pleas)
             {
                 if (arg == "gold" && (S.Gold < 100 || topic is "loan" or "parole") || arg == "promise" && (!ch.WantKnown || ch.Want == "" || ch.Promise != "" || PromisesMade >= 2)) continue;
                 if (arg == "fear" && topic is ("loan" or "hand")) continue;
-                list.Add(new Reply("case_" + arg, plea.Words, plea.Tag, arg == "promise" ? WantTask(ch).Task + "." : arg == "gold" ? "Spent whatever the answer." : "", CannotAsk(ch, topic) ?? "",
+                list.Add(new Reply("case_" + arg, SayWords(ch, "case_" + arg), tag, arg == "promise" ? WantTask(ch).Task + "." : arg == "gold" ? "Spent whatever the answer." : "", CannotAsk(ch, topic) ?? "",
                     Odds(ch, topic, arg == "" ? Array.Empty<string>() : new[] { arg }), "", topic, arg));
             }
             return list;

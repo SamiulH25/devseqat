@@ -43,7 +43,7 @@ public sealed partial class Battle
         var fits = TalkLines.All.Where(l => l.Topic == topic && (l.Nature == "" || l.Nature == m.Nature)).ToList();
         if (fits.Any(l => l.Nature != "")) fits = fits.Where(l => l.Nature != "").ToList();
         if (fits.Count == 0) return;
-        string text = fits[(m.Id * 31 + Spoken.Count * 7) % fits.Count].Text.Replace("{man}", m.Name).Replace("{other}", other == "" ? "him" : other);
+        string text = fits[(m.Id * 31 + Spoken.Count * 7) % fits.Count].Text.Plain.Replace("{man}", m.Name).Replace("{other}", other == "" ? "him" : other);
         bool key = topic is "man_felled_captain" or "man_brother_down" or "man_saved";
         var mood = topic is "man_brother_down" ? VoiceMood.Grudge : topic is "man_saved" ? VoiceMood.Warm : VoiceMood.Command;
         Spoken.Add(new Said(m.Id, m.Name, text, Time, u.Squad, Key: key, Team: 0, Mood: mood, Culture: u.Type.Culture, Nature: m.Nature, Speaker: u));

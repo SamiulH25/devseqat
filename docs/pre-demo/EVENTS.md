@@ -32,8 +32,11 @@ Write text compactly and merge it with `tools/eventtext.py` (format in its heade
 **Rewritten:** `road.json`, `camp.json`, `war.json`, `town.json`.
 
 **Plan, in order (2026-12-13):**
-1. General talk in the same voices: lord talk (`Data/talk.json`, `Campaign/Talk.cs`) and parleys, then audiences
-   (`Campaign/Audience.cs`), companions (`CompanionTalk.cs`, `Dialogue.cs`) and camp talk (`CampTalk.cs`). About 700 lines
+**Lord talk done (2026-12-13):** `Data/talk.json` holds the lords' lines and your asks (`you_<topic>`) in all seven voices;
+lords' temper variants were dropped (they outranked the realm voice). Still shared: your menu openers (`Campaign/Audience.cs`),
+origin and legend remarks on greeting, and the news and want details a lord's line appends.
+
+1. General talk in the same voices: parleys and court scenes (`Data/dialogue/parley.json`), then companions (`CompanionTalk.cs`, `Dialogue.cs`) and camp talk (`CampTalk.cs`). About 700 lines
    today. Voice the greetings and main answers per realm; rare mood and temper variants stay shared. Needs realm voice on
    top of the mood/temper line picker. Show a sample before the bulk write.
 2. The other event files in `Data/events/` (origins, sites, court, faith, world, fief, aura, traits, wild, underlain,

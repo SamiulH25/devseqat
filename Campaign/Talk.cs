@@ -12,7 +12,8 @@ public sealed record TalkTopic(string Id, string Group, string Label, string Tex
 /// Your own men's lines (topics `man_*`, Campaign/CampTalk.cs) take a nature and a `when` instead.
 public sealed class TalkLine
 {
-    public string Topic = "greet", Mood = "", Temper = "", Outcome = "", Text = "", Nature = "", When = "";
+    public string Topic = "greet", Mood = "", Temper = "", Outcome = "", Nature = "", When = "";
+    public Words Text = "";
     public bool War;
 }
 
@@ -93,14 +94,17 @@ public sealed partial class Campaign
         {
             if (l.Topic.StartsWith("man_")) continue; // your own men's lines: ValidateMenTalk
             if (l.Nature != "" || l.When != "") yield return $"{l.Topic}: nature and when are for your men's lines";
-            if (l.Topic != "greet" && !Topics.Any(t => t.Id == l.Topic)) yield return $"unknown topic {l.Topic}";
+            if (l.Text.Voices.Count > 0 && !Words.Realms.SequenceEqual(l.Text.Voices.Keys)) yield return $"{l.Topic}: a voiced line needs all seven realms in order";
+            if (l.Topic is not ("greet" or "prisoner") && !l.Topic.StartsWith("you_") && !Topics.Any(t => t.Id == l.Topic)) yield return $"unknown topic {l.Topic}";
             if (l.Mood is not ("" or "warm" or "even" or "cold" or "hostile")) yield return $"unknown mood {l.Mood}";
             if (l.Temper != "" && !LordTraits.Contains(l.Temper)) yield return $"unknown temper {l.Temper}";
             if (l.Outcome is not ("" or "yes" or "no")) yield return $"unknown outcome {l.Outcome}";
-            if (l.Text.Trim() == "") yield return $"empty line for {l.Topic}";
+            if (l.Text.All.Any(t => t.Trim() == "")) yield return $"empty line for {l.Topic}";
         }
         foreach (var mood in new[] { "warm", "even", "cold", "hostile" })
             if (!lines.Any(l => l.Topic == "greet" && l.Mood == mood && l.Temper == "" && !l.War)) yield return $"no plain greeting for mood {mood}";
+        foreach (var id in Topics.Select(t => t.Id).Concat(Arguments.Select(a => "case_" + a)).Append("case_"))
+            if (!lines.Any(l => l.Topic == "you_" + id)) yield return $"no words of yours for {id}";
         foreach (var t in Topics)
         {
             if (!lines.Any(l => l.Topic == t.Id && l.Outcome is "yes" or "" && l.Mood == "" && l.Temper == "" && !l.War)) yield return $"no plain yes line for {t.Id}";
@@ -165,7 +169,7 @@ public sealed partial class Campaign
         int best = fits.Max(Score);
         var top = fits.Where(l => Score(l) == best).ToList();
         var line = top[(int)(Ease.Hash(ch.Id * 131 + Day * 7 + topic.Length) * top.Count) % top.Count];
-        return Fill(line.Text, ch, other);
+        return Fill(line.Text.In(CultureOfCharacter(ch)), ch, other);
     }
 
     string Fill(string text, Character ch, string other) => text
@@ -175,18 +179,12 @@ public sealed partial class Campaign
 
     public string Greeting(Character ch)
     {
-        if (PartyOfChar(ch) is { Captive: true }) return CaptiveGreeting(ch);
+        if (PartyOfChar(ch) is { Captive: true }) return Line(ch, "prisoner");
         string line = Line(ch, "greet");
         string note = OriginReaction(ch);
         if (note == "") note = LegendGreeting(ch);
         return note == "" ? line : line == "" ? note : line + " " + note;
     }
-
-    /// A prisoner's greeting: by temper, then by what they think of you.
-    string CaptiveGreeting(Character ch) =>
-        ch.Traits.Contains("Cruel") ? "Enjoy it. I keep a list." : ch.Traits.Contains("Honourable") ? "You beat me fairly. Name the terms, and I will keep them."
-        : ch.Traits.Contains("Greedy") ? "Let us talk about the price. It is always a price." : ch.Traits.Contains("Reckless") ? "One more charge and it would be you in this tent."
-        : OpinionOfYou(ch) >= 20 ? "I never thought to see you from this side of the rope." : OpinionOfYou(ch) <= -20 ? "Say what you came to say, and let me be." : "Your men feed me well enough. What do you want?";
 
     /// A short reaction to the captain's homeland, birth, past or road (PF2), empty when nothing special applies.
     string OriginReaction(Character ch)

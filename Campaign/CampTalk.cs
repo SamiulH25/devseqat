@@ -74,7 +74,7 @@ public sealed partial class Campaign
         var top = fits.Where(l => Score(l) == best).ToList();
         var line = top[(int)(Ease.Hash(m.Id * 131 + Day * 7 + topic.Length) * top.Count) % top.Count];
         string other = tie != null ? LivingMan(tie.Other)?.Name ?? "" : "";
-        return FillMan(line.Text, m, k, other);
+        return FillMan(line.Text.Plain, m, k, other);
     }
 
     /// A man's line or a camp event's words with the holes filled: {man}, {other}, {company}, {home}, {foe}, {you}.
@@ -98,7 +98,7 @@ public sealed partial class Campaign
             else if (!TalkWhens[l.Topic].Contains(l.When)) yield return $"{l.Topic}: unknown when {l.When}";
             if (l.Nature != "" && !Natures.Contains(l.Nature)) yield return $"{l.Topic}: unknown nature {l.Nature}";
             if (l.Mood != "" || l.Temper != "" || l.Outcome != "" || l.War) yield return $"{l.Topic}: a man's line takes nature and when, not mood, temper, outcome or war";
-            foreach (System.Text.RegularExpressions.Match h in System.Text.RegularExpressions.Regex.Matches(l.Text, @"\{(\w+)\}"))
+            foreach (System.Text.RegularExpressions.Match h in System.Text.RegularExpressions.Regex.Matches(l.Text.Plain, @"\{(\w+)\}"))
                 if (h.Groups[1].Value is not ("man" or "other" or "company" or "home" or "foe" or "you")) yield return $"{l.Topic}: unknown placeholder {h.Value}";
         }
         foreach (var (topic, whens) in TalkWhens)
