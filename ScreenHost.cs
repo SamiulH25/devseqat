@@ -963,6 +963,8 @@ sealed partial class ScreenHost : Game
             ("field", () => c.S.Event = new PendingEvent { Id = "battle_wounded_foe" }),
             ("shrine", () => c.S.Event = new PendingEvent { Id = "lector_blessing" }),
             ("town", () => c.S.Event = new PendingEvent { Id = "smith_offer" }),
+            ("voiced-man", () => { c.NameMan(c.Player.Companies[0], "Held the line."); c.RaiseEvent("men_dice"); }),
+            ("voiced-man-reply", () => { c.S.Gold = 500; c.NameMan(c.Player.Companies[0], "Held the line."); c.RaiseEvent("men_dice"); c.Choose(0); }),
             ("voiced", () => c.S.Event = new PendingEvent { Id = "ford_toll" }),
             ("voiced-reply", () => { c.S.Gold = 500; c.S.Event = new PendingEvent { Id = "ford_toll" }; c.Choose(0); }),
             ("voiced-fail", () => { c.S.Event = new PendingEvent { Id = "broken_axle" }; c.Choose(1); }),

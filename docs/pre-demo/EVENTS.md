@@ -29,7 +29,7 @@ devout. Word choice and manners, never phonetic spelling. Nothing clever, except
 
 Write text compactly and merge it with `tools/eventtext.py` (format in its header).
 
-**Rewritten:** `road.json`. **Still to do:** every other file in `Data/events/`.
+**Rewritten:** `road.json`, `camp.json`. **Still to do:** every other file in `Data/events/`.
 
 ## What is there now (and why it goes)
 

@@ -1,198 +1,1924 @@
 {
-  // The camp's events (docs/archive/COMPANY.md C5): the named men round the fire, at the evening's camp. The cast's "man" is a
-  // living man of the roll who fits; "other" is found from his ties. {company} is his company, {home} his village.
   "events": [
     {
-      "id": "men_blows", "moments": ["camp", "victory", "defeat"], "cast": { "man": { "where": ["tie:Rivals"] }, "other": { "where": ["tie:Rivals"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_blows",
+      "moments": [
+        "camp",
+        "victory",
+        "defeat"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "tie:Rivals"
+          ]
+        },
+        "other": {
+          "where": [
+            "tie:Rivals"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
       "title": "Blows at the Fire",
-      "text": "{man} and {other} have finally come to blows over who struck first at the last fight. Half of {company} is standing round them, and the other half is taking bets.",
+      "text": {
+        "brevon": "Begging your pardon, sir, but you'd best come. {man} and {other} of {company} are going at each other over who struck first in the last fight.",
+        "vespra": "Captain, I must report a disturbance. {man} and {other} of {company} are fighting over who struck first in the last engagement.",
+        "skar": "{man} and {other} of {company} are fighting. Who struck first. Come or don't.",
+        "qadir": "Captain, please come. {man} and {other} of {company} are fighting over who struck first, and words have not helped.",
+        "naryn": "{man} and {other} of {company} are at each other like two stallions, Captain. Each says he struck first.",
+        "brinemere": "Captain, {man} and {other} are fighting over who struck first, and half of {company} has money on it.",
+        "tarn": "Captain, {man} and {other} of {company} have come to blows over who struck first. It should be stopped or judged."
+      },
       "choices": [
-        { "label": "Put them on the same watch for a week", "outcome": { "text": "Seven cold nights with only each other to talk to. By the end they are sharing a blanket.", "do": ["tie", "cohesion:-1"] } },
-        { "label": "Let them finish it", "outcome": { "text": "It goes on longer than anyone expected. {man} gets up last, and he will not be fighting for a while.", "do": ["man_hurt", "man_deed", "cohesion:1"], "deed": "Fought {other} at the fire and shook his hand afterwards." } },
-        { "label": "Flog them both", "outcome": { "text": "Ten strokes each, in front of the company. The rivalry goes quiet, but it is still there.", "do": ["cohesion:-2"] } }
-      ]
+        {
+          "label": "Same watch for a week",
+          "outcome": {
+            "text": {
+              "brevon": "Right, sir. They'll be sick of each other or brothers by the end of it.",
+              "vespra": "Very good, Captain. I shall enter it in the roster.",
+              "skar": "Good. They'll hate that.",
+              "qadir": "It is a kind sentence, Captain. I think it may mend them.",
+              "naryn": "Two in one harness. They'll learn to pull together.",
+              "brinemere": "Free night watch out of it, too. Nicely done.",
+              "tarn": "So be it, Captain. God soften them."
+            },
+            "do": [
+              "tie",
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "That's enough. You two will stand watch together every night this week.",
+            "vespra": "You will both stand the same watch for one week. That is my ruling.",
+            "skar": "Enough. Same watch, both of you. All week.",
+            "qadir": "Peace, both of you. You will share the watch for a week, and perhaps learn to talk.",
+            "naryn": "Break it up. You two ride the night watch together until you can stand each other.",
+            "brinemere": "If you've strength to fight, you've strength to stand watch. Together, all week.",
+            "tarn": "Stop. You will keep watch together for a week, and keep it in peace."
+          }
+        },
+        {
+          "label": "Let them finish it",
+          "outcome": {
+            "text": {
+              "brevon": "It's done, sir. {man} got up last, but he won't be fighting for a while. They shook hands.",
+              "vespra": "It is concluded, Captain. {man} is injured. The two have shaken hands.",
+              "skar": "Done. {man}'s hurt. They shook on it.",
+              "qadir": "It is over, Captain. {man} is hurt, but they took each other's hands.",
+              "naryn": "Over. {man}'s gone lame for now, but they've clasped arms.",
+              "brinemere": "All settled. {man}'s the worse for it, and they're friends, which is cheap at the price.",
+              "tarn": "It is ended. {man} is hurt. They have made their peace."
+            },
+            "do": [
+              "man_hurt",
+              "man_deed",
+              "cohesion:1"
+            ],
+            "deed": "Fought {other} at the fire and shook his hand afterwards."
+          },
+          "say": {
+            "brevon": "Let them have it out. Just see nobody draws steel.",
+            "vespra": "Let them settle the matter. No blades.",
+            "skar": "Let them finish. No knives.",
+            "qadir": "Let them finish what they started, but keep their blades from them.",
+            "naryn": "Let them run it out. No steel.",
+            "brinemere": "Let them at it. No steel, I'm not paying for a burial.",
+            "tarn": "Let them finish it. Take their blades first."
+          }
+        },
+        {
+          "label": "Flog them both",
+          "outcome": {
+            "text": {
+              "brevon": "Yes, sir. It's quiet now, but I don't think it's finished between them.",
+              "vespra": "It is done, Captain. The quarrel is silenced, though not, I fear, resolved.",
+              "skar": "Done. They still hate each other.",
+              "qadir": "It is done. They are quiet, Captain, but their eyes are not.",
+              "naryn": "Done. They're standing apart, ears back.",
+              "brinemere": "Done. Quiet for now. I'd not call it settled.",
+              "tarn": "It is done. God grant it is the end of it."
+            },
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "Ten strokes each, in front of the company. I won't have it.",
+            "vespra": "Ten lashes apiece, before the company. Discipline will be kept.",
+            "skar": "Flog them. Both.",
+            "qadir": "I am sorry for it, but it must be seen. Ten strokes each.",
+            "naryn": "Ten each. A horse that kicks the herd gets broken.",
+            "brinemere": "Ten each. A man who breaks my company pays for it.",
+            "tarn": "Ten strokes each. Let it be done without anger."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your sergeant"
     },
     {
-      "id": "men_wager", "moments": ["camp", "victory", "joined"], "cast": { "man": { "where": ["tie:Rivals"] }, "other": { "where": ["tie:Rivals"] } }, "cooldown": 45, "scene": "camp",
-      "title": "A Month's Pay on It",
-      "text": "{man} has bet {other} a month's pay that he will take more men down in the next fight than {other} will. The whole company has heard about it.",
+      "id": "men_wager",
+      "moments": [
+        "camp",
+        "victory",
+        "joined"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "tie:Rivals"
+          ]
+        },
+        "other": {
+          "where": [
+            "tie:Rivals"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "A Month's Pay",
+      "text": {
+        "brevon": "Sir, me and {other} have a wager. A month's pay says I'll bring down more men than him next fight. No harm in that, is there?",
+        "vespra": "Captain, {other} and I have entered into a wager of one month's pay, on who accounts for more of the enemy. I trust you permit it?",
+        "skar": "Bet with {other}. Month's pay. Who kills more. You got a problem with it?",
+        "qadir": "Captain, {other} and I have made a friendly wager, a month's pay, on which of us fights the better. With your leave.",
+        "naryn": "Captain, me and {other} are racing next fight. Month's pay to whoever brings down more.",
+        "brinemere": "Captain, a small venture with {other}. A month's pay on who drops more. Want in?",
+        "tarn": "Captain, {other} and I have wagered a month's pay on the next fight. Do you forbid it?"
+      },
       "choices": [
-        { "label": "Let the bet stand", "outcome": { "text": "They will both fight harder for it, and probably more recklessly.", "do": ["cohesion:1", "xp:3"] } },
-        { "label": "Forbid it", "outcome": { "text": "They both sulk, and so does everyone who had a side bet.", "do": ["cohesion:-1"] } }
-      ]
+        {
+          "label": "Let it stand",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. {other}'s already counting it, the fool.",
+              "vespra": "Most obliged, Captain. I intend to win.",
+              "skar": "Good. He's going to lose.",
+              "qadir": "Thank you, Captain. We will both be careful, or nearly.",
+              "naryn": "I'll leave him in the dust, you watch.",
+              "brinemere": "Easiest pay I'll ever earn, Captain.",
+              "tarn": "Thank you, Captain. I will keep my head."
+            },
+            "do": [
+              "cohesion:1",
+              "xp:3"
+            ]
+          },
+          "say": {
+            "brevon": "It's your money. Just don't get yourself killed over it.",
+            "vespra": "You may proceed, provided you keep your place in the line.",
+            "skar": "Your money. Stay alive to spend it.",
+            "qadir": "As you wish, but I would rather keep you both than see either win.",
+            "naryn": "Race, then. Don't outrun the herd.",
+            "brinemere": "Fine by me. I'd only ask you both live to pay.",
+            "tarn": "I will allow it. Do not be reckless."
+          }
+        },
+        {
+          "label": "Call it off",
+          "outcome": {
+            "text": {
+              "brevon": "Aye, sir. There's a few others won't be happy. They had coin on it.",
+              "vespra": "As you command. I expect the side wagers will be a matter of some complaint.",
+              "skar": "Spoilsport.",
+              "qadir": "I will obey, Captain, though others will grumble.",
+              "naryn": "All right. You've pulled the reins on half the camp.",
+              "brinemere": "You've just voided a dozen bets, Captain. Don't expect thanks.",
+              "tarn": "As you say, Captain."
+            },
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "Call it off. I want you watching your mates, not counting heads.",
+            "vespra": "The wager is forbidden. Fighting is not a game.",
+            "skar": "No. Fight for the line, not for coin.",
+            "qadir": "Please call it off. A man counting does not watch his friends.",
+            "naryn": "No races in a charge. Call it off.",
+            "brinemere": "No. That kind of bet costs me men.",
+            "tarn": "Put it away. Men's lives are not to be wagered on."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_side_by_side", "moments": ["camp", "victory", "defeat"], "cast": { "man": { "where": ["tie:Brothers"] }, "other": { "where": ["tie:Brothers"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_side_by_side",
+      "moments": [
+        "camp",
+        "victory",
+        "defeat"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "tie:Brothers"
+          ]
+        },
+        "other": {
+          "where": [
+            "tie:Brothers"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
       "title": "Side by Side",
-      "text": "{man} and {other} ask to stand together in the front rank of {company} from now on. If one of them goes down, they want the other to be the one who sees it.",
+      "text": {
+        "brevon": "Sir, could me and {other} stand together in the front rank from now on? If one of us goes down, we want it to be the other that's there.",
+        "vespra": "Captain, {other} and I request to be posted side by side in the front rank. Should one of us fall, we wish the other to be present.",
+        "skar": "Put me next to {other}. Front rank. One goes down, the other's there.",
+        "qadir": "Captain, I ask that {other} and I stand together at the front. If one of us falls, he should not be alone.",
+        "naryn": "Captain, let me and {other} stand knee to knee in front. Neither of us falls alone that way.",
+        "brinemere": "Captain, a favour that costs nothing. Put {other} and me together in front.",
+        "tarn": "Captain, may {other} and I stand together in the front rank? We would not have either die alone."
+      },
       "choices": [
-        { "label": "Grant it", "outcome": { "text": "The sergeant moves them together. The rest of the rank closes up round them.", "do": ["man_deed", "cohesion:2"], "deed": "Stood beside {other} in the front rank of {company}." } },
-        { "label": "The sergeant places the men", "outcome": { "text": "They accept it, but neither of them likes it.", "do": ["cohesion:-1"] } }
-      ]
+        {
+          "label": "Grant it",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. We won't let the rank break.",
+              "vespra": "You have our gratitude, Captain. We shall not disappoint.",
+              "skar": "Good. We'll hold.",
+              "qadir": "Thank you, Captain. My heart is easier.",
+              "naryn": "Thank you. Nothing gets past us.",
+              "brinemere": "Good man. You'll see the worth of it.",
+              "tarn": "Thank you, Captain. We will hold the place."
+            },
+            "do": [
+              "man_deed",
+              "cohesion:2"
+            ],
+            "deed": "Stood beside {other} in the front rank of {company}."
+          },
+          "say": {
+            "brevon": "Done. Stand together, and look out for each other.",
+            "vespra": "Granted. The sergeant will see to your placing.",
+            "skar": "Do it.",
+            "qadir": "Of course. Stand together, and keep each other safe.",
+            "naryn": "Ride together. Look after him.",
+            "brinemere": "Done. Two men who watch each other are worth three.",
+            "tarn": "Granted. God keep you both."
+          }
+        },
+        {
+          "label": "The sergeant decides",
+          "outcome": {
+            "text": {
+              "brevon": "Right, sir. If that's how it is.",
+              "vespra": "Very well, Captain. I shall abide by it.",
+              "skar": "Fine.",
+              "qadir": "I understand, Captain, though I wish it were otherwise.",
+              "naryn": "All right. I don't like it.",
+              "brinemere": "Fair's fair, I suppose.",
+              "tarn": "As you say, Captain."
+            },
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "The sergeant places the men. Stand where he puts you.",
+            "vespra": "Placement is the sergeant's duty. I will not overrule it.",
+            "skar": "No. You stand where you're put.",
+            "qadir": "I am sorry. The sergeant must place men as he sees best.",
+            "naryn": "The sergeant sets the line. Stay where he puts you.",
+            "brinemere": "If I do it for you I do it for everyone. No.",
+            "tarn": "It is the sergeant's charge. Stand where you are set."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_lad_banner", "moments": ["camp"], "cast": { "man": { "where": ["tie:Lad"] }, "other": { "where": ["tie:Lad"] } }, "cooldown": 45, "scene": "camp",
-      "title": "The Lad and the Banner",
-      "text": "{other} thinks {man} is ready to carry {company}'s banner. {man} is not so sure, and he is looking at you.",
+      "id": "men_lad_banner",
+      "moments": [
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "tie:Lad"
+          ]
+        },
+        "other": {
+          "where": [
+            "tie:Lad"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "The Banner",
+      "text": {
+        "brevon": "Sir, I reckon {man} is ready to carry the company's banner. He don't think so himself. What do you say?",
+        "vespra": "Captain, I wish to put {man} forward to bear the colours of {company}. He is modest about it.",
+        "skar": "{man} should carry the banner. He says he's not ready. You say.",
+        "qadir": "Captain, I believe {man} is ready to bear our banner, though he doubts it himself. The choice is yours.",
+        "naryn": "{man}'s ready for the banner, Captain. Shies at it like a colt, but he's ready.",
+        "brinemere": "Captain, I'd back {man} to carry our banner. He wouldn't back himself. Your call.",
+        "tarn": "Captain, I judge {man} fit to bear the banner. He does not. Will you decide?"
+      },
       "choices": [
-        { "label": "Give him the banner", "outcome": { "text": "He takes the pole with both hands. {other} grins like a proud father.", "do": ["man_deed", "cohesion:2"], "deed": "Given {company}'s banner on {other}'s word." } },
-        { "label": "Test him first", "check": { "man": "man", "against": 45 }, "hint": "He is young, and the company will be watching.",
-          "pass": { "text": "He drills with the banner until sunset and never lets it dip. The company cheers him when he finishes.", "do": ["man_deed", "cohesion:3"], "deed": "Drilled with {company}'s banner until the company cheered him." },
-          "fail": { "text": "He drops it in the mud in front of everyone. {other} picks it up and says nothing.", "do": ["cohesion:-1"] } },
-        { "label": "Not yet", "outcome": { "text": "He looks relieved, and then he looks disappointed.", "do": [] } }
-      ]
+        {
+          "label": "Give him the banner",
+          "outcome": {
+            "text": {
+              "brevon": "Look at him, sir. He's holding it like it'll bite. He'll do.",
+              "vespra": "Splendid. He looks most conscious of the honour.",
+              "skar": "Good.",
+              "qadir": "See his face, Captain. He will never forget this.",
+              "naryn": "There he sits! Straighter already.",
+              "brinemere": "Look at that. Grown an inch for free.",
+              "tarn": "It is well done. He will hold it."
+            },
+            "do": [
+              "man_deed",
+              "cohesion:2"
+            ],
+            "deed": "Given {company}'s banner on {other}'s word."
+          },
+          "say": {
+            "brevon": "Here, take it. If {other} says you're ready, you're ready.",
+            "vespra": "The colours are yours. Bear them with honour.",
+            "skar": "Take it. Don't drop it.",
+            "qadir": "Take it, and carry it proudly. Your friend does not speak lightly.",
+            "naryn": "Take it up. Ride under it like you mean it.",
+            "brinemere": "I'm trusting {other}'s word, and that banner cost good coin. Take it.",
+            "tarn": "Take it. Hold it upright, whatever comes."
+          }
+        },
+        {
+          "label": "Test him first",
+          "check": {
+            "man": "man",
+            "against": 45
+          },
+          "hint": "The company will be watching him.",
+          "pass": {
+            "text": {
+              "brevon": "He never let it dip once, sir! The whole company's cheering him.",
+              "vespra": "Captain, his performance was faultless. The company is applauding.",
+              "skar": "Never dropped it. They're cheering.",
+              "qadir": "He held it until the sun set, Captain. Hear them cheer.",
+              "naryn": "Never dipped! Hear them beat their shields!",
+              "brinemere": "Passed, and then some. Listen to that cheering.",
+              "tarn": "He held it true. The company gives him honour."
+            },
+            "do": [
+              "man_deed",
+              "cohesion:3"
+            ],
+            "deed": "Drilled with {company}'s banner until the company cheered him."
+          },
+          "fail": {
+            "text": {
+              "brevon": "He dropped it in the mud, sir, in front of everybody. I've got it. It'll clean.",
+              "vespra": "Regrettably he let the colours fall, Captain. I have recovered them.",
+              "skar": "Dropped it. In the mud.",
+              "qadir": "He let it fall, Captain. Please do not be hard on him.",
+              "naryn": "It went down in the dirt. He's not ready.",
+              "brinemere": "Face down in the mud. Well, that's a wash and a lesson.",
+              "tarn": "It fell, Captain. He was not yet ready."
+            },
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "Let's see him drill with it first.",
+            "vespra": "He will first demonstrate his competence at drill.",
+            "skar": "Show me. Drill till dark.",
+            "qadir": "Let him carry it at drill today, and we will see.",
+            "naryn": "Run him with it first. Let's see his seat.",
+            "brinemere": "Try before you buy. He drills with it today.",
+            "tarn": "Let him be tried first. Drill with it until evening."
+          }
+        },
+        {
+          "label": "Not yet",
+          "outcome": {
+            "text": {
+              "brevon": "Fair enough, sir. He looks half glad and half sorry.",
+              "vespra": "As you say, Captain. He appears both relieved and disappointed.",
+              "skar": "All right.",
+              "qadir": "As you wish. I think a part of him hoped.",
+              "naryn": "Right. He'll be chewing on that.",
+              "brinemere": "Your say. He'll get there.",
+              "tarn": "As you judge, Captain."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Not yet. He'll know when he is, and so will I.",
+            "vespra": "He is not to bear it at present.",
+            "skar": "Not yet.",
+            "qadir": "There is no hurry. Let him grow into it.",
+            "naryn": "Not this season. Let him fill out.",
+            "brinemere": "Not yet. No rush to spend what we've got.",
+            "tarn": "Not yet. In its time."
+          }
+        }
+      ],
+      "voice": "other",
+      "who": "{other}"
     },
     {
-      "id": "men_old_story", "moments": ["joined", "camp"], "cast": { "man": { "where": ["veteran"] } }, "cooldown": 60, "scene": "camp",
-      "title": "The Story of the Banner",
-      "text": "{man} has the new men round him and is telling them about every field {company} has fought on. Some of it is even true.",
+      "id": "men_old_story",
+      "moments": [
+        "joined",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "veteran"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "camp",
+      "title": "Old Tales",
+      "text": {
+        "brevon": "Come and sit, sir. I'm telling the new lads about the fields we've fought. You can stop me if I stretch it.",
+        "vespra": "Captain, won't you join us? I am instructing the new men in the history of {company}. Accurately, for the most part.",
+        "skar": "Telling the new ones what we've been through. Sit or don't.",
+        "qadir": "Captain, sit with us a while. I am telling the young ones where we have been.",
+        "naryn": "Sit by the fire, Captain. I'm telling the colts about our rides.",
+        "brinemere": "Captain, pull up a log. I'm giving the new lads our history, with a little interest added.",
+        "tarn": "Captain, I am telling the new men of our fields, and of those we left there. Will you sit?"
+      },
       "choices": [
-        { "label": "Sit down and listen", "outcome": { "text": "He tells it better because you are there. When he gets to the part with you in it, he looks over to you.", "do": ["mention", "cohesion:2"] } },
-        { "label": "Send them to sleep", "outcome": { "text": "Early march tomorrow. They go grumbling.", "do": ["cohesion:1"] } }
-      ]
+        {
+          "label": "Sit and listen",
+          "outcome": {
+            "text": {
+              "brevon": "Now then, lads, ask the captain if you don't believe me. Right there, sir was.",
+              "vespra": "As the Captain himself will confirm, his conduct that day was most distinguished.",
+              "skar": "There. Ask the captain. The captain was in it.",
+              "qadir": "And here is one who saw it. Is that not so, Captain?",
+              "naryn": "And there's the captain, right in the front! Tell them I'm not lying.",
+              "brinemere": "And the captain, who'll back me for the price of nothing, was right there.",
+              "tarn": "And the captain stood with us. Remember that, lads."
+            },
+            "do": [
+              "mention",
+              "cohesion:2"
+            ]
+          },
+          "say": {
+            "brevon": "Go on, then. I want to hear how I did.",
+            "vespra": "Please continue. I shall listen with interest.",
+            "skar": "Go on.",
+            "qadir": "I would like that very much. Please, go on.",
+            "naryn": "Make room. Tell it well.",
+            "brinemere": "Let's hear it. Keep the lies small.",
+            "tarn": "I will sit. Tell it truly."
+          }
+        },
+        {
+          "label": "Send them to sleep",
+          "outcome": {
+            "text": {
+              "brevon": "Right you are, sir. Off you go, lads, rest of it tomorrow.",
+              "vespra": "As you wish, Captain. The account will resume another evening.",
+              "skar": "You heard. Sleep.",
+              "qadir": "Sleep well, then. The tale will keep.",
+              "naryn": "Up you get. More tomorrow.",
+              "brinemere": "Shop's shut, lads. Come back tomorrow.",
+              "tarn": "Good night, Captain. Sleep, lads."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Save it. We march early.",
+            "vespra": "The hour is late. Retire, all of you.",
+            "skar": "Bed. All of you.",
+            "qadir": "It is late, my friends. Sleep, and finish it tomorrow.",
+            "naryn": "Early ride. Bed down.",
+            "brinemere": "Tired men march slow. Bed.",
+            "tarn": "Rest now. There will be other nights."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_going_home", "moments": ["defeat", "camp"], "cast": { "man": { "where": ["old"] } }, "cooldown": 60, "scene": "camp",
+      "id": "men_going_home",
+      "moments": [
+        "defeat",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "old"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "camp",
       "title": "Time to Go Home",
-      "text": "{man} comes to your fire and asks to be let go. His knees are bad, his hands shake in the mornings, and there is a widow in {home} who would have him.",
+      "text": {
+        "brevon": "Captain, I think it's time I left. The years are taking their toll, and there's a widow back in {home} who'd have me. It's been a good stretch, sir.",
+        "vespra": "Captain, after much consideration I wish to request my discharge. My health is failing, and a widow in {home} has agreed to receive me.",
+        "skar": "I'm done. Knees are gone. Widow in {home}. I want to go.",
+        "qadir": "Captain, I have served as well as I could, but my years are heavy now. A widow waits in {home}. I ask your leave to go.",
+        "naryn": "Captain, this old horse is blown. There's a widow in {home} with a warm fire. Let me go to pasture.",
+        "brinemere": "Captain, I've done my sums. Bad knees, shaking hands, and a widow in {home} with a good roof. I'd like to go.",
+        "tarn": "Captain, I am worn out. There is a widow in {home} who would share her hearth. I ask to be released."
+      },
       "choices": [
-        { "label": "Send him home with a purse", "cost": ["gold:40"], "outcome": { "text": "The whole company sees him off at the road. He does not look back, because he does not want them to see his face.", "do": ["man_leaves", "cohesion:1"] } },
-        { "label": "Let him go as he is", "outcome": { "text": "He packs his kit and walks out before dawn.", "do": ["man_leaves"] } },
-        { "label": "Ask him for one more season", "outcome": { "text": "He stays, because you asked. He will not be happy about it.", "do": ["cohesion:-2"] } }
-      ]
+        {
+          "label": "Send him off with money",
+          "cost": [
+            "gold:40"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "That's more than kind, Captain. I won't forget it.",
+              "vespra": "This is most generous, Captain. I am truly obliged to you.",
+              "skar": "...Didn't need to do that. Thanks.",
+              "qadir": "You honour me, Captain. There will always be bread for you in {home}.",
+              "naryn": "Sky bless you, Captain. You've a stool at my fire.",
+              "brinemere": "That's handsome, Captain. More than I'd have haggled for.",
+              "tarn": "God keep you, Captain. I will pray for the company."
+            },
+            "do": [
+              "man_leaves",
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Take this, it should cover you for a couple of months. We'll miss you.",
+            "vespra": "Accept this purse in recognition of your service. You will be missed.",
+            "skar": "Here. Coin. You earned it.",
+            "qadir": "Take this, my friend, for your new house. The fire will be less warm without you.",
+            "naryn": "Take this for the road. The herd's smaller without you.",
+            "brinemere": "Here's something to start a household on. Worth every crown, you were.",
+            "tarn": "Take this, with my thanks. May you have peace."
+          }
+        },
+        {
+          "label": "Let him go",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. Look after the lads.",
+              "vespra": "Thank you, Captain. It has been an honour.",
+              "skar": "Keep your head down, Captain.",
+              "qadir": "Thank you, Captain. Go well, always.",
+              "naryn": "Watch yourself out there, Captain.",
+              "brinemere": "Thanks, Captain. Don't let them cheat you.",
+              "tarn": "Thank you, Captain. God guard you all."
+            },
+            "do": [
+              "man_leaves"
+            ]
+          },
+          "say": {
+            "brevon": "You may leave, {man}. It was a good run. I wish you and that widow of yours good fortune.",
+            "vespra": "Your discharge is granted. I wish you both well.",
+            "skar": "Go, then. You did well. Good luck to you both.",
+            "qadir": "Go with my blessing, {man}. May you both be happy.",
+            "naryn": "Ride home, {man}. Good grazing to you both.",
+            "brinemere": "Off you go, {man}. Good luck to you and your widow.",
+            "tarn": "Go in peace, {man}. You have done enough."
+          }
+        },
+        {
+          "label": "Ask for one more season",
+          "outcome": {
+            "text": {
+              "brevon": "...One more season, then. After that I'm going.",
+              "vespra": "Very well, Captain. One season, and not a day beyond.",
+              "skar": "One. Then I'm gone.",
+              "qadir": "For them, Captain. One season. My heart is already on the road.",
+              "naryn": "One more ride. Then you turn me loose.",
+              "brinemere": "One more, and you owe me for it.",
+              "tarn": "If it is needed, I will stay one season."
+            },
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "We need you. Can't you stay one more season? Think how the company will fare without you.",
+            "vespra": "I must ask you to remain one further season. {company} depends upon you.",
+            "skar": "One more season. They need you.",
+            "qadir": "I would not ask if we did not need you. Stay one more season, for them.",
+            "naryn": "The young ones ride worse without you. One more season.",
+            "brinemere": "Name your season. I can't replace you at any price yet.",
+            "tarn": "The company still needs you. Will you give one more season?"
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_father", "moments": ["camp"], "cast": { "man": { "where": ["home"] } }, "cooldown": 60, "scene": "camp",
-      "title": "News from {home}",
-      "text": "A carter brings word for {man}: his father is dying in {home}, and has asked for him.",
+      "id": "men_father",
+      "moments": [
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "home"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "camp",
+      "title": "Word from Home",
+      "text": {
+        "brevon": "Sir, a carter's brought word from {home}. My father's dying, and he's been asking for me. Could I go to him?",
+        "vespra": "Captain, I have received news from {home}. My father is gravely ill and has asked for me. I request leave.",
+        "skar": "Father's dying. {home}. He's asking for me. I want to go.",
+        "qadir": "Captain, word has come from {home}. My father is near his end and calls for me. May I go?",
+        "naryn": "Captain, my father's failing back in {home}. He's asking for me. Lend me leave to ride.",
+        "brinemere": "Captain, a carter says my father's dying in {home}. I'd not ask if it could wait.",
+        "tarn": "Captain, my father lies dying in {home} and has asked for me. I seek your leave."
+      },
       "choices": [
-        { "label": "Give him leave, and a horse", "outcome": { "text": "He rides out at dawn and comes back three weeks later, quieter than before.", "do": ["horses:-1", "man_deed", "cohesion:1"], "deed": "Rode home to {home} to bury his father, and came back." } },
-        { "label": "The march cannot wait", "outcome": { "text": "He nods. He does not argue, but he does not forgive it either.", "do": ["cohesion:-2"] } },
-        { "label": "Let him go for good", "outcome": { "text": "There is a farm to run now. He shakes your hand and goes.", "do": ["man_leaves"] } }
-      ]
+        {
+          "label": "Give him leave and a horse",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. I'll bring it back, and myself with it.",
+              "vespra": "I am deeply grateful, Captain. I shall return.",
+              "skar": "I'll be back.",
+              "qadir": "You are very good, Captain. I will return to you.",
+              "naryn": "I'll ride him gentle on the way back. Thank you.",
+              "brinemere": "I'll owe you for this. I pay my debts.",
+              "tarn": "God reward you. I will come back."
+            },
+            "do": [
+              "horses:-1",
+              "man_deed",
+              "cohesion:1"
+            ],
+            "deed": "Rode home to {home} to bury his father, and came back."
+          },
+          "say": {
+            "brevon": "Go to him. Take a horse, and come back when you're ready.",
+            "vespra": "Leave is granted, with the use of a horse.",
+            "skar": "Go. Take a horse.",
+            "qadir": "Go to him, and do not hurry back. Take a horse.",
+            "naryn": "Take a good horse and go hard. He's waiting.",
+            "brinemere": "Take the horse. Some things are worth more than it.",
+            "tarn": "Go to your father. Take a horse, and my prayers."
+          }
+        },
+        {
+          "label": "We march tomorrow",
+          "outcome": {
+            "text": {
+              "brevon": "...Yes, sir.",
+              "vespra": "Understood, Captain. You will forgive me if I withdraw.",
+              "skar": "Right.",
+              "qadir": "I see. Then I will pray for him from the road.",
+              "naryn": "You're the captain.",
+              "brinemere": "I'll remember what my father was worth to you.",
+              "tarn": "God forgive us both, then."
+            },
+            "do": [
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "I'm sorry. I can't spare you. We march in the morning.",
+            "vespra": "I regret that leave cannot be granted at this time.",
+            "skar": "No. We march.",
+            "qadir": "I am truly sorry. I cannot let you go now.",
+            "naryn": "No. The herd moves tomorrow, and you with it.",
+            "brinemere": "I can't afford to be a man short. No.",
+            "tarn": "I am sorry. You are needed here."
+          }
+        },
+        {
+          "label": "Let him go for good",
+          "outcome": {
+            "text": {
+              "brevon": "Somebody has to get the harvest in. Thank you, sir. It's been good.",
+              "vespra": "It has been a privilege, Captain. Farewell.",
+              "skar": "Fair. Good luck.",
+              "qadir": "You have been a good captain. May your road be kind.",
+              "naryn": "Sky watch you, Captain. I'll miss the riding.",
+              "brinemere": "Thanks, Captain. Come by after harvest, I'll sell you cheese.",
+              "tarn": "God keep you, Captain. Farewell."
+            },
+            "do": [
+              "man_leaves"
+            ]
+          },
+          "say": {
+            "brevon": "Go home, and stay. There'll be a farm needs you after.",
+            "vespra": "You are released from service. Attend to your family.",
+            "skar": "Go. Don't come back. Look after your own.",
+            "qadir": "Go home, and stay with your people. They need you more.",
+            "naryn": "Ride home and stay. Your herd's there now.",
+            "brinemere": "Go. A farm needs running, and that's your trade now.",
+            "tarn": "Go, and remain. Your duty is at home now."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_wedding", "moments": ["town"], "cast": { "man": {}, "settlement": { "where": ["here"] } }, "cooldown": 90, "scene": "town",
-      "title": "A Wedding in {settlement}",
-      "text": "{man} has been seeing a girl in {settlement}, and wants to marry her before the company marches.",
+      "id": "men_wedding",
+      "moments": [
+        "town"
+      ],
+      "cast": {
+        "man": {},
+        "settlement": {
+          "where": [
+            "here"
+          ]
+        }
+      },
+      "cooldown": 90,
+      "scene": "town",
+      "title": "A Girl in {settlement}",
+      "text": {
+        "brevon": "Sir, there's a girl here in {settlement}. I want to marry her proper before we march. Have I your leave?",
+        "vespra": "Captain, I wish to marry a young woman of {settlement} before the company departs, and seek your consent.",
+        "skar": "Getting married. Girl here. Before we march. All right?",
+        "qadir": "Captain, I have found a good woman in {settlement}, and would marry her before we leave. Will you give your blessing?",
+        "naryn": "Captain, there's a girl here I'd tie my horse for. Let me wed her before we ride.",
+        "brinemere": "Captain, I've met a girl, her father's been talked round, and I want the wedding before he thinks again.",
+        "tarn": "Captain, I wish to be wed here in {settlement} before we go. Will you permit it?"
+      },
       "choices": [
-        { "label": "Give him your blessing and a purse", "cost": ["gold:20"], "outcome": { "text": "The whole company gets drunk at the wedding, and the bride's father gets the bill.", "do": ["man_deed", "cohesion:2"], "deed": "Married with the whole of {company} at the church door." } },
-        { "label": "Forbid it", "outcome": { "text": "He marches with the company. She does not wave him off.", "do": ["cohesion:-1"] } },
-        { "label": "Let him stay with her", "outcome": { "text": "He hangs his shield over her door and does not take it down again.", "do": ["man_leaves", "cohesion:1"] } }
-      ]
+        {
+          "label": "Bless it, with a purse",
+          "cost": [
+            "gold:20"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir! The whole company's coming, mind.",
+              "vespra": "I am most grateful, Captain. You will attend, naturally.",
+              "skar": "Good. You're drinking with us.",
+              "qadir": "You will sit beside us, Captain. I insist on it.",
+              "naryn": "You'll dance at it, Captain. No getting out of it.",
+              "brinemere": "Bless you! Her father thanks you too, he was dreading the bill.",
+              "tarn": "God bless you, Captain. You must stand witness."
+            },
+            "do": [
+              "man_deed",
+              "cohesion:2"
+            ],
+            "deed": "Married with the whole of {company} at the church door."
+          },
+          "say": {
+            "brevon": "Of course you can. Take this toward the feast, and I'll drink to you both.",
+            "vespra": "You have my consent, and a contribution to the festivities.",
+            "skar": "Yes. Here. Buy drink.",
+            "qadir": "With all my heart. Take this for the feast, and be happy.",
+            "naryn": "Wed her. Here's something for the feast, and feed everyone.",
+            "brinemere": "Yes, and here's the first round. Don't let her father keep the change.",
+            "tarn": "You have my blessing. Take this, and marry well."
+          }
+        },
+        {
+          "label": "Forbid it",
+          "outcome": {
+            "text": {
+              "brevon": "Aye, sir. She won't understand it. I hardly do.",
+              "vespra": "As you instruct, Captain. I shall inform her.",
+              "skar": "Fine. Tell her yourself.",
+              "qadir": "I will tell her. She will weep.",
+              "naryn": "I'll go. Don't ask me to be glad.",
+              "brinemere": "Right. Hope I'm worth that much to you.",
+              "tarn": "I will obey, Captain."
+            },
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "Not now. We march, and you march with us.",
+            "vespra": "I cannot permit it at this time.",
+            "skar": "No.",
+            "qadir": "I am sorry. This is not the time for it.",
+            "naryn": "No. You can't ride with a wife on your saddle.",
+            "brinemere": "No. A married man counts the cost of every fight.",
+            "tarn": "I ask you to wait. Not now."
+          }
+        },
+        {
+          "label": "Let him stay with her",
+          "outcome": {
+            "text": {
+              "brevon": "You mean it, sir? ...Thank you. I'll keep a jug for the company.",
+              "vespra": "Captain, I am overcome. My door is open to you.",
+              "skar": "Didn't see that coming. Thanks.",
+              "qadir": "May your kindness return to you, Captain. My house is yours.",
+              "naryn": "Sky bless you. Water your horses with us any time.",
+              "brinemere": "Best bargain I ever got. Thank you.",
+              "tarn": "God repay you, Captain."
+            },
+            "do": [
+              "man_leaves",
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Stay with her. Hang up your shield, you've earned it.",
+            "vespra": "You are discharged to your new household. Be happy.",
+            "skar": "Stay. Live.",
+            "qadir": "Stay with your bride, and be a husband. You have our blessing.",
+            "naryn": "Unsaddle. You're home.",
+            "brinemere": "Stay. She's a better deal than I am.",
+            "tarn": "Remain with her, and God give you long years."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_wont_lie_still", "moments": ["wounded", "camp"], "cast": { "man": { "where": ["hurt"] } }, "cooldown": 45, "scene": "camp",
-      "title": "{man} Will Not Lie Still",
-      "text": "{man} is out of his blanket again with his arm still in its sling. The surgeon has given up shouting at him.",
+      "id": "men_wont_lie_still",
+      "moments": [
+        "wounded",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "hurt"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "Out of His Blanket",
+      "text": {
+        "brevon": "I'm all right, sir. Surgeon's fussing. I've still got one good arm, put me in the line.",
+        "vespra": "Captain, I am fit for service, whatever the surgeon may claim. I request my place in the line.",
+        "skar": "Surgeon's a hen. One arm works. I'm fighting.",
+        "qadir": "Captain, please do not send me to lie down while my friends stand. I can still fight.",
+        "naryn": "Captain, I've ridden with worse. One arm's enough. Give me my place.",
+        "brinemere": "Captain, one arm's still in working order. You're paying for me, use me.",
+        "tarn": "Captain, I can yet hold a place. Do not set me aside."
+      },
       "choices": [
-        { "label": "Let him fight", "outcome": { "text": "He takes his place in the line one-handed. The rest of {company} stand a bit straighter for it.", "do": ["man_deed", "cohesion:1"], "deed": "Took his place in the line with his arm still in a sling." } },
-        { "label": "Order him back to his blanket", "outcome": { "text": "He goes, grumbling, but he goes.", "do": [] } }
-      ]
+        {
+          "label": "Let him fight",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. You'll hardly notice the arm.",
+              "vespra": "I am obliged, Captain. You will find no fault.",
+              "skar": "Good.",
+              "qadir": "Thank you, Captain. I could not bear to watch.",
+              "naryn": "There's a captain.",
+              "brinemere": "You'll get full value, Captain.",
+              "tarn": "Thank you, Captain. I will stand."
+            },
+            "do": [
+              "man_deed",
+              "cohesion:1"
+            ],
+            "deed": "Took his place in the line with his arm still in a sling."
+          },
+          "say": {
+            "brevon": "All right. Take your place, and don't do anything brave.",
+            "vespra": "Very well. Resume your post, with caution.",
+            "skar": "Get in line, then.",
+            "qadir": "If your heart is set on it, stand. But stay close to your friends.",
+            "naryn": "Saddle up, then. Stay in the middle of the herd.",
+            "brinemere": "On you go. Don't make me pay to bury you.",
+            "tarn": "Take your place. God shield you."
+          }
+        },
+        {
+          "label": "Back to your blanket",
+          "outcome": {
+            "text": {
+              "brevon": "I've had worse from a goose, sir. ...All right. I'm going.",
+              "vespra": "Under protest, Captain.",
+              "skar": "Bah. Fine.",
+              "qadir": "As you say, though it grieves me.",
+              "naryn": "All right, all right. Tying me up.",
+              "brinemere": "Fine. Still on full pay, mind.",
+              "tarn": "As you command, Captain."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Back to your blanket. I want you whole, not brave.",
+            "vespra": "You will return to the surgeon. That is an order.",
+            "skar": "No. Lie down.",
+            "qadir": "Please rest, my friend. There will be other fields.",
+            "naryn": "Back to the blankets. A lame horse doesn't run.",
+            "brinemere": "You're no use to me broken. Back you go.",
+            "tarn": "Go and rest. Healing is your duty now."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_oath", "moments": ["death", "camp"], "cast": { "man": { "where": ["avenging"] } }, "cooldown": 45, "scene": "camp",
+      "id": "men_oath",
+      "moments": [
+        "death",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "avenging"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
       "title": "An Oath at the Fire",
-      "text": "{man} wants to swear before the company that he will take a life for the brother he lost.",
+      "text": {
+        "brevon": "Sir, they killed my brother in front of me. I want to swear it before the company. A life for his.",
+        "vespra": "Captain, I wish to take a formal oath before the company, to claim a life in return for my brother's.",
+        "skar": "They killed my brother. I'm swearing blood for it. In front of everyone.",
+        "qadir": "Captain, I would swear before all of them that I will answer my brother's death. Will you let me?",
+        "naryn": "They cut my brother down, Captain. I'll swear under the open Sky to repay it.",
+        "brinemere": "Captain, this one's not for money. My brother's dead, and I'm swearing a life for his.",
+        "tarn": "Captain, my brother is slain. I would swear before the company to answer it."
+      },
       "choices": [
-        { "label": "Let him swear it", "outcome": { "text": "He swears on his blade. The men are quiet afterwards, and they look at him differently.", "do": ["man_deed", "cohesion:2"], "deed": "Swore on his blade at the fire to avenge his brother." } },
-        { "label": "Tell him to sleep on it", "outcome": { "text": "He goes to bed, but he does not sleep.", "do": ["cohesion:-1"] } }
-      ]
+        {
+          "label": "Let him swear",
+          "outcome": {
+            "text": {
+              "brevon": "A life for his. Grey Light see me do it.",
+              "vespra": "I swear before these witnesses to exact a life for a life. So be it.",
+              "skar": "His blood. Theirs. Sworn.",
+              "qadir": "By true measure, a life for a life. You have all heard me.",
+              "naryn": "Sky hear me, rider and horse! A life for my brother.",
+              "brinemere": "For him. No coin, no terms. A life.",
+              "tarn": "Grey Light witness it. A life for his."
+            },
+            "do": [
+              "man_deed",
+              "cohesion:2"
+            ],
+            "deed": "Swore on his blade at the fire to avenge his brother."
+          },
+          "say": {
+            "brevon": "Swear it. We'll stand and hear you.",
+            "vespra": "You may take your oath. We will witness it.",
+            "skar": "Swear it.",
+            "qadir": "Swear it, and we will bear witness, and grieve with you.",
+            "naryn": "Stand up and say it. The Sky's listening.",
+            "brinemere": "Say it. That one I won't put a price on.",
+            "tarn": "Swear, if you must. I ask only that you stay true to the company."
+          }
+        },
+        {
+          "label": "Sleep on it",
+          "outcome": {
+            "text": {
+              "brevon": "I'll lie down, sir. I won't sleep.",
+              "vespra": "As you wish, Captain, though I expect no rest.",
+              "skar": "Won't change anything.",
+              "qadir": "I will try, Captain. I doubt sleep will find me.",
+              "naryn": "I'll lie under the sky. That's all.",
+              "brinemere": "If you say. My mind's made.",
+              "tarn": "I will pray, Captain."
+            },
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "Sleep on it first. An oath's a heavy thing to carry.",
+            "vespra": "Reflect upon it overnight. We may speak again.",
+            "skar": "Sleep first.",
+            "qadir": "Wait until morning, my friend. Grief speaks loudly at night.",
+            "naryn": "Sleep on it. A man who rides angry rides off a cliff.",
+            "brinemere": "Sleep on it. Never sign anything the night you're hurting.",
+            "tarn": "Pray on it first, and sleep if you can."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_bread", "moments": ["hungry", "camp"], "cast": { "man": { "where": ["nature:Sly"] } }, "cooldown": 60, "scene": "camp",
-      "title": "The Missing Bread",
-      "text": "Bread has been going missing from the stores, and the quartermaster has found crumbs in {man}'s pack. {man} says he has no idea how they got there.",
+      "id": "men_bread",
+      "moments": [
+        "hungry",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "nature:Sly"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "camp",
+      "title": "Missing Bread",
+      "text": {
+        "brevon": "Sir, I've found your thief. Crusts all through {man}'s pack. Says he don't know how they got there.",
+        "vespra": "Captain, I have identified the source of our losses. Bread has been found among {man}'s effects. He denies all knowledge.",
+        "skar": "It's {man}. Bread in the pack. Says it isn't.",
+        "qadir": "Captain, I am sorry to say I found our bread in {man}'s pack. He says he cannot explain it.",
+        "naryn": "Found the rat, Captain. {man}'s saddlebag is full of our bread.",
+        "brinemere": "Captain, I've counted twice. It's {man}. Crumbs to the chin, and denying it.",
+        "tarn": "Captain, the missing bread was in {man}'s pack. He denies it."
+      },
       "choices": [
-        { "label": "Flog him", "outcome": { "text": "The bread stops going missing.", "do": ["man_hurt", "food:1"] } },
-        { "label": "Drum him out", "outcome": { "text": "The company is one thief lighter.", "do": ["man_leaves", "food:1", "cohesion:1"] } },
-        { "label": "Make him the quartermaster's clerk", "check": { "man": "man", "nature": "Sly", "against": 50 }, "hint": "A fox among hens.",
-          "pass": { "text": "Nobody steals from the stores now, because nobody knows more about stealing from them than he does.", "do": ["food:3", "man_deed"], "deed": "Kept the stores of {company} honest, which nobody expected." },
-          "fail": { "text": "The bread goes missing faster than before.", "do": ["food:-3", "cohesion:-1"] } }
-      ]
+        {
+          "label": "Flog him",
+          "outcome": {
+            "text": {
+              "brevon": "Done, sir. The count's right this morning.",
+              "vespra": "Carried out, Captain. The stores now reconcile.",
+              "skar": "Done. No more missing.",
+              "qadir": "It is done, Captain. Nothing has gone since.",
+              "naryn": "Done. Bread's all there.",
+              "brinemere": "Done, and the books balance. Lovely.",
+              "tarn": "It is done. The stores are whole."
+            },
+            "do": [
+              "man_hurt",
+              "food:1"
+            ]
+          },
+          "say": {
+            "brevon": "Ten strokes. Men who steal food from their mates pay for it.",
+            "vespra": "He is to be flogged before the company.",
+            "skar": "Flog him.",
+            "qadir": "It must be done. Ten strokes, and then it is forgotten.",
+            "naryn": "Ten strokes. Nobody robs the herd.",
+            "brinemere": "Ten strokes. He's been costing me.",
+            "tarn": "Ten strokes, and no more said after."
+          }
+        },
+        {
+          "label": "Drum him out",
+          "outcome": {
+            "text": {
+              "brevon": "He's gone, sir. Nobody said goodbye.",
+              "vespra": "He has departed, Captain, without ceremony.",
+              "skar": "Gone. Good.",
+              "qadir": "He is gone, Captain. The men seem content.",
+              "naryn": "Gone, on foot. Nobody waved.",
+              "brinemere": "One less mouth and one less hand in the sack.",
+              "tarn": "He has gone. Let him mend his ways elsewhere."
+            },
+            "do": [
+              "man_leaves",
+              "food:1",
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Get him out of my camp. I don't keep thieves.",
+            "vespra": "He is dismissed from the company.",
+            "skar": "Out.",
+            "qadir": "He cannot stay. Send him away.",
+            "naryn": "Cut him from the herd.",
+            "brinemere": "He's a bad bargain. End it.",
+            "tarn": "He must leave us."
+          }
+        },
+        {
+          "label": "Make him your clerk",
+          "check": {
+            "man": "man",
+            "nature": "Sly",
+            "against": 50
+          },
+          "hint": "A fox among hens.",
+          "pass": {
+            "text": {
+              "brevon": "You won't believe it, sir. He's found two hiding places I never knew of. Not a crumb gone.",
+              "vespra": "Against my expectation, Captain, the arrangement is a great success.",
+              "skar": "Works. Nothing's gone.",
+              "qadir": "Captain, you saw something I did not. He guards it better than I.",
+              "naryn": "Would you believe it? Best guard dog we've had.",
+              "brinemere": "Best hire you ever made. He knows every trick.",
+              "tarn": "He has been faithful in it, Captain. God be thanked."
+            },
+            "do": [
+              "food:3",
+              "man_deed"
+            ],
+            "deed": "Kept the stores of {company} honest, which nobody expected."
+          },
+          "fail": {
+            "text": {
+              "brevon": "There's a whole cheese gone, sir. He says he can't think where.",
+              "vespra": "I regret to report that losses have increased, Captain.",
+              "skar": "Worse. More gone.",
+              "qadir": "Forgive me, Captain. The losses are now greater than before.",
+              "naryn": "The fox ate the hens, Captain.",
+              "brinemere": "That's cost us double. I did wonder.",
+              "tarn": "He has failed the trust. More is missing."
+            },
+            "do": [
+              "food:-3",
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "He knows every way to rob a store. Put him in charge of it.",
+            "vespra": "He is appointed to assist you with the stores.",
+            "skar": "Make him clerk.",
+            "qadir": "Give him the keys, and give him a chance to be better.",
+            "naryn": "Let the wolf mind the flock. See how he runs.",
+            "brinemere": "Who better to catch a thief? He's your clerk now.",
+            "tarn": "Give him the charge of it. Let him have a chance to redeem himself."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your quartermaster"
     },
     {
-      "id": "men_song", "moments": ["victory", "camp"], "cast": { "man": { "where": ["nature:Merry"] } }, "cooldown": 45, "scene": "camp",
-      "title": "A Song at the Fire",
-      "text": "{man} has made up a song about the company's last fight. The chorus is very rude about the enemy captain.",
+      "id": "men_song",
+      "moments": [
+        "victory",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "nature:Merry"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "A New Song",
+      "text": {
+        "brevon": "Sir, I've made up a song about that last fight. It's a bit rude about their captain. Want to hear the lads sing it?",
+        "vespra": "Captain, I have composed a song upon our recent engagement. Certain verses regarding the enemy commander are indelicate.",
+        "skar": "Made a song. About the fight. It's rude. You want it?",
+        "qadir": "Captain, I have made a song of the last battle. I fear it is not polite to their captain.",
+        "naryn": "Got a song, Captain, about our last ride. Their captain doesn't come out of it well.",
+        "brinemere": "Captain, new song, free of charge. Their captain would pay good money to stop it.",
+        "tarn": "Captain, I have a song of the last fight. Parts of it are unkind. Will you allow it?"
+      },
       "choices": [
-        { "label": "Let them sing", "outcome": { "text": "They sing it four times. They will be singing it on the march tomorrow.", "do": ["cohesion:2"] } },
-        { "label": "Sing the last verse yourself", "outcome": { "text": "Nobody knew you could sing. You cannot, really, but that makes it better.", "do": ["cohesion:3", "renown:1"] } }
-      ]
+        {
+          "label": "Let them sing",
+          "outcome": {
+            "text": {
+              "brevon": "Right, lads, all together! They'll be singing this on the road tomorrow, sir.",
+              "vespra": "Thank you, Captain. All together, gentlemen.",
+              "skar": "Listen to them. Loud.",
+              "qadir": "Hear how they take it up, Captain!",
+              "naryn": "Hear that! They'll have the horses singing.",
+              "brinemere": "Four times through already. It's a hit.",
+              "tarn": "It does them good, Captain. Thank you."
+            },
+            "do": [
+              "cohesion:2"
+            ]
+          },
+          "say": {
+            "brevon": "Let's hear it, then. Sing up.",
+            "vespra": "Proceed.",
+            "skar": "Sing.",
+            "qadir": "Please, sing it. The men need the cheer.",
+            "naryn": "Sing it loud. Let the whole steppe hear.",
+            "brinemere": "Go on. Morale's cheap at that price.",
+            "tarn": "Sing, then. A little joy is no sin."
+          }
+        },
+        {
+          "label": "Sing the last verse",
+          "outcome": {
+            "text": {
+              "brevon": "You, sir? ...Ha! Listen to them roar!",
+              "vespra": "Captain, I had no notion you sang. The effect is considerable.",
+              "skar": "You can't sing. Do it again.",
+              "qadir": "You honour my poor song, Captain. Listen to them!",
+              "naryn": "Sky help us, that's awful! They love it!",
+              "brinemere": "Worst voice I've heard, Captain. Best thing you've done all week.",
+              "tarn": "God forgive that note, Captain. They will never forget it."
+            },
+            "do": [
+              "cohesion:3",
+              "renown:1"
+            ]
+          },
+          "say": {
+            "brevon": "Teach me the last verse. I'll sing it myself.",
+            "vespra": "I shall undertake the final verse personally.",
+            "skar": "Give me the last verse.",
+            "qadir": "Teach me the words, and I will sing the end with you.",
+            "naryn": "Give me the last verse, and don't laugh.",
+            "brinemere": "I'll take the last verse. No charge.",
+            "tarn": "I will sing the last of it with you."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_prayers", "moments": ["death", "camp"], "cast": { "man": { "where": ["nature:Pious"] } }, "cooldown": 45, "scene": "camp",
-      "title": "Prayers for the Dead",
-      "text": "{man} wants a proper vigil for the men the company has lost, with candles, and the watch-prayer said all night long.",
+      "id": "men_prayers",
+      "moments": [
+        "death",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "nature:Pious"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "Candles for the Dead",
+      "text": {
+        "brevon": "Sir, our dead went in the ground with three words said over them. I'd like to do it right. Candles, and prayers all night.",
+        "vespra": "Captain, I request a proper vigil for our fallen, with candles, and the watch-prayer observed until dawn.",
+        "skar": "Our dead got nothing. Want to do it right. All night. Needs candles.",
+        "qadir": "Captain, we buried our friends in haste. I would sit the night for them with candles, if you allow it.",
+        "naryn": "Captain, our riders went under with hardly a word. I'd keep watch for them till the sky greys.",
+        "brinemere": "Captain, I'd like the dead done properly. Candles cost, I know. I'm asking anyway.",
+        "tarn": "Captain, our fallen have had no vigil. I would keep one through the night, with candles."
+      },
       "choices": [
-        { "label": "Pay for the vigil", "cost": ["gold:30"], "outcome": { "text": "Candles all night. Even the men who never pray stand at the edge of the light.", "do": ["cohesion:3", "calm:2"] } },
-        { "label": "His prayers will do", "outcome": { "text": "He prays alone, but he prays for all of them.", "do": ["cohesion:1"] } }
-      ]
+        {
+          "label": "Pay for candles",
+          "cost": [
+            "gold:30"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. Look, even them that never pray have come to stand.",
+              "vespra": "I thank you, Captain. You will observe the whole company attending.",
+              "skar": "Good. They're all coming.",
+              "qadir": "Bless you, Captain. See how many have joined us.",
+              "naryn": "The whole camp's standing, Captain. Sky keep them all.",
+              "brinemere": "Money well given, Captain. They've all turned out.",
+              "tarn": "Grey Light keep them, and you, Captain."
+            },
+            "do": [
+              "cohesion:3",
+              "calm:2"
+            ]
+          },
+          "say": {
+            "brevon": "Get the candles. I'll pay, and I'll stand with you a while.",
+            "vespra": "The company will bear the cost. Arrange it.",
+            "skar": "Here. Buy the candles.",
+            "qadir": "Of course. Take what you need, and I will stand with you.",
+            "naryn": "Buy them. They rode with us.",
+            "brinemere": "Some things you don't haggle over. Here.",
+            "tarn": "Yes. Buy candles, and we will all keep watch."
+          }
+        },
+        {
+          "label": "Your own prayers will do",
+          "outcome": {
+            "text": {
+              "brevon": "I will, sir. Every name.",
+              "vespra": "Very well, Captain. I shall recite each name.",
+              "skar": "All right.",
+              "qadir": "You may be right. I will say every name.",
+              "naryn": "The Sky's candle enough. I'll say them all.",
+              "brinemere": "Fair. They'd not want the money wasted.",
+              "tarn": "So it is, Captain. I will name them all."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "No candles. Say your own prayers for them, they'll count.",
+            "vespra": "We cannot spare the expense. Pray as you are able.",
+            "skar": "No candles. Just pray.",
+            "qadir": "We have no candles to spare. Your own words will reach them.",
+            "naryn": "No candles. The stars will serve.",
+            "brinemere": "Prayers are free. Candles aren't.",
+            "tarn": "Pray for them yourself. God needs no candle to hear."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_soft", "moments": ["joined", "camp"], "cast": { "man": { "where": ["nature:Grim"] } }, "cooldown": 45, "scene": "camp",
-      "title": "{man} Says They Are Soft",
-      "text": "{man} says the new men are soft and will run at the first charge. He wants to drill them himself, his own way.",
+      "id": "men_soft",
+      "moments": [
+        "joined",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "nature:Grim"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "The New Men",
+      "text": {
+        "brevon": "Sir, them new lads will run at the first charge. Give them to me and I'll drill it out of them.",
+        "vespra": "Captain, the recruits are not adequately prepared. I propose to undertake their instruction personally.",
+        "skar": "New ones are soft. They'll run. Give them to me.",
+        "qadir": "Captain, I fear the new men will not stand. Let me teach them, in my own way.",
+        "naryn": "These new colts will bolt, Captain. Let me break them in.",
+        "brinemere": "Captain, those new lads are a poor buy as they are. Let me improve the goods.",
+        "tarn": "Captain, the new men are untried and will break. Let me train them."
+      },
       "choices": [
-        { "label": "Let him drill them", "outcome": { "text": "They hate him by the end of the first day. By the end of the week they can hold.", "do": ["xp:10", "cohesion:-2"] } },
-        { "label": "Tell him to mind his own", "outcome": { "text": "He spits, and minds his own.", "do": [] } }
-      ]
+        {
+          "label": "Drill them",
+          "outcome": {
+            "text": {
+              "brevon": "They hate me already, sir. But they'll stand now.",
+              "vespra": "Captain, I am heartily disliked, and they can now hold a line.",
+              "skar": "They hate me. Good. They hold.",
+              "qadir": "They curse my name, Captain, but they stand firm.",
+              "naryn": "They'd kick me if they could. They don't bolt now.",
+              "brinemere": "Not popular, Captain. Worth it.",
+              "tarn": "They do not love me for it. They will hold."
+            },
+            "do": [
+              "xp:10",
+              "cohesion:-2"
+            ]
+          },
+          "say": {
+            "brevon": "They're yours. Make them stand.",
+            "vespra": "You may conduct their training.",
+            "skar": "Do it.",
+            "qadir": "Teach them well, but remember they are only boys.",
+            "naryn": "Run them till they stand steady.",
+            "brinemere": "Do it. A drilled man's worth two.",
+            "tarn": "Train them, and be just with them."
+          }
+        },
+        {
+          "label": "Leave them be",
+          "outcome": {
+            "text": {
+              "brevon": "On your head, then, sir.",
+              "vespra": "As you wish. I have registered my concern.",
+              "skar": "Fine. Watch them run.",
+              "qadir": "I hope you are right, Captain.",
+              "naryn": "Hope they don't bolt over me.",
+              "brinemere": "You're the one paying for it.",
+              "tarn": "God grant you are right."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Leave them. They'll learn in their own time.",
+            "vespra": "You will confine yourself to your own duties.",
+            "skar": "Mind your own.",
+            "qadir": "Be patient with them. They will learn.",
+            "naryn": "Let them find their legs.",
+            "brinemere": "Leave them. I don't want them walking off.",
+            "tarn": "Let them be. Their trial will come."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_first_charge", "moments": ["victory", "camp"], "cast": { "man": { "where": ["nature:Proud"] } }, "cooldown": 45, "scene": "camp",
-      "title": "{man} Wants the Front",
-      "text": "{man} says he has earned the place at the point of the next charge, and he wants everyone to hear you agree.",
+      "id": "men_first_charge",
+      "moments": [
+        "victory",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "nature:Proud"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "The Point",
+      "text": {
+        "brevon": "Sir, I want the point of our next charge. I've earned it, and I'd like the lads to hear you say so.",
+        "vespra": "Captain, I request the leading place in our next assault, and that the honour be acknowledged publicly.",
+        "skar": "Next charge, I'm first. I've earned it. Say it.",
+        "qadir": "Captain, if you judge me worthy, let me lead our next charge.",
+        "naryn": "Captain, I want to ride first next time. Tell them I've earned the lead.",
+        "brinemere": "Captain, I'll take the front of the next charge. Good value, I'd say. Agreed?",
+        "tarn": "Captain, I ask to stand first in the next assault."
+      },
       "choices": [
-        { "label": "It is his", "outcome": { "text": "He swaggers off to tell the others.", "do": ["man_deed", "cohesion:1"], "deed": "Claimed the point of {company}'s charge, and was given it." } },
-        { "label": "The sergeant decides", "outcome": { "text": "His pride is hurt.", "do": ["cohesion:-1"] } }
-      ]
+        {
+          "label": "It's yours",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir! Hear that, lads?",
+              "vespra": "I am honoured, Captain. You all heard.",
+              "skar": "Ha! Heard that?",
+              "qadir": "I will not shame you, Captain.",
+              "naryn": "Hear that! I ride first!",
+              "brinemere": "Earned and paid. Thank you.",
+              "tarn": "I will bear it well, Captain."
+            },
+            "do": [
+              "man_deed",
+              "cohesion:1"
+            ],
+            "deed": "Claimed the point of {company}'s charge, and was given it."
+          },
+          "say": {
+            "brevon": "It's yours. Lead them well.",
+            "vespra": "The place is granted. Conduct yourself accordingly.",
+            "skar": "Yours.",
+            "qadir": "It is yours. Come back to us.",
+            "naryn": "Take the lead. Ride straight.",
+            "brinemere": "It's yours. Don't spend yourself cheap.",
+            "tarn": "You shall have it. God go before you."
+          }
+        },
+        {
+          "label": "The sergeant decides",
+          "outcome": {
+            "text": {
+              "brevon": "The sergeant. Right you are.",
+              "vespra": "I see. Thank you, Captain.",
+              "skar": "Coward's answer.",
+              "qadir": "As you say. I had hoped for your own word.",
+              "naryn": "Passing the reins, are we.",
+              "brinemere": "That's a no with a wrapper on it.",
+              "tarn": "Very well, Captain."
+            },
+            "do": [
+              "cohesion:-1"
+            ]
+          },
+          "say": {
+            "brevon": "The sergeant picks who stands where.",
+            "vespra": "The matter rests with the sergeant.",
+            "skar": "Ask the sergeant.",
+            "qadir": "That is for the sergeant to judge, my friend.",
+            "naryn": "The sergeant sets the line, not me.",
+            "brinemere": "That's the sergeant's trade, not mine.",
+            "tarn": "The sergeant will judge it."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_nights_up", "moments": ["wounded", "death", "camp"], "cast": { "man": { "where": ["nature:Gentle"] } }, "when": ["wounded>=1"], "cooldown": 45, "scene": "camp",
-      "title": "Three Nights at the Surgeon's",
-      "text": "{man} has spent three nights with the wounded, holding their hands and changing their dressings. He has hardly slept.",
+      "id": "men_nights_up",
+      "moments": [
+        "wounded",
+        "death",
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "nature:Gentle"
+          ]
+        }
+      },
+      "when": [
+        "wounded>=1"
+      ],
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "At the Surgeon's",
+      "text": {
+        "brevon": "Sir, {man} has sat up three nights with my wounded. Won't sleep. Do you want him back, or can I keep him?",
+        "vespra": "Captain, {man} has attended the wounded for three consecutive nights. Do you require the return of this soldier?",
+        "skar": "{man}. Three nights with the wounded. No sleep. You want him or not?",
+        "qadir": "Captain, {man} has not left the wounded for three nights. I could use the help still, if you can spare it.",
+        "naryn": "Captain, {man}'s been three nights by my wounded like a mare with a foal. Can I keep him?",
+        "brinemere": "Captain, {man}'s worked three nights for me unpaid. Do you want your soldier back?",
+        "tarn": "Captain, {man} has kept watch over the wounded three nights. May this one stay?"
+      },
       "choices": [
-        { "label": "Let him stay with them", "outcome": { "text": "Two men who should have died do not.", "do": ["man_deed", "heal:10"], "deed": "Sat three nights with the wounded at the surgeon's fire." } },
-        { "label": "He is needed in the line", "outcome": { "text": "He goes back to his spear.", "do": [] } }
-      ]
+        {
+          "label": "Let him stay",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. Two I'd given up on asked for water this morning.",
+              "vespra": "I am obliged. Two men I had despaired of are recovering.",
+              "skar": "Good. Two more will live.",
+              "qadir": "God is merciful, Captain. Two I thought lost are waking.",
+              "naryn": "Two I'd written off are drinking. Sky's kind.",
+              "brinemere": "Two men saved. That's two you don't have to replace.",
+              "tarn": "Two who were dying will live, Captain."
+            },
+            "do": [
+              "man_deed",
+              "heal:10"
+            ],
+            "deed": "Sat three nights with the wounded at the surgeon's fire."
+          },
+          "say": {
+            "brevon": "Keep him as long as you need. See that he sleeps.",
+            "vespra": "The soldier may remain under your direction.",
+            "skar": "Keep him.",
+            "qadir": "Let him stay, and make him rest when he can.",
+            "naryn": "Keep him, and feed him.",
+            "brinemere": "Keep him. It's cheaper than losing the wounded.",
+            "tarn": "Let him stay. It is good work."
+          }
+        },
+        {
+          "label": "We need him in line",
+          "outcome": {
+            "text": {
+              "brevon": "If you must, sir. I'll manage.",
+              "vespra": "Very well, Captain. I shall make do.",
+              "skar": "Fine.",
+              "qadir": "I understand. We will do what we can.",
+              "naryn": "Take him, then.",
+              "brinemere": "Your company. My wounded.",
+              "tarn": "God help us, we will manage."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "I'm sorry, I need that spear. Send him back.",
+            "vespra": "The soldier is required for duty.",
+            "skar": "No. In line.",
+            "qadir": "I am sorry. I need every one who can stand.",
+            "naryn": "I need that rider. Send him back.",
+            "brinemere": "Every spear counts. Back in line.",
+            "tarn": "The line has need. Send him back."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "The surgeon"
     },
     {
-      "id": "men_scout", "moments": ["camp", "road"], "cast": { "man": { "where": ["nature:Bold"] } }, "cooldown": 45, "scene": "forest",
-      "title": "{man} Offers to Scout",
-      "text": "{man} wants to go out alone tonight and see what lies over the next ridge.",
+      "id": "men_scout",
+      "moments": [
+        "camp",
+        "road"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "nature:Bold"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "forest",
+      "title": "Over the Ridge",
+      "text": {
+        "brevon": "Sir, let me go and look over that ridge tonight. On my own. I'm quieter on my own.",
+        "vespra": "Captain, I propose to reconnoitre beyond the ridge this evening, unaccompanied.",
+        "skar": "I'll go look over the ridge. Tonight. Alone.",
+        "qadir": "Captain, with your leave I will go and see what lies beyond the ridge. One goes more quietly than three.",
+        "naryn": "Captain, let me slip over that ridge after dark. One rider, no noise.",
+        "brinemere": "Captain, I'll have a look over that ridge for you. No extra charge.",
+        "tarn": "Captain, let me go alone beyond the ridge tonight and see what waits."
+      },
       "choices": [
-        { "label": "Send him", "check": { "man": "man", "nature": "Bold", "against": 45 }, "hint": "Alone in the dark, a bold man can find more than he went looking for.",
-          "pass": { "text": "He is back before dawn with mud up to his knees and a place for the map.", "do": ["reveal", "man_deed"], "deed": "Scouted alone past the ridge by night and came back with the way." },
-          "fail": { "text": "He comes back at noon, limping. Somebody else was out in the dark as well.", "do": ["man_hurt"] } },
-        { "label": "Not alone", "outcome": { "text": "He sulks, but he stays.", "do": [] } }
-      ]
+        {
+          "label": "Send him",
+          "check": {
+            "man": "man",
+            "nature": "Bold",
+            "against": 45
+          },
+          "hint": "Alone in the dark, even a bold man can be caught.",
+          "pass": {
+            "text": {
+              "brevon": "Back safe, sir, and I've got the whole valley in my head. Give me a stick and I'll draw it.",
+              "vespra": "Captain, I have returned with a complete account of the ground.",
+              "skar": "Saw it all. Here.",
+              "qadir": "I have seen the whole way, Captain. Let me show you.",
+              "naryn": "Got it all, Captain. Every track and ford.",
+              "brinemere": "Full picture, Captain. You got your money's worth.",
+              "tarn": "I have returned, Captain, and I know the way."
+            },
+            "do": [
+              "reveal",
+              "man_deed"
+            ],
+            "deed": "Scouted alone past the ridge by night and came back with the way."
+          },
+          "fail": {
+            "text": {
+              "brevon": "Sorry, sir. Wasn't the only one out there. Took a knock getting away.",
+              "vespra": "I regret I encountered opposition, Captain, and am injured.",
+              "skar": "Got seen. Hurt.",
+              "qadir": "Forgive me, Captain. Others were abroad in the dark.",
+              "naryn": "Rode into somebody, Captain. They left their mark.",
+              "brinemere": "Ran into company. Cost me some skin.",
+              "tarn": "I was found, Captain. I am hurt."
+            },
+            "do": [
+              "man_hurt"
+            ]
+          },
+          "say": {
+            "brevon": "Go, but don't take chances.",
+            "vespra": "You may proceed. Exercise caution.",
+            "skar": "Go.",
+            "qadir": "Go, and come back safely to us.",
+            "naryn": "Off you go. Run if you're seen.",
+            "brinemere": "Go. Information's worth more than heroics.",
+            "tarn": "Go, and God cover you."
+          }
+        },
+        {
+          "label": "Not alone",
+          "outcome": {
+            "text": {
+              "brevon": "As you like, sir.",
+              "vespra": "As you wish, Captain, though I regret it.",
+              "skar": "Hmph.",
+              "qadir": "As you say. You are careful of us.",
+              "naryn": "Penned in, then.",
+              "brinemere": "Your loss. I'd have been good.",
+              "tarn": "As you command."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Not on your own. Get some sleep.",
+            "vespra": "I will not authorise a lone patrol.",
+            "skar": "No. Not alone.",
+            "qadir": "I will not send you alone. Stay with us.",
+            "naryn": "No lone riders. Stay with the herd.",
+            "brinemere": "No. You're too dear to lose in a ditch.",
+            "tarn": "Stay. No one walks out alone tonight."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_watch", "moments": ["camp"], "cast": { "man": { "where": ["nature:Steady"] } }, "cooldown": 45, "scene": "camp",
-      "title": "Four Nights on Watch",
-      "text": "{man} has stood the night watch four nights running without a word of complaint. Nobody asked him to.",
+      "id": "men_watch",
+      "moments": [
+        "camp"
+      ],
+      "cast": {
+        "man": {
+          "where": [
+            "nature:Steady"
+          ]
+        }
+      },
+      "cooldown": 45,
+      "scene": "camp",
+      "title": "Four Nights",
+      "text": {
+        "brevon": "Just me on watch again, sir. Fourth night. Somebody had to.",
+        "vespra": "Captain, I have taken the watch for a fourth consecutive night. It seemed necessary.",
+        "skar": "Watch is mine. Fourth night. Somebody had to.",
+        "qadir": "Good evening, Captain. I am keeping the watch again. The others were very tired.",
+        "naryn": "Fourth night under the stars, Captain. Someone's got to watch the horses.",
+        "brinemere": "Captain, fourth night running. Nobody else was buying, so I took it.",
+        "tarn": "Captain, I have the watch a fourth night. Someone must keep it."
+      },
       "choices": [
-        { "label": "Mention him before the company", "outcome": { "text": "He goes red to the ears. The company bangs their cups for him.", "do": ["mention"] } },
-        { "label": "Give him a night's sleep", "outcome": { "text": "He sleeps through until noon.", "do": ["cohesion:1"] } }
-      ]
+        {
+          "label": "Praise him before all",
+          "outcome": {
+            "text": {
+              "brevon": "Oh, don't, sir. Look, I've gone all red.",
+              "vespra": "Captain, you embarrass me. Though I thank you.",
+              "skar": "Don't. ...All right.",
+              "qadir": "You are too kind. I did very little.",
+              "naryn": "Ah, stop it, Captain.",
+              "brinemere": "Praise don't fill a purse, but I'll take it.",
+              "tarn": "I did only my duty, Captain."
+            },
+            "do": [
+              "mention"
+            ]
+          },
+          "say": {
+            "brevon": "The whole company's going to hear about this.",
+            "vespra": "Your diligence will be commended before the company.",
+            "skar": "They'll hear of this.",
+            "qadir": "The others should know what you do for them.",
+            "naryn": "I'll tell the whole camp. They owe you sleep.",
+            "brinemere": "That's worth a public word, and it's free.",
+            "tarn": "The company shall know of it."
+          }
+        },
+        {
+          "label": "Send him to bed",
+          "outcome": {
+            "text": {
+              "brevon": "Won't say no, sir. Wake me at noon.",
+              "vespra": "With pleasure, Captain.",
+              "skar": "Good.",
+              "qadir": "Thank you, Captain. My eyes are heavy.",
+              "naryn": "Don't wake me for anything short of fire.",
+              "brinemere": "Best offer I've had all week.",
+              "tarn": "Thank you, Captain. God keep the camp."
+            },
+            "do": [
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Go and sleep. That's an order.",
+            "vespra": "You are relieved. Retire at once.",
+            "skar": "Bed.",
+            "qadir": "Rest now, my friend. I will find another.",
+            "naryn": "Off watch. Sleep.",
+            "brinemere": "A tired watch is no watch. Bed.",
+            "tarn": "Go and rest. You have kept faith."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_dice", "moments": ["camp", "town"], "cast": { "man": {} }, "cooldown": 30, "weight": 0.7, "scene": "camp",
-      "title": "Dice at the Fire",
-      "text": "{man} is running a game of dice by the fire, and the stakes are getting high. He offers you a seat.",
+      "id": "men_dice",
+      "moments": [
+        "camp",
+        "town"
+      ],
+      "cast": {
+        "man": {}
+      },
+      "cooldown": 30,
+      "weight": 0.7,
+      "scene": "camp",
+      "title": "A Game of Dice",
+      "text": {
+        "brevon": "Fancy a throw, sir? Stakes are up a bit. Sit down, unless you're scared of losing.",
+        "vespra": "Captain, would you care to join our game? The stakes have become rather serious.",
+        "skar": "Dice. You in?",
+        "qadir": "Captain, will you honour us with a throw? There is room beside me.",
+        "naryn": "Sit, Captain! Cast the bones with us, if your luck's running.",
+        "brinemere": "Captain! A seat, a cup, and a fair game. Mostly fair.",
+        "tarn": "Captain, we are casting dice. Will you sit a while?"
+      },
       "choices": [
-        { "label": "Play", "needs": ["gold>=20"], "outcome": { "text": "You sit down and roll.", "do": ["gamble:20", "cohesion:1"] } },
-        { "label": "Not tonight", "outcome": { "text": "They play on without you, until the fire goes out.", "do": [] } }
-      ]
+        {
+          "label": "Play",
+          "needs": [
+            "gold>=20"
+          ],
+          "outcome": {
+            "text": {
+              "brevon": "That's the spirit! Here, your throw, sir.",
+              "vespra": "Splendid. The dice are yours, Captain.",
+              "skar": "Throw.",
+              "qadir": "Welcome, Captain. May your luck be kind.",
+              "naryn": "There's a rider! Throw them high.",
+              "brinemere": "Check them all you like. Your roll.",
+              "tarn": "Here they are, Captain. Gently."
+            },
+            "do": [
+              "gamble:20",
+              "cohesion:1"
+            ]
+          },
+          "say": {
+            "brevon": "Move up, then. Deal me in.",
+            "vespra": "Very well. I shall take a turn.",
+            "skar": "Give me the dice.",
+            "qadir": "I will gladly sit. One or two throws.",
+            "naryn": "Make room. Sky favour me.",
+            "brinemere": "I'm in. Let me see those dice first.",
+            "tarn": "One throw, then."
+          }
+        },
+        {
+          "label": "Not tonight",
+          "outcome": {
+            "text": {
+              "brevon": "Your loss, sir. We'll be here till the fire's out.",
+              "vespra": "A pity, Captain. Another evening.",
+              "skar": "Fine.",
+              "qadir": "Another night, then. Sleep well.",
+              "naryn": "Another time. Sky keep your coin safe.",
+              "brinemere": "Smart. Dull, but smart.",
+              "tarn": "Good night, Captain."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Not tonight. Don't lose your boots.",
+            "vespra": "I must decline. Kindly do not ruin yourselves.",
+            "skar": "No.",
+            "qadir": "Another night, perhaps. Play kindly with each other.",
+            "naryn": "Not tonight. Don't bet your saddles.",
+            "brinemere": "I know those dice. No.",
+            "tarn": "No, thank you. Play fair."
+          }
+        }
+      ],
+      "voice": "man",
+      "who": "{man}"
     },
     {
-      "id": "men_companion_word", "moments": ["camp"], "cast": { "companion": { "where": ["fit"] }, "man": { "where": ["veteran"] } }, "cooldown": 60, "scene": "camp",
+      "id": "men_companion_word",
+      "moments": [
+        "camp"
+      ],
+      "cast": {
+        "companion": {
+          "where": [
+            "fit"
+          ]
+        },
+        "man": {
+          "where": [
+            "veteran"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "camp",
       "title": "A Word for {man}",
-      "text": "{companion} has been watching {man} in the line, and thinks he deserves more than a spear and a ration. They ask you to make something of him.",
+      "text": {
+        "brevon": "Sir, have you watched {man} fight? I have. You're wasting a good one on a spear and a bowl of beans.",
+        "vespra": "Captain, I have been observing {man}. In my judgement, such a talent merits more than it receives.",
+        "skar": "Watched {man}. Good. You're wasting it.",
+        "qadir": "Captain, I have watched {man} closely. There is more there than you have yet asked for.",
+        "naryn": "Captain, you've a fine horse in {man} and you're using it to pull a cart.",
+        "brinemere": "Captain, {man}'s worth more than you pay in attention. Make something of it.",
+        "tarn": "Captain, I have watched {man}. There is promise there you should not neglect."
+      },
       "choices": [
-        { "label": "Mention him before the company", "outcome": { "text": "{companion} looks pleased. So, briefly, does {man}.", "do": ["mention", "opinion_companion:5"] } },
-        { "label": "Tell {companion} to mind their own", "outcome": { "text": "They take it badly.", "do": ["opinion_companion:-6"] } }
-      ]
+        {
+          "label": "Praise him before all",
+          "outcome": {
+            "text": {
+              "brevon": "Thank you, sir. {man} won't know where to look.",
+              "vespra": "I am gratified, Captain.",
+              "skar": "Good.",
+              "qadir": "You have made two people glad, Captain.",
+              "naryn": "That's the way. Watch {man} run now.",
+              "brinemere": "Good. It costs nothing and buys a lot.",
+              "tarn": "You do right, Captain."
+            },
+            "do": [
+              "mention",
+              "opinion_companion:5"
+            ]
+          },
+          "say": {
+            "brevon": "You're right. I'll say so in front of everyone.",
+            "vespra": "Your observation is accepted. I shall commend {man} publicly.",
+            "skar": "Fine. I'll say it.",
+            "qadir": "I trust your eyes. I will praise {man} before them all.",
+            "naryn": "Good eye. The camp will hear it.",
+            "brinemere": "I'll give the praise. It's a cheap start.",
+            "tarn": "I will speak well of {man} before the company."
+          }
+        },
+        {
+          "label": "Stick to your own work",
+          "outcome": {
+            "text": {
+              "brevon": "My own work. Right.",
+              "vespra": "As you please, Captain. I shall not trouble you again.",
+              "skar": "Your loss.",
+              "qadir": "I see. I had meant only to help.",
+              "naryn": "Fine. Next time I'll say nothing to the wind.",
+              "brinemere": "You pay for the opinion either way.",
+              "tarn": "As you will, Captain."
+            },
+            "do": [
+              "opinion_companion:-6"
+            ]
+          },
+          "say": {
+            "brevon": "I'll judge my own men. You see to your work.",
+            "vespra": "I will thank you to attend to your own duties.",
+            "skar": "Mind your own.",
+            "qadir": "I value you, but the judging of them is mine.",
+            "naryn": "Tend your own horse.",
+            "brinemere": "I don't pay you to count my soldiers' worth.",
+            "tarn": "That is my charge, not yours."
+          }
+        }
+      ],
+      "voice": "companion",
+      "who": "{companion}"
     }
   ]
 }
