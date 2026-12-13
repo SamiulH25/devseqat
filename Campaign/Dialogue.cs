@@ -4,12 +4,15 @@ namespace Ironfield;
 
 public sealed class DialogueInterject
 {
-    public string Who = "", Text = "";
+    public string Who = "";
+    public Words Text = "";
 }
 
 public sealed class DialogueChoice
 {
-    public string Stance = "", Label = "", Next = "", FailNext = "", Action = "", SkillCheck = "", RequiresTrait = "", SpeakerTrait = "";
+    /// What you say.
+    public Words Label = "";
+    public string Stance = "", Next = "", FailNext = "", Action = "", SkillCheck = "", RequiresTrait = "", SpeakerTrait = "";
     public int OpinionDelta, GoldCost, GoldGain, SkillNeed;
     /// A companion's scene: what the answer does (`Campaign.TalkVerbs`).
     public List<string> Do = new();
@@ -18,7 +21,8 @@ public sealed class DialogueChoice
 
 public sealed class DialogueNode
 {
-    public string Mood = "even", Text = "";
+    public string Mood = "even";
+    public Words Text = "";
     /// A companion's scene: the same turn in another manner's words (Campaign/CompanionTalk.cs).
     public Dictionary<string, string> Voices = new();
     public DialogueInterject? Interject;
@@ -175,7 +179,7 @@ partial class Campaign
         {
             float odds = DialogueSkillOdds(c);
             run.LastCheckOdds = odds;
-            passed = Ease.Hash(run.Speaker.Id * 37 + Day * 13 + run.NodeId.Length + c.Label.Length) < odds;
+            passed = Ease.Hash(run.Speaker.Id * 37 + Day * 13 + run.NodeId.Length + c.Label.All.First().Length) < odds;
         }
         run.LastCheckPassed = passed;
         if (passed && c.OpinionDelta != 0 && S.CaptainChar >= 0 && run.Speaker.Id > 0)

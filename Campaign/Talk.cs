@@ -103,6 +103,9 @@ public sealed partial class Campaign
         }
         foreach (var mood in new[] { "warm", "even", "cold", "hostile" })
             if (!lines.Any(l => l.Topic == "greet" && l.Mood == mood && l.Temper == "" && !l.War)) yield return $"no plain greeting for mood {mood}";
+        foreach (var s in DialogueLibrary.All.Where(s => s.Context != "companion"))
+            foreach (var w in s.Nodes.Values.SelectMany(n => n.Choices.Select(c => c.Label).Append(n.Text).Append(n.Interject?.Text ?? "x")))
+                if (w.Voices.Count > 0 && !Words.Realms.SequenceEqual(w.Voices.Keys)) yield return $"{s.Id}: a voiced line needs all seven realms in order";
         foreach (var id in Topics.Select(t => t.Id).Concat(Arguments.Select(a => "case_" + a)).Append("case_"))
             if (!lines.Any(l => l.Topic == "you_" + id)) yield return $"no words of yours for {id}";
         foreach (var t in Topics)

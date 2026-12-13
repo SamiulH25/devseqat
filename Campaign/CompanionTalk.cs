@@ -189,7 +189,7 @@ public sealed partial class Campaign
 
     /// A turn's words, in his own manner when the scene has them.
     public string CompanionTurn(DialogueRun run) => run.Current is not DialogueNode n ? ""
-        : CompanionFill(n.Voices.GetValueOrDefault(run.Speaker.Manner, n.Text), run.Speaker);
+        : CompanionFill(n.Voices.GetValueOrDefault(run.Speaker.Manner, n.Text.Plain), run.Speaker);
 
     /// Why an answer is barred (null: it is open).
     public string? CannotAnswer(DialogueRun run, DialogueChoice c) =>
@@ -206,7 +206,7 @@ public sealed partial class Campaign
         if (c.SkillCheck != "")
         {
             run.LastCheckOdds = DialogueSkillOdds(c);
-            passed = Ease.Hash(k.Id * 37 + Day * 13 + run.NodeId.Length + c.Label.Length) < run.LastCheckOdds;
+            passed = Ease.Hash(k.Id * 37 + Day * 13 + run.NodeId.Length + c.Label.Plain.Length) < run.LastCheckOdds;
             if (passed) Practise(c.SkillCheck, 1);
         }
         run.LastCheckSkill = c.SkillCheck; run.LastCheckPassed = passed;
@@ -291,12 +291,12 @@ public sealed partial class Campaign
             foreach (var (id, n) in s.Nodes)
             {
                 if (n.Choices.Count is 0 or > 4) yield return $"{s.Id}/{id}: {n.Choices.Count} answers";
-                foreach (var text in n.Voices.Values.Append(n.Text)) if (text.Length is 0 or > 330) yield return $"{s.Id}/{id}: {text.Length} letters";
+                foreach (var text in n.Voices.Values.Append(n.Text.Plain)) if (text.Length is 0 or > 330) yield return $"{s.Id}/{id}: {text.Length} letters";
                 foreach (var v in n.Voices.Keys) if (!Manners.Contains(v)) yield return $"{s.Id}/{id}: no manner {v}";
                 if (n.Choices.All(c => c.GoldCost > 0 || c.Do.Contains("fulfil") || c.Do.Contains("leave"))) yield return $"{s.Id}/{id}: every answer may be barred";
                 foreach (var c in n.Choices)
                 {
-                    if (c.Label.Length is 0 or > 90) yield return $"{s.Id}/{id}: answer of {c.Label.Length} letters";
+                    if (c.Label.Plain.Length is 0 or > 90) yield return $"{s.Id}/{id}: answer of {c.Label.Plain.Length} letters";
                     if (c.Next != "" && !s.Nodes.ContainsKey(c.Next) || c.FailNext != "" && !s.Nodes.ContainsKey(c.FailNext)) yield return $"{s.Id}/{id}: leads nowhere";
                     foreach (var d in c.Do) if (!TalkVerbs.Contains(d.Split(':')[0])) yield return $"{s.Id}/{id}: no verb {d}";
                 }

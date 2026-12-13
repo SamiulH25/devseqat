@@ -318,7 +318,7 @@ partial class MapScreen
                 var row = new Rectangle(b.X, y, b.Width, ui.U(34));
                 if (ui.Button(row, "", barred == null))
                 {
-                    campLog.Add(("YOU", c.Label, true));
+                    campLog.Add(("YOU", c.Label.Plain, true));
                     campAnswered = true;
                     bool more = C.AnswerCompanion(campScene, c);
                     if (ch.Kind != "companion") { campScene = null; campChar = null; campLog.Clear(); return; } // a lord now, or gone home
@@ -340,8 +340,8 @@ partial class MapScreen
                 ui.Rect(num, barred == null ? Kit.GiltDark : Kit.IronDark);
                 ui.TextPlainC($"{ci}", num.Center.X, num.Y + ui.U(4), barred == null ? Kit.Parchment : Style.Dim, 1);
                 int sw = side == "" ? 0 : ui.TW(side, 1) + ui.U(18);
-                int lw = row.Width - ui.U(42) - sw, ls = ui.FitScale(c.Label.ToUpperInvariant(), lw);
-                ui.TextFit(c.Label.ToUpperInvariant(), row.X + ui.U(32), row.Y + ui.U(ls == 2 ? 9 : 12), lw, barred == null ? Style.Text : Style.Dim, ls);
+                int lw = row.Width - ui.U(42) - sw, ls = ui.FitScale(c.Label.Plain.ToUpperInvariant(), lw);
+                ui.TextFit(c.Label.Plain.ToUpperInvariant(), row.X + ui.U(32), row.Y + ui.U(ls == 2 ? 9 : 12), lw, barred == null ? Style.Text : Style.Dim, ls);
                 if (side != "") ui.TextR(side, row.Right - ui.U(12), row.Y + ui.U(12), barred != null ? Style.Warn : Kit.Gilt, 1);
                 y += ui.U(40);
             }

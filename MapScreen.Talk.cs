@@ -33,7 +33,7 @@ sealed partial class MapScreen
     {
         BeginTalk(ch, back, back == PanelKind.Encounter ? C.Encounter : null);
         talkScene = talkParty is Party enc && !C.Meeting(enc) ? C.StartDialogue(ch, "parley", enc) : C.CourtScene(ch);
-        SayLine(talkScene?.Current is DialogueNode n ? C.FormatDialogueText(n.Text, ch, talkScene.Encounter) : C.Greeting(ch), talkScene?.Current?.Mood);
+        SayLine(talkScene?.Current is DialogueNode n ? C.FormatDialogueText(n.Text.In(C.CultureOfCharacter(ch)), ch, talkScene.Encounter) : C.Greeting(ch), talkScene?.Current?.Mood);
     }
 
     /// Open a multi-turn parley with any encountered party (lord, bandit, caravan, monster).
@@ -42,7 +42,7 @@ sealed partial class MapScreen
         if (C.StartPartyParley(enc) is not DialogueRun run) return;
         BeginTalk(run.Speaker, PanelKind.Encounter, enc);
         talkScene = run;
-        SayLine(run.Current is DialogueNode n ? C.FormatDialogueText(n.Text, run.Speaker, enc) : "", run.Current?.Mood);
+        SayLine(run.Current is DialogueNode n ? C.FormatDialogueText(n.Text.In(C.CultureOfCharacter(run.Speaker)), run.Speaker, enc) : "", run.Current?.Mood);
     }
 
     /// Step into a place's hall to see who is there.
@@ -112,7 +112,7 @@ sealed partial class MapScreen
                 int cost = C.DialogueGoldCost(c, enc);
                 string tag = c.RequiresTrait != "" ? c.RequiresTrait : c.SpeakerTrait != "" ? c.SpeakerTrait : cost > 0 ? $"{cost} crowns" : c.Action switch { "start_duel" => "duel", "resolve_peace" => "peace", "back_to_encounter" => "fight", _ => c.RequiresDuel ? "duel" : c.Stance };
                 var col = c.Action switch { "resolve_peace" => Style.Ok, "back_to_encounter" or "start_duel" => Style.Foe, _ => cost > 0 ? Kit.Gilt : StanceColor(c.Stance) };
-                list.Add(new(C.FormatDialogueText(c.Label, ch, talkScene.Encounter), tag.ToUpperInvariant(), col, c.SkillCheck != "" ? $"TESTS YOUR {c.SkillCheck.ToUpperInvariant()}." : "",
+                list.Add(new(C.FormatDialogueText(c.Label.In(C.CaptainPeople), ch, talkScene.Encounter), tag.ToUpperInvariant(), col, c.SkillCheck != "" ? $"TESTS YOUR {c.SkillCheck.ToUpperInvariant()}." : "",
                     C.CannotChooseDialogue(c, enc, ch) ?? "", c.SkillCheck != "" ? C.DialogueSkillOdds(c) : -1, () => Choose(ch, c)));
             }
             return list;
@@ -147,7 +147,7 @@ sealed partial class MapScreen
 
     void Choose(Character ch, DialogueChoice choice)
     {
-        talkYou = C.FormatDialogueText(choice.Label, ch, talkScene!.Encounter);
+        talkYou = C.FormatDialogueText(choice.Label.In(C.CaptainPeople), ch, talkScene!.Encounter);
         float op = Someone(ch) ? C.OpinionOfYou(ch) : 0;
         string act = C.ChooseDialogue(talkScene, choice);
         var changes = new List<(string, int)>();
@@ -163,7 +163,7 @@ sealed partial class MapScreen
         if (act == "resolve_peace") { C.Part(); LeaveTalk(); return; }
         if (act == "back_to_encounter") { LeaveTalk(); return; }
         if (act == "to_topics") { talkScene = null; talkMenu = ""; return; }
-        if (talkScene.Current is DialogueNode next) SayLine(C.FormatDialogueText(next.Text, ch, talkScene.Encounter), next.Mood);
+        if (talkScene.Current is DialogueNode next) SayLine(C.FormatDialogueText(next.Text.In(C.CultureOfCharacter(ch)), ch, talkScene.Encounter), next.Mood);
     }
 
     void Reply(Character ch, Reply r)
@@ -220,7 +220,7 @@ sealed partial class MapScreen
         int speechScale = said.Count > 3 ? 1 : 2, speechLh = ui.U(speechScale == 2 ? 22 : 14);
         if (speechScale == 1) said = Prose(talkSaid, rightW - ui.U(20), 1);
         List<string>? ijLines = talkScene?.Current?.Interject is DialogueInterject ij
-            ? Prose($"Your sergeant, low: {C.FormatDialogueText(ij.Text, ch, talkScene.Encounter)}", rightW - ui.U(20), 1)
+            ? Prose($"Your sergeant, low: {C.FormatDialogueText(ij.Text.In(C.CaptainPeople), ch, talkScene.Encounter)}", rightW - ui.U(20), 1)
             : null;
         var lines = talkMenu == "gone" ? new List<Line>() : TalkLinesNow(ch);
         int cols = lines.Count >= 5 ? 2 : 1, cellGapX = ui.U(10);
