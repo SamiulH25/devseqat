@@ -64,11 +64,52 @@ sealed partial class MapScreen
                 Facing = MathF.PI / 2, ViewFacing = MathF.PI / 2, Heading = MathF.PI / 2, ViewHeading = MathF.PI / 2,
             };
             if (t.Mount != null) { u.Horse = t.Mount; u.HorseHp = t.Mount.Hp; u.Facing = u.ViewFacing = u.Heading = u.ViewHeading = 0.9f; }
+            else Drill(u, i, men.Length, Ui.Instant ? DrillShot : now / 1000f);
             yardMen.Add(u);
         }
         yardStage.ArmsOf = null;
         yardStage.Render(yardRect.Width, yardRect.Height, yardMen, EncPixel, 0.95f, now < cheerUntil, dt);
         yardHas = YardKey(yardRect, yardWant.Men, yardWant.Palette, yardWant.Forward);
+    }
+
+    const float DrillShot = 0.62f; // shots catch the sparring pair mid-blow
+
+    /// Nobody waits in a yard with his arms hanging: they spar in pairs, one cutting and one taking it on his guard, a third
+    /// stands ready and a fourth at ease; bowmen practise the draw. A man left without a partner stands ready.
+    static void Drill(Unit u, int i, int count, float time)
+    {
+        var t = u.Type;
+        int part = i % 4;
+        if (part == 0 && i + 1 >= count) part = 2;
+        void Turn(float a) => u.Facing = u.ViewFacing = u.Heading = u.ViewHeading = a;
+        if (Look.Ranged(t.Look.Weapon))
+        {
+            u.Ammo = 5;
+            if (part == 3) return;
+            float k = (time * 0.4f + i * 0.37f) % 1; // nock, draw, hold, loose
+            u.EnemyDist = 20;
+            u.Pull = k < 0.75f ? Math.Clamp((k - 0.1f) / 0.45f, 0, 1) : 0;
+            if (Look.GripOf(t.Look.Weapon) == Grip.Crossbow && i % 2 == 0) u.Cooldown = 3 * (1 - k * 0.8f); // every other man is still spanning
+            if (k >= 0.75f) { u.Action = UnitAction.Recover; u.ActionTimer = 0.25f * (1 - k) / 0.25f; }
+            Turn(MathF.PI / 2 - 0.7f);
+            return;
+        }
+        if (part == 3) return; // at ease
+        u.EnemyDist = 8;
+        if (part == 2) return; // on guard, facing you
+        Turn(part == 0 ? 0.55f : MathF.PI - 0.55f); // the pair face each other, a little open to you
+        const float Act = 0.16f;
+        float s = (time + i / 4 * 0.7f) % (t.Windup + Act + t.Recover + 0.6f);
+        if (part == 1)
+        {
+            if (s > t.Windup * 0.5f && s < t.Windup + Act + 0.2f) { u.Action = UnitAction.Block; u.GuardDir = AttackDir.Right; }
+            return;
+        }
+        u.Swing = (i / 4 % 2 == 0) ? AttackDir.Overhead : AttackDir.Right;
+        u.ActiveDuration = Act;
+        if (s < t.Windup) { u.Action = UnitAction.Windup; u.WindupDuration = t.Windup; u.ActionTimer = t.Windup - s; }
+        else if ((s -= t.Windup) < Act) { u.Action = UnitAction.Active; u.ActionTimer = Act - s; u.SwingProgress = s / Act; }
+        else if ((s -= Act) < t.Recover) { u.Action = UnitAction.Recover; u.ActionTimer = t.Recover - s; u.SwingProgress = 1; }
     }
 
     static string YardKey(Rectangle r, UnitType[] men, int palette, int forward) => $"{r}/{palette}/{forward}/{string.Join(',', men.Select(m => m.Id))}";
