@@ -58,27 +58,26 @@ partial class MapScreen
         y += ui.U(18);
         foreach (var def in Campaign.SiegeWorkDefs)
         {
-            var row = new Rectangle(x, y, r.Width - ui.U(48), ui.U(40));
+            var row = new Rectangle(x, y, r.Width - ui.U(48), ui.U(36));
             TownRow(row);
-            ui.Icon(def.Id.Contains("ladder") ? "step" : def.Id.Contains("ram") ? "hammer" : def.Id.Contains("tower") ? "tower" : "anvil", row.X + ui.U(8), row.Y + ui.U(4), Kit.Gilt, 1);
-            ui.Text(def.Name.ToUpperInvariant(), row.X + ui.U(22), row.Y + ui.U(4), Style.Text, 1);
-            int ly = row.Y + ui.U(16);
-            foreach (var line in ui.Wrap(def.Line.ToUpperInvariant(), row.Width - ui.U(196)).Take(2)) { ui.Text(line, row.X + ui.U(10), ly, Style.Dim, 1); ly += ui.U(10); }
+            ui.Icon(def.Id.Contains("ladder") ? "step" : def.Id.Contains("ram") ? "hammer" : def.Id.Contains("tower") ? "tower" : "anvil", row.X + ui.U(8), row.Y + ui.U(8), Kit.Gilt, 2);
+            ui.Text(def.Name.ToUpperInvariant(), row.X + ui.U(32), row.Y + ui.U(12), Style.Text, 2);
+            if (ui.Hover(new Rectangle(row.X, row.Y, row.Width - ui.U(180), row.Height))) ui.Tooltip(row.X + ui.U(120), row.Y, def.Name.ToUpperInvariant(), ui.Wrap(def.Line.ToUpperInvariant(), ui.U(240)).ToArray());
             var why = C.CannotBuildWork(s, def.Id);
             float hours = def.Build * (C.Has("Siegecraft") ? 0.5f : 1);
-            var bt = new Rectangle(row.Right - ui.U(176), row.Y + ui.U(7), ui.U(172), ui.U(26));
+            var bt = new Rectangle(row.Right - ui.U(176), row.Y + ui.U(4), ui.U(172), ui.U(28));
             if (ui.Button(bt, $"BUILD {hours:0} H", why == null, $"{def.Cost:0}")) note = C.BuildWork(s, def.Id) ?? $"{def.Name.ToUpperInvariant()} UNDER WAY";
             if (why != null && ui.Hover(bt)) note = why;
-            y += ui.U(44);
+            y += ui.U(40);
         }
         // The mine is a work like the others.
-        var mine = new Rectangle(x, y, r.Width - ui.U(48), ui.U(40));
+        var mine = new Rectangle(x, y, r.Width - ui.U(48), ui.U(36));
         TownRow(mine);
-        ui.Icon("fire", mine.X + ui.U(8), mine.Y + ui.U(4), Kit.Gilt, 1);
-        ui.Text("MINE SAP", mine.X + ui.U(22), mine.Y + ui.U(4), Style.Text, 1);
-        ui.Text("DIG UNDER THE WALL AND FIRE THE PROPS.", mine.X + ui.U(10), mine.Y + ui.U(16), Style.Dim, 1);
+        ui.Icon("fire", mine.X + ui.U(8), mine.Y + ui.U(8), Kit.Gilt, 2);
+        ui.Text("MINE SAP", mine.X + ui.U(32), mine.Y + ui.U(12), Style.Text, 2);
+        if (ui.Hover(new Rectangle(mine.X, mine.Y, mine.Width - ui.U(180), mine.Height))) ui.Tooltip(mine.X + ui.U(120), mine.Y, "MINE SAP", "DIG UNDER THE WALL AND FIRE THE PROPS.");
         string sapLabel = C.SapReady(s) ? "SAP READY" : s.SapReadyAt > 0 ? $"DIGGING ({MathF.Ceiling(s.SapReadyAt - (float)C.S.Hours)} H)" : "DIG";
-        if (ui.Button(new Rectangle(mine.Right - ui.U(176), mine.Y + ui.U(7), ui.U(172), ui.U(26)), sapLabel, s.SapReadyAt <= 0 && C.S.Gold >= 180, s.SapReadyAt <= 0 ? "180" : "")) note = C.MineSap(s) ?? "";
+        if (ui.Button(new Rectangle(mine.Right - ui.U(176), mine.Y + ui.U(4), ui.U(172), ui.U(28)), sapLabel, s.SapReadyAt <= 0 && C.S.Gold >= 180, s.SapReadyAt <= 0 ? "180" : "")) note = C.MineSap(s) ?? "";
     }
 
     void SiegePanel()

@@ -218,7 +218,9 @@ partial class MapScreen
         int ns = ui.FitScale(name, tw);
         ui.TextFit(name, tx, r.Y + ui.U(ns == 2 ? 10 : 14), tw, side < 0 ? Style.Friendly : PartyColor(e), ns);
         string lordPrefix = lord && who != null ? (C.OfficeOf(who) is Office lo ? $"{C.OfficeWord(who.Faction, lo).ToUpperInvariant()} · " : "") + $"{C.TitleOf(who).ToUpperInvariant()}, " : "";
-        ui.TextFit(side < 0 ? $"{C.Player.Men} MEN" + (C.Player.Wounded > 0 ? $", {C.Player.Wounded} HURT" : "") : lordPrefix + Allegiance(e), tx, r.Y + ui.U(30), tw, Style.Dim, 1);
+        string under = side < 0 ? $"{C.Player.Men} MEN" + (C.Player.Wounded > 0 ? $", {C.Player.Wounded} HURT" : "") : lordPrefix + Allegiance(e);
+        // Too long for the line: his title alone (his realm's colour and arms already say whose he is).
+        ui.TextFit(lordPrefix != "" && ui.TW(under, 1) > tw ? lordPrefix.TrimEnd(' ', ',') : under, tx, r.Y + ui.U(30), tw, Style.Dim, 1);
         if (side > 0 && who != null && who.Kind == "lord")
         {
             float op = C.OpinionOfYou(who);

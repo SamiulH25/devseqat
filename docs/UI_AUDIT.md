@@ -7,7 +7,7 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 
 | Where | Problem | Rule |
 |---|---|---|
-| Results, encounter, map | "NORTHGATE BANDIT CAM", "KINGDOM OF..", next-step toast "SEE A..", pinned quest ".." | 2.8 |
+| Results, encounter, map | "NORTHGATE BANDIT CAM", next-step toast "SEE A..", pinned quest ".." | 2.8 |
 | Battle cards | "ARBALES. I", "ARBALE. II" | 2.8 |
 | Battle result | One history line leaves its box (`overflow.txt`) | 2.8 |
 
@@ -17,7 +17,6 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 |---|---|---|
 | Household, legend | Text on a blank panel | 1.1, 1.2, 2.6 |
 | Upgrade (top of line) | One card in an empty half screen | 2.6 |
-| Siege panel | Five sentences describing engines | 1.1, 1.2 |
 | Tavern | Six boxed options and quoted paragraphs around a small painting | 1.2, 2.1, 2.2 |
 | Creator | Four columns; paragraphs on every step; seven tabs | 1.2, 2.2, 5.5 |
 | Controls overlay, settings | Walls of text; a sentence under each settings page | 1.2 (needs an exception or a redesign) |
@@ -36,7 +35,7 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 
 ## Already close
 
-Market and armourer (rebuilt 2026-12-13 as a stall), fief and garrison, arena, company board, sparse town tabs (painted scenes, 2026-12-13), lords (portraits), own order (rebuilt), title, recruit, muster, for hire, elites, order chapter, orders, atlas, food, encounter, talk, order wheel.
+Market and armourer (rebuilt 2026-12-13 as a stall), fief and garrison, arena, company board, sparse town tabs (painted scenes, 2026-12-13), lords (portraits), own order (rebuilt), siege engines, title, recruit, muster, for hire, elites, order chapter, orders, atlas, food, encounter, talk, order wheel.
 
 ## Suggested order
 
