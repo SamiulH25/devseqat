@@ -117,7 +117,7 @@ Decided while building (change if the owner wants otherwise):
 - `Troops.MaxTier` is still 6: the other factions have not been redesigned.
 - Armies the tests and balance runs build (`Armies.Lines`) borrow other peoples' troops above tier III.
 
-- Every man gets his own mix of three makes of each part; the captain, leaders and heroes wear set A.
+- Every man gets his own mix from all the makes of each part (three in the kits so far); the captain, leaders and heroes wear set A.
 - All in `tools/gltf/blockbench/`. `preview_brevon.js` renders kits to `.shots/brevon_blockbench/<kit>/` (and `tree.png`);
   `export_brevon_kits.js` writes `Data/meshes/brevon.bin` and `brevon_tex.png`. Run both in Blockbench (see their headers).
   Shared shapes: `bb_brevon_lib.js` (primitives), `bb_brevon_cloth.js` (hats, smocks, gambesons, hose).
@@ -733,8 +733,11 @@ rejected; the first order is now the Order of the Pyre (blackened plate, ember f
 Pale stuffs: blued steel and white feathers (Far Wing), nacre (Pearl), black iron, bone and fur (Wolfsworn). Cloth takes
 the army's colour. Pelt Thegns keep the great axe (a hand axe made them weaker than the troop they upgrade from).
 Models: `tools/gltf/blockbench/gen_orders.js` -> `export_orders.js` -> `Data/meshes/order.bin` (look with
-`preview_orders.js`); armour pieces `order_<kit>_coat/_helm/_shield` in `Data/gear.json`. Still to do: order banners and
-marks, map figures, chapter houses in the capital's street.
+`preview_orders.js`); armour pieces `order_<kit>_coat/_helm/_shield` in `Data/gear.json`. Banners and marks
+(`BannerPresets.OfOrder`: flame, white wolf, spread wings, pearl shell), map figures (an order's army is led by its best man,
+on foot if foot, with three followers; `MapScreen.UpdateBearers`) and a chapter house in the capital's town and castle street,
+with its own CHAPTER sign (`tools/blender/town_orders.py`, `MapScreen.ChapterHouse`), are in. Pyre burns are orange, the Black
+Flame's black (`BattleScreen.HollowFx.Scorched`).
 
 ### Order weapons and powers (2026-12-12, built)
 
@@ -754,3 +757,39 @@ Heavy horse (Oriflamme Knights, Valkyrie Lancers) still beats the Pyre and Wolve
 tried (30% cheaper, arms 170): that is the weapon counter, left in place. Nacre Knights beat both; Albatross lose to
 both. Kheshig horse archers beat all but the Albatross. Auto-resolve weights the new stats only through
 `TraitWeight`.
+
+## Decided 2026-12-12: bandits, your order, the main men (not built)
+
+- **Bandits:** cut the outlaw tree (88 troops, many at V) to a common core (foot, bows, horse) and one signature line a
+  region, about 25-30 troops, tiers I-IV with one special line at IV. Different through looted mismatched kit, dirty
+  tactics, named bandit kings (own banner, a trophy) and local colour. The owner names the lines.
+- **Your own order:** you design its look at founding (name, banner, armour from the modelled pieces, one weapon, one power).
+- **Main men:** no default "captain" template. Every lord, captain and leader is his own character: own skills, weapons,
+  armour, body and face.
+- **Bandit styling:** scavengers (peasant clothes under stolen realm armour, more and better loot at higher tiers); the
+  shared mark is defaced heraldry (stolen shields and surcoats with the arms slashed or painted over); colours are earth
+  (browns, greys, dirty linen) with one rag colour a bandit king, so bands can be told apart.
+
+### The bandit tree (agreed 2026-12-12, not built)
+
+25 troops, names as in today's data. The other outlaw troops are to be cut, each with a `was` alias on its nearest survivor.
+
+| Common core | I | II | III |
+|---|---|---|---|
+| Foot | Cutthroats | Brigands | Marauders |
+| Bows | (from Cutthroats) | Poachers | Forest Stalkers |
+| Horse | (from Cutthroats) | Horse Thieves | Reiver Bows |
+
+One signature line a realm, the only line there to reach IV:
+
+| Realm | II | III | IV |
+|---|---|---|---|
+| Brevon | Deserters | Free Swords | Black Guard |
+| Skarlands | Outlawed Karls | Wolfsheads | Bare-Sarks |
+| Naryn | Lasso Men | Drag Riders | Bannerless Noyans |
+| Vespra | Bravos | Knife Duellists | Masked Blades |
+| Qadir | Dune Thieves | Camel Raiders | Salt-Road Lancers |
+| Brinemere | Sea Rovers | Sea Corsairs | Dread Corsairs |
+
+Every man draws his look from the bandit gear pool and his weapon from his troop's `arsenal` (mockup:
+`tools/gltf/blockbench/preview_bandits.js`; kit and arsenals not built).

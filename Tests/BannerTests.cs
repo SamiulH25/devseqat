@@ -32,6 +32,9 @@ public static partial class SelfTest
         Check(BannerShapes.All.All(s => BannerShapes.Families.Any(f => f.Id == s.Family)), "every shape is in a drawer");
         foreach (var p in BannerParts.Finials) Check(p.Id == "none" || BannerShapes.Has(p.Id), $"finial {p.Id} has a shape");
         foreach (var (name, d) in BannerPresets.All) Check(d.Clamped().Key == d.Key, $"preset {name} is sound");
+        var orderArms = new[] { "lily", "wolf", "sky", "lantern" }.Select(id => BannerPresets.OfOrder(id)!).ToList();
+        foreach (var d in orderArms) Check(d.Clamped().Key == d.Key && d.Layers.All(l => BannerShapes.Has(l.Shape)), $"an order's banner is sound: {d.Key} -> {d.Clamped().Key}");
+        Check(orderArms.Select(d => d.Key).Distinct().Count() == 4, "each order flies its own banner");
         for (int i = 0; i < Style.Sides.Length; i++) Check(Style.Sides[i].Design is { } d && d.Clamped().Key == d.Key, $"side {i}'s arms are sound");
         foreach (var k in new[] { "goblin", "undead", "band" }) { var d = BannerPresets.Outlaw(k); Check(d.Clamped().Key == d.Key, $"the {k} rag is sound"); }
         foreach (var c in BannerParts.ClothList)

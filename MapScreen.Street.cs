@@ -14,12 +14,14 @@ partial class MapScreen
         ("BARRACKS", "helm", new[] { "TRAIN", "RECRUIT", "MERCENARIES", "BEAST", "ARENA" }),
         ("MARKET", "scales", new[] { "MARKET", "ARMOURER", "WORKSHOP", "FAIR" }),
         ("TAVERN", "mug", new[] { "TAVERN", "CONTRACT" }),
-        ("KEEP", "crown", new[] { "HALL", "CHAPTER", "FIEF", "GARRISON" }),
+        ("CHAPTER", "flag", new[] { "CHAPTER" }),
+        ("KEEP", "crown", new[] { "HALL", "FIEF", "GARRISON" }),
     };
     static readonly (string Place, string Icon, string[] Tabs)[] CastlePlaces =
     {
         ("YARD", "helm", new[] { "MUSTER", "TRAIN", "ARMOURER", "ESQUIRES", "ARENA" }),
-        ("KEEP", "crown", new[] { "HALL", "CONTRACT", "CHAPTER", "FIEF", "GARRISON" }),
+        ("CHAPTER", "flag", new[] { "CHAPTER" }),
+        ("KEEP", "crown", new[] { "HALL", "CONTRACT", "FIEF", "GARRISON" }),
     };
     static readonly (string Place, string Icon, string[] Tabs)[] VillagePlaces =
     {

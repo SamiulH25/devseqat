@@ -69,7 +69,7 @@ public static class BannerParts
         new("none", "NONE"), new("spear", "SPEAR"), new("circle", "BALL"), new("lozenge", "LOZENGE"), new("cross_greek", "CROSS"), new("cross_flared", "FLARED CROSS"),
         new("cross_double", "PILGRIM CROSS"), new("crescent_up", "CRESCENT"), new("crescent_star", "CRESCENT AND STAR"), new("sun", "SUN"), new("sun_wavy", "BURNING SUN"), new("star8", "STAR"),
         new("star_long", "LONG STAR"), new("eagle", "EAGLE"), new("raven", "RAVEN"), new("horse_head", "HORSE"), new("boar", "BOAR"), new("wolf_head", "WOLF"),
-        new("ram_head", "RAM"), new("bull_head", "BULL"), new("stag_head", "STAG"), new("fish", "FISH"), new("rooster", "COCK"), new("lily", "LILY"),
+        new("ram_head", "RAM"), new("bull_head", "BULL"), new("stag_head", "STAG"), new("fish", "FISH"), new("pearl_shell", "SHELL"), new("rooster", "COCK"), new("lily", "LILY"),
         new("oak_leaf", "OAK LEAF"), new("hand", "HAND"), new("fist", "FIST"), new("axe_double", "TWIN AXE"), new("trident", "TRIDENT"), new("sword", "SWORD"),
         new("horns", "HORNS"), new("antlers", "ANTLERS"), new("wheel", "WHEEL"), new("lantern", "LANTERN"), new("bell", "BELL"), new("flame", "FLAME"), new("tamga", "CLAN MARK"), new("ashen_sun", "WHEEL SUN"),
         new("skull", "SKULL", "battles10", "10 BATTLES IN ONE COMPANY"),

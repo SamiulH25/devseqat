@@ -882,6 +882,8 @@ sealed partial class MapScreen
                     PartyKind.Bandit => Troops.Get(p.Companies.OrderByDescending(k => k.Men).FirstOrDefault()?.Troop ?? "brevon_fyrd"),
                     PartyKind.Caravan => Troops.Get(p.Breed == "pilgrims" ? "brevon_fyrd" : "march_scouts"),
                     PartyKind.Monster => Troops.Get(Campaign.MonsterLeader(p) is { Length: > 0 } lead ? lead : "goblin"), // the beast that leads it
+                    // A knight order's army is led by its best man, in the order's own armour.
+                    _ when p.KnightOrder != "" && p.Companies.Count > 0 => p.Companies.Select(k => Troops.Get(k.Troop)).OrderByDescending(t => t.Order == p.KnightOrder).ThenByDescending(t => t.Tier).First(),
                     _ => Troops.Get(p.Tier >= 3 ? "vespra_lancers" : "captain"),
                 };
                 u = new Unit
@@ -890,7 +892,7 @@ sealed partial class MapScreen
                     Coat = p.Id % Style.Coats.Length, Facing = p.Facing, ViewFacing = p.Facing, Heading = p.Facing, ViewHeading = p.Facing,
                 };
                 if (type.Flying) u.Altitude = 1.2f; // a wyvern on the wing
-                if (!Campaign.Outlaw(p) && p.Breed != "pilgrims") { u.Horse = p.Kind == PartyKind.Player ? Rules.CaptainMount(C.Captain) : type.Mount ?? Mount.Courser; u.HorseHp = u.Horse?.Hp ?? 0; }
+                if (!Campaign.Outlaw(p) && p.Breed != "pilgrims") { u.Horse = p.Kind == PartyKind.Player ? Rules.CaptainMount(C.Captain) : type.Mount ?? (p.KnightOrder != "" ? null : Mount.Courser); /* an order's foot march on foot */ u.HorseHp = u.Horse?.Hp ?? 0; }
                 bearers[p.Id] = u;
             }
             // A party in a town stands before its gate (on the near side as the map first faces), not on the roofs.
@@ -921,7 +923,7 @@ sealed partial class MapScreen
             u.Anim += moving ? 0.08f : 0;
             u.Dead = false;
             u.Fled = within || p.Down || p.Voyage.Count > 0 || !Sees(p); // at sea the ship is drawn, not the rider (MapLife.Ship)
-            if (p.Kind is PartyKind.Bandit or PartyKind.Monster && !p.Lair) Follow(p, u);
+            if ((p.Kind is PartyKind.Bandit or PartyKind.Monster || p.KnightOrder != "") && !p.Lair) Follow(p, u);
         }
         bearerDrop.Clear();
         foreach (int id in bearers.Keys) if (!bearerSeen.Contains(id)) bearerDrop.Add(id);
@@ -935,7 +937,7 @@ sealed partial class MapScreen
     /// Keep a band's followers behind its leader, of the troops it really has.
     void Follow(Party p, Unit lead)
     {
-        int n = Math.Clamp(p.Kind == PartyKind.Monster ? p.Men - 1 : p.Men / 15, 0, EscortSpots.Length);
+        int n = Math.Clamp(p.Kind == PartyKind.Monster ? p.Men - 1 : p.Men / 15, p.KnightOrder != "" ? Math.Min(3, EscortSpots.Length) : 0, EscortSpots.Length);
         if (!escorts.TryGetValue(p.Id, out var band) || band.Length != n)
         {
             var kinds = p.Companies.OrderByDescending(k => k.Men).Select(k => k.Troop).ToList();

@@ -1895,8 +1895,10 @@ sealed partial class Puppet3D
         if (name is "salt_wreck" or "salt_net" or "salt_tide") return kit.Get("kit_salttack_" + name[5..]) is { Length: > 0 } gear ? gear : null;
         string? part = name switch { "qadir_scout" => "scout", "qadir_rider" => "rider", "qadir_crew" => "tower", _ => null };
         if (part == null) return null;
-        int pick = ExactLook || u.IsPlayer || u.IsLeader || u.Hero ? 0 : KitMixOf(Variety.Seed(u)) % 3;
-        var mesh = kit.Get($"kit_qadir_tack_{part}_{"abc"[pick]}");
+        var all = kit.Makes($"kit_qadir_tack_{part}_");
+        if (all.Length == 0) return null;
+        int pick = ExactLook || u.IsPlayer || u.IsLeader || u.Hero ? 0 : KitMixOf(Variety.Seed(u)) % all.Length;
+        var mesh = kit.Get($"kit_qadir_tack_{part}_{all[pick]}");
         return mesh.Length > 0 ? mesh : null;
     }
 

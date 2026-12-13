@@ -167,7 +167,7 @@ public sealed partial class Campaign
     void Regard(Character who, int by) => who.Opinion[S.CaptainChar] = Math.Clamp(who.Opinion.GetValueOrDefault(S.CaptainChar) + by, -100, 100);
 
     /// A knight order's arms, in its patron's colours.
-    public Heraldry ArmsOf(OrderState o) => Style.Sides[Style.PaletteOf(o.Patron)] with { Design = BannerPresets.Draw((int)((uint)Rng.Mix(o.Id.Sum(ch => ch * 31), 0x0d3) % 100000), true, "ashen") };
+    public Heraldry ArmsOf(OrderState o) => Style.Sides[Style.PaletteOf(o.Patron)] with { Design = BannerPresets.OfOrder(o.Id) ?? BannerPresets.Draw((int)((uint)Rng.Mix(o.Id.Sum(ch => ch * 31), 0x0d3) % 100000), true, "ashen") };
 
     // ---------- earned parts ----------
 

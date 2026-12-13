@@ -31,6 +31,7 @@ public static class Troops
     {
         public string Head = "none", Body = "tunic", Legs = "cloth", Feet = "boots", Hands = "skin", Shield = "none", Weapon = "sword", Face = "man", Kit = "";
         public bool Tabard, Plume, Cape;
+        public string[] Arsenal = Array.Empty<string>();
     }
 
     sealed class TroopDto
@@ -106,10 +107,11 @@ public static class Troops
             t.Passives = t.StyleRank == 0 || t.Doctrine != Doctrine.None ? Array.Empty<string>() : d.Passives ?? Battle.PassivesWithSignature(t);
             t.Muster = d.Muster;
             if (d.Blade != "") GiveBlade(t, d);
+            if (d.Look.Arsenal.Length > 0) Stock(t, d);
         }
         var problems = Validate().ToList();
         if (problems.Count > 0) throw new InvalidDataException("troops.json: " + string.Join("; ", problems));
-        foreach (var t in troops.Values.SelectMany(t => t.Blade is { } b ? new[] { t, b } : new[] { t })) { t.Mods = Battle.TroopMods(t); t.HasAura = t.Passives.Any(p => Effects.Get(p).Radius > 0); }
+        foreach (var t in troops.Values.SelectMany(t => t.Pool.Prepend(t)).SelectMany(t => t.Blade is { } b ? new[] { t, b } : new[] { t })) { t.Mods = Battle.TroopMods(t); t.HasAura = t.Passives.Any(p => Effects.Get(p).Radius > 0); }
     }
 
     /// A look written with a modelled piece's id (`"body": "brevon_levy_coat"`): the art name it is drawn over, and the piece.
@@ -139,6 +141,41 @@ public static class Troops
         blade.Bowed = t;
         t.Blade = blade;
         t.SidearmDamage = blade.Damage;
+    }
+
+    /// The troop's other arms (`arsenal` in troops.json, "weapon" or "weapon+shield"): for each, himself carrying it, built as
+    /// any man is, so he hits, reaches, parries and moves by what is in his hands. Two hands on the weapon: no shield.
+    static void Stock(UnitType t, TroopDto d)
+    {
+        var pool = new List<UnitType>();
+        string culture = d.Culture == "bandit" ? Campaign.OutlawHome(d.Id) ?? d.Culture : d.Culture;
+        foreach (var entry in d.Look.Arsenal)
+        {
+            var parts = entry.Split('+', 2);
+            var u = t.Clone();
+            var look = t.Look with { Weapon = Weapons.For(parts[0], culture) };
+            if (parts.Length > 1) look = look with { Shield = parts[1], ShieldPiece = "" };
+            if (FighterKit.Of(look)?.Weapon.TwoHanded == true && !FighterKit.Of(look)!.Weapon.Slings(look.Shield)) look = look with { Shield = "none", ShieldPiece = "" };
+            u.Look = Pieces(look);
+            if (t.Wild || FighterKit.Of(u.Look) is not { } kit) { kitProblems.Add($"{t.Id}: no gear piece for {entry} in its arsenal"); continue; }
+            if (kit.Weapon.Ranged != t.Ammo > 0) { kitProblems.Add($"{t.Id}: {entry} in its arsenal does not {(t.Ammo > 0 ? "shoot" : "fight hand to hand")} as the troop does"); continue; }
+            u.Blade = null; u.SidearmDamage = 0;
+            Fighter.Build(u, Gear.Base(d.Base != "" ? d.Base : "man"), u.Skills, kit);
+            Grow(u, d.Bulk);
+            if (u.Has("onrush")) u.Speed *= Battle.StrideSpeed;
+            u.Style = u.StyleRank == 0 ? AttackStyle.None : Battle.StyleFor(u);
+            if (d.Blade != "") GiveBlade(u, d);
+            pool.Add(u);
+        }
+        t.Pool = pool.ToArray();
+    }
+
+    /// The arms an `arsenal` would give a troop, for a test.
+    internal static UnitType[] Arm(UnitType t, params string[] arsenal)
+    {
+        var u = t.Clone();
+        Stock(u, new TroopDto { Culture = t.Culture, Bulk = t.Bulk, Look = new LookDto { Arsenal = arsenal } });
+        return u.Pool;
     }
 
     /// A mage stands alone where a company would: this many times a man's health for his kit.

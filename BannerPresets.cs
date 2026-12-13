@@ -35,7 +35,7 @@ public static class BannerPresets
         ("BLOODY HAND", D(Argent, "square", "fist", L("dripping", Scarlet), L("hand_red", Scarlet, Blood, y: 0.6f, w: 0.78f)).With(d => d.Wear = 1)),
         ("TWIN MOONS", D(Navy, "swallowtail", "crescent_up", L("stars_seven", Ice, x: 0.36f, w: 0.95f), L("crescent", Silver, x: 0.3f, w: 0.62f), L("crescent", Gold, x: 0.52f, w: 0.62f, flip: true)).With(d => { d.Hem = "stitched"; d.HemColor = Silver; })),
         ("PLAGUE SAINT", D(Moss, "tall", "lantern", L("lattice", Pine, solid: 3), L("skull_side", Cream, Scarlet, y: 0.22f, w: 0.8f), L("candle", Cream, Gold, y: 0.5f, w: 0.6f), L("hourglass", Gold, Cream, y: 0.78f, w: 0.6f)).With(d => { d.Cords = "beads"; d.Bells = "bells"; })),
-        ("THE CHEQUER", D(Argent, "great", "ball", L("checky", Sable), L("bend", Scarlet), L("horse_head", Gold, Sable, w: 0.6f)).With(d => { d.Finial = "horse_head"; d.Hem = "plain"; d.HemColor = Scarlet; })),
+        ("THE CHEQUER", D(Argent, "great", "circle", L("checky", Sable), L("bend", Scarlet), L("horse_head", Gold, Sable, w: 0.6f)).With(d => { d.Finial = "horse_head"; d.Hem = "plain"; d.HemColor = Scarlet; })),
         ("WIDOW'S WEB", D(Sable, "curtain", "star_long", L("web", Iron, w: 1, h: 1), L("spider", Scarlet, Gold, w: 0.6f)).With(d => d.Wear = 1)),
         ("STORM CROW", D(Slate, "double_tail", "star4", L("storm", Ice, Sky, x: 0.2f, w: 0.8f), L("lightning", Gold, x: 0.62f, y: 0.24f, w: 0.4f, turn: -80), L("lightning", Gold, x: 0.62f, y: 0.76f, w: 0.4f, turn: -80)).With(d => d.Finial = "raven")),
         ("GILDED COG", D(Royal, "great", "wheel", L("waves", Azure, Navy), L("cog", Gold, Cream, y: 0.46f, w: 0.85f)).With(d => { d.Hem = "gilt"; d.HemColor = Gold; d.Cords = "tassels"; })),
@@ -48,6 +48,27 @@ public static class BannerPresets
         ("LONG SERPENT", D(Cream, "streamer", "sword", L("barry", Scarlet), L("serpent", Forest, Gold, x: 0.16f, w: 1), L("serpent", Forest, Gold, x: 0.42f, w: 0.8f)).With(d => d.Pole = "striped")),
         ("THE HANGED KING", D(Sable, "tall_tongue", "horns", L("fade_down", Blood), L("crown", Gold, Scarlet, y: 0.12f, w: 0.8f, h: 0.6f), L("bone_hand_missing", Cream)).With(d => { d.Layers.RemoveAll(l => !BannerShapes.Has(l.Shape)); d.Layers.Add(L("hand_eye", Cream, Scarlet, y: 0.36f, w: 0.9f)); d.Wear = 2; d.Cords = "chains"; })),
     };
+
+    static readonly Dictionary<string, BannerDesign> orders = new();
+    /// The knight orders' own banners, the same in every campaign: flame, white wolf, spread wings, pearl in its shell.
+    /// Null for an order without one.
+    public static BannerDesign? OfOrder(string id)
+    {
+        lock (orders)
+        {
+            if (orders.TryGetValue(id, out var had)) return had;
+            var d = id switch
+            {
+                "lily" => D(Sable, "flame", "sun_wavy", L("flame", Scarlet, Gold, x: 0.4f, y: 0.5f, w: 0.96f)).With(d => { d.Hem = "plain"; d.HemColor = Scarlet; d.Pole = "bound"; }),
+                "wolf" => D(Forest, "swallowtail", "wolf_head", L("chief_stepped", Argent), L("wolf_head", Argent, Sable, y: 0.55f, w: 0.86f)).With(d => { d.Hem = "barred"; d.HemColor = Argent; d.Tails = "fur"; }),
+                "sky" => D(Teal, "square", "eagle", L("wings", Argent, Gold, y: 0.46f, w: 0.98f), L("star6", Gold, y: 0.83f, w: 0.2f)).With(d => { d.Hem = "gilt"; d.HemColor = Gold; d.Tails = "feathers"; }),
+                "lantern" => D(Argent, "great", "circle", L("base_wavy", Plum), L("pearl_shell", Plum, Cream, y: 0.44f, w: 0.86f)).With(d => { d.Hem = "double"; d.HemColor = Plum; d.Cords = "tassels"; }),
+                _ => null,
+            };
+            if (d != null) orders[id] = d;
+            return d;
+        }
+    }
 
     static BannerDesign[]? realms;
     /// The arms of a side (a palette of `Style.Sides`), painted in its own colours.

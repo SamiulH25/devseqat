@@ -101,7 +101,7 @@ with mountain ridges you cross by road at the passes; the minimap and the realm 
   Pearls: brigands; Far Wing: find an army or beast). Without a licence you can also hire a Pearl army (300 crowns a week)
   and buy the Far Wing's word of what is about (100 crowns, 3 days); near a Pyre army your wounded mend faster, and near
   the Wolfsworn a slain beast pays a share. After two jobs win
-  the duel at its chapter house and pay 400 crowns for a **licence**. No oath: serve whom you like and hold several. Ranks
+  the duel at its chapter house (its own building, marked CHAPTER, in the capital) and pay 400 crowns for a **licence**. No oath: serve whom you like and hold several. Ranks
   Licensed (2 jobs), Trusted (7) and Honoured (17, one of them against a great beast or host) let you take and train
   better troops; the Honoured may ask for one of its armies for a week, once a month. 200 crowns a year keeps it; war with
   its realm suspends it; fighting its men outside a war tears it up.
@@ -808,7 +808,8 @@ The visuals pass (`docs/archive/VISUALS.md`) changed nothing in the simulation: 
 - **Big moments** (`ScreenHost.Fade`): screens fade through black, a battle opens with a sweep over the field and its name on a
   plate, ends with a closing beat before the result, and career steps sound a horn. The title scene and event pictures move.
 - **The map lives:** chimneys smoke, marching parties raise dust, trees are scaled below the towns, nights are lighter, and
-  labels stay on screen.
+  labels stay on screen. Each name tag hangs a banner: the party's own arms (bandits and monsters their rag), a place its
+  holder's, a skirmish one a side. It is drawn at screen resolution, however coarse the world is.
 - **Quality** gates the cost: Low turns off ground marks, hit pause, arrow streaks and the shader effects.
 
 ## Design: command and scale

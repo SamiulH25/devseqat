@@ -156,6 +156,27 @@ partial class MapScreen
         public Settlement? TownRef;
         public Site? SiteRef;
         public Action<Label> Draw = null!;
+        /// The banner that hangs at the tag's left, and how tall the name plate beside it is. None for sites and badges.
+        public Heraldry? Arms;
+        public int PlateH;
+    }
+
+    int TagBannerW => ui.U(30);
+    int TagBannerH => ui.U(40);
+
+    /// A tag's box: the banner and its name plate together, so neither is covered by another tag.
+    Rectangle TagBox(Vector2 foot, int plateW, int plateH)
+    {
+        int w = TagBannerW + plateW;
+        return new Rectangle((int)foot.X - w / 2, (int)foot.Y - plateH, w, Math.Max(plateH, TagBannerH));
+    }
+
+    /// Draw the banner at the tag's left (one screen pixel a texel, however coarse the world is) and give back the plate.
+    Rectangle TagPlate(Label l, Rectangle r)
+    {
+        if (l.Arms is not { } arms) return r;
+        ui.MiniBanner(new Rectangle(r.X, r.Y, TagBannerW, TagBannerH), arms);
+        return new Rectangle(r.X + TagBannerW, r.Y, r.Width - TagBannerW, l.PlateH);
     }
 
     /// The blue night flattens the places and your company into the ground: a pool of lamplight lies under each.
@@ -210,15 +231,18 @@ partial class MapScreen
             string label = s.Name.ToUpperInvariant() + (s.Besieged ? " (BESIEGED)" : "") + (s.Owner == C.Player.Id ? " *" : "");
             int scale = s.Kind == SettlementKind.Town && zoom <= 450 ? 2 : 1;
             int w = ui.TW(label, scale) + ui.U(10);
-            var r = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(scale == 2 ? 18 : 13), w, ui.U(scale == 2 ? 18 : 13));
+            int ph = ui.U(scale == 2 ? 18 : 13);
+            var r = TagBox(sp, w, ph);
             all.Add(new Label
             {
+                Arms = C.ArmsOver(s), PlateH = ph,
                 Pri = s.Id == goalTown ? 0 : s.Kind switch { SettlementKind.Town => 1, SettlementKind.Village => 4, _ => s.Size == 1 ? 3 : 2 }, R = r, TownRef = s,
                 Draw = l =>
                 {
-                    ui.Rect(l.R, Color.Black * 0.45f);
-                    ui.Rect(new Rectangle(l.R.X, l.R.Bottom - ui.U(2), l.R.Width, ui.U(2)), col);
-                    ui.TextC(label, l.R.Center.X, l.R.Y + ui.U(3), Color.White, scale);
+                    var plate = TagPlate(l, l.R);
+                    ui.Rect(plate, Color.Black * 0.45f);
+                    ui.Rect(new Rectangle(plate.X, plate.Bottom - ui.U(2), plate.Width, ui.U(2)), col);
+                    ui.TextC(label, plate.Center.X, plate.Y + ui.U(3), Color.White, scale);
                 },
             });
         }
@@ -268,10 +292,13 @@ partial class MapScreen
             Color colB = sideB.Count > 0 ? PartyColor(sideB[0]) : Style.Foe;
             all.Add(new Label
             {
-                Pri = 1, Party = false, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(16), w, ui.U(16)),
+                Pri = 1, Party = false, R = new Rectangle((int)sp.X - w / 2 - TagBannerW, (int)sp.Y - ui.U(16), w + TagBannerW * 2, TagBannerH),
                 Draw = l =>
                 {
-                    ui.Rect(l.R, Kit.IronDark * 0.94f);
+                    var box = l.R;
+                    if (sideA.Count > 0) ui.MiniBanner(new Rectangle(box.X, box.Y, TagBannerW, TagBannerH), C.ArmsOf(sideA[0]));
+                    if (sideB.Count > 0) ui.MiniBanner(new Rectangle(box.Right - TagBannerW, box.Y, TagBannerW, TagBannerH), C.ArmsOf(sideB[0]));
+                    l.R = new Rectangle(box.X + TagBannerW, box.Y, box.Width - TagBannerW * 2, ui.U(16));
                     ui.Frame(l.R, Kit.Gilt, ui.U(1));
                     ui.TextC(label, l.R.Center.X, l.R.Y + ui.U(3), Kit.Gilt, 1);
                     float frac = mA / MathF.Max(1f, mA + mB);
@@ -301,12 +328,14 @@ partial class MapScreen
             int w = ui.TW(label, 1) + padW;
             all.Add(new Label
             {
-                Pri = mine ? 0 : order != null ? 1 : p.Kind is PartyKind.Lord ? 2 : p.Lair ? 3 : 4, Party = true, PartyRef = p, R = new Rectangle((int)sp.X - w / 2, (int)sp.Y - ui.U(12), w, ui.U(12)),
+                Pri = mine ? 0 : order != null ? 1 : p.Kind is PartyKind.Lord ? 2 : p.Lair ? 3 : 4, Party = true, PartyRef = p, R = TagBox(sp, w, ui.U(12)),
+                Arms = C.ArmsOf(p), PlateH = ui.U(12),
                 Draw = l =>
                 {
                     string text = l.More > 0 ? $"{label} +{l.More}" : label;
-                    var r = l.More > 0 ? new Rectangle(l.R.X, l.R.Y, ui.TW(text, 1) + padW, l.R.Height) : l.R;
-                    r.X = Math.Min(r.X, Math.Max(ui.U(4), ui.W - ui.U(4) - r.Width));
+                    var whole = l.More > 0 ? new Rectangle(l.R.X, l.R.Y, TagBannerW + ui.TW(text, 1) + padW, l.R.Height) : l.R;
+                    whole.X = Math.Min(whole.X, Math.Max(ui.U(4), ui.W - ui.U(4) - whole.Width));
+                    var r = TagPlate(l, whole);
                     if (outlaw)
                     {
                         var accent = beast ? BeastColor : OutlawColor(p);

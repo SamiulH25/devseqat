@@ -89,7 +89,8 @@ partial class MapScreen
         Put(townKit.Gate, 16, -3.5f, -MathHelper.PiOver2);
         Put(townKit.Tower, -14.5f, -22, 0.4f); Put(townKit.Tower, 14.5f, -22, -0.4f);
         House(townKit.Barracks, -11, -8, 0.85f, 1, 2.6f);
-        House(townKit.House, 11.5f, -11, -0.8f, 1, 2.5f);
+        if (C.ChapterAt(townSite) is { } castleOrder) ChapterHouse(castleOrder.Id, 11.6f, -9.5f, -0.75f, 0.85f);
+        else House(townKit.House, 11.5f, -11, -0.8f, 1, 2.5f);
         Put("rack", -7.6f, -4.5f, 0.7f); Put("rack", -9.4f, -1, 1.1f);
         Put("anvil", 8.6f, -7.5f, -0.4f); Brazier(9.6f, -8.2f, 0.55f);
         Put("stores", 10.5f, -0.5f, -0.9f); Put("woodpile", -11, 2, 1.2f); Put("wagon", 11, 3.5f, -1.1f);
@@ -129,7 +130,8 @@ partial class MapScreen
         townChimneys.Add(new Vector3(9, 4.8f, -5.6f));
         House(townKit.Keep, 0, -27, 0, 1.05f, 3.8f);
         townChimneys.Add(new Vector3(-1.8f, 9.6f, -27));
-        foreach (var (x, z, yaw, k) in new[] { (-7.2f, -14f, 0.45f, 1f), (-13.5f, -12f, 0.6f, 0.92f), (7f, -15f, -0.45f, 0.95f), (13.8f, -13.5f, -0.6f, 1f), (-5.4f, -20f, 0.3f, 0.9f), (5.8f, -21f, -0.3f, 0.92f), (-12f, -21f, 0.35f, 1f), (12.4f, -22f, -0.35f, 0.95f) })
+        foreach (var (x, z, yaw, k) in new[] { (-7.2f, -14f, 0.45f, 1f), (-13.5f, -12f, 0.6f, 0.92f), (7f, -15f, -0.45f, 0.95f), (13.8f, -13.5f, -0.6f, 1f), (-5.4f, -20f, 0.3f, 0.9f), (5.8f, -21f, -0.3f, 0.92f), (-12f, -21f, 0.35f, 1f), (12.4f, -22f, -0.35f, 0.95f) }
+                     .Where(h => C.ChapterAt(townSite) == null || h.Item1 is not (-7.2f or -13.5f or -5.4f))) // the chapter house takes their ground
         {
             House(townKit.House, x, z, yaw, k, 2.4f);
             if (rng.Next(2) == 0) townChimneys.Add(new Vector3(x, 3.6f * k, z));
@@ -159,6 +161,7 @@ partial class MapScreen
         Man(townKit.Guard, -8.2f, -1.6f, toYou - 0.5f); Practise(Man(townKit.Levy, -7.7f, 2.6f, toLeft), 0.4f); Man(townKit.Guard, -2.0f, -20.5f, toYou); Man(townKit.Guard, 2.0f, -20.5f, toYou);
         Man(townKit.Bow, -17.5f, -18, toYou, up: 5.1f); Man(townKit.Bow, 18, -19, toYou, up: 5.1f);
 
+        if (C.ChapterAt(townSite) is { } order) ChapterHouse(order.Id, -7.4f, -11, 0.34f, 1.08f);
         townSigns.Add(("BARRACKS", new Vector3(-11, 0, -2.8f), 2.8f, 4.5f));
         townSigns.Add(("MARKET", new Vector3(-3.9f, 0, -2.6f), 1.8f, 2.8f));
         townSigns.Add(("TAVERN", new Vector3(9.4f, 0, -2.6f), 4, 4.8f));
@@ -224,6 +227,27 @@ partial class MapScreen
         Rider(-2.6f, -13, toLeft + 0.6f); Rider(12.5f, 8, toLeft);
         townSigns.Add(("GREEN", new Vector3(-6.4f, 0, -2), 3.5f, 3.2f));
         townSigns.Add(("ELDERS", new Vector3(4.6f, 0, -7), 3.8f, 4.4f));
+    }
+
+    /// Each order's chapter house: its model and its own colours (plaster, cloth, roof), whatever the town's.
+    static (string Part, Color Canvas, Color Cloth, Color Roof)? ChapterLook(string order) => order switch
+    {
+        "lily" => ("ch_pyre", new(90, 84, 82), new(214, 92, 34), new(96, 40, 34)),
+        "wolf" => ("ch_wolf", new(150, 132, 104), new(52, 104, 70), new(92, 98, 88)),
+        "sky" => ("ch_wing", new(226, 216, 190), new(44, 150, 150), new(64, 100, 132)),
+        "lantern" => ("ch_pearl", new(236, 232, 224), new(118, 66, 150), new(122, 132, 170)),
+        _ => null,
+    };
+
+    /// The chapter house with its two banners, its sign and, at night, its windows.
+    void ChapterHouse(string order, float x, float z, float yaw, float scale)
+    {
+        if (ChapterLook(order) is not { } look) return;
+        void Piece(string part) => townWorld.Pieces.Add(new CampPiece(part, new Vector3(x, 0, z), yaw, scale, look.Canvas, look.Cloth, townLeaf, look.Roof));
+        Piece(look.Part);
+        if (townDark) Piece(look.Part + "_lit");
+        var front = new Vector3(MathF.Sin(yaw), 0, MathF.Cos(yaw)) * 3.4f * scale;
+        townSigns.Add(("CHAPTER", new Vector3(x, 0, z) + front, 3.2f * scale, 5.6f * scale));
     }
 
     void Put(string part, float x, float z, float yaw = 0, float scale = 1) =>

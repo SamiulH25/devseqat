@@ -1392,7 +1392,7 @@ sealed partial class ScreenHost : Game
             }
             case 56 when streetOnly && townShot < StreetShots.Length:
             {
-                var town = c.S.Settlements.FirstOrDefault(s => s.Kind == SettlementKind.Town && s.Faction >= 0 && (townCulture == null || Factions.PeopleOf(s.Culture) == Factions.PeopleOf(townCulture)))
+                var town = c.S.Settlements.OrderByDescending(s => c.ChapterAt(s) != null).FirstOrDefault(s => s.Kind == SettlementKind.Town && s.Faction >= 0 && (townCulture == null || Factions.PeopleOf(s.Culture) == Factions.PeopleOf(townCulture)))
                     ?? c.S.Settlements.First(s => s.Kind == SettlementKind.Town && s.Faction >= 0);
                 if (townShot == 0) { streetHours = c.S.Hours; c.Captain.Contract = town.Faction; } // a friend: every building's sign shows
                 var (where, hour, winter) = StreetShots[townShot++];

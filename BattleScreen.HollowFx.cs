@@ -25,15 +25,19 @@ partial class BattleScreen
         vfx.Deep = false;
     }
 
-    /// A foe the black fire has caught: small dark flames and a few embers on him.
+    static readonly Color PyreDeep = new(255, 110, 20), PyreBright = new(255, 196, 70);
+
+    /// A foe the fire has caught: small flames and a few embers on him. Black from the Black Flame, orange from the Pyre's blades.
     void Scorched(Unit u, float dt)
     {
         float lift = u.Mounted ? 1.1f : 0;
+        bool black = u.ScorchBy is { HollowRank: > 0 };
+        var (from, to) = black ? (BlackDeep, Black) : (PyreDeep, PyreBright);
         for (int i = vfx.Rate(5, dt); i > 0; i--)
             vfx.Add(new FxPart
             {
                 Kind = FxKind.Flame, Pos = vfx.At(u.Pos + vfx.Disc(0.3f), vfx.R(0.2f, 1.3f) + lift), Vel = new Vector3(0, vfx.R(0.8f, 1.6f), 0),
-                Life = vfx.R(0.3f, 0.55f), Size = vfx.R(0.14f, 0.26f), Grow = -0.25f, From = BlackDeep, To = Black, Bright = 1.1f, Seed = vfx.R(),
+                Life = vfx.R(0.3f, 0.55f), Size = vfx.R(0.14f, 0.26f), Grow = -0.25f, From = from, To = to, Bright = black ? 1.1f : 1.8f, Seed = vfx.R(),
             });
         for (int i = vfx.Rate(3, dt); i > 0; i--)
             vfx.Add(new FxPart

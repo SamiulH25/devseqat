@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 namespace Ironfield;
 
 /// The captain's gear as things (docs/archive/COMPANY.md C9-C11).
@@ -96,6 +97,14 @@ public static partial class SelfTest
         var dressed = Rules.CaptainType(captain);
         var drawn = kit.Resolve(dressed.Look);
         Check(drawn.Kit == "brevon_oriflamme" && drawn.HelmKit == "" && dressed.Armor > Rules.CaptainType(new CaptainState()).Armor, "a bought coat is drawn and protects, his own helm kept");
+        // A pool is as big as the pack makes it: a fourth helm added to a kit is counted and worn.
+        var levy = kit.Resolve(Troops.All.First(t => MeshKit3D.KitsOf(t.Look).Body == "brevon_levy").Look);
+        int before = kit.Makes("kit_brevon_levy_helm_").Length;
+        kit.Parts["kit_brevon_levy_helm_d_helm"] = kit.Parts["kit_brevon_levy_helm_a_helm"];
+        kit.CountMakesAgain();
+        Check(kit.Makes("kit_brevon_levy_helm_").Length == before + 1 && Enumerable.Range(0, MeshKit3D.KitMixes).Any(i => kit.MakeOf(levy, "helm", i) == 'd'), "a new make joins the pool");
+        kit.Parts.Remove("kit_brevon_levy_helm_d_helm");
+        kit.CountMakesAgain();
         var wearers = Troops.All.Where(t => MeshKit3D.KitsOf(t.Look).Body.Length > 0).ToList();
         Check(MeshKit3D.Kits.Keys.All(k => wearers.Any(t => MeshKit3D.KitsOf(t.Look).Body == k)), "every kit has a troop that wears it");
         foreach (var t in wearers)
@@ -112,13 +121,30 @@ public static partial class SelfTest
                 Check(near < 4500 && far < 2600 && tiny < 1600 && tiny < far && far < near, $"{t.Id} mix {mix}: cheap enough ({near}, {far}, {tiny} triangles)");
             }
             var traits = MeshKit3D.Kits[lm.Kit];
-            Check(Enumerable.Range(0, 3).All(i => kit.Mix(lm, i).FullEnclosedHelm != (traits.OpenHelms + traits.BareHeads).Contains("abc"[i])), $"{t.Id}: an open helm shows the man's own face");
+            Check(Enumerable.Range(0, MeshKit3D.KitMixes).All(i => kit.MakeOf(lm, "helm", i) is var h && (h == '\0' || kit.Mix(lm, i).FullEnclosedHelm != (traits.Open(h) || traits.Bare(h)))), $"{t.Id}: an open helm shows the man's own face");
             Check((lm.LanceBanner > 0) == t.Look.Weapon.Contains("lance"), $"{t.Id}: a rider's lance flies the company's banner");
             Check(!t.HasShield || lm.ShieldKind == "shield_kit", $"{t.Id}: a man with a shield carries the kit's");
-            // one step in each slot's digit changes that slot's part
-            var other = kit.Mix(lm, 1 + 3 + 9 + 27 + 81 + 243);
-            Check(other.Helm != lm.Helm && other.Chest != lm.Chest && other.UArm != lm.UArm && other.Thigh != lm.Thigh, $"{t.Id}: the makes differ");
+            foreach (var slot in new[] { "helm", "torso", "arms", "legs" })
+            {
+                var seen = Enumerable.Range(0, MeshKit3D.KitMixes).Select(i => kit.MakeOf(lm, slot, i)).Where(c => c != '\0').Distinct().Count();
+                Check(seen == kit.Makes($"kit_{(slot == "helm" ? lm.HelmKit : lm.Kit)}_{slot}_").Length, $"{t.Id}: every make of the {slot} is worn by someone");
+            }
         }
+    }
+
+    /// A man fights by the weapon he is dealt, from all his troop's arsenal.
+    static void WeaponPools()
+    {
+        var t = Troops.Get("cutthroats").Clone();
+        t.Pool = Troops.Arm(t, "spear", "daneaxe", "sword+round");
+        Check(t.Pool.Length == 3 && t.Pool.All(u => u.Id == t.Id), $"a troop's arsenal is itself with other weapons: {string.Join("; ", Troops.Validate())} ({t.Pool.Length})");
+        Check(t.Pool.Select(u => (u.Damage, u.Reach, u.Windup)).Distinct().Count() == 3 && t.Pool[0].Reach > t.Pool[2].Reach, "each fights as what he holds does");
+        Check(!t.Pool[1].HasShield && t.Pool[2].HasShield, "two hands leave no shield; a shield is taken up with a one-handed weapon");
+        var battle = new Battle(7);
+        var men = Enumerable.Range(0, 80).Select(_ => battle.Spawn(t, 0, null, Vector2.Zero)).ToList();
+        Check(men.Select(u => u.Type.Look.Weapon).Distinct().Count() == 4, "a company is dealt every arm in the pool");
+        var again = new Battle(7);
+        Check(men.All(u => again.Spawn(t, 0, null, Vector2.Zero).Type == u.Type), "the same seed arms the same men");
     }
 
     /// A weapon's grade: what it hits for, what it costs and sells for, who may buy and wield it; armour reads far apart.

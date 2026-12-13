@@ -179,6 +179,10 @@ public sealed class UnitType
     [System.Text.Json.Serialization.JsonIgnore] public UnitType? Blade;
     [System.Text.Json.Serialization.JsonIgnore] public UnitType? Bowed;
 
+    /// The other ways this troop's men are armed (`arsenal`): each is the troop with another weapon in hand, its numbers
+    /// built from it. A man is dealt one when he takes the field (`Battle.Spawn`).
+    [System.Text.Json.Serialization.JsonIgnore] public UnitType[] Pool = Array.Empty<UnitType>();
+
     UnitType? sidearmed;
     /// This shooter as he is drawn with his sidearm out (drawing only): the weapon his blows hand to hand are made with.
     [System.Text.Json.Serialization.JsonIgnore] // each copy would make its own, without end

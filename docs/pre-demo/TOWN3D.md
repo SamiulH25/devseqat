@@ -25,7 +25,7 @@ glass, gears, colleges. Read the world lore (grep `docs/` for the people's name)
 ## Where it is
 
 - Models: `tools/blender/town_models.py` (Skar parts, shared helpers, the pack writer) runs one file per further people
-  (`town_azure.py`, `town_vespra.py`, `town_qadir.py`, `town_naryn.py`, `town_brinemere.py`, `town_tarn.py`), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
+  (`town_azure.py`, `town_vespra.py`, `town_qadir.py`, `town_naryn.py`, `town_brinemere.py`, `town_tarn.py`, `town_orders.py`: the knight orders' chapter houses), all into `Data/meshes/town.bin`. Camp helpers and parts (barrel, sack, spear, pine, oak) come from
   `camp_models.py`.
 - Scene: `MapScreen.Town3D.cs` (`Has3D`, draw, walkers, sparring, beasts, smoke) and `MapScreen.Town3D.Layout.cs`
   (`TownKit`, `KitOf`, `LayStreet`, `LayCastle`, `LayVillage`). Renderer: `CampStage.Scene.cs`.
