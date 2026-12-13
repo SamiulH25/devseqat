@@ -456,7 +456,7 @@ static partial class Kit
         var t = tone ?? Gilt;
         Overflow.Box(r);
         ui.Rect(new Rectangle(r.X + ui.U(2), r.Y + ui.U(3), r.Width, r.Height), Color.Black * 0.4f);
-        ui.VGrad(r, hover ? Mul(t, 0.55f) : new Color(44, 42, 44), hover ? Mul(t, 0.25f) : new Color(24, 24, 28), 1);
+        ui.VGrad(r, !enabled ? new Color(44, 42, 44) : Mul(t, hover ? 0.78f : 0.55f), !enabled ? new Color(24, 24, 28) : Mul(t, hover ? 0.42f : 0.28f), 1);
         ui.Frame(r, enabled ? (hover ? Mul(t, 1.2f) : Mul(t, 0.75f)) : Color.White * 0.15f, ui.U(1));
         ui.Rect(new Rectangle(r.X + ui.U(1), r.Y + ui.U(1), r.Width - ui.U(2), ui.U(1)), Color.White * (hover ? 0.35f : 0.14f));
         ui.Rect(new Rectangle(r.X + ui.U(1), r.Bottom - ui.U(2), r.Width - ui.U(2), ui.U(1)), Color.Black * 0.4f);
