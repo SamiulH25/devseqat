@@ -8,7 +8,7 @@ namespace Ironfield;
 sealed partial class MapScreen
 {
     CampStage? yardStage;
-    CampStage? menStage, beastStage;
+    CampStage? menStage, riderStage, beastStage;
     readonly List<Unit> yardMen = new();
     /// Where the yard was last drawn, and what stands in it: the figures are rendered before the next frame's sprites.
     Rectangle yardRect;
@@ -36,17 +36,23 @@ sealed partial class MapScreen
         if (!yardShown || yardRect.Width < 16) return;
         yardShown = false;
         bool big = yardWant.Men.Any(t => t.Mount is { Deck: > 0 }); // a Great Beast stands further off
-        ref var stage = ref big ? ref beastStage : ref menStage;
+        bool ridden = yardWant.Men.Any(t => t.Mount != null); // a rider on a tall mount needs the camera back too
+        ref var stage = ref big ? ref beastStage : ref ridden ? ref riderStage : ref menStage;
         yardStage = stage ??= new CampStage(gd, art, shading, campKit, () => lifeQuality,
-            big ? new Vector3(0, 3.6f, 19f) : new Vector3(0, 1.9f, 9f), new Vector3(0, big ? 2.6f : 1.05f, 0), 0.36f);
+            big ? new Vector3(0, 3.6f, 19f) : ridden ? new Vector3(0, 2.6f, 13f) : new Vector3(0, 1.9f, 9f), new Vector3(0, big ? 2.6f : ridden ? 1.6f : 1.05f, 0), 0.36f);
         long now = Environment.TickCount64;
         float dt = yardTick == 0 ? 0 : Math.Min(0.1f, (now - yardTick) / 1000f);
         yardTick = now;
         yardStage.Frame(yardRect.Width, yardRect.Height);
         yardMen.Clear();
         var (men, palette, forward) = yardWant;
-        float half = yardStage.HalfWidth(0) - 0.7f;
-        float gap = men.Length == 0 ? 1 : MathF.Min(men.Any(t => t.Mount != null) ? 1.9f : 1.05f, half * 2 / men.Length);
+        // As many as fit without touching (a broad man with his weapon needs room), sampled evenly from those on offer.
+        float half = yardStage.HalfWidth(0) - 1.3f, room = men.Any(t => t.Mount != null) ? 2.8f : 1.4f;
+        int fit = Math.Clamp((int)(half * 2 / room) + 1, 0, men.Length);
+        int ahead = men.Length == 0 ? 0 : (int)MathF.Ceiling(fit * forward / (float)men.Length);
+        var shown = Enumerable.Range(0, fit).Select(i => men[i * men.Length / fit]).ToArray();
+        (men, forward) = (shown, ahead);
+        float gap = men.Length < 2 ? 0 : MathF.Min(room * 1.2f, half * 2 / (men.Length - 1));
         for (int i = 0; i < men.Length; i++)
         {
             var t = men[i];
@@ -123,46 +129,47 @@ sealed partial class MapScreen
     /// The whole offer: the yard, then who they are, how many you take, and the swearing-in.
     void TroopOffer(Settlement s, Rectangle r, UnitType t, int palette, string kind, int ready, Func<int, int> cost, string[] facts, string? barred, Func<int, string?> buy, string key)
     {
-        int strip = ui.U(86), per = Math.Max(1, (int)Balance.Get().ArmyScale);
+        int strip = ui.U(88), per = Math.Max(1, (int)Balance.Get().ArmyScale);
         var scene = new Rectangle(r.X, r.Y, r.Width, r.Height - strip - ui.U(8));
         int most = barred == null ? C.CanTake(ready, cost) : 0;
         int n = Math.Clamp(chosen.GetValueOrDefault(key, most), Math.Min(1, most), most);
         // One figure stands for a few men: the rank shows how deep the offer is, the step forward how much of it you take.
-        int figures = Math.Min(YardFiles, (ready + per - 1) / per);
+        int figures = Math.Clamp((ready + per - 1) / per, 1, YardFiles); // one stands even when none are ready: you see who it is
         int forward = ready == 0 ? 0 : (int)MathF.Ceiling(figures * n / (float)ready);
         YardScene(scene, s, Enumerable.Repeat(t, figures).ToArray(), palette, forward, t.Name.ToUpperInvariant(), ready > 0 ? $"{ready} READY" : "NO ONE LEFT");
 
         int y = scene.Bottom + ui.U(8);
-        var who = new Rectangle(r.X, y, ui.U(250), strip);
+        var who = new Rectangle(r.X, y, ui.U(264), strip);
         var k = Card(who, Style.Sides[palette].Cloth);
-        for (int i = 0; i < Troops.MaxTier; i++) ui.Rect(new Rectangle(k.X + i * ui.U(7), k.Y - ui.U(3), ui.U(5), ui.U(5)), i < t.Tier ? Kit.Gilt : Color.White * 0.1f);
-        ui.TextFit($"TIER {Style.Numerals[t.Tier]} . {kind}", k.X + ui.U(48), k.Y - ui.U(4), k.Width - ui.U(48), Style.Dim, 1);
-        TroopBars(t, k.X, k.Y + ui.U(11), k.Width);
+        for (int i = 0; i < Troops.MaxTier; i++) ui.Rect(new Rectangle(k.X + i * ui.U(8), k.Y - ui.U(4), ui.U(4), ui.U(4)), i < t.Tier ? Kit.Gilt : Color.White * 0.1f);
+        ui.Text(kind, k.X + ui.U(56), k.Y - ui.U(4), Style.Dim, 1);
+        TroopBars(t, k.X, k.Y + ui.U(12), k.Width);
 
-        var buyBox = new Rectangle(r.Right - ui.U(230), y, ui.U(230), strip);
+        var buyBox = new Rectangle(r.Right - ui.U(232), y, ui.U(232), strip);
         var count = new Rectangle(who.Right + ui.U(8), y, buyBox.X - who.Right - ui.U(16), strip);
-        var cb = Card(count, Kit.Gilt);
-        // - -  N  + +, and under it what comes with them.
-        int bw = ui.U(34), cx = cb.Center.X, by = cb.Y - ui.U(4);
-        foreach (var (label, step, off) in new[] { ($"-{per * 3}", -per * 3, -128), ("-1", -1, -90), ("+1", 1, 56), ($"+{per * 3}", per * 3, 94) })
-            if (ui.Button(new Rectangle(cx + ui.U(off), by, bw, ui.U(24)), label, step < 0 ? n > Math.Min(1, most) : n < most)) { chosen[key] = Math.Clamp(n + step, Math.Min(1, most), most); AudioEngine.Current?.Play(Cue.Click, 0.5f); }
-        ui.TextC($"{n}", cx - ui.U(1), by + ui.U(2), n > 0 ? Style.Text : Style.Dim, 3);
-        int fy = by + ui.U(32);
-        foreach (var fact in facts.Take(3)) { ui.TextC(Kit.Fit(ui, fact, cb.Width, 1), cx, fy, Style.Dim, 1); fy += ui.U(11); }
+        Card(count);
+        // - -  N  + +
+        int bw = ui.U(32), cx = count.Center.X, by = count.Center.Y - ui.U(16);
+        foreach (var (label, step, off) in new[] { ($"-{per * 3}", -per * 3, -112), ("-1", -1, -72), ("+1", 1, 40), ($"+{per * 3}", per * 3, 80) })
+            if (ui.Button(new Rectangle(cx + ui.U(off), by, bw, ui.U(32)), label, step < 0 ? n > Math.Min(1, most) : n < most)) { chosen[key] = Math.Clamp(n + step, Math.Min(1, most), most); AudioEngine.Current?.Play(Cue.Click, 0.5f); }
+        ui.TextC($"{n}", cx, by + ui.U(4), n > 0 ? Style.Text : Style.Dim, 3);
 
         string why = barred ?? (ready == 0 ? "NO ONE LEFT TO TAKE" : most == 0 ? C.FreeRoom == 0 ? "YOUR COMPANY IS FULL" : "NOT ENOUGH CROWNS" : "");
         if (why == "")
         {
-            Price(buyBox.X + ui.U(4), buyBox.Y + ui.U(6), cost(n), $"OF {C.S.Gold:0} CROWNS");
-            ui.Text($"{C.FreeRoom} PLACES LEFT IN YOUR COMPANY", buyBox.X + ui.U(4), buyBox.Y + ui.U(21), Style.Dim, 1);
+            Price(buyBox.X + ui.U(4), buyBox.Y + ui.U(16), cost(n));
+            string free = $"{C.FreeRoom} FREE";
+            ui.TextR(free, buyBox.Right - ui.U(4), buyBox.Y + ui.U(16), Style.Dim, 1);
+            ui.Icon("helm", buyBox.Right - ui.U(16) - ui.TW(free, 1), buyBox.Y + ui.U(16), Style.Dim, 1);
         }
-        else { ui.Icon("chain", buyBox.X + ui.U(4), buyBox.Y + ui.U(8), Style.Warn, 1); int ly = buyBox.Y + ui.U(8); foreach (var line in ui.Wrap(why, buyBox.Width - ui.U(20)).Take(3)) { ui.Text(line, buyBox.X + ui.U(18), ly, Style.Warn, 1); ly += ui.U(11); } }
-        if (ui.Gilded(new Rectangle(buyBox.X, buyBox.Bottom - ui.U(40), buyBox.Width, ui.U(40)), n > 0 ? $"SWEAR IN {n}" : "SWEAR THEM IN", "", why == "" && n > 0))
+        else { ui.Icon("chain", buyBox.X + ui.U(4), buyBox.Y + ui.U(12), Style.Warn, 1); int ly = buyBox.Y + ui.U(12); foreach (var line in ui.Wrap(why, buyBox.Width - ui.U(20)).Take(3)) { ui.Text(line, buyBox.X + ui.U(20), ly, Style.Warn, 1); ly += ui.U(12); } }
+        if (ui.Gilded(new Rectangle(buyBox.X, buyBox.Bottom - ui.U(48), buyBox.Width, ui.U(48)), n > 0 ? $"SWEAR IN {n}" : "SWEAR IN", "", why == "" && n > 0))
         {
             var err = buy(n);
             note = err ?? "";
             if (err == null) { chosen.Remove(key); Swear($"+{n} SWORN IN"); }
         }
+        if (ui.Hover(who)) ui.Tooltip(ui.Mouse.X, ui.Mouse.Y - ui.U(64), t.Name.ToUpperInvariant(), facts);
     }
 
     /// Recruit tab: local levies who will take your coin.
@@ -170,9 +177,9 @@ sealed partial class MapScreen
     {
         var levy = Troops.Get(C.RecruitTroopFor(s));
         string people = s.Culture.Replace('_', ' ').ToUpperInvariant();
-        TroopOffer(s, body, levy, Style.PaletteOf(s.Faction), $"{people} MEN", C.RecruitsForYou(s), n => C.LevyCost(s, n),
+        TroopOffer(s, body, levy, Style.PaletteOf(s.Faction), $"TIER {Style.Numerals[levy.Tier]}", C.RecruitsForYou(s), n => C.LevyCost(s, n),
             new[] { "THEY JOIN A COMPANY OF THEIR KIND, OR FORM ONE", $"THEY TRAIN INTO THE {people} LINES" },
-            s.ThreatUntil > C.S.Hours ? "THE VILLAGE WAS THREATENED: NO RECRUITS FOR NOW" : null, n => C.RecruitLevies(s, n), $"levy{s.Id}");
+            s.ThreatUntil > C.S.Hours ? "VILLAGE THREATENED: NO RECRUITS" : null, n => C.RecruitLevies(s, n), $"levy{s.Id}");
     }
 
     /// Esquires tab (docs/pre-demo/NOBILITY.md N2): a castle's house sends noble recruits, on foot and mounted, with its own captains.
@@ -181,13 +188,14 @@ sealed partial class MapScreen
         int bw = (body.Width - ui.U(8)) / 2;
         bool allRide = Campaign.NobleTroop(s.Culture, false) == Campaign.NobleTroop(s.Culture, true);
         bool singleMounted = allRide && Troops.Get(Campaign.NobleTroop(s.Culture, false)).Mount != null;
-        foreach (bool mounted in allRide ? new[] { singleMounted } : new[] { false, true })
-            if (ui.Button(new Rectangle(body.X + (mounted && !allRide ? bw + ui.U(8) : 0), body.Y, allRide ? body.Width : bw, ui.U(24)), $"{(mounted ? "MOUNTED" : "ON FOOT")}: {Troops.Get(Campaign.NobleTroop(s.Culture, mounted)).Name.ToUpperInvariant()}", true, "", nobleMounted == mounted || allRide))
+        foreach (bool mounted in allRide ? Array.Empty<bool>() : new[] { false, true })
+            if (ui.Button(new Rectangle(body.X + (mounted ? bw + ui.U(8) : 0), body.Y, bw, ui.U(24)), $"{(mounted ? "MOUNTED" : "ON FOOT")}: {Troops.Get(Campaign.NobleTroop(s.Culture, mounted)).Name.ToUpperInvariant()}", true, "", nobleMounted == mounted))
                 nobleMounted = mounted;
         bool horse = allRide ? singleMounted : nobleMounted;
         var recruit = Troops.Get(Campaign.NobleTroop(s.Culture, horse));
         string line = Weapons.Of(recruit.Look.Weapon).Has("powder") ? "POWDER CADET TO PROVOST TO PROOFMASTER" : "ONLY THE NOBLE LINES: KNIGHTS AND ORDERS";
-        TroopOffer(s, new Rectangle(body.X, body.Y + ui.U(30), body.Width, body.Height - ui.U(30)), recruit, Style.PaletteOf(s.Faction), "NOBLE",
+        int top = allRide ? 0 : ui.U(32);
+        TroopOffer(s, new Rectangle(body.X, body.Y + top, body.Width, body.Height - top), recruit, Style.PaletteOf(s.Faction), "NOBLE",
             s.Nobles, n => C.NobleCost(s, horse, n), new[] { line, "NO DRILL MAKES COMMON MEN NOBLE" },
             C.CannotRecruitNobles(s), n => C.RecruitNobles(s, horse, n), $"noble{s.Id}{horse}");
     }
@@ -198,7 +206,7 @@ sealed partial class MapScreen
             new[] { "SOLD ONLY IN QADIR'S TOWNS", $"ANOTHER IS BROKEN IN AFTER {Campaign.BeastDays} DAYS" },
             null, _ => C.BuyGreatBeast(s), $"beast{s.Id}");
 
-    /// Companies for hire: pick a banner on the left and look its men over in the yard.
+    /// Companies for hire: pick a company from the cards and look its men over in the yard.
     void MercenariesTab(Settlement s, Rectangle body)
     {
         var list = s.Mercenaries.Take(6).ToList();
@@ -208,41 +216,60 @@ sealed partial class MapScreen
             return;
         }
         hirePick = Math.Clamp(hirePick, 0, list.Count - 1);
-        int lw = ui.U(280), rh = Math.Min(ui.U(56), body.Height / list.Count);
+        int cw = Math.Min(ui.U(216), (body.Width - ui.U(8) * (list.Count - 1)) / list.Count), ch = ui.U(128);
+        int left = body.X + (body.Width - cw * list.Count - ui.U(8) * (list.Count - 1)) / 2;
         for (int i = 0; i < list.Count; i++)
         {
             var m = list[i];
-            var row = new Rectangle(body.X, body.Y + i * rh, lw, rh - ui.U(5));
+            var card = new Rectangle(left + i * (cw + ui.U(8)), body.Y, cw, ch);
             bool sel = i == hirePick;
-            ui.VGrad(row, sel ? Kit.Mul(Kit.Gilt, 0.3f) : Color.White * (ui.Hover(row) ? 0.09f : 0.04f), sel ? Kit.Mul(Kit.Gilt, 0.08f) : Color.White * 0.015f, 1);
-            ui.Frame(row, sel ? Kit.Gilt : Color.White * 0.08f, ui.U(1));
-            PortraitWell(m.Type, new Rectangle(row.X + ui.U(3), row.Y + ui.U(3), row.Height - ui.U(6), row.Height - ui.U(6)), 3);
-            int tx = row.X + row.Height + ui.U(4), tw = row.Right - ui.U(6) - tx;
-            ui.TextFit(m.Name.ToUpperInvariant(), tx, row.Y + ui.U(9), tw, sel ? Kit.Gilt : Style.Text, 1);
-            ui.Text($"{m.Men} MEN", tx, row.Y + ui.U(25), Style.Dim, 1);
-            Price(tx + ui.U(70), row.Y + ui.U(25), C.MercenaryPrice(m));
-            if (ui.Clicked(row) && !sel) { hirePick = i; AudioEngine.Current?.Play(Cue.Click, 0.5f); }
+            ui.VGrad(card, sel ? Kit.Mul(Kit.Gilt, 0.3f) : Color.White * (ui.Hover(card) ? 0.09f : 0.04f), sel ? Kit.Mul(Kit.Gilt, 0.08f) : Color.White * 0.015f, 1);
+            ui.Frame(card, sel ? Kit.Gilt : Color.White * 0.08f, ui.U(sel ? 2 : 1));
+            PortraitWell(m.Type, new Rectangle(card.Center.X - ui.U(32), card.Y + ui.U(8), ui.U(64), ui.U(64)), 3);
+            int ny = card.Y + ui.U(80);
+            foreach (var line in ui.Wrap(m.Name.ToUpperInvariant(), cw - ui.U(8)).Take(2)) { ui.TextC(line, card.Center.X, ny, sel ? Kit.Gilt : Style.Text, 1); ny += ui.U(12); }
+            int fy = card.Bottom - ui.U(20);
+            ui.Icon("helm", card.X + ui.U(12), fy, Style.Dim, 1);
+            ui.Text($"{m.Men}", card.X + ui.U(24), fy, Style.Text, 1);
+            int cost = C.MercenaryPrice(m);
+            Price(card.Right - ui.U(24) - ui.TW($"{cost}", 1), fy, cost);
+            if (ui.Clicked(card) && !sel) { hirePick = i; AudioEngine.Current?.Play(Cue.Click, 0.5f); }
         }
         var c = list[hirePick];
-        var right = new Rectangle(body.X + lw + ui.U(10), body.Y, body.Width - lw - ui.U(10), body.Height);
         var stacks = c.Stacks.Where(x => x.Men > 0).ToList();
-        int figures = c.Type.Class == UnitClass.Caster ? c.Men : Math.Min(YardFiles * 2 / 3, Math.Max(1, c.Men / 4));
+        int figures = c.Type.Class == UnitClass.Caster ? c.Men : Math.Min(YardFiles, c.Men);
         var men = Enumerable.Range(0, figures).Select(i => stacks[Math.Min(stacks.Count - 1, i * stacks.Count / figures)].Type).ToArray();
-        var scene = new Rectangle(right.X, right.Y, right.Width, right.Height - ui.U(94));
-        YardScene(scene, s, men, 3, 0, c.Name.ToUpperInvariant(), $"{c.Men} MEN");
-        var info = new Rectangle(right.X, scene.Bottom + ui.U(8), right.Width - ui.U(188), ui.U(86));
+        int strip = ui.U(88);
+        var scene = new Rectangle(body.X, body.Y + ch + ui.U(8), body.Width, body.Height - ch - strip - ui.U(16));
+        YardScene(scene, s, men, 3, 0, stacks[0].Type.Name.ToUpperInvariant(), "");
+
+        var info = new Rectangle(body.X, scene.Bottom + ui.U(8), ui.U(264), strip);
         var k = Card(info, Kit.Gilt);
-        TroopBars(stacks[0].Type, k.X, k.Y - ui.U(2), ui.U(220));
-        int ix = k.X + ui.U(234), iy = k.Y - ui.U(2), iw = k.Right - ix;
-        foreach (var st in stacks.Take(3)) { ui.TextFit($"{st.Men} {st.Type.Name.ToUpperInvariant()} {Style.Numerals[st.Type.Tier]}", ix, iy, iw, Style.Text, 1); iy += ui.U(12); }
-        if (c.Honours.Count > 0) ui.TextFit("HONOURS: " + string.Join(", ", c.Honours.Select(h => Honours.Get(h)?.Name.ToUpperInvariant() ?? h)), ix, iy + ui.U(2), iw, Kit.Gilt, 1);
+        TroopBars(stacks[0].Type, k.X, k.Y + ui.U(8), k.Width);
+        var buyBox = new Rectangle(body.Right - ui.U(232), info.Y, ui.U(232), strip);
+        // Who is in it, in pictures; names on hover.
+        var made = new Rectangle(info.Right + ui.U(8), info.Y, buyBox.X - info.Right - ui.U(16), strip);
+        Card(made);
+        int sx = made.X + ui.U(8);
+        string? hover = null;
+        foreach (var st in stacks.Take(4))
+        {
+            var port = new Rectangle(sx, made.Y + ui.U(8), ui.U(56), ui.U(56));
+            PortraitWell(st.Type, port, 3);
+            ui.TextC($"{st.Men}", port.Center.X, port.Bottom + ui.U(4), Style.Text, 1);
+            if (ui.Hover(port)) hover = $"{st.Type.Name.ToUpperInvariant()} {Style.Numerals[st.Type.Tier]}";
+            sx += ui.U(64);
+        }
         int price = C.MercenaryPrice(c);
-        if (ui.Gilded(new Rectangle(info.Right + ui.U(8), info.Y, ui.U(180), info.Height), "HIRE THEM", $"{price}", C.S.Gold >= price))
+        if (C.S.Gold < price) ui.Text("NOT ENOUGH CROWNS", buyBox.X + ui.U(4), buyBox.Y + ui.U(16), Style.Warn, 1);
+        else if (c.Honours.Count > 0) ui.TextFit(string.Join(", ", c.Honours.Select(h => Honours.Get(h)?.Name.ToUpperInvariant() ?? h)), buyBox.X + ui.U(4), buyBox.Y + ui.U(16), buyBox.Width - ui.U(8), Kit.Gilt, 1);
+        if (ui.Gilded(new Rectangle(buyBox.X, buyBox.Bottom - ui.U(48), buyBox.Width, ui.U(48)), "HIRE", "", C.S.Gold >= price))
         {
             string name = c.Name.ToUpperInvariant();
             var err = C.Hire(s, c);
             note = err ?? "";
             if (err == null) Swear($"{name} MARCHES WITH YOU");
         }
+        if (hover != null) ui.Tooltip(ui.Mouse.X, ui.Mouse.Y - ui.U(48), hover);
     }
 }
