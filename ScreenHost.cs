@@ -789,7 +789,7 @@ sealed partial class ScreenHost : Game
         switch (saveShot++)
         {
             case 0: map.Stage("map"); break;
-            case 1: map.ShotSave(SaveKind.Quick); break;
+            case 1: c.S.Story = true; map.ShotSave(SaveKind.Quick); break;
             case 2: map.Stage("close"); c.S.Hours += 50; map.ShotSave(SaveKind.Named, "BEFORE THE SIEGE"); break;
             case 3: Saves.Save(Campaign.New(77).S, SaveKind.Auto); map.Stage("saveas"); pendingShot = "campaign-save-as"; break;
             case 4: map.Stage("load"); pendingShot = "campaign-load"; break;

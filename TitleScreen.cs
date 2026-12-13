@@ -280,7 +280,9 @@ sealed partial class TitleScreen
         var c = ui.Plate(new Rectangle(x - U(10), y, U(296), U(78)), null, Kit.Gilt);
         ui.Shield(new Rectangle(c.X - U(2), c.Y + U(2), U(42), U(50)), save.Banner());
         int tx = c.X + U(50);
-        ui.TextFit(save.Captain, tx, c.Y - U(2), c.Right - tx, Kit.Gilt, ui.FitScale(save.Captain, c.Right - tx));
+        int modeW = ui.TW(save.Mode, 1);
+        ui.TextR(save.Mode, c.Right, c.Y + U(2), Style.Dim, 1);
+        ui.TextFit(save.Captain, tx, c.Y - U(2), c.Right - tx - modeW - U(8), Kit.Gilt, ui.FitScale(save.Captain, c.Right - tx - modeW - U(8)));
         string loc = save.Place != "" ? $"{save.Place} · {TimeLabel(save.Hour)}" : $"{save.Biome.ToUpperInvariant()} · {TimeLabel(save.Hour)}";
         ui.TextFit(save.Service, tx, c.Y + U(16), c.Right - tx, Style.Dim, 1);
         ui.TextFit(loc, tx, c.Y + U(26), c.Right - tx, Kit.Parchment * 0.76f, 1);

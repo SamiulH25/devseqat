@@ -37,6 +37,9 @@ public sealed class SaveMeta
     public BannerDesign? Design;
     public Heraldry Banner() => Style.BannerOf(Palette, Arms, BannerField, BannerTrim) with { Design = Design };
     public bool Ironman, GameOver;
+    /// The storyline (CAMPAIGN) or the world without it (SANDBOX); null on a card from before this, read again from the save.
+    public bool? Story;
+    public string Mode => Story == true ? "CAMPAIGN" : "SANDBOX";
     /// Dynamic title-screen context saved with the card (defaults cleanly for older saves).
     public float Hour = 19.2f, Rain;
     public string Biome = "Plains", Place = "";
@@ -121,6 +124,7 @@ public sealed class SaveMeta
             BannerTrim = s.Captain.BannerTrim,
             Version = s.Version,
             Ironman = s.Ironman,
+            Story = s.Story,
             GameOver = s.GameOver,
             Hour = hour,
             Rain = rain,
@@ -266,7 +270,7 @@ public static class Saves
     static SaveMeta? ReadMeta(string path)
     {
         string mp = Path.ChangeExtension(path, ".meta");
-        try { if (File.Exists(mp) && JsonSerializer.Deserialize<SaveMeta>(File.ReadAllText(mp), Json) is { } m) return m; }
+        try { if (File.Exists(mp) && JsonSerializer.Deserialize<SaveMeta>(File.ReadAllText(mp), Json) is { Story: not null } m) return m; }
         catch (Exception) { }
         try
         {

@@ -21,6 +21,10 @@ sealed class SaveScreen
     CampaignState? current;
     string campaignId = "", savePath = "", confirm = "", note = "", name = "";
     int campaignScroll, saveScroll;
+    /// Loading: which kind of save is listed (0 CAMPAIGN, the storyline; 1 SANDBOX).
+    int mode;
+    static readonly string[] Modes = { "CAMPAIGN", "SANDBOX" };
+    static int ModeOf(CampaignEntry c) => c.Card?.Story == true ? 0 : 1;
     readonly Dictionary<string, (DateTime Stamp, Texture2D Tex)> thumbs = new();
 
     /// True while a save's name is being typed: the map keeps its keys to itself.
@@ -33,6 +37,7 @@ sealed class SaveScreen
         var all = Saves.Campaigns();
         campaignId = playing?.CampaignId is { Length: > 0 } id && all.Any(c => c.Id == id) ? id : all.FirstOrDefault()?.Id ?? "";
         savePath = ""; confirm = ""; note = ""; name = ""; campaignScroll = saveScroll = 0;
+        mode = all.FirstOrDefault(c => c.Id == campaignId) is { } open ? ModeOf(open) : 1;
         Ui.Typed.Clear();
     }
 
@@ -49,7 +54,7 @@ sealed class SaveScreen
         int U(float v) => ui.U(v);
         bool Hit(Keys k) => kb.IsKeyDown(k) && !pkb.IsKeyDown(k);
         var all = Saves.Campaigns();
-        var shown = Mode == Use.Save ? all.Where(c => c.Id == current?.CampaignId).ToList() : all;
+        var shown = all.Where(c => Mode == Use.Save ? c.Id == current?.CampaignId : ModeOf(c) == mode).ToList();
         var camp = shown.FirstOrDefault(c => c.Id == campaignId) ?? shown.FirstOrDefault();
         campaignId = camp?.Id ?? "";
         var save = camp?.Saves.FirstOrDefault(e => e.Path == savePath) ?? camp?.Saves.FirstOrDefault();
@@ -66,10 +71,11 @@ sealed class SaveScreen
         var right = new Rectangle(left.Right + U(14), inner.Y, inner.Right - left.Right - U(14), inner.Height);
 
         // ---- the campaigns ----
-        if (Mode == Use.Load || camp != null)
+        if (Mode == Use.Load || camp != null) // the tabs stay when a list is empty
         {
-            ui.Text(Mode == Use.Save ? "THIS CAMPAIGN" : $"CAMPAIGNS ({all.Count})", left.X, left.Y, Kit.Gilt, 1);
-            int rowH = U(58), top = left.Y + U(14), fit = Math.Max(1, (left.Bottom - top) / rowH);
+            if (Mode == Use.Save) ui.Text("THIS CAMPAIGN", left.X, left.Y, Kit.Gilt, 1);
+            else if (ui.WordTabs(left.X + U(4), left.Y - U(4), Modes, mode) is int m and >= 0 && m != mode) { mode = m; savePath = ""; confirm = ""; campaignScroll = saveScroll = 0; }
+            int rowH = U(58), top = left.Y + U(24), fit = Math.Max(1, (left.Bottom - top) / rowH);
             if (ui.Hover(left)) campaignScroll -= Math.Sign(wheel);
             campaignScroll = Math.Clamp(campaignScroll, 0, Math.Max(0, shown.Count - fit));
             for (int i = campaignScroll; i < shown.Count && i < campaignScroll + fit; i++)
@@ -78,10 +84,10 @@ sealed class SaveScreen
                 var row = new Rectangle(left.X, top + (i - campaignScroll) * rowH, left.Width, rowH - U(4));
                 if (CampaignRow(ui, row, c, c.Id == campaignId)) { campaignId = c.Id; savePath = ""; confirm = ""; saveScroll = 0; }
             }
-            if (shown.Count > fit) ui.TextR($"{campaignScroll + 1}-{Math.Min(shown.Count, campaignScroll + fit)} OF {shown.Count}", left.Right, left.Y, Style.Dim, 1);
+            if (shown.Count > fit) ui.TextR($"{campaignScroll + 1}-{Math.Min(shown.Count, campaignScroll + fit)} OF {shown.Count}", left.Right, left.Y, Style.Dim, 1); // under the right end of the tabs
         }
         if (shown.Count == 0)
-            ui.Text(Mode == Use.Save ? "NOT SAVED YET: NAME THE FIRST SAVE BELOW." : "NO SAVED CAMPAIGNS.", left.X, left.Y + U(18), Style.Dim, 1);
+            ui.Text(Mode == Use.Save ? "NOT SAVED YET: NAME THE FIRST SAVE BELOW." : $"NO {Modes[mode]} SAVES.", left.X, left.Y + U(28), Style.Dim, 1);
 
         // ---- the chosen save, then the campaign's saves ----
         int cardH = Math.Min(U(200), right.Height / 2);

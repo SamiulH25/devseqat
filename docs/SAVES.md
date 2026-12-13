@@ -25,6 +25,11 @@ saves/
 - Old saves: on the first listing, `autosave.json` / `quicksave.json` in the save folder move into a campaign folder (one folder when
   both are the same campaign: same seed, captain and company). Saves too old to read move too and show as UNREADABLE, so they can be deleted.
 
+## Campaign and sandbox
+The title's CAMPAIGN (the storyline) and SANDBOX (without it) each start their own save folders. A card records which
+(`SaveMeta.Story`; an older card is read again from its save); LOAD lists them under two tabs, and CONTINUE opens the
+newest of either, its mode shown on the title card.
+
 ## The code
 
 | What | Where |
