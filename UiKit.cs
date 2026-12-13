@@ -281,6 +281,7 @@ static partial class Kit
         ["flag"] = new[] { "XXXXXXX", "XooooX.", "XXXXXXX", "X......", "X......", "X......", "X......" },
         ["clock"] = new[] { "..XXX..", ".X.X.X.", "X..X..X", "X..XX.X", "X.....X", ".X...X.", "..XXX.." },
         ["up"] = new[] { "...X...", "..XXX..", ".XX.XX.", "XX...XX", "...X...", "..XXX..", ".XX.XX." },
+        ["down"] = new[] { ".XX.XX.", "..XXX..", "...X...", "XX...XX", ".XX.XX.", "..XXX..", "...X..." },
         ["back"] = new[] { "XX...XX", ".XX.XX.", "..XXX..", "...X...", "XX...XX", ".XX.XX.", "..XXX.." },
         ["chain"] = new[] { ".XX....", "X..X...", "X..XX..", ".XX..X.", "...X..X", "....X.X", ".....X." },
         ["sun"] = new[] { "X..X..X", ".X...X.", "..XXX..", "XXXXXXX", "..XXX..", ".X...X.", "X..X..X" },
