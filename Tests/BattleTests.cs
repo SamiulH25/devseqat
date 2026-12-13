@@ -249,6 +249,21 @@ public static partial class SelfTest
         Check(crossbow.shots == 0, "a flat-shooting weapon holds its bolt when the hill is in the way");
     }
 
+    /// A gonne's ball shakes the men about where it strikes, hit or not, and nobody far off.
+    static void GunshotShakes()
+    {
+        var b = Battle.Empty(9);
+        var gunner = b.AddSquad(0, Troops.Get("qadir_spears"), 1, new Vector2(0, -20), 1, Vector2.UnitY).Units[0];
+        var near = b.AddSquad(1, Troops.Get("brigands"), 1, new Vector2(1, 0), 1, -Vector2.UnitY).Units[0];
+        var far = b.AddSquad(1, Troops.Get("brigands"), 1, new Vector2(30, 0), 1, -Vector2.UnitY).Units[0];
+        float n = near.Morale, f = far.Morale;
+        b.Update(1 / 60f); // fills the grid
+        n = near.Morale; f = far.Morale;
+        b.Arrows.Add(new Projectile { Shooter = gunner, Powder = true, Pos = new(0, b.Terrain.Height(Vector2.Zero) + 0.01f, 0), Vel = new(0, -20, 0) });
+        b.Update(1 / 60f);
+        Check(near.Morale < n - 3 && far.Morale >= f - 0.1f, $"the shot shakes the men beside it ({n - near.Morale:0.0}, {f - far.Morale:0.0})");
+    }
+
     /// Thrown gear does more than wound: pots leave fire, nets hold, harpoons drag.
     static void ThrownGear()
     {

@@ -19,9 +19,26 @@ public sealed partial class Battle
 
     internal static bool Throws(Unit u, string tag) => Weapons.Of(u.Type.Look.Weapon).Has(tag);
 
+    /// How far a gonne's ball is felt, and what it takes from the heart of a man right beside where it strikes.
+    public const float GunshotReach = 5, GunshotShock = 7;
+    readonly List<Unit> nearShot = new();
+
+    /// Where a gonne's ball strikes, the men about it quail: the nearer, the worse.
+    void Thunder(Projectile p)
+    {
+        var at = new Vector2(p.Pos.X, p.Pos.Z);
+        foreach (var u in Near(at, GunshotReach, nearShot))
+        {
+            if (u.Team == p.Shooter.Team || !u.Active) continue;
+            float d = Vector2.Distance(u.Pos, at);
+            if (d < GunshotReach) u.Morale -= GunshotShock * (1 - d / GunshotReach) * MathF.Max(0, 1 + u.Mods.Shock);
+        }
+    }
+
     /// A fire pot breaks where it comes down.
     void Burst(Projectile p)
     {
+        if (p.Powder) { Thunder(p); return; }
         if (p.Kind != Grip.Thrown || !Throws(p.Shooter, "burns")) return;
         Sound(Cue.FirePotShatter, new Vector2(p.Pos.X, p.Pos.Z));
         Blazes.Add(new Blaze { Pos = new(p.Pos.X, p.Pos.Z), Until = Time + BlazeTime, Next = Time, By = p.Shooter });

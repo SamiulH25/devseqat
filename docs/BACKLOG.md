@@ -17,7 +17,7 @@ them yourself (CLAUDE.md step 4); the scores in old notes are history only.
 
 ## Owner's notes
 
-- **Gunshot morale** (2026-12-12, Qadir otherwise done): a gonne's shot must damage the morale of men near its target. Not built.
+- **Gunshot morale** (2026-12-12, Qadir otherwise done): a gonne's shot must damage the morale of men near its target. Built 2026-12-12 (`Battle.Thunder`).
 
 ## Plans still open
 
