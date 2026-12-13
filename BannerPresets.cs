@@ -76,8 +76,8 @@ public static class BannerPresets
     {
         realms ??= new[]
         {
-            // Brevon: the great gold lily
-            D(Cloth, "gonfalon", "lily", L("flaunches", Dark), L("lily", Trim, Gold, y: 0.44f, w: 0.86f), L("star6", Gold, y: 0.11f, w: 0.19f, rep: BannerRepeat.Row)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
+            // Brevon: the white hart's head over a gold chevron, a crown between its antlers
+            D(Cloth, "gonfalon", "antlers", L("chevron", Gold, y: 0.7f, w: 1, h: 0.66f), L("stag_head", Trim, Gold, y: 0.39f, w: 0.94f), L("crown", Gold, Scarlet, y: 0.14f, w: 0.34f, h: 0.24f)).With(d => { d.Hem = "gilt"; d.Cords = "tassels"; }),
             // Vespra: the eagle displayed
             D(Cloth, "swallowtail", "eagle", L("per_pale", Dark), L("eagle", Gold, Scarlet, x: 0.45f, w: 0.92f)).With(d => { d.Hem = "double"; d.HemColor = Gold; }),
             // Gold (you): a black lion rampant
