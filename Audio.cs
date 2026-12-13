@@ -27,6 +27,8 @@ public enum Cue
     KillCleave, KillBoss,
     // What a blow that did not bite sounds like (docs/pre-demo/CONTACT_COMBAT.md CC1): rings of mail, a quilted coat.
     MailHit, PadHit, Gonne,
+    // First- and third-person personal foley & proximity immersion cues
+    BootGrass, ArmourClink, BreathHeavy, HoofBeat, HorseSnort, ArrowWhiz, EarRing, BowCreak, SaluteWhoosh,
 }
 
 public enum MusicTrack { None, Title, Creator, Map, Battle, Victory, Defeat, Deploy, Chronicle }
@@ -62,7 +64,7 @@ sealed partial class AudioEngine
     AudioStreamer? streamer;
     MusicTrack track = MusicTrack.None;
     string requestedPiece = "";
-    float duckAmount, duckHold;
+    float duckAmount, duckHold, dazeMuffle, helmMuffle;
     /// What the campaign map plays and when (MusicDirector.cs).
     readonly MusicDirector director = new(Environment.TickCount);
 
@@ -132,7 +134,7 @@ sealed partial class AudioEngine
 
     static int Cap(Cue c) => c is Cue.Death or Cue.GoblinShriek or Cue.BoneCollapse or Cue.Volley or Cue.Cheer
         or Cue.Order or Cue.HornCharge or Cue.HornHold or Cue.HornRetreat or Cue.Page or Cue.ScrollUnroll
-        or Cue.Hover or Cue.LowHpPulse ? 1 : 4;
+        or Cue.Hover or Cue.LowHpPulse or Cue.BreathHeavy or Cue.EarRing or Cue.HorseSnort or Cue.BowCreak or Cue.SaluteWhoosh ? 1 : 4;
 
     /// Broad cue family so simultaneous variants (e.g. sword clash + axe clash + block) share a clean frame budget.
     static int Family(Cue c) => c switch
@@ -157,6 +159,14 @@ sealed partial class AudioEngine
         duckHold = MathF.Max(duckHold, holdSec);
     }
 
+    /// Smooth immersion acoustics: concussion daze muffles distant/world SFX and beds while heartbeat & ringing cut through;
+    /// enclosed helmets softly dampen outside air so your own steps, armour and breath stand forward.
+    public void SetImmersionAcoustics(float daze, float helm)
+    {
+        dazeMuffle = Math.Clamp(daze, 0f, 1f);
+        helmMuffle = Math.Clamp(helm, 0f, 0.35f);
+    }
+
     public void Play(Cue c, float volume = 1, float pan = 0, bool distant = false, bool priority = false)
     {
         if (LogOn) { asked++; if (volume <= 0.01f) quietDrop++; }
@@ -174,7 +184,10 @@ sealed partial class AudioEngine
         if (!priority && pick.NextSingle() > Chance(c)) return;
         playedThisFrame[c] = n + 1;
         if (TriggersDuck(c) && !distant) Duck(0.38f, 0.45f);
-        var set = distant && far.TryGetValue(c, out var f) ? f : near[c];
+        bool worldCue = Synth.InWorld(c);
+        bool muffled = worldCue && (distant || (dazeMuffle > 0.25f && !priority));
+        if (worldCue) volume *= 1f - dazeMuffle * (priority ? 0.18f : 0.48f) - helmMuffle * (priority ? 0.08f : 0.24f);
+        var set = muffled && far.TryGetValue(c, out var f) ? f : near[c];
         lastVersion.TryGetValue(c, out int last);
         int v = pick.Next(set.Length);
         if (v == last && set.Length > 1) v = (v + 1) % set.Length;
@@ -383,8 +396,8 @@ sealed partial class AudioEngine
 
         if (duckHold > 0) duckHold -= dt;
         else duckAmount = MathF.Max(0, duckAmount - dt * 0.7f);
-        float bedDuck = 1f - duckAmount;
-        float musDuck = 1f - duckAmount * 0.45f;
+        float bedDuck = (1f - duckAmount) * (1f - dazeMuffle * 0.55f - helmMuffle * 0.30f);
+        float musDuck = (1f - duckAmount * 0.45f) * (1f - dazeMuffle * 0.35f);
 
         streamer?.Pump(Mus * 0.78f * musDuck);
         StepDistant(dt);

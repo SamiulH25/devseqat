@@ -445,4 +445,149 @@ static partial class Synth
         Mix(b, Flame(r), 0.04f, 0.9f);
         return b;
     }
+
+    // ---------- personal foley & proximity immersion cues ----------
+
+    /// Boot planting on turf/earth: soft heel thud and brief grass brush.
+    static float[] BootGrass(Random r)
+    {
+        var b = Buf(R(r, 0.14f, 0.19f));
+        var brush = new Band(R(r, 900, 1500), 1.3f);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i);
+            b[i] = brush.Run(N(r)) * MathF.Exp(-t * 28f) * 0.9f;
+        }
+        Mix(b, Thud(R(r, 72, 102), 0.09f, 0.38f, r), 0f, 0.82f);
+        return b;
+    }
+
+    /// Mail rings and articulated steel plate shifting on the captain's stride.
+    static float[] ArmourClink(Random r)
+    {
+        var b = Buf(R(r, 0.16f, 0.24f));
+        var rings = new Band(R(r, 3400, 4800), 3.6f);
+        var leather = new Band(R(r, 420, 680), 1.8f);
+        float f1 = R(r, 2400, 3200), f2 = f1 * R(r, 1.32f, 1.48f);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), n = N(r);
+            float env = MathF.Exp(-t * 26f) + 0.55f * MathF.Exp(-MathF.Abs(t - 0.055f) * 95f);
+            float metal = (MathF.Sin(MathF.Tau * f1 * t) * 0.22f + MathF.Sin(MathF.Tau * f2 * t) * 0.14f) * MathF.Exp(-t * 34f);
+            b[i] = rings.Run(n) * env * 0.95f + leather.Run(n) * MathF.Exp(-t * 22f) * 0.45f + metal;
+        }
+        return b;
+    }
+
+    /// Tired captain's ragged breath: soft nasal/throat air rush, never harsh.
+    static float[] BreathHeavy(Random r)
+    {
+        float dur = R(r, 0.42f, 0.56f);
+        var b = Buf(dur);
+        var throat = new Band(R(r, 640, 880), 2.1f);
+        var air = new Band(R(r, 1450, 1900), 1.6f);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float u = T(i) / dur, n = N(r);
+            float env = MathF.Sin(MathF.PI * u) * MathF.Pow(1f - u * 0.35f, 1.2f);
+            b[i] = (throat.Run(n) * 0.85f + air.Run(n) * 0.42f) * env;
+        }
+        return b;
+    }
+
+    /// Single crisp horse hoofbeat: resonant hollow clip and deep earth thump.
+    static float[] HoofBeat(Random r)
+    {
+        var b = Buf(R(r, 0.12f, 0.16f));
+        var clip = new Band(R(r, 620, 960), 3.4f);
+        var grit = new Band(R(r, 1800, 2700), 1.5f);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), n = N(r);
+            b[i] = clip.Run(n) * MathF.Exp(-t * 42f) * 1.45f + grit.Run(n) * MathF.Exp(-t * 34f) * 0.6f;
+        }
+        Mix(b, Thud(R(r, 64, 92), 0.11f, 0.58f, r), 0f, 0.92f);
+        return b;
+    }
+
+    /// Horse blowing out through its nostrils after a gallop or sharp halt.
+    static float[] HorseSnort(Random r)
+    {
+        float dur = R(r, 0.44f, 0.62f);
+        var b = Buf(dur);
+        var nose = new Band(R(r, 520, 780), 2.4f);
+        float flutter = R(r, 24, 34);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), u = t / dur;
+            float env = MathF.Sin(MathF.PI * MathF.Pow(u, 0.7f));
+            float lip = 0.55f + 0.45f * MathF.Sin(MathF.Tau * flutter * t);
+            b[i] = nose.Run(N(r)) * env * lip * 1.2f;
+        }
+        return b;
+    }
+
+    /// Near-miss arrow ripping past the camera: rapid Doppler pitch sweep + fletching hiss.
+    static float[] ArrowWhiz(Random r)
+    {
+        float dur = R(r, 0.18f, 0.25f);
+        var b = Buf(dur);
+        var air = new Band(2600, 3.2f);
+        var fletch = new Band(R(r, 4200, 5600), 2.4f);
+        float hi = R(r, 2600, 3400), lo = R(r, 680, 960);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float u = T(i) / dur, n = N(r);
+            // Rapid Doppler sweep peaking right at u = 0.38
+            float doppler = hi + (lo - hi) * Ease.InOut(u);
+            air.Set(doppler, 3.2f);
+            float env = MathF.Exp(-MathF.Pow((u - 0.38f) / 0.22f, 2f));
+            b[i] = (air.Run(n) * 1.6f + fletch.Run(n) * 0.65f) * env;
+        }
+        return b;
+    }
+
+    /// Subtle concussion stun thump and soft fading high-pitched ring on a devastating blow.
+    static float[] EarRing(Random r)
+    {
+        const float dur = 1.45f;
+        var b = Buf(dur);
+        float f0 = R(r, 2750, 3150);
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i);
+            float attack = MathF.Min(1f, t / 0.04f);
+            float decay = MathF.Exp(-t * 2.1f);
+            float tone = MathF.Sin(MathF.Tau * f0 * t) * 0.22f + MathF.Sin(MathF.Tau * (f0 * 1.004f) * t) * 0.12f;
+            b[i] = tone * attack * decay;
+        }
+        Mix(b, Thud(R(r, 42, 54), 0.34f, 0.55f, r), 0f, 0.85f);
+        return b;
+    }
+
+    /// Taut yew stave & hemp bowstring creaking under full draw tension.
+    static float[] BowCreak(Random r)
+    {
+        float dur = R(r, 0.34f, 0.46f);
+        var b = Buf(dur);
+        var wood = new Band(R(r, 520, 740), 7.5f);
+        var hemp = new Band(R(r, 1750, 2400), 4.2f);
+        float ph = 0f;
+        for (int i = 0; i < b.Length; i++)
+        {
+            float t = T(i), u = t / dur;
+            ph += (58f + 42f * u + 14f * MathF.Sin(t * 28f)) / Rate;
+            float env = MathF.Sin(MathF.PI * u);
+            b[i] = (wood.Run((ph % 1f) * 2f - 1f) * 0.72f + hemp.Run(N(r)) * 0.34f) * env;
+        }
+        return b;
+    }
+
+    /// Crisp sword flourish air cut + gauntleted wrist snap when signalling an order or rallying the line.
+    static float[] SaluteWhoosh(Random r)
+    {
+        var b = SwingWhoosh(r, R(r, 1150, 1500), R(r, 420, 600), 0.24f, 2.4f);
+        Mix(b, ArmourClink(r), 0.04f, 0.55f);
+        return b;
+    }
 }

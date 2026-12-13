@@ -59,7 +59,7 @@ partial class BattleScreen
         if (on && puppet3D != null)
         {
             var hold = puppet3D.FpHold(battle.Player);
-            rig.Step(battle.Player, new FpRig.Scene(battle.Time, paused || menuOpen || helpOpen ? 0.0001f : dt, yaw, pitch, Settings.Current.HeadBob, battle.Weather.Rain, hold.Forward, hold.Offset, hold.Shield));
+            rig.Step(battle.Player, new FpRig.Scene(battle.Time, paused || menuOpen || helpOpen ? 0.0001f : dt, yaw + immersion.FreeYaw, pitch + immersion.FreePitch, Settings.Current.HeadBob, battle.Weather.Rain, hold.Forward, hold.Offset, hold.Shield, battle.Input.Steer, immersion.LandDip, immersion.Salute, immersion.SaluteT, aimDir));
         }
         wounds.RemoveAll(w => realTime - w.At > WoundShown || realTime < w.At);
         blots.RemoveAll(b => realTime - b.At > BlotLife || realTime < b.At);
@@ -108,7 +108,7 @@ partial class BattleScreen
         puppet3D.FirstPerson = false;
         puppet3D.Lod = 1f;
         puppet3D.Rear = 0f;
-        puppet3D.DrawFirstPerson(battle.Player, rig, eye, fpRight, fpUp, fpAhead, battle.Time, battle.Riposting, battle.AuraBlade ? AuraColour : null);
+        puppet3D.DrawFirstPerson(battle.Player, rig, eye, fpRight, fpUp, fpAhead, battle.Time, battle.Riposting, battle.AuraBlade ? AuraColour : null, fireGlint);
         puppet3D.InstBatch = savedInst;
         if (units3D.N <= 0) return;
 
@@ -144,10 +144,26 @@ partial class BattleScreen
         float shake = Settings.Current.CameraShake;
         var p = battle.Player;
         bool shield = puppet3D!.FpHold(p).Shield;
-        if (text.Contains("GUARD BR")) rig.Jolt(new Vector3(0, -1.6f, -1.6f), new Vector3(0, -70, 60) * shake);
-        else if (text.StartsWith("PARRY")) rig.Jolt(new Vector3(0, 0.5f, 1.9f), new Vector3(0, -26, 14) * shake); // turned aside: the arms drive out
-        else if (text.StartsWith("CHAMBER") || text.StartsWith("BLADE CLASH")) rig.Jolt(new Vector3(0, 0.7f, -2.2f), new Vector3(0, -40, 26) * shake);
-        else if (text.StartsWith("BLOCK")) rig.Jolt(new Vector3(0, -0.5f, shield ? -1.9f : -1.4f), new Vector3(0, -22, 10) * shake);
+        if (text.Contains("GUARD BR"))
+        {
+            rig.Jolt(new Vector3(0, -1.6f, -1.6f), new Vector3(0, -70, 60) * shake);
+            EmitFpClashSparks(12, new Color(255, 224, 130));
+        }
+        else if (text.StartsWith("PARRY"))
+        {
+            rig.Jolt(new Vector3(0, 0.5f, 1.9f), new Vector3(0, -26, 14) * shake); // turned aside: the arms drive out
+            EmitFpClashSparks(14, new Color(255, 244, 188));
+        }
+        else if (text.StartsWith("CHAMBER") || text.StartsWith("BLADE CLASH"))
+        {
+            rig.Jolt(new Vector3(0, 0.7f, -2.2f), new Vector3(0, -40, 26) * shake);
+            EmitFpClashSparks(16, new Color(255, 240, 175));
+        }
+        else if (text.StartsWith("BLOCK"))
+        {
+            rig.Jolt(new Vector3(0, -0.5f, shield ? -1.9f : -1.4f), new Vector3(0, -22, 10) * shake);
+            EmitFpClashSparks(shield ? 6 : 10, shield ? new Color(214, 176, 124) : new Color(255, 230, 155));
+        }
         else if (text.Contains("DMG"))
         {
             bool fatal = battle.Blows.Count > 0 && battle.Blows[^1] is { OnPlayer: false, Fatal: true };
@@ -182,7 +198,8 @@ partial class BattleScreen
         hurtSide = -side; // side of screen the blow arrived from (-1 left, +1 right)
         if (!IsFirstPerson) return;
         float shake = Settings.Current.CameraShake;
-        rig.Jolt(new Vector3(side * 0.8f, -0.7f, -0.8f) * hard, new Vector3(side * 70, -60, side * 80) * (hard * shake));
+        // Heavy KCD-style camera whip when taking a blow through your guard: head snaps back/aside with helmet weight.
+        rig.Jolt(new Vector3(side * 0.95f, -0.82f, -0.95f) * hard, new Vector3(side * 88, -86, side * 98) * (hard * shake));
         Splash(3 + (int)(hard * 5));
     }
 
@@ -471,8 +488,6 @@ partial class BattleScreen
 
         if (!IsFirstPerson) return;
 
-        float spent = Math.Clamp(1f - p.Stamina / 22f, 0f, 1f) * 0.38f;
-        if (spent > 0.02f) ui.Sb.Draw(veilTex!, all, Color.Black * spent);
         int u = Math.Max(1, (int)MathF.Round(ui.H / 360f));
         foreach (var b in blots)
         {
@@ -573,5 +588,82 @@ partial class BattleScreen
             }
         if (Environment.GetEnvironmentVariable("IRONFIELD_FP_ONLY") is { Length: > 0 } only) list.RemoveAll(s => !s.Item1.Contains(only));
         return list;
+    }
+
+    // ---------- first-person animation strips for GIF capture (IRONFIELD_SHOTS_FROM=fpanim) ----------
+
+    List<(string Name, int Frames, int Every, Action<float> Stage)>? fpAnimShots;
+    int fpAnimShot, fpAnimFrame;
+
+    List<(string Name, int Frames, int Every, Action<float> Stage)> FirstPersonAnimShots(Battle b)
+    {
+        var p = b.Player;
+        var own = p.Type;
+        b.AddSquad(1, Troops.Get("brevon_fyrd"), 5, new(0, -6.8f), 5, -Vector2.UnitY);
+        UnitType Armed(string weapon)
+        {
+            var t = own.Clone();
+            bool ranged = Look.GripOf(weapon) is Grip.Bow or Grip.Crossbow or Grip.Thrown;
+            t.Look = t.Look with { Weapon = weapon, Shield = Look.GripOf(weapon) is Grip.Lance or Grip.One ? t.Look.Shield : "none" };
+            t.Ammo = ranged ? 20 : 0;
+            return t;
+        }
+        var list = new List<(string, int, int, Action<float>)>();
+        void Clip(string name, string? weapon, int frames, int every, Action<float> act, float look = 0.06f)
+        {
+            UnitType? type = null;
+            list.Add((name, frames, every, s =>
+            {
+                firstPerson = true;
+                p.Type = type ??= weapon == null ? own : Armed(weapon);
+                shotHoldsAttack = false;
+                p.Action = UnitAction.None; p.Charging = false; p.Charge = p.Cooldown = p.CouchBlend = 0; p.Ammo = 20; p.HitFlash = 0; p.BashedAt = -9;
+                p.Hp = p.Type.MaxHp; p.Horse = null; p.Speed = 0;
+                p.Pos = new(0, -10); p.Vel = Vector2.Zero;
+                p.Facing = p.Heading = p.ViewFacing = p.ViewHeading = yaw = MathHelper.PiOver2; pitch = look;
+                foreach (var u in b.Units) if (u.Team == 1) { u.Vel = Vector2.Zero; u.Action = UnitAction.None; u.Cooldown = 9; }
+                act(s);
+            }));
+        }
+        void PlayBlow(AttackDir d, float s)
+        {
+            aimDir = d;
+            p.Swing = d;
+            if (s < 0.06f) { p.Action = UnitAction.None; }
+            else if (s < 0.36f) { p.Action = UnitAction.Windup; p.WindupDuration = 0.30f; p.ActionTimer = 0.36f - s; }
+            else if (s < 0.58f) { p.Action = UnitAction.Active; p.ActiveDuration = 0.22f; p.SwingProgress = (s - 0.36f) / 0.22f; p.ActionTimer = 0.58f - s; }
+            else if (s < 0.94f) { p.Action = UnitAction.Recover; p.ActionTimer = 0.94f - s; p.SwingProgress = 1f; }
+            else { p.Action = UnitAction.None; }
+        }
+        Clip("fpanim-swing-right", null, 60, 2, s => PlayBlow(AttackDir.Right, s));
+        Clip("fpanim-swing-left", null, 60, 2, s => PlayBlow(AttackDir.Left, s));
+        Clip("fpanim-swing-overhead", null, 60, 2, s => PlayBlow(AttackDir.Overhead, s));
+        Clip("fpanim-greatsword-lr", "greatsword", 114, 3, s => { if (s < 0.95f) PlayBlow(AttackDir.Right, s); else PlayBlow(AttackDir.Left, s - 0.95f); });
+        Clip("fpanim-guards", "greatsword", 96, 3, s => { aimDir = s < 0.35f ? AttackDir.Right : s < 0.75f ? AttackDir.Left : s < 1.15f ? AttackDir.Overhead : AttackDir.Thrust; });
+        Clip("fpanim-bow-shot", "bow", 96, 3, s =>
+        {
+            foreach (var u in b.Units) if (u.Team == 1 && u.Squad != null) u.Pos = new(u.Pos.X, p.Pos.Y + 30);
+            if (s < 0.12f) { }
+            else if (s < 0.95f) { shotHoldsAttack = b.Input.Attack = true; p.Charging = true; p.Charge = Math.Clamp((s - 0.12f) / 0.72f, 0f, 0.92f); }
+            else if (s < 1.25f) { p.Action = UnitAction.Recover; p.ActionTimer = MathF.Max(0.02f, 1.25f - s); p.Cooldown = 1.0f - (s - 0.95f); }
+            else { p.Cooldown = MathF.Max(0.05f, 0.7f - (s - 1.25f)); }
+        }, 0.02f);
+        if (Environment.GetEnvironmentVariable("IRONFIELD_FP_ONLY") is { Length: > 0 } only) list.RemoveAll(s => !s.Item1.Contains(only));
+        return list;
+    }
+
+    bool StepFirstPersonAnimShots()
+    {
+        if (pendingShot != null) return true;
+        if (fpAnimShot >= fpAnimShots!.Count) return false;
+        var (name, frames, every, stage) = fpAnimShots[fpAnimShot];
+        const int Settle = 20;
+        if (fpAnimFrame == 0) { rig.Reset(); stage(0f); }
+        float s = MathF.Max(0f, (fpAnimFrame - Settle) / 60f);
+        stage(s);
+        int k = fpAnimFrame - Settle;
+        if (k >= 0 && k % every == 0) pendingShot = $"{name}-{k / every:D3}";
+        if (++fpAnimFrame > Settle + frames) { fpAnimShot++; fpAnimFrame = 0; }
+        return true;
     }
 }

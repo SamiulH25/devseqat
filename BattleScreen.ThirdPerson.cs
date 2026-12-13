@@ -8,26 +8,57 @@ partial class BattleScreen
 {
     Spring3 camBody;
 
-    /// A small turn into your swing and a roll with your dodge, by the camera shake setting; nothing in the other views.
+    /// Punch the third-person camera spring on impacts, parries, guard breaks and hits taken (degrees/s: pitch, yaw, roll).
+    void ThirdPersonJolt(Vector3 degPerSec)
+    {
+        if (IsFirstPerson || command) return;
+        camBody.Rate += degPerSec;
+    }
+
+    /// Physical third-person camera response: weapon-weighted swing turn, dodge & cavalry turn bank,
+    /// gallop saddle rock, sprint stride cadence, mount/landing dip, and impact jolts.
     Matrix AnswerTheBody(float dt, float command)
     {
         var p = battle.Player;
         var want = Vector3.Zero; // x pitch, y yaw, z roll, in degrees
         if (film == null && !Spectating && command < 0.5f && p.Active)
         {
+            float mass = ImmersionState.WeaponWeight(p.Type.Look.Weapon);
+            float wScale = MathHelper.Lerp(0.85f, 1.35f, Math.Clamp((mass - 0.7f) / 0.8f, 0f, 1f));
             float side = p.Swing switch { AttackDir.Right => 1, AttackDir.Left => -1, _ => 0 };
-            float drive = p.Action switch { UnitAction.Windup => -0.5f * Motion.WoundUp(p), UnitAction.Active => Motion.Strike(p), _ => 0 };
-            want = new Vector3(p.Swing == AttackDir.Overhead ? drive * 1.1f : 0, side * drive * 1.3f, side * drive * 0.8f);
-            if (p.DodgeTimer > 0) want.Z += Vector2.Dot(p.DodgeDir, RightOf(Forward(yaw))) * 2.4f;
-            if (p.Motion is { } m) want += new Vector3(m.Lean.X * 0.07f, 0, m.Lean.Z * 0.09f);
+            float drive = p.Action switch { UnitAction.Windup => -0.55f * Motion.WoundUp(p), UnitAction.Active => Motion.Strike(p), _ => 0 };
+            want = new Vector3(p.Swing == AttackDir.Overhead ? drive * 1.45f * wScale : 0, side * drive * 1.55f * wScale, side * drive * 1.05f * wScale);
+            if (p.DodgeTimer > 0) want.Z += Vector2.Dot(p.DodgeDir, RightOf(Forward(yaw))) * 2.9f;
+            if (p.Motion is { } m) want += new Vector3(m.Lean.X * 0.085f, 0, m.Lean.Z * 0.11f);
+
+            // Stride & gallop physical weight (respects HeadBob setting so motion-sensitive players can soften or disable it).
+            float bob = Settings.Current.HeadBob;
+            if (bob > 0.01f)
+            {
+                float cyc = p.DrawCycle * MathF.Tau;
+                if (p.Mounted)
+                {
+                    float gallop = Math.Clamp((MathF.Abs(p.Speed) - 3.5f) / 7.5f, 0f, 1f);
+                    want.X += MathF.Sin(cyc - 0.5f) * 0.72f * gallop * gallop * bob + p.CouchBlend * 0.65f * gallop;
+                    want.Z += MathF.Sin(cyc) * 0.42f * gallop * bob + Math.Clamp(battle.Input.Steer, -1f, 1f) * gallop * 2.5f * bob;
+                }
+                else
+                {
+                    float run = Math.Clamp((p.Vel.Length() - 3.2f) / 2.6f, 0f, 1f);
+                    want.X += -MathF.Cos(cyc * 2f) * 0.34f * run * bob;
+                    want.Z += MathF.Sin(cyc) * 0.45f * run * bob;
+                }
+            }
+            want.X += immersion.LandDip * 9.5f;
         }
         // Sprung toward what is asked: it lags, runs a little past and settles.
         for (float left = dt; left > 1e-6f; left -= 1 / 120f)
         {
             float h = MathF.Min(left, 1 / 120f);
-            camBody.Rate += ((want - camBody.At) * 150f - camBody.Rate * 15f) * h;
+            camBody.Rate += ((want - camBody.At) * 145f - camBody.Rate * 14.5f) * h;
             camBody.At += camBody.Rate * h;
         }
+        camBody.At = new Vector3(Math.Clamp(camBody.At.X, -8f, 8f), Math.Clamp(camBody.At.Y, -8f, 8f), Math.Clamp(camBody.At.Z, -10f, 10f));
         var a = camBody.At * (Settings.Current.CameraShake * (MathF.PI / 180f));
         return Matrix.CreateRotationY(a.Y) * Matrix.CreateRotationX(a.X) * Matrix.CreateRotationZ(a.Z);
     }

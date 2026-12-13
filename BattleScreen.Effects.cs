@@ -40,6 +40,7 @@ partial class BattleScreen
         if (battle.PlayerHit.At != lastHitAt)
         {
             lastHitAt = battle.PlayerHit.At;
+            immersion.NoteCombatActivity();
             var text = battle.PlayerHit.Text;
             FirstPersonFelt(text);
             var f = new Vector3(MathF.Cos(p.Facing), 0, MathF.Sin(p.Facing));
@@ -54,12 +55,21 @@ partial class BattleScreen
             if (text.Contains("GUARD BREAK") || text.Contains("GUARD BROKEN"))
             {
                 Kick(0.16f); KickDir(-f, 1.0f);
+                ThirdPersonJolt(new Vector3(-34f, 0f, 44f));
+                immersion.AddDaze(0.55f);
+                host.Audio?.Play(Cue.EarRing, 0.42f, priority: true);
                 AddSparkFlash(p.Pos + p.Dir * 0.9f, 1.3f, 0.38f, new Color(255, 220, 120));
             }
             else if (text.StartsWith("PARRY") || text.StartsWith("CHAMBER") || text.StartsWith("BLADE CLASH"))
             {
                 Kick(0.10f); KickDir(-f, 0.8f);
+                ThirdPersonJolt(new Vector3(-18f, 12f, 20f));
                 AddSparkFlash(p.Pos + p.Dir * 0.85f, 1.35f, 0.34f, new Color(255, 245, 195));
+            }
+            else if (text.StartsWith("BLOCK"))
+            {
+                Kick(0.08f); KickDir(-f, 0.55f);
+                ThirdPersonJolt(new Vector3(-14f, -10f, 14f));
             }
             else if (text.Contains("DMG"))
             {
@@ -108,10 +118,23 @@ partial class BattleScreen
         }
         if (lastPlayerHp >= 0 && p.Hp < lastPlayerHp - 0.5f)
         {
-            FirstPersonHurt(lastPlayerHp - p.Hp);
+            float lost = lastPlayerHp - p.Hp;
+            float hard = Math.Clamp(lost / MathF.Max(1f, p.Type.MaxHp * 0.22f), 0.35f, 1f);
+            immersion.NoteCombatActivity();
+            FirstPersonHurt(lost);
             Kick(0.22f);
             var from = p.Pos - p.HitFrom;
-            if (from.LengthSquared() > 1e-4f) KickDir(new Vector3(from.X, 0.2f, from.Y), 1.1f);
+            if (from.LengthSquared() > 1e-4f)
+            {
+                KickDir(new Vector3(from.X, 0.2f, from.Y), 1.1f);
+                float side = Vector2.Dot(Vector2.Normalize(from), RightOf(Forward(yaw)));
+                ThirdPersonJolt(new Vector3(-34f * hard, side * 36f * hard, side * 48f * hard));
+            }
+            if (hard >= 0.65f || p.Hp < p.Type.MaxHp * 0.22f)
+            {
+                immersion.AddDaze(Math.Clamp(hard * 0.85f, 0.35f, 0.9f));
+                host.Audio?.Play(Cue.EarRing, Math.Clamp(hard * 0.55f, 0.25f, 0.62f), priority: true);
+            }
         }
         lastPlayerHp = p.Hp;
 
@@ -194,7 +217,8 @@ partial class BattleScreen
         }
 
         float bAge = realTime - killBannerAt;
-        if (Settings.Current.KillBanners && killBannerText != "" && bAge >= 0f && bAge < 2.2f)
+        bool allowKillBanners = Settings.Current.KillBanners && EffectiveHudMode == FightHudMode.Full;
+        if (allowKillBanners && killBannerText != "" && bAge >= 0f && bAge < 2.2f)
         {
             float alpha = bAge < 0.15f ? bAge / 0.15f : bAge > 1.65f ? (2.2f - bAge) / 0.55f : 1f;
             int tw = ui.TW(killBannerText, 2) + ui.U(36);

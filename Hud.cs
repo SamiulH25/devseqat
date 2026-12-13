@@ -71,6 +71,8 @@ sealed partial class Hud
     public Matrix View, Proj;
     public float CamYaw;
     public bool FirstPerson;
+    public FightHudMode HudMode = FightHudMode.Full;
+    public float TopVis = 1f, VitalsVis = 1f, OrdersVis = 1f;
     public Vector2 CamFocus;
     public Point Mouse;
     public Rectangle? Box;
@@ -377,6 +379,7 @@ sealed partial class Hud
             OrderToast();
             WoundMarks();
             PerspectiveChip();
+            HudModeChip();
             
             FightHints();
         }
@@ -642,7 +645,7 @@ sealed partial class Hud
     void Banners()
     {
         if (B.Options.Duel) return;
-        if (FirstPerson && !Command && !FieldCommand && !InfoMode) return;
+        if ((FirstPerson || HudMode == FightHudMode.Minimal) && !Command && !FieldCommand && !InfoMode) return;
         var vp = new Viewport(0, 0, W, H);
         var mine = Mine;
         // Place chosen and hovered badges first so they keep their spot; overlaps step upward cleanly.

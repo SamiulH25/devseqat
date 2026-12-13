@@ -135,7 +135,9 @@ static partial class Synth
     public static bool InWorld(Cue c) => c is not (Cue.Click or Cue.Coin or Cue.Hover or Cue.Page or Cue.Order
         or Cue.HornCharge or Cue.HornHold or Cue.HornRetreat or Cue.LowHpPulse
         or Cue.RecruitCheer or Cue.EquipBlade or Cue.EquipArmor or Cue.HorseTack or Cue.AnvilRing
-        or Cue.WaxSeal or Cue.RiteDrum or Cue.FeastToast or Cue.ScrollUnroll);
+        or Cue.WaxSeal or Cue.RiteDrum or Cue.FeastToast or Cue.ScrollUnroll
+        or Cue.BootGrass or Cue.ArmourClink or Cue.BreathHeavy or Cue.HoofBeat or Cue.HorseSnort
+        or Cue.ArrowWhiz or Cue.EarRing or Cue.BowCreak or Cue.SaluteWhoosh);
 
     /// Loudest sample of each cue: the one place the mix is set.
     static float Peak(Cue c) => c switch
@@ -146,6 +148,8 @@ static partial class Synth
         Cue.Order or Cue.HornCharge or Cue.HornHold or Cue.HornRetreat => 0.58f,
         Cue.SwingOne or Cue.SwingPole => 0.42f, Cue.SwingTwo or Cue.WeaponSwap or Cue.CrossbowSpan => 0.48f,
         Cue.LowHpPulse or Cue.HorseWhistle => 0.55f, Cue.RiposteRing or Cue.AuraIgnite => 0.62f,
+        Cue.BootGrass => 0.36f, Cue.ArmourClink => 0.34f, Cue.BreathHeavy => 0.34f, Cue.HoofBeat => 0.44f,
+        Cue.HorseSnort => 0.42f, Cue.ArrowWhiz => 0.56f, Cue.EarRing => 0.32f, Cue.BowCreak => 0.34f, Cue.SaluteWhoosh => 0.48f,
         Cue.Death or Cue.GoblinShriek or Cue.BoneCollapse or Cue.BoneHit or Cue.SpiderChitter or Cue.WebSpit or Cue.WyvernFlap => 0.6f,
         Cue.Volley => 0.55f, Cue.Neigh or Cue.WolfSnarl => 0.6f,
         Cue.ArrowHit or Cue.ArrowShield or Cue.ArrowPlate or Cue.ArrowFlesh => 0.6f,
@@ -276,6 +280,15 @@ static partial class Synth
         Cue.ScrollUnroll => ScrollUnroll(r),
         Cue.KillCleave => KillCleave(r),
         Cue.KillBoss => KillBoss(r),
+        Cue.BootGrass => BootGrass(r),
+        Cue.ArmourClink => ArmourClink(r),
+        Cue.BreathHeavy => BreathHeavy(r),
+        Cue.HoofBeat => HoofBeat(r),
+        Cue.HorseSnort => HorseSnort(r),
+        Cue.ArrowWhiz => ArrowWhiz(r),
+        Cue.EarRing => EarRing(r),
+        Cue.BowCreak => BowCreak(r),
+        Cue.SaluteWhoosh => SaluteWhoosh(r),
         _ => Buf(0.05f),
     };
 

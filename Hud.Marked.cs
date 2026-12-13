@@ -11,7 +11,7 @@ sealed partial class Hud
     void MarkedMarks()
     {
         var p = B.Player;
-        if (!p.Active || B.MarkedBy == 0) return;
+        if (!p.Active || B.MarkedBy == 0 || (HudMode == FightHudMode.Minimal && !InfoMode)) return;
         var vp = new Viewport(0, 0, W, H);
         int edge = U(18);
         foreach (var u in B.Units)
@@ -42,6 +42,7 @@ sealed partial class Hud
             float sx = (W / 2f - edge) / MathF.Max(1e-3f, MathF.Abs(dir.X)), sy = (H / 2f - edge) / MathF.Max(1e-3f, MathF.Abs(dir.Y));
             Chevron(c + dir * MathF.Min(sx, sy), dir, col, U(10));
         }
+        if (VitalsVis < 0.08f) return;
         var r = player;
         int meeting = B.Units.Count(u => u.OnCaptain && u.Active && u.Squad is Squad q && q.Meets == u);
         string count = $"{B.MarkedBy - meeting} ON YOU";

@@ -61,6 +61,7 @@ partial class BattleScreen
             {
                 tipUi.Begin(gd.Viewport, ms.Position, false);
                 DrawFirstPersonOverlay(tipUi);
+                DrawImmersionOverlay(tipUi);
                 tipUi.End();
                 hud.Draw();
                 if (Spectating) DrawSpectatorOverlay();
@@ -207,7 +208,7 @@ partial class BattleScreen
         Array.Clear(sh.Glow); // the lights are this battle's alone (the map shares the shaders)
         DrawLines();
         var (awe, moment) = PostMoment();
-        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, 0, awe, moment, warpNow, MotionSmear(), ShockOnScreen());
+        sh.PostToScreen(fxaa: Settings.Current.Fxaa, Sky.Grade, 0, awe, moment, warpNow, MotionSmear(), ShockOnScreen(), ImmersionShader());
         FrameProf.End("spritesAndPost");
     }
 
@@ -565,8 +566,20 @@ partial class BattleScreen
             bool fp = IsFirstPerson && !forSun;
             puppet3D!.ShadowOnly = forSun;
             puppet3D.FirstPerson = fp;
+            puppet3D.PlayerHeadYaw = immersion.FreeYaw;
+            puppet3D.PlayerHeadPitch = immersion.FreePitch;
+            puppet3D.PlayerSalute = immersion.Salute;
+            puppet3D.PlayerSaluteT = immersion.SaluteT;
             puppet3D.FpRein = ReinHand();
-            for (int wi = 0; wi < workerPuppets.Length; wi++) { workerPuppets[wi].FirstPerson = fp; workerPuppets[wi].FpRein = puppet3D.FpRein; }
+            for (int wi = 0; wi < workerPuppets.Length; wi++)
+            {
+                workerPuppets[wi].FirstPerson = fp;
+                workerPuppets[wi].PlayerHeadYaw = immersion.FreeYaw;
+                workerPuppets[wi].PlayerHeadPitch = immersion.FreePitch;
+                workerPuppets[wi].PlayerSalute = immersion.Salute;
+                workerPuppets[wi].PlayerSaluteT = immersion.SaluteT;
+                workerPuppets[wi].FpRein = puppet3D.FpRein;
+            }
         }
         hud.FirstPerson = IsFirstPerson;
         var eye2 = new Vector2(eye.X, eye.Z);

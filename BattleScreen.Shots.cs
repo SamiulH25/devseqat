@@ -351,6 +351,12 @@ partial class BattleScreen
             case 371: if (!StepThirdPersonShots()) Exit(); break;
             case 380 when b.Time > 0.3f: contactShots = ContactShots(b); shotIndex++; break;
             case 381: if (!StepContactShots()) Exit(); break;
+            // Immersion shots (IRONFIELD_SHOTS_FROM=immersion): BattleScreen.Immersion.cs.
+            case 390 when b.Time > 0.3f: immShots = ImmersionShots(b); shotIndex++; break;
+            case 391: if (!StepImmersionShots()) Exit(); break;
+            // First-person animation strips for GIF verification (IRONFIELD_SHOTS_FROM=fpanim): BattleScreen.FirstPerson.cs.
+            case 395 when b.Time > 0.3f: fpAnimShots = FirstPersonAnimShots(b); shotIndex++; break;
+            case 396: if (!StepFirstPersonAnimShots()) Exit(); break;
             // Pillar 4 (taller waving standards + flank pennons, cavalry dust plumes, braced spears, ride-down victory): IRONFIELD_SHOTS_FROM=pillar4
             case 320 when b.Time > 0.8f:
             {

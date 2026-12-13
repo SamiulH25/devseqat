@@ -35,6 +35,8 @@ public enum Act
     Dodge, CameraView,
     // tactical HUD & on-horseback command mode (Pillar 1)
     FieldCommand, InfoMode,
+    // immersion: independent free-look gaze and quick fight-HUD mode cycle
+    FreeLook, ToggleHud,
 }
 
 public enum MouseButton { Left, Right, Middle, X1, X2 }
@@ -138,6 +140,7 @@ public sealed class Controls
         [Act.CaptainWheel] = new[] { "Z" },
         [Act.Dodge] = new[] { "Space" }, [Act.CameraView] = new[] { "V", "F4" },
         [Act.FieldCommand] = new[] { "CTRL" }, [Act.InfoMode] = new[] { "ALT" },
+        [Act.FreeLook] = new[] { "Y", "MB5" }, [Act.ToggleHud] = new[] { "F6" },
         [Act.LordsScreen] = new[] { "L" }, [Act.SkillsScreen] = new[] { "K" }, [Act.RealmScreen] = new[] { "R" },
         [Act.AtlasScreen] = new[] { "M" }, [Act.SiegeScreen] = new[] { "B" },
         [Act.InventoryScreen] = new[] { "I" }, [Act.QuestsScreen] = new[] { "J" }, [Act.CampScreen] = new[] { "C" }, [Act.LegendScreen] = new[] { "G" },
@@ -163,6 +166,7 @@ public sealed class Controls
         [Act.CaptainWheel] = "CAPTAIN'S RING (HOLD)",
         [Act.Dodge] = "SIDESTEP / DODGE (ON FOOT)", [Act.CameraView] = "FIRST / THIRD PERSON (FIELD)",
         [Act.FieldCommand] = "COMMAND MODE (FIELD)", [Act.InfoMode] = "INFO MODE (HOLD)",
+        [Act.FreeLook] = "FREE LOOK (HOLD)", [Act.ToggleHud] = "CYCLE FIGHT HUD (FULL / DYNAMIC / MINIMAL)",
         [Act.LordsScreen] = "LORDS AND COMPANIONS (MAP)", [Act.SkillsScreen] = "THE CAPTAIN (MAP)", [Act.RealmScreen] = "THE REALMS (MAP)",
         [Act.AtlasScreen] = "REALM MAP (MAP)", [Act.SiegeScreen] = "YOUR SIEGE (MAP)", [Act.InventoryScreen] = "KIT AND BAGGAGE (MAP)", [Act.QuestsScreen] = "QUESTS (MAP)", [Act.CampScreen] = "THE CAMP (MAP)", [Act.LegendScreen] = "YOUR LEGEND (MAP)",
     };

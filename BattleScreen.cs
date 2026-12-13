@@ -123,7 +123,7 @@ sealed partial class BattleScreen
     readonly string? shotDir = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS") is { Length: > 0 } sd ? sd : null;
     // IRONFIELD_SHOTS_FROM=clash starts the script at the melee clashes (docs/archive/MELEE.md), =magic at the magic scenes,
     // =spectacle at the spectacle scenes (docs/archive/SPECTACLE.md), skipping the rest.
-    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "contact" => 380, "thirdperson" => 370, "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "hollow" => 330, "gunpowder" => 340, "doctrines" => 150, "planning" => 124, "hud" => 125, "spells" => 400, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
+    int shotIndex = Environment.GetEnvironmentVariable("IRONFIELD_SHOTS_FROM") switch { "fpanim" => 395, "immersion" => 390, "contact" => 380, "thirdperson" => 370, "clash" => 53, "magic" => 57, "spectacle" => 61, "workings" => 67, "poses" => 83, "roster" => 89, "life" => 97, "beasts" => 99, "captain" => 106, "hunted" => 108, "arrows" => 110, "named" => 116, "banners" => 900, "hollow" => 330, "gunpowder" => 340, "doctrines" => 150, "planning" => 124, "hud" => 125, "spells" => 400, "pillar3" => 310, "pillar4" => 320, "firstperson" => 360, _ => 0 }, shotFrames;
     string? pendingShot;
     bool shotWheel, hudHidden;
     /// The captain's ring (hold its key in the fight view): open, held since, a choice waiting to go into the next input.
@@ -582,7 +582,8 @@ sealed partial class BattleScreen
             }
             else
             {
-                if ((!alive || deploying) && !command) SetCommand(true);
+                bool falling = immersion.StepKnockdown(alive, !deploying && !command && shotDir == null, dt, hurtSide);
+                if ((!alive && !falling || deploying) && !command) SetCommand(true);
                 else if (alive && !deploying && ctl.Pressed(Act.CommandView))
                     SetCommand(!command);
                 if (shotDir == null)
@@ -686,6 +687,7 @@ sealed partial class BattleScreen
         if (BrollActive) { BrollScript(); hudSynced = false; }
         else if (shotDir != null) { shotFrames++; if (PressSeed != null) PressScript(); else ShotScript(); hudSynced = false; }
         UpdateCamera();
+        StepImmersion(dt);
     }
 
     readonly List<(Cue Cue, Vector2 Pos)> sortedSounds = new();
@@ -811,7 +813,9 @@ sealed partial class BattleScreen
         // The field's own air, there from the first moment of deployment: wind, and by day birds, by night crickets,
         // both driven off as the fighting grows.
         float calm = 1 - MathF.Min(1, MathF.Max(fight, MathF.Max(roar * 1.5f, audio.DistantBattle)));
-        audio.Beds(0.55f + 0.35f * (1 - Sky.OmenDark * 0.8f) * (1 - fight * 0.5f),
+        float crestWind = Math.Clamp((battle.Terrain.Height(ear) - 4f) / 14f, 0f, 0.35f);
+        float windBoost = (!command ? immersion.GallopWind * 0.45f : 0f) + crestWind;
+        audio.Beds(Math.Clamp(0.55f + 0.35f * (1 - Sky.OmenDark * 0.8f) * (1 - fight * 0.5f) + windBoost, 0f, 1.35f),
             hushed ? 0 : MathF.Min(1, horses / 4f) * hush, fight,
             roar, hushed ? 0 : MathF.Min(1, marching / 20f) * hush, snow ? 0 : battle.Weather.Rain);
         if (!snow && battle.Weather.Rain < 0.4f)
@@ -902,6 +906,7 @@ sealed partial class BattleScreen
         hud.DragGrabOffset = dragGrabOffset;
         hud.WheelOpen = wheelOpen; hud.CapWheelOpen = capWheel; hud.WheelSector = WheelSector() ?? -1; hud.WheelCenter = command && wheelOpen ? wheelOrigin : null;
         hud.Aim = aimDir; hud.View = view; hud.Proj = proj; hud.Mouse = shotMouse ?? (shotNoMouse ? new Point(-999, -999) : ms.Position);
+        hud.HudMode = EffectiveHudMode; hud.TopVis = immersion.TopVis; hud.VitalsVis = immersion.VitalsVis; hud.OrdersVis = immersion.OrdersVis;
         hud.Box = boxStart is Point b && command ? BoxOf(b, ms.Position) : null;
         hud.HoverSquad = tac && shotMouse == null && !shotNoMouse && !hud.Over(ms.Position) ? PickSquad(mouseGround, 1) ?? PickSquad(mouseGround, 0) : null;
         if (hud.Box is { Width: < 6, Height: < 6 }) hud.Box = null;

@@ -111,7 +111,7 @@ sealed class Shading : IDisposable
             new GlslEffect.Technique("Vfx"));
 
         Post = GlslEffect.Create(gd, "post", Source("post.glsl"),
-            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel"), Uniform.Vec2("Smear"), Uniform.Vec4("Shock"), Uniform.Float("Bright"), Uniform.Vec4("Glare"), Uniform.Vec3("SunColor") },
+            new[] { Uniform.Vec2("Texel"), Uniform.Vec4("Grade"), Uniform.Vec4("Tint"), Uniform.Vec4("Awe"), Uniform.Vec4("Moment"), Uniform.Float("Time"), Uniform.Float("Warp"), Uniform.Vec2("MenTexel"), Uniform.Vec2("Smear"), Uniform.Vec4("Shock"), Uniform.Float("Bright"), Uniform.Vec4("Glare"), Uniform.Vec3("SunColor"), Uniform.Vec4("Immersion") },
             new[] { new TextureSlot("Scene", 0, SamplerState.LinearClamp), new TextureSlot("Men", 1, SamplerState.PointClamp),
                     new TextureSlot("BloomTex", 2, SamplerState.LinearClamp), new TextureSlot("ShaftTex", 3, SamplerState.LinearClamp) },
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
@@ -418,7 +418,7 @@ sealed class Shading : IDisposable
     /// (Sky.Grade; One = none), `bloom` lets bright highlights glow (0 = off). `awe` drains colour
     /// outside a circle (xy its centre in screen uv, z its radius, w how much); `moment`: x = letterbox bars (fraction of the
     /// height each), y = heat shimmer, z = a white flash, w = the shimmer's height on screen (docs/archive/SPECTACLE.md S1).
-    public void PostToScreen(bool fxaa, Vector3? tint = null, float bloom = 0, Vector4 awe = default, Vector4 moment = default, float warp = 0, Vector2 smear = default, Vector4 shock = default)
+    public void PostToScreen(bool fxaa, Vector3? tint = null, float bloom = 0, Vector4 awe = default, Vector4 moment = default, float warp = 0, Vector2 smear = default, Vector4 shock = default, Vector4 immersion = default)
     {
         var s = Scene();
         bool glowOn = Settings.Current.Bloom;
@@ -446,6 +446,7 @@ sealed class Shading : IDisposable
         Post.Parameters["Tint"].SetValue(new Vector4(tint ?? Vector3.One, 0));
         Post.Parameters["Smear"]?.SetValue(smear);
         Post.Parameters["Shock"]?.SetValue(shock);
+        Post.Parameters["Immersion"]?.SetValue(immersion);
         Post.Parameters["Bright"]?.SetValue(Math.Clamp(Settings.Current.Brightness, 0.6f, 1.6f));
         Post.Parameters["Awe"].SetValue(awe);
         Post.Parameters["Moment"].SetValue(moment);

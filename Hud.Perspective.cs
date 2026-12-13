@@ -11,9 +11,29 @@ sealed partial class Hud
     string perspectiveWhy = "";
     float perspectiveAt = -9;
     bool perspectiveShown;
+    string hudModeText = "";
+    float hudModeAt = -9;
 
     /// The view changed (or could not: why).
     public void PerspectiveNote(string why) { perspectiveWhy = why; perspectiveAt = Ironfield.Ui.Now; }
+
+    /// The fight HUD mode was cycled (F6): show a clean 2-second toast.
+    public void HudModeNote(string label) { hudModeText = label; hudModeAt = Ironfield.Ui.Now; }
+
+    void HudModeChip()
+    {
+        if (Deploying || WheelOpen || CapWheelOpen || hudModeText == "") return;
+        float age = Ironfield.Ui.Now - hudModeAt;
+        if (age < 0f || age > 2.2f) return;
+        float a = age < 0.12f ? age / 0.12f : age > 1.6f ? (2.2f - age) / 0.6f : 1f;
+        string key = Ctl.First(Act.ToggleHud);
+        string msg = $"{key}  {hudModeText}";
+        int w = TW(msg, 1) + U(20), h = U(18);
+        var r = new Rectangle((W - w) / 2, H - U(118), w, h);
+        Rect(r, new Color(12, 14, 18) * (0.82f * a));
+        Frame(r, Kit.Gilt * (0.85f * a), U(1));
+        TextC(msg, W / 2f, r.Y + U(5), Kit.Parchment * a, 1);
+    }
 
     /// Bottom centre: the key as a keycap, then both views, the one you are in lit. The first seconds of a fight, and whenever it
     /// changes, it glows and says the other way to do it.

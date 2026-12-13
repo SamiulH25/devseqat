@@ -139,6 +139,8 @@ sealed partial class SettingsScreen
         On("SPEED AND CHARGE ZOOM", "THE VIEW WIDENS AT A RUN AND CLOSES ON A CHARGED BLOW OR DRAWN BOW.", s => s.FovEffects, v => S.FovEffects = v),
         Head("IMPACT"),
         On("HIT PAUSE", "THE MOMENT HOLDS FOR A BREATH WHEN YOUR BLOW LANDS.", s => s.HitPause, v => S.HitPause = v),
+        On("HELMET VISOR (1ST PERSON)", "SUBTLE STEEL BRIM OR VISOR FRAMING BY WORN HELMET, WITH ENCLOSED ACOUSTICS.", s => s.HelmetVisor, v => S.HelmetVisor = v),
+        On("RAIN & MUD ON THE LENS", "RAINDROPS, MUD SPECKS AND GALLOP WIND ON THE FIGHT VIEW.", s => s.WeatherLens, v => S.WeatherLens = v),
         On("BLOOD ON THE LENS", "SPATTER ON THE SCREEN IN FIRST PERSON.", s => s.ScreenBlood, v => S.ScreenBlood = v),
         On("RED FLASH ON A KILL", "THE EDGE OF THE SCREEN PULSES.", s => s.KillFlash, v => S.KillFlash = v),
         On("CINEMATIC MOMENTS", "SLOW THE VIEW FOR A GREAT MOMENT; ALSO THE OPENING AND ARRIVAL SCENES.", s => s.Cinematics, v => S.Cinematics = v),
@@ -147,6 +149,8 @@ sealed partial class SettingsScreen
     List<Row> ScreenRows() => new()
     {
         Head("IN BATTLE"),
+        Pick("FIGHT HUD MODE", "FULL: ALWAYS SHOWN. DYNAMIC: FADES WHEN CALM, HIDES ARCADE BANNERS. MINIMAL: DIEGETIC COMBAT.",
+            s => s.HudMode, v => S.HudMode = (int)v, (0, "FULL"), (1, "DYNAMIC"), (2, "MINIMAL")),
         On("AIMING MARK", "THE MARK IN THE MIDDLE OF THE FIGHT VIEW.", s => s.Crosshair, v => S.Crosshair = v),
         On("HIGH CONTRAST MARK", "A BRIGHTER MARK WITH A HEAVIER EDGE, FOR BUSY GROUND.", s => s.HighContrastMark, v => S.HighContrastMark = v),
         On("DAMAGE NUMBERS", "NUMBERS OVER THE MEN HIT.", s => s.DamageNumbers, v => S.DamageNumbers = v),

@@ -44,7 +44,8 @@ sealed partial class Hud
         vitalsH = Math.Max(U(50), vitalsH);
         int ph = U(7) + vitalsH + U(6) + U(27) + U(7);
         int pw = U(B.AuraTier > 0 && B.HasRelic ? 404 : 374);
-        player = new Rectangle(U(12), H - ph - U(10), pw, ph);
+        int vSlide = (int)((1f - VitalsVis) * (ph + U(26)));
+        player = new Rectangle(U(12), H - ph - U(10) + vSlide, pw, ph);
         groupOf = GroupsOf(B);
         var mine = Mine.Where(s => s.Alive > 0 && s.Works == null).ToList();
         int shown = Math.Min(9, mine.Count);
@@ -55,10 +56,11 @@ sealed partial class Hud
             int need = mine.Take(shown).Max(s => TW(shortNameOf(s), 1)) + U(19), room = (W - U(12) - (player.Right + U(14))) / shown - U(4);
             cw = Math.Min(Math.Max(cw, need), Math.Max(cw, room));
         }
+        int oSlide = (int)((1f - OrdersVis) * (ch + U(48)));
         for (int i = shown - 1; i >= 0; i--)
         {
             x -= cw;
-            armChips.Add((new Rectangle(x, H - ch - U(12), cw, ch), mine[i], i));
+            armChips.Add((new Rectangle(x, H - ch - U(12) + oSlide, cw, ch), mine[i], i));
             x -= U(4);
         }
     }
@@ -82,9 +84,9 @@ sealed partial class Hud
     /// Top centre: friendly and enemy heraldic shields flanking live headcounts and a forged-brass-framed tug bar (Pillar 1 P1.2).
     void FightTop()
     {
-        if (B.Options.Duel) return;
+        if (B.Options.Duel || TopVis < 0.02f) return;
         var (f, mine, foes) = Tally();
-        int bw = U(210), x = (W - bw) / 2, y = U(15);
+        int bw = U(210), x = (W - bw) / 2, y = U(15) - (int)((1f - TopVis) * U(52));
         int sw = U(22), sh = U(26);
         int lw = TW($"{mine}", 1) + sw + U(16), rw = TW($"{foes}", 1) + sw + U(16);
         var cap = new Rectangle(x - lw, y - U(8), bw + lw + rw, U(26));
@@ -134,6 +136,7 @@ sealed partial class Hud
     /// readouts, active status strip above, and a bottom loadout + ability tray.
     void Vitals()
     {
+        if (VitalsVis < 0.02f) return;
         var p = B.Player;
         var chrome = UiChrome.For(sb.GraphicsDevice);
         int cb = Math.Max(4, U(6));
@@ -405,15 +408,15 @@ sealed partial class Hud
         var p = B.Player;
         if (!p.Active) return;
         if (B.Mad) TextC("THE FLAME HAS YOU", W / 2f, H / 2f + U(36), Bad, 2);
-        else if (B.Riposting) TextC("RIPOSTE!", W / 2f, H / 2f + U(36), Gold, 2);
-        else if (B.Chain >= 1 && p.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover) TextC($"COMBO X{B.Chain + 1}", W / 2f, H / 2f + U(42), Gold, 1);
+        else if (B.Riposting && HudMode != FightHudMode.Minimal) TextC("RIPOSTE!", W / 2f, H / 2f + U(36), Gold, 2);
+        else if (HudMode == FightHudMode.Full && B.Chain >= 1 && p.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover) TextC($"COMBO X{B.Chain + 1}", W / 2f, H / 2f + U(42), Gold, 1);
     }
 
     /// Bottom right: your arms. A number key picks who listens (gold); with none picked all of them do. Each chip shows the
     /// arm's picture, its men, its strength and what it was last told.
     void ArmChips()
     {
-        if (armChips.Count == 0 || Deploying) return;
+        if (armChips.Count == 0 || Deploying || OrdersVis < 0.02f) return;
         bool all = Selected.Count == 0;
         var cloth = SideArms(0).Ui;
         foreach (var (r, s, _) in armChips)
@@ -544,7 +547,7 @@ sealed partial class Hud
     /// Mid-right forged-brass skill-up toasts emitted live during combat (Pillar 3 P3.4).
     void DrawSkillToasts()
     {
-        if (B.SkillToasts.Count == 0) return;
+        if (B.SkillToasts.Count == 0 || HudMode == FightHudMode.Minimal) return;
         const float life = 3.5f;
         int shown = 0;
         int baseY = U(46);

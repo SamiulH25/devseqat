@@ -15,6 +15,7 @@ partial class BattleScreen
     void FieldControls(float dt)
     {
         if (ctl.Pressed(Act.CameraView)) SetPerspective(!firstPerson);
+        if (ctl.Pressed(Act.ToggleHud)) CycleHudMode();
 
         if (fieldCommand)
         {
@@ -68,9 +69,11 @@ partial class BattleScreen
 
         bool attackDown = IsActive && !wheelOpen && !capWheel && ctl.Down(Act.Attack) || shotHoldsAttack; // shots hold a bow drawn
         bool blockDown = IsActive && !wheelOpen && !capWheel && ctl.Down(Act.Block);
+        bool freeLook = IsActive && !wheelOpen && !capWheel && ctl.Down(Act.FreeLook);
         // Lock-on-press for attacks only: holding RMB still lets you flick to switch guard direction live.
-        bool dirLocked = !Settings.Current.MoveDirControl && attackDown;
+        bool dirLocked = !Settings.Current.MoveDirControl && (attackDown || freeLook);
 
+        float freeDx = 0f, freeDy = 0f;
         if (IsActive)
         {
             var c = new Point(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2);
@@ -85,21 +88,29 @@ partial class BattleScreen
                 else
                 {
                     float k = 0.0035f * ctl.Sensitivity * (IsFirstPerson ? Math.Clamp(camFov / 74f, 0.45f, 1) * Settings.Current.FirstPersonSensitivity : 1); // a drawn bow narrows the view: the hand steadies with it
-                    yaw += d.X * k;
-                    pitch = Math.Clamp(pitch + d.Y * k * (ctl.InvertY ? -1 : 1), -0.58f, 1.1f);
-                    // Decoupled mouse-flick direction (CR1): deadzone + idle decay + lock-on-press.
-                    if (!Settings.Current.MoveDirControl)
+                    if (freeLook)
                     {
-                        aimAcc *= MathF.Exp(-10f * dt);
-                        if (!dirLocked && d.LengthSquared() >= 4.8f)
+                        freeDx = d.X * k;
+                        freeDy = d.Y * k * (ctl.InvertY ? -1 : 1);
+                    }
+                    else
+                    {
+                        yaw += d.X * k;
+                        pitch = Math.Clamp(pitch + d.Y * k * (ctl.InvertY ? -1 : 1), -0.58f, 1.1f);
+                        // Decoupled mouse-flick direction (CR1): deadzone + idle decay + lock-on-press.
+                        if (!Settings.Current.MoveDirControl)
                         {
-                            aimAcc += d;
-                            if (aimAcc.LengthSquared() > 64f)
+                            aimAcc *= MathF.Exp(-10f * dt);
+                            if (!dirLocked && d.LengthSquared() >= 4.8f)
                             {
-                                aimDir = MathF.Abs(aimAcc.X) > MathF.Abs(aimAcc.Y)
-                                    ? (aimAcc.X > 0 ? AttackDir.Right : AttackDir.Left)
-                                    : (aimAcc.Y < 0 ? AttackDir.Overhead : AttackDir.Thrust);
-                                aimAcc = Vector2.Zero;
+                                aimAcc += d;
+                                if (aimAcc.LengthSquared() > 64f)
+                                {
+                                    aimDir = MathF.Abs(aimAcc.X) > MathF.Abs(aimAcc.Y)
+                                        ? (aimAcc.X > 0 ? AttackDir.Right : AttackDir.Left)
+                                        : (aimAcc.Y < 0 ? AttackDir.Overhead : AttackDir.Thrust);
+                                    aimAcc = Vector2.Zero;
+                                }
                             }
                         }
                     }
@@ -108,6 +119,7 @@ partial class BattleScreen
             skipMouse = false;
         }
         else skipMouse = true;
+        immersion.StepFreeLook(freeLook, freeDx, freeDy, dt);
 
         if (wasCap && !capWheel && CapSector(wheelVec) is int cs) capPending = Hud.CaptainRing[cs];
         if (wasWheel && !wheelOpen && Sector(wheelVec, Hud.WheelOrder.Length) is int sector) Command(Hud.WheelOrder[sector]);
@@ -585,11 +597,16 @@ partial class BattleScreen
         // The eyes sit where this body's head is. Mounted, only the rider above the saddle (about 1.1 m) is bigger or smaller.
         float build = Physique.DrawnSize(battle.Player, battle.Player.Type.Look);
         float inHead = mounted ? 2.52f + 1.1f * (build - 1) : 1.66f * build;
-        float targetY = t.Height(p) + MathHelper.Lerp(mounted ? 2.42f : 1.65f, inHead, fpK);
+        bool bowAim3P = !IsFirstPerson && battle.Player.Type.Ammo > 0 && battle.Player.Charging;
+        float couchDrop = !IsFirstPerson && mounted ? battle.Player.CouchBlend * 0.24f : 0f;
+        float fallK = immersion.FallingDown ? Ease.Out(Math.Clamp(immersion.FallCamT / 0.55f, 0f, 1f)) : 0f;
+        float targetY = t.Height(p) + MathHelper.Lerp(MathHelper.Lerp(mounted ? 2.42f - couchDrop : 1.65f, inHead, fpK), 0.34f, fallK);
         float targetShoulder = MathHelper.Lerp(0.48f, 0.68f, Math.Clamp(fieldDist - 2.4f, 0, 1)); // close in it is a duel camera
         bool atBlows = battle.Player.Action is UnitAction.Windup or UnitAction.Active || battle.Player.Charging;
         if (atBlows && fieldDist < 5) targetShoulder += 0.16f; // the strike shows past your own back
-        float targetSpeedPull = mounted ? Math.Clamp((MathF.Abs(battle.Player.Speed) - 4f) / 8f, 0f, 1f) * 0.42f : 0f;
+        if (bowAim3P) targetShoulder += 0.15f * battle.Player.Charge; // sight cleanly past the bow arm
+        float aimPull3P = bowAim3P ? -0.62f * battle.Player.Charge : -0.22f * immersion.PressDensity;
+        float targetSpeedPull = (mounted ? Math.Clamp((MathF.Abs(battle.Player.Speed) - 4f) / 8f, 0f, 1f) * 0.42f : 0f) + aimPull3P;
         if (!camInit || shotDir != null)
         {
             camFocusY = targetY;
@@ -615,9 +632,10 @@ partial class BattleScreen
         var cmdFocus = new Vector3(camFocus.X, t.Height(camFocus) + filmLift, camFocus.Y);
         float k = MathHelper.SmoothStep(0, 1, blend);
         var focus = Vector3.Lerp(fieldFocus, cmdFocus, k);
-        float y = yaw + MathHelper.WrapAngle(camYaw - yaw) * k; // shortest way round
-        float pt = MathHelper.Lerp(pitch, camPitch, k);
-        float dist = MathHelper.Lerp(MathHelper.Lerp(fieldDist + (mounted ? 0.58f + camSpeedPull : 0), 0.01f, fpK), zoom, k);
+        float y = yaw + immersion.FreeYaw * (1 - k) + MathHelper.WrapAngle(camYaw - yaw) * k; // shortest way round
+        float pt = Math.Clamp(MathHelper.Lerp(pitch + immersion.FreePitch * (1 - k) - fallK * 0.38f, camPitch, k), -1.25f, 1.35f);
+        float dist = MathHelper.Lerp(MathHelper.Lerp(MathF.Max(1.9f, fieldDist + (mounted ? 0.58f : 0f) + camSpeedPull), 0.01f, fpK), zoom, k);
+        if (fallK > 0f) dist = MathHelper.Lerp(dist, MathF.Min(dist, 0.9f), fallK);
         if (intro >= 0)
         {
             // The opening: from high over the far side the camera swings round and down to where you deploy.
@@ -632,69 +650,91 @@ partial class BattleScreen
             dist += 7 * r; pt += 0.3f * r;
         }
         var look = new Vector3(MathF.Cos(y) * MathF.Cos(pt), -MathF.Sin(pt), MathF.Sin(y) * MathF.Cos(pt));
-        var shake = film != null ? FilmShake() : Shake() + UpdateCamKick();
+        var shake = film != null ? FilmShake() : Shake() + UpdateCamKick() + RumbleOffset();
         var rawEye = focus - look * dist;
-        if (k < 0.5f && dist > 0.25f) rawEye = PullCameraIn(focus, rawEye);
-        eye = rawEye + shake * (1 - 0.65f * fpK);
+        if (k < 0.5f && dist > 0.25f) rawEye = PullCameraIn(focus, rawEye, dt);
+        else camPullT = 1f;
+        eye = rawEye + shake * (1 - 0.55f * fpK);
         focus += shake * 0.6f;
         focusPoint = focus;
-        eye.Y = MathF.Max(eye.Y, t.Height(new Vector2(eye.X, eye.Z)) + 0.45f); // never under the ground
+        eye.Y = MathF.Max(eye.Y, t.Height(new Vector2(eye.X, eye.Z)) + (fallK > 0.1f ? 0.24f : 0.45f)); // never under the ground
 
-        // Dynamic FOV (CR1): wider base in 1st person, +5 deg on sprint/gallop, -4/-10 deg on charged swings/bow draw.
+        // Dynamic FOV (CR1): wider base in 1st person, +5 deg on sprint/gallop (+3.5 couched), -4/-10 deg on charged swings/bow draw.
         bool sprinting = battle.Player.Active && (mounted ? MathF.Abs(battle.Player.Speed) > 7f : battle.Input.Sprint && battle.Input.Move != Vector2.Zero);
         float drawZoom = battle.Player.Type.Ammo > 0 ? 10f : 4f;
         float baseFov = MathHelper.Lerp(Settings.Current.ThirdPersonFov, Settings.Current.FirstPersonFov, fpK);
         if (fpK > 0.5f) drawZoom = battle.Player.Type.Ammo > 0 ? 20f : 3f;
-        float targetFov = baseFov + (!Settings.Current.FovEffects ? 0f : (sprinting ? 5f : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f));
+        float couchFov = mounted && battle.Player.CouchBlend > 0.3f ? 3.5f * battle.Player.CouchBlend : 0f;
+        float targetFov = baseFov + (!Settings.Current.FovEffects ? 0f : (sprinting ? 5f + couchFov : 0f) - (battle.Player.Charging ? drawZoom * battle.Player.Charge : 0f));
         camFov = MathHelper.Lerp(camFov, targetFov, 1f - MathF.Exp(-8f * dt));
         fovKick = MathF.Max(0f, fovKick - frameDt * 12f);
         float fov = (pressFov is float pf && k > 0.5f ? pf : MathHelper.Lerp(camFov, 45f, k)) - (Settings.Current.FovEffects ? fovKick : 0) * (1f - MathHelper.SmoothStep(0, 1, k));
 
         proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(fov), GraphicsDevice.Viewport.AspectRatio, fpK > 0.5f ? 0.08f : 0.15f, 700);
         if (film != null) proj.M31 += filmShift;
-        view = FirstPersonView(y, pt, focus, k) ?? Matrix.CreateLookAt(eye, focus, FilmUp(focus - eye)) * AnswerTheBody(dt, k);
+        var baseView = FirstPersonView(y, pt, focus, k) ?? Matrix.CreateLookAt(eye, focus, FilmUp(focus - eye)) * AnswerTheBody(dt, k);
+        if (fallK > 0.01f) baseView *= Matrix.CreateRotationZ(MathHelper.ToRadians(52f * immersion.FallRollDir * fallK));
+        view = baseView;
         hud.CamYaw = y;
         hud.CamFocus = camFocus;
     }
 
-    /// Wall & building pull-in (CR1): clip segment from focus to eye against Fortress walls, towers and buildings.
-    Vector3 PullCameraIn(Vector3 focus, Vector3 desiredEye)
+    float camPullT = 1f;
+
+    /// Wall, building & steep-terrain pull-in (CR1 + immersion): clip segment from focus to eye against Fortress structures and hillsides,
+    /// damped fast-in / smooth-out so passing obstacles or slopes never pops harshly.
+    Vector3 PullCameraIn(Vector3 focus, Vector3 desiredEye, float dt = 1f / 60f)
     {
-        var wall = battle.Wall;
-        if (wall == null) return desiredEye;
         var a = new Vector2(focus.X, focus.Z);
         var b = new Vector2(desiredEye.X, desiredEye.Z);
         var d = b - a;
-        if (d.LengthSquared() < 0.04f) return desiredEye;
+        if (d.LengthSquared() < 0.04f) { camPullT = 1f; return desiredEye; }
         float bestT = 1f;
 
-        // Fortress walls (skip breached segments and open gates).
-        foreach (var seg in wall.Segments)
+        if (battle.Wall is { } wall)
         {
-            if (seg.Breached) continue;
-            if (seg.IsGate && seg.GateIndex >= 0 && seg.GateIndex < wall.Gates.Count && wall.Gates[seg.GateIndex].Open) continue;
-            float hitT = SegSegT(a, b, seg.A, seg.B);
-            if (hitT < bestT)
+            // Fortress walls (skip breached segments and open gates).
+            foreach (var seg in wall.Segments)
             {
-                float yAtHit = MathHelper.Lerp(focus.Y, desiredEye.Y, hitT);
-                float groundAtHit = battle.Terrain.Height(Vector2.Lerp(a, b, hitT));
-                if (yAtHit < groundAtHit + seg.Height + 0.4f) bestT = hitT;
+                if (seg.Breached) continue;
+                if (seg.IsGate && seg.GateIndex >= 0 && seg.GateIndex < wall.Gates.Count && wall.Gates[seg.GateIndex].Open) continue;
+                float hitT = SegSegT(a, b, seg.A, seg.B);
+                if (hitT < bestT)
+                {
+                    float yAtHit = MathHelper.Lerp(focus.Y, desiredEye.Y, hitT);
+                    float groundAtHit = battle.Terrain.Height(Vector2.Lerp(a, b, hitT));
+                    if (yAtHit < groundAtHit + seg.Height + 0.4f) bestT = hitT;
+                }
+            }
+            // Fortress towers.
+            foreach (var tw in wall.Towers)
+            {
+                float hitT = SegCircleT(a, b, tw.Pos, tw.Radius + 0.35f);
+                if (hitT < bestT) bestT = hitT;
+            }
+            // Interior buildings / village houses.
+            foreach (var bld in wall.Buildings)
+            {
+                float hitT = SegObbT(a, b, bld.Pos, bld.Along, bld.Across, bld.W * 0.5f + 0.35f, bld.D * 0.5f + 0.35f);
+                if (hitT < bestT) bestT = hitT;
             }
         }
-        // Fortress towers.
-        foreach (var tw in wall.Towers)
+
+        // Steep hill / embankment ray samples: never bury the third-person camera behind a rise.
+        var terrain = battle.Terrain;
+        for (int i = 1; i <= 8; i++)
         {
-            float hitT = SegCircleT(a, b, tw.Pos, tw.Radius + 0.35f);
-            if (hitT < bestT) bestT = hitT;
+            float st = i / 8f;
+            if (st >= bestT) break;
+            var pt = Vector2.Lerp(a, b, st);
+            float camY = MathHelper.Lerp(focus.Y, desiredEye.Y, st);
+            if (camY < terrain.Height(pt) + 0.38f) { bestT = MathF.Max(0.18f, st * 0.88f); break; }
         }
-        // Interior buildings / village houses.
-        foreach (var bld in wall.Buildings)
-        {
-            float hitT = SegObbT(a, b, bld.Pos, bld.Along, bld.Across, bld.W * 0.5f + 0.35f, bld.D * 0.5f + 0.35f);
-            if (hitT < bestT) bestT = hitT;
-        }
-        if (bestT >= 0.999f) return desiredEye;
-        return Vector3.Lerp(focus, desiredEye, Math.Clamp(bestT * 0.9f, 0.15f, 1f));
+
+        float wantT = bestT >= 0.999f ? 1f : Math.Clamp(bestT * 0.9f, 0.18f, 1f);
+        float rate = wantT < camPullT ? 24f : 6.5f; // fast-in to avoid clipping, smooth-out when clear
+        camPullT = shotDir != null ? wantT : camPullT + (wantT - camPullT) * (1f - MathF.Exp(-rate * dt));
+        return camPullT >= 0.999f ? desiredEye : Vector3.Lerp(focus, desiredEye, camPullT);
     }
 
     static float SegSegT(Vector2 p, Vector2 p2, Vector2 q, Vector2 q2)

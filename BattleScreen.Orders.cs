@@ -101,6 +101,8 @@ partial class BattleScreen
 
     void Command(Cmd c)
     {
+        immersion.NoteOrderActivity();
+        TriggerOrderSalute(c);
         var enemy = battle.Centroid(1);
         switch (c)
         {
@@ -346,10 +348,11 @@ partial class BattleScreen
             if (digit == 0)
             {
                 selected.Clear();
+                immersion.NoteOrderActivity();
                 if (fight) { Prompt("ALL COMPANIES LISTEN"); host.Audio?.Play(Cue.Order, 0.4f); }
                 continue;
             }
-            if (CompanyKeys.Holder(keys, key) is int at and >= 0) PickCompany(mine[at], at + 1, queueing, fight);
+            if (CompanyKeys.Holder(keys, key) is int at and >= 0) { immersion.NoteOrderActivity(); PickCompany(mine[at], at + 1, queueing, fight); }
         }
         if (ctl.Pressed(Act.SelectAll)) { selected.Clear(); }
         if (ctl.Pressed(Act.GroundView)) groundView = !(groundView ?? deploying);

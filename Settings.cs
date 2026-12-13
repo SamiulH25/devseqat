@@ -47,6 +47,12 @@ public sealed class Settings
     /// First person: its field of view (degrees, top to bottom), how much the head moves with the stride, blood on the lens.
     public float FirstPersonFov = 74, HeadBob = 1;
     public bool ScreenBlood = true;
+    /// Subtle helmet brim / visor framing in first person by worn helmet type (never blocks combat sightlines).
+    public bool HelmetVisor = true;
+    /// Rain droplets, mud splashes and breath mist on the lens in fight view.
+    public bool WeatherLens = true;
+    /// Fight HUD presentation: 0 = Full, 1 = Dynamic (auto-fades when calm, hides arcade streak banners), 2 = Minimal (diegetic).
+    public int HudMode = 1;
     /// Third person's field of view (degrees, top to bottom).
     public float ThirdPersonFov = 62;
     /// Smear of the picture as you turn in the fight view: 0 off, 1 full (needs High or Medium graphics).

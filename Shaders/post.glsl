@@ -7,6 +7,7 @@
 // Time: seconds, for the shimmer. Awe.z < 0 drains inside the circle (a dread). Warp: the Black Flame at the screen's edge.
 // Shock: bent air running out from a blow: xy = centre (uv), z = radius (in screen heights), w = strength.
 // Moment: x = letterbox bars (fraction of the height each), y = heat shimmer strength, z = white flash, w = shimmer top (uv y).
+// Immersion: x = concussion edge blur/chromatic split, y = low-HP/daze colour drain, z = gallop radial speed blur, w = sun/fire lens warmth.
 varying vec2 vUV;
 
 #ifdef VERTEX
@@ -91,13 +92,42 @@ void main()
         for (int i = 0; i < 9; i++) col += texture2D(Scene, clamp(uv + Smear * (float(i) / 8.0 - 0.5), vec2(0.0), vec2(1.0))).rgb;
         col /= 9.0;
     }
+    // Peripheral immersion optics: concussion daze chromatic/edge blur & gallop radial speed focus (center stays razor sharp).
+    vec2 rad = uv - 0.5;
+    float edgeMask = smoothstep(0.26, 0.72, length(rad * vec2(1.25, 1.0)));
+    if (Immersion.x > 0.01 && edgeMask > 0.01)
+    {
+        vec2 off = rad * (Immersion.x * edgeMask * 0.014);
+        vec3 blur = (texture2D(Scene, clamp(uv + off, vec2(0.0), vec2(1.0))).rgb
+            + texture2D(Scene, clamp(uv - off, vec2(0.0), vec2(1.0))).rgb) * 0.5;
+        // Subtle red/blue impact fringe on the outer rim
+        float rCh = texture2D(Scene, clamp(uv + off * 0.85, vec2(0.0), vec2(1.0))).r;
+        float bCh = texture2D(Scene, clamp(uv - off * 0.85, vec2(0.0), vec2(1.0))).b;
+        vec3 dazed = mix(blur, vec3(rCh, blur.g, bCh), 0.45);
+        col = mix(col, dazed, clamp(Immersion.x * edgeMask * 0.85, 0.0, 0.75));
+    }
+    if (Immersion.z > 0.01 && edgeMask > 0.01)
+    {
+        vec2 stepDir = rad * (Immersion.z * edgeMask * 0.016);
+        vec3 rush = col * 0.4
+            + texture2D(Scene, clamp(uv - stepDir * 0.5, vec2(0.0), vec2(1.0))).rgb * 0.35
+            + texture2D(Scene, clamp(uv - stepDir, vec2(0.0), vec2(1.0))).rgb * 0.25;
+        col = mix(col, rush, clamp(Immersion.z * edgeMask * 0.72, 0.0, 0.6));
+    }
     col += texture2D(BloomTex, vUV).rgb * Glare.x;
     col += texture2D(ShaftTex, vUV).rgb * SunColor * Glare.y;
+    if (Immersion.w > 0.01)
+    {
+        // Soft warm golden sun/fire lens veil breathing across the upper & outer frame
+        float warmMask = clamp(0.35 + 0.65 * edgeMask + 0.35 * (1.0 - vUV.y), 0.0, 1.0);
+        col += vec3(0.24, 0.14, 0.04) * (Immersion.w * warmMask * 0.55);
+    }
     col *= mix(vec3(1.0), Tint.rgb, 0.6);
     col = Filmic(col);
     col = mix(vec3(dot(col, Luma)), col, 1.16); // the curve greys the colours a little: give them back
     float l = dot(col, Luma);
-    col = mix(vec3(l), col, Grade.x);
+    float sat = Grade.x * (1.0 - clamp(Immersion.y * 0.52, 0.0, 0.52));
+    col = mix(vec3(l), col, sat);
     col = (col - 0.5) * Grade.y + 0.5;
     // Split tone: warm highlights, cool shadows (the same idea as the sprite ramps).
     col += vec3(0.035, 0.018, -0.02) * smoothstep(0.45, 1.0, l) + vec3(-0.02, 0.0, 0.03) * (1.0 - smoothstep(0.0, 0.45, l));

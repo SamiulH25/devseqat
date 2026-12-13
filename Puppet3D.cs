@@ -30,6 +30,10 @@ sealed partial class Puppet3D
     /// Bypass per-soldier Variety randomization (used by showcase sheets to inspect exact Look meshes).
     public bool ExactLook;
     public bool FirstPerson;
+    /// Free-look head gaze offset (radians, yaw and pitch) and order salute state for the player's 3D body in third person.
+    public float PlayerHeadYaw, PlayerHeadPitch;
+    public SaluteKind PlayerSalute;
+    public float PlayerSaluteT;
     /// Optional 2D Puppet reference for sharing soft-particle swing glints and active Awe sources.
     public Puppet? FxPuppet;
     /// Shadow-pass fast path: skips normal transforms, palette lookups, patterns, and slash glints.
@@ -928,9 +932,15 @@ sealed partial class Puppet3D
             EmitLocal(kit.Cape, capeOrigin, cR, cU, cF, TorsoScaleX * 0.96f, TorsoScaleY, TorsoScaleZ, MeshKit3D.PatQuilt);
         }
 
-        // 3. Head + Helm + Plume (with turn look-ahead, counter-stabilized pitch, hit recoil snap, and plume whip lag)
+        // 3. Head + Helm + Plume (with turn look-ahead, counter-stabilized pitch, hit recoil snap, free-look tracking, and plume whip lag)
         float headYaw = p.Look + Math.Clamp(MathHelper.ToDegrees(turnDelta) * 0.45f, -22f, 22f) + (ranged && p.Aim ? seatTwist : (twist - seatTwist) * 0.4f + seatTwist);
         float headPitch = -hitRecoil * 18f - stagger * 10f + (p.ShieldUp ? 6f : 0f) + 14f * p.Cover - gallopCrouch * 0.45f - spinePitch * 0.25f;
+        if (u.IsPlayer && !FirstPerson)
+        {
+            // When Free-Look is held in third person, the captain's actual 3D head turns smoothly to look over his shoulder!
+            headYaw += Math.Clamp(-MathHelper.ToDegrees(PlayerHeadYaw), -72f, 72f);
+            headPitch += Math.Clamp(MathHelper.ToDegrees(PlayerHeadPitch) * 0.7f, -30f, 30f);
+        }
         headYaw = Moved(MHead, headYaw); headPitch = Moved(MHead + 1, headPitch);
         if (body != null)
         {
@@ -975,20 +985,25 @@ sealed partial class Puppet3D
             float a = Rad(alphaDeg);
             return sh + RotY(new Vector3(0, -MathF.Cos(a), MathF.Sin(a)), yawDeg + twist) * (UpperArm + Forearm) * reach;
         }
-        void DrawArm(int side, Vector3 hand, Vector3? customPole = null)
+        (Vector3 El, Vector3 Hand) DrawArm(int side, Vector3 hand, Vector3? customPole = null, Vector3? wristHint = null)
         {
             var sh = Shoulder(side);
             if (Lod >= 0.48f)
             {
                 var pole = customPole ?? RotY(new Vector3(side * 0.55f, -0.45f, -0.72f), twist);
                 var el = Elbow(sh, ref hand, pole);
-                EmitBone(lm.UArm, sh, el, Vector3.UnitZ, ArmRadial, lm.LimbPat);
-                EmitBone(lm.FArm, el, hand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+                // Orient UArm +Z into the elbow fold so the plate couter (-Z) always caps the outside point of the elbow.
+                var uarmFwd = hand - el;
+                if (uarmFwd.LengthSquared() < 1e-4f) uarmFwd = Vector3.UnitZ;
+                EmitBone(lm.UArm, sh, el, uarmFwd, ArmRadial, lm.LimbPat);
+                EmitBone(lm.FArm, el, hand, wristHint ?? Vector3.UnitZ, ArmRadial, lm.LimbPat);
                 EmitPauldron(side < 0 ? padL : padR, sh, el, tR, tU, tF, shldPat);
+                return (el, hand);
             }
             else
             {
-                EmitBone(lm.FArm, sh, hand, Vector3.UnitZ, ArmRadial, lm.LimbPat);
+                EmitBone(lm.FArm, sh, hand, wristHint ?? Vector3.UnitZ, ArmRadial, lm.LimbPat);
+                return (Vector3.Lerp(sh, hand, 0.5f), hand);
             }
         }
 
@@ -1033,11 +1048,13 @@ sealed partial class Puppet3D
             var xDir = Vector3.Normalize(Vector3.Lerp(new Vector3(-0.22f, 0.12f, 0.96f), Vector3.UnitZ, p.Draw));
             var xAt = TorsoPoint(Vector3.Lerp(new Vector3(0.14f, 1.16f, 0.14f), new Vector3(0.11f, 1.44f, 0.08f), p.Draw));
             xDir = MovedDir(MWeapon, xDir); xAt = Moved(MEdge, xAt);
-            DrawArm(1, Moved(MHand, xAt + xDir * 0.12f));
-            DrawArm(-1, Moved(MOff, xAt + xDir * 0.38f));
-            EmitDir(lm.Weapon, xAt + xDir * 0.06f, xDir);
+            var xHand = Moved(MHand, xAt + xDir * 0.12f);
+            FpRig.SolveTwoHand(Shoulder(1), Shoulder(-1), ref xHand, ref xDir, 0.26f, out var xOff);
+            (_, xHand) = DrawArm(1, xHand, null, Vector3.UnitY);
+            DrawArm(-1, xOff, null, xDir);
+            EmitDir(lm.Weapon, xHand - xDir * 0.06f, xDir);
             if (!powder && p.Draw > 0.95f && u.Action != UnitAction.Recover && Detail == 0 && kit.Arrow.Length > 0)
-                EmitDir(kit.Arrow, xAt + xDir * 0.24f + Vector3.Up * 0.04f, xDir, 1.15f, 0.62f, 1.15f);
+                EmitDir(kit.Arrow, xHand + xDir * 0.12f + Vector3.Up * 0.04f, xDir, 1.15f, 0.62f, 1.15f);
             return true;
         }
 
@@ -1055,12 +1072,12 @@ sealed partial class Puppet3D
             var bowHand = saddle?.Bow ?? Shoulder(-1) + Vector3.Normalize(new Vector3(0.04f, 0.05f + 0.04f * draw, 1f)) * (UpperArm + Forearm) * 0.94f;
             bowHand = Moved(MOff, bowHand);
             if (body != null) bowHand += Vector3.Clamp(body.Off, new(-0.15f), new(0.15f)) + new Vector3(0, breath * 0.006f, 0);
-            DrawArm(-1, bowHand, saddle?.BowPole ?? new Vector3(-0.75f, -0.25f, -0.45f));
-
-            // Slight natural bow cant (12 deg) + flexing limbs + live drawn bowstring to the draw hand.
             Vector3 bowUp = saddle?.Up ?? Vector3.Normalize(new Vector3(0.16f, 1f, 0f));
             Vector3 bowRt = saddle?.Right ?? Vector3.Normalize(new Vector3(1f, -0.16f, 0f));
             Vector3 bowFwd = saddle?.Fwd ?? Vector3.UnitZ;
+            (_, bowHand) = DrawArm(-1, bowHand, saddle?.BowPole ?? new Vector3(-0.75f, -0.25f, -0.45f), -bowRt);
+
+            // Slight natural bow cant (12 deg) + flexing limbs + live drawn bowstring to the draw hand.
             var bowMesh = lm.Weapon.Length > 0 ? lm.Weapon : kit.Bow;
             if (Detail == 0)
                 EmitBentBow(Unstrung(bowMesh), bowHand, bowRt, bowUp, bowFwd, 1f, 1f, 1f, draw);
@@ -1072,7 +1089,7 @@ sealed partial class Puppet3D
             var drawHand = saddle?.Draw ?? (loosed ? cheek + new Vector3(0.11f, 0.03f, -0.14f) : Vector3.Lerp(nockStart, cheek, draw));
             drawHand = Moved(MHand, drawHand) + (body == null ? Vector3.Zero : Vector3.Clamp(body.Hand, new(-0.15f), new(0.15f)));
             if (!loosed && draw > 0.9f) drawHand += new Vector3(MathF.Sin(Now * 37f + phase * 9f), MathF.Sin(Now * 29f), 0) * (0.004f + 0.012f * tired); // the tremble at full draw
-            DrawArm(1, drawHand, saddle?.DrawPole ?? RotY(new Vector3(0.55f, -0.65f, -0.55f), twist * 0.5f)); // the elbow out and back behind the arrow, level with it
+            (_, drawHand) = DrawArm(1, drawHand, saddle?.DrawPole ?? RotY(new Vector3(0.55f, -0.65f, -0.55f), twist * 0.5f), bowUp); // the elbow out and back behind the arrow, level with it
 
             if (Detail == 0)
             {
@@ -1104,24 +1121,7 @@ sealed partial class Puppet3D
             wDir = Vector3.Normalize(new Vector3(0.14f, 0.48f, 0.865f));
         }
 
-        // Tighter two-handed grip alignment: pull overly wide windup hands slightly toward torso center so both arms stay solidly on the hilt/shaft.
         bool poleForwardGrip = p.TwoHand && p.Armed && lm.OffHandForward && p.WeapB <= 85f;
-        Vector3 offHandTarget = p.TwoHand && p.Armed
-            ? (poleForwardGrip ? wHand + wDir * lm.OffHandOffset : wHand - wDir * lm.OffHandOffset)
-            : Vector3.Zero;
-        if (p.TwoHand && p.Armed)
-        {
-            var lSh = Shoulder(-1);
-            float maxTwoReach = (UpperArm + Forearm) * 0.97f;
-            var toOff = offHandTarget - lSh;
-            float distOff = toOff.Length();
-            if (distOff > maxTwoReach)
-            {
-                var pull = toOff * ((distOff - maxTwoReach) / distOff);
-                wHand -= pull * 0.85f;
-                offHandTarget -= pull * 0.85f;
-            }
-        }
 
         // Authentic lance rig: upright stirrup/thigh carry at rest, tucked firmly under the right arm when couched,
         // and straight-axis thrusting (never sword-slashing) when attacking.
@@ -1138,6 +1138,26 @@ sealed partial class Puppet3D
             };
         }
         bool lanceAttacking = lanceRig && couchK <= 0.01f && u.Action is UnitAction.Windup or UnitAction.Active or UnitAction.Recover;
+
+        // Captain's commanding 3P salute when issuing Charge / Follow / Hold orders or rallying while idle.
+        float saluteK = 0f;
+        bool playerSalute = u.IsPlayer && !FirstPerson && PlayerSalute != SaluteKind.None && PlayerSaluteT > 0f
+            && u.Action == UnitAction.None && !u.Charging && !ranged && !lanceRig && p.Armed;
+        if (playerSalute)
+        {
+            saluteK = PlayerSaluteT < 0.25f ? Ease.Out(PlayerSaluteT / 0.25f) : PlayerSaluteT > 0.72f ? 1f - Ease.InOut((PlayerSaluteT - 0.72f) / 0.28f) : 1f;
+            if (PlayerSalute == SaluteKind.PointForward)
+            {
+                wHand = Vector3.Lerp(wHand, TorsoPoint(new Vector3(0.24f, 1.38f, 0.44f)), saluteK);
+                wDir = Vector3.Normalize(Vector3.Lerp(wDir, new Vector3(0.06f, 0.42f, 0.90f), saluteK));
+            }
+            else if (PlayerSalute == SaluteKind.HoistSword)
+            {
+                wHand = Vector3.Lerp(wHand, TorsoPoint(new Vector3(0.26f, 1.64f, 0.24f)), saluteK);
+                wDir = Vector3.Normalize(Vector3.Lerp(wDir, new Vector3(0.10f, 0.96f, 0.24f), saluteK));
+            }
+        }
+
         wDir = MovedDir(MWeapon, wDir);
         if (!lanceRig) wHand = Moved(MHand, wHand);
         Vector3 carried = Vector3.Zero, offCarried = Vector3.Zero;
@@ -1151,6 +1171,12 @@ sealed partial class Puppet3D
             if (!lanceRig) wHand += carried;
             wDir = Vector3.Normalize(wDir + knock * 1.4f);
         }
+
+        // Precompute edge orientation so the right gauntlet aligns its knuckles to the weapon's grip & cutting plane.
+        Vector3 edgeHint = MovedDir(MEdge, Puppet.EdgeOf(u, p, phase, lm.BladeReach));
+        if (p.TwoHand && p.Armed && !lanceRig)
+            FpRig.SolveTwoHand(Shoulder(1), Shoulder(-1), ref wHand, ref wDir, poleForwardGrip ? lm.OffHandOffset : -lm.OffHandOffset, out _);
+
         if (lanceRig)
         {
             var uprightHand = TorsoPoint(new Vector3(0.28f, u.Mounted ? 1.06f : 1.02f, 0.22f));
@@ -1164,44 +1190,54 @@ sealed partial class Puppet3D
             var elbowPole = lanceAttacking
                 ? new Vector3(0.58f, 0.06f, -0.82f)
                 : Vector3.Lerp(new Vector3(0.46f, -0.34f, -0.20f), new Vector3(0.55f, 0.08f, -0.88f), couchK);
-            DrawArm(1, wHand, elbowPole);
+            (_, wHand) = DrawArm(1, wHand, elbowPole, Vector3.UnitY);
         }
-        else DrawArm(1, wHand);
+        else (_, wHand) = DrawArm(1, wHand, null, edgeHint);
 
         bool shieldArm = p.Armed && u.HasShield && !ranged && !p.TwoHand && couchK < 0.5f;
         float shieldStrideBob = !u.Mounted ? legNorm * (0.032f + 0.025f * runFactor) : 0f;
-        Vector3 offHand = p.TwoHand && p.Armed
-            ? offHandTarget
-            : shieldArm
+        Vector3 offHand;
+        if (p.TwoHand && p.Armed && !lanceRig)
+        {
+            // Keep the off-hand locked directly to the post-IK weapon hilt/shaft so it never slips off during swings.
+            offHand = FpRig.ClampReach(Shoulder(-1), wHand + wDir * (poleForwardGrip ? lm.OffHandOffset : -lm.OffHandOffset));
+        }
+        else
+        {
+            offHand = shieldArm
                 ? (p.ShieldUp
                     ? TorsoPoint(new Vector3(-0.06f, 1.26f + hitRecoil * 0.06f, 0.35f - hitRecoil * 0.07f))
                     : TorsoPoint(Vector3.Lerp(new Vector3(-0.24f - stagger * 0.10f, 1.07f + p.OffA * 0.002f + MathF.Abs(shieldStrideBob) * 0.35f, 0.19f - shieldStrideBob - hitRecoil * 0.08f),
                         new Vector3(-0.12f, 1.17f, 0.33f - hitRecoil * 0.08f), p.Guard)))
                 : ArmEnd(-1, p.OffA + stagger * 22f, -twist - stagger * 18f, p.OffReach);
+            if (playerSalute && PlayerSalute == SaluteKind.HoldRaise)
+                offHand = Vector3.Lerp(offHand, TorsoPoint(new Vector3(-0.22f, 1.44f, 0.32f)), saluteK);
+            if (shieldArm && p.Cover > 0) offHand = Vector3.Lerp(offHand, TorsoPoint(new Vector3(-0.07f, 1.47f - hitRecoil * 0.05f, 0.34f)), p.Cover);
+            offHand = Moved(MOff, offHand);
+            // The shield makes way for his own blow, out to his left and back, and a spearman's stays wide of the shaft.
+            if (shieldArm && !p.ShieldUp)
+            {
+                float aside = u.Action switch
+                {
+                    UnitAction.Windup => Ease.InOut(Motion.WoundUp(u)),
+                    UnitAction.Active => 1f,
+                    UnitAction.Recover => 1f - Ease.InOut(Motion.Recovered(u)),
+                    _ => 0f,
+                };
+                offHand += RotY(new Vector3(-0.17f, 0.02f, -0.1f) * aside, twist);
+                if (grip == Grip.Pole) offHand += RotY(new Vector3(-0.14f, -0.03f, 0f) * p.Guard, twist);
+            }
+            offHand += offCarried;
+            if (p.Armed && !u.Mounted && Weapons.Of(u.Type.Look.Weapon).Has("paired")) offHand = TorsoPoint(new Vector3(-0.24f, 1.06f, 0.32f));
+        }
         Vector3? offPole = p.TwoHand && p.Armed
             ? RotY(new Vector3(-0.68f, -0.42f, -0.45f), twist * 0.65f)
             : shieldArm && p.ShieldUp
                 ? new Vector3(-0.75f, -0.55f, -0.35f)
                 : null;
-        if (p.TwoHand && p.Armed) offHand = wHand + wDir * lm.OffHandOffset * (poleForwardGrip ? 1 : -1); // both hands stay on the shaft
-        if (shieldArm && p.Cover > 0) offHand = Vector3.Lerp(offHand, TorsoPoint(new Vector3(-0.07f, 1.47f - hitRecoil * 0.05f, 0.34f)), p.Cover);
-        offHand = Moved(MOff, offHand);
-        // The shield makes way for his own blow, out to his left and back, and a spearman's stays wide of the shaft.
-        if (shieldArm && !p.ShieldUp)
-        {
-            float aside = u.Action switch
-            {
-                UnitAction.Windup => Ease.InOut(Motion.WoundUp(u)),
-                UnitAction.Active => 1f,
-                UnitAction.Recover => 1f - Ease.InOut(Motion.Recovered(u)),
-                _ => 0f,
-            };
-            offHand += RotY(new Vector3(-0.17f, 0.02f, -0.1f) * aside, twist);
-            if (grip == Grip.Pole) offHand += RotY(new Vector3(-0.14f, -0.03f, 0f) * p.Guard, twist);
-        }
-        offHand += p.TwoHand && p.Armed ? carried : offCarried;
-        if (p.Armed && !u.Mounted && Weapons.Of(u.Type.Look.Weapon).Has("paired")) offHand = TorsoPoint(new Vector3(-0.24f, 1.06f, 0.32f));
-        DrawArm(-1, offHand, offPole);
+        Vector3 offWrist = p.TwoHand && p.Armed ? wDir : shieldArm ? RotY(new Vector3(-0.65f, 0f, 0.76f), twist) : Vector3.UnitZ;
+        var (offEl, actualOffHand) = DrawArm(-1, offHand, offPole, offWrist);
+        offHand = actualOffHand;
 
         if (!p.Armed) return true; // routed man has thrown away his weapon and shield
 
@@ -1261,8 +1297,6 @@ sealed partial class Puppet3D
 
         if (!p.Empty && lm.Weapon.Length > 0)
         {
-            // The edge faces the way the blow travels (Puppet.EdgeOf), so a cut never lands with the flat.
-            Vector3 edgeHint = MovedDir(MEdge, Puppet.EdgeOf(u, p, phase, lm.BladeReach));
             Bloodied(body?.BladeGore ?? 0);
             EmitWeapon(lm.Weapon, bracedSpear ? wHand - wDir * 0.22f : grip == Grip.Pole ? wHand + wDir * (lunge * 0.3f) : wHand, wDir, edgeHint, lm.WeaponEdgeZ, 1f, bracedSpear ? 1.15f : 1f, 1f);
             // Each people's mages carry their own sign on the staff.
@@ -1313,14 +1347,29 @@ sealed partial class Puppet3D
 
         if (u.HasShield && lm.HasShield)
         {
-            Vector3 shPos = p.ShieldUp ? offHand + new Vector3(0.04f, 0.02f, 0.11f) : offHand + new Vector3(-0.03f, 0.00f, 0.06f);
+            // Mount the shield cleanly along the post-IK left wrist/forearm so it stays strapped through swings and blocks.
+            var armAnchor = Vector3.Lerp(offHand, offEl, 0.20f);
             float idleJitter = !ExactLook && u.Action == UnitAction.None ? (unitIdHash - 0.5f) : 0f;
-            float shYaw = p.ShieldUp ? (14f - hitRecoil * 16f) : (MathHelper.Lerp(-62f + twist * 0.35f, -16f, p.Guard) - stagger * 22f + idleJitter * 16f);
+            float shYaw = p.ShieldUp ? (14f - hitRecoil * 16f) : (MathHelper.Lerp(-68f + twist * 0.35f, -20f, p.Guard) - stagger * 22f + idleJitter * 16f);
             float shPitch = p.ShieldUp ? (-12f + hitRecoil * 22f) : (-6f + runFactor * 12f + stagger * 18f + idleJitter * 10f);
             float shRoll = p.ShieldUp ? (8f - hitRecoil * 14f) : (6f - legNorm * 6f * walkFactor - stagger * 16f + idleJitter * 8f);
+            if (!p.ShieldUp && p.Cover <= 0.01f)
+            {
+                // Keep the shield face parallel to the swung-out left forearm so the arm never pokes sideways through the boards.
+                var fa = offHand - offEl;
+                if (fa.X * fa.X + fa.Z * fa.Z > 1e-4f)
+                {
+                    float armFaceYaw = MathHelper.ToDegrees(MathF.Atan2(-fa.Z, fa.X));
+                    float swingAlign = u.Action is UnitAction.Windup or UnitAction.Active ? 0.55f : 0.22f;
+                    float delta = MathHelper.ToDegrees(MathHelper.WrapAngle(MathHelper.ToRadians(armFaceYaw - shYaw)));
+                    shYaw += delta * swingAlign;
+                }
+            }
             shYaw = MathHelper.Lerp(shYaw, 0f, p.Cover);
             shPitch = MathHelper.Lerp(shPitch, -34f, p.Cover); // tipped back, to take what comes down
             shRoll = MathHelper.Lerp(shRoll, 4f, p.Cover);
+            var shOut = RotY(Vector3.UnitZ, shYaw);
+            Vector3 shPos = armAnchor + shOut * (p.ShieldUp ? 0.085f : 0.068f) + new Vector3(0f, 0.015f, 0f);
             shPos = Moved(MShield, shPos); shYaw = Moved(MShield + 3, shYaw); shPitch = Moved(MShield + 4, shPitch); shRoll = Moved(MShield + 5, shRoll);
             EmitShield(lm, palIdx, shPos, shYaw, u.StuckArrows, false, shPitch, shRoll);
         }

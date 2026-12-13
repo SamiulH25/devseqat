@@ -99,8 +99,8 @@ sealed partial class Puppet
             var guard = new Key(42, 44, -18, 0.62f); // hands at the belly, the blade up and forward across the body
             return swing switch
             {
-                AttackDir.Right => (guard, new(115, 115, 85, 0.55f), new(80, -10, -65, 1)), // cocked over the right shoulder, swept across
-                AttackDir.Left => (guard, new(120, 115, -75, 0.55f), new(80, -10, 60, 1)),
+                AttackDir.Right => (guard, new(115, 118, 80, 0.55f), new(78, -12, -62, 1)), // cocked over the right shoulder, swept across
+                AttackDir.Left => (guard, new(115, 118, -80, 0.55f), new(78, -12, 62, 1)),
                 AttackDir.Thrust => (guard, new(40, 5, 15, 0.4f), new(90, -3, -5, 1)),
                 _ => (guard, new(165, 160, -10, 0.55f), new(68, -28, -10, 1)), // raised over the head, brought straight down
             };
@@ -108,8 +108,8 @@ sealed partial class Puppet
         var idle = new Key(46, 46, 50, 0.76f); // on guard: the hand by the hip, the point up and forward, clear of the shield
         return swing switch
         {
-            AttackDir.Right => (idle, new(115, 125, 80, 0.55f), new(74, -22, -50, 1)), // the blade cocked by the right ear, then swept across
-            AttackDir.Left => (idle, new(115, 120, -70, 0.5f), new(78, -18, 50, 1)),   // drawn back over the left shoulder, a backhand
+            AttackDir.Right => (idle, new(115, 124, 78, 0.55f), new(75, -21, -52, 1)), // the blade cocked by the right ear, then swept across
+            AttackDir.Left => (idle, new(115, 124, -76, 0.54f), new(75, -21, 52, 1)),  // drawn back over the left shoulder, matching backhand cut
             AttackDir.Thrust => (idle, new(35, 5, 20, 0.35f), new(92, 0, 0, 1)),      // the hand drawn back to the hip, then driven out
             _ => (idle, new(160, 140, 10, 0.6f), new(72, -38, 0, 1)),                 // raised over the head, brought down
         };

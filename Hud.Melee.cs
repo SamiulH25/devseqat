@@ -44,6 +44,7 @@ sealed partial class Hud
     /// and the damage beside it. The foe you fight also has his name and what he is doing. Your own hurts rise in red.
     void FoeBars()
     {
+        if (HudMode == FightHudMode.Minimal && !InfoMode && !B.Options.Duel) return;
         var foe = B.Player.Active ? Opponent() : null;
         var men = new List<Unit>();
         if (foe != null) men.Add(foe);
@@ -203,6 +204,7 @@ sealed partial class Hud
                 incoming[(int)Dirs.Mirror(u.Swing)] = true;
         }
 
+        bool minimal = HudMode == FightHudMode.Minimal && !InfoMode;
         bool spearOutOfArc = Battle.IsMountedSpear(p) && !p.Couched && !B.PlayerInMountedArc;
         float rad = U(21), len = U(8);
         var activeDir = p.Action == UnitAction.Block ? p.GuardDir : p.Charging || p.Action is UnitAction.Windup or UnitAction.Active ? p.Swing : Aim;
@@ -213,6 +215,7 @@ sealed partial class Hud
             var side = new Vector2(-dir.Y, dir.X);
             bool isInc = incoming[i];
             bool isMine = d == activeDir;
+            if (minimal && !isInc && !(isMine && (p.Action is UnitAction.Block or UnitAction.Windup or UnitAction.Active || p.Charging))) continue;
             float extra = isInc ? U(2) * pulse : isMine ? U(1) : 0;
             var tip = new Vector2(cx, cy) + dir * (rad + len + extra);
             var col = ripostePulse && isMine ? Color.Lerp(Gold, Color.White, pulse * 0.55f)
@@ -249,7 +252,7 @@ sealed partial class Hud
             Bar(new Rectangle(bx, barY, bw, bh), Math.Clamp(p.Charge, 0f, 1f), p.Charge >= 0.85f ? Gold : Color.White * 0.9f);
             barY += U(6);
         }
-        if (foeNear || p.Stamina < 99.5f)
+        if ((!minimal && (foeNear || p.Stamina < 99.5f)) || (minimal && p.Stamina < 25f))
         {
             int bw = U(52), bh = U(4), bx = cx - bw / 2;
             float frac = Math.Clamp(p.Stamina / 100f, 0f, 1f);
