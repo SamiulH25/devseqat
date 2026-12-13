@@ -15,7 +15,6 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 
 | Screen | Problem | Rules |
 |---|---|---|
-| Train (town), workshop, captives, harbour, rest, elders, train at top of line | One or two rows on an empty panel | 2.1, 2.6 |
 | Lords | 13 near-identical rows and 9 tabs | 5.5, 5.6 |
 | Household, legend, own order | Text on a blank panel; own order shows no figure | 1.1, 1.2, 2.6 |
 | Upgrade (top of line) | One card in an empty half screen | 2.6 |
@@ -38,7 +37,7 @@ code only), save/load, the fair and auction, legends, hover and disabled states.
 
 ## Already close
 
-Market and armourer (rebuilt 2026-12-13 as a stall), fief and garrison, arena, company board (rebuilt 2026-12-13), title, recruit, muster, for hire, elites, order chapter, orders, atlas, food, encounter, talk, order wheel.
+Market and armourer (rebuilt 2026-12-13 as a stall), fief and garrison, arena, company board, sparse town tabs (painted scenes, 2026-12-13), title, recruit, muster, for hire, elites, order chapter, orders, atlas, food, encounter, talk, order wheel.
 
 ## Suggested order
 

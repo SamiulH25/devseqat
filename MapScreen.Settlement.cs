@@ -8,9 +8,43 @@ namespace Ironfield;
 /// MapScreen.Street.cs; the pieces they are built from (cards, stats, the rail of tabs) are in MapScreen.Town.cs.
 partial class MapScreen
 {
+    readonly Dictionary<string, Texture2D> sceneArt = new();
+
+    /// A band of the event painting `scene`, in the colours of the place.
+    void SceneArt(Rectangle r, Settlement s, string scene)
+    {
+        int palette = Style.PaletteOf(s.Faction);
+        string key = $"{scene}/{s.Id}/{palette}/{C.Winter}";
+        if (!sceneArt.TryGetValue(key, out var tex))
+        {
+            tex = new Texture2D(ui.Sb.GraphicsDevice, EventArt.W, EventArt.H);
+            tex.SetData(new EventArt(scene + s.Id, scene, EventSky.Golden, C.Winter, Style.Sides[palette]).Px);
+            sceneArt[key] = tex;
+        }
+        Overflow.Box(r);
+        int band = Math.Clamp(EventArt.W * r.Height / Math.Max(1, r.Width), 20, EventArt.H);
+        ui.Sb.Draw(tex, r, new Rectangle(0, (EventArt.H - band) / 2, EventArt.W, band), Color.White);
+        ui.Frame(r, Kit.GiltDark, ui.U(2));
+    }
+
     /// The open tab's body, drawn into `body` (the street's business panel, MapScreen.Street.cs).
     void TabBody(Settlement s, Rectangle body)
     {
+        // The tabs with only a few rows open on a painting of what is done there, the rows under it.
+        var (scene, tall) = tab switch
+        {
+            "HARBOUR" => ("sea", 304), "TRAIN" => ("yard", 256), "REST" => ("men_song", 240),
+            "WORKSHOP" => ("smith_offer", 232), "CAPTIVES" => ("prisoners_trouble", 232), "FORAGE" => ("village", 264), _ => ("", 0),
+        };
+        if (tall > 0)
+        {
+            var band = new Rectangle(body.X, body.Y, body.Width, ui.U(tall));
+            if (tab != "TRAIN") SceneArt(band, s, scene);
+            else // the men who would drill stand in the yard themselves
+                YardScene(band, s, C.Player.Companies.SelectMany(k => k.Stacks).Where(k => k.Men > 0).SelectMany(k => Enumerable.Repeat(k.Type, Math.Max(1, k.Men / 10))).Take(YardFiles).ToArray(),
+                    C.PlayerPalette, 0, "THE DRILL YARD", "");
+            body = new Rectangle(body.X, body.Y + ui.U(tall + 16), body.Width, body.Height - ui.U(tall + 16));
+        }
         switch (tab)
         {
             case "RECRUIT": RecruitTab(s, body); break;
