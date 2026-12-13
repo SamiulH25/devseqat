@@ -112,9 +112,44 @@ public sealed partial class Campaign
     public const int MaxCompanions = 6, CompanionBattles = 15, LordSlainPercent = 5;
 
     public Character Me => CharacterById(S.CaptainChar)!;
-    public Character? CharacterById(int id) => S.Characters.FirstOrDefault(c => c.Id == id);
+    readonly Dictionary<int, Character> charById = new();
+    readonly List<Character> companionCache = new();
+    int charByIdCount = -1, charByIdLast = -1;
+
+    void SyncCharCaches()
+    {
+        var list = S.Characters;
+        int n = list.Count, last = n > 0 ? list[n - 1].Id : -1;
+        if (n == charByIdCount && last == charByIdLast) return;
+        charById.Clear();
+        companionCache.Clear();
+        for (int i = 0; i < n; i++)
+        {
+            var c = list[i];
+            charById[c.Id] = c;
+            if (c.Kind is "companion" or "wanderer") companionCache.Add(c);
+        }
+        charByIdCount = n; charByIdLast = last;
+    }
+
+    public Character? CharacterById(int id)
+    {
+        SyncCharCaches();
+        return charById.TryGetValue(id, out var hit) && hit.Id == id ? hit : null;
+    }
     public Character? CharacterOf(Party p) => p.CharId >= 0 ? CharacterById(p.CharId) : null;
-    public IEnumerable<Character> Companions => S.Characters.Where(c => c.Kind == "companion" && !c.Dead);
+    public IEnumerable<Character> Companions
+    {
+        get
+        {
+            SyncCharCaches();
+            for (int i = 0; i < companionCache.Count; i++)
+            {
+                var c = companionCache[i];
+                if (c.Kind == "companion" && !c.Dead) yield return c;
+            }
+        }
+    }
 
     Character NewCharacter(string kind, string name, int faction, string culture, int traits)
     {
@@ -297,7 +332,16 @@ public sealed partial class Campaign
     // ---------- companions (3.3) ----------
 
     /// A companion in your service with this role, fit to work (not lying wounded).
-    public bool HasCompanion(string role) => Companions.Any(c => c.Role == role && Fit(c));
+    public bool HasCompanion(string role)
+    {
+        SyncCharCaches();
+        for (int i = 0; i < companionCache.Count; i++)
+        {
+            var c = companionCache[i];
+            if (c.Kind == "companion" && !c.Dead && c.Role == role && Fit(c)) return true;
+        }
+        return false;
+    }
 
     /// Weekly: one town in four has a wanderer looking for a captain (3.3).
     void WanderersWeekly()

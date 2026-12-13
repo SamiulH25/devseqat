@@ -98,7 +98,22 @@ public partial class Campaign
     /// Bands within this reach of the player count as his (BanditNearRange sights), and a band raised near him comes up
     /// at a village out of his sight but inside this reach, so it walks in rather than popping up beside him.
     float BanditReach => PlayerSight * B.BanditNearRange;
-    internal int BanditsNearPlayer => S.Parties.Count(p => p.Kind == PartyKind.Bandit && !p.Down && Vector2.Distance(p.Pos, Player.Pos) < BanditReach);
+    internal int BanditsNearPlayer
+    {
+        get
+        {
+            float reach2 = BanditReach * BanditReach;
+            var playerPos = Player.Pos;
+            int count = 0;
+            var parties = S.Parties;
+            for (int i = 0; i < parties.Count; i++)
+            {
+                var p = parties[i];
+                if (p.Kind == PartyKind.Bandit && !p.Down && Vector2.DistanceSquared(p.Pos, playerPos) < reach2) count++;
+            }
+            return count;
+        }
+    }
 
     /// A village to raise a band at: anywhere, or (near) one just past the player's sight, else the nearest past it.
     Settlement BanditVillage(bool near)
@@ -151,7 +166,67 @@ public partial class Campaign
         }
     }
 
-    IEnumerable<Party> Visible(Party p, float range) => S.Parties.Where(q => q != p && !q.Down && Vector2.Distance(p.Pos, q.Pos) < range);
+    const float VisibleCell = 48f;
+    readonly Dictionary<long, List<(int Order, Party Party)>> visibleCells = new(512);
+    readonly List<List<(int Order, Party Party)>> visiblePool = new(256);
+    bool visibleGridReady;
+    int visibleGridCount;
+
+    void BuildVisibleGrid()
+    {
+        visibleCells.Clear();
+        int used = 0;
+        var parties = S.Parties;
+        for (int i = 0; i < parties.Count; i++)
+        {
+            var q = parties[i];
+            int gx = (int)MathF.Floor(q.Pos.X / VisibleCell), gy = (int)MathF.Floor(q.Pos.Y / VisibleCell);
+            long key = ((long)gx << 32) | (uint)gy;
+            if (!visibleCells.TryGetValue(key, out var bucket))
+            {
+                if (used < visiblePool.Count) { bucket = visiblePool[used++]; bucket.Clear(); }
+                else { bucket = new List<(int, Party)>(4); visiblePool.Add(bucket); used++; }
+                visibleCells[key] = bucket;
+            }
+            bucket.Add((i, q));
+        }
+        visibleGridCount = parties.Count;
+        visibleGridReady = true;
+    }
+
+    IEnumerable<Party> Visible(Party p, float range)
+    {
+        float r2 = range * range;
+        if (!visibleGridReady || S.Parties.Count != visibleGridCount)
+        {
+            var fallback = new List<Party>();
+            var parties = S.Parties;
+            for (int i = 0; i < parties.Count; i++)
+            {
+                var q = parties[i];
+                if (q != p && !q.Down && Vector2.DistanceSquared(p.Pos, q.Pos) < r2) fallback.Add(q);
+            }
+            return fallback;
+        }
+        var found = new List<(int Order, Party Party)>();
+        int x0 = (int)MathF.Floor((p.Pos.X - range) / VisibleCell), x1 = (int)MathF.Floor((p.Pos.X + range) / VisibleCell);
+        int y0 = (int)MathF.Floor((p.Pos.Y - range) / VisibleCell), y1 = (int)MathF.Floor((p.Pos.Y + range) / VisibleCell);
+        for (int gx = x0; gx <= x1; gx++)
+            for (int gy = y0; gy <= y1; gy++)
+            {
+                if (!visibleCells.TryGetValue(((long)gx << 32) | (uint)gy, out var bucket)) continue;
+                for (int i = 0; i < bucket.Count; i++)
+                {
+                    var entry = bucket[i];
+                    var q = entry.Party;
+                    if (q != p && !q.Down && Vector2.DistanceSquared(p.Pos, q.Pos) < r2) found.Add(entry);
+                }
+            }
+        if (found.Count > 1) found.Sort((a, b) => a.Order.CompareTo(b.Order));
+        var result = new List<Party>(found.Count);
+        for (int i = 0; i < found.Count; i++) result.Add(found[i].Party);
+        return result;
+    }
 
     /// Lords of a realm whose temper sends them after monsters first (docs/archive/WORLD.md W5).
     /// A knight order's armies hunt what their order hunts: monsters and the dead (docs/archive/KNIGHT_ORDERS.md 4.4).

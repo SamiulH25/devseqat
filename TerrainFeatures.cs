@@ -28,8 +28,8 @@ public readonly record struct Feature(FeatureKind Kind, Vector2 A, Vector2 B, fl
 /// Terrain: line features, kept in their own bucket grid so `PushOut` only looks at the near ones.
 public sealed partial class Terrain
 {
-    public readonly List<Feature> Features = new();
-    readonly Dictionary<int, List<int>> featureCells = new();
+    public List<Feature> Features = new();
+    Dictionary<int, List<int>> featureCells = new();
 
     /// Runs of stakes ridden down since the battle last looked (it then forgets the horse's routes).
     public bool StakesBroke;

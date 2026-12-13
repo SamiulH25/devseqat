@@ -67,6 +67,11 @@ if (args.Contains("--troop-balance"))
     Ironfield.BalanceReport.TroopBalance(scope, seeds);
     return;
 }
+if (args.Contains("--lab"))
+{
+    Environment.ExitCode = Ironfield.Lab.Run(args[(Array.IndexOf(args, "--lab") + 1)..]);
+    return;
+}
 if (args.Contains("--balance"))
 {
     int n = args.SkipWhile(a => a != "--balance").Skip(1).Select(a => int.TryParse(a, out var v) ? v : 0).FirstOrDefault();

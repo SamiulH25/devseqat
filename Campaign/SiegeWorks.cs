@@ -69,13 +69,16 @@ public sealed partial class Campaign
 
     /// The defenders' edge in an assault on paper (SE8): ladders or the gate alone, walls level, supplies,
     /// less what battering, saps, ditch-filling and camp engines have done.
-    public float WallFactor(Settlement s, bool ladders, IEnumerable<string> works)
+    public float WallFactor(Settlement s, bool ladders, IEnumerable<string> works) =>
+        WallFactor(s, ladders, works, SapReady(s));
+
+    internal static float WallFactor(Settlement s, bool ladders, IEnumerable<string> works, bool sapReady)
     {
         var w = works.ToList();
         float f = (ladders ? 1.4f : 1.7f) + 0.1f * Level(s, "walls") - 0.3f * s.Battered;
         if (s.Supplies < 10) f -= 0.12f * (1f - s.Supplies / 10f); // starving garrison loses nerve
         if (s.DitchFilled) f -= 0.05f;
-        if (SapReady(s)) f -= 0.15f;
+        if (sapReady) f -= 0.15f;
         if (w.Contains("ram")) f -= 0.08f;
         f -= 0.08f * Math.Min(2, w.Count(x => x == "tower"));
         f -= 0.04f * Math.Min(3, w.Count(x => x is "mangonel" or "trebuchet"));

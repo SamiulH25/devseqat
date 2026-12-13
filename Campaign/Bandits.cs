@@ -341,7 +341,15 @@ public sealed partial class Campaign
         }
 
         // At most BandHunters bands chase the player at once; bandits are wary of armed lords and only jump severely weakened ones.
-        bool crowded = S.Parties.Count(q => q != p && q.Kind == PartyKind.Bandit && !q.Down && q.ChaseId == Player.Id) >= BandHunters;
+        int hunters = 0;
+        var parties = S.Parties;
+        int playerId = Player.Id;
+        for (int i = 0; i < parties.Count; i++)
+        {
+            var q = parties[i];
+            if (q != p && q.Kind == PartyKind.Bandit && !q.Down && q.ChaseId == playerId && ++hunters >= BandHunters) break;
+        }
+        bool crowded = hunters >= BandHunters;
         if (near.Where(q => !q.Lair && q.Kind != PartyKind.Monster && !(crowded && q == Player)
                 && Rules.Strength(q) * Dread(q) < me * chaseRatio * (q.Kind == PartyKind.Lord ? 0.75f : 1f))
             .OrderBy(q => Vector2.Distance(q.Pos, p.Pos)).FirstOrDefault() is Party prey)
@@ -365,9 +373,14 @@ public sealed partial class Campaign
         else
             p.Goal = p.Pos + new Vector2(rng.Range(-18, 18), rng.Range(-18, 18)) * Map.Spread;
         // Too many in your country: those you cannot see drift off, or bands nothing can beat would gather round you.
-        var out_ = p.Pos - Player.Pos;
-        if (Musters(p) && out_.Length() > PlayerSight && out_.Length() < BanditReach && BanditsNearPlayer > B.BanditNearMax)
-            p.Goal = p.Pos + Vector2.Normalize(out_) * 24 * Map.Spread;
+        if (Musters(p))
+        {
+            var out_ = p.Pos - Player.Pos;
+            float d2 = out_.LengthSquared();
+            float pSight = PlayerSight, reach = pSight * B.BanditNearRange;
+            if (d2 > pSight * pSight && d2 < reach * reach && BanditsNearPlayer > B.BanditNearMax)
+                p.Goal = p.Pos + Vector2.Normalize(out_) * 24 * Map.Spread;
+        }
         p.Moving = true; p.TaskUntil = (float)S.Hours + 2.5f;
     }
 

@@ -50,11 +50,16 @@ public sealed partial class Campaign
     /// Hourly: keep any existing roaming bands (including from older saves) within the world cap, without re-scaling to the player.
     internal void MusterBands(bool evenInSight = false)
     {
-        foreach (var p in S.Parties)
+        float sight2 = evenInSight ? 0 : PlayerSight * PlayerSight;
+        var playerPos = Player.Pos;
+        int cap = BandCap;
+        var parties = S.Parties;
+        for (int i = 0; i < parties.Count; i++)
         {
+            var p = parties[i];
             if (!Musters(p)) continue;
-            if (!evenInSight && Vector2.Distance(p.Pos, Player.Pos) < PlayerSight) continue;
-            if (p.Men > BandCap) HoldToCap(p);
+            if (!evenInSight && Vector2.DistanceSquared(p.Pos, playerPos) < sight2) continue;
+            if (p.Men > cap) HoldToCap(p);
         }
     }
 

@@ -234,7 +234,18 @@ public sealed partial class WorldMap
             if (hi.X >= c.Min.X + c.Reach && lo.X <= c.Max.X - c.Reach && hi.Y >= c.Min.Y + c.Reach && lo.Y <= c.Max.Y - c.Reach) { near = true; break; }
         if (!near) return false;
         int k = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(a, b) / 2));
-        for (int i = 0; i <= k; i++) if (OnCliff(Vector2.Lerp(a, b, i / (float)k), 3)) return true;
+        var tiles = faceTiles ?? BuildFaces();
+        long lastKey = long.MinValue;
+        byte[]? lastTile = null;
+        for (int i = 0; i <= k; i++)
+        {
+            var p = Vector2.Lerp(a, b, i / (float)k);
+            int cx = (int)MathF.Floor(p.X / FaceCell), cz = (int)MathF.Floor(p.Y / FaceCell);
+            int tx = cx >> 5, tz = cz >> 5;
+            long key = ((long)tx << 32) | (uint)tz;
+            if (key != lastKey) { lastKey = key; tiles.TryGetValue(key, out lastTile); }
+            if (lastTile != null && lastTile[((cz & 31) << 5) | (cx & 31)] / 10f - FaceCell * 0.7072f < 3) return true;
+        }
         return false;
     }
 

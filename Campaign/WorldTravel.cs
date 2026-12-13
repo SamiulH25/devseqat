@@ -11,6 +11,10 @@ public sealed partial class WorldMap
     float[]? travelCost;
     int travelN;
     float travelOrigin;
+    float[] travelCostOf = Array.Empty<float>();
+    int[] travelPrev = Array.Empty<int>(), travelSeen = Array.Empty<int>();
+    int travelStamp;
+    readonly PriorityQueue<int, float> travelQueue = new(1024);
 
     /// What a metre of ground at p costs to cross (1 = open meadow), for planning only: wading a river away from its
     /// bridges and fords is weighed far above its real pace so a party goes round to them, and a lake is all but barred.
@@ -51,13 +55,23 @@ public sealed partial class WorldMap
         var (sx, sz) = TravelCellOf(from);
         var (ex, ez) = TravelCellOf(to);
         int n = travelN;
-        var cost = new float[n * n];
-        var prev = new int[n * n];
-        Array.Fill(cost, float.MaxValue);
-        Array.Fill(prev, -1);
-        var open = new PriorityQueue<int, float>();
+        if (travelCostOf.Length != n * n)
+        {
+            travelCostOf = new float[n * n];
+            travelPrev = new int[n * n];
+            travelSeen = new int[n * n];
+        }
+        if (++travelStamp == int.MaxValue) { Array.Clear(travelSeen); travelStamp = 1; }
+        int stamp = travelStamp;
+        var cost = travelCostOf;
+        var prev = travelPrev;
+        var seen = travelSeen;
+        var open = travelQueue;
+        open.Clear();
         int start = sz * n + sx, end = ez * n + ex;
+        seen[start] = stamp;
         cost[start] = 0;
+        prev[start] = -1;
         open.Enqueue(start, 0);
         // The estimate prices the rest of the way as open ground: a little over a road's cost, so the search heads for the
         // goal rather than flooding the map (a way along a road may come out a touch longer than the very best).
@@ -78,13 +92,14 @@ public sealed partial class WorldMap
                     if (float.IsPositiveInfinity(there)) continue;
                     float nc = cc + len * 0.5f * (here + there);
                     int id = z * n + x;
-                    if (nc >= cost[id]) continue;
+                    if (seen[id] == stamp && nc >= cost[id]) continue;
+                    seen[id] = stamp;
                     cost[id] = nc;
                     prev[id] = c;
                     open.Enqueue(id, nc + Vector2.Distance(new Vector2(x, z), goal) * TravelCell * best);
                 }
         }
-        if (prev[end] < 0) return direct;
+        if (seen[end] != stamp || prev[end] < 0) return direct;
         var cells = new List<Vector2>();
         for (int i = end; i >= 0; i = prev[i]) cells.Add(new Vector2(travelOrigin + i % n * TravelCell, travelOrigin + i / n * TravelCell));
         cells.Reverse();

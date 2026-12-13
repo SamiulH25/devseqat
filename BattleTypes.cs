@@ -77,6 +77,8 @@ public sealed class BattleOptions
     public Mount? PlayerMount;
     public bool PlayerOnFoot;
     public TerrainParams? Ground;
+    /// Optional prebuilt battle terrain to clone instead of rebuilding the heightmap and foliage (used by headless lab batches).
+    [System.Text.Json.Serialization.JsonIgnore] internal Terrain? CachedTerrain;
     /// The enemy realm's temper (Factions.Aggression, 0.3-3): how soon an AI holding good ground loses patience and attacks.
     public float EnemyAggression = 1;
     /// A line army's commander fights to a plan, told to you as he draws up (BattlePlans.cs).

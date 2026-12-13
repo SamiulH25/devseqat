@@ -98,7 +98,17 @@ public sealed partial class WorldMap
     /// Sub-stage timings from `FromDesign` (`--world-bench`).
     public readonly List<(string Stage, double Ms)> DesignTimes = new();
 
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<(WorldDesign Design, int Realms, int Layout), Lazy<WorldMap>> designCache = new();
+
     static WorldMap FromDesign(WorldDesign d, int realms, int layout = DesignLayout)
+    {
+        int realmCount = realms > 0 ? Math.Min(realms, Factions.All.Count) : Factions.All.Count;
+        var template = designCache.GetOrAdd((d, realmCount, layout),
+            _ => new Lazy<WorldMap>(() => BuildDesigned(d, realmCount, layout), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+        return new WorldMap(template);
+    }
+
+    static WorldMap BuildDesigned(WorldDesign d, int realmCount, int layout)
     {
         long dMark = System.Diagnostics.Stopwatch.GetTimestamp();
         var m = new WorldMap(DesignSeed) { ExtentUsed = d.Extent * DesignScale, Layout = layout, DesignCell = 2 * MathF.Sqrt(MathF.Max(1, d.Warp)), SeaCell = 6 * MathF.Sqrt(MathF.Max(1, d.Warp)), drawnWarp = MathF.Max(1, d.Warp) };
@@ -106,7 +116,6 @@ public sealed partial class WorldMap
         var namer = new PlaceNamer(Names.Get(), DesignSeed);
         foreach (var s in d.Settlements) namer.Used.Add(s.Name); // invented province names never repeat a settlement's
         float span = m.ExtentUsed / LegacyExtent;
-        int realmCount = realms > 0 ? Math.Min(realms, Factions.All.Count) : Factions.All.Count;
         // The design's realms are the data's realms, matched by culture (their ids need not agree).
         var faction = d.Realms.ToDictionary(r => r.Id, r => Math.Min(realmCount - 1, Math.Max(0, Factions.All.ToList().FindIndex(f => f.Culture == r.Culture))));
 
@@ -195,8 +204,108 @@ public sealed partial class WorldMap
         DMark("Sites+Roadside");
         _ = m.Index; // build the look-up grid now, behind the loading screen: the generated maps' site placing builds it, this map's
                      // drawn sites do not, and the first campaign tick stalled 0.8 s building it (docs/archive/WORLDMAP.md WM4)
+        _ = m.RidgeIndex;
+        m.PrepareSharedGrids();
         DMark("MapIndex");
         return m;
+    }
+
+    /// Pre-initialize immutable shared lookup tables once on the cached designed map template so every campaign clone shares them lock-free.
+    void PrepareSharedGrids()
+    {
+        if (cliffs.Count > 0) _ = BuildFaces();
+        speedOrigin = -(GroundHalf + 64);
+        speedN = (int)MathF.Ceiling(2 * (GroundHalf + 64) / SpeedCell) + 1;
+        speedGrid = new float[speedN * speedN];
+        if (cliffs.Count + uplands.Count > 0)
+        {
+            climbOrigin = -(GroundHalf + 64);
+            climbN = (int)MathF.Ceiling(2 * (GroundHalf + 64) / ClimbCell) + 1;
+            climbGrid = new float[climbN * climbN];
+        }
+        travelOrigin = -ExtentUsed;
+        travelN = (int)MathF.Ceiling(2 * ExtentUsed / TravelCell) + 1;
+        travelCost = new float[travelN * travelN];
+        Array.Fill(travelCost, float.NaN);
+        InitPlanGrid(ref seaOpen, false);
+    }
+
+    void InitPlanGrid(ref bool[]? grid, bool water)
+    {
+        if (seaN == 0)
+        {
+            seaOrigin = -ExtentUsed;
+            seaN = (int)MathF.Ceiling(2 * ExtentUsed / SeaCell) + 1;
+        }
+        if (!water && cliffs.Count > 0 && cliffNear == null)
+        {
+            cliffNear = new bool[seaN * seaN];
+            for (int z = 0; z < seaN; z++)
+                for (int x = 0; x < seaN; x++)
+                    cliffNear[z * seaN + x] = OnCliff(new Vector2(seaOrigin + x * SeaCell, seaOrigin + z * SeaCell), SeaCell * 1.5f);
+            cliffBlocked = new byte[seaN * seaN];
+            for (int z = 0; z < seaN; z++)
+                for (int x = 0; x < seaN; x++)
+                {
+                    int c = z * seaN + x;
+                    var pc = new Vector2(seaOrigin + x * SeaCell, seaOrigin + z * SeaCell);
+                    byte mask = 0;
+                    int bit = 0;
+                    for (int dz = -1; dz <= 1; dz++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            if ((dx | dz) == 0) continue;
+                            int nx = x + dx, nz = z + dz;
+                            if (nx >= 0 && nz >= 0 && nx < seaN && nz < seaN)
+                            {
+                                int id = nz * seaN + nx;
+                                if ((cliffNear[c] || cliffNear[id]) && CrossesCliff(pc, new Vector2(seaOrigin + nx * SeaCell, seaOrigin + nz * SeaCell)))
+                                    mask |= (byte)(1 << bit);
+                            }
+                            bit++;
+                        }
+                    cliffBlocked[c] = mask;
+                }
+        }
+        if (grid == null)
+        {
+            grid = new bool[seaN * seaN];
+            for (int z = 0; z < seaN; z++)
+                for (int x = 0; x < seaN; x++)
+                {
+                    var p = new Vector2(seaOrigin + x * SeaCell, seaOrigin + z * SeaCell);
+                    grid[z * seaN + x] = water ? Landness(p) < Afloat : !InSea(p) && !OnCliff(p, SeaCell * 0.75f);
+                }
+        }
+        int n = seaN;
+        ref var comp = ref (water ? ref waterComp : ref seaComp);
+        if (comp == null)
+        {
+            var openGrid = grid;
+            comp = new int[n * n];
+            var q = new Queue<int>(1024);
+            int cid = 0;
+            for (int i = 0; i < n * n; i++)
+            {
+                if (!openGrid[i] || comp[i] != 0) continue;
+                comp[i] = ++cid;
+                q.Enqueue(i);
+                while (q.TryDequeue(out int c))
+                {
+                    int cx = c % n, cz = c / n;
+                    for (int dz = -1; dz <= 1; dz++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int x = cx + dx, z = cz + dz, id = z * n + x;
+                            if ((dx | dz) == 0 || x < 0 || z < 0 || x >= n || z >= n || !openGrid[id] || comp[id] != 0) continue;
+                            if (dx != 0 && dz != 0 && !openGrid[cz * n + x] && !openGrid[z * n + cx]) continue;
+                            if (!water && cliffBlocked != null && (cliffBlocked[c] & (1 << ((dz + 1) * 3 + (dx + 1) - ((dz > 0 || (dz == 0 && dx > 0)) ? 1 : 0)))) != 0) continue;
+                            comp[id] = cid;
+                            q.Enqueue(id);
+                        }
+                }
+            }
+        }
     }
 
     /// The province grid: every cell's design province by the page's rule, the sea's cells given their nearest land
@@ -383,85 +492,16 @@ public sealed partial class WorldMap
     {
         lock (seaLock)
         {
+            InitPlanGrid(ref grid, water);
             if (seaCostOf.Length == 0)
             {
-                seaOrigin = -ExtentUsed;
-                seaN = (int)MathF.Ceiling(2 * ExtentUsed / SeaCell) + 1;
                 seaCostOf = new float[seaN * seaN]; seaPrev = new int[seaN * seaN]; seaSeen = new int[seaN * seaN];
             }
-            if (!water && cliffs.Count > 0 && cliffNear == null)
-            {
-                // Cells by a cliff's face, and an 8-bit neighbor mask of blocked steps so A* never runs CrossesCliff in its inner loop.
-                cliffNear = new bool[seaN * seaN];
-                for (int z = 0; z < seaN; z++)
-                    for (int x = 0; x < seaN; x++)
-                        cliffNear[z * seaN + x] = OnCliff(new Vector2(seaOrigin + x * SeaCell, seaOrigin + z * SeaCell), SeaCell * 1.5f);
-                cliffBlocked = new byte[seaN * seaN];
-                for (int z = 0; z < seaN; z++)
-                    for (int x = 0; x < seaN; x++)
-                    {
-                        int c = z * seaN + x;
-                        var pc = new Vector2(seaOrigin + x * SeaCell, seaOrigin + z * SeaCell);
-                        byte mask = 0;
-                        int bit = 0;
-                        for (int dz = -1; dz <= 1; dz++)
-                            for (int dx = -1; dx <= 1; dx++)
-                            {
-                                if ((dx | dz) == 0) continue;
-                                int nx = x + dx, nz = z + dz;
-                                if (nx >= 0 && nz >= 0 && nx < seaN && nz < seaN)
-                                {
-                                    int id = nz * seaN + nx;
-                                    if ((cliffNear[c] || cliffNear[id]) && CrossesCliff(pc, new Vector2(seaOrigin + nx * SeaCell, seaOrigin + nz * SeaCell)))
-                                        mask |= (byte)(1 << bit);
-                                }
-                                bit++;
-                            }
-                        cliffBlocked[c] = mask;
-                    }
-            }
-            if (grid == null)
-            {
-                grid = new bool[seaN * seaN];
-                for (int z = 0; z < seaN; z++)
-                    for (int x = 0; x < seaN; x++)
-                    {
-                        var p = new Vector2(seaOrigin + x * SeaCell, seaOrigin + z * SeaCell);
-                        grid[z * seaN + x] = water ? Landness(p) < Afloat : !InSea(p) && !OnCliff(p, SeaCell * 0.75f); // a cliff's face is shut too (WS3), in a band wide enough for the grid
-                    }
-            }
-            var seaOpen = grid;
+            var seaOpen = grid!;
             int n = seaN;
             int Of(Vector2 p) => Math.Clamp((int)MathF.Round((p.Y - seaOrigin) / SeaCell), 0, n - 1) * n + Math.Clamp((int)MathF.Round((p.X - seaOrigin) / SeaCell), 0, n - 1);
             Vector2 At(int c) => new(seaOrigin + c % n * SeaCell, seaOrigin + c / n * SeaCell);
-            // Connected components built once per grid so unreachable cross-sea/cross-cliff goals reject in O(1) instead of flooding the whole map.
-            ref var comp = ref (water ? ref waterComp : ref seaComp);
-            if (comp == null)
-            {
-                comp = new int[n * n];
-                var q = new Queue<int>(1024);
-                int cid = 0;
-                for (int i = 0; i < n * n; i++)
-                {
-                    if (!seaOpen[i] || comp[i] != 0) continue;
-                    comp[i] = ++cid;
-                    q.Enqueue(i);
-                    while (q.TryDequeue(out int c))
-                    {
-                        int cx = c % n, cz = c / n;
-                        for (int dz = -1; dz <= 1; dz++)
-                            for (int dx = -1; dx <= 1; dx++)
-                            {
-                                int x = cx + dx, z = cz + dz, id = z * n + x;
-                                if ((dx | dz) == 0 || x < 0 || z < 0 || x >= n || z >= n || !seaOpen[id] || comp[id] != 0) continue;
-                                if (dx != 0 && dz != 0 && !seaOpen[cz * n + x] && !seaOpen[z * n + cx]) continue;
-                                if (!water && cliffBlocked != null && (cliffBlocked[c] & (1 << ((dz + 1) * 3 + (dx + 1) - ((dz > 0 || (dz == 0 && dx > 0)) ? 1 : 0)))) != 0) continue;
-                                comp[id] = cid;
-                                q.Enqueue(id);
-                            }
-                    }
-                }
-            }
+            var comp = water ? waterComp! : seaComp!;
             int start = Of(from), end = Of(to);
             if (!seaOpen[end] && !water && cliffs.Count > 0) end = OpenNear(end, to);
             if (seaOpen[start] && seaOpen[end] && comp[start] != comp[end]) return new List<Vector2> { to };
@@ -472,11 +512,12 @@ public sealed partial class WorldMap
             open.Enqueue(start, 0);
             var goal = At(end);
             bool found = false;
-            while (open.TryDequeue(out int c, out _))
+            while (open.TryDequeue(out int c, out float est0))
             {
                 if (c == end) { found = true; break; }
-                int cx = c % n, cz = c / n;
                 float cc = seaCostOf[c];
+                if (est0 > cc + Vector2.Distance(At(c), goal) / SeaCell + 1e-3f) continue;
+                int cx = c % n, cz = c / n;
                 for (int dz = -1; dz <= 1; dz++)
                     for (int dx = -1; dx <= 1; dx++)
                     {
@@ -537,9 +578,23 @@ public sealed partial class WorldMap
 
     public bool OverLand(Vector2 a, Vector2 b)
     {
-        if (cellSea == null) return true;
+        var sea = cellSea;
+        if (sea == null) return true;
         int steps = (int)MathF.Ceiling(Vector2.Distance(a, b) / DesignCell);
-        for (int i = 1; i < steps; i++) if (InSea(Vector2.Lerp(a, b, i / (float)steps))) return false;
+        if (steps > 1)
+        {
+            float cell = DesignCell, orig = gridOrigin;
+            int n = gridN, max = n - 1;
+            for (int i = 1; i < steps; i++)
+            {
+                var p = Vector2.Lerp(a, b, i / (float)steps);
+                int cx = (int)((p.X - orig) / cell);
+                if (cx < 0) cx = 0; else if (cx > max) cx = max;
+                int cz = (int)((p.Y - orig) / cell);
+                if (cz < 0) cz = 0; else if (cz > max) cz = max;
+                if (sea[cz * n + cx]) return false;
+            }
+        }
         return !CrossesCliff(a, b); // a straight way up a cliff is no way (WS3)
     }
 

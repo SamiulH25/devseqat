@@ -8,6 +8,55 @@ tools/check.sh --quick                                   # same without the self
 dotnet build -c Release                                  # ~30 s cold, warnings are expected (CS0649 on JSON DTOs)
 dotnet run -c Release --no-build -- --selftest           # THE test suite (headless; one process per core, ~2 min on 4); CI runs exactly this
 dotnet run -c Release --no-build -- --selftest Parry     # one test by SelfTest method name
+dotnet run -c Release -- --lab smoke --perf              # 6 live, 600 auto, 1 passive world + 1 career, 3 days; module timings + peak MiB
+dotnet run -c Release -- --lab baseline --accept         # explicitly replace balance/lab/baseline.json with latest successful snapshot
+dotnet run -c Release -- --lab smoke --compare           # same mode, seeds, days, rolls and pilot required; changed metrics in latest.json
+# WARN = review threshold crossed, not a test failure. LOW_SAMPLE = missing value or fewer than five seeds.
+dotnet run -c Release -- --lab progression --profile all --days 14 --perf
+# --profile all runs each career seed seven times, once per profile, without repeating passive worlds or combat.
+# average (default), cautious/aggressive (risk and reserves), mercenary (paid work), noble (court),
+# trader (market routes), seeker (arcana; --seeker alias). Single profiles use the same seed sequence.
+# Metrics are separate by profile. Schema 4 requires fresh baseline approval. --perf timings stay out of JSON.
+dotnet run -c Release -- --lab quick                     # 12 live, 1200 auto, 2 passive worlds, 1 career; balance/lab/latest.json
+dotnet run -c Release -- --lab resolve --rolls 500       # reuse matching live results; rolls per battle
+dotnet run -c Release -- --lab combat --seed 7 --seeds 1 # one seed, both sides per matchup, refresh live cache
+dotnet run -c Release -- --lab campaign --days 240       # passive worlds; progression instead for Pilot careers
+dotnet run -c Release -- --lab progression --seeds 4 --days 280
+# standard / deep run all modules at larger scales. --seeds overrides each active module's count.
+# Bias = auto minus live in percentage points, from army A's perspective. Small samples are smoke tests.
+dotnet run -c Release -- --lab tune --matrix tiers --seeds 5 --rolls 30
+# Repeated rolls reuse army weights and stack shares. The lab uses the same Rules dice and loss rounding as
+# campaign reports but skips per-roll reports, kill attribution and loot; LabMetrics checks aggregate parity.
+# tuning.json ranks 18 models by mean absolute win and fallen-rate errors (equal weight, percentage points).
+# Every third distinct matchup is held out; only the training winner is checked against current on holdout.
+# LOW_SAMPLE below 5 seeds or 3 validation matches. No candidate is applied. A timeout invalidates ranking.
+dotnet run -c Release -- --lab combat --matrix troops --list
+dotnet run -c Release -- --lab resolve --matrix troops --offset 0 --limit 50 --basis upkeep
+dotnet run -c Release -- --lab combat --matrix troops --troop brevon_fyrd --limit 10
+dotnet run -c Release -- --lab combat --matrix factions --realm Qadir --basis cost --list
+# core: original three; tiers: infantry ladder; factions: shared line roles at each tier, realm name fragment or culture;
+# troops: all non-captain pairs including mirrors. --list previews without simulating. Use --limit for unfiltered troops.
+# numbers: 16 each outside core; cost/upkeep: same budget rounded down (max 32), omit unpriced or zero-size sides.
+# Offsets count eligible matches, starting at zero. Archive latest.json between batches. Unresolved lists seed and side.
+# Campaign Health: daily observations, initial/weekly/final census, first warnings. Events within a day can be missed.
+# MarketBasket is a quote for one of each good averaged across accessible towns, not actual transaction volume.
+dotnet run -c Release -- --lab resolve --matrix siege --seeds 8 --workers 2 --perf
+dotnet run -c Release -- --lab resolve --matrix terrain --seeds 128 --precision 20 --workers 4
+dotnet run -c Release -- --lab combat --matrix magic --limit 5
+dotnet run -c Release -- --lab resolve --matrix creatures --list
+# Siege: A attacks a town (ladders, gate only, breach, low supplies); fixed sides, not mirrored.
+# Terrain: horse vs spears on every layout with B choosing ground. Magic: two casters plus 16 infantry
+# vs 18 infantry. Creatures: wild types vs infantry. These scenarios have fixed counts, no budget scaling.
+# --workers 1..N (default 1, up to CPU count): in-process threads with dynamic work-stealing across battles,
+# worlds, careers and tuning, sharing immutable map and terrain templates. Reports and tuning use original order.
+# --precision PP (1..50): live A win-rate half-width target in percentage points, --seeds is the cap.
+# Each seed contributes the mean across sides. Check at 8,16,32,... and cap. 95% per-matchup bounds assume
+# independent seeds, spending error across all planned looks and Hoeffding/empirical Bernstein bounds.
+# Not simultaneous across matchups or auto rolls. Incomplete matches have no interval. No early stop by default.
+# balance/lab/summary.txt highlights gaps, world warnings and career pace. metrics.csv contains every metric.
+# Timeouts log failures.json and replay the first into replay.json (10-second observations). Last failures persist.
+dotnet run -c Release -- --lab replay 1                  # one-based index; exit 1 if timeout repeats
+# resolve and tune cache by build and output Data JSON. Timeouts exit 1, invalid options exit 2.
 dotnet run -- --balance 4                                # N headless campaigns+battles -> balance/*.csv (gitignored)
 dotnet run -c Release -- --pacing 8                      # stand-in captain only: career stage days vs targets (~10 min)
 dotnet run -- --replay [file]                            # replay replays/last-battle.json, check same outcome

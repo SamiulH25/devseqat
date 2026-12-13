@@ -100,7 +100,18 @@ public static class Rules
     public static float PerMan(float cost) => cost / B.ArmyScale;
 
     /// The places a company's men (fit and wounded) take.
-    public static float Places(CompanyRecord c) => c.Stacks.Sum(s => (s.Men + s.Wounded) * Weight(RoleOf(c), s.Type));
+    public static float Places(CompanyRecord c)
+    {
+        string role = RoleOf(c);
+        float sum = 0;
+        var stacks = c.Stacks;
+        for (int i = 0; i < stacks.Count; i++)
+        {
+            var s = stacks[i];
+            sum += (s.Men + s.Wounded) * Weight(role, s.Type);
+        }
+        return sum;
+    }
 
     /// How many more men of this troop the company has room for (0 if the troop does not fit it).
     public static int Room(CompanyRecord c, string troop) =>
@@ -111,24 +122,65 @@ public static class Rules
 
     public static float Strength(UnitType t, int men)
     {
+        if (men == 0) return 0;
         float cls = t.Class switch { UnitClass.Cavalry => 1.35f, UnitClass.Archer => 0.9f, UnitClass.Caster => 1 + 0.35f * t.Spells.Length, _ => 1f }; // a mage is worth his spells, not his staff
         if (t.Huge) cls *= 2f; // a troll's blows sweep through several men, and it heals
-        cls *= 1 + 0.25f * Battle.ValourRankOf(t) / 3; // Valour eats blows and drives theirs home (BattleValourKnights.cs)
+        if (t.Traits.Length > 0)
+        {
+            int valour = Battle.ValourRankOf(t);
+            if (valour > 0) cls *= 1 + 0.25f * valour / 3; // Valour eats blows and drives theirs home (BattleValourKnights.cs)
+        }
         if (t.Flying) cls *= 1.3f; // out of reach of blades while it is aloft (BattleMonsters.cs)
-        if (t.Wild && t.Has("poison")) cls *= 1.15f; // its bite keeps working
-        if (t.Wild && t.Has("brood")) cls *= 1.3f;  // and her young swarm out
+        if (t.Wild && t.Traits.Length > 0)
+        {
+            if (t.Has("poison")) cls *= 1.15f; // its bite keeps working
+            if (t.Has("brood")) cls *= 1.3f;  // and her young swarm out
+        }
         return men * (t.MaxHp + 5 * t.Armor + 2 * t.Damage) * cls / 100f;
     }
 
-    public static float Strength(CompanyRecord c) => c.Stacks.Sum(s => Strength(s.Type, s.Men));
+    public static float Strength(CompanyRecord c)
+    {
+        float sum = 0;
+        var stacks = c.Stacks;
+        for (int i = 0; i < stacks.Count; i++)
+        {
+            var s = stacks[i];
+            sum += Strength(s.Type, s.Men);
+        }
+        return sum;
+    }
 
     /// Strength with drill weighed in, as a fought battle weighs it (docs/archive/MELEE.md D8, --agree): who wins an auto-resolve.
     public static float Might(UnitType t, int men) => MightAt(t, men, B.DrillWeight, B.TraitWeight);
     /// Might at a chosen drill and trait weight (--agree tries other weights): drill, and a tier V-VII troop's style and traits.
     public static float MightAt(UnitType t, int men, float drillWeight, float traitWeight) =>
         Strength(t, men) * (1 + drillWeight * Battle.DrillOf(t)) * (1 + traitWeight * t.StyleRank);
-    public static float Might(Party p) => p.Companies.Sum(c => c.Stacks.Sum(s => Might(s.Type, s.Men)) * (Campaign.NatureEffect(c) != null ? 1 + B.NatureWeight : 1));
-    public static float Strength(Party p) => p.Companies.Sum(Strength);
+    public static float Might(Party p)
+    {
+        float sum = 0;
+        var companies = p.Companies;
+        for (int i = 0; i < companies.Count; i++)
+        {
+            var c = companies[i];
+            float cSum = 0;
+            var stacks = c.Stacks;
+            for (int j = 0; j < stacks.Count; j++)
+            {
+                var s = stacks[j];
+                cSum += Might(s.Type, s.Men);
+            }
+            sum += cSum * (Campaign.NatureEffect(c) != null ? 1 + B.NatureWeight : 1);
+        }
+        return sum;
+    }
+    public static float Strength(Party p)
+    {
+        float sum = 0;
+        var companies = p.Companies;
+        for (int i = 0; i < companies.Count; i++) sum += Strength(companies[i]);
+        return sum;
+    }
 
     /// A great beast: a wild creature of a big man's size or more that is not the walking dead (ogres, trolls, bears, wyverns,
     /// the brood mother, the alpha wolf).
@@ -375,29 +427,50 @@ public static class Rules
 
     /// Fight it out on paper: the result has the same shape as a played battle.
     /// `wall` multiplies side 1's strength: defenders behind walls (1.4 against ladders, more without them).
-    public static BattleResult AutoResolve(IReadOnlyList<Party> side0, IReadOnlyList<Party> side1, Rng rng, float edge0 = 1, float wall = 1)
+    public static BattleResult AutoResolve(IReadOnlyList<Party> side0, IReadOnlyList<Party> side1, Rng rng, float edge0 = 1, float wall = 1) =>
+        AutoResolve(side0, side1, rng, edge0, wall, ResolveModel.Current);
+
+    internal readonly record struct ResolveModel(float Spread, float WinnerRate, float LoserMin, float LoserMax)
     {
-        var (w0, w1) = AutoWeights(side0, side1, edge0, wall);
-        float s0 = w0 * rng.Range(0.85f, 1.15f);
-        float s1 = w1 * rng.Range(0.85f, 1.15f);
+        internal static readonly ResolveModel Current = new(0.15f, 0.45f, 0.45f, 0.75f);
+    }
+
+    // Shared by the full campaign report and the lab's repeated trials on unchanged armies.
+    internal static (int Winner, float Loss0, float Loss1) ResolveRoll(float w0, float w1, Rng rng, ResolveModel model)
+    {
+        float s0 = w0 * rng.Range(1 - model.Spread, 1 + model.Spread);
+        float s1 = w1 * rng.Range(1 - model.Spread, 1 + model.Spread);
         int winner = s0 >= s1 ? 0 : 1;
         float ratio = winner == 0 ? s1 / MathF.Max(1, s0) : s0 / MathF.Max(1, s1); // loser / winner
-        float loserLoss = rng.Range(0.45f, 0.75f), winnerLoss = Math.Clamp(ratio * 0.45f, 0.03f, 0.6f);
+        float loserLoss = rng.Range(model.LoserMin, model.LoserMax), winnerLoss = Math.Clamp(ratio * model.WinnerRate, 0.03f, 0.6f);
+        return winner == 0 ? (winner, winnerLoss, loserLoss) : (winner, loserLoss, winnerLoss);
+    }
+
+    internal static float LossWeight(TroopStack stack) => stack.Men / (float)stack.Type.Tier;
+    internal static int TotalFallen(int men, float loss) => (int)MathF.Round(men * loss);
+    internal static int StackFallen(int men, float share, int totalLoss, float weight) =>
+        Math.Min(men, (int)MathF.Round(totalLoss * share / MathF.Max(1, weight)));
+
+    internal static BattleResult AutoResolve(IReadOnlyList<Party> side0, IReadOnlyList<Party> side1, Rng rng,
+        float edge0, float wall, ResolveModel model)
+    {
+        var (w0, w1) = AutoWeights(side0, side1, edge0, wall);
+        var (winner, loss0, loss1) = ResolveRoll(w0, w1, rng, model);
         var list = new List<CompanyResult>();
         var kills = new float[2];
         for (int team = 0; team < 2; team++)
         {
             var side = team == 0 ? side0 : side1;
-            float loss = team == winner ? winnerLoss : loserLoss;
+            float loss = team == 0 ? loss0 : loss1;
             // Losses fall on the lower tiers: each stack's share is its men over its tier.
             var stacks = side.SelectMany(p => p.Companies).Where(c => c.Men > 0).SelectMany(c => c.Stacks.Where(st => st.Men > 0).Select(st => (c, st))).ToList();
-            float weight = stacks.Sum(x => x.st.Men / (float)x.st.Type.Tier);
-            int totalLoss = (int)MathF.Round(stacks.Sum(x => x.st.Men) * loss);
+            float weight = stacks.Sum(x => LossWeight(x.st));
+            int totalLoss = TotalFallen(stacks.Sum(x => x.st.Men), loss);
             foreach (var co in stacks.GroupBy(x => x.c))
             {
                 var parts = co.Select(x =>
                 {
-                    int fallen = Math.Min(x.st.Men, (int)MathF.Round(totalLoss * (x.st.Men / (float)x.st.Type.Tier) / MathF.Max(1, weight)));
+                    int fallen = StackFallen(x.st.Men, LossWeight(x.st), totalLoss, weight);
                     int fled = team == winner ? 0 : (int)((x.st.Men - fallen) * 0.15f);
                     return new StackResult(x.st.Troop, x.st.Men, x.st.Men - fallen - fled, fled, fallen);
                 }).ToList();

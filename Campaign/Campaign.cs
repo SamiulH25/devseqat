@@ -238,9 +238,27 @@ public sealed partial class Campaign
         return FactionsAtWar(SideOf(a), SideOf(b));
     }
 
-    public War? WarBetween(int a, int b) => S.Wars.FirstOrDefault(w => (w.A == a && w.B == b) || (w.A == b && w.B == a));
+    public War? WarBetween(int a, int b)
+    {
+        var wars = S.Wars;
+        for (int i = 0; i < wars.Count; i++)
+        {
+            var w = wars[i];
+            if ((w.A == a && w.B == b) || (w.A == b && w.B == a)) return w;
+        }
+        return null;
+    }
     public bool FactionsAtWar(int a, int b) => a >= 0 && b >= 0 && a != b && WarBetween(a, b) is { Active: true };
-    public bool AtWarWithAnyone(int f) => S.Wars.Any(w => w.Active && (w.A == f || w.B == f));
+    public bool AtWarWithAnyone(int f)
+    {
+        var wars = S.Wars;
+        for (int i = 0; i < wars.Count; i++)
+        {
+            var w = wars[i];
+            if (w.Active && (w.A == f || w.B == f)) return true;
+        }
+        return false;
+    }
 
     /// Credit `winner` in its war with `loser` (battles won, villages threatened, towns taken).
     void Score(int winner, int loser, float amount)
@@ -502,10 +520,11 @@ public sealed partial class Campaign
         if (a == b || a.Cooldown > 0 || b.Cooldown > 0) return;
         if (a.BattleId >= 0 && a.BattleId == b.BattleId) return;
         bool playerInvolved = a.Kind == PartyKind.Player || b.Kind == PartyKind.Player;
+        float radius = playerInvolved ? B.EncounterRadius : B.AiClashRadius;
+        if (Vector2.DistanceSquared(a.Pos, b.Pos) > radius * radius) return;
         // Riding up to travellers who are not your enemy is a meeting, not a fight (S4).
         if (playerInvolved && (a.Kind == PartyKind.Player ? b : a) is { Kind: PartyKind.Caravan or PartyKind.Lord } trav && Player.ChaseId == trav.Id && !Hostile(a, b))
         {
-            if (Vector2.DistanceSquared(a.Pos, b.Pos) > B.EncounterRadius * B.EncounterRadius) return;
             Encounter = trav; Player.Moving = false;
             return;
         }
@@ -518,9 +537,6 @@ public sealed partial class Campaign
         // Brigands and beasts give each other a wide berth unless one is hunting the other.
         if (!playerInvolved && a.ChaseId != b.Id && b.ChaseId != a.Id && (a.Kind, b.Kind) is (PartyKind.Monster, PartyKind.Bandit or PartyKind.Lord) or (PartyKind.Bandit or PartyKind.Lord, PartyKind.Monster)) return;
         if (!playerInvolved && (KingRising(a) || KingRising(b))) return; // gathering his host (Threats.cs)
-        // AI parties are a little slower to close than the player is, so the field is not one long chain of fights.
-        float radius = playerInvolved ? B.EncounterRadius : B.AiClashRadius;
-        if (Vector2.DistanceSquared(a.Pos, b.Pos) > radius * radius) return;
         if (playerInvolved)
         {
             Encounter = a.Kind == PartyKind.Player ? b : a;
@@ -548,6 +564,7 @@ public sealed partial class Campaign
         MusterBands(); // keep roaming bands within the world cap (BanditMuster.cs)
         EventsHourly(); // the events' director: the queue, the moments, perhaps a draw (EventDirector.cs)
         RaidsHourly(); // villages being sacked (Raids.cs)
+        BuildVisibleGrid();
         foreach (var p in S.Parties.ToList())
         {
             if (p.Kind == PartyKind.Player) continue;
@@ -566,6 +583,7 @@ public sealed partial class Campaign
             if (Pillaging(p)) continue;
             if (p.Kind == PartyKind.Lord) LordThink(p); else if (p.Kind == PartyKind.Monster) MonsterThink(p); else if (p.Kind == PartyKind.Caravan) CaravanThink(p); else BanditThink(p);
         }
+        visibleGridReady = false;
         CheckContracts();
         ReadStones();
         SiegeHourly();

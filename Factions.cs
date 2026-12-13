@@ -52,6 +52,9 @@ public static class Factions
     static List<FactionDef>? factions;
     static List<CultureDef>? cultures;
     static List<RelationDef>? relations;
+    static Dictionary<string, CultureDef>? cultureById;
+    static Dictionary<string, string>? peopleByCulture;
+    static readonly object loadLock = new();
 
     sealed class FileDto
     {
@@ -72,6 +75,7 @@ public static class Factions
         // factions.json gains realms at the same id (docs/archive/WORLD.md 6).
         if (bound != null && faction >= 0 && faction < bound.Count && bound[faction].Founded)
         {
+            founded ??= new Dictionary<int, FactionDef>();
             if (!founded.TryGetValue(faction, out var d))
             {
                 var st = bound[faction];
@@ -83,13 +87,13 @@ public static class Factions
     }
 
     // Realms founded in play (F5) live in the save, not in factions.json: the running campaign binds its list here so
-    // the static look-ups (lines, culture, heraldry) see them. Only one campaign is live at a time.
-    static IReadOnlyList<FactionState>? bound;
-    static readonly Dictionary<int, FactionDef> founded = new();
+    // the static look-ups (lines, culture, heraldry) see them. Thread-local so headless lab workers can run in parallel.
+    [ThreadStatic] static IReadOnlyList<FactionState>? bound;
+    [ThreadStatic] static Dictionary<int, FactionDef>? founded;
 
     /// Make a campaign's realms the ones Get answers for (called when a campaign is built or a realm is founded).
-    public static void Bind(IReadOnlyList<FactionState> states) { bound = states; founded.Clear(); }
-    public static CultureDef? Culture(string id) { Load(); return cultures!.FirstOrDefault(c => c.Id == id); }
+    public static void Bind(IReadOnlyList<FactionState> states) { bound = states; founded?.Clear(); }
+    public static CultureDef? Culture(string id) { Load(); return cultureById!.TryGetValue(id, out var c) ? c : null; }
     public static string CultureOf(int faction) => faction < 0 ? Common : Get(faction).Culture;
 
     /// The realm culture a people belongs to (docs/archive/WORLDMAP.md WM5): a culture a realm holds is its own; a subculture (no realm
@@ -97,8 +101,8 @@ public static class Factions
     /// lines it may borrow (the League's include the Azure), never its people.
     public static string PeopleOf(string culture)
     {
-        if (All.Any(f => f.Culture == culture)) return culture;
-        return Culture(culture)?.Kin.FirstOrDefault(k => All.Any(f => f.Culture == k)) ?? culture;
+        Load();
+        return peopleByCulture!.TryGetValue(culture, out var people) ? people : culture;
     }
 
     /// May men of `culture` serve as troops of `troop`'s culture? Their own, common troops, and their kin's.
@@ -154,13 +158,25 @@ public static class Factions
     static void Load()
     {
         if (factions != null) return;
-        var opts = new JsonSerializerOptions { IncludeFields = true, PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
-        var file = JsonSerializer.Deserialize<FileDto>(File.ReadAllText(Path()), opts)!;
-        cultures = file.Cultures;
-        factions = file.Factions;
-        relations = file.Relations;
-        var problems = Validate().ToList();
-        if (problems.Count > 0) throw new InvalidDataException("factions.json: " + string.Join("; ", problems));
+        lock (loadLock)
+        {
+            if (factions != null) return;
+            var opts = new JsonSerializerOptions { IncludeFields = true, PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+            var file = JsonSerializer.Deserialize<FileDto>(File.ReadAllText(Path()), opts)!;
+            var cById = new Dictionary<string, CultureDef>(file.Cultures.Count);
+            foreach (var c in file.Cultures) cById.TryAdd(c.Id, c);
+            var realmCultures = new HashSet<string>(file.Factions.Select(f => f.Culture));
+            var pByC = new Dictionary<string, string>(file.Cultures.Count);
+            foreach (var c in file.Cultures)
+                pByC[c.Id] = realmCultures.Contains(c.Id) ? c.Id : c.Kin.FirstOrDefault(realmCultures.Contains) ?? c.Id;
+            cultures = file.Cultures;
+            relations = file.Relations;
+            cultureById = cById;
+            peopleByCulture = pByC;
+            factions = file.Factions;
+            var problems = Validate().ToList();
+            if (problems.Count > 0) throw new InvalidDataException("factions.json: " + string.Join("; ", problems));
+        }
     }
 
     static readonly string[] Roles = { "infantry", "archers", "spears", "horse" };

@@ -313,8 +313,10 @@ public sealed partial class Battle
         WindDir = new Vector2(MathF.Cos(wind), MathF.Sin(wind));
         this.scripted = scripted;
         Options = options ?? new BattleOptions();
-        Terrain = scripted ? Terrain.Flat() : new Terrain(seed, (Options.Ground ?? TerrainParams.Meadow) with { Scale = scale },
-            Options.Siege ? new Fortress(Options.Fortress ?? FortressSpec.Procedural(seed, Options.FortressKind, Options.WallsLevel, Options.SiegeSupplies), Options.Ladders, Options.GateHp, Options.WallHp, seed) : null);
+        Terrain = scripted ? Terrain.Flat()
+            : Options.CachedTerrain != null && !Options.Siege ? Options.CachedTerrain.CloneForBattle()
+            : new Terrain(seed, (Options.Ground ?? TerrainParams.Meadow) with { Scale = scale },
+                Options.Siege ? new Fortress(Options.Fortress ?? FortressSpec.Procedural(seed, Options.FortressKind, Options.WallsLevel, Options.SiegeSupplies), Options.Ladders, Options.GateHp, Options.WallHp, seed) : null);
         Player = Spawn(Options.PlayerType ?? UnitType.Captain, 0, null, new Vector2(0, scripted ? -80 : -34 - Back));
         Player.IsPlayer = Player.IsLeader = true;
         SetupCaptain();

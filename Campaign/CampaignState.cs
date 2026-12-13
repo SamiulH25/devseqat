@@ -52,11 +52,32 @@ public sealed class CompanyRecord
     [JsonIgnore] public int Men { get { int n = 0; for (int i = 0; i < Stacks.Count; i++) n += Stacks[i].Men; return n; } }
     [JsonIgnore] public int Wounded { get { int n = 0; for (int i = 0; i < Stacks.Count; i++) n += Stacks[i].Wounded; return n; } }
     /// The largest stack (ties go to the higher tier): the company's portrait and battle name.
-    [JsonIgnore] public TroopStack? Main => Stacks.Count == 0 ? null : Stacks.OrderByDescending(s => s.Men + s.Wounded).ThenByDescending(s => s.Type.Tier).First();
+    [JsonIgnore] public TroopStack? Main
+    {
+        get
+        {
+            int n = Stacks.Count;
+            if (n == 0) return null;
+            if (n == 1) return Stacks[0];
+            TroopStack best = Stacks[0];
+            int bestCount = best.Men + best.Wounded;
+            int bestTier = best.Type.Tier;
+            for (int i = 1; i < n; i++)
+            {
+                var s = Stacks[i];
+                int count = s.Men + s.Wounded;
+                if (count > bestCount || (count == bestCount && s.Type.Tier > bestTier))
+                {
+                    best = s; bestCount = count; bestTier = s.Type.Tier;
+                }
+            }
+            return best;
+        }
+    }
     [JsonIgnore] public string Troop => Main?.Troop ?? "brevon_fyrd";
-    [JsonIgnore] public UnitType Type => Troops.Get(Troop);
+    [JsonIgnore] public UnitType Type => Main?.Type ?? Troops.Get("brevon_fyrd");
     /// Men ready for promotion in all stacks together.
-    [JsonIgnore] public int Ready => Stacks.Sum(s => s.Ready);
+    [JsonIgnore] public int Ready { get { int n = 0; for (int i = 0; i < Stacks.Count; i++) n += Stacks[i].Ready; return n; } }
 
     /// The stack of this troop, created empty if the company has none yet.
     public TroopStack Stack(string troop)
@@ -115,7 +136,9 @@ public sealed class TroopStack
     public int Men, Wounded;
     public float Xp;
 
-    [JsonIgnore] public UnitType Type => Troops.Get(Troop);
+    [JsonIgnore] string? cachedTroop;
+    [JsonIgnore] UnitType? cachedType;
+    [JsonIgnore] public UnitType Type => cachedTroop == Troop && cachedType != null ? cachedType : (cachedType = Troops.Get(cachedTroop = Troop));
     /// The most XP the pool may hold: what its fit men could spend.
     [JsonIgnore] public float PoolCap => Type.UpgradeXp > 0 && Type.UpgradesTo.Length > 0 ? Type.UpgradeXp * Men : 0;
     /// Men the pool could promote now (ignoring gold and place).

@@ -13,7 +13,7 @@ echo "$out" | grep -E ' error ' | sort -u
 echo "$out" | grep -q ' 0 Error(s)' || fail "build errors (listed above)"
 
 # Headless code: the battle and campaign sims, tests and tools that run with --selftest/--balance (no window).
-headless=$(ls Battle*.cs Squad.cs Units.cs Troops.cs Terrain.cs Factions.cs Replay.cs BalanceReport.cs SelfTest.cs Campaign/*.cs Tests/*.cs | grep -v '^BattleScreen')
+headless=$(ls Battle*.cs Squad.cs Units.cs Troops.cs Terrain.cs Factions.cs Replay.cs BalanceReport.cs SelfTest.cs Campaign/*.cs Lab/*.cs Tests/*.cs | grep -v '^BattleScreen')
 echo "== headless code uses no MonoGame graphics, audio or input"
 grep -nE 'Xna\.Framework\.(Graphics|Audio|Input)|GraphicsDevice|SpriteBatch|Texture2D|Keyboard\.|Mouse\.' $headless \
   && fail "headless files above use MonoGame graphics/audio/input (move that code to a screen or Hud file)"

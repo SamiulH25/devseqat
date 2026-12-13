@@ -96,6 +96,66 @@ public sealed partial class WorldMap
 
     WorldMap(int seed) { Seed = seed; }
 
+    /// Lightweight clone of a cached designed map: shares all immutable geography and lookup grids while
+    /// giving each campaign fresh mutable Provinces, Settlements, Sites and A* scratch buffers.
+    WorldMap(WorldMap src)
+    {
+        Seed = src.Seed;
+        Layout = src.Layout;
+        ExtentUsed = src.ExtentUsed;
+        drawnWarp = src.drawnWarp;
+        DesignCell = src.DesignCell;
+        SeaCell = src.SeaCell;
+        LandShare = src.LandShare;
+        cellProvince = src.cellProvince;
+        cellSea = src.cellSea;
+        cellShore = src.cellShore;
+        cellLand = src.cellLand;
+        gridN = src.gridN;
+        gridOrigin = src.gridOrigin;
+        Roads = src.Roads;
+        RoadLines = src.RoadLines;
+        Bridges = src.Bridges;
+        Rivers = src.Rivers;
+        Ridges = src.Ridges;
+        Lakes = src.Lakes;
+        hills = src.hills;
+        SeaLanes = src.SeaLanes;
+        Quays = src.Quays;
+        cliffs = src.cliffs;
+        uplands = src.uplands;
+        faceTiles = src.faceTiles;
+        index = src.index;
+        ridgeIndex = src.ridgeIndex;
+        speedGrid = src.speedGrid;
+        speedOrigin = src.speedOrigin;
+        speedN = src.speedN;
+        climbGrid = src.climbGrid;
+        climbOrigin = src.climbOrigin;
+        climbN = src.climbN;
+        travelCost = src.travelCost;
+        travelOrigin = src.travelOrigin;
+        travelN = src.travelN;
+        seaOrigin = src.seaOrigin;
+        seaN = src.seaN;
+        seaOpen = src.seaOpen;
+        waterOpen = src.waterOpen;
+        cliffNear = src.cliffNear;
+        cliffBlocked = src.cliffBlocked;
+        seaComp = src.seaComp;
+        waterComp = src.waterComp;
+        DesignTimes.AddRange(src.DesignTimes);
+        Provinces = new List<Province>(src.Provinces.Count);
+        foreach (var p in src.Provinces)
+            Provinces.Add(new Province { Id = p.Id, Name = p.Name, Kind = p.Kind, Center = p.Center, Faction = p.Faction, Neighbors = new List<int>(p.Neighbors) });
+        Settlements = new List<Settlement>(src.Settlements.Count);
+        foreach (var s in src.Settlements)
+            Settlements.Add(new Settlement { Id = s.Id, Province = s.Province, Faction = s.Faction, Name = s.Name, Pos = s.Pos, Culture = s.Culture, Kind = s.Kind, Rank = s.Rank });
+        Sites = new List<Site>(src.Sites.Count);
+        foreach (var s in src.Sites)
+            Sites.Add(new Site { Id = s.Id, Province = s.Province, Kind = s.Kind, Pos = s.Pos, Name = s.Name });
+    }
+
     /// The map a fresh campaign uses. `extent` is half the side the provinces may use (Extent for new campaigns,
     /// LegacyExtent for saves made before the map grew), so a save keeps the geography it was played on.
     /// How the map is laid out: 0 = the original three realms by fixed bands (every save from before docs/archive/WORLD.md W1 keeps it),

@@ -7,6 +7,12 @@ namespace Ironfield;
 /// is reachable. It is not an AI opponent; it only drives your party.
 public sealed class Pilot
 {
+    internal enum Style { Average, Cautious, Aggressive, Mercenary, Noble, Trader, Seeker }
+    internal Style Profile { get; init; }
+    internal int LotsBought, WorkTaken;
+    internal float FightRatio => Profile switch { Style.Cautious or Style.Trader => 1.3f, Style.Aggressive => 0.85f, _ => 1.05f };
+    float ThreatRatio => Profile switch { Style.Cautious or Style.Trader => 0.7f, Style.Aggressive => 1.2f, _ => 0.9f };
+    float HuntRatio => Profile switch { Style.Cautious => 1.65f, Style.Aggressive => 0.95f, _ => 1.3f };
     readonly Campaign c;
     /// Fights you won and lost, played by the pilot (auto-resolved).
     public int Battles, Won;
@@ -78,7 +84,7 @@ public sealed class Pilot
         // Auto-resolve swings 15% either way: take anything close to even, and pay off brigands rather than bleed.
         // Retreating again and again bleeds the rearguard dry: after two in a day, stand.
         retreats.RemoveAll(t => t < c.S.Hours - 24);
-        if (me >= them * 1.05f || !c.CanRetreat(out _) || (retreats.Count >= 2 && me >= them * 0.7f))
+        if (me >= them * FightRatio || !c.CanRetreat(out _) || (retreats.Count >= 2 && me >= them * 0.7f))
         {
             var r = c.AutoResolveEncounter();
             Battles++;
@@ -99,7 +105,7 @@ public sealed class Pilot
     void Refuge(Party? threat = null)
     {
         float mine = Rules.Strength(Me);
-        bool Safe(Settlement t) => !t.Besieged && !c.S.Parties.Any(p => !p.Down && c.Hostile(Me, p) && Rules.Strength(p) > mine * 0.9f && Vector2.Distance(p.Pos, t.Pos) < 25 * c.Map.Spread);
+        bool Safe(Settlement t) => !t.Besieged && !c.S.Parties.Any(p => !p.Down && c.Hostile(Me, p) && Rules.Strength(p) > mine * ThreatRatio && Vector2.Distance(p.Pos, t.Pos) < 25 * c.Map.Spread);
         var seat = c.S.Settlements.Where(t => t.Kind != SettlementKind.Village && !c.Refuses(t) && Safe(t))
             .OrderBy(t => Vector2.Distance(t.Pos, Me.Pos) - (threat != null ? 0.5f * Vector2.Distance(t.Pos, threat.Pos) : 0)).FirstOrDefault();
         if (seat != null) c.GoTo(seat);
@@ -116,7 +122,8 @@ public sealed class Pilot
         foreach (int id in Me.Captives.ToList()) if (c.PartyById(id) is Party lord && s.Kind != SettlementKind.Village) c.RansomLord(lord, s);
         Promote();
         // Recruit while there is room and a reserve of gold for a few weeks' upkeep.
-        float reserve = Reserve;
+        // Keep trading capital out of recruitment and equipment spending.
+        float reserve = Reserve + (Profile == Style.Trader ? 250 : 0);
         int room = Rules.MenLimit(c.Captain) - Me.Men - Me.Wounded;
         float levy = MathF.Max(0.1f, Rules.PerMan(Troops.Get(c.RecruitTroopFor(s)).Cost) * c.RecruitPriceFactor(s));
         if (room > 0 && s.Recruits > 0 && c.S.Gold > reserve) c.RecruitLevies(s, Math.Min(room, (int)((c.S.Gold - reserve) / levy)));
@@ -125,12 +132,17 @@ public sealed class Pilot
             foreach (var m in s.Mercenaries.ToList())
                 if (c.S.Gold - c.MercenaryPrice(m) > reserve * 1.5f && m.Men <= room) { c.Hire(s, m); room -= m.Men; }
             // Only work it can win: brigands or a lord clearly weaker than the company, not too far away.
-            if (c.Captain.Contract >= 0 && c.Captain.Contract == s.Faction && c.S.Contracts.Count < 2)
+            if (Profile != Style.Trader && c.Captain.Contract >= 0 && c.Captain.Contract == s.Faction && c.S.Contracts.Count < 2)
                 foreach (var o in c.Offers(s).Where(o => o.Kind == "clear" && c.PartyById(o.Target) is Party t
-                             && Rules.Strength(t) * 1.5f < Rules.Strength(Me) && Vector2.Distance(t.Pos, Me.Pos) < 150 * c.Map.Spread).Take(1).ToList()) c.Accept(s, o);
+                             && Rules.Strength(t) * (Profile == Style.Mercenary ? 1.15f : 1.5f) < Rules.Strength(Me) && Vector2.Distance(t.Pos, Me.Pos) < 150 * c.Map.Spread).Take(1).ToList())
+                  {
+                      int before = c.S.Contracts.Count;
+                      c.Accept(s, o);
+                      if (c.S.Contracts.Count > before) WorkTaken++;
+                  }
         }
         if (Me.Wounded > Me.Men / 3 && s.Kind != SettlementKind.Village) c.Rest(24);
-        Kit(s);
+        if (Profile != Style.Trader) Kit(s);
         // A chapter house whose order knows us: take its trial (fought out of sight, as the lists are).
         if (c.ChapterAt(s) is OrderState chapter && c.CannotSeekTrial(chapter.Id) == null) c.AutoTrial(chapter.Id);
         visited[s.Id] = (float)c.S.Hours;
@@ -158,7 +170,8 @@ public sealed class Pilot
     bool Fresh(Settlement s) => !visited.TryGetValue(s.Id, out float at) || c.S.Hours - at > 48;
 
     /// Gold kept back: a month of what upkeep costs after contract pay and the liege's retainer, plus a margin.
-    float Reserve => MathF.Max(0, Me.Companies.Sum(Rules.Upkeep) * (1 - c.ContractPayRate) - c.Retainer) * 4 + 60;
+    float Reserve => MathF.Max(0, Me.Companies.Sum(Rules.Upkeep) * (1 - c.ContractPayRate) - c.Retainer)
+        * (Profile switch { Style.Cautious => 6, Style.Aggressive => 2, _ => 4 }) + 60;
 
     /// Promotions the purse can pay for while keeping a reserve for upkeep.
     IEnumerable<(CompanyRecord Company, TroopStack Stack, string To)> Affordable() =>
@@ -207,17 +220,17 @@ public sealed class Pilot
         Promote(); // men up to tier III rise in camp (docs/archive/HOLDS.md HD1); the rest wait for a town
         if (c.S.Hours >= nextTalk && c.S.Parties.Where(p => p.Kind == PartyKind.Lord && !p.Down && !c.Hostile(Me, p) && Vector2.Distance(p.Pos, Me.Pos) <= Campaign.TalkReach)
                 .Select(c.CharacterOf).FirstOrDefault(l => l != null && c.CannotTalk(l) == null) is Character talkTo)
-        { Talk(talkTo); nextTalk = (float)c.S.Hours + 5 * 24; }
+        { Talk(talkTo); nextTalk = (float)c.S.Hours + (Profile == Style.Noble ? 1 : 5) * 24; }
         if (c.Captain.Contract < 0) c.SignContract(c.S.Factions.Count > 0 ? StartRealm : -1);
-        if (c.CanSwearFealty(out _)) c.SwearFealty(); // the career (F5): kneel as soon as the liege will have us
+        if (Profile is not (Style.Mercenary or Style.Trader) && c.CanSwearFealty(out _)) c.SwearFealty(); // the career (F5): kneel as soon as the liege will have us
         if (c.CannotSeekTitle() == null) c.SeekTitle();
         float mine = Rules.Strength(Me);
         // Danger first: a hostile party our size or bigger close by sends us behind walls.
-        bool danger = c.S.Parties.Any(p => p != Me && !p.Down && c.Hostile(Me, p) && Rules.Strength(p) > mine * 0.9f && Vector2.Distance(p.Pos, Me.Pos) < 30 * c.Map.Spread);
+        bool danger = c.S.Parties.Any(p => p != Me && !p.Down && c.Hostile(Me, p) && Rules.Strength(p) > mine * ThreatRatio && Vector2.Distance(p.Pos, Me.Pos) < 30 * c.Map.Spread);
         if (danger && c.S.GoalSite >= 0) shunned[c.S.GoalSite] = (float)c.S.Hours + 5 * 24; // danger near a vigil: try another site
         if (danger) { var near = c.S.Parties.Where(p => p != Me && !p.Down && c.Hostile(Me, p)).OrderBy(p => Vector2.Distance(p.Pos, Me.Pos)).First(); Refuge(near); return; }
-        if (Me.Moving && Me.ChaseId >= 0 && c.PartyById(Me.ChaseId) is Party q && Rules.Strength(q) * 1.1f < mine) return;
-        if (Siege(mine)) return;
+        if (Me.Moving && Me.ChaseId >= 0 && c.PartyById(Me.ChaseId) is Party q && Rules.Strength(q) * (Profile == Style.Average || Profile == Style.Seeker ? 1.1f : FightRatio) < mine) return;
+        if (Profile is not (Style.Mercenary or Style.Trader) && Siege(mine)) return;
         // The marshal's summons (F7): ride to the host.
         if (c.S.Summons is Summons sm && Me.GoalSettlement != sm.Seat) { var seat = c.SettlementById(sm.Seat); if (!c.Refuses(seat)) c.GoTo(seat); else c.MoveTo(seat.Pos + new Vector2(12, 0)); return; }
         var friendlyTowns = c.S.Settlements.Where(t => t.Kind == SettlementKind.Town && !c.Refuses(t)).ToList();
@@ -240,6 +253,7 @@ public sealed class Pilot
         }
         if (Seeker && Arcane()) return;
         if (Me.Moving && Me.ChaseId < 0) return;
+        if (Profile == Style.Trader && Trade(friendlyTowns)) return;
         // Room for men and money for them: the nearest settlement with recruits (villages, and towns and castles raise levies too).
         int room = Rules.MenLimit(c.Captain) - Me.Men - Me.Wounded;
         float reserve = Reserve;
@@ -250,15 +264,49 @@ public sealed class Pilot
             if (v != null && Vector2.Distance(v.Pos, Me.Pos) < 150 * c.Map.Spread) { c.GoTo(v); return; }
         }
         // A contract target we outmatch, then any hostile party we clearly outmatch.
-        var prey = S(c.S.Contracts.Where(k => k.Kind is "clear" or "hunt").Select(k => c.PartyById(k.Target)))
+        var targets = S(c.S.Contracts.Where(k => k.Kind is "clear" or "hunt").Select(k => c.PartyById(k.Target)))
             .Concat(c.S.Parties.Where(p => Vector2.Distance(p.Pos, Me.Pos) < B.Vision * 3 * c.Map.Spread)) // a player rides out after work
-            .Where(p => p != Me && !p.Down && c.Hostile(Me, p) && Rules.Strength(p) * c.Edge(p) * 1.3f < mine)
-            .OrderBy(p => Vector2.Distance(p.Pos, Me.Pos)).FirstOrDefault();
+            .Where(p => p != Me && !p.Down && c.Hostile(Me, p) && Rules.Strength(p) * c.Edge(p) * HuntRatio < mine);
+        var prey = Profile == Style.Mercenary
+            ? targets.OrderByDescending(p => c.S.Contracts.Any(k => k.Target == p.Id)).ThenBy(p => Vector2.Distance(p.Pos, Me.Pos)).FirstOrDefault()
+            : targets.OrderBy(p => Vector2.Distance(p.Pos, Me.Pos)).FirstOrDefault();
         if (prey != null) { c.Chase(prey); return; }
         // Otherwise ride to a friendly settlement in reach and look for work there.
         var next = c.S.Settlements.Where(s => s.Kind != SettlementKind.Village && !c.Refuses(s) && Vector2.Distance(s.Pos, Me.Pos) > 10 * c.Map.Spread)
             .OrderBy(s => Vector2.Distance(s.Pos, Me.Pos) + c.Rand(80) * c.Map.Spread).FirstOrDefault();
         if (next != null) c.GoTo(next);
+    }
+
+    // Buy one profitable cargo at the current market. Actual sale prices can change during travel.
+    bool Trade(List<Settlement> towns)
+    {
+        var here = c.SettlementAt(Me.Pos);
+        var stops = towns.Where(t => t != here && !t.Besieged && Fresh(t))
+            .OrderBy(t => Vector2.DistanceSquared(t.Pos, Me.Pos)).ToList();
+        if (stops.Count == 0) return false;
+        Settlement destination = stops[0];
+        if (here is { Kind: SettlementKind.Town } && !c.Refuses(here) && c.GoodsCount == 0)
+        {
+            int budget = (int)MathF.Max(0, (c.S.Gold - 30) * 0.6f);
+            string cargo = "";
+            int count = 0, best = 0;
+            foreach (var (kind, stock) in c.MarketGoodsStock(here))
+            {
+                var goods = Campaign.GoodsOf(kind);
+                int price = c.GoodsBuyPrice(goods, here);
+                if (price <= 0) continue;
+                int lots = Math.Min(stock, budget / price);
+                foreach (var town in stops)
+                {
+                    int gain = lots * (c.GoodsPrice(goods, town) - price);
+                    if (gain <= best) continue;
+                    best = gain; cargo = kind; count = lots; destination = town;
+                }
+            }
+            if (count > 0 && c.BuyGoods(here, cargo, count) == null) LotsBought += count;
+        }
+        c.GoTo(destination);
+        return true;
     }
 
     /// The seeker's errands (AR0): at a wall it can break by a vigil, ride to the nearest site that holds one (the vigil comes
@@ -318,8 +366,8 @@ public sealed class Pilot
             if (c.Say(lord, topic, args).Ok) TalksWon++;
         }
         Ask("news");
-        if (c.S.Contracts.Count < 2) Ask("work");
-        if (c.S.Gold > Reserve + 500 && lord.Faction == c.Captain.Contract) Ask("gift");
+        if (Profile != Style.Trader && c.S.Contracts.Count < 2) Ask("work");
+        if (Profile != Style.Trader && c.S.Gold > Reserve + (Profile == Style.Noble ? 200 : 500) && lord.Faction == c.Captain.Contract) Ask("gift");
         if (c.Captain.Fealty && lord.Faction == c.Captain.Contract && c.Odds(lord, "council") > 0.5f) Ask("council", "honour");
     }
 

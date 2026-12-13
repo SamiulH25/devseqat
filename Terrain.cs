@@ -296,7 +296,7 @@ public sealed partial class Terrain
 
     public readonly int Seed;
     public readonly bool IsFlat;
-    public readonly List<Foliage> Foliage = new();
+    public List<Foliage> Foliage = new();
     /// The campaign map's roads, lakes and bridges as drawn (docs/archive/WORLD_LIFE.md WL1-WL2); empty on a battlefield.
     public readonly List<RoadLine> RoadLines = new();
     public readonly List<Lake> Lakes = new();
@@ -316,8 +316,12 @@ public sealed partial class Terrain
     public readonly float Half, Step;
     public readonly int N;
     readonly float[] grid;
-    readonly List<int>[] buckets;
+    List<int>[] buckets;
     readonly int bucketSide;
+    /// Shared read-only pathing grids cached on a terrain template (no wall, no battle-added props/stakes).
+    internal float[]?[]? CachedStepCost;
+    internal ushort[]?[]? CachedEdgeBlock;
+    internal int BaseFoliageCount, BaseFeatureCount;
     readonly List<(Vector2 C, float R, float H)> hills = new();
     readonly float roadZ, roadPhase, roadAmp;
     public readonly TerrainParams Params = TerrainParams.Meadow;
@@ -478,6 +482,30 @@ public sealed partial class Terrain
         EaseDeployments();
         PlaceFoliage(new Random(seed + 99));
         PaintGround();
+        BaseFoliageCount = Foliage.Count;
+        BaseFeatureCount = Features.Count;
+        CachedStepCost = new float[]?[2];
+        CachedEdgeBlock = new ushort[]?[2];
+    }
+
+    /// Cheap battle-ready clone sharing immutable height/ground/river arrays while isolating mutable props and stakes.
+    internal Terrain CloneForBattle()
+    {
+        var copy = (Terrain)MemberwiseClone();
+        copy.Foliage = new List<Foliage>(Foliage);
+        var clonedBuckets = new List<int>[buckets.Length];
+        for (int i = 0; i < buckets.Length; i++)
+        {
+            var src = buckets[i];
+            clonedBuckets[i] = src.Count == 0 ? new List<int>() : new List<int>(src);
+        }
+        copy.buckets = clonedBuckets;
+        copy.Features = new List<Feature>(Features);
+        var clonedFeats = new Dictionary<int, List<int>>(featureCells.Count);
+        foreach (var (k, v) in featureCells) clonedFeats[k] = new List<int>(v);
+        copy.featureCells = clonedFeats;
+        copy.StakesBroke = false;
+        return copy;
     }
 
     // ---------- heights ----------

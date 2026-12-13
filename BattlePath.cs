@@ -288,18 +288,52 @@ public partial class Battle
     float[] StepCosts(bool horse)
     {
         int n = Terrain.N;
+        int modeIdx = horse ? 1 : 0;
+        bool canCache = Wall == null && Terrain.Features.Count == Terrain.BaseFeatureCount && !Terrain.StakesBroke && !Terrain.IsFlat;
+        float[]? baseStep = null;
+        if (canCache)
+        {
+            var cache = Terrain.CachedStepCost ??= new float[]?[2];
+            baseStep = cache[modeIdx];
+            if (baseStep == null)
+            {
+                baseStep = BuildBaseStepCosts(horse, Terrain.BaseFoliageCount);
+                cache[modeIdx] = baseStep;
+            }
+            if (Terrain.Foliage.Count == Terrain.BaseFoliageCount) return baseStep;
+            var step = (float[])baseStep.Clone();
+            StampStructures(step, Terrain.BaseFoliageCount, Terrain.Foliage.Count);
+            return step;
+        }
+        var full = BuildBaseStepCosts(horse, Terrain.Foliage.Count);
+        return full;
+    }
+
+    float[] BuildBaseStepCosts(bool horse, int foliageCount)
+    {
+        int n = Terrain.N;
         var step = new float[n * n];
+        var defs = Grounds.All;
         for (int z = 0; z < n; z++)
+        {
+            float wz = -Terrain.Half + z * Terrain.Step;
+            int row = z * n;
             for (int x = 0; x < n; x++)
             {
-                var p = new Vector2(-Terrain.Half + x * Terrain.Step, -Terrain.Half + z * Terrain.Step);
+                var p = new Vector2(-Terrain.Half + x * Terrain.Step, wz);
                 var g = Terrain.GroundAt(p);
-                var def = Grounds.Get(g);
+                var def = defs[(int)g];
                 float w = 1 / (horse ? def.HorseSpeed : def.FootSpeed);
                 if (g == GroundKind.Water) w *= 2 + 8 * MathF.Min(1, Terrain.WaterDepth(p)); // deep water much dearer: men go to the ford
-                if (Wall != null && Wall.InDitch(p)) w *= 2.4f;
-                step[z * n + x] = Terrain.House(p) ? float.PositiveInfinity : w;
+                if (Wall != null)
+                {
+                    if (Wall.InDitch(p)) w *= 2.4f;
+                    if (Wall.InBuilding(p, 0.6f)) { step[row + x] = float.PositiveInfinity; continue; }
+                }
+                step[row + x] = w;
             }
+        }
+        StampStructures(step, 0, foliageCount);
         float clear = Clearance(horse);
         foreach (var f in Terrain.Features)
         {
@@ -316,6 +350,35 @@ public partial class Battle
                 }
         }
         return step;
+    }
+
+    void StampStructures(float[] step, int from, int to)
+    {
+        int n = Terrain.N;
+        float st = Terrain.Step, half = Terrain.Half;
+        var foliage = Terrain.Foliage;
+        for (int i = from; i < to; i++)
+        {
+            var f = foliage[i];
+            if (f.Radius <= 0 || !(Terrain.IsStructure(f.Kind) || f.Radius >= 1.8f)) continue;
+            float reach = f.Radius + 0.6f;
+            float reach2 = reach * reach;
+            int x0 = Math.Max(0, (int)MathF.Floor((f.Pos.X - reach + half) / st));
+            int x1 = Math.Min(n - 1, (int)MathF.Ceiling((f.Pos.X + reach + half) / st));
+            int z0 = Math.Max(0, (int)MathF.Floor((f.Pos.Y - reach + half) / st));
+            int z1 = Math.Min(n - 1, (int)MathF.Ceiling((f.Pos.Y + reach + half) / st));
+            for (int z = z0; z <= z1; z++)
+            {
+                float dz = (-half + z * st) - f.Pos.Y;
+                float dz2 = dz * dz;
+                int row = z * n;
+                for (int x = x0; x <= x1; x++)
+                {
+                    float dx = (-half + x * st) - f.Pos.X;
+                    if (dx * dx + dz2 < reach2) step[row + x] = float.PositiveInfinity;
+                }
+            }
+        }
     }
 
     /// The bit for a step of (dx, dz) in an `edgeBlock` cell.
@@ -340,6 +403,13 @@ public partial class Battle
     ushort[] EdgeBlocks(bool horse, int team)
     {
         int n = Terrain.N;
+        bool canCache = Wall == null && Terrain.Features.Count == Terrain.BaseFeatureCount && !Terrain.StakesBroke && !Terrain.IsFlat;
+        int modeIdx = horse ? 1 : 0;
+        if (canCache)
+        {
+            var cache = Terrain.CachedEdgeBlock ??= new ushort[]?[2];
+            if (cache[modeIdx] is { } hit) return hit;
+        }
         float st = Terrain.Step, h = Terrain.Half;
         var bars = new ushort[n * n];
         Vector2 Centre(int x, int z) => new(-h + x * st, -h + z * st);
@@ -386,6 +456,7 @@ public partial class Battle
                     }
             }
         }
+        if (canCache) Terrain.CachedEdgeBlock![modeIdx] = bars;
         return bars;
     }
 }
