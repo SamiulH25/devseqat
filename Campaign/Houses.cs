@@ -15,6 +15,9 @@ public sealed class House
     public bool Seated;
     /// Houses this one is at feud with (LD2): kin slain; heirs inherit it, as the house does not die with a lord.
     public List<int> Feuds = new();
+    /// The captain's own family before any title (Family.cs), and the village it comes from (-1: none).
+    public bool Common;
+    public int Home = -1;
 }
 
 /// Campaign: houses and kin. Every lord belongs to a house with a family around him (a wife, children, maybe a brother);
@@ -36,16 +39,6 @@ public sealed partial class Campaign
     public Settlement? SeatOf(House h) => S.Settlements.FirstOrDefault(s => s.Owner >= 0 && PartyById(s.Owner) is Party p && CharacterOf(p) is { Dead: false } c && c.House == h.Id);
 
     public static string His(Character c) => c.Female ? "her" : "his";
-
-    /// What `who` is to `to` in words: father, mother, son, daughter, brother, sister, husband, wife or kinsman.
-    public string KinWord(Character who, Character to)
-    {
-        if (to.Father == who.Id || to.Mother == who.Id) return who.Female ? "mother" : "father";
-        if (who.Father == to.Id || who.Mother == to.Id) return who.Female ? "daughter" : "son";
-        if (to.Spouse == who.Id) return who.Female ? "wife" : "husband";
-        if (who.Father >= 0 && who.Father == to.Father || who.Mother >= 0 && who.Mother == to.Mother) return who.Female ? "sister" : "brother";
-        return who.Female ? "kinswoman" : "kinsman";
-    }
 
     /// His family in a line: "wed to Lady Mira the Grim; 2 sons, 1 daughter" ("" when he has none living).
     public string FamilyLine(Character c)
@@ -90,7 +83,7 @@ public sealed partial class Campaign
     void Retitle(Character c)
     {
         if (HouseOf(c) is not House h || c.First == "") return;
-        string title = c.Age < ComeOfAge ? "" : c.Female ? "Lady " : "Lord ";
+        string title = c.Age < ComeOfAge || h.Common ? "" : c.Female ? "Lady " : "Lord ";
         c.Name = (title + c.First + " " + h.Epithet).Trim();
     }
 
@@ -156,8 +149,25 @@ public sealed partial class Campaign
         }
         if (KRng.Chance(0.3f))
         {
-            NewKin(h, KRng.Chance(0.35f), Math.Max(ComeOfAge, lord.Age + KRng.Next(-10, 6)));
+            var sibling = NewKin(h, KRng.Chance(0.35f), Math.Max(ComeOfAge, lord.Age + KRng.Next(-10, 6)));
+            sibling.Father = LateFather(lord, h).Id;
+            CharacterById(sibling.Father)!.Children.Add(sibling.Id);
         }
+        else LateFather(lord, h);
+    }
+
+    /// The dead father a lord's house descends from (lineage for the family tree). No dice: drawn from the house id.
+    Character LateFather(Character lord, House h)
+    {
+        var list = Names.Get().LordsOf(h.Culture);
+        var taken = S.Characters.Where(c => c.House == h.Id).Select(c => c.First).ToHashSet();
+        int at = (int)((uint)Rng.Mix(h.Id, 0xfa7) % (uint)list.Count);
+        for (int i = 0; i < list.Count && taken.Contains(list[at]); i++) at = (at + 1) % list.Count;
+        var late = new Character { Id = S.NextId++, Kind = "kin", Faction = h.Faction, Culture = h.Culture, House = h.Id, First = list[at], Age = lord.Age + 27, Dead = true };
+        S.Characters.Add(late);
+        Retitle(late);
+        Parent(lord, late, null);
+        return late;
     }
 
     /// Saves from before houses: every lord gets a house and a family (only once, when the save has none).
@@ -173,7 +183,7 @@ public sealed partial class Campaign
 
     /// An unlanded grown member of a realm's houses who could be given a banner: younger sons first, then daughters.
     Character? SpareKin(int faction) => S.Characters
-        .Where(c => c.Kind == "kin" && !c.Dead && c.Faction == faction && c.Age >= ComeOfAge + 2 && c.Age < 50 && c.PartyId < 0 && c.House >= 0)
+        .Where(c => c.Kind == "kin" && !c.Dead && c.Faction == faction && c.Age >= ComeOfAge + 2 && c.Age < 50 && c.PartyId < 0 && c.House >= 0 && c.House != Me.House)
         .OrderBy(c => c.Female).ThenByDescending(c => c.Age).FirstOrDefault();
 
     /// Who takes up a fallen lord's banner from his house: grown sons (eldest first), then grown daughters, then his brothers,
@@ -214,6 +224,7 @@ public sealed partial class Campaign
             if (KRng.Chance((c.Age - OldDeath) * 0.03f)) DiesOld(c);
         Births();
         Marriages();
+        FamilyMarries();
         WardsYearly();
         foreach (var h in S.Houses.Where(h => !h.Extinct))
             if (!S.Characters.Any(c => c.House == h.Id && !c.Dead))

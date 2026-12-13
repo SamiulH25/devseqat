@@ -594,6 +594,8 @@ public sealed class CaptainState
     public float Renown = 50, WoundedUntil;
     /// The captain is a woman (LD6: whom you may court); the creator does not ask yet, so false.
     public bool Female;
+    /// The relative who left home with the captain (Family.cs; -1: none).
+    public int Relative = -1;
     /// Before the armoury (P1) gear was three tiers; a save that still has them is moved onto the kit when loaded (`Campaign.MigrateGear`).
     public int ArmorTier, HelmTier, HorseTier, Contract = 0; // Contract: faction you serve, -1 = none
     /// What the captain wears and carries (docs/archive/PROGRESSION.md P1).

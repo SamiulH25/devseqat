@@ -55,6 +55,7 @@ partial class MapScreen
             for (int k = 0; k < list.Count && k < 12; k++)
                 CompanionCard(list[k], new Rectangle(x + k % 6 * (cw + ui.U(8)), r.Y + ui.U(80) + k / 6 * (ch + ui.U(8)), cw, ch));
             Vassals(r, r.Y + ui.U(80) + (list.Count + 5) / 6 * (ch + ui.U(8)) + ui.U(8));
+            if (C.MyHouse != null && ui.Button(new Rectangle(r.Right - ui.U(184), r.Bottom - ui.U(44), ui.U(168), ui.U(28)), "FAMILY TREE")) OpenFamily(null);
             Note(r);
             return;
         }
@@ -208,7 +209,9 @@ partial class MapScreen
             if (C.CannotTalk(ch) is string cant) note = cant;
             else { OpenTalk(ch, PanelKind.Characters); return true; }
         }
-        if (ui.Button(new Rectangle(x, by + ui.U(26), w, ui.U(22)), "SHOW ON MAP", party is { Down: false, Captive: false }))
+        int half = (w - ui.U(8)) / 2;
+        if (ui.Button(new Rectangle(x + half + ui.U(8), by + ui.U(26), half, ui.U(22)), "FAMILY", ch.House >= 0)) { OpenFamily(ch); return true; }
+        if (ui.Button(new Rectangle(x, by + ui.U(26), half, ui.U(22)), "SHOW ON MAP", party is { Down: false, Captive: false }))
         {
             focus = party!.Pos; follow = false; spotMark = party.Pos; questMark = null; panel = PanelKind.None;
             return true;

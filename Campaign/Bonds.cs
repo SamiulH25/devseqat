@@ -155,7 +155,7 @@ public sealed partial class Campaign
                 WantsWord(k, "leaving");
                 continue;
             }
-            Leave(k);
+            if (!IsFamily(k)) Leave(k); // family grumbles and stays
         }
     }
 

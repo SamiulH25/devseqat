@@ -130,7 +130,7 @@ public sealed partial class Campaign
     void TakeCommand(Character heir, bool keepRenown = false)
     {
         Succession(out var ward);
-        bool kin = heir.Kind == "kin";
+        bool kin = heir.Kind == "kin" || IsFamily(heir);
         if (kin) InheritFamily(heir);
         Captain.Ward = ward != null && ward != heir ? ward.Id : -1;
         Captain.Heir = -1;

@@ -10,6 +10,9 @@ public sealed class OriginDef
     public string People = "";
     /// What the creator's living captain does while it is shown (a `CreatorStage.Act`).
     public string Act = "";
+    /// A birth's family (Family.cs): who walks out with the captain ("younger", "older", "cousin", "foster") and whether it is a noble house.
+    public string Kin = "";
+    public bool Noble;
     /// What a lord, and a companion, say of it ("" = nothing).
     public Words Lord = "";
     public string Mate = "";

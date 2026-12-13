@@ -13,7 +13,8 @@ public sealed partial class Campaign
     /// your family joins it. Returns true when it was just founded.
     internal bool EnsureMyHouse()
     {
-        if (Me.House >= 0 || !(Me.Spouse >= 0 || Me.Children.Count > 0 || MyPeer >= Peer.Baron)) return false;
+        if (Me.House >= 0) return RaiseFamily();
+        if (!(Me.Spouse >= 0 || Me.Children.Count > 0 || MyPeer >= Peer.Baron)) return false;
         var seat = S.Settlements.Where(t => t.Owner == Player.Id && t.Kind != SettlementKind.Village).OrderBy(t => t.Id).FirstOrDefault();
         string culture = Me.Culture is "" or "common" ? (Captain.Contract >= 0 ? Factions.CultureOf(Captain.Contract) : "common") : Me.Culture;
         string name = seat != null && !S.Houses.Any(x => !x.Extinct && x.Name == "House " + seat.Name) ? "House " + seat.Name : FreeHouseName(culture) ?? "House of " + Me.Name;
@@ -34,12 +35,16 @@ public sealed partial class Campaign
     /// Who is next in line: the named heir, else the eldest living child (sons first), else grown kin of your house.
     public Character? HeirApparent()
     {
-        Character? Live(int id) => CharacterById(id) is { Dead: false, Kind: "kin" } k ? k : null;
+        Character? Live(int id) => CharacterById(id) is { Dead: false } k && (k.Kind == "kin" || k.Kind == "companion" && IsFamily(k)) ? k : null;
         if (Live(Captain.Heir) is Character named) return named;
         var kids = Me.Children.Select(Live).OfType<Character>().ToList();
+        // Then the relative who left with you, then your own generation and younger: never the elders who stayed at home.
+        var elders = new[] { Me.Father, Me.Mother }.Select(CharacterById).OfType<Character>().ToList();
+        bool Elder(Character k) => elders.Any(p => p.Id == k.Id || p.Father >= 0 && p.Father == k.Father || p.Id == k.Spouse);
         return kids.Where(k => !k.Female).OrderByDescending(k => k.Age).FirstOrDefault()
             ?? kids.OrderByDescending(k => k.Age).FirstOrDefault()
-            ?? (MyHouse is House h ? Members(h).Where(k => k.Kind == "kin" && k.Age >= ComeOfAge && k.Id != Me.Spouse && k.Age < 60).OrderByDescending(k => k.Age).FirstOrDefault() : null);
+            ?? Relative
+            ?? (MyHouse is House h ? Members(h).Where(k => k.Kind == "kin" && k.Age >= ComeOfAge && k.Id != Me.Spouse && k.Age < 60 && !Elder(k)).OrderByDescending(k => k.Age).FirstOrDefault() : null);
     }
 
     /// Who takes command now, and the ward (a minor heir) for whom he holds it. A grown heir takes it himself; a minor's spouse
@@ -57,7 +62,7 @@ public sealed partial class Campaign
     /// Name the heir (a living child or kin of yours); null clears it.
     public string? NameHeir(Character? k)
     {
-        if (k != null && (k.Dead || k.Kind != "kin" || k.House != Me.House && k.Father != Me.Id && k.Mother != Me.Id)) return "NOT OF YOUR HOUSE";
+        if (k != null && (k.Dead || k.Kind != "kin" && !(k.Kind == "companion" && IsFamily(k)) || k.House != Me.House && k.Father != Me.Id && k.Mother != Me.Id)) return "NOT OF YOUR HOUSE";
         Captain.Heir = k?.Id ?? -1;
         if (k != null) LogYours($"{k.Name} is named your heir.");
         return null;
@@ -72,6 +77,11 @@ public sealed partial class Campaign
             Dead = true, Children = Me.Children.ToList(), Spouse = Me.Spouse, Father = Me.Father, Mother = Me.Mother, First = Me.First,
         };
         S.Characters.Add(old);
+        // The elders' lists of children follow the two who change places.
+        foreach (var (who, now) in new[] { (Me, old.Id), (heir, Me.Id) })
+            foreach (var p in new[] { who.Father, who.Mother }.Select(CharacterById).OfType<Character>())
+                if (p.Children.IndexOf(who.Id) is int i and >= 0) p.Children[i] = now;
+        if (heir.Id == Captain.Relative) Captain.Relative = -1;
         int hf = heir.Father == Me.Id ? old.Id : heir.Father, hm = heir.Mother == Me.Id ? old.Id : heir.Mother;
         foreach (var kid in old.Children.Select(CharacterById).OfType<Character>())
         {

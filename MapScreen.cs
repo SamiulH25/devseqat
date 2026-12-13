@@ -8,7 +8,7 @@ namespace Ironfield;
 /// puppets, and the campaign interface (map HUD plus encounter, settlement, party, upgrade, results and menu panels).
 sealed partial class MapScreen
 {
-    enum PanelKind { None, Encounter, Settlement, Party, Upgrade, Results, Menu, GameOver, Siege, Characters, Skills, Realm, Beat, Event, Atlas, Roll, Help, Talk, Inventory, Quests, Saves, Camp, Fallen, Legend, Monument, SiteActivity }
+    enum PanelKind { None, Encounter, Settlement, Party, Upgrade, Results, Menu, GameOver, Siege, Characters, Skills, Realm, Beat, Event, Atlas, Roll, Help, Talk, Inventory, Quests, Saves, Camp, Fallen, Legend, Monument, SiteActivity, Family }
 
     public Campaign C = null!;
     public Action<BattleSetup>? OnBattle;
@@ -302,6 +302,7 @@ sealed partial class MapScreen
         else if (panel == PanelKind.Saves) { if (Pressed(Keys.Escape) || !saves.Open) { saves.Close(); panel = PanelKind.Menu; } }
         else if (renaming == null && panel == PanelKind.Settlement && tab != "" && ctl.Pressed(Act.Menu)) { tab = ""; note = ""; } // out of the building, onto the street
         else if (panel == PanelKind.Camp && campBannerOpen && ctl.Pressed(Act.Menu)) campBannerOpen = false;
+        else if (panel == PanelKind.Family && ctl.Pressed(Act.Menu)) { panel = treeFrom; note = ""; }
         else if (panel is PanelKind.Camp or PanelKind.Characters && campChar != null && ctl.Pressed(Act.Menu)) CloseCompanion(); // from a companion's page back
         else if (panel == PanelKind.Camp && memorialOpen && ctl.Pressed(Act.Menu)) { memorialOpen = false; note = ""; }
         else if (panel == PanelKind.Camp && campMan != null && ctl.Pressed(Act.Menu)) campMan = null; // from a man's page back to the fires
@@ -1523,6 +1524,11 @@ sealed partial class MapScreen
             case "fief": at = s; tab = "FIEF"; panel = PanelKind.Settlement; note = ""; break;
             case "household": charTab = C.S.Factions.Count; panel = PanelKind.Characters; note = ""; break;
             case "lords": charTab = 0; panel = PanelKind.Characters; note = ""; break;
+            case "family": panel = PanelKind.Characters; OpenFamily(null); break;
+            case "family-lord":
+                panel = PanelKind.Characters;
+                OpenFamily(C.S.Characters.Where(k => k.Kind == "lord" && !k.Dead && k.House >= 0).OrderByDescending(k => k.Children.Count).First());
+                break;
             case "parley":
                 if (C.Encounter is Party enc)
                     OpenParley(enc);

@@ -179,6 +179,7 @@ public sealed partial class Campaign
         if (making != null) c.ApplyMaking(making, capital);
         c.MusterBands(evenInSight: true); // now that your company is what it is
         c.KeepWildNear(atStart: true);
+        if (making != null && Origins.Find(making.Birth) is OriginDef born) c.FoundFamily(born, capital);
         // The guided first fight: a weak band close by, scaled to your starting band when created without default levies.
         var first = new Party { Id = s.NextId++, Kind = PartyKind.Bandit, Breed = "highwaymen", Name = "Ditch Wolves", Pos = player.Pos + new Vector2(0, 16), Tier = 1, ChaseId = player.Id, Moving = true, TaskUntil = 72 };
         int wolfMen = making == null ? c.Scaled(9) : Math.Clamp(Math.Max(6, player.Men), 6, c.Scaled(9));

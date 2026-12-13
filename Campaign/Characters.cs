@@ -54,6 +54,8 @@ public sealed class Character
     public int House = -1, Father = -1, Mother = -1, Spouse = -1;
     public List<int> Children = new();
     public bool Female;
+    /// The character this one was raised beside as a foster brother or sister (Family.cs; -1: none).
+    public int Fostered = -1;
     /// A companion as a person (Campaign/Personality.cs), given when he joins: how he speaks, what he loves and loathes, what he
     /// wants of life; his spirits (-10 to 10) and how close he is to you (0-100).
     public string Manner = "", Loves = "", Loathes = "", Ambition = "";
