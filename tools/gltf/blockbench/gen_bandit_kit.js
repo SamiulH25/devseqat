@@ -1,22 +1,17 @@
-// A mockup, not in the game: a bandit band, every man his own mix from one big pile of looted gear (docs/pre-demo/TROOP_DESIGN.md "Bandit
-// styling": scavengers, defaced heraldry, earth colours with the bandit king's rag). Run through Blockbench's MCP server:
-//   eval(requireNativeModule('fs').readFileSync('<repo>/tools/gltf/blockbench/preview_bandits.js','utf8'))('<repo>')
-// Writes .shots/bandits_blockbench/band.png and band_back.png.
-async repo => {
+// The outlaws' kits (docs/pre-demo/TROOP_DESIGN.md "Bandit styling": scavengers, defaced heraldry, earth colours with the band's
+// rag), cut into the shared exporter's slots. Every man rolls every slot, so no two need look alike. Three sorts by tier:
+// rags (I-II), loot (III) and spoils (IV). Called by export_bandit_kits.js with a sort's name. Weapons are the game's own.
+async (repo, sink, shared, name) => {
   const fs = requireNativeModule('fs');
-  const dir = repo + '/tools/gltf/blockbench/';
-  const load = f => eval(fs.readFileSync(dir + f, 'utf8'));
-  newProject(Formats.free);
-  const lib = load('bb_brevon_lib.js')(null);
-  const { add, mul, sub, norm, part, paint, speckle, loft, ring, arc, limb, tube, box, plate, cloth, dye, face } = lib;
-  await new Promise(done => setTimeout(done, 800));
-  const rough = (key, base, n = 520) => paint(key, 'm0_' + key, base, px => speckle(px, n, [0.82, 0.9, 1.1, 1.18]));
-  rough('earth', '#6b5238'); rough('earthdk', '#43331f'); rough('ash', '#6f6a60'); rough('grime', '#9d8f70');
-  rough('fade', '#465670'); rough('rag', '#a23a24'); rough('rust', '#7a5a48', 800); rough('dull', '#8b8c88', 800);
-  const S = await load('gen_brevon_stonewall.js')(repo, null, lib);
-  const T = S.tools, HY = S.head, { R, L } = S;
-  await new Promise(done => setTimeout(done, 800));
-
+  const load = f => eval(fs.readFileSync(repo + '/tools/gltf/blockbench/' + f, 'utf8'));
+  const lib = shared ?? load('bb_brevon_lib.js')(sink);
+  const { add, mul, sub, norm, part, loft, ring, arc, limb, tube, box, plate, cloth, dye, face } = lib;
+  const S = await load('gen_brevon_stonewall.js')(repo, sink, lib);
+  const T = S.tools, HY = S.head;
+  let seed = 1;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = a => a[rand() * a.length | 0];
+  const earths = ['earth', 'earthdk', 'ash', 'grime'], realms = ['fade', 'green', 'teal', 'plum', 'crimson', 'mustard'];
   /// Brevon's own piece after a year on a thief's back: rusted, faded, patched.
   const looted = build => dye({ steel: 'dull', steeldk: 'rust', blue: 'fade', navy: 'earthdk', white: 'grime', leather: 'earth', leatherdk: 'earthdk', mail: 'rust', gold: 'rust' }, build);
   /// A stripe of paint daubed across something flat at depth z: from a to b, `w` wide.
@@ -102,38 +97,26 @@ async repo => {
     });
   };
   // ---- the pile ----
-  rough('green', '#4a5a3c'); rough('teal', '#3f6263'); rough('plum', '#574260'); rough('crimson', '#6e3230'); rough('mustard', '#8a7234'); rough('fur', '#59483a', 900); rough('furpale', '#9a8c76', 900); rough('hairb', '#2c2019'); rough('hairr', '#7a4524'); rough('hairg', '#8d8880'); rough('straw', '#a89258', 900); rough('oldmail', '#5d5a55', 1400);
-  await new Promise(done => setTimeout(done, 900));
-  let seed = 11;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const pick = a => a[rand() * a.length | 0];
-  const earths = ['earth', 'earthdk', 'ash', 'grime'], realms = ['fade', 'green', 'teal', 'plum', 'crimson', 'mustard'];
   /// Another realm's cloth on a Brevon pattern.
   const from = (c, build) => dye({ steel: 'dull', steeldk: 'rust', blue: c, navy: 'earthdk', white: 'grime', leather: 'earth', leatherdk: 'earthdk', gold: 'rust', mail: 'oldmail' }, build);
-  const skull = hair => {
-    loft([ring(HY - 2.3, 1.5, 1.5), ring(HY - 1.2, 2.0, 1.9), ring(HY + 0.6, 2.05, 2.0), ring(HY + 1.8, 1.3, 1.3), ring(HY + 2.05, 0.3, 0.3)], 'skin', { capB: 'skin' });
-    T.standIn();
-    if (!hair) return;
-    loft([arc(HY - 1.3, 2.25, 75, 285, 9), arc(HY + 0.9, 2.3, 75, 285, 9)], hair, { closed: false });
-    loft([ring(HY + 0.9, 2.3, 2.25), ring(HY + 2.0, 1.65, 1.6), ring(HY + 2.45, 0.4, 0.4)], hair, { capB: hair });
-  };
+  const skull = () => T.standIn(); // the preview's face; in the game the man's own head shows here
   const beard = m => loft([arc(HY - 2.9, 1.0, -55, 55, 4), arc(HY - 1.7, 2.3, -65, 65, 5), arc(HY - 1.1, 2.25, -70, 70, 5)], m, { closed: false });
   const cap = (mat, h = 3.2, r = 2.45) => loft([[0.8, r], [1.7, r * 0.96], [h - 0.5, r * 0.65], [h, 0.2]].map(([y, q]) => ring(HY + y, q, q)), mat, { capB: mat });
   const brim = (mat, r, y = 1.0) => loft([ring(HY + y - 0.3, r, r), ring(HY + y, r, r), ring(HY + y + 0.35, 2.3, 2.3)], mat, { capA: mat });
-  const HEADS = [
-    c => { skull(pick(['hairb', 'hairr', 'hairg'])); if (rand() < 0.6) beard(pick(['hairb', 'hairr', 'hairg'])); },
-    c => { skull(); beard(pick(['hairb', 'hairr'])); box([-0.75, HY + 0.1, 2.25], [0.5, 0.4, 0.1], 'black'); loft([ring(HY + 0.45, 2.12, 2.08), ring(HY + 0.7, 2.12, 2.08)], 'black'); },
-    c => { hood(pick(earths)); },
-    c => { skull(); const m = pick(['rag', 'mustard', 'grime', 'green']); cap(m, 2.8, 2.2); cloth([[HY + 1.4, -2.2], [HY - 1.6, -3.0]].map(([y, z]) => [-0.8, 0.3].map(u => [u, y, z])), m, [0, 0, -1], 0.1); },
-    c => { skull(pick(['hairb', 'hairr'])); cap('straw', 3.0, 2.3); brim('straw', 4.4, 1.3); },
-    c => { skull(); cap('fur', 3.6, 2.6); loft([ring(HY + 0.7, 2.75, 2.75), ring(HY + 1.6, 2.7, 2.7)], 'furpale'); for (const x of [-2.3, 2.3]) box([x, HY - 0.3, -0.2], [0.35, 1.3, 0.9], 'fur'); },
-    c => { skull(); cap('dull', 3.6); brim('rust', 3.6); if (rand() < 0.5) scarf('rag'); },
-    c => { skull(); cap('rust', 4.2, 2.35); box([0, HY + 0.2, 2.35], [0.28, 1.1, 0.14], 'rust'); beard('hairb'); },
-    c => { from(c, () => S.SLOTS.helm.b()); },
-    c => { from(c, () => S.SLOTS.helm.a()); },
-    c => { from(c, () => S.SLOTS.helm.c()); },
-    c => { skull(); cap('earthdk', 2.6, 2.2); brim('earthdk', 3.1, 1.2); box([2.2, HY + 3.0, -0.5], [0.12, 1.6, 0.4], 'crimson'); scarf(pick(earths)); },
-  ];
+  const HEADS = {
+    patch: () => { skull(); box([-0.75, HY + 0.1, 2.25], [0.5, 0.4, 0.1], 'black'); loft([ring(HY + 0.45, 2.12, 2.08), ring(HY + 0.7, 2.12, 2.08)], 'black'); },
+    band: () => { skull(); loft([ring(HY + 0.7, 2.3, 2.3), ring(HY + 1.3, 2.3, 2.3)], 'rag'); cloth([[HY + 1.0, -2.3], [HY - 1.8, -3.1]].map(([y, z]) => [-0.5, 0.3].map(u => [u, y, z])), 'rag', [0, 0, -1], 0.1); },
+    hood: () => { hood(pick(earths)); },
+    kerchief: () => { skull(); const m = pick(['rag', 'mustard', 'grime', 'green']); cap(m, 2.8, 2.35); cloth([[HY + 1.4, -2.3], [HY - 1.6, -3.0]].map(([y, z]) => [-0.8, 0.3].map(u => [u, y, z])), m, [0, 0, -1], 0.1); },
+    straw: () => { skull(); cap('straw', 3.0, 2.45); brim('straw', 4.4, 1.3); },
+    fur: () => { skull(); cap('fur', 3.6, 2.6); loft([ring(HY + 0.7, 2.75, 2.75), ring(HY + 1.6, 2.7, 2.7)], 'furpale'); for (const x of [-2.3, 2.3]) box([x, HY - 0.3, -0.2], [0.35, 1.3, 0.9], 'fur'); },
+    kettle: () => { skull(); cap('dull', 3.6); brim('rust', 3.6); },
+    nasal: () => { skull(); cap('rust', 4.2, 2.45); box([0, HY + 0.2, 2.45], [0.28, 1.1, 0.14], 'rust'); },
+    hat: () => { skull(); cap('earthdk', 2.6, 2.35); brim('earthdk', 3.1, 1.2); box([2.3, HY + 3.0, -0.5], [0.12, 1.6, 0.4], 'crimson'); scarf(pick(earths)); },
+    guard: c => from(c, () => S.SLOTS.helm.b()),
+    knight: c => from(c, () => S.SLOTS.helm.a()),
+    captain: c => from(c, () => S.SLOTS.helm.c()),
+  };
   const belted = () => { loft([ring(13.9, 3.05, 2.25), ring(14.9, 3.05, 2.25)], pick(['earthdk', 'black', 'rag'])); box([pick([-2.6, 2.6]), 13.0, 1.7], [0.8, 1.0, 0.7], 'earthdk'); };
   const skirtOf = (mat, low) => { loft([[14.4, 2.85, 2.05], [12.4, 3.2, 2.35], [low, 3.5, 2.6]].map(([y, x, z]) => ring(y, x, z)), mat); rags(low + 0.1, mat); };
   const shell = (mat, grow = 0) => loft(T.CHEST.map(([y, x, z]) => ring(y, x - 0.1 + grow, z - 0.05 + grow)), mat, { capB: mat });
@@ -196,40 +179,52 @@ async repo => {
     c => { for (const [x, m] of [[2.4, 'rag'], [3.1, c], [3.7, 'grime']]) cloth([[13.9, 2.9], [10, 3.3]].map(([y, z]) => [-0.35, 0.35].map(u => [x + u, y, z])), m, [0, 0, 1], 0.1); },
   ];
 
-  // ---- the band: every man rolls every slot ----
-  const men = 24, per = 8;
-  /// Each list is dealt like cards, so nothing repeats until the pile is through.
-  const deal = list => { let pile = []; return () => { if (!pile.length) pile = [...list].sort(() => rand() - 0.5); return pile.pop(); }; };
-  const dh = deal(HEADS), dt = deal(TORSOS), da = deal(ARMS), dl = deal(LEGS), dw = deal(WEAPONS), ds = deal([...SHIELDS, null, null, null, null]), dx = deal([...EXTRAS, null, null]);
-  for (let i = 0; i < men; i++) {
-    const x = (i % per - (per - 1) / 2) * 16 + (i / per | 0) * 5 - 5, z = 24 - (i / per | 0) * 26;
-    const c = pick(realms), shield = ds(), extra = dx(), weapon = dw(), arm = da(), other = rand() < 0.45 ? da() : arm, leg = dl();
-    const tall = 0.9 + rand() * 0.17, wide = 0.88 + rand() * 0.3;
-    const m = part('m' + i, [x, 0, z], () => {
-      dh()(c); dt()(c); arm(R, c); other(L, c); leg(R); leg(L); weapon(); if (shield) dye({ steel: 'rust' }, () => shield(c)); extra?.(c);
-      if (rand() < 0.7) armRag(rand() < 0.5 ? R : L);
-      if (rand() < 0.22) from(pick(realms), () => pauldron(rand() < 0.5 ? R : L));
-    });
-    for (const v of Object.values(m.vertices)) { v[0] = x + (v[0] - x) * wide; v[1] *= tall; v[2] = z + (v[2] - z) * wide; }
-    m.preview_controller.updateGeometry(m);
-  }
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setClearColor(0x565b66);
-  const shots = repo + '/.shots/bandits_blockbench/';
-  fs.mkdirSync(shots, { recursive: true });
-  const shot = (name, way) => {
-    Canvas.updateAll();
-    renderer.setSize(2100, 1200);
-    const cam = new THREE.PerspectiveCamera(30, 2100 / 1200, 1, 3000), target = [0, 12, -2];
-    cam.position.set(...add(target, mul(norm(way), 225)));
-    cam.lookAt(new THREE.Vector3(...target));
-    Project.model_3d.updateMatrixWorld(true);
-    renderer.render(Project.model_3d, cam);
-    fs.writeFileSync(shots + name + '.png', renderer.domElement.toDataURL().split(',')[1], 'base64');
+
+  /// Build, then name each new face's part by how high it sits.
+  const cut = (y, high, low, build) => {
+    if (!sink) return build();
+    const from = sink.faces.length;
+    build();
+    for (const f of sink.faces.slice(from)) f.tag = f.ps.reduce((s, p) => s + p[1], 0) / f.ps.length > y ? high : low;
   };
-  shot('band', [-0.12, 0.55, 1]);
-  shot('band_back', [0.2, 0.42, -1]);
-  renderer.dispose();
-  renderer.forceContextLoss();
-  return 'ok';
+  const own = i => (J, c) => cut(16.4, 'uarm', 'farm', () => ARMS[i](J, c));
+  const loot = i => (J, c) => ARMS[i](J, c);
+  const leg = i => J => cut(6.7, 'thigh', 'shin', () => LEGS[i](J));
+  const torso = (i, extra) => c => {
+    TORSOS[i](c);
+    if (extra !== undefined) EXTRAS[extra](c);
+    const was = lib.into('collar'); // the game wants a neckband on every breast
+    loft([ring(21.9, 2.35, 1.75, 14), ring(22.8, 1.55, 1.45, 14)], i % 2 ? 'earthdk' : 'earth');
+    lib.into(was);
+  };
+  const shoulder = build => (J, c) => { build(J, c); if (J.side > 0) { const was = lib.into('pad'); from(pick(realms), () => pauldron(J)); lib.into(was); } };
+
+  const SORTS = {
+    rags: {
+      helm: [HEADS.patch, HEADS.band, HEADS.hood, HEADS.kerchief, HEADS.straw, HEADS.fur, HEADS.hat],
+      torso: [torso(0), torso(0, 0), torso(1), torso(2), torso(3), torso(4, 2), torso(2, 1), torso(0, 5)],
+      arms: [own(0), own(1), own(2)], legs: [leg(0), leg(1), leg(2), leg(3)], shield: [SHIELDS[0], SHIELDS[1], SHIELDS[2]],
+    },
+    loot: {
+      helm: [HEADS.band, HEADS.hood, HEADS.fur, HEADS.kettle, HEADS.nasal, HEADS.hat, HEADS.guard],
+      torso: [torso(1, 3), torso(4, 4), torso(5), torso(8), torso(9), torso(2, 0), torso(6, 5)],
+      arms: [own(1), loot(3), loot(4), shoulder(own(0))], legs: [leg(2), leg(3), leg(4), leg(0)], shield: [SHIELDS[1], SHIELDS[2], SHIELDS[3]],
+    },
+    spoils: {
+      helm: [HEADS.kettle, HEADS.nasal, HEADS.guard, HEADS.knight, HEADS.captain],
+      torso: [torso(5, 3), torso(6), torso(7, 3), torso(8, 4), torso(7, 5)],
+      arms: [shoulder(loot(3)), shoulder(loot(4)), loot(5)], legs: [leg(4), leg(5), leg(2)], shield: [SHIELDS[3], SHIELDS[4]],
+    },
+  };
+
+  const SLOTS = {};
+  for (const [s, [slot, makes]] of Object.entries(SORTS[name]).entries())
+    SLOTS[slot] = Object.fromEntries(makes.map((make, v) => ['abcdefghij'[v], J => {
+      seed = 977 * (s + 1) + 131 * v + name.length;
+      const c = realms[(v + s + name.length) % realms.length];
+      if (slot === 'arms') { make(J, c); if (J.side < 0) armRag(J); }
+      else if (slot === 'legs') make(J);
+      else make(c);
+    }]));
+  return { lib, SLOTS, head: HY, grip: S.grip };
 }

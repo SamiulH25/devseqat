@@ -160,6 +160,10 @@ public sealed partial class MeshKit3D
         ["salt_wreck"] = new(OpenHelms: "*"),
         ["salt_net"] = new(OpenHelms: "*", Lance: 0.75f),
         ["salt_tide"] = new(OpenHelms: "*", Lance: 0.45f, BackStandard: 1.1f),
+        // the outlaws: scavengers' rags, then loot, then spoils (the first helms of each are bare heads)
+        ["bandit_rags"] = new(OpenHelms: "cdefg", BareHeads: "ab"),
+        ["bandit_loot"] = new(OpenHelms: "bcdefg", BareHeads: "a"),
+        ["bandit_spoils"] = new(OpenHelms: "abc", Lance: 0.45f),
         ["tarn_novice"] = new(OpenHelms: "*"),
         ["tarn_pike"] = new(OpenHelms: "*"),
         ["tarn_pikewarden"] = new(OpenHelms: "*"),
@@ -274,7 +278,7 @@ public sealed partial class MeshKit3D
             // The mail pattern only takes to the mail slot, so plate and cloth keep their own surfaces.
             lm.ChestPat = lm.ShldPat = lm.SkirtPat = lm.LimbPat = lm.LegPat = PatMail;
             lm.BeltVarGroup = lm.ShldVarGroup = 0;
-            lm.LanceBanner = traits.Lance;
+            lm.LanceBanner = look.Weapon.Contains("lance") ? traits.Lance : 0; // one kit may dress riders and foot alike
             lm.LanceTop = traits.LanceTop;
             lm.BackStandard = traits.BackStandard;
             if (traits.BackShield) lm.BackShield = lm.HasShield = true;

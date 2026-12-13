@@ -280,6 +280,7 @@ sealed partial class MeshKit3D
         kit.ReadExtra(path, "tarn.bin", buildLods: false);
         kit.ReadExtra(path, "crag.bin", buildLods: false);
         kit.ReadExtra(path, "salt.bin", buildLods: false);
+            kit.ReadExtra(path, "bandit.bin", buildLods: false);
         kit.ReadExtra(path, "mage.bin", buildLods: false);
         kit.ReadExtra(path, "order.bin", buildLods: false);
         kit.FarKitLevels();

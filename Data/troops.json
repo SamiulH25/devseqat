@@ -4712,6 +4712,7 @@
       "cost": 11,
       "upgradeXp": 60,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["club+none", "knife+none", "spear+plank", "falchion+plank"],
         "head": "sack_hood",
         "body": "patched_leather",
@@ -4734,6 +4735,7 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["spear+plank", "club+plank", "falchion+plank", "billhook"],
         "head": "sack_hood",
         "body": "patched_leather",
@@ -4756,6 +4758,7 @@
       "cost": 45,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["axe+round", "billhook", "daneaxe", "sword+plank", "mace+cracked_kite"],
         "head": "dented_pot",
         "body": "rusty_mail",
@@ -4778,6 +4781,7 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["sling", "longbow", "javelin"],
         "head": "sack_hood",
         "body": "patched_leather",
@@ -4800,6 +4804,7 @@
       "cost": 52,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["bow", "crossbow"],
         "head": "sack_hood",
         "body": "patched_leather",
@@ -4822,6 +4827,7 @@
       "cost": 25,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["axe+plank", "knife"],
         "head": "sea_cap",
         "body": "sailor_vest",
@@ -4844,6 +4850,7 @@
       "cost": 46,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["boarding_axe+round", "falchion+round"],
         "head": "turban",
         "body": "patched_gambeson",
@@ -4866,6 +4873,7 @@
       "cost": 70,
       "upgradeXp": 230,
       "look": {
+        "kit": "bandit_spoils",
         "arsenal": ["boarding_axe+round", "halberd", "falchion+round"],
         "head": "turban",
         "body": "mail",
@@ -6497,6 +6505,7 @@
       "cost": 62,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["javelin"],
         "head": "nasal",
         "body": "rusty_mail",
@@ -6520,6 +6529,7 @@
       "cost": 78,
       "upgradeXp": 230,
       "look": {
+        "kit": "bandit_spoils",
         "arsenal": ["halberd", "poleaxe", "sword+heater"],
         "head": "bascinet",
         "body": "coatofplates",
@@ -6542,6 +6552,7 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["spear+plank", "pike", "axe+plank"],
         "head": "cap",
         "body": "patched_leather",
@@ -6564,6 +6575,7 @@
       "cost": 46,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["billhook", "halberd", "sword+rotella"],
         "head": "cabasset",
         "body": "torn_tabard",
@@ -6585,6 +6597,7 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["sword+buckler", "falchion+buckler", "club+none"],
         "head": "cap",
         "body": "patched_leather",
@@ -6606,6 +6619,7 @@
       "cost": 46,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["sword+buckler", "falchion+buckler"],
         "head": "cabasset",
         "body": "torn_tabard",
@@ -6627,6 +6641,7 @@
       "cost": 78,
       "upgradeXp": 230,
       "look": {
+        "kit": "bandit_spoils",
         "arsenal": ["sword+buckler", "longsword"],
         "head": "morion",
         "body": "coatofplates",
@@ -6649,6 +6664,7 @@
       "cost": 24,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["spear+plank", "axe_bearded+plank", "daneaxe"],
         "head": "furcap",
         "body": "fur",
@@ -6671,6 +6687,7 @@
       "cost": 46,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["daneaxe", "spear+round", "axe+round"],
         "head": "half_visor",
         "body": "gambeson_fur",
@@ -6693,6 +6710,7 @@
       "cost": 78,
       "upgradeXp": 230,
       "look": {
+        "kit": "bandit_spoils",
         "arsenal": ["daneaxe_bearded", "axe_bearded+round"],
         "head": "spangen_spectacle",
         "body": "mail_fur",
@@ -6714,6 +6732,7 @@
       "cost": 38,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["scimitar", "lance"],
         "head": "litham",
         "body": "burnous",
@@ -6736,6 +6755,7 @@
       "cost": 64,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["scimitar+kalkan", "lance"],
         "head": "turban",
         "body": "jubbah",
@@ -6759,6 +6779,7 @@
       "cost": 106,
       "upgradeXp": 230,
       "look": {
+        "kit": "bandit_spoils",
         "arsenal": ["scimitar+kalkan", "mace+kalkan"],
         "head": "spike_turban",
         "body": "kazaghand",
@@ -6782,6 +6803,7 @@
       "cost": 38,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["javelin"],
         "head": "furcap",
         "body": "deel",
@@ -6804,6 +6826,7 @@
       "cost": 142,
       "upgradeXp": 340,
       "look": {
+        "kit": "bandit_spoils",
         "arsenal": ["javelin"],
         "head": "steppe_plumed_helm",
         "body": "lacquered_lamellar",
@@ -6827,6 +6850,7 @@
       "cost": 38,
       "upgradeXp": 100,
       "look": {
+        "kit": "bandit_rags",
         "arsenal": ["javelin"],
         "head": "furcap",
         "body": "deel",
@@ -6850,6 +6874,7 @@
       "cost": 64,
       "upgradeXp": 160,
       "look": {
+        "kit": "bandit_loot",
         "arsenal": ["javelin"],
         "head": "steppe",
         "body": "deel_fur",

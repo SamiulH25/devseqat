@@ -792,6 +792,7 @@ One signature line a realm, the only line there to reach IV:
 | Qadir | Dune Thieves | Camel Raiders | Salt-Road Lancers |
 | Brinemere | Sea Rovers | Sea Corsairs | Dread Corsairs |
 
-Every man draws his look from the bandit gear pool and his weapon from his troop's `arsenal` (mockup:
-`tools/gltf/blockbench/preview_bandits.js`; arsenals are in `Data/troops.json`, the scavenger kit is not built). Lost with the cut: the harpoon (no troop throws
+Every man draws his look from his sort's gear pool (`bandit_rags` I-II, `bandit_loot` III, `bandit_spoils` IV:
+`tools/gltf/blockbench/gen_bandit_kit.js` through `export_bandit_kits.js`, written to `Data/meshes/bandit.bin`) and his
+weapon from his troop's `arsenal`. The knotted rag on his arm takes the band's colour. Lost with the cut: the harpoon (no troop throws
 it now) and the well-poisoners' javelin line.
