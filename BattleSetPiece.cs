@@ -58,6 +58,8 @@ public sealed class SetPieceAct
 {
     public string Spawn = "", Fire = "", Move = "", To = "";
     public float After;
+    /// A headline for the screen when this happens.
+    public string News = "";
 }
 
 public sealed class SetPieceUntil
@@ -74,6 +76,10 @@ public sealed class SetPieceChoice
 public sealed class SetPieceBeat
 {
     public string Task = "", Line = "", Mark = "";
+    /// What to do, with key names in braces ({move}, {block}, ...; BattleScreen.SetPiece.cs).
+    public string Tip = "";
+    /// A breather: the beat's raiders hold back this many seconds, or until you go to them.
+    public float Ready;
     public List<SetPieceAct> Do = new();
     public SetPieceUntil Until = new();
     public List<SetPieceChoice> Choose = new();
@@ -82,8 +88,14 @@ public sealed class SetPieceBeat
 /// Runs a set piece over a battle. Headless: the screen reads `Fires`, `Marks`, `Beat` and draws them.
 public sealed class SetPiece
 {
-    /// How near you must come to bring people out, or to choose a place.
-    public const float Reach = 6;
+    /// How near you must come to bring people out, or to choose a place; how near a waiting raider may let you come.
+    public const float Reach = 6, Provoke = 7;
+    /// Seconds left of the breather (0: they are coming).
+    public float Waiting => MathF.Max(0, goAt - B.Time);
+    float goAt;
+    readonly List<Squad> held = new();
+    /// Headlines not yet shown.
+    public readonly Queue<string> News = new();
     public readonly Battle B;
     public readonly SetPieceDef Def;
     public readonly string KinName, Relation;
@@ -170,6 +182,7 @@ public sealed class SetPiece
     {
         if (Over) return;
         Spare();
+        if (held.Count > 0 && (Waiting <= 0 || held.Any(s => s.Units.Any(u => u.Active && Vector2.Distance(u.Pos, B.Player.Pos) < Provoke)))) Loose();
         foreach (var due in later.Where(l => B.Time >= l.At).ToList()) { later.Remove(due); Do(due.Act); }
         Gather();
         var beat = Beat;
@@ -187,6 +200,15 @@ public sealed class SetPiece
         if (later.Any(l => l.Act.Spawn != "")) return;
         bool met = beat.Until.Joined.All(joined.Contains) && beat.Until.Beaten.All(Beaten) && beat.Until.Joined.Count + beat.Until.Beaten.Count > 0;
         if (met) Next();
+    }
+
+    /// The breather is over: they come.
+    void Loose()
+    {
+        goAt = 0;
+        foreach (var s in held) s.Order = Order.Charge;
+        held.Clear();
+        News.Enqueue("HERE THEY COME");
     }
 
     /// Your people keep their nerve, and the relative is never killed by the script's fight.
@@ -207,10 +229,11 @@ public sealed class SetPiece
         }
     }
 
-    void Queue(SetPieceAct a) { if (a.After > 0) later.Add((B.Time + a.After, a)); else Do(a); }
+    void Queue(SetPieceAct a) { if (a.After > 0) later.Add((B.Time + Waiting + a.After, a)); else Do(a); }
 
     void Do(SetPieceAct a)
     {
+        if (a.News != "") News.Enqueue(Fill(a.News));
         if (a.Spawn != "" && !squads.ContainsKey(a.Spawn))
         {
             var g = Def.Groups[a.Spawn];
@@ -219,7 +242,8 @@ public sealed class SetPiece
             var s = B.AddSquad(g.Team, Troops.Get(g.Troop), g.Men, at, Math.Min(5, g.Men), g.Team == 0 ? Toward : -Toward);
             B.SnapSquad(s);
             squads[a.Spawn] = s;
-            if (g.Team == 1) s.Order = Order.Charge;
+            if (g.Team == 1 && Waiting > 0) { s.Order = Order.Hold; held.Add(s); }
+            else if (g.Team == 1) s.Order = Order.Charge;
             else if (g.Joined) { joined.Add(a.Spawn); s.Order = Order.Follow; }
         }
         if (a.Fire != "") Fires.Add(Roof(a.Fire));
@@ -236,6 +260,7 @@ public sealed class SetPiece
         At++;
         BeatAt = B.Time;
         if (At >= Def.Beats.Count) { Won = true; return; }
+        goAt = Beat.Ready > 0 ? B.Time + Beat.Ready : 0;
         foreach (var a in Beat.Do) Queue(a);
     }
 }

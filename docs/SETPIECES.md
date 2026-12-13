@@ -15,6 +15,9 @@ Places are `[along, across]` the village in metres, `+along` being where the tro
 - `beats`, in order: `task`, `line` (said by the relative), `mark`, `do`, and either `until` (`joined`, `beaten` groups)
   or `choose` (marks; the first one reached sets its `flag` and runs its `do`).
 - `do`: `spawn` a group, `fire` the house nearest a spot, `move` a group `to` a spot; `after` delays it by seconds.
+- `ready`: a breather; the beat's raiders hold this many seconds, or until the captain goes to them.
+- `tip`: what to do, with `{move}`, `{attack}`, `{block}`, `{all}`, `{charge}`, `{hold}` shown as keys. A nearby foe or idle
+  companies override it. A `do` entry's `news` is a headline. Alerts and shouts are hidden.
 - `{name}` and `{relation}` are the relative's.
 
 ## Shots

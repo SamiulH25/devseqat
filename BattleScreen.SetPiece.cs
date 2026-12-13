@@ -30,6 +30,7 @@ partial class BattleScreen
         setPieceDone = done;
         setPieceAgain = () => BeginSetPiece(c, id, done);
         groups.Clear();
+        hud.Quiet = true;
         SetWorld(); // also clears the old fires
         heardBeat = -1; firesLit = 0; leaveHeld = setPieceOver = 0;
         replaySaved = true;
@@ -44,6 +45,7 @@ partial class BattleScreen
         if (setPiece is not { } f) return;
         if (!Overlay) f.Update();
         if (f.At != heardBeat) { heardBeat = f.At; if (f.At < f.Def.Beats.Count) host.Audio?.Play(Cue.Horn, f.At == 0 ? 0.4f : 0.8f); }
+        if (f.News.Count > 0) hud.Proclaim(f.News.Dequeue(), "", great: false, bad: true);
         while (firesLit < f.Fires.Count) { HouseFire(f.Fires[firesLit++]); host.Audio?.Play(Cue.Flame, 0.9f); }
         leaveHeld = !Overlay && kb.IsKeyDown(Keys.Back) ? leaveHeld + dt : 0;
         if (leaveHeld >= LeaveHold) { LeaveSetPiece(); return; }
@@ -94,7 +96,7 @@ partial class BattleScreen
     {
         var done = setPieceDone;
         setPiece = null; setPieceDone = setPieceAgain = null;
-        menuOpen = helpOpen = hudHidden = false;
+        menuOpen = helpOpen = hudHidden = hud.Quiet = false;
         done?.Invoke();
     }
 
@@ -119,7 +121,8 @@ partial class BattleScreen
             return;
         }
         var (got, of) = f.Progress;
-        Coach.Draw(ui, ui.W / 2, ui.U(command ? 72 : 52), new Coach.Lesson(f.Beat.Line, f.Fill(f.Beat.Task), f.At, f.Def.Beats.Count, got, of), kinFace, f.Fill("{name}"));
+        var card = Coach.Draw(ui, ui.W / 2, ui.U(command ? 72 : 52), new Coach.Lesson(f.Beat.Line, f.Fill(f.Beat.Task), f.At, f.Def.Beats.Count, got, of), kinFace, f.Fill("{name}"));
+        DrawTip(ui, f, card.Bottom + ui.U(14));
         foreach (var (at, label) in f.Marks)
         {
             Pointer(ui, at, 0.4f);
@@ -131,6 +134,30 @@ partial class BattleScreen
         {
             var p = GraphicsDevice.Viewport.Project(G(k.Pos, 2.5f), proj, view, Matrix.Identity);
             if (p.Z is > 0 and < 1) ui.TextC(f.Fill("{name}"), p.X, p.Y, Kit.Parchment, 1);
+        }
+    }
+
+    /// What to do now, keys and all: the fight at hand first, then the beat's own advice; and how long the breather lasts.
+    void DrawTip(Ui ui, SetPiece f, int y)
+    {
+        var p = battle.Player;
+        var foes = battle.Units.Where(u => u.Team == 1 && u.Active && !u.Routing).Select(u => u.Pos).ToList();
+        bool close = foes.Any(x => Vector2.Distance(x, p.Pos) < 5);
+        bool idle = f.Waiting <= 0 && battle.Commanded.Any(s => s.Alive > 1 && s.Order != Order.Charge && foes.Any(x => Vector2.Distance(x, s.Centroid()) < 18));
+        string tip = close ? "HOLD {block} TO BLOCK. {attack} TO STRIKE" : idle ? "SEND YOUR PEOPLE IN: {all} THEN {charge}" : f.Beat.Tip;
+        foreach (var (word, act) in new[] { ("{block}", Act.Block), ("{attack}", Act.Attack), ("{all}", Act.SelectAll), ("{charge}", Act.Charge), ("{hold}", Act.HoldPosition) })
+            tip = tip.Replace(word, $"[{ctl.First(act)}]");
+        tip = tip.Replace("{move}", $"[{ctl.First(Act.Forward)}][{ctl.First(Act.Left)}][{ctl.First(Act.Back)}][{ctl.First(Act.Right)}]");
+        if (tip != "") Strip(tip, y, Color.White);
+        if (f.Waiting > 0 && !close) Strip($"THEY CHARGE IN {MathF.Ceiling(f.Waiting):0}", y + ui.U(24), Kit.Gilt);
+
+        void Strip(string text, int at, Color c)
+        {
+            // Width as `Coach.Task` draws it: a key's cap is wider than its word.
+            int w = 0;
+            foreach (var (part, i) in text.Split('[', ']').Select((s, i) => (s, i))) w += i % 2 == 0 ? ui.TW(part, 1) : ui.TW(part, 1) + ui.U(13);
+            ui.Rect(new Rectangle((ui.W - w) / 2 - ui.U(10), at - ui.U(8), w + ui.U(20), ui.U(22)), Color.Black * 0.6f);
+            Coach.Task(ui, text, (ui.W - w) / 2, at, c);
         }
     }
 

@@ -11,10 +11,13 @@ partial class Hud
     public Alert? AlertAt(Point p) => (Command || FieldCommand) ? alertRows.FirstOrDefault(a => a.R.Contains(p)).A : null;
 
     /// Top-right morale & state event pills (Pillar 1 P1.2): dark-iron pill with role icon + single crisp state word, max 6 stacked, ~5s fade.
+    /// A set piece says what matters itself: no alert pills, spoken lines or shouts over the field.
+    public bool Quiet;
+
     void AlertStrip(int most = 6)
     {
         alertRows.Clear();
-        if (ShowResult || Deploying) return;
+        if (ShowResult || Deploying || Quiet) return;
         int pillW = U(166), pillH = U(20), gap = U(3);
         int x = Command ? minimap.X - pillW - U(10) : W - pillW - U(12);
         int y = Command ? U(12) : U(32);

@@ -5,6 +5,17 @@ namespace Ironfield;
 /// Set pieces (docs/SETPIECES.md): the data holds together and a captain who does what is asked wins the village fight.
 public static partial class SelfTest
 {
+    static void SetPieceBreather()
+    {
+        var def = SetPieceDef.Load("village");
+        var b = Battle.Empty(def.Seed, SetPiece.Prepare(def, new BattleOptions()));
+        var f = new SetPiece(b, def, "Adela", "sister");
+        foreach (var id in def.Beats[0].Until.Joined) { b.Player.Pos = f.Group(id)!.Anchor; f.Update(); }
+        Check(f.At == 1 && f.Waiting > 5 && f.Group("raiders")!.Order == Order.Hold, "the raiders hold back while you get ready");
+        for (int i = 0; i < 60 * 13 && f.Waiting > 0; i++) { b.Update(1 / 60f); f.Update(); }
+        Check(f.Group("raiders")!.Order == Order.Charge, "then they come");
+    }
+
     static void SetPieceVillage()
     {
         var def = SetPieceDef.Load("village");
@@ -32,6 +43,7 @@ public static partial class SelfTest
                 if (!seen.Contains(f.At)) seen.Add(f.At);
             }
             Check(f.Won, $"the village holds ({choose}: beat {f.At}, {b.Time:0} s, {b.Units.Count(u => u.Team == 1 && u.Active)} raiders left)");
+            Check(f.News.Count >= 2, "what happens is announced");
             Check(f.Fires.All(x => b.Terrain.Foliage.Any(h => h.Kind == FoliageKind.House && h.Pos == x)), "every fire takes a roof");
             Check(seen.Count == def.Beats.Count + 1 && f.Flags.Contains(choose) && f.Fires.Count >= 1, $"every beat is played and the choice kept ({choose})");
             Console.WriteLine($"village ({choose}): {b.Time:0} s, {f.Fallen} neighbours fell");

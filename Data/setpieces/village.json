@@ -23,28 +23,35 @@
   "beats": [
     {
       "task": "BRING THE NEIGHBOURS OUT",
+      "tip": "{move} WALK INTO EACH GOLD RING",
       "line": "That's the bell. Raiders on the east road. Get the neighbours out of their houses, I'm right behind you.",
       "do": [ { "spawn": "kin" }, { "spawn": "west" }, { "spawn": "north" }, { "spawn": "south" } ],
       "until": { "joined": ["west", "north", "south"] }
     },
     {
       "task": "HOLD THE LANE",
+      "ready": 12,
+      "tip": "STAND IN THE RING. LOOK AHEAD, HOLD {hold}, LET GO",
       "line": "They've set the barn alight. Hold the lane so the families can get away.",
       "mark": "lane",
-      "do": [ { "fire": "barn" }, { "spawn": "raiders" }, { "spawn": "more", "after": 18 } ],
+      "do": [ { "fire": "barn", "news": "THE BARN IS BURNING" }, { "spawn": "raiders" }, { "spawn": "more", "after": 14, "news": "MORE RAIDERS" } ],
       "until": { "beaten": ["raiders", "more"] }
     },
     {
       "task": "THE GRAIN, OR YOUR {relation}",
+      "ready": 8,
+      "tip": "YOU CAN ONLY REACH ONE. {move} WALK TO IT",
       "line": "I'm cut off by the mill! They're at the grain too. I can hold here, but not for long.",
-      "do": [ { "move": "kin", "to": "cutoff" }, { "spawn": "hunters" }, { "fire": "cutoff", "after": 25 } ],
+      "do": [ { "move": "kin", "to": "cutoff", "news": "{name} IS CUT OFF" }, { "spawn": "hunters" }, { "fire": "cutoff", "after": 25 } ],
       "choose": [
         { "mark": "grain", "label": "SAVE THE GRAIN", "flag": "grain", "do": [] },
-        { "mark": "cutoff", "label": "REACH {name}", "flag": "kin", "do": [ { "fire": "grain" } ] }
+        { "mark": "cutoff", "label": "REACH {name}", "flag": "kin", "do": [ { "fire": "grain", "news": "THE GRAIN IS BURNING" } ] }
       ]
     },
     {
       "task": "CUT DOWN THEIR CHIEF",
+      "ready": 8,
+      "tip": "{all} PICK EVERYONE, THEN {charge} TO ATTACK",
       "line": "There's their chief, by the mill. Finish this and they won't come back.",
       "do": [ { "spawn": "guard" }, { "spawn": "chief" } ],
       "until": { "beaten": ["chief", "guard", "hunters"] }
