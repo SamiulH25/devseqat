@@ -134,7 +134,7 @@ public static class Origins
         ["fief"] = v => $"YOUR FIEFS PAY {Pc(v)} MORE",
         ["recruits"] = _ => "MORE VILLAGERS WILL FOLLOW YOU",
         ["men_limit"] = v => $"LEAD {v:0} MORE MEN",
-        ["noble"] = _ => "ESQUIRES JOIN YOU AT LESS RENOWN",
+        ["noble"] = _ => "ELITES JOIN YOU AT LESS RENOWN",
         ["regard"] = v => v > 0 ? $"EVERY LORD THINKS BETTER OF YOU (+{v:0})" : $"BUT EVERY LORD TRUSTS YOU LESS ({v:0})",
         ["kin_regard"] = v => $"HOMELAND LORDS FAVOUR YOU MORE (+{v:0})",
         ["homeless"] = _ => "BUT NO FAVOUR IN YOUR HOMELAND",

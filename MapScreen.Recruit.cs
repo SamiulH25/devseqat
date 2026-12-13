@@ -182,7 +182,7 @@ sealed partial class MapScreen
             s.ThreatUntil > C.S.Hours ? "VILLAGE THREATENED: NO RECRUITS" : null, n => C.RecruitLevies(s, n), $"levy{s.Id}");
     }
 
-    /// Esquires tab (docs/pre-demo/NOBILITY.md N2): a castle's house sends noble recruits, on foot and mounted, with its own captains.
+    /// Elites tab (tab id ESQUIRES; docs/pre-demo/NOBILITY.md N2): a castle's house sends noble recruits, on foot and mounted, with its own captains.
     void NoblesTab(Settlement s, Rectangle body)
     {
         int bw = (body.Width - ui.U(8)) / 2;
@@ -195,7 +195,7 @@ sealed partial class MapScreen
         var recruit = Troops.Get(Campaign.NobleTroop(s.Culture, horse));
         string line = Weapons.Of(recruit.Look.Weapon).Has("powder") ? "POWDER CADET TO PROVOST TO PROOFMASTER" : "ONLY THE NOBLE LINES: KNIGHTS AND ORDERS";
         int top = allRide ? 0 : ui.U(32);
-        TroopOffer(s, new Rectangle(body.X, body.Y + top, body.Width, body.Height - top), recruit, Style.PaletteOf(s.Faction), "NOBLE",
+        TroopOffer(s, new Rectangle(body.X, body.Y + top, body.Width, body.Height - top), recruit, Style.PaletteOf(s.Faction), "ELITE",
             s.Nobles, n => C.NobleCost(s, horse, n), new[] { line, "NO DRILL MAKES COMMON MEN NOBLE" },
             C.CannotRecruitNobles(s), n => C.RecruitNobles(s, horse, n), $"noble{s.Id}{horse}");
     }

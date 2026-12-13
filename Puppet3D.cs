@@ -736,7 +736,7 @@ sealed partial class Puppet3D
                 {
                     // Grounded athletic stance (contrapposto idle, combat lunge, or shield brace) solved via LegIK so feet stay flat!
                     // The blow is a step: the front foot draws in as he winds up, drives out past his guard, and comes home.
-                    float restZ = MathHelper.Lerp(side < 0 ? 0.075f : -0.065f, side < 0 ? 0.23f : -0.20f, p.Guard);
+                    float restZ = MathHelper.Lerp(side < 0 ? 0.075f : -0.065f, side < 0 ? 0.23f : -0.20f, p.Guard) * (1f - 0.7f * p.Ease);
                     float coilZ = side < 0 ? 0.11f : -0.20f, stepZ = side < 0 ? 0.43f : -0.22f;
                     float lungeZ = bracedSpear
                         ? (side < 0 ? 0.26f : -0.24f)
@@ -1210,6 +1210,8 @@ sealed partial class Puppet3D
                     : TorsoPoint(Vector3.Lerp(new Vector3(-0.24f - stagger * 0.10f, 1.07f + p.OffA * 0.002f + MathF.Abs(shieldStrideBob) * 0.35f, 0.19f - shieldStrideBob - hitRecoil * 0.08f),
                         new Vector3(-0.12f, 1.17f, 0.33f - hitRecoil * 0.08f), p.Guard)))
                 : ArmEnd(-1, p.OffA + stagger * 22f, -twist - stagger * 18f, p.OffReach);
+            if (!shieldArm && p.Ease > 0) // at ease the free arm simply hangs, a little clear of the hip
+                offHand = Vector3.Lerp(offHand, Shoulder(-1) + RotY(new Vector3(-0.045f, -0.57f, 0.04f), twist), p.Ease);
             if (playerSalute && PlayerSalute == SaluteKind.HoldRaise)
                 offHand = Vector3.Lerp(offHand, TorsoPoint(new Vector3(-0.22f, 1.44f, 0.32f)), saluteK);
             if (shieldArm && p.Cover > 0) offHand = Vector3.Lerp(offHand, TorsoPoint(new Vector3(-0.07f, 1.47f - hitRecoil * 0.05f, 0.34f)), p.Cover);
@@ -1234,7 +1236,9 @@ sealed partial class Puppet3D
             ? RotY(new Vector3(-0.68f, -0.42f, -0.45f), twist * 0.65f)
             : shieldArm && p.ShieldUp
                 ? new Vector3(-0.75f, -0.55f, -0.35f)
-                : null;
+                : !shieldArm && p.Ease > 0.5f
+                    ? RotY(new Vector3(-0.15f, -0.2f, -1f), twist) // the elbow back, never out like a wrestler's
+                    : null;
         Vector3 offWrist = p.TwoHand && p.Armed ? wDir : shieldArm ? RotY(new Vector3(-0.65f, 0f, 0.76f), twist) : Vector3.UnitZ;
         var (offEl, actualOffHand) = DrawArm(-1, offHand, offPole, offWrist);
         offHand = actualOffHand;

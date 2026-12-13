@@ -10,7 +10,7 @@ partial class MapScreen
     /// How each tab shows on the rail: its picture and its word.
     static readonly Dictionary<string, (string Icon, string Label)> TabLook = new()
     {
-        ["TRAIN"] = ("up", "TRAIN"), ["RECRUIT"] = ("helm", "RECRUIT"), ["MERCENARIES"] = ("coin", "FOR HIRE"), ["ESQUIRES"] = ("horse", "ESQUIRES"),
+        ["TRAIN"] = ("up", "TRAIN"), ["RECRUIT"] = ("helm", "RECRUIT"), ["MERCENARIES"] = ("coin", "FOR HIRE"), ["ESQUIRES"] = ("horse", "ELITES"),
         ["BEAST"] = ("fire", "BEAST"),
         ["TAVERN"] = ("mug", "TAVERN"), ["HALL"] = ("crown", "HALL"), ["MARKET"] = ("scales", "MARKET"), ["ARMOURER"] = ("anvil", "ARMOURER"),
         ["WORKSHOP"] = ("hammer", "WORKSHOP"), ["FOOD"] = ("bread", "FOOD"), ["REST"] = ("bed", "REST"), ["FORAGE"] = ("wheat", "FORAGE"),

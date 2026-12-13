@@ -2277,7 +2277,7 @@ public static partial class SelfTest
         c.S.Gold = 5000; c.Captain.Renown = 160; c.Captain.Contract = castle.Faction;
         Check(c.RecruitNobles(town, false, 3) is string s1 && s1.Contains("CASTLES"), "towns raise no esquires: " + c.RecruitNobles(town, false, 3));
         castle.Nobles = 0;
-        Check(c.RecruitNobles(castle, false, 3) is string s2 && s2.Contains("NO ESQUIRES"), "an empty pool sends none");
+        Check(c.RecruitNobles(castle, false, 3) is string s2 && s2.Contains("NO ELITES"), "an empty pool sends none");
         c.Player.Cooldown = 1e6f;
         for (int h = 0; h < 40 * 24; h++) { c.Tick(1); c.Encounter = null; c.Arrived = null; c.Report = null; c.Beat = null; if (c.S.Event != null) c.Choose(c.EventOf0()); }
         Check(castle.Nobles > 0 && castle.Nobles <= c.NobleCap(castle), $"the pool refills to its cap ({castle.Nobles})");

@@ -30,12 +30,12 @@ public partial class Campaign
     /// Why this castle will not send esquires with you now; null if it will.
     public string? CannotRecruitNobles(Settlement s)
     {
-        if (s.Kind != SettlementKind.Castle) return "ONLY CASTLES RAISE ESQUIRES";
+        if (s.Kind != SettlementKind.Castle) return "ONLY CASTLES RAISE ELITES";
         bool ours = s.Owner == Player.Id || Captain.Contract >= 0 && s.Faction == Captain.Contract;
-        if (!ours) return "THE HOUSE SENDS ESQUIRES ONLY WITH ITS OWN CAPTAINS";
+        if (!ours) return "FOR THE HOUSE'S OWN CAPTAINS";
         float need = MathF.Max(40, B.NobleRenown - Gift("noble"));
-        if (Captain.Renown < need) return $"NEEDS {need:0} RENOWN (YOU HAVE {Captain.Renown:0})";
-        if (s.Nobles <= 0) return "NO ESQUIRES READY";
+        if (Captain.Renown < need) return $"NEEDS {need:0} RENOWN";
+        if (s.Nobles <= 0) return "NO ELITES READY";
         return null;
     }
 

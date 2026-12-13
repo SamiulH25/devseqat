@@ -11,6 +11,8 @@ sealed partial class Puppet
     internal record struct Pose(float Leg, float ArmA, float WeapB, float Yaw, float OffA, bool ShieldUp, bool Aim,
         float LeanX = 0, float LeanZ = 0, float Bob = 0, float Draw = 0, bool Armed = true)
     {
+        /// How far he stands at ease (0 on guard, 1 no foe near): the free arm hangs and the feet come level.
+        public float Ease { get; init; }
         /// The off hand holds the weapon too, below the weapon hand.
         public bool TwoHand { get; init; }
         /// A crossbowman spanning: how far up the stock his hands have hauled the string (0..1), else -1.
@@ -120,7 +122,7 @@ sealed partial class Puppet
     {
         Grip.Pole => (new(22, 87, 6, 0.80f), false),   // stood upright at his side, in one hand
         Grip.Two => (new(58, 128, 8, 0.46f), false),   // laid back over the right shoulder
-        _ => (new(10, -48, 16, 0.94f), false),         // hanging by the thigh, point down and forward
+        _ => (new(34, 128, 0, 0.62f), false),           // rested on the right shoulder
     };
 
     /// 0 at guard (a foe within 12 m), 1 carrying (none within 16 m).
@@ -255,7 +257,7 @@ sealed partial class Puppet
             bool aim = u.IsPlayer
                 ? (u.Charging || u.Action == UnitAction.Recover || (horseBow && Nocking(u)))
                 : u.Action == UnitAction.Recover || (u.Ammo > 0 && (horseBow ? u.Pull > 0 || (Nocking(u) && u.EnemyDist < t.Range) : u.EnemyDist < t.Range && !moving));
-            if (!aim) return Life(u, new Pose(leg, 15 + swing - leg * 0.3f, 0, 0, 10 - swing + leg * 0.3f, false, false, leanX, leanZ, bob), now, phase, moving);
+            if (!aim) return Life(u, new Pose(leg, 15 + swing - leg * 0.3f, 0, 0, 10 - swing + leg * 0.3f, false, false, leanX, leanZ, bob) { Ease = moving ? 0 : Carrying(u) }, now, phase, moving);
             if (u.Mounted) leanZ -= 9 * MathF.Max(0, -MathF.Cos(MathHelper.WrapAngle(u.ViewFacing - u.ViewHeading))); // shooting back over the horse's tail, he sits back
             bool kneel = FrontOfShooters(u, moving);
             if (u.Action == UnitAction.Recover) return new Pose(leg, 100, 0, 0, 92, false, true, leanX, leanZ - 2, bob, 0) { Kneel = kneel }; // the release: the hand flies back
@@ -438,7 +440,7 @@ sealed partial class Puppet
         crouch = MathF.Max(crouch, 0.2f * set01);
         leanZ += 6 * set01;
         return Life(u, new Pose(leg, arm.Alpha, arm.Pitch, arm.Yaw, shield ? 85 : 15 + leg * 0.4f - swing * 0.6f, shield, false, leanX, leanZ, bob)
-        { TwoHand = two && u.Action != UnitAction.Stagger && (holdTwo || slack < 0.5f), Crouch = crouch, Reach = arm.Reach, Knees = knees, Guard = set01, Cover = cover }, now, phase, moving);
+        { Ease = moving ? 0 : Carrying(u), TwoHand = two && u.Action != UnitAction.Stagger && (holdTwo || slack < 0.5f), Crouch = crouch, Reach = arm.Reach, Knees = knees, Guard = set01, Cover = cover }, now, phase, moving);
     }
 
     /// The way of a blow from the top of the windup to its mark: a curve, not a straight line between them. A cut swings out wide
