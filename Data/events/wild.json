@@ -1,50 +1,369 @@
 {
-  // The Unkept (docs/LORE.md 5): the country going wild, and the people who live on its edge.
   "events": [
     {
-      "id": "kob_tracks", "moments": ["road"], "when": ["land:Hills", "!in"], "cooldown": 40, "scene": "hills",
+      "id": "kob_tracks",
+      "moments": [
+        "road"
+      ],
+      "when": [
+        "land:Hills",
+        "!in"
+      ],
+      "cooldown": 40,
+      "scene": "hills",
       "title": "Kob Tracks",
-      "text": "There are small bare footprints all over the mud of the track, and too many of them. The scouts found a cave mouth with bones outside it.",
+      "text": {
+        "brevon": "Little bare prints all over, sir. Too many. There's a cave mouth with bones outside.",
+        "vespra": "Captain, numerous kob tracks lead to a cave. There are remains at the entrance.",
+        "skar": "Kob. Lots. Cave. Bones out front.",
+        "qadir": "Captain, many small feet have passed, and they lead to a cave strewn with bones.",
+        "naryn": "Kob sign everywhere, Captain. Hole with bones at it.",
+        "brinemere": "Captain, kob. Lots of kob. Cave with their leftovers outside.",
+        "tarn": "Captain, the foul things have a den here. There are bones at its mouth."
+      },
       "choices": [
-        { "label": "Smoke the cave out", "check": { "skill": "Tactics", "against": 35 }, "hint": "Kob warrens have more than one way out.",
-          "pass": { "text": "They come boiling out of the smoke into your spears. It is over quickly.", "do": ["renown:3", "xp:3"] },
-          "fail": { "text": "They come out behind you instead, from a hole nobody saw, and get among the baggage before you drive them off.", "do": ["food:-3", "sick:2"] } },
-        { "label": "Go round, quietly", "outcome": { "text": "You give the hills a wide berth.", "do": [] } }
-      ]
+        {
+          "label": "Smoke them out",
+          "check": {
+            "skill": "Tactics",
+            "against": 35
+          },
+          "hint": "Kob warrens have more than one way out.",
+          "pass": {
+            "text": {
+              "brevon": "Came boiling out onto the spears, sir. Over quickly.",
+              "vespra": "They emerged directly into our line, Captain.",
+              "skar": "Done. Quick.",
+              "qadir": "They came to us, and it was soon finished.",
+              "naryn": "Ran right onto us. Done.",
+              "brinemere": "Straight out, straight down. Tidy.",
+              "tarn": "It is done. They are no more."
+            },
+            "do": [
+              "renown:3",
+              "xp:3"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "Back hole, sir! They're in the baggage!",
+              "vespra": "Captain, a second exit! They are among the wagons!",
+              "skar": "Behind us! Baggage!",
+              "qadir": "Captain, they came from behind, from another hole!",
+              "naryn": "Other hole! They're at the packs!",
+              "brinemere": "The back door! They're in our goods!",
+              "tarn": "God help us, they are behind us!"
+            },
+            "do": [
+              "food:-3",
+              "sick:2"
+            ]
+          },
+          "say": {
+            "brevon": "Pile brush at the mouth and light it.",
+            "vespra": "Smoke out the cave.",
+            "skar": "Smoke them.",
+            "qadir": "Fill their hole with smoke, and stand ready.",
+            "naryn": "Fire at the door. Spears up.",
+            "brinemere": "Cheap brush, cheap fire. Smoke 'em.",
+            "tarn": "Smoke the den, and God guide our spears."
+          }
+        },
+        {
+          "label": "Go round",
+          "outcome": {
+            "text": {
+              "brevon": "Wide as you like, sir.",
+              "vespra": "Very prudent, Captain.",
+              "skar": "Fine.",
+              "qadir": "As you say.",
+              "naryn": "Quiet hooves.",
+              "brinemere": "Free route. Lovely.",
+              "tarn": "As you say."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Leave them be. We'll go wide.",
+            "vespra": "We shall take another route.",
+            "skar": "Go round.",
+            "qadir": "Let us pass far off.",
+            "naryn": "Wide of it. Quiet.",
+            "brinemere": "No pay in kob. Round.",
+            "tarn": "We go round, and quietly."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your scout"
     },
     {
-      "id": "weaver_road", "moments": ["road"], "when": ["land:Forest", "!in"], "cooldown": 60, "scene": "forest",
+      "id": "weaver_road",
+      "moments": [
+        "road"
+      ],
+      "when": [
+        "land:Forest",
+        "!in"
+      ],
+      "cooldown": 60,
+      "scene": "forest",
       "title": "The Webbed Road",
-      "text": "The logging road ahead is strung with webs from tree to tree, grey and thick as sailcloth. Something has been wrapped up in them, and it is about the size of a man.",
+      "text": {
+        "brevon": "Road's strung with web, sir, thick as sailcloth. Something's wrapped up in it. Man-sized.",
+        "vespra": "Captain, the road is obstructed by webbing. It contains a bundle of human proportions.",
+        "skar": "Webs. Across the road. Something wrapped. Man-sized.",
+        "qadir": "Captain, great webs hang across the road, and something is bound in them, as large as a man.",
+        "naryn": "Web all over the trail, Captain. There's a man-shaped lump in it.",
+        "brinemere": "Captain, webs. And a parcel about the size of a man. I didn't order it.",
+        "tarn": "Captain, weaver webs, and one of God's creatures may be bound within."
+      },
       "choices": [
-        { "label": "Burn it all and go through", "outcome": { "text": "The webs burn fast and stink. Something big moves off into the trees.", "do": ["food:-1", "dread:2"] } },
-        { "label": "Cut the bundle down first", "check": { "skill": "Arms", "against": 35 }, "hint": "Weavers come back to check on their larder.",
-          "pass": { "text": "A woodcutter, half-dead and grateful. He knows these woods, and he joins you.", "do": ["man", "renown:2"] },
-          "fail": { "text": "It comes back while you are still cutting. You get away, but not everyone gets away clean.", "do": ["sick:3", "dread:2"] } }
-      ]
+        {
+          "label": "Burn it all",
+          "outcome": {
+            "text": {
+              "brevon": "Went up fast, sir. Something big ran off into the trees.",
+              "vespra": "The webs are consumed. A large creature withdrew.",
+              "skar": "Gone. Something big left.",
+              "qadir": "It burned quickly, and something great fled into the trees.",
+              "naryn": "Whoosh. Big thing bolted.",
+              "brinemere": "Burned nicely. Something left without saying goodbye.",
+              "tarn": "It is burned. The beast has fled."
+            },
+            "do": [
+              "food:-1",
+              "dread:2"
+            ]
+          },
+          "say": {
+            "brevon": "Burn the lot and march through.",
+            "vespra": "Set fire to the obstruction.",
+            "skar": "Burn it.",
+            "qadir": "Let fire clear the road.",
+            "naryn": "Torch it. Ride through.",
+            "brinemere": "Burn it. Oil's cheap.",
+            "tarn": "Burn it clean."
+          }
+        },
+        {
+          "label": "Cut the bundle down",
+          "check": {
+            "skill": "Arms",
+            "against": 35
+          },
+          "hint": "Weavers come back to check their larder.",
+          "pass": {
+            "text": {
+              "brevon": "A woodcutter, sir, half dead. Knows these woods. He's coming with us.",
+              "vespra": "It is a woodcutter, alive. He offers his service.",
+              "skar": "Woodcutter. Alive. He's joining.",
+              "qadir": "A woodcutter, Captain, and grateful. He would come with us.",
+              "naryn": "Woodcutter! Says he'll ride with us.",
+              "brinemere": "A woodcutter. Grateful. Works for soup.",
+              "tarn": "A man, alive, God be thanked. He would follow us."
+            },
+            "do": [
+              "man",
+              "renown:2"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "It came back! Get them out, get them out!",
+              "vespra": "Captain, the creature has returned! Withdraw!",
+              "skar": "It's back! Move!",
+              "qadir": "It returns! Away, all of you!",
+              "naryn": "Spider's back! Ride!",
+              "brinemere": "It wants its parcel! Run!",
+              "tarn": "It is upon us! God save us!"
+            },
+            "do": [
+              "sick:3",
+              "dread:2"
+            ]
+          },
+          "say": {
+            "brevon": "Cut him down first. Quickly.",
+            "vespra": "Retrieve the bundle before anything else.",
+            "skar": "Cut it down.",
+            "qadir": "We will free whoever that is.",
+            "naryn": "Cut 'em loose. Fast.",
+            "brinemere": "Could be worth something. Cut.",
+            "tarn": "Cut them free, in God's name."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your scout"
     },
     {
-      "id": "grim_wolves", "moments": ["camp"], "when": ["season:winter", "!in"], "cooldown": 45, "scene": "forest",
+      "id": "grim_wolves",
+      "moments": [
+        "camp"
+      ],
+      "when": [
+        "season:winter",
+        "!in"
+      ],
+      "cooldown": 45,
+      "scene": "forest",
       "title": "Wolves Round the Camp",
-      "text": "Grim-wolves have been circling the camp since dusk. Every so often a pair of eyes catches the firelight and moves on. The horses will not settle.",
+      "text": {
+        "brevon": "Grim-wolves, sir. Been circling since dusk. Horses won't settle.",
+        "vespra": "Captain, grim-wolves have surrounded the camp since nightfall.",
+        "skar": "Grim-wolves. Circling. Since dusk.",
+        "qadir": "Captain, the grim-wolves circle us, and the horses know it.",
+        "naryn": "Grim-wolves, Captain. Herd's half mad.",
+        "brinemere": "Captain, wolves, the big kind. They're window shopping.",
+        "tarn": "Captain, grim-wolves ring us. The horses are afraid."
+      },
       "choices": [
-        { "label": "Build up the fires and wait for dawn", "outcome": { "text": "They are gone at first light. Nobody slept.", "do": ["buff:footsore:2"] } },
-        { "label": "Hunt them", "check": { "skill": "Bowcraft", "against": 35 }, "hint": "A grim-wolf is bigger than a pony, and they hunt as a pack.",
-          "pass": { "text": "Three pelts by morning, and a story the men will tell for years.", "do": ["renown:3", "cohesion:2"] },
-          "fail": { "text": "They take a horse and a man's arm before they break off.", "do": ["horses:-1", "sick:2"] } }
-      ]
+        {
+          "label": "Build up the fires",
+          "outcome": {
+            "text": {
+              "brevon": "Gone at first light, sir. Nobody slept.",
+              "vespra": "They withdrew at dawn. No one rested.",
+              "skar": "Gone. No sleep.",
+              "qadir": "They left with the morning. We are all weary.",
+              "naryn": "Gone with the sun. Nobody shut an eye.",
+              "brinemere": "Gone. We paid in sleep.",
+              "tarn": "Dawn came. God be thanked."
+            },
+            "do": [
+              "buff:footsore:2"
+            ]
+          },
+          "say": {
+            "brevon": "Feed the fires. We wait for light.",
+            "vespra": "Increase the fires and keep watch.",
+            "skar": "Fires up. Wait.",
+            "qadir": "Let us make the fires great, and wait for dawn.",
+            "naryn": "Big fires. Hold the horses.",
+            "brinemere": "Wood's cheaper than horses. Burn it.",
+            "tarn": "Build the fires, and pray for dawn."
+          }
+        },
+        {
+          "label": "Hunt them",
+          "check": {
+            "skill": "Bowcraft",
+            "against": 35
+          },
+          "hint": "Grim-wolves are bigger than ponies, and hunt in packs.",
+          "pass": {
+            "text": {
+              "brevon": "Three pelts by morning, sir! They'll be telling this for years.",
+              "vespra": "Three taken, Captain. A notable night.",
+              "skar": "Three. Good night's work.",
+              "qadir": "Three pelts, Captain. It will be long remembered.",
+              "naryn": "Three skins! That's a tale.",
+              "brinemere": "Three pelts! Ka-ching.",
+              "tarn": "Three slain. God be praised."
+            },
+            "do": [
+              "renown:3",
+              "cohesion:2"
+            ]
+          },
+          "fail": {
+            "text": {
+              "brevon": "They took a horse, sir, and a lad's arm before they ran.",
+              "vespra": "Captain, we lost a horse, and one man lost an arm.",
+              "skar": "Lost a horse. A man's arm.",
+              "qadir": "Captain, a horse is taken and a man has lost his arm.",
+              "naryn": "Horse gone. Lad's arm gone.",
+              "brinemere": "A horse and an arm. Costly night.",
+              "tarn": "We paid dearly. A horse, and a man's arm."
+            },
+            "do": [
+              "horses:-1",
+              "sick:2"
+            ]
+          },
+          "say": {
+            "brevon": "Spears and torches. We're going after them.",
+            "vespra": "Form a hunting party.",
+            "skar": "Hunt them.",
+            "qadir": "Come. We will go out to them.",
+            "naryn": "We hunt. Mount up.",
+            "brinemere": "Three pelts fetch good money. Out we go.",
+            "tarn": "We go out to them, with God."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "Your sentry"
     },
     {
-      "id": "unkept_village", "moments": ["road", "province"], "when": ["!own_land"], "cast": { "settlement": { "where": ["near", "kind:Village", "unrest>=30"] } }, "cooldown": 60, "scene": "village",
-      "title": "The Village Is Going Unkept",
-      "text": "The headman of {settlement} meets you on the road. The garrison left in spring, the woods have been coming closer ever since, and things come out of them at night.",
+      "id": "unkept_village",
+      "moments": [
+        "road",
+        "province"
+      ],
+      "when": [
+        "!own_land"
+      ],
+      "cast": {
+        "settlement": {
+          "where": [
+            "near",
+            "kind:Village",
+            "unrest>=30"
+          ]
+        }
+      },
+      "cooldown": 60,
+      "scene": "village",
+      "title": "The Village Goes Unkept",
+      "text": "Garrison left in spring, sir. Woods get closer every week, and things come out at night.",
       "choices": [
-        { "label": "Leave men to watch it for a week", "outcome": { "text": "A week of watches. Nothing comes. The village is grateful.", "do": ["unrest:-15", "renown:2", "food:-2"] } },
-        { "label": "Teach them to fight for themselves", "check": { "skill": "Training", "against": 30 }, "hint": "Farmers with spears can panic.",
-          "pass": { "text": "By the end of the day they can hold a line, if nobody pushes too hard.", "do": ["unrest:-10", "prosperity:3"] },
-          "fail": { "text": "They are hopeless. You leave them with spears they do not know how to hold.", "do": ["unrest:5"] } },
-        { "label": "It is not your village", "outcome": { "text": "The headman watches you go.", "do": [] } }
-      ]
+        {
+          "label": "Leave men for a week",
+          "outcome": {
+            "text": "Seven nights, and nothing came. Bless you, sir.",
+            "do": [
+              "unrest:-15",
+              "renown:2",
+              "food:-2"
+            ]
+          },
+          "say": "My men will stand watch for a week."
+        },
+        {
+          "label": "Teach them to fight",
+          "check": {
+            "skill": "Training",
+            "against": 30
+          },
+          "hint": "Farmers with spears can panic.",
+          "pass": {
+            "text": "We can hold a line, sir, if nobody pushes too hard.",
+            "do": [
+              "unrest:-10",
+              "prosperity:3"
+            ]
+          },
+          "fail": {
+            "text": "We're no good at it, sir. We don't even know which end to hold.",
+            "do": [
+              "unrest:5"
+            ]
+          },
+          "say": "Fetch your people. You'll learn to hold a line."
+        },
+        {
+          "label": "Not my village",
+          "outcome": {
+            "text": "No. Nor anyone's, it seems.",
+            "do": []
+          },
+          "say": "It's not my village. I'm sorry."
+        }
+      ],
+      "voice": "local",
+      "who": "The headman"
     }
   ]
 }

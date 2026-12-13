@@ -1,89 +1,467 @@
 {
-  // The captain's aura, the Black Flame, and the rival from your order (docs/archive/KNIGHT_ORDERS.md K5-K7).
   "events": [
     {
-      "id": "aura_vigil", "scene": "shrine", "cast": { "site": {} },
+      "id": "aura_vigil",
+      "scene": "shrine",
+      "cast": {
+        "site": {}
+      },
       "title": "A Vigil at {site}",
-      "text": "Your valour has stopped growing. It has been the same for a long time now. The old knights say a night alone in a holy place can break that wall, or break you.",
+      "text": {
+        "brevon": "You've stopped growing, Captain. The old ones say a night alone in a holy place breaks that wall, or breaks you.",
+        "vespra": "Captain, your progress has ceased. It is held that a solitary vigil may overcome this, or overcome you.",
+        "skar": "You're stuck. One night alone, holy place. Breaks the wall or you.",
+        "qadir": "Captain, you have come to a wall. A night alone in a holy place may break it, or break you.",
+        "naryn": "You've hit a fence, Captain. One night alone with the Sky. You jump it or you don't.",
+        "brinemere": "Captain, you've stalled. A night alone in a holy place. High risk, high return.",
+        "tarn": "Captain, you have met your wall. Keep a vigil, and God will break it, or you."
+      },
       "choices": [
-        { "label": "Keep the vigil until dawn", "outcome": { "text": "You kneel on the cold stone and wait. The night is very long.", "do": ["vigil", "spent:20"] } },
-        { "label": "Not tonight", "outcome": { "text": "You sleep with the company. The wall will still be there tomorrow.", "do": [] } }
-      ]
+        {
+          "label": "Keep the vigil",
+          "outcome": {
+            "text": {
+              "brevon": "We'll be at camp, then. It's a long night.",
+              "vespra": "Very well. I wish you a safe vigil.",
+              "skar": "Right. Long night.",
+              "qadir": "May the night be gentle with you.",
+              "naryn": "We'll leave your horse tied.",
+              "brinemere": "We'll keep your supper.",
+              "tarn": "God keep you till morning."
+            },
+            "do": [
+              "vigil",
+              "spent:20"
+            ]
+          },
+          "say": {
+            "brevon": "Leave me. I'll kneel till dawn.",
+            "vespra": "I shall keep watch until daybreak.",
+            "skar": "I'll stay.",
+            "qadir": "Go on without me. I will wait for the dawn.",
+            "naryn": "Ride off. I'll sit it out.",
+            "brinemere": "One sleepless night. I'll take that price.",
+            "tarn": "I will kneel until dawn."
+          }
+        },
+        {
+          "label": "Not tonight",
+          "outcome": {
+            "text": {
+              "brevon": "It'll still be there tomorrow, Captain.",
+              "vespra": "The matter will keep.",
+              "skar": "It'll wait.",
+              "qadir": "The wall is patient, Captain.",
+              "naryn": "Fence isn't going anywhere.",
+              "brinemere": "Offer stands.",
+              "tarn": "God will wait."
+            },
+            "do": []
+          },
+          "say": {
+            "brevon": "Not tonight. I need sleep.",
+            "vespra": "I shall defer it.",
+            "skar": "No. Sleep.",
+            "qadir": "Another night, perhaps.",
+            "naryn": "Not tonight. Saddle-sore.",
+            "brinemere": "I'll pass. Nothing's lost.",
+            "tarn": "Not tonight. I am not ready."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "An old knight"
     },
     {
-      "id": "aura_grief", "scene": "camp", "heavy": true, "cast": { "companion": { "optional": true } },
+      "id": "aura_grief",
+      "scene": "camp",
+      "heavy": true,
+      "cast": {
+        "companion": {
+          "optional": true
+        }
+      },
       "title": "{companion}",
-      "text": "{companion} is dead. Something in your chest has gone hot and tight, and you can feel the wall you have been pushing against start to give.",
+      "text": {
+        "brevon": "{companion}'s dead, Captain. You look... like something's about to give.",
+        "vespra": "Captain, {companion} has died. You appear close to losing your composure.",
+        "skar": "{companion}'s gone. You look ready to break.",
+        "qadir": "Captain, {companion} is gone from us. I see it burning in you.",
+        "naryn": "{companion}'s fallen, Captain. You're shaking.",
+        "brinemere": "Captain, {companion}'s dead. I've seen that look. Careful.",
+        "tarn": "Captain, God has taken {companion}. Something is rising in you."
+      },
       "choices": [
-        { "label": "Let it break in anger", "hint": "Rage burns through the wall. It leaves a mark the Hollow Crown can smell.", "outcome": { "text": "You let it all out and the wall goes with it. When you come back to yourself, the men are keeping their distance.", "do": ["breakthrough", "corrupt:5"] } },
-        { "label": "Mourn, and wait", "outcome": { "text": "You sit with the body through the night. The grief does not let go of you, but it does change shape.", "do": ["cohesion:2"], "then": { "id": "aura_mourned", "days": [6, 9] } } }
-      ]
+        {
+          "label": "Let it break in anger",
+          "hint": "Rage burns through the wall. It leaves a mark the Hollow Crown can smell.",
+          "outcome": {
+            "text": {
+              "brevon": "...It's us, Captain. We'll keep back.",
+              "vespra": "We shall keep our distance, Captain.",
+              "skar": "Fine. We're back here.",
+              "qadir": "As you wish. We will wait, far off.",
+              "naryn": "We're backing off. Easy.",
+              "brinemere": "Right. Giving you room, free.",
+              "tarn": "God help you, Captain. We withdraw."
+            },
+            "do": [
+              "breakthrough",
+              "corrupt:5"
+            ]
+          },
+          "say": {
+            "brevon": "Get out of my way.",
+            "vespra": "Stand aside.",
+            "skar": "Move.",
+            "qadir": "Do not speak to me.",
+            "naryn": "Get back.",
+            "brinemere": "Nobody talk to me.",
+            "tarn": "Stand clear of me."
+          }
+        },
+        {
+          "label": "Mourn, and wait",
+          "outcome": {
+            "text": {
+              "brevon": "We'll leave you be, sir. Call if you want us.",
+              "vespra": "Of course, Captain. We are nearby.",
+              "skar": "Right.",
+              "qadir": "May your grief be gentle. We are near.",
+              "naryn": "Sky hold them. And you.",
+              "brinemere": "Take all night. No charge.",
+              "tarn": "God comfort you."
+            },
+            "do": [
+              "cohesion:2"
+            ],
+            "then": {
+              "id": "aura_mourned",
+              "days": [
+                6,
+                9
+              ]
+            }
+          },
+          "say": {
+            "brevon": "I'll sit with them tonight.",
+            "vespra": "I will keep watch over the body.",
+            "skar": "I'm staying with them.",
+            "qadir": "Let me sit with them until morning.",
+            "naryn": "I'll ride no further tonight.",
+            "brinemere": "Some things you don't hurry.",
+            "tarn": "I will mourn them, and wait on God."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "aura_mourned", "scene": "camp",
+      "id": "aura_mourned",
+      "scene": "camp",
       "title": "After the Mourning",
-      "text": "The worst of it has passed. One morning you notice the wall that held you back is gone. You cannot say exactly when it went.",
+      "text": {
+        "brevon": "You're standing different this morning, Captain. Is it gone, then?",
+        "vespra": "Captain, you appear altered this morning. Has the difficulty passed?",
+        "skar": "You look lighter. That wall gone?",
+        "qadir": "Captain, something has lifted from you, I think.",
+        "naryn": "You're sitting easier, Captain. Gone, is it?",
+        "brinemere": "Captain, you look like a debt got paid.",
+        "tarn": "Captain, the weight has left you, has it not?"
+      },
       "choices": [
-        { "label": "Rise", "outcome": { "text": "You take up your sword. It feels lighter than it has in a year.", "do": ["breakthrough"] } },
-        { "label": "Raise a cup to the dead first", "outcome": { "text": "The company drinks with you. Then you take up your sword.", "do": ["breakthrough", "cohesion:2"] } }
-      ]
+        {
+          "label": "Rise",
+          "outcome": {
+            "text": {
+              "brevon": "Here, sir. Feels light, does it?",
+              "vespra": "At once, Captain.",
+              "skar": "Here.",
+              "qadir": "Here it is. It will sit well in your hand.",
+              "naryn": "There you go, rider.",
+              "brinemere": "Here. Worth more now.",
+              "tarn": "God be with your arm."
+            },
+            "do": [
+              "breakthrough"
+            ]
+          },
+          "say": {
+            "brevon": "Hand me my sword.",
+            "vespra": "My sword, please.",
+            "skar": "Sword.",
+            "qadir": "My sword, friend.",
+            "naryn": "Give it here.",
+            "brinemere": "Sword. Back to work.",
+            "tarn": "My sword. I rise."
+          }
+        },
+        {
+          "label": "Raise a cup first",
+          "outcome": {
+            "text": {
+              "brevon": "To them, sir. Then your sword.",
+              "vespra": "To the fallen, Captain.",
+              "skar": "To them.",
+              "qadir": "To them, and may they rest.",
+              "naryn": "To the ones gone to Sky.",
+              "brinemere": "To them. Cheap ale, good friends.",
+              "tarn": "God rest them."
+            },
+            "do": [
+              "breakthrough",
+              "cohesion:2"
+            ]
+          },
+          "say": {
+            "brevon": "First we drink to the dead.",
+            "vespra": "Before anything, a toast to the fallen.",
+            "skar": "A cup first. For them.",
+            "qadir": "Let us drink to those we lost.",
+            "naryn": "Cups first. For the fallen.",
+            "brinemere": "A round. I'm paying.",
+            "tarn": "First, to those with God."
+          }
+        }
+      ],
+      "voice": "own",
+      "who": "One of your men"
     },
     {
-      "id": "flame_bargain", "scene": "flame", "heavy": true,
+      "id": "flame_bargain",
+      "scene": "flame",
+      "heavy": true,
       "title": "The Hollow Crown",
-      "text": "A knight in blackened mail sits down at your fire as if he were invited. He knows about your cracked core. He says there is a faster way past the wall, and a black iron circlet waiting for someone who will take it.",
+      "text": "I know about your cracked core, Captain. There is a faster way past the wall. A black iron circlet waits for one who will take it. Give me your hand.",
       "choices": [
-        { "label": "Take his hand", "hint": "Ser Roland of Castelnoir took that hand once. He burned three baronies before his own brothers caught him.", "outcome": { "text": "His grip is cold right through the glove. Something in you catches light.", "do": ["pact"] } },
-        { "label": "Send him away", "outcome": { "text": "He smiles as if he had expected that, and walks off into the dark without a torch.", "do": ["renown:2"] } },
-        { "label": "Draw on him", "check": { "skill": "Arms", "against": 55 }, "hint": "He is quicker than any living man ought to be.",
-          "pass": { "text": "Your blade catches him across the cheek. He touches the cut, looks at the blood, and goes.", "do": ["renown:5", "calm:4"] },
-          "fail": { "text": "He knocks your sword aside without getting up. Before he leaves, he tells you that you will ask him back.", "do": ["corrupt:3"] } }
-      ]
+        {
+          "label": "Take his hand",
+          "hint": "Ser Roland of Castelnoir took that hand once. He burned three baronies before his own brothers caught him.",
+          "outcome": {
+            "text": "Good. You feel that? Something in you has caught light.",
+            "do": [
+              "pact"
+            ]
+          },
+          "say": "Show me."
+        },
+        {
+          "label": "Send him away",
+          "outcome": {
+            "text": "Of course. I expected that.",
+            "do": [
+              "renown:2"
+            ]
+          },
+          "say": "Get up and get out."
+        },
+        {
+          "label": "Draw on him",
+          "check": {
+            "skill": "Arms",
+            "against": 55
+          },
+          "hint": "Ser Roland took that hand once. He burned three baronies.",
+          "pass": {
+            "text": "...You cut me. How very long it has been. I will go.",
+            "do": [
+              "renown:5",
+              "calm:4"
+            ]
+          },
+          "fail": {
+            "text": "Sit down. You will ask me back, Captain.",
+            "do": [
+              "corrupt:3"
+            ]
+          },
+          "say": "You'll have steel, not my hand."
+        }
+      ],
+      "voice": "local",
+      "who": "The black knight"
     },
     {
-      "id": "flame_rival", "scene": "flame",
+      "id": "flame_rival",
+      "scene": "flame",
       "title": "{rival}",
-      "text": "{rival} rides into camp in black mail with something burning behind his eyes. He has found the faster way, and he is offering you the same.",
+      "text": "I found the faster way, Captain. Look at me. I can give it to you too.",
       "choices": [
-        { "label": "Take what he offers", "outcome": { "text": "He laughs and claps you on the shoulder. Brothers again, he says.", "do": ["pact"] } },
-        { "label": "Drive him off", "outcome": { "text": "Your men level spears at him. He wheels away still laughing.", "do": ["renown:3"] } }
-      ]
+        {
+          "label": "Take what he offers",
+          "outcome": {
+            "text": "Ha! Brothers again.",
+            "do": [
+              "pact"
+            ]
+          },
+          "say": "Give it here, then."
+        },
+        {
+          "label": "Drive him off",
+          "outcome": {
+            "text": "Ha ha! You'll want it yet.",
+            "do": [
+              "renown:3"
+            ]
+          },
+          "say": "Spears up. Ride, {rival}."
+        }
+      ],
+      "voice": "local",
+      "who": "{rival}"
     },
     {
-      "id": "flame_end", "scene": "flame", "heavy": true,
+      "id": "flame_end",
+      "scene": "flame",
+      "heavy": true,
       "title": "The Black Flame",
-      "text": "There is nothing left in you for the fire to burn. Behind your eyes the black iron circlet is waiting.",
+      "text": "There is nothing left in you to burn, Captain. The crown is waiting. Take it.",
       "choices": [
-        { "label": "Take the Hollow Crown", "outcome": { "text": "You put it on.", "do": ["hollow_crown"] } },
-        { "label": "Burn out", "outcome": { "text": "You turn your face away from it, and the fire takes the rest of you instead.", "do": ["burn_out"] } }
-      ]
+        {
+          "label": "Take the Hollow Crown",
+          "outcome": {
+            "text": "It fits you.",
+            "do": [
+              "hollow_crown"
+            ]
+          },
+          "say": "Give me the crown."
+        },
+        {
+          "label": "Burn out",
+          "outcome": {
+            "text": "Then the fire will have the rest of you.",
+            "do": [
+              "burn_out"
+            ]
+          },
+          "say": "No. Not that."
+        }
+      ],
+      "voice": "local",
+      "who": "The black knight"
     },
     {
-      "id": "rival_meet", "scene": "court",
+      "id": "rival_meet",
+      "scene": "court",
       "title": "{rival}",
-      "text": "A young knight of your order has been watching you all through the chapter's dinner. When he finally comes over, he introduces himself as {rival} and says he has heard a lot about you.",
+      "text": "I've been watching you all dinner. I'm {rival}. I've heard a great deal about you.",
       "choices": [
-        { "label": "Offer him your hand", "outcome": { "text": "He takes it, and grins. There will be lists at the next chapter, he says. He hopes to see you there.", "do": ["rival:12"], "then": { "id": "rival_lists", "days": [7, 12] } } },
-        { "label": "Measure him coldly", "outcome": { "text": "He is not used to being looked at like that. He remembers it.", "do": ["rival:-8", "renown:2"], "then": { "id": "rival_lists", "days": [7, 12] } } }
-      ]
+        {
+          "label": "Offer your hand",
+          "outcome": {
+            "text": "There'll be lists at the next chapter. I hope to see you in them.",
+            "do": [
+              "rival:12"
+            ],
+            "then": {
+              "id": "rival_lists",
+              "days": [
+                7,
+                12
+              ]
+            }
+          },
+          "say": "All good, I hope. Here's my hand."
+        },
+        {
+          "label": "Measure him coldly",
+          "outcome": {
+            "text": "...I see. I won't forget that look.",
+            "do": [
+              "rival:-8",
+              "renown:2"
+            ],
+            "then": {
+              "id": "rival_lists",
+              "days": [
+                7,
+                12
+              ]
+            }
+          },
+          "say": "Have you."
+        }
+      ],
+      "voice": "local",
+      "who": "{rival}"
     },
     {
-      "id": "rival_lists", "scene": "court",
+      "id": "rival_lists",
+      "scene": "court",
       "title": "At the Lists",
-      "text": "The whole chapter has come out to watch. {rival} is already armed at the far end of the field.",
+      "text": "The whole chapter's watching. I'm ready when you are.",
       "choices": [
-        { "label": "Fight in earnest", "outcome": { "text": "The trumpets sound.", "do": ["rival_bout"], "then": { "id": "rival_end", "days": [10, 16] } } },
-        { "label": "Yield to him with grace", "outcome": { "text": "You bow from the saddle and leave him the field. Some of the brothers mutter, and he notices that you let him have it.", "do": ["rival:10", "renown:-2"], "then": { "id": "rival_end", "days": [10, 16] } } }
-      ]
+        {
+          "label": "Fight in earnest",
+          "outcome": {
+            "text": "Good. Come on, then!",
+            "do": [
+              "rival_bout"
+            ],
+            "then": {
+              "id": "rival_end",
+              "days": [
+                10,
+                16
+              ]
+            }
+          },
+          "say": "Sound the trumpets."
+        },
+        {
+          "label": "Yield with grace",
+          "outcome": {
+            "text": "You're letting me have it. Don't think I didn't see.",
+            "do": [
+              "rival:10",
+              "renown:-2"
+            ],
+            "then": {
+              "id": "rival_end",
+              "days": [
+                10,
+                16
+              ]
+            }
+          },
+          "say": "The field is yours."
+        }
+      ],
+      "voice": "local",
+      "who": "{rival}"
     },
     {
-      "id": "rival_end", "scene": "court",
+      "id": "rival_end",
+      "scene": "court",
       "title": "{rival}",
-      "text": "A sealed letter arrives from the chapter house about {rival}'s standing, asking whether you will answer in person or by reply.",
+      "text": "A letter from the chapter house, sir, about {rival}'s standing. Will you come in person, or answer by letter?",
       "choices": [
-        { "label": "Ride to the chapter house", "outcome": { "text": "You ride out to meet {rival} face to face.", "do": ["rival_fate"] } },
-        { "label": "Break the seal and read it here", "outcome": { "text": "You break the seal on the road and read the chapter's verdict.", "do": ["rival_fate"] } }
-      ]
+        {
+          "label": "Ride to the chapter house",
+          "outcome": {
+            "text": "I'll ride ahead and tell them, sir.",
+            "do": [
+              "rival_fate"
+            ]
+          },
+          "say": "I'll answer to {rival}'s face."
+        },
+        {
+          "label": "Read it here",
+          "outcome": {
+            "text": "Here's the seal, sir. The verdict's inside.",
+            "do": [
+              "rival_fate"
+            ]
+          },
+          "say": "Give me the letter."
+        }
+      ],
+      "voice": "own",
+      "who": "A chapter messenger"
     }
   ]
 }
