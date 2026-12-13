@@ -34,6 +34,24 @@ public static partial class SelfTest
         Check(chief.Look.Kit == "bandit_spoils", "a brigand king wears his band's spoils");
     }
 
+    /// Your order wears what you chose: armour, weapon, power and banner, and it is saved.
+    static void OwnOrderDesigned()
+    {
+        var c = Campaign.New(77);
+        c.S.OwnOrder = new FoundedOrder { Name = "Order of the Test" };
+        var body = Campaign.OwnPieces("body")[1];
+        var banner = BannerPresets.All[2].Design;
+        Check(c.DesignOrder("GREY WARDENS", body, "", "", "poleaxe", "winter_howl", banner) == null, "a design is sworn");
+        var t = c.OwnKinds()["sworn_masters"];
+        Check(t.Look.BodyPiece == body && t.Look.Weapon == Gear.Get("poleaxe").Look && !t.HasShield && t.Passives.Contains("winter_howl"), "its knights are armed so");
+        Check(c.DesignOrder("X", "no_such", "", "", "", "", null) != null, "only modelled pieces");
+        var back = CampaignState.Deserialize(c.S.Serialize()).OwnOrder!;
+        Check(back.Name == "GREY WARDENS" && back.Body == body && back.Banner?.Key == banner.Key, "and it is saved");
+        var battle = new Battle(3, Armies.Standard(0), Armies.Standard(1), new BattleOptions { OwnKinds = c.OwnKinds() });
+        var man = battle.Spawn(Troops.Get("sworn_masters"), 0, null, Microsoft.Xna.Framework.Vector2.Zero);
+        Check(man.Type.Look.BodyPiece == body, "and take the field so");
+    }
+
     /// Whatever the banner, its men wear three colours that stand apart, led by the side's cloth where the banner shows it.
     static void Liveries()
     {

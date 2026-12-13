@@ -36,6 +36,8 @@ public sealed class BattleOptions
     public int Hue = -1, FoeHue = -1;
     /// The colour of the rag a brigand king's host wears (drawing only); null for anyone else.
     public Color? Rag;
+    /// Your own order's troops as you designed them, by troop id.
+    public Dictionary<string, UnitType>? OwnKinds;
     /// Your renown: how worth noticing you are to the enemy (docs/archive/COMPANY.md C12; full at 500).
     public float Renown;
     /// A lord with a grudge leads the enemy (docs/archive/COMPANY.md C13): the line he swore, empty for none. He comes for you himself.

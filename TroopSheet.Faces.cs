@@ -46,6 +46,19 @@ sealed partial class TroopSheet
         }
     }
 
+    /// One man of a kind, standing, as a picture for a menu.
+    static TroopSheet? figures; // one for the game: its GPU things are not to be made again and dropped
+    public static Texture2D Figure(GraphicsDevice gd, Art art, Shading sh, MeshKit3D kit, UnitType t, int palette)
+    {
+        var sheet = figures ??= new TroopSheet(gd, art, sh, kit);
+        Sky.Set(new Weather(13, 0, 0)); // noon, as the troop sheets are lit; the screens set their own sky as they draw
+        var t2 = t.Clone();
+        t2.Mount = null;
+        var tex = new Texture2D(gd, W, H);
+        tex.SetData(sheet.Person(t2, palette, 0.35f, false));
+        return tex;
+    }
+
     Color[] Person(UnitType t, int palette, float turn, bool head)
     {
         var u = new Unit { Index = 3, Palette = palette, Type = t, Facing = MathHelper.PiOver2, ViewFacing = MathHelper.PiOver2, Heading = MathHelper.PiOver2, ViewHeading = MathHelper.PiOver2, EnemyDist = float.MaxValue, BareHanded = true, Hero = true };

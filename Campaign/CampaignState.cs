@@ -168,6 +168,9 @@ public sealed class FoundedOrder
     public List<string> Vows = new();
     public List<int> Knights = new();
     public int Day, Masters = 1;
+    /// Its look and arms as you designed them ("" = as trained): modelled gear ids, a weapon, one power, and its banner.
+    public string Body = "", Helm = "", Shield = "", Weapon = "", Power = "";
+    public BannerDesign? Banner;
 }
 
 public sealed class Soldier

@@ -1445,7 +1445,8 @@ sealed partial class ScreenHost : Game
                 else map.Stage("tab:" + tab, where switch { "castle" => castle, "village" => village, "fief" => fief, _ => town });
                 Shot(name); cStage--; break;
             }
-            case 56: Exit(); break;
+            case 56: map.Stage("own-order"); Shot("campaign-own-order"); break;
+            case 57: Exit(); break;
         }
     }
 }

@@ -75,7 +75,8 @@ public sealed partial class Campaign
             {
                 foreach (var p in side)
                     if (p.Companies.FirstOrDefault(k => k.Id == c.Id) is CompanyRecord k)
-                        return c with { Arms = p == Player ? CompanyBannerOf(k) : p.Kind == PartyKind.Garrison ? ArmsOf(p) : Style.CompanyBanner(ArmsOf(p), c.Id, c.Role, c.Banner, p.Companies[0] == k) };
+                        return c with { Arms = p == Player && S.OwnOrder?.Banner is { } order && k.Stacks.Any(x => OwnTroops.Contains(x.Troop)) ? PlayerBanner() with { Design = order }
+                        : p == Player ? CompanyBannerOf(k) : p.Kind == PartyKind.Garrison ? ArmsOf(p) : Style.CompanyBanner(ArmsOf(p), c.Id, c.Role, c.Banner, p.Companies[0] == k) };
                 return c;
             }).ToList(),
         };

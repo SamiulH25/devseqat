@@ -413,6 +413,7 @@ public sealed partial class Battle
 
     public Unit Spawn(UnitType t, int team, Squad? s, Vector2 pos)
     {
+        if (team == 0 && Options.OwnKinds?.GetValueOrDefault(t.Id) is { } mine) t = mine;
         // Each man takes the field with one of his troop's arms, all alike often; from the seed, so a replay arms him the same.
         if (t.Pool.Length > 0 && (uint)Rng.Mix(seed, Units.Count) % (t.Pool.Length + 1) is var at && at > 0) t = t.Pool[at - 1];
         var u = new Unit { Type = t, Index = Units.Count, Team = team, Squad = s, Home = s, Pos = pos, Hp = t.MaxHp, Ammo = t.Ammo, Anim = rng.NextSingle() * 2, Coat = rng.Next(Style.Coats.Length),

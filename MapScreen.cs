@@ -307,13 +307,14 @@ sealed partial class MapScreen
         else if (panel == PanelKind.Camp && campMan != null && ctl.Pressed(Act.Menu)) campMan = null; // from a man's page back to the fires
         else if (panel == PanelKind.Fallen && ctl.Pressed(Act.Menu)) panel = bookFrom; // the book closes where it was opened
         else if (panel == PanelKind.Legend && ctl.Pressed(Act.Menu)) { sealConfirm = false; panel = CameFrom(PanelKind.Legend); }
-        else if (renaming == null && ctl.Pressed(Act.Menu) && panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Upgrade or PanelKind.Siege or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm or PanelKind.Atlas or PanelKind.Roll or PanelKind.Quests or PanelKind.Camp)
+        else if (renaming == null && !typingOrder && ctl.Pressed(Act.Menu) && panel is PanelKind.Party or PanelKind.Menu or PanelKind.Settlement or PanelKind.Upgrade or PanelKind.Siege or PanelKind.Characters or PanelKind.Skills or PanelKind.Realm or PanelKind.Atlas or PanelKind.Roll or PanelKind.Quests or PanelKind.Camp)
             panel = panel is PanelKind.Upgrade or PanelKind.Roll ? PanelKind.Party : panel is PanelKind.Menu or PanelKind.Settlement or PanelKind.Siege ? PanelKind.None : CameFrom(panel);
         if (campChar != null && panel is not (PanelKind.Camp or PanelKind.Characters)) CloseCompanion(); // a screen key took you elsewhere
         if (panel != PanelKind.Camp) memorialOpen = false;
+        OrderDesignUpdate(); // takes the typed letters while the order's name is being written
         if (renaming != null) Rename();
         else if (!saves.Typing) Ui.Typed.Clear();
-        if (renaming == null && panel != PanelKind.Saves) ScreenKeys();
+        if (renaming == null && !typingOrder && panel != PanelKind.Saves) ScreenKeys();
         // A career beat or the council's word waits for the map to be clear (F5).
         if (panel == PanelKind.None && C.Beat != null) { panel = PanelKind.Beat; speed = 0; }
         if (panel == PanelKind.None && C.S.GameOver) { panel = PanelKind.GameOver; speed = 0; }
@@ -1511,6 +1512,11 @@ sealed partial class MapScreen
             case "court": realmTab = 5; courtSub = 0; panel = PanelKind.Realm; note = ""; break;
             case "court-parties": realmTab = 5; courtSub = 1; panel = PanelKind.Realm; note = ""; break;
             case "career": realmTab = 1; panel = PanelKind.Realm; note = ""; break;
+            case "own-order":
+                realmTab = 0; panel = PanelKind.Realm; note = "";
+                C.S.OwnOrder ??= new FoundedOrder { Name = "Order of the Red Lions", Body = Campaign.OwnPieces("body")[6], Helm = Campaign.OwnPieces("helm")[6], Banner = BannerPresets.All[2].Design };
+                OpenOrderDesign();
+                break;
             case "orders": realmTab = 3; panel = PanelKind.Realm; note = ""; break;
             case "legend": realmTab = 2; panel = PanelKind.Realm; note = ""; break;
             case "chapter": at = s; tab = "CHAPTER"; panel = PanelKind.Settlement; note = ""; break;

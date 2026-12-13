@@ -55,7 +55,8 @@ partial class MapScreen
         if (realmTab != 0) CaptainPages(r);
         int under = ui.U(realmTab == 0 ? 16 : 40);
         var body = new Rectangle(r.X + ui.U(20), r.Y + under, r.Width - ui.U(40), r.Height - under - ui.U(66));
-        if (realmTab == 0) Realms(body);
+        if (realmTab == 0 && designing) OrderDesignPanel(body);
+        else if (realmTab == 0) Realms(body);
         else if (realmTab == 2) Legend(body);
         else if (realmTab == 3) OrdersTab(body);
         else if (realmTab == 4) PeerageTab(body);
@@ -154,10 +155,15 @@ partial class MapScreen
             var next = C.NextKnight;
             string? why = C.CannotKnight(next);
             if (ui.Button(new Rectangle(x + w - bw, y - ui.U(26), bw, bh), next != null ? $"KNIGHT {next.Name.ToUpperInvariant()}" : "KNIGHT A MAN", why == null)) note = C.Knight(next) ?? "";
+            if (ui.Button(new Rectangle(x + w - bw, y - ui.U(4), bw, bh), "DESIGN ITS LOOK")) OpenOrderDesign();
             return;
         }
         string? cannot = C.CannotFound();
-        if (cannot == null && ui.Button(new Rectangle(x + w - bw, y - ui.U(4), bw, bh), "FOUND THE ORDER", foundVows.Count == 3)) note = C.FoundOrder(foundVows) ?? "";
+        if (cannot == null && ui.Button(new Rectangle(x + w - bw, y - ui.U(4), bw, bh), "FOUND THE ORDER", foundVows.Count == 3))
+        {
+            note = C.FoundOrder(foundVows) ?? "";
+            if (C.S.OwnOrder != null) OpenOrderDesign();
+        }
         ui.Text(cut(cannot == null ? $"YOU MAY FOUND THE {Campaign.OrderNameOf((C.LegendCompany ?? C.BestCompany)!.Name).ToUpperInvariant()}. CHOOSE THREE VOWS FOR ITS CREED." : $"TO FOUND YOUR OWN ORDER: {cannot}."), x, y, cannot == null ? Kit.Gilt : Style.Dim, 1);
         y += ui.U(13);
         if (cannot != null) return;
