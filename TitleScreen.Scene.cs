@@ -56,8 +56,8 @@ sealed partial class TitleScreen
     {
         get
         {
-            var m = Saves.Latest()?.Meta;
-            return m != null ? m.Banner() : Style.Sides[0];
+            RefreshSaveCache();
+            return cachedArms;
         }
     }
 
@@ -69,8 +69,14 @@ sealed partial class TitleScreen
         _ => "NIGHT",
     };
 
+    SaveMeta? resolvedSave;
+    bool hasResolved;
+
     void ResolveSceneState(SaveMeta? save)
     {
+        if (hasResolved && ReferenceEquals(save, resolvedSave)) return;
+        hasResolved = true;
+        resolvedSave = save;
         sceneHour = save?.Hour ?? 19.2f;
         sceneBiome = string.IsNullOrWhiteSpace(save?.Biome) ? "Plains" : save.Biome;
         sceneWinter = save?.Winter ?? false;
@@ -245,7 +251,7 @@ sealed partial class TitleScreen
         if (Vista()) return; // the painted dusk below serves only a machine without the 3D picture
         u = Math.Max(1, U(1));
         lean = Ui.Instant ? 0 : (ms.X / (float)Math.Max(1, ui.W) - 0.5f) * Q(18) + pan;
-        ResolveSceneState(Saves.Latest()?.Meta);
+        ResolveSceneState(cachedSave);
         PaintSky();
         if (starAlpha > 0.04f)
         {

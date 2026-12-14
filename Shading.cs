@@ -33,11 +33,14 @@ sealed class Shading : IDisposable
     RenderTarget2D? scene, pixelScene, pixelNormDepth;
     int pixelTargetW, pixelTargetH;
     readonly GraphicsDevice gd;
-    readonly VertexPositionTexture[] quad =
+    readonly VertexBuffer quadVb;
+    static readonly VertexPositionTexture[] QuadVerts =
     {
         new(new Vector3(-1, 1, 0), new Vector2(0, 0)), new(new Vector3(1, 1, 0), new Vector2(1, 0)), new(new Vector3(-1, -1, 0), new Vector2(0, 1)),
         new(new Vector3(1, 1, 0), new Vector2(1, 0)), new(new Vector3(1, -1, 0), new Vector2(1, 1)), new(new Vector3(-1, -1, 0), new Vector2(0, 1)),
     };
+
+    void DrawQuad() { gd.SetVertexBuffer(quadVb); gd.DrawPrimitives(PrimitiveType.TriangleList, 0, 2); }
 
     static readonly DepthStencilState DepthWrite = new() { DepthBufferEnable = true, DepthBufferWriteEnable = true, DepthBufferFunction = CompareFunction.Always };
     static readonly SamplerState ShadowSampler = new() { Filter = TextureFilter.Point, AddressU = TextureAddressMode.Clamp, AddressV = TextureAddressMode.Clamp };
@@ -90,7 +93,8 @@ sealed class Shading : IDisposable
             new[] { new Attribute("aPos", VertexElementUsage.Position), new Attribute("aNormal", VertexElementUsage.Normal),
                     new Attribute("aColor", VertexElementUsage.Color), new Attribute("aUV", VertexElementUsage.TextureCoordinate) },
             new GlslEffect.Technique("Terrain", "TERRAIN"), new GlslEffect.Technique("Foliage", "FOLIAGE"),
-            new GlslEffect.Technique("TerrainShadow", "TERRAIN", "SHADOW"), new GlslEffect.Technique("FoliageShadow", "FOLIAGE", "SHADOW"));
+            new GlslEffect.Technique("TerrainShadow", "TERRAIN", "SHADOW"), new GlslEffect.Technique("FoliageShadow", "FOLIAGE", "SHADOW"),
+            new GlslEffect.Technique("TerrainDepth", "TERRAIN", "DEPTH_ONLY"), new GlslEffect.Technique("FoliageDepth", "FOLIAGE", "DEPTH_ONLY"));
 
         Sprite = GlslEffect.Create(gd, "sprite", common + Source("sprite.glsl"), lit,
             new[] { new TextureSlot("Atlas", 0, SamplerState.PointClamp), shadowTex },
@@ -191,6 +195,136 @@ sealed class Shading : IDisposable
             new GlslEffect.Technique("PixelPost"));
 
         ShadowMap = NewShadowMap();
+        quadVb = new VertexBuffer(gd, VertexPositionTexture.VertexDeclaration, QuadVerts.Length, BufferUsage.WriteOnly);
+        quadVb.SetData(QuadVerts);
+    }
+
+    /// Pre-compile and link every GLSL shader + FBO format combination once at startup so NVIDIA Windows OpenGL
+    /// does not freeze for 0.3-1.8 s on the first frames of a battle or map.
+    public void WarmUp()
+    {
+        using var pnctVb = new VertexBuffer(gd, VertexPNCT.Decl, 3, BufferUsage.WriteOnly);
+        pnctVb.SetData(new VertexPNCT[3]);
+        using var idxBuf = new IndexBuffer(gd, IndexElementSize.ThirtyTwoBits, 3, BufferUsage.WriteOnly);
+        idxBuf.SetData(new[] { 0, 1, 2 });
+        using var instVb = new VertexBuffer(gd, Instance3D.Decl, 1, BufferUsage.WriteOnly);
+        instVb.SetData(new[] { new Instance3D { Row0 = new(1, 0, 0, 0), Row1 = new(0, 1, 0, 0), Row2 = new(0, 0, 1, 0), Meta = Vector4.Zero } });
+        using var skinVb = new VertexBuffer(gd, VertexPNCTBW.Decl, 3, BufferUsage.WriteOnly);
+        skinVb.SetData(new[] { new VertexPNCTBW { Weights = Vector4.UnitX }, new VertexPNCTBW { Weights = Vector4.UnitX }, new VertexPNCTBW { Weights = Vector4.UnitX } });
+        using var sprVb = new VertexBuffer(gd, VertexPositionColorTexture.VertexDeclaration, 3, BufferUsage.WriteOnly);
+        sprVb.SetData(new VertexPositionColorTexture[3]);
+        using var skyVb = new VertexBuffer(gd, VertexPositionColor.VertexDeclaration, 3, BufferUsage.WriteOnly);
+        skyVb.SetData(new VertexPositionColor[3]);
+        using var fxVb = new VertexBuffer(gd, FxVertex.Declaration, 3, BufferUsage.WriteOnly);
+        fxVb.SetData(new FxVertex[3]);
+
+        var vp = gd.Viewport;
+        var tiny = new Viewport(0, 0, 1, 1);
+        gd.BlendState = BlendState.Opaque;
+        gd.DepthStencilState = DepthStencilState.None;
+        gd.RasterizerState = RasterizerState.CullNone;
+
+        void DrawTri(Effect fx, string tech, VertexBuffer vb)
+        {
+            fx.CurrentTechnique = fx.Techniques[tech];
+            fx.CurrentTechnique.Passes[0].Apply();
+            gd.SetVertexBuffer(vb);
+            gd.DrawPrimitives(PrimitiveType.TriangleList, 0, 1);
+        }
+
+        void DrawInst(string tech)
+        {
+            InstancedUnit3D.CurrentTechnique = InstancedUnit3D.Techniques[tech];
+            InstancedUnit3D.CurrentTechnique.Passes[0].Apply();
+            gd.Indices = idxBuf;
+            gd.SetVertexBuffers(new VertexBufferBinding(pnctVb, 0, 0), new VertexBufferBinding(instVb, 0, 1));
+            gd.DrawInstancedPrimitives(PrimitiveType.TriangleList, 0, 0, 1, 1);
+            gd.SetVertexBuffer(null);
+            gd.Indices = null;
+        }
+
+        // 1. Shadow map (Single + Depth24)
+        gd.Textures[1] = null;
+        gd.SetRenderTarget(ShadowMap);
+        gd.Viewport = tiny;
+        Setup(World, Matrix.Identity, Vector3.Zero, 0, false, 0);
+        World.Parameters["Detail"].SetValue(WhiteTex);
+        World.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+        DrawTri(World, "TerrainShadow", pnctVb);
+        DrawTri(World, "FoliageShadow", pnctVb);
+        Setup(Sprite, Matrix.Identity, Vector3.Zero, 0, false, 0);
+        Sprite.Parameters["Atlas"].SetValue(WhiteTex);
+        Sprite.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+        DrawTri(Sprite, "SpriteShadow", sprVb);
+        Setup(Unit3D, Matrix.Identity, Vector3.Zero, 0, false, 0);
+        Unit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+        Unit3D.Parameters["View"].SetValue(Matrix.Identity);
+        DrawTri(Unit3D, "Unit3DShadow", pnctVb);
+        Setup(InstancedUnit3D, Matrix.Identity, Vector3.Zero, 0, false, 0);
+        InstancedUnit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+        InstancedUnit3D.Parameters["PalTex"].SetValue(WhiteTex);
+        InstancedUnit3D.Parameters["View"].SetValue(Matrix.Identity);
+        DrawInst("Unit3DShadow");
+        Setup(SkinnedUnit3D, Matrix.Identity, Vector3.Zero, 0, false, 0);
+        SkinnedUnit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+        SkinnedUnit3D.Parameters["View"].SetValue(Matrix.Identity);
+        SkinnedUnit3D.Parameters["World"].SetValue(Matrix.Identity);
+        for (int i = 0; i < 8; i++) SkinnedUnit3D.Parameters["Bone" + i].SetValue(Matrix.Identity);
+        DrawTri(SkinnedUnit3D, "Unit3DShadow", skinVb);
+
+        // 2. Scene target (HalfVector4 + Depth24): Sky, World (shaded + depth-only), Sprite, Vfx
+        var sc = Scene();
+        gd.SetRenderTarget(sc);
+        gd.Viewport = tiny;
+        Sky.Parameters["ViewProj"].SetValue(Matrix.Identity);
+        DrawTri(Sky, "Sky", skyVb);
+        Setup(World, Matrix.Identity, Vector3.Zero, 0, true, 0.15f);
+        World.Parameters["Detail"].SetValue(WhiteTex);
+        DrawTri(World, "Terrain", pnctVb);
+        DrawTri(World, "Foliage", pnctVb);
+        gd.BlendState = DepthOnlyBlend;
+        DrawTri(World, "TerrainDepth", pnctVb);
+        DrawTri(World, "FoliageDepth", pnctVb);
+        gd.BlendState = BlendState.Opaque;
+        Setup(Sprite, Matrix.Identity, Vector3.Zero, 0, true, 0.45f);
+        Sprite.Parameters["Atlas"].SetValue(WhiteTex);
+        DrawTri(Sprite, "Sprite", sprVb);
+        gd.BlendState = BlendState.AlphaBlend;
+        DrawTri(Sprite, "SpriteSoft", sprVb);
+        Vfx.Parameters["ViewProj"].SetValue(Matrix.Identity);
+        Vfx.Parameters["Pixel"].SetValue(1f);
+        DrawTri(Vfx, "Vfx", fxVb);
+        gd.BlendState = BlendState.Opaque;
+
+        // 3. MRT PixelTargets (HalfVector4 x 2): Unit3D, InstancedUnit3D, SkinnedUnit3D
+        var (pCol, pNd) = PixelTargets(1);
+        gd.SetRenderTargets(pCol, pNd);
+        gd.Viewport = tiny;
+        Setup(Unit3D, Matrix.Identity, Vector3.Zero, 0, true, 0.45f);
+        Unit3D.Parameters["View"].SetValue(Matrix.Identity);
+        DrawTri(Unit3D, "Unit3D", pnctVb);
+        Setup(InstancedUnit3D, Matrix.Identity, Vector3.Zero, 0, true, 0.45f);
+        InstancedUnit3D.Parameters["PalTex"].SetValue(WhiteTex);
+        InstancedUnit3D.Parameters["View"].SetValue(Matrix.Identity);
+        DrawInst("Unit3D");
+        Setup(SkinnedUnit3D, Matrix.Identity, Vector3.Zero, 0, true, 0.45f);
+        SkinnedUnit3D.Parameters["View"].SetValue(Matrix.Identity);
+        DrawTri(SkinnedUnit3D, "Unit3D", skinVb);
+
+        // 4. PixelPost (composite into Scene + backbuffer), Bloom (all techniques), Post (backbuffer)
+        PixelCompositeTo(sc, pCol, pNd, 1, Matrix.Identity);
+        SunGlare = 0.5f;
+        BuildGlow(sc);
+        MenDrawn = true;
+        PostToScreen(true);
+        PixelPostTo(null, pCol, pNd, 1);
+
+        gd.SetRenderTarget(null);
+        gd.Clear(Color.Black);
+        gd.Viewport = vp;
+        gd.BlendState = BlendState.Opaque;
+        gd.DepthStencilState = DepthStencilState.Default;
+        gd.RasterizerState = RasterizerState.CullCounterClockwise;
     }
 
     RenderTarget2D NewShadowMap() => new(gd, ShadowSize * Cascades, ShadowSize, false, SurfaceFormat.Single, DepthFormat.Depth24);
@@ -231,13 +365,18 @@ sealed class Shading : IDisposable
             if (i == 1) ShadowTexelMetres = texel;
         }
         LightViewProj = CascadeMatrix[Cascades - 1];
+        ShadowVersion++;
     }
+
+    /// Bumped every time AimSun prepares the shared shadow map, so callers can safely reuse cached shadows.
+    public int ShadowVersion { get; private set; }
 
     /// Draw the casters once into each cascade's part of the shadow map (already set and cleared). `draw` must take
     /// its matrix from LightViewProj, which Setup passes to the shadow techniques.
-    public void ForEachCascade(Action draw)
+    public void ForEachCascade(Action draw, int maxCascades = Cascades)
     {
-        for (int i = 0; i < Cascades; i++)
+        int n = Math.Clamp(maxCascades, 1, Cascades);
+        for (int i = 0; i < n; i++)
         {
             LightViewProj = CascadeMatrix[i];
             gd.Viewport = new Viewport(i * ShadowSize, 0, ShadowSize, ShadowSize);
@@ -389,7 +528,7 @@ sealed class Shading : IDisposable
         Bloom.Parameters["Param"]?.SetValue(param);
         Bloom.CurrentTechnique = Bloom.Techniques[technique];
         Bloom.CurrentTechnique.Passes[0].Apply();
-        gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
+        DrawQuad();
     }
 
     /// The bright parts of the scene, blurred wide (glow[0]) and smeared from the sun (shafts).
@@ -453,7 +592,7 @@ sealed class Shading : IDisposable
         Post.Parameters["Warp"]?.SetValue(warp);
         Post.Parameters["Time"].SetValue((float)(Environment.TickCount64 % 100000) / 1000f);
         Post.CurrentTechnique.Passes[0].Apply();
-        gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
+        DrawQuad();
     }
 
     /// Screen pixels per art pixel on this back buffer (Settings.PixelLines tall grid).
@@ -523,7 +662,7 @@ sealed class Shading : IDisposable
         PixelPost.Parameters["DepthAB"].SetValue(new Vector2(-proj.M33, proj.M43));
         PixelPost.Parameters["SunScreen"]?.SetValue(Ironfield.Sky.ScreenLight(Unit3D.Parameters["View"].GetValueMatrix(), Ironfield.World.SunDir));
         PixelPost.CurrentTechnique.Passes[0].Apply();
-        gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
+        DrawQuad();
     }
 
     /// Composite any paired Scene + NormDepth targets into `dest` (null = back buffer) through PixelPost.
@@ -547,12 +686,12 @@ sealed class Shading : IDisposable
         PixelPost.Parameters["OutlineCfg"].SetValue(outlineCfg ?? new Vector4(0.95f, 0.85f, 0.90f, 0));
         PixelPost.Parameters["SunScreen"]?.SetValue(Ironfield.Sky.ScreenLight(Unit3D.Parameters["View"].GetValueMatrix(), Ironfield.World.SunDir));
         PixelPost.CurrentTechnique.Passes[0].Apply();
-        gd.DrawUserPrimitives(PrimitiveType.TriangleList, quad, 0, 2);
+        DrawQuad();
     }
 
     public void Dispose()
     {
         World.Dispose(); Sprite.Dispose(); Sky.Dispose(); Post.Dispose(); Unit3D.Dispose(); InstancedUnit3D.Dispose(); SkinnedUnit3D.Dispose(); PixelPost.Dispose(); WhiteTex.Dispose(); if (HumanTex != WhiteTex) HumanTex.Dispose(); PaintedTex.Dispose(); Cloths.Tex.Dispose();
-        ShadowMap.Dispose(); Bloom.Dispose(); shafts?.Dispose(); foreach (var g in glow) g?.Dispose(); scene?.Dispose(); pixelScene?.Dispose(); pixelNormDepth?.Dispose();
+        ShadowMap.Dispose(); Bloom.Dispose(); quadVb.Dispose(); shafts?.Dispose(); foreach (var g in glow) g?.Dispose(); scene?.Dispose(); pixelScene?.Dispose(); pixelNormDepth?.Dispose();
     }
 }

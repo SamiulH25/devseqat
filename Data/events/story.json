@@ -1,14 +1,36 @@
-// Story scenes (docs/STORY.md): raised by Data/quests/story.json, never drawn by the director. SAMPLE text.
+// Act 1 story scenes (docs/STORY.md): raised by Data/quests/story.json, never drawn by the director.
 { "events": [
-  { "id": "story_offer", "speaker": "agent", "scene": "town", "title": "The Offer",
-    "text": "\"Mind if I sit? You have men and no master. I have work, and nobody to do it.\"",
+  { "id": "act1_judge", "speaker": "kin", "scene": "village", "title": "The Chief", "once": true,
+    "text": "\"He's tied to the well. The neighbours want him hanged. I don't know what I want. He says their children are starving, and I half believe him. Everyone's waiting on you.\"",
     "choices": [
-      { "label": "\"I'm listening.\"", "outcome": { "text": "\"Good. Drink with me, then, and hear it.\"", "do": [], "then": { "id": "story_offer_terms", "days": [0, 0] } } }
+      { "label": "\"Hang him.\"", "hint": "No one will try this village again soon.",
+        "outcome": { "text": "He does not beg. He only says, \"Ask your own well how long it has.\" {kin} looks away.", "do": [ "flag:chief_hanged", "renown:5" ] } },
+      { "label": "\"Let him go home.\"", "hint": "He leaves with nothing but his life.",
+        "outcome": { "text": "He stares at you a long while. \"Watch your own spring,\" he says, and walks into the dark.", "do": [ "flag:chief_freed" ] } },
+      { "label": "\"He works off what he burned. With us.\"", "hint": "One more pair of hands, and one nobody trusts.",
+        "outcome": { "text": "He holds out his tied wrists. \"A year,\" he says. \"Feed me and I'll stand in front of you.\"", "do": [ "flag:chief_taken", "man" ] } }
     ] },
-  { "id": "story_offer_terms", "speaker": "agent", "scene": "town", "title": "Her Terms",
-    "text": "\"I pay two kinds of captain. One shows me his company can fight. The other shows me he can make it better. Which are you?\"",
+  { "id": "act1_quarrel_hang", "speaker": "mother", "scene": "village", "title": "At the Table", "once": true,
+    "text": "\"You hanged a starving man from our own tree. His people know the road here now, and they know your face. I did not raise you to do that.\"",
     "choices": [
-      { "label": "\"Put us in front of someone.\"", "outcome": { "text": "\"Then win me a fight, any fight, and come away from it.\"", "do": ["flag:story_fight"] } },
-      { "label": "\"Give us a week of drill.\"", "outcome": { "text": "\"Then show me one man who is more than he was.\"", "do": ["flag:story_drill"] } }
+      { "label": "\"He burned our barn.\"", "outcome": { "text": "\"Yes. And you were angry. Be angry somewhere else for a while. If they come looking for you, let them not find you here.\"" } },
+      { "label": "\"Then I'll go, and they'll follow me.\"", "outcome": { "text": "She does not argue. She begins wrapping bread in a cloth." } }
+    ] },
+  { "id": "act1_quarrel_free", "speaker": "father", "scene": "village", "title": "At the Table", "once": true,
+    "text": "\"You let him walk. He burned our barn, he shut children in a burning house, and you let him walk. What do we tell the neighbours when he comes back with more?\"",
+    "choices": [
+      { "label": "\"He was starving, not wicked.\"", "outcome": { "text": "\"Then go and be kind with your own bread. You will not give away mine again while you eat at my table.\"" } },
+      { "label": "\"Then I'll not eat at your table.\"", "outcome": { "text": "He has nothing to say to that. He goes out to look at what is left of the barn." } }
+    ] },
+  { "id": "act1_quarrel_take", "speaker": "father", "scene": "village", "title": "At the Table", "once": true,
+    "text": "\"That man will not sleep under any roof in {village}. The neighbours have said it, and I have said it with them. Send him away, or go with him.\"",
+    "choices": [
+      { "label": "\"I gave him my word.\"", "outcome": { "text": "\"Then keep it on the road.\"" } },
+      { "label": "\"We'll both go.\"", "outcome": { "text": "He nods slowly, as if he knew you would say it." } }
+    ] },
+  { "id": "act1_leave_hungry", "speaker": "mother", "scene": "road", "title": "The Morning", "once": true,
+    "text": "\"There is no grain. We cannot feed you, or the others, through the winter. Earn your bread out there and send us some, and bring {kin} back to me.\"",
+    "choices": [
+      { "label": "\"You will eat this winter. I swear it.\"", "outcome": { "text": "Your neighbours shoulder their packs. {kin} is already on the road." } }
     ] }
 ] }

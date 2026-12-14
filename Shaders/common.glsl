@@ -85,15 +85,18 @@ float OneFly(vec3 w, vec4 l)
 }
 vec3 FlyLight(vec3 w)
 {
+    if (Fly0.w <= 0.0) return vec3(0.0);
     float s = OneFly(w, Fly0) + OneFly(w, Fly1) + OneFly(w, Fly2) + OneFly(w, Fly3) + OneFly(w, Fly4) + OneFly(w, Fly5)
             + OneFly(w, Fly6) + OneFly(w, Fly7) + OneFly(w, Fly8) + OneFly(w, Fly9) + OneFly(w, Fly10) + OneFly(w, Fly11);
     return vec3(0.62, 0.9, 0.2) * min(s, 1.3);
 }
 vec3 LampLight(vec3 w, vec3 normal)
 {
+    vec3 res = FlyLight(w);
+    if (Lamp0.w <= 0.0) return res;
     float s = OneLamp(w, Lamp0, normal) + OneLamp(w, Lamp1, normal) + OneLamp(w, Lamp2, normal) + OneLamp(w, Lamp3, normal)
             + OneLamp(w, Lamp4, normal) + OneLamp(w, Lamp5, normal) + OneLamp(w, Lamp6, normal) + OneLamp(w, Lamp7, normal);
-    return vec3(1.05, 0.48, 0.15) * min(s * 9.0, 1.1) + FlyLight(w);
+    return vec3(1.05, 0.48, 0.15) * min(s * 9.0, 1.1) + res;
 }
 
 vec3 TorchLight(vec3 w, vec3 normal)
@@ -122,6 +125,7 @@ vec3 OneGlow(vec3 w, vec4 g, vec4 c)
 }
 vec3 GlowLight(vec3 w)
 {
+    if (Glow0.w == 0.0) return vec3(0.0);
     return OneGlow(w, Glow0, GlowCol0) + OneGlow(w, Glow1, GlowCol1) + OneGlow(w, Glow2, GlowCol2) + OneGlow(w, Glow3, GlowCol3);
 }
 

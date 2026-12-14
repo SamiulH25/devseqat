@@ -66,6 +66,9 @@ public sealed class Settings
     public bool Bloom = true, Vignette = true;
     /// On the screen in battle: numbers over the men hit, the kill-streak banner, the aiming mark, frames a second.
     public bool DamageNumbers = true, KillBanners = true, Crosshair = true, ShowFps;
+    /// Native performance overlay mode (F8 cycles): 0 = off, 1 = compact FPS/latency bar, 2 = full telemetry + sparkline.
+    public int PerfOverlay;
+    public int PerfLevel => PerfOverlay > 0 ? Math.Clamp(PerfOverlay, 0, 2) : ShowFps ? 1 : 0;
     public bool MuteUnfocused;
     /// Fullscreen as a borderless window over the desktop, rather than taking the display over.
     public bool Borderless = true;

@@ -66,21 +66,21 @@ static class Coach
     }
 
     /// A line of text with its [KEYS] drawn as caps.
-    public static int Task(Ui ui, string s, int x, int y, Color c)
+    public static int Task(Ui ui, string s, int x, int y, Color c, int size = 1)
     {
         int i = 0;
         while (i < s.Length)
         {
             int a = s.IndexOf('[', i);
             string plain = a < 0 ? s[i..] : s[i..a];
-            if (plain != "") { ui.Text(plain, x, y, c, 1); x += ui.TW(plain, 1); }
+            if (plain != "") { ui.Text(plain, x, y, c, size); x += ui.TW(plain, size); }
             if (a < 0) break;
             int b = s.IndexOf(']', a);
             string key = s[(a + 1)..b];
-            int kw = ui.TW(key, 1) + ui.U(9);
-            var cap = new Rectangle(x + ui.U(1), y - ui.U(4), kw, ui.U(15));
+            int kw = ui.TW(key, size) + ui.U(9);
+            var cap = new Rectangle(x + ui.U(1), y - ui.U(4), kw, ui.U(size == 1 ? 15 : 24));
             ui.Rect(cap, Kit.Parchment); ui.Rect(new Rectangle(cap.X, cap.Bottom - ui.U(2), kw, ui.U(2)), Kit.GiltDark);
-            ui.TextPlain(key, cap.X + ui.U(4), y, Kit.IronDark, 1);
+            ui.TextPlain(key, cap.X + ui.U(4), y, Kit.IronDark, size);
             x += kw + ui.U(4);
             i = b + 1;
         }

@@ -47,6 +47,13 @@ partial class BattleScreen
             tipUi.End();
             return;
         }
+        if (SetPieceCutting)
+        {
+            tipUi.Begin(gd.Viewport, Point.Zero, false);
+            DrawSetPieceCut(tipUi);
+            tipUi.End();
+            return;
+        }
         FrameProf.Begin("hud");
         if (!hudSynced) SyncHud();
         else { hud.View = view; hud.Proj = proj; hud.Mouse = shotMouse ?? (shotNoMouse ? new Point(-999, -999) : ms.Position); }
@@ -192,7 +199,6 @@ partial class BattleScreen
             Vector4? protoOutline = ModelProtoMode switch { 1 => new Vector4(0.85f, 0.85f, 0.70f, 1f), 2 => new Vector4(0f, 0f, 0.2f, 1f), 3 => new Vector4(0.35f, 0.55f, 0.85f, 1f), 4 => new Vector4(1f, 0.95f, 0.90f, 1f), _ => null }; // MODEL_PROTO (throwaway)
             sh.PixelCompositeTo(sh.Scene(), pCol, pNd, ModelProtoMode > 0 ? 1 : pixelScale, proj, Sky.Grade, protoOutline);
             sh.MenDrawn = true;
-            gd.SetRenderTarget(sh.Scene());
             FrameProf.End("u3dComp");
             if (FrameProf.On) FrameProf.Count("u3dTris", Total3DVerts() / 3 + instTris);
             if (FrameProf.On) FrameProf.Count("u3dInst", Total3DInstances());
@@ -819,6 +825,7 @@ partial class BattleScreen
         if (do3D) StakePoles();
         if (do3D) FilmDressing(); // a film's tents and graves (BattleScreen.FilmScenes.cs)
         if (do3D) DrawSiege3D(); // ladders, flying stones (BattleScreen.Siege.cs)
+        if (do3D) DrawStoryCart(); // a set piece's grain cart (BattleScreen.SetPiece.cs)
         if (do3D) DrawEngines3D(); // solid lit 3D siege engines (BattleScreen.Engines3D.cs)
         if (do3D && !forSun) TorchPoles();
         if (do3D && !forSun) DrawDebris3D();

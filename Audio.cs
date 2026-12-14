@@ -55,11 +55,12 @@ sealed partial class AudioEngine
     readonly Dictionary<Cue, int> playedThisFrame = new(), lastVersion = new();
     readonly Dictionary<int, int> familyThisFrame = new();
     readonly Dictionary<Bed, (SoundEffectInstance I, float Level, float Want)> beds = new();
+    readonly List<Bed> bedKeys = new();
     readonly ConcurrentDictionary<string, float[]> legacyMade = new();
     readonly Random pick = new(1);
 
-    readonly ConcurrentDictionary<Cue, (float[][] Near, float[][]? Far)> cueData = new();
-    readonly ConcurrentDictionary<Bed, float[]> bedData = new();
+    readonly ConcurrentDictionary<Cue, (byte[][] NearPcm, byte[][]? FarPcm, float[][]? Near, float[][]? Far)> cueData = new();
+    readonly ConcurrentDictionary<Bed, (byte[] Pcm, float[]? Raw)> bedData = new();
 
     AudioStreamer? streamer;
     MusicTrack track = MusicTrack.None;
@@ -74,7 +75,8 @@ sealed partial class AudioEngine
         {
             using (var probe = new SoundEffect(new byte[128], Synth.Rate, AudioChannels.Mono)) { }
             streamer = new AudioStreamer();
-            Task.Run(MakeAll);
+            var loader = new Thread(MakeAll) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "IronfieldAudioLoader" };
+            loader.Start();
             Enabled = true;
         }
         catch (Exception e)
@@ -94,10 +96,18 @@ sealed partial class AudioEngine
                 foreach (var c in cs)
                 {
                     var v = AudioAssets.LoadCue(c) ?? Synth.Cues(c);
-                    cueData[c] = (v, Synth.InWorld(c) ? v.Select(Synth.Far).ToArray() : null);
+                    var farV = Synth.InWorld(c) ? v.Select(Synth.Far).ToArray() : null;
+                    cueData[c] = (v.Select(ToPcm).ToArray(), farV?.Select(ToPcm).ToArray(), Clip.On ? v : null, Clip.On ? farV : null);
                 }
             }
-            void Beds(params Bed[] bs) { foreach (var b in bs) bedData[b] = AudioAssets.LoadBed(b) ?? Synth.MakeBed(b); }
+            void Beds(params Bed[] bs)
+            {
+                foreach (var b in bs)
+                {
+                    var raw = AudioAssets.LoadBed(b) ?? Synth.MakeBed(b);
+                    bedData[b] = (ToPcm(raw), Clip.On ? raw : null);
+                }
+            }
             Cues(Cue.Click, Cue.Hover, Cue.Page, Cue.Coin);
             Beds(Bed.Wind);
             Cues(Enum.GetValues<Cue>().Where(c => !cueData.ContainsKey(c)).ToArray());
@@ -116,8 +126,8 @@ sealed partial class AudioEngine
     {
         if (near.ContainsKey(c)) return true;
         if (!cueData.TryGetValue(c, out var d)) return false;
-        near[c] = d.Near.Select(Make).ToArray();
-        if (d.Far != null) far[c] = d.Far.Select(Make).ToArray();
+        near[c] = d.NearPcm.Select(Make).ToArray();
+        if (d.FarPcm != null) far[c] = d.FarPcm.Select(Make).ToArray();
         return true;
     }
 
@@ -194,7 +204,7 @@ sealed partial class AudioEngine
         lastVersion[c] = v;
         float spread = AudioAssets.CuePitchSpread(c, Synth.InWorld(c) ? 0.12f : 0.04f);
         float pitch = (pick.NextSingle() - 0.5f) * spread;
-        if (Clip.On) { Clip.Sound(distant && cueData[c].Far is { } fd ? fd[v] : cueData[c].Near[v], Math.Clamp(volume * Settings.Current.SfxVolume, 0, 1), pitch, pan); return; }
+        if (Clip.On) { var cd = cueData[c]; Clip.Sound(distant && cd.Far is { } fd ? fd[v] : cd.Near![v], Math.Clamp(volume * Settings.Current.SfxVolume, 0, 1), pitch, pan); return; }
         if (LogOn) played++;
         set[v].Play(Math.Clamp(volume * Sfx, 0, 1), pitch, Math.Clamp(pan, -1, 1));
     }
@@ -250,9 +260,10 @@ sealed partial class AudioEngine
         if (!beds.TryGetValue(b, out var e))
         {
             if (!bedData.TryGetValue(b, out var data)) return;
-            var i = Make(data).CreateInstance();
+            var i = Make(data.Pcm).CreateInstance();
             i.IsLooped = true; i.Volume = 0; i.Play();
             beds[b] = e = (i, 0, 0);
+            bedKeys.Add(b);
         }
         beds[b] = (e.I, e.Level, Math.Clamp(level, 0, 1));
     }
@@ -403,18 +414,19 @@ sealed partial class AudioEngine
         StepDistant(dt);
         if (LogOn && (logAcc += dt) >= 1f) { logAcc = 0; LogState(); }
 
-        foreach (var b in beds.Keys.ToList())
+        for (int bi = 0; bi < bedKeys.Count; bi++)
         {
+            var b = bedKeys[bi];
             var (i, level, want) = beds[b];
             want = MathF.Max(0, want - dt); // asked again by the screen every 0.1 s in battle, else fade over ~1 s
             level = BedStep(level, want, dt);
             i.Volume = Clip.On ? 0 : Math.Clamp(level * BedGain(b) * Amb * bedDuck, 0, 1);
-            if (Clip.On) Clip.Bed(b, bedData[b], level * BedGain(b) * Settings.Current.AmbienceVolume * bedDuck);
+            if (Clip.On && bedData[b].Raw is { } raw) Clip.Bed(b, raw, level * BedGain(b) * Settings.Current.AmbienceVolume * bedDuck);
             beds[b] = (i, level, want);
         }
     }
 
-    static SoundEffect Make(float[] s)
+    static byte[] ToPcm(float[] s)
     {
         var bytes = new byte[s.Length * 2];
         for (int i = 0; i < s.Length; i++)
@@ -423,6 +435,8 @@ sealed partial class AudioEngine
             bytes[2 * i] = (byte)v;
             bytes[2 * i + 1] = (byte)(v >> 8);
         }
-        return new SoundEffect(bytes, Synth.Rate, AudioChannels.Mono);
+        return bytes;
     }
+
+    static SoundEffect Make(byte[] pcm) => new(pcm, Synth.Rate, AudioChannels.Mono);
 }

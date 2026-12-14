@@ -146,7 +146,7 @@ public sealed partial class Campaign
     };
     static readonly string[] Roles = { "lord", "companion", "man", "other", "settlement", "site", "band", "company" };
     /// Words in the text that are not roles: filled from the captain, the man, the place and the moment.
-    static readonly string[] FreeHoles = { "realm", "liege", "rival", "home", "field", "dead", "here", "province", "season", "fallen" };
+    static readonly string[] FreeHoles = { "realm", "liege", "rival", "home", "field", "dead", "here", "province", "season", "fallen", "kin", "relation", "village", "mother", "father" };
 
     static List<EventDef>? events;
     public static IReadOnlyList<EventDef> Events => events ??= LoadEvents();
@@ -278,7 +278,7 @@ public sealed partial class Campaign
         if (!text.Contains('{')) return text;
         string realm = Captain.Contract >= 0 ? FactionNames[Captain.Contract] : "realm";
         var here = SettlementAt(Player.Pos);
-        return text.Replace("{settlement}", pe.Settlement >= 0 ? SettlementById(pe.Settlement).Name : "the town")
+        return FillFamily(text).Replace("{settlement}", pe.Settlement >= 0 ? SettlementById(pe.Settlement).Name : "the town")
             .Replace("{lord}", CharacterById(pe.Lord)?.Name ?? "a lord")
             .Replace("{band}", PartyById(pe.Party)?.Name ?? "brigands")
             .Replace("{company}", Player.Companies.FirstOrDefault(c => c.Id == pe.Company)?.Name ?? "the company")

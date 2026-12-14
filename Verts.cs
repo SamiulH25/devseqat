@@ -2,15 +2,17 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Ironfield;
 
-/// Growable vertex array reused every frame, backed by a ring-buffered DynamicVertexBuffer using NoOverwrite
-/// streaming so OpenGL only orphans the buffer on wrap-around instead of every draw call.
+/// Growable vertex array reused every frame, backed by a 4-slot ring of DynamicVertexBuffers using Discard
+/// orphaning (MonoGame Native DesktopGL4 only exposes a bool discard flag; NoOverwrite falls back to synchronous
+/// glBufferSubData, which stalls on Windows NVIDIA OpenGL drivers).
 sealed class Verts<T> : IDisposable where T : struct, IVertexType
 {
     const int Chunk = 60000;
+    const int RingCount = 4;
     public T[] A = new T[1024];
     public int N;
-    DynamicVertexBuffer? vb;
-    int ringOffset, vertexStride;
+    readonly DynamicVertexBuffer?[] vbs = new DynamicVertexBuffer?[RingCount];
+    int ringIdx;
 
     public void Reserve(int extra)
     {
@@ -32,25 +34,24 @@ sealed class Verts<T> : IDisposable where T : struct, IVertexType
         if (primitiveCount <= 0) return;
         int stride = type == PrimitiveType.LineList ? 2 : 3;
         int count = primitiveCount * stride;
-        int needCap = Math.Max(4096, count * 2);
+        int slot = ringIdx++ % RingCount;
+        var vb = vbs[slot];
         if (vb == null || vb.IsDisposed || vb.VertexCount < count)
         {
             vb?.Dispose();
             int cap = 4096;
-            while (cap < needCap) cap *= 2;
-            vb = new DynamicVertexBuffer(gd, typeof(T), cap, BufferUsage.WriteOnly);
-            vertexStride = vb.VertexDeclaration.VertexStride;
-            ringOffset = 0;
+            while (cap < count) cap *= 2;
+            vbs[slot] = vb = new DynamicVertexBuffer(gd, typeof(T), cap, BufferUsage.WriteOnly);
         }
-        SetDataOptions opt;
-        if (ringOffset + count > vb.VertexCount) { ringOffset = 0; opt = SetDataOptions.Discard; }
-        else opt = ringOffset == 0 ? SetDataOptions.Discard : SetDataOptions.NoOverwrite;
-        vb.SetData(ringOffset * vertexStride, A, 0, count, vertexStride, opt);
+        vb.SetData(A, 0, count, SetDataOptions.Discard);
         gd.SetVertexBuffer(vb);
         for (int s = 0; s < primitiveCount; s += Chunk)
-            gd.DrawPrimitives(type, ringOffset + s * stride, Math.Min(Chunk, primitiveCount - s));
-        ringOffset += count;
+            gd.DrawPrimitives(type, s * stride, Math.Min(Chunk, primitiveCount - s));
     }
 
-    public void Dispose() { vb?.Dispose(); vb = null; ringOffset = 0; }
+    public void Dispose()
+    {
+        for (int i = 0; i < RingCount; i++) { vbs[i]?.Dispose(); vbs[i] = null; }
+        ringIdx = 0;
+    }
 }

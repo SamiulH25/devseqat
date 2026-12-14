@@ -203,7 +203,7 @@ sealed partial class Hud
     void Text(string s, float x, float y, Color c, int scale = 2)
     {
         s = Casing.Line(s);
-        Overflow.Text(s, x, y, TW(s, scale));
+        if (Overflow.On) Overflow.Text(s, x, y, font.MeasureHud(s, scale, Ui));
         font.DrawHud(sb, s, new Vector2(x, y), c, scale, Ui);
     }
     int TW(string s, int scale = 2) => font.MeasureHud(Casing.Line(s), scale, Ui);
@@ -229,15 +229,33 @@ sealed partial class Hud
     void TextE(string s, float x, float y, Color c)
     {
         s = Casing.Line(s);
-        Overflow.Text(s, x, y, TWE(s));
+        if (Overflow.On) Overflow.Text(s, x, y, font.MeasureHud(s, 1, TextUi));
         font.DrawHud(sb, s, new Vector2(x, y), c, 1, TextUi);
     }
-    void TextER(string s, float rx, float y, Color c) => TextE(s, rx - TWE(s), y, c);
+    void TextER(string s, float rx, float y, Color c)
+    {
+        s = Casing.Line(s);
+        int w = font.MeasureHud(s, 1, TextUi);
+        if (Overflow.On) Overflow.Text(s, rx - w, y, w);
+        font.DrawHud(sb, s, new Vector2(rx - w, y), c, 1, TextUi);
+    }
     /// The top to give essential writing so its capitals sit in the middle of a box (the body face's capitals are about 7 x `TextUi`
     /// tall and start a little below the pen).
     float TextMid(float boxY, float boxH) => boxY + boxH / 2f - TextUi * 3.5f;
-    void TextC(string s, float cx, float y, Color c, int scale = 2) => Text(s, cx - TW(s, scale) / 2f, y, c, scale);
-    void TextR(string s, float rx, float y, Color c, int scale = 2) => Text(s, rx - TW(s, scale), y, c, scale);
+    void TextC(string s, float cx, float y, Color c, int scale = 2)
+    {
+        s = Casing.Line(s);
+        int w = font.MeasureHud(s, scale, Ui);
+        if (Overflow.On) Overflow.Text(s, cx - w / 2f, y, w);
+        font.DrawHud(sb, s, new Vector2(cx - w / 2f, y), c, scale, Ui);
+    }
+    void TextR(string s, float rx, float y, Color c, int scale = 2)
+    {
+        s = Casing.Line(s);
+        int w = font.MeasureHud(s, scale, Ui);
+        if (Overflow.On) Overflow.Text(s, rx - w, y, w);
+        font.DrawHud(sb, s, new Vector2(rx - w, y), c, scale, Ui);
+    }
 
     static Color MoraleColor(float m) => m < Battle.RoutAt ? Bad : m < Battle.RallyAt ? Warn : Ok;
 

@@ -132,19 +132,22 @@ sealed partial class World
         if (any) PublishSmoke();
     }
 
-    /// Draw the places' tiles inside `view` with the effect pass already applied.
-    void DrawPlaces(BoundingFrustum view)
+    /// Draw the places' tiles inside `view` and `cullDist2` (0 = unlimited) with the effect pass already applied.
+    void DrawPlaces(BoundingFrustum view, float cullDist2 = 0, bool depthOnly = false)
     {
-        FlushPlaces();
+        if (!depthOnly) FlushPlaces();
         int tiles = 0, tris = 0;
-        foreach (var tile in placeTiles)
+        for (int i = 0; i < placeTiles.Count; i++)
         {
-            if (tile.Vb == null || tile.Tris == 0 || !view.Intersects(tile.Box)) continue;
+            var tile = placeTiles[i];
+            if (tile.Vb == null || tile.Tris == 0) continue;
+            if (cullDist2 > 0 && BoxDistSq(tile.Box, plantEye) > cullDist2) continue;
+            if (!view.Intersects(tile.Box)) continue;
             gd.SetVertexBuffer(tile.Vb);
             for (int s = 0; s < tile.Tris; s += Chunk) gd.DrawPrimitives(PrimitiveType.TriangleList, s * 3, Math.Min(Chunk, tile.Tris - s));
             tiles++; tris += tile.Tris;
         }
-        PlaceCost = (tiles, tris);
+        if (!depthOnly) PlaceCost = (tiles, tris);
     }
 
     // ---------- the places ----------

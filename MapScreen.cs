@@ -690,8 +690,12 @@ sealed partial class MapScreen
         float mapFogInner = MathF.Max(activeR * 0.90f * Math.Clamp(fogK, 0.75f, 1f), 60f);
         float mapFogOuter = MathF.Max(activeR * 1.62f * Math.Clamp(fogK, 0.80f, 1f), mapFogInner + 75f);
         var mapFog = bare ? Vector4.Zero : new Vector4(focus.X, focus.Y, mapFogInner, mapFogOuter);
-        world!.PlantFocus = focus;
-        world.PlantPrefetchRadius = mapFogOuter + 96f;
+        world!.plantEye = eye;
+        world.PlantFocus = focus;
+        // Distance fog reaches 100% solid mist at fogEnd * Sky.FogScale; cull distant foliage/plants/places past +40 m margin
+        // (terrain keeps its horizon silhouette; staged bare/instant shots keep full range).
+        world.FogCullDist = bare || Ui.Instant ? 0f : fogEnd * Sky.FogScale + 40f;
+        world.PlantPrefetchRadius = world.FogCullDist > 0 ? MathF.Min(mapFogOuter + 96f, world.FogCullDist) : mapFogOuter + 96f;
         world.SetFog(fogStart, fogEnd);
         spriteFx.FogStart = fogStart;
         spriteFx.FogEnd = fogEnd;
@@ -790,7 +794,7 @@ sealed partial class MapScreen
                     gd.Clear(Color.Transparent);
                     gd.SetRenderTarget(pCol);
                     gd.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Transparent, 1f, 0);
-                    world!.DrawDepthOnly(sh, view, proj, eye, time);
+                    world!.DrawDepthOnly(sh, view, proj, eye, time, unitsMaxDist);
                     gd.SetRenderTargets(pCol, pNd);
                     sh.Setup(sh.Unit3D, view * proj, eye, time, shadows, 1.2f);
                     sh.Unit3D.Parameters["View"].SetValue(view);
@@ -799,7 +803,6 @@ sealed partial class MapScreen
                     sh.MenDrawn = true;
                     FrameProf.End("u3dDraw");
                 }
-                gd.SetRenderTarget(sh.Scene());
                 BuildSmoke(view);
                 if (soft.N > 0)
                 {
@@ -970,16 +973,32 @@ sealed partial class MapScreen
         foreach (var band in escorts.Values) foreach (var e in band) yield return (e, terrain.Height(e.Pos));
     }
 
-    /// The spots the woods are thinned from: camps and bands nearest what the camera looks at.
+    readonly (Party? P, float D2)[] revealTop = new (Party?, float)[8];
+
+    /// The spots the woods are thinned from: camps and bands nearest what the camera looks at (zero per-frame LINQ allocs).
     void SetReveal(Shading sh)
     {
-        int n = 0;
+        int cap = Math.Min(sh.Reveal.Length, revealTop.Length), n = 0;
         if (!bare)
-            foreach (var p in C.S.Parties.Where(p => !p.Down && Sees(p)).OrderBy(p => p == C.Player ? -1 : Vector2.DistanceSquared(p.Pos, focus)).Take(sh.Reveal.Length))
+        {
+            var parties = C.S.Parties;
+            for (int pi = 0; pi < parties.Count; pi++)
             {
-                var at = bearers.TryGetValue(p.Id, out var u) ? u.Pos : p.Pos;
-                sh.Reveal[n++] = new Vector4(at.X, terrain.Height(at), at.Y, p.Lair ? 7f : 5.5f);
+                var p = parties[pi];
+                if (p.Down || !Sees(p)) continue;
+                float d2 = p == C.Player ? -1f : Vector2.DistanceSquared(p.Pos, focus);
+                if (n == cap && d2 >= revealTop[cap - 1].D2) continue;
+                int pos = n < cap ? n++ : cap - 1;
+                while (pos > 0 && d2 < revealTop[pos - 1].D2) { revealTop[pos] = revealTop[pos - 1]; pos--; }
+                revealTop[pos] = (p, d2);
             }
+            for (int i = 0; i < n; i++)
+            {
+                var p = revealTop[i].P!;
+                var at = bearers.TryGetValue(p.Id, out var u) ? u.Pos : p.Pos;
+                sh.Reveal[i] = new Vector4(at.X, terrain.Height(at), at.Y, p.Lair ? 7f : 5.5f);
+            }
+        }
         while (n < sh.Reveal.Length) sh.Reveal[n++] = Vector4.Zero;
     }
 
@@ -992,6 +1011,14 @@ sealed partial class MapScreen
     float lifeDt;
     (Vector2, float, Quality) lifeView;
     readonly object lifeLock = new();
+    // Reusable snapshot lists filled only while lifeTask is idle (zero per-frame LINQ allocations on the map).
+    readonly List<Vector2> lifeSpots = new(), lifeCarrion = new();
+    readonly List<(int Id, Vector2 Pos, float Facing, bool Pilgrims)> lifeCaravans = new();
+    readonly List<(int Id, Vector2 Pos, int Men, int Tier)> lifeHoldouts = new();
+    readonly List<(int Id, Vector2 Pos, int Men, int Tier, Color Col)> lifeBanditCamps = new();
+    readonly List<(int Id, Vector2 Pos)> lifeNests = new(), lifeWalkers = new();
+    readonly List<(int Id, Vector2 Pos, Color Cloth)> lifeCairns = new();
+    readonly List<(int Kind, Vector2 Pos, int Stage)> lifeStones = new();
 
     /// Wait for the worker (before the life it works on is replaced) and keep what it made.
     void FinishLife()
@@ -1011,32 +1038,42 @@ sealed partial class MapScreen
         if (lifeTask is { IsCompleted: false }) return; // still at it: its step covers the time we add up meanwhile
         if (lifeTask?.IsFaulted == true) FinishLife(); // report the failure once, then carry on
         lifeTask = null;
-        var spots = new List<Vector2>(partySpots.Capacity);
-        foreach (var p in C.S.Parties) if (!p.Down) spots.Add(p.Pos);
-        var carrion = C.S.Graves.Select(g => g.Pos).Concat(C.Map.Sites.Where(s => s.Kind == "battlefield").Select(s => s.Pos)).ToList();
-        var caravans = C.S.Parties.Where(p => p.Kind == PartyKind.Caravan && !p.Down && Sees(p)).Select(p => (p.Id, p.Pos, p.Facing, p.Breed == "pilgrims")).ToList();
-        (Vector2, float, Color)? ship = C.Sailing ? (C.Player.Pos, C.Player.Facing, Style.Sides[Style.PaletteOf(C.SideOf(C.Player))].Cloth) : null;
-        var holdouts = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "goblin" && Sees(p)).Select(p => (p.Id, p.Pos, p.Men, p.Tier)).ToList();
-        var banditCamps = C.BanditCamps.Where(Sees).Select(p => (p.Id, p.Pos, p.Men, p.Tier, OutlawColor(p))).ToList();
+        lifeSpots.Clear();
+        foreach (var p in C.S.Parties) if (!p.Down) lifeSpots.Add(p.Pos);
+        lifeCarrion.Clear();
+        foreach (var g in C.S.Graves) lifeCarrion.Add(g.Pos);
+        foreach (var s in C.Map.Sites) if (s.Kind == "battlefield") lifeCarrion.Add(s.Pos);
+        lifeCaravans.Clear(); lifeHoldouts.Clear(); lifeNests.Clear(); lifeWalkers.Clear();
+        foreach (var p in C.S.Parties)
+        {
+            if (p.Down || !Sees(p)) continue;
+            if (p.Kind == PartyKind.Caravan) lifeCaravans.Add((p.Id, p.Pos, p.Facing, p.Breed == "pilgrims"));
+            else if (p.Lair && p.Breed == "goblin") lifeHoldouts.Add((p.Id, p.Pos, p.Men, p.Tier));
+            else if (p.Lair && p.Breed == "spider") lifeNests.Add((p.Id, p.Pos));
+            else if (p.Kind == PartyKind.Monster && !p.Lair) lifeWalkers.Add((p.Id, p.Pos));
+        }
+        lifeBanditCamps.Clear();
+        foreach (var p in C.BanditCamps) if (Sees(p)) lifeBanditCamps.Add((p.Id, p.Pos, p.Men, p.Tier, OutlawColor(p)));
         var cloth = Style.Sides[Style.PaletteOf(C.SideOf(C.Player))].Cloth;
-        var nests = C.S.Parties.Where(p => p.Lair && !p.Down && p.Breed == "spider" && Sees(p)).Select(p => (p.Id, p.Pos)).ToList();
-        var cairns = C.S.Cairns.Select(c => (c.Id, c.Pos, cloth)).ToList();
-        var stones = C.S.Bindings.Select(b => (b.Kind, b.Pos, b.Stage)).ToList();
-        var walkers = C.S.Parties.Where(p => p.Kind == PartyKind.Monster && !p.Lair && !p.Down && Sees(p)).Select(p => (p.Id, p.Pos)).ToList();
+        lifeCairns.Clear();
+        foreach (var c in C.S.Cairns) lifeCairns.Add((c.Id, c.Pos, cloth));
+        lifeStones.Clear();
+        foreach (var b in C.S.Bindings) lifeStones.Add((b.Kind, b.Pos, b.Stage));
+        (Vector2, float, Color)? ship = C.Sailing ? (C.Player.Pos, C.Player.Facing, cloth) : null;
         var (step, at, zm, hour, quality, shaded) = (lifeDt, focus, zoom, (float)(C.S.Hours % 24), lifeQuality, shading != null && lifeQuality != Quality.Low);
         var mapLife = life;
         lifeDt = 0;
         void Work()
         {
-            mapLife.SetCaravans(caravans);
-            mapLife.SetHoldouts(holdouts);
-            mapLife.SetBanditCamps(banditCamps);
-            mapLife.SetNests(nests);
-            mapLife.SetCairns(cairns);
-            mapLife.SetBindings(stones);
-            mapLife.SetWalkers(walkers);
+            mapLife.SetCaravans(lifeCaravans);
+            mapLife.SetHoldouts(lifeHoldouts);
+            mapLife.SetBanditCamps(lifeBanditCamps);
+            mapLife.SetNests(lifeNests);
+            mapLife.SetCairns(lifeCairns);
+            mapLife.SetBindings(lifeStones);
+            mapLife.SetWalkers(lifeWalkers);
             mapLife.Ship = ship;
-            mapLife.Update(step, at, zm, spots, carrion, hour, quality);
+            mapLife.Update(step, at, zm, lifeSpots, lifeCarrion, hour, quality);
             if (shaded) { var built = mapLife.Build(); lock (lifeLock) { lifeMesh = built; lifeFresh = true; } }
         }
         if (Ui.Instant) { Work(); return; }
@@ -1057,6 +1094,8 @@ sealed partial class MapScreen
         if (!bare) foreach (var (u, y) in Figures()) if (!u.Fled) puppet.Draw(u, y);
     }
 
+    float unitsMaxDist;
+
     void BuildUnits3D(Matrix viewer, Matrix frustumVp, bool forSun)
     {
         FrameProf.Begin("sprites");
@@ -1066,6 +1105,7 @@ sealed partial class MapScreen
         puppet3D.BeginCamera(viewer);
         float near2 = 120f * 120f, mid2 = 260f * 260f;
         float cullR = MathF.Max(160f, zoom * 3.8f), cullR2 = cullR * cullR;
+        float maxD2 = 0f;
         int drawn = 0;
         foreach (var (u, y) in Figures())
         {
@@ -1073,10 +1113,12 @@ sealed partial class MapScreen
             var center = new Vector3(u.Pos.X, y + 2.5f, u.Pos.Y);
             if (unitFrustum.Contains(new BoundingSphere(center, 8f)) == ContainmentType.Disjoint) continue;
             float d2 = Vector3.DistanceSquared(center, eye);
+            if (!forSun && d2 > maxD2) maxD2 = d2;
             puppet3D.Detail = forSun ? (d2 < near2 ? 1 : 2) : (d2 < near2 ? 0 : d2 < mid2 ? 1 : 2);
             puppet3D.TryDraw(u, y);
             drawn++;
         }
+        if (!forSun) unitsMaxDist = maxD2 > 0 ? MathF.Sqrt(maxD2) + 18f : 0f;
         if (FrameProf.On && !forSun) FrameProf.Count("u3dDrawn", drawn);
         FrameProf.End("sprites");
     }

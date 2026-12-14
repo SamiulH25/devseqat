@@ -19,6 +19,8 @@ public sealed class ActDef { public string Id = "", Title = ""; }
 public sealed class StoryPerson
 {
     public string Name = "", Culture = "";
+    /// "relative", "mother" or "father": the captain's own, whoever they are this campaign (the fields above are unused).
+    public string Family = "";
     public bool Female;
     public int Age = 40;
 }
@@ -30,6 +32,8 @@ public sealed class StoryStep
     public string At = "";
     /// The event raised as a scene when the step begins.
     public string Scene = "";
+    /// A story fight (Data/setpieces) played as soon as the step begins (Campaign/Opening.cs).
+    public string SetPiece = "";
     /// Conditions (Campaign/EventConditions.cs) that must all hold.
     public List<string> Done = new();
     /// Effects (Campaign/EventVerbs.cs) paid when it is done.
@@ -116,9 +120,9 @@ public sealed partial class Campaign
         : null;
 
     /// A story scene's speaker, as a character the portrait painter can draw.
-    public Character? Speaker(string id) => Story.People.TryGetValue(id, out var p)
-        ? new Character { Id = 90000 + Story.People.Keys.ToList().IndexOf(id), Kind = "kin", Name = p.Name, Culture = p.Culture, Female = p.Female, Age = p.Age, Faction = -1 }
-        : null;
+    public Character? Speaker(string id) => !Story.People.TryGetValue(id, out var p) ? null
+        : p.Family != "" ? CharacterById(p.Family switch { "mother" => Me.Mother, "father" => Me.Father, _ => Captain.Relative })
+        : new Character { Id = 90000 + Story.People.Keys.ToList().IndexOf(id), Kind = "kin", Name = p.Name, Culture = p.Culture, Female = p.Female, Age = p.Age, Faction = -1 };
 
     /// Data checks for the storyline.
     public static IEnumerable<string> ValidateStory()
@@ -134,6 +138,8 @@ public sealed partial class Campaign
             if (st.Acts.All(a => a.Id != s.Act)) yield return $"{s.Id}: unknown act {s.Act}";
             if (s.At != "" && !Enum.GetNames<SettlementKind>().Any(k => k.Equals(s.At, StringComparison.OrdinalIgnoreCase))) yield return $"{s.Id}: unknown place {s.At}";
             if (s.Scene != "" && EventOf(s.Scene) == null) yield return $"{s.Id}: no scene {s.Scene}";
+            if (s.SetPiece != "" && !File.Exists(Path.Combine(AppContext.BaseDirectory, "Data", "setpieces", s.SetPiece + ".json"))
+                && !File.Exists(Path.Combine("Data", "setpieces", s.SetPiece + ".json"))) yield return $"{s.Id}: no set piece {s.SetPiece}";
             if (s.Scene == "" && s.Done.Count == 0) yield return $"{s.Id}: nothing to do";
             foreach (var w in s.Done.Concat(s.Next.SelectMany(b => b.When))) if (CondProblem(w, null) is string p) yield return $"{s.Id}: {p}";
             foreach (var fx in s.Do) if (VerbProblem(fx, new EventDef()) is string p) yield return $"{s.Id}: {p}";

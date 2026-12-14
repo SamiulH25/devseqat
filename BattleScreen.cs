@@ -562,7 +562,7 @@ sealed partial class BattleScreen
 
         bool alive = battle.Player.Active;
         infoMode = !Overlay && ctl.Down(Act.InfoMode);
-        if (Overlay)
+        if (Overlay || SetPieceCutting)
         {
             battle.Input = new PlayerInput { Dir = aimDir };
             wheelOpen = false;
@@ -635,6 +635,7 @@ sealed partial class BattleScreen
         if (Ending && !pursuing) scale = 0.5f; // the last moments of the fight, slowed, before the result
         if (hitPause > 0) { hitPause -= dt; scale = 0; } // your blow lands: the moment holds (the sim simply waits; replays are unchanged)
         scale *= BeatScale; // the battle's cinematic beat slows the view (docs/archive/SPECTACLE.md S1); each tick's step is recorded
+        scale *= SetPieceSlow; // a story fight's cutscenes and prompts (BattleScreen.SetPiece.cs)
         if (scale > 0 && Settings.Current.PauseOnAlerts && battle.Alerts.Count > alertsSeen
             && battle.Alerts.Skip(alertsSeen).Any(a => a.Kind is "breaking" or "horse" or "leaderless")) { paused = true; scale = 0; battle.Log("Paused: see the alert."); }
         alertsSeen = battle.Alerts.Count;
@@ -653,7 +654,7 @@ sealed partial class BattleScreen
         else if (scale > 0)
         {
             // Fixed-timestep accumulator (60 Hz) avoids both over-ticking above 60 fps and the 2x-tick cliff at 59 fps.
-            float FixedDt = 1f / 60f * (Clip.On ? MathF.Min(1, Clip.Speed) : 1); // a clip's slow motion steps finer
+            float FixedDt = 1f / 60f * (Clip.On ? MathF.Min(1, Clip.Speed) : SetPieceSlow); // a clip's or a story's slow motion steps finer
             simAcc = MathF.Min(simAcc + dt * scale, FixedDt * 8f);
             bool stepped = false;
             int simTicks = 0;

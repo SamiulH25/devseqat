@@ -126,6 +126,7 @@ sealed partial class ScreenHost : Game
         Window.AllowUserResizing = true;
         Window.Title = "Ironfield";
         Window.TextInput += (_, e) => { if (Ui.Typed.Count < 32) Ui.Typed.Enqueue(e.Character); };
+        if (OperatingSystem.IsWindows()) WinTime.Begin();
     }
 
     /// The back buffer asked for: the chosen size, or the desktop's own (always so when borderless).
@@ -169,7 +170,7 @@ sealed partial class ScreenHost : Game
         fadeUi = new Ui(Sb, Art, Font);
         if (Environment.GetEnvironmentVariable("IRONFIELD_QUALITY") is { Length: > 0 } q && Enum.TryParse<Quality>(q, true, out var qv)) Quality = qv;
         string? shaderError = null;
-        try { Shading = new Shading(GraphicsDevice); }
+        try { Shading = new Shading(GraphicsDevice); Shading.WarmUp(); }
         catch (Exception e) { Console.WriteLine("shaders unavailable: " + e.Message); Quality = Quality.Low; shaderError = e.Message; }
         MeshKit = meshes.GetAwaiter().GetResult();
         if (Shading != null && MeshKit != null) Portrait3D.Now = new(GraphicsDevice, Shading, MeshKit, () => Quality != Quality.Low);
@@ -253,10 +254,10 @@ sealed partial class ScreenHost : Game
         {
             loadStage = "SHAPING THE LAND AND ITS REALMS";
             var c = Campaign.New(seed, realm, making);
-            c.S.Story = story;
+            if (story) c.StartOpening(); // Act 1: you and your neighbours, the raid first
             if (campaignShots == null && making == null) c.OfferRoad(); // the first choice: how the captain fights (P5)
             if (campaignShots == null || openingOnly) c.S.Hours = MorningStart; // the first thing seen of the land is by daylight
-            if (campaignShots == null && !Settings.Current.TutorialDone) c.BeginTutorial(); // first-campaign interactive tutorial
+            if (campaignShots == null && !story && !Settings.Current.TutorialDone) c.BeginTutorial(); // first-campaign interactive tutorial
             return c;
         }
         if (campaignShots != null)
@@ -387,11 +388,13 @@ sealed partial class ScreenHost : Game
     protected override void Update(GameTime gameTime)
     {
         FrameProf.Begin("update");
-        if (Clip.On && !Clip.Step(this)) { SuppressDraw(); return; } // a clip script: its clock, its input (Clip.cs)
+        perf.BeginUpdate();
+        if (Clip.On && !Clip.Step(this)) { perf.EndUpdate(); SuppressDraw(); return; } // a clip script: its clock, its input (Clip.cs)
         Inp.Focused = IsActive;
         Inp.Settle();
         kb = Inp.Keys(); ms = Inp.Mouse();
         Ctl.Update(kb, ms);
+        HandlePerfKeys();
         float dt = Clip.On ? Clip.Dt * Clip.Speed : MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 1 / 30f);
         if (SettingsPanel.Open)
         {
@@ -399,6 +402,8 @@ sealed partial class ScreenHost : Game
             SettingsPanel.Update();
             Audio?.Overlay();
             base.Update(gameTime);
+            perf.EndUpdate();
+            FrameProf.End("update");
             return;
         }
         if (Ctl.Pressed(Act.Graphics))
@@ -413,6 +418,7 @@ sealed partial class ScreenHost : Game
         switch (mode)
         {
             case Mode.Title:
+                if (shown != Mode.Title) title.InvalidateSaves();
                 IsMouseVisible = !title.MakerPlaying;
                 title.Update(dt);
                 Audio?.Music(title.MakerPlaying ? MusicTrack.None : title.InCreator ? MusicTrack.Creator : MusicTrack.Title);
@@ -426,6 +432,7 @@ sealed partial class ScreenHost : Game
             case Mode.Map:
                 IsMouseVisible = true;
                 if (mapBench) map.BenchStep(mapBenchStage, dt);
+                if (campaignShots == null && campaign is { StoryFight.Length: > 0 }) { PlayStoryFight(); break; } // a loaded save still owes it
                 map.Update(dt, IsActive);
                 map.Soundscape(Audio, dt);
                 break;
@@ -440,6 +447,7 @@ sealed partial class ScreenHost : Game
         SetPieceShots();
         if (campaignShots != null) { shotFrames++; if (openingOnly) OpeningShots(); else CampaignShots(); }
         base.Update(gameTime);
+        perf.EndUpdate();
         FrameProf.End("update");
     }
 
@@ -472,22 +480,51 @@ sealed partial class ScreenHost : Game
         Sb.End();
     }
 
-    float fps = 60;
-    Ui? fpsUi;
+    readonly PerfStats perf = new();
+    PerfOverlay? perfUi;
+    bool prevF8;
+    int perfCalls, perfPrims, perfTargets;
 
-    void DrawFps(float dt)
+    /// F8 cycles the native performance overlay (Off -> Compact -> Full -> Off); Shift+F8 writes a diagnostic report.
+    void HandlePerfKeys()
     {
-        if (dt > 0) fps = MathHelper.Lerp(fps, 1 / dt, 0.05f);
-        var u = fpsUi ??= new Ui(Sb, Art, Font);
-        u.Begin(GraphicsDevice.Viewport, Point.Zero, false);
-        u.Text($"{fps:0} FPS", u.U(4), u.H - u.U(12), Style.Text, 1);
-        u.End();
+        bool f8 = !Clip.On && kb.IsKeyDown(Keys.F8);
+        if (f8 && !prevF8)
+        {
+            if (kb.IsKeyDown(Keys.LeftShift) || kb.IsKeyDown(Keys.RightShift))
+            {
+                var pp = GraphicsDevice.PresentationParameters;
+                var st = Settings.Current;
+                if (perf.SaveReport(mode.ToString(), Quality.ToString(), pp.BackBufferWidth, pp.BackBufferHeight, st.VSync, st.FrameLimit, GraphicsAdapter.DefaultAdapter.Description) is { } file)
+                {
+                    perfUi ??= new PerfOverlay(Sb, Art, Font);
+                    perfUi.NotifySaved(file, Ui.Now);
+                }
+            }
+            else
+            {
+                var st = Settings.Current;
+                st.PerfOverlay = (st.PerfLevel + 1) % 3;
+                st.ShowFps = st.PerfOverlay > 0;
+                st.Save();
+            }
+        }
+        prevF8 = f8;
+    }
+
+    void DrawPerf()
+    {
+        int level = Settings.Current.PerfLevel;
+        if (level <= 0 || Ui.Instant || Clip.On) return;
+        perfUi ??= new PerfOverlay(Sb, Art, Font);
+        perfUi.Draw(GraphicsDevice, perf, level, mode.ToString(), Quality, mode == Mode.Battle ? battle.LodLevel : 1f, Ui.Now);
     }
 
     protected override void Draw(GameTime gameTime)
     {
         Portrait3D.Now?.Flush(); // before any sprite batch: it renders into its own targets
         FrameProf.Begin("draw");
+        perf.BeginDraw();
         wantCursor = IsMouseVisible; // the cursor is drawn by the game on Linux (see DrawCursor)
         if (SoftCursor) IsMouseVisible = false;
         Ui.Now = Clip.On ? Clip.Now : (float)gameTime.TotalGameTime.TotalSeconds;
@@ -513,7 +550,7 @@ sealed partial class ScreenHost : Game
         }
         Fade();
         if (SettingsPanel.Open) SettingsPanel.Draw();
-        if (Settings.Current.ShowFps) DrawFps((float)gameTime.ElapsedGameTime.TotalSeconds);
+        DrawPerf();
         CaptureShot();
         DrawCursor();
         if (Clip.On) Clip.Capture(GraphicsDevice);
@@ -524,16 +561,23 @@ sealed partial class ScreenHost : Game
         }
         Ui.FrameEnd();
         base.Draw(gameTime);
+        perf.EndDraw();
         FrameProf.End("draw");
-        if (FrameProf.On)
+        if (FrameProf.On || Settings.Current.PerfLevel >= 2 || PerfStats.LogOn)
         {
             var m = GraphicsDevice.Metrics;
-            FrameProf.Count("drawCalls", m.DrawCount);
-            FrameProf.Count("primK", m.PrimitiveCount / 1000);
-            FrameProf.Count("targets", m.TargetCount);
-            long allocNow = GC.GetTotalAllocatedBytes(false);
-            if (lastAllocBytes > 0) FrameProf.Count("allocKB", (allocNow - lastAllocBytes) / 1024);
-            lastAllocBytes = allocNow;
+            perfCalls = (int)m.DrawCount;
+            perfPrims = (int)m.PrimitiveCount;
+            perfTargets = (int)m.TargetCount;
+            if (FrameProf.On)
+            {
+                FrameProf.Count("drawCalls", m.DrawCount);
+                FrameProf.Count("primK", m.PrimitiveCount / 1000);
+                FrameProf.Count("targets", m.TargetCount);
+                long allocNow = GC.GetTotalAllocatedBytes(false);
+                if (lastAllocBytes > 0) FrameProf.Count("allocKB", (allocNow - lastAllocBytes) / 1024);
+                lastAllocBytes = allocNow;
+            }
         }
         if (mapBench && mode == Mode.Map)
         {
@@ -555,23 +599,45 @@ sealed partial class ScreenHost : Game
     long frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
 
     /// Hold the frame back until its share of a second has passed (`Settings.FrameLimit`); never in shots or clips.
+    /// Runs after Present so VSync paces at the monitor refresh without sleep-induced missed vblanks; on Windows uses a
+    /// high-resolution waitable timer + 1.5 ms spin tail for ~0.01 ms frame-pacing accuracy (no Thread.Sleep jitter).
     void LimitFrames()
     {
         int limit = Settings.Current.FrameLimit;
         if (limit > 0 && !IsFixedTimeStep && !Clip.On)
         {
-            var left = TimeSpan.FromSeconds(1.0 / limit) - System.Diagnostics.Stopwatch.GetElapsedTime(frameStart);
-            if (left > TimeSpan.Zero) Thread.Sleep(left);
+            long freq = System.Diagnostics.Stopwatch.Frequency;
+            long deadline = frameStart + (long)(freq / (double)limit);
+            long spinTail = freq * 15 / 10000; // 1.5 ms spin tail absorbs kernel wake-up latency
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            long rem = deadline - now;
+            if (rem > spinTail)
+            {
+                if (OperatingSystem.IsWindows()) WinTime.SleepTicks(rem - spinTail, freq);
+                else Thread.Sleep(Math.Max(1, (int)((rem - spinTail) * 1000 / freq)));
+                now = System.Diagnostics.Stopwatch.GetTimestamp();
+            }
+            while (now < deadline)
+            {
+                if (deadline - now > spinTail) Thread.Sleep(1);
+                else Thread.SpinWait(64);
+                now = System.Diagnostics.Stopwatch.GetTimestamp();
+            }
         }
         frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
     }
 
     protected override void EndDraw()
     {
-        LimitFrames();
         FrameProf.Begin("present");
+        perf.BeginPresent();
         base.EndDraw();
+        perf.EndPresent();
         FrameProf.End("present");
+        perf.BeginLimit();
+        LimitFrames();
+        perf.EndLimit();
+        perf.EndFrame(Settings.Current.PerfLevel > 0 || PerfStats.LogOn, perfCalls, perfPrims, perfTargets);
     }
 
     /// Black over a screen that just came up, lifting over 0.35 s (a battle holds it longer under its name plate).
@@ -628,10 +694,55 @@ sealed partial class ScreenHost : Game
 
     protected override void OnExiting(object sender, ExitingEventArgs args)
     {
+        Inp.Release();
+        if (OperatingSystem.IsWindows()) WinTime.End();
         Clip.Cut();
         brollStream?.Dispose();
         brollStream = null;
         base.OnExiting(sender, args);
+    }
+
+    /// Windows high-resolution frame pacing: requests 1 ms process timer resolution and creates a Win10/11
+    /// CREATE_WAITABLE_TIMER_HIGH_RESOLUTION waitable timer so frame-limit waits never stall on 15.6 ms ticks.
+    static class WinTime
+    {
+        const uint HighResFlag = 0x00000002, TimerAllAccess = 0x001F0003;
+        static bool active;
+        static IntPtr timer;
+        [System.Runtime.InteropServices.DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
+        [System.Runtime.InteropServices.DllImport("winmm.dll")] static extern uint timeEndPeriod(uint ms);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern IntPtr CreateWaitableTimerExW(IntPtr attr, string? name, uint flags, uint access);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern bool SetWaitableTimer(IntPtr handle, ref long dueTime, int period, IntPtr comp, IntPtr arg, bool resume);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle, uint ms);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+
+        public static void Begin()
+        {
+            if (!active) try { active = timeBeginPeriod(1) == 0; } catch { }
+            if (timer == IntPtr.Zero) try { timer = CreateWaitableTimerExW(IntPtr.Zero, null, HighResFlag, TimerAllAccess); } catch { }
+        }
+
+        public static void SleepTicks(long ticks, long freq)
+        {
+            if (timer != IntPtr.Zero)
+            {
+                long due100ns = -(ticks * 10_000_000L / freq);
+                if (due100ns < -1000 && SetWaitableTimer(timer, ref due100ns, 0, IntPtr.Zero, IntPtr.Zero, false))
+                {
+                    WaitForSingleObject(timer, 100);
+                    return;
+                }
+            }
+            Thread.Sleep(1);
+        }
+
+        public static void End()
+        {
+            if (timer != IntPtr.Zero) { try { CloseHandle(timer); } catch { } timer = IntPtr.Zero; }
+            if (active) { active = false; try { timeEndPeriod(1); } catch { } }
+        }
     }
 
     void CaptureShot()
@@ -977,8 +1088,8 @@ sealed partial class ScreenHost : Game
             ("voiced", () => c.S.Event = new PendingEvent { Id = "ford_toll" }),
             ("voiced-reply", () => { c.S.Gold = 500; c.S.Event = new PendingEvent { Id = "ford_toll" }; c.Choose(0); }),
             ("voiced-fail", () => { c.S.Event = new PendingEvent { Id = "broken_axle" }; c.Choose(1); }),
-            ("story", () => c.S.Event = new PendingEvent { Id = "story_offer_terms" }),
-            ("story-card", () => { c.S.Story = true; c.S.StoryStep = "fight"; c.S.StorySceneShown = true; c.S.StoryDone = new() { "find_town", "offer" }; }),
+            ("story", () => c.S.Event = new PendingEvent { Id = "act1_judge" }),
+            ("story-card", () => { c.S.Story = true; c.S.StoryStep = "road"; c.S.StorySceneShown = true; c.S.StoryDone = new() { "raid", "judge" }; }),
             ("story-journal", () => { }),
         };
         if (eventShot >= steps.Length) { Exit(); return; }

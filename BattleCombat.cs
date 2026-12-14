@@ -946,7 +946,7 @@ public partial class Battle
         t.HitFlash = 0.15f;
         t.HitFrom = a.Pos;
         t.HurtAt = Time;
-        t.Morale -= (real * (ranged ? ArrowShock : 0.16f) + extraShock * 0.7f) * (1 + a.Mods.ShockDealt); // a fearsome man's blows shake more
+        t.Morale -= (real * (ranged ? ArrowShock : 0.16f) + extraShock * 0.7f) * (1 + a.Mods.ShockDealt) * Grit; // a fearsome man's blows shake more
         // Hits interrupt swings, but not a rhythm he has read: past your second chained blow he swings through it (P2).
         // A rider's swing is not broken by a footman's blow: he strikes down from the saddle, and three men round his horse
         // otherwise kept every swing from landing.
@@ -1068,6 +1068,7 @@ public partial class Battle
             PlayerHit = ("BACK ON YOUR FEET", Time);
             return;
         }
+        if (t.Yields) { t.Hp = 1; t.Fled = true; return; }
         if (LastBreath(t)) return;
         if (LastStand(t, killer)) return; // P6
         Reaped(killer);
@@ -1114,7 +1115,7 @@ public partial class Battle
         {
             if (!u.Active) continue;
             float d = Vector2.Distance(u.Pos, t.Pos);
-            if (u.Team == t.Team) { if (t.IsLeader) u.Morale -= 16; else if (d < 8 && u.Mods.Fury <= 0) u.Morale -= 3; } // battle fury: a friend's fall only angers
+            if (u.Team == t.Team) { if (t.IsLeader) u.Morale -= 16; else if (d < 8 && u.Mods.Fury <= 0) u.Morale -= 3 * Grit; } // battle fury: a friend's fall only angers
             else if (d < 10) u.Morale += killer.IsPlayer ? 6 : 2; // heroics inspire more
         }
         if (t.Type.Has("boss") && !BossDown[t.Team]) BossFalls(t);

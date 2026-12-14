@@ -60,17 +60,19 @@ float patchyOwn(vec2 w) { return texture2D(Detail, w * 0.0105 + vec2(0.13, 0.71)
 // The campaign map's land colour (the grounded look): olive rather than lime, drifting in hue across the country, in
 // patches tens of metres across (lush hollows, sun-bleached rises), with grass texture. Shared by the ground and the
 // field plots laid on it, so a plot's feathered edge meets the meadow in the same colour.
-vec3 MapLand(vec3 c, vec2 w)
+vec3 MapLandSample(vec3 c, vec4 fine, vec4 mid, float broad, vec4 patchy)
 {
-    vec4 fine = texture2D(Detail, w * 0.12), mid = texture2D(Detail, w * 0.031 + vec2(0.37, 0.61));
-    float broad = texture2D(Detail, w * 0.0035).a;
     vec3 land = c * mix(vec3(0.93, 1.0, 0.9), vec3(1.07, 1.0, 0.88), broad);
     land = mix(land, vec3(dot(land, vec3(0.3, 0.55, 0.15))) * vec3(0.95, 1.0, 0.7), 0.3);
-    vec4 patchy = texture2D(Detail, w * 0.0105 + vec2(0.13, 0.71));
     float dry = smoothstep(0.38, 0.68, patchy.a * 0.7 + broad * 0.3);
     land = mix(land * vec3(0.84, 0.96, 0.82), land * vec3(1.12, 1.04, 0.74), dry);
     land *= 0.86 + 0.28 * patchy.r;
     return land * (0.8 + 0.4 * mix(fine.r, mid.r, 0.35));
+}
+vec3 MapLand(vec3 c, vec2 w)
+{
+    return MapLandSample(c, texture2D(Detail, w * 0.12), texture2D(Detail, w * 0.031 + vec2(0.37, 0.61)),
+        texture2D(Detail, w * 0.0035).a, texture2D(Detail, w * 0.0105 + vec2(0.13, 0.71)));
 }
 // Subtle low-lying valley & river mist near water level on the campaign map, stronger at dawn/dusk/night.
 vec3 ValleyMist(vec3 col, vec3 world)
@@ -101,12 +103,11 @@ vec3 Veil(vec3 col, vec3 world)
 }
 
 #ifdef FOLIAGE
-float Revealed(vec4 s)
+float Revealed(vec4 s, vec3 r)
 {
     if (s.w <= 0.0) return 0.0;
-    vec3 r = normalize(vWorld - CameraPos);
     float h = vWorld.y - s.y;
-    if (h < 0.15 || r.y > -0.1) return 0.0;
+    if (h < 0.15) return 0.0;
     vec2 q = vWorld.xz + r.xz * (h / -r.y); // where this leaf covers the ground, seen from here
     return 1.0 - smoothstep(0.75, 1.0, length(q - s.xz) / s.w);
 }
@@ -118,15 +119,19 @@ void main()
 #ifdef FOLIAGE
     // Campaign map: leaves and trunks standing between the camera and a party or camp are thinned away (Reveal: xyz = a spot
     // on the ground, w = the radius kept clear; 0 = unused), so nothing on the road is lost under a wood.
-    if (Field.y < 0.5 && (vUV.x > 0.0 || vUV.y > 0.05) && vUV.x < 50.0 && vNormal.y < 0.999)
+    if (Reveal0.w > 0.0 && Field.y < 0.5 && (vUV.x > 0.0 || vUV.y > 0.05) && vUV.x < 50.0 && vNormal.y < 0.999)
     {
-        float thinned = max(max(max(Revealed(Reveal0), Revealed(Reveal1)), max(Revealed(Reveal2), Revealed(Reveal3))),
-                            max(max(Revealed(Reveal4), Revealed(Reveal5)), max(Revealed(Reveal6), Revealed(Reveal7))));
-        if (thinned > 0.0)
+        vec3 r = normalize(vWorld - CameraPos);
+        if (r.y <= -0.1)
         {
-            vec2 rp = mod(floor(gl_FragCoord.xy), 4.0);
-            vec2 r1 = mod(rp, 2.0), r2 = floor(rp / 2.0);
-            if ((mod(2.0 * r1.x + 3.0 * r1.y, 4.0) * 4.0 + mod(2.0 * r2.x + 3.0 * r2.y, 4.0) + 0.5) / 16.0 < thinned * 0.88) discard;
+            float thinned = max(max(max(Revealed(Reveal0, r), Revealed(Reveal1, r)), max(Revealed(Reveal2, r), Revealed(Reveal3, r))),
+                                max(max(Revealed(Reveal4, r), Revealed(Reveal5, r)), max(Revealed(Reveal6, r), Revealed(Reveal7, r))));
+            if (thinned > 0.0)
+            {
+                vec2 rp = mod(floor(gl_FragCoord.xy), 4.0);
+                vec2 r1 = mod(rp, 2.0), r2 = floor(rp / 2.0);
+                if ((mod(2.0 * r1.x + 3.0 * r1.y, 4.0) * 4.0 + mod(2.0 * r2.x + 3.0 * r2.y, 4.0) + 0.5) / 16.0 < thinned * 0.88) discard;
+            }
         }
     }
 #endif
@@ -146,7 +151,40 @@ void main()
     if (nearCut > 0.5) discard;
 #endif
     gl_FragColor = vec4(vLight.z / vLight.w, 0.0, 0.0, 1.0);
+#elif defined(DEPTH_ONLY)
+#ifdef FOLIAGE
+    // Depth-only pass for pixel-art 3D units: keep battle command-view leaf thinning so soldiers under trees stay visible.
+    float fieldTagD = step(50.0, vUV.x);
+    float leafD = max(vUV.y, 0.0) * (1.0 - fieldTagD);
+    if (Cut > 0.0 && Field.y > 0.5 && leafD > 0.05 && vNormal.y < 0.999)
+    {
+        vec3 r = normalize(vWorld - CameraPos);
+        float thin = nearCut;
+        if (r.y < -0.15)
+        {
+            float men = 0.0;
+            for (int i = 0; i < 5; i++)
+            {
+                vec3 q = vWorld + r * (float(i) * 2.2 / -r.y);
+                men = max(men, texture2D(GroundMap, q.xz * Field.x + 0.5).g);
+            }
+            thin = max(thin, men * Cut * 0.9);
+        }
+        vec2 bp = mod(floor(gl_FragCoord.xy), 4.0);
+        vec2 b1 = mod(bp, 2.0), b2 = floor(bp / 2.0);
+        float bayer = (mod(2.0 * b1.x + 3.0 * b1.y, 4.0) * 4.0 + mod(2.0 * b2.x + 3.0 * b2.y, 4.0) + 0.5) / 16.0;
+        if (bayer < thin) discard;
+    }
+#endif
+    gl_FragColor = vec4(0.0);
 #else
+    float camDist = length(vWorld - CameraPos);
+    // Campaign map pixels past FogParams.y have fogAmt == 1.0 (pure mistCol), so skip all textures, water, shadows and noise.
+    if (Field.y < 0.5 && FogParams.y > 0.0 && camDist >= FogParams.y)
+    {
+        gl_FragColor = vec4(Veil(Fog(vec3(0.0), vWorld), vWorld), 1.0);
+        return;
+    }
     vec3 albedo = vColor.rgb;
     vec3 n = normalize(vNormal);
     float puddle = 0.0;
@@ -266,8 +304,9 @@ void main()
         vec2 w = vWorld.xz;
         vec4 fine = texture2D(Detail, w * 0.12), mid = texture2D(Detail, w * 0.031 + vec2(0.37, 0.61));
         float broad = texture2D(Detail, w * 0.0035).a;
+        vec4 patchy = texture2D(Detail, w * 0.0105 + vec2(0.13, 0.71));
         float slope = 1.0 - n.y;
-        vec3 grass = MapLand(vColor.rgb, w), land = grass;
+        vec3 grass = MapLandSample(vColor.rgb, fine, mid, broad, patchy), land = grass;
         vec3 earth = mix(land, vec3(0.43, 0.35, 0.26), 0.6) * (0.78 + 0.44 * mix(fine.g, mid.g, 0.4));
         vec3 rock = mix(vec3(0.46, 0.44, 0.41), vec3(0.52, 0.48, 0.42), broad) * (0.66 + 0.6 * mix(fine.b, mid.b, 0.5));
         float wEarth = smoothstep(0.16, 0.3, slope + (mid.g - 0.5) * 0.12);
@@ -275,7 +314,7 @@ void main()
         albedo = mix(mix(grass, earth, wEarth), rock, wRock);
         albedo = mix(albedo, vColor.rgb, smoothstep(0.75, 0.9, dot(vColor.rgb, vec3(0.333)))); // snow and pale ground keep their own colour
         float own = step(999.0, vUV.x) * clamp(vUV.x - 1000.0, 0.0, 1.0);                     // sand, frost, heath (WM3: Terrain.Own) keep theirs too
-        vec3 ownLand = vColor.rgb * (0.86 + 0.28 * patchyOwn(w)) * (0.84 + 0.32 * mix(fine.r, mid.r, 0.35));
+        vec3 ownLand = vColor.rgb * (0.86 + 0.28 * patchy.r) * (0.84 + 0.32 * mix(fine.r, mid.r, 0.35));
         albedo = mix(albedo, ownLand, own * (1.0 - 0.7 * wRock));
         albedo *= mix(0.62, 1.0, vColor.a);                                                   // shade in the hollows
     }
@@ -374,11 +413,16 @@ void main()
     albedo *= 1.0 - Look.x * trodden * 0.3; // trodden snow: wet dark slush
     // Grit on the road (the ribbon's colours are smooth bands; without it a road reads as a glossy tube, worst at night):
     // clods a metre across, pebbles, and hoof-churned patches.
-    float grit = Noise2(vWorld.xz * 1.1) * 0.55 + Noise2(vWorld.xz * 4.3 + 7.0) * 0.3 + Noise2(vWorld.xz * 13.0 + 3.0) * 0.15;
-    albedo *= mix(1.0, 0.8 + 0.36 * grit, trodden);
+    float bankSilt = 0.0;
 #ifdef FOLIAGE
-    if (abs(vUV.y + 0.48) < 0.005) albedo *= 0.72 + 0.55 * grit; // silt and gravel on the bank
+    bankSilt = step(abs(vUV.y + 0.48), 0.005);
 #endif
+    if (trodden > 0.0 || bankSilt > 0.5)
+    {
+        float grit = Noise2(vWorld.xz * 1.1) * 0.55 + Noise2(vWorld.xz * 4.3 + 7.0) * 0.3 + Noise2(vWorld.xz * 13.0 + 3.0) * 0.15;
+        albedo *= mix(1.0, 0.8 + 0.36 * grit, trodden);
+        if (bankSilt > 0.5) albedo *= 0.72 + 0.55 * grit; // silt and gravel on the bank
+    }
 #ifdef FOLIAGE
     if (fieldTag > 0.5) // furrows and crop rows, fading out with distance before they could shimmer
     {

@@ -27,15 +27,29 @@ static class Inp
         : new MouseState((int)Clip.Cursor.X, (int)Clip.Cursor.Y, Clip.Wheel, B(Clip.Lmb), B(Clip.Mmb), B(Clip.Rmb), ButtonState.Released, ButtonState.Released);
     public static void Warp(int x, int y) { if (Clip.On) Clip.Cursor = new Vector2(x, y); else Microsoft.Xna.Framework.Input.Mouse.SetPosition(x, y); }
 
-    // Mouse look takes SDL's relative mode. Warping the cursor back to the middle each frame is only emulated on Wayland,
-    // and there the view jumped on a click. The warp stays for clips, and where SDL cannot be reached.
+    // Mouse look takes SDL's relative mode on Linux. On Windows DesktopGL4, mgruntime does not export SDL2 symbols, so we
+    // read the live OS cursor via Win32 GetCursorPos + ClipCursor (synchronous, avoiding queued WM_MOUSEMOVE warp feedback).
     delegate int SetRelative(int on);
     delegate uint RelativeState(out int x, out int y);
     delegate int SetHint(byte[] name, byte[] value);
     static SetRelative? relative = Clipboard.Fn<SetRelative>("SDL_SetRelativeMouseMode");
     static readonly RelativeState? moved = Clipboard.Fn<RelativeState>("SDL_GetRelativeMouseState");
-    static bool looking, lookAsked;
+    static bool looking, lookAsked, winLooking;
     static Point centre;
+    static WinPoint winOrigin;
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    struct WinPoint { public int X, Y; }
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    struct WinRect { public int Left, Top, Right, Bottom; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hWnd, out WinRect rect);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr hWnd, ref WinPoint pt);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetCursorPos(out WinPoint pt);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ClipCursor(ref WinRect rect);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ClipCursor(IntPtr zero);
 
     /// How far the mouse moved since the last look; the cursor is held in the middle while a screen keeps asking.
     public static Vector2 Look(Point middle)
@@ -56,6 +70,35 @@ static class Inp
                 return new Vector2(x, y);
             }
         }
+        if (!Clip.On && OperatingSystem.IsWindows() && Focused)
+        {
+            var hwnd = GetForegroundWindow();
+            if (hwnd != IntPtr.Zero && GetClientRect(hwnd, out var rc) && rc.Right > rc.Left && rc.Bottom > rc.Top)
+            {
+                var tl = new WinPoint { X = rc.Left, Y = rc.Top };
+                var br = new WinPoint { X = rc.Right, Y = rc.Bottom };
+                ClientToScreen(hwnd, ref tl);
+                ClientToScreen(hwnd, ref br);
+                var clip = new WinRect { Left = tl.X, Top = tl.Y, Right = br.X, Bottom = br.Y };
+                var mid = new WinPoint { X = (tl.X + br.X) / 2, Y = (tl.Y + br.Y) / 2 };
+                lookAsked = true; centre = middle;
+                if (!winLooking)
+                {
+                    ClipCursor(ref clip);
+                    SetCursorPos(mid.X, mid.Y);
+                    winOrigin = mid;
+                    winLooking = looking = true;
+                    return Vector2.Zero;
+                }
+                if (winOrigin.X != mid.X || winOrigin.Y != mid.Y) { ClipCursor(ref clip); winOrigin = mid; }
+                if (GetCursorPos(out var cur))
+                {
+                    int dx = cur.X - winOrigin.X, dy = cur.Y - winOrigin.Y;
+                    if (dx != 0 || dy != 0) SetCursorPos(winOrigin.X, winOrigin.Y);
+                    return new Vector2(dx, dy);
+                }
+            }
+        }
         var d = (Mouse().Position - middle).ToVector2();
         Warp(middle.X, middle.Y);
         return d;
@@ -64,8 +107,15 @@ static class Inp
     /// Once an update: frees the mouse when no screen looked with it in the last one.
     public static void Settle()
     {
-        if (looking && !lookAsked) { relative?.Invoke(0); looking = false; }
+        if ((looking || winLooking) && (!lookAsked || !Focused)) Release();
         lookAsked = false;
+    }
+
+    /// Immediately release relative mouse mode and any OS cursor clip (also called on exit).
+    public static void Release()
+    {
+        if (winLooking) { try { ClipCursor(IntPtr.Zero); } catch { } winLooking = false; }
+        if (looking) { relative?.Invoke(0); looking = false; }
     }
     static ButtonState B(bool on) => on ? ButtonState.Pressed : ButtonState.Released;
 }

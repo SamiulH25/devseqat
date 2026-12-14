@@ -675,6 +675,7 @@ partial class BattleScreen
         var baseView = FirstPersonView(y, pt, focus, k) ?? Matrix.CreateLookAt(eye, focus, FilmUp(focus - eye)) * AnswerTheBody(dt, k);
         if (fallK > 0.01f) baseView *= Matrix.CreateRotationZ(MathHelper.ToRadians(52f * immersion.FallRollDir * fallK));
         view = baseView;
+        SetPieceCamera();
         hud.CamYaw = y;
         hud.CamFocus = camFocus;
     }

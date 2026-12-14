@@ -48,8 +48,32 @@ sealed partial class TitleScreen
     int sel = -1, nav;
     bool go, mouseMoved;
 
+    bool savesDirty = true, wasModal;
+    SaveMeta? cachedSave;
+    bool cachedCanContinue, cachedHasSaves;
+    int cachedLegCount;
+    Heraldry cachedArms = Style.Sides[0];
+
+    /// Mark cached save/legend metadata dirty (called when returning to Title or after Save/Legend screens close).
+    public void InvalidateSaves() => savesDirty = true;
+
+    void RefreshSaveCache()
+    {
+        if (!savesDirty && !Ui.Instant) return;
+        savesDirty = false;
+        var latest = Saves.Latest();
+        cachedSave = latest?.Meta;
+        cachedCanContinue = latest != null;
+        cachedHasSaves = Saves.Campaigns().Count > 0;
+        cachedLegCount = LegendArchive.Load().Count;
+        cachedArms = cachedSave != null ? cachedSave.Banner() : Style.Sides[0];
+    }
+
     public void Update(float dt = 1 / 60f)
     {
+        bool modal = saves.Open || legends.Open;
+        if (wasModal && !modal) savesDirty = true;
+        wasModal = modal;
         pms = ms;
         ms = Inp.Mouse();
         if (ms.LeftButton == ButtonState.Pressed && pms.LeftButton == ButtonState.Released) click = true;
@@ -89,7 +113,8 @@ sealed partial class TitleScreen
         if (MakerPlaying) { var gd = host.GraphicsDevice; gd.Clear(Kit.Night); ui.Begin(gd.Viewport, ms.Position, click); click = false; DrawMaker(); ui.End(); if (titleShots != null) TitleShot(); return; }
         creator.Prepare(lastDt); // the living captain, drawn to its texture before the frame's sprites begin
         BeginPicture();
-        var save = Saves.Latest()?.Meta;
+        RefreshSaveCache();
+        var save = cachedSave;
         Scene();
         if (creator.Open)
         {
@@ -210,9 +235,9 @@ sealed partial class TitleScreen
     /// The menu down the left, lettered straight onto the picture; a pennant in your colours unfurls behind the chosen row.
     void Menu(int x, int y, SaveMeta? save)
     {
-        bool hasSaves = Saves.Campaigns().Count > 0;
-        int legCount = LegendArchive.Load().Count;
-        bool[] can = { true, true, host.CanContinue, hasSaves, legCount > 0, true, true, true };
+        bool hasSaves = cachedHasSaves;
+        int legCount = cachedLegCount;
+        bool[] can = { true, true, cachedCanContinue, hasSaves, legCount > 0, true, true, true };
         if (sel < 0 || !can[sel]) sel = can[2] ? 2 : 0;
         for (; nav != 0; nav -= Math.Sign(nav))
             do sel = (sel + Math.Sign(nav) + Items.Length) % Items.Length; while (!can[sel]);

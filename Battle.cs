@@ -61,6 +61,11 @@ public sealed partial class Battle
     public float MapRadius { get; private set; } = 95;
     /// Morale at which a company breaks (Stubborn officers and men behind an unbroken wall hold to a little less).
     public const float RoutAt = 12, RallyAt = 32;
+    /// Men against men hold their nerve, so battles are fought out and do not end in early flight. Creatures on the field
+    /// keep the old terrors (set in UpdateMorale).
+    bool monsters;
+    /// How much of each blow to a man's nerve he feels.
+    float Grit => monsters ? 1 : 0.65f;
     public readonly BattleOptions Options;
     /// Sound cues from the last Update (the screen plays them; headless runs ignore them).
     public readonly List<(Cue Cue, Vector2 Pos)> Sounds = new();

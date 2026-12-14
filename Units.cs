@@ -337,6 +337,8 @@ public sealed class Unit
     /// Sent for a standard lying on the ground (BattleStandard.cs).
     public bool ForStandard;
     public bool Dead, Fled, Routing;
+    /// A blow that would kill him takes him off the field instead (a story fight's prisoner).
+    public bool Yields;
     public int Routs;        // how many times this man has broken (a second rout is final)
     public float DiedAt;     // battle time of death (the fall is animated)
     public Vector2 DiedFrom; // where the killing blow came from (the body falls away from it; drawing only)

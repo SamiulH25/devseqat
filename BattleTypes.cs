@@ -87,6 +87,8 @@ public sealed class BattleOptions
     [System.Text.Json.Serialization.JsonIgnore] internal Terrain? CachedTerrain;
     /// The enemy realm's temper (Factions.Aggression, 0.3-3): how soon an AI holding good ground loses patience and attacks.
     public float EnemyAggression = 1;
+    /// A way of fighting forced on each team's AI general (the lab's ratings); Plain leaves the army to its own.
+    public AiStyle[] Styles = { AiStyle.Plain, AiStyle.Plain };
     /// A line army's commander fights to a plan, told to you as he draws up (BattlePlans.cs).
     public bool EnemyPlans;
     /// The enemy lord's traits (docs/archive/PLAYTEST.md PT6b): Reckless, Cautious, Ambitious, Honourable... read by the general

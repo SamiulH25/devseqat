@@ -69,11 +69,11 @@ public sealed partial class Battle
         _ => "They draw up in line.",
     };
 
-    bool HostRushes(int team) => HostOf(team) is Host.Mob or Host.Pack or Host.Warband or Host.Dead;
+    bool HostRushes(int team) => Options.Styles[team] == AiStyle.Rush || Options.Styles[team] != AiStyle.Hold && HostOf(team) is Host.Mob or Host.Pack or Host.Warband or Host.Dead;
 
     /// A shooting host still standing to its bows, waiting for you.
-    bool HostWaits(int team) => HostOf(team) == Host.Wall && Time < WallPatience
-        && Units.Any(u => u.Team == team && u.Active && !u.Mounted && u.Ammo > 0);
+    bool HostWaits(int team) => Time < WallPatience && (Options.Styles[team] == AiStyle.Hold
+        || Options.Styles[team] != AiStyle.Rush && HostOf(team) == Host.Wall && Units.Any(u => u.Team == team && u.Active && !u.Mounted && u.Ammo > 0));
 
     /// Trained foot being shot by horse it cannot catch stops running after it: shields up toward the arrows, and wait.
     void ShieldUp(int team, List<Squad> foot)

@@ -1,5 +1,8 @@
 namespace Ironfield;
 
+/// Ways of fighting the lab rates troops under: rush in, hold the ground, or a commander's trait by name.
+public enum AiStyle { Plain, Rush, Hold, Reckless, Cautious, Ambitious }
+
 /// How a commander's nature changes his battle (docs/archive/PLAYTEST.md PT6b): numbers the general reads in place of his
 /// fixed ones. 1 and 0 are the plain general.
 public readonly record struct Nature(float Closes, float ReserveWait, float CaptainJoins, float Retreat, float Patience, float HuntWait, bool Honourable)
@@ -45,5 +48,5 @@ public sealed partial class Battle
     /// The enemy commander's nature, from `BattleOptions.LeaderTraits`.
     public Nature Nature => nature ??= Nature.Of(Options.LeaderTraits);
     /// Your own side plays as the plain general when the AI leads it.
-    Nature NatureOf(int team) => team == 1 ? Nature : Nature.Plain;
+    Nature NatureOf(int team) => Options.Styles[team] >= AiStyle.Reckless ? Nature.Of(new[] { Options.Styles[team].ToString() }) : team == 1 ? Nature : Nature.Plain;
 }

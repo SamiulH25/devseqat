@@ -7,7 +7,7 @@
   "start": [-24, 0],
   "spots": {
     "west": [-22, 3], "north": [-10, -8], "south": [-4, 8],
-    "lane": [2, 0], "barn": [14, -11], "raid": [34, 0], "mill": [30, 10], "grain": [-8, -12], "cutoff": [20, 12]
+    "lane": [2, 0], "barn": [14, -11], "raid": [34, 0], "stand": [28, 6], "grain": [-8, -12], "cutoff": [20, 12], "yards": [4, 20], "watch": [24, 6], "beside": [27, 9]
   },
   "groups": {
     "kin":     { "team": 0, "troop": "men_at_arms", "men": 1, "at": "west", "off": [3, 2], "joined": true, "kin": true },
@@ -16,15 +16,33 @@
     "south":   { "team": 0, "troop": "brevon_fyrd", "men": 4, "at": "south" },
     "raiders": { "team": 1, "troop": "cutthroats", "men": 9, "at": "raid" },
     "more":    { "team": 1, "troop": "cutthroats", "men": 7, "at": "raid", "off": [0, -6] },
-    "hunters": { "team": 1, "troop": "cutthroats", "men": 4, "at": "cutoff", "off": [7, 3] },
-    "chief":   { "team": 1, "troop": "brigands", "men": 1, "at": "mill" },
-    "guard":   { "team": 1, "troop": "cutthroats", "men": 6, "at": "mill", "off": [3, 0] }
+    "hunters": { "team": 1, "troop": "cutthroats", "men": 4, "at": "cutoff", "off": [7, 3], "stays": true },
+    "carters": { "team": 1, "troop": "cutthroats", "men": 5, "at": "grain", "cart": true },
+    "flank":   { "team": 1, "troop": "cutthroats", "men": 6, "at": "yards" },
+    "wave":    { "team": 1, "troop": "cutthroats", "men": 5, "at": "raid" },
+    "last":    { "team": 1, "troop": "cutthroats", "men": 4, "at": "raid", "off": [0, 6] },
+    "chief":   { "team": 1, "troop": "marauders", "men": 1, "at": "stand", "yields": "captive" },
+    "guard":   { "team": 1, "troop": "cutthroats", "men": 6, "at": "stand", "off": [3, 0] },
+    "captive": { "team": 0, "troop": "marauders", "men": 1, "at": "stand", "kneels": true }
   },
+  // The winter's grain, driven off west while the lane is being held.
+  "cart": { "path": [[-8, -12], [-18, -9], [-30, -7], [-44, -10]], "seconds": 80 },
+  "ends": [
+    { "text": "THE BARN BURNED" },
+    { "text": "THE GRAIN IS GONE. A HUNGRY WINTER" },
+    { "if": "kin_hurt", "text": "{name} IS BADLY HURT. THE CHILDREN ARE SAFE" },
+    { "unless": "kin_hurt", "text": "{name} AND THE CHILDREN ARE SAFE" }
+  ],
   "beats": [
     {
       "task": "BRING THE NEIGHBOURS OUT",
       "tip": "{move} WALK INTO EACH GOLD RING",
       "line": "That's the bell. Raiders on the east road. Get the neighbours out of their houses, I'm right behind you.",
+      "cut": [
+        { "at": "kin", "who": "{name}", "text": "That's the last sack in. Mother says it will see us to spring, if nothing goes wrong.", "seconds": 4.5 },
+        { "at": "north", "who": "A NEIGHBOUR", "text": "Did you taste the well today? All mud. It's never been like that.", "seconds": 4.5 },
+        { "at": "lane", "who": "{name}", "text": "Listen. That's the bell. Someone is on the east road.", "seconds": 4 }
+      ],
       "do": [ { "spawn": "kin" }, { "spawn": "west" }, { "spawn": "north" }, { "spawn": "south" } ],
       "until": { "joined": ["west", "north", "south"] }
     },
@@ -38,23 +56,59 @@
       "until": { "beaten": ["raiders", "more"] }
     },
     {
-      "task": "THE GRAIN, OR YOUR {relation}",
-      "ready": 8,
-      "tip": "YOU CAN ONLY REACH ONE. {move} WALK TO IT",
-      "line": "I'm cut off by the mill! They're at the grain too. I can hold here, but not for long.",
-      "do": [ { "move": "kin", "to": "cutoff", "news": "{name} IS CUT OFF" }, { "spawn": "hunters" }, { "fire": "cutoff", "after": 25 } ],
-      "choose": [
-        { "mark": "grain", "label": "SAVE THE GRAIN", "flag": "grain", "do": [] },
-        { "mark": "cutoff", "label": "REACH {name}", "flag": "kin", "do": [ { "fire": "grain", "news": "THE GRAIN IS BURNING" } ] }
-      ]
+      "task": "STOP THEM IN THE YARDS",
+      "ready": 6,
+      "tip": "{all} PICK EVERYONE, THEN {charge} TO ATTACK",
+      "line": "More of them, coming through the south yards! Turn round!",
+      "mark": "yards",
+      "do": [ { "mend": true }, { "spawn": "flank", "news": "THEY ARE IN THE YARDS" } ],
+      "until": { "beaten": ["flank"] }
     },
     {
-      "task": "CUT DOWN THEIR CHIEF",
+      "task": "BREAK {name} OUT",
+      "tip": "{all} PICK EVERYONE, THEN {charge} TO ATTACK",
+      "line": "Here! Get them off the door!",
+      "mark": "cutoff",
+      "cut": [
+        { "at": "grain", "who": "A NEIGHBOUR", "text": "The lane was a trick! While we fought there, they loaded our winter grain!", "seconds": 4.5 },
+        { "at": "cart", "who": "A NEIGHBOUR", "text": "They're whipping the ox for the west road. We'll never catch that cart now.", "seconds": 4.5 },
+        { "at": "kin", "who": "{name}", "text": "I took the children inside, and the others followed me. They've barred the door and fired the roof!", "seconds": 5.5 }
+      ],
+      "do": [
+        { "mend": true }, { "move": "kin", "to": "cutoff" }, { "spawn": "hunters" }, { "spawn": "carters" }, { "roll": true },
+        { "away": true, "news": "THE GRAIN IS BEING DRIVEN OFF" }, { "fire": "cutoff" }
+      ],
+      "until": { "beaten": ["hunters"] }
+    },
+    {
+      "task": "HOLD WHILE THE CHILDREN GET CLEAR",
+      "ready": 10,
+      "tip": "STAND IN THE RING. LOOK AHEAD, HOLD {hold}, LET GO",
+      "line": "The little ones can't run fast. Nothing gets past us until they're out.",
+      "mark": "lane",
+      "do": [ { "follow": "kin" }, { "mend": true }, { "spawn": "wave" }, { "spawn": "last", "after": 16, "news": "THEY COME AGAIN" } ],
+      "until": { "beaten": ["wave", "last"] }
+    },
+    {
+      "task": "TAKE THEIR CHIEF",
       "ready": 8,
       "tip": "{all} PICK EVERYONE, THEN {charge} TO ATTACK",
-      "line": "There's their chief, by the mill. Finish this and they won't come back.",
-      "do": [ { "spawn": "guard" }, { "spawn": "chief" } ],
-      "until": { "beaten": ["chief", "guard", "hunters"] }
+      "line": "There. That's their chief. Bring him down and they won't come back.",
+      "target": "chief",
+      "label": "THEIR CHIEF",
+      "cut": [ { "at": "chief", "who": "THEIR CHIEF", "text": "Our spring is dry and our children are starving. Stand aside, or die for bread.", "seconds": 5 } ],
+      "do": [ { "mend": true }, { "spawn": "chief" }, { "spawn": "guard", "after": 0.1 } ],
+      "until": { "beaten": ["chief", "guard"] }
+    },
+    {
+      "task": "",
+      "do": [ { "move": "kin", "to": "beside" }, { "move": "west", "to": "watch" } ],
+      "cut": [
+        { "at": "captive", "who": "THEIR CHIEF", "text": "Enough. I yield. Our spring went dry in one night, and nothing has come up since.", "seconds": 5.5 },
+        { "at": "kin", "who": "{name}", "text": "You shut children in a burning house. Don't ask us to weep for your spring.", "seconds": 5 },
+        { "at": "west", "who": "A NEIGHBOUR", "text": "That was our winter on the cart. What are we going to eat?", "seconds": 4.5 },
+        { "at": "captive", "who": "THEIR CHIEF", "text": "Now you know why we came. Go and look at your own well.", "seconds": 5 }
+      ]
     }
   ]
 }

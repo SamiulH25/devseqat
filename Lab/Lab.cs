@@ -8,7 +8,7 @@ internal static partial class Lab
 {
     const string Folder = "balance/lab";
     static int MaxWorkers => Math.Max(8, Environment.ProcessorCount);
-    const string Usage = "--lab [smoke|quick|standard|deep|combat|resolve|tune|campaign|progression] [--seed N] [--seeds N] [--days N] [--rolls N] [--profile average|cautious|aggressive|mercenary|noble|trader|seeker|all] [--matrix core|tiers|factions|troops|terrain|siege|magic|creatures] [--workers 1..N] [--precision PP] [--basis numbers|cost|upkeep] [--realm NAME] [--troop ID] [--offset N] [--limit N] [--list] [--perf] [--compare] or --lab baseline --accept or --lab replay [N]";
+    const string Usage = "--lab [smoke|quick|standard|deep|combat|resolve|tune|campaign|progression] [--seed N] [--seeds N] [--days N] [--rolls N] [--profile average|cautious|aggressive|mercenary|noble|trader|seeker|all] [--matrix core|tiers|factions|troops|terrain|siege|magic|creatures] [--workers 1..N] [--precision PP] [--basis numbers|cost|upkeep] [--realm NAME] [--troop ID] [--offset N] [--limit N] [--list] [--perf] [--compare] or --lab baseline --accept or --lab replay [N] or --lab ratings [--seeds N] [--workers N] [--troop ID] [--limit N]";
     internal sealed record Plan(string Mode, int Seed, int Pairs, int Worlds, int Careers, int Days, int Rolls, string Profile = "average",
         string Matrix = "core", string Basis = "numbers", string Realm = "", string Troop = "", int Offset = 0, int Limit = int.MaxValue, int Precision = 0);
 
@@ -74,6 +74,7 @@ internal static partial class Lab
         try
         {
             if (args.FirstOrDefault() == "replay") return Replay(args);
+            if (args.FirstOrDefault() == "ratings") return Ratings(args);
             if (args is ["baseline", "--accept"]) return Accept();
             var options = args.Where(a => a is not ("--compare" or "--perf" or "--seeker" or "--list")).ToList();
             if (options.Count == 0) options.Add("quick");

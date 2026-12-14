@@ -81,12 +81,67 @@ static class Clipboard
     delegate IntPtr GetText();
     delegate void FreeText(IntPtr p);
 
-    public static bool Set(string s) => Fn<SetText>("SDL_SetClipboardText")?.Invoke(System.Text.Encoding.UTF8.GetBytes(s + "\0")) == 0;
+    public static bool Set(string s)
+    {
+        if (Fn<SetText>("SDL_SetClipboardText") is { } fn) return fn(System.Text.Encoding.UTF8.GetBytes(s + "\0")) == 0;
+        return OperatingSystem.IsWindows() && WinSet(s);
+    }
+
     public static string Get()
     {
-        if (Fn<GetText>("SDL_GetClipboardText")?.Invoke() is not { } p || p == IntPtr.Zero) return "";
-        string s = System.Runtime.InteropServices.Marshal.PtrToStringUTF8(p) ?? "";
-        Fn<FreeText>("SDL_free")?.Invoke(p);
-        return s;
+        if (Fn<GetText>("SDL_GetClipboardText") is { } fn)
+        {
+            var p = fn();
+            if (p == IntPtr.Zero) return "";
+            string s = System.Runtime.InteropServices.Marshal.PtrToStringUTF8(p) ?? "";
+            Fn<FreeText>("SDL_free")?.Invoke(p);
+            return s;
+        }
+        return OperatingSystem.IsWindows() ? WinGet() : "";
+    }
+
+    const uint CF_UNICODETEXT = 13, GMEM_MOVEABLE = 2;
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool OpenClipboard(IntPtr hWnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool CloseClipboard();
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool EmptyClipboard();
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetClipboardData(uint fmt);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SetClipboardData(uint fmt, IntPtr mem);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GlobalLock(IntPtr mem);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GlobalUnlock(IntPtr mem);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GlobalFree(IntPtr mem);
+
+    static bool WinSet(string s)
+    {
+        if (!OpenClipboard(IntPtr.Zero)) return false;
+        try
+        {
+            EmptyClipboard();
+            var chars = (s + "\0").ToCharArray();
+            var h = GlobalAlloc(GMEM_MOVEABLE, (UIntPtr)(chars.Length * 2));
+            if (h == IntPtr.Zero) return false;
+            var ptr = GlobalLock(h);
+            if (ptr == IntPtr.Zero) { GlobalFree(h); return false; }
+            System.Runtime.InteropServices.Marshal.Copy(chars, 0, ptr, chars.Length);
+            GlobalUnlock(h);
+            if (SetClipboardData(CF_UNICODETEXT, h) == IntPtr.Zero) { GlobalFree(h); return false; }
+            return true;
+        }
+        finally { CloseClipboard(); }
+    }
+
+    static string WinGet()
+    {
+        if (!OpenClipboard(IntPtr.Zero)) return "";
+        try
+        {
+            var h = GetClipboardData(CF_UNICODETEXT);
+            if (h == IntPtr.Zero) return "";
+            var ptr = GlobalLock(h);
+            if (ptr == IntPtr.Zero) return "";
+            try { return System.Runtime.InteropServices.Marshal.PtrToStringUni(ptr) ?? ""; }
+            finally { GlobalUnlock(h); }
+        }
+        finally { CloseClipboard(); }
     }
 }

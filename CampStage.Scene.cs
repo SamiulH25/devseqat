@@ -50,8 +50,12 @@ partial class CampStage
     /// Warm up the camp & town mesh pack on a background thread during boot so the title vista opens without stalling.
     public static void Preload() => _ = Task.Run(() => CampKit.Value);
 
-    VertexBuffer? still;
-    string stillKey = "";
+    VertexBuffer? still, stillNoShadow;
+    string stillKey = "", shadowStillKey = "";
+    int shadowVer = -1, shadowMenCount = -1;
+    float shadowAt = -999f, shadowHour = -999f;
+    readonly BoundingFrustum campFrustum = new(Matrix.Identity);
+    readonly Vector4[] savedGlow = new Vector4[4], savedGlowCol = new Vector4[4], savedLamps = new Vector4[8];
 
     /// How the hour lights the camp: 0 by day, 1 in the dead of night.
     public static float DarkAt(float hour) => hour is >= 20.5f or < 4.5f ? 1 : hour >= 17 ? (hour - 17) / 3.5f : hour < 7 ? (7 - hour) / 2.5f : 0;
@@ -170,20 +174,36 @@ partial class CampStage
             }
     }
 
+    static bool NoShadowPiece(string part) => part == "tuft" || part.EndsWith("_lit", StringComparison.Ordinal);
+
     void BuildStill(CampWorld w)
     {
         units3D.N = 0;
         Ground(w);
         foreach (var p in w.Pieces)
         {
+            if (NoShadowPiece(p.Part)) continue;
             var at = p.Pos;
             at.Y += Height(at.X, at.Z, w);
             Piece(p with { Pos = at });
         }
         still?.Dispose();
         still = new VertexBuffer(gd, VertexPNCT.Decl, Math.Max(3, units3D.N), BufferUsage.WriteOnly);
-        still.SetData(units3D.A, 0, units3D.N);
+        if (units3D.N > 0) still.SetData(units3D.A, 0, units3D.N);
+
+        units3D.N = 0;
+        foreach (var p in w.Pieces)
+        {
+            if (!NoShadowPiece(p.Part)) continue;
+            var at = p.Pos;
+            at.Y += Height(at.X, at.Z, w);
+            Piece(p with { Pos = at });
+        }
+        stillNoShadow?.Dispose();
+        stillNoShadow = units3D.N > 0 ? new VertexBuffer(gd, VertexPNCT.Decl, units3D.N, BufferUsage.WriteOnly) : null;
+        if (stillNoShadow != null) stillNoShadow.SetData(units3D.A, 0, units3D.N);
         stillKey = w.Key;
+        shadowVer = -1;
     }
 
     void Blazes(CampWorld w)
@@ -213,10 +233,15 @@ partial class CampStage
             Tongue(w.Candles[i], 0.14f, 0.09f + 0.015f * MathF.Sin(clock * 7 + i * 2), 0.05f * MathF.Sin(clock * 3 + i), 0, new Color(255, 206, 108));
     }
 
-    void DrawCamp()
+    void DrawCamp(bool shadow = false)
     {
         gd.SetVertexBuffer(still);
         gd.DrawPrimitives(PrimitiveType.TriangleList, 0, still!.VertexCount / 3);
+        if (!shadow && stillNoShadow != null)
+        {
+            gd.SetVertexBuffer(stillNoShadow);
+            gd.DrawPrimitives(PrimitiveType.TriangleList, 0, stillNoShadow.VertexCount / 3);
+        }
         if (units3D.N > 0) units3D.Draw(gd, PrimitiveType.TriangleList, units3D.N / 3);
     }
 
@@ -268,16 +293,41 @@ partial class CampStage
         units3D.N = 0;
         puppet3D.Now = clock;
         puppet3D.Winner = cheer ? 0 : -1;
-        puppet3D.Detail = 0;
         puppet3D.BeginCamera(view);
-        foreach (var u in men) { puppet3D.Colours = ArmsOf?.Invoke(u); puppet3D.Arms = puppet3D.Colours is { } arms ? BannerAtlas.Now?.Get(arms) : null; puppet3D.TryDraw(u, u.Altitude); } // Altitude: a sentry up on a tower
+        campFrustum.Matrix = view * proj;
+        Heraldry? lastArms = null;
+        BannerAtlas.Cell? lastBanner = null;
+        bool hasLastArms = false;
+        const float NearLod2 = 24f * 24f, MidLod2 = 40f * 40f;
+        for (int mi = 0; mi < men.Count; mi++)
+        {
+            var u = men[mi];
+            var center = new Vector3(u.Pos.X, u.Altitude + 1.4f, u.Pos.Y);
+            // Skip units waiting behind the camera or well off-screen (e.g. title marchers inside the gate at z=80).
+            if (campFrustum.Contains(new BoundingSphere(center, 6f)) == ContainmentType.Disjoint) continue;
+            float d2 = Vector3.DistanceSquared(center, Eye);
+            puppet3D.Detail = d2 < NearLod2 ? 0 : d2 < MidLod2 ? 1 : 2;
+            var arms = ArmsOf?.Invoke(u);
+            puppet3D.Colours = arms;
+            if (!hasLastArms || !Equals(arms, lastArms))
+            {
+                lastArms = arms;
+                lastBanner = arms is { } a ? BannerAtlas.Now?.Get(a) : null;
+                hasLastArms = true;
+            }
+            puppet3D.Arms = lastBanner;
+            puppet3D.TryDraw(u, u.Altitude); // Altitude: a sentry up on a tower
+        }
+        puppet3D.Detail = 0;
         foreach (var (foot, arms, wave) in w.Banners) puppet3D.Banner(new Vector2(foot.X, foot.Z), foot.Y, arms, clock * 1.3f + wave, scale: 0.62f);
         foreach (var p in w.Moving) Piece(p);
         Blazes(w);
 
-        var keep = gd.GetRenderTargets();
+        var keep = gd.RenderTargetCount > 0 ? gd.GetRenderTargets() : null;
         var (fog, mapFog, cut, cutEye, torch, groundMap, hearth) = (sh.Fog, sh.MapFog, sh.Cut, sh.CutEye, sh.Torch, sh.GroundMap, sh.Hearth);
-        var glow = (Vector4[])sh.Glow.Clone(); var glowCol = (Vector4[])sh.GlowCol.Clone(); var lamps = (Vector4[])sh.Lamps.Clone();
+        Array.Copy(sh.Glow, savedGlow, savedGlow.Length);
+        Array.Copy(sh.GlowCol, savedGlowCol, savedGlowCol.Length);
+        Array.Copy(sh.Lamps, savedLamps, savedLamps.Length);
         sh.Fog = new Vector2(30, 105); sh.MapFog = default; sh.Cut = 0; sh.CutEye = default; sh.Torch = default; sh.GroundMap = null; sh.Hearth = 1;
         Lights(sh, w, dark);
         gd.BlendState = BlendState.Opaque;
@@ -285,22 +335,37 @@ partial class CampStage
         gd.RasterizerState = RasterizerState.CullNone;
         if (shadows)
         {
-            sh.AimSun(new Vector3(0, 0, -2), w.Shade, light);
-            gd.Textures[1] = null;
-            gd.SetRenderTarget(sh.ShadowMap);
-            gd.Clear(Color.White);
-            sh.ForEachCascade(() =>
+            bool shadowFresh = !Ui.Instant
+                && shadowVer == sh.ShadowVersion
+                && shadowStillKey == stillKey
+                && shadowMenCount == men.Count
+                && MathF.Abs(shadowHour - w.Hour) < 0.01f
+                && clock >= shadowAt && clock - shadowAt < 0.04f;
+            if (!shadowFresh)
             {
-                gd.DepthStencilState = DepthStencilState.Default;
-                gd.RasterizerState = RasterizerState.CullNone;
-                gd.BlendState = BlendState.Opaque;
-                sh.Setup(sh.Unit3D, Matrix.Identity, sh.LightEye, clock, false, 0);
-                sh.Unit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
-                sh.Unit3D.Parameters["View"].SetValue(sh.LightView);
-                sh.Unit3D.CurrentTechnique = sh.Unit3D.Techniques["Unit3DShadow"];
-                sh.Unit3D.CurrentTechnique.Passes[0].Apply();
-                DrawCamp();
-            });
+                // Cascade 0 + Cascade 1 at Shade*1.08 already cover the entire ±62 m camp/title scene; Cascade 2 is empty void.
+                sh.AimSun(new Vector3(0, 0, -2), w.Shade * 1.08f, light);
+                gd.Textures[1] = null;
+                gd.SetRenderTarget(sh.ShadowMap);
+                gd.Clear(Color.White);
+                sh.ForEachCascade(() =>
+                {
+                    gd.DepthStencilState = DepthStencilState.Default;
+                    gd.RasterizerState = RasterizerState.CullNone;
+                    gd.BlendState = BlendState.Opaque;
+                    sh.Setup(sh.Unit3D, Matrix.Identity, sh.LightEye, clock, false, 0);
+                    sh.Unit3D.Parameters["ShadowMap"].SetValue((Texture2D?)null);
+                    sh.Unit3D.Parameters["View"].SetValue(sh.LightView);
+                    sh.Unit3D.CurrentTechnique = sh.Unit3D.Techniques["Unit3DShadow"];
+                    sh.Unit3D.CurrentTechnique.Passes[0].Apply();
+                    DrawCamp(shadow: true);
+                }, maxCascades: 2);
+                shadowVer = sh.ShadowVersion;
+                shadowStillKey = stillKey;
+                shadowMenCount = men.Count;
+                shadowHour = w.Hour;
+                shadowAt = clock;
+            }
         }
         gd.SetRenderTarget(rtNd);
         gd.Clear(Color.Transparent);
@@ -322,7 +387,9 @@ partial class CampStage
         sh.PixelPostTo(rt, rtCol, rtNd, pixel, Vector3.One, outlineCfg: new Vector4(0.55f, 0.45f, 0.6f, 1f));
 
         (sh.Fog, sh.MapFog, sh.Cut, sh.CutEye, sh.Torch, sh.GroundMap, sh.Hearth) = (fog, mapFog, cut, cutEye, torch, groundMap, hearth);
-        glow.CopyTo(sh.Glow, 0); glowCol.CopyTo(sh.GlowCol, 0); lamps.CopyTo(sh.Lamps, 0);
-        gd.SetRenderTargets(keep);
+        Array.Copy(savedGlow, sh.Glow, savedGlow.Length);
+        Array.Copy(savedGlowCol, sh.GlowCol, savedGlowCol.Length);
+        Array.Copy(savedLamps, sh.Lamps, savedLamps.Length);
+        if (keep != null) gd.SetRenderTargets(keep); else gd.SetRenderTarget(null);
     }
 }

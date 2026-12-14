@@ -20,7 +20,7 @@ partial class BattleScreen
     bool FirstPersonAble => puppet3D != null && quality != Quality.Low && shading != null;
     bool FirstPersonWanted => firstPerson && FirstPersonAble && battle.Player.Active && !battle.Player.Dead && battle.Manned == null && !fieldCommand
         && (ending < 0 || pursuing || shotDir != null);
-    bool IsFirstPerson => FirstPersonWanted && fpK > 0.62f && blend < 0.35f;
+    bool IsFirstPerson => !SetPieceCutting && FirstPersonWanted && fpK > 0.62f && blend < 0.35f;
 
     /// Change the view and remember it. The HUD says what it is now and how to go back.
     void SetPerspective(bool first)

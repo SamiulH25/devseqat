@@ -19,6 +19,7 @@ public partial class Battle
             var u = units[i];
             if (u.Team == 0) { all0++; if (!u.Active) gone0++; }
             else { all1++; if (!u.Active) gone1++; }
+            monsters |= u.Type.Wild || u.Type.Has("craven");
             if (!u.Active) continue;
             if (u.Routing) anyRouting = true;
             else if (u.Type.Tier >= 6 && !u.Type.Wild) anyTier6 = true;
@@ -116,6 +117,7 @@ public partial class Battle
             if (charged) m -= 2.5f * shock;
             if (feared) m -= 2.5f * shock; // a troll looming over you
             if (steadied && u.Type.Tier < 6) m += 0.4f;
+            if (m < 0 && !u.Routing) m *= Grit;
             u.Morale = Math.Clamp(u.Morale + m * step, 0, 100);
             // Iron Will: near you, a company that still has a third of its men will not break.
             if (Options.IronWill && u.Team == 0 && inspired && u.Squad.Alive >= u.Squad.StartCount * 0.3f) u.Morale = MathF.Max(u.Morale, 16);
@@ -169,10 +171,10 @@ public partial class Battle
             float cohesion = Ranked(s) ? (s.Broken ? 0.25f : Math.Clamp(s.Formed, 0.2f, 1f)) : 0.55f;
             float resilience = 0.45f * drill + 0.55f * cohesion;
 
-            float breakShare = MathHelper.Lerp(0.28f, 0.58f, resilience);
+            float breakShare = monsters ? MathHelper.Lerp(0.28f, 0.58f, resilience) : MathHelper.Lerp(0.45f, 0.7f, resilience);
             bool massRout = routing >= 3 && routShare >= breakShare;
-            bool flankCollapse = s.Pressure >= 1.5f && lostFrac >= MathHelper.Lerp(0.35f, 0.62f, resilience) && avgMorale < MathHelper.Lerp(38f, 20f, resilience);
-            bool armyCollapse = teamLost >= 0.67f && avgMorale < MathHelper.Lerp(42f, 24f, resilience);
+            bool flankCollapse = s.Pressure >= 1.5f && lostFrac >= (monsters ? MathHelper.Lerp(0.35f, 0.62f, resilience) : MathHelper.Lerp(0.55f, 0.75f, resilience)) && avgMorale < MathHelper.Lerp(38f, 20f, resilience);
+            bool armyCollapse = teamLost >= (monsters ? 0.67f : 0.75f) && avgMorale < MathHelper.Lerp(42f, 24f, resilience);
             if (!massRout && !flankCollapse && !armyCollapse) continue;
 
             // Respect Warlord / Iron Will / Holdfast near the captain.

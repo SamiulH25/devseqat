@@ -162,6 +162,7 @@ sealed partial class World : IDisposable
         terrainFx = Lit(new BasicEffect(gd) { TextureEnabled = true, Texture = detail });
         foliageFx = Lit(new BasicEffect(gd));
         skyFx = new BasicEffect(gd) { VertexColorEnabled = true };
+        BuildCoarseBounds();
         UploadMs = System.Diagnostics.Stopwatch.GetElapsedTime(upMark).TotalMilliseconds;
     }
 
@@ -186,6 +187,7 @@ sealed partial class World : IDisposable
         foreach (var tile in plantTiles) tile.Vb?.Dispose();
         foliageVb.Dispose();
         foliageVb = FoliageBuffer(BuildFoliage());
+        BuildCoarseBounds();
     }
 
     BasicEffect Lit(BasicEffect fx)
@@ -224,12 +226,13 @@ sealed partial class World : IDisposable
         terrainFx.CurrentTechnique.Passes[0].Apply();
         plantEye = camPos;
         drawFrustum.Matrix = view * proj;
-        DrawTerrain(drawFrustum);
+        float cull2 = FogCullDist > 0 ? FogCullDist * FogCullDist : 0f;
+        DrawTerrain(drawFrustum, 0f);
 
         foliageFx.View = view; foliageFx.Projection = proj;
         foliageFx.CurrentTechnique.Passes[0].Apply();
-        DrawFoliage(drawFrustum, false);
-        DrawPlaces(drawFrustum);
+        DrawFoliage(drawFrustum, false, false, cull2);
+        DrawPlaces(drawFrustum, cull2, false);
     }
 
     /// Fog distances for the fixed-function path (the campaign map sees much further than a battle).
@@ -267,11 +270,12 @@ sealed partial class World : IDisposable
         fx.Parameters["Detail"].SetValue(detail);
         plantEye = camPos;
         drawFrustum.Matrix = view * proj;
-        DrawGeometry(fx, "Terrain", "Foliage", drawFrustum, false);
+        DrawGeometry(fx, "Terrain", "Foliage", drawFrustum, false, false, 0f);
     }
 
     /// Write world terrain & foliage depth into the current target without touching color (used to occlude low-res units).
-    public void DrawDepthOnly(Shading sh, Matrix view, Matrix proj, Vector3 camPos, float time)
+    /// Uses dedicated depth-only shaders (skipping lighting, textures, water and fog) and optional `maxDist` culling.
+    public void DrawDepthOnly(Shading sh, Matrix view, Matrix proj, Vector3 camPos, float time, float maxDist = 0f)
     {
         gd.RasterizerState = RasterizerState.CullNone;
         gd.BlendState = Shading.DepthOnlyBlend;
@@ -281,7 +285,7 @@ sealed partial class World : IDisposable
         fx.Parameters["Detail"].SetValue(detail);
         plantEye = camPos;
         drawFrustum.Matrix = view * proj;
-        DrawGeometry(fx, "Terrain", "Foliage", drawFrustum, false);
+        DrawGeometry(fx, "TerrainDepth", "FoliageDepth", drawFrustum, false, true, maxDist);
     }
 
     /// Terrain and foliage into the sun's shadow map (hills and trees cast shadows).
@@ -292,30 +296,51 @@ sealed partial class World : IDisposable
         fx.Parameters["ShadowMap"].SetValue((Texture2D?)null);
         fx.Parameters["Detail"].SetValue(detail);
         drawFrustum.Matrix = sh.LightViewProj;
-        DrawGeometry(fx, "TerrainShadow", "FoliageShadow", drawFrustum, true);
+        DrawGeometry(fx, "TerrainShadow", "FoliageShadow", drawFrustum, true, false, 0f);
     }
 
-    void DrawGeometry(Effect fx, string terrain, string foliage, BoundingFrustum view, bool shadow)
+    /// Distance from camera past which fogged foliage, plants and settlements are culled (0 = off; terrain keeps horizon).
+    public float FogCullDist;
+
+    /// Exact squared distance from point `p` to the closest point on axis-aligned box `b` (0 when inside).
+    public static float BoxDistSq(in BoundingBox b, in Vector3 p)
     {
+        float dx = p.X < b.Min.X ? b.Min.X - p.X : p.X > b.Max.X ? p.X - b.Max.X : 0f;
+        float dy = p.Y < b.Min.Y ? b.Min.Y - p.Y : p.Y > b.Max.Y ? p.Y - b.Max.Y : 0f;
+        float dz = p.Z < b.Min.Z ? b.Min.Z - p.Z : p.Z > b.Max.Z ? p.Z - b.Max.Z : 0f;
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    void DrawGeometry(Effect fx, string terrain, string foliage, BoundingFrustum view, bool shadow, bool depthOnly, float maxDist)
+    {
+        float terrainCull2 = depthOnly && maxDist > 0 ? maxDist * maxDist : 0f;
+        float dist = maxDist > 0
+            ? (FogCullDist > 0 ? MathF.Min(maxDist, FogCullDist) : maxDist)
+            : (shadow && FogCullDist > 0 ? FogCullDist + 60f : FogCullDist);
+        float cull2 = dist > 0 ? dist * dist : 0f;
         fx.CurrentTechnique = fx.Techniques[terrain];
         fx.CurrentTechnique.Passes[0].Apply();
-        DrawTerrain(view);
+        DrawTerrain(view, terrainCull2);
         fx.CurrentTechnique = fx.Techniques[foliage];
         fx.CurrentTechnique.Passes[0].Apply();
-        DrawFoliage(view, shadow);
-        DrawPlaces(view);
+        DrawFoliage(view, shadow, depthOnly, cull2);
+        DrawPlaces(view, cull2, depthOnly);
         if (ExtraTris > 0)
         {
             int verts = ExtraTris * 3;
-            if (extraVb == null || extraVb.IsDisposed || extraVb.VertexCount < Extra.Length)
+            if (extraDirty || extraVb == null || extraVb.IsDisposed || extraVb.VertexCount < verts)
             {
-                extraVb?.Dispose();
-                extraVb = new DynamicVertexBuffer(gd, typeof(VertexPNCT), Extra.Length, BufferUsage.WriteOnly);
-                extraDirty = true;
-            }
-            if (extraDirty)
-            {
-                extraVb.SetData(Extra, 0, verts, SetDataOptions.Discard);
+                int slot = extraVbIdx++ % ExtraRing;
+                var vb = extraVbs[slot];
+                if (vb == null || vb.IsDisposed || vb.VertexCount < verts)
+                {
+                    vb?.Dispose();
+                    int cap = 4096;
+                    while (cap < verts) cap *= 2;
+                    extraVbs[slot] = vb = new DynamicVertexBuffer(gd, VertexPNCT.Decl, cap, BufferUsage.WriteOnly);
+                }
+                vb.SetData(Extra, 0, verts, SetDataOptions.Discard);
+                extraVb = vb;
                 extraDirty = false;
             }
             gd.SetVertexBuffer(extraVb);
@@ -328,6 +353,9 @@ sealed partial class World : IDisposable
     /// drawn in the shaded passes only (Low quality has none).
     public VertexPNCT[] Extra = Array.Empty<VertexPNCT>();
     public int ExtraTris;
+    const int ExtraRing = 4;
+    readonly DynamicVertexBuffer?[] extraVbs = new DynamicVertexBuffer?[ExtraRing];
+    int extraVbIdx;
     DynamicVertexBuffer? extraVb;
     bool extraDirty;
     readonly BoundingFrustum drawFrustum = new(Matrix.Identity);
@@ -336,7 +364,9 @@ sealed partial class World : IDisposable
 
     public void Dispose()
     {
-        terrainVb?.Dispose(); terrainIb?.Dispose(); foliageVb?.Dispose(); skyVb?.Dispose(); extraVb?.Dispose();
+        terrainVb?.Dispose(); terrainIb?.Dispose(); foliageVb?.Dispose(); skyVb?.Dispose();
+        for (int i = 0; i < ExtraRing; i++) { extraVbs[i]?.Dispose(); extraVbs[i] = null; }
+        extraVb = null;
         try { plantTask?.Wait(); } catch (AggregateException) { }
         foreach (var tile in plantTiles) tile.Vb?.Dispose();
         try { placeTask?.Wait(); } catch (AggregateException) { }
@@ -695,12 +725,36 @@ sealed partial class World : IDisposable
 
     readonly List<(int Start, int Tris, BoundingBox Box)> tiles = new();
     readonly List<(int Start, int Tris, BoundingBox Box)> grassTiles = new();
+    readonly List<(int Start, int End, BoundingBox Box)> terrainChunks = new();
+    readonly List<(int Start, int End, BoundingBox Box)> tileChunks = new();
+    readonly List<(int Start, int End, BoundingBox Box)> grassChunks = new();
+    const int CoarseGroup = 32;
     int alwaysStart, alwaysTris;
     /// Foliage triangles drawn last frame (for the performance check).
     public int FoliageDrawn { get; private set; }
 
-    /// The terrain blocks inside `view`, neighbours in the index buffer joined into one call.
-    void DrawTerrain(BoundingFrustum view)
+    static void BuildChunks(List<(int Start, int Tris, BoundingBox Box)> src, List<(int Start, int End, BoundingBox Box)> dst)
+    {
+        dst.Clear();
+        for (int i = 0; i < src.Count; i += CoarseGroup)
+        {
+            int end = Math.Min(src.Count, i + CoarseGroup);
+            var box = src[i].Box;
+            for (int j = i + 1; j < end; j++) box = BoundingBox.CreateMerged(box, src[j].Box);
+            dst.Add((i, end, box));
+        }
+    }
+
+    void BuildCoarseBounds()
+    {
+        BuildChunks(terrainBlocks, terrainChunks);
+        BuildChunks(tiles, tileChunks);
+        BuildChunks(grassTiles, grassChunks);
+        BuildPlantChunks();
+    }
+
+    /// The terrain blocks inside `view` (and within `cullDist2` in depth-only passes), neighbours joined into one call.
+    void DrawTerrain(BoundingFrustum view, float cullDist2)
     {
         gd.SetVertexBuffer(terrainVb);
         gd.Indices = terrainIb;
@@ -712,12 +766,20 @@ sealed partial class World : IDisposable
             runStart = -1; runTris = 0;
         }
         TerrainDrawn = 0;
-        foreach (var (start, tris, box) in terrainBlocks)
+        for (int ci = 0; ci < terrainChunks.Count; ci++)
         {
-            if (!view.Intersects(box)) continue;
-            if (runStart >= 0 && runStart + runTris * 3 == start) { runTris += tris; continue; }
-            if (runStart >= 0) Flush();
-            runStart = start; runTris = tris;
+            var (cStart, cEnd, cbox) = terrainChunks[ci];
+            if (cullDist2 > 0 && BoxDistSq(cbox, plantEye) > cullDist2) continue;
+            if (!view.Intersects(cbox)) continue;
+            for (int bi = cStart; bi < cEnd; bi++)
+            {
+                var (start, tris, box) = terrainBlocks[bi];
+                if (cullDist2 > 0 && BoxDistSq(box, plantEye) > cullDist2) continue;
+                if (!view.Intersects(box)) continue;
+                if (runStart >= 0 && runStart + runTris * 3 == start) { runTris += tris; continue; }
+                if (runStart >= 0) Flush();
+                runStart = start; runTris = tris;
+            }
         }
         if (runStart >= 0) Flush();
     }
@@ -731,9 +793,9 @@ sealed partial class World : IDisposable
     public (int Camera, int Shadow) TerrainCost { get; private set; }
     public string RenderCost => $"terrain {TerrainCost.Camera:N0}/{terrainTris:N0} tris, shadow {TerrainCost.Shadow:N0}; world {CameraCost.Tiles} tiles in {CameraCost.Calls} calls {CameraCost.Tris:N0} tris, shadow {ShadowCost.Tiles} tiles in {ShadowCost.Calls} calls {ShadowCost.Tris:N0} tris; places {PlaceCost.Tiles} tiles {PlaceCost.Tris:N0} tris";
 
-    /// Draw the foliage tiles inside `view` (a camera's or the sun's frustum), then the water and grass. Visible tiles
+    /// Draw the foliage tiles inside `view` and `cullDist2` (0 = unlimited), then the water and grass. Visible tiles
     /// that lie next to each other in the buffer go out as one draw call.
-    void DrawFoliage(BoundingFrustum view, bool shadow)
+    void DrawFoliage(BoundingFrustum view, bool shadow, bool depthOnly, float cullDist2)
     {
         gd.SetVertexBuffer(foliageVb);
         int drawn = 0, calls = 0, seen = 0, runStart = -1, runTris = 0;
@@ -751,12 +813,38 @@ sealed partial class World : IDisposable
             if (runStart >= 0) Flush();
             runStart = start; runTris = tris;
         }
-        foreach (var (start, tris, box) in tiles) if (view.Intersects(box)) Range(start, tris);
-        if (!shadow && Settings.Current.Grass) foreach (var (start, tris, box) in grassTiles) if (view.Intersects(box)) Range(start, tris);
+        for (int ci = 0; ci < tileChunks.Count; ci++)
+        {
+            var (cStart, cEnd, cbox) = tileChunks[ci];
+            if (cullDist2 > 0 && BoxDistSq(cbox, plantEye) > cullDist2) continue;
+            if (!view.Intersects(cbox)) continue;
+            for (int ti = cStart; ti < cEnd; ti++)
+            {
+                var (start, tris, box) = tiles[ti];
+                if (cullDist2 > 0 && BoxDistSq(box, plantEye) > cullDist2) continue;
+                if (view.Intersects(box)) Range(start, tris);
+            }
+        }
+        if (!shadow && !depthOnly && Settings.Current.Grass)
+        {
+            for (int ci = 0; ci < grassChunks.Count; ci++)
+            {
+                var (cStart, cEnd, cbox) = grassChunks[ci];
+                if (cullDist2 > 0 && BoxDistSq(cbox, plantEye) > cullDist2) continue;
+                if (!view.Intersects(cbox)) continue;
+                for (int gi = cStart; gi < cEnd; gi++)
+                {
+                    var (start, tris, box) = grassTiles[gi];
+                    if (cullDist2 > 0 && BoxDistSq(box, plantEye) > cullDist2) continue;
+                    if (view.Intersects(box)) Range(start, tris);
+                }
+            }
+        }
         if (alwaysTris > 0) Range(alwaysStart, alwaysTris);
         if (runStart >= 0) Flush();
-        var plants = DrawPlants(view, shadow);
+        var plants = DrawPlants(view, shadow, depthOnly, cullDist2);
         drawn += plants.Tris; calls += plants.Calls; seen += plants.Tiles;
+        if (depthOnly) return;
         FoliageDrawn = drawn;
         if (shadow) { ShadowCost = (seen, calls, drawn); TerrainCost = (TerrainCost.Camera, TerrainDrawn); }
         else { CameraCost = (seen, calls, drawn); TerrainCost = (TerrainDrawn, TerrainCost.Shadow); }

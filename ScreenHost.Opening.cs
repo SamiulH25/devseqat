@@ -39,6 +39,7 @@ sealed partial class ScreenHost
     void OpenNewCampaign()
     {
         newCampaign = false;
+        if (campaign!.StoryFight.Length > 0) { Saves.Save(campaign.S, SaveKind.Auto); PlayStoryFight(arriving: true); return; }
         if (!campaign!.TutorialActive) { map.BeginArrival(); return; }
         Saves.Save(campaign.S, SaveKind.Auto);
         plateName = "";

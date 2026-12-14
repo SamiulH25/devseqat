@@ -398,6 +398,7 @@
       "class": "Infantry",
       "culture": "northern",
       "tier": 1,
+      "skills": { "arms": 10 },
       "upgradesTo": [
         "axemen",
         "raiders",
@@ -417,7 +418,7 @@
       "was": [
         "fjord_oarsmen"
       ],
-      "bulk": 1.5,
+      "bulk": 1.25,
       "traits": [
         "thickhide",
         "onrush"
@@ -4941,6 +4942,7 @@
       "class": "Skirmisher",
       "culture": "northern_taiga",
       "tier": 1,
+      "skills": { "arms": 11 },
       "upgradesTo": [
         "holt_bowmen",
         "axemen",
@@ -4964,7 +4966,7 @@
         "netter"
       ],
       "stock": "common",
-      "bulk": 1.25
+      "bulk": 1.15
     },
     {
       "id": "frost_hunters",
@@ -5138,6 +5140,7 @@
       "class": "Skirmisher",
       "culture": "order_warden",
       "tier": 1,
+      "skills": { "arms": 12 },
       "stock": "common",
       "upgradesTo": [
         "pass_spearmen",
@@ -5240,6 +5243,7 @@
       "class": "Infantry",
       "culture": "azure",
       "tier": 1,
+      "skills": { "arms": 15 },
       "upgradesTo": [
         "manor_foot",
         "shire_billmen",
@@ -5397,6 +5401,7 @@
       "class": "Infantry",
       "culture": "azure_march",
       "tier": 1,
+      "skills": { "arms": 11 },
       "upgradesTo": [
         "march_scouts",
         "manor_foot",
@@ -5449,6 +5454,7 @@
       "class": "Infantry",
       "culture": "crimson",
       "tier": 1,
+      "skills": { "arms": 16 },
       "upgradesTo": [
         "ward_swordsmen",
         "guild_billmen",
@@ -5615,6 +5621,7 @@
       "class": "Infantry",
       "culture": "crimson_alpine",
       "tier": 1,
+      "skills": { "arms": 14 },
       "upgradesTo": [
         "alpine_axemen",
         "ward_swordsmen",
@@ -5840,6 +5847,7 @@
       "class": "Infantry",
       "culture": "southern",
       "tier": 1,
+      "skills": { "arms": 17 },
       "upgradesTo": [
         "qadir_foot",
         "qadir_spears",
@@ -5966,6 +5974,7 @@
       "class": "Skirmisher",
       "culture": "southern_dune",
       "tier": 1,
+      "skills": { "arms": 6 },
       "upgradesTo": [
         "dune_skirmishers",
         "qadir_foot",
@@ -6133,6 +6142,7 @@
       "class": "Infantry",
       "culture": "steppe_salt",
       "tier": 1,
+      "skills": { "arms": 20 },
       "upgradesTo": [
         "salt_scouts",
         "herd_riders",
@@ -6179,6 +6189,7 @@
       "class": "Infantry",
       "culture": "league",
       "tier": 1,
+      "skills": { "arms": 18 },
       "upgradesTo": [
         "arsenal_spears",
         "militia_crossbows",
@@ -6348,6 +6359,7 @@
       "class": "Infantry",
       "culture": "order",
       "tier": 1,
+      "skills": { "arms": 17 },
       "upgradesTo": [
         "chapter_foot",
         "pass_spears",

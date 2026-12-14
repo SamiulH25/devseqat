@@ -53,8 +53,7 @@ sealed class Vfx
     readonly List<Prim> prims = new();
     readonly List<(Vector2 At, float Radius, float Rise, Color Col, float Alpha, float Bright, float Seed, bool Deep)> domes = new();
     readonly List<(float Born, float Life, Action<float, float, float> Frame, int Group, bool Deep)> plays = new();
-    FxVertex[] verts = new FxVertex[4096];
-    int n;
+    readonly Verts<FxVertex> verts = new();
     float clock;
     public readonly Random Rng = new(11);
     public Func<Vector2, float> Ground = _ => 0;
@@ -206,11 +205,8 @@ sealed class Vfx
 
     // ---------- building and drawing ----------
 
-    void Vert(Vector3 p, Color c, float u, float v, Vector4 data)
-    {
-        if (n == verts.Length) Array.Resize(ref verts, n * 2);
-        verts[n++] = new FxVertex { Pos = p, Col = c, UV = new Vector2(u, v), Data = data };
-    }
+    void Vert(Vector3 p, Color c, float u, float v, Vector4 data) =>
+        verts.Add(new FxVertex { Pos = p, Col = c, UV = new Vector2(u, v), Data = data });
 
     void Quad(Vector3 bl, Vector3 br, Vector3 tr, Vector3 tl, Color c, Vector4 d)
     {
@@ -292,7 +288,7 @@ sealed class Vfx
 
     public void Draw(GraphicsDevice gd, Effect fx, Matrix view, Matrix proj, Vector3 eye, float time, float pixel)
     {
-        n = 0;
+        verts.N = 0;
         var right = new Vector3(view.M11, view.M21, view.M31);
         var up = new Vector3(view.M12, view.M22, view.M32);
         // Ground shapes first, then what stands on them.
@@ -317,7 +313,7 @@ sealed class Vfx
         }
         foreach (var p in prims) if (p.Shape != FxShape.Ground) Build(p, eye, right, up);
         foreach (var d in domes) BuildDome(d, eye);
-        if (n == 0) return;
+        if (verts.N == 0) return;
         gd.BlendState = BlendState.AlphaBlend;
         gd.DepthStencilState = DepthStencilState.DepthRead;
         gd.RasterizerState = RasterizerState.CullNone;
@@ -325,8 +321,7 @@ sealed class Vfx
         fx.Parameters["Time"].SetValue(time % 1000);
         fx.Parameters["Pixel"].SetValue(pixel);
         fx.CurrentTechnique.Passes[0].Apply();
-        for (int at = 0; at < n; at += 30000)
-            gd.DrawUserPrimitives(PrimitiveType.TriangleList, verts, at, Math.Min(30000, n - at) / 3, FxVertex.Declaration);
+        verts.Draw(gd, PrimitiveType.TriangleList, verts.N / 3);
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;
     }

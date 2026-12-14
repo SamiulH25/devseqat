@@ -15,6 +15,8 @@ sealed partial class TitleScreen
     readonly List<(Unit Man, float Back, float Side, bool Standard)> column = new();
     readonly List<Vector3> vistaSmoke = new();
     string vistaKey = "";
+    (int HourQ, bool Winter, int Men, bool Mounted, string? Land, string? MenP, int Pal, uint Cloth) vistaTuple;
+    bool hasVistaTuple;
     float vistaClock, vistaLast;
     bool vistaHot, vistaCold;
     static readonly string? envPeople = Environment.GetEnvironmentVariable("IRONFIELD_TITLE_PEOPLE");
@@ -39,7 +41,7 @@ sealed partial class TitleScreen
         }
     }
 
-    static float RoadLength => Enumerable.Range(1, Road.Length - 1).Sum(i => Vector2.Distance(Road[i - 1], Road[i]));
+    static readonly float RoadLength = Enumerable.Range(1, Road.Length - 1).Sum(i => Vector2.Distance(Road[i - 1], Road[i]));
 
     bool VistaOn => host.Shading != null && host.MeshKit != null && host.Quality != Quality.Low;
     int VistaPixel => Math.Max(2, host.GraphicsDevice.Viewport.Height / 300);
@@ -47,18 +49,25 @@ sealed partial class TitleScreen
     void PrepareVista()
     {
         if (!VistaOn) return;
-        var save = Saves.Latest()?.Meta;
+        RefreshSaveCache();
+        var save = cachedSave;
+        var arms = cachedArms;
         ResolveSceneState(save);
         float hour = save == null && envHour == null ? 18.2f : sceneHour;
         vista ??= new CampStage(host.GraphicsDevice, host.Art, host.Shading, host.MeshKit, () => host.Quality, new Vector3(0, 5.2f, 22), new Vector3(0, 4.1f, -10), 0.64f);
-        string key = $"{(int)(hour * 4)}|{sceneWinter}|{save?.Men}|{save?.Mounted}|{save?.LandPeople}|{save?.MenPeople}|{save?.Palette}|{Colours.Cloth.PackedValue}";
-        if (key != vistaKey) LayVista(save, hour, vistaKey = key);
+        var vt = ((int)(hour * 4), sceneWinter, save?.Men ?? -1, save?.Mounted ?? true, save?.LandPeople, save?.MenPeople, save?.Palette ?? -1, arms.Cloth.PackedValue);
+        if (!hasVistaTuple || vt != vistaTuple)
+        {
+            hasVistaTuple = true;
+            vistaTuple = vt;
+            string key = $"{vt.Item1}|{vt.Item2}|{vt.Item3}|{vt.Item4}|{vt.Item5}|{vt.Item6}|{vt.Item7}|{vt.Item8}";
+            LayVista(save, hour, vistaKey = key);
+        }
         float dt = Math.Clamp(time - vistaLast, 0, 0.1f);
         vistaLast = time;
         vistaClock = titleShots != null ? 3 : vistaClock + dt;
-        March(dt);
+        March(dt, arms);
         VigilScene(dt);
-        var arms = Colours;
         vista.ArmsOf = _ => arms;
         var gd = host.GraphicsDevice;
         vista.RenderCamp(gd.Viewport.Width, gd.Viewport.Height, vistaWorld, vistaMen, VistaPixel, false, dt, true);
@@ -210,13 +219,12 @@ sealed partial class TitleScreen
     }
 
     /// Every marcher a step further up the road; past the gate they come round again from off the picture.
-    void March(float dt)
+    void March(float dt, Heraldry arms)
     {
         const float pace = 1.15f;
         var w = vistaWorld;
         int fixedFlags = 1; // the one by the captain
         if (w.Banners.Count > fixedFlags) w.Banners.RemoveRange(fixedFlags, w.Banners.Count - fixedFlags);
-        var arms = Colours;
         float road = RoadLength;
         foreach (var (u, behind, side, standard) in column)
         {

@@ -13,10 +13,12 @@ sealed partial class World
     /// Foliage items past which a map's plants are streamed.
     public const int StreamFrom = 40000;
     const float PlantTileSize = 96;
-    /// Vertices of plants kept on the GPU at once (about 290 MB), and sent up in one frame while playing.
-    const int PlantBudget = 8_000_000, PlantUploadPerFrame = 1_500_000;
+    /// Vertices of plants kept on the GPU at once (about 290 MB), and sent up in one frame while playing (~9 MB cap
+    /// avoids single-frame VBO upload stalls on Windows OpenGL).
+    const int PlantBudget = 8_000_000, PlantUploadPerFrame = 250_000, PlantEvictPerFrame = 8;
     /// Tiles a worker builds in one go, nearest the camera first.
     const int PlantBatch = 48;
+    static readonly ParallelOptions PlantParallel = new() { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) };
 
     sealed class PlantTile
     {
@@ -29,9 +31,12 @@ sealed partial class World
     }
 
     readonly List<PlantTile> plantTiles = new();
+    readonly List<PlantTile> evictBuf = new();
+    readonly List<(int Start, int End, BoundingBox Box)> plantChunks = new();
+    const int PlantChunkSize = 16;
     Task? plantTask;
     int plantFrame, plantResident;
-    Vector3 plantEye;
+    internal Vector3 plantEye;
     /// Active map focus and prefetch radius for streamed plants (set by MapScreen so tiles build under the edge fog before panning in).
     public Vector2 PlantFocus;
     public float PlantPrefetchRadius;
@@ -92,48 +97,91 @@ sealed partial class World
         if (plantResident > PlantBudget) Evict();
     }
 
-    /// Let go of the tiles seen longest ago until the plants are back under budget.
+    /// Build coarse bounding chunks over contiguous plant tiles (spatial order) to reject 16 tiles at once.
+    void BuildPlantChunks()
+    {
+        plantChunks.Clear();
+        for (int i = 0; i < plantTiles.Count; i += PlantChunkSize)
+        {
+            int end = Math.Min(plantTiles.Count, i + PlantChunkSize);
+            var box = plantTiles[i].Box;
+            for (int j = i + 1; j < end; j++) box = BoundingBox.CreateMerged(box, plantTiles[j].Box);
+            plantChunks.Add((i, end, box));
+        }
+    }
+
+    /// Let go of the tiles seen longest ago until the plants are back under budget (capped per frame to avoid VBO dispose bursts).
     void Evict()
     {
-        foreach (var tile in plantTiles.Where(x => x.Vb != null && x.Used < plantFrame - 2).OrderBy(x => x.Used).ToList())
+        evictBuf.Clear();
+        int staleCut = plantFrame - 60;
+        for (int i = 0; i < plantTiles.Count; i++)
         {
-            if (plantResident <= PlantBudget * 3 / 4) break;
+            var x = plantTiles[i];
+            if (x.Vb != null && x.Used < staleCut) evictBuf.Add(x);
+        }
+        if (evictBuf.Count == 0) return;
+        evictBuf.Sort((a, b) => a.Used.CompareTo(b.Used));
+        int dropped = 0;
+        for (int i = 0; i < evictBuf.Count; i++)
+        {
+            if (plantResident <= PlantBudget * 3 / 4 || dropped >= PlantEvictPerFrame) break;
+            var tile = evictBuf[i];
             plantResident -= tile.Tris * 3;
             tile.Vb!.Dispose();
             tile.Vb = null;
             tile.Tris = 0;
+            dropped++;
         }
     }
 
-    /// Draw the streamed tiles inside `view` and ask for those not yet built (the camera's view only: the sun's sees too far).
-    (int Tris, int Calls, int Tiles) DrawPlants(BoundingFrustum view, bool shadow)
+    /// Draw the streamed tiles inside `view` and `cullDist2` (0 = unlimited) and ask for those not yet built.
+    /// Shadow and depth-only passes only draw already-resident tiles without touching frame age, uploads or prefetch.
+    (int Tris, int Calls, int Tiles) DrawPlants(BoundingFrustum view, bool shadow, bool depthOnly, float cullDist2)
     {
         int drawn = 0, calls = 0, seen = 0;
         if (plantTiles.Count == 0 || gd == null) return default;
-        if (!shadow) plantFrame++;
-        FlushPlants(Ui.Instant);
-        List<PlantTile>? want = null;
-        foreach (var tile in plantTiles)
+        bool primary = !shadow && !depthOnly;
+        if (primary)
         {
-            if (!view.Intersects(tile.Box)) continue;
-            if (tile.Vb == null)
-            {
-                if (!tile.Queued && tile.Fresh == null && (!shadow || Ui.Instant)) (want ??= new()).Add(tile);
-                continue;
-            }
-            Send(tile);
+            plantFrame++;
+            FlushPlants(Ui.Instant);
         }
+        if (plantChunks.Count == 0 && plantTiles.Count > 0) BuildPlantChunks();
+        List<PlantTile>? want = null;
+        for (int ci = 0; ci < plantChunks.Count; ci++)
+        {
+            var (start, end, cbox) = plantChunks[ci];
+            if (cullDist2 > 0 && BoxDistSq(cbox, plantEye) > cullDist2) continue;
+            if (!view.Intersects(cbox)) continue;
+            for (int ti = start; ti < end; ti++)
+            {
+                var tile = plantTiles[ti];
+                if (cullDist2 > 0 && BoxDistSq(tile.Box, plantEye) > cullDist2) continue;
+                if (!view.Intersects(tile.Box)) continue;
+                if (tile.Vb == null)
+                {
+                    if (!tile.Queued && tile.Fresh == null && (primary || Ui.Instant)) (want ??= new()).Add(tile);
+                    continue;
+                }
+                Send(tile);
+            }
+        }
+        if (!primary && !Ui.Instant) return (drawn, calls, seen);
         var focusPt = PlantPrefetchRadius > 0 ? PlantFocus : new Vector2(plantEye.X, plantEye.Z);
         if (want == null)
         {
             // Idle prefetch: quietly build tiles in the fogged ring just outside the view so panning never reveals bare ground.
-            if (!shadow && !Ui.Instant && PlantPrefetchRadius > 0 && (plantTask == null || plantTask.IsCompleted))
+            // Stop prefetching once resident geometry reaches 75% of budget so prefetch never fights Evict() in a thrash loop.
+            if (primary && !Ui.Instant && PlantPrefetchRadius > 0 && plantResident < PlantBudget * 3 / 4 && (plantTask == null || plantTask.IsCompleted))
             {
                 float r2 = PlantPrefetchRadius * PlantPrefetchRadius;
                 List<PlantTile>? pre = null;
-                foreach (var tile in plantTiles)
+                for (int i = 0; i < plantTiles.Count; i++)
                 {
+                    var tile = plantTiles[i];
                     if (tile.Vb != null || tile.Queued || tile.Fresh != null) continue;
+                    if (cullDist2 > 0 && BoxDistSq(tile.Box, plantEye) > cullDist2) continue;
                     var mid = new Vector2((tile.Box.Min.X + tile.Box.Max.X) * 0.5f, (tile.Box.Min.Z + tile.Box.Max.Z) * 0.5f);
                     if (Vector2.DistanceSquared(focusPt, mid) <= r2) (pre ??= new()).Add(tile);
                 }
@@ -142,7 +190,7 @@ sealed partial class World
                     var preBatch = pre.OrderBy(x => Vector2.DistanceSquared(focusPt, new Vector2((x.Box.Min.X + x.Box.Max.X) * 0.5f, (x.Box.Min.Z + x.Box.Max.Z) * 0.5f)))
                         .Take(PlantBatch / 2).ToList();
                     foreach (var tile in preBatch) tile.Queued = true;
-                    plantTask = Task.Run(() => Parallel.ForEach(preBatch, BuildPlantTile));
+                    plantTask = Task.Run(() => Parallel.ForEach(preBatch, PlantParallel, BuildPlantTile));
                 }
             }
             return (drawn, calls, seen);
@@ -160,12 +208,12 @@ sealed partial class World
         var batch = want.OrderBy(x => Vector2.DistanceSquared(focusPt, new Vector2((x.Box.Min.X + x.Box.Max.X) * 0.5f, (x.Box.Min.Z + x.Box.Max.Z) * 0.5f)))
             .Take(PlantBatch).ToList();
         foreach (var tile in batch) tile.Queued = true;
-        plantTask = Task.Run(() => Parallel.ForEach(batch, BuildPlantTile));
+        plantTask = Task.Run(() => Parallel.ForEach(batch, PlantParallel, BuildPlantTile));
         return (drawn, calls, seen);
 
         void Send(PlantTile tile)
         {
-            tile.Used = plantFrame;
+            if (primary) tile.Used = plantFrame;
             if (tile.Tris == 0) return;
             gd.SetVertexBuffer(tile.Vb);
             for (int s = 0; s < tile.Tris; s += Chunk, calls++) gd.DrawPrimitives(PrimitiveType.TriangleList, s * 3, Math.Min(Chunk, tile.Tris - s));

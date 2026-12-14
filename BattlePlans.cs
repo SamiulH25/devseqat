@@ -126,7 +126,7 @@ public partial class Battle
         for (int t = 0; t < 2; t++)
         {
             if (!BossDown[t] && Units.Any(u => u.Team == t && u.Type.Has("craven"))) continue; // goblins scatter and come back while their boss lives
-            if (armyBroke[t] || all[t] < 30 || fit[t] >= all[t] * 0.4f || t == 1 && Wall != null && !Wall.AnyGateOpen) continue;
+            if (armyBroke[t] || all[t] < 30 || fit[t] >= all[t] * (monsters ? 0.4f : 0.25f) || t == 1 && Wall != null && !Wall.AnyGateOpen) continue;
             if (fit[1 - t] / (float)Math.Max(1, all[1 - t]) < fit[t] / (float)all[t] * 1.6f) continue;
             armyBroke[t] = true;
             foreach (var u in Units)

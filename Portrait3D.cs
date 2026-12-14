@@ -17,6 +17,7 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
     readonly Dictionary<(Look, Heraldry), Texture2D> done = new();
     readonly Dictionary<(Look, Heraldry), (UnitType Type, int Palette)> asked = new();
     readonly Verts<VertexPNCT> verts = new();
+    RenderTarget2D? scratchCol, scratchNd;
     Puppet3D? puppet;
 
     public bool On => on();
@@ -79,8 +80,14 @@ sealed class Portrait3D(GraphicsDevice gd, Shading sh, MeshKit3D kit, Func<bool>
     /// Light and draw what the puppet laid into `verts`, then the pixel pass (outline) into a new texture.
     Texture2D Shoot(int w, int h, Matrix view, Matrix proj, Vector3 dir)
     {
-        using var col = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
-        using var nd = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+        if (scratchCol == null || scratchNd == null || scratchCol.Width != w || scratchCol.Height != h)
+        {
+            scratchCol?.Dispose(); scratchNd?.Dispose();
+            scratchCol = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
+            scratchNd = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+        }
+        var col = scratchCol;
+        var nd = scratchNd;
         var rt = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
         gd.SetRenderTarget(nd); gd.Clear(Color.Transparent);
         gd.SetRenderTarget(col); gd.Clear(Color.Transparent);
